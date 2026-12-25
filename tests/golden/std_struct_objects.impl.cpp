@@ -19,19 +19,24 @@ import struct_;
 
 namespace snk::std_struct_objects {
 
+using py::BufferError, py::Exception, py::UnicodeEncodeError, py::ValueError, py::bytearray,
+        py::bytes, py::fn, py::list;
+
+constexpr const char* snk_file_ = "std_struct_objects.py";
+
 // L9: def __init__(self, v):
-SNK_SMALL void I::init_(snakehead::Any v)
+SNK_SMALL void I::init_(Any v)
 {
-    this->v = snakehead::stored<snakehead::Any>(this, v);
+    this->v = py::stored<Any>(this, v);
 }
 
 // L12: def __index__(self):
-SNK_SMALL snakehead::Int I::snk_u_ZuZuindex_Zu()
+SNK_SMALL Int I::snk_u_ZuZuindex_Zu()
 {
-    SNK_DEF("__index__", 12, snakehead::Int);
+    SNK_DEF("__index__", 12, Int);
 
     // L13: return self.v
-    snakehead::Int tmp_1 = snakehead::dyn::to_int(v);  SNK_CHECK(13);
+    Int tmp_1 = py::dyn::to_int(this->v);  SNK_CHECK(13);
     return tmp_1;
 }
 
@@ -48,127 +53,116 @@ SNK_SMALL bool B::snk_u_ZuZubool_Zu()
 }
 
 // L27: def __index__(self):
-snakehead::Int Raises::snk_u_ZuZuindex_Zu()
+Int Raises::snk_u_ZuZuindex_Zu()
 {
-    SNK_DEF("__index__", 27, snakehead::Int);
+    SNK_DEF("__index__", 27, Int);
 
     // L28: raise ValueError("no")
-    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-            snakehead::box(snakehead::str("no"))), 28);
+    SNK_RAISE(py::exception_with<ValueError>(py::box(str("no"))), 28);
 }
 
 // L75: def __init__(self, b, grow):
-SNK_SMALL void Grow::init_(snakehead::Any b, snakehead::Any grow)
+SNK_SMALL void Grow::init_(Any b, Any grow)
 {
-    this->b = snakehead::stored<snakehead::Any>(this, b);
-    this->grow = snakehead::stored<snakehead::Any>(this, grow);
+    this->b = py::stored<Any>(this, b);
+    this->grow = py::stored<Any>(this, grow);
 }
 
 // L79: def __index__(self):
-SNK_SMALL snakehead::Int Grow::snk_u_ZuZuindex_Zu()
+SNK_SMALL Int Grow::snk_u_ZuZuindex_Zu()
 {
-    SNK_DEF("__index__", 79, snakehead::Int);
+    SNK_DEF("__index__", 79, Int);
 
-    static constinit const snakehead::dyn::Site site_extend_1{"extend"};
-    static constinit const snakehead::dyn::Site site_clear_1{"clear"};  SNK_ROOTS(this);
+    static constinit const py::dyn::Site site_extend_1{"extend"};
+    static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS(this);
     // L80: if self.grow:
     //          self.b.extend(b"x" * 100)
     //      else:
     //          self.b.clear()
-    bool tmp_1 = snakehead::dyn::truth(grow);  SNK_CHECK_GC(80);
+    bool tmp_1 = py::dyn::truth(this->grow);  SNK_CHECK_GC(80);
     if (tmp_1) {
-        snakehead::dyn::callmethod(site_extend_1, b,
-                {snakehead::box(snakehead::bytes_literal<"x">() * 100)});  SNK_CHECK_GC(81);
+        py::dyn::callmethod(site_extend_1, this->b, {py::box(py::bytes_literal<"x">() * 100)});
+                SNK_CHECK_GC(81);
     } else {
-        snakehead::dyn::callmethod(site_clear_1, b, {});  SNK_CHECK(83);
+        py::dyn::callmethod(site_clear_1, this->b, {});  SNK_CHECK(83);
     }
     return 1;
 }
 
 // L31: def t(f, *a, **k):
-void t(snakehead::Any f, snakehead::tuple_of<snakehead::Any> _dyn_a,
-        snakehead::dict<snakehead::str, snakehead::Any> _dyn_k)
+void t(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("t", 31, void);
-    SNK_ROOTS(f, _dyn_a, _dyn_k, (snakehead::Any) a, (snakehead::Any) k, (snakehead::Any) tmp_1,
-            (snakehead::Any) tmp_2, (snakehead::Any) tmp_3, (snakehead::str) snk_u,
-            (snakehead::str) tmp_4);
+    SNK_ROOTS(f, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+            (str) snk_u, (str) tmp_4);
 
-    snakehead::Any a = snakehead::box(_dyn_a);  SNK_KEEP(a, _dyn_a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_KEEP(a, _dyn_a); SNK_GC();
 
-    snakehead::Any k = snakehead::box(_dyn_k);  SNK_KEEP(k, _dyn_k); SNK_GC();
+    Any k = py::box(_dyn_k);  SNK_KEEP(k, _dyn_k); SNK_GC();
     SNK_TRY {
         // L33: print(f(*a, **k))
-        snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*1", {a});
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {a});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-        snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "kwargs*1", {k});
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
-        snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
+        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
                 SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(33);
-        snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(33);
-    } SNK_EXCEPT(snakehead::Exception, e) {
+        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(33);
+    } SNK_EXCEPT(Exception, e) {
         // L35: print(type(e).__name__, e)
-        snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-                SNK_KEEP(snk_u); SNK_GC();
-        snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(35);
-        snakehead::print(snk_u, tmp_4);
-                SNK_KEEP(snk_u, tmp_4); SNK_DROP(snk_u, tmp_4); SNK_CHECK_GC(35);
+        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
+        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(35);
+        py::print(snk_u, tmp_4);  SNK_KEEP(snk_u, tmp_4); SNK_DROP(snk_u, tmp_4); SNK_CHECK_GC(35);
     } SNK_END_TRY
 }
 
 // L38: def native(c, v):
 // 1 where an int of a native size takes v: the size and the range are the machine's
-snakehead::Any native(snakehead::Any c, snakehead::Any v)
+Any native(Any c, Any v)
 {
-    SNK_DEF("native", 38, snakehead::Any);
+    SNK_DEF("native", 38, Any);
 
-    snakehead::Any result = {};
+    Any result = {};
     bool returning = false;
-            SNK_ROOTS(c, v, result, (snakehead::Any) tmp_1,
-                    (std::variant<snakehead::bytes, snakehead::str>) tmp_2,
-                    (snakehead::bytes) pack_1, (snakehead::Int) tmp_3, (snakehead::Any) tmp_4,
-                    (std::variant<snakehead::bytes, snakehead::str>) tmp_5, (snakehead::str) tmp_6,
-                    (std::tuple<snakehead::str, snakehead::str, snakehead::str>) tmp_7);
+            SNK_ROOTS(c, v, result, (Any) tmp_1, (std::variant<bytes, str>) tmp_2, (bytes) pack_1,
+                    (Int) tmp_3, (Any) tmp_4, (std::variant<bytes, str>) tmp_5, (str) tmp_6,
+                    (std::tuple<str, str, str>) tmp_7);
     SNK_TRY {
         // L41: return len(struct.pack(c, v)) // struct.calcsize(c)
-        snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
-                {c, snakehead::box(snakehead::str("bytes | str")),
-                snakehead::box(&snakehead::BytesObject::descriptor),
-                snakehead::box(&snakehead::StrObject::descriptor)});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
-        std::variant<snakehead::bytes, snakehead::str> tmp_2 =
-                snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(tmp_1,
-                "bytes | str");  SNK_KEEP(tmp_2, tmp_1); SNK_CHECK_GC(41);
-        snakehead::bytes pack_1 = ::snk::struct_::pack(tmp_2,
-                snakehead::tuple_of<snakehead::Any>{v});  SNK_KEEP(pack_1); SNK_CHECK(41);
-        snakehead::Int tmp_3 = snakehead::len(pack_1);  SNK_KEEP(tmp_3);
-        snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
-                {c, snakehead::box(snakehead::str("bytes | str")),
-                snakehead::box(&snakehead::BytesObject::descriptor),
-                snakehead::box(&snakehead::StrObject::descriptor)});
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
+                {c, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
+                py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
+        std::variant<bytes, str> tmp_2 =
+                py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
+                SNK_KEEP(tmp_2, tmp_1); SNK_CHECK_GC(41);
+        bytes pack_1 = ::snk::struct_::pack(tmp_2, tuple_of<Any>{v});
+                SNK_KEEP(pack_1); SNK_CHECK(41);
+        Int tmp_3 = py::len(pack_1);  SNK_KEEP(tmp_3);
+        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "union",
+                {c, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
+                py::box(&py::StrObject::descriptor)});
                 SNK_KEEP(tmp_4); SNK_DROP(pack_1, tmp_1, tmp_2); SNK_CHECK_GC(41);
-        std::variant<snakehead::bytes, snakehead::str> tmp_5 =
-                snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(tmp_4,
-                "bytes | str");  SNK_KEEP(tmp_5, tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(41);
-        snakehead::Int calcsize_1 = ::snk::struct_::calcsize(tmp_5);
-                SNK_DROP(tmp_5); SNK_CHECK(41);
-        snakehead::Int floordiv_1{};
-        SNK_REQUIRE(snakehead::floordiv(tmp_3, calcsize_1, floordiv_1), 41);
-        result = snakehead::box(floordiv_1);  SNK_KEEP(result); SNK_GC();
+        std::variant<bytes, str> tmp_5 =
+                py::dyn::to_union<std::variant<bytes, str>>(tmp_4, "bytes | str");
+                SNK_KEEP(tmp_5, tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(41);
+        Int calcsize_1 = ::snk::struct_::calcsize(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(41);
+        Int floordiv_1{};
+        SNK_REQUIRE(py::floordiv(tmp_3, calcsize_1, floordiv_1), 41);
+        result = py::box(floordiv_1);  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_EXCEPT(::snk::struct_::error, e) {
         returning = false;
         // L43: raise struct.error(str(e).partition(" requires ")[0]) from None
-        snakehead::str tmp_6 = snakehead::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(43);
-        std::tuple<snakehead::str, snakehead::str, snakehead::str> tmp_7 =
-                tmp_6.partition(" requires ");  SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK_GC(43);
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<::snk::struct_::error>(
-                snakehead::box(std::get<0>(tmp_7))), nullptr), 43);
+        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(43);
+        std::tuple<str, str, str> tmp_7 = tmp_6.partition(" requires ");
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK_GC(43);
+        SNK_RAISE(
+                py::with_cause(py::exception_with<::snk::struct_::error>(
+                py::box(std::get<0>(tmp_7))), nullptr), 43);
     } SNK_END_GUARD  SNK_DROP(c, v); SNK_PASS();
     if (returning)
         return result;  SNK_DROP(result);
-    return snakehead::Any();
+    return Any();
 }
 
 // L46: def main():
@@ -176,419 +170,332 @@ void main()
 {
     SNK_DEF("main", 46, void);
 
-    static constinit const snakehead::dyn::Site site_unpack_from_1{"unpack_from"};
-    snakehead::Any b = snakehead::dyn::unbound();  SNK_CHECK(47);
-    snakehead::Any off = snakehead::dyn::unbound();  SNK_CHECK(47);
-            SNK_ROOTS(b, off, (snakehead::Any) tmp_1, (snakehead::shadow::ErasedWide) snk_held_7,
-                    (snakehead::Any) _dyn_off_48_4, (snakehead::Any) tmp_2, (snakehead::Any) tmp_3,
-                    (snakehead::Any) tmp_4, (snakehead::bytearray) tmp_5,
-                    (::snk::struct_::Struct*) struct_1, (snakehead::str) c, (snakehead::Any) v,
-                    (snakehead::shadow::ErasedWide) snk_held_8, (snakehead::str) c_item_1,
-                    (snakehead::shadow::ErasedWide) snk_held_9, (snakehead::Any) v_item_1,
-                    (snakehead::Any) tmp_7, (snakehead::Any) tmp_8, (snakehead::Any) tmp_9,
-                    (snakehead::shadow::ErasedWide) snk_held_10, (snakehead::str) c_item_2,
-                    (snakehead::shadow::ErasedWide) snk_held_11, (snakehead::Any) v_item_2,
-                    (snakehead::Any) tmp_10, (snakehead::Any) tmp_11, (snakehead::Any) tmp_12,
-                    (snakehead::Any) tmp_13, (snakehead::Any) tmp_14, (snakehead::Any) tmp_15,
-                    (snakehead::shadow::ErasedWide) snk_held_12, (snakehead::Any) v_item_3,
-                    (snakehead::Any) tmp_16, (snakehead::shadow::ErasedWide) snk_held_13,
-                    (snakehead::Any) v_item_4, (snakehead::Any) tmp_17, (snakehead::Any) tmp_18,
-                    (snakehead::Any) tmp_19);
+    static constinit const py::dyn::Site site_unpack_from_1{"unpack_from"};
+    Any b = py::dyn::unbound();  SNK_CHECK(47);
+    Any off = py::dyn::unbound();  SNK_CHECK(47);
+            SNK_ROOTS(b, off, (Any) tmp_1, (py::shadow::ErasedWide) held, (Any) _dyn_off_48_4,
+                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (bytearray) tmp_5,
+                    (::snk::struct_::Struct*) struct_1, (str) c, (Any) v,
+                    (py::shadow::ErasedWide) held_2, (str) c_item_1,
+                    (py::shadow::ErasedWide) held_3, (Any) v_item_1, (Any) tmp_7, (Any) tmp_8,
+                    (Any) tmp_9, (py::shadow::ErasedWide) held_4, (str) c_item_2,
+                    (py::shadow::ErasedWide) held_5, (Any) v_item_2, (Any) tmp_10, (Any) tmp_11,
+                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
+                    (py::shadow::ErasedWide) held_6, (Any) v_item_3, (Any) tmp_16,
+                    (py::shadow::ErasedWide) held_7, (Any) v_item_4, (Any) tmp_17, (Any) tmp_18,
+                    (Any) tmp_19);
     // L47: b = bytes(range(16))
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "range",
-            {snakehead::box(snakehead::Int(16))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
-    b = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes", {tmp_1});
-            SNK_KEEP(b); SNK_CHECK_GC(47);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(16))});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
+    b = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_1});  SNK_KEEP(b); SNK_CHECK_GC(47);
     {
-        auto&& snk_held_7 = snakehead::list<snakehead::Any>{
-                snakehead::box(
+        auto&& held =
+                list<Any>{
+                py::box(
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-                &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-                return snakehead::bigint::constant_int(k); }())),
-                snakehead::box(
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
+                return py::bigint::constant_int(k); }())),
+                py::box(
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-                &snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}};
-                return snakehead::bigint::constant_int(k); }())),
-                snakehead::box(
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}};
+                return py::bigint::constant_int(k); }())),
+                py::box(
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-                &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
-                return snakehead::bigint::constant_int(k); }())),
-                snakehead::box(snakehead::Int(std::int64_t{9223372036854775807})),
-                snakehead::box(snakehead::Int((-std::int64_t{9223372036854775807} - 1))),
-                snakehead::box(snakehead::init(snakehead::make<I>(),
-                snakehead::box(snakehead::Int(4)))),
-                snakehead::box(snakehead::init(snakehead::make<I>(),
-                snakehead::box(
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
+                }())), py::box(Int(std::int64_t{9223372036854775807})),
+                py::box(Int((-std::int64_t{9223372036854775807} - 1))),
+                py::box(py::init(py::make<I>(), py::box(Int(4)))),
+                py::box(py::init(py::make<I>(),
+                py::box(
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-                &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-                return snakehead::bigint::constant_int(k); }())))), snakehead::box(true),
-                snakehead::box(1.0), snakehead::box(snakehead::str("1")), snakehead::Any(),
-                snakehead::box(snakehead::Int(16)), snakehead::box(snakehead::Int(-16)),
-                snakehead::box(snakehead::Int(-17)), snakehead::box(snakehead::Int(13))};
-                SNK_KEEP(snk_held_7); SNK_GC();
-        for (snakehead::Any _dyn_off_48_4 : snk_held_7) {  SNK_KEEP(_dyn_off_48_4); SNK_GC_POLL(48);
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
+                return py::bigint::constant_int(k); }())))), py::box(true), py::box(1.0),
+                py::box(str("1")), Any(), py::box(Int(16)), py::box(Int(-16)), py::box(Int(-17)),
+                py::box(Int(13))};  SNK_KEEP(held); SNK_GC();
+        for (Any _dyn_off_48_4 : held) {  SNK_KEEP(_dyn_off_48_4); SNK_GC_POLL(48);
             off = _dyn_off_48_4;  SNK_KEEP(off);
             // L49: t(struct.unpack_from, "<i", b, off)
-            snakehead::Any tmp_2 =
-                    snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::struct_::unpack_from>,
-                    snakehead::fn<snakehead::tuple_of<snakehead::Any>(
-                    std::variant<snakehead::bytes, snakehead::str>,
-                    std::variant<snakehead::bytearray, snakehead::bytes>,
-                    snakehead::Any)>>(::snk::struct_::unpack_from,
-                    []() -> const snakehead::dyn::FuncInfo* {
-                     static constexpr snakehead::dyn::Param ps[] =
+            Any tmp_2 =
+                    py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::unpack_from>,
+                    fn<tuple_of<Any>(std::variant<bytes, str>, std::variant<bytearray, bytes>,
+                    Any)>>(::snk::struct_::unpack_from,
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] =
                     {{"format", 0, false}, {"buffer", 0, false}, {"offset", 0, true}};
-                    static constexpr snakehead::dyn::FuncInfo info{"unpack_from", ps, 3};
-                    return &info; }(),
+                    static constexpr py::dyn::FuncInfo info{"unpack_from", ps, 3}; return &info;
+                    }(),
                     [](
-                    const snakehead::fn<snakehead::tuple_of<snakehead::Any>(
-                    std::variant<snakehead::bytes, snakehead::str>,
-                    std::variant<snakehead::bytearray, snakehead::bytes>,
-                    snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-                     const auto a0_ =
-                    snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(a[0],
+                    const fn<tuple_of<Any>(std::variant<bytes, str>, std::variant<bytearray, bytes>,
+                    Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+                     const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
                     "bytes | str"); const auto a1_ =
-                    snakehead::dyn::to_union<std::variant<snakehead::bytearray, snakehead::bytes>>(
-                    a[1], "bytearray | bytes");
-                    const auto a2_ = (snakehead::dyn::missing(a[2])
-                    ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(0))) : a[2]);
-                    if (snakehead::raised()) return snakehead::Any();
-                    return snakehead::box(f(a0_, a1_, a2_)); });  SNK_KEEP(tmp_2); SNK_CHECK(49);
-            ::snk::std_struct_objects::t(tmp_2,
-                    snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::str("<i")), b,
-                    off}, snakehead::dict<snakehead::str, snakehead::Any>());  SNK_CHECK(49);
+                    py::dyn::to_union<std::variant<bytearray, bytes>>(a[1], "bytearray | bytes");
+                    const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(Int(0)))
+                    : a[2]); if (py::raised()) return Any(); return py::box(f(a0_, a1_, a2_)); });
+                    SNK_KEEP(tmp_2); SNK_CHECK(49);
+            std_struct_objects::t(tmp_2, tuple_of<Any>{py::box(str("<i")), b, off},
+                    dict<str, Any>());  SNK_CHECK(49);
             // L50: t(struct.pack_into, "<i", bytearray(16), off, 7)
-            snakehead::Any tmp_3 =
-                    snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::struct_::pack_into>,
-                    snakehead::fn<void(std::variant<snakehead::bytes, snakehead::str>,
-                    snakehead::bytearray, snakehead::Any,
-                    snakehead::tuple_of<snakehead::Any>)>>(::snk::struct_::pack_into,
-                    []() -> const snakehead::dyn::FuncInfo* {
-                     static constexpr snakehead::dyn::Param ps[] =
+            Any tmp_3 =
+                    py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::pack_into>,
+                    fn<void(std::variant<bytes, str>, bytearray, Any, tuple_of<Any>)>>(
+                    ::snk::struct_::pack_into,
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] =
                     {{"format", 1, false}, {"buffer", 1, false}, {"offset", 1, false},
-                    {"values", 3, false}};
-                    static constexpr snakehead::dyn::FuncInfo info{"pack_into", ps, 4};
-                    return &info; }(),
+                    {"values", 3, false}}; static constexpr py::dyn::FuncInfo info{"pack_into", ps,
+                    4}; return &info; }(),
                     [](
-                    const snakehead::fn<void(std::variant<snakehead::bytes, snakehead::str>,
-                    snakehead::bytearray, snakehead::Any,
-                    snakehead::tuple_of<snakehead::Any>)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-                     const auto a0_ =
-                    snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(a[0],
-                    "bytes | str"); const auto a1_ = snakehead::dyn::to_bytearray(a[1]);
-                    const auto a3_ = snakehead::dyn::to_tuple(a[3]);
-                    if (snakehead::raised()) return snakehead::Any(); f(a0_, a1_, a[2], a3_);
-                    return snakehead::Any(); });  SNK_KEEP(tmp_3); SNK_CHECK(50);
-            snakehead::Any tmp_4 = snakehead::box(snakehead::str("<i"));  SNK_KEEP(tmp_4);
-            snakehead::bytearray tmp_5 = snakehead::bytearray::of_count(16);
-                    SNK_KEEP(tmp_5); SNK_CHECK(50);
-            ::snk::std_struct_objects::t(tmp_3,
-                    snakehead::tuple_of<snakehead::Any>{tmp_4, snakehead::box(tmp_5), off,
-                    snakehead::box(snakehead::Int(7))},
-                    snakehead::dict<snakehead::str, snakehead::Any>());
-                    SNK_KEEP(tmp_5); SNK_CHECK(50);
+                    const fn<void(std::variant<bytes, str>, bytearray, Any,
+                    tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                     const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
+                    "bytes | str"); const auto a1_ = py::dyn::to_bytearray(a[1]);
+                    const auto a3_ = py::dyn::to_tuple(a[3]); if (py::raised()) return Any();
+                    f(a0_, a1_, a[2], a3_); return Any(); });  SNK_KEEP(tmp_3); SNK_CHECK(50);
+            Any tmp_4 = py::box(str("<i"));  SNK_KEEP(tmp_4);
+            bytearray tmp_5 = bytearray::of_count(16);  SNK_KEEP(tmp_5); SNK_CHECK(50);
+            std_struct_objects::t(tmp_3, tuple_of<Any>{tmp_4, py::box(tmp_5), off, py::box(Int(7))},
+                    dict<str, Any>());  SNK_KEEP(tmp_5); SNK_CHECK(50);
             // L51: t(struct.Struct("<i").unpack_from, b, offset=off)
             ::snk::struct_::Struct* struct_1 =
-                    snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                    std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, "<i"});
+                    py::init_rooted(py::make<::snk::struct_::Struct>(),
+                    std::variant<bytes, str>{std::in_place_index<1>, "<i"});
                     SNK_KEEP(struct_1); SNK_CHECK(51);
-            snakehead::Any tmp_6 = snakehead::dyn::getattr(site_unpack_from_1,
-                    snakehead::box(struct_1));  SNK_KEEP(struct_1); SNK_CHECK(51);
-            ::snk::std_struct_objects::t(tmp_6, snakehead::tuple_of<snakehead::Any>{b},
-                    snakehead::dict<snakehead::str, snakehead::Any>{{"offset", off}});
+            Any tmp_6 = py::dyn::getattr(site_unpack_from_1, py::box(struct_1));
+                    SNK_KEEP(struct_1); SNK_CHECK(51);
+            std_struct_objects::t(tmp_6, tuple_of<Any>{b}, dict<str, Any>{{"offset", off}});
                     SNK_CHECK(51);
         }
     }
-    snakehead::str c;  SNK_KEEP(c);
-    snakehead::Any v;  SNK_KEEP(v);
+    str c;  SNK_KEEP(c);
+    Any v;  SNK_KEEP(v);
     {
-        auto&& snk_held_8 = snakehead::str("bBhHiIlLqQnN").chars();  SNK_KEEP(snk_held_8); SNK_GC();
-        for (snakehead::str c_item_1 : snk_held_8) {  SNK_KEEP(c_item_1); SNK_GC();
+        auto&& held_2 = str("bBhHiIlLqQnN").chars();  SNK_KEEP(held_2); SNK_GC();
+        for (str c_item_1 : held_2) {  SNK_KEEP(c_item_1); SNK_GC();
             c = c_item_1;  SNK_KEEP(c); SNK_POLL(52);
             {
-                auto&& snk_held_9 = snakehead::list<snakehead::Any>{
-                        snakehead::box(snakehead::init(snakehead::make<I>(),
-                        snakehead::box(snakehead::Int(5)))),
-                        snakehead::box(snakehead::init(snakehead::make<I>(),
-                        snakehead::box(snakehead::Int(-1)))),
-                        snakehead::box(snakehead::init(snakehead::make<I>(),
-                        snakehead::box(snakehead::Int(300)))),
-                        snakehead::box(snakehead::init(snakehead::make<I>(),
-                        snakehead::box(
+                auto&& held_3 = list<Any>{py::box(py::init(py::make<I>(), py::box(Int(5)))),
+                        py::box(py::init(py::make<I>(), py::box(Int(-1)))),
+                        py::box(py::init(py::make<I>(), py::box(Int(300)))),
+                        py::box(py::init(py::make<I>(),
+                        py::box(
                         (
-                        []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-                        &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-                        return snakehead::bigint::constant_int(k); }())))),
-                        snakehead::box(snakehead::make<F>()),
-                        snakehead::box(snakehead::make<Raises>()), snakehead::box(true),
-                        snakehead::box(1.0), snakehead::box(snakehead::str("1")), snakehead::Any()};
-                        SNK_KEEP(snk_held_9);
-                for (snakehead::Any v_item_1 : snk_held_9) {  SNK_KEEP(v_item_1); SNK_GC();
+                        []() noexcept { static constexpr py::bigint::Constant<3> k{
+                        &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
+                        return py::bigint::constant_int(k); }())))), py::box(py::make<F>()),
+                        py::box(py::make<Raises>()), py::box(true), py::box(1.0), py::box(str("1")),
+                        Any()};  SNK_KEEP(held_3);
+                for (Any v_item_1 : held_3) {  SNK_KEEP(v_item_1); SNK_GC();
                     v = v_item_1;  SNK_KEEP(v); SNK_POLL(53);
-                    if (snakehead::text_has("lLnN", c)) {
+                    if (py::text_has("lLnN", c)) {
                         // L55: t(native, c, v)
-                        snakehead::Any tmp_7 =
-                                snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::std_struct_objects::native>,
-                                snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any)>>(
-                                ::snk::std_struct_objects::native,
-                                []() -> const snakehead::dyn::FuncInfo* {
-                                 static constexpr snakehead::dyn::Param ps[] =
+                        Any tmp_7 =
+                                py::dyn::module_function<py::dyn::FunctionTag<&std_struct_objects::native>,
+                                fn<Any(Any, Any)>>(std_struct_objects::native,
+                                []() -> const py::dyn::FuncInfo* {
+                                 static constexpr py::dyn::Param ps[] =
                                 {{"c", 0, false}, {"v", 0, false}};
-                                static constexpr snakehead::dyn::FuncInfo info{"native", ps, 2};
+                                static constexpr py::dyn::FuncInfo info{"native", ps, 2};
                                 return &info; }(),
                                 [](
-                                const snakehead::fn<snakehead::Any(snakehead::Any,
-                                snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+                                const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                                  return f(a[0], a[1]); });  SNK_KEEP(tmp_7); SNK_CHECK(55);
-                        ::snk::std_struct_objects::t(tmp_7,
-                                snakehead::tuple_of<snakehead::Any>{snakehead::box(c), v},
-                                snakehead::dict<snakehead::str, snakehead::Any>());
-                                SNK_KEEP(c); SNK_CHECK(55);
+                        std_struct_objects::t(tmp_7, tuple_of<Any>{py::box(c), v},
+                                dict<str, Any>());  SNK_KEEP(c); SNK_CHECK(55);
                     } else {
                         // L57: t(struct.pack, c, v)
-                        snakehead::Any tmp_8 =
-                                snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::struct_::pack>,
-                                snakehead::fn<snakehead::bytes(
-                                std::variant<snakehead::bytes, snakehead::str>,
-                                snakehead::tuple_of<snakehead::Any>)>>(::snk::struct_::pack,
-                                []() -> const snakehead::dyn::FuncInfo* {
-                                 static constexpr snakehead::dyn::Param ps[] =
+                        Any tmp_8 =
+                                py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::pack>,
+                                fn<bytes(std::variant<bytes, str>, tuple_of<Any>)>>(
+                                ::snk::struct_::pack,
+                                []() -> const py::dyn::FuncInfo* {
+                                 static constexpr py::dyn::Param ps[] =
                                 {{"format", 1, false}, {"values", 3, false}};
-                                static constexpr snakehead::dyn::FuncInfo info{"pack", ps, 2};
+                                static constexpr py::dyn::FuncInfo info{"pack", ps, 2};
                                 return &info; }(),
                                 [](
-                                const snakehead::fn<snakehead::bytes(
-                                std::variant<snakehead::bytes, snakehead::str>,
-                                snakehead::tuple_of<snakehead::Any>)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-                                 const auto a0_ =
-                                snakehead::dyn::to_union<std::variant<snakehead::bytes,
-                                snakehead::str>>(a[0], "bytes | str");
-                                const auto a1_ = snakehead::dyn::to_tuple(a[1]);
-                                if (snakehead::raised()) return snakehead::Any();
-                                return snakehead::box(f(a0_, a1_)); });
+                                const fn<bytes(std::variant<bytes, str>,
+                                tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                                 const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
+                                "bytes | str"); const auto a1_ = py::dyn::to_tuple(a[1]);
+                                if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
                                 SNK_KEEP(tmp_8); SNK_CHECK(57);
-                        ::snk::std_struct_objects::t(tmp_8,
-                                snakehead::tuple_of<snakehead::Any>{snakehead::box(c), v},
-                                snakehead::dict<snakehead::str, snakehead::Any>());
-                                SNK_KEEP(c); SNK_CHECK(57);
+                        std_struct_objects::t(tmp_8, tuple_of<Any>{py::box(c), v},
+                                dict<str, Any>());  SNK_KEEP(c); SNK_CHECK(57);
                     }
-                    if (!snakehead::text_has("nN", c)) {
+                    if (!py::text_has("nN", c)) {
                         // L59: t(struct.pack, ">" + c, v)
-                        snakehead::Any tmp_9 =
-                                snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::struct_::pack>,
-                                snakehead::fn<snakehead::bytes(
-                                std::variant<snakehead::bytes, snakehead::str>,
-                                snakehead::tuple_of<snakehead::Any>)>>(::snk::struct_::pack,
-                                []() -> const snakehead::dyn::FuncInfo* {
-                                 static constexpr snakehead::dyn::Param ps[] =
+                        Any tmp_9 =
+                                py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::pack>,
+                                fn<bytes(std::variant<bytes, str>, tuple_of<Any>)>>(
+                                ::snk::struct_::pack,
+                                []() -> const py::dyn::FuncInfo* {
+                                 static constexpr py::dyn::Param ps[] =
                                 {{"format", 1, false}, {"values", 3, false}};
-                                static constexpr snakehead::dyn::FuncInfo info{"pack", ps, 2};
+                                static constexpr py::dyn::FuncInfo info{"pack", ps, 2};
                                 return &info; }(),
                                 [](
-                                const snakehead::fn<snakehead::bytes(
-                                std::variant<snakehead::bytes, snakehead::str>,
-                                snakehead::tuple_of<snakehead::Any>)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-                                 const auto a0_ =
-                                snakehead::dyn::to_union<std::variant<snakehead::bytes,
-                                snakehead::str>>(a[0], "bytes | str");
-                                const auto a1_ = snakehead::dyn::to_tuple(a[1]);
-                                if (snakehead::raised()) return snakehead::Any();
-                                return snakehead::box(f(a0_, a1_)); });
+                                const fn<bytes(std::variant<bytes, str>,
+                                tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                                 const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
+                                "bytes | str"); const auto a1_ = py::dyn::to_tuple(a[1]);
+                                if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
                                 SNK_KEEP(tmp_9); SNK_CHECK(59);
-                        ::snk::std_struct_objects::t(tmp_9,
-                                snakehead::tuple_of<snakehead::Any>{snakehead::box(">" + c), v},
-                                snakehead::dict<snakehead::str, snakehead::Any>());  SNK_CHECK(59);
+                        std_struct_objects::t(tmp_9, tuple_of<Any>{py::box(">" + c), v},
+                                dict<str, Any>());  SNK_CHECK(59);
                     }
                 }
             }
         }
     }
     {
-        auto&& snk_held_10 = snakehead::str("efd").chars();  SNK_KEEP(snk_held_10); SNK_GC();
-        for (snakehead::str c_item_2 : snk_held_10) {  SNK_KEEP(c_item_2); SNK_GC();
+        auto&& held_4 = str("efd").chars();  SNK_KEEP(held_4); SNK_GC();
+        for (str c_item_2 : held_4) {  SNK_KEEP(c_item_2); SNK_GC();
             c = c_item_2;  SNK_KEEP(c); SNK_POLL(60);
             {
-                auto&& snk_held_11 = snakehead::list<snakehead::Any>{
-                        snakehead::box(snakehead::init(snakehead::make<I>(),
-                        snakehead::box(snakehead::Int(5)))), snakehead::box(snakehead::make<F>()),
-                        snakehead::box(snakehead::init(snakehead::make<I>(),
-                        snakehead::box(
+                auto&& held_5 = list<Any>{py::box(py::init(py::make<I>(), py::box(Int(5)))),
+                        py::box(py::make<F>()),
+                        py::box(py::init(py::make<I>(),
+                        py::box(
                         (
-                        []() noexcept { static constexpr snakehead::bigint::Constant<67> k{
-                        &snakehead::bigint::Big::gc_type, 67, 67,
+                        []() noexcept { static constexpr py::bigint::Constant<67> k{
+                        &py::bigint::Big::gc_type, 67, 67,
                         {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
                         0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
                         0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
                         0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
-                        return snakehead::bigint::constant_int(k); }())))),
-                        snakehead::box(snakehead::make<Raises>()), snakehead::box(true),
-                        snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("1")),
-                        snakehead::Any(),
-                        snakehead::box(
+                        return py::bigint::constant_int(k); }())))), py::box(py::make<Raises>()),
+                        py::box(true), py::box(Int(1)), py::box(str("1")), Any(),
+                        py::box(
                         (
-                        []() noexcept { static constexpr snakehead::bigint::Constant<45> k{
-                        &snakehead::bigint::Big::gc_type, 45, 45,
+                        []() noexcept { static constexpr py::bigint::Constant<45> k{
+                        &py::bigint::Big::gc_type, 45, 45,
                         {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1051132928u, 37976034u,
                         213548078u, 104066011u, 304828041u, 715397434u, 941855333u, 836882521u,
                         52261513u, 75578910u, 498298143u, 431661287u, 148584805u, 440565732u,
                         221242225u, 1038135174u, 196296115u, 697592331u, 413537523u, 241881486u,
                         4733296u, 487291893u, 752880697u, 22065069u, 342109743u, 769808639u,
                         767119712u, 24626061u, 859610095u, 872365233u, 991945829u, 436u}};
-                        return snakehead::bigint::constant_int(k); }()))};  SNK_KEEP(snk_held_11);
-                for (snakehead::Any v_item_2 : snk_held_11) {  SNK_KEEP(v_item_2); SNK_GC();
+                        return py::bigint::constant_int(k); }()))};  SNK_KEEP(held_5);
+                for (Any v_item_2 : held_5) {  SNK_KEEP(v_item_2); SNK_GC();
                     v = v_item_2;  SNK_KEEP(v); SNK_POLL(61);
                     // L62: t(struct.pack, "<" + c, v)
-                    snakehead::Any tmp_10 =
-                            snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::struct_::pack>,
-                            snakehead::fn<snakehead::bytes(
-                            std::variant<snakehead::bytes, snakehead::str>,
-                            snakehead::tuple_of<snakehead::Any>)>>(::snk::struct_::pack,
-                            []() -> const snakehead::dyn::FuncInfo* {
-                             static constexpr snakehead::dyn::Param ps[] =
+                    Any tmp_10 =
+                            py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::pack>,
+                            fn<bytes(std::variant<bytes, str>, tuple_of<Any>)>>(
+                            ::snk::struct_::pack,
+                            []() -> const py::dyn::FuncInfo* {
+                             static constexpr py::dyn::Param ps[] =
                             {{"format", 1, false}, {"values", 3, false}};
-                            static constexpr snakehead::dyn::FuncInfo info{"pack", ps, 2};
-                            return &info; }(),
+                            static constexpr py::dyn::FuncInfo info{"pack", ps, 2}; return &info;
+                            }(),
                             [](
-                            const snakehead::fn<snakehead::bytes(
-                            std::variant<snakehead::bytes, snakehead::str>,
-                            snakehead::tuple_of<snakehead::Any>)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-                             const auto a0_ =
-                            snakehead::dyn::to_union<std::variant<snakehead::bytes,
-                            snakehead::str>>(a[0], "bytes | str");
-                            const auto a1_ = snakehead::dyn::to_tuple(a[1]);
-                            if (snakehead::raised()) return snakehead::Any();
-                            return snakehead::box(f(a0_, a1_)); });
+                            const fn<bytes(std::variant<bytes, str>,
+                            tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                             const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
+                            "bytes | str"); const auto a1_ = py::dyn::to_tuple(a[1]);
+                            if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
                             SNK_KEEP(tmp_10); SNK_CHECK(62);
-                    ::snk::std_struct_objects::t(tmp_10,
-                            snakehead::tuple_of<snakehead::Any>{snakehead::box("<" + c), v},
-                            snakehead::dict<snakehead::str, snakehead::Any>());  SNK_CHECK(62);
+                    std_struct_objects::t(tmp_10, tuple_of<Any>{py::box("<" + c), v},
+                            dict<str, Any>());  SNK_CHECK(62);
                 }
             }
         }
     }
     // L63: for v in (I(0), B(), F(), [], [0], "", "x", None, 0.0, Raises()):
     //          t(struct.pack, "?", v)
-    snakehead::Any tmp_11 = snakehead::box(
-            snakehead::init(snakehead::make<I>(), snakehead::box(snakehead::Int(0))));
-            SNK_KEEP(tmp_11); SNK_GC();
-    snakehead::Any tmp_12 = snakehead::box(snakehead::make<B>());  SNK_KEEP(tmp_12); SNK_GC();
-    snakehead::Any tmp_13 = snakehead::box(snakehead::make<F>());  SNK_KEEP(tmp_13); SNK_GC();
-    snakehead::Any tmp_14 = snakehead::box(snakehead::list<snakehead::Any>());
-            SNK_KEEP(tmp_14); SNK_GC();
-    snakehead::Any tmp_15 = snakehead::dyn::box_copy(snakehead::list<snakehead::Int>{0});
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(63);
+    Any tmp_11 = py::box(py::init(py::make<I>(), py::box(Int(0))));  SNK_KEEP(tmp_11); SNK_GC();
+    Any tmp_12 = py::box(py::make<B>());  SNK_KEEP(tmp_12); SNK_GC();
+    Any tmp_13 = py::box(py::make<F>());  SNK_KEEP(tmp_13); SNK_GC();
+    Any tmp_14 = py::box(list<Any>());  SNK_KEEP(tmp_14); SNK_GC();
+    Any tmp_15 = py::dyn::box_copy(list<Int>{0});  SNK_KEEP(tmp_15); SNK_CHECK_GC(63);
     {
-        auto&& snk_held_12 = snakehead::list<snakehead::Any>{tmp_11, tmp_12, tmp_13, tmp_14, tmp_15,
-                snakehead::box(snakehead::str("")), snakehead::box(snakehead::str("x")),
-                snakehead::Any(), snakehead::box(0.0), snakehead::box(snakehead::make<Raises>())};
-                SNK_KEEP(snk_held_12); SNK_GC();
-        for (snakehead::Any v_item_3 : snk_held_12) {  SNK_KEEP(v_item_3); SNK_GC();
+        auto&& held_6 = list<Any>{tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, py::box(str("")),
+                py::box(str("x")), Any(), py::box(0.0), py::box(py::make<Raises>())};
+                SNK_KEEP(held_6); SNK_GC();
+        for (Any v_item_3 : held_6) {  SNK_KEEP(v_item_3); SNK_GC();
             v = v_item_3;  SNK_KEEP(v); SNK_POLL(63);
             // L64: t(struct.pack, "?", v)
-            snakehead::Any tmp_16 =
-                    snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::struct_::pack>,
-                    snakehead::fn<snakehead::bytes(std::variant<snakehead::bytes, snakehead::str>,
-                    snakehead::tuple_of<snakehead::Any>)>>(::snk::struct_::pack,
-                    []() -> const snakehead::dyn::FuncInfo* {
-                     static constexpr snakehead::dyn::Param ps[] =
+            Any tmp_16 =
+                    py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::pack>,
+                    fn<bytes(std::variant<bytes, str>, tuple_of<Any>)>>(::snk::struct_::pack,
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] =
                     {{"format", 1, false}, {"values", 3, false}};
-                    static constexpr snakehead::dyn::FuncInfo info{"pack", ps, 2}; return &info;
-                    }(),
+                    static constexpr py::dyn::FuncInfo info{"pack", ps, 2}; return &info; }(),
                     [](
-                    const snakehead::fn<snakehead::bytes(
-                    std::variant<snakehead::bytes, snakehead::str>,
-                    snakehead::tuple_of<snakehead::Any>)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-                     const auto a0_ =
-                    snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(a[0],
-                    "bytes | str"); const auto a1_ = snakehead::dyn::to_tuple(a[1]);
-                    if (snakehead::raised()) return snakehead::Any();
-                    return snakehead::box(f(a0_, a1_)); });  SNK_KEEP(tmp_16); SNK_CHECK(64);
-            ::snk::std_struct_objects::t(tmp_16,
-                    snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::str("?")), v},
-                    snakehead::dict<snakehead::str, snakehead::Any>());  SNK_CHECK(64);
+                    const fn<bytes(std::variant<bytes, str>,
+                    tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                     const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
+                    "bytes | str"); const auto a1_ = py::dyn::to_tuple(a[1]);
+                    if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
+                    SNK_KEEP(tmp_16); SNK_CHECK(64);
+            std_struct_objects::t(tmp_16, tuple_of<Any>{py::box(str("?")), v}, dict<str, Any>());
+                    SNK_CHECK(64);
         }
     }
     {
-        auto&& snk_held_13 = snakehead::list<snakehead::Any>{
-                snakehead::box(snakehead::init(snakehead::make<I>(),
-                snakehead::box(snakehead::Int(65)))), snakehead::box(snakehead::Int(65)),
-                snakehead::box(snakehead::str("a")),
-                snakehead::box(snakehead::bytes_literal<"ab">()),
-                snakehead::box(snakehead::bytes_literal<"a">()),
-                snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"a">()))};
-                SNK_KEEP(snk_held_13); SNK_GC();
-        for (snakehead::Any v_item_4 : snk_held_13) {  SNK_KEEP(v_item_4); SNK_GC();
+        auto&& held_7 = list<Any>{py::box(py::init(py::make<I>(), py::box(Int(65)))),
+                py::box(Int(65)), py::box(str("a")), py::box(py::bytes_literal<"ab">()),
+                py::box(py::bytes_literal<"a">()),
+                py::box(bytearray::of_view(py::bytes_literal<"a">()))};  SNK_KEEP(held_7); SNK_GC();
+        for (Any v_item_4 : held_7) {  SNK_KEEP(v_item_4); SNK_GC();
             v = v_item_4;  SNK_KEEP(v); SNK_POLL(65);
             // L66: t(struct.pack, "c", v)
-            snakehead::Any tmp_17 =
-                    snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::struct_::pack>,
-                    snakehead::fn<snakehead::bytes(std::variant<snakehead::bytes, snakehead::str>,
-                    snakehead::tuple_of<snakehead::Any>)>>(::snk::struct_::pack,
-                    []() -> const snakehead::dyn::FuncInfo* {
-                     static constexpr snakehead::dyn::Param ps[] =
+            Any tmp_17 =
+                    py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::pack>,
+                    fn<bytes(std::variant<bytes, str>, tuple_of<Any>)>>(::snk::struct_::pack,
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] =
                     {{"format", 1, false}, {"values", 3, false}};
-                    static constexpr snakehead::dyn::FuncInfo info{"pack", ps, 2}; return &info;
-                    }(),
+                    static constexpr py::dyn::FuncInfo info{"pack", ps, 2}; return &info; }(),
                     [](
-                    const snakehead::fn<snakehead::bytes(
-                    std::variant<snakehead::bytes, snakehead::str>,
-                    snakehead::tuple_of<snakehead::Any>)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-                     const auto a0_ =
-                    snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(a[0],
-                    "bytes | str"); const auto a1_ = snakehead::dyn::to_tuple(a[1]);
-                    if (snakehead::raised()) return snakehead::Any();
-                    return snakehead::box(f(a0_, a1_)); });  SNK_KEEP(tmp_17); SNK_CHECK(66);
-            ::snk::std_struct_objects::t(tmp_17,
-                    snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::str("c")), v},
-                    snakehead::dict<snakehead::str, snakehead::Any>());  SNK_CHECK(66);
+                    const fn<bytes(std::variant<bytes, str>,
+                    tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                     const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
+                    "bytes | str"); const auto a1_ = py::dyn::to_tuple(a[1]);
+                    if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
+                    SNK_KEEP(tmp_17); SNK_CHECK(66);
+            std_struct_objects::t(tmp_17, tuple_of<Any>{py::box(str("c")), v}, dict<str, Any>());
+                    SNK_CHECK(66);
             // L67: t(struct.pack, "3s", v)
-            snakehead::Any tmp_18 =
-                    snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::struct_::pack>,
-                    snakehead::fn<snakehead::bytes(std::variant<snakehead::bytes, snakehead::str>,
-                    snakehead::tuple_of<snakehead::Any>)>>(::snk::struct_::pack,
-                    []() -> const snakehead::dyn::FuncInfo* {
-                     static constexpr snakehead::dyn::Param ps[] =
+            Any tmp_18 =
+                    py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::pack>,
+                    fn<bytes(std::variant<bytes, str>, tuple_of<Any>)>>(::snk::struct_::pack,
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] =
                     {{"format", 1, false}, {"values", 3, false}};
-                    static constexpr snakehead::dyn::FuncInfo info{"pack", ps, 2}; return &info;
-                    }(),
+                    static constexpr py::dyn::FuncInfo info{"pack", ps, 2}; return &info; }(),
                     [](
-                    const snakehead::fn<snakehead::bytes(
-                    std::variant<snakehead::bytes, snakehead::str>,
-                    snakehead::tuple_of<snakehead::Any>)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-                     const auto a0_ =
-                    snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(a[0],
-                    "bytes | str"); const auto a1_ = snakehead::dyn::to_tuple(a[1]);
-                    if (snakehead::raised()) return snakehead::Any();
-                    return snakehead::box(f(a0_, a1_)); });  SNK_KEEP(tmp_18); SNK_CHECK(67);
-            ::snk::std_struct_objects::t(tmp_18,
-                    snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::str("3s")), v},
-                    snakehead::dict<snakehead::str, snakehead::Any>());  SNK_CHECK(67);
+                    const fn<bytes(std::variant<bytes, str>,
+                    tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                     const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
+                    "bytes | str"); const auto a1_ = py::dyn::to_tuple(a[1]);
+                    if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
+                    SNK_KEEP(tmp_18); SNK_CHECK(67);
+            std_struct_objects::t(tmp_18, tuple_of<Any>{py::box(str("3s")), v}, dict<str, Any>());
+                    SNK_CHECK(67);
             // L68: t(struct.pack, "3p", v)
-            snakehead::Any tmp_19 =
-                    snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::struct_::pack>,
-                    snakehead::fn<snakehead::bytes(std::variant<snakehead::bytes, snakehead::str>,
-                    snakehead::tuple_of<snakehead::Any>)>>(::snk::struct_::pack,
-                    []() -> const snakehead::dyn::FuncInfo* {
-                     static constexpr snakehead::dyn::Param ps[] =
+            Any tmp_19 =
+                    py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::pack>,
+                    fn<bytes(std::variant<bytes, str>, tuple_of<Any>)>>(::snk::struct_::pack,
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] =
                     {{"format", 1, false}, {"values", 3, false}};
-                    static constexpr snakehead::dyn::FuncInfo info{"pack", ps, 2}; return &info;
-                    }(),
+                    static constexpr py::dyn::FuncInfo info{"pack", ps, 2}; return &info; }(),
                     [](
-                    const snakehead::fn<snakehead::bytes(
-                    std::variant<snakehead::bytes, snakehead::str>,
-                    snakehead::tuple_of<snakehead::Any>)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-                     const auto a0_ =
-                    snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(a[0],
-                    "bytes | str"); const auto a1_ = snakehead::dyn::to_tuple(a[1]);
-                    if (snakehead::raised()) return snakehead::Any();
-                    return snakehead::box(f(a0_, a1_)); });  SNK_KEEP(tmp_19); SNK_CHECK(68);
-            ::snk::std_struct_objects::t(tmp_19,
-                    snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::str("3p")), v},
-                    snakehead::dict<snakehead::str, snakehead::Any>());  SNK_CHECK(68);
+                    const fn<bytes(std::variant<bytes, str>,
+                    tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                     const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
+                    "bytes | str"); const auto a1_ = py::dyn::to_tuple(a[1]);
+                    if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
+                    SNK_KEEP(tmp_19); SNK_CHECK(68);
+            std_struct_objects::t(tmp_19, tuple_of<Any>{py::box(str("3p")), v}, dict<str, Any>());
+                    SNK_CHECK(68);
         }
     }
 }
@@ -598,62 +505,52 @@ void resized()
 {
     SNK_DEF("resized", 87, void);
 
-    snakehead::Any vals = snakehead::dyn::unbound();  SNK_CHECK(88);
-            SNK_ROOTS(vals, (snakehead::shadow::ErasedWide) snk_held_14, (snakehead::bytearray) b,
-                    (snakehead::Any) tmp_1, (snakehead::Any) tmp_2, (snakehead::Any) tmp_3);
+    Any vals = py::dyn::unbound();  SNK_CHECK(88);
+            SNK_ROOTS(vals, (py::shadow::ErasedWide) held, (bytearray) b, (Any) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3);
     {
-        auto&& snk_held_14 = snakehead::list<bool>{true, false};  SNK_KEEP(snk_held_14);
-        for (bool grow : snk_held_14) {  SNK_GC_POLL(88);
+        auto&& held = list<bool>{true, false};  SNK_KEEP(held);
+        for (bool grow : held) {  SNK_GC_POLL(88);
             for (std::int64_t n = 0; n < 3; ) {  SNK_GC_POLL(89);
-                const std::int64_t n_end_1 = snakehead::range_block_end(n, 3, 1);
+                const std::int64_t n_end_1 = py::range_block_end(n, 3, 1);
                 for (; n < n_end_1; n++) {  SNK_GC();
-                    snakehead::bytearray b = snakehead::bytearray::of_count(12);
-                            SNK_KEEP(b); SNK_CHECK(90);
-                    vals =
-                            snakehead::box(snakehead::list<snakehead::Any>{
-                            snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2)),
-                            snakehead::box(snakehead::Int(3))});  SNK_KEEP(vals);
-                    snakehead::dyn::setitem(vals, snakehead::box(snakehead::Int(n)),
-                            snakehead::box(snakehead::init(snakehead::make<Grow>(),
-                            snakehead::box(b), snakehead::box(grow))));  SNK_KEEP(b); SNK_CHECK(92);
+                    bytearray b = bytearray::of_count(12);  SNK_KEEP(b); SNK_CHECK(90);
+                    vals = py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
+                            SNK_KEEP(vals);
+                    py::dyn::setitem(vals, py::box(Int(n)),
+                            py::box(py::init(py::make<Grow>(), py::box(b), py::box(grow))));
+                            SNK_KEEP(b); SNK_CHECK(92);
                     SNK_TRY {
                         // L94: struct.pack_into("<iii", b, 0, *vals)
-                        snakehead::Any tmp_1 =
-                                snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::struct_::pack_into>,
-                                snakehead::fn<void(std::variant<snakehead::bytes, snakehead::str>,
-                                snakehead::bytearray, snakehead::Any,
-                                snakehead::tuple_of<snakehead::Any>)>>(::snk::struct_::pack_into,
-                                []() -> const snakehead::dyn::FuncInfo* {
-                                 static constexpr snakehead::dyn::Param ps[] =
+                        Any tmp_1 =
+                                py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::pack_into>,
+                                fn<void(std::variant<bytes, str>, bytearray, Any, tuple_of<Any>)>>(
+                                ::snk::struct_::pack_into,
+                                []() -> const py::dyn::FuncInfo* {
+                                 static constexpr py::dyn::Param ps[] =
                                 {{"format", 1, false}, {"buffer", 1, false}, {"offset", 1, false},
                                 {"values", 3, false}};
-                                static constexpr snakehead::dyn::FuncInfo info{"pack_into", ps, 4};
+                                static constexpr py::dyn::FuncInfo info{"pack_into", ps, 4};
                                 return &info; }(),
                                 [](
-                                const snakehead::fn<void(
-                                std::variant<snakehead::bytes, snakehead::str>,
-                                snakehead::bytearray, snakehead::Any,
-                                snakehead::tuple_of<snakehead::Any>)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-                                 const auto a0_ =
-                                snakehead::dyn::to_union<std::variant<snakehead::bytes,
-                                snakehead::str>>(a[0], "bytes | str");
-                                const auto a1_ = snakehead::dyn::to_bytearray(a[1]);
-                                const auto a3_ = snakehead::dyn::to_tuple(a[3]);
-                                if (snakehead::raised()) return snakehead::Any();
-                                f(a0_, a1_, a[2], a3_); return snakehead::Any(); });
-                                SNK_KEEP(tmp_1); SNK_CHECK(94);
-                        snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49),
-                                "list*0001", {snakehead::box(snakehead::str("<iii")),
-                                snakehead::box(b), snakehead::box(snakehead::Int(0)), vals});
+                                const fn<void(std::variant<bytes, str>, bytearray, Any,
+                                tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                                 const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
+                                "bytes | str"); const auto a1_ = py::dyn::to_bytearray(a[1]);
+                                const auto a3_ = py::dyn::to_tuple(a[3]);
+                                if (py::raised()) return Any(); f(a0_, a1_, a[2], a3_);
+                                return Any(); });  SNK_KEEP(tmp_1); SNK_CHECK(94);
+                        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*0001",
+                                {py::box(str("<iii")), py::box(b), py::box(Int(0)), vals});
                                 SNK_KEEP(tmp_2, b); SNK_CHECK(94);
-                        snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49),
-                                "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK(94);
-                        snakehead::dyn::run(snakehead::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
+                        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+                                SNK_KEEP(tmp_3); SNK_CHECK(94);
+                        py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
                                 SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(94);
-                    } SNK_EXCEPT(snakehead::BufferError, e) {
+                    } SNK_EXCEPT(BufferError, e) {
                         // L96: print("BufferError", e)
-                        snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_CHECK(96);
-                        snakehead::print("BufferError", tmp_4);  SNK_CHECK(96);
+                        str tmp_4 = py::exception_str(e);  SNK_CHECK(96);
+                        py::print("BufferError", tmp_4);  SNK_CHECK(96);
                     } SNK_END_GUARD  SNK_DROP(b); SNK_PASS();
                 }
             }
@@ -666,44 +563,36 @@ void made_again()
 {
     SNK_DEF("made_again", 102, void);
 
-    static constinit const snakehead::dyn::Site site_init_1{"__init__"};
-    static constinit const snakehead::dyn::Site site_init_2{"__init__"};
-    static constinit const snakehead::dyn::Site site_format_1{"format"};
-    static constinit const snakehead::dyn::Site site_size_1{"size"};
-    static constinit const snakehead::dyn::Site site_pack_1{"pack"};
-    snakehead::Any s = snakehead::dyn::unbound();  SNK_CHECK(103);
-            SNK_ROOTS(s, (::snk::struct_::Struct*) struct_1,
-                    (snakehead::shadow::ErasedWide) snk_held_15, (snakehead::str) bad,
-                    (snakehead::Any) tmp_1, (snakehead::Any) tmp_2);
+    static constinit const py::dyn::Site site_init_1{"__init__"};
+    static constinit const py::dyn::Site site_init_2{"__init__"};
+    static constinit const py::dyn::Site site_format_1{"format"};
+    static constinit const py::dyn::Site site_size_1{"size"};
+    static constinit const py::dyn::Site site_pack_1{"pack"};
+    Any s = py::dyn::unbound();  SNK_CHECK(103);
+            SNK_ROOTS(s, (::snk::struct_::Struct*) struct_1, (py::shadow::ErasedWide) held,
+                    (str) bad, (Any) tmp_1, (Any) tmp_2);
     // L103: s = struct.Struct(">h")
     ::snk::struct_::Struct* struct_1 =
-            snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, ">h"});
+            py::init_rooted(py::make<::snk::struct_::Struct>(),
+            std::variant<bytes, str>{std::in_place_index<1>, ">h"});
             SNK_KEEP(struct_1); SNK_CHECK_GC(103);
-    s = snakehead::box(struct_1);  SNK_KEEP(s, struct_1); SNK_DROP(struct_1); SNK_GC();
-    snakehead::dyn::callmethod(site_init_1, s, {snakehead::box(snakehead::str(">hh"))});
-            SNK_CHECK_GC(104);
+    s = py::box(struct_1);  SNK_KEEP(s, struct_1); SNK_DROP(struct_1); SNK_GC();
+    py::dyn::callmethod(site_init_1, s, {py::box(str(">hh"))});  SNK_CHECK_GC(104);
     {
-        auto&& snk_held_15 = snakehead::list<snakehead::str>{"$",
-                snakehead::str(std::string_view("h\000", 2)), "\355\260\200"};
-                SNK_KEEP(snk_held_15); SNK_GC();
-        for (snakehead::str bad : snk_held_15) {  SNK_KEEP(bad); SNK_GC_POLL(105);
+        auto&& held = list<str>{"$", str(std::string_view("h\000", 2)), "\355\260\200"};
+                SNK_KEEP(held); SNK_GC();
+        for (str bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(105);
             SNK_TRY {
-                snakehead::dyn::callmethod(site_init_2, s, {snakehead::box(bad)});
-                        SNK_KEEP(bad); SNK_CHECK(107);
-            } SNK_EXCEPT_OF(snakehead::Exception,
-                    (::snk::struct_::error, snakehead::UnicodeEncodeError), e) {
-                snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));  SNK_CHECK(109);
+                py::dyn::callmethod(site_init_2, s, {py::box(bad)});  SNK_KEEP(bad); SNK_CHECK(107);
+            } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, UnicodeEncodeError), e) {
+                py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK(109);
             } SNK_END_TRY
             // L110: print(s.format, s.size, s.pack(1, 2))
-            snakehead::Any tmp_1 = snakehead::dyn::getattr(site_format_1, s);
-                    SNK_KEEP(tmp_1); SNK_CHECK(110);
-            snakehead::Any tmp_2 = snakehead::dyn::getattr(site_size_1, s);
-                    SNK_KEEP(tmp_2); SNK_CHECK(110);
-            snakehead::Any tmp_3 = snakehead::dyn::callmethod(site_pack_1, s,
-                    {snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))});
+            Any tmp_1 = py::dyn::getattr(site_format_1, s);  SNK_KEEP(tmp_1); SNK_CHECK(110);
+            Any tmp_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_2); SNK_CHECK(110);
+            Any tmp_3 = py::dyn::callmethod(site_pack_1, s, {py::box(Int(1)), py::box(Int(2))});
                     SNK_CHECK(110);
-            snakehead::print(tmp_1, tmp_2, tmp_3);
+            py::print(tmp_1, tmp_2, tmp_3);
                     SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(110);
         }
     }
@@ -716,25 +605,25 @@ void snk_h_top()
 
     ::snk::struct_::snk_h_init();
 
-    ::snk::std_struct_objects::main();  SNK_CHECK_GC(71);
+    std_struct_objects::main();  SNK_CHECK_GC(71);
 
-    ::snk::std_struct_objects::resized();  SNK_CHECK(99);
+    std_struct_objects::resized();  SNK_CHECK(99);
 
-    ::snk::std_struct_objects::made_again();  SNK_CHECK(113);
+    std_struct_objects::made_again();  SNK_CHECK(113);
 }
 
 // The module's initialisation (std_struct_objects.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -743,45 +632,45 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_struct_objects::snk_h_init();  SNK_CHECK(5);
+    std_struct_objects::snk_h_init();  SNK_CHECK(5);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void I::trace_fields(snakehead::Tracer& t) const
+void I::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->v);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(I, "I", "__main__");
 
-void F::trace_fields(snakehead::Tracer& t) const
+void F::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(F, "F", "__main__");
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(B, "B", "__main__");
 
-void Raises::trace_fields(snakehead::Tracer& t) const
+void Raises::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Raises, "Raises", "__main__");
 
-void Grow::trace_fields(snakehead::Tracer& t) const
+void Grow::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
-    snakehead::trace(t, this->grow);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->b);
+    py::trace(t, this->grow);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Grow, "Grow", "__main__");

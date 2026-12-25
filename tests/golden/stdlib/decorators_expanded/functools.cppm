@@ -25,3 +25,9 @@
 export module functools;
 
 import snakehead;
+
+namespace snk::functools {
+
+namespace py = snakehead;
+
+}  // namespace snk::functools

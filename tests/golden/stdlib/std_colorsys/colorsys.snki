@@ -11,4 +11,4 @@ def hls_to_rgb(h: float, l: float, s: float) -> tuple[float, float, float]: noal
 def _v(m1: float, m2: float, hue: float) -> float: noalloc; escapes m1, m2
 def rgb_to_hsv(r: float, g: float, b: float) -> tuple[float, float, float]: may raise ZeroDivisionError; noalloc; escapes r, g, b
 def hsv_to_rgb(h: float, s: float, v: float) -> tuple[float, float, float]: may raise ValueError, OverflowError, AssertionError; may allocate; escapes v
-cpp-interface c5dc6a989441688e48bc67e988752ce2
+cpp-interface 30823106f41a6af04b3ec090d7e399ed

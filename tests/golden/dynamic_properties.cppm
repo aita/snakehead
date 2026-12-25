@@ -12,54 +12,59 @@ export module dynamic_properties;
 
 import snakehead;
 
+namespace snk::dynamic_properties {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object;
+
+}  // namespace snk::dynamic_properties
+
 export namespace snk::dynamic_properties {
 
-inline constexpr const char* snk_file_ = "dynamic_properties.py";
-
 // L2: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::Any dyn_attrs_{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    Any dyn_attrs_{};
 
     // L3: def __init__(self, x):
-    SNK_SMALL void init_(snakehead::Int x);
+    SNK_SMALL void init_(Int x);
 
     // L7: def double(self):
-    SNK_SMALL snakehead::Int double_();
+    SNK_SMALL Int double_();
 
     // L11: def bad(self):
     void bad();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L39: class Q(P):
 struct Q : P {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L40: def __init__(self, x):
-    SNK_SMALL void init_(snakehead::Int x);
+    SNK_SMALL void init_(Int x);
 
     // L44: def triple(self):
-    SNK_SMALL snakehead::Int triple();
+    SNK_SMALL Int triple();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Any p{};
-inline snakehead::Any q{};
+inline Any p{};
+inline Any q{};
 
 // L15: def f(o):
-SNK_SMALL snakehead::Any f(snakehead::Any o);
+SNK_SMALL Any f(Any o);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, p);
-    snakehead::trace(snk_h_tracer, q);
+    py::trace(tracer, p);
+    py::trace(tracer, q);
 }
 
 // dynamic_properties.py's top, which the initialisation runs.
@@ -73,64 +78,53 @@ void snk_h_init();
 void snk_h_start();
 
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_P_fields_[] = {
-    {"x", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<P*>(o)->x);
-        },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<P*>(o)->x = snakehead::stored<snakehead::Int>(o, x); }, true},
+inline const py::dyn::Field snk_dyn_P_fields_[] = {
+    {"x", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<P*>(o)->x = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_P_params0_[] = {{"x", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_P_methods_[] = {
+inline const py::dyn::Param snk_dyn_P_params0_[] = {{"x", 0, false}};
+inline const py::dyn::Method snk_dyn_P_methods_[] = {
     {"__init__", snk_dyn_P_params0_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<P*>(o)->init_(a0_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<P*>(o)->init_(a0_); return Any(); }},
 };
-inline const snakehead::dyn::Field snk_dyn_P_attrs_[] = {
-    {"double",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<P*>(o)->double_()); }, &snakehead::dyn::property_set},
-    {"bad", [](snakehead::Object* o) -> snakehead::Any { return static_cast<P*>(o)->bad(),
-        snakehead::Any(); }, &snakehead::dyn::property_set},
+inline const py::dyn::Field snk_dyn_P_attrs_[] = {
+    {"double", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->double_()); },
+        &py::dyn::property_set},
+    {"bad", [](Object* o) -> Any { return static_cast<P*>(o)->bad(), Any(); },
+        &py::dyn::property_set},
 };
-inline const snakehead::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1,
+inline const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1,
         snk_dyn_P_methods_, 1, snk_dyn_P_attrs_, 2,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<P*>(o)->dyn_attrs_; },
-        snk_dyn_P_init_, 1,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<P>(), a0_))); }, "P.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<P>};
-inline const bool snk_dyn_P_registered_ = snakehead::dyn::register_class(&snk_dyn_P_);
+        [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<P>(), a0_))); }, "P.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<P>};
+inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 // the names of class Q for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_Q_params0_[] = {{"x", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Q_methods_[] = {
+inline const py::dyn::Param snk_dyn_Q_params0_[] = {{"x", 0, false}};
+inline const py::dyn::Method snk_dyn_Q_methods_[] = {
     {"__init__", snk_dyn_Q_params0_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<Q*>(o)->init_(a0_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Q*>(o)->init_(a0_); return Any(); }},
 };
-inline const snakehead::dyn::Field snk_dyn_Q_attrs_[] = {
-    {"triple",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Q*>(o)->triple()); }, &snakehead::dyn::property_set},
+inline const py::dyn::Field snk_dyn_Q_attrs_[] = {
+    {"triple", [](Object* o) -> Any { return py::box(static_cast<Q*>(o)->triple()); },
+        &py::dyn::property_set},
 };
-inline const snakehead::dyn::Param snk_dyn_Q_init_[] = {{"x", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, nullptr, 0, snk_dyn_Q_methods_,
-        1, snk_dyn_Q_attrs_, 1, nullptr, snk_dyn_Q_init_, 1,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Q>(), a0_))); }, "Q.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<Q>};
-inline const bool snk_dyn_Q_registered_ = snakehead::dyn::register_class(&snk_dyn_Q_);
+inline const py::dyn::Param snk_dyn_Q_init_[] = {{"x", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, nullptr, 0, snk_dyn_Q_methods_, 1,
+        snk_dyn_Q_attrs_, 1, nullptr, snk_dyn_Q_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Q>(), a0_))); }, "Q.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<Q>};
+inline const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 
 }  // namespace snk::dynamic_properties

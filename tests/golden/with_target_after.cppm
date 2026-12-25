@@ -16,15 +16,20 @@ export module with_target_after;
 
 import snakehead;
 
+namespace snk::with_target_after {
+
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Object;
+
+}  // namespace snk::with_target_after
+
 export namespace snk::with_target_after {
 
-inline constexpr const char* snk_file_ = "with_target_after.py";
-
 // L9: class Res:
-struct Res : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Res : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L10: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -34,69 +39,69 @@ struct Res : snakehead::Object {
 
     // L16: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
     //         TracebackType | None) -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L21: class N:
-struct N : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct N : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L22: def __enter__(self) -> int:
-    SNK_SMALL snakehead::Int enter_();
+    SNK_SMALL Int enter_();
 
     // L25: def __exit__(self, et: type[BaseException] | None, ev: BaseException | None, tb: Any) ->
     //         bool:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L57: def gen() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct gen final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int n;
+    Int n;
 
     gen();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: def plain() -> int:
-snakehead::Int plain();
+Int plain();
 
 // L35: def swallowed() -> int:
-snakehead::Int swallowed();
+Int swallowed();
 
 // L41: def maybe(flag: bool) -> int:
-snakehead::Int maybe(bool flag);
+Int maybe(bool flag);
 
 // L51: def get() -> int:
 struct get_closure_0 {
     Res* r;
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L49: def shared() -> int:
-snakehead::Int shared();
+Int shared();
 
 // with_target_after.py's top, which the initialisation runs.
 void snk_h_top();

@@ -11,15 +11,20 @@ export module str_sized;
 
 import snakehead;
 
+namespace snk::str_sized {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::str_sized
+
 export namespace snk::str_sized {
 
-inline constexpr const char* snk_file_ = "str_sized.py";
-
 // L5: def show(xs: list[str]) -> None:
-SNK_SMALL void show(snakehead::list<snakehead::str> xs);
+SNK_SMALL void show(list<str> xs);
 
 // L9: def one(s: str, t: str, n: int, k: int) -> None:
-void one(snakehead::str s, snakehead::str t, snakehead::Int n, snakehead::Int k);
+void one(str s, str t, Int n, Int k);
 
 // L28: def main() -> None:
 void main();

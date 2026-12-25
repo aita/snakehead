@@ -1,71 +1,71 @@
 snakehead-sourcemap 1
 file fixed_from_big_int.cppm fixed_from_big_int.py
 file fixed_from_big_int.impl.cpp fixed_from_big_int.py
-19 6 def f(k: int, v: int) -> str:
-23 7 c = u64(v & (2**64 - 1))
-25 8 d = u64(7)
-26 9 if k == 0: return str(int(c) + 1)
-29 10 if k == 1: return f"{c + d}"
-32 11 if k == 2: return f"{c >> 3}"
-35 12 if k == 3: return f"{c // d} {c % d}"
-39 13 if k == 4: return f"{c > d}"
-42 14 if k == 5: return str(c)
-45 15 if k == 6: return f"{c}"
-48 16 if k == 7: return f"{int(c)}"
-51 17 if k == 8: return f"{c * d} {c - d}"
-55 18 if k == 9: return str(float(c))
-58 19 if k == 10: return str([c])
-61 20 if k == 11: return str({c: c})
-64 21 if k == 12: return str(c == v & (2**64 - 1))
-67 22 if k == 13:
-68 23 w = u64(v & 0xFFFFFFFFFFFFFFFF)
-70 24 return str(w)
-72 25 if k == 14: return f"{c:x} {c:,}"
-75 26 if k == 15: return "%d" % c
-78 27 if k == 16: return str(u8(v & 255)) + str(i64(v % 2**63))
-83 28 if k == 17: return str(u64(v % 2**64))
-88 29 if k == 18: return str(c < 2**63) + str(v == c)
-97 30 return str(max(int(c), 3))
-f 20 101 6 f
-104 33 def main() -> None:
-109 34 for k in range(20):
-112 35 for v in (5, 2**63 + 9, -3, 2**70 - 1):
-123 36 try:
-125 37 print(k, v, f(k, v))
-l 124 128
-130 39 print(k, v, e)
-l 129 132
-f 105 137 33 main
-140 45 def widths() -> None:
+23 6 def f(k: int, v: int) -> str:
+27 7 c = u64(v & (2**64 - 1))
+29 8 d = u64(7)
+30 9 if k == 0: return str(int(c) + 1)
+33 10 if k == 1: return f"{c + d}"
+36 11 if k == 2: return f"{c >> 3}"
+39 12 if k == 3: return f"{c // d} {c % d}"
+43 13 if k == 4: return f"{c > d}"
+46 14 if k == 5: return str(c)
+49 15 if k == 6: return f"{c}"
+52 16 if k == 7: return f"{int(c)}"
+55 17 if k == 8: return f"{c * d} {c - d}"
+59 18 if k == 9: return str(float(c))
+62 19 if k == 10: return str([c])
+65 20 if k == 11: return str({c: c})
+68 21 if k == 12: return str(c == v & (2**64 - 1))
+71 22 if k == 13:
+72 23 w = u64(v & 0xFFFFFFFFFFFFFFFF)
+74 24 return str(w)
+76 25 if k == 14: return f"{c:x} {c:,}"
+79 26 if k == 15: return "%d" % c
+82 27 if k == 16: return str(u8(v & 255)) + str(i64(v % 2**63))
+87 28 if k == 17: return str(u64(v % 2**64))
+91 29 if k == 18: return str(c < 2**63) + str(v == c)
+100 30 return str(max(int(c), 3))
+f 24 103 6 f
+106 33 def main() -> None:
+110 34 for k in range(20):
+113 35 for v in (5, 2**63 + 9, -3, 2**70 - 1):
+125 36 try:
+127 37 print(k, v, f(k, v))
+l 126 129
+131 39 print(k, v, e)
+l 130 133
+f 107 138 33 main
+141 45 def widths() -> None:
 145 47 for v in (2**64 + 2**31 + 200, -(2**70) - 5, 2**63, -(2**63) - 1, 255, -129, 2**62):
 168 48 print(i8(v), i16(v), i32(v), i64(v), u8(v), u16(v), u32(v), u64(v), i64(v) + i64(1))
-f 141 187 45 widths
+f 142 187 45 widths
 190 51 def shifts(n: int) -> None:
-197 52 for k in range(6):
-200 53 try:
-201 54 if k == 0: print(i32(3) << n)
-208 55 if k == 1: print(i64(-3) >> n)
-215 56 if k == 2: print(u64(3) >> n)
-222 57 if k == 3: print(u8(3) << n)
-229 58 if k == 4: print(i64(3) + i64(n), i32(n) * i32(n))
-239 59 if k == 5: print([u8(x) for x in (n, n + 1, -n)], u64(n) == n, i64(n) < 5)
-l 201 258
-261 61 print(k, type(e).__name__, e)
-l 260 265
-268 62 try:
-269 63 x = i32(5)
-270 64 x <<= n
-274 65 print(x)
-275 66 y = u64(2**64 - 1)
-277 67 y >>= n
-281 68 print(y)
-l 269 282
-284 70 print("aug", e)
-l 283 286
-f 191 287 51 shifts
-290 42 main()
-297 73 widths()
-298 74 for count in (1, 40, 64, 2**64 + 1, -1, -(2**70)):
-312 75 shifts(count)
-f 291 316 1 <module>
-320 42 main()
+196 52 for k in range(6):
+199 53 try:
+200 54 if k == 0: print(i32(3) << n)
+207 55 if k == 1: print(i64(-3) >> n)
+214 56 if k == 2: print(u64(3) >> n)
+221 57 if k == 3: print(u8(3) << n)
+228 58 if k == 4: print(i64(3) + i64(n), i32(n) * i32(n))
+238 59 if k == 5: print([u8(x) for x in (n, n + 1, -n)], u64(n) == n, i64(n) < 5)
+l 200 254
+256 61 print(k, type(e).__name__, e)
+l 255 259
+262 62 try:
+263 63 x = i32(5)
+264 64 x <<= n
+267 65 print(x)
+268 66 y = u64(2**64 - 1)
+270 67 y >>= n
+273 68 print(y)
+l 263 274
+276 70 print("aug", e)
+l 275 278
+f 191 279 51 shifts
+282 42 main()
+288 73 widths()
+289 74 for count in (1, 40, 64, 2**64 + 1, -1, -(2**70)):
+303 75 shifts(count)
+f 283 307 1 <module>
+311 42 main()

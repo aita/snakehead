@@ -1,31 +1,31 @@
 snakehead-sourcemap 1
 file protocol_in_union.cppm protocol_in_union.py
-71 10 class A:
-82 15 class B:
-93 20 class Plain:
-108 34 def g(p: Named) -> str:
-113 35 return f(p)
-f 109 117 34 g
+77 10 class A:
+88 15 class B:
+99 20 class Plain:
+114 34 def g(p: Named) -> str:
+119 35 return f(p)
+f 115 123 34 g
 file protocol_in_union.impl.cpp protocol_in_union.py
-22 11 def name(self) -> str:
-24 12 return "a"
-28 16 def name(self) -> str:
-30 17 return "b"
-34 24 def f(x: Named | Plain | int | None) -> str:
-38 25 if x is None:
-39 26 return "None"
-41 27 if isinstance(x, int):
-42 28 return "int"
-44 29 if isinstance(x, Plain):
-45 30 return "Plain"
-48 31 return x.name()
-f 35 50 24 f
-53 38 def h(x: Named | int) -> str:
-58 39 return f(x)
-f 54 63 38 h
-66 42 held: list[Named] = [A(), B()]
+24 11 def name(self) -> str:
+26 12 return "a"
+30 16 def name(self) -> str:
+32 17 return "b"
+36 24 def f(x: Named | Plain | int | None) -> str:
+40 25 if x is None:
+41 26 return "None"
+43 27 if isinstance(x, int):
+44 28 return "int"
+46 29 if isinstance(x, Plain):
+47 30 return "Plain"
+50 31 return x.name()
+f 37 52 24 f
+55 38 def h(x: Named | int) -> str:
+60 39 return f(x)
+f 56 65 38 h
+68 42 held: list[Named] = [A(), B()]
 79 43 for p in held:
 85 44 print(f(p), g(p), h(p))
-99 45 print(g(A()), g(B()), f(Plain()), f(1), f(None), h(2))
-f 67 116 1 <module>
-120 42 held: list[Named] = [A(), B()]
+98 45 print(g(A()), g(B()), f(Plain()), f(1), f(None), h(2))
+f 69 113 1 <module>
+117 42 held: list[Named] = [A(), B()]

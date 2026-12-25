@@ -15,59 +15,64 @@ export module global_narrowed_calls;
 
 import snakehead;
 
+namespace snk::global_narrowed_calls {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::fn, py::str;
+
+}  // namespace snk::global_narrowed_calls
+
 export namespace snk::global_narrowed_calls {
 
-inline constexpr const char* snk_file_ = "global_narrowed_calls.py";
-
 // L5: class N:
-struct N : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct N : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    SNK_SMALL snakehead::Int go();
+    SNK_SMALL Int go();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline N* cur{};
-inline snakehead::fn<snakehead::Int()> f{};
+inline fn<Int()> f{};
 inline bool snk_h_set_f{};
 
 // L18: def clear() -> bool:
 SNK_SMALL bool clear();
 
 // L24: def show(f: str, k: int) -> None:
-SNK_SMALL void show(snakehead::str f, snakehead::Int k);
+SNK_SMALL void show(str f, Int k);
 
 // L28: def a1() -> int:
-SNK_SMALL snakehead::Int a1();
+SNK_SMALL Int a1();
 
 // L39: def a2() -> int:
-SNK_SMALL snakehead::Int a2();
+SNK_SMALL Int a2();
 
 // L48: def a3() -> int:
-snakehead::Int a3();
+Int a3();
 
 // L60: def a4() -> int:
-SNK_SMALL snakehead::Int a4();
+SNK_SMALL Int a4();
 
 // L68: def a5() -> int:
-SNK_SMALL snakehead::Int a5();
+SNK_SMALL Int a5();
 
 // L78: def a6() -> int:
-snakehead::Int a6();
+Int a6();
 
 // L89: def a7() -> int:
-snakehead::Int a7();
+Int a7();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, cur);
-    snakehead::trace(snk_h_tracer, f);
+    py::trace(tracer, cur);
+    py::trace(tracer, f);
 }
 
 // global_narrowed_calls.py's top, which the initialisation runs.

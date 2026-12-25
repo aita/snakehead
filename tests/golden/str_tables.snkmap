@@ -1,107 +1,107 @@
 snakehead-sourcemap 1
 file str_tables.cppm str_tables.py
 0 115 main()
-26 7 class Point:
-58 95 ps.sort(key=lambda q: (q[0], q[1]))
-65 97 print(sorted(ps, key=lambda q: -q[1]))
-72 100 best = max(ps, key=lambda q: q[0] * q[1])
+31 7 class Point:
+63 95 ps.sort(key=lambda q: (q[0], q[1]))
+70 97 print(sorted(ps, key=lambda q: -q[1]))
+77 100 best = max(ps, key=lambda q: q[0] * q[1])
 file str_tables.impl.cpp str_tables.py
 0 115 main()
-32 13 def label(n: int) -> str:
-36 14 print("label", n)
-38 15 return f"#{n}"
-f 33 41 13 label
-44 18 def pair(a: int) -> tuple[int, str]:
-48 19 print("pair", a)
-50 20 return (a, label(a))
-f 45 52 18 pair
-55 23 def translating() -> None:
-73 24 t = str.maketrans("abc", "xyz")
-76 25 print("aabbcc-d".translate(t))
-79 26 print(t)
-80 27 drop = str.maketrans("ab", "AB", "c ")
-83 28 print("a b c abc".translate(drop))
-87 29 print(len(drop), drop[ord("c")] is None)
-92 30 words: dict[str, str] = {"é": "e", "ß": "ss", "x": ""}
-94 31 w = str.maketrans(words)
-97 32 print("ßéxé!".translate(w))
-101 33 codes: dict[int, int | None] = {ord("1"): ord("一"), ord("2"): None}
-111 34 print("1212-3".translate(codes))
-114 35 shout: dict[int, str] = {32: "_", 33: "!!"}
-117 36 print("hi there!".translate(shout))
-121 37 mixed: dict[int, int | str | None] = {ord("a"): "AA", ord("b"): 66, ord("c"): None}
-138 38 print("abcabc".translate(mixed))
-142 39 print("cab".translate(str.maketrans(mixed)))
-149 40 empty: dict[int, str] = {}
-151 41 print("unchanged".translate(empty))
-f 56 154 23 translating
-157 44 def mapping() -> None:
-161 45 d: dict[str, int] = {"a": 1, "b": 22}
-164 46 print("{a}+{b}={a!r:>4}".format_map(d))
-180 47 names: dict[str, str] = {"who": "world"}
-183 48 print("hello {who}! {who:^9}|".format_map(names))
-189 49 pts: dict[str, Point] = {"p": Point(3, 1.5, "pt")}
-194 50 print("{p.x} {p.y:.2f} {p.name!r}".format_map(pts))
-206 52 w = 3
-208 53 print(f"[{7:{'>':^1}{w}}]")
-214 54 print(f"[{'ab':{'^':{1}}{w * 2}}]")
-f 158 220 44 mapping
-223 57 def lookups() -> None:
-236 58 p = Point(3, 2.5, "q")
-237 59 xs = [10, 20, 30]
-238 60 t = (7, "seven")
-240 61 d: dict[str, int] = {"k": 5}
-242 62 n: dict[int, str] = {1: "one"}
-245 63 print("{0.x} {0.y:6.2f} {1[2]} {1[0]:>4}".format(p, xs))
-254 64 print("{t[0]} {t[1]!r} {d[k]} {n[1]}".format(t=t, d=d, n=n))
-264 65 print("{0.name[0]} {1[1][2]}".format(p, t))
-270 66 pts = [Point(1, 0.5, "a"), Point(2, 1.5, "b")]
-274 67 print("{0[1].name} {0[0].x}".format(pts))
-f 224 277 57 lookups
-280 70 def percent() -> None:
-284 71 d: dict[str, float] = {"w": 2.5, "h": 10.0}
-287 72 print("%(w)s x %(h)6.2f" % d)
-306 73 print("%(w)r|%(w)-6s|" % d)
-313 74 print("%*d|%-*d|%0*d|" % (5, 3, 4, 7, 6, -42))
-330 75 print("%*d|" % (-5, 3))
-340 76 print("%.*f|%*.*f|" % (2, 3.14159, 8, 3, 2.71828))
-349 77 print("%.*f|" % (-1, 1.5))
-359 78 print("%*s|%.*s|%-*s|" % (6, "ab", 2, "abcdef", 4, "x"))
-370 79 width = 7
-372 80 print("[%*s]" % (width, label(1)))
-382 81 t = (1, 2.5)
-384 82 print("%d and %.1f" % t)
-388 83 names = ("ann", "bob", "cy")
-391 84 print("%s, %s and %s" % names)
-394 85 print("%d:%s" % pair(4))
-f 281 405 70 percent
-407 95 ps.sort(key=lambda q: (q[0], q[1]))
-f 408 412 95 <lambda>
-414 97 print(sorted(ps, key=lambda q: -q[1]))
-f 415 419 97 <lambda>
-421 100 best = max(ps, key=lambda q: q[0] * q[1])
-f 422 430 100 <lambda>
-433 88 def indexing() -> None:
-437 89 t = (1, "a", 2.5)
-447 90 print(t[0], t[1], t[2], t[-1], t[-3])
-449 91 u = (10, 20, 30)
-451 92 for i in range(-3, 3):
-453 93 print(i, u[i])
-456 94 ps = [(1.5, 2), (0.5, 3), (1.5, 1)]
-459 95 ps.sort(key=lambda q: (q[0], q[1]))
-460 96 print(ps)
-462 97 print(sorted(ps, key=lambda q: -q[1]))
-467 98 print(sorted(ps), min(ps), max(ps))
-475 99 print(sorted([(-0.0, "b"), (0.0, "a"), (-1.5, "z")]))
-480 100 best = max(ps, key=lambda q: q[0] * q[1])
-483 101 print(best[0] + best[1])
-488 102 k = 2
-490 103 print(u[k] + u[k - 3])
-f 434 494 88 indexing
-497 106 def main() -> None:
-501 107 translating()
-502 108 mapping()
-503 109 lookups()
-504 110 percent()
-505 111 indexing()
-f 498 506 106 main
+36 13 def label(n: int) -> str:
+40 14 print("label", n)
+42 15 return f"#{n}"
+f 37 44 13 label
+47 18 def pair(a: int) -> tuple[int, str]:
+51 19 print("pair", a)
+53 20 return (a, label(a))
+f 48 55 18 pair
+58 23 def translating() -> None:
+66 24 t = str.maketrans("abc", "xyz")
+68 25 print("aabbcc-d".translate(t))
+70 26 print(t)
+71 27 drop = str.maketrans("ab", "AB", "c ")
+74 28 print("a b c abc".translate(drop))
+77 29 print(len(drop), drop[ord("c")] is None)
+82 30 words: dict[str, str] = {"é": "e", "ß": "ss", "x": ""}
+83 31 w = str.maketrans(words)
+85 32 print("ßéxé!".translate(w))
+89 33 codes: dict[int, int | None] = {ord("1"): ord("一"), ord("2"): None}
+96 34 print("1212-3".translate(codes))
+98 35 shout: dict[int, str] = {32: "_", 33: "!!"}
+100 36 print("hi there!".translate(shout))
+103 37 mixed: dict[int, int | str | None] = {ord("a"): "AA", ord("b"): 66, ord("c"): None}
+113 38 print("abcabc".translate(mixed))
+116 39 print("cab".translate(str.maketrans(mixed)))
+121 40 empty: dict[int, str] = {}
+123 41 print("unchanged".translate(empty))
+f 59 125 23 translating
+128 44 def mapping() -> None:
+132 45 d: dict[str, int] = {"a": 1, "b": 22}
+134 46 print("{a}+{b}={a!r:>4}".format_map(d))
+147 47 names: dict[str, str] = {"who": "world"}
+149 48 print("hello {who}! {who:^9}|".format_map(names))
+155 49 pts: dict[str, Point] = {"p": Point(3, 1.5, "pt")}
+158 50 print("{p.x} {p.y:.2f} {p.name!r}".format_map(pts))
+169 52 w = 3
+171 53 print(f"[{7:{'>':^1}{w}}]")
+175 54 print(f"[{'ab':{'^':{1}}{w * 2}}]")
+f 129 179 44 mapping
+182 57 def lookups() -> None:
+191 58 p = Point(3, 2.5, "q")
+192 59 xs = [10, 20, 30]
+193 60 t = (7, "seven")
+194 61 d: dict[str, int] = {"k": 5}
+195 62 n: dict[int, str] = {1: "one"}
+197 63 print("{0.x} {0.y:6.2f} {1[2]} {1[0]:>4}".format(p, xs))
+206 64 print("{t[0]} {t[1]!r} {d[k]} {n[1]}".format(t=t, d=d, n=n))
+216 65 print("{0.name[0]} {1[1][2]}".format(p, t))
+222 66 pts = [Point(1, 0.5, "a"), Point(2, 1.5, "b")]
+225 67 print("{0[1].name} {0[0].x}".format(pts))
+f 183 228 57 lookups
+231 70 def percent() -> None:
+235 71 d: dict[str, float] = {"w": 2.5, "h": 10.0}
+237 72 print("%(w)s x %(h)6.2f" % d)
+249 73 print("%(w)r|%(w)-6s|" % d)
+256 74 print("%*d|%-*d|%0*d|" % (5, 3, 4, 7, 6, -42))
+268 75 print("%*d|" % (-5, 3))
+276 76 print("%.*f|%*.*f|" % (2, 3.14159, 8, 3, 2.71828))
+283 77 print("%.*f|" % (-1, 1.5))
+291 78 print("%*s|%.*s|%-*s|" % (6, "ab", 2, "abcdef", 4, "x"))
+299 79 width = 7
+301 80 print("[%*s]" % (width, label(1)))
+308 81 t = (1, 2.5)
+310 82 print("%d and %.1f" % t)
+313 83 names = ("ann", "bob", "cy")
+315 84 print("%s, %s and %s" % names)
+318 85 print("%d:%s" % pair(4))
+f 232 325 70 percent
+327 95 ps.sort(key=lambda q: (q[0], q[1]))
+f 328 332 95 <lambda>
+334 97 print(sorted(ps, key=lambda q: -q[1]))
+f 335 339 97 <lambda>
+341 100 best = max(ps, key=lambda q: q[0] * q[1])
+f 342 350 100 <lambda>
+353 88 def indexing() -> None:
+357 89 t = (1, "a", 2.5)
+362 90 print(t[0], t[1], t[2], t[-1], t[-3])
+364 91 u = (10, 20, 30)
+365 92 for i in range(-3, 3):
+367 93 print(i, u[i])
+370 94 ps = [(1.5, 2), (0.5, 3), (1.5, 1)]
+372 95 ps.sort(key=lambda q: (q[0], q[1]))
+373 96 print(ps)
+375 97 print(sorted(ps, key=lambda q: -q[1]))
+379 98 print(sorted(ps), min(ps), max(ps))
+384 99 print(sorted([(-0.0, "b"), (0.0, "a"), (-1.5, "z")]))
+388 100 best = max(ps, key=lambda q: q[0] * q[1])
+391 101 print(best[0] + best[1])
+396 102 k = 2
+398 103 print(u[k] + u[k - 3])
+f 354 401 88 indexing
+404 106 def main() -> None:
+408 107 translating()
+409 108 mapping()
+410 109 lookups()
+411 110 percent()
+412 111 indexing()
+f 405 413 106 main

@@ -14,25 +14,27 @@ import snakehead;
 
 namespace snk::isinstance_value_call {
 
+constexpr const char* snk_file_ = "isinstance_value_call.py";
+
 // L10: def f() -> F:
 SNK_SMALL F f()
 {
     SNK_DEF("f", 10, F);
 
-    snakehead::print("f");
+    py::print("f");
     return {1};
 }
 
 // L18: def test(n: int) -> int:
-snakehead::Int test(snakehead::Int n)
+Int test(Int n)
 {
-    SNK_DEF("test", 18, snakehead::Int);
+    SNK_DEF("test", 18, Int);
 
     // L19: if isinstance(f(), F) and n > 0:
     //          return 1
-    F snk_h_taken19_7 = ::snk::isinstance_value_call::f();  SNK_CHECK(19);
-    bool snk_h_taken_items19_7 = true;
-    if (snk_h_taken_items19_7 && n > 0) {
+    F taken19_7 = isinstance_value_call::f();  SNK_CHECK(19);
+    bool taken_items19_7 = true;
+    if (taken_items19_7 && n > 0) {
         return 1;
     }
     // L21: while n < 0 and isinstance(f(), F):
@@ -40,9 +42,9 @@ snakehead::Int test(snakehead::Int n)
     while (true) {
         bool and_1 = n < 0;
         if (and_1) {
-            F snk_h_taken21_20 = ::snk::isinstance_value_call::f();  SNK_CHECK(21);
-            bool snk_h_taken_items21_20 = true;
-            and_1 = snk_h_taken_items21_20;
+            F taken21_20 = isinstance_value_call::f();  SNK_CHECK(21);
+            bool taken_items21_20 = true;
+            and_1 = taken_items21_20;
         }
         if (!and_1)
             break;  SNK_POLL(21);
@@ -57,30 +59,30 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L15: print(isinstance(f(), F))
-    F snk_h_taken15_6 = ::snk::isinstance_value_call::f();  SNK_CHECK(15);
+    F taken15_6 = isinstance_value_call::f();  SNK_CHECK(15);
 
-    bool snk_h_taken_items15_6 = true;  SNK_ROOTS((snakehead::Int) test_1);
+    bool taken_items15_6 = true;  SNK_ROOTS((Int) test_1);
 
-    snakehead::print(snk_h_taken_items15_6);  SNK_GC();
+    py::print(taken_items15_6);  SNK_GC();
 
     // L26: print(test(1), test(-2))
-    snakehead::Int test_1 = ::snk::isinstance_value_call::test(1);  SNK_KEEP(test_1); SNK_CHECK(26);
-    snakehead::Int test_2 = ::snk::isinstance_value_call::test(-2);  SNK_CHECK(26);
-    snakehead::print(test_1, test_2);  SNK_KEEP(test_1); SNK_CHECK_GC(26);
+    Int test_1 = isinstance_value_call::test(1);  SNK_KEEP(test_1); SNK_CHECK(26);
+    Int test_2 = isinstance_value_call::test(-2);  SNK_CHECK(26);
+    py::print(test_1, test_2);  SNK_KEEP(test_1); SNK_CHECK_GC(26);
 }
 
 // The module's initialisation (isinstance_value_call.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -89,17 +91,17 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::isinstance_value_call::snk_h_init();  SNK_CHECK(15);
+    isinstance_value_call::snk_h_init();  SNK_CHECK(15);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void F::trace_fields(snakehead::Tracer& t) const
+void F::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-const snakehead::Descriptor F::descriptor{"F", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "F"), snakehead::Kind::Value};
+const py::Descriptor F::descriptor{"F", nullptr, nullptr, "__main__", py::type_id("__main__", "F"),
+        py::Kind::Value};
 
 }  // namespace snk::isinstance_value_call

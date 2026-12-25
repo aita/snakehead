@@ -11,4 +11,4 @@ def expanduser(path: PathLike | str) -> str: may allocate; escapes path
 def abspath(path: PathLike | str) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes path
 def realpath(filename: PathLike | str, strict: AllowMissing | bool) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, KeyError; may allocate; escapes filename
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 56e8c532602ca1f84c99538e7fe48145
+cpp-interface b1d2ca9e7b71889eeda08205938e4990

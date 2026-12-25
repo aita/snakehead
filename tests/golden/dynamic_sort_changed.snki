@@ -7,4 +7,4 @@ def bad(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexEr
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface bba2d3187097f092d68321ce420a2e59
+cpp-interface 851bf8c8723a0941f166be7ddfe6ee19

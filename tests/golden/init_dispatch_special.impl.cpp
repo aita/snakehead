@@ -17,62 +17,59 @@ import snakehead;
 
 namespace snk::init_dispatch_special {
 
+constexpr const char* snk_file_ = "init_dispatch_special.py";
+
 // L8: def __init__(self) -> None:
 void Seq::init_()
 {
     SNK_DEF("__init__", 8, void);
 
-    items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-            snakehead::list<snakehead::Int>{1, 2});
-    total = 0;
-    n = 0;
-    snakehead::Int x;
-            SNK_ROOTS(this, x, (snakehead::Iterator<snakehead::Int>*) _iter_1,
-                    (snakehead::Iterator<snakehead::Int>*) generator_1, (snakehead::Int) tmp_1);
+    this->items = py::stored<list<Int>>(this, list<Int>{1, 2});
+    this->total = 0;
+    this->n = 0;
+    Int x;  SNK_ROOTS(this, x, (Iterator<Int>*) _iter_1, (Iterator<Int>*) generator_1, (Int) tmp_1);
     // L12: for x in self:
     //          self.total += x
-    snakehead::Iterator<snakehead::Int>* _iter_1 = snk_u_ZuZuiter_Zu();
-            SNK_KEEP(_iter_1); SNK_CHECK_GC(12);
-    snakehead::Iterator<snakehead::Int>* generator_1 = _iter_1;
-            SNK_KEEP(generator_1); SNK_DROP(_iter_1);
+    Iterator<Int>* _iter_1 = snk_u_ZuZuiter_Zu();  SNK_KEEP(_iter_1); SNK_CHECK_GC(12);
+    Iterator<Int>* generator_1 = _iter_1;  SNK_KEEP(generator_1); SNK_DROP(_iter_1);
     SNK_TRY {
         while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(12);
-            total += x;
+            this->total += x;
         }
                 SNK_KEEP(x);
     } SNK_FINALLY {
-        snakehead::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(12);
     // L14: self.n = len(self)
-    snakehead::Int _len_1 = snk_u_ZuZulen_Zu();
-    snakehead::Int tmp_1 = snakehead::len_result(_len_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
-    n = snakehead::stored<snakehead::Int>(this, tmp_1);
+    Int _len_1 = snk_u_ZuZulen_Zu();
+    Int tmp_1 = py::len_result(_len_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    this->n = py::stored<Int>(this, tmp_1);
 }
 
 // L16: def __iter__(self) -> Iterator[int]:
-snakehead::Iterator<snakehead::Int>* Seq::snk_u_ZuZuiter_Zu()
+Iterator<Int>* Seq::snk_u_ZuZuiter_Zu()
 {
-    SNK_DEF("__iter__", 16, snakehead::Iterator<snakehead::Int>*);  SNK_ROOTS(this);
+    SNK_DEF("__iter__", 16, Iterator<Int>*);  SNK_ROOTS(this);
 
-    return snakehead::iter_list(items);
+    return py::iter_list(this->items);
 }
 
 // L19: def __len__(self) -> int:
-snakehead::Int Seq::snk_u_ZuZulen_Zu()
+Int Seq::snk_u_ZuZulen_Zu()
 {
-    return snakehead::len(items);
+    return py::len(this->items);
 }
 
 // L24: def __iter__(self) -> Iterator[int]:
-SNK_SMALL snakehead::Iterator<snakehead::Int>* Other::snk_u_ZuZuiter_Zu()
+SNK_SMALL Iterator<Int>* Other::snk_u_ZuZuiter_Zu()
 {
-    SNK_DEF("__iter__", 24, snakehead::Iterator<snakehead::Int>*);
+    SNK_DEF("__iter__", 24, Iterator<Int>*);
 
-    return snakehead::iter_list(snakehead::list<snakehead::Int>{10, 20});
+    return py::iter_list(list<Int>{10, 20});
 }
 
 // L29: def __len__(self) -> int:
-SNK_SMALL snakehead::Int Longer::snk_u_ZuZulen_Zu()
+SNK_SMALL Int Longer::snk_u_ZuZulen_Zu()
 {
     return 10;
 }
@@ -81,38 +78,34 @@ SNK_SMALL snakehead::Int Longer::snk_u_ZuZulen_Zu()
 SNK_SMALL void main()
 {
     SNK_DEF("main", 33, void);
-    SNK_ROOTS((snakehead::stack<Seq>) seq_obj, (snakehead::stack<Other>) other_obj,
-            (snakehead::stack<Longer>) longer_obj, (snakehead::stack<Seq>) seq_obj_1,
-            (snakehead::stack<Other>) other_obj_1, (snakehead::stack<Longer>) longer_obj_1,
-            (Seq*) seq_1, (snakehead::Int) snk_u, (Other*) other_1, (snakehead::Int) snk_u_1,
-            (Longer*) longer_1, (Seq*) seq_2, (snakehead::Int) snk_u_3, (Other*) other_2,
-            (snakehead::Int) snk_u_4, (Longer*) longer_2);
+    SNK_ROOTS((py::stack<Seq>) seq_obj, (py::stack<Other>) other_obj,
+            (py::stack<Longer>) longer_obj, (py::stack<Seq>) seq_obj_1,
+            (py::stack<Other>) other_obj_1, (py::stack<Longer>) longer_obj_1, (Seq*) seq_1,
+            (Int) snk_u, (Other*) other_1, (Int) snk_u_1, (Longer*) longer_1, (Seq*) seq_2,
+            (Int) snk_u_3, (Other*) other_2, (Int) snk_u_4, (Longer*) longer_2);
 
-    snakehead::stack<Seq> seq_obj;  SNK_KEEP(seq_obj);
-    snakehead::stack<Other> other_obj;  SNK_KEEP(other_obj);
-    snakehead::stack<Longer> longer_obj;  SNK_KEEP(longer_obj);
-    snakehead::stack<Seq> seq_obj_1;  SNK_KEEP(seq_obj_1);
-    snakehead::stack<Other> other_obj_1;  SNK_KEEP(other_obj_1);
-    snakehead::stack<Longer> longer_obj_1;  SNK_KEEP(longer_obj_1);
+    py::stack<Seq> seq_obj;  SNK_KEEP(seq_obj);
+    py::stack<Other> other_obj;  SNK_KEEP(other_obj);
+    py::stack<Longer> longer_obj;  SNK_KEEP(longer_obj);
+    py::stack<Seq> seq_obj_1;  SNK_KEEP(seq_obj_1);
+    py::stack<Other> other_obj_1;  SNK_KEEP(other_obj_1);
+    py::stack<Longer> longer_obj_1;  SNK_KEEP(longer_obj_1);
     // L34: print(Seq().total, Other().total, Longer().total)
-    Seq* seq_1 = snakehead::init_rooted(seq_obj.make());  SNK_KEEP(seq_1); SNK_CHECK_GC(34);
-    snakehead::Int snk_u = seq_1->total;  SNK_KEEP(snk_u); SNK_DROP(seq_1);
-    Other* other_1 = snakehead::init_rooted(other_obj.make());  SNK_KEEP(other_1); SNK_CHECK_GC(34);
-    snakehead::Int snk_u_1 = other_1->total;  SNK_KEEP(snk_u_1); SNK_DROP(other_1);
-    Longer* longer_1 = snakehead::init_rooted(longer_obj.make());
-            SNK_KEEP(longer_1); SNK_CHECK_GC(34);
-    snakehead::Int snk_u_2 = longer_1->total;  SNK_DROP(longer_1);
-    snakehead::print(snk_u, snk_u_1, snk_u_2);  SNK_KEEP(snk_u, snk_u_1); SNK_CHECK_GC(34);
+    Seq* seq_1 = py::init_rooted(seq_obj.make());  SNK_KEEP(seq_1); SNK_CHECK_GC(34);
+    Int snk_u = seq_1->total;  SNK_KEEP(snk_u); SNK_DROP(seq_1);
+    Other* other_1 = py::init_rooted(other_obj.make());  SNK_KEEP(other_1); SNK_CHECK_GC(34);
+    Int snk_u_1 = other_1->total;  SNK_KEEP(snk_u_1); SNK_DROP(other_1);
+    Longer* longer_1 = py::init_rooted(longer_obj.make());  SNK_KEEP(longer_1); SNK_CHECK_GC(34);
+    Int snk_u_2 = longer_1->total;  SNK_DROP(longer_1);
+    py::print(snk_u, snk_u_1, snk_u_2);  SNK_KEEP(snk_u, snk_u_1); SNK_CHECK_GC(34);
     // L35: print(Seq().n, Other().n, Longer().n)
-    Seq* seq_2 = snakehead::init_rooted(seq_obj_1.make());  SNK_KEEP(seq_2); SNK_CHECK_GC(35);
-    snakehead::Int snk_u_3 = seq_2->n;  SNK_KEEP(snk_u_3); SNK_DROP(seq_2);
-    Other* other_2 = snakehead::init_rooted(other_obj_1.make());
-            SNK_KEEP(other_2); SNK_CHECK_GC(35);
-    snakehead::Int snk_u_4 = other_2->n;  SNK_KEEP(snk_u_4); SNK_DROP(other_2);
-    Longer* longer_2 = snakehead::init_rooted(longer_obj_1.make());
-            SNK_KEEP(longer_2); SNK_CHECK_GC(35);
-    snakehead::Int snk_u_5 = longer_2->n;  SNK_DROP(longer_2);
-    snakehead::print(snk_u_3, snk_u_4, snk_u_5);  SNK_KEEP(snk_u_3, snk_u_4); SNK_CHECK_GC(35);
+    Seq* seq_2 = py::init_rooted(seq_obj_1.make());  SNK_KEEP(seq_2); SNK_CHECK_GC(35);
+    Int snk_u_3 = seq_2->n;  SNK_KEEP(snk_u_3); SNK_DROP(seq_2);
+    Other* other_2 = py::init_rooted(other_obj_1.make());  SNK_KEEP(other_2); SNK_CHECK_GC(35);
+    Int snk_u_4 = other_2->n;  SNK_KEEP(snk_u_4); SNK_DROP(other_2);
+    Longer* longer_2 = py::init_rooted(longer_obj_1.make());  SNK_KEEP(longer_2); SNK_CHECK_GC(35);
+    Int snk_u_5 = longer_2->n;  SNK_DROP(longer_2);
+    py::print(snk_u_3, snk_u_4, snk_u_5);  SNK_KEEP(snk_u_3, snk_u_4); SNK_CHECK_GC(35);
 }
 
 // init_dispatch_special.py's top, which the initialisation runs.
@@ -120,21 +113,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::init_dispatch_special::main();  SNK_CHECK_GC(38);
+    init_dispatch_special::main();  SNK_CHECK_GC(38);
 }
 
 // The module's initialisation (init_dispatch_special.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -143,40 +136,40 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::init_dispatch_special::snk_h_init();  SNK_CHECK(38);
+    init_dispatch_special::snk_h_init();  SNK_CHECK(38);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Seq::trace_fields(snakehead::Tracer& t) const
+void Seq::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->items);
-    snakehead::trace(t, this->total);
-    snakehead::trace(t, this->n);
+    py::trace(t, this->items);
+    py::trace(t, this->total);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Seq, "Seq", "__main__");
 
-void Other::trace_fields(snakehead::Tracer& t) const
+void Other::trace_fields(py::Tracer& t) const
 {
     Seq::trace_fields(t);
 }
 
-const snakehead::GcType Other::gc_type{sizeof(Other), &snakehead::trace_object<Other>,
-        Seq::gc_type.finalize, false, 0, &Other::descriptor};
-const snakehead::Descriptor Other::descriptor{"Other", &Seq::descriptor, &Other::gc_type,
-        "__main__", snakehead::type_id("__main__", "Other"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Other>, 1, snakehead::ancestors<Seq>};
+const py::GcType Other::gc_type{sizeof(Other), &py::trace_object<Other>, Seq::gc_type.finalize,
+        false, 0, &Other::descriptor};
+const py::Descriptor Other::descriptor{"Other", &Seq::descriptor, &Other::gc_type, "__main__",
+        py::type_id("__main__", "Other"), py::Kind::Class, 0, py::object_offset_of<Other>, 1,
+        py::ancestors<Seq>};
 
-void Longer::trace_fields(snakehead::Tracer& t) const
+void Longer::trace_fields(py::Tracer& t) const
 {
     Seq::trace_fields(t);
 }
 
-const snakehead::GcType Longer::gc_type{sizeof(Longer), &snakehead::trace_object<Longer>,
-        Seq::gc_type.finalize, false, 0, &Longer::descriptor};
-const snakehead::Descriptor Longer::descriptor{"Longer", &Seq::descriptor, &Longer::gc_type,
-        "__main__", snakehead::type_id("__main__", "Longer"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Longer>, 1, snakehead::ancestors<Seq>};
+const py::GcType Longer::gc_type{sizeof(Longer), &py::trace_object<Longer>, Seq::gc_type.finalize,
+        false, 0, &Longer::descriptor};
+const py::Descriptor Longer::descriptor{"Longer", &Seq::descriptor, &Longer::gc_type, "__main__",
+        py::type_id("__main__", "Longer"), py::Kind::Class, 0, py::object_offset_of<Longer>, 1,
+        py::ancestors<Seq>};
 
 }  // namespace snk::init_dispatch_special

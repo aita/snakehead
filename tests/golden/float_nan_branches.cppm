@@ -16,35 +16,40 @@ export module float_nan_branches;
 
 import snakehead;
 
+namespace snk::float_nan_branches {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::float_nan_branches
+
 export namespace snk::float_nan_branches {
 
-inline constexpr const char* snk_file_ = "float_nan_branches.py";
-
 // L7: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double x{};
 
     // L8: def __init__(self, x: float) -> None:
     SNK_SMALL void init_(double x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline double BIG{};
 
 // L12: def kind(x: float) -> str:
-SNK_SMALL snakehead::str kind(double x);
+SNK_SMALL str kind(double x);
 
 // L20: def raises(x: float) -> None:
 void raises(double x);
 
 // L27: def answers(x: float, y: float) -> list[bool]:
-snakehead::list<bool> answers(double x, double y);
+list<bool> answers(double x, double y);
 
 // L43: def steps(x: float) -> int:
-snakehead::Int steps(double x);
+Int steps(double x);
 
 // L51: def main() -> None:
 void main();

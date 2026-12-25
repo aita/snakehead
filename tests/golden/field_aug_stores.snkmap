@@ -1,44 +1,44 @@
 snakehead-sourcemap 1
 file field_aug_stores.cppm field_aug_stores.py
-26 6 class Box:
-46 39 def grow() -> None:
+31 6 class Box:
+51 39 def grow() -> None:
 file field_aug_stores.impl.cpp field_aug_stores.py
-24 7 def __init__(self) -> None:
-28 8 self.s = "a"
-30 9 self.b = b"x"
-31 10 self.t: tuple[int, ...] = (1,)
-34 11 self.fs: frozenset[int] = frozenset({1})
+28 7 def __init__(self) -> None:
+32 8 self.s = "a"
+33 9 self.b = b"x"
+34 10 self.t: tuple[int, ...] = (1,)
+36 11 self.fs: frozenset[int] = frozenset({1})
 38 12 self.ba = bytearray(b"q")
-40 13 self.l: list[int] = [1]
-f 25 42 7 __init__
-44 39 def grow() -> None:
-48 41 text += "!"
-49 42 data += b"e"
-f 45 50 39 grow
-53 20 def main() -> None:
-65 21 box = Box()
-66 22 ba, l = box.ba, box.l
-69 23 box.s += "b" * 2
-70 24 box.b += b"y"
-72 25 box.t += (2, 3)
-75 26 box.fs |= frozenset({2})
-80 27 box.ba += b"r"
-81 28 box.l += [2]
-82 29 print(box.s, box.b, box.t, sorted(box.fs))
-83 30 print(ba, l)
-84 32 name += "n"
-87 33 parts.append(name)
-88 34 print(name, parts)
-90 35 text = "c"
-91 36 data = bytearray(b"d")
-93 37 alias = data
-95 39 def grow() -> None:
-97 44 grow()
-98 45 grow()
-99 46 print(text, data, alias)
-f 54 101 20 main
+39 13 self.l: list[int] = [1]
+f 29 40 7 __init__
+42 39 def grow() -> None:
+46 41 text += "!"
+47 42 data += b"e"
+f 43 48 39 grow
+51 20 def main() -> None:
+61 21 box = Box()
+62 22 ba, l = box.ba, box.l
+64 23 box.s += "b" * 2
+65 24 box.b += b"y"
+66 25 box.t += (2, 3)
+68 26 box.fs |= frozenset({2})
+70 27 box.ba += b"r"
+71 28 box.l += [2]
+72 29 print(box.s, box.b, box.t, sorted(box.fs))
+73 30 print(ba, l)
+74 32 name += "n"
+76 33 parts.append(name)
+77 34 print(name, parts)
+78 35 text = "c"
+79 36 data = bytearray(b"d")
+81 37 alias = data
+83 39 def grow() -> None:
+85 44 grow()
+86 45 grow()
+87 46 print(text, data, alias)
+f 52 89 20 main
+92 16 name = "m"
+97 17 parts: list[str] = []
+99 49 main()
+f 93 100 1 <module>
 104 16 name = "m"
-109 17 parts: list[str] = []
-113 49 main()
-f 105 114 1 <module>
-118 16 name = "m"

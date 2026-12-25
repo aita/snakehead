@@ -16,29 +16,34 @@ export module str_grow;
 
 import snakehead;
 
+namespace snk::str_grow {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::str_grow
+
 export namespace snk::str_grow {
 
-inline constexpr const char* snk_file_ = "str_grow.py";
-
 // L8: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str text{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str text{};
 
     // L9: def __init__(self, text: str) -> None:
-    SNK_SMALL void init_(snakehead::str text);
+    SNK_SMALL void init_(str text);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::str> kept = snakehead::list<snakehead::str>::of_object(nullptr);
+inline list<str> kept = list<str>::of_object(nullptr);
 
 // L16: def keep(s: str) -> str:
-SNK_SMALL snakehead::str keep(snakehead::str s);
+SNK_SMALL str keep(str s);
 
 // L21: def fail(s: str) -> str:
-snakehead::str fail(snakehead::str s);
+str fail(str s);
 
 // L28: def aliases() -> None:
 void aliases();
@@ -50,28 +55,28 @@ void itself();
 void calls();
 
 // L89: def final(n: int) -> str:
-snakehead::str final(snakehead::Int n);
+str final(Int n);
 
 // L102: def grow_param(s: str, n: int) -> str:
-snakehead::str grow_param(snakehead::str s, snakehead::Int n);
+str grow_param(str s, Int n);
 
 // L108: def loops() -> None:
 void loops();
 
 // L134: lambda:
 struct lambda_closure_0 {
-    snakehead::Cell<snakehead::str>* s;
-    snakehead::str operator()();
+    py::Cell<str>* s;
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L139: lambda:
 struct lambda_closure_1 {
-    snakehead::Cell<snakehead::str>* fixed;
-    snakehead::str operator()();
+    py::Cell<str>* fixed;
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L131: def closures() -> None:
@@ -79,10 +84,10 @@ void closures();
 
 // L143: def multiplied(n: int) -> None:
 // s *= k gives s another object: what it had to spare is not the new one's.
-void multiplied(snakehead::Int n);
+void multiplied(Int n);
 
 // L157: def matched(s: str) -> None:
-SNK_SMALL void matched(snakehead::str s);
+SNK_SMALL void matched(str s);
 
 // L168: def wide() -> None:
 void wide();
@@ -91,9 +96,9 @@ void wide();
 void small();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, kept);
+    py::trace(tracer, kept);
 }
 
 // str_grow.py's top, which the initialisation runs.

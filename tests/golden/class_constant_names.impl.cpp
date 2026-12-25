@@ -18,29 +18,31 @@ import snakehead;
 
 namespace snk::class_constant_names {
 
+constexpr const char* snk_file_ = "class_constant_names.py";
+
 // L8: def __init__(self) -> None:
 SNK_SMALL void A::init_()
 {
-    x = 1;
+    this->x = 1;
 }
 
 // L15: def get(self) -> int:
-SNK_SMALL snakehead::Int B::get()
+SNK_SMALL Int B::get()
 {
-    return x;
+    return this->x;
 }
 
 // L27: def get(self) -> int:
-SNK_SMALL snakehead::Int IB::get()
+SNK_SMALL Int IB::get()
 {
-    return v;
+    return this->v;
 }
 
 // (the __init__ @dataclass generates)
-void Entry::init_(snakehead::Int a, snakehead::Int b)
+void Entry::init_(Int a, Int b)
 {
-    this->a = snakehead::stored<snakehead::Int>(this, a);
-    this->b = snakehead::stored<snakehead::Int>(this, b);
+    this->a = py::stored<Int>(this, a);
+    this->b = py::stored<Int>(this, b);
 }
 
 // L55: def __init__(self) -> None:
@@ -49,75 +51,72 @@ void Tag::init_()
     SNK_DEF("__init__", 55, void);
 
     // L56: self.id = type(self).next_id()
-    snakehead::Int next_id_1 = next_id();
-    id = snakehead::stored<snakehead::Int>(this, next_id_1);
+    Int next_id_1 = next_id();
+    this->id = py::stored<Int>(this, next_id_1);
 }
 
 // L59: def next_id(cls) -> int:
-snakehead::Int Tag::next_id()
+Int Tag::next_id()
 {
-    ::snk::class_constant_names::snk_h_class_TagZd_made += 1;
-    ::snk::class_constant_names::snk_h_class_TagZd_made =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::class_constant_names::snk_h_class_TagZd_made);
-    return ::snk::class_constant_names::snk_h_class_TagZd_made;
+    class_constant_names::snk_h_class_TagZd_made += 1;
+    class_constant_names::snk_h_class_TagZd_made =
+            py::stored_global<Int>(class_constant_names::snk_h_class_TagZd_made);
+    return class_constant_names::snk_h_class_TagZd_made;
 }
 
 // class_constant_names.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<IB>) ib_obj, (snakehead::stack<IB>) ib_obj_1,
-            (snakehead::stack<Low>) low_obj, (snakehead::stack<Tag>) tag_obj,
-            (snakehead::stack<Tag>) tag_obj_1, (Tag*) tag_1, (snakehead::Int) snk_u, (Tag*) tag_2);
+    SNK_ROOTS((py::stack<IB>) ib_obj, (py::stack<IB>) ib_obj_1, (py::stack<Low>) low_obj,
+            (py::stack<Tag>) tag_obj, (py::stack<Tag>) tag_obj_1, (Tag*) tag_1, (Int) snk_u,
+            (Tag*) tag_2);
 
-    snakehead::stack<IB> ib_obj;  SNK_KEEP(ib_obj);
-    snakehead::stack<IB> ib_obj_1;  SNK_KEEP(ib_obj_1);
-    snakehead::stack<Low> low_obj;  SNK_KEEP(low_obj);
-    snakehead::stack<Tag> tag_obj;  SNK_KEEP(tag_obj);
-    snakehead::stack<Tag> tag_obj_1;  SNK_KEEP(tag_obj_1);
+    py::stack<IB> ib_obj;  SNK_KEEP(ib_obj);
+    py::stack<IB> ib_obj_1;  SNK_KEEP(ib_obj_1);
+    py::stack<Low> low_obj;  SNK_KEEP(low_obj);
+    py::stack<Tag> tag_obj;  SNK_KEEP(tag_obj);
+    py::stack<Tag> tag_obj_1;  SNK_KEEP(tag_obj_1);
 
-    ::snk::class_constant_names::b =
-            snakehead::stored_global<B*>(snakehead::init(snakehead::make<B>()));
+    class_constant_names::b = py::stored_global<B*>(py::init(py::make<B>()));
 
-    snakehead::print(::snk::class_constant_names::b->x, B::snk_h_value_x,
-            ::snk::class_constant_names::b->get(), snakehead::init(ib_obj.make(), 4)->v,
-            IB::snk_h_value_v, snakehead::init(ib_obj_1.make(), 3)->get());  SNK_CHECK_GC(33);
-    ::snk::class_constant_names::b->x = 5;
+    py::print(class_constant_names::b->x, B::snk_h_value_x, class_constant_names::b->get(),
+            py::init(ib_obj.make(), 4)->v, IB::snk_h_value_v, py::init(ib_obj_1.make(), 3)->get());
+            SNK_CHECK_GC(33);
+    class_constant_names::b->x = 5;
 
-    snakehead::print(::snk::class_constant_names::b->x, B::snk_h_value_x);  SNK_CHECK_GC(36);
+    py::print(class_constant_names::b->x, B::snk_h_value_x);  SNK_CHECK_GC(36);
 
-    snakehead::print(snakehead::init_rooted(low_obj.make(), 1, 9)->b, Low::snk_h_value_b);
-            SNK_CHECK_GC(49);
-    ::snk::class_constant_names::snk_h_class_TagZd_made = 0;
+    py::print(py::init_rooted(low_obj.make(), 1, 9)->b, Low::snk_h_value_b);  SNK_CHECK_GC(49);
+    class_constant_names::snk_h_class_TagZd_made = 0;
 
     // L64: print(Tag().id, Tag().id)
-    Tag* tag_1 = snakehead::init(tag_obj.make());  SNK_KEEP(tag_1); SNK_CHECK_GC(64);
-    snakehead::Int snk_u = tag_1->id;  SNK_KEEP(snk_u); SNK_DROP(tag_1);
-    Tag* tag_2 = snakehead::init(tag_obj_1.make());  SNK_KEEP(tag_2); SNK_CHECK_GC(64);
-    snakehead::Int snk_u_1 = tag_2->id;  SNK_DROP(tag_2);
-    snakehead::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(64);
+    Tag* tag_1 = py::init(tag_obj.make());  SNK_KEEP(tag_1); SNK_CHECK_GC(64);
+    Int snk_u = tag_1->id;  SNK_KEEP(snk_u); SNK_DROP(tag_1);
+    Tag* tag_2 = py::init(tag_obj_1.make());  SNK_KEEP(tag_2); SNK_CHECK_GC(64);
+    Int snk_u_1 = tag_2->id;  SNK_DROP(tag_2);
+    py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(64);
 
-    snakehead::print(snk_h_type_Own::snk_h_value_Own);  SNK_GC();
+    py::print(snk_h_type_Own::snk_h_value_Own);  SNK_GC();
 }
 
 // The module's initialisation (class_constant_names.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -127,72 +126,72 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::class_constant_names::snk_h_init();  SNK_CHECK(31);
+    class_constant_names::snk_h_init();  SNK_CHECK(31);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(A, "A", "__main__");
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), &snakehead::trace_object<B>, A::gc_type.finalize,
-        false, 0, &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        snakehead::type_id("__main__", "B"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<B>, 1, snakehead::ancestors<A>};
+const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
+        &B::descriptor};
+const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
+        py::ancestors<A>};
 
-void IB::trace_fields(snakehead::Tracer& t) const
+void IB::trace_fields(py::Tracer& t) const
 {
-    Box<snakehead::Int>::trace_fields(t);
+    Box<Int>::trace_fields(t);
 }
 
-const snakehead::GcType IB::gc_type{sizeof(IB), &snakehead::trace_object<IB>,
-        Box<snakehead::Int>::gc_type.finalize, false, 0, &IB::descriptor};
-const snakehead::Descriptor IB::descriptor{"IB", &Box<snakehead::Int>::descriptor, &IB::gc_type,
-        "__main__", snakehead::type_id("__main__", "IB"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<IB>, 1, snakehead::ancestors<Box<snakehead::Int>>};
+const py::GcType IB::gc_type{sizeof(IB), &py::trace_object<IB>, Box<Int>::gc_type.finalize, false,
+        0, &IB::descriptor};
+const py::Descriptor IB::descriptor{"IB", &Box<Int>::descriptor, &IB::gc_type, "__main__",
+        py::type_id("__main__", "IB"), py::Kind::Class, 0, py::object_offset_of<IB>, 1,
+        py::ancestors<Box<Int>>};
 
-void Entry::trace_fields(snakehead::Tracer& t) const
+void Entry::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
 }
 
 SNK_CLASS_TABLES(Entry, "Entry", "__main__");
 
-void Low::trace_fields(snakehead::Tracer& t) const
+void Low::trace_fields(py::Tracer& t) const
 {
     Entry::trace_fields(t);
 }
 
-const snakehead::GcType Low::gc_type{sizeof(Low), &snakehead::trace_object<Low>,
-        Entry::gc_type.finalize, false, 0, &Low::descriptor};
-const snakehead::Descriptor Low::descriptor{"Low", &Entry::descriptor, &Low::gc_type, "__main__",
-        snakehead::type_id("__main__", "Low"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Low>, 1, snakehead::ancestors<Entry>};
+const py::GcType Low::gc_type{sizeof(Low), &py::trace_object<Low>, Entry::gc_type.finalize, false,
+        0, &Low::descriptor};
+const py::Descriptor Low::descriptor{"Low", &Entry::descriptor, &Low::gc_type, "__main__",
+        py::type_id("__main__", "Low"), py::Kind::Class, 0, py::object_offset_of<Low>, 1,
+        py::ancestors<Entry>};
 
-void Tag::trace_fields(snakehead::Tracer& t) const
+void Tag::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->id);
+    py::trace(t, this->id);
 }
 
 SNK_CLASS_TABLES(Tag, "Tag", "__main__");
 
-void snk_h_type_Own::trace_fields(snakehead::Tracer&) const {}
+void snk_h_type_Own::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType snk_h_type_Own::gc_type{sizeof(snk_h_type_Own), nullptr, nullptr, false, 0,
+const py::GcType snk_h_type_Own::gc_type{sizeof(snk_h_type_Own), nullptr, nullptr, false, 0,
         &snk_h_type_Own::descriptor};
-const snakehead::Descriptor snk_h_type_Own::descriptor{"Own", nullptr, &snk_h_type_Own::gc_type,
-        "__main__", snakehead::type_id("__main__", "Own"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<snk_h_type_Own>};
+const py::Descriptor snk_h_type_Own::descriptor{"Own", nullptr, &snk_h_type_Own::gc_type,
+        "__main__", py::type_id("__main__", "Own"), py::Kind::Class, 0,
+        py::object_offset_of<snk_h_type_Own>};
 
 }  // namespace snk::class_constant_names

@@ -13,25 +13,32 @@ export module classreg;
 
 import snakehead;
 
+namespace snk::classreg {
+
+namespace py = snakehead;
+using py::list, py::str;
+
+}  // namespace snk::classreg
+
 export namespace snk::classreg {
 
 inline constexpr const char* snk_file_ = "classreg.py";
 
-inline snakehead::list<snakehead::str> names = snakehead::list<snakehead::str>::of_object(nullptr);
+inline list<str> names = list<str>::of_object(nullptr);
 
 // L6: def register[T](cls: type[T]) -> type[T]:
-template <class T> const snakehead::Descriptor* register_(const snakehead::Descriptor* cls)
+template <class T> const py::Descriptor* register_(const py::Descriptor* cls)
 {
-    SNK_DEF("register", 6, const snakehead::Descriptor*);
+    SNK_DEF("register", 6, const py::Descriptor*);
 
-    ::snk::classreg::names.append(snakehead::type_attr_name(cls));  SNK_GC();
+    classreg::names.append(py::type_attr_name(cls));  SNK_GC();
     return cls;
 }
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, names);
+    py::trace(tracer, names);
 }
 
 // classreg.py's top, which the initialisation runs.

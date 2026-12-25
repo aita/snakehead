@@ -16,114 +16,119 @@ export module decorators_classes;
 
 import snakehead;
 
+namespace snk::decorators_classes {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::fn, py::list, py::str;
+
+}  // namespace snk::decorators_classes
+
 export namespace snk::decorators_classes {
 
 inline constexpr const char* snk_file_ = "decorators_classes.py";
 
 // L8: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L9: def hi(self) -> str:
-    virtual snakehead::str hi();
+    virtual str hi();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L37: @register @plain class A(Base):
 struct A : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L40: def hi(self) -> str:
-    SNK_SMALL snakehead::str hi() override;
+    SNK_SMALL str hi() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L44: @register class B(Base):
 struct B : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L55: @dataclass
 // L54: @named @dataclass class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x = 1);
+    void init_(Int x = 1);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L60: @tagged("t") @tagged("u") class Q(Base):
 struct Q : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::dict<snakehead::str, const snakehead::Descriptor*> registry =
-        snakehead::dict<snakehead::str, const snakehead::Descriptor*>::of_object(nullptr);
-inline snakehead::list<snakehead::str> order = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)> _decorated_Q{};
-inline snakehead::fn<const snakehead::Descriptor*(
-        const snakehead::Descriptor*)> snk_u_Zudecorated_QZd_2{};
+inline dict<str, const py::Descriptor*> registry =
+        dict<str, const py::Descriptor*>::of_object(nullptr);
+inline list<str> order = list<str>::of_object(nullptr);
+inline fn<const py::Descriptor*(const py::Descriptor*)> _decorated_Q{};
+inline fn<const py::Descriptor*(const py::Descriptor*)> snk_u_Zudecorated_QZd_2{};
 
 // L17: def register[T: Base](cls: type[T]) -> type[T]:
-template <class T> const snakehead::Descriptor* register_(const snakehead::Descriptor* cls)
+template <class T> const py::Descriptor* register_(const py::Descriptor* cls)
 {
-    SNK_DEF("register", 17, const snakehead::Descriptor*);
+    SNK_DEF("register", 17, const py::Descriptor*);
 
-    ::snk::decorators_classes::registry.set(snakehead::type_attr_name(cls), cls);  SNK_GC();
+    decorators_classes::registry.set(py::type_attr_name(cls), cls);  SNK_GC();
     return cls;
 }
 
 // L25: def deco(cls: type[Base]) -> type[Base]:
 struct deco_closure_0 {
-    snakehead::str tag;
-    const snakehead::Descriptor* operator()(const snakehead::Descriptor* cls);
+    str tag;
+    const py::Descriptor* operator()(const py::Descriptor* cls);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: def tagged(tag: str) -> Callable[[type[Base]], type[Base]]:
-snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)> tagged(
-        snakehead::str tag);
+fn<const py::Descriptor*(const py::Descriptor*)> tagged(str tag);
 
 // L32: def plain(cls: type[Base]) -> type[Base]:
-SNK_SMALL const snakehead::Descriptor* plain(const snakehead::Descriptor* cls);
+SNK_SMALL const py::Descriptor* plain(const py::Descriptor* cls);
 
 // L49: def named[T](cls: type[T]) -> type[T]:
-template <class T> const snakehead::Descriptor* named(const snakehead::Descriptor* cls)
+template <class T> const py::Descriptor* named(const py::Descriptor* cls)
 {
-    SNK_DEF("named", 49, const snakehead::Descriptor*);
+    SNK_DEF("named", 49, const py::Descriptor*);
 
-    ::snk::decorators_classes::order.append(snakehead::type_attr_name(cls));  SNK_GC();
+    decorators_classes::order.append(py::type_attr_name(cls));  SNK_GC();
     return cls;
 }
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, registry);
-    snakehead::trace(snk_h_tracer, order);
-    snakehead::trace(snk_h_tracer, _decorated_Q);
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_QZd_2);
+    py::trace(tracer, registry);
+    py::trace(tracer, order);
+    py::trace(tracer, _decorated_Q);
+    py::trace(tracer, snk_u_Zudecorated_QZd_2);
 }
 
 // decorators_classes.py's top, which the initialisation runs.

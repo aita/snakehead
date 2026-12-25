@@ -18,135 +18,128 @@ import snakehead;
 
 namespace snk::fixed_u64_past_int64 {
 
+using py::Int, py::KeyError, py::ValueError, py::dict, py::list, py::set, py::str;
+
+constexpr const char* snk_file_ = "fixed_u64_past_int64.py";
+
 // L6: def main() -> None:
 void main()
 {
     SNK_DEF("main", 6, void);
 
-    snakehead::Int b =
+    Int b =
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
-            return snakehead::bigint::constant_int(k); }());
-    snakehead::list<snakehead::Int> big{b,
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }());
+    list<Int> big{b,
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}};
-            return snakehead::bigint::constant_int(k); }()), 5, -1};
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {1073741823u, 1073741823u, 15u}}; return py::bigint::constant_int(k); }()), 5, -1};
     std::uint64_t u = static_cast<std::uint64_t>(static_cast<std::int64_t>(9223372036854775808ULL));
     std::uint64_t m = static_cast<std::uint64_t>(
             static_cast<std::int64_t>(18446744073709551615ULL));
-            SNK_ROOTS(b, big, (snakehead::dict<snakehead::Int, snakehead::Int>) d,
-                    (snakehead::set<snakehead::Int>) s, (snakehead::Int) tmp_1,
-                    (snakehead::Int) item_3, (snakehead::Int) snk_u, (snakehead::Int) snk_u_1,
-                    (snakehead::shadow::ErasedWide) snk_held_1);
-    snakehead::print(snakehead::contains_u64(big, u), snakehead::contains_u64(big, m),
-            snakehead::contains_u64(big, static_cast<std::uint64_t>(5)),
-            snakehead::contains_u64(big, static_cast<std::uint64_t>(6)),
+            SNK_ROOTS(b, big, (dict<Int, Int>) d, (set<Int>) s, (Int) tmp_1, (Int) item_3,
+                    (Int) snk_u, (Int) snk_u_1, (py::shadow::ErasedWide) held);
+    py::print(py::contains_u64(big, u), py::contains_u64(big, m),
+            py::contains_u64(big, static_cast<std::uint64_t>(5)),
+            py::contains_u64(big, static_cast<std::uint64_t>(6)),
             big.contains(static_cast<std::int64_t>(-1)));  SNK_KEEP(big); SNK_GC();
-    snakehead::print(snakehead::Int::from_u64(u) == b, snakehead::cmp_eq(u, b),
-            snakehead::cmp_eq(b, u), snakehead::cmp_eq(m,
+    py::print(Int::from_u64(u) == b, py::cmp_eq(u, b), py::cmp_eq(b, u),
+            py::cmp_eq(m,
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}};
-            return snakehead::bigint::constant_int(k); }())),
-            snakehead::cmp_eq(u,
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {1073741823u, 1073741823u, 15u}}; return py::bigint::constant_int(k); }())),
+            py::cmp_eq(u,
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}};
-            return snakehead::bigint::constant_int(k); }())), snakehead::cmp_ne(m, -1),
-            snakehead::cmp_eq(m, -1));  SNK_KEEP(b); SNK_GC();
-    snakehead::dict<snakehead::Int, snakehead::Int> d =
-            snakehead::dict<snakehead::Int, snakehead::Int>{{b, 1},
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 16u}}; return py::bigint::constant_int(k); }())), py::cmp_ne(m, -1),
+            py::cmp_eq(m, -1));  SNK_KEEP(b); SNK_GC();
+    dict<Int, Int> d = dict<Int, Int>{{b, 1},
             {
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}};
-            return snakehead::bigint::constant_int(k); }()), 2}, {5, 3}, {-1, 4}};  SNK_KEEP(d);
-    snakehead::print(snakehead::get_u64(d, u, 0), snakehead::get_u64(d, m, 0),
-            snakehead::get_u64(d, static_cast<std::uint64_t>(5), 0),
-            d.get(static_cast<std::int64_t>(-1), 0), snakehead::contains_u64(d, u),
-            snakehead::contains_u64(d, m));  SNK_KEEP(d); SNK_CHECK_GC(14);
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {1073741823u, 1073741823u, 15u}}; return py::bigint::constant_int(k); }()), 2},
+            {5, 3}, {-1, 4}};  SNK_KEEP(d);
+    py::print(py::get_u64(d, u, 0), py::get_u64(d, m, 0),
+            py::get_u64(d, static_cast<std::uint64_t>(5), 0),
+            d.get(static_cast<std::int64_t>(-1), 0), py::contains_u64(d, u),
+            py::contains_u64(d, m));  SNK_KEEP(d); SNK_CHECK_GC(14);
     // L15: print(d[u], d[m])
-    snakehead::Int item_1{};
-    SNK_REQUIRE(snakehead::item_u64(d, u, item_1), 15);
-    snakehead::Int item_2{};
-    SNK_REQUIRE(snakehead::item_u64(d, m, item_2), 15);
-    snakehead::print(item_1, item_2);  SNK_CHECK_GC(15);
-    snakehead::set<snakehead::Int> s =
-            snakehead::set<snakehead::Int>{b,
+    Int item_1{};
+    SNK_REQUIRE(py::item_u64(d, u, item_1), 15);
+    Int item_2{};
+    SNK_REQUIRE(py::item_u64(d, m, item_2), 15);
+    py::print(item_1, item_2);  SNK_CHECK_GC(15);
+    set<Int> s =
+            set<Int>{b,
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}};
-            return snakehead::bigint::constant_int(k); }()), -1};  SNK_KEEP(s);
-    snakehead::print(snakehead::contains_u64(s, u), snakehead::contains_u64(s, m),
-            snakehead::contains_u64(s, static_cast<std::uint64_t>(1)),
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {1073741823u, 1073741823u, 15u}}; return py::bigint::constant_int(k); }()), -1};
+            SNK_KEEP(s);
+    py::print(py::contains_u64(s, u), py::contains_u64(s, m),
+            py::contains_u64(s, static_cast<std::uint64_t>(1)),
             s.contains(static_cast<std::int64_t>(-1)));  SNK_KEEP(s); SNK_GC();
-    snakehead::list<std::uint64_t> us{u, m, static_cast<std::uint64_t>(1)};
-    snakehead::dict<std::uint64_t, snakehead::str> ds =
-            snakehead::dict<std::uint64_t, snakehead::str>{{u, "a"}, {m, "b"}};
-    snakehead::set<std::uint64_t> ss = snakehead::set<std::uint64_t>{u, m};
+    list<std::uint64_t> us{u, m, static_cast<std::uint64_t>(1)};
+    dict<std::uint64_t, str> ds = dict<std::uint64_t, str>{{u, "a"}, {m, "b"}};
+    set<std::uint64_t> ss = set<std::uint64_t>{u, m};
     // L21: print(big.index(b), big.count(-1), hash(u) == hash(b), hash(m) == hash(2**64 - 1))
-    snakehead::Int tmp_1 = big.index(b);  SNK_KEEP(tmp_1, b); SNK_CHECK_GC(21);
-    snakehead::print(tmp_1, big.count(-1), snakehead::hash_u64(u) == snakehead::hash_int(b),
-            snakehead::hash_u64(m) == snakehead::hash_int(
+    Int tmp_1 = big.index(b);  SNK_KEEP(tmp_1, b); SNK_CHECK_GC(21);
+    py::print(tmp_1, big.count(-1), py::hash_u64(u) == py::hash_int(b),
+            py::hash_u64(m) == py::hash_int(
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}};
-            return snakehead::bigint::constant_int(k); }())));  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
-    std::pair<snakehead::Int, snakehead::Int> t = std::pair<snakehead::Int, snakehead::Int>{b, -1};
-    snakehead::print(snakehead::cmp_gt(u, 5), snakehead::cmp_gt(u, -1),
-            snakehead::cmp_lt(u,
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {1073741823u, 1073741823u, 15u}}; return py::bigint::constant_int(k); }())));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+    std::pair<Int, Int> t = std::pair<Int, Int>{b, -1};
+    py::print(py::cmp_gt(u, 5), py::cmp_gt(u, -1),
+            py::cmp_lt(u,
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}};
-            return snakehead::bigint::constant_int(k); }())),
-            snakehead::cmp_gt(m,
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 16u}}; return py::bigint::constant_int(k); }())),
+            py::cmp_gt(m,
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
-            return snakehead::bigint::constant_int(k); }())),
-            snakehead::cmp_eq(snakehead::max_of<snakehead::Int>(b, 5), u),
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }())),
+            py::cmp_eq(py::max_of<Int>(b, 5), u),
             static_cast<std::int64_t>(static_cast<std::uint8_t>(255)) == -1,
             static_cast<std::int64_t>(static_cast<std::uint32_t>(4294967295)) == -1,
             big.contains(static_cast<std::int64_t>(static_cast<std::uint32_t>(4294967295))));
             SNK_GC();
 
     // L25: d[m] += 5
-    snakehead::Int item_3{};
-    SNK_REQUIRE(snakehead::item_u64(d, m, item_3), 25);  SNK_KEEP(item_3);
-    snakehead::setitem_u64(d, m, item_3 + 5);  SNK_KEEP(d); SNK_GC();
-    snakehead::delitem_u64(d, u);  SNK_KEEP(d); SNK_CHECK_GC(26);
+    Int item_3{};
+    SNK_REQUIRE(py::item_u64(d, m, item_3), 25);  SNK_KEEP(item_3);
+    py::setitem_u64(d, m, item_3 + 5);  SNK_KEEP(d); SNK_GC();
+    py::delitem_u64(d, u);  SNK_KEEP(d); SNK_CHECK_GC(26);
     // L27: print(d, d.pop(m, 0), d.pop(m, 0), len(d))
-    snakehead::Int snk_u = snakehead::pop_u64(d, m, 0);  SNK_KEEP(snk_u, d); SNK_GC();
-    snakehead::Int snk_u_1 = snakehead::pop_u64(d, m, 0);  SNK_KEEP(snk_u_1, d); SNK_GC();
-    snakehead::print(d, snk_u, snk_u_1, snakehead::len(d));
-            SNK_KEEP(d, snk_u, snk_u_1); SNK_CHECK_GC(27);
-    snakehead::discard_u64(s, u);  SNK_KEEP(s); SNK_GC();
-    snakehead::remove_u64(s, m);  SNK_KEEP(s); SNK_CHECK_GC(29);
-    snakehead::remove_u64(big, u);  SNK_KEEP(big); SNK_CHECK_GC(30);
-    snakehead::print(s, big);  SNK_KEEP(big, s); SNK_DROP(s); SNK_CHECK_GC(31);
+    Int snk_u = py::pop_u64(d, m, 0);  SNK_KEEP(snk_u, d); SNK_GC();
+    Int snk_u_1 = py::pop_u64(d, m, 0);  SNK_KEEP(snk_u_1, d); SNK_GC();
+    py::print(d, snk_u, snk_u_1, py::len(d));  SNK_KEEP(d, snk_u, snk_u_1); SNK_CHECK_GC(27);
+    py::discard_u64(s, u);  SNK_KEEP(s); SNK_GC();
+    py::remove_u64(s, m);  SNK_KEEP(s); SNK_CHECK_GC(29);
+    py::remove_u64(big, u);  SNK_KEEP(big); SNK_CHECK_GC(30);
+    py::print(s, big);  SNK_KEEP(big, s); SNK_DROP(s); SNK_CHECK_GC(31);
     {
-        auto&& snk_held_1 = snakehead::list<std::uint64_t>{u, m};  SNK_KEEP(snk_held_1);
-        for (std::uint64_t x : snk_held_1) {  SNK_GC_POLL(32);
+        auto&& held = list<std::uint64_t>{u, m};  SNK_KEEP(held);
+        for (std::uint64_t x : held) {  SNK_GC_POLL(32);
             SNK_TRY {
                 // L34: print(d[x])
-                snakehead::Int item_4{};
-                SNK_REQUIRE(snakehead::item_u64(d, x, item_4), 34);
-                snakehead::print(item_4);  SNK_CHECK(34);
-            } SNK_EXCEPT(snakehead::KeyError, e) {
+                Int item_4{};
+                SNK_REQUIRE(py::item_u64(d, x, item_4), 34);
+                py::print(item_4);  SNK_CHECK(34);
+            } SNK_EXCEPT(KeyError, e) {
                 // L36: print("KeyError", e)
-                snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_CHECK(36);
-                snakehead::print("KeyError", tmp_2);  SNK_CHECK(36);
+                str tmp_2 = py::exception_str(e);  SNK_CHECK(36);
+                py::print("KeyError", tmp_2);  SNK_CHECK(36);
             } SNK_END_TRY
             SNK_TRY {
                 // L38: print(big.index(x))
-                snakehead::Int tmp_3 = snakehead::index_u64(big, x);  SNK_KEEP(big); SNK_CHECK(38);
-                snakehead::print(tmp_3);  SNK_CHECK(38);
-            } SNK_EXCEPT(snakehead::ValueError, e) {
+                Int tmp_3 = py::index_u64(big, x);  SNK_KEEP(big); SNK_CHECK(38);
+                py::print(tmp_3);  SNK_CHECK(38);
+            } SNK_EXCEPT(ValueError, e) {
                 // L40: print("ValueError", e)
-                snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_CHECK(40);
-                snakehead::print("ValueError", tmp_4);  SNK_CHECK(40);
+                str tmp_4 = py::exception_str(e);  SNK_CHECK(40);
+                py::print("ValueError", tmp_4);  SNK_CHECK(40);
             } SNK_END_TRY
         }
     }
@@ -157,21 +150,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::fixed_u64_past_int64::main();  SNK_CHECK_GC(43);
+    fixed_u64_past_int64::main();  SNK_CHECK_GC(43);
 }
 
 // The module's initialisation (fixed_u64_past_int64.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -180,7 +173,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::fixed_u64_past_int64::snk_h_init();  SNK_CHECK(43);
+    fixed_u64_past_int64::snk_h_init();  SNK_CHECK(43);
 }
 
 }  // namespace snk::fixed_u64_past_int64

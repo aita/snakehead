@@ -15,63 +15,61 @@ import snakehead;
 
 namespace snk::bytearray_loop_changes {
 
+using py::Int, py::bytearray, py::list;
+
+constexpr const char* snk_file_ = "bytearray_loop_changes.py";
+
 // L3: def main() -> None:
 void main()
 {
     SNK_DEF("main", 3, void);
-    SNK_ROOTS((snakehead::bytearray) a, (snakehead::list<snakehead::Int>) seen, (snakehead::Int) x,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) x_item_1,
-            (snakehead::Int) x_item_2, (snakehead::bytearray) b,
-            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) x_item_3,
-            (snakehead::list<snakehead::Int>) snk_h_comp_20_13, (snakehead::Int) snk_h_v_y_20_13,
-            (snakehead::list<snakehead::Int>) snk_h_comp_20_33, (snakehead::Int) snk_h_v_y_20_33);
+    SNK_ROOTS((bytearray) a, (list<Int>) seen, (Int) x, (py::shadow::ErasedWide) held,
+            (Int) x_item_1, (Int) x_item_2, (bytearray) b, (py::shadow::ErasedWide) held_2,
+            (Int) x_item_3, (list<Int>) comp, (Int) y, (list<Int>) comp_2, (Int) y_2);
 
-    snakehead::bytearray a = snakehead::bytearray::of_view(snakehead::bytes_literal<"abcdef">());
-            SNK_KEEP(a); SNK_GC();
-    snakehead::list<snakehead::Int> seen;  SNK_KEEP(seen);
-    snakehead::Int x;  SNK_KEEP(x);
+    bytearray a = bytearray::of_view(py::bytes_literal<"abcdef">());  SNK_KEEP(a); SNK_GC();
+    list<Int> seen;  SNK_KEEP(seen);
+    Int x;  SNK_KEEP(x);
     {
-        auto&& snk_held_1 = a;  SNK_KEEP(snk_held_1);
-        for (snakehead::Int x_item_1 : snk_held_1) {  SNK_KEEP(x_item_1); SNK_GC();
+        auto&& held = a;  SNK_KEEP(held);
+        for (Int x_item_1 : held) {  SNK_KEEP(x_item_1); SNK_GC();
             x = x_item_1;  SNK_KEEP(x); SNK_POLL(6);
             seen.append(x);
-            if (snakehead::mod64(x.value(), 2) == 0 && snakehead::len(a) < 12) {
-                a.append(snakehead::small(x.value() + 1));  SNK_CHECK(9);
+            if (py::mod64(x.value(), 2) == 0 && py::len(a) < 12) {
+                a.append(py::small(x.value() + 1));  SNK_CHECK(9);
             } else if (x == 99) {
                 a.pop();
             }
         }
     }
-    snakehead::print(seen, a);  SNK_KEEP(a, seen); SNK_DROP(seen); SNK_CHECK_GC(12);
-    for (snakehead::Int x_item_2 : a) {  SNK_KEEP(x_item_2); SNK_GC();
+    py::print(seen, a);  SNK_KEEP(a, seen); SNK_DROP(seen); SNK_CHECK_GC(12);
+    for (Int x_item_2 : a) {  SNK_KEEP(x_item_2); SNK_GC();
         x = x_item_2;  SNK_KEEP(x); SNK_POLL(13);
         a.clear();
-        snakehead::print(x);  SNK_KEEP(x); SNK_CHECK(15);
+        py::print(x);  SNK_KEEP(x); SNK_CHECK(15);
     }
-    snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes_literal<"xyz">());
-            SNK_KEEP(b); SNK_GC();
+    bytearray b = bytearray::of_view(py::bytes_literal<"xyz">());  SNK_KEEP(b); SNK_GC();
     {
-        auto&& snk_held_2 = b;  SNK_KEEP(snk_held_2);
-        for (snakehead::Int x_item_3 : snk_held_2) {  SNK_KEEP(x_item_3); SNK_GC();
+        auto&& held_2 = b;  SNK_KEEP(held_2);
+        for (Int x_item_3 : held_2) {  SNK_KEEP(x_item_3); SNK_GC();
             x = x_item_3;  SNK_KEEP(x); SNK_POLL(17);
-            b = snakehead::bytearray::of_view(snakehead::bytes_literal<"other">());  SNK_KEEP(b);
-            snakehead::print_with(" ", " ", x);  SNK_KEEP(x); SNK_CHECK(19);
+            b = bytearray::of_view(py::bytes_literal<"other">());  SNK_KEEP(b);
+            py::print_with(" ", " ", x);  SNK_KEEP(x); SNK_CHECK(19);
         }
     }
     // L20: print(b, [y + 1 for y in b], [y for y in b if y > 110])
-    snakehead::list<snakehead::Int> snk_h_comp_20_13;  SNK_KEEP(snk_h_comp_20_13);
-    for (snakehead::Int snk_h_v_y_20_13 : b) {  SNK_KEEP(snk_h_v_y_20_13); SNK_GC_POLL(20);
-        snk_h_comp_20_13.append(snakehead::small(snk_h_v_y_20_13.value() + 1));
+    list<Int> comp;  SNK_KEEP(comp);
+    for (Int y : b) {  SNK_KEEP(y); SNK_GC_POLL(20);
+        comp.append(py::small(y.value() + 1));
     }
-    snakehead::list<snakehead::Int> snk_h_comp_20_33;  SNK_KEEP(snk_h_comp_20_33);
-    for (snakehead::Int snk_h_v_y_20_33 : b) {  SNK_KEEP(snk_h_v_y_20_33); SNK_POLL(20);
-        if (snk_h_v_y_20_33 > 110) {  SNK_GC();
-            snk_h_comp_20_33.append(snk_h_v_y_20_33);
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    for (Int y_2 : b) {  SNK_KEEP(y_2); SNK_POLL(20);
+        if (y_2 > 110) {  SNK_GC();
+            comp_2.append(y_2);
         }
     }
-    snakehead::print(b, snk_h_comp_20_13, snk_h_comp_20_33);
-            SNK_KEEP(b, snk_h_comp_20_13, snk_h_comp_20_33);
-            SNK_DROP(snk_h_comp_20_13, snk_h_comp_20_33); SNK_CHECK_GC(20);
+    py::print(b, comp, comp_2);
+            SNK_KEEP(b, comp, comp_2); SNK_DROP(comp, comp_2); SNK_CHECK_GC(20);
 }
 
 // bytearray_loop_changes.py's top, which the initialisation runs.
@@ -79,21 +77,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::bytearray_loop_changes::main();  SNK_CHECK_GC(23);
+    bytearray_loop_changes::main();  SNK_CHECK_GC(23);
 }
 
 // The module's initialisation (bytearray_loop_changes.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -102,7 +100,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::bytearray_loop_changes::snk_h_init();  SNK_CHECK(23);
+    bytearray_loop_changes::snk_h_init();  SNK_CHECK(23);
 }
 
 }  // namespace snk::bytearray_loop_changes

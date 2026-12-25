@@ -16,72 +16,74 @@ export module optional_equals_none;
 
 import snakehead;
 
+namespace snk::optional_equals_none {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::list, py::str;
+
+}  // namespace snk::optional_equals_none
+
 export namespace snk::optional_equals_none {
 
-inline constexpr const char* snk_file_ = "optional_equals_none.py";
-
 // L8: class C:
-struct C : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct C : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L9: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: class Below(C):
 struct Below : C {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: @dataclass
 // L18: class Data:
-struct Data : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::member<C> next{};
+struct Data : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    py::member<C> next{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int n, C* next = nullptr);
+    void init_(Int n, C* next = nullptr);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Data* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L23: @dataclass(frozen=True)
 // L24: class Value:
 struct Value {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
+    static const py::Descriptor descriptor;
+    Int n;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Value& snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: def classes(d: Data | None, v: Value | None) -> None:
-void classes(Data* d, std::variant<Value, std::monostate> v);
+void classes(Data* d, Optional<Value> v);
 
 // L35: def side(c: C | None) -> C | None:
 SNK_SMALL C* side(C* c);
 
 // L40: def f(c: C | None, i: int | None, s: str | None, x: list[int] | None, t: tuple[int, C |
 //         None] | None, g: float | None,) -> None:
-void f(C* c, std::variant<snakehead::Int, std::monostate> i,
-        std::variant<snakehead::str, std::monostate> s,
-        std::variant<snakehead::list<snakehead::Int>, std::monostate> x,
-        std::variant<std::pair<snakehead::Int, C*>, std::monostate> t,
-        std::variant<double, std::monostate> g);
+void f(C* c, Optional<Int> i, Optional<str> s, Optional<list<Int>> x,
+        Optional<std::pair<Int, C*>> t, Optional<double> g);
 
 // optional_equals_none.py's top, which the initialisation runs.
 void snk_h_top();

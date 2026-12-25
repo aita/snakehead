@@ -19,78 +19,84 @@ export module threads_reads_dicts;
 import snakehead;
 import threading;
 
+namespace snk::threads_reads_dicts {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::threads_reads_dicts
+
 export namespace snk::threads_reads_dicts {
 
 inline constexpr const char* snk_file_ = "threads_reads_dicts.py";
 
 // L7: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
-    snakehead::Int twice{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
+    Int twice{};
 
     // L8: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(snakehead::Int v);
+    SNK_SMALL void init_(Int v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: class Dicts:
-struct Dicts : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::dict<snakehead::Int, snakehead::Int> numbers{};
-    snakehead::dict<snakehead::Int, snakehead::Int> big{};
-    snakehead::dict<snakehead::str, snakehead::str> texts{};
-    snakehead::dict<snakehead::str, Node*> nodes{};
-    snakehead::dict<snakehead::Int, std::pair<snakehead::Int, snakehead::Int>> pairs{};
-    snakehead::dict<snakehead::str, double> floats{};
-    snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> by_pair{};
+struct Dicts : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    dict<Int, Int> numbers{};
+    dict<Int, Int> big{};
+    dict<str, str> texts{};
+    dict<str, Node*> nodes{};
+    dict<Int, std::pair<Int, Int>> pairs{};
+    dict<str, double> floats{};
+    dict<std::pair<Int, Int>, Int> by_pair{};
 
     // L14: def __init__(self) -> None:
     void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: class Random:
-struct Random : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int s{};
+struct Random : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int s{};
 
     // L30: def __init__(self, seed: int) -> None:
-    SNK_SMALL void init_(snakehead::Int seed);
+    SNK_SMALL void init_(Int seed);
 
     // L33: def below(self, n: int) -> int:
-    SNK_SMALL snakehead::Int below(snakehead::Int n);
+    SNK_SMALL Int below(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int BIG{};
+inline Int BIG{};
 inline Dicts* ALL{};
 inline ::snk::threading::Event* DONE{};
 
 // L38: def change[K, V](d: dict[K, V], more: dict[K, V], keys: list[K], r: Random) -> None:
 // A change of d, whose key keys[i] always has the value more[keys[i]].
-template <class K, class V> void change(snakehead::dict<K, V> d, snakehead::dict<K, V> more,
-        snakehead::list<K> keys, Random* r)
+template <class K, class V> void change(dict<K, V> d, dict<K, V> more, list<K> keys, Random* r)
 {
     SNK_DEF("change", 38, void);
 
-    snakehead::Int k = r->below(12);  SNK_CHECK(40);
+    Int k = r->below(12);  SNK_CHECK(40);
     // L41: key = keys[r.below(len(keys))]
-    snakehead::Int below_1 = r->below(snakehead::len(keys));  SNK_CHECK(41);
-    K item_1 = snakehead::unfilled<K>();
+    Int below_1 = r->below(py::len(keys));  SNK_CHECK(41);
+    K item_1 = py::unfilled<K>();
     SNK_REQUIRE(keys.item(below_1, item_1), 41);
     K key = item_1;
             SNK_ROOTS(d, more, keys, r, k, key, (V) item_2, (V) item_3, (V) item_4,
-                    (snakehead::shadow::ErasedWide) snk_held_5, (K) other);
+                    (py::shadow::ErasedWide) held, (K) other);
     if (k < 4) {
         // L43: d[key] = more[key]
-        V item_2 = snakehead::unfilled<V>();
+        V item_2 = py::unfilled<V>();
         SNK_REQUIRE(more.item(key, item_2), 43);  SNK_KEEP(item_2); SNK_GC();
         d.set(key, item_2);  SNK_CHECK(43);
     } else if (k == 4) {
@@ -102,18 +108,18 @@ template <class K, class V> void change(snakehead::dict<K, V> d, snakehead::dict
         }
     } else if (k == 5) {
         // L48: d.pop(key, more[key])
-        V item_3 = snakehead::unfilled<V>();
+        V item_3 = py::unfilled<V>();
         SNK_REQUIRE(more.item(key, item_3), 48);  SNK_KEEP(item_3); SNK_GC();
         d.pop(key, item_3);  SNK_KEEP(item_3, key); SNK_DROP(item_3); SNK_CHECK_GC(48);
     } else if (k == 6) {
-        if (snakehead::len(d) > 0) {
+        if (py::len(d) > 0) {
             d.popitem();  SNK_CHECK_GC(51);
         }
     } else if (k == 7) {
         d.update(more);  SNK_KEEP(more); SNK_CHECK_GC(53);
     } else if (k == 8) {
         // L55: d.setdefault(key, more[key])
-        V item_4 = snakehead::unfilled<V>();
+        V item_4 = py::unfilled<V>();
         SNK_REQUIRE(more.item(key, item_4), 55);  SNK_KEEP(item_4); SNK_GC();
         d.setdefault(key, item_4);  SNK_KEEP(item_4, key); SNK_DROP(item_4); SNK_CHECK_GC(55);
     } else {
@@ -127,7 +133,7 @@ template <class K, class V> void change(snakehead::dict<K, V> d, snakehead::dict
         //                  d.pop(other)
         bool and_1 = k == 9;
         if (and_1) {
-            snakehead::Int below_2 = r->below(4);  SNK_CHECK(56);
+            Int below_2 = r->below(4);  SNK_CHECK(56);
             and_1 = below_2 == 0;
         }
         if (and_1) {
@@ -136,8 +142,8 @@ template <class K, class V> void change(snakehead::dict<K, V> d, snakehead::dict
             d |= more;  SNK_KEEP(d); SNK_GC();
         } else {
             {
-                auto snk_held_5 = keys.slice(0, 20);  SNK_KEEP(snk_held_5); SNK_GC();
-                for (K other : snk_held_5) {  SNK_KEEP(other); SNK_GC_POLL(61);
+                auto held = keys.slice(0, 20);  SNK_KEEP(held); SNK_GC();
+                for (K other : held) {  SNK_KEEP(other); SNK_GC_POLL(61);
                     // L62: if other in d:
                     //          d.pop(other)
                     bool tmp_2 = d.contains(other);  SNK_KEEP(other); SNK_CHECK(62);
@@ -151,23 +157,23 @@ template <class K, class V> void change(snakehead::dict<K, V> d, snakehead::dict
 }
 
 // L66: def text(i: int) -> str:
-SNK_SMALL snakehead::str text(snakehead::Int i);
+SNK_SMALL str text(Int i);
 
 // L70: def write(rounds: int) -> None:
-void write(snakehead::Int rounds);
+void write(Int rounds);
 
 // L98: def read(seed: int, bad: list[str]) -> None:
-void read(snakehead::Int seed, snakehead::list<snakehead::str> bad);
+void read(Int seed, list<str> bad);
 
 // L137: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, BIG);
-    snakehead::trace(snk_h_tracer, ALL);
-    snakehead::trace(snk_h_tracer, DONE);
+    py::trace(tracer, BIG);
+    py::trace(tracer, ALL);
+    py::trace(tracer, DONE);
 }
 
 // threads_reads_dicts.py's top, which the initialisation runs.

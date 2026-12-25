@@ -703,6 +703,20 @@ bool exit_suppresses(BaseException* e, const T& result)
 }
 }  // namespace detail
 
+// The truth of an Optional: it holds a value, and that value is true.
+template <class T>
+SNAKEHEAD_INLINE bool truthy(const Optional<T>& v)
+{
+    if (v == none)
+        return false;
+    if constexpr (requires { len(*v); })
+        return len(*v) != 0;
+    else if constexpr (std::is_same_v<T, double>)
+        return *v != 0.0;
+    else
+        return *v != 0;
+}
+
 // iter(xs) of a list: CPython's list iterator, which reads the element at its next index
 // while the list has one (so it sees appends), and stays at its end once it got there.
 template <class T>

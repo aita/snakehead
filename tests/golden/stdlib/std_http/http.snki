@@ -21,4 +21,4 @@ def HTTPStatus_is_server_error(self: HTTPStatus) -> bool: noalloc; escapes self
 def HTTPMethod_description(self: HTTPMethod) -> str: may raise KeyError; may allocate; escapes self
 def HTTPMethod_repr_(self: HTTPMethod) -> str: may allocate; escapes self
 def $init() -> None: may allocate
-cpp-interface 32aa03f476f33962ea8241c5f23bd0c2
+cpp-interface f1e6346cda96f3e68a75650d641e5647

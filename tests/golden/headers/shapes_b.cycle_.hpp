@@ -25,42 +25,44 @@ struct Shape;
 
 namespace snk::shapes_b {
 
-inline constexpr const char* snk_file_ = "shapes_b.py";
+namespace py = snakehead;
+using py::Int, py::str;
 
 }  // namespace snk::shapes_b
 
 namespace snk::shapes_a {
 
-inline constexpr const char* snk_file_ = "shapes_a.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
 
 // L6: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L7: def area(self) -> int:
-    virtual snakehead::Int area();
+    virtual Int area();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::list<Shape*> registry = snakehead::list<Shape*>::of_object(nullptr);
-inline snakehead::Int count{};
+inline list<Shape*> registry = list<Shape*>::of_object(nullptr);
+inline Int count{};
 
 // L17: def make_square(n: int) -> shapes_b.Square:
-SNK_SMALL ::snk::shapes_b::Square* make_square(snakehead::Int n);
+SNK_SMALL ::snk::shapes_b::Square* make_square(Int n);
 
 // L25: def describe(s: Shape) -> str:
-SNK_SMALL snakehead::str describe(Shape* s);
+SNK_SMALL str describe(Shape* s);
 
 // L29: def total_area() -> int:
-snakehead::Int total_area();
+Int total_area();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, registry);
-    snakehead::trace(snk_h_tracer, count);
+    py::trace(tracer, registry);
+    py::trace(tracer, count);
 }
 
 // shapes_a.py's top, which the initialisation runs.
@@ -76,21 +78,21 @@ namespace snk::shapes_b {
 
 // L9: class Square(Shape):
 struct Square : ::snk::shapes_a::Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int side{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int side{};
 
     // L10: def __init__(self, side: int) -> None:
-    SNK_SMALL void init_(snakehead::Int side);
+    SNK_SMALL void init_(Int side);
 
     // L13: def area(self) -> int:
-    SNK_SMALL snakehead::Int area() override;
+    SNK_SMALL Int area() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: def label(s: Shape) -> str:
-SNK_SMALL snakehead::str label(::snk::shapes_a::Shape* s);
+SNK_SMALL str label(::snk::shapes_a::Shape* s);
 
 // shapes_b.py's top, which the initialisation runs.
 void snk_h_top();

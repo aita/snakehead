@@ -1,49 +1,49 @@
 snakehead-sourcemap 1
 file decorators_classes.cppm decorators_classes.py
-24 8 class Base:
-35 37 @register
-46 44 @register
-55 54 @named
-73 60 @tagged("t")
-88 17 def register[T: Base](cls: type[T]) -> type[T]:
-92 18 registry[cls.__name__] = cls
-93 19 return cls
-f 89 94 17 register
-97 25 def deco(cls: type[Base]) -> type[Base]:
-112 49 def named[T](cls: type[T]) -> type[T]:
-116 50 order.append(cls.__name__)
-117 51 return cls
-f 113 118 49 named
+31 8 class Base:
+42 37 @register
+53 44 @register
+62 54 @named
+80 60 @tagged("t")
+94 17 def register[T: Base](cls: type[T]) -> type[T]:
+98 18 registry[cls.__name__] = cls
+99 19 return cls
+f 95 100 17 register
+103 25 def deco(cls: type[Base]) -> type[Base]:
+117 49 def named[T](cls: type[T]) -> type[T]:
+121 50 order.append(cls.__name__)
+122 51 return cls
+f 118 123 49 named
 file decorators_classes.impl.cpp decorators_classes.py
-22 9 def hi(self) -> str:
-24 10 return "base"
-28 40 def hi(self) -> str:
-30 41 return "a"
-g 40
-g 46
-51 25 def deco(cls: type[Base]) -> type[Base]:
-55 26 order.append(tag + " " + cls.__name__)
-57 27 return cls
-f 52 58 25 deco
-61 22 def tagged(tag: str) -> Callable[[type[Base]], type[Base]]:
+24 9 def hi(self) -> str:
+26 10 return "base"
+30 40 def hi(self) -> str:
+32 41 return "a"
+g 42
+g 48
+53 25 def deco(cls: type[Base]) -> type[Base]:
+57 26 order.append(tag + " " + cls.__name__)
+58 27 return cls
+f 54 59 25 deco
+62 22 def tagged(tag: str) -> Callable[[type[Base]], type[Base]]:
 66 23 order.append("make " + tag)
 68 25 def deco(cls: type[Base]) -> type[Base]:
-71 29 return deco
-f 62 72 22 tagged
-75 32 def plain(cls: type[Base]) -> type[Base]:
-79 33 order.append("plain " + cls.__name__)
-80 34 return cls
-f 76 81 32 plain
-84 13 registry: dict[str, type[Base]] = {}
-111 14 order: list[str] = []
-114 38 @plain
-116 37 @register
-118 44 @register
-120 54 @named
-123 60 @tagged("t")
-129 61 @tagged("u")
-136 60 @tagged("t")
-139 66 print(sorted(registry), [registry[k]().hi() for k in sorted(registry)], order)
-188 67 print(A().hi(), P(2), P().x)
-f 85 199 1 <module>
-203 13 registry: dict[str, type[Base]] = {}
+70 29 return deco
+f 63 71 22 tagged
+74 32 def plain(cls: type[Base]) -> type[Base]:
+78 33 order.append("plain " + cls.__name__)
+79 34 return cls
+f 75 80 32 plain
+83 13 registry: dict[str, type[Base]] = {}
+104 14 order: list[str] = []
+105 38 @plain
+107 37 @register
+109 44 @register
+111 54 @named
+114 60 @tagged("t")
+120 61 @tagged("u")
+127 60 @tagged("t")
+130 66 print(sorted(registry), [registry[k]().hi() for k in sorted(registry)], order)
+175 67 print(A().hi(), P(2), P().x)
+f 84 181 1 <module>
+185 13 registry: dict[str, type[Base]] = {}

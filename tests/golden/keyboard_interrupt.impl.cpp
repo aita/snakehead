@@ -19,45 +19,47 @@ import snakehead;
 
 namespace snk::keyboard_interrupt {
 
-// L10: def work(n: int) -> int:
-snakehead::Int work(snakehead::Int n)
-{
-    SNK_DEF("work", 10, snakehead::Int);
+using py::BaseException, py::Exception;
 
-    snakehead::Int total = 0;
+constexpr const char* snk_file_ = "keyboard_interrupt.py";
+
+// L10: def work(n: int) -> int:
+Int work(Int n)
+{
+    SNK_DEF("work", 10, Int);
+
+    Int total = 0;
     // L12: for i in range(n):
     //          if i == 3:
     //              raise Stop("at", i)
     //          total += i
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = n;
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_GC_WITH(total, i_range_1);
-        snakehead::Int i_big_1;
+        Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(total, i_range_1, i_big_1); SNK_POLL(12);
             if (i_big_1 == 3) {
                 // L14: raise Stop("at", i)
-                SNK_RAISE(snakehead::exception_with<Stop>(snakehead::box(snakehead::str("at")),
-                        snakehead::box(i_big_1)), 14);
+                SNK_RAISE(py::exception_with<Stop>(py::box(str("at")), py::box(i_big_1)), 14);
             }
-            total = snakehead::own::add<1>(total, i_big_1);
+            total = py::own::add<1>(total, i_big_1);
         }
                 SNK_GC_WITH(total);
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(total); SNK_POLL(12);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC_WITH(total);
                 if (i == 3) {
                     // L14: raise Stop("at", i)
-                    SNK_RAISE(snakehead::exception_with<Stop>(snakehead::box(snakehead::str("at")),
-                            snakehead::box(snakehead::Int(i))), 14);
+                    SNK_RAISE(py::exception_with<Stop>(py::box(str("at")), py::box(Int(i))), 14);
                 }
-                total = snakehead::own::add<1>(total, snakehead::Int(i));
+                total = py::own::add<1>(total, Int(i));
             }
         }
     }
@@ -65,23 +67,20 @@ snakehead::Int work(snakehead::Int n)
 }
 
 // L19: def guarded(n: int) -> str:
-snakehead::str guarded(snakehead::Int n)
+str guarded(Int n)
 {
-    SNK_DEF("guarded", 19, snakehead::str);
+    SNK_DEF("guarded", 19, str);
 
-    snakehead::str result = {};
-            SNK_ROOTS(n, result, (snakehead::Int) work_1, (snakehead::str) tmp_1);
+    str result = {};  SNK_ROOTS(n, result, (Int) work_1, (str) tmp_1);
     SNK_TRY {
         // L21: return str(work(n))
-        snakehead::Int work_1 = ::snk::keyboard_interrupt::work(n);
-                SNK_KEEP(work_1); SNK_CHECK_GC(21);
-        snakehead::str tmp_1 = snakehead::to_str(work_1);
-                SNK_KEEP(tmp_1, work_1); SNK_CHECK_GC(21);
+        Int work_1 = keyboard_interrupt::work(n);  SNK_KEEP(work_1); SNK_CHECK_GC(21);
+        str tmp_1 = py::to_str(work_1);  SNK_KEEP(tmp_1, work_1); SNK_CHECK_GC(21);
         result = tmp_1;  SNK_KEEP(result);
-    } SNK_EXCEPT(snakehead::Exception) {
+    } SNK_EXCEPT(Exception) {
         result = "caught by except Exception";  SNK_KEEP(result);
     } SNK_FINALLY {
-        snakehead::print("finally ran");  SNK_GC();
+        py::print("finally ran");  SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -90,43 +89,37 @@ snakehead::str guarded(snakehead::Int n)
 void main()
 {
     SNK_DEF("main", 28, void);
-    SNK_ROOTS((snakehead::str) guarded_1, (snakehead::str) snk_u, (snakehead::Int) snk_u_1,
-            (snakehead::str) tmp_1, (snakehead::str) guarded_2, (snakehead::str) tmp_2,
-            (snakehead::str) tmp_3);
+    SNK_ROOTS((str) guarded_1, (str) snk_u, (Int) snk_u_1, (str) tmp_1, (str) guarded_2,
+            (str) tmp_2, (str) tmp_3);
 
     SNK_TRY {
         // L30: print(guarded(10))
-        snakehead::str guarded_1 = ::snk::keyboard_interrupt::guarded(10);
-                SNK_KEEP(guarded_1); SNK_CHECK_GC(30);
-        snakehead::print(guarded_1);  SNK_KEEP(guarded_1); SNK_DROP(guarded_1); SNK_CHECK_GC(30);
-    } SNK_EXCEPT(snakehead::KeyboardInterrupt, e) {
+        str guarded_1 = keyboard_interrupt::guarded(10);  SNK_KEEP(guarded_1); SNK_CHECK_GC(30);
+        py::print(guarded_1);  SNK_KEEP(guarded_1); SNK_DROP(guarded_1); SNK_CHECK_GC(30);
+    } SNK_EXCEPT(KeyboardInterrupt, e) {
         // L32: print("interrupted:", type(e).__name__, len(e.args), str(e), isinstance(e,
         //         BaseException), isinstance(e, Exception))
-        snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-                SNK_KEEP(snk_u); SNK_GC();
-        snakehead::Int snk_u_1 = snakehead::len(snakehead::exception_args(e));
-                SNK_KEEP(snk_u_1); SNK_GC();
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
-        snakehead::print("interrupted:", snk_u, snk_u_1, tmp_1, true, false);
+        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
+        Int snk_u_1 = py::len(py::exception_args(e));  SNK_KEEP(snk_u_1); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
+        py::print("interrupted:", snk_u, snk_u_1, tmp_1, true, false);
                 SNK_KEEP(snk_u, snk_u_1, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(32);
     } SNK_END_TRY
     // L33: print(guarded(2))
-    snakehead::str guarded_2 = ::snk::keyboard_interrupt::guarded(2);
-            SNK_KEEP(guarded_2); SNK_CHECK_GC(33);
-    snakehead::print(guarded_2);  SNK_KEEP(guarded_2); SNK_DROP(guarded_2); SNK_CHECK_GC(33);
+    str guarded_2 = keyboard_interrupt::guarded(2);  SNK_KEEP(guarded_2); SNK_CHECK_GC(33);
+    py::print(guarded_2);  SNK_KEEP(guarded_2); SNK_DROP(guarded_2); SNK_CHECK_GC(33);
     SNK_TRY {
         // L35: raise KeyboardInterrupt
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyboardInterrupt>(), 35);
-    } SNK_EXCEPT(snakehead::BaseException, e) {
+        SNK_RAISE(py::exception_with<KeyboardInterrupt>(), 35);
+    } SNK_EXCEPT(BaseException, e) {
         // L37: print(repr(e), str(e) == "")
-        snakehead::str tmp_2 = snakehead::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(37);
-        snakehead::print(tmp_2, tmp_3 == "");
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(37);
+        str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(37);
+        py::print(tmp_2, tmp_3 == "");  SNK_KEEP(tmp_2); SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(37);
     } SNK_END_TRY
     // L38: print(work(5))
-    snakehead::Int work_1 = ::snk::keyboard_interrupt::work(5);  SNK_CHECK(38);
-    snakehead::print(work_1);  SNK_CHECK_GC(38);
+    Int work_1 = keyboard_interrupt::work(5);  SNK_CHECK(38);
+    py::print(work_1);  SNK_CHECK_GC(38);
 }
 
 // keyboard_interrupt.py's top, which the initialisation runs.
@@ -134,21 +127,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::keyboard_interrupt::main();  SNK_CHECK_GC(41);
+    keyboard_interrupt::main();  SNK_CHECK_GC(41);
 }
 
 // The module's initialisation (keyboard_interrupt.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -157,18 +150,17 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::keyboard_interrupt::snk_h_init();  SNK_CHECK(41);
+    keyboard_interrupt::snk_h_init();  SNK_CHECK(41);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Stop::trace_fields(snakehead::Tracer&) const {}
+void Stop::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Stop::gc_type{sizeof(Stop), &snakehead::trace_object<Stop>, nullptr, false,
-        0, &Stop::descriptor};
-const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::KeyboardInterrupt::descriptor,
-        &Stop::gc_type, "__main__", snakehead::type_id("__main__", "Stop"), snakehead::Kind::Class,
-        0, snakehead::object_offset_of<Stop>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::KeyboardInterrupt>};
+const py::GcType Stop::gc_type{sizeof(Stop), &py::trace_object<Stop>, nullptr, false, 0,
+        &Stop::descriptor};
+const py::Descriptor Stop::descriptor{"Stop", &KeyboardInterrupt::descriptor, &Stop::gc_type,
+        "__main__", py::type_id("__main__", "Stop"), py::Kind::Class, 0, py::object_offset_of<Stop>,
+        2, py::ancestors<BaseException, KeyboardInterrupt>};
 
 }  // namespace snk::keyboard_interrupt

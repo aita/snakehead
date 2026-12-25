@@ -14,9 +14,13 @@ export module set_constants_long;
 
 import snakehead;
 
-export namespace snk::set_constants_long {
+namespace snk::set_constants_long {
 
-inline constexpr const char* snk_file_ = "set_constants_long.py";
+namespace py = snakehead;
+
+}  // namespace snk::set_constants_long
+
+export namespace snk::set_constants_long {
 
 // L5: def main() -> None:
 void main();

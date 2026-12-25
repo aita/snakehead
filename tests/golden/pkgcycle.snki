@@ -4,4 +4,4 @@ imports pc pc.a pc.b
 def main() -> None: may raise ValueError, ImportError, AttributeError, RecursionError; noalloc
 def $init() -> None: may raise ValueError, AttributeError, RecursionError, ImportError; noalloc
 def $start() -> None: may raise ValueError, AttributeError, RecursionError, ImportError; noalloc
-cpp-interface 81f156e11170294ec401254d27d0ed93
+cpp-interface 8973a7dd77c522d19b5c941c990d306d

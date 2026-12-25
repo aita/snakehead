@@ -21,94 +21,95 @@ import traceback;
 
 namespace snk::std_traceback_frames {
 
+using py::IndexError, py::KeyError, py::Optional, py::ValueError, py::ZeroDivisionError, py::fn,
+        py::none;
+
+constexpr const char* snk_file_ = "std_traceback_frames.py";
+
 // L22: def __init__(self, n: int) -> None:
-SNK_SMALL void Box::init_(snakehead::Int n)
+SNK_SMALL void Box::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L25: def get(self, i: int) -> int:
-SNK_SMALL snakehead::Int Box::get(snakehead::Int i)
+SNK_SMALL Int Box::get(Int i)
 {
-    SNK_DEF("get", 25, snakehead::Int);
+    SNK_DEF("get", 25, Int);
 
-    snakehead::list<snakehead::Int> xs{1, 2};
+    list<Int> xs{1, 2};
     // L27: return xs[i] + self.n
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(xs.item(i, item_1), 27);
-    return item_1 + n;
+    return item_1 + this->n;
 }
 
 // L29: def twice(self, i: int) -> int:
-SNK_SMALL snakehead::Int Box::twice(snakehead::Int i)
+SNK_SMALL Int Box::twice(Int i)
 {
-    SNK_DEF("twice", 29, snakehead::Int);  SNK_ROOTS(this, (snakehead::Int) get_1);
+    SNK_DEF("twice", 29, Int);  SNK_ROOTS(this, (Int) get_1);
 
     // L30: return self.get(i) * 2
-    snakehead::Int get_1 = get(i);  SNK_KEEP(get_1); SNK_CHECK_GC(30);
+    Int get_1 = get(i);  SNK_KEEP(get_1); SNK_CHECK_GC(30);
     return get_1 * 2;
 }
 
 // L9: def lines(tb: TracebackType | None) -> list[int]:
-snakehead::list<snakehead::Int> lines(snakehead::Traceback* tb)
+list<Int> lines(py::Traceback* tb)
 {
-    SNK_DEF("lines", 9, snakehead::list<snakehead::Int>);
+    SNK_DEF("lines", 9, list<Int>);
 
-    snakehead::list<snakehead::Int> out_;  SNK_ROOTS(tb, out_);
-    while (tb != nullptr) {  SNK_GC_POLL(11);
-        out_.append(snakehead::traceback_lineno(tb));  SNK_KEEP(tb);
-        tb = snakehead::traceback_next(tb);  SNK_KEEP(tb, tb);
+    list<Int> out_;  SNK_ROOTS(tb, out_);
+    while (tb != none) {  SNK_GC_POLL(11);
+        out_.append(py::traceback_lineno(tb));  SNK_KEEP(tb);
+        tb = py::traceback_next(tb);  SNK_KEEP(tb, tb);
     }
     return out_;
 }
 
 // L17: def names(e: BaseException) -> list[str]:
-snakehead::list<snakehead::str> names(snakehead::BaseException* e)
+list<str> names(BaseException* e)
 {
-    SNK_DEF("names", 17, snakehead::list<snakehead::str>);
+    SNK_DEF("names", 17, list<str>);
 
-    snakehead::list<snakehead::str> snk_h_comp_18_11;
-            SNK_ROOTS(e, snk_h_comp_18_11,
-                    (snakehead::list<::snk::traceback::FrameSummary*>) extract_tb_1,
-                    (::snk::traceback::FrameSummary*) snk_h_v_f_18_11);
+    list<str> comp;
+            SNK_ROOTS(e, comp, (list<::snk::traceback::FrameSummary*>) extract_tb_1,
+                    (::snk::traceback::FrameSummary*) f);
     // L18: [f.name for f in traceback.extract_tb(e.__traceback__)]
-    snakehead::list<::snk::traceback::FrameSummary*> extract_tb_1 =
-            ::snk::traceback::extract_tb(snakehead::exception_traceback_read(e),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-            SNK_KEEP(extract_tb_1, e); SNK_DROP(e); SNK_CHECK_GC(18);
-    for (::snk::traceback::FrameSummary* snk_h_v_f_18_11 : extract_tb_1) {
-                SNK_KEEP(snk_h_v_f_18_11); SNK_GC_POLL(18);
-        snk_h_comp_18_11.append(snk_h_v_f_18_11->name);
+    list<::snk::traceback::FrameSummary*> extract_tb_1 =
+            ::snk::traceback::extract_tb(py::exception_traceback_read(e),
+            Optional<Int>{py::nothing});  SNK_KEEP(extract_tb_1, e); SNK_DROP(e); SNK_CHECK_GC(18);
+    for (::snk::traceback::FrameSummary* f : extract_tb_1) {  SNK_KEEP(f); SNK_GC_POLL(18);
+        comp.append(f->name);
     }
-    return snk_h_comp_18_11;
+    return comp;
 }
 
 // L33: def fails(k: int) -> bool:
-bool fails(snakehead::Int k)
+bool fails(Int k)
 {
     SNK_DEF("fails", 33, bool);
 
     if (k > 2) {
         // L35: raise ValueError("big")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("big"))), 35);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("big"))), 35);
     }
     return k > 0;
 }
 
 // L39: def cleanup(k: int) -> int:
-snakehead::Int cleanup(snakehead::Int k)
+Int cleanup(Int k)
 {
-    SNK_DEF("cleanup", 39, snakehead::Int);
+    SNK_DEF("cleanup", 39, Int);
 
-    snakehead::Int result = 0;
+    Int result = 0;
     SNK_TRY {
         // L41: return 10 // k
-        snakehead::Int floordiv_1{};
-        SNK_REQUIRE(snakehead::floordiv(snakehead::Int(10), k, floordiv_1), 41);
+        Int floordiv_1{};
+        SNK_REQUIRE(py::floordiv(Int(10), k, floordiv_1), 41);
         result = floordiv_1;
     } SNK_FINALLY {
-        snakehead::print("cleanup", k);  SNK_CHECK(43);
+        py::print("cleanup", k);  SNK_CHECK(43);
     } SNK_END_TRY
     return result;
 }
@@ -120,22 +121,20 @@ void handler_raises()
 
     SNK_TRY {
         // L48: raise KeyError("a")
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                snakehead::box(snakehead::str("a"))), 48);
-    } SNK_EXCEPT(snakehead::KeyError) {
+        SNK_RAISE(py::exception_with<KeyError>(py::box(str("a"))), 48);
+    } SNK_EXCEPT(KeyError) {
         // L50: raise ValueError("in handler")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("in handler"))), 50);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("in handler"))), 50);
     } SNK_END_TRY
 }
 
-snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
+Int lambda_closure_0::operator()(Int x)
 {
-    SNK_DEF_LEAF("<lambda>", 85, snakehead::Int);
+    SNK_DEF_LEAF("<lambda>", 85, Int);
 
     // L85: 10 // x
-    snakehead::Int floordiv_1{};
-    SNK_REQUIRE(snakehead::floordiv(snakehead::Int(10), x, floordiv_1), 85);
+    Int floordiv_1{};
+    SNK_REQUIRE(py::floordiv(Int(10), x, floordiv_1), 85);
     return floordiv_1;
 }
 
@@ -143,197 +142,169 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 void main()
 {
     SNK_DEF("main", 53, void);
-    SNK_ROOTS((snakehead::stack<Box>) box_obj, (Box*) b, (snakehead::list<snakehead::Int>) lines_1,
-            (snakehead::list<snakehead::Int>) lines_2, (snakehead::list<snakehead::Int>) lines_3,
-            (snakehead::Int) i_from_1, (snakehead::Int) i_to_1,
-            (snakehead::RangeLoop<true>) i_range_1, (snakehead::Int) i_big_1,
-            (snakehead::list<snakehead::Int>) lines_4, (snakehead::list<snakehead::Int>) lines_5,
-            (snakehead::list<snakehead::Int>) lines_6, (snakehead::BaseException*) ctx,
-            (snakehead::list<snakehead::Int>) lines_7,
-            (snakehead::fn<snakehead::Int(snakehead::Int)>) f,
-            (snakehead::list<snakehead::Int>) lines_8, (snakehead::list<snakehead::Int>) xs,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) k,
-            (snakehead::list<snakehead::Int>) lines_9, (snakehead::ValueError*) e2,
-            (snakehead::list<snakehead::Int>) lines_10, (snakehead::list<snakehead::Int>) lines_11);
+    SNK_ROOTS((py::stack<Box>) box_obj, (Box*) b, (list<Int>) lines_1, (list<Int>) lines_2,
+            (list<Int>) lines_3, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
+            (Int) i_big_1, (list<Int>) lines_4, (list<Int>) lines_5, (list<Int>) lines_6,
+            (BaseException*) ctx, (list<Int>) lines_7, (fn<Int(Int)>) f, (list<Int>) lines_8,
+            (list<Int>) xs, (py::shadow::ErasedWide) held, (Int) k, (list<Int>) lines_9,
+            (ValueError*) e2, (list<Int>) lines_10, (list<Int>) lines_11);
 
-    snakehead::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    Box* b = snakehead::init(box_obj.make(), 1);  SNK_KEEP(b); SNK_GC();
+    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    Box* b = py::init(box_obj.make(), 1);  SNK_KEEP(b); SNK_GC();
     SNK_TRY {
         b->twice(5);  SNK_CHECK(56);
-    } SNK_EXCEPT(snakehead::IndexError, e) {
+    } SNK_EXCEPT(IndexError, e) {
         // L58: print(lines(e.__traceback__), names(e))
-        snakehead::list<snakehead::Int> lines_1 =
-                ::snk::std_traceback_frames::lines(snakehead::exception_traceback_read(e));
+        list<Int> lines_1 = std_traceback_frames::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_1); SNK_CHECK_GC(58);
-        snakehead::list<snakehead::str> names_1 = ::snk::std_traceback_frames::names(e);
-                SNK_CHECK(58);
-        snakehead::print(lines_1, names_1);  SNK_KEEP(lines_1); SNK_DROP(lines_1); SNK_CHECK_GC(58);
+        list<str> names_1 = std_traceback_frames::names(e);  SNK_CHECK(58);
+        py::print(lines_1, names_1);  SNK_KEEP(lines_1); SNK_DROP(lines_1); SNK_CHECK_GC(58);
     } SNK_END_GUARD  SNK_DROP(b); SNK_PASS();
     SNK_TRY {
         // L60: if fails(3):
         //          print("no")
-        bool fails_1 = ::snk::std_traceback_frames::fails(3);  SNK_CHECK(60);
+        bool fails_1 = std_traceback_frames::fails(3);  SNK_CHECK(60);
         if (fails_1) {
-            snakehead::print("no");  SNK_GC();
+            py::print("no");  SNK_GC();
         }
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+    } SNK_EXCEPT(ValueError, e) {
         // L63: print(lines(e.__traceback__), names(e))
-        snakehead::list<snakehead::Int> lines_2 =
-                ::snk::std_traceback_frames::lines(snakehead::exception_traceback_read(e));
+        list<Int> lines_2 = std_traceback_frames::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_2); SNK_CHECK_GC(63);
-        snakehead::list<snakehead::str> names_2 = ::snk::std_traceback_frames::names(e);
-                SNK_CHECK(63);
-        snakehead::print(lines_2, names_2);  SNK_KEEP(lines_2); SNK_DROP(lines_2); SNK_CHECK_GC(63);
+        list<str> names_2 = std_traceback_frames::names(e);  SNK_CHECK(63);
+        py::print(lines_2, names_2);  SNK_KEEP(lines_2); SNK_DROP(lines_2); SNK_CHECK_GC(63);
     } SNK_END_TRY
     SNK_TRY {
         // L65: while fails(5):
         //          pass
         while (true) {
-            bool fails_2 = ::snk::std_traceback_frames::fails(5);  SNK_CHECK(65);
+            bool fails_2 = std_traceback_frames::fails(5);  SNK_CHECK(65);
             if (!fails_2)
                 break;  SNK_POLL(65);
         }
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+    } SNK_EXCEPT(ValueError, e) {
         // L68: print(lines(e.__traceback__), names(e))
-        snakehead::list<snakehead::Int> lines_3 =
-                ::snk::std_traceback_frames::lines(snakehead::exception_traceback_read(e));
+        list<Int> lines_3 = std_traceback_frames::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_3); SNK_CHECK_GC(68);
-        snakehead::list<snakehead::str> names_3 = ::snk::std_traceback_frames::names(e);
-                SNK_CHECK(68);
-        snakehead::print(lines_3, names_3);  SNK_KEEP(lines_3); SNK_DROP(lines_3); SNK_CHECK_GC(68);
+        list<str> names_3 = std_traceback_frames::names(e);  SNK_CHECK(68);
+        py::print(lines_3, names_3);  SNK_KEEP(lines_3); SNK_DROP(lines_3); SNK_CHECK_GC(68);
     } SNK_END_TRY
     SNK_TRY {
         // L70: for i in range(10 // 0):
         //          print(i)
-        snakehead::Int i_from_1 = snakehead::Int(0);  SNK_KEEP(i_from_1);
-        snakehead::Int floordiv_1{};
-        SNK_REQUIRE(snakehead::floordiv(snakehead::Int(10), snakehead::Int(0), floordiv_1), 70);
-        snakehead::Int i_to_1 = floordiv_1;  SNK_KEEP(i_to_1);
+        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+        Int floordiv_1{};
+        SNK_REQUIRE(py::floordiv(Int(10), Int(0), floordiv_1), 70);
+        Int i_to_1 = floordiv_1;  SNK_KEEP(i_to_1);
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
-        snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
                 SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
-            snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                     SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
-            snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+            Int i_big_1;  SNK_KEEP(i_big_1);
             for (; i_range_1.next(i_big_1); ) {
                         SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(70);
-                snakehead::print(i_big_1);  SNK_KEEP(i_big_1); SNK_CHECK(71);
+                py::print(i_big_1);  SNK_KEEP(i_big_1); SNK_CHECK(71);
             }
                     SNK_GC();
         } else {
             for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(70);
-                const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+                const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
                 for (; i < i_end_1; i++) {  SNK_GC();
-                    snakehead::print(i);
+                    py::print(i);
                 }
             }
         }
-    } SNK_EXCEPT(snakehead::ZeroDivisionError, e) {
+    } SNK_EXCEPT(ZeroDivisionError, e) {
         // L73: print(lines(e.__traceback__), names(e))
-        snakehead::list<snakehead::Int> lines_4 =
-                ::snk::std_traceback_frames::lines(snakehead::exception_traceback_read(e));
+        list<Int> lines_4 = std_traceback_frames::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_4); SNK_CHECK_GC(73);
-        snakehead::list<snakehead::str> names_4 = ::snk::std_traceback_frames::names(e);
-                SNK_CHECK(73);
-        snakehead::print(lines_4, names_4);  SNK_KEEP(lines_4); SNK_DROP(lines_4); SNK_CHECK_GC(73);
+        list<str> names_4 = std_traceback_frames::names(e);  SNK_CHECK(73);
+        py::print(lines_4, names_4);  SNK_KEEP(lines_4); SNK_DROP(lines_4); SNK_CHECK_GC(73);
     } SNK_END_TRY
     SNK_TRY {
-        ::snk::std_traceback_frames::cleanup(0);  SNK_CHECK(75);
-    } SNK_EXCEPT(snakehead::ZeroDivisionError, e) {
+        std_traceback_frames::cleanup(0);  SNK_CHECK(75);
+    } SNK_EXCEPT(ZeroDivisionError, e) {
         // L77: print(lines(e.__traceback__), names(e))
-        snakehead::list<snakehead::Int> lines_5 =
-                ::snk::std_traceback_frames::lines(snakehead::exception_traceback_read(e));
+        list<Int> lines_5 = std_traceback_frames::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_5); SNK_CHECK_GC(77);
-        snakehead::list<snakehead::str> names_5 = ::snk::std_traceback_frames::names(e);
-                SNK_CHECK(77);
-        snakehead::print(lines_5, names_5);  SNK_KEEP(lines_5); SNK_DROP(lines_5); SNK_CHECK_GC(77);
+        list<str> names_5 = std_traceback_frames::names(e);  SNK_CHECK(77);
+        py::print(lines_5, names_5);  SNK_KEEP(lines_5); SNK_DROP(lines_5); SNK_CHECK_GC(77);
     } SNK_END_TRY
     SNK_TRY {
-        ::snk::std_traceback_frames::handler_raises();  SNK_CHECK(79);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        std_traceback_frames::handler_raises();  SNK_CHECK(79);
+    } SNK_EXCEPT(ValueError, e) {
         // L81: print(lines(e.__traceback__), names(e))
-        snakehead::list<snakehead::Int> lines_6 =
-                ::snk::std_traceback_frames::lines(snakehead::exception_traceback_read(e));
+        list<Int> lines_6 = std_traceback_frames::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_6); SNK_CHECK_GC(81);
-        snakehead::list<snakehead::str> names_6 = ::snk::std_traceback_frames::names(e);
-                SNK_CHECK(81);
-        snakehead::print(lines_6, names_6);  SNK_KEEP(lines_6); SNK_DROP(lines_6); SNK_CHECK_GC(81);
-        snakehead::BaseException* ctx = snakehead::exception_context(e);  SNK_KEEP(ctx); SNK_GC();
-        if (ctx != nullptr) {
+        list<str> names_6 = std_traceback_frames::names(e);  SNK_CHECK(81);
+        py::print(lines_6, names_6);  SNK_KEEP(lines_6); SNK_DROP(lines_6); SNK_CHECK_GC(81);
+        BaseException* ctx = py::exception_context(e);  SNK_KEEP(ctx); SNK_GC();
+        if (ctx != none) {
             // L84: print(lines(ctx.__traceback__), names(ctx))
-            snakehead::list<snakehead::Int> lines_7 =
-                    ::snk::std_traceback_frames::lines(snakehead::exception_traceback_read(ctx));
+            list<Int> lines_7 = std_traceback_frames::lines(py::exception_traceback_read(ctx));
                     SNK_KEEP(lines_7, ctx); SNK_CHECK_GC(84);
-            snakehead::list<snakehead::str> names_7 = ::snk::std_traceback_frames::names(ctx);
-                    SNK_CHECK(84);
-            snakehead::print(lines_7, names_7);
-                    SNK_KEEP(lines_7); SNK_DROP(lines_7); SNK_CHECK_GC(84);
+            list<str> names_7 = std_traceback_frames::names(ctx);  SNK_CHECK(84);
+            py::print(lines_7, names_7);  SNK_KEEP(lines_7); SNK_DROP(lines_7); SNK_CHECK_GC(84);
         }
                 SNK_DROP(ctx);
     } SNK_END_TRY
-    snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_0{};  SNK_KEEP(f);
+    fn<Int(Int)> f = lambda_closure_0{};  SNK_KEEP(f);
     SNK_TRY {
-        f(snakehead::Int(0));  SNK_CHECK_GC(87);
-    } SNK_EXCEPT(snakehead::ZeroDivisionError, e) {
+        f(Int(0));  SNK_CHECK_GC(87);
+    } SNK_EXCEPT(ZeroDivisionError, e) {
         // L89: print(lines(e.__traceback__), names(e))
-        snakehead::list<snakehead::Int> lines_8 =
-                ::snk::std_traceback_frames::lines(snakehead::exception_traceback_read(e));
+        list<Int> lines_8 = std_traceback_frames::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_8); SNK_CHECK_GC(89);
-        snakehead::list<snakehead::str> names_8 = ::snk::std_traceback_frames::names(e);
-                SNK_CHECK(89);
-        snakehead::print(lines_8, names_8);  SNK_KEEP(lines_8); SNK_DROP(lines_8); SNK_CHECK_GC(89);
+        list<str> names_8 = std_traceback_frames::names(e);  SNK_CHECK(89);
+        py::print(lines_8, names_8);  SNK_KEEP(lines_8); SNK_DROP(lines_8); SNK_CHECK_GC(89);
     } SNK_END_GUARD  SNK_DROP(f); SNK_PASS();
     SNK_TRY {
-        snakehead::list<snakehead::Int> xs{1};  SNK_KEEP(xs);
+        list<Int> xs{1};  SNK_KEEP(xs);
         {
-            auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, 1, 2};  SNK_KEEP(snk_held_1);
-            for (snakehead::Int k : snk_held_1) {  SNK_KEEP(k); SNK_GC_POLL(92);
+            auto&& held = list<Int>{0, 1, 2};  SNK_KEEP(held);
+            for (Int k : held) {  SNK_KEEP(k); SNK_GC_POLL(92);
                 // L93: xs.append(xs[k + 5])
-                snakehead::Int item_1{};
+                Int item_1{};
                 SNK_REQUIRE(xs.item(k + 5, item_1), 93);
                 xs.append(item_1);
             }
         }
                 SNK_DROP(xs);
-    } SNK_EXCEPT(snakehead::IndexError, e) {
+    } SNK_EXCEPT(IndexError, e) {
         // L95: print(lines(e.__traceback__), names(e))
-        snakehead::list<snakehead::Int> lines_9 =
-                ::snk::std_traceback_frames::lines(snakehead::exception_traceback_read(e));
+        list<Int> lines_9 = std_traceback_frames::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_9); SNK_CHECK_GC(95);
-        snakehead::list<snakehead::str> names_9 = ::snk::std_traceback_frames::names(e);
-                SNK_CHECK(95);
-        snakehead::print(lines_9, names_9);  SNK_KEEP(lines_9); SNK_DROP(lines_9); SNK_CHECK_GC(95);
+        list<str> names_9 = std_traceback_frames::names(e);  SNK_CHECK(95);
+        py::print(lines_9, names_9);  SNK_KEEP(lines_9); SNK_DROP(lines_9); SNK_CHECK_GC(95);
     } SNK_END_TRY
-    snakehead::ValueError* e2 = snakehead::exception_with<snakehead::ValueError>(
-            snakehead::box(snakehead::str("fresh")));  SNK_KEEP(e2); SNK_GC();
-    snakehead::print(snakehead::exception_traceback_read(e2) == nullptr);  SNK_KEEP(e2); SNK_GC();
+    ValueError* e2 = py::exception_with<ValueError>(py::box(str("fresh")));  SNK_KEEP(e2); SNK_GC();
+    py::print(py::exception_traceback_read(e2) == none);  SNK_KEEP(e2); SNK_GC();
     SNK_TRY {
         SNK_TRY {
             // L100: raise e2
             SNK_RAISE(e2, 100);
-        } SNK_EXCEPT(snakehead::ValueError) {
+        } SNK_EXCEPT(ValueError) {
             // L102: raise
-            SNK_REQUIRE(snakehead::reraise(), 102);  SNK_PASS(); SNK_GC();
+            SNK_REQUIRE(py::reraise(), 102);  SNK_PASS(); SNK_GC();
         } SNK_END_TRY
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+    } SNK_EXCEPT(ValueError, e) {
         // L104: print(lines(e.__traceback__))
-        snakehead::list<snakehead::Int> lines_10 =
-                ::snk::std_traceback_frames::lines(snakehead::exception_traceback_read(e));
+        list<Int> lines_10 = std_traceback_frames::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_10); SNK_CHECK_GC(104);
-        snakehead::print(lines_10);  SNK_KEEP(lines_10); SNK_DROP(lines_10); SNK_CHECK_GC(104);
+        py::print(lines_10);  SNK_KEEP(lines_10); SNK_DROP(lines_10); SNK_CHECK_GC(104);
     } SNK_END_TRY
     SNK_TRY {
         // L106: raise e2
         SNK_RAISE(e2, 106);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+    } SNK_EXCEPT(ValueError, e) {
         // L108: print(lines(e.__traceback__))
-        snakehead::list<snakehead::Int> lines_11 =
-                ::snk::std_traceback_frames::lines(snakehead::exception_traceback_read(e));
+        list<Int> lines_11 = std_traceback_frames::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_11); SNK_CHECK_GC(108);
-        snakehead::print(lines_11);  SNK_KEEP(lines_11); SNK_DROP(lines_11); SNK_CHECK_GC(108);
+        py::print(lines_11);  SNK_KEEP(lines_11); SNK_DROP(lines_11); SNK_CHECK_GC(108);
     } SNK_END_TRY
 }
 
@@ -342,24 +313,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::traceback::snk_h_init();  SNK_ROOTS((snakehead::list<snakehead::Int>) lines_1);
+    ::snk::traceback::snk_h_init();  SNK_ROOTS((list<Int>) lines_1);
 
-    ::snk::std_traceback_frames::main();  SNK_CHECK_GC(111);
+    std_traceback_frames::main();  SNK_CHECK_GC(111);
     SNK_TRY {
         // L113: main_x = [1][3]
-        snakehead::Int item_1{};
-        SNK_REQUIRE(snakehead::list<snakehead::Int>{1}.item(3, item_1), 113);
-        ::snk::std_traceback_frames::main_x = snakehead::stored_global<snakehead::Int>(item_1);
-        ::snk::std_traceback_frames::snk_h_set_main_x = true;
-    } SNK_EXCEPT(snakehead::IndexError, e) {
+        Int item_1{};
+        SNK_REQUIRE(list<Int>{1}.item(3, item_1), 113);
+        std_traceback_frames::main_x = py::stored_global<Int>(item_1);
+        std_traceback_frames::snk_h_set_main_x = true;
+    } SNK_EXCEPT(IndexError, e) {
         // L115: print(lines(e.__traceback__), names(e))
-        snakehead::list<snakehead::Int> lines_1 =
-                ::snk::std_traceback_frames::lines(snakehead::exception_traceback_read(e));
+        list<Int> lines_1 = std_traceback_frames::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_1); SNK_CHECK_GC(115);
-        snakehead::list<snakehead::str> names_1 = ::snk::std_traceback_frames::names(e);
-                SNK_CHECK(115);
-        snakehead::print(lines_1, names_1);
-                SNK_KEEP(lines_1); SNK_DROP(lines_1); SNK_CHECK_GC(115);
+        list<str> names_1 = std_traceback_frames::names(e);  SNK_CHECK(115);
+        py::print(lines_1, names_1);  SNK_KEEP(lines_1); SNK_DROP(lines_1); SNK_CHECK_GC(115);
     } SNK_END_TRY
 }
 
@@ -367,19 +335,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -389,18 +357,18 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_traceback_frames::snk_h_init();  SNK_CHECK(4);
+    std_traceback_frames::snk_h_init();  SNK_CHECK(4);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Box::trace_fields(snakehead::Tracer& t) const
+void Box::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::std_traceback_frames

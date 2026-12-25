@@ -22,111 +22,104 @@ import snakehead;
 
 namespace snk::typed_dicts {
 
+using py::Optional;
+
+constexpr const char* snk_file_ = "typed_dicts.py";
+
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-Movie::Movie(snakehead::KeyOrder<2> snk_h_keys, snakehead::str title, snakehead::Int year)
-    : title(title),
-      year(year),
-      keys_(snk_h_keys)
-{
-}
+Movie::Movie(py::KeyOrder<2> keys, str title, Int year) : title(title), year(year), keys_(keys) {}
 
 // (a dict's repr, in the order of its keys)
-snakehead::str Movie::repr_() const
+str Movie::repr_() const
 {
-    snakehead::str snk_h_text = snakehead::str("{");
-    for (int snk_h_i = 0; snk_h_i < keys_.count; snk_h_i++) {
-        const char* snk_h_sep = snk_h_i > 0 ? ", " : "";
-        switch (keys_.order[snk_h_i]) {
+    str text = str("{");
+    for (int i = 0; i < keys_.count; i++) {
+        const char* sep = i > 0 ? ", " : "";
+        switch (keys_.order[i]) {
         case 0:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'title': ",
-                    snakehead::repr(title));
+            text = py::format(text, sep, "'title': ", py::repr(title));
             break;
         case 1:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'year': ", year);
+            text = py::format(text, sep, "'year': ", year);
             break;
         }
     }
-    return snakehead::format(snk_h_text, "}");
+    return py::format(text, "}");
 }
 
 // (== of dicts: the same keys, with equal values)
-bool Movie::eq_(const Movie* snk_h_other) const
+bool Movie::eq_(const Movie* other) const
 {
-    return this == snk_h_other || keys_.same_keys(snk_h_other->keys_) &&
-            title == snk_h_other->title && (!keys_.has(1) || year == snk_h_other->year);
+    return this == other || keys_.same_keys(other->keys_) && title == other->title &&
+            (!keys_.has(1) || year == other->year);
 }
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-Options::Options(snakehead::KeyOrder<3> snk_h_keys, bool verbose, snakehead::str name,
-        snakehead::Int level)
+Options::Options(py::KeyOrder<3> keys, bool verbose, str name, Int level)
     : verbose(verbose),
       name(name),
       level(level),
-      keys_(snk_h_keys)
+      keys_(keys)
 {
 }
 
 // (a dict's repr, in the order of its keys)
-snakehead::str Options::repr_() const
+str Options::repr_() const
 {
-    snakehead::str snk_h_text = snakehead::str("{");
-    for (int snk_h_i = 0; snk_h_i < keys_.count; snk_h_i++) {
-        const char* snk_h_sep = snk_h_i > 0 ? ", " : "";
-        switch (keys_.order[snk_h_i]) {
+    str text = str("{");
+    for (int i = 0; i < keys_.count; i++) {
+        const char* sep = i > 0 ? ", " : "";
+        switch (keys_.order[i]) {
         case 0:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'verbose': ", verbose);
+            text = py::format(text, sep, "'verbose': ", verbose);
             break;
         case 1:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'name': ",
-                    snakehead::repr(name));
+            text = py::format(text, sep, "'name': ", py::repr(name));
             break;
         case 2:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'level': ", level);
+            text = py::format(text, sep, "'level': ", level);
             break;
         }
     }
-    return snakehead::format(snk_h_text, "}");
+    return py::format(text, "}");
 }
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-Shelf::Shelf(snakehead::KeyOrder<2> snk_h_keys, snakehead::str label,
-        snakehead::list<Movie*> movies)
+Shelf::Shelf(py::KeyOrder<2> keys, str label, list<Movie*> movies)
     : label(label),
       movies(movies),
-      keys_(snk_h_keys)
+      keys_(keys)
 {
 }
 
 // (a dict's repr, in the order of its keys)
-snakehead::str Shelf::repr_() const
+str Shelf::repr_() const
 {
-    snakehead::str snk_h_text = snakehead::str("{");
-    for (int snk_h_i = 0; snk_h_i < keys_.count; snk_h_i++) {
-        const char* snk_h_sep = snk_h_i > 0 ? ", " : "";
-        switch (keys_.order[snk_h_i]) {
+    str text = str("{");
+    for (int i = 0; i < keys_.count; i++) {
+        const char* sep = i > 0 ? ", " : "";
+        switch (keys_.order[i]) {
         case 0:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'label': ",
-                    snakehead::repr(label));
+            text = py::format(text, sep, "'label': ", py::repr(label));
             break;
         case 1:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'movies': ", movies);
+            text = py::format(text, sep, "'movies': ", movies);
             break;
         }
     }
-    return snakehead::format(snk_h_text, "}");
+    return py::format(text, "}");
 }
 
 // L25: def describe(m: Movie) -> str:
-SNK_SMALL snakehead::str describe(Movie* m)
+SNK_SMALL str describe(Movie* m)
 {
-    SNK_DEF("describe", 25, snakehead::str);
-    SNK_ROOTS(m, (snakehead::str) tmp_1, (Movie*) tmp_2, (snakehead::str) value_1);
+    SNK_DEF("describe", 25, str);  SNK_ROOTS(m, (str) tmp_1, (Movie*) tmp_2, (str) value_1);
 
-    if (snakehead::has_key(m, 1)) {  SNK_KEEP(m);
+    if (py::has_key(m, 1)) {  SNK_KEEP(m);
         // L27: return m["title"] + " (" + str(m["year"]) + ")"
-        snakehead::str tmp_1 = m->title;  SNK_KEEP(tmp_1);
-        Movie* tmp_2 = snakehead::key_check(m, 1, "year");  SNK_KEEP(tmp_2, m); SNK_CHECK_GC(27);
-        snakehead::str value_1 = snakehead::format(tmp_1, " (", tmp_2->year, ")");
+        str tmp_1 = m->title;  SNK_KEEP(tmp_1);
+        Movie* tmp_2 = py::key_check(m, 1, "year");  SNK_KEEP(tmp_2, m); SNK_CHECK_GC(27);
+        str value_1 = py::format(tmp_1, " (", tmp_2->year, ")");
                 SNK_KEEP(value_1, tmp_1); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(27);
         return value_1;
     } else {  SNK_KEEP(m);
@@ -136,104 +129,93 @@ SNK_SMALL snakehead::str describe(Movie* m)
 }
 
 // L31: def make(title: str) -> Movie:
-SNK_SMALL Movie* make(snakehead::str title)
+SNK_SMALL Movie* make(str title)
 {
     SNK_DEF("make", 31, Movie*);
 
-    return snakehead::make<Movie>(snakehead::KeyOrder<2>{0}, title, snakehead::Int{});
+    return py::make<Movie>(py::KeyOrder<2>{0}, title, Int{});
 }
 
 // L35: def main() -> None:
 void main()
 {
     SNK_DEF("main", 35, void);
-    SNK_ROOTS((snakehead::stack<Movie>) movie_obj, (snakehead::stack<Movie>) movie_obj_1,
-            (snakehead::stack<Options>) options_obj, (snakehead::stack<Shelf>) shelf_obj,
-            (Movie*) m, (snakehead::str) describe_1, (Movie*) n, (snakehead::str) describe_2,
-            (std::variant<snakehead::Int, std::monostate>) snk_u, (Movie*) tmp_1, (Movie*) late,
-            (Options*) o, (Shelf*) shelf, (snakehead::list<Movie*>) snk_u_1, (Movie*) tmp_2);
+    SNK_ROOTS((py::stack<Movie>) movie_obj, (py::stack<Movie>) movie_obj_1,
+            (py::stack<Options>) options_obj, (py::stack<Shelf>) shelf_obj, (Movie*) m,
+            (str) describe_1, (Movie*) n, (str) describe_2, (Optional<Int>) snk_u, (Movie*) tmp_1,
+            (Movie*) late, (Options*) o, (Shelf*) shelf, (list<Movie*>) snk_u_1, (Movie*) tmp_2);
 
-    snakehead::stack<Movie> movie_obj;  SNK_KEEP(movie_obj);
-    snakehead::stack<Movie> movie_obj_1;  SNK_KEEP(movie_obj_1);
-    snakehead::stack<Options> options_obj;  SNK_KEEP(options_obj);
-    snakehead::stack<Shelf> shelf_obj;  SNK_KEEP(shelf_obj);
-    Movie* m = snakehead::make<Movie>(snakehead::KeyOrder<2>{0, 1}, "Alien", 1979);  SNK_KEEP(m);
+    py::stack<Movie> movie_obj;  SNK_KEEP(movie_obj);
+    py::stack<Movie> movie_obj_1;  SNK_KEEP(movie_obj_1);
+    py::stack<Options> options_obj;  SNK_KEEP(options_obj);
+    py::stack<Shelf> shelf_obj;  SNK_KEEP(shelf_obj);
+    Movie* m = py::make<Movie>(py::KeyOrder<2>{0, 1}, "Alien", 1979);  SNK_KEEP(m);
     // L37: print(m, describe(m), len(m))
-    snakehead::str describe_1 = ::snk::typed_dicts::describe(m);
-            SNK_KEEP(describe_1); SNK_CHECK_GC(37);
-    snakehead::print(m, describe_1, snakehead::key_count(m));
+    str describe_1 = typed_dicts::describe(m);  SNK_KEEP(describe_1); SNK_CHECK_GC(37);
+    py::print(m, describe_1, py::key_count(m));
             SNK_KEEP(describe_1, m); SNK_DROP(describe_1); SNK_CHECK_GC(37);
-    Movie* n = ::snk::typed_dicts::make("Heat");  SNK_KEEP(n); SNK_CHECK(38);
+    Movie* n = typed_dicts::make("Heat");  SNK_KEEP(n); SNK_CHECK(38);
     // L39: print(n, describe(n), "year" in n, "year" not in n, n.get("year"), n.get("year", 0))
-    snakehead::str describe_2 = ::snk::typed_dicts::describe(n);
-            SNK_KEEP(describe_2); SNK_CHECK(39);
-    snakehead::print(n, describe_2, snakehead::has_key(n, 1), !snakehead::has_key(n, 1),
-            ::snk::typed_dicts::union_text_(snakehead::has_key(n, 1)
-            ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, n->year}
-            : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
-            snakehead::has_key(n, 1) ? n->year : snakehead::Int(0));
+    str describe_2 = typed_dicts::describe(n);  SNK_KEEP(describe_2); SNK_CHECK(39);
+    py::print(n, describe_2, py::has_key(n, 1), !py::has_key(n, 1),
+            typed_dicts::union_text_(py::has_key(n, 1) ? Optional<Int>{py::some, n->year}
+            : Optional<Int>{py::nothing}), py::has_key(n, 1) ? n->year : Int(0));
             SNK_KEEP(describe_2, n); SNK_DROP(describe_2); SNK_CHECK_GC(39);
-    snakehead::key_add(n, 1)->year = 1995;  SNK_KEEP(n); SNK_GC();
+    py::key_add(n, 1)->year = 1995;  SNK_KEEP(n); SNK_GC();
     // L41: print(n, n.get("year"), n["year"] + 1)
-    std::variant<snakehead::Int, std::monostate> snk_u = snakehead::has_key(n, 1)
-            ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, n->year}
-            : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
-            SNK_KEEP(snk_u, n); SNK_GC();
-    Movie* tmp_1 = snakehead::key_check(n, 1, "year");  SNK_KEEP(tmp_1, n); SNK_CHECK_GC(41);
-    snakehead::print(n, ::snk::typed_dicts::union_text_(snk_u), tmp_1->year + 1);
+    Optional<Int> snk_u = py::has_key(n, 1) ? Optional<Int>{py::some, n->year}
+            : Optional<Int>{py::nothing};  SNK_KEEP(snk_u, n); SNK_GC();
+    Movie* tmp_1 = py::key_check(n, 1, "year");  SNK_KEEP(tmp_1, n); SNK_CHECK_GC(41);
+    py::print(n, typed_dicts::union_text_(snk_u), tmp_1->year + 1);
             SNK_KEEP(n); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(41);
-    snakehead::del_key(n, 1, "year");  SNK_KEEP(n); SNK_CHECK_GC(42);
-    snakehead::print(n, snakehead::key_count(n));  SNK_KEEP(n); SNK_CHECK_GC(43);
-    Movie* late = movie_obj.make(snakehead::KeyOrder<2>{1, 0}, "Late", 2001);
-            SNK_KEEP(late); SNK_GC();
-    snakehead::print(late, late->eq_(movie_obj_1.make(snakehead::KeyOrder<2>{0, 1}, "Late", 2001)),
-            late->eq_(m));  SNK_KEEP(late, m); SNK_CHECK_GC(45);
+    py::del_key(n, 1, "year");  SNK_KEEP(n); SNK_CHECK_GC(42);
+    py::print(n, py::key_count(n));  SNK_KEEP(n); SNK_CHECK_GC(43);
+    Movie* late = movie_obj.make(py::KeyOrder<2>{1, 0}, "Late", 2001);  SNK_KEEP(late); SNK_GC();
+    py::print(late, late->eq_(movie_obj_1.make(py::KeyOrder<2>{0, 1}, "Late", 2001)), late->eq_(m));
+            SNK_KEEP(late, m); SNK_CHECK_GC(45);
     Movie* alias = late;
-    alias->title = snakehead::stored<snakehead::str>(alias, "Later");
-    snakehead::print(late->title, late->title);  SNK_DROP(late); SNK_CHECK_GC(48);
-    Options* o = options_obj.make(snakehead::KeyOrder<3>{1, 2}, bool{}, "run", 2);
-            SNK_KEEP(o); SNK_GC();
-    snakehead::print(o, snakehead::has_key(o, 0));  SNK_KEEP(o); SNK_CHECK_GC(50);
-    snakehead::key_add(o, 0)->verbose = true;  SNK_KEEP(o); SNK_GC();
-    snakehead::print(o);  SNK_KEEP(o); SNK_DROP(o); SNK_CHECK_GC(52);
-    Shelf* shelf = shelf_obj.make(snakehead::KeyOrder<2>{0, 1}, "sci-fi",
-            snakehead::list<Movie*>{m, snakehead::make<Movie>(snakehead::KeyOrder<2>{0}, "Dune",
-            snakehead::Int{})});  SNK_KEEP(shelf); SNK_DROP(m); SNK_GC();
+    alias->title = py::stored<str>(alias, "Later");
+    py::print(late->title, late->title);  SNK_DROP(late); SNK_CHECK_GC(48);
+    Options* o = options_obj.make(py::KeyOrder<3>{1, 2}, bool{}, "run", 2);  SNK_KEEP(o); SNK_GC();
+    py::print(o, py::has_key(o, 0));  SNK_KEEP(o); SNK_CHECK_GC(50);
+    py::key_add(o, 0)->verbose = true;  SNK_KEEP(o); SNK_GC();
+    py::print(o);  SNK_KEEP(o); SNK_DROP(o); SNK_CHECK_GC(52);
+    Shelf* shelf = shelf_obj.make(py::KeyOrder<2>{0, 1}, "sci-fi",
+            list<Movie*>{m, py::make<Movie>(py::KeyOrder<2>{0}, "Dune", Int{})});
+            SNK_KEEP(shelf); SNK_DROP(m); SNK_GC();
     // L54: shelf["movies"].append(make("Moon"))
-    snakehead::list<Movie*> snk_u_1 = shelf->movies;  SNK_KEEP(snk_u_1);
-    Movie* make_1 = ::snk::typed_dicts::make("Moon");  SNK_CHECK(54);
+    list<Movie*> snk_u_1 = shelf->movies;  SNK_KEEP(snk_u_1);
+    Movie* make_1 = typed_dicts::make("Moon");  SNK_CHECK(54);
     snk_u_1.append(make_1);  SNK_DROP(snk_u_1);
-    snakehead::print(shelf, snakehead::len(shelf->movies));
-            SNK_KEEP(shelf); SNK_DROP(shelf); SNK_CHECK_GC(55);
+    py::print(shelf, py::len(shelf->movies));  SNK_KEEP(shelf); SNK_DROP(shelf); SNK_CHECK_GC(55);
     // L56: print(n["year"])
-    Movie* tmp_2 = snakehead::key_check(n, 1, "year");
-            SNK_KEEP(tmp_2, n); SNK_DROP(n); SNK_CHECK_GC(56);
-    snakehead::print(tmp_2->year);  SNK_DROP(tmp_2); SNK_CHECK_GC(56);
+    Movie* tmp_2 = py::key_check(n, 1, "year");  SNK_KEEP(tmp_2, n); SNK_DROP(n); SNK_CHECK_GC(56);
+    py::print(tmp_2->year);  SNK_DROP(tmp_2); SNK_CHECK_GC(56);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Movie::trace_fields(snakehead::Tracer& t) const
+void Movie::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->title);
-    snakehead::trace(t, this->year);
+    py::trace(t, this->title);
+    py::trace(t, this->year);
 }
 
 SNK_CLASS_TABLES(Movie, "Movie", "__main__");
 
-void Options::trace_fields(snakehead::Tracer& t) const
+void Options::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->verbose);
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->level);
+    py::trace(t, this->verbose);
+    py::trace(t, this->name);
+    py::trace(t, this->level);
 }
 
 SNK_CLASS_TABLES(Options, "Options", "__main__");
 
-void Shelf::trace_fields(snakehead::Tracer& t) const
+void Shelf::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->label);
-    snakehead::trace(t, this->movies);
+    py::trace(t, this->label);
+    py::trace(t, this->movies);
 }
 
 SNK_CLASS_TABLES(Shelf, "Shelf", "__main__");

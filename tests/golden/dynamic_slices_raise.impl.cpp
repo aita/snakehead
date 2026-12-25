@@ -16,20 +16,24 @@ import snakehead;
 
 namespace snk::dynamic_slices_raise {
 
+using py::Exception, py::Iterator, py::KeyError, py::ValueError, py::ZeroDivisionError, py::fn,
+        py::list, py::str;
+
+constexpr const char* snk_file_ = "dynamic_slices_raise.py";
+
 // L12: def __iter__(self):
 void Bad::snk_u_ZuZuiter_Zu()
 {
     SNK_DEF("__iter__", 12, void);
 
     // L13: raise KeyError("it")
-    SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("it"))),
-            13);
+    SNK_RAISE(py::exception_with<KeyError>(py::box(str("it"))), 13);
 }
 
 // L17: def __init__(self):
 SNK_SMALL void Bad2::init_()
 {
-    n = 0;
+    this->n = 0;
 }
 
 // L20: def __iter__(self):
@@ -39,240 +43,208 @@ SNK_SMALL Bad2* Bad2::snk_u_ZuZuiter_Zu()
 }
 
 // L23: def __next__(self):
-snakehead::Int Bad2::snk_u_ZuZunext_Zu()
+Int Bad2::snk_u_ZuZunext_Zu()
 {
-    SNK_DEF("__next__", 23, snakehead::Int);
+    SNK_DEF("__next__", 23, Int);
 
-    n += 1;
-    if (n == 3) {
+    this->n += 1;
+    if (this->n == 3) {
         // L26: raise ZeroDivisionError("next")
-        SNK_RAISE(snakehead::exception_with<snakehead::ZeroDivisionError>(
-                snakehead::box(snakehead::str("next"))), 26);
+        SNK_RAISE(py::exception_with<ZeroDivisionError>(py::box(str("next"))), 26);
     }
-    return n;
+    return this->n;
 }
 
 g::g() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool g::snk_h_step(snakehead::Any& out)
+bool g::snk_h_step(Any& out)
 {
     SNK_PART_OF("g", 6);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L7: yield 9
-        out = snakehead::box(snakehead::Int(9));  SNK_KEEP(out); SNK_GC();
+        out = py::box(Int(9));  SNK_KEEP(out); SNK_GC();
         state = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 7);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 7);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         // L8: raise ValueError("mid")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("mid"))));  SNK_GC();
-        snakehead::tb_here(&fn_, 8);  SNK_GC();
+        py::raise(py::exception_with<ValueError>(py::box(str("mid"))));  SNK_GC();
+        py::tb_here(&fn_, 8);  SNK_GC();
         state = -1;
-        return snakehead::raised_out(this);
+        return py::raised_out(this);
     }
     state = -1;
     return false;
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool g::snk_h_next(snakehead::Any& out)
+SNK_ALWAYS_INLINE bool g::snk_h_next(Any& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool g::next(snakehead::Any& out)
+bool g::next(Any& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 // L30: def tries(f, a, v):
-void tries(snakehead::Any f, snakehead::Any a, snakehead::Any v)
+void tries(Any f, Any a, Any v)
 {
-    SNK_DEF("tries", 30, void);  SNK_ROOTS(f, a, v, (snakehead::str) snk_u, (snakehead::str) tmp_1);
+    SNK_DEF("tries", 30, void);  SNK_ROOTS(f, a, v, (str) snk_u, (str) tmp_1);
 
     SNK_TRY {
-        snakehead::dyn::call(f, {a, v});  SNK_CHECK_GC(32);
-    } SNK_EXCEPT(snakehead::Exception, e) {
+        py::dyn::call(f, {a, v});  SNK_CHECK_GC(32);
+    } SNK_EXCEPT(Exception, e) {
         // L34: print(type(e).__name__, e, a)
-        snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-                SNK_KEEP(snk_u); SNK_GC();
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-        snakehead::print(snk_u, tmp_1, a);
+        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
+        py::print(snk_u, tmp_1, a);
                 SNK_KEEP(a, snk_u, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(34);
     } SNK_END_TRY
 }
 
 // L37: def s1(a, v):
-SNK_SMALL void s1(snakehead::Any a, snakehead::Any v)
+SNK_SMALL void s1(Any a, Any v)
 {
     SNK_DEF("s1", 37, void);  SNK_ROOTS(a, v);
 
-    snakehead::dyn::run(snakehead::dyn::Op(45), "",
-            {a, snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(3)),
-            snakehead::Any(), v});  SNK_DROP(a, v); SNK_CHECK_GC(38);
+    py::dyn::run(py::dyn::Op(45), "", {a, py::box(Int(1)), py::box(Int(3)), Any(), v});
+            SNK_DROP(a, v); SNK_CHECK_GC(38);
 }
 
 // L41: def s2(a, v):
-SNK_SMALL void s2(snakehead::Any a, snakehead::Any v)
+SNK_SMALL void s2(Any a, Any v)
 {
     SNK_DEF("s2", 41, void);  SNK_ROOTS(a, v);
 
-    snakehead::dyn::run(snakehead::dyn::Op(45), "",
-            {a, snakehead::Any(), snakehead::Any(), snakehead::box(snakehead::Int(2)), v});
+    py::dyn::run(py::dyn::Op(45), "", {a, Any(), Any(), py::box(Int(2)), v});
             SNK_DROP(a, v); SNK_CHECK_GC(42);
 }
 
 // L45: def s3(a, v):
-SNK_SMALL void s3(snakehead::Any a, snakehead::Any v)
+SNK_SMALL void s3(Any a, Any v)
 {
     SNK_DEF("s3", 45, void);
 
-    static constinit const snakehead::dyn::Site site_extend_1{"extend"};
-    snakehead::dyn::callmethod(site_extend_1, a, {v});  SNK_CHECK_GC(46);
+    static constinit const py::dyn::Site site_extend_1{"extend"};
+    py::dyn::callmethod(site_extend_1, a, {v});  SNK_CHECK_GC(46);
 }
 
 // L49: def s4(a, v):
-SNK_SMALL void s4(snakehead::Any a, snakehead::Any v)
+SNK_SMALL void s4(Any a, Any v)
 {
     SNK_DEF("s4", 49, void);  SNK_ROOTS(a);
 
-    a = snakehead::dyn::iadd(a, v);  SNK_KEEP(a); SNK_DROP(a); SNK_CHECK_GC(50);
+    a = py::dyn::iadd(a, v);  SNK_KEEP(a); SNK_DROP(a); SNK_CHECK_GC(50);
 }
 
 // dynamic_slices_raise.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::Any) tmp_1, (snakehead::Any) tmp_2, (snakehead::Any) tmp_3,
-            (snakehead::Any) tmp_4, (snakehead::shadow::ErasedWide) snk_held_1,
-            (snakehead::Any) _dyn_f_53_0_item_1, (snakehead::Any) _dyn_f_53_0_1,
-            (snakehead::Any) tmp_5, (snakehead::shadow::ErasedWide) snk_held_2,
-            (snakehead::Any) _dyn_v_54_4_item_1, (snakehead::Any) a);
+    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held,
+            (Any) _dyn_f_53_0_item_1, (Any) _dyn_f_53_0_1, (Any) tmp_5,
+            (py::shadow::ErasedWide) held_2, (Any) _dyn_v_54_4_item_1, (Any) a);
 
-    ::snk::dynamic_slices_raise::f = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-            SNK_GC();
-    ::snk::dynamic_slices_raise::v = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-            SNK_GC();
+    dynamic_slices_raise::f = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_slices_raise::v = py::stored_global<Any>(Any());  SNK_GC();
 
     // L53: for f in (s1, s2, s3, s4):
     //          for v in (g, Bad, Bad2):
     //              tries(f, [1, 2, 3, 4], v())
-    snakehead::Any tmp_1 =
-            snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_slices_raise::s1>,
-            snakehead::fn<void(snakehead::Any, snakehead::Any)>>(::snk::dynamic_slices_raise::s1,
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}};
-            static constexpr snakehead::dyn::FuncInfo info{"s1", ps, 2}; return &info; }(),
-            [](
-            const snakehead::fn<void(snakehead::Any,
-            snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-             f(a[0], a[1]); return snakehead::Any(); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
-    snakehead::Any tmp_2 =
-            snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_slices_raise::s2>,
-            snakehead::fn<void(snakehead::Any, snakehead::Any)>>(::snk::dynamic_slices_raise::s2,
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}};
-            static constexpr snakehead::dyn::FuncInfo info{"s2", ps, 2}; return &info; }(),
-            [](
-            const snakehead::fn<void(snakehead::Any,
-            snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-             f(a[0], a[1]); return snakehead::Any(); });  SNK_KEEP(tmp_2); SNK_CHECK_GC(53);
-    snakehead::Any tmp_3 =
-            snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_slices_raise::s3>,
-            snakehead::fn<void(snakehead::Any, snakehead::Any)>>(::snk::dynamic_slices_raise::s3,
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}};
-            static constexpr snakehead::dyn::FuncInfo info{"s3", ps, 2}; return &info; }(),
-            [](
-            const snakehead::fn<void(snakehead::Any,
-            snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-             f(a[0], a[1]); return snakehead::Any(); });  SNK_KEEP(tmp_3); SNK_CHECK_GC(53);
-    snakehead::Any tmp_4 =
-            snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_slices_raise::s4>,
-            snakehead::fn<void(snakehead::Any, snakehead::Any)>>(::snk::dynamic_slices_raise::s4,
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}};
-            static constexpr snakehead::dyn::FuncInfo info{"s4", ps, 2}; return &info; }(),
-            [](
-            const snakehead::fn<void(snakehead::Any,
-            snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-             f(a[0], a[1]); return snakehead::Any(); });  SNK_KEEP(tmp_4); SNK_CHECK_GC(53);
+    Any tmp_1 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_slices_raise::s1>,
+            fn<void(Any, Any)>>(dynamic_slices_raise::s1,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"s1", ps, 2}; return &info; }(),
+            [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
+            return Any(); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
+    Any tmp_2 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_slices_raise::s2>,
+            fn<void(Any, Any)>>(dynamic_slices_raise::s2,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"s2", ps, 2}; return &info; }(),
+            [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
+            return Any(); });  SNK_KEEP(tmp_2); SNK_CHECK_GC(53);
+    Any tmp_3 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_slices_raise::s3>,
+            fn<void(Any, Any)>>(dynamic_slices_raise::s3,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"s3", ps, 2}; return &info; }(),
+            [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
+            return Any(); });  SNK_KEEP(tmp_3); SNK_CHECK_GC(53);
+    Any tmp_4 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_slices_raise::s4>,
+            fn<void(Any, Any)>>(dynamic_slices_raise::s4,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"s4", ps, 2}; return &info; }(),
+            [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
+            return Any(); });  SNK_KEEP(tmp_4); SNK_CHECK_GC(53);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Any>{tmp_1, tmp_2, tmp_3, tmp_4};
-                SNK_KEEP(snk_held_1);
+        auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4};  SNK_KEEP(held);
 
-        for (snakehead::Any _dyn_f_53_0_item_1 : snk_held_1) {
-                    SNK_KEEP(_dyn_f_53_0_item_1); SNK_GC();
-            ::snk::dynamic_slices_raise::_dyn_f_53_0 = _dyn_f_53_0_item_1;  SNK_POLL(53);
+        for (Any _dyn_f_53_0_item_1 : held) {  SNK_KEEP(_dyn_f_53_0_item_1); SNK_GC();
+            dynamic_slices_raise::_dyn_f_53_0 = _dyn_f_53_0_item_1;  SNK_POLL(53);
 
 
-            ::snk::dynamic_slices_raise::snk_h_set_Zudyn_f_53_0 = true;
+            dynamic_slices_raise::snk_h_set_Zudyn_f_53_0 = true;
 
             // L53: f in (s1, s2, s3, s4):
-            snakehead::Any _dyn_f_53_0_1 = ::snk::dynamic_slices_raise::_dyn_f_53_0;
-                    SNK_KEEP(_dyn_f_53_0_1);
-            ::snk::dynamic_slices_raise::f =
-                    snakehead::stored_global<snakehead::Any>(_dyn_f_53_0_1);
+            Any _dyn_f_53_0_1 = dynamic_slices_raise::_dyn_f_53_0;  SNK_KEEP(_dyn_f_53_0_1);
+            dynamic_slices_raise::f = py::stored_global<Any>(_dyn_f_53_0_1);
             // L54: for v in (g, Bad, Bad2):
             //          tries(f, [1, 2, 3, 4], v())
-            snakehead::Any tmp_5 =
-                    snakehead::dyn::module_function<::snk::dynamic_slices_raise::g,
-                    snakehead::fn<snakehead::Iterator<snakehead::Any>*()>>(
-                    +[]() -> snakehead::Iterator<snakehead::Any>* {
-                     return snakehead::make<::snk::dynamic_slices_raise::g>(); },
-                    []() -> const snakehead::dyn::FuncInfo* {
-                     static constexpr snakehead::dyn::FuncInfo info{"g", nullptr, 0}; return &info;
-                    }(),
-                    [](
-                    const snakehead::fn<snakehead::Iterator<snakehead::Any>*(
-                    )>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-                     return snakehead::dyn::from_iterator(f()); });
+            Any tmp_5 = py::dyn::module_function<dynamic_slices_raise::g, fn<Iterator<Any>*()>>(
+                    +[]() -> Iterator<Any>* { return py::make<dynamic_slices_raise::g>(); },
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::FuncInfo info{"g", nullptr, 0}; return &info; }(),
+                    [](const fn<Iterator<Any>*()>& f, [[maybe_unused]] const Any* a) -> Any {
+                     return py::dyn::from_iterator(f()); });
                     SNK_KEEP(tmp_5); SNK_DROP(_dyn_f_53_0_1); SNK_CHECK(54);
             {
-                auto&& snk_held_2 = snakehead::list<snakehead::Any>{tmp_5,
-                        snakehead::box(&Bad::descriptor), snakehead::box(&Bad2::descriptor)};
-                        SNK_KEEP(snk_held_2);
-                for (snakehead::Any _dyn_v_54_4_item_1 : snk_held_2) {
-                            SNK_KEEP(_dyn_v_54_4_item_1); SNK_GC();
-                    ::snk::dynamic_slices_raise::_dyn_v_54_4 = _dyn_v_54_4_item_1;  SNK_POLL(54);
-                    ::snk::dynamic_slices_raise::snk_h_set_Zudyn_v_54_4 = true;
+                auto&& held_2 = list<Any>{tmp_5, py::box(&Bad::descriptor),
+                        py::box(&Bad2::descriptor)};  SNK_KEEP(held_2);
+                for (Any _dyn_v_54_4_item_1 : held_2) {  SNK_KEEP(_dyn_v_54_4_item_1); SNK_GC();
+                    dynamic_slices_raise::_dyn_v_54_4 = _dyn_v_54_4_item_1;  SNK_POLL(54);
+                    dynamic_slices_raise::snk_h_set_Zudyn_v_54_4 = true;
                     // L54: v in (g, Bad, Bad2):
-                    snakehead::Any _dyn_v_54_4_1 = ::snk::dynamic_slices_raise::_dyn_v_54_4;
-                    ::snk::dynamic_slices_raise::v =
-                            snakehead::stored_global<snakehead::Any>(_dyn_v_54_4_1);
+                    Any _dyn_v_54_4_1 = dynamic_slices_raise::_dyn_v_54_4;
+                    dynamic_slices_raise::v = py::stored_global<Any>(_dyn_v_54_4_1);
                     // L55: tries(f, [1, 2, 3, 4], v())
-                    snakehead::Any a = snakehead::box(
-                            snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-                            snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::Int(3)),
-                            snakehead::box(snakehead::Int(4))});  SNK_KEEP(a);
-                    snakehead::Any tmp_6 = snakehead::dyn::call(::snk::dynamic_slices_raise::v, {});
-                            SNK_CHECK(55);
-                    ::snk::dynamic_slices_raise::tries(::snk::dynamic_slices_raise::f, a, tmp_6);
+                    Any a =
+                            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)),
+                            py::box(Int(4))});  SNK_KEEP(a);
+                    Any tmp_6 = py::dyn::call(dynamic_slices_raise::v, {});  SNK_CHECK(55);
+                    dynamic_slices_raise::tries(dynamic_slices_raise::f, a, tmp_6);
                             SNK_DROP(a); SNK_CHECK(55);
                 }
             }
@@ -284,19 +256,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -306,29 +278,29 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dynamic_slices_raise::snk_h_init();  SNK_CHECK(0);
+    dynamic_slices_raise::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Bad::trace_fields(snakehead::Tracer& t) const
+void Bad::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Bad, "Bad", "__main__");
 
-void Bad2::trace_fields(snakehead::Tracer& t) const
+void Bad2::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->n);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Bad2, "Bad2", "__main__");
 
-void g::trace_fields(snakehead::Tracer& t) const
+void g::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
 }
 
 SNK_GENERATOR_TABLES(g, "g");

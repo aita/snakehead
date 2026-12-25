@@ -3,24 +3,24 @@ file long_chain.cppm long_chain.py
 0 1637 main()
 file long_chain.impl.cpp long_chain.py
 0 1637 main()
-21 5 def ints(n: int, m: int) -> int:
-427 6 return (
-f 22 646 5 ints
-649 410 def mixed(n: int) -> int:
-1056 411 return (
-f 650 1391 410 mixed
-1394 816 def floats(x: float) -> float:
-1398 817 return (
-f 1395 1417 816 floats
-1420 1221 def strs(s: str) -> str:
-1424 1222 return (
-f 1421 1443 1221 strs
-1446 1626 def main() -> None:
-1451 1627 print(ints(1, 2), ints(2**62, -(2**70)), mixed(7), mixed(2**64))
-1467 1628 print(floats(0.5), len(strs("ab")))
-1470 1629 big = 2**63
-1475 1630 total = 0
-1476 1631 for i in range(3):
-1480 1632 total += ints(big + i, i)
-1485 1633 print(total)
-f 1447 1486 1626 main
+23 5 def ints(n: int, m: int) -> int:
+429 6 return (
+f 24 648 5 ints
+651 410 def mixed(n: int) -> int:
+1058 411 return (
+f 652 1341 410 mixed
+1344 816 def floats(x: float) -> float:
+1348 817 return (
+f 1345 1367 816 floats
+1370 1221 def strs(s: str) -> str:
+1374 1222 return (
+f 1371 1393 1221 strs
+1396 1626 def main() -> None:
+1401 1627 print(ints(1, 2), ints(2**62, -(2**70)), mixed(7), mixed(2**64))
+1414 1628 print(floats(0.5), len(strs("ab")))
+1417 1629 big = 2**63
+1421 1630 total = 0
+1422 1631 for i in range(3):
+1426 1632 total += ints(big + i, i)
+1430 1633 print(total)
+f 1397 1431 1626 main

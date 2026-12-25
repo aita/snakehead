@@ -4,4 +4,4 @@ imports io mimetypes os
 def main() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, KeyboardInterrupt, RecursionError, ValueError, BaseException, KeyError, AssertionError, UnicodeEncodeError, UnicodeDecodeError, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyboardInterrupt, RecursionError, BaseException, KeyError, AssertionError, UnicodeEncodeError, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate
 def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyboardInterrupt, RecursionError, BaseException, KeyError, AssertionError, UnicodeEncodeError, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate
-cpp-interface 405d3db6661a5aa2a80216ee1c7f886d
+cpp-interface 1de81df4cc6f22c7b39464b6ee6d0433

@@ -6,4 +6,4 @@ def read(p: str) -> str: may raise ValueError, Exception, UnicodeEncodeError, Lo
 def attempt(p: str, mode: str) -> str: may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, BaseException, RecursionError, KeyboardInterrupt, ValueError; may allocate; escapes p, mode
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate
 def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate
-cpp-interface bf6df6ec968cacd19fa3d400c85d98e9
+cpp-interface 5be43ca7fcf4625e56a417cac9164d39

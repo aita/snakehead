@@ -5,4 +5,4 @@ def tokens(lexer: shlex) -> list[str]: may raise TypeError, AttributeError, Valu
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, LookupError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError; noalloc
 def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, LookupError, KeyboardInterrupt; may allocate
-cpp-interface d7ba7a58c5c054312252dd600a245071
+cpp-interface 18f125b33281f9a57fa7a90adb54bc69

@@ -38,6 +38,13 @@ export module math;
 
 import snakehead;
 
+namespace snk::math {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::math
+
 export namespace snk::math {
 
 inline double inf{};
@@ -48,13 +55,13 @@ inline double nan{};
 namespace snk::math {
 
 // L380: def _floor(x: float, /) -> int:
-SNK_SMALL snakehead::Int _floor(double x);
+SNK_SMALL Int _floor(double x);
 
 // L384: def _ceil(x: float, /) -> int:
-SNK_SMALL snakehead::Int _ceil(double x);
+SNK_SMALL Int _ceil(double x);
 
 // L388: def _trunc(x: float, /) -> int:
-SNK_SMALL snakehead::Int _trunc(double x);
+SNK_SMALL Int _trunc(double x);
 
 }  // namespace snk::math
 
@@ -64,19 +71,19 @@ export namespace snk::math {
 // Return the floor of x as an Integral.
 //
 // This is the largest integer <= x.
-SNK_SMALL snakehead::Int floor(std::variant<double, snakehead::Int> x);
+SNK_SMALL Int floor(std::variant<double, Int> x);
 
 // L413: def ceil(x: int | float, /) -> int:
 // Return the ceiling of x as an Integral.
 //
 // This is the smallest integer >= x.
-SNK_SMALL snakehead::Int ceil(std::variant<double, snakehead::Int> x);
+SNK_SMALL Int ceil(std::variant<double, Int> x);
 
 // L427: def trunc(x: int | float, /) -> int:
 // Truncates the Real x to the nearest Integral toward 0.
 //
 // Uses the __trunc__ magic method.
-SNK_SMALL snakehead::Int trunc(std::variant<double, snakehead::Int> x);
+SNK_SMALL Int trunc(std::variant<double, Int> x);
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

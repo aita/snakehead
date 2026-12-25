@@ -1,37 +1,37 @@
 snakehead-sourcemap 1
 file namedtuple_as_object.cppm namedtuple_as_object.py
-25 5 class P(NamedTuple):
-42 10 class V(NamedTuple):
-59 15 class One(NamedTuple):
-75 19 class Deep(NamedTuple):
-91 25 class Plain:
-99 39 class Listed(NamedTuple):
+30 5 class P(NamedTuple):
+46 10 class V(NamedTuple):
+62 15 class One(NamedTuple):
+78 19 class Deep(NamedTuple):
+94 25 class Plain:
+102 39 class Listed(NamedTuple):
 file namedtuple_as_object.impl.cpp namedtuple_as_object.py
-58 29 def n(o: object) -> str:
+62 29 def n(o: object) -> str:
 69 30 if isinstance(o, tuple):
 72 31 if len(o) == 0:
-75 32 return "empty"
-79 33 first = o[0]
-84 34 kinds = ["int" if isinstance(x, int) else "P" if isinstance(x, P) else "tuple" if isinstance(x, tuple) else "other" for x in o]
-99 35 return f"{len(o)} {kinds} {first if isinstance(first, int) else -1}"
-117 36 return "no tuple"
-f 59 118 29 n
-121 44 def main() -> None:
-135 45 p = P(1, "a")
-139 46 for o in [n(p), n((1, 2, 3)), n(V(2, "v")), n(One("o")), n(Deep(p, (1, 2), None)), n(Deep(p, (1, 2), p)), n([1]), n(Plain()), n(())]:
-168 47 print(o)
-171 48 held: object = p
-172 49 if isinstance(held, P):
-174 50 print(held.x, held is p)
-184 51 held = Listed([1], 2)
-187 52 print(isinstance(held, tuple), isinstance(held, list))
-f 122 189 44 main
-192 55 def first(o: object) -> str:
-196 57 case tuple():
-197 58 return "tuple"
-199 60 return "no"
-f 193 201 55 first
-204 63 main()
-214 64 print(first(P(1, "b")), first((1,)), first([1]))
-f 205 225 1 <module>
-229 63 main()
+74 32 return "empty"
+78 33 first = o[0]
+82 34 kinds = ["int" if isinstance(x, int) else "P" if isinstance(x, P) else "tuple" if isinstance(x, tuple) else "other" for x in o]
+93 35 return f"{len(o)} {kinds} {first if isinstance(first, int) else -1}"
+109 36 return "no tuple"
+f 63 110 29 n
+113 44 def main() -> None:
+125 45 p = P(1, "a")
+129 46 for o in [n(p), n((1, 2, 3)), n(V(2, "v")), n(One("o")), n(Deep(p, (1, 2), None)), n(Deep(p, (1, 2), p)), n([1]), n(Plain()), n(())]:
+149 47 print(o)
+152 48 held: object = p
+153 49 if isinstance(held, P):
+155 50 print(held.x, held is p)
+163 51 held = Listed([1], 2)
+164 52 print(isinstance(held, tuple), isinstance(held, list))
+f 114 166 44 main
+169 55 def first(o: object) -> str:
+173 57 case tuple():
+174 58 return "tuple"
+176 60 return "no"
+f 170 178 55 first
+181 63 main()
+190 64 print(first(P(1, "b")), first((1,)), first([1]))
+f 182 199 1 <module>
+203 63 main()

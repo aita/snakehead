@@ -7,4 +7,4 @@ class Square(shapes_a.Shape): heap
   def area() -> int: may allocate
 def label(s: Shape) -> str: may raise ValueError, RecursionError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-cpp-interface 05aa92d48f1a0ad844f1337a0adc8d62
+cpp-interface bdda97749af10b64bc3fba2183d72f14

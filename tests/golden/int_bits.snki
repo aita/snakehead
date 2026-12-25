@@ -5,4 +5,4 @@ def bits(x: int) -> int: may raise RecursionError; noalloc; escapes x
 def main() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, ZeroDivisionError; may allocate
 def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate
-cpp-interface 516566c61116b6c7f860c009acc0f975
+cpp-interface ba4d3f070cf271eeaad2e207e1940b55

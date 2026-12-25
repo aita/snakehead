@@ -6,4 +6,4 @@ class Out: heap
 def main() -> None: may raise IndexError, KeyError, ValueError, TypeError, RuntimeError, KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
 def $start() -> None: may raise RecursionError, IndexError, KeyError, ValueError, TypeError, RuntimeError, KeyboardInterrupt; may allocate
-cpp-interface 31b9bd88d357e232637ba635ea5c2147
+cpp-interface d496058acd72e9ffcc30700a6edf5c0c

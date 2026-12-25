@@ -1,35 +1,35 @@
 snakehead-sourcemap 1
 file value_optional_fields.cppm value_optional_fields.py
 0 51 main()
-61 11 class Reg:
-76 16 class Mem:
-99 25 class Slot:
+58 11 class Reg:
+73 16 class Mem:
+96 25 class Slot:
 file value_optional_fields.impl.cpp value_optional_fields.py
 0 51 main()
-g 26
-g 32
-g 45
-g 54
-61 20 def with_base(self, base: Reg | None) -> "Mem":
-65 21 return Mem(base, self.disp)
-g 75
-g 84
-90 29 def describe(m: Mem) -> str:
-94 30 if m.base is None:
-95 31 return "no base"
-98 32 return "base " + str(m.base.num)
-f 91 103 29 describe
-106 35 def main() -> None:
-112 36 m = Mem(Reg(3), 8)
-115 37 print(m.disp)
-116 38 n = Mem(None, 4)
-118 39 print(n.base is None, m.base is None, m.base is not None)
-119 40 print(m)
-120 41 print(n)
-123 42 print(describe(m), describe(n), describe(n.with_base(Reg(5))), describe(m.with_base(None)))
-136 43 print(m == Mem(Reg(3), 8), m == n)
-140 44 s = Slot()
-143 45 print(s, s.reg is None)
-146 46 s.reg = Reg(7)
-149 47 print(s)
-f 107 151 35 main
+g 31
+g 37
+g 50
+g 59
+65 20 def with_base(self, base: Reg | None) -> "Mem":
+69 21 return Mem(base, self.disp)
+g 79
+g 88
+94 29 def describe(m: Mem) -> str:
+98 30 if m.base is None:
+99 31 return "no base"
+102 32 return "base " + str(m.base.num)
+f 95 107 29 describe
+110 35 def main() -> None:
+115 36 m = Mem(Reg(3), 8)
+117 37 print(m.disp)
+118 38 n = Mem(None, 4)
+120 39 print(n.base is None, m.base is None, m.base is not None)
+121 40 print(m)
+122 41 print(n)
+125 42 print(describe(m), describe(n), describe(n.with_base(Reg(5))), describe(m.with_base(None)))
+134 43 print(m == Mem(Reg(3), 8), m == n)
+136 44 s = Slot()
+138 45 print(s, s.reg is None)
+141 46 s.reg = Reg(7)
+143 47 print(s)
+f 111 145 35 main

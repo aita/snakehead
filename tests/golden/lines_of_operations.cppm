@@ -18,19 +18,16 @@ export module lines_of_operations;
 
 import snakehead;
 
-export namespace snk::lines_of_operations {
-
-inline constexpr const char* snk_file_ = "lines_of_operations.py";
-
-}  // namespace snk::lines_of_operations
-
 namespace snk::lines_of_operations {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -42,7 +39,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -54,17 +51,16 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::lines_of_operations {
 
-inline snakehead::Int k{};
+inline Int k{};
 inline bool snk_h_set_k{};
 
 // L6: def fails(k: int, big: int, zero: int, xs: list[int], s: str) -> None:
-void fails(snakehead::Int k, snakehead::Int big, snakehead::Int zero,
-        snakehead::list<snakehead::Int> xs, snakehead::str s);
+void fails(Int k, Int big, Int zero, list<Int> xs, str s);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, k);
+    py::trace(tracer, k);
 }
 
 // lines_of_operations.py's top, which the initialisation runs.

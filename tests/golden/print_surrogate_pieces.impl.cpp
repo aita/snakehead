@@ -19,21 +19,23 @@ import snakehead;
 
 namespace snk::print_surrogate_pieces {
 
+using py::str;
+
+constexpr const char* snk_file_ = "print_surrogate_pieces.py";
+
 // L8: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 8, void);
-    SNK_ROOTS((snakehead::str) tmp_1, (snakehead::str) tmp_2, (snakehead::str) tmp_3);
+    SNK_DEF("main", 8, void);  SNK_ROOTS((str) tmp_1, (str) tmp_2, (str) tmp_3);
 
     // L9: print("x", chr(0xD800), "y" + chr(0xDFFF), file=sys.stderr)
-    snakehead::str tmp_1 = snakehead::chr(55296);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-    snakehead::str tmp_2 = snakehead::chr(57343);  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
-    snakehead::print_stderr("x", tmp_1, "y" + tmp_2);
-            SNK_KEEP(tmp_1); SNK_DROP(tmp_1, tmp_2); SNK_GC();
-    snakehead::print_with("-", "!\n", "a", "b");  SNK_GC();
+    str tmp_1 = py::chr(55296);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+    str tmp_2 = py::chr(57343);  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
+    py::print_stderr("x", tmp_1, "y" + tmp_2);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+    py::print_with("-", "!\n", "a", "b");  SNK_GC();
     // L11: print("ab", "c" + chr(0xD800))
-    snakehead::str tmp_3 = snakehead::chr(55296);  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
-    snakehead::print("ab", "c" + tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(11);
+    str tmp_3 = py::chr(55296);  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
+    py::print("ab", "c" + tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(11);
 }
 
 // print_surrogate_pieces.py's top, which the initialisation runs.
@@ -41,21 +43,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::print_surrogate_pieces::main();  SNK_CHECK_GC(14);
+    print_surrogate_pieces::main();  SNK_CHECK_GC(14);
 }
 
 // The module's initialisation (print_surrogate_pieces.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -64,7 +66,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::print_surrogate_pieces::snk_h_init();  SNK_CHECK(14);
+    print_surrogate_pieces::snk_h_init();  SNK_CHECK(14);
 }
 
 }  // namespace snk::print_surrogate_pieces

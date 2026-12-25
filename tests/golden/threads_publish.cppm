@@ -17,13 +17,10 @@ export module threads_publish;
 
 import snakehead;
 
-export namespace snk::threads_publish {
-
-inline constexpr const char* snk_file_ = "threads_publish.py";
-
-}  // namespace snk::threads_publish
-
 namespace snk::threads_publish {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "n\000s\000xs\000";
@@ -33,40 +30,39 @@ inline constexpr char reflect_pool_[] = "n\000s\000xs\000";
 export namespace snk::threads_publish {
 
 // L7: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::str s{};
-    snakehead::list<snakehead::str> xs{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    str s{};
+    list<str> xs{};
 
     // L8: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // Box's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Box_types_[] =
-        {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Str, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::List, 0, false, 4,
-        snakehead::reflect::container_descriptor<snakehead::list<snakehead::str>>(), nullptr}};
-inline constexpr snakehead::Member Box_members_[] =
-        {{0, snakehead::MemberKind::Field, 1038, &Box_types_[0],
-        static_cast<std::uint32_t>(offsetof(Box, n) - snakehead::object_offset_of<Box>), 0, 0, 0, 0,
-        nullptr}, {2, snakehead::MemberKind::Field, 1038, &Box_types_[1],
-        static_cast<std::uint32_t>(offsetof(Box, s) - snakehead::object_offset_of<Box>), 0, 0, 0, 0,
-        nullptr}, {4, snakehead::MemberKind::Field, 1038, &Box_types_[2],
-        static_cast<std::uint32_t>(offsetof(Box, xs) - snakehead::object_offset_of<Box>), 0, 0, 0,
-        0, nullptr}};
+inline constexpr py::FieldType Box_types_[] =
+        {{py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Str, 0, false, 0, nullptr, nullptr},
+        {py::Kind::List, 0, false, 4, py::reflect::container_descriptor<list<str>>(), nullptr}};
+inline constexpr py::Member Box_members_[] =
+        {{0, py::MemberKind::Field, 1038, &Box_types_[0],
+        static_cast<std::uint32_t>(offsetof(Box, n) - py::object_offset_of<Box>), 0, 0, 0, 0,
+        nullptr}, {2, py::MemberKind::Field, 1038, &Box_types_[1],
+        static_cast<std::uint32_t>(offsetof(Box, s) - py::object_offset_of<Box>), 0, 0, 0, 0,
+        nullptr}, {4, py::MemberKind::Field, 1038, &Box_types_[2],
+        static_cast<std::uint32_t>(offsetof(Box, xs) - py::object_offset_of<Box>), 0, 0, 0, 0,
+        nullptr}};
 inline constexpr std::uint16_t Box_by_name_[] = {0, 1, 2};
-inline constexpr snakehead::MemberRef Box_vars_[] = {{0, 0}, {0, 1}, {0, 2}};
-inline constexpr snakehead::TypeTable Box_table_{reflect_pool_, Box_members_, Box_by_name_, 3,
-        nullptr, nullptr, nullptr, 0, Box_vars_, 3, 1};
+inline constexpr py::MemberRef Box_vars_[] = {{0, 0}, {0, 1}, {0, 2}};
+inline constexpr py::TypeTable Box_table_{reflect_pool_, Box_members_, Box_by_name_, 3, nullptr,
+        nullptr, nullptr, 0, Box_vars_, 3, 1};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -74,15 +70,15 @@ inline constexpr snakehead::TypeTable Box_table_{reflect_pool_, Box_members_, Bo
 inline Box* BOX{};
 
 // L17: def churn(n: int) -> int:
-snakehead::Int churn(snakehead::Int n);
+Int churn(Int n);
 
 // L25: def main(number: str, text: str) -> None:
-void main(snakehead::str number, snakehead::str text);
+void main(str number, str text);
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, BOX);
+    py::trace(tracer, BOX);
 }
 
 // threads_publish.py's top, which the initialisation runs.

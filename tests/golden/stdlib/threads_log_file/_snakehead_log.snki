@@ -84,4 +84,4 @@ def _logger(name: str, values: dict[str, Any]) -> Logger: may allocate; escapes 
 def info(msg: str) -> None: may raise TypeError; may allocate; escapes msg
 def logger(name: str) -> Logger: may allocate; escapes name
 def $init() -> None: may raise IndexError, KeyError, ValueError; may allocate
-cpp-interface 79f6b14ab30eb42bd8fabab50e27a294
+cpp-interface 1be18f304e71b892e28111fb0b306f07

@@ -20,39 +20,39 @@ import itertools;
 
 namespace snk::std_islice_stop_min {
 
+using py::Int, py::Iterator, py::Optional, py::ValueError, py::list, py::str, py::tuple_of;
+
+constexpr const char* snk_file_ = "std_islice_stop_min.py";
+
 // L7: def main() -> None:
 void main()
 {
     SNK_DEF("main", 7, void);
 
-    snakehead::list<snakehead::Int> xs{1, 2, 3};
-            SNK_ROOTS(xs, (snakehead::Int) x, (snakehead::Iterator<snakehead::Int>*) islice_1,
-                    (snakehead::Iterator<snakehead::Int>*) generator_1, (snakehead::str) tmp_1);
+    list<Int> xs{1, 2, 3};
+            SNK_ROOTS(xs, (Int) x, (Iterator<Int>*) islice_1, (Iterator<Int>*) generator_1,
+                    (str) tmp_1);
     std::int64_t stop = (-std::int64_t{9223372036854775807} - 1);  SNK_GC();
     SNK_TRY {
-        snakehead::Int x;  SNK_KEEP(x);
+        Int x;  SNK_KEEP(x);
         // L11: for x in islice(xs, 0, stop):
         //          print(x)
-        snakehead::Iterator<snakehead::Int>* islice_1 =
-                ::snk::itertools::islice<snakehead::Int>(snakehead::iter_list(xs),
-                snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, stop}});
+        Iterator<Int>* islice_1 = ::snk::itertools::islice<Int>(py::iter_list(xs),
+                tuple_of<Optional<Int>>{Optional<Int>{py::some, 0}, Optional<Int>{py::some, stop}});
                 SNK_KEEP(islice_1, xs); SNK_CHECK_GC(11);
-        snakehead::Iterator<snakehead::Int>* generator_1 = islice_1;
-                SNK_KEEP(generator_1); SNK_DROP(islice_1);
+        Iterator<Int>* generator_1 = islice_1;  SNK_KEEP(generator_1); SNK_DROP(islice_1);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(11);
-                snakehead::print(x);  SNK_KEEP(x); SNK_CHECK(12);
+                py::print(x);  SNK_KEEP(x); SNK_CHECK(12);
             }
                     SNK_KEEP(x);
         } SNK_FINALLY {
-            snakehead::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+            py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
         } SNK_END_GUARD  SNK_CHECK(11);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+    } SNK_EXCEPT(ValueError, e) {
         // L14: print("ValueError", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
-        snakehead::print("ValueError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(14);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+        py::print("ValueError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(14);
     } SNK_END_TRY
 }
 

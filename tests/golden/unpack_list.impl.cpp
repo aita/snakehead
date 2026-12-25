@@ -17,378 +17,315 @@ import snakehead;
 
 namespace snk::unpack_list {
 
-// L9: def __init__(self, text: str) -> None:
-void Point::init_(snakehead::str text)
-{
-    SNK_DEF("__init__", 9, void);
-    SNK_ROOTS(this, text, (snakehead::list<snakehead::str>) snk_h_unpacked10_8);
+using py::Int, py::ValueError, py::dict, py::list;
 
-    snakehead::list<snakehead::str> snk_h_unpacked10_8 = text.split(",");
-            SNK_KEEP(snk_h_unpacked10_8); SNK_CHECK_GC(10);
-    if (snakehead::len(snk_h_unpacked10_8) < 2) {
+constexpr const char* snk_file_ = "unpack_list.py";
+
+// L9: def __init__(self, text: str) -> None:
+void Point::init_(str text)
+{
+    SNK_DEF("__init__", 9, void);  SNK_ROOTS(this, text, (list<str>) unpacked10_8);
+
+    list<str> unpacked10_8 = text.split(",");  SNK_KEEP(unpacked10_8); SNK_CHECK_GC(10);
+    if (py::len(unpacked10_8) < 2) {
         // L10: self.x, self.y = text.split(",")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ",
-                snakehead::len(snk_h_unpacked10_8), ")"))), 10);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("not enough values to unpack (expected 2, got ",
+                py::len(unpacked10_8), ")"))), 10);
     }
-    if (snakehead::len(snk_h_unpacked10_8) > 2) {
+    if (py::len(unpacked10_8) > 2) {
         // L10: self.x, self.y = text.split(",")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("too many values to unpack (expected 2, got ",
-                snakehead::len(snk_h_unpacked10_8), ")"))), 10);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("too many values to unpack (expected 2, got ",
+                py::len(unpacked10_8), ")"))), 10);
     }
-    snakehead::str snk_h_unpacked10_8_0 = snk_h_unpacked10_8.unchecked(0);
-    snakehead::str snk_h_unpacked10_16_1 = snk_h_unpacked10_8.unchecked(1);
-    x = snakehead::stored<snakehead::str>(this, snk_h_unpacked10_8_0);
-    y = snakehead::stored<snakehead::str>(this, snk_h_unpacked10_16_1);
+    str unpacked10 = unpacked10_8.unchecked(0);
+    str unpacked10_2 = unpacked10_8.unchecked(1);
+    this->x = py::stored<str>(this, unpacked10);
+    this->y = py::stored<str>(this, unpacked10_2);
 }
 
 // L4: def pair(s: str) -> tuple[str, ...]:
-SNK_SMALL snakehead::tuple_of<snakehead::str> pair(snakehead::str s)
+SNK_SMALL tuple_of<str> pair(str s)
 {
-    SNK_DEF("pair", 4, snakehead::tuple_of<snakehead::str>);
-    SNK_ROOTS(s, (snakehead::list<snakehead::str>) tmp_1);
+    SNK_DEF("pair", 4, tuple_of<str>);  SNK_ROOTS(s, (list<str>) tmp_1);
 
     // L5: return tuple(s.split("="))
-    snakehead::list<snakehead::str> tmp_1 = s.split("=");
-            SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(5);
-    return snakehead::to_tuple(tmp_1);
+    list<str> tmp_1 = s.split("=");  SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(5);
+    return py::to_tuple(tmp_1);
 }
 
 // L13: def main() -> None:
 void main()
 {
     SNK_DEF("main", 13, void);
-    SNK_ROOTS((snakehead::stack<Point>) point_obj,
-            (snakehead::list<snakehead::str>) snk_h_unpacked14_4, (snakehead::str) a,
-            (snakehead::str) b, (snakehead::tuple_of<snakehead::str>) snk_h_unpacked16_4,
-            (snakehead::str) k, (snakehead::str) v, (Point*) p,
-            (snakehead::list<snakehead::Int>) snk_h_comp_20_22,
-            (snakehead::list<snakehead::Int>) snk_h_unpacked20_4, (snakehead::Int) one,
-            (snakehead::Int) two, (snakehead::Int) three,
-            (std::pair<snakehead::str, snakehead::str>) values_1,
-            (snakehead::shadow::ErasedWide) snk_held_1,
-            (snakehead::list<snakehead::str>) snk_h_item24_8,
-            (snakehead::list<snakehead::str>) snk_h_unpacked24_8, (snakehead::str) left,
-            (snakehead::str) right, (snakehead::list<snakehead::str>) snk_h_comp_26_10,
-            (snakehead::tuple_of<snakehead::str>) pair_1,
-            (snakehead::tuple_of<snakehead::str>) pair_2,
-            (snakehead::shadow::ErasedWide) snk_held_2,
-            (snakehead::tuple_of<snakehead::str>) snk_h_item26_21_26_10,
-            (snakehead::tuple_of<snakehead::str>) snk_h_unpacked26_21_26_10,
-            (snakehead::str) snk_h_v_x_26_10, (snakehead::str) snk_h_v_y_26_10,
-            (snakehead::dict<snakehead::str, snakehead::str>) snk_h_comp_27_10,
-            (snakehead::list<snakehead::list<snakehead::str>>) snk_h_comp_27_42,
-            (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::str) snk_h_v_line_27_42,
-            (snakehead::list<snakehead::str>) snk_h_item27_27_27_10,
-            (snakehead::list<snakehead::str>) snk_h_unpacked27_27_27_10,
-            (snakehead::shadow::ErasedWide) snk_held_4, (snakehead::str) x,
-            (snakehead::list<snakehead::str>) snk_h_unpacked28_8, (snakehead::str) y,
-            (snakehead::str) z, (snakehead::shadow::ErasedWide) snk_held_5, (snakehead::str) text,
-            (snakehead::str) i, (snakehead::str) j,
-            (snakehead::list<snakehead::str>) snk_h_unpacked32_12,
-            (snakehead::list<snakehead::str>) tmp_3,
-            (snakehead::tuple_of<snakehead::str>) snk_h_unpacked37_12,
-            (snakehead::list<snakehead::Int>) snk_h_comp_42_14,
-            (snakehead::shadow::ErasedWide) snk_held_6,
-            (snakehead::list<snakehead::Int>) snk_h_item42_25_42_14,
-            (snakehead::list<snakehead::Int>) snk_h_unpacked42_25_42_14, (snakehead::str) tmp_5);
+    SNK_ROOTS((py::stack<Point>) point_obj, (list<str>) unpacked14_4, (str) a, (str) b,
+            (tuple_of<str>) unpacked16_4, (str) k, (str) v, (Point*) p, (list<Int>) comp,
+            (list<Int>) unpacked20_4, (Int) one, (Int) two, (Int) three,
+            (std::pair<str, str>) values_1, (py::shadow::ErasedWide) held, (list<str>) item24_8,
+            (list<str>) unpacked24_8, (str) left, (str) right, (list<str>) comp_2,
+            (tuple_of<str>) pair_1, (tuple_of<str>) pair_2, (py::shadow::ErasedWide) held_2,
+            (tuple_of<str>) item26_21, (tuple_of<str>) unpacked26_21, (str) x_2, (str) y_2,
+            (dict<str, str>) comp_3, (list<list<str>>) comp_4, (py::shadow::ErasedWide) held_3,
+            (str) line, (list<str>) item27_27, (list<str>) unpacked27_27,
+            (py::shadow::ErasedWide) held_4, (str) x, (list<str>) unpacked28_8, (str) y, (str) z,
+            (py::shadow::ErasedWide) held_5, (str) text, (str) i, (str) j,
+            (list<str>) unpacked32_12, (list<str>) tmp_3, (tuple_of<str>) unpacked37_12,
+            (list<Int>) comp_5, (py::shadow::ErasedWide) held_6, (list<Int>) item42_25,
+            (list<Int>) unpacked42_25, (str) tmp_5);
 
-    snakehead::stack<Point> point_obj;  SNK_KEEP(point_obj);
-    snakehead::list<snakehead::str> snk_h_unpacked14_4 = snakehead::str("x y").split();
-            SNK_KEEP(snk_h_unpacked14_4); SNK_GC();
-    if (snakehead::len(snk_h_unpacked14_4) < 2) {
+    py::stack<Point> point_obj;  SNK_KEEP(point_obj);
+    list<str> unpacked14_4 = str("x y").split();  SNK_KEEP(unpacked14_4); SNK_GC();
+    if (py::len(unpacked14_4) < 2) {
         // L14: a, b = "x y".split()
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ",
-                snakehead::len(snk_h_unpacked14_4), ")"))), 14);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("not enough values to unpack (expected 2, got ",
+                py::len(unpacked14_4), ")"))), 14);
     }
-    if (snakehead::len(snk_h_unpacked14_4) > 2) {
+    if (py::len(unpacked14_4) > 2) {
         // L14: a, b = "x y".split()
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("too many values to unpack (expected 2, got ",
-                snakehead::len(snk_h_unpacked14_4), ")"))), 14);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("too many values to unpack (expected 2, got ",
+                py::len(unpacked14_4), ")"))), 14);
     }
-    snakehead::str a = snk_h_unpacked14_4.unchecked(0);  SNK_KEEP(a);
-    snakehead::str b = snk_h_unpacked14_4.unchecked(1);  SNK_KEEP(b);
-    snakehead::print(a, b);  SNK_KEEP(a, b); SNK_CHECK_GC(15);
-    snakehead::tuple_of<snakehead::str> snk_h_unpacked16_4 = ::snk::unpack_list::pair("key=value");
-            SNK_KEEP(snk_h_unpacked16_4); SNK_CHECK(16);
-    if (snakehead::len(snk_h_unpacked16_4) < 2) {
+    str a = unpacked14_4.unchecked(0);  SNK_KEEP(a);
+    str b = unpacked14_4.unchecked(1);  SNK_KEEP(b);
+    py::print(a, b);  SNK_KEEP(a, b); SNK_CHECK_GC(15);
+    tuple_of<str> unpacked16_4 = unpack_list::pair("key=value");
+            SNK_KEEP(unpacked16_4); SNK_CHECK(16);
+    if (py::len(unpacked16_4) < 2) {
         // L16: k, v = pair("key=value")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ",
-                snakehead::len(snk_h_unpacked16_4), ")"))), 16);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("not enough values to unpack (expected 2, got ",
+                py::len(unpacked16_4), ")"))), 16);
     }
-    if (snakehead::len(snk_h_unpacked16_4) > 2) {
+    if (py::len(unpacked16_4) > 2) {
         // L16: k, v = pair("key=value")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("too many values to unpack (expected 2, got ",
-                snakehead::len(snk_h_unpacked16_4), ")"))), 16);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("too many values to unpack (expected 2, got ",
+                py::len(unpacked16_4), ")"))), 16);
     }
-    snakehead::str k = snk_h_unpacked16_4[0];  SNK_KEEP(k);
-    snakehead::str v = snk_h_unpacked16_4[1];  SNK_KEEP(v);
-    snakehead::print(k, v);  SNK_KEEP(k, v); SNK_CHECK_GC(17);
-    Point* p = snakehead::init_rooted(point_obj.make(), "1,2");  SNK_KEEP(p); SNK_CHECK_GC(18);
-    snakehead::print(p->x + p->y);  SNK_CHECK_GC(19);
-    snakehead::list<snakehead::Int> snk_h_comp_20_22;  SNK_KEEP(snk_h_comp_20_22);
-    for (std::int64_t snk_h_v_n_20_22 = 1; snk_h_v_n_20_22 < 4; snk_h_v_n_20_22++) {  SNK_GC();
-        snk_h_comp_20_22.append(snakehead::small(snk_h_v_n_20_22 * snk_h_v_n_20_22));
+    str k = unpacked16_4[0];  SNK_KEEP(k);
+    str v = unpacked16_4[1];  SNK_KEEP(v);
+    py::print(k, v);  SNK_KEEP(k, v); SNK_CHECK_GC(17);
+    Point* p = py::init_rooted(point_obj.make(), "1,2");  SNK_KEEP(p); SNK_CHECK_GC(18);
+    py::print(p->x + p->y);  SNK_CHECK_GC(19);
+    list<Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t n = 1; n < 4; n++) {  SNK_GC();
+        comp.append(py::small(n * n));
     }
-    snakehead::list<snakehead::Int> snk_h_unpacked20_4 = snk_h_comp_20_22;
-            SNK_KEEP(snk_h_unpacked20_4);
-    if (snakehead::len(snk_h_unpacked20_4) < 3) {
+    list<Int> unpacked20_4 = comp;  SNK_KEEP(unpacked20_4);
+    if (py::len(unpacked20_4) < 3) {
         // L20: one, two, three = [n * n for n in range(1, 4)]
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("not enough values to unpack (expected 3, got ",
-                snakehead::len(snk_h_unpacked20_4), ")"))), 20);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("not enough values to unpack (expected 3, got ",
+                py::len(unpacked20_4), ")"))), 20);
     }
-    if (snakehead::len(snk_h_unpacked20_4) > 3) {
+    if (py::len(unpacked20_4) > 3) {
         // L20: one, two, three = [n * n for n in range(1, 4)]
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("too many values to unpack (expected 3, got ",
-                snakehead::len(snk_h_unpacked20_4), ")"))), 20);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("too many values to unpack (expected 3, got ",
+                py::len(unpacked20_4), ")"))), 20);
     }
-    snakehead::Int one = snk_h_unpacked20_4.unchecked(0);  SNK_KEEP(one);
-    snakehead::Int two = snk_h_unpacked20_4.unchecked(1);  SNK_KEEP(two);
-    snakehead::Int three = snk_h_unpacked20_4.unchecked(2);  SNK_KEEP(three);
-    snakehead::print(snakehead::own::add<1>(one + two, three));  SNK_CHECK_GC(21);
+    Int one = unpacked20_4.unchecked(0);  SNK_KEEP(one);
+    Int two = unpacked20_4.unchecked(1);  SNK_KEEP(two);
+    Int three = unpacked20_4.unchecked(2);  SNK_KEEP(three);
+    py::print(py::own::add<1>(one + two, three));  SNK_CHECK_GC(21);
     // L22: a, b = b, a
-    std::pair<snakehead::str, snakehead::str> values_1 =
-            std::pair<snakehead::str, snakehead::str>{b, a};  SNK_KEEP(values_1);
+    std::pair<str, str> values_1 = std::pair<str, str>{b, a};  SNK_KEEP(values_1);
     a = values_1.first;  SNK_KEEP(a);
     b = values_1.second;  SNK_KEEP(b);
-    snakehead::print(a, b);  SNK_KEEP(a, b); SNK_CHECK_GC(23);
+    py::print(a, b);  SNK_KEEP(a, b); SNK_CHECK_GC(23);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::list<snakehead::str>>{
-                snakehead::list<snakehead::str>{"a", "b"},
-                snakehead::list<snakehead::str>{"c", "d"}};  SNK_KEEP(snk_held_1);
-        for (snakehead::list<snakehead::str> snk_h_item24_8 : snk_held_1) {
-                    SNK_KEEP(snk_h_item24_8); SNK_GC_POLL(24);
-            snakehead::list<snakehead::str> snk_h_unpacked24_8 = snk_h_item24_8;
-                    SNK_KEEP(snk_h_unpacked24_8);
-            if (snakehead::len(snk_h_unpacked24_8) < 2) {
+        auto&& held = list<list<str>>{list<str>{"a", "b"}, list<str>{"c", "d"}};  SNK_KEEP(held);
+        for (list<str> item24_8 : held) {  SNK_KEEP(item24_8); SNK_GC_POLL(24);
+            list<str> unpacked24_8 = item24_8;  SNK_KEEP(unpacked24_8);
+            if (py::len(unpacked24_8) < 2) {
                 // L24: for left, right in [["a", "b"], ["c", "d"]]:
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                        snakehead::box(snakehead::format(
-                        "not enough values to unpack (expected 2, got ",
-                        snakehead::len(snk_h_unpacked24_8), ")"))), 24);
+                SNK_RAISE(py::exception_with<ValueError>(
+                        py::box(py::format("not enough values to unpack (expected 2, got ",
+                        py::len(unpacked24_8), ")"))), 24);
             }
-            if (snakehead::len(snk_h_unpacked24_8) > 2) {
+            if (py::len(unpacked24_8) > 2) {
                 // L24: for left, right in [["a", "b"], ["c", "d"]]:
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                        snakehead::box(snakehead::format(
-                        "too many values to unpack (expected 2, got ",
-                        snakehead::len(snk_h_unpacked24_8), ")"))), 24);
+                SNK_RAISE(py::exception_with<ValueError>(
+                        py::box(py::format("too many values to unpack (expected 2, got ",
+                        py::len(unpacked24_8), ")"))), 24);
             }
-            snakehead::str left = snk_h_unpacked24_8.unchecked(0);  SNK_KEEP(left);
-            snakehead::str right = snk_h_unpacked24_8.unchecked(1);
-                    SNK_KEEP(right); SNK_DROP(snk_h_unpacked24_8);
-            snakehead::print(left + right);  SNK_DROP(left, right); SNK_CHECK(25);
+            str left = unpacked24_8.unchecked(0);  SNK_KEEP(left);
+            str right = unpacked24_8.unchecked(1);  SNK_KEEP(right); SNK_DROP(unpacked24_8);
+            py::print(left + right);  SNK_DROP(left, right); SNK_CHECK(25);
         }
     }
     // L26: print([x + y for x, y in [pair("1=2"), pair("3=4")]])
-    snakehead::list<snakehead::str> snk_h_comp_26_10;  SNK_KEEP(snk_h_comp_26_10);
+    list<str> comp_2;  SNK_KEEP(comp_2);
     // L26: [x + y for x, y in [pair("1=2"), pair("3=4")]])
-    snakehead::tuple_of<snakehead::str> pair_1 = ::snk::unpack_list::pair("1=2");
-            SNK_KEEP(pair_1); SNK_CHECK(26);
-    snakehead::tuple_of<snakehead::str> pair_2 = ::snk::unpack_list::pair("3=4");
-            SNK_KEEP(pair_2); SNK_CHECK(26);
+    tuple_of<str> pair_1 = unpack_list::pair("1=2");  SNK_KEEP(pair_1); SNK_CHECK(26);
+    tuple_of<str> pair_2 = unpack_list::pair("3=4");  SNK_KEEP(pair_2); SNK_CHECK(26);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::tuple_of<snakehead::str>>{pair_1, pair_2};
-                SNK_KEEP(snk_held_2);
-        for (snakehead::tuple_of<snakehead::str> snk_h_item26_21_26_10 : snk_held_2) {
-                    SNK_KEEP(snk_h_item26_21_26_10); SNK_GC_POLL(26);
-            snakehead::tuple_of<snakehead::str> snk_h_unpacked26_21_26_10 = snk_h_item26_21_26_10;
-                    SNK_KEEP(snk_h_unpacked26_21_26_10);
-            if (snakehead::len(snk_h_unpacked26_21_26_10) < 2) {
+        auto&& held_2 = list<tuple_of<str>>{pair_1, pair_2};  SNK_KEEP(held_2);
+        for (tuple_of<str> item26_21 : held_2) {  SNK_KEEP(item26_21); SNK_GC_POLL(26);
+            tuple_of<str> unpacked26_21 = item26_21;  SNK_KEEP(unpacked26_21);
+            if (py::len(unpacked26_21) < 2) {
                 // L26: [x + y for x, y in [pair("1=2"), pair("3=4")]])
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                        snakehead::box(snakehead::format(
-                        "not enough values to unpack (expected 2, got ",
-                        snakehead::len(snk_h_unpacked26_21_26_10), ")"))), 26);
+                SNK_RAISE(py::exception_with<ValueError>(
+                        py::box(py::format("not enough values to unpack (expected 2, got ",
+                        py::len(unpacked26_21), ")"))), 26);
             }
-            if (snakehead::len(snk_h_unpacked26_21_26_10) > 2) {
+            if (py::len(unpacked26_21) > 2) {
                 // L26: [x + y for x, y in [pair("1=2"), pair("3=4")]])
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                        snakehead::box(snakehead::format(
-                        "too many values to unpack (expected 2, got ",
-                        snakehead::len(snk_h_unpacked26_21_26_10), ")"))), 26);
+                SNK_RAISE(py::exception_with<ValueError>(
+                        py::box(py::format("too many values to unpack (expected 2, got ",
+                        py::len(unpacked26_21), ")"))), 26);
             }
-            snakehead::str snk_h_v_x_26_10 = snk_h_unpacked26_21_26_10[0];
-                    SNK_KEEP(snk_h_v_x_26_10);
-            snakehead::str snk_h_v_y_26_10 = snk_h_unpacked26_21_26_10[1];
-                    SNK_KEEP(snk_h_v_y_26_10); SNK_DROP(snk_h_unpacked26_21_26_10);
-            snk_h_comp_26_10.append(snk_h_v_x_26_10 + snk_h_v_y_26_10);
-                    SNK_DROP(snk_h_v_x_26_10, snk_h_v_y_26_10);
+            str x_2 = unpacked26_21[0];  SNK_KEEP(x_2);
+            str y_2 = unpacked26_21[1];  SNK_KEEP(y_2); SNK_DROP(unpacked26_21);
+            comp_2.append(x_2 + y_2);  SNK_DROP(x_2, y_2);
         }
     }
-    snakehead::print(snk_h_comp_26_10);  SNK_KEEP(snk_h_comp_26_10); SNK_CHECK_GC(26);
+    py::print(comp_2);  SNK_KEEP(comp_2); SNK_CHECK_GC(26);
     // L27: print({name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
-    snakehead::dict<snakehead::str, snakehead::str> snk_h_comp_27_10;  SNK_KEEP(snk_h_comp_27_10);
+    dict<str, str> comp_3;  SNK_KEEP(comp_3);
     // L27: {name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
-    snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_27_42;  SNK_KEEP(snk_h_comp_27_42);
+    list<list<str>> comp_4;  SNK_KEEP(comp_4);
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::str>{"p:1", "q:2"};  SNK_KEEP(snk_held_3);
-        for (snakehead::str snk_h_v_line_27_42 : snk_held_3) {
-                    SNK_KEEP(snk_h_v_line_27_42); SNK_GC_POLL(27);
+        auto&& held_3 = list<str>{"p:1", "q:2"};  SNK_KEEP(held_3);
+        for (str line : held_3) {  SNK_KEEP(line); SNK_GC_POLL(27);
             // L27: [line.split(":") for line in ["p:1", "q:2"]]})
-            snakehead::list<snakehead::str> tmp_1 = snk_h_v_line_27_42.split(":");  SNK_CHECK(27);
-            snk_h_comp_27_42.append(tmp_1);
+            list<str> tmp_1 = line.split(":");  SNK_CHECK(27);
+            comp_4.append(tmp_1);
         }
     }
-    for (snakehead::list<snakehead::str> snk_h_item27_27_27_10 : snk_h_comp_27_42) {
-                SNK_KEEP(snk_h_item27_27_27_10); SNK_GC_POLL(27);
-        snakehead::list<snakehead::str> snk_h_unpacked27_27_27_10 = snk_h_item27_27_27_10;
-                SNK_KEEP(snk_h_unpacked27_27_27_10);
-        if (snakehead::len(snk_h_unpacked27_27_27_10) < 2) {
+    for (list<str> item27_27 : comp_4) {  SNK_KEEP(item27_27); SNK_GC_POLL(27);
+        list<str> unpacked27_27 = item27_27;  SNK_KEEP(unpacked27_27);
+        if (py::len(unpacked27_27) < 2) {
             // L27: {name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::format(
-                    "not enough values to unpack (expected 2, got ",
-                    snakehead::len(snk_h_unpacked27_27_27_10), ")"))), 27);
+            SNK_RAISE(py::exception_with<ValueError>(
+                    py::box(py::format("not enough values to unpack (expected 2, got ",
+                    py::len(unpacked27_27), ")"))), 27);
         }
-        if (snakehead::len(snk_h_unpacked27_27_27_10) > 2) {
+        if (py::len(unpacked27_27) > 2) {
             // L27: {name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::format("too many values to unpack (expected 2, got ",
-                    snakehead::len(snk_h_unpacked27_27_27_10), ")"))), 27);
+            SNK_RAISE(py::exception_with<ValueError>(
+                    py::box(py::format("too many values to unpack (expected 2, got ",
+                    py::len(unpacked27_27), ")"))), 27);
         }
-        snakehead::str snk_h_v_name_27_10 = snk_h_unpacked27_27_27_10.unchecked(0);
-        snakehead::str snk_h_v_value_27_10 = snk_h_unpacked27_27_27_10.unchecked(1);
-                SNK_DROP(snk_h_unpacked27_27_27_10);
-        snk_h_comp_27_10.set(snk_h_v_name_27_10, snk_h_v_value_27_10);
+        str name = unpacked27_27.unchecked(0);
+        str value = unpacked27_27.unchecked(1);  SNK_DROP(unpacked27_27);
+        comp_3.set(name, value);
     }
-    snakehead::print(snk_h_comp_27_10);  SNK_KEEP(snk_h_comp_27_10); SNK_CHECK_GC(27);
-    auto snk_held_4 = std::pair<snakehead::str, snakehead::list<snakehead::str>>{"head",
-            snakehead::list<snakehead::str>{"t1", "t2"}};  SNK_KEEP(snk_held_4);
-    auto& [snk_h_unpacked28_4_0, snk_h_unpacked28_7_1] = snk_held_4;
-    snakehead::str x = snk_h_unpacked28_4_0;  SNK_KEEP(x);
-    snakehead::list<snakehead::str> snk_h_unpacked28_8 = snk_h_unpacked28_7_1;
-            SNK_KEEP(snk_h_unpacked28_8);
-    if (snakehead::len(snk_h_unpacked28_8) < 2) {
+    py::print(comp_3);  SNK_KEEP(comp_3); SNK_CHECK_GC(27);
+    auto held_4 = std::pair<str, list<str>>{"head", list<str>{"t1", "t2"}};  SNK_KEEP(held_4);
+    auto& [unpacked28, unpacked28_2] = held_4;
+    str x = unpacked28;  SNK_KEEP(x);
+    list<str> unpacked28_8 = unpacked28_2;  SNK_KEEP(unpacked28_8);
+    if (py::len(unpacked28_8) < 2) {
         // L28: x, (y, z) = "head", ["t1", "t2"]
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ",
-                snakehead::len(snk_h_unpacked28_8), ")"))), 28);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("not enough values to unpack (expected 2, got ",
+                py::len(unpacked28_8), ")"))), 28);
     }
-    if (snakehead::len(snk_h_unpacked28_8) > 2) {
+    if (py::len(unpacked28_8) > 2) {
         // L28: x, (y, z) = "head", ["t1", "t2"]
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("too many values to unpack (expected 2, got ",
-                snakehead::len(snk_h_unpacked28_8), ")"))), 28);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("too many values to unpack (expected 2, got ",
+                py::len(unpacked28_8), ")"))), 28);
     }
-    snakehead::str y = snk_h_unpacked28_8.unchecked(0);  SNK_KEEP(y);
-    snakehead::str z = snk_h_unpacked28_8.unchecked(1);  SNK_KEEP(z);
-    snakehead::print(x, y, z);  SNK_KEEP(x, y, z); SNK_CHECK_GC(29);
+    str y = unpacked28_8.unchecked(0);  SNK_KEEP(y);
+    str z = unpacked28_8.unchecked(1);  SNK_KEEP(z);
+    py::print(x, y, z);  SNK_KEEP(x, y, z); SNK_CHECK_GC(29);
     {
-        auto&& snk_held_5 = snakehead::list<snakehead::str>{"1", "1,2", "1,2,3"};
-                SNK_KEEP(snk_held_5);
-        for (snakehead::str text : snk_held_5) {  SNK_KEEP(text); SNK_GC_POLL(30);
-            snakehead::str i;  SNK_KEEP(i);
-            snakehead::str j;  SNK_KEEP(j);
+        auto&& held_5 = list<str>{"1", "1,2", "1,2,3"};  SNK_KEEP(held_5);
+        for (str text : held_5) {  SNK_KEEP(text); SNK_GC_POLL(30);
+            str i;  SNK_KEEP(i);
+            str j;  SNK_KEEP(j);
             SNK_TRY {
-                snakehead::list<snakehead::str> snk_h_unpacked32_12 = text.split(",");
-                        SNK_KEEP(snk_h_unpacked32_12); SNK_CHECK(32);
-                if (snakehead::len(snk_h_unpacked32_12) < 2) {
+                list<str> unpacked32_12 = text.split(",");  SNK_KEEP(unpacked32_12); SNK_CHECK(32);
+                if (py::len(unpacked32_12) < 2) {
                     // L32: i, j = text.split(",")
-                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                            snakehead::box(snakehead::format(
-                            "not enough values to unpack (expected 2, got ",
-                            snakehead::len(snk_h_unpacked32_12), ")"))), 32);
+                    SNK_RAISE(py::exception_with<ValueError>(
+                            py::box(py::format("not enough values to unpack (expected 2, got ",
+                            py::len(unpacked32_12), ")"))), 32);
                 }
-                if (snakehead::len(snk_h_unpacked32_12) > 2) {
+                if (py::len(unpacked32_12) > 2) {
                     // L32: i, j = text.split(",")
-                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                            snakehead::box(snakehead::format(
-                            "too many values to unpack (expected 2, got ",
-                            snakehead::len(snk_h_unpacked32_12), ")"))), 32);
+                    SNK_RAISE(py::exception_with<ValueError>(
+                            py::box(py::format("too many values to unpack (expected 2, got ",
+                            py::len(unpacked32_12), ")"))), 32);
                 }
-                i = snk_h_unpacked32_12.unchecked(0);  SNK_KEEP(i);
-                j = snk_h_unpacked32_12.unchecked(1);  SNK_KEEP(j); SNK_DROP(snk_h_unpacked32_12);
-                snakehead::print(i, j);  SNK_KEEP(i, j); SNK_CHECK(33);
-            } SNK_EXCEPT(snakehead::ValueError, e) {
+                i = unpacked32_12.unchecked(0);  SNK_KEEP(i);
+                j = unpacked32_12.unchecked(1);  SNK_KEEP(j); SNK_DROP(unpacked32_12);
+                py::print(i, j);  SNK_KEEP(i, j); SNK_CHECK(33);
+            } SNK_EXCEPT(ValueError, e) {
                 // L35: print(e)
-                snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_CHECK(35);
-                snakehead::print(tmp_2);  SNK_CHECK(35);
+                str tmp_2 = py::exception_str(e);  SNK_CHECK(35);
+                py::print(tmp_2);  SNK_CHECK(35);
             } SNK_END_TRY
             SNK_TRY {
                 // L37: i, j = tuple(text.split(","))
-                snakehead::list<snakehead::str> tmp_3 = text.split(",");
-                        SNK_KEEP(tmp_3); SNK_CHECK(37);
-                snakehead::tuple_of<snakehead::str> snk_h_unpacked37_12 =
-                        snakehead::to_tuple(tmp_3);  SNK_KEEP(snk_h_unpacked37_12, tmp_3);
-                if (snakehead::len(snk_h_unpacked37_12) < 2) {
+                list<str> tmp_3 = text.split(",");  SNK_KEEP(tmp_3); SNK_CHECK(37);
+                tuple_of<str> unpacked37_12 = py::to_tuple(tmp_3);  SNK_KEEP(unpacked37_12, tmp_3);
+                if (py::len(unpacked37_12) < 2) {
                     // L37: i, j = tuple(text.split(","))
-                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                            snakehead::box(snakehead::format(
-                            "not enough values to unpack (expected 2, got ",
-                            snakehead::len(snk_h_unpacked37_12), ")"))), 37);
+                    SNK_RAISE(py::exception_with<ValueError>(
+                            py::box(py::format("not enough values to unpack (expected 2, got ",
+                            py::len(unpacked37_12), ")"))), 37);
                 }
-                if (snakehead::len(snk_h_unpacked37_12) > 2) {
+                if (py::len(unpacked37_12) > 2) {
                     // L37: i, j = tuple(text.split(","))
-                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                            snakehead::box(snakehead::format(
-                            "too many values to unpack (expected 2, got ",
-                            snakehead::len(snk_h_unpacked37_12), ")"))), 37);
+                    SNK_RAISE(py::exception_with<ValueError>(
+                            py::box(py::format("too many values to unpack (expected 2, got ",
+                            py::len(unpacked37_12), ")"))), 37);
                 }
                         SNK_DROP(tmp_3);
-                i = snk_h_unpacked37_12[0];  SNK_KEEP(i);
-                j = snk_h_unpacked37_12[1];  SNK_KEEP(j); SNK_DROP(snk_h_unpacked37_12);
-                snakehead::print(i, j);  SNK_KEEP(i, j); SNK_CHECK(38);
-            } SNK_EXCEPT(snakehead::ValueError, e) {
+                i = unpacked37_12[0];  SNK_KEEP(i);
+                j = unpacked37_12[1];  SNK_KEEP(j); SNK_DROP(unpacked37_12);
+                py::print(i, j);  SNK_KEEP(i, j); SNK_CHECK(38);
+            } SNK_EXCEPT(ValueError, e) {
                 // L40: print(e)
-                snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_CHECK(40);
-                snakehead::print(tmp_4);  SNK_CHECK(40);
+                str tmp_4 = py::exception_str(e);  SNK_CHECK(40);
+                py::print(tmp_4);  SNK_CHECK(40);
             } SNK_END_GUARD  SNK_DROP(i, j); SNK_PASS();
         }
     }
     SNK_TRY {
         // L42: print([m + n for m, n in [[1, 2], [3]]])
-        snakehead::list<snakehead::Int> snk_h_comp_42_14;  SNK_KEEP(snk_h_comp_42_14);
+        list<Int> comp_5;  SNK_KEEP(comp_5);
         {
-            auto&& snk_held_6 = snakehead::list<snakehead::list<snakehead::Int>>{
-                    snakehead::list<snakehead::Int>{1, 2}, snakehead::list<snakehead::Int>{3}};
-                    SNK_KEEP(snk_held_6);
-            for (snakehead::list<snakehead::Int> snk_h_item42_25_42_14 : snk_held_6) {
-                        SNK_KEEP(snk_h_item42_25_42_14); SNK_GC_POLL(42);
-                snakehead::list<snakehead::Int> snk_h_unpacked42_25_42_14 = snk_h_item42_25_42_14;
-                        SNK_KEEP(snk_h_unpacked42_25_42_14);
-                if (snakehead::len(snk_h_unpacked42_25_42_14) < 2) {
+            auto&& held_6 = list<list<Int>>{list<Int>{1, 2}, list<Int>{3}};  SNK_KEEP(held_6);
+            for (list<Int> item42_25 : held_6) {  SNK_KEEP(item42_25); SNK_GC_POLL(42);
+                list<Int> unpacked42_25 = item42_25;  SNK_KEEP(unpacked42_25);
+                if (py::len(unpacked42_25) < 2) {
                     // L42: [m + n for m, n in [[1, 2], [3]]])
-                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                            snakehead::box(snakehead::format(
-                            "not enough values to unpack (expected 2, got ",
-                            snakehead::len(snk_h_unpacked42_25_42_14), ")"))), 42);
+                    SNK_RAISE(py::exception_with<ValueError>(
+                            py::box(py::format("not enough values to unpack (expected 2, got ",
+                            py::len(unpacked42_25), ")"))), 42);
                 }
-                if (snakehead::len(snk_h_unpacked42_25_42_14) > 2) {
+                if (py::len(unpacked42_25) > 2) {
                     // L42: [m + n for m, n in [[1, 2], [3]]])
-                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                            snakehead::box(snakehead::format(
-                            "too many values to unpack (expected 2, got ",
-                            snakehead::len(snk_h_unpacked42_25_42_14), ")"))), 42);
+                    SNK_RAISE(py::exception_with<ValueError>(
+                            py::box(py::format("too many values to unpack (expected 2, got ",
+                            py::len(unpacked42_25), ")"))), 42);
                 }
-                snakehead::Int snk_h_v_m_42_14 = snk_h_unpacked42_25_42_14.unchecked(0);
-                snakehead::Int snk_h_v_n_42_14 = snk_h_unpacked42_25_42_14.unchecked(1);
-                        SNK_DROP(snk_h_unpacked42_25_42_14);
-                snk_h_comp_42_14.append(snk_h_v_m_42_14 + snk_h_v_n_42_14);
+                Int m = unpacked42_25.unchecked(0);
+                Int n_2 = unpacked42_25.unchecked(1);  SNK_DROP(unpacked42_25);
+                comp_5.append(m + n_2);
             }
         }
-        snakehead::print(snk_h_comp_42_14);
-                SNK_KEEP(snk_h_comp_42_14); SNK_DROP(snk_h_comp_42_14); SNK_CHECK_GC(42);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        py::print(comp_5);  SNK_KEEP(comp_5); SNK_DROP(comp_5); SNK_CHECK_GC(42);
+    } SNK_EXCEPT(ValueError, e) {
         // L44: print(e)
-        snakehead::str tmp_5 = snakehead::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(44);
-        snakehead::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(44);
+        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(44);
+        py::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(44);
     } SNK_END_TRY
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Point::trace_fields(snakehead::Tracer& t) const
+void Point::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
 }
 
 SNK_CLASS_TABLES(Point, "Point", "__main__");

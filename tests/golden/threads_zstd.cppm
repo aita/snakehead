@@ -15,29 +15,33 @@ import snakehead;
 import _zstd;
 import threading;
 
+namespace snk::threads_zstd {
+
+namespace py = snakehead;
+using py::Int, py::bytes, py::list;
+
+}  // namespace snk::threads_zstd
+
 export namespace snk::threads_zstd {
 
-inline constexpr const char* snk_file_ = "threads_zstd.py";
-
-inline snakehead::list<snakehead::bytes> DATA =
-        snakehead::list<snakehead::bytes>::of_object(nullptr);
-inline snakehead::list<bool> found = snakehead::list<bool>::of_object(nullptr);
+inline list<bytes> DATA = list<bytes>::of_object(nullptr);
+inline list<bool> found = list<bool>::of_object(nullptr);
 inline ::snk::threading::Lock* lock{};
 
 // L12: def work(i: int, dictionary: zstd.ZstdDict, shared: zstd.ZstdCompressor, frames:
 //         list[bytes]) -> None:
-void work(snakehead::Int i, ::snk::_zstd::ZstdDict* dictionary,
-        ::snk::_zstd::ZstdCompressor* shared, snakehead::list<snakehead::bytes> frames);
+void work(Int i, ::snk::_zstd::ZstdDict* dictionary, ::snk::_zstd::ZstdCompressor* shared,
+        list<bytes> frames);
 
 // L23: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, DATA);
-    snakehead::trace(snk_h_tracer, found);
-    snakehead::trace(snk_h_tracer, lock);
+    py::trace(tracer, DATA);
+    py::trace(tracer, found);
+    py::trace(tracer, lock);
 }
 
 // threads_zstd.py's top, which the initialisation runs.

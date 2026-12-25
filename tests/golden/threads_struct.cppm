@@ -16,33 +16,37 @@ import snakehead;
 import struct_;
 import threading;
 
+namespace snk::threads_struct {
+
+namespace py = snakehead;
+using py::Int, py::bytearray, py::list;
+
+}  // namespace snk::threads_struct
+
 export namespace snk::threads_struct {
 
-inline constexpr const char* snk_file_ = "threads_struct.py";
-
 inline ::snk::struct_::Struct* REC{};
-inline snakehead::Int ROUNDS{};
+inline Int ROUNDS{};
 
 // L11: def reader(buf: bytearray, bad: list[int], lock: threading.Lock) -> None:
-void reader(snakehead::bytearray buf, snakehead::list<snakehead::Int> bad,
-        ::snk::threading::Lock* lock);
+void reader(bytearray buf, list<Int> bad, ::snk::threading::Lock* lock);
 
 // L22: def resizer(buf: bytearray) -> None:
-void resizer(snakehead::bytearray buf);
+void resizer(bytearray buf);
 
 // L28: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ROUNDS);
+    py::trace(tracer, ROUNDS);
 }
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, REC);
+    py::trace(tracer, REC);
 }
 
 // threads_struct.py's top, which the initialisation runs.

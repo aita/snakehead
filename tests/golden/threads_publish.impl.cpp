@@ -20,71 +20,69 @@ import threading;
 
 namespace snk::threads_publish {
 
+constexpr const char* snk_file_ = "threads_publish.py";
+
 // L8: def __init__(self) -> None:
 SNK_SMALL void Box::init_()
 {
     SNK_DEF("__init__", 8, void);
 
-    snakehead::store(this, n, 0);
-    snakehead::store(this, s, snakehead::stored<snakehead::str>(this, ""));  SNK_ROOTS(this);
-    snakehead::store(this, xs, snakehead::stored<snakehead::list<snakehead::str>>(this,
-            snakehead::list<snakehead::str>()));  SNK_GC();
+    py::store(this, this->n, 0);
+    py::store(this, this->s, py::stored<str>(this, ""));  SNK_ROOTS(this);
+    py::store(this, this->xs, py::stored<list<str>>(this, list<str>()));  SNK_GC();
 }
 
 // L17: def churn(n: int) -> int:
-snakehead::Int churn(snakehead::Int n)
+Int churn(Int n)
 {
-    SNK_DEF("churn", 17, snakehead::Int);
+    SNK_DEF("churn", 17, Int);
 
-    snakehead::Int total = 0;
+    Int total = 0;
     // L19: for i in range(n):
     //          xs = [str(i), str(i + 1), str(i + 2)]
     //          total += len(xs[1]) + ((1 << 90) + i) % 3
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = n;
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(total, i_from_1, i_to_1, (snakehead::RangeLoop<true>) i_range_1,
-                    (snakehead::Int) i_big_1, (snakehead::str) tmp_1, (snakehead::str) tmp_2);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_ROOTS(total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (str) tmp_1, (str) tmp_2);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
             // L20: xs = [str(i), str(i + 1), str(i + 2)]
-            snakehead::str tmp_1 = snakehead::to_str(i_big_1);
-                    SNK_KEEP(tmp_1, i_big_1); SNK_CHECK(20);
-            snakehead::str tmp_2 = snakehead::to_str(i_big_1 + 1);  SNK_KEEP(tmp_2); SNK_CHECK(20);
-            snakehead::str tmp_3 = snakehead::to_str(i_big_1 + 2);  SNK_CHECK(20);
-            snakehead::list<snakehead::str> xs{tmp_1, tmp_2, tmp_3};  SNK_DROP(tmp_1, tmp_2);
-            total = snakehead::own::add<1>(total,
-                    snakehead::Int(snakehead::len(xs.unchecked(1)).value() +
-                    snakehead::own::mod<1>(
+            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1, i_big_1); SNK_CHECK(20);
+            str tmp_2 = py::to_str(i_big_1 + 1);  SNK_KEEP(tmp_2); SNK_CHECK(20);
+            str tmp_3 = py::to_str(i_big_1 + 2);  SNK_CHECK(20);
+            list<str> xs{tmp_1, tmp_2, tmp_3};  SNK_DROP(tmp_1, tmp_2);
+            total = py::own::add<1>(total,
+                    Int(py::len(xs.unchecked(1)).value() +
+                    py::own::mod<1>(
                     (
-                    []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
-                    &snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}};
-                    return snakehead::bigint::constant_int(k); }()) + i_big_1,
-                    snakehead::Int(3)).value()));  SNK_KEEP(total);
+                    []() noexcept { static constexpr py::bigint::Constant<4> k{
+                    &py::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}};
+                    return py::bigint::constant_int(k); }()) + i_big_1, Int(3)).value()));
+                    SNK_KEEP(total);
         }
                 SNK_GC();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(19);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                snakehead::list<snakehead::str> xs{snakehead::to_str(snakehead::Int(i)),
-                        snakehead::to_str(snakehead::Int(i) + 1),
-                        snakehead::to_str(snakehead::Int(i) + 2)};
-                total = snakehead::own::add<1>(total,
-                        snakehead::Int(snakehead::len(xs.unchecked(1)).value() +
-                        snakehead::own::mod<1>(
+                list<str> xs{py::to_str(Int(i)), py::to_str(Int(i) + 1), py::to_str(Int(i) + 2)};
+                total = py::own::add<1>(total,
+                        Int(py::len(xs.unchecked(1)).value() +
+                        py::own::mod<1>(
                         (
-                        []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
-                        &snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}};
-                        return snakehead::bigint::constant_int(k); }()) + i,
-                        snakehead::Int(3)).value()));  SNK_KEEP(total);
+                        []() noexcept { static constexpr py::bigint::Constant<4> k{
+                        &py::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}};
+                        return py::bigint::constant_int(k); }()) + i, Int(3)).value()));
+                        SNK_KEEP(total);
             }
         }
     }
@@ -92,41 +90,40 @@ snakehead::Int churn(snakehead::Int n)
 }
 
 // L25: def main(number: str, text: str) -> None:
-void main(snakehead::str number, snakehead::str text)
+void main(str number, str text)
 {
     SNK_DEF("main", 25, void);
 
     std::int64_t bad = 0;
-    snakehead::Int total = 0;  SNK_ROOTS(number, text, total);
+    Int total = 0;  SNK_ROOTS(number, text, total);
     for (std::int64_t i = 0; i < 60; ) {  SNK_GC_POLL(28);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 60, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 60, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            snakehead::reflect::setattr(snakehead::load_own_global(::snk::threads_publish::BOX),
-                    number,
-                    snakehead::box(
+            py::reflect::setattr(py::load_own_global(threads_publish::BOX), number,
+                    py::box(
                     (
-                    []() noexcept { static constexpr snakehead::bigint::Constant<7> k{
-                    &snakehead::bigint::Big::gc_type, 7, 7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
-                    return snakehead::bigint::constant_int(k); }()) + snakehead::small(i)));
+                    []() noexcept { static constexpr py::bigint::Constant<7> k{
+                    &py::bigint::Big::gc_type, 7, 7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
+                    return py::bigint::constant_int(k); }()) + py::small(i)));
                     SNK_KEEP(number); SNK_CHECK(29);
-            snakehead::reflect::setattr(snakehead::load_own_global(::snk::threads_publish::BOX),
-                    text, snakehead::box(snakehead::format("text-", i)));
-                    SNK_KEEP(text); SNK_CHECK(30);
+            py::reflect::setattr(py::load_own_global(threads_publish::BOX), text,
+                    py::box(py::format("text-", i)));  SNK_KEEP(text); SNK_CHECK(30);
             // L31: total += churn(400)
-            snakehead::Int churn_1 = ::snk::threads_publish::churn(400);  SNK_CHECK(31);
-            total = snakehead::own::add<1>(total, churn_1);  SNK_KEEP(total);
-            if (snakehead::load(snakehead::load_own_global(::snk::threads_publish::BOX)->n) != (
-                    []() noexcept { static constexpr snakehead::bigint::Constant<7> k{
-                    &snakehead::bigint::Big::gc_type, 7, 7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
-                    return snakehead::bigint::constant_int(k); }()) + snakehead::small(i) ||
-                    snakehead::load(snakehead::load_own_global(
-                    ::snk::threads_publish::BOX)->s) != snakehead::format("text-", i)) {
+            Int churn_1 = threads_publish::churn(400);  SNK_CHECK(31);
+            total = py::own::add<1>(total, churn_1);  SNK_KEEP(total);
+            if (py::load(py::load_own_global(threads_publish::BOX)->n) !=
+                    (
+                    []() noexcept { static constexpr py::bigint::Constant<7> k{
+                    &py::bigint::Big::gc_type, 7, 7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
+                    return py::bigint::constant_int(k); }()) + py::small(i) ||
+                    py::load(py::load_own_global(threads_publish::BOX)->s) !=
+                    py::format("text-", i)) {
                 bad += 1;
             }
         }
     }
             SNK_DROP(number, text);
-    snakehead::print(bad, total > 0, snakehead::threading::get_ident() > 0);  SNK_GC();
+    py::print(bad, total > 0, py::threading::get_ident() > 0);  SNK_GC();
 }
 
 // threads_publish.py's top, which the initialisation runs.
@@ -137,28 +134,28 @@ void snk_h_top()
     ::snk::threading::snk_h_init();  SNK_GC();
 
     // L14: BOX = Box()
-    Box* box_1 = snakehead::init_rooted(snakehead::make<Box>());  SNK_KEEP(box_1); SNK_CHECK_GC(14);
-    snakehead::store_global(::snk::threads_publish::BOX, snakehead::stored_own_global<Box*>(box_1));
+    Box* box_1 = py::init_rooted(py::make<Box>());  SNK_KEEP(box_1); SNK_CHECK_GC(14);
+    py::store_global(threads_publish::BOX, py::stored_own_global<Box*>(box_1));
             SNK_DROP(box_1); SNK_CHECK(14);
 
-    ::snk::threads_publish::main("n", "s");  SNK_CHECK(37);
+    threads_publish::main("n", "s");  SNK_CHECK(37);
 }
 
 // The module's initialisation (threads_publish.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L4: import threading class Box:
@@ -166,23 +163,23 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_publish::snk_h_init();  SNK_CHECK(4);
+    threads_publish::snk_h_init();  SNK_CHECK(4);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Box::trace_fields(snakehead::Tracer& t) const
+void Box::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->s);
-    snakehead::trace(t, this->xs);
+    py::trace(t, this->n);
+    py::trace(t, this->s);
+    py::trace(t, this->xs);
 }
 
-const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
+const py::GcType Box::gc_type{sizeof(Box), &py::trace_object<Box>, nullptr, false, 0,
         &Box::descriptor};
-const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-        snakehead::type_id("__main__", "Box"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Box>, 0, nullptr, &Box_table_};
+const py::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
+        py::type_id("__main__", "Box"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Box>, 0, nullptr,
+        &Box_table_};
 
 }  // namespace snk::threads_publish

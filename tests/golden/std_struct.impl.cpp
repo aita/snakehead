@@ -15,120 +15,105 @@ import struct_;
 
 namespace snk::std_struct {
 
+using py::Int, py::bytes, py::list;
+
+constexpr const char* snk_file_ = "std_struct.py";
+
 // std_struct.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
     ::snk::struct_::snk_h_init();
-            SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_7, (snakehead::str) prefix_item_1,
-                    (snakehead::str) snk_u, (snakehead::list<snakehead::Int>) snk_h_comp_8_24,
-                    (snakehead::str) codes_1, (snakehead::shadow::ErasedWide) snk_held_8,
-                    (snakehead::str) snk_h_v_c_8_24, (snakehead::str) prefix_4,
-                    (snakehead::list<snakehead::Int>) snk_h_comp_9_10, (snakehead::str) codes_2,
-                    (snakehead::shadow::ErasedWide) snk_held_9, (snakehead::str) snk_h_v_c_9_10,
-                    (snakehead::str) prefix_5, (snakehead::list<snakehead::Int>) snk_h_comp_10_10,
-                    (snakehead::str) codes_3, (snakehead::shadow::ErasedWide) snk_held_10,
-                    (snakehead::str) snk_h_v_c_10_10, (snakehead::str) prefix_6,
-                    (snakehead::shadow::ErasedWide) snk_held_11, (snakehead::str) f_item_1,
-                    (snakehead::str) snk_u_1, (snakehead::str) f_2,
-                    (snakehead::shadow::ErasedWide) snk_held_12, (snakehead::str) f_item_2,
-                    (snakehead::str) f_3, (::snk::struct_::Struct*) struct_1);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (str) prefix_item_1, (str) snk_u,
+                    (list<Int>) comp, (str) codes_1, (py::shadow::ErasedWide) held_2, (str) c,
+                    (str) prefix_4, (list<Int>) comp_2, (str) codes_2,
+                    (py::shadow::ErasedWide) held_3, (str) c_2, (str) prefix_5, (list<Int>) comp_3,
+                    (str) codes_3, (py::shadow::ErasedWide) held_4, (str) c_3, (str) prefix_6,
+                    (py::shadow::ErasedWide) held_5, (str) f_item_1, (str) snk_u_1, (str) f_2,
+                    (py::shadow::ErasedWide) held_6, (str) f_item_2, (str) f_3,
+                    (::snk::struct_::Struct*) struct_1);
 
     {
-        auto&& snk_held_7 = snakehead::list<snakehead::str>{"", "@", "=", "<", ">", "!"};
-                SNK_KEEP(snk_held_7);
+        auto&& held = list<str>{"", "@", "=", "<", ">", "!"};  SNK_KEEP(held);
 
-        for (snakehead::str prefix_item_1 : snk_held_7) {  SNK_KEEP(prefix_item_1); SNK_GC();
-            ::snk::std_struct::prefix = prefix_item_1;  SNK_POLL(4);
+        for (str prefix_item_1 : held) {  SNK_KEEP(prefix_item_1); SNK_GC();
+            std_struct::prefix = prefix_item_1;  SNK_POLL(4);
 
 
-            ::snk::std_struct::snk_h_set_prefix = true;
-            ::snk::std_struct::codes = snakehead::stored_global<snakehead::str>(
-                    "xcbB?hHiIlLqQefdsp");
-            ::snk::std_struct::snk_h_set_codes = true;
+            std_struct::snk_h_set_prefix = true;
+            std_struct::codes = py::stored_global<str>("xcbB?hHiIlLqQefdsp");
+            std_struct::snk_h_set_codes = true;
             // L6: if prefix == "" or prefix == "@":
             //         codes += "nNP"
-            snakehead::str prefix_1 = ::snk::std_struct::prefix;
+            str prefix_1 = std_struct::prefix;
             bool or_1 = prefix_1 == "";
             if (!or_1) {
-                snakehead::str prefix_2 = ::snk::std_struct::prefix;
+                str prefix_2 = std_struct::prefix;
                 or_1 = prefix_2 == "@";
             }
             if (or_1) {
-                ::snk::std_struct::codes += "nNP";
-                ::snk::std_struct::codes = snakehead::stored_global<snakehead::str>(
-                        ::snk::std_struct::codes);
+                std_struct::codes += "nNP";
+                std_struct::codes = py::stored_global<str>(std_struct::codes);
             }
             // L8: print(repr(prefix), [struct.calcsize(prefix + c) for c in codes])
-            snakehead::str prefix_3 = ::snk::std_struct::prefix;
-            snakehead::str snk_u = snakehead::repr(prefix_3);  SNK_KEEP(snk_u);
-            snakehead::list<snakehead::Int> snk_h_comp_8_24;  SNK_KEEP(snk_h_comp_8_24);
+            str prefix_3 = std_struct::prefix;
+            str snk_u = py::repr(prefix_3);  SNK_KEEP(snk_u);
+            list<Int> comp;  SNK_KEEP(comp);
             // L8: [struct.calcsize(prefix + c) for c in codes])
-            snakehead::str codes_1 = ::snk::std_struct::codes;  SNK_KEEP(codes_1);
+            str codes_1 = std_struct::codes;  SNK_KEEP(codes_1);
             {
-                auto&& snk_held_8 = codes_1.chars();  SNK_KEEP(snk_held_8);
-                for (snakehead::str snk_h_v_c_8_24 : snk_held_8) {
-                            SNK_KEEP(snk_h_v_c_8_24); SNK_GC_POLL(8);
+                auto&& held_2 = codes_1.chars();  SNK_KEEP(held_2);
+                for (str c : held_2) {  SNK_KEEP(c); SNK_GC_POLL(8);
                     // L8: [struct.calcsize(prefix + c) for c in codes])
-                    snakehead::str prefix_4 = ::snk::std_struct::prefix;  SNK_KEEP(prefix_4);
-                    snakehead::Int calcsize_1 =
-                            ::snk::struct_::calcsize(
-                            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>,
-                            prefix_4 + snk_h_v_c_8_24});  SNK_DROP(prefix_4); SNK_CHECK(8);
-                    snk_h_comp_8_24.append(calcsize_1);
+                    str prefix_4 = std_struct::prefix;  SNK_KEEP(prefix_4);
+                    Int calcsize_1 = ::snk::struct_::calcsize(
+                            std::variant<bytes, str>{std::in_place_index<1>, prefix_4 + c});
+                            SNK_DROP(prefix_4); SNK_CHECK(8);
+                    comp.append(calcsize_1);
                 }
             }
-            snakehead::print(snk_u, snk_h_comp_8_24);
-                    SNK_KEEP(snk_h_comp_8_24, snk_u); SNK_DROP(snk_h_comp_8_24, snk_u);
-                    SNK_CHECK(8);
+            py::print(snk_u, comp);  SNK_KEEP(comp, snk_u); SNK_DROP(comp, snk_u); SNK_CHECK(8);
             // L9: print([struct.calcsize(prefix + "c" + c) for c in codes])
-            snakehead::list<snakehead::Int> snk_h_comp_9_10;  SNK_KEEP(snk_h_comp_9_10);
+            list<Int> comp_2;  SNK_KEEP(comp_2);
             // L9: [struct.calcsize(prefix + "c" + c) for c in codes])
-            snakehead::str codes_2 = ::snk::std_struct::codes;  SNK_KEEP(codes_2);
+            str codes_2 = std_struct::codes;  SNK_KEEP(codes_2);
             {
-                auto&& snk_held_9 = codes_2.chars();  SNK_KEEP(snk_held_9);
-                for (snakehead::str snk_h_v_c_9_10 : snk_held_9) {
-                            SNK_KEEP(snk_h_v_c_9_10); SNK_GC_POLL(9);
+                auto&& held_3 = codes_2.chars();  SNK_KEEP(held_3);
+                for (str c_2 : held_3) {  SNK_KEEP(c_2); SNK_GC_POLL(9);
                     // L9: [struct.calcsize(prefix + "c" + c) for c in codes])
-                    snakehead::str prefix_5 = ::snk::std_struct::prefix;  SNK_KEEP(prefix_5);
-                    snakehead::Int calcsize_2 =
-                            ::snk::struct_::calcsize(
-                            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>,
-                            snakehead::format(prefix_5, "c", snk_h_v_c_9_10)});
-                            SNK_KEEP(prefix_5, snk_h_v_c_9_10); SNK_DROP(prefix_5); SNK_CHECK(9);
-                    snk_h_comp_9_10.append(calcsize_2);
+                    str prefix_5 = std_struct::prefix;  SNK_KEEP(prefix_5);
+                    Int calcsize_2 = ::snk::struct_::calcsize(
+                            std::variant<bytes, str>{std::in_place_index<1>,
+                            py::format(prefix_5, "c", c_2)});
+                            SNK_KEEP(prefix_5, c_2); SNK_DROP(prefix_5); SNK_CHECK(9);
+                    comp_2.append(calcsize_2);
                 }
             }
-            snakehead::print(snk_h_comp_9_10);
-                    SNK_KEEP(snk_h_comp_9_10); SNK_DROP(snk_h_comp_9_10); SNK_CHECK(9);
+            py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK(9);
             // L10: print([struct.calcsize(prefix + "B3" + c + "0" + c) for c in codes])
-            snakehead::list<snakehead::Int> snk_h_comp_10_10;  SNK_KEEP(snk_h_comp_10_10);
+            list<Int> comp_3;  SNK_KEEP(comp_3);
             // L10: [struct.calcsize(prefix + "B3" + c + "0" + c) for c in codes])
-            snakehead::str codes_3 = ::snk::std_struct::codes;  SNK_KEEP(codes_3);
+            str codes_3 = std_struct::codes;  SNK_KEEP(codes_3);
             {
-                auto&& snk_held_10 = codes_3.chars();  SNK_KEEP(snk_held_10);
-                for (snakehead::str snk_h_v_c_10_10 : snk_held_10) {
-                            SNK_KEEP(snk_h_v_c_10_10); SNK_GC_POLL(10);
+                auto&& held_4 = codes_3.chars();  SNK_KEEP(held_4);
+                for (str c_3 : held_4) {  SNK_KEEP(c_3); SNK_GC_POLL(10);
                     // L10: [struct.calcsize(prefix + "B3" + c + "0" + c) for c in codes])
-                    snakehead::str prefix_6 = ::snk::std_struct::prefix;  SNK_KEEP(prefix_6);
-                    snakehead::Int calcsize_3 =
-                            ::snk::struct_::calcsize(
-                            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>,
-                            snakehead::format(prefix_6, "B3", snk_h_v_c_10_10, "0",
-                            snk_h_v_c_10_10)});
-                            SNK_KEEP(prefix_6, snk_h_v_c_10_10); SNK_DROP(prefix_6); SNK_CHECK(10);
-                    snk_h_comp_10_10.append(calcsize_3);
+                    str prefix_6 = std_struct::prefix;  SNK_KEEP(prefix_6);
+                    Int calcsize_3 = ::snk::struct_::calcsize(
+                            std::variant<bytes, str>{std::in_place_index<1>,
+                            py::format(prefix_6, "B3", c_3, "0", c_3)});
+                            SNK_KEEP(prefix_6, c_3); SNK_DROP(prefix_6); SNK_CHECK(10);
+                    comp_3.append(calcsize_3);
                 }
             }
-            snakehead::print(snk_h_comp_10_10);
-                    SNK_KEEP(snk_h_comp_10_10); SNK_DROP(snk_h_comp_10_10); SNK_CHECK(10);
+            py::print(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK(10);
         }
     }
 
     {
-        auto&& snk_held_11 = [] {
-            static constexpr snakehead::TextRow snk_rows_[] = {
+        auto&& held_5 = [] {
+            static constexpr py::TextRow snk_rows_[] = {
                 "",
                 "<",
                 "3h2x5s",
@@ -142,29 +127,28 @@ void snk_h_top()
                 "h ",
                 "<10000000d",
             };
-            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-        }();  SNK_KEEP(snk_held_11);
+            return py::of_rows<list<str>>(snk_rows_);
+        }();  SNK_KEEP(held_5);
 
-        for (snakehead::str f_item_1 : snk_held_11) {  SNK_KEEP(f_item_1); SNK_GC();
-            ::snk::std_struct::f = f_item_1;  SNK_POLL(12);
+        for (str f_item_1 : held_5) {  SNK_KEEP(f_item_1); SNK_GC();
+            std_struct::f = f_item_1;  SNK_POLL(12);
 
 
-            ::snk::std_struct::snk_h_set_f = true;
+            std_struct::snk_h_set_f = true;
             // L13: print(repr(f), struct.calcsize(f))
-            snakehead::str f_1 = ::snk::std_struct::f;
-            snakehead::str snk_u_1 = snakehead::repr(f_1);  SNK_KEEP(snk_u_1);
-            snakehead::str f_2 = ::snk::std_struct::f;  SNK_KEEP(f_2);
-            snakehead::Int calcsize_4 = ::snk::struct_::calcsize(
-                    std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, f_2});
+            str f_1 = std_struct::f;
+            str snk_u_1 = py::repr(f_1);  SNK_KEEP(snk_u_1);
+            str f_2 = std_struct::f;  SNK_KEEP(f_2);
+            Int calcsize_4 = ::snk::struct_::calcsize(
+                    std::variant<bytes, str>{std::in_place_index<1>, f_2});
                     SNK_DROP(f_2); SNK_CHECK(13);
-            snakehead::print(snk_u_1, calcsize_4);
-                    SNK_KEEP(snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(13);
+            py::print(snk_u_1, calcsize_4);  SNK_KEEP(snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(13);
         }
     }
 
     {
-        auto&& snk_held_12 = [] {
-            static constexpr snakehead::TextRow snk_rows_[] = {
+        auto&& held_6 = [] {
+            static constexpr py::TextRow snk_rows_[] = {
                 "z",
                 "3",
                 "<n",
@@ -175,56 +159,56 @@ void snk_h_top()
                 "9223372036854775807i",
                 "h<",
             };
-            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-        }();  SNK_KEEP(snk_held_12);
+            return py::of_rows<list<str>>(snk_rows_);
+        }();  SNK_KEEP(held_6);
 
-        for (snakehead::str f_item_2 : snk_held_12) {  SNK_KEEP(f_item_2); SNK_GC();
-            ::snk::std_struct::f = f_item_2;  SNK_POLL(15);
+        for (str f_item_2 : held_6) {  SNK_KEEP(f_item_2); SNK_GC();
+            std_struct::f = f_item_2;  SNK_POLL(15);
 
 
-            ::snk::std_struct::snk_h_set_f = true;
+            std_struct::snk_h_set_f = true;
             SNK_TRY {
                 // L17: print(struct.calcsize(f))
-                snakehead::str f_3 = ::snk::std_struct::f;  SNK_KEEP(f_3);
-                snakehead::Int calcsize_5 = ::snk::struct_::calcsize(
-                        std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>,
-                        f_3});  SNK_DROP(f_3); SNK_CHECK(17);
-                snakehead::print(calcsize_5);  SNK_CHECK(17);
+                str f_3 = std_struct::f;  SNK_KEEP(f_3);
+                Int calcsize_5 = ::snk::struct_::calcsize(
+                        std::variant<bytes, str>{std::in_place_index<1>, f_3});
+                        SNK_DROP(f_3); SNK_CHECK(17);
+                py::print(calcsize_5);  SNK_CHECK(17);
             } SNK_EXCEPT(::snk::struct_::error, e) {
                 // L19: print(e)
-                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(19);
-                snakehead::print(tmp_1);  SNK_CHECK(19);
+                str tmp_1 = py::exception_str(e);  SNK_CHECK(19);
+                py::print(tmp_1);  SNK_CHECK(19);
             } SNK_END_TRY
         }
     }
 
     // L21: s = struct.Struct("<IHH")
     ::snk::struct_::Struct* struct_1 =
-            snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-            std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, "<IHH"});
+            py::init_rooted(py::make<::snk::struct_::Struct>(),
+            std::variant<bytes, str>{std::in_place_index<1>, "<IHH"});
             SNK_KEEP(struct_1); SNK_CHECK_GC(21);
-    ::snk::std_struct::s = snakehead::stored_global<::snk::struct_::Struct*>(struct_1);
+    std_struct::s = py::stored_global<::snk::struct_::Struct*>(struct_1);
             SNK_DROP(struct_1); SNK_CHECK(21);
-    snakehead::print(::snk::std_struct::s->size, ::snk::std_struct::s->format);  SNK_CHECK_GC(22);
+    py::print(std_struct::s->size, std_struct::s->format);  SNK_CHECK_GC(22);
 }
 
 // The module's initialisation (std_struct.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -233,7 +217,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_struct::snk_h_init();  SNK_CHECK(2);
+    std_struct::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::std_struct

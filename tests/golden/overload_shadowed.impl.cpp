@@ -20,17 +20,16 @@ namespace snk::overload_shadowed {
 // L23: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 23, void);  SNK_ROOTS((snakehead::Int) count_1);
+    SNK_DEF("main", 23, void);  SNK_ROOTS((Int) count_1);
 
     // L24: print(count([1, 2], 3))
-    snakehead::Int count_1 = ::snk::overload_shadowed::count<snakehead::Int>(
-            snakehead::list<snakehead::Int>{1, 2}, 3);  SNK_KEEP(count_1); SNK_CHECK_GC(24);
-    snakehead::print(count_1);  SNK_KEEP(count_1); SNK_CHECK_GC(24);
+    Int count_1 = overload_shadowed::count<Int>(list<Int>{1, 2}, 3);
+            SNK_KEEP(count_1); SNK_CHECK_GC(24);
+    py::print(count_1);  SNK_KEEP(count_1); SNK_CHECK_GC(24);
     // L25: print(count({"a": 1}, 4))
-    snakehead::Int snk_h_ov1_count_1 =
-            ::snk::overload_shadowed::snk_h_ov1_count<snakehead::Int>(
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}, 4);  SNK_CHECK(25);
-    snakehead::print(snk_h_ov1_count_1);  SNK_CHECK_GC(25);
+    Int ov1_count_1 = overload_shadowed::snk_h_ov1_count<Int>(dict<str, Int>{{"a", 1}}, 4);
+            SNK_CHECK(25);
+    py::print(ov1_count_1);  SNK_CHECK_GC(25);
 }
 
 // overload_shadowed.py's top, which the initialisation runs.
@@ -38,21 +37,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::overload_shadowed::main();  SNK_CHECK_GC(28);
+    overload_shadowed::main();  SNK_CHECK_GC(28);
 }
 
 // The module's initialisation (overload_shadowed.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -61,7 +60,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::overload_shadowed::snk_h_init();  SNK_CHECK(28);
+    overload_shadowed::snk_h_init();  SNK_CHECK(28);
 }
 
 }  // namespace snk::overload_shadowed

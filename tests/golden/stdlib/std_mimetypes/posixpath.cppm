@@ -24,61 +24,64 @@ export module posixpath;
 import snakehead;
 import snakehead_files;
 
+namespace snk::posixpath {
+
+namespace py = snakehead;
+using py::Int, py::Optional, py::str;
+
+}  // namespace snk::posixpath
+
 export namespace snk::posixpath {
 
-inline snakehead::str curdir{};
-inline snakehead::str pardir{};
-inline snakehead::str extsep{};
-inline snakehead::str sep{};
-inline snakehead::str pathsep{};
-inline snakehead::str defpath{};
-inline std::variant<snakehead::str, std::monostate> altsep =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
-inline snakehead::str devnull{};
+inline str curdir{};
+inline str pardir{};
+inline str extsep{};
+inline str sep{};
+inline str pathsep{};
+inline str defpath{};
+inline Optional<str> altsep = Optional<str>{std::monostate{}};
+inline str devnull{};
 
 // L61: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
-std::pair<snakehead::str, snakehead::str> split(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
 // L72: def splitext(p: StrPath) -> tuple[str, str]:
 // Split the extension from a pathname.
 //
 // Extension is everything from the last dot to the end, ignoring
 // leading dots.  Returns "(root, ext)"; ext may be empty.
-std::pair<snakehead::str, snakehead::str> splitext(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+std::pair<str, str> splitext(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
 // L90: def splitdrive(p: StrPath) -> tuple[str, str]:
 // Split a pathname into drive and path. On Posix, drive is always
 // empty.
-SNK_SMALL std::pair<snakehead::str, snakehead::str> splitdrive(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
+SNK_SMALL std::pair<str, str> splitdrive(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
 // L313: def exists(path: StrPath | int) -> bool:
 // Test whether a path exists.  Returns False for broken symbolic links
-bool exists(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> path);
+bool exists(std::variant<::snk::snakehead_files::PathLike*, Int, str> path);
 
 // L331: def isfile(path: StrPath | int) -> bool:
 // Test whether a path is a regular file
-bool isfile(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> path);
+bool isfile(std::variant<::snk::snakehead_files::PathLike*, Int, str> path);
 
 // L340: def isdir(s: StrPath | int) -> bool:
 // Return true if the pathname refers to an existing directory.
-bool isdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> s);
+bool isdir(std::variant<::snk::snakehead_files::PathLike*, Int, str> s);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, curdir);
-    snakehead::trace(snk_h_tracer, pardir);
-    snakehead::trace(snk_h_tracer, extsep);
-    snakehead::trace(snk_h_tracer, sep);
-    snakehead::trace(snk_h_tracer, pathsep);
-    snakehead::trace(snk_h_tracer, defpath);
-    snakehead::trace(snk_h_tracer, altsep);
-    snakehead::trace(snk_h_tracer, devnull);
+    py::trace(tracer, curdir);
+    py::trace(tracer, pardir);
+    py::trace(tracer, extsep);
+    py::trace(tracer, sep);
+    py::trace(tracer, pathsep);
+    py::trace(tracer, defpath);
+    py::trace(tracer, altsep);
+    py::trace(tracer, devnull);
 }
 
 // ../../stdlib/posixpath.py's top, which the initialisation runs.

@@ -13,17 +13,22 @@ export module compat;
 
 import snakehead;
 
+namespace snk::compat {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::compat
+
 export namespace snk::compat {
 
-inline constexpr const char* snk_file_ = "compat.py";
-
 inline bool HAVE_FAST{};
-inline snakehead::Int LEVEL{};
+inline Int LEVEL{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, LEVEL);
+    py::trace(tracer, LEVEL);
 }
 
 // compat.py's top, which the initialisation runs.

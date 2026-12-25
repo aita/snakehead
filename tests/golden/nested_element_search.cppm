@@ -16,9 +16,13 @@ export module nested_element_search;
 
 import snakehead;
 
-export namespace snk::nested_element_search {
+namespace snk::nested_element_search {
 
-inline constexpr const char* snk_file_ = "nested_element_search.py";
+namespace py = snakehead;
+
+}  // namespace snk::nested_element_search
+
+export namespace snk::nested_element_search {
 
 // L5: def nested() -> None:
 void nested();

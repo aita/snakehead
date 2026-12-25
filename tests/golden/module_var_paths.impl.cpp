@@ -18,44 +18,46 @@ import snakehead;
 
 namespace snk::module_var_paths {
 
+using py::BaseException;
+
+constexpr const char* snk_file_ = "module_var_paths.py";
+
 // L11: def parse(s: str) -> int:
-snakehead::Int parse(snakehead::str s)
+Int parse(str s)
 {
-    SNK_DEF("parse", 11, snakehead::Int);
+    SNK_DEF("parse", 11, Int);
 
     if (s == "x") {
         // L13: raise Skip()
-        SNK_RAISE(snakehead::make<Skip>(), 13);
+        SNK_RAISE(py::make<Skip>(), 13);
     }
-    return snakehead::len(s);
+    return py::len(s);
 }
 
 // L32: def report() -> str:
-SNK_SMALL snakehead::str report()
+SNK_SMALL str report()
 {
-    SNK_DEF("report", 32, snakehead::str);  SNK_ROOTS((snakehead::str) value_1);
+    SNK_DEF("report", 32, str);  SNK_ROOTS((str) value_1);
 
     // L33: return f"{MODE} {ITEM} {VALUE} {WHOLE}"
-    SNK_REQUIRE(snakehead::var_is_set(::snk::module_var_paths::snk_h_set_MODE,
-            snakehead::FaultKind::NameError, "name 'MODE' is not defined"), 33);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::module_var_paths::snk_h_set_ITEM,
-            snakehead::FaultKind::NameError, "name 'ITEM' is not defined"), 33);
-            SNK_GC(); SNK_GC();
-    snakehead::str value_1 = snakehead::format(::snk::module_var_paths::MODE, " ",
-            ::snk::module_var_paths::ITEM, " ", ::snk::module_var_paths::VALUE, " ",
-            ::snk::module_var_paths::WHOLE);  SNK_KEEP(value_1); SNK_CHECK_GC(33);
+    SNK_REQUIRE(py::var_is_set(module_var_paths::snk_h_set_MODE, py::FaultKind::NameError,
+            "name 'MODE' is not defined"), 33);
+    SNK_REQUIRE(py::var_is_set(module_var_paths::snk_h_set_ITEM, py::FaultKind::NameError,
+            "name 'ITEM' is not defined"), 33);  SNK_GC(); SNK_GC();
+    str value_1 = py::format(module_var_paths::MODE, " ", module_var_paths::ITEM, " ",
+            module_var_paths::VALUE, " ", module_var_paths::WHOLE);
+            SNK_KEEP(value_1); SNK_CHECK_GC(33);
     return value_1;
 }
 
 // L36: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 36, void);  SNK_ROOTS((snakehead::str) report_1);
+    SNK_DEF("main", 36, void);  SNK_ROOTS((str) report_1);
 
     // L37: print(report(), CFG)
-    snakehead::str report_1 = ::snk::module_var_paths::report();
-            SNK_KEEP(report_1); SNK_CHECK_GC(37);
-    snakehead::print(report_1, ::snk::module_var_paths::CFG);
+    str report_1 = module_var_paths::report();  SNK_KEEP(report_1); SNK_CHECK_GC(37);
+    py::print(report_1, module_var_paths::CFG);
             SNK_KEEP(report_1); SNK_DROP(report_1); SNK_CHECK_GC(37);
 }
 
@@ -64,56 +66,53 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    if (snakehead::len(snakehead::sys::argv) < 100) {
-        ::snk::module_var_paths::MODE = snakehead::stored_global<snakehead::str>("short");
-        ::snk::module_var_paths::snk_h_set_MODE = true;
+    if (py::len(py::sys::argv) < 100) {
+        module_var_paths::MODE = py::stored_global<str>("short");
+        module_var_paths::snk_h_set_MODE = true;
     } else {
-        ::snk::module_var_paths::OTHER = snakehead::stored_global<snakehead::str>("long");
-        ::snk::module_var_paths::snk_h_set_OTHER = true;
+        module_var_paths::OTHER = py::stored_global<str>("long");
+        module_var_paths::snk_h_set_OTHER = true;
     }
-            SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) ITEM_item_1);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) ITEM_item_1);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{1, 2, 3};  SNK_KEEP(snk_held_1);
-        for (snakehead::Int ITEM_item_1 : snk_held_1) {  SNK_KEEP(ITEM_item_1); SNK_GC();
-            ::snk::module_var_paths::ITEM = ITEM_item_1;  SNK_POLL(21);
-            ::snk::module_var_paths::snk_h_set_ITEM = true;
+        auto&& held = list<Int>{1, 2, 3};  SNK_KEEP(held);
+        for (Int ITEM_item_1 : held) {  SNK_KEEP(ITEM_item_1); SNK_GC();
+            module_var_paths::ITEM = ITEM_item_1;  SNK_POLL(21);
+            module_var_paths::snk_h_set_ITEM = true;
         }
     }
     SNK_TRY {
         // L24: VALUE: int = parse("x")
-        snakehead::Int parse_1 = ::snk::module_var_paths::parse("x");  SNK_CHECK(24);
-        ::snk::module_var_paths::VALUE = snakehead::stored_global<snakehead::Int>(parse_1);
-                SNK_CHECK(24);
+        Int parse_1 = module_var_paths::parse("x");  SNK_CHECK(24);
+        module_var_paths::VALUE = py::stored_global<Int>(parse_1);  SNK_CHECK(24);
     } SNK_EXCEPT(Skip) {
-        ::snk::module_var_paths::VALUE = snakehead::stored_global<snakehead::Int>(-1);
+        module_var_paths::VALUE = py::stored_global<Int>(-1);
     } SNK_END_TRY
-    ::snk::module_var_paths::WHOLE =
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>());  SNK_GC();
-    if (snakehead::len(snakehead::sys::argv) >= 0) {
-        ::snk::module_var_paths::WHOLE.append(1);
+    module_var_paths::WHOLE = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
+    if (py::len(py::sys::argv) >= 0) {
+        module_var_paths::WHOLE.append(1);
     }
-    ::snk::module_var_paths::CFG = 3;
-    ::snk::module_var_paths::main();  SNK_CHECK(42);
+    module_var_paths::CFG = 3;
+    module_var_paths::main();  SNK_CHECK(42);
 }
 
 // The module's initialisation (module_var_paths.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -122,18 +121,17 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::module_var_paths::snk_h_init();  SNK_CHECK(17);
+    module_var_paths::snk_h_init();  SNK_CHECK(17);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Skip::trace_fields(snakehead::Tracer&) const {}
+void Skip::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Skip::gc_type{sizeof(Skip), &snakehead::trace_object<Skip>, nullptr, false,
-        0, &Skip::descriptor};
-const snakehead::Descriptor Skip::descriptor{"Skip", &snakehead::Exception::descriptor,
-        &Skip::gc_type, "__main__", snakehead::type_id("__main__", "Skip"), snakehead::Kind::Class,
-        0, snakehead::object_offset_of<Skip>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Skip::gc_type{sizeof(Skip), &py::trace_object<Skip>, nullptr, false, 0,
+        &Skip::descriptor};
+const py::Descriptor Skip::descriptor{"Skip", &Exception::descriptor, &Skip::gc_type, "__main__",
+        py::type_id("__main__", "Skip"), py::Kind::Class, 0, py::object_offset_of<Skip>, 2,
+        py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::module_var_paths

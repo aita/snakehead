@@ -18,23 +18,25 @@ import tcheck_shapes;
 
 namespace snk::tcheck_a {
 
+constexpr const char* snk_file_ = "tcheck_a.py";
+
 // L13: def describe(s: Shape) -> str:
-SNK_SMALL snakehead::str describe(::snk::tcheck_shapes::Shape* s)
+SNK_SMALL str describe(::snk::tcheck_shapes::Shape* s)
 {
-    SNK_DEF("describe", 13, snakehead::str);  SNK_ROOTS(s, (snakehead::str) label_1);
+    SNK_DEF("describe", 13, str);  SNK_ROOTS(s, (str) label_1);
 
     // L14: return "a " + s.label()
-    snakehead::str label_1 = s->label();  SNK_KEEP(label_1); SNK_DROP(s); SNK_CHECK_GC(14);
+    str label_1 = s->label();  SNK_KEEP(label_1); SNK_DROP(s); SNK_CHECK_GC(14);
     return "a " + label_1;
 }
 
 // L17: def named(x: B) -> str:
-SNK_SMALL snakehead::str named(::snk::tcheck_b::B* x)
+SNK_SMALL str named(::snk::tcheck_b::B* x)
 {
-    SNK_DEF("named", 17, snakehead::str);  SNK_ROOTS(x, (snakehead::str) text_1);
+    SNK_DEF("named", 17, str);  SNK_ROOTS(x, (str) text_1);
 
     // L18: return "named " + x.text()
-    snakehead::str text_1 = x->text();  SNK_KEEP(text_1); SNK_DROP(x); SNK_CHECK_GC(18);
+    str text_1 = x->text();  SNK_KEEP(text_1); SNK_DROP(x); SNK_CHECK_GC(18);
     return "named " + text_1;
 }
 
@@ -43,21 +45,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    snakehead::print("a top", false);
+    py::print("a top", false);
 }
 
 // The module's initialisation (tcheck_a.py's top): it runs once, at the first import of the module
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

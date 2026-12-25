@@ -17,24 +17,29 @@ export module threads_log_file;
 
 import snakehead;
 
+namespace snk::threads_log_file {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::threads_log_file
+
 export namespace snk::threads_log_file {
 
-inline constexpr const char* snk_file_ = "threads_log_file.py";
-
-inline snakehead::Int THREADS{};
-inline snakehead::Int EACH{};
+inline Int THREADS{};
+inline Int EACH{};
 
 // L14: def work(k: int) -> None:
-void work(snakehead::Int k);
+void work(Int k);
 
 // L19: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, THREADS);
-    snakehead::trace(snk_h_tracer, EACH);
+    py::trace(tracer, THREADS);
+    py::trace(tracer, EACH);
 }
 
 // threads_log_file.py's top, which the initialisation runs.

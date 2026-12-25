@@ -18,19 +18,16 @@ export module decided;
 
 import snakehead;
 
-export namespace snk::decided {
-
-inline constexpr const char* snk_file_ = "decided.py";
-
-}  // namespace snk::decided
-
 namespace snk::decided {
+
+namespace py = snakehead;
+using py::Exception, py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -42,7 +39,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -54,40 +51,36 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::decided {
 
-snakehead::Int step(bool fail);
-
-}  // namespace snk::decided
-
-export namespace snk::decided {
+Int step(bool fail);
 
 // L6: @dataclass
 // L7: class Leaf:
-struct Leaf : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
+struct Leaf : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int v);
+    void init_(Int v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: class Oops(Exception):
-struct Oops : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Oops : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L21: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::list<snakehead::Int>, std::monostate> kids{};
-    std::variant<snakehead::Int, snakehead::str, std::monostate> val{};
-    snakehead::member<Leaf> leaf{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Optional<list<Int>> kids{};
+    std::variant<Int, str, std::monostate> val{};
+    py::member<Leaf> leaf{};
 
     // L22: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -96,117 +89,115 @@ struct Box : snakehead::Object {
     SNK_SMALL void reset();
 
     // L30: def fill(self, n: int) -> int:
-    snakehead::Int fill(snakehead::Int n);
+    Int fill(Int n);
 
     // L40: def pick(self, s: bool) -> str:
-    SNK_SMALL snakehead::str pick(bool s);
+    SNK_SMALL str pick(bool s);
 
     // L48: def refill(self) -> int:
-    SNK_SMALL snakehead::Int refill();
+    SNK_SMALL Int refill();
 
     // L54: def guarded(self, fail: bool) -> int:
-    snakehead::Int guarded(bool fail);
+    Int guarded(bool fail);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L110: @dataclass
 // L111: class Tree:
-struct Tree : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
-    snakehead::member<Tree> parent{};
+struct Tree : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
+    py::member<Tree> parent{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int v, Tree* parent = nullptr);
+    void init_(Int v, Tree* parent = nullptr);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str);
+    str format_(str);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L116: @dataclass
 // L117: class Pair:
-struct Pair : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Tree> left{};
-    snakehead::member<Pair> right{};
-    snakehead::list<Tree*> kids{};
+struct Pair : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Tree> left{};
+    py::member<Pair> right{};
+    list<Tree*> kids{};
 
     // (the __init__ @dataclass generates)
-    void init_(Tree* left, Pair* right, snakehead::list<Tree*> kids);
+    void init_(Tree* left, Pair* right, list<Tree*> kids);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L123: class Named:
-struct Named : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str n{};
+struct Named : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str n{};
 
     // L124: def __init__(self, n: str) -> None:
-    SNK_SMALL void init_(snakehead::str n);
+    SNK_SMALL void init_(str n);
 
     // L127: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L131: @dataclass
 // L132: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Named> named{};
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Named> named{};
 
     // (the __init__ @dataclass generates)
     void init_(Named* named);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: def step(fail: bool) -> int:
-snakehead::Int step(bool fail);
+Int step(bool fail);
 
 // L63: def link(a: Box, b: Box) -> int:
-SNK_SMALL snakehead::Int link(Box* a, Box* b);
+SNK_SMALL Int link(Box* a, Box* b);
 
 // L71: def tested_again(b: Box, n: int | None, u: int | str | None) -> str:
-SNK_SMALL snakehead::str tested_again(Box* b, std::variant<snakehead::Int, std::monostate> n,
-        std::variant<snakehead::Int, snakehead::str, std::monostate> u);
+SNK_SMALL str tested_again(Box* b, Optional<Int> n, std::variant<Int, str, std::monostate> u);
 
 // L82: def assigned_fields() -> None:
 void assigned_fields();
 
 // L104: lambda k:
 struct lambda_closure_0 {
-    std::pair<snakehead::Int, snakehead::Int> operator()(
-            std::pair<snakehead::Int, snakehead::Int> k);
+    std::pair<Int, Int> operator()(std::pair<Int, Int> k);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L91: def sorted_without_key() -> None:
@@ -216,13 +207,13 @@ void sorted_without_key();
 void optional_fields_printed();
 
 // L153: def pick(n: int) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> pick(snakehead::Int n);
+SNK_SMALL list<Int> pick(Int n);
 
 // L157: def table(n: int) -> dict[str, int]:
-SNK_SMALL snakehead::dict<snakehead::str, snakehead::Int> table(snakehead::Int n);
+SNK_SMALL dict<str, Int> table(Int n);
 
 // L161: def nothing() -> list[str]:
-SNK_SMALL snakehead::list<snakehead::str> nothing();
+SNK_SMALL list<str> nothing();
 
 // L165: def empty_branches() -> None:
 void empty_branches();

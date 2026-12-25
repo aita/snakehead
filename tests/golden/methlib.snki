@@ -6,4 +6,4 @@ class C: heap
   def m(x: int) -> int: virtual; may raise RecursionError; may allocate; overridden in methmain.C
   def _decorated_methlib_1_C_n(x: int) -> int: may raise RecursionError; may allocate
   def n(x: int) -> int: may raise RecursionError; may allocate
-cpp-interface 014116b0005ed8ae58b3152d66b975d1
+cpp-interface 9a2616124f220fd0dd82e3be13992ca7

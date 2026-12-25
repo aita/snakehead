@@ -14,34 +14,39 @@ export module loop_variable_comprehension;
 
 import snakehead;
 
+namespace snk::loop_variable_comprehension {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::loop_variable_comprehension
+
 export namespace snk::loop_variable_comprehension {
 
-inline constexpr const char* snk_file_ = "loop_variable_comprehension.py";
-
 // L4: class C:
-struct C : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct C : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L5: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline C* c{};
 inline bool snk_h_set_c{};
-inline snakehead::Int i{};
+inline Int i{};
 inline bool snk_h_set_i{};
-inline snakehead::Int j{};
+inline Int j{};
 inline bool snk_h_set_j{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, c);
-    snakehead::trace(snk_h_tracer, i);
-    snakehead::trace(snk_h_tracer, j);
+    py::trace(tracer, c);
+    py::trace(tracer, i);
+    py::trace(tracer, j);
 }
 
 // loop_variable_comprehension.py's top, which the initialisation runs.

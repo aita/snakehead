@@ -19,19 +19,16 @@ export module std_tempfile;
 
 import snakehead;
 
-export namespace snk::std_tempfile {
-
-inline constexpr const char* snk_file_ = "std_tempfile.py";
-
-}  // namespace snk::std_tempfile
-
 namespace snk::std_tempfile {
+
+namespace py = snakehead;
+using py::Int, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -43,7 +40,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -55,18 +52,18 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::std_tempfile {
 
-inline snakehead::str ROOT{};
+inline str ROOT{};
 
 // L9: def shown(path: str) -> tuple[bool, int, bool, bool]:
-SNK_SMALL std::tuple<bool, snakehead::Int, bool, bool> shown(snakehead::str path);
+SNK_SMALL std::tuple<bool, Int, bool, bool> shown(str path);
 
 // L14: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ROOT);
+    py::trace(tracer, ROOT);
 }
 
 // std_tempfile.py's top, which the initialisation runs.

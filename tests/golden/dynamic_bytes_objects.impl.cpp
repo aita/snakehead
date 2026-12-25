@@ -17,512 +17,468 @@ import snakehead;
 
 namespace snk::dynamic_bytes_objects {
 
+using py::Exception, py::bytearray, py::list;
+
+constexpr const char* snk_file_ = "dynamic_bytes_objects.py";
+
 // L6: def __radd__(self, o):
-SNK_SMALL std::pair<snakehead::str, snakehead::Any> R::snk_u_ZuZuradd_Zu(snakehead::Any o)
+SNK_SMALL std::pair<str, Any> R::snk_u_ZuZuradd_Zu(Any o)
 {
     return {"radd", o};
 }
 
 // L9: def __rmul__(self, o):
-SNK_SMALL std::pair<snakehead::str, snakehead::Any> R::snk_u_ZuZurmul_Zu(snakehead::Any o)
+SNK_SMALL std::pair<str, Any> R::snk_u_ZuZurmul_Zu(Any o)
 {
     return {"rmul", o};
 }
 
 // L12: def __rmod__(self, o):
-SNK_SMALL std::pair<snakehead::str, snakehead::Any> R::snk_u_ZuZurmod_Zu(snakehead::Any o)
+SNK_SMALL std::pair<str, Any> R::snk_u_ZuZurmod_Zu(Any o)
 {
     return {"rmod", o};
 }
 
 // L15: def __lt__(self, o):
-SNK_SMALL bool R::snk_u_ZuZult_Zu(snakehead::Any o)
+SNK_SMALL bool R::snk_u_ZuZult_Zu(Any o)
 {
     return true;
 }
 
 // L18: def __gt__(self, o):
-SNK_SMALL bool R::snk_u_ZuZugt_Zu(snakehead::Any o)
+SNK_SMALL bool R::snk_u_ZuZugt_Zu(Any o)
 {
     return true;
 }
 
 // L23: def __init__(self, n):
-SNK_SMALL void Ix::init_(snakehead::Int n)
+SNK_SMALL void Ix::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L26: def __index__(self):
-SNK_SMALL snakehead::Int Ix::snk_u_ZuZuindex_Zu()
+SNK_SMALL Int Ix::snk_u_ZuZuindex_Zu()
 {
-    return n;
+    return this->n;
 }
 
 // L31: def __init__(self, b, n):
-SNK_SMALL void Sh::init_(snakehead::Any b, snakehead::Int n)
+SNK_SMALL void Sh::init_(Any b, Int n)
 {
-    this->b = snakehead::stored<snakehead::Any>(this, b);
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->b = py::stored<Any>(this, b);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L35: def __index__(self):
-SNK_SMALL snakehead::Int Sh::snk_u_ZuZuindex_Zu()
+SNK_SMALL Int Sh::snk_u_ZuZuindex_Zu()
 {
-    SNK_DEF("__index__", 35, snakehead::Int);
+    SNK_DEF("__index__", 35, Int);
 
-    static constinit const snakehead::dyn::Site site_clear_1{"clear"};  SNK_ROOTS(this);
-    snakehead::dyn::callmethod(site_clear_1, b, {});  SNK_CHECK_GC(36);
-    return n;
+    static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS(this);
+    py::dyn::callmethod(site_clear_1, this->b, {});  SNK_CHECK_GC(36);
+    return this->n;
 }
 
 // L40: def t(f):
-void t(snakehead::fn<snakehead::Any()> f)
+void t(fn<Any()> f)
 {
-    SNK_DEF("t", 40, void);
-    SNK_ROOTS(f, (snakehead::Any) result_1, (snakehead::str) snk_u, (snakehead::str) tmp_1);
+    SNK_DEF("t", 40, void);  SNK_ROOTS(f, (Any) result_1, (str) snk_u, (str) tmp_1);
 
     SNK_TRY {
         // L42: print(f())
-        snakehead::Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(42);
-        snakehead::print(result_1);  SNK_KEEP(result_1); SNK_DROP(result_1); SNK_CHECK_GC(42);
-    } SNK_EXCEPT(snakehead::Exception, e) {
+        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(42);
+        py::print(result_1);  SNK_KEEP(result_1); SNK_DROP(result_1); SNK_CHECK_GC(42);
+    } SNK_EXCEPT(Exception, e) {
         // L44: print(type(e).__name__, e)
-        snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-                SNK_KEEP(snk_u); SNK_GC();
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
-        snakehead::print(snk_u, tmp_1);
-                SNK_KEEP(snk_u, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(44);
+        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
+        py::print(snk_u, tmp_1);  SNK_KEEP(snk_u, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(44);
     } SNK_END_TRY
 }
 
 // L47: def iadd(x, y):
-SNK_SMALL snakehead::Any iadd(snakehead::Any x, R* y)
+SNK_SMALL Any iadd(Any x, R* y)
 {
-    SNK_DEF("iadd", 47, snakehead::Any);  SNK_ROOTS(x, y);
+    SNK_DEF("iadd", 47, Any);  SNK_ROOTS(x, y);
 
-    x = snakehead::dyn::iadd(x, snakehead::box(y));  SNK_KEEP(x, y); SNK_DROP(y); SNK_CHECK_GC(48);
+    x = py::dyn::iadd(x, py::box(y));  SNK_KEEP(x, y); SNK_DROP(y); SNK_CHECK_GC(48);
     return x;
 }
 
 // L52: def imul(x, y):
-SNK_SMALL snakehead::Any imul(snakehead::Any x, snakehead::Any y)
+SNK_SMALL Any imul(Any x, Any y)
 {
-    SNK_DEF("imul", 52, snakehead::Any);  SNK_ROOTS(x, y);
+    SNK_DEF("imul", 52, Any);  SNK_ROOTS(x, y);
 
-    x = snakehead::dyn::arith(snakehead::dyn::Op(52), x, y);
-            SNK_KEEP(x); SNK_DROP(y); SNK_CHECK_GC(53);
+    x = py::dyn::arith(py::dyn::Op(52), x, y);  SNK_KEEP(x); SNK_DROP(y); SNK_CHECK_GC(53);
     return x;
 }
 
-snakehead::Any lambda_closure_0::operator()()
+Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 60, snakehead::Any);  SNK_ROOTS((snakehead::Any) tmp_1);
+    SNK_DEF("<lambda>", 60, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L60: x + R())
-    snakehead::Any tmp_1 = snakehead::dyn::add(x->value, snakehead::box(snakehead::make<R>()));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
+    Any tmp_1 = py::dyn::add(x->value, py::box(py::make<R>()));  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_1::operator()()
+Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 61, snakehead::Any);  SNK_ROOTS((snakehead::Any) iadd_1);
+    SNK_DEF("<lambda>", 61, Any);  SNK_ROOTS((Any) iadd_1);
 
     // L61: iadd(x, R()))
-    snakehead::Any iadd_1 = ::snk::dynamic_bytes_objects::iadd(x->value, snakehead::make<R>());
+    Any iadd_1 = dynamic_bytes_objects::iadd(x->value, py::make<R>());
             SNK_KEEP(iadd_1); SNK_CHECK_GC(61);
     return iadd_1;
 }
 
-snakehead::Any lambda_closure_2::operator()()
+Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 62, snakehead::Any);  SNK_ROOTS((snakehead::Any) tmp_1);
+    SNK_DEF("<lambda>", 62, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L62: x * R())
-    snakehead::Any tmp_1 = snakehead::dyn::mul(x->value, snakehead::box(snakehead::make<R>()));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
+    Any tmp_1 = py::dyn::mul(x->value, py::box(py::make<R>()));  SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_3::operator()()
+Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 63, snakehead::Any);  SNK_ROOTS((snakehead::Any) imul_1);
+    SNK_DEF("<lambda>", 63, Any);  SNK_ROOTS((Any) imul_1);
 
     // L63: imul(x, R()))
-    snakehead::Any imul_1 = ::snk::dynamic_bytes_objects::imul(x->value,
-            snakehead::box(snakehead::make<R>()));  SNK_KEEP(imul_1); SNK_CHECK_GC(63);
+    Any imul_1 = dynamic_bytes_objects::imul(x->value, py::box(py::make<R>()));
+            SNK_KEEP(imul_1); SNK_CHECK_GC(63);
     return imul_1;
 }
 
-snakehead::Any lambda_closure_4::operator()()
+Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 64, snakehead::Any);
+    SNK_DEF("<lambda>", 64, Any);
 
     // L64: x < R())
-    bool tmp_1 = snakehead::dyn::lt(x->value, snakehead::box(snakehead::make<R>()));
-            SNK_CHECK_GC(64);
-    return snakehead::box(tmp_1);
+    bool tmp_1 = py::dyn::lt(x->value, py::box(py::make<R>()));  SNK_CHECK_GC(64);
+    return py::box(tmp_1);
 }
 
-snakehead::Any lambda_closure_5::operator()()
+Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 65, snakehead::Any);  SNK_ROOTS((snakehead::Any) tmp_1);
+    SNK_DEF("<lambda>", 65, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L65: x * Ix(2))
-    snakehead::Any tmp_1 = snakehead::dyn::mul(x->value,
-            snakehead::box(snakehead::init(snakehead::make<Ix>(), 2)));
+    Any tmp_1 = py::dyn::mul(x->value, py::box(py::init(py::make<Ix>(), 2)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_6::operator()()
+Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 66, snakehead::Any);  SNK_ROOTS((snakehead::Any) tmp_1);
+    SNK_DEF("<lambda>", 66, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L66: Ix(2) * x)
-    snakehead::Any tmp_1 = snakehead::dyn::mul(
-            snakehead::box(snakehead::init(snakehead::make<Ix>(), 2)), x->value);
+    Any tmp_1 = py::dyn::mul(py::box(py::init(py::make<Ix>(), 2)), x->value);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(66);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_7::operator()()
+Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 67, snakehead::Any);  SNK_ROOTS((snakehead::Any) imul_1);
+    SNK_DEF("<lambda>", 67, Any);  SNK_ROOTS((Any) imul_1);
 
     // L67: imul(x, Ix(2)))
-    snakehead::Any imul_1 = ::snk::dynamic_bytes_objects::imul(x->value,
-            snakehead::box(snakehead::init(snakehead::make<Ix>(), 2)));
+    Any imul_1 = dynamic_bytes_objects::imul(x->value, py::box(py::init(py::make<Ix>(), 2)));
             SNK_KEEP(imul_1); SNK_CHECK_GC(67);
     return imul_1;
 }
 
-snakehead::Any lambda_closure_8::operator()()
+Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 68, snakehead::Any);  SNK_ROOTS((snakehead::Any) tmp_1);
+    SNK_DEF("<lambda>", 68, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L68: x * Ix(-1))
-    snakehead::Any tmp_1 = snakehead::dyn::mul(x->value,
-            snakehead::box(snakehead::init(snakehead::make<Ix>(), -1)));
+    Any tmp_1 = py::dyn::mul(x->value, py::box(py::init(py::make<Ix>(), -1)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(68);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_9::operator()()
+Any lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 69, snakehead::Any);  SNK_ROOTS((snakehead::Any) tmp_1);
+    SNK_DEF("<lambda>", 69, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L69: x[Ix(0)])
-    snakehead::Any tmp_1 = snakehead::dyn::getitem(x->value,
-            snakehead::box(snakehead::init(snakehead::make<Ix>(), 0)));
+    Any tmp_1 = py::dyn::getitem(x->value, py::box(py::init(py::make<Ix>(), 0)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_10::operator()()
+Any lambda_closure_10::operator()()
 {
-    SNK_DEF("<lambda>", 71, snakehead::Any);
+    SNK_DEF("<lambda>", 71, Any);
 
     // L71: Ix(97) in x)
-    bool tmp_1 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(19), "",
-            {snakehead::box(snakehead::init(snakehead::make<Ix>(), 97)), x->value}));
-            SNK_CHECK_GC(71);
-    return snakehead::box(tmp_1);
+    bool tmp_1 =
+            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
+            {py::box(py::init(py::make<Ix>(), 97)), x->value}));  SNK_CHECK_GC(71);
+    return py::box(tmp_1);
 }
 
-snakehead::Any lambda_closure_11::operator()()
+Any lambda_closure_11::operator()()
 {
-    SNK_DEF("<lambda>", 72, snakehead::Any);
+    SNK_DEF("<lambda>", 72, Any);
 
     // L72: Ix(1000) in x)
-    bool tmp_1 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(19), "",
-            {snakehead::box(snakehead::init(snakehead::make<Ix>(), 1000)), x->value}));
-            SNK_CHECK_GC(72);
-    return snakehead::box(tmp_1);
+    bool tmp_1 =
+            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
+            {py::box(py::init(py::make<Ix>(), 1000)), x->value}));  SNK_CHECK_GC(72);
+    return py::box(tmp_1);
 }
 
-snakehead::Any lambda_closure_12::operator()()
+Any lambda_closure_12::operator()()
 {
-    SNK_DEF("<lambda>", 73, snakehead::Any);
+    SNK_DEF("<lambda>", 73, Any);
 
     // L73: R() in x)
-    bool tmp_1 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(19), "",
-            {snakehead::box(snakehead::make<R>()), x->value}));  SNK_CHECK_GC(73);
-    return snakehead::box(tmp_1);
+    bool tmp_1 =
+            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(py::make<R>()), x->value}));
+            SNK_CHECK_GC(73);
+    return py::box(tmp_1);
 }
 
-snakehead::Any lambda_closure_13::operator()()
+Any lambda_closure_13::operator()()
 {
-    SNK_DEF("<lambda>", 74, snakehead::Any);
+    SNK_DEF("<lambda>", 74, Any);
 
-    static constinit const snakehead::dyn::Site site_fromhex_1{"fromhex"};
-            SNK_ROOTS((snakehead::Any) tmp_1);
+    static constinit const py::dyn::Site site_fromhex_1{"fromhex"};  SNK_ROOTS((Any) tmp_1);
     // L74: x.fromhex("6162"))
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_fromhex_1, x->value,
-            {snakehead::box(snakehead::str("6162"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
+    Any tmp_1 = py::dyn::callmethod(site_fromhex_1, x->value, {py::box(str("6162"))});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_14::operator()()
+Any lambda_closure_14::operator()()
 {
-    SNK_DEF("<lambda>", 75, snakehead::Any);  SNK_ROOTS((snakehead::Any) tmp_1);
+    SNK_DEF("<lambda>", 75, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L75: dict([b"kv", b"ab"]))
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict",
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict",
             {
-            snakehead::box(snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::bytes_literal<"kv">()),
-            snakehead::box(snakehead::bytes_literal<"ab">())})});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
+            py::box(list<Any>{py::box(py::bytes_literal<"kv">()),
+            py::box(py::bytes_literal<"ab">())})});  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_15::operator()()
+Any lambda_closure_15::operator()()
 {
-    SNK_DEF("<lambda>", 76, snakehead::Any);  SNK_ROOTS((snakehead::Any) tmp_1);
+    SNK_DEF("<lambda>", 76, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L76: dict([bytearray(b"kv")]))
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict",
-            {
-            snakehead::box(snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"kv">()))})});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict",
+            {py::box(list<Any>{py::box(bytearray::of_view(py::bytes_literal<"kv">()))})});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_16::operator()()
+Any lambda_closure_16::operator()()
 {
-    SNK_DEF("<lambda>", 77, snakehead::Any);  SNK_ROOTS((snakehead::Any) tmp_1);
+    SNK_DEF("<lambda>", 77, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L77: dict(["kv"]))
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict",
-            {
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("kv"))})});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(list<Any>{py::box(str("kv"))})});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(77);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_17::operator()()
+Any lambda_closure_17::operator()()
 {
-    SNK_DEF("<lambda>", 78, snakehead::Any);  SNK_ROOTS((snakehead::Any) tmp_1);
+    SNK_DEF("<lambda>", 78, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L78: dict([b"kvx"]))
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict",
-            {
-            snakehead::box(snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::bytes_literal<"kvx">())})});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict",
+            {py::box(list<Any>{py::box(py::bytes_literal<"kvx">())})});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_18::operator()()
+Any lambda_closure_18::operator()()
 {
-    SNK_DEF("<lambda>", 79, snakehead::Any);  SNK_ROOTS((snakehead::Any) tmp_1);
+    SNK_DEF("<lambda>", 79, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L79: dict([3]))
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict",
-            {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(3))})});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(list<Any>{py::box(Int(3))})});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_19::operator()()
+Any lambda_closure_19::operator()()
 {
-    SNK_DEF("<lambda>", 80, snakehead::Any);  SNK_ROOTS((snakehead::Any) tmp_1);
+    SNK_DEF("<lambda>", 80, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L80: sum([b"a", b"b"], b""))
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "sum",
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum",
             {
-            snakehead::box(snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::bytes_literal<"a">()),
-            snakehead::box(snakehead::bytes_literal<"b">())}),
-            snakehead::box(snakehead::bytes_literal<"">())});  SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
+            py::box(list<Any>{py::box(py::bytes_literal<"a">()),
+            py::box(py::bytes_literal<"b">())}), py::box(py::bytes_literal<"">())});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_20::operator()()
+Any lambda_closure_20::operator()()
 {
-    SNK_DEF("<lambda>", 81, snakehead::Any);  SNK_ROOTS((snakehead::Any) tmp_1);
+    SNK_DEF("<lambda>", 81, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L81: sum([bytearray(b"a")], bytearray()))
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "sum",
-            {
-            snakehead::box(snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"a">()))}),
-            snakehead::box(snakehead::bytearray())});  SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum",
+            {py::box(list<Any>{py::box(bytearray::of_view(py::bytes_literal<"a">()))}),
+            py::box(bytearray())});  SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_21::operator()()
+Any lambda_closure_21::operator()()
 {
-    SNK_DEF("<lambda>", 82, snakehead::Any);  SNK_ROOTS((snakehead::Any) tmp_1);
+    SNK_DEF("<lambda>", 82, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L82: sum([b"a", b"b"]))
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "sum",
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum",
             {
-            snakehead::box(snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::bytes_literal<"a">()),
-            snakehead::box(snakehead::bytes_literal<"b">())})});  SNK_KEEP(tmp_1); SNK_CHECK_GC(82);
+            py::box(list<Any>{py::box(py::bytes_literal<"a">()),
+            py::box(py::bytes_literal<"b">())})});  SNK_KEEP(tmp_1); SNK_CHECK_GC(82);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_22::operator()()
+Any lambda_closure_22::operator()()
 {
-    SNK_DEF("<lambda>", 83, snakehead::Any);  SNK_ROOTS((snakehead::Any) tmp_1);
+    SNK_DEF("<lambda>", 83, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L83: sum(["a"], ""))
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "sum",
-            {snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("a"))}),
-            snakehead::box(snakehead::str(""))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum",
+            {py::box(list<Any>{py::box(str("a"))}), py::box(str(""))});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_23::operator()()
+Any lambda_closure_23::operator()()
 {
-    SNK_DEF("<lambda>", 85, snakehead::Any);
+    SNK_DEF("<lambda>", 85, Any);
 
-    static constinit const snakehead::dyn::Site site_find_1{"find"};
-            SNK_ROOTS((snakehead::Any) tmp_1);
+    static constinit const py::dyn::Site site_find_1{"find"};  SNK_ROOTS((Any) tmp_1);
     // L85: b.find(b"c", Sh(b, 0)))
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_find_1, b->value,
-            {snakehead::box(snakehead::bytes_literal<"c">()),
-            snakehead::box(snakehead::init(snakehead::make<Sh>(), b->value, 0))});
+    Any tmp_1 = py::dyn::callmethod(site_find_1, b->value,
+            {py::box(py::bytes_literal<"c">()), py::box(py::init(py::make<Sh>(), b->value, 0))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(85);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_24::operator()()
+Any lambda_closure_24::operator()()
 {
-    SNK_DEF("<lambda>", 87, snakehead::Any);
+    SNK_DEF("<lambda>", 87, Any);
 
-    static constinit const snakehead::dyn::Site site_count_1{"count"};
-            SNK_ROOTS((snakehead::Any) tmp_1);
+    static constinit const py::dyn::Site site_count_1{"count"};  SNK_ROOTS((Any) tmp_1);
     // L87: b.count(b"c", 0, Sh(b, 6)))
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_count_1, b->value,
-            {snakehead::box(snakehead::bytes_literal<"c">()), snakehead::box(snakehead::Int(0)),
-            snakehead::box(snakehead::init(snakehead::make<Sh>(), b->value, 6))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(87);
+    Any tmp_1 = py::dyn::callmethod(site_count_1, b->value,
+            {py::box(py::bytes_literal<"c">()), py::box(Int(0)),
+            py::box(py::init(py::make<Sh>(), b->value, 6))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(87);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_25::operator()()
+Any lambda_closure_25::operator()()
 {
-    SNK_DEF("<lambda>", 89, snakehead::Any);
+    SNK_DEF("<lambda>", 89, Any);
 
-    static constinit const snakehead::dyn::Site site_startswith_1{"startswith"};
-            SNK_ROOTS((snakehead::Any) tmp_1);
+    static constinit const py::dyn::Site site_startswith_1{"startswith"};  SNK_ROOTS((Any) tmp_1);
     // L89: b.startswith(b"abc", Sh(b, 0)))
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_startswith_1, b->value,
-            {snakehead::box(snakehead::bytes_literal<"abc">()),
-            snakehead::box(snakehead::init(snakehead::make<Sh>(), b->value, 0))});
+    Any tmp_1 = py::dyn::callmethod(site_startswith_1, b->value,
+            {py::box(py::bytes_literal<"abc">()), py::box(py::init(py::make<Sh>(), b->value, 0))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(89);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_26::operator()()
+Any lambda_closure_26::operator()()
 {
-    SNK_DEF("<lambda>", 91, snakehead::Any);
+    SNK_DEF("<lambda>", 91, Any);
 
-    static constinit const snakehead::dyn::Site site_split_1{"split"};
-            SNK_ROOTS((snakehead::Any) tmp_1);
+    static constinit const py::dyn::Site site_split_1{"split"};  SNK_ROOTS((Any) tmp_1);
     // L91: b.split(b"c", Sh(b, 3)))
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_split_1, b->value,
-            {snakehead::box(snakehead::bytes_literal<"c">()),
-            snakehead::box(snakehead::init(snakehead::make<Sh>(), b->value, 3))});
+    Any tmp_1 = py::dyn::callmethod(site_split_1, b->value,
+            {py::box(py::bytes_literal<"c">()), py::box(py::init(py::make<Sh>(), b->value, 3))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(91);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_27::operator()()
+Any lambda_closure_27::operator()()
 {
-    SNK_DEF("<lambda>", 93, snakehead::Any);
+    SNK_DEF("<lambda>", 93, Any);
 
-    static constinit const snakehead::dyn::Site site_replace_1{"replace"};
-            SNK_ROOTS((snakehead::Any) tmp_1);
+    static constinit const py::dyn::Site site_replace_1{"replace"};  SNK_ROOTS((Any) tmp_1);
     // L93: b.replace(b"c", b"d", Sh(b, 3)))
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_replace_1, b->value,
-            {snakehead::box(snakehead::bytes_literal<"c">()),
-            snakehead::box(snakehead::bytes_literal<"d">()),
-            snakehead::box(snakehead::init(snakehead::make<Sh>(), b->value, 3))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(93);
+    Any tmp_1 = py::dyn::callmethod(site_replace_1, b->value,
+            {py::box(py::bytes_literal<"c">()), py::box(py::bytes_literal<"d">()),
+            py::box(py::init(py::make<Sh>(), b->value, 3))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(93);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_28::operator()()
+Any lambda_closure_28::operator()()
 {
-    SNK_DEF("<lambda>", 95, snakehead::Any);
+    SNK_DEF("<lambda>", 95, Any);
 
-    static constinit const snakehead::dyn::Site site_center_1{"center"};
-            SNK_ROOTS((snakehead::Any) tmp_1);
+    static constinit const py::dyn::Site site_center_1{"center"};  SNK_ROOTS((Any) tmp_1);
     // L95: b.center(Sh(b, 10)))
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_center_1, b->value,
-            {snakehead::box(snakehead::init(snakehead::make<Sh>(), b->value, 10))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(95);
+    Any tmp_1 = py::dyn::callmethod(site_center_1, b->value,
+            {py::box(py::init(py::make<Sh>(), b->value, 10))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(95);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_29::operator()()
+Any lambda_closure_29::operator()()
 {
-    SNK_DEF("<lambda>", 97, snakehead::Any);
+    SNK_DEF("<lambda>", 97, Any);
 
-    static constinit const snakehead::dyn::Site site_zfill_1{"zfill"};
-            SNK_ROOTS((snakehead::Any) tmp_1);
+    static constinit const py::dyn::Site site_zfill_1{"zfill"};  SNK_ROOTS((Any) tmp_1);
     // L97: b.zfill(Sh(b, 10)))
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_zfill_1, b->value,
-            {snakehead::box(snakehead::init(snakehead::make<Sh>(), b->value, 10))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(97);
+    Any tmp_1 = py::dyn::callmethod(site_zfill_1, b->value,
+            {py::box(py::init(py::make<Sh>(), b->value, 10))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(97);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_30::operator()()
+Any lambda_closure_30::operator()()
 {
-    SNK_DEF("<lambda>", 99, snakehead::Any);
+    SNK_DEF("<lambda>", 99, Any);
 
-    static constinit const snakehead::dyn::Site site_expandtabs_1{"expandtabs"};
-            SNK_ROOTS((snakehead::Any) tmp_1);
+    static constinit const py::dyn::Site site_expandtabs_1{"expandtabs"};  SNK_ROOTS((Any) tmp_1);
     // L99: b.expandtabs(Sh(b, 4)))
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_expandtabs_1, b->value,
-            {snakehead::box(snakehead::init(snakehead::make<Sh>(), b->value, 4))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(99);
+    Any tmp_1 = py::dyn::callmethod(site_expandtabs_1, b->value,
+            {py::box(py::init(py::make<Sh>(), b->value, 4))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(99);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_31::operator()()
+Any lambda_closure_31::operator()()
 {
-    SNK_DEF("<lambda>", 101, snakehead::Any);
+    SNK_DEF("<lambda>", 101, Any);
 
-    static constinit const snakehead::dyn::Site site_hex_1{"hex"};
-            SNK_ROOTS((snakehead::Any) tmp_1);
+    static constinit const py::dyn::Site site_hex_1{"hex"};  SNK_ROOTS((Any) tmp_1);
     // L101: b.hex(":", Sh(b, 2)))
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_hex_1, b->value,
-            {snakehead::box(snakehead::str(":")),
-            snakehead::box(snakehead::init(snakehead::make<Sh>(), b->value, 2))});
+    Any tmp_1 = py::dyn::callmethod(site_hex_1, b->value,
+            {py::box(str(":")), py::box(py::init(py::make<Sh>(), b->value, 2))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(101);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_32::operator()()
+Any lambda_closure_32::operator()()
 {
-    SNK_DEF("<lambda>", 103, snakehead::Any);  SNK_ROOTS((snakehead::Any) tmp_1);
+    SNK_DEF("<lambda>", 103, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L103: b[Sh(b, 0):])
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
-            {b->value, snakehead::box(snakehead::init(snakehead::make<Sh>(), b->value, 0)),
-            snakehead::Any(), snakehead::Any()});  SNK_KEEP(tmp_1); SNK_CHECK_GC(103);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(44), "",
+            {b->value, py::box(py::init(py::make<Sh>(), b->value, 0)), Any(), Any()});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(103);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_33::operator()()
+Any lambda_closure_33::operator()()
 {
-    SNK_DEF("<lambda>", 105, snakehead::Any);  SNK_ROOTS((snakehead::Any) tmp_1);
+    SNK_DEF("<lambda>", 105, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L105: b[Sh(b, 0)])
-    snakehead::Any tmp_1 = snakehead::dyn::getitem(b->value,
-            snakehead::box(snakehead::init(snakehead::make<Sh>(), b->value, 0)));
+    Any tmp_1 = py::dyn::getitem(b->value, py::box(py::init(py::make<Sh>(), b->value, 0)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(105);
     return tmp_1;
 }
@@ -532,8 +488,8 @@ void main()
 {
     SNK_DEF("main", 57, void);
 
-    snakehead::Cell<snakehead::Any>* x = snakehead::make<snakehead::Cell<snakehead::Any>>();
-    snakehead::Cell<snakehead::Any>* b = snakehead::make<snakehead::Cell<snakehead::Any>>();
+    py::Cell<Any>* x = py::make<py::Cell<Any>>();
+    py::Cell<Any>* b = py::make<py::Cell<Any>>();
     // L58: for x in (b"ab", bytearray(b"ab"), "ab", [1], (1,)):
     //          print(type(x).__name__)
     //          t(lambda: x + R())
@@ -546,8 +502,8 @@ void main()
     //          t(lambda: imul(x, Ix(2)))
     //          t(lambda: x * Ix(-1))
     //          t(lambda: x[Ix(0)])
-    snakehead::Any tmp_1 = snakehead::dyn::unbound();  SNK_CHECK(58);
-    x->value = snakehead::stored<snakehead::Any>(x, tmp_1);  SNK_CHECK(58);
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(58);
+    x->value = py::stored<Any>(x, tmp_1);  SNK_CHECK(58);
     // L58: for x in (b"ab", bytearray(b"ab"), "ab", [1], (1,)):
     //          print(type(x).__name__)
     //          t(lambda: x + R())
@@ -560,12 +516,11 @@ void main()
     //          t(lambda: imul(x, Ix(2)))
     //          t(lambda: x * Ix(-1))
     //          t(lambda: x[Ix(0)])
-    snakehead::Any tmp_2 = snakehead::dyn::unbound();  SNK_CHECK(58);
-    b->value = snakehead::stored<snakehead::Any>(b, tmp_2);  SNK_CHECK(58);
-            SNK_ROOTS(x, b, tmp_1, tmp_2, (snakehead::Any) tmp_3, (snakehead::Any) tmp_4,
-                    (snakehead::Any) tmp_5, (snakehead::Any) tmp_6,
-                    (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Any) _dyn_x_58_4,
-                    (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Any) _dyn_x_70_4);
+    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(58);
+    b->value = py::stored<Any>(b, tmp_2);  SNK_CHECK(58);
+            SNK_ROOTS(x, b, tmp_1, tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (py::shadow::ErasedWide) held, (Any) _dyn_x_58_4,
+                    (py::shadow::ErasedWide) held_2, (Any) _dyn_x_70_4);
     // L58: for x in (b"ab", bytearray(b"ab"), "ab", [1], (1,)):
     //          print(type(x).__name__)
     //          t(lambda: x + R())
@@ -578,104 +533,87 @@ void main()
     //          t(lambda: imul(x, Ix(2)))
     //          t(lambda: x * Ix(-1))
     //          t(lambda: x[Ix(0)])
-    snakehead::Any tmp_3 = snakehead::box(snakehead::bytes_literal<"ab">());
-            SNK_KEEP(tmp_3); SNK_GC();
-    snakehead::Any tmp_4 = snakehead::box(
-            snakehead::bytearray::of_view(snakehead::bytes_literal<"ab">()));
-            SNK_KEEP(tmp_4); SNK_GC();
-    snakehead::Any tmp_5 = snakehead::box(snakehead::str("ab"));  SNK_KEEP(tmp_5); SNK_GC();
-    snakehead::Any tmp_6 = snakehead::dyn::box_copy(snakehead::list<snakehead::Int>{1});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(58);
+    Any tmp_3 = py::box(py::bytes_literal<"ab">());  SNK_KEEP(tmp_3); SNK_GC();
+    Any tmp_4 = py::box(bytearray::of_view(py::bytes_literal<"ab">()));  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::box(str("ab"));  SNK_KEEP(tmp_5); SNK_GC();
+    Any tmp_6 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_6); SNK_CHECK_GC(58);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Any>{tmp_3, tmp_4, tmp_5, tmp_6,
-                snakehead::box(std::tuple<snakehead::Int>{1})};  SNK_KEEP(snk_held_1); SNK_GC();
-        for (snakehead::Any _dyn_x_58_4 : snk_held_1) {  SNK_KEEP(_dyn_x_58_4); SNK_GC_POLL(58);
-            x->value = snakehead::stored<snakehead::Any>(x, _dyn_x_58_4);
+        auto&& held = list<Any>{tmp_3, tmp_4, tmp_5, tmp_6, py::box(std::tuple<Int>{1})};
+                SNK_KEEP(held); SNK_GC();
+        for (Any _dyn_x_58_4 : held) {  SNK_KEEP(_dyn_x_58_4); SNK_GC_POLL(58);
+            x->value = py::stored<Any>(x, _dyn_x_58_4);
             // L59: print(type(x).__name__)
-            snakehead::str tmp_7 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(49), "typename", {x->value}));
+            str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x->value}));
                     SNK_CHECK(59);
-            snakehead::print(tmp_7);  SNK_CHECK(59);
-            ::snk::dynamic_bytes_objects::t(lambda_closure_0{x});  SNK_CHECK(60);
-            ::snk::dynamic_bytes_objects::t(lambda_closure_1{x});  SNK_CHECK(61);
-            ::snk::dynamic_bytes_objects::t(lambda_closure_2{x});  SNK_CHECK(62);
-            ::snk::dynamic_bytes_objects::t(lambda_closure_3{x});  SNK_CHECK(63);
-            ::snk::dynamic_bytes_objects::t(lambda_closure_4{x});  SNK_CHECK(64);
-            ::snk::dynamic_bytes_objects::t(lambda_closure_5{x});  SNK_CHECK(65);
-            ::snk::dynamic_bytes_objects::t(lambda_closure_6{x});  SNK_CHECK(66);
-            ::snk::dynamic_bytes_objects::t(lambda_closure_7{x});  SNK_CHECK(67);
-            ::snk::dynamic_bytes_objects::t(lambda_closure_8{x});  SNK_CHECK(68);
-            ::snk::dynamic_bytes_objects::t(lambda_closure_9{x});  SNK_CHECK(69);
+            py::print(tmp_7);  SNK_CHECK(59);
+            dynamic_bytes_objects::t(lambda_closure_0{x});  SNK_CHECK(60);
+            dynamic_bytes_objects::t(lambda_closure_1{x});  SNK_CHECK(61);
+            dynamic_bytes_objects::t(lambda_closure_2{x});  SNK_CHECK(62);
+            dynamic_bytes_objects::t(lambda_closure_3{x});  SNK_CHECK(63);
+            dynamic_bytes_objects::t(lambda_closure_4{x});  SNK_CHECK(64);
+            dynamic_bytes_objects::t(lambda_closure_5{x});  SNK_CHECK(65);
+            dynamic_bytes_objects::t(lambda_closure_6{x});  SNK_CHECK(66);
+            dynamic_bytes_objects::t(lambda_closure_7{x});  SNK_CHECK(67);
+            dynamic_bytes_objects::t(lambda_closure_8{x});  SNK_CHECK(68);
+            dynamic_bytes_objects::t(lambda_closure_9{x});  SNK_CHECK(69);
         }
     }
             SNK_DROP(tmp_1, tmp_2);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::Any>{
-                snakehead::box(snakehead::bytes_literal<"ab">()),
-                snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"ab">()))};
-                SNK_KEEP(snk_held_2); SNK_GC();
-        for (snakehead::Any _dyn_x_70_4 : snk_held_2) {  SNK_KEEP(_dyn_x_70_4); SNK_GC_POLL(70);
-            x->value = snakehead::stored<snakehead::Any>(x, _dyn_x_70_4);
-            ::snk::dynamic_bytes_objects::t(lambda_closure_10{x});  SNK_CHECK(71);
-            ::snk::dynamic_bytes_objects::t(lambda_closure_11{x});  SNK_CHECK(72);
-            ::snk::dynamic_bytes_objects::t(lambda_closure_12{x});  SNK_CHECK(73);
-            ::snk::dynamic_bytes_objects::t(lambda_closure_13{x});  SNK_CHECK(74);
-            ::snk::dynamic_bytes_objects::t(lambda_closure_14{});  SNK_CHECK(75);
-            ::snk::dynamic_bytes_objects::t(lambda_closure_15{});  SNK_CHECK(76);
+        auto&& held_2 = list<Any>{py::box(py::bytes_literal<"ab">()),
+                py::box(bytearray::of_view(py::bytes_literal<"ab">()))};
+                SNK_KEEP(held_2); SNK_GC();
+        for (Any _dyn_x_70_4 : held_2) {  SNK_KEEP(_dyn_x_70_4); SNK_GC_POLL(70);
+            x->value = py::stored<Any>(x, _dyn_x_70_4);
+            dynamic_bytes_objects::t(lambda_closure_10{x});  SNK_CHECK(71);
+            dynamic_bytes_objects::t(lambda_closure_11{x});  SNK_CHECK(72);
+            dynamic_bytes_objects::t(lambda_closure_12{x});  SNK_CHECK(73);
+            dynamic_bytes_objects::t(lambda_closure_13{x});  SNK_CHECK(74);
+            dynamic_bytes_objects::t(lambda_closure_14{});  SNK_CHECK(75);
+            dynamic_bytes_objects::t(lambda_closure_15{});  SNK_CHECK(76);
         }
     }
             SNK_DROP(x);
-    ::snk::dynamic_bytes_objects::t(lambda_closure_16{});  SNK_CHECK(77);
-    ::snk::dynamic_bytes_objects::t(lambda_closure_17{});  SNK_CHECK(78);
-    ::snk::dynamic_bytes_objects::t(lambda_closure_18{});  SNK_CHECK(79);
-    ::snk::dynamic_bytes_objects::t(lambda_closure_19{});  SNK_CHECK(80);
-    ::snk::dynamic_bytes_objects::t(lambda_closure_20{});  SNK_CHECK(81);
-    ::snk::dynamic_bytes_objects::t(lambda_closure_21{});  SNK_CHECK(82);
-    ::snk::dynamic_bytes_objects::t(lambda_closure_22{});  SNK_CHECK(83);
-    b->value = snakehead::stored<snakehead::Any>(b,
-            snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
+    dynamic_bytes_objects::t(lambda_closure_16{});  SNK_CHECK(77);
+    dynamic_bytes_objects::t(lambda_closure_17{});  SNK_CHECK(78);
+    dynamic_bytes_objects::t(lambda_closure_18{});  SNK_CHECK(79);
+    dynamic_bytes_objects::t(lambda_closure_19{});  SNK_CHECK(80);
+    dynamic_bytes_objects::t(lambda_closure_20{});  SNK_CHECK(81);
+    dynamic_bytes_objects::t(lambda_closure_21{});  SNK_CHECK(82);
+    dynamic_bytes_objects::t(lambda_closure_22{});  SNK_CHECK(83);
+    b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
             SNK_GC();
-    ::snk::dynamic_bytes_objects::t(lambda_closure_23{b});  SNK_CHECK(85);
-    b->value = snakehead::stored<snakehead::Any>(b,
-            snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
+    dynamic_bytes_objects::t(lambda_closure_23{b});  SNK_CHECK(85);
+    b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
             SNK_GC();
-    ::snk::dynamic_bytes_objects::t(lambda_closure_24{b});  SNK_CHECK(87);
-    b->value = snakehead::stored<snakehead::Any>(b,
-            snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
+    dynamic_bytes_objects::t(lambda_closure_24{b});  SNK_CHECK(87);
+    b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
             SNK_GC();
-    ::snk::dynamic_bytes_objects::t(lambda_closure_25{b});  SNK_CHECK(89);
-    b->value = snakehead::stored<snakehead::Any>(b,
-            snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
+    dynamic_bytes_objects::t(lambda_closure_25{b});  SNK_CHECK(89);
+    b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
             SNK_GC();
-    ::snk::dynamic_bytes_objects::t(lambda_closure_26{b});  SNK_CHECK(91);
-    b->value = snakehead::stored<snakehead::Any>(b,
-            snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
+    dynamic_bytes_objects::t(lambda_closure_26{b});  SNK_CHECK(91);
+    b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
             SNK_GC();
-    ::snk::dynamic_bytes_objects::t(lambda_closure_27{b});  SNK_CHECK(93);
-    b->value = snakehead::stored<snakehead::Any>(b,
-            snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
+    dynamic_bytes_objects::t(lambda_closure_27{b});  SNK_CHECK(93);
+    b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
             SNK_GC();
-    ::snk::dynamic_bytes_objects::t(lambda_closure_28{b});  SNK_CHECK(95);
-    b->value = snakehead::stored<snakehead::Any>(b,
-            snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
+    dynamic_bytes_objects::t(lambda_closure_28{b});  SNK_CHECK(95);
+    b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
             SNK_GC();
-    ::snk::dynamic_bytes_objects::t(lambda_closure_29{b});  SNK_CHECK(97);
-    b->value = snakehead::stored<snakehead::Any>(b,
-            snakehead::box(snakehead::bytearray::of_view(
-            snakehead::bytes_literal<"ab\011cabc">())));  SNK_GC();
-    ::snk::dynamic_bytes_objects::t(lambda_closure_30{b});  SNK_CHECK(99);
-    b->value = snakehead::stored<snakehead::Any>(b,
-            snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
+    dynamic_bytes_objects::t(lambda_closure_29{b});  SNK_CHECK(97);
+    b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"ab\011cabc">())));
             SNK_GC();
-    ::snk::dynamic_bytes_objects::t(lambda_closure_31{b});  SNK_CHECK(101);
-    b->value = snakehead::stored<snakehead::Any>(b,
-            snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
+    dynamic_bytes_objects::t(lambda_closure_30{b});  SNK_CHECK(99);
+    b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
             SNK_GC();
-    ::snk::dynamic_bytes_objects::t(lambda_closure_32{b});  SNK_CHECK(103);
-    b->value = snakehead::stored<snakehead::Any>(b,
-            snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcabc">())));
+    dynamic_bytes_objects::t(lambda_closure_31{b});  SNK_CHECK(101);
+    b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
             SNK_GC();
-    ::snk::dynamic_bytes_objects::t(lambda_closure_33{b});  SNK_CHECK(105);
+    dynamic_bytes_objects::t(lambda_closure_32{b});  SNK_CHECK(103);
+    b->value = py::stored<Any>(b, py::box(bytearray::of_view(py::bytes_literal<"abcabc">())));
+            SNK_GC();
+    dynamic_bytes_objects::t(lambda_closure_33{b});  SNK_CHECK(105);
 }
 
 // dynamic_bytes_objects.py's top, which the initialisation runs.
@@ -683,21 +621,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::dynamic_bytes_objects::main();  SNK_CHECK_GC(108);
+    dynamic_bytes_objects::main();  SNK_CHECK_GC(108);
 }
 
 // The module's initialisation (dynamic_bytes_objects.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -706,176 +644,176 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dynamic_bytes_objects::snk_h_init();  SNK_CHECK(108);
+    dynamic_bytes_objects::snk_h_init();  SNK_CHECK(108);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void R::trace_fields(snakehead::Tracer& t) const
+void R::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(R, "R", "__main__");
 
-void Ix::trace_fields(snakehead::Tracer& t) const
+void Ix::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->n);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Ix, "Ix", "__main__");
 
-void Sh::trace_fields(snakehead::Tracer& t) const
+void Sh::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->b);
+    py::trace(t, this->n);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Sh, "Sh", "__main__");
 
-void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-void lambda_closure_2::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_2::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-void lambda_closure_3::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_3::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-void lambda_closure_4::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_4::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-void lambda_closure_5::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_5::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-void lambda_closure_6::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_6::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-void lambda_closure_7::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_7::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-void lambda_closure_8::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_8::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-void lambda_closure_9::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_9::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-void lambda_closure_10::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_10::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-void lambda_closure_11::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_11::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-void lambda_closure_12::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_12::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-void lambda_closure_13::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_13::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-void lambda_closure_14::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_14::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_15::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_15::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_16::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_16::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_17::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_17::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_18::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_18::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_19::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_19::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_20::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_20::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_21::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_21::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_22::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_22::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_23::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_23::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
+    py::trace(t, this->b);
 }
 
-void lambda_closure_24::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_24::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
+    py::trace(t, this->b);
 }
 
-void lambda_closure_25::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_25::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
+    py::trace(t, this->b);
 }
 
-void lambda_closure_26::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_26::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
+    py::trace(t, this->b);
 }
 
-void lambda_closure_27::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_27::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
+    py::trace(t, this->b);
 }
 
-void lambda_closure_28::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_28::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
+    py::trace(t, this->b);
 }
 
-void lambda_closure_29::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_29::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
+    py::trace(t, this->b);
 }
 
-void lambda_closure_30::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_30::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
+    py::trace(t, this->b);
 }
 
-void lambda_closure_31::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_31::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
+    py::trace(t, this->b);
 }
 
-void lambda_closure_32::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_32::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
+    py::trace(t, this->b);
 }
 
-void lambda_closure_33::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_33::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
+    py::trace(t, this->b);
 }
 
 }  // namespace snk::dynamic_bytes_objects

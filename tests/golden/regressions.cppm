@@ -19,13 +19,11 @@ export module regressions;
 
 import snakehead;
 
-export namespace snk::regressions {
-
-inline constexpr const char* snk_file_ = "regressions.py";
-
-}  // namespace snk::regressions
-
 namespace snk::regressions {
+
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::Int, py::Object, py::fn, py::list,
+        py::str;
 
 [[gnu::noinline]] inline const char* fixed_overflow_(std::int64_t value, const char* type, int)
 {
@@ -37,7 +35,7 @@ namespace snk::regressions {
 [[gnu::noinline]] inline const char* fixed_overflow_(double value, const char* type, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " does not fit in " + type;
+    message = py::to_text(value) + " does not fit in " + type;
     return message.c_str();
 }
 
@@ -46,64 +44,60 @@ namespace snk::regressions {
 export namespace snk::regressions {
 
 struct Runner;
-snakehead::Int trace(snakehead::str label, snakehead::Int v);
+Int trace(str label, Int v);
 void checked_once();
 
-}  // namespace snk::regressions
-
-export namespace snk::regressions {
-
 // L9: class Stop(Exception):
-struct Stop : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Stop : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L13: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L14: def name(self) -> str:
-    virtual snakehead::str name();
+    virtual str name();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L18: class B(A):
 struct B : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L19: def name(self) -> str:
-    SNK_SMALL snakehead::str name() override;
+    SNK_SMALL str name() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L27: class Later:
-struct Later : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
+struct Later : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
 
     // L28: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(snakehead::Int v);
+    SNK_SMALL void init_(Int v);
 
     // L31: def twice(self) -> int:
-    SNK_SMALL snakehead::Int twice();
+    SNK_SMALL Int twice();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L106: class Plain:
 // A context manager whose __enter__ returns nothing (`with p:` did not compile).
-struct Plain : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int depth{};
+struct Plain : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int depth{};
 
     // L109: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -113,112 +107,111 @@ struct Plain : snakehead::Object {
 
     // L115: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb:
     //         TracebackType | None) -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L124: class Link:
-struct Link : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::member<Link> prev{};
+struct Link : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    py::member<Link> prev{};
 
     // L125: def __init__(self, n: int, prev: "Link | None") -> None:
-    SNK_SMALL void init_(snakehead::Int n, Link* prev);
+    SNK_SMALL void init_(Int n, Link* prev);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L173: class Bag:
-struct Bag : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Bag : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L174: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L177: def items(self) -> list[int]:
-    SNK_SMALL snakehead::list<snakehead::Int> items();
+    SNK_SMALL list<Int> items();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L199: class Grabber:
-struct Grabber : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Grabber : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    SNK_SMALL snakehead::Int grab(Runner* r);
+    SNK_SMALL Int grab(Runner* r);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L206: class Runner:
-struct Runner : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Runner : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L207: def run(self) -> int:
-    SNK_SMALL snakehead::Int run();
+    SNK_SMALL Int run();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L211: class Relay:
-struct Relay : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::fn<snakehead::Int(snakehead::Int)> cb{};
-    snakehead::Int y{};
-    snakehead::Int z{};
+struct Relay : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    fn<Int(Int)> cb{};
+    Int y{};
+    Int z{};
 
     // L212: def __init__(self, cb: Callable[[int], int], v: int) -> None:
-    SNK_SMALL void init_(snakehead::fn<snakehead::Int(snakehead::Int)> cb, snakehead::Int v);
+    SNK_SMALL void init_(fn<Int(Int)> cb, Int v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L87: def generator_with_check(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct generator_with_check final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct generator_with_check final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int n;
-    snakehead::Int i;
-    snakehead::Int i_from_1;
-    snakehead::Int i_to_1;
-    snakehead::RangeLoop<true> i_range_1;
-    snakehead::Int trace_1;
+    Int n;
+    Int i;
+    Int i_from_1;
+    Int i_to_1;
+    py::RangeLoop<true> i_range_1;
+    Int trace_1;
 
-    explicit generator_with_check(snakehead::Int n);
+    explicit generator_with_check(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L23: def uses_later() -> int:
-SNK_SMALL snakehead::Int uses_later();
+SNK_SMALL Int uses_later();
 
 // L35: def trace(label: str, v: int) -> int:
-SNK_SMALL snakehead::Int trace(snakehead::str label, snakehead::Int v);
+SNK_SMALL Int trace(str label, Int v);
 
 // L40: def comment_ends_in_backslash(n: int) -> int:
-snakehead::Int comment_ends_in_backslash(snakehead::Int n);
+Int comment_ends_in_backslash(Int n);
 
 // L46: def else_after_jumps() -> None:
 void else_after_jumps();
@@ -233,87 +226,86 @@ void nested_same_counter();
 SNK_SMALL bool chain_order();
 
 // L75: def aug_target_once(xs: list[int]) -> None:
-SNK_SMALL void aug_target_once(snakehead::list<snakehead::Int> xs);
+SNK_SMALL void aug_target_once(list<Int> xs);
 
 // L80: def range_bounds() -> int:
-snakehead::Int range_bounds();
+Int range_bounds();
 
 // L93: def shift(p: float, by: float) -> float:
 SNK_SMALL double shift(double p, double by);
 
 // L98: def literal_choice(flag: bool) -> str:
-SNK_SMALL snakehead::str literal_choice(bool flag);
+SNK_SMALL str literal_choice(bool flag);
 
 // L119: def narrowed_branch(b: B | None) -> str:
-SNK_SMALL snakehead::str narrowed_branch(B* b);
+SNK_SMALL str narrowed_branch(B* b);
 
 // L130: def field_or_local(head: Link, fresh: bool) -> int:
-SNK_SMALL snakehead::Int field_or_local(Link* head, bool fresh);
+SNK_SMALL Int field_or_local(Link* head, bool fresh);
 
 // L137: def with_plain() -> int:
-snakehead::Int with_plain();
+Int with_plain();
 
 // L165: lambda x:
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int x);
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L144: def main() -> None:
 void main();
 
 // L169: def apply_int(f: Callable[[int], int], x: int) -> int:
-SNK_SMALL snakehead::Int apply_int(snakehead::fn<snakehead::Int(snakehead::Int)> f,
-        snakehead::Int x);
+SNK_SMALL Int apply_int(fn<Int(Int)> f, Int x);
 
 // L185: lambda v:
 struct lambda_closure_1 {
-    snakehead::Int operator()(snakehead::Int v);
+    Int operator()(Int v);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L186: lambda v:
 struct lambda_closure_2 {
-    snakehead::Int operator()(snakehead::Int v);
+    Int operator()(Int v);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L187: lambda v:
 struct lambda_closure_3 {
-    snakehead::Int operator()(snakehead::Int v);
+    Int operator()(Int v);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L187: lambda v:
 struct lambda_closure_4 {
-    snakehead::Int operator()(snakehead::Int v);
+    Int operator()(Int v);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L188: lambda v:
 struct lambda_closure_5 {
-    snakehead::Int operator()(snakehead::Int v);
+    Int operator()(Int v);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L190: lambda v:
 struct lambda_closure_6 {
-    snakehead::Int operator()(snakehead::Int v);
+    Int operator()(Int v);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L192: lambda v:
 struct lambda_closure_7 {
-    snakehead::Int operator()(snakehead::Int v);
+    Int operator()(Int v);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L181: def checked_once() -> None:

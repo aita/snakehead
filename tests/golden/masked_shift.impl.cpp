@@ -19,115 +19,108 @@ import snakehead;
 
 namespace snk::masked_shift {
 
+constexpr const char* snk_file_ = "masked_shift.py";
+
 // L16: def __init__(self, seed: int) -> None:
-SNK_SMALL void Rng::init_(snakehead::Int seed)
+SNK_SMALL void Rng::init_(Int seed)
 {
-    state_ = snakehead::stored<snakehead::Int>(this, seed);
+    this->state_ = py::stored<Int>(this, seed);
 }
 
 // L19: def next(self) -> int:
-SNK_SMALL snakehead::Int Rng::next()
+SNK_SMALL Int Rng::next()
 {
-    snakehead::Int x = state_;
-    x = x ^ snakehead::Int(static_cast<std::int64_t>(x.low_bits() << 13 & 4294967295ULL));
-    x = x ^ snakehead::Int(snakehead::rshift(x, snakehead::Int(17)));
-    x = x ^ snakehead::Int(static_cast<std::int64_t>(x.low_bits() << 5 & 4294967295ULL));
-    state_ = snakehead::stored<snakehead::Int>(this, x);
+    Int x = this->state_;
+    x = x ^ Int(static_cast<std::int64_t>(x.low_bits() << 13 & 4294967295ULL));
+    x = x ^ Int(py::rshift(x, Int(17)));
+    x = x ^ Int(static_cast<std::int64_t>(x.low_bits() << 5 & 4294967295ULL));
+    this->state_ = py::stored<Int>(this, x);
     return x;
 }
 
 // L28: def masked(x: int, n: int) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> masked(snakehead::Int x, snakehead::Int n)
+SNK_SMALL list<Int> masked(Int x, Int n)
 {
-    SNK_DEF("masked", 28, snakehead::list<snakehead::Int>);
+    SNK_DEF("masked", 28, list<Int>);
 
     // L29: return [(x << n) & M32, M32 & (x << n), (x << n) & 0xFF, (x << n) & M63, (x << n) & 0,
     //         (x << 1) & 1]
-    snakehead::Int lshift_masked_1{};
-    SNK_REQUIRE(snakehead::lshift_masked(x, n, std::int64_t{4294967295}, lshift_masked_1), 29);
-    snakehead::Int lshift_masked_2{};
-    SNK_REQUIRE(snakehead::lshift_masked(x, n, std::int64_t{4294967295}, lshift_masked_2), 29);
-    snakehead::Int lshift_masked_3{};
-    SNK_REQUIRE(snakehead::lshift_masked(x, n, 255, lshift_masked_3), 29);
-    snakehead::Int lshift_masked_4{};
-    SNK_REQUIRE(snakehead::lshift_masked(x, n, std::int64_t{9223372036854775807}, lshift_masked_4),
-            29);
-    snakehead::Int lshift_masked_5{};
-    SNK_REQUIRE(snakehead::lshift_masked(x, n, 0, lshift_masked_5), 29);
-    return snakehead::list<snakehead::Int>{lshift_masked_1, lshift_masked_2, lshift_masked_3,
-            lshift_masked_4, lshift_masked_5, static_cast<std::int64_t>(x.low_bits() << 1 & 1ULL)};
+    Int lshift_masked_1{};
+    SNK_REQUIRE(py::lshift_masked(x, n, std::int64_t{4294967295}, lshift_masked_1), 29);
+    Int lshift_masked_2{};
+    SNK_REQUIRE(py::lshift_masked(x, n, std::int64_t{4294967295}, lshift_masked_2), 29);
+    Int lshift_masked_3{};
+    SNK_REQUIRE(py::lshift_masked(x, n, 255, lshift_masked_3), 29);
+    Int lshift_masked_4{};
+    SNK_REQUIRE(py::lshift_masked(x, n, std::int64_t{9223372036854775807}, lshift_masked_4), 29);
+    Int lshift_masked_5{};
+    SNK_REQUIRE(py::lshift_masked(x, n, 0, lshift_masked_5), 29);
+    return list<Int>{lshift_masked_1, lshift_masked_2, lshift_masked_3, lshift_masked_4,
+            lshift_masked_5, static_cast<std::int64_t>(x.low_bits() << 1 & 1ULL)};
 }
 
 // L32: def calls(log: list[int], v: int) -> int:
-SNK_SMALL snakehead::Int calls(snakehead::list<snakehead::Int> log, snakehead::Int v)
+SNK_SMALL Int calls(list<Int> log, Int v)
 {
     log.append(v);
     return v;
 }
 
 // L37: def mods(a: int, b: int) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> mods(snakehead::Int a, snakehead::Int b)
+SNK_SMALL list<Int> mods(Int a, Int b)
 {
-    SNK_DEF("mods", 37, snakehead::list<snakehead::Int>);
+    SNK_DEF("mods", 37, list<Int>);
 
     // L38: return [a % b, -a % b, a % -b, -a % -b]
-    snakehead::Int mod_1{};
-    SNK_REQUIRE(snakehead::mod(a, b, mod_1), 38);
-    snakehead::Int mod_2{};
-    SNK_REQUIRE(snakehead::own::mod<1>(-a, b, mod_2), 38);
-    snakehead::Int mod_3{};
-    SNK_REQUIRE(snakehead::own::mod<2>(a, -b, mod_3), 38);
-    snakehead::Int mod_4{};
-    SNK_REQUIRE(snakehead::own::mod<3>(-a, -b, mod_4), 38);
-    return snakehead::list<snakehead::Int>{mod_1, mod_2, mod_3, mod_4};
+    Int mod_1{};
+    SNK_REQUIRE(py::mod(a, b, mod_1), 38);
+    Int mod_2{};
+    SNK_REQUIRE(py::own::mod<1>(-a, b, mod_2), 38);
+    Int mod_3{};
+    SNK_REQUIRE(py::own::mod<2>(a, -b, mod_3), 38);
+    Int mod_4{};
+    SNK_REQUIRE(py::own::mod<3>(-a, -b, mod_4), 38);
+    return list<Int>{mod_1, mod_2, mod_3, mod_4};
 }
 
 // L41: def lowest(a: int, b: int) -> list[int]:
 // With the lowest int, which has no negation.
-SNK_SMALL snakehead::list<snakehead::Int> lowest(snakehead::Int a, snakehead::Int b)
+SNK_SMALL list<Int> lowest(Int a, Int b)
 {
-    SNK_DEF("lowest", 41, snakehead::list<snakehead::Int>);
+    SNK_DEF("lowest", 41, list<Int>);
 
     // L43: return [a % b, 0 % b, 5 % b, -5 % b]
-    snakehead::Int mod_1{};
-    SNK_REQUIRE(snakehead::mod(a, b, mod_1), 43);
-    snakehead::Int mod_2{};
-    SNK_REQUIRE(snakehead::mod(0, b, mod_2), 43);
-    snakehead::Int mod_3{};
-    SNK_REQUIRE(snakehead::mod(5, b, mod_3), 43);
-    snakehead::Int mod_4{};
-    SNK_REQUIRE(snakehead::mod(-5, b, mod_4), 43);
-    return snakehead::list<snakehead::Int>{mod_1, mod_2, mod_3, mod_4};
+    Int mod_1{};
+    SNK_REQUIRE(py::mod(a, b, mod_1), 43);
+    Int mod_2{};
+    SNK_REQUIRE(py::mod(0, b, mod_2), 43);
+    Int mod_3{};
+    SNK_REQUIRE(py::mod(5, b, mod_3), 43);
+    Int mod_4{};
+    SNK_REQUIRE(py::mod(-5, b, mod_4), 43);
+    return list<Int>{mod_1, mod_2, mod_3, mod_4};
 }
 
 // L46: def main() -> None:
 void main()
 {
     SNK_DEF("main", 46, void);
-    SNK_ROOTS((snakehead::stack<Rng>) rng_obj, (snakehead::stack<Rng>) rng_obj_1,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) x,
-            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) n,
-            (snakehead::list<snakehead::Int>) log, (snakehead::Int) calls_1,
-            (snakehead::Int) lshift_masked_1, (snakehead::Int) calls_3, (Rng*) rng,
-            (snakehead::list<snakehead::Int>) snk_h_comp_61_10,
-            (snakehead::list<snakehead::Int>) snk_h_comp_63_10, (snakehead::Int) b,
-            (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::Int) a,
-            (snakehead::shadow::ErasedWide) snk_held_4, (snakehead::Int) b_item_1,
-            (snakehead::shadow::ErasedWide) snk_held_5, (snakehead::Int) b_item_2,
-            (snakehead::list<snakehead::Int>) lowest_1);
+    SNK_ROOTS((py::stack<Rng>) rng_obj, (py::stack<Rng>) rng_obj_1, (py::shadow::ErasedWide) held,
+            (Int) x, (py::shadow::ErasedWide) held_2, (Int) n, (list<Int>) log, (Int) calls_1,
+            (Int) lshift_masked_1, (Int) calls_3, (Rng*) rng, (list<Int>) comp, (list<Int>) comp_2,
+            (Int) b, (py::shadow::ErasedWide) held_3, (Int) a, (py::shadow::ErasedWide) held_4,
+            (Int) b_item_1, (py::shadow::ErasedWide) held_5, (Int) b_item_2, (list<Int>) lowest_1);
 
-    snakehead::stack<Rng> rng_obj;  SNK_KEEP(rng_obj);
-    snakehead::stack<Rng> rng_obj_1;  SNK_KEEP(rng_obj_1);
+    py::stack<Rng> rng_obj;  SNK_KEEP(rng_obj);
+    py::stack<Rng> rng_obj_1;  SNK_KEEP(rng_obj_1);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, 1, -1, 12345, -12345,
-                std::int64_t{1099511627776}, -std::int64_t{1099511627776},
-                snakehead::int_constant<BIG>(), snakehead::int_constant<LOW>(),
-                snakehead::int_constant<std::int64_t{9223372036854775806}>(),
-                snakehead::int_constant<std::int64_t{-9223372036854775807}>()};
-                SNK_KEEP(snk_held_1);
-        for (snakehead::Int x : snk_held_1) {  SNK_KEEP(x); SNK_GC_POLL(47);
+        auto&& held = list<Int>{0, 1, -1, 12345, -12345, std::int64_t{1099511627776},
+                -std::int64_t{1099511627776}, py::int_constant<BIG>(), py::int_constant<LOW>(),
+                py::int_constant<std::int64_t{9223372036854775806}>(),
+                py::int_constant<std::int64_t{-9223372036854775807}>()};  SNK_KEEP(held);
+        for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(47);
             {
-                auto&& snk_held_2 = [] {
+                auto&& held_2 = [] {
                     static constexpr std::int32_t snk_rows_[] = {
                         0,
                         1,
@@ -142,99 +135,87 @@ void main()
                         70,
                         200,
                     };
-                    return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
-                }();  SNK_KEEP(snk_held_2);
-                for (snakehead::Int n : snk_held_2) {  SNK_KEEP(n); SNK_GC_POLL(48);
+                    return py::of_rows<list<Int>>(snk_rows_);
+                }();  SNK_KEEP(held_2);
+                for (Int n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(48);
                     // L49: print(x, n, masked(x, n))
-                    snakehead::list<snakehead::Int> masked_1 = ::snk::masked_shift::masked(x, n);
-                            SNK_CHECK(49);
-                    snakehead::print(x, n, masked_1);  SNK_KEEP(n, x); SNK_CHECK(49);
+                    list<Int> masked_1 = masked_shift::masked(x, n);  SNK_CHECK(49);
+                    py::print(x, n, masked_1);  SNK_KEEP(n, x); SNK_CHECK(49);
                 }
             }
         }
     }
-    snakehead::print(std::int64_t{4294959104}, 0, 0, 0, 0);  SNK_GC();
-    snakehead::list<snakehead::Int> log;  SNK_KEEP(log);
+    py::print(std::int64_t{4294959104}, 0, 0, 0, 0);  SNK_GC();
+    list<Int> log;  SNK_KEEP(log);
     // L54: print((calls(log, 3) << calls(log, 4)) & M32, M32 & (calls(log, 5) << calls(log, 6)),
     //         log)
-    snakehead::Int calls_1 = ::snk::masked_shift::calls(log, 3);  SNK_KEEP(calls_1);
-    snakehead::Int calls_2 = ::snk::masked_shift::calls(log, 4);
-    snakehead::Int lshift_masked_1{};
-    SNK_REQUIRE(snakehead::lshift_masked(calls_1, calls_2, std::int64_t{4294967295},
-            lshift_masked_1), 54);  SNK_KEEP(lshift_masked_1);
-    snakehead::Int calls_3 = ::snk::masked_shift::calls(log, 5);  SNK_KEEP(calls_3);
-    snakehead::Int calls_4 = ::snk::masked_shift::calls(log, 6);
-    snakehead::Int lshift_masked_2{};
-    SNK_REQUIRE(snakehead::lshift_masked(calls_3, calls_4, std::int64_t{4294967295},
-            lshift_masked_2), 54);
-    snakehead::print(lshift_masked_1, lshift_masked_2, log);
+    Int calls_1 = masked_shift::calls(log, 3);  SNK_KEEP(calls_1);
+    Int calls_2 = masked_shift::calls(log, 4);
+    Int lshift_masked_1{};
+    SNK_REQUIRE(py::lshift_masked(calls_1, calls_2, std::int64_t{4294967295}, lshift_masked_1), 54);
+            SNK_KEEP(lshift_masked_1);
+    Int calls_3 = masked_shift::calls(log, 5);  SNK_KEEP(calls_3);
+    Int calls_4 = masked_shift::calls(log, 6);
+    Int lshift_masked_2{};
+    SNK_REQUIRE(py::lshift_masked(calls_3, calls_4, std::int64_t{4294967295}, lshift_masked_2), 54);
+    py::print(lshift_masked_1, lshift_masked_2, log);
             SNK_KEEP(log, lshift_masked_1); SNK_DROP(log); SNK_CHECK_GC(54);
-    snakehead::print(101130240 & -256, -256 & -101130240, std::int64_t{4611686018427387904} & LOW);
+    py::print(101130240 & -256, -256 & -101130240, std::int64_t{4611686018427387904} & LOW);
             SNK_GC();
     std::int64_t mask = M32;
-    snakehead::print(101130240 & mask);  SNK_GC();
-    Rng* rng = snakehead::init(rng_obj.make(), std::int64_t{2463534242});  SNK_KEEP(rng); SNK_GC();
+    py::print(101130240 & mask);  SNK_GC();
+    Rng* rng = py::init(rng_obj.make(), std::int64_t{2463534242});  SNK_KEEP(rng); SNK_GC();
     // L61: print([rng.next() for _ in range(8)], rng.state)
-    snakehead::list<snakehead::Int> snk_h_comp_61_10;  SNK_KEEP(snk_h_comp_61_10);
-    for (std::int64_t snk_h_v_ZuZu61_10 = 0; snk_h_v_ZuZu61_10 < 8; ) {  SNK_GC_POLL(61);
-        const std::int64_t snk_h_v_ZuZu61_10_end_1 =
-                snakehead::range_block_end(snk_h_v_ZuZu61_10, 8, 1);
-        for (; snk_h_v_ZuZu61_10 < snk_h_v_ZuZu61_10_end_1; snk_h_v_ZuZu61_10++) {  SNK_GC();
+    list<Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t ZuZu61_10 = 0; ZuZu61_10 < 8; ) {  SNK_GC_POLL(61);
+        const std::int64_t ZuZu61_10_end_1 = py::range_block_end(ZuZu61_10, 8, 1);
+        for (; ZuZu61_10 < ZuZu61_10_end_1; ZuZu61_10++) {  SNK_GC();
             // L61: [rng.next() for _ in range(8)], rng.state)
-            snakehead::Int next_1 = rng->next();
-            snk_h_comp_61_10.append(next_1);
+            Int next_1 = rng->next();
+            comp.append(next_1);
         }
     }
-    snakehead::print(snk_h_comp_61_10, rng->state_);
-            SNK_KEEP(snk_h_comp_61_10); SNK_DROP(snk_h_comp_61_10); SNK_CHECK_GC(61);
-    rng = snakehead::init(rng_obj_1.make(), snakehead::int_constant<BIG>());
-            SNK_KEEP(rng); SNK_GC();
+    py::print(comp, rng->state_);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(61);
+    rng = py::init(rng_obj_1.make(), py::int_constant<BIG>());  SNK_KEEP(rng); SNK_GC();
     // L63: print([rng.next() for _ in range(4)])
-    snakehead::list<snakehead::Int> snk_h_comp_63_10;  SNK_KEEP(snk_h_comp_63_10);
-    for (std::int64_t snk_h_v_ZuZu63_10 = 0; snk_h_v_ZuZu63_10 < 4; ) {  SNK_GC_POLL(63);
-        const std::int64_t snk_h_v_ZuZu63_10_end_1 =
-                snakehead::range_block_end(snk_h_v_ZuZu63_10, 4, 1);
-        for (; snk_h_v_ZuZu63_10 < snk_h_v_ZuZu63_10_end_1; snk_h_v_ZuZu63_10++) {  SNK_GC();
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    for (std::int64_t ZuZu63_10 = 0; ZuZu63_10 < 4; ) {  SNK_GC_POLL(63);
+        const std::int64_t ZuZu63_10_end_1 = py::range_block_end(ZuZu63_10, 4, 1);
+        for (; ZuZu63_10 < ZuZu63_10_end_1; ZuZu63_10++) {  SNK_GC();
             // L63: [rng.next() for _ in range(4)])
-            snakehead::Int next_2 = rng->next();
-            snk_h_comp_63_10.append(next_2);
+            Int next_2 = rng->next();
+            comp_2.append(next_2);
         }
     }
             SNK_DROP(rng);
-    snakehead::print(snk_h_comp_63_10);
-            SNK_KEEP(snk_h_comp_63_10); SNK_DROP(snk_h_comp_63_10); SNK_CHECK_GC(63);
-    snakehead::Int b;  SNK_KEEP(b);
+    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(63);
+    Int b;  SNK_KEEP(b);
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::Int>{0, 1, 7, 8, 12345,
-                snakehead::int_constant<BIG>(),
-                snakehead::int_constant<std::int64_t{9223372036854775806}>()};
-                SNK_KEEP(snk_held_3);
-        for (snakehead::Int a : snk_held_3) {  SNK_KEEP(a); SNK_GC_POLL(64);
+        auto&& held_3 = list<Int>{0, 1, 7, 8, 12345, py::int_constant<BIG>(),
+                py::int_constant<std::int64_t{9223372036854775806}>()};  SNK_KEEP(held_3);
+        for (Int a : held_3) {  SNK_KEEP(a); SNK_GC_POLL(64);
             {
-                auto&& snk_held_4 = snakehead::list<snakehead::Int>{1, 2, 7, 8, 12345,
-                        snakehead::int_constant<BIG>()};  SNK_KEEP(snk_held_4);
-                for (snakehead::Int b_item_1 : snk_held_4) {  SNK_KEEP(b_item_1); SNK_GC();
+                auto&& held_4 = list<Int>{1, 2, 7, 8, 12345, py::int_constant<BIG>()};
+                        SNK_KEEP(held_4);
+                for (Int b_item_1 : held_4) {  SNK_KEEP(b_item_1); SNK_GC();
                     b = b_item_1;  SNK_KEEP(b); SNK_POLL(65);
                     // L66: print(a, b, mods(a, b))
-                    snakehead::list<snakehead::Int> mods_1 = ::snk::masked_shift::mods(a, b);
-                            SNK_CHECK(66);
-                    snakehead::print(a, b, mods_1);  SNK_KEEP(a, b); SNK_CHECK(66);
+                    list<Int> mods_1 = masked_shift::mods(a, b);  SNK_CHECK(66);
+                    py::print(a, b, mods_1);  SNK_KEEP(a, b); SNK_CHECK(66);
                 }
             }
         }
     }
     {
-        auto&& snk_held_5 = snakehead::list<snakehead::Int>{7, -7, snakehead::int_constant<BIG>(),
-                -1, snakehead::int_constant<LOW>()};  SNK_KEEP(snk_held_5);
-        for (snakehead::Int b_item_2 : snk_held_5) {  SNK_KEEP(b_item_2); SNK_GC();
+        auto&& held_5 = list<Int>{7, -7, py::int_constant<BIG>(), -1, py::int_constant<LOW>()};
+                SNK_KEEP(held_5);
+        for (Int b_item_2 : held_5) {  SNK_KEEP(b_item_2); SNK_GC();
             b = b_item_2;  SNK_KEEP(b); SNK_POLL(67);
             // L68: print(b, lowest(LOW, b), lowest(b, LOW))
-            snakehead::list<snakehead::Int> lowest_1 =
-                    ::snk::masked_shift::lowest(snakehead::int_constant<LOW>(), b);
+            list<Int> lowest_1 = masked_shift::lowest(py::int_constant<LOW>(), b);
                     SNK_KEEP(lowest_1); SNK_CHECK(68);
-            snakehead::list<snakehead::Int> lowest_2 =
-                    ::snk::masked_shift::lowest(b, snakehead::int_constant<LOW>());  SNK_CHECK(68);
-            snakehead::print(b, lowest_1, lowest_2);
+            list<Int> lowest_2 = masked_shift::lowest(b, py::int_constant<LOW>());  SNK_CHECK(68);
+            py::print(b, lowest_1, lowest_2);
                     SNK_KEEP(b, lowest_1); SNK_DROP(lowest_1); SNK_CHECK(68);
         }
     }
@@ -242,9 +223,9 @@ void main()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Rng::trace_fields(snakehead::Tracer& t) const
+void Rng::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->state_);
+    py::trace(t, this->state_);
 }
 
 SNK_CLASS_TABLES(Rng, "Rng", "__main__");

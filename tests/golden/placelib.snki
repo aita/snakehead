@@ -2,4 +2,4 @@ snakehead-interface 1
 module placelib (placelib.py)
 imports 
 def f(x: int) -> int: may raise ValueError, RecursionError; noalloc; escapes x
-cpp-interface 37c564daa2496b425a89529cd24774ef
+cpp-interface c6f29227b5b5405e49ef154f0c795602

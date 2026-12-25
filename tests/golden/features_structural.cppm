@@ -22,6 +22,13 @@ export module features_structural;
 
 import snakehead;
 
+namespace snk::features_structural {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::str;
+
+}  // namespace snk::features_structural
+
 export namespace snk::features_structural {
 
 inline constexpr const char* snk_file_ = "features_structural.py";
@@ -34,7 +41,7 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -46,7 +53,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -59,32 +66,32 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::features_structural {
 
 // L8: class Shape(Protocol):
-struct Shape : snakehead::Object {
-    snakehead::str& name;
+struct Shape : Object {
+    str& name;
 
     // (the attributes: references to the object's own fields)
-    explicit Shape(snakehead::str& name);
+    explicit Shape(str& name);
 
     // L11: def area(self) -> float:
     virtual double area() = 0;
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Shape, stored as a Shape (type erasure): its functions call the object's
 template <class T>
 struct Shape_of final : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit Shape_of(T obj);
 
     double area() override;
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> Shape_of<T>::Shape_of(T obj) : Shape(obj->name), obj(obj) {}
@@ -94,26 +101,25 @@ template <class T> double Shape_of<T>::area()
     return obj->area();
 }
 
-template <class T> void Shape_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Shape_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType Shape_of<T>::gc_type{sizeof(Shape_of<T>),
-        &snakehead::trace_object<Shape_of<T>>, nullptr, false, 0, &Shape_of<T>::descriptor};
-template <class T> const snakehead::Descriptor Shape_of<T>::descriptor{"Shape", nullptr,
-        &Shape_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Shape_of<T>>};
+template <class T> const py::GcType Shape_of<T>::gc_type{sizeof(Shape_of<T>),
+        &py::trace_object<Shape_of<T>>, nullptr, false, 0, &Shape_of<T>::descriptor};
+template <class T> const py::Descriptor Shape_of<T>::descriptor{"Shape", nullptr,
+        &Shape_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Shape_of<T>>};
 
 // what Shape asks of a class (the checker has checked the types)
 template <class T>
 concept Shape_protocol = requires(T x) { x->area(); x->name; };
 
 // L14: class Square:
-struct Square : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Square : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
     double side{};
 
     // L15: def __init__(self, side: float) -> None:
@@ -122,14 +128,14 @@ struct Square : snakehead::Object {
     // L19: def area(self) -> float:
     SNK_SMALL double area();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L23: class Circle:
-struct Circle : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Circle : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
     double r{};
 
     // L24: def __init__(self, r: float) -> None:
@@ -138,17 +144,17 @@ struct Circle : snakehead::Object {
     // L28: def area(self) -> float:
     SNK_SMALL double area();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L36: class Point(NamedTuple):
 struct Point {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
-    snakehead::Int y = 0;
+    static const py::Descriptor descriptor;
+    Int x;
+    Int y = 0;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Point& snk_h_other) const;
@@ -157,73 +163,71 @@ struct Point {
     bool lt_(const Point& snk_h_other) const;
 
     // L40: def norm1(self) -> int:
-    SNK_SMALL snakehead::Int norm1() const;
+    SNK_SMALL Int norm1() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::pair<snakehead::Int, snakehead::Int> as_tuple_(const Point& o) { return {o.x, o.y}; }
-inline std::uint64_t hash_key(const Point& o) { return snakehead::hash_key(as_tuple_(o)); }
+inline std::pair<Int, Int> as_tuple_(const Point& o) { return {o.x, o.y}; }
+inline std::uint64_t hash_key(const Point& o) { return py::hash_key(as_tuple_(o)); }
 inline bool key_equal(const Point& a,
-        const Point& b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
+        const Point& b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L44: class Movie(TypedDict):
-struct Movie : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str title{};
-    snakehead::Int year{};
-    snakehead::KeyOrder<2> keys_;
+struct Movie : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str title{};
+    Int year{};
+    py::KeyOrder<2> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
-    Movie(snakehead::KeyOrder<2> snk_h_keys, snakehead::str title, snakehead::Int year);
+    Movie(py::KeyOrder<2> snk_h_keys, str title, Int year);
 
     // (a dict's repr, in the order of its keys)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (== of dicts: the same keys, with equal values)
     bool eq_(const Movie* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L49: class Options(TypedDict, total=False):
-struct Options : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Options : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool verbose{};
-    snakehead::str name{};
-    snakehead::KeyOrder<2> keys_;
+    str name{};
+    py::KeyOrder<2> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
-    Options(snakehead::KeyOrder<2> snk_h_keys, bool verbose, snakehead::str name);
+    Options(py::KeyOrder<2> snk_h_keys, bool verbose, str name);
 
     // (a dict's repr, in the order of its keys)
-    snakehead::str repr_() const;
+    str repr_() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L32: def describe(s: Shape) -> str:
-template <Shape_protocol Shape_s> snakehead::str describe(Shape_s s)
+template <Shape_protocol Shape_s> str describe(Shape_s s)
 {
-    SNK_DEF("describe", 32, snakehead::str);
+    SNK_DEF("describe", 32, str);
 
     // L33: return s.name + "=" + str(s.area())
-    snakehead::str tmp_1 = s->name;
+    str tmp_1 = s->name;
     double area_1 = s->area();  SNK_CHECK(33);
-    return snakehead::format(tmp_1, "=", area_1);
+    return py::format(tmp_1, "=", area_1);
 }
 
 // L57: def speed(m: Mode) -> int:
-SNK_SMALL snakehead::Int speed(snakehead::str m);
+SNK_SMALL Int speed(str m);
 
 // L70: def double(x: int | str) -> int | str:
-SNK_SMALL std::variant<snakehead::Int, snakehead::str> double_(
-        std::variant<snakehead::Int, snakehead::str> x);
+SNK_SMALL std::variant<Int, str> double_(std::variant<Int, str> x);
 
 // L80: def find(k: int, missing_ok: bool = False) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> find(snakehead::Int k,
-        bool missing_ok = false);
+SNK_SMALL Optional<str> find(Int k, bool missing_ok = false);
 
 // L88: def main() -> None:
 void main();

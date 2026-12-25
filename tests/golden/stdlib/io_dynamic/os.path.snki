@@ -4,4 +4,4 @@ imports snakehead_sys ntpath posixpath snakehead_files snakehead_osbase
 def split(p: PathLike | str) -> tuple[str, str]: may raise MemoryError, OverflowError; may allocate; escapes p
 def basename(p: PathLike | str) -> str: may allocate; escapes p
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 8f8555cc0eebe02f80b5eac9260de2e7
+cpp-interface 97de137ac71a3222c246273c95a1fbed

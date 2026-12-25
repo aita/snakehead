@@ -14,108 +14,113 @@ export module eq_of_fields;
 
 import snakehead;
 
-export namespace snk::eq_of_fields {
+namespace snk::eq_of_fields {
 
-inline constexpr const char* snk_file_ = "eq_of_fields.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::eq_of_fields
+
+export namespace snk::eq_of_fields {
 
 // L6: @dataclass
 // L7: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
-    snakehead::member<Node> next{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
+    py::member<Node> next{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int v, Node* next = nullptr);
+    void init_(Int v, Node* next = nullptr);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Node* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L12: @dataclass
 // L13: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x);
+    void init_(Int x);
 
     // (the __eq__ @dataclass generates)
     virtual bool eq_(const P* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: @dataclass
 // L18: class Q(P):
 struct Q : P {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int y{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int y{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Int y = 0);
+    void init_(Int x, Int y = 0);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const P* snk_h_other_) const override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: class Own:
-struct Own : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int k{};
-    snakehead::member<Own> o{};
+struct Own : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int k{};
+    py::member<Own> o{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     // L23: def __init__(self, k: int, o: "Own | None" = None) -> None:
-    SNK_SMALL void init_(snakehead::Int k, Own* o = nullptr);
+    SNK_SMALL void init_(Int k, Own* o = nullptr);
 
     // L27: def __eq__(self, other: object) -> bool:
     virtual bool eq_(Own* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L32: class Sub(Own):
 struct Sub : Own {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L33: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Own* other) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L38: class L:
-struct L : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Node> head{};
-    snakehead::member<P> p{};
-    snakehead::member<P> q{};
-    snakehead::member<Q> qq{};
-    snakehead::member<P> op{};
-    snakehead::list<Node*> items{};
-    snakehead::member<Own> own{};
-    snakehead::member<Sub> sub{};
+struct L : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Node> head{};
+    py::member<P> p{};
+    py::member<P> q{};
+    py::member<Q> qq{};
+    py::member<P> op{};
+    list<Node*> items{};
+    py::member<Own> own{};
+    py::member<Sub> sub{};
 
     // L39: def __init__(self) -> None:
     void init_();
 
     // L49: def has(self, n: Node) -> str:
-    snakehead::str has(Node* n);
+    str has(Node* n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline L* l{};
@@ -127,12 +132,12 @@ inline std::pair<Node*, P*> t{};
 void go(L* l, P* b, P* ob);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, l);
-    snakehead::trace(snk_h_tracer, n);
-    snakehead::trace(snk_h_tracer, nn);
-    snakehead::trace(snk_h_tracer, t);
+    py::trace(tracer, l);
+    py::trace(tracer, n);
+    py::trace(tracer, nn);
+    py::trace(tracer, t);
 }
 
 // eq_of_fields.py's top, which the initialisation runs.

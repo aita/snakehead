@@ -21,109 +21,110 @@ import snakehead;
 
 namespace snk::frame_reuse_loop {
 
+using py::ValueError, py::list, py::none;
+
+constexpr const char* snk_file_ = "frame_reuse_loop.py";
+
 // L9: def __init__(self, n: int, name: str) -> None:
-SNK_SMALL void Acc::init_(snakehead::Int n, snakehead::str name)
+SNK_SMALL void Acc::init_(Int n, str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->name = py::stored<str>(this, name);
+    this->n = py::stored<Int>(this, n);
 }
 
 // (the __init__ @dataclass generates)
-void D::init_(snakehead::Int n, snakehead::str name)
+void D::init_(Int n, str name)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->n = py::stored<Int>(this, n);
+    this->name = py::stored<str>(this, name);
 }
 
 // L25: def __init__(self, other: "Peek | None", k: int) -> None:
-SNK_SMALL void Peek::init_(Peek* other, snakehead::Int k)
+SNK_SMALL void Peek::init_(Peek* other, Int k)
 {
     SNK_DEF("__init__", 25, void);
 
-    this->k = snakehead::stored<snakehead::Int>(this, k);
-    seen = 0;
-    seen = snakehead::stored<snakehead::Int>(this, look(other));
+    this->k = py::stored<Int>(this, k);
+    this->seen = 0;
+    this->seen = py::stored<Int>(this, look(other));
 }
 
 // L30: def look(self, other: "Peek | None") -> int:
-SNK_SMALL snakehead::Int Peek::look(Peek* other)
+SNK_SMALL Int Peek::look(Peek* other)
 {
-    return other == nullptr ? snakehead::Int(-1) : other->k;
+    return other == none ? Int(-1) : other->k;
 }
 
 // L35: def __init__(self, k: int) -> None:
-SNK_SMALL void Base::init_(snakehead::Int k)
+SNK_SMALL void Base::init_(Int k)
 {
-    this->k = snakehead::stored<snakehead::Int>(this, k);
+    this->k = py::stored<Int>(this, k);
 }
 
 // L40: def __init__(self, prev: "Sub | None", k: int) -> None:
-SNK_SMALL void Sub::init_(Sub* prev, snakehead::Int k)
+SNK_SMALL void Sub::init_(Sub* prev, Int k)
 {
     SNK_DEF("__init__", 40, void);
 
     Base::init_(k);
-    last = snakehead::stored<snakehead::Int>(this, prev != nullptr ? prev->k : snakehead::Int(0));
+    this->last = py::stored<Int>(this, prev != none ? prev->k : Int(0));
 }
 
 // L83: def __init__(self, n: int) -> None:
-void Even::init_(snakehead::Int n)
+void Even::init_(Int n)
 {
     SNK_DEF("__init__", 83, void);
 
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
     if (static_cast<std::int64_t>(n.low_bits() & 1ULL) == 1) {
         // L86: raise ValueError("odd")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("odd"))), 86);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("odd"))), 86);
     }
 }
 
 // L20: def larger(a: Acc | None, k: int) -> int:
-SNK_SMALL snakehead::Int larger(Acc* a, snakehead::Int k)
+SNK_SMALL Int larger(Acc* a, Int k)
 {
-    return a == nullptr ? k : a->n + k;
+    return a == none ? k : a->n + k;
 }
 
 // L45: def plain() -> None:
 void plain()
 {
     SNK_DEF("plain", 45, void);
-    SNK_ROOTS((snakehead::stack<Acc>) acc_obj, (snakehead::stack<Acc>) acc_obj_1,
-            (snakehead::stack<D>) d_obj, (Acc*) a, (Acc*) b, (D*) d);
+    SNK_ROOTS((py::stack<Acc>) acc_obj, (py::stack<Acc>) acc_obj_1, (py::stack<D>) d_obj, (Acc*) a,
+            (Acc*) b, (D*) d);
 
-    snakehead::stack<Acc> acc_obj;  SNK_KEEP(acc_obj);
-    snakehead::stack<Acc> acc_obj_1;  SNK_KEEP(acc_obj_1);
-    snakehead::stack<D> d_obj;  SNK_KEEP(d_obj);
-    Acc* a = snakehead::init(acc_obj.make(), 1, "a");  SNK_KEEP(a); SNK_GC();
+    py::stack<Acc> acc_obj;  SNK_KEEP(acc_obj);
+    py::stack<Acc> acc_obj_1;  SNK_KEEP(acc_obj_1);
+    py::stack<D> d_obj;  SNK_KEEP(d_obj);
+    Acc* a = py::init(acc_obj.make(), 1, "a");  SNK_KEEP(a); SNK_GC();
     std::int64_t i;
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(47);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 4, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            a = snakehead::init(snakehead::make<Acc>(),
-                    snakehead::own::add<1>(a->n * 2, snakehead::small(i)),
-                    snakehead::format(a->name, i));  SNK_KEEP(a);
-            snakehead::print(a->n, a->name);  SNK_CHECK(49);
+            a = py::init(py::make<Acc>(), py::own::add<1>(a->n * 2, py::small(i)),
+                    py::format(a->name, i));  SNK_KEEP(a);
+            py::print(a->n, a->name);  SNK_CHECK(49);
         }
     }
             SNK_DROP(a);
-    Acc* b = snakehead::init(acc_obj_1.make(), 1, "b");  SNK_KEEP(b); SNK_GC();
+    Acc* b = py::init(acc_obj_1.make(), 1, "b");  SNK_KEEP(b); SNK_GC();
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(51);
-        const std::int64_t i_end_2 = snakehead::range_block_end(i, 4, 1);
+        const std::int64_t i_end_2 = py::range_block_end(i, 4, 1);
         for (; i < i_end_2; i++) {  SNK_GC();
-            b = snakehead::init(snakehead::make<Acc>(),
-                    ::snk::frame_reuse_loop::larger(b, snakehead::small(i)), b->name);  SNK_KEEP(b);
-            snakehead::print(b->n, b->name);  SNK_CHECK(53);
+            b = py::init(py::make<Acc>(), frame_reuse_loop::larger(b, py::small(i)), b->name);
+                    SNK_KEEP(b);
+            py::print(b->n, b->name);  SNK_CHECK(53);
         }
     }
             SNK_DROP(b);
-    D* d = snakehead::init_rooted(d_obj.make(), 1, "d");  SNK_KEEP(d); SNK_GC();
+    D* d = py::init_rooted(d_obj.make(), 1, "d");  SNK_KEEP(d); SNK_GC();
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(55);
-        const std::int64_t i_end_3 = snakehead::range_block_end(i, 4, 1);
+        const std::int64_t i_end_3 = py::range_block_end(i, 4, 1);
         for (; i < i_end_3; i++) {  SNK_GC();
-            d = snakehead::init_rooted(snakehead::make<D>(), d->n + snakehead::small(i), d->name);
-                    SNK_KEEP(d);
-            snakehead::print(d->n, d->name);  SNK_CHECK(57);
+            d = py::init_rooted(py::make<D>(), d->n + py::small(i), d->name);  SNK_KEEP(d);
+            py::print(d->n, d->name);  SNK_CHECK(57);
         }
     }
 }
@@ -132,26 +133,24 @@ void plain()
 void fresh()
 {
     SNK_DEF("fresh", 60, void);
-    SNK_ROOTS((snakehead::stack<Peek>) peek_obj, (snakehead::stack<Sub>) sub_obj, (Peek*) p,
-            (snakehead::Int) i, (Sub*) s);
+    SNK_ROOTS((py::stack<Peek>) peek_obj, (py::stack<Sub>) sub_obj, (Peek*) p, (Int) i, (Sub*) s);
 
-    snakehead::stack<Peek> peek_obj;  SNK_KEEP(peek_obj);
-    snakehead::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
-    Peek* p = snakehead::init(peek_obj.make(), nullptr, -1);  SNK_KEEP(p); SNK_CHECK_GC(61);
-    snakehead::Int i = 0;  SNK_KEEP(i);
+    py::stack<Peek> peek_obj;  SNK_KEEP(peek_obj);
+    py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
+    Peek* p = py::init(peek_obj.make(), nullptr, -1);  SNK_KEEP(p); SNK_CHECK_GC(61);
+    Int i = 0;  SNK_KEEP(i);
     while (i < 4) {  SNK_GC_POLL(63);
-        p = snakehead::init(snakehead::make<Peek>(), p, i);  SNK_KEEP(p); SNK_CHECK(64);
-        snakehead::print(p->k, p->seen);  SNK_CHECK(65);
+        p = py::init(py::make<Peek>(), p, i);  SNK_KEEP(p); SNK_CHECK(64);
+        py::print(p->k, p->seen);  SNK_CHECK(65);
         i += 1;  SNK_KEEP(i);
     }
             SNK_DROP(p);
-    Sub* s = snakehead::init(sub_obj.make(), nullptr, 9);  SNK_KEEP(s); SNK_CHECK_GC(67);
+    Sub* s = py::init(sub_obj.make(), nullptr, 9);  SNK_KEEP(s); SNK_CHECK_GC(67);
     for (std::int64_t j = 1; j < 4; ) {  SNK_GC_POLL(68);
-        const std::int64_t j_end_1 = snakehead::range_block_end(j, 4, 1);
+        const std::int64_t j_end_1 = py::range_block_end(j, 4, 1);
         for (; j < j_end_1; j++) {  SNK_GC();
-            s = snakehead::init(snakehead::make<Sub>(), s, snakehead::small(j));
-                    SNK_KEEP(s); SNK_CHECK(69);
-            snakehead::print(s->k, s->last);  SNK_CHECK(70);
+            s = py::init(py::make<Sub>(), s, py::small(j));  SNK_KEEP(s); SNK_CHECK(69);
+            py::print(s->k, s->last);  SNK_CHECK(70);
         }
     }
 }
@@ -161,18 +160,18 @@ void swap()
 {
     SNK_DEF("swap", 73, void);
 
-    snakehead::stack<Peek> peek_obj;
-    snakehead::stack<Peek> peek_obj_1;
-    snakehead::stack<Peek> peek_obj_2;
-    snakehead::stack<Peek> peek_obj_3;
-    Peek* p = snakehead::init(peek_obj.make(), nullptr, -1);  SNK_CHECK(74);
-    Peek* q = snakehead::init(peek_obj_1.make(), nullptr, -2);  SNK_CHECK(75);
+    py::stack<Peek> peek_obj;
+    py::stack<Peek> peek_obj_1;
+    py::stack<Peek> peek_obj_2;
+    py::stack<Peek> peek_obj_3;
+    Peek* p = py::init(peek_obj.make(), nullptr, -1);  SNK_CHECK(74);
+    Peek* q = py::init(peek_obj_1.make(), nullptr, -2);  SNK_CHECK(75);
     for (std::int64_t i = 0; i < 3; ) {  SNK_POLL(76);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {
-            p = snakehead::init(peek_obj_2.make(), q, snakehead::small(i));  SNK_CHECK(77);
-            q = snakehead::init(peek_obj_3.make(), p, snakehead::small(i + 10));  SNK_CHECK(78);
-            snakehead::print(p->seen, q->seen);  SNK_CHECK(79);
+            p = py::init(peek_obj_2.make(), q, py::small(i));  SNK_CHECK(77);
+            q = py::init(peek_obj_3.make(), p, py::small(i + 10));  SNK_CHECK(78);
+            py::print(p->seen, q->seen);  SNK_CHECK(79);
         }
     }
 }
@@ -181,57 +180,55 @@ void swap()
 void raised()
 {
     SNK_DEF("raised", 89, void);
-    SNK_ROOTS((snakehead::stack<Even>) even_obj, (Even*) e,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) i);
+    SNK_ROOTS((py::stack<Even>) even_obj, (Even*) e, (py::shadow::ErasedWide) held, (Int) i);
 
-    snakehead::stack<Even> even_obj;  SNK_KEEP(even_obj);
-    Even* e = snakehead::init(even_obj.make(), 0);  SNK_KEEP(e); SNK_CHECK_GC(90);
+    py::stack<Even> even_obj;  SNK_KEEP(even_obj);
+    Even* e = py::init(even_obj.make(), 0);  SNK_KEEP(e); SNK_CHECK_GC(90);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{2, 3, 4, 5};  SNK_KEEP(snk_held_1);
-        for (snakehead::Int i : snk_held_1) {  SNK_KEEP(i); SNK_GC_POLL(91);
+        auto&& held = list<Int>{2, 3, 4, 5};  SNK_KEEP(held);
+        for (Int i : held) {  SNK_KEEP(i); SNK_GC_POLL(91);
             SNK_TRY {
                 // L93: e = Even(i)
-                Even* even_1 = snakehead::init(snakehead::make<Even>(), i);  SNK_CHECK(93);
+                Even* even_1 = py::init(py::make<Even>(), i);  SNK_CHECK(93);
                 e = even_1;  SNK_KEEP(e);
-            } SNK_EXCEPT(snakehead::ValueError) {
-                snakehead::print("kept", e->n);  SNK_CHECK(95);
+            } SNK_EXCEPT(ValueError) {
+                py::print("kept", e->n);  SNK_CHECK(95);
             } SNK_END_TRY
         }
     }
-    snakehead::print(e->n);  SNK_DROP(e); SNK_CHECK_GC(96);
+    py::print(e->n);  SNK_DROP(e); SNK_CHECK_GC(96);
 }
 
 // L99: def fresh_each() -> None:
 void fresh_each()
 {
-    SNK_DEF("fresh_each", 99, void);
-    SNK_ROOTS((snakehead::stack<Acc>) acc_obj, (snakehead::Int) total);
+    SNK_DEF("fresh_each", 99, void);  SNK_ROOTS((py::stack<Acc>) acc_obj, (Int) total);
 
-    snakehead::stack<Acc> acc_obj;  SNK_KEEP(acc_obj);
-    snakehead::Int total = 0;  SNK_KEEP(total);
+    py::stack<Acc> acc_obj;  SNK_KEEP(acc_obj);
+    Int total = 0;  SNK_KEEP(total);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(101);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            Acc* a = snakehead::init(acc_obj.make(), snakehead::small(i), "t");
+            Acc* a = py::init(acc_obj.make(), py::small(i), "t");
             total += a->n;  SNK_KEEP(total);
         }
     }
-    snakehead::print(total);  SNK_KEEP(total); SNK_CHECK_GC(104);
+    py::print(total);  SNK_KEEP(total); SNK_CHECK_GC(104);
 }
 
 // L107: def cond() -> None:
 void cond()
 {
-    SNK_DEF("cond", 107, void);  SNK_ROOTS((snakehead::stack<Peek>) peek_obj, (Peek*) p);
+    SNK_DEF("cond", 107, void);  SNK_ROOTS((py::stack<Peek>) peek_obj, (Peek*) p);
 
-    snakehead::stack<Peek> peek_obj;  SNK_KEEP(peek_obj);
-    Peek* p = snakehead::init(peek_obj.make(), nullptr, -1);  SNK_KEEP(p); SNK_CHECK_GC(108);
+    py::stack<Peek> peek_obj;  SNK_KEEP(peek_obj);
+    Peek* p = py::init(peek_obj.make(), nullptr, -1);  SNK_KEEP(p); SNK_CHECK_GC(108);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(109);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 4, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            p = snakehead::init(snakehead::make<Peek>(), snakehead::mod64(i, 2) == 0 ? p : nullptr,
-                    snakehead::small(i));  SNK_KEEP(p); SNK_CHECK(110);
-            snakehead::print(p->seen);  SNK_CHECK(111);
+            p = py::init(py::make<Peek>(), py::mod64(i, 2) == 0 ? p : nullptr, py::small(i));
+                    SNK_KEEP(p); SNK_CHECK(110);
+            py::print(p->seen);  SNK_CHECK(111);
         }
     }
 }
@@ -241,26 +238,26 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::frame_reuse_loop::plain();  SNK_CHECK_GC(114);
-    ::snk::frame_reuse_loop::fresh();  SNK_CHECK(115);
-    ::snk::frame_reuse_loop::swap();  SNK_CHECK(116);
-    ::snk::frame_reuse_loop::raised();  SNK_CHECK(117);
-    ::snk::frame_reuse_loop::fresh_each();  SNK_CHECK(118);
-    ::snk::frame_reuse_loop::cond();  SNK_CHECK(119);
+    frame_reuse_loop::plain();  SNK_CHECK_GC(114);
+    frame_reuse_loop::fresh();  SNK_CHECK(115);
+    frame_reuse_loop::swap();  SNK_CHECK(116);
+    frame_reuse_loop::raised();  SNK_CHECK(117);
+    frame_reuse_loop::fresh_each();  SNK_CHECK(118);
+    frame_reuse_loop::cond();  SNK_CHECK(119);
 }
 
 // The module's initialisation (frame_reuse_loop.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -269,57 +266,57 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::frame_reuse_loop::snk_h_init();  SNK_CHECK(114);
+    frame_reuse_loop::snk_h_init();  SNK_CHECK(114);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Acc::trace_fields(snakehead::Tracer& t) const
+void Acc::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->n);
+    py::trace(t, this->name);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Acc, "Acc", "__main__");
 
-void D::trace_fields(snakehead::Tracer& t) const
+void D::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->name);
+    py::trace(t, this->n);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(D, "D", "__main__");
 
-void Peek::trace_fields(snakehead::Tracer& t) const
+void Peek::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->k);
-    snakehead::trace(t, this->seen);
+    py::trace(t, this->k);
+    py::trace(t, this->seen);
 }
 
 SNK_CLASS_TABLES(Peek, "Peek", "__main__");
 
-void Base::trace_fields(snakehead::Tracer& t) const
+void Base::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->k);
+    py::trace(t, this->k);
 }
 
 SNK_CLASS_TABLES(Base, "Base", "__main__");
 
-void Sub::trace_fields(snakehead::Tracer& t) const
+void Sub::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
-    snakehead::trace(t, this->last);
+    py::trace(t, this->last);
 }
 
-const snakehead::GcType Sub::gc_type{sizeof(Sub), &snakehead::trace_object<Sub>,
-        Base::gc_type.finalize, false, 0, &Sub::descriptor};
-const snakehead::Descriptor Sub::descriptor{"Sub", &Base::descriptor, &Sub::gc_type, "__main__",
-        snakehead::type_id("__main__", "Sub"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Sub>, 1, snakehead::ancestors<Base>};
+const py::GcType Sub::gc_type{sizeof(Sub), &py::trace_object<Sub>, Base::gc_type.finalize, false, 0,
+        &Sub::descriptor};
+const py::Descriptor Sub::descriptor{"Sub", &Base::descriptor, &Sub::gc_type, "__main__",
+        py::type_id("__main__", "Sub"), py::Kind::Class, 0, py::object_offset_of<Sub>, 1,
+        py::ancestors<Base>};
 
-void Even::trace_fields(snakehead::Tracer& t) const
+void Even::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Even, "Even", "__main__");

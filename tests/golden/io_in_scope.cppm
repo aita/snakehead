@@ -20,117 +20,120 @@ import snakehead;
 import io;
 import tempfile;
 
+namespace snk::io_in_scope {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Object, py::fn, py::str;
+
+}  // namespace snk::io_in_scope
+
 export namespace snk::io_in_scope {
 
-inline constexpr const char* snk_file_ = "io_in_scope.py";
-
 // L25: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::io::TextIOWrapper> file{};
-    snakehead::str name{};
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::io::TextIOWrapper> file{};
+    str name{};
 
     // L26: def __init__(self, path: str) -> None:
-    void init_(snakehead::str path);
+    void init_(str path);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L31: class Outer:
-struct Outer : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Holder> holder{};
+struct Outer : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Holder> holder{};
 
     // L32: def __init__(self, path: str) -> None:
-    SNK_SMALL void init_(snakehead::str path);
+    SNK_SMALL void init_(str path);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L89: class Named(Protocol):
-struct Named : snakehead::Object {
+struct Named : Object {
 
     // L90: def path(self) -> str:
-    virtual snakehead::str path() = 0;
+    virtual str path() = 0;
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
 template <class T>
 struct Named_of final : Named {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit Named_of(T obj);
 
-    snakehead::str path() override;
+    str path() override;
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> Named_of<T>::Named_of(T obj) : obj(obj) {}
 
-template <class T> snakehead::str Named_of<T>::path()
+template <class T> str Named_of<T>::path()
 {
     return obj->path();
 }
 
-template <class T> void Named_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Named_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType Named_of<T>::gc_type{sizeof(Named_of<T>),
-        &snakehead::trace_object<Named_of<T>>, nullptr, false, 0, &Named_of<T>::descriptor};
-template <class T> const snakehead::Descriptor Named_of<T>::descriptor{"Named", nullptr,
-        &Named_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Named_of<T>>};
+template <class T> const py::GcType Named_of<T>::gc_type{sizeof(Named_of<T>),
+        &py::trace_object<Named_of<T>>, nullptr, false, 0, &Named_of<T>::descriptor};
+template <class T> const py::Descriptor Named_of<T>::descriptor{"Named", nullptr,
+        &Named_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Named_of<T>>};
 
 // what Named asks of a class (the checker has checked the types)
 template <class T>
 concept Named_protocol = requires(T x) { x->path(); };
 
 // L93: class Job:
-struct Job : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::tempfile::TemporaryDirectory> dir{};
+struct Job : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::tempfile::TemporaryDirectory> dir{};
 
     SNK_SMALL void init_();
 
-    SNK_SMALL snakehead::str path();
+    SNK_SMALL str path();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L101: class Steps:
-struct Steps : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Iterator<snakehead::str>* steps{};
+struct Steps : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Iterator<str>* steps{};
 
     // L102: def __init__(self, steps: Iterator[str]) -> None:
-    SNK_SMALL void init_(snakehead::Iterator<snakehead::str>* steps);
+    SNK_SMALL void init_(Iterator<str>* steps);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::str ROOT{};
-inline snakehead::str name{};
+inline str ROOT{};
+inline str name{};
 inline bool snk_h_set_name{};
 
 // L83: def workdir() -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct workdir final
-        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct workdir final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     ::snk::tempfile::TemporaryDirectory* d = nullptr;
@@ -140,24 +143,24 @@ struct workdir final
     workdir();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: def work() -> int:
 // Allocates enough for several collections, in few steps (a collection at each, in the stress run).
-snakehead::Int work();
+Int work();
 
 // L21: def new_dir(prefix: str) -> tempfile.TemporaryDirectory[str]:
-SNK_SMALL ::snk::tempfile::TemporaryDirectory* new_dir(snakehead::str prefix);
+SNK_SMALL ::snk::tempfile::TemporaryDirectory* new_dir(str prefix);
 
 // L36: def directory() -> None:
 void directory();
@@ -177,13 +180,13 @@ void held();
 // L108: lambda:
 struct lambda_closure_0 {
     ::snk::tempfile::TemporaryDirectory* d;
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L106: def maker() -> Callable[[], str]:
-snakehead::fn<snakehead::str()> maker();
+fn<str()> maker();
 
 // L111: def indirect() -> None:
 void indirect();
@@ -192,10 +195,10 @@ void indirect();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ROOT);
-    snakehead::trace(snk_h_tracer, name);
+    py::trace(tracer, ROOT);
+    py::trace(tracer, name);
 }
 
 // io_in_scope.py's top, which the initialisation runs.

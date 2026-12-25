@@ -14,140 +14,144 @@ export module hashable_bound;
 
 import snakehead;
 
+namespace snk::hashable_bound {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::set, py::str;
+
+}  // namespace snk::hashable_bound
+
 export namespace snk::hashable_bound {
 
 inline constexpr const char* snk_file_ = "hashable_bound.py";
 
 // L11: class Key(Ordered, Hashable, Protocol):
-struct Key : snakehead::Object {
+struct Key : Object {
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Key, stored as a Key (type erasure): its functions call the object's
 template <class T>
 struct Key_of final : Key {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit Key_of(T obj);
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> Key_of<T>::Key_of(T obj) : obj(obj) {}
 
-template <class T> void Key_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Key_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType Key_of<T>::gc_type{sizeof(Key_of<T>),
-        &snakehead::trace_object<Key_of<T>>, nullptr, false, 0, &Key_of<T>::descriptor};
-template <class T> const snakehead::Descriptor Key_of<T>::descriptor{"Key", nullptr,
-        &Key_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Key_of<T>>};
+template <class T> const py::GcType Key_of<T>::gc_type{sizeof(Key_of<T>),
+        &py::trace_object<Key_of<T>>, nullptr, false, 0, &Key_of<T>::descriptor};
+template <class T> const py::Descriptor Key_of<T>::descriptor{"Key", nullptr, &Key_of<T>::gc_type,
+        nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Key_of<T>>};
 
 // what Key asks of a class (the checker has checked the types)
 template <class T>
 concept Key_protocol = true;
 
 // L15: class Ranked(Key, Protocol):
-struct Ranked : snakehead::Object {
+struct Ranked : Object {
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Ranked, stored as a Ranked (type erasure): its functions call the object's
 template <class T>
 struct Ranked_of final : Ranked {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit Ranked_of(T obj);
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> Ranked_of<T>::Ranked_of(T obj) : obj(obj) {}
 
-template <class T> void Ranked_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Ranked_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType Ranked_of<T>::gc_type{sizeof(Ranked_of<T>),
-        &snakehead::trace_object<Ranked_of<T>>, nullptr, false, 0, &Ranked_of<T>::descriptor};
-template <class T> const snakehead::Descriptor Ranked_of<T>::descriptor{"Ranked", nullptr,
-        &Ranked_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Ranked_of<T>>};
+template <class T> const py::GcType Ranked_of<T>::gc_type{sizeof(Ranked_of<T>),
+        &py::trace_object<Ranked_of<T>>, nullptr, false, 0, &Ranked_of<T>::descriptor};
+template <class T> const py::Descriptor Ranked_of<T>::descriptor{"Ranked", nullptr,
+        &Ranked_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Ranked_of<T>>};
 
 // what Ranked asks of a class (the checker has checked the types)
 template <class T>
 concept Ranked_protocol = true;
 
 // L19: class Named(Hashable, Protocol):
-struct Named : snakehead::Object {
-    snakehead::str& name;
+struct Named : Object {
+    str& name;
 
     // (the attributes: references to the object's own fields)
-    explicit Named(snakehead::str& name);
+    explicit Named(str& name);
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
 template <class T>
 struct Named_of final : Named {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit Named_of(T obj);
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> Named_of<T>::Named_of(T obj) : Named(obj->name), obj(obj) {}
 
-template <class T> void Named_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Named_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType Named_of<T>::gc_type{sizeof(Named_of<T>),
-        &snakehead::trace_object<Named_of<T>>, nullptr, false, 0, &Named_of<T>::descriptor};
-template <class T> const snakehead::Descriptor Named_of<T>::descriptor{"Named", nullptr,
-        &Named_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Named_of<T>>};
+template <class T> const py::GcType Named_of<T>::gc_type{sizeof(Named_of<T>),
+        &py::trace_object<Named_of<T>>, nullptr, false, 0, &Named_of<T>::descriptor};
+template <class T> const py::Descriptor Named_of<T>::descriptor{"Named", nullptr,
+        &Named_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Named_of<T>>};
 
 // what Named asks of a class (the checker has checked the types)
 template <class T>
 concept Named_protocol = requires(T x) { x->name; };
 
 // L23: class V:
-struct snk_h_type_V : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::str name{};
+struct snk_h_type_V : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    str name{};
 
     // L24: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L28: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(snk_h_type_V* other);
 
     // L31: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     // L34: def __lt__(self, other: "V") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(snk_h_type_V* other);
@@ -161,57 +165,56 @@ struct snk_h_type_V : snakehead::Object {
     // L43: def __ge__(self, other: "V") -> bool:
     SNK_SMALL bool snk_u_ZuZuge_Zu(snk_h_type_V* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(snk_h_type_V* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(snk_h_type_V* a, snk_h_type_V* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(snk_h_type_V* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(snk_h_type_V* a, snk_h_type_V* b) { return py::py_eq(a, b); }
 
 // L47: class Strict:
-struct Strict : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Strict : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L48: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    Int hash_();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
-inline std::uint64_t hash_key(Strict* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Strict* a, Strict* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Strict* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Strict* a, Strict* b) { return py::py_eq(a, b); }
 
 // L52: @dataclass(frozen=True)
 // L53: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::str name{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    str name{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::str name);
+    void init_(Int x, str name);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const P* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(P* o) {
-         if (o == nullptr) return snakehead::hash_key(std::monostate{});
-        return snakehead::hash_fields(o->x, o->name); }
-inline std::int64_t tuple_hash(P* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
-        return snakehead::detail::hash_of_fields(o->x, o->name); }
-inline bool key_equal(P* a, P* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(P* o) { if (o == nullptr) return py::hash_key(std::monostate{});
+        return py::hash_fields(o->x, o->name); }
+inline std::int64_t tuple_hash(P* o) { if (o == nullptr) return py::detail::hash_of_none;
+        return py::detail::hash_of_fields(o->x, o->name); }
+inline bool key_equal(P* a, P* b) { return py::py_eq(a, b); }
 
 // L92: class Memo[K: Hashable, V]:
 template <class K, class V>
-struct Memo : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::dict<K, V> known{};
+struct Memo : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    dict<K, V> known{};
 
     // L93: def __init__(self) -> None:
     void init_();
@@ -219,7 +222,7 @@ struct Memo : snakehead::Object {
     // L96: def put(self, k: K, v: V) -> V:
     V put(K k, V v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L93: def __init__(self) -> None:
@@ -227,7 +230,7 @@ template <class K, class V> void Memo<K, V>::init_()
 {
     SNK_DEF("__init__", 93, void);  SNK_ROOTS(this);
 
-    known = snakehead::stored<snakehead::dict<K, V>>(this, snakehead::dict<K, V>());  SNK_GC();
+    this->known = py::stored<dict<K, V>>(this, dict<K, V>());  SNK_GC();
 }
 
 // L96: def put(self, k: K, v: V) -> V:
@@ -235,30 +238,30 @@ template <class K, class V> V Memo<K, V>::put(K k, V v)
 {
     SNK_DEF("put", 96, V);
 
-    known.set(k, v);  SNK_CHECK(97);
+    this->known.set(k, v);  SNK_CHECK(97);
     return v;
 }
 
-template <class K, class V> void Memo<K, V>::trace_fields(snakehead::Tracer& t) const
+template <class K, class V> void Memo<K, V>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->known);
+    py::trace(t, this->known);
 }
 
-template <class K, class V> const snakehead::GcType Memo<K, V>::gc_type{sizeof(Memo<K, V>),
-        &snakehead::trace_object<Memo<K, V>>, nullptr, false, 0, &Memo<K, V>::descriptor};
-template <class K, class V> const snakehead::Descriptor Memo<K, V>::descriptor{"Memo", nullptr,
-        &Memo<K, V>::gc_type, "__main__", snakehead::type_id("__main__", "Memo"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Memo<K, V>>};
+template <class K, class V> const py::GcType Memo<K, V>::gc_type{sizeof(Memo<K, V>),
+        &py::trace_object<Memo<K, V>>, nullptr, false, 0, &Memo<K, V>::descriptor};
+template <class K, class V> const py::Descriptor Memo<K, V>::descriptor{"Memo", nullptr,
+        &Memo<K, V>::gc_type, "__main__", py::type_id("__main__", "Memo"), py::Kind::Class, 0,
+        py::object_offset_of<Memo<K, V>>};
 
-inline Memo<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>* m{};
+inline Memo<std::pair<Int, str>, Int>* m{};
 
 // L58: def unique[T: Hashable](xs: list[T]) -> list[T]:
-template <class T> snakehead::list<T> unique(snakehead::list<T> xs)
+template <class T> list<T> unique(list<T> xs)
 {
-    SNK_DEF("unique", 58, snakehead::list<T>);
+    SNK_DEF("unique", 58, list<T>);
 
-    snakehead::set<T> seen;
-    snakehead::list<T> out_;  SNK_ROOTS(xs, seen, out_, (T) x);
+    set<T> seen;
+    list<T> out_;  SNK_ROOTS(xs, seen, out_, (T) x);
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(61);
         // L62: if x not in seen:
         //          seen.add(x)
@@ -277,38 +280,36 @@ template <class T>
 struct lambda_closure_0 {
     bool operator()(T snk_h_left, T snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-template <class T> bool lambda_closure_0<T>::operator()(T snk_h_left, T snk_h_right)
+template <class T> bool lambda_closure_0<T>::operator()(T left, T right)
 {
     SNK_DEF("<lambda>", 69, bool);
 
-    return snakehead::param_lt<T>(snk_h_left, snk_h_right);
+    return py::param_lt<T>(left, right);
 }
 
-template <class T> void lambda_closure_0<T>::trace_fields(snakehead::Tracer&) const {}
+template <class T> void lambda_closure_0<T>::trace_fields(py::Tracer&) const {}
 
 // L68: def ranks[T: Key](xs: list[T]) -> dict[T, int]:
-template <class T> snakehead::dict<T, snakehead::Int> ranks(snakehead::list<T> xs)
+template <class T> dict<T, Int> ranks(list<T> xs)
 {
-    SNK_DEF("ranks", 68, snakehead::dict<T, snakehead::Int>);
+    SNK_DEF("ranks", 68, dict<T, Int>);
 
-    snakehead::dict<T, snakehead::Int> snk_h_comp_69_11;
-    std::int64_t snk_h_count69_29_69_11 = 0;
-            SNK_ROOTS(snk_h_comp_69_11, (snakehead::list<T>) tmp_1, (T) snk_h_counted69_29_69_11,
-                    (snakehead::shadow::ErasedWide) snk_held_1);
+    dict<T, Int> comp;
+    std::int64_t count69_29 = 0;
+            SNK_ROOTS(comp, (list<T>) tmp_1, (T) counted69_29, (py::shadow::ErasedWide) held);
     // L69: {x: i for i, x in enumerate(sorted(xs))}
-    snakehead::list<T> tmp_1 = snakehead::sorted_less(xs, lambda_closure_0<T>{}, false);
+    list<T> tmp_1 = py::sorted_less(xs, lambda_closure_0<T>{}, false);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
-    for (T snk_h_counted69_29_69_11 : tmp_1) {  SNK_KEEP(snk_h_counted69_29_69_11); SNK_GC_POLL(69);
-        auto snk_held_1 = std::pair<snakehead::Int, T>{snk_h_count69_29_69_11,
-                snk_h_counted69_29_69_11};  SNK_KEEP(snk_held_1);
-        auto& [snk_h_v_i_69_11, snk_h_v_x_69_11] = snk_held_1;
-        snk_h_count69_29_69_11 += 1;
-        snk_h_comp_69_11.set(snk_h_v_x_69_11, snk_h_v_i_69_11);  SNK_CHECK(69);
+    for (T counted69_29 : tmp_1) {  SNK_KEEP(counted69_29); SNK_GC_POLL(69);
+        auto held = std::pair<Int, T>{count69_29, counted69_29};  SNK_KEEP(held);
+        auto& [i, x] = held;
+        count69_29 += 1;
+        comp.set(x, i);  SNK_CHECK(69);
     }
-    return snk_h_comp_69_11;
+    return comp;
 }
 
 // L73: ax(ranks(xs)) def buckets[T: Hashable](xs: list[T], n: int) -> list[int]:
@@ -316,52 +317,48 @@ template <class T>
 struct lambda_closure_1 {
     bool operator()(T snk_h_left, T snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-template <class T> bool lambda_closure_1<T>::operator()(T snk_h_left, T snk_h_right)
+template <class T> bool lambda_closure_1<T>::operator()(T left, T right)
 {
     SNK_DEF("<lambda>", 73, bool);
 
-    return snakehead::param_gt<T>(snk_h_left, snk_h_right);
+    return py::param_gt<T>(left, right);
 }
 
-template <class T> void lambda_closure_1<T>::trace_fields(snakehead::Tracer&) const {}
+template <class T> void lambda_closure_1<T>::trace_fields(py::Tracer&) const {}
 
 // L72: def top[T: Ranked](xs: list[T]) -> T:
-template <class T> T top(snakehead::list<T> xs)
+template <class T> T top(list<T> xs)
 {
-    SNK_DEF("top", 72, T);
-    SNK_ROOTS((snakehead::dict<T, snakehead::Int>) ranks_1, (snakehead::list<T>) tmp_1, (T) tmp_2);
+    SNK_DEF("top", 72, T);  SNK_ROOTS((dict<T, Int>) ranks_1, (list<T>) tmp_1, (T) tmp_2);
 
     // L73: return max(ranks(xs))
-    snakehead::dict<T, snakehead::Int> ranks_1 = ::snk::hashable_bound::ranks<T>(xs);
-            SNK_KEEP(ranks_1); SNK_CHECK_GC(73);
-    snakehead::list<T> tmp_1 = ranks_1.keys_view().list();
+    dict<T, Int> ranks_1 = hashable_bound::ranks<T>(xs);  SNK_KEEP(ranks_1); SNK_CHECK_GC(73);
+    list<T> tmp_1 = ranks_1.keys_view().list();
             SNK_KEEP(tmp_1); SNK_DROP(ranks_1); SNK_CHECK_GC(73);
-    T tmp_2 = snakehead::list_max_less(tmp_1, lambda_closure_1<T>{});
+    T tmp_2 = py::list_max_less(tmp_1, lambda_closure_1<T>{});
             SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(73);
     return tmp_2;
 }
 
 // L76: def buckets[T: Hashable](xs: list[T], n: int) -> list[int]:
-template <class T> snakehead::list<snakehead::Int> buckets(snakehead::list<T> xs, snakehead::Int n)
+template <class T> list<Int> buckets(list<T> xs, Int n)
 {
-    SNK_DEF("buckets", 76, snakehead::list<snakehead::Int>);
-    SNK_ROOTS(xs, n, (snakehead::list<snakehead::Int>) value_1,
-            (snakehead::list<snakehead::Int>) out_, (T) x);
+    SNK_DEF("buckets", 76, list<Int>);
+    SNK_ROOTS(xs, n, (list<Int>) value_1, (list<Int>) out_, (T) x);
 
     // L77: out = [0] * n
-    snakehead::list<snakehead::Int> value_1 = snakehead::list<snakehead::Int>{0} * n;
-            SNK_KEEP(value_1); SNK_CHECK_GC(77);
-    snakehead::list<snakehead::Int> out_ = value_1;  SNK_KEEP(out_); SNK_DROP(value_1);
+    list<Int> value_1 = list<Int>{0} * n;  SNK_KEEP(value_1); SNK_CHECK_GC(77);
+    list<Int> out_ = value_1;  SNK_KEEP(out_); SNK_DROP(value_1);
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(78);
         // L79: out[hash(x) % n] += 1
-        snakehead::Int tmp_1 = snakehead::hash_param(x);  SNK_KEEP(x); SNK_CHECK(79);
-        snakehead::Int mod_1{};
-        SNK_REQUIRE(snakehead::mod(tmp_1, n, mod_1), 79);
-        snakehead::Int target_1 = mod_1;
-        snakehead::Int item_1{};
+        Int tmp_1 = py::hash_param(x);  SNK_KEEP(x); SNK_CHECK(79);
+        Int mod_1{};
+        SNK_REQUIRE(py::mod(tmp_1, n, mod_1), 79);
+        Int target_1 = mod_1;
+        Int item_1{};
         SNK_REQUIRE(out_.item(target_1, item_1), 79);
         SNK_REQUIRE(out_.put(target_1, item_1 + 1), 79);
     }
@@ -374,36 +371,32 @@ template <class T> bool same_hash(T x, T y)
     SNK_DEF("same_hash", 83, bool);
 
     // L84: return hash(x) == hash(y)
-    snakehead::Int tmp_1 = snakehead::hash_param(x);  SNK_CHECK(84);
-    snakehead::Int tmp_2 = snakehead::hash_param(y);  SNK_CHECK(84);
+    Int tmp_1 = py::hash_param(x);  SNK_CHECK(84);
+    Int tmp_2 = py::hash_param(y);  SNK_CHECK(84);
     return tmp_1 == tmp_2;
 }
 
 // L87: def names[T: Named](xs: list[T]) -> list[str]:
-template <class T> snakehead::list<snakehead::str> names(snakehead::list<T> xs)
+template <class T> list<str> names(list<T> xs)
 {
-    SNK_DEF("names", 87, snakehead::list<snakehead::str>);
+    SNK_DEF("names", 87, list<str>);
 
-    snakehead::dict<T, snakehead::str> snk_h_comp_88_12;
-            SNK_ROOTS(xs, snk_h_comp_88_12, (T) snk_h_v_x_88_12,
-                    (snakehead::dict<T, snakehead::str>) known,
-                    (snakehead::list<snakehead::str>) tmp_1);
-    for (T snk_h_v_x_88_12 : xs) {  SNK_KEEP(snk_h_v_x_88_12); SNK_GC_POLL(88);
-        snk_h_comp_88_12.set(snk_h_v_x_88_12, snk_h_v_x_88_12->name);  SNK_CHECK(88);
+    dict<T, str> comp;  SNK_ROOTS(xs, comp, (T) x, (dict<T, str>) known, (list<str>) tmp_1);
+    for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(88);
+        comp.set(x, x->name);  SNK_CHECK(88);
     }
             SNK_DROP(xs);
-    snakehead::dict<T, snakehead::str> known = snk_h_comp_88_12;
-            SNK_KEEP(known); SNK_DROP(snk_h_comp_88_12);
+    dict<T, str> known = comp;  SNK_KEEP(known); SNK_DROP(comp);
     // L89: return list(known.values())
-    snakehead::list<snakehead::str> tmp_1 = known.values_view().list();
+    list<str> tmp_1 = known.values_view().list();
             SNK_KEEP(tmp_1); SNK_DROP(known); SNK_CHECK_GC(89);
     return tmp_1;
 }
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, m);
+    py::trace(tracer, m);
 }
 
 // hashable_bound.py's top, which the initialisation runs.

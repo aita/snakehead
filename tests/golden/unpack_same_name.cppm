@@ -16,31 +16,36 @@ export module unpack_same_name;
 
 import snakehead;
 
+namespace snk::unpack_same_name {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::unpack_same_name
+
 export namespace snk::unpack_same_name {
 
-inline constexpr const char* snk_file_ = "unpack_same_name.py";
-
 // L5: class Noisy:
-struct Noisy : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Noisy : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
 
     // L6: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int x{};
-inline snakehead::Int _{};
-inline snakehead::str first{};
+inline Int x{};
+inline Int _{};
+inline str first{};
 
 // L10: def three(n: int) -> tuple[int, str, float]:
-SNK_SMALL std::tuple<snakehead::Int, snakehead::str, double> three(snakehead::Int n);
+SNK_SMALL std::tuple<Int, str, double> three(Int n);
 
 // L15: def ints() -> tuple[int, int, int]:
-SNK_SMALL std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> ints();
+SNK_SMALL std::tuple<Int, Int, Int> ints();
 
 // L25: def locals_() -> None:
 void locals_();
@@ -52,11 +57,11 @@ void loops();
 SNK_SMALL void nested();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, x);
-    snakehead::trace(snk_h_tracer, _);
-    snakehead::trace(snk_h_tracer, first);
+    py::trace(tracer, x);
+    py::trace(tracer, _);
+    py::trace(tracer, first);
 }
 
 // unpack_same_name.py's top, which the initialisation runs.

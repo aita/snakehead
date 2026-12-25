@@ -1,4 +1,4 @@
 snakehead-interface 1
 module cyclepkg (cyclepkg/__init__.py)
 imports 
-cpp-interface 9c7554cc90ba64f3d2fc0dfa82aa7b18
+cpp-interface e6879260085f3fd2778d915dcb4b276a

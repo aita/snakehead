@@ -15,18 +15,23 @@ export module std_re_walrus;
 
 import snakehead;
 
+namespace snk::std_re_walrus {
+
+namespace py = snakehead;
+using py::list, py::str;
+
+}  // namespace snk::std_re_walrus
+
 export namespace snk::std_re_walrus {
 
-inline constexpr const char* snk_file_ = "std_re_walrus.py";
-
 // L6: def key(line: str) -> str:
-snakehead::str key(snakehead::str line);
+str key(str line);
 
 // L12: def words(s: str) -> list[str]:
-snakehead::list<snakehead::str> words(snakehead::str s);
+list<str> words(str s);
 
 // L22: def last(lines: list[str]) -> list[str]:
-snakehead::list<snakehead::str> last(snakehead::list<snakehead::str> lines);
+list<str> last(list<str> lines);
 
 // L26: def main() -> None:
 SNK_SMALL void main();

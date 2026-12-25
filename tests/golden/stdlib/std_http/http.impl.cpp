@@ -31,24 +31,24 @@ import snakehead;
 namespace snk::http {
 
 // L234: def phrase(self) -> str:
-SNK_SMALL snakehead::str HTTPStatus_phrase(HTTPStatus self)
+SNK_SMALL str HTTPStatus_phrase(HTTPStatus self)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
     // L235: return _PHRASES[self.value]
-    snakehead::str item_1{};
-    SNK_REQUIRE(::snk::http::PHRASES_.item(enum_value_(self), item_1), 235);
+    str item_1{};
+    SNK_REQUIRE(http::PHRASES_.item(enum_value_(self), item_1), 235);
     return item_1;
 }
 
 // L238: def description(self) -> str:
-SNK_SMALL snakehead::str HTTPStatus_description(HTTPStatus self)
+SNK_SMALL str HTTPStatus_description(HTTPStatus self)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
     // L239: return _DESCRIPTIONS[self.value]
-    snakehead::str item_1{};
-    SNK_REQUIRE(::snk::http::DESCRIPTIONS_.item(enum_value_(self), item_1), 239);
+    str item_1{};
+    SNK_REQUIRE(http::DESCRIPTIONS_.item(enum_value_(self), item_1), 239);
     return item_1;
 }
 
@@ -56,7 +56,7 @@ SNK_SMALL snakehead::str HTTPStatus_description(HTTPStatus self)
 SNK_SMALL bool HTTPStatus_is_informational(HTTPStatus self)
 {
     // L243: return 100 <= self.value <= 199
-    snakehead::Int tmp_1 = enum_value_(self);
+    Int tmp_1 = enum_value_(self);
     return 100 <= tmp_1 && tmp_1 <= 199;
 }
 
@@ -64,7 +64,7 @@ SNK_SMALL bool HTTPStatus_is_informational(HTTPStatus self)
 SNK_SMALL bool HTTPStatus_is_success(HTTPStatus self)
 {
     // L247: return 200 <= self.value <= 299
-    snakehead::Int tmp_1 = enum_value_(self);
+    Int tmp_1 = enum_value_(self);
     return 200 <= tmp_1 && tmp_1 <= 299;
 }
 
@@ -72,7 +72,7 @@ SNK_SMALL bool HTTPStatus_is_success(HTTPStatus self)
 SNK_SMALL bool HTTPStatus_is_redirection(HTTPStatus self)
 {
     // L251: return 300 <= self.value <= 399
-    snakehead::Int tmp_1 = enum_value_(self);
+    Int tmp_1 = enum_value_(self);
     return 300 <= tmp_1 && tmp_1 <= 399;
 }
 
@@ -80,7 +80,7 @@ SNK_SMALL bool HTTPStatus_is_redirection(HTTPStatus self)
 SNK_SMALL bool HTTPStatus_is_client_error(HTTPStatus self)
 {
     // L255: return 400 <= self.value <= 499
-    snakehead::Int tmp_1 = enum_value_(self);
+    Int tmp_1 = enum_value_(self);
     return 400 <= tmp_1 && tmp_1 <= 499;
 }
 
@@ -88,33 +88,32 @@ SNK_SMALL bool HTTPStatus_is_client_error(HTTPStatus self)
 SNK_SMALL bool HTTPStatus_is_server_error(HTTPStatus self)
 {
     // L259: return 500 <= self.value <= 599
-    snakehead::Int tmp_1 = enum_value_(self);
+    Int tmp_1 = enum_value_(self);
     return 500 <= tmp_1 && tmp_1 <= 599;
 }
 
 // L279: def description(self) -> str:
-SNK_SMALL snakehead::str HTTPMethod_description(HTTPMethod self)
+SNK_SMALL str HTTPMethod_description(HTTPMethod self)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
     // L280: return _METHODS[self.value]
-    snakehead::str item_1{};  SNK_ROOTS_IN(snakehead::ctx(), item_1);
-    SNK_REQUIRE(::snk::http::METHODS_.item(enum_value_(self), item_1), 280);  SNK_KEEP(item_1);
+    str item_1{};  SNK_ROOTS_IN(py::ctx(), item_1);
+    SNK_REQUIRE(http::METHODS_.item(enum_value_(self), item_1), 280);  SNK_KEEP(item_1);
     return item_1;
 }
 
 // L275: def __repr__(self) -> str:
-SNK_SMALL snakehead::str HTTPMethod_repr_(HTTPMethod self)
+SNK_SMALL str HTTPMethod_repr_(HTTPMethod self)
 {
-    return snakehead::format("<HTTPMethod.", snakehead::str(enum_name_(self)), ">");
+    return py::format("<HTTPMethod.", str(enum_name_(self)), ">");
 }
 
 // ../../stdlib/http/__init__.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::http::PHRASES_ =
-            snakehead::stored_global<snakehead::dict<snakehead::Int, snakehead::str>>([] {
-        static constexpr std::pair<std::int32_t, snakehead::TextRow> snk_rows_[] = {
+    http::PHRASES_ = py::stored_global<dict<Int, str>>([] {
+        static constexpr std::pair<std::int32_t, py::TextRow> snk_rows_[] = {
             {100, "Continue"},
             {101, "Switching Protocols"},
             {102, "Processing"},
@@ -178,12 +177,11 @@ void snk_h_top()
             {510, "Not Extended"},
             {511, "Network Authentication Required"},
         };
-        return snakehead::of_rows<snakehead::dict<snakehead::Int, snakehead::str>>(snk_rows_);
+        return py::of_rows<dict<Int, str>>(snk_rows_);
     }());
 
-    ::snk::http::DESCRIPTIONS_ =
-            snakehead::stored_global<snakehead::dict<snakehead::Int, snakehead::str>>([] {
-        static constexpr std::pair<std::int32_t, snakehead::TextRow> snk_rows_[] = {
+    http::DESCRIPTIONS_ = py::stored_global<dict<Int, str>>([] {
+        static constexpr std::pair<std::int32_t, py::TextRow> snk_rows_[] = {
             {100, "Request received, please continue"},
             {101, "Switching to new protocol; obey Upgrade header"},
             {102, "Server is processing the request"},
@@ -250,12 +248,11 @@ void snk_h_top()
             {510, "Request does not meet the resource access policy"},
             {511, "The client needs to authenticate to gain network access"},
         };
-        return snakehead::of_rows<snakehead::dict<snakehead::Int, snakehead::str>>(snk_rows_);
+        return py::of_rows<dict<Int, str>>(snk_rows_);
     }());
 
-    ::snk::http::METHODS_ =
-            snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::str>>([] {
-        static constexpr std::pair<snakehead::TextRow, snakehead::TextRow> snk_rows_[] = {
+    http::METHODS_ = py::stored_global<dict<str, str>>([] {
+        static constexpr std::pair<py::TextRow, py::TextRow> snk_rows_[] = {
             {"CONNECT", "Establish a connection to the server."},
             {"DELETE", "Remove the target."},
             {"GET", "Retrieve the target."},
@@ -266,7 +263,7 @@ void snk_h_top()
             {"PUT", "Replace the target with the request payload."},
             {"TRACE", "Perform a message loop-back test along the path to the target."},
         };
-        return snakehead::of_rows<snakehead::dict<snakehead::str, snakehead::str>>(snk_rows_);
+        return py::of_rows<dict<str, str>>(snk_rows_);
     }());
 }
 
@@ -274,19 +271,19 @@ void snk_h_top()
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

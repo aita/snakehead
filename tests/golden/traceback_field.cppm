@@ -14,46 +14,51 @@ export module traceback_field;
 
 import snakehead;
 
+namespace snk::traceback_field {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::traceback_field
+
 export namespace snk::traceback_field {
 
-inline constexpr const char* snk_file_ = "traceback_field.py";
-
 // L7: class Report:
-struct Report : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Traceback* tb{};
+struct Report : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::Traceback* tb{};
     double at{};
 
     // L8: def __init__(self, tb: TracebackType, at: float) -> None:
-    SNK_SMALL void init_(snakehead::Traceback* tb, double at);
+    SNK_SMALL void init_(py::Traceback* tb, double at);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: class Late(Report):
 struct Late : Report {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool urgent{};
 
     // L14: def __init__(self, tb: TracebackType, at: float, urgent: bool) -> None:
-    SNK_SMALL void init_(snakehead::Traceback* tb, double at, bool urgent);
+    SNK_SMALL void init_(py::Traceback* tb, double at, bool urgent);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L19: def fail(n: int) -> None:
-void fail(snakehead::Int n);
+void fail(Int n);
 
 // L23: def report(n: int) -> Report:
-Report* report(snakehead::Int n);
+Report* report(Int n);
 
 // L33: def churn(n: int) -> int:
-snakehead::Int churn(snakehead::Int n);
+Int churn(Int n);
 
 // L42: def names(tb: TracebackType) -> list[str]:
-snakehead::list<snakehead::str> names(snakehead::Traceback* tb);
+list<str> names(py::Traceback* tb);
 
 // L46: def main() -> None:
 void main();

@@ -19,58 +19,61 @@ export module threads_generators;
 import snakehead;
 import threading;
 
+namespace snk::threads_generators {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Object, py::list, py::str;
+
+}  // namespace snk::threads_generators
+
 export namespace snk::threads_generators {
 
-inline constexpr const char* snk_file_ = "threads_generators.py";
-
 // L13: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Iterator<snakehead::Int>* held{};
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Iterator<Int>* held{};
 
     // L14: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L7: def gen(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct gen final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int n;
-    snakehead::str word;
+    Int n;
+    str word;
     std::int64_t i = 0;
-    snakehead::str value_1;
+    str value_1;
 
-    explicit gen(snakehead::Int n);
+    explicit gen(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: def churn(k: int) -> int:
-snakehead::Int churn(snakehead::Int k);
+Int churn(Int k);
 
 // L27: def make(box: list[Iterator[int]], back: list[Iterator[int]], h: Holder, made: Event, taken:
 //         Event, out: list[int]) -> None:
-void make(snakehead::list<snakehead::Iterator<snakehead::Int>*> box,
-        snakehead::list<snakehead::Iterator<snakehead::Int>*> back, Holder* h,
-        ::snk::threading::Event* made, ::snk::threading::Event* taken,
-        snakehead::list<snakehead::Int> out_);
+void make(list<Iterator<Int>*> box, list<Iterator<Int>*> back, Holder* h,
+        ::snk::threading::Event* made, ::snk::threading::Event* taken, list<Int> out_);
 
 // L40: def main() -> None:
 void main();

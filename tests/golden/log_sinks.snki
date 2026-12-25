@@ -20,4 +20,4 @@ def later(f: Callable[[], None]) -> None: may raise RecursionError, KeyboardInte
 def main() -> None: may raise ValueError, RuntimeError, RecursionError, KeyboardInterrupt, IndexError, KeyError, UnicodeEncodeError, TypeError, AttributeError; may allocate
 def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
 def $start() -> None: may raise RecursionError, ValueError, RuntimeError, KeyboardInterrupt, IndexError, KeyError, UnicodeEncodeError, TypeError, AttributeError; may allocate
-cpp-interface 36931344b0fb08b4646620cb2c7f7515
+cpp-interface ff735a8f04942ebcefd2c27c0025a78c

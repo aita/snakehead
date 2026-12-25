@@ -37,6 +37,14 @@ import snakehead_files;
 import snakehead_glob;
 import snakehead_osbase;
 
+namespace snk::pathlib {
+
+namespace py = snakehead;
+using py::Any, py::Generator, py::Int, py::Iterator, py::OSError, py::Object, py::Optional,
+        py::bytes, py::fn, py::list, py::str, py::tuple_of;
+
+}  // namespace snk::pathlib
+
 export namespace snk::pathlib {
 
 struct Path;
@@ -46,23 +54,17 @@ struct PurePath;
 
 namespace snk::pathlib {
 
-snakehead::str _text_of(
-        std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str> arg,
-        bool windows);
-snakehead::str _format(bool windows, snakehead::str drv, snakehead::str root,
-        snakehead::list<snakehead::str> tail);
-snakehead::str _quoted(snakehead::str path);
+str _text_of(std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> arg, bool windows);
+str _format(bool windows, str drv, str root, list<str> tail);
+str _quoted(str path);
 
 }  // namespace snk::pathlib
 
 export namespace snk::pathlib {
 
 std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
-        ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> _snk_method_open(Path* self,
-        snakehead::str mode, snakehead::Int buffering,
-        std::variant<snakehead::str, std::monostate> encoding,
-        std::variant<snakehead::str, std::monostate> errors,
-        std::variant<snakehead::str, std::monostate> newline);
+        ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> _snk_method_open(Path* self, str mode,
+        Int buffering, Optional<str> encoding, Optional<str> errors, Optional<str> newline);
 
 // L67: class PurePath:
 // Base class for manipulating paths without I/O.
@@ -72,44 +74,38 @@ std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::
 // instantiating a PurePath will return either a PurePosixPath or a
 // PureWindowsPath object.  You can also instantiate either of these classes
 // directly, regardless of your system.
-struct PurePath : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct PurePath : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool _windows{};
-    snakehead::str _drv{};
-    snakehead::str _root{};
-    snakehead::str _str{};
-    snakehead::list<snakehead::str> _tail{};
+    str _drv{};
+    str _root{};
+    str _str{};
+    list<str> _tail{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     // L77: def __init__(self, *args: "str | PurePath | os.PathLike[str]") -> None:
-    void init_(
-            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*,
-            snakehead::str>> args);
+    void init_(tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>> args);
 
     // L119: def _is_windows(self) -> bool:
     virtual bool _is_windows();
 
     // L122: def _made(self, path: str) -> Self:
-    SNK_SMALL PurePath* _made(snakehead::str path);
+    SNK_SMALL PurePath* _made(str path);
 
     // L125: def _of_parts(self, drv: str, root: str, tail: list[str]) -> Self:
-    SNK_SMALL PurePath* _of_parts(snakehead::str drv, snakehead::str root,
-            snakehead::list<snakehead::str> tail);
+    SNK_SMALL PurePath* _of_parts(str drv, str root, list<str> tail);
 
     // L128: def _joined(self, others: "list[str | PurePath | os.PathLike[str]]") -> str:
-    snakehead::str _joined(
-            snakehead::list<std::variant<::snk::snakehead_files::PathLike*, PurePath*,
-            snakehead::str>> others);
+    str _joined(list<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>> others);
 
     // L135: def with_segments(self, *pathsegments: "str | PurePath | os.PathLike[str]") -> Self:
     // Construct a new path object from any number of path-like objects.
     // Subclasses may override this method to customize how new path objects
     // are created from methods like `iterdir()`.
     PurePath* with_segments(
-            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*,
-            snakehead::str>> pathsegments);
+            tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>> pathsegments);
 
     // L145: def joinpath(self, *pathsegments: "str | PurePath | os.PathLike[str]") -> Self:
     // Combine this path with one or several arguments, and return a
@@ -117,47 +113,46 @@ struct PurePath : snakehead::Object {
     // paths) or a totally different path (if one of the arguments is
     // anchored).
     SNK_SMALL PurePath* joinpath(
-            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*,
-            snakehead::str>> pathsegments);
+            tuple_of<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>> pathsegments);
 
     // L152: def __truediv__(self, key: "str | PurePath | os.PathLike[str]") -> Self:
     SNK_SMALL PurePath* operator/(
-            std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str> key);
+            std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> key);
 
     // L155: def __rtruediv__(self, key: "str | PurePath | os.PathLike[str]") -> Self:
     PurePath* snk_u_ZuZurtruediv_Zu(
-            std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str> key);
+            std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> key);
 
     // L159: def _kind(self) -> str:
     // The class's name in CPython.
-    SNK_SMALL snakehead::str _kind();
+    SNK_SMALL str _kind();
 
     // L168: def __repr__(self) -> str:
-    snakehead::str repr_();
+    str repr_();
 
     // L171: def __fspath__(self) -> str:
-    SNK_SMALL snakehead::str snk_u_ZuZufspath_Zu();
+    SNK_SMALL str snk_u_ZuZufspath_Zu();
 
     // L174: def __str__(self) -> str:
     // Return the string representation of the path, suitable for
     // passing to system calls.
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
     // L179: def _normcase(self) -> str:
-    SNK_SMALL snakehead::str _normcase();
+    SNK_SMALL str _normcase();
 
     // L182: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     // L185: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(PurePath* other);
 
     // L190: def _compared(self, other: "PurePath") -> int:
-    snakehead::Int _compared(PurePath* other);
+    Int _compared(PurePath* other);
 
     // L198: def _snk_sort_key(self) -> list[str]:
     // What sorted() compares (Check.own_sort_key).
-    SNK_SMALL snakehead::list<snakehead::str> _snk_sort_key();
+    SNK_SMALL list<str> _snk_sort_key();
 
     // L202: def __lt__(self, other: "PurePath") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(PurePath* other);
@@ -174,24 +169,24 @@ struct PurePath : snakehead::Object {
     // L214: def as_posix(self) -> str:
     // Return the string representation of the path with forward (/)
     // slashes.
-    SNK_SMALL snakehead::str as_posix();
+    SNK_SMALL str as_posix();
 
     // L220: def drive(self) -> str:
     // The drive prefix (letter or UNC path), if any.
-    SNK_SMALL snakehead::str drive();
+    SNK_SMALL str drive();
 
     // L225: def root(self) -> str:
     // The root of the path, if any.
-    SNK_SMALL snakehead::str root();
+    SNK_SMALL str root();
 
     // L230: def anchor(self) -> str:
     // The concatenation of the drive and root, or ''.
-    SNK_SMALL snakehead::str anchor();
+    SNK_SMALL str anchor();
 
     // L235: def parts(self) -> tuple[str, ...]:
     // An object providing sequence-like access to the
     // components in the filesystem path.
-    SNK_SMALL snakehead::tuple_of<snakehead::str> parts();
+    SNK_SMALL tuple_of<str> parts();
 
     // L242: def parent(self) -> Self:
     // The logical parent of the path.
@@ -199,41 +194,41 @@ struct PurePath : snakehead::Object {
 
     // L249: def parents(self) -> tuple["PurePath", ...]:
     // A sequence of this path's logical parents.
-    snakehead::tuple_of<PurePath*> parents();
+    tuple_of<PurePath*> parents();
 
     // L257: def name(self) -> str:
     // The final path component, if any.
-    SNK_SMALL snakehead::str name();
+    SNK_SMALL str name();
 
     // L261: def with_name(self, name: str) -> Self:
     // Return a new path with the file name changed.
-    PurePath* with_name(snakehead::str name);
+    PurePath* with_name(str name);
 
     // L269: def with_stem(self, stem: str) -> Self:
     // Return a new path with the stem changed.
-    PurePath* with_stem(snakehead::str stem);
+    PurePath* with_stem(str stem);
 
     // L279: def with_suffix(self, suffix: str) -> Self:
     // Return a new path with the file suffix changed.  If the path
     // has no suffix, add given suffix.  If the given suffix is an empty
     // string, remove the suffix from the path.
-    PurePath* with_suffix(snakehead::str suffix);
+    PurePath* with_suffix(str suffix);
 
     // L292: def stem(self) -> str:
     // The final path component, minus its last suffix.
-    snakehead::str stem();
+    str stem();
 
     // L304: def suffix(self) -> str:
     // The final component's last suffix, if any.
     //
     // This includes the leading period. For example: '.txt'
-    SNK_SMALL snakehead::str suffix();
+    SNK_SMALL str suffix();
 
     // L315: def suffixes(self) -> list[str]:
     // A list of the final component's suffixes, if any.
     //
     // These include the leading periods. For example: ['.tar', '.gz']
-    snakehead::list<snakehead::str> suffixes();
+    list<str> suffixes();
 
     // L323: def _starts_with(self, other: "PurePath") -> bool:
     // Whether other is this path or one of its parents.
@@ -247,14 +242,13 @@ struct PurePath : snakehead::Object {
     //
     // The *walk_up* parameter controls whether `..` may be used to resolve
     // the path.
-    PurePath* relative_to(
-            std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str> other,
+    PurePath* relative_to(std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> other,
             bool walk_up = false);
 
     // L351: def is_relative_to(self, other: "str | PurePath | os.PathLike[str]") -> bool:
     // Return True if the path is relative to another path or False.
     SNK_SMALL bool is_relative_to(
-            std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str> other);
+            std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> other);
 
     // L355: def is_absolute(self) -> bool:
     // True if the path is absolute (has both a root and, if applicable,
@@ -263,19 +257,17 @@ struct PurePath : snakehead::Object {
 
     // L360: def as_uri(self) -> str:
     // Return the path as a URI.
-    snakehead::str as_uri();
+    str as_uri();
 
     // L374: def _folds(self, case_sensitive: bool | None) -> bool:
-    SNK_SMALL bool _folds(std::variant<bool, std::monostate> case_sensitive);
+    SNK_SMALL bool _folds(Optional<bool> case_sensitive);
 
     // L377: def full_match(self, pattern: "str | PurePath | os.PathLike[str]", *, case_sensitive:
     //         bool | None = None) -> bool:
     // Return True if this path matches the given glob-style pattern. The
     // pattern is matched against the entire path.
-    bool full_match(
-            std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str> pattern,
-            std::variant<bool, std::monostate> case_sensitive =
-            std::variant<bool, std::monostate>{std::in_place_index<1>});
+    bool full_match(std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> pattern,
+            Optional<bool> case_sensitive = Optional<bool>{py::nothing});
 
     // L387: def match(self, path_pattern: "str | PurePath | os.PathLike[str]", *, case_sensitive:
     //         bool | None = None) -> bool:
@@ -283,20 +275,17 @@ struct PurePath : snakehead::Object {
     // relative, matching is done from the right; otherwise, the entire path
     // is matched. The recursive wildcard '**' is *not* supported by this
     // method.
-    bool match(
-            std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str> path_pattern,
-            std::variant<bool, std::monostate> case_sensitive =
-            std::variant<bool, std::monostate>{std::in_place_index<1>});
+    bool match(std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> path_pattern,
+            Optional<bool> case_sensitive = Optional<bool>{py::nothing});
 
     // L122: def _made(self, path: str) -> Self:
     virtual PurePath* snk_h_new_0_PurePath_1(
-            std::variant<::snk::snakehead_files::PathLike*, PurePath*,
-            snakehead::str> snk_h_maker_arg0);
+            std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> snk_h_maker_arg0);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(PurePath* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(PurePath* a, PurePath* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(PurePath* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(PurePath* a, PurePath* b) { return py::py_eq(a, b); }
 
 // L416: class PurePosixPath(PurePath):
 // PurePath subclass for non-Windows systems.
@@ -304,8 +293,8 @@ inline bool key_equal(PurePath* a, PurePath* b) { return snakehead::py_eq(a, b);
 // On a POSIX system, instantiating a PurePath should return this object.
 // However, you can also instantiate it directly on any system.
 struct PurePosixPath : PurePath {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L423: def _is_windows(self) -> bool:
     SNK_SMALL bool _is_windows() override;
@@ -313,9 +302,9 @@ struct PurePosixPath : PurePath {
     // L416: class PurePosixPath(PurePath):
     SNK_SMALL PurePath* snk_h_new_0_PurePath_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*,
-            snakehead::str> snk_h_maker_arg0) override;
+            str> snk_h_maker_arg0) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L427: class PureWindowsPath(PurePath):
@@ -324,8 +313,8 @@ struct PurePosixPath : PurePath {
 // On a Windows system, instantiating a PurePath should return this object.
 // However, you can also instantiate it directly on any system.
 struct PureWindowsPath : PurePath {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L434: def _is_windows(self) -> bool:
     SNK_SMALL bool _is_windows() override;
@@ -333,9 +322,9 @@ struct PureWindowsPath : PurePath {
     // L427: class PureWindowsPath(PurePath):
     SNK_SMALL PurePath* snk_h_new_0_PurePath_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*,
-            snakehead::str> snk_h_maker_arg0) override;
+            str> snk_h_maker_arg0) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L438: class Path(PurePath):
@@ -347,10 +336,10 @@ struct PureWindowsPath : PurePath {
 // object. You can also instantiate a PosixPath or WindowsPath directly,
 // but cannot instantiate a WindowsPath on a POSIX system or vice versa.
 struct Path : PurePath {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    snakehead::tuple_of<Path*> _snk_narrow_parents();
+    tuple_of<Path*> _snk_narrow_parents();
 
     SNK_SMALL Path* cwd();
 
@@ -360,7 +349,7 @@ struct Path : PurePath {
 
     SNK_SMALL ::snk::snakehead_osbase::stat_result* lstat();
 
-    snakehead::Int _mode(bool follow_symlinks);
+    Int _mode(bool follow_symlinks);
 
     SNK_SMALL bool exists(bool follow_symlinks = true);
 
@@ -382,49 +371,37 @@ struct Path : PurePath {
 
     SNK_SMALL bool is_socket();
 
-    SNK_SMALL bool samefile(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str> other_path);
+    SNK_SMALL bool samefile(std::variant<::snk::snakehead_files::PathLike*, str> other_path);
 
-    snakehead::bytes read_bytes();
+    bytes read_bytes();
 
-    snakehead::str read_text(std::variant<snakehead::str, std::monostate> encoding =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> errors =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> newline =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    str read_text(Optional<str> encoding = Optional<str>{py::nothing},
+            Optional<str> errors = Optional<str>{py::nothing},
+            Optional<str> newline = Optional<str>{py::nothing});
 
-    snakehead::Int write_bytes(snakehead::bytes data);
+    Int write_bytes(bytes data);
 
-    snakehead::Int write_text(snakehead::str data,
-            std::variant<snakehead::str, std::monostate> encoding =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> errors =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> newline =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    Int write_text(str data, Optional<str> encoding = Optional<str>{py::nothing},
+            Optional<str> errors = Optional<str>{py::nothing},
+            Optional<str> newline = Optional<str>{py::nothing});
 
-    snakehead::Iterator<Path*>* iterdir();
+    Iterator<Path*>* iterdir();
 
-    snakehead::list<snakehead::str> _pattern_parts(snakehead::str pattern);
+    list<str> _pattern_parts(str pattern);
 
-    SNK_SMALL snakehead::Iterator<Path*>* _selected(snakehead::list<snakehead::str> parts,
-            std::variant<bool, std::monostate> case_sensitive, bool recurse_symlinks);
+    SNK_SMALL Iterator<Path*>* _selected(list<str> parts, Optional<bool> case_sensitive,
+            bool recurse_symlinks);
 
-    SNK_SMALL snakehead::Iterator<Path*>* glob(snakehead::str pattern,
-            std::variant<bool, std::monostate> case_sensitive =
-            std::variant<bool, std::monostate>{std::in_place_index<1>},
+    SNK_SMALL Iterator<Path*>* glob(str pattern,
+            Optional<bool> case_sensitive = Optional<bool>{py::nothing},
             bool recurse_symlinks = false);
 
-    SNK_SMALL snakehead::Iterator<Path*>* rglob(snakehead::str pattern,
-            std::variant<bool, std::monostate> case_sensitive =
-            std::variant<bool, std::monostate>{std::in_place_index<1>},
+    SNK_SMALL Iterator<Path*>* rglob(str pattern,
+            Optional<bool> case_sensitive = Optional<bool>{py::nothing},
             bool recurse_symlinks = false);
 
-    SNK_SMALL snakehead::Iterator<std::tuple<Path*, snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>>* walk(bool top_down = true,
-            snakehead::fn<void(snakehead::OSError*)> on_error = nullptr,
-            bool follow_symlinks = false);
+    SNK_SMALL Iterator<std::tuple<Path*, list<str>, list<str>>>* walk(bool top_down = true,
+            fn<void(OSError*)> on_error = nullptr, bool follow_symlinks = false);
 
     Path* absolute();
 
@@ -432,60 +409,55 @@ struct Path : PurePath {
 
     SNK_SMALL Path* readlink();
 
-    void touch(snakehead::Int mode = 438, bool exist_ok = true);
+    void touch(Int mode = 438, bool exist_ok = true);
 
-    void mkdir(snakehead::Int mode = 511, bool parents = false, bool exist_ok = false);
+    void mkdir(Int mode = 511, bool parents = false, bool exist_ok = false);
 
-    SNK_SMALL void chmod(snakehead::Int mode);
+    SNK_SMALL void chmod(Int mode);
 
     void unlink(bool missing_ok = false);
 
     SNK_SMALL void rmdir();
 
-    SNK_SMALL Path* rename(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> target);
+    SNK_SMALL Path* rename(std::variant<::snk::snakehead_files::PathLike*, str> target);
 
-    SNK_SMALL Path* replace(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> target);
+    SNK_SMALL Path* replace(std::variant<::snk::snakehead_files::PathLike*, str> target);
 
-    SNK_SMALL snakehead::OSError* _refuse(snakehead::str why, PurePath* target);
+    SNK_SMALL OSError* _refuse(str why, PurePath* target);
 
     void _distinct(PurePath* target);
 
     void _different(Path* target);
 
-    void _copy(snakehead::str target, bool follow_symlinks, bool preserve_metadata);
+    void _copy(str target, bool follow_symlinks, bool preserve_metadata);
 
-    snakehead::str _into(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str> target_dir);
+    str _into(std::variant<::snk::snakehead_files::PathLike*, str> target_dir);
 
-    SNK_SMALL Path* copy(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> target,
+    SNK_SMALL Path* copy(std::variant<::snk::snakehead_files::PathLike*, str> target,
             bool follow_symlinks = true, bool preserve_metadata = false);
 
-    Path* copy_into(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> target_dir,
+    Path* copy_into(std::variant<::snk::snakehead_files::PathLike*, str> target_dir,
             bool follow_symlinks = true, bool preserve_metadata = false);
 
-    Path* move(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> target);
+    Path* move(std::variant<::snk::snakehead_files::PathLike*, str> target);
 
-    SNK_SMALL Path* move_into(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str> target_dir);
+    SNK_SMALL Path* move_into(std::variant<::snk::snakehead_files::PathLike*, str> target_dir);
 
-    SNK_SMALL void symlink_to(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str> target,
+    SNK_SMALL void symlink_to(std::variant<::snk::snakehead_files::PathLike*, str> target,
             bool target_is_directory = false);
 
-    SNK_SMALL void hardlink_to(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str> target);
+    SNK_SMALL void hardlink_to(std::variant<::snk::snakehead_files::PathLike*, str> target);
 
     Path* expanduser();
 
     PurePath* snk_h_new_0_PurePath_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*,
-            snakehead::str> snk_h_maker_arg0) override;
+            str> snk_h_maker_arg0) override;
 
     virtual Path* snk_h_new_1_Path_1(
-            std::variant<::snk::snakehead_files::PathLike*, PurePath*,
-            snakehead::str> snk_h_maker_arg0);
+            std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> snk_h_maker_arg0);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L839: class PosixPath(Path):
@@ -493,8 +465,8 @@ struct Path : PurePath {
 //
 // On a POSIX system, instantiating a Path should return this object.
 struct PosixPath : Path {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L845: def _is_windows(self) -> bool:
     bool _is_windows() override;
@@ -502,14 +474,14 @@ struct PosixPath : Path {
     // L839: class PosixPath(Path):
     SNK_SMALL PurePath* snk_h_new_0_PurePath_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*,
-            snakehead::str> snk_h_maker_arg0) override;
+            str> snk_h_maker_arg0) override;
 
     // L839: class PosixPath(Path):
     SNK_SMALL Path* snk_h_new_1_Path_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*,
-            snakehead::str> snk_h_maker_arg0) override;
+            str> snk_h_maker_arg0) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L851: class WindowsPath(Path):
@@ -517,8 +489,8 @@ struct PosixPath : Path {
 //
 // On a Windows system, instantiating a Path should return this object.
 struct WindowsPath : Path {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L857: def _is_windows(self) -> bool:
     bool _is_windows() override;
@@ -526,38 +498,37 @@ struct WindowsPath : Path {
     // L851: class WindowsPath(Path):
     SNK_SMALL PurePath* snk_h_new_0_PurePath_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*,
-            snakehead::str> snk_h_maker_arg0) override;
+            str> snk_h_maker_arg0) override;
 
     // L851: class WindowsPath(Path):
     SNK_SMALL Path* snk_h_new_1_Path_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*,
-            snakehead::str> snk_h_maker_arg0) override;
+            str> snk_h_maker_arg0) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L582: def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool)
 //         -> Iterator["Path"]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Path_Zuselected final
-        : snakehead::Generator<Path*, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Path_Zuselected final : Generator<Path*, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Path* self = nullptr;
-    snakehead::list<snakehead::str> parts;
-    std::variant<bool, std::monostate> case_sensitive;
+    list<str> parts;
+    Optional<bool> case_sensitive;
     bool recurse_symlinks;
     ::snk::snakehead_glob::Globber* globber = nullptr;
-    snakehead::str start;
-    snakehead::str path;
+    str start;
+    str path;
     ::snk::snakehead_glob::Globber_select* Globber_select_1 = nullptr;
     PurePath* _made_1 = nullptr;
     Path* tmp_1 = nullptr;
 
-    Path_Zuselected(Path* self, snakehead::list<snakehead::str> parts,
-            std::variant<bool, std::monostate> case_sensitive, bool recurse_symlinks);
+    Path_Zuselected(Path* self, list<str> parts, Optional<bool> case_sensitive,
+            bool recurse_symlinks);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Path*& out);
@@ -569,7 +540,7 @@ struct Path_Zuselected final
     // The next value into `out`, or false when the generator is finished.
     bool next(Path*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L600: def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
@@ -577,60 +548,47 @@ struct Path_Zuselected final
 // Walk the directory tree from this directory, similar to os.walk().
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Path_walk final
-        : snakehead::Generator<std::tuple<Path*, snakehead::list<snakehead::str>,
-        snakehead::list<snakehead::str>>, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+        : Generator<std::tuple<Path*, list<str>, list<str>>, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Path* self = nullptr;
     bool top_down;
-    snakehead::fn<void(snakehead::OSError*)> on_error;
+    fn<void(OSError*)> on_error;
     bool follow_symlinks;
-    snakehead::list<std::pair<snakehead::str,
-            std::variant<std::pair<snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>, std::monostate>>> left;
-    snakehead::str here;
-    std::variant<std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>,
-            std::monostate> listed;
-    snakehead::list<snakehead::str> dirs;
-    snakehead::list<snakehead::str> files;
+    list<std::pair<str, Optional<std::pair<list<str>, list<str>>>>> left;
+    str here;
+    Optional<std::pair<list<str>, list<str>>> listed;
+    list<str> dirs;
+    list<str> files;
     ::snk::os::DirEntry* entry = nullptr;
-    snakehead::OSError* e = nullptr;
-    snakehead::str name;
+    OSError* e = nullptr;
+    str name;
     bool continuing;
-    std::pair<snakehead::str,
-            std::variant<std::pair<snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>, std::monostate>> values_1;
+    std::pair<str, Optional<std::pair<list<str>, list<str>>>> values_1;
     PurePath* _made_1 = nullptr;
     Path* tmp_1 = nullptr;
     PurePath* _made_2 = nullptr;
     Path* tmp_2 = nullptr;
-    snakehead::Iterator<snakehead::str>* generator_1 = nullptr;
-    snakehead::str value_1;
-    snakehead::str join_1;
+    Iterator<str>* generator_1 = nullptr;
+    str value_1;
+    str join_1;
 
-    Path_walk(Path* self, bool top_down = true,
-            snakehead::fn<void(snakehead::OSError*)> on_error = nullptr,
+    Path_walk(Path* self, bool top_down = true, fn<void(OSError*)> on_error = nullptr,
             bool follow_symlinks = false);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(
-            std::tuple<Path*, snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>& out);
+    bool snk_h_step(std::tuple<Path*, list<str>, list<str>>& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(
-            std::tuple<Path*, snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(std::tuple<Path*, list<str>, list<str>>& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(
-            std::tuple<Path*, snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>& out) override;
+    bool next(std::tuple<Path*, list<str>, list<str>>& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::pathlib
@@ -639,16 +597,14 @@ namespace snk::pathlib {
 
 // L47: def _text_of(arg: "str | PurePath | os.PathLike[str]", windows: bool) -> str:
 // An argument's text, for a path of Windows' or of POSIX's.
-SNK_SMALL snakehead::str _text_of(
-        std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str> arg,
+SNK_SMALL str _text_of(std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> arg,
         bool windows);
 
 // L57: def _format(windows: bool, drv: str, root: str, tail: list[str]) -> str:
-snakehead::str _format(bool windows, snakehead::str drv, snakehead::str root,
-        snakehead::list<snakehead::str> tail);
+str _format(bool windows, str drv, str root, list<str> tail);
 
 // L407: def _quoted(path: str) -> str:
-snakehead::str _quoted(snakehead::str path);
+str _quoted(str path);
 
 }  // namespace snk::pathlib
 
@@ -661,13 +617,10 @@ export namespace snk::pathlib {
 // the built-in open() function does.
 SNK_SMALL std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
         ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
-        ::snk::io::TextIOWrapper*> _snk_method_open(Path* self, snakehead::str mode = "r",
-        snakehead::Int buffering = -1, std::variant<snakehead::str, std::monostate> encoding =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> errors =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> newline =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+        ::snk::io::TextIOWrapper*> _snk_method_open(Path* self, str mode = "r", Int buffering = -1,
+        Optional<str> encoding = Optional<str>{py::nothing},
+        Optional<str> errors = Optional<str>{py::nothing},
+        Optional<str> newline = Optional<str>{py::nothing});
 
 // ../../stdlib/pathlib.py's top, which the initialisation runs.
 void snk_h_top();
@@ -677,515 +630,435 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class PurePath for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_PurePath_fields_[] = {
-    {"_windows",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->_windows); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+inline const py::dyn::Field snk_dyn_PurePath_fields_[] = {
+    {"_windows", [](Object* o) -> Any { return py::box(static_cast<PurePath*>(o)->_windows); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<PurePath*>(o)->_windows = x; }, true},
-    {"_drv",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->_drv); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<PurePath*>(o)->_drv = snakehead::stored<snakehead::str>(o, x); }, true},
-    {"_root",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->_root); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<PurePath*>(o)->_root = snakehead::stored<snakehead::str>(o, x); }, true},
-    {"_str",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->_str); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<PurePath*>(o)->_str = snakehead::stored<snakehead::str>(o, x); }, true},
+    {"_drv", [](Object* o) -> Any { return py::box(static_cast<PurePath*>(o)->_drv); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<PurePath*>(o)->_drv = py::stored<str>(o, x); }, true},
+    {"_root", [](Object* o) -> Any { return py::box(static_cast<PurePath*>(o)->_root); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<PurePath*>(o)->_root = py::stored<str>(o, x); }, true},
+    {"_str", [](Object* o) -> Any { return py::box(static_cast<PurePath*>(o)->_str); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<PurePath*>(o)->_str = py::stored<str>(o, x); }, true},
     {"_tail",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::box_list(static_cast<PurePath*>(o)->_tail, "list[str]"); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> snakehead::list<snakehead::str> {
-         return snakehead::dyn::to_list_str(v); }); if (snakehead::raised()) return;
-        static_cast<PurePath*>(o)->_tail = snakehead::stored<snakehead::list<snakehead::str>>(o, x);
-        }, false, [](snakehead::Object* o, snakehead::Object* set,
-        bool fill) { return snakehead::dyn::field_list(o, static_cast<PurePath*>(o)->_tail, set,
-        fill); }},
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<PurePath*>(o)->_tail,
+        "list[str]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+        if (py::raised()) return; static_cast<PurePath*>(o)->_tail = py::stored<list<str>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<PurePath*>(o)->_tail, set, fill); }},
 };
-inline const snakehead::dyn::Param snk_dyn_PurePath_params0_[] = {{"args", 3, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params2_[] = {{"path", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params3_[] =
+inline const py::dyn::Param snk_dyn_PurePath_params0_[] = {{"args", 3, false}};
+inline const py::dyn::Param snk_dyn_PurePath_params2_[] = {{"path", 0, false}};
+inline const py::dyn::Param snk_dyn_PurePath_params3_[] =
         {{"drv", 0, false}, {"root", 0, false}, {"tail", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params4_[] = {{"others", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params5_[] = {{"pathsegments", 3, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params6_[] = {{"pathsegments", 3, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params7_[] = {{"key", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params8_[] = {{"key", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params15_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params16_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params18_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params19_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params20_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params21_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params23_[] = {{"name", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params24_[] = {{"stem", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params25_[] = {{"suffix", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params26_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params27_[] =
+inline const py::dyn::Param snk_dyn_PurePath_params4_[] = {{"others", 0, false}};
+inline const py::dyn::Param snk_dyn_PurePath_params5_[] = {{"pathsegments", 3, false}};
+inline const py::dyn::Param snk_dyn_PurePath_params6_[] = {{"pathsegments", 3, false}};
+inline const py::dyn::Param snk_dyn_PurePath_params7_[] = {{"key", 0, false}};
+inline const py::dyn::Param snk_dyn_PurePath_params8_[] = {{"key", 0, false}};
+inline const py::dyn::Param snk_dyn_PurePath_params15_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_PurePath_params16_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_PurePath_params18_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_PurePath_params19_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_PurePath_params20_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_PurePath_params21_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_PurePath_params23_[] = {{"name", 0, false}};
+inline const py::dyn::Param snk_dyn_PurePath_params24_[] = {{"stem", 0, false}};
+inline const py::dyn::Param snk_dyn_PurePath_params25_[] = {{"suffix", 0, false}};
+inline const py::dyn::Param snk_dyn_PurePath_params26_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_PurePath_params27_[] =
         {{"other", 0, false}, {"walk_up", 2, true}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params28_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params31_[] = {{"case_sensitive", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params32_[] =
+inline const py::dyn::Param snk_dyn_PurePath_params28_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_PurePath_params31_[] = {{"case_sensitive", 0, false}};
+inline const py::dyn::Param snk_dyn_PurePath_params32_[] =
         {{"pattern", 0, false}, {"case_sensitive", 2, true}};
-inline const snakehead::dyn::Param snk_dyn_PurePath_params33_[] =
+inline const py::dyn::Param snk_dyn_PurePath_params33_[] =
         {{"path_pattern", 0, false}, {"case_sensitive", 2, true}};
-inline const snakehead::dyn::Method snk_dyn_PurePath_methods_[] = {
+inline const py::dyn::Method snk_dyn_PurePath_methods_[] = {
     {"__init__", snk_dyn_PurePath_params0_, 1, nullptr},
     {"_is_windows", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->_is_windows()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<PurePath*>(o)->_is_windows()); }},
     {"_made", snk_dyn_PurePath_params2_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<PurePath*>(o)->_made(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<PurePath*>(o)->_made(a0_)); }},
     {"_of_parts", snk_dyn_PurePath_params3_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = snakehead::dyn::to_str(a[1]);
-        const auto a2_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[2],
-        [](const snakehead::Any& v) -> snakehead::list<snakehead::str> {
-         return snakehead::dyn::to_list_str(v); });
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<PurePath*>(o)->_of_parts(a0_, a1_, a2_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        const auto a2_ = py::dyn::given<py::dyn::Given::Keep>(a[2],
+        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+        if (py::raised()) return Any();
+        return py::box(static_cast<PurePath*>(o)->_of_parts(a0_, a1_, a2_)); }},
     {"_joined", snk_dyn_PurePath_params4_, 1, nullptr},
     {"with_segments", snk_dyn_PurePath_params5_, 1, nullptr},
     {"joinpath", snk_dyn_PurePath_params6_, 1, nullptr},
     {"__truediv__", snk_dyn_PurePath_params7_, 1, nullptr},
     {"__rtruediv__", snk_dyn_PurePath_params8_, 1, nullptr},
     {"_kind", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->_kind()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<PurePath*>(o)->_kind()); }},
     {"__repr__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->repr_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<PurePath*>(o)->repr_()); }},
     {"__fspath__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->snk_u_ZuZufspath_Zu()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<PurePath*>(o)->snk_u_ZuZufspath_Zu()); }},
     {"__str__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->str_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<PurePath*>(o)->str_()); }},
     {"_normcase", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->_normcase()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<PurePath*>(o)->_normcase()); }},
     {"__hash__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->hash_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<PurePath*>(o)->hash_()); }},
     {"__eq__", snk_dyn_PurePath_params15_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         if (!snakehead::any_is_object<PurePath>(a[0])) return snakehead::Any::of_type(
-        &snakehead::dyn::not_implemented);
-        const auto a0_ = snakehead::dyn::to_object<PurePath>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<PurePath*>(o)->eq_(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         if (!py::any_is_object<PurePath>(a[0])) return Any::of_type(&py::dyn::not_implemented);
+        const auto a0_ = py::dyn::to_object<PurePath>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<PurePath*>(o)->eq_(a0_)); }},
     {"_compared", snk_dyn_PurePath_params16_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<PurePath>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<PurePath*>(o)->_compared(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<PurePath>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<PurePath*>(o)->_compared(a0_)); }},
     {"_snk_sort_key", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::dyn::box_list(static_cast<PurePath*>(o)->_snk_sort_key(), "list[str]");
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::box_list(static_cast<PurePath*>(o)->_snk_sort_key(), "list[str]"); }},
     {"__lt__", snk_dyn_PurePath_params18_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<PurePath>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<PurePath*>(o)->snk_u_ZuZult_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<PurePath>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<PurePath*>(o)->snk_u_ZuZult_Zu(a0_)); }},
     {"__le__", snk_dyn_PurePath_params19_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<PurePath>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<PurePath*>(o)->snk_u_ZuZule_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<PurePath>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<PurePath*>(o)->snk_u_ZuZule_Zu(a0_)); }},
     {"__gt__", snk_dyn_PurePath_params20_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<PurePath>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<PurePath*>(o)->snk_u_ZuZugt_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<PurePath>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<PurePath*>(o)->snk_u_ZuZugt_Zu(a0_)); }},
     {"__ge__", snk_dyn_PurePath_params21_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<PurePath>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<PurePath*>(o)->snk_u_ZuZuge_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<PurePath>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<PurePath*>(o)->snk_u_ZuZuge_Zu(a0_)); }},
     {"as_posix", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->as_posix()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<PurePath*>(o)->as_posix()); }},
     {"with_name", snk_dyn_PurePath_params23_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<PurePath*>(o)->with_name(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<PurePath*>(o)->with_name(a0_)); }},
     {"with_stem", snk_dyn_PurePath_params24_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<PurePath*>(o)->with_stem(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<PurePath*>(o)->with_stem(a0_)); }},
     {"with_suffix", snk_dyn_PurePath_params25_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<PurePath*>(o)->with_suffix(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<PurePath*>(o)->with_suffix(a0_)); }},
     {"_starts_with", snk_dyn_PurePath_params26_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<PurePath>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<PurePath*>(o)->_starts_with(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<PurePath>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<PurePath*>(o)->_starts_with(a0_)); }},
     {"relative_to", snk_dyn_PurePath_params27_, 2, nullptr},
     {"is_relative_to", snk_dyn_PurePath_params28_, 1, nullptr},
     {"is_absolute", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->is_absolute()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<PurePath*>(o)->is_absolute()); }},
     {"as_uri", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->as_uri()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<PurePath*>(o)->as_uri()); }},
     {"_folds", snk_dyn_PurePath_params31_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_union<std::variant<bool, std::monostate>>(a[0],
-        "bool | None"); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<PurePath*>(o)->_folds(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<Optional<bool>>(a[0], "bool | None");
+        if (py::raised()) return Any(); return py::box(static_cast<PurePath*>(o)->_folds(a0_)); }},
     {"full_match", snk_dyn_PurePath_params32_, 2, nullptr},
     {"match", snk_dyn_PurePath_params33_, 2, nullptr},
 };
-inline const snakehead::dyn::Field snk_dyn_PurePath_attrs_[] = {
-    {"drive",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->drive()); },
-        &snakehead::dyn::property_set},
-    {"root",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->root()); },
-        &snakehead::dyn::property_set},
-    {"anchor",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->anchor()); },
-        &snakehead::dyn::property_set},
-    {"parts",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<PurePath*>(o)->parts()); },
-        &snakehead::dyn::property_set},
-    {"parent",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->parent()); },
-        &snakehead::dyn::property_set},
-    {"parents",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<PurePath*>(o)->parents()); },
-        &snakehead::dyn::property_set},
-    {"name",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->name()); },
-        &snakehead::dyn::property_set},
-    {"stem",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->stem()); },
-        &snakehead::dyn::property_set},
-    {"suffix",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePath*>(o)->suffix()); },
-        &snakehead::dyn::property_set},
+inline const py::dyn::Field snk_dyn_PurePath_attrs_[] = {
+    {"drive", [](Object* o) -> Any { return py::box(static_cast<PurePath*>(o)->drive()); },
+        &py::dyn::property_set},
+    {"root", [](Object* o) -> Any { return py::box(static_cast<PurePath*>(o)->root()); },
+        &py::dyn::property_set},
+    {"anchor", [](Object* o) -> Any { return py::box(static_cast<PurePath*>(o)->anchor()); },
+        &py::dyn::property_set},
+    {"parts", [](Object* o) -> Any { return py::dyn::boxed(static_cast<PurePath*>(o)->parts()); },
+        &py::dyn::property_set},
+    {"parent", [](Object* o) -> Any { return py::box(static_cast<PurePath*>(o)->parent()); },
+        &py::dyn::property_set},
+    {"parents", [](Object* o) -> Any { return py::dyn::boxed(static_cast<PurePath*>(o)->parents());
+        }, &py::dyn::property_set},
+    {"name", [](Object* o) -> Any { return py::box(static_cast<PurePath*>(o)->name()); },
+        &py::dyn::property_set},
+    {"stem", [](Object* o) -> Any { return py::box(static_cast<PurePath*>(o)->stem()); },
+        &py::dyn::property_set},
+    {"suffix", [](Object* o) -> Any { return py::box(static_cast<PurePath*>(o)->suffix()); },
+        &py::dyn::property_set},
     {"suffixes",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::box_list(static_cast<PurePath*>(o)->suffixes(), "list[str]"); },
-        &snakehead::dyn::property_set},
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<PurePath*>(o)->suffixes(),
+        "list[str]"); }, &py::dyn::property_set},
 };
-inline const snakehead::dyn::Param snk_dyn_PurePath_init_[] = {{"args", 3, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_PurePath_{&PurePath::descriptor,
-        snk_dyn_PurePath_fields_, 5, snk_dyn_PurePath_methods_, 34, snk_dyn_PurePath_attrs_, 10,
-        nullptr, snk_dyn_PurePath_init_, 1, nullptr, "PurePath.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<PurePath>};
-inline const bool snk_dyn_PurePath_registered_ = snakehead::dyn::register_class(&snk_dyn_PurePath_);
+inline const py::dyn::Param snk_dyn_PurePath_init_[] = {{"args", 3, false}};
+inline const py::dyn::ClassTable snk_dyn_PurePath_{&PurePath::descriptor, snk_dyn_PurePath_fields_,
+        5, snk_dyn_PurePath_methods_, 34, snk_dyn_PurePath_attrs_, 10, nullptr,
+        snk_dyn_PurePath_init_, 1, nullptr, "PurePath.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<PurePath>};
+inline const bool snk_dyn_PurePath_registered_ = py::dyn::register_class(&snk_dyn_PurePath_);
 
 // the names of class PurePosixPath for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Method snk_dyn_PurePosixPath_methods_[] = {
+inline const py::dyn::Method snk_dyn_PurePosixPath_methods_[] = {
     {"_is_windows", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<PurePosixPath*>(o)->_is_windows()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<PurePosixPath*>(o)->_is_windows()); }},
 };
-inline const snakehead::dyn::Param snk_dyn_PurePosixPath_init_[] = {{"args", 3, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_PurePosixPath_{&PurePosixPath::descriptor, nullptr,
-        0, snk_dyn_PurePosixPath_methods_, 1, nullptr, 0, nullptr, snk_dyn_PurePosixPath_init_, 1,
-        nullptr, "PurePath.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<PurePosixPath>};
+inline const py::dyn::Param snk_dyn_PurePosixPath_init_[] = {{"args", 3, false}};
+inline const py::dyn::ClassTable snk_dyn_PurePosixPath_{&PurePosixPath::descriptor, nullptr, 0,
+        snk_dyn_PurePosixPath_methods_, 1, nullptr, 0, nullptr, snk_dyn_PurePosixPath_init_, 1,
+        nullptr, "PurePath.__init__", 0, nullptr, 0, &py::dyn::clone_object<PurePosixPath>};
 inline const bool snk_dyn_PurePosixPath_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_PurePosixPath_);
+        py::dyn::register_class(&snk_dyn_PurePosixPath_);
 
 // the names of class PureWindowsPath for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Method snk_dyn_PureWindowsPath_methods_[] = {
+inline const py::dyn::Method snk_dyn_PureWindowsPath_methods_[] = {
     {"_is_windows", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<PureWindowsPath*>(o)->_is_windows()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<PureWindowsPath*>(o)->_is_windows()); }},
 };
-inline const snakehead::dyn::Param snk_dyn_PureWindowsPath_init_[] = {{"args", 3, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_PureWindowsPath_{&PureWindowsPath::descriptor,
-        nullptr, 0, snk_dyn_PureWindowsPath_methods_, 1, nullptr, 0, nullptr,
-        snk_dyn_PureWindowsPath_init_, 1, nullptr, "PurePath.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<PureWindowsPath>};
+inline const py::dyn::Param snk_dyn_PureWindowsPath_init_[] = {{"args", 3, false}};
+inline const py::dyn::ClassTable snk_dyn_PureWindowsPath_{&PureWindowsPath::descriptor, nullptr, 0,
+        snk_dyn_PureWindowsPath_methods_, 1, nullptr, 0, nullptr, snk_dyn_PureWindowsPath_init_, 1,
+        nullptr, "PurePath.__init__", 0, nullptr, 0, &py::dyn::clone_object<PureWindowsPath>};
 inline const bool snk_dyn_PureWindowsPath_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_PureWindowsPath_);
+        py::dyn::register_class(&snk_dyn_PureWindowsPath_);
 
 // the names of class Path for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_Path_params2_[] = {{"follow_symlinks", 2, true}};
-inline const snakehead::dyn::Param snk_dyn_Path_params4_[] = {{"follow_symlinks", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Path_params5_[] = {{"follow_symlinks", 2, true}};
-inline const snakehead::dyn::Param snk_dyn_Path_params6_[] = {{"follow_symlinks", 2, true}};
-inline const snakehead::dyn::Param snk_dyn_Path_params7_[] = {{"follow_symlinks", 2, true}};
-inline const snakehead::dyn::Param snk_dyn_Path_params15_[] = {{"other_path", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Path_params17_[] =
+inline const py::dyn::Param snk_dyn_Path_params2_[] = {{"follow_symlinks", 2, true}};
+inline const py::dyn::Param snk_dyn_Path_params4_[] = {{"follow_symlinks", 0, false}};
+inline const py::dyn::Param snk_dyn_Path_params5_[] = {{"follow_symlinks", 2, true}};
+inline const py::dyn::Param snk_dyn_Path_params6_[] = {{"follow_symlinks", 2, true}};
+inline const py::dyn::Param snk_dyn_Path_params7_[] = {{"follow_symlinks", 2, true}};
+inline const py::dyn::Param snk_dyn_Path_params15_[] = {{"other_path", 0, false}};
+inline const py::dyn::Param snk_dyn_Path_params17_[] =
         {{"encoding", 0, true}, {"errors", 0, true}, {"newline", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Path_params18_[] = {{"data", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Path_params19_[] =
+inline const py::dyn::Param snk_dyn_Path_params18_[] = {{"data", 0, false}};
+inline const py::dyn::Param snk_dyn_Path_params19_[] =
         {{"data", 0, false}, {"encoding", 0, true}, {"errors", 0, true}, {"newline", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Path_params21_[] = {{"pattern", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Path_params22_[] =
+inline const py::dyn::Param snk_dyn_Path_params21_[] = {{"pattern", 0, false}};
+inline const py::dyn::Param snk_dyn_Path_params22_[] =
         {{"parts", 0, false}, {"case_sensitive", 0, false}, {"recurse_symlinks", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Path_params23_[] =
+inline const py::dyn::Param snk_dyn_Path_params23_[] =
         {{"pattern", 0, false}, {"case_sensitive", 2, true}, {"recurse_symlinks", 2, true}};
-inline const snakehead::dyn::Param snk_dyn_Path_params24_[] =
+inline const py::dyn::Param snk_dyn_Path_params24_[] =
         {{"pattern", 0, false}, {"case_sensitive", 2, true}, {"recurse_symlinks", 2, true}};
-inline const snakehead::dyn::Param snk_dyn_Path_params25_[] =
+inline const py::dyn::Param snk_dyn_Path_params25_[] =
         {{"top_down", 0, true}, {"on_error", 0, true}, {"follow_symlinks", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Path_params27_[] = {{"strict", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Path_params29_[] =
-        {{"mode", 0, true}, {"exist_ok", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Path_params30_[] =
+inline const py::dyn::Param snk_dyn_Path_params27_[] = {{"strict", 0, true}};
+inline const py::dyn::Param snk_dyn_Path_params29_[] = {{"mode", 0, true}, {"exist_ok", 0, true}};
+inline const py::dyn::Param snk_dyn_Path_params30_[] =
         {{"mode", 0, true}, {"parents", 0, true}, {"exist_ok", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Path_params31_[] = {{"mode", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Path_params32_[] = {{"missing_ok", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Path_params34_[] = {{"target", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Path_params35_[] = {{"target", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Path_params36_[] =
-        {{"why", 0, false}, {"target", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Path_params37_[] = {{"target", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Path_params38_[] = {{"target", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Path_params39_[] =
+inline const py::dyn::Param snk_dyn_Path_params31_[] = {{"mode", 0, false}};
+inline const py::dyn::Param snk_dyn_Path_params32_[] = {{"missing_ok", 0, true}};
+inline const py::dyn::Param snk_dyn_Path_params34_[] = {{"target", 0, false}};
+inline const py::dyn::Param snk_dyn_Path_params35_[] = {{"target", 0, false}};
+inline const py::dyn::Param snk_dyn_Path_params36_[] = {{"why", 0, false}, {"target", 0, false}};
+inline const py::dyn::Param snk_dyn_Path_params37_[] = {{"target", 0, false}};
+inline const py::dyn::Param snk_dyn_Path_params38_[] = {{"target", 0, false}};
+inline const py::dyn::Param snk_dyn_Path_params39_[] =
         {{"target", 0, false}, {"follow_symlinks", 0, false}, {"preserve_metadata", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Path_params40_[] = {{"target_dir", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Path_params41_[] =
+inline const py::dyn::Param snk_dyn_Path_params40_[] = {{"target_dir", 0, false}};
+inline const py::dyn::Param snk_dyn_Path_params41_[] =
         {{"target", 0, false}, {"follow_symlinks", 2, true}, {"preserve_metadata", 2, true}};
-inline const snakehead::dyn::Param snk_dyn_Path_params42_[] =
+inline const py::dyn::Param snk_dyn_Path_params42_[] =
         {{"target_dir", 0, false}, {"follow_symlinks", 2, true}, {"preserve_metadata", 2, true}};
-inline const snakehead::dyn::Param snk_dyn_Path_params43_[] = {{"target", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Path_params44_[] = {{"target_dir", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Path_params45_[] =
+inline const py::dyn::Param snk_dyn_Path_params43_[] = {{"target", 0, false}};
+inline const py::dyn::Param snk_dyn_Path_params44_[] = {{"target_dir", 0, false}};
+inline const py::dyn::Param snk_dyn_Path_params45_[] =
         {{"target", 0, false}, {"target_is_directory", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Path_params46_[] = {{"target", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Path_methods_[] = {
+inline const py::dyn::Param snk_dyn_Path_params46_[] = {{"target", 0, false}};
+inline const py::dyn::Method snk_dyn_Path_methods_[] = {
     {"cwd", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Path*>(o)->cwd()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Path*>(o)->cwd()); }},
     {"home", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Path*>(o)->home()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Path*>(o)->home()); }},
     {"stat", snk_dyn_Path_params2_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<bool>(true)
-        : snakehead::dyn::to_bool(a[0])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Path*>(o)->stat(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[0])); if (py::raised()) return Any();
+        return py::box(static_cast<Path*>(o)->stat(a0_)); }},
     {"lstat", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Path*>(o)->lstat()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Path*>(o)->lstat()); }},
     {"_mode", snk_dyn_Path_params4_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bool(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Path*>(o)->_mode(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bool(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Path*>(o)->_mode(a0_)); }},
     {"exists", snk_dyn_Path_params5_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<bool>(true)
-        : snakehead::dyn::to_bool(a[0])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Path*>(o)->exists(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[0])); if (py::raised()) return Any();
+        return py::box(static_cast<Path*>(o)->exists(a0_)); }},
     {"is_dir", snk_dyn_Path_params6_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<bool>(true)
-        : snakehead::dyn::to_bool(a[0])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Path*>(o)->is_dir(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[0])); if (py::raised()) return Any();
+        return py::box(static_cast<Path*>(o)->is_dir(a0_)); }},
     {"is_file", snk_dyn_Path_params7_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<bool>(true)
-        : snakehead::dyn::to_bool(a[0])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Path*>(o)->is_file(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[0])); if (py::raised()) return Any();
+        return py::box(static_cast<Path*>(o)->is_file(a0_)); }},
     {"is_mount", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Path*>(o)->is_mount()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Path*>(o)->is_mount()); }},
     {"is_junction", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Path*>(o)->is_junction()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Path*>(o)->is_junction()); }},
     {"is_symlink", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Path*>(o)->is_symlink()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Path*>(o)->is_symlink()); }},
     {"is_block_device", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Path*>(o)->is_block_device()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Path*>(o)->is_block_device()); }},
     {"is_char_device", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Path*>(o)->is_char_device()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Path*>(o)->is_char_device()); }},
     {"is_fifo", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Path*>(o)->is_fifo()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Path*>(o)->is_fifo()); }},
     {"is_socket", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Path*>(o)->is_socket()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Path*>(o)->is_socket()); }},
     {"samefile", snk_dyn_Path_params15_, 1, nullptr},
     {"read_bytes", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Path*>(o)->read_bytes()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Path*>(o)->read_bytes()); }},
     {"read_text", snk_dyn_Path_params17_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[0],
-        "str | None")); const auto a1_ =
-        (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1],
-        "str | None")); const auto a2_ =
-        (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[2],
-        "str | None")); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Path*>(o)->read_text(a0_, a1_, a2_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[0], "str | None"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None"));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[2], "str | None")); if (py::raised()) return Any();
+        return py::box(static_cast<Path*>(o)->read_text(a0_, a1_, a2_)); }},
     {"write_bytes", snk_dyn_Path_params18_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bytes(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Path*>(o)->write_bytes(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Path*>(o)->write_bytes(a0_)); }},
     {"write_text", snk_dyn_Path_params19_, 4,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1],
-        "str | None")); const auto a2_ =
-        (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[2],
-        "str | None")); const auto a3_ =
-        (snakehead::dyn::missing(a[3])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[3],
-        "str | None")); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Path*>(o)->write_text(a0_, a1_, a2_, a3_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None"));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[2], "str | None"));
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[3], "str | None")); if (py::raised()) return Any();
+        return py::box(static_cast<Path*>(o)->write_text(a0_, a1_, a2_, a3_)); }},
     {"iterdir", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::dyn::from_iterator(static_cast<Path*>(o)->iterdir()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<Path*>(o)->iterdir()); }},
     {"_pattern_parts", snk_dyn_Path_params21_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::dyn::box_list(static_cast<Path*>(o)->_pattern_parts(a0_), "list[str]");
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::dyn::box_list(static_cast<Path*>(o)->_pattern_parts(a0_), "list[str]"); }},
     {"_selected", snk_dyn_Path_params22_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[0],
-        [](const snakehead::Any& v) -> snakehead::list<snakehead::str> {
-         return snakehead::dyn::to_list_str(v); });
-        const auto a1_ = snakehead::dyn::to_union<std::variant<bool, std::monostate>>(a[1],
-        "bool | None"); const auto a2_ = snakehead::dyn::to_bool(a[2]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::dyn::from_iterator(static_cast<Path*>(o)->_selected(a0_, a1_, a2_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+        const auto a1_ = py::dyn::to_union<Optional<bool>>(a[1], "bool | None");
+        const auto a2_ = py::dyn::to_bool(a[2]); if (py::raised()) return Any();
+        return py::dyn::from_iterator(static_cast<Path*>(o)->_selected(a0_, a1_, a2_)); }},
     {"glob", snk_dyn_Path_params23_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<bool, std::monostate>>(
-        std::variant<bool, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<bool, std::monostate>>(a[1], "bool | None"));
-        const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<bool>(false)
-        : snakehead::dyn::to_bool(a[2])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::dyn::from_iterator(static_cast<Path*>(o)->glob(a0_, a1_, a2_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
+        : py::dyn::to_union<Optional<bool>>(a[1], "bool | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[2])); if (py::raised()) return Any();
+        return py::dyn::from_iterator(static_cast<Path*>(o)->glob(a0_, a1_, a2_)); }},
     {"rglob", snk_dyn_Path_params24_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<bool, std::monostate>>(
-        std::variant<bool, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<bool, std::monostate>>(a[1], "bool | None"));
-        const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<bool>(false)
-        : snakehead::dyn::to_bool(a[2])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::dyn::from_iterator(static_cast<Path*>(o)->rglob(a0_, a1_, a2_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
+        : py::dyn::to_union<Optional<bool>>(a[1], "bool | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[2])); if (py::raised()) return Any();
+        return py::dyn::from_iterator(static_cast<Path*>(o)->rglob(a0_, a1_, a2_)); }},
     {"walk", snk_dyn_Path_params25_, 3, nullptr},
     {"absolute", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Path*>(o)->absolute()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Path*>(o)->absolute()); }},
     {"resolve", snk_dyn_Path_params27_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<bool>(false)
-        : snakehead::dyn::to_bool(a[0])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Path*>(o)->resolve(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[0])); if (py::raised()) return Any();
+        return py::box(static_cast<Path*>(o)->resolve(a0_)); }},
     {"readlink", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Path*>(o)->readlink()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Path*>(o)->readlink()); }},
     {"touch", snk_dyn_Path_params29_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(438)
-        : snakehead::dyn::to_int(a[0]));
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<bool>(true)
-        : snakehead::dyn::to_bool(a[1])); if (snakehead::raised()) return snakehead::Any();
-        static_cast<Path*>(o)->touch(a0_, a1_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(438) : py::dyn::to_int(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[1])); if (py::raised()) return Any();
+        static_cast<Path*>(o)->touch(a0_, a1_); return Any(); }},
     {"mkdir", snk_dyn_Path_params30_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(511)
-        : snakehead::dyn::to_int(a[0]));
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<bool>(false)
-        : snakehead::dyn::to_bool(a[1]));
-        const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<bool>(false)
-        : snakehead::dyn::to_bool(a[2])); if (snakehead::raised()) return snakehead::Any();
-        static_cast<Path*>(o)->mkdir(a0_, a1_, a2_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(511) : py::dyn::to_int(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[1])); const auto a2_ =
+        (py::dyn::missing(a[2]) ? static_cast<bool>(false) : py::dyn::to_bool(a[2]));
+        if (py::raised()) return Any(); static_cast<Path*>(o)->mkdir(a0_, a1_, a2_); return Any();
+        }},
     {"chmod", snk_dyn_Path_params31_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<Path*>(o)->chmod(a0_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Path*>(o)->chmod(a0_); return Any(); }},
     {"unlink", snk_dyn_Path_params32_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<bool>(false)
-        : snakehead::dyn::to_bool(a[0])); if (snakehead::raised()) return snakehead::Any();
-        static_cast<Path*>(o)->unlink(a0_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[0])); if (py::raised()) return Any();
+        static_cast<Path*>(o)->unlink(a0_); return Any(); }},
     {"rmdir", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Path*>(o)->rmdir(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Path*>(o)->rmdir();
+        return Any(); }},
     {"rename", snk_dyn_Path_params34_, 1, nullptr},
     {"replace", snk_dyn_Path_params35_, 1, nullptr},
     {"_refuse", snk_dyn_Path_params36_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = snakehead::dyn::to_object<PurePath>(a[1], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Path*>(o)->_refuse(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_object<PurePath>(a[1], false); if (py::raised()) return Any();
+        return py::box(static_cast<Path*>(o)->_refuse(a0_, a1_)); }},
     {"_distinct", snk_dyn_Path_params37_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<PurePath>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<Path*>(o)->_distinct(a0_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<PurePath>(a[0], false); if (py::raised()) return Any();
+        static_cast<Path*>(o)->_distinct(a0_); return Any(); }},
     {"_different", snk_dyn_Path_params38_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<Path>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<Path*>(o)->_different(a0_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Path>(a[0], false); if (py::raised()) return Any();
+        static_cast<Path*>(o)->_different(a0_); return Any(); }},
     {"_copy", snk_dyn_Path_params39_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = snakehead::dyn::to_bool(a[1]);
-        const auto a2_ = snakehead::dyn::to_bool(a[2]);
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<Path*>(o)->_copy(a0_, a1_, a2_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_bool(a[1]);
+        const auto a2_ = py::dyn::to_bool(a[2]); if (py::raised()) return Any();
+        static_cast<Path*>(o)->_copy(a0_, a1_, a2_); return Any(); }},
     {"_into", snk_dyn_Path_params40_, 1, nullptr},
     {"copy", snk_dyn_Path_params41_, 3, nullptr},
     {"copy_into", snk_dyn_Path_params42_, 3, nullptr},
@@ -1194,45 +1067,42 @@ inline const snakehead::dyn::Method snk_dyn_Path_methods_[] = {
     {"symlink_to", snk_dyn_Path_params45_, 2, nullptr},
     {"hardlink_to", snk_dyn_Path_params46_, 1, nullptr},
     {"expanduser", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Path*>(o)->expanduser()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Path*>(o)->expanduser()); }},
 };
-inline const snakehead::dyn::Field snk_dyn_Path_attrs_[] = {
+inline const py::dyn::Field snk_dyn_Path_attrs_[] = {
     {"_snk_narrow_parents",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<Path*>(o)->_snk_narrow_parents()); },
-        &snakehead::dyn::property_set},
+        [](Object* o) -> Any { return py::dyn::boxed(static_cast<Path*>(o)->_snk_narrow_parents());
+        }, &py::dyn::property_set},
 };
-inline const snakehead::dyn::Param snk_dyn_Path_init_[] = {{"args", 3, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Path_{&Path::descriptor, nullptr, 0,
-        snk_dyn_Path_methods_, 48, snk_dyn_Path_attrs_, 1, nullptr, snk_dyn_Path_init_, 1, nullptr,
-        "PurePath.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Path>};
-inline const bool snk_dyn_Path_registered_ = snakehead::dyn::register_class(&snk_dyn_Path_);
+inline const py::dyn::Param snk_dyn_Path_init_[] = {{"args", 3, false}};
+inline const py::dyn::ClassTable snk_dyn_Path_{&Path::descriptor, nullptr, 0, snk_dyn_Path_methods_,
+        48, snk_dyn_Path_attrs_, 1, nullptr, snk_dyn_Path_init_, 1, nullptr, "PurePath.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<Path>};
+inline const bool snk_dyn_Path_registered_ = py::dyn::register_class(&snk_dyn_Path_);
 
 // the names of class PosixPath for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Method snk_dyn_PosixPath_methods_[] = {
+inline const py::dyn::Method snk_dyn_PosixPath_methods_[] = {
     {"_is_windows", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<PosixPath*>(o)->_is_windows()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<PosixPath*>(o)->_is_windows()); }},
 };
-inline const snakehead::dyn::Param snk_dyn_PosixPath_init_[] = {{"args", 3, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_PosixPath_{&PosixPath::descriptor, nullptr, 0,
+inline const py::dyn::Param snk_dyn_PosixPath_init_[] = {{"args", 3, false}};
+inline const py::dyn::ClassTable snk_dyn_PosixPath_{&PosixPath::descriptor, nullptr, 0,
         snk_dyn_PosixPath_methods_, 1, nullptr, 0, nullptr, snk_dyn_PosixPath_init_, 1, nullptr,
-        "PurePath.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<PosixPath>};
-inline const bool snk_dyn_PosixPath_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_PosixPath_);
+        "PurePath.__init__", 0, nullptr, 0, &py::dyn::clone_object<PosixPath>};
+inline const bool snk_dyn_PosixPath_registered_ = py::dyn::register_class(&snk_dyn_PosixPath_);
 
 // the names of class WindowsPath for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Method snk_dyn_WindowsPath_methods_[] = {
+inline const py::dyn::Method snk_dyn_WindowsPath_methods_[] = {
     {"_is_windows", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<WindowsPath*>(o)->_is_windows()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<WindowsPath*>(o)->_is_windows()); }},
 };
-inline const snakehead::dyn::Param snk_dyn_WindowsPath_init_[] = {{"args", 3, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_WindowsPath_{&WindowsPath::descriptor, nullptr, 0,
+inline const py::dyn::Param snk_dyn_WindowsPath_init_[] = {{"args", 3, false}};
+inline const py::dyn::ClassTable snk_dyn_WindowsPath_{&WindowsPath::descriptor, nullptr, 0,
         snk_dyn_WindowsPath_methods_, 1, nullptr, 0, nullptr, snk_dyn_WindowsPath_init_, 1, nullptr,
-        "PurePath.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<WindowsPath>};
-inline const bool snk_dyn_WindowsPath_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_WindowsPath_);
+        "PurePath.__init__", 0, nullptr, 0, &py::dyn::clone_object<WindowsPath>};
+inline const bool snk_dyn_WindowsPath_registered_ = py::dyn::register_class(&snk_dyn_WindowsPath_);
 
 }  // namespace snk::pathlib

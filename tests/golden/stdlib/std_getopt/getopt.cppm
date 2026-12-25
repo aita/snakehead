@@ -35,36 +35,35 @@ import snakehead;
 
 namespace snk::getopt {
 
-snakehead::Int _do_longs(snakehead::list<std::pair<snakehead::str, snakehead::str>> opts,
-        snakehead::str opt, snakehead::list<snakehead::str> longopts,
-        snakehead::list<snakehead::str> args, snakehead::Int at);
-std::pair<snakehead::Int, snakehead::str> _long_has_args(snakehead::str opt,
-        snakehead::list<snakehead::str> longopts);
-snakehead::Int _do_shorts(snakehead::list<std::pair<snakehead::str, snakehead::str>> opts,
-        snakehead::str optstring, snakehead::str shortopts, snakehead::list<snakehead::str> args,
-        snakehead::Int at);
-snakehead::Int _short_has_arg(snakehead::str opt, snakehead::str shortopts);
+namespace py = snakehead;
+using py::Exception, py::Int, py::Optional, py::list, py::str;
+
+Int _do_longs(list<std::pair<str, str>> opts, str opt, list<str> longopts, list<str> args, Int at);
+std::pair<Int, str> _long_has_args(str opt, list<str> longopts);
+Int _do_shorts(list<std::pair<str, str>> opts, str optstring, str shortopts, list<str> args,
+        Int at);
+Int _short_has_arg(str opt, str shortopts);
 
 }  // namespace snk::getopt
 
 export namespace snk::getopt {
 
 // L24: class GetoptError(Exception):
-struct GetoptError : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str msg{};
-    snakehead::str opt{};
+struct GetoptError : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str msg{};
+    str opt{};
 
     // L26: def __init__(self, msg: str, opt: str = "") -> None:
-    SNK_SMALL void init_(snakehead::str msg, snakehead::str opt = "");
+    SNK_SMALL void init_(str msg, str opt = "");
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int NONE_{};
-inline snakehead::Int ONE_{};
-inline snakehead::Int MAYBE_{};
+inline Int NONE_{};
+inline Int ONE_{};
+inline Int MAYBE_{};
 
 // L32: def getopt(args: list[str], shortopts: str, longopts: list[str] | None = None) ->
 //         tuple[list[tuple[str, str]], list[str]]:
@@ -87,11 +86,8 @@ inline snakehead::Int MAYBE_{};
 // The return value consists of two elements: the first is a list of
 // (option, value) pairs; the second is the list of program arguments
 // left after the option list was stripped.
-std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
-        snakehead::list<snakehead::str>> getopt(snakehead::list<snakehead::str> args,
-        snakehead::str shortopts,
-        std::variant<snakehead::list<snakehead::str>, std::monostate> longopts =
-        std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>});
+std::pair<list<std::pair<str, str>>, list<str>> getopt(list<str> args, str shortopts,
+        Optional<list<str>> longopts = Optional<list<str>>{py::nothing});
 
 // L69: def gnu_getopt(args: list[str], shortopts: str, longopts: list[str] | None = None) ->
 //         tuple[list[tuple[str, str]], list[str]]:
@@ -103,11 +99,8 @@ std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
 //
 // If the first character of the option string is '+', option
 // processing stops as soon as a non-option argument is encountered.
-std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
-        snakehead::list<snakehead::str>> gnu_getopt(snakehead::list<snakehead::str> args,
-        snakehead::str shortopts,
-        std::variant<snakehead::list<snakehead::str>, std::monostate> longopts =
-        std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>});
+std::pair<list<std::pair<str, str>>, list<str>> gnu_getopt(list<str> args, str shortopts,
+        Optional<list<str>> longopts = Optional<list<str>>{py::nothing});
 
 }  // namespace snk::getopt
 
@@ -116,35 +109,31 @@ namespace snk::getopt {
 // L113: def _do_longs(opts: list[tuple[str, str]], opt: str, longopts: list[str], args: list[str],
 //         at: int) -> int:
 // one long option; where the reading of args goes on
-snakehead::Int _do_longs(snakehead::list<std::pair<snakehead::str, snakehead::str>> opts,
-        snakehead::str opt, snakehead::list<snakehead::str> longopts,
-        snakehead::list<snakehead::str> args, snakehead::Int at);
+Int _do_longs(list<std::pair<str, str>> opts, str opt, list<str> longopts, list<str> args, Int at);
 
 // L133: def _long_has_args(opt: str, longopts: list[str]) -> tuple[int, str]:
 // what the option takes, and its full name
-std::pair<snakehead::Int, snakehead::str> _long_has_args(snakehead::str opt,
-        snakehead::list<snakehead::str> longopts);
+std::pair<Int, str> _long_has_args(str opt, list<str> longopts);
 
 // L156: def _do_shorts(opts: list[tuple[str, str]], optstring: str, shortopts: str, args:
 //         list[str], at: int) -> int:
 // the short options written together; where the reading of args goes on
-snakehead::Int _do_shorts(snakehead::list<std::pair<snakehead::str, snakehead::str>> opts,
-        snakehead::str optstring, snakehead::str shortopts, snakehead::list<snakehead::str> args,
-        snakehead::Int at);
+Int _do_shorts(list<std::pair<str, str>> opts, str optstring, str shortopts, list<str> args,
+        Int at);
 
 // L173: def _short_has_arg(opt: str, shortopts: str) -> int:
-snakehead::Int _short_has_arg(snakehead::str opt, snakehead::str shortopts);
+Int _short_has_arg(str opt, str shortopts);
 
 }  // namespace snk::getopt
 
 export namespace snk::getopt {
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, NONE_);
-    snakehead::trace(snk_h_tracer, ONE_);
-    snakehead::trace(snk_h_tracer, MAYBE_);
+    py::trace(tracer, NONE_);
+    py::trace(tracer, ONE_);
+    py::trace(tracer, MAYBE_);
 }
 
 // ../../stdlib/getopt.py's top, which the initialisation runs.

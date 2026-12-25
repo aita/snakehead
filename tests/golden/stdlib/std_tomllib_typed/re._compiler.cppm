@@ -32,16 +32,18 @@ import re._parser;
 
 namespace snk::re::_compiler {
 
-snakehead::Int _category_code(snakehead::Int ch, snakehead::Int flags);
-void _compile_charset(snakehead::list<::snk::re::_parser::Item*> charset, snakehead::Int flags,
-        snakehead::list<snakehead::Int> code);
-std::pair<snakehead::list<::snk::re::_parser::Item*>, bool> _optimize_charset(
-        snakehead::list<::snk::re::_parser::Item*> charset, snakehead::Int mode);
-snakehead::list<snakehead::Int> _mk_bitmap(snakehead::bytearray bits);
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::Optional, py::bytearray, py::list, py::str;
+
+Int _category_code(Int ch, Int flags);
+void _compile_charset(list<::snk::re::_parser::Item*> charset, Int flags, list<Int> code);
+std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
+        list<::snk::re::_parser::Item*> charset, Int mode);
+list<Int> _mk_bitmap(bytearray bits);
 bool _simple(::snk::re::_parser::SubPattern* p);
-snakehead::Int _ignore_mode(snakehead::Int flags);
-snakehead::str _hex_code(snakehead::list<snakehead::Int> code);
-snakehead::str _count(snakehead::Int n);
+Int _ignore_mode(Int flags);
+str _hex_code(list<Int> code);
+str _count(Int n);
 
 }  // namespace snk::re::_compiler
 
@@ -58,42 +60,42 @@ namespace snk::re::_compiler {
 // L517: class _Prefix:
 // A pattern's literal prefix, how much of it precedes the first group (-1: there is no
 // group), and whether it is the whole pattern.
-struct Prefix_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> prefix{};
-    snakehead::Int skip{};
+struct Prefix_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> prefix{};
+    Int skip{};
     bool got_all{};
 
     // L521: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L680: class _Dis:
 // What dis() prints with: the code, the labels met so far, the depth.
-struct Dis_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> code{};
-    snakehead::set<snakehead::Int> labels{};
-    snakehead::Int level{};
-    snakehead::Int offset_width{};
+struct Dis_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> code{};
+    py::set<Int> labels{};
+    Int level{};
+    Int offset_width{};
 
     // L683: def __init__(self, code: list[int]) -> None:
-    SNK_SMALL void init_(snakehead::list<snakehead::Int> code);
+    SNK_SMALL void init_(list<Int> code);
 
     // L689: def line(self, start: int, text: str, to: int = -1) -> None:
-    void line(snakehead::Int start, snakehead::str text, snakehead::Int to = -1);
+    void line(Int start, str text, Int to = -1);
 
     // L696: def more(self, text: str) -> None:
-    SNK_SMALL void more(snakehead::str text);
+    SNK_SMALL void more(str text);
 
     // L699: def dis(self, start: int, end: int) -> None:
-    void dis(snakehead::Int start, snakehead::Int end);
+    void dis(Int start, Int end);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::re::_compiler
@@ -101,70 +103,63 @@ struct Dis_ : snakehead::Object {
 export namespace snk::re::_compiler {
 
 // L34: def unicode_tolower(c: int, /) -> int:
-SNK_SMALL snakehead::Int unicode_tolower(snakehead::Int c);
+SNK_SMALL Int unicode_tolower(Int c);
 
 // L38: def unicode_iscased(c: int, /) -> bool:
-SNK_SMALL bool unicode_iscased(snakehead::Int c);
+SNK_SMALL bool unicode_iscased(Int c);
 
 }  // namespace snk::re::_compiler
 
 namespace snk::re::_compiler {
 
 // L41: def _tolower(mode: int, c: int) -> int:
-SNK_SMALL snakehead::Int snk_u_Zutolower(snakehead::Int mode, snakehead::Int c);
+SNK_SMALL Int snk_u_Zutolower(Int mode, Int c);
 
 // L47: def _iscased(mode: int, c: int) -> bool:
-SNK_SMALL bool _iscased(snakehead::Int mode, snakehead::Int c);
+SNK_SMALL bool _iscased(Int mode, Int c);
 
 // L53: def _case_mode(flags: int) -> int:
-SNK_SMALL snakehead::Int _case_mode(snakehead::Int flags);
+SNK_SMALL Int _case_mode(Int flags);
 
 // L60: def _is_charset_all(charset: list[Item]) -> bool:
-SNK_SMALL bool _is_charset_all(snakehead::list<::snk::re::_parser::Item*> charset);
+SNK_SMALL bool _is_charset_all(list<::snk::re::_parser::Item*> charset);
 
 // L64: def _combine_flags(flags: int, add_flags: int, del_flags: int) -> int:
-SNK_SMALL snakehead::Int _combine_flags(snakehead::Int flags, snakehead::Int add_flags,
-        snakehead::Int del_flags);
+SNK_SMALL Int _combine_flags(Int flags, Int add_flags, Int del_flags);
 
 // L70: def _compile_literal(code: list[int], op: int, av: int, flags: int, mode: int) -> None:
-void _compile_literal(snakehead::list<snakehead::Int> code, snakehead::Int op, snakehead::Int av,
-        snakehead::Int flags, snakehead::Int mode);
+void _compile_literal(list<Int> code, Int op, Int av, Int flags, Int mode);
 
 // L103: def _compile_in(code: list[int], items: list[Item], flags: int, mode: int) -> None:
-void _compile_in(snakehead::list<snakehead::Int> code,
-        snakehead::list<::snk::re::_parser::Item*> items, snakehead::Int flags,
-        snakehead::Int mode);
+void _compile_in(list<Int> code, list<::snk::re::_parser::Item*> items, Int flags, Int mode);
 
 // L124: def _compile(code: list[int], pattern: SubPattern, flags: int) -> None:
-void _compile(snakehead::list<snakehead::Int> code, ::snk::re::_parser::SubPattern* pattern,
-        snakehead::Int flags);
+void _compile(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int flags);
 
 // L255: def _category_code(ch: int, flags: int) -> int:
-SNK_SMALL snakehead::Int _category_code(snakehead::Int ch, snakehead::Int flags);
+SNK_SMALL Int _category_code(Int ch, Int flags);
 
 // L263: def _compile_charset(charset: list[Item], flags: int, code: list[int]) -> None:
-void _compile_charset(snakehead::list<::snk::re::_parser::Item*> charset, snakehead::Int flags,
-        snakehead::list<snakehead::Int> code);
+void _compile_charset(list<::snk::re::_parser::Item*> charset, Int flags, list<Int> code);
 
 // L284: def _put(charmap: bytearray, c: int, mode: int) -> None:
-void _put(snakehead::bytearray charmap, snakehead::Int c, snakehead::Int mode);
+void _put(bytearray charmap, Int c, Int mode);
 
 // L293: def _put_range(charmap: bytearray, lo: int, hi: int, mode: int) -> bool:
-bool _put_range(snakehead::bytearray charmap, snakehead::Int lo, snakehead::Int hi,
-        snakehead::Int mode);
+bool _put_range(bytearray charmap, Int lo, Int hi, Int mode);
 
 // L313: def _range_iscased(mode: int, lo: int, hi: int) -> bool:
-bool _range_iscased(snakehead::Int mode, snakehead::Int lo, snakehead::Int hi);
+bool _range_iscased(Int mode, Int lo, Int hi);
 
 // L320: def _in_map(charmap: bytearray, c: int, mode: int) -> bool:
-bool _in_map(snakehead::bytearray charmap, snakehead::Int c, snakehead::Int mode);
+bool _in_map(bytearray charmap, Int c, Int mode);
 
 // L332: def _optimize_charset(charset: list[Item], mode: int) -> tuple[list[Item], bool]:
-std::pair<snakehead::list<::snk::re::_parser::Item*>, bool> _optimize_charset(
-        snakehead::list<::snk::re::_parser::Item*> charset, snakehead::Int mode);
+std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
+        list<::snk::re::_parser::Item*> charset, Int mode);
 
 // L473: def _mk_bitmap(bits: bytearray) -> list[int]:
-snakehead::list<snakehead::Int> _mk_bitmap(snakehead::bytearray bits);
+list<Int> _mk_bitmap(bytearray bits);
 
 // L484: def _simple(p: SubPattern) -> bool:
 bool _simple(::snk::re::_parser::SubPattern* p);
@@ -176,21 +171,20 @@ bool _simple(::snk::re::_parser::SubPattern* p);
 // - if overlap[i] == 0, prefix[i:] can't overlap prefix[0:...]
 // - if overlap[i] == k with 0 < k <= i, prefix[i-k+1:i+1] overlaps with
 // prefix[0:k]
-snakehead::list<snakehead::Int> _generate_overlap_table(snakehead::list<snakehead::Int> prefix);
+list<Int> _generate_overlap_table(list<Int> prefix);
 
 // L527: def _get_literal_prefix(pattern: SubPattern, flags: int) -> _Prefix:
-Prefix_* _get_literal_prefix(::snk::re::_parser::SubPattern* pattern, snakehead::Int flags);
+Prefix_* _get_literal_prefix(::snk::re::_parser::SubPattern* pattern, Int flags);
 
 // L556: def _ignore_mode(flags: int) -> int:
-SNK_SMALL snakehead::Int _ignore_mode(snakehead::Int flags);
+SNK_SMALL Int _ignore_mode(Int flags);
 
 // L563: def _get_charset_prefix(pattern: SubPattern, flags: int) -> list[Item] | None:
-std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate> _get_charset_prefix(
-        ::snk::re::_parser::SubPattern* pattern, snakehead::Int flags);
+Optional<list<::snk::re::_parser::Item*>> _get_charset_prefix(
+        ::snk::re::_parser::SubPattern* pattern, Int flags);
 
 // L607: def _compile_info(code: list[int], pattern: SubPattern, flags: int) -> None:
-void _compile_info(snakehead::list<snakehead::Int> code, ::snk::re::_parser::SubPattern* pattern,
-        snakehead::Int flags);
+void _compile_info(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int flags);
 
 }  // namespace snk::re::_compiler
 
@@ -198,25 +192,24 @@ export namespace snk::re::_compiler {
 
 // L660: def make_code(p: SubPattern, flags: int) -> list[int]:
 // The code of a pattern (CPython's _code).
-SNK_SMALL snakehead::list<snakehead::Int> make_code(::snk::re::_parser::SubPattern* p,
-        snakehead::Int flags);
+SNK_SMALL list<Int> make_code(::snk::re::_parser::SubPattern* p, Int flags);
 
 }  // namespace snk::re::_compiler
 
 namespace snk::re::_compiler {
 
 // L676: def _hex_code(code: list[int]) -> str:
-snakehead::str _hex_code(snakehead::list<snakehead::Int> code);
+str _hex_code(list<Int> code);
 
 // L819: def _count(n: int) -> str:
-SNK_SMALL snakehead::str _count(snakehead::Int n);
+SNK_SMALL str _count(Int n);
 
 }  // namespace snk::re::_compiler
 
 export namespace snk::re::_compiler {
 
 // L823: def dis(code: list[int]) -> None:
-SNK_SMALL void dis(snakehead::list<snakehead::Int> code);
+SNK_SMALL void dis(list<Int> code);
 
 // ../../stdlib/re/_compiler.py's top, which the initialisation runs.
 void snk_h_top();
@@ -226,118 +219,91 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class _Prefix for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Prefix_p_fields_[] = {
+inline const py::dyn::Field snk_dyn_Prefix_p_fields_[] = {
     {"prefix",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::box_list(static_cast<Prefix_*>(o)->prefix, "list[int]"); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> snakehead::list<snakehead::Int> {
-         return snakehead::dyn::to_list_int(v); }); if (snakehead::raised()) return;
-        static_cast<Prefix_*>(o)->prefix = snakehead::stored<snakehead::list<snakehead::Int>>(o, x);
-        }, false, [](snakehead::Object* o, snakehead::Object* set,
-        bool fill) { return snakehead::dyn::field_list(o, static_cast<Prefix_*>(o)->prefix, set,
-        fill); }},
-    {"skip",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Prefix_*>(o)->skip); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<Prefix_*>(o)->skip = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"got_all",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Prefix_*>(o)->got_all); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Prefix_*>(o)->prefix,
+        "list[int]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; static_cast<Prefix_*>(o)->prefix = py::stored<list<Int>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Prefix_*>(o)->prefix, set, fill); }},
+    {"skip", [](Object* o) -> Any { return py::box(static_cast<Prefix_*>(o)->skip); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Prefix_*>(o)->skip = py::stored<Int>(o, x); }, true},
+    {"got_all", [](Object* o) -> Any { return py::box(static_cast<Prefix_*>(o)->got_all); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<Prefix_*>(o)->got_all = x; }, true},
 };
-inline const snakehead::dyn::Method snk_dyn_Prefix_p_methods_[] = {
+inline const py::dyn::Method snk_dyn_Prefix_p_methods_[] = {
     {"__init__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Prefix_*>(o)->init_(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Prefix_*>(o)->init_();
+        return Any(); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Prefix_p_{&Prefix_::descriptor,
-        snk_dyn_Prefix_p_fields_, 3, snk_dyn_Prefix_p_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Prefix_>()))); }, "_Prefix.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<Prefix_>};
-inline const bool snk_dyn_Prefix_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Prefix_p_);
+inline const py::dyn::ClassTable snk_dyn_Prefix_p_{&Prefix_::descriptor, snk_dyn_Prefix_p_fields_,
+        3, snk_dyn_Prefix_p_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<Prefix_>()))); },
+        "_Prefix.__init__", 0, nullptr, 0, &py::dyn::clone_object<Prefix_>};
+inline const bool snk_dyn_Prefix_p_registered_ = py::dyn::register_class(&snk_dyn_Prefix_p_);
 
 // the names of class _Dis for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Dis_p_fields_[] = {
+inline const py::dyn::Field snk_dyn_Dis_p_fields_[] = {
     {"code",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::box_list(static_cast<Dis_*>(o)->code, "list[int]"); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> snakehead::list<snakehead::Int> {
-         return snakehead::dyn::to_list_int(v); }); if (snakehead::raised()) return;
-        static_cast<Dis_*>(o)->code = snakehead::stored<snakehead::list<snakehead::Int>>(o, x); },
-        false, [](snakehead::Object* o, snakehead::Object* set,
-        bool fill) { return snakehead::dyn::field_list(o, static_cast<Dis_*>(o)->code, set, fill);
-        }},
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Dis_*>(o)->code, "list[int]");
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; static_cast<Dis_*>(o)->code = py::stored<list<Int>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Dis_*>(o)->code, set, fill); }},
     {"labels",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'labels' of a '_Dis'"),
-        snakehead::Any(); }, nullptr},
-    {"level",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Dis_*>(o)->level); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<Dis_*>(o)->level = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"offset_width",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Dis_*>(o)->offset_width); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<Dis_*>(o)->offset_width = snakehead::stored<snakehead::Int>(o, x); }, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'labels' of a '_Dis'"), Any(); }, nullptr},
+    {"level", [](Object* o) -> Any { return py::box(static_cast<Dis_*>(o)->level); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Dis_*>(o)->level = py::stored<Int>(o, x); }, true},
+    {"offset_width", [](Object* o) -> Any { return py::box(static_cast<Dis_*>(o)->offset_width); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Dis_*>(o)->offset_width = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Dis_p_params0_[] = {{"code", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Dis_p_params1_[] =
+inline const py::dyn::Param snk_dyn_Dis_p_params0_[] = {{"code", 0, false}};
+inline const py::dyn::Param snk_dyn_Dis_p_params1_[] =
         {{"start", 0, false}, {"text", 0, false}, {"to", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Dis_p_params2_[] = {{"text", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Dis_p_params3_[] =
-        {{"start", 0, false}, {"end", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Dis_p_methods_[] = {
+inline const py::dyn::Param snk_dyn_Dis_p_params2_[] = {{"text", 0, false}};
+inline const py::dyn::Param snk_dyn_Dis_p_params3_[] = {{"start", 0, false}, {"end", 0, false}};
+inline const py::dyn::Method snk_dyn_Dis_p_methods_[] = {
     {"__init__", snk_dyn_Dis_p_params0_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[0],
-        [](const snakehead::Any& v) -> snakehead::list<snakehead::Int> {
-         return snakehead::dyn::to_list_int(v); });
-        if (snakehead::raised()) return snakehead::Any(); static_cast<Dis_*>(o)->init_(a0_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return Any(); static_cast<Dis_*>(o)->init_(a0_); return Any(); }},
     {"line", snk_dyn_Dis_p_params1_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_str(a[1]);
-        const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Int>(-1)
-        : snakehead::dyn::to_int(a[2])); if (snakehead::raised()) return snakehead::Any();
-        static_cast<Dis_*>(o)->line(a0_, a1_, a2_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(-1) : py::dyn::to_int(a[2]));
+        if (py::raised()) return Any(); static_cast<Dis_*>(o)->line(a0_, a1_, a2_); return Any();
+        }},
     {"more", snk_dyn_Dis_p_params2_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<Dis_*>(o)->more(a0_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Dis_*>(o)->more(a0_); return Any(); }},
     {"dis", snk_dyn_Dis_p_params3_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<Dis_*>(o)->dis(a0_, a1_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any(); static_cast<Dis_*>(o)->dis(a0_, a1_); return Any(); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Dis_p_init_[] = {{"code", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Dis_p_{&Dis_::descriptor, snk_dyn_Dis_p_fields_, 4,
+inline const py::dyn::Param snk_dyn_Dis_p_init_[] = {{"code", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Dis_p_{&Dis_::descriptor, snk_dyn_Dis_p_fields_, 4,
         snk_dyn_Dis_p_methods_, 4, nullptr, 0, nullptr, snk_dyn_Dis_p_init_, 1,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[0],
-        [](const snakehead::Any& v) -> snakehead::list<snakehead::Int> {
-         return snakehead::dyn::to_list_int(v); });
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Dis_>(), a0_))); }, "_Dis.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<Dis_>};
-inline const bool snk_dyn_Dis_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Dis_p_);
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Dis_>(), a0_))); },
+        "_Dis.__init__", 0, nullptr, 0, &py::dyn::clone_object<Dis_>};
+inline const bool snk_dyn_Dis_p_registered_ = py::dyn::register_class(&snk_dyn_Dis_p_);
 
 }  // namespace snk::re::_compiler

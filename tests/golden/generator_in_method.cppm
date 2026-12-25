@@ -14,9 +14,14 @@ export module generator_in_method;
 
 import snakehead;
 
-export namespace snk::generator_in_method {
+namespace snk::generator_in_method {
 
-inline constexpr const char* snk_file_ = "generator_in_method.py";
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Object, py::list;
+
+}  // namespace snk::generator_in_method
+
+export namespace snk::generator_in_method {
 
 struct Box;
 
@@ -24,33 +29,33 @@ struct Box;
 
 // L11: def g() -> Iterator[int]:
 struct g_closure_0 {
-    snakehead::Iterator<snakehead::Int>* operator()();
-    void trace_fields(snakehead::Tracer&) const;
+    Iterator<Int>* operator()();
+    void trace_fields(py::Tracer&) const;
 };
 
 // L16: def g(start: int) -> Iterator[int]:
 struct g_closure_1 {
     Box* _gen_self;
-    snakehead::Iterator<snakehead::Int>* operator()(snakehead::Int start);
-    void trace_fields(snakehead::Tracer& t) const;
+    Iterator<Int>* operator()(Int start);
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L6: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L7: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L10: def items(self) -> list[int]:
-    snakehead::list<snakehead::Int> items();
+    list<Int> items();
 
     // L15: def below(self) -> list[int]:
-    snakehead::list<snakehead::Int> below();
+    list<Int> below();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::generator_in_method
@@ -59,56 +64,54 @@ namespace snk::generator_in_method {
 
 // L11: def g() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct g_gen final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct g_gen final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
 
     g_gen();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L16: def g(start: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct g_gen2 final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct g_gen2 final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Box* _gen_self = nullptr;
-    snakehead::Int start;
-    snakehead::Int i;
-    snakehead::Int i_from_1;
-    snakehead::Int i_to_1;
-    snakehead::RangeLoop<true> i_range_1;
+    Int start;
+    Int i;
+    Int i_from_1;
+    Int i_to_1;
+    py::RangeLoop<true> i_range_1;
 
-    g_gen2(Box* _gen_self, snakehead::Int start);
+    g_gen2(Box* _gen_self, Int start);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::generator_in_method

@@ -17,42 +17,47 @@ export module log_values_raise;
 
 import snakehead;
 
+namespace snk::log_values_raise {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::str;
+
+}  // namespace snk::log_values_raise
+
 export namespace snk::log_values_raise {
 
-inline constexpr const char* snk_file_ = "log_values_raise.py";
-
 // L11: class Leaves:
-struct Leaves : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any dyn_attrs_{};
+struct Leaves : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L12: def __repr__(self) -> str:
-    snakehead::str repr_();
+    str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L16: class Fails:
-struct Fails : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any dyn_attrs_{};
+struct Fails : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L17: def __repr__(self) -> str:
-    snakehead::str repr_();
+    str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L21: def values(last):
-snakehead::Any values(Leaves* last);
+Any values(Leaves* last);
 
 // L25: def after() -> str:
-SNK_SMALL snakehead::str after();
+SNK_SMALL str after();
 
 // L30: def one(k: int, held) -> None:
-void one(snakehead::Int k, snakehead::Any held);
+void one(Int k, Any held);
 
 // L47: def main() -> None:
 void main();
@@ -68,33 +73,31 @@ void snk_h_init();
 void snk_h_start();
 
 // the names of class Leaves for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Method snk_dyn_Leaves_methods_[] = {
+inline const py::dyn::Method snk_dyn_Leaves_methods_[] = {
     {"__repr__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Leaves*>(o)->repr_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Leaves*>(o)->repr_()); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Leaves_{&Leaves::descriptor, nullptr, 0,
+inline const py::dyn::ClassTable snk_dyn_Leaves_{&Leaves::descriptor, nullptr, 0,
         snk_dyn_Leaves_methods_, 1, nullptr, 0,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Leaves*>(o)->dyn_attrs_;
-        }, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Leaves>())); },
-        "Leaves", 0, nullptr, 0, &snakehead::dyn::clone_object<Leaves>};
-inline const bool snk_dyn_Leaves_registered_ = snakehead::dyn::register_class(&snk_dyn_Leaves_);
+        [](Object* o) -> Any* { return &static_cast<Leaves*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Leaves>())); }, "Leaves", 0, nullptr, 0,
+        &py::dyn::clone_object<Leaves>};
+inline const bool snk_dyn_Leaves_registered_ = py::dyn::register_class(&snk_dyn_Leaves_);
 
 // the names of class Fails for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Method snk_dyn_Fails_methods_[] = {
+inline const py::dyn::Method snk_dyn_Fails_methods_[] = {
     {"__repr__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Fails*>(o)->repr_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Fails*>(o)->repr_()); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Fails_{&Fails::descriptor, nullptr, 0,
+inline const py::dyn::ClassTable snk_dyn_Fails_{&Fails::descriptor, nullptr, 0,
         snk_dyn_Fails_methods_, 1, nullptr, 0,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Fails*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Fails>())); },
-        "Fails", 0, nullptr, 0, &snakehead::dyn::clone_object<Fails>};
-inline const bool snk_dyn_Fails_registered_ = snakehead::dyn::register_class(&snk_dyn_Fails_);
+        [](Object* o) -> Any* { return &static_cast<Fails*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Fails>())); }, "Fails", 0, nullptr, 0,
+        &py::dyn::clone_object<Fails>};
+inline const bool snk_dyn_Fails_registered_ = py::dyn::register_class(&snk_dyn_Fails_);
 
 }  // namespace snk::log_values_raise

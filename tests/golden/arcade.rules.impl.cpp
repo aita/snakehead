@@ -20,10 +20,12 @@ import arcade.board;
 
 namespace snk::arcade::rules {
 
+constexpr const char* snk_file_ = "arcade/rules.py";
+
 // L14: def walk(b: Board, moves: list[Move]) -> int:
-snakehead::Int walk(::snk::arcade::board::Board* b, snakehead::list<Move> moves)
+Int walk(::snk::arcade::board::Board* b, list<Move> moves)
 {
-    SNK_DEF("walk", 14, snakehead::Int);
+    SNK_DEF("walk", 14, Int);
 
     std::int64_t row = 0;
     std::int64_t col = 0;
@@ -34,13 +36,12 @@ snakehead::Int walk(::snk::arcade::board::Board* b, snakehead::list<Move> moves)
         } else {
             row += 1;
         }
-        b->put(snakehead::small(snakehead::mod64(row, ::snk::arcade::SIZE)),
-                snakehead::small(snakehead::mod64(col, ::snk::arcade::SIZE)),
-                snakehead::small(step));  SNK_CHECK(23);
+        b->put(py::small(py::mod64(row, ::snk::arcade::SIZE)),
+                py::small(py::mod64(col, ::snk::arcade::SIZE)), py::small(step));  SNK_CHECK(23);
         step += 1;
     }
     // L25: return b.score()
-    snakehead::Int score_1 = b->score();  SNK_CHECK(25);
+    Int score_1 = b->score();  SNK_CHECK(25);
     return score_1;
 }
 

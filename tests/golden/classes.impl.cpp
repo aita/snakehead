@@ -25,109 +25,108 @@ import snakehead;
 
 namespace snk::classes {
 
+constexpr const char* snk_file_ = "classes.py";
+
 // L20: def __add__(self, o: "P") -> "P":
 SNK_SMALL P P::operator+(const P& o) const
 {
-    return {x + o.x, y + o.y};
+    return {this->x + o.x, this->y + o.y};
 }
 
 // L23: def norm1(self) -> float:
 SNK_SMALL double P::norm1() const
 {
-    return snakehead::abs(x) + snakehead::abs(y);
+    return py::abs(this->x) + py::abs(this->y);
 }
 
 // (the __init__ @dataclass generates)
-void Item::init_(snakehead::Int count, double weight)
+void Item::init_(Int count, double weight)
 {
-    this->count = snakehead::stored<snakehead::Int>(this, count);
+    this->count = py::stored<Int>(this, count);
     this->weight = weight;
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Item::repr_() const
+str Item::repr_() const
 {
-    return snakehead::format("Item(count=", count, ", weight=", weight, ")");
+    return py::format("Item(count=", count, ", weight=", weight, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Item::str_()
+str Item::str_()
 {
     return repr_();
 }
 
 // L34: def __init__(self, size: int) -> None:
-SNK_SMALL void Box::init_(snakehead::Int size)
+SNK_SMALL void Box::init_(Int size)
 {
     SNK_DEF("__init__", 34, void);
 
-    this->size = snakehead::stored<snakehead::Int>(this, size);  SNK_ROOTS(this);
-    items = snakehead::stored<snakehead::list<Item*>>(this, snakehead::list<Item*>());  SNK_GC();
-    opened = false;
+    this->size = py::stored<Int>(this, size);  SNK_ROOTS(this);
+    this->items = py::stored<list<Item*>>(this, list<Item*>());  SNK_GC();
+    this->opened = false;
 }
 
 // L41: def __init__(self, n: int) -> None:
-void Shelf::init_(snakehead::Int n)
+void Shelf::init_(Int n)
 {
     SNK_DEF("__init__", 41, void);
-    SNK_ROOTS(this, n, (snakehead::Int) i_from_1, (snakehead::Int) i_to_1,
-            (snakehead::RangeLoop<true>) i_range_1, (snakehead::Int) i_big_1,
-            (snakehead::list<Box*>) snk_u_1, (snakehead::list<Box*>) snk_u);
+    SNK_ROOTS(this, n, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+            (list<Box*>) snk_u_1, (list<Box*>) snk_u);
 
-    boxes = snakehead::stored<snakehead::list<Box*>>(this, snakehead::list<Box*>());  SNK_GC();
+    this->boxes = py::stored<list<Box*>>(this, list<Box*>());  SNK_GC();
     // L43: for i in range(n):
     //          self.boxes.append(Box(i + 1))
-    snakehead::Int i_from_1 = snakehead::Int(0);  SNK_KEEP(i_from_1);
-    snakehead::Int i_to_1 = n;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+    Int i_to_1 = n;  SNK_KEEP(i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(43);
             // L44: self.boxes.append(Box(i + 1))
-            snakehead::list<Box*> snk_u_1 = boxes;  SNK_KEEP(snk_u_1);
-            Box* box_1 = snakehead::init_rooted(snakehead::make<Box>(), i_big_1 + 1);
-                    SNK_CHECK(44);
+            list<Box*> snk_u_1 = this->boxes;  SNK_KEEP(snk_u_1);
+            Box* box_1 = py::init_rooted(py::make<Box>(), i_big_1 + 1);  SNK_CHECK(44);
             snk_u_1.append(box_1);  SNK_DROP(snk_u_1);
         }
                 SNK_GC();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(43);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L44: self.boxes.append(Box(i + 1))
-                snakehead::list<Box*> snk_u = boxes;  SNK_KEEP(snk_u);
-                Box* box_2 = snakehead::init_rooted(snakehead::make<Box>(), snakehead::Int(i) + 1);
-                        SNK_CHECK(44);
+                list<Box*> snk_u = this->boxes;  SNK_KEEP(snk_u);
+                Box* box_2 = py::init_rooted(py::make<Box>(), Int(i) + 1);  SNK_CHECK(44);
                 snk_u.append(box_2);  SNK_DROP(snk_u);
             }
         }
     }
-    total = snakehead::stored<snakehead::Int>(this, n);
+    this->total = py::stored<Int>(this, n);
 }
 
 // L49: def __init__(self, tag: int) -> None:
-SNK_SMALL void Base::init_(snakehead::Int tag)
+SNK_SMALL void Base::init_(Int tag)
 {
-    this->tag = snakehead::stored<snakehead::Int>(this, tag);
+    this->tag = py::stored<Int>(this, tag);
 }
 
 // L52: def describe(self) -> int:
-SNK_SMALL snakehead::Int Base::describe()
+SNK_SMALL Int Base::describe()
 {
-    return tag * 10;
+    return this->tag * 10;
 }
 
 // L57: def twice(self) -> int:
-SNK_SMALL snakehead::Int Derived::twice()
+SNK_SMALL Int Derived::twice()
 {
-    SNK_DEF("twice", 57, snakehead::Int);
+    SNK_DEF("twice", 57, Int);
 
     return describe() * 2;
 }
@@ -135,11 +134,11 @@ SNK_SMALL snakehead::Int Derived::twice()
 // L62: def __init__(self) -> None:
 SNK_SMALL void Cursor::init_()
 {
-    x = 0;
+    this->x = 0;
 }
 
 // L65: def move(self, x: int) -> int:
-SNK_SMALL snakehead::Int Cursor::move(snakehead::Int x)
+SNK_SMALL Int Cursor::move(Int x)
 {
     this->x += x;
     return this->x;
@@ -149,101 +148,99 @@ SNK_SMALL snakehead::Int Cursor::move(snakehead::Int x)
 void main()
 {
     SNK_DEF("main", 70, void);
-    SNK_ROOTS((snakehead::stack<Box>) box_obj, (snakehead::stack<Shelf>) shelf_obj,
-            (snakehead::stack<Derived>) derived_obj, (snakehead::stack<Cursor>) cursor_obj, (P) p,
-            (Box*) b, (Shelf*) s, (Box*) item_1, (snakehead::Int) twice_1, (Cursor*) c);
+    SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Shelf>) shelf_obj,
+            (py::stack<Derived>) derived_obj, (py::stack<Cursor>) cursor_obj, (P) p, (Box*) b,
+            (Shelf*) s, (Box*) item_1, (Int) twice_1, (Cursor*) c);
 
-    snakehead::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    snakehead::stack<Shelf> shelf_obj;  SNK_KEEP(shelf_obj);
-    snakehead::stack<Derived> derived_obj;  SNK_KEEP(derived_obj);
-    snakehead::stack<Cursor> cursor_obj;  SNK_KEEP(cursor_obj);
+    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Shelf> shelf_obj;  SNK_KEEP(shelf_obj);
+    py::stack<Derived> derived_obj;  SNK_KEEP(derived_obj);
+    py::stack<Cursor> cursor_obj;  SNK_KEEP(cursor_obj);
     P p = P{1.0, -2.0} + P{0.5, 0.5};  SNK_KEEP(p); SNK_GC();
-    snakehead::print(p.x, p.y, p.norm1());  SNK_DROP(p); SNK_GC();
-    Box* b = snakehead::init_rooted(box_obj.make(), 3);  SNK_KEEP(b); SNK_CHECK_GC(73);
-    b->items.append(snakehead::init_rooted(snakehead::make<Item>(), 2, 1.0));  SNK_GC();
-    b->items.append(snakehead::init_rooted(snakehead::make<Item>(), 5, 0.25));  SNK_GC();
+    py::print(p.x, p.y, p.norm1());  SNK_DROP(p); SNK_GC();
+    Box* b = py::init_rooted(box_obj.make(), 3);  SNK_KEEP(b); SNK_CHECK_GC(73);
+    b->items.append(py::init_rooted(py::make<Item>(), 2, 1.0));  SNK_GC();
+    b->items.append(py::init_rooted(py::make<Item>(), 5, 0.25));  SNK_GC();
     // L76: print(b.size, len(b.items), b.items[1], b.opened)
-    snakehead::Int snk_h_print_arg0_76_4 = b->size;
-    std::int64_t snk_h_print_arg1_76_4 = snakehead::len(b->items).value();
-    Item* snk_h_print_arg2_76_4 = b->items.unchecked(1);
-    bool snk_h_print_arg3_76_4 = b->opened;  SNK_DROP(b);
-    snakehead::str snk_h_print_text2_76_4 = snk_h_print_arg2_76_4->str_();  SNK_CHECK(76);
-    snakehead::print(snk_h_print_arg0_76_4, snk_h_print_arg1_76_4, snk_h_print_text2_76_4,
-            snk_h_print_arg3_76_4);  SNK_CHECK_GC(76);
-    Shelf* s = snakehead::init_rooted(shelf_obj.make(), 3);  SNK_KEEP(s); SNK_CHECK_GC(77);
+    Int print_arg0 = b->size;
+    std::int64_t print_arg1 = py::len(b->items).value();
+    Item* print_arg2 = b->items.unchecked(1);
+    bool print_arg3 = b->opened;  SNK_DROP(b);
+    str print_text2 = print_arg2->str_();  SNK_CHECK(76);
+    py::print(print_arg0, print_arg1, print_text2, print_arg3);  SNK_CHECK_GC(76);
+    Shelf* s = py::init_rooted(shelf_obj.make(), 3);  SNK_KEEP(s); SNK_CHECK_GC(77);
     // L78: print(s.total, s.boxes[2].size)
-    snakehead::Int snk_u = s->total;
+    Int snk_u = s->total;
     Box* item_1 = nullptr;
     SNK_REQUIRE(s->boxes.item(2, item_1), 78);  SNK_KEEP(item_1); SNK_DROP(s);
-    snakehead::print(snk_u, item_1->size);  SNK_DROP(item_1); SNK_CHECK_GC(78);
+    py::print(snk_u, item_1->size);  SNK_DROP(item_1); SNK_CHECK_GC(78);
     // L79: print(Derived(4).twice())
-    snakehead::Int twice_1 = snakehead::init(derived_obj.make(), 4)->twice();
-            SNK_KEEP(twice_1); SNK_CHECK_GC(79);
-    snakehead::print(twice_1);  SNK_KEEP(twice_1); SNK_CHECK_GC(79);
-    Cursor* c = snakehead::init(cursor_obj.make());  SNK_KEEP(c); SNK_GC();
+    Int twice_1 = py::init(derived_obj.make(), 4)->twice();  SNK_KEEP(twice_1); SNK_CHECK_GC(79);
+    py::print(twice_1);  SNK_KEEP(twice_1); SNK_CHECK_GC(79);
+    Cursor* c = py::init(cursor_obj.make());  SNK_KEEP(c); SNK_GC();
     c->move(3);
     // L82: print(c.move(4))
-    snakehead::Int move_1 = c->move(4);  SNK_DROP(c);
-    snakehead::print(move_1);  SNK_CHECK_GC(82);
+    Int move_1 = c->move(4);  SNK_DROP(c);
+    py::print(move_1);  SNK_CHECK_GC(82);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
 }
 
-const snakehead::Descriptor P::descriptor{"P", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "P"), snakehead::Kind::Value};
+const py::Descriptor P::descriptor{"P", nullptr, nullptr, "__main__", py::type_id("__main__", "P"),
+        py::Kind::Value};
 
-void Item::trace_fields(snakehead::Tracer& t) const
+void Item::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->count);
-    snakehead::trace(t, this->weight);
+    py::trace(t, this->count);
+    py::trace(t, this->weight);
 }
 
 SNK_CLASS_TABLES(Item, "Item", "__main__");
 
-void Box::trace_fields(snakehead::Tracer& t) const
+void Box::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->size);
-    snakehead::trace(t, this->items);
-    snakehead::trace(t, this->opened);
+    py::trace(t, this->size);
+    py::trace(t, this->items);
+    py::trace(t, this->opened);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");
 
-void Shelf::trace_fields(snakehead::Tracer& t) const
+void Shelf::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->boxes);
-    snakehead::trace(t, this->total);
+    py::trace(t, this->boxes);
+    py::trace(t, this->total);
 }
 
 SNK_CLASS_TABLES(Shelf, "Shelf", "__main__");
 
-void Base::trace_fields(snakehead::Tracer& t) const
+void Base::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->tag);
+    py::trace(t, this->tag);
 }
 
 SNK_CLASS_TABLES(Base, "Base", "__main__");
 
-void Derived::trace_fields(snakehead::Tracer& t) const
+void Derived::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
 }
 
-const snakehead::GcType Derived::gc_type{sizeof(Derived), &snakehead::trace_object<Derived>,
+const py::GcType Derived::gc_type{sizeof(Derived), &py::trace_object<Derived>,
         Base::gc_type.finalize, false, 0, &Derived::descriptor};
-const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &Derived::gc_type,
-        "__main__", snakehead::type_id("__main__", "Derived"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Derived>, 1, snakehead::ancestors<Base>};
+const py::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &Derived::gc_type,
+        "__main__", py::type_id("__main__", "Derived"), py::Kind::Class, 0,
+        py::object_offset_of<Derived>, 1, py::ancestors<Base>};
 
-void Cursor::trace_fields(snakehead::Tracer& t) const
+void Cursor::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(Cursor, "Cursor", "__main__");

@@ -16,64 +16,69 @@ export module value_operator_keeps;
 
 import snakehead;
 
+namespace snk::value_operator_keeps {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list;
+
+}  // namespace snk::value_operator_keeps
+
 export namespace snk::value_operator_keeps {
 
-inline constexpr const char* snk_file_ = "value_operator_keeps.py";
-
 // L7: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: @dataclass(frozen=True)
 // L16: class V:
 struct V {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
+    static const py::Descriptor descriptor;
+    Int x;
 
-    SNK_SMALL snakehead::Int operator+(Node* o) const;
+    SNK_SMALL Int operator+(Node* o) const;
 
     SNK_SMALL Node* operator-(Node* o) const;
 
-    SNK_SMALL snakehead::Int operator*(Node* o) const;
+    SNK_SMALL Int operator*(Node* o) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<Node*> KEPT = snakehead::list<Node*>::of_object(nullptr);
+inline list<Node*> KEPT = list<Node*>::of_object(nullptr);
 
 // L30: def add(k: int) -> int:
-SNK_SMALL snakehead::Int add(snakehead::Int k);
+SNK_SMALL Int add(Int k);
 
 // L35: def hand(v: V, o: Node) -> int:
-SNK_SMALL snakehead::Int hand(const V& v, Node* o);
+SNK_SMALL Int hand(const V& v, Node* o);
 
 // L39: def handed(k: int) -> int:
-SNK_SMALL snakehead::Int handed(snakehead::Int k);
+SNK_SMALL Int handed(Int k);
 
 // L44: def back(k: int) -> Node:
-SNK_SMALL Node* back(snakehead::Int k);
+SNK_SMALL Node* back(Int k);
 
 // L49: def read(k: int) -> int:
-SNK_SMALL snakehead::Int read(snakehead::Int k);
+SNK_SMALL Int read(Int k);
 
 // L54: def fill(k: int) -> int:
-SNK_SMALL snakehead::Int fill(snakehead::Int k);
+SNK_SMALL Int fill(Int k);
 
 // L61: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, KEPT);
+    py::trace(tracer, KEPT);
 }
 
 // value_operator_keeps.py's top, which the initialisation runs.

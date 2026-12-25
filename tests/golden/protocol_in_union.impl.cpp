@@ -18,24 +18,26 @@ import snakehead;
 
 namespace snk::protocol_in_union {
 
+using py::none;
+
 // L11: def name(self) -> str:
-SNK_SMALL snakehead::str A::name()
+SNK_SMALL str A::name()
 {
     return "a";
 }
 
 // L16: def name(self) -> str:
-SNK_SMALL snakehead::str B::name()
+SNK_SMALL str B::name()
 {
     return "b";
 }
 
 // L24: def f(x: Named | Plain | int | None) -> str:
-SNK_SMALL snakehead::str f(std::variant<Named*, Plain*, snakehead::Int, std::monostate> x)
+SNK_SMALL str f(std::variant<Named*, Plain*, Int, std::monostate> x)
 {
-    SNK_DEF("f", 24, snakehead::str);
+    SNK_DEF("f", 24, str);
 
-    if (x.index() == 3) {
+    if (x == none) {
         return "None";
     }
     if (x.index() == 2) {
@@ -45,19 +47,19 @@ SNK_SMALL snakehead::str f(std::variant<Named*, Plain*, snakehead::Int, std::mon
         return "Plain";
     }
     // L31: return x.name()
-    snakehead::str name_1 = (*std::get_if<0>(&x))->name();  SNK_CHECK(31);
+    str name_1 = (*std::get_if<0>(&x))->name();  SNK_CHECK(31);
     return name_1;
 }
 
 // L38: def h(x: Named | int) -> str:
-SNK_SMALL snakehead::str h(std::variant<Named*, snakehead::Int> x)
+SNK_SMALL str h(std::variant<Named*, Int> x)
 {
-    SNK_DEF("h", 38, snakehead::str);
+    SNK_DEF("h", 38, str);
 
     // L39: return f(x)
-    snakehead::str f_1 = ::snk::protocol_in_union::f(
-            std::visit([](const auto& x) {
-             return std::variant<Named*, Plain*, snakehead::Int, std::monostate>{
+    str f_1 =
+            protocol_in_union::f(std::visit(
+            [](const auto& x) { return std::variant<Named*, Plain*, Int, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, x));  SNK_CHECK(39);
     return f_1;
 }
@@ -66,52 +68,47 @@ SNK_SMALL snakehead::str h(std::variant<Named*, snakehead::Int> x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<Plain>) plain_obj, (snakehead::shadow::ErasedWide) snk_held_1,
-            (Named*) p_item_1, (snakehead::str) f_1, (snakehead::str) g_2, (snakehead::str) g_3,
-            (snakehead::str) f_2);
+    SNK_ROOTS((py::stack<Plain>) plain_obj, (py::shadow::ErasedWide) held, (Named*) p_item_1,
+            (str) f_1, (str) g_2, (str) g_3, (str) f_2);
 
-    snakehead::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
+    py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
 
-    ::snk::protocol_in_union::held =
-            snakehead::stored_global<snakehead::list<Named*>>(
-            snakehead::list<Named*>{snakehead::make<Named_of<A*>>(snakehead::make<A>()),
-            snakehead::make<Named_of<B*>>(snakehead::make<B>())});
+    protocol_in_union::held = py::stored_global<list<Named*>>(
+            list<Named*>{py::make<Named_of<A*>>(py::make<A>()),
+            py::make<Named_of<B*>>(py::make<B>())});
     {
-        auto&& snk_held_1 = ::snk::protocol_in_union::held;  SNK_KEEP(snk_held_1);
-        for (Named* p_item_1 : snk_held_1) {  SNK_KEEP(p_item_1); SNK_GC();
-            ::snk::protocol_in_union::p = p_item_1;  SNK_POLL(43);
-            ::snk::protocol_in_union::snk_h_set_p = true;
+        auto&& held = protocol_in_union::held;  SNK_KEEP(held);
+        for (Named* p_item_1 : held) {  SNK_KEEP(p_item_1); SNK_GC();
+            protocol_in_union::p = p_item_1;  SNK_POLL(43);
+            protocol_in_union::snk_h_set_p = true;
             // L44: print(f(p), g(p), h(p))
-            Named* p_1 = ::snk::protocol_in_union::p;
-            snakehead::str f_1 = ::snk::protocol_in_union::f(
-                    std::variant<Named*, Plain*, snakehead::Int, std::monostate>{
-                    std::in_place_index<0>, p_1});  SNK_KEEP(f_1); SNK_CHECK(44);
-            Named* p_2 = ::snk::protocol_in_union::p;
-            snakehead::str g_1 = ::snk::protocol_in_union::g<Named*>(p_2);  SNK_CHECK(44);
-            Named* p_3 = ::snk::protocol_in_union::p;
-            snakehead::str h_1 = ::snk::protocol_in_union::h(
-                    std::variant<Named*, snakehead::Int>{std::in_place_index<0>, p_3});
+            Named* p_1 = protocol_in_union::p;
+            str f_1 = protocol_in_union::f(
+                    std::variant<Named*, Plain*, Int, std::monostate>{std::in_place_index<0>, p_1});
+                    SNK_KEEP(f_1); SNK_CHECK(44);
+            Named* p_2 = protocol_in_union::p;
+            str g_1 = protocol_in_union::g<Named*>(p_2);  SNK_CHECK(44);
+            Named* p_3 = protocol_in_union::p;
+            str h_1 = protocol_in_union::h(std::variant<Named*, Int>{std::in_place_index<0>, p_3});
                     SNK_CHECK(44);
-            snakehead::print(f_1, g_1, h_1);  SNK_KEEP(f_1); SNK_DROP(f_1); SNK_CHECK(44);
+            py::print(f_1, g_1, h_1);  SNK_KEEP(f_1); SNK_DROP(f_1); SNK_CHECK(44);
         }
     }
     // L45: print(g(A()), g(B()), f(Plain()), f(1), f(None), h(2))
-    snakehead::str g_2 = ::snk::protocol_in_union::g<A*>(snakehead::make<A>());
-            SNK_KEEP(g_2); SNK_CHECK_GC(45);
-    snakehead::str g_3 = ::snk::protocol_in_union::g<B*>(snakehead::make<B>());
-            SNK_KEEP(g_3); SNK_CHECK(45);
-    snakehead::str f_2 = ::snk::protocol_in_union::f(
-            std::variant<Named*, Plain*, snakehead::Int, std::monostate>{std::in_place_index<1>,
-            plain_obj.make()});  SNK_KEEP(f_2); SNK_CHECK_GC(45);
-    snakehead::str f_3 = ::snk::protocol_in_union::f(
-            std::variant<Named*, Plain*, snakehead::Int, std::monostate>{std::in_place_index<2>,
-            1});  SNK_CHECK(45);
-    snakehead::str f_4 = ::snk::protocol_in_union::f(
-            std::variant<Named*, Plain*, snakehead::Int, std::monostate>{std::in_place_index<3>});
+    str g_2 = protocol_in_union::g<A*>(py::make<A>());  SNK_KEEP(g_2); SNK_CHECK_GC(45);
+    str g_3 = protocol_in_union::g<B*>(py::make<B>());  SNK_KEEP(g_3); SNK_CHECK(45);
+    str f_2 =
+            protocol_in_union::f(std::variant<Named*, Plain*, Int, std::monostate>{
+            std::in_place_index<1>, plain_obj.make()});  SNK_KEEP(f_2); SNK_CHECK_GC(45);
+    str f_3 =
+            protocol_in_union::f(std::variant<Named*, Plain*, Int, std::monostate>{
+            std::in_place_index<2>, 1});  SNK_CHECK(45);
+    str f_4 =
+            protocol_in_union::f(std::variant<Named*, Plain*, Int, std::monostate>{
+            std::in_place_index<3>});  SNK_CHECK(45);
+    str h_2 = protocol_in_union::h(std::variant<Named*, Int>{std::in_place_index<1>, 2});
             SNK_CHECK(45);
-    snakehead::str h_2 = ::snk::protocol_in_union::h(
-            std::variant<Named*, snakehead::Int>{std::in_place_index<1>, 2});  SNK_CHECK(45);
-    snakehead::print(g_2, g_3, f_2, f_3, f_4, h_2);
+    py::print(g_2, g_3, f_2, f_3, f_4, h_2);
             SNK_KEEP(f_2, g_2, g_3); SNK_DROP(f_2, g_2, g_3); SNK_CHECK_GC(45);
 }
 
@@ -119,19 +116,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -140,31 +137,27 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::protocol_in_union::snk_h_init();  SNK_CHECK(42);
+    protocol_in_union::snk_h_init();  SNK_CHECK(42);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer&) const {}
+void A::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-        snakehead::type_id("__main__", "A"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<A>};
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
-void B::trace_fields(snakehead::Tracer&) const {}
+void B::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType B::gc_type{sizeof(B), nullptr, nullptr, false, 0, &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
-        snakehead::type_id("__main__", "B"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<B>};
+const py::GcType B::gc_type{sizeof(B), nullptr, nullptr, false, 0, &B::descriptor};
+const py::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>};
 
-void Plain::trace_fields(snakehead::Tracer&) const {}
+void Plain::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0,
-        &Plain::descriptor};
-const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
-        snakehead::type_id("__main__", "Plain"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Plain>};
+const py::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0, &Plain::descriptor};
+const py::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
+        py::type_id("__main__", "Plain"), py::Kind::Class, 0, py::object_offset_of<Plain>};
 
 }  // namespace snk::protocol_in_union

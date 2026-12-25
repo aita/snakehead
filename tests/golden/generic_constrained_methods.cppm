@@ -17,28 +17,35 @@ export module generic_constrained_methods;
 
 import snakehead;
 
+namespace snk::generic_constrained_methods {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::generic_constrained_methods
+
 export namespace snk::generic_constrained_methods {
 
 inline constexpr const char* snk_file_ = "generic_constrained_methods.py";
 
 // L7: class Calc:
-struct Calc : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Calc : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     template <class T> T twice(T x);
 
     template <class T, class U> double scale(T x, U k);
 
-    template <class S> snakehead::str label(S x);
+    template <class S> str label(S x);
 
     // L17: def total[T: (int, float)](self, xs: list[T]) -> T:
-    template <class T> T total(snakehead::list<T> xs)
+    template <class T> T total(list<T> xs)
     {
         SNK_DEF("total", 17, T);
 
         // L18: t = xs[0] - xs[0]
-        T item_1 = snakehead::unfilled<T>();
+        T item_1 = py::unfilled<T>();
         SNK_REQUIRE(xs.item(0, item_1), 18);  SNK_ROOTS(xs, item_1, (T) t, (T) x);
         T t = item_1 - xs.unchecked(0);  SNK_KEEP(t); SNK_DROP(item_1); SNK_GC();
         for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(19);
@@ -47,26 +54,26 @@ struct Calc : snakehead::Object {
         return t;
     }
 
-    template <class T> T last_of(snakehead::list<T> xs);
+    template <class T> T last_of(list<T> xs);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L27: class Counter:
-struct Counter : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Counter : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L28: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     template <class T> T add(T x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // L8: def twice[T: (int, float)](self, x: T) -> T:
-template <> inline snakehead::Int Calc::twice<snakehead::Int>(snakehead::Int x)
+template <> inline Int Calc::twice<Int>(Int x)
 {
     return x * 2;
 }
@@ -76,34 +83,33 @@ template <> inline double Calc::twice<double>(double x)
     return x * 2.0;
 }
 // L11: def scale[T: (int, float), U: (int, float)](self, x: T, k: U) -> float:
-template <> inline double Calc::scale<snakehead::Int, snakehead::Int>(snakehead::Int x,
-        snakehead::Int k)
+template <> inline double Calc::scale<Int, Int>(Int x, Int k)
 {
     SNK_DEF_LEAF("scale", 11, double);
 
     // L12: return x * k * 1.0
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(x * k, value_1), 12);
+    SNK_REQUIRE(py::to_float(x * k, value_1), 12);
     return value_1 * 1.0;
 }
 // L11: def scale[T: (int, float), U: (int, float)](self, x: T, k: U) -> float:
-template <> inline double Calc::scale<snakehead::Int, double>(snakehead::Int x, double k)
+template <> inline double Calc::scale<Int, double>(Int x, double k)
 {
     SNK_DEF_LEAF("scale", 11, double);
 
     // L12: return x * k * 1.0
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(x, value_1), 12);
+    SNK_REQUIRE(py::to_float(x, value_1), 12);
     return value_1 * k * 1.0;
 }
 // L11: def scale[T: (int, float), U: (int, float)](self, x: T, k: U) -> float:
-template <> inline double Calc::scale<double, snakehead::Int>(double x, snakehead::Int k)
+template <> inline double Calc::scale<double, Int>(double x, Int k)
 {
     SNK_DEF_LEAF("scale", 11, double);
 
     // L12: return x * k * 1.0
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(k, value_1), 12);
+    SNK_REQUIRE(py::to_float(k, value_1), 12);
     return x * value_1 * 1.0;
 }
 // L11: def scale[T: (int, float), U: (int, float)](self, x: T, k: U) -> float:
@@ -112,32 +118,32 @@ template <> inline double Calc::scale<double, double>(double x, double k)
     return x * k * 1.0;
 }
 // L14: def label[S: (str, int)](self, x: S) -> str:
-template <> inline snakehead::str Calc::label<snakehead::str>(snakehead::str x)
+template <> inline str Calc::label<str>(str x)
 {
-    SNK_DEF("label", 14, snakehead::str);
+    SNK_DEF("label", 14, str);
 
     return x + "!";
 }
 // L14: def label[S: (str, int)](self, x: S) -> str:
-template <> inline snakehead::str Calc::label<snakehead::Int>(snakehead::Int x)
+template <> inline str Calc::label<Int>(Int x)
 {
-    SNK_DEF("label", 14, snakehead::str);  SNK_ROOTS((snakehead::str) value_1);
+    SNK_DEF("label", 14, str);  SNK_ROOTS((str) value_1);
 
     // L15: return str(x) + "!"
-    snakehead::str value_1 = snakehead::format(x, "!");  SNK_KEEP(value_1); SNK_CHECK_GC(15);
+    str value_1 = py::format(x, "!");  SNK_KEEP(value_1); SNK_CHECK_GC(15);
     return value_1;
 }
 // L23: def last_of[T: (int, float)](self, xs: list[T]) -> T:
-template <> inline snakehead::Int Calc::last_of<snakehead::Int>(snakehead::list<snakehead::Int> xs)
+template <> inline Int Calc::last_of<Int>(list<Int> xs)
 {
-    SNK_DEF("last_of", 23, snakehead::Int);  SNK_ROOTS((snakehead::Int) total_1);
+    SNK_DEF("last_of", 23, Int);  SNK_ROOTS((Int) total_1);
 
     // L24: return self.total(xs) * 1
-    snakehead::Int total_1 = total<snakehead::Int>(xs);  SNK_KEEP(total_1); SNK_CHECK_GC(24);
+    Int total_1 = total<Int>(xs);  SNK_KEEP(total_1); SNK_CHECK_GC(24);
     return total_1 * 1;
 }
 // L23: def last_of[T: (int, float)](self, xs: list[T]) -> T:
-template <> inline double Calc::last_of<double>(snakehead::list<double> xs)
+template <> inline double Calc::last_of<double>(list<double> xs)
 {
     SNK_DEF("last_of", 23, double);
 
@@ -146,15 +152,15 @@ template <> inline double Calc::last_of<double>(snakehead::list<double> xs)
     return total_1 * 1.0;
 }
 // L31: def add[T: (int, float)](self, x: T) -> T:
-template <> inline snakehead::Int Counter::add<snakehead::Int>(snakehead::Int x)
+template <> inline Int Counter::add<Int>(Int x)
 {
-    n = snakehead::stored<snakehead::Int>(this, n + 1);
+    this->n = py::stored<Int>(this, this->n + 1);
     return x * 2;
 }
 // L31: def add[T: (int, float)](self, x: T) -> T:
 template <> inline double Counter::add<double>(double x)
 {
-    n = snakehead::stored<snakehead::Int>(this, n + 1);
+    this->n = py::stored<Int>(this, this->n + 1);
     return x * 2.0;
 }
 

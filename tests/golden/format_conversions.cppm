@@ -21,6 +21,13 @@ export module format_conversions;
 
 import snakehead;
 
+namespace snk::format_conversions {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::format_conversions
+
 export namespace snk::format_conversions {
 
 inline constexpr const char* snk_file_ = "format_conversions.py";
@@ -33,7 +40,7 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -45,7 +52,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -58,106 +65,103 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::format_conversions {
 
 // L7: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L8: def __format__(self, spec: str) -> str:
-    SNK_SMALL snakehead::str format_(snakehead::str spec);
+    SNK_SMALL str format_(str spec);
 
     // L11: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
     // L14: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L18: class B(A):
 struct B : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: class C:
-struct C : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct C : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // L23: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
     // L26: def __format__(self, spec: str) -> str:
-    SNK_SMALL snakehead::str format_(snakehead::str spec);
+    SNK_SMALL str format_(str spec);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L30: @dataclass
 // L31: class D:
-struct D : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct D : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int n = 1);
+    void init_(Int n = 1);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // L34: def __format__(self, spec: str) -> str:
-    SNK_SMALL snakehead::str format_(snakehead::str spec);
+    SNK_SMALL str format_(str spec);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L38: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L42: class E(Base):
 struct E : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L43: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
     // L46: def __format__(self, spec: str) -> str:
-    SNK_SMALL snakehead::str format_(snakehead::str spec);
+    SNK_SMALL str format_(str spec);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L54: def g[T: A](x: T) -> str:
-template <class T> snakehead::str g(T x)
+template <class T> str g(T x)
 {
-    SNK_DEF("g", 54, snakehead::str);
+    SNK_DEF("g", 54, str);
 
     // L55: return f"{x!s}|{x!r:>4}|{x}|{x:z}"
-    snakehead::str _str_1 = x->str_();
-            SNK_ROOTS(x, _str_1, (snakehead::str) tmp_1, (snakehead::str) tmp_2,
-                    (snakehead::str) _format_1);
-    snakehead::str tmp_1 = snakehead::str(repr_text(x));  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(55);
-    snakehead::str tmp_2 = snakehead::format_str(tmp_1, ">4");
-            SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_GC();
-    snakehead::str _format_1 = x->format_("");  SNK_KEEP(_format_1); SNK_CHECK(55);
-    snakehead::str _format_2 = x->format_("z");  SNK_DROP(x); SNK_CHECK(55);
-    return snakehead::format(_str_1, "|", tmp_2, "|", _format_1, "|", _format_2);
+    str _str_1 = x->str_();  SNK_ROOTS(x, _str_1, (str) tmp_1, (str) tmp_2, (str) _format_1);
+    str tmp_1 = str(repr_text(x));  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(55);
+    str tmp_2 = py::format_str(tmp_1, ">4");  SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_GC();
+    str _format_1 = x->format_("");  SNK_KEEP(_format_1); SNK_CHECK(55);
+    str _format_2 = x->format_("z");  SNK_DROP(x); SNK_CHECK(55);
+    return py::format(_str_1, "|", tmp_2, "|", _format_1, "|", _format_2);
 }
 
 // L58: def main() -> None:

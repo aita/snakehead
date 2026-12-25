@@ -12,65 +12,69 @@ export module taken_source_first;
 
 import snakehead;
 
+namespace snk::taken_source_first {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list;
+
+}  // namespace snk::taken_source_first
+
 export namespace snk::taken_source_first {
 
-inline constexpr const char* snk_file_ = "taken_source_first.py";
-
 // L14: class H:
-struct H : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> xs{};
+struct H : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> xs{};
 
     // L15: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L18: def swap(self) -> int:
-    SNK_SMALL snakehead::Int swap();
+    SNK_SMALL Int swap();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int N{};
-inline snakehead::dict<snakehead::Int, snakehead::Int> d =
-        snakehead::dict<snakehead::Int, snakehead::Int>::of_object(nullptr);
+inline Int N{};
+inline dict<Int, Int> d = dict<Int, Int>::of_object(nullptr);
 
 // L8: def set_n(v: int) -> int:
-SNK_SMALL snakehead::Int set_n(snakehead::Int v);
+SNK_SMALL Int set_n(Int v);
 
 // L32: lambda x:
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int x);
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L32: lambda x:
 struct lambda_closure_1 {
-    snakehead::Int operator()(snakehead::Int x);
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L35: def put() -> int:
 struct put_closure_2 {
-    snakehead::Cell<snakehead::list<snakehead::Int>>* ys;
-    snakehead::Int operator()();
+    py::Cell<list<Int>>* ys;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L23: def main() -> None:
 void main();
 
 // L45: def grow(d: dict[int, int]) -> int:
-SNK_SMALL snakehead::Int grow(snakehead::dict<snakehead::Int, snakehead::Int> d);
+SNK_SMALL Int grow(dict<Int, Int> d);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, N);
-    snakehead::trace(snk_h_tracer, d);
+    py::trace(tracer, N);
+    py::trace(tracer, d);
 }
 
 // taken_source_first.py's top, which the initialisation runs.

@@ -49,4 +49,4 @@ def compressobj(level: int, method: int, wbits: int, memLevel: int, strategy: in
 def decompressobj(wbits: int, zdict: bytes) -> _Decompress: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError; may allocate; escapes wbits, zdict
 def crc32(data: bytes, value: int) -> int: may allocate
 def $init() -> None: may allocate
-cpp-interface 8282cd5fc2feaf925c0fdc4d8baaca6c
+cpp-interface f42706792314f1f6593f75b39f1b5b59

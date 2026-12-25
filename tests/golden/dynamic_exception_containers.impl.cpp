@@ -15,94 +15,81 @@ import snakehead;
 
 namespace snk::dynamic_exception_containers {
 
+using py::BaseException, py::Int, py::KeyError, py::ValueError, py::list, py::str;
+
+constexpr const char* snk_file_ = "dynamic_exception_containers.py";
+
 // L6: def f(v):
-void f(snakehead::Any v)
+void f(Any v)
 {
     SNK_DEF("f", 6, void);
 
-    snakehead::Any e = snakehead::dyn::unbound();  SNK_CHECK(7);
-            SNK_ROOTS(v, e, (snakehead::str) tmp_1, (snakehead::str) tmp_2, (snakehead::str) tmp_3,
-                    (snakehead::str) tmp_4, (snakehead::str) tmp_5, (snakehead::str) tmp_6);
-    e =
-            snakehead::box(snakehead::exception_with<snakehead::ValueError>(
-            snakehead::box(snakehead::exception_with<snakehead::KeyError>(v))));
+    Any e = py::dyn::unbound();  SNK_CHECK(7);
+            SNK_ROOTS(v, e, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (str) tmp_5,
+                    (str) tmp_6);
+    e = py::box(py::exception_with<ValueError>(py::box(py::exception_with<KeyError>(v))));
             SNK_KEEP(e, v); SNK_GC();
     // L8: print(repr(e), str(e), e)
-    snakehead::str tmp_1 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(30), "", {e}));
+    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {e}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    snakehead::str tmp_2 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(29), "", {e}));
+    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {e}));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-    snakehead::print(tmp_1, tmp_2, e);  SNK_KEEP(e, tmp_1, tmp_2); SNK_CHECK_GC(8);
-    e =
-            snakehead::box(snakehead::exception_with<snakehead::ValueError>(
-            snakehead::box(snakehead::exception_with<snakehead::KeyError>(v)), v));
+    py::print(tmp_1, tmp_2, e);  SNK_KEEP(e, tmp_1, tmp_2); SNK_CHECK_GC(8);
+    e = py::box(py::exception_with<ValueError>(py::box(py::exception_with<KeyError>(v)), v));
             SNK_KEEP(e, v); SNK_GC();
     // L10: print(repr(e), str(e), e)
-    snakehead::str tmp_3 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(30), "", {e}));
+    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {e}));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
-    snakehead::str tmp_4 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(29), "", {e}));
+    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {e}));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(10);
-    snakehead::print(tmp_3, tmp_4, e);  SNK_KEEP(e, tmp_3, tmp_4); SNK_CHECK_GC(10);
-    e = snakehead::box(snakehead::exception_with<X>(v));  SNK_KEEP(e, v); SNK_GC();
+    py::print(tmp_3, tmp_4, e);  SNK_KEEP(e, tmp_3, tmp_4); SNK_CHECK_GC(10);
+    e = py::box(py::exception_with<X>(v));  SNK_KEEP(e, v); SNK_GC();
     // L12: print(repr(e), str(e), e)
-    snakehead::str tmp_5 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(30), "", {e}));
+    str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {e}));
             SNK_KEEP(tmp_5); SNK_CHECK_GC(12);
-    snakehead::str tmp_6 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(29), "", {e}));
+    str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {e}));
             SNK_KEEP(tmp_6); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, v); SNK_CHECK_GC(12);
-    snakehead::print(tmp_5, tmp_6, e);
+    py::print(tmp_5, tmp_6, e);
             SNK_KEEP(e, tmp_5, tmp_6); SNK_DROP(e, tmp_5, tmp_6); SNK_CHECK_GC(12);
 }
 
 // dynamic_exception_containers.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::Any) tmp_1, (snakehead::Any) tmp_2, (snakehead::Any) tmp_3);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
-    ::snk::dynamic_exception_containers::f(
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::str("a"))}));  SNK_CHECK_GC(15);
+    dynamic_exception_containers::f(py::box(list<Any>{py::box(Int(1)), py::box(str("a"))}));
+            SNK_CHECK_GC(15);
     // L16: f({"a": 1})
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
-            {snakehead::box(snakehead::str("a")), snakehead::box(snakehead::Int(1))});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
-    ::snk::dynamic_exception_containers::f(tmp_1);  SNK_CHECK(16);
+    dynamic_exception_containers::f(tmp_1);  SNK_CHECK(16);
     // L17: f({1: 2.5})
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
-            {snakehead::box(snakehead::Int(1)), snakehead::box(2.5)});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(2.5)});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
-    ::snk::dynamic_exception_containers::f(tmp_2);  SNK_CHECK(17);
+    dynamic_exception_containers::f(tmp_2);  SNK_CHECK(17);
     // L18: f({1})
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_of",
-            {snakehead::box(snakehead::Int(1))});
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
             SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(18);
-    ::snk::dynamic_exception_containers::f(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(18);
-    ::snk::dynamic_exception_containers::f(
-            snakehead::box(std::pair<snakehead::Any, snakehead::Any>{
-            snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))}));
+    dynamic_exception_containers::f(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(18);
+    dynamic_exception_containers::f(py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_CHECK_GC(19);
-    ::snk::dynamic_exception_containers::f(snakehead::Any());  SNK_CHECK_GC(20);
-    ::snk::dynamic_exception_containers::f(snakehead::box(snakehead::Int(3)));  SNK_CHECK_GC(21);
+    dynamic_exception_containers::f(Any());  SNK_CHECK_GC(20);
+    dynamic_exception_containers::f(py::box(Int(3)));  SNK_CHECK_GC(21);
 }
 
 // The module's initialisation (dynamic_exception_containers.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -111,18 +98,16 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dynamic_exception_containers::snk_h_init();  SNK_CHECK(15);
+    dynamic_exception_containers::snk_h_init();  SNK_CHECK(15);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void X::trace_fields(snakehead::Tracer&) const {}
+void X::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType X::gc_type{sizeof(X), &snakehead::trace_object<X>, nullptr, false, 0,
-        &X::descriptor};
-const snakehead::Descriptor X::descriptor{"X", &snakehead::Exception::descriptor, &X::gc_type,
-        "__main__", snakehead::type_id("__main__", "X"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<X>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType X::gc_type{sizeof(X), &py::trace_object<X>, nullptr, false, 0, &X::descriptor};
+const py::Descriptor X::descriptor{"X", &Exception::descriptor, &X::gc_type, "__main__",
+        py::type_id("__main__", "X"), py::Kind::Class, 0, py::object_offset_of<X>, 2,
+        py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::dynamic_exception_containers

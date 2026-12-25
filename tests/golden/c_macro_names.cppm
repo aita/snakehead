@@ -15,44 +15,49 @@ export module c_macro_names;
 
 import snakehead;
 
+namespace snk::c_macro_names {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list;
+
+}  // namespace snk::c_macro_names
+
 export namespace snk::c_macro_names {
 
-inline constexpr const char* snk_file_ = "c_macro_names.py";
-
 // L21: class CLOCK_REALTIME:
-struct CLOCK_REALTIME_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int EACCES_{};
+struct CLOCK_REALTIME_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int EACCES_{};
     double M_E_{};
 
     // L22: def __init__(self, EPERM: int) -> None:
-    SNK_SMALL void init_(snakehead::Int EPERM_);
+    SNK_SMALL void init_(Int EPERM_);
 
     // L26: def stdout(self, R_OK: int) -> int:
-    SNK_SMALL snakehead::Int stdout_(snakehead::Int R_OK_);
+    SNK_SMALL Int stdout_(Int R_OK_);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L30: class PATH_MAX_:
-struct snk_u_PATH_MAX_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int LC_ALL_{};
+struct snk_u_PATH_MAX_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int LC_ALL_{};
 
     // L31: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L35: class INTPTR_MAX(CLOCK_REALTIME):
 struct INTPTR_MAX_ : CLOCK_REALTIME_ {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::c_macro_names
@@ -60,19 +65,19 @@ struct INTPTR_MAX_ : CLOCK_REALTIME_ {
 namespace snk::c_macro_names {
 
 // L45: class _Based:
-struct Based_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int snk_u_Zuasm{};
-    snakehead::list<snakehead::Int> snk_u_Zuexcept{};
+struct Based_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int snk_u_Zuasm{};
+    list<Int> snk_u_Zuexcept{};
 
     // L46: def __init__(self, _super: int) -> None:
-    SNK_SMALL void init_(snakehead::Int snk_u_Zusuper);
+    SNK_SMALL void init_(Int snk_u_Zusuper);
 
     // L50: def _raise(self, _inline: int) -> int:
-    SNK_SMALL snakehead::Int snk_u_Zuraise(snakehead::Int snk_u_Zuinline);
+    SNK_SMALL Int snk_u_Zuraise(Int snk_u_Zuinline);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::c_macro_names
@@ -81,23 +86,22 @@ export namespace snk::c_macro_names {
 
 inline double M_PI_{};
 inline double DBL_MAX_{};
-inline snakehead::Int EINVAL_{};
-inline snakehead::Int SEEK_SET_{};
-inline snakehead::Int PATH_MAX_{};
+inline Int EINVAL_{};
+inline Int SEEK_SET_{};
+inline Int PATH_MAX_{};
 
 // L12: def FLT_MAX(EOF: int, NULL: int = 7) -> int:
-SNK_SMALL snakehead::Int FLT_MAX_(snakehead::Int EOF_, snakehead::Int NULL_ = 7);
+SNK_SMALL Int FLT_MAX_(Int EOF_, Int NULL_ = 7);
 
 // L17: def errno(stdin: int) -> int:
-SNK_SMALL snakehead::Int errno_(snakehead::Int stdin_);
+SNK_SMALL Int errno_(Int stdin_);
 
 }  // namespace snk::c_macro_names
 
 namespace snk::c_macro_names {
 
 // L40: def _leave(_try: int, _finally: int = 2) -> int:
-SNK_SMALL snakehead::Int snk_u_Zuleave(snakehead::Int snk_u_Zutry,
-        snakehead::Int snk_u_Zufinally = 2);
+SNK_SMALL Int snk_u_Zuleave(Int snk_u_Zutry, Int snk_u_Zufinally = 2);
 
 }  // namespace snk::c_macro_names
 
@@ -107,11 +111,11 @@ export namespace snk::c_macro_names {
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, EINVAL_);
-    snakehead::trace(snk_h_tracer, SEEK_SET_);
-    snakehead::trace(snk_h_tracer, PATH_MAX_);
+    py::trace(tracer, EINVAL_);
+    py::trace(tracer, SEEK_SET_);
+    py::trace(tracer, PATH_MAX_);
 }
 
 // c_macro_names.py's top, which the initialisation runs.

@@ -23,6 +23,13 @@ export module super_init_skipped_wide;
 
 import snakehead;
 
+namespace snk::super_init_skipped_wide {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::super_init_skipped_wide
+
 export namespace snk::super_init_skipped_wide {
 
 inline constexpr const char* snk_file_ = "super_init_skipped_wide.py";
@@ -40,17 +47,17 @@ inline constexpr char reflect_pool_[] =
 export namespace snk::super_init_skipped_wide {
 
 // L12: class HasF100(Protocol):
-struct HasF100 : snakehead::Object {
-    snakehead::Int& f100;
-    snakehead::SetBit f100_set_;
+struct HasF100 : Object {
+    Int& f100;
+    py::SetBit f100_set_;
 
     // (the attributes: references to the object's own fields, and the set bits of those it may not
     //         have set)
-    HasF100(snakehead::Int& f100, snakehead::SetBit f100_set);
+    HasF100(Int& f100, py::SetBit f100_set);
 
-    snakehead::SetBit f100_set_bit_() const { return f100_set_; }
+    py::SetBit f100_set_bit_() const { return f100_set_; }
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // HasF100.f100 of a T that conforms, with its set bit where T's object may not have set it (item 6)
@@ -59,23 +66,23 @@ inline auto HasF100_f100_(T o)
 {
     using F = std::remove_reference_t<decltype(o->f100)>;
     if constexpr (requires { o->f100_set_bit_(); })
-        return snakehead::ProtoField<F>{&o->f100, o->f100_set_bit_()};
+        return py::ProtoField<F>{&o->f100, o->f100_set_bit_()};
     else
-        return snakehead::ProtoField<F>{&o->f100, snakehead::SetBit{}};
+        return py::ProtoField<F>{&o->f100, py::SetBit{}};
 }
 
 // a T that conforms to HasF100, stored as a HasF100 (type erasure): its functions call the object's
 template <class T>
 struct HasF100_of final : HasF100 {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit HasF100_of(T obj);
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> HasF100_of<T>::HasF100_of(T obj)
@@ -84,826 +91,825 @@ template <class T> HasF100_of<T>::HasF100_of(T obj)
 {
 }
 
-template <class T> void HasF100_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void HasF100_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType HasF100_of<T>::gc_type{sizeof(HasF100_of<T>),
-        &snakehead::trace_object<HasF100_of<T>>, nullptr, false, 0, &HasF100_of<T>::descriptor};
-template <class T> const snakehead::Descriptor HasF100_of<T>::descriptor{"HasF100", nullptr,
-        &HasF100_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<HasF100_of<T>>};
+template <class T> const py::GcType HasF100_of<T>::gc_type{sizeof(HasF100_of<T>),
+        &py::trace_object<HasF100_of<T>>, nullptr, false, 0, &HasF100_of<T>::descriptor};
+template <class T> const py::Descriptor HasF100_of<T>::descriptor{"HasF100", nullptr,
+        &HasF100_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<HasF100_of<T>>};
 
 // what HasF100 asks of a class (the checker has checked the types)
 template <class T>
 concept HasF100_protocol = requires(T x) { x->f100; };
 
 // L16: class Wide:
-struct Wide : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int f000{};
-    snakehead::Int f001{};
-    snakehead::Int f002{};
-    snakehead::Int f003{};
-    snakehead::Int f004{};
-    snakehead::Int f005{};
-    snakehead::Int f006{};
-    snakehead::Int f007{};
-    snakehead::Int f008{};
-    snakehead::Int f009{};
-    snakehead::Int f010{};
-    snakehead::Int f011{};
-    snakehead::Int f012{};
-    snakehead::Int f013{};
-    snakehead::Int f014{};
-    snakehead::Int f015{};
-    snakehead::Int f016{};
-    snakehead::Int f017{};
-    snakehead::Int f018{};
-    snakehead::Int f019{};
-    snakehead::Int f020{};
-    snakehead::Int f021{};
-    snakehead::Int f022{};
-    snakehead::Int f023{};
-    snakehead::Int f024{};
-    snakehead::Int f025{};
-    snakehead::Int f026{};
-    snakehead::Int f027{};
-    snakehead::Int f028{};
-    snakehead::Int f029{};
-    snakehead::Int f030{};
-    snakehead::Int f031{};
-    snakehead::Int f032{};
-    snakehead::Int f033{};
-    snakehead::Int f034{};
-    snakehead::Int f035{};
-    snakehead::Int f036{};
-    snakehead::Int f037{};
-    snakehead::Int f038{};
-    snakehead::Int f039{};
-    snakehead::Int f040{};
-    snakehead::Int f041{};
-    snakehead::Int f042{};
-    snakehead::Int f043{};
-    snakehead::Int f044{};
-    snakehead::Int f045{};
-    snakehead::Int f046{};
-    snakehead::Int f047{};
-    snakehead::Int f048{};
-    snakehead::Int f049{};
-    snakehead::Int f050{};
-    snakehead::Int f051{};
-    snakehead::Int f052{};
-    snakehead::Int f053{};
-    snakehead::Int f054{};
-    snakehead::Int f055{};
-    snakehead::Int f056{};
-    snakehead::Int f057{};
-    snakehead::Int f058{};
-    snakehead::Int f059{};
-    snakehead::Int f060{};
-    snakehead::Int f061{};
-    snakehead::Int f062{};
-    snakehead::Int f063{};
-    snakehead::Int f064{};
-    snakehead::Int f065{};
-    snakehead::Int f066{};
-    snakehead::Int f067{};
-    snakehead::Int f068{};
-    snakehead::Int f069{};
-    snakehead::Int f070{};
-    snakehead::Int f071{};
-    snakehead::Int f072{};
-    snakehead::Int f073{};
-    snakehead::Int f074{};
-    snakehead::Int f075{};
-    snakehead::Int f076{};
-    snakehead::Int f077{};
-    snakehead::Int f078{};
-    snakehead::Int f079{};
-    snakehead::Int f080{};
-    snakehead::Int f081{};
-    snakehead::Int f082{};
-    snakehead::Int f083{};
-    snakehead::Int f084{};
-    snakehead::Int f085{};
-    snakehead::Int f086{};
-    snakehead::Int f087{};
-    snakehead::Int f088{};
-    snakehead::Int f089{};
-    snakehead::Int f090{};
-    snakehead::Int f091{};
-    snakehead::Int f092{};
-    snakehead::Int f093{};
-    snakehead::Int f094{};
-    snakehead::Int f095{};
-    snakehead::Int f096{};
-    snakehead::Int f097{};
-    snakehead::Int f098{};
-    snakehead::Int f099{};
-    snakehead::Int f100{};
-    snakehead::Int f101{};
-    snakehead::Int f102{};
-    snakehead::Int f103{};
-    snakehead::Int f104{};
-    snakehead::Int f105{};
-    snakehead::Int f106{};
-    snakehead::Int f107{};
-    snakehead::Int f108{};
-    snakehead::Int f109{};
-    snakehead::Int f110{};
-    snakehead::Int f111{};
-    snakehead::Int f112{};
-    snakehead::Int f113{};
-    snakehead::Int f114{};
-    snakehead::Int f115{};
-    snakehead::Int f116{};
-    snakehead::Int f117{};
-    snakehead::Int f118{};
-    snakehead::Int f119{};
-    snakehead::Int f120{};
-    snakehead::Int f121{};
-    snakehead::Int f122{};
-    snakehead::Int f123{};
-    snakehead::Int f124{};
-    snakehead::Int f125{};
-    snakehead::Int f126{};
-    snakehead::Int f127{};
-    snakehead::Int f128{};
-    snakehead::Int f129{};
+struct Wide : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int f000{};
+    Int f001{};
+    Int f002{};
+    Int f003{};
+    Int f004{};
+    Int f005{};
+    Int f006{};
+    Int f007{};
+    Int f008{};
+    Int f009{};
+    Int f010{};
+    Int f011{};
+    Int f012{};
+    Int f013{};
+    Int f014{};
+    Int f015{};
+    Int f016{};
+    Int f017{};
+    Int f018{};
+    Int f019{};
+    Int f020{};
+    Int f021{};
+    Int f022{};
+    Int f023{};
+    Int f024{};
+    Int f025{};
+    Int f026{};
+    Int f027{};
+    Int f028{};
+    Int f029{};
+    Int f030{};
+    Int f031{};
+    Int f032{};
+    Int f033{};
+    Int f034{};
+    Int f035{};
+    Int f036{};
+    Int f037{};
+    Int f038{};
+    Int f039{};
+    Int f040{};
+    Int f041{};
+    Int f042{};
+    Int f043{};
+    Int f044{};
+    Int f045{};
+    Int f046{};
+    Int f047{};
+    Int f048{};
+    Int f049{};
+    Int f050{};
+    Int f051{};
+    Int f052{};
+    Int f053{};
+    Int f054{};
+    Int f055{};
+    Int f056{};
+    Int f057{};
+    Int f058{};
+    Int f059{};
+    Int f060{};
+    Int f061{};
+    Int f062{};
+    Int f063{};
+    Int f064{};
+    Int f065{};
+    Int f066{};
+    Int f067{};
+    Int f068{};
+    Int f069{};
+    Int f070{};
+    Int f071{};
+    Int f072{};
+    Int f073{};
+    Int f074{};
+    Int f075{};
+    Int f076{};
+    Int f077{};
+    Int f078{};
+    Int f079{};
+    Int f080{};
+    Int f081{};
+    Int f082{};
+    Int f083{};
+    Int f084{};
+    Int f085{};
+    Int f086{};
+    Int f087{};
+    Int f088{};
+    Int f089{};
+    Int f090{};
+    Int f091{};
+    Int f092{};
+    Int f093{};
+    Int f094{};
+    Int f095{};
+    Int f096{};
+    Int f097{};
+    Int f098{};
+    Int f099{};
+    Int f100{};
+    Int f101{};
+    Int f102{};
+    Int f103{};
+    Int f104{};
+    Int f105{};
+    Int f106{};
+    Int f107{};
+    Int f108{};
+    Int f109{};
+    Int f110{};
+    Int f111{};
+    Int f112{};
+    Int f113{};
+    Int f114{};
+    Int f115{};
+    Int f116{};
+    Int f117{};
+    Int f118{};
+    Int f119{};
+    Int f120{};
+    Int f121{};
+    Int f122{};
+    Int f123{};
+    Int f124{};
+    Int f125{};
+    Int f126{};
+    Int f127{};
+    Int f128{};
+    Int f129{};
     std::uint64_t fields_set_[3]{};   // a bit for each field that may be read before it is set
-    snakehead::SetBit f100_set_bit_() {
-             return {&fields_set_[1], this,
+    py::SetBit f100_set_bit_() { return {&fields_set_[1], this,
             static_cast<std::int32_t>(reinterpret_cast<const char*>(this->fields_order_.words) -
-            reinterpret_cast<const char*>(static_cast<const snakehead::Object*>(this))), 100, 36,
-            0}; }   // read through a Protocol (item 6)
-    snakehead::FieldOrder<131> fields_order_;   // the order of first assignments, for vars()
+            reinterpret_cast<const char*>(static_cast<const Object*>(this))), 100, 36, 0}; }  
+            // read through a Protocol (item 6)
+    py::FieldOrder<131> fields_order_;   // the order of first assignments, for vars()
 
     // L17: def __init__(self, k: int) -> None:
-    void init_(snakehead::Int k);
+    void init_(Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // Wide's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Wide_types_[] =
-        {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member Wide_members_[] =
-        {{0, snakehead::MemberKind::Field, 1166, &Wide_types_[0],
-        static_cast<std::uint32_t>(offsetof(Wide, f000) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        0, 0}, {5, snakehead::MemberKind::Field, 1166, &Wide_types_[1],
-        static_cast<std::uint32_t>(offsetof(Wide, f001) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        1, 1}, {10, snakehead::MemberKind::Field, 1166, &Wide_types_[2],
-        static_cast<std::uint32_t>(offsetof(Wide, f002) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        2, 2}, {15, snakehead::MemberKind::Field, 1166, &Wide_types_[3],
-        static_cast<std::uint32_t>(offsetof(Wide, f003) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        3, 3}, {20, snakehead::MemberKind::Field, 1166, &Wide_types_[4],
-        static_cast<std::uint32_t>(offsetof(Wide, f004) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        4, 4}, {25, snakehead::MemberKind::Field, 1166, &Wide_types_[5],
-        static_cast<std::uint32_t>(offsetof(Wide, f005) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        5, 5}, {30, snakehead::MemberKind::Field, 1166, &Wide_types_[6],
-        static_cast<std::uint32_t>(offsetof(Wide, f006) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        6, 6}, {35, snakehead::MemberKind::Field, 1166, &Wide_types_[7],
-        static_cast<std::uint32_t>(offsetof(Wide, f007) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        7, 7}, {40, snakehead::MemberKind::Field, 1166, &Wide_types_[8],
-        static_cast<std::uint32_t>(offsetof(Wide, f008) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        8, 8}, {45, snakehead::MemberKind::Field, 1166, &Wide_types_[9],
-        static_cast<std::uint32_t>(offsetof(Wide, f009) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        9, 9}, {50, snakehead::MemberKind::Field, 1166, &Wide_types_[10],
-        static_cast<std::uint32_t>(offsetof(Wide, f010) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        10, 10}, {55, snakehead::MemberKind::Field, 1166, &Wide_types_[11],
-        static_cast<std::uint32_t>(offsetof(Wide, f011) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        11, 11}, {60, snakehead::MemberKind::Field, 1166, &Wide_types_[12],
-        static_cast<std::uint32_t>(offsetof(Wide, f012) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        12, 12}, {65, snakehead::MemberKind::Field, 1166, &Wide_types_[13],
-        static_cast<std::uint32_t>(offsetof(Wide, f013) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        13, 13}, {70, snakehead::MemberKind::Field, 1166, &Wide_types_[14],
-        static_cast<std::uint32_t>(offsetof(Wide, f014) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        14, 14}, {75, snakehead::MemberKind::Field, 1166, &Wide_types_[15],
-        static_cast<std::uint32_t>(offsetof(Wide, f015) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        15, 15}, {80, snakehead::MemberKind::Field, 1166, &Wide_types_[16],
-        static_cast<std::uint32_t>(offsetof(Wide, f016) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        16, 16}, {85, snakehead::MemberKind::Field, 1166, &Wide_types_[17],
-        static_cast<std::uint32_t>(offsetof(Wide, f017) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        17, 17}, {90, snakehead::MemberKind::Field, 1166, &Wide_types_[18],
-        static_cast<std::uint32_t>(offsetof(Wide, f018) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        18, 18}, {95, snakehead::MemberKind::Field, 1166, &Wide_types_[19],
-        static_cast<std::uint32_t>(offsetof(Wide, f019) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        19, 19}, {100, snakehead::MemberKind::Field, 1166, &Wide_types_[20],
-        static_cast<std::uint32_t>(offsetof(Wide, f020) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        20, 20}, {105, snakehead::MemberKind::Field, 1166, &Wide_types_[21],
-        static_cast<std::uint32_t>(offsetof(Wide, f021) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        21, 21}, {110, snakehead::MemberKind::Field, 1166, &Wide_types_[22],
-        static_cast<std::uint32_t>(offsetof(Wide, f022) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        22, 22}, {115, snakehead::MemberKind::Field, 1166, &Wide_types_[23],
-        static_cast<std::uint32_t>(offsetof(Wide, f023) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        23, 23}, {120, snakehead::MemberKind::Field, 1166, &Wide_types_[24],
-        static_cast<std::uint32_t>(offsetof(Wide, f024) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        24, 24}, {125, snakehead::MemberKind::Field, 1166, &Wide_types_[25],
-        static_cast<std::uint32_t>(offsetof(Wide, f025) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        25, 25}, {130, snakehead::MemberKind::Field, 1166, &Wide_types_[26],
-        static_cast<std::uint32_t>(offsetof(Wide, f026) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        26, 26}, {135, snakehead::MemberKind::Field, 1166, &Wide_types_[27],
-        static_cast<std::uint32_t>(offsetof(Wide, f027) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        27, 27}, {140, snakehead::MemberKind::Field, 1166, &Wide_types_[28],
-        static_cast<std::uint32_t>(offsetof(Wide, f028) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        28, 28}, {145, snakehead::MemberKind::Field, 1166, &Wide_types_[29],
-        static_cast<std::uint32_t>(offsetof(Wide, f029) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        29, 29}, {150, snakehead::MemberKind::Field, 1166, &Wide_types_[30],
-        static_cast<std::uint32_t>(offsetof(Wide, f030) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        30, 30}, {155, snakehead::MemberKind::Field, 1166, &Wide_types_[31],
-        static_cast<std::uint32_t>(offsetof(Wide, f031) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        31, 31}, {160, snakehead::MemberKind::Field, 1166, &Wide_types_[32],
-        static_cast<std::uint32_t>(offsetof(Wide, f032) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        32, 32}, {165, snakehead::MemberKind::Field, 1166, &Wide_types_[33],
-        static_cast<std::uint32_t>(offsetof(Wide, f033) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        33, 33}, {170, snakehead::MemberKind::Field, 1166, &Wide_types_[34],
-        static_cast<std::uint32_t>(offsetof(Wide, f034) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        34, 34}, {175, snakehead::MemberKind::Field, 1166, &Wide_types_[35],
-        static_cast<std::uint32_t>(offsetof(Wide, f035) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        35, 35}, {180, snakehead::MemberKind::Field, 1166, &Wide_types_[36],
-        static_cast<std::uint32_t>(offsetof(Wide, f036) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        36, 36}, {185, snakehead::MemberKind::Field, 1166, &Wide_types_[37],
-        static_cast<std::uint32_t>(offsetof(Wide, f037) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        37, 37}, {190, snakehead::MemberKind::Field, 1166, &Wide_types_[38],
-        static_cast<std::uint32_t>(offsetof(Wide, f038) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        38, 38}, {195, snakehead::MemberKind::Field, 1166, &Wide_types_[39],
-        static_cast<std::uint32_t>(offsetof(Wide, f039) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        39, 39}, {200, snakehead::MemberKind::Field, 1166, &Wide_types_[40],
-        static_cast<std::uint32_t>(offsetof(Wide, f040) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        40, 40}, {205, snakehead::MemberKind::Field, 1166, &Wide_types_[41],
-        static_cast<std::uint32_t>(offsetof(Wide, f041) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        41, 41}, {210, snakehead::MemberKind::Field, 1166, &Wide_types_[42],
-        static_cast<std::uint32_t>(offsetof(Wide, f042) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        42, 42}, {215, snakehead::MemberKind::Field, 1166, &Wide_types_[43],
-        static_cast<std::uint32_t>(offsetof(Wide, f043) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        43, 43}, {220, snakehead::MemberKind::Field, 1166, &Wide_types_[44],
-        static_cast<std::uint32_t>(offsetof(Wide, f044) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        44, 44}, {225, snakehead::MemberKind::Field, 1166, &Wide_types_[45],
-        static_cast<std::uint32_t>(offsetof(Wide, f045) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        45, 45}, {230, snakehead::MemberKind::Field, 1166, &Wide_types_[46],
-        static_cast<std::uint32_t>(offsetof(Wide, f046) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        46, 46}, {235, snakehead::MemberKind::Field, 1166, &Wide_types_[47],
-        static_cast<std::uint32_t>(offsetof(Wide, f047) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        47, 47}, {240, snakehead::MemberKind::Field, 1166, &Wide_types_[48],
-        static_cast<std::uint32_t>(offsetof(Wide, f048) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        48, 48}, {245, snakehead::MemberKind::Field, 1166, &Wide_types_[49],
-        static_cast<std::uint32_t>(offsetof(Wide, f049) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        49, 49}, {250, snakehead::MemberKind::Field, 1166, &Wide_types_[50],
-        static_cast<std::uint32_t>(offsetof(Wide, f050) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        50, 50}, {255, snakehead::MemberKind::Field, 1166, &Wide_types_[51],
-        static_cast<std::uint32_t>(offsetof(Wide, f051) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        51, 51}, {260, snakehead::MemberKind::Field, 1166, &Wide_types_[52],
-        static_cast<std::uint32_t>(offsetof(Wide, f052) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        52, 52}, {265, snakehead::MemberKind::Field, 1166, &Wide_types_[53],
-        static_cast<std::uint32_t>(offsetof(Wide, f053) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        53, 53}, {270, snakehead::MemberKind::Field, 1166, &Wide_types_[54],
-        static_cast<std::uint32_t>(offsetof(Wide, f054) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        54, 54}, {275, snakehead::MemberKind::Field, 1166, &Wide_types_[55],
-        static_cast<std::uint32_t>(offsetof(Wide, f055) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        55, 55}, {280, snakehead::MemberKind::Field, 1166, &Wide_types_[56],
-        static_cast<std::uint32_t>(offsetof(Wide, f056) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        56, 56}, {285, snakehead::MemberKind::Field, 1166, &Wide_types_[57],
-        static_cast<std::uint32_t>(offsetof(Wide, f057) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        57, 57}, {290, snakehead::MemberKind::Field, 1166, &Wide_types_[58],
-        static_cast<std::uint32_t>(offsetof(Wide, f058) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        58, 58}, {295, snakehead::MemberKind::Field, 1166, &Wide_types_[59],
-        static_cast<std::uint32_t>(offsetof(Wide, f059) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        59, 59}, {300, snakehead::MemberKind::Field, 1166, &Wide_types_[60],
-        static_cast<std::uint32_t>(offsetof(Wide, f060) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        60, 60}, {305, snakehead::MemberKind::Field, 1166, &Wide_types_[61],
-        static_cast<std::uint32_t>(offsetof(Wide, f061) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        61, 61}, {310, snakehead::MemberKind::Field, 1166, &Wide_types_[62],
-        static_cast<std::uint32_t>(offsetof(Wide, f062) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        62, 62}, {315, snakehead::MemberKind::Field, 1166, &Wide_types_[63],
-        static_cast<std::uint32_t>(offsetof(Wide, f063) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide>),
-        63, 63}, {320, snakehead::MemberKind::Field, 1166, &Wide_types_[64],
-        static_cast<std::uint32_t>(offsetof(Wide, f064) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 0, 64}, {325, snakehead::MemberKind::Field, 1166, &Wide_types_[65],
-        static_cast<std::uint32_t>(offsetof(Wide, f065) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 1, 65}, {330, snakehead::MemberKind::Field, 1166, &Wide_types_[66],
-        static_cast<std::uint32_t>(offsetof(Wide, f066) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 2, 66}, {335, snakehead::MemberKind::Field, 1166, &Wide_types_[67],
-        static_cast<std::uint32_t>(offsetof(Wide, f067) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 3, 67}, {340, snakehead::MemberKind::Field, 1166, &Wide_types_[68],
-        static_cast<std::uint32_t>(offsetof(Wide, f068) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 4, 68}, {345, snakehead::MemberKind::Field, 1166, &Wide_types_[69],
-        static_cast<std::uint32_t>(offsetof(Wide, f069) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 5, 69}, {350, snakehead::MemberKind::Field, 1166, &Wide_types_[70],
-        static_cast<std::uint32_t>(offsetof(Wide, f070) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 6, 70}, {355, snakehead::MemberKind::Field, 1166, &Wide_types_[71],
-        static_cast<std::uint32_t>(offsetof(Wide, f071) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 7, 71}, {360, snakehead::MemberKind::Field, 1166, &Wide_types_[72],
-        static_cast<std::uint32_t>(offsetof(Wide, f072) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 8, 72}, {365, snakehead::MemberKind::Field, 1166, &Wide_types_[73],
-        static_cast<std::uint32_t>(offsetof(Wide, f073) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 9, 73}, {370, snakehead::MemberKind::Field, 1166, &Wide_types_[74],
-        static_cast<std::uint32_t>(offsetof(Wide, f074) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 10, 74}, {375, snakehead::MemberKind::Field, 1166, &Wide_types_[75],
-        static_cast<std::uint32_t>(offsetof(Wide, f075) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 11, 75}, {380, snakehead::MemberKind::Field, 1166, &Wide_types_[76],
-        static_cast<std::uint32_t>(offsetof(Wide, f076) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 12, 76}, {385, snakehead::MemberKind::Field, 1166, &Wide_types_[77],
-        static_cast<std::uint32_t>(offsetof(Wide, f077) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 13, 77}, {390, snakehead::MemberKind::Field, 1166, &Wide_types_[78],
-        static_cast<std::uint32_t>(offsetof(Wide, f078) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 14, 78}, {395, snakehead::MemberKind::Field, 1166, &Wide_types_[79],
-        static_cast<std::uint32_t>(offsetof(Wide, f079) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 15, 79}, {400, snakehead::MemberKind::Field, 1166, &Wide_types_[80],
-        static_cast<std::uint32_t>(offsetof(Wide, f080) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 16, 80}, {405, snakehead::MemberKind::Field, 1166, &Wide_types_[81],
-        static_cast<std::uint32_t>(offsetof(Wide, f081) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 17, 81}, {410, snakehead::MemberKind::Field, 1166, &Wide_types_[82],
-        static_cast<std::uint32_t>(offsetof(Wide, f082) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 18, 82}, {415, snakehead::MemberKind::Field, 1166, &Wide_types_[83],
-        static_cast<std::uint32_t>(offsetof(Wide, f083) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 19, 83}, {420, snakehead::MemberKind::Field, 1166, &Wide_types_[84],
-        static_cast<std::uint32_t>(offsetof(Wide, f084) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 20, 84}, {425, snakehead::MemberKind::Field, 1166, &Wide_types_[85],
-        static_cast<std::uint32_t>(offsetof(Wide, f085) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 21, 85}, {430, snakehead::MemberKind::Field, 1166, &Wide_types_[86],
-        static_cast<std::uint32_t>(offsetof(Wide, f086) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 22, 86}, {435, snakehead::MemberKind::Field, 1166, &Wide_types_[87],
-        static_cast<std::uint32_t>(offsetof(Wide, f087) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 23, 87}, {440, snakehead::MemberKind::Field, 1166, &Wide_types_[88],
-        static_cast<std::uint32_t>(offsetof(Wide, f088) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 24, 88}, {445, snakehead::MemberKind::Field, 1166, &Wide_types_[89],
-        static_cast<std::uint32_t>(offsetof(Wide, f089) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 25, 89}, {450, snakehead::MemberKind::Field, 1166, &Wide_types_[90],
-        static_cast<std::uint32_t>(offsetof(Wide, f090) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 26, 90}, {455, snakehead::MemberKind::Field, 1166, &Wide_types_[91],
-        static_cast<std::uint32_t>(offsetof(Wide, f091) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 27, 91}, {460, snakehead::MemberKind::Field, 1166, &Wide_types_[92],
-        static_cast<std::uint32_t>(offsetof(Wide, f092) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 28, 92}, {465, snakehead::MemberKind::Field, 1166, &Wide_types_[93],
-        static_cast<std::uint32_t>(offsetof(Wide, f093) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 29, 93}, {470, snakehead::MemberKind::Field, 1166, &Wide_types_[94],
-        static_cast<std::uint32_t>(offsetof(Wide, f094) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 30, 94}, {475, snakehead::MemberKind::Field, 1166, &Wide_types_[95],
-        static_cast<std::uint32_t>(offsetof(Wide, f095) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 31, 95}, {480, snakehead::MemberKind::Field, 1166, &Wide_types_[96],
-        static_cast<std::uint32_t>(offsetof(Wide, f096) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 32, 96}, {485, snakehead::MemberKind::Field, 1166, &Wide_types_[97],
-        static_cast<std::uint32_t>(offsetof(Wide, f097) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 33, 97}, {490, snakehead::MemberKind::Field, 1166, &Wide_types_[98],
-        static_cast<std::uint32_t>(offsetof(Wide, f098) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 34, 98}, {495, snakehead::MemberKind::Field, 1166, &Wide_types_[99],
-        static_cast<std::uint32_t>(offsetof(Wide, f099) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 35, 99}, {500, snakehead::MemberKind::Field, 1166, &Wide_types_[100],
-        static_cast<std::uint32_t>(offsetof(Wide, f100) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 36, 100}, {505, snakehead::MemberKind::Field, 1166, &Wide_types_[101],
-        static_cast<std::uint32_t>(offsetof(Wide, f101) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 37, 101}, {510, snakehead::MemberKind::Field, 1166, &Wide_types_[102],
-        static_cast<std::uint32_t>(offsetof(Wide, f102) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 38, 102}, {515, snakehead::MemberKind::Field, 1166, &Wide_types_[103],
-        static_cast<std::uint32_t>(offsetof(Wide, f103) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 39, 103}, {520, snakehead::MemberKind::Field, 1166, &Wide_types_[104],
-        static_cast<std::uint32_t>(offsetof(Wide, f104) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 40, 104}, {525, snakehead::MemberKind::Field, 1166, &Wide_types_[105],
-        static_cast<std::uint32_t>(offsetof(Wide, f105) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 41, 105}, {530, snakehead::MemberKind::Field, 1166, &Wide_types_[106],
-        static_cast<std::uint32_t>(offsetof(Wide, f106) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 42, 106}, {535, snakehead::MemberKind::Field, 1166, &Wide_types_[107],
-        static_cast<std::uint32_t>(offsetof(Wide, f107) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 43, 107}, {540, snakehead::MemberKind::Field, 1166, &Wide_types_[108],
-        static_cast<std::uint32_t>(offsetof(Wide, f108) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 44, 108}, {545, snakehead::MemberKind::Field, 1166, &Wide_types_[109],
-        static_cast<std::uint32_t>(offsetof(Wide, f109) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 45, 109}, {550, snakehead::MemberKind::Field, 1166, &Wide_types_[110],
-        static_cast<std::uint32_t>(offsetof(Wide, f110) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 46, 110}, {555, snakehead::MemberKind::Field, 1166, &Wide_types_[111],
-        static_cast<std::uint32_t>(offsetof(Wide, f111) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 47, 111}, {560, snakehead::MemberKind::Field, 1166, &Wide_types_[112],
-        static_cast<std::uint32_t>(offsetof(Wide, f112) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 48, 112}, {565, snakehead::MemberKind::Field, 1166, &Wide_types_[113],
-        static_cast<std::uint32_t>(offsetof(Wide, f113) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 49, 113}, {570, snakehead::MemberKind::Field, 1166, &Wide_types_[114],
-        static_cast<std::uint32_t>(offsetof(Wide, f114) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 50, 114}, {575, snakehead::MemberKind::Field, 1166, &Wide_types_[115],
-        static_cast<std::uint32_t>(offsetof(Wide, f115) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 51, 115}, {580, snakehead::MemberKind::Field, 1166, &Wide_types_[116],
-        static_cast<std::uint32_t>(offsetof(Wide, f116) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 52, 116}, {585, snakehead::MemberKind::Field, 1166, &Wide_types_[117],
-        static_cast<std::uint32_t>(offsetof(Wide, f117) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 53, 117}, {590, snakehead::MemberKind::Field, 1166, &Wide_types_[118],
-        static_cast<std::uint32_t>(offsetof(Wide, f118) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 54, 118}, {595, snakehead::MemberKind::Field, 1166, &Wide_types_[119],
-        static_cast<std::uint32_t>(offsetof(Wide, f119) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 55, 119}, {600, snakehead::MemberKind::Field, 1166, &Wide_types_[120],
-        static_cast<std::uint32_t>(offsetof(Wide, f120) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 56, 120}, {605, snakehead::MemberKind::Field, 1166, &Wide_types_[121],
-        static_cast<std::uint32_t>(offsetof(Wide, f121) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 57, 121}, {610, snakehead::MemberKind::Field, 1166, &Wide_types_[122],
-        static_cast<std::uint32_t>(offsetof(Wide, f122) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 58, 122}, {615, snakehead::MemberKind::Field, 1166, &Wide_types_[123],
-        static_cast<std::uint32_t>(offsetof(Wide, f123) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 59, 123}, {620, snakehead::MemberKind::Field, 1166, &Wide_types_[124],
-        static_cast<std::uint32_t>(offsetof(Wide, f124) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 60, 124}, {625, snakehead::MemberKind::Field, 1166, &Wide_types_[125],
-        static_cast<std::uint32_t>(offsetof(Wide, f125) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 61, 125}, {630, snakehead::MemberKind::Field, 1166, &Wide_types_[126],
-        static_cast<std::uint32_t>(offsetof(Wide, f126) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 62, 126}, {635, snakehead::MemberKind::Field, 1166, &Wide_types_[127],
-        static_cast<std::uint32_t>(offsetof(Wide, f127) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        8), 63, 127}, {640, snakehead::MemberKind::Field, 1166, &Wide_types_[128],
-        static_cast<std::uint32_t>(offsetof(Wide, f128) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        16), 0, 128}, {645, snakehead::MemberKind::Field, 1166, &Wide_types_[129],
-        static_cast<std::uint32_t>(offsetof(Wide, f129) - snakehead::object_offset_of<Wide>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - snakehead::object_offset_of<Wide> +
-        16), 1, 129}};
+inline constexpr py::FieldType Wide_types_[] =
+        {{py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member Wide_members_[] =
+        {{0, py::MemberKind::Field, 1166, &Wide_types_[0],
+        static_cast<std::uint32_t>(offsetof(Wide, f000) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 0, 0},
+        {5, py::MemberKind::Field, 1166, &Wide_types_[1],
+        static_cast<std::uint32_t>(offsetof(Wide, f001) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 1, 1},
+        {10, py::MemberKind::Field, 1166, &Wide_types_[2],
+        static_cast<std::uint32_t>(offsetof(Wide, f002) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 2, 2},
+        {15, py::MemberKind::Field, 1166, &Wide_types_[3],
+        static_cast<std::uint32_t>(offsetof(Wide, f003) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 3, 3},
+        {20, py::MemberKind::Field, 1166, &Wide_types_[4],
+        static_cast<std::uint32_t>(offsetof(Wide, f004) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 4, 4},
+        {25, py::MemberKind::Field, 1166, &Wide_types_[5],
+        static_cast<std::uint32_t>(offsetof(Wide, f005) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 5, 5},
+        {30, py::MemberKind::Field, 1166, &Wide_types_[6],
+        static_cast<std::uint32_t>(offsetof(Wide, f006) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 6, 6},
+        {35, py::MemberKind::Field, 1166, &Wide_types_[7],
+        static_cast<std::uint32_t>(offsetof(Wide, f007) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 7, 7},
+        {40, py::MemberKind::Field, 1166, &Wide_types_[8],
+        static_cast<std::uint32_t>(offsetof(Wide, f008) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 8, 8},
+        {45, py::MemberKind::Field, 1166, &Wide_types_[9],
+        static_cast<std::uint32_t>(offsetof(Wide, f009) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 9, 9},
+        {50, py::MemberKind::Field, 1166, &Wide_types_[10],
+        static_cast<std::uint32_t>(offsetof(Wide, f010) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 10,
+        10}, {55, py::MemberKind::Field, 1166, &Wide_types_[11],
+        static_cast<std::uint32_t>(offsetof(Wide, f011) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 11,
+        11}, {60, py::MemberKind::Field, 1166, &Wide_types_[12],
+        static_cast<std::uint32_t>(offsetof(Wide, f012) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 12,
+        12}, {65, py::MemberKind::Field, 1166, &Wide_types_[13],
+        static_cast<std::uint32_t>(offsetof(Wide, f013) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 13,
+        13}, {70, py::MemberKind::Field, 1166, &Wide_types_[14],
+        static_cast<std::uint32_t>(offsetof(Wide, f014) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 14,
+        14}, {75, py::MemberKind::Field, 1166, &Wide_types_[15],
+        static_cast<std::uint32_t>(offsetof(Wide, f015) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 15,
+        15}, {80, py::MemberKind::Field, 1166, &Wide_types_[16],
+        static_cast<std::uint32_t>(offsetof(Wide, f016) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 16,
+        16}, {85, py::MemberKind::Field, 1166, &Wide_types_[17],
+        static_cast<std::uint32_t>(offsetof(Wide, f017) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 17,
+        17}, {90, py::MemberKind::Field, 1166, &Wide_types_[18],
+        static_cast<std::uint32_t>(offsetof(Wide, f018) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 18,
+        18}, {95, py::MemberKind::Field, 1166, &Wide_types_[19],
+        static_cast<std::uint32_t>(offsetof(Wide, f019) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 19,
+        19}, {100, py::MemberKind::Field, 1166, &Wide_types_[20],
+        static_cast<std::uint32_t>(offsetof(Wide, f020) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 20,
+        20}, {105, py::MemberKind::Field, 1166, &Wide_types_[21],
+        static_cast<std::uint32_t>(offsetof(Wide, f021) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 21,
+        21}, {110, py::MemberKind::Field, 1166, &Wide_types_[22],
+        static_cast<std::uint32_t>(offsetof(Wide, f022) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 22,
+        22}, {115, py::MemberKind::Field, 1166, &Wide_types_[23],
+        static_cast<std::uint32_t>(offsetof(Wide, f023) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 23,
+        23}, {120, py::MemberKind::Field, 1166, &Wide_types_[24],
+        static_cast<std::uint32_t>(offsetof(Wide, f024) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 24,
+        24}, {125, py::MemberKind::Field, 1166, &Wide_types_[25],
+        static_cast<std::uint32_t>(offsetof(Wide, f025) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 25,
+        25}, {130, py::MemberKind::Field, 1166, &Wide_types_[26],
+        static_cast<std::uint32_t>(offsetof(Wide, f026) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 26,
+        26}, {135, py::MemberKind::Field, 1166, &Wide_types_[27],
+        static_cast<std::uint32_t>(offsetof(Wide, f027) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 27,
+        27}, {140, py::MemberKind::Field, 1166, &Wide_types_[28],
+        static_cast<std::uint32_t>(offsetof(Wide, f028) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 28,
+        28}, {145, py::MemberKind::Field, 1166, &Wide_types_[29],
+        static_cast<std::uint32_t>(offsetof(Wide, f029) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 29,
+        29}, {150, py::MemberKind::Field, 1166, &Wide_types_[30],
+        static_cast<std::uint32_t>(offsetof(Wide, f030) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 30,
+        30}, {155, py::MemberKind::Field, 1166, &Wide_types_[31],
+        static_cast<std::uint32_t>(offsetof(Wide, f031) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 31,
+        31}, {160, py::MemberKind::Field, 1166, &Wide_types_[32],
+        static_cast<std::uint32_t>(offsetof(Wide, f032) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 32,
+        32}, {165, py::MemberKind::Field, 1166, &Wide_types_[33],
+        static_cast<std::uint32_t>(offsetof(Wide, f033) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 33,
+        33}, {170, py::MemberKind::Field, 1166, &Wide_types_[34],
+        static_cast<std::uint32_t>(offsetof(Wide, f034) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 34,
+        34}, {175, py::MemberKind::Field, 1166, &Wide_types_[35],
+        static_cast<std::uint32_t>(offsetof(Wide, f035) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 35,
+        35}, {180, py::MemberKind::Field, 1166, &Wide_types_[36],
+        static_cast<std::uint32_t>(offsetof(Wide, f036) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 36,
+        36}, {185, py::MemberKind::Field, 1166, &Wide_types_[37],
+        static_cast<std::uint32_t>(offsetof(Wide, f037) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 37,
+        37}, {190, py::MemberKind::Field, 1166, &Wide_types_[38],
+        static_cast<std::uint32_t>(offsetof(Wide, f038) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 38,
+        38}, {195, py::MemberKind::Field, 1166, &Wide_types_[39],
+        static_cast<std::uint32_t>(offsetof(Wide, f039) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 39,
+        39}, {200, py::MemberKind::Field, 1166, &Wide_types_[40],
+        static_cast<std::uint32_t>(offsetof(Wide, f040) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 40,
+        40}, {205, py::MemberKind::Field, 1166, &Wide_types_[41],
+        static_cast<std::uint32_t>(offsetof(Wide, f041) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 41,
+        41}, {210, py::MemberKind::Field, 1166, &Wide_types_[42],
+        static_cast<std::uint32_t>(offsetof(Wide, f042) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 42,
+        42}, {215, py::MemberKind::Field, 1166, &Wide_types_[43],
+        static_cast<std::uint32_t>(offsetof(Wide, f043) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 43,
+        43}, {220, py::MemberKind::Field, 1166, &Wide_types_[44],
+        static_cast<std::uint32_t>(offsetof(Wide, f044) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 44,
+        44}, {225, py::MemberKind::Field, 1166, &Wide_types_[45],
+        static_cast<std::uint32_t>(offsetof(Wide, f045) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 45,
+        45}, {230, py::MemberKind::Field, 1166, &Wide_types_[46],
+        static_cast<std::uint32_t>(offsetof(Wide, f046) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 46,
+        46}, {235, py::MemberKind::Field, 1166, &Wide_types_[47],
+        static_cast<std::uint32_t>(offsetof(Wide, f047) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 47,
+        47}, {240, py::MemberKind::Field, 1166, &Wide_types_[48],
+        static_cast<std::uint32_t>(offsetof(Wide, f048) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 48,
+        48}, {245, py::MemberKind::Field, 1166, &Wide_types_[49],
+        static_cast<std::uint32_t>(offsetof(Wide, f049) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 49,
+        49}, {250, py::MemberKind::Field, 1166, &Wide_types_[50],
+        static_cast<std::uint32_t>(offsetof(Wide, f050) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 50,
+        50}, {255, py::MemberKind::Field, 1166, &Wide_types_[51],
+        static_cast<std::uint32_t>(offsetof(Wide, f051) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 51,
+        51}, {260, py::MemberKind::Field, 1166, &Wide_types_[52],
+        static_cast<std::uint32_t>(offsetof(Wide, f052) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 52,
+        52}, {265, py::MemberKind::Field, 1166, &Wide_types_[53],
+        static_cast<std::uint32_t>(offsetof(Wide, f053) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 53,
+        53}, {270, py::MemberKind::Field, 1166, &Wide_types_[54],
+        static_cast<std::uint32_t>(offsetof(Wide, f054) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 54,
+        54}, {275, py::MemberKind::Field, 1166, &Wide_types_[55],
+        static_cast<std::uint32_t>(offsetof(Wide, f055) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 55,
+        55}, {280, py::MemberKind::Field, 1166, &Wide_types_[56],
+        static_cast<std::uint32_t>(offsetof(Wide, f056) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 56,
+        56}, {285, py::MemberKind::Field, 1166, &Wide_types_[57],
+        static_cast<std::uint32_t>(offsetof(Wide, f057) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 57,
+        57}, {290, py::MemberKind::Field, 1166, &Wide_types_[58],
+        static_cast<std::uint32_t>(offsetof(Wide, f058) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 58,
+        58}, {295, py::MemberKind::Field, 1166, &Wide_types_[59],
+        static_cast<std::uint32_t>(offsetof(Wide, f059) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 59,
+        59}, {300, py::MemberKind::Field, 1166, &Wide_types_[60],
+        static_cast<std::uint32_t>(offsetof(Wide, f060) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 60,
+        60}, {305, py::MemberKind::Field, 1166, &Wide_types_[61],
+        static_cast<std::uint32_t>(offsetof(Wide, f061) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 61,
+        61}, {310, py::MemberKind::Field, 1166, &Wide_types_[62],
+        static_cast<std::uint32_t>(offsetof(Wide, f062) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 62,
+        62}, {315, py::MemberKind::Field, 1166, &Wide_types_[63],
+        static_cast<std::uint32_t>(offsetof(Wide, f063) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide>), 63,
+        63}, {320, py::MemberKind::Field, 1166, &Wide_types_[64],
+        static_cast<std::uint32_t>(offsetof(Wide, f064) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8), 0,
+        64}, {325, py::MemberKind::Field, 1166, &Wide_types_[65],
+        static_cast<std::uint32_t>(offsetof(Wide, f065) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8), 1,
+        65}, {330, py::MemberKind::Field, 1166, &Wide_types_[66],
+        static_cast<std::uint32_t>(offsetof(Wide, f066) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8), 2,
+        66}, {335, py::MemberKind::Field, 1166, &Wide_types_[67],
+        static_cast<std::uint32_t>(offsetof(Wide, f067) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8), 3,
+        67}, {340, py::MemberKind::Field, 1166, &Wide_types_[68],
+        static_cast<std::uint32_t>(offsetof(Wide, f068) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8), 4,
+        68}, {345, py::MemberKind::Field, 1166, &Wide_types_[69],
+        static_cast<std::uint32_t>(offsetof(Wide, f069) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8), 5,
+        69}, {350, py::MemberKind::Field, 1166, &Wide_types_[70],
+        static_cast<std::uint32_t>(offsetof(Wide, f070) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8), 6,
+        70}, {355, py::MemberKind::Field, 1166, &Wide_types_[71],
+        static_cast<std::uint32_t>(offsetof(Wide, f071) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8), 7,
+        71}, {360, py::MemberKind::Field, 1166, &Wide_types_[72],
+        static_cast<std::uint32_t>(offsetof(Wide, f072) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8), 8,
+        72}, {365, py::MemberKind::Field, 1166, &Wide_types_[73],
+        static_cast<std::uint32_t>(offsetof(Wide, f073) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8), 9,
+        73}, {370, py::MemberKind::Field, 1166, &Wide_types_[74],
+        static_cast<std::uint32_t>(offsetof(Wide, f074) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        10, 74}, {375, py::MemberKind::Field, 1166, &Wide_types_[75],
+        static_cast<std::uint32_t>(offsetof(Wide, f075) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        11, 75}, {380, py::MemberKind::Field, 1166, &Wide_types_[76],
+        static_cast<std::uint32_t>(offsetof(Wide, f076) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        12, 76}, {385, py::MemberKind::Field, 1166, &Wide_types_[77],
+        static_cast<std::uint32_t>(offsetof(Wide, f077) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        13, 77}, {390, py::MemberKind::Field, 1166, &Wide_types_[78],
+        static_cast<std::uint32_t>(offsetof(Wide, f078) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        14, 78}, {395, py::MemberKind::Field, 1166, &Wide_types_[79],
+        static_cast<std::uint32_t>(offsetof(Wide, f079) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        15, 79}, {400, py::MemberKind::Field, 1166, &Wide_types_[80],
+        static_cast<std::uint32_t>(offsetof(Wide, f080) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        16, 80}, {405, py::MemberKind::Field, 1166, &Wide_types_[81],
+        static_cast<std::uint32_t>(offsetof(Wide, f081) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        17, 81}, {410, py::MemberKind::Field, 1166, &Wide_types_[82],
+        static_cast<std::uint32_t>(offsetof(Wide, f082) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        18, 82}, {415, py::MemberKind::Field, 1166, &Wide_types_[83],
+        static_cast<std::uint32_t>(offsetof(Wide, f083) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        19, 83}, {420, py::MemberKind::Field, 1166, &Wide_types_[84],
+        static_cast<std::uint32_t>(offsetof(Wide, f084) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        20, 84}, {425, py::MemberKind::Field, 1166, &Wide_types_[85],
+        static_cast<std::uint32_t>(offsetof(Wide, f085) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        21, 85}, {430, py::MemberKind::Field, 1166, &Wide_types_[86],
+        static_cast<std::uint32_t>(offsetof(Wide, f086) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        22, 86}, {435, py::MemberKind::Field, 1166, &Wide_types_[87],
+        static_cast<std::uint32_t>(offsetof(Wide, f087) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        23, 87}, {440, py::MemberKind::Field, 1166, &Wide_types_[88],
+        static_cast<std::uint32_t>(offsetof(Wide, f088) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        24, 88}, {445, py::MemberKind::Field, 1166, &Wide_types_[89],
+        static_cast<std::uint32_t>(offsetof(Wide, f089) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        25, 89}, {450, py::MemberKind::Field, 1166, &Wide_types_[90],
+        static_cast<std::uint32_t>(offsetof(Wide, f090) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        26, 90}, {455, py::MemberKind::Field, 1166, &Wide_types_[91],
+        static_cast<std::uint32_t>(offsetof(Wide, f091) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        27, 91}, {460, py::MemberKind::Field, 1166, &Wide_types_[92],
+        static_cast<std::uint32_t>(offsetof(Wide, f092) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        28, 92}, {465, py::MemberKind::Field, 1166, &Wide_types_[93],
+        static_cast<std::uint32_t>(offsetof(Wide, f093) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        29, 93}, {470, py::MemberKind::Field, 1166, &Wide_types_[94],
+        static_cast<std::uint32_t>(offsetof(Wide, f094) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        30, 94}, {475, py::MemberKind::Field, 1166, &Wide_types_[95],
+        static_cast<std::uint32_t>(offsetof(Wide, f095) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        31, 95}, {480, py::MemberKind::Field, 1166, &Wide_types_[96],
+        static_cast<std::uint32_t>(offsetof(Wide, f096) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        32, 96}, {485, py::MemberKind::Field, 1166, &Wide_types_[97],
+        static_cast<std::uint32_t>(offsetof(Wide, f097) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        33, 97}, {490, py::MemberKind::Field, 1166, &Wide_types_[98],
+        static_cast<std::uint32_t>(offsetof(Wide, f098) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        34, 98}, {495, py::MemberKind::Field, 1166, &Wide_types_[99],
+        static_cast<std::uint32_t>(offsetof(Wide, f099) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        35, 99}, {500, py::MemberKind::Field, 1166, &Wide_types_[100],
+        static_cast<std::uint32_t>(offsetof(Wide, f100) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        36, 100}, {505, py::MemberKind::Field, 1166, &Wide_types_[101],
+        static_cast<std::uint32_t>(offsetof(Wide, f101) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        37, 101}, {510, py::MemberKind::Field, 1166, &Wide_types_[102],
+        static_cast<std::uint32_t>(offsetof(Wide, f102) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        38, 102}, {515, py::MemberKind::Field, 1166, &Wide_types_[103],
+        static_cast<std::uint32_t>(offsetof(Wide, f103) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        39, 103}, {520, py::MemberKind::Field, 1166, &Wide_types_[104],
+        static_cast<std::uint32_t>(offsetof(Wide, f104) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        40, 104}, {525, py::MemberKind::Field, 1166, &Wide_types_[105],
+        static_cast<std::uint32_t>(offsetof(Wide, f105) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        41, 105}, {530, py::MemberKind::Field, 1166, &Wide_types_[106],
+        static_cast<std::uint32_t>(offsetof(Wide, f106) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        42, 106}, {535, py::MemberKind::Field, 1166, &Wide_types_[107],
+        static_cast<std::uint32_t>(offsetof(Wide, f107) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        43, 107}, {540, py::MemberKind::Field, 1166, &Wide_types_[108],
+        static_cast<std::uint32_t>(offsetof(Wide, f108) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        44, 108}, {545, py::MemberKind::Field, 1166, &Wide_types_[109],
+        static_cast<std::uint32_t>(offsetof(Wide, f109) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        45, 109}, {550, py::MemberKind::Field, 1166, &Wide_types_[110],
+        static_cast<std::uint32_t>(offsetof(Wide, f110) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        46, 110}, {555, py::MemberKind::Field, 1166, &Wide_types_[111],
+        static_cast<std::uint32_t>(offsetof(Wide, f111) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        47, 111}, {560, py::MemberKind::Field, 1166, &Wide_types_[112],
+        static_cast<std::uint32_t>(offsetof(Wide, f112) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        48, 112}, {565, py::MemberKind::Field, 1166, &Wide_types_[113],
+        static_cast<std::uint32_t>(offsetof(Wide, f113) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        49, 113}, {570, py::MemberKind::Field, 1166, &Wide_types_[114],
+        static_cast<std::uint32_t>(offsetof(Wide, f114) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        50, 114}, {575, py::MemberKind::Field, 1166, &Wide_types_[115],
+        static_cast<std::uint32_t>(offsetof(Wide, f115) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        51, 115}, {580, py::MemberKind::Field, 1166, &Wide_types_[116],
+        static_cast<std::uint32_t>(offsetof(Wide, f116) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        52, 116}, {585, py::MemberKind::Field, 1166, &Wide_types_[117],
+        static_cast<std::uint32_t>(offsetof(Wide, f117) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        53, 117}, {590, py::MemberKind::Field, 1166, &Wide_types_[118],
+        static_cast<std::uint32_t>(offsetof(Wide, f118) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        54, 118}, {595, py::MemberKind::Field, 1166, &Wide_types_[119],
+        static_cast<std::uint32_t>(offsetof(Wide, f119) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        55, 119}, {600, py::MemberKind::Field, 1166, &Wide_types_[120],
+        static_cast<std::uint32_t>(offsetof(Wide, f120) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        56, 120}, {605, py::MemberKind::Field, 1166, &Wide_types_[121],
+        static_cast<std::uint32_t>(offsetof(Wide, f121) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        57, 121}, {610, py::MemberKind::Field, 1166, &Wide_types_[122],
+        static_cast<std::uint32_t>(offsetof(Wide, f122) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        58, 122}, {615, py::MemberKind::Field, 1166, &Wide_types_[123],
+        static_cast<std::uint32_t>(offsetof(Wide, f123) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        59, 123}, {620, py::MemberKind::Field, 1166, &Wide_types_[124],
+        static_cast<std::uint32_t>(offsetof(Wide, f124) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        60, 124}, {625, py::MemberKind::Field, 1166, &Wide_types_[125],
+        static_cast<std::uint32_t>(offsetof(Wide, f125) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        61, 125}, {630, py::MemberKind::Field, 1166, &Wide_types_[126],
+        static_cast<std::uint32_t>(offsetof(Wide, f126) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        62, 126}, {635, py::MemberKind::Field, 1166, &Wide_types_[127],
+        static_cast<std::uint32_t>(offsetof(Wide, f127) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 8),
+        63, 127}, {640, py::MemberKind::Field, 1166, &Wide_types_[128],
+        static_cast<std::uint32_t>(offsetof(Wide, f128) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 16),
+        0, 128}, {645, py::MemberKind::Field, 1166, &Wide_types_[129],
+        static_cast<std::uint32_t>(offsetof(Wide, f129) - py::object_offset_of<Wide>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Wide, fields_set_) - py::object_offset_of<Wide> + 16),
+        1, 129}};
 inline constexpr std::uint16_t Wide_by_name_[] =
         {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
         25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
@@ -911,7 +917,7 @@ inline constexpr std::uint16_t Wide_by_name_[] =
         71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93,
         94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112,
         113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129};
-inline constexpr snakehead::MemberRef Wide_vars_[] =
+inline constexpr py::MemberRef Wide_vars_[] =
         {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {0, 6}, {0, 7}, {0, 8}, {0, 9}, {0, 10},
         {0, 11}, {0, 12}, {0, 13}, {0, 14}, {0, 15}, {0, 16}, {0, 17}, {0, 18}, {0, 19}, {0, 20},
         {0, 21}, {0, 22}, {0, 23}, {0, 24}, {0, 25}, {0, 26}, {0, 27}, {0, 28}, {0, 29}, {0, 30},
@@ -926,38 +932,36 @@ inline constexpr snakehead::MemberRef Wide_vars_[] =
         {0, 110}, {0, 111}, {0, 112}, {0, 113}, {0, 114}, {0, 115}, {0, 116}, {0, 117}, {0, 118},
         {0, 119}, {0, 120}, {0, 121}, {0, 122}, {0, 123}, {0, 124}, {0, 125}, {0, 126}, {0, 127},
         {0, 128}, {0, 129}};
-inline constexpr snakehead::TypeTable Wide_table_{reflect_pool_, Wide_members_, Wide_by_name_, 130,
+inline constexpr py::TypeTable Wide_table_{reflect_pool_, Wide_members_, Wide_by_name_, 130,
         nullptr, nullptr, nullptr, 0, Wide_vars_, 130, 1,
-        static_cast<std::int32_t>(offsetof(Wide, fields_order_) -
-        snakehead::object_offset_of<Wide>)};
+        static_cast<std::int32_t>(offsetof(Wide, fields_order_) - py::object_offset_of<Wide>)};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
 
 // L150: class Lazy(Wide):
 struct Lazy : Wide {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool ready{};
 
     // L151: def __init__(self, ready: bool) -> None:
     SNK_SMALL void init_(bool ready);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // Lazy's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Lazy_types_[] =
-        {{snakehead::Kind::Bool, 0, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member Lazy_members_[] =
-        {{650, snakehead::MemberKind::Field, 1038, &Lazy_types_[0],
-        static_cast<std::uint32_t>(offsetof(Lazy, ready) - snakehead::object_offset_of<Lazy>), 0, 0,
-        0, 0, nullptr, 0, -1, 130}};
+inline constexpr py::FieldType Lazy_types_[] = {{py::Kind::Bool, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member Lazy_members_[] =
+        {{650, py::MemberKind::Field, 1038, &Lazy_types_[0],
+        static_cast<std::uint32_t>(offsetof(Lazy, ready) - py::object_offset_of<Lazy>), 0, 0, 0, 0,
+        nullptr, 0, -1, 130}};
 inline constexpr std::uint16_t Lazy_by_name_[] = {0};
-inline constexpr snakehead::MemberRef Lazy_vars_[] =
+inline constexpr py::MemberRef Lazy_vars_[] =
         {{1, 0}, {0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {0, 6}, {0, 7}, {0, 8}, {0, 9},
         {0, 10}, {0, 11}, {0, 12}, {0, 13}, {0, 14}, {0, 15}, {0, 16}, {0, 17}, {0, 18}, {0, 19},
         {0, 20}, {0, 21}, {0, 22}, {0, 23}, {0, 24}, {0, 25}, {0, 26}, {0, 27}, {0, 28}, {0, 29},
@@ -972,18 +976,17 @@ inline constexpr snakehead::MemberRef Lazy_vars_[] =
         {0, 109}, {0, 110}, {0, 111}, {0, 112}, {0, 113}, {0, 114}, {0, 115}, {0, 116}, {0, 117},
         {0, 118}, {0, 119}, {0, 120}, {0, 121}, {0, 122}, {0, 123}, {0, 124}, {0, 125}, {0, 126},
         {0, 127}, {0, 128}, {0, 129}};
-inline constexpr snakehead::TypeTable Lazy_table_{reflect_pool_, Lazy_members_, Lazy_by_name_, 1,
-        nullptr, nullptr, nullptr, 0, Lazy_vars_, 131, 1,
-        static_cast<std::int32_t>(offsetof(Wide, fields_order_) -
-        snakehead::object_offset_of<Wide>)};
+inline constexpr py::TypeTable Lazy_table_{reflect_pool_, Lazy_members_, Lazy_by_name_, 1, nullptr,
+        nullptr, nullptr, 0, Lazy_vars_, 131, 1,
+        static_cast<std::int32_t>(offsetof(Wide, fields_order_) - py::object_offset_of<Wide>)};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
 
 // L157: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool ok{};
 
     // L158: def __init__(self) -> None:
@@ -992,104 +995,102 @@ struct Base : snakehead::Object {
     // L162: def hook(self) -> None:
     virtual void hook();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // Base's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Base_types_[] =
-        {{snakehead::Kind::Bool, 0, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member Base_members_[] =
-        {{656, snakehead::MemberKind::Field, 1038, &Base_types_[0],
-        static_cast<std::uint32_t>(offsetof(Base, ok) - snakehead::object_offset_of<Base>), 0, 0, 0,
-        0, nullptr, 0, -1, 0}, {659, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0,
-        nullptr}};
+inline constexpr py::FieldType Base_types_[] = {{py::Kind::Bool, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member Base_members_[] =
+        {{656, py::MemberKind::Field, 1038, &Base_types_[0],
+        static_cast<std::uint32_t>(offsetof(Base, ok) - py::object_offset_of<Base>), 0, 0, 0, 0,
+        nullptr, 0, -1, 0}, {659, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Base_by_name_[] = {1, 0};
-inline constexpr snakehead::MemberRef Base_vars_[] = {{0, 0}};
-inline constexpr snakehead::TypeTable Base_table_{reflect_pool_, Base_members_, Base_by_name_, 2,
-        nullptr, nullptr, nullptr, 0, Base_vars_, 1, 1};
+inline constexpr py::MemberRef Base_vars_[] = {{0, 0}};
+inline constexpr py::TypeTable Base_table_{reflect_pool_, Base_members_, Base_by_name_, 2, nullptr,
+        nullptr, nullptr, 0, Base_vars_, 1, 1};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
 
 // L166: class Late(Base):
 struct Late : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int g00{};
-    snakehead::Int g01{};
-    snakehead::Int g02{};
-    snakehead::Int g03{};
-    snakehead::Int g04{};
-    snakehead::Int g05{};
-    snakehead::Int g06{};
-    snakehead::Int g07{};
-    snakehead::Int g08{};
-    snakehead::Int g09{};
-    snakehead::Int g10{};
-    snakehead::Int g11{};
-    snakehead::Int g12{};
-    snakehead::Int g13{};
-    snakehead::Int g14{};
-    snakehead::Int g15{};
-    snakehead::Int g16{};
-    snakehead::Int g17{};
-    snakehead::Int g18{};
-    snakehead::Int g19{};
-    snakehead::Int g20{};
-    snakehead::Int g21{};
-    snakehead::Int g22{};
-    snakehead::Int g23{};
-    snakehead::Int g24{};
-    snakehead::Int g25{};
-    snakehead::Int g26{};
-    snakehead::Int g27{};
-    snakehead::Int g28{};
-    snakehead::Int g29{};
-    snakehead::Int g30{};
-    snakehead::Int g31{};
-    snakehead::Int g32{};
-    snakehead::Int g33{};
-    snakehead::Int g34{};
-    snakehead::Int g35{};
-    snakehead::Int g36{};
-    snakehead::Int g37{};
-    snakehead::Int g38{};
-    snakehead::Int g39{};
-    snakehead::Int g40{};
-    snakehead::Int g41{};
-    snakehead::Int g42{};
-    snakehead::Int g43{};
-    snakehead::Int g44{};
-    snakehead::Int g45{};
-    snakehead::Int g46{};
-    snakehead::Int g47{};
-    snakehead::Int g48{};
-    snakehead::Int g49{};
-    snakehead::Int g50{};
-    snakehead::Int g51{};
-    snakehead::Int g52{};
-    snakehead::Int g53{};
-    snakehead::Int g54{};
-    snakehead::Int g55{};
-    snakehead::Int g56{};
-    snakehead::Int g57{};
-    snakehead::Int g58{};
-    snakehead::Int g59{};
-    snakehead::Int g60{};
-    snakehead::Int g61{};
-    snakehead::Int g62{};
-    snakehead::Int g63{};
-    snakehead::Int g64{};
-    snakehead::Int g65{};
-    snakehead::Int g66{};
-    snakehead::Int g67{};
-    snakehead::Int g68{};
-    snakehead::Int g69{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int g00{};
+    Int g01{};
+    Int g02{};
+    Int g03{};
+    Int g04{};
+    Int g05{};
+    Int g06{};
+    Int g07{};
+    Int g08{};
+    Int g09{};
+    Int g10{};
+    Int g11{};
+    Int g12{};
+    Int g13{};
+    Int g14{};
+    Int g15{};
+    Int g16{};
+    Int g17{};
+    Int g18{};
+    Int g19{};
+    Int g20{};
+    Int g21{};
+    Int g22{};
+    Int g23{};
+    Int g24{};
+    Int g25{};
+    Int g26{};
+    Int g27{};
+    Int g28{};
+    Int g29{};
+    Int g30{};
+    Int g31{};
+    Int g32{};
+    Int g33{};
+    Int g34{};
+    Int g35{};
+    Int g36{};
+    Int g37{};
+    Int g38{};
+    Int g39{};
+    Int g40{};
+    Int g41{};
+    Int g42{};
+    Int g43{};
+    Int g44{};
+    Int g45{};
+    Int g46{};
+    Int g47{};
+    Int g48{};
+    Int g49{};
+    Int g50{};
+    Int g51{};
+    Int g52{};
+    Int g53{};
+    Int g54{};
+    Int g55{};
+    Int g56{};
+    Int g57{};
+    Int g58{};
+    Int g59{};
+    Int g60{};
+    Int g61{};
+    Int g62{};
+    Int g63{};
+    Int g64{};
+    Int g65{};
+    Int g66{};
+    Int g67{};
+    Int g68{};
+    Int g69{};
     std::uint64_t fields_set_[2]{};   // a bit for each field that may be read before it is set
-    snakehead::FieldOrder<71> fields_order_;   // the order of first assignments, for vars()
+    py::FieldOrder<71> fields_order_;   // the order of first assignments, for vars()
 
     // L167: def __init__(self) -> None:
     void init_();
@@ -1097,371 +1098,371 @@ struct Late : Base {
     // L240: def hook(self) -> None:
     SNK_SMALL void hook() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // Late's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Late_types_[] =
-        {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member Late_members_[] =
-        {{664, snakehead::MemberKind::Field, 1166, &Late_types_[0],
-        static_cast<std::uint32_t>(offsetof(Late, g00) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        0, 1}, {668, snakehead::MemberKind::Field, 1166, &Late_types_[1],
-        static_cast<std::uint32_t>(offsetof(Late, g01) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        1, 2}, {672, snakehead::MemberKind::Field, 1166, &Late_types_[2],
-        static_cast<std::uint32_t>(offsetof(Late, g02) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        2, 3}, {676, snakehead::MemberKind::Field, 1166, &Late_types_[3],
-        static_cast<std::uint32_t>(offsetof(Late, g03) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        3, 4}, {680, snakehead::MemberKind::Field, 1166, &Late_types_[4],
-        static_cast<std::uint32_t>(offsetof(Late, g04) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        4, 5}, {684, snakehead::MemberKind::Field, 1166, &Late_types_[5],
-        static_cast<std::uint32_t>(offsetof(Late, g05) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        5, 6}, {688, snakehead::MemberKind::Field, 1166, &Late_types_[6],
-        static_cast<std::uint32_t>(offsetof(Late, g06) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        6, 7}, {692, snakehead::MemberKind::Field, 1166, &Late_types_[7],
-        static_cast<std::uint32_t>(offsetof(Late, g07) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        7, 8}, {696, snakehead::MemberKind::Field, 1166, &Late_types_[8],
-        static_cast<std::uint32_t>(offsetof(Late, g08) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        8, 9}, {700, snakehead::MemberKind::Field, 1166, &Late_types_[9],
-        static_cast<std::uint32_t>(offsetof(Late, g09) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        9, 10}, {704, snakehead::MemberKind::Field, 1166, &Late_types_[10],
-        static_cast<std::uint32_t>(offsetof(Late, g10) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        10, 11}, {708, snakehead::MemberKind::Field, 1166, &Late_types_[11],
-        static_cast<std::uint32_t>(offsetof(Late, g11) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        11, 12}, {712, snakehead::MemberKind::Field, 1166, &Late_types_[12],
-        static_cast<std::uint32_t>(offsetof(Late, g12) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        12, 13}, {716, snakehead::MemberKind::Field, 1166, &Late_types_[13],
-        static_cast<std::uint32_t>(offsetof(Late, g13) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        13, 14}, {720, snakehead::MemberKind::Field, 1166, &Late_types_[14],
-        static_cast<std::uint32_t>(offsetof(Late, g14) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        14, 15}, {724, snakehead::MemberKind::Field, 1166, &Late_types_[15],
-        static_cast<std::uint32_t>(offsetof(Late, g15) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        15, 16}, {728, snakehead::MemberKind::Field, 1166, &Late_types_[16],
-        static_cast<std::uint32_t>(offsetof(Late, g16) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        16, 17}, {732, snakehead::MemberKind::Field, 1166, &Late_types_[17],
-        static_cast<std::uint32_t>(offsetof(Late, g17) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        17, 18}, {736, snakehead::MemberKind::Field, 1166, &Late_types_[18],
-        static_cast<std::uint32_t>(offsetof(Late, g18) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        18, 19}, {740, snakehead::MemberKind::Field, 1166, &Late_types_[19],
-        static_cast<std::uint32_t>(offsetof(Late, g19) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        19, 20}, {744, snakehead::MemberKind::Field, 1166, &Late_types_[20],
-        static_cast<std::uint32_t>(offsetof(Late, g20) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        20, 21}, {748, snakehead::MemberKind::Field, 1166, &Late_types_[21],
-        static_cast<std::uint32_t>(offsetof(Late, g21) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        21, 22}, {752, snakehead::MemberKind::Field, 1166, &Late_types_[22],
-        static_cast<std::uint32_t>(offsetof(Late, g22) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        22, 23}, {756, snakehead::MemberKind::Field, 1166, &Late_types_[23],
-        static_cast<std::uint32_t>(offsetof(Late, g23) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        23, 24}, {760, snakehead::MemberKind::Field, 1166, &Late_types_[24],
-        static_cast<std::uint32_t>(offsetof(Late, g24) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        24, 25}, {764, snakehead::MemberKind::Field, 1166, &Late_types_[25],
-        static_cast<std::uint32_t>(offsetof(Late, g25) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        25, 26}, {768, snakehead::MemberKind::Field, 1166, &Late_types_[26],
-        static_cast<std::uint32_t>(offsetof(Late, g26) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        26, 27}, {772, snakehead::MemberKind::Field, 1166, &Late_types_[27],
-        static_cast<std::uint32_t>(offsetof(Late, g27) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        27, 28}, {776, snakehead::MemberKind::Field, 1166, &Late_types_[28],
-        static_cast<std::uint32_t>(offsetof(Late, g28) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        28, 29}, {780, snakehead::MemberKind::Field, 1166, &Late_types_[29],
-        static_cast<std::uint32_t>(offsetof(Late, g29) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        29, 30}, {784, snakehead::MemberKind::Field, 1166, &Late_types_[30],
-        static_cast<std::uint32_t>(offsetof(Late, g30) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        30, 31}, {788, snakehead::MemberKind::Field, 1166, &Late_types_[31],
-        static_cast<std::uint32_t>(offsetof(Late, g31) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        31, 32}, {792, snakehead::MemberKind::Field, 1166, &Late_types_[32],
-        static_cast<std::uint32_t>(offsetof(Late, g32) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        32, 33}, {796, snakehead::MemberKind::Field, 1166, &Late_types_[33],
-        static_cast<std::uint32_t>(offsetof(Late, g33) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        33, 34}, {800, snakehead::MemberKind::Field, 1166, &Late_types_[34],
-        static_cast<std::uint32_t>(offsetof(Late, g34) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        34, 35}, {804, snakehead::MemberKind::Field, 1166, &Late_types_[35],
-        static_cast<std::uint32_t>(offsetof(Late, g35) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        35, 36}, {808, snakehead::MemberKind::Field, 1166, &Late_types_[36],
-        static_cast<std::uint32_t>(offsetof(Late, g36) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        36, 37}, {812, snakehead::MemberKind::Field, 1166, &Late_types_[37],
-        static_cast<std::uint32_t>(offsetof(Late, g37) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        37, 38}, {816, snakehead::MemberKind::Field, 1166, &Late_types_[38],
-        static_cast<std::uint32_t>(offsetof(Late, g38) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        38, 39}, {820, snakehead::MemberKind::Field, 1166, &Late_types_[39],
-        static_cast<std::uint32_t>(offsetof(Late, g39) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        39, 40}, {824, snakehead::MemberKind::Field, 1166, &Late_types_[40],
-        static_cast<std::uint32_t>(offsetof(Late, g40) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        40, 41}, {828, snakehead::MemberKind::Field, 1166, &Late_types_[41],
-        static_cast<std::uint32_t>(offsetof(Late, g41) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        41, 42}, {832, snakehead::MemberKind::Field, 1166, &Late_types_[42],
-        static_cast<std::uint32_t>(offsetof(Late, g42) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        42, 43}, {836, snakehead::MemberKind::Field, 1166, &Late_types_[43],
-        static_cast<std::uint32_t>(offsetof(Late, g43) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        43, 44}, {840, snakehead::MemberKind::Field, 1166, &Late_types_[44],
-        static_cast<std::uint32_t>(offsetof(Late, g44) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        44, 45}, {844, snakehead::MemberKind::Field, 1166, &Late_types_[45],
-        static_cast<std::uint32_t>(offsetof(Late, g45) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        45, 46}, {848, snakehead::MemberKind::Field, 1166, &Late_types_[46],
-        static_cast<std::uint32_t>(offsetof(Late, g46) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        46, 47}, {852, snakehead::MemberKind::Field, 1166, &Late_types_[47],
-        static_cast<std::uint32_t>(offsetof(Late, g47) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        47, 48}, {856, snakehead::MemberKind::Field, 1166, &Late_types_[48],
-        static_cast<std::uint32_t>(offsetof(Late, g48) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        48, 49}, {860, snakehead::MemberKind::Field, 1166, &Late_types_[49],
-        static_cast<std::uint32_t>(offsetof(Late, g49) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        49, 50}, {864, snakehead::MemberKind::Field, 1166, &Late_types_[50],
-        static_cast<std::uint32_t>(offsetof(Late, g50) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        50, 51}, {868, snakehead::MemberKind::Field, 1166, &Late_types_[51],
-        static_cast<std::uint32_t>(offsetof(Late, g51) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        51, 52}, {872, snakehead::MemberKind::Field, 1166, &Late_types_[52],
-        static_cast<std::uint32_t>(offsetof(Late, g52) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        52, 53}, {876, snakehead::MemberKind::Field, 1166, &Late_types_[53],
-        static_cast<std::uint32_t>(offsetof(Late, g53) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        53, 54}, {880, snakehead::MemberKind::Field, 1166, &Late_types_[54],
-        static_cast<std::uint32_t>(offsetof(Late, g54) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        54, 55}, {884, snakehead::MemberKind::Field, 1166, &Late_types_[55],
-        static_cast<std::uint32_t>(offsetof(Late, g55) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        55, 56}, {888, snakehead::MemberKind::Field, 1166, &Late_types_[56],
-        static_cast<std::uint32_t>(offsetof(Late, g56) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        56, 57}, {892, snakehead::MemberKind::Field, 1166, &Late_types_[57],
-        static_cast<std::uint32_t>(offsetof(Late, g57) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        57, 58}, {896, snakehead::MemberKind::Field, 1166, &Late_types_[58],
-        static_cast<std::uint32_t>(offsetof(Late, g58) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        58, 59}, {900, snakehead::MemberKind::Field, 1166, &Late_types_[59],
-        static_cast<std::uint32_t>(offsetof(Late, g59) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        59, 60}, {904, snakehead::MemberKind::Field, 1166, &Late_types_[60],
-        static_cast<std::uint32_t>(offsetof(Late, g60) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        60, 61}, {908, snakehead::MemberKind::Field, 1166, &Late_types_[61],
-        static_cast<std::uint32_t>(offsetof(Late, g61) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        61, 62}, {912, snakehead::MemberKind::Field, 1166, &Late_types_[62],
-        static_cast<std::uint32_t>(offsetof(Late, g62) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        62, 63}, {916, snakehead::MemberKind::Field, 1166, &Late_types_[63],
-        static_cast<std::uint32_t>(offsetof(Late, g63) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        63, 64}, {920, snakehead::MemberKind::Field, 1166, &Late_types_[64],
-        static_cast<std::uint32_t>(offsetof(Late, g64) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late> +
-        8), 0, 65}, {924, snakehead::MemberKind::Field, 1166, &Late_types_[65],
-        static_cast<std::uint32_t>(offsetof(Late, g65) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late> +
-        8), 1, 66}, {928, snakehead::MemberKind::Field, 1166, &Late_types_[66],
-        static_cast<std::uint32_t>(offsetof(Late, g66) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late> +
-        8), 2, 67}, {932, snakehead::MemberKind::Field, 1166, &Late_types_[67],
-        static_cast<std::uint32_t>(offsetof(Late, g67) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late> +
-        8), 3, 68}, {936, snakehead::MemberKind::Field, 1166, &Late_types_[68],
-        static_cast<std::uint32_t>(offsetof(Late, g68) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late> +
-        8), 4, 69}, {940, snakehead::MemberKind::Field, 1166, &Late_types_[69],
-        static_cast<std::uint32_t>(offsetof(Late, g69) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late> +
-        8), 5, 70}, {659, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr py::FieldType Late_types_[] =
+        {{py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member Late_members_[] =
+        {{664, py::MemberKind::Field, 1166, &Late_types_[0],
+        static_cast<std::uint32_t>(offsetof(Late, g00) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 0, 1},
+        {668, py::MemberKind::Field, 1166, &Late_types_[1],
+        static_cast<std::uint32_t>(offsetof(Late, g01) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 1, 2},
+        {672, py::MemberKind::Field, 1166, &Late_types_[2],
+        static_cast<std::uint32_t>(offsetof(Late, g02) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 2, 3},
+        {676, py::MemberKind::Field, 1166, &Late_types_[3],
+        static_cast<std::uint32_t>(offsetof(Late, g03) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 3, 4},
+        {680, py::MemberKind::Field, 1166, &Late_types_[4],
+        static_cast<std::uint32_t>(offsetof(Late, g04) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 4, 5},
+        {684, py::MemberKind::Field, 1166, &Late_types_[5],
+        static_cast<std::uint32_t>(offsetof(Late, g05) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 5, 6},
+        {688, py::MemberKind::Field, 1166, &Late_types_[6],
+        static_cast<std::uint32_t>(offsetof(Late, g06) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 6, 7},
+        {692, py::MemberKind::Field, 1166, &Late_types_[7],
+        static_cast<std::uint32_t>(offsetof(Late, g07) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 7, 8},
+        {696, py::MemberKind::Field, 1166, &Late_types_[8],
+        static_cast<std::uint32_t>(offsetof(Late, g08) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 8, 9},
+        {700, py::MemberKind::Field, 1166, &Late_types_[9],
+        static_cast<std::uint32_t>(offsetof(Late, g09) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 9,
+        10}, {704, py::MemberKind::Field, 1166, &Late_types_[10],
+        static_cast<std::uint32_t>(offsetof(Late, g10) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 10,
+        11}, {708, py::MemberKind::Field, 1166, &Late_types_[11],
+        static_cast<std::uint32_t>(offsetof(Late, g11) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 11,
+        12}, {712, py::MemberKind::Field, 1166, &Late_types_[12],
+        static_cast<std::uint32_t>(offsetof(Late, g12) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 12,
+        13}, {716, py::MemberKind::Field, 1166, &Late_types_[13],
+        static_cast<std::uint32_t>(offsetof(Late, g13) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 13,
+        14}, {720, py::MemberKind::Field, 1166, &Late_types_[14],
+        static_cast<std::uint32_t>(offsetof(Late, g14) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 14,
+        15}, {724, py::MemberKind::Field, 1166, &Late_types_[15],
+        static_cast<std::uint32_t>(offsetof(Late, g15) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 15,
+        16}, {728, py::MemberKind::Field, 1166, &Late_types_[16],
+        static_cast<std::uint32_t>(offsetof(Late, g16) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 16,
+        17}, {732, py::MemberKind::Field, 1166, &Late_types_[17],
+        static_cast<std::uint32_t>(offsetof(Late, g17) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 17,
+        18}, {736, py::MemberKind::Field, 1166, &Late_types_[18],
+        static_cast<std::uint32_t>(offsetof(Late, g18) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 18,
+        19}, {740, py::MemberKind::Field, 1166, &Late_types_[19],
+        static_cast<std::uint32_t>(offsetof(Late, g19) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 19,
+        20}, {744, py::MemberKind::Field, 1166, &Late_types_[20],
+        static_cast<std::uint32_t>(offsetof(Late, g20) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 20,
+        21}, {748, py::MemberKind::Field, 1166, &Late_types_[21],
+        static_cast<std::uint32_t>(offsetof(Late, g21) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 21,
+        22}, {752, py::MemberKind::Field, 1166, &Late_types_[22],
+        static_cast<std::uint32_t>(offsetof(Late, g22) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 22,
+        23}, {756, py::MemberKind::Field, 1166, &Late_types_[23],
+        static_cast<std::uint32_t>(offsetof(Late, g23) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 23,
+        24}, {760, py::MemberKind::Field, 1166, &Late_types_[24],
+        static_cast<std::uint32_t>(offsetof(Late, g24) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 24,
+        25}, {764, py::MemberKind::Field, 1166, &Late_types_[25],
+        static_cast<std::uint32_t>(offsetof(Late, g25) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 25,
+        26}, {768, py::MemberKind::Field, 1166, &Late_types_[26],
+        static_cast<std::uint32_t>(offsetof(Late, g26) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 26,
+        27}, {772, py::MemberKind::Field, 1166, &Late_types_[27],
+        static_cast<std::uint32_t>(offsetof(Late, g27) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 27,
+        28}, {776, py::MemberKind::Field, 1166, &Late_types_[28],
+        static_cast<std::uint32_t>(offsetof(Late, g28) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 28,
+        29}, {780, py::MemberKind::Field, 1166, &Late_types_[29],
+        static_cast<std::uint32_t>(offsetof(Late, g29) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 29,
+        30}, {784, py::MemberKind::Field, 1166, &Late_types_[30],
+        static_cast<std::uint32_t>(offsetof(Late, g30) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 30,
+        31}, {788, py::MemberKind::Field, 1166, &Late_types_[31],
+        static_cast<std::uint32_t>(offsetof(Late, g31) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 31,
+        32}, {792, py::MemberKind::Field, 1166, &Late_types_[32],
+        static_cast<std::uint32_t>(offsetof(Late, g32) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 32,
+        33}, {796, py::MemberKind::Field, 1166, &Late_types_[33],
+        static_cast<std::uint32_t>(offsetof(Late, g33) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 33,
+        34}, {800, py::MemberKind::Field, 1166, &Late_types_[34],
+        static_cast<std::uint32_t>(offsetof(Late, g34) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 34,
+        35}, {804, py::MemberKind::Field, 1166, &Late_types_[35],
+        static_cast<std::uint32_t>(offsetof(Late, g35) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 35,
+        36}, {808, py::MemberKind::Field, 1166, &Late_types_[36],
+        static_cast<std::uint32_t>(offsetof(Late, g36) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 36,
+        37}, {812, py::MemberKind::Field, 1166, &Late_types_[37],
+        static_cast<std::uint32_t>(offsetof(Late, g37) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 37,
+        38}, {816, py::MemberKind::Field, 1166, &Late_types_[38],
+        static_cast<std::uint32_t>(offsetof(Late, g38) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 38,
+        39}, {820, py::MemberKind::Field, 1166, &Late_types_[39],
+        static_cast<std::uint32_t>(offsetof(Late, g39) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 39,
+        40}, {824, py::MemberKind::Field, 1166, &Late_types_[40],
+        static_cast<std::uint32_t>(offsetof(Late, g40) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 40,
+        41}, {828, py::MemberKind::Field, 1166, &Late_types_[41],
+        static_cast<std::uint32_t>(offsetof(Late, g41) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 41,
+        42}, {832, py::MemberKind::Field, 1166, &Late_types_[42],
+        static_cast<std::uint32_t>(offsetof(Late, g42) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 42,
+        43}, {836, py::MemberKind::Field, 1166, &Late_types_[43],
+        static_cast<std::uint32_t>(offsetof(Late, g43) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 43,
+        44}, {840, py::MemberKind::Field, 1166, &Late_types_[44],
+        static_cast<std::uint32_t>(offsetof(Late, g44) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 44,
+        45}, {844, py::MemberKind::Field, 1166, &Late_types_[45],
+        static_cast<std::uint32_t>(offsetof(Late, g45) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 45,
+        46}, {848, py::MemberKind::Field, 1166, &Late_types_[46],
+        static_cast<std::uint32_t>(offsetof(Late, g46) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 46,
+        47}, {852, py::MemberKind::Field, 1166, &Late_types_[47],
+        static_cast<std::uint32_t>(offsetof(Late, g47) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 47,
+        48}, {856, py::MemberKind::Field, 1166, &Late_types_[48],
+        static_cast<std::uint32_t>(offsetof(Late, g48) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 48,
+        49}, {860, py::MemberKind::Field, 1166, &Late_types_[49],
+        static_cast<std::uint32_t>(offsetof(Late, g49) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 49,
+        50}, {864, py::MemberKind::Field, 1166, &Late_types_[50],
+        static_cast<std::uint32_t>(offsetof(Late, g50) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 50,
+        51}, {868, py::MemberKind::Field, 1166, &Late_types_[51],
+        static_cast<std::uint32_t>(offsetof(Late, g51) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 51,
+        52}, {872, py::MemberKind::Field, 1166, &Late_types_[52],
+        static_cast<std::uint32_t>(offsetof(Late, g52) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 52,
+        53}, {876, py::MemberKind::Field, 1166, &Late_types_[53],
+        static_cast<std::uint32_t>(offsetof(Late, g53) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 53,
+        54}, {880, py::MemberKind::Field, 1166, &Late_types_[54],
+        static_cast<std::uint32_t>(offsetof(Late, g54) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 54,
+        55}, {884, py::MemberKind::Field, 1166, &Late_types_[55],
+        static_cast<std::uint32_t>(offsetof(Late, g55) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 55,
+        56}, {888, py::MemberKind::Field, 1166, &Late_types_[56],
+        static_cast<std::uint32_t>(offsetof(Late, g56) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 56,
+        57}, {892, py::MemberKind::Field, 1166, &Late_types_[57],
+        static_cast<std::uint32_t>(offsetof(Late, g57) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 57,
+        58}, {896, py::MemberKind::Field, 1166, &Late_types_[58],
+        static_cast<std::uint32_t>(offsetof(Late, g58) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 58,
+        59}, {900, py::MemberKind::Field, 1166, &Late_types_[59],
+        static_cast<std::uint32_t>(offsetof(Late, g59) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 59,
+        60}, {904, py::MemberKind::Field, 1166, &Late_types_[60],
+        static_cast<std::uint32_t>(offsetof(Late, g60) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 60,
+        61}, {908, py::MemberKind::Field, 1166, &Late_types_[61],
+        static_cast<std::uint32_t>(offsetof(Late, g61) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 61,
+        62}, {912, py::MemberKind::Field, 1166, &Late_types_[62],
+        static_cast<std::uint32_t>(offsetof(Late, g62) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 62,
+        63}, {916, py::MemberKind::Field, 1166, &Late_types_[63],
+        static_cast<std::uint32_t>(offsetof(Late, g63) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 63,
+        64}, {920, py::MemberKind::Field, 1166, &Late_types_[64],
+        static_cast<std::uint32_t>(offsetof(Late, g64) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late> + 8), 0,
+        65}, {924, py::MemberKind::Field, 1166, &Late_types_[65],
+        static_cast<std::uint32_t>(offsetof(Late, g65) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late> + 8), 1,
+        66}, {928, py::MemberKind::Field, 1166, &Late_types_[66],
+        static_cast<std::uint32_t>(offsetof(Late, g66) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late> + 8), 2,
+        67}, {932, py::MemberKind::Field, 1166, &Late_types_[67],
+        static_cast<std::uint32_t>(offsetof(Late, g67) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late> + 8), 3,
+        68}, {936, py::MemberKind::Field, 1166, &Late_types_[68],
+        static_cast<std::uint32_t>(offsetof(Late, g68) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late> + 8), 4,
+        69}, {940, py::MemberKind::Field, 1166, &Late_types_[69],
+        static_cast<std::uint32_t>(offsetof(Late, g69) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late> + 8), 5,
+        70}, {659, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Late_by_name_[] =
         {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
         25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
         48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70};
-inline constexpr snakehead::MemberRef Late_vars_[] =
+inline constexpr py::MemberRef Late_vars_[] =
         {{0, 0}, {1, 0}, {1, 1}, {1, 2}, {1, 3}, {1, 4}, {1, 5}, {1, 6}, {1, 7}, {1, 8}, {1, 9},
         {1, 10}, {1, 11}, {1, 12}, {1, 13}, {1, 14}, {1, 15}, {1, 16}, {1, 17}, {1, 18}, {1, 19},
         {1, 20}, {1, 21}, {1, 22}, {1, 23}, {1, 24}, {1, 25}, {1, 26}, {1, 27}, {1, 28}, {1, 29},
@@ -1469,26 +1470,25 @@ inline constexpr snakehead::MemberRef Late_vars_[] =
         {1, 40}, {1, 41}, {1, 42}, {1, 43}, {1, 44}, {1, 45}, {1, 46}, {1, 47}, {1, 48}, {1, 49},
         {1, 50}, {1, 51}, {1, 52}, {1, 53}, {1, 54}, {1, 55}, {1, 56}, {1, 57}, {1, 58}, {1, 59},
         {1, 60}, {1, 61}, {1, 62}, {1, 63}, {1, 64}, {1, 65}, {1, 66}, {1, 67}, {1, 68}, {1, 69}};
-inline constexpr snakehead::TypeTable Late_table_{reflect_pool_, Late_members_, Late_by_name_, 71,
-        nullptr, nullptr, nullptr, 0, Late_vars_, 71, 1,
-        static_cast<std::int32_t>(offsetof(Late, fields_order_) -
-        snakehead::object_offset_of<Late>)};
+inline constexpr py::TypeTable Late_table_{reflect_pool_, Late_members_, Late_by_name_, 71, nullptr,
+        nullptr, nullptr, 0, Late_vars_, 71, 1,
+        static_cast<std::int32_t>(offsetof(Late, fields_order_) - py::object_offset_of<Late>)};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
 
 // L244: def f100_of(x: HasF100) -> int:
-template <HasF100_protocol HasF100_x> snakehead::Int f100_of(HasF100_x x)
+template <HasF100_protocol HasF100_x> Int f100_of(HasF100_x x)
 {
-    SNK_DEF("f100_of", 244, snakehead::Int);
+    SNK_DEF("f100_of", 244, Int);
 
     // L245: return x.f100
-    SNK_REQUIRE(snakehead::proto_ready(HasF100_f100_(x), "f100"), 245);
-    return snakehead::proto_get(HasF100_f100_(x), "f100");
+    SNK_REQUIRE(py::proto_ready(HasF100_f100_(x), "f100"), 245);
+    return py::proto_get(HasF100_f100_(x), "f100");
 }
 
 // L248: def describe(w: Wide) -> str:
-SNK_SMALL snakehead::str describe(Wide* w);
+SNK_SMALL str describe(Wide* w);
 
 // L258: def main() -> None:
 void main();

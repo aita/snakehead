@@ -17,37 +17,37 @@ import snakehead;
 
 namespace snk::str_translate_fault {
 
+using py::str;
+
+constexpr const char* snk_file_ = "str_translate_fault.py";
+
 // L5: def table(n: int) -> dict[int, int]:
-SNK_SMALL snakehead::dict<snakehead::Int, snakehead::Int> table(snakehead::Int n)
+SNK_SMALL dict<Int, Int> table(Int n)
 {
-    SNK_DEF("table", 5, snakehead::dict<snakehead::Int, snakehead::Int>);
+    SNK_DEF("table", 5, dict<Int, Int>);
 
     // L6: return {ord("a"): ord("b"), ord("z"): n}
-    snakehead::Int tmp_1 = snakehead::ord("a");  SNK_CHECK(6);
-    snakehead::Int tmp_2 = snakehead::ord("b");  SNK_CHECK(6);
-    snakehead::Int tmp_3 = snakehead::ord("z");  SNK_CHECK(6);
-    return snakehead::dict<snakehead::Int, snakehead::Int>{{tmp_1, tmp_2}, {tmp_3, n}};
+    Int tmp_1 = py::ord("a");  SNK_CHECK(6);
+    Int tmp_2 = py::ord("b");  SNK_CHECK(6);
+    Int tmp_3 = py::ord("z");  SNK_CHECK(6);
+    return dict<Int, Int>{{tmp_1, tmp_2}, {tmp_3, n}};
 }
 
 // L9: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 9, void);
-    SNK_ROOTS((snakehead::dict<snakehead::Int, snakehead::Int>) table_1, (snakehead::str) tmp_1,
-            (snakehead::str) tmp_2);
+    SNK_DEF("main", 9, void);  SNK_ROOTS((dict<Int, Int>) table_1, (str) tmp_1, (str) tmp_2);
 
     // L10: print("abc".translate(table(0x110000)))
-    snakehead::dict<snakehead::Int, snakehead::Int> table_1 =
-            ::snk::str_translate_fault::table(1114112);  SNK_KEEP(table_1); SNK_CHECK_GC(10);
-    snakehead::str tmp_1 = snakehead::str_translate("abc", table_1);
+    dict<Int, Int> table_1 = str_translate_fault::table(1114112);
+            SNK_KEEP(table_1); SNK_CHECK_GC(10);
+    str tmp_1 = py::str_translate("abc", table_1);
             SNK_KEEP(tmp_1, table_1); SNK_DROP(table_1); SNK_CHECK_GC(10);
-    snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(10);
+    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(10);
     // L11: print("xyz".translate(table(0x110000)))
-    snakehead::dict<snakehead::Int, snakehead::Int> table_2 =
-            ::snk::str_translate_fault::table(1114112);  SNK_CHECK(11);
-    snakehead::str tmp_2 = snakehead::str_translate("xyz", table_2);
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-    snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(11);
+    dict<Int, Int> table_2 = str_translate_fault::table(1114112);  SNK_CHECK(11);
+    str tmp_2 = py::str_translate("xyz", table_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
+    py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(11);
 }
 
 }  // namespace snk::str_translate_fault

@@ -16,44 +16,47 @@ export module threads_alone;
 import snakehead;
 import threading;
 
+namespace snk::threads_alone {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::dict, py::list;
+
+}  // namespace snk::threads_alone
+
 export namespace snk::threads_alone {
 
-inline constexpr const char* snk_file_ = "threads_alone.py";
-
 // L13: class Item:
-struct Item : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::member<Item> next{};
+struct Item : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    py::member<Item> next{};
 
     // L14: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline ::snk::threading::Lock* LOCK{};
-inline snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>> TABLE =
-        snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>>::of_object(nullptr);
-inline std::variant<snakehead::list<snakehead::Int>, std::monostate> LAST =
-        std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::monostate{}};
+inline dict<Int, list<Int>> TABLE = dict<Int, list<Int>>::of_object(nullptr);
+inline Optional<list<Int>> LAST = Optional<list<Int>>{std::monostate{}};
 
 // L19: def fill(n: int) -> int:
-snakehead::Int fill(snakehead::Int n);
+Int fill(Int n);
 
 // L39: def waits() -> list[bool]:
-snakehead::list<bool> waits();
+list<bool> waits();
 
 // L62: def queued() -> int:
-snakehead::Int queued();
+Int queued();
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, LOCK);
-    snakehead::trace(snk_h_tracer, TABLE);
-    snakehead::trace(snk_h_tracer, LAST);
+    py::trace(tracer, LOCK);
+    py::trace(tracer, TABLE);
+    py::trace(tracer, LAST);
 }
 
 // threads_alone.py's top, which the initialisation runs.

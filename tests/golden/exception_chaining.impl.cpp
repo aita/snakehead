@@ -19,6 +19,10 @@ import snakehead;
 
 namespace snk::exception_chaining {
 
+using py::KeyError, py::LookupError, py::OSError, py::RuntimeError, py::ValueError, py::str;
+
+constexpr const char* snk_file_ = "exception_chaining.py";
+
 // L16: def __enter__(self) -> "Exit":
 SNK_SMALL Exit* Exit::enter_()
 {
@@ -27,30 +31,27 @@ SNK_SMALL Exit* Exit::enter_()
 
 // L19: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType
 //         | None) -> None:
-bool Exit::exit_(snakehead::BaseException*)
+bool Exit::exit_(BaseException*)
 {
     SNK_DEF("__exit__", 19, bool);
 
     // L20: raise LookupError("from __exit__")
-    SNK_RAISE(snakehead::exception_with<snakehead::LookupError>(
-            snakehead::box(snakehead::str("from __exit__"))), 20);
+    SNK_RAISE(py::exception_with<LookupError>(py::box(str("from __exit__"))), 20);
     return false;
 }
 
 // L7: def describe(e: BaseException) -> None:
-SNK_SMALL void describe(snakehead::BaseException* e)
+SNK_SMALL void describe(BaseException* e)
 {
-    SNK_DEF("describe", 7, void);
-    SNK_ROOTS(e, (snakehead::str) snk_u, (snakehead::str) tmp_1, (snakehead::str) tmp_2);
+    SNK_DEF("describe", 7, void);  SNK_ROOTS(e, (str) snk_u, (str) tmp_1, (str) tmp_2);
 
     // L8: print(type(e).__name__, repr(e.__cause__), repr(e.__context__), e.__suppress_context__)
-    snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-            SNK_KEEP(snk_u); SNK_GC();
-    snakehead::str tmp_1 = snakehead::exception_repr_or_none(snakehead::exception_cause(e));
+    str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
+    str tmp_1 = py::exception_repr_or_none(py::exception_cause(e));
             SNK_KEEP(tmp_1, e); SNK_CHECK_GC(8);
-    snakehead::str tmp_2 = snakehead::exception_repr_or_none(snakehead::exception_context(e));
+    str tmp_2 = py::exception_repr_or_none(py::exception_context(e));
             SNK_KEEP(tmp_2, e); SNK_CHECK_GC(8);
-    snakehead::print(snk_u, tmp_1, tmp_2, snakehead::exception_suppress_context(e));
+    py::print(snk_u, tmp_1, tmp_2, py::exception_suppress_context(e));
             SNK_KEEP(e, snk_u, tmp_1, tmp_2); SNK_DROP(e, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(8);
 }
 
@@ -60,137 +61,119 @@ void fail_inside()
     SNK_DEF("fail_inside", 11, void);
 
     // L12: raise RuntimeError("from a call")
-    SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(
-            snakehead::box(snakehead::str("from a call"))), 12);
+    SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("from a call"))), 12);
 }
 
 // L23: def main() -> None:
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((snakehead::ValueError*) snk_u, (snakehead::KeyError*) snk_u_1,
-            (snakehead::OSError*) cause, (snakehead::shadow::ErasedWide) snk_held_1,
-            (snakehead::str) tmp_1, (snakehead::ValueError*) plain);
+    SNK_ROOTS((ValueError*) snk_u, (KeyError*) snk_u_1, (OSError*) cause,
+            (py::shadow::ErasedWide) held, (str) tmp_1, (ValueError*) plain);
 
     SNK_TRY {
         SNK_TRY {
             // L26: raise KeyError("k")
-            SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                    snakehead::box(snakehead::str("k"))), 26);
-        } SNK_EXCEPT(snakehead::KeyError, k) {
+            SNK_RAISE(py::exception_with<KeyError>(py::box(str("k"))), 26);
+        } SNK_EXCEPT(KeyError, k) {
             // L28: raise ValueError("v") from k
-            SNK_RAISE(snakehead::with_cause(
-                    snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("v"))), k), 28);
+            SNK_RAISE(py::with_cause(py::exception_with<ValueError>(py::box(str("v"))), k), 28);
         } SNK_END_TRY
-    } SNK_EXCEPT(snakehead::ValueError, v) {
-        ::snk::exception_chaining::describe(v);  SNK_CHECK_GC(30);
-        snakehead::print(snakehead::same_object(snakehead::exception_cause(v),
-                snakehead::exception_context(v)));  SNK_GC();
+    } SNK_EXCEPT(ValueError, v) {
+        exception_chaining::describe(v);  SNK_CHECK_GC(30);
+        py::print(py::same_object(py::exception_cause(v), py::exception_context(v)));  SNK_GC();
     } SNK_END_TRY
     SNK_TRY {
         SNK_TRY {
             // L34: raise KeyError("k")
-            SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                    snakehead::box(snakehead::str("k"))), 34);
-        } SNK_EXCEPT(snakehead::KeyError) {
+            SNK_RAISE(py::exception_with<KeyError>(py::box(str("k"))), 34);
+        } SNK_EXCEPT(KeyError) {
             // L36: raise ValueError("v") from None
-            SNK_RAISE(snakehead::with_cause(
-                    snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("v"))), nullptr), 36);
+            SNK_RAISE(py::with_cause(py::exception_with<ValueError>(py::box(str("v"))), nullptr),
+                    36);
         } SNK_END_TRY
-    } SNK_EXCEPT(snakehead::ValueError, v) {
-        ::snk::exception_chaining::describe(v);  SNK_CHECK_GC(38);
+    } SNK_EXCEPT(ValueError, v) {
+        exception_chaining::describe(v);  SNK_CHECK_GC(38);
     } SNK_END_TRY
     SNK_TRY {
         // L40: raise ValueError("v") from KeyError
-        snakehead::ValueError* snk_u = snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("v")));  SNK_KEEP(snk_u); SNK_GC();
-        snakehead::KeyError* snk_u_1 = snakehead::exception_with<snakehead::KeyError>();
-                SNK_KEEP(snk_u_1); SNK_GC();
-        SNK_RAISE(snakehead::with_cause(snk_u, snk_u_1), 40);
-    } SNK_EXCEPT(snakehead::ValueError, v) {
-        ::snk::exception_chaining::describe(v);  SNK_CHECK_GC(42);
+        ValueError* snk_u = py::exception_with<ValueError>(py::box(str("v")));
+                SNK_KEEP(snk_u); SNK_GC();
+        KeyError* snk_u_1 = py::exception_with<KeyError>();  SNK_KEEP(snk_u_1); SNK_GC();
+        SNK_RAISE(py::with_cause(snk_u, snk_u_1), 40);
+    } SNK_EXCEPT(ValueError, v) {
+        exception_chaining::describe(v);  SNK_CHECK_GC(42);
     } SNK_END_TRY
     SNK_TRY {
-        snakehead::OSError* cause = snakehead::exception_with<snakehead::OSError>(
-                snakehead::box(snakehead::str("disk")));  SNK_KEEP(cause); SNK_GC();
+        OSError* cause = py::exception_with<OSError>(py::box(str("disk")));
+                SNK_KEEP(cause); SNK_GC();
         // L45: raise ValueError("v") from cause
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("v"))), cause), 45);
-    } SNK_EXCEPT(snakehead::ValueError, v) {
-        ::snk::exception_chaining::describe(v);  SNK_CHECK_GC(47);
+        SNK_RAISE(py::with_cause(py::exception_with<ValueError>(py::box(str("v"))), cause), 45);
+    } SNK_EXCEPT(ValueError, v) {
+        exception_chaining::describe(v);  SNK_CHECK_GC(47);
     } SNK_END_TRY
     SNK_TRY {
         SNK_TRY {
             // L50: raise KeyError("k")
-            SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                    snakehead::box(snakehead::str("k"))), 50);
-        } SNK_EXCEPT(snakehead::KeyError) {
+            SNK_RAISE(py::exception_with<KeyError>(py::box(str("k"))), 50);
+        } SNK_EXCEPT(KeyError) {
             // L52: raise ValueError("ctx")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("ctx"))), 52);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("ctx"))), 52);
         } SNK_END_TRY
-    } SNK_EXCEPT(snakehead::ValueError, v) {
-        ::snk::exception_chaining::describe(v);  SNK_CHECK_GC(54);
+    } SNK_EXCEPT(ValueError, v) {
+        exception_chaining::describe(v);  SNK_CHECK_GC(54);
     } SNK_END_TRY
     SNK_TRY {
         SNK_TRY {
             // L57: raise KeyError("k")
-            SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                    snakehead::box(snakehead::str("k"))), 57);
-        } SNK_EXCEPT(snakehead::KeyError) {
-            ::snk::exception_chaining::fail_inside();  SNK_CHECK(59);
+            SNK_RAISE(py::exception_with<KeyError>(py::box(str("k"))), 57);
+        } SNK_EXCEPT(KeyError) {
+            exception_chaining::fail_inside();  SNK_CHECK(59);
         } SNK_END_TRY
-    } SNK_EXCEPT(snakehead::RuntimeError, r) {
-        ::snk::exception_chaining::describe(r);  SNK_CHECK_GC(61);
+    } SNK_EXCEPT(RuntimeError, r) {
+        exception_chaining::describe(r);  SNK_CHECK_GC(61);
     } SNK_END_TRY
     SNK_TRY {
         SNK_TRY {
             // L64: raise KeyError("in try")
-            SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                    snakehead::box(snakehead::str("in try"))), 64);
+            SNK_RAISE(py::exception_with<KeyError>(py::box(str("in try"))), 64);
         } SNK_FINALLY {
             // L66: raise ValueError("in finally")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("in finally"))), 66);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("in finally"))), 66);
         } SNK_END_TRY
-    } SNK_EXCEPT(snakehead::ValueError, v) {
-        ::snk::exception_chaining::describe(v);  SNK_CHECK_GC(68);
+    } SNK_EXCEPT(ValueError, v) {
+        exception_chaining::describe(v);  SNK_CHECK_GC(68);
     } SNK_END_TRY
     SNK_TRY {
         {
-            auto&& snk_held_1 = snakehead::make<Exit>();  SNK_KEEP(snk_held_1);
-            SNK_WITH(snk_held_1, 70, Exit*) {
+            auto&& held = py::make<Exit>();  SNK_KEEP(held);
+            SNK_WITH(held, 70, Exit*) {
                 // L71: raise KeyError("in with")
-                SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                        snakehead::box(snakehead::str("in with"))), 71);
+                SNK_RAISE(py::exception_with<KeyError>(py::box(str("in with"))), 71);
             } SNK_END_WITH
         }
                 SNK_PASS();
-    } SNK_EXCEPT(snakehead::LookupError, e) {
-        ::snk::exception_chaining::describe(e);  SNK_CHECK_GC(73);
+    } SNK_EXCEPT(LookupError, e) {
+        exception_chaining::describe(e);  SNK_CHECK_GC(73);
     } SNK_END_TRY
     SNK_TRY {
         SNK_TRY {
             // L76: raise KeyError("k")
-            SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                    snakehead::box(snakehead::str("k"))), 76);
-        } SNK_EXCEPT(snakehead::KeyError, k) {
+            SNK_RAISE(py::exception_with<KeyError>(py::box(str("k"))), 76);
+        } SNK_EXCEPT(KeyError, k) {
             // L78: raise k from k
-            SNK_RAISE(snakehead::with_cause(k, k), 78);
+            SNK_RAISE(py::with_cause(k, k), 78);
         } SNK_END_TRY
-    } SNK_EXCEPT(snakehead::KeyError, again) {
+    } SNK_EXCEPT(KeyError, again) {
         // L80: print(again.__cause__ is again, again.__context__)
-        bool snk_u_2 = snakehead::same_object(snakehead::exception_cause(again), again);  SNK_GC();
-        snakehead::str tmp_1 = snakehead::exception_str_or_none(
-                snakehead::exception_context(again));  SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
-        snakehead::print(snk_u_2, tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(80);
+        bool snk_u_2 = py::same_object(py::exception_cause(again), again);  SNK_GC();
+        str tmp_1 = py::exception_str_or_none(py::exception_context(again));
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
+        py::print(snk_u_2, tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(80);
     } SNK_END_TRY
-    snakehead::ValueError* plain = snakehead::exception_with<snakehead::ValueError>(
-            snakehead::box(snakehead::str("never raised")));  SNK_KEEP(plain); SNK_GC();
-    ::snk::exception_chaining::describe(plain);  SNK_CHECK(82);
+    ValueError* plain = py::exception_with<ValueError>(py::box(str("never raised")));
+            SNK_KEEP(plain); SNK_GC();
+    exception_chaining::describe(plain);  SNK_CHECK(82);
 }
 
 // exception_chaining.py's top, which the initialisation runs.
@@ -198,21 +181,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::exception_chaining::main();  SNK_CHECK_GC(85);
+    exception_chaining::main();  SNK_CHECK_GC(85);
 }
 
 // The module's initialisation (exception_chaining.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -221,16 +204,15 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::exception_chaining::snk_h_init();  SNK_CHECK(85);
+    exception_chaining::snk_h_init();  SNK_CHECK(85);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Exit::trace_fields(snakehead::Tracer&) const {}
+void Exit::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Exit::gc_type{sizeof(Exit), nullptr, nullptr, false, 0, &Exit::descriptor};
-const snakehead::Descriptor Exit::descriptor{"Exit", nullptr, &Exit::gc_type, "__main__",
-        snakehead::type_id("__main__", "Exit"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Exit>};
+const py::GcType Exit::gc_type{sizeof(Exit), nullptr, nullptr, false, 0, &Exit::descriptor};
+const py::Descriptor Exit::descriptor{"Exit", nullptr, &Exit::gc_type, "__main__",
+        py::type_id("__main__", "Exit"), py::Kind::Class, 0, py::object_offset_of<Exit>};
 
 }  // namespace snk::exception_chaining

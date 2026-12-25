@@ -17,19 +17,16 @@ export module next_genexp;
 
 import snakehead;
 
-export namespace snk::next_genexp {
-
-inline constexpr const char* snk_file_ = "next_genexp.py";
-
-}  // namespace snk::next_genexp
-
 namespace snk::next_genexp {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -41,7 +38,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -55,57 +52,56 @@ export namespace snk::next_genexp {
 
 // L6: @dataclass
 // L7: class K:
-struct K : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::Int n{};
+struct K : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    Int n{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snakehead::Int n);
+    void init_(str name, Int n);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int total{};
+inline Int total{};
 
 // L12: def seen(n: int) -> int:
-SNK_SMALL snakehead::Int seen(snakehead::Int n);
+SNK_SMALL Int seen(Int n);
 
 // L17: def find(ks: list[K], name: str) -> K | None:
-K* find(snakehead::list<K*> ks, snakehead::str name);
+K* find(list<K*> ks, str name);
 
 // L21: def first_over(xs: list[int], n: int) -> int:
-snakehead::Int first_over(snakehead::list<snakehead::Int> xs, snakehead::Int n);
+Int first_over(list<Int> xs, Int n);
 
 // L25: def pair(xs: list[list[int]], n: int) -> tuple[int, int] | None:
-std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> pair(
-        snakehead::list<snakehead::list<snakehead::Int>> xs, snakehead::Int n);
+Optional<std::pair<Int, Int>> pair(list<list<Int>> xs, Int n);
 
 // L32: def bump(x: int) -> bool:
-SNK_SMALL bool bump(snakehead::Int x);
+SNK_SMALL bool bump(Int x);
 
 // L41: def inc(x: int) -> bool:
 struct inc_closure_0 {
-    snakehead::Cell<snakehead::Int>* n;
-    bool operator()(snakehead::Int x);
+    py::Cell<Int>* n;
+    bool operator()(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L38: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, total);
+    py::trace(tracer, total);
 }
 
 // next_genexp.py's top, which the initialisation runs.

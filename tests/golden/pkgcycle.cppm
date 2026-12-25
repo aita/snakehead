@@ -16,9 +16,13 @@ export module pkgcycle;
 
 import snakehead;
 
-export namespace snk::pkgcycle {
+namespace snk::pkgcycle {
 
-inline constexpr const char* snk_file_ = "pkgcycle.py";
+namespace py = snakehead;
+
+}  // namespace snk::pkgcycle
+
+export namespace snk::pkgcycle {
 
 // L9: def main() -> None:
 SNK_SMALL void main();

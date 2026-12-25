@@ -1,79 +1,79 @@
 snakehead-sourcemap 1
 file assignment_expr_narrowing.cppm assignment_expr_narrowing.py
 0 92 main()
-57 7 class Node:
-70 13 class Bag:
+54 7 class Node:
+67 13 class Bag:
 file assignment_expr_narrowing.impl.cpp assignment_expr_narrowing.py
 0 92 main()
-24 8 def __init__(self, v: int, nxt: Node | None = None) -> None:
-26 9 self.v = v
-27 10 self.next = nxt
-31 14 def __init__(self, n: int) -> None:
-33 15 self.n = n
-37 17 def __bool__(self) -> bool:
-41 18 print("bool", self.n)
-42 19 return self.n > 0
-f 38 43 17 __bool__
-46 22 def find(k: int) -> Node | None:
-50 23 print("find", k)
-51 24 return Node(k, Node(k + 1)) if k > 0 else None
-f 47 53 22 find
-56 27 def bag(k: int) -> Bag | None:
-60 28 print("bag", k)
-61 29 return Bag(k) if k >= 0 else None
-f 57 62 27 bag
-65 32 def val(k: int) -> int | str | None:
-70 33 return None if k == 0 else k if k > 0 else "s" * -k
-f 66 87 32 val
-90 36 def walk(node: Node | None) -> int:
-94 37 total = 0
-95 38 if node is None:
-96 39 return -1
-98 40 total += node.v
-101 41 while (node := node.next) is not None:
-105 42 total += node.v
-107 43 return total
-f 91 108 36 walk
-111 46 def main() -> None:
-127 47 if (m := find(2)) is not None:
-129 48 print(m.v)
-133 49 if (m := find(0)) is None:
-135 50 print("none", m is None)
-139 51 if m := find(3):
-141 52 print(m is None)
-146 53 if (m := find(1)) is not None and (n := m.next) is not None and n.v > 1:
-150 54 print(m.v, n.v)
-156 55 if (m := find(1)) is None or m.v == 1:
-158 56 print("or")
-161 57 print(m.v if (m := find(4)) is not None else 0)
-164 58 for k in (-1, 0, 1):
-173 59 if b := bag(k):
-180 60 print("true", b.n)
-182 62 print("false")
-187 63 for k in (-2, 0, 5):
-196 64 if isinstance(x := val(k), int):
-198 65 print("int", x + 1)
-199 66 elif x is not None:
-200 67 print("str", x + "!")
-206 68 if isinstance((y := val(k)), (int, str)):
-208 69 print(y)
-213 70 if (z := val(k)) is None:
-216 71 print("None")
-222 72 print(walk(Node(1, Node(2, Node(3)))), walk(None))
-229 73 q = 4
-234 74 while (r := q % 3) != 0:
-238 75 print(q, r)
-239 76 q += 1
-241 77 print(q, r)
-247 78 while (node := find(q)) is not None:
-251 79 q -= 3
-252 80 if node.v == 0:
-253 81 break
-256 82 print(q, node is None)
-260 83 if (c := len("abc")) in (1, 3):
-262 84 print("in", c)
-264 85 w: int | None = None
-267 86 print((w := 5) + 1, w)
-272 87 if w is not None:
-274 88 print((w := None) is None, w is None)
-f 112 277 46 main
+28 8 def __init__(self, v: int, nxt: Node | None = None) -> None:
+30 9 self.v = v
+31 10 self.next = nxt
+35 14 def __init__(self, n: int) -> None:
+37 15 self.n = n
+41 17 def __bool__(self) -> bool:
+45 18 print("bool", self.n)
+46 19 return self.n > 0
+f 42 47 17 __bool__
+50 22 def find(k: int) -> Node | None:
+54 23 print("find", k)
+55 24 return Node(k, Node(k + 1)) if k > 0 else None
+f 51 57 22 find
+60 27 def bag(k: int) -> Bag | None:
+64 28 print("bag", k)
+65 29 return Bag(k) if k >= 0 else None
+f 61 66 27 bag
+69 32 def val(k: int) -> int | str | None:
+74 33 return None if k == 0 else k if k > 0 else "s" * -k
+f 70 88 32 val
+91 36 def walk(node: Node | None) -> int:
+95 37 total = 0
+96 38 if node is None:
+97 39 return -1
+99 40 total += node.v
+102 41 while (node := node.next) is not None:
+106 42 total += node.v
+108 43 return total
+f 92 109 36 walk
+112 46 def main() -> None:
+126 47 if (m := find(2)) is not None:
+128 48 print(m.v)
+132 49 if (m := find(0)) is None:
+134 50 print("none", m is None)
+138 51 if m := find(3):
+140 52 print(m is None)
+145 53 if (m := find(1)) is not None and (n := m.next) is not None and n.v > 1:
+149 54 print(m.v, n.v)
+155 55 if (m := find(1)) is None or m.v == 1:
+157 56 print("or")
+160 57 print(m.v if (m := find(4)) is not None else 0)
+163 58 for k in (-1, 0, 1):
+172 59 if b := bag(k):
+179 60 print("true", b.n)
+181 62 print("false")
+186 63 for k in (-2, 0, 5):
+195 64 if isinstance(x := val(k), int):
+197 65 print("int", x + 1)
+198 66 elif x is not None:
+199 67 print("str", x + "!")
+205 68 if isinstance((y := val(k)), (int, str)):
+207 69 print(y)
+212 70 if (z := val(k)) is None:
+215 71 print("None")
+221 72 print(walk(Node(1, Node(2, Node(3)))), walk(None))
+226 73 q = 4
+231 74 while (r := q % 3) != 0:
+235 75 print(q, r)
+236 76 q += 1
+238 77 print(q, r)
+244 78 while (node := find(q)) is not None:
+248 79 q -= 3
+249 80 if node.v == 0:
+250 81 break
+253 82 print(q, node is None)
+257 83 if (c := len("abc")) in (1, 3):
+259 84 print("in", c)
+261 85 w: int | None = None
+263 86 print((w := 5) + 1, w)
+266 87 if w is not None:
+268 88 print((w := None) is None, w is None)
+f 113 271 46 main

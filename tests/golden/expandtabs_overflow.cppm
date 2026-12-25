@@ -14,9 +14,13 @@ export module expandtabs_overflow;
 
 import snakehead;
 
-export namespace snk::expandtabs_overflow {
+namespace snk::expandtabs_overflow {
 
-inline constexpr const char* snk_file_ = "expandtabs_overflow.py";
+namespace py = snakehead;
+
+}  // namespace snk::expandtabs_overflow
+
+export namespace snk::expandtabs_overflow {
 
 // L4: def main() -> None:
 void main();

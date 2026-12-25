@@ -46,28 +46,35 @@ export module struct_;
 
 import snakehead;
 
+namespace snk::struct_ {
+
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::Object;
+
+}  // namespace snk::struct_
+
 export namespace snk::struct_ {
 
 // L52: class error(Exception):
-struct error : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct error : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::Int AS_INT_{};
-inline snakehead::Int AS_FLOAT_{};
-inline snakehead::Int AS_BOOL_{};
-inline snakehead::Int TYPE_NAME_{};
+inline Int AS_INT_{};
+inline Int AS_FLOAT_{};
+inline Int AS_BOOL_{};
+inline Int TYPE_NAME_{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, AS_INT_);
-    snakehead::trace(snk_h_tracer, AS_FLOAT_);
-    snakehead::trace(snk_h_tracer, AS_BOOL_);
-    snakehead::trace(snk_h_tracer, TYPE_NAME_);
+    py::trace(tracer, AS_INT_);
+    py::trace(tracer, AS_FLOAT_);
+    py::trace(tracer, AS_BOOL_);
+    py::trace(tracer, TYPE_NAME_);
 }
 
 // ../../stdlib/struct.py's top, which the initialisation runs.
@@ -78,11 +85,11 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class error for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_error_{&error::descriptor, nullptr, 0, nullptr, 0,
-        nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<error>())); },
-        "error", 0, nullptr, 0, &snakehead::dyn::clone_object<error>};
-inline const bool snk_dyn_error_registered_ = snakehead::dyn::register_class(&snk_dyn_error_);
+inline const py::dyn::ClassTable snk_dyn_error_{&error::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<error>())); }, "error", 0, nullptr, 0,
+        &py::dyn::clone_object<error>};
+inline const bool snk_dyn_error_registered_ = py::dyn::register_class(&snk_dyn_error_);
 
 }  // namespace snk::struct_

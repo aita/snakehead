@@ -17,114 +17,117 @@ export module any_structural;
 
 import snakehead;
 
+namespace snk::any_structural {
+
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::any_structural
+
 export namespace snk::any_structural {
 
-inline constexpr const char* snk_file_ = "any_structural.py";
-
 // L9: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
 
     // L10: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: class Polygon(Shape):
 struct Polygon : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int sides{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int sides{};
 
     // L15: def __init__(self, name: str, sides: int) -> None:
-    SNK_SMALL void init_(snakehead::str name, snakehead::Int sides);
+    SNK_SMALL void init_(str name, Int sides);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: class Square(Polygon):
 struct Square : Polygon {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L21: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L25: @dataclass(order=True)
 // L26: class Version:
-struct Version : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int major{};
-    snakehead::Int minor{};
-    snakehead::list<snakehead::str> tags{};
+struct Version : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int major{};
+    Int minor{};
+    list<str> tags{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int major, snakehead::Int minor, snakehead::list<snakehead::str> tags);
+    void init_(Int major, Int minor, list<str> tags);
 
     // (the __eq__ @dataclass generates)
     virtual bool eq_(const Version* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L32: @dataclass
 // L33: class Release(Version):
 struct Release : Version {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str title{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str title{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int major, snakehead::Int minor, snakehead::list<snakehead::str> tags,
-            snakehead::str title = "");
+    void init_(Int major, Int minor, list<str> tags, str title = "");
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Version* snk_h_other_) const override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L37: class Span(NamedTuple):
-struct Span : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str label{};
-    snakehead::list<snakehead::Int> parts{};
+struct Span : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str label{};
+    list<Int> parts{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str label, snakehead::list<snakehead::Int> parts);
+    void init_(str label, list<Int> parts);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::pair<snakehead::str, snakehead::list<snakehead::Int>> as_tuple_(const Span* o) {
-         return {o->label, o->parts}; }
+inline std::pair<str, list<Int>> as_tuple_(const Span* o) { return {o->label, o->parts}; }
 
 // L42: class Oops(Exception):
-struct Oops : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Oops : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L49: def classify(v: Any) -> str:
-snakehead::str classify(snakehead::Any v);
+str classify(Any v);
 
 // L70: def shape_name(v: Any) -> str:
-SNK_SMALL snakehead::str shape_name(snakehead::Any v);
+SNK_SMALL str shape_name(Any v);
 
 // L80: def parse(text: str, as_int: bool) -> Any:
-SNK_SMALL snakehead::Any parse(snakehead::str text, bool as_int);
+SNK_SMALL Any parse(str text, bool as_int);
 
 // L86: def mode_of(m: Mode) -> Any:
-SNK_SMALL snakehead::Any mode_of(snakehead::str m);
+SNK_SMALL Any mode_of(str m);
 
 // L90: def main() -> None:
 void main();

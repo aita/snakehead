@@ -15,96 +15,99 @@ import snakehead;
 
 namespace snk::function_values_in_comprehension {
 
+using py::LookupError, py::ValueError;
+
+constexpr const char* snk_file_ = "function_values_in_comprehension.py";
+
 // L17: def __init__(self, work: Callable[[], int]) -> None:
-SNK_SMALL void Task::init_(snakehead::fn<snakehead::Int()> work)
+SNK_SMALL void Task::init_(fn<Int()> work)
 {
-    this->work = snakehead::stored<snakehead::fn<snakehead::Int()>>(this, work);
+    this->work = py::stored<fn<Int()>>(this, work);
 }
 
 // L20: def run(self) -> int:
-SNK_SMALL snakehead::Int Task::run()
+SNK_SMALL Int Task::run()
 {
-    SNK_DEF("run", 20, snakehead::Int);  SNK_ROOTS((snakehead::Int) result_2);
+    SNK_DEF("run", 20, Int);  SNK_ROOTS((Int) result_2);
 
     // L21: return self.work()
-    snakehead::Int result_2 = work();  SNK_KEEP(result_2); SNK_CHECK_GC(21);
+    Int result_2 = this->work();  SNK_KEEP(result_2); SNK_CHECK_GC(21);
     return result_2;
 }
 
 // L8: def index(xs: list[int], n: int) -> int:
-SNK_SMALL snakehead::Int index(snakehead::list<snakehead::Int> xs, snakehead::Int n)
+SNK_SMALL Int index(list<Int> xs, Int n)
 {
-    SNK_DEF_LEAF("index", 8, snakehead::Int);
+    SNK_DEF_LEAF("index", 8, Int);
 
     // L9: return xs[n]
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(xs.item(n, item_1), 9);
     return item_1;
 }
 
 // L12: def parse(text: str) -> int:
-SNK_SMALL snakehead::Int parse(snakehead::str text)
+SNK_SMALL Int parse(str text)
 {
-    SNK_DEF("parse", 12, snakehead::Int);
+    SNK_DEF("parse", 12, Int);
 
     // L13: return int(text)
-    snakehead::Int tmp_1 = snakehead::parse_int(text);  SNK_CHECK(13);
+    Int tmp_1 = py::parse_int(text);  SNK_CHECK(13);
     return tmp_1;
 }
 
 // L24: def result(task: Task) -> str:
-snakehead::str result(Task* task)
+str result(Task* task)
 {
-    SNK_DEF("result", 24, snakehead::str);
+    SNK_DEF("result", 24, str);
 
-    snakehead::str result_1 = {};
-            SNK_ROOTS(task, result_1, (snakehead::Int) run_1, (snakehead::str) tmp_1);
+    str result_1 = {};  SNK_ROOTS(task, result_1, (Int) run_1, (str) tmp_1);
     SNK_TRY {
         // L26: return str(task.run())
-        snakehead::Int run_1 = task->run();  SNK_KEEP(run_1); SNK_CHECK_GC(26);
-        snakehead::str tmp_1 = snakehead::to_str(run_1);  SNK_KEEP(tmp_1, run_1); SNK_CHECK_GC(26);
+        Int run_1 = task->run();  SNK_KEEP(run_1); SNK_CHECK_GC(26);
+        str tmp_1 = py::to_str(run_1);  SNK_KEEP(tmp_1, run_1); SNK_CHECK_GC(26);
         result_1 = tmp_1;  SNK_KEEP(result_1);
-    } SNK_EXCEPT(snakehead::LookupError) {
+    } SNK_EXCEPT(LookupError) {
         result_1 = "no item";  SNK_KEEP(result_1);
-    } SNK_EXCEPT(snakehead::ValueError) {
+    } SNK_EXCEPT(ValueError) {
         result_1 = "no number";  SNK_KEEP(result_1);
     } SNK_END_TRY
     return result_1;
 }
 
-snakehead::Int lambda_closure_0::operator()()
+Int lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 35, snakehead::Int);
+    SNK_DEF("<lambda>", 35, Int);
 
     // L35: index(xs, 2))]
-    snakehead::Int index_1 = ::snk::function_values_in_comprehension::index(xs, 2);  SNK_CHECK(35);
+    Int index_1 = function_values_in_comprehension::index(xs, 2);  SNK_CHECK(35);
     return index_1;
 }
 
-snakehead::Int lambda_closure_1::operator()()
+Int lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 36, snakehead::Int);
+    SNK_DEF("<lambda>", 36, Int);
 
     // L36: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
-    snakehead::Int index_1 = ::snk::function_values_in_comprehension::index(xs, 1);  SNK_CHECK(36);
+    Int index_1 = function_values_in_comprehension::index(xs, 1);  SNK_CHECK(36);
     return index_1;
 }
 
-snakehead::Int lambda_closure_2::operator()()
+Int lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 36, snakehead::Int);
+    SNK_DEF("<lambda>", 36, Int);
 
     // L36: parse("6")), Task(lambda: parse("x"))]
-    snakehead::Int parse_1 = ::snk::function_values_in_comprehension::parse("6");  SNK_CHECK(36);
+    Int parse_1 = function_values_in_comprehension::parse("6");  SNK_CHECK(36);
     return parse_1;
 }
 
-snakehead::Int lambda_closure_3::operator()()
+Int lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 36, snakehead::Int);
+    SNK_DEF("<lambda>", 36, Int);
 
     // L36: parse("x"))]
-    snakehead::Int parse_1 = ::snk::function_values_in_comprehension::parse("x");  SNK_CHECK(36);
+    Int parse_1 = function_values_in_comprehension::parse("x");  SNK_CHECK(36);
     return parse_1;
 }
 
@@ -113,36 +116,33 @@ void main()
 {
     SNK_DEF("main", 33, void);
 
-    snakehead::list<snakehead::Int> xs{4, 5};
-    snakehead::list<Task*> tasks{snakehead::init(snakehead::make<Task>(), lambda_closure_0{xs})};
+    list<Int> xs{4, 5};
+    list<Task*> tasks{py::init(py::make<Task>(), lambda_closure_0{xs})};
     // L36: tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")),
     //         Task(lambda: parse("x"))]
-    snakehead::list<Task*> snk_h_comp_36_13;
-            SNK_ROOTS(xs, tasks, snk_h_comp_36_13, (Task*) task_1, (Task*) task_2,
-                    (snakehead::list<snakehead::str>) snk_h_comp_37_10, (Task*) snk_h_v_t_37_10);
-    for (std::int64_t snk_h_v_ZuZu36_13 = 0; snk_h_v_ZuZu36_13 < 2; ) {  SNK_GC_POLL(36);
-        const std::int64_t snk_h_v_ZuZu36_13_end_1 =
-                snakehead::range_block_end(snk_h_v_ZuZu36_13, 2, 1);
-        for (; snk_h_v_ZuZu36_13 < snk_h_v_ZuZu36_13_end_1; snk_h_v_ZuZu36_13++) {  SNK_GC();
-            snk_h_comp_36_13.append(snakehead::init(snakehead::make<Task>(), lambda_closure_1{xs}));
+    list<Task*> comp;
+            SNK_ROOTS(xs, tasks, comp, (Task*) task_1, (Task*) task_2, (list<str>) comp_2,
+                    (Task*) t);
+    for (std::int64_t ZuZu36_13 = 0; ZuZu36_13 < 2; ) {  SNK_GC_POLL(36);
+        const std::int64_t ZuZu36_13_end_1 = py::range_block_end(ZuZu36_13, 2, 1);
+        for (; ZuZu36_13 < ZuZu36_13_end_1; ZuZu36_13++) {  SNK_GC();
+            comp.append(py::init(py::make<Task>(), lambda_closure_1{xs}));
         }
     }
             SNK_DROP(xs);
-    Task* task_1 = snakehead::init(snakehead::make<Task>(), lambda_closure_2{});  SNK_KEEP(task_1);
-    Task* task_2 = snakehead::init(snakehead::make<Task>(), lambda_closure_3{});  SNK_KEEP(task_2);
-    tasks += snk_h_comp_36_13 + snakehead::list<Task*>{task_1, task_2};
-            SNK_KEEP(tasks); SNK_DROP(snk_h_comp_36_13, task_1, task_2); SNK_GC();
+    Task* task_1 = py::init(py::make<Task>(), lambda_closure_2{});  SNK_KEEP(task_1);
+    Task* task_2 = py::init(py::make<Task>(), lambda_closure_3{});  SNK_KEEP(task_2);
+    tasks += comp + list<Task*>{task_1, task_2};
+            SNK_KEEP(tasks); SNK_DROP(comp, task_1, task_2); SNK_GC();
     // L37: print([result(t) for t in tasks])
-    snakehead::list<snakehead::str> snk_h_comp_37_10;  SNK_KEEP(snk_h_comp_37_10);
-    for (Task* snk_h_v_t_37_10 : tasks) {  SNK_KEEP(snk_h_v_t_37_10); SNK_GC_POLL(37);
+    list<str> comp_2;  SNK_KEEP(comp_2);
+    for (Task* t : tasks) {  SNK_KEEP(t); SNK_GC_POLL(37);
         // L37: [result(t) for t in tasks])
-        snakehead::str result_2 = ::snk::function_values_in_comprehension::result(snk_h_v_t_37_10);
-                SNK_CHECK(37);
-        snk_h_comp_37_10.append(result_2);
+        str result_2 = function_values_in_comprehension::result(t);  SNK_CHECK(37);
+        comp_2.append(result_2);
     }
             SNK_DROP(tasks);
-    snakehead::print(snk_h_comp_37_10);
-            SNK_KEEP(snk_h_comp_37_10); SNK_DROP(snk_h_comp_37_10); SNK_CHECK_GC(37);
+    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(37);
 }
 
 // function_values_in_comprehension.py's top, which the initialisation runs.
@@ -150,21 +150,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::function_values_in_comprehension::main();  SNK_CHECK_GC(40);
+    function_values_in_comprehension::main();  SNK_CHECK_GC(40);
 }
 
 // The module's initialisation (function_values_in_comprehension.py's top): it runs once, at the
 //         first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -173,30 +173,30 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::function_values_in_comprehension::snk_h_init();  SNK_CHECK(40);
+    function_values_in_comprehension::snk_h_init();  SNK_CHECK(40);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Task::trace_fields(snakehead::Tracer& t) const
+void Task::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->work);
+    py::trace(t, this->work);
 }
 
 SNK_CLASS_TABLES(Task, "Task", "__main__");
 
-void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->xs);
+    py::trace(t, this->xs);
 }
 
-void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->xs);
+    py::trace(t, this->xs);
 }
 
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::function_values_in_comprehension

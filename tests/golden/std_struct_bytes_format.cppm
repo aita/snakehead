@@ -17,21 +17,26 @@ export module std_struct_bytes_format;
 import snakehead;
 import struct_;
 
+namespace snk::std_struct_bytes_format {
+
+namespace py = snakehead;
+using py::bytes;
+
+}  // namespace snk::std_struct_bytes_format
+
 export namespace snk::std_struct_bytes_format {
 
-inline constexpr const char* snk_file_ = "std_struct_bytes_format.py";
-
 inline ::snk::struct_::Struct* H{};
-inline snakehead::bytes F{};
+inline bytes F{};
 
 // L9: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, H);
-    snakehead::trace(snk_h_tracer, F);
+    py::trace(tracer, H);
+    py::trace(tracer, F);
 }
 
 // std_struct_bytes_format.py's top, which the initialisation runs.

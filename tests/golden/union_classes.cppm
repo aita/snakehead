@@ -20,14 +20,19 @@ export module union_classes;
 
 import snakehead;
 
-export namespace snk::union_classes {
+namespace snk::union_classes {
 
-inline constexpr const char* snk_file_ = "union_classes.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str, py::tuple_of;
+
+}  // namespace snk::union_classes
+
+export namespace snk::union_classes {
 
 // L8: class Op(Enum):
 enum class Op { ADD, MUL };
-inline constexpr snakehead::Descriptor Op_type_{"Op", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Op"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Op_type_{"Op", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Op"), py::Kind::Enum};
 
 inline constexpr std::array<Op, 2> enum_members_(Op)
 {
@@ -40,14 +45,14 @@ inline const char* enum_name_(Op c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Op c)
+inline Int enum_value_(Op c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Op(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Op, snakehead::Int value)
+inline int enum_index_(Op, Int value)
 {
     for (Op c : enum_members_(Op{}))
         if (enum_value_(c) == value)
@@ -57,15 +62,15 @@ inline int enum_index_(Op, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Op, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Op, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Op";
+    message = py::to_text(value) + " is not a valid Op";
     return message.c_str();
 }
 
 // Op[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Op, const snakehead::str& name)
+inline int enum_name_index_(Op, const str& name)
 {
     for (Op c : enum_members_(Op{}))
         if (name == enum_name_(c))
@@ -77,11 +82,10 @@ inline std::string to_text(Op c) { return std::string("Op.") + enum_name_(c); }
 
 inline std::string repr_text(Op c)
 {
-    return std::string("<Op.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Op.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Op c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Op c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Op a, Op b) { return a == b; }
 
 }  // namespace snk::union_classes
@@ -92,7 +96,7 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -104,7 +108,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -118,61 +122,56 @@ export namespace snk::union_classes {
 
 struct Call;
 
-}  // namespace snk::union_classes
-
-export namespace snk::union_classes {
-
 // L13: @dataclass(frozen=True)
 // L14: class Num:
 struct Num {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int value;
+    static const py::Descriptor descriptor;
+    Int value;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Num& snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(const Num& o) { return snakehead::hash_fields(o.value); }
-inline std::int64_t tuple_hash(const Num& o) { return snakehead::detail::hash_of_fields(o.value); }
-inline bool key_equal(const Num& a, const Num& b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(const Num& o) { return py::hash_fields(o.value); }
+inline std::int64_t tuple_hash(const Num& o) { return py::detail::hash_of_fields(o.value); }
+inline bool key_equal(const Num& a, const Num& b) { return py::py_eq(a, b); }
 
 // L18: @dataclass(frozen=True)
 // L19: class Name:
-struct Name : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::Int line{};
+struct Name : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    Int line{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str name, snakehead::Int line);
+    void init_(str name, Int line);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Name* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(Name* o) {
-         if (o == nullptr) return snakehead::hash_key(std::monostate{});
-        return snakehead::hash_fields(o->name, o->line); }
-inline std::int64_t tuple_hash(Name* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
-        return snakehead::detail::hash_of_fields(o->name, o->line); }
-inline bool key_equal(Name* a, Name* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Name* o) { if (o == nullptr) return py::hash_key(std::monostate{});
+        return py::hash_fields(o->name, o->line); }
+inline std::int64_t tuple_hash(Name* o) { if (o == nullptr) return py::detail::hash_of_none;
+        return py::detail::hash_of_fields(o->name, o->line); }
+inline bool key_equal(Name* a, Name* b) { return py::py_eq(a, b); }
 
 // L24: @dataclass(frozen=True)
 // L25: class Bin:
-struct Bin : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Bin : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     Op op{};
     std::variant<Bin*, Call*, Name*, Num> left{};
     std::variant<Bin*, Call*, Name*, Num> right{};
@@ -182,97 +181,95 @@ struct Bin : snakehead::Object {
             std::variant<Bin*, Call*, Name*, Num> right);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Bin* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(Bin* o) {
-         if (o == nullptr) return snakehead::hash_key(std::monostate{});
-        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
-        return snakehead::hash_fields(o->op, o->left, o->right); }
-inline std::int64_t tuple_hash(Bin* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
-        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
-        return snakehead::detail::hash_of_fields(o->op, o->left, o->right); }
-inline bool key_equal(Bin* a, Bin* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Bin* o) { if (o == nullptr) return py::hash_key(std::monostate{});
+        py::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return py::hash_fields(o->op, o->left, o->right); }
+inline std::int64_t tuple_hash(Bin* o) { if (o == nullptr) return py::detail::hash_of_none;
+        py::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return py::detail::hash_of_fields(o->op, o->left, o->right); }
+inline bool key_equal(Bin* a, Bin* b) { return py::py_eq(a, b); }
 
 // L31: @dataclass(frozen=True)
 // L32: class Call:
-struct Call : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Call : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     std::variant<Bin*, Call*, Name*, Num> fn{};
-    snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>> args{};
+    tuple_of<std::variant<Bin*, Call*, Name*, Num>> args{};
     std::variant<Bin*, Call*, Name*, Num, std::monostate> star{};
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<Bin*, Call*, Name*, Num> fn,
-            snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>> args,
+            tuple_of<std::variant<Bin*, Call*, Name*, Num>> args,
             std::variant<Bin*, Call*, Name*, Num, std::monostate> star);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Call* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(Call* o) {
-         if (o == nullptr) return snakehead::hash_key(std::monostate{});
-        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
-        return snakehead::hash_fields(o->fn, o->args, o->star); }
-inline std::int64_t tuple_hash(Call* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
-        snakehead::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
-        return snakehead::detail::hash_of_fields(o->fn, o->args, o->star); }
-inline bool key_equal(Call* a, Call* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Call* o) { if (o == nullptr) return py::hash_key(std::monostate{});
+        py::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return py::hash_fields(o->fn, o->args, o->star); }
+inline std::int64_t tuple_hash(Call* o) { if (o == nullptr) return py::detail::hash_of_none;
+        py::recursion_guard recursion_depth_; if (!recursion_depth_) return 0;
+        return py::detail::hash_of_fields(o->fn, o->args, o->star); }
+inline bool key_equal(Call* a, Call* b) { return py::py_eq(a, b); }
 
 // L41: @dataclass
 // L42: class Cell:
-struct Cell : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
+struct Cell : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int v);
+    void init_(Int v);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Cell* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L46: @dataclass
 // L47: class Row:
-struct Row : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<std::variant<Cell*, Row*>> cells{};
+struct Row : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<std::variant<Cell*, Row*>> cells{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::list<std::variant<Cell*, Row*>> cells);
+    void init_(list<std::variant<Cell*, Row*>> cells);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Row* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L51: class Token:
-struct Token : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Token : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L52: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L56: def eq(a: Expr, b: Expr | None) -> bool:

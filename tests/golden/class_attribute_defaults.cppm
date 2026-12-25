@@ -17,70 +17,75 @@ export module class_attribute_defaults;
 
 import snakehead;
 
-export namespace snk::class_attribute_defaults {
+namespace snk::class_attribute_defaults {
 
-inline constexpr const char* snk_file_ = "class_attribute_defaults.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::class_attribute_defaults
+
+export namespace snk::class_attribute_defaults {
 
 constexpr std::int64_t snk_h_class_BaseZd_count = 0;
 constexpr std::int64_t snk_h_class_BaseZd_sides = 1;
 
 // L5: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int count{};
-    snakehead::str label{};
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int count{};
+    str label{};
     double scale{};
-    snakehead::member<Base> owner{};
-    snakehead::Int sides{};
-    snakehead::str seen{};
+    py::member<Base> owner{};
+    Int sides{};
+    str seen{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     void init_();
 
-    SNK_SMALL void rename(snakehead::str s);
+    SNK_SMALL void rename(str s);
 
-    void add(snakehead::Int n);
+    void add(Int n);
 
-    snakehead::str show();
+    str show();
 
-    virtual snakehead::Int snk_h_get0_count();
+    virtual Int snk_h_get0_count();
 
-    virtual snakehead::str snk_h_get0_label();
+    virtual str snk_h_get0_label();
 
-    virtual snakehead::Int snk_h_get0_sides();
+    virtual Int snk_h_get0_sides();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: class Low(Base):
 struct Low : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr std::int64_t snk_h_value_count = 10;
     static constexpr std::int64_t snk_h_value_sides = 2;
 
     // L26: class Low(Base):
-    SNK_SMALL snakehead::Int snk_h_get0_count() override;
+    SNK_SMALL Int snk_h_get0_count() override;
 
     // L26: class Low(Base):
-    SNK_SMALL snakehead::str snk_h_get0_label() override;
+    SNK_SMALL str snk_h_get0_label() override;
 
     // L26: class Low(Base):
-    SNK_SMALL snakehead::Int snk_h_get0_sides() override;
+    SNK_SMALL Int snk_h_get0_sides() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L32: class Quiet(Base):
 struct Quiet : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L33: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline double snk_h_class_BaseZd_scale{};
@@ -88,16 +93,16 @@ inline Base* snk_h_class_BaseZd_owner{};
 inline Base* a{};
 inline Low* b{};
 inline Quiet* q{};
-inline snakehead::list<Base*> xs = snakehead::list<Base*>::of_object(nullptr);
+inline list<Base*> xs = list<Base*>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_BaseZd_owner);
-    snakehead::trace(snk_h_tracer, a);
-    snakehead::trace(snk_h_tracer, b);
-    snakehead::trace(snk_h_tracer, q);
-    snakehead::trace(snk_h_tracer, xs);
+    py::trace(tracer, snk_h_class_BaseZd_owner);
+    py::trace(tracer, a);
+    py::trace(tracer, b);
+    py::trace(tracer, q);
+    py::trace(tracer, xs);
 }
 
 // class_attribute_defaults.py's top, which the initialisation runs.

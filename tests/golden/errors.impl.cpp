@@ -17,20 +17,24 @@ import snakehead;
 
 namespace snk::errors {
 
+using py::none;
+
+constexpr const char* snk_file_ = "errors.py";
+
 // L7: def __init__(self, code: int) -> None:
-SNK_SMALL void Oops::init_(snakehead::Int code)
+SNK_SMALL void Oops::init_(Int code)
 {
     SNK_DEF("__init__", 7, void);
 
-    snakehead::set_exception_args(this);
-    this->code = snakehead::stored<snakehead::Int>(this, code);
+    py::set_exception_args(this);
+    this->code = py::stored<Int>(this, code);
 }
 
 // L17: def __init__(self, name: str) -> None:
-SNK_SMALL void Scope::init_(snakehead::str name)
+SNK_SMALL void Scope::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    depth = 0;
+    this->name = py::stored<str>(this, name);
+    this->depth = 0;
 }
 
 // L21: def __enter__(self) -> "Scope":
@@ -38,45 +42,45 @@ SNK_SMALL Scope* Scope::enter_()
 {
     SNK_DEF("__enter__", 21, Scope*);
 
-    snakehead::print("enter", name);  SNK_CHECK(22);
-    depth += 1;
+    py::print("enter", this->name);  SNK_CHECK(22);
+    this->depth += 1;
     return this;
 }
 
 // L26: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
 //         TracebackType | None) -> None:
-SNK_SMALL bool Scope::exit_(snakehead::BaseException* exc)
+SNK_SMALL bool Scope::exit_(BaseException* exc)
 {
     SNK_DEF("__exit__", 26, bool);
 
-    snakehead::print("exit", name, exc != nullptr);  SNK_CHECK(28);
+    py::print("exit", this->name, exc != none);  SNK_CHECK(28);
     return false;
 }
 
 // L31: def check(n: int) -> int:
-snakehead::Int check(snakehead::Int n)
+Int check(Int n)
 {
-    SNK_DEF("check", 31, snakehead::Int);
+    SNK_DEF("check", 31, Int);
 
     if (n % 3 == 0) {
         // L33: raise Oops(n)
-        Oops* oops_1 = snakehead::init(snakehead::make<Oops>(), n);  SNK_CHECK(33);
+        Oops* oops_1 = py::init(py::make<Oops>(), n);  SNK_CHECK(33);
         SNK_RAISE(oops_1, 33);
     }
     if (n % 5 == 0) {
         // L35: raise Worse(n)
-        Worse* worse_1 = snakehead::init(snakehead::make<Worse>(), n);  SNK_CHECK(35);
+        Worse* worse_1 = py::init(py::make<Worse>(), n);  SNK_CHECK(35);
         SNK_RAISE(worse_1, 35);
     }
     return n * 2;
 }
 
 // L39: def total(limit: int) -> int:
-snakehead::Int total(snakehead::Int limit)
+Int total(Int limit)
 {
-    SNK_DEF("total", 39, snakehead::Int);
+    SNK_DEF("total", 39, Int);
 
-    snakehead::Int s = 0;
+    Int s = 0;
     // L41: for i in range(limit):
     //          try:
     //              s += check(i)
@@ -91,36 +95,35 @@ snakehead::Int total(snakehead::Int limit)
     //              print("fine", i)
     //          finally:
     //              s += 1
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = limit;
+    Int i_from_1 = Int(0);
+    Int i_to_1 = limit;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(s, i_from_1, i_to_1, (snakehead::RangeLoop<true>) i_range_1,
-                    (snakehead::Int) i_big_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_ROOTS(s, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC();
             bool breaking_1 = false;
             bool continuing_1 = false;  SNK_POLL(41);
             SNK_TRY {
                 // L43: s += check(i)
-                snakehead::Int check_1 = ::snk::errors::check(i_big_1);  SNK_CHECK(43);
+                Int check_1 = errors::check(i_big_1);  SNK_CHECK(43);
                 s += check_1;  SNK_KEEP(s);
             } SNK_EXCEPT(Worse, e) {
-                snakehead::print("worse", e->code);  SNK_CHECK(45);
+                py::print("worse", e->code);  SNK_CHECK(45);
                 if (e->code > 10) {
                     breaking_1 = true;
                     return;
                 }
                 continuing_1 = true;
             } SNK_EXCEPT(Oops, e) {
-                snakehead::print("oops", e->code);  SNK_CHECK(50);
+                py::print("oops", e->code);  SNK_CHECK(50);
             } SNK_ELSE {
-                snakehead::print("fine", i_big_1);  SNK_KEEP(i_big_1); SNK_CHECK(52);
+                py::print("fine", i_big_1);  SNK_KEEP(i_big_1); SNK_CHECK(52);
             } SNK_FINALLY {
                 s += 1;  SNK_KEEP(s);
             } SNK_END_TRY
@@ -136,19 +139,19 @@ snakehead::Int total(snakehead::Int limit)
             bool continuing = false;  SNK_POLL(41);
             SNK_TRY {
                 // L43: s += check(i)
-                snakehead::Int check_2 = ::snk::errors::check(i);  SNK_CHECK(43);
+                Int check_2 = errors::check(i);  SNK_CHECK(43);
                 s += check_2;  SNK_KEEP(s);
             } SNK_EXCEPT(Worse, e) {
-                snakehead::print("worse", e->code);  SNK_CHECK(45);
+                py::print("worse", e->code);  SNK_CHECK(45);
                 if (e->code > 10) {
                     breaking = true;
                     return;
                 }
                 continuing = true;
             } SNK_EXCEPT(Oops, e) {
-                snakehead::print("oops", e->code);  SNK_CHECK(50);
+                py::print("oops", e->code);  SNK_CHECK(50);
             } SNK_ELSE {
-                snakehead::print("fine", i);
+                py::print("fine", i);
             } SNK_FINALLY {
                 s += 1;  SNK_KEEP(s);
             } SNK_END_TRY
@@ -162,20 +165,18 @@ snakehead::Int total(snakehead::Int limit)
 }
 
 // L58: def first_big(xs: list[int], bound: int) -> int:
-snakehead::Int first_big(snakehead::list<snakehead::Int> xs, snakehead::Int bound)
+Int first_big(list<Int> xs, Int bound)
 {
-    SNK_DEF("first_big", 58, snakehead::Int);
+    SNK_DEF("first_big", 58, Int);
 
-    snakehead::Int result = 0;
+    Int result = 0;
     bool returning = false;
-            SNK_ROOTS(xs, bound, result, (snakehead::shadow::ErasedWide) snk_held_1, (Scope*) sc,
-                    (snakehead::Int) x);
+            SNK_ROOTS(xs, bound, result, (py::shadow::ErasedWide) held, (Scope*) sc, (Int) x);
     {
-        auto&& snk_held_1 = snakehead::init(snakehead::make<Scope>(), "search");
-                SNK_KEEP(snk_held_1);
-        SNK_WITH(snk_held_1, 59, Scope* sc) {
+        auto&& held = py::init(py::make<Scope>(), "search");  SNK_KEEP(held);
+        SNK_WITH(held, 59, Scope* sc) {
                     SNK_KEEP(sc);
-            for (snakehead::Int x : xs) {  SNK_KEEP(x); SNK_POLL(60);
+            for (Int x : xs) {  SNK_KEEP(x); SNK_POLL(60);
                 if (x > bound) {
                     result = x * sc->depth;  SNK_KEEP(result); SNK_GC_BIG(result); SNK_KEEP(result);
                     returning = true;
@@ -191,33 +192,33 @@ snakehead::Int first_big(snakehead::list<snakehead::Int> xs, snakehead::Int boun
 }
 
 // L66: def relay(n: int) -> int:
-snakehead::Int relay(snakehead::Int n)
+Int relay(Int n)
 {
-    SNK_DEF("relay", 66, snakehead::Int);
+    SNK_DEF("relay", 66, Int);
 
-    snakehead::Int result = 0;  SNK_ROOTS(n, result);
+    Int result = 0;  SNK_ROOTS(n, result);
     SNK_TRY {
         // L68: return check(n) + check(n + 1)
-        snakehead::Int check_1 = ::snk::errors::check(n);  SNK_CHECK(68);
-        snakehead::Int check_2 = ::snk::errors::check(n + 1);  SNK_CHECK(68);
+        Int check_1 = errors::check(n);  SNK_CHECK(68);
+        Int check_2 = errors::check(n + 1);  SNK_CHECK(68);
         result = check_1 + check_2;  SNK_KEEP(result);
     } SNK_EXCEPT(Oops, e) {
-        snakehead::print("relay caught", e->code);  SNK_CHECK_GC(70);
+        py::print("relay caught", e->code);  SNK_CHECK_GC(70);
         // L71: raise
-        snakehead::raise(e);  SNK_PASS(); SNK_GC();
+        py::raise(e);  SNK_PASS(); SNK_GC();
     } SNK_END_TRY
     return result;
 }
 
 // L74: def outer(n: int) -> int:
-snakehead::Int outer(snakehead::Int n)
+Int outer(Int n)
 {
-    SNK_DEF("outer", 74, snakehead::Int);
+    SNK_DEF("outer", 74, Int);
 
-    snakehead::Int result = 0;  SNK_ROOTS(n, result, (snakehead::Int) relay_1);
+    Int result = 0;  SNK_ROOTS(n, result, (Int) relay_1);
     SNK_TRY {
         // L76: return relay(n)
-        snakehead::Int relay_1 = ::snk::errors::relay(n);  SNK_KEEP(relay_1); SNK_CHECK_GC(76);
+        Int relay_1 = errors::relay(n);  SNK_KEEP(relay_1); SNK_CHECK_GC(76);
         result = relay_1;  SNK_KEEP(result);
     } SNK_EXCEPT(Worse) {
         result = -2;  SNK_KEEP(result);
@@ -228,23 +229,21 @@ snakehead::Int outer(snakehead::Int n)
 }
 
 // L83: def count_down(n: int) -> int:
-snakehead::Int count_down(snakehead::Int n)
+Int count_down(Int n)
 {
-    SNK_DEF("count_down", 83, snakehead::Int);
+    SNK_DEF("count_down", 83, Int);
 
-    snakehead::Int steps = 0;  SNK_ROOTS(n, steps);
+    Int steps = 0;  SNK_ROOTS(n, steps);
     while (n > 0) {  SNK_GC_POLL(85);
         SNK_TRY {
             // L87: n = n - check(n) // 2 - 1
-            snakehead::Int check_1 = ::snk::errors::check(n);  SNK_CHECK(87);
-            n =
-                    snakehead::own::sub<1>(snakehead::own::sub<2>(n,
-                    snakehead::floordiv(check_1, snakehead::Int(2))), snakehead::Int(1));
+            Int check_1 = errors::check(n);  SNK_CHECK(87);
+            n = py::own::sub<1>(py::own::sub<2>(n, py::floordiv(check_1, Int(2))), Int(1));
                     SNK_KEEP(n);
         } SNK_EXCEPT(Oops) {
             n -= 1;  SNK_KEEP(n);
         } SNK_END_TRY
-        steps = snakehead::own::add<1>(steps, snakehead::Int(1));  SNK_KEEP(steps);
+        steps = py::own::add<1>(steps, Int(1));  SNK_KEEP(steps);
     }
     return steps;
 }
@@ -253,77 +252,72 @@ snakehead::Int count_down(snakehead::Int n)
 void main()
 {
     SNK_DEF("main", 94, void);
-    SNK_ROOTS((snakehead::Int) total_1, (snakehead::shadow::ErasedWide) snk_held_2,
-            (snakehead::Int) n, (snakehead::shadow::ErasedWide) snk_held_3);
+    SNK_ROOTS((Int) total_1, (py::shadow::ErasedWide) held, (Int) n,
+            (py::shadow::ErasedWide) held_2);
 
     // L95: print("total", total(20))
-    snakehead::Int total_1 = ::snk::errors::total(20);  SNK_KEEP(total_1); SNK_CHECK_GC(95);
-    snakehead::print("total", total_1);  SNK_KEEP(total_1); SNK_CHECK_GC(95);
+    Int total_1 = errors::total(20);  SNK_KEEP(total_1); SNK_CHECK_GC(95);
+    py::print("total", total_1);  SNK_KEEP(total_1); SNK_CHECK_GC(95);
     // L96: print("first_big", first_big([1, 5, 9, 12], 8))
-    snakehead::Int first_big_1 = ::snk::errors::first_big(
-            snakehead::list<snakehead::Int>{1, 5, 9, 12}, 8);  SNK_CHECK(96);
-    snakehead::print("first_big", first_big_1);  SNK_CHECK_GC(96);
+    Int first_big_1 = errors::first_big(list<Int>{1, 5, 9, 12}, 8);  SNK_CHECK(96);
+    py::print("first_big", first_big_1);  SNK_CHECK_GC(96);
     // L97: print("first_big", first_big([1, 2], 8))
-    snakehead::Int first_big_2 = ::snk::errors::first_big(snakehead::list<snakehead::Int>{1, 2}, 8);
-            SNK_CHECK(97);
-    snakehead::print("first_big", first_big_2);  SNK_CHECK_GC(97);
+    Int first_big_2 = errors::first_big(list<Int>{1, 2}, 8);  SNK_CHECK(97);
+    py::print("first_big", first_big_2);  SNK_CHECK_GC(97);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::Int>{1, 2, 4, 6, 9};  SNK_KEEP(snk_held_2);
-        for (snakehead::Int n : snk_held_2) {  SNK_KEEP(n); SNK_GC_POLL(98);
+        auto&& held = list<Int>{1, 2, 4, 6, 9};  SNK_KEEP(held);
+        for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(98);
             // L99: print("outer", n, outer(n))
-            snakehead::Int outer_1 = ::snk::errors::outer(n);  SNK_CHECK(99);
-            snakehead::print("outer", n, outer_1);  SNK_KEEP(n); SNK_CHECK(99);
+            Int outer_1 = errors::outer(n);  SNK_CHECK(99);
+            py::print("outer", n, outer_1);  SNK_KEEP(n); SNK_CHECK(99);
         }
     }
     // L100: print("count_down", count_down(17))
-    snakehead::Int count_down_1 = ::snk::errors::count_down(17);  SNK_CHECK(100);
-    snakehead::print("count_down", count_down_1);  SNK_CHECK_GC(100);
+    Int count_down_1 = errors::count_down(17);  SNK_CHECK(100);
+    py::print("count_down", count_down_1);  SNK_CHECK_GC(100);
     SNK_TRY {
         {
-            auto&& snk_held_3 = snakehead::init(snakehead::make<Scope>(), "fails");
-                    SNK_KEEP(snk_held_3);
-            SNK_WITH(snk_held_3, 102, Scope*) {
-                ::snk::errors::check(3);  SNK_CHECK(103);
-                snakehead::print("not reached");  SNK_GC();
+            auto&& held_2 = py::init(py::make<Scope>(), "fails");  SNK_KEEP(held_2);
+            SNK_WITH(held_2, 102, Scope*) {
+                errors::check(3);  SNK_CHECK(103);
+                py::print("not reached");  SNK_GC();
             } SNK_END_WITH
         }
                 SNK_PASS();
     } SNK_EXCEPT(Oops, e) {
-        snakehead::print("after with", e->code);  SNK_CHECK_GC(106);
+        py::print("after with", e->code);  SNK_CHECK_GC(106);
     } SNK_END_TRY
-    snakehead::print("done");  SNK_GC();
+    py::print("done");  SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Oops::trace_fields(snakehead::Tracer& t) const
+void Oops::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->code);
+    py::trace(t, this->code);
 }
 
-const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false,
-        0, &Oops::descriptor};
-const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor,
-        &Oops::gc_type, "__main__", snakehead::type_id("__main__", "Oops"), snakehead::Kind::Class,
-        0, snakehead::object_offset_of<Oops>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Oops::gc_type{sizeof(Oops), &py::trace_object<Oops>, nullptr, false, 0,
+        &Oops::descriptor};
+const py::Descriptor Oops::descriptor{"Oops", &Exception::descriptor, &Oops::gc_type, "__main__",
+        py::type_id("__main__", "Oops"), py::Kind::Class, 0, py::object_offset_of<Oops>, 2,
+        py::ancestors<BaseException, Exception>};
 
-void Worse::trace_fields(snakehead::Tracer& t) const
+void Worse::trace_fields(py::Tracer& t) const
 {
     Oops::trace_fields(t);
 }
 
-const snakehead::GcType Worse::gc_type{sizeof(Worse), &snakehead::trace_object<Worse>,
-        Oops::gc_type.finalize, false, 0, &Worse::descriptor};
-const snakehead::Descriptor Worse::descriptor{"Worse", &Oops::descriptor, &Worse::gc_type,
-        "__main__", snakehead::type_id("__main__", "Worse"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Worse>, 3,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception, Oops>};
+const py::GcType Worse::gc_type{sizeof(Worse), &py::trace_object<Worse>, Oops::gc_type.finalize,
+        false, 0, &Worse::descriptor};
+const py::Descriptor Worse::descriptor{"Worse", &Oops::descriptor, &Worse::gc_type, "__main__",
+        py::type_id("__main__", "Worse"), py::Kind::Class, 0, py::object_offset_of<Worse>, 3,
+        py::ancestors<BaseException, Exception, Oops>};
 
-void Scope::trace_fields(snakehead::Tracer& t) const
+void Scope::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->depth);
+    py::trace(t, this->name);
+    py::trace(t, this->depth);
 }
 
 SNK_CLASS_TABLES(Scope, "Scope", "__main__");

@@ -22,6 +22,11 @@ import snakehead;
 
 namespace snk::assign_reads_itself {
 
+using py::ValueError, py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "assign_reads_itself.py";
+
 // L5: def no() -> bool:
 SNK_SMALL bool no()
 {
@@ -29,45 +34,44 @@ SNK_SMALL bool no()
 }
 
 // L9: def bad(text: str) -> bool:
-bool bad(snakehead::str text)
+bool bad(str text)
 {
     SNK_DEF("bad", 9, bool);
 
     // L10: raise ValueError(text)
-    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(text)), 10);
+    SNK_RAISE(py::exception_with<ValueError>(py::box(text)), 10);
 }
 
 // L13: def reads(r: bool, n: int, x: int | None) -> None:
-void reads(bool r, snakehead::Int n, std::variant<snakehead::Int, std::monostate> x)
+void reads(bool r, Int n, Optional<Int> x)
 {
     SNK_DEF("reads", 13, void);
 
-    r = ::snk::assign_reads_itself::no() || r;  SNK_ROOTS(n, x);
-    snakehead::print(r);  SNK_GC();
-    r = !::snk::assign_reads_itself::no() && r;
-    snakehead::print(r);  SNK_GC();
-    r = ::snk::assign_reads_itself::no() || ::snk::assign_reads_itself::no() || r;
-    snakehead::print(r);  SNK_GC();
-    r = n > 3 ? ::snk::assign_reads_itself::no() || r : ::snk::assign_reads_itself::no() && r;
-    snakehead::print(r);  SNK_GC();
-    r = !(::snk::assign_reads_itself::no() || r);
-    snakehead::print(r);  SNK_GC();
-    r = !(::snk::assign_reads_itself::no() || r);
-    snakehead::print(r);  SNK_GC();
-    n = r ? (::snk::assign_reads_itself::no() ? n : n + 1) : n;  SNK_KEEP(n);
-    snakehead::print(n);  SNK_KEEP(n); SNK_CHECK_GC(27);
+    r = assign_reads_itself::no() || r;  SNK_ROOTS(n, x);
+    py::print(r);  SNK_GC();
+    r = !assign_reads_itself::no() && r;
+    py::print(r);  SNK_GC();
+    r = assign_reads_itself::no() || assign_reads_itself::no() || r;
+    py::print(r);  SNK_GC();
+    r = n > 3 ? assign_reads_itself::no() || r : assign_reads_itself::no() && r;
+    py::print(r);  SNK_GC();
+    r = !(assign_reads_itself::no() || r);
+    py::print(r);  SNK_GC();
+    r = !(assign_reads_itself::no() || r);
+    py::print(r);  SNK_GC();
+    n = r ? (assign_reads_itself::no() ? n : n + 1) : n;  SNK_KEEP(n);
+    py::print(n);  SNK_KEEP(n); SNK_CHECK_GC(27);
     r = 0 < n && n < 5 || r;
-    snakehead::print(r);  SNK_GC();
+    py::print(r);  SNK_GC();
     r = 9 < n && n < 5 || r;
-    snakehead::print(r);  SNK_GC();
-    r = 1 < n && n < (r ? snakehead::Int(99) : snakehead::Int(0));
-    snakehead::print(r);  SNK_GC();
-    x = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            x.index() != 1 && ::snk::assign_reads_itself::no() ? *std::get_if<0>(&x) : n};
+    py::print(r);  SNK_GC();
+    r = 1 < n && n < (r ? Int(99) : Int(0));
+    py::print(r);  SNK_GC();
+    x = Optional<Int>{py::some, x != none && assign_reads_itself::no() ? *x : n};
             SNK_KEEP(x, x); SNK_DROP(n); SNK_GC();
-    snakehead::print(*std::get_if<0>(&x));  SNK_KEEP(x); SNK_DROP(x); SNK_CHECK_GC(35);
-    std::pair<bool, bool> t = std::pair<bool, bool>{::snk::assign_reads_itself::no() || r, r};
-    snakehead::print(t);  SNK_GC();
+    py::print(*x);  SNK_KEEP(x); SNK_DROP(x); SNK_CHECK_GC(35);
+    std::pair<bool, bool> t = std::pair<bool, bool>{assign_reads_itself::no() || r, r};
+    py::print(t);  SNK_GC();
 }
 
 // L40: def raises() -> None:
@@ -75,34 +79,33 @@ void raises()
 {
     SNK_DEF("raises", 40, void);
 
-    bool r = true;
-            SNK_ROOTS((snakehead::str) tmp_1, (snakehead::str) tmp_2, (snakehead::str) tmp_3);
+    bool r = true;  SNK_ROOTS((str) tmp_1, (str) tmp_2, (str) tmp_3);
     SNK_TRY {
         // L43: r = no() or bad("or")
-        bool or_1 = ::snk::assign_reads_itself::no();
+        bool or_1 = assign_reads_itself::no();
         if (!or_1) {
-            bool bad_1 = ::snk::assign_reads_itself::bad("or");  SNK_CHECK(43);
+            bool bad_1 = assign_reads_itself::bad("or");  SNK_CHECK(43);
             or_1 = bad_1;
         }
         r = or_1;
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+    } SNK_EXCEPT(ValueError, e) {
         // L45: print(r, e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
-        snakehead::print(r, tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(45);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+        py::print(r, tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(45);
     } SNK_END_TRY
     bool s = false;
     SNK_TRY {
         // L48: s = not no() and bad("and")
-        bool and_1 = !::snk::assign_reads_itself::no();
+        bool and_1 = !assign_reads_itself::no();
         if (and_1) {
-            bool bad_2 = ::snk::assign_reads_itself::bad("and");  SNK_CHECK(48);
+            bool bad_2 = assign_reads_itself::bad("and");  SNK_CHECK(48);
             and_1 = bad_2;
         }
         s = and_1;
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+    } SNK_EXCEPT(ValueError, e) {
         // L50: print(s, e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(50);
-        snakehead::print(s, tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(50);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(50);
+        py::print(s, tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(50);
     } SNK_END_TRY
     std::int64_t i = 3;
     SNK_TRY {
@@ -110,92 +113,88 @@ void raises()
         bool chain_1 = false;
         chain_1 = 1 < i;
         if (chain_1) {
-            bool bad_3 = ::snk::assign_reads_itself::bad("chain");  SNK_CHECK(53);
-            chain_1 = i < snakehead::Int(bad_3);
+            bool bad_3 = assign_reads_itself::bad("chain");  SNK_CHECK(53);
+            chain_1 = i < Int(bad_3);
         }
         s = chain_1;
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+    } SNK_EXCEPT(ValueError, e) {
         // L55: print(s, e)
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(55);
-        snakehead::print(s, tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(55);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(55);
+        py::print(s, tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(55);
     } SNK_END_TRY
 }
 
 // L58: def nested(r: bool, s: bool, n: int) -> None:
-void nested(bool r, bool s, snakehead::Int n)
+void nested(bool r, bool s, Int n)
 {
     SNK_DEF("nested", 58, void);
 
-    r = (::snk::assign_reads_itself::no() || r) && s;
-            SNK_ROOTS(n, (snakehead::Int) m, (snakehead::str) t);
-    snakehead::print(r);  SNK_GC();
-    r = !::snk::assign_reads_itself::no() && r || s;
-    snakehead::print(r);  SNK_GC();
+    r = (assign_reads_itself::no() || r) && s;  SNK_ROOTS(n, (Int) m, (str) t);
+    py::print(r);  SNK_GC();
+    r = !assign_reads_itself::no() && r || s;
+    py::print(r);  SNK_GC();
     r = (0 < n && n < 9 && r) == s;
-    snakehead::print(r);  SNK_GC();
-    snakehead::Int m = n;  SNK_KEEP(m);
-    m = snakehead::Int(::snk::assign_reads_itself::no() || m > 3);  SNK_KEEP(m);
-    snakehead::print(m);  SNK_KEEP(m); SNK_CHECK_GC(67);
-    n = snakehead::Int(0 < n && n < 5 && 5 < n + 3);  SNK_KEEP(n);
-    snakehead::print(n);  SNK_KEEP(n); SNK_DROP(n); SNK_CHECK_GC(69);
+    py::print(r);  SNK_GC();
+    Int m = n;  SNK_KEEP(m);
+    m = Int(assign_reads_itself::no() || m > 3);  SNK_KEEP(m);
+    py::print(m);  SNK_KEEP(m); SNK_CHECK_GC(67);
+    n = Int(0 < n && n < 5 && 5 < n + 3);  SNK_KEEP(n);
+    py::print(n);  SNK_KEEP(n); SNK_DROP(n); SNK_CHECK_GC(69);
     double f = 2.5;
-    f = snakehead::to_float(snakehead::Int(::snk::assign_reads_itself::no() || f > 3.0));
-    snakehead::print(f);  SNK_GC();
-    snakehead::str t = "a";  SNK_KEEP(t);
-    t = snakehead::to_str(::snk::assign_reads_itself::no() || t == "a");  SNK_KEEP(t); SNK_GC();
-    snakehead::print(t);  SNK_KEEP(t); SNK_DROP(t); SNK_CHECK_GC(75);
+    f = py::to_float(Int(assign_reads_itself::no() || f > 3.0));
+    py::print(f);  SNK_GC();
+    str t = "a";  SNK_KEEP(t);
+    t = py::to_str(assign_reads_itself::no() || t == "a");  SNK_KEEP(t); SNK_GC();
+    py::print(t);  SNK_KEEP(t); SNK_DROP(t); SNK_CHECK_GC(75);
 }
 
 // L78: def raised(r: bool, n: int) -> None:
-void raised(bool r, snakehead::Int n)
+void raised(bool r, Int n)
 {
     SNK_DEF("raised", 78, void);
-    SNK_ROOTS(n, (snakehead::str) tmp_1, (snakehead::str) tmp_2,
-            (std::variant<snakehead::Int, std::monostate>) x, (snakehead::str) tmp_3);
+    SNK_ROOTS(n, (str) tmp_1, (str) tmp_2, (Optional<Int>) x, (str) tmp_3);
 
     SNK_TRY {
         // L80: n = int(r or bad("1"))
         bool or_1 = r;
         if (!or_1) {
-            bool bad_1 = ::snk::assign_reads_itself::bad("1");  SNK_CHECK(80);
+            bool bad_1 = assign_reads_itself::bad("1");  SNK_CHECK(80);
             or_1 = bad_1;
         }
-        n = snakehead::Int(or_1);  SNK_KEEP(n);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        n = Int(or_1);  SNK_KEEP(n);
+    } SNK_EXCEPT(ValueError, e) {
         // L82: print(n, e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(82);
-        snakehead::print(n, tmp_1);  SNK_KEEP(n, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(82);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(82);
+        py::print(n, tmp_1);  SNK_KEEP(n, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(82);
     } SNK_END_TRY
     SNK_TRY {
         // L84: r = (r or bad("2")) and no()
         bool or_2 = r;
         if (!or_2) {
-            bool bad_2 = ::snk::assign_reads_itself::bad("2");  SNK_CHECK(84);
+            bool bad_2 = assign_reads_itself::bad("2");  SNK_CHECK(84);
             or_2 = bad_2;
         }
-        r = or_2 && ::snk::assign_reads_itself::no();
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        r = or_2 && assign_reads_itself::no();
+    } SNK_EXCEPT(ValueError, e) {
         // L86: print(r, e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(86);
-        snakehead::print(r, tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(86);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(86);
+        py::print(r, tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(86);
     } SNK_END_TRY
-    std::variant<snakehead::Int, std::monostate> x =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5};  SNK_KEEP(x);
+    Optional<Int> x = Optional<Int>{py::some, 5};  SNK_KEEP(x);
     SNK_TRY {
         // L89: x = int(bad("3")) if n else None
-        std::variant<snakehead::Int, std::monostate> value_1;
+        Optional<Int> value_1;
         if (n != 0) {
-            bool bad_3 = ::snk::assign_reads_itself::bad("3");  SNK_CHECK(89);
-            value_1 = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                    snakehead::Int(bad_3)};
+            bool bad_3 = assign_reads_itself::bad("3");  SNK_CHECK(89);
+            value_1 = Optional<Int>{py::some, Int(bad_3)};
         } else {
-            value_1 = std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+            value_1 = Optional<Int>{py::nothing};
         }
         x = value_1;  SNK_KEEP(x);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+    } SNK_EXCEPT(ValueError, e) {
         // L91: print(x, e)
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(91);
-        snakehead::print(::snk::assign_reads_itself::union_text_(x), tmp_3);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(91);
+        py::print(assign_reads_itself::union_text_(x), tmp_3);
                 SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(91);
     } SNK_END_TRY
 }
@@ -205,31 +204,28 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::assign_reads_itself::reads(true, 7,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-            SNK_CHECK_GC(94);
-    ::snk::assign_reads_itself::raises();  SNK_CHECK(95);
-    ::snk::assign_reads_itself::g = true;
-    ::snk::assign_reads_itself::g = ::snk::assign_reads_itself::no() ||
-            ::snk::assign_reads_itself::g;
-    snakehead::print(::snk::assign_reads_itself::g);  SNK_GC();
-    ::snk::assign_reads_itself::nested(true, true, 4);  SNK_CHECK(99);
-    ::snk::assign_reads_itself::nested(false, true, 7);  SNK_CHECK(100);
-    ::snk::assign_reads_itself::raised(false, 9);  SNK_CHECK(101);
+    assign_reads_itself::reads(true, 7, Optional<Int>{py::nothing});  SNK_CHECK_GC(94);
+    assign_reads_itself::raises();  SNK_CHECK(95);
+    assign_reads_itself::g = true;
+    assign_reads_itself::g = assign_reads_itself::no() || assign_reads_itself::g;
+    py::print(assign_reads_itself::g);  SNK_GC();
+    assign_reads_itself::nested(true, true, 4);  SNK_CHECK(99);
+    assign_reads_itself::nested(false, true, 7);  SNK_CHECK(100);
+    assign_reads_itself::raised(false, 9);  SNK_CHECK(101);
 }
 
 // The module's initialisation (assign_reads_itself.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -239,7 +235,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::assign_reads_itself::snk_h_init();  SNK_CHECK(94);
+    assign_reads_itself::snk_h_init();  SNK_CHECK(94);
 }
 
 }  // namespace snk::assign_reads_itself

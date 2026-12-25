@@ -12,34 +12,39 @@ export module dynamic_sort_changed;
 
 import snakehead;
 
-export namespace snk::dynamic_sort_changed {
+namespace snk::dynamic_sort_changed {
 
-inline constexpr const char* snk_file_ = "dynamic_sort_changed.py";
+namespace py = snakehead;
+using py::Any;
+
+}  // namespace snk::dynamic_sort_changed
+
+export namespace snk::dynamic_sort_changed {
 
 // L4: def key(x):
 struct key_closure_0 {
-    snakehead::Any xs;
-    snakehead::Any operator()(snakehead::Any x);
+    Any xs;
+    Any operator()(Any x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L3: def grow(xs):
-snakehead::Any grow(snakehead::Any xs);
+Any grow(Any xs);
 
 // L12: def key(x):
 struct key_closure_1 {
-    snakehead::Any xs;
-    snakehead::Any operator()(snakehead::Any x);
+    Any xs;
+    Any operator()(Any x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: def clear(xs):
-snakehead::Any clear(snakehead::Any xs);
+Any clear(Any xs);
 
 // L18: def bad(x):
-snakehead::Any bad(snakehead::Any x);
+Any bad(Any x);
 
 // L24: def main():
 void main();

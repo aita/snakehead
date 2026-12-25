@@ -24,14 +24,19 @@ export module builtins_more;
 
 import snakehead;
 
-export namespace snk::builtins_more {
+namespace snk::builtins_more {
 
-inline constexpr const char* snk_file_ = "builtins_more.py";
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::list, py::str;
+
+}  // namespace snk::builtins_more
+
+export namespace snk::builtins_more {
 
 // L20: class Color(Enum):
 enum class Color { RED, GREEN };
-inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Color"), py::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -44,14 +49,14 @@ inline const char* enum_name_(Color c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Color c)
+inline Int enum_value_(Color c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Color(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Color, snakehead::Int value)
+inline int enum_index_(Color, Int value)
 {
     for (Color c : enum_members_(Color{}))
         if (enum_value_(c) == value)
@@ -61,15 +66,15 @@ inline int enum_index_(Color, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Color, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Color, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Color";
+    message = py::to_text(value) + " is not a valid Color";
     return message.c_str();
 }
 
 // Color[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Color, const snakehead::str& name)
+inline int enum_name_index_(Color, const str& name)
 {
     for (Color c : enum_members_(Color{}))
         if (name == enum_name_(c))
@@ -81,17 +86,16 @@ inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(
 
 inline std::string repr_text(Color c)
 {
-    return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Color.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L25: class Level(IntEnum):
 enum class Level { LOW, HIGH };
-inline constexpr snakehead::Descriptor Level_type_{"Level", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Level"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Level_type_{"Level", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Level"), py::Kind::Enum};
 
 inline constexpr std::array<Level, 2> enum_members_(Level)
 {
@@ -104,14 +108,14 @@ inline const char* enum_name_(Level c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Level c)
+inline Int enum_value_(Level c)
 {
     constexpr std::int64_t values[] = {1, 7};
     return values[static_cast<int>(c)];
 }
 
 // Level(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Level, snakehead::Int value)
+inline int enum_index_(Level, Int value)
 {
     for (Level c : enum_members_(Level{}))
         if (enum_value_(c) == value)
@@ -121,15 +125,15 @@ inline int enum_index_(Level, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Level, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Level, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Level";
+    message = py::to_text(value) + " is not a valid Level";
     return message.c_str();
 }
 
 // Level[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Level, const snakehead::str& name)
+inline int enum_name_index_(Level, const str& name)
 {
     for (Level c : enum_members_(Level{}))
         if (name == enum_name_(c))
@@ -137,103 +141,101 @@ inline int enum_name_index_(Level, const snakehead::str& name)
     return -1;
 }
 
-inline std::string to_text(Level c) { return snakehead::to_text(enum_value_(c)); } 
+inline std::string to_text(Level c) { return py::to_text(enum_value_(c)); } 
         // str() of an IntEnum member: its value
 
 inline std::string repr_text(Level c)
 {
-    return std::string("<Level.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Level.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Level c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Level c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Level a, Level b) { return a == b; }
 
 // L12: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L16: class Circle(Shape):
 struct Circle : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L51: class Feed:
-struct Feed : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Iterator<snakehead::Int>* items{};
+struct Feed : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Iterator<Int>* items{};
 
     // L52: def __init__(self, items: Iterator[int]) -> None:
-    SNK_SMALL void init_(snakehead::Iterator<snakehead::Int>* items);
+    SNK_SMALL void init_(Iterator<Int>* items);
 
     // L55: def drain(self) -> list[int]:
-    snakehead::list<snakehead::Int> drain();
+    list<Int> drain();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L43: def numbers(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct numbers final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct numbers final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Int n;
-    snakehead::Int i;
-    snakehead::Int i_from_1;
-    snakehead::Int i_to_1;
-    snakehead::RangeLoop<true> i_range_1;
+    void close_dropped() override { py::close_generator(this); }
+    Int n;
+    Int i;
+    Int i_from_1;
+    Int i_to_1;
+    py::RangeLoop<true> i_range_1;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
-    snakehead::BaseException* held_1 = nullptr;
-    snakehead::BaseException* fprev_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
+    BaseException* held_1 = nullptr;
+    BaseException* fprev_1 = nullptr;
 
-    explicit numbers(snakehead::Int n);
+    explicit numbers(Int n);
 
     // L44: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Int& out);
+    bool body_1(Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L30: def noisy(x: int) -> int:
-SNK_SMALL snakehead::Int noisy(snakehead::Int x);
+SNK_SMALL Int noisy(Int x);
 
 // L35: def double(x: int) -> int:
-SNK_SMALL snakehead::Int double_(snakehead::Int x);
+SNK_SMALL Int double_(Int x);
 
 // L39: def is_even(x: int) -> bool:
-SNK_SMALL bool is_even(snakehead::Int x);
+SNK_SMALL bool is_even(Int x);
 
 // L65: str
 struct lambda_closure_0 {
-    snakehead::str operator()(snakehead::Int snk_h_key);
+    str operator()(Int snk_h_key);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L59: def generator_values() -> None:
@@ -256,58 +258,58 @@ SNK_SMALL void classes();
 
 // L132: str
 struct lambda_closure_1 {
-    snakehead::str operator()(snakehead::Int snk_h_key);
+    str operator()(Int snk_h_key);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L132: lambda a, b:
 struct lambda_closure_2 {
-    snakehead::Int operator()(snakehead::Int a, snakehead::Int b);
+    Int operator()(Int a, Int b);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L133: lambda s:
 struct lambda_closure_3 {
-    snakehead::str operator()(snakehead::str s);
+    str operator()(str s);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L134: abs
 struct lambda_closure_4 {
-    snakehead::Int operator()(snakehead::Int snk_h_key);
+    Int operator()(Int snk_h_key);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L135: str
 struct lambda_closure_5 {
-    snakehead::str operator()(snakehead::Int snk_h_key);
+    str operator()(Int snk_h_key);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L135: str.upper
 struct lambda_closure_6 {
-    snakehead::str operator()(snakehead::str snk_h_key);
+    str operator()(str snk_h_key);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L136: len
 struct lambda_closure_7 {
-    snakehead::Int operator()(snakehead::str snk_h_key);
+    Int operator()(str snk_h_key);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L138: str.upper
 struct lambda_closure_8 {
-    snakehead::str operator()(snakehead::str snk_h_key);
+    str operator()(str snk_h_key);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L113: def iterators() -> None:

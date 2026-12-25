@@ -22,14 +22,19 @@ export module containers_in_any_dict;
 
 import snakehead;
 
-export namespace snk::containers_in_any_dict {
+namespace snk::containers_in_any_dict {
 
-inline constexpr const char* snk_file_ = "containers_in_any_dict.py";
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::str, py::tuple_of;
+
+}  // namespace snk::containers_in_any_dict
+
+export namespace snk::containers_in_any_dict {
 
 // L7: class E(Enum):
 enum class E { A, B };
-inline constexpr snakehead::Descriptor E_type_{"E", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "E"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor E_type_{"E", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "E"), py::Kind::Enum};
 
 inline constexpr std::array<E, 2> enum_members_(E)
 {
@@ -42,14 +47,14 @@ inline const char* enum_name_(E c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(E c)
+inline Int enum_value_(E c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // E(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(E, snakehead::Int value)
+inline int enum_index_(E, Int value)
 {
     for (E c : enum_members_(E{}))
         if (enum_value_(c) == value)
@@ -59,15 +64,15 @@ inline int enum_index_(E, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(E, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(E, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid E";
+    message = py::to_text(value) + " is not a valid E";
     return message.c_str();
 }
 
 // E[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(E, const snakehead::str& name)
+inline int enum_name_index_(E, const str& name)
 {
     for (E c : enum_members_(E{}))
         if (name == enum_name_(c))
@@ -79,11 +84,10 @@ inline std::string to_text(E c) { return std::string("E.") + enum_name_(c); }
 
 inline std::string repr_text(E c)
 {
-    return std::string("<E.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<E.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(E c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(E c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(E a, E b) { return a == b; }
 
 }  // namespace snk::containers_in_any_dict
@@ -94,7 +98,7 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -106,7 +110,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -119,15 +123,12 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::containers_in_any_dict {
 
 // L12: def t(n: int, xs: list[int]) -> tuple[list[int], int] | None:
-SNK_SMALL std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>,
-        std::monostate> t(snakehead::Int n, snakehead::list<snakehead::Int> xs);
+SNK_SMALL Optional<std::pair<list<Int>, Int>> t(Int n, list<Int> xs);
 
 // L16: def f(n: int, xs: list[E], m: dict[int, E]) -> tuple[list[E], dict[int, E]] | list[tuple[E,
 //         ...]] | None:
-SNK_SMALL std::variant<snakehead::list<snakehead::tuple_of<E>>,
-        std::pair<snakehead::list<E>, snakehead::dict<snakehead::Int, E>>,
-        std::monostate> f(snakehead::Int n, snakehead::list<E> xs,
-        snakehead::dict<snakehead::Int, E> m);
+SNK_SMALL std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate> f(Int n,
+        list<E> xs, dict<Int, E> m);
 
 // L26: def values() -> None:
 void values();

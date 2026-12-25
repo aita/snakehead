@@ -18,15 +18,22 @@ export module assignment_expr_constrained;
 
 import snakehead;
 
+namespace snk::assignment_expr_constrained {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list;
+
+}  // namespace snk::assignment_expr_constrained
+
 export namespace snk::assignment_expr_constrained {
 
 inline constexpr const char* snk_file_ = "assignment_expr_constrained.py";
 
 // L29: class Box[T: (int, float)]:
 template <class T>
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T x{};
 
     void init_(T x);
@@ -34,7 +41,7 @@ struct Box : snakehead::Object {
     // L33: def bump(self, by: T) -> T:
     T bump(T by);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: def bump(self, by: T) -> T:
@@ -43,46 +50,46 @@ template <class T> T Box<T>::bump(T by)
     SNK_DEF("bump", 33, T);
 
     // L34: self.x = by + (by := by + self.x) + by
-    T snk_h_held_read34_17 = by;  SNK_ROOTS(this, by, snk_h_held_read34_17);
-    by = by + x;  SNK_KEEP(by); SNK_GC();
-    x = snakehead::stored<T>(this, snk_h_held_read34_17 + by + by);
-            SNK_DROP(by, snk_h_held_read34_17); SNK_GC();
-    return x;
+    T held_read34_17 = by;  SNK_ROOTS(this, by, held_read34_17);
+    by = by + this->x;  SNK_KEEP(by); SNK_GC();
+    this->x = py::stored<T>(this, held_read34_17 + by + by);
+            SNK_DROP(by, held_read34_17); SNK_GC();
+    return this->x;
 }
 
-template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>),
-        &snakehead::trace_object<Box<T>>, nullptr, false, 0, &Box<T>::descriptor};
-template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", snakehead::type_id("__main__", "Box"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Box<T>>};
+template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
+        nullptr, false, 0, &Box<T>::descriptor};
+template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        py::object_offset_of<Box<T>>};
 // L30: def __init__(self, x: T) -> None:
-template <> void Box<snakehead::Int>::init_(snakehead::Int x);
+template <> void Box<Int>::init_(Int x);
 // L30: def __init__(self, x: T) -> None:
 template <> void Box<double>::init_(double x);
 
 template <class T> T grown(T x);
 
-template <> inline snakehead::Int grown<snakehead::Int>(snakehead::Int x)
+template <> inline Int grown<Int>(Int x)
 {
-    SNK_DEF("grown", 5, snakehead::Int);
+    SNK_DEF("grown", 5, Int);
 
-    snakehead::Int y = x;
+    Int y = x;
     // L7: y += (y := y * 2)
-    snakehead::Int snk_h_held_read7_4 = y;
-    snakehead::Int snk_h_held_object7_4 = snk_h_held_read7_4;
+    Int held_read7_4 = y;
+    Int held_object7_4 = held_read7_4;
     // L7: y += (y := y * 2)
     y = y * 2;
-    snk_h_held_object7_4 += y;
-    y = snk_h_held_object7_4;
+    held_object7_4 += y;
+    y = held_object7_4;
     // L8: return y + (y := y * 3) + y
-    snakehead::Int snk_h_held_read8_11 = y;
+    Int held_read8_11 = y;
     y = y * 3;
-    return snakehead::own::add<1>(snk_h_held_read8_11 + y, y);
+    return py::own::add<1>(held_read8_11 + y, y);
 }
 
 template <> inline double grown<double>(double x)
@@ -91,29 +98,29 @@ template <> inline double grown<double>(double x)
 
     double y = x;
     // L7: y += (y := y * 2)
-    double snk_h_held_read7_4 = y;
-    double snk_h_held_object7_4 = snk_h_held_read7_4;
+    double held_read7_4 = y;
+    double held_object7_4 = held_read7_4;
     // L7: y += (y := y * 2)
     y = y * 2.0;
-    snk_h_held_object7_4 += y;
-    y = snk_h_held_object7_4;
+    held_object7_4 += y;
+    y = held_object7_4;
     // L8: return y + (y := y * 3) + y
-    double snk_h_held_read8_11 = y;
+    double held_read8_11 = y;
     y = y * 3.0;
-    return snk_h_held_read8_11 + y + y;
+    return held_read8_11 + y + y;
 }
 
 // L11: def joined[T: (int, str)](xs: list[T], start: T) -> T:
-template <class T> T joined(snakehead::list<T> xs, T start)
+template <class T> T joined(list<T> xs, T start)
 {
     SNK_DEF("joined", 11, T);
 
-    T out_ = start;  SNK_ROOTS(xs, out_, (T) x, (T) snk_h_held_read14_14);
+    T out_ = start;  SNK_ROOTS(xs, out_, (T) x, (T) held_read14_14);
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(13);
         // L14: out = out + (out := out + x) + x
-        T snk_h_held_read14_14 = out_;  SNK_KEEP(snk_h_held_read14_14);
+        T held_read14_14 = out_;  SNK_KEEP(held_read14_14);
         out_ = out_ + x;  SNK_KEEP(out_);
-        out_ = snk_h_held_read14_14 + out_ + x;  SNK_KEEP(out_); SNK_DROP(snk_h_held_read14_14);
+        out_ = held_read14_14 + out_ + x;  SNK_KEEP(out_); SNK_DROP(held_read14_14);
     }
     return out_;
 }
@@ -124,40 +131,40 @@ template <class T, class U> std::tuple<T, U, T> pair(T x, U u)
     SNK_DEF("pair", 18, std::tuple<T, U, T>);
 
     // L19: return (x, u, (x := x + x))
-    T snk_h_held_read19_12 = x;  SNK_ROOTS(x, u, snk_h_held_read19_12);
+    T held_read19_12 = x;  SNK_ROOTS(x, u, held_read19_12);
     x = x + x;  SNK_KEEP(x); SNK_GC();
-    return {snk_h_held_read19_12, u, x};
+    return {held_read19_12, u, x};
 }
 
-template <class T> T positive(snakehead::list<T> xs);
+template <class T> T positive(list<T> xs);
 
-template <> inline snakehead::Int positive<snakehead::Int>(snakehead::list<snakehead::Int> xs)
+template <> inline Int positive<Int>(list<Int> xs)
 {
-    SNK_DEF("positive", 22, snakehead::Int);
+    SNK_DEF("positive", 22, Int);
 
     // L23: total = xs[0]
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(xs.item(0, item_1), 23);
-    snakehead::Int total = item_1;
+    Int total = item_1;
     std::int64_t n;
-    snakehead::Int last;
+    Int last;
     // L24: if (n := len(xs)) > 1 and (last := xs[n - 1]) > 0:
     //          total = total + last + (last := total) + last
-    n = snakehead::len(xs).value();
+    n = py::len(xs).value();
     if (n > 1) {
         last = xs.unchecked(n - 1);
         if (last > 0) {
             // L25: total = total + last + (last := total) + last
-            snakehead::Int snk_h_held_read25_24 = last;
-            snakehead::Int tmp_1 = total + snk_h_held_read25_24;
+            Int held_read25_24 = last;
+            Int tmp_1 = total + held_read25_24;
             last = total;
-            total = snakehead::own::add<1>(snakehead::own::add<1>(tmp_1, last), last);
+            total = py::own::add<1>(py::own::add<1>(tmp_1, last), last);
         }
     }
     return total;
 }
 
-template <> inline double positive<double>(snakehead::list<double> xs)
+template <> inline double positive<double>(list<double> xs)
 {
     SNK_DEF("positive", 22, double);
 
@@ -169,13 +176,13 @@ template <> inline double positive<double>(snakehead::list<double> xs)
     double last;
     // L24: if (n := len(xs)) > 1 and (last := xs[n - 1]) > 0:
     //          total = total + last + (last := total) + last
-    n = snakehead::len(xs).value();
+    n = py::len(xs).value();
     if (n > 1) {
         last = xs.unchecked(n - 1);
         if (last > 0) {
             // L25: total = total + last + (last := total) + last
-            double snk_h_held_read25_24 = last;
-            double tmp_1 = total + snk_h_held_read25_24;
+            double held_read25_24 = last;
+            double tmp_1 = total + held_read25_24;
             last = total;
             total = tmp_1 + last + last;
         }

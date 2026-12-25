@@ -33,7 +33,7 @@ namespace snk::time {
 // Performance counter for benchmarking.
 SNK_SMALL double perf_counter()
 {
-    return snakehead::time::perf_counter();
+    return py::time::perf_counter();
 }
 
 }  // namespace snk::time

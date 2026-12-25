@@ -1,20 +1,20 @@
 snakehead-sourcemap 1
 file list_order.cppm list_order.py
-23 13 print(xs, max(xs), min(xs, key=lambda x: len(x)), sorted(xs, reverse=True))
+28 13 print(xs, max(xs), min(xs, key=lambda x: len(x)), sorted(xs, reverse=True))
 file list_order.impl.cpp list_order.py
-20 13 print(xs, max(xs), min(xs, key=lambda x: len(x)), sorted(xs, reverse=True))
-26 5 def main() -> None:
-30 6 a = [1, 2]
-31 7 b = [1, 3]
-41 8 print(a < b, a <= b, a > b, a >= b, a < a, a <= a)
-42 9 print([1, 2] < [1, 2, 0], [2] > [1, 9, 9], ["b"] >= ["a", "z"], [1.5] < [2.0])
-47 10 print(max([a, b]), min(a, b), max(a, b, [0]), sorted([b, a]))
-54 11 xs = [["b"], ["a", "z"], ["a"]]
-57 12 xs.sort()
-59 13 print(xs, max(xs), min(xs, key=lambda x: len(x)), sorted(xs, reverse=True))
-66 14 print([[1], [2]] < [[1], [3]], a < b < [5], [1, 2] <= [1, 2] <= [1, 3])
-76 15 pairs = [[(2, "x")], [(1, "y"), (0, "z")]]
-82 16 print(sorted(pairs))
-f 27 84 5 main
-87 19 main()
-f 88 92 1 <module>
+22 13 print(xs, max(xs), min(xs, key=lambda x: len(x)), sorted(xs, reverse=True))
+28 5 def main() -> None:
+32 6 a = [1, 2]
+33 7 b = [1, 3]
+37 8 print(a < b, a <= b, a > b, a >= b, a < a, a <= a)
+38 9 print([1, 2] < [1, 2, 0], [2] > [1, 9, 9], ["b"] >= ["a", "z"], [1.5] < [2.0])
+42 10 print(max([a, b]), min(a, b), max(a, b, [0]), sorted([b, a]))
+46 11 xs = [["b"], ["a", "z"], ["a"]]
+47 12 xs.sort()
+49 13 print(xs, max(xs), min(xs, key=lambda x: len(x)), sorted(xs, reverse=True))
+55 14 print([[1], [2]] < [[1], [3]], a < b < [5], [1, 2] <= [1, 2] <= [1, 3])
+62 15 pairs = [[(2, "x")], [(1, "y"), (0, "z")]]
+65 16 print(sorted(pairs))
+f 29 66 5 main
+69 19 main()
+f 70 74 1 <module>

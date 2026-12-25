@@ -1,154 +1,154 @@
 snakehead-sourcemap 1
 file traceback.cppm ../../stdlib/traceback.py
-93 78 class FrameSummary:
+96 78 class FrameSummary:
 file traceback.impl.cpp ../../stdlib/traceback.py
-66 92 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
-72 104 self.filename = filename
-73 105 self.lineno = lineno
-74 106 self.name = name
-75 109 text: str | None = None
-79 110 if line is not None:
-81 111 text = line.split("\n", 1)[0].strip()
-85 112 elif lineno is not None:
-86 113 text = ""
-89 114 self.line = text
-95 116 def __eq__(self, other: object) -> bool:
-97 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
-101 123 def __repr__(self) -> str:
-107 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
-118 49 def _tb_name(tb: TracebackType, /) -> str:
-125 55 def _tb_filename(tb: TracebackType, /) -> str:
-132 61 def _tb_source(tb: TracebackType, /) -> str:
-154 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-159 143 frames: list[FrameSummary] = []
-163 144 while tb is not None:
-166 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-178 146 tb = tb.tb_next
-181 147 if limit is not None:
-182 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
-187 149 return frames
-191 45 _RECURSIVE_CUTOFF = 3
-195 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-197 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-203 45 _RECURSIVE_CUTOFF = 3
+69 92 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
+73 104 self.filename = filename
+74 105 self.lineno = lineno
+75 106 self.name = name
+76 109 text: str | None = None
+78 110 if line is not None:
+80 111 text = line.split("\n", 1)[0].strip()
+82 112 elif lineno is not None:
+83 113 text = ""
+85 114 self.line = text
+91 116 def __eq__(self, other: object) -> bool:
+93 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
+98 123 def __repr__(self) -> str:
+104 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+115 49 def _tb_name(tb: TracebackType, /) -> str:
+122 55 def _tb_filename(tb: TracebackType, /) -> str:
+129 61 def _tb_source(tb: TracebackType, /) -> str:
+151 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+155 143 frames: list[FrameSummary] = []
+158 144 while tb is not None:
+161 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+169 146 tb = tb.tb_next
+172 147 if limit is not None:
+173 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
+177 149 return frames
+181 45 _RECURSIVE_CUTOFF = 3
+185 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+187 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+193 45 _RECURSIVE_CUTOFF = 3
 file std_traceback_frames.cppm std_traceback_frames.py
-25 21 class Box:
-61 85 f: Callable[[int], int] = lambda x: 10 // x
+30 21 class Box:
+66 85 f: Callable[[int], int] = lambda x: 10 // x
 file std_traceback_frames.impl.cpp std_traceback_frames.py
-25 22 def __init__(self, n: int) -> None:
-27 23 self.n = n
-31 25 def get(self, i: int) -> int:
-35 26 xs = [1, 2]
-37 27 return xs[i] + self.n
-f 32 40 25 get
-43 29 def twice(self, i: int) -> int:
-48 30 return self.get(i) * 2
-f 44 50 29 twice
-53 9 def lines(tb: TracebackType | None) -> list[int]:
-57 10 out: list[int] = []
-58 11 while tb is not None:
-59 12 out.append(tb.tb_lineno)
-60 13 tb = tb.tb_next
-62 14 return out
-f 54 63 9 lines
-66 17 def names(e: BaseException) -> list[str]:
-70 18 return [f.name for f in traceback.extract_tb(e.__traceback__)]
-f 67 84 17 names
-87 33 def fails(k: int) -> bool:
-91 34 if k > 2:
-93 35 raise ValueError("big")
-96 36 return k > 0
-f 88 97 33 fails
-100 39 def cleanup(k: int) -> int:
-105 40 try:
-107 41 return 10 // k
-l 106 110
-111 43 print("cleanup", k)
-l 111 112
-113 40 try:
-f 101 114 39 cleanup
-117 46 def handler_raises() -> None:
-121 47 try:
-123 48 raise KeyError("a")
-l 122 125
+30 22 def __init__(self, n: int) -> None:
+32 23 self.n = n
+36 25 def get(self, i: int) -> int:
+40 26 xs = [1, 2]
+42 27 return xs[i] + self.n
+f 37 45 25 get
+48 29 def twice(self, i: int) -> int:
+53 30 return self.get(i) * 2
+f 49 55 29 twice
+58 9 def lines(tb: TracebackType | None) -> list[int]:
+62 10 out: list[int] = []
+63 11 while tb is not None:
+64 12 out.append(tb.tb_lineno)
+65 13 tb = tb.tb_next
+67 14 return out
+f 59 68 9 lines
+71 17 def names(e: BaseException) -> list[str]:
+75 18 return [f.name for f in traceback.extract_tb(e.__traceback__)]
+f 72 86 17 names
+89 33 def fails(k: int) -> bool:
+93 34 if k > 2:
+95 35 raise ValueError("big")
+97 36 return k > 0
+f 90 98 33 fails
+101 39 def cleanup(k: int) -> int:
+106 40 try:
+108 41 return 10 // k
+l 107 111
+112 43 print("cleanup", k)
+l 112 113
+114 40 try:
+f 102 115 39 cleanup
+118 46 def handler_raises() -> None:
+122 47 try:
+124 48 raise KeyError("a")
+l 123 125
 127 50 raise ValueError("in handler")
-l 126 129
-f 118 130 46 handler_raises
-132 85 f: Callable[[int], int] = lambda x: 10 // x
-f 133 140 85 <lambda>
-143 53 def main() -> None:
-160 54 b = Box(1)
-161 55 try:
-162 56 b.twice(5)
-l 162 163
-165 58 print(lines(e.__traceback__), names(e))
-l 164 171
-172 59 try:
-175 60 if fails(3):
-177 61 print("no")
-l 173 179
-181 63 print(lines(e.__traceback__), names(e))
-l 180 187
-188 64 try:
-191 65 while fails(5):
-l 189 196
-198 68 print(lines(e.__traceback__), names(e))
-l 197 204
-205 69 try:
-208 70 for i in range(10 // 0):
-223 71 print(i)
-l 206 234
-236 73 print(lines(e.__traceback__), names(e))
-l 235 242
-243 74 try:
-244 75 cleanup(0)
-l 244 245
-247 77 print(lines(e.__traceback__), names(e))
-l 246 253
-254 78 try:
-255 79 handler_raises()
-l 255 256
-258 81 print(lines(e.__traceback__), names(e))
-264 82 ctx = e.__context__
-265 83 if ctx is not None:
-267 84 print(lines(ctx.__traceback__), names(ctx))
-l 257 276
-277 85 f: Callable[[int], int] = lambda x: 10 // x
-278 86 try:
-279 87 f(0)
-l 279 280
-282 89 print(lines(e.__traceback__), names(e))
-l 281 288
-289 90 try:
-290 91 xs = [1]
-291 92 for k in [0, 1, 2]:
-295 93 xs.append(xs[k + 5])
-l 290 301
-303 95 print(lines(e.__traceback__), names(e))
-l 302 309
-310 96 e2 = ValueError("fresh")
-312 97 print(e2.__traceback__ is None)
-313 98 try:
-314 99 try:
-316 100 raise e2
-l 315 317
-319 102 raise
-l 318 320
-l 314 321
-323 104 print(lines(e.__traceback__))
-l 322 327
-328 105 try:
-330 106 raise e2
-l 329 331
-333 108 print(lines(e.__traceback__))
-l 332 337
-f 144 338 53 main
-341 4 import traceback
-347 111 main()
-348 112 try:
-350 113 main_x = [1][3]
-l 349 354
-356 115 print(lines(e.__traceback__), names(e))
-l 355 363
-f 342 364 1 <module>
-368 4 import traceback
+l 126 128
+f 119 129 46 handler_raises
+131 85 f: Callable[[int], int] = lambda x: 10 // x
+f 132 139 85 <lambda>
+142 53 def main() -> None:
+153 54 b = Box(1)
+154 55 try:
+155 56 b.twice(5)
+l 155 156
+158 58 print(lines(e.__traceback__), names(e))
+l 157 162
+163 59 try:
+166 60 if fails(3):
+168 61 print("no")
+l 164 170
+172 63 print(lines(e.__traceback__), names(e))
+l 171 176
+177 64 try:
+180 65 while fails(5):
+l 178 185
+187 68 print(lines(e.__traceback__), names(e))
+l 186 191
+192 69 try:
+195 70 for i in range(10 // 0):
+210 71 print(i)
+l 193 221
+223 73 print(lines(e.__traceback__), names(e))
+l 222 227
+228 74 try:
+229 75 cleanup(0)
+l 229 230
+232 77 print(lines(e.__traceback__), names(e))
+l 231 236
+237 78 try:
+238 79 handler_raises()
+l 238 239
+241 81 print(lines(e.__traceback__), names(e))
+245 82 ctx = e.__context__
+246 83 if ctx is not None:
+248 84 print(lines(ctx.__traceback__), names(ctx))
+l 240 254
+255 85 f: Callable[[int], int] = lambda x: 10 // x
+256 86 try:
+257 87 f(0)
+l 257 258
+260 89 print(lines(e.__traceback__), names(e))
+l 259 264
+265 90 try:
+266 91 xs = [1]
+267 92 for k in [0, 1, 2]:
+271 93 xs.append(xs[k + 5])
+l 266 277
+279 95 print(lines(e.__traceback__), names(e))
+l 278 283
+284 96 e2 = ValueError("fresh")
+285 97 print(e2.__traceback__ is None)
+286 98 try:
+287 99 try:
+289 100 raise e2
+l 288 290
+292 102 raise
+l 291 293
+l 287 294
+296 104 print(lines(e.__traceback__))
+l 295 299
+300 105 try:
+302 106 raise e2
+l 301 303
+305 108 print(lines(e.__traceback__))
+l 304 308
+f 143 309 53 main
+312 4 import traceback
+318 111 main()
+319 112 try:
+321 113 main_x = [1][3]
+l 320 325
+327 115 print(lines(e.__traceback__), names(e))
+l 326 331
+f 313 332 1 <module>
+336 4 import traceback

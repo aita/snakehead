@@ -17,36 +17,40 @@ export module dataclass_hash_no_union;
 
 import snakehead;
 
-export namespace snk::dataclass_hash_no_union {
+namespace snk::dataclass_hash_no_union {
 
-inline constexpr const char* snk_file_ = "dataclass_hash_no_union.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::dataclass_hash_no_union
+
+export namespace snk::dataclass_hash_no_union {
 
 // L6: @dataclass(unsafe_hash=True)
 // L7: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int a{};
-    snakehead::Int b{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int a{};
+    Int b{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int a, snakehead::Int b);
+    void init_(Int a, Int b);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const P* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(P* o) {
-         if (o == nullptr) return snakehead::hash_key(std::monostate{});
-        return snakehead::hash_fields(o->a, o->b); }
-inline std::int64_t tuple_hash(P* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
-        return snakehead::detail::hash_of_fields(o->a, o->b); }
-inline bool key_equal(P* a, P* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(P* o) { if (o == nullptr) return py::hash_key(std::monostate{});
+        return py::hash_fields(o->a, o->b); }
+inline std::int64_t tuple_hash(P* o) { if (o == nullptr) return py::detail::hash_of_none;
+        return py::detail::hash_of_fields(o->a, o->b); }
+inline bool key_equal(P* a, P* b) { return py::py_eq(a, b); }
 
 // L12: def main() -> None:
 SNK_SMALL void main();

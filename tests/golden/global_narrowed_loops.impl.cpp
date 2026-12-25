@@ -19,23 +19,27 @@ import snakehead;
 
 namespace snk::global_narrowed_loops {
 
+using py::AttributeError, py::none;
+
+constexpr const char* snk_file_ = "global_narrowed_loops.py";
+
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void N::init_(snakehead::Int n)
+SNK_SMALL void N::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L10: def p(self) -> int:
-SNK_SMALL snakehead::Int N::p()
+SNK_SMALL Int N::p()
 {
-    SNK_DEF("p", 10, snakehead::Int);
+    SNK_DEF("p", 10, Int);
 
-    ::snk::global_narrowed_loops::clear();
+    global_narrowed_loops::clear();
     return 1;
 }
 
 // (object.__format__: str(self), for an empty spec)
-snakehead::str Loud::format_(snakehead::str)
+str Loud::format_(str)
 {
     return str_();
 }
@@ -45,55 +49,51 @@ SNK_SMALL void Loud::init_()
 {
     SNK_DEF("__init__", 100, void);
 
-    items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-            snakehead::list<snakehead::Int>{1, 2});
+    this->items = py::stored<list<Int>>(this, list<Int>{1, 2});
 }
 
 // L103: def __iadd__(self, o: int) -> "Loud":
-SNK_SMALL Loud* Loud::snk_u_ZuZuiadd_Zu(snakehead::Int o)
+SNK_SMALL Loud* Loud::snk_u_ZuZuiadd_Zu(Int o)
 {
     SNK_DEF("__iadd__", 103, Loud*);
 
-    ::snk::global_narrowed_loops::clear();
+    global_narrowed_loops::clear();
     return this;
 }
 
 // L107: def __str__(self) -> str:
-SNK_SMALL snakehead::str Loud::str_()
+SNK_SMALL str Loud::str_()
 {
-    SNK_DEF("__str__", 107, snakehead::str);
+    SNK_DEF("__str__", 107, str);
 
-    ::snk::global_narrowed_loops::clear();
+    global_narrowed_loops::clear();
     return "x";
 }
 
 // L18: def clear() -> None:
 SNK_SMALL void clear()
 {
-    ::snk::global_narrowed_loops::cur = snakehead::stored_global<N*>(nullptr);
+    global_narrowed_loops::cur = py::stored_global<N*>(nullptr);
 }
 
 // L23: def b(w: int) -> int:
-snakehead::Int b(snakehead::Int w)
+Int b(Int w)
 {
-    SNK_DEF("b", 23, snakehead::Int);
+    SNK_DEF("b", 23, Int);
 
-    ::snk::global_narrowed_loops::cur =
-            snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 1));
-    snakehead::Int t = 0;
-    if (::snk::global_narrowed_loops::cur != nullptr) {
+    global_narrowed_loops::cur = py::stored_global<N*>(py::init(py::make<N>(), 1));
+    Int t = 0;
+    if (global_narrowed_loops::cur != none) {
         for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(t); SNK_POLL(28);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
             for (; i < i_end_1; i++) {  SNK_GC_WITH(t);
                 for (std::int64_t j = 0; j < 2; j++) {  SNK_GC_WITH(t);
                     // L30: t += cur.n
-                    SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_loops::cur, "n"),
-                            30);
-                    t = snakehead::own::add<1>(t,
-                            snakehead::not_none(::snk::global_narrowed_loops::cur)->n);
+                    SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_loops::cur, "n"), 30);
+                    t = py::own::add<1>(t, py::not_none(global_narrowed_loops::cur)->n);
                 }
                 if (i == 1) {
-                    ::snk::global_narrowed_loops::clear();
+                    global_narrowed_loops::clear();
                 }
             }
         }
@@ -102,28 +102,24 @@ snakehead::Int b(snakehead::Int w)
 }
 
 // L36: def c(w: int) -> int:
-snakehead::Int c(snakehead::Int w)
+Int c(Int w)
 {
-    SNK_DEF("c", 36, snakehead::Int);
-    SNK_ROOTS((snakehead::stack<N>) n_obj, (N*) o, (snakehead::Int) t);
+    SNK_DEF("c", 36, Int);  SNK_ROOTS((py::stack<N>) n_obj, (N*) o, (Int) t);
 
-    snakehead::stack<N> n_obj;  SNK_KEEP(n_obj);
-    ::snk::global_narrowed_loops::cur =
-            snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 1));
-    N* o = snakehead::init(n_obj.make(), 2);  SNK_KEEP(o); SNK_GC();
-    snakehead::Int t = 0;  SNK_KEEP(t);
-    if (::snk::global_narrowed_loops::cur != nullptr) {
+    py::stack<N> n_obj;  SNK_KEEP(n_obj);
+    global_narrowed_loops::cur = py::stored_global<N*>(py::init(py::make<N>(), 1));
+    N* o = py::init(n_obj.make(), 2);  SNK_KEEP(o); SNK_GC();
+    Int t = 0;  SNK_KEEP(t);
+    if (global_narrowed_loops::cur != none) {
         for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(42);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L43: t += cur.n
-                SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_loops::cur, "n"),
-                        43);
-                t = snakehead::own::add<1>(t,
-                        snakehead::not_none(::snk::global_narrowed_loops::cur)->n);  SNK_KEEP(t);
+                SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_loops::cur, "n"), 43);
+                t = py::own::add<1>(t, py::not_none(global_narrowed_loops::cur)->n);  SNK_KEEP(t);
                 // L44: t += o.p
-                snakehead::Int p_1 = o->p();  SNK_CHECK(44);
-                t = snakehead::own::add<1>(t, p_1);  SNK_KEEP(t);
+                Int p_1 = o->p();  SNK_CHECK(44);
+                t = py::own::add<1>(t, p_1);  SNK_KEEP(t);
             }
         }
     }
@@ -131,76 +127,71 @@ snakehead::Int c(snakehead::Int w)
 }
 
 // L48: def d(w: int) -> int:
-snakehead::Int d(snakehead::Int w)
+Int d(Int w)
 {
-    SNK_DEF("d", 48, snakehead::Int);
+    SNK_DEF("d", 48, Int);
 
-    ::snk::global_narrowed_loops::cur =
-            snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 1));
-    snakehead::Int t = 0;
-    if (::snk::global_narrowed_loops::cur != nullptr) {
+    global_narrowed_loops::cur = py::stored_global<N*>(py::init(py::make<N>(), 1));
+    Int t = 0;
+    if (global_narrowed_loops::cur != none) {
         while (t < 5) {  SNK_GC_WITH(t); SNK_POLL(53);
             // L54: t += cur.n
-            SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_loops::cur, "n"), 54);
-            t =
-                    snakehead::own::add<1>(t,
-                    snakehead::not_none(::snk::global_narrowed_loops::cur)->n);
+            SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_loops::cur, "n"), 54);
+            t = py::own::add<1>(t, py::not_none(global_narrowed_loops::cur)->n);
             for (std::int64_t i = 0; i < 2; i++) {  SNK_GC_WITH(t);
-                t = snakehead::own::add<1>(t, snakehead::Int(1));
+                t = py::own::add<1>(t, Int(1));
             }
-            ::snk::global_narrowed_loops::clear();
+            global_narrowed_loops::clear();
         }
     }
     return t;
 }
 
 // L61: def e(w: int) -> int:
-SNK_SMALL snakehead::Int e(snakehead::Int w)
+SNK_SMALL Int e(Int w)
 {
-    SNK_DEF("e", 61, snakehead::Int);
+    SNK_DEF("e", 61, Int);
 
-    if (::snk::global_narrowed_loops::cur == nullptr) {
-        ::snk::global_narrowed_loops::cur =
-                snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
+    if (global_narrowed_loops::cur == none) {
+        global_narrowed_loops::cur = py::stored_global<N*>(py::init(py::make<N>(), 5));
     }
-    ::snk::global_narrowed_loops::clear();
-    if (::snk::global_narrowed_loops::cur == nullptr) {
-        ::snk::global_narrowed_loops::cur =
-                snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 6));
+    global_narrowed_loops::clear();
+    if (global_narrowed_loops::cur == none) {
+        global_narrowed_loops::cur = py::stored_global<N*>(py::init(py::make<N>(), 6));
     }
     // L68: t = cur.n
-    SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_loops::cur, "n"), 68);
-    snakehead::Int t = snakehead::not_none(::snk::global_narrowed_loops::cur)->n;
-    if (::snk::global_narrowed_loops::cur == nullptr) {
+    SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_loops::cur, "n"), 68);
+    Int t = py::not_none(global_narrowed_loops::cur)->n;
+    if (global_narrowed_loops::cur == none) {
         return -1;
     }
-    ::snk::global_narrowed_loops::clear();
+    global_narrowed_loops::clear();
     // L72: return t + cur.n
-    SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_loops::cur, "n"), 72);
-    return t + snakehead::not_none(::snk::global_narrowed_loops::cur)->n;
+    SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_loops::cur, "n"), 72);
+    return t + py::not_none(global_narrowed_loops::cur)->n;
 }
 
 // L75: def f(w: int) -> int:
-snakehead::Int f(snakehead::Int w)
+Int f(Int w)
 {
-    SNK_DEF("f", 75, snakehead::Int);
+    SNK_DEF("f", 75, Int);
 
-    snakehead::stack<N> n_obj;
-    snakehead::stack<N> n_obj_1;
-    snakehead::stack<N> n_obj_2;
-    snakehead::stack<N> n_obj_3;
-    N* x = w > 0 ? nullptr : snakehead::init(n_obj.make(), 1);
-    if (x == nullptr) {
+    py::stack<N> n_obj;
+    py::stack<N> n_obj_1;
+    py::stack<N> n_obj_2;
+    py::stack<N> n_obj_3;
+    N* x = w > 0 ? nullptr : py::init(n_obj.make(), 1);
+    if (x == none) {
         if (w > 1) {
-            x = snakehead::init(n_obj_1.make(), 3);
+            x = py::init(n_obj_1.make(), 3);
         } else {
-            x = snakehead::init(n_obj_2.make(), 4);
+            x = py::init(n_obj_2.make(), 4);
         }
     }
-    snakehead::Int t = x->n;
+    Int t = x->n;
     x = nullptr;
-    if (x == nullptr) {
-        x = snakehead::init(n_obj_3.make(), 9);
+    if (x == none) {
+        x = py::init(n_obj_3.make(), 9);
     }
     for (std::int64_t i = 0; i < 2; i++) {
         if (i == 0) {
@@ -211,56 +202,47 @@ snakehead::Int f(snakehead::Int w)
 }
 
 // L112: def g(w: int) -> int:
-snakehead::Int g(snakehead::Int w)
+Int g(Int w)
 {
-    SNK_DEF("g", 112, snakehead::Int);
+    SNK_DEF("g", 112, Int);
 
-    ::snk::global_narrowed_loops::cur =
-            snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 1));
-            SNK_ROOTS((Loud*) loud_1, (Loud*) loud_2, (snakehead::list<Loud*>) louds,
-                    (snakehead::Int) t, (Loud*) i);
+    global_narrowed_loops::cur = py::stored_global<N*>(py::init(py::make<N>(), 1));
+            SNK_ROOTS((Loud*) loud_1, (Loud*) loud_2, (list<Loud*>) louds, (Int) t, (Loud*) i);
     // L115: louds = [Loud(), Loud()]
-    Loud* loud_1 = snakehead::init_rooted(snakehead::make<Loud>());
-            SNK_KEEP(loud_1); SNK_CHECK_GC(115);
-    Loud* loud_2 = snakehead::init_rooted(snakehead::make<Loud>());
-            SNK_KEEP(loud_2); SNK_CHECK_GC(115);
-    snakehead::list<Loud*> louds{loud_1, loud_2};  SNK_KEEP(louds); SNK_DROP(loud_1, loud_2);
-    snakehead::Int t = 0;  SNK_KEEP(t);
-    if (::snk::global_narrowed_loops::cur != nullptr) {
+    Loud* loud_1 = py::init_rooted(py::make<Loud>());  SNK_KEEP(loud_1); SNK_CHECK_GC(115);
+    Loud* loud_2 = py::init_rooted(py::make<Loud>());  SNK_KEEP(loud_2); SNK_CHECK_GC(115);
+    list<Loud*> louds{loud_1, loud_2};  SNK_KEEP(louds); SNK_DROP(loud_1, loud_2);
+    Int t = 0;  SNK_KEEP(t);
+    if (global_narrowed_loops::cur != none) {
         for (Loud* i : louds) {  SNK_KEEP(i); SNK_GC_POLL(118);
             // L119: t += cur.n
-            SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_loops::cur, "n"), 119);
-            t =
-                    snakehead::own::add<1>(t,
-                    snakehead::not_none(::snk::global_narrowed_loops::cur)->n);  SNK_KEEP(t);
+            SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_loops::cur, "n"), 119);
+            t = py::own::add<1>(t, py::not_none(global_narrowed_loops::cur)->n);  SNK_KEEP(t);
             // L120: print(i)
-            snakehead::str _str_1 = i->str_();  SNK_CHECK(120);
-            snakehead::print(_str_1);  SNK_CHECK(120);
+            str _str_1 = i->str_();  SNK_CHECK(120);
+            py::print(_str_1);  SNK_CHECK(120);
         }
     }
     return t;
 }
 
 // L124: def h(w: int) -> int:
-snakehead::Int h(snakehead::Int w)
+Int h(Int w)
 {
-    SNK_DEF("h", 124, snakehead::Int);
+    SNK_DEF("h", 124, Int);
 
-    ::snk::global_narrowed_loops::cur =
-            snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 1));
-            SNK_ROOTS((Loud*) x, (snakehead::Int) t);
-    Loud* x = snakehead::init_rooted(snakehead::make<Loud>());  SNK_KEEP(x); SNK_CHECK_GC(127);
-    snakehead::Int t = 0;  SNK_KEEP(t);
-    if (::snk::global_narrowed_loops::cur != nullptr) {
+    global_narrowed_loops::cur = py::stored_global<N*>(py::init(py::make<N>(), 1));
+            SNK_ROOTS((Loud*) x, (Int) t);
+    Loud* x = py::init_rooted(py::make<Loud>());  SNK_KEEP(x); SNK_CHECK_GC(127);
+    Int t = 0;  SNK_KEEP(t);
+    if (global_narrowed_loops::cur != none) {
         for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(130);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, 2, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L131: t += cur.n
-                SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_loops::cur, "n"),
-                        131);
-                t = snakehead::own::add<1>(t,
-                        snakehead::not_none(::snk::global_narrowed_loops::cur)->n);  SNK_KEEP(t);
-                x = x->snk_u_ZuZuiadd_Zu(snakehead::small(i));  SNK_KEEP(x); SNK_CHECK(132);
+                SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_loops::cur, "n"), 131);
+                t = py::own::add<1>(t, py::not_none(global_narrowed_loops::cur)->n);  SNK_KEEP(t);
+                x = x->snk_u_ZuZuiadd_Zu(py::small(i));  SNK_KEEP(x); SNK_CHECK(132);
             }
         }
     }
@@ -268,29 +250,25 @@ snakehead::Int h(snakehead::Int w)
 }
 
 // L136: def k(w: int) -> int:
-snakehead::Int k(snakehead::Int w)
+Int k(Int w)
 {
-    SNK_DEF("k", 136, snakehead::Int);
+    SNK_DEF("k", 136, Int);
 
-    ::snk::global_narrowed_loops::cur =
-            snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 1));
-            SNK_ROOTS((Loud*) loud_1, (snakehead::list<Loud*>) xs, (snakehead::Int) t);
+    global_narrowed_loops::cur = py::stored_global<N*>(py::init(py::make<N>(), 1));
+            SNK_ROOTS((Loud*) loud_1, (list<Loud*>) xs, (Int) t);
     // L139: xs = [Loud()]
-    Loud* loud_1 = snakehead::init_rooted(snakehead::make<Loud>());
-            SNK_KEEP(loud_1); SNK_CHECK_GC(139);
-    snakehead::list<Loud*> xs{loud_1};  SNK_KEEP(xs); SNK_DROP(loud_1);
-    snakehead::Int t = 0;  SNK_KEEP(t);
-    if (::snk::global_narrowed_loops::cur != nullptr) {
+    Loud* loud_1 = py::init_rooted(py::make<Loud>());  SNK_KEEP(loud_1); SNK_CHECK_GC(139);
+    list<Loud*> xs{loud_1};  SNK_KEEP(xs); SNK_DROP(loud_1);
+    Int t = 0;  SNK_KEEP(t);
+    if (global_narrowed_loops::cur != none) {
         while (t < 3) {  SNK_GC_POLL(142);
             // L143: t += cur.n
-            SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_loops::cur, "n"), 143);
-            t =
-                    snakehead::own::add<1>(t,
-                    snakehead::not_none(::snk::global_narrowed_loops::cur)->n);  SNK_KEEP(t);
+            SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_loops::cur, "n"), 143);
+            t = py::own::add<1>(t, py::not_none(global_narrowed_loops::cur)->n);  SNK_KEEP(t);
             // L144: s = f"{xs[0]}"
-            snakehead::str _format_1 = xs.unchecked(0)->format_("");  SNK_CHECK(144);
-            snakehead::str s = snakehead::format(_format_1);
-            t = snakehead::own::add<1>(t, snakehead::len(s));  SNK_KEEP(t);
+            str _format_1 = xs.unchecked(0)->format_("");  SNK_CHECK(144);
+            str s = py::format(_format_1);
+            t = py::own::add<1>(t, py::len(s));  SNK_KEEP(t);
         }
     }
     return t;
@@ -301,66 +279,55 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::global_narrowed_loops::cur = snakehead::stored_global<N*>(nullptr);
-            SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1,
-                    (snakehead::fn<snakehead::Int(snakehead::Int)>) fn_item_1,
-                    (snakehead::fn<snakehead::Int(snakehead::Int)>) fn_1, (snakehead::Int) result_1,
-                    (snakehead::fn<snakehead::Int(snakehead::Int)>) fn_2,
-                    (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::fn<snakehead::Int(snakehead::Int)>) fn_item_2,
-                    (snakehead::fn<snakehead::Int(snakehead::Int)>) fn_3);
+    global_narrowed_loops::cur = py::stored_global<N*>(nullptr);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (py::fn<Int(Int)>) fn_item_1,
+                    (py::fn<Int(Int)>) fn_1, (Int) result_1, (py::fn<Int(Int)>) fn_2,
+                    (py::shadow::ErasedWide) held_2, (py::fn<Int(Int)>) fn_item_2,
+                    (py::fn<Int(Int)>) fn_3);
 
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{
-                ::snk::global_narrowed_loops::b, ::snk::global_narrowed_loops::c,
-                ::snk::global_narrowed_loops::d, ::snk::global_narrowed_loops::e,
-                ::snk::global_narrowed_loops::f};  SNK_KEEP(snk_held_1);
+        auto&& held = list<py::fn<Int(Int)>>{global_narrowed_loops::b, global_narrowed_loops::c,
+                global_narrowed_loops::d, global_narrowed_loops::e, global_narrowed_loops::f};
+                SNK_KEEP(held);
 
-        for (snakehead::fn<snakehead::Int(snakehead::Int)> fn_item_1 : snk_held_1) {
-                    SNK_KEEP(fn_item_1); SNK_GC();
-            ::snk::global_narrowed_loops::fn = fn_item_1;  SNK_POLL(92);
+        for (py::fn<Int(Int)> fn_item_1 : held) {  SNK_KEEP(fn_item_1); SNK_GC();
+            global_narrowed_loops::fn = fn_item_1;  SNK_POLL(92);
 
 
-            ::snk::global_narrowed_loops::snk_h_set_fn = true;
+            global_narrowed_loops::snk_h_set_fn = true;
             SNK_TRY {
                 // L94: print(fn(1), fn(2))
-                snakehead::fn<snakehead::Int(snakehead::Int)> fn_1 =
-                        ::snk::global_narrowed_loops::fn;  SNK_KEEP(fn_1);
-                snakehead::Int result_1 = fn_1(snakehead::Int(1));
-                        SNK_KEEP(result_1); SNK_DROP(fn_1); SNK_CHECK(94);
-                snakehead::fn<snakehead::Int(snakehead::Int)> fn_2 =
-                        ::snk::global_narrowed_loops::fn;  SNK_KEEP(fn_2);
-                snakehead::Int result_2 = fn_2(snakehead::Int(2));  SNK_DROP(fn_2); SNK_CHECK(94);
-                snakehead::print(result_1, result_2);  SNK_KEEP(result_1); SNK_CHECK(94);
-            } SNK_EXCEPT(snakehead::AttributeError, er) {
+                py::fn<Int(Int)> fn_1 = global_narrowed_loops::fn;  SNK_KEEP(fn_1);
+                Int result_1 = fn_1(Int(1));  SNK_KEEP(result_1); SNK_DROP(fn_1); SNK_CHECK(94);
+                py::fn<Int(Int)> fn_2 = global_narrowed_loops::fn;  SNK_KEEP(fn_2);
+                Int result_2 = fn_2(Int(2));  SNK_DROP(fn_2); SNK_CHECK(94);
+                py::print(result_1, result_2);  SNK_KEEP(result_1); SNK_CHECK(94);
+            } SNK_EXCEPT(AttributeError, er) {
                 // L96: print(er)
-                snakehead::str tmp_1 = snakehead::exception_str(er);  SNK_CHECK(96);
-                snakehead::print(tmp_1);  SNK_CHECK(96);
+                str tmp_1 = py::exception_str(er);  SNK_CHECK(96);
+                py::print(tmp_1);  SNK_CHECK(96);
             } SNK_END_TRY
         }
     }
 
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{
-                ::snk::global_narrowed_loops::g, ::snk::global_narrowed_loops::h,
-                ::snk::global_narrowed_loops::k};  SNK_KEEP(snk_held_2);
+        auto&& held_2 = list<py::fn<Int(Int)>>{global_narrowed_loops::g, global_narrowed_loops::h,
+                global_narrowed_loops::k};  SNK_KEEP(held_2);
 
-        for (snakehead::fn<snakehead::Int(snakehead::Int)> fn_item_2 : snk_held_2) {
-                    SNK_KEEP(fn_item_2); SNK_GC();
-            ::snk::global_narrowed_loops::fn = fn_item_2;  SNK_POLL(149);
+        for (py::fn<Int(Int)> fn_item_2 : held_2) {  SNK_KEEP(fn_item_2); SNK_GC();
+            global_narrowed_loops::fn = fn_item_2;  SNK_POLL(149);
 
 
-            ::snk::global_narrowed_loops::snk_h_set_fn = true;
+            global_narrowed_loops::snk_h_set_fn = true;
             SNK_TRY {
                 // L151: print(fn(1))
-                snakehead::fn<snakehead::Int(snakehead::Int)> fn_3 =
-                        ::snk::global_narrowed_loops::fn;  SNK_KEEP(fn_3);
-                snakehead::Int result_3 = fn_3(snakehead::Int(1));  SNK_DROP(fn_3); SNK_CHECK(151);
-                snakehead::print(result_3);  SNK_CHECK(151);
-            } SNK_EXCEPT(snakehead::AttributeError, er) {
+                py::fn<Int(Int)> fn_3 = global_narrowed_loops::fn;  SNK_KEEP(fn_3);
+                Int result_3 = fn_3(Int(1));  SNK_DROP(fn_3); SNK_CHECK(151);
+                py::print(result_3);  SNK_CHECK(151);
+            } SNK_EXCEPT(AttributeError, er) {
                 // L153: print(er)
-                snakehead::str tmp_2 = snakehead::exception_str(er);  SNK_CHECK(153);
-                snakehead::print(tmp_2);  SNK_CHECK(153);
+                str tmp_2 = py::exception_str(er);  SNK_CHECK(153);
+                py::print(tmp_2);  SNK_CHECK(153);
             } SNK_END_TRY
         }
     }
@@ -370,19 +337,19 @@ void snk_h_top()
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -391,21 +358,21 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::global_narrowed_loops::snk_h_init();  SNK_CHECK(15);
+    global_narrowed_loops::snk_h_init();  SNK_CHECK(15);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void N::trace_fields(snakehead::Tracer& t) const
+void N::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(N, "N", "__main__");
 
-void Loud::trace_fields(snakehead::Tracer& t) const
+void Loud::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->items);
+    py::trace(t, this->items);
 }
 
 SNK_CLASS_TABLES(Loud, "Loud", "__main__");

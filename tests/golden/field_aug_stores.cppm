@@ -18,47 +18,52 @@ export module field_aug_stores;
 
 import snakehead;
 
+namespace snk::field_aug_stores {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::bytearray, py::bytes, py::frozenset, py::list, py::str, py::tuple_of;
+
+}  // namespace snk::field_aug_stores
+
 export namespace snk::field_aug_stores {
 
-inline constexpr const char* snk_file_ = "field_aug_stores.py";
-
 // L6: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str s{};
-    snakehead::bytes b{};
-    snakehead::tuple_of<snakehead::Int> t{};
-    snakehead::frozenset<snakehead::Int> fs{};
-    snakehead::bytearray ba{};
-    snakehead::list<snakehead::Int> l{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str s{};
+    bytes b{};
+    tuple_of<Int> t{};
+    frozenset<Int> fs{};
+    bytearray ba{};
+    list<Int> l{};
 
     // L7: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::str name{};
-inline snakehead::list<snakehead::str> parts = snakehead::list<snakehead::str>::of_object(nullptr);
+inline str name{};
+inline list<str> parts = list<str>::of_object(nullptr);
 
 // L39: def grow() -> None:
 struct grow_closure_0 {
-    snakehead::Cell<snakehead::str>* text;
-    snakehead::Cell<snakehead::bytearray>* data;
+    py::Cell<str>* text;
+    py::Cell<bytearray>* data;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, name);
-    snakehead::trace(snk_h_tracer, parts);
+    py::trace(tracer, name);
+    py::trace(tracer, parts);
 }
 
 // field_aug_stores.py's top, which the initialisation runs.

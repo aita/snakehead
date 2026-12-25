@@ -14,60 +14,67 @@ export module isinstance_generic_below;
 
 import snakehead;
 
+namespace snk::isinstance_generic_below {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::fn, py::list, py::str;
+
+}  // namespace snk::isinstance_generic_below
+
 export namespace snk::isinstance_generic_below {
 
 inline constexpr const char* snk_file_ = "isinstance_generic_below.py";
 
 // L6: class Base[T]:
 template <class T>
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T v{};
 
     // L7: def __init__(self, t: T) -> None:
     void init_(T t);
 
     // L10: def look(self) -> int:
-    snakehead::Int look();
+    Int look();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L7: def __init__(self, t: T) -> None:
 template <class T> void Base<T>::init_(T t)
 {
-    v = snakehead::stored<T>(this, t);
+    this->v = py::stored<T>(this, t);
 }
 
 // L10: def look(self) -> int:
-template <class T> snakehead::Int Base<T>::look()
+template <class T> Int Base<T>::look()
 {
     return 7;
 }
 
-template <class T> void Base<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Base<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
-template <class T> const snakehead::GcType Base<T>::gc_type{sizeof(Base<T>),
-        &snakehead::trace_object<Base<T>>, nullptr, false, 0, &Base<T>::descriptor};
-template <class T> const snakehead::Descriptor Base<T>::descriptor{"Base", nullptr,
-        &Base<T>::gc_type, "__main__", snakehead::type_id("__main__", "Base"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Base<T>>};
+template <class T> const py::GcType Base<T>::gc_type{sizeof(Base<T>), &py::trace_object<Base<T>>,
+        nullptr, false, 0, &Base<T>::descriptor};
+template <class T> const py::Descriptor Base<T>::descriptor{"Base", nullptr, &Base<T>::gc_type,
+        "__main__", py::type_id("__main__", "Base"), py::Kind::Class, 0,
+        py::object_offset_of<Base<T>>};
 
 // L14: class Sub[T, U](Base[T]):
 template <class T, class U>
 struct Sub : Base<T> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     U u{};
 
     // L15: def __init__(self, t: T, u: U) -> None:
     void init_(T t, U u);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: def __init__(self, t: T, u: U) -> None:
@@ -76,34 +83,32 @@ template <class T, class U> void Sub<T, U>::init_(T t, U u)
     SNK_DEF("__init__", 15, void);
 
     Base<T>::init_(t);
-    this->u = snakehead::stored<U>(this, u);
+    this->u = py::stored<U>(this, u);
 }
 
-template <class T, class U> void Sub<T, U>::trace_fields(snakehead::Tracer& t) const
+template <class T, class U> void Sub<T, U>::trace_fields(py::Tracer& t) const
 {
     Base<T>::trace_fields(t);
-    snakehead::trace(t, this->u);
+    py::trace(t, this->u);
 }
 
-template <class T, class U> const snakehead::GcType Sub<T, U>::gc_type{sizeof(Sub<T, U>),
-        &snakehead::trace_object<Sub<T, U>>, Base<T>::gc_type.finalize, false, 0,
-        &Sub<T, U>::descriptor};
-template <class T, class U> const snakehead::Descriptor Sub<T, U>::descriptor{"Sub",
-        &Base<T>::descriptor, &Sub<T, U>::gc_type, "__main__",
-        snakehead::type_id("__main__", "Sub"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Sub<T, U>>, 1, snakehead::ancestors<Base<T>>};
+template <class T, class U> const py::GcType Sub<T, U>::gc_type{sizeof(Sub<T, U>),
+        &py::trace_object<Sub<T, U>>, Base<T>::gc_type.finalize, false, 0, &Sub<T, U>::descriptor};
+template <class T, class U> const py::Descriptor Sub<T, U>::descriptor{"Sub", &Base<T>::descriptor,
+        &Sub<T, U>::gc_type, "__main__", py::type_id("__main__", "Sub"), py::Kind::Class, 0,
+        py::object_offset_of<Sub<T, U>>, 1, py::ancestors<Base<T>>};
 
 // L20: class Fixed[U](Base[int]):
 template <class U>
-struct Fixed : Base<snakehead::Int> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Fixed : Base<Int> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     U u{};
 
     // L21: def __init__(self, u: U) -> None:
     void init_(U u);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L21: def __init__(self, u: U) -> None:
@@ -111,34 +116,32 @@ template <class U> void Fixed<U>::init_(U u)
 {
     SNK_DEF("__init__", 21, void);
 
-    Base<snakehead::Int>::init_(1);
-    this->u = snakehead::stored<U>(this, u);
+    Base<Int>::init_(1);
+    this->u = py::stored<U>(this, u);
 }
 
-template <class U> void Fixed<U>::trace_fields(snakehead::Tracer& t) const
+template <class U> void Fixed<U>::trace_fields(py::Tracer& t) const
 {
-    Base<snakehead::Int>::trace_fields(t);
-    snakehead::trace(t, this->u);
+    Base<Int>::trace_fields(t);
+    py::trace(t, this->u);
 }
 
-template <class U> const snakehead::GcType Fixed<U>::gc_type{sizeof(Fixed<U>),
-        &snakehead::trace_object<Fixed<U>>, Base<snakehead::Int>::gc_type.finalize, false, 0,
-        &Fixed<U>::descriptor};
-template <class U> const snakehead::Descriptor Fixed<U>::descriptor{"Fixed",
-        &Base<snakehead::Int>::descriptor, &Fixed<U>::gc_type, "__main__",
-        snakehead::type_id("__main__", "Fixed"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Fixed<U>>, 1, snakehead::ancestors<Base<snakehead::Int>>};
+template <class U> const py::GcType Fixed<U>::gc_type{sizeof(Fixed<U>), &py::trace_object<Fixed<U>>,
+        Base<Int>::gc_type.finalize, false, 0, &Fixed<U>::descriptor};
+template <class U> const py::Descriptor Fixed<U>::descriptor{"Fixed", &Base<Int>::descriptor,
+        &Fixed<U>::gc_type, "__main__", py::type_id("__main__", "Fixed"), py::Kind::Class, 0,
+        py::object_offset_of<Fixed<U>>, 1, py::ancestors<Base<Int>>};
 
 // L26: class Lst[A](Base[list[A]]):
 template <class A>
-struct Lst : Base<snakehead::list<A>> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Lst : Base<list<A>> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L27: def __init__(self, a: A) -> None:
     void init_(A a);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L27: def __init__(self, a: A) -> None:
@@ -146,103 +149,98 @@ template <class A> void Lst<A>::init_(A a)
 {
     SNK_DEF("__init__", 27, void);  SNK_ROOTS(a);
 
-    Base<snakehead::list<A>>::init_(snakehead::list<A>{a});  SNK_DROP(a); SNK_GC();
+    Base<list<A>>::init_(list<A>{a});  SNK_DROP(a); SNK_GC();
 }
 
-template <class A> void Lst<A>::trace_fields(snakehead::Tracer& t) const
+template <class A> void Lst<A>::trace_fields(py::Tracer& t) const
 {
-    Base<snakehead::list<A>>::trace_fields(t);
+    Base<list<A>>::trace_fields(t);
 }
 
-template <class A> const snakehead::GcType Lst<A>::gc_type{sizeof(Lst<A>),
-        &snakehead::trace_object<Lst<A>>, Base<snakehead::list<A>>::gc_type.finalize, false, 0,
-        &Lst<A>::descriptor};
-template <class A> const snakehead::Descriptor Lst<A>::descriptor{"Lst",
-        &Base<snakehead::list<A>>::descriptor, &Lst<A>::gc_type, "__main__",
-        snakehead::type_id("__main__", "Lst"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Lst<A>>, 1, snakehead::ancestors<Base<snakehead::list<A>>>};
+template <class A> const py::GcType Lst<A>::gc_type{sizeof(Lst<A>), &py::trace_object<Lst<A>>,
+        Base<list<A>>::gc_type.finalize, false, 0, &Lst<A>::descriptor};
+template <class A> const py::Descriptor Lst<A>::descriptor{"Lst", &Base<list<A>>::descriptor,
+        &Lst<A>::gc_type, "__main__", py::type_id("__main__", "Lst"), py::Kind::Class, 0,
+        py::object_offset_of<Lst<A>>, 1, py::ancestors<Base<list<A>>>};
 
 // L31: class Fn[U](Base[Callable[[U], int]]):
 template <class U>
-struct Fn : Base<snakehead::fn<snakehead::Int(U)>> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Fn : Base<fn<Int(U)>> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     U u{};
 
     // L32: def __init__(self, f: Callable[[U], int], u: U) -> None:
-    void init_(snakehead::fn<snakehead::Int(U)> f, U u);
+    void init_(fn<Int(U)> f, U u);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L32: def __init__(self, f: Callable[[U], int], u: U) -> None:
-template <class U> void Fn<U>::init_(snakehead::fn<snakehead::Int(U)> f, U u)
+template <class U> void Fn<U>::init_(fn<Int(U)> f, U u)
 {
     SNK_DEF("__init__", 32, void);
 
-    Base<snakehead::fn<snakehead::Int(U)>>::init_(f);
-    this->u = snakehead::stored<U>(this, u);
+    Base<fn<Int(U)>>::init_(f);
+    this->u = py::stored<U>(this, u);
 }
 
-template <class U> void Fn<U>::trace_fields(snakehead::Tracer& t) const
+template <class U> void Fn<U>::trace_fields(py::Tracer& t) const
 {
-    Base<snakehead::fn<snakehead::Int(U)>>::trace_fields(t);
-    snakehead::trace(t, this->u);
+    Base<fn<Int(U)>>::trace_fields(t);
+    py::trace(t, this->u);
 }
 
-template <class U> const snakehead::GcType Fn<U>::gc_type{sizeof(Fn<U>),
-        &snakehead::trace_object<Fn<U>>, Base<snakehead::fn<snakehead::Int(U)>>::gc_type.finalize,
-        false, 0, &Fn<U>::descriptor};
-template <class U> const snakehead::Descriptor Fn<U>::descriptor{"Fn",
-        &Base<snakehead::fn<snakehead::Int(U)>>::descriptor, &Fn<U>::gc_type, "__main__",
-        snakehead::type_id("__main__", "Fn"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Fn<U>>, 1,
-        snakehead::ancestors<Base<snakehead::fn<snakehead::Int(U)>>>};
+template <class U> const py::GcType Fn<U>::gc_type{sizeof(Fn<U>), &py::trace_object<Fn<U>>,
+        Base<fn<Int(U)>>::gc_type.finalize, false, 0, &Fn<U>::descriptor};
+template <class U> const py::Descriptor Fn<U>::descriptor{"Fn", &Base<fn<Int(U)>>::descriptor,
+        &Fn<U>::gc_type, "__main__", py::type_id("__main__", "Fn"), py::Kind::Class, 0,
+        py::object_offset_of<Fn<U>>, 1, py::ancestors<Base<fn<Int(U)>>>};
 
 // L37: class Plain:
-struct Plain : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Plain : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L41: class G[U](Plain):
 template <class U>
 struct G : Plain {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     U u{};
 
     // L42: def __init__(self, u: U) -> None:
     void init_(U u);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L42: def __init__(self, u: U) -> None:
 template <class U> void G<U>::init_(U u)
 {
-    this->u = snakehead::stored<U>(this, u);
+    this->u = py::stored<U>(this, u);
 }
 
-template <class U> void G<U>::trace_fields(snakehead::Tracer& t) const
+template <class U> void G<U>::trace_fields(py::Tracer& t) const
 {
     Plain::trace_fields(t);
-    snakehead::trace(t, this->u);
+    py::trace(t, this->u);
 }
 
-template <class U> const snakehead::GcType G<U>::gc_type{sizeof(G<U>),
-        &snakehead::trace_object<G<U>>, Plain::gc_type.finalize, false, 0, &G<U>::descriptor};
-template <class U> const snakehead::Descriptor G<U>::descriptor{"G", &Plain::descriptor,
-        &G<U>::gc_type, "__main__", snakehead::type_id("__main__", "G"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<G<U>>, 1, snakehead::ancestors<Plain>};
+template <class U> const py::GcType G<U>::gc_type{sizeof(G<U>), &py::trace_object<G<U>>,
+        Plain::gc_type.finalize, false, 0, &G<U>::descriptor};
+template <class U> const py::Descriptor G<U>::descriptor{"G", &Plain::descriptor, &G<U>::gc_type,
+        "__main__", py::type_id("__main__", "G"), py::Kind::Class, 0, py::object_offset_of<G<U>>, 1,
+        py::ancestors<Plain>};
 
 // L46: def num(s: str) -> int:
-SNK_SMALL snakehead::Int num(snakehead::str s);
+SNK_SMALL Int num(str s);
 
 // L50: def kind(b: Base[int] | None) -> str:
-SNK_SMALL snakehead::str kind(Base<snakehead::Int>* b);
+SNK_SMALL str kind(Base<Int>* b);
 
 // L58: def main() -> None:
 void main();

@@ -15,70 +15,74 @@ export module decorators_traceback;
 
 import snakehead;
 
+namespace snk::decorators_traceback {
+
+namespace py = snakehead;
+using py::Int, py::fn, py::list;
+
+}  // namespace snk::decorators_traceback
+
 export namespace snk::decorators_traceback {
 
-inline constexpr const char* snk_file_ = "decorators_traceback.py";
-
-inline snakehead::fn<snakehead::Int(snakehead::Int)> snk_u_Zudecorated_otherZd_2{};
-inline snakehead::fn<snakehead::Int(snakehead::Int)> other{};
+inline fn<Int(Int)> snk_u_Zudecorated_otherZd_2{};
+inline fn<Int(Int)> other{};
 
 // L8: def checked(x: int) -> int:
 struct checked_closure_0 {
-    snakehead::fn<snakehead::Int(snakehead::Int)> f;
-    snakehead::Int operator()(snakehead::Int x);
+    fn<Int(Int)> f;
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L7: def guard(f: Callable[[int], int]) -> Callable[[int], int]:
-snakehead::fn<snakehead::Int(snakehead::Int)> guard(
-        snakehead::fn<snakehead::Int(snakehead::Int)> f);
+fn<Int(Int)> guard(fn<Int(Int)> f);
 
 // L19: def remembered(x: int) -> int:
 struct remembered_closure_1 {
-    snakehead::list<snakehead::Int> n;
-    snakehead::fn<snakehead::Int(snakehead::Int)> f;
-    snakehead::Int operator()(snakehead::Int x);
+    list<Int> n;
+    fn<Int(Int)> f;
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L16: def kept(f: Callable[[int], int]) -> Callable[[int], int]:
-snakehead::fn<snakehead::Int(snakehead::Int)> kept(snakehead::fn<snakehead::Int(snakehead::Int)> f);
+fn<Int(Int)> kept(fn<Int(Int)> f);
 
 }  // namespace snk::decorators_traceback
 
 namespace snk::decorators_traceback {
 
 // L26: @guard def root(x: int) -> int:
-snakehead::Int _decorated_root(snakehead::Int x);
+Int _decorated_root(Int x);
 
 }  // namespace snk::decorators_traceback
 
 export namespace snk::decorators_traceback {
 
 // L26: guard def root(x: int) -> int:
-snakehead::Int root(snakehead::Int x);
+Int root(Int x);
 
 }  // namespace snk::decorators_traceback
 
 namespace snk::decorators_traceback {
 
 // L33: @kept @guard def other(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_other(snakehead::Int x);
+SNK_SMALL Int _decorated_other(Int x);
 
 }  // namespace snk::decorators_traceback
 
 export namespace snk::decorators_traceback {
 
 // L39: def show(f: Callable[[int], int], x: int) -> None:
-void show(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x);
+void show(fn<Int(Int)> f, Int x);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_otherZd_2);
-    snakehead::trace(snk_h_tracer, other);
+    py::trace(tracer, snk_u_Zudecorated_otherZd_2);
+    py::trace(tracer, other);
 }
 
 // decorators_traceback.py's top, which the initialisation runs.

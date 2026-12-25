@@ -18,27 +18,29 @@ import snakehead;
 
 namespace snk::print_argument_order {
 
+constexpr const char* snk_file_ = "print_argument_order.py";
+
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void P::init_(snakehead::Int n)
+SNK_SMALL void P::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L10: def __str__(self) -> str:
-SNK_SMALL snakehead::str P::str_()
+SNK_SMALL str P::str_()
 {
-    SNK_DEF("__str__", 10, snakehead::str);
+    SNK_DEF("__str__", 10, str);
 
-    snakehead::print("str");
+    py::print("str");
     return "P";
 }
 
 // L15: def g() -> int:
-SNK_SMALL snakehead::Int g()
+SNK_SMALL Int g()
 {
-    SNK_DEF("g", 15, snakehead::Int);
+    SNK_DEF("g", 15, Int);
 
-    snakehead::print("g");
+    py::print("g");
     return 1;
 }
 
@@ -46,63 +48,50 @@ SNK_SMALL snakehead::Int g()
 void main()
 {
     SNK_DEF("main", 20, void);
-    SNK_ROOTS((snakehead::stack<P>) p_obj, (snakehead::stack<P>) p_obj_1,
-            (snakehead::stack<P>) p_obj_2, (snakehead::stack<P>) p_obj_3,
-            (snakehead::stack<P>) p_obj_4, (snakehead::stack<P>) p_obj_5, (P*) q,
-            (snakehead::str) _str_1, (P*) snk_h_print_arg0_25_4, (P*) snk_h_print_arg0_26_4,
-            (P*) snk_h_print_arg0_27_4, (P*) snk_h_print_arg0_28_4);
+    SNK_ROOTS((py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (py::stack<P>) p_obj_2,
+            (py::stack<P>) p_obj_3, (py::stack<P>) p_obj_4, (py::stack<P>) p_obj_5, (P*) q,
+            (str) _str_1, (P*) print_arg0, (P*) print_arg0_2, (P*) print_arg0_3, (P*) print_arg0_4);
 
-    snakehead::stack<P> p_obj;  SNK_KEEP(p_obj);
-    snakehead::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
-    snakehead::stack<P> p_obj_2;  SNK_KEEP(p_obj_2);
-    snakehead::stack<P> p_obj_3;  SNK_KEEP(p_obj_3);
-    snakehead::stack<P> p_obj_4;  SNK_KEEP(p_obj_4);
-    snakehead::stack<P> p_obj_5;  SNK_KEEP(p_obj_5);
-    P* q = snakehead::init(p_obj.make(), 7);  SNK_KEEP(q); SNK_GC();
-    snakehead::print();  SNK_GC();
-    snakehead::print("one");  SNK_GC();
+    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
+    py::stack<P> p_obj_2;  SNK_KEEP(p_obj_2);
+    py::stack<P> p_obj_3;  SNK_KEEP(p_obj_3);
+    py::stack<P> p_obj_4;  SNK_KEEP(p_obj_4);
+    py::stack<P> p_obj_5;  SNK_KEEP(p_obj_5);
+    P* q = py::init(p_obj.make(), 7);  SNK_KEEP(q); SNK_GC();
+    py::print();  SNK_GC();
+    py::print("one");  SNK_GC();
     // L24: print(P(1))
-    snakehead::str _str_1 = snakehead::init(p_obj_1.make(), 1)->str_();
-            SNK_KEEP(_str_1); SNK_CHECK_GC(24);
-    snakehead::print(_str_1);  SNK_KEEP(_str_1); SNK_DROP(_str_1); SNK_CHECK_GC(24);
+    str _str_1 = py::init(p_obj_1.make(), 1)->str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(24);
+    py::print(_str_1);  SNK_KEEP(_str_1); SNK_DROP(_str_1); SNK_CHECK_GC(24);
     // L25: print(P(1), g())
-    P* snk_h_print_arg0_25_4 = snakehead::init(p_obj_2.make(), 1);
-            SNK_KEEP(snk_h_print_arg0_25_4); SNK_GC();
-    snakehead::Int snk_h_print_arg1_25_4 = ::snk::print_argument_order::g();  SNK_CHECK(25);
-    snakehead::str snk_h_print_text0_25_4 = snk_h_print_arg0_25_4->str_();
-            SNK_DROP(snk_h_print_arg0_25_4); SNK_CHECK(25);
-    snakehead::print(snk_h_print_text0_25_4, snk_h_print_arg1_25_4);  SNK_CHECK_GC(25);
+    P* print_arg0 = py::init(p_obj_2.make(), 1);  SNK_KEEP(print_arg0); SNK_GC();
+    Int print_arg1 = print_argument_order::g();  SNK_CHECK(25);
+    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(25);
+    py::print(print_text0, print_arg1);  SNK_CHECK_GC(25);
     // L26: print(P(2), q.n)
-    P* snk_h_print_arg0_26_4 = snakehead::init(p_obj_3.make(), 2);
-            SNK_KEEP(snk_h_print_arg0_26_4); SNK_GC();
-    snakehead::Int snk_h_print_arg1_26_4 = q->n;  SNK_DROP(q);
-    snakehead::str snk_h_print_text0_26_4 = snk_h_print_arg0_26_4->str_();
-            SNK_DROP(snk_h_print_arg0_26_4); SNK_CHECK(26);
-    snakehead::print(snk_h_print_text0_26_4, snk_h_print_arg1_26_4);  SNK_CHECK_GC(26);
+    P* print_arg0_2 = py::init(p_obj_3.make(), 2);  SNK_KEEP(print_arg0_2); SNK_GC();
+    Int print_arg1_2 = q->n;  SNK_DROP(q);
+    str print_text0_2 = print_arg0_2->str_();  SNK_DROP(print_arg0_2); SNK_CHECK(26);
+    py::print(print_text0_2, print_arg1_2);  SNK_CHECK_GC(26);
     // L27: print(P(3), g(), sep="-")
-    P* snk_h_print_arg0_27_4 = snakehead::init(p_obj_4.make(), 3);
-            SNK_KEEP(snk_h_print_arg0_27_4); SNK_GC();
-    snakehead::Int snk_h_print_arg1_27_4 = ::snk::print_argument_order::g();  SNK_CHECK(27);
-    snakehead::str snk_h_print_text0_27_4 = snk_h_print_arg0_27_4->str_();
-            SNK_DROP(snk_h_print_arg0_27_4); SNK_CHECK(27);
-    snakehead::print_with("-", "\n", snk_h_print_text0_27_4, snk_h_print_arg1_27_4);
-            SNK_CHECK_GC(27);
+    P* print_arg0_3 = py::init(p_obj_4.make(), 3);  SNK_KEEP(print_arg0_3); SNK_GC();
+    Int print_arg1_3 = print_argument_order::g();  SNK_CHECK(27);
+    str print_text0_3 = print_arg0_3->str_();  SNK_DROP(print_arg0_3); SNK_CHECK(27);
+    py::print_with("-", "\n", print_text0_3, print_arg1_3);  SNK_CHECK_GC(27);
     // L28: print(P(4), g(), end="!")
-    P* snk_h_print_arg0_28_4 = snakehead::init(p_obj_5.make(), 4);
-            SNK_KEEP(snk_h_print_arg0_28_4); SNK_GC();
-    snakehead::Int snk_h_print_arg1_28_4 = ::snk::print_argument_order::g();  SNK_CHECK(28);
-    snakehead::str snk_h_print_text0_28_4 = snk_h_print_arg0_28_4->str_();
-            SNK_DROP(snk_h_print_arg0_28_4); SNK_CHECK(28);
-    snakehead::print_with(" ", "!", snk_h_print_text0_28_4, snk_h_print_arg1_28_4);
-            SNK_CHECK_GC(28);
-    snakehead::print();  SNK_GC();
+    P* print_arg0_4 = py::init(p_obj_5.make(), 4);  SNK_KEEP(print_arg0_4); SNK_GC();
+    Int print_arg1_4 = print_argument_order::g();  SNK_CHECK(28);
+    str print_text0_4 = print_arg0_4->str_();  SNK_DROP(print_arg0_4); SNK_CHECK(28);
+    py::print_with(" ", "!", print_text0_4, print_arg1_4);  SNK_CHECK_GC(28);
+    py::print();  SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");

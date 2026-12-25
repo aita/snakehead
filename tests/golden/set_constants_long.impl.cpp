@@ -17,12 +17,16 @@ import snakehead;
 
 namespace snk::set_constants_long {
 
+using py::Int, py::set;
+
+constexpr const char* snk_file_ = "set_constants_long.py";
+
 // L5: def main() -> None:
 void main()
 {
     SNK_DEF("main", 5, void);
 
-    snakehead::set<snakehead::Int> s0 = [] {
+    set<Int> s0 = [] {
         static constexpr std::int32_t snk_rows_[] = {
             60687,
             80375,
@@ -54,10 +58,10 @@ void main()
             31196,
             6728,
         };
-        return snakehead::constant_of_rows<snakehead::set<snakehead::Int>>(snk_rows_);
+        return py::constant_of_rows<set<Int>>(snk_rows_);
     }();
-    snakehead::print(s0);  SNK_CHECK_GC(9);
-    snakehead::set<snakehead::Int> s1 = [] {
+    py::print(s0);  SNK_CHECK_GC(9);
+    set<Int> s1 = [] {
         static constexpr std::int32_t snk_rows_[] = {
             14542,
             17357,
@@ -90,10 +94,10 @@ void main()
             64449,
             18237,
         };
-        return snakehead::constant_of_rows<snakehead::set<snakehead::Int>>(snk_rows_);
+        return py::constant_of_rows<set<Int>>(snk_rows_);
     }();
-    snakehead::print(s1);  SNK_CHECK_GC(13);
-    snakehead::set<snakehead::Int> s2 = [] {
+    py::print(s1);  SNK_CHECK_GC(13);
+    set<Int> s2 = [] {
         static constexpr std::int32_t snk_rows_[] = {
             3077,
             31029,
@@ -127,10 +131,10 @@ void main()
             91861,
             75995,
         };
-        return snakehead::of_rows<snakehead::set<snakehead::Int>>(snk_rows_);
+        return py::of_rows<set<Int>>(snk_rows_);
     }();
-    snakehead::print(s2);  SNK_CHECK_GC(17);
-    snakehead::set<snakehead::Int> s3 = [] {
+    py::print(s2);  SNK_CHECK_GC(17);
+    set<Int> s3 = [] {
         static constexpr std::int32_t snk_rows_[] = {
             19052,
             22617,
@@ -165,10 +169,10 @@ void main()
             90140,
             11369,
         };
-        return snakehead::of_rows<snakehead::set<snakehead::Int>>(snk_rows_);
+        return py::of_rows<set<Int>>(snk_rows_);
     }();
-    snakehead::print(s3);  SNK_CHECK_GC(21);
-    snakehead::set<snakehead::Int> s4 = [] {
+    py::print(s3);  SNK_CHECK_GC(21);
+    set<Int> s4 = [] {
         static constexpr std::int32_t snk_rows_[] = {
             45507,
             14413,
@@ -471,9 +475,9 @@ void main()
             7717,
             42601,
         };
-        return snakehead::of_rows<snakehead::set<snakehead::Int>>(snk_rows_);
+        return py::of_rows<set<Int>>(snk_rows_);
     }();
-    snakehead::print(s4);  SNK_CHECK_GC(46);
+    py::print(s4);  SNK_CHECK_GC(46);
 }
 
 // set_constants_long.py's top, which the initialisation runs.
@@ -481,21 +485,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::set_constants_long::main();  SNK_CHECK_GC(49);
+    set_constants_long::main();  SNK_CHECK_GC(49);
 }
 
 // The module's initialisation (set_constants_long.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -504,7 +508,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::set_constants_long::snk_h_init();  SNK_CHECK(49);
+    set_constants_long::snk_h_init();  SNK_CHECK(49);
 }
 
 }  // namespace snk::set_constants_long

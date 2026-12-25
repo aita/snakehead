@@ -18,21 +18,25 @@ import cyclepkg.world;
 
 namespace snk::cyclepkg::snk_u_main {
 
+using py::str;
+
+constexpr const char* snk_file_ = "cyclepkg/__main__.py";
+
 // L5: def main() -> None:
 void main()
 {
     SNK_DEF("main", 5, void);
-    SNK_ROOTS((snakehead::stack<::snk::cyclepkg::world::World>) world_obj,
+    SNK_ROOTS((py::stack<::snk::cyclepkg::world::World>) world_obj,
             (::snk::cyclepkg::world::World*) w);
 
-    snakehead::stack<::snk::cyclepkg::world::World> world_obj;  SNK_KEEP(world_obj);
-    ::snk::cyclepkg::world::World* w = snakehead::init_rooted(world_obj.make());
+    py::stack<::snk::cyclepkg::world::World> world_obj;  SNK_KEEP(world_obj);
+    ::snk::cyclepkg::world::World* w = py::init_rooted(world_obj.make());
             SNK_KEEP(w); SNK_CHECK_GC(6);
     w->spawn("ant");  SNK_CHECK(7);
     w->spawn("bee");  SNK_CHECK(8);
     // L9: print(w.names())
-    snakehead::str names_1 = w->names();  SNK_DROP(w); SNK_CHECK(9);
-    snakehead::print(names_1);  SNK_CHECK_GC(9);
+    str names_1 = w->names();  SNK_DROP(w); SNK_CHECK(9);
+    py::print(names_1);  SNK_CHECK_GC(9);
 }
 
 // cyclepkg/__main__.py's top, which the initialisation runs.
@@ -47,14 +51,14 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -63,8 +67,8 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::cyclepkg::snk_u_main::snk_h_init();  SNK_CHECK(5);
-    ::snk::cyclepkg::snk_u_main::main();  SNK_CHECK(13);
+    snk_u_main::snk_h_init();  SNK_CHECK(5);
+    snk_u_main::main();  SNK_CHECK(13);
 }
 
 }  // namespace snk::cyclepkg::snk_u_main

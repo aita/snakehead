@@ -16,77 +16,81 @@ export module catch_builtin;
 
 import snakehead;
 
+namespace snk::catch_builtin {
+
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Object, py::ValueError, py::dict, py::list, py::str;
+
+}  // namespace snk::catch_builtin
+
 export namespace snk::catch_builtin {
 
-inline constexpr const char* snk_file_ = "catch_builtin.py";
-
 // L8: class Codes(ValueError):
-struct Codes : snakehead::ValueError {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Codes : ValueError {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L12: class Manager:
-struct Manager : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Manager : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
     bool swallow{};
 
     // L13: def __init__(self, name: str, swallow: bool) -> None:
-    SNK_SMALL void init_(snakehead::str name, bool swallow);
+    SNK_SMALL void init_(str name, bool swallow);
 
     // L17: def __enter__(self) -> "Manager":
     SNK_SMALL Manager* enter_();
 
     // L21: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
     //         TracebackType | None) -> bool:
-    SNK_SMALL bool exit_(snakehead::BaseException* exc);
+    SNK_SMALL bool exit_(BaseException* exc);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L27: def lookup(d: dict[str, int], k: str) -> int:
-snakehead::Int lookup(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::str k);
+Int lookup(dict<str, Int> d, str k);
 
 // L34: def element(xs: list[int], i: int) -> int:
-SNK_SMALL snakehead::Int element(snakehead::list<snakehead::Int> xs, snakehead::Int i);
+SNK_SMALL Int element(list<Int> xs, Int i);
 
 // L38: def nested(xs: list[int], i: int) -> int:
-snakehead::Int nested(snakehead::list<snakehead::Int> xs, snakehead::Int i);
+Int nested(list<Int> xs, Int i);
 
 // L46: def divide(a: int, b: int) -> int:
-snakehead::Int divide(snakehead::Int a, snakehead::Int b);
+Int divide(Int a, Int b);
 
 // L54: def either(d: dict[str, int], xs: list[int], k: str, i: int) -> int:
-snakehead::Int either(snakehead::dict<snakehead::str, snakehead::Int> d,
-        snakehead::list<snakehead::Int> xs, snakehead::str k, snakehead::Int i);
+Int either(dict<str, Int> d, list<Int> xs, str k, Int i);
 
 // L62: def anything(xs: list[int]) -> str:
-snakehead::str anything(snakehead::list<snakehead::Int> xs);
+str anything(list<Int> xs);
 
 // L70: def broad(s: str) -> int:
-snakehead::Int broad(snakehead::str s);
+Int broad(str s);
 
 // L77: def check(n: int) -> int:
-snakehead::Int check(snakehead::Int n);
+Int check(Int n);
 
 // L85: def checked(n: int) -> str:
-snakehead::str checked(snakehead::Int n);
+str checked(Int n);
 
 // L94: def cleanup(xs: list[int]) -> int:
-snakehead::Int cleanup(snakehead::list<snakehead::Int> xs);
+Int cleanup(list<Int> xs);
 
 // L104: def managed(xs: list[int], swallow: bool) -> int:
-snakehead::Int managed(snakehead::list<snakehead::Int> xs, bool swallow);
+Int managed(list<Int> xs, bool swallow);
 
 // L114: def outer_catches(d: dict[str, int]) -> int:
-snakehead::Int outer_catches(snakehead::dict<snakehead::str, snakehead::Int> d);
+Int outer_catches(dict<str, Int> d);
 
 // L124: def asserts(n: int) -> str:
-snakehead::str asserts(snakehead::Int n);
+str asserts(Int n);
 
 // L132: def main() -> None:
 void main();

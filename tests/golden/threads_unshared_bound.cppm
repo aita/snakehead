@@ -16,27 +16,32 @@ export module threads_unshared_bound;
 
 import snakehead;
 
+namespace snk::threads_unshared_bound {
+
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::threads_unshared_bound
+
 export namespace snk::threads_unshared_bound {
 
-inline constexpr const char* snk_file_ = "threads_unshared_bound.py";
-
 // L6: class Held:
-struct Held : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Held : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L7: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: class Bound:
-struct Bound : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Held> held{};
+struct Bound : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Held> held{};
 
     // L12: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -44,19 +49,19 @@ struct Bound : snakehead::Object {
     // L15: def go(self) -> None:
     SNK_SMALL void go();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L19: class Own:
-struct Own : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Own : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L20: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L24: def main() -> None:

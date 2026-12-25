@@ -13,16 +13,21 @@ export module std_gzip;
 
 import snakehead;
 
+namespace snk::std_gzip {
+
+namespace py = snakehead;
+using py::Int, py::bytes, py::str;
+
+}  // namespace snk::std_gzip
+
 export namespace snk::std_gzip {
 
-inline constexpr const char* snk_file_ = "std_gzip.py";
-
 // L9: def tried(data: bytes) -> str:
-snakehead::str tried(snakehead::bytes data);
+str tried(bytes data);
 
 // L20: def member(data: bytes, flag: int, extra: bytes) -> bytes:
 // a member whose header has the fields of flag
-snakehead::bytes member(snakehead::bytes data, snakehead::Int flag, snakehead::bytes extra);
+bytes member(bytes data, Int flag, bytes extra);
 
 // L27: def main() -> None:
 void main();

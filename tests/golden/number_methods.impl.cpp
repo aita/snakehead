@@ -19,27 +19,32 @@ import snakehead;
 
 namespace snk::number_methods {
 
+using py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "number_methods.py";
+
 // (object.__str__: its __repr__)
-snakehead::str Span::str_()
+str Span::str_()
 {
     return repr_();
 }
 
 // L8: def __init__(self, days: int, name: str = "s") -> None:
-SNK_SMALL void Span::init_(snakehead::Int days, snakehead::str name)
+SNK_SMALL void Span::init_(Int days, str name)
 {
-    this->days = snakehead::stored<snakehead::Int>(this, days);
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->days = py::stored<Int>(this, days);
+    this->name = py::stored<str>(this, name);
 }
 
 // L12: def __repr__(self) -> str:
-SNK_SMALL snakehead::str Span::repr_()
+SNK_SMALL str Span::repr_()
 {
-    SNK_DEF("__repr__", 12, snakehead::str);
+    SNK_DEF("__repr__", 12, str);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, (snakehead::str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
     // L13: return f"{self.name}{self.days}"
-    snakehead::str value_1 = snakehead::format(name, days);  SNK_KEEP(value_1); SNK_CHECK_GC(13);
+    str value_1 = py::format(this->name, this->days);  SNK_KEEP(value_1); SNK_CHECK_GC(13);
     return value_1;
 }
 
@@ -48,14 +53,14 @@ SNK_SMALL Span* Span::snk_u_ZuZuabs_Zu()
 {
     SNK_DEF("__abs__", 15, Span*);  SNK_ROOTS(this);
 
-    snakehead::print("abs", days);  SNK_CHECK_GC(16);
-    return days < 0 ? snakehead::init(snakehead::make<Span>(), -days, "s") : this;
+    py::print("abs", this->days);  SNK_CHECK_GC(16);
+    return this->days < 0 ? py::init(py::make<Span>(), -this->days, "s") : this;
 }
 
 // L19: def __int__(self) -> int:
-SNK_SMALL snakehead::Int Span::snk_u_ZuZuint_Zu()
+SNK_SMALL Int Span::snk_u_ZuZuint_Zu()
 {
-    return days;
+    return this->days;
 }
 
 // L22: def __float__(self) -> float:
@@ -65,71 +70,64 @@ SNK_SMALL double Span::snk_u_ZuZufloat_Zu()
 
     // L23: return self.days + 0.5
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(days, value_1), 23);
+    SNK_REQUIRE(py::to_float(this->days, value_1), 23);
     return value_1 + 0.5;
 }
 
 // L25: def __round__(self, ndigits: int | None = None) -> str:
-SNK_SMALL snakehead::str Span::snk_u_ZuZuround_Zu(
-        std::variant<snakehead::Int, std::monostate> ndigits)
+SNK_SMALL str Span::snk_u_ZuZuround_Zu(Optional<Int> ndigits)
 {
-    SNK_DEF("__round__", 25, snakehead::str);  SNK_ROOTS(this, ndigits, (snakehead::str) value_1);
+    SNK_DEF("__round__", 25, str);  SNK_ROOTS(this, ndigits, (str) value_1);
 
     // L26: return f"rounded {self.days} {ndigits}"
-    snakehead::str value_1 = snakehead::format("rounded ", days, " ",
-            ::snk::number_methods::union_text_(ndigits));
+    str value_1 = py::format("rounded ", this->days, " ", number_methods::union_text_(ndigits));
             SNK_KEEP(value_1); SNK_DROP(ndigits); SNK_CHECK_GC(26);
     return value_1;
 }
 
 // L28: def __divmod__(self, other: "Span") -> "tuple[int, Span]":
-SNK_SMALL std::pair<snakehead::Int, Span*> Span::snk_u_ZuZudivmod_Zu(Span* other)
+SNK_SMALL std::pair<Int, Span*> Span::snk_u_ZuZudivmod_Zu(Span* other)
 {
-    SNK_DEF("__divmod__", 28, std::pair<snakehead::Int, Span*>);
-    SNK_ROOTS(this, other, (snakehead::shadow::ErasedWide) snk_held_1);
+    SNK_DEF("__divmod__", 28, std::pair<Int, Span*>);
+    SNK_ROOTS(this, other, (py::shadow::ErasedWide) held);
 
-    auto snk_held_1 = snakehead::divmod_int(days, other->days);
-            SNK_KEEP(snk_held_1); SNK_DROP(other); SNK_GC();
-    auto& [q, r] = snk_held_1;  SNK_CHECK(29);
-    return {q, snakehead::init(snakehead::make<Span>(), r, "s")};
+    auto held = py::divmod_int(this->days, other->days);  SNK_KEEP(held); SNK_DROP(other); SNK_GC();
+    auto& [q, r] = held;  SNK_CHECK(29);
+    return {q, py::init(py::make<Span>(), r, "s")};
 }
 
 // L34: def __init__(self, n: int) -> None:
-SNK_SMALL void Index::init_(snakehead::Int n)
+SNK_SMALL void Index::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L37: def __index__(self) -> int:
-SNK_SMALL snakehead::Int Index::snk_u_ZuZuindex_Zu()
+SNK_SMALL Int Index::snk_u_ZuZuindex_Zu()
 {
-    return n;
+    return this->n;
 }
 
 // L42: def __init__(self, cents: int) -> None:
-SNK_SMALL void Money::init_(snakehead::Int cents)
+SNK_SMALL void Money::init_(Int cents)
 {
-    this->cents = snakehead::stored<snakehead::Int>(this, cents);
+    this->cents = py::stored<Int>(this, cents);
 }
 
 // L49: def __round__(self, ndigits: int | None = None) -> "int | Money":
-SNK_SMALL std::variant<Money*, snakehead::Int> Money::snk_u_ZuZuround_Zu(
-        std::variant<snakehead::Int, std::monostate> ndigits)
+SNK_SMALL std::variant<Money*, Int> Money::snk_u_ZuZuround_Zu(Optional<Int> ndigits)
 {
-    SNK_DEF("__round__", 49, std::variant<Money*, snakehead::Int>);
-    SNK_ROOTS(this, ndigits, (snakehead::Int) tmp_1);
+    SNK_DEF("__round__", 49, std::variant<Money*, Int>);  SNK_ROOTS(this, ndigits, (Int) tmp_1);
 
-    if (ndigits.index() == 1) {
+    if (ndigits == none) {
         // L51: return round(self.cents / 100)
         double truediv_1{};
-        SNK_REQUIRE(snakehead::truediv(cents, 100, truediv_1), 51);
-        snakehead::Int tmp_1 = snakehead::round_float(truediv_1);
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
-        return std::variant<Money*, snakehead::Int>{std::in_place_index<1>, tmp_1};
+        SNK_REQUIRE(py::truediv(this->cents, 100, truediv_1), 51);
+        Int tmp_1 = py::round_float(truediv_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+        return std::variant<Money*, Int>{std::in_place_index<1>, tmp_1};
     }
-    return std::variant<Money*, snakehead::Int>{std::in_place_index<0>,
-            snakehead::init(snakehead::make<Money>(),
-            snakehead::round_int_digits(cents, *std::get_if<0>(&ndigits) - 2))};
+    return std::variant<Money*, Int>{std::in_place_index<0>,
+            py::init(py::make<Money>(), py::round_int_digits(this->cents, *ndigits - 2))};
 }
 
 // L54: def __neg__(self) -> "Money":
@@ -137,7 +135,7 @@ SNK_SMALL Money* Money::snk_u_ZuZuneg_Zu()
 {
     SNK_DEF("__neg__", 54, Money*);
 
-    return snakehead::init(snakehead::make<Money>(), -cents);
+    return py::init(py::make<Money>(), -this->cents);
 }
 
 // L57: def __abs__(self) -> "Money":
@@ -147,7 +145,7 @@ Money* Money::snk_u_ZuZuabs_Zu()
 
     // L58: return self if self.cents >= 0 else -self
     Money* value_1;
-    if (cents >= 0) {
+    if (this->cents >= 0) {
         value_1 = this;  SNK_KEEP(value_1);
     } else {
         Money* _neg_1 = snk_u_ZuZuneg_Zu();  SNK_KEEP(_neg_1); SNK_CHECK_GC(58);
@@ -161,13 +159,13 @@ SNK_SMALL Money* Debt::snk_u_ZuZuabs_Zu()
 {
     SNK_DEF("__abs__", 62, Money*);
 
-    return snakehead::init(snakehead::make<Money>(), 0);
+    return py::init(py::make<Money>(), 0);
 }
 
 // L66: def total(m: Money) -> int:
-SNK_SMALL snakehead::Int total(Money* m)
+SNK_SMALL Int total(Money* m)
 {
-    SNK_DEF("total", 66, snakehead::Int);  SNK_ROOTS(m, (Money*) _abs_1);
+    SNK_DEF("total", 66, Int);  SNK_ROOTS(m, (Money*) _abs_1);
 
     // L67: return abs(m).cents
     Money* _abs_1 = m->snk_u_ZuZuabs_Zu();  SNK_KEEP(_abs_1); SNK_DROP(m); SNK_CHECK_GC(67);
@@ -178,111 +176,88 @@ SNK_SMALL snakehead::Int total(Money* m)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<Span>) span_obj, (snakehead::stack<Span>) span_obj_1,
-            (snakehead::stack<Span>) span_obj_2, (snakehead::stack<Span>) span_obj_3,
-            (snakehead::stack<Index>) index_obj, (snakehead::stack<Index>) index_obj_1,
-            (Span*) snk_h_print_arg0_71_0, (Span*) snk_h_print_arg1_71_0,
-            (snakehead::Int) snk_h_print_arg2_71_0, (snakehead::str) _round_1,
-            (snakehead::str) _round_2, (snakehead::str) _round_3,
-            (std::pair<snakehead::Int, Span*>) values_1, (snakehead::Int) snk_h_print_arg0_74_0,
-            (Span*) snk_h_print_arg1_74_0, (std::pair<snakehead::Int, Span*>) snk_h_print_arg2_74_0,
-            (snakehead::Int) snk_u, (snakehead::Int) tmp_1, (Money*) tmp_2,
-            (snakehead::Int) snk_u_1, (Money*) _neg_1, (snakehead::Int) snk_u_2,
-            (snakehead::Int) total_1);
+    SNK_ROOTS((py::stack<Span>) span_obj, (py::stack<Span>) span_obj_1,
+            (py::stack<Span>) span_obj_2, (py::stack<Span>) span_obj_3,
+            (py::stack<Index>) index_obj, (py::stack<Index>) index_obj_1, (Span*) print_arg0,
+            (Span*) print_arg1, (Int) print_arg2, (str) _round_1, (str) _round_2, (str) _round_3,
+            (std::pair<Int, Span*>) values_1, (Int) print_arg0_2, (Span*) print_arg1_2,
+            (std::pair<Int, Span*>) print_arg2_2, (Int) snk_u, (Int) tmp_1, (Money*) tmp_2,
+            (Int) snk_u_1, (Money*) _neg_1, (Int) snk_u_2, (Int) total_1);
 
-    snakehead::stack<Span> span_obj;  SNK_KEEP(span_obj);
-    snakehead::stack<Span> span_obj_1;  SNK_KEEP(span_obj_1);
-    snakehead::stack<Span> span_obj_2;  SNK_KEEP(span_obj_2);
-    snakehead::stack<Span> span_obj_3;  SNK_KEEP(span_obj_3);
-    snakehead::stack<Index> index_obj;  SNK_KEEP(index_obj);
-    snakehead::stack<Index> index_obj_1;  SNK_KEEP(index_obj_1);
+    py::stack<Span> span_obj;  SNK_KEEP(span_obj);
+    py::stack<Span> span_obj_1;  SNK_KEEP(span_obj_1);
+    py::stack<Span> span_obj_2;  SNK_KEEP(span_obj_2);
+    py::stack<Span> span_obj_3;  SNK_KEEP(span_obj_3);
+    py::stack<Index> index_obj;  SNK_KEEP(index_obj);
+    py::stack<Index> index_obj_1;  SNK_KEEP(index_obj_1);
 
-    ::snk::number_methods::s = snakehead::stored_global<Span*>(
-            snakehead::init(snakehead::make<Span>(), -3, "s"));
+    number_methods::s = py::stored_global<Span*>(py::init(py::make<Span>(), -3, "s"));
     // L71: print(abs(s), abs(Span(4)), int(s) + 1, float(s), abs(s).days)
-    Span* snk_h_print_arg0_71_0 = ::snk::number_methods::s->snk_u_ZuZuabs_Zu();
-            SNK_KEEP(snk_h_print_arg0_71_0); SNK_CHECK_GC(71);
-    Span* snk_h_print_arg1_71_0 = snakehead::init(snakehead::make<Span>(), 4,
-            "s")->snk_u_ZuZuabs_Zu();  SNK_KEEP(snk_h_print_arg1_71_0); SNK_CHECK(71);
-    snakehead::Int snk_h_print_arg2_71_0 = ::snk::number_methods::s->snk_u_ZuZuint_Zu() + 1;
-            SNK_KEEP(snk_h_print_arg2_71_0);
-    double snk_h_print_arg3_71_0 = ::snk::number_methods::s->snk_u_ZuZufloat_Zu();  SNK_CHECK(71);
+    Span* print_arg0 = number_methods::s->snk_u_ZuZuabs_Zu();
+            SNK_KEEP(print_arg0); SNK_CHECK_GC(71);
+    Span* print_arg1 = py::init(py::make<Span>(), 4, "s")->snk_u_ZuZuabs_Zu();
+            SNK_KEEP(print_arg1); SNK_CHECK(71);
+    Int print_arg2 = number_methods::s->snk_u_ZuZuint_Zu() + 1;  SNK_KEEP(print_arg2);
+    double print_arg3 = number_methods::s->snk_u_ZuZufloat_Zu();  SNK_CHECK(71);
     // L71: print(abs(s), abs(Span(4)), int(s) + 1, float(s), abs(s).days)
-    Span* _abs_1 = ::snk::number_methods::s->snk_u_ZuZuabs_Zu();  SNK_CHECK(71);
-    snakehead::Int snk_h_print_arg4_71_0 = _abs_1->days;
-    snakehead::str snk_h_print_text0_71_0 = snk_h_print_arg0_71_0->str_();
-            SNK_DROP(snk_h_print_arg0_71_0); SNK_CHECK(71);
-    snakehead::str snk_h_print_text1_71_0 = snk_h_print_arg1_71_0->str_();
-            SNK_DROP(snk_h_print_arg1_71_0); SNK_CHECK(71);
-    snakehead::print(snk_h_print_text0_71_0, snk_h_print_text1_71_0, snk_h_print_arg2_71_0,
-            snk_h_print_arg3_71_0, snk_h_print_arg4_71_0);
-            SNK_KEEP(snk_h_print_arg2_71_0); SNK_CHECK_GC(71);
+    Span* _abs_1 = number_methods::s->snk_u_ZuZuabs_Zu();  SNK_CHECK(71);
+    Int print_arg4 = _abs_1->days;
+    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(71);
+    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(71);
+    py::print(print_text0, print_text1, print_arg2, print_arg3, print_arg4);
+            SNK_KEEP(print_arg2); SNK_CHECK_GC(71);
     // L72: print(round(s), round(s, 2), round(s, ndigits=1), round(s, None))
-    snakehead::str _round_1 = ::snk::number_methods::s->snk_u_ZuZuround_Zu(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    str _round_1 = number_methods::s->snk_u_ZuZuround_Zu(Optional<Int>{py::nothing});
             SNK_KEEP(_round_1); SNK_CHECK(72);
-    snakehead::str _round_2 = ::snk::number_methods::s->snk_u_ZuZuround_Zu(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2});
+    str _round_2 = number_methods::s->snk_u_ZuZuround_Zu(Optional<Int>{py::some, 2});
             SNK_KEEP(_round_2); SNK_CHECK(72);
-    snakehead::str _round_3 = ::snk::number_methods::s->snk_u_ZuZuround_Zu(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
+    str _round_3 = number_methods::s->snk_u_ZuZuround_Zu(Optional<Int>{py::some, 1});
             SNK_KEEP(_round_3); SNK_CHECK(72);
-    snakehead::str _round_4 = ::snk::number_methods::s->snk_u_ZuZuround_Zu(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(72);
-    snakehead::print(_round_1, _round_2, _round_3, _round_4);
+    str _round_4 = number_methods::s->snk_u_ZuZuround_Zu(Optional<Int>{py::nothing});
+            SNK_CHECK(72);
+    py::print(_round_1, _round_2, _round_3, _round_4);
             SNK_KEEP(_round_1, _round_2, _round_3); SNK_DROP(_round_1, _round_2, _round_3);
             SNK_CHECK_GC(72);
     // L73: q, r = divmod(Span(17), Span(5))
-    std::pair<snakehead::Int, Span*> values_1 =
-            snakehead::init(span_obj_1.make(), 17,
-            "s")->snk_u_ZuZudivmod_Zu(snakehead::init(span_obj.make(), 5, "s"));
+    std::pair<Int, Span*> values_1 =
+            py::init(span_obj_1.make(), 17,
+            "s")->snk_u_ZuZudivmod_Zu(py::init(span_obj.make(), 5, "s"));
             SNK_KEEP(values_1); SNK_CHECK_GC(73);
-    ::snk::number_methods::q = snakehead::stored_global<snakehead::Int>(values_1.first);
-    ::snk::number_methods::r = snakehead::stored_global<Span*>(values_1.second);
-            SNK_DROP(values_1);
+    number_methods::q = py::stored_global<Int>(values_1.first);
+    number_methods::r = py::stored_global<Span*>(values_1.second);  SNK_DROP(values_1);
     // L74: print(q, r, divmod(Span(9), Span(4)))
-    snakehead::Int snk_h_print_arg0_74_0 = ::snk::number_methods::q;
-            SNK_KEEP(snk_h_print_arg0_74_0);
-    Span* snk_h_print_arg1_74_0 = ::snk::number_methods::r;  SNK_KEEP(snk_h_print_arg1_74_0);
-    std::pair<snakehead::Int, Span*> snk_h_print_arg2_74_0 =
-            snakehead::init(span_obj_3.make(), 9,
-            "s")->snk_u_ZuZudivmod_Zu(snakehead::init(span_obj_2.make(), 4, "s"));
-            SNK_KEEP(snk_h_print_arg2_74_0); SNK_CHECK_GC(74);
-    snakehead::str snk_h_print_text1_74_0 = snk_h_print_arg1_74_0->str_();
-            SNK_DROP(snk_h_print_arg1_74_0); SNK_CHECK(74);
-    snakehead::print(snk_h_print_arg0_74_0, snk_h_print_text1_74_0, snk_h_print_arg2_74_0);
-            SNK_KEEP(snk_h_print_arg0_74_0, snk_h_print_arg2_74_0); SNK_DROP(snk_h_print_arg2_74_0);
-            SNK_CHECK_GC(74);
+    Int print_arg0_2 = number_methods::q;  SNK_KEEP(print_arg0_2);
+    Span* print_arg1_2 = number_methods::r;  SNK_KEEP(print_arg1_2);
+    std::pair<Int, Span*> print_arg2_2 =
+            py::init(span_obj_3.make(), 9,
+            "s")->snk_u_ZuZudivmod_Zu(py::init(span_obj_2.make(), 4, "s"));
+            SNK_KEEP(print_arg2_2); SNK_CHECK_GC(74);
+    str print_text1_2 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(74);
+    py::print(print_arg0_2, print_text1_2, print_arg2_2);
+            SNK_KEEP(print_arg0_2, print_arg2_2); SNK_DROP(print_arg2_2); SNK_CHECK_GC(74);
     // L75: print(int(Index(7)), float(Index(7)))
-    snakehead::Int snk_u = snakehead::init(index_obj.make(), 7)->snk_u_ZuZuindex_Zu();
-            SNK_KEEP(snk_u); SNK_GC();
+    Int snk_u = py::init(index_obj.make(), 7)->snk_u_ZuZuindex_Zu();  SNK_KEEP(snk_u); SNK_GC();
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(snakehead::init(index_obj_1.make(), 7)->snk_u_ZuZuindex_Zu(),
-            value_1), 75);  SNK_GC();
-    snakehead::print(snk_u, value_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(75);
-    ::snk::number_methods::m = snakehead::stored_global<Money*>(
-            snakehead::init(snakehead::make<Money>(), 1257));
+    SNK_REQUIRE(py::to_float(py::init(index_obj_1.make(), 7)->snk_u_ZuZuindex_Zu(), value_1), 75);
+            SNK_GC();
+    py::print(snk_u, value_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(75);
+    number_methods::m = py::stored_global<Money*>(py::init(py::make<Money>(), 1257));
     // L77: print(round(m), round(m, 1).cents, abs(-m).cents, total(m), total(Debt(-5)))
-    std::variant<Money*, snakehead::Int> _round_5 =
-            ::snk::number_methods::m->snk_u_ZuZuround_Zu(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(77);
-    snakehead::Int tmp_1 = snakehead::overload_member<1>(_round_5, "Money.__round__", "int",
-            "Money|int");  SNK_KEEP(tmp_1); SNK_CHECK_GC(77);
-    std::variant<Money*, snakehead::Int> _round_6 =
-            ::snk::number_methods::m->snk_u_ZuZuround_Zu(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
-            SNK_CHECK(77);
-    Money* tmp_2 = snakehead::overload_member<0>(_round_6, "Money.__round__", "Money", "Money|int");
+    std::variant<Money*, Int> _round_5 =
+            number_methods::m->snk_u_ZuZuround_Zu(Optional<Int>{py::nothing});  SNK_CHECK(77);
+    Int tmp_1 = py::overload_member<1>(_round_5, "Money.__round__", "int", "Money|int");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(77);
+    std::variant<Money*, Int> _round_6 =
+            number_methods::m->snk_u_ZuZuround_Zu(Optional<Int>{py::some, 1});  SNK_CHECK(77);
+    Money* tmp_2 = py::overload_member<0>(_round_6, "Money.__round__", "Money", "Money|int");
             SNK_KEEP(tmp_2); SNK_CHECK_GC(77);
-    snakehead::Int snk_u_1 = tmp_2->cents;  SNK_KEEP(snk_u_1); SNK_DROP(tmp_2);
-    Money* _neg_1 = ::snk::number_methods::m->snk_u_ZuZuneg_Zu();  SNK_KEEP(_neg_1); SNK_CHECK(77);
+    Int snk_u_1 = tmp_2->cents;  SNK_KEEP(snk_u_1); SNK_DROP(tmp_2);
+    Money* _neg_1 = number_methods::m->snk_u_ZuZuneg_Zu();  SNK_KEEP(_neg_1); SNK_CHECK(77);
     Money* _abs_2 = _neg_1->snk_u_ZuZuabs_Zu();  SNK_DROP(_neg_1); SNK_CHECK(77);
-    snakehead::Int snk_u_2 = _abs_2->cents;  SNK_KEEP(snk_u_2);
-    snakehead::Int total_1 = ::snk::number_methods::total(::snk::number_methods::m);
-            SNK_KEEP(total_1); SNK_CHECK(77);
-    snakehead::Int total_2 = ::snk::number_methods::total(
-            snakehead::init(snakehead::make<Debt>(), -5));  SNK_CHECK(77);
-    snakehead::print(tmp_1, snk_u_1, snk_u_2, total_1, total_2);
+    Int snk_u_2 = _abs_2->cents;  SNK_KEEP(snk_u_2);
+    Int total_1 = number_methods::total(number_methods::m);  SNK_KEEP(total_1); SNK_CHECK(77);
+    Int total_2 = number_methods::total(py::init(py::make<Debt>(), -5));  SNK_CHECK(77);
+    py::print(tmp_1, snk_u_1, snk_u_2, total_1, total_2);
             SNK_KEEP(snk_u_1, snk_u_2, tmp_1, total_1); SNK_CHECK_GC(77);
 }
 
@@ -290,19 +265,19 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -312,42 +287,42 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::number_methods::snk_h_init();  SNK_CHECK(70);
+    number_methods::snk_h_init();  SNK_CHECK(70);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Span::trace_fields(snakehead::Tracer& t) const
+void Span::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->days);
-    snakehead::trace(t, this->name);
+    py::trace(t, this->days);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Span, "Span", "__main__");
 
-void Index::trace_fields(snakehead::Tracer& t) const
+void Index::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Index, "Index", "__main__");
 
-void Money::trace_fields(snakehead::Tracer& t) const
+void Money::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->cents);
+    py::trace(t, this->cents);
 }
 
 SNK_CLASS_TABLES(Money, "Money", "__main__");
 
-void Debt::trace_fields(snakehead::Tracer& t) const
+void Debt::trace_fields(py::Tracer& t) const
 {
     Money::trace_fields(t);
 }
 
-const snakehead::GcType Debt::gc_type{sizeof(Debt), &snakehead::trace_object<Debt>,
-        Money::gc_type.finalize, false, 0, &Debt::descriptor};
-const snakehead::Descriptor Debt::descriptor{"Debt", &Money::descriptor, &Debt::gc_type, "__main__",
-        snakehead::type_id("__main__", "Debt"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Debt>, 1, snakehead::ancestors<Money>};
+const py::GcType Debt::gc_type{sizeof(Debt), &py::trace_object<Debt>, Money::gc_type.finalize,
+        false, 0, &Debt::descriptor};
+const py::Descriptor Debt::descriptor{"Debt", &Money::descriptor, &Debt::gc_type, "__main__",
+        py::type_id("__main__", "Debt"), py::Kind::Class, 0, py::object_offset_of<Debt>, 1,
+        py::ancestors<Money>};
 
 }  // namespace snk::number_methods

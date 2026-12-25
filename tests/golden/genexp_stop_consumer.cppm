@@ -19,22 +19,27 @@ export module genexp_stop_consumer;
 import snakehead;
 import contextlib;
 
+namespace snk::genexp_stop_consumer {
+
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::genexp_stop_consumer
+
 export namespace snk::genexp_stop_consumer {
 
-inline constexpr const char* snk_file_ = "genexp_stop_consumer.py";
-
 // L28: class H:
-struct H : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::str how{};
+struct H : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    str how{};
 
     // L29: def __init__(self, n: int, how: str) -> None:
-    SNK_SMALL void init_(snakehead::Int n, snakehead::str how);
+    SNK_SMALL void init_(Int n, str how);
 
     // L33: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    Int hash_();
 
     // L38: def __eq__(self, o: object) -> bool:
     bool eq_(H* o);
@@ -45,10 +50,10 @@ struct H : snakehead::Object {
     // L48: def check(self) -> "H":
     H* check();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(H* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(H* a, H* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(H* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(H* a, H* b) { return py::py_eq(a, b); }
 
 }  // namespace snk::genexp_stop_consumer
 
@@ -56,35 +61,34 @@ namespace snk::genexp_stop_consumer {
 
 // L8: contextmanager def swallow() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _contextmanager_swallow final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _contextmanager_swallow final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
-    snakehead::BaseException* hprev_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
+    BaseException* hprev_1 = nullptr;
 
     _contextmanager_swallow();
 
     // L10: try (except): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Int& out);
+    bool body_1(Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::genexp_stop_consumer
@@ -93,45 +97,44 @@ export namespace snk::genexp_stop_consumer {
 
 // L20: def gen() -> Generator[int, None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct gen final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
-    snakehead::BaseException* hprev_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
+    BaseException* hprev_1 = nullptr;
 
     gen();
 
     // L21: try (except): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Int& out);
+    bool body_1(Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L9: def swallow() -> Iterator[int]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* swallow();
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* swallow();
 
 // L16: def stop() -> None:
 void stop();
 
 // L54: def runs(k: int, hs: list[H], d: dict[H, int]) -> str:
-snakehead::str runs(snakehead::Int k, snakehead::list<H*> hs,
-        snakehead::dict<H*, snakehead::Int> d);
+str runs(Int k, list<H*> hs, dict<H*, Int> d);
 
 // L78: def main() -> None:
 void main();

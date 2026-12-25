@@ -23,155 +23,126 @@ import snakehead_slice;
 
 namespace snk::slice_objects {
 
+using py::Optional, py::ValueError, py::bytearray, py::bytes, py::none, py::tuple_of;
+using py::operator*;
+
+constexpr const char* snk_file_ = "slice_objects.py";
+
 // L6: def __init__(self, d: list[int]) -> None:
-SNK_SMALL void Row::init_(snakehead::list<snakehead::Int> d)
+SNK_SMALL void Row::init_(list<Int> d)
 {
-    this->d = snakehead::stored<snakehead::list<snakehead::Int>>(this, d);
+    this->d = py::stored<list<Int>>(this, d);
 }
 
 // L9: def __getitem__(self, k: int | slice) -> int | list[int]:
-std::variant<snakehead::Int, snakehead::list<snakehead::Int>> Row::snk_u_ZuZugetitem_Zu(
-        std::variant<snakehead::Int, ::snk::snakehead_slice::slice*> k)
+std::variant<Int, list<Int>> Row::snk_u_ZuZugetitem_Zu(
+        std::variant<Int, ::snk::snakehead_slice::slice*> k)
 {
-    SNK_DEF("__getitem__", 9, std::variant<snakehead::Int, snakehead::list<snakehead::Int>>);
-    SNK_ROOTS(this, k, (::snk::snakehead_slice::slice*) snk_h_print_arg1_11_12,
-            (std::variant<snakehead::Int, std::monostate>) snk_h_print_arg2_11_12,
-            (snakehead::str) snk_h_print_text1_11_12,
-            (snakehead::list<snakehead::Int>) snk_h_part_sliced_12_26,
-            (::snk::snakehead_slice::slice*) snk_h_part_slice_12_26,
-            (
-            std::tuple<snakehead::Int, snakehead::Int,
-            snakehead::Int>) snk_h_part_slice_bounds_12_26,
-            (snakehead::list<snakehead::Int>) snk_h_part_sliced_result_12_26,
-            (snakehead::Int) item_1);
+    SNK_DEF("__getitem__", 9, std::variant<Int, list<Int>>);
+    SNK_ROOTS(this, k, (::snk::snakehead_slice::slice*) print_arg1, (Optional<Int>) print_arg2,
+            (str) print_text1, (list<Int>) part_sliced, (::snk::snakehead_slice::slice*) part_slice,
+            (std::tuple<Int, Int, Int>) part_slice_bounds, (list<Int>) part_sliced_result,
+            (Int) item_1);
 
     if (k.index() == 1) {
         // L11: print("slice", k, k.start, k.step is None)
-        ::snk::snakehead_slice::slice* snk_h_print_arg1_11_12 = *std::get_if<1>(&k);
-                SNK_KEEP(snk_h_print_arg1_11_12, k); SNK_GC();
-        std::variant<snakehead::Int, std::monostate> snk_h_print_arg2_11_12 =
-                (*std::get_if<1>(&k))->start();  SNK_KEEP(snk_h_print_arg2_11_12, k); SNK_GC();
-        bool snk_h_print_arg3_11_12 = (*std::get_if<1>(&k))->step().index() == 1;
-                SNK_KEEP(k); SNK_GC();
-        snakehead::str snk_h_print_text1_11_12 = snk_h_print_arg1_11_12->str_();
-                SNK_KEEP(snk_h_print_text1_11_12); SNK_DROP(snk_h_print_arg1_11_12); SNK_CHECK(11);
-        snakehead::print("slice", snk_h_print_text1_11_12,
-                ::snk::slice_objects::union_text_(snk_h_print_arg2_11_12), snk_h_print_arg3_11_12);
-                SNK_KEEP(snk_h_print_text1_11_12);
-                SNK_DROP(snk_h_print_arg2_11_12, snk_h_print_text1_11_12); SNK_CHECK_GC(11);
+        ::snk::snakehead_slice::slice* print_arg1 = *std::get_if<1>(&k);
+                SNK_KEEP(print_arg1, k); SNK_GC();
+        Optional<Int> print_arg2 = (*std::get_if<1>(&k))->start();
+                SNK_KEEP(print_arg2, k); SNK_GC();
+        bool print_arg3 = (*std::get_if<1>(&k))->step() == none;  SNK_KEEP(k); SNK_GC();
+        str print_text1 = print_arg1->str_();
+                SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK(11);
+        py::print("slice", print_text1, slice_objects::union_text_(print_arg2), print_arg3);
+                SNK_KEEP(print_text1); SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(11);
         // L12: return self.d[k]
-        snakehead::list<snakehead::Int> snk_h_part_sliced_12_26 = d;
-                SNK_KEEP(snk_h_part_sliced_12_26);
-        ::snk::snakehead_slice::slice* snk_h_part_slice_12_26 = *std::get_if<1>(&k);
-                SNK_KEEP(snk_h_part_slice_12_26, k); SNK_GC();
-        std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> snk_h_part_slice_bounds_12_26 =
-                snk_h_part_slice_12_26->_snk_bounds(snakehead::len(snk_h_part_sliced_12_26));
-                SNK_KEEP(snk_h_part_slice_bounds_12_26); SNK_DROP(snk_h_part_slice_12_26);
-                SNK_CHECK(12);
-        snakehead::list<snakehead::Int> snk_h_part_sliced_result_12_26 =
-                snk_h_part_sliced_12_26.slice(std::get<0>(snk_h_part_slice_bounds_12_26),
-                std::get<1>(snk_h_part_slice_bounds_12_26),
-                std::get<2>(snk_h_part_slice_bounds_12_26));
-                SNK_KEEP(snk_h_part_sliced_result_12_26, snk_h_part_slice_bounds_12_26);
-                SNK_DROP(snk_h_part_slice_bounds_12_26, snk_h_part_sliced_12_26); SNK_CHECK_GC(12);
-        return std::variant<snakehead::Int, snakehead::list<snakehead::Int>>{std::in_place_index<1>,
-                snk_h_part_sliced_result_12_26};
+        list<Int> part_sliced = this->d;  SNK_KEEP(part_sliced);
+        ::snk::snakehead_slice::slice* part_slice = *std::get_if<1>(&k);
+                SNK_KEEP(part_slice, k); SNK_GC();
+        std::tuple<Int, Int, Int> part_slice_bounds = part_slice->_snk_bounds(py::len(part_sliced));
+                SNK_KEEP(part_slice_bounds); SNK_DROP(part_slice); SNK_CHECK(12);
+        list<Int> part_sliced_result = part_sliced.slice(std::get<0>(part_slice_bounds),
+                std::get<1>(part_slice_bounds), std::get<2>(part_slice_bounds));
+                SNK_KEEP(part_sliced_result, part_slice_bounds);
+                SNK_DROP(part_slice_bounds, part_sliced); SNK_CHECK_GC(12);
+        return std::variant<Int, list<Int>>{std::in_place_index<1>, part_sliced_result};
     }
     // L13: return self.d[k]
-    snakehead::Int item_1{};
-    SNK_REQUIRE(d.item(*std::get_if<0>(&k), item_1), 13);
+    Int item_1{};
+    SNK_REQUIRE(this->d.item(*std::get_if<0>(&k), item_1), 13);
             SNK_KEEP(item_1, k); SNK_DROP(k); SNK_GC();
-    return std::variant<snakehead::Int, snakehead::list<snakehead::Int>>{std::in_place_index<0>,
-            item_1};
+    return std::variant<Int, list<Int>>{std::in_place_index<0>, item_1};
 }
 
 // L15: def __setitem__(self, k: int | slice, v: int) -> None:
-void Row::snk_u_ZuZusetitem_Zu(std::variant<snakehead::Int, ::snk::snakehead_slice::slice*> k,
-        snakehead::Int v)
+void Row::snk_u_ZuZusetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*> k, Int v)
 {
     SNK_DEF("__setitem__", 15, void);
-    SNK_ROOTS(this, k, v,
-            (std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>) snk_h_part_range_17_28,
-            (snakehead::Int) snk_h_part_range_start_17_21,
-            (snakehead::Int) snk_h_part_range_stop_17_21,
-            (snakehead::Int) snk_h_part_range_step_17_21,
-            (snakehead::Int) snk_h_part_range_at_17_21_from_1,
-            (snakehead::Int) snk_h_part_range_at_17_21_to_1,
-            (snakehead::RangeLoop<true>) snk_h_part_range_at_17_21_range_1,
-            (snakehead::Int) snk_h_part_range_at_17_21_big_1);
+    SNK_ROOTS(this, k, v, (std::tuple<Int, Int, Int>) part_range, (Int) part_range_start,
+            (Int) part_range_stop, (Int) part_range_step, (Int) part_range_at_from_1,
+            (Int) part_range_at_to_1, (py::RangeLoop<true>) part_range_at_range_1,
+            (Int) part_range_at_big_1);
 
     if (k.index() == 1) {
-        std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> snk_h_part_range_17_28 =
-                (*std::get_if<1>(&k))->indices(snakehead::len(d));
-                SNK_KEEP(snk_h_part_range_17_28, k); SNK_CHECK_GC(17);
-        snakehead::Int snk_h_part_range_start_17_21 = std::get<0>(snk_h_part_range_17_28);
-                SNK_KEEP(snk_h_part_range_start_17_21, snk_h_part_range_17_28); SNK_GC();
-        snakehead::Int snk_h_part_range_stop_17_21 = std::get<1>(snk_h_part_range_17_28);
-                SNK_KEEP(snk_h_part_range_stop_17_21, snk_h_part_range_17_28); SNK_GC();
-        snakehead::Int snk_h_part_range_step_17_21 = std::get<2>(snk_h_part_range_17_28);
-                SNK_KEEP(snk_h_part_range_step_17_21, snk_h_part_range_17_28); SNK_GC();
-        if (snk_h_part_range_step_17_21 == 0) {
+        std::tuple<Int, Int, Int> part_range = (*std::get_if<1>(&k))->indices(py::len(this->d));
+                SNK_KEEP(part_range, k); SNK_CHECK_GC(17);
+        Int part_range_start = std::get<0>(part_range);
+                SNK_KEEP(part_range_start, part_range); SNK_GC();
+        Int part_range_stop = std::get<1>(part_range);
+                SNK_KEEP(part_range_stop, part_range); SNK_GC();
+        Int part_range_step = std::get<2>(part_range);
+                SNK_KEEP(part_range_step, part_range); SNK_GC();
+        if (part_range_step == 0) {
             // L17: for i in range(*k.indices(len(self.d))):
             //          self.d[i] = v
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("range() arg 3 must not be zero"))), 17);
+            SNK_RAISE(py::exception_with<ValueError>(
+                    py::box(str("range() arg 3 must not be zero"))), 17);
         }
-                SNK_DROP(snk_h_part_range_17_28);
+                SNK_DROP(part_range);
         // L17: for i in range(*k.indices(len(self.d))):
         //          self.d[i] = v
-        snakehead::Int floordiv_1{};
-        SNK_REQUIRE(snakehead::own::floordiv<1>(
-                snakehead::own::sub<1>(snakehead::own::add<1>(snk_h_part_range_stop_17_21 -
-                snk_h_part_range_start_17_21, snk_h_part_range_step_17_21),
-                snk_h_part_range_step_17_21 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)),
-                snk_h_part_range_step_17_21, floordiv_1), 17);
-        snakehead::Int snk_h_part_range_count_17_21 = floordiv_1;
+        Int floordiv_1{};
+        SNK_REQUIRE(py::own::floordiv<1>(
+                py::own::sub<1>(py::own::add<1>(part_range_stop - part_range_start,
+                part_range_step), part_range_step > 0 ? Int(1) : Int(0 - 1)), part_range_step,
+                floordiv_1), 17);
+        Int part_range_count = floordiv_1;
         // L17: for i in range(*k.indices(len(self.d))):
         //          self.d[i] = v
-        snakehead::Int snk_h_part_range_at_17_21_from_1 = snakehead::Int(0);
-                SNK_KEEP(snk_h_part_range_at_17_21_from_1);
-        snakehead::Int snk_h_part_range_at_17_21_to_1 = snk_h_part_range_count_17_21;
-                SNK_KEEP(snk_h_part_range_at_17_21_to_1);
-        std::int64_t snk_h_part_range_at_17_21_a_1 = 0;
-        std::int64_t snk_h_part_range_at_17_21_b_1 = 0;
-        bool snk_h_part_range_at_17_21_cut_1 = false;
-        snakehead::range_bounds(snk_h_part_range_at_17_21_from_1, snk_h_part_range_at_17_21_to_1, 1,
-                snk_h_part_range_at_17_21_a_1, snk_h_part_range_at_17_21_b_1, nullptr,
-                &snk_h_part_range_at_17_21_cut_1);
-                SNK_KEEP(snk_h_part_range_at_17_21_from_1, snk_h_part_range_at_17_21_to_1);
-        if (snk_h_part_range_at_17_21_cut_1) {
-            snakehead::RangeLoop<true> snk_h_part_range_at_17_21_range_1 =
-                    snakehead::RangeLoop<true>(snk_h_part_range_at_17_21_from_1,
-                    snk_h_part_range_at_17_21_to_1, 1);
-                    SNK_KEEP(snk_h_part_range_at_17_21_range_1, snk_h_part_range_at_17_21_from_1);
-                    SNK_KEEP(snk_h_part_range_at_17_21_to_1); SNK_GC();
-            snakehead::Int snk_h_part_range_at_17_21_big_1;
-                    SNK_KEEP(snk_h_part_range_at_17_21_big_1);
-            for (; snk_h_part_range_at_17_21_range_1.next(snk_h_part_range_at_17_21_big_1); ) {
-                        SNK_KEEP(snk_h_part_range_at_17_21_big_1);
-                        SNK_KEEP_MOVED(snk_h_part_range_at_17_21_range_1); SNK_GC_POLL(17);
-                snakehead::Int i = snakehead::own::add<2>(snk_h_part_range_start_17_21,
-                        snk_h_part_range_at_17_21_big_1 * snk_h_part_range_step_17_21);
-                SNK_REQUIRE(d.put(i, v), 18);
+        Int part_range_at_from_1 = Int(0);  SNK_KEEP(part_range_at_from_1);
+        Int part_range_at_to_1 = part_range_count;  SNK_KEEP(part_range_at_to_1);
+        std::int64_t part_range_at_a_1 = 0;
+        std::int64_t part_range_at_b_1 = 0;
+        bool part_range_at_cut_1 = false;
+        py::range_bounds(part_range_at_from_1, part_range_at_to_1, 1, part_range_at_a_1,
+                part_range_at_b_1, nullptr, &part_range_at_cut_1);
+                SNK_KEEP(part_range_at_from_1, part_range_at_to_1);
+        if (part_range_at_cut_1) {
+            py::RangeLoop<true> part_range_at_range_1 =
+                    py::RangeLoop<true>(part_range_at_from_1, part_range_at_to_1, 1);
+                    SNK_KEEP(part_range_at_range_1, part_range_at_from_1, part_range_at_to_1);
+                    SNK_GC();
+            Int part_range_at_big_1;  SNK_KEEP(part_range_at_big_1);
+            for (; part_range_at_range_1.next(part_range_at_big_1); ) {
+                        SNK_KEEP(part_range_at_big_1); SNK_KEEP_MOVED(part_range_at_range_1);
+                        SNK_GC_POLL(17);
+                Int i = py::own::add<2>(part_range_start, part_range_at_big_1 * part_range_step);
+                SNK_REQUIRE(this->d.put(i, v), 18);
             }
                     SNK_GC();
         } else {
-            for (std::int64_t snk_h_part_range_at_17_21 = snk_h_part_range_at_17_21_a_1;
-                    snk_h_part_range_at_17_21 < snk_h_part_range_at_17_21_b_1; ) {  SNK_GC_POLL(17);
-                const std::int64_t snk_h_part_range_at_17_21_end_1 =
-                        snakehead::range_block_end(snk_h_part_range_at_17_21,
-                        snk_h_part_range_at_17_21_b_1, 1);
-                for (; snk_h_part_range_at_17_21 < snk_h_part_range_at_17_21_end_1;
-                        snk_h_part_range_at_17_21++) {  SNK_GC();
-                    snakehead::Int i = snakehead::own::add<2>(snk_h_part_range_start_17_21,
-                            snakehead::Int(snk_h_part_range_at_17_21) *
-                            snk_h_part_range_step_17_21);
-                    SNK_REQUIRE(d.put(i, v), 18);
+            for (std::int64_t part_range_at = part_range_at_a_1; part_range_at < part_range_at_b_1;
+                    ) {  SNK_GC_POLL(17);
+                const std::int64_t part_range_at_end_1 =
+                        py::range_block_end(part_range_at, part_range_at_b_1, 1);
+                for (; part_range_at < part_range_at_end_1; part_range_at++) {  SNK_GC();
+                    Int i = py::own::add<2>(part_range_start, Int(part_range_at) * part_range_step);
+                    SNK_REQUIRE(this->d.put(i, v), 18);
                 }
             }
         }
     } else {
-        SNK_REQUIRE(d.put(*std::get_if<0>(&k), v), 20);  SNK_KEEP(k); SNK_GC();
+        SNK_REQUIRE(this->d.put(*std::get_if<0>(&k), v), 20);  SNK_KEEP(k); SNK_GC();
     }
 }
 
@@ -180,55 +151,46 @@ void Row::snk_u_ZuZudelitem_Zu(::snk::snakehead_slice::slice* k)
 {
     SNK_DEF("__delitem__", 22, void);
 
-    snakehead::list<snakehead::Int> snk_h_part_sliced_23_19 = d;
-    ::snk::snakehead_slice::slice* snk_h_part_slice_23_19 = k;
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> snk_h_part_slice_bounds_23_19 =
-            snk_h_part_slice_23_19->_snk_bounds(snakehead::len(snk_h_part_sliced_23_19));
+    list<Int> part_sliced = this->d;
+    ::snk::snakehead_slice::slice* part_slice = k;
+    std::tuple<Int, Int, Int> part_slice_bounds = part_slice->_snk_bounds(py::len(part_sliced));
             SNK_CHECK(23);
-    snk_h_part_sliced_23_19.erase_slice(std::get<0>(snk_h_part_slice_bounds_23_19),
-            std::get<1>(snk_h_part_slice_bounds_23_19), std::get<2>(snk_h_part_slice_bounds_23_19));
-            SNK_CHECK(23);
+    part_sliced.erase_slice(std::get<0>(part_slice_bounds), std::get<1>(part_slice_bounds),
+            std::get<2>(part_slice_bounds));  SNK_CHECK(23);
 }
 
 // L27: def __init__(self, s: str) -> None:
-SNK_SMALL void Text::init_(snakehead::str s)
+SNK_SMALL void Text::init_(str s)
 {
-    this->s = snakehead::stored<snakehead::str>(this, s);
+    this->s = py::stored<str>(this, s);
 }
 
 // L34: def __getitem__(self, k: int | slice) -> "str | Text":
-std::variant<Text*, snakehead::str> Text::snk_u_ZuZugetitem_Zu(
-        std::variant<snakehead::Int, ::snk::snakehead_slice::slice*> k)
+std::variant<Text*, str> Text::snk_u_ZuZugetitem_Zu(
+        std::variant<Int, ::snk::snakehead_slice::slice*> k)
 {
-    SNK_DEF("__getitem__", 34, std::variant<Text*, snakehead::str>);
-    SNK_ROOTS(this, k, (snakehead::str) item_1, (snakehead::str) snk_h_part_sliced_37_27,
-            (::snk::snakehead_slice::slice*) snk_h_part_slice_37_27,
-            (
-            std::tuple<snakehead::Int, snakehead::Int,
-            snakehead::Int>) snk_h_part_slice_bounds_37_27,
-            (snakehead::str) snk_h_part_sliced_result_37_27);
+    SNK_DEF("__getitem__", 34, std::variant<Text*, str>);
+    SNK_ROOTS(this, k, (str) item_1, (str) part_sliced, (::snk::snakehead_slice::slice*) part_slice,
+            (std::tuple<Int, Int, Int>) part_slice_bounds, (str) part_sliced_result);
 
     if (k.index() == 0) {
         // L36: return self.s[k]
-        snakehead::str item_1{};
-        SNK_REQUIRE(s.item(*std::get_if<0>(&k), item_1), 36);  SNK_KEEP(item_1, k); SNK_GC();
-        return std::variant<Text*, snakehead::str>{std::in_place_index<1>, item_1};
+        str item_1{};
+        SNK_REQUIRE(this->s.item(*std::get_if<0>(&k), item_1), 36);  SNK_KEEP(item_1, k); SNK_GC();
+        return std::variant<Text*, str>{std::in_place_index<1>, item_1};
     }
     // L37: return Text(self.s[k])
-    snakehead::str snk_h_part_sliced_37_27 = s;  SNK_KEEP(snk_h_part_sliced_37_27);
-    ::snk::snakehead_slice::slice* snk_h_part_slice_37_27 = *std::get_if<1>(&k);
-            SNK_KEEP(snk_h_part_slice_37_27, k); SNK_DROP(k); SNK_GC();
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> snk_h_part_slice_bounds_37_27 =
-            snk_h_part_slice_37_27->_snk_bounds(snakehead::len(snk_h_part_sliced_37_27));
-            SNK_KEEP(snk_h_part_slice_bounds_37_27); SNK_DROP(snk_h_part_slice_37_27);
-            SNK_CHECK(37);
-    snakehead::str snk_h_part_sliced_result_37_27 =
-            snk_h_part_sliced_37_27.slice(std::get<0>(snk_h_part_slice_bounds_37_27),
-            std::get<1>(snk_h_part_slice_bounds_37_27), std::get<2>(snk_h_part_slice_bounds_37_27));
-            SNK_KEEP(snk_h_part_sliced_result_37_27, snk_h_part_slice_bounds_37_27);
-            SNK_DROP(snk_h_part_slice_bounds_37_27, snk_h_part_sliced_37_27); SNK_CHECK_GC(37);
-    return std::variant<Text*, snakehead::str>{std::in_place_index<0>,
-            snakehead::init(snakehead::make<Text>(), snk_h_part_sliced_result_37_27)};
+    str part_sliced = this->s;  SNK_KEEP(part_sliced);
+    ::snk::snakehead_slice::slice* part_slice = *std::get_if<1>(&k);
+            SNK_KEEP(part_slice, k); SNK_DROP(k); SNK_GC();
+    std::tuple<Int, Int, Int> part_slice_bounds = part_slice->_snk_bounds(py::len(part_sliced));
+            SNK_KEEP(part_slice_bounds); SNK_DROP(part_slice); SNK_CHECK(37);
+    str part_sliced_result = part_sliced.slice(std::get<0>(part_slice_bounds),
+            std::get<1>(part_slice_bounds), std::get<2>(part_slice_bounds));
+            SNK_KEEP(part_sliced_result, part_slice_bounds);
+            SNK_DROP(part_slice_bounds, part_sliced); SNK_CHECK_GC(37);
+    return std::variant<Text*, str>{std::in_place_index<0>,
+            py::init(py::make<Text>(), part_sliced_result)};
 }
 
 // L40: def show(s: slice) -> None:
@@ -236,127 +198,97 @@ void show(::snk::snakehead_slice::slice* s)
 {
     SNK_DEF("show", 40, void);
 
-    auto snk_held_1 = s->indices(5);
-    auto& [start, stop, step] = snk_held_1;  SNK_CHECK(41);
+    auto held = s->indices(5);
+    auto& [start, stop, step] = held;  SNK_CHECK(41);
     // L42: print(s, start, stop, step, s == slice(1, 2), s != slice(1, 2), [i for i in
     //         range(*s.indices(6))])
     // L42: print(s, start, stop, step, s == slice(1, 2), s != slice(1, 2), [i for i in
     //         range(*s.indices(6))])
     ::snk::snakehead_slice::slice* slice_1 =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}});
-            SNK_CHECK(42);
-            SNK_ROOTS(s, (snakehead::shadow::ErasedWide) snk_held_1,
-                    (::snk::snakehead_slice::slice*) slice_1,
-                    (::snk::snakehead_slice::slice*) slice_2,
-                    (snakehead::list<snakehead::Int>) snk_h_comp_42_68,
-                    (
-                    std::tuple<snakehead::Int, snakehead::Int,
-                    snakehead::Int>) snk_h_part_range_42_87,
-                    (snakehead::Int) snk_h_part_range_start_42_80,
-                    (snakehead::Int) snk_h_part_range_stop_42_80,
-                    (snakehead::Int) snk_h_part_range_step_42_80,
-                    (snakehead::Int) snk_h_part_range_at_42_80_42_68_from_1,
-                    (snakehead::Int) snk_h_part_range_at_42_80_42_68_to_1,
-                    (snakehead::RangeLoop<true>) snk_h_part_range_at_42_80_42_68_range_1,
-                    (snakehead::Int) snk_h_part_range_at_42_80_42_68_big_1);
-            SNK_KEEP(snk_held_1, slice_1);
-    bool snk_h_print_arg4_42_4 = s->eq_(slice_1);  SNK_KEEP(slice_1); SNK_GC();
+            py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, 1},
+            tuple_of<Optional<Int>>{Optional<Int>{py::some, 2}});  SNK_CHECK(42);
+            SNK_ROOTS(s, (py::shadow::ErasedWide) held, (::snk::snakehead_slice::slice*) slice_1,
+                    (::snk::snakehead_slice::slice*) slice_2, (list<Int>) comp,
+                    (std::tuple<Int, Int, Int>) part_range, (Int) part_range_start,
+                    (Int) part_range_stop, (Int) part_range_step, (Int) part_range_at_42_80_from_1,
+                    (Int) part_range_at_42_80_to_1,
+                    (py::RangeLoop<true>) part_range_at_42_80_range_1,
+                    (Int) part_range_at_42_80_big_1);
+            SNK_KEEP(held, slice_1);
+    bool print_arg4 = s->eq_(slice_1);  SNK_KEEP(slice_1); SNK_GC();
     // L42: print(s, start, stop, step, s == slice(1, 2), s != slice(1, 2), [i for i in
     //         range(*s.indices(6))])
     ::snk::snakehead_slice::slice* slice_2 =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}});
-            SNK_KEEP(slice_2); SNK_CHECK(42);
-    bool snk_h_print_arg5_42_4 = !s->eq_(slice_2);  SNK_KEEP(slice_2);
+            py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, 1},
+            tuple_of<Optional<Int>>{Optional<Int>{py::some, 2}});  SNK_KEEP(slice_2); SNK_CHECK(42);
+    bool print_arg5 = !s->eq_(slice_2);  SNK_KEEP(slice_2);
     // L42: print(s, start, stop, step, s == slice(1, 2), s != slice(1, 2), [i for i in
     //         range(*s.indices(6))])
-    snakehead::list<snakehead::Int> snk_h_comp_42_68;  SNK_KEEP(snk_h_comp_42_68);
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> snk_h_part_range_42_87 =
-            s->indices(6);  SNK_KEEP(snk_h_part_range_42_87); SNK_CHECK(42);
-    snakehead::Int snk_h_part_range_start_42_80 = std::get<0>(snk_h_part_range_42_87);
-            SNK_KEEP(snk_h_part_range_start_42_80, snk_h_part_range_42_87); SNK_GC();
-    snakehead::Int snk_h_part_range_stop_42_80 = std::get<1>(snk_h_part_range_42_87);
-            SNK_KEEP(snk_h_part_range_stop_42_80, snk_h_part_range_42_87); SNK_GC();
-    snakehead::Int snk_h_part_range_step_42_80 = std::get<2>(snk_h_part_range_42_87);
-            SNK_KEEP(snk_h_part_range_step_42_80, snk_h_part_range_42_87); SNK_GC();
-    if (snk_h_part_range_step_42_80 == 0) {
+    list<Int> comp;  SNK_KEEP(comp);
+    std::tuple<Int, Int, Int> part_range = s->indices(6);  SNK_KEEP(part_range); SNK_CHECK(42);
+    Int part_range_start = std::get<0>(part_range);
+            SNK_KEEP(part_range_start, part_range); SNK_GC();
+    Int part_range_stop = std::get<1>(part_range);  SNK_KEEP(part_range_stop, part_range); SNK_GC();
+    Int part_range_step = std::get<2>(part_range);  SNK_KEEP(part_range_step, part_range); SNK_GC();
+    if (part_range_step == 0) {
         // L42: [i for i in range(*s.indices(6))])
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("range() arg 3 must not be zero"))), 42);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("range() arg 3 must not be zero"))),
+                42);
     }
-            SNK_DROP(slice_1, slice_2, snk_h_part_range_42_87);
+            SNK_DROP(slice_1, slice_2, part_range);
     // L42: [i for i in range(*s.indices(6))])
-    snakehead::Int floordiv_1{};
-    SNK_REQUIRE(snakehead::own::floordiv<1>(
-            snakehead::own::sub<1>(snakehead::own::add<1>(snk_h_part_range_stop_42_80 -
-            snk_h_part_range_start_42_80, snk_h_part_range_step_42_80),
-            snk_h_part_range_step_42_80 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)),
-            snk_h_part_range_step_42_80, floordiv_1), 42);
-    snakehead::Int snk_h_part_range_count_42_80 = floordiv_1;
+    Int floordiv_1{};
+    SNK_REQUIRE(py::own::floordiv<1>(
+            py::own::sub<1>(py::own::add<1>(part_range_stop - part_range_start, part_range_step),
+            part_range_step > 0 ? Int(1) : Int(0 - 1)), part_range_step, floordiv_1), 42);
+    Int part_range_count = floordiv_1;
     // L42: [i for i in range(*s.indices(6))])
-    snakehead::Int snk_h_part_range_at_42_80_42_68_from_1 = snakehead::Int(0);
-            SNK_KEEP(snk_h_part_range_at_42_80_42_68_from_1);
-    snakehead::Int snk_h_part_range_at_42_80_42_68_to_1 = snk_h_part_range_count_42_80;
-            SNK_KEEP(snk_h_part_range_at_42_80_42_68_to_1);
-    std::int64_t snk_h_part_range_at_42_80_42_68_a_1 = 0;
-    std::int64_t snk_h_part_range_at_42_80_42_68_b_1 = 0;
-    bool snk_h_part_range_at_42_80_42_68_cut_1 = false;
-    snakehead::range_bounds(snk_h_part_range_at_42_80_42_68_from_1,
-            snk_h_part_range_at_42_80_42_68_to_1, 1, snk_h_part_range_at_42_80_42_68_a_1,
-            snk_h_part_range_at_42_80_42_68_b_1, nullptr, &snk_h_part_range_at_42_80_42_68_cut_1);
-            SNK_KEEP(snk_h_part_range_at_42_80_42_68_from_1, snk_h_part_range_at_42_80_42_68_to_1);
-    if (snk_h_part_range_at_42_80_42_68_cut_1) {
-        snakehead::RangeLoop<true> snk_h_part_range_at_42_80_42_68_range_1 =
-                snakehead::RangeLoop<true>(snk_h_part_range_at_42_80_42_68_from_1,
-                snk_h_part_range_at_42_80_42_68_to_1, 1);
-                SNK_KEEP(snk_h_part_range_at_42_80_42_68_range_1);
-                SNK_KEEP(snk_h_part_range_at_42_80_42_68_from_1);
-                SNK_KEEP(snk_h_part_range_at_42_80_42_68_to_1); SNK_GC();
-        snakehead::Int snk_h_part_range_at_42_80_42_68_big_1;
-                SNK_KEEP(snk_h_part_range_at_42_80_42_68_big_1);
-        for (; snk_h_part_range_at_42_80_42_68_range_1.next(snk_h_part_range_at_42_80_42_68_big_1);
-                ) {
-                    SNK_KEEP(snk_h_part_range_at_42_80_42_68_big_1);
-                    SNK_KEEP_MOVED(snk_h_part_range_at_42_80_42_68_range_1); SNK_GC_POLL(42);
-            snakehead::Int i = snakehead::own::add<2>(snk_h_part_range_start_42_80,
-                    snk_h_part_range_at_42_80_42_68_big_1 * snk_h_part_range_step_42_80);
-            snk_h_comp_42_68.append(i);
+    Int part_range_at_42_80_from_1 = Int(0);  SNK_KEEP(part_range_at_42_80_from_1);
+    Int part_range_at_42_80_to_1 = part_range_count;  SNK_KEEP(part_range_at_42_80_to_1);
+    std::int64_t part_range_at_42_80_a_1 = 0;
+    std::int64_t part_range_at_42_80_b_1 = 0;
+    bool part_range_at_42_80_cut_1 = false;
+    py::range_bounds(part_range_at_42_80_from_1, part_range_at_42_80_to_1, 1,
+            part_range_at_42_80_a_1, part_range_at_42_80_b_1, nullptr, &part_range_at_42_80_cut_1);
+            SNK_KEEP(part_range_at_42_80_from_1, part_range_at_42_80_to_1);
+    if (part_range_at_42_80_cut_1) {
+        py::RangeLoop<true> part_range_at_42_80_range_1 =
+                py::RangeLoop<true>(part_range_at_42_80_from_1, part_range_at_42_80_to_1, 1);
+                SNK_KEEP(part_range_at_42_80_range_1, part_range_at_42_80_from_1);
+                SNK_KEEP(part_range_at_42_80_to_1); SNK_GC();
+        Int part_range_at_42_80_big_1;  SNK_KEEP(part_range_at_42_80_big_1);
+        for (; part_range_at_42_80_range_1.next(part_range_at_42_80_big_1); ) {
+                    SNK_KEEP(part_range_at_42_80_big_1);
+                    SNK_KEEP_MOVED(part_range_at_42_80_range_1); SNK_GC_POLL(42);
+            Int i = py::own::add<2>(part_range_start, part_range_at_42_80_big_1 * part_range_step);
+            comp.append(i);
         }
                 SNK_GC();
     } else {
-        for (std::int64_t snk_h_part_range_at_42_80_42_68 = snk_h_part_range_at_42_80_42_68_a_1;
-                snk_h_part_range_at_42_80_42_68 < snk_h_part_range_at_42_80_42_68_b_1; ) {
-                    SNK_GC_POLL(42);
-            const std::int64_t snk_h_part_range_at_42_80_42_68_end_1 =
-                    snakehead::range_block_end(snk_h_part_range_at_42_80_42_68,
-                    snk_h_part_range_at_42_80_42_68_b_1, 1);
-            for (; snk_h_part_range_at_42_80_42_68 < snk_h_part_range_at_42_80_42_68_end_1;
-                    snk_h_part_range_at_42_80_42_68++) {  SNK_GC();
-                snakehead::Int i = snakehead::own::add<2>(snk_h_part_range_start_42_80,
-                        snakehead::Int(snk_h_part_range_at_42_80_42_68) *
-                        snk_h_part_range_step_42_80);
-                snk_h_comp_42_68.append(i);
+        for (std::int64_t part_range_at_42_80 = part_range_at_42_80_a_1;
+                part_range_at_42_80 < part_range_at_42_80_b_1; ) {  SNK_GC_POLL(42);
+            const std::int64_t part_range_at_42_80_end_1 =
+                    py::range_block_end(part_range_at_42_80, part_range_at_42_80_b_1, 1);
+            for (; part_range_at_42_80 < part_range_at_42_80_end_1; part_range_at_42_80++) {
+                        SNK_GC();
+                Int i = py::own::add<2>(part_range_start,
+                        Int(part_range_at_42_80) * part_range_step);
+                comp.append(i);
             }
         }
     }
-    snakehead::list<snakehead::Int> snk_h_print_arg6_42_4 = snk_h_comp_42_68;
-            SNK_DROP(snk_h_comp_42_68);
-    snakehead::str snk_h_print_text0_42_4 = s->str_();  SNK_DROP(s); SNK_CHECK(42);
-    snakehead::print(snk_h_print_text0_42_4, start, stop, step, snk_h_print_arg4_42_4,
-            snk_h_print_arg5_42_4, snk_h_print_arg6_42_4);  SNK_CHECK_GC(42);
+    list<Int> print_arg6 = comp;  SNK_DROP(comp);
+    str print_text0 = s->str_();  SNK_DROP(s); SNK_CHECK(42);
+    py::print(print_text0, start, stop, step, print_arg4, print_arg5, print_arg6);
+            SNK_CHECK_GC(42);
 }
 
 // L45: def noisy(n: int) -> int:
-SNK_SMALL snakehead::Int noisy(snakehead::Int n)
+SNK_SMALL Int noisy(Int n)
 {
-    SNK_DEF("noisy", 45, snakehead::Int);
+    SNK_DEF("noisy", 45, Int);
 
-    snakehead::print("noisy", n);  SNK_CHECK(46);
+    py::print("noisy", n);  SNK_CHECK(46);
     return n;
 }
 
@@ -365,325 +297,220 @@ void every()
 {
     SNK_DEF("every", 50, void);
 
-    snakehead::list<std::variant<snakehead::Int, std::monostate>> bounds{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -7},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -5},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -2},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 9}};
-    snakehead::list<std::variant<snakehead::Int, std::monostate>> steps{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -2},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -9}};
-    snakehead::list<snakehead::Int> xs{0, 1, 2, 3, 4};
+    list<Optional<Int>> bounds{Optional<Int>{py::nothing}, Optional<Int>{py::some, -7},
+            Optional<Int>{py::some, -5}, Optional<Int>{py::some, -2}, Optional<Int>{py::some, -1},
+            Optional<Int>{py::some, 0}, Optional<Int>{py::some, 1}, Optional<Int>{py::some, 3},
+            Optional<Int>{py::some, 5}, Optional<Int>{py::some, 9}};
+    list<Optional<Int>> steps{Optional<Int>{py::nothing}, Optional<Int>{py::some, 1},
+            Optional<Int>{py::some, 2}, Optional<Int>{py::some, -1}, Optional<Int>{py::some, -2},
+            Optional<Int>{py::some, -9}};
+    list<Int> xs{0, 1, 2, 3, 4};
     std::int64_t total = 0;
-            SNK_ROOTS(bounds, steps, xs, (std::variant<snakehead::Int, std::monostate>) a,
-                    (std::variant<snakehead::Int, std::monostate>) b,
-                    (std::variant<snakehead::Int, std::monostate>) c,
-                    (::snk::snakehead_slice::slice*) k,
-                    (snakehead::list<snakehead::Int>) snk_h_part_sliced_59_25,
-                    (::snk::snakehead_slice::slice*) snk_h_part_slice_59_25,
-                    (
-                    std::tuple<snakehead::Int, snakehead::Int,
-                    snakehead::Int>) snk_h_part_slice_bounds_59_25,
-                    (snakehead::list<snakehead::Int>) snk_h_part_sliced_result_59_25,
-                    (snakehead::list<snakehead::Int>) got,
-                    (snakehead::list<snakehead::Int>) snk_h_comp_60_30,
-                    (
-                    std::tuple<snakehead::Int, snakehead::Int,
-                    snakehead::Int>) snk_h_part_range_60_53,
-                    (snakehead::Int) snk_h_part_range_start_60_46,
-                    (snakehead::Int) snk_h_part_range_stop_60_46,
-                    (snakehead::Int) snk_h_part_range_step_60_46,
-                    (snakehead::Int) snk_h_part_range_at_60_46_60_30_from_1,
-                    (snakehead::Int) snk_h_part_range_at_60_46_60_30_to_1,
-                    (snakehead::RangeLoop<true>) snk_h_part_range_at_60_46_60_30_range_1,
-                    (snakehead::Int) snk_h_part_range_at_60_46_60_30_big_1,
-                    (snakehead::str) snk_h_part_sliced_61_31,
-                    (
-                    std::tuple<snakehead::Int, snakehead::Int,
-                    snakehead::Int>) snk_h_part_slice_bounds_61_31,
-                    (snakehead::str) snk_h_part_sliced_result_61_31,
-                    (snakehead::list<snakehead::str>) snk_h_comp_61_45,
-                    (snakehead::Int) snk_h_v_x_61_45, (snakehead::bytes) snk_h_part_sliced_62_33,
-                    (
-                    std::tuple<snakehead::Int, snakehead::Int,
-                    snakehead::Int>) snk_h_part_slice_bounds_62_33,
-                    (snakehead::bytes) snk_h_part_sliced_result_62_33, (snakehead::bytes) tmp_2,
-                    (snakehead::tuple_of<snakehead::Int>) snk_h_part_sliced_63_33,
-                    (
-                    std::tuple<snakehead::Int, snakehead::Int,
-                    snakehead::Int>) snk_h_part_slice_bounds_63_33,
-                    (snakehead::tuple_of<snakehead::Int>) snk_h_part_sliced_result_63_33,
-                    (snakehead::list<snakehead::Int>) ys,
-                    (snakehead::list<snakehead::Int>) snk_h_part_sliced_66_23,
-                    (
-                    std::tuple<snakehead::Int, snakehead::Int,
-                    snakehead::Int>) snk_h_part_slice_bounds_66_23,
-                    (snakehead::list<snakehead::Int>) snk_h_held_value70_28,
-                    (snakehead::list<snakehead::Int>) snk_h_part_sliced_70_23,
-                    (
-                    std::tuple<snakehead::Int, snakehead::Int,
-                    snakehead::Int>) snk_h_part_slice_bounds_70_23);
-    for (std::variant<snakehead::Int, std::monostate> a : bounds) {  SNK_KEEP(a); SNK_GC_POLL(55);
-        for (std::variant<snakehead::Int, std::monostate> b : bounds) {
-                    SNK_KEEP(b); SNK_GC_POLL(56);
-            for (std::variant<snakehead::Int, std::monostate> c : steps) {
-                        SNK_KEEP(c); SNK_GC_POLL(57);
+            SNK_ROOTS(bounds, steps, xs, (Optional<Int>) a, (Optional<Int>) b, (Optional<Int>) c,
+                    (::snk::snakehead_slice::slice*) k, (list<Int>) part_sliced,
+                    (::snk::snakehead_slice::slice*) part_slice,
+                    (std::tuple<Int, Int, Int>) part_slice_bounds, (list<Int>) part_sliced_result,
+                    (list<Int>) got, (list<Int>) comp, (std::tuple<Int, Int, Int>) part_range,
+                    (Int) part_range_start, (Int) part_range_stop, (Int) part_range_step,
+                    (Int) part_range_at_60_46_from_1, (Int) part_range_at_60_46_to_1,
+                    (py::RangeLoop<true>) part_range_at_60_46_range_1,
+                    (Int) part_range_at_60_46_big_1, (str) part_sliced_2,
+                    (std::tuple<Int, Int, Int>) part_slice_bounds_2, (str) part_sliced_result_2,
+                    (list<str>) comp_2, (Int) x, (bytes) part_sliced_3,
+                    (std::tuple<Int, Int, Int>) part_slice_bounds_3, (bytes) part_sliced_result_3,
+                    (bytes) tmp_2, (tuple_of<Int>) part_sliced_4,
+                    (std::tuple<Int, Int, Int>) part_slice_bounds_4,
+                    (tuple_of<Int>) part_sliced_result_4, (list<Int>) ys, (list<Int>) part_sliced_5,
+                    (std::tuple<Int, Int, Int>) part_slice_bounds_5, (list<Int>) held_value70_28,
+                    (list<Int>) part_sliced_6, (std::tuple<Int, Int, Int>) part_slice_bounds_6);
+    for (Optional<Int> a : bounds) {  SNK_KEEP(a); SNK_GC_POLL(55);
+        for (Optional<Int> b : bounds) {  SNK_KEEP(b); SNK_GC_POLL(56);
+            for (Optional<Int> c : steps) {  SNK_KEEP(c); SNK_GC_POLL(57);
                 ::snk::snakehead_slice::slice* k =
-                        snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(), a,
-                        snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{b, c});
-                        SNK_KEEP(k); SNK_CHECK(58);
+                        py::init(py::make<::snk::snakehead_slice::slice>(), a,
+                        tuple_of<Optional<Int>>{b, c});  SNK_KEEP(k); SNK_CHECK(58);
                 // L59: got = xs[k]
-                snakehead::list<snakehead::Int> snk_h_part_sliced_59_25 = xs;
-                        SNK_KEEP(snk_h_part_sliced_59_25);
-                ::snk::snakehead_slice::slice* snk_h_part_slice_59_25 = k;
-                        SNK_KEEP(snk_h_part_slice_59_25);
-                std::tuple<snakehead::Int, snakehead::Int,
-                        snakehead::Int> snk_h_part_slice_bounds_59_25 =
-                        snk_h_part_slice_59_25->_snk_bounds(
-                        snakehead::len(snk_h_part_sliced_59_25));
-                        SNK_KEEP(snk_h_part_slice_bounds_59_25); SNK_CHECK(59);
-                snakehead::list<snakehead::Int> snk_h_part_sliced_result_59_25 =
-                        snk_h_part_sliced_59_25.slice(std::get<0>(snk_h_part_slice_bounds_59_25),
-                        std::get<1>(snk_h_part_slice_bounds_59_25),
-                        std::get<2>(snk_h_part_slice_bounds_59_25));
-                        SNK_KEEP(snk_h_part_sliced_result_59_25, snk_h_part_slice_bounds_59_25);
-                        SNK_CHECK(59);
-                snakehead::list<snakehead::Int> got = snk_h_part_sliced_result_59_25;
-                        SNK_KEEP(got);
+                list<Int> part_sliced = xs;  SNK_KEEP(part_sliced);
+                ::snk::snakehead_slice::slice* part_slice = k;  SNK_KEEP(part_slice);
+                std::tuple<Int, Int, Int> part_slice_bounds =
+                        part_slice->_snk_bounds(py::len(part_sliced));
+                        SNK_KEEP(part_slice_bounds); SNK_CHECK(59);
+                list<Int> part_sliced_result =
+                        part_sliced.slice(std::get<0>(part_slice_bounds),
+                        std::get<1>(part_slice_bounds), std::get<2>(part_slice_bounds));
+                        SNK_KEEP(part_sliced_result, part_slice_bounds); SNK_CHECK(59);
+                list<Int> got = part_sliced_result;  SNK_KEEP(got);
                 // L60: assert got == [xs[i] for i in range(*k.indices(5))]
-                snakehead::list<snakehead::Int> snk_h_comp_60_30;  SNK_KEEP(snk_h_comp_60_30);
-                std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> snk_h_part_range_60_53 =
-                        k->indices(5);  SNK_KEEP(snk_h_part_range_60_53); SNK_CHECK(60);
-                snakehead::Int snk_h_part_range_start_60_46 = std::get<0>(snk_h_part_range_60_53);
-                        SNK_KEEP(snk_h_part_range_start_60_46, snk_h_part_range_60_53);
-                snakehead::Int snk_h_part_range_stop_60_46 = std::get<1>(snk_h_part_range_60_53);
-                        SNK_KEEP(snk_h_part_range_stop_60_46, snk_h_part_range_60_53);
-                snakehead::Int snk_h_part_range_step_60_46 = std::get<2>(snk_h_part_range_60_53);
-                        SNK_KEEP(snk_h_part_range_step_60_46, snk_h_part_range_60_53);
-                if (snk_h_part_range_step_60_46 == 0) {
+                list<Int> comp;  SNK_KEEP(comp);
+                std::tuple<Int, Int, Int> part_range = k->indices(5);
+                        SNK_KEEP(part_range); SNK_CHECK(60);
+                Int part_range_start = std::get<0>(part_range);
+                        SNK_KEEP(part_range_start, part_range);
+                Int part_range_stop = std::get<1>(part_range);
+                        SNK_KEEP(part_range_stop, part_range);
+                Int part_range_step = std::get<2>(part_range);
+                        SNK_KEEP(part_range_step, part_range);
+                if (part_range_step == 0) {
                     // L60: [xs[i] for i in range(*k.indices(5))]
-                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                            snakehead::box(snakehead::str("range() arg 3 must not be zero"))), 60);
+                    SNK_RAISE(py::exception_with<ValueError>(
+                            py::box(str("range() arg 3 must not be zero"))), 60);
                 }
-                        SNK_DROP(snk_h_part_range_60_53, snk_h_part_slice_59_25);
-                        SNK_DROP(snk_h_part_slice_bounds_59_25, snk_h_part_sliced_59_25);
-                        SNK_DROP(snk_h_part_sliced_result_59_25);
+                        SNK_DROP(part_range, part_slice, part_slice_bounds, part_sliced);
+                        SNK_DROP(part_sliced_result);
                 // L60: [xs[i] for i in range(*k.indices(5))]
-                snakehead::Int floordiv_1{};
-                SNK_REQUIRE(snakehead::own::floordiv<1>(
-                        snakehead::own::sub<1>(snakehead::own::add<1>(snk_h_part_range_stop_60_46 -
-                        snk_h_part_range_start_60_46, snk_h_part_range_step_60_46),
-                        snk_h_part_range_step_60_46 > 0 ? snakehead::Int(1)
-                        : snakehead::Int(0 - 1)), snk_h_part_range_step_60_46, floordiv_1), 60);
-                snakehead::Int snk_h_part_range_count_60_46 = floordiv_1;
+                Int floordiv_1{};
+                SNK_REQUIRE(py::own::floordiv<1>(
+                        py::own::sub<1>(py::own::add<1>(part_range_stop - part_range_start,
+                        part_range_step), part_range_step > 0 ? Int(1) : Int(0 - 1)),
+                        part_range_step, floordiv_1), 60);
+                Int part_range_count = floordiv_1;
                 // L60: [xs[i] for i in range(*k.indices(5))]
-                snakehead::Int snk_h_part_range_at_60_46_60_30_from_1 = snakehead::Int(0);
-                        SNK_KEEP(snk_h_part_range_at_60_46_60_30_from_1);
-                snakehead::Int snk_h_part_range_at_60_46_60_30_to_1 = snk_h_part_range_count_60_46;
-                        SNK_KEEP(snk_h_part_range_at_60_46_60_30_to_1);
-                std::int64_t snk_h_part_range_at_60_46_60_30_a_1 = 0;
-                std::int64_t snk_h_part_range_at_60_46_60_30_b_1 = 0;
-                bool snk_h_part_range_at_60_46_60_30_cut_1 = false;
-                snakehead::range_bounds(snk_h_part_range_at_60_46_60_30_from_1,
-                        snk_h_part_range_at_60_46_60_30_to_1, 1,
-                        snk_h_part_range_at_60_46_60_30_a_1, snk_h_part_range_at_60_46_60_30_b_1,
-                        nullptr, &snk_h_part_range_at_60_46_60_30_cut_1);
-                        SNK_KEEP(snk_h_part_range_at_60_46_60_30_from_1);
-                        SNK_KEEP(snk_h_part_range_at_60_46_60_30_to_1);
-                if (snk_h_part_range_at_60_46_60_30_cut_1) {
-                    snakehead::RangeLoop<true> snk_h_part_range_at_60_46_60_30_range_1 =
-                            snakehead::RangeLoop<true>(snk_h_part_range_at_60_46_60_30_from_1,
-                            snk_h_part_range_at_60_46_60_30_to_1, 1);
-                            SNK_KEEP(snk_h_part_range_at_60_46_60_30_range_1);
-                            SNK_KEEP(snk_h_part_range_at_60_46_60_30_from_1);
-                            SNK_KEEP(snk_h_part_range_at_60_46_60_30_to_1);
-                    snakehead::Int snk_h_part_range_at_60_46_60_30_big_1;
-                            SNK_KEEP(snk_h_part_range_at_60_46_60_30_big_1);
-                    for (;
-                            snk_h_part_range_at_60_46_60_30_range_1.next(
-                            snk_h_part_range_at_60_46_60_30_big_1); ) {
-                                SNK_KEEP(snk_h_part_range_at_60_46_60_30_big_1);
-                                SNK_KEEP_MOVED(snk_h_part_range_at_60_46_60_30_range_1);
-                                SNK_GC_POLL(60);
-                        snakehead::Int i = snakehead::own::add<2>(snk_h_part_range_start_60_46,
-                                snk_h_part_range_at_60_46_60_30_big_1 *
-                                snk_h_part_range_step_60_46);
+                Int part_range_at_60_46_from_1 = Int(0);  SNK_KEEP(part_range_at_60_46_from_1);
+                Int part_range_at_60_46_to_1 = part_range_count;
+                        SNK_KEEP(part_range_at_60_46_to_1);
+                std::int64_t part_range_at_60_46_a_1 = 0;
+                std::int64_t part_range_at_60_46_b_1 = 0;
+                bool part_range_at_60_46_cut_1 = false;
+                py::range_bounds(part_range_at_60_46_from_1, part_range_at_60_46_to_1, 1,
+                        part_range_at_60_46_a_1, part_range_at_60_46_b_1, nullptr,
+                        &part_range_at_60_46_cut_1);
+                        SNK_KEEP(part_range_at_60_46_from_1, part_range_at_60_46_to_1);
+                if (part_range_at_60_46_cut_1) {
+                    py::RangeLoop<true> part_range_at_60_46_range_1 =
+                            py::RangeLoop<true>(part_range_at_60_46_from_1,
+                            part_range_at_60_46_to_1, 1);
+                            SNK_KEEP(part_range_at_60_46_range_1, part_range_at_60_46_from_1);
+                            SNK_KEEP(part_range_at_60_46_to_1);
+                    Int part_range_at_60_46_big_1;  SNK_KEEP(part_range_at_60_46_big_1);
+                    for (; part_range_at_60_46_range_1.next(part_range_at_60_46_big_1); ) {
+                                SNK_KEEP(part_range_at_60_46_big_1);
+                                SNK_KEEP_MOVED(part_range_at_60_46_range_1); SNK_GC_POLL(60);
+                        Int i = py::own::add<2>(part_range_start,
+                                part_range_at_60_46_big_1 * part_range_step);
                         // L60: [xs[i] for i in range(*k.indices(5))]
-                        snakehead::Int item_1{};
+                        Int item_1{};
                         SNK_REQUIRE(xs.item(i, item_1), 60);
-                        snk_h_comp_60_30.append(item_1);
+                        comp.append(item_1);
                     }
                 } else {
-                    for (std::int64_t snk_h_part_range_at_60_46_60_30 =
-                            snk_h_part_range_at_60_46_60_30_a_1;
-                            snk_h_part_range_at_60_46_60_30 < snk_h_part_range_at_60_46_60_30_b_1;
-                            ) {  SNK_GC_POLL(60);
-                        const std::int64_t snk_h_part_range_at_60_46_60_30_end_1 =
-                                snakehead::range_block_end(snk_h_part_range_at_60_46_60_30,
-                                snk_h_part_range_at_60_46_60_30_b_1, 1);
-                        for (;
-                                snk_h_part_range_at_60_46_60_30 < snk_h_part_range_at_60_46_60_30_end_1;
-                                snk_h_part_range_at_60_46_60_30++) {  SNK_GC();
-                            snakehead::Int i = snakehead::own::add<2>(snk_h_part_range_start_60_46,
-                                    snakehead::Int(snk_h_part_range_at_60_46_60_30) *
-                                    snk_h_part_range_step_60_46);
+                    for (std::int64_t part_range_at_60_46 = part_range_at_60_46_a_1;
+                            part_range_at_60_46 < part_range_at_60_46_b_1; ) {  SNK_GC_POLL(60);
+                        const std::int64_t part_range_at_60_46_end_1 =
+                                py::range_block_end(part_range_at_60_46, part_range_at_60_46_b_1,
+                                1);
+                        for (; part_range_at_60_46 < part_range_at_60_46_end_1;
+                                part_range_at_60_46++) {  SNK_GC();
+                            Int i = py::own::add<2>(part_range_start,
+                                    Int(part_range_at_60_46) * part_range_step);
                             // L60: [xs[i] for i in range(*k.indices(5))]
-                            snakehead::Int item_2{};
+                            Int item_2{};
                             SNK_REQUIRE(xs.item(i, item_2), 60);
-                            snk_h_comp_60_30.append(item_2);
+                            comp.append(item_2);
                         }
                     }
                 }
-                if (!snakehead::py_eq(got, snk_h_comp_60_30)) {  SNK_KEEP(got, snk_h_comp_60_30);
-                    snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(60);
-                } else {  SNK_KEEP(got, snk_h_comp_60_30);
+                if (!py::py_eq(got, comp)) {  SNK_KEEP(got, comp);
+                    py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(60);
+                } else {  SNK_KEEP(got, comp);
                 }
-                        SNK_DROP(snk_h_comp_60_30);
+                        SNK_DROP(comp);
                 // L61: assert "01234"[k] == "".join([str(x) for x in got])
-                snakehead::str snk_h_part_sliced_61_31 = "01234";
-                        SNK_KEEP(snk_h_part_sliced_61_31);
-                ::snk::snakehead_slice::slice* snk_h_part_slice_61_31 = k;
-                std::tuple<snakehead::Int, snakehead::Int,
-                        snakehead::Int> snk_h_part_slice_bounds_61_31 =
-                        snk_h_part_slice_61_31->_snk_bounds(
-                        snakehead::len(snk_h_part_sliced_61_31));
-                        SNK_KEEP(snk_h_part_slice_bounds_61_31); SNK_CHECK(61);
-                snakehead::str snk_h_part_sliced_result_61_31 =
-                        snk_h_part_sliced_61_31.slice(std::get<0>(snk_h_part_slice_bounds_61_31),
-                        std::get<1>(snk_h_part_slice_bounds_61_31),
-                        std::get<2>(snk_h_part_slice_bounds_61_31));
-                        SNK_KEEP(snk_h_part_sliced_result_61_31, snk_h_part_slice_bounds_61_31);
-                        SNK_DROP(snk_h_part_slice_bounds_61_31, snk_h_part_sliced_61_31);
-                        SNK_CHECK(61);
-                snakehead::list<snakehead::str> snk_h_comp_61_45;  SNK_KEEP(snk_h_comp_61_45);
-                for (snakehead::Int snk_h_v_x_61_45 : got) {
-                            SNK_KEEP(snk_h_v_x_61_45); SNK_GC_POLL(61);
+                str part_sliced_2 = "01234";  SNK_KEEP(part_sliced_2);
+                ::snk::snakehead_slice::slice* part_slice_2 = k;
+                std::tuple<Int, Int, Int> part_slice_bounds_2 =
+                        part_slice_2->_snk_bounds(py::len(part_sliced_2));
+                        SNK_KEEP(part_slice_bounds_2); SNK_CHECK(61);
+                str part_sliced_result_2 = part_sliced_2.slice(std::get<0>(part_slice_bounds_2),
+                        std::get<1>(part_slice_bounds_2), std::get<2>(part_slice_bounds_2));
+                        SNK_KEEP(part_sliced_result_2, part_slice_bounds_2);
+                        SNK_DROP(part_slice_bounds_2, part_sliced_2); SNK_CHECK(61);
+                list<str> comp_2;  SNK_KEEP(comp_2);
+                for (Int x : got) {  SNK_KEEP(x); SNK_GC_POLL(61);
                     // L61: [str(x) for x in got])
-                    snakehead::str tmp_1 = snakehead::to_str(snk_h_v_x_61_45);
-                            SNK_KEEP(snk_h_v_x_61_45); SNK_CHECK(61);
-                    snk_h_comp_61_45.append(tmp_1);
+                    str tmp_1 = py::to_str(x);  SNK_KEEP(x); SNK_CHECK(61);
+                    comp_2.append(tmp_1);
                 }
-                if (
-                        !(snk_h_part_sliced_result_61_31 == snakehead::str("").join(
-                        snk_h_comp_61_45))) {  SNK_KEEP(snk_h_comp_61_45);
-                    snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(61);
-                } else {  SNK_KEEP(snk_h_comp_61_45);
+                if (!(part_sliced_result_2 == str("").join(comp_2))) {  SNK_KEEP(comp_2);
+                    py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(61);
+                } else {  SNK_KEEP(comp_2);
                 }
-                        SNK_DROP(snk_h_comp_61_45, snk_h_part_sliced_result_61_31);
+                        SNK_DROP(comp_2, part_sliced_result_2);
                 // L62: assert bytes(xs)[k] == bytes(got)
-                snakehead::bytes snk_h_part_sliced_62_33 = snakehead::bytes::of_ints(xs);
-                        SNK_KEEP(snk_h_part_sliced_62_33, xs); SNK_CHECK(62);
-                ::snk::snakehead_slice::slice* snk_h_part_slice_62_33 = k;
-                std::tuple<snakehead::Int, snakehead::Int,
-                        snakehead::Int> snk_h_part_slice_bounds_62_33 =
-                        snk_h_part_slice_62_33->_snk_bounds(
-                        snakehead::len(snk_h_part_sliced_62_33));
-                        SNK_KEEP(snk_h_part_slice_bounds_62_33); SNK_CHECK(62);
-                snakehead::bytes snk_h_part_sliced_result_62_33 =
-                        snk_h_part_sliced_62_33.slice(std::get<0>(snk_h_part_slice_bounds_62_33),
-                        std::get<1>(snk_h_part_slice_bounds_62_33),
-                        std::get<2>(snk_h_part_slice_bounds_62_33));
-                        SNK_KEEP(snk_h_part_sliced_result_62_33, snk_h_part_slice_bounds_62_33);
-                        SNK_DROP(snk_h_part_slice_bounds_62_33, snk_h_part_sliced_62_33);
-                        SNK_CHECK(62);
-                snakehead::bytes tmp_2 = snakehead::bytes::of_ints(got);
-                        SNK_KEEP(tmp_2, got); SNK_CHECK(62);
-                if (!(snk_h_part_sliced_result_62_33 == tmp_2)) {
-                    snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(62);
+                bytes part_sliced_3 = bytes::of_ints(xs);
+                        SNK_KEEP(part_sliced_3, xs); SNK_CHECK(62);
+                ::snk::snakehead_slice::slice* part_slice_3 = k;
+                std::tuple<Int, Int, Int> part_slice_bounds_3 =
+                        part_slice_3->_snk_bounds(py::len(part_sliced_3));
+                        SNK_KEEP(part_slice_bounds_3); SNK_CHECK(62);
+                bytes part_sliced_result_3 =
+                        part_sliced_3.slice(std::get<0>(part_slice_bounds_3),
+                        std::get<1>(part_slice_bounds_3), std::get<2>(part_slice_bounds_3));
+                        SNK_KEEP(part_sliced_result_3, part_slice_bounds_3);
+                        SNK_DROP(part_slice_bounds_3, part_sliced_3); SNK_CHECK(62);
+                bytes tmp_2 = bytes::of_ints(got);  SNK_KEEP(tmp_2, got); SNK_CHECK(62);
+                if (!(part_sliced_result_3 == tmp_2)) {
+                    py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(62);
                 }
-                        SNK_DROP(snk_h_part_sliced_result_62_33, tmp_2);
+                        SNK_DROP(part_sliced_result_3, tmp_2);
                 // L63: assert tuple(xs)[k] == tuple(got)
-                snakehead::tuple_of<snakehead::Int> snk_h_part_sliced_63_33 =
-                        snakehead::to_tuple(xs);  SNK_KEEP(snk_h_part_sliced_63_33, xs);
-                ::snk::snakehead_slice::slice* snk_h_part_slice_63_33 = k;
-                std::tuple<snakehead::Int, snakehead::Int,
-                        snakehead::Int> snk_h_part_slice_bounds_63_33 =
-                        snk_h_part_slice_63_33->_snk_bounds(
-                        snakehead::len(snk_h_part_sliced_63_33));
-                        SNK_KEEP(snk_h_part_slice_bounds_63_33); SNK_CHECK(63);
-                snakehead::tuple_of<snakehead::Int> snk_h_part_sliced_result_63_33 =
-                        snk_h_part_sliced_63_33.slice(std::get<0>(snk_h_part_slice_bounds_63_33),
-                        std::get<1>(snk_h_part_slice_bounds_63_33),
-                        std::get<2>(snk_h_part_slice_bounds_63_33));
-                        SNK_KEEP(snk_h_part_sliced_result_63_33, snk_h_part_slice_bounds_63_33);
-                        SNK_DROP(snk_h_part_slice_bounds_63_33, snk_h_part_sliced_63_33);
-                        SNK_CHECK(63);
-                if (!snakehead::py_eq(snk_h_part_sliced_result_63_33, snakehead::to_tuple(got))) {
-                            SNK_KEEP(got, snk_h_part_sliced_result_63_33);
-                    snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(63);
-                } else {  SNK_KEEP(got, snk_h_part_sliced_result_63_33);
+                tuple_of<Int> part_sliced_4 = py::to_tuple(xs);  SNK_KEEP(part_sliced_4, xs);
+                ::snk::snakehead_slice::slice* part_slice_4 = k;
+                std::tuple<Int, Int, Int> part_slice_bounds_4 =
+                        part_slice_4->_snk_bounds(py::len(part_sliced_4));
+                        SNK_KEEP(part_slice_bounds_4); SNK_CHECK(63);
+                tuple_of<Int> part_sliced_result_4 =
+                        part_sliced_4.slice(std::get<0>(part_slice_bounds_4),
+                        std::get<1>(part_slice_bounds_4), std::get<2>(part_slice_bounds_4));
+                        SNK_KEEP(part_sliced_result_4, part_slice_bounds_4);
+                        SNK_DROP(part_slice_bounds_4, part_sliced_4); SNK_CHECK(63);
+                if (!py::py_eq(part_sliced_result_4, py::to_tuple(got))) {
+                            SNK_KEEP(got, part_sliced_result_4);
+                    py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(63);
+                } else {  SNK_KEEP(got, part_sliced_result_4);
                 }
-                        SNK_DROP(snk_h_part_sliced_result_63_33);
-                total = snakehead::own::mod<1>(
-                        snakehead::own::add<1>(snakehead::own::add<2>(snakehead::small(total * 31),
-                        snakehead::list_sum(got) * 7), snakehead::len(got)),
-                        snakehead::Int(1000003)).value();  SNK_KEEP(got); SNK_DROP(got);
-                snakehead::list<snakehead::Int> ys =
-                        xs.slice(0, snakehead::int_constant<std::int64_t{9223372036854775807}>());
+                        SNK_DROP(part_sliced_result_4);
+                total =
+                        py::own::mod<1>(py::own::add<1>(
+                        py::own::add<2>(py::small(total * 31), py::list_sum(got) * 7),
+                        py::len(got)), Int(1000003)).value();  SNK_KEEP(got); SNK_DROP(got);
+                list<Int> ys = xs.slice(0, py::int_constant<std::int64_t{9223372036854775807}>());
                         SNK_KEEP(ys);
-                snakehead::list<snakehead::Int> snk_h_part_sliced_66_23 = ys;
-                        SNK_KEEP(snk_h_part_sliced_66_23);
-                ::snk::snakehead_slice::slice* snk_h_part_slice_66_23 = k;
-                std::tuple<snakehead::Int, snakehead::Int,
-                        snakehead::Int> snk_h_part_slice_bounds_66_23 =
-                        snk_h_part_slice_66_23->_snk_bounds(
-                        snakehead::len(snk_h_part_sliced_66_23));
-                        SNK_KEEP(snk_h_part_slice_bounds_66_23); SNK_CHECK(66);
-                snk_h_part_sliced_66_23.erase_slice(std::get<0>(snk_h_part_slice_bounds_66_23),
-                        std::get<1>(snk_h_part_slice_bounds_66_23),
-                        std::get<2>(snk_h_part_slice_bounds_66_23));
-                        SNK_KEEP(snk_h_part_slice_bounds_66_23);
-                        SNK_DROP(snk_h_part_slice_bounds_66_23, snk_h_part_sliced_66_23);
+                list<Int> part_sliced_5 = ys;  SNK_KEEP(part_sliced_5);
+                ::snk::snakehead_slice::slice* part_slice_5 = k;
+                std::tuple<Int, Int, Int> part_slice_bounds_5 =
+                        part_slice_5->_snk_bounds(py::len(part_sliced_5));
+                        SNK_KEEP(part_slice_bounds_5); SNK_CHECK(66);
+                part_sliced_5.erase_slice(std::get<0>(part_slice_bounds_5),
+                        std::get<1>(part_slice_bounds_5), std::get<2>(part_slice_bounds_5));
+                        SNK_KEEP(part_slice_bounds_5); SNK_DROP(part_slice_bounds_5, part_sliced_5);
                         SNK_CHECK(66);
-                total = snakehead::own::mod<1>(snakehead::small(total * 31) +
-                        snakehead::list_sum(ys), snakehead::Int(1000003)).value();  SNK_KEEP(ys);
-                if (c.index() == 1 || *std::get_if<0>(&c) == 1) {  SNK_KEEP(c);
-                    ys = xs.slice(0, snakehead::int_constant<std::int64_t{9223372036854775807}>());
+                total = py::own::mod<1>(py::small(total * 31) + py::list_sum(ys),
+                        Int(1000003)).value();  SNK_KEEP(ys);
+                if (c == none || *c == 1) {  SNK_KEEP(c);
+                    ys = xs.slice(0, py::int_constant<std::int64_t{9223372036854775807}>());
                             SNK_KEEP(ys);
-                    snakehead::list<snakehead::Int> snk_h_held_value70_28{7, 8, 9};
-                            SNK_KEEP(snk_h_held_value70_28);
-                    snakehead::list<snakehead::Int> snk_h_part_sliced_70_23 = ys;
-                            SNK_KEEP(snk_h_part_sliced_70_23);
-                    ::snk::snakehead_slice::slice* snk_h_part_slice_70_23 = k;
-                    std::tuple<snakehead::Int, snakehead::Int,
-                            snakehead::Int> snk_h_part_slice_bounds_70_23 =
-                            snk_h_part_slice_70_23->_snk_bounds(
-                            snakehead::len(snk_h_part_sliced_70_23));
-                            SNK_KEEP(snk_h_part_slice_bounds_70_23); SNK_CHECK(70);
-                    if (std::get<2>(snk_h_part_slice_bounds_70_23) == 1) {
-                                SNK_KEEP(snk_h_part_slice_bounds_70_23);
-                        snk_h_part_sliced_70_23.set_slice(
-                                std::get<0>(snk_h_part_slice_bounds_70_23),
-                                std::get<1>(snk_h_part_slice_bounds_70_23), snk_h_held_value70_28);
-                                SNK_KEEP(snk_h_held_value70_28, snk_h_part_slice_bounds_70_23);
-                                SNK_CHECK(70);
-                    } else {  SNK_KEEP(snk_h_part_slice_bounds_70_23);
-                        snk_h_part_sliced_70_23.set_slice(
-                                std::get<0>(snk_h_part_slice_bounds_70_23),
-                                std::get<1>(snk_h_part_slice_bounds_70_23),
-                                std::get<2>(snk_h_part_slice_bounds_70_23), snk_h_held_value70_28);
-                                SNK_KEEP(snk_h_held_value70_28, snk_h_part_slice_bounds_70_23);
-                                SNK_CHECK(70);
+                    list<Int> held_value70_28{7, 8, 9};  SNK_KEEP(held_value70_28);
+                    list<Int> part_sliced_6 = ys;  SNK_KEEP(part_sliced_6);
+                    ::snk::snakehead_slice::slice* part_slice_6 = k;
+                    std::tuple<Int, Int, Int> part_slice_bounds_6 =
+                            part_slice_6->_snk_bounds(py::len(part_sliced_6));
+                            SNK_KEEP(part_slice_bounds_6); SNK_CHECK(70);
+                    if (std::get<2>(part_slice_bounds_6) == 1) {  SNK_KEEP(part_slice_bounds_6);
+                        part_sliced_6.set_slice(std::get<0>(part_slice_bounds_6),
+                                std::get<1>(part_slice_bounds_6), held_value70_28);
+                                SNK_KEEP(held_value70_28, part_slice_bounds_6); SNK_CHECK(70);
+                    } else {  SNK_KEEP(part_slice_bounds_6);
+                        part_sliced_6.set_slice(std::get<0>(part_slice_bounds_6),
+                                std::get<1>(part_slice_bounds_6), std::get<2>(part_slice_bounds_6),
+                                held_value70_28);
+                                SNK_KEEP(held_value70_28, part_slice_bounds_6); SNK_CHECK(70);
                     }
-                            SNK_DROP(snk_h_held_value70_28, snk_h_part_slice_bounds_70_23);
-                            SNK_DROP(snk_h_part_sliced_70_23);
+                            SNK_DROP(held_value70_28, part_slice_bounds_6, part_sliced_6);
                     // L71: total = (total * 31 + sum(ys) + ys[0]) % 1000003
-                    snakehead::Int tmp_3 = snakehead::small(total * 31) + snakehead::list_sum(ys);
-                            SNK_KEEP(ys);
-                    snakehead::Int item_3{};
+                    Int tmp_3 = py::small(total * 31) + py::list_sum(ys);  SNK_KEEP(ys);
+                    Int item_3{};
                     SNK_REQUIRE(ys.item(0, item_3), 71);
-                    total = snakehead::own::mod<1>(snakehead::own::add<1>(tmp_3, item_3),
-                            snakehead::Int(1000003)).value();
+                    total = py::own::mod<1>(py::own::add<1>(tmp_3, item_3), Int(1000003)).value();
                 } else {  SNK_KEEP(c);
                 }
                         SNK_DROP(k, ys);
@@ -691,301 +518,218 @@ void every()
         }
     }
             SNK_DROP(bounds, steps, xs);
-    snakehead::print(total);  SNK_GC();
+    py::print(total);  SNK_GC();
 }
 
 // L75: def main() -> None:
 void main()
 {
     SNK_DEF("main", 75, void);
-    SNK_ROOTS((snakehead::stack<Row>) row_obj, (snakehead::stack<Text>) text_obj, (Row*) r,
-            (std::variant<snakehead::Int, snakehead::list<snakehead::Int>>) _getitem_1,
-            (::snk::snakehead_slice::slice*) slice_1,
-            (std::variant<snakehead::Int, snakehead::list<snakehead::Int>>) _getitem_2,
-            (::snk::snakehead_slice::slice*) slice_2,
-            (std::variant<snakehead::Int, snakehead::list<snakehead::Int>>) _getitem_3,
-            (::snk::snakehead_slice::slice*) slice_3,
-            (std::variant<snakehead::Int, snakehead::list<snakehead::Int>>) _getitem_4,
-            (::snk::snakehead_slice::slice*) slice_4,
-            (std::variant<snakehead::Int, snakehead::list<snakehead::Int>>) _getitem_5,
-            (::snk::snakehead_slice::slice*) slice_5, (Text*) t, (snakehead::str) tmp_3,
-            (::snk::snakehead_slice::slice*) slice_7, (Text*) tmp_4, (snakehead::str) snk_u,
-            (::snk::snakehead_slice::slice*) slice_8, (Text*) tmp_5, (snakehead::str) tmp_6,
+    SNK_ROOTS((py::stack<Row>) row_obj, (py::stack<Text>) text_obj, (Row*) r,
+            (std::variant<Int, list<Int>>) _getitem_1, (::snk::snakehead_slice::slice*) slice_1,
+            (std::variant<Int, list<Int>>) _getitem_2, (::snk::snakehead_slice::slice*) slice_2,
+            (std::variant<Int, list<Int>>) _getitem_3, (::snk::snakehead_slice::slice*) slice_3,
+            (std::variant<Int, list<Int>>) _getitem_4, (::snk::snakehead_slice::slice*) slice_4,
+            (std::variant<Int, list<Int>>) _getitem_5, (::snk::snakehead_slice::slice*) slice_5,
+            (Text*) t, (str) tmp_3, (::snk::snakehead_slice::slice*) slice_7, (Text*) tmp_4,
+            (str) snk_u, (::snk::snakehead_slice::slice*) slice_8, (Text*) tmp_5, (str) tmp_6,
             (::snk::snakehead_slice::slice*) slice_9, (::snk::snakehead_slice::slice*) slice_10,
             (::snk::snakehead_slice::slice*) slice_11, (::snk::snakehead_slice::slice*) slice_12,
             (::snk::snakehead_slice::slice*) slice_13, (::snk::snakehead_slice::slice*) slice_14,
-            (snakehead::shadow::ErasedWide) snk_held_2, (::snk::snakehead_slice::slice*) s,
-            (snakehead::bytearray) ba, (::snk::snakehead_slice::slice*) k,
-            (snakehead::bytes) snk_h_held_value90_12, (snakehead::bytearray) snk_h_part_sliced_90_7,
-            (
-            std::tuple<snakehead::Int, snakehead::Int,
-            snakehead::Int>) snk_h_part_slice_bounds_90_7,
-            (snakehead::bytearray) snk_h_part_sliced_91_17,
-            (
-            std::tuple<snakehead::Int, snakehead::Int,
-            snakehead::Int>) snk_h_part_slice_bounds_91_17,
-            (snakehead::bytearray) snk_h_part_sliced_result_91_17,
-            (snakehead::list<snakehead::Int>) xs,
-            (snakehead::list<snakehead::Int>) snk_h_held_value93_31,
-            (snakehead::list<snakehead::Int>) snk_h_part_sliced_93_7,
-            (
-            std::tuple<snakehead::Int, snakehead::Int,
-            snakehead::Int>) snk_h_part_slice_bounds_93_7,
+            (py::shadow::ErasedWide) held, (::snk::snakehead_slice::slice*) s, (bytearray) ba,
+            (::snk::snakehead_slice::slice*) k, (bytes) held_value90_12, (bytearray) part_sliced,
+            (std::tuple<Int, Int, Int>) part_slice_bounds, (bytearray) part_sliced_2,
+            (std::tuple<Int, Int, Int>) part_slice_bounds_2, (bytearray) part_sliced_result,
+            (list<Int>) xs, (list<Int>) held_value93_31, (list<Int>) part_sliced_3,
+            (std::tuple<Int, Int, Int>) part_slice_bounds_3,
             (::snk::snakehead_slice::slice*) slice_15, (::snk::snakehead_slice::slice*) slice_16,
-            (snakehead::shadow::ErasedWide) snk_held_3, (::snk::snakehead_slice::slice*) bad,
-            (snakehead::list<snakehead::Int>) snk_h_part_sliced_97_21,
-            (
-            std::tuple<snakehead::Int, snakehead::Int,
-            snakehead::Int>) snk_h_part_slice_bounds_97_21,
-            (snakehead::list<snakehead::Int>) snk_h_held_value98_22,
-            (snakehead::list<snakehead::Int>) snk_h_part_sliced_98_15,
-            (
-            std::tuple<snakehead::Int, snakehead::Int,
-            snakehead::Int>) snk_h_part_slice_bounds_98_15,
-            (::snk::snakehead_slice::slice*) slice_17, (snakehead::str) tmp_8);
+            (py::shadow::ErasedWide) held_2, (::snk::snakehead_slice::slice*) bad,
+            (list<Int>) part_sliced_4, (std::tuple<Int, Int, Int>) part_slice_bounds_4,
+            (list<Int>) held_value98_22, (list<Int>) part_sliced_5,
+            (std::tuple<Int, Int, Int>) part_slice_bounds_5,
+            (::snk::snakehead_slice::slice*) slice_17, (str) tmp_8);
 
-    snakehead::stack<Row> row_obj;  SNK_KEEP(row_obj);
-    snakehead::stack<Text> text_obj;  SNK_KEEP(text_obj);
-    Row* r = snakehead::init(row_obj.make(), snakehead::list<snakehead::Int>{1, 2, 3, 4, 5});
-            SNK_KEEP(r); SNK_GC();
+    py::stack<Row> row_obj;  SNK_KEEP(row_obj);
+    py::stack<Text> text_obj;  SNK_KEEP(text_obj);
+    Row* r = py::init(row_obj.make(), list<Int>{1, 2, 3, 4, 5});  SNK_KEEP(r); SNK_GC();
     // L77: print(r[1], r[1:], r[::-1], r[:-1], r[noisy(0):noisy(3):noisy(2)])
-    std::variant<snakehead::Int, snakehead::list<snakehead::Int>> _getitem_1 =
-            r->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int, ::snk::snakehead_slice::slice*>{
+    std::variant<Int, list<Int>> _getitem_1 =
+            r->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<0>, 1});  SNK_KEEP(_getitem_1); SNK_CHECK(77);
     ::snk::snakehead_slice::slice* slice_1 =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}});
+            py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, 1},
+            tuple_of<Optional<Int>>{Optional<Int>{py::nothing}, Optional<Int>{py::nothing}});
             SNK_KEEP(slice_1); SNK_CHECK(77);
-    std::variant<snakehead::Int, snakehead::list<snakehead::Int>> _getitem_2 =
-            r->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int, ::snk::snakehead_slice::slice*>{
+    std::variant<Int, list<Int>> _getitem_2 =
+            r->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<1>, slice_1});
             SNK_KEEP(_getitem_2); SNK_DROP(slice_1); SNK_CHECK(77);
     ::snk::snakehead_slice::slice* slice_2 =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}});
+            py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::nothing},
+            tuple_of<Optional<Int>>{Optional<Int>{py::nothing}, Optional<Int>{py::some, -1}});
             SNK_KEEP(slice_2); SNK_CHECK(77);
-    std::variant<snakehead::Int, snakehead::list<snakehead::Int>> _getitem_3 =
-            r->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int, ::snk::snakehead_slice::slice*>{
+    std::variant<Int, list<Int>> _getitem_3 =
+            r->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<1>, slice_2});
             SNK_KEEP(_getitem_3); SNK_DROP(slice_2); SNK_CHECK(77);
     ::snk::snakehead_slice::slice* slice_3 =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}});
+            py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::nothing},
+            tuple_of<Optional<Int>>{Optional<Int>{py::some, -1}, Optional<Int>{py::nothing}});
             SNK_KEEP(slice_3); SNK_CHECK(77);
-    std::variant<snakehead::Int, snakehead::list<snakehead::Int>> _getitem_4 =
-            r->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int, ::snk::snakehead_slice::slice*>{
+    std::variant<Int, list<Int>> _getitem_4 =
+            r->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<1>, slice_3});
             SNK_KEEP(_getitem_4); SNK_DROP(slice_3); SNK_CHECK(77);
-    snakehead::Int noisy_1 = ::snk::slice_objects::noisy(0);  SNK_CHECK(77);
-    std::variant<snakehead::Int, std::monostate> a =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, noisy_1};
-    snakehead::Int noisy_2 = ::snk::slice_objects::noisy(3);  SNK_CHECK(77);
-    std::variant<snakehead::Int, std::monostate> tmp_1 =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, noisy_2};
-    snakehead::Int noisy_3 = ::snk::slice_objects::noisy(2);  SNK_CHECK(77);
-    std::variant<snakehead::Int, std::monostate> tmp_2 =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, noisy_3};
-    snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>> rest =
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{tmp_1, tmp_2};
+    Int noisy_1 = slice_objects::noisy(0);  SNK_CHECK(77);
+    Optional<Int> a = Optional<Int>{py::some, noisy_1};
+    Int noisy_2 = slice_objects::noisy(3);  SNK_CHECK(77);
+    Optional<Int> tmp_1 = Optional<Int>{py::some, noisy_2};
+    Int noisy_3 = slice_objects::noisy(2);  SNK_CHECK(77);
+    Optional<Int> tmp_2 = Optional<Int>{py::some, noisy_3};
+    tuple_of<Optional<Int>> rest = tuple_of<Optional<Int>>{tmp_1, tmp_2};
     ::snk::snakehead_slice::slice* slice_4 =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(), a, rest);
+            py::init(py::make<::snk::snakehead_slice::slice>(), a, rest);
             SNK_KEEP(slice_4); SNK_CHECK(77);
-    std::variant<snakehead::Int, snakehead::list<snakehead::Int>> _getitem_5 =
-            r->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int, ::snk::snakehead_slice::slice*>{
+    std::variant<Int, list<Int>> _getitem_5 =
+            r->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<1>, slice_4});
             SNK_KEEP(_getitem_5); SNK_DROP(slice_4); SNK_CHECK(77);
-    snakehead::print(::snk::slice_objects::union_text_(_getitem_1),
-            ::snk::slice_objects::union_text_(_getitem_2),
-            ::snk::slice_objects::union_text_(_getitem_3),
-            ::snk::slice_objects::union_text_(_getitem_4),
-            ::snk::slice_objects::union_text_(_getitem_5));
+    py::print(slice_objects::union_text_(_getitem_1), slice_objects::union_text_(_getitem_2),
+            slice_objects::union_text_(_getitem_3), slice_objects::union_text_(_getitem_4),
+            slice_objects::union_text_(_getitem_5));
             SNK_DROP(_getitem_1, _getitem_2, _getitem_3, _getitem_4, _getitem_5); SNK_CHECK_GC(77);
     // L78: r[1:3] = 9
     ::snk::snakehead_slice::slice* slice_5 =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}});
+            py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, 1},
+            tuple_of<Optional<Int>>{Optional<Int>{py::some, 3}, Optional<Int>{py::nothing}});
             SNK_KEEP(slice_5); SNK_CHECK(78);
-    r->snk_u_ZuZusetitem_Zu(std::variant<snakehead::Int, ::snk::snakehead_slice::slice*>{
+    r->snk_u_ZuZusetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<1>, slice_5}, 9);  SNK_DROP(slice_5); SNK_CHECK(78);
-    r->snk_u_ZuZusetitem_Zu(std::variant<snakehead::Int, ::snk::snakehead_slice::slice*>{
+    r->snk_u_ZuZusetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<0>, 0}, 8);  SNK_CHECK(79);
-    snakehead::print(r->d);  SNK_CHECK_GC(80);
+    py::print(r->d);  SNK_CHECK_GC(80);
     // L81: del r[::2]
     ::snk::snakehead_slice::slice* slice_6 =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}});
+            py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::nothing},
+            tuple_of<Optional<Int>>{Optional<Int>{py::nothing}, Optional<Int>{py::some, 2}});
             SNK_CHECK(81);
     r->snk_u_ZuZudelitem_Zu(slice_6);  SNK_CHECK(81);
-    snakehead::print(r->d);  SNK_DROP(r); SNK_CHECK_GC(82);
-    Text* t = snakehead::init(text_obj.make(), "hello");  SNK_KEEP(t); SNK_GC();
+    py::print(r->d);  SNK_DROP(r); SNK_CHECK_GC(82);
+    Text* t = py::init(text_obj.make(), "hello");  SNK_KEEP(t); SNK_GC();
     // L84: print(t[1], t[1:3].s, t[::-1][0])
-    std::variant<Text*, snakehead::str> _getitem_6 =
-            t->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int, ::snk::snakehead_slice::slice*>{
+    std::variant<Text*, str> _getitem_6 =
+            t->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<0>, 1});  SNK_CHECK(84);
-    snakehead::str tmp_3 = snakehead::overload_member<1>(_getitem_6, "Text.__getitem__", "str",
-            "Text|str");  SNK_KEEP(tmp_3); SNK_CHECK_GC(84);
+    str tmp_3 = py::overload_member<1>(_getitem_6, "Text.__getitem__", "str", "Text|str");
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(84);
     ::snk::snakehead_slice::slice* slice_7 =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}});
+            py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, 1},
+            tuple_of<Optional<Int>>{Optional<Int>{py::some, 3}, Optional<Int>{py::nothing}});
             SNK_KEEP(slice_7); SNK_CHECK(84);
-    std::variant<Text*, snakehead::str> _getitem_7 =
-            t->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int, ::snk::snakehead_slice::slice*>{
+    std::variant<Text*, str> _getitem_7 =
+            t->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<1>, slice_7});  SNK_DROP(slice_7); SNK_CHECK(84);
-    Text* tmp_4 = snakehead::overload_member<0>(_getitem_7, "Text.__getitem__", "Text", "Text|str");
+    Text* tmp_4 = py::overload_member<0>(_getitem_7, "Text.__getitem__", "Text", "Text|str");
             SNK_KEEP(tmp_4); SNK_CHECK_GC(84);
-    snakehead::str snk_u = tmp_4->s;  SNK_KEEP(snk_u); SNK_DROP(tmp_4);
+    str snk_u = tmp_4->s;  SNK_KEEP(snk_u); SNK_DROP(tmp_4);
     ::snk::snakehead_slice::slice* slice_8 =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}});
+            py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::nothing},
+            tuple_of<Optional<Int>>{Optional<Int>{py::nothing}, Optional<Int>{py::some, -1}});
             SNK_KEEP(slice_8); SNK_CHECK(84);
-    std::variant<Text*, snakehead::str> _getitem_8 =
-            t->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int, ::snk::snakehead_slice::slice*>{
+    std::variant<Text*, str> _getitem_8 =
+            t->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<1>, slice_8});  SNK_DROP(slice_8, t); SNK_CHECK(84);
-    Text* tmp_5 = snakehead::overload_member<0>(_getitem_8, "Text.__getitem__", "Text", "Text|str");
+    Text* tmp_5 = py::overload_member<0>(_getitem_8, "Text.__getitem__", "Text", "Text|str");
             SNK_KEEP(tmp_5); SNK_CHECK_GC(84);
-    std::variant<Text*, snakehead::str> _getitem_9 =
-            tmp_5->snk_u_ZuZugetitem_Zu(
-            std::variant<snakehead::Int, ::snk::snakehead_slice::slice*>{std::in_place_index<0>,
-            0});  SNK_DROP(tmp_5); SNK_CHECK(84);
-    snakehead::str tmp_6 = snakehead::overload_member<1>(_getitem_9, "Text.__getitem__", "str",
-            "Text|str");  SNK_KEEP(tmp_6); SNK_CHECK_GC(84);
-    snakehead::print(tmp_3, snk_u, tmp_6);
+    std::variant<Text*, str> _getitem_9 =
+            tmp_5->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
+            std::in_place_index<0>, 0});  SNK_DROP(tmp_5); SNK_CHECK(84);
+    str tmp_6 = py::overload_member<1>(_getitem_9, "Text.__getitem__", "str", "Text|str");
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(84);
+    py::print(tmp_3, snk_u, tmp_6);
             SNK_KEEP(snk_u, tmp_3, tmp_6); SNK_DROP(snk_u, tmp_3, tmp_6); SNK_CHECK_GC(84);
     // L85: for s in [slice(1, 2), slice(3), slice(None), slice(None, None, -1), slice(4, 0, -2),
     //         slice(-2, None)]:
     //          show(s)
     ::snk::snakehead_slice::slice* slice_9 =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}});
-            SNK_KEEP(slice_9); SNK_CHECK(85);
+            py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, 1},
+            tuple_of<Optional<Int>>{Optional<Int>{py::some, 2}});  SNK_KEEP(slice_9); SNK_CHECK(85);
     ::snk::snakehead_slice::slice* slice_10 =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>());
-            SNK_KEEP(slice_10); SNK_CHECK_GC(85);
+            py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, 3},
+            tuple_of<Optional<Int>>());  SNK_KEEP(slice_10); SNK_CHECK_GC(85);
     ::snk::snakehead_slice::slice* slice_11 =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>());
-            SNK_KEEP(slice_11); SNK_CHECK_GC(85);
+            py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::nothing},
+            tuple_of<Optional<Int>>());  SNK_KEEP(slice_11); SNK_CHECK_GC(85);
     ::snk::snakehead_slice::slice* slice_12 =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}});
+            py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::nothing},
+            tuple_of<Optional<Int>>{Optional<Int>{py::nothing}, Optional<Int>{py::some, -1}});
             SNK_KEEP(slice_12); SNK_CHECK(85);
     ::snk::snakehead_slice::slice* slice_13 =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -2}});
+            py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, 4},
+            tuple_of<Optional<Int>>{Optional<Int>{py::some, 0}, Optional<Int>{py::some, -2}});
             SNK_KEEP(slice_13); SNK_CHECK(85);
     ::snk::snakehead_slice::slice* slice_14 =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -2},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}});
+            py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, -2},
+            tuple_of<Optional<Int>>{Optional<Int>{py::nothing}});
             SNK_KEEP(slice_14); SNK_CHECK(85);
     {
-        auto&& snk_held_2 = snakehead::list<::snk::snakehead_slice::slice*>{slice_9, slice_10,
-                slice_11, slice_12, slice_13, slice_14};  SNK_KEEP(snk_held_2);
-        for (::snk::snakehead_slice::slice* s : snk_held_2) {  SNK_KEEP(s); SNK_GC_POLL(85);
-            ::snk::slice_objects::show(s);  SNK_CHECK(86);
+        auto&& held = list<::snk::snakehead_slice::slice*>{slice_9, slice_10, slice_11, slice_12,
+                slice_13, slice_14};  SNK_KEEP(held);
+        for (::snk::snakehead_slice::slice* s : held) {  SNK_KEEP(s); SNK_GC_POLL(85);
+            slice_objects::show(s);  SNK_CHECK(86);
         }
     }
-    ::snk::slice_objects::every();  SNK_CHECK(87);
-    snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes_literal<"abcdef">());
-            SNK_KEEP(ba); SNK_GC();
+    slice_objects::every();  SNK_CHECK(87);
+    bytearray ba = bytearray::of_view(py::bytes_literal<"abcdef">());  SNK_KEEP(ba); SNK_GC();
     ::snk::snakehead_slice::slice* k =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}});
-            SNK_KEEP(k); SNK_CHECK(89);
-    snakehead::bytes snk_h_held_value90_12 = snakehead::bytes_literal<"XYZ">();
-            SNK_KEEP(snk_h_held_value90_12); SNK_GC();
-    snakehead::bytearray snk_h_part_sliced_90_7 = ba;  SNK_KEEP(snk_h_part_sliced_90_7);
-    ::snk::snakehead_slice::slice* snk_h_part_slice_90_7 = k;
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> snk_h_part_slice_bounds_90_7 =
-            snk_h_part_slice_90_7->_snk_bounds(snakehead::len(snk_h_part_sliced_90_7));
-            SNK_KEEP(snk_h_part_slice_bounds_90_7); SNK_CHECK(90);
-    if (std::get<2>(snk_h_part_slice_bounds_90_7) == 1) {  SNK_KEEP(snk_h_part_slice_bounds_90_7);
-        snk_h_part_sliced_90_7.set_slice(std::get<0>(snk_h_part_slice_bounds_90_7),
-                std::get<1>(snk_h_part_slice_bounds_90_7), snk_h_held_value90_12);
-                SNK_KEEP(snk_h_held_value90_12, snk_h_part_slice_bounds_90_7); SNK_CHECK_GC(90);
-    } else {  SNK_KEEP(snk_h_part_slice_bounds_90_7);
-        snk_h_part_sliced_90_7.set_slice(std::get<0>(snk_h_part_slice_bounds_90_7),
-                std::get<1>(snk_h_part_slice_bounds_90_7),
-                std::get<2>(snk_h_part_slice_bounds_90_7), snk_h_held_value90_12);
-                SNK_KEEP(snk_h_held_value90_12, snk_h_part_slice_bounds_90_7); SNK_CHECK_GC(90);
+            py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, 1},
+            tuple_of<Optional<Int>>{Optional<Int>{py::some, 3}});  SNK_KEEP(k); SNK_CHECK(89);
+    bytes held_value90_12 = py::bytes_literal<"XYZ">();  SNK_KEEP(held_value90_12); SNK_GC();
+    bytearray part_sliced = ba;  SNK_KEEP(part_sliced);
+    ::snk::snakehead_slice::slice* part_slice = k;
+    std::tuple<Int, Int, Int> part_slice_bounds = part_slice->_snk_bounds(py::len(part_sliced));
+            SNK_KEEP(part_slice_bounds); SNK_CHECK(90);
+    if (std::get<2>(part_slice_bounds) == 1) {  SNK_KEEP(part_slice_bounds);
+        part_sliced.set_slice(std::get<0>(part_slice_bounds), std::get<1>(part_slice_bounds),
+                held_value90_12);  SNK_KEEP(held_value90_12, part_slice_bounds); SNK_CHECK_GC(90);
+    } else {  SNK_KEEP(part_slice_bounds);
+        part_sliced.set_slice(std::get<0>(part_slice_bounds), std::get<1>(part_slice_bounds),
+                std::get<2>(part_slice_bounds), held_value90_12);
+                SNK_KEEP(held_value90_12, part_slice_bounds); SNK_CHECK_GC(90);
     }
-            SNK_DROP(snk_h_held_value90_12, snk_h_part_slice_bounds_90_7, snk_h_part_sliced_90_7);
-            SNK_GC();
+            SNK_DROP(held_value90_12, part_slice_bounds, part_sliced); SNK_GC();
     // L91: print(ba, ba[k])
-    snakehead::bytearray snk_h_part_sliced_91_17 = ba;  SNK_KEEP(snk_h_part_sliced_91_17);
-    ::snk::snakehead_slice::slice* snk_h_part_slice_91_17 = k;  SNK_DROP(k);
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> snk_h_part_slice_bounds_91_17 =
-            snk_h_part_slice_91_17->_snk_bounds(snakehead::len(snk_h_part_sliced_91_17));
-            SNK_KEEP(snk_h_part_slice_bounds_91_17); SNK_CHECK(91);
-    snakehead::bytearray snk_h_part_sliced_result_91_17 =
-            snk_h_part_sliced_91_17.slice(std::get<0>(snk_h_part_slice_bounds_91_17),
-            std::get<1>(snk_h_part_slice_bounds_91_17), std::get<2>(snk_h_part_slice_bounds_91_17));
-            SNK_KEEP(snk_h_part_sliced_result_91_17, snk_h_part_slice_bounds_91_17);
-            SNK_DROP(snk_h_part_slice_bounds_91_17, snk_h_part_sliced_91_17); SNK_CHECK_GC(91);
-    snakehead::print(ba, snk_h_part_sliced_result_91_17);
-            SNK_KEEP(ba, snk_h_part_sliced_result_91_17);
-            SNK_DROP(ba, snk_h_part_sliced_result_91_17); SNK_GC();
-    snakehead::list<snakehead::Int> xs{1, 2, 3, 4};  SNK_KEEP(xs);
-    snakehead::list<snakehead::Int> snk_h_held_value93_31{10, 30};  SNK_KEEP(snk_h_held_value93_31);
-    snakehead::list<snakehead::Int> snk_h_part_sliced_93_7 = xs;  SNK_KEEP(snk_h_part_sliced_93_7);
-    ::snk::snakehead_slice::slice* snk_h_part_slice_93_7 =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}});
+    bytearray part_sliced_2 = ba;  SNK_KEEP(part_sliced_2);
+    ::snk::snakehead_slice::slice* part_slice_2 = k;  SNK_DROP(k);
+    std::tuple<Int, Int, Int> part_slice_bounds_2 =
+            part_slice_2->_snk_bounds(py::len(part_sliced_2));
+            SNK_KEEP(part_slice_bounds_2); SNK_CHECK(91);
+    bytearray part_sliced_result = part_sliced_2.slice(std::get<0>(part_slice_bounds_2),
+            std::get<1>(part_slice_bounds_2), std::get<2>(part_slice_bounds_2));
+            SNK_KEEP(part_sliced_result, part_slice_bounds_2);
+            SNK_DROP(part_slice_bounds_2, part_sliced_2); SNK_CHECK_GC(91);
+    py::print(ba, part_sliced_result);
+            SNK_KEEP(ba, part_sliced_result); SNK_DROP(ba, part_sliced_result); SNK_GC();
+    list<Int> xs{1, 2, 3, 4};  SNK_KEEP(xs);
+    list<Int> held_value93_31{10, 30};  SNK_KEEP(held_value93_31);
+    list<Int> part_sliced_3 = xs;  SNK_KEEP(part_sliced_3);
+    ::snk::snakehead_slice::slice* part_slice_3 =
+            py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::nothing},
+            tuple_of<Optional<Int>>{Optional<Int>{py::nothing}, Optional<Int>{py::some, 2}});
             SNK_CHECK(93);
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> snk_h_part_slice_bounds_93_7 =
-            snk_h_part_slice_93_7->_snk_bounds(snakehead::len(snk_h_part_sliced_93_7));
-            SNK_KEEP(snk_h_part_slice_bounds_93_7); SNK_CHECK(93);
-    if (std::get<2>(snk_h_part_slice_bounds_93_7) == 1) {  SNK_KEEP(snk_h_part_slice_bounds_93_7);
-        snk_h_part_sliced_93_7.set_slice(std::get<0>(snk_h_part_slice_bounds_93_7),
-                std::get<1>(snk_h_part_slice_bounds_93_7), snk_h_held_value93_31);
-                SNK_KEEP(snk_h_held_value93_31, snk_h_part_slice_bounds_93_7); SNK_CHECK_GC(93);
-    } else {  SNK_KEEP(snk_h_part_slice_bounds_93_7);
-        snk_h_part_sliced_93_7.set_slice(std::get<0>(snk_h_part_slice_bounds_93_7),
-                std::get<1>(snk_h_part_slice_bounds_93_7),
-                std::get<2>(snk_h_part_slice_bounds_93_7), snk_h_held_value93_31);
-                SNK_KEEP(snk_h_held_value93_31, snk_h_part_slice_bounds_93_7); SNK_CHECK_GC(93);
+    std::tuple<Int, Int, Int> part_slice_bounds_3 =
+            part_slice_3->_snk_bounds(py::len(part_sliced_3));
+            SNK_KEEP(part_slice_bounds_3); SNK_CHECK(93);
+    if (std::get<2>(part_slice_bounds_3) == 1) {  SNK_KEEP(part_slice_bounds_3);
+        part_sliced_3.set_slice(std::get<0>(part_slice_bounds_3), std::get<1>(part_slice_bounds_3),
+                held_value93_31);  SNK_KEEP(held_value93_31, part_slice_bounds_3); SNK_CHECK_GC(93);
+    } else {  SNK_KEEP(part_slice_bounds_3);
+        part_sliced_3.set_slice(std::get<0>(part_slice_bounds_3), std::get<1>(part_slice_bounds_3),
+                std::get<2>(part_slice_bounds_3), held_value93_31);
+                SNK_KEEP(held_value93_31, part_slice_bounds_3); SNK_CHECK_GC(93);
     }
-            SNK_DROP(snk_h_held_value93_31, snk_h_part_slice_bounds_93_7, snk_h_part_sliced_93_7);
-            SNK_GC();
-    snakehead::print(xs);  SNK_KEEP(xs); SNK_CHECK_GC(94);
+            SNK_DROP(held_value93_31, part_slice_bounds_3, part_sliced_3); SNK_GC();
+    py::print(xs);  SNK_KEEP(xs); SNK_CHECK_GC(94);
     // L95: for bad in [slice(None, None, 0), slice(0, 1, 2)]:
     //          try:
     //              print(xs[bad])
@@ -993,70 +737,50 @@ void main()
     //          except ValueError as e:
     //              print("ValueError", e)
     ::snk::snakehead_slice::slice* slice_15 =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0}});
+            py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::nothing},
+            tuple_of<Optional<Int>>{Optional<Int>{py::nothing}, Optional<Int>{py::some, 0}});
             SNK_KEEP(slice_15); SNK_CHECK(95);
     ::snk::snakehead_slice::slice* slice_16 =
-            snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}});
+            py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, 0},
+            tuple_of<Optional<Int>>{Optional<Int>{py::some, 1}, Optional<Int>{py::some, 2}});
             SNK_KEEP(slice_16); SNK_CHECK(95);
     {
-        auto&& snk_held_3 = snakehead::list<::snk::snakehead_slice::slice*>{slice_15, slice_16};
-                SNK_KEEP(snk_held_3);
-        for (::snk::snakehead_slice::slice* bad : snk_held_3) {  SNK_KEEP(bad); SNK_GC_POLL(95);
+        auto&& held_2 = list<::snk::snakehead_slice::slice*>{slice_15, slice_16};  SNK_KEEP(held_2);
+        for (::snk::snakehead_slice::slice* bad : held_2) {  SNK_KEEP(bad); SNK_GC_POLL(95);
             SNK_TRY {
                 // L97: print(xs[bad])
-                snakehead::list<snakehead::Int> snk_h_part_sliced_97_21 = xs;
-                        SNK_KEEP(snk_h_part_sliced_97_21);
-                ::snk::snakehead_slice::slice* snk_h_part_slice_97_21 = bad;
-                std::tuple<snakehead::Int, snakehead::Int,
-                        snakehead::Int> snk_h_part_slice_bounds_97_21 =
-                        snk_h_part_slice_97_21->_snk_bounds(
-                        snakehead::len(snk_h_part_sliced_97_21));
-                        SNK_KEEP(snk_h_part_slice_bounds_97_21); SNK_CHECK(97);
-                snakehead::list<snakehead::Int> snk_h_part_sliced_result_97_21 =
-                        snk_h_part_sliced_97_21.slice(std::get<0>(snk_h_part_slice_bounds_97_21),
-                        std::get<1>(snk_h_part_slice_bounds_97_21),
-                        std::get<2>(snk_h_part_slice_bounds_97_21));
-                        SNK_KEEP(snk_h_part_slice_bounds_97_21);
-                        SNK_DROP(snk_h_part_slice_bounds_97_21, snk_h_part_sliced_97_21);
+                list<Int> part_sliced_4 = xs;  SNK_KEEP(part_sliced_4);
+                ::snk::snakehead_slice::slice* part_slice_4 = bad;
+                std::tuple<Int, Int, Int> part_slice_bounds_4 =
+                        part_slice_4->_snk_bounds(py::len(part_sliced_4));
+                        SNK_KEEP(part_slice_bounds_4); SNK_CHECK(97);
+                list<Int> part_sliced_result_2 =
+                        part_sliced_4.slice(std::get<0>(part_slice_bounds_4),
+                        std::get<1>(part_slice_bounds_4), std::get<2>(part_slice_bounds_4));
+                        SNK_KEEP(part_slice_bounds_4); SNK_DROP(part_slice_bounds_4, part_sliced_4);
                         SNK_CHECK(97);
-                snakehead::print(snk_h_part_sliced_result_97_21);  SNK_CHECK(97);
-                snakehead::list<snakehead::Int> snk_h_held_value98_22{1, 2, 3};
-                        SNK_KEEP(snk_h_held_value98_22);
-                snakehead::list<snakehead::Int> snk_h_part_sliced_98_15 = xs;
-                        SNK_KEEP(snk_h_part_sliced_98_15);
-                ::snk::snakehead_slice::slice* snk_h_part_slice_98_15 = bad;
-                std::tuple<snakehead::Int, snakehead::Int,
-                        snakehead::Int> snk_h_part_slice_bounds_98_15 =
-                        snk_h_part_slice_98_15->_snk_bounds(
-                        snakehead::len(snk_h_part_sliced_98_15));
-                        SNK_KEEP(snk_h_part_slice_bounds_98_15); SNK_CHECK(98);
-                if (std::get<2>(snk_h_part_slice_bounds_98_15) == 1) {
-                            SNK_KEEP(snk_h_part_slice_bounds_98_15);
-                    snk_h_part_sliced_98_15.set_slice(std::get<0>(snk_h_part_slice_bounds_98_15),
-                            std::get<1>(snk_h_part_slice_bounds_98_15), snk_h_held_value98_22);
-                            SNK_KEEP(snk_h_held_value98_22, snk_h_part_slice_bounds_98_15);
-                            SNK_CHECK(98);
-                } else {  SNK_KEEP(snk_h_part_slice_bounds_98_15);
-                    snk_h_part_sliced_98_15.set_slice(std::get<0>(snk_h_part_slice_bounds_98_15),
-                            std::get<1>(snk_h_part_slice_bounds_98_15),
-                            std::get<2>(snk_h_part_slice_bounds_98_15), snk_h_held_value98_22);
-                            SNK_KEEP(snk_h_held_value98_22, snk_h_part_slice_bounds_98_15);
-                            SNK_CHECK(98);
+                py::print(part_sliced_result_2);  SNK_CHECK(97);
+                list<Int> held_value98_22{1, 2, 3};  SNK_KEEP(held_value98_22);
+                list<Int> part_sliced_5 = xs;  SNK_KEEP(part_sliced_5);
+                ::snk::snakehead_slice::slice* part_slice_5 = bad;
+                std::tuple<Int, Int, Int> part_slice_bounds_5 =
+                        part_slice_5->_snk_bounds(py::len(part_sliced_5));
+                        SNK_KEEP(part_slice_bounds_5); SNK_CHECK(98);
+                if (std::get<2>(part_slice_bounds_5) == 1) {  SNK_KEEP(part_slice_bounds_5);
+                    part_sliced_5.set_slice(std::get<0>(part_slice_bounds_5),
+                            std::get<1>(part_slice_bounds_5), held_value98_22);
+                            SNK_KEEP(held_value98_22, part_slice_bounds_5); SNK_CHECK(98);
+                } else {  SNK_KEEP(part_slice_bounds_5);
+                    part_sliced_5.set_slice(std::get<0>(part_slice_bounds_5),
+                            std::get<1>(part_slice_bounds_5), std::get<2>(part_slice_bounds_5),
+                            held_value98_22);
+                            SNK_KEEP(held_value98_22, part_slice_bounds_5); SNK_CHECK(98);
                 }
-                        SNK_DROP(snk_h_held_value98_22, snk_h_part_slice_bounds_98_15);
-                        SNK_DROP(snk_h_part_sliced_98_15);
-            } SNK_EXCEPT(snakehead::ValueError, e) {
+                        SNK_DROP(held_value98_22, part_slice_bounds_5, part_sliced_5);
+            } SNK_EXCEPT(ValueError, e) {
                 // L100: print("ValueError", e)
-                snakehead::str tmp_7 = snakehead::exception_str(e);  SNK_CHECK(100);
-                snakehead::print("ValueError", tmp_7);  SNK_CHECK(100);
+                str tmp_7 = py::exception_str(e);  SNK_CHECK(100);
+                py::print("ValueError", tmp_7);  SNK_CHECK(100);
             } SNK_END_TRY
         }
     }
@@ -1064,17 +788,15 @@ void main()
     SNK_TRY {
         // L102: print(slice(1).indices(-1))
         ::snk::snakehead_slice::slice* slice_17 =
-                snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-                snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>());
-                SNK_KEEP(slice_17); SNK_CHECK_GC(102);
-        std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> indices_1 =
-                slice_17->indices(-1);  SNK_DROP(slice_17); SNK_CHECK(102);
-        snakehead::print(indices_1);  SNK_CHECK_GC(102);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+                py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, 1},
+                tuple_of<Optional<Int>>());  SNK_KEEP(slice_17); SNK_CHECK_GC(102);
+        std::tuple<Int, Int, Int> indices_1 = slice_17->indices(-1);
+                SNK_DROP(slice_17); SNK_CHECK(102);
+        py::print(indices_1);  SNK_CHECK_GC(102);
+    } SNK_EXCEPT(ValueError, e) {
         // L104: print("ValueError", e)
-        snakehead::str tmp_8 = snakehead::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(104);
-        snakehead::print("ValueError", tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(104);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(104);
+        py::print("ValueError", tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(104);
     } SNK_END_TRY
 }
 
@@ -1083,21 +805,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::slice_objects::main();  SNK_CHECK_GC(107);
+    slice_objects::main();  SNK_CHECK_GC(107);
 }
 
 // The module's initialisation (slice_objects.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -1107,21 +829,21 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::slice_objects::snk_h_init();  SNK_CHECK(1);
+    slice_objects::snk_h_init();  SNK_CHECK(1);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Row::trace_fields(snakehead::Tracer& t) const
+void Row::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->d);
+    py::trace(t, this->d);
 }
 
 SNK_CLASS_TABLES(Row, "Row", "__main__");
 
-void Text::trace_fields(snakehead::Tracer& t) const
+void Text::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->s);
+    py::trace(t, this->s);
 }
 
 SNK_CLASS_TABLES(Text, "Text", "__main__");

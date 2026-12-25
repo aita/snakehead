@@ -13,37 +13,42 @@ export module set_difference_sizes;
 
 import snakehead;
 
+namespace snk::set_difference_sizes {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list;
+
+}  // namespace snk::set_difference_sizes
+
 export namespace snk::set_difference_sizes {
 
-inline constexpr const char* snk_file_ = "set_difference_sizes.py";
-
 // L2: class K:
-struct K : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::Int h{};
+struct K : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    Int h{};
 
-    SNK_SMALL void init_(snakehead::Int x, snakehead::Int h);
+    SNK_SMALL void init_(Int x, Int h);
 
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     SNK_SMALL bool eq_(K* o);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(K* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(K* a, K* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
-inline snakehead::list<snakehead::Int> LOG = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> LOG = list<Int>::of_object(nullptr);
 
 // L21: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, LOG);
+    py::trace(tracer, LOG);
 }
 
 // set_difference_sizes.py's top, which the initialisation runs.

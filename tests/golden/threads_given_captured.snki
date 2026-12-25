@@ -9,4 +9,4 @@ class Holds: heap
 def matches(h: Holds | None) -> None: may raise RecursionError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
 def $start() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
-cpp-interface 3a0c95f2a389a4b95adaa25725b5b771
+cpp-interface e05108ec9fefb5417403a1bfbbf40df9

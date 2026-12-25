@@ -13,45 +13,50 @@ export module std_random;
 
 import snakehead;
 
+namespace snk::std_random {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::std_random
+
 export namespace snk::std_random {
 
-inline constexpr const char* snk_file_ = "std_random.py";
-
 // L7: class Card:
-struct Card : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Card : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int seed{};
+inline Int seed{};
 inline bool snk_h_set_seed{};
 inline double a{};
 
 // L12: def floats(xs: list[float]) -> str:
-snakehead::str floats(snakehead::list<double> xs);
+str floats(list<double> xs);
 
 // L16: def shared(seed: int) -> None:
-void shared(snakehead::Int seed);
+void shared(Int seed);
 
 // L43: def binomial(seed: int) -> None:
-void binomial(snakehead::Int seed);
+void binomial(Int seed);
 
 // L54: def own(seed: int) -> None:
-void own(snakehead::Int seed);
+void own(Int seed);
 
 // L72: def errors() -> None:
 void errors();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, seed);
+    py::trace(tracer, seed);
 }
 
 // std_random.py's top, which the initialisation runs.

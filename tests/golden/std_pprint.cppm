@@ -15,9 +15,13 @@ export module std_pprint;
 
 import snakehead;
 
-export namespace snk::std_pprint {
+namespace snk::std_pprint {
 
-inline constexpr const char* snk_file_ = "std_pprint.py";
+namespace py = snakehead;
+
+}  // namespace snk::std_pprint
+
+export namespace snk::std_pprint {
 
 // L8: def main() -> None:
 void main();

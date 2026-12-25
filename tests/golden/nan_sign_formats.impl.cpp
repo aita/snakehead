@@ -19,175 +19,153 @@ import math;
 
 namespace snk::nan_sign_formats {
 
+using py::list, py::str;
+
+constexpr const char* snk_file_ = "nan_sign_formats.py";
+
 // nan_sign_formats.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
     ::snk::math::snk_h_init();  SNK_CHECK(4);
-            SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) snk_u,
-                    (snakehead::str) snk_u_1, (snakehead::str) snk_u_2, (snakehead::str) snk_u_3,
-                    (snakehead::str) snk_u_4, (snakehead::str) snk_u_5, (snakehead::str) snk_u_6,
-                    (snakehead::str) snk_u_7, (snakehead::str) snk_u_8, (snakehead::str) snk_u_9,
-                    (snakehead::str) snk_u_10, (snakehead::str) tmp_3, (snakehead::str) tmp_4,
-                    (snakehead::str) tmp_5, (snakehead::str) tmp_6, (snakehead::str) tmp_7,
-                    (snakehead::str) tmp_8, (snakehead::str) tmp_9, (snakehead::str) tmp_10,
-                    (snakehead::str) tmp_11, (snakehead::str) tmp_12, (snakehead::str) tmp_13,
-                    (snakehead::str) tmp_14, (snakehead::str) tmp_15, (snakehead::str) snk_u_11,
-                    (snakehead::str) snk_u_12, (snakehead::str) snk_u_13, (snakehead::str) snk_u_14,
-                    (snakehead::str) snk_u_15, (snakehead::str) snk_u_16, (snakehead::str) snk_u_17,
-                    (snakehead::str) snk_u_18, (snakehead::str) snk_u_19, (snakehead::str) snk_u_20,
-                    (snakehead::str) snk_u_21);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (str) snk_u, (str) snk_u_1, (str) snk_u_2,
+                    (str) snk_u_3, (str) snk_u_4, (str) snk_u_5, (str) snk_u_6, (str) snk_u_7,
+                    (str) snk_u_8, (str) snk_u_9, (str) snk_u_10, (str) tmp_3, (str) tmp_4,
+                    (str) tmp_5, (str) tmp_6, (str) tmp_7, (str) tmp_8, (str) tmp_9, (str) tmp_10,
+                    (str) tmp_11, (str) tmp_12, (str) tmp_13, (str) tmp_14, (str) tmp_15,
+                    (str) snk_u_11, (str) snk_u_12, (str) snk_u_13, (str) snk_u_14, (str) snk_u_15,
+                    (str) snk_u_16, (str) snk_u_17, (str) snk_u_18, (str) snk_u_19, (str) snk_u_20,
+                    (str) snk_u_21);
     // L6: inf = float("inf")
 
-    double tmp_1 = snakehead::parse_float("inf");  SNK_CHECK_GC(6);
-    ::snk::nan_sign_formats::inf = tmp_1;  SNK_CHECK(6);
-    ::snk::nan_sign_formats::neg = ::snk::nan_sign_formats::inf - ::snk::nan_sign_formats::inf;
+    double tmp_1 = py::parse_float("inf");  SNK_CHECK_GC(6);
+    nan_sign_formats::inf = tmp_1;  SNK_CHECK(6);
+    nan_sign_formats::neg = nan_sign_formats::inf - nan_sign_formats::inf;
     // L8: pos = float("nan")
-    double tmp_2 = snakehead::parse_float("nan");  SNK_CHECK_GC(8);
-    ::snk::nan_sign_formats::pos = tmp_2;  SNK_CHECK(8);
-    ::snk::nan_sign_formats::neg2 = snakehead::math::copysign(::snk::nan_sign_formats::pos, -1.0);
-            SNK_GC();
+    double tmp_2 = py::parse_float("nan");  SNK_CHECK_GC(8);
+    nan_sign_formats::pos = tmp_2;  SNK_CHECK(8);
+    nan_sign_formats::neg2 = py::math::copysign(nan_sign_formats::pos, -1.0);  SNK_GC();
 
     {
-        auto&& snk_held_1 = snakehead::list<double>{::snk::nan_sign_formats::neg,
-                ::snk::nan_sign_formats::pos, ::snk::nan_sign_formats::neg2,
-                -::snk::nan_sign_formats::inf};  SNK_KEEP(snk_held_1);
+        auto&& held = list<double>{nan_sign_formats::neg, nan_sign_formats::pos,
+                nan_sign_formats::neg2, -nan_sign_formats::inf};  SNK_KEEP(held);
 
-        for (double x_item_1 : snk_held_1) {  SNK_GC();
-            ::snk::nan_sign_formats::x = x_item_1;  SNK_POLL(11);
+        for (double x_item_1 : held) {  SNK_GC();
+            nan_sign_formats::x = x_item_1;  SNK_POLL(11);
 
 
-            ::snk::nan_sign_formats::snk_h_set_x = true;
+            nan_sign_formats::snk_h_set_x = true;
             // L12: print(f"{x:.2f}", f"{x:.0f}", f"{x:.30f}", f"{x:f}", f"{x:.3F}")
-            double x_1 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u = snakehead::format(snakehead::fixed(x_1, 2));  SNK_KEEP(snk_u);
-            double x_2 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_1 = snakehead::format(snakehead::fixed(x_2, 0));
-                    SNK_KEEP(snk_u_1);
-            double x_3 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_2 = snakehead::format(snakehead::fixed(x_3, 30));
-                    SNK_KEEP(snk_u_2);
-            double x_4 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_3 = snakehead::format(snakehead::format_float(x_4, "f"));
-                    SNK_KEEP(snk_u_3);
-            double x_5 = ::snk::nan_sign_formats::x;
-            snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3,
-                    snakehead::format(snakehead::format_float(x_5, ".3F")));
+            double x_1 = nan_sign_formats::x;
+            str snk_u = py::format(py::fixed(x_1, 2));  SNK_KEEP(snk_u);
+            double x_2 = nan_sign_formats::x;
+            str snk_u_1 = py::format(py::fixed(x_2, 0));  SNK_KEEP(snk_u_1);
+            double x_3 = nan_sign_formats::x;
+            str snk_u_2 = py::format(py::fixed(x_3, 30));  SNK_KEEP(snk_u_2);
+            double x_4 = nan_sign_formats::x;
+            str snk_u_3 = py::format(py::format_float(x_4, "f"));  SNK_KEEP(snk_u_3);
+            double x_5 = nan_sign_formats::x;
+            py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, py::format(py::format_float(x_5, ".3F")));
                     SNK_KEEP(snk_u, snk_u_1, snk_u_2, snk_u_3);
                     SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3); SNK_CHECK(12);
             // L13: print(f"{x:.2e}", f"{x:e}", f"{x:.2g}", f"{x:g}", f"{x:%}", f"{x:.1%}", f"{x}",
             //         f"{x!r}")
-            double x_6 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_4 = snakehead::format(snakehead::format_float(x_6, ".2e"));
-                    SNK_KEEP(snk_u_4);
-            double x_7 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_5 = snakehead::format(snakehead::format_float(x_7, "e"));
-                    SNK_KEEP(snk_u_5);
-            double x_8 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_6 = snakehead::format(snakehead::format_float(x_8, ".2g"));
-                    SNK_KEEP(snk_u_6);
-            double x_9 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_7 = snakehead::format(snakehead::format_float(x_9, "g"));
-                    SNK_KEEP(snk_u_7);
-            double x_10 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_8 = snakehead::format(snakehead::format_float(x_10, "%"));
-                    SNK_KEEP(snk_u_8);
-            double x_11 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_9 = snakehead::format(snakehead::format_float(x_11, ".1%"));
-                    SNK_KEEP(snk_u_9);
-            double x_12 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_10 = snakehead::format(x_12);  SNK_KEEP(snk_u_10);
-            double x_13 = ::snk::nan_sign_formats::x;
-            snakehead::print(snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9, snk_u_10,
-                    snakehead::format(x_13));
+            double x_6 = nan_sign_formats::x;
+            str snk_u_4 = py::format(py::format_float(x_6, ".2e"));  SNK_KEEP(snk_u_4);
+            double x_7 = nan_sign_formats::x;
+            str snk_u_5 = py::format(py::format_float(x_7, "e"));  SNK_KEEP(snk_u_5);
+            double x_8 = nan_sign_formats::x;
+            str snk_u_6 = py::format(py::format_float(x_8, ".2g"));  SNK_KEEP(snk_u_6);
+            double x_9 = nan_sign_formats::x;
+            str snk_u_7 = py::format(py::format_float(x_9, "g"));  SNK_KEEP(snk_u_7);
+            double x_10 = nan_sign_formats::x;
+            str snk_u_8 = py::format(py::format_float(x_10, "%"));  SNK_KEEP(snk_u_8);
+            double x_11 = nan_sign_formats::x;
+            str snk_u_9 = py::format(py::format_float(x_11, ".1%"));  SNK_KEEP(snk_u_9);
+            double x_12 = nan_sign_formats::x;
+            str snk_u_10 = py::format(x_12);  SNK_KEEP(snk_u_10);
+            double x_13 = nan_sign_formats::x;
+            py::print(snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9, snk_u_10,
+                    py::format(x_13));
                     SNK_KEEP(snk_u_10, snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9);
                     SNK_DROP(snk_u_10, snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9);
                     SNK_CHECK(13);
             // L14: print(f"{x:10.2f}|{x:<10.2f}|{x:^10.2f}|{x:+.2f}|{x:
             //         .2f}|{x:z.2f}|{x:+z.2f}|{x:010.2f}")
-            double x_14 = ::snk::nan_sign_formats::x;
-            snakehead::str tmp_3 = snakehead::format_float(x_14, "10.2f");  SNK_KEEP(tmp_3);
-            double x_15 = ::snk::nan_sign_formats::x;
-            snakehead::str tmp_4 = snakehead::format_float(x_15, "<10.2f");  SNK_KEEP(tmp_4);
-            double x_16 = ::snk::nan_sign_formats::x;
-            snakehead::str tmp_5 = snakehead::format_float(x_16, "^10.2f");  SNK_KEEP(tmp_5);
-            double x_17 = ::snk::nan_sign_formats::x;
-            snakehead::str tmp_6 = snakehead::format_float(x_17, "+.2f");  SNK_KEEP(tmp_6);
-            double x_18 = ::snk::nan_sign_formats::x;
-            snakehead::str tmp_7 = snakehead::format_float(x_18, " .2f");  SNK_KEEP(tmp_7);
-            double x_19 = ::snk::nan_sign_formats::x;
-            snakehead::str tmp_8 = snakehead::format_float(x_19, "z.2f");  SNK_KEEP(tmp_8);
-            double x_20 = ::snk::nan_sign_formats::x;
-            snakehead::str tmp_9 = snakehead::format_float(x_20, "+z.2f");  SNK_KEEP(tmp_9);
-            double x_21 = ::snk::nan_sign_formats::x;
-            snakehead::print(snakehead::format(tmp_3, "|", tmp_4, "|", tmp_5, "|", tmp_6, "|",
-                    tmp_7, "|", tmp_8, "|", tmp_9, "|", snakehead::format_float(x_21, "010.2f")));
+            double x_14 = nan_sign_formats::x;
+            str tmp_3 = py::format_float(x_14, "10.2f");  SNK_KEEP(tmp_3);
+            double x_15 = nan_sign_formats::x;
+            str tmp_4 = py::format_float(x_15, "<10.2f");  SNK_KEEP(tmp_4);
+            double x_16 = nan_sign_formats::x;
+            str tmp_5 = py::format_float(x_16, "^10.2f");  SNK_KEEP(tmp_5);
+            double x_17 = nan_sign_formats::x;
+            str tmp_6 = py::format_float(x_17, "+.2f");  SNK_KEEP(tmp_6);
+            double x_18 = nan_sign_formats::x;
+            str tmp_7 = py::format_float(x_18, " .2f");  SNK_KEEP(tmp_7);
+            double x_19 = nan_sign_formats::x;
+            str tmp_8 = py::format_float(x_19, "z.2f");  SNK_KEEP(tmp_8);
+            double x_20 = nan_sign_formats::x;
+            str tmp_9 = py::format_float(x_20, "+z.2f");  SNK_KEEP(tmp_9);
+            double x_21 = nan_sign_formats::x;
+            py::print(py::format(tmp_3, "|", tmp_4, "|", tmp_5, "|", tmp_6, "|", tmp_7, "|", tmp_8,
+                    "|", tmp_9, "|", py::format_float(x_21, "010.2f")));
                     SNK_KEEP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9);
                     SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(14);
             // L15: print(f"{x:+f}|{x: f}|{x:+e}|{x:+g}|{x:+10.1%}|{x:z}|{x:+}")
-            double x_22 = ::snk::nan_sign_formats::x;
-            snakehead::str tmp_10 = snakehead::format_float(x_22, "+f");  SNK_KEEP(tmp_10);
-            double x_23 = ::snk::nan_sign_formats::x;
-            snakehead::str tmp_11 = snakehead::format_float(x_23, " f");  SNK_KEEP(tmp_11);
-            double x_24 = ::snk::nan_sign_formats::x;
-            snakehead::str tmp_12 = snakehead::format_float(x_24, "+e");  SNK_KEEP(tmp_12);
-            double x_25 = ::snk::nan_sign_formats::x;
-            snakehead::str tmp_13 = snakehead::format_float(x_25, "+g");  SNK_KEEP(tmp_13);
-            double x_26 = ::snk::nan_sign_formats::x;
-            snakehead::str tmp_14 = snakehead::format_float(x_26, "+10.1%");  SNK_KEEP(tmp_14);
-            double x_27 = ::snk::nan_sign_formats::x;
-            snakehead::str tmp_15 = snakehead::format_float(x_27, "z");  SNK_KEEP(tmp_15);
-            double x_28 = ::snk::nan_sign_formats::x;
-            snakehead::print(snakehead::format(tmp_10, "|", tmp_11, "|", tmp_12, "|", tmp_13, "|",
-                    tmp_14, "|", tmp_15, "|", snakehead::format_float(x_28, "+")));
+            double x_22 = nan_sign_formats::x;
+            str tmp_10 = py::format_float(x_22, "+f");  SNK_KEEP(tmp_10);
+            double x_23 = nan_sign_formats::x;
+            str tmp_11 = py::format_float(x_23, " f");  SNK_KEEP(tmp_11);
+            double x_24 = nan_sign_formats::x;
+            str tmp_12 = py::format_float(x_24, "+e");  SNK_KEEP(tmp_12);
+            double x_25 = nan_sign_formats::x;
+            str tmp_13 = py::format_float(x_25, "+g");  SNK_KEEP(tmp_13);
+            double x_26 = nan_sign_formats::x;
+            str tmp_14 = py::format_float(x_26, "+10.1%");  SNK_KEEP(tmp_14);
+            double x_27 = nan_sign_formats::x;
+            str tmp_15 = py::format_float(x_27, "z");  SNK_KEEP(tmp_15);
+            double x_28 = nan_sign_formats::x;
+            py::print(py::format(tmp_10, "|", tmp_11, "|", tmp_12, "|", tmp_13, "|", tmp_14, "|",
+                    tmp_15, "|", py::format_float(x_28, "+")));
                     SNK_KEEP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
                     SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15); SNK_CHECK(15);
             // L16: print("%.2f" % x, "%f" % x, "%.0f" % x, "%e" % x, "%g" % x, "%10.2f" % x,
             //         "%+.2f" % x, "% .2f" % x)
-            double x_29 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_11 = snakehead::format(snakehead::fixed(x_29, 2));
-                    SNK_KEEP(snk_u_11);
-            double x_30 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_12 = snakehead::format(snakehead::format_float(x_30, "f"));
-                    SNK_KEEP(snk_u_12);
-            double x_31 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_13 = snakehead::format(snakehead::fixed(x_31, 0));
-                    SNK_KEEP(snk_u_13);
-            double x_32 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_14 = snakehead::format(snakehead::format_float(x_32, "e"));
-                    SNK_KEEP(snk_u_14);
-            double x_33 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_15 = snakehead::format(snakehead::format_float(x_33, "g"));
-                    SNK_KEEP(snk_u_15);
-            double x_34 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_16 = snakehead::format(snakehead::format_float(x_34, "10.2f"));
-                    SNK_KEEP(snk_u_16);
-            double x_35 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_17 = snakehead::format(snakehead::format_float(x_35, "+.2f"));
-                    SNK_KEEP(snk_u_17);
-            double x_36 = ::snk::nan_sign_formats::x;
-            snakehead::print(snk_u_11, snk_u_12, snk_u_13, snk_u_14, snk_u_15, snk_u_16, snk_u_17,
-                    snakehead::format(snakehead::format_float(x_36, " .2f")));
+            double x_29 = nan_sign_formats::x;
+            str snk_u_11 = py::format(py::fixed(x_29, 2));  SNK_KEEP(snk_u_11);
+            double x_30 = nan_sign_formats::x;
+            str snk_u_12 = py::format(py::format_float(x_30, "f"));  SNK_KEEP(snk_u_12);
+            double x_31 = nan_sign_formats::x;
+            str snk_u_13 = py::format(py::fixed(x_31, 0));  SNK_KEEP(snk_u_13);
+            double x_32 = nan_sign_formats::x;
+            str snk_u_14 = py::format(py::format_float(x_32, "e"));  SNK_KEEP(snk_u_14);
+            double x_33 = nan_sign_formats::x;
+            str snk_u_15 = py::format(py::format_float(x_33, "g"));  SNK_KEEP(snk_u_15);
+            double x_34 = nan_sign_formats::x;
+            str snk_u_16 = py::format(py::format_float(x_34, "10.2f"));  SNK_KEEP(snk_u_16);
+            double x_35 = nan_sign_formats::x;
+            str snk_u_17 = py::format(py::format_float(x_35, "+.2f"));  SNK_KEEP(snk_u_17);
+            double x_36 = nan_sign_formats::x;
+            py::print(snk_u_11, snk_u_12, snk_u_13, snk_u_14, snk_u_15, snk_u_16, snk_u_17,
+                    py::format(py::format_float(x_36, " .2f")));
                     SNK_KEEP(snk_u_11, snk_u_12, snk_u_13, snk_u_14, snk_u_15, snk_u_16, snk_u_17);
                     SNK_DROP(snk_u_11, snk_u_12, snk_u_13, snk_u_14, snk_u_15, snk_u_16, snk_u_17);
                     SNK_CHECK(16);
             // L17: print(format(x, ".3f"), format(x, ""), str(x), repr(x), round(x, 2), str(x) +
             //         "!")
-            double x_37 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_18 = snakehead::format(snakehead::fixed(x_37, 3));
-                    SNK_KEEP(snk_u_18);
-            double x_38 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_19 = snakehead::format(x_38);  SNK_KEEP(snk_u_19);
-            double x_39 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_20 = snakehead::to_str(x_39);  SNK_KEEP(snk_u_20);
-            double x_40 = ::snk::nan_sign_formats::x;
-            snakehead::str snk_u_21 = snakehead::to_str(x_40);  SNK_KEEP(snk_u_21);
-            double x_41 = ::snk::nan_sign_formats::x;
-            double tmp_16 = snakehead::round_float_digits(x_41, 2);  SNK_CHECK(17);
-            double x_42 = ::snk::nan_sign_formats::x;
-            snakehead::print(snk_u_18, snk_u_19, snk_u_20, snk_u_21, tmp_16,
-                    snakehead::format(x_42, "!"));
+            double x_37 = nan_sign_formats::x;
+            str snk_u_18 = py::format(py::fixed(x_37, 3));  SNK_KEEP(snk_u_18);
+            double x_38 = nan_sign_formats::x;
+            str snk_u_19 = py::format(x_38);  SNK_KEEP(snk_u_19);
+            double x_39 = nan_sign_formats::x;
+            str snk_u_20 = py::to_str(x_39);  SNK_KEEP(snk_u_20);
+            double x_40 = nan_sign_formats::x;
+            str snk_u_21 = py::to_str(x_40);  SNK_KEEP(snk_u_21);
+            double x_41 = nan_sign_formats::x;
+            double tmp_16 = py::round_float_digits(x_41, 2);  SNK_CHECK(17);
+            double x_42 = nan_sign_formats::x;
+            py::print(snk_u_18, snk_u_19, snk_u_20, snk_u_21, tmp_16, py::format(x_42, "!"));
                     SNK_KEEP(snk_u_18, snk_u_19, snk_u_20, snk_u_21);
                     SNK_DROP(snk_u_18, snk_u_19, snk_u_20, snk_u_21);
         }
@@ -198,14 +176,14 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -215,7 +193,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::nan_sign_formats::snk_h_init();  SNK_CHECK(4);
+    nan_sign_formats::snk_h_init();  SNK_CHECK(4);
 }
 
 }  // namespace snk::nan_sign_formats

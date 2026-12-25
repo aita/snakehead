@@ -1,29 +1,29 @@
 snakehead-sourcemap 1
 file reflect_method_values.cppm reflect_method_values.py
 0 34 main()
-20 4 class Counter:
+25 4 class Counter:
 file reflect_method_values.impl.cpp reflect_method_values.py
 0 34 main()
-18 5 def __init__(self) -> None:
-20 6 self.n = 0
-24 8 def bump(self, k: int) -> int:
-26 9 self.n += k
-27 10 return self.n
-31 12 def name(self) -> str:
-33 13 return "counter"
-37 16 def run(c: Counter, ops: list[str]) -> None:
-45 17 for op in ops:
-49 18 f = reflect.method(c, op, int, int)
-76 19 print(op, f(2))
-f 38 78 16 run
-81 22 def main() -> None:
-85 23 c = Counter()
-90 24 run(c, ["bump", "bump"])
-92 25 try:
-93 26 run(c, ["name"])
-l 93 95
-97 28 print(e)
-l 96 99
-102 29 handlers: dict[str, reflect.Method0[str]] = {"n": reflect.method(c, "name", str)}
-131 30 print(handlers["n"]())
-f 82 134 22 main
+22 5 def __init__(self) -> None:
+24 6 self.n = 0
+28 8 def bump(self, k: int) -> int:
+30 9 self.n += k
+31 10 return self.n
+35 12 def name(self) -> str:
+37 13 return "counter"
+41 16 def run(c: Counter, ops: list[str]) -> None:
+47 17 for op in ops:
+50 18 f = reflect.method(c, op, int, int)
+73 19 print(op, f(2))
+f 42 75 16 run
+78 22 def main() -> None:
+82 23 c = Counter()
+85 24 run(c, ["bump", "bump"])
+86 25 try:
+87 26 run(c, ["name"])
+l 87 88
+90 28 print(e)
+l 89 92
+95 29 handlers: dict[str, reflect.Method0[str]] = {"n": reflect.method(c, "name", str)}
+120 30 print(handlers["n"]())
+f 79 123 22 main

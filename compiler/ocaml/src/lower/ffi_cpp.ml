@@ -103,7 +103,7 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
   let sig_text = Printf.sprintf "%s(%s) -> %s" f.name (String.concat ", " (List.map D.c_name f.args)) (D.c_name f.ret) in
   C.DFunc {
     comment = [ Printf.sprintf "%s.lib.%s (%s): %s" m.mname f.name (if looked_up then "looked up" else "linked") sig_text ];
-    ret; name = F.wrapper_cpp m f; params = List.mapi param f.args; qual = " noexcept"; inits = []; fsrc = None; prefix = "";
+    ret; name = F.wrapper_cpp m f; params = List.mapi param f.args; qual = " noexcept"; inits = []; fields = []; fsrc = None; prefix = "";
     body = (if calls_back then [ C.s (C.ExprS (C.Call (id "snakehead::ffi::before_call", []))) ] else [])
            @ missing @ checks @ chars @ kept
            @ (if not result_record then []
@@ -252,7 +252,7 @@ let callbacks cname ~cpp_name : C.decl list =
            @ [ "}" ]) in
       [ C.DBlank;
         C.DFunc { comment = [ Printf.sprintf "%s.lib.%s, called from C: %s" m.mname f.name (D.declare_as ~cpp:false (D.plain (D.Fn (f.ret, f.args))) f.name) ];
-                  ret = (if record then "void" else D.cpp_name f.ret); name = thunk; params; qual = " noexcept"; inits = []; fsrc = None; prefix = "";
+                  ret = (if record then "void" else D.cpp_name f.ret); name = thunk; params; qual = " noexcept"; inits = []; fields = []; fsrc = None; prefix = "";
                   body = (if returns then [ C.s (C.Decl (D.cpp_name f.ret, "result", C.Eq (id error))) ] else [])
                          @ [ C.s (C.ExprS (C.Call (id "snakehead::ffi::callback", [ id (Cnames.c_string d.pyname); id body ]))) ]
                          @ (if returns then [ C.s (C.Return (Some (id "result"))) ] else []) };

@@ -21,73 +21,77 @@ export module threads_long_list;
 import snakehead;
 import threading;
 
+namespace snk::threads_long_list {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list;
+
+}  // namespace snk::threads_long_list
+
 export namespace snk::threads_long_list {
 
-inline constexpr const char* snk_file_ = "threads_long_list.py";
-
 // L9: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::member<Node> other{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    py::member<Node> other{};
 
     // L10: def __init__(self, n: int, other: "Node | None") -> None:
-    SNK_SMALL void init_(snakehead::Int n, Node* other);
+    SNK_SMALL void init_(Int n, Node* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int SIZE{};
-inline snakehead::list<Node*> MIDDLE = snakehead::list<Node*>::of_object(nullptr);
-inline snakehead::list<snakehead::list<Node*>> OWN =
-        snakehead::list<snakehead::list<Node*>>::of_object(nullptr);
-inline snakehead::list<snakehead::list<std::pair<snakehead::Int, Node*>>> PAIRS =
-        snakehead::list<snakehead::list<std::pair<snakehead::Int, Node*>>>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> TOTAL = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline Int SIZE{};
+inline list<Node*> MIDDLE = list<Node*>::of_object(nullptr);
+inline list<list<Node*>> OWN = list<list<Node*>>::of_object(nullptr);
+inline list<list<std::pair<Int, Node*>>> PAIRS =
+        list<list<std::pair<Int, Node*>>>::of_object(nullptr);
+inline list<Int> TOTAL = list<Int>::of_object(nullptr);
 inline ::snk::threading::Lock* LOCK{};
 
 // L23: def fresh(n: int) -> Node:
-SNK_SMALL Node* fresh(snakehead::Int n);
+SNK_SMALL Node* fresh(Int n);
 
 // L27: def whole(x: Node) -> int:
-SNK_SMALL snakehead::Int whole(Node* x);
+SNK_SMALL Int whole(Node* x);
 
 // L33: def churn(k: int) -> Node:
-Node* churn(snakehead::Int k);
+Node* churn(Int k);
 
 // L40: def moves(k: int) -> None:
 // One list, every thread: each takes elements out of it, holds them for a while and puts them back.
-void moves(snakehead::Int k);
+void moves(Int k);
 
 // L88: lambda p:
 struct lambda_closure_0 {
-    snakehead::Int operator()(std::pair<snakehead::Int, Node*> p);
+    Int operator()(std::pair<Int, Node*> p);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L62: def slices(k: int) -> None:
 // A list that the others can reach and this thread changes.
-void slices(snakehead::Int k);
+void slices(Int k);
 
 // L106: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, MIDDLE);
-    snakehead::trace(snk_h_tracer, OWN);
-    snakehead::trace(snk_h_tracer, PAIRS);
-    snakehead::trace(snk_h_tracer, TOTAL);
-    snakehead::trace(snk_h_tracer, LOCK);
+    py::trace(tracer, MIDDLE);
+    py::trace(tracer, OWN);
+    py::trace(tracer, PAIRS);
+    py::trace(tracer, TOTAL);
+    py::trace(tracer, LOCK);
 }
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, SIZE);
+    py::trace(tracer, SIZE);
 }
 
 // threads_long_list.py's top, which the initialisation runs.

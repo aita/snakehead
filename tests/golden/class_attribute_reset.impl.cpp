@@ -19,10 +19,15 @@ import snakehead;
 
 namespace snk::class_attribute_reset {
 
+using py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "class_attribute_reset.py";
+
 // L5: def __init__(self, k: int) -> None:
-SNK_SMALL void N::init_(snakehead::Int k)
+SNK_SMALL void N::init_(Int k)
 {
-    this->k = snakehead::stored<snakehead::Int>(this, k);
+    this->k = py::stored<Int>(this, k);
 }
 
 // L14: def show() -> None:
@@ -30,26 +35,25 @@ SNK_SMALL void show()
 {
     SNK_DEF("show", 14, void);
 
-    snakehead::print("show");
+    py::print("show");
 }
 
 // L18: def a() -> int:
-SNK_SMALL snakehead::Int a()
+SNK_SMALL Int a()
 {
-    SNK_DEF_LEAF("a", 18, snakehead::Int);
+    SNK_DEF_LEAF("a", 18, Int);
 
-    if (::snk::class_attribute_reset::snk_h_class_CZd_lim.index() != 1) {
+    if (class_attribute_reset::snk_h_class_CZd_lim != none) {
         // L20: C.lim += 1
-        SNK_REQUIRE(snakehead::holds_member<0>(::snk::class_attribute_reset::snk_h_class_CZd_lim,
-                nullptr, "int", "int|NoneType"), 20);
-        ::snk::class_attribute_reset::snk_h_class_CZd_lim =
-                snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                *std::get_if<0>(&::snk::class_attribute_reset::snk_h_class_CZd_lim) + 1});
+        SNK_REQUIRE(py::holds_member<0>(class_attribute_reset::snk_h_class_CZd_lim, nullptr, "int",
+                "int|NoneType"), 20);
+        class_attribute_reset::snk_h_class_CZd_lim =
+                py::stored_global<Optional<Int>>(
+                Optional<Int>{py::some, *class_attribute_reset::snk_h_class_CZd_lim + 1});
         // L21: return C.lim
-        SNK_REQUIRE(snakehead::holds_member<0>(::snk::class_attribute_reset::snk_h_class_CZd_lim,
-                nullptr, "int", "int|NoneType"), 21);
-        return *std::get_if<0>(&::snk::class_attribute_reset::snk_h_class_CZd_lim);
+        SNK_REQUIRE(py::holds_member<0>(class_attribute_reset::snk_h_class_CZd_lim, nullptr, "int",
+                "int|NoneType"), 21);
+        return *class_attribute_reset::snk_h_class_CZd_lim;
     }
     return 0;
 }
@@ -59,11 +63,10 @@ SNK_SMALL void b()
 {
     SNK_DEF("b", 25, void);
 
-    ::snk::class_attribute_reset::snk_h_class_CZd_cur =
-            snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 2));
-    if (::snk::class_attribute_reset::snk_h_class_CZd_cur != nullptr) {
-        ::snk::class_attribute_reset::show();  SNK_CHECK(28);
-        ::snk::class_attribute_reset::snk_h_class_CZd_cur = snakehead::stored_global<N*>(nullptr);
+    class_attribute_reset::snk_h_class_CZd_cur = py::stored_global<N*>(py::init(py::make<N>(), 2));
+    if (class_attribute_reset::snk_h_class_CZd_cur != none) {
+        class_attribute_reset::show();  SNK_CHECK(28);
+        class_attribute_reset::snk_h_class_CZd_cur = py::stored_global<N*>(nullptr);
     }
 }
 
@@ -72,45 +75,43 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::class_attribute_reset::snk_h_class_CZd_cur = snakehead::stored_global<N*>(nullptr);
-    ::snk::class_attribute_reset::snk_h_class_CZd_lim =
-            snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+    class_attribute_reset::snk_h_class_CZd_cur = py::stored_global<N*>(nullptr);
+    class_attribute_reset::snk_h_class_CZd_lim =
+            py::stored_global<Optional<Int>>(Optional<Int>{py::some, 3});
 
     // L32: print(a(), a())
-    snakehead::Int a_1 = ::snk::class_attribute_reset::a();  SNK_CHECK(32);
-    snakehead::Int a_2 = ::snk::class_attribute_reset::a();  SNK_CHECK(32);
-    snakehead::print(a_1, a_2);  SNK_CHECK_GC(32);
-    ::snk::class_attribute_reset::b();  SNK_CHECK(33);
-    snakehead::print(::snk::class_attribute_reset::snk_h_class_CZd_cur == nullptr,
-            ::snk::class_attribute_reset::union_text_(
-            ::snk::class_attribute_reset::snk_h_class_CZd_lim));  SNK_CHECK_GC(34);
-    ::snk::class_attribute_reset::snk_h_class_CZd_cur =
-            snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 4));
-    if (::snk::class_attribute_reset::snk_h_class_CZd_cur != nullptr) {
-        snakehead::print(::snk::class_attribute_reset::snk_h_class_CZd_cur->k);  SNK_CHECK_GC(37);
-        ::snk::class_attribute_reset::snk_h_class_CZd_cur = snakehead::stored_global<N*>(nullptr);
+    Int a_1 = class_attribute_reset::a();  SNK_CHECK(32);
+    Int a_2 = class_attribute_reset::a();  SNK_CHECK(32);
+    py::print(a_1, a_2);  SNK_CHECK_GC(32);
+    class_attribute_reset::b();  SNK_CHECK(33);
+    py::print(class_attribute_reset::snk_h_class_CZd_cur == none,
+            class_attribute_reset::union_text_(class_attribute_reset::snk_h_class_CZd_lim));
+            SNK_CHECK_GC(34);
+    class_attribute_reset::snk_h_class_CZd_cur = py::stored_global<N*>(py::init(py::make<N>(), 4));
+    if (class_attribute_reset::snk_h_class_CZd_cur != none) {
+        py::print(class_attribute_reset::snk_h_class_CZd_cur->k);  SNK_CHECK_GC(37);
+        class_attribute_reset::snk_h_class_CZd_cur = py::stored_global<N*>(nullptr);
     }
-    snakehead::print(::snk::class_attribute_reset::snk_h_class_CZd_cur == nullptr);  SNK_GC();
+    py::print(class_attribute_reset::snk_h_class_CZd_cur == none);  SNK_GC();
 }
 
 // The module's initialisation (class_attribute_reset.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -119,23 +120,22 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::class_attribute_reset::snk_h_init();  SNK_CHECK(10);
+    class_attribute_reset::snk_h_init();  SNK_CHECK(10);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void N::trace_fields(snakehead::Tracer& t) const
+void N::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->k);
+    py::trace(t, this->k);
 }
 
 SNK_CLASS_TABLES(N, "N", "__main__");
 
-void C::trace_fields(snakehead::Tracer&) const {}
+void C::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
-const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
-        snakehead::type_id("__main__", "C"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<C>};
+const py::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
+const py::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
+        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>};
 
 }  // namespace snk::class_attribute_reset

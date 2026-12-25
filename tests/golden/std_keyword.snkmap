@@ -7,15 +7,15 @@ file keyword.impl.cpp ../../stdlib/keyword.py
 37 72 return s in _SOFT
 41 16 kwlist: list[str] = [
 86 54 softkwlist: list[str] = [
-90 61 _KEYWORDS: Final = frozenset(kwlist)
-95 62 _SOFT: Final = frozenset(softkwlist)
-103 16 kwlist: list[str] = [
+89 61 _KEYWORDS: Final = frozenset(kwlist)
+92 62 _SOFT: Final = frozenset(softkwlist)
+98 16 kwlist: list[str] = [
 file std_keyword.cppm std_keyword.py
 file std_keyword.impl.cpp std_keyword.py
-18 2 import keyword
-26 4 print(keyword.kwlist)
-27 5 print(keyword.softkwlist)
-28 6 for word in ["if", "If", "match", "_", "print", "None", "", "yield"]:
-46 7 print(word, keyword.iskeyword(word), keyword.issoftkeyword(word))
-f 19 54 1 <module>
-58 2 import keyword
+22 2 import keyword
+29 4 print(keyword.kwlist)
+30 5 print(keyword.softkwlist)
+31 6 for word in ["if", "If", "match", "_", "print", "None", "", "yield"]:
+49 7 print(word, keyword.iskeyword(word), keyword.issoftkeyword(word))
+f 23 57 1 <module>
+61 2 import keyword

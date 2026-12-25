@@ -21,113 +21,113 @@ import snakehead;
 
 namespace snk::decorators_paramspec_state {
 
+using py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "decorators_paramspec_state.py";
+
 // L122: def __init__(self, side: int) -> None:
-void Shape::init_(snakehead::Int side)
+void Shape::init_(Int side)
 {
-    this->side = snakehead::stored<snakehead::Int>(this, side);
+    this->side = py::stored<Int>(this, side);
 }
 
 // L125: @count def area(self) -> int:
-snakehead::Int Shape::_decorated_decorators_paramspec_state_5_Shape_area()
+Int Shape::_decorated_decorators_paramspec_state_5_Shape_area()
 {
-    return side * side;
+    return this->side * this->side;
 }
 
 // L125: count def area(self) -> int:
-snakehead::Int Shape::area()
+Int Shape::area()
 {
-    SNK_DEF("wrapper", 125, snakehead::Int);
+    SNK_DEF("wrapper", 125, Int);
 
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_areaZd_n += 1;
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_areaZd_n =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_areaZd_n);
-    snakehead::print("area", "call",
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_areaZd_n);  SNK_CHECK(17);
+    decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_areaZd_n += 1;
+    decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_areaZd_n =
+            py::stored_global<Int>(decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_areaZd_n);
+    py::print("area", "call", decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_areaZd_n);
+            SNK_CHECK(17);
     return _decorated_decorators_paramspec_state_5_Shape_area();
 }
 
 // L129: @property @once def label(self) -> str:
-snakehead::str Shape::_decorated_decorators_paramspec_state_5_Shape_label()
+str Shape::_decorated_decorators_paramspec_state_5_Shape_label()
 {
-    SNK_DEF("label", 129, snakehead::str);  SNK_ROOTS(this, (snakehead::str) value_1);
+    SNK_DEF("label", 129, str);  SNK_ROOTS(this, (str) value_1);
 
     // L132: return f"side {self.side}"
-    snakehead::str value_1 = snakehead::format("side ", side);
-            SNK_KEEP(value_1); SNK_CHECK_GC(132);
+    str value_1 = py::format("side ", this->side);  SNK_KEEP(value_1); SNK_CHECK_GC(132);
     return value_1;
 }
 
 // L130: once def label(self) -> str:
-snakehead::str Shape::label()
+str Shape::label()
 {
-    SNK_DEF("wrapper", 130, snakehead::str);
-    SNK_ROOTS(this, (snakehead::str) _decorated_decorators_paramspec_state_5_Shape_label_1);
+    SNK_DEF("wrapper", 130, str);
+    SNK_ROOTS(this, (str) _decorated_decorators_paramspec_state_5_Shape_label_1);
 
-    if (::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last.index() == 1) {
+    if (decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last == none) {
         // L40: last = f(*args, **kwargs)
-        snakehead::str _decorated_decorators_paramspec_state_5_Shape_label_1 =
+        str _decorated_decorators_paramspec_state_5_Shape_label_1 =
                 _decorated_decorators_paramspec_state_5_Shape_label();
                 SNK_KEEP(_decorated_decorators_paramspec_state_5_Shape_label_1); SNK_CHECK_GC(40);
-        ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last =
-                snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                _decorated_decorators_paramspec_state_5_Shape_label_1});
+        decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last =
+                py::stored_global<Optional<str>>(
+                Optional<str>{py::some, _decorated_decorators_paramspec_state_5_Shape_label_1});
                 SNK_DROP(_decorated_decorators_paramspec_state_5_Shape_label_1);
     }
     // L41: return last
-    SNK_REQUIRE(snakehead::holds_member<0>(
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last, nullptr,
-            "str", "str|NoneType"), 41);
-    return *std::get_if<0>(
-            &::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last);
+    SNK_REQUIRE(py::holds_member<0>(
+            decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last, nullptr, "str",
+            "str|NoneType"), 41);
+    return *decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last;
 }
 
 // L134: @twice_at_most def scale(self, k: int) -> int:
-snakehead::Int Shape::_decorated_decorators_paramspec_state_5_Shape_scale(snakehead::Int k)
+Int Shape::_decorated_decorators_paramspec_state_5_Shape_scale(Int k)
 {
-    side *= k;
-    return side;
+    this->side *= k;
+    return this->side;
 }
 
 // L134: twice_at_most def scale(self, k: int) -> int:
-snakehead::Int Shape::scale(snakehead::Int k)
+Int Shape::scale(Int k)
 {
-    SNK_DEF("wrapper", 134, snakehead::Int);
+    SNK_DEF("wrapper", 134, Int);
 
-    if (::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_scaleZd_left == 0) {
+    if (decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_scaleZd_left == 0) {
         return -1;
     }
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_scaleZd_left -= 1;
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_scaleZd_left =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_scaleZd_left);
+    decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_scaleZd_left -= 1;
+    decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_scaleZd_left =
+            py::stored_global<Int>(
+            decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_scaleZd_left);
     return _decorated_decorators_paramspec_state_5_Shape_scale(k);
 }
 
 // L141: @count def area(self) -> int:
-snakehead::Int Cube::_decorated_decorators_paramspec_state_4_Cube_area()
+Int Cube::_decorated_decorators_paramspec_state_4_Cube_area()
 {
-    SNK_DEF("area", 141, snakehead::Int);
+    SNK_DEF("area", 141, Int);
 
     // L143: return 6 * super().area()
-    snakehead::Int area_1 = Shape::area();  SNK_CHECK(143);
+    Int area_1 = Shape::area();  SNK_CHECK(143);
     return 6 * area_1;
 }
 
 // L141: count def area(self) -> int:
-snakehead::Int Cube::area()
+Int Cube::area()
 {
-    SNK_DEF("wrapper", 141, snakehead::Int);
+    SNK_DEF("wrapper", 141, Int);
 
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_CubeZd_areaZd_n += 1;
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_CubeZd_areaZd_n =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_CubeZd_areaZd_n);
-    snakehead::print("area", "call",
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_CubeZd_areaZd_n);  SNK_CHECK(17);
+    decorators_paramspec_state::snk_u_Zudecorated_CubeZd_areaZd_n += 1;
+    decorators_paramspec_state::snk_u_Zudecorated_CubeZd_areaZd_n =
+            py::stored_global<Int>(decorators_paramspec_state::snk_u_Zudecorated_CubeZd_areaZd_n);
+    py::print("area", "call", decorators_paramspec_state::snk_u_Zudecorated_CubeZd_areaZd_n);
+            SNK_CHECK(17);
     // L18: return f(*args, **kwargs)
-    snakehead::Int _decorated_decorators_paramspec_state_4_Cube_area_1 =
+    Int _decorated_decorators_paramspec_state_4_Cube_area_1 =
             _decorated_decorators_paramspec_state_4_Cube_area();  SNK_CHECK(18);
     return _decorated_decorators_paramspec_state_4_Cube_area_1;
 }
@@ -137,9 +137,9 @@ snakehead::Int Cube::area()
 namespace snk::decorators_paramspec_state {
 
 // L74: @count def add(x: int, y: int = 2, *, n: int = 0) -> int:
-SNK_SMALL snakehead::Int _decorated_add(snakehead::Int x, snakehead::Int y, snakehead::Int n)
+SNK_SMALL Int _decorated_add(Int x, Int y, Int n)
 {
-    return snakehead::own::add<1>(x + y, n);
+    return py::own::add<1>(x + y, n);
 }
 
 }  // namespace snk::decorators_paramspec_state
@@ -147,17 +147,15 @@ SNK_SMALL snakehead::Int _decorated_add(snakehead::Int x, snakehead::Int y, snak
 namespace snk::decorators_paramspec_state {
 
 // L74: count def add(x: int, y: int = 2, *, n: int = 0) -> int:
-SNK_SMALL snakehead::Int add(snakehead::Int x, snakehead::Int y, snakehead::Int n)
+SNK_SMALL Int add(Int x, Int y, Int n)
 {
-    SNK_DEF("wrapper", 74, snakehead::Int);
+    SNK_DEF("wrapper", 74, Int);
 
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_addZd_n += 1;
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_addZd_n =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_addZd_n);
-    snakehead::print("add", "call", ::snk::decorators_paramspec_state::snk_u_Zudecorated_addZd_n);
-            SNK_CHECK(17);
-    return ::snk::decorators_paramspec_state::_decorated_add(x, y, n);
+    decorators_paramspec_state::snk_u_Zudecorated_addZd_n += 1;
+    decorators_paramspec_state::snk_u_Zudecorated_addZd_n =
+            py::stored_global<Int>(decorators_paramspec_state::snk_u_Zudecorated_addZd_n);
+    py::print("add", "call", decorators_paramspec_state::snk_u_Zudecorated_addZd_n);  SNK_CHECK(17);
+    return decorators_paramspec_state::_decorated_add(x, y, n);
 }
 
 }  // namespace snk::decorators_paramspec_state
@@ -165,27 +163,26 @@ SNK_SMALL snakehead::Int add(snakehead::Int x, snakehead::Int y, snakehead::Int 
 namespace snk::decorators_paramspec_state {
 
 // L79: @register @count def shout(s: str) -> str:
-SNK_SMALL snakehead::str _decorated_shout(snakehead::str s)
+SNK_SMALL str _decorated_shout(str s)
 {
-    SNK_DEF("shout", 79, snakehead::str);  SNK_ROOTS(s);
+    SNK_DEF("shout", 79, str);  SNK_ROOTS(s);
 
     return s.upper();
 }
 
 // L80: count def shout(s: str) -> str:
-SNK_SMALL snakehead::str snk_u_Zudecorated_shoutZd_2(snakehead::str s)
+SNK_SMALL str snk_u_Zudecorated_shoutZd_2(str s)
 {
-    SNK_DEF("wrapper", 80, snakehead::str);
+    SNK_DEF("wrapper", 80, str);
 
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_shoutZd_n += 1;
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_shoutZd_n =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_shoutZd_n);  SNK_ROOTS(s);
-    snakehead::print("shout", "call",
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_shoutZd_n);  SNK_CHECK_GC(17);
+    decorators_paramspec_state::snk_u_Zudecorated_shoutZd_n += 1;
+    decorators_paramspec_state::snk_u_Zudecorated_shoutZd_n =
+            py::stored_global<Int>(decorators_paramspec_state::snk_u_Zudecorated_shoutZd_n);
+            SNK_ROOTS(s);
+    py::print("shout", "call", decorators_paramspec_state::snk_u_Zudecorated_shoutZd_n);
+            SNK_CHECK_GC(17);
     // L18: return f(*args, **kwargs)
-    snakehead::str _decorated_shout_1 = ::snk::decorators_paramspec_state::_decorated_shout(s);
-            SNK_CHECK(18);
+    str _decorated_shout_1 = decorators_paramspec_state::_decorated_shout(s);  SNK_CHECK(18);
     return _decorated_shout_1;
 }
 
@@ -194,13 +191,12 @@ SNK_SMALL snakehead::str snk_u_Zudecorated_shoutZd_2(snakehead::str s)
 namespace snk::decorators_paramspec_state {
 
 // L79: register @count def shout(s: str) -> str:
-SNK_SMALL snakehead::str shout(snakehead::str s)
+SNK_SMALL str shout(str s)
 {
-    SNK_DEF("wrapper", 79, snakehead::str);  SNK_ROOTS((snakehead::str) _decorated_shout_2_1);
+    SNK_DEF("wrapper", 79, str);  SNK_ROOTS((str) _decorated_shout_2_1);
 
     // L29: return f(*args, **kwargs)
-    snakehead::str _decorated_shout_2_1 =
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_shoutZd_2(s);
+    str _decorated_shout_2_1 = decorators_paramspec_state::snk_u_Zudecorated_shoutZd_2(s);
             SNK_KEEP(_decorated_shout_2_1); SNK_CHECK_GC(29);
     return _decorated_shout_2_1;
 }
@@ -210,11 +206,11 @@ SNK_SMALL snakehead::str shout(snakehead::str s)
 namespace snk::decorators_paramspec_state {
 
 // L85: @once def compute(k: int) -> int:
-SNK_SMALL snakehead::Int _decorated_compute(snakehead::Int k)
+SNK_SMALL Int _decorated_compute(Int k)
 {
-    SNK_DEF("compute", 85, snakehead::Int);
+    SNK_DEF("compute", 85, Int);
 
-    snakehead::print("computing", k);  SNK_CHECK(87);
+    py::print("computing", k);  SNK_CHECK(87);
     return k * k;
 }
 
@@ -223,24 +219,21 @@ SNK_SMALL snakehead::Int _decorated_compute(snakehead::Int k)
 namespace snk::decorators_paramspec_state {
 
 // L85: once def compute(k: int) -> int:
-SNK_SMALL snakehead::Int compute(snakehead::Int k)
+SNK_SMALL Int compute(Int k)
 {
-    SNK_DEF("wrapper", 85, snakehead::Int);
+    SNK_DEF("wrapper", 85, Int);
 
-    if (::snk::decorators_paramspec_state::snk_u_Zudecorated_computeZd_last.index() == 1) {
+    if (decorators_paramspec_state::snk_u_Zudecorated_computeZd_last == none) {
         // L40: last = f(*args, **kwargs)
-        snakehead::Int _decorated_compute_1 =
-                ::snk::decorators_paramspec_state::_decorated_compute(k);  SNK_CHECK(40);
-        ::snk::decorators_paramspec_state::snk_u_Zudecorated_computeZd_last =
-                snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                _decorated_compute_1});
+        Int _decorated_compute_1 = decorators_paramspec_state::_decorated_compute(k);
+                SNK_CHECK(40);
+        decorators_paramspec_state::snk_u_Zudecorated_computeZd_last =
+                py::stored_global<Optional<Int>>(Optional<Int>{py::some, _decorated_compute_1});
     }
     // L41: return last
-    SNK_REQUIRE(snakehead::holds_member<0>(
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_computeZd_last, nullptr, "int",
-            "int|NoneType"), 41);
-    return *std::get_if<0>(&::snk::decorators_paramspec_state::snk_u_Zudecorated_computeZd_last);
+    SNK_REQUIRE(py::holds_member<0>(decorators_paramspec_state::snk_u_Zudecorated_computeZd_last,
+            nullptr, "int", "int|NoneType"), 41);
+    return *decorators_paramspec_state::snk_u_Zudecorated_computeZd_last;
 }
 
 }  // namespace snk::decorators_paramspec_state
@@ -257,14 +250,13 @@ SNK_SMALL double _decorated_half(double x)
 
 namespace snk::decorators_paramspec_state {
 
-snakehead::Int note_closure_1::operator()(double r)
+Int note_closure_1::operator()(double r)
 {
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_room -= 1;
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_room =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_room);
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_results.append(r);
-    return ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_room;
+    decorators_paramspec_state::snk_u_Zudecorated_halfZd_room -= 1;
+    decorators_paramspec_state::snk_u_Zudecorated_halfZd_room =
+            py::stored_global<Int>(decorators_paramspec_state::snk_u_Zudecorated_halfZd_room);
+    decorators_paramspec_state::snk_u_Zudecorated_halfZd_results.append(r);
+    return decorators_paramspec_state::snk_u_Zudecorated_halfZd_room;
 }
 
 // L91: history(2) def half(x: float) -> float:
@@ -272,19 +264,17 @@ double half(double x)
 {
     SNK_DEF("wrapper", 91, double);
 
-    snakehead::fn<snakehead::Int(double)> note = note_closure_1{};
+    fn<Int(double)> note = note_closure_1{};
 
-    double r = ::snk::decorators_paramspec_state::_decorated_half(x);
-            SNK_ROOTS(note, (snakehead::Int) left);
-    snakehead::Int left = note(r);  SNK_KEEP(left); SNK_DROP(note); SNK_GC();
-    snakehead::print(::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_first,
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_results.slice(
-            -::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_limit,
-            snakehead::int_constant<std::int64_t{9223372036854775807}>()), left);
+    double r = decorators_paramspec_state::_decorated_half(x);  SNK_ROOTS(note, (Int) left);
+    Int left = note(r);  SNK_KEEP(left); SNK_DROP(note); SNK_GC();
+    py::print(decorators_paramspec_state::snk_u_Zudecorated_halfZd_first,
+            decorators_paramspec_state::snk_u_Zudecorated_halfZd_results.slice(
+            -decorators_paramspec_state::snk_u_Zudecorated_halfZd_limit,
+            py::int_constant<std::int64_t{9223372036854775807}>()), left);
             SNK_KEEP(left); SNK_CHECK_GC(65);
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_first =
-            snakehead::stored_global<snakehead::str>(
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_label);
+    decorators_paramspec_state::snk_u_Zudecorated_halfZd_first =
+            py::stored_global<str>(decorators_paramspec_state::snk_u_Zudecorated_halfZd_label);
     return r;
 }
 
@@ -293,30 +283,29 @@ double half(double x)
 namespace snk::decorators_paramspec_state {
 
 // L96: @history(limit=1, label="names") @count def name(first: str, results: int) -> str:
-SNK_SMALL snakehead::str _decorated_name(snakehead::str first, snakehead::Int results)
+SNK_SMALL str _decorated_name(str first, Int results)
 {
-    SNK_DEF_LEAF("name", 96, snakehead::str);
+    SNK_DEF_LEAF("name", 96, str);
 
     // L99: return first * results
-    snakehead::str value_1 = first * results;  SNK_CHECK(99);
+    str value_1 = first * results;  SNK_CHECK(99);
     return value_1;
 }
 
 // L97: count def name(first: str, results: int) -> str:
-SNK_SMALL snakehead::str snk_u_Zudecorated_nameZd_2(snakehead::str first, snakehead::Int results)
+SNK_SMALL str snk_u_Zudecorated_nameZd_2(str first, Int results)
 {
-    SNK_DEF("wrapper", 97, snakehead::str);
+    SNK_DEF("wrapper", 97, str);
 
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_n += 1;
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_n =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_n);
+    decorators_paramspec_state::snk_u_Zudecorated_nameZd_n += 1;
+    decorators_paramspec_state::snk_u_Zudecorated_nameZd_n =
+            py::stored_global<Int>(decorators_paramspec_state::snk_u_Zudecorated_nameZd_n);
             SNK_ROOTS(first, results);
-    snakehead::print("name", "call", ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_n);
+    py::print("name", "call", decorators_paramspec_state::snk_u_Zudecorated_nameZd_n);
             SNK_CHECK_GC(17);
     // L18: return f(*args, **kwargs)
-    snakehead::str _decorated_name_1 =
-            ::snk::decorators_paramspec_state::_decorated_name(first, results);  SNK_CHECK(18);
+    str _decorated_name_1 = decorators_paramspec_state::_decorated_name(first, results);
+            SNK_CHECK(18);
     return _decorated_name_1;
 }
 
@@ -324,35 +313,32 @@ SNK_SMALL snakehead::str snk_u_Zudecorated_nameZd_2(snakehead::str first, snakeh
 
 namespace snk::decorators_paramspec_state {
 
-snakehead::Int note_closure_2::operator()(snakehead::str r)
+Int note_closure_2::operator()(str r)
 {
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_room -= 1;
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_room =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_room);
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_results.append(r);
-    return ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_room;
+    decorators_paramspec_state::snk_u_Zudecorated_nameZd_room -= 1;
+    decorators_paramspec_state::snk_u_Zudecorated_nameZd_room =
+            py::stored_global<Int>(decorators_paramspec_state::snk_u_Zudecorated_nameZd_room);
+    decorators_paramspec_state::snk_u_Zudecorated_nameZd_results.append(r);
+    return decorators_paramspec_state::snk_u_Zudecorated_nameZd_room;
 }
 
 // L96: history(limit=1, label="names") @count def name(first: str, results: int) -> str:
-snakehead::str name(snakehead::str first, snakehead::Int results)
+str name(str first, Int results)
 {
-    SNK_DEF("wrapper", 96, snakehead::str);
+    SNK_DEF("wrapper", 96, str);
 
-    snakehead::fn<snakehead::Int(snakehead::str)> note = note_closure_2{};
-            SNK_ROOTS(note, (snakehead::str) r, (snakehead::Int) left);
+    fn<Int(str)> note = note_closure_2{};  SNK_ROOTS(note, (str) r, (Int) left);
 
-    snakehead::str r = ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_2(first,
-            results);  SNK_KEEP(r); SNK_CHECK_GC(63);
-    snakehead::Int left = note(r);  SNK_KEEP(left, r); SNK_DROP(note); SNK_GC();
-    snakehead::print(::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_first,
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_results.slice(
-            -::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_limit,
-            snakehead::int_constant<std::int64_t{9223372036854775807}>()), left);
+    str r = decorators_paramspec_state::snk_u_Zudecorated_nameZd_2(first, results);
+            SNK_KEEP(r); SNK_CHECK_GC(63);
+    Int left = note(r);  SNK_KEEP(left, r); SNK_DROP(note); SNK_GC();
+    py::print(decorators_paramspec_state::snk_u_Zudecorated_nameZd_first,
+            decorators_paramspec_state::snk_u_Zudecorated_nameZd_results.slice(
+            -decorators_paramspec_state::snk_u_Zudecorated_nameZd_limit,
+            py::int_constant<std::int64_t{9223372036854775807}>()), left);
             SNK_KEEP(left); SNK_CHECK_GC(65);
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_first =
-            snakehead::stored_global<snakehead::str>(
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_label);
+    decorators_paramspec_state::snk_u_Zudecorated_nameZd_first =
+            py::stored_global<str>(decorators_paramspec_state::snk_u_Zudecorated_nameZd_label);
     return r;
 }
 
@@ -361,12 +347,12 @@ snakehead::str name(snakehead::str first, snakehead::Int results)
 namespace snk::decorators_paramspec_state {
 
 // L102: @count def nothing(n: int) -> None:
-void _decorated_nothing(snakehead::Int n)
+void _decorated_nothing(Int n)
 {
     SNK_DEF_RECURSIVE("nothing", 102, void);  SNK_ROOTS(n);
 
     if (n > 0) {
-        ::snk::decorators_paramspec_state::nothing(n - 1);  SNK_CHECK_GC(105);
+        decorators_paramspec_state::nothing(n - 1);  SNK_CHECK_GC(105);
     }
 }
 
@@ -375,42 +361,41 @@ void _decorated_nothing(snakehead::Int n)
 namespace snk::decorators_paramspec_state {
 
 // L102: count def nothing(n: int) -> None:
-void nothing(snakehead::Int n)
+void nothing(Int n)
 {
     SNK_DEF_RECURSIVE("wrapper", 102, void);
 
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_nothingZd_n += 1;
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_nothingZd_n =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_nothingZd_n);  SNK_ROOTS(n);
-    snakehead::print("nothing", "call",
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_nothingZd_n);  SNK_CHECK_GC(17);
-    ::snk::decorators_paramspec_state::_decorated_nothing(n);  SNK_CHECK(18);
+    decorators_paramspec_state::snk_u_Zudecorated_nothingZd_n += 1;
+    decorators_paramspec_state::snk_u_Zudecorated_nothingZd_n =
+            py::stored_global<Int>(decorators_paramspec_state::snk_u_Zudecorated_nothingZd_n);
+            SNK_ROOTS(n);
+    py::print("nothing", "call", decorators_paramspec_state::snk_u_Zudecorated_nothingZd_n);
+            SNK_CHECK_GC(17);
+    decorators_paramspec_state::_decorated_nothing(n);  SNK_CHECK(18);
 }
 
-snakehead::Int wrapper_closure_3::operator()(Shape* s, snakehead::Int k)
+Int wrapper_closure_3::operator()(Shape* s, Int k)
 {
-    SNK_DEF_RECURSIVE("wrapper", 111, snakehead::Int);
+    SNK_DEF_RECURSIVE("wrapper", 111, Int);
 
     if (left->value == 0) {
         return -1;
     }
-    left->value -= 1;  SNK_ROOTS((snakehead::Int) result_1);
+    left->value -= 1;  SNK_ROOTS((Int) result_1);
     // L116: return f(s, k)
-    snakehead::Int result_1 = f(s, k);  SNK_KEEP(result_1); SNK_CHECK_GC(116);
+    Int result_1 = f(s, k);  SNK_KEEP(result_1); SNK_CHECK_GC(116);
     return result_1;
 }
 
 // L108: def twice_at_most(f: Callable[["Shape", int], int]) -> Callable[["Shape", int], int]:
-snakehead::fn<snakehead::Int(Shape*, snakehead::Int)> twice_at_most(
-        snakehead::fn<snakehead::Int(Shape*, snakehead::Int)> f)
+fn<Int(Shape*, Int)> twice_at_most(fn<Int(Shape*, Int)> f)
 {
-    SNK_DEF("twice_at_most", 108, snakehead::fn<snakehead::Int(Shape*, snakehead::Int)>);
+    SNK_DEF("twice_at_most", 108, fn<Int(Shape*, Int)>);
 
-    snakehead::Cell<snakehead::Int>* left = snakehead::make<snakehead::Cell<snakehead::Int>>();
+    py::Cell<Int>* left = py::make<py::Cell<Int>>();
     left->value = 2;
 
-    snakehead::fn<snakehead::Int(Shape*, snakehead::Int)> wrapper = wrapper_closure_3{left, f};
+    fn<Int(Shape*, Int)> wrapper = wrapper_closure_3{left, f};
 
     return wrapper;
 }
@@ -419,66 +404,61 @@ snakehead::fn<snakehead::Int(Shape*, snakehead::Int)> twice_at_most(
 void main()
 {
     SNK_DEF("main", 146, void);
-    SNK_ROOTS((snakehead::str) shout_1, (snakehead::list<double>) snk_h_comp_151_10,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) name_1,
-            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::str) label_1);
+    SNK_ROOTS((str) shout_1, (list<double>) comp, (py::shadow::ErasedWide) held, (str) name_1,
+            (py::shadow::ErasedWide) held_2, (str) label_1);
 
-    snakehead::print(::snk::decorators_paramspec_state::order);  SNK_CHECK_GC(147);
+    py::print(decorators_paramspec_state::order);  SNK_CHECK_GC(147);
     // L148: print(add(1), add(1, y=5), add(x=2, n=10))
-    snakehead::Int add_1 = ::snk::decorators_paramspec_state::add(1, 2, 0);  SNK_CHECK(148);
-    snakehead::Int add_2 = ::snk::decorators_paramspec_state::add(1, 5, 0);  SNK_CHECK(148);
-    snakehead::Int add_3 = ::snk::decorators_paramspec_state::add(2, 2, 10);  SNK_CHECK(148);
-    snakehead::print(add_1, add_2, add_3);  SNK_CHECK_GC(148);
+    Int add_1 = decorators_paramspec_state::add(1, 2, 0);  SNK_CHECK(148);
+    Int add_2 = decorators_paramspec_state::add(1, 5, 0);  SNK_CHECK(148);
+    Int add_3 = decorators_paramspec_state::add(2, 2, 10);  SNK_CHECK(148);
+    py::print(add_1, add_2, add_3);  SNK_CHECK_GC(148);
     // L149: print(shout("a"), shout(s="b"))
-    snakehead::str shout_1 = ::snk::decorators_paramspec_state::shout("a");
-            SNK_KEEP(shout_1); SNK_CHECK(149);
-    snakehead::str shout_2 = ::snk::decorators_paramspec_state::shout("b");  SNK_CHECK(149);
-    snakehead::print(shout_1, shout_2);  SNK_KEEP(shout_1); SNK_DROP(shout_1); SNK_CHECK_GC(149);
+    str shout_1 = decorators_paramspec_state::shout("a");  SNK_KEEP(shout_1); SNK_CHECK(149);
+    str shout_2 = decorators_paramspec_state::shout("b");  SNK_CHECK(149);
+    py::print(shout_1, shout_2);  SNK_KEEP(shout_1); SNK_DROP(shout_1); SNK_CHECK_GC(149);
     // L150: print(compute(3), compute(4))
-    snakehead::Int compute_1 = ::snk::decorators_paramspec_state::compute(3);  SNK_CHECK(150);
-    snakehead::Int compute_2 = ::snk::decorators_paramspec_state::compute(4);  SNK_CHECK(150);
-    snakehead::print(compute_1, compute_2);  SNK_CHECK_GC(150);
+    Int compute_1 = decorators_paramspec_state::compute(3);  SNK_CHECK(150);
+    Int compute_2 = decorators_paramspec_state::compute(4);  SNK_CHECK(150);
+    py::print(compute_1, compute_2);  SNK_CHECK_GC(150);
     // L151: print([half(x) for x in (1.0, 2.0, 3.0)])
-    snakehead::list<double> snk_h_comp_151_10;  SNK_KEEP(snk_h_comp_151_10);
+    list<double> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_1 = snakehead::list<double>{1.0, 2.0, 3.0};  SNK_KEEP(snk_held_1);
-        for (double snk_h_v_x_151_10 : snk_held_1) {  SNK_GC_POLL(151);
+        auto&& held = list<double>{1.0, 2.0, 3.0};  SNK_KEEP(held);
+        for (double x : held) {  SNK_GC_POLL(151);
             // L151: [half(x) for x in (1.0, 2.0, 3.0)])
-            double half_1 = ::snk::decorators_paramspec_state::half(snk_h_v_x_151_10);
-                    SNK_CHECK(151);
-            snk_h_comp_151_10.append(half_1);
+            double half_1 = decorators_paramspec_state::half(x);  SNK_CHECK(151);
+            comp.append(half_1);
         }
     }
-    snakehead::print(snk_h_comp_151_10);
-            SNK_KEEP(snk_h_comp_151_10); SNK_DROP(snk_h_comp_151_10); SNK_GC();
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_GC();
     // L152: print(name("ab", 2), name(first="c", results=3))
-    snakehead::str name_1 = ::snk::decorators_paramspec_state::name("ab", 2);
-            SNK_KEEP(name_1); SNK_CHECK(152);
-    snakehead::str name_2 = ::snk::decorators_paramspec_state::name("c", 3);  SNK_CHECK(152);
-    snakehead::print(name_1, name_2);  SNK_KEEP(name_1); SNK_DROP(name_1); SNK_CHECK_GC(152);
-    ::snk::decorators_paramspec_state::nothing(2);  SNK_CHECK(153);
-    auto snk_held_2 = std::pair<Shape*, Cube*>{snakehead::init(snakehead::make<Shape>(), 2),
-            snakehead::init(snakehead::make<Cube>(), 3)};  SNK_KEEP(snk_held_2);
-    auto& [a, b] = snk_held_2;
+    str name_1 = decorators_paramspec_state::name("ab", 2);  SNK_KEEP(name_1); SNK_CHECK(152);
+    str name_2 = decorators_paramspec_state::name("c", 3);  SNK_CHECK(152);
+    py::print(name_1, name_2);  SNK_KEEP(name_1); SNK_DROP(name_1); SNK_CHECK_GC(152);
+    decorators_paramspec_state::nothing(2);  SNK_CHECK(153);
+    auto held_2 = std::pair<Shape*, Cube*>{py::init(py::make<Shape>(), 2),
+            py::init(py::make<Cube>(), 3)};  SNK_KEEP(held_2);
+    auto& [a, b] = held_2;
     // L155: print(a.area(), b.area(), a.area())
-    snakehead::Int area_1 = a->area();  SNK_CHECK(155);
-    snakehead::Int area_2 = b->area();  SNK_CHECK(155);
-    snakehead::Int area_3 = a->area();  SNK_CHECK(155);
-    snakehead::print(area_1, area_2, area_3);  SNK_CHECK_GC(155);
+    Int area_1 = a->area();  SNK_CHECK(155);
+    Int area_2 = b->area();  SNK_CHECK(155);
+    Int area_3 = a->area();  SNK_CHECK(155);
+    py::print(area_1, area_2, area_3);  SNK_CHECK_GC(155);
     // L157: print(a.label, b.label)
-    snakehead::str label_1 = a->label();  SNK_KEEP(label_1); SNK_CHECK(157);
-    snakehead::str label_2 = b->label();  SNK_CHECK(157);
-    snakehead::print(label_1, label_2);  SNK_KEEP(label_1); SNK_DROP(label_1); SNK_CHECK_GC(157);
+    str label_1 = a->label();  SNK_KEEP(label_1); SNK_CHECK(157);
+    str label_2 = b->label();  SNK_CHECK(157);
+    py::print(label_1, label_2);  SNK_KEEP(label_1); SNK_DROP(label_1); SNK_CHECK_GC(157);
     // L158: print(a.scale(2), b.scale(2), a.scale(2), a.side)
-    snakehead::Int scale_1 = a->scale(2);  SNK_CHECK(158);
-    snakehead::Int scale_2 = b->scale(2);  SNK_CHECK(158);
-    snakehead::Int scale_3 = a->scale(2);  SNK_CHECK(158);
-    snakehead::print(scale_1, scale_2, scale_3, a->side);  SNK_CHECK_GC(158);
+    Int scale_1 = a->scale(2);  SNK_CHECK(158);
+    Int scale_2 = b->scale(2);  SNK_CHECK(158);
+    Int scale_3 = a->scale(2);  SNK_CHECK(158);
+    py::print(scale_1, scale_2, scale_3, a->side);  SNK_CHECK_GC(158);
 }
 
-snakehead::Int lambda_closure_0::operator()(Shape* a0, snakehead::Int a1)
+Int lambda_closure_0::operator()(Shape* a0, Int a1)
 {
-    SNK_DEF("<lambda>", 134, snakehead::Int);
+    SNK_DEF("<lambda>", 134, Int);
 
     return a0->_decorated_decorators_paramspec_state_5_Shape_scale(a1);
 }
@@ -486,95 +466,84 @@ snakehead::Int lambda_closure_0::operator()(Shape* a0, snakehead::Int a1)
 // decorators_paramspec_state.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((snakehead::str) value_1, (snakehead::str) value_2);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) value_1, (str) value_2);
 
-    ::snk::decorators_paramspec_state::order =
-            snakehead::stored_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>());  SNK_GC();
+    decorators_paramspec_state::order = py::stored_global<list<str>>(list<str>());  SNK_GC();
 
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_addZd_n = 0;
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_shoutZd_n = 0;
+    decorators_paramspec_state::snk_u_Zudecorated_addZd_n = 0;
+    decorators_paramspec_state::snk_u_Zudecorated_shoutZd_n = 0;
 
-    ::snk::decorators_paramspec_state::order.append("shout");
+    decorators_paramspec_state::order.append("shout");
 
-    snakehead::print("registering", "shout");  SNK_GC();
+    py::print("registering", "shout");  SNK_GC();
 
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_computeZd_last =
-            snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    decorators_paramspec_state::snk_u_Zudecorated_computeZd_last =
+            py::stored_global<Optional<Int>>(Optional<Int>{py::nothing});
 
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_limit = 2;
+    decorators_paramspec_state::snk_u_Zudecorated_halfZd_limit = 2;
 
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_label =
-            snakehead::stored_global<snakehead::str>("h");
+    decorators_paramspec_state::snk_u_Zudecorated_halfZd_label = py::stored_global<str>("h");
 
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_results =
-            snakehead::stored_global<snakehead::list<double>>(snakehead::list<double>());  SNK_GC();
+    decorators_paramspec_state::snk_u_Zudecorated_halfZd_results =
+            py::stored_global<list<double>>(list<double>());  SNK_GC();
 
     // L91:
-    snakehead::str value_1 = snakehead::format(
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_label, ":",
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_limit);
+    str value_1 = py::format(decorators_paramspec_state::snk_u_Zudecorated_halfZd_label, ":",
+            decorators_paramspec_state::snk_u_Zudecorated_halfZd_limit);
             SNK_KEEP(value_1); SNK_CHECK_GC(91);
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_first =
-            snakehead::stored_global<snakehead::str>(value_1);  SNK_DROP(value_1);
+    decorators_paramspec_state::snk_u_Zudecorated_halfZd_first = py::stored_global<str>(value_1);
+            SNK_DROP(value_1);
 
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_room =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_limit * 2);
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_n = 0;
+    decorators_paramspec_state::snk_u_Zudecorated_halfZd_room =
+            py::stored_global<Int>(decorators_paramspec_state::snk_u_Zudecorated_halfZd_limit * 2);
+    decorators_paramspec_state::snk_u_Zudecorated_nameZd_n = 0;
 
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_limit = 1;
+    decorators_paramspec_state::snk_u_Zudecorated_nameZd_limit = 1;
 
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_label =
-            snakehead::stored_global<snakehead::str>("names");
+    decorators_paramspec_state::snk_u_Zudecorated_nameZd_label = py::stored_global<str>("names");
 
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_results =
-            snakehead::stored_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>());  SNK_GC();
+    decorators_paramspec_state::snk_u_Zudecorated_nameZd_results =
+            py::stored_global<list<str>>(list<str>());  SNK_GC();
 
     // L96:
-    snakehead::str value_2 = snakehead::format(
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_label, ":",
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_limit);
+    str value_2 = py::format(decorators_paramspec_state::snk_u_Zudecorated_nameZd_label, ":",
+            decorators_paramspec_state::snk_u_Zudecorated_nameZd_limit);
             SNK_KEEP(value_2); SNK_CHECK_GC(96);
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_first =
-            snakehead::stored_global<snakehead::str>(value_2);  SNK_DROP(value_2);
+    decorators_paramspec_state::snk_u_Zudecorated_nameZd_first = py::stored_global<str>(value_2);
+            SNK_DROP(value_2);
 
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_room =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::decorators_paramspec_state::snk_u_Zudecorated_nameZd_limit * 2);
+    decorators_paramspec_state::snk_u_Zudecorated_nameZd_room =
+            py::stored_global<Int>(decorators_paramspec_state::snk_u_Zudecorated_nameZd_limit * 2);
 
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_nothingZd_n = 0;
+    decorators_paramspec_state::snk_u_Zudecorated_nothingZd_n = 0;
 
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_areaZd_n = 0;
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_areaZd_n = 0;
+    decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last =
+            py::stored_global<Optional<str>>(Optional<str>{py::nothing});
 
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_scaleZd_left = 2;
-    ::snk::decorators_paramspec_state::snk_u_Zudecorated_CubeZd_areaZd_n = 0;
+    decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_scaleZd_left = 2;
+    decorators_paramspec_state::snk_u_Zudecorated_CubeZd_areaZd_n = 0;
 
-    ::snk::decorators_paramspec_state::main();  SNK_CHECK(161);
+    decorators_paramspec_state::main();  SNK_CHECK(161);
 }
 
 // The module's initialisation (decorators_paramspec_state.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -583,39 +552,39 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::decorators_paramspec_state::snk_h_init();  SNK_CHECK(5);
+    decorators_paramspec_state::snk_h_init();  SNK_CHECK(5);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Shape::trace_fields(snakehead::Tracer& t) const
+void Shape::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->side);
+    py::trace(t, this->side);
 }
 
 SNK_CLASS_TABLES(Shape, "Shape", "__main__");
 
-void Cube::trace_fields(snakehead::Tracer& t) const
+void Cube::trace_fields(py::Tracer& t) const
 {
     Shape::trace_fields(t);
 }
 
-const snakehead::GcType Cube::gc_type{sizeof(Cube), &snakehead::trace_object<Cube>,
-        Shape::gc_type.finalize, false, 0, &Cube::descriptor};
-const snakehead::Descriptor Cube::descriptor{"Cube", &Shape::descriptor, &Cube::gc_type, "__main__",
-        snakehead::type_id("__main__", "Cube"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Cube>, 1, snakehead::ancestors<Shape>};
+const py::GcType Cube::gc_type{sizeof(Cube), &py::trace_object<Cube>, Shape::gc_type.finalize,
+        false, 0, &Cube::descriptor};
+const py::Descriptor Cube::descriptor{"Cube", &Shape::descriptor, &Cube::gc_type, "__main__",
+        py::type_id("__main__", "Cube"), py::Kind::Class, 0, py::object_offset_of<Cube>, 1,
+        py::ancestors<Shape>};
 
-void note_closure_1::trace_fields(snakehead::Tracer&) const {}
+void note_closure_1::trace_fields(py::Tracer&) const {}
 
-void note_closure_2::trace_fields(snakehead::Tracer&) const {}
+void note_closure_2::trace_fields(py::Tracer&) const {}
 
-void wrapper_closure_3::trace_fields(snakehead::Tracer& t) const
+void wrapper_closure_3::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->f);
+    py::trace(t, this->left);
+    py::trace(t, this->f);
 }
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::decorators_paramspec_state

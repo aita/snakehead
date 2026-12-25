@@ -29,292 +29,206 @@ import subprocess;
 
 namespace snk::std_subprocess_failed {
 
+using py::Exception, py::OSError, py::Optional, py::ValueError, py::bytes, py::dict, py::list,
+        py::str;
+
+constexpr const char* snk_file_ = "std_subprocess_failed.py";
+
 // L10: def empty() -> None:
 void empty()
 {
     SNK_DEF("empty", 10, void);
-    SNK_ROOTS((std::variant<snakehead::bytes, snakehead::str>) check_output_1,
-            (snakehead::bytes) tmp_1,
-            (std::variant<snakehead::bytes, snakehead::str>) check_output_2, (snakehead::str) tmp_2,
-            (snakehead::shadow::ErasedWide) snk_held_28,
-            (std::variant<snakehead::bytes, std::monostate>) data,
-            (snakehead::shadow::ErasedWide) snk_held_29,
-            (std::variant<snakehead::str, std::monostate>) text, (snakehead::str) tmp_4,
-            (std::variant<snakehead::bytes, snakehead::str>) check_output_5,
-            (snakehead::bytes) tmp_5,
-            (std::variant<snakehead::bytes, snakehead::str>) check_output_6,
-            (snakehead::bytes) tmp_6,
-            (std::variant<snakehead::bytes, snakehead::str>) check_output_7,
-            (snakehead::str) tmp_7);
+    SNK_ROOTS((std::variant<bytes, str>) check_output_1, (bytes) tmp_1,
+            (std::variant<bytes, str>) check_output_2, (str) tmp_2, (py::shadow::ErasedWide) held,
+            (Optional<bytes>) data, (py::shadow::ErasedWide) held_2, (Optional<str>) text,
+            (str) tmp_4, (std::variant<bytes, str>) check_output_5, (bytes) tmp_5,
+            (std::variant<bytes, str>) check_output_6, (bytes) tmp_6,
+            (std::variant<bytes, str>) check_output_7, (str) tmp_7);
 
     // L11: print(subprocess.check_output(["cat"], input=None),
     //         repr(subprocess.check_output(["cat"], input=None, text=True)))
-    std::variant<snakehead::bytes, snakehead::str> check_output_1 =
+    std::variant<bytes, str> check_output_1 =
             ::snk::subprocess::check_output(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-            snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>{"cat"}}, -1,
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+            std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{std::in_place_index<1>,
+            list<str>{"cat"}}, -1,
+            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>},
-            std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-            std::in_place_index<2>},
-            std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-            std::in_place_index<2>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true, false,
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-            std::in_place_index<2>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true, false,
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>},
+            std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+            std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+            Optional<Int>{py::nothing}, true, false,
+            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+            std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
+            Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
+            Optional<list<Int>>{py::nothing},
             std::visit([](const auto& x) {
-             return std::variant<snakehead::bytes, snakehead::Int, snakehead::str, std::monostate>{
-            std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-            std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>}),
-            std::variant<double, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+             return std::variant<bytes, Int, str, std::monostate>{
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, Optional<bytes>{py::nothing}),
+            Optional<double>{py::nothing}, Optional<bool>{py::nothing}, Optional<str>{py::nothing},
+            Optional<str>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
+            Optional<Int>{py::nothing}, -1, -1, Optional<Int>{py::nothing});
             SNK_KEEP(check_output_1); SNK_CHECK_GC(11);
-    snakehead::bytes tmp_1 = snakehead::overload_member<0>(check_output_1, "check_output", "bytes",
-            "bytes|str");  SNK_KEEP(tmp_1, check_output_1); SNK_CHECK_GC(11);
-    std::variant<snakehead::bytes, snakehead::str> check_output_2 =
+    bytes tmp_1 = py::overload_member<0>(check_output_1, "check_output", "bytes", "bytes|str");
+            SNK_KEEP(tmp_1, check_output_1); SNK_CHECK_GC(11);
+    std::variant<bytes, str> check_output_2 =
             ::snk::subprocess::check_output(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-            snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>{"cat"}}, -1,
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+            std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{std::in_place_index<1>,
+            list<str>{"cat"}}, -1,
+            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>},
-            std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-            std::in_place_index<2>},
-            std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-            std::in_place_index<2>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true, false,
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-            std::in_place_index<2>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true, false,
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>},
+            std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+            std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+            Optional<Int>{py::nothing}, true, false,
+            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+            std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
+            Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
+            Optional<list<Int>>{py::nothing},
             std::visit([](const auto& x) {
-             return std::variant<snakehead::bytes, snakehead::Int, snakehead::str, std::monostate>{
-            std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}),
-            std::variant<double, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate>{std::in_place_index<0>, true},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-            SNK_KEEP(check_output_2); SNK_CHECK_GC(11);
-    snakehead::str tmp_2 = snakehead::overload_member<1>(check_output_2, "check_output", "str",
-            "bytes|str");  SNK_KEEP(tmp_2, check_output_2); SNK_CHECK_GC(11);
-    snakehead::print(tmp_1, snakehead::repr(tmp_2));  SNK_KEEP(tmp_1, tmp_2); SNK_CHECK_GC(11);
+             return std::variant<bytes, Int, str, std::monostate>{
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, Optional<str>{py::nothing}),
+            Optional<double>{py::nothing}, Optional<bool>{py::some, true},
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+            Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
+            Optional<Int>{py::nothing});  SNK_KEEP(check_output_2); SNK_CHECK_GC(11);
+    str tmp_2 = py::overload_member<1>(check_output_2, "check_output", "str", "bytes|str");
+            SNK_KEEP(tmp_2, check_output_2); SNK_CHECK_GC(11);
+    py::print(tmp_1, py::repr(tmp_2));  SNK_KEEP(tmp_1, tmp_2); SNK_CHECK_GC(11);
     {
-        auto&& snk_held_28 = snakehead::list<std::variant<snakehead::bytes, std::monostate>>{
-                std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>,
-                snakehead::bytes_literal<"y">()}};  SNK_KEEP(snk_held_28); SNK_GC();
-        for (std::variant<snakehead::bytes, std::monostate> data : snk_held_28) {
-                    SNK_KEEP(data); SNK_GC_POLL(12);
+        auto&& held = list<Optional<bytes>>{Optional<bytes>{py::nothing},
+                Optional<bytes>{py::some, py::bytes_literal<"y">()}};  SNK_KEEP(held); SNK_GC();
+        for (Optional<bytes> data : held) {  SNK_KEEP(data); SNK_GC_POLL(12);
             // L13: print(subprocess.check_output(["cat"], input=data))
-            std::variant<snakehead::bytes, snakehead::str> check_output_3 =
+            std::variant<bytes, str> check_output_3 =
                     ::snk::subprocess::check_output(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-                    snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>{"cat"}},
-                    -1,
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+                    std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{
+                    std::in_place_index<1>, list<str>{"cat"}}, -1,
+                    std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                     std::in_place_index<2>},
-                    std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                    std::in_place_index<2>},
-                    std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                    std::in_place_index<2>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true,
-                    false,
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-                    std::in_place_index<2>},
-                    std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-                    std::in_place_index<1>},
-                    std::variant<bool, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true,
-                    false,
-                    std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                    std::in_place_index<1>},
+                    std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+                    std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+                    Optional<Int>{py::nothing}, true, false,
+                    std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+                    std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
+                    Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
+                    Optional<list<Int>>{py::nothing},
                     std::visit([](const auto& x) {
-                     return std::variant<snakehead::bytes, snakehead::Int, snakehead::str,
-                    std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, data),
-                    std::variant<double, std::monostate>{std::in_place_index<1>},
-                    std::variant<bool, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                     return std::variant<bytes, Int, str, std::monostate>{
+                    std::in_place_type<std::decay_t<decltype(x)>>, x}; }, data),
+                    Optional<double>{py::nothing}, Optional<bool>{py::nothing},
+                    Optional<str>{py::nothing}, Optional<str>{py::nothing},
+                    Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
+                    Optional<Int>{py::nothing}, -1, -1, Optional<Int>{py::nothing});
                     SNK_KEEP(data); SNK_CHECK(13);
-            snakehead::bytes tmp_3 = snakehead::overload_member<0>(check_output_3, "check_output",
-                    "bytes", "bytes|str");  SNK_CHECK(13);
-            snakehead::print(tmp_3);
+            bytes tmp_3 = py::overload_member<0>(check_output_3, "check_output", "bytes",
+                    "bytes|str");  SNK_CHECK(13);
+            py::print(tmp_3);
         }
     }
     {
-        auto&& snk_held_29 = snakehead::list<std::variant<snakehead::str, std::monostate>>{
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "z"}};
-                SNK_KEEP(snk_held_29);
-        for (std::variant<snakehead::str, std::monostate> text : snk_held_29) {
-                    SNK_KEEP(text); SNK_GC_POLL(14);
+        auto&& held_2 = list<Optional<str>>{Optional<str>{py::nothing},
+                Optional<str>{py::some, "z"}};  SNK_KEEP(held_2);
+        for (Optional<str> text : held_2) {  SNK_KEEP(text); SNK_GC_POLL(14);
             // L15: print(repr(subprocess.check_output(["cat"], input=text, encoding="utf-8")))
-            std::variant<snakehead::bytes, snakehead::str> check_output_4 =
+            std::variant<bytes, str> check_output_4 =
                     ::snk::subprocess::check_output(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-                    snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>{"cat"}},
-                    -1,
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+                    std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{
+                    std::in_place_index<1>, list<str>{"cat"}}, -1,
+                    std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                     std::in_place_index<2>},
-                    std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                    std::in_place_index<2>},
-                    std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                    std::in_place_index<2>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true,
-                    false,
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-                    std::in_place_index<2>},
-                    std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-                    std::in_place_index<1>},
-                    std::variant<bool, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true,
-                    false,
-                    std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                    std::in_place_index<1>},
+                    std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+                    std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+                    Optional<Int>{py::nothing}, true, false,
+                    std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+                    std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
+                    Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
+                    Optional<list<Int>>{py::nothing},
                     std::visit([](const auto& x) {
-                     return std::variant<snakehead::bytes, snakehead::Int, snakehead::str,
-                    std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, text),
-                    std::variant<double, std::monostate>{std::in_place_index<1>},
-                    std::variant<bool, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "utf-8"},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                     return std::variant<bytes, Int, str, std::monostate>{
+                    std::in_place_type<std::decay_t<decltype(x)>>, x}; }, text),
+                    Optional<double>{py::nothing}, Optional<bool>{py::nothing},
+                    Optional<str>{py::some, "utf-8"}, Optional<str>{py::nothing},
+                    Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
+                    Optional<Int>{py::nothing}, -1, -1, Optional<Int>{py::nothing});
                     SNK_KEEP(text); SNK_CHECK(15);
-            snakehead::str tmp_4 = snakehead::overload_member<1>(check_output_4, "check_output",
-                    "str", "bytes|str");  SNK_KEEP(tmp_4); SNK_CHECK(15);
-            snakehead::print(snakehead::repr(tmp_4));
-                    SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK(15);
+            str tmp_4 = py::overload_member<1>(check_output_4, "check_output", "str", "bytes|str");
+                    SNK_KEEP(tmp_4); SNK_CHECK(15);
+            py::print(py::repr(tmp_4));  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK(15);
         }
     }
     // L16: print(subprocess.check_output(["cat"], stdin=subprocess.DEVNULL),
     //         subprocess.check_output(["cat"], input=b"x"))
-    std::variant<snakehead::bytes, snakehead::str> check_output_5 =
+    std::variant<bytes, str> check_output_5 =
             ::snk::subprocess::check_output(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-            snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>{"cat"}}, -1,
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+            std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{std::in_place_index<1>,
+            list<str>{"cat"}}, -1,
+            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>},
-            std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{std::in_place_index<1>,
+            std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
             ::snk::subprocess::DEVNULL},
-            std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-            std::in_place_index<2>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true, false,
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-            std::in_place_index<2>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true, false,
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::bytes, snakehead::Int, snakehead::str, std::monostate>{
-            std::in_place_index<1>, 0},
-            std::variant<double, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+            Optional<Int>{py::nothing}, true, false,
+            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+            std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
+            Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
+            Optional<list<Int>>{py::nothing},
+            std::variant<bytes, Int, str, std::monostate>{std::in_place_index<1>, 0},
+            Optional<double>{py::nothing}, Optional<bool>{py::nothing}, Optional<str>{py::nothing},
+            Optional<str>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
+            Optional<Int>{py::nothing}, -1, -1, Optional<Int>{py::nothing});
             SNK_KEEP(check_output_5); SNK_CHECK(16);
-    snakehead::bytes tmp_5 = snakehead::overload_member<0>(check_output_5, "check_output", "bytes",
-            "bytes|str");  SNK_KEEP(tmp_5, check_output_5); SNK_CHECK_GC(16);
-    std::variant<snakehead::bytes, snakehead::str> check_output_6 =
+    bytes tmp_5 = py::overload_member<0>(check_output_5, "check_output", "bytes", "bytes|str");
+            SNK_KEEP(tmp_5, check_output_5); SNK_CHECK_GC(16);
+    std::variant<bytes, str> check_output_6 =
             ::snk::subprocess::check_output(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-            snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>{"cat"}}, -1,
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+            std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{std::in_place_index<1>,
+            list<str>{"cat"}}, -1,
+            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>},
-            std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-            std::in_place_index<2>},
-            std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-            std::in_place_index<2>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true, false,
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-            std::in_place_index<2>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true, false,
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>},
+            std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+            std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+            Optional<Int>{py::nothing}, true, false,
+            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+            std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
+            Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
+            Optional<list<Int>>{py::nothing},
             std::visit([](const auto& x) {
-             return std::variant<snakehead::bytes, snakehead::Int, snakehead::str, std::monostate>{
+             return std::variant<bytes, Int, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-            std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>,
-            snakehead::bytes_literal<"x">()}),
-            std::variant<double, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-            SNK_KEEP(check_output_6); SNK_CHECK_GC(16);
-    snakehead::bytes tmp_6 = snakehead::overload_member<0>(check_output_6, "check_output", "bytes",
-            "bytes|str");  SNK_KEEP(tmp_6, check_output_6); SNK_CHECK_GC(16);
-    snakehead::print(tmp_5, tmp_6);  SNK_KEEP(tmp_5, tmp_6); SNK_GC();
+            Optional<bytes>{py::some, py::bytes_literal<"x">()}), Optional<double>{py::nothing},
+            Optional<bool>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
+            Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1,
+            -1, Optional<Int>{py::nothing});  SNK_KEEP(check_output_6); SNK_CHECK_GC(16);
+    bytes tmp_6 = py::overload_member<0>(check_output_6, "check_output", "bytes", "bytes|str");
+            SNK_KEEP(tmp_6, check_output_6); SNK_CHECK_GC(16);
+    py::print(tmp_5, tmp_6);  SNK_KEEP(tmp_5, tmp_6); SNK_GC();
     SNK_TRY {
         // L18: subprocess.check_output(["cat"], input=None, stdin=subprocess.DEVNULL)
-        std::variant<snakehead::bytes, snakehead::str> check_output_7 =
+        std::variant<bytes, str> check_output_7 =
                 ::snk::subprocess::check_output(
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-                snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>{"cat"}}, -1,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+                std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{
+                std::in_place_index<1>, list<str>{"cat"}}, -1,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                 std::in_place_index<2>},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<1>, ::snk::subprocess::DEVNULL},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true, false,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-                std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true,
-                false,
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
+                ::snk::subprocess::DEVNULL},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+                Optional<Int>{py::nothing}, true, false,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+                std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
+                Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
+                Optional<list<Int>>{py::nothing},
                 std::visit([](const auto& x) {
-                 return std::variant<snakehead::bytes, snakehead::Int, snakehead::str,
-                std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-                std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>}),
-                std::variant<double, std::monostate>{std::in_place_index<1>},
-                std::variant<bool, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                SNK_KEEP(check_output_7); SNK_CHECK_GC(18);
-        snakehead::overload_member<0>(check_output_7, "check_output", "bytes", "bytes|str");
+                 return std::variant<bytes, Int, str, std::monostate>{
+                std::in_place_type<std::decay_t<decltype(x)>>, x}; }, Optional<bytes>{py::nothing}),
+                Optional<double>{py::nothing}, Optional<bool>{py::nothing},
+                Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+                Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
+                Optional<Int>{py::nothing});  SNK_KEEP(check_output_7); SNK_CHECK_GC(18);
+        py::overload_member<0>(check_output_7, "check_output", "bytes", "bytes|str");
                 SNK_KEEP(check_output_7); SNK_DROP(check_output_7); SNK_CHECK_GC(18);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+    } SNK_EXCEPT(ValueError, e) {
         // L20: print(e)
-        snakehead::str tmp_7 = snakehead::exception_own_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(20);
-        snakehead::print(tmp_7);  SNK_KEEP(tmp_7); SNK_DROP(tmp_7); SNK_CHECK_GC(20);
+        str tmp_7 = py::exception_own_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(20);
+        py::print(tmp_7);  SNK_KEEP(tmp_7); SNK_DROP(tmp_7); SNK_CHECK_GC(20);
     } SNK_END_TRY
 }
 
@@ -325,195 +239,146 @@ void shown()
     SNK_ROOTS((::snk::subprocess::CalledProcessError*) calledprocesserror_1,
             (::snk::subprocess::CalledProcessError*) calledprocesserror_2,
             (::snk::subprocess::CalledProcessError*) calledprocesserror_3,
-            (snakehead::shadow::ErasedWide) snk_held_30, (::snk::subprocess::CalledProcessError*) e,
-            (snakehead::str) snk_h_print_arg0_25_8,
-            (std::variant<snakehead::bytes, snakehead::str, std::monostate>) snk_h_print_arg3_25_8,
-            (std::variant<snakehead::bytes, snakehead::str, std::monostate>) snk_h_print_arg4_25_8,
-            (snakehead::str) snk_h_print_text1_25_8,
+            (py::shadow::ErasedWide) held, (::snk::subprocess::CalledProcessError*) e,
+            (str) print_arg0, (std::variant<bytes, str, std::monostate>) print_arg3,
+            (std::variant<bytes, str, std::monostate>) print_arg4, (str) print_text1,
             (::snk::subprocess::TimeoutExpired*) timeoutexpired_1,
-            (::snk::subprocess::TimeoutExpired*) timeoutexpired_2,
-            (snakehead::shadow::ErasedWide) snk_held_31, (::snk::subprocess::TimeoutExpired*) t,
-            (snakehead::str) snk_h_print_arg0_27_8,
-            (std::variant<snakehead::bytes, snakehead::str, std::monostate>) snk_h_print_arg3_27_8,
-            (snakehead::str) snk_h_print_text1_27_8, (snakehead::str) tmp_1,
-            (snakehead::str) tmp_2);
+            (::snk::subprocess::TimeoutExpired*) timeoutexpired_2, (py::shadow::ErasedWide) held_2,
+            (::snk::subprocess::TimeoutExpired*) t, (str) print_arg0_2,
+            (std::variant<bytes, str, std::monostate>) print_arg3_2, (str) print_text1_2,
+            (str) tmp_1, (str) tmp_2);
 
     // L24: for e in [CalledProcessError(1, ["false"]), CalledProcessError(-9, "a b"),
     //         CalledProcessError(2, ["a"], output=b"out", stderr=b"err")]:
     //          print(repr(e), e, len(e.args), e.output, e.stderr)
     ::snk::subprocess::CalledProcessError* calledprocesserror_1 =
-            snakehead::init_rooted(snakehead::make<::snk::subprocess::CalledProcessError>(), 1,
-            std::variant<snakehead::list<snakehead::str>, snakehead::str>{std::in_place_index<0>,
-            snakehead::list<snakehead::str>{"false"}},
-            std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<2>},
-            std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<2>});
+            py::init_rooted(py::make<::snk::subprocess::CalledProcessError>(), 1,
+            std::variant<list<str>, str>{std::in_place_index<0>, list<str>{"false"}},
+            std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
+            std::variant<bytes, str, std::monostate>{std::in_place_index<2>});
             SNK_KEEP(calledprocesserror_1); SNK_GC();
     ::snk::subprocess::CalledProcessError* calledprocesserror_2 =
-            snakehead::init_rooted(snakehead::make<::snk::subprocess::CalledProcessError>(), -9,
-            std::variant<snakehead::list<snakehead::str>, snakehead::str>{std::in_place_index<1>,
-            "a b"},
-            std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<2>},
-            std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<2>});
+            py::init_rooted(py::make<::snk::subprocess::CalledProcessError>(), -9,
+            std::variant<list<str>, str>{std::in_place_index<1>, "a b"},
+            std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
+            std::variant<bytes, str, std::monostate>{std::in_place_index<2>});
             SNK_KEEP(calledprocesserror_2); SNK_GC();
     ::snk::subprocess::CalledProcessError* calledprocesserror_3 =
-            snakehead::init_rooted(snakehead::make<::snk::subprocess::CalledProcessError>(), 2,
-            std::variant<snakehead::list<snakehead::str>, snakehead::str>{std::in_place_index<0>,
-            snakehead::list<snakehead::str>{"a"}},
-            std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<0>,
-            snakehead::bytes_literal<"out">()},
-            std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<0>,
-            snakehead::bytes_literal<"err">()});  SNK_KEEP(calledprocesserror_3); SNK_GC();
+            py::init_rooted(py::make<::snk::subprocess::CalledProcessError>(), 2,
+            std::variant<list<str>, str>{std::in_place_index<0>, list<str>{"a"}},
+            std::variant<bytes, str, std::monostate>{std::in_place_index<0>,
+            py::bytes_literal<"out">()},
+            std::variant<bytes, str, std::monostate>{std::in_place_index<0>,
+            py::bytes_literal<"err">()});  SNK_KEEP(calledprocesserror_3); SNK_GC();
     {
-        auto&& snk_held_30 = snakehead::list<::snk::subprocess::CalledProcessError*>{
-                calledprocesserror_1, calledprocesserror_2, calledprocesserror_3};
-                SNK_KEEP(snk_held_30);
-        for (::snk::subprocess::CalledProcessError* e : snk_held_30) {
-                    SNK_KEEP(e); SNK_GC_POLL(24);
+        auto&& held = list<::snk::subprocess::CalledProcessError*>{calledprocesserror_1,
+                calledprocesserror_2, calledprocesserror_3};  SNK_KEEP(held);
+        for (::snk::subprocess::CalledProcessError* e : held) {  SNK_KEEP(e); SNK_GC_POLL(24);
             // L25: print(repr(e), e, len(e.args), e.output, e.stderr)
-            snakehead::str snk_h_print_arg0_25_8 = snakehead::exception_own_repr(e);
-                    SNK_KEEP(snk_h_print_arg0_25_8, e); SNK_CHECK(25);
-            std::int64_t snk_h_print_arg2_25_8 =
-                    snakehead::len(snakehead::exception_args(e)).value();  SNK_KEEP(e);
-            std::variant<snakehead::bytes, snakehead::str, std::monostate> snk_h_print_arg3_25_8 =
-                    e->output;  SNK_KEEP(snk_h_print_arg3_25_8);
-            std::variant<snakehead::bytes, snakehead::str, std::monostate> snk_h_print_arg4_25_8 =
-                    e->stderr_;  SNK_KEEP(snk_h_print_arg4_25_8);
-            snakehead::str snk_h_print_text1_25_8 = e->str_();
-                    SNK_KEEP(snk_h_print_text1_25_8); SNK_CHECK(25);
-            snakehead::print(snk_h_print_arg0_25_8, snk_h_print_text1_25_8, snk_h_print_arg2_25_8,
-                    ::snk::std_subprocess_failed::union_text_(snk_h_print_arg3_25_8),
-                    ::snk::std_subprocess_failed::union_text_(snk_h_print_arg4_25_8));
-                    SNK_KEEP(snk_h_print_arg0_25_8, snk_h_print_text1_25_8);
-                    SNK_DROP(snk_h_print_arg0_25_8, snk_h_print_arg3_25_8, snk_h_print_arg4_25_8);
-                    SNK_DROP(snk_h_print_text1_25_8); SNK_CHECK(25);
+            str print_arg0 = py::exception_own_repr(e);  SNK_KEEP(print_arg0, e); SNK_CHECK(25);
+            std::int64_t print_arg2 = py::len(py::exception_args(e)).value();  SNK_KEEP(e);
+            std::variant<bytes, str, std::monostate> print_arg3 = e->output;  SNK_KEEP(print_arg3);
+            std::variant<bytes, str, std::monostate> print_arg4 = e->stderr_;  SNK_KEEP(print_arg4);
+            str print_text1 = e->str_();  SNK_KEEP(print_text1); SNK_CHECK(25);
+            py::print(print_arg0, print_text1, print_arg2,
+                    std_subprocess_failed::union_text_(print_arg3),
+                    std_subprocess_failed::union_text_(print_arg4));
+                    SNK_KEEP(print_arg0, print_text1);
+                    SNK_DROP(print_arg0, print_arg3, print_arg4, print_text1); SNK_CHECK(25);
         }
     }
     // L26: for t in [TimeoutExpired(["sleep", "9"], 0.5), TimeoutExpired("sleep 9", 2)]:
     //          print(repr(t), t, len(t.args), t.output)
     ::snk::subprocess::TimeoutExpired* timeoutexpired_1 =
-            snakehead::init_rooted(snakehead::make<::snk::subprocess::TimeoutExpired>(),
-            std::variant<snakehead::list<snakehead::str>, snakehead::str>{std::in_place_index<0>,
-            snakehead::list<snakehead::str>{"sleep", "9"}}, 0.5,
-            std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<2>},
-            std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<2>});
+            py::init_rooted(py::make<::snk::subprocess::TimeoutExpired>(),
+            std::variant<list<str>, str>{std::in_place_index<0>, list<str>{"sleep", "9"}}, 0.5,
+            std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
+            std::variant<bytes, str, std::monostate>{std::in_place_index<2>});
             SNK_KEEP(timeoutexpired_1); SNK_CHECK_GC(26);
     ::snk::subprocess::TimeoutExpired* timeoutexpired_2 =
-            snakehead::init_rooted(snakehead::make<::snk::subprocess::TimeoutExpired>(),
-            std::variant<snakehead::list<snakehead::str>, snakehead::str>{std::in_place_index<1>,
-            "sleep 9"}, 2.0,
-            std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<2>},
-            std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<2>});
+            py::init_rooted(py::make<::snk::subprocess::TimeoutExpired>(),
+            std::variant<list<str>, str>{std::in_place_index<1>, "sleep 9"}, 2.0,
+            std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
+            std::variant<bytes, str, std::monostate>{std::in_place_index<2>});
             SNK_KEEP(timeoutexpired_2); SNK_CHECK_GC(26);
     {
-        auto&& snk_held_31 = snakehead::list<::snk::subprocess::TimeoutExpired*>{timeoutexpired_1,
-                timeoutexpired_2};  SNK_KEEP(snk_held_31);
-        for (::snk::subprocess::TimeoutExpired* t : snk_held_31) {  SNK_KEEP(t); SNK_GC_POLL(26);
+        auto&& held_2 = list<::snk::subprocess::TimeoutExpired*>{timeoutexpired_1,
+                timeoutexpired_2};  SNK_KEEP(held_2);
+        for (::snk::subprocess::TimeoutExpired* t : held_2) {  SNK_KEEP(t); SNK_GC_POLL(26);
             // L27: print(repr(t), t, len(t.args), t.output)
-            snakehead::str snk_h_print_arg0_27_8 = snakehead::exception_own_repr(t);
-                    SNK_KEEP(snk_h_print_arg0_27_8, t); SNK_CHECK(27);
-            std::int64_t snk_h_print_arg2_27_8 =
-                    snakehead::len(snakehead::exception_args(t)).value();  SNK_KEEP(t);
-            std::variant<snakehead::bytes, snakehead::str, std::monostate> snk_h_print_arg3_27_8 =
-                    t->output;  SNK_KEEP(snk_h_print_arg3_27_8);
-            snakehead::str snk_h_print_text1_27_8 = t->str_();
-                    SNK_KEEP(snk_h_print_text1_27_8); SNK_CHECK(27);
-            snakehead::print(snk_h_print_arg0_27_8, snk_h_print_text1_27_8, snk_h_print_arg2_27_8,
-                    ::snk::std_subprocess_failed::union_text_(snk_h_print_arg3_27_8));
-                    SNK_KEEP(snk_h_print_arg0_27_8, snk_h_print_text1_27_8);
-                    SNK_DROP(snk_h_print_arg0_27_8, snk_h_print_arg3_27_8, snk_h_print_text1_27_8);
-                    SNK_CHECK(27);
+            str print_arg0_2 = py::exception_own_repr(t);  SNK_KEEP(print_arg0_2, t); SNK_CHECK(27);
+            std::int64_t print_arg2_2 = py::len(py::exception_args(t)).value();  SNK_KEEP(t);
+            std::variant<bytes, str, std::monostate> print_arg3_2 = t->output;
+                    SNK_KEEP(print_arg3_2);
+            str print_text1_2 = t->str_();  SNK_KEEP(print_text1_2); SNK_CHECK(27);
+            py::print(print_arg0_2, print_text1_2, print_arg2_2,
+                    std_subprocess_failed::union_text_(print_arg3_2));
+                    SNK_KEEP(print_arg0_2, print_text1_2);
+                    SNK_DROP(print_arg0_2, print_arg3_2, print_text1_2); SNK_CHECK(27);
         }
     }
     SNK_TRY {
         // L29: subprocess.run(["false"], check=True)
-        std::variant<::snk::subprocess::CompletedProcess<snakehead::bytes>*,
-                ::snk::subprocess::CompletedProcess<snakehead::str>*> run_1 =
+        std::variant<::snk::subprocess::CompletedProcess<bytes>*,
+                ::snk::subprocess::CompletedProcess<str>*> run_1 =
                 ::snk::subprocess::run(
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-                snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>{"false"}},
-                -1,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+                std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{
+                std::in_place_index<1>, list<str>{"false"}}, -1,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                 std::in_place_index<2>},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true, false,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-                std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true,
-                false,
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>},
-                std::variant<snakehead::bytes, snakehead::str, std::monostate>{
-                std::in_place_index<2>}, false,
-                std::variant<double, std::monostate>{std::in_place_index<1>}, true,
-                std::variant<bool, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(29);
-        snakehead::overload_member<0>(run_1, "run", "CompletedProcess",
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+                Optional<Int>{py::nothing}, true, false,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+                std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
+                Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
+                Optional<list<Int>>{py::nothing},
+                std::variant<bytes, str, std::monostate>{std::in_place_index<2>}, false,
+                Optional<double>{py::nothing}, true, Optional<bool>{py::nothing},
+                Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+                Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
+                Optional<Int>{py::nothing});  SNK_CHECK(29);
+        py::overload_member<0>(run_1, "run", "CompletedProcess",
                 "CompletedProcess|CompletedProcess");  SNK_CHECK_GC(29);
     } SNK_EXCEPT(::snk::subprocess::CalledProcessError, e) {
         // L31: print(repr(e))
-        snakehead::str tmp_1 = snakehead::exception_own_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(31);
+        str tmp_1 = py::exception_own_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(31);
     } SNK_END_TRY
     SNK_TRY {
         // L33: subprocess.run(["sleep", "9"], timeout=0.01, capture_output=True)
-        std::variant<::snk::subprocess::CompletedProcess<snakehead::bytes>*,
-                ::snk::subprocess::CompletedProcess<snakehead::str>*> run_2 =
+        std::variant<::snk::subprocess::CompletedProcess<bytes>*,
+                ::snk::subprocess::CompletedProcess<str>*> run_2 =
                 ::snk::subprocess::run(
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-                snakehead::str>{std::in_place_index<1>,
-                snakehead::list<snakehead::str>{"sleep", "9"}}, -1,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+                std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{
+                std::in_place_index<1>, list<str>{"sleep", "9"}}, -1,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                 std::in_place_index<2>},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true, false,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-                std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true,
-                false,
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>},
-                std::variant<snakehead::bytes, snakehead::str, std::monostate>{
-                std::in_place_index<2>}, true,
-                std::variant<double, std::monostate>{std::in_place_index<0>, 0.01}, false,
-                std::variant<bool, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(33);
-        snakehead::overload_member<0>(run_2, "run", "CompletedProcess",
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+                Optional<Int>{py::nothing}, true, false,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+                std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
+                Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
+                Optional<list<Int>>{py::nothing},
+                std::variant<bytes, str, std::monostate>{std::in_place_index<2>}, true,
+                Optional<double>{py::some, 0.01}, false, Optional<bool>{py::nothing},
+                Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+                Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
+                Optional<Int>{py::nothing});  SNK_CHECK(33);
+        py::overload_member<0>(run_2, "run", "CompletedProcess",
                 "CompletedProcess|CompletedProcess");  SNK_CHECK_GC(33);
     } SNK_EXCEPT(::snk::subprocess::TimeoutExpired, e) {
         // L35: print(repr(e))
-        snakehead::str tmp_2 = snakehead::exception_own_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
-        snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(35);
+        str tmp_2 = py::exception_own_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
+        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(35);
     } SNK_END_TRY
 }
 
 // L38: def start(case: int) -> None:
-void start(snakehead::Int case_)
+void start(Int case_)
 {
     SNK_DEF("start", 38, void);
     SNK_ROOTS(case_,
@@ -536,43 +401,32 @@ void start(snakehead::Int case_)
             std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
             ::snk::subprocess::_snk_class_Popen_str*>) _snk_new_Popen_6,
             (
-            std::variant<::snk::subprocess::CompletedProcess<snakehead::bytes>*,
-            ::snk::subprocess::CompletedProcess<snakehead::str>*>) run_1);
+            std::variant<::snk::subprocess::CompletedProcess<bytes>*,
+            ::snk::subprocess::CompletedProcess<str>*>) run_1);
 
     if (case_ == 0) {
         // L40: subprocess.Popen(["cat"], stdin=PIPE, stdout=io.BytesIO())
         std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
                 ::snk::subprocess::_snk_class_Popen_str*> _snk_new_Popen_1 =
                 ::snk::subprocess::_snk_new_Popen(
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-                snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>{"cat"}}, -1,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+                std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{
+                std::in_place_index<1>, list<str>{"cat"}}, -1,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                 std::in_place_index<2>},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<1>, ::snk::subprocess::PIPE},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<0>,
-                snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(),
-                snakehead::bytes_literal<"">())},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true, false,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-                std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true,
-                false,
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                SNK_KEEP(_snk_new_Popen_1); SNK_CHECK_GC(40);
-        snakehead::overload_member<0>(_snk_new_Popen_1, "_snk_new_Popen", "_snk_class_Popen_bytes",
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
+                ::snk::subprocess::PIPE},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<0>,
+                py::init_rooted(py::make<::snk::io::BytesIO>(), py::bytes_literal<"">())},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+                Optional<Int>{py::nothing}, true, false,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+                std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
+                Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
+                Optional<list<Int>>{py::nothing}, Optional<bool>{py::nothing},
+                Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+                Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
+                Optional<Int>{py::nothing});  SNK_KEEP(_snk_new_Popen_1); SNK_CHECK_GC(40);
+        py::overload_member<0>(_snk_new_Popen_1, "_snk_new_Popen", "_snk_class_Popen_bytes",
                 "_snk_class_Popen_bytes|_snk_class_Popen_str");
                 SNK_KEEP(_snk_new_Popen_1); SNK_DROP(_snk_new_Popen_1); SNK_CHECK_GC(40);
     } else if (case_ == 1) {
@@ -580,35 +434,25 @@ void start(snakehead::Int case_)
         std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
                 ::snk::subprocess::_snk_class_Popen_str*> _snk_new_Popen_2 =
                 ::snk::subprocess::_snk_new_Popen(
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-                snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>{"cat"}}, -1,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+                std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{
+                std::in_place_index<1>, list<str>{"cat"}}, -1,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                 std::in_place_index<2>},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<1>, ::snk::subprocess::PIPE},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<1>, ::snk::subprocess::PIPE},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<0>,
-                snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(),
-                snakehead::bytes_literal<"">())},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true, false,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-                std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true,
-                false,
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                SNK_KEEP(_snk_new_Popen_2); SNK_CHECK_GC(42);
-        snakehead::overload_member<0>(_snk_new_Popen_2, "_snk_new_Popen", "_snk_class_Popen_bytes",
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
+                ::snk::subprocess::PIPE},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
+                ::snk::subprocess::PIPE},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<0>,
+                py::init_rooted(py::make<::snk::io::BytesIO>(), py::bytes_literal<"">())},
+                Optional<Int>{py::nothing}, true, false,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+                std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
+                Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
+                Optional<list<Int>>{py::nothing}, Optional<bool>{py::nothing},
+                Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+                Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
+                Optional<Int>{py::nothing});  SNK_KEEP(_snk_new_Popen_2); SNK_CHECK_GC(42);
+        py::overload_member<0>(_snk_new_Popen_2, "_snk_new_Popen", "_snk_class_Popen_bytes",
                 "_snk_class_Popen_bytes|_snk_class_Popen_str");
                 SNK_KEEP(_snk_new_Popen_2); SNK_DROP(_snk_new_Popen_2); SNK_CHECK_GC(42);
     } else if (case_ == 2) {
@@ -616,34 +460,24 @@ void start(snakehead::Int case_)
         std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
                 ::snk::subprocess::_snk_class_Popen_str*> _snk_new_Popen_3 =
                 ::snk::subprocess::_snk_new_Popen(
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-                snakehead::str>{std::in_place_index<1>,
-                snakehead::list<snakehead::str>{"no-such-program"}}, -1,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+                std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{
+                std::in_place_index<1>, list<str>{"no-such-program"}}, -1,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                 std::in_place_index<2>},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<1>, ::snk::subprocess::PIPE},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<1>, ::snk::subprocess::PIPE},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<1>, ::snk::subprocess::PIPE},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true, false,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-                std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true,
-                false,
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                SNK_KEEP(_snk_new_Popen_3); SNK_CHECK_GC(44);
-        snakehead::overload_member<0>(_snk_new_Popen_3, "_snk_new_Popen", "_snk_class_Popen_bytes",
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
+                ::snk::subprocess::PIPE},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
+                ::snk::subprocess::PIPE},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
+                ::snk::subprocess::PIPE}, Optional<Int>{py::nothing}, true, false,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+                std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
+                Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
+                Optional<list<Int>>{py::nothing}, Optional<bool>{py::nothing},
+                Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+                Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
+                Optional<Int>{py::nothing});  SNK_KEEP(_snk_new_Popen_3); SNK_CHECK_GC(44);
+        py::overload_member<0>(_snk_new_Popen_3, "_snk_new_Popen", "_snk_class_Popen_bytes",
                 "_snk_class_Popen_bytes|_snk_class_Popen_str");
                 SNK_KEEP(_snk_new_Popen_3); SNK_DROP(_snk_new_Popen_3); SNK_CHECK_GC(44);
     } else if (case_ == 3) {
@@ -651,35 +485,24 @@ void start(snakehead::Int case_)
         std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
                 ::snk::subprocess::_snk_class_Popen_str*> _snk_new_Popen_4 =
                 ::snk::subprocess::_snk_new_Popen(
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-                snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>{"cat"}}, -1,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+                std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{
+                std::in_place_index<1>, list<str>{"cat"}}, -1,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                 std::in_place_index<2>},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<1>, ::snk::subprocess::PIPE},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<0>,
-                snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(),
-                snakehead::bytes_literal<"">())},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true, false,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-                std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true,
-                false,
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<0>,
-                true}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                SNK_KEEP(_snk_new_Popen_4); SNK_CHECK_GC(46);
-        snakehead::overload_member<1>(_snk_new_Popen_4, "_snk_new_Popen", "_snk_class_Popen_str",
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
+                ::snk::subprocess::PIPE},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<0>,
+                py::init_rooted(py::make<::snk::io::BytesIO>(), py::bytes_literal<"">())},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+                Optional<Int>{py::nothing}, true, false,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+                std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
+                Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
+                Optional<list<Int>>{py::nothing}, Optional<bool>{py::some, true},
+                Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+                Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
+                Optional<Int>{py::nothing});  SNK_KEEP(_snk_new_Popen_4); SNK_CHECK_GC(46);
+        py::overload_member<1>(_snk_new_Popen_4, "_snk_new_Popen", "_snk_class_Popen_str",
                 "_snk_class_Popen_bytes|_snk_class_Popen_str");
                 SNK_KEEP(_snk_new_Popen_4); SNK_DROP(_snk_new_Popen_4); SNK_CHECK_GC(46);
     } else if (case_ == 4) {
@@ -687,35 +510,25 @@ void start(snakehead::Int case_)
         std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
                 ::snk::subprocess::_snk_class_Popen_str*> _snk_new_Popen_5 =
                 ::snk::subprocess::_snk_new_Popen(
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-                snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>{"cat"}}, -1,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+                std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{
+                std::in_place_index<1>, list<str>{"cat"}}, -1,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                 std::in_place_index<2>},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<1>, ::snk::subprocess::PIPE},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<1>, ::snk::subprocess::PIPE},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<0>,
-                snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(),
-                snakehead::bytes_literal<"">())},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true, false,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-                std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true,
-                false,
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<0>,
-                true}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                SNK_KEEP(_snk_new_Popen_5); SNK_CHECK_GC(48);
-        snakehead::overload_member<1>(_snk_new_Popen_5, "_snk_new_Popen", "_snk_class_Popen_str",
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
+                ::snk::subprocess::PIPE},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
+                ::snk::subprocess::PIPE},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<0>,
+                py::init_rooted(py::make<::snk::io::BytesIO>(), py::bytes_literal<"">())},
+                Optional<Int>{py::nothing}, true, false,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+                std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
+                Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
+                Optional<list<Int>>{py::nothing}, Optional<bool>{py::some, true},
+                Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+                Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
+                Optional<Int>{py::nothing});  SNK_KEEP(_snk_new_Popen_5); SNK_CHECK_GC(48);
+        py::overload_member<1>(_snk_new_Popen_5, "_snk_new_Popen", "_snk_class_Popen_str",
                 "_snk_class_Popen_bytes|_snk_class_Popen_str");
                 SNK_KEEP(_snk_new_Popen_5); SNK_DROP(_snk_new_Popen_5); SNK_CHECK_GC(48);
     } else if (case_ == 5) {
@@ -724,77 +537,53 @@ void start(snakehead::Int case_)
         std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
                 ::snk::subprocess::_snk_class_Popen_str*> _snk_new_Popen_6 =
                 ::snk::subprocess::_snk_new_Popen(
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-                snakehead::str>{std::in_place_index<1>,
-                snakehead::list<snakehead::str>{"no-such-program"}}, -1,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+                std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{
+                std::in_place_index<1>, list<str>{"no-such-program"}}, -1,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                 std::in_place_index<2>},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<1>, ::snk::subprocess::PIPE},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<1>, ::snk::subprocess::PIPE},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<1>, ::snk::subprocess::PIPE},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true, false,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-                std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true,
-                false,
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<0>,
-                true}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                SNK_KEEP(_snk_new_Popen_6); SNK_CHECK_GC(50);
-        snakehead::overload_member<1>(_snk_new_Popen_6, "_snk_new_Popen", "_snk_class_Popen_str",
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
+                ::snk::subprocess::PIPE},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
+                ::snk::subprocess::PIPE},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
+                ::snk::subprocess::PIPE}, Optional<Int>{py::nothing}, true, false,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+                std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
+                Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
+                Optional<list<Int>>{py::nothing}, Optional<bool>{py::some, true},
+                Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+                Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
+                Optional<Int>{py::nothing});  SNK_KEEP(_snk_new_Popen_6); SNK_CHECK_GC(50);
+        py::overload_member<1>(_snk_new_Popen_6, "_snk_new_Popen", "_snk_class_Popen_str",
                 "_snk_class_Popen_bytes|_snk_class_Popen_str");
                 SNK_KEEP(_snk_new_Popen_6); SNK_DROP(_snk_new_Popen_6); SNK_CHECK_GC(50);
     } else {
         // L52: subprocess.run(["cat"], input=b"a", stdout=io.BytesIO())
-        std::variant<::snk::subprocess::CompletedProcess<snakehead::bytes>*,
-                ::snk::subprocess::CompletedProcess<snakehead::str>*> run_1 =
+        std::variant<::snk::subprocess::CompletedProcess<bytes>*,
+                ::snk::subprocess::CompletedProcess<str>*> run_1 =
                 ::snk::subprocess::run(
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
-                snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>{"cat"}}, -1,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+                std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{
+                std::in_place_index<1>, list<str>{"cat"}}, -1,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                 std::in_place_index<2>},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<0>,
-                snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(),
-                snakehead::bytes_literal<"">())},
-                std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true, false,
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-                std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true,
-                false,
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<0>,
+                py::init_rooted(py::make<::snk::io::BytesIO>(), py::bytes_literal<"">())},
+                std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
+                Optional<Int>{py::nothing}, true, false,
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+                std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
+                Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
+                Optional<list<Int>>{py::nothing},
                 std::visit([](const auto& x) {
-                 return std::variant<snakehead::bytes, snakehead::str, std::monostate>{
+                 return std::variant<bytes, str, std::monostate>{
                 std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-                std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>,
-                snakehead::bytes_literal<"a">()}), false,
-                std::variant<double, std::monostate>{std::in_place_index<1>}, false,
-                std::variant<bool, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                SNK_KEEP(run_1); SNK_CHECK_GC(52);
-        snakehead::overload_member<0>(run_1, "run", "CompletedProcess",
+                Optional<bytes>{py::some, py::bytes_literal<"a">()}), false,
+                Optional<double>{py::nothing}, false, Optional<bool>{py::nothing},
+                Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
+                Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
+                Optional<Int>{py::nothing});  SNK_KEEP(run_1); SNK_CHECK_GC(52);
+        py::overload_member<0>(run_1, "run", "CompletedProcess",
                 "CompletedProcess|CompletedProcess");
                 SNK_KEEP(run_1); SNK_DROP(run_1); SNK_CHECK_GC(52);
     }
@@ -804,77 +593,68 @@ void start(snakehead::Int case_)
 void leaks()
 {
     SNK_DEF("leaks", 55, void);
-    SNK_ROOTS((snakehead::str) fds, (snakehead::str) told, (snakehead::str) tmp_1,
-            (snakehead::str) value_1, (snakehead::str) value_2,
-            (snakehead::list<snakehead::str>) listdir_2);
+    SNK_ROOTS((str) fds, (str) told, (str) tmp_1, (str) value_1, (str) value_2,
+            (list<str>) listdir_2);
 
     // L56: fds = "/proc/self/fd" if os.path.exists("/proc/self/fd") else "/dev/fd"
     bool exists_1 = ::snk::posixpath::exists(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-            std::in_place_index<2>, "/proc/self/fd"});  SNK_CHECK_GC(56);
-    snakehead::str fds = exists_1 ? snakehead::str("/proc/self/fd") : snakehead::str("/dev/fd");
-            SNK_KEEP(fds); SNK_GC();
+            std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
+            "/proc/self/fd"});  SNK_CHECK_GC(56);
+    str fds = exists_1 ? str("/proc/self/fd") : str("/dev/fd");  SNK_KEEP(fds); SNK_GC();
     for (std::int64_t case_ = 0; case_ < 7; ) {  SNK_GC_POLL(57);
-        const std::int64_t case_end_1 = snakehead::range_block_end(case_, 7, 1);
+        const std::int64_t case_end_1 = py::range_block_end(case_, 7, 1);
         for (; case_ < case_end_1; case_++) {  SNK_GC();
             // L58: before = len(os.listdir(fds))
-            snakehead::list<snakehead::str> listdir_1 =
-                    ::snk::os::listdir(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+            list<str> listdir_1 = ::snk::os::listdir(
+                    std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                     std::in_place_index<1>, fds});  SNK_CHECK(58);
-            std::int64_t before = snakehead::len(listdir_1).value();
-            snakehead::str told = "";  SNK_KEEP(told);
+            std::int64_t before = py::len(listdir_1).value();
+            str told = "";  SNK_KEEP(told);
             for (std::int64_t _ = 0; _ < 20; ) {  SNK_GC_POLL(60);
-                const std::int64_t _end_1 = snakehead::range_block_end(_, 20, 1);
+                const std::int64_t _end_1 = py::range_block_end(_, 20, 1);
                 for (; _ < _end_1; _++) {  SNK_GC();
                     SNK_TRY {
-                        ::snk::std_subprocess_failed::start(snakehead::small(case_));
-                                SNK_CHECK(62);
-                    } SNK_EXCEPT_OF(snakehead::Exception,
-                            (snakehead::OSError, snakehead::ValueError), e) {
+                        std_subprocess_failed::start(py::small(case_));  SNK_CHECK(62);
+                    } SNK_EXCEPT_OF(Exception, (OSError, ValueError), e) {
                         // L64: told = f"{type(e).__name__}: {e}"
-                        snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(e));
-                                SNK_KEEP(tmp_1);
-                        snakehead::str value_1;  SNK_KEEP(value_1);
-                        if (snakehead::is<::snk::subprocess::CalledProcessError>(e)) {
+                        str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1);
+                        str value_1;  SNK_KEEP(value_1);
+                        if (py::is<::snk::subprocess::CalledProcessError>(e)) {
                             SNK_REQUIRE(
                                     (
-                                    snakehead::narrowed_ok<::snk::subprocess::CalledProcessError,
-                                    snakehead::Exception>(e, nullptr)), 64);
-                            snakehead::str _str_1 =
-                                    snakehead::narrowed_cast<::snk::subprocess::CalledProcessError,
-                                    snakehead::Exception>(e)->str_();  SNK_CHECK(64);
+                                    py::narrowed_ok<::snk::subprocess::CalledProcessError,
+                                    Exception>(e, nullptr)), 64);
+                            str _str_1 =
+                                    py::narrowed_cast<::snk::subprocess::CalledProcessError,
+                                    Exception>(e)->str_();  SNK_CHECK(64);
                             value_1 = _str_1;  SNK_KEEP(value_1);
                         } else {
-                            snakehead::str value_2;  SNK_KEEP(value_2);
-                            if (snakehead::is<::snk::subprocess::TimeoutExpired>(e)) {
+                            str value_2;  SNK_KEEP(value_2);
+                            if (py::is<::snk::subprocess::TimeoutExpired>(e)) {
                                 SNK_REQUIRE(
                                         (
-                                        snakehead::narrowed_ok<::snk::subprocess::TimeoutExpired,
-                                        snakehead::Exception>(e, nullptr)), 64);
-                                snakehead::str _str_2 =
-                                        snakehead::narrowed_cast<::snk::subprocess::TimeoutExpired,
-                                        snakehead::Exception>(e)->str_();  SNK_CHECK(64);
+                                        py::narrowed_ok<::snk::subprocess::TimeoutExpired,
+                                        Exception>(e, nullptr)), 64);
+                                str _str_2 =
+                                        py::narrowed_cast<::snk::subprocess::TimeoutExpired,
+                                        Exception>(e)->str_();  SNK_CHECK(64);
                                 value_2 = _str_2;  SNK_KEEP(value_2);
                             } else {
-                                snakehead::str tmp_2 = snakehead::exception_own_str(e);
-                                        SNK_CHECK(64);
+                                str tmp_2 = py::exception_own_str(e);  SNK_CHECK(64);
                                 value_2 = tmp_2;  SNK_KEEP(value_2);
                             }
                             value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
                         }
-                        told = snakehead::format(tmp_1, ": ", value_1);
+                        told = py::format(tmp_1, ": ", value_1);
                                 SNK_KEEP(told, tmp_1, value_1); SNK_DROP(tmp_1, value_1);
                     } SNK_END_TRY
                 }
             }
             // L65: print(case, told, "descriptors left:", len(os.listdir(fds)) - before)
-            snakehead::list<snakehead::str> listdir_2 =
-                    ::snk::os::listdir(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+            list<str> listdir_2 = ::snk::os::listdir(
+                    std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                     std::in_place_index<1>, fds});  SNK_KEEP(listdir_2); SNK_CHECK(65);
-            snakehead::print(case_, told, "descriptors left:",
-                    snakehead::len(listdir_2).value() - before);
+            py::print(case_, told, "descriptors left:", py::len(listdir_2).value() - before);
                     SNK_KEEP(told); SNK_DROP(listdir_2, told); SNK_CHECK(65);
         }
     }
@@ -892,23 +672,23 @@ void snk_h_top()
     ::snk::subprocess::_snk_on_this_system();  SNK_CHECK(6);
     ::snk::subprocess::_snk_on_this_system();  SNK_CHECK(7);
 
-    ::snk::std_subprocess_failed::empty();  SNK_CHECK(68);
-    ::snk::std_subprocess_failed::shown();  SNK_CHECK(69);
-    ::snk::std_subprocess_failed::leaks();  SNK_CHECK(70);
+    std_subprocess_failed::empty();  SNK_CHECK(68);
+    std_subprocess_failed::shown();  SNK_CHECK(69);
+    std_subprocess_failed::leaks();  SNK_CHECK(70);
 }
 
 // The module's initialisation (std_subprocess_failed.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -919,7 +699,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_subprocess_failed::snk_h_init();  SNK_CHECK(1);
+    std_subprocess_failed::snk_h_init();  SNK_CHECK(1);
 }
 
 }  // namespace snk::std_subprocess_failed

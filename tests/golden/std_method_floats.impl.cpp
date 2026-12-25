@@ -21,6 +21,10 @@ import random;
 
 namespace snk::std_method_floats {
 
+using py::Int, py::Iterator, py::Optional, py::dict, py::list, py::str;
+
+constexpr const char* snk_file_ = "std_method_floats.py";
+
 // L10: def twice(self) -> float:
 SNK_SMALL double R::twice()
 {
@@ -36,33 +40,27 @@ SNK_SMALL double R::twice()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<::snk::datetime::timedelta>) timedelta_obj,
-            (snakehead::stack<::snk::datetime::timedelta>) timedelta_obj_1,
-            (snakehead::stack<::snk::collections::Counter<snakehead::str>>) counter_obj,
-            (::snk::random::Random*) random_1, (snakehead::list<snakehead::Int>) choices_1,
-            (::snk::datetime::timedelta*) snk_h_print_arg0_21_0,
-            (::snk::datetime::timedelta*) timedelta_1,
-            (::snk::datetime::timedelta*) snk_h_print_arg1_21_0,
-            (snakehead::list<snakehead::str>) snk_h_comp_21_64, (snakehead::str) snk_h_elt_21_64,
-            (::snk::collections::Counter<snakehead::str>*) counter_1,
-            (snakehead::Iterator<snakehead::str>*) generator_1,
-            (snakehead::list<snakehead::str>) snk_h_print_arg2_21_0,
-            (snakehead::str) snk_h_print_text0_21_0, (R*) r_1);
+    SNK_ROOTS((py::stack<::snk::datetime::timedelta>) timedelta_obj,
+            (py::stack<::snk::datetime::timedelta>) timedelta_obj_1,
+            (py::stack<::snk::collections::Counter<str>>) counter_obj,
+            (::snk::random::Random*) random_1, (list<Int>) choices_1,
+            (::snk::datetime::timedelta*) print_arg0, (::snk::datetime::timedelta*) timedelta_1,
+            (::snk::datetime::timedelta*) print_arg1, (list<str>) comp, (str) elt,
+            (::snk::collections::Counter<str>*) counter_1, (Iterator<str>*) generator_1,
+            (list<str>) print_arg2, (str) print_text0, (R*) r_1);
 
-    snakehead::stack<::snk::datetime::timedelta> timedelta_obj;  SNK_KEEP(timedelta_obj);
-    snakehead::stack<::snk::datetime::timedelta> timedelta_obj_1;  SNK_KEEP(timedelta_obj_1);
-    snakehead::stack<::snk::collections::Counter<snakehead::str>> counter_obj;
-            SNK_KEEP(counter_obj);
+    py::stack<::snk::datetime::timedelta> timedelta_obj;  SNK_KEEP(timedelta_obj);
+    py::stack<::snk::datetime::timedelta> timedelta_obj_1;  SNK_KEEP(timedelta_obj_1);
+    py::stack<::snk::collections::Counter<str>> counter_obj;  SNK_KEEP(counter_obj);
 
     ::snk::random::snk_h_init();  SNK_CHECK_GC(4);
     ::snk::datetime::snk_h_init();  SNK_CHECK(6);
 
     // L14: r = random.Random(1)
     ::snk::random::Random* random_1 =
-            snakehead::init_rooted(snakehead::make<::snk::random::Random>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
+            py::init_rooted(py::make<::snk::random::Random>(), Optional<Int>{py::some, 1});
             SNK_KEEP(random_1); SNK_CHECK_GC(14);
-    ::snk::std_method_floats::r = snakehead::stored_global<::snk::random::Random*>(random_1);
+    std_method_floats::r = py::stored_global<::snk::random::Random*>(random_1);
             SNK_DROP(random_1); SNK_CHECK(14);
     // L15: print(
     //          r.uniform(1, 10),
@@ -70,99 +68,91 @@ void snk_h_top()
     //          r.triangular(0, 10, 5),
     //          r.choices([1, 2], [1, 3], k=2),
     //      )
-    double uniform_1 = ::snk::std_method_floats::r->uniform(1.0, 10.0);  SNK_CHECK(16);
-    double gauss_1 = ::snk::std_method_floats::r->gauss(0.0, 1.0);  SNK_CHECK(17);
-    double triangular_1 = ::snk::std_method_floats::r->triangular(0.0, 10.0,
-            std::variant<double, std::monostate>{std::in_place_index<0>, 5.0});  SNK_CHECK(18);
-    snakehead::list<snakehead::Int> choices_1 =
-            ::snk::std_method_floats::r->choices<snakehead::Int>(
-            snakehead::list<snakehead::Int>{1, 2},
-            snakehead::iter_list(snakehead::list_as_floats(snakehead::list<snakehead::Int>{1, 3})),
-            nullptr, 2);  SNK_KEEP(choices_1); SNK_CHECK_GC(19);
-    snakehead::print(
-            snakehead::line_arg(uniform_1),
-            snakehead::line_arg(gauss_1),
-            snakehead::line_arg(triangular_1),
-            snakehead::line_arg(choices_1));  SNK_DROP(choices_1); SNK_CHECK_GC(19);
+    double uniform_1 = std_method_floats::r->uniform(1.0, 10.0);  SNK_CHECK(16);
+    double gauss_1 = std_method_floats::r->gauss(0.0, 1.0);  SNK_CHECK(17);
+    double triangular_1 = std_method_floats::r->triangular(0.0, 10.0,
+            Optional<double>{py::some, 5.0});  SNK_CHECK(18);
+    list<Int> choices_1 = std_method_floats::r->choices<Int>(list<Int>{1, 2},
+            py::iter_list(py::list_as_floats(list<Int>{1, 3})), nullptr, 2);
+            SNK_KEEP(choices_1); SNK_CHECK_GC(19);
+    py::print(
+            py::line_arg(uniform_1),
+            py::line_arg(gauss_1),
+            py::line_arg(triangular_1),
+            py::line_arg(choices_1));  SNK_DROP(choices_1); SNK_CHECK_GC(19);
     // L21: print(timedelta(hours=2, seconds=1.5), timedelta(1) * 2, sorted(Counter("aab")))
-    ::snk::datetime::timedelta* snk_h_print_arg0_21_0 =
-            snakehead::init_rooted(timedelta_obj.make(),
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<0>, 1.5},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 2},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});
-            SNK_KEEP(snk_h_print_arg0_21_0); SNK_CHECK_GC(21);
+    ::snk::datetime::timedelta* print_arg0 =
+            py::init_rooted(timedelta_obj.make(),
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<0>, 1.5},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 2},
+            std::variant<double, Int>{std::in_place_index<1>, 0});
+            SNK_KEEP(print_arg0); SNK_CHECK_GC(21);
     // L21: print(timedelta(hours=2, seconds=1.5), timedelta(1) * 2, sorted(Counter("aab")))
     ::snk::datetime::timedelta* timedelta_1 =
-            snakehead::init_rooted(timedelta_obj_1.make(),
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 1},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});
+            py::init_rooted(timedelta_obj_1.make(),
+            std::variant<double, Int>{std::in_place_index<1>, 1},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0});
             SNK_KEEP(timedelta_1); SNK_CHECK_GC(21);
-    ::snk::datetime::timedelta* snk_h_print_arg1_21_0 =
-            timedelta_1->operator*(std::variant<double, snakehead::Int>{std::in_place_index<1>, 2});
-            SNK_KEEP(snk_h_print_arg1_21_0); SNK_DROP(timedelta_1); SNK_CHECK(21);
+    ::snk::datetime::timedelta* print_arg1 =
+            timedelta_1->operator*(std::variant<double, Int>{std::in_place_index<1>, 2});
+            SNK_KEEP(print_arg1); SNK_DROP(timedelta_1); SNK_CHECK(21);
     // L21: print(timedelta(hours=2, seconds=1.5), timedelta(1) * 2, sorted(Counter("aab")))
-    snakehead::list<snakehead::str> snk_h_comp_21_64;  SNK_KEEP(snk_h_comp_21_64);
-    snakehead::str snk_h_elt_21_64;  SNK_KEEP(snk_h_elt_21_64);
+    list<str> comp;  SNK_KEEP(comp);
+    str elt;  SNK_KEEP(elt);
     // L21: Counter("aab")))
-    ::snk::collections::Counter<snakehead::str>* counter_1 =
-            snakehead::init_rooted(counter_obj.make(),
-            snakehead::iter_list(snakehead::str("aab").chars()),
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(counter_1); SNK_CHECK_GC(21);
-    snakehead::Iterator<snakehead::str>* generator_1 = counter_1->snk_u_ZuZuiter_Zu();
+    ::snk::collections::Counter<str>* counter_1 =
+            py::init_rooted(counter_obj.make(), py::iter_list(str("aab").chars()),
+            Optional<dict<str, Int>>{py::nothing});  SNK_KEEP(counter_1); SNK_CHECK_GC(21);
+    Iterator<str>* generator_1 = counter_1->snk_u_ZuZuiter_Zu();
             SNK_KEEP(generator_1); SNK_DROP(counter_1);
     SNK_TRY {
-        while (generator_1->next(snk_h_elt_21_64)) {  SNK_KEEP(snk_h_elt_21_64); SNK_GC_POLL(21);
-            snk_h_comp_21_64.append(snk_h_elt_21_64);
+        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(21);
+            comp.append(elt);
         }
-                SNK_KEEP(snk_h_elt_21_64);
+                SNK_KEEP(elt);
     } SNK_FINALLY {
-        snakehead::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1, snk_h_elt_21_64); SNK_CHECK(21);
-    snk_h_comp_21_64.sort(false);  SNK_GC();
-    snakehead::list<snakehead::str> snk_h_print_arg2_21_0 = snk_h_comp_21_64;
-            SNK_KEEP(snk_h_print_arg2_21_0); SNK_DROP(snk_h_comp_21_64);
-    snakehead::str snk_h_print_text0_21_0 = snk_h_print_arg0_21_0->str_();
-            SNK_KEEP(snk_h_print_text0_21_0); SNK_DROP(snk_h_print_arg0_21_0); SNK_CHECK(21);
-    snakehead::str snk_h_print_text1_21_0 = snk_h_print_arg1_21_0->str_();
-            SNK_DROP(snk_h_print_arg1_21_0); SNK_CHECK(21);
-    snakehead::print(snk_h_print_text0_21_0, snk_h_print_text1_21_0, snk_h_print_arg2_21_0);
-            SNK_KEEP(snk_h_print_arg2_21_0, snk_h_print_text0_21_0);
-            SNK_DROP(snk_h_print_arg2_21_0, snk_h_print_text0_21_0); SNK_CHECK_GC(21);
+        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(21);
+    comp.sort(false);  SNK_GC();
+    list<str> print_arg2 = comp;  SNK_KEEP(print_arg2); SNK_DROP(comp);
+    str print_text0 = print_arg0->str_();
+            SNK_KEEP(print_text0); SNK_DROP(print_arg0); SNK_CHECK(21);
+    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(21);
+    py::print(print_text0, print_text1, print_arg2);
+            SNK_KEEP(print_arg2, print_text0); SNK_DROP(print_arg2, print_text0); SNK_CHECK_GC(21);
     // L22: print(R(3).twice())
-    R* r_1 = snakehead::init_rooted(snakehead::make<R>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+    R* r_1 = py::init_rooted(py::make<R>(), Optional<Int>{py::some, 3});
             SNK_KEEP(r_1); SNK_CHECK_GC(22);
     double twice_1 = r_1->twice();  SNK_DROP(r_1); SNK_CHECK(22);
-    snakehead::print(twice_1);  SNK_GC();
+    py::print(twice_1);  SNK_GC();
 }
 
 // The module's initialisation (std_method_floats.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -172,20 +162,20 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_method_floats::snk_h_init();  SNK_CHECK(4);
+    std_method_floats::snk_h_init();  SNK_CHECK(4);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void R::trace_fields(snakehead::Tracer& t) const
+void R::trace_fields(py::Tracer& t) const
 {
     ::snk::random::Random::trace_fields(t);
 }
 
-const snakehead::GcType R::gc_type{sizeof(R), &snakehead::trace_object<R>,
+const py::GcType R::gc_type{sizeof(R), &py::trace_object<R>,
         ::snk::random::Random::gc_type.finalize, false, 0, &R::descriptor};
-const snakehead::Descriptor R::descriptor{"R", &::snk::random::Random::descriptor, &R::gc_type,
-        "__main__", snakehead::type_id("__main__", "R"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<R>, 1, snakehead::ancestors<::snk::random::Random>};
+const py::Descriptor R::descriptor{"R", &::snk::random::Random::descriptor, &R::gc_type, "__main__",
+        py::type_id("__main__", "R"), py::Kind::Class, 0, py::object_offset_of<R>, 1,
+        py::ancestors<::snk::random::Random>};
 
 }  // namespace snk::std_method_floats

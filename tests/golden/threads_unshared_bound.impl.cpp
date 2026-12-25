@@ -20,10 +20,14 @@ import threading;
 
 namespace snk::threads_unshared_bound {
 
+using py::Optional, py::fn, py::list, py::str;
+
+constexpr const char* snk_file_ = "threads_unshared_bound.py";
+
 // L7: def __init__(self) -> None:
 SNK_SMALL void Held::init_()
 {
-    snakehead::store(this, n, 0);
+    py::store(this, this->n, 0);
 }
 
 // L12: def __init__(self) -> None:
@@ -31,68 +35,55 @@ SNK_SMALL void Bound::init_()
 {
     SNK_DEF("__init__", 12, void);
 
-    snakehead::store(this, held, snakehead::init(snakehead::make<Held>()));
+    py::store(this, this->held, py::init(py::make<Held>()));
 }
 
 // L15: def go(self) -> None:
 SNK_SMALL void Bound::go()
 {
-    snakehead::store(snakehead::load(held)->n,
-            snakehead::stored<snakehead::Int>(snakehead::load(held),
-            snakehead::load(snakehead::load(held)->n) + 1));
+    py::store(py::load(this->held)->n,
+            py::stored<Int>(py::load(this->held), py::load(py::load(this->held)->n) + 1));
 }
 
 // L20: def __init__(self, n: int) -> None:
-SNK_SMALL void Own::init_(snakehead::Int n)
+SNK_SMALL void Own::init_(Int n)
 {
-    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
+    py::store(this, this->n, py::stored<Int>(this, n));
 }
 
 // L24: def main() -> None:
 void main()
 {
     SNK_DEF("main", 24, void);
-    SNK_ROOTS((Bound*) b, (snakehead::fn<void()>) _call0_1, (::snk::threading::Thread*) t,
-            (snakehead::list<Own*>) snk_h_comp_29_10, (snakehead::list<Own*>) own,
-            (snakehead::Int) snk_u, (snakehead::Int) snk_h_sum_of_comp_30_23,
-            (Own*) snk_h_v_o_30_23);
+    SNK_ROOTS((Bound*) b, (fn<void()>) _call0_1, (::snk::threading::Thread*) t, (list<Own*>) comp,
+            (list<Own*>) own, (Int) snk_u, (Int) sum_of_comp, (Own*) o);
 
-    Bound* b = snakehead::init_rooted(snakehead::make<Bound>());  SNK_KEEP(b); SNK_CHECK_GC(25);
+    Bound* b = py::init_rooted(py::make<Bound>());  SNK_KEEP(b); SNK_CHECK_GC(25);
     // L26: t = Thread(target=b.go)
-    snakehead::fn<void()> _call0_1 =
-            ::snk::threading::_call0<bool>(snakehead::bind_method(b, &Bound::go), false);
+    fn<void()> _call0_1 = ::snk::threading::_call0<bool>(py::bind_method(b, &Bound::go), false);
             SNK_KEEP(_call0_1, b); SNK_GC();
-    ::snk::threading::Thread* t = snakehead::init_rooted(
-            snakehead::make<::snk::threading::Thread>(), _call0_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "go");
-            SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK_GC(26);
+    ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
+            Optional<str>{py::nothing}, "go");  SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK_GC(26);
     t->start();  SNK_CHECK(27);
-    t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(t); SNK_CHECK(28);
-    snakehead::list<Own*> snk_h_comp_29_10;  SNK_KEEP(snk_h_comp_29_10);
-    for (std::int64_t snk_h_v_i_29_10 = 0; snk_h_v_i_29_10 < 10; ) {  SNK_GC_POLL(29);
-        const std::int64_t snk_h_v_i_29_10_end_1 =
-                snakehead::range_block_end(snk_h_v_i_29_10, 10, 1);
-        for (; snk_h_v_i_29_10 < snk_h_v_i_29_10_end_1; snk_h_v_i_29_10++) {  SNK_GC();
-            snk_h_comp_29_10.append(snakehead::init(snakehead::make<Own>(),
-                    snakehead::small(snk_h_v_i_29_10)));
+    t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(28);
+    list<Own*> comp;  SNK_KEEP(comp);
+    for (std::int64_t i = 0; i < 10; ) {  SNK_GC_POLL(29);
+        const std::int64_t i_end_1 = py::range_block_end(i, 10, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            comp.append(py::init(py::make<Own>(), py::small(i)));
         }
     }
-    snakehead::list<Own*> own = snk_h_comp_29_10;  SNK_KEEP(own); SNK_DROP(snk_h_comp_29_10);
+    list<Own*> own = comp;  SNK_KEEP(own); SNK_DROP(comp);
     // L30: print(b.held.n, sum(o.n for o in own))
-    snakehead::Int snk_u = snakehead::load(snakehead::load(b->held)->n);
-            SNK_KEEP(snk_u); SNK_DROP(b);
-    snakehead::Int snk_h_sum_of_comp_30_23 = 0;  SNK_KEEP(snk_h_sum_of_comp_30_23);
+    Int snk_u = py::load(py::load(b->held)->n);  SNK_KEEP(snk_u); SNK_DROP(b);
+    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     const bool own_own_1 = own.unshared();
-    for (Own* snk_h_v_o_30_23 : own.each_asked(own_own_1)) {
-                SNK_KEEP(snk_h_v_o_30_23); SNK_POLL(30);
-        snk_h_sum_of_comp_30_23 += snakehead::load(snk_h_v_o_30_23->n);
-                SNK_KEEP(snk_h_sum_of_comp_30_23); SNK_GC_BIG(snk_h_sum_of_comp_30_23);
-                SNK_KEEP(snk_h_sum_of_comp_30_23);
+    for (Own* o : own.each_asked(own_own_1)) {  SNK_KEEP(o); SNK_POLL(30);
+        sum_of_comp += py::load(o->n);
+                SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
     }
             SNK_DROP(own);
-    snakehead::print(snk_u, snk_h_sum_of_comp_30_23);
-            SNK_KEEP(snk_h_sum_of_comp_30_23, snk_u); SNK_CHECK_GC(30);
+    py::print(snk_u, sum_of_comp);  SNK_KEEP(sum_of_comp, snk_u); SNK_CHECK_GC(30);
 }
 
 // threads_unshared_bound.py's top, which the initialisation runs.
@@ -102,19 +93,19 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    ::snk::threads_unshared_bound::main();  SNK_CHECK(33);
+    threads_unshared_bound::main();  SNK_CHECK(33);
 }
 
 // The module's initialisation (threads_unshared_bound.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L1: """An object that only a bound method given to a Thread names (threads_unshared.py has the
@@ -123,28 +114,28 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_unshared_bound::snk_h_init();  SNK_CHECK(1);
+    threads_unshared_bound::snk_h_init();  SNK_CHECK(1);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Held::trace_fields(snakehead::Tracer& t) const
+void Held::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Held, "Held", "__main__");
 
-void Bound::trace_fields(snakehead::Tracer& t) const
+void Bound::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->held);
+    py::trace(t, this->held);
 }
 
 SNK_CLASS_TABLES(Bound, "Bound", "__main__");
 
-void Own::trace_fields(snakehead::Tracer& t) const
+void Own::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Own, "Own", "__main__");

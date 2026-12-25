@@ -13,63 +13,68 @@ export module std_logging;
 import snakehead;
 import logging;
 
+namespace snk::std_logging {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::str;
+
+}  // namespace snk::std_logging
+
 export namespace snk::std_logging {
 
-inline constexpr const char* snk_file_ = "std_logging.py";
-
 // L5: class Out:
-struct Out : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Out : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L6: def write(self, s: str) -> int:
-    SNK_SMALL snakehead::Int write(snakehead::str s);
+    SNK_SMALL Int write(str s);
 
     // L10: def flush(self) -> None:
     SNK_SMALL void flush();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L14: class Point:
-struct Point : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct Point : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
     // L15: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(snakehead::Int x);
+    SNK_SMALL void init_(Int x);
 
     // L18: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline ::snk::logging::Logger* log{};
 inline ::snk::logging::Logger* db{};
 inline ::snk::logging::Logger* app{};
 inline ::snk::logging::StreamHandler* own{};
-inline snakehead::Int level{};
+inline Int level{};
 inline bool snk_h_set_level{};
-inline snakehead::Any named{};
+inline Any named{};
 inline bool snk_h_set_named{};
 
 // L28: def use(n: int, name: str) -> None:
-void use(snakehead::Int n, snakehead::str name);
+void use(Int n, str name);
 
 // L71: def through(one: logging.Logger) -> None:
 SNK_SMALL void through(::snk::logging::Logger* one);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, log);
-    snakehead::trace(snk_h_tracer, db);
-    snakehead::trace(snk_h_tracer, app);
-    snakehead::trace(snk_h_tracer, own);
-    snakehead::trace(snk_h_tracer, level);
-    snakehead::trace(snk_h_tracer, named);
+    py::trace(tracer, log);
+    py::trace(tracer, db);
+    py::trace(tracer, app);
+    py::trace(tracer, own);
+    py::trace(tracer, level);
+    py::trace(tracer, named);
 }
 
 // std_logging.py's top, which the initialisation runs.
@@ -83,53 +88,46 @@ void snk_h_init();
 void snk_h_start();
 
 // the names of class Out for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_Out_params0_[] = {{"s", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Out_methods_[] = {
+inline const py::dyn::Param snk_dyn_Out_params0_[] = {{"s", 0, false}};
+inline const py::dyn::Method snk_dyn_Out_methods_[] = {
     {"write", snk_dyn_Out_params0_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Out*>(o)->write(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Out*>(o)->write(a0_)); }},
     {"flush", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Out*>(o)->flush(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Out*>(o)->flush();
+        return Any(); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Out_{&Out::descriptor, nullptr, 0,
-        snk_dyn_Out_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Out>())); },
-        "Out", 0, nullptr, 0, &snakehead::dyn::clone_object<Out>};
-inline const bool snk_dyn_Out_registered_ = snakehead::dyn::register_class(&snk_dyn_Out_);
+inline const py::dyn::ClassTable snk_dyn_Out_{&Out::descriptor, nullptr, 0, snk_dyn_Out_methods_, 2,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Out>())); }, "Out", 0, nullptr, 0,
+        &py::dyn::clone_object<Out>};
+inline const bool snk_dyn_Out_registered_ = py::dyn::register_class(&snk_dyn_Out_);
 
 // the names of class Point for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Point_fields_[] = {
-    {"x",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Point*>(o)->x); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<Point*>(o)->x = snakehead::stored<snakehead::Int>(o, x); }, true},
+inline const py::dyn::Field snk_dyn_Point_fields_[] = {
+    {"x", [](Object* o) -> Any { return py::box(static_cast<Point*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Point*>(o)->x = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Point_params0_[] = {{"x", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Point_methods_[] = {
+inline const py::dyn::Param snk_dyn_Point_params0_[] = {{"x", 0, false}};
+inline const py::dyn::Method snk_dyn_Point_methods_[] = {
     {"__init__", snk_dyn_Point_params0_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<Point*>(o)->init_(a0_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Point*>(o)->init_(a0_); return Any(); }},
     {"__str__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Point*>(o)->str_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Point*>(o)->str_()); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Point_init_[] = {{"x", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Point_fields_, 1,
+inline const py::dyn::Param snk_dyn_Point_init_[] = {{"x", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Point_fields_, 1,
         snk_dyn_Point_methods_, 2, nullptr, 0, nullptr, snk_dyn_Point_init_, 1,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Point>(), a0_))); }, "Point.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<Point>};
-inline const bool snk_dyn_Point_registered_ = snakehead::dyn::register_class(&snk_dyn_Point_);
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Point>(), a0_))); },
+        "Point.__init__", 0, nullptr, 0, &py::dyn::clone_object<Point>};
+inline const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
 
 }  // namespace snk::std_logging

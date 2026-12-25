@@ -11,4 +11,4 @@ class LRU: heap
 def main() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, KeyError, UnicodeEncodeError, RecursionError, IndexError, StopIteration; may allocate
 def $init() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, KeyError, UnicodeEncodeError, RecursionError, IndexError, StopIteration; may allocate
 def $start() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, KeyError, UnicodeEncodeError, RecursionError, IndexError, StopIteration; may allocate
-cpp-interface 84d38cafae7f936bcf6789ce3ec91432
+cpp-interface 78accef8cf7edbf6c3cb28a910a7de05

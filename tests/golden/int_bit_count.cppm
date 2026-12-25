@@ -13,9 +13,13 @@ export module int_bit_count;
 
 import snakehead;
 
-export namespace snk::int_bit_count {
+namespace snk::int_bit_count {
 
-inline constexpr const char* snk_file_ = "int_bit_count.py";
+namespace py = snakehead;
+
+}  // namespace snk::int_bit_count
+
+export namespace snk::int_bit_count {
 
 // L2: def main() -> None:
 void main();

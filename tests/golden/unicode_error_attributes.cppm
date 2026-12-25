@@ -17,9 +17,13 @@ export module unicode_error_attributes;
 
 import snakehead;
 
-export namespace snk::unicode_error_attributes {
+namespace snk::unicode_error_attributes {
 
-inline constexpr const char* snk_file_ = "unicode_error_attributes.py";
+namespace py = snakehead;
+
+}  // namespace snk::unicode_error_attributes
+
+export namespace snk::unicode_error_attributes {
 
 // L6: def main() -> None:
 void main();

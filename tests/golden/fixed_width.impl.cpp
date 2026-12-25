@@ -20,6 +20,8 @@ import snakehead;
 
 namespace snk::fixed_width {
 
+constexpr const char* snk_file_ = "fixed_width.py";
+
 // (the __init__ @dataclass generates)
 void Pixel::init_(std::uint8_t r, std::uint8_t g, std::uint8_t b, float alpha)
 {
@@ -30,70 +32,69 @@ void Pixel::init_(std::uint8_t r, std::uint8_t g, std::uint8_t b, float alpha)
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Pixel::repr_() const
+str Pixel::repr_() const
 {
-    return snakehead::format("Pixel(r=", r, ", g=", g, ", b=", b, ", alpha=", alpha, ")");
+    return py::format("Pixel(r=", r, ", g=", g, ", b=", b, ", alpha=", alpha, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Pixel::str_()
+str Pixel::str_()
 {
     return repr_();
 }
 
 // L30: def __init__(self, hp: int) -> None:
-SNK_SMALL void Unit::init_(snakehead::Int hp)
+SNK_SMALL void Unit::init_(Int hp)
 {
     SNK_DEF("__init__", 30, void);
 
     this->hp = static_cast<std::int32_t>(
             static_cast<std::uint32_t>(static_cast<std::int64_t>(hp.low_bits())));
-    speed = static_cast<float>(0.1);
-    mass = 2.5;
+    this->speed = static_cast<float>(0.1);
+    this->mass = 2.5;
 }
 
 // L35: def hit(self, damage: int) -> None:
-SNK_SMALL void Unit::hit(snakehead::Int damage)
+SNK_SMALL void Unit::hit(Int damage)
 {
     SNK_DEF("hit", 35, void);
 
-    std::int32_t left = snakehead::fixed_sub<std::int32_t>(hp,
+    std::int32_t left = py::fixed_sub<std::int32_t>(this->hp,
             static_cast<std::int32_t>(static_cast<std::uint32_t>(
             static_cast<std::int64_t>(damage.low_bits()))));
-    hp = static_cast<std::int64_t>(left) > 0 ? left : static_cast<std::int32_t>(0);
+    this->hp = static_cast<std::int64_t>(left) > 0 ? left : static_cast<std::int32_t>(0);
 }
 
 // L40: def channel(v: u8, by: int) -> u8:
-SNK_SMALL std::uint8_t channel(std::uint8_t v, snakehead::Int by)
+SNK_SMALL std::uint8_t channel(std::uint8_t v, Int by)
 {
     SNK_DEF("channel", 40, std::uint8_t);
 
-    snakehead::Int s = snakehead::small(static_cast<std::int64_t>(v)) + by;
+    Int s = py::small(static_cast<std::int64_t>(v)) + by;
     return static_cast<std::uint8_t>(
-            static_cast<std::int64_t>((s < 255 ? s : snakehead::Int(255)).low_bits()));
+            static_cast<std::int64_t>((s < 255 ? s : Int(255)).low_bits()));
 }
 
 // L45: def brighter(p: Pixel, by: int) -> Pixel:
-Pixel* brighter(Pixel* p, snakehead::Int by)
+Pixel* brighter(Pixel* p, Int by)
 {
     SNK_DEF("brighter", 45, Pixel*);
 
     // L46: return Pixel(channel(p.r, by), channel(p.g, by), channel(p.b, by), p.alpha)
-    std::uint8_t channel_1 = ::snk::fixed_width::channel(p->r, by);  SNK_CHECK(46);
-    std::uint8_t channel_2 = ::snk::fixed_width::channel(p->g, by);  SNK_CHECK(46);
-    std::uint8_t channel_3 = ::snk::fixed_width::channel(p->b, by);  SNK_CHECK(46);  SNK_ROOTS(p);
-    return snakehead::init_rooted(snakehead::make<Pixel>(), channel_1, channel_2, channel_3,
-            p->alpha);
+    std::uint8_t channel_1 = fixed_width::channel(p->r, by);  SNK_CHECK(46);
+    std::uint8_t channel_2 = fixed_width::channel(p->g, by);  SNK_CHECK(46);
+    std::uint8_t channel_3 = fixed_width::channel(p->b, by);  SNK_CHECK(46);  SNK_ROOTS(p);
+    return py::init_rooted(py::make<Pixel>(), channel_1, channel_2, channel_3, p->alpha);
 }
 
 // L49: def total(xs: list[i32]) -> int:
-snakehead::Int total(snakehead::list<std::int32_t> xs)
+Int total(list<std::int32_t> xs)
 {
-    SNK_DEF("total", 49, snakehead::Int);
+    SNK_DEF("total", 49, Int);
 
-    snakehead::Int s = 0;
+    Int s = 0;
     for (std::int32_t x : xs) {  SNK_GC_WITH(xs, s); SNK_POLL(51);
-        s = snakehead::own::add<1>(s, snakehead::Int(static_cast<std::int64_t>(x)));
+        s = py::own::add<1>(s, Int(static_cast<std::int64_t>(x)));
     }
     return s;
 }
@@ -103,11 +104,11 @@ SNK_SMALL std::uint16_t halve(std::uint16_t v)
 {
     SNK_DEF("halve", 56, std::uint16_t);
 
-    return snakehead::fixed_floordiv<std::uint16_t>(v, static_cast<std::uint16_t>(2));
+    return py::fixed_floordiv<std::uint16_t>(v, static_cast<std::uint16_t>(2));
 }
 
 // L60: def big(n: int) -> i64:
-SNK_SMALL std::int64_t big(snakehead::Int n)
+SNK_SMALL std::int64_t big(Int n)
 {
     SNK_DEF("big", 60, std::int64_t);
 
@@ -118,104 +119,96 @@ SNK_SMALL std::int64_t big(snakehead::Int n)
 void main()
 {
     SNK_DEF("main", 64, void);
-    SNK_ROOTS((snakehead::stack<Unit>) unit_obj, (snakehead::stack<Pixel>) pixel_obj, (Unit*) u,
-            (Pixel*) p, (Cell) c, (snakehead::list<std::int32_t>) xs, (snakehead::Int) total_1,
-            (snakehead::list<float>) floats);
+    SNK_ROOTS((py::stack<Unit>) unit_obj, (py::stack<Pixel>) pixel_obj, (Unit*) u, (Pixel*) p,
+            (Cell) c, (list<std::int32_t>) xs, (Int) total_1, (list<float>) floats);
 
-    snakehead::stack<Unit> unit_obj;  SNK_KEEP(unit_obj);
-    snakehead::stack<Pixel> pixel_obj;  SNK_KEEP(pixel_obj);
-    Unit* u = snakehead::init(unit_obj.make(), 10);  SNK_KEEP(u); SNK_CHECK_GC(65);
+    py::stack<Unit> unit_obj;  SNK_KEEP(unit_obj);
+    py::stack<Pixel> pixel_obj;  SNK_KEEP(pixel_obj);
+    Unit* u = py::init(unit_obj.make(), 10);  SNK_KEEP(u); SNK_CHECK_GC(65);
     u->hit(3);  SNK_CHECK(66);
-    snakehead::print(static_cast<std::int64_t>(u->hp), static_cast<double>(u->speed), u->mass,
-            static_cast<std::int64_t>(snakehead::fixed_add<std::int32_t>(
-            snakehead::fixed_mul<std::int32_t>(u->hp, static_cast<std::int32_t>(2)),
-            static_cast<std::int32_t>(1))), snakehead::truediv(static_cast<std::int64_t>(u->hp), 4),
-            static_cast<std::int64_t>(snakehead::fixed_sub<std::int32_t>(LIMIT, u->hp)));  SNK_GC();
-    Pixel* p = ::snk::fixed_width::brighter(
-            snakehead::init_rooted(pixel_obj.make(), static_cast<std::uint8_t>(250),
+    py::print(static_cast<std::int64_t>(u->hp), static_cast<double>(u->speed), u->mass,
+            static_cast<std::int64_t>(py::fixed_add<std::int32_t>(
+            py::fixed_mul<std::int32_t>(u->hp, static_cast<std::int32_t>(2)),
+            static_cast<std::int32_t>(1))), py::truediv(static_cast<std::int64_t>(u->hp), 4),
+            static_cast<std::int64_t>(py::fixed_sub<std::int32_t>(LIMIT, u->hp)));  SNK_GC();
+    Pixel* p = fixed_width::brighter(
+            py::init_rooted(pixel_obj.make(), static_cast<std::uint8_t>(250),
             static_cast<std::uint8_t>(10), static_cast<std::uint8_t>(0), static_cast<float>(1.0)),
             10);  SNK_KEEP(p); SNK_CHECK_GC(68);
     // L69: print(p, p.r + p.g, p.alpha)
-    std::int64_t snk_h_print_arg1_69_4 =
-            static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(p->r, p->g));
-    double snk_h_print_arg2_69_4 = static_cast<double>(p->alpha);
-    snakehead::str snk_h_print_text0_69_4 = p->str_();  SNK_DROP(p);
-    snakehead::print(snk_h_print_text0_69_4, snk_h_print_arg1_69_4, snk_h_print_arg2_69_4);
-            SNK_CHECK_GC(69);
+    std::int64_t print_arg1 = static_cast<std::int64_t>(py::fixed_add<std::uint8_t>(p->r, p->g));
+    double print_arg2 = static_cast<double>(p->alpha);
+    str print_text0 = p->str_();  SNK_DROP(p);
+    py::print(print_text0, print_arg1, print_arg2);  SNK_CHECK_GC(69);
     Cell c{static_cast<std::int16_t>(-3), static_cast<std::int16_t>(4)};  SNK_KEEP(c);
-    snakehead::print(static_cast<std::int64_t>(snakehead::fixed_mul<std::int16_t>(c.x, c.y)),
+    py::print(static_cast<std::int64_t>(py::fixed_mul<std::int16_t>(c.x, c.y)),
             static_cast<std::int64_t>(c.x), static_cast<std::int64_t>(c.y));  SNK_DROP(c); SNK_GC();
-    snakehead::list<std::int32_t> xs{static_cast<std::int32_t>(1), static_cast<std::int32_t>(-2),
+    list<std::int32_t> xs{static_cast<std::int32_t>(1), static_cast<std::int32_t>(-2),
             static_cast<std::int32_t>(30000)};  SNK_KEEP(xs);
     xs.append(static_cast<std::int32_t>(
-            static_cast<std::uint32_t>(static_cast<std::int64_t>(snakehead::len(xs).low_bits()))));
-    xs.set_unchecked(0, snakehead::fixed_add<std::int32_t>(xs.unchecked(0),
+            static_cast<std::uint32_t>(static_cast<std::int64_t>(py::len(xs).low_bits()))));
+    xs.set_unchecked(0, py::fixed_add<std::int32_t>(xs.unchecked(0),
             static_cast<std::int32_t>(100)));
     // L75: print(xs, total(xs), len(xs))
-    snakehead::Int total_1 = ::snk::fixed_width::total(xs);  SNK_KEEP(total_1); SNK_CHECK(75);
-    snakehead::print(xs, total_1, snakehead::len(xs));
-            SNK_KEEP(total_1, xs); SNK_DROP(xs); SNK_CHECK_GC(75);
+    Int total_1 = fixed_width::total(xs);  SNK_KEEP(total_1); SNK_CHECK(75);
+    py::print(xs, total_1, py::len(xs));  SNK_KEEP(total_1, xs); SNK_DROP(xs); SNK_CHECK_GC(75);
     // L76: print(halve(u16(65535)), big(3), i8(-128), u32(4000000000) + 1)
-    std::uint16_t halve_1 = ::snk::fixed_width::halve(static_cast<std::uint16_t>(65535));
-            SNK_CHECK(76);
-    std::int64_t big_1 = ::snk::fixed_width::big(3);  SNK_CHECK(76);
-    snakehead::print(static_cast<std::int64_t>(halve_1), big_1,
+    std::uint16_t halve_1 = fixed_width::halve(static_cast<std::uint16_t>(65535));  SNK_CHECK(76);
+    std::int64_t big_1 = fixed_width::big(3);  SNK_CHECK(76);
+    py::print(static_cast<std::int64_t>(halve_1), big_1,
             static_cast<std::int64_t>(static_cast<std::int8_t>(-128)),
-            static_cast<std::int64_t>(snakehead::fixed_add<std::uint32_t>(
+            static_cast<std::int64_t>(py::fixed_add<std::uint32_t>(
             static_cast<std::uint32_t>(4000000000), static_cast<std::uint32_t>(1))));  SNK_GC();
-    snakehead::print(static_cast<std::int64_t>(static_cast<std::uint8_t>(44)),
+    py::print(static_cast<std::int64_t>(static_cast<std::uint8_t>(44)),
             static_cast<std::int64_t>(static_cast<std::int8_t>(-56)),
             static_cast<std::int64_t>(static_cast<std::int32_t>(-2147483648)),
             static_cast<std::int64_t>(static_cast<std::uint16_t>(65535)));  SNK_GC();
     std::int32_t h = u->hp;  SNK_DROP(u);
-    h = snakehead::fixed_add<std::int32_t>(h, static_cast<std::int32_t>(1));
-    snakehead::print(static_cast<std::int64_t>(h), static_cast<double>(static_cast<float>(1e-50)),
+    h = py::fixed_add<std::int32_t>(h, static_cast<std::int32_t>(1));
+    py::print(static_cast<std::int64_t>(h), static_cast<double>(static_cast<float>(1e-50)),
             static_cast<double>(static_cast<float>(3.4e38)) * 10.0,
             static_cast<double>(static_cast<float>(0.1)) == 0.1);  SNK_GC();
-    snakehead::list<float> floats{static_cast<float>(0.5), static_cast<float>(0.33333333333333331)};
+    list<float> floats{static_cast<float>(0.5), static_cast<float>(0.33333333333333331)};
             SNK_KEEP(floats);
-    snakehead::print(floats, static_cast<double>(floats.unchecked(1)) * 3.0);
+    py::print(floats, static_cast<double>(floats.unchecked(1)) * 3.0);
             SNK_KEEP(floats); SNK_DROP(floats); SNK_GC();
-    snakehead::print(static_cast<std::int64_t>(
+    py::print(static_cast<std::int64_t>(
             static_cast<std::int32_t>(static_cast<std::uint32_t>(2147483647 +
-            snakehead::len(snakehead::sys::argv).value()))));  SNK_GC();
+            py::len(py::sys::argv).value()))));  SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Pixel::trace_fields(snakehead::Tracer& t) const
+void Pixel::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->r);
-    snakehead::trace(t, this->g);
-    snakehead::trace(t, this->b);
-    snakehead::trace(t, this->alpha);
+    py::trace(t, this->r);
+    py::trace(t, this->g);
+    py::trace(t, this->b);
+    py::trace(t, this->alpha);
 }
 
-const snakehead::GcType Pixel::gc_type{sizeof(Pixel), nullptr, nullptr, false, 0,
-        &Pixel::descriptor};
-const snakehead::Descriptor Pixel::descriptor{"Pixel", nullptr, &Pixel::gc_type, "__main__",
-        snakehead::type_id("__main__", "Pixel"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Pixel>};
+const py::GcType Pixel::gc_type{sizeof(Pixel), nullptr, nullptr, false, 0, &Pixel::descriptor};
+const py::Descriptor Pixel::descriptor{"Pixel", nullptr, &Pixel::gc_type, "__main__",
+        py::type_id("__main__", "Pixel"), py::Kind::Class, 0, py::object_offset_of<Pixel>};
 
-void Cell::trace_fields(snakehead::Tracer& t) const
+void Cell::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
 }
 
-const snakehead::Descriptor Cell::descriptor{"Cell", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Cell"), snakehead::Kind::Value};
+const py::Descriptor Cell::descriptor{"Cell", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Cell"), py::Kind::Value};
 
-void Unit::trace_fields(snakehead::Tracer& t) const
+void Unit::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->hp);
-    snakehead::trace(t, this->speed);
-    snakehead::trace(t, this->mass);
+    py::trace(t, this->hp);
+    py::trace(t, this->speed);
+    py::trace(t, this->mass);
 }
 
-const snakehead::GcType Unit::gc_type{sizeof(Unit), nullptr, nullptr, false, 0, &Unit::descriptor};
-const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
-        snakehead::type_id("__main__", "Unit"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Unit>};
+const py::GcType Unit::gc_type{sizeof(Unit), nullptr, nullptr, false, 0, &Unit::descriptor};
+const py::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
+        py::type_id("__main__", "Unit"), py::Kind::Class, 0, py::object_offset_of<Unit>};
 
 }  // namespace snk::fixed_width

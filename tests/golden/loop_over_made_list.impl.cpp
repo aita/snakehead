@@ -17,19 +17,23 @@ import snakehead;
 
 namespace snk::loop_over_made_list {
 
+using py::list, py::set;
+
+constexpr const char* snk_file_ = "loop_over_made_list.py";
+
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void Item::init_(snakehead::Int n)
+SNK_SMALL void Item::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L11: def show(item: Item) -> str:
-SNK_SMALL snakehead::str show(Item* item)
+SNK_SMALL str show(Item* item)
 {
-    SNK_DEF("show", 11, snakehead::str);  SNK_ROOTS(item, (snakehead::str) value_1);
+    SNK_DEF("show", 11, str);  SNK_ROOTS(item, (str) value_1);
 
     // L12: return f"item {item.n}"
-    snakehead::str value_1 = snakehead::format("item ", item->n);
+    str value_1 = py::format("item ", item->n);
             SNK_KEEP(value_1); SNK_DROP(item); SNK_CHECK_GC(12);
     return value_1;
 }
@@ -39,60 +43,54 @@ void main()
 {
     SNK_DEF("main", 15, void);
 
-    snakehead::list<Item*> xs{snakehead::init(snakehead::make<Item>(), 1),
-            snakehead::init(snakehead::make<Item>(), 2)};
-    snakehead::list<Item*> ys{snakehead::init(snakehead::make<Item>(), 3),
-            snakehead::init(snakehead::make<Item>(), 4)};
-            SNK_ROOTS(xs, ys, (Item*) item, (snakehead::shadow::ErasedWide) snk_held_1,
-                    (Item*) item_item_1, (snakehead::list<Item*>) value_1, (Item*) item_item_2,
-                    (snakehead::shadow::ErasedWide) snk_held_2, (Item*) item_item_3,
-                    (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::str) name);
+    list<Item*> xs{py::init(py::make<Item>(), 1), py::init(py::make<Item>(), 2)};
+    list<Item*> ys{py::init(py::make<Item>(), 3), py::init(py::make<Item>(), 4)};
+            SNK_ROOTS(xs, ys, (Item*) item, (py::shadow::ErasedWide) held, (Item*) item_item_1,
+                    (list<Item*>) value_1, (Item*) item_item_2, (py::shadow::ErasedWide) held_2,
+                    (Item*) item_item_3, (py::shadow::ErasedWide) held_3, (str) name);
     Item* item;
     {
-        auto&& snk_held_1 = xs + ys;  SNK_KEEP(snk_held_1); SNK_GC();
-        for (Item* item_item_1 : snk_held_1) {  SNK_KEEP(item_item_1); SNK_GC();
+        auto&& held = xs + ys;  SNK_KEEP(held); SNK_GC();
+        for (Item* item_item_1 : held) {  SNK_KEEP(item_item_1); SNK_GC();
             item = item_item_1;  SNK_KEEP(item); SNK_POLL(18);
             // L19: print(show(item))
-            snakehead::str show_1 = ::snk::loop_over_made_list::show(item);  SNK_CHECK(19);
-            snakehead::print(show_1);  SNK_CHECK(19);
+            str show_1 = loop_over_made_list::show(item);  SNK_CHECK(19);
+            py::print(show_1);  SNK_CHECK(19);
         }
     }
     // L20: for item in xs * 2:
     //          print(show(item))
-    snakehead::list<Item*> value_1 = xs * 2;  SNK_KEEP(value_1); SNK_CHECK_GC(20);
+    list<Item*> value_1 = xs * 2;  SNK_KEEP(value_1); SNK_CHECK_GC(20);
     for (Item* item_item_2 : value_1) {  SNK_KEEP(item_item_2); SNK_GC();
         item = item_item_2;  SNK_KEEP(item); SNK_POLL(20);
         // L21: print(show(item))
-        snakehead::str show_2 = ::snk::loop_over_made_list::show(item);  SNK_CHECK(21);
-        snakehead::print(show_2);  SNK_CHECK(21);
+        str show_2 = loop_over_made_list::show(item);  SNK_CHECK(21);
+        py::print(show_2);  SNK_CHECK(21);
     }
             SNK_DROP(value_1);
     {
-        auto&& snk_held_2 = snakehead::len(ys) > 5 ? xs : ys + xs;  SNK_KEEP(snk_held_2); SNK_GC();
-        for (Item* item_item_3 : snk_held_2) {  SNK_KEEP(item_item_3); SNK_GC();
+        auto&& held_2 = py::len(ys) > 5 ? xs : ys + xs;  SNK_KEEP(held_2); SNK_GC();
+        for (Item* item_item_3 : held_2) {  SNK_KEEP(item_item_3); SNK_GC();
             item = item_item_3;  SNK_KEEP(item); SNK_POLL(22);
             // L23: print(show(item))
-            snakehead::str show_3 = ::snk::loop_over_made_list::show(item);  SNK_CHECK(23);
-            snakehead::print(show_3);  SNK_CHECK(23);
+            str show_3 = loop_over_made_list::show(item);  SNK_CHECK(23);
+            py::print(show_3);  SNK_CHECK(23);
         }
     }
             SNK_DROP(item);
     {
-        auto&& snk_held_3 =
-                (snakehead::set<snakehead::str>{"a",
-                "b"} | snakehead::set<snakehead::str>{"c"}).sorted();
-                SNK_KEEP(snk_held_3); SNK_GC();
-        for (snakehead::str name : snk_held_3) {  SNK_KEEP(name); SNK_GC_POLL(24);
-            snakehead::print(name + "!");  SNK_CHECK(25);
+        auto&& held_3 = (set<str>{"a", "b"} | set<str>{"c"}).sorted();  SNK_KEEP(held_3); SNK_GC();
+        for (str name : held_3) {  SNK_KEEP(name); SNK_GC_POLL(24);
+            py::print(name + "!");  SNK_CHECK(25);
         }
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Item::trace_fields(snakehead::Tracer& t) const
+void Item::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Item, "Item", "__main__");

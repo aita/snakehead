@@ -18,6 +18,10 @@ import snakehead;
 
 namespace snk::std_traceback_generators {
 
+using py::Iterator, py::RuntimeError, py::ZeroDivisionError, py::none, py::str;
+
+constexpr const char* snk_file_ = "std_traceback_generators.py";
+
 // L27: def __enter__(self) -> "Guard":
 SNK_SMALL Guard* Guard::enter_()
 {
@@ -26,17 +30,14 @@ SNK_SMALL Guard* Guard::enter_()
 
 // L30: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType
 //         | None) -> None:
-SNK_SMALL bool Guard::exit_(const snakehead::Descriptor*, snakehead::BaseException*,
-        snakehead::Traceback* tb)
+SNK_SMALL bool Guard::exit_(const py::Descriptor*, BaseException*, py::Traceback* tb)
 {
     SNK_DEF("__exit__", 30, bool);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS((snakehead::list<snakehead::Int>) lines_1);
+    py::Unrooted unrooted_;  SNK_ROOTS((list<Int>) lines_1);
     // L31: print("exit", lines(tb), tb is None)
-    snakehead::list<snakehead::Int> lines_1 = ::snk::std_traceback_generators::lines(tb);
-            SNK_KEEP(lines_1); SNK_CHECK_GC(31);
-    snakehead::print("exit", lines_1, tb == nullptr);
-            SNK_KEEP(lines_1); SNK_DROP(lines_1); SNK_CHECK_GC(31);
+    list<Int> lines_1 = std_traceback_generators::lines(tb);  SNK_KEEP(lines_1); SNK_CHECK_GC(31);
+    py::print("exit", lines_1, tb == none);  SNK_KEEP(lines_1); SNK_DROP(lines_1); SNK_CHECK_GC(31);
     return false;
 }
 
@@ -46,47 +47,46 @@ BadEnter* BadEnter::enter_()
     SNK_DEF("__enter__", 35, BadEnter*);
 
     // L36: raise RuntimeError("enter")
-    SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(
-            snakehead::box(snakehead::str("enter"))), 36);
+    SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("enter"))), 36);
 }
 
 // L38: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType
 //         | None) -> None:
-SNK_SMALL bool BadEnter::exit_(snakehead::BaseException*)
+SNK_SMALL bool BadEnter::exit_(BaseException*)
 {
     return false;
     return false;
 }
 
-gen::gen(snakehead::Int n) : n(n) {}
+gen::gen(Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool gen::snk_h_step(snakehead::Int& out)
+bool gen::snk_h_step(Int& out)
 {
     SNK_PART_OF("gen", 15);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L16: yield 1
         out = 1;  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 16);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 16);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         // L17: x = 10 // n
-        floordiv_1 = snakehead::Int{};
-        if (!snakehead::floordiv(snakehead::Int(10), n, floordiv_1)) {
-            snakehead::tb_here(&fn_, 17);  SNK_GC();
+        floordiv_1 = Int{};
+        if (!py::floordiv(Int(10), n, floordiv_1)) {
+            py::tb_here(&fn_, 17);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         x = floordiv_1.value();
         // L18: yield x
@@ -94,10 +94,10 @@ bool gen::snk_h_step(snakehead::Int& out)
         state = 2;
         return true;
     case 2:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 18);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 18);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -105,43 +105,43 @@ bool gen::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool gen::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool gen::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool gen::next(snakehead::Int& out)
+bool gen::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
-gen2::gen2(snakehead::Int n) : n(n) {}
+gen2::gen2(Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool gen2::snk_h_step(snakehead::Int& out)
+bool gen2::snk_h_step(Int& out)
 {
     SNK_PART_OF("gen2", 21);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        gen_1 = snakehead::make<::snk::std_traceback_generators::gen>(n);
+        gen_1 = py::make<std_traceback_generators::gen>(n);
         while (gen_1->snk_h_next(v)) {  SNK_GC(); SNK_LEAVE_POLL();
             // L23: yield v + 1
             out = v + 1;  SNK_KEEP(out);
@@ -150,10 +150,10 @@ bool gen2::snk_h_step(snakehead::Int& out)
         case 1:;  SNK_LEAVE_CHECK(23);
         }
                 SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 22);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 22);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -161,38 +161,38 @@ bool gen2::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool gen2::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool gen2::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool gen2::next(snakehead::Int& out)
+bool gen2::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 // L7: def lines(tb: TracebackType | None) -> list[int]:
-snakehead::list<snakehead::Int> lines(snakehead::Traceback* tb)
+list<Int> lines(py::Traceback* tb)
 {
-    SNK_DEF("lines", 7, snakehead::list<snakehead::Int>);
+    SNK_DEF("lines", 7, list<Int>);
 
-    snakehead::list<snakehead::Int> out_;  SNK_ROOTS(tb, out_);
-    while (tb != nullptr) {  SNK_GC_POLL(9);
-        out_.append(snakehead::traceback_lineno(tb));  SNK_KEEP(tb);
-        tb = snakehead::traceback_next(tb);  SNK_KEEP(tb, tb);
+    list<Int> out_;  SNK_ROOTS(tb, out_);
+    while (tb != none) {  SNK_GC_POLL(9);
+        out_.append(py::traceback_lineno(tb));  SNK_KEEP(tb);
+        tb = py::traceback_next(tb);  SNK_KEEP(tb, tb);
     }
     return out_;
 }
@@ -201,102 +201,91 @@ snakehead::list<snakehead::Int> lines(snakehead::Traceback* tb)
 void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((snakehead::stack<BadEnter>) badenter_obj, (snakehead::Int) v,
-            (::snk::std_traceback_generators::gen*) gen_1,
-            (snakehead::list<snakehead::Int>) lines_1,
-            (::snk::std_traceback_generators::gen2*) gen2_1,
-            (snakehead::list<snakehead::Int>) lines_2, (snakehead::Iterator<snakehead::Int>*) g,
-            (snakehead::Int) tmp_1, (snakehead::Int) tmp_2,
-            (snakehead::list<snakehead::Int>) lines_3, (snakehead::shadow::ErasedWide) snk_held_1,
-            (snakehead::list<snakehead::Int>) lines_4, (snakehead::shadow::ErasedWide) snk_held_2,
-            (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::list<snakehead::Int>) lines_5);
+    SNK_ROOTS((py::stack<BadEnter>) badenter_obj, (Int) v, (std_traceback_generators::gen*) gen_1,
+            (list<Int>) lines_1, (std_traceback_generators::gen2*) gen2_1, (list<Int>) lines_2,
+            (Iterator<Int>*) g, (Int) tmp_1, (Int) tmp_2, (list<Int>) lines_3,
+            (py::shadow::ErasedWide) held, (list<Int>) lines_4, (py::shadow::ErasedWide) held_2,
+            (py::shadow::ErasedWide) held_3, (list<Int>) lines_5);
 
-    snakehead::stack<BadEnter> badenter_obj;  SNK_KEEP(badenter_obj);
-    snakehead::Int v;  SNK_KEEP(v);
+    py::stack<BadEnter> badenter_obj;  SNK_KEEP(badenter_obj);
+    Int v;  SNK_KEEP(v);
     SNK_TRY {
-        ::snk::std_traceback_generators::gen* gen_1 =
-                snakehead::make<::snk::std_traceback_generators::gen>(0);  SNK_KEEP(gen_1);
+        std_traceback_generators::gen* gen_1 = py::make<std_traceback_generators::gen>(0);
+                SNK_KEEP(gen_1);
         while (gen_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(44);
-            snakehead::print(v);  SNK_KEEP(v); SNK_CHECK(45);
+            py::print(v);  SNK_KEEP(v); SNK_CHECK(45);
         }
                 SNK_KEEP(v); SNK_DROP(gen_1); SNK_CHECK_GC(44);
-    } SNK_EXCEPT(snakehead::ZeroDivisionError, e) {
+    } SNK_EXCEPT(ZeroDivisionError, e) {
         // L47: print(lines(e.__traceback__))
-        snakehead::list<snakehead::Int> lines_1 =
-                ::snk::std_traceback_generators::lines(snakehead::exception_traceback_read(e));
+        list<Int> lines_1 = std_traceback_generators::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_1); SNK_CHECK_GC(47);
-        snakehead::print(lines_1);  SNK_KEEP(lines_1); SNK_DROP(lines_1); SNK_CHECK_GC(47);
+        py::print(lines_1);  SNK_KEEP(lines_1); SNK_DROP(lines_1); SNK_CHECK_GC(47);
     } SNK_END_TRY
     SNK_TRY {
-        ::snk::std_traceback_generators::gen2* gen2_1 =
-                snakehead::make<::snk::std_traceback_generators::gen2>(0);  SNK_KEEP(gen2_1);
+        std_traceback_generators::gen2* gen2_1 = py::make<std_traceback_generators::gen2>(0);
+                SNK_KEEP(gen2_1);
         while (gen2_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(49);
-            snakehead::print(v);  SNK_KEEP(v); SNK_CHECK(50);
+            py::print(v);  SNK_KEEP(v); SNK_CHECK(50);
         }
                 SNK_KEEP(v); SNK_DROP(gen2_1); SNK_CHECK_GC(49);
-    } SNK_EXCEPT(snakehead::ZeroDivisionError, e) {
+    } SNK_EXCEPT(ZeroDivisionError, e) {
         // L52: print(lines(e.__traceback__))
-        snakehead::list<snakehead::Int> lines_2 =
-                ::snk::std_traceback_generators::lines(snakehead::exception_traceback_read(e));
+        list<Int> lines_2 = std_traceback_generators::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_2); SNK_CHECK_GC(52);
-        snakehead::print(lines_2);  SNK_KEEP(lines_2); SNK_DROP(lines_2); SNK_CHECK_GC(52);
+        py::print(lines_2);  SNK_KEEP(lines_2); SNK_DROP(lines_2); SNK_CHECK_GC(52);
     } SNK_END_TRY
-    snakehead::Iterator<snakehead::Int>* g =
-            snakehead::make<::snk::std_traceback_generators::gen>(0);  SNK_KEEP(g);
+    Iterator<Int>* g = py::make<std_traceback_generators::gen>(0);  SNK_KEEP(g);
     SNK_TRY {
         // L55: print(next(g))
-        snakehead::Int tmp_1 = snakehead::next_or_stop(g);  SNK_KEEP(tmp_1, g); SNK_CHECK_GC(55);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
+        Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1, g); SNK_CHECK_GC(55);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
         // L56: print(next(g))
-        snakehead::Int tmp_2 = snakehead::next_or_stop(g);  SNK_KEEP(tmp_2, g); SNK_CHECK_GC(56);
-        snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
-    } SNK_EXCEPT(snakehead::ZeroDivisionError, e) {
+        Int tmp_2 = py::next_or_stop(g);  SNK_KEEP(tmp_2, g); SNK_CHECK_GC(56);
+        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
+    } SNK_EXCEPT(ZeroDivisionError, e) {
         // L58: print(lines(e.__traceback__))
-        snakehead::list<snakehead::Int> lines_3 =
-                ::snk::std_traceback_generators::lines(snakehead::exception_traceback_read(e));
+        list<Int> lines_3 = std_traceback_generators::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_3); SNK_CHECK_GC(58);
-        snakehead::print(lines_3);  SNK_KEEP(lines_3); SNK_DROP(lines_3); SNK_CHECK_GC(58);
+        py::print(lines_3);  SNK_KEEP(lines_3); SNK_DROP(lines_3); SNK_CHECK_GC(58);
     } SNK_END_GUARD  SNK_DROP(g); SNK_PASS();
     SNK_TRY {
         {
-            auto&& snk_held_1 = snakehead::make<Guard>();  SNK_KEEP(snk_held_1);
-            SNK_WITH(snk_held_1, 60, Guard*) {
+            auto&& held = py::make<Guard>();  SNK_KEEP(held);
+            SNK_WITH(held, 60, Guard*) {
                 // L61: print(1 // 0)
-                snakehead::Int floordiv_1{};
-                SNK_REQUIRE(snakehead::floordiv(snakehead::Int(1), snakehead::Int(0), floordiv_1),
-                        61);
-                snakehead::print(floordiv_1);  SNK_GC();
+                Int floordiv_1{};
+                SNK_REQUIRE(py::floordiv(Int(1), Int(0), floordiv_1), 61);
+                py::print(floordiv_1);  SNK_GC();
             } SNK_END_WITH
         }
                 SNK_PASS();
-    } SNK_EXCEPT(snakehead::ZeroDivisionError, e) {
+    } SNK_EXCEPT(ZeroDivisionError, e) {
         // L63: print(lines(e.__traceback__))
-        snakehead::list<snakehead::Int> lines_4 =
-                ::snk::std_traceback_generators::lines(snakehead::exception_traceback_read(e));
+        list<Int> lines_4 = std_traceback_generators::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_4); SNK_CHECK_GC(63);
-        snakehead::print(lines_4);  SNK_KEEP(lines_4); SNK_DROP(lines_4); SNK_CHECK_GC(63);
+        py::print(lines_4);  SNK_KEEP(lines_4); SNK_DROP(lines_4); SNK_CHECK_GC(63);
     } SNK_END_TRY
     {
-        auto&& snk_held_2 = snakehead::make<Guard>();  SNK_KEEP(snk_held_2);
-        SNK_WITH(snk_held_2, 64, Guard*) {
-            snakehead::print("fine");  SNK_GC();
+        auto&& held_2 = py::make<Guard>();  SNK_KEEP(held_2);
+        SNK_WITH(held_2, 64, Guard*) {
+            py::print("fine");  SNK_GC();
         } SNK_END_WITH
     }
             SNK_PASS();
     SNK_TRY {
         {
-            auto&& snk_held_3 = badenter_obj.make();  SNK_KEEP(snk_held_3); SNK_GC();
-            SNK_WITH(snk_held_3, 67, BadEnter*) {
-                snakehead::print("no");  SNK_GC();
+            auto&& held_3 = badenter_obj.make();  SNK_KEEP(held_3); SNK_GC();
+            SNK_WITH(held_3, 67, BadEnter*) {
+                py::print("no");  SNK_GC();
             } SNK_END_WITH
         }
                 SNK_PASS();
-    } SNK_EXCEPT(snakehead::RuntimeError, e) {
+    } SNK_EXCEPT(RuntimeError, e) {
         // L70: print(lines(e.__traceback__))
-        snakehead::list<snakehead::Int> lines_5 =
-                ::snk::std_traceback_generators::lines(snakehead::exception_traceback_read(e));
+        list<Int> lines_5 = std_traceback_generators::lines(py::exception_traceback_read(e));
                 SNK_KEEP(lines_5); SNK_CHECK_GC(70);
-        snakehead::print(lines_5);  SNK_KEEP(lines_5); SNK_DROP(lines_5); SNK_CHECK_GC(70);
+        py::print(lines_5);  SNK_KEEP(lines_5); SNK_DROP(lines_5); SNK_CHECK_GC(70);
     } SNK_END_TRY
 }
 
@@ -305,21 +294,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::std_traceback_generators::main();  SNK_CHECK_GC(73);
+    std_traceback_generators::main();  SNK_CHECK_GC(73);
 }
 
 // The module's initialisation (std_traceback_generators.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -328,43 +317,40 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_traceback_generators::snk_h_init();  SNK_CHECK(73);
+    std_traceback_generators::snk_h_init();  SNK_CHECK(73);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Guard::trace_fields(snakehead::Tracer&) const {}
+void Guard::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Guard::gc_type{sizeof(Guard), nullptr, nullptr, false, 0,
-        &Guard::descriptor};
-const snakehead::Descriptor Guard::descriptor{"Guard", nullptr, &Guard::gc_type, "__main__",
-        snakehead::type_id("__main__", "Guard"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Guard>};
+const py::GcType Guard::gc_type{sizeof(Guard), nullptr, nullptr, false, 0, &Guard::descriptor};
+const py::Descriptor Guard::descriptor{"Guard", nullptr, &Guard::gc_type, "__main__",
+        py::type_id("__main__", "Guard"), py::Kind::Class, 0, py::object_offset_of<Guard>};
 
-void BadEnter::trace_fields(snakehead::Tracer&) const {}
+void BadEnter::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType BadEnter::gc_type{sizeof(BadEnter), nullptr, nullptr, false, 0,
+const py::GcType BadEnter::gc_type{sizeof(BadEnter), nullptr, nullptr, false, 0,
         &BadEnter::descriptor};
-const snakehead::Descriptor BadEnter::descriptor{"BadEnter", nullptr, &BadEnter::gc_type,
-        "__main__", snakehead::type_id("__main__", "BadEnter"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<BadEnter>};
+const py::Descriptor BadEnter::descriptor{"BadEnter", nullptr, &BadEnter::gc_type, "__main__",
+        py::type_id("__main__", "BadEnter"), py::Kind::Class, 0, py::object_offset_of<BadEnter>};
 
-void gen::trace_fields(snakehead::Tracer& t) const
+void gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->floordiv_1);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->n);
+    py::trace(t, this->x);
+    py::trace(t, this->floordiv_1);
 }
 
 SNK_GENERATOR_TABLES(gen, "gen");
 
-void gen2::trace_fields(snakehead::Tracer& t) const
+void gen2::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->v);
-    snakehead::trace(t, this->gen_1);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->n);
+    py::trace(t, this->v);
+    py::trace(t, this->gen_1);
 }
 
 SNK_GENERATOR_TABLES(gen2, "gen2");

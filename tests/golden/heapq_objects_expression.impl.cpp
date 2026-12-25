@@ -15,16 +15,20 @@ import heapq;
 
 namespace snk::heapq_objects_expression {
 
+using py::dict, py::fn, py::str;
+
+constexpr const char* snk_file_ = "heapq_objects_expression.py";
+
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void V::init_(snakehead::Int n)
+SNK_SMALL void V::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L10: def __lt__(self, other: "V") -> bool:
 SNK_SMALL bool V::snk_u_ZuZult_Zu(V* other)
 {
-    return n < other->n;
+    return this->n < other->n;
 }
 
 // L15: def __init__(self) -> None:
@@ -32,118 +36,111 @@ SNK_SMALL void H::init_()
 {
     SNK_DEF("__init__", 15, void);  SNK_ROOTS(this);
 
-    items = snakehead::stored<snakehead::list<V*>>(this, snakehead::list<V*>());  SNK_GC();
+    this->items = py::stored<list<V*>>(this, list<V*>());  SNK_GC();
 }
 
 // L18: def get(self) -> list[V]:
-SNK_SMALL snakehead::list<V*> H::get()
+SNK_SMALL list<V*> H::get()
 {
-    SNK_DEF("get", 18, snakehead::list<V*>);
+    SNK_DEF("get", 18, list<V*>);
 
-    snakehead::print_with(" ", " ", "get");
-    return items;
+    py::print_with(" ", " ", "get");
+    return this->items;
 }
 
-bool lambda_closure_0::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_0::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 26, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_1::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_1::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 27, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_2::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_2::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 27, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_3::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_3::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 29, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_4::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_4::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 30, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
 // L23: def main() -> None:
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((snakehead::stack<H>) h_obj, (H*) h, (snakehead::shadow::ErasedWide) snk_held_1,
-            (snakehead::Int) n, (snakehead::Int) snk_u,
-            (snakehead::dict<snakehead::str, snakehead::list<V*>>) rows,
-            (snakehead::list<V*>) item_2, (snakehead::Int) snk_u_2);
+    SNK_ROOTS((py::stack<H>) h_obj, (H*) h, (py::shadow::ErasedWide) held, (Int) n, (Int) snk_u,
+            (dict<str, list<V*>>) rows, (list<V*>) item_2, (Int) snk_u_2);
 
-    snakehead::stack<H> h_obj;  SNK_KEEP(h_obj);
-    H* h = snakehead::init_rooted(h_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(24);
+    py::stack<H> h_obj;  SNK_KEEP(h_obj);
+    H* h = py::init_rooted(h_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(24);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{3, 1, 2};  SNK_KEEP(snk_held_1);
-        for (snakehead::Int n : snk_held_1) {  SNK_KEEP(n); SNK_GC_POLL(25);
+        auto&& held = list<Int>{3, 1, 2};  SNK_KEEP(held);
+        for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(25);
             // L26: heapq.heappush(h.get(), V(n))
-            snakehead::list<V*> snk_h_part_heap_26_8 = h->get();  SNK_CHECK(26);
+            list<V*> part_heap = h->get();  SNK_CHECK(26);
             // L26: heapq.heappush(h.get(), V(n))
-            V* item = snakehead::init(snakehead::make<V>(), n);
-            snakehead::fn<bool(V*, V*)> less = lambda_closure_0{};
-            ::snk::heapq::_heappush_objects<V*>(snk_h_part_heap_26_8, item, less);  SNK_CHECK(26);
-            snakehead::NoneType snk_h_part_heap_result_26_8 = nullptr;
+            V* item = py::init(py::make<V>(), n);
+            fn<bool(V*, V*)> less = lambda_closure_0{};
+            ::snk::heapq::_heappush_objects<V*>(part_heap, item, less);  SNK_CHECK(26);
+            py::NoneType part_heap_result = nullptr;
         }
     }
     // L27: print(heapq.heappop(h.get()).n, heapq.heapreplace(h.get(), V(9)).n)
-    snakehead::list<V*> snk_h_part_heap_27_10 = h->get();  SNK_CHECK(27);
-    V* snk_h_part_heap_result_27_10 =
-            ::snk::heapq::_heappop_objects<V*>(snk_h_part_heap_27_10, lambda_closure_1{});
+    list<V*> part_heap_2 = h->get();  SNK_CHECK(27);
+    V* part_heap_result_2 = ::snk::heapq::_heappop_objects<V*>(part_heap_2, lambda_closure_1{});
             SNK_CHECK(27);
-    snakehead::Int snk_u = snk_h_part_heap_result_27_10->n;  SNK_KEEP(snk_u);
-    snakehead::list<V*> snk_h_part_heap_27_36 = h->get();  SNK_CHECK(27);
+    Int snk_u = part_heap_result_2->n;  SNK_KEEP(snk_u);
+    list<V*> part_heap_3 = h->get();  SNK_CHECK(27);
     // L27: heapq.heapreplace(h.get(), V(9)).n)
-    V* item_1 = snakehead::init(snakehead::make<V>(), 9);
-    snakehead::fn<bool(V*, V*)> less_1 = lambda_closure_2{};
-    V* snk_h_part_heap_result_27_36 =
-            ::snk::heapq::_heapreplace_objects<V*>(snk_h_part_heap_27_36, item_1, less_1);
+    V* item_1 = py::init(py::make<V>(), 9);
+    fn<bool(V*, V*)> less_1 = lambda_closure_2{};
+    V* part_heap_result_3 = ::snk::heapq::_heapreplace_objects<V*>(part_heap_3, item_1, less_1);
             SNK_CHECK(27);
-    snakehead::Int snk_u_1 = snk_h_part_heap_result_27_36->n;
-    snakehead::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(27);
-    snakehead::dict<snakehead::str, snakehead::list<V*>> rows =
-            snakehead::dict<snakehead::str, snakehead::list<V*>>{
-            {"a", snakehead::list<V*>{snakehead::init(snakehead::make<V>(), 4),
-            snakehead::init(snakehead::make<V>(), 2)}}};  SNK_KEEP(rows);
+    Int snk_u_1 = part_heap_result_3->n;
+    py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(27);
+    dict<str, list<V*>> rows = dict<str, list<V*>>{
+            {"a", list<V*>{py::init(py::make<V>(), 4), py::init(py::make<V>(), 2)}}};
+            SNK_KEEP(rows);
     // L29: heapq.heapify(rows["a" + ""])
     // L29: rows["a" + ""])
-    snakehead::list<V*> item_2 = snakehead::unfilled<snakehead::list<V*>>();
-    SNK_REQUIRE(rows.item(snakehead::str("a") + snakehead::str(""), item_2), 29);
-            SNK_KEEP(item_2); SNK_GC();
-    snakehead::list<V*> snk_h_part_heap_29_4 = item_2;  SNK_DROP(item_2);
-    ::snk::heapq::_heapify_objects<V*>(snk_h_part_heap_29_4, lambda_closure_3{});  SNK_CHECK(29);
-    snakehead::NoneType snk_h_part_heap_result_29_4 = nullptr;
+    list<V*> item_2 = py::unfilled<list<V*>>();
+    SNK_REQUIRE(rows.item(str("a") + str(""), item_2), 29);  SNK_KEEP(item_2); SNK_GC();
+    list<V*> part_heap_4 = item_2;  SNK_DROP(item_2);
+    ::snk::heapq::_heapify_objects<V*>(part_heap_4, lambda_closure_3{});  SNK_CHECK(29);
+    py::NoneType part_heap_result_4 = nullptr;
     // L30: print(rows["a"][0].n, heapq.heappushpop(h.get(), V(0)).n)
-    snakehead::list<V*> item_3 = snakehead::unfilled<snakehead::list<V*>>();
+    list<V*> item_3 = py::unfilled<list<V*>>();
     SNK_REQUIRE(rows.item("a", item_3), 30);  SNK_DROP(rows);
     V* item_4 = nullptr;
     SNK_REQUIRE(item_3.item(0, item_4), 30);
-    snakehead::Int snk_u_2 = item_4->n;  SNK_KEEP(snk_u_2);
-    snakehead::list<V*> snk_h_part_heap_30_26 = h->get();  SNK_DROP(h); SNK_CHECK(30);
+    Int snk_u_2 = item_4->n;  SNK_KEEP(snk_u_2);
+    list<V*> part_heap_5 = h->get();  SNK_DROP(h); SNK_CHECK(30);
     // L30: heapq.heappushpop(h.get(), V(0)).n)
-    V* item_5 = snakehead::init(snakehead::make<V>(), 0);
-    snakehead::fn<bool(V*, V*)> less_2 = lambda_closure_4{};
-    V* snk_h_part_heap_result_30_26 =
-            ::snk::heapq::_heappushpop_objects<V*>(snk_h_part_heap_30_26, item_5, less_2);
+    V* item_5 = py::init(py::make<V>(), 0);
+    fn<bool(V*, V*)> less_2 = lambda_closure_4{};
+    V* part_heap_result_5 = ::snk::heapq::_heappushpop_objects<V*>(part_heap_5, item_5, less_2);
             SNK_CHECK(30);
-    snakehead::Int snk_u_3 = snk_h_part_heap_result_30_26->n;
-    snakehead::print(snk_u_2, snk_u_3);  SNK_KEEP(snk_u_2); SNK_CHECK_GC(30);
+    Int snk_u_3 = part_heap_result_5->n;
+    py::print(snk_u_2, snk_u_3);  SNK_KEEP(snk_u_2); SNK_CHECK_GC(30);
 }
 
 // heapq_objects_expression.py's top, which the initialisation runs.
@@ -151,21 +148,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::heapq_objects_expression::main();  SNK_CHECK_GC(33);
+    heapq_objects_expression::main();  SNK_CHECK_GC(33);
 }
 
 // The module's initialisation (heapq_objects_expression.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -174,33 +171,33 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::heapq_objects_expression::snk_h_init();  SNK_CHECK(3);
+    heapq_objects_expression::snk_h_init();  SNK_CHECK(3);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void V::trace_fields(snakehead::Tracer& t) const
+void V::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(V, "V", "__main__");
 
-void H::trace_fields(snakehead::Tracer& t) const
+void H::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->items);
+    py::trace(t, this->items);
 }
 
 SNK_CLASS_TABLES(H, "H", "__main__");
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::heapq_objects_expression

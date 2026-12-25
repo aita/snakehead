@@ -1,602 +1,602 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-94 126 class RLock:
-144 192 class Condition:
+56 92 class Lock:
+97 126 class RLock:
+147 192 class Condition:
 224 349 class Event:
-271 577 class Thread:
-381 652 def run() -> None:
-393 653 function()
-402 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-404 652 def run() -> None:
-405 654 return run
-409 658 def run() -> None:
-422 659 function(a)
-432 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-434 658 def run() -> None:
-435 660 return run
-439 664 def run() -> None:
-453 665 function(a, b)
-464 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-467 664 def run() -> None:
-468 666 return run
+270 577 class Thread:
+377 652 def run() -> None:
+389 653 function()
+398 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+400 652 def run() -> None:
+401 654 return run
+405 658 def run() -> None:
+418 659 function(a)
+428 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+430 658 def run() -> None:
+431 660 return run
+435 664 def run() -> None:
+449 665 function(a, b)
+460 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+462 664 def run() -> None:
+463 666 return run
 file threading.impl.cpp ../../stdlib/threading.py
-43 97 def __init__(self) -> None:
-45 98 self._state: int = 0
-52 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
-56 105 _check_timeout(blocking, timeout)
-58 106 return _lock_acquire(self, blocking, timeout)
-66 108 def release(self) -> None:
-70 113 _lock_release(self)
-75 115 def locked(self) -> bool:
-77 117 return _lock_locked(self)
-81 119 def __enter__(self) -> bool:
-86 120 return _lock_acquire(self, True, -1.0)
-92 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-96 123 _lock_release(self)
-101 135 def __init__(self) -> None:
-103 136 self._block = Lock()
-104 137 self._owner: int = 0
-105 138 self._count: int = 0
-110 140 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
-114 142 _check_timeout(blocking, timeout)
-116 143 me = get_ident()
-117 144 if self._owner == me:
-118 145 self._count += 1
-120 146 return True
-122 147 rc = _lock_acquire(self._block, blocking, timeout)
-124 148 if rc:
-125 149 self._owner = me
-126 150 self._count = 1
-128 151 return rc
-133 153 def release(self) -> None:
-137 155 if self._owner != get_ident():
-139 156 raise RuntimeError("cannot release un-acquired lock")
-142 157 self._count -= 1
-145 158 if self._count == 0:
-146 159 self._owner = 0
-147 160 _lock_release(self._block)
-153 162 def locked(self) -> bool:
-155 164 return _lock_locked(self._block)
-159 166 def __enter__(self) -> bool:
-164 167 return self.acquire()
-170 169 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-174 170 self.release()
-179 174 def _acquire_restore(self, count: int, owner: int) -> None:
-183 175 _lock_restore(self._block)
-184 176 self._count = count
-185 177 self._owner = owner
-189 179 def _release_save(self) -> int:
-193 180 if self._count == 0:
-196 181 raise RuntimeError("cannot release un-acquired lock")
-199 182 count = self._count
-200 183 self._count = 0
-201 184 self._owner = 0
-202 185 _lock_release(self._block)
-203 186 return count
-207 188 def _is_owned(self) -> bool:
-209 189 return self._owner == get_ident()
-213 203 def __init__(self, lock: Lock | RLock | None = None) -> None:
-215 205 self._lock: Lock | None = None
-216 206 self._rlock: RLock | None = None
-217 207 if lock is None:
-218 208 self._rlock = RLock()
-219 209 elif isinstance(lock, Lock):
-220 210 self._lock = lock
-222 212 self._rlock = lock
-225 213 self._waiters: list[Lock] = []
+46 97 def __init__(self) -> None:
+48 98 self._state: int = 0
+55 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+59 105 _check_timeout(blocking, timeout)
+61 106 return _lock_acquire(self, blocking, timeout)
+69 108 def release(self) -> None:
+73 113 _lock_release(self)
+78 115 def locked(self) -> bool:
+80 117 return _lock_locked(self)
+84 119 def __enter__(self) -> bool:
+89 120 return _lock_acquire(self, True, -1.0)
+95 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+99 123 _lock_release(self)
+104 135 def __init__(self) -> None:
+106 136 self._block = Lock()
+107 137 self._owner: int = 0
+108 138 self._count: int = 0
+113 140 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+117 142 _check_timeout(blocking, timeout)
+119 143 me = get_ident()
+120 144 if self._owner == me:
+121 145 self._count += 1
+122 146 return True
+124 147 rc = _lock_acquire(self._block, blocking, timeout)
+126 148 if rc:
+127 149 self._owner = me
+128 150 self._count = 1
+130 151 return rc
+135 153 def release(self) -> None:
+139 155 if self._owner != get_ident():
+141 156 raise RuntimeError("cannot release un-acquired lock")
+144 157 self._count -= 1
+146 158 if self._count == 0:
+147 159 self._owner = 0
+148 160 _lock_release(self._block)
+154 162 def locked(self) -> bool:
+156 164 return _lock_locked(self._block)
+160 166 def __enter__(self) -> bool:
+165 167 return self.acquire()
+171 169 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+175 170 self.release()
+180 174 def _acquire_restore(self, count: int, owner: int) -> None:
+184 175 _lock_restore(self._block)
+185 176 self._count = count
+186 177 self._owner = owner
+190 179 def _release_save(self) -> int:
+194 180 if self._count == 0:
+197 181 raise RuntimeError("cannot release un-acquired lock")
+200 182 count = self._count
+201 183 self._count = 0
+202 184 self._owner = 0
+203 185 _lock_release(self._block)
+204 186 return count
+208 188 def _is_owned(self) -> bool:
+210 189 return self._owner == get_ident()
+214 203 def __init__(self, lock: Lock | RLock | None = None) -> None:
+216 205 self._lock: Lock | None = None
+217 206 self._rlock: RLock | None = None
+218 207 if lock is None:
+219 208 self._rlock = RLock()
+220 209 elif isinstance(lock, Lock):
+221 210 self._lock = lock
+223 212 self._rlock = lock
+226 213 self._waiters: list[Lock] = []
 231 215 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
 235 217 lock = self._lock
-237 218 if lock is not None:
-239 219 return lock.acquire(blocking, timeout)
-243 220 rlock = self._rlock
-244 221 assert rlock is not None
-248 222 return rlock.acquire(blocking, timeout)
-254 224 def release(self) -> None:
-258 226 lock = self._lock
-259 227 if lock is not None:
-260 228 lock.release()
-261 229 return
-263 230 rlock = self._rlock
-264 231 assert rlock is not None
-267 232 rlock.release()
-272 234 def locked(self) -> bool:
-276 236 lock = self._lock
-277 237 if lock is not None:
-278 238 return lock.locked()
-280 239 rlock = self._rlock
-281 240 assert rlock is not None
-284 241 return rlock.locked()
-288 243 def __enter__(self) -> bool:
-293 244 return self.acquire()
-299 246 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-303 247 self.release()
-308 249 def _is_owned(self) -> bool:
-312 251 lock = self._lock
-314 252 if lock is not None:
-318 253 if lock.acquire(False):
-320 254 lock.release()
-321 255 return False
-323 256 return True
-326 257 rlock = self._rlock
-327 258 assert rlock is not None
-330 259 return rlock._is_owned()
-343 261 def wait(self, timeout: float | None = None) -> bool:
-351 272 if not self._is_owned():
-354 273 raise RuntimeError("cannot wait on un-acquired lock")
-357 274 waiter = Lock()
-358 275 waiter.acquire()
-359 276 self._waiters.append(waiter)
-360 277 rlock = self._rlock
-361 278 count = 0
-362 279 if rlock is not None:
-363 280 count = rlock._release_save()
-365 282 self.release()
-367 283 gotit = False
-368 284 try:  # restore state no matter what (e.g., KeyboardInterrupt)
-369 285 if timeout is None:
-371 286 gotit = waiter.acquire()
-373 287 elif timeout > 0:
-375 288 gotit = waiter.acquire(True, timeout)
-379 290 gotit = waiter.acquire(False)
-l 369 382
-383 292 if rlock is not None:
-384 293 rlock._acquire_restore(count, get_ident())
-385 294 elif self._lock is not None:
-387 295 _lock_restore(self._lock)
-392 296 if not gotit and waiter in self._waiters:
-393 297 self._waiters.remove(waiter)
-l 383 396
-397 298 return gotit
-406 300 def wait_for(self, predicate: Callable[[], bool], timeout: float | None = None) -> bool:
-411 307 waittime = timeout
-412 308 endtime = -1.0
-413 309 result = predicate()
-414 310 while not result:
-415 311 if waittime is not None:
-416 312 if endtime < 0:
-417 313 endtime = _time() + waittime
-420 315 waittime = endtime - _time()
-422 316 if waittime <= 0:
-423 317 break
-428 318 self.wait(waittime)
-429 319 result = predicate()
-431 320 return result
-439 322 def notify(self, n: int = 1) -> None:
-445 328 if not self._is_owned():
-448 329 raise RuntimeError("cannot notify on un-acquired lock")
-451 330 waiters = self._waiters
-452 331 while len(waiters) > 0 and n > 0:
-453 332 waiter = waiters.pop(0)
-454 333 waiter.release()
-455 334 n -= 1
-464 336 def notify_all(self) -> None:
-468 342 self.notify(len(self._waiters))
-472 357 def __init__(self) -> None:
-476 358 self._cond = Condition(Lock())
-479 359 self._flag = False
-484 361 def is_set(self) -> bool:
-486 363 return self._flag
-494 365 def set(self) -> None:
-499 371 with self._cond:
-502 372 self._flag = True
-503 373 self._cond.notify_all()
-l 501 504
-506 371 with self._cond:
-514 375 def clear(self) -> None:
-519 381 with self._cond:
-522 382 self._flag = False
-l 521 523
-525 381 with self._cond:
-536 384 def wait(self, timeout: float | None = None) -> bool:
-542 393 with self._cond:
-545 394 signaled = self._flag
-546 395 if not signaled:
-548 396 signaled = self._cond.wait(timeout)
-551 397 return signaled
-l 544 552
-554 393 with self._cond:
-565 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-570 593 self._target = target
-572 595 self.name = _newname(_target_name) if name is None or name == "" else name
-580 596 self._ident: int = 0  # set before the thread runs
-581 597 self._started: int = 0
-582 598 self._done: int = 0
-590 600 def start(self) -> None:
-594 606 _thread_start(self, self.name, self.run)
-604 608 def run(self) -> None:
-608 615 target = self._target
-609 616 if target is not None:
-610 617 target()
-620 619 def join(self, timeout: float | None = None) -> None:
-624 626 if self._started == 0:
-626 627 raise RuntimeError("cannot join thread before it is started")
-629 628 if self._ident == get_ident():
-631 629 raise RuntimeError("cannot join current thread")
-634 630 if timeout is None:
-635 631 _thread_join(self, -1.0)
-637 633 _check_range(timeout)
-638 634 _thread_join(self, max(timeout, 0.0))
-645 637 def ident(self) -> int | None:
-647 639 ident = self._ident
-648 640 return ident if ident != 0 else None
-654 642 def is_alive(self) -> bool:
-656 644 return self._started != 0 and not _thread_done(self)
-662 34 def get_ident() -> int:
-672 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-682 49 def _lock_release(lock: Lock) -> None: ...
-690 53 def _lock_locked(lock: Lock) -> bool: ...
-696 58 def _lock_restore(lock: Lock) -> None: ...
-702 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-710 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-720 70 def _thread_done(thread: Thread) -> bool: ...
-726 74 def _isnan(x: float) -> bool: ...
-732 77 def _check_range(timeout: float) -> None:
-736 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-738 79 raise ValueError("Invalid value NaN (not a number)")
-741 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-744 81 raise OverflowError("timestamp out of range for platform time_t")
-750 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-754 85 _check_range(timeout)
-755 86 if not blocking and timeout != -1.0:
-757 87 raise ValueError("can't specify a timeout for a non-blocking call")
-761 88 if timeout < 0 and timeout != -1.0:
-763 89 raise ValueError("timeout value must be a non-negative number")
-769 346 def _time() -> float: ...
-775 567 def _newname(target: str) -> str:
-781 569 with _counter_lock:
-785 570 _counter += 1
-788 571 n = _counter
-l 784 789
-791 569 with _counter_lock:
-792 572 if target != "":
-794 573 return f"Thread-{n} ({target})"
-800 574 return f"Thread-{n}"
-809 30 TIMEOUT_MAX: float = 9223372036.0
-813 400 _counter_lock = Lock()
-815 401 _counter: int = 0
-820 30 TIMEOUT_MAX: float = 9223372036.0
+236 218 if lock is not None:
+238 219 return lock.acquire(blocking, timeout)
+242 220 rlock = self._rlock
+243 221 assert rlock is not None
+247 222 return rlock.acquire(blocking, timeout)
+253 224 def release(self) -> None:
+257 226 lock = self._lock
+258 227 if lock is not None:
+259 228 lock.release()
+260 229 return
+262 230 rlock = self._rlock
+263 231 assert rlock is not None
+266 232 rlock.release()
+271 234 def locked(self) -> bool:
+275 236 lock = self._lock
+276 237 if lock is not None:
+277 238 return lock.locked()
+279 239 rlock = self._rlock
+280 240 assert rlock is not None
+283 241 return rlock.locked()
+287 243 def __enter__(self) -> bool:
+292 244 return self.acquire()
+298 246 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+302 247 self.release()
+307 249 def _is_owned(self) -> bool:
+311 251 lock = self._lock
+312 252 if lock is not None:
+316 253 if lock.acquire(False):
+318 254 lock.release()
+319 255 return False
+321 256 return True
+324 257 rlock = self._rlock
+325 258 assert rlock is not None
+328 259 return rlock._is_owned()
+341 261 def wait(self, timeout: float | None = None) -> bool:
+348 272 if not self._is_owned():
+351 273 raise RuntimeError("cannot wait on un-acquired lock")
+354 274 waiter = Lock()
+355 275 waiter.acquire()
+356 276 self._waiters.append(waiter)
+357 277 rlock = self._rlock
+358 278 count = 0
+359 279 if rlock is not None:
+360 280 count = rlock._release_save()
+362 282 self.release()
+364 283 gotit = False
+365 284 try:  # restore state no matter what (e.g., KeyboardInterrupt)
+366 285 if timeout is None:
+368 286 gotit = waiter.acquire()
+370 287 elif timeout > 0:
+372 288 gotit = waiter.acquire(True, timeout)
+376 290 gotit = waiter.acquire(False)
+l 366 379
+380 292 if rlock is not None:
+381 293 rlock._acquire_restore(count, get_ident())
+382 294 elif self._lock is not None:
+384 295 _lock_restore(self._lock)
+389 296 if not gotit and waiter in self._waiters:
+390 297 self._waiters.remove(waiter)
+l 380 393
+394 298 return gotit
+403 300 def wait_for(self, predicate: Callable[[], bool], timeout: float | None = None) -> bool:
+407 307 waittime = timeout
+408 308 endtime = -1.0
+409 309 result = predicate()
+410 310 while not result:
+411 311 if waittime is not None:
+412 312 if endtime < 0:
+413 313 endtime = _time() + waittime
+415 315 waittime = endtime - _time()
+417 316 if waittime <= 0:
+418 317 break
+423 318 self.wait(waittime)
+424 319 result = predicate()
+426 320 return result
+434 322 def notify(self, n: int = 1) -> None:
+440 328 if not self._is_owned():
+443 329 raise RuntimeError("cannot notify on un-acquired lock")
+446 330 waiters = self._waiters
+447 331 while len(waiters) > 0 and n > 0:
+448 332 waiter = waiters.pop(0)
+449 333 waiter.release()
+450 334 n -= 1
+459 336 def notify_all(self) -> None:
+463 342 self.notify(len(self._waiters))
+467 357 def __init__(self) -> None:
+471 358 self._cond = Condition(Lock())
+474 359 self._flag = False
+479 361 def is_set(self) -> bool:
+481 363 return self._flag
+489 365 def set(self) -> None:
+493 371 with self._cond:
+496 372 self._flag = True
+497 373 self._cond.notify_all()
+l 495 498
+500 371 with self._cond:
+508 375 def clear(self) -> None:
+512 381 with self._cond:
+515 382 self._flag = False
+l 514 516
+518 381 with self._cond:
+529 384 def wait(self, timeout: float | None = None) -> bool:
+534 393 with self._cond:
+537 394 signaled = self._flag
+538 395 if not signaled:
+540 396 signaled = self._cond.wait(timeout)
+543 397 return signaled
+l 536 544
+546 393 with self._cond:
+557 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+561 593 self._target = target
+563 595 self.name = _newname(_target_name) if name is None or name == "" else name
+571 596 self._ident: int = 0  # set before the thread runs
+572 597 self._started: int = 0
+573 598 self._done: int = 0
+581 600 def start(self) -> None:
+585 606 _thread_start(self, self.name, self.run)
+595 608 def run(self) -> None:
+599 615 target = self._target
+600 616 if target is not None:
+601 617 target()
+611 619 def join(self, timeout: float | None = None) -> None:
+615 626 if self._started == 0:
+617 627 raise RuntimeError("cannot join thread before it is started")
+620 628 if self._ident == get_ident():
+622 629 raise RuntimeError("cannot join current thread")
+625 630 if timeout is None:
+626 631 _thread_join(self, -1.0)
+628 633 _check_range(timeout)
+629 634 _thread_join(self, max(timeout, 0.0))
+635 637 def ident(self) -> int | None:
+637 639 ident = self._ident
+638 640 return ident if ident != 0 else None
+643 642 def is_alive(self) -> bool:
+645 644 return self._started != 0 and not _thread_done(self)
+651 34 def get_ident() -> int:
+661 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+671 49 def _lock_release(lock: Lock) -> None: ...
+679 53 def _lock_locked(lock: Lock) -> bool: ...
+685 58 def _lock_restore(lock: Lock) -> None: ...
+691 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+699 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+709 70 def _thread_done(thread: Thread) -> bool: ...
+715 74 def _isnan(x: float) -> bool: ...
+721 77 def _check_range(timeout: float) -> None:
+725 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+727 79 raise ValueError("Invalid value NaN (not a number)")
+730 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+733 81 raise OverflowError("timestamp out of range for platform time_t")
+739 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+743 85 _check_range(timeout)
+744 86 if not blocking and timeout != -1.0:
+746 87 raise ValueError("can't specify a timeout for a non-blocking call")
+749 88 if timeout < 0 and timeout != -1.0:
+751 89 raise ValueError("timeout value must be a non-negative number")
+757 346 def _time() -> float: ...
+763 567 def _newname(target: str) -> str:
+768 569 with _counter_lock:
+771 570 _counter += 1
+773 571 n = _counter
+l 770 774
+776 569 with _counter_lock:
+777 572 if target != "":
+779 573 return f"Thread-{n} ({target})"
+785 574 return f"Thread-{n}"
+794 30 TIMEOUT_MAX: float = 9223372036.0
+798 400 _counter_lock = Lock()
+800 401 _counter: int = 0
+805 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_asked.cppm threads_asked.py
 0 297 main()
-33 10 class Cell:
-45 15 class Box:
-98 155 def drain() -> None:
+38 10 class Cell:
+50 15 class Box:
+102 155 def drain() -> None:
 file threads_asked.impl.cpp threads_asked.py
 0 297 main()
-30 11 def __init__(self, v: int) -> None:
-32 12 self.v = v
-36 16 def __init__(self) -> None:
-40 17 self.xs: list[int] = []
-42 18 self.table: dict[int, int] = {}
-45 19 self.cells: dict[int, Cell] = {}
+34 11 def __init__(self, v: int) -> None:
+36 12 self.v = v
+40 16 def __init__(self) -> None:
+44 17 self.xs: list[int] = []
+45 18 self.table: dict[int, int] = {}
+46 19 self.cells: dict[int, Cell] = {}
 47 20 self.stop = False
 48 21 self.count = 0
 49 22 self.began = Event()
-f 37 51 16 __init__
-54 29 def total(xs: list[int]) -> int:
-58 30 t = 0
-59 31 n = len(xs)
-61 32 for i in range(n):
-68 33 t += xs[i]
-73 34 for x in xs:
-75 35 t += x
-77 36 for i in range(len(xs)):
-95 37 xs[i] = xs[i] + 1
-99 38 xs[i] += 1
-109 37 xs[i] = xs[i] + 1
-113 38 xs[i] += 1
-119 39 k = 0
-120 40 while k < len(xs):
-123 41 t += xs[k] * xs[-1]
-128 42 k += 1
-130 43 return t
-f 55 131 29 total
-134 46 def nested(cells: list[Cell]) -> int:
-138 47 t = 0
-139 48 n = len(cells)
-140 49 for i in range(n):
-145 50 a = cells[i]
-148 51 for j in range(i + 1, n):
-152 52 b = cells[j]
-155 53 a.v += 1
-157 54 t += a.v * b.v % 7
-165 55 return t
-f 135 166 46 nested
-170 58 def tolerant(xs: list[int], rounds: int) -> tuple[int, int]:
-175 60 good = 0
-176 61 bad = 0
-177 62 for _ in range(rounds):
-210 63 n = len(xs)
-212 64 try:
-213 65 for i in range(n):
-218 66 if xs[i] != 7:
-221 67 bad += 1
-223 68 good += 1
-l 213 226
-227 70 good += 1
-l 227 228
-229 71 try:
-230 72 for i in range(n):
-233 73 xs[i] = 7
-l 230 236
-237 75 good += 1
-l 237 238
-239 76 for x in xs:
-240 77 if x != 7:
-241 78 bad += 1
-250 63 n = len(xs)
-252 64 try:
-253 65 for i in range(n):
-258 66 if xs[i] != 7:
-261 67 bad += 1
-263 68 good += 1
-l 253 266
-267 70 good += 1
-l 267 268
-269 71 try:
-270 72 for i in range(n):
-273 73 xs[i] = 7
-l 270 276
-277 75 good += 1
-l 277 278
-279 76 for x in xs:
-280 77 if x != 7:
-281 78 bad += 1
-287 79 return (min(good, 1), bad)
-f 172 288 58 tolerant
-291 82 def shorten(box: Box) -> None:
-295 83 xs = box.xs
-296 84 while not box.stop:
-297 85 while len(xs) > 3:
-299 86 xs.pop()
-301 87 for _ in range(60):
-303 88 xs.append(7)
-305 89 box.count += 1
-307 90 box.began.set()
-f 292 309 82 shorten
-312 93 def give(xs: list[int]) -> None:
-314 94 SHARED.xs = xs
-320 97 def give_deeper(xs: list[int], really: bool) -> None:
-324 98 if really:
-325 99 give(xs)
-f 321 327 97 give_deeper
-331 102 def shares_by_field(own: list[int], go: Event) -> int:
-335 104 good = 0
-345 105 for i in range(len(own)):
-359 106 if i == 0:
-360 107 SHARED.xs = own
-363 108 go.set()
-365 109 try:
-368 110 if own[i] == 7:
-371 111 good += 1
-l 366 373
-374 113 good += 1
-l 374 375
-382 106 if i == 0:
-383 107 SHARED.xs = own
-386 108 go.set()
-388 109 try:
-391 110 if own[i] == 7:
-394 111 good += 1
-l 389 396
-397 113 good += 1
-l 397 398
-402 114 return good
-f 332 403 102 shares_by_field
-406 117 def shares_by_call(own: list[int], go: Event) -> int:
-410 118 good = 0
-420 119 for i in range(len(own)):
-434 120 give_deeper(own, i == 0)
-435 121 if i == 0:
-436 122 go.set()
-438 123 try:
-441 124 if own[i] == 7:
-444 125 good += 1
-l 439 446
-447 127 good += 1
-l 447 448
-455 120 give_deeper(own, i == 0)
-456 121 if i == 0:
-457 122 go.set()
-459 123 try:
-462 124 if own[i] == 7:
-465 125 good += 1
-l 460 467
-468 127 good += 1
-l 468 469
-473 128 return good
-f 407 474 117 shares_by_call
-477 131 def shares_by_start(own: list[int]) -> int:
-481 132 good = 0
-482 133 done: list[Thread] = []
-498 134 for i in range(len(own)):
-511 135 if i == 0:
-513 136 t = Thread(target=clear_slowly, args=(own,))
-519 137 t.start()
-520 138 done.append(t)
-522 139 try:
-525 140 if own[i] == 7:
-528 141 good += 1
-l 523 530
-531 143 good += 1
-l 531 532
-539 135 if i == 0:
-541 136 t = Thread(target=clear_slowly, args=(own,))
-548 137 t.start()
-549 138 done.append(t)
-551 139 try:
-554 140 if own[i] == 7:
-557 141 good += 1
-l 552 559
-560 143 good += 1
-l 560 561
-566 144 for t in done:
-568 145 t.join()
-570 146 return good
-f 478 571 131 shares_by_start
-574 149 def clear_slowly(xs: list[int]) -> None:
-578 150 while len(xs) > 0:
-580 151 xs.pop()
-f 575 582 149 clear_slowly
-584 155 def drain() -> None:
-588 156 while len(own) > 0:
-590 157 own.pop()
-f 585 592 155 drain
-595 154 def shares_by_closure(own: list[int]) -> int:
-599 155 def drain() -> None:
-601 159 good = 0
-606 160 t = Thread(target=drain)
-620 161 for i in range(len(own)):
-633 162 if i == 0:
-634 163 t.start()
-636 164 try:
-639 165 if own[i] == 7:
-642 166 good += 1
-l 637 644
-645 168 good += 1
-l 645 646
-653 162 if i == 0:
-654 163 t.start()
-656 164 try:
-659 165 if own[i] == 7:
-662 166 good += 1
-l 657 664
-665 168 good += 1
-l 665 666
-671 169 t.join()
-672 170 return good
-f 596 673 154 shares_by_closure
-678 173 def tables(d: dict[int, int], names: dict[str, int], cells: dict[int, Cell], out: list[int], n: int) -> int:
-685 175 t = 0
-686 176 for i in range(n):
-720 177 d[i % 50] = d.get(i % 50, 0) + i
-722 178 d[i % 50] += 1
-724 179 names[str(i % 7)] = names.get(str(i % 7), 0) + 1
-727 180 if i % 60 in d:
-729 181 t += d[i % 60] % 5
-733 182 if i % 60 not in d:
-734 183 t += 1
-736 184 c = cells.get(i % 9)
-737 185 if c is not None:
-738 186 t += c.v
-740 187 out.append(i)
-742 188 out.append(d[i % 50] % 3)
-746 189 t += out.pop()
-748 190 if len(out) > 20:
-750 191 t += out.pop(0)
-759 177 d[i % 50] = d.get(i % 50, 0) + i
-762 178 d[i % 50] += 1
-764 179 names[str(i % 7)] = names.get(str(i % 7), 0) + 1
-767 180 if i % 60 in d:
-769 181 t += d[i % 60] % 5
-774 182 if i % 60 not in d:
-775 183 t += 1
-777 184 c = cells.get(i % 9)
-778 185 if c is not None:
-779 186 t += c.v
-781 187 out.append(i)
-783 188 out.append(d[i % 50] % 3)
-788 189 t += out.pop()
-790 190 if len(out) > 20:
-792 191 t += out.pop(0)
-799 192 return t
-f 682 800 173 tables
-803 195 def fill(box: Box, n: int) -> None:
-809 196 for i in range(n):
-823 197 box.table[i % 50] = i
-f 804 834 195 fill
-838 200 def shares_a_dict(own: dict[int, int], go: Event) -> int:
-843 202 good = 0
-844 203 for i in range(1500):
-847 204 if i == 0:
-848 205 SHARED.table = own
-851 206 go.set()
-853 207 own[i] = 7
-854 208 if own.get(i, 7) == 7:
-855 209 good += 1
-857 210 if i in own or good > 0:
-858 211 good += 1
-862 212 return good
-f 840 863 200 shares_a_dict
-866 215 def take_out(go: Event) -> None:
-871 216 go.wait()
-873 217 d = SHARED.table
-876 218 for _ in range(3):
-879 219 for i in range(1500):
-880 220 d.pop(i, 0)
-f 867 884 215 take_out
-887 223 def shares_and_grows(own: list[int], go: Event) -> int:
-891 224 for i in range(1500):
-894 225 if i == 0:
-895 226 SHARED.xs = own
-898 227 go.set()
-900 228 own.append(7)
-903 229 return len(own)
-f 888 904 223 shares_and_grows
-907 232 def grow(go: Event) -> None:
-911 233 go.wait()
-913 234 xs = SHARED.xs
-916 235 for _ in range(1500):
-918 236 xs.append(7)
-f 908 920 232 grow
-923 239 def drain_when(go: Event) -> None:
-927 240 go.wait()
-929 241 xs = SHARED.xs
-932 242 while len(xs) > 0:
-934 243 xs.pop()
-f 924 936 239 drain_when
-939 246 def with_drain(which: int) -> int:
-946 247 go = Event()
-949 248 t = Thread(target=drain_when, args=(go,))
-956 249 t.start()
-957 250 own = [7] * 1500
-960 251 good = shares_by_field(own, go) if which == 0 else shares_by_call(own, go)
-972 252 t.join()
-973 253 return good
-f 940 974 246 with_drain
-977 256 def main() -> None:
-993 257 print(total([1, 2, 3, 4]), total([]))
-999 258 print(nested([Cell(i) for i in range(20)]))
-1011 259 SHARED.xs = [7] * 60
-1015 260 shared = SHARED.xs
-1019 261 t = Thread(target=shorten, args=(SHARED,))
-1026 262 t.start()
-1027 263 SHARED.began.wait()
-1030 264 print(tolerant(shared, 60))
-1033 265 SHARED.stop = True
-1034 266 t.join()
-1036 267 print(SHARED.count > 0, set(shared))
-1041 268 print(total(shared) > 0, nested(CELLS))
-1046 269 d: dict[int, int] = {}
-1047 270 names: dict[str, int] = {}
-1048 271 cells = {1: Cell(1), 4: Cell(4)}
-1052 272 print(tables(d, names, cells, [], 700), len(d), names)
-1056 273 SHARED.table = {}
-1060 274 SHARED.cells = cells
-1063 275 SHARED.xs = []
-1068 276 t = Thread(target=fill, args=(SHARED, 3000))
-1074 277 t.start()
-1076 278 print(tables(SHARED.table, names, cells, SHARED.xs, 700) > 0)
-1081 279 t.join()
-1082 280 print(len(SHARED.table), len(SHARED.xs))
-1086 281 for _ in range(3):
-1089 282 go = Event()
-1092 283 t = Thread(target=take_out, args=(go,))
-1098 284 t.start()
-1100 285 print(shares_a_dict({}, go))
-1104 286 t.join()
-1105 287 go = Event()
-1107 288 t = Thread(target=grow, args=(go,))
-1113 289 t.start()
-1114 290 shares_and_grows([], go)
-1116 291 t.join()
-1117 292 print(len(SHARED.xs))
-1121 293 print(with_drain(0), with_drain(1), shares_by_start([7] * 1500), shares_by_closure([7] * 1500))
-f 978 1135 256 main
-1138 1 """One question a loop (SPEC.md 5.3 T7, Analysis.find_asks): a loop that shares nothing asks once, before
-1145 25 SHARED = Box()
-1148 26 CELLS: list[Cell] = [Cell(0)]
-f 1139 1151 1 <module>
-1155 1 """One question a loop (SPEC.md 5.3 T7, Analysis.find_asks): a loop that shares nothing asks once, before
-1172 256 def main() -> None:
-1177 297 main()
+f 41 50 16 __init__
+53 29 def total(xs: list[int]) -> int:
+57 30 t = 0
+58 31 n = len(xs)
+60 32 for i in range(n):
+67 33 t += xs[i]
+72 34 for x in xs:
+74 35 t += x
+76 36 for i in range(len(xs)):
+94 37 xs[i] = xs[i] + 1
+98 38 xs[i] += 1
+108 37 xs[i] = xs[i] + 1
+112 38 xs[i] += 1
+118 39 k = 0
+119 40 while k < len(xs):
+122 41 t += xs[k] * xs[-1]
+127 42 k += 1
+129 43 return t
+f 54 130 29 total
+133 46 def nested(cells: list[Cell]) -> int:
+137 47 t = 0
+138 48 n = len(cells)
+139 49 for i in range(n):
+144 50 a = cells[i]
+147 51 for j in range(i + 1, n):
+151 52 b = cells[j]
+154 53 a.v += 1
+155 54 t += a.v * b.v % 7
+163 55 return t
+f 134 164 46 nested
+168 58 def tolerant(xs: list[int], rounds: int) -> tuple[int, int]:
+172 60 good = 0
+173 61 bad = 0
+174 62 for _ in range(rounds):
+206 63 n = len(xs)
+208 64 try:
+209 65 for i in range(n):
+214 66 if xs[i] != 7:
+217 67 bad += 1
+219 68 good += 1
+l 209 222
+223 70 good += 1
+l 223 224
+225 71 try:
+226 72 for i in range(n):
+229 73 xs[i] = 7
+l 226 232
+233 75 good += 1
+l 233 234
+235 76 for x in xs:
+236 77 if x != 7:
+237 78 bad += 1
+246 63 n = len(xs)
+248 64 try:
+249 65 for i in range(n):
+254 66 if xs[i] != 7:
+257 67 bad += 1
+259 68 good += 1
+l 249 262
+263 70 good += 1
+l 263 264
+265 71 try:
+266 72 for i in range(n):
+269 73 xs[i] = 7
+l 266 272
+273 75 good += 1
+l 273 274
+275 76 for x in xs:
+276 77 if x != 7:
+277 78 bad += 1
+283 79 return (min(good, 1), bad)
+f 169 284 58 tolerant
+287 82 def shorten(box: Box) -> None:
+291 83 xs = box.xs
+292 84 while not box.stop:
+293 85 while len(xs) > 3:
+295 86 xs.pop()
+297 87 for _ in range(60):
+299 88 xs.append(7)
+301 89 box.count += 1
+302 90 box.began.set()
+f 288 304 82 shorten
+307 93 def give(xs: list[int]) -> None:
+309 94 SHARED.xs = xs
+314 97 def give_deeper(xs: list[int], really: bool) -> None:
+318 98 if really:
+319 99 give(xs)
+f 315 321 97 give_deeper
+325 102 def shares_by_field(own: list[int], go: Event) -> int:
+329 104 good = 0
+339 105 for i in range(len(own)):
+352 106 if i == 0:
+353 107 SHARED.xs = own
+355 108 go.set()
+357 109 try:
+360 110 if own[i] == 7:
+363 111 good += 1
+l 358 365
+366 113 good += 1
+l 366 367
+374 106 if i == 0:
+375 107 SHARED.xs = own
+377 108 go.set()
+379 109 try:
+382 110 if own[i] == 7:
+385 111 good += 1
+l 380 387
+388 113 good += 1
+l 388 389
+393 114 return good
+f 326 394 102 shares_by_field
+397 117 def shares_by_call(own: list[int], go: Event) -> int:
+401 118 good = 0
+411 119 for i in range(len(own)):
+424 120 give_deeper(own, i == 0)
+425 121 if i == 0:
+426 122 go.set()
+428 123 try:
+431 124 if own[i] == 7:
+434 125 good += 1
+l 429 436
+437 127 good += 1
+l 437 438
+445 120 give_deeper(own, i == 0)
+446 121 if i == 0:
+447 122 go.set()
+449 123 try:
+452 124 if own[i] == 7:
+455 125 good += 1
+l 450 457
+458 127 good += 1
+l 458 459
+463 128 return good
+f 398 464 117 shares_by_call
+467 131 def shares_by_start(own: list[int]) -> int:
+471 132 good = 0
+472 133 done: list[Thread] = []
+487 134 for i in range(len(own)):
+500 135 if i == 0:
+502 136 t = Thread(target=clear_slowly, args=(own,))
+507 137 t.start()
+508 138 done.append(t)
+510 139 try:
+513 140 if own[i] == 7:
+516 141 good += 1
+l 511 518
+519 143 good += 1
+l 519 520
+527 135 if i == 0:
+529 136 t = Thread(target=clear_slowly, args=(own,))
+534 137 t.start()
+535 138 done.append(t)
+537 139 try:
+540 140 if own[i] == 7:
+543 141 good += 1
+l 538 545
+546 143 good += 1
+l 546 547
+552 144 for t in done:
+554 145 t.join()
+556 146 return good
+f 468 557 131 shares_by_start
+560 149 def clear_slowly(xs: list[int]) -> None:
+564 150 while len(xs) > 0:
+566 151 xs.pop()
+f 561 568 149 clear_slowly
+570 155 def drain() -> None:
+574 156 while len(own) > 0:
+576 157 own.pop()
+f 571 578 155 drain
+581 154 def shares_by_closure(own: list[int]) -> int:
+585 155 def drain() -> None:
+587 159 good = 0
+591 160 t = Thread(target=drain)
+604 161 for i in range(len(own)):
+617 162 if i == 0:
+618 163 t.start()
+620 164 try:
+623 165 if own[i] == 7:
+626 166 good += 1
+l 621 628
+629 168 good += 1
+l 629 630
+637 162 if i == 0:
+638 163 t.start()
+640 164 try:
+643 165 if own[i] == 7:
+646 166 good += 1
+l 641 648
+649 168 good += 1
+l 649 650
+655 169 t.join()
+656 170 return good
+f 582 657 154 shares_by_closure
+662 173 def tables(d: dict[int, int], names: dict[str, int], cells: dict[int, Cell], out: list[int], n: int) -> int:
+666 175 t = 0
+667 176 for i in range(n):
+701 177 d[i % 50] = d.get(i % 50, 0) + i
+703 178 d[i % 50] += 1
+704 179 names[str(i % 7)] = names.get(str(i % 7), 0) + 1
+707 180 if i % 60 in d:
+709 181 t += d[i % 60] % 5
+713 182 if i % 60 not in d:
+714 183 t += 1
+716 184 c = cells.get(i % 9)
+717 185 if c is not None:
+718 186 t += c.v
+720 187 out.append(i)
+722 188 out.append(d[i % 50] % 3)
+726 189 t += out.pop()
+728 190 if len(out) > 20:
+730 191 t += out.pop(0)
+739 177 d[i % 50] = d.get(i % 50, 0) + i
+741 178 d[i % 50] += 1
+742 179 names[str(i % 7)] = names.get(str(i % 7), 0) + 1
+745 180 if i % 60 in d:
+747 181 t += d[i % 60] % 5
+751 182 if i % 60 not in d:
+752 183 t += 1
+754 184 c = cells.get(i % 9)
+755 185 if c is not None:
+756 186 t += c.v
+758 187 out.append(i)
+760 188 out.append(d[i % 50] % 3)
+764 189 t += out.pop()
+766 190 if len(out) > 20:
+768 191 t += out.pop(0)
+774 192 return t
+f 663 775 173 tables
+778 195 def fill(box: Box, n: int) -> None:
+784 196 for i in range(n):
+797 197 box.table[i % 50] = i
+f 779 808 195 fill
+812 200 def shares_a_dict(own: dict[int, int], go: Event) -> int:
+816 202 good = 0
+817 203 for i in range(1500):
+820 204 if i == 0:
+821 205 SHARED.table = own
+823 206 go.set()
+825 207 own[i] = 7
+826 208 if own.get(i, 7) == 7:
+827 209 good += 1
+829 210 if i in own or good > 0:
+830 211 good += 1
+834 212 return good
+f 813 835 200 shares_a_dict
+838 215 def take_out(go: Event) -> None:
+842 216 go.wait()
+843 217 d = SHARED.table
+844 218 for _ in range(3):
+847 219 for i in range(1500):
+848 220 d.pop(i, 0)
+f 839 852 215 take_out
+855 223 def shares_and_grows(own: list[int], go: Event) -> int:
+859 224 for i in range(1500):
+862 225 if i == 0:
+863 226 SHARED.xs = own
+865 227 go.set()
+867 228 own.append(7)
+870 229 return len(own)
+f 856 871 223 shares_and_grows
+874 232 def grow(go: Event) -> None:
+878 233 go.wait()
+879 234 xs = SHARED.xs
+880 235 for _ in range(1500):
+882 236 xs.append(7)
+f 875 884 232 grow
+887 239 def drain_when(go: Event) -> None:
+891 240 go.wait()
+892 241 xs = SHARED.xs
+893 242 while len(xs) > 0:
+895 243 xs.pop()
+f 888 897 239 drain_when
+900 246 def with_drain(which: int) -> int:
+906 247 go = Event()
+909 248 t = Thread(target=drain_when, args=(go,))
+914 249 t.start()
+915 250 own = [7] * 1500
+917 251 good = shares_by_field(own, go) if which == 0 else shares_by_call(own, go)
+927 252 t.join()
+928 253 return good
+f 901 929 246 with_drain
+932 256 def main() -> None:
+943 257 print(total([1, 2, 3, 4]), total([]))
+948 258 print(nested([Cell(i) for i in range(20)]))
+957 259 SHARED.xs = [7] * 60
+960 260 shared = SHARED.xs
+962 261 t = Thread(target=shorten, args=(SHARED,))
+967 262 t.start()
+968 263 SHARED.began.wait()
+971 264 print(tolerant(shared, 60))
+973 265 SHARED.stop = True
+974 266 t.join()
+976 267 print(SHARED.count > 0, set(shared))
+980 268 print(total(shared) > 0, nested(CELLS))
+985 269 d: dict[int, int] = {}
+986 270 names: dict[str, int] = {}
+987 271 cells = {1: Cell(1), 4: Cell(4)}
+990 272 print(tables(d, names, cells, [], 700), len(d), names)
+994 273 SHARED.table = {}
+997 274 SHARED.cells = cells
+999 275 SHARED.xs = []
+1002 276 t = Thread(target=fill, args=(SHARED, 3000))
+1006 277 t.start()
+1008 278 print(tables(SHARED.table, names, cells, SHARED.xs, 700) > 0)
+1012 279 t.join()
+1013 280 print(len(SHARED.table), len(SHARED.xs))
+1015 281 for _ in range(3):
+1018 282 go = Event()
+1021 283 t = Thread(target=take_out, args=(go,))
+1026 284 t.start()
+1028 285 print(shares_a_dict({}, go))
+1031 286 t.join()
+1032 287 go = Event()
+1034 288 t = Thread(target=grow, args=(go,))
+1039 289 t.start()
+1040 290 shares_and_grows([], go)
+1041 291 t.join()
+1042 292 print(len(SHARED.xs))
+1045 293 print(with_drain(0), with_drain(1), shares_by_start([7] * 1500), shares_by_closure([7] * 1500))
+f 933 1057 256 main
+1060 1 """One question a loop (SPEC.md 5.3 T7, Analysis.find_asks): a loop that shares nothing asks once, before
+1067 25 SHARED = Box()
+1069 26 CELLS: list[Cell] = [Cell(0)]
+f 1061 1071 1 <module>
+1075 1 """One question a loop (SPEC.md 5.3 T7, Analysis.find_asks): a loop that shares nothing asks once, before
+1092 256 def main() -> None:
+1097 297 main()

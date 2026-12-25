@@ -15,20 +15,20 @@
 
 namespace snk::rules {
 
-inline constexpr const char* snk_file_ = "rules.py";
+namespace py = snakehead;
+using py::Int, py::dict, py::str;
 
-inline snakehead::dict<snakehead::str, snakehead::Int> RULES =
-        snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
-inline snakehead::Int DONE{};
+inline dict<str, Int> RULES = dict<str, Int>::of_object(nullptr);
+inline Int DONE{};
 
 // L8: def rule_count() -> int:
-SNK_SMALL snakehead::Int rule_count();
+SNK_SMALL Int rule_count();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, RULES);
-    snakehead::trace(snk_h_tracer, DONE);
+    py::trace(tracer, RULES);
+    py::trace(tracer, DONE);
 }
 
 // rules.py's top, which the initialisation runs.

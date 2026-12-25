@@ -20,8 +20,10 @@ import parts;
 
 namespace snk::skipped {
 
+constexpr const char* snk_file_ = "skipped.py";
+
 // L10: def __init__(self, n: int, ready: bool) -> None:
-SNK_SMALL void Maybe::init_(snakehead::Int n, bool ready)
+SNK_SMALL void Maybe::init_(Int n, bool ready)
 {
     SNK_DEF("__init__", 10, void);
 
@@ -32,89 +34,86 @@ SNK_SMALL void Maybe::init_(snakehead::Int n, bool ready)
 }
 
 // L15: def describe(self) -> str:
-SNK_SMALL snakehead::str Maybe::describe()
+SNK_SMALL str Maybe::describe()
 {
-    SNK_DEF("describe", 15, snakehead::str);
+    SNK_DEF("describe", 15, str);
 
     // L16: return "maybe " + str(self.n)
-    SNK_REQUIRE(snakehead::field_set_ok(this, &::snk::parts::Part::fields_set_, 0, "n"), 16);
-            SNK_ROOTS(this, (snakehead::str) value_1);
-    snakehead::str value_1 = snakehead::format("maybe ",
-            snakehead::get_field(this, &::snk::parts::Part::n, &::snk::parts::Part::fields_set_, 0,
-            "n"));  SNK_KEEP(value_1); SNK_CHECK_GC(16);
+    SNK_REQUIRE(py::field_set_ok(this, &::snk::parts::Part::fields_set_, 0, "n"), 16);
+            SNK_ROOTS(this, (str) value_1);
+    str value_1 = py::format("maybe ",
+            py::get_field(this, &::snk::parts::Part::n, &::snk::parts::Part::fields_set_, 0, "n"));
+            SNK_KEEP(value_1); SNK_CHECK_GC(16);
     return value_1;
 }
 
 // L20: def __init__(self) -> None:
 SNK_SMALL void Own::init_()
 {
-    snakehead::set_field(this, &::snk::parts::Part::n, &::snk::parts::Part::fields_set_, 0) = 3;
+    py::set_field(this, &::snk::parts::Part::n, &::snk::parts::Part::fields_set_, 0) = 3;
 }
 
 // L24: def main() -> None:
 void main()
 {
     SNK_DEF("main", 24, void);
-    SNK_ROOTS((snakehead::stack<Maybe>) maybe_obj, (snakehead::stack<::snk::parts::Part>) part_obj,
-            (snakehead::stack<Maybe>) maybe_obj_1, (snakehead::stack<Own>) own_obj,
-            (Maybe*) maybe_1, (snakehead::str) show_1, (::snk::parts::Part*) part_1, (Maybe*) m,
-            (Own*) o);
+    SNK_ROOTS((py::stack<Maybe>) maybe_obj, (py::stack<::snk::parts::Part>) part_obj,
+            (py::stack<Maybe>) maybe_obj_1, (py::stack<Own>) own_obj, (Maybe*) maybe_1,
+            (str) show_1, (::snk::parts::Part*) part_1, (Maybe*) m, (Own*) o);
 
-    snakehead::stack<Maybe> maybe_obj;  SNK_KEEP(maybe_obj);
-    snakehead::stack<::snk::parts::Part> part_obj;  SNK_KEEP(part_obj);
-    snakehead::stack<Maybe> maybe_obj_1;  SNK_KEEP(maybe_obj_1);
-    snakehead::stack<Own> own_obj;  SNK_KEEP(own_obj);
+    py::stack<Maybe> maybe_obj;  SNK_KEEP(maybe_obj);
+    py::stack<::snk::parts::Part> part_obj;  SNK_KEEP(part_obj);
+    py::stack<Maybe> maybe_obj_1;  SNK_KEEP(maybe_obj_1);
+    py::stack<Own> own_obj;  SNK_KEEP(own_obj);
     // L25: print(show(Maybe(2, True)), show(Part(1)))
-    Maybe* maybe_1 = snakehead::init_rooted(maybe_obj.make(), 2, true);
+    Maybe* maybe_1 = py::init_rooted(maybe_obj.make(), 2, true);
             SNK_KEEP(maybe_1); SNK_CHECK_GC(25);
-    snakehead::str show_1 = ::snk::parts::show(maybe_1);
-            SNK_KEEP(show_1); SNK_DROP(maybe_1); SNK_CHECK(25);
-    ::snk::parts::Part* part_1 = snakehead::init_rooted(part_obj.make(), 1);
+    str show_1 = ::snk::parts::show(maybe_1);  SNK_KEEP(show_1); SNK_DROP(maybe_1); SNK_CHECK(25);
+    ::snk::parts::Part* part_1 = py::init_rooted(part_obj.make(), 1);
             SNK_KEEP(part_1); SNK_CHECK_GC(25);
-    snakehead::str show_2 = ::snk::parts::show(part_1);  SNK_DROP(part_1); SNK_CHECK(25);
-    snakehead::print(show_1, show_2);  SNK_KEEP(show_1); SNK_DROP(show_1); SNK_CHECK_GC(25);
-    Maybe* m = snakehead::init_rooted(maybe_obj_1.make(), 5, false);  SNK_KEEP(m); SNK_CHECK_GC(26);
-    snakehead::print(m->ready);  SNK_GC();
-    snakehead::set_field(m, &::snk::parts::Part::label, &::snk::parts::Part::fields_set_, 1) =
-            snakehead::stored<snakehead::str>(m, "set later");
-    snakehead::set_field(m, &::snk::parts::Part::n, &::snk::parts::Part::fields_set_, 0) = 6;
+    str show_2 = ::snk::parts::show(part_1);  SNK_DROP(part_1); SNK_CHECK(25);
+    py::print(show_1, show_2);  SNK_KEEP(show_1); SNK_DROP(show_1); SNK_CHECK_GC(25);
+    Maybe* m = py::init_rooted(maybe_obj_1.make(), 5, false);  SNK_KEEP(m); SNK_CHECK_GC(26);
+    py::print(m->ready);  SNK_GC();
+    py::set_field(m, &::snk::parts::Part::label, &::snk::parts::Part::fields_set_, 1) =
+            py::stored<str>(m, "set later");
+    py::set_field(m, &::snk::parts::Part::n, &::snk::parts::Part::fields_set_, 0) = 6;
     // L30: print(show(m))
-    snakehead::str show_3 = ::snk::parts::show(m);  SNK_DROP(m); SNK_CHECK(30);
-    snakehead::print(show_3);  SNK_CHECK_GC(30);
-    Own* o = snakehead::init(own_obj.make());  SNK_KEEP(o); SNK_GC();
+    str show_3 = ::snk::parts::show(m);  SNK_DROP(m); SNK_CHECK(30);
+    py::print(show_3);  SNK_CHECK_GC(30);
+    Own* o = py::init(own_obj.make());  SNK_KEEP(o); SNK_GC();
     // L32: print(o.n)
-    SNK_REQUIRE(snakehead::field_set_ok(o, &::snk::parts::Part::fields_set_, 0, "n"), 32);
-    snakehead::print(snakehead::get_field(o, &::snk::parts::Part::n,
-            &::snk::parts::Part::fields_set_, 0, "n"));  SNK_CHECK_GC(32);
+    SNK_REQUIRE(py::field_set_ok(o, &::snk::parts::Part::fields_set_, 0, "n"), 32);
+    py::print(py::get_field(o, &::snk::parts::Part::n, &::snk::parts::Part::fields_set_, 0, "n"));
+            SNK_CHECK_GC(32);
     // L33: print(show(o))
-    snakehead::str show_4 = ::snk::parts::show(o);  SNK_DROP(o); SNK_CHECK(33);
-    snakehead::print(show_4);  SNK_CHECK_GC(33);
+    str show_4 = ::snk::parts::show(o);  SNK_DROP(o); SNK_CHECK(33);
+    py::print(show_4);  SNK_CHECK_GC(33);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Maybe::trace_fields(snakehead::Tracer& t) const
+void Maybe::trace_fields(py::Tracer& t) const
 {
     ::snk::parts::Part::trace_fields(t);
-    snakehead::trace(t, this->ready);
+    py::trace(t, this->ready);
 }
 
-const snakehead::GcType Maybe::gc_type{sizeof(Maybe), &snakehead::trace_object<Maybe>,
+const py::GcType Maybe::gc_type{sizeof(Maybe), &py::trace_object<Maybe>,
         ::snk::parts::Part::gc_type.finalize, false, 0, &Maybe::descriptor};
-const snakehead::Descriptor Maybe::descriptor{"Maybe", &::snk::parts::Part::descriptor,
-        &Maybe::gc_type, "__main__", snakehead::type_id("__main__", "Maybe"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Maybe>, 1,
-        snakehead::ancestors<::snk::parts::Part>};
+const py::Descriptor Maybe::descriptor{"Maybe", &::snk::parts::Part::descriptor, &Maybe::gc_type,
+        "__main__", py::type_id("__main__", "Maybe"), py::Kind::Class, 0,
+        py::object_offset_of<Maybe>, 1, py::ancestors<::snk::parts::Part>};
 
-void Own::trace_fields(snakehead::Tracer& t) const
+void Own::trace_fields(py::Tracer& t) const
 {
     ::snk::parts::Part::trace_fields(t);
 }
 
-const snakehead::GcType Own::gc_type{sizeof(Own), &snakehead::trace_object<Own>,
+const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>,
         ::snk::parts::Part::gc_type.finalize, false, 0, &Own::descriptor};
-const snakehead::Descriptor Own::descriptor{"Own", &::snk::parts::Part::descriptor, &Own::gc_type,
-        "__main__", snakehead::type_id("__main__", "Own"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Own>, 1, snakehead::ancestors<::snk::parts::Part>};
+const py::Descriptor Own::descriptor{"Own", &::snk::parts::Part::descriptor, &Own::gc_type,
+        "__main__", py::type_id("__main__", "Own"), py::Kind::Class, 0, py::object_offset_of<Own>,
+        1, py::ancestors<::snk::parts::Part>};
 
 }  // namespace snk::skipped

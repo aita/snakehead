@@ -15,58 +15,63 @@ export module except_as_paths;
 
 import snakehead;
 
+namespace snk::except_as_paths {
+
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::except_as_paths
+
 export namespace snk::except_as_paths {
 
-inline constexpr const char* snk_file_ = "except_as_paths.py";
-
 // L6: class Quiet:
-struct Quiet : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Quiet : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L7: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
     // L10: def __exit__(self, t: object, v: object, tb: object) -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L14: class Swallow:
-struct Swallow : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Swallow : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L15: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
     // L18: def __exit__(self, t: object, v: object, tb: object) -> bool:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L22: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
 
     // L23: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(snakehead::Int v);
+    SNK_SMALL void init_(Int v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L27: def assigned_each_pass(words: list[str]) -> None:
-void assigned_each_pass(snakehead::list<snakehead::str> words);
+void assigned_each_pass(list<str> words);
 
 // L37: def quiet(n: Node | None) -> int:
-snakehead::Int quiet(Node* n);
+Int quiet(Node* n);
 
 // L43: def swallowed(n: Node | None) -> int:
-snakehead::Int swallowed(Node* n);
+Int swallowed(Node* n);
 
 // except_as_paths.py's top, which the initialisation runs.
 void snk_h_top();

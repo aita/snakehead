@@ -14,12 +14,17 @@ export module system_exit_zero;
 
 import snakehead;
 
+namespace snk::system_exit_zero {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::system_exit_zero
+
 export namespace snk::system_exit_zero {
 
-inline constexpr const char* snk_file_ = "system_exit_zero.py";
-
 // L5: def check(xs: list[int]) -> int:
-snakehead::Int check(snakehead::list<snakehead::Int> xs);
+Int check(list<Int> xs);
 
 // system_exit_zero.py's top, which the initialisation runs.
 void snk_h_top();

@@ -20,19 +20,16 @@ export module io_held;
 
 import snakehead;
 
-export namespace snk::io_held {
-
-inline constexpr const char* snk_file_ = "io_held.py";
-
-}  // namespace snk::io_held
-
 namespace snk::io_held {
+
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytes, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -44,7 +41,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -58,10 +55,8 @@ export namespace snk::io_held {
 
 // L8: def show(path: str, data: bytes, sizes: list[int], encoding: str = "utf-8", newline: str |
 //         None = None) -> None:
-void show(snakehead::str path, snakehead::bytes data, snakehead::list<snakehead::Int> sizes,
-        snakehead::str encoding = "utf-8",
-        std::variant<snakehead::str, std::monostate> newline =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+void show(str path, bytes data, list<Int> sizes, str encoding = "utf-8",
+        Optional<str> newline = Optional<str>{py::nothing});
 
 // L21: def main() -> None:
 void main();

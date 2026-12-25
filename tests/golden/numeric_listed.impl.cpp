@@ -15,27 +15,27 @@ import snakehead;
 namespace snk::numeric_listed {
 
 // L11: def __init__(self, x: T) -> None:
-template <> void Vec<snakehead::Int>::init_(snakehead::Int x)
+template <> void Vec<Int>::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // L11: def __init__(self, x: T) -> None:
 template <> void Vec<double>::init_(double x)
 {
-    this->x = snakehead::stored<double>(this, x);
+    this->x = py::stored<double>(this, x);
 }
 
 // L14: def twice(self) -> T:
-template <> snakehead::Int Vec<snakehead::Int>::twice()
+template <> Int Vec<Int>::twice()
 {
-    return x * 2;
+    return this->x * 2;
 }
 
 // L14: def twice(self) -> T:
 template <> double Vec<double>::twice()
 {
-    return x * 2.0;
+    return this->x * 2.0;
 }
 
 // numeric_listed.py's top, which the initialisation runs.
@@ -44,14 +44,13 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L26: print(both(3), both(1.5), poly(i32(4)), made(4), made(2.5))
-    snakehead::Int both_1 = ::snk::numeric_listed::both<snakehead::Int>(3);  SNK_CHECK(26);
-    double both_2 = ::snk::numeric_listed::both<double>(1.5);  SNK_CHECK(26);
-    std::int32_t poly_1 = ::snk::numeric_listed::poly<std::int32_t>(static_cast<std::int32_t>(4));
-            SNK_CHECK(26);  SNK_ROOTS(both_1, (snakehead::Int) made_1);
-    snakehead::Int made_1 = ::snk::numeric_listed::made<snakehead::Int>(4);
-            SNK_KEEP(made_1); SNK_CHECK_GC(26);
-    double made_2 = ::snk::numeric_listed::made<double>(2.5);  SNK_CHECK(26);
-    snakehead::print(both_1, both_2, static_cast<std::int64_t>(poly_1), made_1, made_2);
+    Int both_1 = numeric_listed::both<Int>(3);  SNK_CHECK(26);
+    double both_2 = numeric_listed::both<double>(1.5);  SNK_CHECK(26);
+    std::int32_t poly_1 = numeric_listed::poly<std::int32_t>(static_cast<std::int32_t>(4));
+            SNK_CHECK(26);  SNK_ROOTS(both_1, (Int) made_1);
+    Int made_1 = numeric_listed::made<Int>(4);  SNK_KEEP(made_1); SNK_CHECK_GC(26);
+    double made_2 = numeric_listed::made<double>(2.5);  SNK_CHECK(26);
+    py::print(both_1, both_2, static_cast<std::int64_t>(poly_1), made_1, made_2);
             SNK_KEEP(both_1, made_1); SNK_CHECK_GC(26);
 }
 
@@ -59,14 +58,14 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -75,7 +74,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::numeric_listed::snk_h_init();  SNK_CHECK(26);
+    numeric_listed::snk_h_init();  SNK_CHECK(26);
 }
 
 }  // namespace snk::numeric_listed

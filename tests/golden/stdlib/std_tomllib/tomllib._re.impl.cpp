@@ -18,47 +18,43 @@ import re;
 
 namespace snk::tomllib::_re {
 
+using py::Int, py::Optional, py::none, py::tuple_of;
+using py::operator*;
+
 // L54: def match_to_datetime(match: re.Match[str]) -> datetime | date:
 std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> match_to_datetime(
-        ::snk::re::Match<snakehead::str>* match)
+        ::snk::re::Match<str>* match)
 {
     SNK_LIB_FRAME(std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*>);
 
-    snakehead::Any year_str = snakehead::dyn::unbound();  SNK_CHECK(55);
-    snakehead::Any month_str = snakehead::dyn::unbound();  SNK_CHECK(55);
-    snakehead::Any day_str = snakehead::dyn::unbound();  SNK_CHECK(55);
-    snakehead::Any hour_str = snakehead::dyn::unbound();  SNK_CHECK(55);
-    snakehead::Any minute_str = snakehead::dyn::unbound();  SNK_CHECK(55);
-    snakehead::Any sec_str = snakehead::dyn::unbound();  SNK_CHECK(55);
-    snakehead::Any micros_str = snakehead::dyn::unbound();  SNK_CHECK(55);
-    snakehead::Any zulu_time = snakehead::dyn::unbound();  SNK_CHECK(55);
-    snakehead::Any offset_sign_str = snakehead::dyn::unbound();  SNK_CHECK(55);
-    snakehead::Any offset_hour_str = snakehead::dyn::unbound();  SNK_CHECK(55);
-    snakehead::Any offset_minute_str = snakehead::dyn::unbound();  SNK_CHECK(55);
-    snakehead::Any year = snakehead::dyn::unbound();  SNK_CHECK(55);
-    snakehead::Any month = snakehead::dyn::unbound();  SNK_CHECK(55);
-    snakehead::Any day = snakehead::dyn::unbound();  SNK_CHECK(55);
-    snakehead::Any hour = snakehead::dyn::unbound();  SNK_CHECK(55);
-    snakehead::Any minute = snakehead::dyn::unbound();  SNK_CHECK(55);
-    snakehead::Any sec = snakehead::dyn::unbound();  SNK_CHECK(55);
-    snakehead::Any micros = snakehead::dyn::unbound();  SNK_CHECK(55);
-            SNK_ROOTS_IN(snakehead::ctx(), match, year_str, month_str, day_str, hour_str,
-                    minute_str, sec_str, micros_str, zulu_time, offset_sign_str, offset_hour_str,
+    Any year_str = py::dyn::unbound();  SNK_CHECK(55);
+    Any month_str = py::dyn::unbound();  SNK_CHECK(55);
+    Any day_str = py::dyn::unbound();  SNK_CHECK(55);
+    Any hour_str = py::dyn::unbound();  SNK_CHECK(55);
+    Any minute_str = py::dyn::unbound();  SNK_CHECK(55);
+    Any sec_str = py::dyn::unbound();  SNK_CHECK(55);
+    Any micros_str = py::dyn::unbound();  SNK_CHECK(55);
+    Any zulu_time = py::dyn::unbound();  SNK_CHECK(55);
+    Any offset_sign_str = py::dyn::unbound();  SNK_CHECK(55);
+    Any offset_hour_str = py::dyn::unbound();  SNK_CHECK(55);
+    Any offset_minute_str = py::dyn::unbound();  SNK_CHECK(55);
+    Any year = py::dyn::unbound();  SNK_CHECK(55);
+    Any month = py::dyn::unbound();  SNK_CHECK(55);
+    Any day = py::dyn::unbound();  SNK_CHECK(55);
+    Any hour = py::dyn::unbound();  SNK_CHECK(55);
+    Any minute = py::dyn::unbound();  SNK_CHECK(55);
+    Any sec = py::dyn::unbound();  SNK_CHECK(55);
+    Any micros = py::dyn::unbound();  SNK_CHECK(55);
+            SNK_ROOTS_IN(py::ctx(), match, year_str, month_str, day_str, hour_str, minute_str,
+                    sec_str, micros_str, zulu_time, offset_sign_str, offset_hour_str,
                     offset_minute_str, year, month, day, hour, minute, sec, micros,
-                    (snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>) groups_1,
-                    (
-                    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-                    snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-                    snakehead::Any, snakehead::Any>) values_1, (snakehead::str) tmp_1,
-                    (snakehead::Int) tmp_2, (snakehead::Any) tmp_3, (snakehead::str) tmp_4,
-                    (snakehead::Int) tmp_5, (snakehead::Any) tmp_6, (snakehead::str) tmp_7,
-                    (snakehead::Int) tmp_8, (snakehead::Any) tmp_9,
-                    (std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>) values_2,
-                    (snakehead::str) tmp_13, (snakehead::Int) tmp_14, (snakehead::Any) tmp_15,
-                    (snakehead::str) tmp_16, (snakehead::Int) tmp_17, (snakehead::Any) tmp_18,
-                    (snakehead::str) tmp_19, (snakehead::Int) tmp_20, (snakehead::Any) tmp_21,
-                    (std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>) values_3,
-                    (snakehead::Int) value_1, (snakehead::str) tmp_23,
+                    (tuple_of<Optional<str>>) groups_1,
+                    (std::tuple<Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any>) values_1,
+                    (str) tmp_1, (Int) tmp_2, (Any) tmp_3, (str) tmp_4, (Int) tmp_5, (Any) tmp_6,
+                    (str) tmp_7, (Int) tmp_8, (Any) tmp_9, (std::tuple<Any, Any, Any>) values_2,
+                    (str) tmp_13, (Int) tmp_14, (Any) tmp_15, (str) tmp_16, (Int) tmp_17,
+                    (Any) tmp_18, (str) tmp_19, (Int) tmp_20, (Any) tmp_21,
+                    (std::tuple<Any, Any, Any>) values_3, (Int) value_1, (str) tmp_23,
                     (::snk::datetime::snk_h_type_tzinfo*) tz);
     // L60: (
     //          year_str,
@@ -73,20 +69,16 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
     //          offset_hour_str,
     //          offset_minute_str,
     //      ) = match.groups()
-    snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> groups_1 =
-            match->groups(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    tuple_of<Optional<str>> groups_1 = match->groups(Optional<str>{py::nothing});
             SNK_KEEP(groups_1); SNK_CHECK(72);
-    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-            snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-            snakehead::Any> values_1 = [](const snakehead::Any& t) {
-             return std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-            snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-            snakehead::Any, snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1),
-            snakehead::dyn::item(t, 2), snakehead::dyn::item(t, 3), snakehead::dyn::item(t, 4),
-            snakehead::dyn::item(t, 5), snakehead::dyn::item(t, 6), snakehead::dyn::item(t, 7),
-            snakehead::dyn::item(t, 8), snakehead::dyn::item(t, 9), snakehead::dyn::item(t, 10)};
-            }(snakehead::dyn::unpacked(snakehead::box(
-            snakehead::line_arg(groups_1)), 11));  SNK_KEEP(values_1); SNK_CHECK(72);
+    std::tuple<Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any> values_1 =
+            [](const Any& t) {
+             return std::tuple<Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any>{
+            py::dyn::item(t, 0), py::dyn::item(t, 1), py::dyn::item(t, 2), py::dyn::item(t, 3),
+            py::dyn::item(t, 4), py::dyn::item(t, 5), py::dyn::item(t, 6), py::dyn::item(t, 7),
+            py::dyn::item(t, 8), py::dyn::item(t, 9), py::dyn::item(t, 10)};
+            }(py::dyn::unpacked(py::box(
+            py::line_arg(groups_1)), 11));  SNK_KEEP(values_1); SNK_CHECK(72);
     year_str = std::get<0>(values_1);  SNK_KEEP(year_str, values_1);
     month_str = std::get<1>(values_1);  SNK_KEEP(month_str, values_1);
     day_str = std::get<2>(values_1);  SNK_KEEP(day_str, values_1);
@@ -99,78 +91,69 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
     offset_hour_str = std::get<9>(values_1);  SNK_KEEP(offset_hour_str, values_1);
     offset_minute_str = std::get<10>(values_1);  SNK_KEEP(offset_minute_str, values_1);
     // L73: year, month, day = int(str(year_str)), int(str(month_str)), int(str(day_str))
-    snakehead::str tmp_1 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(29), "", {year_str}));
+    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {year_str}));
             SNK_KEEP(tmp_1); SNK_CHECK(73);
-    snakehead::Int tmp_2 = snakehead::parse_int(tmp_1);  SNK_KEEP(tmp_2, tmp_1); SNK_CHECK(73);
-    snakehead::Any tmp_3 = snakehead::box(tmp_2);  SNK_KEEP(tmp_3, tmp_2);
-    snakehead::str tmp_4 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(29), "", {month_str}));
+    Int tmp_2 = py::parse_int(tmp_1);  SNK_KEEP(tmp_2, tmp_1); SNK_CHECK(73);
+    Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3, tmp_2);
+    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {month_str}));
             SNK_KEEP(tmp_4); SNK_CHECK(73);
-    snakehead::Int tmp_5 = snakehead::parse_int(tmp_4);  SNK_KEEP(tmp_5, tmp_4); SNK_CHECK(73);
-    snakehead::Any tmp_6 = snakehead::box(tmp_5);  SNK_KEEP(tmp_6, tmp_5);
-    snakehead::str tmp_7 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(29), "", {day_str}));
+    Int tmp_5 = py::parse_int(tmp_4);  SNK_KEEP(tmp_5, tmp_4); SNK_CHECK(73);
+    Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6, tmp_5);
+    str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {day_str}));
             SNK_KEEP(tmp_7); SNK_CHECK(73);
-    snakehead::Int tmp_8 = snakehead::parse_int(tmp_7);  SNK_KEEP(tmp_8, tmp_7); SNK_CHECK(73);
-    snakehead::Any tmp_9 = snakehead::box(tmp_8);  SNK_KEEP(tmp_9, tmp_8);
-    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_2 =
-            std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_3, tmp_6, tmp_9};
+    Int tmp_8 = py::parse_int(tmp_7);  SNK_KEEP(tmp_8, tmp_7); SNK_CHECK(73);
+    Any tmp_9 = py::box(tmp_8);  SNK_KEEP(tmp_9, tmp_8);
+    std::tuple<Any, Any, Any> values_2 = std::tuple<Any, Any, Any>{tmp_3, tmp_6, tmp_9};
             SNK_KEEP(values_2);
     year = std::get<0>(values_2);  SNK_KEEP(year, values_2);
     month = std::get<1>(values_2);  SNK_KEEP(month, values_2);
     day = std::get<2>(values_2);  SNK_KEEP(day, values_2);
     if (hour_str.is_none()) {
         // L75: return date(year, month, day)
-        snakehead::Int tmp_10 = snakehead::dyn::to_int(year);  SNK_CHECK(75);
-        snakehead::Int tmp_11 = snakehead::dyn::to_int(month);  SNK_CHECK(75);
-        snakehead::Int tmp_12 = snakehead::dyn::to_int(day);  SNK_CHECK(75);
+        Int tmp_10 = py::dyn::to_int(year);  SNK_CHECK(75);
+        Int tmp_11 = py::dyn::to_int(month);  SNK_CHECK(75);
+        Int tmp_12 = py::dyn::to_int(day);  SNK_CHECK(75);
         ::snk::datetime::snk_h_type_date* date_1 =
-                snakehead::init(snakehead::make<::snk::datetime::snk_h_type_date>(), tmp_10, tmp_11,
-                tmp_12);  SNK_CHECK(75);
+                py::init(py::make<::snk::datetime::snk_h_type_date>(), tmp_10, tmp_11, tmp_12);
+                SNK_CHECK(75);
         return std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*>{
                 std::in_place_index<0>, date_1};
     }
     // L76: hour, minute, sec = int(str(hour_str)), int(str(minute_str)), int(str(sec_str))
-    snakehead::str tmp_13 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(29), "", {hour_str}));
+    str tmp_13 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {hour_str}));
             SNK_KEEP(tmp_13); SNK_CHECK(76);
-    snakehead::Int tmp_14 = snakehead::parse_int(tmp_13);  SNK_KEEP(tmp_14, tmp_13); SNK_CHECK(76);
-    snakehead::Any tmp_15 = snakehead::box(tmp_14);  SNK_KEEP(tmp_15, tmp_14);
-    snakehead::str tmp_16 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(29), "", {minute_str}));
+    Int tmp_14 = py::parse_int(tmp_13);  SNK_KEEP(tmp_14, tmp_13); SNK_CHECK(76);
+    Any tmp_15 = py::box(tmp_14);  SNK_KEEP(tmp_15, tmp_14);
+    str tmp_16 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {minute_str}));
             SNK_KEEP(tmp_16); SNK_CHECK(76);
-    snakehead::Int tmp_17 = snakehead::parse_int(tmp_16);  SNK_KEEP(tmp_17, tmp_16); SNK_CHECK(76);
-    snakehead::Any tmp_18 = snakehead::box(tmp_17);  SNK_KEEP(tmp_18, tmp_17);
-    snakehead::str tmp_19 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(29), "", {sec_str}));
+    Int tmp_17 = py::parse_int(tmp_16);  SNK_KEEP(tmp_17, tmp_16); SNK_CHECK(76);
+    Any tmp_18 = py::box(tmp_17);  SNK_KEEP(tmp_18, tmp_17);
+    str tmp_19 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {sec_str}));
             SNK_KEEP(tmp_19); SNK_CHECK(76);
-    snakehead::Int tmp_20 = snakehead::parse_int(tmp_19);  SNK_KEEP(tmp_20, tmp_19); SNK_CHECK(76);
-    snakehead::Any tmp_21 = snakehead::box(tmp_20);  SNK_KEEP(tmp_21, tmp_20);
-    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_3 =
-            std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_15, tmp_18, tmp_21};
+    Int tmp_20 = py::parse_int(tmp_19);  SNK_KEEP(tmp_20, tmp_19); SNK_CHECK(76);
+    Any tmp_21 = py::box(tmp_20);  SNK_KEEP(tmp_21, tmp_20);
+    std::tuple<Any, Any, Any> values_3 = std::tuple<Any, Any, Any>{tmp_15, tmp_18, tmp_21};
             SNK_KEEP(values_3);
     hour = std::get<0>(values_3);  SNK_KEEP(hour, values_3);
     minute = std::get<1>(values_3);  SNK_KEEP(minute, values_3);
     sec = std::get<2>(values_3);  SNK_KEEP(sec, values_3);
     // L77: micros = int(str(micros_str).ljust(6, "0")) if micros_str else 0
-    bool tmp_22 = snakehead::dyn::truth(micros_str);  SNK_CHECK(77);
-    snakehead::Int value_1;  SNK_KEEP(value_1);
+    bool tmp_22 = py::dyn::truth(micros_str);  SNK_CHECK(77);
+    Int value_1;  SNK_KEEP(value_1);
     if (tmp_22) {
-        snakehead::str tmp_23 = snakehead::dyn::as_str(
-                snakehead::dyn::run(snakehead::dyn::Op(29), "", {micros_str}));
+        str tmp_23 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {micros_str}));
                 SNK_KEEP(tmp_23); SNK_CHECK(77);
-        snakehead::str tmp_24 = tmp_23.ljust(6, "0");  SNK_DROP(tmp_23); SNK_CHECK(77);
-        snakehead::Int tmp_25 = snakehead::parse_int(tmp_24);  SNK_CHECK(77);
+        str tmp_24 = tmp_23.ljust(6, "0");  SNK_DROP(tmp_23); SNK_CHECK(77);
+        Int tmp_25 = py::parse_int(tmp_24);  SNK_CHECK(77);
         value_1 = tmp_25;  SNK_KEEP(value_1);
     } else {
-        value_1 = snakehead::Int(0);  SNK_KEEP(value_1);
+        value_1 = Int(0);  SNK_KEEP(value_1);
     }
             SNK_DROP(day_str, groups_1, hour_str, match, micros_str, minute_str, month_str);
             SNK_DROP(sec_str, tmp_1, tmp_13, tmp_15, tmp_16, tmp_18, tmp_19, tmp_21);
             SNK_DROP(tmp_3, tmp_4, tmp_6, tmp_7, tmp_9, values_1, values_2, values_3);
             SNK_DROP(year_str);
-    micros = snakehead::box(value_1);  SNK_KEEP(micros, value_1);
+    micros = py::box(value_1);  SNK_KEEP(micros, value_1);
     ::snk::datetime::snk_h_type_tzinfo* tz;
     // L78: if offset_sign_str:
     //          tz: tzinfo | None = cached_tz(
@@ -180,21 +163,21 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
     //          tz = timezone.utc
     //      else:  # local date-time
     //          tz = None
-    bool tmp_26 = snakehead::dyn::truth(offset_sign_str);  SNK_CHECK(78);
+    bool tmp_26 = py::dyn::truth(offset_sign_str);  SNK_CHECK(78);
     if (tmp_26) {
         // L79: tz: tzinfo | None = cached_tz(
         //          offset_hour_str, offset_minute_str, offset_sign_str
         //      )
-        snakehead::Any cached_tz_1 = ::snk::tomllib::_re::cached_tz(offset_hour_str,
-                offset_minute_str, offset_sign_str);  SNK_CHECK(79);
-        tz = snakehead::dyn::to_object<::snk::datetime::snk_h_type_tzinfo>(cached_tz_1, true);
+        Any cached_tz_1 = _re::cached_tz(offset_hour_str, offset_minute_str, offset_sign_str);
+                SNK_CHECK(79);
+        tz = py::dyn::to_object<::snk::datetime::snk_h_type_tzinfo>(cached_tz_1, true);
                 SNK_KEEP(tz); SNK_CHECK(79);
     } else {
         // L82: elif zulu_time:
         //          tz = timezone.utc
         //      else:  # local date-time
         //          tz = None
-        bool tmp_27 = snakehead::dyn::truth(zulu_time);  SNK_CHECK(82);
+        bool tmp_27 = py::dyn::truth(zulu_time);  SNK_CHECK(82);
         if (tmp_27) {
             tz = ::snk::datetime::snk_h_class_timezoneZd_utc;  SNK_KEEP(tz);
         } else {
@@ -202,203 +185,171 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
         }
     }
     // L86: return datetime(year, month, day, hour, minute, sec, micros, tzinfo=tz)
-    snakehead::Int tmp_28 = snakehead::dyn::to_int(year);  SNK_CHECK(86);
-    snakehead::Int tmp_29 = snakehead::dyn::to_int(month);  SNK_CHECK(86);
-    snakehead::Int tmp_30 = snakehead::dyn::to_int(day);  SNK_CHECK(86);
-    snakehead::Int tmp_31 = snakehead::dyn::to_int(hour);  SNK_CHECK(86);
-    snakehead::Int tmp_32 = snakehead::dyn::to_int(minute);  SNK_CHECK(86);
-    snakehead::Int tmp_33 = snakehead::dyn::to_int(sec);  SNK_CHECK(86);
-    snakehead::Int tmp_34 = snakehead::dyn::to_int(micros);  SNK_CHECK(86);
+    Int tmp_28 = py::dyn::to_int(year);  SNK_CHECK(86);
+    Int tmp_29 = py::dyn::to_int(month);  SNK_CHECK(86);
+    Int tmp_30 = py::dyn::to_int(day);  SNK_CHECK(86);
+    Int tmp_31 = py::dyn::to_int(hour);  SNK_CHECK(86);
+    Int tmp_32 = py::dyn::to_int(minute);  SNK_CHECK(86);
+    Int tmp_33 = py::dyn::to_int(sec);  SNK_CHECK(86);
+    Int tmp_34 = py::dyn::to_int(micros);  SNK_CHECK(86);
     ::snk::datetime::datetime* datetime_1 =
-            snakehead::init(snakehead::make<::snk::datetime::datetime>(), tmp_28, tmp_29, tmp_30,
-            tmp_31, tmp_32, tmp_33, tmp_34, tz, 0);  SNK_CHECK(86);
+            py::init(py::make<::snk::datetime::datetime>(), tmp_28, tmp_29, tmp_30, tmp_31, tmp_32,
+            tmp_33, tmp_34, tz, 0);  SNK_CHECK(86);
     return std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*>{
             std::in_place_index<1>, datetime_1};
 }
 
 // L92: def cached_tz(hour_str, minute_str, sign_str):
-snakehead::Any cached_tz(snakehead::Any hour_str, snakehead::Any minute_str,
-        snakehead::Any sign_str)
+Any cached_tz(Any hour_str, Any minute_str, Any sign_str)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
-    snakehead::Any sign = snakehead::dyn::unbound();  SNK_CHECK(93);
-            SNK_ROOTS_IN(snakehead::ctx(), hour_str, minute_str, sign_str, sign,
-                    (snakehead::str) tmp_2, (snakehead::Int) tmp_3, (snakehead::Any) tmp_4,
-                    (snakehead::Any) tmp_5, (std::variant<double, snakehead::Int>) tmp_6,
-                    (snakehead::str) tmp_7, (snakehead::Int) tmp_8, (snakehead::Any) tmp_9,
-                    (std::variant<double, snakehead::Int>) tmp_11);
+    Any sign = py::dyn::unbound();  SNK_CHECK(93);
+            SNK_ROOTS_IN(py::ctx(), hour_str, minute_str, sign_str, sign, (str) tmp_2, (Int) tmp_3,
+                    (Any) tmp_4, (Any) tmp_5, (std::variant<double, Int>) tmp_6, (str) tmp_7,
+                    (Int) tmp_8, (Any) tmp_9, (std::variant<double, Int>) tmp_11);
     // L93: sign = 1 if sign_str == "+" else -1
-    bool tmp_1 = snakehead::dyn::eq(sign_str, snakehead::box(snakehead::str("+")));  SNK_CHECK(93);
-    sign = snakehead::box(tmp_1 ? snakehead::Int(1) : snakehead::Int(-1));  SNK_KEEP(sign);
+    bool tmp_1 = py::dyn::eq(sign_str, py::box(str("+")));  SNK_CHECK(93);
+    sign = py::box(tmp_1 ? Int(1) : Int(-1));  SNK_KEEP(sign);
     // L94: return timezone(
     //          timedelta(
     //              hours=sign * int(str(hour_str)),
     //              minutes=sign * int(str(minute_str)),
     //          )
     //      )
-    snakehead::str tmp_2 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(29), "", {hour_str}));
+    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {hour_str}));
             SNK_KEEP(tmp_2); SNK_CHECK(96);
-    snakehead::Int tmp_3 = snakehead::parse_int(tmp_2);  SNK_KEEP(tmp_3, tmp_2); SNK_CHECK(96);
-    snakehead::Any tmp_4 = snakehead::dyn::mul(sign, snakehead::box(tmp_3));
-            SNK_KEEP(tmp_4, tmp_3); SNK_CHECK(96);
-    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
-            {tmp_4, snakehead::box(snakehead::str("float | int")),
-            snakehead::box(&snakehead::float_type), snakehead::box(&snakehead::int_type)});
+    Int tmp_3 = py::parse_int(tmp_2);  SNK_KEEP(tmp_3, tmp_2); SNK_CHECK(96);
+    Any tmp_4 = py::dyn::mul(sign, py::box(tmp_3));  SNK_KEEP(tmp_4, tmp_3); SNK_CHECK(96);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
+            {tmp_4, py::box(str("float | int")), py::box(&py::float_type), py::box(&py::int_type)});
             SNK_KEEP(tmp_5); SNK_CHECK(96);
-    std::variant<double, snakehead::Int> tmp_6 =
-            snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(tmp_5, "float | int");
+    std::variant<double, Int> tmp_6 =
+            py::dyn::to_union<std::variant<double, Int>>(tmp_5, "float | int");
             SNK_KEEP(tmp_6, tmp_5); SNK_CHECK(96);
-    snakehead::str tmp_7 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(29), "", {minute_str}));
+    str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {minute_str}));
             SNK_KEEP(tmp_7); SNK_CHECK(97);
-    snakehead::Int tmp_8 = snakehead::parse_int(tmp_7);  SNK_KEEP(tmp_8, tmp_7); SNK_CHECK(97);
-    snakehead::Any tmp_9 = snakehead::dyn::mul(sign, snakehead::box(tmp_8));
-            SNK_KEEP(tmp_9, tmp_8); SNK_CHECK(97);
-    snakehead::Any tmp_10 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
-            {tmp_9, snakehead::box(snakehead::str("float | int")),
-            snakehead::box(&snakehead::float_type), snakehead::box(&snakehead::int_type)});
+    Int tmp_8 = py::parse_int(tmp_7);  SNK_KEEP(tmp_8, tmp_7); SNK_CHECK(97);
+    Any tmp_9 = py::dyn::mul(sign, py::box(tmp_8));  SNK_KEEP(tmp_9, tmp_8); SNK_CHECK(97);
+    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "union",
+            {tmp_9, py::box(str("float | int")), py::box(&py::float_type), py::box(&py::int_type)});
             SNK_DROP(hour_str, minute_str, sign, sign_str, tmp_2, tmp_4, tmp_5, tmp_7);
             SNK_DROP(tmp_9); SNK_CHECK(97);
-    std::variant<double, snakehead::Int> tmp_11 =
-            snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(tmp_10, "float | int");
+    std::variant<double, Int> tmp_11 =
+            py::dyn::to_union<std::variant<double, Int>>(tmp_10, "float | int");
             SNK_KEEP(tmp_11); SNK_CHECK(97);
     ::snk::datetime::timedelta* timedelta_1 =
-            snakehead::init_rooted(snakehead::make<::snk::datetime::timedelta>(),
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            snakehead::line_arg(tmp_11),
-            snakehead::line_arg(tmp_6), std::variant<double, snakehead::Int>{std::in_place_index<1>,
-                    0});  SNK_DROP(tmp_11, tmp_6); SNK_CHECK(97);
-    ::snk::datetime::timezone* timezone_1 =
-            snakehead::init(snakehead::make<::snk::datetime::timezone>(),
-            snakehead::line_arg(timedelta_1),
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(97);
-    return snakehead::box(timezone_1);
+            py::init_rooted(py::make<::snk::datetime::timedelta>(),
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            py::line_arg(tmp_11),
+            py::line_arg(tmp_6), std::variant<double, Int>{std::in_place_index<1>, 0});
+            SNK_DROP(tmp_11, tmp_6); SNK_CHECK(97);
+    ::snk::datetime::timezone* timezone_1 = py::init(py::make<::snk::datetime::timezone>(),
+            py::line_arg(timedelta_1), Optional<str>{py::nothing});  SNK_CHECK(97);
+    return py::box(timezone_1);
 }
 
 // L102: def match_to_localtime(match: re.Match[str]) -> time:
-::snk::datetime::snk_h_type_time* match_to_localtime(::snk::re::Match<snakehead::str>* match)
+::snk::datetime::snk_h_type_time* match_to_localtime(::snk::re::Match<str>* match)
 {
     SNK_LIB_FRAME(::snk::datetime::snk_h_type_time*);
 
-    snakehead::Any hour_str = snakehead::dyn::unbound();  SNK_CHECK(103);
-    snakehead::Any minute_str = snakehead::dyn::unbound();  SNK_CHECK(103);
-    snakehead::Any sec_str = snakehead::dyn::unbound();  SNK_CHECK(103);
-    snakehead::Any micros_str = snakehead::dyn::unbound();  SNK_CHECK(103);
-    snakehead::Any micros = snakehead::dyn::unbound();  SNK_CHECK(103);
-            SNK_ROOTS_IN(snakehead::ctx(), match, hour_str, minute_str, sec_str, micros_str, micros,
-                    (snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>) groups_1,
-                    (
-                    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any,
-                    snakehead::Any>) values_1, (snakehead::Int) value_1, (snakehead::str) tmp_2,
-                    (snakehead::str) tmp_5, (snakehead::Int) tmp_6, (snakehead::str) tmp_7,
-                    (snakehead::Int) tmp_8);
+    Any hour_str = py::dyn::unbound();  SNK_CHECK(103);
+    Any minute_str = py::dyn::unbound();  SNK_CHECK(103);
+    Any sec_str = py::dyn::unbound();  SNK_CHECK(103);
+    Any micros_str = py::dyn::unbound();  SNK_CHECK(103);
+    Any micros = py::dyn::unbound();  SNK_CHECK(103);
+            SNK_ROOTS_IN(py::ctx(), match, hour_str, minute_str, sec_str, micros_str, micros,
+                    (tuple_of<Optional<str>>) groups_1, (std::tuple<Any, Any, Any, Any>) values_1,
+                    (Int) value_1, (str) tmp_2, (str) tmp_5, (Int) tmp_6, (str) tmp_7, (Int) tmp_8);
     // L103: hour_str, minute_str, sec_str, micros_str = match.groups()
-    snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> groups_1 =
-            match->groups(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    tuple_of<Optional<str>> groups_1 = match->groups(Optional<str>{py::nothing});
             SNK_KEEP(groups_1); SNK_CHECK(103);
-    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any> values_1 =
-            [](const snakehead::Any& t) {
-             return std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any>{
-            snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2),
-            snakehead::dyn::item(t, 3)}; }(snakehead::dyn::unpacked(snakehead::box(groups_1), 4));
+    std::tuple<Any, Any, Any, Any> values_1 =
+            [](const Any& t) { return std::tuple<Any, Any, Any, Any>{py::dyn::item(t, 0),
+            py::dyn::item(t, 1), py::dyn::item(t, 2), py::dyn::item(t, 3)};
+            }(py::dyn::unpacked(py::box(groups_1), 4));
             SNK_KEEP(values_1, groups_1); SNK_CHECK(103);
     hour_str = std::get<0>(values_1);  SNK_KEEP(hour_str, values_1);
     minute_str = std::get<1>(values_1);  SNK_KEEP(minute_str, values_1);
     sec_str = std::get<2>(values_1);  SNK_KEEP(sec_str, values_1);
     micros_str = std::get<3>(values_1);  SNK_KEEP(micros_str, values_1);
     // L104: micros = int(str(micros_str).ljust(6, "0")) if micros_str else 0
-    bool tmp_1 = snakehead::dyn::truth(micros_str);  SNK_CHECK(104);
-    snakehead::Int value_1;  SNK_KEEP(value_1);
+    bool tmp_1 = py::dyn::truth(micros_str);  SNK_CHECK(104);
+    Int value_1;  SNK_KEEP(value_1);
     if (tmp_1) {
-        snakehead::str tmp_2 = snakehead::dyn::as_str(
-                snakehead::dyn::run(snakehead::dyn::Op(29), "", {micros_str}));
+        str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {micros_str}));
                 SNK_KEEP(tmp_2); SNK_CHECK(104);
-        snakehead::str tmp_3 = tmp_2.ljust(6, "0");  SNK_DROP(tmp_2); SNK_CHECK(104);
-        snakehead::Int tmp_4 = snakehead::parse_int(tmp_3);  SNK_CHECK(104);
+        str tmp_3 = tmp_2.ljust(6, "0");  SNK_DROP(tmp_2); SNK_CHECK(104);
+        Int tmp_4 = py::parse_int(tmp_3);  SNK_CHECK(104);
         value_1 = tmp_4;  SNK_KEEP(value_1);
     } else {
-        value_1 = snakehead::Int(0);  SNK_KEEP(value_1);
+        value_1 = Int(0);  SNK_KEEP(value_1);
     }
-    micros = snakehead::box(value_1);  SNK_KEEP(micros, value_1);
+    micros = py::box(value_1);  SNK_KEEP(micros, value_1);
     // L105: return time(int(str(hour_str)), int(str(minute_str)), int(str(sec_str)), micros)
-    snakehead::str tmp_5 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(29), "", {hour_str}));
+    str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {hour_str}));
             SNK_KEEP(tmp_5); SNK_CHECK(105);
-    snakehead::Int tmp_6 = snakehead::parse_int(tmp_5);  SNK_KEEP(tmp_6, tmp_5); SNK_CHECK(105);
-    snakehead::str tmp_7 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(29), "", {minute_str}));
+    Int tmp_6 = py::parse_int(tmp_5);  SNK_KEEP(tmp_6, tmp_5); SNK_CHECK(105);
+    str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {minute_str}));
             SNK_KEEP(tmp_7); SNK_CHECK(105);
-    snakehead::Int tmp_8 = snakehead::parse_int(tmp_7);  SNK_KEEP(tmp_8, tmp_7); SNK_CHECK(105);
-    snakehead::str tmp_9 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(29), "", {sec_str}));
+    Int tmp_8 = py::parse_int(tmp_7);  SNK_KEEP(tmp_8, tmp_7); SNK_CHECK(105);
+    str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {sec_str}));
             SNK_DROP(groups_1, hour_str, match, micros_str, minute_str, sec_str, tmp_5, tmp_7);
             SNK_DROP(values_1); SNK_CHECK(105);
-    snakehead::Int tmp_10 = snakehead::parse_int(tmp_9);  SNK_CHECK(105);
-    snakehead::Int tmp_11 = snakehead::dyn::to_int(micros);  SNK_CHECK(105);
+    Int tmp_10 = py::parse_int(tmp_9);  SNK_CHECK(105);
+    Int tmp_11 = py::dyn::to_int(micros);  SNK_CHECK(105);
     ::snk::datetime::snk_h_type_time* time_1 =
-            snakehead::init(snakehead::make<::snk::datetime::snk_h_type_time>(), tmp_6, tmp_8,
-            tmp_10, tmp_11, nullptr, 0);  SNK_CHECK(105);
+            py::init(py::make<::snk::datetime::snk_h_type_time>(), tmp_6, tmp_8, tmp_10, tmp_11,
+            nullptr, 0);  SNK_CHECK(105);
     return time_1;
 }
 
 // L108: def match_to_number(match: re.Match[str], parse_float: Any) -> Any:
-snakehead::Any match_to_number(::snk::re::Match<snakehead::str>* match, snakehead::Any parse_float)
+Any match_to_number(::snk::re::Match<str>* match, Any parse_float)
 {
-    SNK_LIB_FRAME(snakehead::Any);
-    SNK_ROOTS_IN(snakehead::ctx(), match, parse_float,
-            (std::variant<snakehead::str, std::monostate>) snk_h_tested109_7);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), match, parse_float, (Optional<str>) tested109_7);
 
     // L109: if match.group("floatpart"):
     //           return parse_float(match.group())
     // L109: match.group("floatpart"):
-    std::variant<snakehead::str, std::monostate> group_1 =
-            match->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
-            "floatpart"});  SNK_CHECK(109);
-    std::variant<snakehead::str, std::monostate> snk_h_tested109_7 = group_1;
-            SNK_KEEP(snk_h_tested109_7);
-    bool snk_h_test_answer109_7 = snk_h_tested109_7.index() != 1 &&
-            snakehead::len(*std::get_if<0>(&snk_h_tested109_7)) != 0;
-            SNK_KEEP(snk_h_tested109_7); SNK_DROP(snk_h_tested109_7);
-    if (snk_h_test_answer109_7) {
+    Optional<str> group_1 = match->group(
+            std::variant<Int, str>{std::in_place_index<1>, "floatpart"});  SNK_CHECK(109);
+    Optional<str> tested109_7 = group_1;  SNK_KEEP(tested109_7);
+    bool test_answer109_7 = py::truthy(tested109_7);  SNK_KEEP(tested109_7); SNK_DROP(tested109_7);
+    if (test_answer109_7) {
         // L110: return parse_float(match.group())
-        snakehead::Any tmp_1 = snakehead::dyn::call(parse_float, {snakehead::box(match->_whole())});
-                SNK_CHECK(110);
+        Any tmp_1 = py::dyn::call(parse_float, {py::box(match->_whole())});  SNK_CHECK(110);
         return tmp_1;
     }
             SNK_DROP(parse_float);
     // L111: return int(str(match.group()), 0)
-    snakehead::Int tmp_2 = snakehead::parse_int_base(match->_whole(), 0);
-            SNK_DROP(match); SNK_CHECK(111);
-    return snakehead::box(tmp_2);
+    Int tmp_2 = py::parse_int_base(match->_whole(), 0);  SNK_DROP(match); SNK_CHECK(111);
+    return py::box(tmp_2);
 }
 
 // ../../stdlib/tomllib/_re.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), (::snk::re::Pattern<snakehead::str>*) compile_1,
-            (::snk::re::Pattern<snakehead::str>*) compile_2);
+    SNK_ROOTS_IN(py::ctx(), (::snk::re::Pattern<str>*) compile_1,
+            (::snk::re::Pattern<str>*) compile_2);
 
     ::snk::datetime::snk_h_init();  SNK_CHECK(8);
     ::snk::re::snk_h_init();
-    ::snk::tomllib::_re::TYPE_CHECKING = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    _re::TYPE_CHECKING = py::stored_global<Any>(Any());
 
-    ::snk::tomllib::_re::TYPE_CHECKING =
-            snakehead::stored_global<snakehead::Any>(snakehead::box(false));
+    _re::TYPE_CHECKING = py::stored_global<Any>(py::box(false));
     // L12: if TYPE_CHECKING:
     //          from typing import Any
-    bool tmp_1 = snakehead::dyn::truth(::snk::tomllib::_re::TYPE_CHECKING);  SNK_CHECK(12);
+    bool tmp_1 = py::dyn::truth(_re::TYPE_CHECKING);  SNK_CHECK(12);
     if (tmp_1) {
     }
 
-    ::snk::tomllib::_re::TIME_RE_STR_ =
-            snakehead::stored_global<snakehead::str>(
+    _re::TIME_RE_STR_ = py::stored_global<str>(
             "([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])(?:\\.([0-9]{1,6})[0-9]*)?");
 
     // L21: RE_NUMBER: re.Pattern[str] = re.compile(
@@ -420,24 +371,17 @@ void snk_h_top()
     //      """,
     //          flags=re.VERBOSE,
     //      )
-    ::snk::re::Pattern<snakehead::str>* compile_1 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_1 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>,
             "\n0\n(?:\n    x[0-9A-Fa-f](?:_?[0-9A-Fa-f])*   # hex\n    |\n    b[01](?:_?[01])*                 # bin\n    |\n    o[0-7](?:_?[0-7])*               # oct\n)\n|\n[+-]?(?:0|[1-9](?:_?[0-9])*)         # dec, integer part\n(?P<floatpart>\n    (?:\\.[0-9](?:_?[0-9])*)?         # optional fractional part\n    (?:[eE][+-]?[0-9](?:_?[0-9])*)?  # optional exponent part\n)\n"},
             enum_value_(::snk::re::VERBOSE));  SNK_KEEP(compile_1); SNK_CHECK(21);
-    ::snk::tomllib::_re::RE_NUMBER =
-            snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_1);
-            SNK_CHECK(21);
+    _re::RE_NUMBER = py::stored_global<::snk::re::Pattern<str>*>(compile_1);  SNK_CHECK(21);
     // L40: RE_LOCALTIME: re.Pattern[str] = re.compile(_TIME_RE_STR)
-    ::snk::re::Pattern<snakehead::str>* compile_2 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-            std::in_place_index<1>, ::snk::tomllib::_re::TIME_RE_STR_}, 0);
-            SNK_KEEP(compile_2); SNK_CHECK(40);
-    ::snk::tomllib::_re::RE_LOCALTIME =
-            snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_2);
-            SNK_CHECK(40);
+    ::snk::re::Pattern<str>* compile_2 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
+            std::in_place_index<1>, _re::TIME_RE_STR_}, 0);  SNK_KEEP(compile_2); SNK_CHECK(40);
+    _re::RE_LOCALTIME = py::stored_global<::snk::re::Pattern<str>*>(compile_2);  SNK_CHECK(40);
     // L41: RE_DATETIME: re.Pattern[str] = re.compile(
     //          rf"""
     //      ([0-9]{{4}})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])  # date, e.g. 1988-10-27
@@ -449,37 +393,34 @@ void snk_h_top()
     //      """,
     //          flags=re.VERBOSE,
     //      )
-    ::snk::re::Pattern<snakehead::str>* compile_3 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_3 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>,
-            snakehead::format(
+            py::format(
             "\n([0-9]{4})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])  # date, e.g. 1988-10-27\n(?:\n    [Tt ]\n    ",
-            ::snk::tomllib::_re::TIME_RE_STR_,
+            _re::TIME_RE_STR_,
             "\n    (?:([Zz])|([+-])([01][0-9]|2[0-3]):([0-5][0-9]))?  # optional time offset\n)?\n")},
             enum_value_(::snk::re::VERBOSE));  SNK_CHECK(41);
-    ::snk::tomllib::_re::RE_DATETIME =
-            snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_3);
-            SNK_CHECK(41);
+    _re::RE_DATETIME = py::stored_global<::snk::re::Pattern<str>*>(compile_3);  SNK_CHECK(41);
 }
 
 // The module's initialisation (../../stdlib/tomllib/_re.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

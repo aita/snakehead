@@ -16,12 +16,16 @@ import snakehead;
 
 namespace snk::dict_comp_order {
 
-// L5: def f(s: str, x: int) -> int:
-SNK_SMALL snakehead::Int f(snakehead::str s, snakehead::Int x)
-{
-    SNK_DEF("f", 5, snakehead::Int);
+using py::dict;
 
-    snakehead::print(s, x);  SNK_CHECK(6);
+constexpr const char* snk_file_ = "dict_comp_order.py";
+
+// L5: def f(s: str, x: int) -> int:
+SNK_SMALL Int f(str s, Int x)
+{
+    SNK_DEF("f", 5, Int);
+
+    py::print(s, x);  SNK_CHECK(6);
     return x;
 }
 
@@ -31,27 +35,23 @@ void main()
     SNK_DEF("main", 10, void);
 
     // L11: print({f("k", i): f("v", i) for i in range(2)})
-    snakehead::dict<snakehead::Int, snakehead::Int> snk_h_comp_11_10;  SNK_ROOTS(snk_h_comp_11_10);
-    for (std::int64_t snk_h_v_i_11_10 = 0; snk_h_v_i_11_10 < 2; ) {  SNK_GC_POLL(11);
-        const std::int64_t snk_h_v_i_11_10_end_1 =
-                snakehead::range_block_end(snk_h_v_i_11_10, 2, 1);
-        for (; snk_h_v_i_11_10 < snk_h_v_i_11_10_end_1; snk_h_v_i_11_10++) {  SNK_GC();
+    dict<Int, Int> comp;  SNK_ROOTS(comp);
+    for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(11);
+        const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L11: {f("k", i): f("v", i) for i in range(2)})
-            snakehead::Int f_1 = ::snk::dict_comp_order::f("k", snakehead::small(snk_h_v_i_11_10));
-                    SNK_CHECK(11);
-            snakehead::Int f_2 = ::snk::dict_comp_order::f("v", snakehead::small(snk_h_v_i_11_10));
-                    SNK_CHECK(11);
-            snk_h_comp_11_10.set(f_1, f_2);
+            Int f_1 = dict_comp_order::f("k", py::small(i));  SNK_CHECK(11);
+            Int f_2 = dict_comp_order::f("v", py::small(i));  SNK_CHECK(11);
+            comp.set(f_1, f_2);
         }
     }
-    snakehead::print(snk_h_comp_11_10);
-            SNK_KEEP(snk_h_comp_11_10); SNK_DROP(snk_h_comp_11_10); SNK_CHECK_GC(11);
-    snakehead::dict<snakehead::Int, snakehead::Int> d;
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(11);
+    dict<Int, Int> d;
     // L13: d[f("key", 1)] = f("value", 2)
-    snakehead::Int f_3 = ::snk::dict_comp_order::f("value", 2);  SNK_CHECK(13);
-    snakehead::Int f_4 = ::snk::dict_comp_order::f("key", 1);  SNK_CHECK(13);
+    Int f_3 = dict_comp_order::f("value", 2);  SNK_CHECK(13);
+    Int f_4 = dict_comp_order::f("key", 1);  SNK_CHECK(13);
     d.set(f_4, f_3);
-    snakehead::print(d);  SNK_CHECK_GC(14);
+    py::print(d);  SNK_CHECK_GC(14);
 }
 
 }  // namespace snk::dict_comp_order

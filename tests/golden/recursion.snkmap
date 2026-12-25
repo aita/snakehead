@@ -1,48 +1,48 @@
 snakehead-sourcemap 1
 file recursion.cppm recursion.py
 0 58 main()
-24 5 class Tree:
+29 5 class Tree:
 file recursion.impl.cpp recursion.py
 0 58 main()
-20 6 def __init__(self, depth: int) -> None:
-22 7 self.depth = depth
-23 8 self.left: Tree | None = None
-24 9 self.right: Tree | None = None
-28 11 def size(self) -> int:
-32 12 n = 1
-33 13 left = self.left
-36 14 if left is not None:
-38 15 n += left.size()
-42 16 right = self.right
-43 17 if right is not None:
-45 18 n += right.size()
-48 19 return n
-f 29 49 11 size
-52 22 def build(depth: int) -> Tree:
-56 23 t = Tree(depth)
-58 24 if depth > 0:
-60 25 t.left = build(depth - 1)
-63 26 t.right = build(depth - 1)
-66 27 return t
-f 53 67 22 build
-70 30 def fib(n: int) -> int:
-74 31 if n < 2:
-75 32 return n
-79 33 return fib(n - 1) + fib(n - 2)
-f 71 82 30 fib
-85 36 def is_even(n: int) -> bool:
-89 37 if n == 0:
-90 38 return True
-94 39 return is_odd(n - 1)
-f 86 96 36 is_even
-99 42 def is_odd(n: int) -> bool:
-103 43 if n == 0:
-104 44 return False
-108 45 return is_even(n - 1)
-f 100 110 42 is_odd
-113 48 def square(n: int) -> int:
-115 49 return n * n
-119 52 def main() -> None:
-124 53 print(fib(20), is_even(10), is_odd(7), square(9))
+24 6 def __init__(self, depth: int) -> None:
+26 7 self.depth = depth
+27 8 self.left: Tree | None = None
+28 9 self.right: Tree | None = None
+32 11 def size(self) -> int:
+36 12 n = 1
+37 13 left = self.left
+38 14 if left is not None:
+40 15 n += left.size()
+44 16 right = self.right
+45 17 if right is not None:
+47 18 n += right.size()
+50 19 return n
+f 33 51 11 size
+54 22 def build(depth: int) -> Tree:
+58 23 t = Tree(depth)
+59 24 if depth > 0:
+61 25 t.left = build(depth - 1)
+64 26 t.right = build(depth - 1)
+67 27 return t
+f 55 68 22 build
+71 30 def fib(n: int) -> int:
+75 31 if n < 2:
+76 32 return n
+80 33 return fib(n - 1) + fib(n - 2)
+f 72 83 30 fib
+86 36 def is_even(n: int) -> bool:
+90 37 if n == 0:
+91 38 return True
+95 39 return is_odd(n - 1)
+f 87 97 36 is_even
+100 42 def is_odd(n: int) -> bool:
+104 43 if n == 0:
+105 44 return False
+109 45 return is_even(n - 1)
+f 101 111 42 is_odd
+114 48 def square(n: int) -> int:
+116 49 return n * n
+120 52 def main() -> None:
+125 53 print(fib(20), is_even(10), is_odd(7), square(9))
 130 54 print(build(6).size())
-f 120 133 52 main
+f 121 133 52 main

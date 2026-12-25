@@ -18,32 +18,36 @@ import snakehead;
 
 namespace snk::sorting_objects {
 
+using py::ValueError, py::fn;
+
+constexpr const char* snk_file_ = "sorting_objects.py";
+
 // (object.__str__: its __repr__)
-snakehead::str V::str_()
+str V::str_()
 {
     return repr_();
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Loud::str_()
+str Loud::str_()
 {
     return repr_();
 }
 
 // L25: def __init__(self, n: int) -> None:
-SNK_SMALL void Loud::init_(snakehead::Int n)
+SNK_SMALL void Loud::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L28: def __repr__(self) -> str:
-SNK_SMALL snakehead::str Loud::repr_()
+SNK_SMALL str Loud::repr_()
 {
-    SNK_DEF("__repr__", 28, snakehead::str);
+    SNK_DEF("__repr__", 28, str);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, (snakehead::str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
     // L29: return f"L{self.n}"
-    snakehead::str value_1 = snakehead::format("L", n);  SNK_KEEP(value_1); SNK_CHECK_GC(29);
+    str value_1 = py::format("L", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(29);
     return value_1;
 }
 
@@ -52,18 +56,18 @@ bool Loud::snk_u_ZuZult_Zu(Loud* other)
 {
     SNK_DEF("__lt__", 31, bool);
 
-    snakehead::Unrooted unrooted_;
+    py::Unrooted unrooted_;
     // L32: print("lt", self, other)
-    snakehead::str snk_h_print_text1_32_8 = str_();  SNK_CHECK(32);
-    snakehead::str snk_h_print_text2_32_8 = other->str_();  SNK_CHECK(32);  SNK_ROOTS(this, other);
-    snakehead::print("lt", snk_h_print_text1_32_8, snk_h_print_text2_32_8);  SNK_CHECK_GC(32);
-    return n < other->n;
+    str print_text1 = str_();  SNK_CHECK(32);
+    str print_text2 = other->str_();  SNK_CHECK(32);  SNK_ROOTS(this, other);
+    py::print("lt", print_text1, print_text2);  SNK_CHECK_GC(32);
+    return this->n < other->n;
 }
 
 // L37: def __init__(self, n: int) -> None:
-SNK_SMALL void Picky::init_(snakehead::Int n)
+SNK_SMALL void Picky::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L40: def __gt__(self, other: "Picky") -> bool:
@@ -71,505 +75,472 @@ bool Picky::snk_u_ZuZugt_Zu(Picky* other)
 {
     SNK_DEF("__gt__", 40, bool);
 
-    if (n == 13 || other->n == 13) {
+    if (this->n == 13 || other->n == 13) {
         // L42: raise ValueError("unlucky")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("unlucky"))), 42);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("unlucky"))), 42);
     }
-    return n > other->n;
+    return this->n > other->n;
 }
 
 // (the __init__ @dataclass generates)
-void Card::init_(snakehead::Int rank, snakehead::str suit)
+void Card::init_(Int rank, str suit)
 {
-    this->rank = snakehead::stored<snakehead::Int>(this, rank);
-    this->suit = snakehead::stored<snakehead::str>(this, suit);
+    this->rank = py::stored<Int>(this, rank);
+    this->suit = py::stored<str>(this, suit);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Card::repr_() const
+str Card::repr_() const
 {
-    return snakehead::format("Card(rank=", rank, ", suit=", snakehead::repr(suit), ")");
+    return py::format("Card(rank=", rank, ", suit=", py::repr(suit), ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Card::str_()
+str Card::str_()
 {
     return repr_();
 }
 
 // (the __eq__ @dataclass generates)
-bool Card::eq_(const Card* snk_h_other) const
+bool Card::eq_(const Card* other) const
 {
-    return this == snk_h_other || rank == snk_h_other->rank && suit == snk_h_other->suit;
+    return this == other || rank == other->rank && suit == other->suit;
 }
 
 // (the __lt__ @dataclass(order=True) generates)
-bool Card::lt_(const Card* snk_h_other) const
+bool Card::lt_(const Card* other) const
 {
-    if (this == snk_h_other) {
+    if (this == other) {
         return false;
     }
-    if (rank != snk_h_other->rank) {
-        return rank < snk_h_other->rank;
+    if (rank != other->rank) {
+        return rank < other->rank;
     }
-    if (suit != snk_h_other->suit) {
-        return suit < snk_h_other->suit;
+    if (suit != other->suit) {
+        return suit < other->suit;
     }
     return false;
 }
 
 // (the __le__ @dataclass(order=True) generates)
-bool Card::le_(const Card* snk_h_other) const
+bool Card::le_(const Card* other) const
 {
-    if (this == snk_h_other) {
+    if (this == other) {
         return true;
     }
-    if (rank != snk_h_other->rank) {
-        return rank <= snk_h_other->rank;
+    if (rank != other->rank) {
+        return rank <= other->rank;
     }
-    if (suit != snk_h_other->suit) {
-        return suit <= snk_h_other->suit;
+    if (suit != other->suit) {
+        return suit <= other->suit;
     }
     return true;
 }
 
 // (the __gt__ @dataclass(order=True) generates)
-bool Card::gt_(const Card* snk_h_other) const
+bool Card::gt_(const Card* other) const
 {
-    if (this == snk_h_other) {
+    if (this == other) {
         return false;
     }
-    if (rank != snk_h_other->rank) {
-        return rank > snk_h_other->rank;
+    if (rank != other->rank) {
+        return rank > other->rank;
     }
-    if (suit != snk_h_other->suit) {
-        return suit > snk_h_other->suit;
+    if (suit != other->suit) {
+        return suit > other->suit;
     }
     return false;
 }
 
 // (the __ge__ @dataclass(order=True) generates)
-bool Card::ge_(const Card* snk_h_other) const
+bool Card::ge_(const Card* other) const
 {
-    if (this == snk_h_other) {
+    if (this == other) {
         return true;
     }
-    if (rank != snk_h_other->rank) {
-        return rank >= snk_h_other->rank;
+    if (rank != other->rank) {
+        return rank >= other->rank;
     }
-    if (suit != snk_h_other->suit) {
-        return suit >= snk_h_other->suit;
+    if (suit != other->suit) {
+        return suit >= other->suit;
     }
     return true;
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Point::repr_() const
+str Point::repr_() const
 {
-    return snakehead::format("Point(x=", x, ", y=", y, ")");
+    return py::format("Point(x=", x, ", y=", y, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Point::eq_(const Point& snk_h_other) const
+bool Point::eq_(const Point& other) const
 {
-    return x == snk_h_other.x && y == snk_h_other.y;
+    return x == other.x && y == other.y;
 }
 
 // (the __lt__ @dataclass(order=True) generates)
-bool Point::lt_(const Point& snk_h_other) const
+bool Point::lt_(const Point& other) const
 {
-    if (x != snk_h_other.x) {
-        return x < snk_h_other.x;
+    if (x != other.x) {
+        return x < other.x;
     }
-    if (y != snk_h_other.y) {
-        return y < snk_h_other.y;
+    if (y != other.y) {
+        return y < other.y;
     }
     return false;
 }
 
 // (the __le__ @dataclass(order=True) generates)
-bool Point::le_(const Point& snk_h_other) const
+bool Point::le_(const Point& other) const
 {
-    if (x != snk_h_other.x) {
-        return x <= snk_h_other.x;
+    if (x != other.x) {
+        return x <= other.x;
     }
-    if (y != snk_h_other.y) {
-        return y <= snk_h_other.y;
+    if (y != other.y) {
+        return y <= other.y;
     }
     return true;
 }
 
 // (the __gt__ @dataclass(order=True) generates)
-bool Point::gt_(const Point& snk_h_other) const
+bool Point::gt_(const Point& other) const
 {
-    if (x != snk_h_other.x) {
-        return x > snk_h_other.x;
+    if (x != other.x) {
+        return x > other.x;
     }
-    if (y != snk_h_other.y) {
-        return y > snk_h_other.y;
+    if (y != other.y) {
+        return y > other.y;
     }
     return false;
 }
 
 // (the __ge__ @dataclass(order=True) generates)
-bool Point::ge_(const Point& snk_h_other) const
+bool Point::ge_(const Point& other) const
 {
-    if (x != snk_h_other.x) {
-        return x >= snk_h_other.x;
+    if (x != other.x) {
+        return x >= other.x;
     }
-    if (y != snk_h_other.y) {
-        return y >= snk_h_other.y;
+    if (y != other.y) {
+        return y >= other.y;
     }
     return true;
 }
 
 // L11: def __init__(self, n: int, tag: str = "") -> None:
-void V::init_(snakehead::Int n, snakehead::str tag)
+void V::init_(Int n, str tag)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
-    this->tag = snakehead::stored<snakehead::str>(this, tag);
+    this->n = py::stored<Int>(this, n);
+    this->tag = py::stored<str>(this, tag);
 }
 
 // L15: def __repr__(self) -> str:
-snakehead::str V::repr_()
+str V::repr_()
 {
-    SNK_DEF("__repr__", 15, snakehead::str);
+    SNK_DEF("__repr__", 15, str);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, (snakehead::str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
     // L16: return f"V({self.n}{self.tag})"
-    snakehead::str value_1 = snakehead::format("V(", n, tag, ")");
-            SNK_KEEP(value_1); SNK_CHECK_GC(16);
+    str value_1 = py::format("V(", this->n, this->tag, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(16);
     return value_1;
 }
 
 // L18: def __lt__(self, other: "V") -> bool:
 bool V::snk_u_ZuZult_Zu(V* other)
 {
-    ::snk::sorting_objects::calls += 1;
-    ::snk::sorting_objects::calls = snakehead::stored_global<snakehead::Int>(
-            ::snk::sorting_objects::calls);
-    return n < other->n;
+    sorting_objects::calls += 1;
+    sorting_objects::calls = py::stored_global<Int>(sorting_objects::calls);
+    return this->n < other->n;
 }
 
 // L58: def fresh(n: int) -> list[V]:
-snakehead::list<V*> fresh(snakehead::Int n)
+list<V*> fresh(Int n)
 {
-    SNK_DEF("fresh", 58, snakehead::list<V*>);
+    SNK_DEF("fresh", 58, list<V*>);
 
-    snakehead::list<V*> snk_h_comp_59_11;
+    list<V*> comp;
     // L59: [V((i * 7919) % 101) for i in range(n)]
-    snakehead::Int snk_h_v_i_59_11_from_1 = snakehead::Int(0);
-    snakehead::Int snk_h_v_i_59_11_to_1 = n;
-    std::int64_t snk_h_v_i_59_11_a_1 = 0;
-    std::int64_t snk_h_v_i_59_11_b_1 = 0;
-    bool snk_h_v_i_59_11_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_59_11_from_1, snk_h_v_i_59_11_to_1, 1, snk_h_v_i_59_11_a_1,
-            snk_h_v_i_59_11_b_1, nullptr, &snk_h_v_i_59_11_cut_1);
-    if (snk_h_v_i_59_11_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_59_11_range_1 =
-                snakehead::RangeLoop<true>(snk_h_v_i_59_11_from_1, snk_h_v_i_59_11_to_1, 1);
-                SNK_GC_WITH(snk_h_comp_59_11, snk_h_v_i_59_11_range_1);
-        snakehead::Int snk_h_v_i_59_11_big_1;
-        for (; snk_h_v_i_59_11_range_1.next(snk_h_v_i_59_11_big_1); ) {
-                    SNK_GC_WITH(snk_h_comp_59_11, snk_h_v_i_59_11_range_1, snk_h_v_i_59_11_big_1);
-                    SNK_POLL(59);
-            snk_h_comp_59_11.append(snakehead::init(snakehead::make<V>(),
-                    snakehead::own::mod<1>(snk_h_v_i_59_11_big_1 * 7919, snakehead::Int(101)), ""));
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    if (i_cut_1) {
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                SNK_GC_WITH(comp, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(comp, i_range_1, i_big_1); SNK_POLL(59);
+            comp.append(py::init(py::make<V>(), py::own::mod<1>(i_big_1 * 7919, Int(101)), ""));
         }
-                SNK_GC_WITH(snk_h_comp_59_11);
+                SNK_GC_WITH(comp);
     } else {
-        for (std::int64_t snk_h_v_i_59_11 = snk_h_v_i_59_11_a_1;
-                snk_h_v_i_59_11 < snk_h_v_i_59_11_b_1; ) {
-                    SNK_GC_WITH(snk_h_comp_59_11); SNK_POLL(59);
-            const std::int64_t snk_h_v_i_59_11_end_1 =
-                    snakehead::range_block_end(snk_h_v_i_59_11, snk_h_v_i_59_11_b_1, 1);
-            for (; snk_h_v_i_59_11 < snk_h_v_i_59_11_end_1; snk_h_v_i_59_11++) {
-                        SNK_GC_WITH(snk_h_comp_59_11);
-                snk_h_comp_59_11.append(snakehead::init(snakehead::make<V>(),
-                        snakehead::own::mod<1>(snakehead::Int(snk_h_v_i_59_11) * 7919,
-                        snakehead::Int(101)), ""));
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(comp); SNK_POLL(59);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
+                comp.append(py::init(py::make<V>(), py::own::mod<1>(Int(i) * 7919, Int(101)), ""));
             }
         }
     }
-    return snk_h_comp_59_11;
+    return comp;
 }
 
-bool lambda_closure_0::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_0::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 63, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_1::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_1::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 63, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_2::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_2::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 64, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_3::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_3::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 65, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_4::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_4::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 65, bool);
 
-    return snk_h_right->snk_u_ZuZult_Zu(snk_h_left);
+    return right->snk_u_ZuZult_Zu(left);
 }
 
-bool lambda_closure_5::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_5::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 66, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_6::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_6::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 68, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_7::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_7::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 68, bool);
 
-    return snk_h_right->snk_u_ZuZult_Zu(snk_h_left);
+    return right->snk_u_ZuZult_Zu(left);
 }
 
-bool lambda_closure_8::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_8::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 71, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_9::operator()(Loud* snk_h_left, Loud* snk_h_right)
+bool lambda_closure_9::operator()(Loud* left, Loud* right)
 {
-    SNK_DEF("<lambda>", 74, bool);  SNK_ROOTS(snk_h_left);
+    SNK_DEF("<lambda>", 74, bool);  SNK_ROOTS(left);
 
     // L74: orted(loud), min(loud), max(loud))
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_DROP(snk_h_left); SNK_CHECK_GC(74);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(74);
     return _lt_1;
 }
 
-bool lambda_closure_10::operator()(Loud* snk_h_left, Loud* snk_h_right)
+bool lambda_closure_10::operator()(Loud* left, Loud* right)
 {
-    SNK_DEF("<lambda>", 74, bool);  SNK_ROOTS(snk_h_left);
+    SNK_DEF("<lambda>", 74, bool);  SNK_ROOTS(left);
 
     // L74: in(loud), max(loud))
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_DROP(snk_h_left); SNK_CHECK_GC(74);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(74);
     return _lt_1;
 }
 
-bool lambda_closure_11::operator()(Loud* snk_h_left, Loud* snk_h_right)
+bool lambda_closure_11::operator()(Loud* left, Loud* right)
 {
-    SNK_DEF("<lambda>", 74, bool);  SNK_ROOTS(snk_h_right);
+    SNK_DEF("<lambda>", 74, bool);  SNK_ROOTS(right);
 
     // L74: ax(loud))
-    bool _lt_1 = snk_h_right->snk_u_ZuZult_Zu(snk_h_left);  SNK_DROP(snk_h_right); SNK_CHECK_GC(74);
+    bool _lt_1 = right->snk_u_ZuZult_Zu(left);  SNK_DROP(right); SNK_CHECK_GC(74);
     return _lt_1;
 }
 
-bool lambda_closure_12::operator()(Picky* snk_h_left, Picky* snk_h_right)
+bool lambda_closure_12::operator()(Picky* left, Picky* right)
 {
     SNK_DEF("<lambda>", 77, bool);
 
     // L77: orted(ps)], max(ps).n, min(ps).n)
-    bool _gt_1 = snk_h_right->snk_u_ZuZugt_Zu(snk_h_left);  SNK_CHECK(77);
+    bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(77);
     return _gt_1;
 }
 
-bool lambda_closure_13::operator()(Picky* snk_h_left, Picky* snk_h_right)
+bool lambda_closure_13::operator()(Picky* left, Picky* right)
 {
     SNK_DEF("<lambda>", 77, bool);
 
     // L77: ax(ps).n, min(ps).n)
-    bool _gt_1 = snk_h_left->snk_u_ZuZugt_Zu(snk_h_right);  SNK_CHECK(77);
+    bool _gt_1 = left->snk_u_ZuZugt_Zu(right);  SNK_CHECK(77);
     return _gt_1;
 }
 
-bool lambda_closure_14::operator()(Picky* snk_h_left, Picky* snk_h_right)
+bool lambda_closure_14::operator()(Picky* left, Picky* right)
 {
     SNK_DEF("<lambda>", 77, bool);
 
     // L77: in(ps).n)
-    bool _gt_1 = snk_h_right->snk_u_ZuZugt_Zu(snk_h_left);  SNK_CHECK(77);
+    bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(77);
     return _gt_1;
 }
 
-bool lambda_closure_15::operator()(Picky* snk_h_left, Picky* snk_h_right)
+bool lambda_closure_15::operator()(Picky* left, Picky* right)
 {
     SNK_DEF("<lambda>", 79, bool);
 
     // L79: orted(ps + [Picky(13)])))
-    bool _gt_1 = snk_h_right->snk_u_ZuZugt_Zu(snk_h_left);  SNK_CHECK(79);
+    bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(79);
     return _gt_1;
 }
 
-bool lambda_closure_16::operator()(Picky* snk_h_left, Picky* snk_h_right)
+bool lambda_closure_16::operator()(Picky* left, Picky* right)
 {
     SNK_DEF("<lambda>", 83, bool);
 
     // L83: ax([Picky(13), Picky(1)]).n)
-    bool _gt_1 = snk_h_left->snk_u_ZuZugt_Zu(snk_h_right);  SNK_CHECK(83);
+    bool _gt_1 = left->snk_u_ZuZugt_Zu(right);  SNK_CHECK(83);
     return _gt_1;
 }
 
-bool lambda_closure_17::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_17::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 87, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_18::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_18::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 90, bool);
 
-    return snk_h_right->snk_u_ZuZult_Zu(snk_h_left);
+    return right->snk_u_ZuZult_Zu(left);
 }
 
-bool lambda_closure_19::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_19::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 90, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_20::operator()(Card* snk_h_left, Card* snk_h_right)
+bool lambda_closure_20::operator()(Card* left, Card* right)
 {
     SNK_DEF("<lambda>", 92, bool);
 
-    return snk_h_left->lt_(snk_h_right);
+    return left->lt_(right);
 }
 
-bool lambda_closure_21::operator()(Card* snk_h_left, Card* snk_h_right)
+bool lambda_closure_21::operator()(Card* left, Card* right)
 {
     SNK_DEF("<lambda>", 92, bool);
 
-    return snk_h_left->gt_(snk_h_right);
+    return left->gt_(right);
 }
 
-bool lambda_closure_22::operator()(Card* snk_h_left, Card* snk_h_right)
+bool lambda_closure_22::operator()(Card* left, Card* right)
 {
     SNK_DEF("<lambda>", 92, bool);
 
-    return snk_h_left->lt_(snk_h_right);
+    return left->lt_(right);
 }
 
-bool lambda_closure_23::operator()(const Point& snk_h_left, const Point& snk_h_right)
+bool lambda_closure_23::operator()(const Point& left, const Point& right)
 {
     SNK_DEF("<lambda>", 94, bool);
 
-    return snk_h_left.lt_(snk_h_right);
+    return left.lt_(right);
 }
 
-bool lambda_closure_24::operator()(const Point& snk_h_left, const Point& snk_h_right)
+bool lambda_closure_24::operator()(const Point& left, const Point& right)
 {
     SNK_DEF("<lambda>", 95, bool);
 
-    return snk_h_left.gt_(snk_h_right);
+    return left.gt_(right);
 }
 
 // sorting_objects.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<V>) v_obj, (snakehead::stack<V>) v_obj_1,
-            (snakehead::stack<V>) v_obj_2, (snakehead::stack<V>) v_obj_3,
-            (snakehead::list<V*>) tmp_1, (snakehead::list<V*>) tmp_2,
-            (snakehead::list<V*>) snk_h_print_arg0_65_0, (V*) snk_h_print_arg1_65_0,
-            (V*) snk_h_print_arg2_65_0, (V*) snk_h_print_arg0_68_0, (V*) snk_h_print_arg1_68_0,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) n_item_1,
-            (snakehead::Int) n_2, (snakehead::Int) snk_u_4,
-            (snakehead::list<snakehead::Int>) snk_h_comp_72_20, (snakehead::list<V*>) ys_1,
-            (V*) snk_h_v_y_72_20, (snakehead::list<snakehead::Int>) snk_h_comp_72_48,
-            (snakehead::list<V*>) fresh_2, (V*) snk_h_v_y_72_48,
-            (snakehead::list<Loud*>) snk_h_print_arg0_74_0, (Loud*) snk_h_print_arg1_74_0,
-            (Loud*) snk_h_print_arg2_74_0, (snakehead::list<snakehead::Int>) snk_h_comp_77_6,
-            (snakehead::list<Picky*>) tmp_4, (Picky*) snk_h_v_p_77_6, (Picky*) tmp_5,
-            (snakehead::Int) snk_u_6, (Picky*) tmp_6, (snakehead::list<Picky*>) snk_u_8,
-            (snakehead::list<Picky*>) tmp_7, (snakehead::str) tmp_8, (Picky*) tmp_9,
-            (snakehead::str) tmp_10, (V*) tmp_11, (snakehead::str) tmp_12,
-            (snakehead::list<V*>) fresh_4, (snakehead::fn<bool(V*, V*)>) snk_u_12,
-            (V*) snk_h_print_arg0_90_0, (snakehead::list<V*>) fresh_5,
-            (snakehead::fn<bool(V*, V*)>) snk_u_13, (V*) snk_h_print_arg1_90_0,
-            (snakehead::list<Card*>) snk_h_print_arg0_92_0, (Card*) snk_h_print_arg1_92_0,
-            (snakehead::fn<bool(Card*, Card*)>) snk_u_14, (Card*) snk_h_print_arg2_92_0,
-            (snakehead::list<Point>) tmp_13, (Point) tmp_14);
+    SNK_ROOTS((py::stack<V>) v_obj, (py::stack<V>) v_obj_1, (py::stack<V>) v_obj_2,
+            (py::stack<V>) v_obj_3, (list<V*>) tmp_1, (list<V*>) tmp_2, (list<V*>) print_arg0,
+            (V*) print_arg1, (V*) print_arg2, (V*) print_arg0_2, (V*) print_arg1_2,
+            (py::shadow::ErasedWide) held, (Int) n_item_1, (Int) n_2, (Int) snk_u_4,
+            (list<Int>) comp, (list<V*>) ys_1, (V*) y, (list<Int>) comp_2, (list<V*>) fresh_2,
+            (V*) y_2, (list<Loud*>) print_arg0_3, (Loud*) print_arg1_3, (Loud*) print_arg2_2,
+            (list<Int>) comp_3, (list<Picky*>) tmp_4, (Picky*) p, (Picky*) tmp_5, (Int) snk_u_6,
+            (Picky*) tmp_6, (list<Picky*>) snk_u_8, (list<Picky*>) tmp_7, (str) tmp_8,
+            (Picky*) tmp_9, (str) tmp_10, (V*) tmp_11, (str) tmp_12, (list<V*>) fresh_4,
+            (fn<bool(V*, V*)>) snk_u_12, (V*) print_arg0_4, (list<V*>) fresh_5,
+            (fn<bool(V*, V*)>) snk_u_13, (V*) print_arg1_4, (list<Card*>) print_arg0_5,
+            (Card*) print_arg1_5, (fn<bool(Card*, Card*)>) snk_u_14, (Card*) print_arg2_3,
+            (list<Point>) tmp_13, (Point) tmp_14);
 
-    snakehead::stack<V> v_obj;  SNK_KEEP(v_obj);
-    snakehead::stack<V> v_obj_1;  SNK_KEEP(v_obj_1);
-    snakehead::stack<V> v_obj_2;  SNK_KEEP(v_obj_2);
-    snakehead::stack<V> v_obj_3;  SNK_KEEP(v_obj_3);
+    py::stack<V> v_obj;  SNK_KEEP(v_obj);
+    py::stack<V> v_obj_1;  SNK_KEEP(v_obj_1);
+    py::stack<V> v_obj_2;  SNK_KEEP(v_obj_2);
+    py::stack<V> v_obj_3;  SNK_KEEP(v_obj_3);
 
-    ::snk::sorting_objects::calls = 0;
+    sorting_objects::calls = 0;
 
-    ::snk::sorting_objects::xs = snakehead::stored_global<snakehead::list<V*>>(
-            snakehead::list<V*>{snakehead::init(snakehead::make<V>(), 3, "a"),
-            snakehead::init(snakehead::make<V>(), 1, "a"),
-            snakehead::init(snakehead::make<V>(), 3, "b"),
-            snakehead::init(snakehead::make<V>(), 2, ""),
-            snakehead::init(snakehead::make<V>(), 1, "b")});
+    sorting_objects::xs = py::stored_global<list<V*>>(
+            list<V*>{py::init(py::make<V>(), 3, "a"), py::init(py::make<V>(), 1, "a"),
+            py::init(py::make<V>(), 3, "b"), py::init(py::make<V>(), 2, ""),
+            py::init(py::make<V>(), 1, "b")});
     // L63: print(sorted(xs), sorted(xs, reverse=True), xs)
-    snakehead::list<V*> tmp_1 = snakehead::sorted_less(::snk::sorting_objects::xs,
-            lambda_closure_0{}, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(63);
-    snakehead::list<V*> tmp_2 = snakehead::sorted_less(::snk::sorting_objects::xs,
-            lambda_closure_1{}, true);  SNK_KEEP(tmp_2); SNK_CHECK_GC(63);
-    snakehead::print(tmp_1, tmp_2, ::snk::sorting_objects::xs);
+    list<V*> tmp_1 = py::sorted_less(sorting_objects::xs, lambda_closure_0{}, false);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(63);
+    list<V*> tmp_2 = py::sorted_less(sorting_objects::xs, lambda_closure_1{}, true);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(63);
+    py::print(tmp_1, tmp_2, sorting_objects::xs);
             SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(63);
-    ::snk::sorting_objects::xs.sort_less(lambda_closure_2{}, false);  SNK_CHECK_GC(64);
+    sorting_objects::xs.sort_less(lambda_closure_2{}, false);  SNK_CHECK_GC(64);
     // L65: print(xs, min(xs), max(xs))
-    snakehead::list<V*> snk_h_print_arg0_65_0 = ::snk::sorting_objects::xs;
-            SNK_KEEP(snk_h_print_arg0_65_0);
-    V* snk_h_print_arg1_65_0 = snakehead::list_min_less(::snk::sorting_objects::xs,
-            lambda_closure_3{});  SNK_KEEP(snk_h_print_arg1_65_0); SNK_CHECK_GC(65);
-    V* snk_h_print_arg2_65_0 = snakehead::list_max_less(::snk::sorting_objects::xs,
-            lambda_closure_4{});  SNK_KEEP(snk_h_print_arg2_65_0); SNK_CHECK_GC(65);
-    snakehead::str snk_h_print_text1_65_0 = snk_h_print_arg1_65_0->str_();
-            SNK_DROP(snk_h_print_arg1_65_0); SNK_CHECK(65);
-    snakehead::str snk_h_print_text2_65_0 = snk_h_print_arg2_65_0->str_();
-            SNK_DROP(snk_h_print_arg2_65_0); SNK_CHECK(65);
-    snakehead::print(snk_h_print_arg0_65_0, snk_h_print_text1_65_0, snk_h_print_text2_65_0);
-            SNK_KEEP(snk_h_print_arg0_65_0); SNK_DROP(snk_h_print_arg0_65_0); SNK_CHECK_GC(65);
-    ::snk::sorting_objects::xs.sort_less(lambda_closure_5{}, true);  SNK_CHECK_GC(66);
-    snakehead::print(::snk::sorting_objects::xs);  SNK_CHECK_GC(67);
+    list<V*> print_arg0 = sorting_objects::xs;  SNK_KEEP(print_arg0);
+    V* print_arg1 = py::list_min_less(sorting_objects::xs, lambda_closure_3{});
+            SNK_KEEP(print_arg1); SNK_CHECK_GC(65);
+    V* print_arg2 = py::list_max_less(sorting_objects::xs, lambda_closure_4{});
+            SNK_KEEP(print_arg2); SNK_CHECK_GC(65);
+    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(65);
+    str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(65);
+    py::print(print_arg0, print_text1, print_text2);
+            SNK_KEEP(print_arg0); SNK_DROP(print_arg0); SNK_CHECK_GC(65);
+    sorting_objects::xs.sort_less(lambda_closure_5{}, true);  SNK_CHECK_GC(66);
+    py::print(sorting_objects::xs);  SNK_CHECK_GC(67);
     // L68: print(min(V(2), V(1), V(3)), max(V(2, "x"), V(2, "y")))
     // L68: print(min(V(2), V(1), V(3)), max(V(2, "x"), V(2, "y")))
-    snakehead::list<V*> snk_u = snakehead::list<V*>{snakehead::init(snakehead::make<V>(), 2, ""),
-            snakehead::init(snakehead::make<V>(), 1, ""),
-            snakehead::init(snakehead::make<V>(), 3, "")};
-    snakehead::fn<bool(V*, V*)> snk_u_1 = lambda_closure_6{};
-    V* snk_h_print_arg0_68_0 = snakehead::list_min_less(snk_u, snk_u_1);
-            SNK_KEEP(snk_h_print_arg0_68_0); SNK_CHECK_GC(68);
+    list<V*> snk_u = list<V*>{py::init(py::make<V>(), 2, ""), py::init(py::make<V>(), 1, ""),
+            py::init(py::make<V>(), 3, "")};
+    fn<bool(V*, V*)> snk_u_1 = lambda_closure_6{};
+    V* print_arg0_2 = py::list_min_less(snk_u, snk_u_1);  SNK_KEEP(print_arg0_2); SNK_CHECK_GC(68);
     // L68: print(min(V(2), V(1), V(3)), max(V(2, "x"), V(2, "y")))
-    snakehead::list<V*> snk_u_2 = snakehead::list<V*>{snakehead::init(snakehead::make<V>(), 2, "x"),
-            snakehead::init(snakehead::make<V>(), 2, "y")};
-    snakehead::fn<bool(V*, V*)> snk_u_3 = lambda_closure_7{};
-    V* snk_h_print_arg1_68_0 = snakehead::list_max_less(snk_u_2, snk_u_3);
-            SNK_KEEP(snk_h_print_arg1_68_0); SNK_CHECK_GC(68);
-    snakehead::str snk_h_print_text0_68_0 = snk_h_print_arg0_68_0->str_();
-            SNK_DROP(snk_h_print_arg0_68_0); SNK_CHECK(68);
-    snakehead::str snk_h_print_text1_68_0 = snk_h_print_arg1_68_0->str_();
-            SNK_DROP(snk_h_print_arg1_68_0); SNK_CHECK(68);
-    snakehead::print(snk_h_print_text0_68_0, snk_h_print_text1_68_0);  SNK_CHECK_GC(68);
+    list<V*> snk_u_2 = list<V*>{py::init(py::make<V>(), 2, "x"), py::init(py::make<V>(), 2, "y")};
+    fn<bool(V*, V*)> snk_u_3 = lambda_closure_7{};
+    V* print_arg1_2 = py::list_max_less(snk_u_2, snk_u_3);
+            SNK_KEEP(print_arg1_2); SNK_CHECK_GC(68);
+    str print_text0 = print_arg0_2->str_();  SNK_DROP(print_arg0_2); SNK_CHECK(68);
+    str print_text1_2 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(68);
+    py::print(print_text0, print_text1_2);  SNK_CHECK_GC(68);
     {
-        auto&& snk_held_1 = [] {
+        auto&& held = [] {
             static constexpr std::int32_t snk_rows_[] = {
                 0,
                 1,
@@ -581,210 +552,185 @@ void snk_h_top()
                 200,
                 1000,
             };
-            return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
-        }();  SNK_KEEP(snk_held_1);
-        for (snakehead::Int n_item_1 : snk_held_1) {  SNK_KEEP(n_item_1); SNK_GC();
-            ::snk::sorting_objects::n = n_item_1;  SNK_POLL(69);
-            ::snk::sorting_objects::snk_h_set_n = true;
-            ::snk::sorting_objects::calls = 0;
+            return py::of_rows<list<Int>>(snk_rows_);
+        }();  SNK_KEEP(held);
+        for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+            sorting_objects::n = n_item_1;  SNK_POLL(69);
+            sorting_objects::snk_h_set_n = true;
+            sorting_objects::calls = 0;
             // L71: ys = sorted(fresh(n))
-            snakehead::Int n_1 = ::snk::sorting_objects::n;
-            snakehead::list<V*> fresh_1 = ::snk::sorting_objects::fresh(n_1);  SNK_CHECK(71);
-            snakehead::list<V*> tmp_3 = snakehead::sorted_less(fresh_1, lambda_closure_8{}, false);
-                    SNK_CHECK(71);
-            ::snk::sorting_objects::ys = snakehead::stored_global<snakehead::list<V*>>(tmp_3);
-                    SNK_CHECK(71);
-            ::snk::sorting_objects::snk_h_set_ys = true;
+            Int n_1 = sorting_objects::n;
+            list<V*> fresh_1 = sorting_objects::fresh(n_1);  SNK_CHECK(71);
+            list<V*> tmp_3 = py::sorted_less(fresh_1, lambda_closure_8{}, false);  SNK_CHECK(71);
+            sorting_objects::ys = py::stored_global<list<V*>>(tmp_3);  SNK_CHECK(71);
+            sorting_objects::snk_h_set_ys = true;
             // L72: print(n, calls, [y.n for y in ys] == sorted([y.n for y in fresh(n)]))
-            snakehead::Int n_2 = ::snk::sorting_objects::n;  SNK_KEEP(n_2);
-            snakehead::Int snk_u_4 = ::snk::sorting_objects::calls;  SNK_KEEP(snk_u_4);
-            snakehead::list<snakehead::Int> snk_h_comp_72_20;  SNK_KEEP(snk_h_comp_72_20);
+            Int n_2 = sorting_objects::n;  SNK_KEEP(n_2);
+            Int snk_u_4 = sorting_objects::calls;  SNK_KEEP(snk_u_4);
+            list<Int> comp;  SNK_KEEP(comp);
             // L72: [y.n for y in ys] == sorted([y.n for y in fresh(n)]))
-            snakehead::list<V*> ys_1 = ::snk::sorting_objects::ys;  SNK_KEEP(ys_1);
-            for (V* snk_h_v_y_72_20 : ys_1) {  SNK_KEEP(snk_h_v_y_72_20); SNK_GC_POLL(72);
-                snk_h_comp_72_20.append(snk_h_v_y_72_20->n);
+            list<V*> ys_1 = sorting_objects::ys;  SNK_KEEP(ys_1);
+            for (V* y : ys_1) {  SNK_KEEP(y); SNK_GC_POLL(72);
+                comp.append(y->n);
             }
                     SNK_DROP(ys_1);
-            snakehead::list<snakehead::Int> snk_h_comp_72_48;  SNK_KEEP(snk_h_comp_72_48);
+            list<Int> comp_2;  SNK_KEEP(comp_2);
             // L72: [y.n for y in fresh(n)]))
-            snakehead::Int n_3 = ::snk::sorting_objects::n;
-            snakehead::list<V*> fresh_2 = ::snk::sorting_objects::fresh(n_3);
-                    SNK_KEEP(fresh_2); SNK_CHECK(72);
-            for (V* snk_h_v_y_72_48 : fresh_2) {  SNK_KEEP(snk_h_v_y_72_48); SNK_GC_POLL(72);
-                snk_h_comp_72_48.append(snk_h_v_y_72_48->n);
+            Int n_3 = sorting_objects::n;
+            list<V*> fresh_2 = sorting_objects::fresh(n_3);  SNK_KEEP(fresh_2); SNK_CHECK(72);
+            for (V* y_2 : fresh_2) {  SNK_KEEP(y_2); SNK_GC_POLL(72);
+                comp_2.append(y_2->n);
             }
                     SNK_DROP(fresh_2);
-            snk_h_comp_72_48.sort(false);
-            bool snk_u_5 = snakehead::py_eq(snk_h_comp_72_20, snk_h_comp_72_48);
-                    SNK_KEEP(snk_h_comp_72_20, snk_h_comp_72_48);
-                    SNK_DROP(snk_h_comp_72_20, snk_h_comp_72_48);
-            snakehead::print(n_2, snk_u_4, snk_u_5);  SNK_KEEP(n_2, snk_u_4); SNK_CHECK(72);
+            comp_2.sort(false);
+            bool snk_u_5 = py::py_eq(comp, comp_2);  SNK_KEEP(comp, comp_2); SNK_DROP(comp, comp_2);
+            py::print(n_2, snk_u_4, snk_u_5);  SNK_KEEP(n_2, snk_u_4); SNK_CHECK(72);
         }
     }
-    ::snk::sorting_objects::loud = snakehead::stored_global<snakehead::list<Loud*>>(
-            snakehead::list<Loud*>{snakehead::init(snakehead::make<Loud>(), 2),
-            snakehead::init(snakehead::make<Loud>(), 1),
-            snakehead::init(snakehead::make<Loud>(), 3)});
+    sorting_objects::loud = py::stored_global<list<Loud*>>(
+            list<Loud*>{py::init(py::make<Loud>(), 2), py::init(py::make<Loud>(), 1),
+            py::init(py::make<Loud>(), 3)});
     // L74: print(sorted(loud), min(loud), max(loud))
-    snakehead::list<Loud*> snk_h_print_arg0_74_0 =
-            snakehead::sorted_less(::snk::sorting_objects::loud, lambda_closure_9{}, false);
-            SNK_KEEP(snk_h_print_arg0_74_0); SNK_CHECK_GC(74);
-    Loud* snk_h_print_arg1_74_0 = snakehead::list_min_less(::snk::sorting_objects::loud,
-            lambda_closure_10{});  SNK_KEEP(snk_h_print_arg1_74_0); SNK_CHECK_GC(74);
-    Loud* snk_h_print_arg2_74_0 = snakehead::list_max_less(::snk::sorting_objects::loud,
-            lambda_closure_11{});  SNK_KEEP(snk_h_print_arg2_74_0); SNK_CHECK_GC(74);
-    snakehead::str snk_h_print_text1_74_0 = snk_h_print_arg1_74_0->str_();
-            SNK_DROP(snk_h_print_arg1_74_0); SNK_CHECK(74);
-    snakehead::str snk_h_print_text2_74_0 = snk_h_print_arg2_74_0->str_();
-            SNK_DROP(snk_h_print_arg2_74_0); SNK_CHECK(74);
-    snakehead::print(snk_h_print_arg0_74_0, snk_h_print_text1_74_0, snk_h_print_text2_74_0);
-            SNK_KEEP(snk_h_print_arg0_74_0); SNK_DROP(snk_h_print_arg0_74_0); SNK_CHECK_GC(74);
+    list<Loud*> print_arg0_3 = py::sorted_less(sorting_objects::loud, lambda_closure_9{}, false);
+            SNK_KEEP(print_arg0_3); SNK_CHECK_GC(74);
+    Loud* print_arg1_3 = py::list_min_less(sorting_objects::loud, lambda_closure_10{});
+            SNK_KEEP(print_arg1_3); SNK_CHECK_GC(74);
+    Loud* print_arg2_2 = py::list_max_less(sorting_objects::loud, lambda_closure_11{});
+            SNK_KEEP(print_arg2_2); SNK_CHECK_GC(74);
+    str print_text1_3 = print_arg1_3->str_();  SNK_DROP(print_arg1_3); SNK_CHECK(74);
+    str print_text2_2 = print_arg2_2->str_();  SNK_DROP(print_arg2_2); SNK_CHECK(74);
+    py::print(print_arg0_3, print_text1_3, print_text2_2);
+            SNK_KEEP(print_arg0_3); SNK_DROP(print_arg0_3); SNK_CHECK_GC(74);
     // L75: print(V(1) > V(0), V(1) < V(0))
-    bool _lt_1 = snakehead::init(v_obj_1.make(), 0,
-            "")->snk_u_ZuZult_Zu(snakehead::init(v_obj.make(), 1, ""));  SNK_GC();
-    bool _lt_2 = snakehead::init(v_obj_3.make(), 1,
-            "")->snk_u_ZuZult_Zu(snakehead::init(v_obj_2.make(), 0, ""));  SNK_GC();
-    snakehead::print(_lt_1, _lt_2);  SNK_GC();
-    ::snk::sorting_objects::ps = snakehead::stored_global<snakehead::list<Picky*>>(
-            snakehead::list<Picky*>{snakehead::init(snakehead::make<Picky>(), 3),
-            snakehead::init(snakehead::make<Picky>(), 1),
-            snakehead::init(snakehead::make<Picky>(), 2)});
+    bool _lt_1 = py::init(v_obj_1.make(), 0, "")->snk_u_ZuZult_Zu(py::init(v_obj.make(), 1, ""));
+            SNK_GC();
+    bool _lt_2 = py::init(v_obj_3.make(), 1, "")->snk_u_ZuZult_Zu(py::init(v_obj_2.make(), 0, ""));
+            SNK_GC();
+    py::print(_lt_1, _lt_2);  SNK_GC();
+    sorting_objects::ps = py::stored_global<list<Picky*>>(
+            list<Picky*>{py::init(py::make<Picky>(), 3), py::init(py::make<Picky>(), 1),
+            py::init(py::make<Picky>(), 2)});
     // L77: print([p.n for p in sorted(ps)], max(ps).n, min(ps).n)
-    snakehead::list<snakehead::Int> snk_h_comp_77_6;  SNK_KEEP(snk_h_comp_77_6);
+    list<Int> comp_3;  SNK_KEEP(comp_3);
     // L77: [p.n for p in sorted(ps)], max(ps).n, min(ps).n)
-    snakehead::list<Picky*> tmp_4 = snakehead::sorted_less(::snk::sorting_objects::ps,
-            lambda_closure_12{}, false);  SNK_KEEP(tmp_4); SNK_CHECK_GC(77);
-    for (Picky* snk_h_v_p_77_6 : tmp_4) {  SNK_KEEP(snk_h_v_p_77_6); SNK_GC_POLL(77);
-        snk_h_comp_77_6.append(snk_h_v_p_77_6->n);
+    list<Picky*> tmp_4 = py::sorted_less(sorting_objects::ps, lambda_closure_12{}, false);
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(77);
+    for (Picky* p : tmp_4) {  SNK_KEEP(p); SNK_GC_POLL(77);
+        comp_3.append(p->n);
     }
             SNK_DROP(tmp_4);
-    Picky* tmp_5 = snakehead::list_max_less(::snk::sorting_objects::ps, lambda_closure_13{});
+    Picky* tmp_5 = py::list_max_less(sorting_objects::ps, lambda_closure_13{});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(77);
-    snakehead::Int snk_u_6 = tmp_5->n;  SNK_KEEP(snk_u_6); SNK_DROP(tmp_5);
-    Picky* tmp_6 = snakehead::list_min_less(::snk::sorting_objects::ps, lambda_closure_14{});
+    Int snk_u_6 = tmp_5->n;  SNK_KEEP(snk_u_6); SNK_DROP(tmp_5);
+    Picky* tmp_6 = py::list_min_less(sorting_objects::ps, lambda_closure_14{});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(77);
-    snakehead::Int snk_u_7 = tmp_6->n;  SNK_DROP(tmp_6);
-    snakehead::print(snk_h_comp_77_6, snk_u_6, snk_u_7);
-            SNK_KEEP(snk_h_comp_77_6, snk_u_6); SNK_DROP(snk_h_comp_77_6); SNK_CHECK_GC(77);
+    Int snk_u_7 = tmp_6->n;  SNK_DROP(tmp_6);
+    py::print(comp_3, snk_u_6, snk_u_7);
+            SNK_KEEP(comp_3, snk_u_6); SNK_DROP(comp_3); SNK_CHECK_GC(77);
     SNK_TRY {
         // L79: print(len(sorted(ps + [Picky(13)])))
-        snakehead::list<Picky*> snk_u_8 = ::snk::sorting_objects::ps +
-                snakehead::list<Picky*>{snakehead::init(snakehead::make<Picky>(), 13)};
+        list<Picky*> snk_u_8 = sorting_objects::ps + list<Picky*>{py::init(py::make<Picky>(), 13)};
                 SNK_KEEP(snk_u_8); SNK_GC();
-        snakehead::fn<bool(Picky*, Picky*)> snk_u_9 = lambda_closure_15{};
-        snakehead::list<Picky*> tmp_7 = snakehead::sorted_less(snk_u_8, snk_u_9, false);
+        fn<bool(Picky*, Picky*)> snk_u_9 = lambda_closure_15{};
+        list<Picky*> tmp_7 = py::sorted_less(snk_u_8, snk_u_9, false);
                 SNK_KEEP(tmp_7, snk_u_8); SNK_DROP(snk_u_8); SNK_CHECK_GC(79);
-        snakehead::print(snakehead::len(tmp_7));  SNK_DROP(tmp_7); SNK_GC();
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        py::print(py::len(tmp_7));  SNK_DROP(tmp_7); SNK_GC();
+    } SNK_EXCEPT(ValueError, e) {
         // L81: print("ValueError", e)
-        snakehead::str tmp_8 = snakehead::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(81);
-        snakehead::print("ValueError", tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(81);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(81);
+        py::print("ValueError", tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(81);
     } SNK_END_TRY
     SNK_TRY {
         // L83: print(max([Picky(13), Picky(1)]).n)
-        snakehead::list<Picky*> snk_u_10 =
-                snakehead::list<Picky*>{snakehead::init(snakehead::make<Picky>(), 13),
-                snakehead::init(snakehead::make<Picky>(), 1)};
-        snakehead::fn<bool(Picky*, Picky*)> snk_u_11 = lambda_closure_16{};
-        Picky* tmp_9 = snakehead::list_max_less(snk_u_10, snk_u_11);
-                SNK_KEEP(tmp_9); SNK_CHECK_GC(83);
-        snakehead::print(tmp_9->n);  SNK_DROP(tmp_9); SNK_CHECK_GC(83);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        list<Picky*> snk_u_10 = list<Picky*>{py::init(py::make<Picky>(), 13),
+                py::init(py::make<Picky>(), 1)};
+        fn<bool(Picky*, Picky*)> snk_u_11 = lambda_closure_16{};
+        Picky* tmp_9 = py::list_max_less(snk_u_10, snk_u_11);  SNK_KEEP(tmp_9); SNK_CHECK_GC(83);
+        py::print(tmp_9->n);  SNK_DROP(tmp_9); SNK_CHECK_GC(83);
+    } SNK_EXCEPT(ValueError, e) {
         // L85: print("ValueError", e)
-        snakehead::str tmp_10 = snakehead::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(85);
-        snakehead::print("ValueError", tmp_10);
-                SNK_KEEP(tmp_10); SNK_DROP(tmp_10); SNK_CHECK_GC(85);
+        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(85);
+        py::print("ValueError", tmp_10);  SNK_KEEP(tmp_10); SNK_DROP(tmp_10); SNK_CHECK_GC(85);
     } SNK_END_TRY
     SNK_TRY {
         // L87: print(min(fresh(0)))
-        snakehead::list<V*> fresh_3 = ::snk::sorting_objects::fresh(0);  SNK_CHECK(87);
-        V* tmp_11 = snakehead::list_min_less(fresh_3, lambda_closure_17{});
+        list<V*> fresh_3 = sorting_objects::fresh(0);  SNK_CHECK(87);
+        V* tmp_11 = py::list_min_less(fresh_3, lambda_closure_17{});
                 SNK_KEEP(tmp_11); SNK_CHECK_GC(87);
-        snakehead::str _str_1 = tmp_11->str_();  SNK_DROP(tmp_11); SNK_CHECK(87);
-        snakehead::print(_str_1);  SNK_CHECK_GC(87);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        str _str_1 = tmp_11->str_();  SNK_DROP(tmp_11); SNK_CHECK(87);
+        py::print(_str_1);  SNK_CHECK_GC(87);
+    } SNK_EXCEPT(ValueError, e) {
         // L89: print(e)
-        snakehead::str tmp_12 = snakehead::exception_str(e);  SNK_KEEP(tmp_12); SNK_CHECK_GC(89);
-        snakehead::print(tmp_12);  SNK_KEEP(tmp_12); SNK_DROP(tmp_12); SNK_CHECK_GC(89);
+        str tmp_12 = py::exception_str(e);  SNK_KEEP(tmp_12); SNK_CHECK_GC(89);
+        py::print(tmp_12);  SNK_KEEP(tmp_12); SNK_DROP(tmp_12); SNK_CHECK_GC(89);
     } SNK_END_TRY
     // L90: print(max(fresh(0), default=V(-1)), min(fresh(5), default=V(-1)))
     // L90: print(max(fresh(0), default=V(-1)), min(fresh(5), default=V(-1)))
-    snakehead::list<V*> fresh_4 = ::snk::sorting_objects::fresh(0);
-            SNK_KEEP(fresh_4); SNK_CHECK(90);
-    snakehead::fn<bool(V*, V*)> snk_u_12 = lambda_closure_18{};  SNK_KEEP(snk_u_12);
-    V* snk_h_print_arg0_90_0 = snakehead::list_max_less(fresh_4, snk_u_12,
-            snakehead::init(snakehead::make<V>(), -1, ""));
-            SNK_KEEP(snk_h_print_arg0_90_0, fresh_4, snk_u_12); SNK_DROP(fresh_4, snk_u_12);
+    list<V*> fresh_4 = sorting_objects::fresh(0);  SNK_KEEP(fresh_4); SNK_CHECK(90);
+    fn<bool(V*, V*)> snk_u_12 = lambda_closure_18{};  SNK_KEEP(snk_u_12);
+    V* print_arg0_4 = py::list_max_less(fresh_4, snk_u_12, py::init(py::make<V>(), -1, ""));
+            SNK_KEEP(print_arg0_4, fresh_4, snk_u_12); SNK_DROP(fresh_4, snk_u_12);
             SNK_CHECK_GC(90);
     // L90: print(max(fresh(0), default=V(-1)), min(fresh(5), default=V(-1)))
-    snakehead::list<V*> fresh_5 = ::snk::sorting_objects::fresh(5);
-            SNK_KEEP(fresh_5); SNK_CHECK(90);
-    snakehead::fn<bool(V*, V*)> snk_u_13 = lambda_closure_19{};  SNK_KEEP(snk_u_13);
-    V* snk_h_print_arg1_90_0 = snakehead::list_min_less(fresh_5, snk_u_13,
-            snakehead::init(snakehead::make<V>(), -1, ""));
-            SNK_KEEP(snk_h_print_arg1_90_0, fresh_5, snk_u_13); SNK_DROP(fresh_5, snk_u_13);
+    list<V*> fresh_5 = sorting_objects::fresh(5);  SNK_KEEP(fresh_5); SNK_CHECK(90);
+    fn<bool(V*, V*)> snk_u_13 = lambda_closure_19{};  SNK_KEEP(snk_u_13);
+    V* print_arg1_4 = py::list_min_less(fresh_5, snk_u_13, py::init(py::make<V>(), -1, ""));
+            SNK_KEEP(print_arg1_4, fresh_5, snk_u_13); SNK_DROP(fresh_5, snk_u_13);
             SNK_CHECK_GC(90);
-    snakehead::str snk_h_print_text0_90_0 = snk_h_print_arg0_90_0->str_();
-            SNK_DROP(snk_h_print_arg0_90_0); SNK_CHECK(90);
-    snakehead::str snk_h_print_text1_90_0 = snk_h_print_arg1_90_0->str_();
-            SNK_DROP(snk_h_print_arg1_90_0); SNK_CHECK(90);
-    snakehead::print(snk_h_print_text0_90_0, snk_h_print_text1_90_0);  SNK_CHECK_GC(90);
-    ::snk::sorting_objects::cards = snakehead::stored_global<snakehead::list<Card*>>(
-            snakehead::list<Card*>{snakehead::init_rooted(snakehead::make<Card>(), 2, "b"),
-            snakehead::init_rooted(snakehead::make<Card>(), 2, "a"),
-            snakehead::init_rooted(snakehead::make<Card>(), 1, "z")});  SNK_GC();
+    str print_text0_2 = print_arg0_4->str_();  SNK_DROP(print_arg0_4); SNK_CHECK(90);
+    str print_text1_4 = print_arg1_4->str_();  SNK_DROP(print_arg1_4); SNK_CHECK(90);
+    py::print(print_text0_2, print_text1_4);  SNK_CHECK_GC(90);
+    sorting_objects::cards = py::stored_global<list<Card*>>(
+            list<Card*>{py::init_rooted(py::make<Card>(), 2, "b"),
+            py::init_rooted(py::make<Card>(), 2, "a"), py::init_rooted(py::make<Card>(), 1, "z")});
+            SNK_GC();
     // L92: print(sorted(cards), max(cards), min(cards, default=Card(0, "")))
-    snakehead::list<Card*> snk_h_print_arg0_92_0 =
-            snakehead::sorted_less(::snk::sorting_objects::cards, lambda_closure_20{}, false);
-            SNK_KEEP(snk_h_print_arg0_92_0); SNK_CHECK_GC(92);
-    Card* snk_h_print_arg1_92_0 = snakehead::list_max_less(::snk::sorting_objects::cards,
-            lambda_closure_21{});  SNK_KEEP(snk_h_print_arg1_92_0); SNK_CHECK_GC(92);
+    list<Card*> print_arg0_5 = py::sorted_less(sorting_objects::cards, lambda_closure_20{}, false);
+            SNK_KEEP(print_arg0_5); SNK_CHECK_GC(92);
+    Card* print_arg1_5 = py::list_max_less(sorting_objects::cards, lambda_closure_21{});
+            SNK_KEEP(print_arg1_5); SNK_CHECK_GC(92);
     // L92: print(sorted(cards), max(cards), min(cards, default=Card(0, "")))
-    snakehead::fn<bool(Card*, Card*)> snk_u_14 = lambda_closure_22{};  SNK_KEEP(snk_u_14);
-    Card* snk_h_print_arg2_92_0 = snakehead::list_min_less(::snk::sorting_objects::cards, snk_u_14,
-            snakehead::init_rooted(snakehead::make<Card>(), 0, ""));
-            SNK_KEEP(snk_h_print_arg2_92_0, snk_u_14); SNK_DROP(snk_u_14); SNK_CHECK_GC(92);
-    snakehead::str snk_h_print_text1_92_0 = snk_h_print_arg1_92_0->str_();
-            SNK_DROP(snk_h_print_arg1_92_0); SNK_CHECK(92);
-    snakehead::str snk_h_print_text2_92_0 = snk_h_print_arg2_92_0->str_();
-            SNK_DROP(snk_h_print_arg2_92_0); SNK_CHECK(92);
-    snakehead::print(snk_h_print_arg0_92_0, snk_h_print_text1_92_0, snk_h_print_text2_92_0);
-            SNK_KEEP(snk_h_print_arg0_92_0); SNK_DROP(snk_h_print_arg0_92_0); SNK_CHECK_GC(92);
+    fn<bool(Card*, Card*)> snk_u_14 = lambda_closure_22{};  SNK_KEEP(snk_u_14);
+    Card* print_arg2_3 = py::list_min_less(sorting_objects::cards, snk_u_14,
+            py::init_rooted(py::make<Card>(), 0, ""));
+            SNK_KEEP(print_arg2_3, snk_u_14); SNK_DROP(snk_u_14); SNK_CHECK_GC(92);
+    str print_text1_5 = print_arg1_5->str_();  SNK_DROP(print_arg1_5); SNK_CHECK(92);
+    str print_text2_3 = print_arg2_3->str_();  SNK_DROP(print_arg2_3); SNK_CHECK(92);
+    py::print(print_arg0_5, print_text1_5, print_text2_3);
+            SNK_KEEP(print_arg0_5); SNK_DROP(print_arg0_5); SNK_CHECK_GC(92);
     // L93: print(
     //          sorted([Point(1, 2.0), Point(1, 1.5), Point(0, 9.0)]),
     //          max(Point(1, 2.0), Point(3, 0.0)),
     //      )
-    snakehead::list<Point> snk_u_15 =
-            snakehead::list<Point>{Point{1, 2.0}, Point{1, 1.5}, Point{0, 9.0}};
-    snakehead::fn<bool(Point, Point)> snk_u_16 = lambda_closure_23{};
-    snakehead::list<Point> tmp_13 = snakehead::sorted_less(snk_u_15, snk_u_16, false);
+    list<Point> snk_u_15 = list<Point>{Point{1, 2.0}, Point{1, 1.5}, Point{0, 9.0}};
+    fn<bool(Point, Point)> snk_u_16 = lambda_closure_23{};
+    list<Point> tmp_13 = py::sorted_less(snk_u_15, snk_u_16, false);
             SNK_KEEP(tmp_13); SNK_CHECK_GC(94);
-    snakehead::list<Point> snk_u_17 = snakehead::list<Point>{Point{1, 2.0}, Point{3, 0.0}};
-    snakehead::fn<bool(Point, Point)> snk_u_18 = lambda_closure_24{};
-    Point tmp_14 = snakehead::list_max_less(snk_u_17, snk_u_18);
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(95);
-    snakehead::print(
-            snakehead::line_arg(tmp_13),
-            snakehead::line_arg(tmp_14));  SNK_DROP(tmp_13, tmp_14); SNK_CHECK_GC(95);
+    list<Point> snk_u_17 = list<Point>{Point{1, 2.0}, Point{3, 0.0}};
+    fn<bool(Point, Point)> snk_u_18 = lambda_closure_24{};
+    Point tmp_14 = py::list_max_less(snk_u_17, snk_u_18);  SNK_KEEP(tmp_14); SNK_CHECK_GC(95);
+    py::print(
+            py::line_arg(tmp_13),
+            py::line_arg(tmp_14));  SNK_DROP(tmp_13, tmp_14); SNK_CHECK_GC(95);
 }
 
 // The module's initialisation (sorting_objects.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -793,98 +739,98 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::sorting_objects::snk_h_init();  SNK_CHECK(7);
+    sorting_objects::snk_h_init();  SNK_CHECK(7);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void V::trace_fields(snakehead::Tracer& t) const
+void V::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->tag);
+    py::trace(t, this->n);
+    py::trace(t, this->tag);
 }
 
 SNK_CLASS_TABLES(V, "V", "__main__");
 
-void Loud::trace_fields(snakehead::Tracer& t) const
+void Loud::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Loud, "Loud", "__main__");
 
-void Picky::trace_fields(snakehead::Tracer& t) const
+void Picky::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Picky, "Picky", "__main__");
 
-void Card::trace_fields(snakehead::Tracer& t) const
+void Card::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->rank);
-    snakehead::trace(t, this->suit);
+    py::trace(t, this->rank);
+    py::trace(t, this->suit);
 }
 
 SNK_CLASS_TABLES(Card, "Card", "__main__");
 
-void Point::trace_fields(snakehead::Tracer& t) const
+void Point::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
 }
 
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Point"), snakehead::Kind::Value};
+const py::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Value};
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_6::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_6::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_7::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_7::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_8::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_8::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_9::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_9::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_10::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_10::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_11::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_11::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_12::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_12::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_13::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_13::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_14::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_14::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_15::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_15::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_16::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_16::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_17::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_17::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_18::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_18::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_19::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_19::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_20::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_20::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_21::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_21::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_22::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_22::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_23::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_23::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_24::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_24::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::sorting_objects

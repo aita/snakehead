@@ -20,12 +20,17 @@ export module formatting;
 
 import snakehead;
 
+namespace snk::formatting {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::formatting
+
 export namespace snk::formatting {
 
-inline constexpr const char* snk_file_ = "formatting.py";
-
 // L10: def noisy(x: int) -> int:
-SNK_SMALL snakehead::Int noisy(snakehead::Int x);
+SNK_SMALL Int noisy(Int x);
 
 // L15: def main() -> None:
 void main();

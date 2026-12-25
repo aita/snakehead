@@ -18,12 +18,17 @@ export module std_math;
 
 import snakehead;
 
+namespace snk::std_math {
+
+namespace py = snakehead;
+using py::str;
+
+}  // namespace snk::std_math
+
 export namespace snk::std_math {
 
-inline constexpr const char* snk_file_ = "std_math.py";
-
 // L9: def show(x: float) -> str:
-SNK_SMALL snakehead::str show(double x);
+SNK_SMALL str show(double x);
 
 // L13: def powers() -> None:
 void powers();

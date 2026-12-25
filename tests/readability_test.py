@@ -25,8 +25,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GOLDEN = ROOT / "tests" / "golden"
 
-WINDOWS = 35.4   # at least this share, in percent
-LONG_LINES = 1300   # at most this many
+WINDOWS = 43.2   # at least this share, in percent
+LONG_LINES = 926   # at most this many
 # what may go unreported: a better number that does not change the first decimal, or by a few lines
 SLACK_WINDOWS, SLACK_LINES = 0.5, 25
 
@@ -106,7 +106,7 @@ def main() -> int:
     for smap in sorted(args.golden.rglob("*.snkmap")):
         t, s = windows(smap)
         total, small = total + t, small + s
-    share = 100 * small / max(total, 1)
+    share = round(100 * small / max(total, 1), 1)
     long: Counter[str] = Counter()
     wrong: list[str] = []
     for path in sorted(p for p in args.golden.rglob("*") if p.suffix in (".cpp", ".cppm", ".hpp")):

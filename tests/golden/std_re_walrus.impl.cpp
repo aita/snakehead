@@ -19,114 +19,105 @@ import re;
 
 namespace snk::std_re_walrus {
 
-// L6: def key(line: str) -> str:
-snakehead::str key(snakehead::str line)
-{
-    SNK_DEF("key", 6, snakehead::str);
-    SNK_ROOTS(line, (::snk::re::Match<snakehead::str>*) m,
-            (std::variant<snakehead::str, std::monostate>) group_1);
+using py::Int, py::Optional, py::none;
 
-    ::snk::re::Match<snakehead::str>* m;
+constexpr const char* snk_file_ = "std_re_walrus.py";
+
+// L6: def key(line: str) -> str:
+str key(str line)
+{
+    SNK_DEF("key", 6, str);  SNK_ROOTS(line, (::snk::re::Match<str>*) m, (Optional<str>) group_1);
+
+    ::snk::re::Match<str>* m;
     // L7: if m := re.match(r"(\w+)=", line):
     //         return m.group(1)
-    m = ::snk::re::match<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    m =
+            ::snk::re::match<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "(\\w+)="}, line, 0);
             SNK_KEEP(m); SNK_DROP(line); SNK_CHECK_GC(7);
-    if (m != nullptr) {
+    if (m != none) {
         // L8: return m.group(1)
-        std::variant<snakehead::str, std::monostate> group_1 =
-                m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1});
+        Optional<str> group_1 = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
                 SNK_KEEP(group_1); SNK_CHECK(8);
-        SNK_REQUIRE(snakehead::not_none_or(group_1, "expected str, got NoneType"), 8);
+        SNK_REQUIRE(py::not_none_or(group_1, "expected str, got NoneType"), 8);
                 SNK_KEEP(group_1); SNK_GC();
-        return snakehead::not_none(group_1);
+        return py::not_none(group_1);
     }
     return "none";
 }
 
 // L12: def words(s: str) -> list[str]:
-snakehead::list<snakehead::str> words(snakehead::str s)
+list<str> words(str s)
 {
-    SNK_DEF("words", 12, snakehead::list<snakehead::str>);
-    SNK_ROOTS(s, (::snk::re::Pattern<snakehead::str>*) p, (snakehead::Int) at,
-            (snakehead::list<snakehead::str>) out_, (::snk::re::Match<snakehead::str>*) m,
-            (std::variant<snakehead::str, std::monostate>) _getitem_1);
+    SNK_DEF("words", 12, list<str>);
+    SNK_ROOTS(s, (::snk::re::Pattern<str>*) p, (Int) at, (list<str>) out_,
+            (::snk::re::Match<str>*) m, (Optional<str>) _getitem_1);
 
-    ::snk::re::Pattern<snakehead::str>* p =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-            std::in_place_index<1>, "\\s*(\\w+)"}, 0);  SNK_KEEP(p); SNK_CHECK_GC(13);
-    snakehead::Int at = 0;  SNK_KEEP(at);
-    snakehead::list<snakehead::str> out_;  SNK_KEEP(out_);
-    ::snk::re::Match<snakehead::str>* m;
+    ::snk::re::Pattern<str>* p = ::snk::re::compile<str>(
+            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "\\s*(\\w+)"}, 0);
+            SNK_KEEP(p); SNK_CHECK_GC(13);
+    Int at = 0;  SNK_KEEP(at);
+    list<str> out_;  SNK_KEEP(out_);
+    ::snk::re::Match<str>* m;
     // L16: while m := p.match(s, at):
     //          out.append(m[1])
     //          at = m.end()
     while (true) {  SNK_GC();
         m = p->match(s, at, std::int64_t{4611686018427387903});  SNK_KEEP(m); SNK_CHECK(16);
-        if (!(m != nullptr))
+        if (!(m != none))
             break;  SNK_POLL(16);
         // L17: out.append(m[1])
-        std::variant<snakehead::str, std::monostate> _getitem_1 =
-                m->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int, snakehead::str>{
-                std::in_place_index<0>, 1});  SNK_KEEP(_getitem_1); SNK_CHECK(17);
-        SNK_REQUIRE(snakehead::not_none_or(_getitem_1, "expected str, got NoneType"), 17);
+        Optional<str> _getitem_1 = m->snk_u_ZuZugetitem_Zu(
+                std::variant<Int, str>{std::in_place_index<0>, 1});
+                SNK_KEEP(_getitem_1); SNK_CHECK(17);
+        SNK_REQUIRE(py::not_none_or(_getitem_1, "expected str, got NoneType"), 17);
                 SNK_KEEP(_getitem_1);
-        out_.append(snakehead::not_none(_getitem_1));  SNK_DROP(_getitem_1);
-        at = m->end(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
+        out_.append(py::not_none(_getitem_1));  SNK_DROP(_getitem_1);
+        at = m->end(std::variant<Int, str>{std::in_place_index<0>, 0});
                 SNK_KEEP(at); SNK_CHECK(18);
     }
     return out_;
 }
 
 // L22: def last(lines: list[str]) -> list[str]:
-snakehead::list<snakehead::str> last(snakehead::list<snakehead::str> lines)
+list<str> last(list<str> lines)
 {
-    SNK_DEF("last", 22, snakehead::list<snakehead::str>);
+    SNK_DEF("last", 22, list<str>);
 
-    snakehead::list<snakehead::str> snk_h_comp_23_11;
-            SNK_ROOTS(lines, snk_h_comp_23_11, (snakehead::str) snk_h_v_line_23_11,
-                    (::snk::re::Match<snakehead::str>*) m,
-                    (std::variant<snakehead::str, std::monostate>) _getitem_1);
-    for (snakehead::str snk_h_v_line_23_11 : lines) {
-                SNK_KEEP(snk_h_v_line_23_11); SNK_GC_POLL(23);
-        ::snk::re::Match<snakehead::str>* m;
+    list<str> comp;
+            SNK_ROOTS(lines, comp, (str) line, (::snk::re::Match<str>*) m,
+                    (Optional<str>) _getitem_1);
+    for (str line : lines) {  SNK_KEEP(line); SNK_GC_POLL(23);
+        ::snk::re::Match<str>* m;
         // L23: [m[1] for line in lines if (m := re.search(r"(\d)$", line))]
-        m = ::snk::re::search<snakehead::str>(
-                std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-                std::in_place_index<1>, "(\\d)$"}, snk_h_v_line_23_11, 0);
-                SNK_KEEP(m); SNK_CHECK(23);
-        if (m != nullptr) {
+        m =
+                ::snk::re::search<str>(std::variant<::snk::re::Pattern<str>*, str>{
+                std::in_place_index<1>, "(\\d)$"}, line, 0);  SNK_KEEP(m); SNK_CHECK(23);
+        if (m != none) {
             // L23: [m[1] for line in lines if (m := re.search(r"(\d)$", line))]
-            std::variant<snakehead::str, std::monostate> _getitem_1 =
-                    m->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int, snakehead::str>{
-                    std::in_place_index<0>, 1});  SNK_KEEP(_getitem_1); SNK_CHECK(23);
-            SNK_REQUIRE(snakehead::not_none_or(_getitem_1, "expected str, got NoneType"), 23);
+            Optional<str> _getitem_1 = m->snk_u_ZuZugetitem_Zu(
+                    std::variant<Int, str>{std::in_place_index<0>, 1});
+                    SNK_KEEP(_getitem_1); SNK_CHECK(23);
+            SNK_REQUIRE(py::not_none_or(_getitem_1, "expected str, got NoneType"), 23);
                     SNK_KEEP(_getitem_1);
-            snk_h_comp_23_11.append(snakehead::not_none(_getitem_1));  SNK_DROP(_getitem_1);
+            comp.append(py::not_none(_getitem_1));  SNK_DROP(_getitem_1);
         }
                 SNK_DROP(m);
     }
-    return snk_h_comp_23_11;
+    return comp;
 }
 
 // L26: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 26, void);
-    SNK_ROOTS((snakehead::str) key_1, (snakehead::str) key_2,
-            (snakehead::list<snakehead::str>) words_1);
+    SNK_DEF("main", 26, void);  SNK_ROOTS((str) key_1, (str) key_2, (list<str>) words_1);
 
     // L27: print(key("a=1"), key("="), words("ab c  de"), last(["x1", "y", "z3"]))
-    snakehead::str key_1 = ::snk::std_re_walrus::key("a=1");  SNK_KEEP(key_1); SNK_CHECK_GC(27);
-    snakehead::str key_2 = ::snk::std_re_walrus::key("=");  SNK_KEEP(key_2); SNK_CHECK(27);
-    snakehead::list<snakehead::str> words_1 = ::snk::std_re_walrus::words("ab c  de");
-            SNK_KEEP(words_1); SNK_CHECK(27);
-    snakehead::list<snakehead::str> last_1 =
-            ::snk::std_re_walrus::last(snakehead::list<snakehead::str>{"x1", "y", "z3"});
-            SNK_CHECK(27);
-    snakehead::print(key_1, key_2, words_1, last_1);
+    str key_1 = std_re_walrus::key("a=1");  SNK_KEEP(key_1); SNK_CHECK_GC(27);
+    str key_2 = std_re_walrus::key("=");  SNK_KEEP(key_2); SNK_CHECK(27);
+    list<str> words_1 = std_re_walrus::words("ab c  de");  SNK_KEEP(words_1); SNK_CHECK(27);
+    list<str> last_1 = std_re_walrus::last(list<str>{"x1", "y", "z3"});  SNK_CHECK(27);
+    py::print(key_1, key_2, words_1, last_1);
             SNK_KEEP(key_1, key_2, words_1); SNK_DROP(key_1, key_2, words_1); SNK_CHECK_GC(27);
 }
 
@@ -142,14 +133,14 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -158,8 +149,8 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_re_walrus::snk_h_init();  SNK_CHECK(26);
-    ::snk::std_re_walrus::main();  SNK_CHECK(31);
+    std_re_walrus::snk_h_init();  SNK_CHECK(26);
+    std_re_walrus::main();  SNK_CHECK(31);
 }
 
 }  // namespace snk::std_re_walrus

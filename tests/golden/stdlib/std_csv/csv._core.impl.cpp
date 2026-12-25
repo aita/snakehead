@@ -22,8 +22,11 @@ import snakehead;
 
 namespace snk::csv::_core {
 
+using py::BaseException, py::TypeError, py::ValueError, py::none;
+using py::operator*;
+
 // L42: class excel(Dialect):
-snakehead::str excel::snk_h_get0_delimiter()
+str excel::snk_h_get0_delimiter()
 {
     return ",";
 }
@@ -35,37 +38,37 @@ SNK_SMALL bool excel::snk_h_get0_doublequote()
 }
 
 // L42: class excel(Dialect):
-SNK_SMALL snakehead::str excel::snk_h_get0_lineterminator()
+SNK_SMALL str excel::snk_h_get0_lineterminator()
 {
     return "\r\n";
 }
 
 // L42: class excel(Dialect):
-SNK_SMALL std::variant<snakehead::str, std::monostate> excel::snk_h_get0_quotechar()
+SNK_SMALL Optional<str> excel::snk_h_get0_quotechar()
 {
-    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "\""};
+    return Optional<str>{py::some, "\""};
 }
 
 // L42: class excel(Dialect):
-SNK_SMALL snakehead::Int excel::snk_h_get0_quoting()
+SNK_SMALL Int excel::snk_h_get0_quoting()
 {
     return excel::snk_h_value_quoting;
 }
 
 // L42: class excel(Dialect):
-SNK_SMALL snakehead::str excel::snk_h_get1_quotechar()
+SNK_SMALL str excel::snk_h_get1_quotechar()
 {
     return "\"";
 }
 
 // L52: class excel_tab(excel):
-SNK_SMALL snakehead::str excel_tab::snk_h_get0_delimiter()
+SNK_SMALL str excel_tab::snk_h_get0_delimiter()
 {
     return "\t";
 }
 
 // L58: class unix_dialect(Dialect):
-SNK_SMALL snakehead::str unix_dialect::snk_h_get0_delimiter()
+SNK_SMALL str unix_dialect::snk_h_get0_delimiter()
 {
     return ",";
 }
@@ -77,75 +80,75 @@ SNK_SMALL bool unix_dialect::snk_h_get0_doublequote()
 }
 
 // L58: class unix_dialect(Dialect):
-SNK_SMALL snakehead::str unix_dialect::snk_h_get0_lineterminator()
+SNK_SMALL str unix_dialect::snk_h_get0_lineterminator()
 {
     return "\n";
 }
 
 // L58: class unix_dialect(Dialect):
-SNK_SMALL std::variant<snakehead::str, std::monostate> unix_dialect::snk_h_get0_quotechar()
+SNK_SMALL Optional<str> unix_dialect::snk_h_get0_quotechar()
 {
-    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "\""};
+    return Optional<str>{py::some, "\""};
 }
 
 // L58: class unix_dialect(Dialect):
-SNK_SMALL snakehead::Int unix_dialect::snk_h_get0_quoting()
+SNK_SMALL Int unix_dialect::snk_h_get0_quoting()
 {
     return unix_dialect::snk_h_value_quoting;
 }
 
 // L58: class unix_dialect(Dialect):
-SNK_SMALL snakehead::str unix_dialect::snk_h_get1_quotechar()
+SNK_SMALL str unix_dialect::snk_h_get1_quotechar()
 {
     return "\"";
 }
 
 // L27: class Dialect:
-snakehead::str Dialect::snk_h_get0_delimiter()
+str Dialect::snk_h_get0_delimiter()
 {
-    return ::snk::csv::_core::snk_h_class_DialectZd_delimiter;
+    return _core::snk_h_class_DialectZd_delimiter;
 }
 
 // L27: class Dialect:
 bool Dialect::snk_h_get0_doublequote()
 {
-    return ::snk::csv::_core::snk_h_class_DialectZd_doublequote;
+    return _core::snk_h_class_DialectZd_doublequote;
 }
 
 // L27: class Dialect:
-std::variant<snakehead::str, std::monostate> Dialect::snk_h_get0_escapechar()
+Optional<str> Dialect::snk_h_get0_escapechar()
 {
-    return ::snk::csv::_core::snk_h_class_DialectZd_escapechar;
+    return _core::snk_h_class_DialectZd_escapechar;
 }
 
 // L27: class Dialect:
-snakehead::str Dialect::snk_h_get0_lineterminator()
+str Dialect::snk_h_get0_lineterminator()
 {
-    return ::snk::csv::_core::snk_h_class_DialectZd_lineterminator;
+    return _core::snk_h_class_DialectZd_lineterminator;
 }
 
 // L27: class Dialect:
-std::variant<snakehead::str, std::monostate> Dialect::snk_h_get0_quotechar()
+Optional<str> Dialect::snk_h_get0_quotechar()
 {
-    return ::snk::csv::_core::snk_h_class_DialectZd_quotechar;
+    return _core::snk_h_class_DialectZd_quotechar;
 }
 
 // L27: class Dialect:
-snakehead::Int Dialect::snk_h_get0_quoting()
+Int Dialect::snk_h_get0_quoting()
 {
-    return ::snk::csv::_core::snk_h_class_DialectZd_quoting;
+    return _core::snk_h_class_DialectZd_quoting;
 }
 
 // L27: class Dialect:
 bool Dialect::snk_h_get0_skipinitialspace()
 {
-    return ::snk::csv::_core::snk_h_class_DialectZd_skipinitialspace;
+    return _core::snk_h_class_DialectZd_skipinitialspace;
 }
 
 // L27: class Dialect:
 bool Dialect::snk_h_get0_strict()
 {
-    return ::snk::csv::_core::snk_h_class_DialectZd_strict;
+    return _core::snk_h_class_DialectZd_strict;
 }
 
 }  // namespace snk::csv::_core
@@ -155,26 +158,23 @@ namespace snk::csv::_core {
 // L68: def _settings(delimiter: str, quotechar: str | None, escapechar: str | None, doublequote:
 //         bool, skipinitialspace: bool, lineterminator: str, quoting: int, strict: bool) ->
 //         Dialect:
-SNK_SMALL Dialect* _settings(snakehead::str delimiter,
-        std::variant<snakehead::str, std::monostate> quotechar,
-        std::variant<snakehead::str, std::monostate> escapechar, bool doublequote,
-        bool skipinitialspace, snakehead::str lineterminator, snakehead::Int quoting, bool strict)
+SNK_SMALL Dialect* _settings(str delimiter, Optional<str> quotechar, Optional<str> escapechar,
+        bool doublequote, bool skipinitialspace, str lineterminator, Int quoting, bool strict)
 {
-    Dialect* made = snakehead::make<Dialect>();
-    snakehead::set_field(made, &Dialect::delimiter, &Dialect::fields_set_, 0) =
-            snakehead::stored<snakehead::str>(made, delimiter);
-    snakehead::set_field(made, &Dialect::quotechar, &Dialect::fields_set_, 1) =
-            snakehead::stored<std::variant<snakehead::str, std::monostate>>(made, quotechar);
-    snakehead::set_field(made, &Dialect::escapechar, &Dialect::fields_set_, 2) =
-            snakehead::stored<std::variant<snakehead::str, std::monostate>>(made, escapechar);
-    snakehead::set_field(made, &Dialect::doublequote, &Dialect::fields_set_, 3) = doublequote;
-    snakehead::set_field(made, &Dialect::skipinitialspace, &Dialect::fields_set_, 4) =
-            skipinitialspace;
-    snakehead::set_field(made, &Dialect::lineterminator, &Dialect::fields_set_, 5) =
-            snakehead::stored<snakehead::str>(made, lineterminator);
-    snakehead::set_field(made, &Dialect::quoting, &Dialect::fields_set_, 6) =
-            snakehead::stored<snakehead::Int>(made, quoting);
-    snakehead::set_field(made, &Dialect::strict, &Dialect::fields_set_, 7) = strict;
+    Dialect* made = py::make<Dialect>();
+    py::set_field(made, &Dialect::delimiter, &Dialect::fields_set_, 0) =
+            py::stored<str>(made, delimiter);
+    py::set_field(made, &Dialect::quotechar, &Dialect::fields_set_, 1) =
+            py::stored<Optional<str>>(made, quotechar);
+    py::set_field(made, &Dialect::escapechar, &Dialect::fields_set_, 2) =
+            py::stored<Optional<str>>(made, escapechar);
+    py::set_field(made, &Dialect::doublequote, &Dialect::fields_set_, 3) = doublequote;
+    py::set_field(made, &Dialect::skipinitialspace, &Dialect::fields_set_, 4) = skipinitialspace;
+    py::set_field(made, &Dialect::lineterminator, &Dialect::fields_set_, 5) =
+            py::stored<str>(made, lineterminator);
+    py::set_field(made, &Dialect::quoting, &Dialect::fields_set_, 6) =
+            py::stored<Int>(made, quoting);
+    py::set_field(made, &Dialect::strict, &Dialect::fields_set_, 7) = strict;
     return made;
 }
 
@@ -183,18 +183,17 @@ SNK_SMALL Dialect* _settings(snakehead::str delimiter,
 namespace snk::csv::_core {
 
 // L85: def get_dialect(name: str) -> Dialect:
-Dialect* get_dialect(snakehead::str name)
+Dialect* get_dialect(str name)
 {
     SNK_LIB_FRAME(Dialect*);
 
-    if (!::snk::csv::_core::_dialects.contains(name)) {
+    if (!_core::_dialects.contains(name)) {
         // L87: raise Error("unknown dialect")
-        SNK_RAISE(snakehead::exception_with<Error>(
-                snakehead::box(snakehead::str("unknown dialect"))), 87);
+        SNK_RAISE(py::exception_with<Error>(py::box(str("unknown dialect"))), 87);
     }
     // L88: return _dialects[name]
     Dialect* item_1 = nullptr;
-    SNK_REQUIRE(::snk::csv::_core::_dialects.item(name, item_1), 88);
+    SNK_REQUIRE(_core::_dialects.item(name, item_1), 88);
     return item_1;
 }
 
@@ -203,16 +202,16 @@ Dialect* get_dialect(snakehead::str name)
 namespace snk::csv::_core {
 
 // L91: def _one_char(name: str, c: str, nullable: str) -> str:
-snakehead::str _one_char(snakehead::str name, snakehead::str c, snakehead::str nullable)
+str _one_char(str name, str c, str nullable)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    if (snakehead::len(c) != 1) {
+    if (py::len(c) != 1) {
         // L93: raise TypeError(f'"{name}" must be a unicode character{nullable}, not a string of
         //         length {len(c)}')
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("\"", name, "\" must be a unicode character",
-                nullable, ", not a string of length ", snakehead::len(c)))), 93);
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("\"", name, "\" must be a unicode character", nullable,
+                ", not a string of length ", py::len(c)))), 93);
     }
     return c;
 }
@@ -226,32 +225,23 @@ namespace snk::csv::_core {
 //         lineterminator: str | None, quoting: int | None, strict: bool | None) -> Dialect:
 // the named dialect with the settings given, checked as CPython checks them. quotechar and
 // escapechar are "" where the dialect's is meant, None for none.
-Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
-        std::variant<snakehead::str, std::monostate> delimiter,
-        std::variant<snakehead::str, std::monostate> quotechar,
-        std::variant<snakehead::str, std::monostate> escapechar,
-        std::variant<bool, std::monostate> doublequote,
-        std::variant<bool, std::monostate> skipinitialspace,
-        std::variant<snakehead::str, std::monostate> lineterminator,
-        std::variant<snakehead::Int, std::monostate> quoting,
-        std::variant<bool, std::monostate> strict)
+Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimiter,
+        Optional<str> quotechar, Optional<str> escapechar, Optional<bool> doublequote,
+        Optional<bool> skipinitialspace, Optional<str> lineterminator, Optional<Int> quoting,
+        Optional<bool> strict)
 {
     SNK_LIB_FRAME(Dialect*);
-    SNK_ROOTS_IN(snakehead::ctx(), dialect, delimiter, quotechar, escapechar, lineterminator,
-            quoting, (Dialect*) value_1, (Dialect*) base, (snakehead::str) snk_h_attribute_value_10,
-            (snakehead::Int) snk_h_attribute_value_11, (snakehead::str) value_2, (snakehead::str) d,
-            (std::variant<snakehead::str, std::monostate>) snk_h_attribute_value_14,
-            (std::variant<snakehead::str, std::monostate>) q,
-            (std::variant<snakehead::str, std::monostate>) snk_h_attribute_value_16,
-            (std::variant<snakehead::str, std::monostate>) snk_h_attribute_value_17,
-            (std::variant<snakehead::str, std::monostate>) snk_h_attribute_value_18,
-            (std::variant<snakehead::str, std::monostate>) e, (snakehead::str) value_3,
-            (snakehead::str) term, (snakehead::Int) value_4, (snakehead::Int) how);
+    SNK_ROOTS_IN(py::ctx(), dialect, delimiter, quotechar, escapechar, lineterminator, quoting,
+            (Dialect*) value_1, (Dialect*) base, (str) attribute_value_10, (Int) attribute_value_11,
+            (str) value_2, (str) d, (Optional<str>) attribute_value_14, (Optional<str>) q,
+            (Optional<str>) attribute_value_16, (Optional<str>) attribute_value_17,
+            (Optional<str>) attribute_value_18, (Optional<str>) e, (str) value_3, (str) term,
+            (Int) value_4, (Int) how);
 
     // L102: base = get_dialect(dialect) if isinstance(dialect, str) else dialect
     Dialect* value_1;
     if (dialect.index() == 1) {
-        Dialect* get_dialect_1 = ::snk::csv::_core::get_dialect(*std::get_if<1>(&dialect));
+        Dialect* get_dialect_1 = _core::get_dialect(*std::get_if<1>(&dialect));
                 SNK_KEEP(dialect); SNK_CHECK(102);
         value_1 = get_dialect_1;  SNK_KEEP(value_1);
     } else {
@@ -261,245 +251,219 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
     Dialect* base = value_1;  SNK_KEEP(base); SNK_DROP(value_1);
     // L103: if lineterminator is None and not base.lineterminator:
     //           raise TypeError('"lineterminator" must be a string')
-    if (lineterminator.index() == 1) {
-        snakehead::str snk_h_attribute_value_10;  SNK_KEEP(snk_h_attribute_value_10);
-        if (snakehead::field_is_set(base, &Dialect::fields_set_, 5)) {
+    if (lineterminator == none) {
+        str attribute_value_10;  SNK_KEEP(attribute_value_10);
+        if (py::field_is_set(base, &Dialect::fields_set_, 5)) {
             // L103: base.lineterminator:
-            SNK_REQUIRE(snakehead::field_set_ok(base, &Dialect::fields_set_, 5, "lineterminator"),
-                    103);
-            snk_h_attribute_value_10 = snakehead::get_field(base, &Dialect::lineterminator,
-                    &Dialect::fields_set_, 5, "lineterminator");
-                    SNK_KEEP(snk_h_attribute_value_10);
+            SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 5, "lineterminator"), 103);
+            attribute_value_10 = py::get_field(base, &Dialect::lineterminator,
+                    &Dialect::fields_set_, 5, "lineterminator");  SNK_KEEP(attribute_value_10);
         } else {
-            snk_h_attribute_value_10 = base->snk_h_get0_lineterminator();
-                    SNK_KEEP(snk_h_attribute_value_10);
+            attribute_value_10 = base->snk_h_get0_lineterminator();  SNK_KEEP(attribute_value_10);
         }
-        if (snakehead::len(snk_h_attribute_value_10) == 0) {
+        if (py::len(attribute_value_10) == 0) {
             // L104: raise TypeError('"lineterminator" must be a string')
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::str("\"lineterminator\" must be a string"))), 104);
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(str("\"lineterminator\" must be a string"))), 104);
         }
-                SNK_DROP(snk_h_attribute_value_10);
+                SNK_DROP(attribute_value_10);
     }
     // L105: if quoting is None and base.quoting == -1:
     //           raise TypeError('"quoting" must be an integer, not NoneType')
-    if (quoting.index() == 1) {
-        snakehead::Int snk_h_attribute_value_11;  SNK_KEEP(snk_h_attribute_value_11);
-        if (snakehead::field_is_set(base, &Dialect::fields_set_, 6)) {
+    if (quoting == none) {
+        Int attribute_value_11;  SNK_KEEP(attribute_value_11);
+        if (py::field_is_set(base, &Dialect::fields_set_, 6)) {
             // L105: base.quoting == -1:
-            SNK_REQUIRE(snakehead::field_set_ok(base, &Dialect::fields_set_, 6, "quoting"), 105);
-            snk_h_attribute_value_11 = snakehead::get_field(base, &Dialect::quoting,
-                    &Dialect::fields_set_, 6, "quoting");  SNK_KEEP(snk_h_attribute_value_11);
+            SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 6, "quoting"), 105);
+            attribute_value_11 = py::get_field(base, &Dialect::quoting, &Dialect::fields_set_, 6,
+                    "quoting");  SNK_KEEP(attribute_value_11);
         } else {
-            snk_h_attribute_value_11 = base->snk_h_get0_quoting();
-                    SNK_KEEP(snk_h_attribute_value_11);
+            attribute_value_11 = base->snk_h_get0_quoting();  SNK_KEEP(attribute_value_11);
         }
-        if (snk_h_attribute_value_11 == -1) {
+        if (attribute_value_11 == -1) {
             // L106: raise TypeError('"quoting" must be an integer, not NoneType')
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::str("\"quoting\" must be an integer, not NoneType"))),
-                    106);
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(str("\"quoting\" must be an integer, not NoneType"))), 106);
         }
     }
     // L107: d = _one_char("delimiter", base.delimiter if delimiter is None else delimiter, "")
-    snakehead::str value_2;  SNK_KEEP(value_2);
-    if (delimiter.index() == 1) {
-        snakehead::str snk_h_attribute_value_12;
-        if (snakehead::field_is_set(base, &Dialect::fields_set_, 0)) {
+    str value_2;  SNK_KEEP(value_2);
+    if (delimiter == none) {
+        str attribute_value_12;
+        if (py::field_is_set(base, &Dialect::fields_set_, 0)) {
             // L107: base.delimiter if delimiter is None else delimiter, "")
-            SNK_REQUIRE(snakehead::field_set_ok(base, &Dialect::fields_set_, 0, "delimiter"), 107);
-            snk_h_attribute_value_12 = snakehead::get_field(base, &Dialect::delimiter,
-                    &Dialect::fields_set_, 0, "delimiter");
+            SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 0, "delimiter"), 107);
+            attribute_value_12 = py::get_field(base, &Dialect::delimiter, &Dialect::fields_set_, 0,
+                    "delimiter");
         } else {
-            snk_h_attribute_value_12 = base->snk_h_get0_delimiter();
+            attribute_value_12 = base->snk_h_get0_delimiter();
         }
-        value_2 = snk_h_attribute_value_12;  SNK_KEEP(value_2);
+        value_2 = attribute_value_12;  SNK_KEEP(value_2);
     } else {
-        value_2 = *std::get_if<0>(&delimiter);  SNK_KEEP(value_2, delimiter);
+        value_2 = *delimiter;  SNK_KEEP(value_2, delimiter);
     }
-    snakehead::str d = ::snk::csv::_core::_one_char("delimiter", value_2, "");
+    str d = _core::_one_char("delimiter", value_2, "");
             SNK_KEEP(d); SNK_DROP(value_2); SNK_CHECK(107);
     // L108: q = base.quotechar
-    std::variant<snakehead::str, std::monostate> snk_h_attribute_value_14;
-            SNK_KEEP(snk_h_attribute_value_14);
-    if (snakehead::field_is_set(base, &Dialect::fields_set_, 1)) {
+    Optional<str> attribute_value_14;  SNK_KEEP(attribute_value_14);
+    if (py::field_is_set(base, &Dialect::fields_set_, 1)) {
         // L108: base.quotechar
-        SNK_REQUIRE(snakehead::field_set_ok(base, &Dialect::fields_set_, 1, "quotechar"), 108);
-        snk_h_attribute_value_14 = snakehead::get_field(base, &Dialect::quotechar,
-                &Dialect::fields_set_, 1, "quotechar");  SNK_KEEP(snk_h_attribute_value_14);
+        SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 1, "quotechar"), 108);
+        attribute_value_14 = py::get_field(base, &Dialect::quotechar, &Dialect::fields_set_, 1,
+                "quotechar");  SNK_KEEP(attribute_value_14);
     } else {
-        snk_h_attribute_value_14 = base->snk_h_get0_quotechar();
-                SNK_KEEP(snk_h_attribute_value_14);
+        attribute_value_14 = base->snk_h_get0_quotechar();  SNK_KEEP(attribute_value_14);
     }
-    std::variant<snakehead::str, std::monostate> q = snk_h_attribute_value_14;
-            SNK_KEEP(q); SNK_DROP(snk_h_attribute_value_14);
-    if (q.index() != 1) {
-        ::snk::csv::_core::_one_char("quotechar", *std::get_if<0>(&q), " or None");
-                SNK_KEEP(q); SNK_CHECK(110);
+    Optional<str> q = attribute_value_14;  SNK_KEEP(q); SNK_DROP(attribute_value_14);
+    if (q != none) {
+        _core::_one_char("quotechar", *q, " or None");  SNK_KEEP(q); SNK_CHECK(110);
     }
     // L111: if base.escapechar is not None:
     //           _one_char("escapechar", base.escapechar, " or None")
-    std::variant<snakehead::str, std::monostate> snk_h_attribute_value_16;
-            SNK_KEEP(snk_h_attribute_value_16);
-    if (snakehead::field_is_set(base, &Dialect::fields_set_, 2)) {
+    Optional<str> attribute_value_16;  SNK_KEEP(attribute_value_16);
+    if (py::field_is_set(base, &Dialect::fields_set_, 2)) {
         // L111: base.escapechar is not None:
-        SNK_REQUIRE(snakehead::field_set_ok(base, &Dialect::fields_set_, 2, "escapechar"), 111);
-        snk_h_attribute_value_16 = snakehead::get_field(base, &Dialect::escapechar,
-                &Dialect::fields_set_, 2, "escapechar");  SNK_KEEP(snk_h_attribute_value_16);
+        SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 2, "escapechar"), 111);
+        attribute_value_16 = py::get_field(base, &Dialect::escapechar, &Dialect::fields_set_, 2,
+                "escapechar");  SNK_KEEP(attribute_value_16);
     } else {
-        snk_h_attribute_value_16 = ::snk::csv::_core::snk_h_class_DialectZd_escapechar;
-                SNK_KEEP(snk_h_attribute_value_16);
+        attribute_value_16 = _core::snk_h_class_DialectZd_escapechar;  SNK_KEEP(attribute_value_16);
     }
-    if (snk_h_attribute_value_16.index() != 1) {
+    if (attribute_value_16 != none) {
         // L112: _one_char("escapechar", base.escapechar, " or None")
-        std::variant<snakehead::str, std::monostate> snk_h_attribute_value_17;
-                SNK_KEEP(snk_h_attribute_value_17);
-        if (snakehead::field_is_set(base, &Dialect::fields_set_, 2)) {
+        Optional<str> attribute_value_17;  SNK_KEEP(attribute_value_17);
+        if (py::field_is_set(base, &Dialect::fields_set_, 2)) {
             // L112: base.escapechar, " or None")
-            SNK_REQUIRE(snakehead::field_set_ok(base, &Dialect::fields_set_, 2, "escapechar"), 112);
-            snk_h_attribute_value_17 = snakehead::get_field(base, &Dialect::escapechar,
-                    &Dialect::fields_set_, 2, "escapechar");  SNK_KEEP(snk_h_attribute_value_17);
+            SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 2, "escapechar"), 112);
+            attribute_value_17 = py::get_field(base, &Dialect::escapechar, &Dialect::fields_set_, 2,
+                    "escapechar");  SNK_KEEP(attribute_value_17);
         } else {
-            snk_h_attribute_value_17 = ::snk::csv::_core::snk_h_class_DialectZd_escapechar;
-                    SNK_KEEP(snk_h_attribute_value_17);
+            attribute_value_17 = _core::snk_h_class_DialectZd_escapechar;
+                    SNK_KEEP(attribute_value_17);
         }
-        SNK_REQUIRE(snakehead::holds_member<0>(snk_h_attribute_value_17, nullptr, "str",
-                "str|NoneType"), 112);
-        ::snk::csv::_core::_one_char("escapechar", *std::get_if<0>(&snk_h_attribute_value_17),
-                " or None");
-                SNK_KEEP(snk_h_attribute_value_17); SNK_DROP(snk_h_attribute_value_17);
-                SNK_CHECK(112);
+        SNK_REQUIRE(py::holds_member<0>(attribute_value_17, nullptr, "str", "str|NoneType"), 112);
+        _core::_one_char("escapechar", *attribute_value_17, " or None");
+                SNK_KEEP(attribute_value_17); SNK_DROP(attribute_value_17); SNK_CHECK(112);
     }
-            SNK_DROP(snk_h_attribute_value_16);
-    if (quotechar.index() == 1) {
-        q = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};  SNK_KEEP(q);
-    } else if (*std::get_if<0>(&quotechar) != "") {  SNK_KEEP(quotechar);
+            SNK_DROP(attribute_value_16);
+    if (quotechar == none) {
+        q = Optional<str>{py::nothing};  SNK_KEEP(q);
+    } else if (*quotechar != "") {  SNK_KEEP(quotechar);
         // L116: q = _one_char("quotechar", quotechar, " or None")
-        snakehead::str _one_char_1 = ::snk::csv::_core::_one_char("quotechar",
-                *std::get_if<0>(&quotechar), " or None");  SNK_KEEP(quotechar); SNK_CHECK(116);
-        q = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, _one_char_1};
-                SNK_KEEP(q);
+        str _one_char_1 = _core::_one_char("quotechar", *quotechar, " or None");
+                SNK_KEEP(quotechar); SNK_CHECK(116);
+        q = Optional<str>{py::some, _one_char_1};  SNK_KEEP(q);
     } else {  SNK_KEEP(quotechar);
     }
     // L117: e = base.escapechar
-    std::variant<snakehead::str, std::monostate> snk_h_attribute_value_18;
-            SNK_KEEP(snk_h_attribute_value_18);
-    if (snakehead::field_is_set(base, &Dialect::fields_set_, 2)) {
+    Optional<str> attribute_value_18;  SNK_KEEP(attribute_value_18);
+    if (py::field_is_set(base, &Dialect::fields_set_, 2)) {
         // L117: base.escapechar
-        SNK_REQUIRE(snakehead::field_set_ok(base, &Dialect::fields_set_, 2, "escapechar"), 117);
-        snk_h_attribute_value_18 = snakehead::get_field(base, &Dialect::escapechar,
-                &Dialect::fields_set_, 2, "escapechar");  SNK_KEEP(snk_h_attribute_value_18);
+        SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 2, "escapechar"), 117);
+        attribute_value_18 = py::get_field(base, &Dialect::escapechar, &Dialect::fields_set_, 2,
+                "escapechar");  SNK_KEEP(attribute_value_18);
     } else {
-        snk_h_attribute_value_18 = ::snk::csv::_core::snk_h_class_DialectZd_escapechar;
-                SNK_KEEP(snk_h_attribute_value_18);
+        attribute_value_18 = _core::snk_h_class_DialectZd_escapechar;  SNK_KEEP(attribute_value_18);
     }
-    std::variant<snakehead::str, std::monostate> e = snk_h_attribute_value_18;
-            SNK_KEEP(e); SNK_DROP(snk_h_attribute_value_18);
-    if (escapechar.index() == 1) {
-        e = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};  SNK_KEEP(e);
-    } else if (*std::get_if<0>(&escapechar) != "") {  SNK_KEEP(escapechar);
+    Optional<str> e = attribute_value_18;  SNK_KEEP(e); SNK_DROP(attribute_value_18);
+    if (escapechar == none) {
+        e = Optional<str>{py::nothing};  SNK_KEEP(e);
+    } else if (*escapechar != "") {  SNK_KEEP(escapechar);
         // L121: e = _one_char("escapechar", escapechar, " or None")
-        snakehead::str _one_char_2 = ::snk::csv::_core::_one_char("escapechar",
-                *std::get_if<0>(&escapechar), " or None");  SNK_KEEP(escapechar); SNK_CHECK(121);
-        e = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, _one_char_2};
-                SNK_KEEP(e);
+        str _one_char_2 = _core::_one_char("escapechar", *escapechar, " or None");
+                SNK_KEEP(escapechar); SNK_CHECK(121);
+        e = Optional<str>{py::some, _one_char_2};  SNK_KEEP(e);
     } else {  SNK_KEEP(escapechar);
     }
     // L122: term = base.lineterminator if lineterminator is None else lineterminator
-    snakehead::str value_3;  SNK_KEEP(value_3);
-    if (lineterminator.index() == 1) {
-        snakehead::str snk_h_attribute_value_20;
-        if (snakehead::field_is_set(base, &Dialect::fields_set_, 5)) {
+    str value_3;  SNK_KEEP(value_3);
+    if (lineterminator == none) {
+        str attribute_value_20;
+        if (py::field_is_set(base, &Dialect::fields_set_, 5)) {
             // L122: base.lineterminator if lineterminator is None else lineterminator
-            SNK_REQUIRE(snakehead::field_set_ok(base, &Dialect::fields_set_, 5, "lineterminator"),
-                    122);
-            snk_h_attribute_value_20 = snakehead::get_field(base, &Dialect::lineterminator,
+            SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 5, "lineterminator"), 122);
+            attribute_value_20 = py::get_field(base, &Dialect::lineterminator,
                     &Dialect::fields_set_, 5, "lineterminator");
         } else {
-            snk_h_attribute_value_20 = base->snk_h_get0_lineterminator();
+            attribute_value_20 = base->snk_h_get0_lineterminator();
         }
-        value_3 = snk_h_attribute_value_20;  SNK_KEEP(value_3);
+        value_3 = attribute_value_20;  SNK_KEEP(value_3);
     } else {
-        value_3 = *std::get_if<0>(&lineterminator);  SNK_KEEP(value_3, lineterminator);
+        value_3 = *lineterminator;  SNK_KEEP(value_3, lineterminator);
     }
             SNK_DROP(lineterminator);
-    snakehead::str term = value_3;  SNK_KEEP(term); SNK_DROP(value_3);
+    str term = value_3;  SNK_KEEP(term); SNK_DROP(value_3);
     // L123: how = base.quoting if quoting is None else quoting
-    snakehead::Int value_4;  SNK_KEEP(value_4);
-    if (quoting.index() == 1) {
-        snakehead::Int snk_h_attribute_value_22;
-        if (snakehead::field_is_set(base, &Dialect::fields_set_, 6)) {
+    Int value_4;  SNK_KEEP(value_4);
+    if (quoting == none) {
+        Int attribute_value_22;
+        if (py::field_is_set(base, &Dialect::fields_set_, 6)) {
             // L123: base.quoting if quoting is None else quoting
-            SNK_REQUIRE(snakehead::field_set_ok(base, &Dialect::fields_set_, 6, "quoting"), 123);
-            snk_h_attribute_value_22 = snakehead::get_field(base, &Dialect::quoting,
-                    &Dialect::fields_set_, 6, "quoting");
+            SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 6, "quoting"), 123);
+            attribute_value_22 = py::get_field(base, &Dialect::quoting, &Dialect::fields_set_, 6,
+                    "quoting");
         } else {
-            snk_h_attribute_value_22 = base->snk_h_get0_quoting();
+            attribute_value_22 = base->snk_h_get0_quoting();
         }
-        value_4 = snk_h_attribute_value_22;  SNK_KEEP(value_4);
+        value_4 = attribute_value_22;  SNK_KEEP(value_4);
     } else {
-        value_4 = *std::get_if<0>(&quoting);  SNK_KEEP(value_4, quoting);
+        value_4 = *quoting;  SNK_KEEP(value_4, quoting);
     }
-    snakehead::Int how = value_4;  SNK_KEEP(how);
+    Int how = value_4;  SNK_KEEP(how);
     // L124: skip = base.skipinitialspace if skipinitialspace is None else skipinitialspace
     bool value_5;
-    if (skipinitialspace.index() == 1) {
-        bool snk_h_attribute_value_24;
-        if (snakehead::field_is_set(base, &Dialect::fields_set_, 4)) {
+    if (skipinitialspace == none) {
+        bool attribute_value_24;
+        if (py::field_is_set(base, &Dialect::fields_set_, 4)) {
             // L124: base.skipinitialspace if skipinitialspace is None else skipinitialspace
-            SNK_REQUIRE(snakehead::field_set_ok(base, &Dialect::fields_set_, 4, "skipinitialspace"),
-                    124);
-            snk_h_attribute_value_24 = snakehead::get_field(base, &Dialect::skipinitialspace,
+            SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 4, "skipinitialspace"), 124);
+            attribute_value_24 = py::get_field(base, &Dialect::skipinitialspace,
                     &Dialect::fields_set_, 4, "skipinitialspace");
         } else {
-            snk_h_attribute_value_24 = ::snk::csv::_core::snk_h_class_DialectZd_skipinitialspace;
+            attribute_value_24 = _core::snk_h_class_DialectZd_skipinitialspace;
         }
-        value_5 = snk_h_attribute_value_24;
+        value_5 = attribute_value_24;
     } else {
-        value_5 = *std::get_if<0>(&skipinitialspace);
+        value_5 = *skipinitialspace;
     }
     bool skip = value_5;
     if (how < 0 || how > 5) {
         // L126: raise TypeError('bad "quoting" value')
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::str("bad \"quoting\" value"))), 126);
+        SNK_RAISE(py::exception_with<TypeError>(py::box(str("bad \"quoting\" value"))), 126);
     }
-    if (quotechar.index() == 1 && quoting.index() == 1) {
+    if (quotechar == none && quoting == none) {
         how = QUOTE_NONE;  SNK_KEEP(how);
     }
-    if (how != QUOTE_NONE && q.index() == 1) {
+    if (how != QUOTE_NONE && q == none) {
         // L130: raise TypeError("quotechar must be set if quoting enabled")
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::str("quotechar must be set if quoting enabled"))), 130);
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(str("quotechar must be set if quoting enabled"))), 130);
     }
             SNK_DROP(quoting);
-    ::snk::csv::_core::_check_char("delimiter", d, term, true);  SNK_CHECK(131);
-    if (e.index() != 1) {
-        ::snk::csv::_core::_check_char("escapechar", *std::get_if<0>(&e), term, !skip);
-                SNK_KEEP(e); SNK_CHECK(133);
+    _core::_check_char("delimiter", d, term, true);  SNK_CHECK(131);
+    if (e != none) {
+        _core::_check_char("escapechar", *e, term, !skip);  SNK_KEEP(e); SNK_CHECK(133);
     }
-    if (q.index() != 1) {
-        ::snk::csv::_core::_check_char("quotechar", *std::get_if<0>(&q), term, !skip);
-                SNK_KEEP(q); SNK_CHECK(135);
+    if (q != none) {
+        _core::_check_char("quotechar", *q, term, !skip);  SNK_KEEP(q); SNK_CHECK(135);
     }
-    if (e.index() != 1 && d == *std::get_if<0>(&e)) {  SNK_KEEP(e);
+    if (e != none && d == *e) {  SNK_KEEP(e);
         // L137: raise ValueError("bad delimiter or escapechar value")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("bad delimiter or escapechar value"))), 137);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("bad delimiter or escapechar value"))),
+                137);
     } else {  SNK_KEEP(e);
     }
-    if (q.index() != 1 && d == *std::get_if<0>(&q)) {  SNK_KEEP(q);
+    if (q != none && d == *q) {  SNK_KEEP(q);
         // L139: raise ValueError("bad delimiter or quotechar value")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("bad delimiter or quotechar value"))), 139);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("bad delimiter or quotechar value"))),
+                139);
     } else {  SNK_KEEP(q);
     }
             SNK_DROP(delimiter);
-    if (q.index() != 1 && e.index() != 1 && *std::get_if<0>(&e) == *std::get_if<0>(&q)) {
-                SNK_KEEP(e, q);
+    if (q != none && e != none && *e == *q) {  SNK_KEEP(e, q);
         // L141: raise ValueError("bad escapechar or quotechar value")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("bad escapechar or quotechar value"))), 141);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("bad escapechar or quotechar value"))),
+                141);
     } else {  SNK_KEEP(e, q);
     }
             SNK_DROP(escapechar, quotechar);
@@ -507,38 +471,37 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
     //         skip, term, how,
     //                        base.strict if strict is None else strict)
     bool value_6;
-    if (doublequote.index() == 1) {
-        bool snk_h_attribute_value_26;
-        if (snakehead::field_is_set(base, &Dialect::fields_set_, 3)) {
+    if (doublequote == none) {
+        bool attribute_value_26;
+        if (py::field_is_set(base, &Dialect::fields_set_, 3)) {
             // L142: base.doublequote if doublequote is None else doublequote, skip, term, how,
-            SNK_REQUIRE(snakehead::field_set_ok(base, &Dialect::fields_set_, 3, "doublequote"),
-                    142);
-            snk_h_attribute_value_26 = snakehead::get_field(base, &Dialect::doublequote,
-                    &Dialect::fields_set_, 3, "doublequote");
+            SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 3, "doublequote"), 142);
+            attribute_value_26 = py::get_field(base, &Dialect::doublequote, &Dialect::fields_set_,
+                    3, "doublequote");
         } else {
-            snk_h_attribute_value_26 = base->snk_h_get0_doublequote();
+            attribute_value_26 = base->snk_h_get0_doublequote();
         }
-        value_6 = snk_h_attribute_value_26;
+        value_6 = attribute_value_26;
     } else {
-        value_6 = *std::get_if<0>(&doublequote);
+        value_6 = *doublequote;
     }
     bool value_7;
-    if (strict.index() == 1) {
-        bool snk_h_attribute_value_27;
-        if (snakehead::field_is_set(base, &Dialect::fields_set_, 7)) {
+    if (strict == none) {
+        bool attribute_value_27;
+        if (py::field_is_set(base, &Dialect::fields_set_, 7)) {
             // L143: base.strict if strict is None else strict)
-            SNK_REQUIRE(snakehead::field_set_ok(base, &Dialect::fields_set_, 7, "strict"), 143);
-            snk_h_attribute_value_27 = snakehead::get_field(base, &Dialect::strict,
-                    &Dialect::fields_set_, 7, "strict");
+            SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 7, "strict"), 143);
+            attribute_value_27 = py::get_field(base, &Dialect::strict, &Dialect::fields_set_, 7,
+                    "strict");
         } else {
-            snk_h_attribute_value_27 = ::snk::csv::_core::snk_h_class_DialectZd_strict;
+            attribute_value_27 = _core::snk_h_class_DialectZd_strict;
         }
-        value_7 = snk_h_attribute_value_27;
+        value_7 = attribute_value_27;
     } else {
-        value_7 = *std::get_if<0>(&strict);
+        value_7 = *strict;
     }
             SNK_DROP(base);
-    return ::snk::csv::_core::_settings(d, q, e, value_6, skip, term, how, value_7);
+    return _core::_settings(d, q, e, value_6, skip, term, how, value_7);
 }
 
 }  // namespace snk::csv::_core
@@ -546,19 +509,18 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
 namespace snk::csv::_core {
 
 // L146: def _check_char(name: str, c: str, terminator: str, allow_space: bool) -> None:
-void _check_char(snakehead::str name, snakehead::str c, snakehead::str terminator, bool allow_space)
+void _check_char(str name, str c, str terminator, bool allow_space)
 {
     SNK_LIB_FRAME(void);
 
     if (c == "\r" || c == "\n" || c == " " && !allow_space) {
         // L148: raise ValueError(f"bad {name} value")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("bad ", name, " value"))), 148);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(py::format("bad ", name, " value"))), 148);
     }
     if (terminator.contains(c)) {
         // L150: raise ValueError(f"bad {name} or lineterminator value")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("bad ", name, " or lineterminator value"))), 150);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("bad ", name, " or lineterminator value"))), 150);
     }
 }
 
@@ -571,148 +533,137 @@ namespace snk::csv::_core {
 //         None = None, skipinitialspace: bool | None = None, lineterminator: str | None = None,
 //         quoting: int | None = None, strict: bool | None = None) -> None:
 // Create a mapping from a string name to a CSV dialect.
-SNK_SMALL void register_dialect(snakehead::str name, std::variant<Dialect*, snakehead::str> dialect,
-        std::variant<snakehead::str, std::monostate> delimiter,
-        std::variant<snakehead::str, std::monostate> quotechar,
-        std::variant<snakehead::str, std::monostate> escapechar,
-        std::variant<bool, std::monostate> doublequote,
-        std::variant<bool, std::monostate> skipinitialspace,
-        std::variant<snakehead::str, std::monostate> lineterminator,
-        std::variant<snakehead::Int, std::monostate> quoting,
-        std::variant<bool, std::monostate> strict)
+SNK_SMALL void register_dialect(str name, std::variant<Dialect*, str> dialect,
+        Optional<str> delimiter, Optional<str> quotechar, Optional<str> escapechar,
+        Optional<bool> doublequote, Optional<bool> skipinitialspace, Optional<str> lineterminator,
+        Optional<Int> quoting, Optional<bool> strict)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), name);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), name);
 
     // L158: _dialects[name] = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote,
     //         skipinitialspace,
     //                                      lineterminator, quoting, strict)
-    Dialect* make_dialect_1 = ::snk::csv::_core::make_dialect(dialect, delimiter, quotechar,
-            escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict);
-            SNK_CHECK(158);
-    ::snk::csv::_core::_dialects.set(name, make_dialect_1);
+    Dialect* make_dialect_1 = _core::make_dialect(dialect, delimiter, quotechar, escapechar,
+            doublequote, skipinitialspace, lineterminator, quoting, strict);  SNK_CHECK(158);
+    _core::_dialects.set(name, make_dialect_1);
 }
 
 // L162: def unregister_dialect(name: str) -> None:
 // Delete the name/dialect mapping associated with a string name.
-void unregister_dialect(snakehead::str name)
+void unregister_dialect(str name)
 {
     SNK_LIB_FRAME(void);
 
-    if (!::snk::csv::_core::_dialects.contains(name)) {
+    if (!_core::_dialects.contains(name)) {
         // L165: raise Error("unknown dialect")
-        SNK_RAISE(snakehead::exception_with<Error>(
-                snakehead::box(snakehead::str("unknown dialect"))), 165);
+        SNK_RAISE(py::exception_with<Error>(py::box(str("unknown dialect"))), 165);
     }
-    ::snk::csv::_core::_dialects.erase(name);  SNK_CHECK(166);
+    _core::_dialects.erase(name);  SNK_CHECK(166);
 }
 
 // L169: def list_dialects() -> list[str]:
 // Return a list of all known dialect names.
-SNK_SMALL snakehead::list<snakehead::str> list_dialects()
+SNK_SMALL list<str> list_dialects()
 {
-    return ::snk::csv::_core::_dialects.keys_view().list();
+    return _core::_dialects.keys_view().list();
 }
 
 // L177: def field_size_limit(new_limit: int | None = None) -> int:
 // Sets an upper limit on parsed fields.
-SNK_SMALL snakehead::Int field_size_limit(std::variant<snakehead::Int, std::monostate> new_limit)
+SNK_SMALL Int field_size_limit(Optional<Int> new_limit)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     // L179: old = _limit[0]
-    snakehead::Int item_1{};
-    SNK_REQUIRE(::snk::csv::_core::_limit.item(0, item_1), 179);
-    snakehead::Int old = item_1;
-    if (new_limit.index() != 1) {
-        ::snk::csv::_core::_limit.set_unchecked(0, *std::get_if<0>(&new_limit));
+    Int item_1{};
+    SNK_REQUIRE(_core::_limit.item(0, item_1), 179);
+    Int old = item_1;
+    if (new_limit != none) {
+        _core::_limit.set_unchecked(0, *new_limit);
     }
     return old;
 }
 
 // L185: def join_strs(row: list[str], d: Dialect) -> str:
 // the line of a row of strs
-snakehead::str join_strs(snakehead::list<snakehead::str> row, Dialect* d)
+str join_strs(list<str> row, Dialect* d)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
     // L187: how = d.quoting
-    snakehead::Int snk_h_attribute_value_2;
-    if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
+    Int attribute_value_2;
+    if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
         // L187: d.quoting
-        SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"), 187);
-        snk_h_attribute_value_2 = snakehead::get_field(d, &Dialect::quoting, &Dialect::fields_set_,
-                6, "quoting");
+        SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"), 187);
+        attribute_value_2 = py::get_field(d, &Dialect::quoting, &Dialect::fields_set_, 6,
+                "quoting");
     } else {
-        snk_h_attribute_value_2 = d->snk_h_get0_quoting();
+        attribute_value_2 = d->snk_h_get0_quoting();
     }
-    snakehead::Int how = snk_h_attribute_value_2;
+    Int how = attribute_value_2;
     bool wrap = how == QUOTE_ALL || how == QUOTE_NONNUMERIC || how == QUOTE_STRINGS ||
             how == QUOTE_NOTNULL;
-    std::int64_t n = snakehead::len(row).value();
-            SNK_ROOTS_IN(snakehead::ctx(), row, d, snk_h_attribute_value_2,
-                    (snakehead::list<bool>) value_1);
+    std::int64_t n = py::len(row).value();
+            SNK_ROOTS_IN(py::ctx(), row, d, attribute_value_2, (list<bool>) value_1);
     // L190: return join_row(row, [wrap] * n, [False] * n, d)
-    snakehead::list<bool> value_1 = snakehead::list<bool>{wrap} * n;
-            SNK_KEEP(value_1); SNK_CHECK(190);
-    snakehead::list<bool> value_2 = snakehead::list<bool>{false} * n;  SNK_CHECK(190);
-    snakehead::str join_row_1 = ::snk::csv::_core::join_row(row, value_1, value_2, d);
-            SNK_CHECK(190);
+    list<bool> value_1 = list<bool>{wrap} * n;  SNK_KEEP(value_1); SNK_CHECK(190);
+    list<bool> value_2 = list<bool>{false} * n;  SNK_CHECK(190);
+    str join_row_1 = _core::join_row(row, value_1, value_2, d);  SNK_CHECK(190);
     return join_row_1;
 }
 
 // L193: def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str:
 // the line of a row: each field's text, whether the quoting asks for quotes around it, and
 // whether it was None
-snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<bool> quoted,
-        snakehead::list<bool> nulls, Dialect* d)
+str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::list<snakehead::str> out_;
+    list<str> out_;
     // L197: delimiter = d.delimiter
-    snakehead::str snk_h_attribute_value_5;
-    if (snakehead::field_is_set(d, &Dialect::fields_set_, 0)) {
+    str attribute_value_5;
+    if (py::field_is_set(d, &Dialect::fields_set_, 0)) {
         // L197: d.delimiter
-        SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 0, "delimiter"), 197);
-        snk_h_attribute_value_5 = snakehead::get_field(d, &Dialect::delimiter,
-                &Dialect::fields_set_, 0, "delimiter");
+        SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 0, "delimiter"), 197);
+        attribute_value_5 = py::get_field(d, &Dialect::delimiter, &Dialect::fields_set_, 0,
+                "delimiter");
     } else {
-        snk_h_attribute_value_5 = d->snk_h_get0_delimiter();
+        attribute_value_5 = d->snk_h_get0_delimiter();
     }
-    snakehead::str delimiter = snk_h_attribute_value_5;
+    str delimiter = attribute_value_5;
     // L198: quote = d.quotechar
-    std::variant<snakehead::str, std::monostate> snk_h_attribute_value_7;
-    if (snakehead::field_is_set(d, &Dialect::fields_set_, 1)) {
+    Optional<str> attribute_value_7;
+    if (py::field_is_set(d, &Dialect::fields_set_, 1)) {
         // L198: d.quotechar
-        SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 1, "quotechar"), 198);
-        snk_h_attribute_value_7 = snakehead::get_field(d, &Dialect::quotechar,
-                &Dialect::fields_set_, 1, "quotechar");
+        SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 1, "quotechar"), 198);
+        attribute_value_7 = py::get_field(d, &Dialect::quotechar, &Dialect::fields_set_, 1,
+                "quotechar");
     } else {
-        snk_h_attribute_value_7 = d->snk_h_get0_quotechar();
+        attribute_value_7 = d->snk_h_get0_quotechar();
     }
-    std::variant<snakehead::str, std::monostate> quote = snk_h_attribute_value_7;
+    Optional<str> quote = attribute_value_7;
     // L199: escape = d.escapechar
-    std::variant<snakehead::str, std::monostate> snk_h_attribute_value_9;
-    if (snakehead::field_is_set(d, &Dialect::fields_set_, 2)) {
+    Optional<str> attribute_value_9;
+    if (py::field_is_set(d, &Dialect::fields_set_, 2)) {
         // L199: d.escapechar
-        SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 2, "escapechar"), 199);
-        snk_h_attribute_value_9 = snakehead::get_field(d, &Dialect::escapechar,
-                &Dialect::fields_set_, 2, "escapechar");
+        SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 2, "escapechar"), 199);
+        attribute_value_9 = py::get_field(d, &Dialect::escapechar, &Dialect::fields_set_, 2,
+                "escapechar");
     } else {
-        snk_h_attribute_value_9 = ::snk::csv::_core::snk_h_class_DialectZd_escapechar;
+        attribute_value_9 = _core::snk_h_class_DialectZd_escapechar;
     }
-    std::variant<snakehead::str, std::monostate> escape = snk_h_attribute_value_9;
+    Optional<str> escape = attribute_value_9;
     // L200: terminator = d.lineterminator
-    snakehead::str snk_h_attribute_value_11;
-    if (snakehead::field_is_set(d, &Dialect::fields_set_, 5)) {
+    str attribute_value_11;
+    if (py::field_is_set(d, &Dialect::fields_set_, 5)) {
         // L200: d.lineterminator
-        SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 5, "lineterminator"), 200);
-        snk_h_attribute_value_11 = snakehead::get_field(d, &Dialect::lineterminator,
-                &Dialect::fields_set_, 5, "lineterminator");
+        SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 5, "lineterminator"), 200);
+        attribute_value_11 = py::get_field(d, &Dialect::lineterminator, &Dialect::fields_set_, 5,
+                "lineterminator");
     } else {
-        snk_h_attribute_value_11 = d->snk_h_get0_lineterminator();
+        attribute_value_11 = d->snk_h_get0_lineterminator();
     }
-    snakehead::str terminator = snk_h_attribute_value_11;
+    str terminator = attribute_value_11;
     // L201: for i in range(len(fields)):
     //           field = fields[i]
     //           wrap = quoted[i]
@@ -764,31 +715,27 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
     //           if wrap and quote is not None:
     //               field = quote + field + quote
     //           out.append(field)
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::len(fields);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(fields);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS_IN(snakehead::ctx(), fields, quoted, nulls, d, out_, snk_h_attribute_value_5,
-                    delimiter, snk_h_attribute_value_7, quote, snk_h_attribute_value_9, escape,
-                    snk_h_attribute_value_11, terminator, i_from_1, i_to_1,
-                    (snakehead::RangeLoop<true>) i_range_1, (snakehead::Int) i_big_1,
-                    (snakehead::str) field, (snakehead::Int) snk_h_attribute_value_17,
-                    (snakehead::str) c, (snakehead::shadow::ErasedWide) snk_held_20,
-                    (snakehead::str) c_item_3, (snakehead::Int) snk_h_attribute_value_22,
-                    (snakehead::list<snakehead::str>) chars,
-                    (snakehead::shadow::ErasedWide) snk_held_21, (snakehead::str) c_item_4,
-                    (snakehead::Int) snk_h_attribute_value_27,
-                    (snakehead::shadow::ErasedWide) snk_held_18, (snakehead::str) c_item_1,
-                    (snakehead::shadow::ErasedWide) snk_held_19, (snakehead::str) c_item_2,
-                    (snakehead::str) line, (snakehead::Int) snk_h_attribute_value_30);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_ROOTS_IN(py::ctx(), fields, quoted, nulls, d, out_, attribute_value_5, delimiter,
+                    attribute_value_7, quote, attribute_value_9, escape, attribute_value_11,
+                    terminator, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (str) field, (Int) attribute_value_17, (str) c, (py::shadow::ErasedWide) held,
+                    (str) c_item_3, (Int) attribute_value_22, (list<str>) chars,
+                    (py::shadow::ErasedWide) held_2, (str) c_item_4, (Int) attribute_value_27,
+                    (py::shadow::ErasedWide) held_3, (str) c_item_1,
+                    (py::shadow::ErasedWide) held_4, (str) c_item_2, (str) line,
+                    (Int) attribute_value_30);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1);
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            snakehead::str field = fields.unchecked(i_big_1.value());  SNK_KEEP(field);
+            str field = fields.unchecked(i_big_1.value());  SNK_KEEP(field);
             // L203: wrap = quoted[i]
             bool item_1{};
             SNK_REQUIRE(quoted.item(i_big_1, item_1), 203);
@@ -799,67 +746,61 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
             //               raise Error("empty field must be quoted if delimiter is a space and
             //         skipinitialspace is true")
             //           wrap = True
-            if (snakehead::len(field) == 0 && delimiter == " ") {
-                bool snk_h_attribute_value_16;
-                if (snakehead::field_is_set(d, &Dialect::fields_set_, 4)) {
+            if (py::len(field) == 0 && delimiter == " ") {
+                bool attribute_value_16;
+                if (py::field_is_set(d, &Dialect::fields_set_, 4)) {
                     // L204: d.skipinitialspace:
-                    SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 4,
-                            "skipinitialspace"), 204);
-                    snk_h_attribute_value_16 = snakehead::get_field(d, &Dialect::skipinitialspace,
+                    SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 4, "skipinitialspace"),
+                            204);
+                    attribute_value_16 = py::get_field(d, &Dialect::skipinitialspace,
                             &Dialect::fields_set_, 4, "skipinitialspace");
                 } else {
-                    snk_h_attribute_value_16 =
-                            ::snk::csv::_core::snk_h_class_DialectZd_skipinitialspace;
+                    attribute_value_16 = _core::snk_h_class_DialectZd_skipinitialspace;
                 }
-                if (snk_h_attribute_value_16) {
+                if (attribute_value_16) {
                     // L205: if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS
                     //         or d.quoting == QUOTE_NOTNULL)):
                     //           raise Error("empty field must be quoted if delimiter is a space and
                     //         skipinitialspace is true")
-                    snakehead::Int snk_h_attribute_value_17;  SNK_KEEP(snk_h_attribute_value_17);
-                    if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
+                    Int attribute_value_17;  SNK_KEEP(attribute_value_17);
+                    if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
                         // L205: d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting ==
                         //         QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
-                        SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"),
-                                205);
-                        snk_h_attribute_value_17 =
-                                snakehead::get_field(d, &Dialect::quoting, &Dialect::fields_set_, 6,
-                                "quoting");  SNK_KEEP(snk_h_attribute_value_17);
+                        SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"), 205);
+                        attribute_value_17 = py::get_field(d, &Dialect::quoting,
+                                &Dialect::fields_set_, 6, "quoting");  SNK_KEEP(attribute_value_17);
                     } else {
-                        snk_h_attribute_value_17 = d->snk_h_get0_quoting();
-                                SNK_KEEP(snk_h_attribute_value_17);
+                        attribute_value_17 = d->snk_h_get0_quoting();  SNK_KEEP(attribute_value_17);
                     }
-                    bool or_1 = snk_h_attribute_value_17 == QUOTE_NONE;
+                    bool or_1 = attribute_value_17 == QUOTE_NONE;
                     if (!or_1) {
                         bool item_2{};
                         SNK_REQUIRE(nulls.item(i_big_1, item_2), 205);
                         bool and_1 = item_2;
                         if (and_1) {
-                            snakehead::Int snk_h_attribute_value_18;
-                            if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
+                            Int attribute_value_18;
+                            if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
                                 // L205: d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
-                                SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6,
+                                SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6,
                                         "quoting"), 205);
-                                snk_h_attribute_value_18 =
-                                        snakehead::get_field(d, &Dialect::quoting,
+                                attribute_value_18 = py::get_field(d, &Dialect::quoting,
                                         &Dialect::fields_set_, 6, "quoting");
                             } else {
-                                snk_h_attribute_value_18 = d->snk_h_get0_quoting();
+                                attribute_value_18 = d->snk_h_get0_quoting();
                             }
-                            bool or_2 = snk_h_attribute_value_18 == QUOTE_STRINGS;
+                            bool or_2 = attribute_value_18 == QUOTE_STRINGS;
                             if (!or_2) {
-                                snakehead::Int snk_h_attribute_value_19;
-                                if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
+                                Int attribute_value_19;
+                                if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
                                     // L205: d.quoting == QUOTE_NOTNULL)):
-                                    SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6,
+                                    SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6,
                                             "quoting"), 205);
-                                    snk_h_attribute_value_19 =
-                                            snakehead::get_field(d, &Dialect::quoting,
+                                    attribute_value_19 = py::get_field(d, &Dialect::quoting,
                                             &Dialect::fields_set_, 6, "quoting");
                                 } else {
-                                    snk_h_attribute_value_19 = d->snk_h_get0_quoting();
+                                    attribute_value_19 = d->snk_h_get0_quoting();
                                 }
-                                or_2 = snk_h_attribute_value_19 == QUOTE_NOTNULL;
+                                or_2 = attribute_value_19 == QUOTE_NOTNULL;
                             }
                             and_1 = or_2;
                         }
@@ -868,8 +809,9 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                     if (or_1) {
                         // L206: raise Error("empty field must be quoted if delimiter is a space and
                         //         skipinitialspace is true")
-                        SNK_RAISE(snakehead::exception_with<Error>(
-                                snakehead::box(snakehead::str(
+                        SNK_RAISE(py::exception_with<Error>(
+                                py::box(
+                                str(
                                 "empty field must be quoted if delimiter is a space and skipinitialspace is true"))),
                                 206);
                     }
@@ -877,14 +819,13 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                 }
             }
             bool special = field.contains(delimiter) || field.contains("\n") ||
-                    field.contains("\r") || quote.index() != 1 &&
-                    field.contains(*std::get_if<0>(&quote)) || escape.index() != 1 &&
-                    field.contains(*std::get_if<0>(&escape));  SNK_KEEP(delimiter, quote, escape);
-            snakehead::str c;  SNK_KEEP(c);
+                    field.contains("\r") || quote != none && field.contains(*quote) ||
+                    escape != none && field.contains(*escape);  SNK_KEEP(delimiter, quote, escape);
+            str c;  SNK_KEEP(c);
             if (!special && terminator != "\r\n" && terminator != "\n") {
                 {
-                    auto&& snk_held_20 = terminator.chars();  SNK_KEEP(snk_held_20);
-                    for (snakehead::str c_item_3 : snk_held_20) {  SNK_KEEP(c_item_3);
+                    auto&& held = terminator.chars();  SNK_KEEP(held);
+                    for (str c_item_3 : held) {  SNK_KEEP(c_item_3);
                         c = c_item_3;  SNK_KEEP(c);
                         if (field.contains(c)) {  SNK_KEEP(c);
                             special = true;
@@ -897,65 +838,54 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                 // L216: simple = (d.quoting != QUOTE_NONE and (escape is None or escape not in
                 //         field)
                 //                 and (quote is None or d.doublequote or quote not in field))
-                snakehead::Int snk_h_attribute_value_22;  SNK_KEEP(snk_h_attribute_value_22);
-                if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
+                Int attribute_value_22;  SNK_KEEP(attribute_value_22);
+                if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
                     // L216: d.quoting != QUOTE_NONE and (escape is None or escape not in field)
-                    SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"),
-                            216);
-                    snk_h_attribute_value_22 = snakehead::get_field(d, &Dialect::quoting,
-                            &Dialect::fields_set_, 6, "quoting");
-                            SNK_KEEP(snk_h_attribute_value_22);
+                    SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"), 216);
+                    attribute_value_22 = py::get_field(d, &Dialect::quoting, &Dialect::fields_set_,
+                            6, "quoting");  SNK_KEEP(attribute_value_22);
                 } else {
-                    snk_h_attribute_value_22 = d->snk_h_get0_quoting();
-                            SNK_KEEP(snk_h_attribute_value_22);
+                    attribute_value_22 = d->snk_h_get0_quoting();  SNK_KEEP(attribute_value_22);
                 }
-                bool and_2 = snk_h_attribute_value_22 != QUOTE_NONE;
+                bool and_2 = attribute_value_22 != QUOTE_NONE;
                 if (and_2) {
-                    and_2 = escape.index() == 1 || !field.contains(*std::get_if<0>(&escape));
-                            SNK_KEEP(escape);
+                    and_2 = escape == none || !field.contains(*escape);  SNK_KEEP(escape);
                 }
                 if (and_2) {
-                    bool or_3 = quote.index() == 1;
+                    bool or_3 = quote == none;
                     if (!or_3) {
-                        bool snk_h_attribute_value_23;
-                        if (snakehead::field_is_set(d, &Dialect::fields_set_, 3)) {
+                        bool attribute_value_23;
+                        if (py::field_is_set(d, &Dialect::fields_set_, 3)) {
                             // L217: d.doublequote or quote not in field))
-                            SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 3,
+                            SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 3,
                                     "doublequote"), 217);
-                            snk_h_attribute_value_23 =
-                                    snakehead::get_field(d, &Dialect::doublequote,
+                            attribute_value_23 = py::get_field(d, &Dialect::doublequote,
                                     &Dialect::fields_set_, 3, "doublequote");
                         } else {
-                            snk_h_attribute_value_23 = d->snk_h_get0_doublequote();
+                            attribute_value_23 = d->snk_h_get0_doublequote();
                         }
-                        or_3 = snk_h_attribute_value_23;
+                        or_3 = attribute_value_23;
                     }
                     if (!or_3) {
-                        or_3 = !field.contains(*std::get_if<0>(&quote));  SNK_KEEP(quote);
+                        or_3 = !field.contains(*quote);  SNK_KEEP(quote);
                     }
                     and_2 = or_3;
                 }
                 bool simple = and_2;
                 if (simple) {
-                    if (quote.index() != 1 && field.contains(*std::get_if<0>(&quote))) {
-                                SNK_KEEP(quote);
-                        field = field.replace(*std::get_if<0>(&quote),
-                                *std::get_if<0>(&quote) + *std::get_if<0>(&quote));
-                                SNK_KEEP(field, quote);
+                    if (quote != none && field.contains(*quote)) {  SNK_KEEP(quote);
+                        field = field.replace(*quote, *quote + *quote);  SNK_KEEP(field, quote);
                     } else {  SNK_KEEP(quote);
                     }
                     wrap = true;
                 } else {
-                    snakehead::list<snakehead::str> chars;  SNK_KEEP(chars);
+                    list<str> chars;  SNK_KEEP(chars);
                     {
-                        auto&& snk_held_21 = field.chars();  SNK_KEEP(snk_held_21);
-                        for (snakehead::str c_item_4 : snk_held_21) {  SNK_KEEP(c_item_4);
+                        auto&& held_2 = field.chars();  SNK_KEEP(held_2);
+                        for (str c_item_4 : held_2) {  SNK_KEEP(c_item_4);
                             c = c_item_4;  SNK_KEEP(c);
-                            if (c == delimiter ||
-                                    std::variant<snakehead::str, std::monostate>{
-                                    std::in_place_index<0>, c} == escape ||
-                                    std::variant<snakehead::str, std::monostate>{
-                                    std::in_place_index<0>, c} == quote || c == "\n" || c == "\r" ||
+                            if (c == delimiter || Optional<str>{py::some, c} == escape ||
+                                    Optional<str>{py::some, c} == quote || c == "\n" || c == "\r" ||
                                     terminator.contains(c)) {  SNK_KEEP(c);
                                 bool want_escape = false;
                                 // L227: if d.quoting == QUOTE_NONE:
@@ -970,47 +900,43 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                 //               want_escape = True
                                 //           if not want_escape:
                                 //               wrap = True
-                                snakehead::Int snk_h_attribute_value_27;
-                                        SNK_KEEP(snk_h_attribute_value_27);
-                                if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
+                                Int attribute_value_27;  SNK_KEEP(attribute_value_27);
+                                if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
                                     // L227: d.quoting == QUOTE_NONE:
-                                    SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6,
+                                    SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6,
                                             "quoting"), 227);
-                                    snk_h_attribute_value_27 =
-                                            snakehead::get_field(d, &Dialect::quoting,
+                                    attribute_value_27 = py::get_field(d, &Dialect::quoting,
                                             &Dialect::fields_set_, 6, "quoting");
-                                            SNK_KEEP(snk_h_attribute_value_27);
+                                            SNK_KEEP(attribute_value_27);
                                 } else {
-                                    snk_h_attribute_value_27 = d->snk_h_get0_quoting();
-                                            SNK_KEEP(snk_h_attribute_value_27);
+                                    attribute_value_27 = d->snk_h_get0_quoting();
+                                            SNK_KEEP(attribute_value_27);
                                 }
-                                if (snk_h_attribute_value_27 == QUOTE_NONE) {
+                                if (attribute_value_27 == QUOTE_NONE) {
                                     want_escape = true;
                                 } else {
-                                    if (std::variant<snakehead::str, std::monostate>{
-                                            std::in_place_index<0>, c} == quote) {
+                                    if (Optional<str>{py::some, c} == quote) {
                                         // L231: if d.doublequote:
                                         //           chars.append(c)
                                         //       else:
                                         //           want_escape = True
-                                        bool snk_h_attribute_value_28;
-                                        if (snakehead::field_is_set(d, &Dialect::fields_set_, 3)) {
+                                        bool attribute_value_28;
+                                        if (py::field_is_set(d, &Dialect::fields_set_, 3)) {
                                             // L231: d.doublequote:
-                                            SNK_REQUIRE(snakehead::field_set_ok(d,
-                                                    &Dialect::fields_set_, 3, "doublequote"), 231);
-                                            snk_h_attribute_value_28 =
-                                                    snakehead::get_field(d, &Dialect::doublequote,
+                                            SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_,
+                                                    3, "doublequote"), 231);
+                                            attribute_value_28 =
+                                                    py::get_field(d, &Dialect::doublequote,
                                                     &Dialect::fields_set_, 3, "doublequote");
                                         } else {
-                                            snk_h_attribute_value_28 = d->snk_h_get0_doublequote();
+                                            attribute_value_28 = d->snk_h_get0_doublequote();
                                         }
-                                        if (snk_h_attribute_value_28) {
+                                        if (attribute_value_28) {
                                             chars.append(c);
                                         } else {
                                             want_escape = true;
                                         }
-                                    } else if (std::variant<snakehead::str, std::monostate>{
-                                            std::in_place_index<0>, c} == escape) {
+                                    } else if (Optional<str>{py::some, c} == escape) {
                                         want_escape = true;
                                     }
                                     if (!want_escape) {
@@ -1018,34 +944,33 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                     }
                                 }
                                 if (want_escape) {
-                                    if (escape.index() == 1) {
+                                    if (escape == none) {
                                         // L241: raise Error("need to escape, but no escapechar
                                         //         set")
-                                        SNK_RAISE(snakehead::exception_with<Error>(
-                                                snakehead::box(snakehead::str(
-                                                "need to escape, but no escapechar set"))), 241);
+                                        SNK_RAISE(py::exception_with<Error>(
+                                                py::box(
+                                                str("need to escape, but no escapechar set"))),
+                                                241);
                                     }
-                                    chars.append(*std::get_if<0>(&escape));  SNK_KEEP(escape);
+                                    chars.append(*escape);  SNK_KEEP(escape);
                                 }
                             } else {  SNK_KEEP(c);
                             }
                             chars.append(c);
                         }
                     }
-                    field = snakehead::str("").join(chars);
-                            SNK_KEEP(field, chars); SNK_DROP(chars);
+                    field = str("").join(chars);  SNK_KEEP(field, chars); SNK_DROP(chars);
                 }
             }
                     SNK_DROP(c);
-            if (wrap && quote.index() != 1) {
-                field = snakehead::format(*std::get_if<0>(&quote), field, *std::get_if<0>(&quote));
-                        SNK_KEEP(field, field, quote);
+            if (wrap && quote != none) {
+                field = py::format(*quote, field, *quote);  SNK_KEEP(field, field, quote);
             }
             out_.append(field);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            snakehead::str field = fields.unchecked(i);  SNK_KEEP(field);
+            str field = fields.unchecked(i);  SNK_KEEP(field);
             // L203: wrap = quoted[i]
             bool item_3{};
             SNK_REQUIRE(quoted.item(i, item_3), 203);
@@ -1056,67 +981,61 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
             //               raise Error("empty field must be quoted if delimiter is a space and
             //         skipinitialspace is true")
             //           wrap = True
-            if (snakehead::len(field) == 0 && delimiter == " ") {
-                bool snk_h_attribute_value_16;
-                if (snakehead::field_is_set(d, &Dialect::fields_set_, 4)) {
+            if (py::len(field) == 0 && delimiter == " ") {
+                bool attribute_value_16;
+                if (py::field_is_set(d, &Dialect::fields_set_, 4)) {
                     // L204: d.skipinitialspace:
-                    SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 4,
-                            "skipinitialspace"), 204);
-                    snk_h_attribute_value_16 = snakehead::get_field(d, &Dialect::skipinitialspace,
+                    SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 4, "skipinitialspace"),
+                            204);
+                    attribute_value_16 = py::get_field(d, &Dialect::skipinitialspace,
                             &Dialect::fields_set_, 4, "skipinitialspace");
                 } else {
-                    snk_h_attribute_value_16 =
-                            ::snk::csv::_core::snk_h_class_DialectZd_skipinitialspace;
+                    attribute_value_16 = _core::snk_h_class_DialectZd_skipinitialspace;
                 }
-                if (snk_h_attribute_value_16) {
+                if (attribute_value_16) {
                     // L205: if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS
                     //         or d.quoting == QUOTE_NOTNULL)):
                     //           raise Error("empty field must be quoted if delimiter is a space and
                     //         skipinitialspace is true")
-                    snakehead::Int snk_h_attribute_value_17;  SNK_KEEP(snk_h_attribute_value_17);
-                    if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
+                    Int attribute_value_17;  SNK_KEEP(attribute_value_17);
+                    if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
                         // L205: d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting ==
                         //         QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
-                        SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"),
-                                205);
-                        snk_h_attribute_value_17 =
-                                snakehead::get_field(d, &Dialect::quoting, &Dialect::fields_set_, 6,
-                                "quoting");  SNK_KEEP(snk_h_attribute_value_17);
+                        SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"), 205);
+                        attribute_value_17 = py::get_field(d, &Dialect::quoting,
+                                &Dialect::fields_set_, 6, "quoting");  SNK_KEEP(attribute_value_17);
                     } else {
-                        snk_h_attribute_value_17 = d->snk_h_get0_quoting();
-                                SNK_KEEP(snk_h_attribute_value_17);
+                        attribute_value_17 = d->snk_h_get0_quoting();  SNK_KEEP(attribute_value_17);
                     }
-                    bool or_4 = snk_h_attribute_value_17 == QUOTE_NONE;
+                    bool or_4 = attribute_value_17 == QUOTE_NONE;
                     if (!or_4) {
                         bool item_4{};
                         SNK_REQUIRE(nulls.item(i, item_4), 205);
                         bool and_3 = item_4;
                         if (and_3) {
-                            snakehead::Int snk_h_attribute_value_18;
-                            if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
+                            Int attribute_value_18;
+                            if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
                                 // L205: d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
-                                SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6,
+                                SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6,
                                         "quoting"), 205);
-                                snk_h_attribute_value_18 =
-                                        snakehead::get_field(d, &Dialect::quoting,
+                                attribute_value_18 = py::get_field(d, &Dialect::quoting,
                                         &Dialect::fields_set_, 6, "quoting");
                             } else {
-                                snk_h_attribute_value_18 = d->snk_h_get0_quoting();
+                                attribute_value_18 = d->snk_h_get0_quoting();
                             }
-                            bool or_5 = snk_h_attribute_value_18 == QUOTE_STRINGS;
+                            bool or_5 = attribute_value_18 == QUOTE_STRINGS;
                             if (!or_5) {
-                                snakehead::Int snk_h_attribute_value_19;
-                                if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
+                                Int attribute_value_19;
+                                if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
                                     // L205: d.quoting == QUOTE_NOTNULL)):
-                                    SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6,
+                                    SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6,
                                             "quoting"), 205);
-                                    snk_h_attribute_value_19 =
-                                            snakehead::get_field(d, &Dialect::quoting,
+                                    attribute_value_19 = py::get_field(d, &Dialect::quoting,
                                             &Dialect::fields_set_, 6, "quoting");
                                 } else {
-                                    snk_h_attribute_value_19 = d->snk_h_get0_quoting();
+                                    attribute_value_19 = d->snk_h_get0_quoting();
                                 }
-                                or_5 = snk_h_attribute_value_19 == QUOTE_NOTNULL;
+                                or_5 = attribute_value_19 == QUOTE_NOTNULL;
                             }
                             and_3 = or_5;
                         }
@@ -1125,8 +1044,9 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                     if (or_4) {
                         // L206: raise Error("empty field must be quoted if delimiter is a space and
                         //         skipinitialspace is true")
-                        SNK_RAISE(snakehead::exception_with<Error>(
-                                snakehead::box(snakehead::str(
+                        SNK_RAISE(py::exception_with<Error>(
+                                py::box(
+                                str(
                                 "empty field must be quoted if delimiter is a space and skipinitialspace is true"))),
                                 206);
                     }
@@ -1134,14 +1054,13 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                 }
             }
             bool special = field.contains(delimiter) || field.contains("\n") ||
-                    field.contains("\r") || quote.index() != 1 &&
-                    field.contains(*std::get_if<0>(&quote)) || escape.index() != 1 &&
-                    field.contains(*std::get_if<0>(&escape));  SNK_KEEP(delimiter, quote, escape);
-            snakehead::str c;  SNK_KEEP(c);
+                    field.contains("\r") || quote != none && field.contains(*quote) ||
+                    escape != none && field.contains(*escape);  SNK_KEEP(delimiter, quote, escape);
+            str c;  SNK_KEEP(c);
             if (!special && terminator != "\r\n" && terminator != "\n") {
                 {
-                    auto&& snk_held_18 = terminator.chars();  SNK_KEEP(snk_held_18);
-                    for (snakehead::str c_item_1 : snk_held_18) {  SNK_KEEP(c_item_1);
+                    auto&& held_3 = terminator.chars();  SNK_KEEP(held_3);
+                    for (str c_item_1 : held_3) {  SNK_KEEP(c_item_1);
                         c = c_item_1;  SNK_KEEP(c);
                         if (field.contains(c)) {  SNK_KEEP(c);
                             special = true;
@@ -1154,65 +1073,54 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                 // L216: simple = (d.quoting != QUOTE_NONE and (escape is None or escape not in
                 //         field)
                 //                 and (quote is None or d.doublequote or quote not in field))
-                snakehead::Int snk_h_attribute_value_22;  SNK_KEEP(snk_h_attribute_value_22);
-                if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
+                Int attribute_value_22;  SNK_KEEP(attribute_value_22);
+                if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
                     // L216: d.quoting != QUOTE_NONE and (escape is None or escape not in field)
-                    SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"),
-                            216);
-                    snk_h_attribute_value_22 = snakehead::get_field(d, &Dialect::quoting,
-                            &Dialect::fields_set_, 6, "quoting");
-                            SNK_KEEP(snk_h_attribute_value_22);
+                    SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"), 216);
+                    attribute_value_22 = py::get_field(d, &Dialect::quoting, &Dialect::fields_set_,
+                            6, "quoting");  SNK_KEEP(attribute_value_22);
                 } else {
-                    snk_h_attribute_value_22 = d->snk_h_get0_quoting();
-                            SNK_KEEP(snk_h_attribute_value_22);
+                    attribute_value_22 = d->snk_h_get0_quoting();  SNK_KEEP(attribute_value_22);
                 }
-                bool and_4 = snk_h_attribute_value_22 != QUOTE_NONE;
+                bool and_4 = attribute_value_22 != QUOTE_NONE;
                 if (and_4) {
-                    and_4 = escape.index() == 1 || !field.contains(*std::get_if<0>(&escape));
-                            SNK_KEEP(escape);
+                    and_4 = escape == none || !field.contains(*escape);  SNK_KEEP(escape);
                 }
                 if (and_4) {
-                    bool or_6 = quote.index() == 1;
+                    bool or_6 = quote == none;
                     if (!or_6) {
-                        bool snk_h_attribute_value_23;
-                        if (snakehead::field_is_set(d, &Dialect::fields_set_, 3)) {
+                        bool attribute_value_23;
+                        if (py::field_is_set(d, &Dialect::fields_set_, 3)) {
                             // L217: d.doublequote or quote not in field))
-                            SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 3,
+                            SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 3,
                                     "doublequote"), 217);
-                            snk_h_attribute_value_23 =
-                                    snakehead::get_field(d, &Dialect::doublequote,
+                            attribute_value_23 = py::get_field(d, &Dialect::doublequote,
                                     &Dialect::fields_set_, 3, "doublequote");
                         } else {
-                            snk_h_attribute_value_23 = d->snk_h_get0_doublequote();
+                            attribute_value_23 = d->snk_h_get0_doublequote();
                         }
-                        or_6 = snk_h_attribute_value_23;
+                        or_6 = attribute_value_23;
                     }
                     if (!or_6) {
-                        or_6 = !field.contains(*std::get_if<0>(&quote));  SNK_KEEP(quote);
+                        or_6 = !field.contains(*quote);  SNK_KEEP(quote);
                     }
                     and_4 = or_6;
                 }
                 bool simple = and_4;
                 if (simple) {
-                    if (quote.index() != 1 && field.contains(*std::get_if<0>(&quote))) {
-                                SNK_KEEP(quote);
-                        field = field.replace(*std::get_if<0>(&quote),
-                                *std::get_if<0>(&quote) + *std::get_if<0>(&quote));
-                                SNK_KEEP(field, quote);
+                    if (quote != none && field.contains(*quote)) {  SNK_KEEP(quote);
+                        field = field.replace(*quote, *quote + *quote);  SNK_KEEP(field, quote);
                     } else {  SNK_KEEP(quote);
                     }
                     wrap = true;
                 } else {
-                    snakehead::list<snakehead::str> chars;  SNK_KEEP(chars);
+                    list<str> chars;  SNK_KEEP(chars);
                     {
-                        auto&& snk_held_19 = field.chars();  SNK_KEEP(snk_held_19);
-                        for (snakehead::str c_item_2 : snk_held_19) {  SNK_KEEP(c_item_2);
+                        auto&& held_4 = field.chars();  SNK_KEEP(held_4);
+                        for (str c_item_2 : held_4) {  SNK_KEEP(c_item_2);
                             c = c_item_2;  SNK_KEEP(c);
-                            if (c == delimiter ||
-                                    std::variant<snakehead::str, std::monostate>{
-                                    std::in_place_index<0>, c} == escape ||
-                                    std::variant<snakehead::str, std::monostate>{
-                                    std::in_place_index<0>, c} == quote || c == "\n" || c == "\r" ||
+                            if (c == delimiter || Optional<str>{py::some, c} == escape ||
+                                    Optional<str>{py::some, c} == quote || c == "\n" || c == "\r" ||
                                     terminator.contains(c)) {  SNK_KEEP(c);
                                 bool want_escape = false;
                                 // L227: if d.quoting == QUOTE_NONE:
@@ -1227,47 +1135,43 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                 //               want_escape = True
                                 //           if not want_escape:
                                 //               wrap = True
-                                snakehead::Int snk_h_attribute_value_27;
-                                        SNK_KEEP(snk_h_attribute_value_27);
-                                if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
+                                Int attribute_value_27;  SNK_KEEP(attribute_value_27);
+                                if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
                                     // L227: d.quoting == QUOTE_NONE:
-                                    SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6,
+                                    SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6,
                                             "quoting"), 227);
-                                    snk_h_attribute_value_27 =
-                                            snakehead::get_field(d, &Dialect::quoting,
+                                    attribute_value_27 = py::get_field(d, &Dialect::quoting,
                                             &Dialect::fields_set_, 6, "quoting");
-                                            SNK_KEEP(snk_h_attribute_value_27);
+                                            SNK_KEEP(attribute_value_27);
                                 } else {
-                                    snk_h_attribute_value_27 = d->snk_h_get0_quoting();
-                                            SNK_KEEP(snk_h_attribute_value_27);
+                                    attribute_value_27 = d->snk_h_get0_quoting();
+                                            SNK_KEEP(attribute_value_27);
                                 }
-                                if (snk_h_attribute_value_27 == QUOTE_NONE) {
+                                if (attribute_value_27 == QUOTE_NONE) {
                                     want_escape = true;
                                 } else {
-                                    if (std::variant<snakehead::str, std::monostate>{
-                                            std::in_place_index<0>, c} == quote) {
+                                    if (Optional<str>{py::some, c} == quote) {
                                         // L231: if d.doublequote:
                                         //           chars.append(c)
                                         //       else:
                                         //           want_escape = True
-                                        bool snk_h_attribute_value_28;
-                                        if (snakehead::field_is_set(d, &Dialect::fields_set_, 3)) {
+                                        bool attribute_value_28;
+                                        if (py::field_is_set(d, &Dialect::fields_set_, 3)) {
                                             // L231: d.doublequote:
-                                            SNK_REQUIRE(snakehead::field_set_ok(d,
-                                                    &Dialect::fields_set_, 3, "doublequote"), 231);
-                                            snk_h_attribute_value_28 =
-                                                    snakehead::get_field(d, &Dialect::doublequote,
+                                            SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_,
+                                                    3, "doublequote"), 231);
+                                            attribute_value_28 =
+                                                    py::get_field(d, &Dialect::doublequote,
                                                     &Dialect::fields_set_, 3, "doublequote");
                                         } else {
-                                            snk_h_attribute_value_28 = d->snk_h_get0_doublequote();
+                                            attribute_value_28 = d->snk_h_get0_doublequote();
                                         }
-                                        if (snk_h_attribute_value_28) {
+                                        if (attribute_value_28) {
                                             chars.append(c);
                                         } else {
                                             want_escape = true;
                                         }
-                                    } else if (std::variant<snakehead::str, std::monostate>{
-                                            std::in_place_index<0>, c} == escape) {
+                                    } else if (Optional<str>{py::some, c} == escape) {
                                         want_escape = true;
                                     }
                                     if (!want_escape) {
@@ -1275,79 +1179,75 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                     }
                                 }
                                 if (want_escape) {
-                                    if (escape.index() == 1) {
+                                    if (escape == none) {
                                         // L241: raise Error("need to escape, but no escapechar
                                         //         set")
-                                        SNK_RAISE(snakehead::exception_with<Error>(
-                                                snakehead::box(snakehead::str(
-                                                "need to escape, but no escapechar set"))), 241);
+                                        SNK_RAISE(py::exception_with<Error>(
+                                                py::box(
+                                                str("need to escape, but no escapechar set"))),
+                                                241);
                                     }
-                                    chars.append(*std::get_if<0>(&escape));  SNK_KEEP(escape);
+                                    chars.append(*escape);  SNK_KEEP(escape);
                                 }
                             } else {  SNK_KEEP(c);
                             }
                             chars.append(c);
                         }
                     }
-                    field = snakehead::str("").join(chars);
-                            SNK_KEEP(field, chars); SNK_DROP(chars);
+                    field = str("").join(chars);  SNK_KEEP(field, chars); SNK_DROP(chars);
                 }
             }
                     SNK_DROP(c);
-            if (wrap && quote.index() != 1) {
-                field = snakehead::format(*std::get_if<0>(&quote), field, *std::get_if<0>(&quote));
-                        SNK_KEEP(field, field, quote);
+            if (wrap && quote != none) {
+                field = py::format(*quote, field, *quote);  SNK_KEEP(field, field, quote);
             }
             out_.append(field);
         }
     }
             SNK_DROP(escape);
-    snakehead::str line = delimiter.join(out_);  SNK_KEEP(line, out_); SNK_DROP(delimiter, out_);
-    if (snakehead::len(fields) > 0 && snakehead::len(line) == 0) {
+    str line = delimiter.join(out_);  SNK_KEEP(line, out_); SNK_DROP(delimiter, out_);
+    if (py::len(fields) > 0 && py::len(line) == 0) {
         // L251: if d.quoting == QUOTE_NONE or (
         //               nulls[len(nulls) - 1] and (d.quoting == QUOTE_STRINGS or d.quoting ==
         //         QUOTE_NOTNULL)):
         //           raise Error("single empty field record must be quoted")
-        snakehead::Int snk_h_attribute_value_30;  SNK_KEEP(snk_h_attribute_value_30);
-        if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
+        Int attribute_value_30;  SNK_KEEP(attribute_value_30);
+        if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
             // L251: d.quoting == QUOTE_NONE or (
-            SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"), 251);
-            snk_h_attribute_value_30 = snakehead::get_field(d, &Dialect::quoting,
-                    &Dialect::fields_set_, 6, "quoting");  SNK_KEEP(snk_h_attribute_value_30);
+            SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"), 251);
+            attribute_value_30 = py::get_field(d, &Dialect::quoting, &Dialect::fields_set_, 6,
+                    "quoting");  SNK_KEEP(attribute_value_30);
         } else {
-            snk_h_attribute_value_30 = d->snk_h_get0_quoting();  SNK_KEEP(snk_h_attribute_value_30);
+            attribute_value_30 = d->snk_h_get0_quoting();  SNK_KEEP(attribute_value_30);
         }
-        bool or_7 = snk_h_attribute_value_30 == QUOTE_NONE;
+        bool or_7 = attribute_value_30 == QUOTE_NONE;
         if (!or_7) {
             bool item_5{};
-            SNK_REQUIRE(nulls.item(snakehead::len(nulls).value() - 1, item_5), 252);
+            SNK_REQUIRE(nulls.item(py::len(nulls).value() - 1, item_5), 252);
             bool and_5 =
                     item_5;
             if (and_5) {
-                snakehead::Int snk_h_attribute_value_31;
-                if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
+                Int attribute_value_31;
+                if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
                     // L252: d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
-                    SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"),
-                            252);
-                    snk_h_attribute_value_31 = snakehead::get_field(d, &Dialect::quoting,
-                            &Dialect::fields_set_, 6, "quoting");
+                    SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"), 252);
+                    attribute_value_31 = py::get_field(d, &Dialect::quoting, &Dialect::fields_set_,
+                            6, "quoting");
                 } else {
-                    snk_h_attribute_value_31 = d->snk_h_get0_quoting();
+                    attribute_value_31 = d->snk_h_get0_quoting();
                 }
-                bool or_8 = snk_h_attribute_value_31 == QUOTE_STRINGS;
+                bool or_8 = attribute_value_31 == QUOTE_STRINGS;
                 if (!or_8) {
-                    snakehead::Int snk_h_attribute_value_32;
-                    if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
+                    Int attribute_value_32;
+                    if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
                         // L252: d.quoting == QUOTE_NOTNULL)):
-                        SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"),
-                                252);
-                        snk_h_attribute_value_32 =
-                                snakehead::get_field(d, &Dialect::quoting, &Dialect::fields_set_, 6,
-                                "quoting");
+                        SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"), 252);
+                        attribute_value_32 = py::get_field(d, &Dialect::quoting,
+                                &Dialect::fields_set_, 6, "quoting");
                     } else {
-                        snk_h_attribute_value_32 = d->snk_h_get0_quoting();
+                        attribute_value_32 = d->snk_h_get0_quoting();
                     }
-                    or_8 = snk_h_attribute_value_32 == QUOTE_NOTNULL;
+                    or_8 = attribute_value_32 == QUOTE_NOTNULL;
                 }
                 and_5 = or_8;
             }
@@ -1355,12 +1255,11 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
         }
         if (or_7) {
             // L253: raise Error("single empty field record must be quoted")
-            SNK_RAISE(snakehead::exception_with<Error>(
-                    snakehead::box(snakehead::str("single empty field record must be quoted"))),
-                    253);
+            SNK_RAISE(py::exception_with<Error>(
+                    py::box(str("single empty field record must be quoted"))), 253);
         }
-        if (quote.index() != 1) {
-            line = *std::get_if<0>(&quote) + *std::get_if<0>(&quote);  SNK_KEEP(line, quote);
+        if (quote != none) {
+            line = *quote + *quote;  SNK_KEEP(line, quote);
         }
     }
             SNK_DROP(d, fields, nulls, quote, quoted);
@@ -1370,115 +1269,103 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
 // ../../stdlib/csv/_core.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::csv::_core::snk_h_class_DialectZd_delimiter =
-            snakehead::stored_global<snakehead::str>("");
-    ::snk::csv::_core::snk_h_class_DialectZd_quotechar =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-    ::snk::csv::_core::snk_h_class_DialectZd_escapechar =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-    ::snk::csv::_core::snk_h_class_DialectZd_doublequote = false;
-    ::snk::csv::_core::snk_h_class_DialectZd_skipinitialspace = false;
-    ::snk::csv::_core::snk_h_class_DialectZd_lineterminator =
-            snakehead::stored_global<snakehead::str>("");
-    ::snk::csv::_core::snk_h_class_DialectZd_quoting = snakehead::stored_global<snakehead::Int>(-1);
-    ::snk::csv::_core::snk_h_class_DialectZd_strict = false;
+    _core::snk_h_class_DialectZd_delimiter = py::stored_global<str>("");
+    _core::snk_h_class_DialectZd_quotechar =
+            py::stored_global<Optional<str>>(Optional<str>{py::nothing});
+    _core::snk_h_class_DialectZd_escapechar =
+            py::stored_global<Optional<str>>(Optional<str>{py::nothing});
+    _core::snk_h_class_DialectZd_doublequote = false;
+    _core::snk_h_class_DialectZd_skipinitialspace = false;
+    _core::snk_h_class_DialectZd_lineterminator = py::stored_global<str>("");
+    _core::snk_h_class_DialectZd_quoting = py::stored_global<Int>(-1);
+    _core::snk_h_class_DialectZd_strict = false;
 
-    ::snk::csv::_core::_dialects =
-            snakehead::stored_global<snakehead::dict<snakehead::str, Dialect*>>(
-            snakehead::dict<snakehead::str, Dialect*>{{"excel", snakehead::make<excel>()},
-            {"excel-tab", snakehead::make<excel_tab>()},
-            {"unix", snakehead::make<unix_dialect>()}});
+    _core::_dialects = py::stored_global<dict<str, Dialect*>>(
+            dict<str, Dialect*>{{"excel", py::make<excel>()}, {"excel-tab", py::make<excel_tab>()},
+            {"unix", py::make<unix_dialect>()}});
 
-    ::snk::csv::_core::_limit = snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{131072});
+    _core::_limit = py::stored_global<list<Int>>(list<Int>{131072});
 }
 
 // The module's initialisation (../../stdlib/csv/_core.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Error::trace_fields(snakehead::Tracer&) const {}
+void Error::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Error::gc_type{sizeof(Error), &snakehead::trace_object<Error>, nullptr,
-        false, 0, &Error::descriptor};
-const snakehead::Descriptor Error::descriptor{"csv._core.Error", &snakehead::Exception::descriptor,
-        &Error::gc_type, "csv._core", snakehead::type_id("csv._core", "Error"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Error>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Error::gc_type{sizeof(Error), &py::trace_object<Error>, nullptr, false, 0,
+        &Error::descriptor};
+const py::Descriptor Error::descriptor{"csv._core.Error", &Exception::descriptor, &Error::gc_type,
+        "csv._core", py::type_id("csv._core", "Error"), py::Kind::Class, 0,
+        py::object_offset_of<Error>, 2, py::ancestors<BaseException, Exception>};
 
-void Dialect::trace_fields(snakehead::Tracer& t) const
+void Dialect::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->delimiter);
-    snakehead::trace(t, this->quotechar);
-    snakehead::trace(t, this->escapechar);
-    snakehead::trace(t, this->doublequote);
-    snakehead::trace(t, this->skipinitialspace);
-    snakehead::trace(t, this->lineterminator);
-    snakehead::trace(t, this->quoting);
-    snakehead::trace(t, this->strict);
+    py::trace(t, this->delimiter);
+    py::trace(t, this->quotechar);
+    py::trace(t, this->escapechar);
+    py::trace(t, this->doublequote);
+    py::trace(t, this->skipinitialspace);
+    py::trace(t, this->lineterminator);
+    py::trace(t, this->quoting);
+    py::trace(t, this->strict);
 }
 
-const snakehead::GcType Dialect::gc_type{sizeof(Dialect), &snakehead::trace_object<Dialect>,
-        nullptr, false, 0, &Dialect::descriptor};
-const snakehead::Descriptor Dialect::descriptor{"csv._core.Dialect", nullptr, &Dialect::gc_type,
-        "csv._core", snakehead::type_id("csv._core", "Dialect"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Dialect>};
+const py::GcType Dialect::gc_type{sizeof(Dialect), &py::trace_object<Dialect>, nullptr, false, 0,
+        &Dialect::descriptor};
+const py::Descriptor Dialect::descriptor{"csv._core.Dialect", nullptr, &Dialect::gc_type,
+        "csv._core", py::type_id("csv._core", "Dialect"), py::Kind::Class, 0,
+        py::object_offset_of<Dialect>};
 
-void excel::trace_fields(snakehead::Tracer& t) const
+void excel::trace_fields(py::Tracer& t) const
 {
     Dialect::trace_fields(t);
 }
 
-const snakehead::GcType excel::gc_type{sizeof(excel), &snakehead::trace_object<excel>,
-        Dialect::gc_type.finalize, false, 0, &excel::descriptor};
-const snakehead::Descriptor excel::descriptor{"csv._core.excel", &Dialect::descriptor,
-        &excel::gc_type, "csv._core", snakehead::type_id("csv._core", "excel"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<excel>, 1,
-        snakehead::ancestors<Dialect>};
+const py::GcType excel::gc_type{sizeof(excel), &py::trace_object<excel>, Dialect::gc_type.finalize,
+        false, 0, &excel::descriptor};
+const py::Descriptor excel::descriptor{"csv._core.excel", &Dialect::descriptor, &excel::gc_type,
+        "csv._core", py::type_id("csv._core", "excel"), py::Kind::Class, 0,
+        py::object_offset_of<excel>, 1, py::ancestors<Dialect>};
 
-void excel_tab::trace_fields(snakehead::Tracer& t) const
+void excel_tab::trace_fields(py::Tracer& t) const
 {
     excel::trace_fields(t);
 }
 
-const snakehead::GcType excel_tab::gc_type{sizeof(excel_tab), &snakehead::trace_object<excel_tab>,
+const py::GcType excel_tab::gc_type{sizeof(excel_tab), &py::trace_object<excel_tab>,
         excel::gc_type.finalize, false, 0, &excel_tab::descriptor};
-const snakehead::Descriptor excel_tab::descriptor{"csv._core.excel_tab", &excel::descriptor,
-        &excel_tab::gc_type, "csv._core", snakehead::type_id("csv._core", "excel_tab"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<excel_tab>, 2,
-        snakehead::ancestors<Dialect, excel>};
+const py::Descriptor excel_tab::descriptor{"csv._core.excel_tab", &excel::descriptor,
+        &excel_tab::gc_type, "csv._core", py::type_id("csv._core", "excel_tab"), py::Kind::Class, 0,
+        py::object_offset_of<excel_tab>, 2, py::ancestors<Dialect, excel>};
 
-void unix_dialect::trace_fields(snakehead::Tracer& t) const
+void unix_dialect::trace_fields(py::Tracer& t) const
 {
     Dialect::trace_fields(t);
 }
 
-const snakehead::GcType unix_dialect::gc_type{sizeof(unix_dialect),
-        &snakehead::trace_object<unix_dialect>, Dialect::gc_type.finalize, false, 0,
-        &unix_dialect::descriptor};
-const snakehead::Descriptor unix_dialect::descriptor{"csv._core.unix_dialect", &Dialect::descriptor,
-        &unix_dialect::gc_type, "csv._core", snakehead::type_id("csv._core", "unix_dialect"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<unix_dialect>, 1,
-        snakehead::ancestors<Dialect>};
+const py::GcType unix_dialect::gc_type{sizeof(unix_dialect), &py::trace_object<unix_dialect>,
+        Dialect::gc_type.finalize, false, 0, &unix_dialect::descriptor};
+const py::Descriptor unix_dialect::descriptor{"csv._core.unix_dialect", &Dialect::descriptor,
+        &unix_dialect::gc_type, "csv._core", py::type_id("csv._core", "unix_dialect"),
+        py::Kind::Class, 0, py::object_offset_of<unix_dialect>, 1, py::ancestors<Dialect>};
 
 }  // namespace snk::csv::_core

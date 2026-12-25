@@ -18,19 +18,16 @@ export module next_genexp_order;
 
 import snakehead;
 
-export namespace snk::next_genexp_order {
-
-inline constexpr const char* snk_file_ = "next_genexp_order.py";
-
-}  // namespace snk::next_genexp_order
-
 namespace snk::next_genexp_order {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Object, py::list;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -42,7 +39,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -54,103 +51,98 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::next_genexp_order {
 
-snakehead::list<snakehead::Int> fail_list(snakehead::Int n);
-
-}  // namespace snk::next_genexp_order
-
-export namespace snk::next_genexp_order {
+list<Int> fail_list(Int n);
 
 // L14: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> xs{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> xs{};
 
     SNK_SMALL void init_();
 
-    SNK_SMALL snakehead::list<snakehead::Int> changing();
+    SNK_SMALL list<Int> changing();
 
-    SNK_SMALL snakehead::list<snakehead::Int> fresh(snakehead::Int n);
+    SNK_SMALL list<Int> fresh(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L58: class S:
-struct S : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct S : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L59: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L63: class T(S):
 struct T : S {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int total{};
+inline Int total{};
 inline Box* box{};
 
 // L40: def fail_gen(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct fail_gen final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct fail_gen final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int n;
-    snakehead::list<snakehead::Int> fail_list_1;
-    snakehead::Int item_1;
+    Int n;
+    list<Int> fail_list_1;
+    Int item_1;
 
-    explicit fail_gen(snakehead::Int n);
+    explicit fail_gen(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L8: def items() -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> items();
+SNK_SMALL list<Int> items();
 
 // L28: def fail(x: int) -> int:
-snakehead::Int fail(snakehead::Int x);
+Int fail(Int x);
 
 // L34: def fail_list(n: int) -> list[int]:
-snakehead::list<snakehead::Int> fail_list(snakehead::Int n);
+list<Int> fail_list(Int n);
 
 // L44: def say(n: int) -> int:
-SNK_SMALL snakehead::Int say(snakehead::Int n);
+SNK_SMALL Int say(Int n);
 
 // L49: def pick(xs: list[int], n: int, d: int) -> int:
-snakehead::Int pick(snakehead::list<snakehead::Int> xs, snakehead::Int n, snakehead::Int d);
+Int pick(list<Int> xs, Int n, Int d);
 
 // L67: def defaults(ss: list[S], t: T) -> None:
-void defaults(snakehead::list<S*> ss, T* t);
+void defaults(list<S*> ss, T* t);
 
 // L75: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, total);
-    snakehead::trace(snk_h_tracer, box);
+    py::trace(tracer, total);
+    py::trace(tracer, box);
 }
 
 // next_genexp_order.py's top, which the initialisation runs.

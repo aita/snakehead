@@ -1,46 +1,46 @@
 snakehead-sourcemap 1
 file super_init_skipped_vars.cppm super_init_skipped_vars.py
 0 58 main()
-41 8 class Base:
-83 14 class Lazy(Base):
-115 21 class Patch(Base):
-147 28 class Top(Lazy):
+38 8 class Base:
+79 14 class Lazy(Base):
+109 21 class Patch(Base):
+139 28 class Top(Lazy):
 file super_init_skipped_vars.impl.cpp super_init_skipped_vars.py
 0 58 main()
-28 9 def __init__(self, n: int) -> None:
-30 10 self.n = n
-32 11 self.label = "b"
-37 15 def __init__(self, ready: bool) -> None:
-41 16 self.ready = ready
-42 17 if ready:
-43 18 super().__init__(4)
-f 38 45 15 __init__
-48 22 def __init__(self, k: int) -> None:
-50 23 self.k = k
-52 24 if k == 1:
-53 25 self.n = 8
-58 29 def __init__(self) -> None:
-62 30 super().__init__(False)
-63 31 self.top = True
-f 59 64 29 __init__
-67 34 def show(o: Base) -> None:
-71 35 names: list[str] = []
-77 36 for k, v in vars(o).items():
-83 37 names.append(k)
-86 38 print(type(o).__name__, names)
-f 68 88 34 show
-91 41 def main() -> None:
-95 42 a = Lazy(True)
-96 43 b = Lazy(False)
-97 44 show(a)
-98 45 show(b)
-99 46 setattr(b, "n", 9)
-100 47 show(b)
-101 48 c = Lazy(False)
-102 49 c.label = "direct"
-104 50 show(c)
-105 51 show(Patch(1))
+32 9 def __init__(self, n: int) -> None:
+34 10 self.n = n
+36 11 self.label = "b"
+41 15 def __init__(self, ready: bool) -> None:
+45 16 self.ready = ready
+46 17 if ready:
+47 18 super().__init__(4)
+f 42 49 15 __init__
+52 22 def __init__(self, k: int) -> None:
+54 23 self.k = k
+55 24 if k == 1:
+56 25 self.n = 8
+61 29 def __init__(self) -> None:
+65 30 super().__init__(False)
+66 31 self.top = True
+f 62 67 29 __init__
+70 34 def show(o: Base) -> None:
+74 35 names: list[str] = []
+79 36 for k, v in vars(o).items():
+84 37 names.append(k)
+87 38 print(type(o).__name__, names)
+f 71 89 34 show
+92 41 def main() -> None:
+96 42 a = Lazy(True)
+97 43 b = Lazy(False)
+98 44 show(a)
+99 45 show(b)
+100 46 setattr(b, "n", 9)
+101 47 show(b)
+102 48 c = Lazy(False)
+103 49 c.label = "direct"
+105 50 show(c)
+106 51 show(Patch(1))
 107 52 show(Patch(0))
-110 53 show(Top())
-112 54 show(Base(2))
-f 92 114 41 main
+109 53 show(Top())
+111 54 show(Base(2))
+f 93 112 41 main

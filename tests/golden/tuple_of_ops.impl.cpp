@@ -17,8 +17,12 @@ import snakehead;
 
 namespace snk::tuple_of_ops {
 
+using py::list;
+
+constexpr const char* snk_file_ = "tuple_of_ops.py";
+
 // L5: def collect(*args: int) -> tuple[int, ...]:
-SNK_SMALL snakehead::tuple_of<snakehead::Int> collect(snakehead::tuple_of<snakehead::Int> args)
+SNK_SMALL tuple_of<Int> collect(tuple_of<Int> args)
 {
     return args;
 }
@@ -28,67 +32,46 @@ void main()
 {
     SNK_DEF("main", 9, void);
 
-    snakehead::tuple_of<snakehead::Int> t = snakehead::tuple_of<snakehead::Int>{1, 2};
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> u =
-            std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{1, 2, 3};
-            SNK_ROOTS(t, u, (snakehead::tuple_of<snakehead::Int>) v,
-                    (snakehead::tuple_of<snakehead::Int>) w,
-                    (snakehead::list<snakehead::tuple_of<snakehead::Int>>) snk_u,
-                    (snakehead::tuple_of<snakehead::Int>) snk_u_1,
-                    (snakehead::tuple_of<snakehead::Int>) tmp_1,
-                    (snakehead::tuple_of<snakehead::Int>) r,
-                    (snakehead::tuple_of<snakehead::Int>) r2);
-    snakehead::print(t + snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(u)),
-            snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(u)) + t, t * 2, 2 * t, t * 0,
-            t < snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(u)),
-            snakehead::py_eq(t, snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(u))),
-            snakehead::py_eq(snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(u)), t),
-            snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(u)) < t,
-            !snakehead::py_eq(t, snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(u))));
+    tuple_of<Int> t = tuple_of<Int>{1, 2};
+    std::tuple<Int, Int, Int> u = std::tuple<Int, Int, Int>{1, 2, 3};
+            SNK_ROOTS(t, u, (tuple_of<Int>) v, (tuple_of<Int>) w, (list<tuple_of<Int>>) snk_u,
+                    (tuple_of<Int>) snk_u_1, (tuple_of<Int>) tmp_1, (tuple_of<Int>) r,
+                    (tuple_of<Int>) r2);
+    py::print(t + tuple_of<Int>::of(py::spread(u)), tuple_of<Int>::of(py::spread(u)) + t, t * 2,
+            2 * t, t * 0, t < tuple_of<Int>::of(py::spread(u)),
+            py::py_eq(t, tuple_of<Int>::of(py::spread(u))),
+            py::py_eq(tuple_of<Int>::of(py::spread(u)), t), tuple_of<Int>::of(py::spread(u)) < t,
+            !py::py_eq(t, tuple_of<Int>::of(py::spread(u))));
             SNK_KEEP(t, u); SNK_DROP(u); SNK_CHECK_GC(12);
-    snakehead::tuple_of<snakehead::Int> v =
-            ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{1, 2});  SNK_KEEP(v);
-    snakehead::tuple_of<snakehead::Int> w = v;  SNK_KEEP(w);
-    v = v + snakehead::tuple_of<snakehead::Int>{3};  SNK_KEEP(v); SNK_GC();
-    snakehead::print(v, w, ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{1, 2}),
-            snakehead::py_eq(v,
-            ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{1, 2, 3})),
-            !snakehead::py_eq(v, snakehead::tuple_of<snakehead::Int>{1, 2, 3}),
-            ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>(
-            )) < snakehead::tuple_of<snakehead::Int>{1},
-            snakehead::tuple_of<snakehead::Int>{5} > ::snk::tuple_of_ops::collect(
-            snakehead::tuple_of<snakehead::Int>{4, 9}));
+    tuple_of<Int> v = tuple_of_ops::collect(tuple_of<Int>{1, 2});  SNK_KEEP(v);
+    tuple_of<Int> w = v;  SNK_KEEP(w);
+    v = v + tuple_of<Int>{3};  SNK_KEEP(v); SNK_GC();
+    py::print(v, w, tuple_of_ops::collect(tuple_of<Int>{1, 2}),
+            py::py_eq(v, tuple_of_ops::collect(tuple_of<Int>{1, 2, 3})),
+            !py::py_eq(v, tuple_of<Int>{1, 2, 3}),
+            tuple_of_ops::collect(tuple_of<Int>()) < tuple_of<Int>{1},
+            tuple_of<Int>{5} > tuple_of_ops::collect(tuple_of<Int>{4, 9}));
             SNK_KEEP(v, w); SNK_DROP(v, w); SNK_CHECK_GC(16);
     // L17: print(sorted([collect(2), collect(1, 5), collect(1)]), max(collect(1), collect(0, 9)),
     //         min([collect(3), collect(2, 1)]))
-    snakehead::list<snakehead::tuple_of<snakehead::Int>> snk_u =
-            snakehead::sorted(snakehead::list<snakehead::tuple_of<snakehead::Int>>{
-            ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{2}),
-            ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{1, 5}),
-            ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{1})}, false);
-            SNK_KEEP(snk_u); SNK_GC();
-    snakehead::tuple_of<snakehead::Int> snk_u_1 =
-            snakehead::max_of(::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{1}),
-            ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{0, 9}));
-            SNK_KEEP(snk_u_1); SNK_GC();
-    snakehead::tuple_of<snakehead::Int> tmp_1 =
-            snakehead::list_min(snakehead::list<snakehead::tuple_of<snakehead::Int>>{
-            ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{3}),
-            ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{2, 1})});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-    snakehead::print(snk_u, snk_u_1, tmp_1);
+    list<tuple_of<Int>> snk_u = py::sorted(
+            list<tuple_of<Int>>{tuple_of_ops::collect(tuple_of<Int>{2}),
+            tuple_of_ops::collect(tuple_of<Int>{1, 5}), tuple_of_ops::collect(tuple_of<Int>{1})},
+            false);  SNK_KEEP(snk_u); SNK_GC();
+    tuple_of<Int> snk_u_1 = py::max_of(tuple_of_ops::collect(tuple_of<Int>{1}),
+            tuple_of_ops::collect(tuple_of<Int>{0, 9}));  SNK_KEEP(snk_u_1); SNK_GC();
+    tuple_of<Int> tmp_1 = py::list_min(
+            list<tuple_of<Int>>{tuple_of_ops::collect(tuple_of<Int>{3}),
+            tuple_of_ops::collect(tuple_of<Int>{2, 1})});  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
+    py::print(snk_u, snk_u_1, tmp_1);
             SNK_KEEP(snk_u, snk_u_1, tmp_1); SNK_DROP(snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(17);
-    snakehead::print(snakehead::py_eq(
-            ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{1}) +
-            ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{2, 3}),
-            snakehead::tuple_of<snakehead::Int>{1, 2, 3}),
-            t <= snakehead::tuple_of<snakehead::Int>{1, 2},
-            t >= snakehead::tuple_of<snakehead::Int>{1, 2, 0});  SNK_DROP(t); SNK_GC();
-    snakehead::tuple_of<snakehead::Int> r =
-            ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{7});  SNK_KEEP(r);
-    snakehead::tuple_of<snakehead::Int> r2 = r;  SNK_KEEP(r2);
+    py::print(py::py_eq(tuple_of_ops::collect(tuple_of<Int>{1}) +
+            tuple_of_ops::collect(tuple_of<Int>{2, 3}), tuple_of<Int>{1, 2, 3}),
+            t <= tuple_of<Int>{1, 2}, t >= tuple_of<Int>{1, 2, 0});  SNK_DROP(t); SNK_GC();
+    tuple_of<Int> r = tuple_of_ops::collect(tuple_of<Int>{7});  SNK_KEEP(r);
+    tuple_of<Int> r2 = r;  SNK_KEEP(r2);
     r = r * 3;  SNK_KEEP(r); SNK_GC();
-    snakehead::print(r, r2);  SNK_KEEP(r, r2); SNK_DROP(r, r2); SNK_CHECK_GC(22);
+    py::print(r, r2);  SNK_KEEP(r, r2); SNK_DROP(r, r2); SNK_CHECK_GC(22);
 }
 
 // tuple_of_ops.py's top, which the initialisation runs.
@@ -96,21 +79,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::tuple_of_ops::main();  SNK_CHECK_GC(25);
+    tuple_of_ops::main();  SNK_CHECK_GC(25);
 }
 
 // The module's initialisation (tuple_of_ops.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -119,7 +102,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::tuple_of_ops::snk_h_init();  SNK_CHECK(25);
+    tuple_of_ops::snk_h_init();  SNK_CHECK(25);
 }
 
 }  // namespace snk::tuple_of_ops

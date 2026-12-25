@@ -14,33 +14,38 @@ export module dataclass_key_object_field;
 
 import snakehead;
 
+namespace snk::dataclass_key_object_field {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::dataclass_key_object_field
+
 export namespace snk::dataclass_key_object_field {
 
-inline constexpr const char* snk_file_ = "dataclass_key_object_field.py";
-
 // L9: class K:
-struct K : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct K : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     SNK_SMALL bool eq_(K* other);
 
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(K* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(K* a, K* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
 // L22: @dataclass(frozen=True)
 // L23: class F:
-struct F : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<K> k{};
+struct F : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<K> k{};
 
     // (the __init__ @dataclass generates)
     void init_(K* k);
@@ -48,49 +53,47 @@ struct F : snakehead::Object {
     // (the __eq__ @dataclass generates)
     bool eq_(const F* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(F* o) {
-         if (o == nullptr) return snakehead::hash_key(std::monostate{});
-        return snakehead::hash_fields(o->k); }
-inline std::int64_t tuple_hash(F* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
-        return snakehead::detail::hash_of_fields(o->k); }
-inline bool key_equal(F* a, F* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(F* o) { if (o == nullptr) return py::hash_key(std::monostate{});
+        return py::hash_fields(o->k); }
+inline std::int64_t tuple_hash(F* o) { if (o == nullptr) return py::detail::hash_of_none;
+        return py::detail::hash_of_fields(o->k); }
+inline bool key_equal(F* a, F* b) { return py::py_eq(a, b); }
 
 // L27: @dataclass(frozen=True)
 // L28: class G:
-struct G : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::member<F> f{};
+struct G : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    py::member<F> f{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int n, F* f);
+    void init_(Int n, F* f);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const G* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(G* o) {
-         if (o == nullptr) return snakehead::hash_key(std::monostate{});
-        return snakehead::hash_fields(o->n, o->f); }
-inline std::int64_t tuple_hash(G* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
-        return snakehead::detail::hash_of_fields(o->n, o->f); }
-inline bool key_equal(G* a, G* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(G* o) { if (o == nullptr) return py::hash_key(std::monostate{});
+        return py::hash_fields(o->n, o->f); }
+inline std::int64_t tuple_hash(G* o) { if (o == nullptr) return py::detail::hash_of_none;
+        return py::detail::hash_of_fields(o->n, o->f); }
+inline bool key_equal(G* a, G* b) { return py::py_eq(a, b); }
 
-inline snakehead::list<snakehead::str> LOG = snakehead::list<snakehead::str>::of_object(nullptr);
+inline list<str> LOG = list<str>::of_object(nullptr);
 
 // L33: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, LOG);
+    py::trace(tracer, LOG);
 }
 
 // dataclass_key_object_field.py's top, which the initialisation runs.

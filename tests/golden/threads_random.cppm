@@ -17,12 +17,17 @@ export module threads_random;
 import snakehead;
 import random;
 
+namespace snk::threads_random {
+
+namespace py = snakehead;
+using py::list;
+
+}  // namespace snk::threads_random
+
 export namespace snk::threads_random {
 
-inline constexpr const char* snk_file_ = "threads_random.py";
-
 // L8: def draw(rng: random.Random, out: list[bool]) -> None:
-void draw(::snk::random::Random* rng, snakehead::list<bool> out_);
+void draw(::snk::random::Random* rng, list<bool> out_);
 
 // L16: def main() -> None:
 void main();

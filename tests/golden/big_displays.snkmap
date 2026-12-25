@@ -3,16 +3,16 @@ file big_displays.cppm big_displays.py
 0 125 main()
 file big_displays.impl.cpp big_displays.py
 0 125 main()
-21 25 def main() -> None:
-25 26 ints: list[int] = [0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119,
-330 41 codes: dict[str, int] = {'k0': 0, 'k1': 1, 'k2': 2, 'k3': 3, 'k4': 4, 'k5': 5, 'k6': 6, 'k7':
-475 59 pairs: dict[tuple[int, int], int] = {(0, 1): 0, (1, 1): 1, (2, 1): 2, (3, 1): 3, (4, 1): 4, (5,
-622 80 some: set[int] = {0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126,
-927 95 strs: list[str] = ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 's10', 's11',
-1233 120 print(len(NAMES), NAMES[149], len(ints), sum(ints), codes['k139'], list(codes)[70:73])
-1248 121 print(pairs[(139, 1)], len(pairs), len(some), 13 in some, 311 in some, strs[299], len(strs))
-f 22 1254 25 main
-1257 4 NAMES: dict[int, str] = {0: 'v0', 1: 'v1', 2: 'v2', 3: 'v3', 4: 'v4', 5: 'v5', 6: 'v6', 7: 'v7', 8:
-f 1258 1417 1 <module>
+25 25 def main() -> None:
+29 26 ints: list[int] = [0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119,
+334 41 codes: dict[str, int] = {'k0': 0, 'k1': 1, 'k2': 2, 'k3': 3, 'k4': 4, 'k5': 5, 'k6': 6, 'k7':
+479 59 pairs: dict[tuple[int, int], int] = {(0, 1): 0, (1, 1): 1, (2, 1): 2, (3, 1): 3, (4, 1): 4, (5,
+625 80 some: set[int] = {0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126,
+930 95 strs: list[str] = ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 's10', 's11',
+1236 120 print(len(NAMES), NAMES[149], len(ints), sum(ints), codes['k139'], list(codes)[70:73])
+1250 121 print(pairs[(139, 1)], len(pairs), len(some), 13 in some, 311 in some, strs[299], len(strs))
+f 26 1255 25 main
+1258 4 NAMES: dict[int, str] = {0: 'v0', 1: 'v1', 2: 'v2', 3: 'v3', 4: 'v4', 5: 'v5', 6: 'v6', 7: 'v7', 8:
+f 1259 1417 1 <module>
 1440 25 def main() -> None:
 1445 125 main()

@@ -9,4 +9,4 @@ def pick(d: dict[str, int], k: str) -> int: may raise KeyError, RecursionError; 
 def main() -> None: may raise ValueError, OverflowError, RecursionError, UnicodeEncodeError, RuntimeError, KeyError, IndexError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise ValueError, RecursionError; noalloc
 def $start() -> None: may raise ValueError, RecursionError, OverflowError, UnicodeEncodeError, RuntimeError, KeyError, IndexError, KeyboardInterrupt; may allocate
-cpp-interface 38ea9f18281c92549722429b907b3afd
+cpp-interface 66298cd2e61bee263a92562d7cf4857c

@@ -15,14 +15,18 @@ import snakehead;
 
 namespace snk::placelib {
 
+using py::ValueError;
+
+constexpr const char* snk_file_ = "placelib.py";
+
 // L11: def f(x: int) -> int:
-snakehead::Int f(snakehead::Int x)
+Int f(Int x)
 {
-    SNK_DEF("f", 11, snakehead::Int);
+    SNK_DEF("f", 11, Int);
 
     if (x > 1) {
         // L13: raise ValueError(x)
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(x)), 13);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(x)), 13);
     }
     return x;
 }

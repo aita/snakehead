@@ -16,40 +16,45 @@ export module io_unclosed;
 import snakehead;
 import io;
 
+namespace snk::io_unclosed {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::bytes, py::str;
+
+}  // namespace snk::io_unclosed
+
 export namespace snk::io_unclosed {
 
-inline constexpr const char* snk_file_ = "io_unclosed.py";
-
 // L11: class Log:
-struct Log : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::io::BufferedWriter> file{};
+struct Log : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::io::BufferedWriter> file{};
 
     // L12: def __init__(self, path: str) -> None:
-    void init_(snakehead::str path);
+    void init_(str path);
 
     // L15: def add(self, line: bytes) -> None:
-    SNK_SMALL void add(snakehead::bytes line);
+    SNK_SMALL void add(bytes line);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::str path{};
+inline str path{};
 inline ::snk::io::BufferedWriter* kept{};
 
 // L19: def many(n: int) -> int:
 // More files than a process may have open, each dropped: closed as the program goes on.
-snakehead::Int many(snakehead::Int n);
+Int many(Int n);
 
 // L28: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, path);
-    snakehead::trace(snk_h_tracer, kept);
+    py::trace(tracer, path);
+    py::trace(tracer, kept);
 }
 
 // io_unclosed.py's top, which the initialisation runs.

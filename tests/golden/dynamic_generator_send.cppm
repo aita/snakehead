@@ -14,35 +14,40 @@ export module dynamic_generator_send;
 
 import snakehead;
 
-export namespace snk::dynamic_generator_send {
+namespace snk::dynamic_generator_send {
 
-inline constexpr const char* snk_file_ = "dynamic_generator_send.py";
+namespace py = snakehead;
+using py::Any, py::Generator;
+
+}  // namespace snk::dynamic_generator_send
+
+export namespace snk::dynamic_generator_send {
 
 // L6: def echo():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct echo final : snakehead::Generator<snakehead::Any, snakehead::Any, snakehead::Any> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct echo final : Generator<Any, Any, Any> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Any x;
-    snakehead::Any y;
-    snakehead::Any tmp_1;
-    snakehead::Any tmp_2;
+    Any x;
+    Any y;
+    Any tmp_1;
+    Any tmp_2;
 
     echo();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: def main():

@@ -17,9 +17,13 @@ export module std_struct_layouts;
 import snakehead;
 import struct_;
 
-export namespace snk::std_struct_layouts {
+namespace snk::std_struct_layouts {
 
-inline constexpr const char* snk_file_ = "std_struct_layouts.py";
+namespace py = snakehead;
+
+}  // namespace snk::std_struct_layouts
+
+export namespace snk::std_struct_layouts {
 
 inline ::snk::struct_::Struct* S0{};
 inline ::snk::struct_::Struct* S1{};
@@ -119,32 +123,32 @@ void t22();
 void t23();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, S0);
-    snakehead::trace(snk_h_tracer, S1);
-    snakehead::trace(snk_h_tracer, S2);
-    snakehead::trace(snk_h_tracer, S3);
-    snakehead::trace(snk_h_tracer, S4);
-    snakehead::trace(snk_h_tracer, S5);
-    snakehead::trace(snk_h_tracer, S6);
-    snakehead::trace(snk_h_tracer, S7);
-    snakehead::trace(snk_h_tracer, S8);
-    snakehead::trace(snk_h_tracer, S9);
-    snakehead::trace(snk_h_tracer, S10);
-    snakehead::trace(snk_h_tracer, S11);
-    snakehead::trace(snk_h_tracer, S12);
-    snakehead::trace(snk_h_tracer, S13);
-    snakehead::trace(snk_h_tracer, S14);
-    snakehead::trace(snk_h_tracer, S15);
-    snakehead::trace(snk_h_tracer, S16);
-    snakehead::trace(snk_h_tracer, S17);
-    snakehead::trace(snk_h_tracer, S18);
-    snakehead::trace(snk_h_tracer, S19);
-    snakehead::trace(snk_h_tracer, S20);
-    snakehead::trace(snk_h_tracer, S21);
-    snakehead::trace(snk_h_tracer, S22);
-    snakehead::trace(snk_h_tracer, S23);
+    py::trace(tracer, S0);
+    py::trace(tracer, S1);
+    py::trace(tracer, S2);
+    py::trace(tracer, S3);
+    py::trace(tracer, S4);
+    py::trace(tracer, S5);
+    py::trace(tracer, S6);
+    py::trace(tracer, S7);
+    py::trace(tracer, S8);
+    py::trace(tracer, S9);
+    py::trace(tracer, S10);
+    py::trace(tracer, S11);
+    py::trace(tracer, S12);
+    py::trace(tracer, S13);
+    py::trace(tracer, S14);
+    py::trace(tracer, S15);
+    py::trace(tracer, S16);
+    py::trace(tracer, S17);
+    py::trace(tracer, S18);
+    py::trace(tracer, S19);
+    py::trace(tracer, S20);
+    py::trace(tracer, S21);
+    py::trace(tracer, S22);
+    py::trace(tracer, S23);
 }
 
 // std_struct_layouts.py's top, which the initialisation runs.

@@ -12,65 +12,69 @@ export module next_default_order;
 
 import snakehead;
 
+namespace snk::next_default_order {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::list, py::str;
+
+}  // namespace snk::next_default_order
+
 export namespace snk::next_default_order {
 
-inline constexpr const char* snk_file_ = "next_default_order.py";
-
-inline snakehead::list<snakehead::str> LOG = snakehead::list<snakehead::str>::of_object(nullptr);
+inline list<str> LOG = list<str>::of_object(nullptr);
 
 // L8: def gen(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct gen final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int n;
-    snakehead::Int i;
-    snakehead::Int i_from_1;
-    snakehead::Int i_to_1;
-    snakehead::RangeLoop<true> i_range_1;
-    snakehead::str value_1;
+    Int n;
+    Int i;
+    Int i_from_1;
+    Int i_to_1;
+    py::RangeLoop<true> i_range_1;
+    str value_1;
 
-    explicit gen(snakehead::Int n);
+    explicit gen(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: def d(n: int) -> int:
-SNK_SMALL snakehead::Int d(snakehead::Int n);
+SNK_SMALL Int d(Int n);
 
 // L19: def bad() -> int:
-snakehead::Int bad();
+Int bad();
 
 // L31: lambda x:
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int x);
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L24: def mx(xs: list[int], fs: list[float], ss: list[str]) -> None:
-void mx(snakehead::list<snakehead::Int> xs, snakehead::list<double> fs,
-        snakehead::list<snakehead::str> ss);
+void mx(list<Int> xs, list<double> fs, list<str> ss);
 
 // L39: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, LOG);
+    py::trace(tracer, LOG);
 }
 
 // next_default_order.py's top, which the initialisation runs.

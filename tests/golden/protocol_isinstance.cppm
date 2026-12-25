@@ -14,186 +14,191 @@ export module protocol_isinstance;
 
 import snakehead;
 
+namespace snk::protocol_isinstance {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str, py::tuple_of;
+
+}  // namespace snk::protocol_isinstance
+
 export namespace snk::protocol_isinstance {
 
 inline constexpr const char* snk_file_ = "protocol_isinstance.py";
 
 // L7: class HasArea(Protocol):
-struct HasArea : snakehead::Object {
+struct HasArea : Object {
 
     // L8: def area(self) -> int:
-    virtual snakehead::Int area() = 0;
+    virtual Int area() = 0;
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to HasArea, stored as a HasArea (type erasure): its functions call the object's
 template <class T>
 struct HasArea_of final : HasArea {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit HasArea_of(T obj);
 
-    snakehead::Int area() override;
+    Int area() override;
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> HasArea_of<T>::HasArea_of(T obj) : obj(obj) {}
 
-template <class T> snakehead::Int HasArea_of<T>::area()
+template <class T> Int HasArea_of<T>::area()
 {
     return obj->area();
 }
 
-template <class T> void HasArea_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void HasArea_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType HasArea_of<T>::gc_type{sizeof(HasArea_of<T>),
-        &snakehead::trace_object<HasArea_of<T>>, nullptr, false, 0, &HasArea_of<T>::descriptor};
-template <class T> const snakehead::Descriptor HasArea_of<T>::descriptor{"HasArea", nullptr,
-        &HasArea_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<HasArea_of<T>>};
+template <class T> const py::GcType HasArea_of<T>::gc_type{sizeof(HasArea_of<T>),
+        &py::trace_object<HasArea_of<T>>, nullptr, false, 0, &HasArea_of<T>::descriptor};
+template <class T> const py::Descriptor HasArea_of<T>::descriptor{"HasArea", nullptr,
+        &HasArea_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<HasArea_of<T>>};
 
 // what HasArea asks of a class (the checker has checked the types)
 template <class T>
 concept HasArea_protocol = requires(T x) { x->area(); };
 
 // L11: class Named(Protocol):
-struct Named : snakehead::Object {
-    snakehead::str& name;
+struct Named : Object {
+    str& name;
 
     // (the attributes: references to the object's own fields)
-    explicit Named(snakehead::str& name);
+    explicit Named(str& name);
 
     // L14: def area(self) -> int:
-    virtual snakehead::Int area() = 0;
+    virtual Int area() = 0;
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
 template <class T>
 struct Named_of final : Named {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit Named_of(T obj);
 
-    snakehead::Int area() override;
+    Int area() override;
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> Named_of<T>::Named_of(T obj) : Named(obj->name), obj(obj) {}
 
-template <class T> snakehead::Int Named_of<T>::area()
+template <class T> Int Named_of<T>::area()
 {
     return obj->area();
 }
 
-template <class T> void Named_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Named_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType Named_of<T>::gc_type{sizeof(Named_of<T>),
-        &snakehead::trace_object<Named_of<T>>, nullptr, false, 0, &Named_of<T>::descriptor};
-template <class T> const snakehead::Descriptor Named_of<T>::descriptor{"Named", nullptr,
-        &Named_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Named_of<T>>};
+template <class T> const py::GcType Named_of<T>::gc_type{sizeof(Named_of<T>),
+        &py::trace_object<Named_of<T>>, nullptr, false, 0, &Named_of<T>::descriptor};
+template <class T> const py::Descriptor Named_of<T>::descriptor{"Named", nullptr,
+        &Named_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Named_of<T>>};
 
 // what Named asks of a class (the checker has checked the types)
 template <class T>
 concept Named_protocol = requires(T x) { x->area(); x->name; };
 
 // L17: class Square:
-struct Square : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int side{};
-    snakehead::str name{};
+struct Square : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int side{};
+    str name{};
 
     // L18: def __init__(self, side: int) -> None:
-    SNK_SMALL void init_(snakehead::Int side);
+    SNK_SMALL void init_(Int side);
 
     // L22: def area(self) -> int:
-    virtual snakehead::Int area();
+    virtual Int area();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: class Tile(Square):
 struct Tile : Square {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L27: def area(self) -> int:
-    SNK_SMALL snakehead::Int area() override;
+    SNK_SMALL Int area() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L31: class Dot:
-struct Dot : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Dot : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
 
     // L32: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L35: def area(self) -> int:
-    SNK_SMALL snakehead::Int area();
+    SNK_SMALL Int area();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L39: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<HasArea> item{};
-    snakehead::member<HasArea> spare{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<HasArea> item{};
+    py::member<HasArea> spare{};
 
     // L40: def __init__(self, item: HasArea, spare: HasArea | None) -> None:
     SNK_SMALL void init_(HasArea* item, HasArea* spare);
 
     // L44: def kind(self) -> str:
-    SNK_SMALL snakehead::str kind();
+    SNK_SMALL str kind();
 
     // L51: def spare_side(self) -> int:
-    SNK_SMALL snakehead::Int spare_side();
+    SNK_SMALL Int spare_side();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L58: def side(s: HasArea) -> int:
-SNK_SMALL snakehead::Int side(HasArea* s);
+SNK_SMALL Int side(HasArea* s);
 
 // L64: def many(*items: HasArea) -> list[int]:
-snakehead::list<snakehead::Int> many(snakehead::tuple_of<HasArea*> items);
+list<Int> many(tuple_of<HasArea*> items);
 
 // L68: def pattern(s: HasArea) -> str:
-SNK_SMALL snakehead::str pattern(HasArea* s);
+SNK_SMALL str pattern(HasArea* s);
 
 // L78: def again(s: Named) -> int:
-template <Named_protocol Named_s> snakehead::Int again(Named_s s)
+template <Named_protocol Named_s> Int again(Named_s s)
 {
-    SNK_DEF("again", 78, snakehead::Int);
+    SNK_DEF("again", 78, Int);
 
     // L80: return side(s)
-    snakehead::Int side_1 = ::snk::protocol_isinstance::side(
-            snakehead::make<HasArea_of<Named_s>>(s));  SNK_CHECK(80);
+    Int side_1 = protocol_isinstance::side(py::make<HasArea_of<Named_s>>(s));  SNK_CHECK(80);
     return side_1;
 }
 
@@ -201,7 +206,7 @@ template <Named_protocol Named_s> snakehead::Int again(Named_s s)
 SNK_SMALL bool same(HasArea* a, Square* b);
 
 // L87: def both(s: HasArea) -> str:
-SNK_SMALL snakehead::str both(HasArea* s);
+SNK_SMALL str both(HasArea* s);
 
 // L96: def main() -> None:
 void main();

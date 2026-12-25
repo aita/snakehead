@@ -26,15 +26,22 @@ export module _gzip;
 
 import snakehead;
 
+namespace snk::_gzip {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::OSError, py::Object, py::Optional, py::bytes;
+
+}  // namespace snk::_gzip
+
 export namespace snk::_gzip {
 
 // L28: class BadGzipFile(OSError):
 // Exception raised in some cases for invalid gzip files.
-struct BadGzipFile : snakehead::OSError {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct BadGzipFile : OSError {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L74: def compress(data: bytes, compresslevel: int = 9, *, mtime: float | None = 0.0) -> bytes:
@@ -43,9 +50,8 @@ struct BadGzipFile : snakehead::OSError {
 // compresslevel sets the compression level in range of 0-9.
 // mtime can be used to set the modification time.
 // The modification time is set to 0 by default, for reproducibility.
-snakehead::bytes compress(snakehead::bytes data, snakehead::Int compresslevel = 9,
-        std::variant<double, std::monostate> mtime =
-        std::variant<double, std::monostate>{std::in_place_index<0>, 0.0});
+bytes compress(bytes data, Int compresslevel = 9,
+        Optional<double> mtime = Optional<double>{py::some, 0.0});
 
 // ../../stdlib/_gzip.py's top, which the initialisation runs.
 void snk_h_top();
@@ -55,13 +61,11 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class BadGzipFile for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_BadGzipFile_{&BadGzipFile::descriptor, nullptr, 0,
-        nullptr, 0, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::make<BadGzipFile>())); }, "BadGzipFile", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<BadGzipFile>};
-inline const bool snk_dyn_BadGzipFile_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_BadGzipFile_);
+inline const py::dyn::ClassTable snk_dyn_BadGzipFile_{&BadGzipFile::descriptor, nullptr, 0, nullptr,
+        0, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<BadGzipFile>())); }, "BadGzipFile", 0,
+        nullptr, 0, &py::dyn::clone_object<BadGzipFile>};
+inline const bool snk_dyn_BadGzipFile_registered_ = py::dyn::register_class(&snk_dyn_BadGzipFile_);
 
 }  // namespace snk::_gzip

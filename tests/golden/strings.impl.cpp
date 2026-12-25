@@ -18,27 +18,31 @@ import snakehead;
 
 namespace snk::strings {
 
+using py::dict, py::list;
+
+constexpr const char* snk_file_ = "strings.py";
+
 // (the __init__ @dataclass generates)
-void Named::init_(snakehead::str name, snakehead::Int size)
+void Named::init_(str name, Int size)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    this->size = snakehead::stored<snakehead::Int>(this, size);
+    this->name = py::stored<str>(this, name);
+    this->size = py::stored<Int>(this, size);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Named::repr_() const
+str Named::repr_() const
 {
-    return snakehead::format("Named(name=", snakehead::repr(name), ", size=", size, ")");
+    return py::format("Named(name=", py::repr(name), ", size=", size, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Named::str_()
+str Named::str_()
 {
     return repr_();
 }
 
 // (object.__format__: str(self), for an empty spec)
-snakehead::str Named::format_(snakehead::str)
+str Named::format_(str)
 {
     return str_();
 }
@@ -49,105 +53,91 @@ void main()
     SNK_DEF("main", 12, void);
 
     std::uint64_t acc_room = 0;
-            SNK_ROOTS((snakehead::stack<Named>) named_obj, (snakehead::str) s,
-                    (snakehead::Int) snk_u, (snakehead::str) item_1, (snakehead::str) item_2,
-                    (snakehead::list<snakehead::str>) parts, (snakehead::str) snk_u_1,
-                    (snakehead::str) snk_u_2, (snakehead::str) snk_u_3, (snakehead::Int) tmp_2,
-                    (snakehead::str) tmp_3, (snakehead::str) tmp_4, (snakehead::str) _format_1,
-                    (snakehead::str) t, (snakehead::str) acc,
-                    (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) part,
-                    (snakehead::str) r_1, (snakehead::dict<snakehead::str, snakehead::str>) tags,
-                    (snakehead::str) snk_u_4, (snakehead::str) tmp_5, (snakehead::str) snk_u_5,
-                    (snakehead::str) snk_u_6, (snakehead::str) tmp_6,
-                    (snakehead::list<snakehead::str>) tmp_7);
-    snakehead::stack<Named> named_obj;  SNK_KEEP(named_obj);
-    snakehead::str s = "héllo, world";  SNK_KEEP(s);
+            SNK_ROOTS((py::stack<Named>) named_obj, (str) s, (Int) snk_u, (str) item_1,
+                    (str) item_2, (list<str>) parts, (str) snk_u_1, (str) snk_u_2, (str) snk_u_3,
+                    (Int) tmp_2, (str) tmp_3, (str) tmp_4, (str) _format_1, (str) t, (str) acc,
+                    (py::shadow::ErasedWide) held, (str) part, (str) r_1, (dict<str, str>) tags,
+                    (str) snk_u_4, (str) tmp_5, (str) snk_u_5, (str) snk_u_6, (str) tmp_6,
+                    (list<str>) tmp_7);
+    py::stack<Named> named_obj;  SNK_KEEP(named_obj);
+    str s = "héllo, world";  SNK_KEEP(s);
     // L14: print(len(s), s[0], s[1], s[-1], s[0:5], s[7:], s[:-6], s[100:])
-    snakehead::Int snk_u = snakehead::len(s);  SNK_KEEP(snk_u);
-    snakehead::str item_1{};
+    Int snk_u = py::len(s);  SNK_KEEP(snk_u);
+    str item_1{};
     SNK_REQUIRE(s.item(0, item_1), 14);  SNK_KEEP(item_1);
-    snakehead::str item_2{};
+    str item_2{};
     SNK_REQUIRE(s.item(1, item_2), 14);  SNK_KEEP(item_2);
-    snakehead::print(snk_u, item_1, item_2, s[-1], s.slice(0, 5), s.slice(7, snakehead::len(s)),
-            s.slice(0, -6), s.slice(100, snakehead::len(s)));
+    py::print(snk_u, item_1, item_2, s[-1], s.slice(0, 5), s.slice(7, py::len(s)), s.slice(0, -6),
+            s.slice(100, py::len(s)));
             SNK_KEEP(item_1, item_2, snk_u); SNK_DROP(item_1, item_2); SNK_CHECK_GC(14);
-    snakehead::print(s == "héllo, world", s < "z", "a" + snakehead::str("b") * 3,
-            2 * snakehead::str("xy"), s.contains("world"), !s.contains("x"));  SNK_CHECK_GC(15);
-    snakehead::print(s.startswith("hé"), s.endswith("ld"), s.find("o"), s.find("zz"),
-            s.count("l"));  SNK_CHECK_GC(16);
-    snakehead::print(s.replace("l", "L"), snakehead::str("  pad  ").strip(),
-            snakehead::str("--x--").strip("-"), snakehead::str(" a ").lstrip(),
-            snakehead::str(" a ").rstrip());  SNK_CHECK_GC(17);
-    snakehead::list<snakehead::str> parts = snakehead::str("a,b,,c").split(",");
-            SNK_KEEP(parts); SNK_CHECK_GC(18);
-    snakehead::print(parts, snakehead::str("a b  c").split(), snakehead::str("-").join(parts),
-            snakehead::len(parts));  SNK_KEEP(parts); SNK_DROP(parts); SNK_CHECK_GC(19);
+    py::print(s == "héllo, world", s < "z", "a" + str("b") * 3, 2 * str("xy"), s.contains("world"),
+            !s.contains("x"));  SNK_CHECK_GC(15);
+    py::print(s.startswith("hé"), s.endswith("ld"), s.find("o"), s.find("zz"), s.count("l"));
+            SNK_CHECK_GC(16);
+    py::print(s.replace("l", "L"), str("  pad  ").strip(), str("--x--").strip("-"),
+            str(" a ").lstrip(), str(" a ").rstrip());  SNK_CHECK_GC(17);
+    list<str> parts = str("a,b,,c").split(",");  SNK_KEEP(parts); SNK_CHECK_GC(18);
+    py::print(parts, str("a b  c").split(), str("-").join(parts), py::len(parts));
+            SNK_KEEP(parts); SNK_DROP(parts); SNK_CHECK_GC(19);
     // L20: print(str(42), str(2.5), str(True), float("1.25") * 2.0, ord("A"), chr(66),
     //         repr("it's"))
-    snakehead::str snk_u_1 = snakehead::to_str(snakehead::Int(42));  SNK_KEEP(snk_u_1); SNK_GC();
-    snakehead::str snk_u_2 = snakehead::to_str(2.5);  SNK_KEEP(snk_u_2); SNK_GC();
-    snakehead::str snk_u_3 = snakehead::to_str(true);  SNK_KEEP(snk_u_3); SNK_GC();
-    double tmp_1 = snakehead::parse_float("1.25");  SNK_CHECK_GC(20);
-    snakehead::Int tmp_2 = snakehead::ord("A");  SNK_KEEP(tmp_2); SNK_CHECK(20);
-    snakehead::str tmp_3 = snakehead::chr(66);  SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
-    snakehead::print(snk_u_1, snk_u_2, snk_u_3, tmp_1 * 2.0, tmp_2, tmp_3, snakehead::repr("it's"));
+    str snk_u_1 = py::to_str(Int(42));  SNK_KEEP(snk_u_1); SNK_GC();
+    str snk_u_2 = py::to_str(2.5);  SNK_KEEP(snk_u_2); SNK_GC();
+    str snk_u_3 = py::to_str(true);  SNK_KEEP(snk_u_3); SNK_GC();
+    double tmp_1 = py::parse_float("1.25");  SNK_CHECK_GC(20);
+    Int tmp_2 = py::ord("A");  SNK_KEEP(tmp_2); SNK_CHECK(20);
+    str tmp_3 = py::chr(66);  SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
+    py::print(snk_u_1, snk_u_2, snk_u_3, tmp_1 * 2.0, tmp_2, tmp_3, py::repr("it's"));
             SNK_KEEP(snk_u_1, snk_u_2, snk_u_3, tmp_2, tmp_3);
             SNK_DROP(snk_u_1, snk_u_2, snk_u_3, tmp_3); SNK_CHECK_GC(20);
     // L21: print(f"{s!r} {s!s} {Named('box', 3)}")
-    snakehead::str tmp_4 = snakehead::repr(s);  SNK_KEEP(tmp_4, s); SNK_GC();
-    snakehead::str _format_1 = snakehead::init_rooted(named_obj.make(), "box", 3)->format_("");
+    str tmp_4 = py::repr(s);  SNK_KEEP(tmp_4, s); SNK_GC();
+    str _format_1 = py::init_rooted(named_obj.make(), "box", 3)->format_("");
             SNK_KEEP(_format_1); SNK_CHECK_GC(21);
-    snakehead::print(snakehead::format(tmp_4, " ", s, " ", _format_1));
+    py::print(py::format(tmp_4, " ", s, " ", _format_1));
             SNK_KEEP(_format_1, s, tmp_4); SNK_DROP(_format_1, s, tmp_4); SNK_CHECK_GC(21);
-    snakehead::str t = "";  SNK_KEEP(t);
-    if (snakehead::len(t) == 0) {
-        snakehead::print("empty");  SNK_GC();
+    str t = "";  SNK_KEEP(t);
+    if (py::len(t) == 0) {
+        py::print("empty");  SNK_GC();
     }
             SNK_DROP(t);
     acc_room = 0;
-    snakehead::str acc = "";  SNK_KEEP(acc);
+    str acc = "";  SNK_KEEP(acc);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{"a", "b", "c"};  SNK_KEEP(snk_held_1);
-        for (snakehead::str part : snk_held_1) {  SNK_KEEP(part); SNK_GC_POLL(26);
-            acc = snakehead::own::append(acc, acc_room, part);  SNK_KEEP(acc, acc, part);
+        auto&& held = list<str>{"a", "b", "c"};  SNK_KEEP(held);
+        for (str part : held) {  SNK_KEEP(part); SNK_GC_POLL(26);
+            acc = py::own::append(acc, acc_room, part);  SNK_KEEP(acc, acc, part);
         }
     }
     acc_room = 0;
-    snakehead::str r_1 = acc * 2;  SNK_KEEP(r_1); SNK_CHECK_GC(28);
+    str r_1 = acc * 2;  SNK_KEEP(r_1); SNK_CHECK_GC(28);
     acc = r_1;  SNK_KEEP(acc); SNK_DROP(r_1);
-    snakehead::dict<snakehead::str, snakehead::str> tags =
-            snakehead::dict<snakehead::str, snakehead::str>{{"k", "x"}};  SNK_KEEP(tags);
-    SNK_REQUIRE(tags.update("k", snakehead::aug_add{}, "y"), 30);  SNK_GC();
-    snakehead::print(snakehead::own::share(acc, acc_room), tags);
+    dict<str, str> tags = dict<str, str>{{"k", "x"}};  SNK_KEEP(tags);
+    SNK_REQUIRE(tags.update("k", py::aug_add{}, "y"), 30);  SNK_GC();
+    py::print(py::own::share(acc, acc_room), tags);
             SNK_KEEP(tags); SNK_DROP(acc, tags); SNK_CHECK_GC(31);
     // L32: print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k":
     //         [1.5]}), repr((1, "b")))
-    snakehead::str snk_u_4 = snakehead::format("<", nullptr, ">");  SNK_KEEP(snk_u_4); SNK_GC();
-    snakehead::str tmp_5 = snakehead::str(repr_text(snakehead::list<snakehead::Int>{1, 2}));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(32);
-    snakehead::str snk_u_5 = snakehead::str(repr_text(snakehead::list<snakehead::str>{"a"}));
-            SNK_KEEP(snk_u_5); SNK_GC();
-    snakehead::str snk_u_6 = snakehead::str(
-            repr_text(snakehead::dict<snakehead::str, snakehead::list<double>>{
-            {"k", snakehead::list<double>{1.5}}}));  SNK_KEEP(snk_u_6); SNK_GC();
-    snakehead::str tmp_6 = snakehead::str(
-            snakehead::repr_text(std::pair<snakehead::Int, snakehead::str>{1, "b"}));
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(32);
-    snakehead::print(nullptr, "None", "None", snk_u_4, tmp_5, snk_u_5, snk_u_6, tmp_6);
+    str snk_u_4 = py::format("<", nullptr, ">");  SNK_KEEP(snk_u_4); SNK_GC();
+    str tmp_5 = str(repr_text(list<Int>{1, 2}));  SNK_KEEP(tmp_5); SNK_CHECK_GC(32);
+    str snk_u_5 = str(repr_text(list<str>{"a"}));  SNK_KEEP(snk_u_5); SNK_GC();
+    str snk_u_6 = str(repr_text(dict<str, list<double>>{{"k", list<double>{1.5}}}));
+            SNK_KEEP(snk_u_6); SNK_GC();
+    str tmp_6 = str(py::repr_text(std::pair<Int, str>{1, "b"}));  SNK_KEEP(tmp_6); SNK_CHECK_GC(32);
+    py::print(nullptr, "None", "None", snk_u_4, tmp_5, snk_u_5, snk_u_6, tmp_6);
             SNK_KEEP(snk_u_4, snk_u_5, snk_u_6, tmp_5, tmp_6);
             SNK_DROP(snk_u_4, snk_u_5, snk_u_6, tmp_5, tmp_6); SNK_CHECK_GC(32);
     // L33: print("x".split(""))
-    snakehead::list<snakehead::str> tmp_7 = snakehead::str("x").split("");
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(33);
-    snakehead::print(tmp_7);  SNK_KEEP(tmp_7); SNK_DROP(tmp_7); SNK_CHECK_GC(33);
+    list<str> tmp_7 = str("x").split("");  SNK_KEEP(tmp_7); SNK_CHECK_GC(33);
+    py::print(tmp_7);  SNK_KEEP(tmp_7); SNK_DROP(tmp_7); SNK_CHECK_GC(33);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Named::trace_fields(snakehead::Tracer& t) const
+void Named::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->size);
+    py::trace(t, this->name);
+    py::trace(t, this->size);
 }
 
 SNK_CLASS_TABLES(Named, "Named", "__main__");

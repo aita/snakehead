@@ -20,61 +20,58 @@ import threading;
 
 namespace snk::threads_zstd {
 
+using py::Any, py::Optional, py::dict, py::fn, py::str;
+
+constexpr const char* snk_file_ = "threads_zstd.py";
+
 // L12: def work(i: int, dictionary: zstd.ZstdDict, shared: zstd.ZstdCompressor, frames:
 //         list[bytes]) -> None:
-void work(snakehead::Int i, ::snk::_zstd::ZstdDict* dictionary,
-        ::snk::_zstd::ZstdCompressor* shared, snakehead::list<snakehead::bytes> frames)
+void work(Int i, ::snk::_zstd::ZstdDict* dictionary, ::snk::_zstd::ZstdCompressor* shared,
+        list<bytes> frames)
 {
     SNK_DEF("work", 12, void);
 
     bool good = true;
-            SNK_ROOTS(i, dictionary, shared, frames, (snakehead::bytes) item_1,
-                    (snakehead::bytes) packed, (snakehead::bytes) frame,
-                    (snakehead::shadow::ErasedWide) snk_held_7);
+            SNK_ROOTS(i, dictionary, shared, frames, (bytes) item_1, (bytes) packed, (bytes) frame,
+                    (py::shadow::ErasedWide) held);
     for (std::int64_t turn = 0; turn < 12; ) {  SNK_GC_POLL(14);
-        const std::int64_t turn_end_1 = snakehead::range_block_end(turn, 12, 1);
+        const std::int64_t turn_end_1 = py::range_block_end(turn, 12, 1);
         for (; turn < turn_end_1; turn++) {  SNK_GC();
             // L15: packed = zstd.compress(DATA[i], 1 + turn % 4,
             //         zstd_dict=dictionary.as_digested_dict)
-            snakehead::bytes item_1{};
-            SNK_REQUIRE(snakehead::load_global(::snk::threads_zstd::DATA).item(i, item_1), 15);
-                    SNK_KEEP(item_1);
-            snakehead::bytes packed = ::snk::_zstd::compress(item_1,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                    1 + snakehead::mod64(turn, 4)},
-                    std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-                    std::in_place_index<1>}, snakehead::box(dictionary->as_digested_dict()));
+            bytes item_1{};
+            SNK_REQUIRE(py::load_global(threads_zstd::DATA).item(i, item_1), 15);  SNK_KEEP(item_1);
+            bytes packed = ::snk::_zstd::compress(item_1,
+                    Optional<Int>{py::some, 1 + py::mod64(turn, 4)},
+                    Optional<dict<Int, Int>>{py::nothing}, py::box(dictionary->as_digested_dict()));
                     SNK_KEEP(packed); SNK_DROP(item_1); SNK_CHECK(15);
             // L16: good = good and zstd.decompress(packed, dictionary) == DATA[i]
             bool and_1 = good;
             if (and_1) {
-                snakehead::bytes decompress_1 =
-                        ::snk::_zstd::decompress(packed, snakehead::box(dictionary),
-                        std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                        std::monostate>{std::in_place_index<1>});
+                bytes decompress_1 = ::snk::_zstd::decompress(packed, py::box(dictionary),
+                        Optional<dict<Int, Int>>{py::nothing});
                         SNK_KEEP(dictionary); SNK_CHECK(16);
-                snakehead::bytes item_2{};
-                SNK_REQUIRE(snakehead::load_global(::snk::threads_zstd::DATA).item(i, item_2), 16);
+                bytes item_2{};
+                SNK_REQUIRE(py::load_global(threads_zstd::DATA).item(i, item_2), 16);
                 and_1 = decompress_1 == item_2;
             }
                     SNK_DROP(packed);
             good = and_1;
             // L17: frame = shared.compress(DATA[i], zstd.ZstdCompressor.FLUSH_FRAME)
-            snakehead::bytes item_3{};
-            SNK_REQUIRE(snakehead::load_global(::snk::threads_zstd::DATA).item(i, item_3), 17);
-            snakehead::bytes frame = shared->compress(item_3,
-                    ::snk::_zstd::ZstdCompressor::FLUSH_FRAME);  SNK_KEEP(frame); SNK_CHECK(17);
+            bytes item_3{};
+            SNK_REQUIRE(py::load_global(threads_zstd::DATA).item(i, item_3), 17);
+            bytes frame = shared->compress(item_3, ::snk::_zstd::ZstdCompressor::FLUSH_FRAME);
+                    SNK_KEEP(frame); SNK_CHECK(17);
             {
-                auto snk_held_7 = snakehead::load_global(::snk::threads_zstd::lock);
-                        SNK_KEEP(snk_held_7);
-                SNK_WITH(snk_held_7, 18, bool) {
+                auto held = py::load_global(threads_zstd::lock);  SNK_KEEP(held);
+                SNK_WITH(held, 18, bool) {
                     frames.append(frame);
                 } SNK_END_WITH
             }
                     SNK_DROP(frame); SNK_PASS();
         }
     }
-    SNK_REQUIRE(snakehead::load_global(::snk::threads_zstd::found).put(i, good), 20);
+    SNK_REQUIRE(py::load_global(threads_zstd::found).put(i, good), 20);
 }
 
 // L23: def main() -> None:
@@ -82,48 +79,38 @@ void main()
 {
     SNK_DEF("main", 23, void);
     SNK_ROOTS((::snk::_zstd::ZstdDict*) dictionary, (::snk::_zstd::ZstdCompressor*) shared,
-            (snakehead::list<snakehead::bytes>) frames,
-            (snakehead::list<::snk::threading::Thread*>) snk_h_comp_27_14,
-            (snakehead::fn<void()>) _call4_1, (snakehead::list<::snk::threading::Thread*>) threads,
-            (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-            (::snk::threading::Thread*) t_item_2,
-            (snakehead::list<snakehead::bytes>) snk_h_comp_32_12,
-            (snakehead::bytes) snk_h_v_frame_32_12, (snakehead::list<snakehead::bytes>) whole,
-            (snakehead::Int) snk_u, (snakehead::list<snakehead::Int>) snk_h_comp_33_29,
-            (snakehead::shadow::ErasedWide) snk_held_8, (snakehead::bytes) snk_h_v_data_33_29);
+            (list<bytes>) frames, (list<::snk::threading::Thread*>) comp, (fn<void()>) _call4_1,
+            (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
+            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
+            (list<bytes>) comp_2, (bytes) frame, (list<bytes>) whole, (Int) snk_u,
+            (list<Int>) comp_3, (py::shadow::ErasedWide) held, (bytes) data);
 
     ::snk::_zstd::ZstdDict* dictionary =
-            snakehead::init_rooted(snakehead::make<::snk::_zstd::ZstdDict>(),
-            snakehead::bytes_literal<"shared words and more shared words, number">(), true);
+            py::init_rooted(py::make<::snk::_zstd::ZstdDict>(),
+            py::bytes_literal<"shared words and more shared words, number">(), true);
             SNK_KEEP(dictionary); SNK_CHECK_GC(24);
     ::snk::_zstd::ZstdCompressor* shared =
-            snakehead::init_rooted(snakehead::make<::snk::_zstd::ZstdCompressor>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3},
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, snakehead::Any());  SNK_KEEP(shared); SNK_CHECK_GC(25);
-    snakehead::list<snakehead::bytes> frames;  SNK_KEEP(frames);
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_27_14;  SNK_KEEP(snk_h_comp_27_14);
-    for (std::int64_t snk_h_v_i_27_14 = 0; snk_h_v_i_27_14 < 4; ) {  SNK_GC_POLL(27);
-        const std::int64_t snk_h_v_i_27_14_end_1 =
-                snakehead::range_block_end(snk_h_v_i_27_14, 4, 1);
-        for (; snk_h_v_i_27_14 < snk_h_v_i_27_14_end_1; snk_h_v_i_27_14++) {  SNK_GC();
+            py::init_rooted(py::make<::snk::_zstd::ZstdCompressor>(), Optional<Int>{py::some, 3},
+            Optional<dict<Int, Int>>{py::nothing}, Any());  SNK_KEEP(shared); SNK_CHECK_GC(25);
+    list<bytes> frames;  SNK_KEEP(frames);
+    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(27);
+        const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L27: [threading.Thread(target=work, args=(i, dictionary, shared, frames)) for i in
             //         range(4)]
-            snakehead::fn<void()> _call4_1 =
-                    ::snk::threading::_call4<snakehead::Int, ::snk::_zstd::ZstdDict*,
+            fn<void()> _call4_1 =
+                    ::snk::threading::_call4<Int, ::snk::_zstd::ZstdDict*,
                     ::snk::_zstd::ZstdCompressor*,
-                    snakehead::list<snakehead::bytes>>(::snk::threads_zstd::work,
-                    snakehead::small(snk_h_v_i_27_14), dictionary, shared, frames);
+                    list<bytes>>(threads_zstd::work, py::small(i), dictionary, shared, frames);
                     SNK_KEEP(_call4_1);
             ::snk::threading::Thread* thread_1 =
-                    snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call4_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "work");
-                    SNK_DROP(_call4_1); SNK_CHECK(27);
-            snk_h_comp_27_14.append(thread_1);
+                    py::init_rooted(py::make<::snk::threading::Thread>(), _call4_1,
+                    Optional<str>{py::nothing}, "work");  SNK_DROP(_call4_1); SNK_CHECK(27);
+            comp.append(thread_1);
         }
     }
-    snakehead::list<::snk::threading::Thread*> threads = snk_h_comp_27_14;
-            SNK_KEEP(threads); SNK_DROP(snk_h_comp_27_14);
+    list<::snk::threading::Thread*> threads = comp;  SNK_KEEP(threads); SNK_DROP(comp);
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : threads) {  SNK_KEEP(t_item_1); SNK_GC();
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(28);
@@ -131,89 +118,79 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(30);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(31);
+        t->join(Optional<double>{py::nothing});  SNK_CHECK(31);
     }
-    snakehead::list<snakehead::bytes> snk_h_comp_32_12;  SNK_KEEP(snk_h_comp_32_12);
-    for (snakehead::bytes snk_h_v_frame_32_12 : frames) {
-                SNK_KEEP(snk_h_v_frame_32_12); SNK_GC_POLL(32);
+    list<bytes> comp_2;  SNK_KEEP(comp_2);
+    for (bytes frame : frames) {  SNK_KEEP(frame); SNK_GC_POLL(32);
         // L32: [zstd.decompress(frame) for frame in frames]
-        snakehead::bytes decompress_1 =
-                ::snk::_zstd::decompress(snk_h_v_frame_32_12, snakehead::Any(),
-                std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-                std::in_place_index<1>});  SNK_CHECK(32);
-        snk_h_comp_32_12.append(decompress_1);
+        bytes decompress_1 = ::snk::_zstd::decompress(frame, Any(),
+                Optional<dict<Int, Int>>{py::nothing});  SNK_CHECK(32);
+        comp_2.append(decompress_1);
     }
             SNK_DROP(frames);
-    snakehead::list<snakehead::bytes> whole = snk_h_comp_32_12;
-            SNK_KEEP(whole); SNK_DROP(snk_h_comp_32_12);
+    list<bytes> whole = comp_2;  SNK_KEEP(whole); SNK_DROP(comp_2);
     // L33: print(found, len(whole), [whole.count(data) for data in DATA])
-    snakehead::Int snk_u = snakehead::len(whole);  SNK_KEEP(snk_u);
-    snakehead::list<snakehead::Int> snk_h_comp_33_29;  SNK_KEEP(snk_h_comp_33_29);
-    const bool snk_h_comp_33_29_own_1 = snk_h_comp_33_29.unshared();
+    Int snk_u = py::len(whole);  SNK_KEEP(snk_u);
+    list<Int> comp_3;  SNK_KEEP(comp_3);
+    const bool comp_own_1 = comp_3.unshared();
     {
-        auto snk_held_8 = snakehead::load_global(::snk::threads_zstd::DATA);  SNK_KEEP(snk_held_8);
-        for (snakehead::bytes snk_h_v_data_33_29 : snk_held_8) {
-                    SNK_KEEP(snk_h_v_data_33_29); SNK_GC_POLL(33);
-            snk_h_comp_33_29.append(whole.count(snk_h_v_data_33_29),
-                    snakehead::Asked{snk_h_comp_33_29_own_1});  SNK_KEEP(snk_h_v_data_33_29);
+        auto held = py::load_global(threads_zstd::DATA);  SNK_KEEP(held);
+        for (bytes data : held) {  SNK_KEEP(data); SNK_GC_POLL(33);
+            comp_3.append(whole.count(data), py::Asked{comp_own_1});  SNK_KEEP(data);
         }
     }
             SNK_DROP(whole);
-    snakehead::print(snakehead::load_global(::snk::threads_zstd::found), snk_u, snk_h_comp_33_29);
-            SNK_KEEP(snk_h_comp_33_29, snk_u); SNK_DROP(snk_h_comp_33_29); SNK_CHECK_GC(33);
+    py::print(py::load_global(threads_zstd::found), snk_u, comp_3);
+            SNK_KEEP(comp_3, snk_u); SNK_DROP(comp_3); SNK_CHECK_GC(33);
 }
 
 // threads_zstd.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::list<snakehead::bytes>) snk_h_comp_7_7, (snakehead::bytes) tmp_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((list<bytes>) comp, (bytes) tmp_1);
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
     ::snk::compression::zstd::snk_h_init();
 
-    snakehead::list<snakehead::bytes> snk_h_comp_7_7;  SNK_KEEP(snk_h_comp_7_7);
+    list<bytes> comp;  SNK_KEEP(comp);
 
-    const bool snk_h_comp_7_7_own_1 = snk_h_comp_7_7.unshared();
-    for (std::int64_t snk_h_v_i_7_7 = 0; snk_h_v_i_7_7 < 4; snk_h_v_i_7_7++) {  SNK_GC();
+    const bool comp_own_1 = comp.unshared();
+    for (std::int64_t i = 0; i < 4; i++) {  SNK_GC();
 
         // L7: [f"shared words and more shared words, number {i}; ".encode() * 40 for i in range(4)]
-        snakehead::bytes tmp_1 = snakehead::encode_utf8(
-                snakehead::format("shared words and more shared words, number ", snk_h_v_i_7_7,
-                "; "));  SNK_KEEP(tmp_1); SNK_CHECK(7);
-        snakehead::bytes value_1 = tmp_1 * 40;  SNK_DROP(tmp_1); SNK_CHECK(7);
-        snk_h_comp_7_7.append(value_1, snakehead::Asked{snk_h_comp_7_7_own_1});
+        bytes tmp_1 =
+                py::encode_utf8(py::format("shared words and more shared words, number ", i, "; "));
+                SNK_KEEP(tmp_1); SNK_CHECK(7);
+        bytes value_1 = tmp_1 * 40;  SNK_DROP(tmp_1); SNK_CHECK(7);
+        comp.append(value_1, py::Asked{comp_own_1});
     }
 
-    snakehead::store_global(::snk::threads_zstd::DATA,
-            snakehead::stored_global<snakehead::list<snakehead::bytes>>(snk_h_comp_7_7));
-            SNK_DROP(snk_h_comp_7_7);
-    snakehead::store_global(::snk::threads_zstd::found,
-            snakehead::stored_global<snakehead::list<bool>>(snakehead::list<bool>{false} * 4));
+    py::store_global(threads_zstd::DATA, py::stored_global<list<bytes>>(comp));  SNK_DROP(comp);
+    py::store_global(threads_zstd::found, py::stored_global<list<bool>>(list<bool>{false} * 4));
             SNK_GC();
-    snakehead::store_global(::snk::threads_zstd::lock,
-            snakehead::stored_global<::snk::threading::Lock*>(
-            snakehead::init(snakehead::make<::snk::threading::Lock>())));
+    py::store_global(threads_zstd::lock,
+            py::stored_global<::snk::threading::Lock*>(
+            py::init(py::make<::snk::threading::Lock>())));
 
-    ::snk::threads_zstd::main();  SNK_CHECK(36);
+    threads_zstd::main();  SNK_CHECK(36);
 }
 
 // The module's initialisation (threads_zstd.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L3: import threading from compression import zstd DATA = [f"shared words and more shared words,
@@ -222,7 +199,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_zstd::snk_h_init();  SNK_CHECK(3);
+    threads_zstd::snk_h_init();  SNK_CHECK(3);
 }
 
 }  // namespace snk::threads_zstd

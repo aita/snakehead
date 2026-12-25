@@ -24,59 +24,58 @@ import snakehead_files;
 
 namespace snk::glob {
 
-snakehead::list<snakehead::str> _glob_in(snakehead::str dirname, snakehead::str basename,
-        bool recursive, bool dironly, bool include_hidden);
-snakehead::list<snakehead::str> _names(snakehead::str dirname, bool dironly);
-void _below(snakehead::list<snakehead::str> found, snakehead::str dirname, snakehead::str prefix,
-        bool dironly, bool include_hidden);
-snakehead::str _join(snakehead::str dirname, snakehead::str basename);
+namespace py = snakehead;
+using py::Generator, py::Optional, py::list, py::str;
+
+list<str> _glob_in(str dirname, str basename, bool recursive, bool dironly, bool include_hidden);
+list<str> _names(str dirname, bool dironly);
+void _below(list<str> found, str dirname, str prefix, bool dironly, bool include_hidden);
+str _join(str dirname, str basename);
 
 // L82: def _iglob(pathname: str, root_dir: str, recursive: bool, dironly: bool, include_hidden:
 //         bool) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _iglob final
-        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _iglob final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::str pathname;
-    snakehead::str root_dir;
+    str pathname;
+    str root_dir;
     bool recursive;
     bool dironly;
     bool include_hidden;
-    snakehead::str dirname;
-    snakehead::str basename;
-    snakehead::str name;
-    snakehead::str found;
-    std::pair<snakehead::str, snakehead::str> values_1;
+    str dirname;
+    str basename;
+    str name;
+    str found;
+    std::pair<str, str> values_1;
     bool isdir_1;
     bool lexists_1;
-    snakehead::list<snakehead::str> _glob_in_1;
-    snakehead::list<snakehead::str> name_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::str>> name_it_1;
-    snakehead::list<snakehead::str> _glob_in_3;
-    snakehead::list<snakehead::str> name_seq_3;
-    snakehead::iterator_of<snakehead::list<snakehead::str>> name_it_3;
-    ::snk::glob::_iglob* _iglob_1 = nullptr;
-    snakehead::list<snakehead::str> _glob_in_2;
-    snakehead::list<snakehead::str> name_seq_2;
-    snakehead::iterator_of<snakehead::list<snakehead::str>> name_it_2;
+    list<str> _glob_in_1;
+    list<str> name_seq_1;
+    py::iterator_of<list<str>> name_it_1;
+    list<str> _glob_in_3;
+    list<str> name_seq_3;
+    py::iterator_of<list<str>> name_it_3;
+    glob::_iglob* _iglob_1 = nullptr;
+    list<str> _glob_in_2;
+    list<str> name_seq_2;
+    py::iterator_of<list<str>> name_it_2;
 
-    _iglob(snakehead::str pathname, snakehead::str root_dir, bool recursive, bool dironly,
-            bool include_hidden);
+    _iglob(str pathname, str root_dir, bool recursive, bool dironly, bool include_hidden);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::glob
@@ -107,39 +106,37 @@ export namespace snk::glob {
 // If `recursive` is true, the pattern '**' will match any files and
 // zero or more directories and subdirectories.
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct iglob final
-        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct iglob final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::str pathname;
-    std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> root_dir;
+    str pathname;
+    std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> root_dir;
     bool recursive;
     bool include_hidden;
-    snakehead::str root;
+    str root;
     bool skip;
     bool first;
-    snakehead::str found;
-    ::snk::glob::_iglob* _iglob_1 = nullptr;
+    str found;
+    glob::_iglob* _iglob_1 = nullptr;
 
-    iglob(snakehead::str pathname,
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str,
-            std::monostate> root_dir =
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+    iglob(str pathname,
+            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> root_dir =
+            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>}, bool recursive = false, bool include_hidden = false);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L21: def glob(pathname: str, *, root_dir: StrPath | None = None, recursive: bool = False,
@@ -165,9 +162,9 @@ struct iglob final
 //
 // If `recursive` is true, the pattern '**' will match any files and
 // zero or more directories and subdirectories.
-snakehead::list<snakehead::str> glob(snakehead::str pathname,
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> root_dir =
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+list<str> glob(str pathname,
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> root_dir =
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
         std::in_place_index<2>}, bool recursive = false, bool include_hidden = false);
 
 }  // namespace snk::glob
@@ -177,21 +174,19 @@ namespace snk::glob {
 // L108: def _glob_in(dirname: str, basename: str, recursive: bool, dironly: bool, include_hidden:
 //         bool) -> list[str]:
 // The names, or for ** the paths, under a literal directory that match basename.
-snakehead::list<snakehead::str> _glob_in(snakehead::str dirname, snakehead::str basename,
-        bool recursive, bool dironly, bool include_hidden);
+list<str> _glob_in(str dirname, str basename, bool recursive, bool dironly, bool include_hidden);
 
 // L127: def _names(dirname: str, dironly: bool) -> list[str]:
 // The names in a directory, or its directories' alone.
-snakehead::list<snakehead::str> _names(snakehead::str dirname, bool dironly);
+list<str> _names(str dirname, bool dironly);
 
 // L135: def _below(found: list[str], dirname: str, prefix: str, dironly: bool, include_hidden:
 //         bool) -> None:
 // Appends the paths under a directory, relative to the one the search began at.
-void _below(snakehead::list<snakehead::str> found, snakehead::str dirname, snakehead::str prefix,
-        bool dironly, bool include_hidden);
+void _below(list<str> found, str dirname, str prefix, bool dironly, bool include_hidden);
 
 // L144: def _join(dirname: str, basename: str) -> str:
-SNK_SMALL snakehead::str _join(snakehead::str dirname, snakehead::str basename);
+SNK_SMALL str _join(str dirname, str basename);
 
 }  // namespace snk::glob
 
@@ -199,7 +194,7 @@ export namespace snk::glob {
 
 // L153: def escape(pathname: str) -> str:
 // Escape all special characters.
-snakehead::str escape(snakehead::str pathname);
+str escape(str pathname);
 
 // L162: def translate(pat: str, *, recursive: bool = False, include_hidden: bool = False, seps: str
 //         | None = None) -> str:
@@ -214,9 +209,8 @@ snakehead::str escape(snakehead::str pathname);
 // If a str of separator characters is given to `seps`, they will be
 // used to split the pattern into segments and match path separators.  If
 // not given, os.path.sep and os.path.altsep (where available) are used.
-snakehead::str translate(snakehead::str pat, bool recursive = false, bool include_hidden = false,
-        std::variant<snakehead::str, std::monostate> seps =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+str translate(str pat, bool recursive = false, bool include_hidden = false,
+        Optional<str> seps = Optional<str>{py::nothing});
 
 // ../../stdlib/glob.py's top, which the initialisation runs.
 void snk_h_top();

@@ -1,25 +1,25 @@
 snakehead-sourcemap 1
 file bigint_exception_args.cppm bigint_exception_args.py
 file bigint_exception_args.impl.cpp bigint_exception_args.py
-19 3 def f(n: int) -> int:
-23 4 if n > 5:
-25 5 raise ValueError(n, 2**100)
-32 6 return n
-f 20 33 3 f
-36 7 try:
-44 8 f(2**70)
-l 44 49
-51 10 print(e)
-54 11 print(repr(e))
-l 50 56
-57 12 xs = [2**80, -2**90]
+23 3 def f(n: int) -> int:
+27 4 if n > 5:
+29 5 raise ValueError(n, 2**100)
+36 6 return n
+f 24 37 3 f
+40 7 try:
+47 8 f(2**70)
+l 47 52
+54 10 print(e)
+57 11 print(repr(e))
+l 53 59
+60 12 xs = [2**80, -2**90]
 68 13 print(xs, (2**80, 1), {2**80: 1})
-80 14 d = {2**80: 1}
-88 15 try:
-90 16 d[2**81]
-l 89 96
-98 18 print(e)
-l 97 100
-102 19 print(f"{2**80} {2**80!r} {2**80:x} {-2**80:,}")
-f 37 126 1 <module>
+79 14 d = {2**80: 1}
+85 15 try:
+87 16 d[2**81]
+l 86 93
+95 18 print(e)
+l 94 97
+99 19 print(f"{2**80} {2**80!r} {2**80:x} {-2**80:,}")
+f 41 126 1 <module>
 130 7 try:

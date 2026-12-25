@@ -14,141 +14,145 @@ export module dynamic_cpp_classes;
 
 import snakehead;
 
+namespace snk::dynamic_cpp_classes {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::dynamic_cpp_classes
+
 export namespace snk::dynamic_cpp_classes {
 
-inline constexpr const char* snk_file_ = "dynamic_cpp_classes.py";
-
 // L8: class Money:
-struct Money : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any cents{};
-    snakehead::str cur{};
-    snakehead::Any dyn_attrs_{};
+struct Money : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any cents{};
+    str cur{};
+    Any dyn_attrs_{};
 
     // L11: def __init__(self, cents, cur="EUR"):
-    SNK_SMALL void init_(snakehead::Any cents, snakehead::str cur = "EUR");
+    SNK_SMALL void init_(Any cents, str cur = "EUR");
 
     // L15: def __add__(self, other):
-    SNK_SMALL Money* operator+(snakehead::Any other);
+    SNK_SMALL Money* operator+(Any other);
 
     // L20: def __radd__(self, other):
-    SNK_SMALL Money* snk_u_ZuZuradd_Zu(snakehead::Any other);
+    SNK_SMALL Money* snk_u_ZuZuradd_Zu(Any other);
 
     // L23: def __sub__(self, other):
-    SNK_SMALL Money* operator-(snakehead::Any other);
+    SNK_SMALL Money* operator-(Any other);
 
     // L26: def __neg__(self):
     SNK_SMALL Money* snk_u_ZuZuneg_Zu();
 
     // L29: def __eq__(self, other):
-    SNK_SMALL bool eq_(snakehead::Any other);
+    SNK_SMALL bool eq_(Any other);
 
     // L32: def __lt__(self, other):
-    SNK_SMALL bool snk_u_ZuZult_Zu(snakehead::Any other);
+    SNK_SMALL bool snk_u_ZuZult_Zu(Any other);
 
     // L35: def __hash__(self):
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     // L38: def __repr__(self):
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
     // L41: def __str__(self):
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
     // L44: def scaled(self, k, *, rounding="down"):
-    Money* scaled(snakehead::Any k, snakehead::Any rounding =
-            snakehead::box(snakehead::str("down")));
+    Money* scaled(Any k, Any rounding = py::box(str("down")));
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Money* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Money* a, Money* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Money* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Money* a, Money* b) { return py::py_eq(a, b); }
 
 // L49: class Bag:
-struct Bag : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Any> items{};
-    snakehead::Any dyn_attrs_{};
+struct Bag : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Any> items{};
+    Any dyn_attrs_{};
 
     // L50: def __init__(self):
     SNK_SMALL void init_();
 
     // L53: def add(self, x, times=1):
-    Bag* add(snakehead::str x, snakehead::Int times = 1);
+    Bag* add(str x, Int times = 1);
 
     // L59: def __len__(self):
-    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
     // L62: def __contains__(self, x):
-    SNK_SMALL bool snk_u_ZuZucontains_Zu(snakehead::Any x);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(Any x);
 
     // L65: def __getitem__(self, i):
-    SNK_SMALL snakehead::Any snk_u_ZuZugetitem_Zu(snakehead::Any i);
+    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any i);
 
     // L68: def __setitem__(self, i, v):
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(snakehead::Any i, snakehead::Any v);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(Any i, Any v);
 
     // L71: def __delitem__(self, i):
-    SNK_SMALL void snk_u_ZuZudelitem_Zu(snakehead::Any i);
+    SNK_SMALL void snk_u_ZuZudelitem_Zu(Any i);
 
     // L74: def __call__(self, x):
-    SNK_SMALL snakehead::Any snk_u_ZuZucall_Zu(snakehead::Any x);
+    SNK_SMALL Any snk_u_ZuZucall_Zu(Any x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L78: class Empty:
-struct Empty : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any dyn_attrs_{};
+struct Empty : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L79: def __bool__(self):
     SNK_SMALL bool snk_u_ZuZubool_Zu();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L83: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any size{};
-    snakehead::Any dyn_attrs_{};
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any size{};
+    Any dyn_attrs_{};
 
     // L87: def __init__(self, size):
-    SNK_SMALL void init_(snakehead::Int size);
+    SNK_SMALL void init_(Int size);
 
     // L90: def describe(self):
-    snakehead::Any describe();
+    Any describe();
 
     // L93: def area(self):
-    SNK_SMALL snakehead::Int area();
+    SNK_SMALL Int area();
 
     // L96: def __repr__(self):
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L100: class Square(Shape):
 struct Square : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L104: def area(self):
-    SNK_SMALL snakehead::Any area();
+    SNK_SMALL Any area();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Any snk_u_Zudyncls_MoneyZd_rate{};
-inline snakehead::Any snk_u_Zudyncls_ShapeZd_sides{};
-inline snakehead::Any snk_u_Zudyncls_ShapeZd_name{};
-inline snakehead::Any snk_u_Zudyncls_SquareZd_sides{};
-inline snakehead::Any snk_u_Zudyncls_SquareZd_name{};
+inline Any snk_u_Zudyncls_MoneyZd_rate{};
+inline Any snk_u_Zudyncls_ShapeZd_sides{};
+inline Any snk_u_Zudyncls_ShapeZd_name{};
+inline Any snk_u_Zudyncls_SquareZd_sides{};
+inline Any snk_u_Zudyncls_SquareZd_name{};
 
 // L108: def money():
 void money();
@@ -160,13 +164,13 @@ void bags();
 void shapes();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_MoneyZd_rate);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_ShapeZd_sides);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_ShapeZd_name);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_SquareZd_sides);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_SquareZd_name);
+    py::trace(tracer, snk_u_Zudyncls_MoneyZd_rate);
+    py::trace(tracer, snk_u_Zudyncls_ShapeZd_sides);
+    py::trace(tracer, snk_u_Zudyncls_ShapeZd_name);
+    py::trace(tracer, snk_u_Zudyncls_SquareZd_sides);
+    py::trace(tracer, snk_u_Zudyncls_SquareZd_name);
 }
 
 // dynamic_cpp_classes.py's top, which the initialisation runs.
@@ -180,238 +184,201 @@ void snk_h_init();
 void snk_h_start();
 
 // the names of class Money for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Money_fields_[] = {
-    snakehead::dyn::any_field("cents",
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Money*>(o)->cents; }),
-    {"cur",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Money*>(o)->cur); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<Money*>(o)->cur = snakehead::stored<snakehead::str>(o, x); }, true},
+inline const py::dyn::Field snk_dyn_Money_fields_[] = {
+    py::dyn::any_field("cents", [](Object* o) -> Any* { return &static_cast<Money*>(o)->cents; }),
+    {"cur", [](Object* o) -> Any { return py::box(static_cast<Money*>(o)->cur); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Money*>(o)->cur = py::stored<str>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Money_params0_[] =
-        {{"cents", 0, false}, {"cur", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Money_params1_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Money_params2_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Money_params3_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Money_params5_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Money_params6_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Money_params10_[] =
-        {{"k", 0, false}, {"rounding", 2, true}};
-inline const snakehead::dyn::Method snk_dyn_Money_methods_[] = {
+inline const py::dyn::Param snk_dyn_Money_params0_[] = {{"cents", 0, false}, {"cur", 0, true}};
+inline const py::dyn::Param snk_dyn_Money_params1_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_Money_params2_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_Money_params3_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_Money_params5_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_Money_params6_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_Money_params10_[] = {{"k", 0, false}, {"rounding", 2, true}};
+inline const py::dyn::Method snk_dyn_Money_methods_[] = {
     {"__init__", snk_dyn_Money_params0_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>("EUR")
-        : snakehead::dyn::to_str(a[1])); if (snakehead::raised()) return snakehead::Any();
-        static_cast<Money*>(o)->init_(a[0], a1_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("EUR")
+        : py::dyn::to_str(a[1])); if (py::raised()) return Any();
+        static_cast<Money*>(o)->init_(a[0], a1_); return Any(); }},
     {"__add__", snk_dyn_Money_params1_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Money*>(o)->operator+(a[0])); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Money*>(o)->operator+(a[0])); }},
     {"__radd__", snk_dyn_Money_params2_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Money*>(o)->snk_u_ZuZuradd_Zu(a[0])); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Money*>(o)->snk_u_ZuZuradd_Zu(a[0])); }},
     {"__sub__", snk_dyn_Money_params3_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Money*>(o)->operator-(a[0])); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Money*>(o)->operator-(a[0])); }},
     {"__neg__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Money*>(o)->snk_u_ZuZuneg_Zu()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Money*>(o)->snk_u_ZuZuneg_Zu()); }},
     {"__eq__", snk_dyn_Money_params5_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Money*>(o)->eq_(a[0])); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Money*>(o)->eq_(a[0])); }},
     {"__lt__", snk_dyn_Money_params6_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Money*>(o)->snk_u_ZuZult_Zu(a[0])); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Money*>(o)->snk_u_ZuZult_Zu(a[0])); }},
     {"__hash__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Money*>(o)->hash_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Money*>(o)->hash_()); }},
     {"__repr__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Money*>(o)->repr_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Money*>(o)->repr_()); }},
     {"__str__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Money*>(o)->str_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Money*>(o)->str_()); }},
     {"scaled", snk_dyn_Money_params10_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<snakehead::Any>(snakehead::box(snakehead::str("down"))) : a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Money*>(o)->scaled(a[0], a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str("down"))) : a[1]);
+        if (py::raised()) return Any(); return py::box(static_cast<Money*>(o)->scaled(a[0], a1_));
+        }},
 };
-inline const snakehead::dyn::Field snk_dyn_Money_attrs_[] = {
-    {"rate",
-        [](snakehead::Object* ) -> snakehead::Any {
-         return ::snk::dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate; },
-        [](snakehead::Object* , const snakehead::Any& v) {
-         ::snk::dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate =
-        snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &::snk::dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate},
+inline const py::dyn::Field snk_dyn_Money_attrs_[] = {
+    {"rate", [](Object* ) -> Any { return dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate; },
+        [](Object* , const Any& v) { dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate},
 };
-inline const snakehead::dyn::Param snk_dyn_Money_init_[] = {{"cents", 0, false}, {"cur", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Money_{&Money::descriptor, snk_dyn_Money_fields_, 2,
+inline const py::dyn::Param snk_dyn_Money_init_[] = {{"cents", 0, false}, {"cur", 0, true}};
+inline const py::dyn::ClassTable snk_dyn_Money_{&Money::descriptor, snk_dyn_Money_fields_, 2,
         snk_dyn_Money_methods_, 11, snk_dyn_Money_attrs_, 1,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Money*>(o)->dyn_attrs_; },
-        snk_dyn_Money_init_, 2,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>("EUR")
-        : snakehead::dyn::to_str(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Money>(), a[0], a1_))); }, "Money.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<Money>};
-inline const bool snk_dyn_Money_registered_ = snakehead::dyn::register_class(&snk_dyn_Money_);
+        [](Object* o) -> Any* { return &static_cast<Money*>(o)->dyn_attrs_; }, snk_dyn_Money_init_,
+        2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("EUR")
+        : py::dyn::to_str(a[1])); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Money>(), a[0], a1_))); },
+        "Money.__init__", 0, nullptr, 0, &py::dyn::clone_object<Money>};
+inline const bool snk_dyn_Money_registered_ = py::dyn::register_class(&snk_dyn_Money_);
 
 // the names of class Bag for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Bag_fields_[] = {
-    {"items",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Bag*>(o)->items); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_list(v); if (snakehead::raised()) return;
-        static_cast<Bag*>(o)->items = snakehead::stored<snakehead::list<snakehead::Any>>(o, x); }},
+inline const py::dyn::Field snk_dyn_Bag_fields_[] = {
+    {"items", [](Object* o) -> Any { return py::box(static_cast<Bag*>(o)->items); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
+        static_cast<Bag*>(o)->items = py::stored<list<Any>>(o, x); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Bag_params1_[] = {{"x", 0, false}, {"times", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Bag_params3_[] = {{"x", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Bag_params4_[] = {{"i", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Bag_params5_[] = {{"i", 0, false}, {"v", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Bag_params6_[] = {{"i", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Bag_params7_[] = {{"x", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Bag_methods_[] = {
+inline const py::dyn::Param snk_dyn_Bag_params1_[] = {{"x", 0, false}, {"times", 0, true}};
+inline const py::dyn::Param snk_dyn_Bag_params3_[] = {{"x", 0, false}};
+inline const py::dyn::Param snk_dyn_Bag_params4_[] = {{"i", 0, false}};
+inline const py::dyn::Param snk_dyn_Bag_params5_[] = {{"i", 0, false}, {"v", 0, false}};
+inline const py::dyn::Param snk_dyn_Bag_params6_[] = {{"i", 0, false}};
+inline const py::dyn::Param snk_dyn_Bag_params7_[] = {{"x", 0, false}};
+inline const py::dyn::Method snk_dyn_Bag_methods_[] = {
     {"__init__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Bag*>(o)->init_(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Bag*>(o)->init_();
+        return Any(); }},
     {"add", snk_dyn_Bag_params1_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(1)
-        : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Bag*>(o)->add(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(1) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any(); return py::box(static_cast<Bag*>(o)->add(a0_, a1_)); }},
     {"__len__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Bag*>(o)->snk_u_ZuZulen_Zu()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Bag*>(o)->snk_u_ZuZulen_Zu()); }},
     {"__contains__", snk_dyn_Bag_params3_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Bag*>(o)->snk_u_ZuZucontains_Zu(a[0])); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Bag*>(o)->snk_u_ZuZucontains_Zu(a[0])); }},
     {"__getitem__", snk_dyn_Bag_params4_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Bag*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
     {"__setitem__", snk_dyn_Bag_params5_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Bag*>(o)->snk_u_ZuZusetitem_Zu(a[0], a[1]); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Bag*>(o)->snk_u_ZuZusetitem_Zu(a[0], a[1]); return Any(); }},
     {"__delitem__", snk_dyn_Bag_params6_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Bag*>(o)->snk_u_ZuZudelitem_Zu(a[0]); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Bag*>(o)->snk_u_ZuZudelitem_Zu(a[0]); return Any(); }},
     {"__call__", snk_dyn_Bag_params7_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Bag*>(o)->snk_u_ZuZucall_Zu(a[0]); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, snk_dyn_Bag_fields_, 1,
+inline const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, snk_dyn_Bag_fields_, 1,
         snk_dyn_Bag_methods_, 8, nullptr, 0,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Bag*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Bag>()))); }, "Bag.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<Bag>};
-inline const bool snk_dyn_Bag_registered_ = snakehead::dyn::register_class(&snk_dyn_Bag_);
+        [](Object* o) -> Any* { return &static_cast<Bag*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<Bag>()))); }, "Bag.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<Bag>};
+inline const bool snk_dyn_Bag_registered_ = py::dyn::register_class(&snk_dyn_Bag_);
 
 // the names of class Empty for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Method snk_dyn_Empty_methods_[] = {
+inline const py::dyn::Method snk_dyn_Empty_methods_[] = {
     {"__bool__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Empty*>(o)->snk_u_ZuZubool_Zu()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Empty*>(o)->snk_u_ZuZubool_Zu()); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Empty_{&Empty::descriptor, nullptr, 0,
+inline const py::dyn::ClassTable snk_dyn_Empty_{&Empty::descriptor, nullptr, 0,
         snk_dyn_Empty_methods_, 1, nullptr, 0,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Empty*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Empty>())); },
-        "Empty", 0, nullptr, 0, &snakehead::dyn::clone_object<Empty>};
-inline const bool snk_dyn_Empty_registered_ = snakehead::dyn::register_class(&snk_dyn_Empty_);
+        [](Object* o) -> Any* { return &static_cast<Empty*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Empty>())); }, "Empty", 0, nullptr, 0,
+        &py::dyn::clone_object<Empty>};
+inline const bool snk_dyn_Empty_registered_ = py::dyn::register_class(&snk_dyn_Empty_);
 
 // the names of class Shape for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Shape_fields_[] = {
-    snakehead::dyn::any_field("size",
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Shape*>(o)->size; }),
+inline const py::dyn::Field snk_dyn_Shape_fields_[] = {
+    py::dyn::any_field("size", [](Object* o) -> Any* { return &static_cast<Shape*>(o)->size; }),
 };
-inline const snakehead::dyn::Param snk_dyn_Shape_params0_[] = {{"size", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Shape_methods_[] = {
+inline const py::dyn::Param snk_dyn_Shape_params0_[] = {{"size", 0, false}};
+inline const py::dyn::Method snk_dyn_Shape_methods_[] = {
     {"__init__", snk_dyn_Shape_params0_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<Shape*>(o)->init_(a0_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Shape*>(o)->init_(a0_); return Any(); }},
     {"describe", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Shape*>(o)->describe(); }},
     {"area", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Shape*>(o)->area()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Shape*>(o)->area()); }},
     {"__repr__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Shape*>(o)->repr_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Shape*>(o)->repr_()); }},
 };
-inline const snakehead::dyn::Field snk_dyn_Shape_attrs_[] = {
-    {"sides",
-        [](snakehead::Object* ) -> snakehead::Any {
-         return ::snk::dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides; },
-        [](snakehead::Object* , const snakehead::Any& v) {
-         ::snk::dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides =
-        snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &::snk::dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides},
-    {"name",
-        [](snakehead::Object* ) -> snakehead::Any {
-         return ::snk::dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_name; },
-        [](snakehead::Object* , const snakehead::Any& v) {
-         ::snk::dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_name =
-        snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &::snk::dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_name},
+inline const py::dyn::Field snk_dyn_Shape_attrs_[] = {
+    {"sides", [](Object* ) -> Any { return dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides; },
+        [](Object* , const Any& v) { dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides},
+    {"name", [](Object* ) -> Any { return dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_name; },
+        [](Object* , const Any& v) { dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_name =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_name},
 };
-inline const snakehead::dyn::Param snk_dyn_Shape_init_[] = {{"size", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, snk_dyn_Shape_fields_, 1,
+inline const py::dyn::Param snk_dyn_Shape_init_[] = {{"size", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, snk_dyn_Shape_fields_, 1,
         snk_dyn_Shape_methods_, 4, snk_dyn_Shape_attrs_, 2,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Shape*>(o)->dyn_attrs_; },
-        snk_dyn_Shape_init_, 1,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Shape>(), a0_))); }, "Shape.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<Shape>};
-inline const bool snk_dyn_Shape_registered_ = snakehead::dyn::register_class(&snk_dyn_Shape_);
+        [](Object* o) -> Any* { return &static_cast<Shape*>(o)->dyn_attrs_; }, snk_dyn_Shape_init_,
+        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Shape>(), a0_))); },
+        "Shape.__init__", 0, nullptr, 0, &py::dyn::clone_object<Shape>};
+inline const bool snk_dyn_Shape_registered_ = py::dyn::register_class(&snk_dyn_Shape_);
 
 // the names of class Square for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Method snk_dyn_Square_methods_[] = {
+inline const py::dyn::Method snk_dyn_Square_methods_[] = {
     {"area", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Square*>(o)->area(); }},
 };
-inline const snakehead::dyn::Field snk_dyn_Square_attrs_[] = {
-    {"sides",
-        [](snakehead::Object* ) -> snakehead::Any {
-         return ::snk::dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_sides; },
-        [](snakehead::Object* , const snakehead::Any& v) {
-         ::snk::dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_sides =
-        snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &::snk::dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_sides},
-    {"name",
-        [](snakehead::Object* ) -> snakehead::Any {
-         return ::snk::dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_name; },
-        [](snakehead::Object* , const snakehead::Any& v) {
-         ::snk::dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_name =
-        snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &::snk::dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_name},
+inline const py::dyn::Field snk_dyn_Square_attrs_[] = {
+    {"sides", [](Object* ) -> Any { return dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_sides; },
+        [](Object* , const Any& v) { dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_sides =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_sides},
+    {"name", [](Object* ) -> Any { return dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_name; },
+        [](Object* , const Any& v) { dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_name =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_name},
 };
-inline const snakehead::dyn::Param snk_dyn_Square_init_[] = {{"size", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Square_{&Square::descriptor, nullptr, 0,
+inline const py::dyn::Param snk_dyn_Square_init_[] = {{"size", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Square_{&Square::descriptor, nullptr, 0,
         snk_dyn_Square_methods_, 1, snk_dyn_Square_attrs_, 2, nullptr, snk_dyn_Square_init_, 1,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Square>(), a0_))); }, "Shape.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<Square>};
-inline const bool snk_dyn_Square_registered_ = snakehead::dyn::register_class(&snk_dyn_Square_);
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Square>(), a0_))); },
+        "Shape.__init__", 0, nullptr, 0, &py::dyn::clone_object<Square>};
+inline const bool snk_dyn_Square_registered_ = py::dyn::register_class(&snk_dyn_Square_);
 
 }  // namespace snk::dynamic_cpp_classes

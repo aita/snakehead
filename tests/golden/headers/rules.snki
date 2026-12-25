@@ -3,4 +3,4 @@ module rules (rules.py)
 imports registry
 def rule_count() -> int: may allocate
 def $init() -> None: may raise RecursionError; may allocate
-cpp-interface e8735d6b96b2201a97e74b49d3f0ea29
+cpp-interface fa8b011dfe0a8e04ea5fa4763f29a396

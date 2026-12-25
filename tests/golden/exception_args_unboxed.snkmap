@@ -1,28 +1,28 @@
 snakehead-sourcemap 1
 file exception_args_unboxed.cppm exception_args_unboxed.py
-90 9 class Pos:
-102 19 class ParseError(Exception):
-115 25 class KindError(Exception):
+94 9 class Pos:
+106 19 class ParseError(Exception):
+119 25 class KindError(Exception):
 file exception_args_unboxed.impl.cpp exception_args_unboxed.py
-g 27
-33 20 def __init__(self, pos: Pos, expected: list[str]) -> None:
-35 21 self.pos = pos
-36 22 self.expected = expected
-40 26 def __init__(self, kind: Kind, where: tuple[int, int]) -> None:
-44 27 super().__init__(kind.name, where[0])
-46 28 self.kind = kind
-f 41 47 26 __init__
-50 31 def main() -> None:
-56 32 try:
-58 33 raise ParseError(Pos(1, 2), ["a", "b"])
-l 57 60
-61 35 print(e.pos, e.expected)
-l 61 62
-63 36 try:
-65 37 raise KindError(Kind.PARSE, (3, 4))
-l 64 69
-71 39 print(k.kind, k, repr(k), len(k.args))
-l 70 83
-f 51 84 31 main
-87 42 main()
-f 88 92 1 <module>
+g 31
+37 20 def __init__(self, pos: Pos, expected: list[str]) -> None:
+39 21 self.pos = pos
+40 22 self.expected = expected
+44 26 def __init__(self, kind: Kind, where: tuple[int, int]) -> None:
+48 27 super().__init__(kind.name, where[0])
+50 28 self.kind = kind
+f 45 51 26 __init__
+54 31 def main() -> None:
+59 32 try:
+61 33 raise ParseError(Pos(1, 2), ["a", "b"])
+l 60 62
+63 35 print(e.pos, e.expected)
+l 63 64
+65 36 try:
+67 37 raise KindError(Kind.PARSE, (3, 4))
+l 66 70
+72 39 print(k.kind, k, repr(k), len(k.args))
+l 71 79
+f 55 80 31 main
+83 42 main()
+f 84 88 1 <module>

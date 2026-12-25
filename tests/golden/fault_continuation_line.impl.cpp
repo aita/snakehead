@@ -15,23 +15,25 @@ import snakehead;
 
 namespace snk::fault_continuation_line {
 
+constexpr const char* snk_file_ = "fault_continuation_line.py";
+
 // L6: def pick(xs: list[int], i: int) -> int:
-SNK_SMALL snakehead::Int pick(snakehead::list<snakehead::Int> xs, snakehead::Int i)
+SNK_SMALL Int pick(list<Int> xs, Int i)
 {
-    SNK_DEF_LEAF("pick", 6, snakehead::Int);
+    SNK_DEF_LEAF("pick", 6, Int);
 
     // L7: return (xs[0] +
     //             xs[1] +
     //             xs[i])
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(xs.item(0, item_1), 7);
-    snakehead::Int item_2{};
+    Int item_2{};
     SNK_REQUIRE(xs.item(1, item_2), 8);
-    snakehead::Int item_3{};
+    Int item_3{};
     SNK_REQUIRE(xs.item(i, item_3), 9);
-    return snakehead::own::add<1>(item_1 +
+    return py::own::add<1>(item_1 +
             item_2,
-            snakehead::line_arg(item_3));
+            py::line_arg(item_3));
 }
 
 // L12: def main() -> None:
@@ -39,20 +41,19 @@ void main()
 {
     SNK_DEF("main", 12, void);
 
-    snakehead::list<snakehead::Int> xs{1, 2, 3};
+    list<Int> xs{1, 2, 3};
     std::int64_t a = 1;
     std::int64_t b = 2;  SNK_ROOTS(xs);
-    snakehead::print("start",
-            snakehead::line_arg(xs.unchecked(2)),
-            snakehead::line_arg(snakehead::floordiv64(a, b)));  SNK_CHECK_GC(18);
+    py::print("start",
+            py::line_arg(xs.unchecked(2)),
+            py::line_arg(py::floordiv64(a, b)));  SNK_CHECK_GC(18);
     // L19: print(pick(xs,
     //                 2))
-    snakehead::Int pick_1 = ::snk::fault_continuation_line::pick(xs, 2);  SNK_CHECK(19);
-    snakehead::print(pick_1);  SNK_CHECK_GC(19);
+    Int pick_1 = fault_continuation_line::pick(xs, 2);  SNK_CHECK(19);
+    py::print(pick_1);  SNK_CHECK_GC(19);
     // L21: print(pick(xs, 7))
-    snakehead::Int pick_2 = ::snk::fault_continuation_line::pick(xs, 7);
-            SNK_DROP(xs); SNK_CHECK(21);
-    snakehead::print(pick_2);  SNK_CHECK_GC(21);
+    Int pick_2 = fault_continuation_line::pick(xs, 7);  SNK_DROP(xs); SNK_CHECK(21);
+    py::print(pick_2);  SNK_CHECK_GC(21);
 }
 
 }  // namespace snk::fault_continuation_line

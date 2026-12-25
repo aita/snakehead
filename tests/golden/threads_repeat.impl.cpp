@@ -18,28 +18,28 @@ import threading;
 
 namespace snk::threads_repeat {
 
+using py::Optional, py::fn, py::str;
+
+constexpr const char* snk_file_ = "threads_repeat.py";
+
 // L6: def add(start: Event, ba: bytearray, xs: list[int]) -> None:
-void add(::snk::threading::Event* start, snakehead::bytearray ba,
-        snakehead::list<snakehead::Int> xs)
+void add(::snk::threading::Event* start, bytearray ba, list<Int> xs)
 {
     SNK_DEF("add", 6, void);  SNK_ROOTS(start, ba, xs);
 
-    start->wait(std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(start); SNK_CHECK_GC(7);
+    start->wait(Optional<double>{py::nothing});  SNK_DROP(start); SNK_CHECK_GC(7);
     for (std::int64_t i = 0; i < 2000; i++) {  SNK_GC();
-        ba.append(snakehead::small(snakehead::mod64(i, 256)));  SNK_CHECK(9);
-        xs.append(snakehead::small(i));
+        ba.append(py::small(py::mod64(i, 256)));  SNK_CHECK(9);
+        xs.append(py::small(i));
     }
 }
 
 // L13: def repeat(start: Event, ba: bytearray, xs: list[int]) -> None:
-void repeat(::snk::threading::Event* start, snakehead::bytearray ba,
-        snakehead::list<snakehead::Int> xs)
+void repeat(::snk::threading::Event* start, bytearray ba, list<Int> xs)
 {
     SNK_DEF("repeat", 13, void);  SNK_ROOTS(start, ba, xs);
 
-    start->wait(std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(start); SNK_CHECK_GC(14);
+    start->wait(Optional<double>{py::nothing});  SNK_DROP(start); SNK_CHECK_GC(14);
     for (std::int64_t _ = 0; _ < 300; _++) {  SNK_GC();
         ba *= 1;  SNK_KEEP(ba); SNK_CHECK(16);
         xs *= 1;  SNK_KEEP(xs); SNK_CHECK(17);
@@ -50,59 +50,48 @@ void repeat(::snk::threading::Event* start, snakehead::bytearray ba,
 void main()
 {
     SNK_DEF("main", 20, void);
-    SNK_ROOTS((snakehead::bytearray) ba, (snakehead::list<snakehead::Int>) xs,
-            (::snk::threading::Event*) start,
-            (snakehead::list<::snk::threading::Thread*>) snk_h_comp_24_9,
-            (snakehead::fn<void()>) _call3_1, (snakehead::list<::snk::threading::Thread*>) ts,
-            (snakehead::list<::snk::threading::Thread*>) snk_h_comp_25_10,
-            (snakehead::fn<void()>) _call3_2, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-            (snakehead::Int) snk_u, (snakehead::Int) snk_h_sum_of_comp_31_23,
-            (snakehead::Int) snk_h_v_b_31_23);
+    SNK_ROOTS((bytearray) ba, (list<Int>) xs, (::snk::threading::Event*) start,
+            (list<::snk::threading::Thread*>) comp, (fn<void()>) _call3_1,
+            (list<::snk::threading::Thread*>) ts, (list<::snk::threading::Thread*>) comp_2,
+            (fn<void()>) _call3_2, (::snk::threading::Thread*) t,
+            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2, (Int) snk_u,
+            (Int) sum_of_comp, (Int) b);
 
-    snakehead::bytearray ba = snakehead::bytearray();  SNK_KEEP(ba); SNK_GC();
-    snakehead::list<snakehead::Int> xs;  SNK_KEEP(xs);
-    ::snk::threading::Event* start =
-            snakehead::init_rooted(snakehead::make<::snk::threading::Event>());
+    bytearray ba = bytearray();  SNK_KEEP(ba); SNK_GC();
+    list<Int> xs;  SNK_KEEP(xs);
+    ::snk::threading::Event* start = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(start); SNK_GC();
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_24_9;  SNK_KEEP(snk_h_comp_24_9);
-    for (std::int64_t snk_h_v_ZuZu24_9 = 0; snk_h_v_ZuZu24_9 < 2; ) {  SNK_GC_POLL(24);
-        const std::int64_t snk_h_v_ZuZu24_9_end_1 =
-                snakehead::range_block_end(snk_h_v_ZuZu24_9, 2, 1);
-        for (; snk_h_v_ZuZu24_9 < snk_h_v_ZuZu24_9_end_1; snk_h_v_ZuZu24_9++) {  SNK_GC();
+    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    for (std::int64_t ZuZu24_9 = 0; ZuZu24_9 < 2; ) {  SNK_GC_POLL(24);
+        const std::int64_t ZuZu24_9_end_1 = py::range_block_end(ZuZu24_9, 2, 1);
+        for (; ZuZu24_9 < ZuZu24_9_end_1; ZuZu24_9++) {  SNK_GC();
             // L24: [Thread(target=add, args=(start, ba, xs)) for _ in range(2)]
-            snakehead::fn<void()> _call3_1 =
-                    ::snk::threading::_call3<::snk::threading::Event*, snakehead::bytearray,
-                    snakehead::list<snakehead::Int>>(::snk::threads_repeat::add, start, ba, xs);
-                    SNK_KEEP(_call3_1);
+            fn<void()> _call3_1 =
+                    ::snk::threading::_call3<::snk::threading::Event*, bytearray, list<Int>>(
+                    threads_repeat::add, start, ba, xs);  SNK_KEEP(_call3_1);
             ::snk::threading::Thread* thread_1 =
-                    snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call3_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "add");
-                    SNK_DROP(_call3_1); SNK_CHECK(24);
-            snk_h_comp_24_9.append(thread_1);
+                    py::init_rooted(py::make<::snk::threading::Thread>(), _call3_1,
+                    Optional<str>{py::nothing}, "add");  SNK_DROP(_call3_1); SNK_CHECK(24);
+            comp.append(thread_1);
         }
     }
-    snakehead::list<::snk::threading::Thread*> ts = snk_h_comp_24_9;
-            SNK_KEEP(ts); SNK_DROP(snk_h_comp_24_9);
+    list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts); SNK_DROP(comp);
     // L25: ts += [Thread(target=repeat, args=(start, ba, xs)) for _ in range(2)]
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_25_10;  SNK_KEEP(snk_h_comp_25_10);
-    for (std::int64_t snk_h_v_ZuZu25_10 = 0; snk_h_v_ZuZu25_10 < 2; ) {  SNK_GC_POLL(25);
-        const std::int64_t snk_h_v_ZuZu25_10_end_1 =
-                snakehead::range_block_end(snk_h_v_ZuZu25_10, 2, 1);
-        for (; snk_h_v_ZuZu25_10 < snk_h_v_ZuZu25_10_end_1; snk_h_v_ZuZu25_10++) {  SNK_GC();
+    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    for (std::int64_t ZuZu25_10 = 0; ZuZu25_10 < 2; ) {  SNK_GC_POLL(25);
+        const std::int64_t ZuZu25_10_end_1 = py::range_block_end(ZuZu25_10, 2, 1);
+        for (; ZuZu25_10 < ZuZu25_10_end_1; ZuZu25_10++) {  SNK_GC();
             // L25: [Thread(target=repeat, args=(start, ba, xs)) for _ in range(2)]
-            snakehead::fn<void()> _call3_2 =
-                    ::snk::threading::_call3<::snk::threading::Event*, snakehead::bytearray,
-                    snakehead::list<snakehead::Int>>(::snk::threads_repeat::repeat, start, ba, xs);
-                    SNK_KEEP(_call3_2);
+            fn<void()> _call3_2 =
+                    ::snk::threading::_call3<::snk::threading::Event*, bytearray, list<Int>>(
+                    threads_repeat::repeat, start, ba, xs);  SNK_KEEP(_call3_2);
             ::snk::threading::Thread* thread_2 =
-                    snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call3_2,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "repeat");
-                    SNK_DROP(_call3_2); SNK_CHECK(25);
-            snk_h_comp_25_10.append(thread_2);
+                    py::init_rooted(py::make<::snk::threading::Thread>(), _call3_2,
+                    Optional<str>{py::nothing}, "repeat");  SNK_DROP(_call3_2); SNK_CHECK(25);
+            comp_2.append(thread_2);
         }
     }
-    ts += snk_h_comp_25_10;  SNK_KEEP(ts); SNK_DROP(snk_h_comp_25_10); SNK_GC();
+    ts += comp_2;  SNK_KEEP(ts); SNK_DROP(comp_2); SNK_GC();
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(26);
@@ -111,20 +100,18 @@ void main()
     start->set();  SNK_DROP(start); SNK_CHECK(28);
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(29);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(30);
+        t->join(Optional<double>{py::nothing});  SNK_CHECK(30);
     }
             SNK_DROP(t, ts);
     // L31: print(len(ba), sum([b for b in ba]), len(xs), sum(xs))
-    snakehead::Int snk_u = snakehead::len(ba);  SNK_KEEP(snk_u);
-    snakehead::Int snk_h_sum_of_comp_31_23 = 0;  SNK_KEEP(snk_h_sum_of_comp_31_23);
-    for (snakehead::Int snk_h_v_b_31_23 : ba) {  SNK_KEEP(snk_h_v_b_31_23); SNK_POLL(31);
-        snk_h_sum_of_comp_31_23 += snk_h_v_b_31_23;
-                SNK_KEEP(snk_h_sum_of_comp_31_23); SNK_GC_BIG(snk_h_sum_of_comp_31_23);
-                SNK_KEEP(snk_h_sum_of_comp_31_23);
+    Int snk_u = py::len(ba);  SNK_KEEP(snk_u);
+    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    for (Int b : ba) {  SNK_KEEP(b); SNK_POLL(31);
+        sum_of_comp += b;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
     }
             SNK_DROP(ba);
-    snakehead::print(snk_u, snk_h_sum_of_comp_31_23, snakehead::len(xs), snakehead::list_sum(xs));
-            SNK_KEEP(snk_h_sum_of_comp_31_23, snk_u, xs); SNK_DROP(xs); SNK_CHECK_GC(31);
+    py::print(snk_u, sum_of_comp, py::len(xs), py::list_sum(xs));
+            SNK_KEEP(sum_of_comp, snk_u, xs); SNK_DROP(xs); SNK_CHECK_GC(31);
 }
 
 // threads_repeat.py's top, which the initialisation runs.
@@ -139,12 +126,12 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L20: def main() -> None:
@@ -152,8 +139,8 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_repeat::snk_h_init();  SNK_CHECK(20);
-    ::snk::threads_repeat::main();  SNK_CHECK(35);
+    threads_repeat::snk_h_init();  SNK_CHECK(20);
+    threads_repeat::main();  SNK_CHECK(35);
 }
 
 }  // namespace snk::threads_repeat

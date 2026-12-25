@@ -4,4 +4,4 @@ imports ipaddress
 def flags(a: IPv4Address | IPv6Address) -> None: may raise ValueError, NotImplementedError, ipaddress.AddressValueError, RecursionError; may allocate
 def $init() -> None: may raise NameError, NotImplementedError, ipaddress.AddressValueError, ValueError, RecursionError, OverflowError, MemoryError, TypeError, KeyboardInterrupt, IndexError, UnicodeEncodeError, KeyError; may allocate
 def $start() -> None: may raise NameError, NotImplementedError, ipaddress.AddressValueError, ValueError, RecursionError, OverflowError, MemoryError, TypeError, KeyboardInterrupt, IndexError, UnicodeEncodeError, KeyError; may allocate
-cpp-interface 1abd4ee29a3a3f71fc066a3dfd445f53
+cpp-interface 917400e0fb1cec6f2d630c0b334e1ac7

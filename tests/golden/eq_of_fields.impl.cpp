@@ -16,53 +16,57 @@ import snakehead;
 
 namespace snk::eq_of_fields {
 
+using py::dict, py::none;
+
+constexpr const char* snk_file_ = "eq_of_fields.py";
+
 // (the __init__ @dataclass generates)
-void Node::init_(snakehead::Int v, Node* next)
+void Node::init_(Int v, Node* next)
 {
-    this->v = snakehead::stored<snakehead::Int>(this, v);
+    this->v = py::stored<Int>(this, v);
     this->next = next;
 }
 
 // (the __eq__ @dataclass generates)
-bool Node::eq_(const Node* snk_h_other) const
+bool Node::eq_(const Node* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || v == snk_h_other->v && snakehead::py_eq(next, snk_h_other->next);
+    return this == other || v == other->v && py::py_eq(next, other->next);
 }
 
 // (the __init__ @dataclass generates)
-void P::init_(snakehead::Int x)
+void P::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // (the __eq__ @dataclass generates)
-bool P::eq_(const P* snk_h_other) const
+bool P::eq_(const P* other) const
 {
-    return this == snk_h_other || type == snk_h_other->type && x == snk_h_other->x;
+    return this == other || type == other->type && x == other->x;
 }
 
 // (the __init__ @dataclass generates)
-void Q::init_(snakehead::Int x, snakehead::Int y)
+void Q::init_(Int x, Int y)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
-    this->y = snakehead::stored<snakehead::Int>(this, y);
+    this->x = py::stored<Int>(this, x);
+    this->y = py::stored<Int>(this, y);
 }
 
 // (the __eq__ @dataclass generates)
-bool Q::eq_(const P* snk_h_other_) const
+bool Q::eq_(const P* other_) const
 {
-    const Q* snk_h_other = static_cast<const Q*>(snk_h_other_);
+    const Q* snk_h_other = static_cast<const Q*>(other_);
     return this == snk_h_other || type == snk_h_other->type &&
             (x == snk_h_other->x && y == snk_h_other->y);
 }
 
 // L23: def __init__(self, k: int, o: "Own | None" = None) -> None:
-SNK_SMALL void Own::init_(snakehead::Int k, Own* o)
+SNK_SMALL void Own::init_(Int k, Own* o)
 {
-    this->k = snakehead::stored<snakehead::Int>(this, k);
+    this->k = py::stored<Int>(this, k);
     this->o = o;
 }
 
@@ -71,8 +75,8 @@ bool Own::eq_(Own* other)
 {
     SNK_DEF("__eq__", 27, bool);
 
-    snakehead::print("eq", k);  SNK_CHECK(28);
-    return other->k == k;
+    py::print("eq", this->k);  SNK_CHECK(28);
+    return other->k == this->k;
 }
 
 // L33: def __eq__(self, other: object) -> bool:
@@ -80,7 +84,7 @@ SNK_SMALL bool Sub::eq_(Own* other)
 {
     SNK_DEF("__eq__", 33, bool);
 
-    snakehead::print("sub", k);  SNK_CHECK(34);
+    py::print("sub", this->k);  SNK_CHECK(34);
     // L35: return super().__eq__(other)
     bool _eq_1 = Own::eq_(other);  SNK_CHECK(35);
     return _eq_1;
@@ -91,38 +95,38 @@ void L::init_()
 {
     SNK_DEF("__init__", 39, void);
 
-    head = nullptr;  SNK_ROOTS(this);
-    p = snakehead::init_rooted(snakehead::make<P>(), 1);  SNK_GC();
-    q = snakehead::init_rooted(snakehead::make<Q>(), 1, 0);  SNK_GC();
-    qq = snakehead::init_rooted(snakehead::make<Q>(), 1, 2);  SNK_GC();
-    op = snakehead::init_rooted(snakehead::make<P>(), 1);  SNK_GC();
-    items = snakehead::stored<snakehead::list<Node*>>(this,
-            snakehead::list<Node*>{snakehead::init_rooted(snakehead::make<Node>(), 1, nullptr),
-            snakehead::init_rooted(snakehead::make<Node>(), 2, nullptr)});  SNK_GC();
-    own = snakehead::init(snakehead::make<Sub>(), 1, nullptr);
-    sub = snakehead::init(snakehead::make<Sub>(), 1, nullptr);
+    this->head = nullptr;  SNK_ROOTS(this);
+    this->p = py::init_rooted(py::make<P>(), 1);  SNK_GC();
+    this->q = py::init_rooted(py::make<Q>(), 1, 0);  SNK_GC();
+    this->qq = py::init_rooted(py::make<Q>(), 1, 2);  SNK_GC();
+    this->op = py::init_rooted(py::make<P>(), 1);  SNK_GC();
+    this->items = py::stored<list<Node*>>(this,
+            list<Node*>{py::init_rooted(py::make<Node>(), 1, nullptr),
+            py::init_rooted(py::make<Node>(), 2, nullptr)});  SNK_GC();
+    this->own = py::init(py::make<Sub>(), 1, nullptr);
+    this->sub = py::init(py::make<Sub>(), 1, nullptr);
 }
 
 // L49: def has(self, n: Node) -> str:
-snakehead::str L::has(Node* n)
+str L::has(Node* n)
 {
-    SNK_DEF("has", 49, snakehead::str);  SNK_ROOTS(this, n);
+    SNK_DEF("has", 49, str);  SNK_ROOTS(this, n);
 
     // L50: return f"{n == self.head} {self.head != n} {n != self.head} {self.head == None} {None ==
     //         self.head} {self.head == self.head} {n in self.items} {n not in self.items} {n in
     //         [self.head]}"
-    bool eq_1 = snakehead::py_eq(n, head);  SNK_KEEP(n); SNK_CHECK_GC(50);
-    bool value_1 = !snakehead::py_eq(head, n);  SNK_KEEP(n); SNK_CHECK_GC(50);
-    bool ne_1 = !snakehead::py_eq(n, head);  SNK_KEEP(n); SNK_CHECK_GC(50);
-    bool value_2 = head == nullptr;  SNK_CHECK(50);
-    bool tmp_1 = head == nullptr;
-    bool value_3 = snakehead::py_eq(head, head);  SNK_CHECK_GC(50);
-    bool tmp_2 = snakehead::py_contains(items, n);  SNK_KEEP(n); SNK_CHECK_GC(50);
-    bool tmp_3 = snakehead::py_contains(items, n);  SNK_KEEP(n); SNK_CHECK_GC(50);
-    bool tmp_4 = snakehead::py_contains(snakehead::list<Node*>{head}, n);
+    bool eq_1 = py::py_eq(n, this->head);  SNK_KEEP(n); SNK_CHECK_GC(50);
+    bool value_1 = !py::py_eq(this->head, n);  SNK_KEEP(n); SNK_CHECK_GC(50);
+    bool ne_1 = !py::py_eq(n, this->head);  SNK_KEEP(n); SNK_CHECK_GC(50);
+    bool value_2 = this->head == none;  SNK_CHECK(50);
+    bool tmp_1 = this->head == none;
+    bool value_3 = py::py_eq(this->head, this->head);  SNK_CHECK_GC(50);
+    bool tmp_2 = py::py_contains(this->items, n);  SNK_KEEP(n); SNK_CHECK_GC(50);
+    bool tmp_3 = py::py_contains(this->items, n);  SNK_KEEP(n); SNK_CHECK_GC(50);
+    bool tmp_4 = py::py_contains(list<Node*>{this->head}, n);
             SNK_KEEP(n); SNK_DROP(n); SNK_CHECK_GC(50);
-    return snakehead::format(eq_1, " ", value_1, " ", ne_1, " ", value_2, " ", tmp_1, " ", value_3,
-            " ", tmp_2, " ", !tmp_3, " ", tmp_4);
+    return py::format(eq_1, " ", value_1, " ", ne_1, " ", value_2, " ", tmp_1, " ", value_3, " ",
+            tmp_2, " ", !tmp_3, " ", tmp_4);
 }
 
 // L53: def go(l: L, b: P, ob: P | None) -> None:
@@ -130,137 +134,120 @@ void go(L* l, P* b, P* ob)
 {
     SNK_DEF("go", 53, void);
 
-    snakehead::stack<Own> own_obj;
-    snakehead::print(
+    py::stack<Own> own_obj;
+    py::print(
             l->p->eq_(b),
             l->p->eq_(l->p), b->eq_(
-            snakehead::line_arg(l->p)), !snakehead::py_eq(
-            snakehead::line_arg(l->p), ob), snakehead::py_eq(ob,
-            snakehead::line_arg(l->p)), snakehead::py_eq(
-            snakehead::line_arg(l->op), b), snakehead::py_eq(b,
-            snakehead::line_arg(l->op)), snakehead::py_eq(
-            snakehead::line_arg(l->op), ob), snakehead::py_eq(
-            snakehead::line_arg(l->op), l->p), snakehead::py_eq(
-            snakehead::line_arg(l->p), l->op));
-    snakehead::print(l->q->eq_(l->p), l->p->eq_(l->q), l->q->eq_(l->qq), l->qq->eq_(l->q),
-            l->qq->eq_(b));
-    Own* o = snakehead::init(own_obj.make(), 1, nullptr);
+            py::line_arg(l->p)), !py::py_eq(
+            py::line_arg(l->p), ob), py::py_eq(ob,
+            py::line_arg(l->p)), py::py_eq(
+            py::line_arg(l->op), b), py::py_eq(b,
+            py::line_arg(l->op)), py::py_eq(
+            py::line_arg(l->op), ob), py::py_eq(
+            py::line_arg(l->op), l->p), py::py_eq(
+            py::line_arg(l->p), l->op));
+    py::print(l->q->eq_(l->p), l->p->eq_(l->q), l->q->eq_(l->qq), l->qq->eq_(l->q), l->qq->eq_(b));
+    Own* o = py::init(own_obj.make(), 1, nullptr);
     // L68: print(o == l.sub, l.sub == o, l.sub == l.sub, l.sub != o, o != l.sub)
-    bool eq_1 = snakehead::reflected(o, l->sub,
+    bool eq_1 = py::reflected(o, l->sub,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK(68);
-    bool eq_2 = snakehead::reflected(l->sub, o,
+    bool eq_2 = py::reflected(l->sub, o,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK(68);
     bool eq_3 = l->sub->eq_(l->sub);  SNK_CHECK(68);
-    bool ne_1 = snakehead::reflected(l->sub, o,
+    bool ne_1 = py::reflected(l->sub, o,
             [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });  SNK_CHECK(68);
-    bool ne_2 = snakehead::reflected(o, l->sub,
+    bool ne_2 = py::reflected(o, l->sub,
             [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });  SNK_CHECK(68);
-    snakehead::print(eq_1, eq_2, eq_3, ne_1, ne_2);
+    py::print(eq_1, eq_2, eq_3, ne_1, ne_2);
 }
 
 // eq_of_fields.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<P>) p_obj, (snakehead::stack<Q>) q_obj,
-            (snakehead::stack<P>) p_obj_1, (L*) l_1, (snakehead::str) has_2,
-            (snakehead::str) has_3);
+    SNK_ROOTS((py::stack<P>) p_obj, (py::stack<Q>) q_obj, (py::stack<P>) p_obj_1, (L*) l_1,
+            (str) has_2, (str) has_3);
 
-    snakehead::stack<P> p_obj;  SNK_KEEP(p_obj);
-    snakehead::stack<Q> q_obj;  SNK_KEEP(q_obj);
-    snakehead::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
+    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<Q> q_obj;  SNK_KEEP(q_obj);
+    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
 
     // L71: l = L()
-    L* l_1 = snakehead::init_rooted(snakehead::make<L>());  SNK_KEEP(l_1); SNK_CHECK_GC(71);
-    ::snk::eq_of_fields::l = snakehead::stored_global<L*>(l_1);  SNK_DROP(l_1); SNK_CHECK(71);
-    ::snk::eq_of_fields::n = snakehead::stored_global<Node*>(
-            snakehead::init_rooted(snakehead::make<Node>(), 1,
-            snakehead::init_rooted(snakehead::make<Node>(), 2,
-            snakehead::init_rooted(snakehead::make<Node>(), 1, nullptr))));  SNK_GC();
+    L* l_1 = py::init_rooted(py::make<L>());  SNK_KEEP(l_1); SNK_CHECK_GC(71);
+    eq_of_fields::l = py::stored_global<L*>(l_1);  SNK_DROP(l_1); SNK_CHECK(71);
+    eq_of_fields::n = py::stored_global<Node*>(
+            py::init_rooted(py::make<Node>(), 1,
+            py::init_rooted(py::make<Node>(), 2, py::init_rooted(py::make<Node>(), 1, nullptr))));
+            SNK_GC();
     // L73: print(l.has(n))
-    snakehead::str has_1 = ::snk::eq_of_fields::l->has(::snk::eq_of_fields::n);  SNK_CHECK(73);
-    snakehead::print(has_1);  SNK_CHECK_GC(73);
-    ::snk::eq_of_fields::l->head = snakehead::init_rooted(snakehead::make<Node>(), 1,
-            snakehead::init_rooted(snakehead::make<Node>(), 2,
-            snakehead::init_rooted(snakehead::make<Node>(), 1, nullptr)));  SNK_GC();
+    str has_1 = eq_of_fields::l->has(eq_of_fields::n);  SNK_CHECK(73);
+    py::print(has_1);  SNK_CHECK_GC(73);
+    eq_of_fields::l->head = py::init_rooted(py::make<Node>(), 1,
+            py::init_rooted(py::make<Node>(), 2, py::init_rooted(py::make<Node>(), 1, nullptr)));
+            SNK_GC();
     // L75: print(l.has(n), l.has(Node(1)))
-    snakehead::str has_2 = ::snk::eq_of_fields::l->has(::snk::eq_of_fields::n);
-            SNK_KEEP(has_2); SNK_CHECK(75);
-    snakehead::str has_3 = ::snk::eq_of_fields::l->has(
-            snakehead::init_rooted(snakehead::make<Node>(), 1, nullptr));
+    str has_2 = eq_of_fields::l->has(eq_of_fields::n);  SNK_KEEP(has_2); SNK_CHECK(75);
+    str has_3 = eq_of_fields::l->has(py::init_rooted(py::make<Node>(), 1, nullptr));
             SNK_KEEP(has_3); SNK_CHECK_GC(75);
-    snakehead::print(has_2, has_3);
-            SNK_KEEP(has_2, has_3); SNK_DROP(has_2, has_3); SNK_CHECK_GC(75);
-    ::snk::eq_of_fields::nn = snakehead::stored_global<Node*>(::snk::eq_of_fields::n->next);
-    if (!(::snk::eq_of_fields::nn != nullptr)) {
-        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(77);
+    py::print(has_2, has_3);  SNK_KEEP(has_2, has_3); SNK_DROP(has_2, has_3); SNK_CHECK_GC(75);
+    eq_of_fields::nn = py::stored_global<Node*>(eq_of_fields::n->next);
+    if (!(eq_of_fields::nn != none)) {
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(77);
     }
     // L78: print(n == nn.next, nn.next == n, nn.next == n.next, n == n.next, n.next != None)
-    bool eq_1 = snakehead::py_eq(::snk::eq_of_fields::n, ::snk::eq_of_fields::nn->next);
-            SNK_CHECK_GC(78);
-    bool value_1 = snakehead::py_eq(::snk::eq_of_fields::nn->next, ::snk::eq_of_fields::n);
-            SNK_CHECK_GC(78);
-    bool value_2 = snakehead::py_eq(::snk::eq_of_fields::nn->next, ::snk::eq_of_fields::n->next);
-            SNK_CHECK_GC(78);
-    bool eq_2 = snakehead::py_eq(::snk::eq_of_fields::n, ::snk::eq_of_fields::n->next);
-            SNK_CHECK_GC(78);
-    bool value_3 = ::snk::eq_of_fields::n->next != nullptr;  SNK_CHECK(78);
-    snakehead::print(eq_1, value_1, value_2, eq_2, value_3);  SNK_GC();
-    ::snk::eq_of_fields::go(::snk::eq_of_fields::l, snakehead::init_rooted(p_obj.make(), 1),
-            nullptr);  SNK_CHECK_GC(79);
-    ::snk::eq_of_fields::go(::snk::eq_of_fields::l, snakehead::init_rooted(q_obj.make(), 1, 0),
-            snakehead::init_rooted(p_obj_1.make(), 1));  SNK_CHECK_GC(80);
-    ::snk::eq_of_fields::t = snakehead::stored_global<std::pair<Node*, P*>>(
-            std::pair<Node*, P*>{::snk::eq_of_fields::n, ::snk::eq_of_fields::l->p});
+    bool eq_1 = py::py_eq(eq_of_fields::n, eq_of_fields::nn->next);  SNK_CHECK_GC(78);
+    bool value_1 = py::py_eq(eq_of_fields::nn->next, eq_of_fields::n);  SNK_CHECK_GC(78);
+    bool value_2 = py::py_eq(eq_of_fields::nn->next, eq_of_fields::n->next);  SNK_CHECK_GC(78);
+    bool eq_2 = py::py_eq(eq_of_fields::n, eq_of_fields::n->next);  SNK_CHECK_GC(78);
+    bool value_3 = eq_of_fields::n->next != none;  SNK_CHECK(78);
+    py::print(eq_1, value_1, value_2, eq_2, value_3);  SNK_GC();
+    eq_of_fields::go(eq_of_fields::l, py::init_rooted(p_obj.make(), 1), nullptr);  SNK_CHECK_GC(79);
+    eq_of_fields::go(eq_of_fields::l, py::init_rooted(q_obj.make(), 1, 0),
+            py::init_rooted(p_obj_1.make(), 1));  SNK_CHECK_GC(80);
+    eq_of_fields::t = py::stored_global<std::pair<Node*, P*>>(
+            std::pair<Node*, P*>{eq_of_fields::n, eq_of_fields::l->p});
     // L82: print(
     //          t == (l.head, l.p),
     //          (l.p, 1) == (P(1), 1),
     //          [l.p] == [P(1)],
     //          {"a": l.head} == {"a": n},
     //      )
-    SNK_REQUIRE(snakehead::not_none_ok(
-            snakehead::line_arg(::snk::eq_of_fields::l->head), "field 'head' of 'L'", "Node"), 83);
+    SNK_REQUIRE(py::not_none_ok(
+            py::line_arg(eq_of_fields::l->head), "field 'head' of 'L'", "Node"), 83);  SNK_GC();
+    bool value_4 = py::py_eq(eq_of_fields::t, std::pair<Node*, P*>{py::not_none(
+            py::line_arg(eq_of_fields::l->head)), eq_of_fields::l->p});  SNK_CHECK_GC(83);
+    bool snk_u = py::py_eq(std::pair<P*, Int>{
+            eq_of_fields::l->p, 1}, std::pair<P*, Int>{py::init_rooted(py::make<P>(), 1), 1});
             SNK_GC();
-    bool value_4 = snakehead::py_eq(::snk::eq_of_fields::t,
-            std::pair<Node*, P*>{snakehead::not_none(
-            snakehead::line_arg(::snk::eq_of_fields::l->head)), ::snk::eq_of_fields::l->p});
-            SNK_CHECK_GC(83);
-    bool snk_u = snakehead::py_eq(std::pair<P*, snakehead::Int>{
-            ::snk::eq_of_fields::l->p, 1},
-                    std::pair<P*, snakehead::Int>{snakehead::init_rooted(snakehead::make<P>(), 1),
-                    1});  SNK_GC();
-    bool snk_u_1 = snakehead::py_eq(snakehead::list<P*>{
-            ::snk::eq_of_fields::l->p},
-                    snakehead::list<P*>{snakehead::init_rooted(snakehead::make<P>(), 1)});
-    SNK_REQUIRE(snakehead::not_none_ok(
-            snakehead::line_arg(::snk::eq_of_fields::l->head), "field 'head' of 'L'", "Node"), 86);
+    bool snk_u_1 = py::py_eq(list<P*>{
+            eq_of_fields::l->p}, list<P*>{py::init_rooted(py::make<P>(), 1)});
+    SNK_REQUIRE(py::not_none_ok(
+            py::line_arg(eq_of_fields::l->head), "field 'head' of 'L'", "Node"), 86);
             SNK_GC(); SNK_GC();
-    snakehead::dict<snakehead::str, Node*> tmp_1 =
-            snakehead::dict<snakehead::str, Node*>{{"a", snakehead::not_none(
-            snakehead::line_arg(::snk::eq_of_fields::l->head))}};  SNK_CHECK(86);
-    snakehead::dict<snakehead::str, Node*> tmp_2 =
-            snakehead::dict<snakehead::str, Node*>{{"a", ::snk::eq_of_fields::n}};  SNK_CHECK(86);
-    bool value_5 = snakehead::py_eq(tmp_1, tmp_2);  SNK_CHECK_GC(86);
-    snakehead::print(value_4, snk_u, snk_u_1, value_5);  SNK_GC();
+    dict<str, Node*> tmp_1 = dict<str, Node*>{{"a", py::not_none(
+            py::line_arg(eq_of_fields::l->head))}};  SNK_CHECK(86);
+    dict<str, Node*> tmp_2 = dict<str, Node*>{{"a", eq_of_fields::n}};  SNK_CHECK(86);
+    bool value_5 = py::py_eq(tmp_1, tmp_2);  SNK_CHECK_GC(86);
+    py::print(value_4, snk_u, snk_u_1, value_5);  SNK_GC();
 }
 
 // The module's initialisation (eq_of_fields.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -273,67 +260,67 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::eq_of_fields::snk_h_init();  SNK_CHECK(71);
+    eq_of_fields::snk_h_init();  SNK_CHECK(71);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Node::trace_fields(snakehead::Tracer& t) const
+void Node::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
-    snakehead::trace(t, this->next);
+    py::trace(t, this->v);
+    py::trace(t, this->next);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
 
-void Q::trace_fields(snakehead::Tracer& t) const
+void Q::trace_fields(py::Tracer& t) const
 {
     P::trace_fields(t);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->y);
 }
 
-const snakehead::GcType Q::gc_type{sizeof(Q), &snakehead::trace_object<Q>, P::gc_type.finalize,
-        false, 0, &Q::descriptor};
-const snakehead::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__main__",
-        snakehead::type_id("__main__", "Q"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Q>, 1, snakehead::ancestors<P>};
+const py::GcType Q::gc_type{sizeof(Q), &py::trace_object<Q>, P::gc_type.finalize, false, 0,
+        &Q::descriptor};
+const py::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__main__",
+        py::type_id("__main__", "Q"), py::Kind::Class, 0, py::object_offset_of<Q>, 1,
+        py::ancestors<P>};
 
-void Own::trace_fields(snakehead::Tracer& t) const
+void Own::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->k);
-    snakehead::trace(t, this->o);
+    py::trace(t, this->k);
+    py::trace(t, this->o);
 }
 
 SNK_CLASS_TABLES(Own, "Own", "__main__");
 
-void Sub::trace_fields(snakehead::Tracer& t) const
+void Sub::trace_fields(py::Tracer& t) const
 {
     Own::trace_fields(t);
 }
 
-const snakehead::GcType Sub::gc_type{sizeof(Sub), &snakehead::trace_object<Sub>,
-        Own::gc_type.finalize, false, 0, &Sub::descriptor};
-const snakehead::Descriptor Sub::descriptor{"Sub", &Own::descriptor, &Sub::gc_type, "__main__",
-        snakehead::type_id("__main__", "Sub"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Sub>, 1, snakehead::ancestors<Own>};
+const py::GcType Sub::gc_type{sizeof(Sub), &py::trace_object<Sub>, Own::gc_type.finalize, false, 0,
+        &Sub::descriptor};
+const py::Descriptor Sub::descriptor{"Sub", &Own::descriptor, &Sub::gc_type, "__main__",
+        py::type_id("__main__", "Sub"), py::Kind::Class, 0, py::object_offset_of<Sub>, 1,
+        py::ancestors<Own>};
 
-void L::trace_fields(snakehead::Tracer& t) const
+void L::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->head);
-    snakehead::trace(t, this->p);
-    snakehead::trace(t, this->q);
-    snakehead::trace(t, this->qq);
-    snakehead::trace(t, this->op);
-    snakehead::trace(t, this->items);
-    snakehead::trace(t, this->own);
-    snakehead::trace(t, this->sub);
+    py::trace(t, this->head);
+    py::trace(t, this->p);
+    py::trace(t, this->q);
+    py::trace(t, this->qq);
+    py::trace(t, this->op);
+    py::trace(t, this->items);
+    py::trace(t, this->own);
+    py::trace(t, this->sub);
 }
 
 SNK_CLASS_TABLES(L, "L", "__main__");

@@ -445,20 +445,20 @@ A test of the pending exception is one word behind its statement, a macro of `sn
 
 ```cpp
 // L53: def try_cast(self, cost: int) -> bool:
-bool Mage::try_cast(snakehead::Int cost)
+bool Mage::try_cast(Int cost)
 {
     SNK_DEF("try_cast", 53, bool);  // a failed test here returns bool(); the depth (4.3): RecursionError past the limit
 
     bool result = false;
     SNK_TRY {
         pay(cost);  SNK_CHECK(55);  // it may raise NotEnoughMana: leave the block; the clauses decide
-        casts += 1;
+        this->casts += 1;
         result = true;
     } SNK_EXCEPT(NotEnoughMana, e) {
-        snakehead::print("  short by", e->need - e->have);
+        py::print("  short by", e->need - e->have);
         result = false;
     } SNK_FINALLY {
-        snakehead::print("  mana left", mana);
+        py::print("  mana left", this->mana);
     } SNK_END_TRY  // a RecursionError of pay() escapes the clauses
     return result;
 }

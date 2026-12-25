@@ -14,148 +14,150 @@ export module exit_super;
 
 import snakehead;
 
+namespace snk::exit_super {
+
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Object, py::list, py::str;
+
+}  // namespace snk::exit_super
+
 export namespace snk::exit_super {
 
-inline constexpr const char* snk_file_ = "exit_super.py";
-
-snakehead::Traceback* made(snakehead::str text);
+py::Traceback* made(str text);
 
 // L7: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L8: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
     // L11: def __exit__(self, a: object, b: object, c: object) -> bool:
-    virtual bool exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
-            snakehead::Traceback* c_given);
+    virtual bool exit_(const py::Descriptor* a_given, BaseException* b_given,
+            py::Traceback* c_given);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L16: class B(A):
 struct B : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L17: def __exit__(self, a: object, b: object, c: object) -> bool:
-    SNK_SMALL bool exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
-            snakehead::Traceback* c_given) override;
+    SNK_SMALL bool exit_(const py::Descriptor* a_given, BaseException* b_given,
+            py::Traceback* c_given) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: class C:
-struct C : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct C : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L23: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
     // L26: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c:
     //         TracebackType | None,) -> bool:
-    virtual bool exit_(const snakehead::Descriptor*, snakehead::BaseException* b,
-            snakehead::Traceback*);
+    virtual bool exit_(const py::Descriptor*, BaseException* b, py::Traceback*);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L36: class F(C):
 struct F : C {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L37: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c:
     //         TracebackType | None,) -> bool:
-    SNK_SMALL bool exit_(const snakehead::Descriptor* a, snakehead::BaseException* b,
-            snakehead::Traceback* c) override;
+    SNK_SMALL bool exit_(const py::Descriptor* a, BaseException* b, py::Traceback* c) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L48: class D(A):
 struct D : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L49: def __exit__(self, a: object, b: object, c: object) -> bool:
-    bool exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_given,
-            snakehead::Traceback* c_given) override;
+    bool exit_(const py::Descriptor* a_given, BaseException* b_given,
+            py::Traceback* c_given) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L59: class E(A):
 struct E : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L60: def __exit__(self, a: object, b: object, c: object) -> bool:
-    SNK_SMALL bool exit_(const snakehead::Descriptor*, snakehead::BaseException*,
-            snakehead::Traceback*) override;
+    SNK_SMALL bool exit_(const py::Descriptor*, BaseException*, py::Traceback*) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L65: class Typed:
-struct Typed : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Typed : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L66: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
     // L69: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c:
     //         TracebackType | None,) -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException* b);
+    SNK_SMALL bool exit_(BaseException* b);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L83: class Closing(Typed):
 // The base's __exit__, which uses the exception alone and is not overridden, from close().
 struct Closing : Typed {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L86: def close(self) -> None:
     void close();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L91: class ClosingObjects(A):
 struct ClosingObjects : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L92: def close(self) -> bool:
     bool close();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<A*> ms = snakehead::list<A*>::of_object(nullptr);
+inline list<A*> ms = list<A*>::of_object(nullptr);
 inline A* m{};
 inline bool snk_h_set_m{};
 
 // L78: def made(text: str) -> TracebackType | None:
-SNK_SMALL snakehead::Traceback* made(snakehead::str text);
+SNK_SMALL py::Traceback* made(str text);
 
 // L97: def f(m: A, e: Exception | None) -> None:
-void f(A* m, snakehead::Exception* e);
+void f(A* m, Exception* e);
 
 // L106: def g(m: C) -> None:
 void g(C* m);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ms);
-    snakehead::trace(snk_h_tracer, m);
+    py::trace(tracer, ms);
+    py::trace(tracer, m);
 }
 
 // exit_super.py's top, which the initialisation runs.

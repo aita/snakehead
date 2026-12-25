@@ -15,19 +15,16 @@ export module dict_key_hashes;
 
 import snakehead;
 
-export namespace snk::dict_key_hashes {
-
-inline constexpr const char* snk_file_ = "dict_key_hashes.py";
-
-}  // namespace snk::dict_key_hashes
-
 namespace snk::dict_key_hashes {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -39,7 +36,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -52,48 +49,48 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::dict_key_hashes {
 
 // L5: class Log:
-struct Log : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int hashes{};
-    snakehead::Int eqs{};
-    snakehead::Int fail_at{};
+struct Log : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int hashes{};
+    Int eqs{};
+    Int fail_at{};
 
     // L6: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: class Key:
-struct Key : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Key : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     SNK_SMALL bool eq_(Key* other);
 
-    snakehead::Int hash_();
+    Int hash_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Key* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Key* a, Key* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Key* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Key* a, Key* b) { return py::py_eq(a, b); }
 
 inline Log* LOG{};
 
 // L30: def counts(what: str) -> None:
-SNK_SMALL void counts(snakehead::str what);
+SNK_SMALL void counts(str what);
 
 // L36: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, LOG);
+    py::trace(tracer, LOG);
 }
 
 // dict_key_hashes.py's top, which the initialisation runs.

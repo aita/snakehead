@@ -18,44 +18,49 @@ export module union_equal_numbers;
 
 import snakehead;
 
+namespace snk::union_equal_numbers {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::union_equal_numbers
+
 export namespace snk::union_equal_numbers {
 
-inline constexpr const char* snk_file_ = "union_equal_numbers.py";
-
-inline snakehead::list<std::variant<double, snakehead::Int, snakehead::str>> xs =
-        snakehead::list<std::variant<double, snakehead::Int, snakehead::str>>::of_object(nullptr);
-inline std::variant<double, snakehead::Int, snakehead::str> two{};
-inline std::variant<double, snakehead::Int, snakehead::str> tf{};
-inline snakehead::list<std::variant<double, snakehead::Int, snakehead::str>> ys =
-        snakehead::list<std::variant<double, snakehead::Int, snakehead::str>>::of_object(nullptr);
-inline snakehead::list<std::variant<double, snakehead::Int, snakehead::str>> zs =
-        snakehead::list<std::variant<double, snakehead::Int, snakehead::str>>::of_object(nullptr);
-inline std::variant<double, snakehead::Int, std::monostate> o =
-        std::variant<double, snakehead::Int, std::monostate>{std::monostate{}};
-inline std::variant<double, snakehead::Int, std::monostate> p =
-        std::variant<double, snakehead::Int, std::monostate>{std::monostate{}};
-inline std::variant<double, snakehead::Int> big{};
-inline std::variant<double, snakehead::Int> fl{};
+inline list<std::variant<double, Int, str>> xs =
+        list<std::variant<double, Int, str>>::of_object(nullptr);
+inline std::variant<double, Int, str> two{};
+inline std::variant<double, Int, str> tf{};
+inline list<std::variant<double, Int, str>> ys =
+        list<std::variant<double, Int, str>>::of_object(nullptr);
+inline list<std::variant<double, Int, str>> zs =
+        list<std::variant<double, Int, str>>::of_object(nullptr);
+inline std::variant<double, Int, std::monostate> o =
+        std::variant<double, Int, std::monostate>{std::monostate{}};
+inline std::variant<double, Int, std::monostate> p =
+        std::variant<double, Int, std::monostate>{std::monostate{}};
+inline std::variant<double, Int> big{};
+inline std::variant<double, Int> fl{};
 inline double nan{};
-inline snakehead::list<std::variant<double, snakehead::Int, snakehead::str>> ns =
-        snakehead::list<std::variant<double, snakehead::Int, snakehead::str>>::of_object(nullptr);
+inline list<std::variant<double, Int, str>> ns =
+        list<std::variant<double, Int, str>>::of_object(nullptr);
 
 // L13: def where(v: int | float | str) -> int:
-snakehead::Int where(std::variant<double, snakehead::Int, snakehead::str> v);
+Int where(std::variant<double, Int, str> v);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, xs);
-    snakehead::trace(snk_h_tracer, two);
-    snakehead::trace(snk_h_tracer, tf);
-    snakehead::trace(snk_h_tracer, ys);
-    snakehead::trace(snk_h_tracer, zs);
-    snakehead::trace(snk_h_tracer, o);
-    snakehead::trace(snk_h_tracer, p);
-    snakehead::trace(snk_h_tracer, big);
-    snakehead::trace(snk_h_tracer, fl);
-    snakehead::trace(snk_h_tracer, ns);
+    py::trace(tracer, xs);
+    py::trace(tracer, two);
+    py::trace(tracer, tf);
+    py::trace(tracer, ys);
+    py::trace(tracer, zs);
+    py::trace(tracer, o);
+    py::trace(tracer, p);
+    py::trace(tracer, big);
+    py::trace(tracer, fl);
+    py::trace(tracer, ns);
 }
 
 // union_equal_numbers.py's top, which the initialisation runs.

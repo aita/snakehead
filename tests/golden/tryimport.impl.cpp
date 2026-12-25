@@ -21,6 +21,10 @@ import pkg.slow;
 
 namespace snk::tryimport {
 
+using py::Any, py::dict, py::str;
+
+constexpr const char* snk_file_ = "tryimport.py";
+
 // tryimport.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -28,34 +32,27 @@ void snk_h_top()
 
     ::snk::compat::snk_h_init();  SNK_CHECK(3);
     ::snk::pkg::snk_h_init();
-    ::snk::tryimport::run =
-            snakehead::stored_global<snakehead::fn<snakehead::list<snakehead::Int>(
-            snakehead::Int)>>(::snk::pkg::slow::fill);
-            SNK_ROOTS((snakehead::str) dumps_1, (snakehead::list<snakehead::Int>) fill_1);
+    tryimport::run = py::stored_global<fn<list<Int>(Int)>>(::snk::pkg::slow::fill);
+            SNK_ROOTS((str) dumps_1, (list<Int>) fill_1);
     ::snk::json::snk_h_init();  SNK_CHECK_GC(13);
     // L17: print(json.dumps([1, 2]))
-    snakehead::str dumps_1 = ::snk::json::dumps(
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::Int(2))}), false, true, true, true, snakehead::Any(),
-            snakehead::Any(), snakehead::Any(), snakehead::Any(), false,
-            snakehead::dict<snakehead::str, snakehead::Any>());
+    str dumps_1 = ::snk::json::dumps(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), false,
+            true, true, true, Any(), Any(), Any(), Any(), false, dict<str, Any>());
             SNK_KEEP(dumps_1); SNK_CHECK_GC(17);
-    snakehead::print(dumps_1);  SNK_KEEP(dumps_1); SNK_DROP(dumps_1); SNK_CHECK_GC(17);
+    py::print(dumps_1);  SNK_KEEP(dumps_1); SNK_DROP(dumps_1); SNK_CHECK_GC(17);
 
     // L19: print(HAVE_FAST, twice(4), thrice(5), compat.fast.twice(1), math.sqrt(16.0),
     //         compat.LEVEL)
-    snakehead::Int snk_u = ::snk::fast::twice(4);
-    snakehead::Int snk_u_1 = ::snk::pkg::slow::thrice(5);
-    snakehead::Int snk_u_2 = ::snk::fast::twice(1);
-    double tmp_1 = snakehead::math::sqrt(16.0);  SNK_CHECK(19);
-    snakehead::print(::snk::compat::HAVE_FAST, snk_u, snk_u_1, snk_u_2, tmp_1,
-            ::snk::compat::LEVEL);  SNK_CHECK_GC(19);
+    Int snk_u = ::snk::fast::twice(4);
+    Int snk_u_1 = ::snk::pkg::slow::thrice(5);
+    Int snk_u_2 = ::snk::fast::twice(1);
+    double tmp_1 = py::math::sqrt(16.0);  SNK_CHECK(19);
+    py::print(::snk::compat::HAVE_FAST, snk_u, snk_u_1, snk_u_2, tmp_1, ::snk::compat::LEVEL);
+            SNK_CHECK_GC(19);
     // L20: print(SPEED, fill(3), run(2))
-    snakehead::list<snakehead::Int> fill_1 = ::snk::pkg::slow::fill(3);
-            SNK_KEEP(fill_1); SNK_CHECK(20);
-    snakehead::list<snakehead::Int> result_1 = ::snk::tryimport::run(snakehead::Int(2));
-            SNK_CHECK(20);
-    snakehead::print(::snk::pkg::SPEED, fill_1, result_1);
+    list<Int> fill_1 = ::snk::pkg::slow::fill(3);  SNK_KEEP(fill_1); SNK_CHECK(20);
+    list<Int> result_1 = tryimport::run(Int(2));  SNK_CHECK(20);
+    py::print(::snk::pkg::SPEED, fill_1, result_1);
             SNK_KEEP(fill_1); SNK_DROP(fill_1); SNK_CHECK_GC(20);
 }
 
@@ -63,19 +60,19 @@ void snk_h_top()
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -84,7 +81,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::tryimport::snk_h_init();  SNK_CHECK(3);
+    tryimport::snk_h_init();  SNK_CHECK(3);
 }
 
 }  // namespace snk::tryimport

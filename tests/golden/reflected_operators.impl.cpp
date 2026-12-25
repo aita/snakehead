@@ -16,44 +16,45 @@ import snakehead;
 
 namespace snk::reflected_operators {
 
+constexpr const char* snk_file_ = "reflected_operators.py";
+
 // L5: def __init__(self, cents: int) -> None:
-SNK_SMALL void Money::init_(snakehead::Int cents)
+SNK_SMALL void Money::init_(Int cents)
 {
-    this->cents = snakehead::stored<snakehead::Int>(this, cents);
+    this->cents = py::stored<Int>(this, cents);
 }
 
 // L8: def __add__(self, other: int) -> "Money":
-SNK_SMALL Money* Money::operator+(snakehead::Int other)
+SNK_SMALL Money* Money::operator+(Int other)
 {
     SNK_DEF("__add__", 8, Money*);
 
-    snakehead::Unrooted unrooted_;
-    return snakehead::init(snakehead::make<Money>(), cents + other);
+    py::Unrooted unrooted_;
+    return py::init(py::make<Money>(), this->cents + other);
 }
 
 // L11: def __radd__(self, other: int) -> "Money":
-SNK_SMALL Money* Money::snk_u_ZuZuradd_Zu(snakehead::Int other)
+SNK_SMALL Money* Money::snk_u_ZuZuradd_Zu(Int other)
 {
     SNK_DEF("__radd__", 11, Money*);  SNK_ROOTS(this, other);
 
-    snakehead::print("radd", other);  SNK_KEEP(other); SNK_CHECK_GC(12);
-    return snakehead::init(snakehead::make<Money>(), other + cents);
+    py::print("radd", other);  SNK_KEEP(other); SNK_CHECK_GC(12);
+    return py::init(py::make<Money>(), other + this->cents);
 }
 
 // L15: def __rsub__(self, other: int) -> int:
-SNK_SMALL snakehead::Int Money::snk_u_ZuZursub_Zu(snakehead::Int other)
+SNK_SMALL Int Money::snk_u_ZuZursub_Zu(Int other)
 {
-    return other - cents;
+    return other - this->cents;
 }
 
 // L18: def __rtruediv__(self, other: str) -> str:
-SNK_SMALL snakehead::str Money::snk_u_ZuZurtruediv_Zu(snakehead::str other)
+SNK_SMALL str Money::snk_u_ZuZurtruediv_Zu(str other)
 {
-    SNK_DEF("__rtruediv__", 18, snakehead::str);  SNK_ROOTS(this, (snakehead::str) value_1);
+    SNK_DEF("__rtruediv__", 18, str);  SNK_ROOTS(this, (str) value_1);
 
     // L19: return f"{other}/{self.cents}"
-    snakehead::str value_1 = snakehead::format(other, "/", cents);
-            SNK_KEEP(value_1); SNK_CHECK_GC(19);
+    str value_1 = py::format(other, "/", this->cents);  SNK_KEEP(value_1); SNK_CHECK_GC(19);
     return value_1;
 }
 
@@ -64,57 +65,56 @@ SNK_SMALL double Money::snk_u_ZuZurmul_Zu(double other)
 
     // L22: return other * self.cents
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(cents, value_1), 22);
+    SNK_REQUIRE(py::to_float(this->cents, value_1), 22);
     return other * value_1;
 }
 
 // L25: def said(n: int) -> int:
-SNK_SMALL snakehead::Int said(snakehead::Int n)
+SNK_SMALL Int said(Int n)
 {
-    SNK_DEF("said", 25, snakehead::Int);
+    SNK_DEF("said", 25, Int);
 
-    snakehead::print("left", n);  SNK_CHECK(26);
+    py::print("left", n);  SNK_CHECK(26);
     return n;
 }
 
 // L30: def made(n: int) -> Money:
-SNK_SMALL Money* made(snakehead::Int n)
+SNK_SMALL Money* made(Int n)
 {
     SNK_DEF("made", 30, Money*);  SNK_ROOTS(n);
 
-    snakehead::print("right", n);  SNK_KEEP(n); SNK_CHECK_GC(31);
-    return snakehead::init(snakehead::make<Money>(), n);
+    py::print("right", n);  SNK_KEEP(n); SNK_CHECK_GC(31);
+    return py::init(py::make<Money>(), n);
 }
 
 // L35: def main() -> None:
 void main()
 {
     SNK_DEF("main", 35, void);
-    SNK_ROOTS((snakehead::stack<Money>) money_obj, (Money*) m, (snakehead::Int) snk_u,
-            (snakehead::Int) snk_u_1, (snakehead::Int) snk_u_2, (snakehead::Int) said_1,
-            (Money*) made_1, (snakehead::Int) snk_u_3, (snakehead::Int) said_2);
+    SNK_ROOTS((py::stack<Money>) money_obj, (Money*) m, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2,
+            (Int) said_1, (Money*) made_1, (Int) snk_u_3, (Int) said_2);
 
-    snakehead::stack<Money> money_obj;  SNK_KEEP(money_obj);
-    Money* m = snakehead::init(money_obj.make(), 5);  SNK_KEEP(m); SNK_GC();
+    py::stack<Money> money_obj;  SNK_KEEP(money_obj);
+    Money* m = py::init(money_obj.make(), 5);  SNK_KEEP(m); SNK_GC();
     // L37: print((1 + m).cents, (m + 1).cents, 20 - m, "a" / m, 1.5 * m)
     Money* _radd_1 = m->snk_u_ZuZuradd_Zu(1);  SNK_CHECK(37);
-    snakehead::Int snk_u = _radd_1->cents;  SNK_KEEP(snk_u);
+    Int snk_u = _radd_1->cents;  SNK_KEEP(snk_u);
     Money* _add_1 = m->operator+(1);  SNK_CHECK(37);
-    snakehead::Int snk_u_1 = _add_1->cents;  SNK_KEEP(snk_u_1);
-    snakehead::Int snk_u_2 = m->snk_u_ZuZursub_Zu(20);  SNK_KEEP(snk_u_2);
-    snakehead::str _rtruediv_1 = m->snk_u_ZuZurtruediv_Zu("a");  SNK_CHECK(37);
+    Int snk_u_1 = _add_1->cents;  SNK_KEEP(snk_u_1);
+    Int snk_u_2 = m->snk_u_ZuZursub_Zu(20);  SNK_KEEP(snk_u_2);
+    str _rtruediv_1 = m->snk_u_ZuZurtruediv_Zu("a");  SNK_CHECK(37);
     double _rmul_1 = m->snk_u_ZuZurmul_Zu(1.5);  SNK_DROP(m); SNK_CHECK(37);
-    snakehead::print(snk_u, snk_u_1, snk_u_2, _rtruediv_1, _rmul_1);
+    py::print(snk_u, snk_u_1, snk_u_2, _rtruediv_1, _rmul_1);
             SNK_KEEP(snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(37);
     // L38: print((said(1) + made(2)).cents, said(9) - made(4))
-    snakehead::Int said_1 = ::snk::reflected_operators::said(1);  SNK_KEEP(said_1); SNK_CHECK(38);
-    Money* made_1 = ::snk::reflected_operators::made(2);  SNK_KEEP(made_1); SNK_CHECK(38);
+    Int said_1 = reflected_operators::said(1);  SNK_KEEP(said_1); SNK_CHECK(38);
+    Money* made_1 = reflected_operators::made(2);  SNK_KEEP(made_1); SNK_CHECK(38);
     Money* _radd_2 = made_1->snk_u_ZuZuradd_Zu(said_1);  SNK_DROP(made_1); SNK_CHECK(38);
-    snakehead::Int snk_u_3 = _radd_2->cents;  SNK_KEEP(snk_u_3);
-    snakehead::Int said_2 = ::snk::reflected_operators::said(9);  SNK_KEEP(said_2); SNK_CHECK(38);
-    Money* made_2 = ::snk::reflected_operators::made(4);  SNK_CHECK(38);
-    snakehead::Int snk_u_4 = made_2->snk_u_ZuZursub_Zu(said_2);
-    snakehead::print(snk_u_3, snk_u_4);  SNK_KEEP(snk_u_3); SNK_CHECK_GC(38);
+    Int snk_u_3 = _radd_2->cents;  SNK_KEEP(snk_u_3);
+    Int said_2 = reflected_operators::said(9);  SNK_KEEP(said_2); SNK_CHECK(38);
+    Money* made_2 = reflected_operators::made(4);  SNK_CHECK(38);
+    Int snk_u_4 = made_2->snk_u_ZuZursub_Zu(said_2);
+    py::print(snk_u_3, snk_u_4);  SNK_KEEP(snk_u_3); SNK_CHECK_GC(38);
 }
 
 // reflected_operators.py's top, which the initialisation runs.
@@ -122,21 +122,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::reflected_operators::main();  SNK_CHECK_GC(41);
+    reflected_operators::main();  SNK_CHECK_GC(41);
 }
 
 // The module's initialisation (reflected_operators.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -145,14 +145,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::reflected_operators::snk_h_init();  SNK_CHECK(41);
+    reflected_operators::snk_h_init();  SNK_CHECK(41);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Money::trace_fields(snakehead::Tracer& t) const
+void Money::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->cents);
+    py::trace(t, this->cents);
 }
 
 SNK_CLASS_TABLES(Money, "Money", "__main__");

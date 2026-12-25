@@ -14,9 +14,13 @@ export module bool_arithmetic;
 
 import snakehead;
 
-export namespace snk::bool_arithmetic {
+namespace snk::bool_arithmetic {
 
-inline constexpr const char* snk_file_ = "bool_arithmetic.py";
+namespace py = snakehead;
+
+}  // namespace snk::bool_arithmetic
+
+export namespace snk::bool_arithmetic {
 
 // L5: def main() -> None:
 void main();

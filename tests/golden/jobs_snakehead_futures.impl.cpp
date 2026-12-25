@@ -20,71 +20,68 @@ import snakehead;
 
 namespace snk::jobs_snakehead_futures {
 
+using py::BaseException, py::list;
+
+constexpr const char* snk_file_ = "jobs_snakehead_futures.py";
+
 // L11: def __init__(self, name: str, total: int) -> None:
-SNK_SMALL void Tally::init_(snakehead::str name, snakehead::Int total)
+SNK_SMALL void Tally::init_(str name, Int total)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    this->total = snakehead::stored<snakehead::Int>(this, total);
+    this->name = py::stored<str>(this, name);
+    this->total = py::stored<Int>(this, total);
 }
 
 // L20: def tally(name: str, n: int) -> Tally:
-Tally* tally(snakehead::str name, snakehead::Int n)
+Tally* tally(str name, Int n)
 {
     SNK_DEF("tally", 20, Tally*);
 
     if (n < 0) {
         // L22: raise Refused(name)
-        SNK_RAISE(snakehead::exception_with<Refused>(snakehead::box(name)), 22);
+        SNK_RAISE(py::exception_with<Refused>(py::box(name)), 22);
     }
     // L23: return Tally(name, sum(range(n)))
-    snakehead::Int snk_h_sum_of_comp_23_27 = 0;
+    Int sum_of_comp = 0;
     // L23: range(n)))
-    snakehead::Int snk_h_elt_23_27_from_1 = snakehead::Int(0);
-    snakehead::Int snk_h_elt_23_27_to_1 = n;
-    std::int64_t snk_h_elt_23_27_a_1 = 0;
-    std::int64_t snk_h_elt_23_27_b_1 = 0;
-    bool snk_h_elt_23_27_cut_1 = false;
-    snakehead::range_bounds(snk_h_elt_23_27_from_1, snk_h_elt_23_27_to_1, 1, snk_h_elt_23_27_a_1,
-            snk_h_elt_23_27_b_1, nullptr, &snk_h_elt_23_27_cut_1);
-    if (snk_h_elt_23_27_cut_1) {
-        snakehead::RangeLoop<true> snk_h_elt_23_27_range_1 =
-                snakehead::RangeLoop<true>(snk_h_elt_23_27_from_1, snk_h_elt_23_27_to_1, 1);
-                SNK_GC_WITH(name, snk_h_sum_of_comp_23_27, snk_h_elt_23_27_range_1);
-        snakehead::Int snk_h_elt_23_27_big_1;
-        for (; snk_h_elt_23_27_range_1.next(snk_h_elt_23_27_big_1); ) {
-                    SNK_GC_WITH(name, snk_h_sum_of_comp_23_27, snk_h_elt_23_27_range_1,
-                            snk_h_elt_23_27_big_1);
-                    SNK_POLL(23);
-            snk_h_sum_of_comp_23_27 += snk_h_elt_23_27_big_1;
+    Int elt_from_1 = Int(0);
+    Int elt_to_1 = n;
+    std::int64_t elt_a_1 = 0;
+    std::int64_t elt_b_1 = 0;
+    bool elt_cut_1 = false;
+    py::range_bounds(elt_from_1, elt_to_1, 1, elt_a_1, elt_b_1, nullptr, &elt_cut_1);
+    if (elt_cut_1) {
+        py::RangeLoop<true> elt_range_1 = py::RangeLoop<true>(elt_from_1, elt_to_1, 1);
+                SNK_GC_WITH(name, sum_of_comp, elt_range_1);
+        Int elt_big_1;
+        for (; elt_range_1.next(elt_big_1); ) {
+                    SNK_GC_WITH(name, sum_of_comp, elt_range_1, elt_big_1); SNK_POLL(23);
+            sum_of_comp += elt_big_1;
         }
-                SNK_GC_WITH(name, snk_h_sum_of_comp_23_27);
+                SNK_GC_WITH(name, sum_of_comp);
     } else {
-        for (std::int64_t snk_h_elt_23_27 = snk_h_elt_23_27_a_1;
-                snk_h_elt_23_27 < snk_h_elt_23_27_b_1; ) {
-                    SNK_GC_WITH(name, snk_h_sum_of_comp_23_27); SNK_POLL(23);
-            const std::int64_t snk_h_elt_23_27_end_1 =
-                    snakehead::range_block_end(snk_h_elt_23_27, snk_h_elt_23_27_b_1, 1);
-            for (; snk_h_elt_23_27 < snk_h_elt_23_27_end_1; snk_h_elt_23_27++) {
-                snk_h_sum_of_comp_23_27 += snk_h_elt_23_27;
-                        SNK_GC_BIG_WITH(snk_h_sum_of_comp_23_27, name, snk_h_sum_of_comp_23_27);
+        for (std::int64_t elt = elt_a_1; elt < elt_b_1; ) {
+                    SNK_GC_WITH(name, sum_of_comp); SNK_POLL(23);
+            const std::int64_t elt_end_1 = py::range_block_end(elt, elt_b_1, 1);
+            for (; elt < elt_end_1; elt++) {
+                sum_of_comp += elt;  SNK_GC_BIG_WITH(sum_of_comp, name, sum_of_comp);
             }
         }
     }
-    return snakehead::init(snakehead::make<Tally>(), name, snk_h_sum_of_comp_23_27);
+    return py::init(py::make<Tally>(), name, sum_of_comp);
 }
 
 // L26: def show(f: Future[Tally]) -> None:
-void show(snakehead::Future<Tally*>* f)
+void show(py::Future<Tally*>* f)
 {
-    SNK_DEF("show", 26, void);  SNK_ROOTS(f, (Tally*) t, (snakehead::str) tmp_1);
+    SNK_DEF("show", 26, void);  SNK_ROOTS(f, (Tally*) t, (str) tmp_1);
 
     SNK_TRY {
         Tally* t = f->result();  SNK_KEEP(t); SNK_CHECK_GC(28);
-        snakehead::print(t->name, t->total);  SNK_DROP(t); SNK_CHECK_GC(29);
+        py::print(t->name, t->total);  SNK_DROP(t); SNK_CHECK_GC(29);
     } SNK_EXCEPT(Refused, e) {
         // L31: print("refused", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-        snakehead::print("refused", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(31);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+        py::print("refused", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(31);
     } SNK_END_TRY
 }
 
@@ -92,68 +89,58 @@ void show(snakehead::Future<Tally*>* f)
 void main()
 {
     SNK_DEF("main", 34, void);
-    SNK_ROOTS((snakehead::Executor*) snk_h_executor_35_9, (snakehead::Executor*) ex,
-            (snakehead::list<snakehead::Future<Tally*>*>) snk_h_comp_36_15,
-            (snakehead::list<snakehead::Future<Tally*>*>) jobs, (snakehead::Future<Tally*>*) f,
-            (snakehead::Executor*) snk_h_executor_39_9, (snakehead::Executor*) pool,
-            (snakehead::Future<Tally*>*) g);
+    SNK_ROOTS((py::Executor*) executor, (py::Executor*) ex, (list<py::Future<Tally*>*>) comp,
+            (list<py::Future<Tally*>*>) jobs, (py::Future<Tally*>*) f, (py::Executor*) executor_2,
+            (py::Executor*) pool, (py::Future<Tally*>*) g);
 
-    snakehead::Executor* snk_h_executor_35_9 = snakehead::make_executor(2);
-            SNK_KEEP(snk_h_executor_35_9); SNK_CHECK_GC(35);
+    py::Executor* executor = py::make_executor(2);  SNK_KEEP(executor); SNK_CHECK_GC(35);
     SNK_TRY {
-        snakehead::Executor* ex = snk_h_executor_35_9;  SNK_KEEP(ex);
-        snakehead::list<snakehead::Future<Tally*>*> snk_h_comp_36_15;  SNK_KEEP(snk_h_comp_36_15);
-        for (std::int64_t snk_h_v_k_36_15 = -1; snk_h_v_k_36_15 < 3; snk_h_v_k_36_15++) {  SNK_GC();
+        py::Executor* ex = executor;  SNK_KEEP(ex);
+        list<py::Future<Tally*>*> comp;  SNK_KEEP(comp);
+        for (std::int64_t k = -1; k < 3; k++) {  SNK_GC();
             // L36: [ex.submit(tally, f"n{k}", k * 100) for k in range(-1, 3)]
-            snakehead::Future<Tally*>* tmp_1 =
-                    snakehead::submit_job(ex, +[](snakehead::str a0,
-                    snakehead::Int a1) -> Tally* {
-                     return ::snk::jobs_snakehead_futures::tally(a0, a1); },
-                    snakehead::format("n", snk_h_v_k_36_15), snk_h_v_k_36_15 * 100);
-                    SNK_KEEP(ex); SNK_CHECK(36);
-            snk_h_comp_36_15.append(tmp_1);
+            py::Future<Tally*>* tmp_1 = py::submit_job(ex,
+                    +[](str a0, Int a1) -> Tally* { return jobs_snakehead_futures::tally(a0, a1); },
+                    py::format("n", k), k * 100);  SNK_KEEP(ex); SNK_CHECK(36);
+            comp.append(tmp_1);
         }
                 SNK_DROP(ex);
-        snakehead::list<snakehead::Future<Tally*>*> jobs = snk_h_comp_36_15;
-                SNK_KEEP(jobs); SNK_DROP(snk_h_comp_36_15);
-        for (snakehead::Future<Tally*>* f : jobs) {  SNK_KEEP(f); SNK_GC_POLL(37);
-            ::snk::jobs_snakehead_futures::show(f);  SNK_CHECK(38);
+        list<py::Future<Tally*>*> jobs = comp;  SNK_KEEP(jobs); SNK_DROP(comp);
+        for (py::Future<Tally*>* f : jobs) {  SNK_KEEP(f); SNK_GC_POLL(37);
+            jobs_snakehead_futures::show(f);  SNK_CHECK(38);
         }
                 SNK_DROP(jobs);
     } SNK_FINALLY {
-        snk_h_executor_35_9->shutdown(true);
+        executor->shutdown(true);
     } SNK_END_TRY
-    snakehead::Executor* snk_h_executor_39_9 = snakehead::make_executor();
-            SNK_KEEP(snk_h_executor_39_9); SNK_CHECK_GC(39);
+    py::Executor* executor_2 = py::make_executor();  SNK_KEEP(executor_2); SNK_CHECK_GC(39);
     SNK_TRY {
-        snakehead::Executor* pool = snk_h_executor_39_9;  SNK_KEEP(pool);
-        snakehead::Future<Tally*>* g = snakehead::submit_job(pool,
-                +[](snakehead::str a0, snakehead::Int a1) -> Tally* {
-                 return ::snk::jobs_snakehead_futures::tally(a0, a1); }, "last", 7);
-                SNK_KEEP(g, pool); SNK_DROP(pool); SNK_CHECK_GC(40);
-        ::snk::jobs_snakehead_futures::show(g);  SNK_CHECK(41);
+        py::Executor* pool = executor_2;  SNK_KEEP(pool);
+        py::Future<Tally*>* g = py::submit_job(pool,
+                +[](str a0, Int a1) -> Tally* { return jobs_snakehead_futures::tally(a0, a1); },
+                "last", 7);  SNK_KEEP(g, pool); SNK_DROP(pool); SNK_CHECK_GC(40);
+        jobs_snakehead_futures::show(g);  SNK_CHECK(41);
     } SNK_FINALLY {
-        snk_h_executor_39_9->shutdown(true);
+        executor_2->shutdown(true);
     } SNK_END_TRY
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Tally::trace_fields(snakehead::Tracer& t) const
+void Tally::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->total);
+    py::trace(t, this->name);
+    py::trace(t, this->total);
 }
 
 SNK_CLASS_TABLES(Tally, "Tally", "__main__");
 
-void Refused::trace_fields(snakehead::Tracer&) const {}
+void Refused::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Refused::gc_type{sizeof(Refused), &snakehead::trace_object<Refused>,
-        nullptr, false, 0, &Refused::descriptor};
-const snakehead::Descriptor Refused::descriptor{"Refused", &snakehead::Exception::descriptor,
-        &Refused::gc_type, "__main__", snakehead::type_id("__main__", "Refused"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Refused>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Refused::gc_type{sizeof(Refused), &py::trace_object<Refused>, nullptr, false, 0,
+        &Refused::descriptor};
+const py::Descriptor Refused::descriptor{"Refused", &Exception::descriptor, &Refused::gc_type,
+        "__main__", py::type_id("__main__", "Refused"), py::Kind::Class, 0,
+        py::object_offset_of<Refused>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::jobs_snakehead_futures

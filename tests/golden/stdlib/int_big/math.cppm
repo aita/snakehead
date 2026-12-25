@@ -37,6 +37,13 @@ export module math;
 
 import snakehead;
 
+namespace snk::math {
+
+namespace py = snakehead;
+using py::Int, py::tuple_of;
+
+}  // namespace snk::math
+
 export namespace snk::math {
 
 inline double inf{};
@@ -46,14 +53,14 @@ constexpr double e = 2.718281828459045;
 
 // L671: def factorial(n: int, /) -> int:
 // Find n!.
-snakehead::Int factorial(snakehead::Int n);
+Int factorial(Int n);
 
 }  // namespace snk::math
 
 namespace snk::math {
 
 // L684: def _gcd2(a: int, b: int, /) -> int:
-SNK_SMALL snakehead::Int _gcd2(snakehead::Int a, snakehead::Int b);
+SNK_SMALL Int _gcd2(Int a, Int b);
 
 }  // namespace snk::math
 
@@ -61,11 +68,11 @@ export namespace snk::math {
 
 // L687: def gcd(*integers: int) -> int:
 // Greatest Common Divisor.
-snakehead::Int gcd(snakehead::tuple_of<snakehead::Int> integers);
+Int gcd(tuple_of<Int> integers);
 
 // L696: def lcm(*integers: int) -> int:
 // Least Common Multiple.
-snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers);
+Int lcm(tuple_of<Int> integers);
 
 }  // namespace snk::math
 
@@ -73,7 +80,7 @@ namespace snk::math {
 
 // L712: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
-SNK_SMALL snakehead::Int _bit_length(snakehead::Int n);
+SNK_SMALL Int _bit_length(Int n);
 
 }  // namespace snk::math
 
@@ -81,7 +88,7 @@ export namespace snk::math {
 
 // L717: def isqrt(n: int, /) -> int:
 // Return the integer part of the square root of the input.
-snakehead::Int isqrt(snakehead::Int n);
+Int isqrt(Int n);
 
 // L734: def comb(n: int, k: int, /) -> int:
 // Number of ways to choose k items from n items without repetition and without order.
@@ -95,7 +102,7 @@ snakehead::Int isqrt(snakehead::Int n);
 //
 // Raises TypeError if either of the arguments are not integers.
 // Raises ValueError if either of the arguments are negative.
-snakehead::Int comb(snakehead::Int n, snakehead::Int k);
+Int comb(Int n, Int k);
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

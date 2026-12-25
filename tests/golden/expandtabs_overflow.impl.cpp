@@ -17,37 +17,36 @@ import snakehead;
 
 namespace snk::expandtabs_overflow {
 
+using py::OverflowError, py::str;
+
+constexpr const char* snk_file_ = "expandtabs_overflow.py";
+
 // L4: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 4, void);
-    SNK_ROOTS((snakehead::str) tmp_1, (snakehead::str) tmp_2, (snakehead::str) tmp_3,
-            (snakehead::str) tmp_4);
+    SNK_DEF("main", 4, void);  SNK_ROOTS((str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4);
 
     SNK_TRY {
         // L6: print("a\tb".expandtabs(2**63 - 1))
-        snakehead::str tmp_1 = snakehead::str("a\tb").expandtabs(std::int64_t{9223372036854775807});
+        str tmp_1 = str("a\tb").expandtabs(std::int64_t{9223372036854775807});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(6);
-    } SNK_EXCEPT(snakehead::OverflowError, e) {
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(6);
+    } SNK_EXCEPT(OverflowError, e) {
         // L8: print("OverflowError", e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-        snakehead::print("OverflowError", tmp_2);
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(8);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
+        py::print("OverflowError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(8);
     } SNK_END_TRY
     SNK_TRY {
         // L10: print("ab".expandtabs(-2**31 - 1))
-        snakehead::str tmp_3 = snakehead::str("ab").expandtabs(std::int64_t{-2147483649});
+        str tmp_3 = str("ab").expandtabs(std::int64_t{-2147483649});
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
-        snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(10);
-    } SNK_EXCEPT(snakehead::OverflowError, e) {
+        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(10);
+    } SNK_EXCEPT(OverflowError, e) {
         // L12: print("OverflowError", e)
-        snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
-        snakehead::print("OverflowError", tmp_4);
-                SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(12);
+        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
+        py::print("OverflowError", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(12);
     } SNK_END_TRY
-    snakehead::print(snakehead::repr(snakehead::str("a\tb").expandtabs(-std::int64_t{2147483648})));
-            SNK_CHECK_GC(13);
+    py::print(py::repr(str("a\tb").expandtabs(-std::int64_t{2147483648})));  SNK_CHECK_GC(13);
 }
 
 // expandtabs_overflow.py's top, which the initialisation runs.
@@ -55,21 +54,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::expandtabs_overflow::main();  SNK_CHECK_GC(16);
+    expandtabs_overflow::main();  SNK_CHECK_GC(16);
 }
 
 // The module's initialisation (expandtabs_overflow.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -78,7 +77,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::expandtabs_overflow::snk_h_init();  SNK_CHECK(16);
+    expandtabs_overflow::snk_h_init();  SNK_CHECK(16);
 }
 
 }  // namespace snk::expandtabs_overflow

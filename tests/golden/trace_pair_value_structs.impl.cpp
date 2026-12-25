@@ -24,25 +24,29 @@ import snakehead;
 
 namespace snk::trace_pair_value_structs {
 
+using py::list, py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "trace_pair_value_structs.py";
+
 // (the __repr__ @dataclass generates)
-snakehead::str Reg::repr_() const
+str Reg::repr_() const
 {
-    return snakehead::format("Reg(kind=", kind, ", index=", index, ")");
+    return py::format("Reg(kind=", kind, ", index=", index, ")");
 }
 
 // L15: def __init__(self) -> None:
 SNK_SMALL void Move::init_()
 {
-    pair = snakehead::stored<std::variant<std::pair<Reg, Reg>, std::monostate>>(this,
-            std::variant<std::pair<Reg, Reg>, std::monostate>{std::in_place_index<1>});
-    nested = snakehead::stored<std::pair<std::pair<Reg, Reg>, snakehead::Int>>(this,
-            std::pair<std::pair<Reg, Reg>, snakehead::Int>{
-            std::pair<Reg, Reg>{Reg{0, 0}, Reg{1, 1}}, 0});
-    triple = snakehead::stored<std::variant<std::tuple<Reg, Reg, Reg>, std::monostate>>(this,
-            std::variant<std::tuple<Reg, Reg, Reg>, std::monostate>{std::in_place_index<1>});
-    wide = snakehead::stored<std::tuple<std::pair<Reg, Reg>, snakehead::Int, snakehead::Int>>(this,
-            std::tuple<std::pair<Reg, Reg>, snakehead::Int, snakehead::Int>{
-            std::pair<Reg, Reg>{Reg{0, 0}, Reg{0, 1}}, 0, 0});
+    this->pair = py::stored<Optional<std::pair<Reg, Reg>>>(this,
+            Optional<std::pair<Reg, Reg>>{py::nothing});
+    this->nested = py::stored<std::pair<std::pair<Reg, Reg>, Int>>(this,
+            std::pair<std::pair<Reg, Reg>, Int>{std::pair<Reg, Reg>{Reg{0, 0}, Reg{1, 1}}, 0});
+    this->triple = py::stored<Optional<std::tuple<Reg, Reg, Reg>>>(this,
+            Optional<std::tuple<Reg, Reg, Reg>>{py::nothing});
+    this->wide = py::stored<std::tuple<std::pair<Reg, Reg>, Int, Int>>(this,
+            std::tuple<std::pair<Reg, Reg>, Int, Int>{std::pair<Reg, Reg>{Reg{0, 0}, Reg{0, 1}}, 0,
+            0});
 }
 
 // L22: def assign(self, src: Reg, dst: Reg) -> None:
@@ -50,18 +54,17 @@ SNK_SMALL void Move::assign(const Reg& src, const Reg& dst)
 {
     SNK_DEF("assign", 22, void);
 
-    pair = snakehead::stored<std::variant<std::pair<Reg, Reg>, std::monostate>>(this,
-            std::variant<std::pair<Reg, Reg>, std::monostate>{std::in_place_index<0>,
-            std::pair<Reg, Reg>{src, dst}});
-    nested = snakehead::stored<std::pair<std::pair<Reg, Reg>, snakehead::Int>>(this,
-            std::pair<std::pair<Reg, Reg>, snakehead::Int>{std::pair<Reg, Reg>{dst, src},
-            std::get<1>(nested) + 1});
-    triple = snakehead::stored<std::variant<std::tuple<Reg, Reg, Reg>, std::monostate>>(this,
-            std::variant<std::tuple<Reg, Reg, Reg>, std::monostate>{std::in_place_index<0>,
+    this->pair = py::stored<Optional<std::pair<Reg, Reg>>>(this,
+            Optional<std::pair<Reg, Reg>>{py::some, std::pair<Reg, Reg>{src, dst}});
+    this->nested = py::stored<std::pair<std::pair<Reg, Reg>, Int>>(this,
+            std::pair<std::pair<Reg, Reg>, Int>{std::pair<Reg, Reg>{dst, src},
+            std::get<1>(this->nested) + 1});
+    this->triple = py::stored<Optional<std::tuple<Reg, Reg, Reg>>>(this,
+            Optional<std::tuple<Reg, Reg, Reg>>{py::some,
             std::tuple<Reg, Reg, Reg>{src, dst, src}});
-    wide = snakehead::stored<std::tuple<std::pair<Reg, Reg>, snakehead::Int, snakehead::Int>>(this,
-            std::tuple<std::pair<Reg, Reg>, snakehead::Int, snakehead::Int>{
-            std::pair<Reg, Reg>{src, dst}, std::get<1>(wide) + 1, src.index});
+    this->wide = py::stored<std::tuple<std::pair<Reg, Reg>, Int, Int>>(this,
+            std::tuple<std::pair<Reg, Reg>, Int, Int>{std::pair<Reg, Reg>{src, dst},
+            std::get<1>(this->wide) + 1, src.index});
 }
 
 // L29: def main() -> None:
@@ -69,69 +72,65 @@ void main()
 {
     SNK_DEF("main", 29, void);
 
-    snakehead::list<Move*> moves;
-            SNK_ROOTS(moves, (Move*) m, (snakehead::Int) total, (Move*) m_item_1,
-                    (std::variant<std::pair<Reg, Reg>, std::monostate>) p,
-                    (std::variant<std::tuple<Reg, Reg, Reg>, std::monostate>) t,
-                    (std::variant<std::pair<Reg, Reg>, std::monostate>) first);
+    list<Move*> moves;
+            SNK_ROOTS(moves, (Move*) m, (Int) total, (Move*) m_item_1,
+                    (Optional<std::pair<Reg, Reg>>) p, (Optional<std::tuple<Reg, Reg, Reg>>) t,
+                    (Optional<std::pair<Reg, Reg>>) first);
     Move* m;
     for (std::int64_t i = 0; i < 50; ) {  SNK_GC_POLL(31);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 50, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 50, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            m = snakehead::init(snakehead::make<Move>());  SNK_KEEP(m);
-            if (snakehead::mod64(i, 2) == 0) {
-                m->assign(Reg{1, snakehead::small(i)}, Reg{2, snakehead::small(i + 1)});
-                        SNK_CHECK(34);
+            m = py::init(py::make<Move>());  SNK_KEEP(m);
+            if (py::mod64(i, 2) == 0) {
+                m->assign(Reg{1, py::small(i)}, Reg{2, py::small(i + 1)});  SNK_CHECK(34);
             }
             moves.append(m);
         }
     }
-    snakehead::Int total = 0;  SNK_KEEP(total);
+    Int total = 0;  SNK_KEEP(total);
     for (Move* m_item_1 : moves) {  SNK_KEEP(m_item_1); SNK_GC();
         m = m_item_1;  SNK_KEEP(m); SNK_POLL(37);
-        std::variant<std::pair<Reg, Reg>, std::monostate> p = m->pair;  SNK_KEEP(p);
-        if (p.index() != 1) {
-            total += std::get<0>(*std::get_if<0>(&p)).index +
-                    std::get<1>(*std::get_if<0>(&p)).index;  SNK_KEEP(total, p);
+        Optional<std::pair<Reg, Reg>> p = m->pair;  SNK_KEEP(p);
+        if (p != none) {
+            total += std::get<0>(*p).index + std::get<1>(*p).index;  SNK_KEEP(total, p);
         }
                 SNK_DROP(p);
         total += std::get<1>(std::get<0>(m->nested)).index + std::get<1>(m->nested);
                 SNK_KEEP(total);
-        total += snakehead::own::add<1>(std::get<0>(std::get<0>(m->wide)).kind +
-                std::get<1>(m->wide), std::get<2>(m->wide));  SNK_KEEP(total);
-        std::variant<std::tuple<Reg, Reg, Reg>, std::monostate> t = m->triple;  SNK_KEEP(t);
-        if (t.index() != 1) {
-            total += std::get<2>(*std::get_if<0>(&t)).kind;  SNK_KEEP(total, t);
+        total += py::own::add<1>(std::get<0>(std::get<0>(m->wide)).kind + std::get<1>(m->wide),
+                std::get<2>(m->wide));  SNK_KEEP(total);
+        Optional<std::tuple<Reg, Reg, Reg>> t = m->triple;  SNK_KEEP(t);
+        if (t != none) {
+            total += std::get<2>(*t).kind;  SNK_KEEP(total, t);
         }
                 SNK_DROP(t);
     }
             SNK_DROP(m);
-    snakehead::print(total);  SNK_KEEP(total); SNK_CHECK_GC(46);
-    std::variant<std::pair<Reg, Reg>, std::monostate> first = moves.unchecked(0)->pair;
+    py::print(total);  SNK_KEEP(total); SNK_CHECK_GC(46);
+    Optional<std::pair<Reg, Reg>> first = moves.unchecked(0)->pair;
             SNK_KEEP(first); SNK_DROP(moves);
-    if (first.index() != 1) {
-        snakehead::print(std::get<0>(*std::get_if<0>(&first)),
-                std::get<1>(*std::get_if<0>(&first)));  SNK_KEEP(first); SNK_CHECK_GC(49);
+    if (first != none) {
+        py::print(std::get<0>(*first), std::get<1>(*first));  SNK_KEEP(first); SNK_CHECK_GC(49);
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Reg::trace_fields(snakehead::Tracer& t) const
+void Reg::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->kind);
-    snakehead::trace(t, this->index);
+    py::trace(t, this->kind);
+    py::trace(t, this->index);
 }
 
-const snakehead::Descriptor Reg::descriptor{"Reg", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Reg"), snakehead::Kind::Value};
+const py::Descriptor Reg::descriptor{"Reg", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Reg"), py::Kind::Value};
 
-void Move::trace_fields(snakehead::Tracer& t) const
+void Move::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->pair);
-    snakehead::trace(t, this->nested);
-    snakehead::trace(t, this->triple);
-    snakehead::trace(t, this->wide);
+    py::trace(t, this->pair);
+    py::trace(t, this->nested);
+    py::trace(t, this->triple);
+    py::trace(t, this->wide);
 }
 
 SNK_CLASS_TABLES(Move, "Move", "__main__");

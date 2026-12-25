@@ -20,9 +20,13 @@ export module features_text_bytes;
 
 import snakehead;
 
-export namespace snk::features_text_bytes {
+namespace snk::features_text_bytes {
 
-inline constexpr const char* snk_file_ = "features_text_bytes.py";
+namespace py = snakehead;
+
+}  // namespace snk::features_text_bytes
+
+export namespace snk::features_text_bytes {
 
 // L7: def str_ops() -> None:
 void str_ops();

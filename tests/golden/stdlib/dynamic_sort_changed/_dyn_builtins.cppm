@@ -18,9 +18,16 @@ export module _dyn_builtins;
 
 import snakehead;
 
+namespace snk::_dyn_builtins {
+
+namespace py = snakehead;
+using py::Any;
+
+}  // namespace snk::_dyn_builtins
+
 export namespace snk::_dyn_builtins {
 
 // L91: def ord_(c, /):
-SNK_SMALL snakehead::Any ord_(snakehead::Any c);
+SNK_SMALL Any ord_(Any c);
 
 }  // namespace snk::_dyn_builtins

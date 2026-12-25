@@ -16,31 +16,33 @@ import snakehead;
 
 namespace snk::decorated_main {
 
+constexpr const char* snk_file_ = "decorated_main.py";
+
 void wrapper_closure_0::operator()()
 {
     SNK_DEF_RECURSIVE("wrapper", 8, void);
 
-    snakehead::print("start");  SNK_GC();
+    py::print("start");  SNK_GC();
     f();  SNK_CHECK_GC(10);
-    snakehead::print("end");  SNK_GC();
+    py::print("end");  SNK_GC();
 }
 
 // L7: def show(f: Callable[[], None]) -> Callable[[], None]:
-snakehead::fn<void()> show(snakehead::fn<void()> f)
+fn<void()> show(fn<void()> f)
 {
-    SNK_DEF("show", 7, snakehead::fn<void()>);
+    SNK_DEF("show", 7, fn<void()>);
 
-    snakehead::fn<void()> wrapper = wrapper_closure_0{f};
+    fn<void()> wrapper = wrapper_closure_0{f};
 
     return wrapper;
 }
 
 // L16: def first(f: Callable[[], None]) -> Callable[[], None]:
-SNK_SMALL snakehead::fn<void()> first(snakehead::fn<void()> f)
+SNK_SMALL fn<void()> first(fn<void()> f)
 {
-    SNK_DEF("first", 16, snakehead::fn<void()>);
+    SNK_DEF("first", 16, fn<void()>);
 
-    snakehead::print("first");
+    py::print("first");
     return f;
 }
 
@@ -53,7 +55,7 @@ SNK_SMALL void _decorated_main()
 {
     SNK_DEF("main", 21, void);
 
-    snakehead::print("main");
+    py::print("main");
 }
 
 // L26: @first def other() -> None:
@@ -61,7 +63,7 @@ SNK_SMALL void _decorated_other()
 {
     SNK_DEF("other", 26, void);
 
-    snakehead::print("other");
+    py::print("other");
 }
 
 }  // namespace snk::decorated_main
@@ -74,38 +76,34 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L21: first
-    snakehead::fn<void()> first_1 = ::snk::decorated_main::first(
-            ::snk::decorated_main::_decorated_main);  SNK_CHECK(21);
-    ::snk::decorated_main::main = snakehead::stored_global<snakehead::fn<void()>>(first_1);
-            SNK_CHECK(21);
+    fn<void()> first_1 = decorated_main::first(decorated_main::_decorated_main);  SNK_CHECK(21);
+    decorated_main::main = py::stored_global<fn<void()>>(first_1);  SNK_CHECK(21);
 
     // L26: first
-    snakehead::fn<void()> first_2 = ::snk::decorated_main::first(
-            ::snk::decorated_main::_decorated_other);  SNK_CHECK(26);
-    ::snk::decorated_main::other = snakehead::stored_global<snakehead::fn<void()>>(first_2);
-            SNK_CHECK(26);
+    fn<void()> first_2 = decorated_main::first(decorated_main::_decorated_other);  SNK_CHECK(26);
+    decorated_main::other = py::stored_global<fn<void()>>(first_2);  SNK_CHECK(26);
 
-    ::snk::decorated_main::other();  SNK_CHECK_GC(31);
-    ::snk::decorated_main::main();  SNK_CHECK(34);
+    decorated_main::other();  SNK_CHECK_GC(31);
+    decorated_main::main();  SNK_CHECK(34);
 }
 
 // The module's initialisation (decorated_main.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -114,14 +112,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::decorated_main::snk_h_init();  SNK_CHECK(21);
+    decorated_main::snk_h_init();  SNK_CHECK(21);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void wrapper_closure_0::trace_fields(snakehead::Tracer& t) const
+void wrapper_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->f);
+    py::trace(t, this->f);
 }
 
 }  // namespace snk::decorated_main

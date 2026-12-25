@@ -22,6 +22,10 @@ import snakehead;
 
 namespace snk::reflect_properties {
 
+using py::AttributeError, py::Exception, py::TypeError, py::ValueError, py::dict;
+
+constexpr const char* snk_file_ = "reflect_properties.py";
+
 // (the __init__ @dataclass generates)
 void Rect::init_(double w, double h)
 {
@@ -32,35 +36,33 @@ void Rect::init_(double w, double h)
 // L17: def area(self) -> float:
 double Rect::area()
 {
-    return w * h;
+    return this->w * this->h;
 }
 
 // L21: def broken(self) -> int:
-snakehead::Int Rect::broken()
+Int Rect::broken()
 {
-    SNK_DEF("broken", 21, snakehead::Int);
+    SNK_DEF("broken", 21, Int);
 
     // L22: raise AttributeError("no broken")
-    SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-            snakehead::box(snakehead::str("no broken"))), 22);
+    SNK_RAISE(py::exception_with<AttributeError>(py::box(str("no broken"))), 22);
 }
 
 // L25: def bad(self) -> int:
-snakehead::Int Rect::bad()
+Int Rect::bad()
 {
-    SNK_DEF("bad", 25, snakehead::Int);
+    SNK_DEF("bad", 25, Int);
 
     // L26: raise ValueError("bad getter")
-    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-            snakehead::box(snakehead::str("bad getter"))), 26);
+    SNK_RAISE(py::exception_with<ValueError>(py::box(str("bad getter"))), 26);
 }
 
 // L29: def nums(self) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> Rect::nums()
+SNK_SMALL list<Int> Rect::nums()
 {
-    SNK_DEF("nums", 29, snakehead::list<snakehead::Int>);
+    SNK_DEF("nums", 29, list<Int>);
 
-    return snakehead::list<snakehead::Int>{1, 2};
+    return list<Int>{1, 2};
 }
 
 // L34: def __init__(self, s: float) -> None:
@@ -78,68 +80,64 @@ SNK_SMALL double Square::area()
 }
 
 // L42: def show(o: Rect, n: str) -> None:
-void show(Rect* o, snakehead::str n)
+void show(Rect* o, str n)
 {
     SNK_DEF("show", 42, void);
-    SNK_ROOTS(o, n, (snakehead::Any) v, (snakehead::str) tmp_2, (snakehead::str) tmp_3,
-            (snakehead::str) tmp_5, (snakehead::Any) d, (snakehead::Any) w, (snakehead::str) tmp_6);
+    SNK_ROOTS(o, n, (Any) v, (str) tmp_2, (str) tmp_3, (str) tmp_5, (Any) d, (Any) w, (str) tmp_6);
 
     SNK_TRY {
-        snakehead::Any v = snakehead::reflect::getattr(o, n);  SNK_KEEP(v, o, n); SNK_CHECK_GC(44);
-        if (snakehead::any_is_float(v)) {  SNK_KEEP(v);
+        Any v = py::reflect::getattr(o, n);  SNK_KEEP(v, o, n); SNK_CHECK_GC(44);
+        if (py::any_is_float(v)) {  SNK_KEEP(v);
             // L46: print(n, "=", v)
-            double tmp_1 = snakehead::unbox_float(v, nullptr);  SNK_KEEP(v); SNK_CHECK_GC(46);
-            snakehead::print(n, "=", tmp_1);  SNK_KEEP(n); SNK_CHECK_GC(46);
+            double tmp_1 = py::unbox_float(v, nullptr);  SNK_KEEP(v); SNK_CHECK_GC(46);
+            py::print(n, "=", tmp_1);  SNK_KEEP(n); SNK_CHECK_GC(46);
         } else {  SNK_KEEP(v);
-            snakehead::print(n, "is something");  SNK_KEEP(n); SNK_CHECK_GC(48);
+            py::print(n, "is something");  SNK_KEEP(n); SNK_CHECK_GC(48);
         }
                 SNK_DROP(v); SNK_GC();
-    } SNK_EXCEPT(snakehead::AttributeError, e) {
+    } SNK_EXCEPT(AttributeError, e) {
         // L50: print(n, "AttributeError", e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(50);
-        snakehead::print(n, "AttributeError", tmp_2);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(50);
+        py::print(n, "AttributeError", tmp_2);
                 SNK_KEEP(n, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(50);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+    } SNK_EXCEPT(ValueError, e) {
         // L52: print(n, "ValueError", e)
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(52);
-        snakehead::print(n, "ValueError", tmp_3);
-                SNK_KEEP(n, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(52);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(52);
+        py::print(n, "ValueError", tmp_3);  SNK_KEEP(n, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(52);
     } SNK_END_TRY
     SNK_TRY {
         // L54: print("has", n, hasattr(o, n))
-        bool tmp_4 = snakehead::reflect::hasattr(o, n);  SNK_KEEP(o, n); SNK_CHECK_GC(54);
-        snakehead::print("has", n, tmp_4);  SNK_KEEP(n); SNK_CHECK_GC(54);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        bool tmp_4 = py::reflect::hasattr(o, n);  SNK_KEEP(o, n); SNK_CHECK_GC(54);
+        py::print("has", n, tmp_4);  SNK_KEEP(n); SNK_CHECK_GC(54);
+    } SNK_EXCEPT(ValueError, e) {
         // L56: print("has", n, "ValueError", e)
-        snakehead::str tmp_5 = snakehead::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(56);
-        snakehead::print("has", n, "ValueError", tmp_5);
+        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(56);
+        py::print("has", n, "ValueError", tmp_5);
                 SNK_KEEP(n, tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(56);
     } SNK_END_TRY
-    snakehead::Any d = snakehead::box(snakehead::str("dflt"));  SNK_KEEP(d); SNK_GC();
+    Any d = py::box(str("dflt"));  SNK_KEEP(d); SNK_GC();
     SNK_TRY {
-        snakehead::Any w = snakehead::reflect::getattr_or(o, n, d);
-                SNK_KEEP(w, o, n, d); SNK_CHECK_GC(59);
-        snakehead::print("or", n, snakehead::any_is_str(w));
-                SNK_KEEP(n, w); SNK_DROP(w); SNK_CHECK_GC(60);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        Any w = py::reflect::getattr_or(o, n, d);  SNK_KEEP(w, o, n, d); SNK_CHECK_GC(59);
+        py::print("or", n, py::any_is_str(w));  SNK_KEEP(n, w); SNK_DROP(w); SNK_CHECK_GC(60);
+    } SNK_EXCEPT(ValueError, e) {
         // L62: print("or", n, "ValueError", e)
-        snakehead::str tmp_6 = snakehead::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(62);
-        snakehead::print("or", n, "ValueError", tmp_6);
+        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(62);
+        py::print("or", n, "ValueError", tmp_6);
                 SNK_KEEP(n, tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(62);
     } SNK_END_TRY
 }
 
 // L71: def write(o: Rect, n: str) -> None:
-void write(Rect* o, snakehead::str n)
+void write(Rect* o, str n)
 {
-    SNK_DEF("write", 71, void);  SNK_ROOTS(o, n, (snakehead::str) tmp_1);
+    SNK_DEF("write", 71, void);  SNK_ROOTS(o, n, (str) tmp_1);
 
     SNK_TRY {
-        snakehead::reflect::setattr(o, n, snakehead::box(3.0));  SNK_KEEP(n, o); SNK_CHECK_GC(73);
-    } SNK_EXCEPT(snakehead::AttributeError, e) {
+        py::reflect::setattr(o, n, py::box(3.0));  SNK_KEEP(n, o); SNK_CHECK_GC(73);
+    } SNK_EXCEPT(AttributeError, e) {
         // L75: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(75);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(75);
     } SNK_END_TRY
 }
 
@@ -147,104 +145,87 @@ void write(Rect* o, snakehead::str n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Rect*) rect_1, (Square*) square_1, (snakehead::shadow::ErasedWide) snk_held_1,
-            (Rect*) o_item_1, (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::str) n_item_1,
-            (snakehead::str) snk_u, (snakehead::str) tmp_1, (snakehead::str) snk_u_1,
-            (snakehead::str) tmp_2, (snakehead::list<snakehead::str>) snk_h_comp_87_6,
-            (snakehead::list<snakehead::reflect::FieldInfo*>) tmp_3,
-            (snakehead::reflect::FieldInfo*) snk_h_v_f_87_6,
-            (snakehead::dict<snakehead::str, snakehead::Any>) tmp_4,
-            (snakehead::shadow::ErasedWide) snk_held_3,
-            (std::pair<snakehead::str, snakehead::Any>) snk_h_item88_4);
+    SNK_ROOTS((Rect*) rect_1, (Square*) square_1, (py::shadow::ErasedWide) held, (Rect*) o_item_1,
+            (py::shadow::ErasedWide) held_2, (str) n_item_1, (str) snk_u, (str) tmp_1,
+            (str) snk_u_1, (str) tmp_2, (list<str>) comp, (list<py::reflect::FieldInfo*>) tmp_3,
+            (py::reflect::FieldInfo*) f, (dict<str, Any>) tmp_4, (py::shadow::ErasedWide) held_3,
+            (std::pair<str, Any>) item88_4);
 
     // L65: for o in [Rect(2.0, 3.0), Square(4.0)]:
     //          for n in ["area", "broken", "bad", "w"]:
     //              show(o, n)
 
-    Rect* rect_1 = snakehead::init_rooted(snakehead::make<Rect>(), 2.0, 3.0);
-            SNK_KEEP(rect_1); SNK_GC();
-    Square* square_1 = snakehead::init(snakehead::make<Square>(), 4.0);
-            SNK_KEEP(square_1); SNK_CHECK(65);
+    Rect* rect_1 = py::init_rooted(py::make<Rect>(), 2.0, 3.0);  SNK_KEEP(rect_1); SNK_GC();
+    Square* square_1 = py::init(py::make<Square>(), 4.0);  SNK_KEEP(square_1); SNK_CHECK(65);
     {
-        auto&& snk_held_1 = snakehead::list<Rect*>{rect_1, square_1};  SNK_KEEP(snk_held_1);
+        auto&& held = list<Rect*>{rect_1, square_1};  SNK_KEEP(held);
 
-        for (Rect* o_item_1 : snk_held_1) {  SNK_KEEP(o_item_1); SNK_GC();
-            ::snk::reflect_properties::o = o_item_1;  SNK_POLL(65);
+        for (Rect* o_item_1 : held) {  SNK_KEEP(o_item_1); SNK_GC();
+            reflect_properties::o = o_item_1;  SNK_POLL(65);
 
 
-            ::snk::reflect_properties::snk_h_set_o = true;
+            reflect_properties::snk_h_set_o = true;
             {
-                auto&& snk_held_2 = snakehead::list<snakehead::str>{"area", "broken", "bad", "w"};
-                        SNK_KEEP(snk_held_2);
-                for (snakehead::str n_item_1 : snk_held_2) {  SNK_KEEP(n_item_1); SNK_GC();
-                    ::snk::reflect_properties::n = n_item_1;  SNK_POLL(66);
-                    ::snk::reflect_properties::snk_h_set_n = true;
+                auto&& held_2 = list<str>{"area", "broken", "bad", "w"};  SNK_KEEP(held_2);
+                for (str n_item_1 : held_2) {  SNK_KEEP(n_item_1); SNK_GC();
+                    reflect_properties::n = n_item_1;  SNK_POLL(66);
+                    reflect_properties::snk_h_set_n = true;
                     // L67: show(o, n)
-                    Rect* o_1 = ::snk::reflect_properties::o;
-                    snakehead::str n_1 = ::snk::reflect_properties::n;
-                    ::snk::reflect_properties::show(o_1, n_1);  SNK_CHECK(67);
+                    Rect* o_1 = reflect_properties::o;
+                    str n_1 = reflect_properties::n;
+                    reflect_properties::show(o_1, n_1);  SNK_CHECK(67);
                 }
             }
         }
     }
-    ::snk::reflect_properties::r = snakehead::stored_global<Rect*>(
-            snakehead::init_rooted(snakehead::make<Rect>(), 1.0, 1.0));  SNK_GC();
+    reflect_properties::r = py::stored_global<Rect*>(py::init_rooted(py::make<Rect>(), 1.0, 1.0));
+            SNK_GC();
 
-    ::snk::reflect_properties::write(::snk::reflect_properties::r, "area");  SNK_CHECK(78);
+    reflect_properties::write(reflect_properties::r, "area");  SNK_CHECK(78);
     SNK_TRY {
-        snakehead::reflect::set(::snk::reflect_properties::r, "area", snakehead::box(3.0));
-                SNK_CHECK_GC(80);
-    } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::AttributeError, snakehead::TypeError), e) {
+        py::reflect::set(reflect_properties::r, "area", py::box(3.0));  SNK_CHECK_GC(80);
+    } SNK_EXCEPT_OF(Exception, (AttributeError, TypeError), e) {
         // L82: print(type(e).__name__, e)
-        snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-                SNK_KEEP(snk_u); SNK_GC();
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(82);
-        snakehead::print(snk_u, tmp_1);
-                SNK_KEEP(snk_u, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(82);
+        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(82);
+        py::print(snk_u, tmp_1);  SNK_KEEP(snk_u, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(82);
     } SNK_END_TRY
     SNK_TRY {
-        snakehead::reflect::get<double, double>(::snk::reflect_properties::r, "area",
-                &snakehead::float_type);  SNK_CHECK_GC(84);
-    } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::AttributeError, snakehead::TypeError), e) {
+        py::reflect::get<double, double>(reflect_properties::r, "area", &py::float_type);
+                SNK_CHECK_GC(84);
+    } SNK_EXCEPT_OF(Exception, (AttributeError, TypeError), e) {
         // L86: print(type(e).__name__, e)
-        snakehead::str snk_u_1 = snakehead::type_attr_name(snakehead::type_of(e));
-                SNK_KEEP(snk_u_1); SNK_GC();
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(86);
-        snakehead::print(snk_u_1, tmp_2);
+        str snk_u_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_1); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(86);
+        py::print(snk_u_1, tmp_2);
                 SNK_KEEP(snk_u_1, tmp_2); SNK_DROP(snk_u_1, tmp_2); SNK_CHECK_GC(86);
     } SNK_END_TRY
     // L87: print([f.name for f in reflect.fields(r)])
-    snakehead::list<snakehead::str> snk_h_comp_87_6;  SNK_KEEP(snk_h_comp_87_6);
+    list<str> comp;  SNK_KEEP(comp);
     // L87: [f.name for f in reflect.fields(r)])
-    snakehead::list<snakehead::reflect::FieldInfo*> tmp_3 =
-            snakehead::reflect::fields(::snk::reflect_properties::r);
+    list<py::reflect::FieldInfo*> tmp_3 = py::reflect::fields(reflect_properties::r);
             SNK_KEEP(tmp_3); SNK_CHECK_GC(87);
-    for (snakehead::reflect::FieldInfo* snk_h_v_f_87_6 : tmp_3) {
-                SNK_KEEP(snk_h_v_f_87_6); SNK_GC_POLL(87);
-        snk_h_comp_87_6.append(snk_h_v_f_87_6->name);
+    for (py::reflect::FieldInfo* f : tmp_3) {  SNK_KEEP(f); SNK_GC_POLL(87);
+        comp.append(f->name);
     }
             SNK_DROP(tmp_3);
-    snakehead::print(snk_h_comp_87_6);
-            SNK_KEEP(snk_h_comp_87_6); SNK_DROP(snk_h_comp_87_6); SNK_CHECK_GC(87);
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(87);
     // L88: for k, v in vars(r).items():
     //          print(k)
-    snakehead::dict<snakehead::str, snakehead::Any> tmp_4 =
-            snakehead::reflect::vars(::snk::reflect_properties::r);
+    dict<str, Any> tmp_4 = py::reflect::vars(reflect_properties::r);
             SNK_KEEP(tmp_4); SNK_CHECK_GC(88);
     {
-        auto&& snk_held_3 = tmp_4.items();  SNK_KEEP(snk_held_3); SNK_GC();
-        for (std::pair<snakehead::str, snakehead::Any> snk_h_item88_4 : snk_held_3) {
-                    SNK_KEEP(snk_h_item88_4); SNK_GC_POLL(88);
+        auto&& held_3 = tmp_4.items();  SNK_KEEP(held_3); SNK_GC();
+        for (std::pair<str, Any> item88_4 : held_3) {  SNK_KEEP(item88_4); SNK_GC_POLL(88);
             // L88: for k, v in vars(r).items():
-            std::pair<snakehead::str, snakehead::Any> values_1 = snk_h_item88_4;
-            ::snk::reflect_properties::k = snakehead::stored_global<snakehead::str>(values_1.first);
-            ::snk::reflect_properties::v =
-                    snakehead::stored_global<snakehead::Any>(values_1.second);
-            ::snk::reflect_properties::snk_h_set_k = true;
-            ::snk::reflect_properties::snk_h_set_v = true;
+            std::pair<str, Any> values_1 = item88_4;
+            reflect_properties::k = py::stored_global<str>(values_1.first);
+            reflect_properties::v = py::stored_global<Any>(values_1.second);
+            reflect_properties::snk_h_set_k = true;
+            reflect_properties::snk_h_set_v = true;
             // L89: print(k)
-            snakehead::str k_1 = ::snk::reflect_properties::k;
-            snakehead::print(k_1);  SNK_CHECK(89);
+            str k_1 = reflect_properties::k;
+            py::print(k_1);  SNK_CHECK(89);
         }
     }
 }
@@ -253,19 +234,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -274,33 +255,33 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::reflect_properties::snk_h_init();  SNK_CHECK(65);
+    reflect_properties::snk_h_init();  SNK_CHECK(65);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Rect::trace_fields(snakehead::Tracer& t) const
+void Rect::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->w);
-    snakehead::trace(t, this->h);
+    py::trace(t, this->w);
+    py::trace(t, this->h);
 }
 
-const snakehead::GcType Rect::gc_type{sizeof(Rect), nullptr, nullptr, false, 0, &Rect::descriptor};
-const snakehead::Descriptor Rect::descriptor{"Rect", nullptr, &Rect::gc_type, "__main__",
-        snakehead::type_id("__main__", "Rect"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Rect>, 0, nullptr, &Rect_table_};
+const py::GcType Rect::gc_type{sizeof(Rect), nullptr, nullptr, false, 0, &Rect::descriptor};
+const py::Descriptor Rect::descriptor{"Rect", nullptr, &Rect::gc_type, "__main__",
+        py::type_id("__main__", "Rect"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Rect>, 0, nullptr,
+        &Rect_table_};
 
-void Square::trace_fields(snakehead::Tracer& t) const
+void Square::trace_fields(py::Tracer& t) const
 {
     Rect::trace_fields(t);
 }
 
-const snakehead::GcType Square::gc_type{sizeof(Square), nullptr, Rect::gc_type.finalize, false, 0,
+const py::GcType Square::gc_type{sizeof(Square), nullptr, Rect::gc_type.finalize, false, 0,
         &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Rect::descriptor, &Square::gc_type,
-        "__main__", snakehead::type_id("__main__", "Square"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Square>, 1, snakehead::ancestors<Rect>, &Square_table_};
+const py::Descriptor Square::descriptor{"Square", &Rect::descriptor, &Square::gc_type, "__main__",
+        py::type_id("__main__", "Square"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Square>, 1,
+        py::ancestors<Rect>, &Square_table_};
 
 }  // namespace snk::reflect_properties

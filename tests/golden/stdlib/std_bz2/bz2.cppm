@@ -26,6 +26,12 @@ export module bz2;
 
 import snakehead;
 
+namespace snk::bz2 {
+
+namespace py = snakehead;
+
+}  // namespace snk::bz2
+
 export namespace snk::bz2 {
 
 // ../../stdlib/bz2.py's top, which the initialisation runs.

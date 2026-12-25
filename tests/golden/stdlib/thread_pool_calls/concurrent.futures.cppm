@@ -19,6 +19,12 @@ export module concurrent.futures;
 
 import snakehead;
 
+namespace snk::concurrent::futures {
+
+namespace py = snakehead;
+
+}  // namespace snk::concurrent::futures
+
 export namespace snk::concurrent::futures {
 
 // ../../stdlib/concurrent/futures/__init__.py's top, which the initialisation runs.

@@ -13,27 +13,32 @@ export module unpacked_in_loops;
 
 import snakehead;
 
+namespace snk::unpacked_in_loops {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list;
+
+}  // namespace snk::unpacked_in_loops
+
 export namespace snk::unpacked_in_loops {
 
-inline constexpr const char* snk_file_ = "unpacked_in_loops.py";
-
 // L5: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L10: def pick(boxes: list[Box], i: int) -> Box:
-SNK_SMALL Box* pick(snakehead::list<Box*> boxes, snakehead::Int i);
+SNK_SMALL Box* pick(list<Box*> boxes, Int i);
 
 // L14: def run(steps: int) -> int:
-snakehead::Int run(snakehead::Int steps);
+Int run(Int steps);
 
 // L36: def main() -> None:
 SNK_SMALL void main();

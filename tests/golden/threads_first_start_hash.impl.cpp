@@ -22,20 +22,24 @@ import threading;
 
 namespace snk::threads_first_start_hash {
 
+using py::Optional, py::fn, py::set, py::str;
+
+constexpr const char* snk_file_ = "threads_first_start_hash.py";
+
 // L27: def __init__(self, n: int) -> None:
-SNK_SMALL void W::init_(snakehead::Int n)
+SNK_SMALL void W::init_(Int n)
 {
-    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
+    py::store(this, this->n, py::stored<Int>(this, n));
 }
 
 // L30: def __hash__(self) -> int:
-SNK_SMALL snakehead::Int W::hash_()
+SNK_SMALL Int W::hash_()
 {
-    SNK_DEF("__hash__", 30, snakehead::Int);
+    SNK_DEF("__hash__", 30, Int);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this);
-    ::snk::threads_first_start_hash::start();  SNK_CHECK_GC(31);
-    return snakehead::load(n);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
+    threads_first_start_hash::start();  SNK_CHECK_GC(31);
+    return py::load(this->n);
 }
 
 // L12: def grow() -> None:
@@ -49,13 +53,12 @@ void grow()
     //              del TABLE[8:]
     while (true) {  SNK_GC();
         bool item_1{};
-        SNK_REQUIRE(snakehead::load_global(::snk::threads_first_start_hash::STOP).item(0, item_1),
-                13);
+        SNK_REQUIRE(py::load_global(threads_first_start_hash::STOP).item(0, item_1), 13);
         if (!(!item_1))
             break;  SNK_POLL(13);
-        snakehead::load_global(::snk::threads_first_start_hash::TABLE).append(1);
-        if (snakehead::len(snakehead::load_global(::snk::threads_first_start_hash::TABLE)) > 3000) {
-            snakehead::load_global(::snk::threads_first_start_hash::TABLE).erase_slice(8, nullptr);
+        py::load_global(threads_first_start_hash::TABLE).append(1);
+        if (py::len(py::load_global(threads_first_start_hash::TABLE)) > 3000) {
+            py::load_global(threads_first_start_hash::TABLE).erase_slice(8, nullptr);
                     SNK_CHECK(16);
         }
     }
@@ -64,54 +67,50 @@ void grow()
 // L19: def start() -> None:
 SNK_SMALL void start()
 {
-    SNK_DEF("start", 19, void);
-    SNK_ROOTS((snakehead::fn<void()>) _call0_1, (::snk::threading::Thread*) t);
+    SNK_DEF("start", 19, void);  SNK_ROOTS((fn<void()>) _call0_1, (::snk::threading::Thread*) t);
 
-    if (snakehead::len(snakehead::load_global(::snk::threads_first_start_hash::STARTED)) == 0) {
+    if (py::len(py::load_global(threads_first_start_hash::STARTED)) == 0) {
         // L21: t = Thread(target=grow)
-        snakehead::fn<void()> _call0_1 =
-                ::snk::threading::_call0<bool>(::snk::threads_first_start_hash::grow, false);
+        fn<void()> _call0_1 = ::snk::threading::_call0<bool>(threads_first_start_hash::grow, false);
                 SNK_KEEP(_call0_1); SNK_GC();
-        ::snk::threading::Thread* t = snakehead::init_rooted(
-                snakehead::make<::snk::threading::Thread>(), _call0_1,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "grow");
+        ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(),
+                _call0_1, Optional<str>{py::nothing}, "grow");
                 SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK_GC(21);
-        snakehead::load_global(::snk::threads_first_start_hash::STARTED).append(t);
+        py::load_global(threads_first_start_hash::STARTED).append(t);
         t->start();  SNK_CHECK(23);
     }
 }
 
 // L35: def work(ws: list[W]) -> int:
-snakehead::Int work(snakehead::list<W*> ws)
+Int work(list<W*> ws)
 {
-    SNK_DEF("work", 35, snakehead::Int);
+    SNK_DEF("work", 35, Int);
 
-    snakehead::list<snakehead::Int> xs =
-            snakehead::load_global(::snk::threads_first_start_hash::TABLE);
+    list<Int> xs = py::load_global(threads_first_start_hash::TABLE);
     std::int64_t bad = 0;  SNK_ROOTS(ws, xs);
     for (std::int64_t i = 0; i < 200000; ) {  SNK_GC_POLL(38);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 200000, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 200000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L39: if i == 1000 and len(set(ws)) != 1:
             //          bad += 1
             if (i == 1000) {
-                snakehead::set<W*> tmp_1 = snakehead::set_of(ws);  SNK_KEEP(ws); SNK_CHECK(39);
-                snakehead::Int tmp_2 = snakehead::len(tmp_1);  SNK_CHECK(39);
+                set<W*> tmp_1 = py::set_of(ws);  SNK_KEEP(ws); SNK_CHECK(39);
+                Int tmp_2 = py::len(tmp_1);  SNK_CHECK(39);
                 if (tmp_2 != 1) {
                     bad += 1;
                 }
             }
-            SNK_REQUIRE(xs.put(0, snakehead::small(i)), 41);
+            SNK_REQUIRE(xs.put(0, py::small(i)), 41);
             // L42: if xs[0] != i:
             //          bad += 1
-            snakehead::Int item_1{};
+            Int item_1{};
             SNK_REQUIRE(xs.item(0, item_1), 42);
-            if (item_1 != snakehead::small(i)) {
+            if (item_1 != py::small(i)) {
                 bad += 1;
             }
         }
     }
-    return snakehead::small(bad);
+    return py::small(bad);
 }
 
 // L47: def main() -> None:
@@ -119,24 +118,21 @@ void main()
 {
     SNK_DEF("main", 47, void);
 
-    W* w = snakehead::init(snakehead::make<W>(), 1);
-            SNK_ROOTS(w, (snakehead::Int) work_1, (snakehead::shadow::ErasedWide) snk_held_2,
+    W* w = py::init(py::make<W>(), 1);
+            SNK_ROOTS(w, (Int) work_1, (py::shadow::ErasedWide) held,
                     (::snk::threading::Thread*) t);
     // L49: print(work([w]))
-    snakehead::Int work_1 = ::snk::threads_first_start_hash::work(snakehead::list<W*>{w});
+    Int work_1 = threads_first_start_hash::work(list<W*>{w});
             SNK_KEEP(work_1); SNK_DROP(w); SNK_CHECK_GC(49);
-    snakehead::print(work_1);  SNK_KEEP(work_1); SNK_CHECK(49);
-    SNK_REQUIRE(snakehead::load_global(::snk::threads_first_start_hash::STOP).put(0, true), 50);
-            SNK_GC();
+    py::print(work_1);  SNK_KEEP(work_1); SNK_CHECK(49);
+    SNK_REQUIRE(py::load_global(threads_first_start_hash::STOP).put(0, true), 50);  SNK_GC();
     {
-        auto snk_held_2 = snakehead::load_global(::snk::threads_first_start_hash::STARTED);
-                SNK_KEEP(snk_held_2);
-        for (::snk::threading::Thread* t : snk_held_2) {  SNK_KEEP(t); SNK_GC_POLL(51);
-            t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(52);
+        auto held = py::load_global(threads_first_start_hash::STARTED);  SNK_KEEP(held);
+        for (::snk::threading::Thread* t : held) {  SNK_KEEP(t); SNK_GC_POLL(51);
+            t->join(Optional<double>{py::nothing});  SNK_CHECK(52);
         }
     }
-    snakehead::print(snakehead::len(
-            snakehead::load_global(::snk::threads_first_start_hash::STARTED)));  SNK_GC();
+    py::print(py::len(py::load_global(threads_first_start_hash::STARTED)));  SNK_GC();
 }
 
 // threads_first_start_hash.py's top, which the initialisation runs.
@@ -146,33 +142,32 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    snakehead::store_global(::snk::threads_first_start_hash::TABLE,
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{0} * 8));  SNK_GC();
-    snakehead::store_global(::snk::threads_first_start_hash::STOP,
-            snakehead::stored_global<snakehead::list<bool>>(snakehead::list<bool>{false}));
-    snakehead::store_global(::snk::threads_first_start_hash::STARTED,
-            snakehead::stored_global<snakehead::list<::snk::threading::Thread*>>(
-            snakehead::list<::snk::threading::Thread*>()));  SNK_GC();
+    py::store_global(threads_first_start_hash::TABLE,
+            py::stored_global<list<Int>>(list<Int>{0} * 8));  SNK_GC();
+    py::store_global(threads_first_start_hash::STOP,
+            py::stored_global<list<bool>>(list<bool>{false}));
+    py::store_global(threads_first_start_hash::STARTED,
+            py::stored_global<list<::snk::threading::Thread*>>(list<::snk::threading::Thread*>()));
+            SNK_GC();
 
-    ::snk::threads_first_start_hash::main();  SNK_CHECK(56);
+    threads_first_start_hash::main();  SNK_CHECK(56);
 }
 
 // The module's initialisation (threads_first_start_hash.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L2: """The first thread is started by a __hash__ that a built-in calls in the middle of a loop
@@ -182,14 +177,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_first_start_hash::snk_h_init();  SNK_CHECK(2);
+    threads_first_start_hash::snk_h_init();  SNK_CHECK(2);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void W::trace_fields(snakehead::Tracer& t) const
+void W::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(W, "W", "__main__");

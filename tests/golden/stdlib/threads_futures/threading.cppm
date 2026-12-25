@@ -39,9 +39,12 @@ import snakehead;
 
 namespace snk::threading {
 
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Object, py::Optional, py::fn, py::str;
+
 void _check_range(double timeout);
 void _check_timeout(bool blocking, double timeout);
-snakehead::str _newname(snakehead::str target);
+str _newname(str target);
 
 }  // namespace snk::threading
 
@@ -50,10 +53,10 @@ export namespace snk::threading {
 // L92: class Lock:
 // A lock object is a synchronization primitive.  To create a lock,
 // call threading.Lock().
-struct Lock : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int _state{};
+struct Lock : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int _state{};
 
     // L97: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -79,9 +82,9 @@ struct Lock : snakehead::Object {
 
     // L122: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object)
     //         -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L577: class Thread:
@@ -90,14 +93,14 @@ struct Lock : snakehead::Object {
 // This class can be safely subclassed in a limited fashion. There are two ways
 // to specify the activity: by passing a callable object to the constructor, or
 // by overriding the run() method in a subclass.
-struct Thread : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::fn<void()> _target{};
-    snakehead::str name{};
-    snakehead::Int _ident{};
-    snakehead::Int _started{};
-    snakehead::Int _done{};
+struct Thread : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    fn<void()> _target{};
+    str name{};
+    Int _ident{};
+    Int _started{};
+    Int _done{};
 
     // L585: def __init__(self, *, target: Callable[[], None] | None = None, name: str | None =
     //         None, _target_name: str = "") -> None:
@@ -106,10 +109,8 @@ struct Thread : snakehead::Object {
     //
     // name is the thread name. By default, a unique name is constructed of
     // the form "Thread-N" where N is a small decimal number.
-    SNK_SMALL void init_(snakehead::fn<void()> target = nullptr,
-            std::variant<snakehead::str, std::monostate> name =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            snakehead::str _target_name = "");
+    SNK_SMALL void init_(fn<void()> target = nullptr,
+            Optional<str> name = Optional<str>{py::nothing}, str _target_name = "");
 
     // L600: def start(self) -> None:
     // Start the thread's activity.
@@ -132,28 +133,27 @@ struct Thread : snakehead::Object {
     // This blocks the calling thread until the thread whose join() method is
     // called terminates -- either normally or through an unhandled exception
     // or until the optional timeout occurs.
-    void join(std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+    void join(Optional<double> timeout = Optional<double>{py::nothing});
 
     // L637: def ident(self) -> int | None:
     // Thread identifier of this thread or None if it has not been started.
-    SNK_SMALL std::variant<snakehead::Int, std::monostate> ident();
+    SNK_SMALL Optional<Int> ident();
 
     // L642: def is_alive(self) -> bool:
     // Return whether the thread is alive.
     SNK_SMALL bool is_alive();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline double TIMEOUT_MAX{};
 inline Lock* _counter_lock{};
-inline snakehead::Int _counter{};
+inline Int _counter{};
 
 // L34: def get_ident() -> int:
 // Return a non-zero integer that uniquely identifies the current thread
 // amongst other threads that exist simultaneously.
-SNK_SMALL snakehead::Int get_ident();
+SNK_SMALL Int get_ident();
 
 }  // namespace snk::threading
 
@@ -169,7 +169,7 @@ SNK_SMALL void _lock_release(Lock* lock);
 SNK_SMALL bool _lock_locked(Lock* lock);
 
 // L62: def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None:
-SNK_SMALL void _thread_start(Thread* thread, snakehead::str name, snakehead::fn<void()> run);
+SNK_SMALL void _thread_start(Thread* thread, str name, fn<void()> run);
 
 // L66: def _thread_join(thread: Thread, timeout: float) -> bool:
 SNK_SMALL bool _thread_join(Thread* thread, double timeout);
@@ -187,7 +187,7 @@ void _check_range(double timeout);
 void _check_timeout(bool blocking, double timeout);
 
 // L567: def _newname(target: str) -> str:
-snakehead::str _newname(snakehead::str target);
+str _newname(str target);
 
 }  // namespace snk::threading
 
@@ -196,11 +196,11 @@ export namespace snk::threading {
 // L658: def run() -> None:
 template <class A>
 struct run_closure_0 {
-    snakehead::fn<void(A)> function;
+    fn<void(A)> function;
     A a;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class A> void run_closure_0<A>::operator()()
@@ -210,28 +210,28 @@ template <class A> void run_closure_0<A>::operator()()
     function(a);  SNK_CHECK(659);
 }
 
-template <class A> void run_closure_0<A>::trace_fields(snakehead::Tracer& t) const
+template <class A> void run_closure_0<A>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->function);
-    snakehead::trace(t, this->a);
+    py::trace(t, this->function);
+    py::trace(t, this->a);
 }
 
 // L657: def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-template <class A> snakehead::fn<void()> _call1(snakehead::fn<void(A)> function, A a)
+template <class A> fn<void()> _call1(fn<void(A)> function, A a)
 {
-    snakehead::fn<void()> run = run_closure_0<A>{function, a};
+    fn<void()> run = run_closure_0<A>{function, a};
     return run;
 }
 
 // L664: def run() -> None:
 template <class A, class B>
 struct run_closure_1 {
-    snakehead::fn<void(A, B)> function;
+    fn<void(A, B)> function;
     A a;
     B b;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class A, class B> void run_closure_1<A, B>::operator()()
@@ -241,31 +241,30 @@ template <class A, class B> void run_closure_1<A, B>::operator()()
     function(a, b);  SNK_CHECK(665);
 }
 
-template <class A, class B> void run_closure_1<A, B>::trace_fields(snakehead::Tracer& t) const
+template <class A, class B> void run_closure_1<A, B>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->function);
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
+    py::trace(t, this->function);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
 }
 
 // L663: def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-template <class A, class B> snakehead::fn<void()> _call2(snakehead::fn<void(A, B)> function, A a,
-        B b)
+template <class A, class B> fn<void()> _call2(fn<void(A, B)> function, A a, B b)
 {
-    snakehead::fn<void()> run = run_closure_1<A, B>{function, a, b};
+    fn<void()> run = run_closure_1<A, B>{function, a, b};
     return run;
 }
 
 // L670: def run() -> None:
 template <class A, class B, class C>
 struct run_closure_2 {
-    snakehead::fn<void(A, B, C)> function;
+    fn<void(A, B, C)> function;
     A a;
     B b;
     C c;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class A, class B, class C> void run_closure_2<A, B, C>::operator()()
@@ -275,35 +274,33 @@ template <class A, class B, class C> void run_closure_2<A, B, C>::operator()()
     function(a, b, c);  SNK_CHECK(671);
 }
 
-template <class A, class B,
-        class C> void run_closure_2<A, B, C>::trace_fields(snakehead::Tracer& t) const
+template <class A, class B, class C> void run_closure_2<A, B, C>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->function);
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
-    snakehead::trace(t, this->c);
+    py::trace(t, this->function);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
+    py::trace(t, this->c);
 }
 
 // L669: def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[],
 //         None]:
-template <class A, class B,
-        class C> snakehead::fn<void()> _call3(snakehead::fn<void(A, B, C)> function, A a, B b, C c)
+template <class A, class B, class C> fn<void()> _call3(fn<void(A, B, C)> function, A a, B b, C c)
 {
-    snakehead::fn<void()> run = run_closure_2<A, B, C>{function, a, b, c};
+    fn<void()> run = run_closure_2<A, B, C>{function, a, b, c};
     return run;
 }
 
 // L676: def run() -> None:
 template <class A, class B, class C, class D>
 struct run_closure_3 {
-    snakehead::fn<void(A, B, C, D)> function;
+    fn<void(A, B, C, D)> function;
     A a;
     B b;
     C c;
     D d;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class A, class B, class C, class D> void run_closure_3<A, B, C, D>::operator()()
@@ -314,30 +311,29 @@ template <class A, class B, class C, class D> void run_closure_3<A, B, C, D>::op
 }
 
 template <class A, class B, class C,
-        class D> void run_closure_3<A, B, C, D>::trace_fields(snakehead::Tracer& t) const
+        class D> void run_closure_3<A, B, C, D>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->function);
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
-    snakehead::trace(t, this->c);
-    snakehead::trace(t, this->d);
+    py::trace(t, this->function);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
+    py::trace(t, this->c);
+    py::trace(t, this->d);
 }
 
 // L675: def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) ->
 //         Callable[[], None]:
 template <class A, class B, class C,
-        class D> snakehead::fn<void()> _call4(snakehead::fn<void(A, B, C, D)> function, A a, B b,
-        C c, D d)
+        class D> fn<void()> _call4(fn<void(A, B, C, D)> function, A a, B b, C c, D d)
 {
-    snakehead::fn<void()> run = run_closure_3<A, B, C, D>{function, a, b, c, d};
+    fn<void()> run = run_closure_3<A, B, C, D>{function, a, b, c, d};
     return run;
 }
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, _counter_lock);
-    snakehead::trace(snk_h_tracer, _counter);
+    py::trace(tracer, _counter_lock);
+    py::trace(tracer, _counter);
 }
 
 // ../../stdlib/threading.py's top, which the initialisation runs.

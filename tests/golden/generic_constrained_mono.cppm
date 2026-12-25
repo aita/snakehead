@@ -15,13 +15,20 @@ export module generic_constrained_mono;
 
 import snakehead;
 
+namespace snk::generic_constrained_mono {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::generic_constrained_mono
+
 export namespace snk::generic_constrained_mono {
 
 inline constexpr const char* snk_file_ = "generic_constrained_mono.py";
 
 template <class T> T double_(T x);
 
-template <> inline snakehead::Int double_<snakehead::Int>(snakehead::Int x)
+template <> inline Int double_<Int>(Int x)
 {
     return x * 2;
 }
@@ -33,13 +40,13 @@ template <> inline double double_<double>(double x)
 
 template <class T> double halve(T x);
 
-template <> inline double halve<snakehead::Int>(snakehead::Int x)
+template <> inline double halve<Int>(Int x)
 {
     SNK_DEF_LEAF("halve", 11, double);
 
     // L12: return x / 2
     double truediv_1{};
-    SNK_REQUIRE(snakehead::truediv(x, 2, truediv_1), 12);
+    SNK_REQUIRE(py::truediv(x, 2, truediv_1), 12);
     return truediv_1;
 }
 
@@ -48,31 +55,31 @@ template <> inline double halve<double>(double x)
     return x / 2.0;
 }
 
-template <class S> snakehead::str shout(S x);
+template <class S> str shout(S x);
 
-template <> inline snakehead::str shout<snakehead::str>(snakehead::str x)
+template <> inline str shout<str>(str x)
 {
-    SNK_DEF("shout", 15, snakehead::str);
+    SNK_DEF("shout", 15, str);
 
     return x + "!";
 }
 
-template <> inline snakehead::str shout<snakehead::Int>(snakehead::Int x)
+template <> inline str shout<Int>(Int x)
 {
-    SNK_DEF("shout", 15, snakehead::str);  SNK_ROOTS((snakehead::str) value_1);
+    SNK_DEF("shout", 15, str);  SNK_ROOTS((str) value_1);
 
     // L16: return str(x) + "!"
-    snakehead::str value_1 = snakehead::format(x, "!");  SNK_KEEP(value_1); SNK_CHECK_GC(16);
+    str value_1 = py::format(x, "!");  SNK_KEEP(value_1); SNK_CHECK_GC(16);
     return value_1;
 }
 
 // L19: def total[T: (int, float)](xs: list[T]) -> T:
-template <class T> T total(snakehead::list<T> xs)
+template <class T> T total(list<T> xs)
 {
     SNK_DEF("total", 19, T);
 
     // L20: t = xs[0] - xs[0]
-    T item_1 = snakehead::unfilled<T>();
+    T item_1 = py::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 20);  SNK_ROOTS(xs, item_1, (T) t, (T) x);
     T t = item_1 - xs.unchecked(0);  SNK_KEEP(t); SNK_DROP(item_1); SNK_GC();
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(21);
@@ -83,33 +90,33 @@ template <class T> T total(snakehead::list<T> xs)
 
 template <class T, class U> double scaled(T x, U k);
 
-template <> inline double scaled<snakehead::Int, snakehead::Int>(snakehead::Int x, snakehead::Int k)
+template <> inline double scaled<Int, Int>(Int x, Int k)
 {
     SNK_DEF_LEAF("scaled", 26, double);
 
     // L27: return x * k * 1.0
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(x * k, value_1), 27);
+    SNK_REQUIRE(py::to_float(x * k, value_1), 27);
     return value_1 * 1.0;
 }
 
-template <> inline double scaled<snakehead::Int, double>(snakehead::Int x, double k)
+template <> inline double scaled<Int, double>(Int x, double k)
 {
     SNK_DEF_LEAF("scaled", 26, double);
 
     // L27: return x * k * 1.0
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(x, value_1), 27);
+    SNK_REQUIRE(py::to_float(x, value_1), 27);
     return value_1 * k * 1.0;
 }
 
-template <> inline double scaled<double, snakehead::Int>(double x, snakehead::Int k)
+template <> inline double scaled<double, Int>(double x, Int k)
 {
     SNK_DEF_LEAF("scaled", 26, double);
 
     // L27: return x * k * 1.0
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(k, value_1), 27);
+    SNK_REQUIRE(py::to_float(k, value_1), 27);
     return x * value_1 * 1.0;
 }
 
@@ -120,42 +127,42 @@ template <> inline double scaled<double, double>(double x, double k)
 
 template <class T> T rem3(T x);
 
-template <> inline snakehead::Int rem3<snakehead::Int>(snakehead::Int x)
+template <> inline Int rem3<Int>(Int x)
 {
     return x % 3;
 }
 
 template <> inline double rem3<double>(double x)
 {
-    return snakehead::mod(x, 3.0);
+    return py::mod(x, 3.0);
 }
 
-template <class T> snakehead::Int countdown(T x);
+template <class T> Int countdown(T x);
 
-template <> inline snakehead::Int countdown<snakehead::Int>(snakehead::Int x)
+template <> inline Int countdown<Int>(Int x)
 {
-    SNK_DEF_RECURSIVE("countdown", 34, snakehead::Int);
+    SNK_DEF_RECURSIVE("countdown", 34, Int);
 
     if (x <= 0) {
         return 0;
     }
-            SNK_ROOTS(x, (snakehead::Int) countdown_1);
+            SNK_ROOTS(x, (Int) countdown_1);
     // L37: return 1 + countdown(x - 1)
-    snakehead::Int countdown_1 = ::snk::generic_constrained_mono::countdown<snakehead::Int>(x - 1);
+    Int countdown_1 = generic_constrained_mono::countdown<Int>(x - 1);
             SNK_KEEP(countdown_1); SNK_DROP(x); SNK_CHECK_GC(37);
     return 1 + countdown_1;
 }
 
-template <> inline snakehead::Int countdown<double>(double x)
+template <> inline Int countdown<double>(double x)
 {
-    SNK_DEF_RECURSIVE("countdown", 34, snakehead::Int);
+    SNK_DEF_RECURSIVE("countdown", 34, Int);
 
     if (x <= 0) {
         return 0;
     }
-            SNK_ROOTS((snakehead::Int) countdown_1);
+            SNK_ROOTS((Int) countdown_1);
     // L37: return 1 + countdown(x - 1)
-    snakehead::Int countdown_1 = ::snk::generic_constrained_mono::countdown<double>(x - 1.0);
+    Int countdown_1 = generic_constrained_mono::countdown<double>(x - 1.0);
             SNK_KEEP(countdown_1); SNK_CHECK_GC(37);
     return 1 + countdown_1;
 }

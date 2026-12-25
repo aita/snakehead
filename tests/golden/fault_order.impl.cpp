@@ -16,12 +16,16 @@ import snakehead;
 
 namespace snk::fault_order {
 
-// L5: def say(v: int) -> int:
-SNK_SMALL snakehead::Int say(snakehead::Int v)
-{
-    SNK_DEF("say", 5, snakehead::Int);
+using py::list;
 
-    snakehead::print("say", v);  SNK_CHECK(6);
+constexpr const char* snk_file_ = "fault_order.py";
+
+// L5: def say(v: int) -> int:
+SNK_SMALL Int say(Int v)
+{
+    SNK_DEF("say", 5, Int);
+
+    py::print("say", v);  SNK_CHECK(6);
     return v;
 }
 
@@ -30,12 +34,12 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 10, void);
 
-    snakehead::list<snakehead::Int> ys{1, 2};
+    list<Int> ys{1, 2};
     // L12: print(say(1) + ys[5])
-    snakehead::Int say_1 = ::snk::fault_order::say(1);  SNK_CHECK(12);
-    snakehead::Int item_1{};
+    Int say_1 = fault_order::say(1);  SNK_CHECK(12);
+    Int item_1{};
     SNK_REQUIRE(ys.item(5, item_1), 12);  SNK_ROOTS(say_1, item_1);
-    snakehead::print(say_1 + item_1);  SNK_CHECK_GC(12);
+    py::print(say_1 + item_1);  SNK_CHECK_GC(12);
 }
 
 }  // namespace snk::fault_order

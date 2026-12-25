@@ -17,20 +17,22 @@ import snakehead;
 
 namespace snk::list_display_compare {
 
+constexpr const char* snk_file_ = "list_display_compare.py";
+
 // L11: def f(xs: list[A], b: B) -> bool:
-SNK_SMALL bool f(snakehead::list<A*> xs, B* b)
+SNK_SMALL bool f(list<A*> xs, B* b)
 {
     SNK_DEF("f", 11, bool);  SNK_ROOTS(b);
 
-    return snakehead::py_eq(xs, snakehead::list<A*>{b});
+    return py::py_eq(xs, list<A*>{b});
 }
 
 // L15: def g(xs: list[A], b: B) -> bool:
-SNK_SMALL bool g(snakehead::list<A*> xs, B* b)
+SNK_SMALL bool g(list<A*> xs, B* b)
 {
     SNK_DEF("g", 15, bool);  SNK_ROOTS(b);
 
-    return !snakehead::py_eq(xs, snakehead::list<A*>{b, b});
+    return !py::py_eq(xs, list<A*>{b, b});
 }
 
 // list_display_compare.py's top, which the initialisation runs.
@@ -38,37 +40,36 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::list_display_compare::b = snakehead::stored_global<B*>(snakehead::make<B>());
+    list_display_compare::b = py::stored_global<B*>(py::make<B>());
     // L20: print(f([b], b), f([A()], b), g([b], b), g([b, b], b))
-    bool f_1 = ::snk::list_display_compare::f(snakehead::list<A*>{::snk::list_display_compare::b},
-            ::snk::list_display_compare::b);  SNK_CHECK_GC(20);
-    bool f_2 = ::snk::list_display_compare::f(snakehead::list<A*>{snakehead::make<A>()},
-            ::snk::list_display_compare::b);  SNK_CHECK(20);
-    bool g_1 = ::snk::list_display_compare::g(snakehead::list<A*>{::snk::list_display_compare::b},
-            ::snk::list_display_compare::b);  SNK_CHECK(20);
-    bool g_2 = ::snk::list_display_compare::g(
-            snakehead::list<A*>{::snk::list_display_compare::b, ::snk::list_display_compare::b},
-            ::snk::list_display_compare::b);  SNK_CHECK(20);
-    snakehead::print(f_1, f_2, g_1, g_2);  SNK_GC();
+    bool f_1 = list_display_compare::f(list<A*>{list_display_compare::b}, list_display_compare::b);
+            SNK_CHECK_GC(20);
+    bool f_2 = list_display_compare::f(list<A*>{py::make<A>()}, list_display_compare::b);
+            SNK_CHECK(20);
+    bool g_1 = list_display_compare::g(list<A*>{list_display_compare::b}, list_display_compare::b);
+            SNK_CHECK(20);
+    bool g_2 = list_display_compare::g(list<A*>{list_display_compare::b, list_display_compare::b},
+            list_display_compare::b);  SNK_CHECK(20);
+    py::print(f_1, f_2, g_1, g_2);  SNK_GC();
 }
 
 // The module's initialisation (list_display_compare.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -77,27 +78,25 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::list_display_compare::snk_h_init();  SNK_CHECK(19);
+    list_display_compare::snk_h_init();  SNK_CHECK(19);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer&) const {}
+void A::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-        snakehead::type_id("__main__", "A"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<A>};
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0,
-        &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        snakehead::type_id("__main__", "B"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<B>, 1, snakehead::ancestors<A>};
+const py::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0, &B::descriptor};
+const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
+        py::ancestors<A>};
 
 }  // namespace snk::list_display_compare

@@ -19,14 +19,19 @@ export module literal_in_comprehension;
 
 import snakehead;
 
-export namespace snk::literal_in_comprehension {
+namespace snk::literal_in_comprehension {
 
-inline constexpr const char* snk_file_ = "literal_in_comprehension.py";
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::literal_in_comprehension
+
+export namespace snk::literal_in_comprehension {
 
 // L9: class Color(Enum):
 enum class Color { RED, BLUE };
-inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Color"), py::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -39,14 +44,14 @@ inline const char* enum_name_(Color c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Color c)
+inline Int enum_value_(Color c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Color(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Color, snakehead::Int value)
+inline int enum_index_(Color, Int value)
 {
     for (Color c : enum_members_(Color{}))
         if (enum_value_(c) == value)
@@ -56,15 +61,15 @@ inline int enum_index_(Color, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Color, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Color, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Color";
+    message = py::to_text(value) + " is not a valid Color";
     return message.c_str();
 }
 
 // Color[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Color, const snakehead::str& name)
+inline int enum_name_index_(Color, const str& name)
 {
     for (Color c : enum_members_(Color{}))
         if (name == enum_name_(c))
@@ -76,18 +81,17 @@ inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(
 
 inline std::string repr_text(Color c)
 {
-    return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Color.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L14: def reds(cs: list[Color]) -> list[Color]:
-snakehead::list<Color> reds(snakehead::list<Color> cs);
+list<Color> reds(list<Color> cs);
 
 // L18: def repeated(c: Literal["a", "b", "c"], n: int) -> str:
-snakehead::str repeated(snakehead::str c, snakehead::Int n);
+str repeated(str c, Int n);
 
 // L32: def main() -> None:
 void main();

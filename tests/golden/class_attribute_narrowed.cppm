@@ -20,19 +20,16 @@ export module class_attribute_narrowed;
 
 import snakehead;
 
-export namespace snk::class_attribute_narrowed {
-
-inline constexpr const char* snk_file_ = "class_attribute_narrowed.py";
-
-}  // namespace snk::class_attribute_narrowed
-
 namespace snk::class_attribute_narrowed {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -44,7 +41,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -60,69 +57,68 @@ constexpr bool snk_h_class_NodeZd_ready = false;
 constexpr double snk_h_class_TempZd_value = 1.5;
 
 // L5: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Node> next{};
-    std::variant<snakehead::Int, snakehead::str> tag{};
-    snakehead::list<snakehead::Int> items{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Node> next{};
+    std::variant<Int, str> tag{};
+    list<Int> items{};
     bool ready{};
-    snakehead::Int v{};
+    Int v{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    SNK_SMALL void init_(snakehead::Int v);
+    SNK_SMALL void init_(Int v);
 
     void link(Node* n);
 
     SNK_SMALL void drop();
 
-    snakehead::Int total();
+    Int total();
 
-    snakehead::str bad();
+    str bad();
 
-    snakehead::Int tagged();
+    Int tagged();
 
-    void add(snakehead::Int x);
+    void add(Int x);
 
     virtual bool snk_h_get0_ready();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L51: class Sub(Node):
 struct Sub : Node {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool snk_h_value_ready = true;
 
     // L51: class Sub(Node):
     SNK_SMALL bool snk_h_get0_ready() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L79: class Temp:
-struct Temp : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str unit{};
+struct Temp : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str unit{};
     double value{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L83: def __str__(self) -> str:
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Node* snk_h_class_NodeZd_next{};
-inline std::variant<snakehead::Int, snakehead::str> snk_h_class_NodeZd_tag{};
-inline snakehead::list<snakehead::Int> snk_h_class_NodeZd_items =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
+inline std::variant<Int, str> snk_h_class_NodeZd_tag{};
+inline list<Int> snk_h_class_NodeZd_items = list<Int>::of_object(nullptr);
 inline Node* a{};
 inline Node* b{};
 inline Node* n{};
-inline snakehead::list<Node*> nodes = snakehead::list<Node*>::of_object(nullptr);
+inline list<Node*> nodes = list<Node*>::of_object(nullptr);
 inline Node* x{};
 inline Node* y{};
 inline bool snk_h_set_x{};
@@ -131,19 +127,19 @@ inline Temp* t{};
 inline Temp* u{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_NodeZd_next);
-    snakehead::trace(snk_h_tracer, snk_h_class_NodeZd_tag);
-    snakehead::trace(snk_h_tracer, snk_h_class_NodeZd_items);
-    snakehead::trace(snk_h_tracer, a);
-    snakehead::trace(snk_h_tracer, b);
-    snakehead::trace(snk_h_tracer, n);
-    snakehead::trace(snk_h_tracer, nodes);
-    snakehead::trace(snk_h_tracer, x);
-    snakehead::trace(snk_h_tracer, y);
-    snakehead::trace(snk_h_tracer, t);
-    snakehead::trace(snk_h_tracer, u);
+    py::trace(tracer, snk_h_class_NodeZd_next);
+    py::trace(tracer, snk_h_class_NodeZd_tag);
+    py::trace(tracer, snk_h_class_NodeZd_items);
+    py::trace(tracer, a);
+    py::trace(tracer, b);
+    py::trace(tracer, n);
+    py::trace(tracer, nodes);
+    py::trace(tracer, x);
+    py::trace(tracer, y);
+    py::trace(tracer, t);
+    py::trace(tracer, u);
 }
 
 // class_attribute_narrowed.py's top, which the initialisation runs.

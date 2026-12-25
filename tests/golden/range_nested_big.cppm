@@ -12,15 +12,20 @@ export module range_nested_big;
 
 import snakehead;
 
+namespace snk::range_nested_big {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::range_nested_big
+
 export namespace snk::range_nested_big {
 
-inline constexpr const char* snk_file_ = "range_nested_big.py";
-
 // L3: def up(a: int, b: int, c: int) -> list[int]:
-snakehead::list<snakehead::Int> up(snakehead::Int a, snakehead::Int b, snakehead::Int c);
+list<Int> up(Int a, Int b, Int c);
 
 // L13: def down(a: int, b: int, c: int) -> list[int]:
-snakehead::list<snakehead::Int> down(snakehead::Int a, snakehead::Int b, snakehead::Int c);
+list<Int> down(Int a, Int b, Int c);
 
 // L27: def main() -> None:
 void main();

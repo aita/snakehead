@@ -21,29 +21,29 @@ import threading;
 
 namespace snk::threads_log_sink {
 
+using py::Any, py::Optional, py::dict, py::fn, py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "threads_log_sink.py";
+
 // L11: def sink(r: log.Record) -> None:
 SNK_SMALL void sink(::snk::_snakehead_log::Record* r)
 {
-    snakehead::load_global(::snk::threads_log_sink::seen).append(snakehead::load(r->msg));
+    py::load_global(threads_log_sink::seen).append(py::load(r->msg));
 }
 
 // L15: def work() -> None:
 SNK_SMALL void work()
 {
-    SNK_DEF("work", 15, void);
-    SNK_ROOTS(
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_16_32_);
+    SNK_DEF("work", 15, void);  SNK_ROOTS((Optional<dict<str, Any>>) made_16_32_);
 
-    if (snakehead::log::on<"threads_log_sink", 30>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_16_32_ =
-                snakehead::log::emit("threads_log_sink", 30, "from a thread", "",
-                "threads_log_sink.py", 16, "work");  SNK_KEEP(made_16_32_); SNK_GC();
-        if (made_16_32_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_16_32_), "threads_log_sink", 30,
-                    "from a thread", "threads_log_sink.py", 16, "work");
-                    SNK_KEEP(made_16_32_); SNK_GC();
+    if (py::log::on<"threads_log_sink", 30>()) {
+        Optional<dict<str, Any>> made_16_32_ =
+                py::log::emit("threads_log_sink", 30, "from a thread", "", "threads_log_sink.py",
+                16, "work");  SNK_KEEP(made_16_32_); SNK_GC();
+        if (made_16_32_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_16_32_, "threads_log_sink", 30, "from a thread",
+                    "threads_log_sink.py", 16, "work");  SNK_KEEP(made_16_32_); SNK_GC();
         }
                 SNK_DROP(made_16_32_);
     }
@@ -53,35 +53,28 @@ SNK_SMALL void work()
 // L19: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 19, void);
-    SNK_ROOTS((snakehead::fn<void()>) _call0_1, (::snk::threading::Thread*) t);
+    SNK_DEF("main", 19, void);  SNK_ROOTS((fn<void()>) _call0_1, (::snk::threading::Thread*) t);
 
-    ::snk::_snakehead_log::configure(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, ::snk::threads_log_sink::sink,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK_GC(20);
+    ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
+            Optional<dict<str, Int>>{py::nothing}, threads_log_sink::sink,
+            Optional<list<str>>{py::nothing}, Optional<dict<str, Any>>{py::nothing});
+            SNK_CHECK_GC(20);
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(21);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, 3, 1);
+        const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
             // L22: t = Thread(target=work)
-            snakehead::fn<void()> _call0_1 =
-                    ::snk::threading::_call0<bool>(::snk::threads_log_sink::work, false);
+            fn<void()> _call0_1 = ::snk::threading::_call0<bool>(threads_log_sink::work, false);
                     SNK_KEEP(_call0_1);
-            ::snk::threading::Thread* t = snakehead::init_rooted(
-                    snakehead::make<::snk::threading::Thread>(), _call0_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "work");
+            ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(),
+                    _call0_1, Optional<str>{py::nothing}, "work");
                     SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK(22);
             t->start();  SNK_CHECK(23);
-            t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-                    SNK_DROP(t); SNK_CHECK(24);
+            t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(24);
         }
     }
-    snakehead::load_own_global(::snk::threads_log_sink::main_only).append(1);
-    snakehead::print(snakehead::load_global(::snk::threads_log_sink::seen),
-            snakehead::load_own_global(::snk::threads_log_sink::main_only));  SNK_CHECK_GC(26);
+    py::load_own_global(threads_log_sink::main_only).append(1);
+    py::print(py::load_global(threads_log_sink::seen),
+            py::load_own_global(threads_log_sink::main_only));  SNK_CHECK_GC(26);
 }
 
 // threads_log_sink.py's top, which the initialisation runs.
@@ -93,32 +86,29 @@ void snk_h_top()
 
     ::snk::_snakehead_log::snk_h_init();  SNK_CHECK(5);
 
-    snakehead::store_global(::snk::threads_log_sink::seen,
-            snakehead::stored_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>()));  SNK_GC();
-    snakehead::store_global(::snk::threads_log_sink::main_only,
-            snakehead::stored_own_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>()));  SNK_GC();
+    py::store_global(threads_log_sink::seen, py::stored_global<list<str>>(list<str>()));  SNK_GC();
+    py::store_global(threads_log_sink::main_only, py::stored_own_global<list<Int>>(list<Int>()));
+            SNK_GC();
 
-    ::snk::threads_log_sink::main();  SNK_CHECK(29);
+    threads_log_sink::main();  SNK_CHECK(29);
 }
 
 // The module's initialisation (threads_log_sink.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
-        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
+        py::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L1: """The log's sink, set by the main thread, runs on the thread that logs: what it names is any
@@ -127,7 +117,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_log_sink::snk_h_init();  SNK_CHECK(1);
+    threads_log_sink::snk_h_init();  SNK_CHECK(1);
 }
 
 }  // namespace snk::threads_log_sink

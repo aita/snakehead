@@ -19,12 +19,14 @@ import snakehead;
 
 namespace snk::callable_module_function {
 
+constexpr const char* snk_file_ = "callable_module_function.py";
+
 // L20: def __init__(self) -> None:
 SNK_SMALL void Cell::init_()
 {
     SNK_DEF("__init__", 20, void);
 
-    f = snakehead::stored<snakehead::fn<bool()>>(this, ::snk::callable_module_function::no);
+    this->f = py::stored<fn<bool()>>(this, callable_module_function::no);
 }
 
 // L23: def flip(self) -> bool:
@@ -32,27 +34,27 @@ SNK_SMALL bool Cell::flip()
 {
     SNK_DEF("flip", 23, bool);
 
-    return !f();
+    return !this->f();
 }
 
 // (the __init__ @dataclass generates)
-void Opts::init_(snakehead::fn<bool()> check, snakehead::str name)
+void Opts::init_(fn<bool()> check, str name)
 {
-    this->check = snakehead::stored<snakehead::fn<bool()>>(this, check);
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->check = py::stored<fn<bool()>>(this, check);
+    this->name = py::stored<str>(this, name);
 }
 
 // L34: def __init__(self) -> None:
 SNK_SMALL void Counter::init_()
 {
-    n = 0;
+    this->n = 0;
 }
 
 // L37: def bump(self) -> bool:
 SNK_SMALL bool Counter::bump()
 {
-    n += 1;
-    return static_cast<std::int64_t>(n.low_bits() & 1ULL) == 1;
+    this->n += 1;
+    return static_cast<std::int64_t>(this->n.low_bits() & 1ULL) == 1;
 }
 
 // L7: def yes() -> bool:
@@ -71,114 +73,97 @@ SNK_SMALL bool no()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<Opts>) opts_obj, (Cell*) cell_1,
-            (snakehead::list<bool>) snk_h_comp_49_6, (snakehead::shadow::ErasedWide) snk_held_1,
-            (snakehead::fn<bool()>) snk_h_v_f_49_6,
-            (snakehead::list<std::pair<snakehead::str, bool>>) snk_h_comp_53_12,
-            (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::shadow::ErasedWide) snk_held_2);
+    SNK_ROOTS((py::stack<Opts>) opts_obj, (Cell*) cell_1, (list<bool>) comp,
+            (py::shadow::ErasedWide) held, (fn<bool()>) f, (list<std::pair<str, bool>>) comp_2,
+            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3);
 
-    snakehead::stack<Opts> opts_obj;  SNK_KEEP(opts_obj);
+    py::stack<Opts> opts_obj;  SNK_KEEP(opts_obj);
 
     // L42: c = Cell()
-    Cell* cell_1 = snakehead::init_rooted(snakehead::make<Cell>());
-            SNK_KEEP(cell_1); SNK_CHECK_GC(42);
-    ::snk::callable_module_function::c = snakehead::stored_global<Cell*>(cell_1);  SNK_CHECK(42);
-    snakehead::print(::snk::callable_module_function::c->f());  SNK_GC();
-    ::snk::callable_module_function::c->f =
-            snakehead::stored<snakehead::fn<bool()>>(::snk::callable_module_function::c,
-            ::snk::callable_module_function::yes);
+    Cell* cell_1 = py::init_rooted(py::make<Cell>());  SNK_KEEP(cell_1); SNK_CHECK_GC(42);
+    callable_module_function::c = py::stored_global<Cell*>(cell_1);  SNK_CHECK(42);
+    py::print(callable_module_function::c->f());  SNK_GC();
+    callable_module_function::c->f =
+            py::stored<fn<bool()>>(callable_module_function::c, callable_module_function::yes);
     // L45: print(c.f(), c.flip())
-    bool snk_u = ::snk::callable_module_function::c->f();
-    bool flip_1 = ::snk::callable_module_function::c->flip();  SNK_CHECK(45);
-    snakehead::print(snk_u, flip_1);  SNK_GC();
+    bool snk_u = callable_module_function::c->f();
+    bool flip_1 = callable_module_function::c->flip();  SNK_CHECK(45);
+    py::print(snk_u, flip_1);  SNK_GC();
 
-    ::snk::callable_module_function::fs =
-            snakehead::stored_global<snakehead::list<snakehead::fn<bool()>>>(
-            snakehead::list<snakehead::fn<bool()>>{::snk::callable_module_function::yes,
-            ::snk::callable_module_function::no});
-    ::snk::callable_module_function::fs.append(::snk::callable_module_function::yes);
+    callable_module_function::fs = py::stored_global<list<fn<bool()>>>(
+            list<fn<bool()>>{callable_module_function::yes, callable_module_function::no});
+    callable_module_function::fs.append(callable_module_function::yes);
     // L49: print([f() for f in fs])
-    snakehead::list<bool> snk_h_comp_49_6;  SNK_KEEP(snk_h_comp_49_6);
+    list<bool> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_1 = ::snk::callable_module_function::fs;  SNK_KEEP(snk_held_1);
-        for (snakehead::fn<bool()> snk_h_v_f_49_6 : snk_held_1) {
-                    SNK_KEEP(snk_h_v_f_49_6); SNK_GC_POLL(49);
-            snk_h_comp_49_6.append(snk_h_v_f_49_6());
+        auto&& held = callable_module_function::fs;  SNK_KEEP(held);
+        for (fn<bool()> f : held) {  SNK_KEEP(f); SNK_GC_POLL(49);
+            comp.append(f());
         }
     }
-    snakehead::print(snk_h_comp_49_6);  SNK_KEEP(snk_h_comp_49_6); SNK_GC();
+    py::print(comp);  SNK_KEEP(comp); SNK_GC();
 
-    ::snk::callable_module_function::table =
-            snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::fn<bool()>>>(
-            snakehead::dict<snakehead::str, snakehead::fn<bool()>>{
-            {"y", ::snk::callable_module_function::yes},
-            {"n", ::snk::callable_module_function::no}});
-    ::snk::callable_module_function::table.set("z", ::snk::callable_module_function::yes);
+    callable_module_function::table =
+            py::stored_global<dict<str, fn<bool()>>>(
+            dict<str, fn<bool()>>{{"y", callable_module_function::yes},
+            {"n", callable_module_function::no}});
+    callable_module_function::table.set("z", callable_module_function::yes);
     // L53: print(sorted((k, v()) for k, v in table.items()))
-    snakehead::list<std::pair<snakehead::str, bool>> snk_h_comp_53_12;  SNK_KEEP(snk_h_comp_53_12);
+    list<std::pair<str, bool>> comp_2;  SNK_KEEP(comp_2);
     {
-        auto&& snk_held_3 = ::snk::callable_module_function::table.items();
-                SNK_KEEP(snk_held_3); SNK_GC();
-        for (auto snk_held_2 : snk_held_3) {  SNK_KEEP(snk_held_2); SNK_GC();
-            auto& [snk_h_v_k_53_12, snk_h_v_v_53_12] = snk_held_2;  SNK_POLL(53);
-            snk_h_comp_53_12.append(std::pair<snakehead::str, bool>{snk_h_v_k_53_12,
-                    snk_h_v_v_53_12()});
+        auto&& held_2 = callable_module_function::table.items();  SNK_KEEP(held_2); SNK_GC();
+        for (auto held_3 : held_2) {  SNK_KEEP(held_3); SNK_GC();
+            auto& [k, v] = held_3;  SNK_POLL(53);
+            comp_2.append(std::pair<str, bool>{k, v()});
         }
     }
             SNK_CHECK(53);
-    snk_h_comp_53_12.sort(false);  SNK_GC();
-    snakehead::print(snk_h_comp_53_12);  SNK_KEEP(snk_h_comp_53_12); SNK_CHECK_GC(53);
+    comp_2.sort(false);  SNK_GC();
+    py::print(comp_2);  SNK_KEEP(comp_2); SNK_CHECK_GC(53);
 
-    ::snk::callable_module_function::o =
-            snakehead::stored_global<Opts*>(
-            snakehead::init_rooted(snakehead::make<Opts>(), ::snk::callable_module_function::yes,
-            "o"));  SNK_GC();
+    callable_module_function::o = py::stored_global<Opts*>(
+            py::init_rooted(py::make<Opts>(), callable_module_function::yes, "o"));  SNK_GC();
     // L56: print(o.check(), Opts(no).check())
-    bool snk_u_1 = ::snk::callable_module_function::o->check();
-    bool snk_u_2 = snakehead::init_rooted(opts_obj.make(), ::snk::callable_module_function::no,
-            "o")->check();  SNK_GC();
-    snakehead::print(snk_u_1, snk_u_2);  SNK_GC();
+    bool snk_u_1 = callable_module_function::o->check();
+    bool snk_u_2 = py::init_rooted(opts_obj.make(), callable_module_function::no, "o")->check();
+            SNK_GC();
+    py::print(snk_u_1, snk_u_2);  SNK_GC();
 
-    ::snk::callable_module_function::k =
-            snakehead::stored_global<Counter*>(snakehead::init(snakehead::make<Counter>()));
-    ::snk::callable_module_function::c->f =
-            snakehead::stored<snakehead::fn<bool()>>(::snk::callable_module_function::c,
-            snakehead::bind_method(::snk::callable_module_function::k, &Counter::bump));  SNK_GC();
+    callable_module_function::k = py::stored_global<Counter*>(py::init(py::make<Counter>()));
+    callable_module_function::c->f =
+            py::stored<fn<bool()>>(callable_module_function::c,
+            py::bind_method(callable_module_function::k, &Counter::bump));  SNK_GC();
     // L60: print(c.f(), c.f(), k.n)
-    bool snk_u_3 = ::snk::callable_module_function::c->f();
-    bool snk_u_4 = ::snk::callable_module_function::c->f();
-    snakehead::print(snk_u_3, snk_u_4, ::snk::callable_module_function::k->n);  SNK_CHECK_GC(60);
+    bool snk_u_3 = callable_module_function::c->f();
+    bool snk_u_4 = callable_module_function::c->f();
+    py::print(snk_u_3, snk_u_4, callable_module_function::k->n);  SNK_CHECK_GC(60);
 
-    ::snk::callable_module_function::g =
-            snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(
-            ::snk::callable_module_function::ident<snakehead::Int>);
-    snakehead::print(::snk::callable_module_function::g(snakehead::Int(4)));  SNK_CHECK_GC(63);
-    ::snk::callable_module_function::h =
-            snakehead::stored_global<snakehead::list<snakehead::fn<snakehead::str(
-            snakehead::str)>>>(snakehead::list<snakehead::fn<snakehead::str(snakehead::str)>>{
-            ::snk::callable_module_function::ident<snakehead::str>,
-            ::snk::callable_module_function::ident<snakehead::str>});
-            SNK_DROP(cell_1, snk_h_comp_49_6, snk_h_comp_53_12);
-    snakehead::print(::snk::callable_module_function::h.unchecked(1)("s"));  SNK_CHECK_GC(65);
+    callable_module_function::g = py::stored_global<fn<Int(Int)>>(
+            callable_module_function::ident<Int>);
+    py::print(callable_module_function::g(Int(4)));  SNK_CHECK_GC(63);
+    callable_module_function::h = py::stored_global<list<fn<str(str)>>>(
+            list<fn<str(str)>>{callable_module_function::ident<str>,
+            callable_module_function::ident<str>});  SNK_DROP(cell_1, comp, comp_2);
+    py::print(callable_module_function::h.unchecked(1)("s"));  SNK_CHECK_GC(65);
 }
 
 // The module's initialisation (callable_module_function.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -187,29 +172,29 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::callable_module_function::snk_h_init();  SNK_CHECK(42);
+    callable_module_function::snk_h_init();  SNK_CHECK(42);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Cell::trace_fields(snakehead::Tracer& t) const
+void Cell::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->f);
+    py::trace(t, this->f);
 }
 
 SNK_CLASS_TABLES(Cell, "Cell", "__main__");
 
-void Opts::trace_fields(snakehead::Tracer& t) const
+void Opts::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->check);
-    snakehead::trace(t, this->name);
+    py::trace(t, this->check);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Opts, "Opts", "__main__");
 
-void Counter::trace_fields(snakehead::Tracer& t) const
+void Counter::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Counter, "Counter", "__main__");

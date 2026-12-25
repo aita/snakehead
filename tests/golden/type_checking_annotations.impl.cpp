@@ -24,74 +24,74 @@ import string;
 
 namespace snk::type_checking_annotations {
 
+using py::none;
+
+constexpr const char* snk_file_ = "type_checking_annotations.py";
+
 // (the __init__ @dataclass generates)
-void Page::init_(::snk::string::Template* title, snakehead::list<::snk::string::Template*> parts)
+void Page::init_(::snk::string::Template* title, list<::snk::string::Template*> parts)
 {
     this->title = title;
-    this->parts = snakehead::stored<snakehead::list<::snk::string::Template*>>(this, parts);
+    this->parts = py::stored<list<::snk::string::Template*>>(this, parts);
 }
 
 // L27: def shifted(math: int) -> int:
-SNK_SMALL snakehead::Int shifted(snakehead::Int math)
+SNK_SMALL Int shifted(Int math)
 {
     return math + 1;
 }
 
 // L31: def squares() -> list[int]:
-snakehead::list<snakehead::Int> squares()
+list<Int> squares()
 {
-    SNK_DEF("squares", 31, snakehead::list<snakehead::Int>);
+    SNK_DEF("squares", 31, list<Int>);
 
-    snakehead::list<snakehead::Int> snk_h_comp_32_11;
-    for (std::int64_t snk_h_v_math_32_11 = 0; snk_h_v_math_32_11 < 4; snk_h_v_math_32_11++) {
-                SNK_GC_WITH(snk_h_comp_32_11);
-        snk_h_comp_32_11.append(snakehead::small(snk_h_v_math_32_11 * snk_h_v_math_32_11));
+    list<Int> comp;
+    for (std::int64_t math = 0; math < 4; math++) {  SNK_GC_WITH(comp);
+        comp.append(py::small(math * math));
     }
-    return snk_h_comp_32_11;
+    return comp;
 }
 
 // L35: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 35, void);
-    SNK_ROOTS((snakehead::stack<Page>) page_obj, (Page*) page, (snakehead::Int) snk_u);
+    SNK_DEF("main", 35, void);  SNK_ROOTS((py::stack<Page>) page_obj, (Page*) page, (Int) snk_u);
 
-    snakehead::stack<Page> page_obj;  SNK_KEEP(page_obj);
-    Page* page = snakehead::init_rooted(page_obj.make(), nullptr,
-            snakehead::list<::snk::string::Template*>());  SNK_KEEP(page); SNK_GC();
-    snakehead::print(page->title == nullptr, snakehead::len(page->parts),
-            ::snk::type_checking_annotations::shown == nullptr);  SNK_DROP(page); SNK_GC();
+    py::stack<Page> page_obj;  SNK_KEEP(page_obj);
+    Page* page = py::init_rooted(page_obj.make(), nullptr, list<::snk::string::Template*>());
+            SNK_KEEP(page); SNK_GC();
+    py::print(page->title == none, py::len(page->parts), type_checking_annotations::shown == none);
+            SNK_DROP(page); SNK_GC();
     // L38: print(shifted(2), squares())
-    snakehead::Int snk_u = ::snk::type_checking_annotations::shifted(2);  SNK_KEEP(snk_u);
-    snakehead::list<snakehead::Int> squares_1 = ::snk::type_checking_annotations::squares();
-            SNK_CHECK(38);
-    snakehead::print(snk_u, squares_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(38);
+    Int snk_u = type_checking_annotations::shifted(2);  SNK_KEEP(snk_u);
+    list<Int> squares_1 = type_checking_annotations::squares();  SNK_CHECK(38);
+    py::print(snk_u, squares_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(38);
 }
 
 // type_checking_annotations.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::type_checking_annotations::shown =
-            snakehead::stored_global<::snk::string::Template*>(nullptr);
+    type_checking_annotations::shown = py::stored_global<::snk::string::Template*>(nullptr);
 }
 
 // The module's initialisation (type_checking_annotations.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -100,16 +100,16 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::type_checking_annotations::snk_h_init();
-    ::snk::type_checking_annotations::main();  SNK_CHECK(42);
+    type_checking_annotations::snk_h_init();
+    type_checking_annotations::main();  SNK_CHECK(42);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Page::trace_fields(snakehead::Tracer& t) const
+void Page::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->title);
-    snakehead::trace(t, this->parts);
+    py::trace(t, this->title);
+    py::trace(t, this->parts);
 }
 
 SNK_CLASS_TABLES(Page, "Page", "__main__");

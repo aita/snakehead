@@ -1,87 +1,87 @@
 snakehead-sourcemap 1
 file dynamic_typed_list_changes.cppm dynamic_typed_list_changes.py
-24 6 class T:
-39 13 class I:
-61 47 l.extend(x for x in [n])
-g 183
-184 47 l.extend(x for x in [n])
-g 199
-200 47 l.extend(x for x in [n])
+30 6 class T:
+45 13 class I:
+67 47 l.extend(x for x in [n])
+g 177
+178 47 l.extend(x for x in [n])
+g 191
+192 47 l.extend(x for x in [n])
 file dynamic_typed_list_changes.impl.cpp dynamic_typed_list_changes.py
-22 7 def __init__(self):
-26 8 self.xs: list[int] = [1, 2, 3, 4, 5, 6]
-28 9 self.fs: list[float] = [0.5, 1.5]
-29 10 self.ps: list[tuple[int, str]] = [(1, "a"), (2, "b"), (3, "c")]
-f 23 34 7 __init__
-37 14 def __index__(self):
-39 15 return 1
-56 47 l.extend(x for x in [n])
-c 50 79 47 _genexpr_47_12_gen
-c 83 115 47 _genexpr_47_12_gen
+26 7 def __init__(self):
+30 8 self.xs: list[int] = [1, 2, 3, 4, 5, 6]
+31 9 self.fs: list[float] = [0.5, 1.5]
+32 10 self.ps: list[tuple[int, str]] = [(1, "a"), (2, "b"), (3, "c")]
+f 27 35 7 __init__
+38 14 def __index__(self):
+40 15 return 1
+57 47 l.extend(x for x in [n])
+c 51 80 47 _genexpr_47_12_gen
+c 84 115 47 _genexpr_47_12_gen
 153 18 def tries(f, *a):
-160 19 try:
-162 20 print(f(*a))
-l 161 169
-171 22 print(type(e).__name__, e)
-l 170 176
-f 154 177 18 tries
-179 47 l.extend(x for x in [n])
-f 180 184 47 _genexpr_47_12
-187 25 def change(l, n):
-220 26 l[1:3] = [n]
-224 27 print(l)
-226 28 l[::2] = [n] * len(l[::2])
-236 29 print(l)
-238 30 l[len(l) :] = l
-242 31 print(l)
-243 32 l[0:0] = (n, n)
-248 33 l[-1:] = iter([n, n + 1])
-256 34 print(l)
-257 35 del l[::2]
-260 36 print(l)
-261 37 del l[1:2]
-264 38 del l[-1]
-266 39 print(l)
-267 40 l.insert(-100, n)
-269 41 l.insert(100, n)
-271 42 l.insert(-1, n)
-273 43 l.insert(I(), n)
-276 44 print(l, l.pop(), l.pop(0), l.pop(-1), l.pop(I()), l)
-286 45 l.extend(l)
-287 46 l.extend((n, n))
-290 47 l.extend(x for x in [n])
-302 48 l.extend({n: 1})
-308 49 l += l
-309 50 l += (n,)
-311 51 print(l)
-313 52 tries(l.pop, 99)
-319 53 tries(l.pop, -99)
-325 54 tries(l.pop, "a")
-331 55 tries(l.insert, None, 1)
-336 56 l.clear()
-337 57 print(l)
-339 58 tries(l.pop)
-f 188 343 25 change
-346 61 def steps(l):
-350 62 l[::2] = [1]
-f 347 354 61 steps
-357 65 def ends(l):
-362 66 print(l.pop(), l)
-368 67 del l[0]
-370 68 print(l)
-371 69 l.clear()
-372 70 print(l)
-f 358 373 65 ends
-376 73 t = T()
-386 74 xs = t.xs
-390 75 change(t.xs, 7)
-395 76 change(t.fs, 2.5)
-398 77 print(t.xs is xs)
-400 78 t.xs.extend([1, 2, 3, 4])
-403 79 tries(steps, t.xs)
-g 411
-412 79 tries(steps, t.xs)
-417 80 ends(t.ps)
-419 81 print(t.ps, t.xs)
-f 377 421 1 <module>
-425 73 t = T()
+159 19 try:
+161 20 print(f(*a))
+l 160 168
+170 22 print(type(e).__name__, e)
+l 169 173
+f 154 174 18 tries
+176 47 l.extend(x for x in [n])
+f 177 181 47 _genexpr_47_12
+184 25 def change(l, n):
+212 26 l[1:3] = [n]
+214 27 print(l)
+216 28 l[::2] = [n] * len(l[::2])
+223 29 print(l)
+225 30 l[len(l) :] = l
+228 31 print(l)
+229 32 l[0:0] = (n, n)
+233 33 l[-1:] = iter([n, n + 1])
+238 34 print(l)
+239 35 del l[::2]
+240 36 print(l)
+241 37 del l[1:2]
+243 38 del l[-1]
+244 39 print(l)
+245 40 l.insert(-100, n)
+246 41 l.insert(100, n)
+247 42 l.insert(-1, n)
+248 43 l.insert(I(), n)
+250 44 print(l, l.pop(), l.pop(0), l.pop(-1), l.pop(I()), l)
+259 45 l.extend(l)
+260 46 l.extend((n, n))
+262 47 l.extend(x for x in [n])
+271 48 l.extend({n: 1})
+276 49 l += l
+277 50 l += (n,)
+278 51 print(l)
+280 52 tries(l.pop, 99)
+284 53 tries(l.pop, -99)
+288 54 tries(l.pop, "a")
+292 55 tries(l.insert, None, 1)
+295 56 l.clear()
+296 57 print(l)
+298 58 tries(l.pop)
+f 185 300 25 change
+303 61 def steps(l):
+307 62 l[::2] = [1]
+f 304 310 61 steps
+313 65 def ends(l):
+318 66 print(l.pop(), l)
+322 67 del l[0]
+324 68 print(l)
+325 69 l.clear()
+326 70 print(l)
+f 314 327 65 ends
+330 73 t = T()
+339 74 xs = t.xs
+342 75 change(t.xs, 7)
+346 76 change(t.fs, 2.5)
+349 77 print(t.xs is xs)
+351 78 t.xs.extend([1, 2, 3, 4])
+353 79 tries(steps, t.xs)
+g 359
+360 79 tries(steps, t.xs)
+365 80 ends(t.ps)
+366 81 print(t.ps, t.xs)
+f 331 368 1 <module>
+372 73 t = T()

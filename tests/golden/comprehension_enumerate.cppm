@@ -17,38 +17,43 @@ export module comprehension_enumerate;
 
 import snakehead;
 
+namespace snk::comprehension_enumerate {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::comprehension_enumerate
+
 export namespace snk::comprehension_enumerate {
 
-inline constexpr const char* snk_file_ = "comprehension_enumerate.py";
+list<Int> enumerate_lens();
 
-snakehead::list<snakehead::Int> enumerate_lens();
-
-inline snakehead::Int one{};
+inline Int one{};
 
 // L9: lambda t:
 struct lambda_closure_0 {
-    snakehead::str operator()(std::pair<snakehead::Int, snakehead::str> t);
+    str operator()(std::pair<Int, str> t);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L12: lambda t:
 struct lambda_closure_1 {
-    snakehead::Int operator()(std::pair<snakehead::Int, snakehead::Int> t);
+    Int operator()(std::pair<Int, Int> t);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L3: def f() -> None:
 void f();
 
 // L15: def enumerate_lens() -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> enumerate_lens();
+SNK_SMALL list<Int> enumerate_lens();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, one);
+    py::trace(tracer, one);
 }
 
 // comprehension_enumerate.py's top, which the initialisation runs.

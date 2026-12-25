@@ -19,82 +19,87 @@ export module threads_walks;
 import snakehead;
 import threading;
 
-export namespace snk::threads_walks {
+namespace snk::threads_walks {
 
-inline constexpr const char* snk_file_ = "threads_walks.py";
+namespace py = snakehead;
+using py::Generator, py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::threads_walks
+
+export namespace snk::threads_walks {
 
 struct Key;
 
 // L9: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
-    snakehead::Int twice{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
+    Int twice{};
 
     // L10: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(snakehead::Int v);
+    SNK_SMALL void init_(Int v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<Node*> xs{};
-    snakehead::dict<snakehead::Int, Node*> d{};
-    snakehead::Int made{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Node*> xs{};
+    dict<Int, Node*> d{};
+    Int made{};
 
     // L16: def __init__(self) -> None:
     void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L66: class Held:
-struct Held : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<Key*> keys{};
+struct Held : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Key*> keys{};
 
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L76: class Key:
-struct Key : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::list<Key*> own{};
+struct Key : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    list<Key*> own{};
 
-    SNK_SMALL void init_(snakehead::Int n, snakehead::list<Key*> own);
+    SNK_SMALL void init_(Int n, list<Key*> own);
 
     SNK_SMALL bool eq_(Key* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Box* BOX{};
 inline ::snk::threading::Event* DONE{};
-inline snakehead::Int ROUNDS{};
+inline Int ROUNDS{};
 inline Held* HELD{};
 inline ::snk::threading::Event* GIVEN{};
 inline ::snk::threading::Event* OVER{};
 
 // L27: def of_list(b: Box) -> Iterator[Node]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct of_list final : snakehead::Generator<Node*, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct of_list final : Generator<Node*, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Box* b = nullptr;
     Node* n = nullptr;
-    snakehead::list<Node*> n_seq_1;
-    snakehead::iterator_of<snakehead::list<Node*>> n_it_1;
+    list<Node*> n_seq_1;
+    py::iterator_of<list<Node*>> n_it_1;
 
     explicit of_list(Box* b);
 
@@ -108,22 +113,20 @@ struct of_list final : snakehead::Generator<Node*, snakehead::NoneType, snakehea
     // The next value into `out`, or false when the generator is finished.
     bool next(Node*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: def of_values(b: Box) -> Iterator[Node]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct of_values final : snakehead::Generator<Node*, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct of_values final : Generator<Node*, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Box* b = nullptr;
     Node* n = nullptr;
-    snakehead::dict<snakehead::Int,
-            Node*>::view<snakehead::dict<snakehead::Int, Node*>::Value> n_seq_1;
-    snakehead::iterator_of<snakehead::dict<snakehead::Int,
-            Node*>::view<snakehead::dict<snakehead::Int, Node*>::Value>> n_it_1;
+    dict<Int, Node*>::view<dict<Int, Node*>::Value> n_seq_1;
+    py::iterator_of<dict<Int, Node*>::view<dict<Int, Node*>::Value>> n_it_1;
 
     explicit of_values(Box* b);
 
@@ -137,25 +140,23 @@ struct of_values final : snakehead::Generator<Node*, snakehead::NoneType, snakeh
     // The next value into `out`, or false when the generator is finished.
     bool next(Node*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L39: def of_items(b: Box) -> Iterator[Node]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct of_items final : snakehead::Generator<Node*, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct of_items final : Generator<Node*, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Box* b = nullptr;
-    std::pair<snakehead::Int, Node*> snk_h_item40_8;
-    snakehead::Int k;
+    std::pair<Int, Node*> snk_h_item40_8;
+    Int k;
     Node* n = nullptr;
-    snakehead::dict<snakehead::Int,
-            Node*>::view<snakehead::dict<snakehead::Int, Node*>::Item> snk_h_item40_8_seq_1;
-    snakehead::iterator_of<snakehead::dict<snakehead::Int,
-            Node*>::view<snakehead::dict<snakehead::Int, Node*>::Item>> snk_h_item40_8_it_1;
-    std::pair<snakehead::Int, Node*> values_1;
+    dict<Int, Node*>::view<dict<Int, Node*>::Item> snk_h_item40_8_seq_1;
+    py::iterator_of<dict<Int, Node*>::view<dict<Int, Node*>::Item>> snk_h_item40_8_it_1;
+    std::pair<Int, Node*> values_1;
 
     explicit of_items(Box* b);
 
@@ -169,38 +170,38 @@ struct of_items final : snakehead::Generator<Node*, snakehead::NoneType, snakehe
     // The next value into `out`, or false when the generator is finished.
     bool next(Node*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L45: def replace() -> None:
 void replace();
 
 // L53: def walk(bad: list[str]) -> None:
-void walk(snakehead::list<snakehead::str> bad);
+void walk(list<str> bad);
 
 // L90: def shorten() -> None:
 void shorten();
 
 // L100: def compare() -> int:
-snakehead::Int compare();
+Int compare();
 
 // L119: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, BOX);
-    snakehead::trace(snk_h_tracer, DONE);
-    snakehead::trace(snk_h_tracer, HELD);
-    snakehead::trace(snk_h_tracer, GIVEN);
-    snakehead::trace(snk_h_tracer, OVER);
+    py::trace(tracer, BOX);
+    py::trace(tracer, DONE);
+    py::trace(tracer, HELD);
+    py::trace(tracer, GIVEN);
+    py::trace(tracer, OVER);
 }
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ROUNDS);
+    py::trace(tracer, ROUNDS);
 }
 
 // threads_walks.py's top, which the initialisation runs.

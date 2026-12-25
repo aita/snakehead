@@ -18,89 +18,88 @@ import snakehead;
 
 namespace snk::star_args_derived {
 
+constexpr const char* snk_file_ = "star_args_derived.py";
+
 // L6: def __init__(self, name: str) -> None:
-SNK_SMALL void Animal::init_(snakehead::str name)
+SNK_SMALL void Animal::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
 }
 
 // L9: def says(self) -> str:
-snakehead::str Animal::says()
+str Animal::says()
 {
-    return name + " says nothing";
+    return this->name + " says nothing";
 }
 
 // L14: def __init__(self, name: str, lives: int) -> None:
-SNK_SMALL void Cat::init_(snakehead::str name, snakehead::Int lives)
+SNK_SMALL void Cat::init_(str name, Int lives)
 {
     SNK_DEF("__init__", 14, void);
 
     Animal::init_(name);
-    this->lives = snakehead::stored<snakehead::Int>(this, lives);
+    this->lives = py::stored<Int>(this, lives);
 }
 
 // L18: def says(self) -> str:
-SNK_SMALL snakehead::str Cat::says()
+SNK_SMALL str Cat::says()
 {
-    SNK_DEF("says", 18, snakehead::str);  SNK_ROOTS(this, (snakehead::str) value_1);
+    SNK_DEF("says", 18, str);  SNK_ROOTS(this, (str) value_1);
 
     // L19: return f"{self.name} says meow ({self.lives})"
-    snakehead::str value_1 = snakehead::format(name, " says meow (", lives, ")");
+    str value_1 = py::format(this->name, " says meow (", this->lives, ")");
             SNK_KEEP(value_1); SNK_CHECK_GC(19);
     return value_1;
 }
 
 // L44: def __init__(self, *animals: Animal) -> None:
-SNK_SMALL void Zoo::init_(snakehead::tuple_of<Animal*> animals)
+SNK_SMALL void Zoo::init_(tuple_of<Animal*> animals)
 {
     SNK_DEF("__init__", 44, void);  SNK_ROOTS(this, animals);
 
-    this->animals = snakehead::stored<snakehead::list<Animal*>>(this, animals.copy());
-            SNK_DROP(animals); SNK_GC();
+    this->animals = py::stored<list<Animal*>>(this, animals.copy());  SNK_DROP(animals); SNK_GC();
 }
 
 // L26: def chorus(*animals: Animal, end: str = ".") -> str:
-snakehead::str chorus(snakehead::tuple_of<Animal*> animals, snakehead::str end)
+str chorus(tuple_of<Animal*> animals, str end)
 {
-    SNK_DEF("chorus", 26, snakehead::str);
+    SNK_DEF("chorus", 26, str);
 
     // L27: return ", ".join([a.says() for a in animals]) + end
-    snakehead::list<snakehead::str> snk_h_comp_27_21;
-            SNK_ROOTS(animals, end, snk_h_comp_27_21, (Animal*) snk_h_v_a_27_21);
-    for (Animal* snk_h_v_a_27_21 : animals) {  SNK_KEEP(snk_h_v_a_27_21); SNK_GC_POLL(27);
+    list<str> comp;  SNK_ROOTS(animals, end, comp, (Animal*) a);
+    for (Animal* a : animals) {  SNK_KEEP(a); SNK_GC_POLL(27);
         // L27: [a.says() for a in animals]) + end
-        snakehead::str says_1 = snk_h_v_a_27_21->says();  SNK_CHECK(27);
-        snk_h_comp_27_21.append(says_1);
+        str says_1 = a->says();  SNK_CHECK(27);
+        comp.append(says_1);
     }
             SNK_DROP(animals);
-    return snakehead::str(", ").join(snk_h_comp_27_21) + end;
+    return str(", ").join(comp) + end;
 }
 
 // L30: def kept(*animals: Animal) -> tuple[Animal, ...]:
-SNK_SMALL snakehead::tuple_of<Animal*> kept(snakehead::tuple_of<Animal*> animals)
+SNK_SMALL tuple_of<Animal*> kept(tuple_of<Animal*> animals)
 {
     return animals;
 }
 
 // L34: def another(cats: list[Cat], name: str) -> Cat:
-SNK_SMALL Cat* another(snakehead::list<Cat*> cats, snakehead::str name)
+SNK_SMALL Cat* another(list<Cat*> cats, str name)
 {
     SNK_DEF("another", 34, Cat*);
 
     // L35: cats.append(Cat(name, 1))
-    Cat* cat_1 = snakehead::init(snakehead::make<Cat>(), name, 1);  SNK_CHECK(35);
+    Cat* cat_1 = py::init(py::make<Cat>(), name, 1);  SNK_CHECK(35);
     cats.append(cat_1);
     return cats[-1];
 }
 
 // L39: def passed_on(*cats: Cat) -> str:
-SNK_SMALL snakehead::str passed_on(snakehead::tuple_of<Cat*> cats)
+SNK_SMALL str passed_on(tuple_of<Cat*> cats)
 {
-    SNK_DEF("passed_on", 39, snakehead::str);  SNK_ROOTS(cats, (snakehead::str) chorus_1);
+    SNK_DEF("passed_on", 39, str);  SNK_ROOTS(cats, (str) chorus_1);
 
     // L40: return chorus(*cats, end="!")
-    snakehead::str chorus_1 = ::snk::star_args_derived::chorus(
-            snakehead::tuple_of<Animal*>::of(snakehead::spread(cats)), "!");
+    str chorus_1 = star_args_derived::chorus(tuple_of<Animal*>::of(py::spread(cats)), "!");
             SNK_KEEP(chorus_1, cats); SNK_DROP(cats); SNK_CHECK_GC(40);
     return chorus_1;
 }
@@ -109,118 +108,106 @@ SNK_SMALL snakehead::str passed_on(snakehead::tuple_of<Cat*> cats)
 void main()
 {
     SNK_DEF("main", 48, void);
-    SNK_ROOTS((snakehead::stack<Zoo>) zoo_obj, (snakehead::list<Cat*>) cats,
-            (snakehead::str) chorus_1, (Animal*) animal_1, (Kitten*) kitten_2,
-            (snakehead::str) chorus_2, (snakehead::tuple_of<Animal*>) held, (snakehead::Int) snk_u,
-            (snakehead::Int) snk_u_1, (Animal*) item_1,
-            (snakehead::tuple_of<Animal*>) snk_h_held55_18_1, (Cat*) another_1,
-            (snakehead::str) chorus_3, (snakehead::str) passed_on_1,
-            (std::pair<Cat*, Kitten*>) pair, (snakehead::str) chorus_4, (Zoo*) zoo_1, (Animal*) a);
+    SNK_ROOTS((py::stack<Zoo>) zoo_obj, (list<Cat*>) cats, (str) chorus_1, (Animal*) animal_1,
+            (Kitten*) kitten_2, (str) chorus_2, (tuple_of<Animal*>) held, (Int) snk_u,
+            (Int) snk_u_1, (Animal*) item_1, (tuple_of<Animal*>) held55, (Cat*) another_1,
+            (str) chorus_3, (str) passed_on_1, (std::pair<Cat*, Kitten*>) pair, (str) chorus_4,
+            (Zoo*) zoo_1, (Animal*) a);
 
-    snakehead::stack<Zoo> zoo_obj;  SNK_KEEP(zoo_obj);
+    py::stack<Zoo> zoo_obj;  SNK_KEEP(zoo_obj);
     // L49: cats = [Cat("Tom", 9), Kitten("Kit", 8)]
-    Cat* cat_1 = snakehead::init(snakehead::make<Cat>(), "Tom", 9);  SNK_CHECK(49);
-    Kitten* kitten_1 = snakehead::init(snakehead::make<Kitten>(), "Kit", 8);  SNK_CHECK(49);
-    snakehead::list<Cat*> cats{cat_1, kitten_1};  SNK_KEEP(cats);
+    Cat* cat_1 = py::init(py::make<Cat>(), "Tom", 9);  SNK_CHECK(49);
+    Kitten* kitten_1 = py::init(py::make<Kitten>(), "Kit", 8);  SNK_CHECK(49);
+    list<Cat*> cats{cat_1, kitten_1};  SNK_KEEP(cats);
     // L50: print(chorus(*cats))
-    snakehead::str chorus_1 = ::snk::star_args_derived::chorus(
-            snakehead::tuple_of<Animal*>::of(snakehead::spread(cats)), ".");
+    str chorus_1 = star_args_derived::chorus(tuple_of<Animal*>::of(py::spread(cats)), ".");
             SNK_KEEP(chorus_1, cats); SNK_CHECK_GC(50);
-    snakehead::print(chorus_1);  SNK_KEEP(chorus_1); SNK_DROP(chorus_1); SNK_CHECK_GC(50);
+    py::print(chorus_1);  SNK_KEEP(chorus_1); SNK_DROP(chorus_1); SNK_CHECK_GC(50);
     // L51: print(chorus(Animal("Ant"), *cats, *[Kitten("Mia", 7)], end="?"))
-    Animal* animal_1 = snakehead::init(snakehead::make<Animal>(), "Ant");  SNK_KEEP(animal_1);
-    Kitten* kitten_2 = snakehead::init(snakehead::make<Kitten>(), "Mia", 7);
-            SNK_KEEP(kitten_2); SNK_CHECK(51);
-    snakehead::str chorus_2 = ::snk::star_args_derived::chorus(
-            snakehead::tuple_of<Animal*>::of(animal_1, snakehead::spread(cats), kitten_2), "?");
+    Animal* animal_1 = py::init(py::make<Animal>(), "Ant");  SNK_KEEP(animal_1);
+    Kitten* kitten_2 = py::init(py::make<Kitten>(), "Mia", 7);  SNK_KEEP(kitten_2); SNK_CHECK(51);
+    str chorus_2 = star_args_derived::chorus(
+            tuple_of<Animal*>::of(animal_1, py::spread(cats), kitten_2), "?");
             SNK_KEEP(chorus_2, animal_1, cats, kitten_2); SNK_DROP(animal_1, kitten_2);
             SNK_CHECK_GC(51);
-    snakehead::print(chorus_2);  SNK_KEEP(chorus_2); SNK_DROP(chorus_2); SNK_CHECK_GC(51);
-    snakehead::tuple_of<Animal*> held =
-            ::snk::star_args_derived::kept(
-            snakehead::tuple_of<Animal*>::of(snakehead::spread(cats)));
+    py::print(chorus_2);  SNK_KEEP(chorus_2); SNK_DROP(chorus_2); SNK_CHECK_GC(51);
+    tuple_of<Animal*> held = star_args_derived::kept(tuple_of<Animal*>::of(py::spread(cats)));
             SNK_KEEP(held, cats); SNK_GC();
     // L53: cats.append(Cat("Sue", 5))
-    Cat* cat_2 = snakehead::init(snakehead::make<Cat>(), "Sue", 5);  SNK_CHECK(53);
+    Cat* cat_2 = py::init(py::make<Cat>(), "Sue", 5);  SNK_CHECK(53);
     cats.append(cat_2);
     // L54: print(len(held), len(cats), held[0] is cats[0])
-    snakehead::Int snk_u = snakehead::len(held);  SNK_KEEP(snk_u);
-    snakehead::Int snk_u_1 = snakehead::len(cats);  SNK_KEEP(snk_u_1);
+    Int snk_u = py::len(held);  SNK_KEEP(snk_u);
+    Int snk_u_1 = py::len(cats);  SNK_KEEP(snk_u_1);
     Animal* item_1 = nullptr;
     SNK_REQUIRE(held.item(0, item_1), 54);  SNK_KEEP(item_1);
-    snakehead::print(snk_u, snk_u_1, snakehead::same_object(item_1, cats.unchecked(0)));
+    py::print(snk_u, snk_u_1, py::same_object(item_1, cats.unchecked(0)));
             SNK_KEEP(snk_u, snk_u_1); SNK_DROP(item_1); SNK_GC();
     // L55: print(chorus(*cats, another(cats, "Pip")))   # Pip once: the list was read before
-    snakehead::tuple_of<Animal*> snk_h_held55_18_1 =
-            snakehead::tuple_of<Animal*>::of(snakehead::spread(cats));
-            SNK_KEEP(snk_h_held55_18_1, cats); SNK_GC();
-    Cat* another_1 = ::snk::star_args_derived::another(cats, "Pip");
-            SNK_KEEP(another_1); SNK_CHECK(55);
-    snakehead::str chorus_3 = ::snk::star_args_derived::chorus(
-            snakehead::tuple_of<Animal*>::of(snakehead::spread(snk_h_held55_18_1), another_1), ".");
-            SNK_KEEP(chorus_3, snk_h_held55_18_1, another_1);
-            SNK_DROP(another_1, snk_h_held55_18_1); SNK_CHECK_GC(55);
-    snakehead::print(chorus_3);  SNK_KEEP(chorus_3); SNK_DROP(chorus_3); SNK_CHECK_GC(55);
+    tuple_of<Animal*> held55 = tuple_of<Animal*>::of(py::spread(cats));
+            SNK_KEEP(held55, cats); SNK_GC();
+    Cat* another_1 = star_args_derived::another(cats, "Pip");  SNK_KEEP(another_1); SNK_CHECK(55);
+    str chorus_3 = star_args_derived::chorus(tuple_of<Animal*>::of(py::spread(held55), another_1),
+            ".");
+            SNK_KEEP(chorus_3, held55, another_1); SNK_DROP(another_1, held55); SNK_CHECK_GC(55);
+    py::print(chorus_3);  SNK_KEEP(chorus_3); SNK_DROP(chorus_3); SNK_CHECK_GC(55);
     // L56: print(passed_on(*cats))
-    snakehead::str passed_on_1 = ::snk::star_args_derived::passed_on(
-            snakehead::tuple_of<Cat*>::of(snakehead::spread(cats)));
+    str passed_on_1 = star_args_derived::passed_on(tuple_of<Cat*>::of(py::spread(cats)));
             SNK_KEEP(passed_on_1, cats); SNK_CHECK_GC(56);
-    snakehead::print(passed_on_1);  SNK_KEEP(passed_on_1); SNK_DROP(passed_on_1); SNK_CHECK_GC(56);
+    py::print(passed_on_1);  SNK_KEEP(passed_on_1); SNK_DROP(passed_on_1); SNK_CHECK_GC(56);
     // L57: pair = (Cat("Ann", 1), Kitten("Bob", 2))
-    Cat* cat_3 = snakehead::init(snakehead::make<Cat>(), "Ann", 1);  SNK_CHECK(57);
-    Kitten* kitten_3 = snakehead::init(snakehead::make<Kitten>(), "Bob", 2);  SNK_CHECK(57);
+    Cat* cat_3 = py::init(py::make<Cat>(), "Ann", 1);  SNK_CHECK(57);
+    Kitten* kitten_3 = py::init(py::make<Kitten>(), "Bob", 2);  SNK_CHECK(57);
     std::pair<Cat*, Kitten*> pair = std::pair<Cat*, Kitten*>{cat_3, kitten_3};  SNK_KEEP(pair);
     // L58: print(chorus(*pair), len(Zoo(*cats).animals))
-    snakehead::str chorus_4 = ::snk::star_args_derived::chorus(
-            snakehead::tuple_of<Animal*>::of(snakehead::spread(pair)), ".");
+    str chorus_4 = star_args_derived::chorus(tuple_of<Animal*>::of(py::spread(pair)), ".");
             SNK_KEEP(chorus_4, pair); SNK_DROP(pair); SNK_CHECK_GC(58);
-    Zoo* zoo_1 = snakehead::init_rooted(zoo_obj.make(),
-            snakehead::tuple_of<Animal*>::of(snakehead::spread(cats)));
+    Zoo* zoo_1 = py::init_rooted(zoo_obj.make(), tuple_of<Animal*>::of(py::spread(cats)));
             SNK_KEEP(zoo_1, cats); SNK_DROP(cats); SNK_CHECK_GC(58);
-    snakehead::print(chorus_4, snakehead::len(zoo_1->animals));
+    py::print(chorus_4, py::len(zoo_1->animals));
             SNK_KEEP(chorus_4); SNK_DROP(chorus_4, zoo_1); SNK_CHECK_GC(58);
     for (Animal* a : held) {  SNK_KEEP(a); SNK_POLL(59);
-        if (snakehead::is<Cat>(a)) {  SNK_GC();
-            snakehead::print(static_cast<Cat*>(a)->lives);  SNK_CHECK(61);
+        if (py::is<Cat>(a)) {  SNK_GC();
+            py::print(static_cast<Cat*>(a)->lives);  SNK_CHECK(61);
         }
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Animal::trace_fields(snakehead::Tracer& t) const
+void Animal::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Animal, "Animal", "__main__");
 
-void Cat::trace_fields(snakehead::Tracer& t) const
+void Cat::trace_fields(py::Tracer& t) const
 {
     Animal::trace_fields(t);
-    snakehead::trace(t, this->lives);
+    py::trace(t, this->lives);
 }
 
-const snakehead::GcType Cat::gc_type{sizeof(Cat), &snakehead::trace_object<Cat>,
-        Animal::gc_type.finalize, false, 0, &Cat::descriptor};
-const snakehead::Descriptor Cat::descriptor{"Cat", &Animal::descriptor, &Cat::gc_type, "__main__",
-        snakehead::type_id("__main__", "Cat"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Cat>, 1, snakehead::ancestors<Animal>};
+const py::GcType Cat::gc_type{sizeof(Cat), &py::trace_object<Cat>, Animal::gc_type.finalize, false,
+        0, &Cat::descriptor};
+const py::Descriptor Cat::descriptor{"Cat", &Animal::descriptor, &Cat::gc_type, "__main__",
+        py::type_id("__main__", "Cat"), py::Kind::Class, 0, py::object_offset_of<Cat>, 1,
+        py::ancestors<Animal>};
 
-void Kitten::trace_fields(snakehead::Tracer& t) const
+void Kitten::trace_fields(py::Tracer& t) const
 {
     Cat::trace_fields(t);
 }
 
-const snakehead::GcType Kitten::gc_type{sizeof(Kitten), &snakehead::trace_object<Kitten>,
-        Cat::gc_type.finalize, false, 0, &Kitten::descriptor};
-const snakehead::Descriptor Kitten::descriptor{"Kitten", &Cat::descriptor, &Kitten::gc_type,
-        "__main__", snakehead::type_id("__main__", "Kitten"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Kitten>, 2, snakehead::ancestors<Animal, Cat>};
+const py::GcType Kitten::gc_type{sizeof(Kitten), &py::trace_object<Kitten>, Cat::gc_type.finalize,
+        false, 0, &Kitten::descriptor};
+const py::Descriptor Kitten::descriptor{"Kitten", &Cat::descriptor, &Kitten::gc_type, "__main__",
+        py::type_id("__main__", "Kitten"), py::Kind::Class, 0, py::object_offset_of<Kitten>, 2,
+        py::ancestors<Animal, Cat>};
 
-void Zoo::trace_fields(snakehead::Tracer& t) const
+void Zoo::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->animals);
+    py::trace(t, this->animals);
 }
 
 SNK_CLASS_TABLES(Zoo, "Zoo", "__main__");

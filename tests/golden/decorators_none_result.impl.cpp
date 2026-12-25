@@ -17,16 +17,20 @@ import snakehead;
 
 namespace snk::decorators_none_result {
 
+using py::ValueError, py::none;
+
+constexpr const char* snk_file_ = "decorators_none_result.py";
+
 // L24: @q def say(s: str) -> None:
-void _decorated_say(snakehead::str s)
+void _decorated_say(str s)
 {
     SNK_DEF("say", 24, void);
 
     if (s == "x") {
         // L27: raise ValueError(s)
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(s)), 27);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(s)), 27);
     }
-    snakehead::print(s);  SNK_CHECK(28);
+    py::print(s);  SNK_CHECK(28);
 }
 
 }  // namespace snk::decorators_none_result
@@ -34,31 +38,31 @@ void _decorated_say(snakehead::str s)
 namespace snk::decorators_none_result {
 
 // L24: q def say(s: str) -> None:
-void say(snakehead::str s)
+void say(str s)
 {
     SNK_DEF("wrapper", 24, void);
 
     bool r;  SNK_ROOTS(s);
     SNK_TRY {
-        ::snk::decorators_none_result::_decorated_say(s);  SNK_CHECK(9);
+        decorators_none_result::_decorated_say(s);  SNK_CHECK(9);
         r = true;
-    } SNK_EXCEPT(snakehead::ValueError) {
-        snakehead::print("failed");  SNK_GC();
-        ::snk::decorators_none_result::_decorated_say(s);  SNK_CHECK(12);
+    } SNK_EXCEPT(ValueError) {
+        py::print("failed");  SNK_GC();
+        decorators_none_result::_decorated_say(s);  SNK_CHECK(12);
         r = true;
     } SNK_END_GUARD  SNK_DROP(s); SNK_PASS();
     for (std::int64_t _ = 0; _ < 2; _++) {  SNK_GC();
         // L14: out = r
         bool out_ = true;
         // L15: print(out)
-        snakehead::print(nullptr);
+        py::print(nullptr);
     }
     // L16: while r is not None:
     //          pass
-    while (nullptr != nullptr) {  SNK_POLL(16);
+    while (nullptr != none) {  SNK_POLL(16);
     }
     // L18: print(r)
-    snakehead::print(nullptr);  SNK_GC();
+    py::print(nullptr);  SNK_GC();
     // L19: return r
 }
 
@@ -67,22 +71,22 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::decorators_none_result::say("a");  SNK_CHECK_GC(31);
-    ::snk::decorators_none_result::say("b");  SNK_CHECK(32);
+    decorators_none_result::say("a");  SNK_CHECK_GC(31);
+    decorators_none_result::say("b");  SNK_CHECK(32);
 }
 
 // The module's initialisation (decorators_none_result.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -91,7 +95,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::decorators_none_result::snk_h_init();  SNK_CHECK(31);
+    decorators_none_result::snk_h_init();  SNK_CHECK(31);
 }
 
 }  // namespace snk::decorators_none_result

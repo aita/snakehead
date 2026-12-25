@@ -20,14 +20,19 @@ export module key_error_text;
 
 import snakehead;
 
-export namespace snk::key_error_text {
+namespace snk::key_error_text {
 
-inline constexpr const char* snk_file_ = "key_error_text.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::str;
+
+}  // namespace snk::key_error_text
+
+export namespace snk::key_error_text {
 
 // L7: class Color(Enum):
 enum class Color { RED, BLUE };
-inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Color"), py::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -40,14 +45,14 @@ inline const char* enum_name_(Color c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Color c)
+inline Int enum_value_(Color c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Color(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Color, snakehead::Int value)
+inline int enum_index_(Color, Int value)
 {
     for (Color c : enum_members_(Color{}))
         if (enum_value_(c) == value)
@@ -57,15 +62,15 @@ inline int enum_index_(Color, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Color, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Color, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Color";
+    message = py::to_text(value) + " is not a valid Color";
     return message.c_str();
 }
 
 // Color[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Color, const snakehead::str& name)
+inline int enum_name_index_(Color, const str& name)
 {
     for (Color c : enum_members_(Color{}))
         if (name == enum_name_(c))
@@ -77,17 +82,16 @@ inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(
 
 inline std::string repr_text(Color c)
 {
-    return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Color.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L12: class Level(IntEnum):
 enum class Level { LOW, HIGH };
-inline constexpr snakehead::Descriptor Level_type_{"Level", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Level"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Level_type_{"Level", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Level"), py::Kind::Enum};
 
 inline constexpr std::array<Level, 2> enum_members_(Level)
 {
@@ -100,14 +104,14 @@ inline const char* enum_name_(Level c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Level c)
+inline Int enum_value_(Level c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Level(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Level, snakehead::Int value)
+inline int enum_index_(Level, Int value)
 {
     for (Level c : enum_members_(Level{}))
         if (enum_value_(c) == value)
@@ -117,15 +121,15 @@ inline int enum_index_(Level, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Level, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Level, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Level";
+    message = py::to_text(value) + " is not a valid Level";
     return message.c_str();
 }
 
 // Level[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Level, const snakehead::str& name)
+inline int enum_name_index_(Level, const str& name)
 {
     for (Level c : enum_members_(Level{}))
         if (name == enum_name_(c))
@@ -133,76 +137,74 @@ inline int enum_name_index_(Level, const snakehead::str& name)
     return -1;
 }
 
-inline std::string to_text(Level c) { return snakehead::to_text(enum_value_(c)); } 
+inline std::string to_text(Level c) { return py::to_text(enum_value_(c)); } 
         // str() of an IntEnum member: its value
 
 inline std::string repr_text(Level c)
 {
-    return std::string("<Level.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Level.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Level c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Level c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Level a, Level b) { return a == b; }
 
 // L17: @dataclass(frozen=True)
 // L18: class Spot:
-struct Spot : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::str tag{};
+struct Spot : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    str tag{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::str tag);
+    void init_(Int x, str tag);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Spot* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(Spot* o) {
-         if (o == nullptr) return snakehead::hash_key(std::monostate{});
-        return snakehead::hash_fields(o->x, o->tag); }
-inline std::int64_t tuple_hash(Spot* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
-        return snakehead::detail::hash_of_fields(o->x, o->tag); }
-inline bool key_equal(Spot* a, Spot* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Spot* o) { if (o == nullptr) return py::hash_key(std::monostate{});
+        return py::hash_fields(o->x, o->tag); }
+inline std::int64_t tuple_hash(Spot* o) { if (o == nullptr) return py::detail::hash_of_none;
+        return py::detail::hash_of_fields(o->x, o->tag); }
+inline bool key_equal(Spot* a, Spot* b) { return py::py_eq(a, b); }
 
 // L23: class Named:
-struct Named : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Named : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
 
     // L24: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L27: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Named* other);
 
     // L30: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     // L33: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Named* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Named* a, Named* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Named* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Named* a, Named* b) { return py::py_eq(a, b); }
 
 // L37: def enums(d: dict[Color, int], e: dict[Level, int]) -> None:
-void enums(snakehead::dict<Color, snakehead::Int> d, snakehead::dict<Level, snakehead::Int> e);
+void enums(dict<Color, Int> d, dict<Level, Int> e);
 
 // L48: def spots(d: dict[Spot, int]) -> int:
-SNK_SMALL snakehead::Int spots(snakehead::dict<Spot*, snakehead::Int> d);
+SNK_SMALL Int spots(dict<Spot*, Int> d);
 
 // L52: def deeper(n: int) -> int:
-snakehead::Int deeper(snakehead::Int n);
+Int deeper(Int n);
 
 // L57: def objects() -> None:
 void objects();

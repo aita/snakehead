@@ -35,35 +35,33 @@ void snk_h_top()
     ::snk::errno_::snk_h_init();  SNK_CHECK(12);
     ::snk::snakehead_osbase::snk_h_init();  SNK_CHECK(15);
 
-    ::snk::posixpath::curdir = snakehead::stored_global<snakehead::str>(".");
-    ::snk::posixpath::pardir = snakehead::stored_global<snakehead::str>("..");
-    ::snk::posixpath::extsep = snakehead::stored_global<snakehead::str>(".");
-    ::snk::posixpath::sep = snakehead::stored_global<snakehead::str>("/");
-    ::snk::posixpath::pathsep = snakehead::stored_global<snakehead::str>(":");
-    ::snk::posixpath::defpath = snakehead::stored_global<snakehead::str>("/bin:/usr/bin");
-    ::snk::posixpath::altsep =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-    ::snk::posixpath::devnull = snakehead::stored_global<snakehead::str>("/dev/null");
+    posixpath::curdir = py::stored_global<str>(".");
+    posixpath::pardir = py::stored_global<str>("..");
+    posixpath::extsep = py::stored_global<str>(".");
+    posixpath::sep = py::stored_global<str>("/");
+    posixpath::pathsep = py::stored_global<str>(":");
+    posixpath::defpath = py::stored_global<str>("/bin:/usr/bin");
+    posixpath::altsep = py::stored_global<Optional<str>>(Optional<str>{py::nothing});
+    posixpath::devnull = py::stored_global<str>("/dev/null");
 }
 
 // The module's initialisation (../../stdlib/posixpath.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

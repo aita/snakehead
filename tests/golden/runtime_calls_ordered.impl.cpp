@@ -16,10 +16,14 @@ import snakehead;
 
 namespace snk::runtime_calls_ordered {
 
+using py::dict, py::set;
+
+constexpr const char* snk_file_ = "runtime_calls_ordered.py";
+
 // L7: def __init__(self, x: int) -> None:
-void K::init_(snakehead::Int x)
+void K::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // L10: def __eq__(self, other: object) -> bool:
@@ -28,181 +32,157 @@ bool K::eq_(K* other)
     SNK_DEF_LEAF("__eq__", 10, bool);
 
     // L11: LOG[0] = LOG[0] * 3 + 1
-    snakehead::Int item_1{};
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_1), 11);
-    ::snk::runtime_calls_ordered::LOG.set_unchecked(0,
-            snakehead::own::add<1>(item_1 * 3, snakehead::Int(1)));
-    return x == other->x;
+    Int item_1{};
+    SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_1), 11);
+    runtime_calls_ordered::LOG.set_unchecked(0, py::own::add<1>(item_1 * 3, Int(1)));
+    return this->x == other->x;
 }
 
 // L14: def __hash__(self) -> int:
-snakehead::Int K::hash_()
+Int K::hash_()
 {
-    SNK_DEF_LEAF("__hash__", 14, snakehead::Int);
+    SNK_DEF_LEAF("__hash__", 14, Int);
 
     // L15: LOG[0] = LOG[0] * 5 + 2
-    snakehead::Int item_1{};
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_1), 15);
-    ::snk::runtime_calls_ordered::LOG.set_unchecked(0,
-            snakehead::own::add<1>(item_1 * 5, snakehead::Int(2)));
-    return snakehead::small(static_cast<std::int64_t>(x.low_bits() & 1ULL));
+    Int item_1{};
+    SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_1), 15);
+    runtime_calls_ordered::LOG.set_unchecked(0, py::own::add<1>(item_1 * 5, Int(2)));
+    return py::small(static_cast<std::int64_t>(this->x.low_bits() & 1ULL));
 }
 
 // L19: def both(a: int, b: bool) -> int:
-SNK_SMALL snakehead::Int both(snakehead::Int a, bool b)
+SNK_SMALL Int both(Int a, bool b)
 {
-    SNK_DEF("both", 19, snakehead::Int);
+    SNK_DEF("both", 19, Int);
 
-    return snakehead::own::add<1>(a * 2, snakehead::Int(b));
+    return py::own::add<1>(a * 2, Int(b));
 }
 
 // L23: def main() -> None:
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((snakehead::stack<K>) k_obj, (snakehead::dict<K*, snakehead::Int>) d,
-            (snakehead::dict<K*, snakehead::Int>) e, (snakehead::Int) item_1,
-            (snakehead::Int) item_2, (snakehead::Int) a, (snakehead::Int) item_3,
-            (snakehead::Int) item_4, (snakehead::Int) item_5, (snakehead::Int) tmp_3,
-            (snakehead::Int) item_6, (snakehead::Int) item_9,
-            (snakehead::dict<K*, snakehead::Int>) tmp_8,
-            (snakehead::dict<K*, snakehead::Int>) value_5, (snakehead::list<K*>) xs,
-            (snakehead::Int) item_10, (snakehead::Int) item_11, (snakehead::Int) item_12,
-            (snakehead::Int) item_13, (snakehead::Int) tmp_11, (snakehead::Int) item_14,
-            (snakehead::list<K*>) tmp_13, (snakehead::set<K*>) tmp_14, (snakehead::list<K*>) tmp_15,
-            (snakehead::set<K*>) tmp_16);
+    SNK_ROOTS((py::stack<K>) k_obj, (dict<K*, Int>) d, (dict<K*, Int>) e, (Int) item_1,
+            (Int) item_2, (Int) a, (Int) item_3, (Int) item_4, (Int) item_5, (Int) tmp_3,
+            (Int) item_6, (Int) item_9, (dict<K*, Int>) tmp_8, (dict<K*, Int>) value_5,
+            (list<K*>) xs, (Int) item_10, (Int) item_11, (Int) item_12, (Int) item_13, (Int) tmp_11,
+            (Int) item_14, (list<K*>) tmp_13, (set<K*>) tmp_14, (list<K*>) tmp_15,
+            (set<K*>) tmp_16);
 
-    snakehead::stack<K> k_obj;  SNK_KEEP(k_obj);
-    snakehead::dict<K*, snakehead::Int> d =
-            snakehead::dict<K*, snakehead::Int>{{snakehead::init(snakehead::make<K>(), 1), 1},
-            {snakehead::init(snakehead::make<K>(), 3), 2}};  SNK_KEEP(d); SNK_CHECK(24);
-    snakehead::dict<K*, snakehead::Int> e =
-            snakehead::dict<K*, snakehead::Int>{{snakehead::init(snakehead::make<K>(), 1), 1},
-            {snakehead::init(snakehead::make<K>(), 3), 2}};  SNK_KEEP(e); SNK_CHECK(25);
-    snakehead::print(::snk::runtime_calls_ordered::LOG);  SNK_CHECK_GC(26);
+    py::stack<K> k_obj;  SNK_KEEP(k_obj);
+    dict<K*, Int> d = dict<K*, Int>{{py::init(py::make<K>(), 1), 1},
+            {py::init(py::make<K>(), 3), 2}};  SNK_KEEP(d); SNK_CHECK(24);
+    dict<K*, Int> e = dict<K*, Int>{{py::init(py::make<K>(), 1), 1},
+            {py::init(py::make<K>(), 3), 2}};  SNK_KEEP(e); SNK_CHECK(25);
+    py::print(runtime_calls_ordered::LOG);  SNK_CHECK_GC(26);
     // L27: LOG[0] += 1 if d == e else 0
-    snakehead::Int item_1{};
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_1), 27);  SNK_KEEP(item_1);
-    bool value_1 = snakehead::py_eq(d, e);  SNK_KEEP(d, e); SNK_CHECK(27);
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0,
-            item_1 + (value_1 ? snakehead::Int(1) : snakehead::Int(0))), 27);  SNK_GC();
-    snakehead::print("a", ::snk::runtime_calls_ordered::LOG);  SNK_CHECK_GC(28);
+    Int item_1{};
+    SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_1), 27);  SNK_KEEP(item_1);
+    bool value_1 = py::py_eq(d, e);  SNK_KEEP(d, e); SNK_CHECK(27);
+    SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_1 + (value_1 ? Int(1) : Int(0))), 27);
+            SNK_GC();
+    py::print("a", runtime_calls_ordered::LOG);  SNK_CHECK_GC(28);
     // L29: LOG[0] += int(d == e)
-    snakehead::Int item_2{};
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_2), 29);  SNK_KEEP(item_2);
-    bool value_2 = snakehead::py_eq(d, e);  SNK_KEEP(d, e); SNK_CHECK(29);
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0, item_2 + snakehead::Int(value_2)), 29);
-            SNK_GC();
-    snakehead::print("b", ::snk::runtime_calls_ordered::LOG);  SNK_CHECK_GC(30);
+    Int item_2{};
+    SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_2), 29);  SNK_KEEP(item_2);
+    bool value_2 = py::py_eq(d, e);  SNK_KEEP(d, e); SNK_CHECK(29);
+    SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_2 + Int(value_2)), 29);  SNK_GC();
+    py::print("b", runtime_calls_ordered::LOG);  SNK_CHECK_GC(30);
     // L31: print("c", both(LOG[0], d == e), LOG)
-    snakehead::Int a = ::snk::runtime_calls_ordered::LOG.unchecked(0);  SNK_KEEP(a);
-    bool value_3 = snakehead::py_eq(d, e);  SNK_KEEP(d, e); SNK_CHECK_GC(31);
-    snakehead::Int both_1 = ::snk::runtime_calls_ordered::both(a, value_3);  SNK_CHECK(31);
-    snakehead::print("c", both_1, ::snk::runtime_calls_ordered::LOG);  SNK_CHECK_GC(31);
+    Int a = runtime_calls_ordered::LOG.unchecked(0);  SNK_KEEP(a);
+    bool value_3 = py::py_eq(d, e);  SNK_KEEP(d, e); SNK_CHECK_GC(31);
+    Int both_1 = runtime_calls_ordered::both(a, value_3);  SNK_CHECK(31);
+    py::print("c", both_1, runtime_calls_ordered::LOG);  SNK_CHECK_GC(31);
     // L32: print("d", LOG[0] + (1 if d == e else 0), LOG)
-    snakehead::Int item_3{};
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_3), 32);  SNK_KEEP(item_3);
-    bool value_4 = snakehead::py_eq(d, e);  SNK_KEEP(d, e); SNK_CHECK_GC(32);
-    snakehead::print("d", item_3 + (value_4 ? snakehead::Int(1) : snakehead::Int(0)),
-            ::snk::runtime_calls_ordered::LOG);  SNK_CHECK_GC(32);
+    Int item_3{};
+    SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_3), 32);  SNK_KEEP(item_3);
+    bool value_4 = py::py_eq(d, e);  SNK_KEEP(d, e); SNK_CHECK_GC(32);
+    py::print("d", item_3 + (value_4 ? Int(1) : Int(0)), runtime_calls_ordered::LOG);
+            SNK_CHECK_GC(32);
     // L33: LOG[0] += 1 if K(1) in d else 0
-    snakehead::Int item_4{};
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_4), 33);  SNK_KEEP(item_4);
-    bool tmp_1 = d.contains(snakehead::init(k_obj.make(), 1));  SNK_CHECK(33);
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0,
-            item_4 + (tmp_1 ? snakehead::Int(1) : snakehead::Int(0))), 33);  SNK_GC();
-    snakehead::print("e", ::snk::runtime_calls_ordered::LOG);  SNK_CHECK_GC(34);
-    // L35: LOG[0] += d.get(K(3), 0)
-    snakehead::Int item_5{};
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_5), 35);  SNK_KEEP(item_5);
-    snakehead::Int tmp_2 = d.get(snakehead::init(snakehead::make<K>(), 3), 0);  SNK_CHECK(35);
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0, item_5 + tmp_2), 35);  SNK_GC();
-    snakehead::print("f", ::snk::runtime_calls_ordered::LOG);  SNK_CHECK_GC(36);
-    // L37: print("g", LOG[0] + d[K(3)], LOG)
-    snakehead::Int tmp_3 = ::snk::runtime_calls_ordered::LOG.unchecked(0);  SNK_KEEP(tmp_3);
-    snakehead::Int item_6{};
-    SNK_REQUIRE(d.item(snakehead::init(snakehead::make<K>(), 3), item_6), 37);
-            SNK_KEEP(item_6); SNK_GC();
-    snakehead::print("g", tmp_3 + item_6, ::snk::runtime_calls_ordered::LOG);  SNK_CHECK_GC(37);
-    // L38: LOG[0] += len({K(5), K(7)})
-    snakehead::Int item_7{};
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_7), 38);
-    snakehead::set<K*> tmp_4 = snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 5),
-            snakehead::init(snakehead::make<K>(), 7)};  SNK_CHECK(38);
-    snakehead::Int tmp_5 = snakehead::len(tmp_4);  SNK_CHECK(38);
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0, item_7 + tmp_5), 38);
-    snakehead::print("h", ::snk::runtime_calls_ordered::LOG);  SNK_CHECK_GC(39);
-    // L40: LOG[0] += len({K(5): 1})
-    snakehead::Int item_8{};
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_8), 40);
-    snakehead::dict<K*, snakehead::Int> tmp_6 =
-            snakehead::dict<K*, snakehead::Int>{{snakehead::init(snakehead::make<K>(), 5), 1}};
-            SNK_CHECK(40);
-    snakehead::Int tmp_7 = snakehead::len(tmp_6);  SNK_CHECK(40);
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0, item_8 + tmp_7), 40);
-    snakehead::print("i", ::snk::runtime_calls_ordered::LOG);  SNK_CHECK_GC(41);
-    // L42: LOG[0] += len(d.copy() | e)
-    snakehead::Int item_9{};
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_9), 42);  SNK_KEEP(item_9);
-    snakehead::dict<K*, snakehead::Int> tmp_8 = d.copy();  SNK_KEEP(tmp_8); SNK_CHECK_GC(42);
-    snakehead::dict<K*, snakehead::Int> value_5 = tmp_8 | e;
-            SNK_KEEP(value_5); SNK_DROP(tmp_8); SNK_CHECK_GC(42);
-    snakehead::Int tmp_9 = snakehead::len(value_5);  SNK_DROP(value_5); SNK_CHECK(42);
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0, item_9 + tmp_9), 42);
-    snakehead::print("j", ::snk::runtime_calls_ordered::LOG);  SNK_CHECK_GC(43);
-    snakehead::list<K*> xs{snakehead::init(snakehead::make<K>(), 1),
-            snakehead::init(snakehead::make<K>(), 2)};  SNK_KEEP(xs);
-    // L45: LOG[0] += xs.count(K(2))
-    snakehead::Int item_10{};
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_10), 45);  SNK_KEEP(item_10);
-    snakehead::Int tmp_10 = snakehead::py_count(xs, snakehead::init(snakehead::make<K>(), 2));
-            SNK_KEEP(xs); SNK_CHECK(45);
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0, item_10 + tmp_10), 45);  SNK_GC();
-    snakehead::print("k", ::snk::runtime_calls_ordered::LOG);  SNK_CHECK_GC(46);
-    // L47: LOG[0] += 1 if xs == [K(1), K(2)] else 0
-    snakehead::Int item_11{};
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_11), 47);  SNK_KEEP(item_11);
-    bool value_6 = snakehead::py_eq(xs,
-            snakehead::list<K*>{snakehead::init(snakehead::make<K>(), 1),
-            snakehead::init(snakehead::make<K>(), 2)});  SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK(47);
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0,
-            item_11 + (value_6 ? snakehead::Int(1) : snakehead::Int(0))), 47);  SNK_GC();
-    snakehead::print("l", ::snk::runtime_calls_ordered::LOG);  SNK_CHECK_GC(48);
-    // L49: LOG[0] += 1 if (1, K(2)) == (1, K(2)) else 0
-    snakehead::Int item_12{};
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_12), 49);  SNK_KEEP(item_12);
-    bool value_7 = snakehead::py_eq(
-            std::pair<snakehead::Int, K*>{1, snakehead::init(snakehead::make<K>(), 2)},
-            std::pair<snakehead::Int, K*>{1, snakehead::init(snakehead::make<K>(), 2)});
-            SNK_CHECK(49);
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0,
-            item_12 + (value_7 ? snakehead::Int(1) : snakehead::Int(0))), 49);  SNK_GC();
-    snakehead::print("m", ::snk::runtime_calls_ordered::LOG);  SNK_CHECK_GC(50);
-    // L51: LOG[0] += d.setdefault(K(9), 4) + d.pop(K(9))
-    snakehead::Int item_13{};
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_13), 51);  SNK_KEEP(item_13);
-    snakehead::Int tmp_11 = d.setdefault(snakehead::init(snakehead::make<K>(), 9), 4);
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(51);
-    snakehead::Int tmp_12 = d.pop(snakehead::init(snakehead::make<K>(), 9));  SNK_CHECK(51);
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0, item_13 + (tmp_11 + tmp_12)), 51);
+    Int item_4{};
+    SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_4), 33);  SNK_KEEP(item_4);
+    bool tmp_1 = d.contains(py::init(k_obj.make(), 1));  SNK_CHECK(33);
+    SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_4 + (tmp_1 ? Int(1) : Int(0))), 33);
             SNK_GC();
-    snakehead::print("n", ::snk::runtime_calls_ordered::LOG);  SNK_CHECK_GC(52);
+    py::print("e", runtime_calls_ordered::LOG);  SNK_CHECK_GC(34);
+    // L35: LOG[0] += d.get(K(3), 0)
+    Int item_5{};
+    SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_5), 35);  SNK_KEEP(item_5);
+    Int tmp_2 = d.get(py::init(py::make<K>(), 3), 0);  SNK_CHECK(35);
+    SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_5 + tmp_2), 35);  SNK_GC();
+    py::print("f", runtime_calls_ordered::LOG);  SNK_CHECK_GC(36);
+    // L37: print("g", LOG[0] + d[K(3)], LOG)
+    Int tmp_3 = runtime_calls_ordered::LOG.unchecked(0);  SNK_KEEP(tmp_3);
+    Int item_6{};
+    SNK_REQUIRE(d.item(py::init(py::make<K>(), 3), item_6), 37);  SNK_KEEP(item_6); SNK_GC();
+    py::print("g", tmp_3 + item_6, runtime_calls_ordered::LOG);  SNK_CHECK_GC(37);
+    // L38: LOG[0] += len({K(5), K(7)})
+    Int item_7{};
+    SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_7), 38);
+    set<K*> tmp_4 = set<K*>{py::init(py::make<K>(), 5), py::init(py::make<K>(), 7)};  SNK_CHECK(38);
+    Int tmp_5 = py::len(tmp_4);  SNK_CHECK(38);
+    SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_7 + tmp_5), 38);
+    py::print("h", runtime_calls_ordered::LOG);  SNK_CHECK_GC(39);
+    // L40: LOG[0] += len({K(5): 1})
+    Int item_8{};
+    SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_8), 40);
+    dict<K*, Int> tmp_6 = dict<K*, Int>{{py::init(py::make<K>(), 5), 1}};  SNK_CHECK(40);
+    Int tmp_7 = py::len(tmp_6);  SNK_CHECK(40);
+    SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_8 + tmp_7), 40);
+    py::print("i", runtime_calls_ordered::LOG);  SNK_CHECK_GC(41);
+    // L42: LOG[0] += len(d.copy() | e)
+    Int item_9{};
+    SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_9), 42);  SNK_KEEP(item_9);
+    dict<K*, Int> tmp_8 = d.copy();  SNK_KEEP(tmp_8); SNK_CHECK_GC(42);
+    dict<K*, Int> value_5 = tmp_8 | e;  SNK_KEEP(value_5); SNK_DROP(tmp_8); SNK_CHECK_GC(42);
+    Int tmp_9 = py::len(value_5);  SNK_DROP(value_5); SNK_CHECK(42);
+    SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_9 + tmp_9), 42);
+    py::print("j", runtime_calls_ordered::LOG);  SNK_CHECK_GC(43);
+    list<K*> xs{py::init(py::make<K>(), 1), py::init(py::make<K>(), 2)};  SNK_KEEP(xs);
+    // L45: LOG[0] += xs.count(K(2))
+    Int item_10{};
+    SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_10), 45);  SNK_KEEP(item_10);
+    Int tmp_10 = py::py_count(xs, py::init(py::make<K>(), 2));  SNK_KEEP(xs); SNK_CHECK(45);
+    SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_10 + tmp_10), 45);  SNK_GC();
+    py::print("k", runtime_calls_ordered::LOG);  SNK_CHECK_GC(46);
+    // L47: LOG[0] += 1 if xs == [K(1), K(2)] else 0
+    Int item_11{};
+    SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_11), 47);  SNK_KEEP(item_11);
+    bool value_6 = py::py_eq(xs, list<K*>{py::init(py::make<K>(), 1), py::init(py::make<K>(), 2)});
+            SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK(47);
+    SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_11 + (value_6 ? Int(1) : Int(0))), 47);
+            SNK_GC();
+    py::print("l", runtime_calls_ordered::LOG);  SNK_CHECK_GC(48);
+    // L49: LOG[0] += 1 if (1, K(2)) == (1, K(2)) else 0
+    Int item_12{};
+    SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_12), 49);  SNK_KEEP(item_12);
+    bool value_7 = py::py_eq(std::pair<Int, K*>{1, py::init(py::make<K>(), 2)},
+            std::pair<Int, K*>{1, py::init(py::make<K>(), 2)});  SNK_CHECK(49);
+    SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_12 + (value_7 ? Int(1) : Int(0))), 49);
+            SNK_GC();
+    py::print("m", runtime_calls_ordered::LOG);  SNK_CHECK_GC(50);
+    // L51: LOG[0] += d.setdefault(K(9), 4) + d.pop(K(9))
+    Int item_13{};
+    SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_13), 51);  SNK_KEEP(item_13);
+    Int tmp_11 = d.setdefault(py::init(py::make<K>(), 9), 4);  SNK_KEEP(tmp_11); SNK_CHECK_GC(51);
+    Int tmp_12 = d.pop(py::init(py::make<K>(), 9));  SNK_CHECK(51);
+    SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_13 + (tmp_11 + tmp_12)), 51);  SNK_GC();
+    py::print("n", runtime_calls_ordered::LOG);  SNK_CHECK_GC(52);
     // L53: LOG[0] += 1 if set(d) == set(e) else 0
-    snakehead::Int item_14{};
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_14), 53);  SNK_KEEP(item_14);
-    snakehead::list<K*> tmp_13 = d.keys_view().list();
-            SNK_KEEP(tmp_13); SNK_DROP(d); SNK_CHECK_GC(53);
-    snakehead::set<K*> tmp_14 = snakehead::set_of_keys(tmp_13);
+    Int item_14{};
+    SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_14), 53);  SNK_KEEP(item_14);
+    list<K*> tmp_13 = d.keys_view().list();  SNK_KEEP(tmp_13); SNK_DROP(d); SNK_CHECK_GC(53);
+    set<K*> tmp_14 = py::set_of_keys(tmp_13);
             SNK_KEEP(tmp_14, tmp_13); SNK_DROP(tmp_13); SNK_CHECK_GC(53);
-    snakehead::list<K*> tmp_15 = e.keys_view().list();
-            SNK_KEEP(tmp_15); SNK_DROP(e); SNK_CHECK_GC(53);
-    snakehead::set<K*> tmp_16 = snakehead::set_of_keys(tmp_15);
+    list<K*> tmp_15 = e.keys_view().list();  SNK_KEEP(tmp_15); SNK_DROP(e); SNK_CHECK_GC(53);
+    set<K*> tmp_16 = py::set_of_keys(tmp_15);
             SNK_KEEP(tmp_16, tmp_15); SNK_DROP(tmp_15); SNK_CHECK_GC(53);
-    bool value_8 = snakehead::py_eq(tmp_14, tmp_16);
+    bool value_8 = py::py_eq(tmp_14, tmp_16);
             SNK_KEEP(tmp_14, tmp_16); SNK_DROP(tmp_14, tmp_16); SNK_CHECK(53);
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0,
-            item_14 + (value_8 ? snakehead::Int(1) : snakehead::Int(0))), 53);  SNK_GC();
-    snakehead::print("o", ::snk::runtime_calls_ordered::LOG);  SNK_CHECK_GC(54);
+    SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_14 + (value_8 ? Int(1) : Int(0))), 53);
+            SNK_GC();
+    py::print("o", runtime_calls_ordered::LOG);  SNK_CHECK_GC(54);
 }
 
 // runtime_calls_ordered.py's top, which the initialisation runs.
@@ -210,30 +190,28 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::runtime_calls_ordered::LOG =
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{1});
+    runtime_calls_ordered::LOG = py::stored_global<list<Int>>(list<Int>{1});
 
-    ::snk::runtime_calls_ordered::main();  SNK_CHECK_GC(57);
+    runtime_calls_ordered::main();  SNK_CHECK_GC(57);
 }
 
 // The module's initialisation (runtime_calls_ordered.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -242,14 +220,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::runtime_calls_ordered::snk_h_init();  SNK_CHECK(3);
+    runtime_calls_ordered::snk_h_init();  SNK_CHECK(3);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void K::trace_fields(snakehead::Tracer& t) const
+void K::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(K, "K", "__main__");

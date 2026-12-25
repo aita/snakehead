@@ -18,62 +18,66 @@ export module threads_one_left;
 import snakehead;
 import threading;
 
+namespace snk::threads_one_left {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::set;
+
+}  // namespace snk::threads_one_left
+
 export namespace snk::threads_one_left {
 
-inline constexpr const char* snk_file_ = "threads_one_left.py";
-
 // L7: class Note:
-struct Note : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::member<Note> before{};
+struct Note : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    py::member<Note> before{};
 
     // L8: def __init__(self, n: int, before: "Note | None") -> None:
-    SNK_SMALL void init_(snakehead::Int n, Note* before);
+    SNK_SMALL void init_(Int n, Note* before);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: class Board:
-struct Board : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> items{};
-    snakehead::dict<snakehead::Int, snakehead::Int> seen{};
-    snakehead::set<snakehead::Int> names{};
-    snakehead::member<Note> last{};
-    snakehead::list<Note*> notes{};
+struct Board : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> items{};
+    dict<Int, Int> seen{};
+    set<Int> names{};
+    py::member<Note> last{};
+    list<Note*> notes{};
 
     // L14: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Board* BOARD{};
-inline snakehead::list<::snk::threading::Thread*> KEPT =
-        snakehead::list<::snk::threading::Thread*>::of_object(nullptr);
+inline list<::snk::threading::Thread*> KEPT = list<::snk::threading::Thread*>::of_object(nullptr);
 
 // L25: def change(b: Board, start: int, count: int) -> None:
-void change(Board* b, snakehead::Int start, snakehead::Int count);
+void change(Board* b, Int start, Int count);
 
 // L35: def nested(b: Board, start: int, count: int) -> None:
-void nested(Board* b, snakehead::Int start, snakehead::Int count);
+void nested(Board* b, Int start, Int count);
 
 // L46: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, KEPT);
+    py::trace(tracer, KEPT);
 }
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, BOARD);
+    py::trace(tracer, BOARD);
 }
 
 // threads_one_left.py's top, which the initialisation runs.

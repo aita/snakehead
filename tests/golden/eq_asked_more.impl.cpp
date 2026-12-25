@@ -16,10 +16,15 @@ import snakehead;
 
 namespace snk::eq_asked_more {
 
+using py::ValueError, py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "eq_asked_more.py";
+
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void Num::init_(snakehead::Int n)
+SNK_SMALL void Num::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L9: def __eq__(self, other: object) -> bool:
@@ -27,38 +32,37 @@ bool Num::eq_(Num* other)
 {
     SNK_DEF_RECURSIVE("__eq__", 9, bool);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, (snakehead::Any) tmp_1, (Num*) snk_h_other);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1, (Num*) other_2);
     // L10: other = convert(other)
-    snakehead::Any tmp_1 = snakehead::box(other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
-    Num* snk_h_other = ::snk::eq_asked_more::convert(tmp_1);
-            SNK_KEEP(snk_h_other); SNK_DROP(tmp_1); SNK_CHECK(10);
-    if (snk_h_other == nullptr) {
-        return snakehead::decline();
+    Any tmp_1 = py::box(other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+    Num* other_2 = eq_asked_more::convert(tmp_1);
+            SNK_KEEP(other_2); SNK_DROP(tmp_1); SNK_CHECK(10);
+    if (other_2 == none) {
+        return py::decline();
     }
-    snakehead::print_with(" ", " ", "Num.eq");  SNK_GC();
-    return n == snk_h_other->n;
+    py::print_with(" ", " ", "Num.eq");  SNK_GC();
+    return this->n == other_2->n;
 }
 
 // L16: def __hash__(self) -> int:
-SNK_SMALL snakehead::Int Num::hash_()
+SNK_SMALL Int Num::hash_()
 {
-    SNK_DEF("__hash__", 16, snakehead::Int);
+    SNK_DEF("__hash__", 16, Int);
 
-    return snakehead::hash_int(n);
+    return py::hash_int(this->n);
 }
 
 // L9: def __eq__(self, other: object) -> bool:
-std::variant<bool, std::monostate> Num::snk_h_eq_object(snakehead::Any other)
+Optional<bool> Num::snk_h_eq_object(Any other)
 {
-    SNK_DEF("__eq__", 9, std::variant<bool, std::monostate>);  SNK_ROOTS(this, (Num*) snk_h_other);
+    SNK_DEF("__eq__", 9, Optional<bool>);  SNK_ROOTS(this, (Num*) other_2);
 
-    Num* snk_h_other = ::snk::eq_asked_more::convert(other);
-            SNK_KEEP(snk_h_other); SNK_CHECK_GC(10);
-    if (snk_h_other == nullptr) {
-        return std::variant<bool, std::monostate>{std::in_place_index<1>};
+    Num* other_2 = eq_asked_more::convert(other);  SNK_KEEP(other_2); SNK_CHECK_GC(10);
+    if (other_2 == none) {
+        return Optional<bool>{py::nothing};
     }
-    snakehead::print_with(" ", " ", "Num.eq");  SNK_GC();
-    return std::variant<bool, std::monostate>{std::in_place_index<0>, n == snk_h_other->n};
+    py::print_with(" ", " ", "Num.eq");  SNK_GC();
+    return Optional<bool>{py::some, this->n == other_2->n};
 }
 
 // L21: def __eq__(self, other: object) -> bool:
@@ -66,38 +70,35 @@ bool Sub::eq_(Num* other)
 {
     SNK_DEF_RECURSIVE("__eq__", 21, bool);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(other);
-    snakehead::print_with(" ", " ", "Sub.eq");  SNK_GC();
+    py::Unrooted unrooted_;  SNK_ROOTS(other);
+    py::print_with(" ", " ", "Sub.eq");  SNK_GC();
     // L25: return super().__eq__(other)
     bool _eq_1 = Num::eq_(other);  SNK_CHECK(25);
     return _eq_1;
 }
 
 // L21: def __eq__(self, other: object) -> bool:
-SNK_SMALL std::variant<bool, std::monostate> Sub::snk_h_eq_object(snakehead::Any other)
+SNK_SMALL Optional<bool> Sub::snk_h_eq_object(Any other)
 {
-    SNK_DEF("__eq__", 21, std::variant<bool, std::monostate>);
-    SNK_ROOTS(other, (snakehead::str) tmp_1);
+    SNK_DEF("__eq__", 21, Optional<bool>);  SNK_ROOTS(other, (str) tmp_1);
 
-    snakehead::print_with(" ", " ", "Sub.eq");  SNK_GC();
-    if (snakehead::any_is_str(other)) {  SNK_KEEP(other);
+    py::print_with(" ", " ", "Sub.eq");  SNK_GC();
+    if (py::any_is_str(other)) {  SNK_KEEP(other);
         // L24: return other == "sub"
-        snakehead::str tmp_1 = snakehead::unbox_str(other, nullptr);
-                SNK_KEEP(tmp_1, other); SNK_CHECK_GC(24);
-        return std::variant<bool, std::monostate>{std::in_place_index<0>, tmp_1 == "sub"};
+        str tmp_1 = py::unbox_str(other, nullptr);  SNK_KEEP(tmp_1, other); SNK_CHECK_GC(24);
+        return Optional<bool>{py::some, tmp_1 == "sub"};
     } else {  SNK_KEEP(other);
     }
             SNK_GC();
     // L25: return super().__eq__(other)
-    std::variant<bool, std::monostate> snk_h_eq_object_1 = Num::snk_h_eq_object(other);
-            SNK_CHECK(25);
-    return snk_h_eq_object_1;
+    Optional<bool> eq_object_1 = Num::snk_h_eq_object(other);  SNK_CHECK(25);
+    return eq_object_1;
 }
 
 // L33: def __init__(self, s: str) -> None:
-SNK_SMALL void Text::init_(snakehead::str s)
+SNK_SMALL void Text::init_(str s)
 {
-    this->s = snakehead::stored<snakehead::str>(this, s);
+    this->s = py::stored<str>(this, s);
 }
 
 // L36: def __eq__(self, other: object) -> bool:
@@ -105,47 +106,45 @@ SNK_SMALL bool Text::eq_(Text* other)
 {
     SNK_DEF("__eq__", 36, bool);
 
-    snakehead::print_with(" ", " ", "Text.eq");
-    return s == other->s;
+    py::print_with(" ", " ", "Text.eq");
+    return this->s == other->s;
 }
 
 // L36: def __eq__(self, other: object) -> bool:
-std::variant<bool, std::monostate> Text::snk_h_eq_object(snakehead::Any other)
+Optional<bool> Text::snk_h_eq_object(Any other)
 {
-    SNK_DEF("__eq__", 36, std::variant<bool, std::monostate>);
-    SNK_ROOTS(this, other, (Num*) tmp_1, (snakehead::str) tmp_2, (snakehead::str) tmp_3,
-            (snakehead::str) tmp_4, (snakehead::str) tmp_5, (Text*) tmp_6);
+    SNK_DEF("__eq__", 36, Optional<bool>);
+    SNK_ROOTS(this, other, (Num*) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (str) tmp_5,
+            (Text*) tmp_6);
 
-    snakehead::print_with(" ", " ", "Text.eq");  SNK_GC();
-    if (snakehead::any_is_object<Num>(other)) {  SNK_KEEP(other);
+    py::print_with(" ", " ", "Text.eq");  SNK_GC();
+    if (py::any_is_object<Num>(other)) {  SNK_KEEP(other);
         // L39: return str(other.n) == self.s
-        Num* tmp_1 = snakehead::unbox_object<Num>(other, nullptr);
+        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);
                 SNK_KEEP(tmp_1, other); SNK_CHECK_GC(39);
-        snakehead::str tmp_2 = snakehead::to_str(tmp_1->n);
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(39);
-        return std::variant<bool, std::monostate>{std::in_place_index<0>, tmp_2 == s};
+        str tmp_2 = py::to_str(tmp_1->n);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(39);
+        return Optional<bool>{py::some, tmp_2 == this->s};
     } else {  SNK_KEEP(other);
     }
             SNK_GC();
-    if (snakehead::any_is_str(other)) {  SNK_KEEP(other);
+    if (py::any_is_str(other)) {  SNK_KEEP(other);
         // L41: return self.s == other
-        snakehead::str tmp_3 = s;  SNK_KEEP(tmp_3);
-        snakehead::str tmp_4 = snakehead::unbox_str(other, nullptr);
-                SNK_KEEP(tmp_4, other); SNK_CHECK_GC(41);
-        return std::variant<bool, std::monostate>{std::in_place_index<0>, tmp_3 == tmp_4};
+        str tmp_3 = this->s;  SNK_KEEP(tmp_3);
+        str tmp_4 = py::unbox_str(other, nullptr);  SNK_KEEP(tmp_4, other); SNK_CHECK_GC(41);
+        return Optional<bool>{py::some, tmp_3 == tmp_4};
     } else {  SNK_KEEP(other);
     }
             SNK_GC();
-    if (snakehead::any_is_object<Text>(other)) {  SNK_KEEP(other);
+    if (py::any_is_object<Text>(other)) {  SNK_KEEP(other);
         // L43: return self.s == other.s
-        snakehead::str tmp_5 = s;  SNK_KEEP(tmp_5);
-        Text* tmp_6 = snakehead::unbox_object<Text>(other, nullptr);
+        str tmp_5 = this->s;  SNK_KEEP(tmp_5);
+        Text* tmp_6 = py::unbox_object<Text>(other, nullptr);
                 SNK_KEEP(tmp_6, other); SNK_CHECK_GC(43);
-        return std::variant<bool, std::monostate>{std::in_place_index<0>, tmp_5 == tmp_6->s};
+        return Optional<bool>{py::some, tmp_5 == tmp_6->s};
     } else {  SNK_KEEP(other);
     }
             SNK_DROP(other); SNK_GC();
-    return std::variant<bool, std::monostate>{std::in_place_index<1>};
+    return Optional<bool>{py::nothing};
 }
 
 // L48: def __eq__(self, other: object) -> bool:
@@ -159,49 +158,47 @@ SNK_SMALL bool Raises::eq_(Raises* other)
 {
     SNK_DEF("__eq__", 53, bool);
 
-    return snakehead::decline();
+    return py::decline();
 }
 
 // L53: def __eq__(self, other: object) -> bool:
-std::variant<bool, std::monostate> Raises::snk_h_eq_object(snakehead::Any other)
+Optional<bool> Raises::snk_h_eq_object(Any other)
 {
-    SNK_DEF("__eq__", 53, std::variant<bool, std::monostate>);
+    SNK_DEF("__eq__", 53, Optional<bool>);
 
-    if (snakehead::any_is_bool(other)) {
+    if (py::any_is_bool(other)) {
         // L55: raise ValueError("no ints")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("no ints"))), 55);
-    } else if (snakehead::any_is_int(other)) {
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("no ints"))), 55);
+    } else if (py::any_is_int(other)) {
         // L55: raise ValueError("no ints")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("no ints"))), 55);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("no ints"))), 55);
     }
-    return std::variant<bool, std::monostate>{std::in_place_index<1>};
+    return Optional<bool>{py::nothing};
 }
 
 // L112: def __init__(self) -> None:
 SNK_SMALL void Counts::init_()
 {
-    asked = 0;
+    this->asked = 0;
 }
 
 // L115: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool Counts::eq_(Counts* other)
 {
-    asked = snakehead::stored<snakehead::Int>(this, asked + 1);
+    this->asked = py::stored<Int>(this, this->asked + 1);
     return true;
 }
 
 // L115: def __eq__(self, other: object) -> bool:
-SNK_SMALL std::variant<bool, std::monostate> Counts::snk_h_eq_object(snakehead::Any other)
+SNK_SMALL Optional<bool> Counts::snk_h_eq_object(Any other)
 {
-    SNK_DEF("__eq__", 115, std::variant<bool, std::monostate>);
+    SNK_DEF("__eq__", 115, Optional<bool>);
 
-    asked = snakehead::stored<snakehead::Int>(this, asked + 1);
-    if (!snakehead::any_is_object<Counts>(other)) {
-        return std::variant<bool, std::monostate>{std::in_place_index<1>};
+    this->asked = py::stored<Int>(this, this->asked + 1);
+    if (!py::any_is_object<Counts>(other)) {
+        return Optional<bool>{py::nothing};
     }
-    return std::variant<bool, std::monostate>{std::in_place_index<0>, true};
+    return Optional<bool>{py::some, true};
 }
 
 // L127: def __eq__(self, other: object) -> bool:
@@ -211,37 +208,34 @@ SNK_SMALL bool Always::eq_(Always* other)
 }
 
 // L127: def __eq__(self, other: object) -> bool:
-SNK_SMALL std::variant<bool, std::monostate> Always::snk_h_eq_object(snakehead::Any other)
+SNK_SMALL Optional<bool> Always::snk_h_eq_object(Any other)
 {
-    return std::variant<bool, std::monostate>{std::in_place_index<0>, true};
+    return Optional<bool>{py::some, true};
 }
 
 // L59: def convert(x: object) -> Num | None:
-Num* convert(snakehead::Any x)
+Num* convert(Any x)
 {
-    SNK_DEF("convert", 59, Num*);  SNK_ROOTS(x, (Num*) tmp_1, (snakehead::Int) tmp_3);
+    SNK_DEF("convert", 59, Num*);  SNK_ROOTS(x, (Num*) tmp_1, (Int) tmp_3);
 
-    if (snakehead::any_is_object<Num>(x)) {  SNK_KEEP(x);
+    if (py::any_is_object<Num>(x)) {  SNK_KEEP(x);
         // L61: return x
-        Num* tmp_1 = snakehead::unbox_object<Num>(x, nullptr);
-                SNK_KEEP(tmp_1, x); SNK_CHECK_GC(61);
+        Num* tmp_1 = py::unbox_object<Num>(x, nullptr);  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(61);
         return tmp_1;
     } else {  SNK_KEEP(x);
     }
             SNK_GC();
-    if (snakehead::any_is_bool(x)) {  SNK_KEEP(x);
+    if (py::any_is_bool(x)) {  SNK_KEEP(x);
         // L63: return Num(1 if x else 0)
-        bool tmp_2 = snakehead::unbox_bool(x, nullptr);  SNK_KEEP(x); SNK_CHECK_GC(63);
-        return snakehead::init(snakehead::make<Num>(),
-                tmp_2 ? snakehead::Int(1) : snakehead::Int(0));
+        bool tmp_2 = py::unbox_bool(x, nullptr);  SNK_KEEP(x); SNK_CHECK_GC(63);
+        return py::init(py::make<Num>(), tmp_2 ? Int(1) : Int(0));
     } else {  SNK_KEEP(x);
     }
             SNK_GC();
-    if (snakehead::any_is_int(x)) {  SNK_KEEP(x);
+    if (py::any_is_int(x)) {  SNK_KEEP(x);
         // L65: return Num(x)
-        snakehead::Int tmp_3 = snakehead::unbox_int(x, nullptr);
-                SNK_KEEP(tmp_3, x); SNK_CHECK_GC(65);
-        return snakehead::init(snakehead::make<Num>(), tmp_3);
+        Int tmp_3 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_3, x); SNK_CHECK_GC(65);
+        return py::init(py::make<Num>(), tmp_3);
     } else {  SNK_KEEP(x);
     }
             SNK_DROP(x); SNK_GC();
@@ -249,149 +243,126 @@ Num* convert(snakehead::Any x)
 }
 
 // L69: def either(x: Num | int, y: Num | int) -> bool:
-bool either(std::variant<Num*, snakehead::Int> x, std::variant<Num*, snakehead::Int> y)
+bool either(std::variant<Num*, Int> x, std::variant<Num*, Int> y)
 {
     SNK_DEF("either", 69, bool);
 
     // L70: return x == y
-    std::variant<Num*, snakehead::Int> snk_h_part_left_70_11 = x;
+    std::variant<Num*, Int> part_left = x;
     // L70: x == y
-    std::variant<Num*, snakehead::Int> snk_h_part_right_70_11 = y;
+    std::variant<Num*, Int> part_right = y;
     // L70: x == y
     bool value_1;
-            SNK_ROOTS(x, y, snk_h_part_left_70_11, snk_h_part_right_70_11,
-                    (Num*) snk_h_part_compared2_70_11,
-                    (snakehead::Int) snk_h_part_compared_with2_70_11,
-                    (std::variant<bool, std::monostate>) snk_h_part_asked2_70_11,
-                    (snakehead::Int) snk_h_part_compared_70_11,
-                    (Num*) snk_h_part_compared_with_70_11,
-                    (std::variant<bool, std::monostate>) snk_h_part_asked_70_11);
-    if (snk_h_part_left_70_11.index() == 0) {
+            SNK_ROOTS(x, y, part_left, part_right, (Num*) part_compared2, (Int) part_compared_with2,
+                    (Optional<bool>) part_asked2, (Int) part_compared, (Num*) part_compared_with,
+                    (Optional<bool>) part_asked);
+    if (part_left.index() == 0) {
         bool value_2;
-        if (snk_h_part_right_70_11.index() == 0) {
-            bool eq_1 = snakehead::asked<false>(*std::get_if<0>(&snk_h_part_left_70_11),
-                    *std::get_if<0>(&snk_h_part_right_70_11),
+        if (part_right.index() == 0) {
+            bool eq_1 = py::asked<false>(*std::get_if<0>(&part_left), *std::get_if<0>(&part_right),
                     [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-                    SNK_KEEP(snk_h_part_left_70_11, snk_h_part_right_70_11); SNK_CHECK_GC(70);
+                    SNK_KEEP(part_left, part_right); SNK_CHECK_GC(70);
             value_2 = eq_1;
         } else {
-            Num* snk_h_part_compared2_70_11 = *std::get_if<0>(&snk_h_part_left_70_11);
-                    SNK_KEEP(snk_h_part_compared2_70_11, snk_h_part_left_70_11); SNK_GC();
+            Num* part_compared2 = *std::get_if<0>(&part_left);
+                    SNK_KEEP(part_compared2, part_left); SNK_GC();
             // L70: x == y
-            snakehead::Int snk_h_part_compared_with2_70_11 =
-                    *std::get_if<1>(&snk_h_part_right_70_11);
-                    SNK_KEEP(snk_h_part_compared_with2_70_11, snk_h_part_right_70_11); SNK_GC();
+            Int part_compared_with2 = *std::get_if<1>(&part_right);
+                    SNK_KEEP(part_compared_with2, part_right); SNK_GC();
             // L70: x == y
-            std::variant<bool, std::monostate> snk_h_part_asked2_70_11 =
-                    snk_h_part_compared2_70_11->snk_h_eq_object(
-                    snakehead::box(snk_h_part_compared_with2_70_11));
-                    SNK_KEEP(snk_h_part_asked2_70_11, snk_h_part_compared_with2_70_11);
-                    SNK_DROP(snk_h_part_compared2_70_11); SNK_CHECK_GC(70);
-            bool snk_h_part_asked2_result_70_11 = snk_h_part_asked2_70_11.index() == 1 ? false
-                    : *std::get_if<0>(&snk_h_part_asked2_70_11);
-                    SNK_KEEP(snk_h_part_asked2_70_11); SNK_DROP(snk_h_part_asked2_70_11); SNK_GC();
-            bool snk_h_part_compared_with2_result_70_11 = snk_h_part_asked2_result_70_11;
-            bool snk_h_part_compared2_result_70_11 = snk_h_part_compared_with2_result_70_11;
-            value_2 = snk_h_part_compared2_result_70_11;
+            Optional<bool> part_asked2 = part_compared2->snk_h_eq_object(
+                    py::box(part_compared_with2));
+                    SNK_KEEP(part_asked2, part_compared_with2); SNK_DROP(part_compared2);
+                    SNK_CHECK_GC(70);
+            bool part_asked2_result = part_asked2 == none ? false : *part_asked2;
+                    SNK_KEEP(part_asked2); SNK_DROP(part_asked2); SNK_GC();
+            bool part_compared_with2_result = part_asked2_result;
+            bool part_compared2_result = part_compared_with2_result;
+            value_2 = part_compared2_result;
         }
         value_1 = value_2;
     } else {
         bool value_3;
-        if (snk_h_part_right_70_11.index() == 0) {
-            snakehead::Int snk_h_part_compared_70_11 = *std::get_if<1>(&snk_h_part_left_70_11);
-                    SNK_KEEP(snk_h_part_compared_70_11, snk_h_part_left_70_11); SNK_GC();
+        if (part_right.index() == 0) {
+            Int part_compared = *std::get_if<1>(&part_left);
+                    SNK_KEEP(part_compared, part_left); SNK_GC();
             // L70: x == y
-            Num* snk_h_part_compared_with_70_11 = *std::get_if<0>(&snk_h_part_right_70_11);
-                    SNK_KEEP(snk_h_part_compared_with_70_11, snk_h_part_right_70_11); SNK_GC();
+            Num* part_compared_with = *std::get_if<0>(&part_right);
+                    SNK_KEEP(part_compared_with, part_right); SNK_GC();
             // L70: x == y
-            std::variant<bool, std::monostate> snk_h_part_asked_70_11 =
-                    snk_h_part_compared_with_70_11->snk_h_eq_object(
-                    snakehead::box(snk_h_part_compared_70_11));
-                    SNK_KEEP(snk_h_part_asked_70_11, snk_h_part_compared_70_11);
-                    SNK_DROP(snk_h_part_compared_with_70_11); SNK_CHECK_GC(70);
-            bool snk_h_part_asked_result_70_11 = snk_h_part_asked_70_11.index() == 1 ? false
-                    : *std::get_if<0>(&snk_h_part_asked_70_11);
-                    SNK_KEEP(snk_h_part_asked_70_11); SNK_DROP(snk_h_part_asked_70_11); SNK_GC();
-            bool snk_h_part_compared_with_result_70_11 = snk_h_part_asked_result_70_11;
-            bool snk_h_part_compared_result_70_11 = snk_h_part_compared_with_result_70_11;
-            value_3 = snk_h_part_compared_result_70_11;
+            Optional<bool> part_asked = part_compared_with->snk_h_eq_object(py::box(part_compared));
+                    SNK_KEEP(part_asked, part_compared); SNK_DROP(part_compared_with);
+                    SNK_CHECK_GC(70);
+            bool part_asked_result = part_asked == none ? false : *part_asked;
+                    SNK_KEEP(part_asked); SNK_DROP(part_asked); SNK_GC();
+            bool part_compared_with_result = part_asked_result;
+            bool part_compared_result = part_compared_with_result;
+            value_3 = part_compared_result;
         } else {
-            value_3 = *std::get_if<1>(&snk_h_part_left_70_11) == *std::get_if<1>(
-                    &snk_h_part_right_70_11);
-                    SNK_KEEP(snk_h_part_left_70_11, snk_h_part_right_70_11); SNK_GC();
+            value_3 = *std::get_if<1>(&part_left) == *std::get_if<1>(&part_right);
+                    SNK_KEEP(part_left, part_right); SNK_GC();
         }
         value_1 = value_3;
     }
-    bool snk_h_part_right_result_70_11 = value_1;
-    bool snk_h_part_left_result_70_11 = snk_h_part_right_result_70_11;
-    return snk_h_part_left_result_70_11;
+    bool part_right_result = value_1;
+    bool part_left_result = part_right_result;
+    return part_left_result;
 }
 
 // L73: def maybe(x: Num | str | None, y: int | None) -> bool:
-bool maybe(std::variant<Num*, snakehead::str, std::monostate> x,
-        std::variant<snakehead::Int, std::monostate> y)
+bool maybe(std::variant<Num*, str, std::monostate> x, Optional<Int> y)
 {
     SNK_DEF("maybe", 73, bool);
 
     // L74: return x != y
-    std::variant<Num*, snakehead::str, std::monostate> snk_h_part_left_74_11 = x;
+    std::variant<Num*, str, std::monostate> part_left = x;
     // L74: x != y
-    std::variant<snakehead::Int, std::monostate> snk_h_part_right_74_11 = y;
+    Optional<Int> part_right = y;
     // L74: x != y
     bool value_1;
-            SNK_ROOTS(snk_h_part_left_74_11, snk_h_part_right_74_11,
-                    (Num*) snk_h_part_compared2_74_11,
-                    (snakehead::Int) snk_h_part_compared_with2_74_11,
-                    (std::variant<bool, std::monostate>) snk_h_part_asked2_74_11,
-                    (Num*) snk_h_part_compared_74_11,
-                    (std::variant<bool, std::monostate>) snk_h_part_asked_74_11);
-    if (snk_h_part_left_74_11.index() == 0) {
+            SNK_ROOTS(part_left, part_right, (Num*) part_compared2, (Int) part_compared_with2,
+                    (Optional<bool>) part_asked2, (Num*) part_compared,
+                    (Optional<bool>) part_asked);
+    if (part_left.index() == 0) {
         bool value_2;
-        if (snk_h_part_right_74_11.index() == 0) {
-            Num* snk_h_part_compared2_74_11 = *std::get_if<0>(&snk_h_part_left_74_11);
-                    SNK_KEEP(snk_h_part_compared2_74_11, snk_h_part_left_74_11); SNK_GC();
+        if (part_right.index() == 0) {
+            Num* part_compared2 = *std::get_if<0>(&part_left);
+                    SNK_KEEP(part_compared2, part_left); SNK_GC();
             // L74: x != y
-            snakehead::Int snk_h_part_compared_with2_74_11 =
-                    *std::get_if<0>(&snk_h_part_right_74_11);
-                    SNK_KEEP(snk_h_part_compared_with2_74_11, snk_h_part_right_74_11); SNK_GC();
+            Int part_compared_with2 = *part_right;
+                    SNK_KEEP(part_compared_with2, part_right); SNK_GC();
             // L74: x != y
-            std::variant<bool, std::monostate> snk_h_part_asked2_74_11 =
-                    snk_h_part_compared2_74_11->snk_h_eq_object(
-                    snakehead::box(snk_h_part_compared_with2_74_11));
-                    SNK_KEEP(snk_h_part_asked2_74_11, snk_h_part_compared_with2_74_11);
-                    SNK_DROP(snk_h_part_compared2_74_11); SNK_CHECK_GC(74);
-            bool snk_h_part_asked2_result_74_11 = snk_h_part_asked2_74_11.index() == 1 ? false
-                    : *std::get_if<0>(&snk_h_part_asked2_74_11);
-                    SNK_KEEP(snk_h_part_asked2_74_11); SNK_DROP(snk_h_part_asked2_74_11); SNK_GC();
-            bool snk_h_part_compared_with2_result_74_11 = !snk_h_part_asked2_result_74_11;
-            bool snk_h_part_compared2_result_74_11 = snk_h_part_compared_with2_result_74_11;
-            value_2 = snk_h_part_compared2_result_74_11;
-        } else {
-            Num* snk_h_part_compared_74_11 = *std::get_if<0>(&snk_h_part_left_74_11);
-                    SNK_KEEP(snk_h_part_compared_74_11, snk_h_part_left_74_11); SNK_GC();
-            // L74: x != y
-            snakehead::NoneType snk_h_part_compared_with_74_11 = nullptr;
-            // L74: x != y
-            std::variant<bool, std::monostate> snk_h_part_asked_74_11 =
-                    snk_h_part_compared_74_11->snk_h_eq_object(snakehead::Any());
-                    SNK_KEEP(snk_h_part_asked_74_11); SNK_DROP(snk_h_part_compared_74_11);
+            Optional<bool> part_asked2 = part_compared2->snk_h_eq_object(
+                    py::box(part_compared_with2));
+                    SNK_KEEP(part_asked2, part_compared_with2); SNK_DROP(part_compared2);
                     SNK_CHECK_GC(74);
-            bool snk_h_part_asked_result_74_11 = snk_h_part_asked_74_11.index() == 1 ? false
-                    : *std::get_if<0>(&snk_h_part_asked_74_11);
-                    SNK_KEEP(snk_h_part_asked_74_11); SNK_DROP(snk_h_part_asked_74_11); SNK_GC();
-            bool snk_h_part_compared_with_result_74_11 = !snk_h_part_asked_result_74_11;
-            bool snk_h_part_compared_result_74_11 = snk_h_part_compared_with_result_74_11;
-            value_2 = snk_h_part_compared_result_74_11;
+            bool part_asked2_result = part_asked2 == none ? false : *part_asked2;
+                    SNK_KEEP(part_asked2); SNK_DROP(part_asked2); SNK_GC();
+            bool part_compared_with2_result = !part_asked2_result;
+            bool part_compared2_result = part_compared_with2_result;
+            value_2 = part_compared2_result;
+        } else {
+            Num* part_compared = *std::get_if<0>(&part_left);
+                    SNK_KEEP(part_compared, part_left); SNK_GC();
+            // L74: x != y
+            py::NoneType part_compared_with = nullptr;
+            // L74: x != y
+            Optional<bool> part_asked = part_compared->snk_h_eq_object(Any());
+                    SNK_KEEP(part_asked); SNK_DROP(part_compared); SNK_CHECK_GC(74);
+            bool part_asked_result = part_asked == none ? false : *part_asked;
+                    SNK_KEEP(part_asked); SNK_DROP(part_asked); SNK_GC();
+            bool part_compared_with_result = !part_asked_result;
+            bool part_compared_result = part_compared_with_result;
+            value_2 = part_compared_result;
         }
         value_1 = value_2;
     } else {
-        value_1 = snk_h_part_left_74_11.index() == 1
-                ? (snk_h_part_right_74_11.index() == 0 ? true : true)
-                : snk_h_part_right_74_11.index() == 0 ? true : false;
+        value_1 = part_left.index() == 1 ? (part_right.index() == 0 ? true : true)
+                : part_right.index() == 0 ? true : false;
     }
-    bool snk_h_part_right_result_74_11 = value_1;
-    bool snk_h_part_left_result_74_11 = snk_h_part_right_result_74_11;
-    return snk_h_part_left_result_74_11;
+    bool part_right_result = value_1;
+    bool part_left_result = part_right_result;
+    return part_left_result;
 }
 
 // L131: def same(a: Always | Plain, b: Always | Plain) -> bool:
@@ -400,516 +371,410 @@ bool same(std::variant<Always*, Plain*> a, std::variant<Always*, Plain*> b)
     SNK_DEF("same", 131, bool);
 
     // L132: return a == b
-    std::variant<Always*, Plain*> snk_h_part_left_132_11 = a;
+    std::variant<Always*, Plain*> part_left = a;
     // L132: a == b
-    std::variant<Always*, Plain*> snk_h_part_right_132_11 = b;
+    std::variant<Always*, Plain*> part_right = b;
     // L132: a == b
     bool value_1;
-            SNK_ROOTS(snk_h_part_left_132_11, snk_h_part_right_132_11,
-                    (Always*) snk_h_part_compared2_132_11,
-                    (Plain*) snk_h_part_compared_with2_132_11,
-                    (std::variant<bool, std::monostate>) snk_h_part_asked2_132_11,
-                    (Plain*) snk_h_part_compared_132_11, (Always*) snk_h_part_compared_with_132_11,
-                    (std::variant<bool, std::monostate>) snk_h_part_asked_132_11);
-    if (snk_h_part_left_132_11.index() == 0) {
+            SNK_ROOTS(part_left, part_right, (Always*) part_compared2, (Plain*) part_compared_with2,
+                    (Optional<bool>) part_asked2, (Plain*) part_compared,
+                    (Always*) part_compared_with, (Optional<bool>) part_asked);
+    if (part_left.index() == 0) {
         bool value_2;
-        if (snk_h_part_right_132_11.index() == 0) {
-            value_2 = (*std::get_if<0>(&snk_h_part_left_132_11))->eq_(
-                    *std::get_if<0>(&snk_h_part_right_132_11));
-                    SNK_KEEP(snk_h_part_left_132_11, snk_h_part_right_132_11); SNK_GC();
+        if (part_right.index() == 0) {
+            value_2 = (*std::get_if<0>(&part_left))->eq_(*std::get_if<0>(&part_right));
+                    SNK_KEEP(part_left, part_right); SNK_GC();
         } else {
-            Always* snk_h_part_compared2_132_11 = *std::get_if<0>(&snk_h_part_left_132_11);
-                    SNK_KEEP(snk_h_part_compared2_132_11, snk_h_part_left_132_11); SNK_GC();
+            Always* part_compared2 = *std::get_if<0>(&part_left);
+                    SNK_KEEP(part_compared2, part_left); SNK_GC();
             // L132: a == b
-            Plain* snk_h_part_compared_with2_132_11 = *std::get_if<1>(&snk_h_part_right_132_11);
-                    SNK_KEEP(snk_h_part_compared_with2_132_11, snk_h_part_right_132_11); SNK_GC();
+            Plain* part_compared_with2 = *std::get_if<1>(&part_right);
+                    SNK_KEEP(part_compared_with2, part_right); SNK_GC();
             // L132: a == b
-            std::variant<bool, std::monostate> snk_h_part_asked2_132_11 =
-                    snk_h_part_compared2_132_11->snk_h_eq_object(
-                    snakehead::box(snk_h_part_compared_with2_132_11));
-                    SNK_KEEP(snk_h_part_asked2_132_11, snk_h_part_compared_with2_132_11);
-                    SNK_DROP(snk_h_part_compared2_132_11, snk_h_part_compared_with2_132_11);
-                    SNK_GC();
-            bool snk_h_part_asked2_result_132_11 = snk_h_part_asked2_132_11.index() == 1 ? false
-                    : *std::get_if<0>(&snk_h_part_asked2_132_11);
-                    SNK_KEEP(snk_h_part_asked2_132_11); SNK_DROP(snk_h_part_asked2_132_11);
-                    SNK_GC();
-            bool snk_h_part_compared_with2_result_132_11 = snk_h_part_asked2_result_132_11;
-            bool snk_h_part_compared2_result_132_11 = snk_h_part_compared_with2_result_132_11;
-            value_2 = snk_h_part_compared2_result_132_11;
+            Optional<bool> part_asked2 = part_compared2->snk_h_eq_object(
+                    py::box(part_compared_with2));
+                    SNK_KEEP(part_asked2, part_compared_with2);
+                    SNK_DROP(part_compared2, part_compared_with2); SNK_GC();
+            bool part_asked2_result = part_asked2 == none ? false : *part_asked2;
+                    SNK_KEEP(part_asked2); SNK_DROP(part_asked2); SNK_GC();
+            bool part_compared_with2_result = part_asked2_result;
+            bool part_compared2_result = part_compared_with2_result;
+            value_2 = part_compared2_result;
         }
         value_1 = value_2;
     } else {
         bool value_3;
-        if (snk_h_part_right_132_11.index() == 0) {
-            Plain* snk_h_part_compared_132_11 = *std::get_if<1>(&snk_h_part_left_132_11);
-                    SNK_KEEP(snk_h_part_compared_132_11, snk_h_part_left_132_11); SNK_GC();
+        if (part_right.index() == 0) {
+            Plain* part_compared = *std::get_if<1>(&part_left);
+                    SNK_KEEP(part_compared, part_left); SNK_GC();
             // L132: a == b
-            Always* snk_h_part_compared_with_132_11 = *std::get_if<0>(&snk_h_part_right_132_11);
-                    SNK_KEEP(snk_h_part_compared_with_132_11, snk_h_part_right_132_11); SNK_GC();
+            Always* part_compared_with = *std::get_if<0>(&part_right);
+                    SNK_KEEP(part_compared_with, part_right); SNK_GC();
             // L132: a == b
-            std::variant<bool, std::monostate> snk_h_part_asked_132_11 =
-                    snk_h_part_compared_with_132_11->snk_h_eq_object(
-                    snakehead::box(snk_h_part_compared_132_11));
-                    SNK_KEEP(snk_h_part_asked_132_11, snk_h_part_compared_132_11);
-                    SNK_DROP(snk_h_part_compared_132_11, snk_h_part_compared_with_132_11); SNK_GC();
-            bool snk_h_part_asked_result_132_11 = snk_h_part_asked_132_11.index() == 1 ? false
-                    : *std::get_if<0>(&snk_h_part_asked_132_11);
-                    SNK_KEEP(snk_h_part_asked_132_11); SNK_DROP(snk_h_part_asked_132_11); SNK_GC();
-            bool snk_h_part_compared_with_result_132_11 = snk_h_part_asked_result_132_11;
-            bool snk_h_part_compared_result_132_11 = snk_h_part_compared_with_result_132_11;
-            value_3 = snk_h_part_compared_result_132_11;
+            Optional<bool> part_asked = part_compared_with->snk_h_eq_object(py::box(part_compared));
+                    SNK_KEEP(part_asked, part_compared);
+                    SNK_DROP(part_compared, part_compared_with); SNK_GC();
+            bool part_asked_result = part_asked == none ? false : *part_asked;
+                    SNK_KEEP(part_asked); SNK_DROP(part_asked); SNK_GC();
+            bool part_compared_with_result = part_asked_result;
+            bool part_compared_result = part_compared_with_result;
+            value_3 = part_compared_result;
         } else {
-            value_3 = snakehead::same_object(*std::get_if<1>(&snk_h_part_left_132_11),
-                    *std::get_if<1>(&snk_h_part_right_132_11));
-                    SNK_KEEP(snk_h_part_left_132_11, snk_h_part_right_132_11); SNK_GC();
+            value_3 = py::same_object(*std::get_if<1>(&part_left), *std::get_if<1>(&part_right));
+                    SNK_KEEP(part_left, part_right); SNK_GC();
         }
         value_1 = value_3;
     }
-    bool snk_h_part_right_result_132_11 = value_1;
-    bool snk_h_part_left_result_132_11 = snk_h_part_right_result_132_11;
-    return snk_h_part_left_result_132_11;
+    bool part_right_result = value_1;
+    bool part_left_result = part_right_result;
+    return part_left_result;
 }
 
 // eq_asked_more.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS_GROUPS(((snakehead::stack<Num>) num_obj, (snakehead::stack<Below>) below_obj,
-            (snakehead::stack<Text>) text_obj, (snakehead::stack<Never>) never_obj,
-            (snakehead::stack<Never>) never_obj_1, (snakehead::stack<Raises>) raises_obj,
-            (snakehead::stack<Raises>) raises_obj_1, (snakehead::stack<Plain>) plain_obj,
-            (snakehead::stack<Plain>) plain_obj_1, (snakehead::stack<Always>) always_obj,
-            (snakehead::stack<Always>) always_obj_1, (snakehead::stack<Plain>) plain_obj_2,
-            (std::tuple<Num*, Sub*, Text*>) values_1, (Num*) snk_h_part_compared_78_6,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_78_6,
-            (Num*) snk_h_part_compared_with_78_14,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_78_14,
-            (Num*) snk_h_part_compared_78_22,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_78_22,
-            (Num*) snk_h_part_compared_78_30,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_78_30,
-            (Num*) snk_h_part_compared_78_38, (snakehead::str) snk_h_part_compared_with_78_38,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_78_38,
-            (Num*) snk_h_part_compared_78_48,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_78_48,
-            (Num*) snk_h_part_compared_78_58,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_78_58,
-            (Num*) snk_h_part_compared_78_69,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_78_69,
-            (Sub*) snk_h_part_compared_80_4,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_80_4,
-            (Sub*) snk_h_part_compared_80_12, (snakehead::str) snk_h_part_compared_with_80_12,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_80_12,
-            (snakehead::str) snk_h_part_compared_80_24, (Sub*) snk_h_part_compared_with_80_24,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_80_24,
-            (Sub*) snk_h_part_compared_80_36, (snakehead::str) snk_h_part_compared_with_80_36,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_80_36,
-            (Sub*) snk_h_part_compared_80_64,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_80_64,
-            (Below*) snk_h_part_compared_80_74,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_80_74,
-            (snakehead::list<bool>) snk_h_comp_83_6, (snakehead::shadow::ErasedWide) snk_held_1,
-            (Num*) snk_h_v_x_83_6, (Num*) snk_h_part_compared_83_7,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_83_7,
-            (snakehead::list<Num*>) snk_h_taken83_30, (Num*) snk_h_elt_83_30,
-            (Num*) snk_h_part_compared_83_30,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_83_30,
-            (snakehead::list<Num*>) snk_h_taken83_41, (Num*) snk_h_elt_83_41,
-            (Num*) snk_h_part_compared_83_41,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_83_41,
-            (snakehead::list<Num*>) snk_h_taken83_52, (Num*) snk_h_elt_83_52,
-            (Num*) snk_h_part_compared_83_52,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_83_52,
-            (snakehead::str) snk_h_sought83_67, (snakehead::list<Num*>) snk_h_taken83_67),
-            ((Num*) snk_h_elt_83_67, (Num*) snk_h_part_compared_83_67,
-            (snakehead::str) snk_h_part_compared_with_83_67,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_83_67,
-            (Num*) snk_h_part_compared_85_4, (Text*) snk_h_part_compared_with_85_4,
-            (snakehead::Any) tmp_1, (std::variant<bool, std::monostate>) snk_h_part_asked_85_4,
-            (snakehead::Any) tmp_2, (std::variant<bool, std::monostate>) snk_h_part_asked2_85_4,
-            (Text*) snk_h_part_compared_86_4, (Num*) snk_h_part_compared_with_86_4,
-            (snakehead::Any) tmp_3, (std::variant<bool, std::monostate>) snk_h_part_asked_86_4,
-            (snakehead::Any) tmp_4, (std::variant<bool, std::monostate>) snk_h_part_asked2_86_4,
-            (Text*) snk_h_part_compared_87_4, (snakehead::str) snk_h_part_compared_with_87_4,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_87_4,
-            (snakehead::str) snk_h_part_compared_88_4, (Text*) snk_h_part_compared_with_88_4,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_88_4,
-            (Text*) snk_h_part_compared_89_4,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_89_4,
-            (Num*) snk_h_part_compared_91_4, (Never*) snk_h_part_compared_with_91_4,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_91_4,
-            (Raises*) snk_h_part_compared_105_10,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_105_10, (snakehead::str) tmp_5,
-            (Counts*) snk_h_part_compared_136_6, (Plain*) snk_h_part_compared_with_136_6,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_136_6,
-            (Plain*) snk_h_part_compared_136_20, (Counts*) snk_h_part_compared_with_136_20,
-            (std::variant<bool, std::monostate>) snk_h_part_asked_136_20));
+    SNK_ROOTS_GROUPS(((py::stack<Num>) num_obj, (py::stack<Below>) below_obj,
+            (py::stack<Text>) text_obj, (py::stack<Never>) never_obj,
+            (py::stack<Never>) never_obj_1, (py::stack<Raises>) raises_obj,
+            (py::stack<Raises>) raises_obj_1, (py::stack<Plain>) plain_obj,
+            (py::stack<Plain>) plain_obj_1, (py::stack<Always>) always_obj,
+            (py::stack<Always>) always_obj_1, (py::stack<Plain>) plain_obj_2,
+            (std::tuple<Num*, Sub*, Text*>) values_1, (Num*) part_compared,
+            (Optional<bool>) part_asked, (Num*) part_compared_with_2, (Optional<bool>) part_asked_2,
+            (Num*) part_compared_3, (Optional<bool>) part_asked_3, (Num*) part_compared_4,
+            (Optional<bool>) part_asked_4, (Num*) part_compared_5, (str) part_compared_with_5,
+            (Optional<bool>) part_asked_5, (Num*) part_compared_6, (Optional<bool>) part_asked_6,
+            (Num*) part_compared_7, (Optional<bool>) part_asked_7, (Num*) part_compared_8,
+            (Optional<bool>) part_asked_8, (Sub*) part_compared_9, (Optional<bool>) part_asked_9,
+            (Sub*) part_compared_10, (str) part_compared_with_10, (Optional<bool>) part_asked_10,
+            (str) part_compared_11, (Sub*) part_compared_with_11, (Optional<bool>) part_asked_11,
+            (Sub*) part_compared_12, (str) part_compared_with_12, (Optional<bool>) part_asked_12,
+            (Sub*) part_compared_13, (Optional<bool>) part_asked_13, (Below*) part_compared_14,
+            (Optional<bool>) part_asked_14, (list<bool>) comp, (py::shadow::ErasedWide) held,
+            (Num*) x, (Num*) part_compared_15, (Optional<bool>) part_asked_15,
+            (list<Num*>) taken83_30, (Num*) elt, (Num*) part_compared_16,
+            (Optional<bool>) part_asked_16, (list<Num*>) taken83_41, (Num*) elt_2,
+            (Num*) part_compared_17, (Optional<bool>) part_asked_17, (list<Num*>) taken83_52,
+            (Num*) elt_3, (Num*) part_compared_18, (Optional<bool>) part_asked_18,
+            (str) sought83_67, (list<Num*>) taken83_67),
+            ((Num*) elt_4, (Num*) part_compared_19, (str) part_compared_with_19,
+            (Optional<bool>) part_asked_19, (Num*) part_compared_20, (Text*) part_compared_with_20,
+            (Any) tmp_1, (Optional<bool>) part_asked_20, (Any) tmp_2, (Optional<bool>) part_asked2,
+            (Text*) part_compared_21, (Num*) part_compared_with_21, (Any) tmp_3,
+            (Optional<bool>) part_asked_21, (Any) tmp_4, (Optional<bool>) part_asked2_2,
+            (Text*) part_compared_22, (str) part_compared_with_22, (Optional<bool>) part_asked_22,
+            (str) part_compared_23, (Text*) part_compared_with_23, (Optional<bool>) part_asked_23,
+            (Text*) part_compared_24, (Optional<bool>) part_asked_24, (Num*) part_compared_25,
+            (Never*) part_compared_with_25, (Optional<bool>) part_asked_25,
+            (Raises*) part_compared_27, (Optional<bool>) part_asked_26, (str) tmp_5,
+            (Counts*) part_compared_28, (Plain*) part_compared_with_28,
+            (Optional<bool>) part_asked_27, (Plain*) part_compared_29,
+            (Counts*) part_compared_with_29, (Optional<bool>) part_asked_28));
 
-    snakehead::stack<Num> num_obj;  SNK_KEEP(num_obj);
-    snakehead::stack<Below> below_obj;  SNK_KEEP(below_obj);
-    snakehead::stack<Text> text_obj;  SNK_KEEP(text_obj);
-    snakehead::stack<Never> never_obj;  SNK_KEEP(never_obj);
-    snakehead::stack<Never> never_obj_1;  SNK_KEEP(never_obj_1);
-    snakehead::stack<Raises> raises_obj;  SNK_KEEP(raises_obj);
-    snakehead::stack<Raises> raises_obj_1;  SNK_KEEP(raises_obj_1);
-    snakehead::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
-    snakehead::stack<Plain> plain_obj_1;  SNK_KEEP(plain_obj_1);
-    snakehead::stack<Always> always_obj;  SNK_KEEP(always_obj);
-    snakehead::stack<Always> always_obj_1;  SNK_KEEP(always_obj_1);
-    snakehead::stack<Plain> plain_obj_2;  SNK_KEEP(plain_obj_2);
+    py::stack<Num> num_obj;  SNK_KEEP(num_obj);
+    py::stack<Below> below_obj;  SNK_KEEP(below_obj);
+    py::stack<Text> text_obj;  SNK_KEEP(text_obj);
+    py::stack<Never> never_obj;  SNK_KEEP(never_obj);
+    py::stack<Never> never_obj_1;  SNK_KEEP(never_obj_1);
+    py::stack<Raises> raises_obj;  SNK_KEEP(raises_obj);
+    py::stack<Raises> raises_obj_1;  SNK_KEEP(raises_obj_1);
+    py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
+    py::stack<Plain> plain_obj_1;  SNK_KEEP(plain_obj_1);
+    py::stack<Always> always_obj;  SNK_KEEP(always_obj);
+    py::stack<Always> always_obj_1;  SNK_KEEP(always_obj_1);
+    py::stack<Plain> plain_obj_2;  SNK_KEEP(plain_obj_2);
 
     // L77: n, s, t = Num(3), Sub(3), Text("3")
     std::tuple<Num*, Sub*, Text*> values_1 =
-            std::tuple<Num*, Sub*, Text*>{snakehead::init(snakehead::make<Num>(), 3),
-            snakehead::init(snakehead::make<Sub>(), 3),
-            snakehead::init(snakehead::make<Text>(), "3")};  SNK_KEEP(values_1);
-    ::snk::eq_asked_more::n = snakehead::stored_global<Num*>(std::get<0>(values_1));
+            std::tuple<Num*, Sub*, Text*>{py::init(py::make<Num>(), 3),
+            py::init(py::make<Sub>(), 3), py::init(py::make<Text>(), "3")};  SNK_KEEP(values_1);
+    eq_asked_more::n = py::stored_global<Num*>(std::get<0>(values_1));
             SNK_KEEP(values_1); SNK_GC();
-    ::snk::eq_asked_more::s = snakehead::stored_global<Sub*>(std::get<1>(values_1));
+    eq_asked_more::s = py::stored_global<Sub*>(std::get<1>(values_1));
             SNK_KEEP(values_1); SNK_GC();
-    ::snk::eq_asked_more::t = snakehead::stored_global<Text*>(std::get<2>(values_1));
+    eq_asked_more::t = py::stored_global<Text*>(std::get<2>(values_1));
             SNK_KEEP(values_1); SNK_GC();
     // L78: print(n == 3, 3 == n, n == 4, n != 3, n == "3", n == 3.0, n == True, Num(1) == True)
-    Num* snk_h_part_compared_78_6 = ::snk::eq_asked_more::n;  SNK_KEEP(snk_h_part_compared_78_6);
+    Num* part_compared = eq_asked_more::n;  SNK_KEEP(part_compared);
     // L78: n == 3, 3 == n, n == 4, n != 3, n == "3", n == 3.0, n == True, Num(1) == True)
-    std::int64_t snk_h_part_compared_with_78_6 = 3;
+    std::int64_t part_compared_with = 3;
     // L78: n == 3, 3 == n, n == 4, n != 3, n == "3", n == 3.0, n == True, Num(1) == True)
-    std::variant<bool, std::monostate> snk_h_part_asked_78_6 =
-            snk_h_part_compared_78_6->snk_h_eq_object(
-            snakehead::box(snakehead::Int(snk_h_part_compared_with_78_6)));
-            SNK_KEEP(snk_h_part_asked_78_6); SNK_CHECK_GC(78);
-    bool snk_h_part_asked_result_78_6 = snk_h_part_asked_78_6.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_78_6);  SNK_KEEP(snk_h_part_asked_78_6); SNK_GC();
-    bool snk_h_part_compared_with_result_78_6 = snk_h_part_asked_result_78_6;
-    bool snk_h_part_compared_result_78_6 = snk_h_part_compared_with_result_78_6;
-    std::int64_t snk_h_part_compared_78_14 = 3;
+    Optional<bool> part_asked = part_compared->snk_h_eq_object(py::box(Int(part_compared_with)));
+            SNK_KEEP(part_asked); SNK_CHECK_GC(78);
+    bool part_asked_result = part_asked == none ? false : *part_asked;
+            SNK_KEEP(part_asked); SNK_GC();
+    bool part_compared_with_result = part_asked_result;
+    bool part_compared_result = part_compared_with_result;
+    std::int64_t part_compared_2 = 3;
     // L78: 3 == n, n == 4, n != 3, n == "3", n == 3.0, n == True, Num(1) == True)
-    Num* snk_h_part_compared_with_78_14 = ::snk::eq_asked_more::n;
-            SNK_KEEP(snk_h_part_compared_with_78_14);
+    Num* part_compared_with_2 = eq_asked_more::n;  SNK_KEEP(part_compared_with_2);
     // L78: 3 == n, n == 4, n != 3, n == "3", n == 3.0, n == True, Num(1) == True)
-    std::variant<bool, std::monostate> snk_h_part_asked_78_14 =
-            snk_h_part_compared_with_78_14->snk_h_eq_object(
-            snakehead::box(snakehead::Int(snk_h_part_compared_78_14)));
-            SNK_KEEP(snk_h_part_asked_78_14); SNK_CHECK_GC(78);
-    bool snk_h_part_asked_result_78_14 = snk_h_part_asked_78_14.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_78_14);  SNK_KEEP(snk_h_part_asked_78_14); SNK_GC();
-    bool snk_h_part_compared_with_result_78_14 = snk_h_part_asked_result_78_14;
-    bool snk_h_part_compared_result_78_14 = snk_h_part_compared_with_result_78_14;
-    Num* snk_h_part_compared_78_22 = ::snk::eq_asked_more::n;  SNK_KEEP(snk_h_part_compared_78_22);
+    Optional<bool> part_asked_2 = part_compared_with_2->snk_h_eq_object(
+            py::box(Int(part_compared_2)));  SNK_KEEP(part_asked_2); SNK_CHECK_GC(78);
+    bool part_asked_result_2 = part_asked_2 == none ? false : *part_asked_2;
+            SNK_KEEP(part_asked_2); SNK_GC();
+    bool part_compared_with_result_2 = part_asked_result_2;
+    bool part_compared_result_2 = part_compared_with_result_2;
+    Num* part_compared_3 = eq_asked_more::n;  SNK_KEEP(part_compared_3);
     // L78: n == 4, n != 3, n == "3", n == 3.0, n == True, Num(1) == True)
-    std::int64_t snk_h_part_compared_with_78_22 = 4;
+    std::int64_t part_compared_with_3 = 4;
     // L78: n == 4, n != 3, n == "3", n == 3.0, n == True, Num(1) == True)
-    std::variant<bool, std::monostate> snk_h_part_asked_78_22 =
-            snk_h_part_compared_78_22->snk_h_eq_object(
-            snakehead::box(snakehead::Int(snk_h_part_compared_with_78_22)));
-            SNK_KEEP(snk_h_part_asked_78_22); SNK_CHECK_GC(78);
-    bool snk_h_part_asked_result_78_22 = snk_h_part_asked_78_22.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_78_22);  SNK_KEEP(snk_h_part_asked_78_22); SNK_GC();
-    bool snk_h_part_compared_with_result_78_22 = snk_h_part_asked_result_78_22;
-    bool snk_h_part_compared_result_78_22 = snk_h_part_compared_with_result_78_22;
-    Num* snk_h_part_compared_78_30 = ::snk::eq_asked_more::n;  SNK_KEEP(snk_h_part_compared_78_30);
+    Optional<bool> part_asked_3 = part_compared_3->snk_h_eq_object(
+            py::box(Int(part_compared_with_3)));  SNK_KEEP(part_asked_3); SNK_CHECK_GC(78);
+    bool part_asked_result_3 = part_asked_3 == none ? false : *part_asked_3;
+            SNK_KEEP(part_asked_3); SNK_GC();
+    bool part_compared_with_result_3 = part_asked_result_3;
+    bool part_compared_result_3 = part_compared_with_result_3;
+    Num* part_compared_4 = eq_asked_more::n;  SNK_KEEP(part_compared_4);
     // L78: n != 3, n == "3", n == 3.0, n == True, Num(1) == True)
-    std::int64_t snk_h_part_compared_with_78_30 = 3;
+    std::int64_t part_compared_with_4 = 3;
     // L78: n != 3, n == "3", n == 3.0, n == True, Num(1) == True)
-    std::variant<bool, std::monostate> snk_h_part_asked_78_30 =
-            snk_h_part_compared_78_30->snk_h_eq_object(
-            snakehead::box(snakehead::Int(snk_h_part_compared_with_78_30)));
-            SNK_KEEP(snk_h_part_asked_78_30); SNK_CHECK_GC(78);
-    bool snk_h_part_asked_result_78_30 = snk_h_part_asked_78_30.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_78_30);  SNK_KEEP(snk_h_part_asked_78_30); SNK_GC();
-    bool snk_h_part_compared_with_result_78_30 = !snk_h_part_asked_result_78_30;
-    bool snk_h_part_compared_result_78_30 = snk_h_part_compared_with_result_78_30;
-    Num* snk_h_part_compared_78_38 = ::snk::eq_asked_more::n;  SNK_KEEP(snk_h_part_compared_78_38);
+    Optional<bool> part_asked_4 = part_compared_4->snk_h_eq_object(
+            py::box(Int(part_compared_with_4)));  SNK_KEEP(part_asked_4); SNK_CHECK_GC(78);
+    bool part_asked_result_4 = part_asked_4 == none ? false : *part_asked_4;
+            SNK_KEEP(part_asked_4); SNK_GC();
+    bool part_compared_with_result_4 = !part_asked_result_4;
+    bool part_compared_result_4 = part_compared_with_result_4;
+    Num* part_compared_5 = eq_asked_more::n;  SNK_KEEP(part_compared_5);
     // L78: n == "3", n == 3.0, n == True, Num(1) == True)
-    snakehead::str snk_h_part_compared_with_78_38 = "3";  SNK_KEEP(snk_h_part_compared_with_78_38);
+    str part_compared_with_5 = "3";  SNK_KEEP(part_compared_with_5);
     // L78: n == "3", n == 3.0, n == True, Num(1) == True)
-    std::variant<bool, std::monostate> snk_h_part_asked_78_38 =
-            snk_h_part_compared_78_38->snk_h_eq_object(
-            snakehead::box(snk_h_part_compared_with_78_38));
-            SNK_KEEP(snk_h_part_asked_78_38, snk_h_part_compared_with_78_38); SNK_CHECK_GC(78);
-    bool snk_h_part_asked_result_78_38 = snk_h_part_asked_78_38.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_78_38);  SNK_KEEP(snk_h_part_asked_78_38); SNK_GC();
-    bool snk_h_part_compared_with_result_78_38 = snk_h_part_asked_result_78_38;
-    bool snk_h_part_compared_result_78_38 = snk_h_part_compared_with_result_78_38;
-    Num* snk_h_part_compared_78_48 = ::snk::eq_asked_more::n;  SNK_KEEP(snk_h_part_compared_78_48);
+    Optional<bool> part_asked_5 = part_compared_5->snk_h_eq_object(py::box(part_compared_with_5));
+            SNK_KEEP(part_asked_5, part_compared_with_5); SNK_CHECK_GC(78);
+    bool part_asked_result_5 = part_asked_5 == none ? false : *part_asked_5;
+            SNK_KEEP(part_asked_5); SNK_GC();
+    bool part_compared_with_result_5 = part_asked_result_5;
+    bool part_compared_result_5 = part_compared_with_result_5;
+    Num* part_compared_6 = eq_asked_more::n;  SNK_KEEP(part_compared_6);
     // L78: n == 3.0, n == True, Num(1) == True)
-    double snk_h_part_compared_with_78_48 = 3.0;
+    double part_compared_with_6 = 3.0;
     // L78: n == 3.0, n == True, Num(1) == True)
-    std::variant<bool, std::monostate> snk_h_part_asked_78_48 =
-            snk_h_part_compared_78_48->snk_h_eq_object(
-            snakehead::box(snk_h_part_compared_with_78_48));
-            SNK_KEEP(snk_h_part_asked_78_48); SNK_CHECK_GC(78);
-    bool snk_h_part_asked_result_78_48 = snk_h_part_asked_78_48.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_78_48);  SNK_KEEP(snk_h_part_asked_78_48); SNK_GC();
-    bool snk_h_part_compared_with_result_78_48 = snk_h_part_asked_result_78_48;
-    bool snk_h_part_compared_result_78_48 = snk_h_part_compared_with_result_78_48;
-    Num* snk_h_part_compared_78_58 = ::snk::eq_asked_more::n;  SNK_KEEP(snk_h_part_compared_78_58);
+    Optional<bool> part_asked_6 = part_compared_6->snk_h_eq_object(py::box(part_compared_with_6));
+            SNK_KEEP(part_asked_6); SNK_CHECK_GC(78);
+    bool part_asked_result_6 = part_asked_6 == none ? false : *part_asked_6;
+            SNK_KEEP(part_asked_6); SNK_GC();
+    bool part_compared_with_result_6 = part_asked_result_6;
+    bool part_compared_result_6 = part_compared_with_result_6;
+    Num* part_compared_7 = eq_asked_more::n;  SNK_KEEP(part_compared_7);
     // L78: n == True, Num(1) == True)
-    bool snk_h_part_compared_with_78_58 = true;
+    bool part_compared_with_7 = true;
     // L78: n == True, Num(1) == True)
-    std::variant<bool, std::monostate> snk_h_part_asked_78_58 =
-            snk_h_part_compared_78_58->snk_h_eq_object(
-            snakehead::box(snk_h_part_compared_with_78_58));
-            SNK_KEEP(snk_h_part_asked_78_58); SNK_CHECK_GC(78);
-    bool snk_h_part_asked_result_78_58 = snk_h_part_asked_78_58.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_78_58);  SNK_KEEP(snk_h_part_asked_78_58); SNK_GC();
-    bool snk_h_part_compared_with_result_78_58 = snk_h_part_asked_result_78_58;
-    bool snk_h_part_compared_result_78_58 = snk_h_part_compared_with_result_78_58;
-    Num* snk_h_part_compared_78_69 = snakehead::init(num_obj.make(), 1);
-            SNK_KEEP(snk_h_part_compared_78_69); SNK_GC();
+    Optional<bool> part_asked_7 = part_compared_7->snk_h_eq_object(py::box(part_compared_with_7));
+            SNK_KEEP(part_asked_7); SNK_CHECK_GC(78);
+    bool part_asked_result_7 = part_asked_7 == none ? false : *part_asked_7;
+            SNK_KEEP(part_asked_7); SNK_GC();
+    bool part_compared_with_result_7 = part_asked_result_7;
+    bool part_compared_result_7 = part_compared_with_result_7;
+    Num* part_compared_8 = py::init(num_obj.make(), 1);  SNK_KEEP(part_compared_8); SNK_GC();
     // L78: Num(1) == True)
-    bool snk_h_part_compared_with_78_69 = true;
+    bool part_compared_with_8 = true;
     // L78: Num(1) == True)
-    std::variant<bool, std::monostate> snk_h_part_asked_78_69 =
-            snk_h_part_compared_78_69->snk_h_eq_object(
-            snakehead::box(snk_h_part_compared_with_78_69));
-            SNK_KEEP(snk_h_part_asked_78_69); SNK_CHECK_GC(78);
-    bool snk_h_part_asked_result_78_69 = snk_h_part_asked_78_69.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_78_69);  SNK_KEEP(snk_h_part_asked_78_69); SNK_GC();
-    bool snk_h_part_compared_with_result_78_69 = snk_h_part_asked_result_78_69;
-    bool snk_h_part_compared_result_78_69 = snk_h_part_compared_with_result_78_69;
-    snakehead::print(snk_h_part_compared_result_78_6, snk_h_part_compared_result_78_14,
-            snk_h_part_compared_result_78_22, snk_h_part_compared_result_78_30,
-            snk_h_part_compared_result_78_38, snk_h_part_compared_result_78_48,
-            snk_h_part_compared_result_78_58, snk_h_part_compared_result_78_69);  SNK_GC();
+    Optional<bool> part_asked_8 = part_compared_8->snk_h_eq_object(py::box(part_compared_with_8));
+            SNK_KEEP(part_asked_8); SNK_CHECK_GC(78);
+    bool part_asked_result_8 = part_asked_8 == none ? false : *part_asked_8;
+            SNK_KEEP(part_asked_8); SNK_GC();
+    bool part_compared_with_result_8 = part_asked_result_8;
+    bool part_compared_result_8 = part_compared_with_result_8;
+    py::print(part_compared_result, part_compared_result_2, part_compared_result_3,
+            part_compared_result_4, part_compared_result_5, part_compared_result_6,
+            part_compared_result_7, part_compared_result_8);  SNK_GC();
     // L79: print(
     //          s == 3, s == "sub", "sub" == s, s != "sub", s == n, n == s, s == 2.5, Below(3) == 3
     //      )
-    Sub* snk_h_part_compared_80_4 = ::snk::eq_asked_more::s;  SNK_KEEP(snk_h_part_compared_80_4);
+    Sub* part_compared_9 = eq_asked_more::s;  SNK_KEEP(part_compared_9);
     // L80: s == 3, s == "sub", "sub" == s, s != "sub", s == n, n == s, s == 2.5, Below(3) == 3
-    std::int64_t snk_h_part_compared_with_80_4 = 3;
+    std::int64_t part_compared_with_9 = 3;
     // L80: s == 3, s == "sub", "sub" == s, s != "sub", s == n, n == s, s == 2.5, Below(3) == 3
-    std::variant<bool, std::monostate> snk_h_part_asked_80_4 =
-            snk_h_part_compared_80_4->snk_h_eq_object(
-            snakehead::box(snakehead::Int(snk_h_part_compared_with_80_4)));
-            SNK_KEEP(snk_h_part_asked_80_4); SNK_CHECK_GC(80);
-    bool snk_h_part_asked_result_80_4 = snk_h_part_asked_80_4.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_80_4);  SNK_KEEP(snk_h_part_asked_80_4); SNK_GC();
-    bool snk_h_part_compared_with_result_80_4 = snk_h_part_asked_result_80_4;
-    bool snk_h_part_compared_result_80_4 = snk_h_part_compared_with_result_80_4;
-    Sub* snk_h_part_compared_80_12 = ::snk::eq_asked_more::s;  SNK_KEEP(snk_h_part_compared_80_12);
+    Optional<bool> part_asked_9 = part_compared_9->snk_h_eq_object(
+            py::box(Int(part_compared_with_9)));  SNK_KEEP(part_asked_9); SNK_CHECK_GC(80);
+    bool part_asked_result_9 = part_asked_9 == none ? false : *part_asked_9;
+            SNK_KEEP(part_asked_9); SNK_GC();
+    bool part_compared_with_result_9 = part_asked_result_9;
+    bool part_compared_result_9 = part_compared_with_result_9;
+    Sub* part_compared_10 = eq_asked_more::s;  SNK_KEEP(part_compared_10);
     // L80: s == "sub", "sub" == s, s != "sub", s == n, n == s, s == 2.5, Below(3) == 3
-    snakehead::str snk_h_part_compared_with_80_12 = "sub";
-            SNK_KEEP(snk_h_part_compared_with_80_12);
+    str part_compared_with_10 = "sub";  SNK_KEEP(part_compared_with_10);
     // L80: s == "sub", "sub" == s, s != "sub", s == n, n == s, s == 2.5, Below(3) == 3
-    std::variant<bool, std::monostate> snk_h_part_asked_80_12 =
-            snk_h_part_compared_80_12->snk_h_eq_object(
-            snakehead::box(snk_h_part_compared_with_80_12));
-            SNK_KEEP(snk_h_part_asked_80_12, snk_h_part_compared_with_80_12); SNK_CHECK_GC(80);
-    bool snk_h_part_asked_result_80_12 = snk_h_part_asked_80_12.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_80_12);  SNK_KEEP(snk_h_part_asked_80_12); SNK_GC();
-    bool snk_h_part_compared_with_result_80_12 = snk_h_part_asked_result_80_12;
-    bool snk_h_part_compared_result_80_12 = snk_h_part_compared_with_result_80_12;
-    snakehead::str snk_h_part_compared_80_24 = "sub";  SNK_KEEP(snk_h_part_compared_80_24);
+    Optional<bool> part_asked_10 = part_compared_10->snk_h_eq_object(
+            py::box(part_compared_with_10));
+            SNK_KEEP(part_asked_10, part_compared_with_10); SNK_CHECK_GC(80);
+    bool part_asked_result_10 = part_asked_10 == none ? false : *part_asked_10;
+            SNK_KEEP(part_asked_10); SNK_GC();
+    bool part_compared_with_result_10 = part_asked_result_10;
+    bool part_compared_result_10 = part_compared_with_result_10;
+    str part_compared_11 = "sub";  SNK_KEEP(part_compared_11);
     // L80: "sub" == s, s != "sub", s == n, n == s, s == 2.5, Below(3) == 3
-    Sub* snk_h_part_compared_with_80_24 = ::snk::eq_asked_more::s;
-            SNK_KEEP(snk_h_part_compared_with_80_24);
+    Sub* part_compared_with_11 = eq_asked_more::s;  SNK_KEEP(part_compared_with_11);
     // L80: "sub" == s, s != "sub", s == n, n == s, s == 2.5, Below(3) == 3
-    std::variant<bool, std::monostate> snk_h_part_asked_80_24 =
-            snk_h_part_compared_with_80_24->snk_h_eq_object(
-            snakehead::box(snk_h_part_compared_80_24));
-            SNK_KEEP(snk_h_part_asked_80_24, snk_h_part_compared_80_24); SNK_CHECK_GC(80);
-    bool snk_h_part_asked_result_80_24 = snk_h_part_asked_80_24.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_80_24);  SNK_KEEP(snk_h_part_asked_80_24); SNK_GC();
-    bool snk_h_part_compared_with_result_80_24 = snk_h_part_asked_result_80_24;
-    bool snk_h_part_compared_result_80_24 = snk_h_part_compared_with_result_80_24;
-    Sub* snk_h_part_compared_80_36 = ::snk::eq_asked_more::s;  SNK_KEEP(snk_h_part_compared_80_36);
+    Optional<bool> part_asked_11 = part_compared_with_11->snk_h_eq_object(
+            py::box(part_compared_11));
+            SNK_KEEP(part_asked_11, part_compared_11); SNK_CHECK_GC(80);
+    bool part_asked_result_11 = part_asked_11 == none ? false : *part_asked_11;
+            SNK_KEEP(part_asked_11); SNK_GC();
+    bool part_compared_with_result_11 = part_asked_result_11;
+    bool part_compared_result_11 = part_compared_with_result_11;
+    Sub* part_compared_12 = eq_asked_more::s;  SNK_KEEP(part_compared_12);
     // L80: s != "sub", s == n, n == s, s == 2.5, Below(3) == 3
-    snakehead::str snk_h_part_compared_with_80_36 = "sub";
-            SNK_KEEP(snk_h_part_compared_with_80_36);
+    str part_compared_with_12 = "sub";  SNK_KEEP(part_compared_with_12);
     // L80: s != "sub", s == n, n == s, s == 2.5, Below(3) == 3
-    std::variant<bool, std::monostate> snk_h_part_asked_80_36 =
-            snk_h_part_compared_80_36->snk_h_eq_object(
-            snakehead::box(snk_h_part_compared_with_80_36));
-            SNK_KEEP(snk_h_part_asked_80_36, snk_h_part_compared_with_80_36); SNK_CHECK_GC(80);
-    bool snk_h_part_asked_result_80_36 = snk_h_part_asked_80_36.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_80_36);  SNK_KEEP(snk_h_part_asked_80_36); SNK_GC();
-    bool snk_h_part_compared_with_result_80_36 = !snk_h_part_asked_result_80_36;
-    bool snk_h_part_compared_result_80_36 = snk_h_part_compared_with_result_80_36;
-    bool eq_1 = snakehead::asked<false>(static_cast<Num*>(::snk::eq_asked_more::s),
-            ::snk::eq_asked_more::n, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_CHECK_GC(79);
-    bool eq_2 = snakehead::asked<false>(::snk::eq_asked_more::n,
-            static_cast<Num*>(::snk::eq_asked_more::s),
+    Optional<bool> part_asked_12 = part_compared_12->snk_h_eq_object(
+            py::box(part_compared_with_12));
+            SNK_KEEP(part_asked_12, part_compared_with_12); SNK_CHECK_GC(80);
+    bool part_asked_result_12 = part_asked_12 == none ? false : *part_asked_12;
+            SNK_KEEP(part_asked_12); SNK_GC();
+    bool part_compared_with_result_12 = !part_asked_result_12;
+    bool part_compared_result_12 = part_compared_with_result_12;
+    bool eq_1 = py::asked<false>(static_cast<Num*>(eq_asked_more::s), eq_asked_more::n,
+            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(79);
+    bool eq_2 = py::asked<false>(eq_asked_more::n, static_cast<Num*>(eq_asked_more::s),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_DROP(snk_h_part_asked_78_14, snk_h_part_asked_78_22, snk_h_part_asked_78_30);
-            SNK_DROP(snk_h_part_asked_78_38, snk_h_part_asked_78_48, snk_h_part_asked_78_58);
-            SNK_DROP(snk_h_part_asked_78_6, snk_h_part_asked_78_69, snk_h_part_asked_80_12);
-            SNK_DROP(snk_h_part_asked_80_24, snk_h_part_asked_80_36, snk_h_part_asked_80_4);
-            SNK_DROP(snk_h_part_compared_78_22, snk_h_part_compared_78_30);
-            SNK_DROP(snk_h_part_compared_78_38, snk_h_part_compared_78_48);
-            SNK_DROP(snk_h_part_compared_78_58, snk_h_part_compared_78_6);
-            SNK_DROP(snk_h_part_compared_78_69, snk_h_part_compared_80_12);
-            SNK_DROP(snk_h_part_compared_80_24, snk_h_part_compared_80_36);
-            SNK_DROP(snk_h_part_compared_80_4, snk_h_part_compared_with_78_14);
-            SNK_DROP(snk_h_part_compared_with_78_38, snk_h_part_compared_with_80_12);
-            SNK_DROP(snk_h_part_compared_with_80_24, snk_h_part_compared_with_80_36, values_1);
+            SNK_DROP(part_asked_2, part_asked_3, part_asked_4, part_asked_5, part_asked_6);
+            SNK_DROP(part_asked_7, part_asked, part_asked_8, part_asked_10, part_asked_11);
+            SNK_DROP(part_asked_12, part_asked_9, part_compared_3, part_compared_4);
+            SNK_DROP(part_compared_5, part_compared_6, part_compared_7, part_compared);
+            SNK_DROP(part_compared_8, part_compared_10, part_compared_11, part_compared_12);
+            SNK_DROP(part_compared_9, part_compared_with_2, part_compared_with_5);
+            SNK_DROP(part_compared_with_10, part_compared_with_11, part_compared_with_12, values_1);
             SNK_CHECK_GC(79);
-    Sub* snk_h_part_compared_80_64 = ::snk::eq_asked_more::s;  SNK_KEEP(snk_h_part_compared_80_64);
+    Sub* part_compared_13 = eq_asked_more::s;  SNK_KEEP(part_compared_13);
     // L80: s == 2.5, Below(3) == 3
-    double snk_h_part_compared_with_80_64 = 2.5;
+    double part_compared_with_13 = 2.5;
     // L80: s == 2.5, Below(3) == 3
-    std::variant<bool, std::monostate> snk_h_part_asked_80_64 =
-            snk_h_part_compared_80_64->snk_h_eq_object(
-            snakehead::box(snk_h_part_compared_with_80_64));
-            SNK_KEEP(snk_h_part_asked_80_64); SNK_DROP(snk_h_part_compared_80_64); SNK_CHECK_GC(80);
-    bool snk_h_part_asked_result_80_64 = snk_h_part_asked_80_64.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_80_64);
-            SNK_KEEP(snk_h_part_asked_80_64); SNK_DROP(snk_h_part_asked_80_64); SNK_GC();
-    bool snk_h_part_compared_with_result_80_64 = snk_h_part_asked_result_80_64;
-    bool snk_h_part_compared_result_80_64 = snk_h_part_compared_with_result_80_64;
-    Below* snk_h_part_compared_80_74 = snakehead::init(below_obj.make(), 3);
-            SNK_KEEP(snk_h_part_compared_80_74); SNK_GC();
+    Optional<bool> part_asked_13 = part_compared_13->snk_h_eq_object(
+            py::box(part_compared_with_13));
+            SNK_KEEP(part_asked_13); SNK_DROP(part_compared_13); SNK_CHECK_GC(80);
+    bool part_asked_result_13 = part_asked_13 == none ? false : *part_asked_13;
+            SNK_KEEP(part_asked_13); SNK_DROP(part_asked_13); SNK_GC();
+    bool part_compared_with_result_13 = part_asked_result_13;
+    bool part_compared_result_13 = part_compared_with_result_13;
+    Below* part_compared_14 = py::init(below_obj.make(), 3);  SNK_KEEP(part_compared_14); SNK_GC();
     // L80: Below(3) == 3
-    std::int64_t snk_h_part_compared_with_80_74 = 3;
+    std::int64_t part_compared_with_14 = 3;
     // L80: Below(3) == 3
-    std::variant<bool, std::monostate> snk_h_part_asked_80_74 =
-            snk_h_part_compared_80_74->snk_h_eq_object(
-            snakehead::box(snakehead::Int(snk_h_part_compared_with_80_74)));
-            SNK_KEEP(snk_h_part_asked_80_74); SNK_DROP(snk_h_part_compared_80_74); SNK_CHECK_GC(80);
-    bool snk_h_part_asked_result_80_74 = snk_h_part_asked_80_74.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_80_74);
-            SNK_KEEP(snk_h_part_asked_80_74); SNK_DROP(snk_h_part_asked_80_74); SNK_GC();
-    bool snk_h_part_compared_with_result_80_74 = snk_h_part_asked_result_80_74;
-    bool snk_h_part_compared_result_80_74 = snk_h_part_compared_with_result_80_74;
-    snakehead::print(snk_h_part_compared_result_80_4, snk_h_part_compared_result_80_12,
-            snk_h_part_compared_result_80_24, snk_h_part_compared_result_80_36, eq_1, eq_2,
-            snk_h_part_compared_result_80_64, snk_h_part_compared_result_80_74);  SNK_GC();
-    ::snk::eq_asked_more::nums = snakehead::stored_global<snakehead::list<Num*>>(
-            snakehead::list<Num*>{::snk::eq_asked_more::n, ::snk::eq_asked_more::s,
-            snakehead::init(snakehead::make<Below>(), 5)});
+    Optional<bool> part_asked_14 = part_compared_14->snk_h_eq_object(
+            py::box(Int(part_compared_with_14)));
+            SNK_KEEP(part_asked_14); SNK_DROP(part_compared_14); SNK_CHECK_GC(80);
+    bool part_asked_result_14 = part_asked_14 == none ? false : *part_asked_14;
+            SNK_KEEP(part_asked_14); SNK_DROP(part_asked_14); SNK_GC();
+    bool part_compared_with_result_14 = part_asked_result_14;
+    bool part_compared_result_14 = part_compared_with_result_14;
+    py::print(part_compared_result_9, part_compared_result_10, part_compared_result_11,
+            part_compared_result_12, eq_1, eq_2, part_compared_result_13, part_compared_result_14);
+            SNK_GC();
+    eq_asked_more::nums = py::stored_global<list<Num*>>(
+            list<Num*>{eq_asked_more::n, eq_asked_more::s, py::init(py::make<Below>(), 5)});
     // L83: print([x == 3 for x in nums], 3 in nums, 5 in nums, 7 not in nums, "sub" in nums)
-    snakehead::list<bool> snk_h_comp_83_6;  SNK_KEEP(snk_h_comp_83_6);
+    list<bool> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_1 = ::snk::eq_asked_more::nums;  SNK_KEEP(snk_held_1);
-        for (Num* snk_h_v_x_83_6 : snk_held_1) {  SNK_KEEP(snk_h_v_x_83_6); SNK_GC_POLL(83);
+        auto&& held = eq_asked_more::nums;  SNK_KEEP(held);
+        for (Num* x : held) {  SNK_KEEP(x); SNK_GC_POLL(83);
             // L83: [x == 3 for x in nums], 3 in nums, 5 in nums, 7 not in nums, "sub" in nums)
-            Num* snk_h_part_compared_83_7 = snk_h_v_x_83_6;  SNK_KEEP(snk_h_part_compared_83_7);
+            Num* part_compared_15 = x;  SNK_KEEP(part_compared_15);
             // L83: x == 3 for x in nums], 3 in nums, 5 in nums, 7 not in nums, "sub" in nums)
-            std::int64_t snk_h_part_compared_with_83_7 = 3;
+            std::int64_t part_compared_with_15 = 3;
             // L83: x == 3 for x in nums], 3 in nums, 5 in nums, 7 not in nums, "sub" in nums)
-            std::variant<bool, std::monostate> snk_h_part_asked_83_7 =
-                    snk_h_part_compared_83_7->snk_h_eq_object(
-                    snakehead::box(snakehead::Int(snk_h_part_compared_with_83_7)));
-                    SNK_KEEP(snk_h_part_asked_83_7); SNK_DROP(snk_h_part_compared_83_7);
-                    SNK_CHECK(83);
-            bool snk_h_part_asked_result_83_7 = snk_h_part_asked_83_7.index() == 1 ? false
-                    : *std::get_if<0>(&snk_h_part_asked_83_7);
-                    SNK_KEEP(snk_h_part_asked_83_7); SNK_DROP(snk_h_part_asked_83_7);
-            bool snk_h_part_compared_with_result_83_7 = snk_h_part_asked_result_83_7;
-            bool snk_h_part_compared_result_83_7 = snk_h_part_compared_with_result_83_7;
-            snk_h_comp_83_6.append(snk_h_part_compared_result_83_7);
+            Optional<bool> part_asked_15 =
+                    part_compared_15->snk_h_eq_object(py::box(Int(part_compared_with_15)));
+                    SNK_KEEP(part_asked_15); SNK_DROP(part_compared_15); SNK_CHECK(83);
+            bool part_asked_result_15 = part_asked_15 == none ? false : *part_asked_15;
+                    SNK_KEEP(part_asked_15); SNK_DROP(part_asked_15);
+            bool part_compared_with_result_15 = part_asked_result_15;
+            bool part_compared_result_15 = part_compared_with_result_15;
+            comp.append(part_compared_result_15);
         }
     }
-    std::int64_t snk_h_sought83_30 = 3;
-    snakehead::list<Num*> snk_h_taken83_30 = ::snk::eq_asked_more::nums;
-            SNK_KEEP(snk_h_taken83_30);
-    bool snk_h_comp_83_30 = false;
-    for (Num* snk_h_elt_83_30 : snk_h_taken83_30) {  SNK_KEEP(snk_h_elt_83_30); SNK_GC_POLL(83);
+    std::int64_t sought83_30 = 3;
+    list<Num*> taken83_30 = eq_asked_more::nums;  SNK_KEEP(taken83_30);
+    bool comp_2 = false;
+    for (Num* elt : taken83_30) {  SNK_KEEP(elt); SNK_GC_POLL(83);
         // L83: 3 in nums, 5 in nums, 7 not in nums, "sub" in nums)
-        Num* snk_h_part_compared_83_30 = snk_h_elt_83_30;  SNK_KEEP(snk_h_part_compared_83_30);
+        Num* part_compared_16 = elt;  SNK_KEEP(part_compared_16);
         // L83: 3 in nums, 5 in nums, 7 not in nums, "sub" in nums)
-        std::int64_t snk_h_part_compared_with_83_30 = snk_h_sought83_30;
+        std::int64_t part_compared_with_16 = sought83_30;
         // L83: 3 in nums, 5 in nums, 7 not in nums, "sub" in nums)
-        std::variant<bool, std::monostate> snk_h_part_asked_83_30 =
-                snk_h_part_compared_83_30->snk_h_eq_object(
-                snakehead::box(snakehead::Int(snk_h_part_compared_with_83_30)));
-                SNK_KEEP(snk_h_part_asked_83_30); SNK_DROP(snk_h_part_compared_83_30);
-                SNK_CHECK(83);
-        bool snk_h_part_asked_result_83_30 = snk_h_part_asked_83_30.index() == 1 ? false
-                : *std::get_if<0>(&snk_h_part_asked_83_30);
-                SNK_KEEP(snk_h_part_asked_83_30); SNK_DROP(snk_h_part_asked_83_30);
-        bool snk_h_part_compared_with_result_83_30 = snk_h_part_asked_result_83_30;
-        bool snk_h_part_compared_result_83_30 = snk_h_part_compared_with_result_83_30;
-        if (snk_h_part_compared_result_83_30) {
-            snk_h_comp_83_30 = true;
+        Optional<bool> part_asked_16 = part_compared_16->snk_h_eq_object(
+                py::box(Int(part_compared_with_16)));
+                SNK_KEEP(part_asked_16); SNK_DROP(part_compared_16); SNK_CHECK(83);
+        bool part_asked_result_16 = part_asked_16 == none ? false : *part_asked_16;
+                SNK_KEEP(part_asked_16); SNK_DROP(part_asked_16);
+        bool part_compared_with_result_16 = part_asked_result_16;
+        bool part_compared_result_16 = part_compared_with_result_16;
+        if (part_compared_result_16) {
+            comp_2 = true;
             break;
         }
     }
-            SNK_DROP(snk_h_taken83_30);
-    std::int64_t snk_h_sought83_41 = 5;
-    snakehead::list<Num*> snk_h_taken83_41 = ::snk::eq_asked_more::nums;
-            SNK_KEEP(snk_h_taken83_41);
-    bool snk_h_comp_83_41 = false;
-    for (Num* snk_h_elt_83_41 : snk_h_taken83_41) {  SNK_KEEP(snk_h_elt_83_41); SNK_GC_POLL(83);
+            SNK_DROP(taken83_30);
+    std::int64_t sought83_41 = 5;
+    list<Num*> taken83_41 = eq_asked_more::nums;  SNK_KEEP(taken83_41);
+    bool comp_3 = false;
+    for (Num* elt_2 : taken83_41) {  SNK_KEEP(elt_2); SNK_GC_POLL(83);
         // L83: 5 in nums, 7 not in nums, "sub" in nums)
-        Num* snk_h_part_compared_83_41 = snk_h_elt_83_41;  SNK_KEEP(snk_h_part_compared_83_41);
+        Num* part_compared_17 = elt_2;  SNK_KEEP(part_compared_17);
         // L83: 5 in nums, 7 not in nums, "sub" in nums)
-        std::int64_t snk_h_part_compared_with_83_41 = snk_h_sought83_41;
+        std::int64_t part_compared_with_17 = sought83_41;
         // L83: 5 in nums, 7 not in nums, "sub" in nums)
-        std::variant<bool, std::monostate> snk_h_part_asked_83_41 =
-                snk_h_part_compared_83_41->snk_h_eq_object(
-                snakehead::box(snakehead::Int(snk_h_part_compared_with_83_41)));
-                SNK_KEEP(snk_h_part_asked_83_41); SNK_DROP(snk_h_part_compared_83_41);
-                SNK_CHECK(83);
-        bool snk_h_part_asked_result_83_41 = snk_h_part_asked_83_41.index() == 1 ? false
-                : *std::get_if<0>(&snk_h_part_asked_83_41);
-                SNK_KEEP(snk_h_part_asked_83_41); SNK_DROP(snk_h_part_asked_83_41);
-        bool snk_h_part_compared_with_result_83_41 = snk_h_part_asked_result_83_41;
-        bool snk_h_part_compared_result_83_41 = snk_h_part_compared_with_result_83_41;
-        if (snk_h_part_compared_result_83_41) {
-            snk_h_comp_83_41 = true;
+        Optional<bool> part_asked_17 = part_compared_17->snk_h_eq_object(
+                py::box(Int(part_compared_with_17)));
+                SNK_KEEP(part_asked_17); SNK_DROP(part_compared_17); SNK_CHECK(83);
+        bool part_asked_result_17 = part_asked_17 == none ? false : *part_asked_17;
+                SNK_KEEP(part_asked_17); SNK_DROP(part_asked_17);
+        bool part_compared_with_result_17 = part_asked_result_17;
+        bool part_compared_result_17 = part_compared_with_result_17;
+        if (part_compared_result_17) {
+            comp_3 = true;
             break;
         }
     }
-            SNK_DROP(snk_h_taken83_41);
-    std::int64_t snk_h_sought83_52 = 7;
-    snakehead::list<Num*> snk_h_taken83_52 = ::snk::eq_asked_more::nums;
-            SNK_KEEP(snk_h_taken83_52);
-    bool snk_h_comp_83_52 = false;
-    for (Num* snk_h_elt_83_52 : snk_h_taken83_52) {  SNK_KEEP(snk_h_elt_83_52); SNK_GC_POLL(83);
+            SNK_DROP(taken83_41);
+    std::int64_t sought83_52 = 7;
+    list<Num*> taken83_52 = eq_asked_more::nums;  SNK_KEEP(taken83_52);
+    bool comp_4 = false;
+    for (Num* elt_3 : taken83_52) {  SNK_KEEP(elt_3); SNK_GC_POLL(83);
         // L83: 7 not in nums, "sub" in nums)
-        Num* snk_h_part_compared_83_52 = snk_h_elt_83_52;  SNK_KEEP(snk_h_part_compared_83_52);
+        Num* part_compared_18 = elt_3;  SNK_KEEP(part_compared_18);
         // L83: 7 not in nums, "sub" in nums)
-        std::int64_t snk_h_part_compared_with_83_52 = snk_h_sought83_52;
+        std::int64_t part_compared_with_18 = sought83_52;
         // L83: 7 not in nums, "sub" in nums)
-        std::variant<bool, std::monostate> snk_h_part_asked_83_52 =
-                snk_h_part_compared_83_52->snk_h_eq_object(
-                snakehead::box(snakehead::Int(snk_h_part_compared_with_83_52)));
-                SNK_KEEP(snk_h_part_asked_83_52); SNK_DROP(snk_h_part_compared_83_52);
-                SNK_CHECK(83);
-        bool snk_h_part_asked_result_83_52 = snk_h_part_asked_83_52.index() == 1 ? false
-                : *std::get_if<0>(&snk_h_part_asked_83_52);
-                SNK_KEEP(snk_h_part_asked_83_52); SNK_DROP(snk_h_part_asked_83_52);
-        bool snk_h_part_compared_with_result_83_52 = snk_h_part_asked_result_83_52;
-        bool snk_h_part_compared_result_83_52 = snk_h_part_compared_with_result_83_52;
-        if (snk_h_part_compared_result_83_52) {
-            snk_h_comp_83_52 = true;
+        Optional<bool> part_asked_18 = part_compared_18->snk_h_eq_object(
+                py::box(Int(part_compared_with_18)));
+                SNK_KEEP(part_asked_18); SNK_DROP(part_compared_18); SNK_CHECK(83);
+        bool part_asked_result_18 = part_asked_18 == none ? false : *part_asked_18;
+                SNK_KEEP(part_asked_18); SNK_DROP(part_asked_18);
+        bool part_compared_with_result_18 = part_asked_result_18;
+        bool part_compared_result_18 = part_compared_with_result_18;
+        if (part_compared_result_18) {
+            comp_4 = true;
             break;
         }
     }
-            SNK_DROP(snk_h_taken83_52);
-    bool snk_u = !snk_h_comp_83_52;
-    snakehead::str snk_h_sought83_67 = "sub";  SNK_KEEP(snk_h_sought83_67);
-    snakehead::list<Num*> snk_h_taken83_67 = ::snk::eq_asked_more::nums;
-            SNK_KEEP(snk_h_taken83_67);
-    bool snk_h_comp_83_67 = false;
-    for (Num* snk_h_elt_83_67 : snk_h_taken83_67) {  SNK_KEEP(snk_h_elt_83_67); SNK_GC_POLL(83);
+            SNK_DROP(taken83_52);
+    bool snk_u = !comp_4;
+    str sought83_67 = "sub";  SNK_KEEP(sought83_67);
+    list<Num*> taken83_67 = eq_asked_more::nums;  SNK_KEEP(taken83_67);
+    bool comp_5 = false;
+    for (Num* elt_4 : taken83_67) {  SNK_KEEP(elt_4); SNK_GC_POLL(83);
         // L83: "sub" in nums)
-        Num* snk_h_part_compared_83_67 = snk_h_elt_83_67;  SNK_KEEP(snk_h_part_compared_83_67);
+        Num* part_compared_19 = elt_4;  SNK_KEEP(part_compared_19);
         // L83: "sub" in nums)
-        snakehead::str snk_h_part_compared_with_83_67 = snk_h_sought83_67;
-                SNK_KEEP(snk_h_part_compared_with_83_67);
+        str part_compared_with_19 = sought83_67;  SNK_KEEP(part_compared_with_19);
         // L83: "sub" in nums)
-        std::variant<bool, std::monostate> snk_h_part_asked_83_67 =
-                snk_h_part_compared_83_67->snk_h_eq_object(
-                snakehead::box(snk_h_part_compared_with_83_67));
-                SNK_KEEP(snk_h_part_asked_83_67, snk_h_part_compared_with_83_67);
-                SNK_DROP(snk_h_part_compared_83_67, snk_h_part_compared_with_83_67); SNK_CHECK(83);
-        bool snk_h_part_asked_result_83_67 = snk_h_part_asked_83_67.index() == 1 ? false
-                : *std::get_if<0>(&snk_h_part_asked_83_67);
-                SNK_KEEP(snk_h_part_asked_83_67); SNK_DROP(snk_h_part_asked_83_67);
-        bool snk_h_part_compared_with_result_83_67 = snk_h_part_asked_result_83_67;
-        bool snk_h_part_compared_result_83_67 = snk_h_part_compared_with_result_83_67;
-        if (snk_h_part_compared_result_83_67) {
-            snk_h_comp_83_67 = true;
+        Optional<bool> part_asked_19 = part_compared_19->snk_h_eq_object(
+                py::box(part_compared_with_19));
+                SNK_KEEP(part_asked_19, part_compared_with_19);
+                SNK_DROP(part_compared_19, part_compared_with_19); SNK_CHECK(83);
+        bool part_asked_result_19 = part_asked_19 == none ? false : *part_asked_19;
+                SNK_KEEP(part_asked_19); SNK_DROP(part_asked_19);
+        bool part_compared_with_result_19 = part_asked_result_19;
+        bool part_compared_result_19 = part_compared_with_result_19;
+        if (part_compared_result_19) {
+            comp_5 = true;
             break;
         }
     }
-            SNK_DROP(snk_h_sought83_67, snk_h_taken83_67);
-    snakehead::print(snk_h_comp_83_6, snk_h_comp_83_30, snk_h_comp_83_41, snk_u, snk_h_comp_83_67);
-            SNK_KEEP(snk_h_comp_83_6); SNK_DROP(snk_h_comp_83_6); SNK_GC();
+            SNK_DROP(sought83_67, taken83_67);
+    py::print(comp, comp_2, comp_3, snk_u, comp_5);  SNK_KEEP(comp); SNK_DROP(comp); SNK_GC();
     // L84: print(
     //          n == t,
     //          t == n,
@@ -921,163 +786,132 @@ void snk_h_top()
     //          Never() == n,
     //          Never() == 3,
     //      )
-    Num* snk_h_part_compared_85_4 = ::snk::eq_asked_more::n;  SNK_KEEP(snk_h_part_compared_85_4);
+    Num* part_compared_20 = eq_asked_more::n;  SNK_KEEP(part_compared_20);
     // L85: n == t,
-    Text* snk_h_part_compared_with_85_4 = ::snk::eq_asked_more::t;
-            SNK_KEEP(snk_h_part_compared_with_85_4);
+    Text* part_compared_with_20 = eq_asked_more::t;  SNK_KEEP(part_compared_with_20);
     // L85: n == t,
     // L85: n == t,
-    snakehead::Any tmp_1 = snakehead::box(snk_h_part_compared_with_85_4);
-            SNK_KEEP(tmp_1, snk_h_part_compared_with_85_4); SNK_CHECK_GC(85);
-    std::variant<bool, std::monostate> snk_h_part_asked_85_4 =
-            snk_h_part_compared_85_4->snk_h_eq_object(tmp_1);
-            SNK_KEEP(snk_h_part_asked_85_4); SNK_DROP(tmp_1); SNK_CHECK(85);
+    Any tmp_1 = py::box(part_compared_with_20);
+            SNK_KEEP(tmp_1, part_compared_with_20); SNK_CHECK_GC(85);
+    Optional<bool> part_asked_20 = part_compared_20->snk_h_eq_object(tmp_1);
+            SNK_KEEP(part_asked_20); SNK_DROP(tmp_1); SNK_CHECK(85);
     // L85: n == t,
     bool value_1;
-    if (snk_h_part_asked_85_4.index() == 1) {
+    if (part_asked_20 == none) {
         // L85: n == t,
-        snakehead::Any tmp_2 = snakehead::box(snk_h_part_compared_85_4);
-                SNK_KEEP(tmp_2, snk_h_part_compared_85_4); SNK_CHECK_GC(85);
-        std::variant<bool, std::monostate> snk_h_part_asked2_85_4 =
-                snk_h_part_compared_with_85_4->snk_h_eq_object(tmp_2);
-                SNK_KEEP(snk_h_part_asked2_85_4); SNK_DROP(tmp_2); SNK_CHECK(85);
-        bool snk_h_part_asked2_result_85_4 = snk_h_part_asked2_85_4.index() == 1 ? false
-                : *std::get_if<0>(&snk_h_part_asked2_85_4);
-                SNK_KEEP(snk_h_part_asked2_85_4); SNK_DROP(snk_h_part_asked2_85_4); SNK_GC();
-        value_1 = snk_h_part_asked2_result_85_4;
+        Any tmp_2 = py::box(part_compared_20);  SNK_KEEP(tmp_2, part_compared_20); SNK_CHECK_GC(85);
+        Optional<bool> part_asked2 = part_compared_with_20->snk_h_eq_object(tmp_2);
+                SNK_KEEP(part_asked2); SNK_DROP(tmp_2); SNK_CHECK(85);
+        bool part_asked2_result = part_asked2 == none ? false : *part_asked2;
+                SNK_KEEP(part_asked2); SNK_DROP(part_asked2); SNK_GC();
+        value_1 = part_asked2_result;
     } else {
-        value_1 = *std::get_if<0>(&snk_h_part_asked_85_4);
-                SNK_KEEP(snk_h_part_asked_85_4); SNK_GC();
+        value_1 = *part_asked_20;  SNK_KEEP(part_asked_20); SNK_GC();
     }
-            SNK_DROP(snk_h_part_asked_85_4, snk_h_part_compared_85_4);
-            SNK_DROP(snk_h_part_compared_with_85_4);
-    bool snk_h_part_asked_result_85_4 = value_1;
-    bool snk_h_part_compared_with_result_85_4 = snk_h_part_asked_result_85_4;
-    bool snk_h_part_compared_result_85_4 = snk_h_part_compared_with_result_85_4;
-    Text* snk_h_part_compared_86_4 = ::snk::eq_asked_more::t;  SNK_KEEP(snk_h_part_compared_86_4);
+            SNK_DROP(part_asked_20, part_compared_20, part_compared_with_20);
+    bool part_asked_result_20 = value_1;
+    bool part_compared_with_result_20 = part_asked_result_20;
+    bool part_compared_result_20 = part_compared_with_result_20;
+    Text* part_compared_21 = eq_asked_more::t;  SNK_KEEP(part_compared_21);
     // L86: t == n,
-    Num* snk_h_part_compared_with_86_4 = ::snk::eq_asked_more::n;
-            SNK_KEEP(snk_h_part_compared_with_86_4);
+    Num* part_compared_with_21 = eq_asked_more::n;  SNK_KEEP(part_compared_with_21);
     // L86: t == n,
     // L86: t == n,
-    snakehead::Any tmp_3 = snakehead::box(snk_h_part_compared_with_86_4);
-            SNK_KEEP(tmp_3, snk_h_part_compared_with_86_4); SNK_CHECK_GC(86);
-    std::variant<bool, std::monostate> snk_h_part_asked_86_4 =
-            snk_h_part_compared_86_4->snk_h_eq_object(tmp_3);
-            SNK_KEEP(snk_h_part_asked_86_4); SNK_DROP(tmp_3); SNK_CHECK(86);
+    Any tmp_3 = py::box(part_compared_with_21);
+            SNK_KEEP(tmp_3, part_compared_with_21); SNK_CHECK_GC(86);
+    Optional<bool> part_asked_21 = part_compared_21->snk_h_eq_object(tmp_3);
+            SNK_KEEP(part_asked_21); SNK_DROP(tmp_3); SNK_CHECK(86);
     // L86: t == n,
     bool value_2;
-    if (snk_h_part_asked_86_4.index() == 1) {
+    if (part_asked_21 == none) {
         // L86: t == n,
-        snakehead::Any tmp_4 = snakehead::box(snk_h_part_compared_86_4);
-                SNK_KEEP(tmp_4, snk_h_part_compared_86_4); SNK_CHECK_GC(86);
-        std::variant<bool, std::monostate> snk_h_part_asked2_86_4 =
-                snk_h_part_compared_with_86_4->snk_h_eq_object(tmp_4);
-                SNK_KEEP(snk_h_part_asked2_86_4); SNK_DROP(tmp_4); SNK_CHECK(86);
-        bool snk_h_part_asked2_result_86_4 = snk_h_part_asked2_86_4.index() == 1 ? false
-                : *std::get_if<0>(&snk_h_part_asked2_86_4);
-                SNK_KEEP(snk_h_part_asked2_86_4); SNK_DROP(snk_h_part_asked2_86_4); SNK_GC();
-        value_2 = snk_h_part_asked2_result_86_4;
+        Any tmp_4 = py::box(part_compared_21);  SNK_KEEP(tmp_4, part_compared_21); SNK_CHECK_GC(86);
+        Optional<bool> part_asked2_2 = part_compared_with_21->snk_h_eq_object(tmp_4);
+                SNK_KEEP(part_asked2_2); SNK_DROP(tmp_4); SNK_CHECK(86);
+        bool part_asked2_result_2 = part_asked2_2 == none ? false : *part_asked2_2;
+                SNK_KEEP(part_asked2_2); SNK_DROP(part_asked2_2); SNK_GC();
+        value_2 = part_asked2_result_2;
     } else {
-        value_2 = *std::get_if<0>(&snk_h_part_asked_86_4);
-                SNK_KEEP(snk_h_part_asked_86_4); SNK_GC();
+        value_2 = *part_asked_21;  SNK_KEEP(part_asked_21); SNK_GC();
     }
-            SNK_DROP(snk_h_part_asked_86_4, snk_h_part_compared_86_4);
-            SNK_DROP(snk_h_part_compared_with_86_4);
-    bool snk_h_part_asked_result_86_4 = value_2;
-    bool snk_h_part_compared_with_result_86_4 = snk_h_part_asked_result_86_4;
-    bool snk_h_part_compared_result_86_4 = snk_h_part_compared_with_result_86_4;
-    Text* snk_h_part_compared_87_4 = ::snk::eq_asked_more::t;  SNK_KEEP(snk_h_part_compared_87_4);
+            SNK_DROP(part_asked_21, part_compared_21, part_compared_with_21);
+    bool part_asked_result_21 = value_2;
+    bool part_compared_with_result_21 = part_asked_result_21;
+    bool part_compared_result_21 = part_compared_with_result_21;
+    Text* part_compared_22 = eq_asked_more::t;  SNK_KEEP(part_compared_22);
     // L87: t == "3",
-    snakehead::str snk_h_part_compared_with_87_4 = "3";  SNK_KEEP(snk_h_part_compared_with_87_4);
+    str part_compared_with_22 = "3";  SNK_KEEP(part_compared_with_22);
     // L87: t == "3",
-    std::variant<bool, std::monostate> snk_h_part_asked_87_4 =
-            snk_h_part_compared_87_4->snk_h_eq_object(
-            snakehead::box(snk_h_part_compared_with_87_4));
-            SNK_KEEP(snk_h_part_asked_87_4, snk_h_part_compared_with_87_4);
-            SNK_DROP(snk_h_part_compared_87_4, snk_h_part_compared_with_87_4); SNK_CHECK_GC(87);
-    bool snk_h_part_asked_result_87_4 = snk_h_part_asked_87_4.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_87_4);
-            SNK_KEEP(snk_h_part_asked_87_4); SNK_DROP(snk_h_part_asked_87_4); SNK_GC();
-    bool snk_h_part_compared_with_result_87_4 = snk_h_part_asked_result_87_4;
-    bool snk_h_part_compared_result_87_4 = snk_h_part_compared_with_result_87_4;
-    snakehead::str snk_h_part_compared_88_4 = "3";  SNK_KEEP(snk_h_part_compared_88_4);
+    Optional<bool> part_asked_22 = part_compared_22->snk_h_eq_object(
+            py::box(part_compared_with_22));
+            SNK_KEEP(part_asked_22, part_compared_with_22);
+            SNK_DROP(part_compared_22, part_compared_with_22); SNK_CHECK_GC(87);
+    bool part_asked_result_22 = part_asked_22 == none ? false : *part_asked_22;
+            SNK_KEEP(part_asked_22); SNK_DROP(part_asked_22); SNK_GC();
+    bool part_compared_with_result_22 = part_asked_result_22;
+    bool part_compared_result_22 = part_compared_with_result_22;
+    str part_compared_23 = "3";  SNK_KEEP(part_compared_23);
     // L88: "3" == t,
-    Text* snk_h_part_compared_with_88_4 = ::snk::eq_asked_more::t;
-            SNK_KEEP(snk_h_part_compared_with_88_4);
+    Text* part_compared_with_23 = eq_asked_more::t;  SNK_KEEP(part_compared_with_23);
     // L88: "3" == t,
-    std::variant<bool, std::monostate> snk_h_part_asked_88_4 =
-            snk_h_part_compared_with_88_4->snk_h_eq_object(
-            snakehead::box(snk_h_part_compared_88_4));
-            SNK_KEEP(snk_h_part_asked_88_4, snk_h_part_compared_88_4);
-            SNK_DROP(snk_h_part_compared_88_4, snk_h_part_compared_with_88_4); SNK_CHECK_GC(88);
-    bool snk_h_part_asked_result_88_4 = snk_h_part_asked_88_4.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_88_4);
-            SNK_KEEP(snk_h_part_asked_88_4); SNK_DROP(snk_h_part_asked_88_4); SNK_GC();
-    bool snk_h_part_compared_with_result_88_4 = snk_h_part_asked_result_88_4;
-    bool snk_h_part_compared_result_88_4 = snk_h_part_compared_with_result_88_4;
-    Text* snk_h_part_compared_89_4 = ::snk::eq_asked_more::t;  SNK_KEEP(snk_h_part_compared_89_4);
+    Optional<bool> part_asked_23 = part_compared_with_23->snk_h_eq_object(
+            py::box(part_compared_23));
+            SNK_KEEP(part_asked_23, part_compared_23);
+            SNK_DROP(part_compared_23, part_compared_with_23); SNK_CHECK_GC(88);
+    bool part_asked_result_23 = part_asked_23 == none ? false : *part_asked_23;
+            SNK_KEEP(part_asked_23); SNK_DROP(part_asked_23); SNK_GC();
+    bool part_compared_with_result_23 = part_asked_result_23;
+    bool part_compared_result_23 = part_compared_with_result_23;
+    Text* part_compared_24 = eq_asked_more::t;  SNK_KEEP(part_compared_24);
     // L89: t != 5,
-    std::int64_t snk_h_part_compared_with_89_4 = 5;
+    std::int64_t part_compared_with_24 = 5;
     // L89: t != 5,
-    std::variant<bool, std::monostate> snk_h_part_asked_89_4 =
-            snk_h_part_compared_89_4->snk_h_eq_object(
-            snakehead::box(snakehead::Int(snk_h_part_compared_with_89_4)));
-            SNK_KEEP(snk_h_part_asked_89_4); SNK_DROP(snk_h_part_compared_89_4); SNK_CHECK_GC(89);
-    bool snk_h_part_asked_result_89_4 = snk_h_part_asked_89_4.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_89_4);
-            SNK_KEEP(snk_h_part_asked_89_4); SNK_DROP(snk_h_part_asked_89_4); SNK_GC();
-    bool snk_h_part_compared_with_result_89_4 = !snk_h_part_asked_result_89_4;
-    bool snk_h_part_compared_result_89_4 = snk_h_part_compared_with_result_89_4;
-    bool eq_3 = ::snk::eq_asked_more::t->eq_(snakehead::init(text_obj.make(), "3"));
-            SNK_CHECK_GC(84);
-    Num* snk_h_part_compared_91_4 = ::snk::eq_asked_more::n;  SNK_KEEP(snk_h_part_compared_91_4);
+    Optional<bool> part_asked_24 = part_compared_24->snk_h_eq_object(
+            py::box(Int(part_compared_with_24)));
+            SNK_KEEP(part_asked_24); SNK_DROP(part_compared_24); SNK_CHECK_GC(89);
+    bool part_asked_result_24 = part_asked_24 == none ? false : *part_asked_24;
+            SNK_KEEP(part_asked_24); SNK_DROP(part_asked_24); SNK_GC();
+    bool part_compared_with_result_24 = !part_asked_result_24;
+    bool part_compared_result_24 = part_compared_with_result_24;
+    bool eq_3 = eq_asked_more::t->eq_(py::init(text_obj.make(), "3"));  SNK_CHECK_GC(84);
+    Num* part_compared_25 = eq_asked_more::n;  SNK_KEEP(part_compared_25);
     // L91: n == Never(),
-    Never* snk_h_part_compared_with_91_4 = snakehead::make<Never>();
-            SNK_KEEP(snk_h_part_compared_with_91_4);
+    Never* part_compared_with_25 = py::make<Never>();  SNK_KEEP(part_compared_with_25);
     // L91: n == Never(),
-    std::variant<bool, std::monostate> snk_h_part_asked_91_4 =
-            snk_h_part_compared_91_4->snk_h_eq_object(
-            snakehead::box(snk_h_part_compared_with_91_4));
-            SNK_KEEP(snk_h_part_asked_91_4, snk_h_part_compared_with_91_4);
-            SNK_DROP(snk_h_part_compared_91_4, snk_h_part_compared_with_91_4); SNK_CHECK_GC(91);
-    bool snk_h_part_asked_result_91_4 = snk_h_part_asked_91_4.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_91_4);
-            SNK_KEEP(snk_h_part_asked_91_4); SNK_DROP(snk_h_part_asked_91_4); SNK_GC();
-    bool snk_h_part_compared_with_result_91_4 = snk_h_part_asked_result_91_4;
-    bool snk_h_part_compared_result_91_4 = snk_h_part_compared_with_result_91_4;
-    Never* snk_h_part_compared_92_4 = never_obj.make();  SNK_GC();
+    Optional<bool> part_asked_25 = part_compared_25->snk_h_eq_object(
+            py::box(part_compared_with_25));
+            SNK_KEEP(part_asked_25, part_compared_with_25);
+            SNK_DROP(part_compared_25, part_compared_with_25); SNK_CHECK_GC(91);
+    bool part_asked_result_25 = part_asked_25 == none ? false : *part_asked_25;
+            SNK_KEEP(part_asked_25); SNK_DROP(part_asked_25); SNK_GC();
+    bool part_compared_with_result_25 = part_asked_result_25;
+    bool part_compared_result_25 = part_compared_with_result_25;
+    Never* part_compared_26 = never_obj.make();  SNK_GC();
     // L92: Never() == n,
-    Num* snk_h_part_compared_with_92_4 = ::snk::eq_asked_more::n;
-    bool snk_h_part_compared_with_result_92_4 = false;
-    bool snk_h_part_compared_result_92_4 = snk_h_part_compared_with_result_92_4;
-    Never* snk_h_part_compared_0_93_4 = never_obj_1.make();  SNK_GC();
-    std::int64_t snk_h_part_compared_1_93_4 = 3;
-    bool snk_h_part_compared_2_93_4 = false;
-    snakehead::print(snk_h_part_compared_result_85_4, snk_h_part_compared_result_86_4,
-            snk_h_part_compared_result_87_4, snk_h_part_compared_result_88_4,
-            snk_h_part_compared_result_89_4, eq_3, snk_h_part_compared_result_91_4,
-            snk_h_part_compared_result_92_4, snk_h_part_compared_2_93_4);  SNK_GC();
+    Num* part_compared_with_26 = eq_asked_more::n;
+    bool part_compared_with_result_26 = false;
+    bool part_compared_result_26 = part_compared_with_result_26;
+    Never* part_compared_0 = never_obj_1.make();  SNK_GC();
+    std::int64_t part_compared_1 = 3;
+    bool part_compared_2_2 = false;
+    py::print(part_compared_result_20, part_compared_result_21, part_compared_result_22,
+            part_compared_result_23, part_compared_result_24, eq_3, part_compared_result_25,
+            part_compared_result_26, part_compared_2_2);  SNK_GC();
     // L95: print(either(n, 3), either(3, n), either(3, 3), either(n, Num(3)), either(4, n))
-    bool either_1 = ::snk::eq_asked_more::either(
-            std::variant<Num*, snakehead::Int>{std::in_place_index<0>, ::snk::eq_asked_more::n},
-            std::variant<Num*, snakehead::Int>{std::in_place_index<1>, 3});  SNK_CHECK(95);
-    bool either_2 = ::snk::eq_asked_more::either(
-            std::variant<Num*, snakehead::Int>{std::in_place_index<1>, 3},
-            std::variant<Num*, snakehead::Int>{std::in_place_index<0>, ::snk::eq_asked_more::n});
+    bool either_1 = eq_asked_more::either(
+            std::variant<Num*, Int>{std::in_place_index<0>, eq_asked_more::n},
+            std::variant<Num*, Int>{std::in_place_index<1>, 3});  SNK_CHECK(95);
+    bool either_2 = eq_asked_more::either(std::variant<Num*, Int>{std::in_place_index<1>, 3},
+            std::variant<Num*, Int>{std::in_place_index<0>, eq_asked_more::n});  SNK_CHECK(95);
+    bool either_3 = eq_asked_more::either(std::variant<Num*, Int>{std::in_place_index<1>, 3},
+            std::variant<Num*, Int>{std::in_place_index<1>, 3});  SNK_CHECK(95);
+    bool either_4 = eq_asked_more::either(
+            std::variant<Num*, Int>{std::in_place_index<0>, eq_asked_more::n},
+            std::variant<Num*, Int>{std::in_place_index<0>, py::init(py::make<Num>(), 3)});
             SNK_CHECK(95);
-    bool either_3 = ::snk::eq_asked_more::either(
-            std::variant<Num*, snakehead::Int>{std::in_place_index<1>, 3},
-            std::variant<Num*, snakehead::Int>{std::in_place_index<1>, 3});  SNK_CHECK(95);
-    bool either_4 = ::snk::eq_asked_more::either(
-            std::variant<Num*, snakehead::Int>{std::in_place_index<0>, ::snk::eq_asked_more::n},
-            std::variant<Num*, snakehead::Int>{std::in_place_index<0>,
-            snakehead::init(snakehead::make<Num>(), 3)});  SNK_CHECK(95);
-    bool either_5 = ::snk::eq_asked_more::either(
-            std::variant<Num*, snakehead::Int>{std::in_place_index<1>, 4},
-            std::variant<Num*, snakehead::Int>{std::in_place_index<0>, ::snk::eq_asked_more::n});
-            SNK_CHECK(95);
-    snakehead::print(either_1, either_2, either_3, either_4, either_5);  SNK_GC();
+    bool either_5 = eq_asked_more::either(std::variant<Num*, Int>{std::in_place_index<1>, 4},
+            std::variant<Num*, Int>{std::in_place_index<0>, eq_asked_more::n});  SNK_CHECK(95);
+    py::print(either_1, either_2, either_3, either_4, either_5);  SNK_GC();
     // L96: print(
     //          maybe(n, 3),
     //          maybe(None, None),
@@ -1086,141 +920,122 @@ void snk_h_top()
     //          maybe(None, 3),
     //          maybe(n, None),
     //      )
-    bool maybe_1 = ::snk::eq_asked_more::maybe(
-            std::variant<Num*, snakehead::str, std::monostate>{std::in_place_index<0>,
-            ::snk::eq_asked_more::n},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
-            SNK_CHECK(97);
-    bool maybe_2 = ::snk::eq_asked_more::maybe(
-            std::variant<Num*, snakehead::str, std::monostate>{std::in_place_index<2>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(98);
-    bool maybe_3 = ::snk::eq_asked_more::maybe(
-            std::variant<Num*, snakehead::str, std::monostate>{std::in_place_index<1>, "a"},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(99);
-    bool maybe_4 = ::snk::eq_asked_more::maybe(
-            std::variant<Num*, snakehead::str, std::monostate>{std::in_place_index<1>, "a"},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
-            SNK_CHECK(100);
-    bool maybe_5 = ::snk::eq_asked_more::maybe(
-            std::variant<Num*, snakehead::str, std::monostate>{std::in_place_index<2>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
-            SNK_CHECK(101);
-    bool maybe_6 = ::snk::eq_asked_more::maybe(
-            std::variant<Num*, snakehead::str, std::monostate>{std::in_place_index<0>,
-            ::snk::eq_asked_more::n},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(102);
-    snakehead::print(
-            snakehead::line_arg(maybe_1),
-            snakehead::line_arg(maybe_2),
-            snakehead::line_arg(maybe_3),
-            snakehead::line_arg(maybe_4),
-            snakehead::line_arg(maybe_5),
-            snakehead::line_arg(maybe_6));  SNK_GC();
+    bool maybe_1 = eq_asked_more::maybe(
+            std::variant<Num*, str, std::monostate>{std::in_place_index<0>, eq_asked_more::n},
+            Optional<Int>{py::some, 3});  SNK_CHECK(97);
+    bool maybe_2 = eq_asked_more::maybe(
+            std::variant<Num*, str, std::monostate>{std::in_place_index<2>},
+            Optional<Int>{py::nothing});  SNK_CHECK(98);
+    bool maybe_3 = eq_asked_more::maybe(
+            std::variant<Num*, str, std::monostate>{std::in_place_index<1>, "a"},
+            Optional<Int>{py::nothing});  SNK_CHECK(99);
+    bool maybe_4 = eq_asked_more::maybe(
+            std::variant<Num*, str, std::monostate>{std::in_place_index<1>, "a"},
+            Optional<Int>{py::some, 3});  SNK_CHECK(100);
+    bool maybe_5 = eq_asked_more::maybe(
+            std::variant<Num*, str, std::monostate>{std::in_place_index<2>},
+            Optional<Int>{py::some, 3});  SNK_CHECK(101);
+    bool maybe_6 = eq_asked_more::maybe(
+            std::variant<Num*, str, std::monostate>{std::in_place_index<0>, eq_asked_more::n},
+            Optional<Int>{py::nothing});  SNK_CHECK(102);
+    py::print(
+            py::line_arg(maybe_1),
+            py::line_arg(maybe_2),
+            py::line_arg(maybe_3),
+            py::line_arg(maybe_4),
+            py::line_arg(maybe_5),
+            py::line_arg(maybe_6));  SNK_GC();
     SNK_TRY {
         // L105: print(Raises() == 1)
-        Raises* snk_h_part_compared_105_10 = raises_obj.make();
-                SNK_KEEP(snk_h_part_compared_105_10); SNK_GC();
+        Raises* part_compared_27 = raises_obj.make();  SNK_KEEP(part_compared_27); SNK_GC();
         // L105: Raises() == 1)
-        std::int64_t snk_h_part_compared_with_105_10 = 1;
+        std::int64_t part_compared_with_27 = 1;
         // L105: Raises() == 1)
-        std::variant<bool, std::monostate> snk_h_part_asked_105_10 =
-                snk_h_part_compared_105_10->snk_h_eq_object(
-                snakehead::box(snakehead::Int(snk_h_part_compared_with_105_10)));
-                SNK_KEEP(snk_h_part_asked_105_10); SNK_DROP(snk_h_part_compared_105_10);
-                SNK_CHECK_GC(105);
-        bool snk_h_part_asked_result_105_10 = snk_h_part_asked_105_10.index() == 1 ? false
-                : *std::get_if<0>(&snk_h_part_asked_105_10);
-                SNK_KEEP(snk_h_part_asked_105_10); SNK_DROP(snk_h_part_asked_105_10); SNK_GC();
-        bool snk_h_part_compared_with_result_105_10 = snk_h_part_asked_result_105_10;
-        bool snk_h_part_compared_result_105_10 = snk_h_part_compared_with_result_105_10;
-        snakehead::print(snk_h_part_compared_result_105_10);  SNK_GC();
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        Optional<bool> part_asked_26 = part_compared_27->snk_h_eq_object(
+                py::box(Int(part_compared_with_27)));
+                SNK_KEEP(part_asked_26); SNK_DROP(part_compared_27); SNK_CHECK_GC(105);
+        bool part_asked_result_26 = part_asked_26 == none ? false : *part_asked_26;
+                SNK_KEEP(part_asked_26); SNK_DROP(part_asked_26); SNK_GC();
+        bool part_compared_with_result_27 = part_asked_result_26;
+        bool part_compared_result_27 = part_compared_with_result_27;
+        py::print(part_compared_result_27);  SNK_GC();
+    } SNK_EXCEPT(ValueError, e) {
         // L107: print(e)
-        snakehead::str tmp_5 = snakehead::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(107);
-        snakehead::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(107);
+        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(107);
+        py::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(107);
     } SNK_END_TRY
     // L108: print(Raises() == "x")
-    Raises* snk_h_part_compared_0_108_6 = raises_obj_1.make();  SNK_GC();
-    snakehead::str snk_h_part_compared_1_108_6 = "x";
-    bool snk_h_part_compared_2_108_6 = false;
-    snakehead::print(snk_h_part_compared_2_108_6);  SNK_GC();
+    Raises* part_compared_0_2 = raises_obj_1.make();  SNK_GC();
+    str part_compared_1_2 = "x";
+    bool part_compared_2_3 = false;
+    py::print(part_compared_2_3);  SNK_GC();
 
-    ::snk::eq_asked_more::c = snakehead::stored_global<Counts*>(
-            snakehead::init(snakehead::make<Counts>()));
+    eq_asked_more::c = py::stored_global<Counts*>(py::init(py::make<Counts>()));
     // L136: print(c == Plain(), Plain() != c, c.asked)
-    Counts* snk_h_part_compared_136_6 = ::snk::eq_asked_more::c;
-            SNK_KEEP(snk_h_part_compared_136_6);
+    Counts* part_compared_28 = eq_asked_more::c;  SNK_KEEP(part_compared_28);
     // L136: c == Plain(), Plain() != c, c.asked)
-    Plain* snk_h_part_compared_with_136_6 = plain_obj.make();
-            SNK_KEEP(snk_h_part_compared_with_136_6); SNK_GC();
+    Plain* part_compared_with_28 = plain_obj.make();  SNK_KEEP(part_compared_with_28); SNK_GC();
     // L136: c == Plain(), Plain() != c, c.asked)
-    std::variant<bool, std::monostate> snk_h_part_asked_136_6 =
-            snk_h_part_compared_136_6->snk_h_eq_object(
-            snakehead::box(snk_h_part_compared_with_136_6));
-            SNK_KEEP(snk_h_part_asked_136_6, snk_h_part_compared_with_136_6);
-            SNK_DROP(snk_h_part_compared_136_6, snk_h_part_compared_with_136_6); SNK_CHECK_GC(136);
-    bool snk_h_part_asked_result_136_6 = snk_h_part_asked_136_6.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_136_6);
-            SNK_KEEP(snk_h_part_asked_136_6); SNK_DROP(snk_h_part_asked_136_6); SNK_GC();
-    bool snk_h_part_compared_with_result_136_6 = snk_h_part_asked_result_136_6;
-    bool snk_h_part_compared_result_136_6 = snk_h_part_compared_with_result_136_6;
-    Plain* snk_h_part_compared_136_20 = plain_obj_1.make();
-            SNK_KEEP(snk_h_part_compared_136_20); SNK_GC();
+    Optional<bool> part_asked_27 = part_compared_28->snk_h_eq_object(
+            py::box(part_compared_with_28));
+            SNK_KEEP(part_asked_27, part_compared_with_28);
+            SNK_DROP(part_compared_28, part_compared_with_28); SNK_CHECK_GC(136);
+    bool part_asked_result_27 = part_asked_27 == none ? false : *part_asked_27;
+            SNK_KEEP(part_asked_27); SNK_DROP(part_asked_27); SNK_GC();
+    bool part_compared_with_result_28 = part_asked_result_27;
+    bool part_compared_result_28 = part_compared_with_result_28;
+    Plain* part_compared_29 = plain_obj_1.make();  SNK_KEEP(part_compared_29); SNK_GC();
     // L136: Plain() != c, c.asked)
-    Counts* snk_h_part_compared_with_136_20 = ::snk::eq_asked_more::c;
-            SNK_KEEP(snk_h_part_compared_with_136_20);
+    Counts* part_compared_with_29 = eq_asked_more::c;  SNK_KEEP(part_compared_with_29);
     // L136: Plain() != c, c.asked)
-    std::variant<bool, std::monostate> snk_h_part_asked_136_20 =
-            snk_h_part_compared_with_136_20->snk_h_eq_object(
-            snakehead::box(snk_h_part_compared_136_20));
-            SNK_KEEP(snk_h_part_asked_136_20, snk_h_part_compared_136_20);
-            SNK_DROP(snk_h_part_compared_136_20, snk_h_part_compared_with_136_20);
+    Optional<bool> part_asked_28 = part_compared_with_29->snk_h_eq_object(
+            py::box(part_compared_29));
+            SNK_KEEP(part_asked_28, part_compared_29);
+            SNK_DROP(part_compared_29, part_compared_with_29); SNK_CHECK_GC(136);
+    bool part_asked_result_28 = part_asked_28 == none ? false : *part_asked_28;
+            SNK_KEEP(part_asked_28); SNK_DROP(part_asked_28); SNK_GC();
+    bool part_compared_with_result_29 = !part_asked_result_28;
+    bool part_compared_result_29 = part_compared_with_result_29;
+    py::print(part_compared_result_28, part_compared_result_29, eq_asked_more::c->asked);
             SNK_CHECK_GC(136);
-    bool snk_h_part_asked_result_136_20 = snk_h_part_asked_136_20.index() == 1 ? false
-            : *std::get_if<0>(&snk_h_part_asked_136_20);
-            SNK_KEEP(snk_h_part_asked_136_20); SNK_DROP(snk_h_part_asked_136_20); SNK_GC();
-    bool snk_h_part_compared_with_result_136_20 = !snk_h_part_asked_result_136_20;
-    bool snk_h_part_compared_result_136_20 = snk_h_part_compared_with_result_136_20;
-    snakehead::print(snk_h_part_compared_result_136_6, snk_h_part_compared_result_136_20,
-            ::snk::eq_asked_more::c->asked);  SNK_CHECK_GC(136);
-    ::snk::eq_asked_more::p = snakehead::stored_global<Plain*>(snakehead::make<Plain>());
+    eq_asked_more::p = py::stored_global<Plain*>(py::make<Plain>());
     // L138: print(same(Always(), p), same(p, Always()), same(p, p), same(p, Plain()))
-    bool same_1 = ::snk::eq_asked_more::same(
+    bool same_1 = eq_asked_more::same(
             std::variant<Always*, Plain*>{std::in_place_index<0>, always_obj.make()},
-            std::variant<Always*, Plain*>{std::in_place_index<1>, ::snk::eq_asked_more::p});
+            std::variant<Always*, Plain*>{std::in_place_index<1>, eq_asked_more::p});
             SNK_CHECK_GC(138);
-    bool same_2 = ::snk::eq_asked_more::same(
-            std::variant<Always*, Plain*>{std::in_place_index<1>, ::snk::eq_asked_more::p},
+    bool same_2 = eq_asked_more::same(
+            std::variant<Always*, Plain*>{std::in_place_index<1>, eq_asked_more::p},
             std::variant<Always*, Plain*>{std::in_place_index<0>, always_obj_1.make()});
             SNK_CHECK_GC(138);
-    bool same_3 = ::snk::eq_asked_more::same(
-            std::variant<Always*, Plain*>{std::in_place_index<1>, ::snk::eq_asked_more::p},
-            std::variant<Always*, Plain*>{std::in_place_index<1>, ::snk::eq_asked_more::p});
+    bool same_3 = eq_asked_more::same(
+            std::variant<Always*, Plain*>{std::in_place_index<1>, eq_asked_more::p},
+            std::variant<Always*, Plain*>{std::in_place_index<1>, eq_asked_more::p});
             SNK_CHECK(138);
-    bool same_4 = ::snk::eq_asked_more::same(
-            std::variant<Always*, Plain*>{std::in_place_index<1>, ::snk::eq_asked_more::p},
+    bool same_4 = eq_asked_more::same(
+            std::variant<Always*, Plain*>{std::in_place_index<1>, eq_asked_more::p},
             std::variant<Always*, Plain*>{std::in_place_index<1>, plain_obj_2.make()});
             SNK_CHECK_GC(138);
-    snakehead::print(same_1, same_2, same_3, same_4);  SNK_GC();
+    py::print(same_1, same_2, same_3, same_4);  SNK_GC();
 }
 
 // The module's initialisation (eq_asked_more.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -1229,84 +1044,76 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::eq_asked_more::snk_h_init();  SNK_CHECK(77);
+    eq_asked_more::snk_h_init();  SNK_CHECK(77);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Num::trace_fields(snakehead::Tracer& t) const
+void Num::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Num, "Num", "__main__");
 
-void Sub::trace_fields(snakehead::Tracer& t) const
+void Sub::trace_fields(py::Tracer& t) const
 {
     Num::trace_fields(t);
 }
 
-const snakehead::GcType Sub::gc_type{sizeof(Sub), &snakehead::trace_object<Sub>,
-        Num::gc_type.finalize, false, 0, &Sub::descriptor};
-const snakehead::Descriptor Sub::descriptor{"Sub", &Num::descriptor, &Sub::gc_type, "__main__",
-        snakehead::type_id("__main__", "Sub"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Sub>, 1, snakehead::ancestors<Num>};
+const py::GcType Sub::gc_type{sizeof(Sub), &py::trace_object<Sub>, Num::gc_type.finalize, false, 0,
+        &Sub::descriptor};
+const py::Descriptor Sub::descriptor{"Sub", &Num::descriptor, &Sub::gc_type, "__main__",
+        py::type_id("__main__", "Sub"), py::Kind::Class, 0, py::object_offset_of<Sub>, 1,
+        py::ancestors<Num>};
 
-void Below::trace_fields(snakehead::Tracer& t) const
+void Below::trace_fields(py::Tracer& t) const
 {
     Num::trace_fields(t);
 }
 
-const snakehead::GcType Below::gc_type{sizeof(Below), &snakehead::trace_object<Below>,
-        Num::gc_type.finalize, false, 0, &Below::descriptor};
-const snakehead::Descriptor Below::descriptor{"Below", &Num::descriptor, &Below::gc_type,
-        "__main__", snakehead::type_id("__main__", "Below"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Below>, 1, snakehead::ancestors<Num>};
+const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Num::gc_type.finalize,
+        false, 0, &Below::descriptor};
+const py::Descriptor Below::descriptor{"Below", &Num::descriptor, &Below::gc_type, "__main__",
+        py::type_id("__main__", "Below"), py::Kind::Class, 0, py::object_offset_of<Below>, 1,
+        py::ancestors<Num>};
 
-void Text::trace_fields(snakehead::Tracer& t) const
+void Text::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->s);
+    py::trace(t, this->s);
 }
 
 SNK_CLASS_TABLES(Text, "Text", "__main__");
 
-void Never::trace_fields(snakehead::Tracer&) const {}
+void Never::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Never::gc_type{sizeof(Never), nullptr, nullptr, false, 0,
-        &Never::descriptor};
-const snakehead::Descriptor Never::descriptor{"Never", nullptr, &Never::gc_type, "__main__",
-        snakehead::type_id("__main__", "Never"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Never>};
+const py::GcType Never::gc_type{sizeof(Never), nullptr, nullptr, false, 0, &Never::descriptor};
+const py::Descriptor Never::descriptor{"Never", nullptr, &Never::gc_type, "__main__",
+        py::type_id("__main__", "Never"), py::Kind::Class, 0, py::object_offset_of<Never>};
 
-void Raises::trace_fields(snakehead::Tracer&) const {}
+void Raises::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Raises::gc_type{sizeof(Raises), nullptr, nullptr, false, 0,
-        &Raises::descriptor};
-const snakehead::Descriptor Raises::descriptor{"Raises", nullptr, &Raises::gc_type, "__main__",
-        snakehead::type_id("__main__", "Raises"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Raises>};
+const py::GcType Raises::gc_type{sizeof(Raises), nullptr, nullptr, false, 0, &Raises::descriptor};
+const py::Descriptor Raises::descriptor{"Raises", nullptr, &Raises::gc_type, "__main__",
+        py::type_id("__main__", "Raises"), py::Kind::Class, 0, py::object_offset_of<Raises>};
 
-void Counts::trace_fields(snakehead::Tracer& t) const
+void Counts::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->asked);
+    py::trace(t, this->asked);
 }
 
 SNK_CLASS_TABLES(Counts, "Counts", "__main__");
 
-void Plain::trace_fields(snakehead::Tracer&) const {}
+void Plain::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0,
-        &Plain::descriptor};
-const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
-        snakehead::type_id("__main__", "Plain"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Plain>};
+const py::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0, &Plain::descriptor};
+const py::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
+        py::type_id("__main__", "Plain"), py::Kind::Class, 0, py::object_offset_of<Plain>};
 
-void Always::trace_fields(snakehead::Tracer&) const {}
+void Always::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Always::gc_type{sizeof(Always), nullptr, nullptr, false, 0,
-        &Always::descriptor};
-const snakehead::Descriptor Always::descriptor{"Always", nullptr, &Always::gc_type, "__main__",
-        snakehead::type_id("__main__", "Always"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Always>};
+const py::GcType Always::gc_type{sizeof(Always), nullptr, nullptr, false, 0, &Always::descriptor};
+const py::Descriptor Always::descriptor{"Always", nullptr, &Always::gc_type, "__main__",
+        py::type_id("__main__", "Always"), py::Kind::Class, 0, py::object_offset_of<Always>};
 
 }  // namespace snk::eq_asked_more

@@ -14,38 +14,39 @@ export module values_not_read;
 
 import snakehead;
 
+namespace snk::values_not_read {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::values_not_read
+
 export namespace snk::values_not_read {
 
-inline constexpr const char* snk_file_ = "values_not_read.py";
-
 // L3: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
-    snakehead::member<P> o{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
+    py::member<P> o{};
 
     // L4: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(snakehead::Int v);
+    SNK_SMALL void init_(Int v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L9: def g(n: int) -> int:
-SNK_SMALL snakehead::Int g(snakehead::Int n);
+SNK_SMALL Int g(Int n);
 
 // L13: def f(a: int, b: int, t: tuple[int, str], p: P, xs: list[int], q: int | str, fl: float, d:
 //         dict[str, P], ys: list[tuple[int, P]]) -> None:
-void f(snakehead::Int a, snakehead::Int b, std::pair<snakehead::Int, snakehead::str> t, P* p,
-        snakehead::list<snakehead::Int> xs, std::variant<snakehead::Int, snakehead::str> q,
-        double fl, snakehead::dict<snakehead::str, P*> d,
-        snakehead::list<std::pair<snakehead::Int, P*>> ys);
+void f(Int a, Int b, std::pair<Int, str> t, P* p, list<Int> xs, std::variant<Int, str> q, double fl,
+        dict<str, P*> d, list<std::pair<Int, P*>> ys);
 
 // L69: def failing(k: int, z: int, s: str, xs: list[int], d: dict[str, int], ys: list[tuple[int,
 //         str]]) -> None:
-void failing(snakehead::Int k, snakehead::Int z, snakehead::str s,
-        snakehead::list<snakehead::Int> xs, snakehead::dict<snakehead::str, snakehead::Int> d,
-        snakehead::list<std::pair<snakehead::Int, snakehead::str>> ys);
+void failing(Int k, Int z, str s, list<Int> xs, dict<str, Int> d, list<std::pair<Int, str>> ys);
 
 // L86: def main() -> None:
 void main();

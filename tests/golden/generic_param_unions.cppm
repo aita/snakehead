@@ -14,15 +14,22 @@ export module generic_param_unions;
 
 import snakehead;
 
+namespace snk::generic_param_unions {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::bytes, py::none, py::str;
+
+}  // namespace snk::generic_param_unions
+
 export namespace snk::generic_param_unions {
 
 inline constexpr const char* snk_file_ = "generic_param_unions.py";
 
 // L5: class Pattern[S: (str, bytes)]:
 template <class S>
-struct Pattern : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Pattern : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     S text{};
 
     // L6: def __init__(self, text: S) -> None:
@@ -30,31 +37,29 @@ struct Pattern : snakehead::Object {
 
     bool same(std::variant<Pattern<S>*, S> other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L6: def __init__(self, text: S) -> None:
 template <class S> void Pattern<S>::init_(S text)
 {
-    this->text = snakehead::stored<S>(this, text);
+    this->text = py::stored<S>(this, text);
 }
 
-template <class S> void Pattern<S>::trace_fields(snakehead::Tracer& t) const
+template <class S> void Pattern<S>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->text);
+    py::trace(t, this->text);
 }
 
-template <class S> const snakehead::GcType Pattern<S>::gc_type{sizeof(Pattern<S>),
-        &snakehead::trace_object<Pattern<S>>, nullptr, false, 0, &Pattern<S>::descriptor};
-template <class S> const snakehead::Descriptor Pattern<S>::descriptor{"Pattern", nullptr,
-        &Pattern<S>::gc_type, "__main__", snakehead::type_id("__main__", "Pattern"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Pattern<S>>};
+template <class S> const py::GcType Pattern<S>::gc_type{sizeof(Pattern<S>),
+        &py::trace_object<Pattern<S>>, nullptr, false, 0, &Pattern<S>::descriptor};
+template <class S> const py::Descriptor Pattern<S>::descriptor{"Pattern", nullptr,
+        &Pattern<S>::gc_type, "__main__", py::type_id("__main__", "Pattern"), py::Kind::Class, 0,
+        py::object_offset_of<Pattern<S>>};
 // L9: def same(self, other: "S | Pattern[S]") -> bool:
-template <> bool Pattern<snakehead::str>::same(
-        std::variant<Pattern<snakehead::str>*, snakehead::str> other);
+template <> bool Pattern<str>::same(std::variant<Pattern<str>*, str> other);
 // L9: def same(self, other: "S | Pattern[S]") -> bool:
-template <> bool Pattern<snakehead::bytes>::same(
-        std::variant<Pattern<snakehead::bytes>*, snakehead::bytes> other);
+template <> bool Pattern<bytes>::same(std::variant<Pattern<bytes>*, bytes> other);
 
 // L15: def compiled[S: (str, bytes)](p: S | Pattern[S]) -> Pattern[S]:
 template <class S> Pattern<S>* compiled(std::variant<Pattern<S>*, S> p)
@@ -64,45 +69,38 @@ template <class S> Pattern<S>* compiled(std::variant<Pattern<S>*, S> p)
     if (p.index() == 0) {
         return *std::get_if<0>(&p);
     }
-    return snakehead::init(snakehead::make<Pattern<S>>(), *std::get_if<1>(&p));
+    return py::init(py::make<Pattern<S>>(), *std::get_if<1>(&p));
 }
 
-template <class S> snakehead::Int size(std::variant<Pattern<S>*, S> p, S s);
+template <class S> Int size(std::variant<Pattern<S>*, S> p, S s);
 
-template <> inline snakehead::Int size<snakehead::str>(
-        std::variant<Pattern<snakehead::str>*, snakehead::str> p, snakehead::str s)
+template <> inline Int size<str>(std::variant<Pattern<str>*, str> p, str s)
 {
-    SNK_DEF("size", 21, snakehead::Int);  SNK_ROOTS(s, (Pattern<snakehead::str>*) compiled_1);
+    SNK_DEF("size", 21, Int);  SNK_ROOTS(s, (Pattern<str>*) compiled_1);
 
     // L22: return len(compiled(p).text) * 100 + len(s)
-    Pattern<snakehead::str>* compiled_1 = ::snk::generic_param_unions::compiled<snakehead::str>(p);
+    Pattern<str>* compiled_1 = generic_param_unions::compiled<str>(p);
             SNK_KEEP(compiled_1); SNK_CHECK_GC(22);
-    return snakehead::small(snakehead::len(compiled_1->text).value() * 100 +
-            snakehead::len(s).value());
+    return py::small(py::len(compiled_1->text).value() * 100 + py::len(s).value());
 }
 
-template <> inline snakehead::Int size<snakehead::bytes>(
-        std::variant<Pattern<snakehead::bytes>*, snakehead::bytes> p, snakehead::bytes s)
+template <> inline Int size<bytes>(std::variant<Pattern<bytes>*, bytes> p, bytes s)
 {
-    SNK_DEF("size", 21, snakehead::Int);  SNK_ROOTS(s, (Pattern<snakehead::bytes>*) compiled_1);
+    SNK_DEF("size", 21, Int);  SNK_ROOTS(s, (Pattern<bytes>*) compiled_1);
 
     // L22: return len(compiled(p).text) * 100 + len(s)
-    Pattern<snakehead::bytes>* compiled_1 =
-            ::snk::generic_param_unions::compiled<snakehead::bytes>(p);
+    Pattern<bytes>* compiled_1 = generic_param_unions::compiled<bytes>(p);
             SNK_KEEP(compiled_1); SNK_CHECK_GC(22);
-    return snakehead::small(snakehead::len(compiled_1->text).value() * 100 +
-            snakehead::len(s).value());
+    return py::small(py::len(compiled_1->text).value() * 100 + py::len(s).value());
 }
 
 template <class S> S first(std::variant<Pattern<S>*, S, std::monostate> p, S other);
 
-template <> inline snakehead::str first<snakehead::str>(
-        std::variant<Pattern<snakehead::str>*, snakehead::str, std::monostate> p,
-        snakehead::str other)
+template <> inline str first<str>(std::variant<Pattern<str>*, str, std::monostate> p, str other)
 {
-    SNK_DEF("first", 25, snakehead::str);
+    SNK_DEF("first", 25, str);
 
-    if (p.index() == 2) {
+    if (p == none) {
         return other;
     }
             SNK_ROOTS(p);
@@ -112,13 +110,12 @@ template <> inline snakehead::str first<snakehead::str>(
     return (*std::get_if<1>(&p)).slice(0, 1);
 }
 
-template <> inline snakehead::bytes first<snakehead::bytes>(
-        std::variant<Pattern<snakehead::bytes>*, snakehead::bytes, std::monostate> p,
-        snakehead::bytes other)
+template <> inline bytes first<bytes>(std::variant<Pattern<bytes>*, bytes, std::monostate> p,
+        bytes other)
 {
-    SNK_DEF("first", 25, snakehead::bytes);
+    SNK_DEF("first", 25, bytes);
 
-    if (p.index() == 2) {
+    if (p == none) {
         return other;
     }
             SNK_ROOTS(p);
@@ -129,9 +126,7 @@ template <> inline snakehead::bytes first<snakehead::bytes>(
 }
 
 // L33: def plain(x: str | bytes | Pattern[str] | Pattern[bytes]) -> int:
-SNK_SMALL snakehead::Int plain(
-        std::variant<Pattern<snakehead::bytes>*, Pattern<snakehead::str>*, snakehead::bytes,
-        snakehead::str> x);
+SNK_SMALL Int plain(std::variant<Pattern<bytes>*, Pattern<str>*, bytes, str> x);
 
 // L41: def main() -> None:
 void main();

@@ -14,9 +14,13 @@ export module std_struct_dynamic;
 
 import snakehead;
 
-export namespace snk::std_struct_dynamic {
+namespace snk::std_struct_dynamic {
 
-inline constexpr const char* snk_file_ = "std_struct_dynamic.py";
+namespace py = snakehead;
+
+}  // namespace snk::std_struct_dynamic
+
+export namespace snk::std_struct_dynamic {
 
 // L9: def t0() -> None:
 void t0();

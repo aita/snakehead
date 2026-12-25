@@ -17,12 +17,17 @@ export module set_text;
 
 import snakehead;
 
+namespace snk::set_text {
+
+namespace py = snakehead;
+using py::Int, py::set;
+
+}  // namespace snk::set_text
+
 export namespace snk::set_text {
 
-inline constexpr const char* snk_file_ = "set_text.py";
-
 // L7: def ops(a: set[int], b: set[int]) -> None:
-void ops(snakehead::set<snakehead::Int> a, snakehead::set<snakehead::Int> b);
+void ops(set<Int> a, set<Int> b);
 
 // L20: def main() -> None:
 void main();

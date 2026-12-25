@@ -20,28 +20,21 @@ namespace snk::constrained_default {
 // L13: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 13, void);
-    SNK_ROOTS((snakehead::list<snakehead::Int>) scale_1, (snakehead::list<double>) scale_2);
+    SNK_DEF("main", 13, void);  SNK_ROOTS((list<Int>) scale_1, (list<double>) scale_2);
 
     // L14: print(scale([1, 2, 3]), scale([1.5], 3), scale([4], k=0))
-    snakehead::list<snakehead::Int> scale_1 =
-            ::snk::constrained_default::scale<snakehead::Int>(
-            snakehead::list<snakehead::Int>{1, 2, 3}, 2);  SNK_KEEP(scale_1); SNK_CHECK_GC(14);
-    snakehead::list<double> scale_2 =
-            ::snk::constrained_default::scale<double>(snakehead::list<double>{1.5}, 3);
+    list<Int> scale_1 = constrained_default::scale<Int>(list<Int>{1, 2, 3}, 2);
+            SNK_KEEP(scale_1); SNK_CHECK_GC(14);
+    list<double> scale_2 = constrained_default::scale<double>(list<double>{1.5}, 3);
             SNK_KEEP(scale_2); SNK_CHECK(14);
-    snakehead::list<snakehead::Int> scale_3 =
-            ::snk::constrained_default::scale<snakehead::Int>(snakehead::list<snakehead::Int>{4},
-            0);  SNK_CHECK(14);
-    snakehead::print(scale_1, scale_2, scale_3);
+    list<Int> scale_3 = constrained_default::scale<Int>(list<Int>{4}, 0);  SNK_CHECK(14);
+    py::print(scale_1, scale_2, scale_3);
             SNK_KEEP(scale_1, scale_2); SNK_DROP(scale_1, scale_2); SNK_CHECK_GC(14);
     // L15: print(shift(1, 2), shift(1.5, 2.0, 2), shift(2, 3, label="t"))
-    snakehead::Int shift_1 = ::snk::constrained_default::shift<snakehead::Int>(1, 2, 1, "s");
-            SNK_CHECK(15);
-    double shift_2 = ::snk::constrained_default::shift<double>(1.5, 2.0, 2, "s");  SNK_CHECK(15);
-    snakehead::Int shift_3 = ::snk::constrained_default::shift<snakehead::Int>(2, 3, 1, "t");
-            SNK_CHECK(15);
-    snakehead::print(shift_1, shift_2, shift_3);  SNK_CHECK_GC(15);
+    Int shift_1 = constrained_default::shift<Int>(1, 2, 1, "s");  SNK_CHECK(15);
+    double shift_2 = constrained_default::shift<double>(1.5, 2.0, 2, "s");  SNK_CHECK(15);
+    Int shift_3 = constrained_default::shift<Int>(2, 3, 1, "t");  SNK_CHECK(15);
+    py::print(shift_1, shift_2, shift_3);  SNK_CHECK_GC(15);
 }
 
 }  // namespace snk::constrained_default

@@ -16,33 +16,38 @@ export module io_binary;
 import snakehead;
 import io;
 
+namespace snk::io_binary {
+
+namespace py = snakehead;
+using py::BaseException, py::Int, py::str;
+
+}  // namespace snk::io_binary
+
 export namespace snk::io_binary {
 
-inline constexpr const char* snk_file_ = "io_binary.py";
-
 // L7: def fails(what: str, e: BaseException) -> None:
-SNK_SMALL void fails(snakehead::str what, snakehead::BaseException* e);
+SNK_SMALL void fails(str what, BaseException* e);
 
 // L11: def writing(path: str) -> None:
-void writing(snakehead::str path);
+void writing(str path);
 
 // L47: def reading(path: str) -> None:
-void reading(snakehead::str path);
+void reading(str path);
 
 // L95: def updating(path: str) -> None:
-void updating(snakehead::str path);
+void updating(str path);
 
 // L110: def raw(path: str) -> None:
-void raw(snakehead::str path);
+void raw(str path);
 
 // L135: def opening(path: str) -> None:
-void opening(snakehead::str path);
+void opening(str path);
 
 // L165: def memory() -> None:
 void memory();
 
 // L187: def total(f: io.BufferedIOBase) -> int:
-snakehead::Int total(::snk::io::BufferedIOBase* f);
+Int total(::snk::io::BufferedIOBase* f);
 
 // L194: def main() -> None:
 void main();

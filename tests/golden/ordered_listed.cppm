@@ -11,26 +11,33 @@ export module ordered_listed;
 
 import snakehead;
 
+namespace snk::ordered_listed {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::ordered_listed
+
 export namespace snk::ordered_listed {
 
 inline constexpr const char* snk_file_ = "ordered_listed.py";
 
 // L8: @dataclass(order=True)
 // L9: class D:
-struct D : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int a{};
-    snakehead::str b{};
+struct D : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int a{};
+    str b{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int a, snakehead::str b);
+    void init_(Int a, str b);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (the __eq__ @dataclass generates)
     bool eq_(const D* snk_h_other) const;
@@ -47,17 +54,17 @@ struct D : snakehead::Object {
     // (the __ge__ @dataclass(order=True) generates)
     bool ge_(const D* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: class V:
-struct V : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct V : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L15: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L18: def __lt__(self, other: "V") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(V* other);
@@ -71,15 +78,15 @@ struct V : snakehead::Object {
     // L27: def __ge__(self, other: "V") -> bool:
     SNK_SMALL bool snk_u_ZuZuge_Zu(V* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L31: class W(V):
 struct W : V {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L36: orted(xs)[len(xs) // 2] def of_list[T: (int, D, V)](xs: list[T]) -> T:
@@ -87,48 +94,48 @@ template <class T>
 struct lambda_closure_0 {
     bool operator()(T snk_h_left, T snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-template <class T> bool lambda_closure_0<T>::operator()(T snk_h_left, T snk_h_right)
+template <class T> bool lambda_closure_0<T>::operator()(T left, T right)
 {
     SNK_DEF("<lambda>", 36, bool);
 
-    return snakehead::param_lt<T>(snk_h_left, snk_h_right);
+    return py::param_lt<T>(left, right);
 }
 
-template <class T> void lambda_closure_0<T>::trace_fields(snakehead::Tracer&) const {}
+template <class T> void lambda_closure_0<T>::trace_fields(py::Tracer&) const {}
 
 // L35: def middle[T: Ordered](xs: list[T]) -> T:
-template <class T> T middle(snakehead::list<T> xs)
+template <class T> T middle(list<T> xs)
 {
-    SNK_DEF("middle", 35, T);  SNK_ROOTS(xs, (snakehead::list<T>) tmp_1);
+    SNK_DEF("middle", 35, T);  SNK_ROOTS(xs, (list<T>) tmp_1);
 
     // L36: return sorted(xs)[len(xs) // 2]
-    snakehead::list<T> tmp_1 = snakehead::sorted_less(xs, lambda_closure_0<T>{}, false);
+    list<T> tmp_1 = py::sorted_less(xs, lambda_closure_0<T>{}, false);
             SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(36);
-    T item_1 = snakehead::unfilled<T>();
-    SNK_REQUIRE(tmp_1.item(snakehead::floordiv64(snakehead::len(xs).value(), 2), item_1), 36);
+    T item_1 = py::unfilled<T>();
+    SNK_REQUIRE(tmp_1.item(py::floordiv64(py::len(xs).value(), 2), item_1), 36);
     return item_1;
 }
 
 // L39: def of_list[T: (int, D, V)](xs: list[T]) -> T:
-template <class T> T of_list(snakehead::list<T> xs)
+template <class T> T of_list(list<T> xs)
 {
     SNK_DEF("of_list", 39, T);  SNK_ROOTS((T) middle_1);
 
     // L40: return middle(xs)
-    T middle_1 = ::snk::ordered_listed::middle<T>(xs);  SNK_KEEP(middle_1); SNK_CHECK_GC(40);
+    T middle_1 = ordered_listed::middle<T>(xs);  SNK_KEEP(middle_1); SNK_CHECK_GC(40);
     return middle_1;
 }
 
 // L43: def of_bound[T: V](xs: list[T]) -> T:
-template <class T> T of_bound(snakehead::list<T> xs)
+template <class T> T of_bound(list<T> xs)
 {
     SNK_DEF("of_bound", 43, T);  SNK_ROOTS((T) middle_1);
 
     // L44: return middle(xs)
-    T middle_1 = ::snk::ordered_listed::middle<T>(xs);  SNK_KEEP(middle_1); SNK_CHECK_GC(44);
+    T middle_1 = ordered_listed::middle<T>(xs);  SNK_KEEP(middle_1); SNK_CHECK_GC(44);
     return middle_1;
 }
 

@@ -24,10 +24,12 @@ import contextlib;
 
 namespace snk::contextlib_contextmanager {
 
-_contextmanager_tag_2::_contextmanager_tag_2(snakehead::str name) : name(name) {}
+using py::IndexError, py::RuntimeError, py::StopIteration, py::TypeError;
+
+_contextmanager_tag_2::_contextmanager_tag_2(str name) : name(name) {}
 
 // L17: try (finally): the body, to its next yield (false when it ends)
-bool _contextmanager_tag_2::body_1(snakehead::str& out)
+bool _contextmanager_tag_2::body_1(str& out)
 {
     SNK_PART_OF("tag", 13);
 
@@ -38,8 +40,8 @@ bool _contextmanager_tag_2::body_1(snakehead::str& out)
         tstate_1 = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 18);
+        if (py::raised()) {
+            py::tb_here(&fn_, 18);
             tstate_1 = 0;
             return false;
         }
@@ -49,42 +51,42 @@ bool _contextmanager_tag_2::body_1(snakehead::str& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_tag_2::snk_h_step(snakehead::str& out)
+bool _contextmanager_tag_2::snk_h_step(str& out)
 {
     SNK_PART_OF("tag", 13);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        snakehead::print(snakehead::format("<", name, ">"));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 16);  SNK_GC();
+        py::print(py::format("<", name, ">"));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 16);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         // L17: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        held_1 = snakehead::take_raised();  SNK_GC();
-        snakehead::generator_handle(this, held_1, fprev_1);  SNK_GC();
+        held_1 = py::take_raised();  SNK_GC();
+        py::generator_handle(this, held_1, fprev_1);  SNK_GC();
         // finally:
-        snakehead::print(snakehead::format("</", name, ">"));  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 20);  SNK_GC();
+        py::print(py::format("</", name, ">"));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 20);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
-        snakehead::generator_unhandle(this, fprev_1);  SNK_GC();
-        if (snakehead::after_finally(held_1)) {
+        py::generator_unhandle(this, fprev_1);  SNK_GC();
+        if (py::after_finally(held_1)) {
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
                 SNK_GC();
     }
@@ -93,26 +95,26 @@ bool _contextmanager_tag_2::snk_h_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_tag_2::snk_h_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool _contextmanager_tag_2::snk_h_next(str& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _contextmanager_tag_2::next(snakehead::str& out)
+bool _contextmanager_tag_2::next(str& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -125,25 +127,22 @@ void _contextmanager_tag_2::snk_h_release()
     fprev_1 = nullptr;
 }
 
-_contextmanager_swallow::_contextmanager_swallow(snakehead::tuple_of<snakehead::str> kinds)
-    : kinds(kinds)
-{
-}
+_contextmanager_swallow::_contextmanager_swallow(tuple_of<str> kinds) : kinds(kinds) {}
 
 // L25: try (except): the body, to its next yield (false when it ends)
-bool _contextmanager_swallow::body_1(snakehead::NoneType& out)
+bool _contextmanager_swallow::body_1(py::NoneType& out)
 {
     SNK_PART_OF("swallow", 23);
 
     switch (tstate_1) {
     case 0:
         // L26: yield
-        out = snakehead::NoneType{};
+        out = py::NoneType{};
         tstate_1 = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 26);
+        if (py::raised()) {
+            py::tb_here(&fn_, 26);
             tstate_1 = 0;
             return false;
         }
@@ -153,41 +152,41 @@ bool _contextmanager_swallow::body_1(snakehead::NoneType& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_swallow::snk_h_step(snakehead::NoneType& out)
+bool _contextmanager_swallow::snk_h_step(py::NoneType& out)
 {
     SNK_PART_OF("swallow", 23);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L25: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised_is<snakehead::KeyError>()) {
+        if (py::raised_is<KeyError>()) {
             // L27: except KeyError as e:
-            e = snakehead::take_raised<snakehead::KeyError>();  SNK_GC();
-            snakehead::generator_handle(this, e, hprev_1);  SNK_GC();
+            e = py::take_raised<KeyError>();  SNK_GC();
+            py::generator_handle(this, e, hprev_1);  SNK_GC();
             // L28: print("swallowed", repr(e), kinds)
-            tmp_1 = snakehead::exception_repr(e);  SNK_GC();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 28);  SNK_GC();
+            tmp_1 = py::exception_repr(e);  SNK_GC();
+            if (py::raised()) {
+                py::tb_here(&fn_, 28);  SNK_GC();
                 state = -1;
-                return snakehead::raised_out(this);
+                return py::raised_out(this);
             }
-            snakehead::print("swallowed", tmp_1, kinds);  SNK_GC();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 28);  SNK_GC();
+            py::print("swallowed", tmp_1, kinds);  SNK_GC();
+            if (py::raised()) {
+                py::tb_here(&fn_, 28);  SNK_GC();
                 state = -1;
-                return snakehead::raised_out(this);
+                return py::raised_out(this);
             }
-            snakehead::generator_unhandle(this, hprev_1);  SNK_GC();
+            py::generator_unhandle(this, hprev_1);  SNK_GC();
         } else {  SNK_LEAVE_PASS();
         }
     }
@@ -196,26 +195,26 @@ bool _contextmanager_swallow::snk_h_step(snakehead::NoneType& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_swallow::snk_h_next(snakehead::NoneType& out)
+SNK_ALWAYS_INLINE bool _contextmanager_swallow::snk_h_next(py::NoneType& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _contextmanager_swallow::next(snakehead::NoneType& out)
+bool _contextmanager_swallow::next(py::NoneType& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -230,7 +229,7 @@ void _contextmanager_swallow::snk_h_release()
 _contextmanager_reraise::_contextmanager_reraise() {}
 
 // L33: try (except): the body, to its next yield (false when it ends)
-bool _contextmanager_reraise::body_1(snakehead::Int& out)
+bool _contextmanager_reraise::body_1(Int& out)
 {
     SNK_PART_OF("reraise", 31);
 
@@ -241,8 +240,8 @@ bool _contextmanager_reraise::body_1(snakehead::Int& out)
         tstate_1 = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 34);
+        if (py::raised()) {
+            py::tb_here(&fn_, 34);
             tstate_1 = 0;
             return false;
         }
@@ -252,45 +251,45 @@ bool _contextmanager_reraise::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_reraise::snk_h_step(snakehead::Int& out)
+bool _contextmanager_reraise::snk_h_step(Int& out)
 {
     SNK_PART_OF("reraise", 31);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L33: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised_is<snakehead::ValueError>()) {
+        if (py::raised_is<ValueError>()) {
             // L35: except ValueError as e:
-            e = snakehead::take_raised<snakehead::ValueError>();  SNK_GC();
-            snakehead::generator_handle(this, e, hprev_1);  SNK_GC();
+            e = py::take_raised<ValueError>();  SNK_GC();
+            py::generator_handle(this, e, hprev_1);  SNK_GC();
             // L36: print("seen", e)
-            tmp_1 = snakehead::exception_str(e);  SNK_GC();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 36);  SNK_GC();
+            tmp_1 = py::exception_str(e);  SNK_GC();
+            if (py::raised()) {
+                py::tb_here(&fn_, 36);  SNK_GC();
                 state = -1;
-                return snakehead::raised_out(this);
+                return py::raised_out(this);
             }
-            snakehead::print("seen", tmp_1);  SNK_GC();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 36);  SNK_GC();
+            py::print("seen", tmp_1);  SNK_GC();
+            if (py::raised()) {
+                py::tb_here(&fn_, 36);  SNK_GC();
                 state = -1;
-                return snakehead::raised_out(this);
+                return py::raised_out(this);
             }
             // L37: raise
-            snakehead::raise(e);  SNK_GC();
+            py::raise(e);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
-            snakehead::generator_unhandle(this, hprev_1);  SNK_GC();
+            return py::raised_out(this);
+            py::generator_unhandle(this, hprev_1);  SNK_GC();
         } else {  SNK_LEAVE_PASS();
         }
     }
@@ -299,26 +298,26 @@ bool _contextmanager_reraise::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_reraise::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_reraise::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _contextmanager_reraise::next(snakehead::Int& out)
+bool _contextmanager_reraise::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -333,7 +332,7 @@ void _contextmanager_reraise::snk_h_release()
 _contextmanager_replace::_contextmanager_replace() {}
 
 // L42: try (except): the body, to its next yield (false when it ends)
-bool _contextmanager_replace::body_1(snakehead::Int& out)
+bool _contextmanager_replace::body_1(Int& out)
 {
     SNK_PART_OF("replace", 40);
 
@@ -344,8 +343,8 @@ bool _contextmanager_replace::body_1(snakehead::Int& out)
         tstate_1 = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 43);
+        if (py::raised()) {
+            py::tb_here(&fn_, 43);
             tstate_1 = 0;
             return false;
         }
@@ -355,35 +354,34 @@ bool _contextmanager_replace::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_replace::snk_h_step(snakehead::Int& out)
+bool _contextmanager_replace::snk_h_step(Int& out)
 {
     SNK_PART_OF("replace", 40);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L42: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised_is<snakehead::ValueError>()) {
+        if (py::raised_is<ValueError>()) {
             // L44: except ValueError as e:
-            e = snakehead::take_raised<snakehead::ValueError>();  SNK_GC();
-            snakehead::generator_handle(this, e, hprev_1);  SNK_GC();
+            e = py::take_raised<ValueError>();  SNK_GC();
+            py::generator_handle(this, e, hprev_1);  SNK_GC();
             // L45: raise KeyError("replaced") from e
-            snakehead::raise(snakehead::with_cause(
-                    snakehead::exception_with<snakehead::KeyError>(
-                    snakehead::box(snakehead::str("replaced"))), e));  SNK_GC();
-            snakehead::tb_here(&fn_, 45);  SNK_GC();
+            py::raise(py::with_cause(py::exception_with<KeyError>(py::box(str("replaced"))), e));
+                    SNK_GC();
+            py::tb_here(&fn_, 45);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
-            snakehead::generator_unhandle(this, hprev_1);  SNK_GC();
+            return py::raised_out(this);
+            py::generator_unhandle(this, hprev_1);  SNK_GC();
         } else {  SNK_LEAVE_PASS();
         }
     }
@@ -392,26 +390,26 @@ bool _contextmanager_replace::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_replace::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_replace::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _contextmanager_replace::next(snakehead::Int& out)
+bool _contextmanager_replace::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -426,7 +424,7 @@ void _contextmanager_replace::snk_h_release()
 _contextmanager_other::_contextmanager_other() {}
 
 // L50: try (except): the body, to its next yield (false when it ends)
-bool _contextmanager_other::body_1(snakehead::Int& out)
+bool _contextmanager_other::body_1(Int& out)
 {
     SNK_PART_OF("other", 48);
 
@@ -437,8 +435,8 @@ bool _contextmanager_other::body_1(snakehead::Int& out)
         tstate_1 = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 51);
+        if (py::raised()) {
+            py::tb_here(&fn_, 51);
             tstate_1 = 0;
             return false;
         }
@@ -448,33 +446,32 @@ bool _contextmanager_other::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_other::snk_h_step(snakehead::Int& out)
+bool _contextmanager_other::snk_h_step(Int& out)
 {
     SNK_PART_OF("other", 48);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L50: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised_is<snakehead::ValueError>()) {
+        if (py::raised_is<ValueError>()) {
             // L52: except ValueError:
-            snakehead::generator_handle(this, snakehead::take_raised(), hprev_1);  SNK_GC();
+            py::generator_handle(this, py::take_raised(), hprev_1);  SNK_GC();
             // L53: raise TypeError("other")
-            snakehead::raise(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::str("other"))));  SNK_GC();
-            snakehead::tb_here(&fn_, 53);  SNK_GC();
+            py::raise(py::exception_with<TypeError>(py::box(str("other"))));  SNK_GC();
+            py::tb_here(&fn_, 53);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
-            snakehead::generator_unhandle(this, hprev_1);  SNK_GC();
+            return py::raised_out(this);
+            py::generator_unhandle(this, hprev_1);  SNK_GC();
         } else {  SNK_LEAVE_PASS();
         }
     }
@@ -483,26 +480,26 @@ bool _contextmanager_other::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_other::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_other::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _contextmanager_other::next(snakehead::Int& out)
+bool _contextmanager_other::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -517,15 +514,15 @@ void _contextmanager_other::snk_h_release()
 _contextmanager_maybe::_contextmanager_maybe(bool give) : give(give) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_maybe::snk_h_step(snakehead::Int& out)
+bool _contextmanager_maybe::snk_h_step(Int& out)
 {
     SNK_PART_OF("maybe", 56);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         if (give) {
             // L59: yield 4
@@ -533,10 +530,10 @@ bool _contextmanager_maybe::snk_h_step(snakehead::Int& out)
             state = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 59);  SNK_GC();
+            if (py::raised()) {
+                py::tb_here(&fn_, 59);  SNK_GC();
                 state = -1;
-                return snakehead::raised_out(this);
+                return py::raised_out(this);
             }
         }
     }
@@ -545,61 +542,61 @@ bool _contextmanager_maybe::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_maybe::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_maybe::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _contextmanager_maybe::next(snakehead::Int& out)
+bool _contextmanager_maybe::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 _contextmanager_twice::_contextmanager_twice() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_twice::snk_h_step(snakehead::Int& out)
+bool _contextmanager_twice::snk_h_step(Int& out)
 {
     SNK_PART_OF("twice", 62);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L64: yield 5
         out = 5;  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 64);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 64);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         // L65: yield 6
         out = 6;  SNK_KEEP(out);
         state = 2;
         return true;
     case 2:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 65);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 65);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -607,33 +604,33 @@ bool _contextmanager_twice::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_twice::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_twice::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _contextmanager_twice::next(snakehead::Int& out)
+bool _contextmanager_twice::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 _contextmanager_stubborn::_contextmanager_stubborn() {}
 
 // L70: try (except): the body, to its next yield (false when it ends)
-bool _contextmanager_stubborn::body_1(snakehead::Int& out)
+bool _contextmanager_stubborn::body_1(Int& out)
 {
     SNK_PART_OF("stubborn", 68);
 
@@ -644,8 +641,8 @@ bool _contextmanager_stubborn::body_1(snakehead::Int& out)
         tstate_1 = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 71);
+        if (py::raised()) {
+            py::tb_here(&fn_, 71);
             tstate_1 = 0;
             return false;
         }
@@ -655,38 +652,38 @@ bool _contextmanager_stubborn::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_stubborn::snk_h_step(snakehead::Int& out)
+bool _contextmanager_stubborn::snk_h_step(Int& out)
 {
     SNK_PART_OF("stubborn", 68);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L70: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised_is<snakehead::ValueError>()) {
+        if (py::raised_is<ValueError>()) {
             // L72: except ValueError:
-            snakehead::generator_handle(this, snakehead::take_raised(), hprev_1);  SNK_GC();
-            snakehead::print("yields again");  SNK_GC();
+            py::generator_handle(this, py::take_raised(), hprev_1);  SNK_GC();
+            py::print("yields again");  SNK_GC();
             // L74: yield 8
             out = 8;  SNK_KEEP(out);
             state = 2;
             return true;
         case 2:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 74);  SNK_GC();
+            if (py::raised()) {
+                py::tb_here(&fn_, 74);  SNK_GC();
                 state = -1;
-                return snakehead::raised_out(this);
+                return py::raised_out(this);
             }
-            snakehead::generator_unhandle(this, hprev_1);  SNK_GC();
+            py::generator_unhandle(this, hprev_1);  SNK_GC();
         } else {  SNK_LEAVE_PASS();
         }
     }
@@ -695,26 +692,26 @@ bool _contextmanager_stubborn::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_stubborn::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_stubborn::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _contextmanager_stubborn::next(snakehead::Int& out)
+bool _contextmanager_stubborn::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -726,8 +723,7 @@ void _contextmanager_stubborn::snk_h_release()
     hprev_1 = nullptr;
 }
 
-_contextmanager_counted::_contextmanager_counted(snakehead::Int start, snakehead::Int step,
-        snakehead::str label)
+_contextmanager_counted::_contextmanager_counted(Int start, Int step, str label)
     : start(start),
       step(step),
       label(label)
@@ -735,31 +731,31 @@ _contextmanager_counted::_contextmanager_counted(snakehead::Int start, snakehead
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_counted::snk_h_step(snakehead::Int& out)
+bool _contextmanager_counted::snk_h_step(Int& out)
 {
     SNK_PART_OF("counted", 77);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        snakehead::print("counted", label, start, step);  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 79);  SNK_GC();
+        py::print("counted", label, start, step);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 79);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         // L80: yield start + step
         out = start + step;  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 80);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 80);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -767,51 +763,51 @@ bool _contextmanager_counted::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_counted::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_counted::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _contextmanager_counted::next(snakehead::Int& out)
+bool _contextmanager_counted::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 _contextmanager_dotted::_contextmanager_dotted() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_dotted::snk_h_step(snakehead::str& out)
+bool _contextmanager_dotted::snk_h_step(str& out)
 {
     SNK_PART_OF("dotted", 88);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L90: yield "dotted"
         out = "dotted";  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 90);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 90);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -819,109 +815,108 @@ bool _contextmanager_dotted::snk_h_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_dotted::snk_h_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool _contextmanager_dotted::snk_h_next(str& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _contextmanager_dotted::next(snakehead::str& out)
+bool _contextmanager_dotted::next(str& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 _contextmanager_late_error::_contextmanager_late_error() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_late_error::snk_h_step(snakehead::Int& out)
+bool _contextmanager_late_error::snk_h_step(Int& out)
 {
     SNK_PART_OF("late_error", 93);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L95: yield 9
         out = 9;  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 95);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 95);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         // L96: raise IndexError("after the yield")
-        snakehead::raise(snakehead::exception_with<snakehead::IndexError>(
-                snakehead::box(snakehead::str("after the yield"))));  SNK_GC();
-        snakehead::tb_here(&fn_, 96);  SNK_GC();
+        py::raise(py::exception_with<IndexError>(py::box(str("after the yield"))));  SNK_GC();
+        py::tb_here(&fn_, 96);  SNK_GC();
         state = -1;
-        return snakehead::raised_out(this);
+        return py::raised_out(this);
     }
     state = -1;
     return false;
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_late_error::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_late_error::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _contextmanager_late_error::next(snakehead::Int& out)
+bool _contextmanager_late_error::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 _contextmanager_short::_contextmanager_short() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_short::snk_h_step(snakehead::Int& out)
+bool _contextmanager_short::snk_h_step(Int& out)
 {
     SNK_PART_OF("short", 99);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L101: yield 11
         out = 11;  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 101);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 101);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -929,26 +924,26 @@ bool _contextmanager_short::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_short::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_short::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _contextmanager_short::next(snakehead::Int& out)
+bool _contextmanager_short::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -959,7 +954,7 @@ namespace snk::contextlib_contextmanager {
 inside::inside() {}
 
 // L150: with: the body, to its next yield (false when it ends)
-bool inside::body_1(snakehead::str& out)
+bool inside::body_1(str& out)
 {
     SNK_PART_OF("inside", 149);
 
@@ -970,8 +965,8 @@ bool inside::body_1(snakehead::str& out)
         tstate_1 = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 151);
+        if (py::raised()) {
+            py::tb_here(&fn_, 151);
             tstate_1 = 0;
             return false;
         }
@@ -980,8 +975,8 @@ bool inside::body_1(snakehead::str& out)
         tstate_1 = 2;
         return true;
     case 2:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 152);
+        if (py::raised()) {
+            py::tb_here(&fn_, 152);
             tstate_1 = 0;
             return false;
         }
@@ -991,39 +986,39 @@ bool inside::body_1(snakehead::str& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool inside::snk_h_step(snakehead::str& out)
+bool inside::snk_h_step(str& out)
 {
     SNK_PART_OF("inside", 149);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L150: with tag("gen") as t:
-        tag_1 = ::snk::contextlib_contextmanager::tag("gen");  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 150);  SNK_GC();
+        tag_1 = contextlib_contextmanager::tag("gen");  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 150);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         with_1 = tag_1;
         t = with_1->enter_();  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 150);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 150);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::exit_with(with_1)) {
+        if (py::exit_with(with_1)) {
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
                 SNK_GC();
     }
@@ -1032,26 +1027,26 @@ bool inside::snk_h_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool inside::snk_h_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool inside::snk_h_next(str& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool inside::next(snakehead::str& out)
+bool inside::next(str& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -1063,36 +1058,36 @@ void inside::snk_h_release()
 }
 
 Account_Zucontextmanager_transaction::Account_Zucontextmanager_transaction(Account* self,
-        snakehead::Int amount)
+        Int amount)
     : self(self),
       amount(amount)
 {
 }
 
 // L140: try (finally): the body, to its next yield (false when it ends)
-bool Account_Zucontextmanager_transaction::body_1(snakehead::Int& out)
+bool Account_Zucontextmanager_transaction::body_1(Int& out)
 {
     SNK_PART_OF("Account__contextmanager_transaction", 136);
 
     switch (tstate_1) {
     case 0:
     case 1:;
-        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
+        if (py::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
             tstate_1 = 1;
             return true;
         }
-        if (snakehead::raised_is<snakehead::ValueError>()) {
+        if (py::raised_is<ValueError>()) {
             // L142: except ValueError:
-            snakehead::generator_handle(this, snakehead::take_raised(), hprev_2);
-            self->balance = snakehead::stored<snakehead::Int>(self, saved);
-            snakehead::print("rolled back to", self->balance);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 144);
+            py::generator_handle(this, py::take_raised(), hprev_2);
+            self->balance = py::stored<Int>(self, saved);
+            py::print("rolled back to", self->balance);
+            if (py::raised()) {
+                py::tb_here(&fn_, 144);
                 tstate_1 = 0;
                 return false;
             }
-            snakehead::generator_unhandle(this, hprev_2);
-        } else if (snakehead::raised()) {
+            py::generator_unhandle(this, hprev_2);
+        } else if (py::raised()) {
             tstate_1 = 0;
             return false;
         }
@@ -1102,7 +1097,7 @@ bool Account_Zucontextmanager_transaction::body_1(snakehead::Int& out)
 }
 
 // L140: try (except): the body, to its next yield (false when it ends)
-bool Account_Zucontextmanager_transaction::body_2(snakehead::Int& out)
+bool Account_Zucontextmanager_transaction::body_2(Int& out)
 {
     SNK_PART_OF("Account__contextmanager_transaction", 136);
 
@@ -1113,8 +1108,8 @@ bool Account_Zucontextmanager_transaction::body_2(snakehead::Int& out)
         tstate_2 = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 141);
+        if (py::raised()) {
+            py::tb_here(&fn_, 141);
             tstate_2 = 0;
             return false;
         }
@@ -1124,33 +1119,33 @@ bool Account_Zucontextmanager_transaction::body_2(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Account_Zucontextmanager_transaction::snk_h_step(snakehead::Int& out)
+bool Account_Zucontextmanager_transaction::snk_h_step(Int& out)
 {
     SNK_PART_OF("Account__contextmanager_transaction", 136);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         saved = self->balance;
         self->balance -= amount;
         // L140: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        held_1 = snakehead::take_raised();  SNK_GC();
-        snakehead::generator_handle(this, held_1, fprev_1);  SNK_GC();
+        held_1 = py::take_raised();  SNK_GC();
+        py::generator_handle(this, held_1, fprev_1);  SNK_GC();
         // finally:
-        snakehead::print("transaction ends");  SNK_GC();
-        snakehead::generator_unhandle(this, fprev_1);  SNK_GC();
-        if (snakehead::after_finally(held_1)) {
+        py::print("transaction ends");  SNK_GC();
+        py::generator_unhandle(this, fprev_1);  SNK_GC();
+        if (py::after_finally(held_1)) {
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
                 SNK_GC();
     }
@@ -1159,26 +1154,26 @@ bool Account_Zucontextmanager_transaction::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Account_Zucontextmanager_transaction::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool Account_Zucontextmanager_transaction::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Account_Zucontextmanager_transaction::next(snakehead::Int& out)
+bool Account_Zucontextmanager_transaction::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -1200,7 +1195,7 @@ namespace snk::contextlib_contextmanager {
 _contextmanager_plain_gen::_contextmanager_plain_gen() {}
 
 // L112: try (finally): the body, to its next yield (false when it ends)
-bool _contextmanager_plain_gen::body_1(snakehead::Int& out)
+bool _contextmanager_plain_gen::body_1(Int& out)
 {
     SNK_PART_OF("_contextmanager_plain_gen", 109);
 
@@ -1211,8 +1206,8 @@ bool _contextmanager_plain_gen::body_1(snakehead::Int& out)
         tstate_1 = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 113);
+        if (py::raised()) {
+            py::tb_here(&fn_, 113);
             tstate_1 = 0;
             return false;
         }
@@ -1222,32 +1217,32 @@ bool _contextmanager_plain_gen::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_plain_gen::snk_h_step(snakehead::Int& out)
+bool _contextmanager_plain_gen::snk_h_step(Int& out)
 {
     SNK_PART_OF("_contextmanager_plain_gen", 109);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        snakehead::print("plain enter");  SNK_GC();
+        py::print("plain enter");  SNK_GC();
         // L112: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        held_1 = snakehead::take_raised();  SNK_GC();
-        snakehead::generator_handle(this, held_1, fprev_1);  SNK_GC();
+        held_1 = py::take_raised();  SNK_GC();
+        py::generator_handle(this, held_1, fprev_1);  SNK_GC();
         // finally:
-        snakehead::print("plain exit");  SNK_GC();
-        snakehead::generator_unhandle(this, fprev_1);  SNK_GC();
-        if (snakehead::after_finally(held_1)) {
+        py::print("plain exit");  SNK_GC();
+        py::generator_unhandle(this, fprev_1);  SNK_GC();
+        if (py::after_finally(held_1)) {
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
                 SNK_GC();
     }
@@ -1256,26 +1251,26 @@ bool _contextmanager_plain_gen::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_plain_gen::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_plain_gen::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _contextmanager_plain_gen::next(snakehead::Int& out)
+bool _contextmanager_plain_gen::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -1288,23 +1283,21 @@ void _contextmanager_plain_gen::snk_h_release()
     fprev_1 = nullptr;
 }
 
-_contextmanager_captured_gen::_contextmanager_captured_gen(snakehead::str prefix, snakehead::Int n)
-    : prefix(prefix),
-      n(n)
+_contextmanager_captured_gen::_contextmanager_captured_gen(str prefix, Int n) : prefix(prefix), n(n)
 {
 }
 
 // L119: try (except): the body, to its next yield (false when it ends)
-bool _contextmanager_captured_gen::body_1(snakehead::str& out)
+bool _contextmanager_captured_gen::body_1(str& out)
 {
     SNK_PART_OF("_contextmanager_captured_gen", 117);
 
     switch (tstate_1) {
     case 0:
         // L120: yield prefix + str(n)
-        value_1 = snakehead::format(prefix, n);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 120);
+        value_1 = py::format(prefix, n);
+        if (py::raised()) {
+            py::tb_here(&fn_, 120);
             tstate_1 = 0;
             return false;
         }
@@ -1312,8 +1305,8 @@ bool _contextmanager_captured_gen::body_1(snakehead::str& out)
         tstate_1 = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 120);
+        if (py::raised()) {
+            py::tb_here(&fn_, 120);
             tstate_1 = 0;
             return false;
         }
@@ -1323,41 +1316,41 @@ bool _contextmanager_captured_gen::body_1(snakehead::str& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_captured_gen::snk_h_step(snakehead::str& out)
+bool _contextmanager_captured_gen::snk_h_step(str& out)
 {
     SNK_PART_OF("_contextmanager_captured_gen", 117);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L119: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        if (snakehead::raised_is<snakehead::KeyError>()) {
+        if (py::raised_is<KeyError>()) {
             // L121: except KeyError as e:
-            e = snakehead::take_raised<snakehead::KeyError>();  SNK_GC();
-            snakehead::generator_handle(this, e, hprev_1);  SNK_GC();
+            e = py::take_raised<KeyError>();  SNK_GC();
+            py::generator_handle(this, e, hprev_1);  SNK_GC();
             // L122: print(prefix, "caught", repr(e))
-            tmp_1 = snakehead::exception_repr(e);  SNK_GC();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 122);  SNK_GC();
+            tmp_1 = py::exception_repr(e);  SNK_GC();
+            if (py::raised()) {
+                py::tb_here(&fn_, 122);  SNK_GC();
                 state = -1;
-                return snakehead::raised_out(this);
+                return py::raised_out(this);
             }
-            snakehead::print(prefix, "caught", tmp_1);  SNK_GC();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 122);  SNK_GC();
+            py::print(prefix, "caught", tmp_1);  SNK_GC();
+            if (py::raised()) {
+                py::tb_here(&fn_, 122);  SNK_GC();
                 state = -1;
-                return snakehead::raised_out(this);
+                return py::raised_out(this);
             }
-            snakehead::generator_unhandle(this, hprev_1);  SNK_GC();
+            py::generator_unhandle(this, hprev_1);  SNK_GC();
         } else {  SNK_LEAVE_PASS();
         }
     }
@@ -1366,26 +1359,26 @@ bool _contextmanager_captured_gen::snk_h_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_captured_gen::snk_h_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool _contextmanager_captured_gen::snk_h_next(str& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _contextmanager_captured_gen::next(snakehead::str& out)
+bool _contextmanager_captured_gen::next(str& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -1402,31 +1395,24 @@ void _contextmanager_captured_gen::snk_h_release()
 namespace snk::contextlib_contextmanager {
 
 // L133: def __init__(self, balance: int) -> None:
-void Account::init_(snakehead::Int balance)
+void Account::init_(Int balance)
 {
-    this->balance = snakehead::stored<snakehead::Int>(this, balance);
+    this->balance = py::stored<Int>(this, balance);
 }
 
 // L136: contextmanager def transaction(self, amount: int) -> Iterator[int]:
-snakehead::Generator<snakehead::Int, snakehead::NoneType,
-        snakehead::NoneType>* Account::_contextmanager_transaction(snakehead::Int amount)
+Generator<Int, py::NoneType, py::NoneType>* Account::_contextmanager_transaction(Int amount)
 {
-    SNK_DEF("transaction", 136,
-            snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>*);
+    SNK_DEF("transaction", 136, Generator<Int, py::NoneType, py::NoneType>*);
 
-    return snakehead::make<::snk::contextlib_contextmanager::Account_Zucontextmanager_transaction>(
-            this, amount);
+    return py::make<contextlib_contextmanager::Account_Zucontextmanager_transaction>(this, amount);
 }
 
 // L137: def transaction(self, amount: int) -> Iterator[int]:
-::snk::contextlib::GeneratorContextManager_<snakehead::Int>* Account::transaction(
-        snakehead::Int amount)
+::snk::contextlib::GeneratorContextManager_<Int>* Account::transaction(Int amount)
 {
-    SNK_DEF("transaction", 137, ::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
-    SNK_ROOTS(this,
-            (
-            snakehead::Generator<snakehead::Int, snakehead::NoneType,
-            snakehead::NoneType>*) _contextmanager_transaction_1);
+    SNK_DEF("transaction", 137, ::snk::contextlib::GeneratorContextManager_<Int>*);
+    SNK_ROOTS(this, (Generator<Int, py::NoneType, py::NoneType>*) _contextmanager_transaction_1);
 
     // L137: def transaction(self, amount: int) -> Iterator[int]:
     //           saved = self.balance
@@ -1438,136 +1424,120 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType,
     //               print("rolled back to", self.balance)
     //           finally:
     //               print("transaction ends")
-    snakehead::Generator<snakehead::Int, snakehead::NoneType,
-            snakehead::NoneType>* _contextmanager_transaction_1 =
+    Generator<Int, py::NoneType, py::NoneType>* _contextmanager_transaction_1 =
             _contextmanager_transaction(amount);
             SNK_KEEP(_contextmanager_transaction_1); SNK_CHECK_GC(137);
-    return snakehead::init(
-            snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
+    return py::init(py::make<::snk::contextlib::GeneratorContextManager_<Int>>(),
             _contextmanager_transaction_1);
 }
 
 // L14: def tag(name: str) -> Iterator[str]:
 // Prints around the body.
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag(snakehead::str name)
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<str>* tag(str name)
 {
-    SNK_DEF("tag", 14, ::snk::contextlib::GeneratorContextManager_<snakehead::str>*);
+    SNK_DEF("tag", 14, ::snk::contextlib::GeneratorContextManager_<str>*);
 
-    return snakehead::init(
-            snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::str>>(),
-            snakehead::make<::snk::contextlib_contextmanager::_contextmanager_tag_2>(name));
+    return py::init(py::make<::snk::contextlib::GeneratorContextManager_<str>>(),
+            py::make<contextlib_contextmanager::_contextmanager_tag_2>(name));
 }
 
 // L24: def swallow(*kinds: str) -> Iterator[None]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManagerNone_* swallow(
-        snakehead::tuple_of<snakehead::str> kinds)
+SNK_SMALL ::snk::contextlib::GeneratorContextManagerNone_* swallow(tuple_of<str> kinds)
 {
     SNK_DEF("swallow", 24, ::snk::contextlib::GeneratorContextManagerNone_*);
 
-    return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManagerNone_>(),
-            snakehead::make<::snk::contextlib_contextmanager::_contextmanager_swallow>(kinds));
+    return py::init(py::make<::snk::contextlib::GeneratorContextManagerNone_>(),
+            py::make<contextlib_contextmanager::_contextmanager_swallow>(kinds));
 }
 
 // L32: def reraise() -> Iterator[int]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* reraise()
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* reraise()
 {
-    SNK_DEF("reraise", 32, ::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_DEF("reraise", 32, ::snk::contextlib::GeneratorContextManager_<Int>*);
 
-    return snakehead::init(
-            snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
-            snakehead::make<::snk::contextlib_contextmanager::_contextmanager_reraise>());
+    return py::init(py::make<::snk::contextlib::GeneratorContextManager_<Int>>(),
+            py::make<contextlib_contextmanager::_contextmanager_reraise>());
 }
 
 // L41: def replace() -> Generator[int, None, None]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* replace()
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* replace()
 {
-    SNK_DEF("replace", 41, ::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_DEF("replace", 41, ::snk::contextlib::GeneratorContextManager_<Int>*);
 
-    return snakehead::init(
-            snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
-            snakehead::make<::snk::contextlib_contextmanager::_contextmanager_replace>());
+    return py::init(py::make<::snk::contextlib::GeneratorContextManager_<Int>>(),
+            py::make<contextlib_contextmanager::_contextmanager_replace>());
 }
 
 // L49: def other() -> Iterator[int]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* other()
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* other()
 {
-    SNK_DEF("other", 49, ::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_DEF("other", 49, ::snk::contextlib::GeneratorContextManager_<Int>*);
 
-    return snakehead::init(
-            snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
-            snakehead::make<::snk::contextlib_contextmanager::_contextmanager_other>());
+    return py::init(py::make<::snk::contextlib::GeneratorContextManager_<Int>>(),
+            py::make<contextlib_contextmanager::_contextmanager_other>());
 }
 
 // L57: def maybe(give: bool) -> Iterator[int]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* maybe(bool give)
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* maybe(bool give)
 {
-    SNK_DEF("maybe", 57, ::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_DEF("maybe", 57, ::snk::contextlib::GeneratorContextManager_<Int>*);
 
-    return snakehead::init(
-            snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
-            snakehead::make<::snk::contextlib_contextmanager::_contextmanager_maybe>(give));
+    return py::init(py::make<::snk::contextlib::GeneratorContextManager_<Int>>(),
+            py::make<contextlib_contextmanager::_contextmanager_maybe>(give));
 }
 
 // L63: def twice() -> Iterator[int]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* twice()
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* twice()
 {
-    SNK_DEF("twice", 63, ::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_DEF("twice", 63, ::snk::contextlib::GeneratorContextManager_<Int>*);
 
-    return snakehead::init(
-            snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
-            snakehead::make<::snk::contextlib_contextmanager::_contextmanager_twice>());
+    return py::init(py::make<::snk::contextlib::GeneratorContextManager_<Int>>(),
+            py::make<contextlib_contextmanager::_contextmanager_twice>());
 }
 
 // L69: def stubborn() -> Iterator[int]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* stubborn()
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* stubborn()
 {
-    SNK_DEF("stubborn", 69, ::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_DEF("stubborn", 69, ::snk::contextlib::GeneratorContextManager_<Int>*);
 
-    return snakehead::init(
-            snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
-            snakehead::make<::snk::contextlib_contextmanager::_contextmanager_stubborn>());
+    return py::init(py::make<::snk::contextlib::GeneratorContextManager_<Int>>(),
+            py::make<contextlib_contextmanager::_contextmanager_stubborn>());
 }
 
 // L78: def counted(start: int, step: int = 1, *, label: str = "n") -> Iterator[int]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* counted(snakehead::Int start,
-        snakehead::Int step, snakehead::str label)
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* counted(Int start, Int step, str label)
 {
-    SNK_DEF("counted", 78, ::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_DEF("counted", 78, ::snk::contextlib::GeneratorContextManager_<Int>*);
 
-    return snakehead::init(
-            snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
-            snakehead::make<::snk::contextlib_contextmanager::_contextmanager_counted>(start, step,
-            label));
+    return py::init(py::make<::snk::contextlib::GeneratorContextManager_<Int>>(),
+            py::make<contextlib_contextmanager::_contextmanager_counted>(start, step, label));
 }
 
 // L89: def dotted() -> Iterator[str]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::str>* dotted()
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<str>* dotted()
 {
-    SNK_DEF("dotted", 89, ::snk::contextlib::GeneratorContextManager_<snakehead::str>*);
+    SNK_DEF("dotted", 89, ::snk::contextlib::GeneratorContextManager_<str>*);
 
-    return snakehead::init(
-            snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::str>>(),
-            snakehead::make<::snk::contextlib_contextmanager::_contextmanager_dotted>());
+    return py::init(py::make<::snk::contextlib::GeneratorContextManager_<str>>(),
+            py::make<contextlib_contextmanager::_contextmanager_dotted>());
 }
 
 // L94: def late_error() -> Iterator[int]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* late_error()
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* late_error()
 {
-    SNK_DEF("late_error", 94, ::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_DEF("late_error", 94, ::snk::contextlib::GeneratorContextManager_<Int>*);
 
-    return snakehead::init(
-            snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
-            snakehead::make<::snk::contextlib_contextmanager::_contextmanager_late_error>());
+    return py::init(py::make<::snk::contextlib::GeneratorContextManager_<Int>>(),
+            py::make<contextlib_contextmanager::_contextmanager_late_error>());
 }
 
 // L100: def short() -> Generator[int]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* short_()
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* short_()
 {
-    SNK_DEF("short", 100, ::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_DEF("short", 100, ::snk::contextlib::GeneratorContextManager_<Int>*);
 
-    return snakehead::init(
-            snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
-            snakehead::make<::snk::contextlib_contextmanager::_contextmanager_short>());
+    return py::init(py::make<::snk::contextlib::GeneratorContextManager_<Int>>(),
+            py::make<contextlib_contextmanager::_contextmanager_short>());
 }
 
 }  // namespace snk::contextlib_contextmanager
@@ -1575,7 +1545,7 @@ SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* short_()
 namespace snk::contextlib_contextmanager {
 
 // L104: def _contextmanager_tag() -> str:
-SNK_SMALL snakehead::str _contextmanager_tag()
+SNK_SMALL str _contextmanager_tag()
 {
     return "the program's own";
 }
@@ -1584,22 +1554,17 @@ SNK_SMALL snakehead::str _contextmanager_tag()
 
 namespace snk::contextlib_contextmanager {
 
-snakehead::Generator<snakehead::Int, snakehead::NoneType,
-        snakehead::NoneType>* _contextmanager_plain_closure_0::operator()()
+Generator<Int, py::NoneType, py::NoneType>* _contextmanager_plain_closure_0::operator()()
 {
-    SNK_DEF("plain", 109,
-            snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>*);
+    SNK_DEF("plain", 109, Generator<Int, py::NoneType, py::NoneType>*);
 
-    return snakehead::make<::snk::contextlib_contextmanager::_contextmanager_plain_gen>();
+    return py::make<contextlib_contextmanager::_contextmanager_plain_gen>();
 }
 
-::snk::contextlib::GeneratorContextManager_<snakehead::Int>* plain_closure_1::operator()()
+::snk::contextlib::GeneratorContextManager_<Int>* plain_closure_1::operator()()
 {
-    SNK_DEF("plain", 110, ::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
-    SNK_ROOTS(
-            (
-            snakehead::Generator<snakehead::Int, snakehead::NoneType,
-            snakehead::NoneType>*) result_1);
+    SNK_DEF("plain", 110, ::snk::contextlib::GeneratorContextManager_<Int>*);
+    SNK_ROOTS((Generator<Int, py::NoneType, py::NoneType>*) result_1);
 
     // L110: def plain() -> Iterator[int]:
     //           print("plain enter")
@@ -1607,104 +1572,91 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType,
     //               yield 12
     //           finally:
     //               print("plain exit")
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* result_1 =
-            _contextmanager_plain();  SNK_KEEP(result_1); SNK_CHECK_GC(110);
-    return snakehead::init(
-            snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
-            result_1);
+    Generator<Int, py::NoneType, py::NoneType>* result_1 = _contextmanager_plain();
+            SNK_KEEP(result_1); SNK_CHECK_GC(110);
+    return py::init(py::make<::snk::contextlib::GeneratorContextManager_<Int>>(), result_1);
 }
 
-snakehead::Generator<snakehead::str, snakehead::NoneType,
-        snakehead::NoneType>* _contextmanager_captured_closure_2::operator()(snakehead::Int n)
+Generator<str, py::NoneType, py::NoneType>* _contextmanager_captured_closure_2::operator()(Int n)
 {
-    SNK_DEF("captured", 117,
-            snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>*);
+    SNK_DEF("captured", 117, Generator<str, py::NoneType, py::NoneType>*);
 
-    return snakehead::make<::snk::contextlib_contextmanager::_contextmanager_captured_gen>(prefix,
-            n);
+    return py::make<contextlib_contextmanager::_contextmanager_captured_gen>(prefix, n);
 }
 
-::snk::contextlib::GeneratorContextManager_<snakehead::str>* captured_closure_3::operator()(
-        snakehead::Int n)
+::snk::contextlib::GeneratorContextManager_<str>* captured_closure_3::operator()(Int n)
 {
-    SNK_DEF("captured", 118, ::snk::contextlib::GeneratorContextManager_<snakehead::str>*);
-    SNK_ROOTS(
-            (
-            snakehead::Generator<snakehead::str, snakehead::NoneType,
-            snakehead::NoneType>*) result_1);
+    SNK_DEF("captured", 118, ::snk::contextlib::GeneratorContextManager_<str>*);
+    SNK_ROOTS((Generator<str, py::NoneType, py::NoneType>*) result_1);
 
     // L118: def captured(n: int) -> Iterator[str]:
     //           try:
     //               yield prefix + str(n)
     //           except KeyError as e:
     //               print(prefix, "caught", repr(e))
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>* result_1 =
-            _contextmanager_captured(n);  SNK_KEEP(result_1); SNK_CHECK_GC(118);
-    return snakehead::init(
-            snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::str>>(),
-            result_1);
+    Generator<str, py::NoneType, py::NoneType>* result_1 = _contextmanager_captured(n);
+            SNK_KEEP(result_1); SNK_CHECK_GC(118);
+    return py::init(py::make<::snk::contextlib::GeneratorContextManager_<str>>(), result_1);
 }
 
 // L108: def nested(prefix: str) -> None:
-void nested(snakehead::str prefix)
+void nested(str prefix)
 {
     SNK_DEF("nested", 108, void);
 
-    snakehead::fn<snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>*(
-            )> _contextmanager_plain = _contextmanager_plain_closure_0{};
-    snakehead::fn<::snk::contextlib::GeneratorContextManager_<snakehead::Int>*()> plain =
+    fn<Generator<Int, py::NoneType, py::NoneType>*()> _contextmanager_plain =
+            _contextmanager_plain_closure_0{};
+    fn<::snk::contextlib::GeneratorContextManager_<Int>*()> plain =
             plain_closure_1{_contextmanager_plain};
 
-    snakehead::fn<snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>*(
-            snakehead::Int)> _contextmanager_captured = _contextmanager_captured_closure_2{prefix};
-    snakehead::fn<::snk::contextlib::GeneratorContextManager_<snakehead::str>*(
-            snakehead::Int)> captured = captured_closure_3{_contextmanager_captured};
+    fn<Generator<str, py::NoneType, py::NoneType>*(Int)> _contextmanager_captured =
+            _contextmanager_captured_closure_2{prefix};
+    fn<::snk::contextlib::GeneratorContextManager_<str>*(Int)> captured =
+            captured_closure_3{_contextmanager_captured};
             SNK_ROOTS(prefix, plain, captured,
-                    (::snk::contextlib::GeneratorContextManager_<snakehead::Int>*) result_1,
-                    (snakehead::Int) p,
-                    (::snk::contextlib::GeneratorContextManager_<snakehead::str>*) result_2,
-                    (snakehead::str) c,
-                    (::snk::contextlib::GeneratorContextManager_<snakehead::str>*) result_3);
+                    (::snk::contextlib::GeneratorContextManager_<Int>*) result_1, (Int) p,
+                    (::snk::contextlib::GeneratorContextManager_<str>*) result_2, (str) c,
+                    (::snk::contextlib::GeneratorContextManager_<str>*) result_3);
 
     // L124: with plain() as p:
     //           print(p)
-    ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* result_1 = plain();
+    ::snk::contextlib::GeneratorContextManager_<Int>* result_1 = plain();
             SNK_KEEP(result_1); SNK_DROP(plain); SNK_CHECK_GC(124);
-    SNK_WITH(result_1, 124, snakehead::Int p) {
+    SNK_WITH(result_1, 124, Int p) {
                 SNK_KEEP(p);
-        snakehead::print(p);  SNK_CHECK_GC(125);
+        py::print(p);  SNK_CHECK_GC(125);
     } SNK_END_WITH  SNK_PASS();
     // L126: with captured(1) as c:
     //           print(c)
-    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* result_2 =
-            captured(snakehead::Int(1));  SNK_KEEP(result_2); SNK_CHECK_GC(126);
-    SNK_WITH(result_2, 126, snakehead::str c) {
+    ::snk::contextlib::GeneratorContextManager_<str>* result_2 = captured(Int(1));
+            SNK_KEEP(result_2); SNK_CHECK_GC(126);
+    SNK_WITH(result_2, 126, str c) {
                 SNK_KEEP(c);
-        snakehead::print(c);  SNK_CHECK_GC(127);
+        py::print(c);  SNK_CHECK_GC(127);
     } SNK_END_WITH  SNK_PASS();
     // L128: with captured(2):
     //           raise KeyError(prefix)
-    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* result_3 =
-            captured(snakehead::Int(2));  SNK_KEEP(result_3); SNK_DROP(captured); SNK_CHECK_GC(128);
-    SNK_WITH(result_3, 128, snakehead::str) {
+    ::snk::contextlib::GeneratorContextManager_<str>* result_3 = captured(Int(2));
+            SNK_KEEP(result_3); SNK_DROP(captured); SNK_CHECK_GC(128);
+    SNK_WITH(result_3, 128, str) {
         // L129: raise KeyError(prefix)
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(prefix)), 129);
+        SNK_RAISE(py::exception_with<KeyError>(py::box(prefix)), 129);
     } SNK_END_WITH  SNK_PASS();
 }
 
 // L155: def returns() -> int:
-snakehead::Int returns()
+Int returns()
 {
-    SNK_DEF("returns", 155, snakehead::Int);
+    SNK_DEF("returns", 155, Int);
 
-    snakehead::Int result = 0;
+    Int result = 0;
     bool returning = false;
-            SNK_ROOTS(result, (::snk::contextlib::GeneratorContextManager_<snakehead::str>*) tag_1);
+            SNK_ROOTS(result, (::snk::contextlib::GeneratorContextManager_<str>*) tag_1);
     // L156: with tag("ret"):
     //           return 1
-    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_1 =
-            ::snk::contextlib_contextmanager::tag("ret");  SNK_KEEP(tag_1); SNK_CHECK_GC(156);
-    SNK_WITH_ASKED(tag_1, 156, snakehead::str) {
+    ::snk::contextlib::GeneratorContextManager_<str>* tag_1 = contextlib_contextmanager::tag("ret");
+            SNK_KEEP(tag_1); SNK_CHECK_GC(156);
+    SNK_WITH_ASKED(tag_1, 156, str) {
         result = 1;  SNK_KEEP(result);
         returning = true;
     } SNK_SUPPRESSED {
@@ -1717,317 +1669,287 @@ snakehead::Int returns()
 }
 
 // L161: def show(e: BaseException) -> None:
-void show(snakehead::BaseException* e)
+void show(BaseException* e)
 {
     SNK_DEF("show", 161, void);
-    SNK_ROOTS(e, (snakehead::str) snk_h_print_arg0_162_4, (snakehead::str) snk_h_print_arg2_162_4,
-            (snakehead::str) snk_h_print_arg3_162_4, (snakehead::str) snk_h_print_text1_162_4);
+    SNK_ROOTS(e, (str) print_arg0, (str) print_arg2, (str) print_arg3, (str) print_text1);
 
     // L162: print(type(e).__name__, e, repr(e.__context__), repr(e.__cause__))
-    snakehead::str snk_h_print_arg0_162_4 = snakehead::type_attr_name(snakehead::type_of(e));
-            SNK_KEEP(snk_h_print_arg0_162_4); SNK_GC();
-    snakehead::str snk_h_print_arg2_162_4 =
-            snakehead::exception_repr_or_none(snakehead::exception_context(e));
-            SNK_KEEP(snk_h_print_arg2_162_4, e); SNK_CHECK_GC(162);
-    snakehead::str snk_h_print_arg3_162_4 =
-            snakehead::exception_repr_or_none(snakehead::exception_cause(e));
-            SNK_KEEP(snk_h_print_arg3_162_4, e); SNK_CHECK_GC(162);
-    snakehead::str snk_h_print_text1_162_4 = snakehead::exception_str(e);
-            SNK_KEEP(snk_h_print_text1_162_4, e); SNK_DROP(e); SNK_CHECK_GC(162);
-    snakehead::print(snk_h_print_arg0_162_4, snk_h_print_text1_162_4, snk_h_print_arg2_162_4,
-            snk_h_print_arg3_162_4);
-            SNK_KEEP(snk_h_print_arg0_162_4, snk_h_print_arg2_162_4, snk_h_print_arg3_162_4);
-            SNK_KEEP(snk_h_print_text1_162_4);
-            SNK_DROP(snk_h_print_arg0_162_4, snk_h_print_arg2_162_4, snk_h_print_arg3_162_4);
-            SNK_DROP(snk_h_print_text1_162_4); SNK_CHECK_GC(162);
+    str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
+    str print_arg2 = py::exception_repr_or_none(py::exception_context(e));
+            SNK_KEEP(print_arg2, e); SNK_CHECK_GC(162);
+    str print_arg3 = py::exception_repr_or_none(py::exception_cause(e));
+            SNK_KEEP(print_arg3, e); SNK_CHECK_GC(162);
+    str print_text1 = py::exception_str(e);
+            SNK_KEEP(print_text1, e); SNK_DROP(e); SNK_CHECK_GC(162);
+    py::print(print_arg0, print_text1, print_arg2, print_arg3);
+            SNK_KEEP(print_arg0, print_arg2, print_arg3, print_text1);
+            SNK_DROP(print_arg0, print_arg2, print_arg3, print_text1); SNK_CHECK_GC(162);
 }
 
 // L165: def main() -> None:
 void main()
 {
     SNK_DEF("main", 165, void);
-    SNK_ROOTS((::snk::contextlib::GeneratorContextManager_<snakehead::str>*) tag_1,
-            (snakehead::str) a, (::snk::contextlib::GeneratorContextManagerNone_*) swallow_1,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::Int>*) reraise_1,
-            (snakehead::Int) one,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::Int>*) replace_1,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::Int>*) other_1,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::Int>*) reraise_2,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::Int>*) maybe_1,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::Int>*) maybe_2,
-            (snakehead::Int) m,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::Int>*) twice_1,
-            (snakehead::Int) w,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::Int>*) stubborn_1,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::str>*) tag_2,
-            (snakehead::str) tmp_1,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::Int>*) late_error_1,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::Int>*) counted_1,
-            (snakehead::Int) c1,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::Int>*) counted_2,
-            (snakehead::Int) c2,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::str>*) first_1,
-            (snakehead::str) f, (::snk::contextlib::GeneratorContextManager_<double>*) first_2,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::str>*) dotted_1,
-            (snakehead::str) d,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::Int>*) short_1,
-            (snakehead::Int) sh, (Account*) acct,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::Int>*) transaction_1,
-            (snakehead::Int) left,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::Int>*) transaction_2,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::str>*) tag_3,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::str>*) tag_4,
-            (snakehead::str) i, (snakehead::str) s,
-            (::snk::contextlib_contextmanager::inside*) inside_1,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::str>*) tag_5,
-            (::snk::contextlib::GeneratorContextManager_<snakehead::str>*) tag_6);
+    SNK_ROOTS((::snk::contextlib::GeneratorContextManager_<str>*) tag_1, (str) a,
+            (::snk::contextlib::GeneratorContextManagerNone_*) swallow_1,
+            (::snk::contextlib::GeneratorContextManager_<Int>*) reraise_1, (Int) one,
+            (::snk::contextlib::GeneratorContextManager_<Int>*) replace_1,
+            (::snk::contextlib::GeneratorContextManager_<Int>*) other_1,
+            (::snk::contextlib::GeneratorContextManager_<Int>*) reraise_2,
+            (::snk::contextlib::GeneratorContextManager_<Int>*) maybe_1,
+            (::snk::contextlib::GeneratorContextManager_<Int>*) maybe_2, (Int) m,
+            (::snk::contextlib::GeneratorContextManager_<Int>*) twice_1, (Int) w,
+            (::snk::contextlib::GeneratorContextManager_<Int>*) stubborn_1,
+            (::snk::contextlib::GeneratorContextManager_<str>*) tag_2, (str) tmp_1,
+            (::snk::contextlib::GeneratorContextManager_<Int>*) late_error_1,
+            (::snk::contextlib::GeneratorContextManager_<Int>*) counted_1, (Int) c1,
+            (::snk::contextlib::GeneratorContextManager_<Int>*) counted_2, (Int) c2,
+            (::snk::contextlib::GeneratorContextManager_<str>*) first_1, (str) f,
+            (::snk::contextlib::GeneratorContextManager_<double>*) first_2,
+            (::snk::contextlib::GeneratorContextManager_<str>*) dotted_1, (str) d,
+            (::snk::contextlib::GeneratorContextManager_<Int>*) short_1, (Int) sh, (Account*) acct,
+            (::snk::contextlib::GeneratorContextManager_<Int>*) transaction_1, (Int) left,
+            (::snk::contextlib::GeneratorContextManager_<Int>*) transaction_2,
+            (::snk::contextlib::GeneratorContextManager_<str>*) tag_3,
+            (::snk::contextlib::GeneratorContextManager_<str>*) tag_4, (str) i, (str) s,
+            (contextlib_contextmanager::inside*) inside_1,
+            (::snk::contextlib::GeneratorContextManager_<str>*) tag_5,
+            (::snk::contextlib::GeneratorContextManager_<str>*) tag_6);
 
     // L166: with tag("a") as a:
     //           print("body", a)
-    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_1 =
-            ::snk::contextlib_contextmanager::tag("a");  SNK_KEEP(tag_1); SNK_CHECK_GC(166);
-    SNK_WITH(tag_1, 166, snakehead::str a) {
+    ::snk::contextlib::GeneratorContextManager_<str>* tag_1 = contextlib_contextmanager::tag("a");
+            SNK_KEEP(tag_1); SNK_CHECK_GC(166);
+    SNK_WITH(tag_1, 166, str a) {
                 SNK_KEEP(a);
-        snakehead::print("body", a);  SNK_CHECK_GC(167);
+        py::print("body", a);  SNK_CHECK_GC(167);
     } SNK_END_WITH  SNK_PASS();
     // L168: with swallow("x", "y"):
     //           raise KeyError("k")
     ::snk::contextlib::GeneratorContextManagerNone_* swallow_1 =
-            ::snk::contextlib_contextmanager::swallow(
-            snakehead::tuple_of<snakehead::str>{"x", "y"});  SNK_KEEP(swallow_1); SNK_CHECK(168);
+            contextlib_contextmanager::swallow(tuple_of<str>{"x", "y"});
+            SNK_KEEP(swallow_1); SNK_CHECK(168);
     SNK_WITH(swallow_1, 168, void) {
         // L169: raise KeyError("k")
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                snakehead::box(snakehead::str("k"))), 169);
+        SNK_RAISE(py::exception_with<KeyError>(py::box(str("k"))), 169);
     } SNK_END_WITH  SNK_PASS();
-    snakehead::print("after swallow");  SNK_GC();
+    py::print("after swallow");  SNK_GC();
     SNK_TRY {
         // L172: with reraise() as one:
         //           print(one)
         //           raise ValueError("v")
-        ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* reraise_1 =
-                ::snk::contextlib_contextmanager::reraise();  SNK_KEEP(reraise_1); SNK_CHECK(172);
-        SNK_WITH(reraise_1, 172, snakehead::Int one) {
+        ::snk::contextlib::GeneratorContextManager_<Int>* reraise_1 =
+                contextlib_contextmanager::reraise();  SNK_KEEP(reraise_1); SNK_CHECK(172);
+        SNK_WITH(reraise_1, 172, Int one) {
                     SNK_KEEP(one);
-            snakehead::print(one);  SNK_CHECK_GC(173);
+            py::print(one);  SNK_CHECK_GC(173);
             // L174: raise ValueError("v")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("v"))), 174);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("v"))), 174);
         } SNK_END_WITH  SNK_PASS();
-    } SNK_EXCEPT(snakehead::ValueError, e) {
-        ::snk::contextlib_contextmanager::show(e);  SNK_CHECK(176);
+    } SNK_EXCEPT(ValueError, e) {
+        contextlib_contextmanager::show(e);  SNK_CHECK(176);
     } SNK_END_TRY
     SNK_TRY {
         // L178: with replace():
         //           raise ValueError("v2")
-        ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* replace_1 =
-                ::snk::contextlib_contextmanager::replace();  SNK_KEEP(replace_1); SNK_CHECK(178);
-        SNK_WITH(replace_1, 178, snakehead::Int) {
+        ::snk::contextlib::GeneratorContextManager_<Int>* replace_1 =
+                contextlib_contextmanager::replace();  SNK_KEEP(replace_1); SNK_CHECK(178);
+        SNK_WITH(replace_1, 178, Int) {
             // L179: raise ValueError("v2")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("v2"))), 179);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("v2"))), 179);
         } SNK_END_WITH  SNK_PASS();
-    } SNK_EXCEPT(snakehead::KeyError, e) {
-        ::snk::contextlib_contextmanager::show(e);  SNK_CHECK(181);
+    } SNK_EXCEPT(KeyError, e) {
+        contextlib_contextmanager::show(e);  SNK_CHECK(181);
     } SNK_END_TRY
     SNK_TRY {
         // L183: with other():
         //           raise ValueError("v3")
-        ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* other_1 =
-                ::snk::contextlib_contextmanager::other();  SNK_KEEP(other_1); SNK_CHECK(183);
-        SNK_WITH(other_1, 183, snakehead::Int) {
+        ::snk::contextlib::GeneratorContextManager_<Int>* other_1 =
+                contextlib_contextmanager::other();  SNK_KEEP(other_1); SNK_CHECK(183);
+        SNK_WITH(other_1, 183, Int) {
             // L184: raise ValueError("v3")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("v3"))), 184);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("v3"))), 184);
         } SNK_END_WITH  SNK_PASS();
-    } SNK_EXCEPT(snakehead::TypeError, e) {
-        ::snk::contextlib_contextmanager::show(e);  SNK_CHECK(186);
+    } SNK_EXCEPT(TypeError, e) {
+        contextlib_contextmanager::show(e);  SNK_CHECK(186);
     } SNK_END_TRY
     SNK_TRY {
         // L188: with reraise():
         //           raise KeyError("not handled there")
-        ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* reraise_2 =
-                ::snk::contextlib_contextmanager::reraise();  SNK_KEEP(reraise_2); SNK_CHECK(188);
-        SNK_WITH(reraise_2, 188, snakehead::Int) {
+        ::snk::contextlib::GeneratorContextManager_<Int>* reraise_2 =
+                contextlib_contextmanager::reraise();  SNK_KEEP(reraise_2); SNK_CHECK(188);
+        SNK_WITH(reraise_2, 188, Int) {
             // L189: raise KeyError("not handled there")
-            SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                    snakehead::box(snakehead::str("not handled there"))), 189);
+            SNK_RAISE(py::exception_with<KeyError>(py::box(str("not handled there"))), 189);
         } SNK_END_WITH  SNK_PASS();
-    } SNK_EXCEPT(snakehead::KeyError, e) {
-        ::snk::contextlib_contextmanager::show(e);  SNK_CHECK(191);
+    } SNK_EXCEPT(KeyError, e) {
+        contextlib_contextmanager::show(e);  SNK_CHECK(191);
     } SNK_END_TRY
     SNK_TRY {
         // L193: with maybe(False):
         //           print("not reached")
-        ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* maybe_1 =
-                ::snk::contextlib_contextmanager::maybe(false);  SNK_KEEP(maybe_1); SNK_CHECK(193);
-        SNK_WITH(maybe_1, 193, snakehead::Int) {
-            snakehead::print("not reached");  SNK_GC();
+        ::snk::contextlib::GeneratorContextManager_<Int>* maybe_1 =
+                contextlib_contextmanager::maybe(false);  SNK_KEEP(maybe_1); SNK_CHECK(193);
+        SNK_WITH(maybe_1, 193, Int) {
+            py::print("not reached");  SNK_GC();
         } SNK_END_WITH  SNK_PASS();
-    } SNK_EXCEPT(snakehead::RuntimeError, e) {
-        ::snk::contextlib_contextmanager::show(e);  SNK_CHECK(196);
+    } SNK_EXCEPT(RuntimeError, e) {
+        contextlib_contextmanager::show(e);  SNK_CHECK(196);
     } SNK_END_TRY
     // L197: with maybe(True) as m:
     //           print(m)
-    ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* maybe_2 =
-            ::snk::contextlib_contextmanager::maybe(true);  SNK_KEEP(maybe_2); SNK_CHECK(197);
-    SNK_WITH(maybe_2, 197, snakehead::Int m) {
+    ::snk::contextlib::GeneratorContextManager_<Int>* maybe_2 =
+            contextlib_contextmanager::maybe(true);  SNK_KEEP(maybe_2); SNK_CHECK(197);
+    SNK_WITH(maybe_2, 197, Int m) {
                 SNK_KEEP(m);
-        snakehead::print(m);  SNK_CHECK_GC(198);
+        py::print(m);  SNK_CHECK_GC(198);
     } SNK_END_WITH  SNK_PASS();
     SNK_TRY {
         // L200: with twice() as w:
         //           print(w)
-        ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* twice_1 =
-                ::snk::contextlib_contextmanager::twice();  SNK_KEEP(twice_1); SNK_CHECK(200);
-        SNK_WITH(twice_1, 200, snakehead::Int w) {
+        ::snk::contextlib::GeneratorContextManager_<Int>* twice_1 =
+                contextlib_contextmanager::twice();  SNK_KEEP(twice_1); SNK_CHECK(200);
+        SNK_WITH(twice_1, 200, Int w) {
                     SNK_KEEP(w);
-            snakehead::print(w);  SNK_CHECK_GC(201);
+            py::print(w);  SNK_CHECK_GC(201);
         } SNK_END_WITH  SNK_PASS();
-    } SNK_EXCEPT(snakehead::RuntimeError, e) {
-        ::snk::contextlib_contextmanager::show(e);  SNK_CHECK(203);
+    } SNK_EXCEPT(RuntimeError, e) {
+        contextlib_contextmanager::show(e);  SNK_CHECK(203);
     } SNK_END_TRY
     SNK_TRY {
         // L205: with stubborn():
         //           raise ValueError("v4")
-        ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* stubborn_1 =
-                ::snk::contextlib_contextmanager::stubborn();  SNK_KEEP(stubborn_1); SNK_CHECK(205);
-        SNK_WITH(stubborn_1, 205, snakehead::Int) {
+        ::snk::contextlib::GeneratorContextManager_<Int>* stubborn_1 =
+                contextlib_contextmanager::stubborn();  SNK_KEEP(stubborn_1); SNK_CHECK(205);
+        SNK_WITH(stubborn_1, 205, Int) {
             // L206: raise ValueError("v4")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("v4"))), 206);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("v4"))), 206);
         } SNK_END_WITH  SNK_PASS();
-    } SNK_EXCEPT(snakehead::RuntimeError, e) {
-        ::snk::contextlib_contextmanager::show(e);  SNK_CHECK(208);
+    } SNK_EXCEPT(RuntimeError, e) {
+        contextlib_contextmanager::show(e);  SNK_CHECK(208);
     } SNK_END_TRY
     SNK_TRY {
         // L210: with tag("stop"):
         //           raise StopIteration(10)
-        ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_2 =
-                ::snk::contextlib_contextmanager::tag("stop");  SNK_KEEP(tag_2); SNK_CHECK(210);
-        SNK_WITH(tag_2, 210, snakehead::str) {
+        ::snk::contextlib::GeneratorContextManager_<str>* tag_2 =
+                contextlib_contextmanager::tag("stop");  SNK_KEEP(tag_2); SNK_CHECK(210);
+        SNK_WITH(tag_2, 210, str) {
             // L211: raise StopIteration(10)
-            SNK_RAISE(snakehead::exception_with<snakehead::StopIteration>(
-                    snakehead::box(snakehead::Int(10))), 211);
+            SNK_RAISE(py::exception_with<StopIteration>(py::box(Int(10))), 211);
         } SNK_END_WITH  SNK_PASS();
-    } SNK_EXCEPT(snakehead::StopIteration, e) {
+    } SNK_EXCEPT(StopIteration, e) {
         // L213: print("StopIteration", repr(e))
-        snakehead::str tmp_1 = snakehead::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(213);
-        snakehead::print("StopIteration", tmp_1);
-                SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(213);
+        str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(213);
+        py::print("StopIteration", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(213);
     } SNK_END_TRY
     SNK_TRY {
         // L215: with late_error():
         //           print("late")
-        ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* late_error_1 =
-                ::snk::contextlib_contextmanager::late_error();
-                SNK_KEEP(late_error_1); SNK_CHECK(215);
-        SNK_WITH(late_error_1, 215, snakehead::Int) {
-            snakehead::print("late");  SNK_GC();
+        ::snk::contextlib::GeneratorContextManager_<Int>* late_error_1 =
+                contextlib_contextmanager::late_error();  SNK_KEEP(late_error_1); SNK_CHECK(215);
+        SNK_WITH(late_error_1, 215, Int) {
+            py::print("late");  SNK_GC();
         } SNK_END_WITH  SNK_PASS();
-    } SNK_EXCEPT(snakehead::IndexError, e) {
-        ::snk::contextlib_contextmanager::show(e);  SNK_CHECK(218);
+    } SNK_EXCEPT(IndexError, e) {
+        contextlib_contextmanager::show(e);  SNK_CHECK(218);
     } SNK_END_TRY
     // L219: with counted(1) as c1, counted(2, 3, label="m") as c2:
     //           print(c1, c2)
-    ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* counted_1 =
-            ::snk::contextlib_contextmanager::counted(1, 1, "n");
-            SNK_KEEP(counted_1); SNK_CHECK(219);
-    SNK_WITH(counted_1, 219, snakehead::Int c1) {
+    ::snk::contextlib::GeneratorContextManager_<Int>* counted_1 =
+            contextlib_contextmanager::counted(1, 1, "n");  SNK_KEEP(counted_1); SNK_CHECK(219);
+    SNK_WITH(counted_1, 219, Int c1) {
                 SNK_KEEP(c1);
         // L219: with counted(1) as c1, counted(2, 3, label="m") as c2:
         //           print(c1, c2)
-        ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* counted_2 =
-                ::snk::contextlib_contextmanager::counted(2, 3, "m");
-                SNK_KEEP(counted_2); SNK_CHECK(219);
-        SNK_WITH(counted_2, 219, snakehead::Int c2) {
+        ::snk::contextlib::GeneratorContextManager_<Int>* counted_2 =
+                contextlib_contextmanager::counted(2, 3, "m");  SNK_KEEP(counted_2); SNK_CHECK(219);
+        SNK_WITH(counted_2, 219, Int c2) {
                     SNK_KEEP(c2);
-            snakehead::print(c1, c2);  SNK_CHECK_GC(220);
+            py::print(c1, c2);  SNK_CHECK_GC(220);
         } SNK_END_WITH  SNK_PASS();
     } SNK_END_WITH  SNK_PASS();
     // L221: with first(["x", "y"]) as f:
     //           print(f)
-    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* first_1 =
-            ::snk::contextlib_contextmanager::first<snakehead::str>(
-            snakehead::list<snakehead::str>{"x", "y"});  SNK_KEEP(first_1); SNK_CHECK(221);
-    SNK_WITH(first_1, 221, snakehead::str f) {
+    ::snk::contextlib::GeneratorContextManager_<str>* first_1 =
+            contextlib_contextmanager::first<str>(list<str>{"x", "y"});
+            SNK_KEEP(first_1); SNK_CHECK(221);
+    SNK_WITH(first_1, 221, str f) {
                 SNK_KEEP(f);
-        snakehead::print(f);  SNK_CHECK_GC(222);
+        py::print(f);  SNK_CHECK_GC(222);
     } SNK_END_WITH  SNK_PASS();
     // L223: with first([1.5]) as g:
     //           print(g)
     ::snk::contextlib::GeneratorContextManager_<double>* first_2 =
-            ::snk::contextlib_contextmanager::first<double>(snakehead::list<double>{1.5});
+            contextlib_contextmanager::first<double>(list<double>{1.5});
             SNK_KEEP(first_2); SNK_CHECK(223);
     SNK_WITH(first_2, 223, double g) {
-        snakehead::print(g);  SNK_GC();
+        py::print(g);  SNK_GC();
     } SNK_END_WITH  SNK_PASS();
     // L225: with dotted() as d:
     //           print(d)
-    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* dotted_1 =
-            ::snk::contextlib_contextmanager::dotted();  SNK_KEEP(dotted_1); SNK_CHECK(225);
-    SNK_WITH(dotted_1, 225, snakehead::str d) {
+    ::snk::contextlib::GeneratorContextManager_<str>* dotted_1 =
+            contextlib_contextmanager::dotted();  SNK_KEEP(dotted_1); SNK_CHECK(225);
+    SNK_WITH(dotted_1, 225, str d) {
                 SNK_KEEP(d);
-        snakehead::print(d);  SNK_CHECK_GC(226);
+        py::print(d);  SNK_CHECK_GC(226);
     } SNK_END_WITH  SNK_PASS();
     // L227: with short() as sh:
     //           print(sh, _contextmanager_tag())
-    ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* short_1 =
-            ::snk::contextlib_contextmanager::short_();  SNK_KEEP(short_1); SNK_CHECK(227);
-    SNK_WITH(short_1, 227, snakehead::Int sh) {
+    ::snk::contextlib::GeneratorContextManager_<Int>* short_1 = contextlib_contextmanager::short_();
+            SNK_KEEP(short_1); SNK_CHECK(227);
+    SNK_WITH(short_1, 227, Int sh) {
                 SNK_KEEP(sh);
-        snakehead::print(sh, ::snk::contextlib_contextmanager::_contextmanager_tag());
-                SNK_CHECK_GC(228);
+        py::print(sh, contextlib_contextmanager::_contextmanager_tag());  SNK_CHECK_GC(228);
     } SNK_END_WITH  SNK_PASS();
-    ::snk::contextlib_contextmanager::nested("n");  SNK_CHECK(229);
-    Account* acct = snakehead::init(snakehead::make<Account>(), 100);  SNK_KEEP(acct);
+    contextlib_contextmanager::nested("n");  SNK_CHECK(229);
+    Account* acct = py::init(py::make<Account>(), 100);  SNK_KEEP(acct);
     // L231: with acct.transaction(30) as left:
     //           print("left", left)
-    ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* transaction_1 =
-            acct->transaction(30);  SNK_KEEP(transaction_1); SNK_CHECK(231);
-    SNK_WITH(transaction_1, 231, snakehead::Int left) {
+    ::snk::contextlib::GeneratorContextManager_<Int>* transaction_1 = acct->transaction(30);
+            SNK_KEEP(transaction_1); SNK_CHECK(231);
+    SNK_WITH(transaction_1, 231, Int left) {
                 SNK_KEEP(left);
-        snakehead::print("left", left);  SNK_CHECK_GC(232);
+        py::print("left", left);  SNK_CHECK_GC(232);
     } SNK_END_WITH  SNK_PASS();
     // L233: with acct.transaction(50):
     //           raise ValueError("cancel")
-    ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* transaction_2 =
-            acct->transaction(50);  SNK_KEEP(transaction_2); SNK_CHECK(233);
-    SNK_WITH(transaction_2, 233, snakehead::Int) {
+    ::snk::contextlib::GeneratorContextManager_<Int>* transaction_2 = acct->transaction(50);
+            SNK_KEEP(transaction_2); SNK_CHECK(233);
+    SNK_WITH(transaction_2, 233, Int) {
         // L234: raise ValueError("cancel")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("cancel"))), 234);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("cancel"))), 234);
     } SNK_END_WITH  SNK_PASS();
-    snakehead::print(acct->balance);  SNK_DROP(acct); SNK_CHECK_GC(235);
+    py::print(acct->balance);  SNK_DROP(acct); SNK_CHECK_GC(235);
     // L236: with tag("outer"):
     //           with tag("inner") as i:
     //               print(i)
-    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_3 =
-            ::snk::contextlib_contextmanager::tag("outer");  SNK_KEEP(tag_3); SNK_CHECK(236);
-    SNK_WITH(tag_3, 236, snakehead::str) {
+    ::snk::contextlib::GeneratorContextManager_<str>* tag_3 =
+            contextlib_contextmanager::tag("outer");  SNK_KEEP(tag_3); SNK_CHECK(236);
+    SNK_WITH(tag_3, 236, str) {
         // L237: with tag("inner") as i:
         //           print(i)
-        ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_4 =
-                ::snk::contextlib_contextmanager::tag("inner");  SNK_KEEP(tag_4); SNK_CHECK(237);
-        SNK_WITH(tag_4, 237, snakehead::str i) {
+        ::snk::contextlib::GeneratorContextManager_<str>* tag_4 =
+                contextlib_contextmanager::tag("inner");  SNK_KEEP(tag_4); SNK_CHECK(237);
+        SNK_WITH(tag_4, 237, str i) {
                     SNK_KEEP(i);
-            snakehead::print(i);  SNK_CHECK_GC(238);
+            py::print(i);  SNK_CHECK_GC(238);
         } SNK_END_WITH  SNK_PASS();
     } SNK_END_WITH  SNK_PASS();
-    snakehead::str s;  SNK_KEEP(s);
-    ::snk::contextlib_contextmanager::inside* inside_1 =
-            snakehead::make<::snk::contextlib_contextmanager::inside>();  SNK_KEEP(inside_1);
+    str s;  SNK_KEEP(s);
+    contextlib_contextmanager::inside* inside_1 = py::make<contextlib_contextmanager::inside>();
+            SNK_KEEP(inside_1);
     SNK_TRY {
         while (inside_1->snk_h_next(s)) {  SNK_KEEP(s); SNK_GC_POLL(239);
-            snakehead::print(s);  SNK_KEEP(s); SNK_CHECK(240);
+            py::print(s);  SNK_KEEP(s); SNK_CHECK(240);
         }
                 SNK_KEEP(s); SNK_CHECK(239);
     } SNK_FINALLY {
-        snakehead::close_generator(inside_1);  SNK_KEEP(inside_1); SNK_GC();
+        py::close_generator(inside_1);  SNK_KEEP(inside_1); SNK_GC();
     } SNK_END_GUARD  SNK_DROP(inside_1, s); SNK_PASS();
     // L241: print(returns())
-    snakehead::Int returns_1 = ::snk::contextlib_contextmanager::returns();  SNK_CHECK(241);
-    snakehead::print(returns_1);  SNK_CHECK_GC(241);
+    Int returns_1 = contextlib_contextmanager::returns();  SNK_CHECK(241);
+    py::print(returns_1);  SNK_CHECK_GC(241);
     for (std::int64_t k = 0; k < 3; k++) {  SNK_GC();
         bool breaking = false;
         bool continuing = false;  SNK_POLL(242);
@@ -2037,10 +1959,10 @@ void main()
         //           if k == 2:
         //               break
         //           print("k", k)
-        ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_5 =
-                ::snk::contextlib_contextmanager::tag(snakehead::format("loop", k));
+        ::snk::contextlib::GeneratorContextManager_<str>* tag_5 =
+                contextlib_contextmanager::tag(py::format("loop", k));
                 SNK_KEEP(tag_5); SNK_CHECK(243);
-        SNK_WITH_ASKED(tag_5, 243, snakehead::str) {
+        SNK_WITH_ASKED(tag_5, 243, str) {
             if (k == 0) {
                 continuing = true;
                 return;
@@ -2049,7 +1971,7 @@ void main()
                 breaking = true;
                 return;
             }
-            snakehead::print("k", k);
+            py::print("k", k);
         } SNK_SUPPRESSED {
             breaking = false;
             continuing = false;
@@ -2062,12 +1984,11 @@ void main()
     }
     // L249: with tag("last"):
     //           raise ValueError("uncaught")
-    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_6 =
-            ::snk::contextlib_contextmanager::tag("last");  SNK_KEEP(tag_6); SNK_CHECK(249);
-    SNK_WITH(tag_6, 249, snakehead::str) {
+    ::snk::contextlib::GeneratorContextManager_<str>* tag_6 =
+            contextlib_contextmanager::tag("last");  SNK_KEEP(tag_6); SNK_CHECK(249);
+    SNK_WITH(tag_6, 249, str) {
         // L250: raise ValueError("uncaught")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("uncaught"))), 250);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("uncaught"))), 250);
     } SNK_END_WITH  SNK_PASS();
 }
 
@@ -2076,21 +1997,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::contextlib_contextmanager::main();  SNK_CHECK_GC(253);
+    contextlib_contextmanager::main();  SNK_CHECK_GC(253);
 }
 
 // The module's initialisation (contextlib_contextmanager.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -2106,226 +2027,225 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::contextlib_contextmanager::snk_h_init();  SNK_CHECK(1);
+    contextlib_contextmanager::snk_h_init();  SNK_CHECK(1);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Account::trace_fields(snakehead::Tracer& t) const
+void Account::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->balance);
+    py::trace(t, this->balance);
 }
 
 SNK_CLASS_TABLES(Account, "Account", "__main__");
 
-void _contextmanager_tag_2::trace_fields(snakehead::Tracer& t) const
+void _contextmanager_tag_2::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->held_1);
-    snakehead::trace(t, this->fprev_1);
+    Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->name);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->held_1);
+    py::trace(t, this->fprev_1);
 }
 
-const snakehead::GcType _contextmanager_tag_2::gc_type{sizeof(_contextmanager_tag_2),
-        &snakehead::trace_object<_contextmanager_tag_2>, nullptr, true, 0,
+const py::GcType _contextmanager_tag_2::gc_type{sizeof(_contextmanager_tag_2),
+        &py::trace_object<_contextmanager_tag_2>, nullptr, true, 0,
         &_contextmanager_tag_2::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_contextmanager_tag_2>};
-const snakehead::Descriptor _contextmanager_tag_2::descriptor{"_contextmanager_tag_2", nullptr,
-        &_contextmanager_tag_2::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_contextmanager_tag_2>};
+        &py::keep_suspended<_contextmanager_tag_2>};
+const py::Descriptor _contextmanager_tag_2::descriptor{"_contextmanager_tag_2", nullptr,
+        &_contextmanager_tag_2::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_contextmanager_tag_2>};
 
-void _contextmanager_swallow::trace_fields(snakehead::Tracer& t) const
+void _contextmanager_swallow::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::NoneType, snakehead::NoneType,
-            snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->kinds);
-    snakehead::trace(t, this->e);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->hprev_1);
+    Generator<py::NoneType, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->kinds);
+    py::trace(t, this->e);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->hprev_1);
 }
 
 SNK_GENERATOR_TABLES(_contextmanager_swallow, "_contextmanager_swallow");
 
-void _contextmanager_reraise::trace_fields(snakehead::Tracer& t) const
+void _contextmanager_reraise::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->e);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->hprev_1);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->e);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->hprev_1);
 }
 
 SNK_GENERATOR_TABLES(_contextmanager_reraise, "_contextmanager_reraise");
 
-void _contextmanager_replace::trace_fields(snakehead::Tracer& t) const
+void _contextmanager_replace::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->e);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->hprev_1);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->e);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->hprev_1);
 }
 
 SNK_GENERATOR_TABLES(_contextmanager_replace, "_contextmanager_replace");
 
-void _contextmanager_other::trace_fields(snakehead::Tracer& t) const
+void _contextmanager_other::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->hprev_1);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->hprev_1);
 }
 
 SNK_GENERATOR_TABLES(_contextmanager_other, "_contextmanager_other");
 
-void _contextmanager_maybe::trace_fields(snakehead::Tracer& t) const
+void _contextmanager_maybe::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->give);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->give);
 }
 
 SNK_GENERATOR_TABLES(_contextmanager_maybe, "_contextmanager_maybe");
 
-void _contextmanager_twice::trace_fields(snakehead::Tracer& t) const
+void _contextmanager_twice::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
 }
 
 SNK_GENERATOR_TABLES(_contextmanager_twice, "_contextmanager_twice");
 
-void _contextmanager_stubborn::trace_fields(snakehead::Tracer& t) const
+void _contextmanager_stubborn::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->hprev_1);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->hprev_1);
 }
 
 SNK_GENERATOR_TABLES(_contextmanager_stubborn, "_contextmanager_stubborn");
 
-void _contextmanager_counted::trace_fields(snakehead::Tracer& t) const
+void _contextmanager_counted::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->start);
-    snakehead::trace(t, this->step);
-    snakehead::trace(t, this->label);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->start);
+    py::trace(t, this->step);
+    py::trace(t, this->label);
 }
 
 SNK_GENERATOR_TABLES(_contextmanager_counted, "_contextmanager_counted");
 
-void _contextmanager_dotted::trace_fields(snakehead::Tracer& t) const
+void _contextmanager_dotted::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
 }
 
 SNK_GENERATOR_TABLES(_contextmanager_dotted, "_contextmanager_dotted");
 
-void _contextmanager_late_error::trace_fields(snakehead::Tracer& t) const
+void _contextmanager_late_error::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
 }
 
 SNK_GENERATOR_TABLES(_contextmanager_late_error, "_contextmanager_late_error");
 
-void _contextmanager_short::trace_fields(snakehead::Tracer& t) const
+void _contextmanager_short::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
 }
 
 SNK_GENERATOR_TABLES(_contextmanager_short, "_contextmanager_short");
 
-void inside::trace_fields(snakehead::Tracer& t) const
+void inside::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->t);
-    snakehead::trace(t, this->tag_1);
-    snakehead::trace(t, this->with_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
+    Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->t);
+    py::trace(t, this->tag_1);
+    py::trace(t, this->with_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
 }
 
-const snakehead::GcType inside::gc_type{sizeof(inside), &snakehead::trace_object<inside>, nullptr,
-        true, 0, &inside::descriptor, nullptr, false, nullptr, &snakehead::keep_suspended<inside>};
-const snakehead::Descriptor inside::descriptor{"inside", nullptr, &inside::gc_type, nullptr, 0,
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<inside>};
+const py::GcType inside::gc_type{sizeof(inside), &py::trace_object<inside>, nullptr, true, 0,
+        &inside::descriptor, nullptr, false, nullptr, &py::keep_suspended<inside>};
+const py::Descriptor inside::descriptor{"inside", nullptr, &inside::gc_type, nullptr, 0,
+        py::Kind::Class, 0, py::object_offset_of<inside>};
 
-void Account_Zucontextmanager_transaction::trace_fields(snakehead::Tracer& t) const
+void Account_Zucontextmanager_transaction::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->amount);
-    snakehead::trace(t, this->saved);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->held_1);
-    snakehead::trace(t, this->fprev_1);
-    snakehead::trace(t, this->tstate_2);
-    snakehead::trace(t, this->hexc_2);
-    snakehead::trace(t, this->hprev_2);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->amount);
+    py::trace(t, this->saved);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->held_1);
+    py::trace(t, this->fprev_1);
+    py::trace(t, this->tstate_2);
+    py::trace(t, this->hexc_2);
+    py::trace(t, this->hprev_2);
 }
 
-const snakehead::GcType Account_Zucontextmanager_transaction::gc_type{
+const py::GcType Account_Zucontextmanager_transaction::gc_type{
         sizeof(Account_Zucontextmanager_transaction),
-        &snakehead::trace_object<Account_Zucontextmanager_transaction>, nullptr, true, 0,
+        &py::trace_object<Account_Zucontextmanager_transaction>, nullptr, true, 0,
         &Account_Zucontextmanager_transaction::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<Account_Zucontextmanager_transaction>};
-const snakehead::Descriptor Account_Zucontextmanager_transaction::descriptor{
+        &py::keep_suspended<Account_Zucontextmanager_transaction>};
+const py::Descriptor Account_Zucontextmanager_transaction::descriptor{
         "Account__contextmanager_transaction", nullptr,
-        &Account_Zucontextmanager_transaction::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Account_Zucontextmanager_transaction>};
+        &Account_Zucontextmanager_transaction::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<Account_Zucontextmanager_transaction>};
 
-void _contextmanager_plain_gen::trace_fields(snakehead::Tracer& t) const
+void _contextmanager_plain_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->held_1);
-    snakehead::trace(t, this->fprev_1);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->held_1);
+    py::trace(t, this->fprev_1);
 }
 
-const snakehead::GcType _contextmanager_plain_gen::gc_type{sizeof(_contextmanager_plain_gen),
-        &snakehead::trace_object<_contextmanager_plain_gen>, nullptr, true, 0,
+const py::GcType _contextmanager_plain_gen::gc_type{sizeof(_contextmanager_plain_gen),
+        &py::trace_object<_contextmanager_plain_gen>, nullptr, true, 0,
         &_contextmanager_plain_gen::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_contextmanager_plain_gen>};
-const snakehead::Descriptor _contextmanager_plain_gen::descriptor{"_contextmanager_plain_gen",
-        nullptr, &_contextmanager_plain_gen::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_contextmanager_plain_gen>};
+        &py::keep_suspended<_contextmanager_plain_gen>};
+const py::Descriptor _contextmanager_plain_gen::descriptor{"_contextmanager_plain_gen", nullptr,
+        &_contextmanager_plain_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_contextmanager_plain_gen>};
 
-void _contextmanager_captured_gen::trace_fields(snakehead::Tracer& t) const
+void _contextmanager_captured_gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->prefix);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->e);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->value_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->hprev_1);
+    Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->prefix);
+    py::trace(t, this->n);
+    py::trace(t, this->e);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->value_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->hprev_1);
 }
 
 SNK_GENERATOR_TABLES(_contextmanager_captured_gen, "_contextmanager_captured_gen");
 
-void _contextmanager_plain_closure_0::trace_fields(snakehead::Tracer&) const {}
+void _contextmanager_plain_closure_0::trace_fields(py::Tracer&) const {}
 
-void plain_closure_1::trace_fields(snakehead::Tracer& t) const
+void plain_closure_1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_contextmanager_plain);
+    py::trace(t, this->_contextmanager_plain);
 }
 
-void _contextmanager_captured_closure_2::trace_fields(snakehead::Tracer& t) const
+void _contextmanager_captured_closure_2::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->prefix);
+    py::trace(t, this->prefix);
 }
 
-void captured_closure_3::trace_fields(snakehead::Tracer& t) const
+void captured_closure_3::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_contextmanager_captured);
+    py::trace(t, this->_contextmanager_captured);
 }
 
 }  // namespace snk::contextlib_contextmanager

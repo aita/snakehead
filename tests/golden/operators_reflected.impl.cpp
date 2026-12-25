@@ -23,160 +23,153 @@ import snakehead;
 
 namespace snk::operators_reflected {
 
+using py::TypeError;
+
+constexpr const char* snk_file_ = "operators_reflected.py";
+
 // (object.__str__: its __repr__)
-snakehead::str Delta::str_()
+str Delta::str_()
 {
     return repr_();
 }
 
 // L10: def __init__(self, days: int) -> None:
-SNK_SMALL void Delta::init_(snakehead::Int days)
+SNK_SMALL void Delta::init_(Int days)
 {
-    this->days = snakehead::stored<snakehead::Int>(this, days);
+    this->days = py::stored<Int>(this, days);
 }
 
 // L13: def __repr__(self) -> str:
-SNK_SMALL snakehead::str Delta::repr_()
+SNK_SMALL str Delta::repr_()
 {
-    SNK_DEF("__repr__", 13, snakehead::str);
+    SNK_DEF("__repr__", 13, str);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, (snakehead::str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
     // L14: return f"Delta({self.days})"
-    snakehead::str value_1 = snakehead::format("Delta(", days, ")");
-            SNK_KEEP(value_1); SNK_CHECK_GC(14);
+    str value_1 = py::format("Delta(", this->days, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(14);
     return value_1;
 }
 
 // L16: def __mul__(self, k: int) -> "Delta":
-SNK_SMALL Delta* Delta::operator*(snakehead::Int k)
+SNK_SMALL Delta* Delta::operator*(Int k)
 {
     SNK_DEF("__mul__", 16, Delta*);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, k);
-    snakehead::print("mul", k);  SNK_KEEP(k); SNK_CHECK_GC(17);
-    return snakehead::init(snakehead::make<Delta>(), days * k);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, k);
+    py::print("mul", k);  SNK_KEEP(k); SNK_CHECK_GC(17);
+    return py::init(py::make<Delta>(), this->days * k);
 }
 
 // L20: def __rmul__(self, k: int) -> "Delta":
-SNK_SMALL Delta* Delta::snk_u_ZuZurmul_Zu(snakehead::Int k)
+SNK_SMALL Delta* Delta::snk_u_ZuZurmul_Zu(Int k)
 {
     SNK_DEF("__rmul__", 20, Delta*);  SNK_ROOTS(this, k);
 
-    snakehead::print("rmul", k);  SNK_KEEP(k); SNK_CHECK_GC(21);
-    return snakehead::init(snakehead::make<Delta>(), k * days);
+    py::print("rmul", k);  SNK_KEEP(k); SNK_CHECK_GC(21);
+    return py::init(py::make<Delta>(), k * this->days);
 }
 
 // L24: def __radd__(self, other: int) -> "Delta":
-SNK_SMALL Delta* Delta::snk_u_ZuZuradd_Zu(snakehead::Int other)
+SNK_SMALL Delta* Delta::snk_u_ZuZuradd_Zu(Int other)
 {
     SNK_DEF("__radd__", 24, Delta*);  SNK_ROOTS(this, other, (Delta*) _add_1);
 
     // L26: return self + other
-    Delta* _add_1 = operator+(std::variant<Delta*, snakehead::Int>{std::in_place_index<1>, other});
+    Delta* _add_1 = operator+(std::variant<Delta*, Int>{std::in_place_index<1>, other});
             SNK_KEEP(_add_1); SNK_DROP(other); SNK_CHECK_GC(26);
     return _add_1;
 }
 
 // L29: def __rsub__(self, other: "int | str") -> str:
-SNK_SMALL snakehead::str Delta::snk_u_ZuZursub_Zu(
-        std::variant<snakehead::Int, snakehead::str> other)
+SNK_SMALL str Delta::snk_u_ZuZursub_Zu(std::variant<Int, str> other)
 {
-    SNK_DEF("__rsub__", 29, snakehead::str);  SNK_ROOTS(this, other, (snakehead::str) value_1);
+    SNK_DEF("__rsub__", 29, str);  SNK_ROOTS(this, other, (str) value_1);
 
     // L30: return f"{other} - {self.days}"
-    snakehead::str value_1 = snakehead::format(::snk::operators_reflected::union_text_(other),
-            " - ", days);  SNK_KEEP(value_1); SNK_DROP(other); SNK_CHECK_GC(30);
+    str value_1 = py::format(operators_reflected::union_text_(other), " - ", this->days);
+            SNK_KEEP(value_1); SNK_DROP(other); SNK_CHECK_GC(30);
     return value_1;
 }
 
 // L32: def __add__(self, other: "Delta | int") -> "Delta":
-Delta* Delta::operator+(std::variant<Delta*, snakehead::Int> other)
+Delta* Delta::operator+(std::variant<Delta*, Int> other)
 {
     SNK_DEF("__add__", 32, Delta*);
 
-    snakehead::Unrooted unrooted_;
-            SNK_ROOTS(this, other, (snakehead::str) snk_h_part_operand_0_37_8,
-                    (snakehead::str) snk_h_part_operand_1_37_8);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (str) part_operand_0, (str) part_operand_1);
     if (other.index() == 0) {
-        return snakehead::init(snakehead::make<Delta>(), days + (*std::get_if<0>(&other))->days);
+        return py::init(py::make<Delta>(), this->days + (*std::get_if<0>(&other))->days);
     }
     if (*std::get_if<1>(&other) > 0) {  SNK_KEEP(other);
-        return snakehead::init(snakehead::make<Delta>(), days + *std::get_if<1>(&other));
+        return py::init(py::make<Delta>(), this->days + *std::get_if<1>(&other));
     } else {  SNK_KEEP(other);
     }
             SNK_GC();
-    snakehead::str snk_h_part_operand_0_37_8 = snakehead::type_attr_name(snakehead::type_of(this));
-            SNK_KEEP(snk_h_part_operand_0_37_8); SNK_GC();
-    snakehead::str snk_h_part_operand_1_37_8;  SNK_KEEP(snk_h_part_operand_1_37_8);
+    str part_operand_0 = py::type_attr_name(py::type_of(this));  SNK_KEEP(part_operand_0); SNK_GC();
+    str part_operand_1;  SNK_KEEP(part_operand_1);
     if (other.index() == 0) {
-        snk_h_part_operand_1_37_8 = snakehead::type_attr_name(
-                snakehead::type_of(*std::get_if<0>(&other)));
-                SNK_KEEP(snk_h_part_operand_1_37_8, other); SNK_GC();
+        part_operand_1 = py::type_attr_name(py::type_of(*std::get_if<0>(&other)));
+                SNK_KEEP(part_operand_1, other); SNK_GC();
     } else {
-        snk_h_part_operand_1_37_8 = "int";  SNK_KEEP(snk_h_part_operand_1_37_8);
+        part_operand_1 = "int";  SNK_KEEP(part_operand_1);
     }
     // L37: return NotImplemented
-    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-            snakehead::box(snakehead::format("unsupported operand type(s) for +: '",
-            snk_h_part_operand_0_37_8, "' and '", snk_h_part_operand_1_37_8, "'"))), 37);
+    SNK_RAISE(py::exception_with<TypeError>(
+            py::box(py::format("unsupported operand type(s) for +: '", part_operand_0, "' and '",
+            part_operand_1, "'"))), 37);
 }
 
 // L39: def __floordiv__(self, other: "Delta | int | None") -> int:
-snakehead::Int Delta::snk_u_ZuZufloordiv_Zu(
-        std::variant<Delta*, snakehead::Int, std::monostate> other)
+Int Delta::snk_u_ZuZufloordiv_Zu(std::variant<Delta*, Int, std::monostate> other)
 {
-    SNK_DEF("__floordiv__", 39, snakehead::Int);
-    SNK_ROOTS(this, other, (snakehead::Int) floordiv_1, (snakehead::str) snk_h_part_operand_0_42_8,
-            (snakehead::str) snk_h_part_operand_1_42_8);
+    SNK_DEF("__floordiv__", 39, Int);
+    SNK_ROOTS(this, other, (Int) floordiv_1, (str) part_operand_0, (str) part_operand_1);
 
     if (other.index() == 0 && (*std::get_if<0>(&other))->days != 0) {  SNK_KEEP(other);
         // L41: return self.days // other.days
-        snakehead::Int floordiv_1{};
-        SNK_REQUIRE(snakehead::floordiv(days, (*std::get_if<0>(&other))->days, floordiv_1), 41);
+        Int floordiv_1{};
+        SNK_REQUIRE(py::floordiv(this->days, (*std::get_if<0>(&other))->days, floordiv_1), 41);
                 SNK_KEEP(floordiv_1, other); SNK_GC();
         return floordiv_1;
     } else {  SNK_KEEP(other);
     }
             SNK_GC();
-    snakehead::str snk_h_part_operand_0_42_8 = snakehead::type_attr_name(snakehead::type_of(this));
-            SNK_KEEP(snk_h_part_operand_0_42_8); SNK_GC();
-    snakehead::str snk_h_part_operand_1_42_8;  SNK_KEEP(snk_h_part_operand_1_42_8);
+    str part_operand_0 = py::type_attr_name(py::type_of(this));  SNK_KEEP(part_operand_0); SNK_GC();
+    str part_operand_1;  SNK_KEEP(part_operand_1);
     if (other.index() == 0) {
-        snk_h_part_operand_1_42_8 = snakehead::type_attr_name(
-                snakehead::type_of(*std::get_if<0>(&other)));
-                SNK_KEEP(snk_h_part_operand_1_42_8, other); SNK_GC();
+        part_operand_1 = py::type_attr_name(py::type_of(*std::get_if<0>(&other)));
+                SNK_KEEP(part_operand_1, other); SNK_GC();
     } else if (other.index() == 1) {
-        snk_h_part_operand_1_42_8 = "int";  SNK_KEEP(snk_h_part_operand_1_42_8);
+        part_operand_1 = "int";  SNK_KEEP(part_operand_1);
     } else {
-        snk_h_part_operand_1_42_8 = "NoneType";  SNK_KEEP(snk_h_part_operand_1_42_8);
+        part_operand_1 = "NoneType";  SNK_KEEP(part_operand_1);
     }
     // L42: return NotImplemented
-    SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-            snakehead::box(snakehead::format("unsupported operand type(s) for //: '",
-            snk_h_part_operand_0_42_8, "' and '", snk_h_part_operand_1_42_8, "'"))), 42);
+    SNK_RAISE(py::exception_with<TypeError>(
+            py::box(py::format("unsupported operand type(s) for //: '", part_operand_0, "' and '",
+            part_operand_1, "'"))), 42);
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Date::str_()
+str Date::str_()
 {
     return repr_();
 }
 
 // L46: def __init__(self, day: int) -> None:
-SNK_SMALL void Date::init_(snakehead::Int day)
+SNK_SMALL void Date::init_(Int day)
 {
-    this->day = snakehead::stored<snakehead::Int>(this, day);
+    this->day = py::stored<Int>(this, day);
 }
 
 // L49: def __repr__(self) -> str:
-SNK_SMALL snakehead::str Date::repr_()
+SNK_SMALL str Date::repr_()
 {
-    SNK_DEF("__repr__", 49, snakehead::str);
+    SNK_DEF("__repr__", 49, str);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, (snakehead::str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
     // L50: return f"Date({self.day})"
-    snakehead::str value_1 = snakehead::format("Date(", day, ")");
-            SNK_KEEP(value_1); SNK_CHECK_GC(50);
+    str value_1 = py::format("Date(", this->day, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(50);
     return value_1;
 }
 
@@ -185,9 +178,9 @@ SNK_SMALL Date* Date::operator+(Delta* other)
 {
     SNK_DEF("__add__", 52, Date*);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, other);
-    snakehead::print("add");  SNK_GC();
-    return snakehead::init(snakehead::make<Date>(), day + other->days);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
+    py::print("add");  SNK_GC();
+    return py::init(py::make<Date>(), this->day + other->days);
 }
 
 // L58: def __radd__(self, other: Delta) -> "Date":
@@ -195,271 +188,252 @@ SNK_SMALL Date* Date::snk_u_ZuZuradd_Zu(Delta* other)
 {
     SNK_DEF("__radd__", 58, Date*);  SNK_ROOTS(this, other);
 
-    snakehead::print("radd");  SNK_GC();
-    return snakehead::init(snakehead::make<Date>(), day + other->days);
+    py::print("radd");  SNK_GC();
+    return py::init(py::make<Date>(), this->day + other->days);
 }
 
 // L64: def __rmul__(self, d: Date) -> int:
-SNK_SMALL snakehead::Int Scale::snk_u_ZuZurmul_Zu(Date* d)
+SNK_SMALL Int Scale::snk_u_ZuZurmul_Zu(Date* d)
 {
     return d->day * 100;
 }
 
 // L67: def __radd__(self, d: "Date | float") -> str:
-SNK_SMALL snakehead::str Scale::snk_u_ZuZuradd_Zu(std::variant<Date*, double> d)
+SNK_SMALL str Scale::snk_u_ZuZuradd_Zu(std::variant<Date*, double> d)
 {
-    SNK_DEF("__radd__", 67, snakehead::str);
+    SNK_DEF("__radd__", 67, str);
 
     // L68: return "scaled " + (repr(d) if isinstance(d, Date) else str(d))
-    snakehead::str value_1;  SNK_ROOTS(d, value_1, (snakehead::str) tmp_1);
+    str value_1;  SNK_ROOTS(d, value_1, (str) tmp_1);
     if (d.index() == 0) {
-        snakehead::str tmp_1 = snakehead::str(repr_text(*std::get_if<0>(&d)));
-                SNK_KEEP(tmp_1, d); SNK_CHECK_GC(68);
+        str tmp_1 = str(repr_text(*std::get_if<0>(&d)));  SNK_KEEP(tmp_1, d); SNK_CHECK_GC(68);
         value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
     } else {
-        value_1 = snakehead::to_str(*std::get_if<1>(&d));  SNK_KEEP(value_1, d); SNK_GC();
+        value_1 = py::to_str(*std::get_if<1>(&d));  SNK_KEEP(value_1, d); SNK_GC();
     }
             SNK_DROP(d);
     return "scaled " + value_1;
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Vec::repr_() const
+str Vec::repr_() const
 {
-    return snakehead::format("Vec(x=", x, ", y=", y, ")");
+    return py::format("Vec(x=", x, ", y=", y, ")");
 }
 
 // L76: def __mul__(self, k: float) -> "Vec":
 SNK_SMALL Vec Vec::operator*(double k) const
 {
-    return {x * k, y * k};
+    return {this->x * k, this->y * k};
 }
 
 // L79: def __rmul__(self, k: float) -> "Vec":
 SNK_SMALL Vec Vec::snk_u_ZuZurmul_Zu(double k) const
 {
-    return {k * x, k * y};
+    return {k * this->x, k * this->y};
 }
 
 // L82: def __rmatmul__(self, k: list[int]) -> float:
-SNK_SMALL double Vec::snk_u_ZuZurmatmul_Zu(snakehead::list<snakehead::Int> k) const
+SNK_SMALL double Vec::snk_u_ZuZurmatmul_Zu(list<Int> k) const
 {
     SNK_DEF_LEAF("__rmatmul__", 82, double);
 
     // L83: return k[0] * self.x + k[1] * self.y
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(k.item(0, item_1), 83);
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(item_1, value_1), 83);
-    double tmp_1 = value_1 * x;
-    snakehead::Int item_2{};
+    SNK_REQUIRE(py::to_float(item_1, value_1), 83);
+    double tmp_1 = value_1 * this->x;
+    Int item_2{};
     SNK_REQUIRE(k.item(1, item_2), 83);
     double value_2{};
-    SNK_REQUIRE(snakehead::to_float(item_2, value_2), 83);
-    return tmp_1 + value_2 * y;
+    SNK_REQUIRE(py::to_float(item_2, value_2), 83);
+    return tmp_1 + value_2 * this->y;
 }
 
 // L86: def num(n: int) -> int:
-SNK_SMALL snakehead::Int num(snakehead::Int n)
+SNK_SMALL Int num(Int n)
 {
-    SNK_DEF("num", 86, snakehead::Int);
+    SNK_DEF("num", 86, Int);
 
-    snakehead::print("num", n);  SNK_CHECK(87);
+    py::print("num", n);  SNK_CHECK(87);
     return n;
 }
 
 // L91: def delta(n: int) -> Delta:
-SNK_SMALL Delta* delta(snakehead::Int n)
+SNK_SMALL Delta* delta(Int n)
 {
     SNK_DEF("delta", 91, Delta*);  SNK_ROOTS(n);
 
-    snakehead::print("delta", n);  SNK_KEEP(n); SNK_CHECK_GC(92);
-    return snakehead::init(snakehead::make<Delta>(), n);
+    py::print("delta", n);  SNK_KEEP(n); SNK_CHECK_GC(92);
+    return py::init(py::make<Delta>(), n);
 }
 
 // operators_reflected.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<Delta>) delta_obj, (snakehead::stack<Delta>) delta_obj_1,
-            (snakehead::stack<Delta>) delta_obj_2, (snakehead::stack<Delta>) delta_obj_3,
-            (snakehead::stack<Date>) date_obj, (snakehead::stack<Date>) date_obj_1,
-            (snakehead::stack<Scale>) scale_obj, (snakehead::stack<Date>) date_obj_2,
-            (snakehead::stack<Scale>) scale_obj_1, (snakehead::stack<Scale>) scale_obj_2,
-            (snakehead::stack<Delta>) delta_obj_4, (snakehead::stack<Delta>) delta_obj_5,
-            (snakehead::stack<Delta>) delta_obj_6, (snakehead::stack<Delta>) delta_obj_7,
-            (snakehead::stack<Delta>) delta_obj_8, (snakehead::stack<Delta>) delta_obj_9,
-            (snakehead::stack<Delta>) delta_obj_10, (snakehead::stack<Delta>) delta_obj_11,
-            (snakehead::Int) num_1, (Delta*) delta_1, (Delta*) self_1,
-            (Delta*) snk_h_print_arg0_98_0, (snakehead::str) snk_h_print_arg1_98_0,
-            (snakehead::str) snk_h_print_arg2_98_0, (Date*) _add_1, (snakehead::Int) snk_u,
-            (snakehead::str) _radd_1, (snakehead::str) _radd_2, (Delta*) _rmul_2,
-            (Delta*) snk_h_print_arg0_104_0, (Delta*) snk_h_print_arg1_104_0,
-            (Delta*) snk_h_print_arg2_104_0, (snakehead::shadow::ErasedWide) snk_held_1,
-            (snakehead::Int) bad_item_1, (Delta*) self_2, (snakehead::Int) bad_1,
-            (snakehead::shadow::ErasedWide) snk_held_2, (Delta*) d_item_1, (Delta*) self_3,
-            (Delta*) d_1, (snakehead::Int) _floordiv_2, (snakehead::str) tmp_3,
-            (snakehead::Int) _floordiv_3, (snakehead::str) tmp_4);
+    SNK_ROOTS((py::stack<Delta>) delta_obj, (py::stack<Delta>) delta_obj_1,
+            (py::stack<Delta>) delta_obj_2, (py::stack<Delta>) delta_obj_3,
+            (py::stack<Date>) date_obj, (py::stack<Date>) date_obj_1, (py::stack<Scale>) scale_obj,
+            (py::stack<Date>) date_obj_2, (py::stack<Scale>) scale_obj_1,
+            (py::stack<Scale>) scale_obj_2, (py::stack<Delta>) delta_obj_4,
+            (py::stack<Delta>) delta_obj_5, (py::stack<Delta>) delta_obj_6,
+            (py::stack<Delta>) delta_obj_7, (py::stack<Delta>) delta_obj_8,
+            (py::stack<Delta>) delta_obj_9, (py::stack<Delta>) delta_obj_10,
+            (py::stack<Delta>) delta_obj_11, (Int) num_1, (Delta*) delta_1, (Delta*) self_1,
+            (Delta*) print_arg0, (str) print_arg1, (str) print_arg2, (Date*) _add_1, (Int) snk_u,
+            (str) _radd_1, (str) _radd_2, (Delta*) _rmul_2, (Delta*) print_arg0_2,
+            (Delta*) print_arg1_2, (Delta*) print_arg2_2, (py::shadow::ErasedWide) held,
+            (Int) bad_item_1, (Delta*) self_2, (Int) bad_1, (py::shadow::ErasedWide) held_2,
+            (Delta*) d_item_1, (Delta*) self_3, (Delta*) d_1, (Int) _floordiv_2, (str) tmp_3,
+            (Int) _floordiv_3, (str) tmp_4);
 
-    snakehead::stack<Delta> delta_obj;  SNK_KEEP(delta_obj);
-    snakehead::stack<Delta> delta_obj_1;  SNK_KEEP(delta_obj_1);
-    snakehead::stack<Delta> delta_obj_2;  SNK_KEEP(delta_obj_2);
-    snakehead::stack<Delta> delta_obj_3;  SNK_KEEP(delta_obj_3);
-    snakehead::stack<Date> date_obj;  SNK_KEEP(date_obj);
-    snakehead::stack<Date> date_obj_1;  SNK_KEEP(date_obj_1);
-    snakehead::stack<Scale> scale_obj;  SNK_KEEP(scale_obj);
-    snakehead::stack<Date> date_obj_2;  SNK_KEEP(date_obj_2);
-    snakehead::stack<Scale> scale_obj_1;  SNK_KEEP(scale_obj_1);
-    snakehead::stack<Scale> scale_obj_2;  SNK_KEEP(scale_obj_2);
-    snakehead::stack<Delta> delta_obj_4;  SNK_KEEP(delta_obj_4);
-    snakehead::stack<Delta> delta_obj_5;  SNK_KEEP(delta_obj_5);
-    snakehead::stack<Delta> delta_obj_6;  SNK_KEEP(delta_obj_6);
-    snakehead::stack<Delta> delta_obj_7;  SNK_KEEP(delta_obj_7);
-    snakehead::stack<Delta> delta_obj_8;  SNK_KEEP(delta_obj_8);
-    snakehead::stack<Delta> delta_obj_9;  SNK_KEEP(delta_obj_9);
-    snakehead::stack<Delta> delta_obj_10;  SNK_KEEP(delta_obj_10);
-    snakehead::stack<Delta> delta_obj_11;  SNK_KEEP(delta_obj_11);
+    py::stack<Delta> delta_obj;  SNK_KEEP(delta_obj);
+    py::stack<Delta> delta_obj_1;  SNK_KEEP(delta_obj_1);
+    py::stack<Delta> delta_obj_2;  SNK_KEEP(delta_obj_2);
+    py::stack<Delta> delta_obj_3;  SNK_KEEP(delta_obj_3);
+    py::stack<Date> date_obj;  SNK_KEEP(date_obj);
+    py::stack<Date> date_obj_1;  SNK_KEEP(date_obj_1);
+    py::stack<Scale> scale_obj;  SNK_KEEP(scale_obj);
+    py::stack<Date> date_obj_2;  SNK_KEEP(date_obj_2);
+    py::stack<Scale> scale_obj_1;  SNK_KEEP(scale_obj_1);
+    py::stack<Scale> scale_obj_2;  SNK_KEEP(scale_obj_2);
+    py::stack<Delta> delta_obj_4;  SNK_KEEP(delta_obj_4);
+    py::stack<Delta> delta_obj_5;  SNK_KEEP(delta_obj_5);
+    py::stack<Delta> delta_obj_6;  SNK_KEEP(delta_obj_6);
+    py::stack<Delta> delta_obj_7;  SNK_KEEP(delta_obj_7);
+    py::stack<Delta> delta_obj_8;  SNK_KEEP(delta_obj_8);
+    py::stack<Delta> delta_obj_9;  SNK_KEEP(delta_obj_9);
+    py::stack<Delta> delta_obj_10;  SNK_KEEP(delta_obj_10);
+    py::stack<Delta> delta_obj_11;  SNK_KEEP(delta_obj_11);
 
     // L96: print(num(2) * delta(3))
-    snakehead::Int num_1 = ::snk::operators_reflected::num(2);  SNK_KEEP(num_1); SNK_CHECK(96);
-    Delta* delta_1 = ::snk::operators_reflected::delta(3);  SNK_KEEP(delta_1); SNK_CHECK_GC(96);
+    Int num_1 = operators_reflected::num(2);  SNK_KEEP(num_1); SNK_CHECK(96);
+    Delta* delta_1 = operators_reflected::delta(3);  SNK_KEEP(delta_1); SNK_CHECK_GC(96);
     Delta* _rmul_1 = delta_1->snk_u_ZuZurmul_Zu(num_1);  SNK_DROP(delta_1); SNK_CHECK(96);
-    snakehead::str _str_1 = _rmul_1->str_();  SNK_CHECK(96);
-    snakehead::print(_str_1);  SNK_CHECK_GC(96);
+    str _str_1 = _rmul_1->str_();  SNK_CHECK(96);
+    py::print(_str_1);  SNK_CHECK_GC(96);
     // L97: print(delta(3) * num(2))
-    Delta* delta_2 = ::snk::operators_reflected::delta(3);  SNK_CHECK(97);
+    Delta* delta_2 = operators_reflected::delta(3);  SNK_CHECK(97);
     Delta* self_1 = delta_2;  SNK_KEEP(self_1);
-    snakehead::Int num_2 = ::snk::operators_reflected::num(2);  SNK_CHECK(97);
+    Int num_2 = operators_reflected::num(2);  SNK_CHECK(97);
     Delta* _mul_1 = self_1->operator*(num_2);  SNK_DROP(self_1); SNK_CHECK(97);
-    snakehead::str _str_2 = _mul_1->str_();  SNK_CHECK(97);
-    snakehead::print(_str_2);  SNK_CHECK_GC(97);
+    str _str_2 = _mul_1->str_();  SNK_CHECK(97);
+    py::print(_str_2);  SNK_CHECK_GC(97);
     // L98: print(5 + Delta(2), 5 - Delta(2), "x" - Delta(3))
-    Delta* snk_h_print_arg0_98_0 = snakehead::init(delta_obj.make(), 2)->snk_u_ZuZuradd_Zu(5);
-            SNK_KEEP(snk_h_print_arg0_98_0); SNK_CHECK_GC(98);
-    snakehead::str snk_h_print_arg1_98_0 =
-            snakehead::init(delta_obj_1.make(),
-            2)->snk_u_ZuZursub_Zu(std::variant<snakehead::Int, snakehead::str>{
-            std::in_place_index<0>, 5});  SNK_KEEP(snk_h_print_arg1_98_0); SNK_CHECK_GC(98);
-    snakehead::str snk_h_print_arg2_98_0 =
-            snakehead::init(delta_obj_2.make(),
-            3)->snk_u_ZuZursub_Zu(std::variant<snakehead::Int, snakehead::str>{
-            std::in_place_index<1>, "x"});  SNK_KEEP(snk_h_print_arg2_98_0); SNK_CHECK_GC(98);
-    snakehead::str snk_h_print_text0_98_0 = snk_h_print_arg0_98_0->str_();
-            SNK_DROP(snk_h_print_arg0_98_0); SNK_CHECK(98);
-    snakehead::print(snk_h_print_text0_98_0, snk_h_print_arg1_98_0, snk_h_print_arg2_98_0);
-            SNK_KEEP(snk_h_print_arg1_98_0, snk_h_print_arg2_98_0);
-            SNK_DROP(snk_h_print_arg1_98_0, snk_h_print_arg2_98_0); SNK_CHECK_GC(98);
+    Delta* print_arg0 = py::init(delta_obj.make(), 2)->snk_u_ZuZuradd_Zu(5);
+            SNK_KEEP(print_arg0); SNK_CHECK_GC(98);
+    str print_arg1 = py::init(delta_obj_1.make(),
+            2)->snk_u_ZuZursub_Zu(std::variant<Int, str>{std::in_place_index<0>, 5});
+            SNK_KEEP(print_arg1); SNK_CHECK_GC(98);
+    str print_arg2 = py::init(delta_obj_2.make(),
+            3)->snk_u_ZuZursub_Zu(std::variant<Int, str>{std::in_place_index<1>, "x"});
+            SNK_KEEP(print_arg2); SNK_CHECK_GC(98);
+    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(98);
+    py::print(print_text0, print_arg1, print_arg2);
+            SNK_KEEP(print_arg1, print_arg2); SNK_DROP(print_arg1, print_arg2); SNK_CHECK_GC(98);
     // L99: print(Date(1) + Delta(2))
-    Date* _add_1 = snakehead::init(date_obj.make(),
-            1)->operator+(snakehead::init(delta_obj_3.make(), 2));
+    Date* _add_1 = py::init(date_obj.make(), 1)->operator+(py::init(delta_obj_3.make(), 2));
             SNK_KEEP(_add_1); SNK_CHECK_GC(99);
-    snakehead::str _str_3 = _add_1->str_();  SNK_DROP(_add_1); SNK_CHECK(99);
-    snakehead::print(_str_3);  SNK_CHECK_GC(99);
+    str _str_3 = _add_1->str_();  SNK_DROP(_add_1); SNK_CHECK(99);
+    py::print(_str_3);  SNK_CHECK_GC(99);
     // L100: print(Date(4) * Scale(), Date(4) + Scale(), 1.5 + Scale())
-    snakehead::Int snk_u = scale_obj.make()->snk_u_ZuZurmul_Zu(
-            snakehead::init(date_obj_1.make(), 4));  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::str _radd_1 = scale_obj_1.make()->snk_u_ZuZuradd_Zu(
-            std::variant<Date*, double>{std::in_place_index<0>,
-            snakehead::init(date_obj_2.make(), 4)});  SNK_KEEP(_radd_1); SNK_CHECK_GC(100);
-    snakehead::str _radd_2 = scale_obj_2.make()->snk_u_ZuZuradd_Zu(
+    Int snk_u = scale_obj.make()->snk_u_ZuZurmul_Zu(py::init(date_obj_1.make(), 4));
+            SNK_KEEP(snk_u); SNK_GC();
+    str _radd_1 = scale_obj_1.make()->snk_u_ZuZuradd_Zu(
+            std::variant<Date*, double>{std::in_place_index<0>, py::init(date_obj_2.make(), 4)});
+            SNK_KEEP(_radd_1); SNK_CHECK_GC(100);
+    str _radd_2 = scale_obj_2.make()->snk_u_ZuZuradd_Zu(
             std::variant<Date*, double>{std::in_place_index<1>, 1.5});
             SNK_KEEP(_radd_2); SNK_CHECK_GC(100);
-    snakehead::print(snk_u, _radd_1, _radd_2);
+    py::print(snk_u, _radd_1, _radd_2);
             SNK_KEEP(_radd_1, _radd_2, snk_u); SNK_DROP(_radd_1, _radd_2); SNK_CHECK_GC(100);
     // L101: print(2.0 * Vec(1.0, 2.0), Vec(1.0, 2.0) * 3.0, [1, 2] @ Vec(3.0, 4.0))
-    double _rmatmul_1 = Vec{3.0, 4.0}.snk_u_ZuZurmatmul_Zu(snakehead::list<snakehead::Int>{1, 2});
-            SNK_CHECK(101);
-    snakehead::print(Vec{1.0, 2.0}.snk_u_ZuZurmul_Zu(2.0), Vec{1.0, 2.0} * 3.0, _rmatmul_1);
+    double _rmatmul_1 = Vec{3.0, 4.0}.snk_u_ZuZurmatmul_Zu(list<Int>{1, 2});  SNK_CHECK(101);
+    py::print(Vec{1.0, 2.0}.snk_u_ZuZurmul_Zu(2.0), Vec{1.0, 2.0} * 3.0, _rmatmul_1);
             SNK_CHECK_GC(101);
-    ::snk::operators_reflected::n = 7;
+    operators_reflected::n = 7;
     // L103: n2 = n * Delta(2)
-    Delta* _rmul_2 = snakehead::init(delta_obj_4.make(),
-            2)->snk_u_ZuZurmul_Zu(::snk::operators_reflected::n);
+    Delta* _rmul_2 = py::init(delta_obj_4.make(), 2)->snk_u_ZuZurmul_Zu(operators_reflected::n);
             SNK_KEEP(_rmul_2); SNK_CHECK_GC(103);
-    ::snk::operators_reflected::n2 = snakehead::stored_global<Delta*>(_rmul_2);
+    operators_reflected::n2 = py::stored_global<Delta*>(_rmul_2);
             SNK_DROP(_rmul_2); SNK_CHECK(103);
     // L104: print(n2, Delta(1) + Delta(2), Delta(1) + 4)
-    Delta* snk_h_print_arg0_104_0 = ::snk::operators_reflected::n2;
-            SNK_KEEP(snk_h_print_arg0_104_0);
-    Delta* snk_h_print_arg1_104_0 = snakehead::init(delta_obj_6.make(),
-            1)->operator+(std::variant<Delta*, snakehead::Int>{std::in_place_index<0>,
-            snakehead::init(delta_obj_5.make(), 2)});
-            SNK_KEEP(snk_h_print_arg1_104_0); SNK_CHECK_GC(104);
-    Delta* snk_h_print_arg2_104_0 = snakehead::init(delta_obj_7.make(),
-            1)->operator+(std::variant<Delta*, snakehead::Int>{std::in_place_index<1>, 4});
-            SNK_KEEP(snk_h_print_arg2_104_0); SNK_CHECK_GC(104);
-    snakehead::str snk_h_print_text0_104_0 = snk_h_print_arg0_104_0->str_();
-            SNK_DROP(snk_h_print_arg0_104_0); SNK_CHECK(104);
-    snakehead::str snk_h_print_text1_104_0 = snk_h_print_arg1_104_0->str_();
-            SNK_DROP(snk_h_print_arg1_104_0); SNK_CHECK(104);
-    snakehead::str snk_h_print_text2_104_0 = snk_h_print_arg2_104_0->str_();
-            SNK_DROP(snk_h_print_arg2_104_0); SNK_CHECK(104);
-    snakehead::print(snk_h_print_text0_104_0, snk_h_print_text1_104_0, snk_h_print_text2_104_0);
-            SNK_CHECK_GC(104);
+    Delta* print_arg0_2 = operators_reflected::n2;  SNK_KEEP(print_arg0_2);
+    Delta* print_arg1_2 = py::init(delta_obj_6.make(),
+            1)->operator+(std::variant<Delta*, Int>{std::in_place_index<0>,
+            py::init(delta_obj_5.make(), 2)});  SNK_KEEP(print_arg1_2); SNK_CHECK_GC(104);
+    Delta* print_arg2_2 = py::init(delta_obj_7.make(),
+            1)->operator+(std::variant<Delta*, Int>{std::in_place_index<1>, 4});
+            SNK_KEEP(print_arg2_2); SNK_CHECK_GC(104);
+    str print_text0_2 = print_arg0_2->str_();  SNK_DROP(print_arg0_2); SNK_CHECK(104);
+    str print_text1 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(104);
+    str print_text2 = print_arg2_2->str_();  SNK_DROP(print_arg2_2); SNK_CHECK(104);
+    py::print(print_text0_2, print_text1, print_text2);  SNK_CHECK_GC(104);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, 1};  SNK_KEEP(snk_held_1);
-        for (snakehead::Int bad_item_1 : snk_held_1) {  SNK_KEEP(bad_item_1); SNK_GC();
-            ::snk::operators_reflected::bad = bad_item_1;  SNK_POLL(105);
-            ::snk::operators_reflected::snk_h_set_bad = true;
+        auto&& held = list<Int>{0, 1};  SNK_KEEP(held);
+        for (Int bad_item_1 : held) {  SNK_KEEP(bad_item_1); SNK_GC();
+            operators_reflected::bad = bad_item_1;  SNK_POLL(105);
+            operators_reflected::snk_h_set_bad = true;
             SNK_TRY {
                 // L107: print(Delta(1) + (bad - 1))
-                Delta* self_2 = snakehead::init(delta_obj_8.make(), 1);  SNK_KEEP(self_2);
-                snakehead::Int bad_1 = ::snk::operators_reflected::bad;  SNK_KEEP(bad_1);
+                Delta* self_2 = py::init(delta_obj_8.make(), 1);  SNK_KEEP(self_2);
+                Int bad_1 = operators_reflected::bad;  SNK_KEEP(bad_1);
                 Delta* _add_2 = self_2->operator+(
-                        std::variant<Delta*, snakehead::Int>{std::in_place_index<1>, bad_1 - 1});
+                        std::variant<Delta*, Int>{std::in_place_index<1>, bad_1 - 1});
                         SNK_DROP(self_2); SNK_CHECK(107);
-                snakehead::str _str_4 = _add_2->str_();  SNK_CHECK(107);
-                snakehead::print(_str_4);  SNK_CHECK(107);
-            } SNK_EXCEPT(snakehead::TypeError, e) {
+                str _str_4 = _add_2->str_();  SNK_CHECK(107);
+                py::print(_str_4);  SNK_CHECK(107);
+            } SNK_EXCEPT(TypeError, e) {
                 // L109: print(e)
-                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(109);
-                snakehead::print(tmp_1);  SNK_CHECK(109);
+                str tmp_1 = py::exception_str(e);  SNK_CHECK(109);
+                py::print(tmp_1);  SNK_CHECK(109);
             } SNK_END_TRY
         }
     }
     {
-        auto&& snk_held_2 = snakehead::list<Delta*>{snakehead::init(snakehead::make<Delta>(), 2),
-                snakehead::init(snakehead::make<Delta>(), 0)};  SNK_KEEP(snk_held_2);
-        for (Delta* d_item_1 : snk_held_2) {  SNK_KEEP(d_item_1); SNK_GC();
-            ::snk::operators_reflected::d = d_item_1;  SNK_POLL(110);
-            ::snk::operators_reflected::snk_h_set_d = true;
+        auto&& held_2 = list<Delta*>{py::init(py::make<Delta>(), 2),
+                py::init(py::make<Delta>(), 0)};  SNK_KEEP(held_2);
+        for (Delta* d_item_1 : held_2) {  SNK_KEEP(d_item_1); SNK_GC();
+            operators_reflected::d = d_item_1;  SNK_POLL(110);
+            operators_reflected::snk_h_set_d = true;
             SNK_TRY {
                 // L112: print(Delta(4) // d)
-                Delta* self_3 = snakehead::init(delta_obj_9.make(), 4);  SNK_KEEP(self_3);
-                Delta* d_1 = ::snk::operators_reflected::d;  SNK_KEEP(d_1);
-                snakehead::Int _floordiv_1 =
-                        self_3->snk_u_ZuZufloordiv_Zu(
-                        std::variant<Delta*, snakehead::Int, std::monostate>{std::in_place_index<0>,
-                        d_1});  SNK_DROP(d_1, self_3); SNK_CHECK(112);
-                snakehead::print(_floordiv_1);  SNK_CHECK(112);
-            } SNK_EXCEPT(snakehead::TypeError, e) {
+                Delta* self_3 = py::init(delta_obj_9.make(), 4);  SNK_KEEP(self_3);
+                Delta* d_1 = operators_reflected::d;  SNK_KEEP(d_1);
+                Int _floordiv_1 = self_3->snk_u_ZuZufloordiv_Zu(
+                        std::variant<Delta*, Int, std::monostate>{std::in_place_index<0>, d_1});
+                        SNK_DROP(d_1, self_3); SNK_CHECK(112);
+                py::print(_floordiv_1);  SNK_CHECK(112);
+            } SNK_EXCEPT(TypeError, e) {
                 // L114: print(e)
-                snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_CHECK(114);
-                snakehead::print(tmp_2);  SNK_CHECK(114);
+                str tmp_2 = py::exception_str(e);  SNK_CHECK(114);
+                py::print(tmp_2);  SNK_CHECK(114);
             } SNK_END_TRY
         }
     }
     SNK_TRY {
         // L116: print(Delta(4) // None)
-        snakehead::Int _floordiv_2 = snakehead::init(delta_obj_10.make(),
-                4)->snk_u_ZuZufloordiv_Zu(std::variant<Delta*, snakehead::Int, std::monostate>{
+        Int _floordiv_2 = py::init(delta_obj_10.make(),
+                4)->snk_u_ZuZufloordiv_Zu(std::variant<Delta*, Int, std::monostate>{
                 std::in_place_index<2>});  SNK_KEEP(_floordiv_2); SNK_CHECK_GC(116);
-        snakehead::print(_floordiv_2);  SNK_KEEP(_floordiv_2); SNK_CHECK_GC(116);
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        py::print(_floordiv_2);  SNK_KEEP(_floordiv_2); SNK_CHECK_GC(116);
+    } SNK_EXCEPT(TypeError, e) {
         // L118: print(e)
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(118);
-        snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(118);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(118);
+        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(118);
     } SNK_END_TRY
     SNK_TRY {
         // L120: print(Delta(4) // 2)
-        snakehead::Int _floordiv_3 = snakehead::init(delta_obj_11.make(),
-                4)->snk_u_ZuZufloordiv_Zu(std::variant<Delta*, snakehead::Int, std::monostate>{
+        Int _floordiv_3 = py::init(delta_obj_11.make(),
+                4)->snk_u_ZuZufloordiv_Zu(std::variant<Delta*, Int, std::monostate>{
                 std::in_place_index<1>, 2});  SNK_KEEP(_floordiv_3); SNK_CHECK_GC(120);
-        snakehead::print(_floordiv_3);  SNK_KEEP(_floordiv_3); SNK_CHECK_GC(120);
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        py::print(_floordiv_3);  SNK_KEEP(_floordiv_3); SNK_CHECK_GC(120);
+    } SNK_EXCEPT(TypeError, e) {
         // L122: print(e)
-        snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(122);
-        snakehead::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(122);
+        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(122);
+        py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(122);
     } SNK_END_TRY
 }
 
@@ -467,19 +441,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -491,40 +465,38 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::operators_reflected::snk_h_init();  SNK_CHECK(96);
+    operators_reflected::snk_h_init();  SNK_CHECK(96);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Delta::trace_fields(snakehead::Tracer& t) const
+void Delta::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->days);
+    py::trace(t, this->days);
 }
 
 SNK_CLASS_TABLES(Delta, "Delta", "__main__");
 
-void Date::trace_fields(snakehead::Tracer& t) const
+void Date::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->day);
+    py::trace(t, this->day);
 }
 
 SNK_CLASS_TABLES(Date, "Date", "__main__");
 
-void Scale::trace_fields(snakehead::Tracer&) const {}
+void Scale::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Scale::gc_type{sizeof(Scale), nullptr, nullptr, false, 0,
-        &Scale::descriptor};
-const snakehead::Descriptor Scale::descriptor{"Scale", nullptr, &Scale::gc_type, "__main__",
-        snakehead::type_id("__main__", "Scale"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Scale>};
+const py::GcType Scale::gc_type{sizeof(Scale), nullptr, nullptr, false, 0, &Scale::descriptor};
+const py::Descriptor Scale::descriptor{"Scale", nullptr, &Scale::gc_type, "__main__",
+        py::type_id("__main__", "Scale"), py::Kind::Class, 0, py::object_offset_of<Scale>};
 
-void Vec::trace_fields(snakehead::Tracer& t) const
+void Vec::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
 }
 
-const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Vec"), snakehead::Kind::Value};
+const py::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Vec"), py::Kind::Value};
 
 }  // namespace snk::operators_reflected

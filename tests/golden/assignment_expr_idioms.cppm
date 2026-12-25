@@ -16,57 +16,62 @@ export module assignment_expr_idioms;
 
 import snakehead;
 
+namespace snk::assignment_expr_idioms {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::assignment_expr_idioms
+
 export namespace snk::assignment_expr_idioms {
 
-inline constexpr const char* snk_file_ = "assignment_expr_idioms.py";
-
 // L5: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
-    snakehead::member<P> nxt{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
+    py::member<P> nxt{};
 
     // L6: def __init__(self, v: int, nxt: "P | None" = None) -> None:
-    SNK_SMALL void init_(snakehead::Int v, P* nxt = nullptr);
+    SNK_SMALL void init_(Int v, P* nxt = nullptr);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L35: class Lexer:
-struct Lexer : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str s{};
-    snakehead::Int i{};
-    snakehead::member<P> cur{};
+struct Lexer : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str s{};
+    Int i{};
+    py::member<P> cur{};
 
     // L36: def __init__(self, s: str) -> None:
-    SNK_SMALL void init_(snakehead::str s);
+    SNK_SMALL void init_(str s);
 
     // L41: def next(self) -> str:
-    SNK_SMALL snakehead::str next();
+    SNK_SMALL str next();
 
     // L47: def all(self) -> list[str]:
-    snakehead::list<snakehead::str> all();
+    list<str> all();
 
     // L55: def load(self, k: int) -> int:
-    snakehead::Int load(snakehead::Int k);
+    Int load(Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: def mk(k: int) -> P | None:
-SNK_SMALL P* mk(snakehead::Int k);
+SNK_SMALL P* mk(Int k);
 
 // L15: def early(k: int) -> int:
-snakehead::Int early(snakehead::Int k);
+Int early(Int k);
 
 // L21: def find(d: dict[str, int], k: str) -> int:
-snakehead::Int find(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::str k);
+Int find(dict<str, Int> d, str k);
 
 // L29: def attr(p: P | None) -> int:
-snakehead::Int attr(P* p);
+Int attr(P* p);
 
 // L61: def main() -> None:
 void main();

@@ -1,242 +1,242 @@
 snakehead-sourcemap 1
 file heapq.cppm ../../stdlib/heapq.py
-59 32 def heappush[T: Ordered](heap: list[T], item: T, /) -> None:
-63 34 heap.append(item)
-64 35 _siftdown(heap, 0, len(heap) - 1)
-70 38 def heappop[T: Ordered](heap: list[T], /) -> T:
-74 40 if len(heap) == 0:
-76 41 raise IndexError("index out of range")  # CPython's _heapq message
-79 42 lastelt = heap.pop()
-80 43 if heap:
-81 44 returnitem = heap[0]
-82 45 heap[0] = lastelt
-83 46 _siftup(heap, 0)
-84 47 return returnitem
-86 48 return lastelt
-99 51 def heapreplace[T: Ordered](heap: list[T], item: T, /) -> T:
-103 62 if len(heap) == 0:
-105 63 raise IndexError("index out of range")  # CPython's _heapq message
-108 64 returnitem = heap[0]
-109 65 heap[0] = item
-110 66 _siftup(heap, 0)
-111 67 return returnitem
-119 70 def heappushpop[T: Ordered](heap: list[T], item: T, /) -> T:
-123 76 if heap and heap[0] < item:
-125 77 returnitem = heap[0]
-128 78 heap[0] = item
-129 79 _siftup(heap, 0)
-130 80 return returnitem
-132 81 return item
-137 84 def heapify[T: Ordered](heap: list[T], /) -> None:
-141 86 n = len(heap)
-144 87 for i in reversed(range(n // 2)):
-152 88 _siftup(heap, i)
-161 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
-167 290 newitem = heap[pos]
-170 291 while pos > startpos:
-171 292 parentpos = (pos - 1) >> 1
-173 293 parent = heap[parentpos]
-176 294 if newitem < parent:
-177 295 heap[pos] = parent
-178 296 pos = parentpos
-179 297 continue
-181 298 break
-183 299 heap[pos] = newitem
-187 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
-191 303 endpos = len(heap)
-192 304 startpos = pos
-194 305 newitem = heap[pos]
-197 306 childpos = 2 * pos + 1
-198 307 while childpos < endpos:
-199 308 rightpos = childpos + 1
-202 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
-208 310 childpos = rightpos
-212 311 heap[pos] = heap[childpos]
-215 312 pos = childpos
-216 313 childpos = 2 * pos + 1
-218 314 heap[pos] = newitem
-219 315 _siftdown(heap, startpos, pos)
-227 396 def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None:
-232 397 heap.append(item)
-233 398 _siftdown_objects(heap, 0, len(heap) - 1, less)
-238 401 def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T:
-242 402 if len(heap) == 0:
-244 403 raise IndexError("index out of range")  # CPython's _heapq message
-247 404 lastelt = heap.pop()
-248 405 if heap:
-249 406 returnitem = heap[0]
-250 407 heap[0] = lastelt
-251 408 _siftup_objects(heap, 0, less)
-252 409 return returnitem
-254 410 return lastelt
-258 413 def _heapreplace_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T:
-263 414 if len(heap) == 0:
-265 415 raise IndexError("index out of range")  # CPython's _heapq message
-268 416 returnitem = heap[0]
-269 417 heap[0] = item
-270 418 _siftup_objects(heap, 0, less)
-271 419 return returnitem
-275 422 def _heappushpop_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T:
-287 423 if heap and less(heap[0], item):
-290 424 if len(heap) == 0:
-292 425 raise IndexError("index out of range")  # emptied by the comparison
-295 426 returnitem = heap[0]
-296 427 heap[0] = item
-297 428 _siftup_objects(heap, 0, less)
-298 429 return returnitem
-301 430 return item
-305 433 def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None:
-309 434 n = len(heap)
-312 435 for i in reversed(range(n // 2)):
-320 436 _siftup_objects(heap, i, less)
-326 443 def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None:
-331 444 size = len(heap)
-333 445 if pos >= size:
-335 446 raise IndexError("index out of range")
-338 447 while pos > startpos:
-339 448 parentpos = (pos - 1) >> 1
-342 449 before = less(heap[pos], heap[parentpos])
-346 450 if len(heap) != size:
-348 451 raise RuntimeError("list changed size during iteration")
-351 452 if not before:
-352 453 break
-354 454 parent = heap[parentpos]
-355 455 heap[parentpos] = heap[pos]
-356 456 heap[pos] = parent
-357 457 pos = parentpos
-362 460 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
-367 461 endpos = len(heap)
-368 462 startpos = pos
-371 463 if pos >= endpos:
-373 464 raise IndexError("index out of range")
-376 465 while pos < endpos >> 1:
-377 466 childpos = 2 * pos + 1
-379 467 if childpos + 1 < endpos:
-382 468 if not less(heap[childpos], heap[childpos + 1]):
-387 469 childpos += 1
-389 470 if len(heap) != endpos:
-391 471 raise RuntimeError("list changed size during iteration")
-396 472 child = heap[childpos]
-399 473 heap[childpos] = heap[pos]
-400 474 heap[pos] = child
-401 475 pos = childpos
-403 476 _siftdown_objects(heap, startpos, pos, less)
+55 32 def heappush[T: Ordered](heap: list[T], item: T, /) -> None:
+59 34 heap.append(item)
+60 35 _siftdown(heap, 0, len(heap) - 1)
+65 38 def heappop[T: Ordered](heap: list[T], /) -> T:
+69 40 if len(heap) == 0:
+71 41 raise IndexError("index out of range")  # CPython's _heapq message
+73 42 lastelt = heap.pop()
+74 43 if heap:
+75 44 returnitem = heap[0]
+76 45 heap[0] = lastelt
+77 46 _siftup(heap, 0)
+78 47 return returnitem
+80 48 return lastelt
+93 51 def heapreplace[T: Ordered](heap: list[T], item: T, /) -> T:
+97 62 if len(heap) == 0:
+99 63 raise IndexError("index out of range")  # CPython's _heapq message
+101 64 returnitem = heap[0]
+102 65 heap[0] = item
+103 66 _siftup(heap, 0)
+104 67 return returnitem
+112 70 def heappushpop[T: Ordered](heap: list[T], item: T, /) -> T:
+116 76 if heap and heap[0] < item:
+118 77 returnitem = heap[0]
+121 78 heap[0] = item
+122 79 _siftup(heap, 0)
+123 80 return returnitem
+125 81 return item
+130 84 def heapify[T: Ordered](heap: list[T], /) -> None:
+134 86 n = len(heap)
+137 87 for i in reversed(range(n // 2)):
+144 88 _siftup(heap, i)
+153 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+158 290 newitem = heap[pos]
+161 291 while pos > startpos:
+162 292 parentpos = (pos - 1) >> 1
+164 293 parent = heap[parentpos]
+167 294 if newitem < parent:
+168 295 heap[pos] = parent
+169 296 pos = parentpos
+170 297 continue
+172 298 break
+174 299 heap[pos] = newitem
+178 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
+182 303 endpos = len(heap)
+183 304 startpos = pos
+185 305 newitem = heap[pos]
+188 306 childpos = 2 * pos + 1
+189 307 while childpos < endpos:
+190 308 rightpos = childpos + 1
+193 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
+199 310 childpos = rightpos
+203 311 heap[pos] = heap[childpos]
+206 312 pos = childpos
+207 313 childpos = 2 * pos + 1
+209 314 heap[pos] = newitem
+210 315 _siftdown(heap, startpos, pos)
+218 396 def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None:
+222 397 heap.append(item)
+223 398 _siftdown_objects(heap, 0, len(heap) - 1, less)
+228 401 def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T:
+232 402 if len(heap) == 0:
+234 403 raise IndexError("index out of range")  # CPython's _heapq message
+236 404 lastelt = heap.pop()
+237 405 if heap:
+238 406 returnitem = heap[0]
+239 407 heap[0] = lastelt
+240 408 _siftup_objects(heap, 0, less)
+241 409 return returnitem
+243 410 return lastelt
+247 413 def _heapreplace_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T:
+251 414 if len(heap) == 0:
+253 415 raise IndexError("index out of range")  # CPython's _heapq message
+255 416 returnitem = heap[0]
+256 417 heap[0] = item
+257 418 _siftup_objects(heap, 0, less)
+258 419 return returnitem
+262 422 def _heappushpop_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T:
+273 423 if heap and less(heap[0], item):
+276 424 if len(heap) == 0:
+278 425 raise IndexError("index out of range")  # emptied by the comparison
+280 426 returnitem = heap[0]
+281 427 heap[0] = item
+282 428 _siftup_objects(heap, 0, less)
+283 429 return returnitem
+286 430 return item
+290 433 def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None:
+294 434 n = len(heap)
+297 435 for i in reversed(range(n // 2)):
+304 436 _siftup_objects(heap, i, less)
+310 443 def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None:
+314 444 size = len(heap)
+316 445 if pos >= size:
+318 446 raise IndexError("index out of range")
+320 447 while pos > startpos:
+321 448 parentpos = (pos - 1) >> 1
+323 449 before = less(heap[pos], heap[parentpos])
+327 450 if len(heap) != size:
+329 451 raise RuntimeError("list changed size during iteration")
+332 452 if not before:
+333 453 break
+335 454 parent = heap[parentpos]
+336 455 heap[parentpos] = heap[pos]
+337 456 heap[pos] = parent
+338 457 pos = parentpos
+343 460 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
+347 461 endpos = len(heap)
+348 462 startpos = pos
+350 463 if pos >= endpos:
+352 464 raise IndexError("index out of range")
+354 465 while pos < endpos >> 1:
+355 466 childpos = 2 * pos + 1
+356 467 if childpos + 1 < endpos:
+359 468 if not less(heap[childpos], heap[childpos + 1]):
+364 469 childpos += 1
+366 470 if len(heap) != endpos:
+368 471 raise RuntimeError("list changed size during iteration")
+373 472 child = heap[childpos]
+376 473 heap[childpos] = heap[pos]
+377 474 heap[pos] = child
+378 475 pos = childpos
+380 476 _siftdown_objects(heap, startpos, pos, less)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file heapq_raising.cppm heapq_raising.py
-20 7 class Job:
-36 21 class Grows:
-58 47 heapq.heappush(heap, Job("new", 1))
-65 51 print(heapq.heappop(heap).name)
-72 54 print(heapq.heapreplace(heap, Job("new", 7)).name)
-79 56 print(heapq.heappushpop(heap, Job("new", 7)).name)
-86 58 heapq.heapify(heap)
-96 67 heapq.heappush(held, Grows(n, how))
-103 74 print(heapq.heappop(held).n)
-110 80 print(heapq.heappushpop(held, Grows(n)).n)
-121 92 heapq.heapify(good)
-128 94 print([heapq.heappop(good).name for _ in range(11)])
+25 7 class Job:
+41 21 class Grows:
+63 47 heapq.heappush(heap, Job("new", 1))
+70 51 print(heapq.heappop(heap).name)
+77 54 print(heapq.heapreplace(heap, Job("new", 7)).name)
+84 56 print(heapq.heappushpop(heap, Job("new", 7)).name)
+91 58 heapq.heapify(heap)
+101 67 heapq.heappush(held, Grows(n, how))
+108 74 print(heapq.heappop(held).n)
+115 80 print(heapq.heappushpop(held, Grows(n)).n)
+126 92 heapq.heapify(good)
+133 94 print([heapq.heappop(good).name for _ in range(11)])
 file heapq_raising.impl.cpp heapq_raising.py
-20 8 def __init__(self, name: str, pri: int | None) -> None:
-22 9 self.name = name
-23 10 self.pri = pri
-27 12 def __lt__(self, other: "Job") -> bool:
-31 13 if self.pri is None or other.pri is None:
-33 14 raise ValueError("no priority")
-37 15 return self.pri < other.pri
-f 28 42 12 __lt__
-45 22 def __init__(self, n: int, how: str = "") -> None:
-47 23 self.n = n
-48 24 self.how = how
-52 26 def __lt__(self, other: "Grows") -> bool:
-58 27 for x in (self, other):
-61 28 if x.how == "more":
-62 29 held.append(Grows(9))
-63 30 elif x.how == "none":
-64 31 held.clear()
-68 32 return self.n < other.n
-f 53 69 26 __lt__
-72 35 def names(heap: list[Job]) -> list[str]:
-76 36 return [j.name for j in heap]
-f 73 82 35 names
-85 39 def jobs() -> list[Job]:
-89 40 return [Job("root", None), Job("b", 4), Job("c", 3), Job("d", 8), Job("e", 5), Job("f", 9)]
-f 86 101 39 jobs
-103 47 heapq.heappush(heap, Job("new", 1))
-f 104 110 47 <lambda>
-112 51 print(heapq.heappop(heap).name)
-f 113 119 51 <lambda>
-121 54 print(heapq.heapreplace(heap, Job("new", 7)).name)
-f 122 128 54 <lambda>
-130 56 print(heapq.heappushpop(heap, Job("new", 7)).name)
-f 131 137 56 <lambda>
-139 58 heapq.heapify(heap)
-f 140 146 58 <lambda>
-149 43 def tried(what: str) -> None:
-155 44 heap = jobs()
-156 45 try:
-157 46 if what == "push":
-159 47 heapq.heappush(heap, Job("new", 1))
-163 48 elif what == "pop":
-164 49 heap[0] = Job("first", 0)
-167 50 heap[4] = Job("bad", None)
-171 51 print(heapq.heappop(heap).name)
-175 52 elif what == "replace":
-176 53 heap[5] = Job("bad", None)
-180 54 print(heapq.heapreplace(heap, Job("new", 7)).name)
-187 55 elif what == "pushpop":
-189 56 print(heapq.heappushpop(heap, Job("new", 7)).name)
-197 58 heapq.heapify(heap)
-l 157 199
-201 60 print(what, e, end=": ")
-l 200 204
-206 61 print(names(heap))
-f 150 209 43 tried
-211 67 heapq.heappush(held, Grows(n, how))
-f 212 218 67 <lambda>
-220 74 print(heapq.heappop(held).n)
-f 221 227 74 <lambda>
-229 80 print(heapq.heappushpop(held, Grows(n)).n)
-f 230 236 80 <lambda>
-239 64 def grown(how: str, n: int) -> None:
-243 65 held[:] = [Grows(k) for k in range(6)]
-261 66 try:
-263 67 heapq.heappush(held, Grows(n, how))
-267 68 print("pushed")
-l 262 268
-270 70 print(type(e).__name__, e, len(held))
-l 269 278
-279 71 held[:] = [Grows(k) for k in range(6)]
-291 72 held[1].how = how
-294 73 try:
-296 74 print(heapq.heappop(held).n)
-l 295 300
-302 76 print(type(e).__name__, e, len(held))
-l 301 310
-311 77 held[:] = [Grows(k) for k in range(6)]
-323 78 held[0].how = how
-326 79 try:
-328 80 print(heapq.heappushpop(held, Grows(n)).n)
-l 327 335
-337 82 print(type(e).__name__, e, len(held))
-l 336 345
-f 240 346 64 grown
-348 92 heapq.heapify(good)
-f 349 355 92 <lambda>
-357 94 print([heapq.heappop(good).name for _ in range(11)])
-f 358 364 94 <lambda>
-367 85 def main() -> None:
-375 86 for what in ["push", "pop", "replace", "pushpop", "heapify"]:
-379 87 tried(what)
-382 88 for how in ["more", "none"]:
-385 89 grown(how, 1)
-386 90 grown(how, 7)
-389 91 good = [Job(str(n), n * 7 % 11) for n in range(11)]
-401 92 heapq.heapify(good)
-403 93 print(names(good))
-406 94 print([heapq.heappop(good).name for _ in range(11)])
-f 368 420 85 main
-423 4 import heapq
-427 18 held: list["Grows"] = []
-430 97 main()
-f 424 431 1 <module>
-435 4 import heapq
+25 8 def __init__(self, name: str, pri: int | None) -> None:
+27 9 self.name = name
+28 10 self.pri = pri
+32 12 def __lt__(self, other: "Job") -> bool:
+36 13 if self.pri is None or other.pri is None:
+38 14 raise ValueError("no priority")
+41 15 return self.pri < other.pri
+f 33 45 12 __lt__
+48 22 def __init__(self, n: int, how: str = "") -> None:
+50 23 self.n = n
+51 24 self.how = how
+55 26 def __lt__(self, other: "Grows") -> bool:
+60 27 for x in (self, other):
+63 28 if x.how == "more":
+64 29 held.append(Grows(9))
+65 30 elif x.how == "none":
+66 31 held.clear()
+70 32 return self.n < other.n
+f 56 71 26 __lt__
+74 35 def names(heap: list[Job]) -> list[str]:
+78 36 return [j.name for j in heap]
+f 75 83 35 names
+86 39 def jobs() -> list[Job]:
+90 40 return [Job("root", None), Job("b", 4), Job("c", 3), Job("d", 8), Job("e", 5), Job("f", 9)]
+f 87 96 39 jobs
+98 47 heapq.heappush(heap, Job("new", 1))
+f 99 105 47 <lambda>
+107 51 print(heapq.heappop(heap).name)
+f 108 114 51 <lambda>
+116 54 print(heapq.heapreplace(heap, Job("new", 7)).name)
+f 117 123 54 <lambda>
+125 56 print(heapq.heappushpop(heap, Job("new", 7)).name)
+f 126 132 56 <lambda>
+134 58 heapq.heapify(heap)
+f 135 141 58 <lambda>
+144 43 def tried(what: str) -> None:
+150 44 heap = jobs()
+151 45 try:
+152 46 if what == "push":
+154 47 heapq.heappush(heap, Job("new", 1))
+157 48 elif what == "pop":
+158 49 heap[0] = Job("first", 0)
+160 50 heap[4] = Job("bad", None)
+163 51 print(heapq.heappop(heap).name)
+166 52 elif what == "replace":
+167 53 heap[5] = Job("bad", None)
+170 54 print(heapq.heapreplace(heap, Job("new", 7)).name)
+176 55 elif what == "pushpop":
+178 56 print(heapq.heappushpop(heap, Job("new", 7)).name)
+185 58 heapq.heapify(heap)
+l 152 187
+189 60 print(what, e, end=": ")
+l 188 192
+194 61 print(names(heap))
+f 145 196 43 tried
+198 67 heapq.heappush(held, Grows(n, how))
+f 199 205 67 <lambda>
+207 74 print(heapq.heappop(held).n)
+f 208 214 74 <lambda>
+216 80 print(heapq.heappushpop(held, Grows(n)).n)
+f 217 223 80 <lambda>
+226 64 def grown(how: str, n: int) -> None:
+230 65 held[:] = [Grows(k) for k in range(6)]
+243 66 try:
+245 67 heapq.heappush(held, Grows(n, how))
+248 68 print("pushed")
+l 244 249
+251 70 print(type(e).__name__, e, len(held))
+l 250 257
+258 71 held[:] = [Grows(k) for k in range(6)]
+268 72 held[1].how = how
+271 73 try:
+273 74 print(heapq.heappop(held).n)
+l 272 276
+278 76 print(type(e).__name__, e, len(held))
+l 277 284
+285 77 held[:] = [Grows(k) for k in range(6)]
+295 78 held[0].how = how
+298 79 try:
+300 80 print(heapq.heappushpop(held, Grows(n)).n)
+l 299 306
+308 82 print(type(e).__name__, e, len(held))
+l 307 314
+f 227 315 64 grown
+317 92 heapq.heapify(good)
+f 318 324 92 <lambda>
+326 94 print([heapq.heappop(good).name for _ in range(11)])
+f 327 333 94 <lambda>
+336 85 def main() -> None:
+342 86 for what in ["push", "pop", "replace", "pushpop", "heapify"]:
+345 87 tried(what)
+348 88 for how in ["more", "none"]:
+351 89 grown(how, 1)
+352 90 grown(how, 7)
+355 91 good = [Job(str(n), n * 7 % 11) for n in range(11)]
+364 92 heapq.heapify(good)
+366 93 print(names(good))
+369 94 print([heapq.heappop(good).name for _ in range(11)])
+f 337 381 85 main
+384 4 import heapq
+388 18 held: list["Grows"] = []
+390 97 main()
+f 385 391 1 <module>
+395 4 import heapq

@@ -18,12 +18,17 @@ export module functools_reduce_initial;
 
 import snakehead;
 
+namespace snk::functools_reduce_initial {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::functools_reduce_initial
+
 export namespace snk::functools_reduce_initial {
 
-inline constexpr const char* snk_file_ = "functools_reduce_initial.py";
-
 // L10: def add(a: int, b: int) -> int:
-SNK_SMALL snakehead::Int add(snakehead::Int a, snakehead::Int b);
+SNK_SMALL Int add(Int a, Int b);
 
 // L14: def main() -> None:
 void main();

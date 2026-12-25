@@ -17,106 +17,94 @@ import functools;
 
 namespace snk::cachemain {
 
+using py::Int, py::fn, py::list, py::none;
+
+constexpr const char* snk_file_ = "cachemain.py";
+
 // cachemain.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::Int) snk_h_cached_square_1, (snakehead::Int) snk_h_cached_square_2,
-            (snakehead::Int) snk_h_cached_square_3, (snakehead::Int) snk_h_cached_square_4,
-            (snakehead::Int) through_1, (snakehead::Int) through_2,
-            (::snk::functools::CacheInfo*) snk_u,
-            (snakehead::list<snakehead::Int>) snk_h_comp_11_27,
-            (snakehead::shadow::ErasedWide) snk_held_1,
-            (snakehead::fn<snakehead::Int(snakehead::Int)>) snk_h_v_f_11_27,
-            (snakehead::Int) snk_h_cached_ShapeZd_area_1,
-            (snakehead::Int) snk_h_cached_ShapeZd_area_2,
-            (snakehead::Int) snk_h_cached_ShapeZd_area_3);
+    SNK_ROOTS((Int) cached_square_1, (Int) cached_square_2, (Int) cached_square_3,
+            (Int) cached_square_4, (Int) through_1, (Int) through_2,
+            (::snk::functools::CacheInfo*) snk_u, (list<Int>) comp, (py::shadow::ErasedWide) held,
+            (fn<Int(Int)>) f, (Int) cached_ShapeZd_area_1, (Int) cached_ShapeZd_area_2,
+            (Int) cached_ShapeZd_area_3);
 
     ::snk::cachelib::snk_h_init();  SNK_CHECK_GC(3);
 
     // L7: print(square(2), cachelib.square(2), sq(2), square(x=2), square(2, "n"))
-    snakehead::Int snk_h_cached_square_1 = ::snk::cachelib::snk_h_cached_square(2, 2, "n");
-            SNK_KEEP(snk_h_cached_square_1); SNK_CHECK(7);
-    snakehead::Int snk_h_cached_square_2 = ::snk::cachelib::snk_h_cached_square(2, 2, "n");
-            SNK_KEEP(snk_h_cached_square_2); SNK_CHECK(7);
-    snakehead::Int snk_h_cached_square_3 = ::snk::cachelib::snk_h_cached_square(2, 2, "n");
-            SNK_KEEP(snk_h_cached_square_3); SNK_CHECK(7);
-    snakehead::Int snk_h_cached_square_4 = ::snk::cachelib::snk_h_cached_square(5, 2, "n");
-            SNK_KEEP(snk_h_cached_square_4); SNK_CHECK(7);
-    snakehead::Int snk_h_cached_square_5 = ::snk::cachelib::snk_h_cached_square(3, 2, "n");
-            SNK_CHECK(7);
-    snakehead::print(snk_h_cached_square_1, snk_h_cached_square_2, snk_h_cached_square_3,
-            snk_h_cached_square_4, snk_h_cached_square_5);
-            SNK_KEEP(snk_h_cached_square_1, snk_h_cached_square_2, snk_h_cached_square_3);
-            SNK_KEEP(snk_h_cached_square_4); SNK_CHECK_GC(7);
+    Int cached_square_1 = ::snk::cachelib::snk_h_cached_square(2, 2, "n");
+            SNK_KEEP(cached_square_1); SNK_CHECK(7);
+    Int cached_square_2 = ::snk::cachelib::snk_h_cached_square(2, 2, "n");
+            SNK_KEEP(cached_square_2); SNK_CHECK(7);
+    Int cached_square_3 = ::snk::cachelib::snk_h_cached_square(2, 2, "n");
+            SNK_KEEP(cached_square_3); SNK_CHECK(7);
+    Int cached_square_4 = ::snk::cachelib::snk_h_cached_square(5, 2, "n");
+            SNK_KEEP(cached_square_4); SNK_CHECK(7);
+    Int cached_square_5 = ::snk::cachelib::snk_h_cached_square(3, 2, "n");  SNK_CHECK(7);
+    py::print(cached_square_1, cached_square_2, cached_square_3, cached_square_4, cached_square_5);
+            SNK_KEEP(cached_square_1, cached_square_2, cached_square_3, cached_square_4);
+            SNK_CHECK_GC(7);
     // L8: print(through(2), through(2), through(3))
-    snakehead::Int through_1 = ::snk::cachelib::through(2);  SNK_KEEP(through_1); SNK_CHECK(8);
-    snakehead::Int through_2 = ::snk::cachelib::through(2);  SNK_KEEP(through_2); SNK_CHECK(8);
-    snakehead::Int through_3 = ::snk::cachelib::through(3);  SNK_CHECK(8);
-    snakehead::print(through_1, through_2, through_3);
-            SNK_KEEP(through_1, through_2); SNK_CHECK_GC(8);
-    snakehead::print(::snk::cachelib::snk_h_info_square(),
+    Int through_1 = ::snk::cachelib::through(2);  SNK_KEEP(through_1); SNK_CHECK(8);
+    Int through_2 = ::snk::cachelib::through(2);  SNK_KEEP(through_2); SNK_CHECK(8);
+    Int through_3 = ::snk::cachelib::through(3);  SNK_CHECK(8);
+    py::print(through_1, through_2, through_3);  SNK_KEEP(through_1, through_2); SNK_CHECK_GC(8);
+    py::print(::snk::cachelib::snk_h_info_square(),
             ::snk::cachelib::snk_h_info_square()->eq_(::snk::cachelib::snk_h_info_square()));
             SNK_CHECK_GC(9);
     ::snk::cachelib::snk_h_clear_square();
     // L11: print(square.cache_info(), [f(4) for f in [through, through]])
     ::snk::functools::CacheInfo* snk_u = ::snk::cachelib::snk_h_info_square();  SNK_KEEP(snk_u);
-    snakehead::list<snakehead::Int> snk_h_comp_11_27;  SNK_KEEP(snk_h_comp_11_27);
+    list<Int> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{
-                ::snk::cachelib::through, ::snk::cachelib::through};  SNK_KEEP(snk_held_1);
-        for (snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_v_f_11_27 : snk_held_1) {
-                    SNK_KEEP(snk_h_v_f_11_27); SNK_GC_POLL(11);
+        auto&& held = list<fn<Int(Int)>>{::snk::cachelib::through, ::snk::cachelib::through};
+                SNK_KEEP(held);
+        for (fn<Int(Int)> f : held) {  SNK_KEEP(f); SNK_GC_POLL(11);
             // L11: [f(4) for f in [through, through]])
-            snakehead::Int result_1 = snk_h_v_f_11_27(snakehead::Int(4));  SNK_CHECK(11);
-            snk_h_comp_11_27.append(result_1);
+            Int result_1 = f(Int(4));  SNK_CHECK(11);
+            comp.append(result_1);
         }
     }
-    snakehead::print(snk_u, snk_h_comp_11_27);
-            SNK_KEEP(snk_h_comp_11_27, snk_u); SNK_DROP(snk_h_comp_11_27, snk_u); SNK_CHECK_GC(11);
-    ::snk::cachemain::info = snakehead::stored_global<::snk::functools::CacheInfo*>(
+    py::print(snk_u, comp);  SNK_KEEP(comp, snk_u); SNK_DROP(comp, snk_u); SNK_CHECK_GC(11);
+    cachemain::info = py::stored_global<::snk::functools::CacheInfo*>(
             ::snk::cachelib::snk_h_info_square());
-    snakehead::print(::snk::cachemain::info->hits, ::snk::cachemain::info->misses,
-            ::snk::cachemain::info->maxsize.index() == 1, ::snk::cachemain::info->currsize);
-            SNK_CHECK_GC(13);
-    ::snk::cachemain::shape = snakehead::stored_global<::snk::cachelib::Shape>(
-            ::snk::cachelib::Shape{4});
+    py::print(cachemain::info->hits, cachemain::info->misses, cachemain::info->maxsize == none,
+            cachemain::info->currsize);  SNK_CHECK_GC(13);
+    cachemain::shape = py::stored_global<::snk::cachelib::Shape>(::snk::cachelib::Shape{4});
     // L15: print(shape.area(), shape.area(), shape.area(k=2), cachelib.Shape(4).area(k=2))
-    snakehead::Int snk_h_cached_ShapeZd_area_1 =
-            ::snk::cachelib::snk_h_cached_ShapeZd_area(2, ::snk::cachemain::shape, 1);
-            SNK_KEEP(snk_h_cached_ShapeZd_area_1); SNK_CHECK(15);
-    snakehead::Int snk_h_cached_ShapeZd_area_2 =
-            ::snk::cachelib::snk_h_cached_ShapeZd_area(2, ::snk::cachemain::shape, 1);
-            SNK_KEEP(snk_h_cached_ShapeZd_area_2); SNK_CHECK(15);
-    snakehead::Int snk_h_cached_ShapeZd_area_3 =
-            ::snk::cachelib::snk_h_cached_ShapeZd_area(10, ::snk::cachemain::shape, 2);
-            SNK_KEEP(snk_h_cached_ShapeZd_area_3); SNK_CHECK(15);
-    snakehead::Int snk_h_cached_ShapeZd_area_4 =
-            ::snk::cachelib::snk_h_cached_ShapeZd_area(10, ::snk::cachelib::Shape{4}, 2);
-            SNK_CHECK(15);
-    snakehead::print(snk_h_cached_ShapeZd_area_1, snk_h_cached_ShapeZd_area_2,
-            snk_h_cached_ShapeZd_area_3, snk_h_cached_ShapeZd_area_4);
-            SNK_KEEP(snk_h_cached_ShapeZd_area_1, snk_h_cached_ShapeZd_area_2);
-            SNK_KEEP(snk_h_cached_ShapeZd_area_3); SNK_CHECK_GC(15);
+    Int cached_ShapeZd_area_1 = ::snk::cachelib::snk_h_cached_ShapeZd_area(2, cachemain::shape, 1);
+            SNK_KEEP(cached_ShapeZd_area_1); SNK_CHECK(15);
+    Int cached_ShapeZd_area_2 = ::snk::cachelib::snk_h_cached_ShapeZd_area(2, cachemain::shape, 1);
+            SNK_KEEP(cached_ShapeZd_area_2); SNK_CHECK(15);
+    Int cached_ShapeZd_area_3 = ::snk::cachelib::snk_h_cached_ShapeZd_area(10, cachemain::shape, 2);
+            SNK_KEEP(cached_ShapeZd_area_3); SNK_CHECK(15);
+    Int cached_ShapeZd_area_4 = ::snk::cachelib::snk_h_cached_ShapeZd_area(10,
+            ::snk::cachelib::Shape{4}, 2);  SNK_CHECK(15);
+    py::print(cached_ShapeZd_area_1, cached_ShapeZd_area_2, cached_ShapeZd_area_3,
+            cached_ShapeZd_area_4);
+            SNK_KEEP(cached_ShapeZd_area_1, cached_ShapeZd_area_2, cached_ShapeZd_area_3);
+            SNK_CHECK_GC(15);
 }
 
 // The module's initialisation (cachemain.py's top): it runs once, at the first import of the module
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -125,7 +113,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::cachemain::snk_h_init();  SNK_CHECK(3);
+    cachemain::snk_h_init();  SNK_CHECK(3);
 }
 
 }  // namespace snk::cachemain

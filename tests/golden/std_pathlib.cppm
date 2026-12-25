@@ -17,20 +17,25 @@ export module std_pathlib;
 import snakehead;
 import pathlib;
 
-export namespace snk::std_pathlib {
+namespace snk::std_pathlib {
 
-inline constexpr const char* snk_file_ = "std_pathlib.py";
+namespace py = snakehead;
+using py::Iterator, py::fn, py::list, py::str;
+
+}  // namespace snk::std_pathlib
+
+export namespace snk::std_pathlib {
 
 inline ::snk::pathlib::Path* ROOT{};
 
 // L12: def attempt(what: str, f: Callable[[], str]) -> None:
-void attempt(snakehead::str what, snakehead::fn<snakehead::str()> f);
+void attempt(str what, fn<str()> f);
 
 // L19: def attempt_none(what: str, f: Callable[[], None]) -> None:
-void attempt_none(snakehead::str what, snakehead::fn<void()> f);
+void attempt_none(str what, fn<void()> f);
 
 // L27: def names(paths: Iterator[Path]) -> list[str]:
-snakehead::list<snakehead::str> names(snakehead::Iterator<::snk::pathlib::Path*>* paths);
+list<str> names(Iterator<::snk::pathlib::Path*>* paths);
 
 // L31: def show(p: PurePath) -> None:
 void show(::snk::pathlib::PurePath* p);
@@ -40,73 +45,73 @@ void flavours();
 
 // L53: sorted([PurePosixPath("b"), PurePosixPath("a/z"), PurePosixPath("a.b"), PurePosixPath("a")])
 struct lambda_closure_0 {
-    snakehead::list<snakehead::str> operator()(::snk::pathlib::PurePosixPath* snk_h_key);
+    list<str> operator()(::snk::pathlib::PurePosixPath* snk_h_key);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L56: lambda:
 struct lambda_closure_1 {
     ::snk::pathlib::PurePosixPath* q;
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L57: lambda:
 struct lambda_closure_2 {
     ::snk::pathlib::PurePosixPath* q;
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L58: lambda:
 struct lambda_closure_3 {
     ::snk::pathlib::PurePosixPath* q;
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L60: lambda:
 struct lambda_closure_4 {
     ::snk::pathlib::PurePosixPath* p;
-    snakehead::Cell<snakehead::str>* name;
-    snakehead::str operator()();
+    py::Cell<str>* name;
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L61: lambda:
 struct lambda_closure_5 {
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L62: lambda:
 struct lambda_closure_6 {
     ::snk::pathlib::PurePosixPath* p;
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L63: lambda:
 struct lambda_closure_7 {
     ::snk::pathlib::PurePosixPath* p;
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L69: lambda:
 struct lambda_closure_8 {
     ::snk::pathlib::PurePosixPath* p;
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L43: def pure() -> None:
@@ -116,49 +121,49 @@ void pure();
 struct lambda_closure_9 {
     void operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L97: lambda:
 struct lambda_closure_10 {
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L98: lambda:
 struct lambda_closure_11 {
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L102: lambda:
 struct lambda_closure_12 {
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L103: lambda:
 struct lambda_closure_13 {
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L104: lambda:
 struct lambda_closure_14 {
     void operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L106: lambda:
 struct lambda_closure_15 {
     void operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L107: lambda:
@@ -166,45 +171,45 @@ struct lambda_closure_16 {
     ::snk::pathlib::Path* a;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L108: lambda:
 struct lambda_closure_17 {
     void operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L116: lambda:
 struct lambda_closure_18 {
     ::snk::pathlib::Path* d;
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L117: lambda:
 struct lambda_closure_19 {
-    snakehead::str operator()();
+    str operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L130: lambda:
 struct lambda_closure_20 {
     void operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L73: def files() -> None:
 void files();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ROOT);
+    py::trace(tracer, ROOT);
 }
 
 // std_pathlib.py's top, which the initialisation runs.

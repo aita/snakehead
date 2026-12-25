@@ -14,9 +14,13 @@ export module arcade.snk_u_main;
 
 import snakehead;
 
-export namespace snk::arcade::snk_u_main {
+namespace snk::arcade::snk_u_main {
 
-inline constexpr const char* snk_file_ = "arcade/__main__.py";
+namespace py = snakehead;
+
+}  // namespace snk::arcade::snk_u_main
+
+export namespace snk::arcade::snk_u_main {
 
 // L9: def main() -> None:
 void main();

@@ -1,47 +1,47 @@
 snakehead-sourcemap 1
 file ordered_value_classes.cppm ordered_value_classes.py
-26 9 class P:
-53 27 class Q:
-82 34 def largest[T: Ordered](xs: list[T]) -> T:
-87 35 best = xs[0]
-90 36 for x in xs:
-93 37 if x > best:
-95 38 best = x
-98 39 return best
-f 83 99 34 largest
-102 42 def three[T: Ordered](a: T, b: T) -> tuple[bool, bool, bool, bool]:
-107 43 return a < b, a <= b, a >= b, a == b
-f 103 111 42 three
-114 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
+33 9 class P:
+60 27 class Q:
+89 34 def largest[T: Ordered](xs: list[T]) -> T:
+94 35 best = xs[0]
+97 36 for x in xs:
+100 37 if x > best:
+102 38 best = x
+105 39 return best
+f 90 106 34 largest
+109 42 def three[T: Ordered](a: T, b: T) -> tuple[bool, bool, bool, bool]:
+114 43 return a < b, a <= b, a >= b, a == b
+f 110 118 42 three
+121 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
 file ordered_value_classes.impl.cpp ordered_value_classes.py
-g 23
-g 29
-35 12 def __lt__(self, o: "P") -> bool:
-37 13 return self.n > o.n
-41 15 def __le__(self, o: "P") -> bool:
-43 16 return self.n >= o.n
-47 18 def __gt__(self, o: "P") -> bool:
-49 19 return self.n < o.n
-53 21 def __ge__(self, o: "P") -> bool:
-55 22 return self.n <= o.n
-g 59
-g 65
-71 30 def __lt__(self, o: "Q") -> bool:
-73 31 return self.n > o.n
-77 25 @total_ordering
-f 78 82 25 __le__
-f 86 90 25 __gt__
-f 94 98 25 __ge__
-100 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
-f 101 105 47 <lambda>
-f 108 112 47 <lambda>
-f 115 119 47 <lambda>
-f 122 126 47 <lambda>
-f 129 133 47 <lambda>
-f 136 140 47 <lambda>
-143 3 from functools import total_ordering
-148 46 ps, qs = [P(1), P(3), P(2)], [Q(1), Q(3), Q(2)]
+g 25
+g 31
+37 12 def __lt__(self, o: "P") -> bool:
+39 13 return self.n > o.n
+43 15 def __le__(self, o: "P") -> bool:
+45 16 return self.n >= o.n
+49 18 def __gt__(self, o: "P") -> bool:
+51 19 return self.n < o.n
+55 21 def __ge__(self, o: "P") -> bool:
+57 22 return self.n <= o.n
+g 61
+g 67
+73 30 def __lt__(self, o: "Q") -> bool:
+75 31 return self.n > o.n
+79 25 @total_ordering
+f 80 84 25 __le__
+f 88 92 25 __gt__
+f 96 100 25 __ge__
+102 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
+f 103 107 47 <lambda>
+f 110 114 47 <lambda>
+f 117 121 47 <lambda>
+f 124 128 47 <lambda>
+f 131 135 47 <lambda>
+f 138 142 47 <lambda>
+145 3 from functools import total_ordering
+150 46 ps, qs = [P(1), P(3), P(2)], [Q(1), Q(3), Q(2)]
 156 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
-183 48 print(three(P(1), P(2)), three(Q(1), Q(1)), P(1) < P(2), Q(1) <= Q(2))
-f 144 190 1 <module>
-194 3 from functools import total_ordering
+180 48 print(three(P(1), P(2)), three(Q(1), Q(1)), P(1) < P(2), Q(1) <= Q(2))
+f 146 187 1 <module>
+191 3 from functools import total_ordering

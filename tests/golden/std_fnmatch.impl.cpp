@@ -17,13 +17,17 @@ import fnmatch;
 
 namespace snk::std_fnmatch {
 
+using py::list, py::str;
+
+constexpr const char* snk_file_ = "std_fnmatch.py";
+
 // L7: def main() -> None:
 void main()
 {
     SNK_DEF("main", 7, void);
 
-    snakehead::list<snakehead::str> names = [] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+    list<str> names = [] {
+        static constexpr py::TextRow snk_rows_[] = {
             "main.py",
             "Main.py",
             "notes.txt",
@@ -33,15 +37,13 @@ void main()
             "é.py",
             "line\nbreak.py",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        return py::of_rows<list<str>>(snk_rows_);
     }();
-            SNK_ROOTS(names, (snakehead::shadow::ErasedWide) snk_held_4, (snakehead::str) pattern,
-                    (snakehead::str) snk_u, (snakehead::list<snakehead::str>) snk_h_comp_10_29,
-                    (snakehead::str) snk_h_v_n_10_29, (snakehead::list<snakehead::str>) filter_1,
-                    (snakehead::list<snakehead::str>) filterfalse_1);
+            SNK_ROOTS(names, (py::shadow::ErasedWide) held, (str) pattern, (str) snk_u,
+                    (list<str>) comp, (str) n, (list<str>) filter_1, (list<str>) filterfalse_1);
     {
-        auto&& snk_held_4 = [] {
-            static constexpr snakehead::TextRow snk_rows_[] = {
+        auto&& held = [] {
+            static constexpr py::TextRow snk_rows_[] = {
                 "*.py",
                 "?.py",
                 "[!a-m]*",
@@ -55,49 +57,43 @@ void main()
                 "[z-a]*",
                 "m[a",
             };
-            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-        }();  SNK_KEEP(snk_held_4);
-        for (snakehead::str pattern : snk_held_4) {  SNK_KEEP(pattern); SNK_GC_POLL(9);
+            return py::of_rows<list<str>>(snk_rows_);
+        }();  SNK_KEEP(held);
+        for (str pattern : held) {  SNK_KEEP(pattern); SNK_GC_POLL(9);
             // L10: print(repr(pattern), [n for n in names if fnmatch.fnmatchcase(n, pattern)],
             //         repr(fnmatch.translate(pattern)))
-            snakehead::str snk_u = snakehead::repr(pattern);  SNK_KEEP(snk_u, pattern);
-            snakehead::list<snakehead::str> snk_h_comp_10_29;  SNK_KEEP(snk_h_comp_10_29);
-            for (snakehead::str snk_h_v_n_10_29 : names) {
-                        SNK_KEEP(snk_h_v_n_10_29); SNK_GC_POLL(10);
+            str snk_u = py::repr(pattern);  SNK_KEEP(snk_u, pattern);
+            list<str> comp;  SNK_KEEP(comp);
+            for (str n : names) {  SNK_KEEP(n); SNK_GC_POLL(10);
                 // L10: [n for n in names if fnmatch.fnmatchcase(n, pattern)],
                 //         repr(fnmatch.translate(pattern)))
-                bool fnmatchcase_1 = ::snk::fnmatch::fnmatchcase(snk_h_v_n_10_29, pattern);
-                        SNK_CHECK(10);
+                bool fnmatchcase_1 = ::snk::fnmatch::fnmatchcase(n, pattern);  SNK_CHECK(10);
                 if (fnmatchcase_1) {
-                    snk_h_comp_10_29.append(snk_h_v_n_10_29);
+                    comp.append(n);
                 }
             }
-            snakehead::str translate_1 = ::snk::fnmatch::translate(pattern);  SNK_CHECK(10);
-            snakehead::str snk_u_1 = snakehead::repr(translate_1);
-            snakehead::print(snk_u, snk_h_comp_10_29, snk_u_1);
-                    SNK_KEEP(snk_h_comp_10_29, snk_u); SNK_DROP(snk_h_comp_10_29, snk_u);
-                    SNK_CHECK(10);
+            str translate_1 = ::snk::fnmatch::translate(pattern);  SNK_CHECK(10);
+            str snk_u_1 = py::repr(translate_1);
+            py::print(snk_u, comp, snk_u_1);
+                    SNK_KEEP(comp, snk_u); SNK_DROP(comp, snk_u); SNK_CHECK(10);
         }
     }
     // L11: print(fnmatch.filter(names, "*.py"))
-    snakehead::list<snakehead::str> filter_1 =
-            ::snk::fnmatch::filter(snakehead::iter_list(names), "*.py");
+    list<str> filter_1 = ::snk::fnmatch::filter(py::iter_list(names), "*.py");
             SNK_KEEP(filter_1, names); SNK_CHECK_GC(11);
-    snakehead::print(filter_1);  SNK_KEEP(filter_1); SNK_DROP(filter_1); SNK_CHECK_GC(11);
+    py::print(filter_1);  SNK_KEEP(filter_1); SNK_DROP(filter_1); SNK_CHECK_GC(11);
     // L12: print(fnmatch.filterfalse(names, "*.py"))
-    snakehead::list<snakehead::str> filterfalse_1 =
-            ::snk::fnmatch::filterfalse(snakehead::iter_list(names), "*.py");
+    list<str> filterfalse_1 = ::snk::fnmatch::filterfalse(py::iter_list(names), "*.py");
             SNK_KEEP(filterfalse_1, names); SNK_DROP(names); SNK_CHECK_GC(12);
-    snakehead::print(filterfalse_1);
-            SNK_KEEP(filterfalse_1); SNK_DROP(filterfalse_1); SNK_CHECK_GC(12);
+    py::print(filterfalse_1);  SNK_KEEP(filterfalse_1); SNK_DROP(filterfalse_1); SNK_CHECK_GC(12);
     // L13: print(fnmatch.fnmatch("main.py", "main.*"), fnmatch.fnmatchcase("main.py", "MAIN.*"))
     bool fnmatch_1 = ::snk::fnmatch::fnmatch("main.py", "main.*");  SNK_CHECK(13);
     bool fnmatchcase_2 = ::snk::fnmatch::fnmatchcase("main.py", "MAIN.*");  SNK_CHECK(13);
-    snakehead::print(fnmatch_1, fnmatchcase_2);  SNK_GC();
+    py::print(fnmatch_1, fnmatchcase_2);  SNK_GC();
     // L14: print(fnmatch.fnmatchcase("a" * 40 + "b", "*a" * 20 + "c"))
-    bool fnmatchcase_3 = ::snk::fnmatch::fnmatchcase(snakehead::str("a") * 40 + "b",
-            snakehead::str("*a") * 20 + "c");  SNK_CHECK_GC(14);
-    snakehead::print(fnmatchcase_3);  SNK_GC();
+    bool fnmatchcase_3 = ::snk::fnmatch::fnmatchcase(str("a") * 40 + "b", str("*a") * 20 + "c");
+            SNK_CHECK_GC(14);
+    py::print(fnmatchcase_3);  SNK_GC();
 }
 
 // std_fnmatch.py's top, which the initialisation runs.
@@ -112,14 +108,14 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -128,8 +124,8 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_fnmatch::snk_h_init();  SNK_CHECK(7);
-    ::snk::std_fnmatch::main();  SNK_CHECK(18);
+    std_fnmatch::snk_h_init();  SNK_CHECK(7);
+    std_fnmatch::main();  SNK_CHECK(18);
 }
 
 }  // namespace snk::std_fnmatch

@@ -17,17 +17,22 @@ export module shelf;
 
 import snakehead;
 
-export namespace snk::shelf {
+namespace snk::shelf {
 
-inline constexpr const char* snk_file_ = "shelf.py";
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::shelf
+
+export namespace snk::shelf {
 
 // L13: def count_items(tools: list[int]) -> int:
 // A parameter named like an imported module: tools is the list here.
-snakehead::Int count_items(snakehead::list<snakehead::Int> tools);
+Int count_items(list<Int> tools);
 
 // L21: def shadowed() -> int:
 // A local named like an imported module.
-SNK_SMALL snakehead::Int shadowed();
+SNK_SMALL Int shadowed();
 
 // L28: def lazy_area(w: float, h: float) -> float:
 SNK_SMALL double lazy_area(double w, double h);
@@ -36,18 +41,18 @@ SNK_SMALL double lazy_area(double w, double h);
 SNK_SMALL double lazy_root(double x);
 
 // L40: def lazy_module(n: int) -> int:
-SNK_SMALL snakehead::Int lazy_module(snakehead::Int n);
+SNK_SMALL Int lazy_module(Int n);
 
 // L49: def inner(k: int) -> int:
 struct inner_closure_0 {
-    snakehead::Int n;
-    snakehead::Int operator()(snakehead::Int k);
+    Int n;
+    Int operator()(Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L46: def nested(n: int) -> int:
-snakehead::Int nested(snakehead::Int n);
+Int nested(Int n);
 
 // L55: def main() -> None:
 void main();

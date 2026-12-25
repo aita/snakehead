@@ -15,19 +15,24 @@ export module log_pipe;
 import snakehead;
 import _snakehead_log;
 
+namespace snk::log_pipe {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::log_pipe
+
 export namespace snk::log_pipe {
 
-inline constexpr const char* snk_file_ = "log_pipe.py";
-
 // L6: class Out:
-struct Out : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Out : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L7: def write(self, s: str, /) -> int:
-    SNK_SMALL snakehead::Int write(snakehead::str s);
+    SNK_SMALL Int write(str s);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L12: def unchanged(r: log.Record) -> log.Record | None:
@@ -46,7 +51,7 @@ SNK_SMALL ::snk::_snakehead_log::Record* no_peer(::snk::_snakehead_log::Record* 
 ::snk::_snakehead_log::Record* breaks(::snk::_snakehead_log::Record* r);
 
 // L35: def number(r: log.Record, key: str) -> int:
-SNK_SMALL snakehead::Int number(::snk::_snakehead_log::Record* r, snakehead::str key);
+SNK_SMALL Int number(::snk::_snakehead_log::Record* r, str key);
 
 // L40: def main() -> None:
 void main();

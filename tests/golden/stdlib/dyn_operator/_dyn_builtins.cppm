@@ -18,24 +18,28 @@ export module _dyn_builtins;
 
 import snakehead;
 
+namespace snk::_dyn_builtins {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::dict, py::str, py::tuple_of;
+
+}  // namespace snk::_dyn_builtins
+
 export namespace snk::_dyn_builtins {
 
 // L9: def abs_(x, /):
-SNK_SMALL snakehead::Any abs_(snakehead::Any x);
+SNK_SMALL Any abs_(Any x);
 
 // L67: def len_(obj, /):
-SNK_SMALL snakehead::Any len_(snakehead::Any obj);
+SNK_SMALL Any len_(Any obj);
 
 // L71: def max_(*args, **kwds):
-SNK_SMALL snakehead::Any max_(snakehead::tuple_of<snakehead::Any> _dyn_args,
-        snakehead::dict<snakehead::str, snakehead::Any> _dyn_kwds);
+SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
 // L75: def min_(*args, **kwds):
-SNK_SMALL snakehead::Any min_(snakehead::tuple_of<snakehead::Any> _dyn_args,
-        snakehead::dict<snakehead::str, snakehead::Any> _dyn_kwds);
+SNK_SMALL Any min_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
 // L120: def sum_(iterable, /, start=0):
-SNK_SMALL snakehead::Any sum_(snakehead::Any iterable,
-        snakehead::Any start = snakehead::box(snakehead::Int(0)));
+SNK_SMALL Any sum_(Any iterable, Any start = py::box(Int(0)));
 
 }  // namespace snk::_dyn_builtins

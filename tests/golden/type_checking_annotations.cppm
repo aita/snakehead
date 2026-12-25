@@ -20,39 +20,44 @@ export module type_checking_annotations;
 import snakehead;
 import string;
 
-export namespace snk::type_checking_annotations {
+namespace snk::type_checking_annotations {
 
-inline constexpr const char* snk_file_ = "type_checking_annotations.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::list;
+
+}  // namespace snk::type_checking_annotations
+
+export namespace snk::type_checking_annotations {
 
 // L16: @dataclass
 // L17: class Page:
-struct Page : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::string::Template> title{};
-    snakehead::list<::snk::string::Template*> parts{};
+struct Page : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::string::Template> title{};
+    list<::snk::string::Template*> parts{};
 
     // (the __init__ @dataclass generates)
-    void init_(::snk::string::Template* title, snakehead::list<::snk::string::Template*> parts);
+    void init_(::snk::string::Template* title, list<::snk::string::Template*> parts);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline ::snk::string::Template* shown{};
 
 // L27: def shifted(math: int) -> int:
-SNK_SMALL snakehead::Int shifted(snakehead::Int math);
+SNK_SMALL Int shifted(Int math);
 
 // L31: def squares() -> list[int]:
-snakehead::list<snakehead::Int> squares();
+list<Int> squares();
 
 // L35: def main() -> None:
 SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, shown);
+    py::trace(tracer, shown);
 }
 
 // type_checking_annotations.py's top, which the initialisation runs.

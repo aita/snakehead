@@ -12,60 +12,64 @@ export module exception_in_args_text;
 
 import snakehead;
 
+namespace snk::exception_in_args_text {
+
+namespace py = snakehead;
+using py::Exception, py::Int, py::list, py::str;
+
+}  // namespace snk::exception_in_args_text
+
 export namespace snk::exception_in_args_text {
 
-inline constexpr const char* snk_file_ = "exception_in_args_text.py";
-
 // L4: class Loud(Exception):
-struct Loud : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Loud : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L5: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
     // L8: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L12: class Bad(Exception):
-struct Bad : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Bad : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L13: def __repr__(self) -> str:
-    snakehead::str repr_();
+    str repr_();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L17: class Wrap(Exception):
-struct Wrap : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Wrap : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L18: def __init__(self, e: Exception, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Exception* e, snakehead::Int n);
+    SNK_SMALL void init_(Exception* e, Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::Exception*> errors =
-        snakehead::list<snakehead::Exception*>::of_object(nullptr);
-inline snakehead::Exception* x{};
+inline list<Exception*> errors = list<Exception*>::of_object(nullptr);
+inline Exception* x{};
 inline bool snk_h_set_x{};
 
 // L23: def show(e: Exception) -> None:
-void show(snakehead::Exception* e);
+void show(Exception* e);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, errors);
-    snakehead::trace(snk_h_tracer, x);
+    py::trace(tracer, errors);
+    py::trace(tracer, x);
 }
 
 // exception_in_args_text.py's top, which the initialisation runs.

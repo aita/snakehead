@@ -19,6 +19,13 @@ export module generic_constrained_generator;
 
 import snakehead;
 
+namespace snk::generic_constrained_generator {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Object, py::list;
+
+}  // namespace snk::generic_constrained_generator
+
 export namespace snk::generic_constrained_generator {
 
 inline constexpr const char* snk_file_ = "generic_constrained_generator.py";
@@ -26,13 +33,13 @@ inline constexpr const char* snk_file_ = "generic_constrained_generator.py";
 struct Seq;
 
 // L31: class Seq:
-struct Seq : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Seq : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    template <class T> snakehead::Iterator<T>* items(T x);
+    template <class T> Iterator<T>* items(T x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 template <class T> struct doubles;
@@ -40,44 +47,42 @@ template <class T> struct doubles;
 // L10: def doubles[T: (int, float)](x: T) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <>
-struct doubles<snakehead::Int> final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct doubles<Int> final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    using snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::state;
-    using snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::sent;
-    using snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::returned;
-    snakehead::Int x_1;
+    using py::Generator<py::Int, py::NoneType, py::NoneType>::state;
+    using py::Generator<py::Int, py::NoneType, py::NoneType>::sent;
+    using py::Generator<py::Int, py::NoneType, py::NoneType>::returned;
+    Int x_1;
 
-    explicit doubles(snakehead::Int x_1);
+    explicit doubles(Int x_1);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L10: def doubles[T: (int, float)](x: T) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <>
-struct doubles<double> final
-        : snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct doubles<double> final : Generator<double, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    using snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType>::state;
-    using snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType>::sent;
-    using snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType>::returned;
+    using py::Generator<double, py::NoneType, py::NoneType>::state;
+    using py::Generator<double, py::NoneType, py::NoneType>::sent;
+    using py::Generator<double, py::NoneType, py::NoneType>::returned;
     double x_2;
 
     explicit doubles(double x_2);
@@ -92,7 +97,7 @@ struct doubles<double> final
     // The next value into `out`, or false when the generator is finished.
     bool next(double& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> struct labelled;
@@ -100,54 +105,53 @@ template <class T> struct labelled;
 // L15: def labelled[T: (int, float)](xs: list[T]) -> Generator[T, None, T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <>
-struct labelled<snakehead::Int> final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::Int> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct labelled<Int> final : Generator<Int, py::NoneType, Int> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    using snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::Int>::state;
-    using snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::Int>::sent;
-    using snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::Int>::returned;
-    snakehead::list<snakehead::Int> xs_1;
-    snakehead::Int x;
-    snakehead::list<snakehead::Int> x_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
-    snakehead::Int item_1;
+    using py::Generator<py::Int, py::NoneType, py::Int>::state;
+    using py::Generator<py::Int, py::NoneType, py::Int>::sent;
+    using py::Generator<py::Int, py::NoneType, py::Int>::returned;
+    list<Int> xs_1;
+    Int x;
+    list<Int> x_seq_1;
+    py::iterator_of<list<Int>> x_it_1;
+    Int item_1;
 
-    explicit labelled(snakehead::list<snakehead::Int> xs_1);
+    explicit labelled(list<Int> xs_1);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: def labelled[T: (int, float)](xs: list[T]) -> Generator[T, None, T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <>
-struct labelled<double> final : snakehead::Generator<double, snakehead::NoneType, double> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct labelled<double> final : Generator<double, py::NoneType, double> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    using snakehead::Generator<double, snakehead::NoneType, double>::state;
-    using snakehead::Generator<double, snakehead::NoneType, double>::sent;
-    using snakehead::Generator<double, snakehead::NoneType, double>::returned;
-    snakehead::list<double> xs_2;
+    using py::Generator<double, py::NoneType, double>::state;
+    using py::Generator<double, py::NoneType, double>::sent;
+    using py::Generator<double, py::NoneType, double>::returned;
+    list<double> xs_2;
     double x_1;
-    snakehead::list<double> x_1_seq_1;
-    snakehead::iterator_of<snakehead::list<double>> x_1_it_1;
+    list<double> x_1_seq_1;
+    py::iterator_of<list<double>> x_1_it_1;
     double item_1;
 
-    explicit labelled(snakehead::list<double> xs_2);
+    explicit labelled(list<double> xs_2);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(double& out);
@@ -159,7 +163,7 @@ struct labelled<double> final : snakehead::Generator<double, snakehead::NoneType
     // The next value into `out`, or false when the generator is finished.
     bool next(double& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> struct chained;
@@ -167,47 +171,45 @@ template <class T> struct chained;
 // L21: def chained[T: (int, float)](x: T) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <>
-struct chained<snakehead::Int> final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct chained<Int> final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    using snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::state;
-    using snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::sent;
-    using snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::returned;
-    snakehead::Int x_1;
-    ::snk::generic_constrained_generator::doubles<snakehead::Int>* inner_1 = nullptr;
+    using py::Generator<py::Int, py::NoneType, py::NoneType>::state;
+    using py::Generator<py::Int, py::NoneType, py::NoneType>::sent;
+    using py::Generator<py::Int, py::NoneType, py::NoneType>::returned;
+    Int x_1;
+    generic_constrained_generator::doubles<Int>* inner_1 = nullptr;
 
-    explicit chained(snakehead::Int x_1);
+    explicit chained(Int x_1);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L21: def chained[T: (int, float)](x: T) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <>
-struct chained<double> final
-        : snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct chained<double> final : Generator<double, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    using snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType>::state;
-    using snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType>::sent;
-    using snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType>::returned;
+    using py::Generator<double, py::NoneType, py::NoneType>::state;
+    using py::Generator<double, py::NoneType, py::NoneType>::sent;
+    using py::Generator<double, py::NoneType, py::NoneType>::returned;
     double x_2;
-    ::snk::generic_constrained_generator::doubles<double>* inner_1 = nullptr;
+    generic_constrained_generator::doubles<double>* inner_1 = nullptr;
 
     explicit chained(double x_2);
 
@@ -221,7 +223,7 @@ struct chained<double> final
     // The next value into `out`, or false when the generator is finished.
     bool next(double& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T, class U> struct sums;
@@ -229,121 +231,102 @@ template <class T, class U> struct sums;
 // L26: def sums[T: (int, float), U: (int, float)](a: T, b: U) -> Iterator[tuple[T, U]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <>
-struct sums<snakehead::Int, snakehead::Int> final
-        : snakehead::Generator<std::pair<snakehead::Int, snakehead::Int>, snakehead::NoneType,
-        snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct sums<Int, Int> final : Generator<std::pair<Int, Int>, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    using snakehead::Generator<std::pair<snakehead::Int, snakehead::Int>, snakehead::NoneType,
-            snakehead::NoneType>::state;
-    using snakehead::Generator<std::pair<snakehead::Int, snakehead::Int>, snakehead::NoneType,
-            snakehead::NoneType>::sent;
-    using snakehead::Generator<std::pair<snakehead::Int, snakehead::Int>, snakehead::NoneType,
-            snakehead::NoneType>::returned;
-    snakehead::Int a_1;
-    snakehead::Int b_1;
+    using py::Generator<std::pair<py::Int, py::Int>, py::NoneType, py::NoneType>::state;
+    using py::Generator<std::pair<py::Int, py::Int>, py::NoneType, py::NoneType>::sent;
+    using py::Generator<std::pair<py::Int, py::Int>, py::NoneType, py::NoneType>::returned;
+    Int a_1;
+    Int b_1;
 
-    sums(snakehead::Int a_1, snakehead::Int b_1);
+    sums(Int a_1, Int b_1);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(std::pair<snakehead::Int, snakehead::Int>& out);
+    bool snk_h_step(std::pair<Int, Int>& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<snakehead::Int, snakehead::Int>& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<Int, Int>& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(std::pair<snakehead::Int, snakehead::Int>& out) override;
+    bool next(std::pair<Int, Int>& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: def sums[T: (int, float), U: (int, float)](a: T, b: U) -> Iterator[tuple[T, U]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <>
-struct sums<snakehead::Int, double> final
-        : snakehead::Generator<std::pair<snakehead::Int, double>, snakehead::NoneType,
-        snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct sums<Int, double> final : Generator<std::pair<Int, double>, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    using snakehead::Generator<std::pair<snakehead::Int, double>, snakehead::NoneType,
-            snakehead::NoneType>::state;
-    using snakehead::Generator<std::pair<snakehead::Int, double>, snakehead::NoneType,
-            snakehead::NoneType>::sent;
-    using snakehead::Generator<std::pair<snakehead::Int, double>, snakehead::NoneType,
-            snakehead::NoneType>::returned;
-    snakehead::Int a_2;
+    using py::Generator<std::pair<py::Int, double>, py::NoneType, py::NoneType>::state;
+    using py::Generator<std::pair<py::Int, double>, py::NoneType, py::NoneType>::sent;
+    using py::Generator<std::pair<py::Int, double>, py::NoneType, py::NoneType>::returned;
+    Int a_2;
     double b_2;
 
-    sums(snakehead::Int a_2, double b_2);
+    sums(Int a_2, double b_2);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(std::pair<snakehead::Int, double>& out);
+    bool snk_h_step(std::pair<Int, double>& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<snakehead::Int, double>& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<Int, double>& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(std::pair<snakehead::Int, double>& out) override;
+    bool next(std::pair<Int, double>& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: def sums[T: (int, float), U: (int, float)](a: T, b: U) -> Iterator[tuple[T, U]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <>
-struct sums<double, snakehead::Int> final
-        : snakehead::Generator<std::pair<double, snakehead::Int>, snakehead::NoneType,
-        snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct sums<double, Int> final : Generator<std::pair<double, Int>, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    using snakehead::Generator<std::pair<double, snakehead::Int>, snakehead::NoneType,
-            snakehead::NoneType>::state;
-    using snakehead::Generator<std::pair<double, snakehead::Int>, snakehead::NoneType,
-            snakehead::NoneType>::sent;
-    using snakehead::Generator<std::pair<double, snakehead::Int>, snakehead::NoneType,
-            snakehead::NoneType>::returned;
+    using py::Generator<std::pair<double, py::Int>, py::NoneType, py::NoneType>::state;
+    using py::Generator<std::pair<double, py::Int>, py::NoneType, py::NoneType>::sent;
+    using py::Generator<std::pair<double, py::Int>, py::NoneType, py::NoneType>::returned;
     double a_3;
-    snakehead::Int b_3;
+    Int b_3;
 
-    sums(double a_3, snakehead::Int b_3);
+    sums(double a_3, Int b_3);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(std::pair<double, snakehead::Int>& out);
+    bool snk_h_step(std::pair<double, Int>& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<double, snakehead::Int>& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<double, Int>& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(std::pair<double, snakehead::Int>& out) override;
+    bool next(std::pair<double, Int>& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: def sums[T: (int, float), U: (int, float)](a: T, b: U) -> Iterator[tuple[T, U]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <>
 struct sums<double, double> final
-        : snakehead::Generator<std::pair<double, double>, snakehead::NoneType,
-        snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+        : Generator<std::pair<double, double>, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    using snakehead::Generator<std::pair<double, double>, snakehead::NoneType,
-            snakehead::NoneType>::state;
-    using snakehead::Generator<std::pair<double, double>, snakehead::NoneType,
-            snakehead::NoneType>::sent;
-    using snakehead::Generator<std::pair<double, double>, snakehead::NoneType,
-            snakehead::NoneType>::returned;
+    using py::Generator<std::pair<double, double>, py::NoneType, py::NoneType>::state;
+    using py::Generator<std::pair<double, double>, py::NoneType, py::NoneType>::sent;
+    using py::Generator<std::pair<double, double>, py::NoneType, py::NoneType>::returned;
     double a_4;
     double b_4;
 
@@ -359,7 +342,7 @@ struct sums<double, double> final
     // The next value into `out`, or false when the generator is finished.
     bool next(std::pair<double, double>& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> struct Seq_items;
@@ -367,45 +350,43 @@ template <class T> struct Seq_items;
 // L32: def items[T: (int, float)](self, x: T) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <>
-struct Seq_items<snakehead::Int> final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Seq_items<Int> final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    using snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::state;
-    using snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::sent;
-    using snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::returned;
+    using py::Generator<py::Int, py::NoneType, py::NoneType>::state;
+    using py::Generator<py::Int, py::NoneType, py::NoneType>::sent;
+    using py::Generator<py::Int, py::NoneType, py::NoneType>::returned;
     Seq* self = nullptr;
-    snakehead::Int x_1;
+    Int x_1;
 
-    Seq_items(Seq* self, snakehead::Int x_1);
+    Seq_items(Seq* self, Int x_1);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L32: def items[T: (int, float)](self, x: T) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <>
-struct Seq_items<double> final
-        : snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Seq_items<double> final : Generator<double, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    using snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType>::state;
-    using snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType>::sent;
-    using snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType>::returned;
+    using py::Generator<double, py::NoneType, py::NoneType>::state;
+    using py::Generator<double, py::NoneType, py::NoneType>::sent;
+    using py::Generator<double, py::NoneType, py::NoneType>::returned;
     Seq* self = nullptr;
     double x_2;
 
@@ -421,15 +402,15 @@ struct Seq_items<double> final
     // The next value into `out`, or false when the generator is finished.
     bool next(double& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L32: def items[T: (int, float)](self, x: T) -> Iterator[T]:
-template <class T> snakehead::Iterator<T>* Seq::items(T x)
+template <class T> Iterator<T>* Seq::items(T x)
 {
-    SNK_DEF("items", 32, snakehead::Iterator<T>*);
+    SNK_DEF("items", 32, Iterator<T>*);
 
-    return snakehead::make<::snk::generic_constrained_generator::Seq_items<T>>(this, x);
+    return py::make<generic_constrained_generator::Seq_items<T>>(this, x);
 }
 
 // L37: def main() -> None:

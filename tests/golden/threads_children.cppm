@@ -22,19 +22,16 @@ import snakehead;
 import subprocess;
 import threading;
 
-export namespace snk::threads_children {
-
-inline constexpr const char* snk_file_ = "threads_children.py";
-
-}  // namespace snk::threads_children
-
 namespace snk::threads_children {
+
+namespace py = snakehead;
+using py::Int;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -46,7 +43,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -60,26 +57,26 @@ export namespace snk::threads_children {
 
 // L9: class Runs(threading.Thread):
 struct Runs : ::snk::threading::Thread {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int who{};
-    snakehead::Int right{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int who{};
+    Int right{};
 
     // L10: def __init__(self, who: int) -> None:
-    SNK_SMALL void init_(snakehead::Int who);
+    SNK_SMALL void init_(Int who);
 
     // L15: def run(self) -> None:
     void run() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L24: class Waits(threading.Thread):
 struct Waits : ::snk::threading::Thread {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::subprocess::_snk_class_Popen_bytes> child{};
-    snakehead::Int code{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::subprocess::_snk_class_Popen_bytes> child{};
+    Int code{};
 
     // L25: def __init__(self, child: Popen[bytes]) -> None:
     SNK_SMALL void init_(::snk::subprocess::_snk_class_Popen_bytes* child);
@@ -87,11 +84,11 @@ struct Waits : ::snk::threading::Thread {
     // L30: def run(self) -> None:
     SNK_SMALL void run() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L34: def garbage(turns: int) -> int:
-snakehead::Int garbage(snakehead::Int turns);
+Int garbage(Int turns);
 
 // L45: def main() -> None:
 void main();

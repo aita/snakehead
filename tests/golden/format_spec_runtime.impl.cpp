@@ -14,13 +14,16 @@ import snakehead;
 
 namespace snk::format_spec_runtime {
 
+using py::Exception, py::OverflowError, py::ValueError, py::list, py::str;
+
+constexpr const char* snk_file_ = "format_spec_runtime.py";
+
 // L5: def big(k: int) -> int:
-SNK_SMALL snakehead::Int big(snakehead::Int k)
+SNK_SMALL Int big(Int k)
 {
     return (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-            return snakehead::bigint::constant_int(k); }()) + k;
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()) + k;
 }
 
 // L9: def main() -> None:
@@ -28,8 +31,8 @@ void main()
 {
     SNK_DEF("main", 9, void);
 
-    snakehead::list<snakehead::str> specs = [] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+    list<str> specs = [] {
+        static constexpr py::TextRow snk_rows_[] = {
             "",
             "d",
             "n",
@@ -100,90 +103,81 @@ void main()
             ".0%",
             "#,.3%",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        return py::of_rows<list<str>>(snk_rows_);
     }();
-            SNK_ROOTS(specs, (snakehead::str) spec, (snakehead::list<snakehead::str>) out_,
-                    (snakehead::str) tmp_1, (snakehead::str) tmp_3, (snakehead::str) tmp_5,
-                    (snakehead::str) tmp_7, (snakehead::str) tmp_9, (snakehead::str) tmp_11,
-                    (snakehead::str) line);
-    for (snakehead::str spec : specs) {  SNK_KEEP(spec); SNK_GC_POLL(17);
-        snakehead::list<snakehead::str> out_;  SNK_KEEP(out_);
+            SNK_ROOTS(specs, (str) spec, (list<str>) out_, (str) tmp_1, (str) tmp_3, (str) tmp_5,
+                    (str) tmp_7, (str) tmp_9, (str) tmp_11, (str) line);
+    for (str spec : specs) {  SNK_KEEP(spec); SNK_GC_POLL(17);
+        list<str> out_;  SNK_KEEP(out_);
         SNK_TRY {
             // L20: out.append(format(-1234567, spec))
-            snakehead::str tmp_1 = snakehead::format_int(-1234567, snakehead::format(spec));
+            str tmp_1 = py::format_int(-1234567, py::format(spec));
                     SNK_KEEP(tmp_1, spec); SNK_CHECK(20);
-            out_.append(snakehead::format(tmp_1));  SNK_KEEP(tmp_1); SNK_DROP(tmp_1);
-        } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::ValueError, snakehead::OverflowError),
-                e) {
+            out_.append(py::format(tmp_1));  SNK_KEEP(tmp_1); SNK_DROP(tmp_1);
+        } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
             // L22: out.append(str(e))
-            snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_CHECK(22);
+            str tmp_2 = py::exception_str(e);  SNK_CHECK(22);
             out_.append(tmp_2);
         } SNK_END_TRY
         SNK_TRY {
             // L24: out.append(format(big(5), spec))
-            snakehead::str tmp_3 = snakehead::format_int(::snk::format_spec_runtime::big(5),
-                    snakehead::format(spec));  SNK_KEEP(tmp_3, spec); SNK_CHECK(24);
-            out_.append(snakehead::format(tmp_3));  SNK_KEEP(tmp_3); SNK_DROP(tmp_3);
-        } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::ValueError, snakehead::OverflowError),
-                e) {
+            str tmp_3 = py::format_int(format_spec_runtime::big(5), py::format(spec));
+                    SNK_KEEP(tmp_3, spec); SNK_CHECK(24);
+            out_.append(py::format(tmp_3));  SNK_KEEP(tmp_3); SNK_DROP(tmp_3);
+        } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
             // L26: out.append(str(e))
-            snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_CHECK(26);
+            str tmp_4 = py::exception_str(e);  SNK_CHECK(26);
             out_.append(tmp_4);
         } SNK_END_TRY
         SNK_TRY {
             // L28: out.append(format(True, spec))
-            snakehead::str tmp_5 = snakehead::format_bool(true, snakehead::format(spec));
+            str tmp_5 = py::format_bool(true, py::format(spec));
                     SNK_KEEP(tmp_5, spec); SNK_CHECK(28);
-            out_.append(snakehead::format(tmp_5));  SNK_KEEP(tmp_5); SNK_DROP(tmp_5);
-        } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::ValueError, snakehead::OverflowError),
-                e) {
+            out_.append(py::format(tmp_5));  SNK_KEEP(tmp_5); SNK_DROP(tmp_5);
+        } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
             // L30: out.append(str(e))
-            snakehead::str tmp_6 = snakehead::exception_str(e);  SNK_CHECK(30);
+            str tmp_6 = py::exception_str(e);  SNK_CHECK(30);
             out_.append(tmp_6);
         } SNK_END_TRY
         SNK_TRY {
             // L32: out.append(format(-1234.56789012, spec))
-            snakehead::str tmp_7 = snakehead::format_float(-1234.56789012, snakehead::format(spec));
+            str tmp_7 = py::format_float(-1234.56789012, py::format(spec));
                     SNK_KEEP(tmp_7, spec); SNK_CHECK(32);
-            out_.append(snakehead::format(tmp_7));  SNK_KEEP(tmp_7); SNK_DROP(tmp_7);
-        } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::ValueError, snakehead::OverflowError),
-                e) {
+            out_.append(py::format(tmp_7));  SNK_KEEP(tmp_7); SNK_DROP(tmp_7);
+        } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
             // L34: out.append(str(e))
-            snakehead::str tmp_8 = snakehead::exception_str(e);  SNK_CHECK(34);
+            str tmp_8 = py::exception_str(e);  SNK_CHECK(34);
             out_.append(tmp_8);
         } SNK_END_TRY
         SNK_TRY {
             // L36: out.append(f"{1.797e308:{spec}}"[:40])
-            snakehead::str tmp_9 = snakehead::format_float(1.797e308, snakehead::format(spec));
+            str tmp_9 = py::format_float(1.797e308, py::format(spec));
                     SNK_KEEP(tmp_9, spec); SNK_CHECK(36);
-            out_.append(snakehead::format(tmp_9).slice(0, 40));  SNK_KEEP(tmp_9); SNK_DROP(tmp_9);
-        } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::ValueError, snakehead::OverflowError),
-                e) {
+            out_.append(py::format(tmp_9).slice(0, 40));  SNK_KEEP(tmp_9); SNK_DROP(tmp_9);
+        } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
             // L38: out.append(str(e))
-            snakehead::str tmp_10 = snakehead::exception_str(e);  SNK_CHECK(38);
+            str tmp_10 = py::exception_str(e);  SNK_CHECK(38);
             out_.append(tmp_10);
         } SNK_END_TRY
         SNK_TRY {
             // L40: out.append(format("héy", spec))
-            snakehead::str tmp_11 = snakehead::format_str("héy", snakehead::format(spec));
+            str tmp_11 = py::format_str("héy", py::format(spec));
                     SNK_KEEP(tmp_11, spec); SNK_CHECK(40);
-            out_.append(snakehead::format(tmp_11));  SNK_KEEP(tmp_11); SNK_DROP(tmp_11);
-        } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::ValueError, snakehead::OverflowError),
-                e) {
+            out_.append(py::format(tmp_11));  SNK_KEEP(tmp_11); SNK_DROP(tmp_11);
+        } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
             // L42: out.append(str(e))
-            snakehead::str tmp_12 = snakehead::exception_str(e);  SNK_CHECK(42);
+            str tmp_12 = py::exception_str(e);  SNK_CHECK(42);
             out_.append(tmp_12);
         } SNK_END_TRY
-        snakehead::print(snakehead::repr(spec));  SNK_KEEP(spec); SNK_CHECK(43);
-        for (snakehead::str line : out_) {  SNK_KEEP(line); SNK_GC_POLL(44);
-            snakehead::print("   ", snakehead::repr(line));  SNK_KEEP(line); SNK_CHECK(45);
+        py::print(py::repr(spec));  SNK_KEEP(spec); SNK_CHECK(43);
+        for (str line : out_) {  SNK_KEEP(line); SNK_GC_POLL(44);
+            py::print("   ", py::repr(line));  SNK_KEEP(line); SNK_CHECK(45);
         }
                 SNK_DROP(out_);
     }
             SNK_DROP(specs);
-    snakehead::print(snakehead::format(snakehead::format_float(1234.56789012, ".7_f"), " ",
-            snakehead::format_float(0.5, ".,f"), " ", snakehead::format_float(12345.678, ",.5,f")));
-            SNK_CHECK_GC(46);
+    py::print(py::format(py::format_float(1234.56789012, ".7_f"), " ", py::format_float(0.5, ".,f"),
+            " ", py::format_float(12345.678, ",.5,f")));  SNK_CHECK_GC(46);
 }
 
 // format_spec_runtime.py's top, which the initialisation runs.
@@ -191,21 +185,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::format_spec_runtime::main();  SNK_CHECK_GC(49);
+    format_spec_runtime::main();  SNK_CHECK_GC(49);
 }
 
 // The module's initialisation (format_spec_runtime.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -214,7 +208,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::format_spec_runtime::snk_h_init();  SNK_CHECK(49);
+    format_spec_runtime::snk_h_init();  SNK_CHECK(49);
 }
 
 }  // namespace snk::format_spec_runtime

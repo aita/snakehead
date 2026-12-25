@@ -13,32 +13,37 @@ export module std_tomllib;
 
 import snakehead;
 
+namespace snk::std_tomllib {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::std_tomllib
+
 export namespace snk::std_tomllib {
 
-inline constexpr const char* snk_file_ = "std_tomllib.py";
-
-inline snakehead::list<snakehead::str> DOCS = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::str> PIECES = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::str doc{};
+inline list<str> DOCS = list<str>::of_object(nullptr);
+inline list<str> PIECES = list<str>::of_object(nullptr);
+inline str doc{};
 inline bool snk_h_set_doc{};
-inline snakehead::Int state_{};
-inline snakehead::Int n{};
+inline Int state_{};
+inline Int n{};
 inline bool snk_h_set_n{};
-inline snakehead::Int k{};
+inline Int k{};
 inline bool snk_h_set_k{};
 
 // L22: def run(doc):
-void run(snakehead::str doc);
+void run(str doc);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, DOCS);
-    snakehead::trace(snk_h_tracer, PIECES);
-    snakehead::trace(snk_h_tracer, doc);
-    snakehead::trace(snk_h_tracer, state_);
-    snakehead::trace(snk_h_tracer, n);
-    snakehead::trace(snk_h_tracer, k);
+    py::trace(tracer, DOCS);
+    py::trace(tracer, PIECES);
+    py::trace(tracer, doc);
+    py::trace(tracer, state_);
+    py::trace(tracer, n);
+    py::trace(tracer, k);
 }
 
 // std_tomllib.py's top, which the initialisation runs.

@@ -47,15 +47,18 @@ import snakehead;
 
 namespace snk::traceback {
 
-snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc);
+namespace py = snakehead;
+using py::BaseException, py::Int, py::list, py::str;
+
+list<str> _exception_only(BaseException* exc);
 
 }  // namespace snk::traceback
 
 export namespace snk::traceback {
 
-inline snakehead::Int RECURSIVE_CUTOFF_{};
-inline snakehead::str CAUSE_{};
-inline snakehead::str CONTEXT_{};
+inline Int RECURSIVE_CUTOFF_{};
+inline str CAUSE_{};
+inline str CONTEXT_{};
 
 }  // namespace snk::traceback
 
@@ -63,11 +66,11 @@ namespace snk::traceback {
 
 // L67: def _type_name(exc: BaseException, /) -> str:
 // type(exc)'s name as the report writes it (its module before it outside __main__).
-SNK_SMALL snakehead::str _type_name(snakehead::BaseException* exc);
+SNK_SMALL str _type_name(BaseException* exc);
 
 // L73: def _safe_str(exc: BaseException, /) -> str:
 // str(exc), or "<exception str() failed>" when its __str__ raises.
-SNK_SMALL snakehead::str _safe_str(snakehead::BaseException* exc);
+SNK_SMALL str _safe_str(BaseException* exc);
 
 }  // namespace snk::traceback
 
@@ -89,7 +92,7 @@ export namespace snk::traceback {
 // well, recursively, with indentation relative to their nesting depth.
 //
 // Snakehead: an exception, not its class; no show_group, and no SyntaxError details.
-SNK_SMALL snakehead::list<snakehead::str> format_exception_only(snakehead::BaseException* exc);
+SNK_SMALL list<str> format_exception_only(BaseException* exc);
 
 }  // namespace snk::traceback
 
@@ -97,18 +100,18 @@ namespace snk::traceback {
 
 // L231: def _exception_only(exc: BaseException | None) -> list[str]:
 // TracebackException.format_exception_only: the last line, then the notes, a line each.
-snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc);
+list<str> _exception_only(BaseException* exc);
 
 }  // namespace snk::traceback
 
 export namespace snk::traceback {
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, RECURSIVE_CUTOFF_);
-    snakehead::trace(snk_h_tracer, CAUSE_);
-    snakehead::trace(snk_h_tracer, CONTEXT_);
+    py::trace(tracer, RECURSIVE_CUTOFF_);
+    py::trace(tracer, CAUSE_);
+    py::trace(tracer, CONTEXT_);
 }
 
 // ../../stdlib/traceback.py's top, which the initialisation runs.

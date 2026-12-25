@@ -19,39 +19,43 @@ export module number_sweeps;
 
 import snakehead;
 
+namespace snk::number_sweeps {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::number_sweeps
+
 export namespace snk::number_sweeps {
 
-inline constexpr const char* snk_file_ = "number_sweeps.py";
-
-inline snakehead::Int TOP{};
-inline snakehead::Int BOTTOM{};
-inline snakehead::list<snakehead::Int> INTS = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> DIVISORS =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
+inline Int TOP{};
+inline Int BOTTOM{};
+inline list<Int> INTS = list<Int>::of_object(nullptr);
+inline list<Int> DIVISORS = list<Int>::of_object(nullptr);
 inline double INF{};
 inline double NAN_{};
-inline snakehead::list<double> FLOATS = snakehead::list<double>::of_object(nullptr);
+inline list<double> FLOATS = list<double>::of_object(nullptr);
 
 // L17: def quotient(a: int, b: int) -> None:
-SNK_SMALL void quotient(snakehead::Int a, snakehead::Int b);
+SNK_SMALL void quotient(Int a, Int b);
 
 // L24: def float_quotient(x: float, y: float) -> None:
 SNK_SMALL void float_quotient(double x, double y);
 
 // L31: def compare(a: int, x: float) -> None:
-SNK_SMALL void compare(snakehead::Int a, double x);
+SNK_SMALL void compare(Int a, double x);
 
 // L35: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, TOP);
-    snakehead::trace(snk_h_tracer, BOTTOM);
-    snakehead::trace(snk_h_tracer, INTS);
-    snakehead::trace(snk_h_tracer, DIVISORS);
-    snakehead::trace(snk_h_tracer, FLOATS);
+    py::trace(tracer, TOP);
+    py::trace(tracer, BOTTOM);
+    py::trace(tracer, INTS);
+    py::trace(tracer, DIVISORS);
+    py::trace(tracer, FLOATS);
 }
 
 // number_sweeps.py's top, which the initialisation runs.

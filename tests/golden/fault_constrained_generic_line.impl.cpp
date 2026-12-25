@@ -20,14 +20,12 @@ SNK_SMALL void main()
     SNK_DEF("main", 11, void);
 
     // L12: print(scaled(2, 3), scaled(1.5, 2))
-    snakehead::Int scaled_1 = ::snk::fault_constrained_generic_line::scaled<snakehead::Int>(2, 3);
-            SNK_CHECK(12);
-    double scaled_2 = ::snk::fault_constrained_generic_line::scaled<double>(1.5, 2);  SNK_CHECK(12);
-    snakehead::print(scaled_1, scaled_2);  SNK_CHECK(12);
+    Int scaled_1 = fault_constrained_generic_line::scaled<Int>(2, 3);  SNK_CHECK(12);
+    double scaled_2 = fault_constrained_generic_line::scaled<double>(1.5, 2);  SNK_CHECK(12);
+    py::print(scaled_1, scaled_2);  SNK_CHECK(12);
     // L13: print(scaled(2.5, -1))
-    double scaled_3 = ::snk::fault_constrained_generic_line::scaled<double>(2.5, -1);
-            SNK_CHECK(13);
-    snakehead::print(scaled_3);
+    double scaled_3 = fault_constrained_generic_line::scaled<double>(2.5, -1);  SNK_CHECK(13);
+    py::print(scaled_3);
 }
 
 }  // namespace snk::fault_constrained_generic_line

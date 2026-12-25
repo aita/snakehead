@@ -28,9 +28,8 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::html::entities::name2codepoint =
-            snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Int>>([] {
-        static constexpr std::pair<snakehead::TextRow, std::int32_t> snk_rows_[] = {
+    entities::name2codepoint = py::stored_global<dict<str, Int>>([] {
+        static constexpr std::pair<py::TextRow, std::int32_t> snk_rows_[] = {
             {"AElig", 198},
             {"Aacute", 193},
             {"Acirc", 194},
@@ -284,12 +283,11 @@ void snk_h_top()
             {"zwj", 8205},
             {"zwnj", 8204},
         };
-        return snakehead::of_rows<snakehead::dict<snakehead::str, snakehead::Int>>(snk_rows_);
+        return py::of_rows<dict<str, Int>>(snk_rows_);
     }());
 
-    ::snk::html::entities::html5 =
-            snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::str>>([] {
-        static constexpr std::pair<snakehead::TextRow, snakehead::TextRow> snk_rows_[] = {
+    entities::html5 = py::stored_global<dict<str, str>>([] {
+        static constexpr std::pair<py::TextRow, py::TextRow> snk_rows_[] = {
             {"Aacute", "Á"},
             {"aacute", "á"},
             {"Aacute;", "Á"},
@@ -2522,70 +2520,62 @@ void snk_h_top()
             {"zwj;", "‍"},
             {"zwnj;", "‌"},
         };
-        return snakehead::of_rows<snakehead::dict<snakehead::str, snakehead::str>>(snk_rows_);
+        return py::of_rows<dict<str, str>>(snk_rows_);
     }());
 
-    snakehead::dict<snakehead::Int, snakehead::str> snk_h_comp_2510_33;
-            SNK_ROOTS_IN(snakehead::ctx(), snk_h_comp_2510_33,
-                    (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::shadow::ErasedWide) snk_held_1,
-                    (snakehead::dict<snakehead::str, snakehead::str>) snk_h_comp_2514_29,
-                    (snakehead::shadow::ErasedWide) snk_held_4,
-                    (snakehead::shadow::ErasedWide) snk_held_3);
+    dict<Int, str> comp;
+            SNK_ROOTS_IN(py::ctx(), comp, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (dict<str, str>) comp_2,
+                    (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4);
 
     {
-        auto&& snk_held_2 = ::snk::html::entities::name2codepoint.items();  SNK_KEEP(snk_held_2);
+        auto&& held = entities::name2codepoint.items();  SNK_KEEP(held);
 
-        for (auto snk_held_1 : snk_held_2) {  SNK_KEEP(snk_held_1);
-            auto& [snk_h_v_name_2510_33, snk_h_v_codepoint_2510_33] = snk_held_1;
+        for (auto held_2 : held) {  SNK_KEEP(held_2);
+            auto& [name, codepoint] = held_2;
 
-            snk_h_comp_2510_33.set(snk_h_v_codepoint_2510_33, snk_h_v_name_2510_33);
+            comp.set(codepoint, name);
         }
     }
             SNK_CHECK(2510);
 
-    ::snk::html::entities::codepoint2name =
-            snakehead::stored_global<snakehead::dict<snakehead::Int, snakehead::str>>(
-            snk_h_comp_2510_33);  SNK_DROP(snk_h_comp_2510_33);
+    entities::codepoint2name = py::stored_global<dict<Int, str>>(comp);  SNK_DROP(comp);
 
-    snakehead::dict<snakehead::str, snakehead::str> snk_h_comp_2514_29;
-            SNK_KEEP(snk_h_comp_2514_29);
+    dict<str, str> comp_2;  SNK_KEEP(comp_2);
 
     {
-        auto&& snk_held_4 = ::snk::html::entities::name2codepoint.items();  SNK_KEEP(snk_held_4);
+        auto&& held_3 = entities::name2codepoint.items();  SNK_KEEP(held_3);
 
-        for (auto snk_held_3 : snk_held_4) {  SNK_KEEP(snk_held_3);
-            auto& [snk_h_v_name_2514_29, snk_h_v_codepoint_2514_29] = snk_held_3;
+        for (auto held_4 : held_3) {  SNK_KEEP(held_4);
+            auto& [name_2, codepoint_2] = held_4;
 
             // L2514: {name: chr(codepoint) for name, codepoint in name2codepoint.items()}
-            snakehead::str tmp_1 = snakehead::chr(snk_h_v_codepoint_2514_29);  SNK_CHECK(2514);
-            snk_h_comp_2514_29.set(snk_h_v_name_2514_29, tmp_1);
+            str tmp_1 = py::chr(codepoint_2);  SNK_CHECK(2514);
+            comp_2.set(name_2, tmp_1);
         }
     }
             SNK_CHECK(2514);
 
-    ::snk::html::entities::entitydefs =
-            snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::str>>(
-            snk_h_comp_2514_29);
+    entities::entitydefs = py::stored_global<dict<str, str>>(comp_2);
 }
 
 // The module's initialisation (../../stdlib/html/entities.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

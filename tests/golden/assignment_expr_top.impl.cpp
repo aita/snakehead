@@ -17,16 +17,17 @@ import snakehead;
 
 namespace snk::assignment_expr_top {
 
+constexpr const char* snk_file_ = "assignment_expr_top.py";
+
 // L15: def use() -> int:
-snakehead::Int use()
+Int use()
 {
-    SNK_DEF("use", 15, snakehead::Int);
+    SNK_DEF("use", 15, Int);
 
     // L17: return (total := total + 1) + total
-    ::snk::assignment_expr_top::total =
-            snakehead::stored_global<snakehead::Int>(::snk::assignment_expr_top::total + 1);
-    snakehead::Int snk_h_bound_value17_12_1 = ::snk::assignment_expr_top::total;
-    return snk_h_bound_value17_12_1 + ::snk::assignment_expr_top::total;
+    assignment_expr_top::total = py::stored_global<Int>(assignment_expr_top::total + 1);
+    Int bound_value17 = assignment_expr_top::total;
+    return bound_value17 + assignment_expr_top::total;
 }
 
 // assignment_expr_top.py's top, which the initialisation runs.
@@ -34,82 +35,71 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::assignment_expr_top::data =
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{3, 1, 2});
+    assignment_expr_top::data = py::stored_global<list<Int>>(list<Int>{3, 1, 2});
     // L5: if (n := len(data)) > 2:
     //         print("long", n)
-    ::snk::assignment_expr_top::n = snakehead::stored_global<snakehead::Int>(
-            snakehead::len(::snk::assignment_expr_top::data));
-    snakehead::Int snk_h_bound_value5_4_2 = ::snk::assignment_expr_top::n;
-            SNK_ROOTS(snk_h_bound_value5_4_2, (snakehead::Int) snk_h_held_read7_6,
-                    (snakehead::Int) snk_h_bound_value7_11_3,
-                    (snakehead::list<snakehead::Int>) snk_h_comp_12_6, (snakehead::Int) tmp_2,
-                    (snakehead::Int) use_2);
-    if (snk_h_bound_value5_4_2 > 2) {
-        snakehead::print("long", ::snk::assignment_expr_top::n);  SNK_CHECK_GC(6);
+    assignment_expr_top::n = py::stored_global<Int>(py::len(assignment_expr_top::data));
+    Int bound_value5 = assignment_expr_top::n;
+            SNK_ROOTS(bound_value5, (Int) held_read7_6, (Int) bound_value7, (list<Int>) comp,
+                    (Int) tmp_2, (Int) use_2);
+    if (bound_value5 > 2) {
+        py::print("long", assignment_expr_top::n);  SNK_CHECK_GC(6);
     }
     // L7: print(n + (n := 7) + n)
-    snakehead::Int snk_h_held_read7_6 = ::snk::assignment_expr_top::n;
-            SNK_KEEP(snk_h_held_read7_6);
-    ::snk::assignment_expr_top::n = 7;
-    snakehead::Int snk_h_bound_value7_11_3 = ::snk::assignment_expr_top::n;
-            SNK_KEEP(snk_h_bound_value7_11_3);
-    snakehead::print(snakehead::own::add<1>(snk_h_held_read7_6 + snk_h_bound_value7_11_3,
-            ::snk::assignment_expr_top::n));  SNK_CHECK_GC(7);
+    Int held_read7_6 = assignment_expr_top::n;  SNK_KEEP(held_read7_6);
+    assignment_expr_top::n = 7;
+    Int bound_value7 = assignment_expr_top::n;  SNK_KEEP(bound_value7);
+    py::print(py::own::add<1>(held_read7_6 + bound_value7, assignment_expr_top::n));
+            SNK_CHECK_GC(7);
     // L8: while (item := data.pop()) != 3:
     //         print(item)
     while (true) {  SNK_GC();
         // L8: item := data.pop()) != 3:
-        snakehead::Int tmp_1 = ::snk::assignment_expr_top::data.pop();  SNK_CHECK(8);
-        ::snk::assignment_expr_top::item = snakehead::stored_global<snakehead::Int>(tmp_1);
-                SNK_CHECK(8);
-        snakehead::Int snk_h_bound_value8_7_4 = ::snk::assignment_expr_top::item;
-        if (!(snk_h_bound_value8_7_4 != 3))
+        Int tmp_1 = assignment_expr_top::data.pop();  SNK_CHECK(8);
+        assignment_expr_top::item = py::stored_global<Int>(tmp_1);  SNK_CHECK(8);
+        Int bound_value8 = assignment_expr_top::item;
+        if (!(bound_value8 != 3))
             break;  SNK_POLL(8);
-        snakehead::print(::snk::assignment_expr_top::item);  SNK_CHECK(9);
+        py::print(assignment_expr_top::item);  SNK_CHECK(9);
     }
-    snakehead::print(::snk::assignment_expr_top::item);  SNK_CHECK_GC(10);
-    ::snk::assignment_expr_top::total = 0;
+    py::print(assignment_expr_top::item);  SNK_CHECK_GC(10);
+    assignment_expr_top::total = 0;
     // L12: print([total := total + v for v in range(4)], total)
-    snakehead::list<snakehead::Int> snk_h_comp_12_6;  SNK_KEEP(snk_h_comp_12_6);
-    for (std::int64_t snk_h_v_v_12_6 = 0; snk_h_v_v_12_6 < 4; ) {  SNK_GC_POLL(12);
-        const std::int64_t snk_h_v_v_12_6_end_1 = snakehead::range_block_end(snk_h_v_v_12_6, 4, 1);
-        for (; snk_h_v_v_12_6 < snk_h_v_v_12_6_end_1; snk_h_v_v_12_6++) {  SNK_GC();
+    list<Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t v = 0; v < 4; ) {  SNK_GC_POLL(12);
+        const std::int64_t v_end_1 = py::range_block_end(v, 4, 1);
+        for (; v < v_end_1; v++) {  SNK_GC();
             // L12: [total := total + v for v in range(4)], total)
-            ::snk::assignment_expr_top::total =
-                    snakehead::stored_global<snakehead::Int>(::snk::assignment_expr_top::total +
-                    snakehead::small(snk_h_v_v_12_6));
-            snakehead::Int snk_h_bound_value12_7_5 = ::snk::assignment_expr_top::total;
-            snk_h_comp_12_6.append(snk_h_bound_value12_7_5);
+            assignment_expr_top::total = py::stored_global<Int>(assignment_expr_top::total +
+                    py::small(v));
+            Int bound_value12 = assignment_expr_top::total;
+            comp.append(bound_value12);
         }
     }
-    snakehead::print(snk_h_comp_12_6, ::snk::assignment_expr_top::total);
-            SNK_KEEP(snk_h_comp_12_6); SNK_DROP(snk_h_comp_12_6); SNK_CHECK_GC(12);
+    py::print(comp, assignment_expr_top::total);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(12);
 
     // L20: print(use(), total)
-    snakehead::Int use_1 = ::snk::assignment_expr_top::use();  SNK_CHECK(20);
-    snakehead::print(use_1, ::snk::assignment_expr_top::total);  SNK_CHECK_GC(20);
+    Int use_1 = assignment_expr_top::use();  SNK_CHECK(20);
+    py::print(use_1, assignment_expr_top::total);  SNK_CHECK_GC(20);
     // L21: print(total + (total := 1) + use())
-    snakehead::Int snk_h_held_read21_6 = ::snk::assignment_expr_top::total;
-    ::snk::assignment_expr_top::total = 1;
-    snakehead::Int snk_h_bound_value21_15_6 = ::snk::assignment_expr_top::total;
-    snakehead::Int tmp_2 = snk_h_held_read21_6 + snk_h_bound_value21_15_6;  SNK_KEEP(tmp_2);
-    snakehead::Int use_2 = ::snk::assignment_expr_top::use();  SNK_KEEP(use_2); SNK_CHECK(21);
-    snakehead::print(snakehead::own::add<1>(tmp_2, use_2));  SNK_CHECK_GC(21);
+    Int held_read21_6 = assignment_expr_top::total;
+    assignment_expr_top::total = 1;
+    Int bound_value21 = assignment_expr_top::total;
+    Int tmp_2 = held_read21_6 + bound_value21;  SNK_KEEP(tmp_2);
+    Int use_2 = assignment_expr_top::use();  SNK_KEEP(use_2); SNK_CHECK(21);
+    py::print(py::own::add<1>(tmp_2, use_2));  SNK_CHECK_GC(21);
     // L22: if (k := total) > 1 or (k := 0) == 0:
     //          print(k)
-    ::snk::assignment_expr_top::k = snakehead::stored_global<snakehead::Int>(
-            ::snk::assignment_expr_top::total);
-    snakehead::Int snk_h_bound_value22_4_7 = ::snk::assignment_expr_top::k;
-    bool or_1 = snk_h_bound_value22_4_7 > 1;
+    assignment_expr_top::k = py::stored_global<Int>(assignment_expr_top::total);
+    Int bound_value22 = assignment_expr_top::k;
+    bool or_1 = bound_value22 > 1;
     if (!or_1) {
-        ::snk::assignment_expr_top::k = 0;
-        snakehead::Int snk_h_bound_value22_24_8 = ::snk::assignment_expr_top::k;
-        or_1 = snk_h_bound_value22_24_8 == 0;
+        assignment_expr_top::k = 0;
+        Int bound_value22_2 = assignment_expr_top::k;
+        or_1 = bound_value22_2 == 0;
     }
     if (or_1) {
-        snakehead::print(::snk::assignment_expr_top::k);  SNK_CHECK_GC(23);
+        py::print(assignment_expr_top::k);  SNK_CHECK_GC(23);
     }
 }
 
@@ -117,19 +107,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -138,7 +128,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::assignment_expr_top::snk_h_init();  SNK_CHECK(4);
+    assignment_expr_top::snk_h_init();  SNK_CHECK(4);
 }
 
 }  // namespace snk::assignment_expr_top

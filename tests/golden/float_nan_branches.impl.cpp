@@ -18,6 +18,10 @@ import snakehead;
 
 namespace snk::float_nan_branches {
 
+using py::Exception, py::OverflowError, py::ValueError;
+
+constexpr const char* snk_file_ = "float_nan_branches.py";
+
 // L8: def __init__(self, x: float) -> None:
 SNK_SMALL void Box::init_(double x)
 {
@@ -25,12 +29,12 @@ SNK_SMALL void Box::init_(double x)
 }
 
 // L12: def kind(x: float) -> str:
-SNK_SMALL snakehead::str kind(double x)
+SNK_SMALL str kind(double x)
 {
     if (x != x) {
         return "nan";
     }
-    if (x > ::snk::float_nan_branches::BIG || x < -::snk::float_nan_branches::BIG) {
+    if (x > float_nan_branches::BIG || x < -float_nan_branches::BIG) {
         return "out of range";
     }
     return "a number";
@@ -43,22 +47,20 @@ void raises(double x)
 
     if (x != x) {
         // L22: raise ValueError("nan")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("nan"))), 22);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("nan"))), 22);
     }
-    if (x > ::snk::float_nan_branches::BIG || x < -::snk::float_nan_branches::BIG) {
+    if (x > float_nan_branches::BIG || x < -float_nan_branches::BIG) {
         // L24: raise OverflowError("range")
-        SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(
-                snakehead::box(snakehead::str("range"))), 24);
+        SNK_RAISE(py::exception_with<OverflowError>(py::box(str("range"))), 24);
     }
 }
 
 // L27: def answers(x: float, y: float) -> list[bool]:
-snakehead::list<bool> answers(double x, double y)
+list<bool> answers(double x, double y)
 {
-    SNK_DEF("answers", 27, snakehead::list<bool>);
+    SNK_DEF("answers", 27, list<bool>);
 
-    snakehead::list<bool> out_;
+    list<bool> out_;
     if (x == x) {
         out_.append(true);
     } else {
@@ -75,14 +77,14 @@ snakehead::list<bool> answers(double x, double y)
 }
 
 // L43: def steps(x: float) -> int:
-snakehead::Int steps(double x)
+Int steps(double x)
 {
-    SNK_DEF("steps", 43, snakehead::Int);
+    SNK_DEF("steps", 43, Int);
 
-    snakehead::Int n = 0;
+    Int n = 0;
     while (!(x > 3.0) && n < 5) {  SNK_GC_WITH(n); SNK_POLL(45);
         x += 1.0;
-        n = snakehead::own::add<1>(n, snakehead::Int(1));
+        n = py::own::add<1>(n, Int(1));
     }
     return n;
 }
@@ -91,12 +93,11 @@ snakehead::Int steps(double x)
 void main()
 {
     SNK_DEF("main", 51, void);
-    SNK_ROOTS((snakehead::stack<Box>) box_obj, (snakehead::shadow::ErasedWide) snk_held_1,
-            (snakehead::str) snk_u, (Box*) b, (snakehead::str) snk_u_1,
-            (snakehead::shadow::ErasedWide) snk_held_2);
+    SNK_ROOTS((py::stack<Box>) box_obj, (py::shadow::ErasedWide) held, (str) snk_u, (Box*) b,
+            (str) snk_u_1, (py::shadow::ErasedWide) held_2);
 
-    snakehead::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    double nan = snakehead::parse_float("nan");  SNK_CHECK_GC(52);
+    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    double nan = py::parse_float("nan");  SNK_CHECK_GC(52);
     // L53: for x in [0.0, -1e30, 1e30, float("inf"), nan, -nan, float("-inf"), BIG]:
     //          print(x, kind(x), steps(x))
     //          b = Box(x)
@@ -108,39 +109,35 @@ void main()
     //              print(type(e).__name__, e)
     //          for y in [0.0, nan]:
     //              print(answers(x, y))
-    double tmp_1 = snakehead::parse_float("inf");  SNK_CHECK_GC(53);
-    double tmp_2 = snakehead::parse_float("-inf");  SNK_CHECK_GC(53);
+    double tmp_1 = py::parse_float("inf");  SNK_CHECK_GC(53);
+    double tmp_2 = py::parse_float("-inf");  SNK_CHECK_GC(53);
     {
-        auto&& snk_held_1 = snakehead::list<double>{0.0, -1e30, 1e30, tmp_1, nan, -nan, tmp_2,
-                ::snk::float_nan_branches::BIG};  SNK_KEEP(snk_held_1);
-        for (double x : snk_held_1) {  SNK_GC_POLL(53);
+        auto&& held = list<double>{0.0, -1e30, 1e30, tmp_1, nan, -nan, tmp_2,
+                float_nan_branches::BIG};  SNK_KEEP(held);
+        for (double x : held) {  SNK_GC_POLL(53);
             // L54: print(x, kind(x), steps(x))
-            snakehead::str snk_u = ::snk::float_nan_branches::kind(x);  SNK_KEEP(snk_u);
-            snakehead::Int steps_1 = ::snk::float_nan_branches::steps(x);  SNK_CHECK(54);
-            snakehead::print(x, snk_u, steps_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(54);
-            Box* b = snakehead::init(box_obj.make(), x);  SNK_KEEP(b);
+            str snk_u = float_nan_branches::kind(x);  SNK_KEEP(snk_u);
+            Int steps_1 = float_nan_branches::steps(x);  SNK_CHECK(54);
+            py::print(x, snk_u, steps_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(54);
+            Box* b = py::init(box_obj.make(), x);  SNK_KEEP(b);
             if (b->x != b->x) {
-                snakehead::print("a nan field");
+                py::print("a nan field");
             }
                     SNK_DROP(b);
             SNK_TRY {
-                ::snk::float_nan_branches::raises(x);  SNK_CHECK(59);
-            } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::ValueError, snakehead::OverflowError),
-                    e) {
+                float_nan_branches::raises(x);  SNK_CHECK(59);
+            } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
                 // L61: print(type(e).__name__, e)
-                snakehead::str snk_u_1 = snakehead::type_attr_name(snakehead::type_of(e));
-                        SNK_KEEP(snk_u_1);
-                snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_CHECK(61);
-                snakehead::print(snk_u_1, tmp_3);
-                        SNK_KEEP(snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(61);
+                str snk_u_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_1);
+                str tmp_3 = py::exception_str(e);  SNK_CHECK(61);
+                py::print(snk_u_1, tmp_3);  SNK_KEEP(snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(61);
             } SNK_END_TRY
             {
-                auto&& snk_held_2 = snakehead::list<double>{0.0, nan};  SNK_KEEP(snk_held_2);
-                for (double y : snk_held_2) {  SNK_GC_POLL(62);
+                auto&& held_2 = list<double>{0.0, nan};  SNK_KEEP(held_2);
+                for (double y : held_2) {  SNK_GC_POLL(62);
                     // L63: print(answers(x, y))
-                    snakehead::list<bool> answers_1 = ::snk::float_nan_branches::answers(x, y);
-                            SNK_CHECK(63);
-                    snakehead::print(answers_1);
+                    list<bool> answers_1 = float_nan_branches::answers(x, y);  SNK_CHECK(63);
+                    py::print(answers_1);
                 }
             }
         }
@@ -150,21 +147,21 @@ void main()
 // float_nan_branches.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::float_nan_branches::BIG = 9223372036.0;
+    float_nan_branches::BIG = 9223372036.0;
 }
 
 // The module's initialisation (float_nan_branches.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -173,20 +170,19 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::float_nan_branches::snk_h_init();
-    ::snk::float_nan_branches::main();  SNK_CHECK(67);
+    float_nan_branches::snk_h_init();
+    float_nan_branches::main();  SNK_CHECK(67);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Box::trace_fields(snakehead::Tracer& t) const
+void Box::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-const snakehead::GcType Box::gc_type{sizeof(Box), nullptr, nullptr, false, 0, &Box::descriptor};
-const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-        snakehead::type_id("__main__", "Box"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Box>};
+const py::GcType Box::gc_type{sizeof(Box), nullptr, nullptr, false, 0, &Box::descriptor};
+const py::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
+        py::type_id("__main__", "Box"), py::Kind::Class, 0, py::object_offset_of<Box>};
 
 }  // namespace snk::float_nan_branches

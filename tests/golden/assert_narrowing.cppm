@@ -15,15 +15,20 @@ export module assert_narrowing;
 
 import snakehead;
 
+namespace snk::assert_narrowing {
+
+namespace py = snakehead;
+using py::Int, py::Optional, py::str;
+
+}  // namespace snk::assert_narrowing
+
 export namespace snk::assert_narrowing {
 
-inline constexpr const char* snk_file_ = "assert_narrowing.py";
-
 // L4: def f(x: int | None) -> int:
-SNK_SMALL snakehead::Int f(std::variant<snakehead::Int, std::monostate> x);
+SNK_SMALL Int f(Optional<Int> x);
 
 // L9: def g(v: int | str) -> str:
-SNK_SMALL snakehead::str g(std::variant<snakehead::Int, snakehead::str> v);
+SNK_SMALL str g(std::variant<Int, str> v);
 
 // assert_narrowing.py's top, which the initialisation runs.
 void snk_h_top();

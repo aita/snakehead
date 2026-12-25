@@ -12,33 +12,40 @@ export module _snakehead_protocols;
 
 import snakehead;
 
+namespace snk::_snakehead_protocols {
+
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::_snakehead_protocols
+
 export namespace snk::_snakehead_protocols {
 
 // L10: class Closable(Protocol):
 // What is closed when its use is over: a file, a program's own class.
-struct Closable : snakehead::Object {
+struct Closable : Object {
 
     // L13: def close(self) -> None:
     virtual void close() = 0;
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Closable, stored as a Closable (type erasure): its functions call the
 //         object's
 template <class T>
 struct Closable_of final : Closable {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit Closable_of(T obj);
 
     void close() override;
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> Closable_of<T>::Closable_of(T obj) : obj(obj) {}
@@ -48,16 +55,16 @@ template <class T> void Closable_of<T>::close()
     obj->close();
 }
 
-template <class T> void Closable_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Closable_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType Closable_of<T>::gc_type{sizeof(Closable_of<T>),
-        &snakehead::trace_object<Closable_of<T>>, nullptr, false, 0, &Closable_of<T>::descriptor};
-template <class T> const snakehead::Descriptor Closable_of<T>::descriptor{"Closable", nullptr,
-        &Closable_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Closable_of<T>>};
+template <class T> const py::GcType Closable_of<T>::gc_type{sizeof(Closable_of<T>),
+        &py::trace_object<Closable_of<T>>, nullptr, false, 0, &Closable_of<T>::descriptor};
+template <class T> const py::Descriptor Closable_of<T>::descriptor{"Closable", nullptr,
+        &Closable_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<Closable_of<T>>};
 
 // what Closable asks of a class (the checker has checked the types)
 template <class T>
@@ -65,62 +72,61 @@ concept Closable_protocol = requires(T x) { x->close(); };
 
 // L16: class Seekable(Protocol):
 // A file, or what is read as one, with a position that can be set.
-struct Seekable : snakehead::Object {
+struct Seekable : Object {
 
     // L19: def seek(self, pos: int, whence: int = 0, /) -> int:
-    virtual snakehead::Int seek(snakehead::Int pos, snakehead::Int whence) = 0;
+    virtual Int seek(Int pos, Int whence) = 0;
 
     // L20: def tell(self) -> int:
-    virtual snakehead::Int tell() = 0;
+    virtual Int tell() = 0;
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Seekable, stored as a Seekable (type erasure): its functions call the
 //         object's
 template <class T>
 struct Seekable_of final : Seekable {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit Seekable_of(T obj);
 
-    snakehead::Int seek(snakehead::Int pos, snakehead::Int whence) override;
+    Int seek(Int pos, Int whence) override;
 
-    snakehead::Int tell() override;
+    Int tell() override;
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> Seekable_of<T>::Seekable_of(T obj) : obj(obj) {}
 
-template <class T> snakehead::Int Seekable_of<T>::seek(snakehead::Int pos, snakehead::Int whence)
+template <class T> Int Seekable_of<T>::seek(Int pos, Int whence)
 {
     return obj->seek(pos, whence);
 }
 
-template <class T> snakehead::Int Seekable_of<T>::tell()
+template <class T> Int Seekable_of<T>::tell()
 {
     return obj->tell();
 }
 
-template <class T> void Seekable_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Seekable_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType Seekable_of<T>::gc_type{sizeof(Seekable_of<T>),
-        &snakehead::trace_object<Seekable_of<T>>, nullptr, false, 0, &Seekable_of<T>::descriptor};
-template <class T> const snakehead::Descriptor Seekable_of<T>::descriptor{"Seekable", nullptr,
-        &Seekable_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Seekable_of<T>>};
+template <class T> const py::GcType Seekable_of<T>::gc_type{sizeof(Seekable_of<T>),
+        &py::trace_object<Seekable_of<T>>, nullptr, false, 0, &Seekable_of<T>::descriptor};
+template <class T> const py::Descriptor Seekable_of<T>::descriptor{"Seekable", nullptr,
+        &Seekable_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<Seekable_of<T>>};
 
 // what Seekable asks of a class (the checker has checked the types)
 template <class T>
-concept Seekable_protocol = requires(T x, snakehead::Int a1, snakehead::Int a2) { x->seek(a1, a2);
-        x->tell(); };
+concept Seekable_protocol = requires(T x, Int a1, Int a2) { x->seek(a1, a2); x->tell(); };
 
 }  // namespace snk::_snakehead_protocols

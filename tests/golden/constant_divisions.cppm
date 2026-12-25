@@ -16,9 +16,14 @@ export module constant_divisions;
 
 import snakehead;
 
-export namespace snk::constant_divisions {
+namespace snk::constant_divisions {
 
-inline constexpr const char* snk_file_ = "constant_divisions.py";
+namespace py = snakehead;
+using py::Object, py::str;
+
+}  // namespace snk::constant_divisions
+
+export namespace snk::constant_divisions {
 
 constexpr double Y = 0.33333333333333331;
 
@@ -36,29 +41,29 @@ constexpr double W = static_cast<double>(3) + 0.5;
 constexpr double A = Y * 2.0 + 1.0;
 constexpr double B = 2.5 / 2.0;
 constexpr double C = 1.5 / 3.0;
-inline const double D = snakehead::truediv(std::int64_t{9007199254740993}, 7);
-inline const double F = snakehead::floordiv(1e3, 7.0);
-inline const double G = snakehead::mod(5.5, 2.0);
+inline const double D = py::truediv(std::int64_t{9007199254740993}, 7);
+inline const double F = py::floordiv(1e3, 7.0);
+inline const double G = py::mod(5.5, 2.0);
 constexpr double I = 0.1 + 0.2;
 
 // L23: @dataclass
 // L24: class K:
-struct K : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct K : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double x{};
     double y{};
 
     // (the __init__ @dataclass generates)
-    void init_(double x = Y, double y = snakehead::truediv(1, 8));
+    void init_(double x = Y, double y = py::truediv(1, 8));
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline bool H{};

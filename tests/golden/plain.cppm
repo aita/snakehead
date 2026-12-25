@@ -15,9 +15,13 @@ export module plain;
 
 import snakehead;
 
-export namespace snk::plain {
+namespace snk::plain {
 
-inline constexpr const char* snk_file_ = "plain.py";
+namespace py = snakehead;
+
+}  // namespace snk::plain
+
+export namespace snk::plain {
 
 // L7: def main() -> None:
 void main();

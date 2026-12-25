@@ -21,53 +21,53 @@ import threading;
 
 namespace snk::threads_loops {
 
+using py::Optional, py::fn;
+
+constexpr const char* snk_file_ = "threads_loops.py";
+
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void Item::init_(snakehead::Int n)
+SNK_SMALL void Item::init_(Int n)
 {
     SNK_DEF("__init__", 8, void);
 
-    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
-            SNK_ROOTS(this, (snakehead::str) value_1);
+    py::store(this, this->n, py::stored<Int>(this, n));  SNK_ROOTS(this, (str) value_1);
     // L10: self.word = f"w{n}"
-    snakehead::str value_1 = snakehead::format("w", n);  SNK_KEEP(value_1); SNK_CHECK_GC(10);
-    snakehead::store(this, word, snakehead::stored<snakehead::str>(this, value_1));
+    str value_1 = py::format("w", n);  SNK_KEEP(value_1); SNK_CHECK_GC(10);
+    py::store(this, this->word, py::stored<str>(this, value_1));
 }
 
 // L14: def __init__(self, n: int) -> None:
-SNK_SMALL void Gate::init_(snakehead::Int n)
+SNK_SMALL void Gate::init_(Int n)
 {
-    SNK_DEF("__init__", 14, void);  SNK_ROOTS(this, n, (snakehead::str) value_1);
+    SNK_DEF("__init__", 14, void);  SNK_ROOTS(this, n, (str) value_1);
 
     // L15: self.word = f"g{n}"
-    snakehead::str value_1 = snakehead::format("g", n);  SNK_KEEP(value_1, n); SNK_CHECK_GC(15);
-    snakehead::store(this, word, snakehead::stored<snakehead::str>(this, value_1));
-    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
-    snakehead::store(this, inside, 0);
+    str value_1 = py::format("g", n);  SNK_KEEP(value_1, n); SNK_CHECK_GC(15);
+    py::store(this, this->word, py::stored<str>(this, value_1));
+    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this, this->inside, 0);
 }
 
 // L19: def __enter__(self) -> int:
-SNK_SMALL snakehead::Int Gate::enter_()
+SNK_SMALL Int Gate::enter_()
 {
-    snakehead::store(this, inside, snakehead::stored<snakehead::Int>(this,
-            snakehead::load(inside) + 1));
-    return snakehead::load(n);
+    py::store(this, this->inside, py::stored<Int>(this, py::load(this->inside) + 1));
+    return py::load(this->n);
 }
 
 // L23: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType
 //         | None) -> None:
-SNK_SMALL bool Gate::exit_(snakehead::BaseException*)
+SNK_SMALL bool Gate::exit_(BaseException*)
 {
     SNK_DEF("__exit__", 23, bool);
 
-    snakehead::Unrooted unrooted_;
-    snakehead::store(this, inside, snakehead::stored<snakehead::Int>(this,
-            snakehead::load(inside) - 1));
+    py::Unrooted unrooted_;
+    py::store(this, this->inside, py::stored<Int>(this, py::load(this->inside) - 1));
     // L25: assert self.word == f"g{self.n}"
-    snakehead::str tmp_1 = snakehead::load(word);  SNK_ROOTS(this, tmp_1, (snakehead::str) value_1);
-    snakehead::str value_1 = snakehead::format("g", snakehead::load(n));
-            SNK_KEEP(value_1); SNK_CHECK_GC(25);
+    str tmp_1 = py::load(this->word);  SNK_ROOTS(this, tmp_1, (str) value_1);
+    str value_1 = py::format("g", py::load(this->n));  SNK_KEEP(value_1); SNK_CHECK_GC(25);
     if (!(tmp_1 == value_1)) {
-        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(25);
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(25);
     }
     return false;
 }
@@ -75,72 +75,65 @@ SNK_SMALL bool Gate::exit_(snakehead::BaseException*)
 // L33: def __init__(self) -> None:
 SNK_SMALL void State::init_()
 {
-    SNK_DEF("__init__", 33, void);
-    SNK_ROOTS(this, (snakehead::list<Item*>) items_1, (Gate*) gate_1);
+    SNK_DEF("__init__", 33, void);  SNK_ROOTS(this, (list<Item*>) items_1, (Gate*) gate_1);
 
     // L34: self.xs = items(0)
-    snakehead::list<Item*> items_1 = ::snk::threads_loops::items(0);
-            SNK_KEEP(items_1); SNK_CHECK_GC(34);
-    snakehead::store(this, xs, snakehead::stored<snakehead::list<Item*>>(this, items_1));
-            SNK_DROP(items_1);
+    list<Item*> items_1 = threads_loops::items(0);  SNK_KEEP(items_1); SNK_CHECK_GC(34);
+    py::store(this, this->xs, py::stored<list<Item*>>(this, items_1));  SNK_DROP(items_1);
     // L35: self.a = items(1)
-    snakehead::list<Item*> items_2 = ::snk::threads_loops::items(1);  SNK_CHECK(35);
-    snakehead::store(this, a, snakehead::stored<snakehead::list<Item*>>(this, items_2));
+    list<Item*> items_2 = threads_loops::items(1);  SNK_CHECK(35);
+    py::store(this, this->a, py::stored<list<Item*>>(this, items_2));
     // L36: self.cm = Gate(0)
-    Gate* gate_1 = snakehead::init_rooted(snakehead::make<Gate>(), 0);
-            SNK_KEEP(gate_1); SNK_CHECK_GC(36);
-    snakehead::store(this, cm, gate_1);
-    snakehead::store(stop, false);
-    snakehead::store(this, lock, snakehead::init(snakehead::make<::snk::threading::Lock>()));
+    Gate* gate_1 = py::init_rooted(py::make<Gate>(), 0);  SNK_KEEP(gate_1); SNK_CHECK_GC(36);
+    py::store(this, this->cm, gate_1);
+    py::store(this->stop, false);
+    py::store(this, this->lock, py::init(py::make<::snk::threading::Lock>()));
 }
 
 // L28: def items(k: int) -> list[Item]:
-snakehead::list<Item*> items(snakehead::Int k)
+list<Item*> items(Int k)
 {
-    SNK_DEF("items", 28, snakehead::list<Item*>);
+    SNK_DEF("items", 28, list<Item*>);
 
-    snakehead::list<Item*> snk_h_comp_29_11;  SNK_ROOTS(k, snk_h_comp_29_11);
-    for (std::int64_t snk_h_v_i_29_11 = 0; snk_h_v_i_29_11 < 4; ) {  SNK_GC_POLL(29);
-        const std::int64_t snk_h_v_i_29_11_end_1 =
-                snakehead::range_block_end(snk_h_v_i_29_11, 4, 1);
-        for (; snk_h_v_i_29_11 < snk_h_v_i_29_11_end_1; snk_h_v_i_29_11++) {  SNK_GC();
+    list<Item*> comp;  SNK_ROOTS(k, comp);
+    for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(29);
+        const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L29: [Item(i + k) for i in range(4)]
-            Item* item_1 = snakehead::init_rooted(snakehead::make<Item>(),
-                    snakehead::small(snk_h_v_i_29_11) + k);  SNK_CHECK(29);
-            snk_h_comp_29_11.append(item_1);
+            Item* item_1 = py::init_rooted(py::make<Item>(), py::small(i) + k);  SNK_CHECK(29);
+            comp.append(item_1);
         }
     }
-    return snk_h_comp_29_11;
+    return comp;
 }
 
 // L45: def churn(k: int) -> int:
-snakehead::Int churn(snakehead::Int k)
+Int churn(Int k)
 {
-    SNK_DEF("churn", 45, snakehead::Int);
+    SNK_DEF("churn", 45, Int);
 
-    snakehead::list<snakehead::str> kept;
+    list<str> kept;
     const bool kept_own_1 = kept.unshared();
     // L47: for i in range(k):
     //          kept.append(f"{i}")
     //          if len(kept) > 20:
     //              kept.clear()
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = k;
+    Int i_from_1 = Int(0);
+    Int i_to_1 = k;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(kept, i_from_1, i_to_1, (snakehead::RangeLoop<true>) i_range_1,
-                    (snakehead::Int) i_big_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_ROOTS(kept, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(47);
             // L48: kept.append(f"{i}")
-            snakehead::str value_1 = snakehead::format(i_big_1);  SNK_KEEP(i_big_1); SNK_CHECK(48);
-            kept.append(value_1, snakehead::Asked{kept_own_1});
+            str value_1 = py::format(i_big_1);  SNK_KEEP(i_big_1); SNK_CHECK(48);
+            kept.append(value_1, py::Asked{kept_own_1});
             if (kept.size_asked(kept_own_1) > 20) {
                 kept.clear();
             }
@@ -148,35 +141,35 @@ snakehead::Int churn(snakehead::Int k)
                 SNK_GC();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(47);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                kept.append(snakehead::format(i), snakehead::Asked{kept_own_1});
+                kept.append(py::format(i), py::Asked{kept_own_1});
                 if (kept.size_asked(kept_own_1) > 20) {
                     kept.clear();
                 }
             }
         }
     }
-    return snakehead::len(kept);
+    return py::len(kept);
 }
 
 // L54: def check(x: Item) -> int:
-SNK_SMALL snakehead::Int check(Item* x)
+SNK_SMALL Int check(Item* x)
 {
-    SNK_DEF("check", 54, snakehead::Int);
+    SNK_DEF("check", 54, Int);
 
     // L55: assert x.word == f"w{x.n}"
-    snakehead::str tmp_1 = snakehead::load(x->word);  SNK_ROOTS(x, tmp_1, (snakehead::str) value_1);
-    snakehead::str value_1 = snakehead::format("w", snakehead::load(x->n));
+    str tmp_1 = py::load(x->word);  SNK_ROOTS(x, tmp_1, (str) value_1);
+    str value_1 = py::format("w", py::load(x->n));
             SNK_KEEP(value_1); SNK_DROP(x); SNK_CHECK_GC(55);
     if (!(tmp_1 == value_1)) {
-        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(55);
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(55);
     }
     return 1;
 }
 
 // L59: def replaces(rounds: int) -> None:
-void replaces(snakehead::Int rounds)
+void replaces(Int rounds)
 {
     SNK_DEF("replaces", 59, void);
 
@@ -187,101 +180,84 @@ void replaces(snakehead::Int rounds)
     //              s.cm = Gate(i)
     //              gx = items(i + 2)
     //          churn(5)
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = rounds;
+    Int i_from_1 = Int(0);
+    Int i_to_1 = rounds;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(i_from_1, i_to_1, (snakehead::RangeLoop<true>) i_range_1,
-                    (snakehead::Int) i_big_1, (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::shadow::ErasedWide) snk_held_3);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_ROOTS(i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(61);
             {
-                auto snk_held_2 = snakehead::load(
-                        snakehead::load_global(::snk::threads_loops::s)->lock);
-                        SNK_KEEP(snk_held_2);
-                SNK_WITH(snk_held_2, 62, bool) {
+                auto held = py::load(py::load_global(threads_loops::s)->lock);  SNK_KEEP(held);
+                SNK_WITH(held, 62, bool) {
                     // L63: s.xs = items(i)
-                    snakehead::list<Item*> items_1 = ::snk::threads_loops::items(i_big_1);
-                            SNK_CHECK(63);
-                    snakehead::store(snakehead::load_global(::snk::threads_loops::s)->xs,
-                            snakehead::stored<snakehead::list<Item*>>(
-                            snakehead::load_global(::snk::threads_loops::s), items_1));
+                    list<Item*> items_1 = threads_loops::items(i_big_1);  SNK_CHECK(63);
+                    py::store(py::load_global(threads_loops::s)->xs,
+                            py::stored<list<Item*>>(py::load_global(threads_loops::s), items_1));
                     // L64: s.a = items(i + 1)
-                    snakehead::list<Item*> items_2 = ::snk::threads_loops::items(i_big_1 + 1);
-                            SNK_CHECK(64);
-                    snakehead::store(snakehead::load_global(::snk::threads_loops::s)->a,
-                            snakehead::stored<snakehead::list<Item*>>(
-                            snakehead::load_global(::snk::threads_loops::s), items_2));
+                    list<Item*> items_2 = threads_loops::items(i_big_1 + 1);  SNK_CHECK(64);
+                    py::store(py::load_global(threads_loops::s)->a,
+                            py::stored<list<Item*>>(py::load_global(threads_loops::s), items_2));
                     // L65: s.cm = Gate(i)
-                    Gate* gate_1 = snakehead::init_rooted(snakehead::make<Gate>(), i_big_1);
-                            SNK_CHECK(65);
-                    snakehead::store(snakehead::load_global(::snk::threads_loops::s)->cm, gate_1);
+                    Gate* gate_1 = py::init_rooted(py::make<Gate>(), i_big_1);  SNK_CHECK(65);
+                    py::store(py::load_global(threads_loops::s)->cm, gate_1);
                     // L66: gx = items(i + 2)
-                    snakehead::list<Item*> items_3 = ::snk::threads_loops::items(i_big_1 + 2);
-                            SNK_CHECK(66);
-                    snakehead::store_global(::snk::threads_loops::gx,
-                            snakehead::stored_global<snakehead::list<Item*>>(items_3));
+                    list<Item*> items_3 = threads_loops::items(i_big_1 + 2);  SNK_CHECK(66);
+                    py::store_global(threads_loops::gx, py::stored_global<list<Item*>>(items_3));
                             SNK_CHECK(66);
                 } SNK_END_WITH
             }
                     SNK_PASS();
-            ::snk::threads_loops::churn(5);  SNK_CHECK(67);
+            threads_loops::churn(5);  SNK_CHECK(67);
         }
                 SNK_GC();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(61);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 {
-                    auto snk_held_3 = snakehead::load(
-                            snakehead::load_global(::snk::threads_loops::s)->lock);
-                            SNK_KEEP(snk_held_3);
-                    SNK_WITH(snk_held_3, 62, bool) {
+                    auto held_2 = py::load(py::load_global(threads_loops::s)->lock);
+                            SNK_KEEP(held_2);
+                    SNK_WITH(held_2, 62, bool) {
                         // L63: s.xs = items(i)
-                        snakehead::list<Item*> items_4 = ::snk::threads_loops::items(i);
-                                SNK_CHECK(63);
-                        snakehead::store(snakehead::load_global(::snk::threads_loops::s)->xs,
-                                snakehead::stored<snakehead::list<Item*>>(
-                                snakehead::load_global(::snk::threads_loops::s), items_4));
+                        list<Item*> items_4 = threads_loops::items(i);  SNK_CHECK(63);
+                        py::store(py::load_global(threads_loops::s)->xs,
+                                py::stored<list<Item*>>(py::load_global(threads_loops::s),
+                                items_4));
                         // L64: s.a = items(i + 1)
-                        snakehead::list<Item*> items_5 =
-                                ::snk::threads_loops::items(snakehead::Int(i) + 1);  SNK_CHECK(64);
-                        snakehead::store(snakehead::load_global(::snk::threads_loops::s)->a,
-                                snakehead::stored<snakehead::list<Item*>>(
-                                snakehead::load_global(::snk::threads_loops::s), items_5));
+                        list<Item*> items_5 = threads_loops::items(Int(i) + 1);  SNK_CHECK(64);
+                        py::store(py::load_global(threads_loops::s)->a,
+                                py::stored<list<Item*>>(py::load_global(threads_loops::s),
+                                items_5));
                         // L65: s.cm = Gate(i)
-                        Gate* gate_2 = snakehead::init_rooted(snakehead::make<Gate>(), i);
-                                SNK_CHECK(65);
-                        snakehead::store(snakehead::load_global(::snk::threads_loops::s)->cm,
-                                gate_2);
+                        Gate* gate_2 = py::init_rooted(py::make<Gate>(), i);  SNK_CHECK(65);
+                        py::store(py::load_global(threads_loops::s)->cm, gate_2);
                         // L66: gx = items(i + 2)
-                        snakehead::list<Item*> items_6 =
-                                ::snk::threads_loops::items(snakehead::Int(i) + 2);  SNK_CHECK(66);
-                        snakehead::store_global(::snk::threads_loops::gx,
-                                snakehead::stored_global<snakehead::list<Item*>>(items_6));
-                                SNK_CHECK(66);
+                        list<Item*> items_6 = threads_loops::items(Int(i) + 2);  SNK_CHECK(66);
+                        py::store_global(threads_loops::gx,
+                                py::stored_global<list<Item*>>(items_6));  SNK_CHECK(66);
                     } SNK_END_WITH
                 }
                         SNK_PASS();
-                ::snk::threads_loops::churn(5);  SNK_CHECK(67);
+                threads_loops::churn(5);  SNK_CHECK(67);
             }
         }
     }
 }
 
 // L70: def reads(rounds: int, out: list[int]) -> None:
-void reads(snakehead::Int rounds, snakehead::list<snakehead::Int> out_)
+void reads(Int rounds, list<Int> out_)
 {
     SNK_DEF("reads", 70, void);
 
-    snakehead::Int n = 0;
+    Int n = 0;
     // L72: for i in range(rounds):
     //          even = i % 2 == 0
     //          for x in s.xs if even else gx:
@@ -299,103 +275,93 @@ void reads(snakehead::Int rounds, snakehead::list<snakehead::Int> out_)
     //          with s.cm as got:
     //              n += 1 if got >= 0 else 0
     //              churn(3)
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = rounds;
+    Int i_from_1 = Int(0);
+    Int i_to_1 = rounds;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(out_, n, i_from_1, i_to_1, (snakehead::RangeLoop<true>) i_range_1,
-                    (snakehead::Int) i_big_1, (Item*) x, (snakehead::shadow::ErasedWide) snk_held_4,
-                    (Item*) x_item_4, (snakehead::shadow::ErasedWide) snk_held_5, (Item*) x_item_5,
-                    (snakehead::shadow::ErasedWide) snk_held_6, (Item*) x_item_6,
-                    (snakehead::shadow::ErasedWide) snk_held_7, (Item*) snk_h_counted82_20,
-                    (snakehead::Int) k, (snakehead::shadow::ErasedWide) snk_held_8,
-                    (snakehead::shadow::ErasedWide) snk_held_9, (snakehead::Int) got,
-                    (snakehead::shadow::ErasedWide) snk_held_10, (Item*) x_item_1,
-                    (snakehead::shadow::ErasedWide) snk_held_11, (Item*) x_item_2,
-                    (snakehead::shadow::ErasedWide) snk_held_12, (Item*) x_item_3,
-                    (snakehead::shadow::ErasedWide) snk_held_13,
-                    (snakehead::shadow::ErasedWide) snk_held_14,
-                    (snakehead::shadow::ErasedWide) snk_held_15, (snakehead::Int) got_2,
-                    (snakehead::shadow::ErasedWide) snk_held_16);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_ROOTS(out_, n, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (Item*) x, (py::shadow::ErasedWide) held, (Item*) x_item_4,
+                    (py::shadow::ErasedWide) held_2, (Item*) x_item_5,
+                    (py::shadow::ErasedWide) held_3, (Item*) x_item_6,
+                    (py::shadow::ErasedWide) held_4, (Item*) counted82_20, (Int) k,
+                    (py::shadow::ErasedWide) held_5, (py::shadow::ErasedWide) held_6, (Int) got,
+                    (py::shadow::ErasedWide) held_7, (Item*) x_item_1,
+                    (py::shadow::ErasedWide) held_8, (Item*) x_item_2,
+                    (py::shadow::ErasedWide) held_9, (Item*) x_item_3,
+                    (py::shadow::ErasedWide) held_10, (py::shadow::ErasedWide) held_11,
+                    (py::shadow::ErasedWide) held_12, (Int) got_2,
+                    (py::shadow::ErasedWide) held_13);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(72);
             bool even = static_cast<std::int64_t>(i_big_1.low_bits() & 1ULL) == 0;
             Item* x;
             {
-                auto snk_held_4 = even
-                        ? snakehead::load(snakehead::load_global(::snk::threads_loops::s)->xs)
-                        : snakehead::load_global(::snk::threads_loops::gx);  SNK_KEEP(snk_held_4);
-                for (Item* x_item_4 : snk_held_4) {  SNK_KEEP(x_item_4); SNK_GC();
+                auto held = even ? py::load(py::load_global(threads_loops::s)->xs)
+                        : py::load_global(threads_loops::gx);  SNK_KEEP(held);
+                for (Item* x_item_4 : held) {  SNK_KEEP(x_item_4); SNK_GC();
                     x = x_item_4;  SNK_KEEP(x); SNK_POLL(74);
                     // L75: n += check(x)
-                    snakehead::Int check_1 = ::snk::threads_loops::check(x);  SNK_CHECK(75);
+                    Int check_1 = threads_loops::check(x);  SNK_CHECK(75);
                     n += check_1;  SNK_KEEP(n);
-                    ::snk::threads_loops::churn(3);  SNK_CHECK(76);
+                    threads_loops::churn(3);  SNK_CHECK(76);
                 }
             }
             {
-                auto snk_held_5 = even
-                        ? snakehead::load(snakehead::load_global(::snk::threads_loops::s)->a)
-                        : snakehead::load(snakehead::load_global(::snk::threads_loops::s)->a) +
-                        snakehead::load(snakehead::load_global(::snk::threads_loops::s)->a);
-                        SNK_KEEP(snk_held_5);
-                for (Item* x_item_5 : snk_held_5) {  SNK_KEEP(x_item_5); SNK_GC();
+                auto held_2 = even ? py::load(py::load_global(threads_loops::s)->a)
+                        : py::load(py::load_global(threads_loops::s)->a) +
+                        py::load(py::load_global(threads_loops::s)->a);  SNK_KEEP(held_2);
+                for (Item* x_item_5 : held_2) {  SNK_KEEP(x_item_5); SNK_GC();
                     x = x_item_5;  SNK_KEEP(x); SNK_POLL(77);
                     // L78: n += check(x) * (2 if even else 1)
-                    snakehead::Int check_2 = ::snk::threads_loops::check(x);  SNK_CHECK(78);
-                    n += check_2 * (even ? snakehead::Int(2) : snakehead::Int(1));  SNK_KEEP(n);
-                    ::snk::threads_loops::churn(3);  SNK_CHECK(79);
+                    Int check_2 = threads_loops::check(x);  SNK_CHECK(78);
+                    n += check_2 * (even ? Int(2) : Int(1));  SNK_KEEP(n);
+                    threads_loops::churn(3);  SNK_CHECK(79);
                 }
             }
             {
-                auto snk_held_6 = snakehead::load_global(::snk::threads_loops::gx);
-                        SNK_KEEP(snk_held_6);
-                for (Item* x_item_6 : snk_held_6) {  SNK_KEEP(x_item_6); SNK_GC();
+                auto held_3 = py::load_global(threads_loops::gx);  SNK_KEEP(held_3);
+                for (Item* x_item_6 : held_3) {  SNK_KEEP(x_item_6); SNK_GC();
                     x = x_item_6;  SNK_KEEP(x); SNK_POLL(80);
                     // L81: n += check(x)
-                    snakehead::Int check_3 = ::snk::threads_loops::check(x);  SNK_CHECK(81);
+                    Int check_3 = threads_loops::check(x);  SNK_CHECK(81);
                     n += check_3;  SNK_KEEP(n);
                 }
             }
-            std::int64_t snk_h_count82_20 = 0;
+            std::int64_t count82_20 = 0;
             {
-                auto snk_held_7 = snakehead::load(
-                        snakehead::load_global(::snk::threads_loops::s)->xs);  SNK_KEEP(snk_held_7);
-                for (Item* snk_h_counted82_20 : snk_held_7) {
-                            SNK_KEEP(snk_h_counted82_20); SNK_GC_POLL(82);
+                auto held_4 = py::load(py::load_global(threads_loops::s)->xs);  SNK_KEEP(held_4);
+                for (Item* counted82_20 : held_4) {  SNK_KEEP(counted82_20); SNK_GC_POLL(82);
                     // L82: for k, x in enumerate(s.xs):
-                    std::pair<snakehead::Int, Item*> values_2 =
-                            std::pair<snakehead::Int, Item*>{snk_h_count82_20, snk_h_counted82_20};
-                    snakehead::Int k = values_2.first;  SNK_KEEP(k);
+                    std::pair<Int, Item*> values_2 =
+                            std::pair<Int, Item*>{count82_20, counted82_20};
+                    Int k = values_2.first;  SNK_KEEP(k);
                     x = values_2.second;  SNK_KEEP(x);
-                    snk_h_count82_20 += 1;
+                    count82_20 += 1;
                     // L83: n += check(x) + k * 0
-                    snakehead::Int check_4 = ::snk::threads_loops::check(x);  SNK_CHECK(83);
-                    n += check_4 + snakehead::small(k.value() * 0);  SNK_KEEP(n);
+                    Int check_4 = threads_loops::check(x);  SNK_CHECK(83);
+                    n += check_4 + py::small(k.value() * 0);  SNK_KEEP(n);
                 }
             }
                     SNK_DROP(x);
             {
-                auto snk_held_8 = snakehead::load(
-                        snakehead::load_global(::snk::threads_loops::s)->cm);  SNK_KEEP(snk_held_8);
-                SNK_WITH(snk_held_8, 84, snakehead::Int) {
-                    ::snk::threads_loops::churn(3);  SNK_CHECK(85);
+                auto held_5 = py::load(py::load_global(threads_loops::s)->cm);  SNK_KEEP(held_5);
+                SNK_WITH(held_5, 84, Int) {
+                    threads_loops::churn(3);  SNK_CHECK(85);
                 } SNK_END_WITH
             }
                     SNK_PASS();
             {
-                auto snk_held_9 = snakehead::load(
-                        snakehead::load_global(::snk::threads_loops::s)->cm);  SNK_KEEP(snk_held_9);
-                SNK_WITH(snk_held_9, 86, snakehead::Int got) {
+                auto held_6 = py::load(py::load_global(threads_loops::s)->cm);  SNK_KEEP(held_6);
+                SNK_WITH(held_6, 86, Int got) {
                             SNK_KEEP(got);
-                    n += got >= 0 ? snakehead::Int(1) : snakehead::Int(0);  SNK_KEEP(n);
-                    ::snk::threads_loops::churn(3);  SNK_CHECK(88);
+                    n += got >= 0 ? Int(1) : Int(0);  SNK_KEEP(n);
+                    threads_loops::churn(3);  SNK_CHECK(88);
                 } SNK_END_WITH
             }
                     SNK_PASS();
@@ -403,84 +369,74 @@ void reads(snakehead::Int rounds, snakehead::list<snakehead::Int> out_)
                 SNK_GC();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(72);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 bool even = static_cast<std::int64_t>(static_cast<std::uint64_t>(i) & 1ULL) == 0;
                 Item* x;
                 {
-                    auto snk_held_10 = even
-                            ? snakehead::load(snakehead::load_global(::snk::threads_loops::s)->xs)
-                            : snakehead::load_global(::snk::threads_loops::gx);
-                            SNK_KEEP(snk_held_10);
-                    for (Item* x_item_1 : snk_held_10) {  SNK_KEEP(x_item_1); SNK_GC();
+                    auto held_7 = even ? py::load(py::load_global(threads_loops::s)->xs)
+                            : py::load_global(threads_loops::gx);  SNK_KEEP(held_7);
+                    for (Item* x_item_1 : held_7) {  SNK_KEEP(x_item_1); SNK_GC();
                         x = x_item_1;  SNK_KEEP(x); SNK_POLL(74);
                         // L75: n += check(x)
-                        snakehead::Int check_5 = ::snk::threads_loops::check(x);  SNK_CHECK(75);
+                        Int check_5 = threads_loops::check(x);  SNK_CHECK(75);
                         n += check_5;  SNK_KEEP(n);
-                        ::snk::threads_loops::churn(3);  SNK_CHECK(76);
+                        threads_loops::churn(3);  SNK_CHECK(76);
                     }
                 }
                 {
-                    auto snk_held_11 = even
-                            ? snakehead::load(snakehead::load_global(::snk::threads_loops::s)->a)
-                            : snakehead::load(snakehead::load_global(::snk::threads_loops::s)->a) +
-                            snakehead::load(snakehead::load_global(::snk::threads_loops::s)->a);
-                            SNK_KEEP(snk_held_11);
-                    for (Item* x_item_2 : snk_held_11) {  SNK_KEEP(x_item_2); SNK_GC();
+                    auto held_8 = even ? py::load(py::load_global(threads_loops::s)->a)
+                            : py::load(py::load_global(threads_loops::s)->a) +
+                            py::load(py::load_global(threads_loops::s)->a);  SNK_KEEP(held_8);
+                    for (Item* x_item_2 : held_8) {  SNK_KEEP(x_item_2); SNK_GC();
                         x = x_item_2;  SNK_KEEP(x); SNK_POLL(77);
                         // L78: n += check(x) * (2 if even else 1)
-                        snakehead::Int check_6 = ::snk::threads_loops::check(x);  SNK_CHECK(78);
-                        n += check_6 * (even ? snakehead::Int(2) : snakehead::Int(1));  SNK_KEEP(n);
-                        ::snk::threads_loops::churn(3);  SNK_CHECK(79);
+                        Int check_6 = threads_loops::check(x);  SNK_CHECK(78);
+                        n += check_6 * (even ? Int(2) : Int(1));  SNK_KEEP(n);
+                        threads_loops::churn(3);  SNK_CHECK(79);
                     }
                 }
                 {
-                    auto snk_held_12 = snakehead::load_global(::snk::threads_loops::gx);
-                            SNK_KEEP(snk_held_12);
-                    for (Item* x_item_3 : snk_held_12) {  SNK_KEEP(x_item_3); SNK_GC();
+                    auto held_9 = py::load_global(threads_loops::gx);  SNK_KEEP(held_9);
+                    for (Item* x_item_3 : held_9) {  SNK_KEEP(x_item_3); SNK_GC();
                         x = x_item_3;  SNK_KEEP(x); SNK_POLL(80);
                         // L81: n += check(x)
-                        snakehead::Int check_7 = ::snk::threads_loops::check(x);  SNK_CHECK(81);
+                        Int check_7 = threads_loops::check(x);  SNK_CHECK(81);
                         n += check_7;  SNK_KEEP(n);
                     }
                 }
-                std::int64_t snk_h_count82_20 = 0;
+                std::int64_t count82_20 = 0;
                 {
-                    auto snk_held_13 = snakehead::load(
-                            snakehead::load_global(::snk::threads_loops::s)->xs);
-                            SNK_KEEP(snk_held_13);
-                    for (Item* snk_h_counted82_20 : snk_held_13) {
-                                SNK_KEEP(snk_h_counted82_20); SNK_GC_POLL(82);
+                    auto held_10 = py::load(py::load_global(threads_loops::s)->xs);
+                            SNK_KEEP(held_10);
+                    for (Item* counted82_20 : held_10) {  SNK_KEEP(counted82_20); SNK_GC_POLL(82);
                         // L82: for k, x in enumerate(s.xs):
-                        std::pair<snakehead::Int, Item*> values_1 =
-                                std::pair<snakehead::Int, Item*>{snk_h_count82_20,
-                                snk_h_counted82_20};
-                        snakehead::Int k = values_1.first;  SNK_KEEP(k);
+                        std::pair<Int, Item*> values_1 =
+                                std::pair<Int, Item*>{count82_20, counted82_20};
+                        Int k = values_1.first;  SNK_KEEP(k);
                         x = values_1.second;  SNK_KEEP(x);
-                        snk_h_count82_20 += 1;
+                        count82_20 += 1;
                         // L83: n += check(x) + k * 0
-                        snakehead::Int check_8 = ::snk::threads_loops::check(x);  SNK_CHECK(83);
-                        n += check_8 + snakehead::small(k.value() * 0);  SNK_KEEP(n);
+                        Int check_8 = threads_loops::check(x);  SNK_CHECK(83);
+                        n += check_8 + py::small(k.value() * 0);  SNK_KEEP(n);
                     }
                 }
                         SNK_DROP(x);
                 {
-                    auto snk_held_14 = snakehead::load(
-                            snakehead::load_global(::snk::threads_loops::s)->cm);
-                            SNK_KEEP(snk_held_14);
-                    SNK_WITH(snk_held_14, 84, snakehead::Int) {
-                        ::snk::threads_loops::churn(3);  SNK_CHECK(85);
+                    auto held_11 = py::load(py::load_global(threads_loops::s)->cm);
+                            SNK_KEEP(held_11);
+                    SNK_WITH(held_11, 84, Int) {
+                        threads_loops::churn(3);  SNK_CHECK(85);
                     } SNK_END_WITH
                 }
                         SNK_PASS();
                 {
-                    auto snk_held_15 = snakehead::load(
-                            snakehead::load_global(::snk::threads_loops::s)->cm);
-                            SNK_KEEP(snk_held_15);
-                    SNK_WITH(snk_held_15, 86, snakehead::Int got) {
+                    auto held_12 = py::load(py::load_global(threads_loops::s)->cm);
+                            SNK_KEEP(held_12);
+                    SNK_WITH(held_12, 86, Int got) {
                                 SNK_KEEP_AS(got_2, got);
-                        n += got >= 0 ? snakehead::Int(1) : snakehead::Int(0);  SNK_KEEP(n);
-                        ::snk::threads_loops::churn(3);  SNK_CHECK(88);
+                        n += got >= 0 ? Int(1) : Int(0);  SNK_KEEP(n);
+                        threads_loops::churn(3);  SNK_CHECK(88);
                     } SNK_END_WITH
                 }
                         SNK_PASS();
@@ -488,9 +444,8 @@ void reads(snakehead::Int rounds, snakehead::list<snakehead::Int> out_)
         }
     }
     {
-        auto snk_held_16 = snakehead::load(snakehead::load_global(::snk::threads_loops::s)->lock);
-                SNK_KEEP(snk_held_16);
-        SNK_WITH(snk_held_16, 89, bool) {
+        auto held_13 = py::load(py::load_global(threads_loops::s)->lock);  SNK_KEEP(held_13);
+        SNK_WITH(held_13, 89, bool) {
             out_.append(n);
         } SNK_END_WITH  SNK_GC();
     }
@@ -498,36 +453,32 @@ void reads(snakehead::Int rounds, snakehead::list<snakehead::Int> out_)
 }
 
 // L93: def own() -> int:
-snakehead::Int own()
+Int own()
 {
-    SNK_DEF("own", 93, snakehead::Int);
+    SNK_DEF("own", 93, Int);
 
-    snakehead::Int n = 0;
-            SNK_ROOTS(n, (snakehead::shadow::ErasedWide) snk_held_17, (Item*) x,
-                    (snakehead::shadow::ErasedWide) snk_held_18, (Gate*) gate_1);
+    Int n = 0;
+            SNK_ROOTS(n, (py::shadow::ErasedWide) held, (Item*) x, (py::shadow::ErasedWide) held_2,
+                    (Gate*) gate_1);
     {
-        auto snk_held_17 = snakehead::load(snakehead::load_global(::snk::threads_loops::s)->a);
-                SNK_KEEP(snk_held_17);
-        for (Item* x : snk_held_17) {  SNK_KEEP(x); SNK_GC_POLL(95);
-            snakehead::store(snakehead::load_global(::snk::threads_loops::s)->a,
-                    snakehead::stored<snakehead::list<Item*>>(
-                    snakehead::load_global(::snk::threads_loops::s), snakehead::list<Item*>()));
-            ::snk::threads_loops::churn(30);  SNK_CHECK(97);
+        auto held = py::load(py::load_global(threads_loops::s)->a);  SNK_KEEP(held);
+        for (Item* x : held) {  SNK_KEEP(x); SNK_GC_POLL(95);
+            py::store(py::load_global(threads_loops::s)->a,
+                    py::stored<list<Item*>>(py::load_global(threads_loops::s), list<Item*>()));
+            threads_loops::churn(30);  SNK_CHECK(97);
             // L98: n += check(x)
-            snakehead::Int check_1 = ::snk::threads_loops::check(x);  SNK_CHECK(98);
+            Int check_1 = threads_loops::check(x);  SNK_CHECK(98);
             n += check_1;  SNK_KEEP(n);
         }
     }
     {
-        auto snk_held_18 = snakehead::load(snakehead::load_global(::snk::threads_loops::s)->cm);
-                SNK_KEEP(snk_held_18);
-        SNK_WITH(snk_held_18, 99, snakehead::Int) {
+        auto held_2 = py::load(py::load_global(threads_loops::s)->cm);  SNK_KEEP(held_2);
+        SNK_WITH(held_2, 99, Int) {
             // L100: s.cm = Gate(9)
-            Gate* gate_1 = snakehead::init_rooted(snakehead::make<Gate>(), 9);
+            Gate* gate_1 = py::init_rooted(py::make<Gate>(), 9);
                     SNK_KEEP(gate_1); SNK_CHECK_GC(100);
-            snakehead::store(snakehead::load_global(::snk::threads_loops::s)->cm, gate_1);
-                    SNK_DROP(gate_1);
-            ::snk::threads_loops::churn(30);  SNK_CHECK(101);
+            py::store(py::load_global(threads_loops::s)->cm, gate_1);  SNK_DROP(gate_1);
+            threads_loops::churn(30);  SNK_CHECK(101);
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -539,40 +490,35 @@ void main()
 {
     SNK_DEF("main", 105, void);
 
-    snakehead::list<snakehead::Int> out_;
+    list<Int> out_;
     // L107: ts = [Thread(target=reads, args=(150, out)) for _ in range(3)] +
     //         [Thread(target=replaces, args=(400,))]
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_107_9;
-            SNK_ROOTS(out_, snk_h_comp_107_9, (snakehead::fn<void()>) _call2_1,
-                    (snakehead::fn<void()>) _call1_1, (::snk::threading::Thread*) thread_2,
-                    (snakehead::list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
-    for (std::int64_t snk_h_v_ZuZu107_9 = 0; snk_h_v_ZuZu107_9 < 3; ) {  SNK_GC_POLL(107);
-        const std::int64_t snk_h_v_ZuZu107_9_end_1 =
-                snakehead::range_block_end(snk_h_v_ZuZu107_9, 3, 1);
-        for (; snk_h_v_ZuZu107_9 < snk_h_v_ZuZu107_9_end_1; snk_h_v_ZuZu107_9++) {  SNK_GC();
+    list<::snk::threading::Thread*> comp;
+            SNK_ROOTS(out_, comp, (fn<void()>) _call2_1, (fn<void()>) _call1_1,
+                    (::snk::threading::Thread*) thread_2, (list<::snk::threading::Thread*>) ts,
+                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
+                    (::snk::threading::Thread*) t_item_2);
+    for (std::int64_t ZuZu107_9 = 0; ZuZu107_9 < 3; ) {  SNK_GC_POLL(107);
+        const std::int64_t ZuZu107_9_end_1 = py::range_block_end(ZuZu107_9, 3, 1);
+        for (; ZuZu107_9 < ZuZu107_9_end_1; ZuZu107_9++) {  SNK_GC();
             // L107: [Thread(target=reads, args=(150, out)) for _ in range(3)] +
             //         [Thread(target=replaces, args=(400,))]
-            snakehead::fn<void()> _call2_1 =
-                    ::snk::threading::_call2<snakehead::Int, snakehead::list<snakehead::Int>>(
-                    ::snk::threads_loops::reads, 150, out_);  SNK_KEEP(_call2_1);
+            fn<void()> _call2_1 = ::snk::threading::_call2<Int, list<Int>>(threads_loops::reads,
+                    150, out_);  SNK_KEEP(_call2_1);
             ::snk::threading::Thread* thread_1 =
-                    snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "reads");
-                    SNK_DROP(_call2_1); SNK_CHECK(107);
-            snk_h_comp_107_9.append(thread_1);
+                    py::init_rooted(py::make<::snk::threading::Thread>(), _call2_1,
+                    Optional<str>{py::nothing}, "reads");  SNK_DROP(_call2_1); SNK_CHECK(107);
+            comp.append(thread_1);
         }
     }
-    snakehead::fn<void()> _call1_1 =
-            ::snk::threading::_call1<snakehead::Int>(::snk::threads_loops::replaces, 400);
+    fn<void()> _call1_1 = ::snk::threading::_call1<Int>(threads_loops::replaces, 400);
             SNK_KEEP(_call1_1); SNK_GC();
     ::snk::threading::Thread* thread_2 =
-            snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "replaces");
+            py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
+            Optional<str>{py::nothing}, "replaces");
             SNK_KEEP(thread_2); SNK_DROP(_call1_1); SNK_CHECK_GC(107);
-    snakehead::list<::snk::threading::Thread*> ts = snk_h_comp_107_9 +
-            snakehead::list<::snk::threading::Thread*>{thread_2};
-            SNK_KEEP(ts); SNK_DROP(snk_h_comp_107_9, thread_2); SNK_GC();
+    list<::snk::threading::Thread*> ts = comp + list<::snk::threading::Thread*>{thread_2};
+            SNK_KEEP(ts); SNK_DROP(comp, thread_2); SNK_GC();
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(108);
@@ -580,16 +526,13 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(110);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(111);
+        t->join(Optional<double>{py::nothing});  SNK_CHECK(111);
     }
             SNK_DROP(t, ts);
     // L112: print(out, own(), s.cm.n, s.cm.inside)
-    snakehead::Int own_1 = ::snk::threads_loops::own();  SNK_CHECK(112);
-    snakehead::print(out_, own_1,
-            snakehead::load(snakehead::load(
-            snakehead::load_global(::snk::threads_loops::s)->cm)->n),
-            snakehead::load(snakehead::load(
-            snakehead::load_global(::snk::threads_loops::s)->cm)->inside));
+    Int own_1 = threads_loops::own();  SNK_CHECK(112);
+    py::print(out_, own_1, py::load(py::load(py::load_global(threads_loops::s)->cm)->n),
+            py::load(py::load(py::load_global(threads_loops::s)->cm)->inside));
             SNK_KEEP(out_); SNK_DROP(out_); SNK_CHECK_GC(112);
 }
 
@@ -601,31 +544,28 @@ void snk_h_top()
     ::snk::threading::snk_h_init();  SNK_GC();
 
     // L41: gx: list[Item] = items(0)
-    snakehead::list<Item*> items_1 = ::snk::threads_loops::items(0);  SNK_CHECK(41);
-    snakehead::store_global(::snk::threads_loops::gx,
-            snakehead::stored_global<snakehead::list<Item*>>(items_1));  SNK_CHECK(41);
+    list<Item*> items_1 = threads_loops::items(0);  SNK_CHECK(41);
+    py::store_global(threads_loops::gx, py::stored_global<list<Item*>>(items_1));  SNK_CHECK(41);
     // L42: s = State()
-    State* state_1 = snakehead::init_rooted(snakehead::make<State>());
-            SNK_KEEP(state_1); SNK_CHECK_GC(42);
-    snakehead::store_global(::snk::threads_loops::s, snakehead::stored_global<State*>(state_1));
-            SNK_CHECK(42);
+    State* state_1 = py::init_rooted(py::make<State>());  SNK_KEEP(state_1); SNK_CHECK_GC(42);
+    py::store_global(threads_loops::s, py::stored_global<State*>(state_1));  SNK_CHECK(42);
 }
 
 // The module's initialisation (threads_loops.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L105: def main() -> None:
@@ -633,36 +573,36 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_loops::snk_h_init();  SNK_CHECK(105);
-    ::snk::threads_loops::main();  SNK_CHECK(116);
+    threads_loops::snk_h_init();  SNK_CHECK(105);
+    threads_loops::main();  SNK_CHECK(116);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Item::trace_fields(snakehead::Tracer& t) const
+void Item::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->word);
+    py::trace(t, this->n);
+    py::trace(t, this->word);
 }
 
 SNK_CLASS_TABLES(Item, "Item", "__main__");
 
-void Gate::trace_fields(snakehead::Tracer& t) const
+void Gate::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->word);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->inside);
+    py::trace(t, this->word);
+    py::trace(t, this->n);
+    py::trace(t, this->inside);
 }
 
 SNK_CLASS_TABLES(Gate, "Gate", "__main__");
 
-void State::trace_fields(snakehead::Tracer& t) const
+void State::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->xs);
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->cm);
-    snakehead::trace(t, this->stop);
-    snakehead::trace(t, this->lock);
+    py::trace(t, this->xs);
+    py::trace(t, this->a);
+    py::trace(t, this->cm);
+    py::trace(t, this->stop);
+    py::trace(t, this->lock);
 }
 
 SNK_CLASS_TABLES(State, "State", "__main__");

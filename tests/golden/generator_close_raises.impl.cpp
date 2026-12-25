@@ -18,10 +18,12 @@ import snakehead;
 
 namespace snk::generator_close_raises {
 
+constexpr const char* snk_file_ = "generator_close_raises.py";
+
 fragile::fragile() {}
 
 // L16: try (finally): the body, to its next yield (false when it ends)
-bool fragile::body_1(snakehead::Int& out)
+bool fragile::body_1(Int& out)
 {
     SNK_PART_OF("fragile", 15);
 
@@ -32,8 +34,8 @@ bool fragile::body_1(snakehead::Int& out)
         tstate_1 = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 17);
+        if (py::raised()) {
+            py::tb_here(&fn_, 17);
             tstate_1 = 0;
             return false;
         }
@@ -42,8 +44,8 @@ bool fragile::body_1(snakehead::Int& out)
         tstate_1 = 2;
         return true;
     case 2:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 18);
+        if (py::raised()) {
+            py::tb_here(&fn_, 18);
             tstate_1 = 0;
             return false;
         }
@@ -53,36 +55,36 @@ bool fragile::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool fragile::snk_h_step(snakehead::Int& out)
+bool fragile::snk_h_step(Int& out)
 {
     SNK_PART_OF("fragile", 15);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L16: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        held_1 = snakehead::take_raised();  SNK_GC();
-        snakehead::generator_handle(this, held_1, fprev_1);  SNK_GC();
+        held_1 = py::take_raised();  SNK_GC();
+        py::generator_handle(this, held_1, fprev_1);  SNK_GC();
         // finally:
-        snakehead::print("fragile finally");  SNK_GC();
+        py::print("fragile finally");  SNK_GC();
         // L21: raise Oops()
-        snakehead::raise(snakehead::make<Oops>());  SNK_GC();
-        snakehead::tb_here(&fn_, 21);  SNK_GC();
+        py::raise(py::make<Oops>());  SNK_GC();
+        py::tb_here(&fn_, 21);  SNK_GC();
         state = -1;
-        return snakehead::raised_out(this);
-        snakehead::generator_unhandle(this, fprev_1);  SNK_GC();
-        if (snakehead::after_finally(held_1)) {
+        return py::raised_out(this);
+        py::generator_unhandle(this, fprev_1);  SNK_GC();
+        if (py::after_finally(held_1)) {
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
                 SNK_GC();
     }
@@ -91,26 +93,26 @@ bool fragile::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool fragile::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool fragile::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool fragile::next(snakehead::Int& out)
+bool fragile::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -128,71 +130,67 @@ void main()
 {
     SNK_DEF("main", 24, void);
 
-    snakehead::Int n;
-    ::snk::generator_close_raises::fragile* fragile_1 =
-            snakehead::make<::snk::generator_close_raises::fragile>();
-            SNK_ROOTS(n, fragile_1, (::snk::generator_close_raises::fragile*) fragile_2);
+    Int n;
+    generator_close_raises::fragile* fragile_1 = py::make<generator_close_raises::fragile>();
+            SNK_ROOTS(n, fragile_1, (generator_close_raises::fragile*) fragile_2);
     SNK_TRY {
         while (fragile_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(25);
-            snakehead::print(n);  SNK_KEEP(n); SNK_CHECK(26);
+            py::print(n);  SNK_KEEP(n); SNK_CHECK(26);
             break;
         }
                 SNK_KEEP(n); SNK_CHECK_GC(25);
     } SNK_FINALLY {
-        snakehead::close_generator(fragile_1);  SNK_KEEP(fragile_1); SNK_GC();
+        py::close_generator(fragile_1);  SNK_KEEP(fragile_1); SNK_GC();
     } SNK_END_GUARD  SNK_DROP(fragile_1); SNK_PASS();
-    snakehead::print("went on");  SNK_GC();
+    py::print("went on");  SNK_GC();
     SNK_TRY {
-        ::snk::generator_close_raises::fragile* fragile_2 =
-                snakehead::make<::snk::generator_close_raises::fragile>();  SNK_KEEP(fragile_2);
+        generator_close_raises::fragile* fragile_2 = py::make<generator_close_raises::fragile>();
+                SNK_KEEP(fragile_2);
         SNK_TRY {
             while (fragile_2->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(30);
-                snakehead::print(n);  SNK_KEEP(n); SNK_CHECK(31);
+                py::print(n);  SNK_KEEP(n); SNK_CHECK(31);
                 // L32: raise Stop()
-                SNK_RAISE(snakehead::make<Stop>(), 32);
+                SNK_RAISE(py::make<Stop>(), 32);
             }
                     SNK_KEEP(n); SNK_CHECK(30);
         } SNK_FINALLY {
-            snakehead::close_generator(fragile_2);  SNK_KEEP(fragile_2); SNK_GC();
+            py::close_generator(fragile_2);  SNK_KEEP(fragile_2); SNK_GC();
         } SNK_END_TRY
     } SNK_EXCEPT(Stop) {
-        snakehead::print("stop, not oops");  SNK_GC();
+        py::print("stop, not oops");  SNK_GC();
     } SNK_END_TRY
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Oops::trace_fields(snakehead::Tracer&) const {}
+void Oops::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false,
-        0, &Oops::descriptor};
-const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor,
-        &Oops::gc_type, "__main__", snakehead::type_id("__main__", "Oops"), snakehead::Kind::Class,
-        0, snakehead::object_offset_of<Oops>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Oops::gc_type{sizeof(Oops), &py::trace_object<Oops>, nullptr, false, 0,
+        &Oops::descriptor};
+const py::Descriptor Oops::descriptor{"Oops", &Exception::descriptor, &Oops::gc_type, "__main__",
+        py::type_id("__main__", "Oops"), py::Kind::Class, 0, py::object_offset_of<Oops>, 2,
+        py::ancestors<BaseException, Exception>};
 
-void Stop::trace_fields(snakehead::Tracer&) const {}
+void Stop::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Stop::gc_type{sizeof(Stop), &snakehead::trace_object<Stop>, nullptr, false,
-        0, &Stop::descriptor};
-const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::descriptor,
-        &Stop::gc_type, "__main__", snakehead::type_id("__main__", "Stop"), snakehead::Kind::Class,
-        0, snakehead::object_offset_of<Stop>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Stop::gc_type{sizeof(Stop), &py::trace_object<Stop>, nullptr, false, 0,
+        &Stop::descriptor};
+const py::Descriptor Stop::descriptor{"Stop", &Exception::descriptor, &Stop::gc_type, "__main__",
+        py::type_id("__main__", "Stop"), py::Kind::Class, 0, py::object_offset_of<Stop>, 2,
+        py::ancestors<BaseException, Exception>};
 
-void fragile::trace_fields(snakehead::Tracer& t) const
+void fragile::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->held_1);
-    snakehead::trace(t, this->fprev_1);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->held_1);
+    py::trace(t, this->fprev_1);
 }
 
-const snakehead::GcType fragile::gc_type{sizeof(fragile), &snakehead::trace_object<fragile>,
-        nullptr, true, 0, &fragile::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<fragile>};
-const snakehead::Descriptor fragile::descriptor{"fragile", nullptr, &fragile::gc_type, nullptr, 0,
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<fragile>};
+const py::GcType fragile::gc_type{sizeof(fragile), &py::trace_object<fragile>, nullptr, true, 0,
+        &fragile::descriptor, nullptr, false, nullptr, &py::keep_suspended<fragile>};
+const py::Descriptor fragile::descriptor{"fragile", nullptr, &fragile::gc_type, nullptr, 0,
+        py::Kind::Class, 0, py::object_offset_of<fragile>};
 
 }  // namespace snk::generator_close_raises

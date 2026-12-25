@@ -10,4 +10,4 @@ def values() -> list[float]: may raise OverflowError, ZeroDivisionError, ValueEr
 def main() -> None: may raise ZeroDivisionError, ValueError, OverflowError, RecursionError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $init() -> None: may raise ValueError, RecursionError; noalloc
 def $start() -> None: may raise ValueError, RecursionError, ZeroDivisionError, OverflowError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 23c2ab65565ba6440e4fe76a30cc95dc
+cpp-interface 1fd3be1a168995d2ce7fbf1d8b79c66d

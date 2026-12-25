@@ -30,6 +30,9 @@ import re;
 
 namespace snk::html::parser {
 
+using py::AssertionError, py::fn, py::none;
+using py::operator*;
+
 // L147: def __init__(self, *, convert_charrefs: bool = True, scripting: bool = False) -> None:
 // Initialize and reset this instance.
 //
@@ -43,17 +46,15 @@ void HTMLParser::init_(bool convert_charrefs, bool scripting)
 {
     this->convert_charrefs = convert_charrefs;
     this->scripting = scripting;
-    rawdata = snakehead::stored<snakehead::str>(this, "");
-    lasttag = snakehead::stored<snakehead::str>(this, "???");
-    interesting = ::snk::html::parser::interesting_normal;
-    cdata_elem = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-    _support_cdata = true;
-    _escapable = true;
-    _starttag_text = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-    lineno = 1;
-    offset = 0;
+    this->rawdata = py::stored<str>(this, "");
+    this->lasttag = py::stored<str>(this, "???");
+    this->interesting = parser::interesting_normal;
+    this->cdata_elem = py::stored<Optional<str>>(this, Optional<str>{py::nothing});
+    this->_support_cdata = true;
+    this->_escapable = true;
+    this->_starttag_text = py::stored<Optional<str>>(this, Optional<str>{py::nothing});
+    this->lineno = 1;
+    this->offset = 0;
     reset();
 }
 
@@ -61,40 +62,39 @@ void HTMLParser::init_(bool convert_charrefs, bool scripting)
 // Reset this instance.  Loses all unprocessed data.
 void HTMLParser::reset()
 {
-    rawdata = snakehead::stored<snakehead::str>(this, "");
-    lasttag = snakehead::stored<snakehead::str>(this, "???");
-    interesting = ::snk::html::parser::interesting_normal;
-    cdata_elem = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-    _support_cdata = true;
-    _escapable = true;
-    lineno = 1;
-    offset = 0;
+    this->rawdata = py::stored<str>(this, "");
+    this->lasttag = py::stored<str>(this, "???");
+    this->interesting = parser::interesting_normal;
+    this->cdata_elem = py::stored<Optional<str>>(this, Optional<str>{py::nothing});
+    this->_support_cdata = true;
+    this->_escapable = true;
+    this->lineno = 1;
+    this->offset = 0;
 }
 
 // L181: def getpos(self) -> tuple[int, int]:
 // Return current line number and offset.
-std::pair<snakehead::Int, snakehead::Int> HTMLParser::getpos()
+std::pair<Int, Int> HTMLParser::getpos()
 {
-    return {lineno, offset};
+    return {this->lineno, this->offset};
 }
 
 // L189: def updatepos(self, i: int, j: int) -> int:
-snakehead::Int HTMLParser::updatepos(snakehead::Int i, snakehead::Int j)
+Int HTMLParser::updatepos(Int i, Int j)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     if (i >= j) {
         return j;
     }
-    snakehead::str rawdata = this->rawdata;
-    snakehead::Int nlines = rawdata.count("\n", i, j);
+    str rawdata = this->rawdata;
+    Int nlines = rawdata.count("\n", i, j);
     if (nlines != 0) {
-        lineno = snakehead::stored<snakehead::Int>(this, lineno + nlines);
-        snakehead::Int pos = rawdata.rindex("\n", i, j);  SNK_CHECK(196);
-        offset = snakehead::stored<snakehead::Int>(this, j - snakehead::small(pos.value() + 1));
+        this->lineno = py::stored<Int>(this, this->lineno + nlines);
+        Int pos = rawdata.rindex("\n", i, j);  SNK_CHECK(196);
+        this->offset = py::stored<Int>(this, j - py::small(pos.value() + 1));
     } else {
-        offset = snakehead::stored<snakehead::Int>(this, snakehead::own::sub<1>(offset + j, i));
+        this->offset = py::stored<Int>(this, py::own::sub<1>(this->offset + j, i));
     }
     return j;
 }
@@ -104,11 +104,11 @@ snakehead::Int HTMLParser::updatepos(snakehead::Int i, snakehead::Int j)
 //
 // Call this as often as you want, with as little or as much text
 // as you want (may include '\n').
-void HTMLParser::feed(snakehead::str data)
+void HTMLParser::feed(str data)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this, data);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, data);
 
-    rawdata = snakehead::stored<snakehead::str>(this, rawdata + data);  SNK_DROP(data);
+    this->rawdata = py::stored<str>(this, this->rawdata + data);  SNK_DROP(data);
     goahead(false);  SNK_CHECK(209);
 }
 
@@ -116,64 +116,59 @@ void HTMLParser::feed(snakehead::str data)
 // Handle any buffered data.
 void HTMLParser::close()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
     goahead(true);  SNK_CHECK(213);
 }
 
 // L215: def get_starttag_text(self) -> str | None:
 // Return full source of start tag: '<...>'.
-std::variant<snakehead::str, std::monostate> HTMLParser::get_starttag_text()
+Optional<str> HTMLParser::get_starttag_text()
 {
-    return _starttag_text;
+    return this->_starttag_text;
 }
 
 // L219: def set_cdata_mode(self, elem: str, *, escapable: bool = False) -> None:
-void HTMLParser::set_cdata_mode(snakehead::str elem, bool escapable)
+void HTMLParser::set_cdata_mode(str elem, bool escapable)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this, elem, (snakehead::str) name);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, elem, (str) name);
 
-    snakehead::str name = elem.lower();  SNK_KEEP(name);
-    cdata_elem = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, name});
-    _escapable = escapable;
+    str name = elem.lower();  SNK_KEEP(name);
+    this->cdata_elem = py::stored<Optional<str>>(this, Optional<str>{py::some, name});
+    this->_escapable = escapable;
     if (name == "plaintext") {
         // L224: self.interesting = re.compile(r'\z')
-        ::snk::re::Pattern<snakehead::str>* compile_1 =
-                ::snk::re::compile<snakehead::str>(
-                std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+        ::snk::re::Pattern<str>* compile_1 =
+                ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
                 std::in_place_index<1>, "\\z"}, 0);  SNK_CHECK(224);
-        interesting = compile_1;
-    } else if (escapable && !convert_charrefs) {
+        this->interesting = compile_1;
+    } else if (escapable && !this->convert_charrefs) {
         // L226: self.interesting = re.compile(r'&|</%s(?=[\t\n\r\f />])' % name,
         //                                     re.IGNORECASE|re.ASCII)
-        ::snk::re::Pattern<snakehead::str>* compile_2 =
-                ::snk::re::compile<snakehead::str>(
-                std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-                std::in_place_index<1>, snakehead::format("&|</", name, "(?=[\\t\\n\\r\\f />])")},
+        ::snk::re::Pattern<str>* compile_2 =
+                ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
+                std::in_place_index<1>, py::format("&|</", name, "(?=[\\t\\n\\r\\f />])")},
                 enum_value_(::snk::re::IGNORECASE | ::snk::re::ASCII));
                 SNK_KEEP(name); SNK_CHECK(226);
-        interesting = compile_2;
+        this->interesting = compile_2;
     } else {
         // L229: self.interesting = re.compile(r'</%s(?=[\t\n\r\f />])' % name,
         //                                     re.IGNORECASE|re.ASCII)
-        ::snk::re::Pattern<snakehead::str>* compile_3 =
-                ::snk::re::compile<snakehead::str>(
-                std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-                std::in_place_index<1>, snakehead::format("</", name, "(?=[\\t\\n\\r\\f />])")},
+        ::snk::re::Pattern<str>* compile_3 =
+                ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
+                std::in_place_index<1>, py::format("</", name, "(?=[\\t\\n\\r\\f />])")},
                 enum_value_(::snk::re::IGNORECASE | ::snk::re::ASCII));
                 SNK_KEEP(name); SNK_CHECK(229);
-        interesting = compile_3;
+        this->interesting = compile_3;
     }
 }
 
 // L232: def clear_cdata_mode(self) -> None:
 void HTMLParser::clear_cdata_mode()
 {
-    interesting = ::snk::html::parser::interesting_normal;
-    cdata_elem = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-    _escapable = true;
+    this->interesting = parser::interesting_normal;
+    this->cdata_elem = py::stored<Optional<str>>(this, Optional<str>{py::nothing});
+    this->_escapable = true;
 }
 
 // L237: def _set_support_cdata(self, flag: bool = True) -> None:
@@ -188,7 +183,7 @@ void HTMLParser::clear_cdata_mode()
 // for details.
 void HTMLParser::_set_support_cdata(bool flag)
 {
-    _support_cdata = flag;
+    this->_support_cdata = flag;
 }
 
 // L253: def goahead(self, end: bool) -> None:
@@ -196,20 +191,17 @@ void HTMLParser::goahead(bool end)
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::str rawdata = this->rawdata;
-    snakehead::Int i = 0;
-    std::int64_t n = snakehead::len(rawdata).value();
-            SNK_ROOTS_IN(snakehead::ctx(), this, rawdata, i, (snakehead::Int) j,
-                    (::snk::re::Match<snakehead::str>*) match, (snakehead::Int) amppos,
-                    (::snk::re::Pattern<snakehead::str>*) compile_1, (snakehead::Int) k,
-                    (::snk::re::Match<snakehead::str>*) match_1,
-                    (::snk::re::Match<snakehead::str>*) match_2,
-                    (::snk::re::Match<snakehead::str>*) match_3,
-                    (snakehead::shadow::ErasedWide) snk_held_32, (snakehead::str) suffix,
-                    (snakehead::str) name, (std::variant<snakehead::str, std::monostate>) group_1);
-    while (i < snakehead::small(n)) {
-        snakehead::Int j;  SNK_KEEP(j);
-        ::snk::re::Match<snakehead::str>* match;
+    str rawdata = this->rawdata;
+    Int i = 0;
+    std::int64_t n = py::len(rawdata).value();
+            SNK_ROOTS_IN(py::ctx(), this, rawdata, i, (Int) j, (::snk::re::Match<str>*) match,
+                    (Int) amppos, (::snk::re::Pattern<str>*) compile_1, (Int) k,
+                    (::snk::re::Match<str>*) match_1, (::snk::re::Match<str>*) match_2,
+                    (::snk::re::Match<str>*) match_3, (py::shadow::ErasedWide) held, (str) suffix,
+                    (str) name, (Optional<str>) group_1);
+    while (i < py::small(n)) {
+        Int j;  SNK_KEEP(j);
+        ::snk::re::Match<str>* match;
         // L258: if self.convert_charrefs and not self.cdata_elem:
         //           j = rawdata.find('<', i)
         //           if j < 0:
@@ -232,64 +224,61 @@ void HTMLParser::goahead(bool end)
         //               if self.cdata_elem:
         //                   break
         //               j = n
-        bool and_1 = convert_charrefs;
+        bool and_1 = this->convert_charrefs;
         if (and_1) {
-            bool and_2 = cdata_elem.index() != 1;
+            bool and_2 = this->cdata_elem != none;
             if (and_2) {
-                SNK_REQUIRE(snakehead::holds_member<0>(cdata_elem,
+                SNK_REQUIRE(py::holds_member<0>(this->cdata_elem,
                         "field 'cdata_elem' of 'HTMLParser'", "str", "str|NoneType"), 258);
-                and_2 = snakehead::len(*std::get_if<0>(&cdata_elem)) != 0;
+                and_2 = py::len(*this->cdata_elem) != 0;
             }
             and_1 = !and_2;
         }
         if (and_1) {
             j = rawdata.find("<", i);  SNK_KEEP(j, i);
             if (j < 0) {
-                snakehead::Int amppos = rawdata.rfind("&",
-                        snakehead::max_of<snakehead::Int>(i, n - 34));  SNK_KEEP(amppos);
+                Int amppos = rawdata.rfind("&", py::max_of<Int>(i, n - 34));  SNK_KEEP(amppos);
                 // L268: if (amppos >= 0 and
                 //           not re.compile(r'[\t\n\r\f ;]').search(rawdata, amppos)):
                 //           break  # wait till we get all the text
                 if (amppos >= 0) {
-                    ::snk::re::Pattern<snakehead::str>* compile_1 =
-                            ::snk::re::compile<snakehead::str>(
-                            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-                            std::in_place_index<1>, "[\\t\\n\\r\\f ;]"}, 0);
-                            SNK_KEEP(compile_1); SNK_CHECK(269);
-                    ::snk::re::Match<snakehead::str>* search_1 =
+                    ::snk::re::Pattern<str>* compile_1 =
+                            ::snk::re::compile<str>(
+                            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
+                            "[\\t\\n\\r\\f ;]"}, 0);  SNK_KEEP(compile_1); SNK_CHECK(269);
+                    ::snk::re::Match<str>* search_1 =
                             compile_1->search(rawdata, amppos, std::int64_t{4611686018427387903});
                             SNK_DROP(compile_1); SNK_CHECK(269);
                     if (!(
-                            search_1 != nullptr)) {
+                            search_1 != none)) {
                         break;
                     }
                 }
-                j = snakehead::small(n);  SNK_KEEP(j);
+                j = py::small(n);  SNK_KEEP(j);
             }
         } else {
-            match = interesting->search(rawdata, i, std::int64_t{4611686018427387903});
+            match = this->interesting->search(rawdata, i, std::int64_t{4611686018427387903});
                     SNK_KEEP(match); SNK_CHECK(273);
-            if (match != nullptr) {
-                j =
-                        match->start(std::variant<snakehead::Int, snakehead::str>{
-                        std::in_place_index<0>, 0});  SNK_KEEP(j); SNK_CHECK(275);
+            if (match != none) {
+                j = match->start(std::variant<Int, str>{std::in_place_index<0>, 0});
+                        SNK_KEEP(j); SNK_CHECK(275);
             } else {
                 // L277: if self.cdata_elem:
                 //           break
-                if (cdata_elem.index() != 1) {
-                    SNK_REQUIRE(snakehead::holds_member<0>(cdata_elem,
+                if (this->cdata_elem != none) {
+                    SNK_REQUIRE(py::holds_member<0>(this->cdata_elem,
                             "field 'cdata_elem' of 'HTMLParser'", "str", "str|NoneType"), 277);
-                    if (snakehead::len(*std::get_if<0>(&cdata_elem)) != 0) {
+                    if (py::len(*this->cdata_elem) != 0) {
                         break;
                     }
                 }
-                j = snakehead::small(n);  SNK_KEEP(j);
+                j = py::small(n);  SNK_KEEP(j);
             }
         }
         if (i < j) {
-            if (convert_charrefs && _escapable) {
+            if (this->convert_charrefs && this->_escapable) {
                 // L282: self.handle_data(unescape(rawdata[i:j]))
-                snakehead::str unescape_1 = ::snk::html::unescape(rawdata.slice(i, j));
+                str unescape_1 = ::snk::html::unescape(rawdata.slice(i, j));
                         SNK_KEEP(i, j); SNK_CHECK(282);
                 handle_data(unescape_1);  SNK_CHECK(282);
             } else {
@@ -297,10 +286,10 @@ void HTMLParser::goahead(bool end)
             }
         }
         i = updatepos(i, j);  SNK_KEEP(i); SNK_CHECK(285);
-        if (i == snakehead::small(n)) {
+        if (i == py::small(n)) {
             break;
         }
-        snakehead::Int k;  SNK_KEEP(k);
+        Int k;  SNK_KEEP(k);
         if (rawdata.startswith("<", i)) {  SNK_KEEP(i);
             k = -1;  SNK_KEEP(k);
             // L289: if starttagopen.match(rawdata, i): # < + letter
@@ -318,10 +307,10 @@ void HTMLParser::goahead(bool end)
             //           k = i + 1
             //       else:
             //           break
-            ::snk::re::Match<snakehead::str>* match_1 =
-                    ::snk::html::parser::starttagopen->match(rawdata, i,
-                    std::int64_t{4611686018427387903});  SNK_KEEP(match_1); SNK_CHECK(289);
-            if (match_1 != nullptr) {
+            ::snk::re::Match<str>* match_1 =
+                    parser::starttagopen->match(rawdata, i, std::int64_t{4611686018427387903});
+                    SNK_KEEP(match_1); SNK_CHECK(289);
+            if (match_1 != none) {
                 k = parse_starttag(i);  SNK_KEEP(k); SNK_CHECK(290);
             } else if (rawdata.startswith("</", i)) {  SNK_KEEP(i);
                 k = parse_endtag(i);  SNK_KEEP(k); SNK_CHECK(292);
@@ -335,7 +324,7 @@ void HTMLParser::goahead(bool end)
                         if (rawdata.startswith("<!", i)) {  SNK_KEEP(i);
                             k = parse_html_declaration(i);  SNK_KEEP(k); SNK_CHECK(298);
                         } else {  SNK_KEEP(i);
-                            if (i + 1 < snakehead::small(n) || end) {
+                            if (i + 1 < py::small(n) || end) {
                                 handle_data("<");  SNK_CHECK(300);
                                 k = i + 1;  SNK_KEEP(k);
                             } else {
@@ -378,12 +367,12 @@ void HTMLParser::goahead(bool end)
                 //           self.handle_pi(rawdata[i+2:])
                 //       else:
                 //           raise AssertionError("we should not get here!")
-                ::snk::re::Match<snakehead::str>* match_2 =
-                        ::snk::html::parser::starttagopen->match(rawdata, i,
-                        std::int64_t{4611686018427387903});  SNK_KEEP(match_2); SNK_CHECK(307);
-                if (match_2 != nullptr) {
+                ::snk::re::Match<str>* match_2 =
+                        parser::starttagopen->match(rawdata, i, std::int64_t{4611686018427387903});
+                        SNK_KEEP(match_2); SNK_CHECK(307);
+                if (match_2 != none) {
                 } else if (rawdata.startswith("</", i)) {  SNK_KEEP(i);
-                    if (i + 2 == snakehead::small(n)) {
+                    if (i + 2 == py::small(n)) {
                         handle_data("</");  SNK_CHECK(311);
                     } else {
                         // L312: elif endtagopen.match(rawdata, i):  # </ + letter
@@ -391,26 +380,24 @@ void HTMLParser::goahead(bool end)
                         //       else:
                         //           # bogus comment
                         //           self.handle_comment(rawdata[i+2:])
-                        ::snk::re::Match<snakehead::str>* match_3 =
-                                ::snk::html::parser::endtagopen->match(rawdata, i,
+                        ::snk::re::Match<str>* match_3 =
+                                parser::endtagopen->match(rawdata, i,
                                 std::int64_t{4611686018427387903});
                                 SNK_KEEP(match_3); SNK_CHECK(312);
-                        if (match_3 != nullptr) {
+                        if (match_3 != none) {
                         } else {
-                            handle_comment(rawdata.slice(i + 2, snakehead::len(rawdata)));
-                                    SNK_CHECK(316);
+                            handle_comment(rawdata.slice(i + 2, py::len(rawdata)));  SNK_CHECK(316);
                         }
                                 SNK_DROP(match_3);
                     }
                 } else {  SNK_KEEP(i);
                     if (rawdata.startswith("<!--", i)) {  SNK_KEEP(i);
-                        j = snakehead::small(n);  SNK_KEEP(j);
+                        j = py::small(n);  SNK_KEEP(j);
                         {
-                            auto&& snk_held_32 = snakehead::list<snakehead::str>{"--!", "--", "-"};
-                                    SNK_KEEP(snk_held_32);
-                            for (snakehead::str suffix : snk_held_32) {  SNK_KEEP(suffix);
+                            auto&& held = list<str>{"--!", "--", "-"};  SNK_KEEP(held);
+                            for (str suffix : held) {  SNK_KEEP(suffix);
                                 if (rawdata.endswith(suffix, i + 4)) {  SNK_KEEP(suffix);
-                                    j -= snakehead::len(suffix);  SNK_KEEP(j);
+                                    j -= py::len(suffix);  SNK_KEEP(j);
                                     break;
                                 } else {  SNK_KEEP(suffix);
                                 }
@@ -418,27 +405,25 @@ void HTMLParser::goahead(bool end)
                         }
                         handle_comment(rawdata.slice(i + 4, j));  SNK_KEEP(j); SNK_CHECK(323);
                     } else {  SNK_KEEP(i);
-                        if (rawdata.startswith("<![CDATA[", i) && _support_cdata) {  SNK_KEEP(i);
-                            unknown_decl(rawdata.slice(i + 3, snakehead::len(rawdata)));
-                                    SNK_CHECK(325);
+                        if (rawdata.startswith("<![CDATA[", i) && this->_support_cdata) {
+                                    SNK_KEEP(i);
+                            unknown_decl(rawdata.slice(i + 3, py::len(rawdata)));  SNK_CHECK(325);
                         } else {  SNK_KEEP(i);
                             if (rawdata.slice(i, i + 9).lower() == "<!doctype") {  SNK_KEEP(i);
-                                handle_decl(rawdata.slice(i + 2, snakehead::len(rawdata)));
+                                handle_decl(rawdata.slice(i + 2, py::len(rawdata)));
                                         SNK_CHECK(327);
                             } else {  SNK_KEEP(i);
                                 if (rawdata.startswith("<!", i)) {  SNK_KEEP(i);
-                                    handle_comment(rawdata.slice(i + 2, snakehead::len(rawdata)));
+                                    handle_comment(rawdata.slice(i + 2, py::len(rawdata)));
                                             SNK_CHECK(330);
                                 } else {  SNK_KEEP(i);
                                     if (rawdata.startswith("<?", i)) {  SNK_KEEP(i);
-                                        handle_pi(rawdata.slice(i + 2, snakehead::len(rawdata)));
+                                        handle_pi(rawdata.slice(i + 2, py::len(rawdata)));
                                                 SNK_CHECK(332);
                                     } else {  SNK_KEEP(i);
                                         // L334: raise AssertionError("we should not get here!")
-                                        SNK_RAISE(
-                                                snakehead::exception_with<snakehead::AssertionError>(
-                                                snakehead::box(snakehead::str(
-                                                "we should not get here!"))), 334);
+                                        SNK_RAISE(py::exception_with<AssertionError>(
+                                                py::box(str("we should not get here!"))), 334);
                                     }
                                 }
                             }
@@ -446,37 +431,35 @@ void HTMLParser::goahead(bool end)
                     }
                 }
                         SNK_DROP(match_2);
-                k = snakehead::small(n);  SNK_KEEP(k);
+                k = py::small(n);  SNK_KEEP(k);
             }
             i = updatepos(i, k);  SNK_KEEP(i); SNK_CHECK(336);
         } else {  SNK_KEEP(i);
-            snakehead::str name;  SNK_KEEP(name);
+            str name;  SNK_KEEP(name);
             if (rawdata.startswith("&#", i)) {  SNK_KEEP(i);
-                match = ::snk::html::parser::charref->match(rawdata, i,
-                        std::int64_t{4611686018427387903});  SNK_KEEP(match); SNK_CHECK(338);
-                if (match != nullptr) {
+                match = parser::charref->match(rawdata, i, std::int64_t{4611686018427387903});
+                        SNK_KEEP(match); SNK_CHECK(338);
+                if (match != none) {
                     name = match->_whole().slice(2, -1);  SNK_KEEP(name);
                     handle_charref(name);  SNK_CHECK(341);
-                    k =
-                            match->end(std::variant<snakehead::Int, snakehead::str>{
-                            std::in_place_index<0>, 0});  SNK_KEEP(k); SNK_CHECK(342);
+                    k = match->end(std::variant<Int, str>{std::in_place_index<0>, 0});
+                            SNK_KEEP(k); SNK_CHECK(342);
                     if (!rawdata.startswith(";", k - 1)) {
                         k = k - 1;  SNK_KEEP(k);
                     }
                     i = updatepos(i, k);  SNK_KEEP(i); SNK_CHECK(345);
                     continue;
                 }
-                match = ::snk::html::parser::incomplete_charref->match(rawdata, i,
+                match = parser::incomplete_charref->match(rawdata, i,
                         std::int64_t{4611686018427387903});  SNK_KEEP(match); SNK_CHECK(347);
-                if (match != nullptr) {
+                if (match != none) {
                     if (end) {
-                        handle_charref(rawdata.slice(i + 2, snakehead::len(rawdata)));
-                                SNK_CHECK(350);
-                        i = updatepos(i, snakehead::small(n));  SNK_KEEP(i); SNK_CHECK(351);
+                        handle_charref(rawdata.slice(i + 2, py::len(rawdata)));  SNK_CHECK(350);
+                        i = updatepos(i, py::small(n));  SNK_KEEP(i); SNK_CHECK(351);
                         break;
                     }
                     break;
-                } else if (i + 3 < snakehead::small(n)) {
+                } else if (i + 3 < py::small(n)) {
                     handle_data("&#");  SNK_CHECK(358);
                     i = updatepos(i, i + 2);  SNK_KEEP(i); SNK_CHECK(359);
                 } else {
@@ -484,37 +467,36 @@ void HTMLParser::goahead(bool end)
                 }
             } else {  SNK_KEEP(i);
                 if (rawdata.startswith("&", i)) {  SNK_KEEP(i);
-                    match = ::snk::html::parser::entityref->match(rawdata, i,
-                            std::int64_t{4611686018427387903});  SNK_KEEP(match); SNK_CHECK(363);
-                    if (match != nullptr) {
+                    match = parser::entityref->match(rawdata, i, std::int64_t{4611686018427387903});
+                            SNK_KEEP(match); SNK_CHECK(363);
+                    if (match != none) {
                         // L365: name = match.group(1)
-                        std::variant<snakehead::str, std::monostate> group_1 =
-                                match->group(std::variant<snakehead::Int, snakehead::str>{
-                                std::in_place_index<0>, 1});  SNK_KEEP(group_1); SNK_CHECK(365);
-                        SNK_REQUIRE(snakehead::not_none_or(group_1, "expected str, got NoneType"),
-                                365);  SNK_KEEP(group_1);
-                        name = snakehead::not_none(group_1);  SNK_KEEP(name); SNK_DROP(group_1);
+                        Optional<str> group_1 = match->group(
+                                std::variant<Int, str>{std::in_place_index<0>, 1});
+                                SNK_KEEP(group_1); SNK_CHECK(365);
+                        SNK_REQUIRE(py::not_none_or(group_1, "expected str, got NoneType"), 365);
+                                SNK_KEEP(group_1);
+                        name = py::not_none(group_1);  SNK_KEEP(name); SNK_DROP(group_1);
                         handle_entityref(name);  SNK_CHECK(366);
-                        k =
-                                match->end(std::variant<snakehead::Int, snakehead::str>{
-                                std::in_place_index<0>, 0});  SNK_KEEP(k); SNK_CHECK(367);
+                        k = match->end(std::variant<Int, str>{std::in_place_index<0>, 0});
+                                SNK_KEEP(k); SNK_CHECK(367);
                         if (!rawdata.startswith(";", k - 1)) {
                             k = k - 1;  SNK_KEEP(k);
                         }
                         i = updatepos(i, k);  SNK_KEEP(i); SNK_CHECK(370);
                         continue;
                     }
-                    match = ::snk::html::parser::incomplete->match(rawdata, i,
+                    match = parser::incomplete->match(rawdata, i,
                             std::int64_t{4611686018427387903});  SNK_KEEP(match); SNK_CHECK(372);
-                    if (match != nullptr) {
+                    if (match != none) {
                         if (end) {
-                            handle_entityref(rawdata.slice(i + 1, snakehead::len(rawdata)));
+                            handle_entityref(rawdata.slice(i + 1, py::len(rawdata)));
                                     SNK_CHECK(375);
-                            i = updatepos(i, snakehead::small(n));  SNK_KEEP(i); SNK_CHECK(376);
+                            i = updatepos(i, py::small(n));  SNK_KEEP(i); SNK_CHECK(376);
                             break;
                         }
                         break;
-                    } else if (i + 1 < snakehead::small(n)) {
+                    } else if (i + 1 < py::small(n)) {
                         handle_data("&");  SNK_CHECK(383);
                         i = updatepos(i, i + 1);  SNK_KEEP(i); SNK_CHECK(384);
                     } else {
@@ -522,8 +504,7 @@ void HTMLParser::goahead(bool end)
                     }
                 } else {  SNK_KEEP(i);
                     if (!(0 != 0)) {
-                        snakehead::raise_assertion(snakehead::str("interesting.search() lied"));
-                                SNK_CHECK(388);
+                        py::raise_assertion(str("interesting.search() lied"));  SNK_CHECK(388);
                     }
                 }
             }
@@ -531,41 +512,37 @@ void HTMLParser::goahead(bool end)
         }
                 SNK_DROP(match);
     }
-    if (end && i < snakehead::small(n)) {
-        if (convert_charrefs && _escapable) {
+    if (end && i < py::small(n)) {
+        if (this->convert_charrefs && this->_escapable) {
             // L392: self.handle_data(unescape(rawdata[i:n]))
-            snakehead::str unescape_2 = ::snk::html::unescape(rawdata.slice(i, n));
+            str unescape_2 = ::snk::html::unescape(rawdata.slice(i, n));
                     SNK_KEEP(i); SNK_CHECK(392);
             handle_data(unescape_2);  SNK_CHECK(392);
         } else {
             handle_data(rawdata.slice(i, n));  SNK_KEEP(i); SNK_CHECK(394);
         }
-        i = updatepos(i, snakehead::small(n));  SNK_KEEP(i); SNK_CHECK(395);
+        i = updatepos(i, py::small(n));  SNK_KEEP(i); SNK_CHECK(395);
     }
-    this->rawdata = snakehead::stored<snakehead::str>(this,
-            rawdata.slice(i, snakehead::len(rawdata)));  SNK_KEEP(i);
+    this->rawdata = py::stored<str>(this, rawdata.slice(i, py::len(rawdata)));  SNK_KEEP(i);
 }
 
 // L401: def parse_html_declaration(self, i: int) -> int:
-snakehead::Int HTMLParser::parse_html_declaration(snakehead::Int i)
+Int HTMLParser::parse_html_declaration(Int i)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    snakehead::str rawdata = this->rawdata;
-            SNK_ROOTS_IN(snakehead::ctx(), this, i, rawdata, (snakehead::Int) j,
-                    (snakehead::Int) gtpos);
+    str rawdata = this->rawdata;  SNK_ROOTS_IN(py::ctx(), this, i, rawdata, (Int) j, (Int) gtpos);
     if (!(rawdata.slice(i, i + 2) == "<!")) {  SNK_KEEP(i);
-        snakehead::raise_assertion(snakehead::str("unexpected call to parse_html_declaration()"));
-                SNK_CHECK(403);
+        py::raise_assertion(str("unexpected call to parse_html_declaration()"));  SNK_CHECK(403);
     } else {  SNK_KEEP(i);
     }
     if (rawdata.slice(i, i + 4) == "<!--") {  SNK_KEEP(i);
         // L407: return self.parse_comment(i)
-        snakehead::Int parse_comment_1 = parse_comment(i, true);  SNK_CHECK(407);
+        Int parse_comment_1 = parse_comment(i, true);  SNK_CHECK(407);
         return parse_comment_1;
     } else {  SNK_KEEP(i);
-        if (rawdata.slice(i, i + 9) == "<![CDATA[" && _support_cdata) {  SNK_KEEP(i);
-            snakehead::Int j = rawdata.find("]]>", i + 9);  SNK_KEEP(j);
+        if (rawdata.slice(i, i + 9) == "<![CDATA[" && this->_support_cdata) {  SNK_KEEP(i);
+            Int j = rawdata.find("]]>", i + 9);  SNK_KEEP(j);
             if (j < 0) {
                 return -1;
             }
@@ -573,7 +550,7 @@ snakehead::Int HTMLParser::parse_html_declaration(snakehead::Int i)
             return j + 3;
         } else {  SNK_KEEP(i);
             if (rawdata.slice(i, i + 9).lower() == "<!doctype") {  SNK_KEEP(i);
-                snakehead::Int gtpos = rawdata.find(">", i + 9);  SNK_KEEP(gtpos);
+                Int gtpos = rawdata.find(">", i + 9);  SNK_KEEP(gtpos);
                 if (gtpos == -1) {
                     return -1;
                 }
@@ -581,8 +558,7 @@ snakehead::Int HTMLParser::parse_html_declaration(snakehead::Int i)
                 return gtpos + 1;
             } else {  SNK_KEEP(i);
                 // L422: return self.parse_bogus_comment(i)
-                snakehead::Int parse_bogus_comment_1 = parse_bogus_comment(i, true);
-                        SNK_CHECK(422);
+                Int parse_bogus_comment_1 = parse_bogus_comment(i, true);  SNK_CHECK(422);
                 return parse_bogus_comment_1;
             }
         }
@@ -590,54 +566,46 @@ snakehead::Int HTMLParser::parse_html_declaration(snakehead::Int i)
 }
 
 // L426: def parse_comment(self, i: int, report: bool = True) -> int:
-snakehead::Int HTMLParser::parse_comment(snakehead::Int i, bool report)
+Int HTMLParser::parse_comment(Int i, bool report)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    snakehead::str rawdata = this->rawdata;
-            SNK_ROOTS_IN(snakehead::ctx(), this, i, rawdata,
-                    (::snk::re::Match<snakehead::str>*) match, (snakehead::Int) j);
+    str rawdata = this->rawdata;
+            SNK_ROOTS_IN(py::ctx(), this, i, rawdata, (::snk::re::Match<str>*) match, (Int) j);
     if (!rawdata.startswith("<!--", i)) {  SNK_KEEP(i);
-        snakehead::raise_assertion(snakehead::str("unexpected call to parse_comment()"));
-                SNK_CHECK(428);
+        py::raise_assertion(str("unexpected call to parse_comment()"));  SNK_CHECK(428);
     } else {  SNK_KEEP(i);
     }
-    ::snk::re::Match<snakehead::str>* match =
-            ::snk::html::parser::commentclose->search(rawdata, i + 4,
+    ::snk::re::Match<str>* match = parser::commentclose->search(rawdata, i + 4,
             std::int64_t{4611686018427387903});  SNK_KEEP(match); SNK_CHECK(429);
-    if (!(match != nullptr)) {
-        match = ::snk::html::parser::commentabruptclose->match(rawdata, i + 4,
+    if (!(match != none)) {
+        match = parser::commentabruptclose->match(rawdata, i + 4,
                 std::int64_t{4611686018427387903});  SNK_KEEP(match); SNK_CHECK(431);
-        if (!(match != nullptr)) {
+        if (!(match != none)) {
             return -1;
         }
     }
     if (report) {
-        snakehead::Int j = match->start(
-                std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
+        Int j = match->start(std::variant<Int, str>{std::in_place_index<0>, 0});
                 SNK_KEEP(j); SNK_CHECK(435);
         handle_comment(rawdata.slice(i + 4, j));  SNK_KEEP(j); SNK_CHECK(436);
     }
     // L437: return match.end()
-    snakehead::Int end_1 = match->end(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
-            SNK_CHECK(437);
+    Int end_1 = match->end(std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_CHECK(437);
     return end_1;
 }
 
 // L441: def parse_bogus_comment(self, i: int, report: bool = True) -> int:
-snakehead::Int HTMLParser::parse_bogus_comment(snakehead::Int i, bool report)
+Int HTMLParser::parse_bogus_comment(Int i, bool report)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    snakehead::str rawdata = this->rawdata;
-            SNK_ROOTS_IN(snakehead::ctx(), this, i, rawdata, (snakehead::Int) pos);
+    str rawdata = this->rawdata;  SNK_ROOTS_IN(py::ctx(), this, i, rawdata, (Int) pos);
     if (!(rawdata.slice(i, i + 2) == "<!" || rawdata.slice(i, i + 2) == "</")) {  SNK_KEEP(i);
-        snakehead::raise_assertion(snakehead::str("unexpected call to parse_bogus_comment()"));
-                SNK_CHECK(443);
+        py::raise_assertion(str("unexpected call to parse_bogus_comment()"));  SNK_CHECK(443);
     } else {  SNK_KEEP(i);
     }
-    snakehead::Int pos = rawdata.find(">", i + 2);  SNK_KEEP(pos);
+    Int pos = rawdata.find(">", i + 2);  SNK_KEEP(pos);
     if (pos == -1) {
         return -1;
     }
@@ -648,138 +616,109 @@ snakehead::Int HTMLParser::parse_bogus_comment(snakehead::Int i, bool report)
 }
 
 // L453: def parse_pi(self, i: int) -> int:
-snakehead::Int HTMLParser::parse_pi(snakehead::Int i)
+Int HTMLParser::parse_pi(Int i)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    snakehead::str rawdata = this->rawdata;
-            SNK_ROOTS_IN(snakehead::ctx(), this, i, rawdata,
-                    (::snk::re::Match<snakehead::str>*) match, (snakehead::Int) j);
+    str rawdata = this->rawdata;
+            SNK_ROOTS_IN(py::ctx(), this, i, rawdata, (::snk::re::Match<str>*) match, (Int) j);
     if (!(rawdata.slice(i, i + 2) == "<?")) {  SNK_KEEP(i);
-        snakehead::raise_assertion(snakehead::str("unexpected call to parse_pi()"));
-                SNK_CHECK(455);
+        py::raise_assertion(str("unexpected call to parse_pi()"));  SNK_CHECK(455);
     } else {  SNK_KEEP(i);
     }
-    ::snk::re::Match<snakehead::str>* match =
-            ::snk::html::parser::piclose->search(rawdata, i + 2, std::int64_t{4611686018427387903});
-            SNK_KEEP(match); SNK_CHECK(456);
-    if (!(match != nullptr)) {
+    ::snk::re::Match<str>* match = parser::piclose->search(rawdata, i + 2,
+            std::int64_t{4611686018427387903});  SNK_KEEP(match); SNK_CHECK(456);
+    if (!(match != none)) {
         return -1;
     }
-    snakehead::Int j = match->start(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
+    Int j = match->start(std::variant<Int, str>{std::in_place_index<0>, 0});
             SNK_KEEP(j); SNK_CHECK(459);
     handle_pi(rawdata.slice(i + 2, j));  SNK_KEEP(j); SNK_CHECK(460);
-    j = match->end(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
-            SNK_KEEP(j); SNK_CHECK(461);
+    j = match->end(std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_KEEP(j); SNK_CHECK(461);
     return j;
 }
 
 // L465: def parse_starttag(self, i: int) -> int:
-snakehead::Int HTMLParser::parse_starttag(snakehead::Int i)
+Int HTMLParser::parse_starttag(Int i)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    _starttag_text = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-            SNK_ROOTS_IN(snakehead::ctx(), this, i, (snakehead::Int) endpos,
-                    (snakehead::str) rawdata,
-                    (
-                    snakehead::list<std::pair<snakehead::str,
-                    std::variant<snakehead::str, std::monostate>>>) attrs,
-                    (::snk::re::Match<snakehead::str>*) match, (snakehead::Int) k,
-                    (std::variant<snakehead::str, std::monostate>) group_1, (snakehead::str) tag,
-                    (::snk::re::Match<snakehead::str>*) m,
-                    (std::variant<snakehead::str, std::monostate>) group_2,
-                    (snakehead::shadow::ErasedWide) snk_held_33,
-                    (std::variant<snakehead::str, std::monostate>) attrvalue, (snakehead::str) end);
-    snakehead::Int endpos = check_for_whole_start_tag(i);  SNK_KEEP(endpos); SNK_CHECK(469);
+    this->_starttag_text = py::stored<Optional<str>>(this, Optional<str>{py::nothing});
+            SNK_ROOTS_IN(py::ctx(), this, i, (Int) endpos, (str) rawdata,
+                    (list<std::pair<str, Optional<str>>>) attrs, (::snk::re::Match<str>*) match,
+                    (Int) k, (Optional<str>) group_1, (str) tag, (::snk::re::Match<str>*) m,
+                    (Optional<str>) group_2, (py::shadow::ErasedWide) held,
+                    (Optional<str>) attrvalue, (str) end);
+    Int endpos = check_for_whole_start_tag(i);  SNK_KEEP(endpos); SNK_CHECK(469);
     if (endpos < 0) {
         return endpos;
     }
-    snakehead::str rawdata = this->rawdata;  SNK_KEEP(rawdata);
-    _starttag_text = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-            rawdata.slice(i, endpos)});  SNK_KEEP(endpos, i);
+    str rawdata = this->rawdata;  SNK_KEEP(rawdata);
+    this->_starttag_text = py::stored<Optional<str>>(this,
+            Optional<str>{py::some, rawdata.slice(i, endpos)});  SNK_KEEP(endpos, i);
 
-    snakehead::list<std::pair<snakehead::str, std::variant<snakehead::str, std::monostate>>> attrs;
-            SNK_KEEP(attrs);
-    ::snk::re::Match<snakehead::str>* match =
-            ::snk::html::parser::tagfind_tolerant->match(rawdata, i + 1,
+    list<std::pair<str, Optional<str>>> attrs;  SNK_KEEP(attrs);
+    ::snk::re::Match<str>* match = parser::tagfind_tolerant->match(rawdata, i + 1,
             std::int64_t{4611686018427387903});  SNK_KEEP(match); SNK_CHECK(477);
-    if (!(match != nullptr)) {
-        snakehead::raise_assertion(snakehead::str("unexpected call to parse_starttag()"));
-                SNK_CHECK(478);
+    if (!(match != none)) {
+        py::raise_assertion(str("unexpected call to parse_starttag()"));  SNK_CHECK(478);
     }
-    snakehead::Int k =
-            match->end(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
+    Int k = match->end(std::variant<Int, str>{std::in_place_index<0>, 0});
             SNK_KEEP(k); SNK_CHECK(479);
     // L480: self.lasttag = tag = match.group(1).lower()
-    std::variant<snakehead::str, std::monostate> group_1 =
-            match->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1});
+    Optional<str> group_1 = match->group(std::variant<Int, str>{std::in_place_index<0>, 1});
             SNK_KEEP(group_1); SNK_DROP(match); SNK_CHECK(480);
-    SNK_REQUIRE(snakehead::not_none_attr_ok(group_1, "lower"), 480);
-    snakehead::str snk_h_chained480_8 = snakehead::not_none(group_1).lower();  SNK_DROP(group_1);
-    lasttag = snakehead::stored<snakehead::str>(this, snk_h_chained480_8);
-    snakehead::str tag = snk_h_chained480_8;  SNK_KEEP(tag);
+    SNK_REQUIRE(py::not_none_attr_ok(group_1, "lower"), 480);
+    str chained480_8 = py::not_none(group_1).lower();  SNK_DROP(group_1);
+    this->lasttag = py::stored<str>(this, chained480_8);
+    str tag = chained480_8;  SNK_KEEP(tag);
     while (k < endpos) {
-        ::snk::re::Match<snakehead::str>* m =
-                ::snk::html::parser::attrfind_tolerant->match(rawdata, k,
+        ::snk::re::Match<str>* m = parser::attrfind_tolerant->match(rawdata, k,
                 std::int64_t{4611686018427387903});  SNK_KEEP(m); SNK_CHECK(482);
-        if (!(m != nullptr)) {
+        if (!(m != none)) {
             break;
         }
         // L485: attrname, rest = m.group(1), m.group(2)
-        std::variant<snakehead::str, std::monostate> group_2 =
-                m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1});
+        Optional<str> group_2 = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
                 SNK_KEEP(group_2); SNK_CHECK(485);
-        std::variant<snakehead::str, std::monostate> group_3 =
-                m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2});
+        Optional<str> group_3 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
                 SNK_CHECK(485);
-        auto snk_held_33 =
-                std::pair<std::variant<snakehead::str, std::monostate>,
-                std::variant<snakehead::str, std::monostate>>{group_2, group_3};
-                SNK_KEEP(snk_held_33); SNK_DROP(group_2);
-        auto& [attrname, rest] = snk_held_33;
+        auto held = std::pair<Optional<str>, Optional<str>>{group_2, group_3};
+                SNK_KEEP(held); SNK_DROP(group_2);
+        auto& [attrname, rest] = held;
         // L486: attrvalue: str | None = m.group(3)
-        std::variant<snakehead::str, std::monostate> group_4 =
-                m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 3});
+        Optional<str> group_4 = m->group(std::variant<Int, str>{std::in_place_index<0>, 3});
                 SNK_CHECK(486);
-        std::variant<snakehead::str, std::monostate> attrvalue = group_4;  SNK_KEEP(attrvalue);
-        if (!(rest.index() != 1 && snakehead::len(*std::get_if<0>(&rest)) != 0)) {
-            attrvalue = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-                    SNK_KEEP(attrvalue);
-        } else if (attrvalue.index() != 1 &&
-                ((*std::get_if<0>(&attrvalue)).slice(0, 1) == "'" &&
-                "'" == (*std::get_if<0>(&attrvalue)).slice(-1,
-                snakehead::int_constant<std::int64_t{9223372036854775807}>()) ||
-                (*std::get_if<0>(&attrvalue)).slice(0, 1) == "\"" &&
-                "\"" == (*std::get_if<0>(&attrvalue)).slice(-1,
-                snakehead::int_constant<std::int64_t{9223372036854775807}>()))) {
-                    SNK_KEEP(attrvalue);
-            attrvalue = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                    (*std::get_if<0>(&attrvalue)).slice(1, -1)};  SNK_KEEP(attrvalue, attrvalue);
+        Optional<str> attrvalue = group_4;  SNK_KEEP(attrvalue);
+        if (!py::truthy(rest)) {
+            attrvalue = Optional<str>{py::nothing};  SNK_KEEP(attrvalue);
+        } else if (attrvalue != none &&
+                ((*attrvalue).slice(0, 1) == "'" &&
+                "'" == (*attrvalue).slice(-1,
+                py::int_constant<std::int64_t{9223372036854775807}>()) ||
+                (*attrvalue).slice(0, 1) == "\"" &&
+                "\"" == (*attrvalue).slice(-1,
+                py::int_constant<std::int64_t{9223372036854775807}>()))) {  SNK_KEEP(attrvalue);
+            attrvalue = Optional<str>{py::some, (*attrvalue).slice(1, -1)};
+                    SNK_KEEP(attrvalue, attrvalue);
         } else {  SNK_KEEP(attrvalue);
         }
-        if (attrvalue.index() != 1 && snakehead::len(*std::get_if<0>(&attrvalue)) != 0) {
-                    SNK_KEEP(attrvalue);
+        if (py::truthy(attrvalue)) {  SNK_KEEP(attrvalue);
             // L493: attrvalue = _unescape_attrvalue(attrvalue)
-            snakehead::str _unescape_attrvalue_1 =
-                    ::snk::html::parser::_unescape_attrvalue(*std::get_if<0>(&attrvalue));
+            str _unescape_attrvalue_1 = parser::_unescape_attrvalue(*attrvalue);
                     SNK_KEEP(attrvalue); SNK_CHECK(493);
-            attrvalue = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                    _unescape_attrvalue_1};  SNK_KEEP(attrvalue);
+            attrvalue = Optional<str>{py::some, _unescape_attrvalue_1};  SNK_KEEP(attrvalue);
         } else {  SNK_KEEP(attrvalue);
         }
         // L494: attrs.append((attrname.lower(), attrvalue))
-        SNK_REQUIRE(snakehead::not_none_attr_ok(attrname, "lower"), 494);
-        attrs.append(std::pair<snakehead::str, std::variant<snakehead::str, std::monostate>>{
-                snakehead::not_none(attrname).lower(), attrvalue});  SNK_DROP(attrvalue);
-        k = m->end(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
+        SNK_REQUIRE(py::not_none_attr_ok(attrname, "lower"), 494);
+        attrs.append(std::pair<str, Optional<str>>{py::not_none(attrname).lower(), attrvalue});
+                SNK_DROP(attrvalue);
+        k = m->end(std::variant<Int, str>{std::in_place_index<0>, 0});
                 SNK_KEEP(k); SNK_DROP(m); SNK_CHECK(495);
     }
 
-    snakehead::str end = rawdata.slice(k, endpos).strip();  SNK_KEEP(end, k, endpos);
+    str end = rawdata.slice(k, endpos).strip();  SNK_KEEP(end, k, endpos);
     if (end != ">" && end != "/>") {
         handle_data(rawdata.slice(i, endpos));  SNK_KEEP(endpos, i); SNK_CHECK(499);
         return endpos;
@@ -789,12 +728,12 @@ snakehead::Int HTMLParser::parse_starttag(snakehead::Int i)
         handle_startendtag(tag, attrs);  SNK_CHECK(503);
     } else {
         handle_starttag(tag, attrs);  SNK_CHECK(505);
-        if (::snk::html::parser::snk_h_class_HTMLParserZd_CDATA_CONTENT_ELEMENTS.contains(tag) ||
-                scripting && tag == "noscript" || tag == "plaintext") {  SNK_KEEP(tag);
+        if (parser::snk_h_class_HTMLParserZd_CDATA_CONTENT_ELEMENTS.contains(tag) ||
+                this->scripting && tag == "noscript" || tag == "plaintext") {  SNK_KEEP(tag);
             set_cdata_mode(tag, false);  SNK_CHECK(509);
         } else {  SNK_KEEP(tag);
-            if (::snk::html::parser::snk_h_class_HTMLParserZd_RCDATA_CONTENT_ELEMENTS.contains(
-                    tag)) {  SNK_KEEP(tag);
+            if (parser::snk_h_class_HTMLParserZd_RCDATA_CONTENT_ELEMENTS.contains(tag)) {
+                        SNK_KEEP(tag);
                 set_cdata_mode(tag, true);  SNK_CHECK(511);
             } else {  SNK_KEEP(tag);
             }
@@ -804,22 +743,18 @@ snakehead::Int HTMLParser::parse_starttag(snakehead::Int i)
 }
 
 // L516: def check_for_whole_start_tag(self, i: int) -> int:
-snakehead::Int HTMLParser::check_for_whole_start_tag(snakehead::Int i)
+Int HTMLParser::check_for_whole_start_tag(Int i)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    snakehead::str rawdata = this->rawdata;
-            SNK_ROOTS_IN(snakehead::ctx(), this, i, rawdata,
-                    (::snk::re::Match<snakehead::str>*) match);
-    ::snk::re::Match<snakehead::str>* match =
-            ::snk::html::parser::locatetagend->match(rawdata, i + 1,
+    str rawdata = this->rawdata;
+            SNK_ROOTS_IN(py::ctx(), this, i, rawdata, (::snk::re::Match<str>*) match);
+    ::snk::re::Match<str>* match = parser::locatetagend->match(rawdata, i + 1,
             std::int64_t{4611686018427387903});  SNK_KEEP(match); SNK_DROP(i); SNK_CHECK(518);
-    if (!(match != nullptr)) {
-        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(519);
+    if (!(match != none)) {
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(519);
     }
-    snakehead::Int j =
-            match->end(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
-            SNK_CHECK(520);
+    Int j = match->end(std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_CHECK(520);
     // L521: if rawdata[j-1] != ">":
     //           return -1
     char32_t code_1{};
@@ -831,18 +766,15 @@ snakehead::Int HTMLParser::check_for_whole_start_tag(snakehead::Int i)
 }
 
 // L526: def parse_endtag(self, i: int) -> int:
-snakehead::Int HTMLParser::parse_endtag(snakehead::Int i)
+Int HTMLParser::parse_endtag(Int i)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    snakehead::str rawdata = this->rawdata;
-            SNK_ROOTS_IN(snakehead::ctx(), this, i, rawdata,
-                    (::snk::re::Match<snakehead::str>*) match_1,
-                    (::snk::re::Match<snakehead::str>*) match, (snakehead::Int) j,
-                    (std::variant<snakehead::str, std::monostate>) group_1);
+    str rawdata = this->rawdata;
+            SNK_ROOTS_IN(py::ctx(), this, i, rawdata, (::snk::re::Match<str>*) match_1,
+                    (::snk::re::Match<str>*) match, (Int) j, (Optional<str>) group_1);
     if (!(rawdata.slice(i, i + 2) == "</")) {  SNK_KEEP(i);
-        snakehead::raise_assertion(snakehead::str("unexpected call to parse_endtag"));
-                SNK_CHECK(530);
+        py::raise_assertion(str("unexpected call to parse_endtag"));  SNK_CHECK(530);
     } else {  SNK_KEEP(i);
     }
     if (rawdata.find(">", i + 2) < 0) {
@@ -854,28 +786,26 @@ snakehead::Int HTMLParser::parse_endtag(snakehead::Int i)
     //               return i+3
     //           else:
     //               return self.parse_bogus_comment(i)
-    ::snk::re::Match<snakehead::str>* match_1 =
-            ::snk::html::parser::endtagopen->match(rawdata, i, std::int64_t{4611686018427387903});
+    ::snk::re::Match<str>* match_1 =
+            parser::endtagopen->match(rawdata, i, std::int64_t{4611686018427387903});
             SNK_KEEP(match_1); SNK_CHECK(533);
-    if (!(match_1 != nullptr)) {
+    if (!(match_1 != none)) {
         if (rawdata.slice(i + 2, i + 3) == ">") {
             return i + 3;
         } else {
             // L538: return self.parse_bogus_comment(i)
-            snakehead::Int parse_bogus_comment_1 = parse_bogus_comment(i, true);  SNK_CHECK(538);
+            Int parse_bogus_comment_1 = parse_bogus_comment(i, true);  SNK_CHECK(538);
             return parse_bogus_comment_1;
         }
     }
             SNK_DROP(match_1);
 
-    ::snk::re::Match<snakehead::str>* match =
-            ::snk::html::parser::locatetagend->match(rawdata, i + 2,
+    ::snk::re::Match<str>* match = parser::locatetagend->match(rawdata, i + 2,
             std::int64_t{4611686018427387903});  SNK_KEEP(match); SNK_CHECK(540);
-    if (!(match != nullptr)) {
-        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(541);
+    if (!(match != none)) {
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(541);
     }
-    snakehead::Int j =
-            match->end(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
+    Int j = match->end(std::variant<Int, str>{std::in_place_index<0>, 0});
             SNK_KEEP(j); SNK_CHECK(542);
     // L543: if rawdata[j-1] != ">":
     //           return -1
@@ -885,99 +815,89 @@ snakehead::Int HTMLParser::parse_endtag(snakehead::Int i)
         return -1;
     }
 
-    match = ::snk::html::parser::tagfind_tolerant->match(rawdata, i + 2,
-            std::int64_t{4611686018427387903});
+    match = parser::tagfind_tolerant->match(rawdata, i + 2, std::int64_t{4611686018427387903});
             SNK_KEEP(match); SNK_DROP(i, rawdata); SNK_CHECK(548);
-    if (!(match != nullptr)) {
-        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(549);
+    if (!(match != none)) {
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(549);
     }
     // L550: tag = match.group(1).lower()
-    std::variant<snakehead::str, std::monostate> group_1 =
-            match->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1});
+    Optional<str> group_1 = match->group(std::variant<Int, str>{std::in_place_index<0>, 1});
             SNK_KEEP(group_1); SNK_DROP(match); SNK_CHECK(550);
-    SNK_REQUIRE(snakehead::not_none_attr_ok(group_1, "lower"), 550);
-    snakehead::str tag = snakehead::not_none(group_1).lower();
+    SNK_REQUIRE(py::not_none_attr_ok(group_1, "lower"), 550);
+    str tag = py::not_none(group_1).lower();
     handle_endtag(tag);  SNK_CHECK(551);
     clear_cdata_mode();
     return j;
 }
 
 // L556: def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-void HTMLParser::handle_startendtag(snakehead::str tag,
-        snakehead::list<std::pair<snakehead::str,
-        std::variant<snakehead::str, std::monostate>>> attrs)
+void HTMLParser::handle_startendtag(str tag, list<std::pair<str, Optional<str>>> attrs)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this, tag);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, tag);
 
     handle_starttag(tag, attrs);  SNK_CHECK(557);
     handle_endtag(tag);  SNK_CHECK(558);
 }
 
 // L561: def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-void HTMLParser::handle_starttag(snakehead::str tag,
-        snakehead::list<std::pair<snakehead::str,
-        std::variant<snakehead::str, std::monostate>>> attrs)
-{
-}
+void HTMLParser::handle_starttag(str tag, list<std::pair<str, Optional<str>>> attrs) {}
 
 // L565: def handle_endtag(self, tag: str) -> None:
-void HTMLParser::handle_endtag(snakehead::str tag) {}
+void HTMLParser::handle_endtag(str tag) {}
 
 // L569: def handle_charref(self, name: str) -> None:
-void HTMLParser::handle_charref(snakehead::str name) {}
+void HTMLParser::handle_charref(str name) {}
 
 // L573: def handle_entityref(self, name: str) -> None:
-void HTMLParser::handle_entityref(snakehead::str name) {}
+void HTMLParser::handle_entityref(str name) {}
 
 // L577: def handle_data(self, data: str) -> None:
-void HTMLParser::handle_data(snakehead::str data) {}
+void HTMLParser::handle_data(str data) {}
 
 // L581: def handle_comment(self, data: str) -> None:
-void HTMLParser::handle_comment(snakehead::str data) {}
+void HTMLParser::handle_comment(str data) {}
 
 // L585: def handle_decl(self, decl: str) -> None:
-void HTMLParser::handle_decl(snakehead::str decl) {}
+void HTMLParser::handle_decl(str decl) {}
 
 // L589: def handle_pi(self, data: str) -> None:
-void HTMLParser::handle_pi(snakehead::str data) {}
+void HTMLParser::handle_pi(str data) {}
 
 // L592: def unknown_decl(self, data: str) -> None:
-void HTMLParser::unknown_decl(snakehead::str data) {}
+void HTMLParser::unknown_decl(str data) {}
 
 }  // namespace snk::html::parser
 
 namespace snk::html::parser {
 
 // L103: def _replace_attr_charref(match: re.Match[str]) -> str:
-snakehead::str _replace_attr_charref(::snk::re::Match<snakehead::str>* match)
+str _replace_attr_charref(::snk::re::Match<str>* match)
 {
-    SNK_LIB_FRAME(snakehead::str);  SNK_ROOTS_IN(snakehead::ctx(), match, (snakehead::str) ref);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), match, (str) ref);
 
-    snakehead::str ref = match->_whole();  SNK_KEEP(ref); SNK_DROP(match);
+    str ref = match->_whole();  SNK_KEEP(ref); SNK_DROP(match);
     if (ref.startswith("&#")) {
         // L107: return unescape(ref)
-        snakehead::str unescape_1 = ::snk::html::unescape(ref);  SNK_CHECK(107);
+        str unescape_1 = ::snk::html::unescape(ref);  SNK_CHECK(107);
         return unescape_1;
     }
-    if (!ref.endswith("=") &&
-            ::snk::html::entities::html5.contains(ref.slice(1, snakehead::len(ref)))) {
+    if (!ref.endswith("=") && ::snk::html::entities::html5.contains(ref.slice(1, py::len(ref)))) {
         // L111: return unescape(ref)
-        snakehead::str unescape_2 = ::snk::html::unescape(ref);  SNK_CHECK(111);
+        str unescape_2 = ::snk::html::unescape(ref);  SNK_CHECK(111);
         return unescape_2;
     }
     return ref;
 }
 
 // L115: def _unescape_attrvalue(s: str) -> str:
-SNK_SMALL snakehead::str _unescape_attrvalue(snakehead::str s)
+SNK_SMALL str _unescape_attrvalue(str s)
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
     // L116: return attr_charref.sub(_replace_attr_charref, s)
-    snakehead::str sub_1 = ::snk::html::parser::attr_charref->sub(
-            std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
-            snakehead::str>{std::in_place_index<0>, ::snk::html::parser::_replace_attr_charref}, s,
-            0);  SNK_CHECK(116);
+    str sub_1 = parser::attr_charref->sub(
+            std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<0>,
+            parser::_replace_attr_charref}, s, 0);  SNK_CHECK(116);
     return sub_1;
 }
 
@@ -989,22 +909,15 @@ namespace snk::html::parser {
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), (::snk::re::Pattern<snakehead::str>*) compile_1,
-            (::snk::re::Pattern<snakehead::str>*) compile_2,
-            (::snk::re::Pattern<snakehead::str>*) compile_3,
-            (::snk::re::Pattern<snakehead::str>*) compile_4,
-            (::snk::re::Pattern<snakehead::str>*) compile_5,
-            (::snk::re::Pattern<snakehead::str>*) compile_6,
-            (::snk::re::Pattern<snakehead::str>*) compile_7,
-            (::snk::re::Pattern<snakehead::str>*) compile_8,
-            (::snk::re::Pattern<snakehead::str>*) compile_9,
-            (::snk::re::Pattern<snakehead::str>*) compile_10,
-            (::snk::re::Pattern<snakehead::str>*) compile_11,
-            (::snk::re::Pattern<snakehead::str>*) compile_12,
-            (::snk::re::Pattern<snakehead::str>*) compile_13,
-            (::snk::re::Pattern<snakehead::str>*) compile_14,
-            (::snk::re::Pattern<snakehead::str>*) compile_15,
-            (::snk::re::Pattern<snakehead::str>*) compile_16);
+    SNK_ROOTS_IN(py::ctx(), (::snk::re::Pattern<str>*) compile_1,
+            (::snk::re::Pattern<str>*) compile_2, (::snk::re::Pattern<str>*) compile_3,
+            (::snk::re::Pattern<str>*) compile_4, (::snk::re::Pattern<str>*) compile_5,
+            (::snk::re::Pattern<str>*) compile_6, (::snk::re::Pattern<str>*) compile_7,
+            (::snk::re::Pattern<str>*) compile_8, (::snk::re::Pattern<str>*) compile_9,
+            (::snk::re::Pattern<str>*) compile_10, (::snk::re::Pattern<str>*) compile_11,
+            (::snk::re::Pattern<str>*) compile_12, (::snk::re::Pattern<str>*) compile_13,
+            (::snk::re::Pattern<str>*) compile_14, (::snk::re::Pattern<str>*) compile_15,
+            (::snk::re::Pattern<str>*) compile_16);
 
     ::snk::re::snk_h_init();
 
@@ -1012,107 +925,77 @@ void snk_h_top()
     ::snk::html::entities::snk_h_init();  SNK_CHECK(25);
 
     // L32: interesting_normal: re.Pattern[str] = re.compile('[&<]')
-    ::snk::re::Pattern<snakehead::str>* compile_1 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_1 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "[&<]"}, 0);  SNK_KEEP(compile_1); SNK_CHECK(32);
-    ::snk::html::parser::interesting_normal =
-            snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_1);
+    parser::interesting_normal = py::stored_global<::snk::re::Pattern<str>*>(compile_1);
             SNK_CHECK(32);
     // L33: incomplete: re.Pattern[str] = re.compile('&[a-zA-Z#]')
-    ::snk::re::Pattern<snakehead::str>* compile_2 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_2 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "&[a-zA-Z#]"}, 0);  SNK_KEEP(compile_2); SNK_CHECK(33);
-    ::snk::html::parser::incomplete =
-            snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_2);
-            SNK_CHECK(33);
+    parser::incomplete = py::stored_global<::snk::re::Pattern<str>*>(compile_2);  SNK_CHECK(33);
 
     // L35: entityref: re.Pattern[str] = re.compile('&([a-zA-Z][-.a-zA-Z0-9]*)[^a-zA-Z0-9]')
-    ::snk::re::Pattern<snakehead::str>* compile_3 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_3 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "&([a-zA-Z][-.a-zA-Z0-9]*)[^a-zA-Z0-9]"}, 0);
             SNK_KEEP(compile_3); SNK_CHECK(35);
-    ::snk::html::parser::entityref =
-            snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_3);
-            SNK_CHECK(35);
+    parser::entityref = py::stored_global<::snk::re::Pattern<str>*>(compile_3);  SNK_CHECK(35);
     // L36: charref: re.Pattern[str] = re.compile('&#(?:[0-9]+|[xX][0-9a-fA-F]+)[^0-9a-fA-F]')
-    ::snk::re::Pattern<snakehead::str>* compile_4 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_4 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "&#(?:[0-9]+|[xX][0-9a-fA-F]+)[^0-9a-fA-F]"}, 0);
             SNK_KEEP(compile_4); SNK_CHECK(36);
-    ::snk::html::parser::charref = snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(
-            compile_4);  SNK_CHECK(36);
+    parser::charref = py::stored_global<::snk::re::Pattern<str>*>(compile_4);  SNK_CHECK(36);
     // L37: incomplete_charref: re.Pattern[str] = re.compile('&#(?:[0-9]|[xX][0-9a-fA-F])')
-    ::snk::re::Pattern<snakehead::str>* compile_5 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_5 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "&#(?:[0-9]|[xX][0-9a-fA-F])"}, 0);
             SNK_KEEP(compile_5); SNK_CHECK(37);
-    ::snk::html::parser::incomplete_charref =
-            snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_5);
+    parser::incomplete_charref = py::stored_global<::snk::re::Pattern<str>*>(compile_5);
             SNK_CHECK(37);
     // L38: attr_charref: re.Pattern[str] =
     //         re.compile(r'&(#[0-9]+|#[xX][0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*)[;=]?')
-    ::snk::re::Pattern<snakehead::str>* compile_6 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_6 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "&(#[0-9]+|#[xX][0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*)[;=]?"}, 0);
             SNK_KEEP(compile_6); SNK_CHECK(38);
-    ::snk::html::parser::attr_charref =
-            snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_6);
-            SNK_CHECK(38);
+    parser::attr_charref = py::stored_global<::snk::re::Pattern<str>*>(compile_6);  SNK_CHECK(38);
 
     // L40: starttagopen: re.Pattern[str] = re.compile('<[a-zA-Z]')
-    ::snk::re::Pattern<snakehead::str>* compile_7 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_7 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "<[a-zA-Z]"}, 0);  SNK_KEEP(compile_7); SNK_CHECK(40);
-    ::snk::html::parser::starttagopen =
-            snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_7);
-            SNK_CHECK(40);
+    parser::starttagopen = py::stored_global<::snk::re::Pattern<str>*>(compile_7);  SNK_CHECK(40);
     // L41: endtagopen: re.Pattern[str] = re.compile('</[a-zA-Z]')
-    ::snk::re::Pattern<snakehead::str>* compile_8 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_8 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "</[a-zA-Z]"}, 0);  SNK_KEEP(compile_8); SNK_CHECK(41);
-    ::snk::html::parser::endtagopen =
-            snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_8);
-            SNK_CHECK(41);
+    parser::endtagopen = py::stored_global<::snk::re::Pattern<str>*>(compile_8);  SNK_CHECK(41);
     // L42: piclose: re.Pattern[str] = re.compile('>')
-    ::snk::re::Pattern<snakehead::str>* compile_9 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_9 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, ">"}, 0);  SNK_KEEP(compile_9); SNK_CHECK(42);
-    ::snk::html::parser::piclose = snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(
-            compile_9);  SNK_CHECK(42);
+    parser::piclose = py::stored_global<::snk::re::Pattern<str>*>(compile_9);  SNK_CHECK(42);
     // L43: commentclose: re.Pattern[str] = re.compile(r'--!?>')
-    ::snk::re::Pattern<snakehead::str>* compile_10 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_10 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "--!?>"}, 0);  SNK_KEEP(compile_10); SNK_CHECK(43);
-    ::snk::html::parser::commentclose =
-            snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_10);
-            SNK_CHECK(43);
+    parser::commentclose = py::stored_global<::snk::re::Pattern<str>*>(compile_10);  SNK_CHECK(43);
     // L44: commentabruptclose: re.Pattern[str] = re.compile(r'-?>')
-    ::snk::re::Pattern<snakehead::str>* compile_11 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_11 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "-?>"}, 0);  SNK_KEEP(compile_11); SNK_CHECK(44);
-    ::snk::html::parser::commentabruptclose =
-            snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_11);
+    parser::commentabruptclose = py::stored_global<::snk::re::Pattern<str>*>(compile_11);
             SNK_CHECK(44);
     // L54: tagfind_tolerant: re.Pattern[str] = re.compile(r'([a-zA-Z][^\t\n\r\f />]*)(?:[\t\n\r\f
     //         ]|/(?!>))*')
-    ::snk::re::Pattern<snakehead::str>* compile_12 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_12 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "([a-zA-Z][^\\t\\n\\r\\f />]*)(?:[\\t\\n\\r\\f ]|/(?!>))*"}, 0);
             SNK_KEEP(compile_12); SNK_CHECK(54);
-    ::snk::html::parser::tagfind_tolerant =
-            snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_12);
+    parser::tagfind_tolerant = py::stored_global<::snk::re::Pattern<str>*>(compile_12);
             SNK_CHECK(54);
     // L55: attrfind_tolerant: re.Pattern[str] = re.compile(r"""
     //        (
@@ -1126,14 +1009,12 @@ void snk_h_top()
     //         )?
     //        (?:[\t\n\r\f ]|/(?!>))*           # possibly followed by a space
     //      """, re.VERBOSE)
-    ::snk::re::Pattern<snakehead::str>* compile_13 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_13 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>,
             "\n  (\n    (?<=['\"\\t\\n\\r\\f /])[^\\t\\n\\r\\f />][^\\t\\n\\r\\f /=>]*  # attribute name\n   )\n  ([\\t\\n\\r\\f ]*=[\\t\\n\\r\\f ]*        # value indicator\n    ('[^']*'                        # LITA-enclosed value\n    |\"[^\"]*\"                        # LIT-enclosed value\n    |(?!['\"])[^>\\t\\n\\r\\f ]*         # bare value\n    )\n   )?\n  (?:[\\t\\n\\r\\f ]|/(?!>))*           # possibly followed by a space\n"},
             enum_value_(::snk::re::VERBOSE));  SNK_KEEP(compile_13); SNK_CHECK(55);
-    ::snk::html::parser::attrfind_tolerant =
-            snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_13);
+    parser::attrfind_tolerant = py::stored_global<::snk::re::Pattern<str>*>(compile_13);
             SNK_CHECK(55);
     // L67: locatetagend: re.Pattern[str] = re.compile(r"""
     //        [a-zA-Z][^\t\n\r\f />]*           # tag name
@@ -1149,15 +1030,12 @@ void snk_h_top()
     //         )*
     //         >?
     //      """, re.VERBOSE)
-    ::snk::re::Pattern<snakehead::str>* compile_14 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_14 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>,
             "\n  [a-zA-Z][^\\t\\n\\r\\f />]*           # tag name\n  [\\t\\n\\r\\f /]*                     # optional whitespace before attribute name\n  (?:(?<=['\"\\t\\n\\r\\f /])[^\\t\\n\\r\\f />][^\\t\\n\\r\\f /=>]*  # attribute name\n    (?:[\\t\\n\\r\\f ]*=[\\t\\n\\r\\f ]*    # value indicator\n      (?:'[^']*'                    # LITA-enclosed value\n        |\"[^\"]*\"                    # LIT-enclosed value\n        |(?!['\"])[^>\\t\\n\\r\\f ]*     # bare value\n       )\n     )?\n    [\\t\\n\\r\\f /]*                   # possibly followed by a space\n   )*\n   >?\n"},
             enum_value_(::snk::re::VERBOSE));  SNK_KEEP(compile_14); SNK_CHECK(67);
-    ::snk::html::parser::locatetagend =
-            snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_14);
-            SNK_CHECK(67);
+    parser::locatetagend = py::stored_global<::snk::re::Pattern<str>*>(compile_14);  SNK_CHECK(67);
     // L83: locatestarttagend_tolerant: re.Pattern[str] = re.compile(r"""
     //        <[a-zA-Z][^\t\n\r\f />\x00]*       # tag name
     //        (?:[\s/]*                          # optional whitespace before attribute name
@@ -1173,82 +1051,72 @@ void snk_h_top()
     //         )?
     //        \s*                                # trailing whitespace
     //      """, re.VERBOSE)
-    ::snk::re::Pattern<snakehead::str>* compile_15 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_15 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>,
             "\n  <[a-zA-Z][^\\t\\n\\r\\f />\\x00]*       # tag name\n  (?:[\\s/]*                          # optional whitespace before attribute name\n    (?:(?<=['\"\\s/])[^\\s/>][^\\s/=>]*  # attribute name\n      (?:\\s*=+\\s*                    # value indicator\n        (?:'[^']*'                   # LITA-enclosed value\n          |\"[^\"]*\"                   # LIT-enclosed value\n          |(?!['\"])[^>\\s]*           # bare value\n         )\n        \\s*                          # possibly followed by a space\n       )?(?:\\s|/(?!>))*\n     )*\n   )?\n  \\s*                                # trailing whitespace\n"},
             enum_value_(::snk::re::VERBOSE));  SNK_KEEP(compile_15); SNK_CHECK(83);
-    ::snk::html::parser::locatestarttagend_tolerant =
-            snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_15);
+    parser::locatestarttagend_tolerant = py::stored_global<::snk::re::Pattern<str>*>(compile_15);
             SNK_CHECK(83);
     // L98: endendtag: re.Pattern[str] = re.compile('>')
-    ::snk::re::Pattern<snakehead::str>* compile_16 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_16 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, ">"}, 0);  SNK_KEEP(compile_16); SNK_CHECK(98);
-    ::snk::html::parser::endendtag =
-            snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_16);
-            SNK_CHECK(98);
+    parser::endendtag = py::stored_global<::snk::re::Pattern<str>*>(compile_16);  SNK_CHECK(98);
     // L99: endtagfind: re.Pattern[str] = re.compile(r'</\s*([a-zA-Z][-.a-zA-Z0-9:_]*)\s*>')
-    ::snk::re::Pattern<snakehead::str>* compile_17 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_17 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "</\\s*([a-zA-Z][-.a-zA-Z0-9:_]*)\\s*>"}, 0);  SNK_CHECK(99);
-    ::snk::html::parser::endtagfind =
-            snakehead::stored_global<::snk::re::Pattern<snakehead::str>*>(compile_17);
-            SNK_CHECK(99);
+    parser::endtagfind = py::stored_global<::snk::re::Pattern<str>*>(compile_17);  SNK_CHECK(99);
 
-    ::snk::html::parser::snk_h_class_HTMLParserZd_CDATA_CONTENT_ELEMENTS =
-            snakehead::stored_global<snakehead::tuple_of<snakehead::str>>(
-            snakehead::tuple_of<snakehead::str>{"script", "style", "xmp", "iframe", "noembed",
-            "noframes"});
-    ::snk::html::parser::snk_h_class_HTMLParserZd_RCDATA_CONTENT_ELEMENTS =
-            snakehead::stored_global<snakehead::tuple_of<snakehead::str>>(
-            snakehead::tuple_of<snakehead::str>{"textarea", "title"});
+    parser::snk_h_class_HTMLParserZd_CDATA_CONTENT_ELEMENTS =
+            py::stored_global<tuple_of<str>>(
+            tuple_of<str>{"script", "style", "xmp", "iframe", "noembed", "noframes"});
+    parser::snk_h_class_HTMLParserZd_RCDATA_CONTENT_ELEMENTS =
+            py::stored_global<tuple_of<str>>(tuple_of<str>{"textarea", "title"});
 }
 
 // The module's initialisation (../../stdlib/html/parser.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void HTMLParser::trace_fields(snakehead::Tracer& t) const
+void HTMLParser::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->convert_charrefs);
-    snakehead::trace(t, this->scripting);
-    snakehead::trace(t, this->rawdata);
-    snakehead::trace(t, this->lasttag);
-    snakehead::trace(t, this->interesting);
-    snakehead::trace(t, this->cdata_elem);
-    snakehead::trace(t, this->_support_cdata);
-    snakehead::trace(t, this->_escapable);
-    snakehead::trace(t, this->_starttag_text);
-    snakehead::trace(t, this->lineno);
-    snakehead::trace(t, this->offset);
+    py::trace(t, this->convert_charrefs);
+    py::trace(t, this->scripting);
+    py::trace(t, this->rawdata);
+    py::trace(t, this->lasttag);
+    py::trace(t, this->interesting);
+    py::trace(t, this->cdata_elem);
+    py::trace(t, this->_support_cdata);
+    py::trace(t, this->_escapable);
+    py::trace(t, this->_starttag_text);
+    py::trace(t, this->lineno);
+    py::trace(t, this->offset);
 }
 
-const snakehead::GcType HTMLParser::gc_type{sizeof(HTMLParser),
-        &snakehead::trace_object<HTMLParser>, nullptr, false, 0, &HTMLParser::descriptor};
-const snakehead::Descriptor HTMLParser::descriptor{"html.parser.HTMLParser", nullptr,
-        &HTMLParser::gc_type, "html.parser", snakehead::type_id("html.parser", "HTMLParser"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<HTMLParser>};
+const py::GcType HTMLParser::gc_type{sizeof(HTMLParser), &py::trace_object<HTMLParser>, nullptr,
+        false, 0, &HTMLParser::descriptor};
+const py::Descriptor HTMLParser::descriptor{"html.parser.HTMLParser", nullptr, &HTMLParser::gc_type,
+        "html.parser", py::type_id("html.parser", "HTMLParser"), py::Kind::Class, 0,
+        py::object_offset_of<HTMLParser>};
 
 }  // namespace snk::html::parser

@@ -15,9 +15,13 @@ export module lists;
 
 import snakehead;
 
-export namespace snk::lists {
+namespace snk::lists {
 
-inline constexpr const char* snk_file_ = "lists.py";
+namespace py = snakehead;
+
+}  // namespace snk::lists
+
+export namespace snk::lists {
 
 // L7: def main() -> None:
 void main();

@@ -18,20 +18,24 @@ import snakehead;
 
 namespace snk::property_setters {
 
+using py::ValueError;
+
+constexpr const char* snk_file_ = "property_setters.py";
+
 // L7: def __init__(self, celsius: float) -> None:
 SNK_SMALL void Thermostat::init_(double celsius)
 {
     SNK_DEF("__init__", 7, void);
 
-    _c = 0.0;
-    writes = 0;
+    this->_c = 0.0;
+    this->writes = 0;
     snk_h_set_celsius(celsius);  SNK_CHECK(10);
 }
 
 // L13: def celsius(self) -> float:
 double Thermostat::celsius()
 {
-    return _c;
+    return this->_c;
 }
 
 // L17: def celsius(self, value: float) -> None:
@@ -42,11 +46,11 @@ void Thermostat::snk_h_set_celsius(double value)
 
     if (value < -273.15) {
         // L20: raise ValueError("below absolute zero: " + str(value))
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("below absolute zero: ", value))), 20);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("below absolute zero: ", value))), 20);
     }
-    _c = value;
-    writes += 1;
+    this->_c = value;
+    this->writes += 1;
 }
 
 // L25: def fahrenheit(self) -> float:
@@ -72,7 +76,7 @@ SNK_SMALL double Limited::celsius()
 {
     SNK_DEF("celsius", 35, double);
 
-    return snakehead::min_of<double>(_c, 100.0);
+    return py::min_of<double>(this->_c, 100.0);
 }
 
 // L39: def celsius(self, value: float) -> None:
@@ -80,8 +84,8 @@ SNK_SMALL void Limited::snk_h_set_celsius(double value)
 {
     SNK_DEF("celsius", 39, void);
 
-    snakehead::print("set", value);
-    _c = value * 2.0;
+    py::print("set", value);
+    this->_c = value * 2.0;
 }
 
 // L44: def raw(self) -> float:
@@ -93,71 +97,70 @@ SNK_SMALL double Limited::raw()
 }
 
 // (the __init__ @dataclass generates)
-void Account::init_(snakehead::str owner, snakehead::Int cents)
+void Account::init_(str owner, Int cents)
 {
-    this->owner = snakehead::stored<snakehead::str>(this, owner);
-    this->cents = snakehead::stored<snakehead::Int>(this, cents);
+    this->owner = py::stored<str>(this, owner);
+    this->cents = py::stored<Int>(this, cents);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Account::repr_() const
+str Account::repr_() const
 {
-    return snakehead::format("Account(owner=", snakehead::repr(owner), ", cents=", cents, ")");
+    return py::format("Account(owner=", py::repr(owner), ", cents=", cents, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Account::str_()
+str Account::str_()
 {
     return repr_();
 }
 
 // L54: def tags(self) -> list[str]:
-SNK_SMALL snakehead::list<snakehead::str> Account::tags()
+SNK_SMALL list<str> Account::tags()
 {
-    SNK_DEF("tags", 54, snakehead::list<snakehead::str>);
-    SNK_ROOTS(this, (snakehead::list<snakehead::str>) tmp_1);
+    SNK_DEF("tags", 54, list<str>);  SNK_ROOTS(this, (list<str>) tmp_1);
 
     // L55: return self.owner.split(",")
-    snakehead::list<snakehead::str> tmp_1 = owner.split(",");  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
+    list<str> tmp_1 = this->owner.split(",");  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
     return tmp_1;
 }
 
 // L58: def tags(self, value: list[str]) -> None:
-SNK_SMALL void Account::snk_h_set_tags(snakehead::list<snakehead::str> value)
+SNK_SMALL void Account::snk_h_set_tags(list<str> value)
 {
     SNK_DEF("tags", 58, void);  SNK_ROOTS(this, value);
 
-    owner = snakehead::stored<snakehead::str>(this, snakehead::str(",").join(value));
+    this->owner = py::stored<str>(this, str(",").join(value));
             SNK_KEEP(value); SNK_DROP(value); SNK_GC();
 }
 
 // L62: def euros(self) -> int:
-SNK_SMALL snakehead::Int Account::euros()
+SNK_SMALL Int Account::euros()
 {
-    return snakehead::floordiv(cents, snakehead::Int(100));
+    return py::floordiv(this->cents, Int(100));
 }
 
 // L66: def euros(self, n: int) -> None:
-SNK_SMALL void Account::snk_h_set_euros(snakehead::Int n)
+SNK_SMALL void Account::snk_h_set_euros(Int n)
 {
-    cents = snakehead::stored<snakehead::Int>(this, n * 100);
+    this->cents = py::stored<Int>(this, n * 100);
 }
 
 // L70: def note(s: str, a: Account) -> Account:
-SNK_SMALL Account* note(snakehead::str s, Account* a)
+SNK_SMALL Account* note(str s, Account* a)
 {
     SNK_DEF("note", 70, Account*);
 
-    snakehead::print("eval", s);  SNK_CHECK(71);
+    py::print("eval", s);  SNK_CHECK(71);
     return a;
 }
 
 // L75: def five() -> int:
-SNK_SMALL snakehead::Int five()
+SNK_SMALL Int five()
 {
-    SNK_DEF("five", 75, snakehead::Int);
+    SNK_DEF("five", 75, Int);
 
-    snakehead::print("five");
+    py::print("five");
     return 5;
 }
 
@@ -165,14 +168,13 @@ SNK_SMALL snakehead::Int five()
 void main()
 {
     SNK_DEF("main", 80, void);
-    SNK_ROOTS((snakehead::stack<Thermostat>) thermostat_obj,
-            (snakehead::stack<Limited>) limited_obj, (Thermostat*) t, (snakehead::str) tmp_1,
-            (snakehead::list<Thermostat*>) both, (Thermostat*) b, (Limited*) lim, (Account*) a,
-            (snakehead::list<snakehead::str>) tags_1, (snakehead::shadow::ErasedWide) snk_held_1);
+    SNK_ROOTS((py::stack<Thermostat>) thermostat_obj, (py::stack<Limited>) limited_obj,
+            (Thermostat*) t, (str) tmp_1, (list<Thermostat*>) both, (Thermostat*) b, (Limited*) lim,
+            (Account*) a, (list<str>) tags_1, (py::shadow::ErasedWide) held);
 
-    snakehead::stack<Thermostat> thermostat_obj;  SNK_KEEP(thermostat_obj);
-    snakehead::stack<Limited> limited_obj;  SNK_KEEP(limited_obj);
-    Thermostat* t = snakehead::init(thermostat_obj.make(), 20.0);  SNK_KEEP(t); SNK_CHECK_GC(81);
+    py::stack<Thermostat> thermostat_obj;  SNK_KEEP(thermostat_obj);
+    py::stack<Limited> limited_obj;  SNK_KEEP(limited_obj);
+    Thermostat* t = py::init(thermostat_obj.make(), 20.0);  SNK_KEEP(t); SNK_CHECK_GC(81);
     t->snk_h_set_celsius(25.0);  SNK_CHECK(82);
     // L83: t.celsius += 5.0
     double celsius_1 = t->celsius();  SNK_CHECK(83);
@@ -180,102 +182,99 @@ void main()
     // L84: print(t.celsius, t.fahrenheit, t.writes)
     double celsius_2 = t->celsius();  SNK_CHECK(84);
     double fahrenheit_1 = t->fahrenheit();  SNK_CHECK(84);
-    snakehead::print(celsius_2, fahrenheit_1, t->writes);  SNK_CHECK_GC(84);
+    py::print(celsius_2, fahrenheit_1, t->writes);  SNK_CHECK_GC(84);
     t->snk_h_set_fahrenheit(212.0);  SNK_CHECK(85);
     // L86: print(t.celsius, t.writes)
     double celsius_3 = t->celsius();  SNK_CHECK(86);
-    snakehead::print(celsius_3, t->writes);  SNK_CHECK_GC(86);
+    py::print(celsius_3, t->writes);  SNK_CHECK_GC(86);
     SNK_TRY {
         t->snk_h_set_celsius(-300.0);  SNK_CHECK(88);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+    } SNK_EXCEPT(ValueError, e) {
         // L90: print("ValueError", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(90);
-        snakehead::print("ValueError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(90);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(90);
+        py::print("ValueError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(90);
     } SNK_END_TRY
     // L91: print(t.celsius)
     double celsius_4 = t->celsius();  SNK_DROP(t); SNK_CHECK(91);
-    snakehead::print(celsius_4);  SNK_GC();
+    py::print(celsius_4);  SNK_GC();
     // L92: both: list[Thermostat] = [Thermostat(1.0), Limited(30.0)]
-    Thermostat* thermostat_1 = snakehead::init(snakehead::make<Thermostat>(), 1.0);  SNK_CHECK(92);
-    Limited* limited_1 = snakehead::init(snakehead::make<Limited>(), 30.0);  SNK_CHECK(92);
-    snakehead::list<Thermostat*> both{thermostat_1, limited_1};  SNK_KEEP(both);
+    Thermostat* thermostat_1 = py::init(py::make<Thermostat>(), 1.0);  SNK_CHECK(92);
+    Limited* limited_1 = py::init(py::make<Limited>(), 30.0);  SNK_CHECK(92);
+    list<Thermostat*> both{thermostat_1, limited_1};  SNK_KEEP(both);
     for (Thermostat* b : both) {  SNK_KEEP(b); SNK_GC_POLL(93);
         b->snk_h_set_celsius(60.0);  SNK_CHECK(94);
         b->snk_h_set_fahrenheit(50.0);  SNK_CHECK(95);
         // L96: print(b.celsius, b._c)
         double celsius_5 = b->celsius();  SNK_CHECK(96);
-        snakehead::print(celsius_5, b->_c);
+        py::print(celsius_5, b->_c);
     }
             SNK_DROP(both);
-    Limited* lim = snakehead::init(limited_obj.make(), 80.0);  SNK_KEEP(lim); SNK_CHECK_GC(97);
+    Limited* lim = py::init(limited_obj.make(), 80.0);  SNK_KEEP(lim); SNK_CHECK_GC(97);
     // L98: print(lim.celsius, lim.raw)
     double celsius_6 = lim->celsius();  SNK_CHECK(98);
     double raw_1 = lim->raw();  SNK_DROP(lim); SNK_CHECK(98);
-    snakehead::print(celsius_6, raw_1);  SNK_GC();
-    Account* a = snakehead::init_rooted(snakehead::make<Account>(), "ann", 0);
-            SNK_KEEP(a); SNK_GC();
+    py::print(celsius_6, raw_1);  SNK_GC();
+    Account* a = py::init_rooted(py::make<Account>(), "ann", 0);  SNK_KEEP(a); SNK_GC();
     // L100: a.euros = five()
-    snakehead::Int five_1 = ::snk::property_setters::five();  SNK_CHECK(100);
+    Int five_1 = property_setters::five();  SNK_CHECK(100);
     a->snk_h_set_euros(five_1);
     a->snk_h_set_euros(a->euros() + 2);
     // L102: print(a, a.euros)
-    snakehead::Int snk_h_print_arg1_102_4 = a->euros();
-    snakehead::str snk_h_print_text0_102_4 = a->str_();  SNK_CHECK(102);
-    snakehead::print(snk_h_print_text0_102_4, snk_h_print_arg1_102_4);  SNK_CHECK_GC(102);
-    snakehead::Int snk_h_value103_30 = ::snk::property_setters::five();  SNK_CHECK(103);
+    Int print_arg1 = a->euros();
+    str print_text0 = a->str_();  SNK_CHECK(102);
+    py::print(print_text0, print_arg1);  SNK_CHECK_GC(102);
+    Int value103_30 = property_setters::five();  SNK_CHECK(103);
     // L103: note("target", a).euros = five()
-    Account* note_1 = ::snk::property_setters::note("target", a);  SNK_CHECK(103);
-    note_1->snk_h_set_euros(snk_h_value103_30);
-    Account* snk_h_object104_4 = ::snk::property_setters::note("aug", a);  SNK_CHECK(104);
+    Account* note_1 = property_setters::note("target", a);  SNK_CHECK(103);
+    note_1->snk_h_set_euros(value103_30);
+    Account* object104_4 = property_setters::note("aug", a);  SNK_CHECK(104);
     // L104: note("aug", a).euros -= five()
-    snakehead::Int euros_1 = snk_h_object104_4->euros();
-    snakehead::Int five_2 = ::snk::property_setters::five();  SNK_CHECK(104);
-    snk_h_object104_4->snk_h_set_euros(euros_1 - five_2);
+    Int euros_1 = object104_4->euros();
+    Int five_2 = property_setters::five();  SNK_CHECK(104);
+    object104_4->snk_h_set_euros(euros_1 - five_2);
     // L105: a.tags = a.tags + ["bob"]
-    snakehead::list<snakehead::str> tags_1 = a->tags();  SNK_KEEP(tags_1); SNK_CHECK(105);
-    a->snk_h_set_tags(tags_1 + snakehead::list<snakehead::str>{"bob"});
-            SNK_DROP(tags_1); SNK_CHECK_GC(105);
+    list<str> tags_1 = a->tags();  SNK_KEEP(tags_1); SNK_CHECK(105);
+    a->snk_h_set_tags(tags_1 + list<str>{"bob"});  SNK_DROP(tags_1); SNK_CHECK_GC(105);
     // L106: print(a, a.tags)
-    snakehead::list<snakehead::str> snk_h_print_arg1_106_4 = a->tags();  SNK_CHECK(106);
-    snakehead::str snk_h_print_text0_106_4 = a->str_();  SNK_CHECK(106);
-    snakehead::print(snk_h_print_text0_106_4, snk_h_print_arg1_106_4);  SNK_CHECK_GC(106);
+    list<str> print_arg1_2 = a->tags();  SNK_CHECK(106);
+    str print_text0_2 = a->str_();  SNK_CHECK(106);
+    py::print(print_text0_2, print_arg1_2);  SNK_CHECK_GC(106);
     a->snk_h_set_euros(9);
-    snakehead::print(a->cents, a->euros(), true);  SNK_CHECK_GC(108);
-    auto snk_held_1 = std::pair<snakehead::Int, snakehead::str>{3, "carl"};  SNK_KEEP(snk_held_1);
-    auto& [snk_h_unpacked109_4_0, snk_h_unpacked109_13_1] = snk_held_1;
-    a->snk_h_set_euros(snk_h_unpacked109_4_0);
-    a->owner = snakehead::stored<snakehead::str>(a, snk_h_unpacked109_13_1);
+    py::print(a->cents, a->euros(), true);  SNK_CHECK_GC(108);
+    auto held = std::pair<Int, str>{3, "carl"};  SNK_KEEP(held);
+    auto& [unpacked109, unpacked109_2] = held;
+    a->snk_h_set_euros(unpacked109);
+    a->owner = py::stored<str>(a, unpacked109_2);
     // L110: print(a)
-    snakehead::str _str_1 = a->str_();  SNK_DROP(a); SNK_CHECK(110);
-    snakehead::print(_str_1);  SNK_CHECK_GC(110);
+    str _str_1 = a->str_();  SNK_DROP(a); SNK_CHECK(110);
+    py::print(_str_1);  SNK_CHECK_GC(110);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Thermostat::trace_fields(snakehead::Tracer& t) const
+void Thermostat::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_c);
-    snakehead::trace(t, this->writes);
+    py::trace(t, this->_c);
+    py::trace(t, this->writes);
 }
 
 SNK_CLASS_TABLES(Thermostat, "Thermostat", "__main__");
 
-void Limited::trace_fields(snakehead::Tracer& t) const
+void Limited::trace_fields(py::Tracer& t) const
 {
     Thermostat::trace_fields(t);
 }
 
-const snakehead::GcType Limited::gc_type{sizeof(Limited), &snakehead::trace_object<Limited>,
+const py::GcType Limited::gc_type{sizeof(Limited), &py::trace_object<Limited>,
         Thermostat::gc_type.finalize, false, 0, &Limited::descriptor};
-const snakehead::Descriptor Limited::descriptor{"Limited", &Thermostat::descriptor,
-        &Limited::gc_type, "__main__", snakehead::type_id("__main__", "Limited"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Limited>, 1,
-        snakehead::ancestors<Thermostat>};
+const py::Descriptor Limited::descriptor{"Limited", &Thermostat::descriptor, &Limited::gc_type,
+        "__main__", py::type_id("__main__", "Limited"), py::Kind::Class, 0,
+        py::object_offset_of<Limited>, 1, py::ancestors<Thermostat>};
 
-void Account::trace_fields(snakehead::Tracer& t) const
+void Account::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->owner);
-    snakehead::trace(t, this->cents);
+    py::trace(t, this->owner);
+    py::trace(t, this->cents);
 }
 
 SNK_CLASS_TABLES(Account, "Account", "__main__");

@@ -5,4 +5,4 @@ def into(f: Any) -> Any: may raise ValueError, MemoryError, TypeError, Attribute
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError, MemoryError, Exception, BufferError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError, MemoryError, Exception, BufferError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError, MemoryError, Exception, BufferError, KeyboardInterrupt; may allocate
-cpp-interface 4444e22191262be734a423031d774a83
+cpp-interface 30b3a32e6c5cb57e9bd337bdc4e33e9a

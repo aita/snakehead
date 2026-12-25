@@ -12,9 +12,13 @@ export module control_bytes_in_source;
 
 import snakehead;
 
-export namespace snk::control_bytes_in_source {
+namespace snk::control_bytes_in_source {
 
-inline constexpr const char* snk_file_ = "control_bytes_in_source.py";
+namespace py = snakehead;
+
+}  // namespace snk::control_bytes_in_source
+
+export namespace snk::control_bytes_in_source {
 
 // L6: def main() -> None:
 void main();

@@ -14,63 +14,57 @@ import snakehead;
 
 namespace snk::dynamic_except_as_module {
 
+using py::Int, py::NameError, py::ValueError, py::str;
+
+constexpr const char* snk_file_ = "dynamic_except_as_module.py";
+
 // L5: def rd():
-SNK_SMALL snakehead::Any rd()
+SNK_SMALL Any rd()
 {
-    SNK_DEF_LEAF("rd", 5, snakehead::Any);
+    SNK_DEF_LEAF("rd", 5, Any);
 
     // L6: return s
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_except_as_module::snk_h_set_s,
-            snakehead::FaultKind::NameError, "name 's' is not defined"), 6);
-    return ::snk::dynamic_except_as_module::s;
+    SNK_REQUIRE(py::var_is_set(dynamic_except_as_module::snk_h_set_s, py::FaultKind::NameError,
+            "name 's' is not defined"), 6);
+    return dynamic_except_as_module::s;
 }
 
 // dynamic_except_as_module.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::str) tmp_1, (snakehead::Any) rd_1, (snakehead::str) tmp_2,
-            (snakehead::str) tmp_3);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) tmp_1, (Any) rd_1, (str) tmp_2, (str) tmp_3);
 
-    ::snk::dynamic_except_as_module::s = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-            SNK_GC();
-    ::snk::dynamic_except_as_module::snk_h_set_s = true;
-    ::snk::dynamic_except_as_module::s =
-            snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(5)));  SNK_GC();
-    ::snk::dynamic_except_as_module::snk_h_set_s = true;
+    dynamic_except_as_module::s = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_except_as_module::snk_h_set_s = true;
+    dynamic_except_as_module::s = py::stored_global<Any>(py::box(Int(5)));  SNK_GC();
+    dynamic_except_as_module::snk_h_set_s = true;
 
     SNK_TRY {
         // L10: raise ValueError("v")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("v"))), 10);
-    } SNK_EXCEPT(snakehead::ValueError, snk_h_v_s_11_0) {
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("v"))), 10);
+    } SNK_EXCEPT(ValueError, s) {
         SNK_TRY {
-            ::snk::dynamic_except_as_module::s =
-                    snakehead::stored_global<snakehead::Any>(snakehead::box(snk_h_v_s_11_0));
-                    SNK_GC();
-            ::snk::dynamic_except_as_module::snk_h_set_s = true;
+            dynamic_except_as_module::s = py::stored_global<Any>(py::box(s));  SNK_GC();
+            dynamic_except_as_module::snk_h_set_s = true;
             // L12: print(repr(s), repr(rd()))
-            snakehead::str tmp_1 = snakehead::exception_repr(snk_h_v_s_11_0);
-                    SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-            snakehead::Any rd_1 = ::snk::dynamic_except_as_module::rd();
-                    SNK_KEEP(rd_1); SNK_CHECK(12);
-            snakehead::str tmp_2 = snakehead::dyn::as_str(
-                    snakehead::dyn::run(snakehead::dyn::Op(30), "", {rd_1}));
+            str tmp_1 = py::exception_repr(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
+            Any rd_1 = dynamic_except_as_module::rd();  SNK_KEEP(rd_1); SNK_CHECK(12);
+            str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {rd_1}));
                     SNK_KEEP(tmp_2); SNK_DROP(rd_1); SNK_CHECK_GC(12);
-            snakehead::print(tmp_1, tmp_2);
+            py::print(tmp_1, tmp_2);
                     SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(12);
         } SNK_FINALLY {
-            ::snk::dynamic_except_as_module::snk_h_set_s = false;
+            dynamic_except_as_module::snk_h_set_s = false;
         } SNK_END_TRY
     } SNK_END_TRY
     SNK_TRY {
         // L14: print(rd())
-        snakehead::Any rd_2 = ::snk::dynamic_except_as_module::rd();  SNK_CHECK(14);
-        snakehead::print(rd_2);  SNK_CHECK_GC(14);
-    } SNK_EXCEPT(snakehead::NameError, x) {
+        Any rd_2 = dynamic_except_as_module::rd();  SNK_CHECK(14);
+        py::print(rd_2);  SNK_CHECK_GC(14);
+    } SNK_EXCEPT(NameError, x) {
         // L16: print(x)
-        snakehead::str tmp_3 = snakehead::exception_str(x);  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
-        snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(16);
+        str tmp_3 = py::exception_str(x);  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
+        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(16);
     } SNK_END_TRY
 }
 
@@ -78,19 +72,19 @@ void snk_h_top()
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -99,7 +93,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dynamic_except_as_module::snk_h_init();  SNK_CHECK(0);
+    dynamic_except_as_module::snk_h_init();  SNK_CHECK(0);
 }
 
 }  // namespace snk::dynamic_except_as_module

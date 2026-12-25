@@ -4,4 +4,4 @@ imports snakehead_sys ntpath posixpath snakehead_files snakehead_osbase
 def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may allocate; escapes a
 def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 04016b6261124a60c2675adcd75ca1bc
+cpp-interface 3fdf57b109f6539f86d4dab955f900ea

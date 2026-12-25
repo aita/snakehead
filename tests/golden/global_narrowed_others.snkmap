@@ -1,45 +1,45 @@
 snakehead-sourcemap 1
 file global_narrowed_others.cppm global_narrowed_others.py
-25 7 class E(Exception):
-44 11 def count() -> Iterator[int]:
+30 7 class E(Exception):
+47 11 def count() -> Iterator[int]:
 file global_narrowed_others.impl.cpp global_narrowed_others.py
-36 12 yield 1
-46 13 yield 2
-c 26 58 11 count
-85 23 def clear() -> None:
-87 25 it = None
-89 26 ex = None
-90 27 ty = None
-92 28 xs = None
-95 29 s = None
+41 12 yield 1
+51 13 yield 2
+c 31 63 11 count
+90 23 def clear() -> None:
+92 25 it = None
+93 26 ex = None
+94 27 ty = None
+95 28 xs = None
+97 29 s = None
 101 32 def go(k: int) -> str:
 105 34 it = count()
-116 35 ex = E("m")
-119 36 ty = E
-121 37 xs = [1]
-125 38 s = "s"
-128 39 if (
-135 46 print(next(it), ex, ty.__name__, xs[0], s.upper())
-170 47 clear()
-171 48 if k == 0:
-173 49 return str(next(it))
-182 50 if k == 2:
-186 51 return type(ty()).__name__
-205 52 if k == 3:
-207 53 return str(xs[0])
-217 54 return s.upper()
-221 55 return ""
-f 102 222 32 go
-225 16 it: Iterator[int] | None = None
-231 17 ex: Exception | None = None
-232 18 ty: type[E] | None = None
-234 19 xs: list[int] | None = None
-237 20 s: str | None = None
-242 58 for i in [0, 2, 3, 4]:
-250 59 try:
-252 60 print(go(i))
-l 251 255
-258 62 print(i, "raised")
-l 257 260
-f 226 263 1 <module>
-267 16 it: Iterator[int] | None = None
+111 35 ex = E("m")
+113 36 ty = E
+114 37 xs = [1]
+116 38 s = "s"
+117 39 if (
+122 46 print(next(it), ex, ty.__name__, xs[0], s.upper())
+149 47 clear()
+150 48 if k == 0:
+152 49 return str(next(it))
+159 50 if k == 2:
+163 51 return type(ty()).__name__
+181 52 if k == 3:
+183 53 return str(xs[0])
+192 54 return s.upper()
+196 55 return ""
+f 102 197 32 go
+200 16 it: Iterator[int] | None = None
+205 17 ex: Exception | None = None
+206 18 ty: type[E] | None = None
+207 19 xs: list[int] | None = None
+209 20 s: str | None = None
+212 58 for i in [0, 2, 3, 4]:
+220 59 try:
+222 60 print(go(i))
+l 221 225
+227 62 print(i, "raised")
+l 226 229
+f 201 232 1 <module>
+236 16 it: Iterator[int] | None = None

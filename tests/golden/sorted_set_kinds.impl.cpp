@@ -16,36 +16,32 @@ import snakehead;
 
 namespace snk::sorted_set_kinds {
 
+using py::Int, py::set, py::str, py::tuple_of;
+
+constexpr const char* snk_file_ = "sorted_set_kinds.py";
+
 // L7: def main() -> None:
 void main()
 {
     SNK_DEF("main", 7, void);
 
-    snakehead::set<snakehead::str> a = snakehead::set<snakehead::str>{"y", "x"};
-            SNK_ROOTS(a,
-                    (
-                    snakehead::set<std::pair<snakehead::Int, std::pair<snakehead::str, double>>>) b,
-                    (snakehead::set<std::uint8_t>) c, (snakehead::set<bool>) d,
-                    (snakehead::set<snakehead::tuple_of<snakehead::Int>>) e);
-    snakehead::set<std::pair<snakehead::Int, std::pair<snakehead::str, double>>> b =
-            snakehead::set_constant<std::pair<snakehead::Int, std::pair<snakehead::str, double>>>(
-            {std::pair<snakehead::Int, std::pair<snakehead::str, double>>{2,
-            std::pair<snakehead::str, double>{"a", 1.0}},
-            std::pair<snakehead::Int, std::pair<snakehead::str, double>>{1,
-            std::pair<snakehead::str, double>{"b", 2.0}},
-            std::pair<snakehead::Int, std::pair<snakehead::str, double>>{1,
-            std::pair<snakehead::str, double>{"a", 0.5}}});  SNK_KEEP(b); SNK_CHECK_GC(9);
-    snakehead::set<std::uint8_t> c =
-            snakehead::set<std::uint8_t>{static_cast<std::uint8_t>(4),
+    set<str> a = set<str>{"y", "x"};
+            SNK_ROOTS(a, (set<std::pair<Int, std::pair<str, double>>>) b, (set<std::uint8_t>) c,
+                    (set<bool>) d, (set<tuple_of<Int>>) e);
+    set<std::pair<Int, std::pair<str, double>>> b =
+            py::set_constant<std::pair<Int, std::pair<str, double>>>(
+            {std::pair<Int, std::pair<str, double>>{2, std::pair<str, double>{"a", 1.0}},
+            std::pair<Int, std::pair<str, double>>{1, std::pair<str, double>{"b", 2.0}},
+            std::pair<Int, std::pair<str, double>>{1, std::pair<str, double>{"a", 0.5}}});
+            SNK_KEEP(b); SNK_CHECK_GC(9);
+    set<std::uint8_t> c = set<std::uint8_t>{static_cast<std::uint8_t>(4),
             static_cast<std::uint8_t>(2)};  SNK_KEEP(c);
-    snakehead::set<bool> d = snakehead::set<bool>{true, false};  SNK_KEEP(d);
-    snakehead::set<snakehead::tuple_of<snakehead::Int>> e =
-            snakehead::set_constant<snakehead::tuple_of<snakehead::Int>>(
-            {snakehead::tuple_of<snakehead::Int>{3, 1}, snakehead::tuple_of<snakehead::Int>{3},
-            snakehead::tuple_of<snakehead::Int>{1, 5}});  SNK_KEEP(e); SNK_GC();
-    snakehead::print(a.sorted(), b.sorted(), c.sorted(), d.sorted());
+    set<bool> d = set<bool>{true, false};  SNK_KEEP(d);
+    set<tuple_of<Int>> e = py::set_constant<tuple_of<Int>>(
+            {tuple_of<Int>{3, 1}, tuple_of<Int>{3}, tuple_of<Int>{1, 5}});  SNK_KEEP(e); SNK_GC();
+    py::print(a.sorted(), b.sorted(), c.sorted(), d.sorted());
             SNK_DROP(a, b, c, d); SNK_CHECK_GC(13);
-    snakehead::print(e.sorted());  SNK_DROP(e); SNK_CHECK_GC(14);
+    py::print(e.sorted());  SNK_DROP(e); SNK_CHECK_GC(14);
 }
 
 // sorted_set_kinds.py's top, which the initialisation runs.
@@ -53,21 +49,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::sorted_set_kinds::main();  SNK_CHECK_GC(17);
+    sorted_set_kinds::main();  SNK_CHECK_GC(17);
 }
 
 // The module's initialisation (sorted_set_kinds.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -76,7 +72,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::sorted_set_kinds::snk_h_init();  SNK_CHECK(17);
+    sorted_set_kinds::snk_h_init();  SNK_CHECK(17);
 }
 
 }  // namespace snk::sorted_set_kinds

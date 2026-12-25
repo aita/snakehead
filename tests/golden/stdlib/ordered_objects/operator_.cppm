@@ -28,6 +28,12 @@ export module operator_;
 
 import snakehead;
 
+namespace snk::operator_ {
+
+namespace py = snakehead;
+
+}  // namespace snk::operator_
+
 export namespace snk::operator_ {
 
 // L26: def lt[T: Ordered](a: T, b: T, /) -> bool:
@@ -37,7 +43,7 @@ template <class T> bool lt(T a, T b)
     SNK_LIB_FRAME(bool);
 
     // L28: return a < b
-    bool order_1 = snakehead::param_lt<T>(a, b);  SNK_CHECK(28);
+    bool order_1 = py::param_lt<T>(a, b);  SNK_CHECK(28);
     return order_1;
 }
 
@@ -48,7 +54,7 @@ template <class T> bool ge(T a, T b)
     SNK_LIB_FRAME(bool);
 
     // L48: return a >= b
-    bool order_1 = snakehead::param_ge<T>(a, b);  SNK_CHECK(48);
+    bool order_1 = py::param_ge<T>(a, b);  SNK_CHECK(48);
     return order_1;
 }
 

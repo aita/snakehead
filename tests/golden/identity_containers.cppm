@@ -17,47 +17,48 @@ export module identity_containers;
 
 import snakehead;
 
-export namespace snk::identity_containers {
+namespace snk::identity_containers {
 
-inline constexpr const char* snk_file_ = "identity_containers.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
+
+}  // namespace snk::identity_containers
+
+export namespace snk::identity_containers {
 
 // L8: @dataclass
 // L9: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> items{};
-    std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> names{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> items{};
+    Optional<dict<str, Int>> names{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::list<snakehead::Int> items,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> names =
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});
+    void init_(list<Int> items, Optional<dict<str, Int>> names =
+            Optional<dict<str, Int>>{py::nothing});
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::Int> EMPTY = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> EMPTY = list<Int>::of_object(nullptr);
 
 // L14: def grown(xs: list[int], n: int) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> grown(snakehead::list<snakehead::Int> xs,
-        snakehead::Int n);
+SNK_SMALL list<Int> grown(list<Int> xs, Int n);
 
 // L18: def pick(xs: list[int] | None, ys: list[int]) -> bool:
-SNK_SMALL bool pick(std::variant<snakehead::list<snakehead::Int>, std::monostate> xs,
-        snakehead::list<snakehead::Int> ys);
+SNK_SMALL bool pick(Optional<list<Int>> xs, list<Int> ys);
 
 // L22: def named(box: Box, d: dict[str, int]) -> bool:
-SNK_SMALL bool named(Box* box, snakehead::dict<snakehead::str, snakehead::Int> d);
+SNK_SMALL bool named(Box* box, dict<str, Int> d);
 
 // L27: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, EMPTY);
+    py::trace(tracer, EMPTY);
 }
 
 // identity_containers.py's top, which the initialisation runs.

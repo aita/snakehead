@@ -29,6 +29,13 @@ export module textwrap;
 
 import snakehead;
 
+namespace snk::textwrap {
+
+namespace py = snakehead;
+using py::fn, py::str;
+
+}  // namespace snk::textwrap
+
 export namespace snk::textwrap {
 
 // L335: def dedent(text: str) -> str:
@@ -43,7 +50,7 @@ export namespace snk::textwrap {
 // considered to have no common leading whitespace.
 //
 // Entirely blank lines are normalized to a newline character.
-snakehead::str dedent(snakehead::str text);
+str dedent(str text);
 
 // L364: def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
 // Adds 'prefix' to the beginning of selected lines in 'text'.
@@ -52,7 +59,6 @@ snakehead::str dedent(snakehead::str text);
 // where 'predicate(line)' is True. If 'predicate' is not provided,
 // it will default to adding 'prefix' to all non-empty lines that do not
 // consist solely of whitespace characters.
-snakehead::str indent(snakehead::str text, snakehead::str prefix,
-        snakehead::fn<bool(snakehead::str)> predicate = nullptr);
+str indent(str text, str prefix, fn<bool(str)> predicate = nullptr);
 
 }  // namespace snk::textwrap

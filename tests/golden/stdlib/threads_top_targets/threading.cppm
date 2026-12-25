@@ -38,6 +38,9 @@ import snakehead;
 
 namespace snk::threading {
 
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Object;
+
 void _check_timeout(bool blocking, double timeout);
 
 }  // namespace snk::threading
@@ -47,10 +50,10 @@ export namespace snk::threading {
 // L92: class Lock:
 // A lock object is a synchronization primitive.  To create a lock,
 // call threading.Lock().
-struct Lock : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int _state{};
+struct Lock : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int _state{};
 
     // L97: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -76,19 +79,19 @@ struct Lock : snakehead::Object {
 
     // L122: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object)
     //         -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline double TIMEOUT_MAX{};
 inline Lock* _counter_lock{};
-inline snakehead::Int _counter{};
+inline Int _counter{};
 
 // L34: def get_ident() -> int:
 // Return a non-zero integer that uniquely identifies the current thread
 // amongst other threads that exist simultaneously.
-SNK_SMALL snakehead::Int get_ident();
+SNK_SMALL Int get_ident();
 
 }  // namespace snk::threading
 
@@ -117,10 +120,10 @@ void _check_timeout(bool blocking, double timeout);
 export namespace snk::threading {
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, _counter_lock);
-    snakehead::trace(snk_h_tracer, _counter);
+    py::trace(tracer, _counter_lock);
+    py::trace(tracer, _counter);
 }
 
 // ../../stdlib/threading.py's top, which the initialisation runs.

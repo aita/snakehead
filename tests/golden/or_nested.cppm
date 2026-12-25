@@ -11,12 +11,17 @@ export module or_nested;
 
 import snakehead;
 
+namespace snk::or_nested {
+
+namespace py = snakehead;
+using py::str;
+
+}  // namespace snk::or_nested
+
 export namespace snk::or_nested {
 
-inline constexpr const char* snk_file_ = "or_nested.py";
-
 // L2: def pick(s: str) -> str:
-SNK_SMALL snakehead::str pick(snakehead::str s);
+SNK_SMALL str pick(str s);
 
 // L6: def main() -> None:
 void main();

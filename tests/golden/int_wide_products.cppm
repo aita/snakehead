@@ -18,14 +18,19 @@ export module int_wide_products;
 
 import snakehead;
 
-export namespace snk::int_wide_products {
+namespace snk::int_wide_products {
 
-inline constexpr const char* snk_file_ = "int_wide_products.py";
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::int_wide_products
+
+export namespace snk::int_wide_products {
 
 constexpr std::int64_t GOLDEN = std::int64_t{2654435761};
 
 // L12: def mix(seed: int) -> int:
-SNK_SMALL snakehead::Int mix(snakehead::Int seed);
+SNK_SMALL Int mix(Int seed);
 
 // L16: def main() -> None:
 void main();

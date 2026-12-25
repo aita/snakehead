@@ -15,116 +15,118 @@ export module callable_objects;
 
 import snakehead;
 
+namespace snk::callable_objects {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::fn, py::str;
+
+}  // namespace snk::callable_objects
+
 export namespace snk::callable_objects {
 
-inline constexpr const char* snk_file_ = "callable_objects.py";
-
 // L5: class Add:
-struct Add : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Add : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L9: def __call__(self, x: int, y: int = 0) -> int:
-    SNK_SMALL snakehead::Int snk_u_ZuZucall_Zu(snakehead::Int x, snakehead::Int y = 0);
+    SNK_SMALL Int snk_u_ZuZucall_Zu(Int x, Int y = 0);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: class Shout:
-struct Shout : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Shout : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L15: def __call__(self, s: str) -> str:
-    virtual snakehead::str snk_u_ZuZucall_Zu(snakehead::str s);
+    virtual str snk_u_ZuZucall_Zu(str s);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L19: class Whisper(Shout):
 struct Whisper : Shout {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L20: def __call__(self, s: str) -> str:
-    SNK_SMALL snakehead::str snk_u_ZuZucall_Zu(snakehead::str s) override;
+    SNK_SMALL str snk_u_ZuZucall_Zu(str s) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L24: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Add> a{};
-    snakehead::fn<snakehead::str(snakehead::str)> f{};
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Add> a{};
+    fn<str(str)> f{};
 
     // L25: def __init__(self, a: Add, f: Callable[[str], str]) -> None:
-    SNK_SMALL void init_(Add* a, snakehead::fn<snakehead::str(snakehead::str)> f);
+    SNK_SMALL void init_(Add* a, fn<str(str)> f);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Add* a{};
 
 // L30: def apply(f: Callable[[int], int]) -> int:
-SNK_SMALL snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f);
+SNK_SMALL Int apply(fn<Int(Int)> f);
 
 // L34: def make(n: int) -> Add:
-SNK_SMALL Add* make(snakehead::Int n);
+SNK_SMALL Add* make(Int n);
 
 // L39: def either(g: Add | Callable[[int], int]) -> int:
-SNK_SMALL snakehead::Int either(
-        std::variant<Add*, snakehead::fn<snakehead::Int(snakehead::Int)>> g);
+SNK_SMALL Int either(std::variant<Add*, fn<Int(Int)>> g);
 
 // L54: .a
 struct lambda_closure_2 {
     Add* snk_u_ZuZusnakehead_self;
-    snakehead::Int operator()(snakehead::Int snk_u_ZuZusnakehead_a0);
+    Int operator()(Int snk_u_ZuZusnakehead_a0);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L54: h.a
 struct lambda_closure_3 {
-    snakehead::fn<snakehead::Int(snakehead::Int)> operator()(Add* snk_u_ZuZusnakehead_self);
+    fn<Int(Int)> operator()(Add* snk_u_ZuZusnakehead_self);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L55: lambda x:
 struct lambda_closure_4 {
-    bool operator()(snakehead::Int x);
+    bool operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L59: lambda x:
 struct lambda_closure_5 {
-    snakehead::Int operator()(snakehead::Int x);
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L60: ake(7) print(g(1, 2), g(1, 2)) main()
 struct lambda_closure_6 {
     Add* snk_u_ZuZusnakehead_self;
-    snakehead::Int operator()(snakehead::Int snk_u_ZuZusnakehead_a0,
-            snakehead::Int snk_u_ZuZusnakehead_a1);
+    Int operator()(Int snk_u_ZuZusnakehead_a0, Int snk_u_ZuZusnakehead_a1);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L60: make(7) print(g(1, 2), g(1, 2)) main()
 struct lambda_closure_7 {
-    snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> operator()(
-            Add* snk_u_ZuZusnakehead_self);
+    fn<Int(Int, Int)> operator()(Add* snk_u_ZuZusnakehead_self);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L48: def main() -> None:
@@ -133,22 +135,22 @@ void main();
 // L44: 
 struct lambda_closure_0 {
     Add* snk_u_ZuZusnakehead_self;
-    snakehead::Int operator()(snakehead::Int snk_u_ZuZusnakehead_a0);
+    Int operator()(Int snk_u_ZuZusnakehead_a0);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L44: a
 struct lambda_closure_1 {
-    snakehead::fn<snakehead::Int(snakehead::Int)> operator()(Add* snk_u_ZuZusnakehead_self);
+    fn<Int(Int)> operator()(Add* snk_u_ZuZusnakehead_self);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, a);
+    py::trace(tracer, a);
 }
 
 // callable_objects.py's top, which the initialisation runs.

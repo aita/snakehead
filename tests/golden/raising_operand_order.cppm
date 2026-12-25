@@ -15,34 +15,37 @@ export module raising_operand_order;
 
 import snakehead;
 
+namespace snk::raising_operand_order {
+
+namespace py = snakehead;
+using py::Int, py::bytes, py::dict, py::list, py::str;
+
+}  // namespace snk::raising_operand_order
+
 export namespace snk::raising_operand_order {
 
-inline constexpr const char* snk_file_ = "raising_operand_order.py";
-
-inline snakehead::list<snakehead::str> LOG = snakehead::list<snakehead::str>::of_object(nullptr);
+inline list<str> LOG = list<str>::of_object(nullptr);
 
 // L6: def tick(s: str) -> int:
-SNK_SMALL snakehead::Int tick(snakehead::str s);
+SNK_SMALL Int tick(str s);
 
 // L11: def show(a: float, b: float, c: float) -> str:
-SNK_SMALL snakehead::str show(double a, double b, double c);
+SNK_SMALL str show(double a, double b, double c);
 
 // L15: def strs(a: str, b: str) -> str:
-SNK_SMALL snakehead::str strs(snakehead::str a, snakehead::str b);
+SNK_SMALL str strs(str a, str b);
 
 // L19: def attempt(k: int, n: int, z: int, xs: list[int], s: str, d: dict[str, int], b: bytes) ->
 //         str:
-snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
-        snakehead::list<snakehead::Int> xs, snakehead::str s,
-        snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::bytes b);
+str attempt(Int k, Int n, Int z, list<Int> xs, str s, dict<str, Int> d, bytes b);
 
 // L63: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, LOG);
+    py::trace(tracer, LOG);
 }
 
 // raising_operand_order.py's top, which the initialisation runs.

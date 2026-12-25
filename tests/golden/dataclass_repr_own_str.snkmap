@@ -1,22 +1,22 @@
 snakehead-sourcemap 1
 file dataclass_repr_own_str.cppm dataclass_repr_own_str.py
-21 7 class A:
-40 15 class B:
-59 23 class C:
+26 7 class A:
+45 15 class B:
+64 23 class C:
 file dataclass_repr_own_str.impl.cpp dataclass_repr_own_str.py
-g 24
-30 10 def __str__(self) -> str:
-32 11 return "A!"
-g 42
-48 18 def __str__(self) -> str:
-50 19 return "B!"
-g 60
-66 26 def __str__(self) -> str:
-68 27 return "C!"
-72 30 def main() -> None:
-82 31 print(repr(A(1)))
-84 32 print(f"{B(1)!r}")
+g 26
+32 10 def __str__(self) -> str:
+34 11 return "A!"
+g 44
+50 18 def __str__(self) -> str:
+52 19 return "B!"
+g 62
+68 26 def __str__(self) -> str:
+70 27 return "C!"
+74 30 def main() -> None:
+84 31 print(repr(A(1)))
+85 32 print(f"{B(1)!r}")
 86 33 print("%r" % C(1), C(2))
-f 73 89 30 main
-92 36 main()
-f 93 97 1 <module>
+f 75 88 30 main
+91 36 main()
+f 92 96 1 <module>

@@ -12,14 +12,21 @@ export module tomllib;
 
 import snakehead;
 
+namespace snk::tomllib {
+
+namespace py = snakehead;
+using py::Any;
+
+}  // namespace snk::tomllib
+
 export namespace snk::tomllib {
 
-inline snakehead::Any snk_u_ZuZuall_Zu{};
+inline Any snk_u_ZuZuall_Zu{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_u_ZuZuall_Zu);
+    py::trace(tracer, snk_u_ZuZuall_Zu);
 }
 
 // ../../stdlib/tomllib/__init__.py's top, which the initialisation runs.

@@ -17,18 +17,23 @@ export module dynamic_when_run;
 
 import snakehead;
 
+namespace snk::dynamic_when_run {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::fn;
+
+}  // namespace snk::dynamic_when_run
+
 export namespace snk::dynamic_when_run {
 
-inline constexpr const char* snk_file_ = "dynamic_when_run.py";
-
 // L9: def p(a, b):
-SNK_SMALL snakehead::Any p(snakehead::Int a, snakehead::Int b);
+SNK_SMALL Any p(Int a, Int b);
 
 // L13: def ip(x, e):
-SNK_SMALL snakehead::Any ip(snakehead::Any x, snakehead::Int e);
+SNK_SMALL Any ip(Any x, Int e);
 
 // L18: def code(f):
-snakehead::Any code(snakehead::fn<void()> f);
+Any code(fn<void()> f);
 
 // L25: def a():
 void a();

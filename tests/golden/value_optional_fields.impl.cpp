@@ -22,82 +22,86 @@ import snakehead;
 
 namespace snk::value_optional_fields {
 
+using py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "value_optional_fields.py";
+
 // (the __repr__ @dataclass generates)
-snakehead::str Reg::repr_() const
+str Reg::repr_() const
 {
-    return snakehead::format("Reg(num=", num, ")");
+    return py::format("Reg(num=", num, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Reg::eq_(const Reg& snk_h_other) const
+bool Reg::eq_(const Reg& other) const
 {
-    return num == snk_h_other.num;
+    return num == other.num;
 }
 
 // (the __init__ @dataclass generates)
-void Mem::init_(std::variant<Reg, std::monostate> base, snakehead::Int disp)
+void Mem::init_(Optional<Reg> base, Int disp)
 {
-    this->base = snakehead::stored<std::variant<Reg, std::monostate>>(this, base);
-    this->disp = snakehead::stored<snakehead::Int>(this, disp);
+    this->base = py::stored<Optional<Reg>>(this, base);
+    this->disp = py::stored<Int>(this, disp);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Mem::repr_() const
+str Mem::repr_() const
 {
-    const auto snk_h_text_base = ::snk::value_optional_fields::union_repr_(base);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("Mem(base=", snk_h_text_base, ", disp=", disp, ")");
+    const auto text_base = value_optional_fields::union_repr_(base);
+    if (py::raised())
+        return str();
+    return py::format("Mem(base=", text_base, ", disp=", disp, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Mem::eq_(const Mem* snk_h_other) const
+bool Mem::eq_(const Mem* other) const
 {
-    return this == snk_h_other || snakehead::py_eq(base, snk_h_other->base) &&
-            disp == snk_h_other->disp;
+    return this == other || py::py_eq(base, other->base) && disp == other->disp;
 }
 
 // L20: def with_base(self, base: Reg | None) -> "Mem":
-SNK_SMALL Mem* Mem::with_base(std::variant<Reg, std::monostate> base)
+SNK_SMALL Mem* Mem::with_base(Optional<Reg> base)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), this, base);
+    SNK_ROOTS_IN(py::ctx(), this, base);
 
-    return snakehead::init_rooted(snakehead::make<Mem>(), base, disp);
+    return py::init_rooted(py::make<Mem>(), base, this->disp);
 }
 
 // (the __init__ @dataclass generates)
-void Slot::init_(std::variant<Reg, std::monostate> reg)
+void Slot::init_(Optional<Reg> reg)
 {
-    this->reg = snakehead::stored<std::variant<Reg, std::monostate>>(this, reg);
+    this->reg = py::stored<Optional<Reg>>(this, reg);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Slot::repr_() const
+str Slot::repr_() const
 {
-    const auto snk_h_text_reg = ::snk::value_optional_fields::union_repr_(reg);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("Slot(reg=", snk_h_text_reg, ")");
+    const auto text_reg = value_optional_fields::union_repr_(reg);
+    if (py::raised())
+        return str();
+    return py::format("Slot(reg=", text_reg, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Slot::str_()
+str Slot::str_()
 {
     return repr_();
 }
 
 // L29: def describe(m: Mem) -> str:
-SNK_SMALL snakehead::str describe(Mem* m)
+SNK_SMALL str describe(Mem* m)
 {
-    SNK_DEF("describe", 29, snakehead::str);
+    SNK_DEF("describe", 29, str);
 
-    if (m->base.index() == 1) {
+    if (m->base == none) {
         return "no base";
     }
     // L32: return "base " + str(m.base.num)
-    SNK_REQUIRE(snakehead::holds_member<0>(m->base, "field 'base' of 'Mem'", "Reg", "Reg|NoneType"),
-            32);  SNK_ROOTS(m, (snakehead::str) value_1);
-    snakehead::str value_1 = snakehead::format("base ", (*std::get_if<0>(&m->base)).num);
+    SNK_REQUIRE(py::holds_member<0>(m->base, "field 'base' of 'Mem'", "Reg", "Reg|NoneType"), 32);
+            SNK_ROOTS(m, (str) value_1);
+    str value_1 = py::format("base ", (*m->base).num);
             SNK_KEEP(value_1); SNK_DROP(m); SNK_CHECK_GC(32);
     return value_1;
 }
@@ -106,71 +110,61 @@ SNK_SMALL snakehead::str describe(Mem* m)
 void main()
 {
     SNK_DEF("main", 35, void);
-    SNK_ROOTS((Mem*) m, (Mem*) n, (snakehead::str) describe_1, (snakehead::str) describe_2,
-            (snakehead::str) describe_3, (Slot*) s);
+    SNK_ROOTS((Mem*) m, (Mem*) n, (str) describe_1, (str) describe_2, (str) describe_3, (Slot*) s);
 
-    Mem* m = snakehead::init_rooted(snakehead::make<Mem>(),
-            std::variant<Reg, std::monostate>{std::in_place_index<0>, Reg{3}}, 8);
+    Mem* m = py::init_rooted(py::make<Mem>(), Optional<Reg>{py::some, Reg{3}}, 8);
             SNK_KEEP(m); SNK_GC();
-    snakehead::print(m->disp);  SNK_CHECK_GC(37);
-    Mem* n = snakehead::init_rooted(snakehead::make<Mem>(),
-            std::variant<Reg, std::monostate>{std::in_place_index<1>}, 4);  SNK_KEEP(n); SNK_GC();
-    snakehead::print(n->base.index() == 1, m->base.index() == 1, m->base.index() != 1);  SNK_GC();
-    snakehead::print(m);  SNK_KEEP(m); SNK_CHECK_GC(40);
-    snakehead::print(n);  SNK_KEEP(n); SNK_CHECK_GC(41);
+    py::print(m->disp);  SNK_CHECK_GC(37);
+    Mem* n = py::init_rooted(py::make<Mem>(), Optional<Reg>{py::nothing}, 4);
+            SNK_KEEP(n); SNK_GC();
+    py::print(n->base == none, m->base == none, m->base != none);  SNK_GC();
+    py::print(m);  SNK_KEEP(m); SNK_CHECK_GC(40);
+    py::print(n);  SNK_KEEP(n); SNK_CHECK_GC(41);
     // L42: print(describe(m), describe(n), describe(n.with_base(Reg(5))),
     //         describe(m.with_base(None)))
-    snakehead::str describe_1 = ::snk::value_optional_fields::describe(m);
-            SNK_KEEP(describe_1); SNK_CHECK(42);
-    snakehead::str describe_2 = ::snk::value_optional_fields::describe(n);
-            SNK_KEEP(describe_2); SNK_CHECK(42);
-    snakehead::str describe_3 = ::snk::value_optional_fields::describe(
-            n->with_base(std::variant<Reg, std::monostate>{std::in_place_index<0>, Reg{5}}));
+    str describe_1 = value_optional_fields::describe(m);  SNK_KEEP(describe_1); SNK_CHECK(42);
+    str describe_2 = value_optional_fields::describe(n);  SNK_KEEP(describe_2); SNK_CHECK(42);
+    str describe_3 = value_optional_fields::describe(n->with_base(Optional<Reg>{py::some, Reg{5}}));
             SNK_KEEP(describe_3); SNK_CHECK(42);
-    snakehead::str describe_4 = ::snk::value_optional_fields::describe(
-            m->with_base(std::variant<Reg, std::monostate>{std::in_place_index<1>}));
+    str describe_4 = value_optional_fields::describe(m->with_base(Optional<Reg>{py::nothing}));
             SNK_CHECK(42);
-    snakehead::print(describe_1, describe_2, describe_3, describe_4);
+    py::print(describe_1, describe_2, describe_3, describe_4);
             SNK_KEEP(describe_1, describe_2, describe_3);
             SNK_DROP(describe_1, describe_2, describe_3); SNK_CHECK_GC(42);
-    snakehead::print(
-            m->eq_(snakehead::init_rooted(snakehead::make<Mem>(),
-            std::variant<Reg, std::monostate>{std::in_place_index<0>, Reg{3}}, 8)), m->eq_(n));
-            SNK_KEEP(n); SNK_DROP(m, n); SNK_GC();
-    Slot* s = snakehead::init_rooted(snakehead::make<Slot>(),
-            std::variant<Reg, std::monostate>{std::in_place_index<1>});  SNK_KEEP(s); SNK_GC();
+    py::print(m->eq_(py::init_rooted(py::make<Mem>(), Optional<Reg>{py::some, Reg{3}}, 8)),
+            m->eq_(n));  SNK_KEEP(n); SNK_DROP(m, n); SNK_GC();
+    Slot* s = py::init_rooted(py::make<Slot>(), Optional<Reg>{py::nothing});  SNK_KEEP(s); SNK_GC();
     // L45: print(s, s.reg is None)
-    bool snk_h_print_arg1_45_4 = s->reg.index() == 1;
-    snakehead::str snk_h_print_text0_45_4 = s->str_();  SNK_CHECK(45);
-    snakehead::print(snk_h_print_text0_45_4, snk_h_print_arg1_45_4);  SNK_CHECK_GC(45);
-    s->reg = snakehead::stored<std::variant<Reg, std::monostate>>(s,
-            std::variant<Reg, std::monostate>{std::in_place_index<0>, Reg{7}});
+    bool print_arg1 = s->reg == none;
+    str print_text0 = s->str_();  SNK_CHECK(45);
+    py::print(print_text0, print_arg1);  SNK_CHECK_GC(45);
+    s->reg = py::stored<Optional<Reg>>(s, Optional<Reg>{py::some, Reg{7}});
     // L47: print(s)
-    snakehead::str _str_1 = s->str_();  SNK_DROP(s); SNK_CHECK(47);
-    snakehead::print(_str_1);  SNK_CHECK_GC(47);
+    str _str_1 = s->str_();  SNK_DROP(s); SNK_CHECK(47);
+    py::print(_str_1);  SNK_CHECK_GC(47);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Reg::trace_fields(snakehead::Tracer& t) const
+void Reg::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->num);
+    py::trace(t, this->num);
 }
 
-const snakehead::Descriptor Reg::descriptor{"Reg", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Reg"), snakehead::Kind::Value};
+const py::Descriptor Reg::descriptor{"Reg", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Reg"), py::Kind::Value};
 
-void Mem::trace_fields(snakehead::Tracer& t) const
+void Mem::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->base);
-    snakehead::trace(t, this->disp);
+    py::trace(t, this->base);
+    py::trace(t, this->disp);
 }
 
 SNK_CLASS_TABLES(Mem, "Mem", "__main__");
 
-void Slot::trace_fields(snakehead::Tracer& t) const
+void Slot::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->reg);
+    py::trace(t, this->reg);
 }
 
 SNK_CLASS_TABLES(Slot, "Slot", "__main__");

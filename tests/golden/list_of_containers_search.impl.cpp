@@ -17,117 +17,76 @@ import snakehead;
 
 namespace snk::list_of_containers_search {
 
+using py::Int, py::Optional, py::ValueError, py::bytearray, py::dict, py::list, py::set, py::str;
+
+constexpr const char* snk_file_ = "list_of_containers_search.py";
+
 // L4: def main() -> None:
 void main()
 {
     SNK_DEF("main", 4, void);
 
-    snakehead::list<snakehead::list<snakehead::Int>> a{snakehead::list<snakehead::Int>{1},
-            snakehead::list<snakehead::Int>{2, 3}, snakehead::list<snakehead::Int>{2, 3}};
-            SNK_ROOTS(a, (snakehead::Int) tmp_1,
-                    (snakehead::list<snakehead::dict<snakehead::Int, snakehead::Int>>) d,
-                    (snakehead::Int) tmp_2, (snakehead::list<snakehead::set<snakehead::Int>>) s,
-                    (snakehead::list<std::pair<snakehead::Int, snakehead::list<snakehead::Int>>>) t,
-                    (snakehead::Int) tmp_3, (snakehead::list<snakehead::list<double>>) f,
-                    (
-                    snakehead::list<std::variant<snakehead::list<snakehead::str>,
-                    std::monostate>>) o,
-                    (snakehead::list<snakehead::list<snakehead::list<snakehead::Int>>>) n,
-                    (snakehead::Int) tmp_4, (snakehead::list<snakehead::bytearray>) b,
-                    (snakehead::Int) tmp_5, (snakehead::str) tmp_6);
+    list<list<Int>> a{list<Int>{1}, list<Int>{2, 3}, list<Int>{2, 3}};
+            SNK_ROOTS(a, (Int) tmp_1, (list<dict<Int, Int>>) d, (Int) tmp_2, (list<set<Int>>) s,
+                    (list<std::pair<Int, list<Int>>>) t, (Int) tmp_3, (list<list<double>>) f,
+                    (list<Optional<list<str>>>) o, (list<list<list<Int>>>) n, (Int) tmp_4,
+                    (list<bytearray>) b, (Int) tmp_5, (str) tmp_6);
     // L6: print([2, 3] in a, [9] in a, [1] not in a, a.index([2, 3]), a.count([2, 3]))
-    bool snk_u = snakehead::py_contains(a, snakehead::list<snakehead::Int>{2, 3});
-            SNK_KEEP(a); SNK_GC();
-    bool snk_u_1 = snakehead::py_contains(a, snakehead::list<snakehead::Int>{9});
-            SNK_KEEP(a); SNK_GC();
-    bool snk_u_2 = !snakehead::py_contains(a, snakehead::list<snakehead::Int>{1});
-            SNK_KEEP(a); SNK_GC();
-    snakehead::Int tmp_1 = snakehead::py_index(a, snakehead::list<snakehead::Int>{2, 3});
-            SNK_KEEP(tmp_1, a); SNK_CHECK_GC(6);
-    snakehead::print(snk_u, snk_u_1, snk_u_2, tmp_1,
-            snakehead::py_count(a, snakehead::list<snakehead::Int>{2, 3}));
+    bool snk_u = py::py_contains(a, list<Int>{2, 3});  SNK_KEEP(a); SNK_GC();
+    bool snk_u_1 = py::py_contains(a, list<Int>{9});  SNK_KEEP(a); SNK_GC();
+    bool snk_u_2 = !py::py_contains(a, list<Int>{1});  SNK_KEEP(a); SNK_GC();
+    Int tmp_1 = py::py_index(a, list<Int>{2, 3});  SNK_KEEP(tmp_1, a); SNK_CHECK_GC(6);
+    py::print(snk_u, snk_u_1, snk_u_2, tmp_1, py::py_count(a, list<Int>{2, 3}));
             SNK_KEEP(a, tmp_1); SNK_CHECK_GC(6);
-    snakehead::py_remove(a, snakehead::list<snakehead::Int>{2, 3});  SNK_KEEP(a); SNK_CHECK_GC(7);
-    snakehead::print(a);  SNK_KEEP(a); SNK_CHECK_GC(8);
-    snakehead::list<snakehead::dict<snakehead::Int, snakehead::Int>> d{
-            snakehead::dict<snakehead::Int, snakehead::Int>{{1, 2}},
-            snakehead::dict<snakehead::Int, snakehead::Int>{{3, 4}}};  SNK_KEEP(d);
+    py::py_remove(a, list<Int>{2, 3});  SNK_KEEP(a); SNK_CHECK_GC(7);
+    py::print(a);  SNK_KEEP(a); SNK_CHECK_GC(8);
+    list<dict<Int, Int>> d{dict<Int, Int>{{1, 2}}, dict<Int, Int>{{3, 4}}};  SNK_KEEP(d);
     // L10: print({1: 2} in d, d.index({3: 4}), d.count({1: 3}))
-    bool snk_u_3 = snakehead::py_contains(d,
-            snakehead::dict<snakehead::Int, snakehead::Int>{{1, 2}});  SNK_KEEP(d); SNK_GC();
-    snakehead::Int tmp_2 = snakehead::py_index(d,
-            snakehead::dict<snakehead::Int, snakehead::Int>{{3, 4}});
-            SNK_KEEP(tmp_2, d); SNK_CHECK_GC(10);
-    snakehead::print(snk_u_3, tmp_2,
-            snakehead::py_count(d, snakehead::dict<snakehead::Int, snakehead::Int>{{1, 3}}));
+    bool snk_u_3 = py::py_contains(d, dict<Int, Int>{{1, 2}});  SNK_KEEP(d); SNK_GC();
+    Int tmp_2 = py::py_index(d, dict<Int, Int>{{3, 4}});  SNK_KEEP(tmp_2, d); SNK_CHECK_GC(10);
+    py::print(snk_u_3, tmp_2, py::py_count(d, dict<Int, Int>{{1, 3}}));
             SNK_KEEP(d, tmp_2); SNK_DROP(d); SNK_CHECK_GC(10);
-    snakehead::list<snakehead::set<snakehead::Int>> s{snakehead::set<snakehead::Int>{1},
-            snakehead::set<snakehead::Int>{2}};  SNK_KEEP(s);
-    snakehead::print(snakehead::py_contains(s, snakehead::set<snakehead::Int>{2}));
-            SNK_KEEP(s); SNK_DROP(s); SNK_GC();
-    snakehead::list<std::pair<snakehead::Int, snakehead::list<snakehead::Int>>> t{
-            std::pair<snakehead::Int, snakehead::list<snakehead::Int>>{1,
-            snakehead::list<snakehead::Int>{2}},
-            std::pair<snakehead::Int, snakehead::list<snakehead::Int>>{3,
-            snakehead::list<snakehead::Int>{4}}};  SNK_KEEP(t);
+    list<set<Int>> s{set<Int>{1}, set<Int>{2}};  SNK_KEEP(s);
+    py::print(py::py_contains(s, set<Int>{2}));  SNK_KEEP(s); SNK_DROP(s); SNK_GC();
+    list<std::pair<Int, list<Int>>> t{std::pair<Int, list<Int>>{1, list<Int>{2}},
+            std::pair<Int, list<Int>>{3, list<Int>{4}}};  SNK_KEEP(t);
     // L14: print((1, [2]) in t, t.index((3, [4])), t.count((1, [5])))
-    bool snk_u_4 = snakehead::py_contains(t,
-            std::pair<snakehead::Int, snakehead::list<snakehead::Int>>{1,
-            snakehead::list<snakehead::Int>{2}});  SNK_KEEP(t); SNK_GC();
-    snakehead::Int tmp_3 = snakehead::py_index(t,
-            std::pair<snakehead::Int, snakehead::list<snakehead::Int>>{3,
-            snakehead::list<snakehead::Int>{4}});  SNK_KEEP(tmp_3, t); SNK_CHECK_GC(14);
-    snakehead::print(snk_u_4, tmp_3,
-            snakehead::py_count(t, std::pair<snakehead::Int, snakehead::list<snakehead::Int>>{1,
-            snakehead::list<snakehead::Int>{5}}));
+    bool snk_u_4 = py::py_contains(t, std::pair<Int, list<Int>>{1, list<Int>{2}});
+            SNK_KEEP(t); SNK_GC();
+    Int tmp_3 = py::py_index(t, std::pair<Int, list<Int>>{3, list<Int>{4}});
+            SNK_KEEP(tmp_3, t); SNK_CHECK_GC(14);
+    py::print(snk_u_4, tmp_3, py::py_count(t, std::pair<Int, list<Int>>{1, list<Int>{5}}));
             SNK_KEEP(t, tmp_3); SNK_DROP(t); SNK_CHECK_GC(14);
-    snakehead::list<snakehead::list<double>> f{snakehead::list<double>{1.5},
-            snakehead::list<double>{2.0}};  SNK_KEEP(f);
-    snakehead::print(snakehead::py_contains(f, snakehead::list<double>{1.5}),
-            snakehead::py_contains(f, snakehead::list<double>{2.5}));
+    list<list<double>> f{list<double>{1.5}, list<double>{2.0}};  SNK_KEEP(f);
+    py::print(py::py_contains(f, list<double>{1.5}), py::py_contains(f, list<double>{2.5}));
             SNK_KEEP(f); SNK_DROP(f); SNK_GC();
-    snakehead::list<std::variant<snakehead::list<snakehead::str>, std::monostate>> o{
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<0>,
-            snakehead::list<snakehead::str>{"a"}},
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>}};
-            SNK_KEEP(o);
-    snakehead::print(snakehead::py_contains(o,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<0>,
-            snakehead::list<snakehead::str>{"a"}}),
-            snakehead::py_contains(o,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>}),
-            snakehead::py_contains(o,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<0>,
-            snakehead::list<snakehead::str>{"b"}}));  SNK_KEEP(o); SNK_DROP(o); SNK_GC();
-    snakehead::list<snakehead::list<snakehead::list<snakehead::Int>>> n{
-            snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1}},
-            snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{2}}};
+    list<Optional<list<str>>> o{Optional<list<str>>{py::some, list<str>{"a"}},
+            Optional<list<str>>{py::nothing}};  SNK_KEEP(o);
+    py::print(py::py_contains(o, Optional<list<str>>{py::some, list<str>{"a"}}),
+            py::py_contains(o, Optional<list<str>>{py::nothing}),
+            py::py_contains(o, Optional<list<str>>{py::some, list<str>{"b"}}));
+            SNK_KEEP(o); SNK_DROP(o); SNK_GC();
+    list<list<list<Int>>> n{list<list<Int>>{list<Int>{1}}, list<list<Int>>{list<Int>{2}}};
             SNK_KEEP(n);
     // L20: print([[1]] in n, n.index([[2]]))
-    bool snk_u_5 = snakehead::py_contains(n,
-            snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1}});
-            SNK_KEEP(n); SNK_GC();
-    snakehead::Int tmp_4 = snakehead::py_index(n,
-            snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{2}});
+    bool snk_u_5 = py::py_contains(n, list<list<Int>>{list<Int>{1}});  SNK_KEEP(n); SNK_GC();
+    Int tmp_4 = py::py_index(n, list<list<Int>>{list<Int>{2}});
             SNK_KEEP(tmp_4, n); SNK_DROP(n); SNK_CHECK_GC(20);
-    snakehead::print(snk_u_5, tmp_4);  SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
-    snakehead::list<snakehead::bytearray> b{
-            snakehead::bytearray::of_view(snakehead::bytes_literal<"a">()),
-            snakehead::bytearray::of_view(snakehead::bytes_literal<"b">())};  SNK_KEEP(b); SNK_GC();
+    py::print(snk_u_5, tmp_4);  SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
+    list<bytearray> b{bytearray::of_view(py::bytes_literal<"a">()),
+            bytearray::of_view(py::bytes_literal<"b">())};  SNK_KEEP(b); SNK_GC();
     // L22: print(bytearray(b"b") in b, b.index(bytearray(b"b")), b.count(bytearray(b"a")))
-    bool snk_u_6 = b.contains(snakehead::bytearray::of_view(snakehead::bytes_literal<"b">()));
-            SNK_GC();
-    snakehead::Int tmp_5 = b.index(snakehead::bytearray::of_view(snakehead::bytes_literal<"b">()));
+    bool snk_u_6 = b.contains(bytearray::of_view(py::bytes_literal<"b">()));  SNK_GC();
+    Int tmp_5 = b.index(bytearray::of_view(py::bytes_literal<"b">()));
             SNK_KEEP(tmp_5); SNK_CHECK_GC(22);
-    snakehead::print(snk_u_6, tmp_5,
-            b.count(snakehead::bytearray::of_view(snakehead::bytes_literal<"a">())));
+    py::print(snk_u_6, tmp_5, b.count(bytearray::of_view(py::bytes_literal<"a">())));
             SNK_KEEP(tmp_5); SNK_DROP(b); SNK_CHECK_GC(22);
     SNK_TRY {
-        snakehead::py_remove(a, snakehead::list<snakehead::Int>{7});  SNK_KEEP(a); SNK_CHECK_GC(24);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        py::py_remove(a, list<Int>{7});  SNK_KEEP(a); SNK_CHECK_GC(24);
+    } SNK_EXCEPT(ValueError, e) {
         // L26: print(e)
-        snakehead::str tmp_6 = snakehead::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(26);
-        snakehead::print(tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(26);
+        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(26);
+        py::print(tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(26);
     } SNK_END_TRY
 }
 
@@ -136,21 +95,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::list_of_containers_search::main();  SNK_CHECK_GC(29);
+    list_of_containers_search::main();  SNK_CHECK_GC(29);
 }
 
 // The module's initialisation (list_of_containers_search.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -159,7 +118,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::list_of_containers_search::snk_h_init();  SNK_CHECK(29);
+    list_of_containers_search::snk_h_init();  SNK_CHECK(29);
 }
 
 }  // namespace snk::list_of_containers_search

@@ -13,9 +13,13 @@ export module float_nan_conditions;
 
 import snakehead;
 
-export namespace snk::float_nan_conditions {
+namespace snk::float_nan_conditions {
 
-inline constexpr const char* snk_file_ = "float_nan_conditions.py";
+namespace py = snakehead;
+
+}  // namespace snk::float_nan_conditions
+
+export namespace snk::float_nan_conditions {
 
 // L7: def u0() -> None:
 void u0();

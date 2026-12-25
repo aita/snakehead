@@ -18,10 +18,14 @@ import snakehead;
 
 namespace snk::eq_raises_checked {
 
+using py::KeyError, py::ValueError, py::str;
+
+constexpr const char* snk_file_ = "eq_raises_checked.py";
+
 // L8: def __init__(self, v: int) -> None:
-SNK_SMALL void Strict::init_(snakehead::Int v)
+SNK_SMALL void Strict::init_(Int v)
 {
-    this->v = snakehead::stored<snakehead::Int>(this, v);
+    this->v = py::stored<Int>(this, v);
 }
 
 // L11: def __eq__(self, other: object) -> bool:
@@ -31,33 +35,31 @@ bool Strict::eq_(Strict* other)
 
     if (other->v < 0) {
         // L15: raise ValueError("negative")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("negative"))), 15);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative"))), 15);
     }
-    return v == other->v;
+    return this->v == other->v;
 }
 
 // L18: def __ne__(self, other: Any) -> bool:
-bool Strict::ne_(snakehead::Any other)
+bool Strict::ne_(Any other)
 {
     SNK_DEF("__ne__", 18, bool);
 
     // L19: if isinstance(other, Strict) and other.v == 0:
     //          raise KeyError("zero")
-    if (snakehead::any_is_object<Strict>(other)) {
-        Strict* tmp_1 = snakehead::unbox_object<Strict>(other, nullptr);  SNK_CHECK(19);
+    if (py::any_is_object<Strict>(other)) {
+        Strict* tmp_1 = py::unbox_object<Strict>(other, nullptr);  SNK_CHECK(19);
         if (tmp_1->v == 0) {
             // L20: raise KeyError("zero")
-            SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                    snakehead::box(snakehead::str("zero"))), 20);
+            SNK_RAISE(py::exception_with<KeyError>(py::box(str("zero"))), 20);
         }
     }
     // L21: return not isinstance(other, Strict) or self.v != other.v
-    bool or_1 = !snakehead::any_is_object<Strict>(other);
+    bool or_1 = !py::any_is_object<Strict>(other);
     if (!or_1) {
-        snakehead::Int tmp_2 = v;
-        Strict* tmp_3 = snakehead::unbox_object<Strict>(other, nullptr);  SNK_CHECK(21);
-        snakehead::Int tmp_4 = tmp_3->v;
+        Int tmp_2 = this->v;
+        Strict* tmp_3 = py::unbox_object<Strict>(other, nullptr);  SNK_CHECK(21);
+        Int tmp_4 = tmp_3->v;
         or_1 = tmp_2 != tmp_4;
     }
     return or_1;
@@ -77,61 +79,59 @@ SNK_SMALL bool check(Strict* a, Strict* b)
 void main()
 {
     SNK_DEF("main", 28, void);
-    SNK_ROOTS((snakehead::stack<Strict>) strict_obj, (snakehead::stack<Strict>) strict_obj_1,
-            (snakehead::stack<Strict>) strict_obj_2, (snakehead::stack<Strict>) strict_obj_3,
-            (snakehead::stack<Strict>) strict_obj_4, (snakehead::stack<Strict>) strict_obj_5,
-            (snakehead::stack<Strict>) strict_obj_6, (snakehead::stack<Strict>) strict_obj_7,
-            (Strict*) a, (snakehead::str) tmp_1, (snakehead::str) tmp_2, (snakehead::str) tmp_3);
+    SNK_ROOTS((py::stack<Strict>) strict_obj, (py::stack<Strict>) strict_obj_1,
+            (py::stack<Strict>) strict_obj_2, (py::stack<Strict>) strict_obj_3,
+            (py::stack<Strict>) strict_obj_4, (py::stack<Strict>) strict_obj_5,
+            (py::stack<Strict>) strict_obj_6, (py::stack<Strict>) strict_obj_7, (Strict*) a,
+            (str) tmp_1, (str) tmp_2, (str) tmp_3);
 
-    snakehead::stack<Strict> strict_obj;  SNK_KEEP(strict_obj);
-    snakehead::stack<Strict> strict_obj_1;  SNK_KEEP(strict_obj_1);
-    snakehead::stack<Strict> strict_obj_2;  SNK_KEEP(strict_obj_2);
-    snakehead::stack<Strict> strict_obj_3;  SNK_KEEP(strict_obj_3);
-    snakehead::stack<Strict> strict_obj_4;  SNK_KEEP(strict_obj_4);
-    snakehead::stack<Strict> strict_obj_5;  SNK_KEEP(strict_obj_5);
-    snakehead::stack<Strict> strict_obj_6;  SNK_KEEP(strict_obj_6);
-    snakehead::stack<Strict> strict_obj_7;  SNK_KEEP(strict_obj_7);
-    Strict* a = snakehead::init(strict_obj.make(), 1);  SNK_KEEP(a); SNK_GC();
+    py::stack<Strict> strict_obj;  SNK_KEEP(strict_obj);
+    py::stack<Strict> strict_obj_1;  SNK_KEEP(strict_obj_1);
+    py::stack<Strict> strict_obj_2;  SNK_KEEP(strict_obj_2);
+    py::stack<Strict> strict_obj_3;  SNK_KEEP(strict_obj_3);
+    py::stack<Strict> strict_obj_4;  SNK_KEEP(strict_obj_4);
+    py::stack<Strict> strict_obj_5;  SNK_KEEP(strict_obj_5);
+    py::stack<Strict> strict_obj_6;  SNK_KEEP(strict_obj_6);
+    py::stack<Strict> strict_obj_7;  SNK_KEEP(strict_obj_7);
+    Strict* a = py::init(strict_obj.make(), 1);  SNK_KEEP(a); SNK_GC();
     SNK_TRY {
         // L31: print(a == Strict(-1))
-        bool eq_1 = a->eq_(snakehead::init(strict_obj_1.make(), -1));  SNK_CHECK_GC(31);
-        snakehead::print(eq_1);  SNK_GC();
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        bool eq_1 = a->eq_(py::init(strict_obj_1.make(), -1));  SNK_CHECK_GC(31);
+        py::print(eq_1);  SNK_GC();
+    } SNK_EXCEPT(ValueError, e) {
         // L33: print("caught", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-        snakehead::print("caught", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(33);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
+        py::print("caught", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(33);
     } SNK_END_TRY
     SNK_TRY {
         // L35: r = a != Strict(0)
-        bool ne_1 = a->ne_(snakehead::box(snakehead::init(strict_obj_2.make(), 0)));
-                SNK_CHECK_GC(35);
+        bool ne_1 = a->ne_(py::box(py::init(strict_obj_2.make(), 0)));  SNK_CHECK_GC(35);
         bool r = ne_1;
-        snakehead::print("no", r);  SNK_GC();
-    } SNK_EXCEPT(snakehead::KeyError, e) {
+        py::print("no", r);  SNK_GC();
+    } SNK_EXCEPT(KeyError, e) {
         // L38: print("caught", e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
-        snakehead::print("caught", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(38);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
+        py::print("caught", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(38);
     } SNK_END_TRY
     // L39: print(a == Strict(1), a != Strict(2))
-    bool eq_2 = a->eq_(snakehead::init(strict_obj_3.make(), 1));  SNK_CHECK_GC(39);
-    bool ne_2 = a->ne_(snakehead::box(snakehead::init(strict_obj_4.make(), 2)));  SNK_CHECK_GC(39);
-    snakehead::print(eq_2, ne_2);  SNK_GC();
+    bool eq_2 = a->eq_(py::init(strict_obj_3.make(), 1));  SNK_CHECK_GC(39);
+    bool ne_2 = a->ne_(py::box(py::init(strict_obj_4.make(), 2)));  SNK_CHECK_GC(39);
+    py::print(eq_2, ne_2);  SNK_GC();
     SNK_TRY {
         // L41: print(check(a, Strict(1)), check(a, Strict(-5)))
-        bool check_1 = ::snk::eq_raises_checked::check(a, snakehead::init(strict_obj_5.make(), 1));
+        bool check_1 = eq_raises_checked::check(a, py::init(strict_obj_5.make(), 1));
                 SNK_CHECK_GC(41);
-        bool check_2 = ::snk::eq_raises_checked::check(a, snakehead::init(strict_obj_6.make(), -5));
+        bool check_2 = eq_raises_checked::check(a, py::init(strict_obj_6.make(), -5));
                 SNK_CHECK_GC(41);
-        snakehead::print(check_1, check_2);  SNK_GC();
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        py::print(check_1, check_2);  SNK_GC();
+    } SNK_EXCEPT(ValueError, e) {
         // L43: print("caught in call", e)
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(43);
-        snakehead::print("caught in call", tmp_3);
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(43);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(43);
+        py::print("caught in call", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(43);
     } SNK_END_TRY
     // L44: print(a == Strict(-2) or True)
-    bool eq_3 = a->eq_(snakehead::init(strict_obj_7.make(), -2));  SNK_DROP(a); SNK_CHECK_GC(44);
-    snakehead::print(eq_3 || true);  SNK_GC();
+    bool eq_3 = a->eq_(py::init(strict_obj_7.make(), -2));  SNK_DROP(a); SNK_CHECK_GC(44);
+    py::print(eq_3 || true);  SNK_GC();
 }
 
 // eq_raises_checked.py's top, which the initialisation runs.
@@ -139,21 +139,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::eq_raises_checked::main();  SNK_CHECK_GC(47);
+    eq_raises_checked::main();  SNK_CHECK_GC(47);
 }
 
 // The module's initialisation (eq_raises_checked.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -162,14 +162,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::eq_raises_checked::snk_h_init();  SNK_CHECK(47);
+    eq_raises_checked::snk_h_init();  SNK_CHECK(47);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Strict::trace_fields(snakehead::Tracer& t) const
+void Strict::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
 SNK_CLASS_TABLES(Strict, "Strict", "__main__");

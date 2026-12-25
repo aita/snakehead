@@ -50,11 +50,14 @@ import snakehead;
 
 namespace snk::traceback {
 
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::list, py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -66,7 +69,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -90,13 +93,13 @@ export namespace snk::traceback {
 // of code that was running when the frame was captured.
 // - :attr:`locals` Either None if locals were not supplied, or a dict
 // mapping the name to the repr() of the variable.
-struct FrameSummary : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str filename{};
-    std::variant<snakehead::Int, std::monostate> lineno{};
-    snakehead::str name{};
-    std::variant<snakehead::str, std::monostate> line{};
+struct FrameSummary : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str filename{};
+    Optional<Int> lineno{};
+    str name{};
+    Optional<str> line{};
 
     // L92: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None =
     //         None) -> None:
@@ -110,10 +113,8 @@ struct FrameSummary : snakehead::Object {
     // the linecache.
     //
     // Snakehead: only line is taken (keyword-only); no lookup_line or locals.
-    SNK_SMALL void init_(snakehead::str filename,
-            std::variant<snakehead::Int, std::monostate> lineno, snakehead::str name,
-            std::variant<snakehead::str, std::monostate> line =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    SNK_SMALL void init_(str filename, Optional<Int> lineno, str name,
+            Optional<str> line = Optional<str>{py::nothing});
 
     // L116: def __eq__(self, other: object) -> bool:
     // CPython's: another FrameSummary by filename, lineno, name (and locals, always None
@@ -121,14 +122,14 @@ struct FrameSummary : snakehead::Object {
     SNK_SMALL bool eq_(FrameSummary* other);
 
     // L123: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int RECURSIVE_CUTOFF_{};
-inline snakehead::str CAUSE_{};
-inline snakehead::str CONTEXT_{};
+inline Int RECURSIVE_CUTOFF_{};
+inline str CAUSE_{};
+inline str CONTEXT_{};
 
 }  // namespace snk::traceback
 
@@ -136,15 +137,15 @@ namespace snk::traceback {
 
 // L49: def _tb_name(tb: TracebackType, /) -> str:
 // The name of the entry's function ("<module>" for a module's top).
-SNK_SMALL snakehead::str _tb_name(snakehead::Traceback* tb);
+SNK_SMALL str _tb_name(py::Traceback* tb);
 
 // L55: def _tb_filename(tb: TracebackType, /) -> str:
 // The entry's file, as tracebacks name it.
-SNK_SMALL snakehead::str _tb_filename(snakehead::Traceback* tb);
+SNK_SMALL str _tb_filename(py::Traceback* tb);
 
 // L61: def _tb_source(tb: TracebackType, /) -> str:
 // The entry's source line, stripped; "" where the build has no source for it.
-SNK_SMALL snakehead::str _tb_source(snakehead::Traceback* tb);
+SNK_SMALL str _tb_source(py::Traceback* tb);
 
 }  // namespace snk::traceback
 
@@ -163,16 +164,14 @@ export namespace snk::traceback {
 // whitespace stripped; if the source is not available it is None.
 //
 // Snakehead: the result is a list[FrameSummary] (no StackSummary yet).
-snakehead::list<FrameSummary*> extract_tb(snakehead::Traceback* tb,
-        std::variant<snakehead::Int, std::monostate> limit =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+list<FrameSummary*> extract_tb(py::Traceback* tb, Optional<Int> limit = Optional<Int>{py::nothing});
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, RECURSIVE_CUTOFF_);
-    snakehead::trace(snk_h_tracer, CAUSE_);
-    snakehead::trace(snk_h_tracer, CONTEXT_);
+    py::trace(tracer, RECURSIVE_CUTOFF_);
+    py::trace(tracer, CAUSE_);
+    py::trace(tracer, CONTEXT_);
 }
 
 // ../../stdlib/traceback.py's top, which the initialisation runs.

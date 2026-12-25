@@ -15,24 +15,28 @@ export module identity_numbers;
 
 import snakehead;
 
+namespace snk::identity_numbers {
+
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::identity_numbers
+
 export namespace snk::identity_numbers {
 
-inline constexpr const char* snk_file_ = "identity_numbers.py";
-
 // L4: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L5: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 inline std::uint64_t hash_key(P* o) {
-         return snakehead::hash_key(snakehead::Int(o == nullptr ? 0 : snakehead::identity_hash(o)));
-        }
+         return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(P* a, P* b) { return a == b; }
 
 // L9: def main() -> None:

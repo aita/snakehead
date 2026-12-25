@@ -1,22 +1,22 @@
 snakehead-sourcemap 1
 file generator_method_later.cppm generator_method_later.py
-26 6 class Bag:
-41 20 class User:
-58 37 class Tagged[T]:
-88 10 def each(self) -> Iterator[int]:
-117 15 def pair() -> Iterator[str]:
-140 38 def __init__(self, bag: Bag, tag: T) -> None:
-142 39 self.bag = bag
-143 40 self.tag = tag
-147 42 def tags(self) -> list[T]:
-151 43 out: list[T] = []
-153 44 for _ in self.bag.each():
-157 45 out.append(self.tag)
-160 46 return out
-f 148 161 42 tags
-164 48 def highest(self) -> int:
-169 49 return max(i for i in self.bag.each())
-f 165 189 48 highest
+33 6 class Bag:
+48 20 class User:
+65 37 class Tagged[T]:
+95 10 def each(self) -> Iterator[int]:
+123 15 def pair() -> Iterator[str]:
+145 38 def __init__(self, bag: Bag, tag: T) -> None:
+147 39 self.bag = bag
+148 40 self.tag = tag
+152 42 def tags(self) -> list[T]:
+156 43 out: list[T] = []
+158 44 for _ in self.bag.each():
+162 45 out.append(self.tag)
+165 46 return out
+f 153 166 42 tags
+169 48 def highest(self) -> int:
+174 49 return max(i for i in self.bag.each())
+f 170 193 48 highest
 file generator_method_later.impl.cpp generator_method_later.py
 35 11 for i in range(self.n):
 40 12 yield i
@@ -35,19 +35,19 @@ f 153 157 15 pair
 166 24 def total(self) -> int:
 170 25 t = 0
 172 26 for i in self.bag.each():
-176 27 t += i
-179 28 return t
-f 167 180 24 total
-183 30 def squares(self) -> list[int]:
-187 31 return [i * i for i in self.bag.each() if i % 2 == 1]
-f 184 199 30 squares
-202 33 def names(self) -> str:
-207 34 return "".join(s for s in Bag.pair())
-f 203 217 33 names
-220 52 def main() -> None:
-232 53 user = User(Bag(6))
-235 54 print(user.total(), user.squares(), user.names())
-242 55 print(Tagged(Bag(3), "x").tags(), Tagged(Bag(4), 1.5).highest())
-f 221 250 52 main
-253 58 main()
-f 254 258 1 <module>
+175 27 t += i
+178 28 return t
+f 167 179 24 total
+182 30 def squares(self) -> list[int]:
+186 31 return [i * i for i in self.bag.each() if i % 2 == 1]
+f 183 197 30 squares
+200 33 def names(self) -> str:
+205 34 return "".join(s for s in Bag.pair())
+f 201 214 33 names
+217 52 def main() -> None:
+227 53 user = User(Bag(6))
+229 54 print(user.total(), user.squares(), user.names())
+235 55 print(Tagged(Bag(3), "x").tags(), Tagged(Bag(4), 1.5).highest())
+f 218 240 52 main
+243 58 main()
+f 244 248 1 <module>

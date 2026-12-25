@@ -4,4 +4,4 @@ imports traceback
 def fails(k: int, big: int, zero: int, xs: list[int], s: str) -> None: may raise UnicodeEncodeError, OverflowError, ZeroDivisionError, IndexError, ValueError, RecursionError; may allocate; escapes big
 def $init() -> None: may raise NameError, RecursionError, IndexError, ValueError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise NameError, RecursionError, IndexError, ValueError, KeyboardInterrupt; may allocate
-cpp-interface f1e30fdb82bb27257b9ae59a2ba6ab2b
+cpp-interface 8795d3a66a710e5b7dc0561418f5a1a8

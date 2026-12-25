@@ -20,27 +20,26 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::classreg::names = snakehead::stored_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>());  SNK_GC();
+    classreg::names = py::stored_global<list<str>>(list<str>());  SNK_GC();
 }
 
 // The module's initialisation (classreg.py's top): it runs once, at the first import of the module
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

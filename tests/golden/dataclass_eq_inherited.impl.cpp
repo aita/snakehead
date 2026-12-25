@@ -14,23 +14,27 @@ import snakehead;
 
 namespace snk::dataclass_eq_inherited {
 
+using py::list;
+
+constexpr const char* snk_file_ = "dataclass_eq_inherited.py";
+
 // (the __init__ @dataclass generates)
-void P::init_(snakehead::Int x)
+void P::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // (the __eq__ @dataclass generates)
-bool P::eq_(const P* snk_h_other) const
+bool P::eq_(const P* other) const
 {
-    return this == snk_h_other || type == snk_h_other->type && x == snk_h_other->x;
+    return this == other || type == other->type && x == other->x;
 }
 
 // (the __init__ @dataclass generates)
-void Q::init_(snakehead::Int x, snakehead::Int y)
+void Q::init_(Int x, Int y)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
-    this->y = snakehead::stored<snakehead::Int>(this, y);
+    this->x = py::stored<Int>(this, x);
+    this->y = py::stored<Int>(this, y);
 }
 
 // L18: def same(a: P, b: P) -> None:
@@ -38,8 +42,7 @@ SNK_SMALL void same(P* a, P* b)
 {
     SNK_DEF("same", 18, void);  SNK_ROOTS(a, b);
 
-    snakehead::print(a->eq_(b), !a->eq_(b),
-            snakehead::py_eq(snakehead::list<P*>{a}, snakehead::list<P*>{b}));
+    py::print(a->eq_(b), !a->eq_(b), py::py_eq(list<P*>{a}, list<P*>{b}));
             SNK_KEEP(b); SNK_DROP(a, b); SNK_GC();
 }
 
@@ -48,28 +51,28 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::dataclass_eq_inherited::same(snakehead::init_rooted(snakehead::make<Q>(), 1, 2),
-            snakehead::init_rooted(snakehead::make<Q>(), 1, 3));  SNK_CHECK_GC(22);
-    ::snk::dataclass_eq_inherited::same(snakehead::init_rooted(snakehead::make<Q>(), 1, 2),
-            snakehead::init_rooted(snakehead::make<Q>(), 2, 2));  SNK_CHECK_GC(23);
-    ::snk::dataclass_eq_inherited::same(snakehead::init_rooted(snakehead::make<Q>(), 1, 2),
-            snakehead::init_rooted(snakehead::make<P>(), 1));  SNK_CHECK_GC(24);
-    ::snk::dataclass_eq_inherited::same(snakehead::init_rooted(snakehead::make<U>(), 1, 2),
-            snakehead::init_rooted(snakehead::make<U>(), 1, 3));  SNK_CHECK_GC(25);
+    dataclass_eq_inherited::same(py::init_rooted(py::make<Q>(), 1, 2),
+            py::init_rooted(py::make<Q>(), 1, 3));  SNK_CHECK_GC(22);
+    dataclass_eq_inherited::same(py::init_rooted(py::make<Q>(), 1, 2),
+            py::init_rooted(py::make<Q>(), 2, 2));  SNK_CHECK_GC(23);
+    dataclass_eq_inherited::same(py::init_rooted(py::make<Q>(), 1, 2),
+            py::init_rooted(py::make<P>(), 1));  SNK_CHECK_GC(24);
+    dataclass_eq_inherited::same(py::init_rooted(py::make<U>(), 1, 2),
+            py::init_rooted(py::make<U>(), 1, 3));  SNK_CHECK_GC(25);
 }
 
 // The module's initialisation (dataclass_eq_inherited.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -78,39 +81,39 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dataclass_eq_inherited::snk_h_init();  SNK_CHECK(22);
+    dataclass_eq_inherited::snk_h_init();  SNK_CHECK(22);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
 
-void Q::trace_fields(snakehead::Tracer& t) const
+void Q::trace_fields(py::Tracer& t) const
 {
     P::trace_fields(t);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->y);
 }
 
-const snakehead::GcType Q::gc_type{sizeof(Q), &snakehead::trace_object<Q>, P::gc_type.finalize,
-        false, 0, &Q::descriptor};
-const snakehead::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__main__",
-        snakehead::type_id("__main__", "Q"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Q>, 1, snakehead::ancestors<P>};
+const py::GcType Q::gc_type{sizeof(Q), &py::trace_object<Q>, P::gc_type.finalize, false, 0,
+        &Q::descriptor};
+const py::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__main__",
+        py::type_id("__main__", "Q"), py::Kind::Class, 0, py::object_offset_of<Q>, 1,
+        py::ancestors<P>};
 
-void U::trace_fields(snakehead::Tracer& t) const
+void U::trace_fields(py::Tracer& t) const
 {
     Q::trace_fields(t);
 }
 
-const snakehead::GcType U::gc_type{sizeof(U), &snakehead::trace_object<U>, Q::gc_type.finalize,
-        false, 0, &U::descriptor};
-const snakehead::Descriptor U::descriptor{"U", &Q::descriptor, &U::gc_type, "__main__",
-        snakehead::type_id("__main__", "U"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<U>, 2, snakehead::ancestors<P, Q>};
+const py::GcType U::gc_type{sizeof(U), &py::trace_object<U>, Q::gc_type.finalize, false, 0,
+        &U::descriptor};
+const py::Descriptor U::descriptor{"U", &Q::descriptor, &U::gc_type, "__main__",
+        py::type_id("__main__", "U"), py::Kind::Class, 0, py::object_offset_of<U>, 2,
+        py::ancestors<P, Q>};
 
 }  // namespace snk::dataclass_eq_inherited

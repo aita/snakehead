@@ -14,20 +14,24 @@ import snakehead;
 
 namespace snk::new_types_dynamic {
 
+using py::Any, py::list;
+
+constexpr const char* snk_file_ = "new_types_dynamic.py";
+
 // L7: def f(u):
-SNK_SMALL snakehead::Int f(snakehead::Int u)
+SNK_SMALL Int f(Int u)
 {
     return u + 1;
 }
 
 // L11: def g(u: UserId) -> UserId:
-snakehead::Int g(snakehead::Int u)
+Int g(Int u)
 {
-    SNK_DEF("g", 11, snakehead::Int);
+    SNK_DEF("g", 11, Int);
 
     // L12: return UserId(u * 2)
-    snakehead::Int snk_h_taken12_11 = u * 2;
-    return snk_h_taken12_11;
+    Int taken12_11 = u * 2;
+    return taken12_11;
 }
 
 // new_types_dynamic.py's top, which the initialisation runs.
@@ -36,14 +40,12 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L15: print(f(UserId(3)), g(UserId(4)), type(g(UserId(1))), [UserId(2)])
-    snakehead::Int snk_u = ::snk::new_types_dynamic::f(3);
-            SNK_ROOTS(snk_u, (snakehead::Int) g_1, (snakehead::Int) g_2, (snakehead::Any) tmp_1);
-    snakehead::Int g_1 = ::snk::new_types_dynamic::g(4);  SNK_KEEP(g_1); SNK_CHECK_GC(15);
-    snakehead::Int g_2 = ::snk::new_types_dynamic::g(1);  SNK_KEEP(g_2); SNK_CHECK(15);
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "type",
-            {snakehead::box(g_2)});  SNK_KEEP(tmp_1, g_2); SNK_CHECK_GC(15);
-    snakehead::print(snk_u, g_1, tmp_1,
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(2))}));
+    Int snk_u = new_types_dynamic::f(3);  SNK_ROOTS(snk_u, (Int) g_1, (Int) g_2, (Any) tmp_1);
+    Int g_1 = new_types_dynamic::g(4);  SNK_KEEP(g_1); SNK_CHECK_GC(15);
+    Int g_2 = new_types_dynamic::g(1);  SNK_KEEP(g_2); SNK_CHECK(15);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "type", {py::box(g_2)});
+            SNK_KEEP(tmp_1, g_2); SNK_CHECK_GC(15);
+    py::print(snk_u, g_1, tmp_1, py::box(list<Any>{py::box(Int(2))}));
             SNK_KEEP(g_1, snk_u, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
 }
 
@@ -51,14 +53,14 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -67,7 +69,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::new_types_dynamic::snk_h_init();  SNK_CHECK(15);
+    new_types_dynamic::snk_h_init();  SNK_CHECK(15);
 }
 
 }  // namespace snk::new_types_dynamic

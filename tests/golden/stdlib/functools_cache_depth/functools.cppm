@@ -31,25 +31,30 @@ export module functools;
 
 import snakehead;
 
+namespace snk::functools {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional;
+
+}  // namespace snk::functools
+
 export namespace snk::functools {
 
 // L26: class CacheInfo(NamedTuple):
-struct CacheInfo : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int hits{};
-    snakehead::Int misses{};
-    std::variant<snakehead::Int, std::monostate> maxsize{};
-    snakehead::Int currsize{};
+struct CacheInfo : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int hits{};
+    Int misses{};
+    Optional<Int> maxsize{};
+    Int currsize{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int hits, snakehead::Int misses,
-            std::variant<snakehead::Int, std::monostate> maxsize, snakehead::Int currsize);
+    void init_(Int hits, Int misses, Optional<Int> maxsize, Int currsize);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::tuple<snakehead::Int, snakehead::Int, std::variant<snakehead::Int, std::monostate>,
-        snakehead::Int> as_tuple_(const CacheInfo* o) {
+inline std::tuple<Int, Int, Optional<Int>, Int> as_tuple_(const CacheInfo* o) {
          return {o->hits, o->misses, o->maxsize, o->currsize}; }
 
 }  // namespace snk::functools

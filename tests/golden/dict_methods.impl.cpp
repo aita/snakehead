@@ -23,30 +23,35 @@ import snakehead;
 
 namespace snk::dict_methods {
 
+using py::Optional, py::dict, py::frozenset, py::list, py::none, py::set;
+using py::operator*;
+
+constexpr const char* snk_file_ = "dict_methods.py";
+
 // (the __repr__ @dataclass generates)
-snakehead::str Point::repr_() const
+str Point::repr_() const
 {
-    return snakehead::format("Point(x=", x, ", y=", y, ")");
+    return py::format("Point(x=", x, ", y=", y, ")");
 }
 
 // L18: def __init__(self, n: int) -> None:
-SNK_SMALL void Box::init_(snakehead::Int n)
+SNK_SMALL void Box::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
-gen::gen(snakehead::Int n) : n(n) {}
+gen::gen(Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool gen::snk_h_step(snakehead::Int& out)
+bool gen::snk_h_step(Int& out)
 {
     SNK_PART_OF("gen", 22);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         i = 0;
         while (i < n) {  SNK_GC(); SNK_LEAVE_POLL();
@@ -63,26 +68,26 @@ bool gen::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool gen::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool gen::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool gen::next(snakehead::Int& out)
+bool gen::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -91,161 +96,123 @@ void main()
 {
     SNK_DEF("main", 29, void);
 
-    snakehead::dict<snakehead::str, snakehead::Int> counts =
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}, {"b", 2}};
-            SNK_ROOTS(counts, (std::variant<snakehead::Int, std::monostate>) missing,
-                    (std::variant<snakehead::Int, std::monostate>) found,
-                    (snakehead::dict<snakehead::str, Box*>) boxes, (Box*) box,
-                    (snakehead::dict<snakehead::str, snakehead::str>) names,
-                    (std::variant<snakehead::str, std::monostate>) a,
-                    (snakehead::dict<snakehead::str, Point>) points,
-                    (std::variant<Point, std::monostate>) p,
-                    (snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>) lists,
-                    (std::variant<snakehead::list<snakehead::Int>, std::monostate>) l,
-                    (snakehead::dict<snakehead::str, snakehead::Int>) d,
-                    (snakehead::dict<snakehead::str, snakehead::Int>) e,
-                    (snakehead::list<snakehead::Int>) xs, (snakehead::set<snakehead::Int>) s,
-                    (snakehead::list<snakehead::Int>) snk_u, (snakehead::set<snakehead::Int>) tmp_1,
-                    (snakehead::set<snakehead::Int>) tmp_2,
-                    (snakehead::list<snakehead::Int>) snk_u_1,
-                    (snakehead::frozenset<snakehead::Int>) tmp_3,
-                    (snakehead::set<snakehead::Int>) tmp_4,
-                    (snakehead::list<snakehead::Int>) snk_u_2,
-                    (snakehead::set<snakehead::Int>) tmp_5,
-                    (snakehead::set<snakehead::Int>) snk_h_comp_78_17,
-                    (snakehead::Int) snk_h_elt_78_17, (::snk::dict_methods::gen*) gen_1,
-                    (snakehead::set<snakehead::Int>) empty,
-                    (snakehead::dict<snakehead::str, snakehead::Int>) ed,
-                    (snakehead::dict<snakehead::str, snakehead::Int>) base,
-                    (snakehead::dict<snakehead::str, snakehead::Int>) other);
-    snakehead::print(::snk::dict_methods::union_text_(counts.get_or_none("a")),
-            ::snk::dict_methods::union_text_(counts.get_or_none("z")));  SNK_CHECK_GC(31);
-    snakehead::print(counts.keys_view().list(), counts.values_view().list());  SNK_CHECK_GC(33);
-    std::variant<snakehead::Int, std::monostate> missing = counts.get_or_none("z");
-            SNK_KEEP(missing); SNK_GC();
-    if (missing.index() == 1) {
-        snakehead::print("missing");  SNK_GC();
+    dict<str, Int> counts = dict<str, Int>{{"a", 1}, {"b", 2}};
+            SNK_ROOTS(counts, (Optional<Int>) missing, (Optional<Int>) found,
+                    (dict<str, Box*>) boxes, (Box*) box, (dict<str, str>) names, (Optional<str>) a,
+                    (dict<str, Point>) points, (Optional<Point>) p, (dict<str, list<Int>>) lists,
+                    (Optional<list<Int>>) l, (dict<str, Int>) d, (dict<str, Int>) e, (list<Int>) xs,
+                    (set<Int>) s, (list<Int>) snk_u, (set<Int>) tmp_1, (set<Int>) tmp_2,
+                    (list<Int>) snk_u_1, (frozenset<Int>) tmp_3, (set<Int>) tmp_4,
+                    (list<Int>) snk_u_2, (set<Int>) tmp_5, (set<Int>) comp, (Int) elt,
+                    (dict_methods::gen*) gen_1, (set<Int>) empty, (dict<str, Int>) ed,
+                    (dict<str, Int>) base, (dict<str, Int>) other);
+    py::print(dict_methods::union_text_(counts.get_or_none("a")),
+            dict_methods::union_text_(counts.get_or_none("z")));  SNK_CHECK_GC(31);
+    py::print(counts.keys_view().list(), counts.values_view().list());  SNK_CHECK_GC(33);
+    Optional<Int> missing = counts.get_or_none("z");  SNK_KEEP(missing); SNK_GC();
+    if (missing == none) {
+        py::print("missing");  SNK_GC();
     }
             SNK_DROP(missing);
-    std::variant<snakehead::Int, std::monostate> found = counts.get_or_none("b");
-            SNK_KEEP(found); SNK_DROP(counts); SNK_GC();
-    if (found.index() != 1) {
-        snakehead::print("found", *std::get_if<0>(&found) + 10);  SNK_KEEP(found); SNK_CHECK_GC(39);
+    Optional<Int> found = counts.get_or_none("b");  SNK_KEEP(found); SNK_DROP(counts); SNK_GC();
+    if (found != none) {
+        py::print("found", *found + 10);  SNK_KEEP(found); SNK_CHECK_GC(39);
     }
             SNK_DROP(found);
-    snakehead::dict<snakehead::str, Box*> boxes =
-            snakehead::dict<snakehead::str, Box*>{
-            {"b", snakehead::init(snakehead::make<Box>(), 3)}};  SNK_KEEP(boxes);
+    dict<str, Box*> boxes = dict<str, Box*>{{"b", py::init(py::make<Box>(), 3)}};  SNK_KEEP(boxes);
     Box* box = boxes.get_or_none("b");  SNK_KEEP(box); SNK_GC();
-    if (box != nullptr) {
-        snakehead::print(box->n);  SNK_CHECK_GC(44);
+    if (box != none) {
+        py::print(box->n);  SNK_CHECK_GC(44);
     }
             SNK_DROP(box);
-    snakehead::print(boxes.get_or_none("q") == nullptr);  SNK_DROP(boxes); SNK_GC();
-    snakehead::dict<snakehead::str, snakehead::str> names =
-            snakehead::dict<snakehead::str, snakehead::str>{{"a", "x"}};  SNK_KEEP(names);
-    std::variant<snakehead::str, std::monostate> a = names.get_or_none("a");  SNK_KEEP(a); SNK_GC();
-    if (a.index() != 1) {
-        snakehead::print((*std::get_if<0>(&a)).upper());  SNK_KEEP(a); SNK_CHECK_GC(50);
+    py::print(boxes.get_or_none("q") == none);  SNK_DROP(boxes); SNK_GC();
+    dict<str, str> names = dict<str, str>{{"a", "x"}};  SNK_KEEP(names);
+    Optional<str> a = names.get_or_none("a");  SNK_KEEP(a); SNK_GC();
+    if (a != none) {
+        py::print((*a).upper());  SNK_KEEP(a); SNK_CHECK_GC(50);
     }
-    snakehead::print(names.get_or_none("z").index() == 1);  SNK_DROP(names); SNK_GC();
-    snakehead::dict<snakehead::str, Point> points =
-            snakehead::dict<snakehead::str, Point>{{"p", Point{1, 2}}};  SNK_KEEP(points);
-    std::variant<Point, std::monostate> p = points.get_or_none("p");  SNK_KEEP(p); SNK_GC();
-    if (p.index() != 1) {
-        snakehead::print(*std::get_if<0>(&p));  SNK_KEEP(p); SNK_CHECK_GC(55);
+    py::print(names.get_or_none("z") == none);  SNK_DROP(names); SNK_GC();
+    dict<str, Point> points = dict<str, Point>{{"p", Point{1, 2}}};  SNK_KEEP(points);
+    Optional<Point> p = points.get_or_none("p");  SNK_KEEP(p); SNK_GC();
+    if (p != none) {
+        py::print(*p);  SNK_KEEP(p); SNK_CHECK_GC(55);
     }
             SNK_DROP(p);
-    snakehead::print(points.get_or_none("q").index() == 1);  SNK_DROP(points); SNK_GC();
-    snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> lists =
-            snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>{
-            {"l", snakehead::list<snakehead::Int>{1, 2}}};  SNK_KEEP(lists);
-    std::variant<snakehead::list<snakehead::Int>, std::monostate> l = lists.get_or_none("l");
-            SNK_KEEP(l); SNK_GC();
-    if (l.index() != 1) {
-        snakehead::print(*std::get_if<0>(&l), snakehead::len(*std::get_if<0>(&l)));
-                SNK_KEEP(l); SNK_CHECK_GC(60);
+    py::print(points.get_or_none("q") == none);  SNK_DROP(points); SNK_GC();
+    dict<str, list<Int>> lists = dict<str, list<Int>>{{"l", list<Int>{1, 2}}};  SNK_KEEP(lists);
+    Optional<list<Int>> l = lists.get_or_none("l");  SNK_KEEP(l); SNK_GC();
+    if (l != none) {
+        py::print(*l, py::len(*l));  SNK_KEEP(l); SNK_CHECK_GC(60);
     }
             SNK_DROP(l);
-    snakehead::print(lists.get_or_none("m").index() == 1);  SNK_DROP(lists); SNK_GC();
-    snakehead::dict<snakehead::str, snakehead::Int> d =
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}, {"b", 2}};  SNK_KEEP(d);
-    d.update(snakehead::dict<snakehead::str, snakehead::Int>{{"b", 20}, {"c", 3}});  SNK_GC();
-    snakehead::print(d);  SNK_KEEP(d); SNK_CHECK_GC(65);
-    snakehead::dict<snakehead::str, snakehead::Int> e = d.copy();  SNK_KEEP(e); SNK_GC();
+    py::print(lists.get_or_none("m") == none);  SNK_DROP(lists); SNK_GC();
+    dict<str, Int> d = dict<str, Int>{{"a", 1}, {"b", 2}};  SNK_KEEP(d);
+    d.update(dict<str, Int>{{"b", 20}, {"c", 3}});  SNK_GC();
+    py::print(d);  SNK_KEEP(d); SNK_CHECK_GC(65);
+    dict<str, Int> e = d.copy();  SNK_KEEP(e); SNK_GC();
     e.set("a", 100);
     e.set("z", 9);
-    snakehead::print(d, e);  SNK_KEEP(d, e); SNK_DROP(d, e); SNK_CHECK_GC(70);
-    snakehead::list<snakehead::Int> xs{3, 1, 2, 1};  SNK_KEEP(xs);
-    snakehead::set<snakehead::Int> s = snakehead::set_of(xs);  SNK_KEEP(s, xs); SNK_CHECK_GC(73);
-    snakehead::print(s.sorted(), snakehead::len(s));  SNK_CHECK_GC(74);
+    py::print(d, e);  SNK_KEEP(d, e); SNK_DROP(d, e); SNK_CHECK_GC(70);
+    list<Int> xs{3, 1, 2, 1};  SNK_KEEP(xs);
+    set<Int> s = py::set_of(xs);  SNK_KEEP(s, xs); SNK_CHECK_GC(73);
+    py::print(s.sorted(), py::len(s));  SNK_CHECK_GC(74);
     xs.append(9);
     // L76: print(sorted(s), sorted(set(xs)))
-    snakehead::list<snakehead::Int> snk_u = s.sorted();  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::set<snakehead::Int> tmp_1 = snakehead::set_of(xs);
-            SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(76);
-    snakehead::print(snk_u, tmp_1.sorted());
-            SNK_KEEP(snk_u); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(76);
+    list<Int> snk_u = s.sorted();  SNK_KEEP(snk_u); SNK_GC();
+    set<Int> tmp_1 = py::set_of(xs);  SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(76);
+    py::print(snk_u, tmp_1.sorted());  SNK_KEEP(snk_u); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(76);
     // L77: print(sorted(set(s)), sorted(set(frozenset([5, 6]))), sorted(set(tuple(xs))))
-    snakehead::set<snakehead::Int> tmp_2 = snakehead::set_of(s);
-            SNK_KEEP(tmp_2, s); SNK_DROP(s); SNK_CHECK_GC(77);
-    snakehead::list<snakehead::Int> snk_u_1 = tmp_2.sorted();
-            SNK_KEEP(snk_u_1); SNK_DROP(tmp_2); SNK_GC();
-    snakehead::frozenset<snakehead::Int> tmp_3 =
-            snakehead::frozenset_of(snakehead::list<snakehead::Int>{5, 6});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(77);
-    snakehead::set<snakehead::Int> tmp_4 = snakehead::set_of(tmp_3);
-            SNK_KEEP(tmp_4, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(77);
-    snakehead::list<snakehead::Int> snk_u_2 = tmp_4.sorted();
-            SNK_KEEP(snk_u_2); SNK_DROP(tmp_4); SNK_GC();
-    snakehead::set<snakehead::Int> tmp_5 = snakehead::set_of(snakehead::to_tuple(xs));
+    set<Int> tmp_2 = py::set_of(s);  SNK_KEEP(tmp_2, s); SNK_DROP(s); SNK_CHECK_GC(77);
+    list<Int> snk_u_1 = tmp_2.sorted();  SNK_KEEP(snk_u_1); SNK_DROP(tmp_2); SNK_GC();
+    frozenset<Int> tmp_3 = py::frozenset_of(list<Int>{5, 6});  SNK_KEEP(tmp_3); SNK_CHECK_GC(77);
+    set<Int> tmp_4 = py::set_of(tmp_3);  SNK_KEEP(tmp_4, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(77);
+    list<Int> snk_u_2 = tmp_4.sorted();  SNK_KEEP(snk_u_2); SNK_DROP(tmp_4); SNK_GC();
+    set<Int> tmp_5 = py::set_of(py::to_tuple(xs));
             SNK_KEEP(tmp_5, xs); SNK_DROP(xs); SNK_CHECK_GC(77);
-    snakehead::print(snk_u_1, snk_u_2, tmp_5.sorted());
+    py::print(snk_u_1, snk_u_2, tmp_5.sorted());
             SNK_KEEP(snk_u_1, snk_u_2); SNK_DROP(snk_u_1, snk_u_2, tmp_5); SNK_CHECK_GC(77);
     // L78: print(sorted(set(gen(4))))
-    snakehead::set<snakehead::Int> snk_h_comp_78_17;  SNK_KEEP(snk_h_comp_78_17);
-    snakehead::Int snk_h_elt_78_17;  SNK_KEEP(snk_h_elt_78_17);
-    ::snk::dict_methods::gen* gen_1 = snakehead::make<::snk::dict_methods::gen>(4);
-            SNK_KEEP(gen_1);
-    while (gen_1->snk_h_next(snk_h_elt_78_17)) {  SNK_KEEP(snk_h_elt_78_17); SNK_GC_POLL(78);
-        snk_h_comp_78_17.add(snk_h_elt_78_17);  SNK_KEEP(snk_h_elt_78_17);
+    set<Int> comp;  SNK_KEEP(comp);
+    Int elt;  SNK_KEEP(elt);
+    dict_methods::gen* gen_1 = py::make<dict_methods::gen>(4);  SNK_KEEP(gen_1);
+    while (gen_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(78);
+        comp.add(elt);  SNK_KEEP(elt);
     }
-            SNK_KEEP(snk_h_elt_78_17); SNK_DROP(gen_1); SNK_CHECK(78);
-    snakehead::print(snk_h_comp_78_17.sorted());  SNK_DROP(snk_h_comp_78_17); SNK_CHECK_GC(78);
-    snakehead::set<snakehead::Int> empty;  SNK_KEEP(empty);
-    snakehead::dict<snakehead::str, snakehead::Int> ed;  SNK_KEEP(ed);
-    snakehead::print(empty.sorted(), snakehead::len(empty), ed, snakehead::len(ed));
+            SNK_KEEP(elt); SNK_DROP(gen_1); SNK_CHECK(78);
+    py::print(comp.sorted());  SNK_DROP(comp); SNK_CHECK_GC(78);
+    set<Int> empty;  SNK_KEEP(empty);
+    dict<str, Int> ed;  SNK_KEEP(ed);
+    py::print(empty.sorted(), py::len(empty), ed, py::len(ed));
             SNK_KEEP(ed); SNK_DROP(ed, empty); SNK_CHECK_GC(82);
-    snakehead::dict<snakehead::str, snakehead::Int> base =
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}};  SNK_KEEP(base); SNK_DROP(a);
-    snakehead::dict<snakehead::str, snakehead::Int> other = base.copy();  SNK_KEEP(other); SNK_GC();
+    dict<str, Int> base = dict<str, Int>{{"a", 1}};  SNK_KEEP(base); SNK_DROP(a);
+    dict<str, Int> other = base.copy();  SNK_KEEP(other); SNK_GC();
     other.set("b", 2);
-    snakehead::print(base, other);  SNK_KEEP(base, other); SNK_DROP(base, other); SNK_CHECK_GC(87);
+    py::print(base, other);  SNK_KEEP(base, other); SNK_DROP(base, other); SNK_CHECK_GC(87);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Point::trace_fields(snakehead::Tracer& t) const
+void Point::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
 }
 
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Point"), snakehead::Kind::Value};
+const py::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Value};
 
-void Box::trace_fields(snakehead::Tracer& t) const
+void Box::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");
 
-void gen::trace_fields(snakehead::Tracer& t) const
+void gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->i);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->n);
+    py::trace(t, this->i);
 }
 
 SNK_GENERATOR_TABLES(gen, "gen");

@@ -18,47 +18,46 @@ import snakehead;
 
 namespace snk::except_name_closure {
 
-snakehead::str g_closure_0::operator()()
+using py::Int, py::NameError;
+
+constexpr const char* snk_file_ = "except_name_closure.py";
+
+str g_closure_0::operator()()
 {
-    SNK_DEF("g", 10, snakehead::str);
-    SNK_ROOTS((snakehead::KeyError*) tmp_1, (snakehead::str) tmp_2);
+    SNK_DEF("g", 10, str);  SNK_ROOTS((KeyError*) tmp_1, (str) tmp_2);
 
     // L11: return repr(e)
-    snakehead::KeyError* tmp_1 = snakehead::free_var(e->value, snk_h_clause_e->value, "e");
+    KeyError* tmp_1 = py::free_var(e->value, snk_h_clause_e->value, "e");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-    snakehead::str tmp_2 = snakehead::exception_repr(tmp_1);
+    str tmp_2 = py::exception_repr(tmp_1);
             SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(11);
     return tmp_2;
 }
 
 // L6: def ret_closure() -> Callable[[], str]:
-snakehead::fn<snakehead::str()> ret_closure()
+fn<str()> ret_closure()
 {
-    SNK_DEF("ret_closure", 6, snakehead::fn<snakehead::str()>);
+    SNK_DEF("ret_closure", 6, fn<str()>);
 
-    snakehead::Cell<snakehead::KeyError*>* e =
-            snakehead::make<snakehead::Cell<snakehead::KeyError*>>();
-    snakehead::Cell<bool>* snk_h_clause_e = snakehead::make<snakehead::Cell<bool>>();
-    snakehead::fn<snakehead::str()> result = {};
-    bool returning = false;
-            SNK_ROOTS(e, snk_h_clause_e, result, (snakehead::fn<snakehead::str()>) g,
-                    (snakehead::str) result_1);
+    py::Cell<KeyError*>* e = py::make<py::Cell<KeyError*>>();
+    py::Cell<bool>* clause_e = py::make<py::Cell<bool>>();
+    fn<str()> result = {};
+    bool returning = false;  SNK_ROOTS(e, clause_e, result, (fn<str()>) g, (str) result_1);
     SNK_TRY {
         // L8: raise KeyError("k")
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                snakehead::box(snakehead::str("k"))), 8);
-    } SNK_EXCEPT(snakehead::KeyError, e_value) {
-        e->value = snakehead::stored<snakehead::KeyError*>(e, e_value);
-        snk_h_clause_e->value = true;
+        SNK_RAISE(py::exception_with<KeyError>(py::box(str("k"))), 8);
+    } SNK_EXCEPT(KeyError, e_value) {
+        e->value = py::stored<KeyError*>(e, e_value);
+        clause_e->value = true;
         SNK_TRY {
-            snakehead::fn<snakehead::str()> g = g_closure_0{e, snk_h_clause_e};  SNK_KEEP(g);
+            fn<str()> g = g_closure_0{e, clause_e};  SNK_KEEP(g);
             // L12: print(g())
-            snakehead::str result_1 = g();  SNK_KEEP(result_1); SNK_CHECK_GC(12);
-            snakehead::print(result_1);  SNK_KEEP(result_1); SNK_DROP(result_1); SNK_CHECK_GC(12);
+            str result_1 = g();  SNK_KEEP(result_1); SNK_CHECK_GC(12);
+            py::print(result_1);  SNK_KEEP(result_1); SNK_DROP(result_1); SNK_CHECK_GC(12);
             result = g;  SNK_KEEP(result);
             returning = true;
         } SNK_FINALLY {
-            snk_h_clause_e->value = false;
+            clause_e->value = false;
         } SNK_END_TRY
         if (returning)
             return;
@@ -66,108 +65,97 @@ snakehead::fn<snakehead::str()> ret_closure()
     return result;
 }
 
-snakehead::str lambda_closure_1::operator()()
+str lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 23, snakehead::str);
-    SNK_ROOTS((snakehead::ValueError*) tmp_1, (snakehead::str) tmp_2);
+    SNK_DEF("<lambda>", 23, str);  SNK_ROOTS((ValueError*) tmp_1, (str) tmp_2);
 
     // L23: str(e))
-    snakehead::ValueError* tmp_1 = snakehead::free_var(e->value, snk_h_clause_e->value, "e");
+    ValueError* tmp_1 = py::free_var(e->value, snk_h_clause_e->value, "e");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
-    snakehead::str tmp_2 = snakehead::exception_str(tmp_1);
+    str tmp_2 = py::exception_str(tmp_1);
             SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(23);
     return tmp_2;
 }
 
 // L16: def lam() -> list[str]:
-snakehead::list<snakehead::str> lam()
+list<str> lam()
 {
-    SNK_DEF("lam", 16, snakehead::list<snakehead::str>);
+    SNK_DEF("lam", 16, list<str>);
 
-    snakehead::Cell<snakehead::ValueError*>* e =
-            snakehead::make<snakehead::Cell<snakehead::ValueError*>>();
-    snakehead::Cell<bool>* snk_h_clause_e = snakehead::make<snakehead::Cell<bool>>();
-    snakehead::list<snakehead::str> out_;
-    snakehead::list<snakehead::fn<snakehead::str()>> fs;
-            SNK_ROOTS(e, snk_h_clause_e, out_, fs, (snakehead::fn<snakehead::str()>) f);
+    py::Cell<ValueError*>* e = py::make<py::Cell<ValueError*>>();
+    py::Cell<bool>* clause_e = py::make<py::Cell<bool>>();
+    list<str> out_;
+    list<fn<str()>> fs;  SNK_ROOTS(e, clause_e, out_, fs, (fn<str()>) f);
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(19);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 2, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             SNK_TRY {
                 // L21: raise ValueError(str(i))
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                        snakehead::box(snakehead::to_str(snakehead::Int(i)))), 21);
-            } SNK_EXCEPT(snakehead::ValueError, e_value) {
-                e->value = snakehead::stored<snakehead::ValueError*>(e, e_value);
-                snk_h_clause_e->value = true;
+                SNK_RAISE(py::exception_with<ValueError>(py::box(py::to_str(Int(i)))), 21);
+            } SNK_EXCEPT(ValueError, e_value) {
+                e->value = py::stored<ValueError*>(e, e_value);
+                clause_e->value = true;
                 SNK_TRY {
-                    fs.append(lambda_closure_1{e, snk_h_clause_e});  SNK_CHECK(23);
+                    fs.append(lambda_closure_1{e, clause_e});  SNK_CHECK(23);
                     // L24: out.append(fs[-1]())
-                    snakehead::str result_1 = fs[-1]();  SNK_CHECK(24);
+                    str result_1 = fs[-1]();  SNK_CHECK(24);
                     out_.append(result_1);
                 } SNK_FINALLY {
-                    snk_h_clause_e->value = false;
+                    clause_e->value = false;
                 } SNK_END_TRY
             } SNK_END_TRY
         }
     }
-            SNK_DROP(e, snk_h_clause_e);
-    for (snakehead::fn<snakehead::str()> f : fs) {  SNK_KEEP(f); SNK_GC_POLL(25);
+            SNK_DROP(e, clause_e);
+    for (fn<str()> f : fs) {  SNK_KEEP(f); SNK_GC_POLL(25);
         SNK_TRY {
             // L27: out.append(f())
-            snakehead::str result_2 = f();  SNK_CHECK(27);
+            str result_2 = f();  SNK_CHECK(27);
             out_.append(result_2);
-        } SNK_EXCEPT(snakehead::NameError, ex) {
+        } SNK_EXCEPT(NameError, ex) {
             // L29: out.append(str(ex))
-            snakehead::str tmp_1 = snakehead::exception_str(ex);  SNK_CHECK(29);
+            str tmp_1 = py::exception_str(ex);  SNK_CHECK(29);
             out_.append(tmp_1);
         } SNK_END_TRY
     }
     return out_;
 }
 
-snakehead::str g_closure_2::operator()()
+str g_closure_2::operator()()
 {
-    SNK_DEF("g", 38, snakehead::str);
-    SNK_ROOTS((snakehead::ValueError*) tmp_1, (snakehead::str) tmp_2);
+    SNK_DEF("g", 38, str);  SNK_ROOTS((ValueError*) tmp_1, (str) tmp_2);
 
     // L39: return str(e) + s
-    snakehead::ValueError* tmp_1 = snakehead::free_var(e->value, snk_h_clause_e->value, "e");
+    ValueError* tmp_1 = py::free_var(e->value, snk_h_clause_e->value, "e");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
-    snakehead::str tmp_2 = snakehead::exception_str(tmp_1);
+    str tmp_2 = py::exception_str(tmp_1);
             SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(39);
     return tmp_2 + s;
 }
 
 // L33: def direct() -> str:
-snakehead::str direct()
+str direct()
 {
-    SNK_DEF("direct", 33, snakehead::str);
+    SNK_DEF("direct", 33, str);
 
-    snakehead::Cell<snakehead::ValueError*>* e =
-            snakehead::make<snakehead::Cell<snakehead::ValueError*>>();
-    snakehead::Cell<bool>* snk_h_clause_e = snakehead::make<snakehead::Cell<bool>>();
-    snakehead::str t;
-            SNK_ROOTS(e, snk_h_clause_e, t, (snakehead::str) s, (snakehead::fn<snakehead::str()>) g,
-                    (snakehead::str) result_1, (snakehead::str) tmp_1);
+    py::Cell<ValueError*>* e = py::make<py::Cell<ValueError*>>();
+    py::Cell<bool>* clause_e = py::make<py::Cell<bool>>();
+    str t;  SNK_ROOTS(e, clause_e, t, (str) s, (fn<str()>) g, (str) result_1, (str) tmp_1);
     SNK_TRY {
         // L35: raise ValueError("d")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("d"))), 35);
-    } SNK_EXCEPT(snakehead::ValueError, e_value) {
-        e->value = snakehead::stored<snakehead::ValueError*>(e, e_value);
-        snk_h_clause_e->value = true;
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("d"))), 35);
+    } SNK_EXCEPT(ValueError, e_value) {
+        e->value = py::stored<ValueError*>(e, e_value);
+        clause_e->value = true;
         SNK_TRY {
-            snakehead::str s = snakehead::exception_str(e->value);  SNK_KEEP(s); SNK_CHECK_GC(37);
-            snakehead::fn<snakehead::str()> g = g_closure_2{s, e, snk_h_clause_e};
-                    SNK_KEEP(g); SNK_DROP(s);
+            str s = py::exception_str(e->value);  SNK_KEEP(s); SNK_CHECK_GC(37);
+            fn<str()> g = g_closure_2{s, e, clause_e};  SNK_KEEP(g); SNK_DROP(s);
             // L40: t = g() + str(e)
-            snakehead::str result_1 = g();  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(40);
-            snakehead::str tmp_1 = snakehead::exception_str(e->value);
-                    SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
+            str result_1 = g();  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(40);
+            str tmp_1 = py::exception_str(e->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
             t = result_1 + tmp_1;  SNK_KEEP(t); SNK_DROP(result_1, tmp_1); SNK_GC();
         } SNK_FINALLY {
-            snk_h_clause_e->value = false;
+            clause_e->value = false;
         } SNK_END_TRY
     } SNK_END_TRY
     return t;
@@ -176,49 +164,48 @@ snakehead::str direct()
 // except_name_closure.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::fn<snakehead::str()>) ret_closure_1, (snakehead::str) tmp_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((fn<str()>) ret_closure_1, (str) tmp_1);
 
     // L44: g = ret_closure()
 
-    snakehead::fn<snakehead::str()> ret_closure_1 = ::snk::except_name_closure::ret_closure();
+    fn<str()> ret_closure_1 = except_name_closure::ret_closure();
             SNK_KEEP(ret_closure_1); SNK_CHECK_GC(44);
-    ::snk::except_name_closure::g = snakehead::stored_global<snakehead::fn<snakehead::str()>>(
-            ret_closure_1);  SNK_DROP(ret_closure_1); SNK_CHECK(44);
+    except_name_closure::g = py::stored_global<fn<str()>>(ret_closure_1);
+            SNK_DROP(ret_closure_1); SNK_CHECK(44);
     SNK_TRY {
         // L46: print(g())
-        snakehead::str result_1 = ::snk::except_name_closure::g();  SNK_CHECK(46);
-        snakehead::print(result_1);  SNK_CHECK_GC(46);
-    } SNK_EXCEPT(snakehead::NameError, ex) {
+        str result_1 = except_name_closure::g();  SNK_CHECK(46);
+        py::print(result_1);  SNK_CHECK_GC(46);
+    } SNK_EXCEPT(NameError, ex) {
         // L48: print("NE", ex)
-        snakehead::str tmp_1 = snakehead::exception_str(ex);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-        snakehead::print("NE", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(48);
+        str tmp_1 = py::exception_str(ex);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
+        py::print("NE", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(48);
     } SNK_END_TRY
     // L49: print(lam())
-    snakehead::list<snakehead::str> lam_1 = ::snk::except_name_closure::lam();  SNK_CHECK(49);
-    snakehead::print(lam_1);  SNK_CHECK_GC(49);
+    list<str> lam_1 = except_name_closure::lam();  SNK_CHECK(49);
+    py::print(lam_1);  SNK_CHECK_GC(49);
     // L50: print(direct())
-    snakehead::str direct_1 = ::snk::except_name_closure::direct();  SNK_CHECK(50);
-    snakehead::print(direct_1);  SNK_CHECK_GC(50);
+    str direct_1 = except_name_closure::direct();  SNK_CHECK(50);
+    py::print(direct_1);  SNK_CHECK_GC(50);
 }
 
 // The module's initialisation (except_name_closure.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -227,28 +214,28 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::except_name_closure::snk_h_init();  SNK_CHECK(44);
+    except_name_closure::snk_h_init();  SNK_CHECK(44);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void g_closure_0::trace_fields(snakehead::Tracer& t) const
+void g_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->e);
-    snakehead::trace(t, this->snk_h_clause_e);
+    py::trace(t, this->e);
+    py::trace(t, this->snk_h_clause_e);
 }
 
-void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->e);
-    snakehead::trace(t, this->snk_h_clause_e);
+    py::trace(t, this->e);
+    py::trace(t, this->snk_h_clause_e);
 }
 
-void g_closure_2::trace_fields(snakehead::Tracer& t) const
+void g_closure_2::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->s);
-    snakehead::trace(t, this->e);
-    snakehead::trace(t, this->snk_h_clause_e);
+    py::trace(t, this->s);
+    py::trace(t, this->e);
+    py::trace(t, this->snk_h_clause_e);
 }
 
 }  // namespace snk::except_name_closure

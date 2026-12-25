@@ -14,23 +14,20 @@ export module decorators_none_result;
 
 import snakehead;
 
-export namespace snk::decorators_none_result {
-
-inline constexpr const char* snk_file_ = "decorators_none_result.py";
-
-}  // namespace snk::decorators_none_result
-
 namespace snk::decorators_none_result {
 
+namespace py = snakehead;
+using py::str;
+
 // L24: @q def say(s: str) -> None:
-void _decorated_say(snakehead::str s);
+void _decorated_say(str s);
 
 }  // namespace snk::decorators_none_result
 
 export namespace snk::decorators_none_result {
 
 // L24: q def say(s: str) -> None:
-void say(snakehead::str s);
+void say(str s);
 
 // decorators_none_result.py's top, which the initialisation runs.
 void snk_h_top();

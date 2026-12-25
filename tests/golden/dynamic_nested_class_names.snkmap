@@ -1,28 +1,58 @@
 snakehead-sourcemap 1
 file _enum.cppm ../../stdlib/_enum.py
-30 12 class Enum:
-79 74 class IntEnum(Enum):
-264 254 class StrEnum(Enum):
-g 536
-537 254 class StrEnum(Enum):
-g 539
-540 254 class StrEnum(Enum):
-g 542
-543 254 class StrEnum(Enum):
-g 545
-546 254 class StrEnum(Enum):
-g 548
-549 254 class StrEnum(Enum):
-g 551
-552 254 class StrEnum(Enum):
-g 554
-555 254 class StrEnum(Enum):
-g 557
-558 254 class StrEnum(Enum):
-g 618
-619 254 class StrEnum(Enum):
-g 621
-622 254 class StrEnum(Enum):
+37 12 class Enum:
+86 74 class IntEnum(Enum):
+270 254 class StrEnum(Enum):
+g 493
+494 254 class StrEnum(Enum):
+g 496
+497 254 class StrEnum(Enum):
+g 499
+500 254 class StrEnum(Enum):
+g 502
+503 254 class StrEnum(Enum):
+g 505
+506 254 class StrEnum(Enum):
+g 508
+509 254 class StrEnum(Enum):
+g 511
+512 254 class StrEnum(Enum):
+g 514
+515 254 class StrEnum(Enum):
+g 572
+573 254 class StrEnum(Enum):
+g 575
+576 254 class StrEnum(Enum):
+g 579
+580 254 class StrEnum(Enum):
+g 582
+583 254 class StrEnum(Enum):
+g 585
+586 254 class StrEnum(Enum):
+g 588
+589 254 class StrEnum(Enum):
+g 591
+592 254 class StrEnum(Enum):
+g 594
+595 254 class StrEnum(Enum):
+g 597
+598 254 class StrEnum(Enum):
+g 600
+601 254 class StrEnum(Enum):
+g 603
+604 254 class StrEnum(Enum):
+g 606
+607 254 class StrEnum(Enum):
+g 609
+610 254 class StrEnum(Enum):
+g 612
+613 254 class StrEnum(Enum):
+g 615
+616 254 class StrEnum(Enum):
+g 620
+621 254 class StrEnum(Enum):
+g 623
+624 254 class StrEnum(Enum):
 g 626
 627 254 class StrEnum(Enum):
 g 629
@@ -49,6 +79,8 @@ g 659
 660 254 class StrEnum(Enum):
 g 662
 663 254 class StrEnum(Enum):
+g 665
+666 254 class StrEnum(Enum):
 g 668
 669 254 class StrEnum(Enum):
 g 671
@@ -93,506 +125,474 @@ g 728
 729 254 class StrEnum(Enum):
 g 731
 732 254 class StrEnum(Enum):
-g 734
-735 254 class StrEnum(Enum):
-g 737
-738 254 class StrEnum(Enum):
-g 740
-741 254 class StrEnum(Enum):
-g 743
-744 254 class StrEnum(Enum):
-g 746
-747 254 class StrEnum(Enum):
-g 749
-750 254 class StrEnum(Enum):
-g 752
-753 254 class StrEnum(Enum):
-g 755
-756 254 class StrEnum(Enum):
-g 758
-759 254 class StrEnum(Enum):
-g 761
-762 254 class StrEnum(Enum):
-g 764
-765 254 class StrEnum(Enum):
-g 767
-768 254 class StrEnum(Enum):
-g 770
-771 254 class StrEnum(Enum):
-g 773
-774 254 class StrEnum(Enum):
-g 776
-777 254 class StrEnum(Enum):
-g 779
-780 254 class StrEnum(Enum):
-g 916
-917 254 class StrEnum(Enum):
-g 919
-920 254 class StrEnum(Enum):
-g 924
-925 254 class StrEnum(Enum):
-g 927
-928 254 class StrEnum(Enum):
+g 863
+864 254 class StrEnum(Enum):
+g 866
+867 254 class StrEnum(Enum):
+g 870
+871 254 class StrEnum(Enum):
+g 873
+874 254 class StrEnum(Enum):
+g 876
+877 254 class StrEnum(Enum):
+g 879
+880 254 class StrEnum(Enum):
+g 882
+883 254 class StrEnum(Enum):
+g 885
+886 254 class StrEnum(Enum):
+g 888
+889 254 class StrEnum(Enum):
+g 891
+892 254 class StrEnum(Enum):
+g 894
+895 254 class StrEnum(Enum):
+g 897
+898 254 class StrEnum(Enum):
+g 900
+901 254 class StrEnum(Enum):
+g 903
+904 254 class StrEnum(Enum):
+g 906
+907 254 class StrEnum(Enum):
+g 909
+910 254 class StrEnum(Enum):
+g 912
+913 254 class StrEnum(Enum):
+g 915
+916 254 class StrEnum(Enum):
+g 918
+919 254 class StrEnum(Enum):
+g 922
+923 254 class StrEnum(Enum):
+g 926
+927 254 class StrEnum(Enum):
 g 930
 931 254 class StrEnum(Enum):
-g 933
-934 254 class StrEnum(Enum):
-g 936
-937 254 class StrEnum(Enum):
-g 939
-940 254 class StrEnum(Enum):
+g 934
+935 254 class StrEnum(Enum):
+g 938
+939 254 class StrEnum(Enum):
 g 942
 943 254 class StrEnum(Enum):
-g 945
-946 254 class StrEnum(Enum):
-g 948
-949 254 class StrEnum(Enum):
-g 951
-952 254 class StrEnum(Enum):
+g 946
+947 254 class StrEnum(Enum):
+g 950
+951 254 class StrEnum(Enum):
 g 954
 955 254 class StrEnum(Enum):
-g 957
-958 254 class StrEnum(Enum):
-g 960
-961 254 class StrEnum(Enum):
-g 963
-964 254 class StrEnum(Enum):
+g 958
+959 254 class StrEnum(Enum):
+g 962
+963 254 class StrEnum(Enum):
 g 966
 967 254 class StrEnum(Enum):
-g 969
-970 254 class StrEnum(Enum):
-g 972
-973 254 class StrEnum(Enum):
+g 970
+971 254 class StrEnum(Enum):
+g 974
+975 254 class StrEnum(Enum):
 g 978
 979 254 class StrEnum(Enum):
-g 984
-985 254 class StrEnum(Enum):
+g 982
+983 254 class StrEnum(Enum):
+g 986
+987 254 class StrEnum(Enum):
 g 990
 991 254 class StrEnum(Enum):
-g 996
-997 254 class StrEnum(Enum):
+g 994
+995 254 class StrEnum(Enum):
+g 998
+999 254 class StrEnum(Enum):
 g 1002
 1003 254 class StrEnum(Enum):
-g 1008
-1009 254 class StrEnum(Enum):
+g 1006
+1007 254 class StrEnum(Enum):
+g 1010
+1011 254 class StrEnum(Enum):
 g 1014
 1015 254 class StrEnum(Enum):
-g 1020
-1021 254 class StrEnum(Enum):
+g 1018
+1019 254 class StrEnum(Enum):
+g 1022
+1023 254 class StrEnum(Enum):
 g 1026
 1027 254 class StrEnum(Enum):
-g 1032
-1033 254 class StrEnum(Enum):
+g 1030
+1031 254 class StrEnum(Enum):
+g 1034
+1035 254 class StrEnum(Enum):
 g 1038
 1039 254 class StrEnum(Enum):
-g 1044
-1045 254 class StrEnum(Enum):
+g 1042
+1043 254 class StrEnum(Enum):
+g 1046
+1047 254 class StrEnum(Enum):
 g 1050
 1051 254 class StrEnum(Enum):
-g 1056
-1057 254 class StrEnum(Enum):
+g 1054
+1055 254 class StrEnum(Enum):
+g 1058
+1059 254 class StrEnum(Enum):
 g 1062
 1063 254 class StrEnum(Enum):
-g 1068
-1069 254 class StrEnum(Enum):
+g 1066
+1067 254 class StrEnum(Enum):
+g 1070
+1071 254 class StrEnum(Enum):
 g 1074
 1075 254 class StrEnum(Enum):
-g 1080
-1081 254 class StrEnum(Enum):
+g 1078
+1079 254 class StrEnum(Enum):
+g 1082
+1083 254 class StrEnum(Enum):
 g 1086
 1087 254 class StrEnum(Enum):
-g 1092
-1093 254 class StrEnum(Enum):
+g 1090
+1091 254 class StrEnum(Enum):
+g 1094
+1095 254 class StrEnum(Enum):
 g 1098
 1099 254 class StrEnum(Enum):
-g 1104
-1105 254 class StrEnum(Enum):
-g 1110
-1111 254 class StrEnum(Enum):
-g 1116
-1117 254 class StrEnum(Enum):
-g 1122
-1123 254 class StrEnum(Enum):
-g 1128
-1129 254 class StrEnum(Enum):
-g 1134
-1135 254 class StrEnum(Enum):
-g 1140
-1141 254 class StrEnum(Enum):
-g 1146
-1147 254 class StrEnum(Enum):
-g 1152
-1153 254 class StrEnum(Enum):
-g 1158
-1159 254 class StrEnum(Enum):
-g 1164
-1165 254 class StrEnum(Enum):
-g 1170
-1171 254 class StrEnum(Enum):
-g 1176
-1177 254 class StrEnum(Enum):
-g 1182
-1183 254 class StrEnum(Enum):
-g 1188
-1189 254 class StrEnum(Enum):
-g 1194
-1195 254 class StrEnum(Enum):
-g 1200
-1201 254 class StrEnum(Enum):
-g 1206
-1207 254 class StrEnum(Enum):
-g 1212
-1213 254 class StrEnum(Enum):
-g 1218
-1219 254 class StrEnum(Enum):
-g 1224
-1225 254 class StrEnum(Enum):
-g 1230
-1231 254 class StrEnum(Enum):
-g 1236
-1237 254 class StrEnum(Enum):
-g 1242
-1243 254 class StrEnum(Enum):
 file _enum.impl.cpp ../../stdlib/_enum.py
-g 27
-33 13 def __init__(self, member_name_, member_value_):
-35 14 self._name_ = member_name_
-36 15 self._value_ = member_value_
-37 16 self._sort_order_ = 0
-41 19 def name(self) -> str:
-46 20 return self._name_
-51 23 def value(self):
-53 24 return self._value_
-57 26 def __repr__(self):
-64 27 return f"<{type(self).__name__}.{self._name_}: {self._value_!r}>"
-74 29 def __str__(self):
-80 30 return f"{type(self).__name__}.{self._name_}"
-87 32 def __hash__(self):
-93 33 return hash(self._name_)
-100 35 def __copy__(self):
-105 36 return self
-110 38 def __deepcopy__(self, memo):
-115 39 return self
-120 42 def _add_(members, member):
-131 43 """A new member: the earlier one of its value, where it only gives that another name."""
-143 44 for m in members.values():
-154 45 if m._value_ == member._value_:
-160 46 members[member._name_] = m
-162 47 return m
-167 49 m._sort_order_ + 1
-171 48 member._sort_order_ = (
-172 49 m._sort_order_ + 1
-176 51 members[member._name_] = member
-178 52 return member
-182 55 def _auto_(members):
-191 56 """auto(): one more than the largest value so far."""
-197 57 values = []
-203 58 for m in members.values():
-213 59 if not isinstance(m._value_, (int, float)):
-221 60 raise TypeError("unable to sort non-numeric values")
-225 61 values.append(m._value_)
-230 62 return max(values) + 1 if values else 1
-245 78 def __str__(self):
-251 79 return str(self._value_)
-257 81 def __format__(self, spec):
-263 82 return format(self._value_, spec)
-270 84 def __int__(self):
-275 85 return self._value_
-280 87 def __index__(self):
-285 88 return self._value_
-290 90 def __float__(self):
-295 91 return float(self._value_)
-300 93 def __bool__(self):
-305 94 return self._value_ != 0
-310 96 def __hash__(self):
-316 97 return hash(self._value_)
-323 99 def __neg__(self):
-328 100 return -self._value_
-333 102 def __pos__(self):
-335 103 return self._value_
-339 105 def __invert__(self):
-344 106 return ~self._value_
-350 108 def __abs__(self):
-355 109 return abs(self._value_)
-361 111 def __trunc__(self):
-363 112 return self._value_
-367 114 def __floor__(self):
-369 115 return self._value_
-373 117 def __ceil__(self):
-375 118 return self._value_
-379 120 def __round__(self, ndigits=None):
-384 121 return round(self._value_, ndigits)
-390 123 def __eq__(self, other):
-396 124 return self._value_ == plain(other)
-403 126 def __ne__(self, other):
-408 127 return self._value_ != plain(other)
-415 129 def __lt__(self, other):
-421 130 return self._value_ < plain(other) if number(other) else NotImplemented
-436 132 def __le__(self, other):
-441 133 return self._value_ <= plain(other) if number(other) else NotImplemented
-456 135 def __gt__(self, other):
-461 136 return self._value_ > plain(other) if number(other) else NotImplemented
-476 138 def __ge__(self, other):
-481 139 return self._value_ >= plain(other) if number(other) else NotImplemented
-496 141 def __add__(self, other):
-502 142 return self._value_ + plain(other) if number(other) else NotImplemented
-518 144 def __radd__(self, other):
-523 145 return other + self._value_ if number(other) else NotImplemented
-536 147 def __sub__(self, other):
-542 148 return self._value_ - plain(other) if number(other) else NotImplemented
-558 150 def __rsub__(self, other):
-563 151 return other - self._value_ if number(other) else NotImplemented
-576 153 def __mul__(self, other):
-582 154 return self._value_ * plain(other)
-589 156 def __rmul__(self, other):
-594 157 return other * self._value_
-599 159 def __truediv__(self, other):
-605 160 return self._value_ / plain(other) if number(other) else NotImplemented
-621 162 def __rtruediv__(self, other):
-626 163 return other / self._value_ if number(other) else NotImplemented
-639 165 def __floordiv__(self, other):
-644 166 return self._value_ // plain(other) if number(other) else NotImplemented
-660 168 def __rfloordiv__(self, other):
-665 169 return other // self._value_ if number(other) else NotImplemented
-678 171 def __mod__(self, other):
-683 172 return self._value_ % plain(other) if number(other) else NotImplemented
-699 174 def __rmod__(self, other):
-704 175 return other % self._value_ if number(other) else NotImplemented
-717 177 def __pow__(self, other):
-722 178 return self._value_ ** plain(other) if number(other) else NotImplemented
-740 180 def __rpow__(self, other):
-745 181 return other**self._value_ if number(other) else NotImplemented
-759 183 def __lshift__(self, other):
-764 184 return self._value_ << plain(other) if number(other) else NotImplemented
-780 186 def __rlshift__(self, other):
-785 187 return other << self._value_ if number(other) else NotImplemented
-798 189 def __rshift__(self, other):
-803 190 return self._value_ >> plain(other) if number(other) else NotImplemented
-819 192 def __rrshift__(self, other):
-824 193 return other >> self._value_ if number(other) else NotImplemented
-837 195 def __and__(self, other):
-842 196 return self._value_ & plain(other) if number(other) else NotImplemented
-858 198 def __rand__(self, other):
-863 199 return other & self._value_ if number(other) else NotImplemented
-876 201 def __or__(self, other):
-881 202 return self._value_ | plain(other) if number(other) else NotImplemented
-897 204 def __ror__(self, other):
-902 205 return other | self._value_ if number(other) else NotImplemented
-915 207 def __xor__(self, other):
-920 208 return self._value_ ^ plain(other) if number(other) else NotImplemented
-936 210 def __rxor__(self, other):
-941 211 return other ^ self._value_ if number(other) else NotImplemented
-954 213 def __divmod__(self, other):
-959 214 return divmod(self._value_, plain(other))
-968 216 def __rdivmod__(self, other):
-973 217 return divmod(other, self._value_)
-979 220 def real(self):
-981 221 return self._value_
-985 224 def imag(self):
-987 225 return 0
-991 228 def numerator(self):
-993 229 return self._value_
-997 232 def denominator(self):
-999 233 return 1
-1003 235 def conjugate(self):
-1010 236 return self._value_.conjugate()
-1016 238 def is_integer(self):
-1023 239 return self._value_.is_integer()
-1029 241 def as_integer_ratio(self):
-1036 242 return self._value_.as_integer_ratio()
-1042 244 def bit_length(self):
-1049 245 return self._value_.bit_length()
-1055 247 def bit_count(self):
-1062 248 return self._value_.bit_count()
-1068 250 def to_bytes(self, *args, **kwds):
-1080 251 return self._value_.to_bytes(*args, **kwds)
-1091 257 def __str__(self):
-1096 258 return self._value_
-1101 260 def __format__(self, spec):
-1107 261 return format(self._value_, spec)
-1114 263 def __hash__(self):
-1120 264 return hash(self._value_)
-1127 266 def __len__(self):
-1132 267 return len(self._value_)
-1137 269 def __iter__(self):
-1142 270 return iter(self._value_)
-1148 272 def __contains__(self, part):
-1153 273 return plain(part) in self._value_
-1160 275 def __getitem__(self, key):
-1165 276 return self._value_[key]
-1170 278 def __eq__(self, other):
-1176 279 return self._value_ == plain(other)
-1183 281 def __ne__(self, other):
-1188 282 return self._value_ != plain(other)
-1195 284 def __lt__(self, other):
-1201 285 return self._value_ < plain(other) if isinstance(other, str) else NotImplemented
-1216 287 def __le__(self, other):
-1223 288 return (
-1225 289 self._value_ <= plain(other) if isinstance(other, str) else NotImplemented
-1235 288 return (
-1239 292 def __gt__(self, other):
-1244 293 return self._value_ > plain(other) if isinstance(other, str) else NotImplemented
-1259 295 def __ge__(self, other):
-1266 296 return (
-1268 297 self._value_ >= plain(other) if isinstance(other, str) else NotImplemented
-1278 296 return (
-1282 300 def __add__(self, other):
-1288 301 return self._value_ + plain(other)
-1295 303 def __radd__(self, other):
-1300 304 return other + self._value_ if isinstance(other, str) else NotImplemented
-1313 306 def __mul__(self, n):
-1319 307 return self._value_ * n
-1324 309 def __rmul__(self, n):
-1329 310 return n * self._value_
-1334 312 def __mod__(self, args):
-1339 313 return self._value_ % args
-1344 315 def capitalize(self, *args, **kwds):
-1356 316 return self._value_.capitalize(*args, **kwds)
-1367 318 def casefold(self, *args, **kwds):
-1379 319 return self._value_.casefold(*args, **kwds)
-1390 321 def center(self, *args, **kwds):
-1402 322 return self._value_.center(*args, **kwds)
-1413 324 def count(self, *args, **kwds):
-1425 325 return self._value_.count(*args, **kwds)
-1436 327 def encode(self, *args, **kwds):
-1448 328 return self._value_.encode(*args, **kwds)
-1459 330 def endswith(self, *args, **kwds):
-1471 331 return self._value_.endswith(*args, **kwds)
-1482 333 def expandtabs(self, *args, **kwds):
-1494 334 return self._value_.expandtabs(*args, **kwds)
-1505 336 def find(self, *args, **kwds):
-1517 337 return self._value_.find(*args, **kwds)
-1528 339 def format(self, *args, **kwds):
-1540 340 return self._value_.format(*args, **kwds)
-1551 342 def format_map(self, *args, **kwds):
-1563 343 return self._value_.format_map(*args, **kwds)
-1574 345 def index(self, *args, **kwds):
-1586 346 return self._value_.index(*args, **kwds)
-1597 348 def isalnum(self, *args, **kwds):
-1609 349 return self._value_.isalnum(*args, **kwds)
-1620 351 def isalpha(self, *args, **kwds):
-1632 352 return self._value_.isalpha(*args, **kwds)
-1643 354 def isascii(self, *args, **kwds):
-1655 355 return self._value_.isascii(*args, **kwds)
-1666 357 def isdecimal(self, *args, **kwds):
-1678 358 return self._value_.isdecimal(*args, **kwds)
-1689 360 def isdigit(self, *args, **kwds):
-1701 361 return self._value_.isdigit(*args, **kwds)
-1712 363 def isidentifier(self, *args, **kwds):
-1724 364 return self._value_.isidentifier(*args, **kwds)
-1735 366 def islower(self, *args, **kwds):
-1747 367 return self._value_.islower(*args, **kwds)
-1758 369 def isnumeric(self, *args, **kwds):
-1770 370 return self._value_.isnumeric(*args, **kwds)
-1781 372 def isprintable(self, *args, **kwds):
-1793 373 return self._value_.isprintable(*args, **kwds)
-1804 375 def isspace(self, *args, **kwds):
-1816 376 return self._value_.isspace(*args, **kwds)
-1827 378 def istitle(self, *args, **kwds):
-1839 379 return self._value_.istitle(*args, **kwds)
-1850 381 def isupper(self, *args, **kwds):
-1862 382 return self._value_.isupper(*args, **kwds)
-1873 384 def join(self, *args, **kwds):
-1885 385 return self._value_.join(*args, **kwds)
-1896 387 def ljust(self, *args, **kwds):
-1908 388 return self._value_.ljust(*args, **kwds)
-1919 390 def lower(self, *args, **kwds):
-1931 391 return self._value_.lower(*args, **kwds)
-1942 393 def lstrip(self, *args, **kwds):
-1954 394 return self._value_.lstrip(*args, **kwds)
-1965 396 def partition(self, *args, **kwds):
-1977 397 return self._value_.partition(*args, **kwds)
-1988 399 def removeprefix(self, *args, **kwds):
-2000 400 return self._value_.removeprefix(*args, **kwds)
-2011 402 def removesuffix(self, *args, **kwds):
-2023 403 return self._value_.removesuffix(*args, **kwds)
-2034 405 def replace(self, *args, **kwds):
-2046 406 return self._value_.replace(*args, **kwds)
-2057 408 def rfind(self, *args, **kwds):
-2069 409 return self._value_.rfind(*args, **kwds)
-2080 411 def rindex(self, *args, **kwds):
-2092 412 return self._value_.rindex(*args, **kwds)
-2103 414 def rjust(self, *args, **kwds):
-2115 415 return self._value_.rjust(*args, **kwds)
-2126 417 def rpartition(self, *args, **kwds):
-2138 418 return self._value_.rpartition(*args, **kwds)
-2149 420 def rsplit(self, *args, **kwds):
-2161 421 return self._value_.rsplit(*args, **kwds)
-2172 423 def rstrip(self, *args, **kwds):
-2184 424 return self._value_.rstrip(*args, **kwds)
-2195 426 def split(self, *args, **kwds):
-2207 427 return self._value_.split(*args, **kwds)
-2218 429 def splitlines(self, *args, **kwds):
-2230 430 return self._value_.splitlines(*args, **kwds)
-2241 432 def startswith(self, *args, **kwds):
-2253 433 return self._value_.startswith(*args, **kwds)
-2264 435 def strip(self, *args, **kwds):
-2276 436 return self._value_.strip(*args, **kwds)
-2287 438 def swapcase(self, *args, **kwds):
-2299 439 return self._value_.swapcase(*args, **kwds)
-2310 441 def title(self, *args, **kwds):
-2322 442 return self._value_.title(*args, **kwds)
-2333 444 def translate(self, *args, **kwds):
-2345 445 return self._value_.translate(*args, **kwds)
-2356 447 def upper(self, *args, **kwds):
-2368 448 return self._value_.upper(*args, **kwds)
-2379 450 def zfill(self, *args, **kwds):
-2391 451 return self._value_.zfill(*args, **kwds)
-2403 65 def plain(v):
-2409 67 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
-2421 70 def number(v) -> bool:
-2423 71 return isinstance(v, (int, float))
+g 29
+35 13 def __init__(self, member_name_, member_value_):
+37 14 self._name_ = member_name_
+38 15 self._value_ = member_value_
+39 16 self._sort_order_ = 0
+43 19 def name(self) -> str:
+48 20 return self._name_
+53 23 def value(self):
+55 24 return self._value_
+59 26 def __repr__(self):
+65 27 return f"<{type(self).__name__}.{self._name_}: {self._value_!r}>"
+73 29 def __str__(self):
+79 30 return f"{type(self).__name__}.{self._name_}"
+85 32 def __hash__(self):
+91 33 return hash(self._name_)
+97 35 def __copy__(self):
+102 36 return self
+107 38 def __deepcopy__(self, memo):
+112 39 return self
+117 42 def _add_(members, member):
+128 43 """A new member: the earlier one of its value, where it only gives that another name."""
+139 44 for m in members.values():
+148 45 if m._value_ == member._value_:
+153 46 members[member._name_] = m
+155 47 return m
+160 49 m._sort_order_ + 1
+163 48 member._sort_order_ = (
+164 49 m._sort_order_ + 1
+168 51 members[member._name_] = member
+170 52 return member
+174 55 def _auto_(members):
+183 56 """auto(): one more than the largest value so far."""
+188 57 values = []
+194 58 for m in members.values():
+202 59 if not isinstance(m._value_, (int, float)):
+210 60 raise TypeError("unable to sort non-numeric values")
+214 61 values.append(m._value_)
+219 62 return max(values) + 1 if values else 1
+232 78 def __str__(self):
+238 79 return str(self._value_)
+243 81 def __format__(self, spec):
+249 82 return format(self._value_, spec)
+256 84 def __int__(self):
+261 85 return self._value_
+266 87 def __index__(self):
+271 88 return self._value_
+276 90 def __float__(self):
+281 91 return float(self._value_)
+286 93 def __bool__(self):
+291 94 return self._value_ != 0
+296 96 def __hash__(self):
+302 97 return hash(self._value_)
+308 99 def __neg__(self):
+313 100 return -self._value_
+318 102 def __pos__(self):
+320 103 return self._value_
+324 105 def __invert__(self):
+329 106 return ~self._value_
+334 108 def __abs__(self):
+339 109 return abs(self._value_)
+344 111 def __trunc__(self):
+346 112 return self._value_
+350 114 def __floor__(self):
+352 115 return self._value_
+356 117 def __ceil__(self):
+358 118 return self._value_
+362 120 def __round__(self, ndigits=None):
+367 121 return round(self._value_, ndigits)
+372 123 def __eq__(self, other):
+378 124 return self._value_ == plain(other)
+385 126 def __ne__(self, other):
+390 127 return self._value_ != plain(other)
+397 129 def __lt__(self, other):
+403 130 return self._value_ < plain(other) if number(other) else NotImplemented
+418 132 def __le__(self, other):
+423 133 return self._value_ <= plain(other) if number(other) else NotImplemented
+438 135 def __gt__(self, other):
+443 136 return self._value_ > plain(other) if number(other) else NotImplemented
+458 138 def __ge__(self, other):
+463 139 return self._value_ >= plain(other) if number(other) else NotImplemented
+478 141 def __add__(self, other):
+484 142 return self._value_ + plain(other) if number(other) else NotImplemented
+498 144 def __radd__(self, other):
+503 145 return other + self._value_ if number(other) else NotImplemented
+515 147 def __sub__(self, other):
+521 148 return self._value_ - plain(other) if number(other) else NotImplemented
+535 150 def __rsub__(self, other):
+540 151 return other - self._value_ if number(other) else NotImplemented
+552 153 def __mul__(self, other):
+558 154 return self._value_ * plain(other)
+565 156 def __rmul__(self, other):
+570 157 return other * self._value_
+575 159 def __truediv__(self, other):
+581 160 return self._value_ / plain(other) if number(other) else NotImplemented
+595 162 def __rtruediv__(self, other):
+600 163 return other / self._value_ if number(other) else NotImplemented
+612 165 def __floordiv__(self, other):
+617 166 return self._value_ // plain(other) if number(other) else NotImplemented
+631 168 def __rfloordiv__(self, other):
+636 169 return other // self._value_ if number(other) else NotImplemented
+648 171 def __mod__(self, other):
+653 172 return self._value_ % plain(other) if number(other) else NotImplemented
+667 174 def __rmod__(self, other):
+672 175 return other % self._value_ if number(other) else NotImplemented
+684 177 def __pow__(self, other):
+689 178 return self._value_ ** plain(other) if number(other) else NotImplemented
+703 180 def __rpow__(self, other):
+708 181 return other**self._value_ if number(other) else NotImplemented
+720 183 def __lshift__(self, other):
+725 184 return self._value_ << plain(other) if number(other) else NotImplemented
+739 186 def __rlshift__(self, other):
+744 187 return other << self._value_ if number(other) else NotImplemented
+756 189 def __rshift__(self, other):
+761 190 return self._value_ >> plain(other) if number(other) else NotImplemented
+775 192 def __rrshift__(self, other):
+780 193 return other >> self._value_ if number(other) else NotImplemented
+792 195 def __and__(self, other):
+797 196 return self._value_ & plain(other) if number(other) else NotImplemented
+811 198 def __rand__(self, other):
+816 199 return other & self._value_ if number(other) else NotImplemented
+828 201 def __or__(self, other):
+833 202 return self._value_ | plain(other) if number(other) else NotImplemented
+847 204 def __ror__(self, other):
+852 205 return other | self._value_ if number(other) else NotImplemented
+864 207 def __xor__(self, other):
+869 208 return self._value_ ^ plain(other) if number(other) else NotImplemented
+883 210 def __rxor__(self, other):
+888 211 return other ^ self._value_ if number(other) else NotImplemented
+900 213 def __divmod__(self, other):
+905 214 return divmod(self._value_, plain(other))
+912 216 def __rdivmod__(self, other):
+917 217 return divmod(other, self._value_)
+922 220 def real(self):
+924 221 return self._value_
+928 224 def imag(self):
+930 225 return 0
+934 228 def numerator(self):
+936 229 return self._value_
+940 232 def denominator(self):
+942 233 return 1
+946 235 def conjugate(self):
+953 236 return self._value_.conjugate()
+958 238 def is_integer(self):
+965 239 return self._value_.is_integer()
+970 241 def as_integer_ratio(self):
+977 242 return self._value_.as_integer_ratio()
+982 244 def bit_length(self):
+989 245 return self._value_.bit_length()
+994 247 def bit_count(self):
+1001 248 return self._value_.bit_count()
+1006 250 def to_bytes(self, *args, **kwds):
+1016 251 return self._value_.to_bytes(*args, **kwds)
+1024 257 def __str__(self):
+1029 258 return self._value_
+1034 260 def __format__(self, spec):
+1040 261 return format(self._value_, spec)
+1047 263 def __hash__(self):
+1053 264 return hash(self._value_)
+1059 266 def __len__(self):
+1064 267 return len(self._value_)
+1069 269 def __iter__(self):
+1074 270 return iter(self._value_)
+1079 272 def __contains__(self, part):
+1084 273 return plain(part) in self._value_
+1091 275 def __getitem__(self, key):
+1096 276 return self._value_[key]
+1101 278 def __eq__(self, other):
+1107 279 return self._value_ == plain(other)
+1114 281 def __ne__(self, other):
+1119 282 return self._value_ != plain(other)
+1126 284 def __lt__(self, other):
+1132 285 return self._value_ < plain(other) if isinstance(other, str) else NotImplemented
+1147 287 def __le__(self, other):
+1154 288 return (
+1156 289 self._value_ <= plain(other) if isinstance(other, str) else NotImplemented
+1166 288 return (
+1170 292 def __gt__(self, other):
+1175 293 return self._value_ > plain(other) if isinstance(other, str) else NotImplemented
+1190 295 def __ge__(self, other):
+1197 296 return (
+1199 297 self._value_ >= plain(other) if isinstance(other, str) else NotImplemented
+1209 296 return (
+1213 300 def __add__(self, other):
+1219 301 return self._value_ + plain(other)
+1226 303 def __radd__(self, other):
+1231 304 return other + self._value_ if isinstance(other, str) else NotImplemented
+1243 306 def __mul__(self, n):
+1249 307 return self._value_ * n
+1254 309 def __rmul__(self, n):
+1259 310 return n * self._value_
+1264 312 def __mod__(self, args):
+1269 313 return self._value_ % args
+1274 315 def capitalize(self, *args, **kwds):
+1284 316 return self._value_.capitalize(*args, **kwds)
+1293 318 def casefold(self, *args, **kwds):
+1303 319 return self._value_.casefold(*args, **kwds)
+1311 321 def center(self, *args, **kwds):
+1321 322 return self._value_.center(*args, **kwds)
+1329 324 def count(self, *args, **kwds):
+1339 325 return self._value_.count(*args, **kwds)
+1347 327 def encode(self, *args, **kwds):
+1357 328 return self._value_.encode(*args, **kwds)
+1365 330 def endswith(self, *args, **kwds):
+1375 331 return self._value_.endswith(*args, **kwds)
+1383 333 def expandtabs(self, *args, **kwds):
+1393 334 return self._value_.expandtabs(*args, **kwds)
+1402 336 def find(self, *args, **kwds):
+1412 337 return self._value_.find(*args, **kwds)
+1420 339 def format(self, *args, **kwds):
+1430 340 return self._value_.format(*args, **kwds)
+1438 342 def format_map(self, *args, **kwds):
+1448 343 return self._value_.format_map(*args, **kwds)
+1457 345 def index(self, *args, **kwds):
+1467 346 return self._value_.index(*args, **kwds)
+1475 348 def isalnum(self, *args, **kwds):
+1485 349 return self._value_.isalnum(*args, **kwds)
+1493 351 def isalpha(self, *args, **kwds):
+1503 352 return self._value_.isalpha(*args, **kwds)
+1511 354 def isascii(self, *args, **kwds):
+1521 355 return self._value_.isascii(*args, **kwds)
+1529 357 def isdecimal(self, *args, **kwds):
+1539 358 return self._value_.isdecimal(*args, **kwds)
+1548 360 def isdigit(self, *args, **kwds):
+1558 361 return self._value_.isdigit(*args, **kwds)
+1566 363 def isidentifier(self, *args, **kwds):
+1576 364 return self._value_.isidentifier(*args, **kwds)
+1585 366 def islower(self, *args, **kwds):
+1595 367 return self._value_.islower(*args, **kwds)
+1603 369 def isnumeric(self, *args, **kwds):
+1613 370 return self._value_.isnumeric(*args, **kwds)
+1622 372 def isprintable(self, *args, **kwds):
+1632 373 return self._value_.isprintable(*args, **kwds)
+1641 375 def isspace(self, *args, **kwds):
+1651 376 return self._value_.isspace(*args, **kwds)
+1659 378 def istitle(self, *args, **kwds):
+1669 379 return self._value_.istitle(*args, **kwds)
+1677 381 def isupper(self, *args, **kwds):
+1687 382 return self._value_.isupper(*args, **kwds)
+1695 384 def join(self, *args, **kwds):
+1705 385 return self._value_.join(*args, **kwds)
+1713 387 def ljust(self, *args, **kwds):
+1723 388 return self._value_.ljust(*args, **kwds)
+1731 390 def lower(self, *args, **kwds):
+1741 391 return self._value_.lower(*args, **kwds)
+1749 393 def lstrip(self, *args, **kwds):
+1759 394 return self._value_.lstrip(*args, **kwds)
+1767 396 def partition(self, *args, **kwds):
+1777 397 return self._value_.partition(*args, **kwds)
+1786 399 def removeprefix(self, *args, **kwds):
+1796 400 return self._value_.removeprefix(*args, **kwds)
+1805 402 def removesuffix(self, *args, **kwds):
+1815 403 return self._value_.removesuffix(*args, **kwds)
+1824 405 def replace(self, *args, **kwds):
+1834 406 return self._value_.replace(*args, **kwds)
+1842 408 def rfind(self, *args, **kwds):
+1852 409 return self._value_.rfind(*args, **kwds)
+1860 411 def rindex(self, *args, **kwds):
+1870 412 return self._value_.rindex(*args, **kwds)
+1878 414 def rjust(self, *args, **kwds):
+1888 415 return self._value_.rjust(*args, **kwds)
+1896 417 def rpartition(self, *args, **kwds):
+1906 418 return self._value_.rpartition(*args, **kwds)
+1915 420 def rsplit(self, *args, **kwds):
+1925 421 return self._value_.rsplit(*args, **kwds)
+1933 423 def rstrip(self, *args, **kwds):
+1943 424 return self._value_.rstrip(*args, **kwds)
+1951 426 def split(self, *args, **kwds):
+1961 427 return self._value_.split(*args, **kwds)
+1969 429 def splitlines(self, *args, **kwds):
+1979 430 return self._value_.splitlines(*args, **kwds)
+1988 432 def startswith(self, *args, **kwds):
+1998 433 return self._value_.startswith(*args, **kwds)
+2007 435 def strip(self, *args, **kwds):
+2017 436 return self._value_.strip(*args, **kwds)
+2025 438 def swapcase(self, *args, **kwds):
+2035 439 return self._value_.swapcase(*args, **kwds)
+2043 441 def title(self, *args, **kwds):
+2053 442 return self._value_.title(*args, **kwds)
+2061 444 def translate(self, *args, **kwds):
+2071 445 return self._value_.translate(*args, **kwds)
+2080 447 def upper(self, *args, **kwds):
+2090 448 return self._value_.upper(*args, **kwds)
+2098 450 def zfill(self, *args, **kwds):
+2108 451 return self._value_.zfill(*args, **kwds)
+2117 65 def plain(v):
+2123 67 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
+2134 70 def number(v) -> bool:
+2136 71 return isinstance(v, (int, float))
 file dynamic_nested_class_names.cppm dynamic_nested_class_names.py
-21 15 class Deep:
-35 11 class Item:
-48 19 class Color(Enum):
-56 22 class Num(IntEnum):
-64 25 class Error(Exception):
-72 9 class Outer:
-82 30 class Sub(Outer.Item):
-107 46 attempt(lambda: Outer.Color(5))
-114 47 attempt(lambda: color("a"))
-122 48 attempt(lambda: Outer.Num(5))
-g 164
-165 48 attempt(lambda: Outer.Num(5))
+26 15 class Deep:
+40 11 class Item:
+53 19 class Color(Enum):
+61 22 class Num(IntEnum):
+69 25 class Error(Exception):
+77 9 class Outer:
+87 30 class Sub(Outer.Item):
+112 46 attempt(lambda: Outer.Color(5))
+119 47 attempt(lambda: color("a"))
+127 48 attempt(lambda: Outer.Num(5))
+g 168
+169 48 attempt(lambda: Outer.Num(5))
 file dynamic_nested_class_names.impl.cpp dynamic_nested_class_names.py
-19 16 def __init__(self, v):
-21 17 self.v = v
-40 34 def attempt(f):
-46 35 try:
-48 36 print(f())
-l 47 50
-52 38 print(type(e).__name__, type(e).__qualname__, e)
-l 51 59
-f 41 60 34 attempt
-62 46 attempt(lambda: Outer.Color(5))
-f 63 70 46 <lambda>
-72 47 attempt(lambda: color("a"))
-f 73 80 47 <lambda>
-82 48 attempt(lambda: Outer.Num(5))
-f 83 90 48 <lambda>
-93 41 def main():
-111 42 for x in [Outer.Item(1), Sub(1), Outer.Color.RED, Outer.Num.ONE, Outer.Error("q"), Outer.Item.Deep(1).v]:
-125 43 print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
-146 44 print(type(Outer.Item.Deep(1)).__qualname__)
-149 45 color = [Outer.Color][0]
-152 46 attempt(lambda: Outer.Color(5))
-153 47 attempt(lambda: color("a"))
-155 48 attempt(lambda: Outer.Num(5))
-156 49 try:
-158 50 raise Outer.Error("last")
-l 157 160
-162 52 print(type(e).__name__, type(e).__qualname__, e)
-l 161 170
-f 94 171 41 main
-174 6 from enum import Enum, IntEnum
-180 0 
-198 17 self.v = v
-204 19 class Color(Enum):
-209 20 RED = 1
-223 22 class Num(IntEnum):
-228 23 ONE = 1
-238 26 pass
-251 55 main()
-f 175 252 1 <module>
-256 6 from enum import Enum, IntEnum
+23 16 def __init__(self, v):
+25 17 self.v = v
+44 34 def attempt(f):
+49 35 try:
+51 36 print(f())
+l 50 53
+55 38 print(type(e).__name__, type(e).__qualname__, e)
+l 54 60
+f 45 61 34 attempt
+63 46 attempt(lambda: Outer.Color(5))
+f 64 71 46 <lambda>
+73 47 attempt(lambda: color("a"))
+f 74 81 47 <lambda>
+83 48 attempt(lambda: Outer.Num(5))
+f 84 91 48 <lambda>
+94 41 def main():
+109 42 for x in [Outer.Item(1), Sub(1), Outer.Color.RED, Outer.Num.ONE, Outer.Error("q"), Outer.Item.Deep(1).v]:
+121 43 print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
+137 44 print(type(Outer.Item.Deep(1)).__qualname__)
+140 45 color = [Outer.Color][0]
+143 46 attempt(lambda: Outer.Color(5))
+144 47 attempt(lambda: color("a"))
+145 48 attempt(lambda: Outer.Num(5))
+146 49 try:
+148 50 raise Outer.Error("last")
+l 147 149
+151 52 print(type(e).__name__, type(e).__qualname__, e)
+l 150 157
+f 95 158 41 main
+161 6 from enum import Enum, IntEnum
+167 0 
+185 17 self.v = v
+190 19 class Color(Enum):
+194 20 RED = 1
+207 22 class Num(IntEnum):
+212 23 ONE = 1
+221 26 pass
+230 55 main()
+f 162 231 1 <module>
+235 6 from enum import Enum, IntEnum

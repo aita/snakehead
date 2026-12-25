@@ -23,181 +23,176 @@ import snakehead;
 
 namespace snk::dataclass_fields {
 
+constexpr const char* snk_file_ = "dataclass_fields.py";
+
 // (the __init__ @dataclass generates)
-void Item::init_(snakehead::str name, Kind kind, double weight)
+void Item::init_(str name, Kind kind, double weight)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
     this->kind = kind;
     this->weight = weight;
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Item::repr_() const
+str Item::repr_() const
 {
-    return snakehead::format("Item(name=", snakehead::repr(name), ", kind=", repr_text(kind), ")");
+    return py::format("Item(name=", py::repr(name), ", kind=", repr_text(kind), ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Item::eq_(const Item* snk_h_other) const
+bool Item::eq_(const Item* other) const
 {
-    return this == snk_h_other || name == snk_h_other->name && kind == snk_h_other->kind &&
-            weight == snk_h_other->weight;
+    return this == other || name == other->name && kind == other->kind && weight == other->weight;
 }
 
 // (the __init__ @dataclass generates)
-void Inventory::init_(snakehead::str owner, snakehead::list<Item*> items,
-        snakehead::set<snakehead::str> tags, snakehead::dict<snakehead::str, snakehead::Int> counts,
-        snakehead::list<Item*> starters, snakehead::list<snakehead::Int> slots)
+void Inventory::init_(str owner, list<Item*> items, set<str> tags, dict<str, Int> counts,
+        list<Item*> starters, list<Int> slots)
 {
-    this->owner = snakehead::stored<snakehead::str>(this, owner);
-    this->items = snakehead::stored<snakehead::list<Item*>>(this, items);
-    this->tags = snakehead::stored<snakehead::set<snakehead::str>>(this, tags);
-    this->counts = snakehead::stored<snakehead::dict<snakehead::str, snakehead::Int>>(this, counts);
-    this->starters = snakehead::stored<snakehead::list<Item*>>(this, starters);
-    this->slots = snakehead::stored<snakehead::list<snakehead::Int>>(this, slots);
-    this->log = snakehead::stored<snakehead::list<snakehead::str>>(this,
-            snakehead::list<snakehead::str>());
+    this->owner = py::stored<str>(this, owner);
+    this->items = py::stored<list<Item*>>(this, items);
+    this->tags = py::stored<set<str>>(this, tags);
+    this->counts = py::stored<dict<str, Int>>(this, counts);
+    this->starters = py::stored<list<Item*>>(this, starters);
+    this->slots = py::stored<list<Int>>(this, slots);
+    this->log = py::stored<list<str>>(this, list<str>());
     this->version = 1;
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Inventory::repr_() const
+str Inventory::repr_() const
 {
-    return snakehead::format("Inventory(owner=", snakehead::repr(owner), ", items=", items,
-            ", counts=", counts, ", starters=", starters, ", slots=", slots, ", log=", log,
-            ", version=", version, ")");
+    return py::format("Inventory(owner=", py::repr(owner), ", items=", items, ", counts=", counts,
+            ", starters=", starters, ", slots=", slots, ", log=", log, ", version=", version, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Inventory::str_()
+str Inventory::str_()
 {
     return repr_();
 }
 
 // (the __eq__ @dataclass generates)
-bool Inventory::eq_(const Inventory* snk_h_other) const
+bool Inventory::eq_(const Inventory* other) const
 {
-    return this == snk_h_other || owner == snk_h_other->owner &&
-            snakehead::py_eq(items, snk_h_other->items) &&
-            snakehead::py_eq(tags, snk_h_other->tags) &&
-            snakehead::py_eq(counts, snk_h_other->counts) &&
-            snakehead::py_eq(starters, snk_h_other->starters) &&
-            snakehead::py_eq(slots, snk_h_other->slots) && version == snk_h_other->version;
+    return this == other || owner == other->owner && py::py_eq(items, other->items) &&
+            py::py_eq(tags, other->tags) && py::py_eq(counts, other->counts) &&
+            py::py_eq(starters, other->starters) && py::py_eq(slots, other->slots) &&
+            version == other->version;
 }
 
 // L40: def add(self, item: Item) -> bool:
 bool Inventory::add(Item* item)
 {
-    if (snakehead::len(items) >= Inventory::LIMIT) {
-        log.append("full: " + item->name);
+    if (py::len(this->items) >= Inventory::LIMIT) {
+        this->log.append("full: " + item->name);
         return false;
     }
-    items.append(item);
-    log.append("added " + item->name);
-    version += 1;
+    this->items.append(item);
+    this->log.append("added " + item->name);
+    this->version += 1;
     return true;
 }
 
 // (the __init__ @dataclass generates)
-void Options::init_(snakehead::Int width, snakehead::Int height, snakehead::str title)
+void Options::init_(Int width, Int height, str title)
 {
-    this->width = snakehead::stored<snakehead::Int>(this, width);
-    this->height = snakehead::stored<snakehead::Int>(this, height);
-    this->title = snakehead::stored<snakehead::str>(this, title);
+    this->width = py::stored<Int>(this, width);
+    this->height = py::stored<Int>(this, height);
+    this->title = py::stored<str>(this, title);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Options::repr_() const
+str Options::repr_() const
 {
-    return snakehead::format("Options(width=", width, ", height=", height, ", title=",
-            snakehead::repr(title), ")");
+    return py::format("Options(width=", width, ", height=", height, ", title=", py::repr(title),
+            ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Options::str_()
+str Options::str_()
 {
     return repr_();
 }
 
 // (the __init__ @dataclass generates)
-void Window::init_(snakehead::str name, snakehead::Int x, snakehead::Int y, bool visible)
+void Window::init_(str name, Int x, Int y, bool visible)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    this->x = snakehead::stored<snakehead::Int>(this, x);
-    this->y = snakehead::stored<snakehead::Int>(this, y);
+    this->name = py::stored<str>(this, name);
+    this->x = py::stored<Int>(this, x);
+    this->y = py::stored<Int>(this, y);
     this->visible = visible;
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Window::repr_() const
+str Window::repr_() const
 {
-    return snakehead::format("Window(name=", snakehead::repr(name), ", x=", x, ", y=", y,
-            ", visible=", visible, ")");
+    return py::format("Window(name=", py::repr(name), ", x=", x, ", y=", y, ", visible=", visible,
+            ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Window::str_()
+str Window::str_()
 {
     return repr_();
 }
 
 // (the __init__ @dataclass generates)
-void Account::init_(snakehead::str owner, snakehead::Int cents, snakehead::str secret, double rate,
-        snakehead::Int bonus)
+void Account::init_(str owner, Int cents, str secret, double rate, Int bonus)
 {
-    this->owner = snakehead::stored<snakehead::str>(this, owner);
-    this->cents = snakehead::stored<snakehead::Int>(this, cents);
-    this->secret = snakehead::stored<snakehead::str>(this, secret);
+    this->owner = py::stored<str>(this, owner);
+    this->cents = py::stored<Int>(this, cents);
+    this->secret = py::stored<str>(this, secret);
     post_init_(rate, bonus);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Account::repr_() const
+str Account::repr_() const
 {
-    return snakehead::format("Account(owner=", snakehead::repr(owner), ", cents=", cents, ")");
+    return py::format("Account(owner=", py::repr(owner), ", cents=", cents, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Account::str_()
+str Account::str_()
 {
     return repr_();
 }
 
 // (the __eq__ @dataclass generates)
-bool Account::eq_(const Account* snk_h_other) const
+bool Account::eq_(const Account* other) const
 {
-    return this == snk_h_other || owner == snk_h_other->owner && cents == snk_h_other->cents;
+    return this == other || owner == other->owner && cents == other->cents;
 }
 
 // L74: def __post_init__(self, rate: float, bonus: int) -> None:
-SNK_SMALL void Account::post_init_(double rate, snakehead::Int bonus)
+SNK_SMALL void Account::post_init_(double rate, Int bonus)
 {
     SNK_DEF("__post_init__", 74, void);
 
     // L75: self.cents = self.cents + int(self.cents * rate) + bonus
-    snakehead::Int tmp_1 = cents;
+    Int tmp_1 = this->cents;
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(cents, value_1), 75);
-    snakehead::Int tmp_2 = snakehead::to_int(value_1 * rate);  SNK_CHECK(75);
-    cents = snakehead::stored<snakehead::Int>(this, snakehead::own::add<1>(tmp_1 + tmp_2, bonus));
+    SNK_REQUIRE(py::to_float(this->cents, value_1), 75);
+    Int tmp_2 = py::to_int(value_1 * rate);  SNK_CHECK(75);
+    this->cents = py::stored<Int>(this, py::own::add<1>(tmp_1 + tmp_2, bonus));
 }
 
 // (the __init__ @dataclass generates)
-void Size::init_(snakehead::Int w, snakehead::Int h, snakehead::str unit)
+void Size::init_(Int w, Int h, str unit)
 {
-    this->w = snakehead::stored<snakehead::Int>(this, w);
-    this->h = snakehead::stored<snakehead::Int>(this, h);
-    this->unit = snakehead::stored<snakehead::str>(this, unit);
+    this->w = py::stored<Int>(this, w);
+    this->h = py::stored<Int>(this, h);
+    this->unit = py::stored<str>(this, unit);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Size::repr_() const
+str Size::repr_() const
 {
-    return snakehead::format("Size(w=", w, ", h=", h, ", unit=", snakehead::repr(unit), ")");
+    return py::format("Size(w=", w, ", h=", h, ", unit=", py::repr(unit), ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Size::str_()
+str Size::str_()
 {
     return repr_();
 }
@@ -209,122 +204,109 @@ SNK_SMALL double Size::scaled()
 
     // L86: return self.w * self.SCALE
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(w, value_1), 86);
+    SNK_REQUIRE(py::to_float(this->w, value_1), 86);
     return value_1 * Size::SCALE;
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Point::repr_() const
+str Point::repr_() const
 {
-    return snakehead::format("Point(x=", x, ", y=", y, ", label=", label, ")");
+    return py::format("Point(x=", x, ", y=", y, ", label=", label, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Point::eq_(const Point& snk_h_other) const
+bool Point::eq_(const Point& other) const
 {
-    return x == snk_h_other.x && y == snk_h_other.y;
+    return x == other.x && y == other.y;
 }
 
 // (the __init__ @dataclass generates)
-void Rgb::init_(snakehead::Int r, snakehead::Int g, snakehead::Int b)
+void Rgb::init_(Int r, Int g, Int b)
 {
-    this->r = snakehead::stored<snakehead::Int>(this, r);
-    this->g = snakehead::stored<snakehead::Int>(this, g);
-    this->b = snakehead::stored<snakehead::Int>(this, b);
+    this->r = py::stored<Int>(this, r);
+    this->g = py::stored<Int>(this, g);
+    this->b = py::stored<Int>(this, b);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Rgb::repr_() const
+str Rgb::repr_() const
 {
-    return snakehead::format("Rgb(r=", r, ", g=", g, ", b=", b, ")");
+    return py::format("Rgb(r=", r, ", g=", g, ", b=", b, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Rgb::str_()
+str Rgb::str_()
 {
     return repr_();
 }
 
 // L21: def starter_items() -> list[Item]:
-SNK_SMALL snakehead::list<Item*> starter_items()
+SNK_SMALL list<Item*> starter_items()
 {
-    SNK_DEF("starter_items", 21, snakehead::list<Item*>);
+    SNK_DEF("starter_items", 21, list<Item*>);
 
-    snakehead::print("starter_items runs");  SNK_GC();
-    return snakehead::list<Item*>{snakehead::init_rooted(snakehead::make<Item>(), "knife",
-            Kind::TOOL, 1.0), snakehead::init_rooted(snakehead::make<Item>(), "bread", Kind::FOOD,
-            0.5)};
+    py::print("starter_items runs");  SNK_GC();
+    return list<Item*>{py::init_rooted(py::make<Item>(), "knife", Kind::TOOL, 1.0),
+            py::init_rooted(py::make<Item>(), "bread", Kind::FOOD, 0.5)};
 }
 
 // L109: def main() -> None:
 void main()
 {
     SNK_DEF("main", 109, void);
-    SNK_ROOTS((snakehead::stack<Inventory>) inventory_obj,
-            (snakehead::stack<Inventory>) inventory_obj_1,
-            (snakehead::stack<Inventory>) inventory_obj_2,
-            (snakehead::stack<Inventory>) inventory_obj_3, (snakehead::stack<Options>) options_obj,
-            (snakehead::stack<Options>) options_obj_1, (snakehead::stack<Window>) window_obj,
-            (snakehead::stack<Window>) window_obj_1, (snakehead::stack<Account>) account_obj,
-            (snakehead::stack<Account>) account_obj_1, (snakehead::stack<Account>) account_obj_2,
-            (snakehead::stack<Account>) account_obj_3, (snakehead::stack<Size>) size_obj,
-            (snakehead::stack<Size>) size_obj_1, (snakehead::stack<Size>) size_obj_2,
-            (snakehead::stack<Account>) account_obj_4, (snakehead::stack<Rgb>) rgb_obj,
-            (snakehead::list<Item*>) items, (snakehead::set<snakehead::str>) tags,
-            (snakehead::dict<snakehead::str, snakehead::Int>) counts,
-            (snakehead::list<Item*>) starter_items_1, (Inventory*) a,
-            (snakehead::list<Item*>) items_1, (snakehead::set<snakehead::str>) tags_1,
-            (snakehead::dict<snakehead::str, snakehead::Int>) counts_1,
-            (snakehead::list<Item*>) starter_items_2, (Inventory*) b,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) name,
-            (snakehead::list<Item*>) items_2, (snakehead::set<snakehead::str>) tags_2,
-            (snakehead::dict<snakehead::str, snakehead::Int>) counts_2,
-            (snakehead::list<Item*>) starter_items_3, (Inventory*) c, (Options*) o,
-            (Options*) snk_h_print_arg1_129_4, (Window*) w, (Window*) snk_h_print_arg1_131_4,
-            (Account*) acc, (Account*) snk_h_print_arg0_135_4, (Account*) snk_h_print_arg1_135_4,
-            (Account*) account_1, (Size*) s, (Size*) t, (Size*) snk_h_print_arg2_141_4,
+    SNK_ROOTS((py::stack<Inventory>) inventory_obj, (py::stack<Inventory>) inventory_obj_1,
+            (py::stack<Inventory>) inventory_obj_2, (py::stack<Inventory>) inventory_obj_3,
+            (py::stack<Options>) options_obj, (py::stack<Options>) options_obj_1,
+            (py::stack<Window>) window_obj, (py::stack<Window>) window_obj_1,
+            (py::stack<Account>) account_obj, (py::stack<Account>) account_obj_1,
+            (py::stack<Account>) account_obj_2, (py::stack<Account>) account_obj_3,
+            (py::stack<Size>) size_obj, (py::stack<Size>) size_obj_1, (py::stack<Size>) size_obj_2,
+            (py::stack<Account>) account_obj_4, (py::stack<Rgb>) rgb_obj, (list<Item*>) items,
+            (set<str>) tags, (dict<str, Int>) counts, (list<Item*>) starter_items_1, (Inventory*) a,
+            (list<Item*>) items_1, (set<str>) tags_1, (dict<str, Int>) counts_1,
+            (list<Item*>) starter_items_2, (Inventory*) b, (py::shadow::ErasedWide) held,
+            (str) name, (list<Item*>) items_2, (set<str>) tags_2, (dict<str, Int>) counts_2,
+            (list<Item*>) starter_items_3, (Inventory*) c, (Options*) o, (Options*) print_arg1,
+            (Window*) w, (Window*) print_arg1_2, (Account*) acc, (Account*) print_arg0,
+            (Account*) print_arg1_4, (Account*) account_1, (Size*) s, (Size*) t, (Size*) print_arg2,
             (Account*) acc2, (Point) p, (Point) q, (Seg) seg, (Rgb*) rgb);
 
-    snakehead::stack<Inventory> inventory_obj;  SNK_KEEP(inventory_obj);
-    snakehead::stack<Inventory> inventory_obj_1;  SNK_KEEP(inventory_obj_1);
-    snakehead::stack<Inventory> inventory_obj_2;  SNK_KEEP(inventory_obj_2);
-    snakehead::stack<Inventory> inventory_obj_3;  SNK_KEEP(inventory_obj_3);
-    snakehead::stack<Options> options_obj;  SNK_KEEP(options_obj);
-    snakehead::stack<Options> options_obj_1;  SNK_KEEP(options_obj_1);
-    snakehead::stack<Window> window_obj;  SNK_KEEP(window_obj);
-    snakehead::stack<Window> window_obj_1;  SNK_KEEP(window_obj_1);
-    snakehead::stack<Account> account_obj;  SNK_KEEP(account_obj);
-    snakehead::stack<Account> account_obj_1;  SNK_KEEP(account_obj_1);
-    snakehead::stack<Account> account_obj_2;  SNK_KEEP(account_obj_2);
-    snakehead::stack<Account> account_obj_3;  SNK_KEEP(account_obj_3);
-    snakehead::stack<Size> size_obj;  SNK_KEEP(size_obj);
-    snakehead::stack<Size> size_obj_1;  SNK_KEEP(size_obj_1);
-    snakehead::stack<Size> size_obj_2;  SNK_KEEP(size_obj_2);
-    snakehead::stack<Account> account_obj_4;  SNK_KEEP(account_obj_4);
-    snakehead::stack<Rgb> rgb_obj;  SNK_KEEP(rgb_obj);
+    py::stack<Inventory> inventory_obj;  SNK_KEEP(inventory_obj);
+    py::stack<Inventory> inventory_obj_1;  SNK_KEEP(inventory_obj_1);
+    py::stack<Inventory> inventory_obj_2;  SNK_KEEP(inventory_obj_2);
+    py::stack<Inventory> inventory_obj_3;  SNK_KEEP(inventory_obj_3);
+    py::stack<Options> options_obj;  SNK_KEEP(options_obj);
+    py::stack<Options> options_obj_1;  SNK_KEEP(options_obj_1);
+    py::stack<Window> window_obj;  SNK_KEEP(window_obj);
+    py::stack<Window> window_obj_1;  SNK_KEEP(window_obj_1);
+    py::stack<Account> account_obj;  SNK_KEEP(account_obj);
+    py::stack<Account> account_obj_1;  SNK_KEEP(account_obj_1);
+    py::stack<Account> account_obj_2;  SNK_KEEP(account_obj_2);
+    py::stack<Account> account_obj_3;  SNK_KEEP(account_obj_3);
+    py::stack<Size> size_obj;  SNK_KEEP(size_obj);
+    py::stack<Size> size_obj_1;  SNK_KEEP(size_obj_1);
+    py::stack<Size> size_obj_2;  SNK_KEEP(size_obj_2);
+    py::stack<Account> account_obj_4;  SNK_KEEP(account_obj_4);
+    py::stack<Rgb> rgb_obj;  SNK_KEEP(rgb_obj);
     // L110: a = Inventory("ann")
-    snakehead::list<Item*> items = snakehead::list<Item*>();  SNK_KEEP(items); SNK_GC();
-    snakehead::set<snakehead::str> tags = snakehead::set<snakehead::str>();
-            SNK_KEEP(tags); SNK_GC();
-    snakehead::dict<snakehead::str, snakehead::Int> counts =
-            snakehead::dict<snakehead::str, snakehead::Int>();  SNK_KEEP(counts); SNK_GC();
-    snakehead::list<Item*> starter_items_1 = ::snk::dataclass_fields::starter_items();
+    list<Item*> items = list<Item*>();  SNK_KEEP(items); SNK_GC();
+    set<str> tags = set<str>();  SNK_KEEP(tags); SNK_GC();
+    dict<str, Int> counts = dict<str, Int>();  SNK_KEEP(counts); SNK_GC();
+    list<Item*> starter_items_1 = dataclass_fields::starter_items();
             SNK_KEEP(starter_items_1); SNK_CHECK(110);
-    Inventory* a = snakehead::init_rooted(inventory_obj.make(), "ann", items, tags, counts,
-            starter_items_1, snakehead::list<snakehead::Int>{0, 0, 0});
+    Inventory* a = py::init_rooted(inventory_obj.make(), "ann", items, tags, counts,
+            starter_items_1, list<Int>{0, 0, 0});
             SNK_KEEP(a); SNK_DROP(counts, items, starter_items_1, tags); SNK_GC();
     // L111: b = Inventory("bob")
-    snakehead::list<Item*> items_1 = snakehead::list<Item*>();  SNK_KEEP(items_1); SNK_GC();
-    snakehead::set<snakehead::str> tags_1 = snakehead::set<snakehead::str>();
-            SNK_KEEP(tags_1); SNK_GC();
-    snakehead::dict<snakehead::str, snakehead::Int> counts_1 =
-            snakehead::dict<snakehead::str, snakehead::Int>();  SNK_KEEP(counts_1); SNK_GC();
-    snakehead::list<Item*> starter_items_2 = ::snk::dataclass_fields::starter_items();
+    list<Item*> items_1 = list<Item*>();  SNK_KEEP(items_1); SNK_GC();
+    set<str> tags_1 = set<str>();  SNK_KEEP(tags_1); SNK_GC();
+    dict<str, Int> counts_1 = dict<str, Int>();  SNK_KEEP(counts_1); SNK_GC();
+    list<Item*> starter_items_2 = dataclass_fields::starter_items();
             SNK_KEEP(starter_items_2); SNK_CHECK(111);
-    Inventory* b = snakehead::init_rooted(inventory_obj_1.make(), "bob", items_1, tags_1, counts_1,
-            starter_items_2, snakehead::list<snakehead::Int>{0, 0, 0});
+    Inventory* b = py::init_rooted(inventory_obj_1.make(), "bob", items_1, tags_1, counts_1,
+            starter_items_2, list<Int>{0, 0, 0});
             SNK_KEEP(b); SNK_DROP(counts_1, items_1, starter_items_2, tags_1); SNK_GC();
-    a->add(snakehead::init_rooted(snakehead::make<Item>(), "rope", Kind::TOOL, 1.0));  SNK_GC();
+    a->add(py::init_rooted(py::make<Item>(), "rope", Kind::TOOL, 1.0));  SNK_GC();
     // L113: a.items[0].weight = 2.5
     Item* item_1 = nullptr;
     SNK_REQUIRE(a->items.item(0, item_1), 113);
@@ -332,219 +314,198 @@ void main()
     SNK_REQUIRE(a->slots.put(0, 5), 114);
     a->tags.add("red");  SNK_GC();
     a->counts.set("rope", 1);
-    snakehead::print(a->items, b->items, a->slots, b->slots, a->tags.sorted(), b->tags.sorted(),
-            a->counts, b->counts);  SNK_CHECK_GC(118);
+    py::print(a->items, b->items, a->slots, b->slots, a->tags.sorted(), b->tags.sorted(), a->counts,
+            b->counts);  SNK_CHECK_GC(118);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{"axe", "saw", "pin"};
-                SNK_KEEP(snk_held_1);
-        for (snakehead::str name : snk_held_1) {  SNK_KEEP(name); SNK_GC_POLL(119);
-            a->add(snakehead::init_rooted(snakehead::make<Item>(), name, Kind::TOOL, 1.0));
+        auto&& held = list<str>{"axe", "saw", "pin"};  SNK_KEEP(held);
+        for (str name : held) {  SNK_KEEP(name); SNK_GC_POLL(119);
+            a->add(py::init_rooted(py::make<Item>(), name, Kind::TOOL, 1.0));
         }
     }
-    snakehead::print(snakehead::len(a->items), a->log, a->version, b->version);  SNK_CHECK_GC(121);
+    py::print(py::len(a->items), a->log, a->version, b->version);  SNK_CHECK_GC(121);
     // L122: print(a)
-    snakehead::str _str_1 = a->str_();  SNK_CHECK(122);
-    snakehead::print(_str_1);  SNK_CHECK_GC(122);
-    snakehead::print(
-            a->eq_(snakehead::init_rooted(inventory_obj_2.make(), "ann", a->items, a->tags,
-            snakehead::dict<snakehead::str, snakehead::Int>(), a->starters,
-            snakehead::list<snakehead::Int>{0, 0, 0})));  SNK_DROP(a); SNK_GC();
+    str _str_1 = a->str_();  SNK_CHECK(122);
+    py::print(_str_1);  SNK_CHECK_GC(122);
+    py::print(
+            a->eq_(py::init_rooted(inventory_obj_2.make(), "ann", a->items, a->tags,
+            dict<str, Int>(), a->starters, list<Int>{0, 0, 0})));  SNK_DROP(a); SNK_GC();
     // L124: c = Inventory("cy", [Item("cup", Kind.FOOD)], {"blue"}, {"x": 1})
-    snakehead::list<Item*> items_2 =
-            snakehead::list<Item*>{snakehead::init_rooted(snakehead::make<Item>(), "cup",
-            Kind::FOOD, 1.0)};  SNK_KEEP(items_2); SNK_GC();
-    snakehead::set<snakehead::str> tags_2 = snakehead::set<snakehead::str>{"blue"};
-            SNK_KEEP(tags_2);
-    snakehead::dict<snakehead::str, snakehead::Int> counts_2 =
-            snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1}};  SNK_KEEP(counts_2);
-    snakehead::list<Item*> starter_items_3 = ::snk::dataclass_fields::starter_items();
+    list<Item*> items_2 = list<Item*>{py::init_rooted(py::make<Item>(), "cup", Kind::FOOD, 1.0)};
+            SNK_KEEP(items_2); SNK_GC();
+    set<str> tags_2 = set<str>{"blue"};  SNK_KEEP(tags_2);
+    dict<str, Int> counts_2 = dict<str, Int>{{"x", 1}};  SNK_KEEP(counts_2);
+    list<Item*> starter_items_3 = dataclass_fields::starter_items();
             SNK_KEEP(starter_items_3); SNK_CHECK(124);
-    Inventory* c = snakehead::init_rooted(inventory_obj_3.make(), "cy", items_2, tags_2, counts_2,
-            starter_items_3, snakehead::list<snakehead::Int>{0, 0, 0});
+    Inventory* c = py::init_rooted(inventory_obj_3.make(), "cy", items_2, tags_2, counts_2,
+            starter_items_3, list<Int>{0, 0, 0});
             SNK_KEEP(c); SNK_DROP(counts_2, items_2, starter_items_3, tags_2); SNK_GC();
-    snakehead::print(c->owner, c->items, c->tags.sorted(), c->counts, snakehead::len(c->starters),
-            c->slots);  SNK_DROP(c); SNK_CHECK_GC(125);
-    snakehead::print(Inventory::LIMIT, Inventory::LIMIT);  SNK_GC();
+    py::print(c->owner, c->items, c->tags.sorted(), c->counts, py::len(c->starters), c->slots);
+            SNK_DROP(c); SNK_CHECK_GC(125);
+    py::print(Inventory::LIMIT, Inventory::LIMIT);  SNK_GC();
 
-    Options* o = snakehead::init_rooted(options_obj.make(), 80, 24, "main");  SNK_KEEP(o); SNK_GC();
+    Options* o = py::init_rooted(options_obj.make(), 80, 24, "main");  SNK_KEEP(o); SNK_GC();
     // L129: print(o, Options(height=10, title="t", width=5))
-    Options* snk_h_print_arg1_129_4 = snakehead::init_rooted(options_obj_1.make(), 5, 10, "t");
-            SNK_KEEP(snk_h_print_arg1_129_4); SNK_GC();
-    snakehead::str snk_h_print_text0_129_4 = o->str_();  SNK_DROP(o); SNK_CHECK(129);
-    snakehead::str snk_h_print_text1_129_4 = snk_h_print_arg1_129_4->str_();
-            SNK_DROP(snk_h_print_arg1_129_4); SNK_CHECK(129);
-    snakehead::print(snk_h_print_text0_129_4, snk_h_print_text1_129_4);  SNK_CHECK_GC(129);
-    Window* w = snakehead::init_rooted(window_obj.make(), "w", 3, 0, false);  SNK_KEEP(w); SNK_GC();
+    Options* print_arg1 = py::init_rooted(options_obj_1.make(), 5, 10, "t");
+            SNK_KEEP(print_arg1); SNK_GC();
+    str print_text0 = o->str_();  SNK_DROP(o); SNK_CHECK(129);
+    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(129);
+    py::print(print_text0, print_text1);  SNK_CHECK_GC(129);
+    Window* w = py::init_rooted(window_obj.make(), "w", 3, 0, false);  SNK_KEEP(w); SNK_GC();
     // L131: print(w, Window("v", y=7))
-    Window* snk_h_print_arg1_131_4 = snakehead::init_rooted(window_obj_1.make(), "v", 0, 7, true);
-            SNK_KEEP(snk_h_print_arg1_131_4); SNK_GC();
-    snakehead::str snk_h_print_text0_131_4 = w->str_();  SNK_CHECK(131);
-    snakehead::str snk_h_print_text1_131_4 = snk_h_print_arg1_131_4->str_();
-            SNK_DROP(snk_h_print_arg1_131_4); SNK_CHECK(131);
-    snakehead::print(snk_h_print_text0_131_4, snk_h_print_text1_131_4);  SNK_CHECK_GC(131);
+    Window* print_arg1_2 = py::init_rooted(window_obj_1.make(), "v", 0, 7, true);
+            SNK_KEEP(print_arg1_2); SNK_GC();
+    str print_text0_2 = w->str_();  SNK_CHECK(131);
+    str print_text1_2 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(131);
+    py::print(print_text0_2, print_text1_2);  SNK_CHECK_GC(131);
 
-    Account* acc = snakehead::init_rooted(account_obj.make(), "ann", 1000, "pw", 0.5, 7);
+    Account* acc = py::init_rooted(account_obj.make(), "ann", 1000, "pw", 0.5, 7);
             SNK_KEEP(acc); SNK_CHECK_GC(133);
     // L134: print(acc, acc.cents)
-    snakehead::Int snk_h_print_arg1_134_4 = acc->cents;
-    snakehead::str snk_h_print_text0_134_4 = acc->str_();  SNK_CHECK(134);
-    snakehead::print(snk_h_print_text0_134_4, snk_h_print_arg1_134_4);  SNK_CHECK_GC(134);
+    Int print_arg1_3 = acc->cents;
+    str print_text0_3 = acc->str_();  SNK_CHECK(134);
+    py::print(print_text0_3, print_arg1_3);  SNK_CHECK_GC(134);
     // L135: print(Account("bob", 200), Account("bob", 200, bonus=1))
-    Account* snk_h_print_arg0_135_4 =
-            snakehead::init_rooted(account_obj_1.make(), "bob", 200, "", 0.0, 0);
-            SNK_KEEP(snk_h_print_arg0_135_4); SNK_CHECK_GC(135);
-    Account* snk_h_print_arg1_135_4 =
-            snakehead::init_rooted(account_obj_2.make(), "bob", 200, "", 0.0, 1);
-            SNK_KEEP(snk_h_print_arg1_135_4); SNK_CHECK_GC(135);
-    snakehead::str snk_h_print_text0_135_4 = snk_h_print_arg0_135_4->str_();
-            SNK_DROP(snk_h_print_arg0_135_4); SNK_CHECK(135);
-    snakehead::str snk_h_print_text1_135_4 = snk_h_print_arg1_135_4->str_();
-            SNK_DROP(snk_h_print_arg1_135_4); SNK_CHECK(135);
-    snakehead::print(snk_h_print_text0_135_4, snk_h_print_text1_135_4);  SNK_CHECK_GC(135);
+    Account* print_arg0 = py::init_rooted(account_obj_1.make(), "bob", 200, "", 0.0, 0);
+            SNK_KEEP(print_arg0); SNK_CHECK_GC(135);
+    Account* print_arg1_4 = py::init_rooted(account_obj_2.make(), "bob", 200, "", 0.0, 1);
+            SNK_KEEP(print_arg1_4); SNK_CHECK_GC(135);
+    str print_text0_4 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(135);
+    str print_text1_3 = print_arg1_4->str_();  SNK_DROP(print_arg1_4); SNK_CHECK(135);
+    py::print(print_text0_4, print_text1_3);  SNK_CHECK_GC(135);
     // L136: print(acc == Account("ann", 1507, "other"))
-    Account* account_1 = snakehead::init_rooted(account_obj_3.make(), "ann", 1507, "other", 0.0, 0);
+    Account* account_1 = py::init_rooted(account_obj_3.make(), "ann", 1507, "other", 0.0, 0);
             SNK_KEEP(account_1); SNK_CHECK_GC(136);
-    snakehead::print(acc->eq_(account_1));  SNK_KEEP(account_1); SNK_DROP(account_1); SNK_GC();
+    py::print(acc->eq_(account_1));  SNK_KEEP(account_1); SNK_DROP(account_1); SNK_GC();
 
-    Size* s = snakehead::init_rooted(size_obj.make(), 3, 4, "px");  SNK_KEEP(s); SNK_GC();
+    Size* s = py::init_rooted(size_obj.make(), 3, 4, "px");  SNK_KEEP(s); SNK_GC();
     // L139: print(s.scaled(), Size.SCALE, s)
     double scaled_1 = s->scaled();  SNK_CHECK(139);
-    snakehead::str _str_2 = s->str_();  SNK_CHECK(139);
-    snakehead::print(scaled_1, Size::SCALE, _str_2);  SNK_CHECK_GC(139);
-    Size* t = snakehead::init_rooted(size_obj_1.make(), s->w, 10, s->unit);  SNK_KEEP(t); SNK_GC();
+    str _str_2 = s->str_();  SNK_CHECK(139);
+    py::print(scaled_1, Size::SCALE, _str_2);  SNK_CHECK_GC(139);
+    Size* t = py::init_rooted(size_obj_1.make(), s->w, 10, s->unit);  SNK_KEEP(t); SNK_GC();
     // L141: print(t, s, replace(t, unit="em", w=1))
-    Size* snk_h_print_arg2_141_4 = snakehead::init_rooted(size_obj_2.make(), 1, t->h, "em");
-            SNK_KEEP(snk_h_print_arg2_141_4); SNK_GC();
-    snakehead::str snk_h_print_text0_141_4 = t->str_();  SNK_DROP(t); SNK_CHECK(141);
-    snakehead::str snk_h_print_text1_141_4 = s->str_();  SNK_CHECK(141);
-    snakehead::str snk_h_print_text2_141_4 = snk_h_print_arg2_141_4->str_();
-            SNK_DROP(snk_h_print_arg2_141_4); SNK_CHECK(141);
-    snakehead::print(snk_h_print_text0_141_4, snk_h_print_text1_141_4, snk_h_print_text2_141_4);
-            SNK_CHECK_GC(141);
-    Account* acc2 = snakehead::init_rooted(account_obj_4.make(), acc->owner, 5, acc->secret, 0.0,
-            2);  SNK_KEEP(acc2); SNK_DROP(acc); SNK_CHECK_GC(142);
+    Size* print_arg2 = py::init_rooted(size_obj_2.make(), 1, t->h, "em");
+            SNK_KEEP(print_arg2); SNK_GC();
+    str print_text0_5 = t->str_();  SNK_DROP(t); SNK_CHECK(141);
+    str print_text1_4 = s->str_();  SNK_CHECK(141);
+    str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(141);
+    py::print(print_text0_5, print_text1_4, print_text2);  SNK_CHECK_GC(141);
+    Account* acc2 = py::init_rooted(account_obj_4.make(), acc->owner, 5, acc->secret, 0.0, 2);
+            SNK_KEEP(acc2); SNK_DROP(acc); SNK_CHECK_GC(142);
     // L143: print(acc2, acc2.secret)
-    snakehead::str snk_h_print_arg1_143_4 = acc2->secret;
-    snakehead::str snk_h_print_text0_143_4 = acc2->str_();  SNK_DROP(acc2); SNK_CHECK(143);
-    snakehead::print(snk_h_print_text0_143_4, snk_h_print_arg1_143_4);  SNK_CHECK_GC(143);
+    str print_arg1_5 = acc2->secret;
+    str print_text0_6 = acc2->str_();  SNK_DROP(acc2); SNK_CHECK(143);
+    py::print(print_text0_6, print_arg1_5);  SNK_CHECK_GC(143);
 
     Point p{1, 2, 9};  SNK_KEEP(p);
     Point q{p.x, 5, p.label};  SNK_KEEP(q);
-    snakehead::print(p, q, p.eq_(Point{1, 2, 0}),
-            std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{p.x, p.y, p.label},
-            std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{q.x, q.y, q.label});
-            SNK_KEEP(p, q); SNK_CHECK_GC(147);
+    py::print(p, q, p.eq_(Point{1, 2, 0}), std::tuple<Int, Int, Int>{p.x, p.y, p.label},
+            std::tuple<Int, Int, Int>{q.x, q.y, q.label});  SNK_KEEP(p, q); SNK_CHECK_GC(147);
     Seg seg{p, q};  SNK_KEEP(seg); SNK_DROP(p, q);
-    snakehead::print(
-            std::pair<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>,
-            std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>>{
-            std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{seg.a.x, seg.a.y,
-            seg.a.label}, std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{seg.b.x,
-            seg.b.y, seg.b.label}}, std::tuple<snakehead::Int, snakehead::Int, snakehead::str>{s->w,
-            s->h, s->unit},
-            std::tuple<snakehead::str, snakehead::Int, snakehead::Int, bool>{w->name, w->x, w->y,
-            w->visible});  SNK_DROP(s, seg, w); SNK_CHECK_GC(149);
-    Rgb* rgb = snakehead::init_rooted(rgb_obj.make(), 10, 20, 30);  SNK_KEEP(rgb); SNK_GC();
-    snakehead::dict<snakehead::str, snakehead::Int> d =
-            snakehead::dict<snakehead::str, snakehead::Int>{{"r", rgb->r}, {"g", rgb->g},
-            {"b", rgb->b}};
+    py::print(std::pair<std::tuple<Int, Int, Int>, std::tuple<Int, Int, Int>>{
+            std::tuple<Int, Int, Int>{seg.a.x, seg.a.y, seg.a.label},
+            std::tuple<Int, Int, Int>{seg.b.x, seg.b.y, seg.b.label}},
+            std::tuple<Int, Int, str>{s->w, s->h, s->unit},
+            std::tuple<str, Int, Int, bool>{w->name, w->x, w->y, w->visible});
+            SNK_DROP(s, seg, w); SNK_CHECK_GC(149);
+    Rgb* rgb = py::init_rooted(rgb_obj.make(), 10, 20, 30);  SNK_KEEP(rgb); SNK_GC();
+    dict<str, Int> d = dict<str, Int>{{"r", rgb->r}, {"g", rgb->g}, {"b", rgb->b}};
     d.set("g", 0);
     // L153: print(d, rgb, asdict(rgb))
-    snakehead::dict<snakehead::str, snakehead::Int> snk_h_print_arg2_153_4 =
-            snakehead::dict<snakehead::str, snakehead::Int>{{"r", rgb->r}, {"g", rgb->g},
-            {"b", rgb->b}};  SNK_DROP(b);
-    snakehead::str snk_h_print_text1_153_4 = rgb->str_();  SNK_DROP(rgb); SNK_CHECK(153);
-    snakehead::print(d, snk_h_print_text1_153_4, snk_h_print_arg2_153_4);  SNK_CHECK_GC(153);
+    dict<str, Int> print_arg2_2 = dict<str, Int>{{"r", rgb->r}, {"g", rgb->g}, {"b", rgb->b}};
+            SNK_DROP(b);
+    str print_text1_5 = rgb->str_();  SNK_DROP(rgb); SNK_CHECK(153);
+    py::print(d, print_text1_5, print_arg2_2);  SNK_CHECK_GC(153);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Item::trace_fields(snakehead::Tracer& t) const
+void Item::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->kind);
-    snakehead::trace(t, this->weight);
+    py::trace(t, this->name);
+    py::trace(t, this->kind);
+    py::trace(t, this->weight);
 }
 
 SNK_CLASS_TABLES(Item, "Item", "__main__");
 
-void Inventory::trace_fields(snakehead::Tracer& t) const
+void Inventory::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->owner);
-    snakehead::trace(t, this->items);
-    snakehead::trace(t, this->tags);
-    snakehead::trace(t, this->counts);
-    snakehead::trace(t, this->starters);
-    snakehead::trace(t, this->slots);
-    snakehead::trace(t, this->log);
-    snakehead::trace(t, this->version);
+    py::trace(t, this->owner);
+    py::trace(t, this->items);
+    py::trace(t, this->tags);
+    py::trace(t, this->counts);
+    py::trace(t, this->starters);
+    py::trace(t, this->slots);
+    py::trace(t, this->log);
+    py::trace(t, this->version);
 }
 
 SNK_CLASS_TABLES(Inventory, "Inventory", "__main__");
 
-void Options::trace_fields(snakehead::Tracer& t) const
+void Options::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->width);
-    snakehead::trace(t, this->height);
-    snakehead::trace(t, this->title);
+    py::trace(t, this->width);
+    py::trace(t, this->height);
+    py::trace(t, this->title);
 }
 
 SNK_CLASS_TABLES(Options, "Options", "__main__");
 
-void Window::trace_fields(snakehead::Tracer& t) const
+void Window::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
-    snakehead::trace(t, this->visible);
+    py::trace(t, this->name);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
+    py::trace(t, this->visible);
 }
 
 SNK_CLASS_TABLES(Window, "Window", "__main__");
 
-void Account::trace_fields(snakehead::Tracer& t) const
+void Account::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->owner);
-    snakehead::trace(t, this->cents);
-    snakehead::trace(t, this->secret);
+    py::trace(t, this->owner);
+    py::trace(t, this->cents);
+    py::trace(t, this->secret);
 }
 
 SNK_CLASS_TABLES(Account, "Account", "__main__");
 
-void Size::trace_fields(snakehead::Tracer& t) const
+void Size::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->w);
-    snakehead::trace(t, this->h);
-    snakehead::trace(t, this->unit);
+    py::trace(t, this->w);
+    py::trace(t, this->h);
+    py::trace(t, this->unit);
 }
 
 SNK_CLASS_TABLES(Size, "Size", "__main__");
 
-void Point::trace_fields(snakehead::Tracer& t) const
+void Point::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
-    snakehead::trace(t, this->label);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
+    py::trace(t, this->label);
 }
 
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Point"), snakehead::Kind::Value};
+const py::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Value};
 
-void Rgb::trace_fields(snakehead::Tracer& t) const
+void Rgb::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->r);
-    snakehead::trace(t, this->g);
-    snakehead::trace(t, this->b);
+    py::trace(t, this->r);
+    py::trace(t, this->g);
+    py::trace(t, this->b);
 }
 
 SNK_CLASS_TABLES(Rgb, "Rgb", "__main__");
 
-void Seg::trace_fields(snakehead::Tracer& t) const
+void Seg::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
 }
 
-const snakehead::Descriptor Seg::descriptor{"Seg", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Seg"), snakehead::Kind::Value};
+const py::Descriptor Seg::descriptor{"Seg", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Seg"), py::Kind::Value};
 
 }  // namespace snk::dataclass_fields

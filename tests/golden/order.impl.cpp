@@ -22,42 +22,46 @@ import snakehead;
 
 namespace snk::order {
 
+using py::BaseException;
+
+constexpr const char* snk_file_ = "order.py";
+
 // L13: def __init__(self) -> None:
 SNK_SMALL void Counter::init_()
 {
-    n = 0;
+    this->n = 0;
 }
 
 // L16: def bump(self, by: int) -> int:
-SNK_SMALL snakehead::Int Counter::bump(snakehead::Int by)
+SNK_SMALL Int Counter::bump(Int by)
 {
-    n += by;
-    return n;
+    this->n += by;
+    return this->n;
 }
 
 // L25: def trace(label: str, v: int) -> int:
-SNK_SMALL snakehead::Int trace(snakehead::str label, snakehead::Int v)
+SNK_SMALL Int trace(str label, Int v)
 {
-    SNK_DEF("trace", 25, snakehead::Int);
+    SNK_DEF("trace", 25, Int);
 
-    snakehead::print("eval", label);  SNK_CHECK(26);
+    py::print("eval", label);  SNK_CHECK(26);
     return v;
 }
 
 // L30: def pair(first: int, second: int) -> int:
-SNK_SMALL snakehead::Int pair(snakehead::Int first, snakehead::Int second)
+SNK_SMALL Int pair(Int first, Int second)
 {
-    return snakehead::own::add<1>(first * 10, second);
+    return py::own::add<1>(first * 10, second);
 }
 
 // L34: def must(v: int) -> int:
-snakehead::Int must(snakehead::Int v)
+Int must(Int v)
 {
-    SNK_DEF("must", 34, snakehead::Int);
+    SNK_DEF("must", 34, Int);
 
     if (v == 0) {
         // L36: raise Empty()
-        SNK_RAISE(snakehead::make<Empty>(), 36);
+        SNK_RAISE(py::make<Empty>(), 36);
     }
     return v;
 }
@@ -66,72 +70,69 @@ snakehead::Int must(snakehead::Int v)
 void main()
 {
     SNK_DEF("main", 40, void);
-    SNK_ROOTS((snakehead::stack<Counter>) counter_obj, (snakehead::Int) trace_1,
-            (snakehead::Int) trace_2, (snakehead::Int) trace_3, (snakehead::Int) trace_4,
-            (snakehead::Int) trace_5, (snakehead::Int) trace_6, (snakehead::Int) trace_7,
-            (Counter*) c);
+    SNK_ROOTS((py::stack<Counter>) counter_obj, (Int) trace_1, (Int) trace_2, (Int) trace_3,
+            (Int) trace_4, (Int) trace_5, (Int) trace_6, (Int) trace_7, (Counter*) c);
 
-    snakehead::stack<Counter> counter_obj;  SNK_KEEP(counter_obj);
+    py::stack<Counter> counter_obj;  SNK_KEEP(counter_obj);
     // L41: print(pair(trace("a", 1), trace("b", 2)))
-    snakehead::Int trace_1 = ::snk::order::trace("a", 1);  SNK_KEEP(trace_1); SNK_CHECK(41);
-    snakehead::Int trace_2 = ::snk::order::trace("b", 2);  SNK_KEEP(trace_2); SNK_CHECK(41);
-    snakehead::print(::snk::order::pair(trace_1, trace_2));  SNK_CHECK_GC(41);
+    Int trace_1 = order::trace("a", 1);  SNK_KEEP(trace_1); SNK_CHECK(41);
+    Int trace_2 = order::trace("b", 2);  SNK_KEEP(trace_2); SNK_CHECK(41);
+    py::print(order::pair(trace_1, trace_2));  SNK_CHECK_GC(41);
     // L42: print(pair(second=trace("c", 3), first=trace("d", 4)))
-    snakehead::Int trace_3 = ::snk::order::trace("c", 3);  SNK_KEEP(trace_3); SNK_CHECK(42);
-    snakehead::Int trace_4 = ::snk::order::trace("d", 4);  SNK_KEEP(trace_4); SNK_CHECK(42);
-    snakehead::print(::snk::order::pair(trace_4, trace_3));  SNK_CHECK_GC(42);
+    Int trace_3 = order::trace("c", 3);  SNK_KEEP(trace_3); SNK_CHECK(42);
+    Int trace_4 = order::trace("d", 4);  SNK_KEEP(trace_4); SNK_CHECK(42);
+    py::print(order::pair(trace_4, trace_3));  SNK_CHECK_GC(42);
     // L43: print(trace("e", 5) - trace("f", 6) * trace("g", 7))
-    snakehead::Int trace_5 = ::snk::order::trace("e", 5);  SNK_KEEP(trace_5); SNK_CHECK(43);
-    snakehead::Int trace_6 = ::snk::order::trace("f", 6);  SNK_KEEP(trace_6); SNK_CHECK(43);
-    snakehead::Int trace_7 = ::snk::order::trace("g", 7);  SNK_KEEP(trace_7); SNK_CHECK(43);
-    snakehead::print(snakehead::own::sub<2>(trace_5, trace_6 * trace_7));  SNK_CHECK_GC(43);
-    Counter* c = snakehead::init(counter_obj.make());  SNK_KEEP(c); SNK_GC();
+    Int trace_5 = order::trace("e", 5);  SNK_KEEP(trace_5); SNK_CHECK(43);
+    Int trace_6 = order::trace("f", 6);  SNK_KEEP(trace_6); SNK_CHECK(43);
+    Int trace_7 = order::trace("g", 7);  SNK_KEEP(trace_7); SNK_CHECK(43);
+    py::print(py::own::sub<2>(trace_5, trace_6 * trace_7));  SNK_CHECK_GC(43);
+    Counter* c = py::init(counter_obj.make());  SNK_KEEP(c); SNK_GC();
     // L45: c.n += c.bump(5)
-    snakehead::Int old_1 = c->n;
-    snakehead::Int bump_1 = c->bump(5);
+    Int old_1 = c->n;
+    Int bump_1 = c->bump(5);
     c->n = old_1 + bump_1;
-    snakehead::print("counter", c->n);  SNK_CHECK_GC(46);
+    py::print("counter", c->n);  SNK_CHECK_GC(46);
     // L47: print(0 < c.bump(1) < 20, c.n)
     bool chain_1 = false;
-    snakehead::Int bump_2 = c->bump(1);
-    snakehead::Int tmp_1 = bump_2;
+    Int bump_2 = c->bump(1);
+    Int tmp_1 = bump_2;
     chain_1 = 0 < tmp_1;
     if (chain_1) {
         chain_1 = tmp_1 < 20;
     }
-    snakehead::print(chain_1, c->n);  SNK_DROP(c); SNK_CHECK_GC(47);
+    py::print(chain_1, c->n);  SNK_DROP(c); SNK_CHECK_GC(47);
     SNK_TRY {
         // L49: ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
-        snakehead::Int trace_8 = ::snk::order::trace("h", 1);  SNK_CHECK(49);
+        Int trace_8 = order::trace("h", 1);  SNK_CHECK(49);
         bool and_1 = trace_8 > 0;
         if (and_1) {
-            snakehead::Int trace_9 = ::snk::order::trace("i", 0);  SNK_CHECK(49);
-            snakehead::Int must_1 = ::snk::order::must(trace_9);  SNK_CHECK(49);
+            Int trace_9 = order::trace("i", 0);  SNK_CHECK(49);
+            Int must_1 = order::must(trace_9);  SNK_CHECK(49);
             and_1 = must_1 > 0;
         }
         bool ok = and_1;
-        snakehead::print("ok", ok);  SNK_GC();
+        py::print("ok", ok);  SNK_GC();
     } SNK_EXCEPT(Empty) {
-        snakehead::print("empty");  SNK_GC();
+        py::print("empty");  SNK_GC();
     } SNK_END_TRY
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Counter::trace_fields(snakehead::Tracer& t) const
+void Counter::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Counter, "Counter", "__main__");
 
-void Empty::trace_fields(snakehead::Tracer&) const {}
+void Empty::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Empty::gc_type{sizeof(Empty), &snakehead::trace_object<Empty>, nullptr,
-        false, 0, &Empty::descriptor};
-const snakehead::Descriptor Empty::descriptor{"Empty", &snakehead::Exception::descriptor,
-        &Empty::gc_type, "__main__", snakehead::type_id("__main__", "Empty"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Empty>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Empty::gc_type{sizeof(Empty), &py::trace_object<Empty>, nullptr, false, 0,
+        &Empty::descriptor};
+const py::Descriptor Empty::descriptor{"Empty", &Exception::descriptor, &Empty::gc_type, "__main__",
+        py::type_id("__main__", "Empty"), py::Kind::Class, 0, py::object_offset_of<Empty>, 2,
+        py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::order

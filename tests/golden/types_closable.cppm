@@ -18,90 +18,97 @@ export module types_closable;
 import snakehead;
 import _snakehead_protocols;
 
+namespace snk::types_closable {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::types_closable
+
 export namespace snk::types_closable {
 
 inline constexpr const char* snk_file_ = "types_closable.py";
 
 // L9: class Door:
-struct Door : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Door : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
     bool shut{};
 
     // L10: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L14: def close(self) -> None:
     SNK_SMALL void close();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L19: class Tape:
-struct Tape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int at{};
+struct Tape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int at{};
 
     // L20: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L23: def seek(self, pos: int, whence: int = 0, /) -> int:
-    SNK_SMALL snakehead::Int seek(snakehead::Int pos, snakehead::Int whence = 0);
+    SNK_SMALL Int seek(Int pos, Int whence = 0);
 
     // L27: def tell(self) -> int:
-    SNK_SMALL snakehead::Int tell();
+    SNK_SMALL Int tell();
 
     // L30: def close(self) -> None:
     SNK_SMALL void close();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L34: class Both(Seekable, Closable, Protocol):
-struct Both : snakehead::Object {
+struct Both : Object {
 
     // L19: s Tape:
-    virtual snakehead::Int seek(snakehead::Int pos, snakehead::Int whence) = 0;
+    virtual Int seek(Int pos, Int whence) = 0;
 
     // L20: def __init__(self) -> None:
-    virtual snakehead::Int tell() = 0;
+    virtual Int tell() = 0;
 
     // L13: def close(self) -> None:
     virtual void close() = 0;
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Both, stored as a Both (type erasure): its functions call the object's
 template <class T>
 struct Both_of final : Both {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit Both_of(T obj);
 
-    snakehead::Int seek(snakehead::Int pos, snakehead::Int whence) override;
+    Int seek(Int pos, Int whence) override;
 
-    snakehead::Int tell() override;
+    Int tell() override;
 
     void close() override;
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> Both_of<T>::Both_of(T obj) : obj(obj) {}
 
-template <class T> snakehead::Int Both_of<T>::seek(snakehead::Int pos, snakehead::Int whence)
+template <class T> Int Both_of<T>::seek(Int pos, Int whence)
 {
     return obj->seek(pos, whence);
 }
 
-template <class T> snakehead::Int Both_of<T>::tell()
+template <class T> Int Both_of<T>::tell()
 {
     return obj->tell();
 }
@@ -111,101 +118,97 @@ template <class T> void Both_of<T>::close()
     obj->close();
 }
 
-template <class T> void Both_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Both_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType Both_of<T>::gc_type{sizeof(Both_of<T>),
-        &snakehead::trace_object<Both_of<T>>, nullptr, false, 0, &Both_of<T>::descriptor};
-template <class T> const snakehead::Descriptor Both_of<T>::descriptor{"Both", nullptr,
-        &Both_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Both_of<T>>};
+template <class T> const py::GcType Both_of<T>::gc_type{sizeof(Both_of<T>),
+        &py::trace_object<Both_of<T>>, nullptr, false, 0, &Both_of<T>::descriptor};
+template <class T> const py::Descriptor Both_of<T>::descriptor{"Both", nullptr,
+        &Both_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Both_of<T>>};
 
 // what Both asks of a class (the checker has checked the types)
 template <class T>
-concept Both_protocol = requires(T x, snakehead::Int a1, snakehead::Int a2) { x->seek(a1, a2);
-        x->tell(); x->close(); };
+concept Both_protocol = requires(T x, Int a1, Int a2) { x->seek(a1, a2); x->tell(); x->close(); };
 
 // L38: class Greeter(Protocol):
-struct Greeter : snakehead::Object {
+struct Greeter : Object {
 
     // L39: def greet(self, name: str = "you", times: int = 1) -> str:
-    virtual snakehead::str greet(snakehead::str name, snakehead::Int times) = 0;
+    virtual str greet(str name, Int times) = 0;
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Greeter, stored as a Greeter (type erasure): its functions call the object's
 template <class T>
 struct Greeter_of final : Greeter {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit Greeter_of(T obj);
 
-    snakehead::str greet(snakehead::str name, snakehead::Int times) override;
+    str greet(str name, Int times) override;
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> Greeter_of<T>::Greeter_of(T obj) : obj(obj) {}
 
-template <class T> snakehead::str Greeter_of<T>::greet(snakehead::str name, snakehead::Int times)
+template <class T> str Greeter_of<T>::greet(str name, Int times)
 {
     return obj->greet(name, times);
 }
 
-template <class T> void Greeter_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Greeter_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType Greeter_of<T>::gc_type{sizeof(Greeter_of<T>),
-        &snakehead::trace_object<Greeter_of<T>>, nullptr, false, 0, &Greeter_of<T>::descriptor};
-template <class T> const snakehead::Descriptor Greeter_of<T>::descriptor{"Greeter", nullptr,
-        &Greeter_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Greeter_of<T>>};
+template <class T> const py::GcType Greeter_of<T>::gc_type{sizeof(Greeter_of<T>),
+        &py::trace_object<Greeter_of<T>>, nullptr, false, 0, &Greeter_of<T>::descriptor};
+template <class T> const py::Descriptor Greeter_of<T>::descriptor{"Greeter", nullptr,
+        &Greeter_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<Greeter_of<T>>};
 
 // what Greeter asks of a class (the checker has checked the types)
 template <class T>
-concept Greeter_protocol = requires(T x, snakehead::str a1, snakehead::Int a2) { x->greet(a1, a2);
-        };
+concept Greeter_protocol = requires(T x, str a1, Int a2) { x->greet(a1, a2); };
 
 // L42: class Loud:
-struct Loud : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Loud : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L43: def greet(self, name: str = "you", times: int = 1) -> str:
-    SNK_SMALL snakehead::str greet(snakehead::str name = "you", snakehead::Int times = 1);
+    SNK_SMALL str greet(str name = "you", Int times = 1);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L47: class Owner:
-struct Owner : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::_snakehead_protocols::Closable> held{};
+struct Owner : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::_snakehead_protocols::Closable> held{};
 
     // L48: def __init__(self, held: Closable) -> None:
     SNK_SMALL void init_(::snk::_snakehead_protocols::Closable* held);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L52: def size(f: Seekable) -> int:
-template <::snk::_snakehead_protocols::Seekable_protocol Seekable_f> snakehead::Int size(
-        Seekable_f f)
+template <::snk::_snakehead_protocols::Seekable_protocol Seekable_f> Int size(Seekable_f f)
 {
-    SNK_DEF("size", 52, snakehead::Int);
+    SNK_DEF("size", 52, Int);
 
-    snakehead::Int here = f->tell();  SNK_CHECK(53);
-    snakehead::Int end = f->seek(0, 2);  SNK_CHECK(54);
+    Int here = f->tell();  SNK_CHECK(53);
+    Int end = f->seek(0, 2);  SNK_CHECK(54);
     f->seek(here, 0);  SNK_CHECK(55);
     return end;
 }
@@ -220,7 +223,7 @@ template <class T> T rewound(T f)
 }
 
 // L64: def close_all(xs: list[Closable]) -> None:
-void close_all(snakehead::list<::snk::_snakehead_protocols::Closable*> xs);
+void close_all(list<::snk::_snakehead_protocols::Closable*> xs);
 
 // L69: def finish(b: Both) -> None:
 template <Both_protocol Both_b> void finish(Both_b b)

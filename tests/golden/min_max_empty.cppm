@@ -12,51 +12,55 @@ export module min_max_empty;
 
 import snakehead;
 
-export namespace snk::min_max_empty {
+namespace snk::min_max_empty {
 
-inline constexpr const char* snk_file_ = "min_max_empty.py";
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::min_max_empty
+
+export namespace snk::min_max_empty {
 
 // L19: lambda x:
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int x);
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L21: lambda x:
 struct lambda_closure_1 {
-    snakehead::str operator()(double x);
+    str operator()(double x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L23: len
 struct lambda_closure_2 {
-    snakehead::Int operator()(snakehead::str snk_h_key);
+    Int operator()(str snk_h_key);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L25: lambda x:
 struct lambda_closure_3 {
-    std::pair<snakehead::str, snakehead::Int> operator()(
-            std::pair<snakehead::Int, snakehead::str> x);
+    std::pair<str, Int> operator()(std::pair<Int, str> x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L27: lambda x:
 struct lambda_closure_4 {
-    snakehead::Int operator()(std::pair<snakehead::Int, snakehead::str> x);
+    Int operator()(std::pair<Int, str> x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L29: lambda x:
 struct lambda_closure_5 {
-    snakehead::Int operator()(snakehead::Int x);
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L3: def main() -> None:

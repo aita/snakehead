@@ -16,23 +16,28 @@ export module keyboard_interrupt;
 
 import snakehead;
 
+namespace snk::keyboard_interrupt {
+
+namespace py = snakehead;
+using py::Int, py::KeyboardInterrupt, py::str;
+
+}  // namespace snk::keyboard_interrupt
+
 export namespace snk::keyboard_interrupt {
 
-inline constexpr const char* snk_file_ = "keyboard_interrupt.py";
-
 // L6: class Stop(KeyboardInterrupt):
-struct Stop : snakehead::KeyboardInterrupt {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Stop : KeyboardInterrupt {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L10: def work(n: int) -> int:
-snakehead::Int work(snakehead::Int n);
+Int work(Int n);
 
 // L19: def guarded(n: int) -> str:
-snakehead::str guarded(snakehead::Int n);
+str guarded(Int n);
 
 // L28: def main() -> None:
 void main();

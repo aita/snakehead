@@ -20,6 +20,10 @@ import snakehead;
 
 namespace snk::union_many {
 
+using py::dict;
+
+constexpr const char* snk_file_ = "union_many.py";
+
 // (the __init__ @dataclass generates)
 void N0::init_(
         std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
@@ -28,33 +32,32 @@ void N0::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N0::repr_() const
+str N0::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N0(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N0(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N0::eq_(const N0* snk_h_other) const
+bool N0::eq_(const N0* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
@@ -65,33 +68,32 @@ void N1::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N1::repr_() const
+str N1::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N1(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N1(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N1::eq_(const N1* snk_h_other) const
+bool N1::eq_(const N1* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
@@ -102,33 +104,32 @@ void N2::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N2::repr_() const
+str N2::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N2(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N2(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N2::eq_(const N2* snk_h_other) const
+bool N2::eq_(const N2* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
@@ -139,33 +140,32 @@ void N3::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N3::repr_() const
+str N3::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N3(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N3(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N3::eq_(const N3* snk_h_other) const
+bool N3::eq_(const N3* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
@@ -176,33 +176,32 @@ void N4::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N4::repr_() const
+str N4::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N4(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N4(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N4::eq_(const N4* snk_h_other) const
+bool N4::eq_(const N4* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
@@ -213,33 +212,32 @@ void N5::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N5::repr_() const
+str N5::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N5(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N5(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N5::eq_(const N5* snk_h_other) const
+bool N5::eq_(const N5* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
@@ -250,33 +248,32 @@ void N6::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N6::repr_() const
+str N6::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N6(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N6(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N6::eq_(const N6* snk_h_other) const
+bool N6::eq_(const N6* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
@@ -287,33 +284,32 @@ void N7::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N7::repr_() const
+str N7::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N7(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N7(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N7::eq_(const N7* snk_h_other) const
+bool N7::eq_(const N7* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
@@ -324,33 +320,32 @@ void N8::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N8::repr_() const
+str N8::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N8(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N8(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N8::eq_(const N8* snk_h_other) const
+bool N8::eq_(const N8* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
@@ -361,33 +356,32 @@ void N9::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N9::repr_() const
+str N9::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N9(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N9(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N9::eq_(const N9* snk_h_other) const
+bool N9::eq_(const N9* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
@@ -398,33 +392,32 @@ void N10::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N10::repr_() const
+str N10::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N10(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N10(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N10::eq_(const N10* snk_h_other) const
+bool N10::eq_(const N10* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
@@ -435,33 +428,32 @@ void N11::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N11::repr_() const
+str N11::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N11(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N11(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N11::eq_(const N11* snk_h_other) const
+bool N11::eq_(const N11* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
@@ -472,33 +464,32 @@ void N12::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N12::repr_() const
+str N12::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N12(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N12(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N12::eq_(const N12* snk_h_other) const
+bool N12::eq_(const N12* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
@@ -509,33 +500,32 @@ void N13::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N13::repr_() const
+str N13::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N13(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N13(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N13::eq_(const N13* snk_h_other) const
+bool N13::eq_(const N13* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
@@ -546,33 +536,32 @@ void N14::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N14::repr_() const
+str N14::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N14(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N14(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N14::eq_(const N14* snk_h_other) const
+bool N14::eq_(const N14* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
@@ -583,33 +572,32 @@ void N15::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N15::repr_() const
+str N15::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N15(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N15(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N15::eq_(const N15* snk_h_other) const
+bool N15::eq_(const N15* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
@@ -620,33 +608,32 @@ void N16::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N16::repr_() const
+str N16::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N16(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N16(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N16::eq_(const N16* snk_h_other) const
+bool N16::eq_(const N16* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
@@ -657,33 +644,32 @@ void N17::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N17::repr_() const
+str N17::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N17(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N17(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N17::eq_(const N17* snk_h_other) const
+bool N17::eq_(const N17* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
@@ -694,33 +680,32 @@ void N18::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N18::repr_() const
+str N18::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N18(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N18(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N18::eq_(const N18* snk_h_other) const
+bool N18::eq_(const N18* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
@@ -731,33 +716,32 @@ void N19::init_(
         N4*, N5*, N6*, N7*, N8*, N9*, std::monostate> right)
 {
     this->left =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, left);
     this->right =
-            snakehead::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
+            py::stored<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
+            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str N19::repr_() const
+str N19::repr_() const
 {
-    const auto snk_h_text_left = ::snk::union_many::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_many::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("N19(left=", snk_h_text_left, ", right=", snk_h_text_right, ")");
+    const auto text_left = union_many::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_many::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("N19(left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool N19::eq_(const N19* snk_h_other) const
+bool N19::eq_(const N19* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || py::py_eq(left, other->left) && py::py_eq(right, other->right);
 }
 
 // L130: def same(a: Node, b: Node) -> bool:
@@ -770,7 +754,7 @@ SNK_SMALL bool same(
     SNK_DEF("same", 130, bool);
 
     // L131: return a == b
-    bool value_1 = snakehead::py_eq(a, b);  SNK_CHECK(131);
+    bool value_1 = py::py_eq(a, b);  SNK_CHECK(131);
     return value_1;
 }
 
@@ -783,19 +767,18 @@ void main()
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*>) a,
             (
-            snakehead::dict<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*>, snakehead::str>) names,
-            (snakehead::str) item_1);
+            dict<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
+            N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*>, str>) names, (str) item_1);
 
     std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
             N4*, N5*, N6*, N7*, N8*, N9*> a =
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*>{std::in_place_index<13>,
-            snakehead::init_rooted(snakehead::make<N3>(),
+            py::init_rooted(py::make<N3>(),
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*,
             std::monostate>{std::in_place_index<17>,
-            snakehead::init_rooted(snakehead::make<N7>(),
+            py::init_rooted(py::make<N7>(),
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>},
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
@@ -803,16 +786,16 @@ void main()
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>})};
             SNK_KEEP(a); SNK_GC();
-    snakehead::dict<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
-            N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*>,
-            snakehead::str> names =
-            snakehead::dict<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
-            N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*>,
-            snakehead::str>{{a, "a"},
+    dict<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
+            N3*, N4*, N5*, N6*, N7*, N8*, N9*>,
+            str> names =
+            dict<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
+            N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*>,
+            str>{{a, "a"},
             {
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*>{std::in_place_index<11>,
-            snakehead::init_rooted(snakehead::make<N19>(),
+            py::init_rooted(py::make<N19>(),
             std::visit([](const auto& x) {
              return std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
             N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
@@ -824,14 +807,14 @@ void main()
             SNK_KEEP(names, a); SNK_CHECK_GC(136);
     // L137: print(same(a, N3(N7(None, None), None)), same(a, N3(N8(None, None), None)),
     //         names[N19(a, a)], a in names)
-    bool same_1 = ::snk::union_many::same(a,
+    bool same_1 = union_many::same(a,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*>{std::in_place_index<13>,
-            snakehead::init_rooted(snakehead::make<N3>(),
+            py::init_rooted(py::make<N3>(),
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*,
             std::monostate>{std::in_place_index<17>,
-            snakehead::init_rooted(snakehead::make<N7>(),
+            py::init_rooted(py::make<N7>(),
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>},
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
@@ -839,14 +822,14 @@ void main()
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>})});
             SNK_CHECK_GC(137);
-    bool same_2 = ::snk::union_many::same(a,
+    bool same_2 = union_many::same(a,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*>{std::in_place_index<13>,
-            snakehead::init_rooted(snakehead::make<N3>(),
+            py::init_rooted(py::make<N3>(),
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*,
             std::monostate>{std::in_place_index<18>,
-            snakehead::init_rooted(snakehead::make<N8>(),
+            py::init_rooted(py::make<N8>(),
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>},
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
@@ -854,12 +837,12 @@ void main()
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>})});
             SNK_CHECK_GC(137);
-    snakehead::str item_1{};
+    str item_1{};
     SNK_REQUIRE(
             names.item(
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*>{std::in_place_index<11>,
-            snakehead::init_rooted(snakehead::make<N19>(),
+            py::init_rooted(py::make<N19>(),
             std::visit([](const auto& x) {
              return std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
             N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
@@ -870,168 +853,168 @@ void main()
             std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, a))}, item_1),
             137);  SNK_KEEP(a, item_1); SNK_GC();
     bool tmp_1 = names.contains(a);  SNK_KEEP(a); SNK_DROP(a, names); SNK_CHECK_GC(137);
-    snakehead::print(same_1, same_2, item_1, tmp_1);
+    py::print(same_1, same_2, item_1, tmp_1);
             SNK_KEEP(item_1); SNK_DROP(item_1); SNK_CHECK_GC(137);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void N0::trace_fields(snakehead::Tracer& t) const
+void N0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N0, "N0", "__main__");
 
-void N1::trace_fields(snakehead::Tracer& t) const
+void N1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N1, "N1", "__main__");
 
-void N2::trace_fields(snakehead::Tracer& t) const
+void N2::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N2, "N2", "__main__");
 
-void N3::trace_fields(snakehead::Tracer& t) const
+void N3::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N3, "N3", "__main__");
 
-void N4::trace_fields(snakehead::Tracer& t) const
+void N4::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N4, "N4", "__main__");
 
-void N5::trace_fields(snakehead::Tracer& t) const
+void N5::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N5, "N5", "__main__");
 
-void N6::trace_fields(snakehead::Tracer& t) const
+void N6::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N6, "N6", "__main__");
 
-void N7::trace_fields(snakehead::Tracer& t) const
+void N7::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N7, "N7", "__main__");
 
-void N8::trace_fields(snakehead::Tracer& t) const
+void N8::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N8, "N8", "__main__");
 
-void N9::trace_fields(snakehead::Tracer& t) const
+void N9::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N9, "N9", "__main__");
 
-void N10::trace_fields(snakehead::Tracer& t) const
+void N10::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N10, "N10", "__main__");
 
-void N11::trace_fields(snakehead::Tracer& t) const
+void N11::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N11, "N11", "__main__");
 
-void N12::trace_fields(snakehead::Tracer& t) const
+void N12::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N12, "N12", "__main__");
 
-void N13::trace_fields(snakehead::Tracer& t) const
+void N13::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N13, "N13", "__main__");
 
-void N14::trace_fields(snakehead::Tracer& t) const
+void N14::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N14, "N14", "__main__");
 
-void N15::trace_fields(snakehead::Tracer& t) const
+void N15::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N15, "N15", "__main__");
 
-void N16::trace_fields(snakehead::Tracer& t) const
+void N16::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N16, "N16", "__main__");
 
-void N17::trace_fields(snakehead::Tracer& t) const
+void N17::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N17, "N17", "__main__");
 
-void N18::trace_fields(snakehead::Tracer& t) const
+void N18::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N18, "N18", "__main__");
 
-void N19::trace_fields(snakehead::Tracer& t) const
+void N19::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(N19, "N19", "__main__");

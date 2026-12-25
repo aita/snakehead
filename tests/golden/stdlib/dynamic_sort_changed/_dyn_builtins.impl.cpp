@@ -21,12 +21,12 @@ import snakehead;
 namespace snk::_dyn_builtins {
 
 // L91: def ord_(c, /):
-SNK_SMALL snakehead::Any ord_(snakehead::Any c)
+SNK_SMALL Any ord_(Any c)
 {
-    SNK_LIB_FRAME(snakehead::Any);  SNK_ROOTS_IN(snakehead::ctx(), c);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), c);
 
     // L92: return ord(c)
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "ord", {c});  SNK_CHECK(92);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "ord", {c});  SNK_CHECK(92);
     return tmp_1;
 }
 

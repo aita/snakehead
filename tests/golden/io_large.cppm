@@ -16,24 +16,29 @@ export module io_large;
 import snakehead;
 import io;
 
+namespace snk::io_large {
+
+namespace py = snakehead;
+using py::bytes, py::str;
+
+}  // namespace snk::io_large
+
 export namespace snk::io_large {
 
-inline constexpr const char* snk_file_ = "io_large.py";
-
-inline snakehead::str path{};
+inline str path{};
 inline ::snk::io::BufferedWriter* w{};
 inline ::snk::io::BufferedReader* f{};
-inline snakehead::bytes d{};
+inline bytes d{};
 inline ::snk::io::TextIOWrapper* t{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, path);
-    snakehead::trace(snk_h_tracer, w);
-    snakehead::trace(snk_h_tracer, f);
-    snakehead::trace(snk_h_tracer, d);
-    snakehead::trace(snk_h_tracer, t);
+    py::trace(tracer, path);
+    py::trace(tracer, w);
+    py::trace(tracer, f);
+    py::trace(tracer, d);
+    py::trace(tracer, t);
 }
 
 // io_large.py's top, which the initialisation runs.

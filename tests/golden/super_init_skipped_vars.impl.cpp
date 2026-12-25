@@ -24,13 +24,17 @@ import snakehead;
 
 namespace snk::super_init_skipped_vars {
 
+using py::Any, py::dict, py::list;
+
+constexpr const char* snk_file_ = "super_init_skipped_vars.py";
+
 // L9: def __init__(self, n: int) -> None:
-SNK_SMALL void Base::init_(snakehead::Int n)
+SNK_SMALL void Base::init_(Int n)
 {
-    snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) =
-            snakehead::stored<snakehead::Int>(this, n);
-    snakehead::set_field(this, &Base::label, &Base::fields_set_, 1, &Base::fields_order_, 1) =
-            snakehead::stored<snakehead::str>(this, "b");
+    py::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) =
+            py::stored<Int>(this, n);
+    py::set_field(this, &Base::label, &Base::fields_set_, 1, &Base::fields_order_, 1) =
+            py::stored<str>(this, "b");
 }
 
 // L15: def __init__(self, ready: bool) -> None:
@@ -38,19 +42,18 @@ SNK_SMALL void Lazy::init_(bool ready)
 {
     SNK_DEF("__init__", 15, void);
 
-    snakehead::stamp_field(this->ready, this->fields_order_, 2) = ready;
+    py::stamp_field(this->ready, this->fields_order_, 2) = ready;
     if (ready) {
         Base::init_(4);
     }
 }
 
 // L22: def __init__(self, k: int) -> None:
-SNK_SMALL void Patch::init_(snakehead::Int k)
+SNK_SMALL void Patch::init_(Int k)
 {
-    snakehead::stamp_field(this->k, this->fields_order_, 2) =
-            snakehead::stored<snakehead::Int>(this, k);
+    py::stamp_field(this->k, this->fields_order_, 2) = py::stored<Int>(this, k);
     if (k == 1) {
-        snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 8;
+        py::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 8;
     }
 }
 
@@ -60,7 +63,7 @@ SNK_SMALL void Top::init_()
     SNK_DEF("__init__", 29, void);
 
     Lazy::init_(false);  SNK_CHECK(30);
-    snakehead::stamp_field(top, this->fields_order_, 3) = true;
+    py::stamp_field(this->top, this->fields_order_, 3) = true;
 }
 
 // L34: def show(o: Base) -> None:
@@ -68,22 +71,20 @@ void show(Base* o)
 {
     SNK_DEF("show", 34, void);
 
-    snakehead::list<snakehead::str> names;
-            SNK_ROOTS(o, names, (snakehead::dict<snakehead::str, snakehead::Any>) tmp_1,
-                    (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::shadow::ErasedWide) snk_held_1);
+    list<str> names;
+            SNK_ROOTS(o, names, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2);
     // L36: for k, v in vars(o).items():
     //          names.append(k)
-    snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(o);
-            SNK_KEEP(tmp_1, o); SNK_CHECK_GC(36);
+    dict<str, Any> tmp_1 = py::reflect::vars(o);  SNK_KEEP(tmp_1, o); SNK_CHECK_GC(36);
     {
-        auto&& snk_held_2 = tmp_1.items();  SNK_KEEP(snk_held_2); SNK_GC();
-        for (auto snk_held_1 : snk_held_2) {  SNK_KEEP(snk_held_1); SNK_GC();
-            auto& [k, v] = snk_held_1;  SNK_POLL(36);
+        auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
+        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+            auto& [k, v] = held_2;  SNK_POLL(36);
             names.append(k);
         }
     }
-    snakehead::print(snakehead::type_attr_name(snakehead::type_of(o)), names);
+    py::print(py::type_attr_name(py::type_of(o)), names);
             SNK_KEEP(names); SNK_DROP(names, o); SNK_CHECK_GC(38);
 }
 
@@ -92,78 +93,73 @@ void main()
 {
     SNK_DEF("main", 41, void);
 
-    Lazy* a = snakehead::init(snakehead::make<Lazy>(), true);  SNK_CHECK(42);
-    Lazy* b = snakehead::init(snakehead::make<Lazy>(), false);  SNK_CHECK(43);  SNK_ROOTS(b);
-    ::snk::super_init_skipped_vars::show(a);  SNK_CHECK_GC(44);
-    ::snk::super_init_skipped_vars::show(b);  SNK_CHECK(45);
-    snakehead::set_field(b, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 9;
-    ::snk::super_init_skipped_vars::show(b);  SNK_DROP(b); SNK_CHECK(47);
-    Lazy* c = snakehead::init(snakehead::make<Lazy>(), false);  SNK_CHECK(48);
-    snakehead::set_field(c, &Base::label, &Base::fields_set_, 1, &Base::fields_order_, 1) =
-            snakehead::stored<snakehead::str>(c, "direct");
-    ::snk::super_init_skipped_vars::show(c);  SNK_CHECK(50);
-    ::snk::super_init_skipped_vars::show(snakehead::init(snakehead::make<Patch>(), 1));
-            SNK_CHECK(51);
-    ::snk::super_init_skipped_vars::show(snakehead::init(snakehead::make<Patch>(), 0));
-            SNK_CHECK(52);
+    Lazy* a = py::init(py::make<Lazy>(), true);  SNK_CHECK(42);
+    Lazy* b = py::init(py::make<Lazy>(), false);  SNK_CHECK(43);  SNK_ROOTS(b);
+    super_init_skipped_vars::show(a);  SNK_CHECK_GC(44);
+    super_init_skipped_vars::show(b);  SNK_CHECK(45);
+    py::set_field(b, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 9;
+    super_init_skipped_vars::show(b);  SNK_DROP(b); SNK_CHECK(47);
+    Lazy* c = py::init(py::make<Lazy>(), false);  SNK_CHECK(48);
+    py::set_field(c, &Base::label, &Base::fields_set_, 1, &Base::fields_order_, 1) =
+            py::stored<str>(c, "direct");
+    super_init_skipped_vars::show(c);  SNK_CHECK(50);
+    super_init_skipped_vars::show(py::init(py::make<Patch>(), 1));  SNK_CHECK(51);
+    super_init_skipped_vars::show(py::init(py::make<Patch>(), 0));  SNK_CHECK(52);
     // L53: show(Top())
-    Top* top_1 = snakehead::init(snakehead::make<Top>());  SNK_CHECK(53);
-    ::snk::super_init_skipped_vars::show(top_1);  SNK_CHECK(53);
-    ::snk::super_init_skipped_vars::show(snakehead::init(snakehead::make<Base>(), 2));
-            SNK_CHECK(54);
+    Top* top_1 = py::init(py::make<Top>());  SNK_CHECK(53);
+    super_init_skipped_vars::show(top_1);  SNK_CHECK(53);
+    super_init_skipped_vars::show(py::init(py::make<Base>(), 2));  SNK_CHECK(54);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Base::trace_fields(snakehead::Tracer& t) const
+void Base::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->label);
+    py::trace(t, this->n);
+    py::trace(t, this->label);
 }
 
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-        0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-        snakehead::type_id("__main__", "Base"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Base>, 0, nullptr, &Base_table_};
+const py::GcType Base::gc_type{sizeof(Base), &py::trace_object<Base>, nullptr, false, 0,
+        &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Base>, 0, nullptr,
+        &Base_table_};
 
-void Lazy::trace_fields(snakehead::Tracer& t) const
-{
-    Base::trace_fields(t);
-    snakehead::trace(t, this->ready);
-}
-
-const snakehead::GcType Lazy::gc_type{sizeof(Lazy), &snakehead::trace_object<Lazy>,
-        Base::gc_type.finalize, false, 0, &Lazy::descriptor};
-const snakehead::Descriptor Lazy::descriptor{"Lazy", &Base::descriptor, &Lazy::gc_type, "__main__",
-        snakehead::type_id("__main__", "Lazy"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed, snakehead::object_offset_of<Lazy>, 1,
-        snakehead::ancestors<Base>, &Lazy_table_};
-
-void Patch::trace_fields(snakehead::Tracer& t) const
+void Lazy::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
-    snakehead::trace(t, this->k);
+    py::trace(t, this->ready);
 }
 
-const snakehead::GcType Patch::gc_type{sizeof(Patch), &snakehead::trace_object<Patch>,
-        Base::gc_type.finalize, false, 0, &Patch::descriptor};
-const snakehead::Descriptor Patch::descriptor{"Patch", &Base::descriptor, &Patch::gc_type,
-        "__main__", snakehead::type_id("__main__", "Patch"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed, snakehead::object_offset_of<Patch>, 1,
-        snakehead::ancestors<Base>, &Patch_table_};
+const py::GcType Lazy::gc_type{sizeof(Lazy), &py::trace_object<Lazy>, Base::gc_type.finalize, false,
+        0, &Lazy::descriptor};
+const py::Descriptor Lazy::descriptor{"Lazy", &Base::descriptor, &Lazy::gc_type, "__main__",
+        py::type_id("__main__", "Lazy"), py::Kind::Class, py::DescFlags::closed,
+        py::object_offset_of<Lazy>, 1, py::ancestors<Base>, &Lazy_table_};
 
-void Top::trace_fields(snakehead::Tracer& t) const
+void Patch::trace_fields(py::Tracer& t) const
+{
+    Base::trace_fields(t);
+    py::trace(t, this->k);
+}
+
+const py::GcType Patch::gc_type{sizeof(Patch), &py::trace_object<Patch>, Base::gc_type.finalize,
+        false, 0, &Patch::descriptor};
+const py::Descriptor Patch::descriptor{"Patch", &Base::descriptor, &Patch::gc_type, "__main__",
+        py::type_id("__main__", "Patch"), py::Kind::Class, py::DescFlags::closed,
+        py::object_offset_of<Patch>, 1, py::ancestors<Base>, &Patch_table_};
+
+void Top::trace_fields(py::Tracer& t) const
 {
     Lazy::trace_fields(t);
-    snakehead::trace(t, this->top);
+    py::trace(t, this->top);
 }
 
-const snakehead::GcType Top::gc_type{sizeof(Top), &snakehead::trace_object<Top>,
-        Lazy::gc_type.finalize, false, 0, &Top::descriptor};
-const snakehead::Descriptor Top::descriptor{"Top", &Lazy::descriptor, &Top::gc_type, "__main__",
-        snakehead::type_id("__main__", "Top"), snakehead::Kind::Class, snakehead::DescFlags::closed,
-        snakehead::object_offset_of<Top>, 2, snakehead::ancestors<Base, Lazy>, &Top_table_};
+const py::GcType Top::gc_type{sizeof(Top), &py::trace_object<Top>, Lazy::gc_type.finalize, false, 0,
+        &Top::descriptor};
+const py::Descriptor Top::descriptor{"Top", &Lazy::descriptor, &Top::gc_type, "__main__",
+        py::type_id("__main__", "Top"), py::Kind::Class, py::DescFlags::closed,
+        py::object_offset_of<Top>, 2, py::ancestors<Base, Lazy>, &Top_table_};
 
 }  // namespace snk::super_init_skipped_vars

@@ -17,36 +17,41 @@ export module jobs_snakehead_futures;
 
 import snakehead;
 
+namespace snk::jobs_snakehead_futures {
+
+namespace py = snakehead;
+using py::Exception, py::Int, py::Object, py::str;
+
+}  // namespace snk::jobs_snakehead_futures
+
 export namespace snk::jobs_snakehead_futures {
 
-inline constexpr const char* snk_file_ = "jobs_snakehead_futures.py";
-
 // L10: class Tally:
-struct Tally : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::Int total{};
+struct Tally : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    Int total{};
 
     // L11: def __init__(self, name: str, total: int) -> None:
-    SNK_SMALL void init_(snakehead::str name, snakehead::Int total);
+    SNK_SMALL void init_(str name, Int total);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L16: class Refused(Exception):
-struct Refused : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Refused : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L20: def tally(name: str, n: int) -> Tally:
-Tally* tally(snakehead::str name, snakehead::Int n);
+Tally* tally(str name, Int n);
 
 // L26: def show(f: Future[Tally]) -> None:
-void show(snakehead::Future<Tally*>* f);
+void show(py::Future<Tally*>* f);
 
 // L34: def main() -> None:
 void main();

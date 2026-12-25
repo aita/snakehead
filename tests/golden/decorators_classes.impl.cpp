@@ -18,65 +18,64 @@ import snakehead;
 
 namespace snk::decorators_classes {
 
+using py::TypeError;
+
 // L9: def hi(self) -> str:
-snakehead::str Base::hi()
+str Base::hi()
 {
     return "base";
 }
 
 // L40: def hi(self) -> str:
-SNK_SMALL snakehead::str A::hi()
+SNK_SMALL str A::hi()
 {
     return "a";
 }
 
 // (the __init__ @dataclass generates)
-void P::init_(snakehead::Int x)
+void P::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str P::repr_() const
+str P::repr_() const
 {
-    return snakehead::format("P(x=", x, ")");
+    return py::format("P(x=", x, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str P::str_()
+str P::str_()
 {
     return repr_();
 }
 
-const snakehead::Descriptor* deco_closure_0::operator()(const snakehead::Descriptor* cls)
+const py::Descriptor* deco_closure_0::operator()(const py::Descriptor* cls)
 {
-    SNK_DEF("deco", 25, const snakehead::Descriptor*);
+    SNK_DEF("deco", 25, const py::Descriptor*);
 
-    ::snk::decorators_classes::order.append(
-            snakehead::format(tag, " ", snakehead::type_attr_name(cls)));  SNK_GC();
+    decorators_classes::order.append(py::format(tag, " ", py::type_attr_name(cls)));  SNK_GC();
     return cls;
 }
 
 // L22: def tagged(tag: str) -> Callable[[type[Base]], type[Base]]:
-snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)> tagged(snakehead::str tag)
+fn<const py::Descriptor*(const py::Descriptor*)> tagged(str tag)
 {
-    SNK_DEF("tagged", 22,
-            snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)>);
+    SNK_DEF("tagged", 22, fn<const py::Descriptor*(const py::Descriptor*)>);
 
-    ::snk::decorators_classes::order.append("make " + tag);  SNK_GC_WITH(tag);
+    decorators_classes::order.append("make " + tag);  SNK_GC_WITH(tag);
 
-    snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)> deco =
-            deco_closure_0{tag};
+    fn<const py::Descriptor*(const py::Descriptor*)> deco = deco_closure_0{tag};
 
     return deco;
 }
 
 // L32: def plain(cls: type[Base]) -> type[Base]:
-SNK_SMALL const snakehead::Descriptor* plain(const snakehead::Descriptor* cls)
+SNK_SMALL const py::Descriptor* plain(const py::Descriptor* cls)
 {
-    SNK_DEF("plain", 32, const snakehead::Descriptor*);
+    SNK_DEF("plain", 32, const py::Descriptor*);
 
-    ::snk::decorators_classes::order.append("plain " + snakehead::type_attr_name(cls));  SNK_GC();
+    decorators_classes::order.append("plain " + py::type_attr_name(cls));  SNK_GC();
     return cls;
 }
 
@@ -84,137 +83,120 @@ SNK_SMALL const snakehead::Descriptor* plain(const snakehead::Descriptor* cls)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<A>) a_obj, (snakehead::stack<B>) b_obj, (snakehead::stack<Q>) q_obj,
-            (snakehead::stack<Base>) base_obj, (snakehead::stack<A>) a_obj_1,
-            (snakehead::stack<P>) p_obj, (snakehead::stack<P>) p_obj_1,
-            (snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)>) tagged_1,
-            (snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)>) tagged_2,
-            (snakehead::list<snakehead::str>) snk_u,
-            (snakehead::list<snakehead::str>) snk_h_comp_66_24,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) snk_h_v_k_66_24,
-            (Base*) snk_h_tcall_value_66_25, (const snakehead::Descriptor*) item_1,
-            (const snakehead::Descriptor*) snk_h_tcall_type_66_25,
-            (snakehead::str) snk_h_print_arg0_67_0, (P*) snk_h_print_arg1_67_0,
-            (snakehead::Int) snk_h_print_arg2_67_0);
+    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<B>) b_obj, (py::stack<Q>) q_obj,
+            (py::stack<Base>) base_obj, (py::stack<A>) a_obj_1, (py::stack<P>) p_obj,
+            (py::stack<P>) p_obj_1, (fn<const py::Descriptor*(const py::Descriptor*)>) tagged_1,
+            (fn<const py::Descriptor*(const py::Descriptor*)>) tagged_2, (list<str>) snk_u,
+            (list<str>) comp, (py::shadow::ErasedWide) held, (str) k, (Base*) tcall_value,
+            (const py::Descriptor*) item_1, (const py::Descriptor*) tcall_type, (str) print_arg0,
+            (P*) print_arg1, (Int) print_arg2);
 
-    snakehead::stack<A> a_obj;  SNK_KEEP(a_obj);
-    snakehead::stack<B> b_obj;  SNK_KEEP(b_obj);
-    snakehead::stack<Q> q_obj;  SNK_KEEP(q_obj);
-    snakehead::stack<Base> base_obj;  SNK_KEEP(base_obj);
-    snakehead::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
-    snakehead::stack<P> p_obj;  SNK_KEEP(p_obj);
-    snakehead::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
+    py::stack<A> a_obj;  SNK_KEEP(a_obj);
+    py::stack<B> b_obj;  SNK_KEEP(b_obj);
+    py::stack<Q> q_obj;  SNK_KEEP(q_obj);
+    py::stack<Base> base_obj;  SNK_KEEP(base_obj);
+    py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
+    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
 
-    ::snk::decorators_classes::registry =
-            snakehead::stored_global<snakehead::dict<snakehead::str, const snakehead::Descriptor*>>(
-            snakehead::dict<snakehead::str, const snakehead::Descriptor*>());  SNK_GC();
-    ::snk::decorators_classes::order =
-            snakehead::stored_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>());  SNK_GC();
-    ::snk::decorators_classes::plain(&A::descriptor);  SNK_CHECK(38);
+    decorators_classes::registry = py::stored_global<dict<str, const py::Descriptor*>>(
+            dict<str, const py::Descriptor*>());  SNK_GC();
+    decorators_classes::order = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    decorators_classes::plain(&A::descriptor);  SNK_CHECK(38);
 
-    ::snk::decorators_classes::register_<A*>(&A::descriptor);  SNK_CHECK(37);
+    decorators_classes::register_<A*>(&A::descriptor);  SNK_CHECK(37);
 
-    ::snk::decorators_classes::register_<B*>(&B::descriptor);  SNK_CHECK(44);
+    decorators_classes::register_<B*>(&B::descriptor);  SNK_CHECK(44);
 
-    ::snk::decorators_classes::named<P*>(&P::descriptor);  SNK_CHECK(54);
+    decorators_classes::named<P*>(&P::descriptor);  SNK_CHECK(54);
 
     // L60: tagged("t")
-    snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)> tagged_1 =
-            ::snk::decorators_classes::tagged("t");  SNK_KEEP(tagged_1); SNK_CHECK(60);
-    ::snk::decorators_classes::_decorated_Q =
-            snakehead::stored_global<snakehead::fn<const snakehead::Descriptor*(
-            const snakehead::Descriptor*)>>(tagged_1);  SNK_CHECK(60);
+    fn<const py::Descriptor*(const py::Descriptor*)> tagged_1 = decorators_classes::tagged("t");
+            SNK_KEEP(tagged_1); SNK_CHECK(60);
+    decorators_classes::_decorated_Q =
+            py::stored_global<fn<const py::Descriptor*(const py::Descriptor*)>>(tagged_1);
+            SNK_CHECK(60);
     // L61: tagged("u")
-    snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)> tagged_2 =
-            ::snk::decorators_classes::tagged("u");  SNK_KEEP(tagged_2); SNK_CHECK(61);
-    ::snk::decorators_classes::snk_u_Zudecorated_QZd_2 =
-            snakehead::stored_global<snakehead::fn<const snakehead::Descriptor*(
-            const snakehead::Descriptor*)>>(tagged_2);  SNK_CHECK(61);
-    ::snk::decorators_classes::snk_u_Zudecorated_QZd_2(&Q::descriptor);  SNK_CHECK(61);
+    fn<const py::Descriptor*(const py::Descriptor*)> tagged_2 = decorators_classes::tagged("u");
+            SNK_KEEP(tagged_2); SNK_CHECK(61);
+    decorators_classes::snk_u_Zudecorated_QZd_2 =
+            py::stored_global<fn<const py::Descriptor*(const py::Descriptor*)>>(tagged_2);
+            SNK_CHECK(61);
+    decorators_classes::snk_u_Zudecorated_QZd_2(&Q::descriptor);  SNK_CHECK(61);
 
-    ::snk::decorators_classes::_decorated_Q(&Q::descriptor);  SNK_CHECK(60);
+    decorators_classes::_decorated_Q(&Q::descriptor);  SNK_CHECK(60);
 
     // L66: print(sorted(registry), [registry[k]().hi() for k in sorted(registry)], order)
-    snakehead::list<snakehead::str> snk_u =
-            snakehead::sorted(::snk::decorators_classes::registry.keys_view().list(), false);
+    list<str> snk_u = py::sorted(decorators_classes::registry.keys_view().list(), false);
             SNK_KEEP(snk_u); SNK_GC();
 
-    snakehead::list<snakehead::str> snk_h_comp_66_24;  SNK_KEEP(snk_h_comp_66_24);
+    list<str> comp;  SNK_KEEP(comp);
 
     {
-        auto&& snk_held_1 = snakehead::sorted(
-                ::snk::decorators_classes::registry.keys_view().list(), false);
-                SNK_KEEP(snk_held_1); SNK_GC();
+        auto&& held = py::sorted(decorators_classes::registry.keys_view().list(), false);
+                SNK_KEEP(held); SNK_GC();
 
-        for (snakehead::str snk_h_v_k_66_24 : snk_held_1) {
-                    SNK_KEEP(snk_h_v_k_66_24); SNK_GC_POLL(66);
+        for (str k : held) {  SNK_KEEP(k); SNK_GC_POLL(66);
 
-            Base* snk_h_tcall_value_66_25;
+            Base* tcall_value;
 
 
             // L66: [registry[k]().hi() for k in sorted(registry)], order)
             // L66: registry[k]().hi() for k in sorted(registry)], order)
-            const snakehead::Descriptor* item_1 = nullptr;
-            SNK_REQUIRE(::snk::decorators_classes::registry.item(snk_h_v_k_66_24, item_1), 66);
-                    SNK_KEEP(item_1);
-            const snakehead::Descriptor* snk_h_tcall_type_66_25 = item_1;
-                    SNK_KEEP(snk_h_tcall_type_66_25);
+            const py::Descriptor* item_1 = nullptr;
+            SNK_REQUIRE(decorators_classes::registry.item(k, item_1), 66);  SNK_KEEP(item_1);
+            const py::Descriptor* tcall_type = item_1;  SNK_KEEP(tcall_type);
 
-            if (snk_h_tcall_type_66_25 == &A::descriptor) {
-                snk_h_tcall_value_66_25 = a_obj.make();  SNK_KEEP(snk_h_tcall_value_66_25);
-            } else if (snk_h_tcall_type_66_25 == &B::descriptor) {
-                snk_h_tcall_value_66_25 = b_obj.make();  SNK_KEEP(snk_h_tcall_value_66_25);
-            } else if (snk_h_tcall_type_66_25 == &Q::descriptor) {
-                snk_h_tcall_value_66_25 = q_obj.make();  SNK_KEEP(snk_h_tcall_value_66_25);
-            } else if (snk_h_tcall_type_66_25 == &Base::descriptor) {
-                snk_h_tcall_value_66_25 = base_obj.make();  SNK_KEEP(snk_h_tcall_value_66_25);
+            if (tcall_type == &A::descriptor) {
+                tcall_value = a_obj.make();  SNK_KEEP(tcall_value);
+            } else if (tcall_type == &B::descriptor) {
+                tcall_value = b_obj.make();  SNK_KEEP(tcall_value);
+            } else if (tcall_type == &Q::descriptor) {
+                tcall_value = q_obj.make();  SNK_KEEP(tcall_value);
+            } else if (tcall_type == &Base::descriptor) {
+                tcall_value = base_obj.make();  SNK_KEEP(tcall_value);
             } else {
                 // L66: registry[k]().hi() for k in sorted(registry)], order)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                        snakehead::box(snakehead::str(
+                SNK_RAISE(py::exception_with<TypeError>(
+                        py::box(
+                        str(
                         "a class derived from Base that this call does not know (calling a type[Base] makes the program's classes known where it is checked)"))),
                         66);
             }
-                    SNK_DROP(item_1, snk_h_tcall_type_66_25);
-            snakehead::str hi_1 = snk_h_tcall_value_66_25->hi();  SNK_DROP(snk_h_tcall_value_66_25);
-            snk_h_comp_66_24.append(hi_1);
+                    SNK_DROP(item_1, tcall_type);
+            str hi_1 = tcall_value->hi();  SNK_DROP(tcall_value);
+            comp.append(hi_1);
         }
     }
             SNK_DROP(tagged_1, tagged_2);
-    snakehead::print(snk_u, snk_h_comp_66_24, ::snk::decorators_classes::order);
-            SNK_KEEP(snk_h_comp_66_24, snk_u); SNK_DROP(snk_h_comp_66_24, snk_u); SNK_CHECK_GC(66);
+    py::print(snk_u, comp, decorators_classes::order);
+            SNK_KEEP(comp, snk_u); SNK_DROP(comp, snk_u); SNK_CHECK_GC(66);
     // L67: print(A().hi(), P(2), P().x)
-    snakehead::str snk_h_print_arg0_67_0 = a_obj_1.make()->hi();
-            SNK_KEEP(snk_h_print_arg0_67_0); SNK_GC();
-    P* snk_h_print_arg1_67_0 = snakehead::init_rooted(p_obj.make(), 2);
-            SNK_KEEP(snk_h_print_arg1_67_0); SNK_GC();
-    snakehead::Int snk_h_print_arg2_67_0 = snakehead::init_rooted(p_obj_1.make(), 1)->x;
-            SNK_KEEP(snk_h_print_arg2_67_0); SNK_GC();
-    snakehead::str snk_h_print_text1_67_0 = snk_h_print_arg1_67_0->str_();
-            SNK_DROP(snk_h_print_arg1_67_0); SNK_CHECK(67);
-    snakehead::print(snk_h_print_arg0_67_0, snk_h_print_text1_67_0, snk_h_print_arg2_67_0);
-            SNK_KEEP(snk_h_print_arg0_67_0, snk_h_print_arg2_67_0); SNK_DROP(snk_h_print_arg0_67_0);
-            SNK_CHECK_GC(67);
+    str print_arg0 = a_obj_1.make()->hi();  SNK_KEEP(print_arg0); SNK_GC();
+    P* print_arg1 = py::init_rooted(p_obj.make(), 2);  SNK_KEEP(print_arg1); SNK_GC();
+    Int print_arg2 = py::init_rooted(p_obj_1.make(), 1)->x;  SNK_KEEP(print_arg2); SNK_GC();
+    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(67);
+    py::print(print_arg0, print_text1, print_arg2);
+            SNK_KEEP(print_arg0, print_arg2); SNK_DROP(print_arg0); SNK_CHECK_GC(67);
 }
 
 // The module's initialisation (decorators_classes.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -223,61 +205,57 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::decorators_classes::snk_h_init();  SNK_CHECK(13);
+    decorators_classes::snk_h_init();  SNK_CHECK(13);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Base::trace_fields(snakehead::Tracer&) const {}
+void Base::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-        snakehead::type_id("__main__", "Base"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Base>};
+const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>};
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
 }
 
-const snakehead::GcType A::gc_type{sizeof(A), nullptr, Base::gc_type.finalize, false, 0,
-        &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", &Base::descriptor, &A::gc_type, "__main__",
-        snakehead::type_id("__main__", "A"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<A>, 1, snakehead::ancestors<Base>};
+const py::GcType A::gc_type{sizeof(A), nullptr, Base::gc_type.finalize, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", &Base::descriptor, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>, 1,
+        py::ancestors<Base>};
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), nullptr, Base::gc_type.finalize, false, 0,
-        &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", &Base::descriptor, &B::gc_type, "__main__",
-        snakehead::type_id("__main__", "B"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<B>, 1, snakehead::ancestors<Base>};
+const py::GcType B::gc_type{sizeof(B), nullptr, Base::gc_type.finalize, false, 0, &B::descriptor};
+const py::Descriptor B::descriptor{"B", &Base::descriptor, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
+        py::ancestors<Base>};
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
 
-void Q::trace_fields(snakehead::Tracer& t) const
+void Q::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
 }
 
-const snakehead::GcType Q::gc_type{sizeof(Q), nullptr, Base::gc_type.finalize, false, 0,
-        &Q::descriptor};
-const snakehead::Descriptor Q::descriptor{"Q", &Base::descriptor, &Q::gc_type, "__main__",
-        snakehead::type_id("__main__", "Q"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Q>, 1, snakehead::ancestors<Base>};
+const py::GcType Q::gc_type{sizeof(Q), nullptr, Base::gc_type.finalize, false, 0, &Q::descriptor};
+const py::Descriptor Q::descriptor{"Q", &Base::descriptor, &Q::gc_type, "__main__",
+        py::type_id("__main__", "Q"), py::Kind::Class, 0, py::object_offset_of<Q>, 1,
+        py::ancestors<Base>};
 
-void deco_closure_0::trace_fields(snakehead::Tracer& t) const
+void deco_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->tag);
+    py::trace(t, this->tag);
 }
 
 }  // namespace snk::decorators_classes

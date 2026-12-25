@@ -15,4 +15,4 @@ def work(q: Q, r: Q, k: int, out: list[int]) -> None: may raise IndexError, KeyE
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, KeyError, ValueError, OverflowError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, KeyError, ValueError, OverflowError; may allocate
-cpp-interface de3eb1502fc6dcf03bdb06bf8d2bf95b
+cpp-interface e974edf388f791d8dafa07f2f1f9528b

@@ -49,6 +49,13 @@ export module datetime;
 
 import snakehead;
 
+namespace snk::datetime {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
+
+}  // namespace snk::datetime
+
 export namespace snk::datetime {
 
 struct timedelta;
@@ -59,42 +66,35 @@ struct datetime;
 
 namespace snk::datetime {
 
-snakehead::Int _days_in_month(snakehead::Int year, snakehead::Int month);
-snakehead::Int _ymd2ord(snakehead::Int year, snakehead::Int month, snakehead::Int day);
-std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> _ord2ymd(snakehead::Int n);
-snakehead::Int _isoweek1monday(snakehead::Int year);
-std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> _isoweek_to_gregorian(
-        snakehead::Int year, snakehead::Int week, snakehead::Int day);
-void _check_ordinal(snakehead::Int n);
-void _check_date_fields(snakehead::Int year, snakehead::Int month, snakehead::Int day);
-void _check_time_fields(snakehead::Int hour, snakehead::Int minute, snakehead::Int second,
-        snakehead::Int microsecond, snakehead::Int fold);
+Int _days_in_month(Int year, Int month);
+Int _ymd2ord(Int year, Int month, Int day);
+std::tuple<Int, Int, Int> _ord2ymd(Int n);
+Int _isoweek1monday(Int year);
+std::tuple<Int, Int, Int> _isoweek_to_gregorian(Int year, Int week, Int day);
+void _check_ordinal(Int n);
+void _check_date_fields(Int year, Int month, Int day);
+void _check_time_fields(Int hour, Int minute, Int second, Int microsecond, Int fold);
 void _check_span(double us);
-snakehead::Int _scaled(snakehead::Int n, double x);
-snakehead::str _class_name(snakehead::str name);
-snakehead::str _wrap_strftime(snakehead::str format, snakehead::Int year, snakehead::Int month,
-        snakehead::Int day, snakehead::Int hour, snakehead::Int minute, snakehead::Int second,
-        snakehead::Int microsecond, timedelta* offset, snakehead::str zone);
-std::pair<snakehead::Int, snakehead::Int> _iso_week(snakehead::Int ordinal, snakehead::Int year);
-snakehead::str _strftime(snakehead::str format, snakehead::Int year, snakehead::Int month,
-        snakehead::Int day, snakehead::Int hour, snakehead::Int minute, snakehead::Int second);
-snakehead::str _format_time(snakehead::Int hh, snakehead::Int mm, snakehead::Int ss,
-        snakehead::Int us, snakehead::str timespec);
-snakehead::str _format_offset(timedelta* off, snakehead::str sep);
-snakehead::Int _find_isoformat_datetime_separator(snakehead::str dtstr);
-std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> _parse_isoformat_date(
-        snakehead::str dtstr);
-std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snk_h_type_tzinfo*,
-        bool> _parse_isoformat_time(snakehead::str tstr, bool alone);
+Int _scaled(Int n, double x);
+str _class_name(str name);
+str _wrap_strftime(str format, Int year, Int month, Int day, Int hour, Int minute, Int second,
+        Int microsecond, timedelta* offset, str zone);
+std::pair<Int, Int> _iso_week(Int ordinal, Int year);
+str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, Int second);
+str _format_time(Int hh, Int mm, Int ss, Int us, str timespec);
+str _format_offset(timedelta* off, str sep);
+Int _find_isoformat_datetime_separator(str dtstr);
+std::tuple<Int, Int, Int> _parse_isoformat_date(str dtstr);
+std::tuple<Int, Int, Int, Int, snk_h_type_tzinfo*, bool> _parse_isoformat_time(str tstr,
+        bool alone);
 void _check_finite(double x);
-snakehead::Int _floor_seconds(std::variant<double, snakehead::Int> timestamp);
+Int _floor_seconds(std::variant<double, Int> timestamp);
 timedelta* _check_utc_offset(timedelta* offset);
 snk_h_type_tzinfo* _replaced_tz(std::variant<bool, snk_h_type_tzinfo*, std::monostate> new_,
         snk_h_type_tzinfo* old);
 bool _same_offset(timedelta* a, timedelta* b);
-datetime* _from_seconds(snakehead::Int t, snakehead::Int us, snk_h_type_tzinfo* tz,
-        snakehead::Int fold);
-snakehead::Int _mktime(snakehead::Int t, snakehead::Int fold);
+datetime* _from_seconds(Int t, Int us, snk_h_type_tzinfo* tz, Int fold);
+Int _mktime(Int t, Int fold);
 
 }  // namespace snk::datetime
 
@@ -128,41 +128,39 @@ export namespace snk::datetime {
 // Arguments may be integers or floats, and may be positive or negative.
 //
 // Snakehead: / takes a timedelta and // an int, and there is no abs() yet.
-struct timedelta : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int _days{};
-    snakehead::Int _seconds{};
-    snakehead::Int _microseconds{};
+struct timedelta : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int _days{};
+    Int _seconds{};
+    Int _microseconds{};
 
-    void init_(std::variant<double, snakehead::Int> days =
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int> seconds =
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int> microseconds =
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int> milliseconds =
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int> minutes =
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int> hours =
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int> weeks =
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});
+    void init_(std::variant<double, Int> days =
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int> seconds =
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int> microseconds =
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int> milliseconds =
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int> minutes =
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int> hours = std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int> weeks = std::variant<double, Int>{std::in_place_index<1>, 0});
 
-    snakehead::str repr_();
+    str repr_();
 
-    snakehead::str str_();
+    str str_();
 
-    snakehead::str format_(snakehead::str fmt);
+    str format_(str fmt);
 
     SNK_SMALL double total_seconds();
 
-    SNK_SMALL snakehead::Int days();
+    SNK_SMALL Int days();
 
-    SNK_SMALL snakehead::Int seconds();
+    SNK_SMALL Int seconds();
 
-    SNK_SMALL snakehead::Int microseconds();
+    SNK_SMALL Int microseconds();
 
     SNK_SMALL timedelta* operator+(timedelta* other);
 
@@ -174,11 +172,11 @@ struct timedelta : snakehead::Object {
 
     SNK_SMALL timedelta* snk_u_ZuZuabs_Zu();
 
-    timedelta* operator*(std::variant<double, snakehead::Int> other);
+    timedelta* operator*(std::variant<double, Int> other);
 
-    SNK_SMALL snakehead::Int _to_microseconds();
+    SNK_SMALL Int _to_microseconds();
 
-    SNK_SMALL timedelta* snk_u_ZuZufloordiv_Zu(snakehead::Int other);
+    SNK_SMALL timedelta* snk_u_ZuZufloordiv_Zu(Int other);
 
     SNK_SMALL double operator/(timedelta* other);
 
@@ -194,7 +192,7 @@ struct timedelta : snakehead::Object {
 
     SNK_SMALL bool snk_u_ZuZuge_Zu(timedelta* other);
 
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     SNK_SMALL bool snk_u_ZuZubool_Zu();
 
@@ -204,86 +202,80 @@ struct timedelta : snakehead::Object {
 
     SNK_SMALL timedelta* snk_h_get0_resolution();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(timedelta* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(timedelta* a, timedelta* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(timedelta* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(timedelta* a, timedelta* b) { return py::py_eq(a, b); }
 
 // L901: class IsoCalendarDate(NamedTuple):
 struct IsoCalendarDate {
-    static const snakehead::Descriptor descriptor;
+    static const py::Descriptor descriptor;
     using value_box_ = void;   // (dynamic code holds it in a snakehead::ValueBox)
-    snakehead::Int year;
-    snakehead::Int week;
-    snakehead::Int weekday;
+    Int year;
+    Int week;
+    Int weekday;
 
     // L906: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_() const;
+    SNK_SMALL str repr_() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> as_tuple_(
-        const IsoCalendarDate& o) { return {o.year, o.week, o.weekday}; }
-inline std::uint64_t hash_key(const IsoCalendarDate& o) { return snakehead::hash_key(as_tuple_(o));
-        }
+inline std::tuple<Int, Int, Int> as_tuple_(const IsoCalendarDate& o) {
+         return {o.year, o.week, o.weekday}; }
+inline std::uint64_t hash_key(const IsoCalendarDate& o) { return py::hash_key(as_tuple_(o)); }
 inline bool key_equal(const IsoCalendarDate& a,
-        const IsoCalendarDate& b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
+        const IsoCalendarDate& b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L910: class date:
 // date(year, month, day) --> date object
-struct snk_h_type_date : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int _year{};
-    snakehead::Int _month{};
-    snakehead::Int _day{};
+struct snk_h_type_date : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int _year{};
+    Int _month{};
+    Int _day{};
 
-    SNK_SMALL void init_(snakehead::Int year, snakehead::Int month, snakehead::Int day);
+    SNK_SMALL void init_(Int year, Int month, Int day);
 
-    SNK_SMALL snakehead::Int year();
+    SNK_SMALL Int year();
 
-    SNK_SMALL snakehead::Int month();
+    SNK_SMALL Int month();
 
-    SNK_SMALL snakehead::Int day();
+    SNK_SMALL Int day();
 
-    SNK_SMALL snakehead::Int toordinal();
+    SNK_SMALL Int toordinal();
 
-    SNK_SMALL snakehead::Int weekday();
+    SNK_SMALL Int weekday();
 
-    SNK_SMALL snakehead::Int isoweekday();
+    SNK_SMALL Int isoweekday();
 
     IsoCalendarDate isocalendar();
 
-    SNK_SMALL snk_h_type_date* fromtimestamp(std::variant<double, snakehead::Int> timestamp);
+    SNK_SMALL snk_h_type_date* fromtimestamp(std::variant<double, Int> timestamp);
 
     snk_h_type_date* today();
 
-    SNK_SMALL snk_h_type_date* fromordinal(snakehead::Int ordinal);
+    SNK_SMALL snk_h_type_date* fromordinal(Int ordinal);
 
-    snk_h_type_date* fromisoformat(snakehead::str date_string);
+    snk_h_type_date* fromisoformat(str date_string);
 
-    SNK_SMALL snk_h_type_date* fromisocalendar(snakehead::Int year, snakehead::Int week,
-            snakehead::Int day);
+    SNK_SMALL snk_h_type_date* fromisocalendar(Int year, Int week, Int day);
 
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    snakehead::str ctime();
+    str ctime();
 
-    SNK_SMALL snakehead::str strftime(snakehead::str format);
+    SNK_SMALL str strftime(str format);
 
-    snakehead::str format_(snakehead::str fmt);
+    str format_(str fmt);
 
-    SNK_SMALL snakehead::str isoformat();
+    SNK_SMALL str isoformat();
 
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
-    SNK_SMALL snk_h_type_date* replace(
-            std::variant<snakehead::Int, std::monostate> year =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> month =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> day =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    SNK_SMALL snk_h_type_date* replace(Optional<Int> year = Optional<Int>{py::nothing},
+            Optional<Int> month = Optional<Int>{py::nothing},
+            Optional<Int> day = Optional<Int>{py::nothing});
 
     SNK_SMALL bool eq_(snk_h_type_date* other);
 
@@ -295,9 +287,9 @@ struct snk_h_type_date : snakehead::Object {
 
     SNK_SMALL bool snk_u_ZuZugt_Zu(snk_h_type_date* other);
 
-    SNK_SMALL snakehead::Int _cmp(snk_h_type_date* other);
+    SNK_SMALL Int _cmp(snk_h_type_date* other);
 
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     snk_h_type_date* operator+(timedelta* other);
 
@@ -309,20 +301,20 @@ struct snk_h_type_date : snakehead::Object {
 
     SNK_SMALL timedelta* snk_h_get0_resolution();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(snk_h_type_date* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(snk_h_type_date* a, snk_h_type_date* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(snk_h_type_date* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(snk_h_type_date* a, snk_h_type_date* b) { return py::py_eq(a, b); }
 
 // L1117: class tzinfo:
 // Abstract base class for time zone info objects.
-struct snk_h_type_tzinfo : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct snk_h_type_tzinfo : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    virtual snakehead::str repr_();
+    virtual str repr_();
 
-    virtual std::variant<snakehead::str, std::monostate> tzname(datetime* dt);
+    virtual Optional<str> tzname(datetime* dt);
 
     virtual timedelta* utcoffset(datetime* dt);
 
@@ -330,34 +322,32 @@ struct snk_h_type_tzinfo : snakehead::Object {
 
     virtual datetime* fromutc(datetime* dt);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L1154: class timezone(tzinfo):
 // Fixed offset from UTC implementation of tzinfo.
 struct timezone : snk_h_type_tzinfo {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<timedelta> _offset{};
-    std::variant<snakehead::str, std::monostate> _name{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<timedelta> _offset{};
+    Optional<str> _name{};
 
-    SNK_SMALL void init_(timedelta* offset,
-            std::variant<snakehead::str, std::monostate> name =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    SNK_SMALL void init_(timedelta* offset, Optional<str> name = Optional<str>{py::nothing});
 
     SNK_SMALL bool eq_(timezone* other);
 
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
-    snakehead::str repr_() override;
+    str repr_() override;
 
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
-    SNK_SMALL snakehead::str snk_u_Zutzname();
+    SNK_SMALL str snk_u_Zutzname();
 
     SNK_SMALL timedelta* utcoffset(datetime* dt) override;
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> tzname(datetime* dt) override;
+    SNK_SMALL Optional<str> tzname(datetime* dt) override;
 
     SNK_SMALL timedelta* dst(datetime* dt) override;
 
@@ -369,43 +359,42 @@ struct timezone : snk_h_type_tzinfo {
 
     SNK_SMALL timezone* snk_h_get1_utc();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(timezone* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(timezone* a, timezone* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(timezone* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(timezone* a, timezone* b) { return py::py_eq(a, b); }
 
 // L1225: class time:
 // time([hour[, minute[, second[, microsecond[, tzinfo]]]]]) --> a time object
 //
 // All arguments are optional. tzinfo may be None, or an instance of
 // a tzinfo subclass. The remaining arguments may be ints.
-struct snk_h_type_time : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int _hour{};
-    snakehead::Int _minute{};
-    snakehead::Int _second{};
-    snakehead::Int _microsecond{};
-    snakehead::member<snk_h_type_tzinfo> _tzinfo{};
-    snakehead::Int _fold{};
+struct snk_h_type_time : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int _hour{};
+    Int _minute{};
+    Int _second{};
+    Int _microsecond{};
+    py::member<snk_h_type_tzinfo> _tzinfo{};
+    Int _fold{};
 
-    SNK_SMALL void init_(snakehead::Int hour = 0, snakehead::Int minute = 0,
-            snakehead::Int second = 0, snakehead::Int microsecond = 0,
-            snk_h_type_tzinfo* tzinfo = nullptr, snakehead::Int fold = 0);
+    SNK_SMALL void init_(Int hour = 0, Int minute = 0, Int second = 0, Int microsecond = 0,
+            snk_h_type_tzinfo* tzinfo = nullptr, Int fold = 0);
 
-    SNK_SMALL snakehead::Int hour();
+    SNK_SMALL Int hour();
 
-    SNK_SMALL snakehead::Int minute();
+    SNK_SMALL Int minute();
 
-    SNK_SMALL snakehead::Int second();
+    SNK_SMALL Int second();
 
-    SNK_SMALL snakehead::Int microsecond();
+    SNK_SMALL Int microsecond();
 
     SNK_SMALL snk_h_type_tzinfo* tzinfo();
 
-    SNK_SMALL snakehead::Int fold();
+    SNK_SMALL Int fold();
 
-    snk_h_type_time* fromisoformat(snakehead::str time_string);
+    snk_h_type_time* fromisoformat(str time_string);
 
     SNK_SMALL bool eq_(snk_h_type_time* other);
 
@@ -417,44 +406,39 @@ struct snk_h_type_time : snakehead::Object {
 
     SNK_SMALL bool snk_u_ZuZugt_Zu(snk_h_type_time* other);
 
-    snakehead::Int _cmp(snk_h_type_time* other, bool allow_mixed);
+    Int _cmp(snk_h_type_time* other, bool allow_mixed);
 
-    SNK_SMALL snakehead::Int _day_microseconds();
+    SNK_SMALL Int _day_microseconds();
 
-    snakehead::Int hash_();
+    Int hash_();
 
-    SNK_SMALL snakehead::str _tzstr();
+    SNK_SMALL str _tzstr();
 
-    snakehead::str repr_();
+    str repr_();
 
-    snakehead::str isoformat(snakehead::str timespec = "auto");
+    str isoformat(str timespec = "auto");
 
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
-    snakehead::str strftime(snakehead::str format);
+    str strftime(str format);
 
-    SNK_SMALL snakehead::str _zone();
+    SNK_SMALL str _zone();
 
-    SNK_SMALL snakehead::str format_(snakehead::str fmt);
+    SNK_SMALL str format_(str fmt);
 
     SNK_SMALL timedelta* utcoffset();
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> tzname();
+    SNK_SMALL Optional<str> tzname();
 
     SNK_SMALL timedelta* dst();
 
-    snk_h_type_time* replace(std::variant<snakehead::Int, std::monostate> hour =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> minute =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> second =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> microsecond =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+    snk_h_type_time* replace(Optional<Int> hour = Optional<Int>{py::nothing},
+            Optional<Int> minute = Optional<Int>{py::nothing},
+            Optional<Int> second = Optional<Int>{py::nothing},
+            Optional<Int> microsecond = Optional<Int>{py::nothing},
             std::variant<bool, snk_h_type_tzinfo*, std::monostate> tzinfo =
             std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>, true},
-            std::variant<snakehead::Int, std::monostate> fold =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            Optional<Int> fold = Optional<Int>{py::nothing});
 
     SNK_SMALL snk_h_type_time* snk_h_get0_max();
 
@@ -462,10 +446,10 @@ struct snk_h_type_time : snakehead::Object {
 
     SNK_SMALL timedelta* snk_h_get0_resolution();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(snk_h_type_time* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(snk_h_type_time* a, snk_h_type_time* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(snk_h_type_time* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(snk_h_type_time* a, snk_h_type_time* b) { return py::py_eq(a, b); }
 
 // L1450: class datetime:
 // datetime(year, month, day[, hour[, minute[, second[, microsecond[,tzinfo]]]]])
@@ -474,67 +458,63 @@ inline bool key_equal(snk_h_type_time* a, snk_h_type_time* b) { return snakehead
 // instance of a tzinfo subclass. The remaining arguments may be ints.
 //
 // Snakehead: not a subclass of date (see the module's docstring).
-struct datetime : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int _year{};
-    snakehead::Int _month{};
-    snakehead::Int _day{};
-    snakehead::Int _hour{};
-    snakehead::Int _minute{};
-    snakehead::Int _second{};
-    snakehead::Int _microsecond{};
-    snakehead::member<snk_h_type_tzinfo> _tzinfo{};
-    snakehead::Int _fold{};
+struct datetime : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int _year{};
+    Int _month{};
+    Int _day{};
+    Int _hour{};
+    Int _minute{};
+    Int _second{};
+    Int _microsecond{};
+    py::member<snk_h_type_tzinfo> _tzinfo{};
+    Int _fold{};
 
-    SNK_SMALL void init_(snakehead::Int year, snakehead::Int month, snakehead::Int day,
-            snakehead::Int hour = 0, snakehead::Int minute = 0, snakehead::Int second = 0,
-            snakehead::Int microsecond = 0, snk_h_type_tzinfo* tzinfo = nullptr,
-            snakehead::Int fold = 0);
+    SNK_SMALL void init_(Int year, Int month, Int day, Int hour = 0, Int minute = 0, Int second = 0,
+            Int microsecond = 0, snk_h_type_tzinfo* tzinfo = nullptr, Int fold = 0);
 
-    SNK_SMALL snakehead::Int year();
+    SNK_SMALL Int year();
 
-    SNK_SMALL snakehead::Int month();
+    SNK_SMALL Int month();
 
-    SNK_SMALL snakehead::Int day();
+    SNK_SMALL Int day();
 
-    SNK_SMALL snakehead::Int toordinal();
+    SNK_SMALL Int toordinal();
 
-    SNK_SMALL snakehead::Int weekday();
+    SNK_SMALL Int weekday();
 
-    SNK_SMALL snakehead::Int isoweekday();
+    SNK_SMALL Int isoweekday();
 
     IsoCalendarDate isocalendar();
 
-    SNK_SMALL snakehead::Int hour();
+    SNK_SMALL Int hour();
 
-    SNK_SMALL snakehead::Int minute();
+    SNK_SMALL Int minute();
 
-    SNK_SMALL snakehead::Int second();
+    SNK_SMALL Int second();
 
-    SNK_SMALL snakehead::Int microsecond();
+    SNK_SMALL Int microsecond();
 
     SNK_SMALL snk_h_type_tzinfo* tzinfo();
 
-    SNK_SMALL snakehead::Int fold();
+    SNK_SMALL Int fold();
 
-    datetime* fromtimestamp(std::variant<double, snakehead::Int> timestamp,
-            snk_h_type_tzinfo* tz = nullptr);
+    datetime* fromtimestamp(std::variant<double, Int> timestamp, snk_h_type_tzinfo* tz = nullptr);
 
     datetime* now(snk_h_type_tzinfo* tz = nullptr);
 
     SNK_SMALL datetime* today();
 
-    SNK_SMALL datetime* fromordinal(snakehead::Int ordinal);
+    SNK_SMALL datetime* fromordinal(Int ordinal);
 
-    SNK_SMALL datetime* fromisocalendar(snakehead::Int year, snakehead::Int week,
-            snakehead::Int day);
+    SNK_SMALL datetime* fromisocalendar(Int year, Int week, Int day);
 
     datetime* combine(snk_h_type_date* date, snk_h_type_time* time,
             std::variant<bool, snk_h_type_tzinfo*, std::monostate> tzinfo =
             std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>, true});
 
-    datetime* fromisoformat(snakehead::str date_string);
+    datetime* fromisoformat(str date_string);
 
     SNK_SMALL snk_h_type_date* date();
 
@@ -542,50 +522,42 @@ struct datetime : snakehead::Object {
 
     SNK_SMALL snk_h_type_time* timetz();
 
-    datetime* replace(std::variant<snakehead::Int, std::monostate> year =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> month =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> day =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> hour =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> minute =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> second =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> microsecond =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+    datetime* replace(Optional<Int> year = Optional<Int>{py::nothing},
+            Optional<Int> month = Optional<Int>{py::nothing},
+            Optional<Int> day = Optional<Int>{py::nothing},
+            Optional<Int> hour = Optional<Int>{py::nothing},
+            Optional<Int> minute = Optional<Int>{py::nothing},
+            Optional<Int> second = Optional<Int>{py::nothing},
+            Optional<Int> microsecond = Optional<Int>{py::nothing},
             std::variant<bool, snk_h_type_tzinfo*, std::monostate> tzinfo =
             std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>, true},
-            std::variant<snakehead::Int, std::monostate> fold =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            Optional<Int> fold = Optional<Int>{py::nothing});
 
     timezone* _local_timezone();
 
     datetime* astimezone(snk_h_type_tzinfo* tz = nullptr);
 
-    snakehead::str ctime();
+    str ctime();
 
-    snakehead::str isoformat(snakehead::str sep = "T", snakehead::str timespec = "auto");
+    str isoformat(str sep = "T", str timespec = "auto");
 
-    snakehead::str repr_();
+    str repr_();
 
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
-    snakehead::str strftime(snakehead::str format);
+    str strftime(str format);
 
-    SNK_SMALL snakehead::str format_(snakehead::str fmt);
+    SNK_SMALL str format_(str fmt);
 
     double timestamp();
 
-    SNK_SMALL snakehead::Int _naive_seconds();
+    SNK_SMALL Int _naive_seconds();
 
-    SNK_SMALL snakehead::Int _mktime();
+    SNK_SMALL Int _mktime();
 
     SNK_SMALL timedelta* utcoffset();
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> tzname();
+    SNK_SMALL Optional<str> tzname();
 
     SNK_SMALL timedelta* dst();
 
@@ -599,13 +571,13 @@ struct datetime : snakehead::Object {
 
     SNK_SMALL bool snk_u_ZuZugt_Zu(datetime* other);
 
-    snakehead::Int _cmp(datetime* other, bool allow_mixed);
+    Int _cmp(datetime* other, bool allow_mixed);
 
     datetime* operator+(timedelta* other);
 
     timedelta* operator-(datetime* other);
 
-    snakehead::Int hash_();
+    Int hash_();
 
     SNK_SMALL datetime* snk_h_get0_max();
 
@@ -613,25 +585,19 @@ struct datetime : snakehead::Object {
 
     SNK_SMALL timedelta* snk_h_get0_resolution();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(datetime* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(datetime* a, datetime* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(datetime* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(datetime* a, datetime* b) { return py::py_eq(a, b); }
 
 inline bool FIXED_{};
-inline snakehead::Int MAX_DAYS_{};
-inline snakehead::list<snakehead::Int> DAYS_IN_MONTH_ =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> DAYS_BEFORE_MONTH_ =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::str> MONTHNAMES_ =
-        snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::str> DAYNAMES_ =
-        snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::str> FULL_MONTHNAMES_ =
-        snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::str> FULL_DAYNAMES_ =
-        snakehead::list<snakehead::str>::of_object(nullptr);
+inline Int MAX_DAYS_{};
+inline list<Int> DAYS_IN_MONTH_ = list<Int>::of_object(nullptr);
+inline list<Int> DAYS_BEFORE_MONTH_ = list<Int>::of_object(nullptr);
+inline list<str> MONTHNAMES_ = list<str>::of_object(nullptr);
+inline list<str> DAYNAMES_ = list<str>::of_object(nullptr);
+inline list<str> FULL_MONTHNAMES_ = list<str>::of_object(nullptr);
+inline list<str> FULL_DAYNAMES_ = list<str>::of_object(nullptr);
 inline timedelta* snk_h_class_timedeltaZd_min{};
 inline timedelta* snk_h_class_timedeltaZd_max{};
 inline timedelta* snk_h_class_timedeltaZd_resolution{};
@@ -654,64 +620,62 @@ inline timedelta* snk_h_class_datetimeZd_resolution{};
 namespace snk::datetime {
 
 // L73: def _local_offset(t: int, /) -> int:
-SNK_SMALL snakehead::Int _local_offset(snakehead::Int t);
+SNK_SMALL Int _local_offset(Int t);
 
 // L77: def _local_name(t: int, /) -> str:
-SNK_SMALL snakehead::str _local_name(snakehead::Int t);
+SNK_SMALL str _local_name(Int t);
 
 // L80: def _is_leap(year: int) -> bool:
 // year -> 1 if leap year, else 0.
-SNK_SMALL bool _is_leap(snakehead::Int year);
+SNK_SMALL bool _is_leap(Int year);
 
 // L85: def _days_before_year(year: int) -> int:
 // year -> number of days before January 1st of year.
-SNK_SMALL snakehead::Int _days_before_year(snakehead::Int year);
+SNK_SMALL Int _days_before_year(Int year);
 
 // L91: def _days_in_month(year: int, month: int) -> int:
 // year, month -> number of days in that month in that year.
-SNK_SMALL snakehead::Int _days_in_month(snakehead::Int year, snakehead::Int month);
+SNK_SMALL Int _days_in_month(Int year, Int month);
 
 // L98: def _days_before_month(year: int, month: int) -> int:
 // year, month -> number of days in year preceding first day of month.
-SNK_SMALL snakehead::Int _days_before_month(snakehead::Int year, snakehead::Int month);
+SNK_SMALL Int _days_before_month(Int year, Int month);
 
 // L103: def _ymd2ord(year: int, month: int, day: int) -> int:
 // year, month, day -> ordinal, considering 01-Jan-0001 as day 1.
-snakehead::Int _ymd2ord(snakehead::Int year, snakehead::Int month, snakehead::Int day);
+Int _ymd2ord(Int year, Int month, Int day);
 
 // L113: def _ord2ymd(n: int) -> tuple[int, int, int]:
 // ordinal -> (year, month, day), considering 01-Jan-0001 as day 1.
-std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> _ord2ymd(snakehead::Int n);
+std::tuple<Int, Int, Int> _ord2ymd(Int n);
 
 // L134: def _isoweek1monday(year: int) -> int:
 // the ordinal of the Monday starting week 1 of year
-SNK_SMALL snakehead::Int _isoweek1monday(snakehead::Int year);
+SNK_SMALL Int _isoweek1monday(Int year);
 
 // L145: def _isoweek_to_gregorian(year: int, week: int, day: int) -> tuple[int, int, int]:
-std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> _isoweek_to_gregorian(
-        snakehead::Int year, snakehead::Int week, snakehead::Int day);
+std::tuple<Int, Int, Int> _isoweek_to_gregorian(Int year, Int week, Int day);
 
 // L165: def _check_ordinal(n: int) -> None:
-void _check_ordinal(snakehead::Int n);
+void _check_ordinal(Int n);
 
 // L173: def _check_date_fields(year: int, month: int, day: int) -> None:
-void _check_date_fields(snakehead::Int year, snakehead::Int month, snakehead::Int day);
+void _check_date_fields(Int year, Int month, Int day);
 
 // L183: def _check_time_fields(hour: int, minute: int, second: int, microsecond: int, fold: int) ->
 //         None:
-void _check_time_fields(snakehead::Int hour, snakehead::Int minute, snakehead::Int second,
-        snakehead::Int microsecond, snakehead::Int fold);
+void _check_time_fields(Int hour, Int minute, Int second, Int microsecond, Int fold);
 
 // L196: def _divide_and_round(a: int, b: int) -> int:
 // divide a by b and round result to the nearest integer
 //
 // When the ratio is exactly half-way between two integers,
 // the even integer is returned.
-SNK_SMALL snakehead::Int _divide_and_round(snakehead::Int a, snakehead::Int b);
+SNK_SMALL Int _divide_and_round(Int a, Int b);
 
 // L210: def _ratio(x: float) -> tuple[int, int]:
 // float.as_integer_ratio(), the denominator a power of two
-std::pair<snakehead::Int, snakehead::Int> _ratio(double x);
+std::pair<Int, Int> _ratio(double x);
 
 // L228: def _check_span(us: float) -> None:
 // An int of 64 bits holds a timedelta's microseconds up to 2**63: an error past that, not what
@@ -720,80 +684,75 @@ void _check_span(double us);
 
 // L234: def _scaled(n: int, x: float) -> int:
 // n * x rounded to the nearest int, a half to even
-snakehead::Int _scaled(snakehead::Int n, double x);
+Int _scaled(Int n, double x);
 
 // L267: def _class_name(name: str) -> str:
 // a class's name in repr(): with the module for this module's own
-SNK_SMALL snakehead::str _class_name(snakehead::str name);
+SNK_SMALL str _class_name(str name);
 
 // L276: def _pad(text: str, width: int, pad: str) -> str:
-snakehead::str _pad(snakehead::str text, snakehead::Int width, snakehead::str pad);
+str _pad(str text, Int width, str pad);
 
 // L285: def _number(value: int, digits: int, fill: str, flag: str, width: int) -> str:
 // glibc's padding of a number: to at least digits, or the width given; - pads nothing but to
 // a width, with spaces
-snakehead::str _number(snakehead::Int value, snakehead::Int digits, snakehead::str fill,
-        snakehead::str flag, snakehead::Int width);
+str _number(Int value, Int digits, str fill, str flag, Int width);
 
 // L297: def _text(value: str, flag: str, width: int) -> str:
-SNK_SMALL snakehead::str _text(snakehead::str value, snakehead::str flag, snakehead::Int width);
+SNK_SMALL str _text(str value, str flag, Int width);
 
 // L303: def _wrap_strftime(format: str, year: int, month: int, day: int, hour: int, minute: int,
 //         second: int, microsecond: int, offset: timedelta | None, zone: str) -> str:
 // CPython's own pass over the format, two characters at a time: %f, %z, %:z and %Z, and a
 // plain %Y, %G, %C and %F of a year below 1000, which it pads; the rest goes to the C library's
 // strftime()
-snakehead::str _wrap_strftime(snakehead::str format, snakehead::Int year, snakehead::Int month,
-        snakehead::Int day, snakehead::Int hour, snakehead::Int minute, snakehead::Int second,
-        snakehead::Int microsecond, timedelta* offset, snakehead::str zone);
+str _wrap_strftime(str format, Int year, Int month, Int day, Int hour, Int minute, Int second,
+        Int microsecond, timedelta* offset, str zone);
 
 // L341: def _iso_week(ordinal: int, year: int) -> tuple[int, int]:
 // (ISO year, ISO week) of a day of the calendar year
-std::pair<snakehead::Int, snakehead::Int> _iso_week(snakehead::Int ordinal, snakehead::Int year);
+std::pair<Int, Int> _iso_week(Int ordinal, Int year);
 
 // L353: def _strftime(format: str, year: int, month: int, day: int, hour: int, minute: int, second:
 //         int) -> str:
 // glibc's strftime() in the C locale, with no time zone
-snakehead::str _strftime(snakehead::str format, snakehead::Int year, snakehead::Int month,
-        snakehead::Int day, snakehead::Int hour, snakehead::Int minute, snakehead::Int second);
+str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, Int second);
 
 // L495: def _format_time(hh: int, mm: int, ss: int, us: int, timespec: str) -> str:
-snakehead::str _format_time(snakehead::Int hh, snakehead::Int mm, snakehead::Int ss,
-        snakehead::Int us, snakehead::str timespec);
+str _format_time(Int hh, Int mm, Int ss, Int us, str timespec);
 
 // L512: def _format_offset(off: timedelta | None, sep: str) -> str:
-snakehead::str _format_offset(timedelta* off, snakehead::str sep);
+str _format_offset(timedelta* off, str sep);
 
 // L533: def _is_ascii_digit(c: str) -> bool:
-SNK_SMALL bool _is_ascii_digit(snakehead::str c);
+SNK_SMALL bool _is_ascii_digit(str c);
 
 // L537: def _digits(s: str, pos: int, count: int) -> int:
 // the int of the count ASCII digits at pos (CPython's C parser takes nothing else)
-snakehead::Int _digits(snakehead::str s, snakehead::Int pos, snakehead::Int count);
+Int _digits(str s, Int pos, Int count);
 
 // L550: def _find_isoformat_datetime_separator(dtstr: str) -> int:
-snakehead::Int _find_isoformat_datetime_separator(snakehead::str dtstr);
+Int _find_isoformat_datetime_separator(str dtstr);
 
 // L585: def _parse_isoformat_date(dtstr: str) -> tuple[int, int, int]:
-std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> _parse_isoformat_date(
-        snakehead::str dtstr);
+std::tuple<Int, Int, Int> _parse_isoformat_date(str dtstr);
 
 // L614: def _parse_hh_mm_ss_ff(tstr: str) -> tuple[list[int], bool]:
 // HH[:?MM[:?SS[{.,}fff[fff]]]] as CPython's C parser reads it: the four numbers, and whether
 // something is left over (an error, but for the time before a time zone)
-std::pair<snakehead::list<snakehead::Int>, bool> _parse_hh_mm_ss_ff(snakehead::str tstr);
+std::pair<list<Int>, bool> _parse_hh_mm_ss_ff(str tstr);
 
 // L652: def _parse_isoformat_time(tstr: str, alone: bool) -> tuple[int, int, int, int, tzinfo |
 //         None, bool]:
 // (hour, minute, second, microsecond, tzinfo, the hour was 24); alone: a time with no date
-std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snk_h_type_tzinfo*,
-        bool> _parse_isoformat_time(snakehead::str tstr, bool alone);
+std::tuple<Int, Int, Int, Int, snk_h_type_tzinfo*, bool> _parse_isoformat_time(str tstr,
+        bool alone);
 
 // L700: def _check_finite(x: float) -> None:
 void _check_finite(double x);
 
 // L1093: def _floor_seconds(timestamp: int | float) -> int:
-snakehead::Int _floor_seconds(std::variant<double, snakehead::Int> timestamp);
+Int _floor_seconds(std::variant<double, Int> timestamp);
 
 // L1105: def _check_utc_offset(offset: timedelta | None) -> timedelta | None:
 timedelta* _check_utc_offset(timedelta* offset);
@@ -808,43 +767,42 @@ SNK_SMALL bool _same_offset(timedelta* a, timedelta* b);
 
 // L1919: def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
 // the datetime t seconds after 1970-01-01 00:00
-datetime* _from_seconds(snakehead::Int t, snakehead::Int us, snk_h_type_tzinfo* tz,
-        snakehead::Int fold);
+datetime* _from_seconds(Int t, Int us, snk_h_type_tzinfo* tz, Int fold);
 
 // L1930: def _mktime(t: int, fold: int) -> int:
 // the POSIX time of the local time t seconds after 1970-01-01 00:00
-snakehead::Int _mktime(snakehead::Int t, snakehead::Int fold);
+Int _mktime(Int t, Int fold);
 
 }  // namespace snk::datetime
 
 export namespace snk::datetime {
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, MAX_DAYS_);
-    snakehead::trace(snk_h_tracer, DAYS_IN_MONTH_);
-    snakehead::trace(snk_h_tracer, DAYS_BEFORE_MONTH_);
-    snakehead::trace(snk_h_tracer, MONTHNAMES_);
-    snakehead::trace(snk_h_tracer, DAYNAMES_);
-    snakehead::trace(snk_h_tracer, FULL_MONTHNAMES_);
-    snakehead::trace(snk_h_tracer, FULL_DAYNAMES_);
-    snakehead::trace(snk_h_tracer, snk_h_class_timedeltaZd_min);
-    snakehead::trace(snk_h_tracer, snk_h_class_timedeltaZd_max);
-    snakehead::trace(snk_h_tracer, snk_h_class_timedeltaZd_resolution);
-    snakehead::trace(snk_h_tracer, snk_h_class_dateZd_min);
-    snakehead::trace(snk_h_tracer, snk_h_class_dateZd_max);
-    snakehead::trace(snk_h_tracer, snk_h_class_dateZd_resolution);
-    snakehead::trace(snk_h_tracer, snk_h_class_timezoneZd_utc);
-    snakehead::trace(snk_h_tracer, snk_h_class_timezoneZd_min);
-    snakehead::trace(snk_h_tracer, snk_h_class_timezoneZd_max);
-    snakehead::trace(snk_h_tracer, UTC);
-    snakehead::trace(snk_h_tracer, snk_h_class_timeZd_min);
-    snakehead::trace(snk_h_tracer, snk_h_class_timeZd_max);
-    snakehead::trace(snk_h_tracer, snk_h_class_timeZd_resolution);
-    snakehead::trace(snk_h_tracer, snk_h_class_datetimeZd_min);
-    snakehead::trace(snk_h_tracer, snk_h_class_datetimeZd_max);
-    snakehead::trace(snk_h_tracer, snk_h_class_datetimeZd_resolution);
+    py::trace(tracer, MAX_DAYS_);
+    py::trace(tracer, DAYS_IN_MONTH_);
+    py::trace(tracer, DAYS_BEFORE_MONTH_);
+    py::trace(tracer, MONTHNAMES_);
+    py::trace(tracer, DAYNAMES_);
+    py::trace(tracer, FULL_MONTHNAMES_);
+    py::trace(tracer, FULL_DAYNAMES_);
+    py::trace(tracer, snk_h_class_timedeltaZd_min);
+    py::trace(tracer, snk_h_class_timedeltaZd_max);
+    py::trace(tracer, snk_h_class_timedeltaZd_resolution);
+    py::trace(tracer, snk_h_class_dateZd_min);
+    py::trace(tracer, snk_h_class_dateZd_max);
+    py::trace(tracer, snk_h_class_dateZd_resolution);
+    py::trace(tracer, snk_h_class_timezoneZd_utc);
+    py::trace(tracer, snk_h_class_timezoneZd_min);
+    py::trace(tracer, snk_h_class_timezoneZd_max);
+    py::trace(tracer, UTC);
+    py::trace(tracer, snk_h_class_timeZd_min);
+    py::trace(tracer, snk_h_class_timeZd_max);
+    py::trace(tracer, snk_h_class_timeZd_resolution);
+    py::trace(tracer, snk_h_class_datetimeZd_min);
+    py::trace(tracer, snk_h_class_datetimeZd_max);
+    py::trace(tracer, snk_h_class_datetimeZd_resolution);
 }
 
 // ../../stdlib/datetime.py's top, which the initialisation runs.
@@ -855,1230 +813,993 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class timedelta for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_timedelta_fields_[] = {
-    {"_days",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<timedelta*>(o)->_days); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<timedelta*>(o)->_days = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"_seconds",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<timedelta*>(o)->_seconds); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<timedelta*>(o)->_seconds = snakehead::stored<snakehead::Int>(o, x); }, true},
+inline const py::dyn::Field snk_dyn_timedelta_fields_[] = {
+    {"_days", [](Object* o) -> Any { return py::box(static_cast<timedelta*>(o)->_days); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<timedelta*>(o)->_days = py::stored<Int>(o, x); }, true},
+    {"_seconds", [](Object* o) -> Any { return py::box(static_cast<timedelta*>(o)->_seconds); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<timedelta*>(o)->_seconds = py::stored<Int>(o, x); }, true},
     {"_microseconds",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<timedelta*>(o)->_microseconds); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<timedelta*>(o)->_microseconds = snakehead::stored<snakehead::Int>(o, x); },
-        true},
+        [](Object* o) -> Any { return py::box(static_cast<timedelta*>(o)->_microseconds); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<timedelta*>(o)->_microseconds = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_timedelta_params0_[] =
+inline const py::dyn::Param snk_dyn_timedelta_params0_[] =
         {{"days", 0, true}, {"seconds", 0, true}, {"microseconds", 0, true},
         {"milliseconds", 0, true}, {"minutes", 0, true}, {"hours", 0, true}, {"weeks", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_timedelta_params3_[] = {{"fmt", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_timedelta_params5_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_timedelta_params6_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_timedelta_params10_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_timedelta_params12_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_timedelta_params13_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_timedelta_params14_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_timedelta_params15_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_timedelta_params16_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_timedelta_params17_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_timedelta_params18_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_timedelta_params19_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_timedelta_methods_[] = {
+inline const py::dyn::Param snk_dyn_timedelta_params3_[] = {{"fmt", 0, false}};
+inline const py::dyn::Param snk_dyn_timedelta_params5_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_timedelta_params6_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_timedelta_params10_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_timedelta_params12_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_timedelta_params13_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_timedelta_params14_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_timedelta_params15_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_timedelta_params16_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_timedelta_params17_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_timedelta_params18_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_timedelta_params19_[] = {{"other", 0, false}};
+inline const py::dyn::Method snk_dyn_timedelta_methods_[] = {
     {"__init__", snk_dyn_timedelta_params0_, 7,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<double, snakehead::Int>>(
-        std::variant<double, snakehead::Int>{std::in_place_index<1>, 0})
-        : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[0], "float | int"));
-        const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<double, snakehead::Int>>(
-        std::variant<double, snakehead::Int>{std::in_place_index<1>, 0})
-        : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[1], "float | int"));
-        const auto a2_ = (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<double, snakehead::Int>>(
-        std::variant<double, snakehead::Int>{std::in_place_index<1>, 0})
-        : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[2], "float | int"));
-        const auto a3_ = (snakehead::dyn::missing(a[3])
-        ? static_cast<std::variant<double, snakehead::Int>>(
-        std::variant<double, snakehead::Int>{std::in_place_index<1>, 0})
-        : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[3], "float | int"));
-        const auto a4_ = (snakehead::dyn::missing(a[4])
-        ? static_cast<std::variant<double, snakehead::Int>>(
-        std::variant<double, snakehead::Int>{std::in_place_index<1>, 0})
-        : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[4], "float | int"));
-        const auto a5_ = (snakehead::dyn::missing(a[5])
-        ? static_cast<std::variant<double, snakehead::Int>>(
-        std::variant<double, snakehead::Int>{std::in_place_index<1>, 0})
-        : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[5], "float | int"));
-        const auto a6_ = (snakehead::dyn::missing(a[6])
-        ? static_cast<std::variant<double, snakehead::Int>>(
-        std::variant<double, snakehead::Int>{std::in_place_index<1>, 0})
-        : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[6], "float | int"));
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<timedelta*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_, a6_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<std::variant<double, Int>>(
+        std::variant<double, Int>{std::in_place_index<1>, 0})
+        : py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<std::variant<double, Int>>(
+        std::variant<double, Int>{std::in_place_index<1>, 0})
+        : py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int"));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<std::variant<double, Int>>(
+        std::variant<double, Int>{std::in_place_index<1>, 0})
+        : py::dyn::to_union<std::variant<double, Int>>(a[2], "float | int"));
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<std::variant<double, Int>>(
+        std::variant<double, Int>{std::in_place_index<1>, 0})
+        : py::dyn::to_union<std::variant<double, Int>>(a[3], "float | int"));
+        const auto a4_ = (py::dyn::missing(a[4])
+        ? static_cast<std::variant<double, Int>>(
+        std::variant<double, Int>{std::in_place_index<1>, 0})
+        : py::dyn::to_union<std::variant<double, Int>>(a[4], "float | int"));
+        const auto a5_ = (py::dyn::missing(a[5])
+        ? static_cast<std::variant<double, Int>>(
+        std::variant<double, Int>{std::in_place_index<1>, 0})
+        : py::dyn::to_union<std::variant<double, Int>>(a[5], "float | int"));
+        const auto a6_ = (py::dyn::missing(a[6])
+        ? static_cast<std::variant<double, Int>>(
+        std::variant<double, Int>{std::in_place_index<1>, 0})
+        : py::dyn::to_union<std::variant<double, Int>>(a[6], "float | int"));
+        if (py::raised()) return Any();
+        static_cast<timedelta*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_, a6_); return Any(); }},
     {"__repr__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<timedelta*>(o)->repr_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<timedelta*>(o)->repr_()); }},
     {"__str__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<timedelta*>(o)->str_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<timedelta*>(o)->str_()); }},
     {"__format__", snk_dyn_timedelta_params3_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<timedelta*>(o)->format_(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<timedelta*>(o)->format_(a0_)); }},
     {"total_seconds", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<timedelta*>(o)->total_seconds()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<timedelta*>(o)->total_seconds()); }},
     {"__add__", snk_dyn_timedelta_params5_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<timedelta>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<timedelta*>(o)->operator+(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
+        if (py::raised()) return Any(); return py::box(static_cast<timedelta*>(o)->operator+(a0_));
+        }},
     {"__sub__", snk_dyn_timedelta_params6_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<timedelta>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<timedelta*>(o)->operator-(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
+        if (py::raised()) return Any(); return py::box(static_cast<timedelta*>(o)->operator-(a0_));
+        }},
     {"__neg__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<timedelta*>(o)->snk_u_ZuZuneg_Zu()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<timedelta*>(o)->snk_u_ZuZuneg_Zu()); }},
     {"__pos__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<timedelta*>(o)->snk_u_ZuZupos_Zu()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<timedelta*>(o)->snk_u_ZuZupos_Zu()); }},
     {"__abs__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<timedelta*>(o)->snk_u_ZuZuabs_Zu()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<timedelta*>(o)->snk_u_ZuZuabs_Zu()); }},
     {"__mul__", snk_dyn_timedelta_params10_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[0],
-        "float | int"); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<timedelta*>(o)->operator*(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
+        if (py::raised()) return Any(); return py::box(static_cast<timedelta*>(o)->operator*(a0_));
+        }},
     {"_to_microseconds", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<timedelta*>(o)->_to_microseconds()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<timedelta*>(o)->_to_microseconds()); }},
     {"__floordiv__", snk_dyn_timedelta_params12_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<timedelta*>(o)->snk_u_ZuZufloordiv_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<timedelta*>(o)->snk_u_ZuZufloordiv_Zu(a0_)); }},
     {"__truediv__", snk_dyn_timedelta_params13_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<timedelta>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<timedelta*>(o)->operator/(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
+        if (py::raised()) return Any(); return py::box(static_cast<timedelta*>(o)->operator/(a0_));
+        }},
     {"__mod__", snk_dyn_timedelta_params14_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<timedelta>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<timedelta*>(o)->snk_u_ZuZumod_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<timedelta*>(o)->snk_u_ZuZumod_Zu(a0_)); }},
     {"__eq__", snk_dyn_timedelta_params15_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         if (!snakehead::any_is_object<timedelta>(a[0])) return snakehead::Any::of_type(
-        &snakehead::dyn::not_implemented);
-        const auto a0_ = snakehead::dyn::to_object<timedelta>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<timedelta*>(o)->eq_(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         if (!py::any_is_object<timedelta>(a[0])) return Any::of_type(&py::dyn::not_implemented);
+        const auto a0_ = py::dyn::to_object<timedelta>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<timedelta*>(o)->eq_(a0_)); }},
     {"__lt__", snk_dyn_timedelta_params16_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<timedelta>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<timedelta*>(o)->snk_u_ZuZult_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<timedelta*>(o)->snk_u_ZuZult_Zu(a0_)); }},
     {"__le__", snk_dyn_timedelta_params17_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<timedelta>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<timedelta*>(o)->snk_u_ZuZule_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<timedelta*>(o)->snk_u_ZuZule_Zu(a0_)); }},
     {"__gt__", snk_dyn_timedelta_params18_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<timedelta>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<timedelta*>(o)->snk_u_ZuZugt_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<timedelta*>(o)->snk_u_ZuZugt_Zu(a0_)); }},
     {"__ge__", snk_dyn_timedelta_params19_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<timedelta>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<timedelta*>(o)->snk_u_ZuZuge_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<timedelta*>(o)->snk_u_ZuZuge_Zu(a0_)); }},
     {"__hash__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<timedelta*>(o)->hash_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<timedelta*>(o)->hash_()); }},
     {"__bool__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<timedelta*>(o)->snk_u_ZuZubool_Zu()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<timedelta*>(o)->snk_u_ZuZubool_Zu()); }},
 };
-inline const snakehead::dyn::Field snk_dyn_timedelta_attrs_[] = {
-    {"days",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<timedelta*>(o)->days()); },
-        &snakehead::dyn::property_set},
-    {"seconds",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<timedelta*>(o)->seconds()); },
-        &snakehead::dyn::property_set},
+inline const py::dyn::Field snk_dyn_timedelta_attrs_[] = {
+    {"days", [](Object* o) -> Any { return py::box(static_cast<timedelta*>(o)->days()); },
+        &py::dyn::property_set},
+    {"seconds", [](Object* o) -> Any { return py::box(static_cast<timedelta*>(o)->seconds()); },
+        &py::dyn::property_set},
     {"microseconds",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<timedelta*>(o)->microseconds()); },
-        &snakehead::dyn::property_set},
+        [](Object* o) -> Any { return py::box(static_cast<timedelta*>(o)->microseconds()); },
+        &py::dyn::property_set},
 };
-inline const snakehead::dyn::Param snk_dyn_timedelta_init_[] =
+inline const py::dyn::Param snk_dyn_timedelta_init_[] =
         {{"days", 0, true}, {"seconds", 0, true}, {"microseconds", 0, true},
         {"milliseconds", 0, true}, {"minutes", 0, true}, {"hours", 0, true}, {"weeks", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_timedelta_{&timedelta::descriptor,
+inline const py::dyn::ClassTable snk_dyn_timedelta_{&timedelta::descriptor,
         snk_dyn_timedelta_fields_, 3, snk_dyn_timedelta_methods_, 22, snk_dyn_timedelta_attrs_, 3,
         nullptr, snk_dyn_timedelta_init_, 7,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<double, snakehead::Int>>(
-        std::variant<double, snakehead::Int>{std::in_place_index<1>, 0})
-        : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[0], "float | int"));
-        const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<double, snakehead::Int>>(
-        std::variant<double, snakehead::Int>{std::in_place_index<1>, 0})
-        : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[1], "float | int"));
-        const auto a2_ = (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<double, snakehead::Int>>(
-        std::variant<double, snakehead::Int>{std::in_place_index<1>, 0})
-        : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[2], "float | int"));
-        const auto a3_ = (snakehead::dyn::missing(a[3])
-        ? static_cast<std::variant<double, snakehead::Int>>(
-        std::variant<double, snakehead::Int>{std::in_place_index<1>, 0})
-        : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[3], "float | int"));
-        const auto a4_ = (snakehead::dyn::missing(a[4])
-        ? static_cast<std::variant<double, snakehead::Int>>(
-        std::variant<double, snakehead::Int>{std::in_place_index<1>, 0})
-        : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[4], "float | int"));
-        const auto a5_ = (snakehead::dyn::missing(a[5])
-        ? static_cast<std::variant<double, snakehead::Int>>(
-        std::variant<double, snakehead::Int>{std::in_place_index<1>, 0})
-        : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[5], "float | int"));
-        const auto a6_ = (snakehead::dyn::missing(a[6])
-        ? static_cast<std::variant<double, snakehead::Int>>(
-        std::variant<double, snakehead::Int>{std::in_place_index<1>, 0})
-        : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[6], "float | int"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<timedelta>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_))); },
-        "timedelta.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<timedelta>};
-inline const bool snk_dyn_timedelta_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_timedelta_);
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<std::variant<double, Int>>(
+        std::variant<double, Int>{std::in_place_index<1>, 0})
+        : py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<std::variant<double, Int>>(
+        std::variant<double, Int>{std::in_place_index<1>, 0})
+        : py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int"));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<std::variant<double, Int>>(
+        std::variant<double, Int>{std::in_place_index<1>, 0})
+        : py::dyn::to_union<std::variant<double, Int>>(a[2], "float | int"));
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<std::variant<double, Int>>(
+        std::variant<double, Int>{std::in_place_index<1>, 0})
+        : py::dyn::to_union<std::variant<double, Int>>(a[3], "float | int"));
+        const auto a4_ = (py::dyn::missing(a[4])
+        ? static_cast<std::variant<double, Int>>(
+        std::variant<double, Int>{std::in_place_index<1>, 0})
+        : py::dyn::to_union<std::variant<double, Int>>(a[4], "float | int"));
+        const auto a5_ = (py::dyn::missing(a[5])
+        ? static_cast<std::variant<double, Int>>(
+        std::variant<double, Int>{std::in_place_index<1>, 0})
+        : py::dyn::to_union<std::variant<double, Int>>(a[5], "float | int"));
+        const auto a6_ = (py::dyn::missing(a[6])
+        ? static_cast<std::variant<double, Int>>(
+        std::variant<double, Int>{std::in_place_index<1>, 0})
+        : py::dyn::to_union<std::variant<double, Int>>(a[6], "float | int"));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init(py::make<timedelta>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_))); },
+        "timedelta.__init__", 0, nullptr, 0, &py::dyn::clone_object<timedelta>};
+inline const bool snk_dyn_timedelta_registered_ = py::dyn::register_class(&snk_dyn_timedelta_);
 
 // the names of class IsoCalendarDate for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_IsoCalendarDate_fields_[] = {
-    {"year",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(snakehead::boxed_value<IsoCalendarDate>(o)->year); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        snakehead::boxed_value<IsoCalendarDate>(o)->year = snakehead::stored<snakehead::Int>(o, x);
-        }, true},
-    {"week",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(snakehead::boxed_value<IsoCalendarDate>(o)->week); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        snakehead::boxed_value<IsoCalendarDate>(o)->week = snakehead::stored<snakehead::Int>(o, x);
-        }, true},
-    {"weekday",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(snakehead::boxed_value<IsoCalendarDate>(o)->weekday); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        snakehead::boxed_value<IsoCalendarDate>(o)->weekday =
-        snakehead::stored<snakehead::Int>(o, x); }, true},
+inline const py::dyn::Field snk_dyn_IsoCalendarDate_fields_[] = {
+    {"year", [](Object* o) -> Any { return py::box(py::boxed_value<IsoCalendarDate>(o)->year); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        py::boxed_value<IsoCalendarDate>(o)->year = py::stored<Int>(o, x); }, true},
+    {"week", [](Object* o) -> Any { return py::box(py::boxed_value<IsoCalendarDate>(o)->week); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        py::boxed_value<IsoCalendarDate>(o)->week = py::stored<Int>(o, x); }, true},
+    {"weekday", [](Object* o) -> Any { return py::box(py::boxed_value<IsoCalendarDate>(o)->weekday);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v);
+        if (py::raised()) return; py::boxed_value<IsoCalendarDate>(o)->weekday =
+        py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Method snk_dyn_IsoCalendarDate_methods_[] = {
+inline const py::dyn::Method snk_dyn_IsoCalendarDate_methods_[] = {
     {"__repr__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(snakehead::boxed_value<IsoCalendarDate>(o)->repr_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(py::boxed_value<IsoCalendarDate>(o)->repr_()); }},
 };
-inline const snakehead::dyn::Param snk_dyn_IsoCalendarDate_init_[] =
+inline const py::dyn::Param snk_dyn_IsoCalendarDate_init_[] =
         {{"year", 0, false}, {"week", 0, false}, {"weekday", 0, false}};
-inline const snakehead::dyn::DataField snk_dyn_IsoCalendarDate_data_[] = {
+inline const py::dyn::DataField snk_dyn_IsoCalendarDate_data_[] = {
     {"year", 7},
     {"week", 7},
     {"weekday", 7},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_IsoCalendarDate_{&IsoCalendarDate::descriptor,
+inline const py::dyn::ClassTable snk_dyn_IsoCalendarDate_{&IsoCalendarDate::descriptor,
         snk_dyn_IsoCalendarDate_fields_, 3, snk_dyn_IsoCalendarDate_methods_, 1, nullptr, 0,
         nullptr, snk_dyn_IsoCalendarDate_init_, 3,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        const auto a2_ = snakehead::dyn::to_int(a[2]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(IsoCalendarDate{.year = a0_, .week = a1_, .weekday = a2_}); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_int(a[2]);
+        if (py::raised()) return Any();
+        return py::box(IsoCalendarDate{.year = a0_, .week = a1_, .weekday = a2_}); },
         "IsoCalendarDate.__new__", 51, snk_dyn_IsoCalendarDate_data_, 3,
-        &snakehead::dyn::clone_object<IsoCalendarDate>};
+        &py::dyn::clone_object<IsoCalendarDate>};
 inline const bool snk_dyn_IsoCalendarDate_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_IsoCalendarDate_);
+        py::dyn::register_class(&snk_dyn_IsoCalendarDate_);
 
 // the names of class date for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_date_fields_[] = {
-    {"_year",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_date*>(o)->_year); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<snk_h_type_date*>(o)->_year = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"_month",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_date*>(o)->_month); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<snk_h_type_date*>(o)->_month = snakehead::stored<snakehead::Int>(o, x); },
-        true},
-    {"_day",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_date*>(o)->_day); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<snk_h_type_date*>(o)->_day = snakehead::stored<snakehead::Int>(o, x); }, true},
+inline const py::dyn::Field snk_dyn_date_fields_[] = {
+    {"_year", [](Object* o) -> Any { return py::box(static_cast<snk_h_type_date*>(o)->_year); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<snk_h_type_date*>(o)->_year = py::stored<Int>(o, x); }, true},
+    {"_month", [](Object* o) -> Any { return py::box(static_cast<snk_h_type_date*>(o)->_month); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<snk_h_type_date*>(o)->_month = py::stored<Int>(o, x); }, true},
+    {"_day", [](Object* o) -> Any { return py::box(static_cast<snk_h_type_date*>(o)->_day); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<snk_h_type_date*>(o)->_day = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_date_params0_[] =
+inline const py::dyn::Param snk_dyn_date_params0_[] =
         {{"year", 0, false}, {"month", 0, false}, {"day", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_date_params5_[] = {{"timestamp", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_date_params7_[] = {{"ordinal", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_date_params8_[] = {{"date_string", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_date_params9_[] =
+inline const py::dyn::Param snk_dyn_date_params5_[] = {{"timestamp", 0, false}};
+inline const py::dyn::Param snk_dyn_date_params7_[] = {{"ordinal", 0, false}};
+inline const py::dyn::Param snk_dyn_date_params8_[] = {{"date_string", 0, false}};
+inline const py::dyn::Param snk_dyn_date_params9_[] =
         {{"year", 0, false}, {"week", 0, false}, {"day", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_date_params12_[] = {{"format", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_date_params13_[] = {{"fmt", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_date_params16_[] =
+inline const py::dyn::Param snk_dyn_date_params12_[] = {{"format", 0, false}};
+inline const py::dyn::Param snk_dyn_date_params13_[] = {{"fmt", 0, false}};
+inline const py::dyn::Param snk_dyn_date_params16_[] =
         {{"year", 0, true}, {"month", 0, true}, {"day", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_date_params17_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_date_params18_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_date_params19_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_date_params20_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_date_params21_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_date_params22_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_date_params24_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_date_params25_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_date_methods_[] = {
+inline const py::dyn::Param snk_dyn_date_params17_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_date_params18_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_date_params19_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_date_params20_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_date_params21_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_date_params22_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_date_params24_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_date_params25_[] = {{"other", 0, false}};
+inline const py::dyn::Method snk_dyn_date_methods_[] = {
     {"__init__", snk_dyn_date_params0_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        const auto a2_ = snakehead::dyn::to_int(a[2]);
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<snk_h_type_date*>(o)->init_(a0_, a1_, a2_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = py::dyn::to_int(a[2]); if (py::raised()) return Any();
+        static_cast<snk_h_type_date*>(o)->init_(a0_, a1_, a2_); return Any(); }},
     {"toordinal", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_date*>(o)->toordinal()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_h_type_date*>(o)->toordinal()); }},
     {"weekday", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_date*>(o)->weekday()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_h_type_date*>(o)->weekday()); }},
     {"isoweekday", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_date*>(o)->isoweekday()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_h_type_date*>(o)->isoweekday()); }},
     {"isocalendar", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_date*>(o)->isocalendar()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_h_type_date*>(o)->isocalendar()); }},
     {"fromtimestamp", snk_dyn_date_params5_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[0],
-        "float | int"); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_date*>(o)->fromtimestamp(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
+        if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_date*>(o)->fromtimestamp(a0_)); }},
     {"today", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_date*>(o)->today()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_h_type_date*>(o)->today()); }},
     {"fromordinal", snk_dyn_date_params7_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_date*>(o)->fromordinal(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_date*>(o)->fromordinal(a0_)); }},
     {"fromisoformat", snk_dyn_date_params8_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_date*>(o)->fromisoformat(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_date*>(o)->fromisoformat(a0_)); }},
     {"fromisocalendar", snk_dyn_date_params9_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        const auto a2_ = snakehead::dyn::to_int(a[2]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_date*>(o)->fromisocalendar(a0_, a1_, a2_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = py::dyn::to_int(a[2]); if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_date*>(o)->fromisocalendar(a0_, a1_, a2_)); }},
     {"__repr__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_date*>(o)->repr_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_h_type_date*>(o)->repr_()); }},
     {"ctime", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_date*>(o)->ctime()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_h_type_date*>(o)->ctime()); }},
     {"strftime", snk_dyn_date_params12_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_date*>(o)->strftime(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_date*>(o)->strftime(a0_)); }},
     {"__format__", snk_dyn_date_params13_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_date*>(o)->format_(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_date*>(o)->format_(a0_)); }},
     {"isoformat", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_date*>(o)->isoformat()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_h_type_date*>(o)->isoformat()); }},
     {"__str__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_date*>(o)->str_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_h_type_date*>(o)->str_()); }},
     {"replace", snk_dyn_date_params16_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); const auto a1_ =
-        (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1],
-        "int | None")); const auto a2_ =
-        (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[2],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_date*>(o)->replace(a0_, a1_, a2_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[1], "int | None"));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[2], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_date*>(o)->replace(a0_, a1_, a2_)); }},
     {"__eq__", snk_dyn_date_params17_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         if (!snakehead::any_is_object<snk_h_type_date>(a[0])) return snakehead::Any::of_type(
-        &snakehead::dyn::not_implemented);
-        const auto a0_ = snakehead::dyn::to_object<snk_h_type_date>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_date*>(o)->eq_(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         if (!py::any_is_object<snk_h_type_date>(a[0])) return Any::of_type(
+        &py::dyn::not_implemented); const auto a0_ =
+        py::dyn::to_object<snk_h_type_date>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_date*>(o)->eq_(a0_)); }},
     {"__le__", snk_dyn_date_params18_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<snk_h_type_date>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_date*>(o)->snk_u_ZuZule_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<snk_h_type_date>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_date*>(o)->snk_u_ZuZule_Zu(a0_)); }},
     {"__lt__", snk_dyn_date_params19_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<snk_h_type_date>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_date*>(o)->snk_u_ZuZult_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<snk_h_type_date>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_date*>(o)->snk_u_ZuZult_Zu(a0_)); }},
     {"__ge__", snk_dyn_date_params20_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<snk_h_type_date>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_date*>(o)->snk_u_ZuZuge_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<snk_h_type_date>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_date*>(o)->snk_u_ZuZuge_Zu(a0_)); }},
     {"__gt__", snk_dyn_date_params21_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<snk_h_type_date>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_date*>(o)->snk_u_ZuZugt_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<snk_h_type_date>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_date*>(o)->snk_u_ZuZugt_Zu(a0_)); }},
     {"_cmp", snk_dyn_date_params22_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<snk_h_type_date>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_date*>(o)->_cmp(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<snk_h_type_date>(a[0], false);
+        if (py::raised()) return Any(); return py::box(static_cast<snk_h_type_date*>(o)->_cmp(a0_));
+        }},
     {"__hash__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_date*>(o)->hash_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_h_type_date*>(o)->hash_()); }},
     {"__add__", snk_dyn_date_params24_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<timedelta>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_date*>(o)->operator+(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_date*>(o)->operator+(a0_)); }},
     {"__sub__", snk_dyn_date_params25_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<snk_h_type_date>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_date*>(o)->operator-(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<snk_h_type_date>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_date*>(o)->operator-(a0_)); }},
 };
-inline const snakehead::dyn::Field snk_dyn_date_attrs_[] = {
-    {"year",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_date*>(o)->year()); },
-        &snakehead::dyn::property_set},
-    {"month",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_date*>(o)->month()); },
-        &snakehead::dyn::property_set},
-    {"day",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_date*>(o)->day()); },
-        &snakehead::dyn::property_set},
+inline const py::dyn::Field snk_dyn_date_attrs_[] = {
+    {"year", [](Object* o) -> Any { return py::box(static_cast<snk_h_type_date*>(o)->year()); },
+        &py::dyn::property_set},
+    {"month", [](Object* o) -> Any { return py::box(static_cast<snk_h_type_date*>(o)->month()); },
+        &py::dyn::property_set},
+    {"day", [](Object* o) -> Any { return py::box(static_cast<snk_h_type_date*>(o)->day()); },
+        &py::dyn::property_set},
 };
-inline const snakehead::dyn::Param snk_dyn_date_init_[] =
+inline const py::dyn::Param snk_dyn_date_init_[] =
         {{"year", 0, false}, {"month", 0, false}, {"day", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_date_{&snk_h_type_date::descriptor,
-        snk_dyn_date_fields_, 3, snk_dyn_date_methods_, 26, snk_dyn_date_attrs_, 3, nullptr,
-        snk_dyn_date_init_, 3,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        const auto a2_ = snakehead::dyn::to_int(a[2]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<snk_h_type_date>(), a0_, a1_, a2_))); }, "date.__init__", 0,
-        nullptr, 0, &snakehead::dyn::clone_object<snk_h_type_date>};
-inline const bool snk_dyn_date_registered_ = snakehead::dyn::register_class(&snk_dyn_date_);
+inline const py::dyn::ClassTable snk_dyn_date_{&snk_h_type_date::descriptor, snk_dyn_date_fields_,
+        3, snk_dyn_date_methods_, 26, snk_dyn_date_attrs_, 3, nullptr, snk_dyn_date_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_int(a[2]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init(py::make<snk_h_type_date>(), a0_, a1_, a2_))); }, "date.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<snk_h_type_date>};
+inline const bool snk_dyn_date_registered_ = py::dyn::register_class(&snk_dyn_date_);
 
 // the names of class tzinfo for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_tzinfo_params1_[] = {{"dt", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_tzinfo_params2_[] = {{"dt", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_tzinfo_params3_[] = {{"dt", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_tzinfo_params4_[] = {{"dt", 1, false}};
-inline const snakehead::dyn::Method snk_dyn_tzinfo_methods_[] = {
+inline const py::dyn::Param snk_dyn_tzinfo_params1_[] = {{"dt", 1, false}};
+inline const py::dyn::Param snk_dyn_tzinfo_params2_[] = {{"dt", 1, false}};
+inline const py::dyn::Param snk_dyn_tzinfo_params3_[] = {{"dt", 1, false}};
+inline const py::dyn::Param snk_dyn_tzinfo_params4_[] = {{"dt", 1, false}};
+inline const py::dyn::Method snk_dyn_tzinfo_methods_[] = {
     {"__repr__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_tzinfo*>(o)->repr_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_h_type_tzinfo*>(o)->repr_()); }},
     {"tzname", snk_dyn_tzinfo_params1_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], true);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::dyn::boxed(static_cast<snk_h_type_tzinfo*>(o)->tzname(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<datetime>(a[0], true); if (py::raised()) return Any();
+        return py::dyn::boxed(static_cast<snk_h_type_tzinfo*>(o)->tzname(a0_)); }},
     {"utcoffset", snk_dyn_tzinfo_params2_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], true);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_tzinfo*>(o)->utcoffset(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<datetime>(a[0], true); if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_tzinfo*>(o)->utcoffset(a0_)); }},
     {"dst", snk_dyn_tzinfo_params3_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], true);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_tzinfo*>(o)->dst(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<datetime>(a[0], true); if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_tzinfo*>(o)->dst(a0_)); }},
     {"fromutc", snk_dyn_tzinfo_params4_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_tzinfo*>(o)->fromutc(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<datetime>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_tzinfo*>(o)->fromutc(a0_)); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_tzinfo_{&snk_h_type_tzinfo::descriptor, nullptr, 0,
+inline const py::dyn::ClassTable snk_dyn_tzinfo_{&snk_h_type_tzinfo::descriptor, nullptr, 0,
         snk_dyn_tzinfo_methods_, 5, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::make<snk_h_type_tzinfo>())); }, "tzinfo", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<snk_h_type_tzinfo>};
-inline const bool snk_dyn_tzinfo_registered_ = snakehead::dyn::register_class(&snk_dyn_tzinfo_);
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<snk_h_type_tzinfo>())); }, "tzinfo", 0,
+        nullptr, 0, &py::dyn::clone_object<snk_h_type_tzinfo>};
+inline const bool snk_dyn_tzinfo_registered_ = py::dyn::register_class(&snk_dyn_tzinfo_);
 
 // the names of class timezone for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_timezone_fields_[] = {
+inline const py::dyn::Field snk_dyn_timezone_fields_[] = {
     {"_offset",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<timedelta*>(static_cast<timezone*>(o)->_offset)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<timedelta>(v, false);
-        if (snakehead::raised()) return; static_cast<timezone*>(o)->_offset = x; }},
-    {"_name",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<timezone*>(o)->_name); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v,
-        "str | None"); if (snakehead::raised()) return;
-        static_cast<timezone*>(o)->_name =
-        snakehead::stored<std::variant<snakehead::str, std::monostate>>(o, x); }, true},
+        [](Object* o) -> Any { return py::box(
+        static_cast<timedelta*>(static_cast<timezone*>(o)->_offset)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<timedelta>(v, false);
+        if (py::raised()) return; static_cast<timezone*>(o)->_offset = x; }},
+    {"_name", [](Object* o) -> Any { return py::dyn::boxed(static_cast<timezone*>(o)->_name); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<str>>(v, "str | None"); if (py::raised()) return;
+        static_cast<timezone*>(o)->_name = py::stored<Optional<str>>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_timezone_params0_[] =
-        {{"offset", 0, false}, {"name", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_timezone_params1_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_timezone_params6_[] = {{"dt", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_timezone_params7_[] = {{"dt", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_timezone_params8_[] = {{"dt", 1, false}};
-inline const snakehead::dyn::Param snk_dyn_timezone_params9_[] = {{"dt", 1, false}};
-inline const snakehead::dyn::Method snk_dyn_timezone_methods_[] = {
+inline const py::dyn::Param snk_dyn_timezone_params0_[] = {{"offset", 0, false}, {"name", 0, true}};
+inline const py::dyn::Param snk_dyn_timezone_params1_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_timezone_params6_[] = {{"dt", 1, false}};
+inline const py::dyn::Param snk_dyn_timezone_params7_[] = {{"dt", 1, false}};
+inline const py::dyn::Param snk_dyn_timezone_params8_[] = {{"dt", 1, false}};
+inline const py::dyn::Param snk_dyn_timezone_params9_[] = {{"dt", 1, false}};
+inline const py::dyn::Method snk_dyn_timezone_methods_[] = {
     {"__init__", snk_dyn_timezone_params0_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<timedelta>(a[0], false);
-        const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1],
-        "str | None")); if (snakehead::raised()) return snakehead::Any();
-        static_cast<timezone*>(o)->init_(a0_, a1_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None")); if (py::raised()) return Any();
+        static_cast<timezone*>(o)->init_(a0_, a1_); return Any(); }},
     {"__eq__", snk_dyn_timezone_params1_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         if (!snakehead::any_is_object<timezone>(a[0])) return snakehead::Any::of_type(
-        &snakehead::dyn::not_implemented);
-        const auto a0_ = snakehead::dyn::to_object<timezone>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<timezone*>(o)->eq_(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         if (!py::any_is_object<timezone>(a[0])) return Any::of_type(&py::dyn::not_implemented);
+        const auto a0_ = py::dyn::to_object<timezone>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<timezone*>(o)->eq_(a0_)); }},
     {"__hash__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<timezone*>(o)->hash_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<timezone*>(o)->hash_()); }},
     {"__repr__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<timezone*>(o)->repr_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<timezone*>(o)->repr_()); }},
     {"__str__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<timezone*>(o)->str_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<timezone*>(o)->str_()); }},
     {"_tzname", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<timezone*>(o)->snk_u_Zutzname()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<timezone*>(o)->snk_u_Zutzname()); }},
     {"utcoffset", snk_dyn_timezone_params6_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], true);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<timezone*>(o)->utcoffset(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<datetime>(a[0], true); if (py::raised()) return Any();
+        return py::box(static_cast<timezone*>(o)->utcoffset(a0_)); }},
     {"tzname", snk_dyn_timezone_params7_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], true);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::dyn::boxed(static_cast<timezone*>(o)->tzname(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<datetime>(a[0], true); if (py::raised()) return Any();
+        return py::dyn::boxed(static_cast<timezone*>(o)->tzname(a0_)); }},
     {"dst", snk_dyn_timezone_params8_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], true);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<timezone*>(o)->dst(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<datetime>(a[0], true); if (py::raised()) return Any();
+        return py::box(static_cast<timezone*>(o)->dst(a0_)); }},
     {"fromutc", snk_dyn_timezone_params9_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<timezone*>(o)->fromutc(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<datetime>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<timezone*>(o)->fromutc(a0_)); }},
 };
-inline const snakehead::dyn::Param snk_dyn_timezone_init_[] =
-        {{"offset", 0, false}, {"name", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_timezone_{&timezone::descriptor,
-        snk_dyn_timezone_fields_, 2, snk_dyn_timezone_methods_, 10, nullptr, 0, nullptr,
-        snk_dyn_timezone_init_, 2,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<timedelta>(a[0], false);
-        const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1],
-        "str | None")); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<timezone>(), a0_, a1_))); }, "timezone.__init__", 0,
-        nullptr, 0, &snakehead::dyn::clone_object<timezone>};
-inline const bool snk_dyn_timezone_registered_ = snakehead::dyn::register_class(&snk_dyn_timezone_);
+inline const py::dyn::Param snk_dyn_timezone_init_[] = {{"offset", 0, false}, {"name", 0, true}};
+inline const py::dyn::ClassTable snk_dyn_timezone_{&timezone::descriptor, snk_dyn_timezone_fields_,
+        2, snk_dyn_timezone_methods_, 10, nullptr, 0, nullptr, snk_dyn_timezone_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None")); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<timezone>(), a0_, a1_))); },
+        "timezone.__init__", 0, nullptr, 0, &py::dyn::clone_object<timezone>};
+inline const bool snk_dyn_timezone_registered_ = py::dyn::register_class(&snk_dyn_timezone_);
 
 // the names of class time for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_time_fields_[] = {
-    {"_hour",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_time*>(o)->_hour); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<snk_h_type_time*>(o)->_hour = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"_minute",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_time*>(o)->_minute); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<snk_h_type_time*>(o)->_minute = snakehead::stored<snakehead::Int>(o, x); },
-        true},
-    {"_second",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_time*>(o)->_second); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<snk_h_type_time*>(o)->_second = snakehead::stored<snakehead::Int>(o, x); },
-        true},
+inline const py::dyn::Field snk_dyn_time_fields_[] = {
+    {"_hour", [](Object* o) -> Any { return py::box(static_cast<snk_h_type_time*>(o)->_hour); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<snk_h_type_time*>(o)->_hour = py::stored<Int>(o, x); }, true},
+    {"_minute", [](Object* o) -> Any { return py::box(static_cast<snk_h_type_time*>(o)->_minute); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<snk_h_type_time*>(o)->_minute = py::stored<Int>(o, x); }, true},
+    {"_second", [](Object* o) -> Any { return py::box(static_cast<snk_h_type_time*>(o)->_second); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<snk_h_type_time*>(o)->_second = py::stored<Int>(o, x); }, true},
     {"_microsecond",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_time*>(o)->_microsecond); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<snk_h_type_time*>(o)->_microsecond = snakehead::stored<snakehead::Int>(o, x); },
-        true},
+        [](Object* o) -> Any { return py::box(static_cast<snk_h_type_time*>(o)->_microsecond); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<snk_h_type_time*>(o)->_microsecond = py::stored<Int>(o, x); }, true},
     {"_tzinfo",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_tzinfo*>(
-        static_cast<snk_h_type_time*>(o)->_tzinfo)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<snk_h_type_tzinfo>(v, true);
-        if (snakehead::raised()) return; static_cast<snk_h_type_time*>(o)->_tzinfo = x; }},
-    {"_fold",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_time*>(o)->_fold); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<snk_h_type_time*>(o)->_fold = snakehead::stored<snakehead::Int>(o, x); }, true},
+        [](Object* o) -> Any { return py::box(
+        static_cast<snk_h_type_tzinfo*>(static_cast<snk_h_type_time*>(o)->_tzinfo)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<snk_h_type_tzinfo>(v, true);
+        if (py::raised()) return; static_cast<snk_h_type_time*>(o)->_tzinfo = x; }},
+    {"_fold", [](Object* o) -> Any { return py::box(static_cast<snk_h_type_time*>(o)->_fold); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<snk_h_type_time*>(o)->_fold = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_time_params0_[] =
+inline const py::dyn::Param snk_dyn_time_params0_[] =
         {{"hour", 0, true}, {"minute", 0, true}, {"second", 0, true}, {"microsecond", 0, true},
         {"tzinfo", 0, true}, {"fold", 2, true}};
-inline const snakehead::dyn::Param snk_dyn_time_params1_[] = {{"time_string", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_time_params2_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_time_params3_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_time_params4_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_time_params5_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_time_params6_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_time_params7_[] =
+inline const py::dyn::Param snk_dyn_time_params1_[] = {{"time_string", 0, false}};
+inline const py::dyn::Param snk_dyn_time_params2_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_time_params3_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_time_params4_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_time_params5_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_time_params6_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_time_params7_[] =
         {{"other", 0, false}, {"allow_mixed", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_time_params12_[] = {{"timespec", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_time_params14_[] = {{"format", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_time_params16_[] = {{"fmt", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_time_params20_[] =
+inline const py::dyn::Param snk_dyn_time_params12_[] = {{"timespec", 0, true}};
+inline const py::dyn::Param snk_dyn_time_params14_[] = {{"format", 0, false}};
+inline const py::dyn::Param snk_dyn_time_params16_[] = {{"fmt", 0, false}};
+inline const py::dyn::Param snk_dyn_time_params20_[] =
         {{"hour", 0, true}, {"minute", 0, true}, {"second", 0, true}, {"microsecond", 0, true},
         {"tzinfo", 0, true}, {"fold", 2, true}};
-inline const snakehead::dyn::Method snk_dyn_time_methods_[] = {
+inline const py::dyn::Method snk_dyn_time_methods_[] = {
     {"__init__", snk_dyn_time_params0_, 6,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[0]));
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[1]));
-        const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[2]));
-        const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[3]));
-        const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snk_h_type_tzinfo*>(nullptr)
-        : snakehead::dyn::to_object<snk_h_type_tzinfo>(a[4], true));
-        const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[5])); if (snakehead::raised()) return snakehead::Any();
-        static_cast<snk_h_type_time*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(0) : py::dyn::to_int(a[2]));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Int>(0) : py::dyn::to_int(a[3]));
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<snk_h_type_tzinfo*>(nullptr)
+        : py::dyn::to_object<snk_h_type_tzinfo>(a[4], true));
+        const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<Int>(0) : py::dyn::to_int(a[5]));
+        if (py::raised()) return Any();
+        static_cast<snk_h_type_time*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_); return Any(); }},
     {"fromisoformat", snk_dyn_time_params1_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_time*>(o)->fromisoformat(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_time*>(o)->fromisoformat(a0_)); }},
     {"__eq__", snk_dyn_time_params2_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         if (!snakehead::any_is_object<snk_h_type_time>(a[0])) return snakehead::Any::of_type(
-        &snakehead::dyn::not_implemented);
-        const auto a0_ = snakehead::dyn::to_object<snk_h_type_time>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_time*>(o)->eq_(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         if (!py::any_is_object<snk_h_type_time>(a[0])) return Any::of_type(
+        &py::dyn::not_implemented); const auto a0_ =
+        py::dyn::to_object<snk_h_type_time>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_time*>(o)->eq_(a0_)); }},
     {"__le__", snk_dyn_time_params3_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<snk_h_type_time>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_time*>(o)->snk_u_ZuZule_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<snk_h_type_time>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_time*>(o)->snk_u_ZuZule_Zu(a0_)); }},
     {"__lt__", snk_dyn_time_params4_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<snk_h_type_time>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_time*>(o)->snk_u_ZuZult_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<snk_h_type_time>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_time*>(o)->snk_u_ZuZult_Zu(a0_)); }},
     {"__ge__", snk_dyn_time_params5_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<snk_h_type_time>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_time*>(o)->snk_u_ZuZuge_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<snk_h_type_time>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_time*>(o)->snk_u_ZuZuge_Zu(a0_)); }},
     {"__gt__", snk_dyn_time_params6_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<snk_h_type_time>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_time*>(o)->snk_u_ZuZugt_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<snk_h_type_time>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_time*>(o)->snk_u_ZuZugt_Zu(a0_)); }},
     {"_cmp", snk_dyn_time_params7_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<snk_h_type_time>(a[0], false);
-        const auto a1_ = snakehead::dyn::to_bool(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_time*>(o)->_cmp(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<snk_h_type_time>(a[0], false);
+        const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_time*>(o)->_cmp(a0_, a1_)); }},
     {"_day_microseconds", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_time*>(o)->_day_microseconds()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_h_type_time*>(o)->_day_microseconds()); }},
     {"__hash__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_time*>(o)->hash_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_h_type_time*>(o)->hash_()); }},
     {"_tzstr", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_time*>(o)->_tzstr()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_h_type_time*>(o)->_tzstr()); }},
     {"__repr__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_time*>(o)->repr_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_h_type_time*>(o)->repr_()); }},
     {"isoformat", snk_dyn_time_params12_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::str>("auto")
-        : snakehead::dyn::to_str(a[0])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_time*>(o)->isoformat(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("auto")
+        : py::dyn::to_str(a[0])); if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_time*>(o)->isoformat(a0_)); }},
     {"__str__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_time*>(o)->str_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_h_type_time*>(o)->str_()); }},
     {"strftime", snk_dyn_time_params14_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_time*>(o)->strftime(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_time*>(o)->strftime(a0_)); }},
     {"_zone", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_time*>(o)->_zone()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_h_type_time*>(o)->_zone()); }},
     {"__format__", snk_dyn_time_params16_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_time*>(o)->format_(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_time*>(o)->format_(a0_)); }},
     {"utcoffset", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_time*>(o)->utcoffset()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_h_type_time*>(o)->utcoffset()); }},
     {"tzname", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<snk_h_type_time*>(o)->tzname()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::boxed(static_cast<snk_h_type_time*>(o)->tzname()); }},
     {"dst", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_time*>(o)->dst()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_h_type_time*>(o)->dst()); }},
     {"replace", snk_dyn_time_params20_, 6,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); const auto a1_ =
-        (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1],
-        "int | None")); const auto a2_ =
-        (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[2],
-        "int | None")); const auto a3_ =
-        (snakehead::dyn::missing(a[3])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[3],
-        "int | None")); const auto a4_ =
-        (snakehead::dyn::missing(a[4])
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[1], "int | None"));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[2], "int | None"));
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[3], "int | None"));
+        const auto a4_ = (py::dyn::missing(a[4])
         ? static_cast<std::variant<bool, snk_h_type_tzinfo*, std::monostate>>(
         std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>, true})
-        : snakehead::dyn::to_union<std::variant<bool, snk_h_type_tzinfo*, std::monostate>>(a[4],
+        : py::dyn::to_union<std::variant<bool, snk_h_type_tzinfo*, std::monostate>>(a[4],
         "bool | tzinfo | None")); const auto a5_ =
-        (snakehead::dyn::missing(a[5])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[5],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<snk_h_type_time*>(o)->replace(a0_, a1_, a2_, a3_, a4_,
-        a5_)); }},
+        (py::dyn::missing(a[5]) ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[5], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_time*>(o)->replace(a0_, a1_, a2_, a3_, a4_, a5_)); }},
 };
-inline const snakehead::dyn::Field snk_dyn_time_attrs_[] = {
-    {"hour",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_time*>(o)->hour()); },
-        &snakehead::dyn::property_set},
-    {"minute",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_time*>(o)->minute()); },
-        &snakehead::dyn::property_set},
-    {"second",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_time*>(o)->second()); },
-        &snakehead::dyn::property_set},
+inline const py::dyn::Field snk_dyn_time_attrs_[] = {
+    {"hour", [](Object* o) -> Any { return py::box(static_cast<snk_h_type_time*>(o)->hour()); },
+        &py::dyn::property_set},
+    {"minute", [](Object* o) -> Any { return py::box(static_cast<snk_h_type_time*>(o)->minute()); },
+        &py::dyn::property_set},
+    {"second", [](Object* o) -> Any { return py::box(static_cast<snk_h_type_time*>(o)->second()); },
+        &py::dyn::property_set},
     {"microsecond",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_time*>(o)->microsecond()); },
-        &snakehead::dyn::property_set},
-    {"tzinfo",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_time*>(o)->tzinfo()); },
-        &snakehead::dyn::property_set},
-    {"fold",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_time*>(o)->fold()); },
-        &snakehead::dyn::property_set},
+        [](Object* o) -> Any { return py::box(static_cast<snk_h_type_time*>(o)->microsecond()); },
+        &py::dyn::property_set},
+    {"tzinfo", [](Object* o) -> Any { return py::box(static_cast<snk_h_type_time*>(o)->tzinfo()); },
+        &py::dyn::property_set},
+    {"fold", [](Object* o) -> Any { return py::box(static_cast<snk_h_type_time*>(o)->fold()); },
+        &py::dyn::property_set},
 };
-inline const snakehead::dyn::Param snk_dyn_time_init_[] =
+inline const py::dyn::Param snk_dyn_time_init_[] =
         {{"hour", 0, true}, {"minute", 0, true}, {"second", 0, true}, {"microsecond", 0, true},
         {"tzinfo", 0, true}, {"fold", 2, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_time_{&snk_h_type_time::descriptor,
-        snk_dyn_time_fields_, 6, snk_dyn_time_methods_, 21, snk_dyn_time_attrs_, 6, nullptr,
-        snk_dyn_time_init_, 6,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[0]));
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[1]));
-        const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[2]));
-        const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[3]));
-        const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snk_h_type_tzinfo*>(nullptr)
-        : snakehead::dyn::to_object<snk_h_type_tzinfo>(a[4], true));
-        const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[5])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<snk_h_type_time>(), a0_, a1_, a2_, a3_, a4_, a5_))); },
-        "time.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<snk_h_type_time>};
-inline const bool snk_dyn_time_registered_ = snakehead::dyn::register_class(&snk_dyn_time_);
+inline const py::dyn::ClassTable snk_dyn_time_{&snk_h_type_time::descriptor, snk_dyn_time_fields_,
+        6, snk_dyn_time_methods_, 21, snk_dyn_time_attrs_, 6, nullptr, snk_dyn_time_init_, 6,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(0) : py::dyn::to_int(a[2]));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Int>(0) : py::dyn::to_int(a[3]));
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<snk_h_type_tzinfo*>(nullptr)
+        : py::dyn::to_object<snk_h_type_tzinfo>(a[4], true));
+        const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<Int>(0) : py::dyn::to_int(a[5]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init(py::make<snk_h_type_time>(), a0_, a1_, a2_, a3_, a4_, a5_))); }, "time.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<snk_h_type_time>};
+inline const bool snk_dyn_time_registered_ = py::dyn::register_class(&snk_dyn_time_);
 
 // the names of class datetime for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_datetime_fields_[] = {
-    {"_year",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->_year); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<datetime*>(o)->_year = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"_month",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->_month); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<datetime*>(o)->_month = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"_day",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->_day); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<datetime*>(o)->_day = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"_hour",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->_hour); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<datetime*>(o)->_hour = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"_minute",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->_minute); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<datetime*>(o)->_minute = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"_second",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->_second); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<datetime*>(o)->_second = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"_microsecond",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->_microsecond); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<datetime*>(o)->_microsecond = snakehead::stored<snakehead::Int>(o, x); }, true},
+inline const py::dyn::Field snk_dyn_datetime_fields_[] = {
+    {"_year", [](Object* o) -> Any { return py::box(static_cast<datetime*>(o)->_year); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<datetime*>(o)->_year = py::stored<Int>(o, x); }, true},
+    {"_month", [](Object* o) -> Any { return py::box(static_cast<datetime*>(o)->_month); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<datetime*>(o)->_month = py::stored<Int>(o, x); }, true},
+    {"_day", [](Object* o) -> Any { return py::box(static_cast<datetime*>(o)->_day); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<datetime*>(o)->_day = py::stored<Int>(o, x); }, true},
+    {"_hour", [](Object* o) -> Any { return py::box(static_cast<datetime*>(o)->_hour); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<datetime*>(o)->_hour = py::stored<Int>(o, x); }, true},
+    {"_minute", [](Object* o) -> Any { return py::box(static_cast<datetime*>(o)->_minute); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<datetime*>(o)->_minute = py::stored<Int>(o, x); }, true},
+    {"_second", [](Object* o) -> Any { return py::box(static_cast<datetime*>(o)->_second); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<datetime*>(o)->_second = py::stored<Int>(o, x); }, true},
+    {"_microsecond", [](Object* o) -> Any { return py::box(static_cast<datetime*>(o)->_microsecond);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v);
+        if (py::raised()) return; static_cast<datetime*>(o)->_microsecond = py::stored<Int>(o, x);
+        }, true},
     {"_tzinfo",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<snk_h_type_tzinfo*>(static_cast<datetime*>(o)->_tzinfo));
-        },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<snk_h_type_tzinfo>(v, true);
-        if (snakehead::raised()) return; static_cast<datetime*>(o)->_tzinfo = x; }},
-    {"_fold",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->_fold); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<datetime*>(o)->_fold = snakehead::stored<snakehead::Int>(o, x); }, true},
+        [](Object* o) -> Any { return py::box(
+        static_cast<snk_h_type_tzinfo*>(static_cast<datetime*>(o)->_tzinfo)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<snk_h_type_tzinfo>(v, true);
+        if (py::raised()) return; static_cast<datetime*>(o)->_tzinfo = x; }},
+    {"_fold", [](Object* o) -> Any { return py::box(static_cast<datetime*>(o)->_fold); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<datetime*>(o)->_fold = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_datetime_params0_[] =
+inline const py::dyn::Param snk_dyn_datetime_params0_[] =
         {{"year", 0, false}, {"month", 0, false}, {"day", 0, false}, {"hour", 0, true},
         {"minute", 0, true}, {"second", 0, true}, {"microsecond", 0, true}, {"tzinfo", 0, true},
         {"fold", 2, true}};
-inline const snakehead::dyn::Param snk_dyn_datetime_params5_[] =
+inline const py::dyn::Param snk_dyn_datetime_params5_[] =
         {{"timestamp", 0, false}, {"tz", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_datetime_params6_[] = {{"tz", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_datetime_params8_[] = {{"ordinal", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_datetime_params9_[] =
+inline const py::dyn::Param snk_dyn_datetime_params6_[] = {{"tz", 0, true}};
+inline const py::dyn::Param snk_dyn_datetime_params8_[] = {{"ordinal", 0, false}};
+inline const py::dyn::Param snk_dyn_datetime_params9_[] =
         {{"year", 0, false}, {"week", 0, false}, {"day", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_datetime_params10_[] =
+inline const py::dyn::Param snk_dyn_datetime_params10_[] =
         {{"date", 0, false}, {"time", 0, false}, {"tzinfo", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_datetime_params11_[] = {{"date_string", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_datetime_params15_[] =
+inline const py::dyn::Param snk_dyn_datetime_params11_[] = {{"date_string", 0, false}};
+inline const py::dyn::Param snk_dyn_datetime_params15_[] =
         {{"year", 0, true}, {"month", 0, true}, {"day", 0, true}, {"hour", 0, true},
         {"minute", 0, true}, {"second", 0, true}, {"microsecond", 0, true}, {"tzinfo", 0, true},
         {"fold", 2, true}};
-inline const snakehead::dyn::Param snk_dyn_datetime_params17_[] = {{"tz", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_datetime_params19_[] =
+inline const py::dyn::Param snk_dyn_datetime_params17_[] = {{"tz", 0, true}};
+inline const py::dyn::Param snk_dyn_datetime_params19_[] =
         {{"sep", 0, true}, {"timespec", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_datetime_params22_[] = {{"format", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_datetime_params23_[] = {{"fmt", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_datetime_params30_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_datetime_params31_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_datetime_params32_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_datetime_params33_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_datetime_params34_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_datetime_params35_[] =
+inline const py::dyn::Param snk_dyn_datetime_params22_[] = {{"format", 0, false}};
+inline const py::dyn::Param snk_dyn_datetime_params23_[] = {{"fmt", 0, false}};
+inline const py::dyn::Param snk_dyn_datetime_params30_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_datetime_params31_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_datetime_params32_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_datetime_params33_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_datetime_params34_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_datetime_params35_[] =
         {{"other", 0, false}, {"allow_mixed", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_datetime_params36_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_datetime_params37_[] = {{"other", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_datetime_methods_[] = {
+inline const py::dyn::Param snk_dyn_datetime_params36_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_datetime_params37_[] = {{"other", 0, false}};
+inline const py::dyn::Method snk_dyn_datetime_methods_[] = {
     {"__init__", snk_dyn_datetime_params0_, 9,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        const auto a2_ = snakehead::dyn::to_int(a[2]);
-        const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[3]));
-        const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[4]));
-        const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[5]));
-        const auto a6_ = (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[6]));
-        const auto a7_ = (snakehead::dyn::missing(a[7]) ? static_cast<snk_h_type_tzinfo*>(nullptr)
-        : snakehead::dyn::to_object<snk_h_type_tzinfo>(a[7], true));
-        const auto a8_ = (snakehead::dyn::missing(a[8]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[8])); if (snakehead::raised()) return snakehead::Any();
-        static_cast<datetime*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = py::dyn::to_int(a[2]);
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Int>(0) : py::dyn::to_int(a[3]));
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Int>(0) : py::dyn::to_int(a[4]));
+        const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<Int>(0) : py::dyn::to_int(a[5]));
+        const auto a6_ = (py::dyn::missing(a[6]) ? static_cast<Int>(0) : py::dyn::to_int(a[6]));
+        const auto a7_ = (py::dyn::missing(a[7]) ? static_cast<snk_h_type_tzinfo*>(nullptr)
+        : py::dyn::to_object<snk_h_type_tzinfo>(a[7], true));
+        const auto a8_ = (py::dyn::missing(a[8]) ? static_cast<Int>(0) : py::dyn::to_int(a[8]));
+        if (py::raised()) return Any();
+        static_cast<datetime*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_); return Any();
+        }},
     {"toordinal", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->toordinal()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<datetime*>(o)->toordinal()); }},
     {"weekday", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->weekday()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<datetime*>(o)->weekday()); }},
     {"isoweekday", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->isoweekday()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<datetime*>(o)->isoweekday()); }},
     {"isocalendar", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->isocalendar()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<datetime*>(o)->isocalendar()); }},
     {"fromtimestamp", snk_dyn_datetime_params5_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[0],
-        "float | int"); const auto a1_ =
-        (snakehead::dyn::missing(a[1]) ? static_cast<snk_h_type_tzinfo*>(nullptr)
-        : snakehead::dyn::to_object<snk_h_type_tzinfo>(a[1], true));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<datetime*>(o)->fromtimestamp(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<snk_h_type_tzinfo*>(nullptr)
+        : py::dyn::to_object<snk_h_type_tzinfo>(a[1], true)); if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->fromtimestamp(a0_, a1_)); }},
     {"now", snk_dyn_datetime_params6_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snk_h_type_tzinfo*>(nullptr)
-        : snakehead::dyn::to_object<snk_h_type_tzinfo>(a[0], true));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<datetime*>(o)->now(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<snk_h_type_tzinfo*>(nullptr)
+        : py::dyn::to_object<snk_h_type_tzinfo>(a[0], true)); if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->now(a0_)); }},
     {"today", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->today()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<datetime*>(o)->today()); }},
     {"fromordinal", snk_dyn_datetime_params8_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<datetime*>(o)->fromordinal(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->fromordinal(a0_)); }},
     {"fromisocalendar", snk_dyn_datetime_params9_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        const auto a2_ = snakehead::dyn::to_int(a[2]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<datetime*>(o)->fromisocalendar(a0_, a1_, a2_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = py::dyn::to_int(a[2]); if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->fromisocalendar(a0_, a1_, a2_)); }},
     {"combine", snk_dyn_datetime_params10_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<snk_h_type_date>(a[0], false);
-        const auto a1_ = snakehead::dyn::to_object<snk_h_type_time>(a[1], false);
-        const auto a2_ = (snakehead::dyn::missing(a[2])
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<snk_h_type_date>(a[0], false);
+        const auto a1_ = py::dyn::to_object<snk_h_type_time>(a[1], false);
+        const auto a2_ = (py::dyn::missing(a[2])
         ? static_cast<std::variant<bool, snk_h_type_tzinfo*, std::monostate>>(
         std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>, true})
-        : snakehead::dyn::to_union<std::variant<bool, snk_h_type_tzinfo*, std::monostate>>(a[2],
-        "bool | tzinfo | None")); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<datetime*>(o)->combine(a0_, a1_, a2_)); }},
+        : py::dyn::to_union<std::variant<bool, snk_h_type_tzinfo*, std::monostate>>(a[2],
+        "bool | tzinfo | None")); if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->combine(a0_, a1_, a2_)); }},
     {"fromisoformat", snk_dyn_datetime_params11_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<datetime*>(o)->fromisoformat(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->fromisoformat(a0_)); }},
     {"date", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->date()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<datetime*>(o)->date()); }},
     {"time", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->time()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<datetime*>(o)->time()); }},
     {"timetz", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->timetz()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<datetime*>(o)->timetz()); }},
     {"replace", snk_dyn_datetime_params15_, 9,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); const auto a1_ =
-        (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1],
-        "int | None")); const auto a2_ =
-        (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[2],
-        "int | None")); const auto a3_ =
-        (snakehead::dyn::missing(a[3])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[3],
-        "int | None")); const auto a4_ =
-        (snakehead::dyn::missing(a[4])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[4],
-        "int | None")); const auto a5_ =
-        (snakehead::dyn::missing(a[5])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[5],
-        "int | None")); const auto a6_ =
-        (snakehead::dyn::missing(a[6])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[6],
-        "int | None")); const auto a7_ =
-        (snakehead::dyn::missing(a[7])
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[1], "int | None"));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[2], "int | None"));
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[3], "int | None"));
+        const auto a4_ = (py::dyn::missing(a[4])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[4], "int | None"));
+        const auto a5_ = (py::dyn::missing(a[5])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[5], "int | None"));
+        const auto a6_ = (py::dyn::missing(a[6])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[6], "int | None"));
+        const auto a7_ = (py::dyn::missing(a[7])
         ? static_cast<std::variant<bool, snk_h_type_tzinfo*, std::monostate>>(
         std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>, true})
-        : snakehead::dyn::to_union<std::variant<bool, snk_h_type_tzinfo*, std::monostate>>(a[7],
+        : py::dyn::to_union<std::variant<bool, snk_h_type_tzinfo*, std::monostate>>(a[7],
         "bool | tzinfo | None")); const auto a8_ =
-        (snakehead::dyn::missing(a[8])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[8],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<datetime*>(o)->replace(a0_, a1_, a2_, a3_, a4_, a5_, a6_,
-        a7_, a8_)); }},
+        (py::dyn::missing(a[8]) ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[8], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->replace(a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_,
+        a8_)); }},
     {"_local_timezone", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->_local_timezone()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<datetime*>(o)->_local_timezone()); }},
     {"astimezone", snk_dyn_datetime_params17_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snk_h_type_tzinfo*>(nullptr)
-        : snakehead::dyn::to_object<snk_h_type_tzinfo>(a[0], true));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<datetime*>(o)->astimezone(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<snk_h_type_tzinfo*>(nullptr)
+        : py::dyn::to_object<snk_h_type_tzinfo>(a[0], true)); if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->astimezone(a0_)); }},
     {"ctime", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->ctime()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<datetime*>(o)->ctime()); }},
     {"isoformat", snk_dyn_datetime_params19_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::str>("T")
-        : snakehead::dyn::to_str(a[0]));
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>("auto")
-        : snakehead::dyn::to_str(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<datetime*>(o)->isoformat(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("T") : py::dyn::to_str(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("auto")
+        : py::dyn::to_str(a[1])); if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->isoformat(a0_, a1_)); }},
     {"__repr__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->repr_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<datetime*>(o)->repr_()); }},
     {"__str__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->str_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<datetime*>(o)->str_()); }},
     {"strftime", snk_dyn_datetime_params22_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<datetime*>(o)->strftime(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->strftime(a0_)); }},
     {"__format__", snk_dyn_datetime_params23_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<datetime*>(o)->format_(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->format_(a0_)); }},
     {"timestamp", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->timestamp()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<datetime*>(o)->timestamp()); }},
     {"_naive_seconds", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->_naive_seconds()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<datetime*>(o)->_naive_seconds()); }},
     {"_mktime", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->_mktime()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<datetime*>(o)->_mktime()); }},
     {"utcoffset", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->utcoffset()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<datetime*>(o)->utcoffset()); }},
     {"tzname", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<datetime*>(o)->tzname()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::boxed(static_cast<datetime*>(o)->tzname()); }},
     {"dst", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->dst()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<datetime*>(o)->dst()); }},
     {"__eq__", snk_dyn_datetime_params30_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         if (!snakehead::any_is_object<datetime>(a[0])) return snakehead::Any::of_type(
-        &snakehead::dyn::not_implemented);
-        const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<datetime*>(o)->eq_(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         if (!py::any_is_object<datetime>(a[0])) return Any::of_type(&py::dyn::not_implemented);
+        const auto a0_ = py::dyn::to_object<datetime>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->eq_(a0_)); }},
     {"__le__", snk_dyn_datetime_params31_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<datetime*>(o)->snk_u_ZuZule_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<datetime>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->snk_u_ZuZule_Zu(a0_)); }},
     {"__lt__", snk_dyn_datetime_params32_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<datetime*>(o)->snk_u_ZuZult_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<datetime>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->snk_u_ZuZult_Zu(a0_)); }},
     {"__ge__", snk_dyn_datetime_params33_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<datetime*>(o)->snk_u_ZuZuge_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<datetime>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->snk_u_ZuZuge_Zu(a0_)); }},
     {"__gt__", snk_dyn_datetime_params34_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<datetime*>(o)->snk_u_ZuZugt_Zu(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<datetime>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->snk_u_ZuZugt_Zu(a0_)); }},
     {"_cmp", snk_dyn_datetime_params35_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], false);
-        const auto a1_ = snakehead::dyn::to_bool(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<datetime*>(o)->_cmp(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<datetime>(a[0], false);
+        const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->_cmp(a0_, a1_)); }},
     {"__add__", snk_dyn_datetime_params36_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<timedelta>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<datetime*>(o)->operator+(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
+        if (py::raised()) return Any(); return py::box(static_cast<datetime*>(o)->operator+(a0_));
+        }},
     {"__sub__", snk_dyn_datetime_params37_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<datetime*>(o)->operator-(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<datetime>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->operator-(a0_)); }},
     {"__hash__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->hash_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<datetime*>(o)->hash_()); }},
 };
-inline const snakehead::dyn::Field snk_dyn_datetime_attrs_[] = {
-    {"year",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->year()); },
-        &snakehead::dyn::property_set},
-    {"month",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->month()); },
-        &snakehead::dyn::property_set},
-    {"day",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->day()); }, &snakehead::dyn::property_set},
-    {"hour",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->hour()); },
-        &snakehead::dyn::property_set},
-    {"minute",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->minute()); },
-        &snakehead::dyn::property_set},
-    {"second",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->second()); },
-        &snakehead::dyn::property_set},
-    {"microsecond",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->microsecond()); },
-        &snakehead::dyn::property_set},
-    {"tzinfo",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->tzinfo()); },
-        &snakehead::dyn::property_set},
-    {"fold",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<datetime*>(o)->fold()); },
-        &snakehead::dyn::property_set},
+inline const py::dyn::Field snk_dyn_datetime_attrs_[] = {
+    {"year", [](Object* o) -> Any { return py::box(static_cast<datetime*>(o)->year()); },
+        &py::dyn::property_set},
+    {"month", [](Object* o) -> Any { return py::box(static_cast<datetime*>(o)->month()); },
+        &py::dyn::property_set},
+    {"day", [](Object* o) -> Any { return py::box(static_cast<datetime*>(o)->day()); },
+        &py::dyn::property_set},
+    {"hour", [](Object* o) -> Any { return py::box(static_cast<datetime*>(o)->hour()); },
+        &py::dyn::property_set},
+    {"minute", [](Object* o) -> Any { return py::box(static_cast<datetime*>(o)->minute()); },
+        &py::dyn::property_set},
+    {"second", [](Object* o) -> Any { return py::box(static_cast<datetime*>(o)->second()); },
+        &py::dyn::property_set},
+    {"microsecond", [](Object* o) -> Any { return py::box(static_cast<datetime*>(o)->microsecond());
+        }, &py::dyn::property_set},
+    {"tzinfo", [](Object* o) -> Any { return py::box(static_cast<datetime*>(o)->tzinfo()); },
+        &py::dyn::property_set},
+    {"fold", [](Object* o) -> Any { return py::box(static_cast<datetime*>(o)->fold()); },
+        &py::dyn::property_set},
 };
-inline const snakehead::dyn::Param snk_dyn_datetime_init_[] =
+inline const py::dyn::Param snk_dyn_datetime_init_[] =
         {{"year", 0, false}, {"month", 0, false}, {"day", 0, false}, {"hour", 0, true},
         {"minute", 0, true}, {"second", 0, true}, {"microsecond", 0, true}, {"tzinfo", 0, true},
         {"fold", 2, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_datetime_{&datetime::descriptor,
-        snk_dyn_datetime_fields_, 9, snk_dyn_datetime_methods_, 39, snk_dyn_datetime_attrs_, 9,
-        nullptr, snk_dyn_datetime_init_, 9,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        const auto a2_ = snakehead::dyn::to_int(a[2]);
-        const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[3]));
-        const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[4]));
-        const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[5]));
-        const auto a6_ = (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[6]));
-        const auto a7_ = (snakehead::dyn::missing(a[7]) ? static_cast<snk_h_type_tzinfo*>(nullptr)
-        : snakehead::dyn::to_object<snk_h_type_tzinfo>(a[7], true));
-        const auto a8_ = (snakehead::dyn::missing(a[8]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[8])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<datetime>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_)));
-        }, "datetime.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<datetime>};
-inline const bool snk_dyn_datetime_registered_ = snakehead::dyn::register_class(&snk_dyn_datetime_);
+inline const py::dyn::ClassTable snk_dyn_datetime_{&datetime::descriptor, snk_dyn_datetime_fields_,
+        9, snk_dyn_datetime_methods_, 39, snk_dyn_datetime_attrs_, 9, nullptr,
+        snk_dyn_datetime_init_, 9,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_int(a[2]);
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Int>(0) : py::dyn::to_int(a[3]));
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Int>(0) : py::dyn::to_int(a[4]));
+        const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<Int>(0) : py::dyn::to_int(a[5]));
+        const auto a6_ = (py::dyn::missing(a[6]) ? static_cast<Int>(0) : py::dyn::to_int(a[6]));
+        const auto a7_ = (py::dyn::missing(a[7]) ? static_cast<snk_h_type_tzinfo*>(nullptr)
+        : py::dyn::to_object<snk_h_type_tzinfo>(a[7], true));
+        const auto a8_ = (py::dyn::missing(a[8]) ? static_cast<Int>(0) : py::dyn::to_int(a[8]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init(py::make<datetime>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_))); },
+        "datetime.__init__", 0, nullptr, 0, &py::dyn::clone_object<datetime>};
+inline const bool snk_dyn_datetime_registered_ = py::dyn::register_class(&snk_dyn_datetime_);
 
 }  // namespace snk::datetime

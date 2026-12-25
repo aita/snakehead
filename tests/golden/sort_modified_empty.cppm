@@ -17,37 +17,42 @@ export module sort_modified_empty;
 
 import snakehead;
 
+namespace snk::sort_modified_empty {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::sort_modified_empty
+
 export namespace snk::sort_modified_empty {
 
-inline constexpr const char* snk_file_ = "sort_modified_empty.py";
-
-inline snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> xs = list<Int>::of_object(nullptr);
 
 // L10: def add_pop(v: int) -> int:
-SNK_SMALL snakehead::Int add_pop(snakehead::Int v);
+SNK_SMALL Int add_pop(Int v);
 
 // L16: def add_clear(v: int) -> int:
-SNK_SMALL snakehead::Int add_clear(snakehead::Int v);
+SNK_SMALL Int add_clear(Int v);
 
 // L22: def add_keep(v: int) -> int:
-SNK_SMALL snakehead::Int add_keep(snakehead::Int v);
+SNK_SMALL Int add_keep(Int v);
 
 // L28: def clear_only(v: int) -> int:
-SNK_SMALL snakehead::Int clear_only(snakehead::Int v);
+SNK_SMALL Int clear_only(Int v);
 
 // L33: def reads(v: int) -> int:
-SNK_SMALL snakehead::Int reads(snakehead::Int v);
+SNK_SMALL Int reads(Int v);
 
 // L37: def sort_inside(v: int) -> int:
-SNK_SMALL snakehead::Int sort_inside(snakehead::Int v);
+SNK_SMALL Int sort_inside(Int v);
 
 // L42: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, xs);
+    py::trace(tracer, xs);
 }
 
 // sort_modified_empty.py's top, which the initialisation runs.

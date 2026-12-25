@@ -19,6 +19,10 @@ import snakehead;
 
 namespace snk::properties {
 
+using py::IndexError;
+
+constexpr const char* snk_file_ = "properties.py";
+
 // (the __init__ @dataclass generates)
 void Rect::init_(double w, double h)
 {
@@ -27,13 +31,13 @@ void Rect::init_(double w, double h)
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Rect::repr_() const
+str Rect::repr_() const
 {
-    return snakehead::format(snakehead::type_qual_name(type), "(w=", w, ", h=", h, ")");
+    return py::format(py::type_qual_name(type), "(w=", w, ", h=", h, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Rect::str_()
+str Rect::str_()
 {
     return repr_();
 }
@@ -41,15 +45,15 @@ snakehead::str Rect::str_()
 // L12: def area(self) -> float:
 SNK_SMALL double Rect::area()
 {
-    return w * h;
+    return this->w * this->h;
 }
 
 // L16: def label(self) -> str:
-snakehead::str Rect::label()
+str Rect::label()
 {
-    SNK_DEF("label", 16, snakehead::str);  SNK_ROOTS(this);
+    SNK_DEF("label", 16, str);  SNK_ROOTS(this);
 
-    return snakehead::format(w, "x", h);
+    return py::format(this->w, "x", this->h);
 }
 
 // L21: def __init__(self, s: float) -> None:
@@ -61,11 +65,11 @@ SNK_SMALL void Square::init_(double s)
 }
 
 // L25: def label(self) -> str:
-SNK_SMALL snakehead::str Square::label()
+SNK_SMALL str Square::label()
 {
-    SNK_DEF("label", 25, snakehead::str);  SNK_ROOTS(this);
+    SNK_DEF("label", 25, str);  SNK_ROOTS(this);
 
-    return snakehead::format("square ", w);
+    return py::format("square ", this->w);
 }
 
 // L30: def __init__(self) -> None:
@@ -73,35 +77,32 @@ SNK_SMALL void Counter::init_()
 {
     SNK_DEF("__init__", 30, void);  SNK_ROOTS(this);
 
-    items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-            snakehead::list<snakehead::Int>());  SNK_GC();
+    this->items = py::stored<list<Int>>(this, list<Int>());  SNK_GC();
 }
 
 // L34: def total(self) -> int:
-SNK_SMALL snakehead::Int Counter::total()
+SNK_SMALL Int Counter::total()
 {
-    SNK_DEF("total", 34, snakehead::Int);
+    SNK_DEF("total", 34, Int);
 
-    return snakehead::list_sum(items);
+    return py::list_sum(this->items);
 }
 
 // L38: def first(self) -> int | None:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> Counter::first()
+SNK_SMALL Optional<Int> Counter::first()
 {
-    return snakehead::len(items) != 0
-            ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            items.unchecked(0)}
-            : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+    return py::len(this->items) != 0 ? Optional<Int>{py::some, this->items.unchecked(0)}
+            : Optional<Int>{py::nothing};
 }
 
 // L42: def last(self) -> int:
-SNK_SMALL snakehead::Int Counter::last()
+SNK_SMALL Int Counter::last()
 {
-    SNK_DEF_LEAF("last", 42, snakehead::Int);
+    SNK_DEF_LEAF("last", 42, Int);
 
     // L43: return self.items[-1]
-    snakehead::Int item_1{};
-    SNK_REQUIRE(items.item(-1, item_1), 43);
+    Int item_1{};
+    SNK_REQUIRE(this->items.item(-1, item_1), 43);
     return item_1;
 }
 
@@ -109,68 +110,62 @@ SNK_SMALL snakehead::Int Counter::last()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Rect*) rect_1, (snakehead::shadow::ErasedWide) snk_held_1, (Rect*) s_item_1,
-            (Rect*) s_1, (snakehead::str) label_1, (Rect*) s_2, (Counter*) counter_1,
-            (snakehead::Int) total_1, (snakehead::Int) total_2,
-            (std::variant<snakehead::Int, std::monostate>) snk_u, (snakehead::Int) last_1,
-            (Counter*) counter_2, (snakehead::str) tmp_1);
+    SNK_ROOTS((Rect*) rect_1, (py::shadow::ErasedWide) held, (Rect*) s_item_1, (Rect*) s_1,
+            (str) label_1, (Rect*) s_2, (Counter*) counter_1, (Int) total_1, (Int) total_2,
+            (Optional<Int>) snk_u, (Int) last_1, (Counter*) counter_2, (str) tmp_1);
 
     // L46: shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
 
-    Rect* rect_1 = snakehead::init_rooted(snakehead::make<Rect>(), 2.0, 3.0);
-            SNK_KEEP(rect_1); SNK_GC();
-    Square* square_1 = snakehead::init(snakehead::make<Square>(), 4.0);  SNK_CHECK(46);
-    ::snk::properties::shapes = snakehead::stored_global<snakehead::list<Rect*>>(
-            snakehead::list<Rect*>{rect_1, square_1});  SNK_DROP(rect_1);
+    Rect* rect_1 = py::init_rooted(py::make<Rect>(), 2.0, 3.0);  SNK_KEEP(rect_1); SNK_GC();
+    Square* square_1 = py::init(py::make<Square>(), 4.0);  SNK_CHECK(46);
+    properties::shapes = py::stored_global<list<Rect*>>(list<Rect*>{rect_1, square_1});
+            SNK_DROP(rect_1);
     {
-        auto&& snk_held_1 = ::snk::properties::shapes;  SNK_KEEP(snk_held_1);
-        for (Rect* s_item_1 : snk_held_1) {  SNK_KEEP(s_item_1); SNK_GC();
-            ::snk::properties::s = s_item_1;  SNK_POLL(47);
-            ::snk::properties::snk_h_set_s = true;
+        auto&& held = properties::shapes;  SNK_KEEP(held);
+        for (Rect* s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
+            properties::s = s_item_1;  SNK_POLL(47);
+            properties::snk_h_set_s = true;
             // L48: print(s.label, s.area)
-            Rect* s_1 = ::snk::properties::s;  SNK_KEEP(s_1);
-            snakehead::str label_1 = s_1->label();  SNK_KEEP(label_1); SNK_DROP(s_1); SNK_CHECK(48);
-            Rect* s_2 = ::snk::properties::s;  SNK_KEEP(s_2);
-            snakehead::print(label_1, s_2->area());
+            Rect* s_1 = properties::s;  SNK_KEEP(s_1);
+            str label_1 = s_1->label();  SNK_KEEP(label_1); SNK_DROP(s_1); SNK_CHECK(48);
+            Rect* s_2 = properties::s;  SNK_KEEP(s_2);
+            py::print(label_1, s_2->area());
                     SNK_KEEP(label_1); SNK_DROP(label_1, s_2); SNK_CHECK(48);
         }
     }
     // L49: print(shapes[0], shapes[0].area * 2)
-    Rect* snk_h_print_arg0_49_0 = ::snk::properties::shapes.unchecked(0);
-    double snk_h_print_arg1_49_0 = ::snk::properties::shapes.unchecked(0)->area() * 2.0;
-    snakehead::str snk_h_print_text0_49_0 = snk_h_print_arg0_49_0->str_();
-    snakehead::print(snk_h_print_text0_49_0, snk_h_print_arg1_49_0);  SNK_CHECK_GC(49);
+    Rect* print_arg0 = properties::shapes.unchecked(0);
+    double print_arg1 = properties::shapes.unchecked(0)->area() * 2.0;
+    str print_text0 = print_arg0->str_();
+    py::print(print_text0, print_arg1);  SNK_CHECK_GC(49);
     // L50: c = Counter()
-    Counter* counter_1 = snakehead::init_rooted(snakehead::make<Counter>());
+    Counter* counter_1 = py::init_rooted(py::make<Counter>());
             SNK_KEEP(counter_1); SNK_CHECK_GC(50);
-    ::snk::properties::c = snakehead::stored_global<Counter*>(counter_1);
-            SNK_DROP(counter_1); SNK_CHECK(50);
+    properties::c = py::stored_global<Counter*>(counter_1);  SNK_DROP(counter_1); SNK_CHECK(50);
     // L51: print(c.total, c.first)
-    snakehead::Int total_1 = ::snk::properties::c->total();  SNK_KEEP(total_1); SNK_CHECK(51);
-    snakehead::print(total_1, ::snk::properties::union_text_(::snk::properties::c->first()));
+    Int total_1 = properties::c->total();  SNK_KEEP(total_1); SNK_CHECK(51);
+    py::print(total_1, properties::union_text_(properties::c->first()));
             SNK_KEEP(total_1); SNK_CHECK_GC(51);
-    ::snk::properties::c->items.append(5);
-    ::snk::properties::c->items.append(7);
+    properties::c->items.append(5);
+    properties::c->items.append(7);
     // L54: print(c.total, c.first, c.last)
-    snakehead::Int total_2 = ::snk::properties::c->total();  SNK_KEEP(total_2); SNK_CHECK(54);
-    std::variant<snakehead::Int, std::monostate> snk_u = ::snk::properties::c->first();
-            SNK_KEEP(snk_u);
-    snakehead::Int last_1 = ::snk::properties::c->last();  SNK_KEEP(last_1); SNK_CHECK(54);
-    snakehead::print(total_2, ::snk::properties::union_text_(snk_u), last_1);
+    Int total_2 = properties::c->total();  SNK_KEEP(total_2); SNK_CHECK(54);
+    Optional<Int> snk_u = properties::c->first();  SNK_KEEP(snk_u);
+    Int last_1 = properties::c->last();  SNK_KEEP(last_1); SNK_CHECK(54);
+    py::print(total_2, properties::union_text_(snk_u), last_1);
             SNK_KEEP(last_1, total_2); SNK_DROP(snk_u); SNK_CHECK_GC(54);
     // L55: c2 = Counter()
-    Counter* counter_2 = snakehead::init_rooted(snakehead::make<Counter>());
+    Counter* counter_2 = py::init_rooted(py::make<Counter>());
             SNK_KEEP(counter_2); SNK_CHECK_GC(55);
-    ::snk::properties::c2 = snakehead::stored_global<Counter*>(counter_2);
-            SNK_DROP(counter_2); SNK_CHECK(55);
+    properties::c2 = py::stored_global<Counter*>(counter_2);  SNK_DROP(counter_2); SNK_CHECK(55);
     SNK_TRY {
         // L57: print(c2.last)
-        snakehead::Int last_2 = ::snk::properties::c2->last();  SNK_CHECK(57);
-        snakehead::print(last_2);  SNK_CHECK_GC(57);
-    } SNK_EXCEPT(snakehead::IndexError, e) {
+        Int last_2 = properties::c2->last();  SNK_CHECK(57);
+        py::print(last_2);  SNK_CHECK_GC(57);
+    } SNK_EXCEPT(IndexError, e) {
         // L59: print("IndexError", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
-        snakehead::print("IndexError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(59);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
+        py::print("IndexError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(59);
     } SNK_END_TRY
 }
 
@@ -178,19 +173,19 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -199,36 +194,35 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::properties::snk_h_init();  SNK_CHECK(46);
+    properties::snk_h_init();  SNK_CHECK(46);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Rect::trace_fields(snakehead::Tracer& t) const
+void Rect::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->w);
-    snakehead::trace(t, this->h);
+    py::trace(t, this->w);
+    py::trace(t, this->h);
 }
 
-const snakehead::GcType Rect::gc_type{sizeof(Rect), nullptr, nullptr, false, 0, &Rect::descriptor};
-const snakehead::Descriptor Rect::descriptor{"Rect", nullptr, &Rect::gc_type, "__main__",
-        snakehead::type_id("__main__", "Rect"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Rect>};
+const py::GcType Rect::gc_type{sizeof(Rect), nullptr, nullptr, false, 0, &Rect::descriptor};
+const py::Descriptor Rect::descriptor{"Rect", nullptr, &Rect::gc_type, "__main__",
+        py::type_id("__main__", "Rect"), py::Kind::Class, 0, py::object_offset_of<Rect>};
 
-void Square::trace_fields(snakehead::Tracer& t) const
+void Square::trace_fields(py::Tracer& t) const
 {
     Rect::trace_fields(t);
 }
 
-const snakehead::GcType Square::gc_type{sizeof(Square), nullptr, Rect::gc_type.finalize, false, 0,
+const py::GcType Square::gc_type{sizeof(Square), nullptr, Rect::gc_type.finalize, false, 0,
         &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Rect::descriptor, &Square::gc_type,
-        "__main__", snakehead::type_id("__main__", "Square"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Square>, 1, snakehead::ancestors<Rect>};
+const py::Descriptor Square::descriptor{"Square", &Rect::descriptor, &Square::gc_type, "__main__",
+        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
+        py::ancestors<Rect>};
 
-void Counter::trace_fields(snakehead::Tracer& t) const
+void Counter::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->items);
+    py::trace(t, this->items);
 }
 
 SNK_CLASS_TABLES(Counter, "Counter", "__main__");

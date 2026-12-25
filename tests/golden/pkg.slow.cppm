@@ -11,14 +11,19 @@ export module pkg.slow;
 
 import snakehead;
 
+namespace snk::pkg::slow {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::pkg::slow
+
 export namespace snk::pkg::slow {
 
-inline constexpr const char* snk_file_ = "pkg/slow.py";
-
 // L1: def fill(n: int) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> fill(snakehead::Int n);
+SNK_SMALL list<Int> fill(Int n);
 
 // L5: def thrice(n: int) -> int:
-SNK_SMALL snakehead::Int thrice(snakehead::Int n);
+SNK_SMALL Int thrice(Int n);
 
 }  // namespace snk::pkg::slow

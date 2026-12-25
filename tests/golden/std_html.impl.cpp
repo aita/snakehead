@@ -18,38 +18,37 @@ import html.entities;
 
 namespace snk::std_html {
 
+using py::Int, py::list, py::str;
+
+constexpr const char* snk_file_ = "std_html.py";
+
 // L8: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 8, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_5, (snakehead::str) s,
-            (snakehead::str) unescape_1);
+    SNK_DEF("main", 8, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (str) s, (str) unescape_1);
 
-    snakehead::print(::snk::html::escape("<a href='x'>\"Tom & Jerry\"</a>", true));
-            SNK_CHECK_GC(9);
-    snakehead::print(::snk::html::escape("<a href='x'>", false));  SNK_CHECK_GC(10);
+    py::print(::snk::html::escape("<a href='x'>\"Tom & Jerry\"</a>", true));  SNK_CHECK_GC(9);
+    py::print(::snk::html::escape("<a href='x'>", false));  SNK_CHECK_GC(10);
     {
-        auto&& snk_held_5 = snakehead::list<snakehead::str>{"&lt;p&gt; &amp;amp; &#38; &#x26;",
+        auto&& held = list<str>{"&lt;p&gt; &amp;amp; &#38; &#x26;",
                 "&notit; &notin; &eacute &Eacuteric", "&; &#; &#x; &#xg; & &K; &",
                 "&#0;&#128;&#x1;&#xD800;&#99999999999999999999999;",
-                snakehead::format("&", snakehead::str("a") * 40, ";"), "no reference"};
-                SNK_KEEP(snk_held_5); SNK_GC();
-        for (snakehead::str s : snk_held_5) {  SNK_KEEP(s); SNK_GC_POLL(11);
+                py::format("&", str("a") * 40, ";"), "no reference"};  SNK_KEEP(held); SNK_GC();
+        for (str s : held) {  SNK_KEEP(s); SNK_GC_POLL(11);
             // L19: print(repr(html.unescape(s)))
-            snakehead::str unescape_1 = ::snk::html::unescape(s);
-                    SNK_KEEP(unescape_1); SNK_CHECK(19);
-            snakehead::print(snakehead::repr(unescape_1));
+            str unescape_1 = ::snk::html::unescape(s);  SNK_KEEP(unescape_1); SNK_CHECK(19);
+            py::print(py::repr(unescape_1));
                     SNK_KEEP(unescape_1); SNK_DROP(unescape_1); SNK_CHECK(19);
         }
     }
     // L20: print(len(html5), len(name2codepoint), codepoint2name[233], entitydefs["eacute"])
-    snakehead::Int snk_u = snakehead::len(::snk::html::entities::html5);
-    snakehead::Int snk_u_1 = snakehead::len(::snk::html::entities::name2codepoint);
-    snakehead::str item_1{};
+    Int snk_u = py::len(::snk::html::entities::html5);
+    Int snk_u_1 = py::len(::snk::html::entities::name2codepoint);
+    str item_1{};
     SNK_REQUIRE(::snk::html::entities::codepoint2name.item(233, item_1), 20);
-    snakehead::str item_2{};
+    str item_2{};
     SNK_REQUIRE(::snk::html::entities::entitydefs.item("eacute", item_2), 20);
-    snakehead::print(snk_u, snk_u_1, item_1, item_2);  SNK_CHECK_GC(20);
+    py::print(snk_u, snk_u_1, item_1, item_2);  SNK_CHECK_GC(20);
 }
 
 // std_html.py's top, which the initialisation runs.
@@ -65,14 +64,14 @@ void snk_h_top()
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -81,8 +80,8 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_html::snk_h_init();  SNK_CHECK(8);
-    ::snk::std_html::main();  SNK_CHECK(24);
+    std_html::snk_h_init();  SNK_CHECK(8);
+    std_html::main();  SNK_CHECK(24);
 }
 
 }  // namespace snk::std_html

@@ -15,9 +15,13 @@ export module constant_raises;
 
 import snakehead;
 
-export namespace snk::constant_raises {
+namespace snk::constant_raises {
 
-inline constexpr const char* snk_file_ = "constant_raises.py";
+namespace py = snakehead;
+
+}  // namespace snk::constant_raises
+
+export namespace snk::constant_raises {
 
 // L6: def main() -> None:
 void main();

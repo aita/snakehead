@@ -19,12 +19,14 @@ import counter_b;
 
 namespace snk::copied {
 
+constexpr const char* snk_file_ = "copied.py";
+
 // L8: def main() -> None:
 SNK_SMALL void main()
 {
     SNK_DEF("main", 8, void);
 
-    snakehead::print(::snk::counter_a::count, ::snk::counter_a::seen, ::snk::counter_b::current());
+    py::print(::snk::counter_a::count, ::snk::counter_a::seen, ::snk::counter_b::current());
             SNK_CHECK(9);
 }
 
@@ -41,14 +43,14 @@ void snk_h_top()
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -57,8 +59,8 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::copied::snk_h_init();  SNK_CHECK(8);
-    ::snk::copied::main();  SNK_CHECK(13);
+    copied::snk_h_init();  SNK_CHECK(8);
+    copied::main();  SNK_CHECK(13);
 }
 
 }  // namespace snk::copied

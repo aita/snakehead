@@ -17,51 +17,54 @@ import snakehead;
 
 namespace snk::decorators_traceback {
 
-snakehead::Int checked_closure_0::operator()(snakehead::Int x)
+using py::Exception, py::KeyError, py::ValueError, py::str;
+
+constexpr const char* snk_file_ = "decorators_traceback.py";
+
+Int checked_closure_0::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("checked", 8, snakehead::Int);  SNK_ROOTS(x, (snakehead::Int) result_1);
+    SNK_DEF_RECURSIVE("checked", 8, Int);  SNK_ROOTS(x, (Int) result_1);
 
     if (x < 0) {
         // L10: raise ValueError("negative")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("negative"))), 10);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative"))), 10);
     }
     // L11: return f(x)
-    snakehead::Int result_1 = f(x);  SNK_KEEP(result_1, x); SNK_DROP(x); SNK_CHECK_GC(11);
+    Int result_1 = f(x);  SNK_KEEP(result_1, x); SNK_DROP(x); SNK_CHECK_GC(11);
     return result_1;
 }
 
 // L7: def guard(f: Callable[[int], int]) -> Callable[[int], int]:
-snakehead::fn<snakehead::Int(snakehead::Int)> guard(snakehead::fn<snakehead::Int(snakehead::Int)> f)
+fn<Int(Int)> guard(fn<Int(Int)> f)
 {
-    SNK_DEF("guard", 7, snakehead::fn<snakehead::Int(snakehead::Int)>);
+    SNK_DEF("guard", 7, fn<Int(Int)>);
 
-    snakehead::fn<snakehead::Int(snakehead::Int)> checked = checked_closure_0{f};
+    fn<Int(Int)> checked = checked_closure_0{f};
 
     return checked;
 }
 
-snakehead::Int remembered_closure_1::operator()(snakehead::Int x)
+Int remembered_closure_1::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("remembered", 19, snakehead::Int);
+    SNK_DEF_RECURSIVE("remembered", 19, Int);
 
     // L20: n[0] += 1
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(n.item(0, item_1), 20);
-    SNK_REQUIRE(n.put(0, item_1 + 1), 20);  SNK_ROOTS((snakehead::Int) result_1);
+    SNK_REQUIRE(n.put(0, item_1 + 1), 20);  SNK_ROOTS((Int) result_1);
     // L21: return f(x)
-    snakehead::Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(21);
+    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(21);
     return result_1;
 }
 
 // L16: def kept(f: Callable[[int], int]) -> Callable[[int], int]:
-snakehead::fn<snakehead::Int(snakehead::Int)> kept(snakehead::fn<snakehead::Int(snakehead::Int)> f)
+fn<Int(Int)> kept(fn<Int(Int)> f)
 {
-    SNK_DEF("kept", 16, snakehead::fn<snakehead::Int(snakehead::Int)>);
+    SNK_DEF("kept", 16, fn<Int(Int)>);
 
-    snakehead::list<snakehead::Int> n{0};
+    list<Int> n{0};
 
-    snakehead::fn<snakehead::Int(snakehead::Int)> remembered = remembered_closure_1{n, f};
+    fn<Int(Int)> remembered = remembered_closure_1{n, f};
 
     return remembered;
 }
@@ -71,13 +74,13 @@ snakehead::fn<snakehead::Int(snakehead::Int)> kept(snakehead::fn<snakehead::Int(
 namespace snk::decorators_traceback {
 
 // L26: @guard def root(x: int) -> int:
-snakehead::Int _decorated_root(snakehead::Int x)
+Int _decorated_root(Int x)
 {
-    SNK_DEF("root", 26, snakehead::Int);
+    SNK_DEF("root", 26, Int);
 
     if (x > 100) {
         // L29: raise KeyError(x)
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(x)), 29);
+        SNK_RAISE(py::exception_with<KeyError>(py::box(x)), 29);
     }
     return x;
 }
@@ -87,18 +90,16 @@ snakehead::Int _decorated_root(snakehead::Int x)
 namespace snk::decorators_traceback {
 
 // L26: guard def root(x: int) -> int:
-snakehead::Int root(snakehead::Int x)
+Int root(Int x)
 {
-    SNK_DEF("checked", 26, snakehead::Int);
+    SNK_DEF("checked", 26, Int);
 
     if (x < 0) {
         // L10: raise ValueError("negative")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("negative"))), 10);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative"))), 10);
     }
     // L11: return f(x)
-    snakehead::Int _decorated_root_1 = ::snk::decorators_traceback::_decorated_root(x);
-            SNK_CHECK(11);
+    Int _decorated_root_1 = decorators_traceback::_decorated_root(x);  SNK_CHECK(11);
     return _decorated_root_1;
 }
 
@@ -107,13 +108,13 @@ snakehead::Int root(snakehead::Int x)
 namespace snk::decorators_traceback {
 
 // L33: @kept @guard def other(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_other(snakehead::Int x)
+SNK_SMALL Int _decorated_other(Int x)
 {
-    SNK_DEF_LEAF("other", 33, snakehead::Int);
+    SNK_DEF_LEAF("other", 33, Int);
 
     // L36: return 10 // x
-    snakehead::Int floordiv_1{};
-    SNK_REQUIRE(snakehead::floordiv(snakehead::Int(10), x, floordiv_1), 36);
+    Int floordiv_1{};
+    SNK_REQUIRE(py::floordiv(Int(10), x, floordiv_1), 36);
     return floordiv_1;
 }
 
@@ -122,75 +123,67 @@ SNK_SMALL snakehead::Int _decorated_other(snakehead::Int x)
 namespace snk::decorators_traceback {
 
 // L39: def show(f: Callable[[int], int], x: int) -> None:
-void show(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x)
+void show(fn<Int(Int)> f, Int x)
 {
-    SNK_DEF("show", 39, void);
-    SNK_ROOTS(f, x, (snakehead::Int) result_1, (snakehead::str) snk_u, (snakehead::str) tmp_1);
+    SNK_DEF("show", 39, void);  SNK_ROOTS(f, x, (Int) result_1, (str) snk_u, (str) tmp_1);
 
     SNK_TRY {
         // L41: print(f(x))
-        snakehead::Int result_1 = f(x);  SNK_KEEP(result_1, x); SNK_CHECK_GC(41);
-        snakehead::print(result_1);  SNK_KEEP(result_1); SNK_CHECK_GC(41);
-    } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::ValueError, snakehead::KeyError), e) {
+        Int result_1 = f(x);  SNK_KEEP(result_1, x); SNK_CHECK_GC(41);
+        py::print(result_1);  SNK_KEEP(result_1); SNK_CHECK_GC(41);
+    } SNK_EXCEPT_OF(Exception, (ValueError, KeyError), e) {
         // L43: print(type(e).__name__, e)
-        snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-                SNK_KEEP(snk_u); SNK_GC();
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
-        snakehead::print(snk_u, tmp_1);
-                SNK_KEEP(snk_u, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(43);
+        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+        py::print(snk_u, tmp_1);  SNK_KEEP(snk_u, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(43);
     } SNK_END_TRY
 }
 
 // decorators_traceback.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::fn<snakehead::Int(snakehead::Int)>) guard_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((fn<Int(Int)>) guard_1);
 
     // L34: guard
-    snakehead::fn<snakehead::Int(snakehead::Int)> guard_1 =
-            ::snk::decorators_traceback::guard(::snk::decorators_traceback::_decorated_other);
+    fn<Int(Int)> guard_1 = decorators_traceback::guard(decorators_traceback::_decorated_other);
             SNK_KEEP(guard_1); SNK_CHECK_GC(34);
-    ::snk::decorators_traceback::snk_u_Zudecorated_otherZd_2 =
-            snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(guard_1);
+    decorators_traceback::snk_u_Zudecorated_otherZd_2 = py::stored_global<fn<Int(Int)>>(guard_1);
             SNK_CHECK(34);
 
     // L33: kept
-    snakehead::fn<snakehead::Int(snakehead::Int)> kept_1 =
-            ::snk::decorators_traceback::kept(
-            ::snk::decorators_traceback::snk_u_Zudecorated_otherZd_2);  SNK_CHECK(33);
-    ::snk::decorators_traceback::other =
-            snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(kept_1);
+    fn<Int(Int)> kept_1 = decorators_traceback::kept(
+            decorators_traceback::snk_u_Zudecorated_otherZd_2);  SNK_CHECK(33);
+    decorators_traceback::other = py::stored_global<fn<Int(Int)>>(kept_1);
             SNK_DROP(guard_1); SNK_CHECK(33);
 
-    ::snk::decorators_traceback::show(::snk::decorators_traceback::root, 3);  SNK_CHECK(46);
-    ::snk::decorators_traceback::show(::snk::decorators_traceback::root, -1);  SNK_CHECK(47);
-    ::snk::decorators_traceback::show(::snk::decorators_traceback::root, 200);  SNK_CHECK(48);
+    decorators_traceback::show(decorators_traceback::root, 3);  SNK_CHECK(46);
+    decorators_traceback::show(decorators_traceback::root, -1);  SNK_CHECK(47);
+    decorators_traceback::show(decorators_traceback::root, 200);  SNK_CHECK(48);
     // L49: print(other(5))
-    snakehead::Int result_1 = ::snk::decorators_traceback::other(snakehead::Int(5));  SNK_CHECK(49);
-    snakehead::print(result_1);  SNK_CHECK_GC(49);
+    Int result_1 = decorators_traceback::other(Int(5));  SNK_CHECK(49);
+    py::print(result_1);  SNK_CHECK_GC(49);
     // L50: print(other(0))
-    snakehead::Int result_2 = ::snk::decorators_traceback::other(snakehead::Int(0));  SNK_CHECK(50);
-    snakehead::print(result_2);  SNK_CHECK_GC(50);
+    Int result_2 = decorators_traceback::other(Int(0));  SNK_CHECK(50);
+    py::print(result_2);  SNK_CHECK_GC(50);
 }
 
 // The module's initialisation (decorators_traceback.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -199,20 +192,20 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::decorators_traceback::snk_h_init();  SNK_CHECK(26);
+    decorators_traceback::snk_h_init();  SNK_CHECK(26);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void checked_closure_0::trace_fields(snakehead::Tracer& t) const
+void checked_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->f);
+    py::trace(t, this->f);
 }
 
-void remembered_closure_1::trace_fields(snakehead::Tracer& t) const
+void remembered_closure_1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->f);
+    py::trace(t, this->n);
+    py::trace(t, this->f);
 }
 
 }  // namespace snk::decorators_traceback

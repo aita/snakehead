@@ -17,102 +17,95 @@ import snakehead;
 
 namespace snk::method_object_dropped {
 
+constexpr const char* snk_file_ = "method_object_dropped.py";
+
 // L5: def __init__(self) -> None:
 SNK_SMALL void Holder::init_()
 {
-    node = nullptr;
+    this->node = nullptr;
 }
 
 // L10: def __init__(self, holder: Holder, name: str) -> None:
-SNK_SMALL void Node::init_(Holder* holder, snakehead::str name)
+SNK_SMALL void Node::init_(Holder* holder, str name)
 {
     SNK_DEF("__init__", 10, void);
 
     this->holder = holder;
-    this->name = snakehead::stored<snakehead::str>(this, name + "!");  SNK_GC_WITH(this);
-    items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-            snakehead::list<snakehead::Int>{1, 2, 3});
+    this->name = py::stored<str>(this, name + "!");  SNK_GC_WITH(this);
+    this->items = py::stored<list<Int>>(this, list<Int>{1, 2, 3});
 }
 
 // L15: def leave(self) -> str:
-snakehead::str Node::leave()
+str Node::leave()
 {
-    SNK_DEF("leave", 15, snakehead::str);
+    SNK_DEF("leave", 15, str);
 
-    holder->node = nullptr;
-    snakehead::list<snakehead::list<snakehead::Int>> snk_h_comp_17_15;
-            SNK_ROOTS(this, snk_h_comp_17_15,
-                    (snakehead::list<snakehead::list<snakehead::Int>>) junk,
-                    (snakehead::list<snakehead::str>) snk_h_comp_18_15,
-                    (snakehead::list<snakehead::str>) more, (snakehead::str) value_1);
-    for (std::int64_t snk_h_v_i_17_15 = 0; snk_h_v_i_17_15 < 50; snk_h_v_i_17_15++) {  SNK_GC();
-        snk_h_comp_17_15.append(snakehead::list<snakehead::Int>{snk_h_v_i_17_15});
+    this->holder->node = nullptr;
+    list<list<Int>> comp;
+            SNK_ROOTS(this, comp, (list<list<Int>>) junk, (list<str>) comp_2, (list<str>) more,
+                    (str) value_1);
+    for (std::int64_t i = 0; i < 50; i++) {  SNK_GC();
+        comp.append(list<Int>{i});
     }
-    snakehead::list<snakehead::list<snakehead::Int>> junk = snk_h_comp_17_15;
-            SNK_KEEP(junk); SNK_DROP(snk_h_comp_17_15);
-    snakehead::list<snakehead::str> snk_h_comp_18_15;  SNK_KEEP(snk_h_comp_18_15);
-    for (std::int64_t snk_h_v_i_18_15 = 0; snk_h_v_i_18_15 < 3; snk_h_v_i_18_15++) {  SNK_GC();
-        snk_h_comp_18_15.append(snakehead::format(snk_h_v_i_18_15, name));
+    list<list<Int>> junk = comp;  SNK_KEEP(junk); SNK_DROP(comp);
+    list<str> comp_2;  SNK_KEEP(comp_2);
+    for (std::int64_t i_2 = 0; i_2 < 3; i_2++) {  SNK_GC();
+        comp_2.append(py::format(i_2, this->name));
     }
-    snakehead::list<snakehead::str> more = snk_h_comp_18_15;
-            SNK_KEEP(more); SNK_DROP(snk_h_comp_18_15);
+    list<str> more = comp_2;  SNK_KEEP(more); SNK_DROP(comp_2);
     // L19: return f"{len(junk)} {more} {self.items}"
-    snakehead::str value_1 = snakehead::format(snakehead::len(junk), " ", more, " ", items);
+    str value_1 = py::format(py::len(junk), " ", more, " ", this->items);
             SNK_KEEP(value_1, more); SNK_DROP(junk, more); SNK_CHECK_GC(19);
     return value_1;
 }
 
 // L21: def twice(self) -> int:
-snakehead::Int Node::twice()
+Int Node::twice()
 {
-    SNK_DEF("twice", 21, snakehead::Int);  SNK_ROOTS(this, (snakehead::Int) a);
+    SNK_DEF("twice", 21, Int);  SNK_ROOTS(this, (Int) a);
 
-    snakehead::Int a = grown(1);  SNK_KEEP(a); SNK_CHECK_GC(22);
-    snakehead::Int b = grown(a);  SNK_CHECK(23);
-    return snakehead::own::add<1>(a + b, snakehead::len(items));
+    Int a = grown(1);  SNK_KEEP(a); SNK_CHECK_GC(22);
+    Int b = grown(a);  SNK_CHECK(23);
+    return py::own::add<1>(a + b, py::len(this->items));
 }
 
 // L26: def grown(self, k: int) -> int:
-SNK_SMALL snakehead::Int Node::grown(snakehead::Int k)
+SNK_SMALL Int Node::grown(Int k)
 {
-    SNK_DEF("grown", 26, snakehead::Int);
+    SNK_DEF("grown", 26, Int);
 
-    items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-            items + snakehead::list<snakehead::Int>{k} * 3);  SNK_GC_WITH(this);
-    return snakehead::len(items);
+    this->items = py::stored<list<Int>>(this, this->items + list<Int>{k} * 3);  SNK_GC_WITH(this);
+    return py::len(this->items);
 }
 
 // L31: def main() -> None:
 void main()
 {
     SNK_DEF("main", 31, void);
-    SNK_ROOTS((snakehead::stack<Node>) node_obj, (snakehead::stack<Node>) node_obj_1,
-            (snakehead::stack<Node>) node_obj_2, (Holder*) h, (Node*) node_1, (Node*) node_2,
-            (snakehead::str) leave_2, (Node*) node_3, (snakehead::Int) twice_1, (Node*) node_4);
+    SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1,
+            (py::stack<Node>) node_obj_2, (Holder*) h, (Node*) node_1, (Node*) node_2,
+            (str) leave_2, (Node*) node_3, (Int) twice_1, (Node*) node_4);
 
-    snakehead::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    snakehead::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
-    snakehead::stack<Node> node_obj_2;  SNK_KEEP(node_obj_2);
-    Holder* h = snakehead::init(snakehead::make<Holder>());  SNK_KEEP(h);
+    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
+    py::stack<Node> node_obj_2;  SNK_KEEP(node_obj_2);
+    Holder* h = py::init(py::make<Holder>());  SNK_KEEP(h);
     // L33: h.node = Node(h, "a")
-    Node* node_1 = snakehead::init_rooted(snakehead::make<Node>(), h, "a");
-            SNK_KEEP(node_1); SNK_CHECK_GC(33);
+    Node* node_1 = py::init_rooted(py::make<Node>(), h, "a");  SNK_KEEP(node_1); SNK_CHECK_GC(33);
     h->node = node_1;  SNK_DROP(node_1);
     // L34: print(h.node.leave())
-    SNK_REQUIRE(snakehead::not_none_attr_ok(h->node, "leave"), 34);
-    snakehead::str leave_1 = snakehead::not_none(h->node)->leave();  SNK_CHECK(34);
-    snakehead::print(leave_1);  SNK_CHECK_GC(34);
+    SNK_REQUIRE(py::not_none_attr_ok(h->node, "leave"), 34);
+    str leave_1 = py::not_none(h->node)->leave();  SNK_CHECK(34);
+    py::print(leave_1);  SNK_CHECK_GC(34);
     // L35: print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())
-    Node* node_2 = snakehead::init_rooted(node_obj.make(), h, "b");
-            SNK_KEEP(node_2); SNK_CHECK_GC(35);
-    snakehead::str leave_2 = node_2->leave();  SNK_KEEP(leave_2); SNK_DROP(node_2); SNK_CHECK(35);
-    Node* node_3 = snakehead::init_rooted(node_obj_1.make(), h, "c");
-            SNK_KEEP(node_3); SNK_CHECK_GC(35);
-    snakehead::Int twice_1 = node_3->twice();  SNK_KEEP(twice_1); SNK_DROP(node_3); SNK_CHECK(35);
-    Node* node_4 = snakehead::init_rooted(node_obj_2.make(), h, "d");
+    Node* node_2 = py::init_rooted(node_obj.make(), h, "b");  SNK_KEEP(node_2); SNK_CHECK_GC(35);
+    str leave_2 = node_2->leave();  SNK_KEEP(leave_2); SNK_DROP(node_2); SNK_CHECK(35);
+    Node* node_3 = py::init_rooted(node_obj_1.make(), h, "c");  SNK_KEEP(node_3); SNK_CHECK_GC(35);
+    Int twice_1 = node_3->twice();  SNK_KEEP(twice_1); SNK_DROP(node_3); SNK_CHECK(35);
+    Node* node_4 = py::init_rooted(node_obj_2.make(), h, "d");
             SNK_KEEP(node_4); SNK_DROP(h); SNK_CHECK_GC(35);
-    snakehead::Int twice_2 = node_4->twice();  SNK_DROP(node_4); SNK_CHECK(35);
-    snakehead::print(leave_2, twice_1, twice_2);
+    Int twice_2 = node_4->twice();  SNK_DROP(node_4); SNK_CHECK(35);
+    py::print(leave_2, twice_1, twice_2);
             SNK_KEEP(leave_2, twice_1); SNK_DROP(leave_2); SNK_CHECK_GC(35);
 }
 
@@ -121,21 +114,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::method_object_dropped::main();  SNK_CHECK_GC(38);
+    method_object_dropped::main();  SNK_CHECK_GC(38);
 }
 
 // The module's initialisation (method_object_dropped.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -144,23 +137,23 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::method_object_dropped::snk_h_init();  SNK_CHECK(38);
+    method_object_dropped::snk_h_init();  SNK_CHECK(38);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Holder::trace_fields(snakehead::Tracer& t) const
+void Holder::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->node);
+    py::trace(t, this->node);
 }
 
 SNK_CLASS_TABLES(Holder, "Holder", "__main__");
 
-void Node::trace_fields(snakehead::Tracer& t) const
+void Node::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->holder);
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->items);
+    py::trace(t, this->holder);
+    py::trace(t, this->name);
+    py::trace(t, this->items);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");

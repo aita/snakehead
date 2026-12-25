@@ -18,34 +18,35 @@ import snakehead;
 
 namespace snk::escaped_backslash {
 
+using py::bytes, py::str;
+
+constexpr const char* snk_file_ = "escaped_backslash.py";
+
 // L5: def main() -> None:
 void main()
 {
     SNK_DEF("main", 5, void);
 
-    snakehead::str a = "a\\ub";
-            SNK_ROOTS(a, (snakehead::str) b, (snakehead::bytes) c, (snakehead::str) d,
-                    (snakehead::str) e, (snakehead::str) f, (snakehead::str) g,
-                    (snakehead::bytes) h, (snakehead::str) i);
-    snakehead::print(a, snakehead::len(a));  SNK_KEEP(a); SNK_CHECK_GC(7);
-    snakehead::str b = "\\x41 \\N{BULLET} \\U0001F600 \\u00e9";  SNK_KEEP(b);
-    snakehead::print(b, snakehead::len(b));  SNK_KEEP(b); SNK_CHECK_GC(9);
-    snakehead::bytes c = snakehead::bytes_literal<"a\\ub \\x41 \\N{x}">();  SNK_KEEP(c); SNK_GC();
-    snakehead::print(c, snakehead::len(c));  SNK_KEEP(c); SNK_DROP(c); SNK_GC();
-    snakehead::str d = "a\\\\ub \\x41 \\N{x}";  SNK_KEEP(d);
-    snakehead::print(d, snakehead::len(d));  SNK_KEEP(d); SNK_DROP(d); SNK_CHECK_GC(13);
-    snakehead::str e = "\\u1234\n\\x";  SNK_KEEP(e);
-    snakehead::print(e, snakehead::len(e));  SNK_KEEP(e); SNK_DROP(e); SNK_CHECK_GC(16);
-    snakehead::str f = snakehead::format("\\u", a, "\\x", snakehead::len(b), "\\N");
-            SNK_KEEP(f, a); SNK_DROP(b); SNK_GC();
-    snakehead::print(f, snakehead::len(f));  SNK_KEEP(f); SNK_DROP(f); SNK_CHECK_GC(18);
-    snakehead::str g = snakehead::format("\\", a);  SNK_KEEP(g, a); SNK_DROP(a); SNK_GC();
-    snakehead::print(g, snakehead::len(g));  SNK_KEEP(g); SNK_DROP(g); SNK_CHECK_GC(20);
-    snakehead::bytes h = snakehead::bytes_literal<"\\\\u\\x41">();  SNK_KEEP(h); SNK_GC();
-    snakehead::print(h, snakehead::len(h));  SNK_KEEP(h); SNK_DROP(h); SNK_GC();
-    snakehead::str i = "\\é\\\\u";  SNK_KEEP(i);
-    snakehead::print(i, snakehead::len(i), snakehead::repr(i));
-            SNK_KEEP(i); SNK_DROP(i); SNK_CHECK_GC(24);
+    str a = "a\\ub";
+            SNK_ROOTS(a, (str) b, (bytes) c, (str) d, (str) e, (str) f, (str) g, (bytes) h,
+                    (str) i);
+    py::print(a, py::len(a));  SNK_KEEP(a); SNK_CHECK_GC(7);
+    str b = "\\x41 \\N{BULLET} \\U0001F600 \\u00e9";  SNK_KEEP(b);
+    py::print(b, py::len(b));  SNK_KEEP(b); SNK_CHECK_GC(9);
+    bytes c = py::bytes_literal<"a\\ub \\x41 \\N{x}">();  SNK_KEEP(c); SNK_GC();
+    py::print(c, py::len(c));  SNK_KEEP(c); SNK_DROP(c); SNK_GC();
+    str d = "a\\\\ub \\x41 \\N{x}";  SNK_KEEP(d);
+    py::print(d, py::len(d));  SNK_KEEP(d); SNK_DROP(d); SNK_CHECK_GC(13);
+    str e = "\\u1234\n\\x";  SNK_KEEP(e);
+    py::print(e, py::len(e));  SNK_KEEP(e); SNK_DROP(e); SNK_CHECK_GC(16);
+    str f = py::format("\\u", a, "\\x", py::len(b), "\\N");  SNK_KEEP(f, a); SNK_DROP(b); SNK_GC();
+    py::print(f, py::len(f));  SNK_KEEP(f); SNK_DROP(f); SNK_CHECK_GC(18);
+    str g = py::format("\\", a);  SNK_KEEP(g, a); SNK_DROP(a); SNK_GC();
+    py::print(g, py::len(g));  SNK_KEEP(g); SNK_DROP(g); SNK_CHECK_GC(20);
+    bytes h = py::bytes_literal<"\\\\u\\x41">();  SNK_KEEP(h); SNK_GC();
+    py::print(h, py::len(h));  SNK_KEEP(h); SNK_DROP(h); SNK_GC();
+    str i = "\\é\\\\u";  SNK_KEEP(i);
+    py::print(i, py::len(i), py::repr(i));  SNK_KEEP(i); SNK_DROP(i); SNK_CHECK_GC(24);
 }
 
 // escaped_backslash.py's top, which the initialisation runs.
@@ -53,21 +54,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::escaped_backslash::main();  SNK_CHECK_GC(27);
+    escaped_backslash::main();  SNK_CHECK_GC(27);
 }
 
 // The module's initialisation (escaped_backslash.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -76,7 +77,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::escaped_backslash::snk_h_init();  SNK_CHECK(27);
+    escaped_backslash::snk_h_init();  SNK_CHECK(27);
 }
 
 }  // namespace snk::escaped_backslash

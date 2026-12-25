@@ -1,27 +1,27 @@
 snakehead-sourcemap 1
 file dynamic_when_run_mixed.cppm dynamic_when_run_mixed.py
 file dynamic_when_run_mixed.impl.cpp dynamic_when_run_mixed.py
-22 8 def p(a, b):
-27 9 return a**b
-f 23 30 8 p
-33 12 def ip(x, e):
-37 13 x **= e
-39 14 return x
-f 34 40 12 ip
-43 17 def code(f):
-50 18 try:
-51 19 f()
-l 51 52
-54 21 return e.code
-l 53 58
-59 18 try:
-f 44 62 17 code
-65 24 def a():
-70 25 raise SystemExit((1, 2))
-f 66 73 24 a
-76 28 def b():
-81 29 raise SystemExit([3])
-f 77 84 28 b
+26 8 def p(a, b):
+31 9 return a**b
+f 27 34 8 p
+37 12 def ip(x, e):
+41 13 x **= e
+43 14 return x
+f 38 44 12 ip
+47 17 def code(f):
+54 18 try:
+55 19 f()
+l 55 56
+58 21 return e.code
+l 57 61
+62 18 try:
+f 48 65 17 code
+68 24 def a():
+73 25 raise SystemExit((1, 2))
+f 69 75 24 a
+78 28 def b():
+83 29 raise SystemExit([3])
+f 79 84 28 b
 87 32 def c():
 92 33 sys.exit(4)
 f 88 93 32 c
@@ -29,11 +29,11 @@ f 88 93 32 c
 101 37 raise SystemExit
 f 97 102 36 d
 105 40 mix = [1, "a"]
-119 41 for m in mix:
-124 42 m = m * 2
-128 43 print(m)
-131 44 m = None
-134 45 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
-153 46 print(code(a), code(b), code(c), code(d))
-f 106 163 1 <module>
-167 40 mix = [1, "a"]
+114 41 for m in mix:
+119 42 m = m * 2
+121 43 print(m)
+124 44 m = None
+126 45 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
+142 46 print(code(a), code(b), code(c), code(d))
+f 106 151 1 <module>
+155 40 mix = [1, "a"]

@@ -14,9 +14,13 @@ export module std_json_files;
 
 import snakehead;
 
-export namespace snk::std_json_files {
+namespace snk::std_json_files {
 
-inline constexpr const char* snk_file_ = "std_json_files.py";
+namespace py = snakehead;
+
+}  // namespace snk::std_json_files
+
+export namespace snk::std_json_files {
 
 // L8: def main() -> None:
 void main();

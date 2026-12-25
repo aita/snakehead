@@ -12,35 +12,39 @@ export module slices_replaced;
 
 import snakehead;
 
+namespace snk::slices_replaced {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::slices_replaced
+
 export namespace snk::slices_replaced {
 
-inline constexpr const char* snk_file_ = "slices_replaced.py";
-
-inline snakehead::Int i{};
+inline Int i{};
 inline bool snk_h_set_i{};
-inline snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> xs = list<Int>::of_object(nullptr);
 inline bool snk_h_set_xs{};
-inline snakehead::list<snakehead::Int> vs = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> vs = list<Int>::of_object(nullptr);
 inline bool snk_h_set_vs{};
-inline snakehead::Int lo{};
+inline Int lo{};
 inline bool snk_h_set_lo{};
-inline snakehead::Int hi{};
+inline Int hi{};
 inline bool snk_h_set_hi{};
-inline snakehead::list<snakehead::Int> a = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> a = list<Int>::of_object(nullptr);
 
 // L6: def check(xs: list[int], lo: int, hi: int, vs: list[int]) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> check(snakehead::list<snakehead::Int> xs,
-        snakehead::Int lo, snakehead::Int hi, snakehead::list<snakehead::Int> vs);
+SNK_SMALL list<Int> check(list<Int> xs, Int lo, Int hi, list<Int> vs);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, i);
-    snakehead::trace(snk_h_tracer, xs);
-    snakehead::trace(snk_h_tracer, vs);
-    snakehead::trace(snk_h_tracer, lo);
-    snakehead::trace(snk_h_tracer, hi);
-    snakehead::trace(snk_h_tracer, a);
+    py::trace(tracer, i);
+    py::trace(tracer, xs);
+    py::trace(tracer, vs);
+    py::trace(tracer, lo);
+    py::trace(tracer, hi);
+    py::trace(tracer, a);
 }
 
 // slices_replaced.py's top, which the initialisation runs.

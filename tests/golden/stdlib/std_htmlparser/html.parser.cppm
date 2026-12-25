@@ -27,7 +27,10 @@ import re;
 
 namespace snk::html::parser {
 
-snakehead::str _unescape_attrvalue(snakehead::str s);
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::list, py::str, py::tuple_of;
+
+str _unescape_attrvalue(str s);
 
 }  // namespace snk::html::parser
 
@@ -53,36 +56,36 @@ export namespace snk::html::parser {
 // self.handle_entityref() or self.handle_charref() with the string
 // containing respectively the named or numeric reference as the
 // argument.
-struct HTMLParser : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct HTMLParser : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool convert_charrefs{};
     bool scripting{};
-    snakehead::str rawdata{};
-    snakehead::str lasttag{};
-    snakehead::member<::snk::re::Pattern<snakehead::str>> interesting{};
-    std::variant<snakehead::str, std::monostate> cdata_elem{};
+    str rawdata{};
+    str lasttag{};
+    py::member<::snk::re::Pattern<str>> interesting{};
+    Optional<str> cdata_elem{};
     bool _support_cdata{};
     bool _escapable{};
-    std::variant<snakehead::str, std::monostate> _starttag_text{};
-    snakehead::Int lineno{};
-    snakehead::Int offset{};
+    Optional<str> _starttag_text{};
+    Int lineno{};
+    Int offset{};
 
     void init_(bool convert_charrefs = true, bool scripting = false);
 
     SNK_SMALL void reset();
 
-    SNK_SMALL std::pair<snakehead::Int, snakehead::Int> getpos();
+    SNK_SMALL std::pair<Int, Int> getpos();
 
-    snakehead::Int updatepos(snakehead::Int i, snakehead::Int j);
+    Int updatepos(Int i, Int j);
 
-    SNK_SMALL void feed(snakehead::str data);
+    SNK_SMALL void feed(str data);
 
     SNK_SMALL void close();
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> get_starttag_text();
+    SNK_SMALL Optional<str> get_starttag_text();
 
-    void set_cdata_mode(snakehead::str elem, bool escapable = false);
+    void set_cdata_mode(str elem, bool escapable = false);
 
     SNK_SMALL void clear_cdata_mode();
 
@@ -90,105 +93,101 @@ struct HTMLParser : snakehead::Object {
 
     void goahead(bool end);
 
-    snakehead::Int parse_html_declaration(snakehead::Int i);
+    Int parse_html_declaration(Int i);
 
-    snakehead::Int parse_comment(snakehead::Int i, bool report = true);
+    Int parse_comment(Int i, bool report = true);
 
-    snakehead::Int parse_bogus_comment(snakehead::Int i, bool report = true);
+    Int parse_bogus_comment(Int i, bool report = true);
 
-    snakehead::Int parse_pi(snakehead::Int i);
+    Int parse_pi(Int i);
 
-    snakehead::Int parse_starttag(snakehead::Int i);
+    Int parse_starttag(Int i);
 
-    SNK_SMALL snakehead::Int check_for_whole_start_tag(snakehead::Int i);
+    SNK_SMALL Int check_for_whole_start_tag(Int i);
 
-    snakehead::Int parse_endtag(snakehead::Int i);
+    Int parse_endtag(Int i);
 
-    virtual void handle_startendtag(snakehead::str tag,
-            snakehead::list<std::pair<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>> attrs);
+    virtual void handle_startendtag(str tag, list<std::pair<str, Optional<str>>> attrs);
 
-    virtual void handle_starttag(snakehead::str tag,
-            snakehead::list<std::pair<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>> attrs);
+    virtual void handle_starttag(str tag, list<std::pair<str, Optional<str>>> attrs);
 
-    virtual void handle_endtag(snakehead::str tag);
+    virtual void handle_endtag(str tag);
 
-    virtual void handle_charref(snakehead::str name);
+    virtual void handle_charref(str name);
 
-    virtual void handle_entityref(snakehead::str name);
+    virtual void handle_entityref(str name);
 
-    virtual void handle_data(snakehead::str data);
+    virtual void handle_data(str data);
 
-    virtual void handle_comment(snakehead::str data);
+    virtual void handle_comment(str data);
 
-    virtual void handle_decl(snakehead::str decl);
+    virtual void handle_decl(str decl);
 
-    virtual void handle_pi(snakehead::str data);
+    virtual void handle_pi(str data);
 
-    virtual void unknown_decl(snakehead::str data);
+    virtual void unknown_decl(str data);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline ::snk::re::Pattern<snakehead::str>* interesting_normal{};
-inline ::snk::re::Pattern<snakehead::str>* incomplete{};
-inline ::snk::re::Pattern<snakehead::str>* entityref{};
-inline ::snk::re::Pattern<snakehead::str>* charref{};
-inline ::snk::re::Pattern<snakehead::str>* incomplete_charref{};
-inline ::snk::re::Pattern<snakehead::str>* attr_charref{};
-inline ::snk::re::Pattern<snakehead::str>* starttagopen{};
-inline ::snk::re::Pattern<snakehead::str>* endtagopen{};
-inline ::snk::re::Pattern<snakehead::str>* piclose{};
-inline ::snk::re::Pattern<snakehead::str>* commentclose{};
-inline ::snk::re::Pattern<snakehead::str>* commentabruptclose{};
-inline ::snk::re::Pattern<snakehead::str>* tagfind_tolerant{};
-inline ::snk::re::Pattern<snakehead::str>* attrfind_tolerant{};
-inline ::snk::re::Pattern<snakehead::str>* locatetagend{};
-inline ::snk::re::Pattern<snakehead::str>* locatestarttagend_tolerant{};
-inline ::snk::re::Pattern<snakehead::str>* endendtag{};
-inline ::snk::re::Pattern<snakehead::str>* endtagfind{};
-inline snakehead::tuple_of<snakehead::str> snk_h_class_HTMLParserZd_CDATA_CONTENT_ELEMENTS =
-        snakehead::tuple_of<snakehead::str>(snakehead::list<snakehead::str>::of_object(nullptr));
-inline snakehead::tuple_of<snakehead::str> snk_h_class_HTMLParserZd_RCDATA_CONTENT_ELEMENTS =
-        snakehead::tuple_of<snakehead::str>(snakehead::list<snakehead::str>::of_object(nullptr));
+inline ::snk::re::Pattern<str>* interesting_normal{};
+inline ::snk::re::Pattern<str>* incomplete{};
+inline ::snk::re::Pattern<str>* entityref{};
+inline ::snk::re::Pattern<str>* charref{};
+inline ::snk::re::Pattern<str>* incomplete_charref{};
+inline ::snk::re::Pattern<str>* attr_charref{};
+inline ::snk::re::Pattern<str>* starttagopen{};
+inline ::snk::re::Pattern<str>* endtagopen{};
+inline ::snk::re::Pattern<str>* piclose{};
+inline ::snk::re::Pattern<str>* commentclose{};
+inline ::snk::re::Pattern<str>* commentabruptclose{};
+inline ::snk::re::Pattern<str>* tagfind_tolerant{};
+inline ::snk::re::Pattern<str>* attrfind_tolerant{};
+inline ::snk::re::Pattern<str>* locatetagend{};
+inline ::snk::re::Pattern<str>* locatestarttagend_tolerant{};
+inline ::snk::re::Pattern<str>* endendtag{};
+inline ::snk::re::Pattern<str>* endtagfind{};
+inline tuple_of<str> snk_h_class_HTMLParserZd_CDATA_CONTENT_ELEMENTS =
+        tuple_of<str>(list<str>::of_object(nullptr));
+inline tuple_of<str> snk_h_class_HTMLParserZd_RCDATA_CONTENT_ELEMENTS =
+        tuple_of<str>(list<str>::of_object(nullptr));
 
 }  // namespace snk::html::parser
 
 namespace snk::html::parser {
 
 // L103: def _replace_attr_charref(match: re.Match[str]) -> str:
-snakehead::str _replace_attr_charref(::snk::re::Match<snakehead::str>* match);
+str _replace_attr_charref(::snk::re::Match<str>* match);
 
 // L115: def _unescape_attrvalue(s: str) -> str:
-SNK_SMALL snakehead::str _unescape_attrvalue(snakehead::str s);
+SNK_SMALL str _unescape_attrvalue(str s);
 
 }  // namespace snk::html::parser
 
 export namespace snk::html::parser {
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, interesting_normal);
-    snakehead::trace(snk_h_tracer, incomplete);
-    snakehead::trace(snk_h_tracer, entityref);
-    snakehead::trace(snk_h_tracer, charref);
-    snakehead::trace(snk_h_tracer, incomplete_charref);
-    snakehead::trace(snk_h_tracer, attr_charref);
-    snakehead::trace(snk_h_tracer, starttagopen);
-    snakehead::trace(snk_h_tracer, endtagopen);
-    snakehead::trace(snk_h_tracer, piclose);
-    snakehead::trace(snk_h_tracer, commentclose);
-    snakehead::trace(snk_h_tracer, commentabruptclose);
-    snakehead::trace(snk_h_tracer, tagfind_tolerant);
-    snakehead::trace(snk_h_tracer, attrfind_tolerant);
-    snakehead::trace(snk_h_tracer, locatetagend);
-    snakehead::trace(snk_h_tracer, locatestarttagend_tolerant);
-    snakehead::trace(snk_h_tracer, endendtag);
-    snakehead::trace(snk_h_tracer, endtagfind);
-    snakehead::trace(snk_h_tracer, snk_h_class_HTMLParserZd_CDATA_CONTENT_ELEMENTS);
-    snakehead::trace(snk_h_tracer, snk_h_class_HTMLParserZd_RCDATA_CONTENT_ELEMENTS);
+    py::trace(tracer, interesting_normal);
+    py::trace(tracer, incomplete);
+    py::trace(tracer, entityref);
+    py::trace(tracer, charref);
+    py::trace(tracer, incomplete_charref);
+    py::trace(tracer, attr_charref);
+    py::trace(tracer, starttagopen);
+    py::trace(tracer, endtagopen);
+    py::trace(tracer, piclose);
+    py::trace(tracer, commentclose);
+    py::trace(tracer, commentabruptclose);
+    py::trace(tracer, tagfind_tolerant);
+    py::trace(tracer, attrfind_tolerant);
+    py::trace(tracer, locatetagend);
+    py::trace(tracer, locatestarttagend_tolerant);
+    py::trace(tracer, endendtag);
+    py::trace(tracer, endtagfind);
+    py::trace(tracer, snk_h_class_HTMLParserZd_CDATA_CONTENT_ELEMENTS);
+    py::trace(tracer, snk_h_class_HTMLParserZd_RCDATA_CONTENT_ELEMENTS);
 }
 
 // ../../stdlib/html/parser.py's top, which the initialisation runs.

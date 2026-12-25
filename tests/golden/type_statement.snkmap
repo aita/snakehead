@@ -1,16 +1,16 @@
 snakehead-sourcemap 1
 file type_statement.cppm type_statement.py
-24 18 class Circle:
-40 23 class Rect:
-56 54 class Held:
-97 73 print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(), first(c))
+29 18 class Circle:
+45 23 class Rect:
+61 54 class Held:
+100 73 print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(), first(c))
 file type_statement.impl.cpp type_statement.py
-g 27
-g 40
-46 55 def __init__(self, t: Table) -> None:
-49 56 self.t = t
-52 57 self.last: Maybe = None
-57 59 def put(self, k: str, v: Pair) -> Shapes:
+g 31
+g 44
+50 55 def __init__(self, t: Table) -> None:
+52 56 self.t = t
+53 57 self.last: Maybe = None
+58 59 def put(self, k: str, v: Pair) -> Shapes:
 62 60 self.t[k] = v
 63 61 out: Shapes = []
 64 62 return out
@@ -22,24 +22,24 @@ f 59 65 59 put
 76 33 return w * h
 81 38 def total(xs: Shapes) -> float:
 86 39 return sum([area(x) for x in xs], 0.0)
-f 82 106 38 total
-109 42 def speed(m: Mode) -> int:
-111 43 return 2 if m == "fast" else 1
-115 46 def twice(f: Step, x: int) -> int:
-119 47 return f(f(x))
-f 116 120 46 twice
-123 50 def first(m: Maybe = None) -> str:
-127 51 return "none" if m is None else f"{area(m)}"
-f 124 130 50 first
-133 65 def size(n: Number) -> str:
-135 66 return "int" if isinstance(n, int) else "float"
-138 73 print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(), first(c))
-144 69 type = 3
-149 70 type += 1
-154 71 print(type)
-155 72 c: Same = Circle(1.0)
-159 73 print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(), first(c))
-175 74 h = Held({"a": (1, "x")})
-180 75 print(h.put("b", (2, "y")), h.t, size(1), size(1.5))
-f 145 188 1 <module>
-192 69 type = 3
+f 82 102 38 total
+105 42 def speed(m: Mode) -> int:
+107 43 return 2 if m == "fast" else 1
+111 46 def twice(f: Step, x: int) -> int:
+115 47 return f(f(x))
+f 112 116 46 twice
+119 50 def first(m: Maybe = None) -> str:
+123 51 return "none" if m is None else f"{area(m)}"
+f 120 125 50 first
+128 65 def size(n: Number) -> str:
+130 66 return "int" if isinstance(n, int) else "float"
+133 73 print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(), first(c))
+139 69 type = 3
+144 70 type += 1
+148 71 print(type)
+149 72 c: Same = Circle(1.0)
+153 73 print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(), first(c))
+168 74 h = Held({"a": (1, "x")})
+172 75 print(h.put("b", (2, "y")), h.t, size(1), size(1.5))
+f 140 179 1 <module>
+183 69 type = 3

@@ -16,205 +16,201 @@ export module decorators_methods;
 import snakehead;
 import abc;
 
+namespace snk::decorators_methods {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::fn, py::str, py::tuple_of;
+
+}  // namespace snk::decorators_methods
+
 export namespace snk::decorators_methods {
 
-inline constexpr const char* snk_file_ = "decorators_methods.py";
-
 // L44: class C:
-struct C : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int k{};
+struct C : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int k{};
 
-    SNK_SMALL void init_(snakehead::Int k);
+    SNK_SMALL void init_(Int k);
 
-    SNK_SMALL snakehead::Int _decorated_decorators_methods_1_C_add(snakehead::Int x,
-            snakehead::Int y = 2, snakehead::Int z = 3);
+    SNK_SMALL Int _decorated_decorators_methods_1_C_add(Int x, Int y = 2, Int z = 3);
 
-    virtual snakehead::Int add(snakehead::Int x, snakehead::Int y = 2, snakehead::Int z = 3);
+    virtual Int add(Int x, Int y = 2, Int z = 3);
 
-    SNK_SMALL snakehead::Int _decorated_decorators_methods_1_C_m(snakehead::Int x);
+    SNK_SMALL Int _decorated_decorators_methods_1_C_m(Int x);
 
-    snakehead::Int m(snakehead::Int x);
+    Int m(Int x);
 
-    SNK_SMALL snakehead::Int _decorated_decorators_methods_1_C_both(snakehead::Int x);
+    SNK_SMALL Int _decorated_decorators_methods_1_C_both(Int x);
 
-    snakehead::Int snk_u_Zudecorated_decorators_methods_1_C_bothZd_2(snakehead::Int x);
+    Int snk_u_Zudecorated_decorators_methods_1_C_bothZd_2(Int x);
 
-    SNK_SMALL snakehead::Int both(snakehead::Int x);
+    SNK_SMALL Int both(Int x);
 
-    SNK_SMALL snakehead::str _decorated_decorators_methods_1_C_name();
+    SNK_SMALL str _decorated_decorators_methods_1_C_name();
 
-    SNK_SMALL snakehead::str name();
+    SNK_SMALL str name();
 
-    SNK_SMALL snakehead::Int _decorated_decorators_methods_1_C_more(snakehead::Int x,
-            snakehead::Int y, snakehead::tuple_of<snakehead::Int> rest);
+    SNK_SMALL Int _decorated_decorators_methods_1_C_more(Int x, Int y, tuple_of<Int> rest);
 
-    snakehead::Int more(snakehead::Int x);
+    Int more(Int x);
 
-    SNK_SMALL snakehead::str _decorated_decorators_methods_1_C_plain();
+    SNK_SMALL str _decorated_decorators_methods_1_C_plain();
 
-    SNK_SMALL snakehead::str plain();
+    SNK_SMALL str plain();
 
-    snakehead::Int _decorated_decorators_methods_1_C_fact(snakehead::Int n);
+    Int _decorated_decorators_methods_1_C_fact(Int n);
 
-    virtual snakehead::Int fact(snakehead::Int n);
+    virtual Int fact(Int n);
 
     SNK_SMALL void _decorated_decorators_methods_1_C_say();
 
     SNK_SMALL void say();
 
-    SNK_SMALL snakehead::str snk_u_Zudecorated_decorators_methods_1_C_ZuZustr_Zu();
+    SNK_SMALL str snk_u_Zudecorated_decorators_methods_1_C_ZuZustr_Zu();
 
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L88: class D(C):
 struct D : C {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L89: @log def add(self, x: int, y: int = 2, *, z: int = 3) -> int:
-    SNK_SMALL snakehead::Int _decorated_decorators_methods_1_D_add(snakehead::Int x,
-            snakehead::Int y = 2, snakehead::Int z = 3);
+    SNK_SMALL Int _decorated_decorators_methods_1_D_add(Int x, Int y = 2, Int z = 3);
 
     // L89: log def add(self, x: int, y: int = 2, *, z: int = 3) -> int:
-    SNK_SMALL snakehead::Int add(snakehead::Int x, snakehead::Int y = 2,
-            snakehead::Int z = 3) override;
+    SNK_SMALL Int add(Int x, Int y = 2, Int z = 3) override;
 
     // L93: def fact(self, n: int) -> int:
-    snakehead::Int fact(snakehead::Int n) override;
+    Int fact(Int n) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L97: class A(ABC):
 struct A : ::snk::abc::ABC {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L98: @abstractmethod @log def go(self) -> int:
-    SNK_SMALL snakehead::Int _decorated_decorators_methods_1_A_go();
+    SNK_SMALL Int _decorated_decorators_methods_1_A_go();
 
     // L99: log def go(self) -> int:
-    virtual snakehead::Int go();
+    virtual Int go();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L104: class B(A):
 struct B : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L105: @log def go(self) -> int:
-    SNK_SMALL snakehead::Int _decorated_decorators_methods_1_B_go();
+    SNK_SMALL Int _decorated_decorators_methods_1_B_go();
 
     // L105: log def go(self) -> int:
-    SNK_SMALL snakehead::Int go() override;
+    SNK_SMALL Int go() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int snk_u_Zudecorated_CZd_mZd_n{};
-inline snakehead::Int snk_u_Zudecorated_CZd_bothZd_n{};
-inline std::variant<snakehead::str, std::monostate> snk_u_Zudecorated_CZd_nameZd_n =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
-inline snakehead::Int snk_u_Zudecorated_CZd_moreZd_n{};
-inline std::variant<snakehead::str, std::monostate> snk_u_Zudecorated_CZd_plainZd_n =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline Int snk_u_Zudecorated_CZd_mZd_n{};
+inline Int snk_u_Zudecorated_CZd_bothZd_n{};
+inline Optional<str> snk_u_Zudecorated_CZd_nameZd_n = Optional<str>{std::monostate{}};
+inline Int snk_u_Zudecorated_CZd_moreZd_n{};
+inline Optional<str> snk_u_Zudecorated_CZd_plainZd_n = Optional<str>{std::monostate{}};
 
 // L21: def inner(c: "C", x: int) -> int:
 struct inner_closure_5 {
-    snakehead::Int n;
-    snakehead::fn<snakehead::Int(C*, snakehead::Int)> f;
-    snakehead::Int operator()(C* c, snakehead::Int x);
+    Int n;
+    fn<Int(C*, Int)> f;
+    Int operator()(C* c, Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: def deco(f: Callable[["C", int], int]) -> Callable[["C", int], int]:
 struct deco_closure_6 {
-    snakehead::Int n;
-    snakehead::fn<snakehead::Int(C*, snakehead::Int)> operator()(
-            snakehead::fn<snakehead::Int(C*, snakehead::Int)> f);
+    Int n;
+    fn<Int(C*, Int)> operator()(fn<Int(C*, Int)> f);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L19: def times(n: int) -> Callable[[Callable[["C", int], int]], Callable[["C", int], int]]:
-snakehead::fn<snakehead::fn<snakehead::Int(C*, snakehead::Int)>(
-        snakehead::fn<snakehead::Int(C*, snakehead::Int)>)> times(snakehead::Int n);
+fn<fn<Int(C*, Int)>(fn<Int(C*, Int)>)> times(Int n);
 
 // L34: def inner(self: "C") -> str:
 struct inner_closure_7 {
-    std::variant<snakehead::str, std::monostate> n;
-    snakehead::fn<snakehead::str(C*)> f;
-    snakehead::str operator()(C* self);
+    Optional<str> n;
+    fn<str(C*)> f;
+    str operator()(C* self);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: def deco(f: Callable[["C"], str]) -> Callable[["C"], str]:
 struct deco_closure_8 {
-    std::variant<snakehead::str, std::monostate> n;
-    snakehead::fn<snakehead::str(C*)> operator()(snakehead::fn<snakehead::str(C*)> f);
+    Optional<str> n;
+    fn<str(C*)> operator()(fn<str(C*)> f);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L32: def note(n: str | None) -> Callable[[Callable[["C"], str]], Callable[["C"], str]]:
-snakehead::fn<snakehead::fn<snakehead::str(C*)>(snakehead::fn<snakehead::str(C*)>)> note(
-        std::variant<snakehead::str, std::monostate> n);
+fn<fn<str(C*)>(fn<str(C*)>)> note(Optional<str> n);
 
 // L110: def main() -> None:
 void main();
 
 // L52: times(3) def m(self, x: int) -> int:
 struct lambda_closure_0 {
-    snakehead::Int operator()(C* a0, snakehead::Int a1);
+    Int operator()(C* a0, Int a1);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L58: times(2) def both(self, x: int) -> int:
 struct lambda_closure_1 {
-    snakehead::Int operator()(C* a0, snakehead::Int a1);
+    Int operator()(C* a0, Int a1);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L63: note("ab") def name(self) -> str:
 struct lambda_closure_2 {
-    snakehead::str operator()(C* a0);
+    str operator()(C* a0);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L67: times(1) def more(self, x: int, y: int = 7, *rest: int) -> int:
 struct lambda_closure_3 {
-    snakehead::Int operator()(C* a0, snakehead::Int a1);
+    Int operator()(C* a0, Int a1);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L71: note(None) def plain(self) -> str:
 struct lambda_closure_4 {
-    snakehead::str operator()(C* a0);
+    str operator()(C* a0);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_CZd_mZd_n);
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_CZd_bothZd_n);
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_CZd_nameZd_n);
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_CZd_moreZd_n);
-    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_CZd_plainZd_n);
+    py::trace(tracer, snk_u_Zudecorated_CZd_mZd_n);
+    py::trace(tracer, snk_u_Zudecorated_CZd_bothZd_n);
+    py::trace(tracer, snk_u_Zudecorated_CZd_nameZd_n);
+    py::trace(tracer, snk_u_Zudecorated_CZd_moreZd_n);
+    py::trace(tracer, snk_u_Zudecorated_CZd_plainZd_n);
 }
 
 // decorators_methods.py's top, which the initialisation runs.

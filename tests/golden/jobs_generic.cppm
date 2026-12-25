@@ -15,30 +15,37 @@ export module jobs_generic;
 
 import snakehead;
 
+namespace snk::jobs_generic {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::jobs_generic
+
 export namespace snk::jobs_generic {
 
 inline constexpr const char* snk_file_ = "jobs_generic.py";
 
 // L8: class Holder[T]:
 template <class T>
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Future<T>* f{};
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::Future<T>* f{};
 
     // L9: def __init__(self, f: F[T]) -> None:
-    void init_(snakehead::Future<T>* f);
+    void init_(py::Future<T>* f);
 
     // L12: def get(self) -> T:
     T get();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L9: def __init__(self, f: F[T]) -> None:
-template <class T> void Holder<T>::init_(snakehead::Future<T>* f)
+template <class T> void Holder<T>::init_(py::Future<T>* f)
 {
-    this->f = snakehead::stored<snakehead::Future<T>*>(this, f);
+    this->f = py::stored<py::Future<T>*>(this, f);
 }
 
 // L12: def get(self) -> T:
@@ -47,38 +54,37 @@ template <class T> T Holder<T>::get()
     SNK_DEF("get", 12, T);  SNK_ROOTS(this, (T) tmp_1);
 
     // L13: return self.f.result()
-    T tmp_1 = f->result();  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+    T tmp_1 = this->f->result();  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
     return tmp_1;
 }
 
-template <class T> void Holder<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Holder<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->f);
+    py::trace(t, this->f);
 }
 
-template <class T> const snakehead::GcType Holder<T>::gc_type{sizeof(Holder<T>),
-        &snakehead::trace_object<Holder<T>>, nullptr, false, 0, &Holder<T>::descriptor};
-template <class T> const snakehead::Descriptor Holder<T>::descriptor{"Holder", nullptr,
-        &Holder<T>::gc_type, "__main__", snakehead::type_id("__main__", "Holder"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Holder<T>>};
+template <class T> const py::GcType Holder<T>::gc_type{sizeof(Holder<T>),
+        &py::trace_object<Holder<T>>, nullptr, false, 0, &Holder<T>::descriptor};
+template <class T> const py::Descriptor Holder<T>::descriptor{"Holder", nullptr,
+        &Holder<T>::gc_type, "__main__", py::type_id("__main__", "Holder"), py::Kind::Class, 0,
+        py::object_offset_of<Holder<T>>};
 
 // L16: def gather[T](fs: list[F[T]]) -> list[T]:
-template <class T> snakehead::list<T> gather(snakehead::list<snakehead::Future<T>*> fs)
+template <class T> list<T> gather(list<py::Future<T>*> fs)
 {
-    SNK_DEF("gather", 16, snakehead::list<T>);
+    SNK_DEF("gather", 16, list<T>);
 
-    snakehead::list<T> snk_h_comp_17_11;
-            SNK_ROOTS(fs, snk_h_comp_17_11, (snakehead::Future<T>*) snk_h_v_f_17_11);
-    for (snakehead::Future<T>* snk_h_v_f_17_11 : fs) {  SNK_KEEP(snk_h_v_f_17_11); SNK_GC_POLL(17);
+    list<T> comp;  SNK_ROOTS(fs, comp, (py::Future<T>*) f);
+    for (py::Future<T>* f : fs) {  SNK_KEEP(f); SNK_GC_POLL(17);
         // L17: [f.result() for f in fs]
-        T tmp_1 = snk_h_v_f_17_11->result();  SNK_CHECK(17);
-        snk_h_comp_17_11.append(tmp_1);
+        T tmp_1 = f->result();  SNK_CHECK(17);
+        comp.append(tmp_1);
     }
-    return snk_h_comp_17_11;
+    return comp;
 }
 
 // L20: def one[T](f: F[T]) -> T:
-template <class T> T one(snakehead::Future<T>* f)
+template <class T> T one(py::Future<T>* f)
 {
     SNK_DEF("one", 20, T);  SNK_ROOTS(f, (T) tmp_1);
 
@@ -88,10 +94,10 @@ template <class T> T one(snakehead::Future<T>* f)
 }
 
 // L24: def sq(n: int) -> int:
-SNK_SMALL snakehead::Int sq(snakehead::Int n);
+SNK_SMALL Int sq(Int n);
 
 // L28: def label(n: int) -> str:
-SNK_SMALL snakehead::str label(snakehead::Int n);
+SNK_SMALL str label(Int n);
 
 // L32: def main() -> None:
 void main();

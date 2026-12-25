@@ -17,4 +17,4 @@ def work(start: Event, first: int, out: list[str]) -> None: may raise ValueError
 def main() -> None: may raise KeyError, RecursionError, ValueError, IndexError, KeyboardInterrupt, RuntimeError, OverflowError, AssertionError, TypeError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise KeyError, RecursionError, ValueError, IndexError, KeyboardInterrupt, RuntimeError, OverflowError, AssertionError, TypeError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise KeyError, RecursionError, ValueError, IndexError, KeyboardInterrupt, RuntimeError, OverflowError, AssertionError, TypeError, UnicodeEncodeError; may allocate
-cpp-interface 4baa67770554e7d10951215c45cf00a4
+cpp-interface d59c92d9b0cb5dccb412cf0367afff6f

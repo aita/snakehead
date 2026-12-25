@@ -15,38 +15,43 @@ export module list_display_compare;
 
 import snakehead;
 
+namespace snk::list_display_compare {
+
+namespace py = snakehead;
+using py::Object, py::list;
+
+}  // namespace snk::list_display_compare
+
 export namespace snk::list_display_compare {
 
-inline constexpr const char* snk_file_ = "list_display_compare.py";
-
 // L3: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L7: class B(A):
 struct B : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline B* b{};
 
 // L11: def f(xs: list[A], b: B) -> bool:
-SNK_SMALL bool f(snakehead::list<A*> xs, B* b);
+SNK_SMALL bool f(list<A*> xs, B* b);
 
 // L15: def g(xs: list[A], b: B) -> bool:
-SNK_SMALL bool g(snakehead::list<A*> xs, B* b);
+SNK_SMALL bool g(list<A*> xs, B* b);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, b);
+    py::trace(tracer, b);
 }
 
 // list_display_compare.py's top, which the initialisation runs.

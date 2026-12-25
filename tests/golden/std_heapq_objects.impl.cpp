@@ -21,27 +21,31 @@ import heapq;
 
 namespace snk::std_heapq_objects {
 
+using py::Optional, py::ValueError, py::fn;
+
+constexpr const char* snk_file_ = "std_heapq_objects.py";
+
 // (object.__str__: its __repr__)
-snakehead::str Job::str_()
+str Job::str_()
 {
     return repr_();
 }
 
 // L11: def __init__(self, at: int, name: str) -> None:
-SNK_SMALL void Job::init_(snakehead::Int at, snakehead::str name)
+SNK_SMALL void Job::init_(Int at, str name)
 {
-    this->at = snakehead::stored<snakehead::Int>(this, at);
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->at = py::stored<Int>(this, at);
+    this->name = py::stored<str>(this, name);
 }
 
 // L15: def __repr__(self) -> str:
-SNK_SMALL snakehead::str Job::repr_()
+SNK_SMALL str Job::repr_()
 {
-    SNK_DEF("__repr__", 15, snakehead::str);
+    SNK_DEF("__repr__", 15, str);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, (snakehead::str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
     // L16: return f"{self.name}@{self.at}"
-    snakehead::str value_1 = snakehead::format(name, "@", at);  SNK_KEEP(value_1); SNK_CHECK_GC(16);
+    str value_1 = py::format(this->name, "@", this->at);  SNK_KEEP(value_1); SNK_CHECK_GC(16);
     return value_1;
 }
 
@@ -50,95 +54,94 @@ bool Job::snk_u_ZuZult_Zu(Job* other)
 {
     SNK_DEF("__lt__", 18, bool);
 
-    if (at < 0) {
+    if (this->at < 0) {
         // L20: raise ValueError("no time")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("no time"))), 20);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("no time"))), 20);
     }
-    return at < other->at;
+    return this->at < other->at;
 }
 
 // (the __init__ @dataclass generates)
-void Task::init_(snakehead::Int priority, snakehead::str name)
+void Task::init_(Int priority, str name)
 {
-    this->priority = snakehead::stored<snakehead::Int>(this, priority);
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->priority = py::stored<Int>(this, priority);
+    this->name = py::stored<str>(this, name);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Task::repr_() const
+str Task::repr_() const
 {
-    return snakehead::format("Task(priority=", priority, ", name=", snakehead::repr(name), ")");
+    return py::format("Task(priority=", priority, ", name=", py::repr(name), ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Task::str_()
+str Task::str_()
 {
     return repr_();
 }
 
 // (the __eq__ @dataclass generates)
-bool Task::eq_(const Task* snk_h_other) const
+bool Task::eq_(const Task* other) const
 {
-    return this == snk_h_other || priority == snk_h_other->priority && name == snk_h_other->name;
+    return this == other || priority == other->priority && name == other->name;
 }
 
 // (the __lt__ @dataclass(order=True) generates)
-bool Task::lt_(const Task* snk_h_other) const
+bool Task::lt_(const Task* other) const
 {
-    if (this == snk_h_other) {
+    if (this == other) {
         return false;
     }
-    if (priority != snk_h_other->priority) {
-        return priority < snk_h_other->priority;
+    if (priority != other->priority) {
+        return priority < other->priority;
     }
-    if (name != snk_h_other->name) {
-        return name < snk_h_other->name;
+    if (name != other->name) {
+        return name < other->name;
     }
     return false;
 }
 
 // (the __le__ @dataclass(order=True) generates)
-bool Task::le_(const Task* snk_h_other) const
+bool Task::le_(const Task* other) const
 {
-    if (this == snk_h_other) {
+    if (this == other) {
         return true;
     }
-    if (priority != snk_h_other->priority) {
-        return priority <= snk_h_other->priority;
+    if (priority != other->priority) {
+        return priority <= other->priority;
     }
-    if (name != snk_h_other->name) {
-        return name <= snk_h_other->name;
+    if (name != other->name) {
+        return name <= other->name;
     }
     return true;
 }
 
 // (the __gt__ @dataclass(order=True) generates)
-bool Task::gt_(const Task* snk_h_other) const
+bool Task::gt_(const Task* other) const
 {
-    if (this == snk_h_other) {
+    if (this == other) {
         return false;
     }
-    if (priority != snk_h_other->priority) {
-        return priority > snk_h_other->priority;
+    if (priority != other->priority) {
+        return priority > other->priority;
     }
-    if (name != snk_h_other->name) {
-        return name > snk_h_other->name;
+    if (name != other->name) {
+        return name > other->name;
     }
     return false;
 }
 
 // (the __ge__ @dataclass(order=True) generates)
-bool Task::ge_(const Task* snk_h_other) const
+bool Task::ge_(const Task* other) const
 {
-    if (this == snk_h_other) {
+    if (this == other) {
         return true;
     }
-    if (priority != snk_h_other->priority) {
-        return priority >= snk_h_other->priority;
+    if (priority != other->priority) {
+        return priority >= other->priority;
     }
-    if (name != snk_h_other->name) {
-        return name >= snk_h_other->name;
+    if (name != other->name) {
+        return name >= other->name;
     }
     return true;
 }
@@ -148,7 +151,7 @@ SNK_SMALL void Queue::init_()
 {
     SNK_DEF("__init__", 31, void);  SNK_ROOTS(this);
 
-    heap = snakehead::stored<snakehead::list<Job*>>(this, snakehead::list<Job*>());  SNK_GC();
+    this->heap = py::stored<list<Job*>>(this, list<Job*>());  SNK_GC();
 }
 
 // L34: def push(self, job: Job) -> None:
@@ -157,8 +160,8 @@ void Queue::push(Job* job)
     SNK_DEF("push", 34, void);
 
     // L35: heapq.heappush(self.heap, job)
-    snakehead::list<Job*> heap_1 = heap;
-    snakehead::fn<bool(Job*, Job*)> less = lambda_closure_14{};
+    list<Job*> heap_1 = this->heap;
+    fn<bool(Job*, Job*)> less = lambda_closure_14{};
     ::snk::heapq::_heappush_objects<Job*>(heap_1, job, less);  SNK_CHECK_GC(35);
 }
 
@@ -168,221 +171,208 @@ Job* Queue::pop()
     SNK_DEF("pop", 37, Job*);
 
     // L38: return heapq.heappop(self.heap)
-    snakehead::list<Job*> heap_1 = heap;
-    snakehead::fn<bool(Job*, Job*)> less = lambda_closure_15{};
-            SNK_ROOTS((Job*) _heappop_objects_1);
+    list<Job*> heap_1 = this->heap;
+    fn<bool(Job*, Job*)> less = lambda_closure_15{};  SNK_ROOTS((Job*) _heappop_objects_1);
     Job* _heappop_objects_1 = ::snk::heapq::_heappop_objects<Job*>(heap_1, less);
             SNK_KEEP(_heappop_objects_1); SNK_CHECK_GC(38);
     return _heappop_objects_1;
 }
 
 // L35: eapq.heappush(self.heap, job) def pop(self) -> Job:
-bool lambda_closure_14::operator()(Job* snk_h_left, Job* snk_h_right)
+bool lambda_closure_14::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 35, bool);
 
     // L35: eapq.heappush(self.heap, job)
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_CHECK(35);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(35);
     return _lt_1;
 }
 
 // L38: eapq.heappop(self.heap) q = Queue() for i in range(12):
-bool lambda_closure_15::operator()(Job* snk_h_left, Job* snk_h_right)
+bool lambda_closure_15::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 38, bool);
 
     // L38: eapq.heappop(self.heap)
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_CHECK(38);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(38);
     return _lt_1;
 }
 
-bool lambda_closure_0::operator()(Job* snk_h_left, Job* snk_h_right)
+bool lambda_closure_0::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 47, bool);
 
     // L47: eapq.heapify(jobs)
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_CHECK(47);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(47);
     return _lt_1;
 }
 
-bool lambda_closure_1::operator()(Job* snk_h_left, Job* snk_h_right)
+bool lambda_closure_1::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 50, bool);
 
     // L50: eapq.heapreplace(jobs, Job(4, "r")),
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_CHECK(50);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(50);
     return _lt_1;
 }
 
-bool lambda_closure_2::operator()(Job* snk_h_left, Job* snk_h_right)
+bool lambda_closure_2::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 51, bool);
 
     // L51: eapq.heappushpop(jobs, Job(0, "p")),
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_CHECK(51);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(51);
     return _lt_1;
 }
 
-bool lambda_closure_3::operator()(Job* snk_h_left, Job* snk_h_right)
+bool lambda_closure_3::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 52, bool);
 
     // L52: eapq.heappushpop(jobs, Job(-0, "z")),
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_CHECK(52);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(52);
     return _lt_1;
 }
 
-bool lambda_closure_4::operator()(Job* snk_h_left, Job* snk_h_right)
+bool lambda_closure_4::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 56, bool);
 
     // L56: eapq.heappush(jobs, Job(-1, "bad"))
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_CHECK(56);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(56);
     return _lt_1;
 }
 
-bool lambda_closure_5::operator()(Job* snk_h_left, Job* snk_h_right)
+bool lambda_closure_5::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 59, bool);
 
     // L59: orted([Job(n, "x") for n in [1, 3, 3, 5]])
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_CHECK(59);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(59);
     return _lt_1;
 }
 
-bool lambda_closure_6::operator()(Job* snk_h_left, Job* snk_h_right)
+bool lambda_closure_6::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 62, bool);
 
     // L62: isect(xs, j),
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_CHECK(62);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(62);
     return _lt_1;
 }
 
-bool lambda_closure_7::operator()(Job* snk_h_left, Job* snk_h_right)
+bool lambda_closure_7::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 63, bool);
 
     // L63: isect_left(xs, j),
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_CHECK(63);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(63);
     return _lt_1;
 }
 
-bool lambda_closure_8::operator()(Job* snk_h_left, Job* snk_h_right)
+bool lambda_closure_8::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 64, bool);
 
     // L64: isect_right(xs, j, 0, 2),
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_CHECK(64);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(64);
     return _lt_1;
 }
 
-bool lambda_closure_9::operator()(Job* snk_h_left, Job* snk_h_right)
+bool lambda_closure_9::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 65, bool);
 
     // L65: isect_left(xs, j, lo=2),
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_CHECK(65);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(65);
     return _lt_1;
 }
 
-bool lambda_closure_10::operator()(Job* snk_h_left, Job* snk_h_right)
+bool lambda_closure_10::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 67, bool);
 
     // L67: nsort(xs, j)
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_CHECK(67);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(67);
     return _lt_1;
 }
 
-bool lambda_closure_11::operator()(Job* snk_h_left, Job* snk_h_right)
+bool lambda_closure_11::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 68, bool);
 
     // L68: nsort_left(xs, Job(3, "first"))
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_CHECK(68);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(68);
     return _lt_1;
 }
 
-bool lambda_closure_12::operator()(Task* snk_h_left, Task* snk_h_right)
+bool lambda_closure_12::operator()(Task* left, Task* right)
 {
     SNK_DEF("<lambda>", 72, bool);
 
-    return snk_h_left->lt_(snk_h_right);
+    return left->lt_(right);
 }
 
-bool lambda_closure_13::operator()(Task* snk_h_left, Task* snk_h_right)
+bool lambda_closure_13::operator()(Task* left, Task* right)
 {
     SNK_DEF("<lambda>", 74, bool);
 
-    return snk_h_left->lt_(snk_h_right);
+    return left->lt_(right);
 }
 
 // std_heapq_objects.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Queue*) queue_1, (snakehead::Int) i_1, (snakehead::Int) i_2, (snakehead::str) tmp_1,
-            (snakehead::list<Job*>) snk_h_comp_45_6, (snakehead::list<Job*>) snk_h_comp_46_7,
-            (Job*) snk_h_print_arg0_49_0, (Job*) snk_h_print_arg1_49_0,
-            (snakehead::str) snk_h_print_text0_58_4, (snakehead::list<Job*>) snk_h_comp_59_12,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) snk_h_v_n_59_12,
-            (snakehead::list<Job*>) tmp_2, (snakehead::Int) _bisect_right_objects_1,
-            (snakehead::Int) _bisect_left_objects_1, (snakehead::Int) _bisect_right_objects_2,
-            (snakehead::Int) _bisect_left_objects_2, (snakehead::shadow::ErasedWide) snk_held_2,
-            (Task*) t_item_1);
+    SNK_ROOTS((Queue*) queue_1, (Int) i_1, (Int) i_2, (str) tmp_1, (list<Job*>) comp,
+            (list<Job*>) comp_2, (Job*) print_arg0, (Job*) print_arg1, (str) print_text0_3,
+            (list<Job*>) comp_3, (py::shadow::ErasedWide) held, (Int) n, (list<Job*>) tmp_2,
+            (Int) _bisect_right_objects_1, (Int) _bisect_left_objects_1,
+            (Int) _bisect_right_objects_2, (Int) _bisect_left_objects_2,
+            (py::shadow::ErasedWide) held_2, (Task*) t_item_1);
 
     // L41: q = Queue()
 
-    Queue* queue_1 = snakehead::init_rooted(snakehead::make<Queue>());
-            SNK_KEEP(queue_1); SNK_CHECK_GC(41);
-    ::snk::std_heapq_objects::q = snakehead::stored_global<Queue*>(queue_1);
-            SNK_DROP(queue_1); SNK_CHECK(41);
+    Queue* queue_1 = py::init_rooted(py::make<Queue>());  SNK_KEEP(queue_1); SNK_CHECK_GC(41);
+    std_heapq_objects::q = py::stored_global<Queue*>(queue_1);  SNK_DROP(queue_1); SNK_CHECK(41);
     for (std::int64_t i_i_1 = 0; i_i_1 < 12; ) {  SNK_GC_POLL(42);
-        const std::int64_t i_i_1_end_1 = snakehead::range_block_end(i_i_1, 12, 1);
+        const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 12, 1);
         for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
-            ::snk::std_heapq_objects::i = i_i_1;
-            ::snk::std_heapq_objects::snk_h_set_i = true;
+            std_heapq_objects::i = i_i_1;
+            std_heapq_objects::snk_h_set_i = true;
             // L43: q.push(Job(i * 7 % 5, chr(97 + i)))
-            snakehead::Int i_1 = ::snk::std_heapq_objects::i;  SNK_KEEP(i_1);
-            snakehead::Int i_2 = ::snk::std_heapq_objects::i;  SNK_KEEP(i_2);
-            snakehead::str tmp_1 = snakehead::chr(97 + i_2.value());
-                    SNK_KEEP(tmp_1); SNK_CHECK(43);
-            ::snk::std_heapq_objects::q->push(
-                    snakehead::init(snakehead::make<Job>(),
-                    snakehead::small(snakehead::mod64(i_1.value() * 7, 5)), tmp_1));
+            Int i_1 = std_heapq_objects::i;  SNK_KEEP(i_1);
+            Int i_2 = std_heapq_objects::i;  SNK_KEEP(i_2);
+            str tmp_1 = py::chr(97 + i_2.value());  SNK_KEEP(tmp_1); SNK_CHECK(43);
+            std_heapq_objects::q->push(py::init(py::make<Job>(),
+                    py::small(py::mod64(i_1.value() * 7, 5)), tmp_1));
                     SNK_DROP(tmp_1); SNK_CHECK(43);
         }
     }
-    snakehead::print(::snk::std_heapq_objects::q->heap);  SNK_CHECK_GC(44);
+    py::print(std_heapq_objects::q->heap);  SNK_CHECK_GC(44);
     // L45: print([q.pop() for _ in range(12)])
-    snakehead::list<Job*> snk_h_comp_45_6;  SNK_KEEP(snk_h_comp_45_6);
-    for (std::int64_t snk_h_v_ZuZu45_6 = 0; snk_h_v_ZuZu45_6 < 12; ) {  SNK_GC_POLL(45);
-        const std::int64_t snk_h_v_ZuZu45_6_end_1 =
-                snakehead::range_block_end(snk_h_v_ZuZu45_6, 12, 1);
-        for (; snk_h_v_ZuZu45_6 < snk_h_v_ZuZu45_6_end_1; snk_h_v_ZuZu45_6++) {  SNK_GC();
+    list<Job*> comp;  SNK_KEEP(comp);
+    for (std::int64_t ZuZu45_6 = 0; ZuZu45_6 < 12; ) {  SNK_GC_POLL(45);
+        const std::int64_t ZuZu45_6_end_1 = py::range_block_end(ZuZu45_6, 12, 1);
+        for (; ZuZu45_6 < ZuZu45_6_end_1; ZuZu45_6++) {  SNK_GC();
             // L45: [q.pop() for _ in range(12)])
-            Job* pop_1 = ::snk::std_heapq_objects::q->pop();  SNK_CHECK(45);
-            snk_h_comp_45_6.append(pop_1);
+            Job* pop_1 = std_heapq_objects::q->pop();  SNK_CHECK(45);
+            comp.append(pop_1);
         }
     }
-    snakehead::print(snk_h_comp_45_6);
-            SNK_KEEP(snk_h_comp_45_6); SNK_DROP(snk_h_comp_45_6); SNK_CHECK_GC(45);
-    snakehead::list<Job*> snk_h_comp_46_7;  SNK_KEEP(snk_h_comp_46_7);
-    for (std::int64_t snk_h_v_i_46_7 = 0; snk_h_v_i_46_7 < 20; ) {  SNK_GC_POLL(46);
-        const std::int64_t snk_h_v_i_46_7_end_1 = snakehead::range_block_end(snk_h_v_i_46_7, 20, 1);
-        for (; snk_h_v_i_46_7 < snk_h_v_i_46_7_end_1; snk_h_v_i_46_7++) {  SNK_GC();
-            snk_h_comp_46_7.append(snakehead::init(snakehead::make<Job>(),
-                    snakehead::small(snakehead::mod64(snk_h_v_i_46_7 * 37, 11)),
-                    snakehead::to_str(snakehead::Int(snk_h_v_i_46_7))));
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(45);
+    list<Job*> comp_2;  SNK_KEEP(comp_2);
+    for (std::int64_t i = 0; i < 20; ) {  SNK_GC_POLL(46);
+        const std::int64_t i_end_1 = py::range_block_end(i, 20, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            comp_2.append(py::init(py::make<Job>(), py::small(py::mod64(i * 37, 11)),
+                    py::to_str(Int(i))));
         }
     }
-    ::snk::std_heapq_objects::jobs =
-            snakehead::stored_global<snakehead::list<Job*>>(snk_h_comp_46_7);
-            SNK_DROP(snk_h_comp_46_7);
-    ::snk::heapq::_heapify_objects<Job*>(::snk::std_heapq_objects::jobs, lambda_closure_0{});
+    std_heapq_objects::jobs = py::stored_global<list<Job*>>(comp_2);  SNK_DROP(comp_2);
+    ::snk::heapq::_heapify_objects<Job*>(std_heapq_objects::jobs, lambda_closure_0{});
             SNK_CHECK(47);
-    snakehead::print(::snk::std_heapq_objects::jobs);  SNK_CHECK_GC(48);
+    py::print(std_heapq_objects::jobs);  SNK_CHECK_GC(48);
     // L49: print(
     //          heapq.heapreplace(jobs, Job(4, "r")),
     //          heapq.heappushpop(jobs, Job(0, "p")),
@@ -393,141 +383,116 @@ void snk_h_top()
     //          heapq.heappushpop(jobs, Job(0, "p")),
     //          heapq.heappushpop(jobs, Job(-0, "z")),
     //      )
-    Job* item = snakehead::init(snakehead::make<Job>(), 4, "r");
-    snakehead::fn<bool(Job*, Job*)> less = lambda_closure_1{};
-    Job* snk_h_print_arg0_49_0 = ::snk::heapq::_heapreplace_objects<Job*>(
-            ::snk::std_heapq_objects::jobs, item, less);
-            SNK_KEEP(snk_h_print_arg0_49_0); SNK_CHECK(49);
+    Job* item = py::init(py::make<Job>(), 4, "r");
+    fn<bool(Job*, Job*)> less = lambda_closure_1{};
+    Job* print_arg0 = ::snk::heapq::_heapreplace_objects<Job*>(std_heapq_objects::jobs, item, less);
+            SNK_KEEP(print_arg0); SNK_CHECK(49);
     // L49: print(
     //          heapq.heapreplace(jobs, Job(4, "r")),
     //          heapq.heappushpop(jobs, Job(0, "p")),
     //          heapq.heappushpop(jobs, Job(-0, "z")),
     //      )
-    Job* item_1 = snakehead::init(snakehead::make<Job>(), 0, "p");
-    snakehead::fn<bool(Job*, Job*)> less_1 = lambda_closure_2{};
-    Job* snk_h_print_arg1_49_0 = ::snk::heapq::_heappushpop_objects<Job*>(
-            ::snk::std_heapq_objects::jobs, item_1, less_1);
-            SNK_KEEP(snk_h_print_arg1_49_0); SNK_CHECK(49);
+    Job* item_1 = py::init(py::make<Job>(), 0, "p");
+    fn<bool(Job*, Job*)> less_1 = lambda_closure_2{};
+    Job* print_arg1 = ::snk::heapq::_heappushpop_objects<Job*>(std_heapq_objects::jobs, item_1,
+            less_1);  SNK_KEEP(print_arg1); SNK_CHECK(49);
     // L49: print(
     //          heapq.heapreplace(jobs, Job(4, "r")),
     //          heapq.heappushpop(jobs, Job(0, "p")),
     //          heapq.heappushpop(jobs, Job(-0, "z")),
     //      )
-    Job* item_2 = snakehead::init(snakehead::make<Job>(), -0, "z");
-    snakehead::fn<bool(Job*, Job*)> less_2 = lambda_closure_3{};
-    Job* snk_h_print_arg2_49_0 = ::snk::heapq::_heappushpop_objects<Job*>(
-            ::snk::std_heapq_objects::jobs, item_2, less_2);  SNK_CHECK(49);
-    snakehead::str snk_h_print_text0_49_0 = snk_h_print_arg0_49_0->str_();
-            SNK_DROP(snk_h_print_arg0_49_0); SNK_CHECK(49);
-    snakehead::str snk_h_print_text1_49_0 = snk_h_print_arg1_49_0->str_();
-            SNK_DROP(snk_h_print_arg1_49_0); SNK_CHECK(49);
-    snakehead::str snk_h_print_text2_49_0 = snk_h_print_arg2_49_0->str_();  SNK_CHECK(49);
-    snakehead::print(snk_h_print_text0_49_0, snk_h_print_text1_49_0, snk_h_print_text2_49_0);
-            SNK_CHECK_GC(49);
+    Job* item_2 = py::init(py::make<Job>(), -0, "z");
+    fn<bool(Job*, Job*)> less_2 = lambda_closure_3{};
+    Job* print_arg2 = ::snk::heapq::_heappushpop_objects<Job*>(std_heapq_objects::jobs, item_2,
+            less_2);  SNK_CHECK(49);
+    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(49);
+    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(49);
+    str print_text2 = print_arg2->str_();  SNK_CHECK(49);
+    py::print(print_text0, print_text1, print_text2);  SNK_CHECK_GC(49);
     // L54: print(jobs[0], len(jobs))
     // L54: print(jobs[0], len(jobs))
     Job* item_3 = nullptr;
-    SNK_REQUIRE(::snk::std_heapq_objects::jobs.item(0, item_3), 54);
-    Job* snk_h_print_arg0_54_0 = item_3;
-    std::int64_t snk_h_print_arg1_54_0 = snakehead::len(::snk::std_heapq_objects::jobs).value();
-    snakehead::str snk_h_print_text0_54_0 = snk_h_print_arg0_54_0->str_();  SNK_CHECK(54);
-    snakehead::print(snk_h_print_text0_54_0, snk_h_print_arg1_54_0);  SNK_CHECK_GC(54);
+    SNK_REQUIRE(std_heapq_objects::jobs.item(0, item_3), 54);
+    Job* print_arg0_2 = item_3;
+    std::int64_t print_arg1_2 = py::len(std_heapq_objects::jobs).value();
+    str print_text0_2 = print_arg0_2->str_();  SNK_CHECK(54);
+    py::print(print_text0_2, print_arg1_2);  SNK_CHECK_GC(54);
     SNK_TRY {
         // L56: heapq.heappush(jobs, Job(-1, "bad"))
-        Job* item_4 = snakehead::init(snakehead::make<Job>(), -1, "bad");
-        snakehead::fn<bool(Job*, Job*)> less_3 = lambda_closure_4{};
-        ::snk::heapq::_heappush_objects<Job*>(::snk::std_heapq_objects::jobs, item_4, less_3);
+        Job* item_4 = py::init(py::make<Job>(), -1, "bad");
+        fn<bool(Job*, Job*)> less_3 = lambda_closure_4{};
+        ::snk::heapq::_heappush_objects<Job*>(std_heapq_objects::jobs, item_4, less_3);
                 SNK_CHECK(56);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+    } SNK_EXCEPT(ValueError, e) {
         // L58: print(e, len(jobs))
-        std::int64_t snk_h_print_arg1_58_4 = snakehead::len(::snk::std_heapq_objects::jobs).value();
-        snakehead::str snk_h_print_text0_58_4 = snakehead::exception_str(e);
-                SNK_KEEP(snk_h_print_text0_58_4); SNK_CHECK_GC(58);
-        snakehead::print(snk_h_print_text0_58_4, snk_h_print_arg1_58_4);
-                SNK_KEEP(snk_h_print_text0_58_4); SNK_DROP(snk_h_print_text0_58_4);
-                SNK_CHECK_GC(58);
+        std::int64_t print_arg1_3 = py::len(std_heapq_objects::jobs).value();
+        str print_text0_3 = py::exception_str(e);  SNK_KEEP(print_text0_3); SNK_CHECK_GC(58);
+        py::print(print_text0_3, print_arg1_3);
+                SNK_KEEP(print_text0_3); SNK_DROP(print_text0_3); SNK_CHECK_GC(58);
     } SNK_END_TRY
     // L59: xs = sorted([Job(n, "x") for n in [1, 3, 3, 5]])
-    snakehead::list<Job*> snk_h_comp_59_12;  SNK_KEEP(snk_h_comp_59_12);
+    list<Job*> comp_3;  SNK_KEEP(comp_3);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{1, 3, 3, 5};  SNK_KEEP(snk_held_1);
-        for (snakehead::Int snk_h_v_n_59_12 : snk_held_1) {
-                    SNK_KEEP(snk_h_v_n_59_12); SNK_GC_POLL(59);
-            snk_h_comp_59_12.append(snakehead::init(snakehead::make<Job>(), snk_h_v_n_59_12, "x"));
+        auto&& held = list<Int>{1, 3, 3, 5};  SNK_KEEP(held);
+        for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(59);
+            comp_3.append(py::init(py::make<Job>(), n, "x"));
         }
     }
-    snakehead::list<Job*> tmp_2 = snakehead::sorted_less(snk_h_comp_59_12, lambda_closure_5{},
-            false);
-            SNK_KEEP(tmp_2, snk_h_comp_59_12); SNK_DROP(snk_h_comp_59_12); SNK_CHECK_GC(59);
-    ::snk::std_heapq_objects::xs = snakehead::stored_global<snakehead::list<Job*>>(tmp_2);
-            SNK_DROP(tmp_2); SNK_CHECK(59);
-    ::snk::std_heapq_objects::j = snakehead::stored_global<Job*>(
-            snakehead::init(snakehead::make<Job>(), 3, "new"));
+    list<Job*> tmp_2 = py::sorted_less(comp_3, lambda_closure_5{}, false);
+            SNK_KEEP(tmp_2, comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(59);
+    std_heapq_objects::xs = py::stored_global<list<Job*>>(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(59);
+    std_heapq_objects::j = py::stored_global<Job*>(py::init(py::make<Job>(), 3, "new"));
     // L61: print(
     //          bisect(xs, j),
     //          bisect_left(xs, j),
     //          bisect_right(xs, j, 0, 2),
     //          bisect_left(xs, j, lo=2),
     //      )
-    snakehead::Int _bisect_right_objects_1 =
-            ::snk::bisect::_bisect_right_objects<Job*>(::snk::std_heapq_objects::xs,
-            ::snk::std_heapq_objects::j, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            lambda_closure_6{});  SNK_KEEP(_bisect_right_objects_1); SNK_CHECK(62);
-    snakehead::Int _bisect_left_objects_1 =
-            ::snk::bisect::_bisect_left_objects<Job*>(::snk::std_heapq_objects::xs,
-            ::snk::std_heapq_objects::j, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            lambda_closure_7{});  SNK_KEEP(_bisect_left_objects_1); SNK_CHECK(63);
-    snakehead::Int _bisect_right_objects_2 =
-            ::snk::bisect::_bisect_right_objects<Job*>(::snk::std_heapq_objects::xs,
-            ::snk::std_heapq_objects::j, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2},
-            lambda_closure_8{});  SNK_KEEP(_bisect_right_objects_2); SNK_CHECK(64);
-    snakehead::Int _bisect_left_objects_2 =
-            ::snk::bisect::_bisect_left_objects<Job*>(::snk::std_heapq_objects::xs,
-            ::snk::std_heapq_objects::j, 2,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            lambda_closure_9{});  SNK_KEEP(_bisect_left_objects_2); SNK_CHECK(65);
-    snakehead::print(
-            snakehead::line_arg(_bisect_right_objects_1),
-            snakehead::line_arg(_bisect_left_objects_1),
-            snakehead::line_arg(_bisect_right_objects_2),
-            snakehead::line_arg(_bisect_left_objects_2));  SNK_CHECK_GC(65);
-    ::snk::bisect::_insort_right_objects<Job*>(::snk::std_heapq_objects::xs,
-            ::snk::std_heapq_objects::j, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            lambda_closure_10{});  SNK_CHECK(67);
+    Int _bisect_right_objects_1 = ::snk::bisect::_bisect_right_objects<Job*>(std_heapq_objects::xs,
+            std_heapq_objects::j, 0, Optional<Int>{py::nothing}, lambda_closure_6{});
+            SNK_KEEP(_bisect_right_objects_1); SNK_CHECK(62);
+    Int _bisect_left_objects_1 = ::snk::bisect::_bisect_left_objects<Job*>(std_heapq_objects::xs,
+            std_heapq_objects::j, 0, Optional<Int>{py::nothing}, lambda_closure_7{});
+            SNK_KEEP(_bisect_left_objects_1); SNK_CHECK(63);
+    Int _bisect_right_objects_2 = ::snk::bisect::_bisect_right_objects<Job*>(std_heapq_objects::xs,
+            std_heapq_objects::j, 0, Optional<Int>{py::some, 2}, lambda_closure_8{});
+            SNK_KEEP(_bisect_right_objects_2); SNK_CHECK(64);
+    Int _bisect_left_objects_2 = ::snk::bisect::_bisect_left_objects<Job*>(std_heapq_objects::xs,
+            std_heapq_objects::j, 2, Optional<Int>{py::nothing}, lambda_closure_9{});
+            SNK_KEEP(_bisect_left_objects_2); SNK_CHECK(65);
+    py::print(
+            py::line_arg(_bisect_right_objects_1),
+            py::line_arg(_bisect_left_objects_1),
+            py::line_arg(_bisect_right_objects_2),
+            py::line_arg(_bisect_left_objects_2));  SNK_CHECK_GC(65);
+    ::snk::bisect::_insort_right_objects<Job*>(std_heapq_objects::xs, std_heapq_objects::j, 0,
+            Optional<Int>{py::nothing}, lambda_closure_10{});  SNK_CHECK(67);
     // L68: insort_left(xs, Job(3, "first"))
-    Job* x = snakehead::init(snakehead::make<Job>(), 3, "first");
-    snakehead::fn<bool(Job*, Job*)> less_4 = lambda_closure_11{};
-    ::snk::bisect::_insort_left_objects<Job*>(::snk::std_heapq_objects::xs, x, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, less_4);
-            SNK_CHECK(68);
-    snakehead::print(::snk::std_heapq_objects::xs);  SNK_CHECK_GC(69);
-    ::snk::std_heapq_objects::tasks =
-            snakehead::stored_global<snakehead::list<Task*>>(snakehead::list<Task*>());  SNK_GC();
+    Job* x = py::init(py::make<Job>(), 3, "first");
+    fn<bool(Job*, Job*)> less_4 = lambda_closure_11{};
+    ::snk::bisect::_insort_left_objects<Job*>(std_heapq_objects::xs, x, 0,
+            Optional<Int>{py::nothing}, less_4);  SNK_CHECK(68);
+    py::print(std_heapq_objects::xs);  SNK_CHECK_GC(69);
+    std_heapq_objects::tasks = py::stored_global<list<Task*>>(list<Task*>());  SNK_GC();
     {
-        auto&& snk_held_2 = snakehead::list<Task*>{
-                snakehead::init_rooted(snakehead::make<Task>(), 3, "c"),
-                snakehead::init_rooted(snakehead::make<Task>(), 1, "b"),
-                snakehead::init_rooted(snakehead::make<Task>(), 1, "a")};
-                SNK_KEEP(snk_held_2); SNK_GC();
-        for (Task* t_item_1 : snk_held_2) {  SNK_KEEP(t_item_1); SNK_GC();
-            ::snk::std_heapq_objects::t = t_item_1;  SNK_POLL(71);
-            ::snk::std_heapq_objects::snk_h_set_t = true;
+        auto&& held_2 = list<Task*>{py::init_rooted(py::make<Task>(), 3, "c"),
+                py::init_rooted(py::make<Task>(), 1, "b"),
+                py::init_rooted(py::make<Task>(), 1, "a")};  SNK_KEEP(held_2); SNK_GC();
+        for (Task* t_item_1 : held_2) {  SNK_KEEP(t_item_1); SNK_GC();
+            std_heapq_objects::t = t_item_1;  SNK_POLL(71);
+            std_heapq_objects::snk_h_set_t = true;
             // L72: heapq.heappush(tasks, t)
-            Task* t_1 = ::snk::std_heapq_objects::t;
-            ::snk::heapq::_heappush_objects<Task*>(::snk::std_heapq_objects::tasks, t_1,
+            Task* t_1 = std_heapq_objects::t;
+            ::snk::heapq::_heappush_objects<Task*>(std_heapq_objects::tasks, t_1,
                     lambda_closure_12{});  SNK_CHECK(72);
         }
     }
-    while (snakehead::len(::snk::std_heapq_objects::tasks) != 0) {  SNK_GC_POLL(73);
+    while (py::len(std_heapq_objects::tasks) != 0) {  SNK_GC_POLL(73);
         // L74: print(heapq.heappop(tasks))
-        Task* _heappop_objects_1 = ::snk::heapq::_heappop_objects<Task*>(
-                ::snk::std_heapq_objects::tasks, lambda_closure_13{});  SNK_CHECK(74);
-        snakehead::str _str_1 = _heappop_objects_1->str_();  SNK_CHECK(74);
-        snakehead::print(_str_1);  SNK_CHECK(74);
+        Task* _heappop_objects_1 = ::snk::heapq::_heappop_objects<Task*>(std_heapq_objects::tasks,
+                lambda_closure_13{});  SNK_CHECK(74);
+        str _str_1 = _heappop_objects_1->str_();  SNK_CHECK(74);
+        py::print(_str_1);  SNK_CHECK(74);
     }
 }
 
@@ -535,19 +500,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -556,64 +521,64 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_heapq_objects::snk_h_init();  SNK_CHECK(5);
+    std_heapq_objects::snk_h_init();  SNK_CHECK(5);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Job::trace_fields(snakehead::Tracer& t) const
+void Job::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->at);
-    snakehead::trace(t, this->name);
+    py::trace(t, this->at);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Job, "Job", "__main__");
 
-void Task::trace_fields(snakehead::Tracer& t) const
+void Task::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->priority);
-    snakehead::trace(t, this->name);
+    py::trace(t, this->priority);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Task, "Task", "__main__");
 
-void lambda_closure_14::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_14::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_15::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_15::trace_fields(py::Tracer&) const {}
 
-void Queue::trace_fields(snakehead::Tracer& t) const
+void Queue::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->heap);
+    py::trace(t, this->heap);
 }
 
 SNK_CLASS_TABLES(Queue, "Queue", "__main__");
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_6::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_6::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_7::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_7::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_8::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_8::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_9::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_9::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_10::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_10::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_11::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_11::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_12::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_12::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_13::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_13::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::std_heapq_objects

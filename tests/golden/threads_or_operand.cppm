@@ -15,19 +15,16 @@ export module threads_or_operand;
 
 import snakehead;
 
-export namespace snk::threads_or_operand {
-
-inline constexpr const char* snk_file_ = "threads_or_operand.py";
-
-}  // namespace snk::threads_or_operand
-
 namespace snk::threads_or_operand {
+
+namespace py = snakehead;
+using py::Object, py::Optional, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -39,7 +36,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -52,15 +49,15 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::threads_or_operand {
 
 // L6: class H:
-struct H : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::str, std::monostate> s{};
+struct H : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Optional<str> s{};
 
     // L7: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: def flip(h: H) -> None:

@@ -15,14 +15,18 @@ import snakehead;
 
 namespace snk::reraise_nothing {
 
+using py::KeyError, py::str;
+
+constexpr const char* snk_file_ = "reraise_nothing.py";
+
 // L4: def rethrow() -> None:
 void rethrow()
 {
     SNK_DEF("rethrow", 4, void);
 
-    snakehead::print("rethrowing");
+    py::print("rethrowing");
     // L6: raise
-    SNK_REQUIRE(snakehead::reraise(), 6);  SNK_PASS();
+    SNK_REQUIRE(py::reraise(), 6);  SNK_PASS();
 }
 
 // L9: def main() -> None:
@@ -32,11 +36,10 @@ void main()
 
     SNK_TRY {
         // L11: raise KeyError("done")
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                snakehead::box(snakehead::str("done"))), 11);
-    } SNK_EXCEPT(snakehead::KeyError) {
-    } SNK_END_GUARD  snakehead::expect_none_left(); SNK_GC();
-    ::snk::reraise_nothing::rethrow();  SNK_CHECK(14);
+        SNK_RAISE(py::exception_with<KeyError>(py::box(str("done"))), 11);
+    } SNK_EXCEPT(KeyError) {
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
+    reraise_nothing::rethrow();  SNK_CHECK(14);
 }
 
 // reraise_nothing.py's top, which the initialisation runs.
@@ -44,21 +47,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::reraise_nothing::main();  SNK_CHECK_GC(17);
+    reraise_nothing::main();  SNK_CHECK_GC(17);
 }
 
 // The module's initialisation (reraise_nothing.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -67,7 +70,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::reraise_nothing::snk_h_init();  SNK_CHECK(17);
+    reraise_nothing::snk_h_init();  SNK_CHECK(17);
 }
 
 }  // namespace snk::reraise_nothing

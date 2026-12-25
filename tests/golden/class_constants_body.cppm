@@ -15,65 +15,66 @@ export module class_constants_body;
 
 import snakehead;
 
+namespace snk::class_constants_body {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::class_constants_body
+
 export namespace snk::class_constants_body {
 
-inline constexpr const char* snk_file_ = "class_constants_body.py";
-
 // L4: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr std::int64_t a = 1;
     static constexpr std::int64_t b = 1;
     static constexpr bool t = true;
 
-    virtual snakehead::list<snakehead::Int> snk_h_get0_c();
+    virtual list<Int> snk_h_get0_c();
 
     virtual bool snk_h_get0_t();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L18: class B(A):
 struct B : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool t = false;
 
-    SNK_SMALL snakehead::list<snakehead::Int> snk_h_get0_c() override;
+    SNK_SMALL list<Int> snk_h_get0_c() override;
 
     SNK_SMALL bool snk_h_get0_t() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::Int> snk_h_class_AZd_c =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> snk_h_class_AZd_d =
-        snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>::of_object(nullptr);
-inline snakehead::Int snk_h_class_AZd_e{};
-inline snakehead::str snk_h_class_AZd_f{};
-inline snakehead::Int snk_h_class_AZd_h{};
-inline snakehead::str snk_h_class_AZd_u{};
-inline snakehead::list<snakehead::Int> snk_h_class_AZd_v =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> snk_h_class_BZd_c =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> snk_h_class_AZd_c = list<Int>::of_object(nullptr);
+inline dict<str, list<Int>> snk_h_class_AZd_d = dict<str, list<Int>>::of_object(nullptr);
+inline Int snk_h_class_AZd_e{};
+inline str snk_h_class_AZd_f{};
+inline Int snk_h_class_AZd_h{};
+inline str snk_h_class_AZd_u{};
+inline list<Int> snk_h_class_AZd_v = list<Int>::of_object(nullptr);
+inline list<Int> snk_h_class_BZd_c = list<Int>::of_object(nullptr);
 inline A* o{};
 inline bool snk_h_set_o{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_AZd_c);
-    snakehead::trace(snk_h_tracer, snk_h_class_AZd_d);
-    snakehead::trace(snk_h_tracer, snk_h_class_AZd_e);
-    snakehead::trace(snk_h_tracer, snk_h_class_AZd_f);
-    snakehead::trace(snk_h_tracer, snk_h_class_AZd_h);
-    snakehead::trace(snk_h_tracer, snk_h_class_AZd_u);
-    snakehead::trace(snk_h_tracer, snk_h_class_AZd_v);
-    snakehead::trace(snk_h_tracer, snk_h_class_BZd_c);
-    snakehead::trace(snk_h_tracer, o);
+    py::trace(tracer, snk_h_class_AZd_c);
+    py::trace(tracer, snk_h_class_AZd_d);
+    py::trace(tracer, snk_h_class_AZd_e);
+    py::trace(tracer, snk_h_class_AZd_f);
+    py::trace(tracer, snk_h_class_AZd_h);
+    py::trace(tracer, snk_h_class_AZd_u);
+    py::trace(tracer, snk_h_class_AZd_v);
+    py::trace(tracer, snk_h_class_BZd_c);
+    py::trace(tracer, o);
 }
 
 // class_constants_body.py's top, which the initialisation runs.

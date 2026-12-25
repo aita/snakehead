@@ -25,6 +25,13 @@ export module time;
 
 import snakehead;
 
+namespace snk::time {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::time
+
 export namespace snk::time {
 
 // L59: def time() -> float:
@@ -38,6 +45,6 @@ SNK_SMALL double time();
 // time_ns() -> int
 //
 // Return the current time in nanoseconds since the Epoch.
-SNK_SMALL snakehead::Int time_ns();
+SNK_SMALL Int time_ns();
 
 }  // namespace snk::time

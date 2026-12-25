@@ -1,42 +1,42 @@
 snakehead-sourcemap 1
 file eq_raises_checked.cppm eq_raises_checked.py
-24 7 class Strict:
+29 7 class Strict:
 file eq_raises_checked.impl.cpp eq_raises_checked.py
-22 8 def __init__(self, v: int) -> None:
-24 9 self.v = v
-28 11 def __eq__(self, other: object) -> bool:
-32 14 if other.v < 0:
-34 15 raise ValueError("negative")
-37 16 return self.v == other.v
-f 29 38 11 __eq__
-41 18 def __ne__(self, other: Any) -> bool:
-47 19 if isinstance(other, Strict) and other.v == 0:
-51 20 raise KeyError("zero")
-56 21 return not isinstance(other, Strict) or self.v != other.v
-f 42 64 18 __ne__
-67 24 def check(a: Strict, b: Strict) -> bool:
-72 25 return a == b
-f 68 74 24 check
-77 28 def main() -> None:
-94 29 a = Strict(1)
-95 30 try:
-97 31 print(a == Strict(-1))
-l 96 99
-101 33 print("caught", e)
-l 100 103
-104 34 try:
-106 35 r = a != Strict(0)
-109 36 print("no", r)
-l 105 110
-112 38 print("caught", e)
-l 111 114
-116 39 print(a == Strict(1), a != Strict(2))
-119 40 try:
-121 41 print(check(a, Strict(1)), check(a, Strict(-5)))
-l 120 126
-128 43 print("caught in call", e)
-l 127 131
+26 8 def __init__(self, v: int) -> None:
+28 9 self.v = v
+32 11 def __eq__(self, other: object) -> bool:
+36 14 if other.v < 0:
+38 15 raise ValueError("negative")
+40 16 return self.v == other.v
+f 33 41 11 __eq__
+44 18 def __ne__(self, other: Any) -> bool:
+50 19 if isinstance(other, Strict) and other.v == 0:
+54 20 raise KeyError("zero")
+58 21 return not isinstance(other, Strict) or self.v != other.v
+f 45 66 18 __ne__
+69 24 def check(a: Strict, b: Strict) -> bool:
+74 25 return a == b
+f 70 76 24 check
+79 28 def main() -> None:
+96 29 a = Strict(1)
+97 30 try:
+99 31 print(a == Strict(-1))
+l 98 101
+103 33 print("caught", e)
+l 102 105
+106 34 try:
+108 35 r = a != Strict(0)
+110 36 print("no", r)
+l 107 111
+113 38 print("caught", e)
+l 112 115
+117 39 print(a == Strict(1), a != Strict(2))
+120 40 try:
+122 41 print(check(a, Strict(1)), check(a, Strict(-5)))
+l 121 127
+129 43 print("caught in call", e)
+l 128 131
 133 44 print(a == Strict(-2) or True)
-f 78 135 28 main
+f 80 135 28 main
 138 47 main()
 f 139 143 1 <module>

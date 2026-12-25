@@ -1,64 +1,64 @@
 snakehead-sourcemap 1
 file typing_self_more.cppm typing_self_more.py
 0 84 main()
-24 6 class E(Exception):
-41 16 class F(E):
-54 20 class P(NamedTuple):
-73 28 class Box[T]:
-93 29 def __init__(self, x: T) -> None:
-95 30 self.x = x
-96 31 self.n = 0
-100 33 def put(self, x: T) -> Self:
-102 34 self.x = x
-103 35 self.n += 1
-104 36 return self
-108 38 def both(self, other: Self) -> list[Self]:
-112 39 return [self, other]
-f 109 113 38 both
-130 47 def add(n: int) -> None:
-137 49 f: Callable[[], Self] = lambda: self
-144 42 class A:
-161 65 class B(A):
+31 6 class E(Exception):
+48 16 class F(E):
+60 20 class P(NamedTuple):
+78 28 class Box[T]:
+98 29 def __init__(self, x: T) -> None:
+100 30 self.x = x
+101 31 self.n = 0
+105 33 def put(self, x: T) -> Self:
+107 34 self.x = x
+108 35 self.n += 1
+109 36 return self
+113 38 def both(self, other: Self) -> list[Self]:
+117 39 return [self, other]
+f 114 118 38 both
+135 47 def add(n: int) -> None:
+142 49 f: Callable[[], Self] = lambda: self
+149 42 class A:
+166 65 class B(A):
 file typing_self_more.impl.cpp typing_self_more.py
 0 84 main()
-22 7 def tagged(self, t: str) -> Self:
-26 8 self.add_note(t)
-27 9 return self
-f 23 28 7 tagged
-31 12 def of(cls, n: int) -> Self:
-35 13 return cls("n", n)
-f 32 36 12 of
-39 12 def of(cls, n: int) -> Self:
-45 16 class F(E):
-g 51
-57 24 def swap(self) -> Self:
-59 25 return self._replace(x=self.y, y=self.x)
-63 68 def go(self) -> Self:
-68 69 return self.each(3).pick(self).pick()
-f 64 76 68 go
-79 65 class B(A):
-85 43 def __init__(self) -> None:
-87 44 self.v = 0
-91 46 def each(self, k: int) -> Self:
-95 47 def add(n: int) -> None:
-96 49 f: Callable[[], Self] = lambda: self
-99 50 for i in range(k):
-113 51 add(i)
-125 52 return f()
-f 92 126 46 each
-129 54 def pick(self, other: Self | None = None) -> Self:
-133 55 if other is None:
-134 56 return self
-136 57 if isinstance(other, B):
-137 58 print("B", other.w)
-139 59 return other if self.v == 0 else self
-f 130 140 54 pick
-143 61 def pair(self) -> tuple[Self, int]:
-145 62 return self, self.v
-149 47 def add(n: int) -> None:
-151 48 self.v += n
-155 49 f: Callable[[], Self] = lambda: self
-161 72 def main() -> None:
+24 7 def tagged(self, t: str) -> Self:
+28 8 self.add_note(t)
+29 9 return self
+f 25 30 7 tagged
+33 12 def of(cls, n: int) -> Self:
+37 13 return cls("n", n)
+f 34 38 12 of
+41 12 def of(cls, n: int) -> Self:
+47 16 class F(E):
+g 53
+59 24 def swap(self) -> Self:
+61 25 return self._replace(x=self.y, y=self.x)
+65 68 def go(self) -> Self:
+70 69 return self.each(3).pick(self).pick()
+f 66 78 68 go
+81 65 class B(A):
+87 43 def __init__(self) -> None:
+89 44 self.v = 0
+93 46 def each(self, k: int) -> Self:
+97 47 def add(n: int) -> None:
+98 49 f: Callable[[], Self] = lambda: self
+101 50 for i in range(k):
+114 51 add(i)
+126 52 return f()
+f 94 127 46 each
+130 54 def pick(self, other: Self | None = None) -> Self:
+134 55 if other is None:
+135 56 return self
+137 57 if isinstance(other, B):
+138 58 print("B", other.w)
+140 59 return other if self.v == 0 else self
+f 131 141 54 pick
+144 61 def pair(self) -> tuple[Self, int]:
+146 62 return self, self.v
+150 47 def add(n: int) -> None:
+152 48 self.v += n
+156 49 f: Callable[[], Self] = lambda: self
+162 72 def main() -> None:
 168 73 try:
 170 74 raise F.of(3).tagged("note")
 l 169 176
@@ -67,5 +67,5 @@ l 177 180
 181 77 print(P(1, 2).swap())
 183 78 b = Box(3).put(4).put(5)
 186 79 print(b.x, b.n, len(b.both(Box(1))), Box[str]("a").put("b").x)
-196 80 print(B().go().v, B().each(2).w, A().pair()[1])
-f 162 203 72 main
+194 80 print(B().go().v, B().each(2).w, A().pair()[1])
+f 163 201 72 main

@@ -3,4 +3,4 @@ module arcade.rules (arcade/rules.py)
 imports arcade arcade.board
 enum Move(Enum): RIGHT = 1, DOWN = 2
 def walk(b: Board, moves: list[Move]) -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
-cpp-interface cf162f98a2a87bd020b4f0a533f86352
+cpp-interface aba24d01407454c8ac3001ff643b0e40

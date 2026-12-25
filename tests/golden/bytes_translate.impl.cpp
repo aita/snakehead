@@ -17,37 +17,39 @@ import snakehead;
 
 namespace snk::bytes_translate {
 
+using py::ValueError, py::str;
+
+constexpr const char* snk_file_ = "bytes_translate.py";
+
 // L2: def attempt(table: bytes, data: bytes) -> None:
-void attempt(snakehead::bytes table, snakehead::bytes data)
+void attempt(bytes table, bytes data)
 {
-    SNK_DEF("attempt", 2, void);
-    SNK_ROOTS(table, data, (snakehead::bytes) tmp_1, (snakehead::str) tmp_2);
+    SNK_DEF("attempt", 2, void);  SNK_ROOTS(table, data, (bytes) tmp_1, (str) tmp_2);
 
     SNK_TRY {
         // L4: print(data.translate(table))
-        snakehead::bytes tmp_1 = data.translate(table);  SNK_KEEP(tmp_1, table); SNK_CHECK_GC(4);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_GC();
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        bytes tmp_1 = data.translate(table);  SNK_KEEP(tmp_1, table); SNK_CHECK_GC(4);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_GC();
+    } SNK_EXCEPT(ValueError, e) {
         // L6: print("ValueError", e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
-        snakehead::print("ValueError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(6);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
+        py::print("ValueError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(6);
     } SNK_END_TRY
 }
 
 // L7: def pair(a: bytes, b: bytearray) -> None:
-void pair(snakehead::bytes a, snakehead::bytearray b)
+void pair(bytes a, bytearray b)
 {
-    SNK_DEF("pair", 7, void);  SNK_ROOTS(a, b, (snakehead::bytes) tmp_1, (snakehead::str) tmp_2);
+    SNK_DEF("pair", 7, void);  SNK_ROOTS(a, b, (bytes) tmp_1, (str) tmp_2);
 
     SNK_TRY {
         // L9: print(len(bytes.maketrans(a, b)))
-        snakehead::bytes tmp_1 = snakehead::bytes_maketrans(a, b);
-                SNK_KEEP(tmp_1, a, b); SNK_CHECK_GC(9);
-        snakehead::print(snakehead::len(tmp_1));  SNK_DROP(tmp_1); SNK_GC();
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        bytes tmp_1 = py::bytes_maketrans(a, b);  SNK_KEEP(tmp_1, a, b); SNK_CHECK_GC(9);
+        py::print(py::len(tmp_1));  SNK_DROP(tmp_1); SNK_GC();
+    } SNK_EXCEPT(ValueError, e) {
         // L11: print("ValueError", e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        snakehead::print("ValueError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(11);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
+        py::print("ValueError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(11);
     } SNK_END_TRY
 }
 
@@ -55,47 +57,40 @@ void pair(snakehead::bytes a, snakehead::bytearray b)
 void main()
 {
     SNK_DEF("main", 12, void);
-    SNK_ROOTS((snakehead::bytes) t, (snakehead::bytes) tmp_1, (snakehead::bytes) snk_u,
-            (snakehead::bytes) tmp_2, (snakehead::bytearray) b, (snakehead::bytearray) tmp_3,
-            (snakehead::bytearray) snk_u_1, (snakehead::bytearray) tmp_4, (snakehead::bytes) u,
-            (snakehead::bytes) tmp_5);
+    SNK_ROOTS((bytes) t, (bytes) tmp_1, (bytes) snk_u, (bytes) tmp_2, (bytearray) b,
+            (bytearray) tmp_3, (bytearray) snk_u_1, (bytearray) tmp_4, (bytes) u, (bytes) tmp_5);
 
-    snakehead::bytes t = snakehead::bytes_maketrans(snakehead::bytes_literal<"abc">(),
-            snakehead::bytes_literal<"xyz">());  SNK_KEEP(t); SNK_CHECK_GC(13);
+    bytes t = py::bytes_maketrans(py::bytes_literal<"abc">(), py::bytes_literal<"xyz">());
+            SNK_KEEP(t); SNK_CHECK_GC(13);
     // L14: print(b"aabbcc".translate(t), b"abcd".translate(None, b"bd"), b"abcd".translate(t,
     //         delete=b"a"))
-    snakehead::bytes tmp_1 = snakehead::bytes_literal<"aabbcc">().translate(t);
-            SNK_KEEP(tmp_1, t); SNK_CHECK_GC(14);
-    snakehead::bytes snk_u = snakehead::bytes_literal<"abcd">().delete_bytes(
-            snakehead::bytes_literal<"bd">());  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::bytes tmp_2 = snakehead::bytes_literal<"abcd">().translate(t,
-            snakehead::bytes_literal<"a">());  SNK_KEEP(tmp_2, t); SNK_CHECK_GC(14);
-    snakehead::print(tmp_1, snk_u, tmp_2);
+    bytes tmp_1 = py::bytes_literal<"aabbcc">().translate(t);  SNK_KEEP(tmp_1, t); SNK_CHECK_GC(14);
+    bytes snk_u = py::bytes_literal<"abcd">().delete_bytes(py::bytes_literal<"bd">());
+            SNK_KEEP(snk_u); SNK_GC();
+    bytes tmp_2 = py::bytes_literal<"abcd">().translate(t, py::bytes_literal<"a">());
+            SNK_KEEP(tmp_2, t); SNK_CHECK_GC(14);
+    py::print(tmp_1, snk_u, tmp_2);
             SNK_KEEP(snk_u, tmp_1, tmp_2); SNK_DROP(snk_u, tmp_1, tmp_2); SNK_GC();
-    snakehead::bytearray b = snakehead::bytearray::of_view(
-            snakehead::bytes_literal<"abc\000\377">());  SNK_KEEP(b); SNK_GC();
+    bytearray b = bytearray::of_view(py::bytes_literal<"abc\000\377">());  SNK_KEEP(b); SNK_GC();
     // L16: print(b.translate(t), b, b.translate(None), b.translate(bytearray(t), b"\xff"))
-    snakehead::bytearray tmp_3 = b.translate(t);  SNK_KEEP(tmp_3, t); SNK_CHECK_GC(16);
-    snakehead::bytearray snk_u_1 = b.delete_bytes(snakehead::bytes_literal<"">());
-            SNK_KEEP(snk_u_1); SNK_GC();
-    snakehead::bytearray tmp_4 = b.translate(snakehead::bytearray::of_view(t),
-            snakehead::bytes_literal<"\377">());  SNK_KEEP(tmp_4, t); SNK_CHECK_GC(16);
-    snakehead::print(tmp_3, b, snk_u_1, tmp_4);
+    bytearray tmp_3 = b.translate(t);  SNK_KEEP(tmp_3, t); SNK_CHECK_GC(16);
+    bytearray snk_u_1 = b.delete_bytes(py::bytes_literal<"">());  SNK_KEEP(snk_u_1); SNK_GC();
+    bytearray tmp_4 = b.translate(bytearray::of_view(t), py::bytes_literal<"\377">());
+            SNK_KEEP(tmp_4, t); SNK_CHECK_GC(16);
+    py::print(tmp_3, b, snk_u_1, tmp_4);
             SNK_KEEP(b, snk_u_1, tmp_3, tmp_4); SNK_DROP(b, snk_u_1, tmp_3, tmp_4); SNK_GC();
-    ::snk::bytes_translate::attempt(t.slice(0, 255), snakehead::bytes_literal<"">());
-            SNK_CHECK_GC(17);
-    ::snk::bytes_translate::attempt(t, snakehead::bytes_literal<"">());
-            SNK_DROP(t); SNK_CHECK_GC(18);
-    ::snk::bytes_translate::pair(snakehead::bytes_literal<"ab">(),
-            snakehead::bytearray::of_view(snakehead::bytes_literal<"x">()));  SNK_CHECK_GC(19);
-    ::snk::bytes_translate::pair(snakehead::bytes_literal<"aa">(),
-            snakehead::bytearray::of_view(snakehead::bytes_literal<"xy">()));  SNK_CHECK_GC(20);
-    snakehead::bytes u = snakehead::bytes_maketrans(snakehead::bytes_literal<"aa">(),
-            snakehead::bytes_literal<"xy">());  SNK_KEEP(u); SNK_CHECK_GC(21);
+    bytes_translate::attempt(t.slice(0, 255), py::bytes_literal<"">());  SNK_CHECK_GC(17);
+    bytes_translate::attempt(t, py::bytes_literal<"">());  SNK_DROP(t); SNK_CHECK_GC(18);
+    bytes_translate::pair(py::bytes_literal<"ab">(), bytearray::of_view(py::bytes_literal<"x">()));
+            SNK_CHECK_GC(19);
+    bytes_translate::pair(py::bytes_literal<"aa">(), bytearray::of_view(py::bytes_literal<"xy">()));
+            SNK_CHECK_GC(20);
+    bytes u = py::bytes_maketrans(py::bytes_literal<"aa">(), py::bytes_literal<"xy">());
+            SNK_KEEP(u); SNK_CHECK_GC(21);
     // L22: print(isinstance(u, bytes), b"aba".translate(u))
-    snakehead::bytes tmp_5 = snakehead::bytes_literal<"aba">().translate(u);
+    bytes tmp_5 = py::bytes_literal<"aba">().translate(u);
             SNK_KEEP(tmp_5, u); SNK_DROP(u); SNK_CHECK_GC(22);
-    snakehead::print(true, tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_GC();
+    py::print(true, tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_GC();
 }
 
 // bytes_translate.py's top, which the initialisation runs.
@@ -103,21 +98,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::bytes_translate::main();  SNK_CHECK_GC(23);
+    bytes_translate::main();  SNK_CHECK_GC(23);
 }
 
 // The module's initialisation (bytes_translate.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -126,7 +121,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::bytes_translate::snk_h_init();  SNK_CHECK(23);
+    bytes_translate::snk_h_init();  SNK_CHECK(23);
 }
 
 }  // namespace snk::bytes_translate

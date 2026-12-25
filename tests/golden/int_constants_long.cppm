@@ -15,15 +15,20 @@ export module int_constants_long;
 
 import snakehead;
 
+namespace snk::int_constants_long {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::int_constants_long
+
 export namespace snk::int_constants_long {
 
-inline constexpr const char* snk_file_ = "int_constants_long.py";
-
 // L8: def shifted() -> int:
-SNK_SMALL snakehead::Int shifted();
+SNK_SMALL Int shifted();
 
 // L12: def raised() -> int:
-SNK_SMALL snakehead::Int raised();
+SNK_SMALL Int raised();
 
 // L16: def main() -> None:
 void main();

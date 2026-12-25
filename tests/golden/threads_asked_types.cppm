@@ -22,127 +22,132 @@ export module threads_asked_types;
 
 import snakehead;
 
+namespace snk::threads_asked_types {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::list;
+
+}  // namespace snk::threads_asked_types
+
 export namespace snk::threads_asked_types {
 
-inline constexpr const char* snk_file_ = "threads_asked_types.py";
-
 // L10: class Item:
-struct Item : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Item : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L11: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L16: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: class Bag(Shape):
 // A Shape that holds a list: a field of type Shape may refer to one.
 struct Bag : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<Item*> items{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Item*> items{};
 
     // L23: def __init__(self, items: list[Item]) -> None:
-    SNK_SMALL void init_(snakehead::list<Item*> items);
+    SNK_SMALL void init_(list<Item*> items);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: class SmallBag(Bag):
 // It holds the list in its base's field.
 struct SmallBag : Bag {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool small{};
 
     // L31: def __init__(self, items: list[Item]) -> None:
-    SNK_SMALL void init_(snakehead::list<Item*> items);
+    SNK_SMALL void init_(list<Item*> items);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L36: class Link:
 // A chain, whose class refers to itself.
-struct Link : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<SmallBag> bag{};
-    snakehead::member<Link> below{};
+struct Link : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<SmallBag> bag{};
+    py::member<Link> below{};
 
     // L39: def __init__(self, bag: SmallBag | None, below: "Link | None") -> None:
     SNK_SMALL void init_(SmallBag* bag, Link* below);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L44: class World:
-struct World : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Item> last{};
-    snakehead::member<Shape> shape{};
-    snakehead::member<SmallBag> small{};
-    snakehead::member<Link> link{};
-    snakehead::list<std::pair<snakehead::Int, Link*>> pairs{};
-    snakehead::Any any{};
-    snakehead::Int ready{};
+struct World : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Item> last{};
+    py::member<Shape> shape{};
+    py::member<SmallBag> small{};
+    py::member<Link> link{};
+    list<std::pair<Int, Link*>> pairs{};
+    Any any{};
+    Int ready{};
 
     // L45: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline World* WORLD{};
 
 // L58: def picks(items: list[Item]) -> int:
 // Stores items: the list is asked of once.
-snakehead::Int picks(snakehead::list<Item*> items);
+Int picks(list<Item*> items);
 
 // L70: def by_subclass(items: list[Item], bag: Bag, turn: int) -> int:
-snakehead::Int by_subclass(snakehead::list<Item*> items, Bag* bag, snakehead::Int turn);
+Int by_subclass(list<Item*> items, Bag* bag, Int turn);
 
 // L83: def by_base(items: list[Item], bag: SmallBag, turn: int) -> int:
-snakehead::Int by_base(snakehead::list<Item*> items, SmallBag* bag, snakehead::Int turn);
+Int by_base(list<Item*> items, SmallBag* bag, Int turn);
 
 // L96: def deeper(items: list[Item], link: Link, turn: int) -> int:
-snakehead::Int deeper(snakehead::list<Item*> items, Link* link, snakehead::Int turn);
+Int deeper(list<Item*> items, Link* link, Int turn);
 
 // L109: def by_object(items: list[Item], bag: Bag, turn: int) -> int:
-snakehead::Int by_object(snakehead::list<Item*> items, Bag* bag, snakehead::Int turn);
+Int by_object(list<Item*> items, Bag* bag, Int turn);
 
 // L122: def grid(rows: list[list[Item]]) -> int:
 // An inner loop's list is assigned in the outer one: the inner one asks.
-snakehead::Int grid(snakehead::list<snakehead::list<Item*>> rows);
+Int grid(list<list<Item*>> rows);
 
 // L133: def found(which: int) -> list[Item]:
-snakehead::list<Item*> found(snakehead::Int which);
+list<Item*> found(Int which);
 
 // L148: def drain(which: int, turn: int) -> None:
-void drain(snakehead::Int which, snakehead::Int turn);
+void drain(Int which, Int turn);
 
 // L156: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, WORLD);
+    py::trace(tracer, WORLD);
 }
 
 // threads_asked_types.py's top, which the initialisation runs.

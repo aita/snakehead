@@ -21,42 +21,38 @@ import snakehead;
 
 namespace snk::unpack_other_types {
 
+using py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "unpack_other_types.py";
+
 // L6: def f(a: int | None, b: int | None) -> None:
-void f(std::variant<snakehead::Int, std::monostate> a,
-        std::variant<snakehead::Int, std::monostate> b)
+void f(Optional<Int> a, Optional<Int> b)
 {
     SNK_DEF("f", 6, void);
-    SNK_ROOTS(a, b,
-            (std::pair<std::variant<snakehead::Int, std::monostate>, snakehead::Int>) values_1,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::shadow::ErasedWide) snk_held_2,
-            (snakehead::Int) c);
+    SNK_ROOTS(a, b, (std::pair<Optional<Int>, Int>) values_1, (py::shadow::ErasedWide) held,
+            (py::shadow::ErasedWide) held_2, (Int) c);
 
-    if (a.index() != 1) {
+    if (a != none) {
         // L8: a, b = b, a
-        std::pair<std::variant<snakehead::Int, std::monostate>, snakehead::Int> values_1 =
-                std::pair<std::variant<snakehead::Int, std::monostate>, snakehead::Int>{b,
-                *std::get_if<0>(&a)};  SNK_KEEP(values_1, a); SNK_GC();
+        std::pair<Optional<Int>, Int> values_1 = std::pair<Optional<Int>, Int>{b, *a};
+                SNK_KEEP(values_1, a); SNK_GC();
         a = values_1.first;  SNK_KEEP(a);
-        snakehead::Int snk_h_unpacked8_11_1 = values_1.second;  SNK_DROP(values_1);
-        b = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                snk_h_unpacked8_11_1};  SNK_KEEP(b);
+        Int unpacked8 = values_1.second;  SNK_DROP(values_1);
+        b = Optional<Int>{py::some, unpacked8};  SNK_KEEP(b);
     }
-    snakehead::print(::snk::unpack_other_types::union_text_(a),
-            ::snk::unpack_other_types::union_text_(b));  SNK_CHECK_GC(9);
-    if (a.index() != 1 && b.index() != 1) {
-        auto snk_held_1 = std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{
-                std::pair<snakehead::Int, snakehead::Int>{*std::get_if<0>(&b), *std::get_if<0>(&a)},
-                *std::get_if<0>(&a)};  SNK_KEEP(snk_held_1, b, a); SNK_GC();
-        auto& [snk_h_unpacked11_8_0, snk_h_unpacked11_16_1] = snk_held_1;
-        auto snk_held_2 = snk_h_unpacked11_8_0;  SNK_KEEP(snk_held_2);
-        auto& [snk_h_unpacked11_9_0, snk_h_unpacked11_12_1] = snk_held_2;
-        a = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                snk_h_unpacked11_9_0};  SNK_KEEP(a);
-        b = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                snk_h_unpacked11_12_1};  SNK_KEEP(b);
-        snakehead::Int c = snk_h_unpacked11_16_1;  SNK_KEEP(c);
-        snakehead::print(*std::get_if<0>(&a), *std::get_if<0>(&b), c);
-                SNK_KEEP(a, b, c); SNK_CHECK_GC(12);
+    py::print(unpack_other_types::union_text_(a), unpack_other_types::union_text_(b));
+            SNK_CHECK_GC(9);
+    if (a != none && b != none) {
+        auto held = std::pair<std::pair<Int, Int>, Int>{std::pair<Int, Int>{*b, *a}, *a};
+                SNK_KEEP(held, b, a); SNK_GC();
+        auto& [unpacked11, unpacked11_2] = held;
+        auto held_2 = unpacked11;  SNK_KEEP(held_2);
+        auto& [unpacked11_3, unpacked11_4] = held_2;
+        a = Optional<Int>{py::some, unpacked11_3};  SNK_KEEP(a);
+        b = Optional<Int>{py::some, unpacked11_4};  SNK_KEEP(b);
+        Int c = unpacked11_2;  SNK_KEEP(c);
+        py::print(*a, *b, c);  SNK_KEEP(a, b, c); SNK_CHECK_GC(12);
     }
 }
 
@@ -65,72 +61,64 @@ SNK_SMALL A* g(A* p)
 {
     SNK_DEF("g", 23, A*);  SNK_ROOTS(p, (B*) q);
 
-    if (snakehead::is<B>(p)) {
+    if (py::is<B>(p)) {
         // L25: p, q = A(), p
-        std::pair<A*, B*> values_1 = std::pair<A*, B*>{snakehead::make<A>(), static_cast<B*>(p)};
+        std::pair<A*, B*> values_1 = std::pair<A*, B*>{py::make<A>(), static_cast<B*>(p)};
         p = values_1.first;  SNK_KEEP(p);
         B* q = values_1.second;  SNK_KEEP(q);
-        snakehead::print(snakehead::type_attr_name(snakehead::type_of(q)));
-                SNK_DROP(q); SNK_CHECK_GC(26);
+        py::print(py::type_attr_name(py::type_of(q)));  SNK_DROP(q); SNK_CHECK_GC(26);
     }
     return p;
 }
 
 // L36: def h(s: str | int, x: float, xs: list[tuple[int, str]]) -> None:
-void h(std::variant<snakehead::Int, snakehead::str> s, double x,
-        snakehead::list<std::pair<snakehead::Int, snakehead::str>> xs)
+void h(std::variant<Int, str> s, double x, list<std::pair<Int, str>> xs)
 {
     SNK_DEF("h", 36, void);
 
-    snakehead::Int n = 5;
+    Int n = 5;
     if (s.index() == 0) {
         // L39: n, s = s, "was int"
-        std::pair<snakehead::Int, snakehead::str> values_1 =
-                std::pair<snakehead::Int, snakehead::str>{*std::get_if<0>(&s), "was int"};
+        std::pair<Int, str> values_1 = std::pair<Int, str>{*std::get_if<0>(&s), "was int"};
         n = values_1.first;
-        snakehead::str snk_h_unpacked39_11_1 = values_1.second;
-        s = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
-                snk_h_unpacked39_11_1};
+        str unpacked39 = values_1.second;
+        s = std::variant<Int, str>{std::in_place_index<1>, unpacked39};
     }
-    snakehead::print(n, *std::get_if<1>(&s));  SNK_CHECK(40);
+    py::print(n, *std::get_if<1>(&s));  SNK_CHECK(40);
     // L41: x, n = n, 7
-    std::pair<snakehead::Int, snakehead::Int> values_2 =
-            std::pair<snakehead::Int, snakehead::Int>{n, 7};
-    snakehead::Int snk_h_unpacked41_4_0 = values_2.first;
+    std::pair<Int, Int> values_2 = std::pair<Int, Int>{n, 7};
+    Int unpacked41 = values_2.first;
     n = values_2.second;
     // L41: x, n = n, 7
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(snk_h_unpacked41_4_0, value_1), 41);
+    SNK_REQUIRE(py::to_float(unpacked41, value_1), 41);
     x = value_1;
-    snakehead::print(x > 1, n);  SNK_CHECK(42);
+    py::print(x > 1, n);  SNK_CHECK(42);
     // L43: s, t = xs[0]
-    std::pair<snakehead::Int, snakehead::str> item_1{};
+    std::pair<Int, str> item_1{};
     SNK_REQUIRE(xs.item(0, item_1), 43);
-    auto [snk_h_unpacked43_4_0, t] = item_1;
-    s = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, snk_h_unpacked43_4_0};
-    snakehead::print(*std::get_if<0>(&s), t);  SNK_CHECK(44);
-    auto [snk_h_unpacked45_4_0, snk_h_unpacked45_7_1] =
-            std::pair<snakehead::str, std::pair<snakehead::Int, snakehead::Int>>{"k",
-            std::pair<snakehead::Int, snakehead::Int>{n + 1, 2}};
-    s = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, snk_h_unpacked45_4_0};
+    auto [unpacked43, t] = item_1;
+    s = std::variant<Int, str>{std::in_place_index<0>, unpacked43};
+    py::print(*std::get_if<0>(&s), t);  SNK_CHECK(44);
+    auto [unpacked45, unpacked45_2] =
+            std::pair<str, std::pair<Int, Int>>{"k", std::pair<Int, Int>{n + 1, 2}};
+    s = std::variant<Int, str>{std::in_place_index<1>, unpacked45};
     // L45: s, (n, x) = "k", (n + 1, 2)
-    std::pair<snakehead::Int, snakehead::Int> values_3 = snk_h_unpacked45_7_1;
+    std::pair<Int, Int> values_3 = unpacked45_2;
     n = values_3.first;
-    snakehead::Int snk_h_unpacked45_11_1 = values_3.second;
+    Int unpacked45_3 = values_3.second;
     // L45: s, (n, x) = "k", (n + 1, 2)
     double value_2{};
-    SNK_REQUIRE(snakehead::to_float(snk_h_unpacked45_11_1, value_2), 45);
+    SNK_REQUIRE(py::to_float(unpacked45_3, value_2), 45);
     x = value_2;
-    snakehead::print(*std::get_if<1>(&s), n, x == 2.0);  SNK_CHECK(46);
+    py::print(*std::get_if<1>(&s), n, x == 2.0);  SNK_CHECK(46);
     if (s.index() == 1) {
         // L48: s, n = len(s), n
-        std::pair<snakehead::Int, snakehead::Int> values_4 =
-                std::pair<snakehead::Int, snakehead::Int>{snakehead::len(*std::get_if<1>(&s)), n};
-        snakehead::Int snk_h_unpacked48_8_0 = values_4.first;
+        std::pair<Int, Int> values_4 = std::pair<Int, Int>{py::len(*std::get_if<1>(&s)), n};
+        Int unpacked48 = values_4.first;
         n = values_4.second;
-        s = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
-                snk_h_unpacked48_8_0};
-        snakehead::print(*std::get_if<0>(&s), n);  SNK_CHECK(49);
+        s = std::variant<Int, str>{std::in_place_index<0>, unpacked48};
+        py::print(*std::get_if<0>(&s), n);  SNK_CHECK(49);
     }
 }
 
@@ -138,82 +126,59 @@ void h(std::variant<snakehead::Int, snakehead::str> s, double x,
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((A*) g_1, (snakehead::str) snk_u, (A*) g_2, (snakehead::str) snk_u_1,
-            (std::pair<snakehead::Int, std::variant<snakehead::Int, std::monostate>>) values_1);
+    SNK_ROOTS((A*) g_1, (str) snk_u, (A*) g_2, (str) snk_u_1,
+            (std::pair<Int, Optional<Int>>) values_1);
 
-    ::snk::unpack_other_types::f(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, 1},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    unpack_other_types::f(Optional<Int>{py::some, 1}, Optional<Int>{py::nothing});
             SNK_CHECK_GC(30);
-    ::snk::unpack_other_types::f(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2});
-            SNK_CHECK(31);
-    ::snk::unpack_other_types::f(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, 1},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2});
-            SNK_CHECK(32);
+    unpack_other_types::f(Optional<Int>{py::nothing}, Optional<Int>{py::some, 2});  SNK_CHECK(31);
+    unpack_other_types::f(Optional<Int>{py::some, 1}, Optional<Int>{py::some, 2});  SNK_CHECK(32);
     // L33: print(type(g(A())).__name__, type(g(B())).__name__)
-    A* g_1 = ::snk::unpack_other_types::g(snakehead::make<A>());  SNK_KEEP(g_1); SNK_CHECK(33);
-    snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(g_1));
-            SNK_KEEP(snk_u); SNK_DROP(g_1); SNK_GC();
-    A* g_2 = ::snk::unpack_other_types::g(snakehead::make<B>());  SNK_KEEP(g_2); SNK_CHECK(33);
-    snakehead::str snk_u_1 = snakehead::type_attr_name(snakehead::type_of(g_2));
-            SNK_KEEP(snk_u_1); SNK_DROP(g_2); SNK_GC();
-    snakehead::print(snk_u, snk_u_1);
+    A* g_1 = unpack_other_types::g(py::make<A>());  SNK_KEEP(g_1); SNK_CHECK(33);
+    str snk_u = py::type_attr_name(py::type_of(g_1));  SNK_KEEP(snk_u); SNK_DROP(g_1); SNK_GC();
+    A* g_2 = unpack_other_types::g(py::make<B>());  SNK_KEEP(g_2); SNK_CHECK(33);
+    str snk_u_1 = py::type_attr_name(py::type_of(g_2));  SNK_KEEP(snk_u_1); SNK_DROP(g_2); SNK_GC();
+    py::print(snk_u, snk_u_1);
             SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(33);
 
-    ::snk::unpack_other_types::h(std::variant<snakehead::Int, snakehead::str>{
-            std::in_place_index<0>, 3}, 1.5,
-            snakehead::list<std::pair<snakehead::Int, snakehead::str>>{
-            std::pair<snakehead::Int, snakehead::str>{8, "e"}});  SNK_CHECK(52);
-    ::snk::unpack_other_types::h(std::variant<snakehead::Int, snakehead::str>{
-            std::in_place_index<1>, "z"}, 1.5,
-            snakehead::list<std::pair<snakehead::Int, snakehead::str>>{
-            std::pair<snakehead::Int, snakehead::str>{8, "e"}});  SNK_CHECK(53);
-    ::snk::unpack_other_types::o =
-            snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-    ::snk::unpack_other_types::w =
-            snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
-    if (::snk::unpack_other_types::w.index() != 1) {
+    unpack_other_types::h(std::variant<Int, str>{std::in_place_index<0>, 3}, 1.5,
+            list<std::pair<Int, str>>{std::pair<Int, str>{8, "e"}});  SNK_CHECK(52);
+    unpack_other_types::h(std::variant<Int, str>{std::in_place_index<1>, "z"}, 1.5,
+            list<std::pair<Int, str>>{std::pair<Int, str>{8, "e"}});  SNK_CHECK(53);
+    unpack_other_types::o = py::stored_global<Optional<Int>>(Optional<Int>{py::nothing});
+    unpack_other_types::w = py::stored_global<Optional<Int>>(Optional<Int>{py::some, 3});
+    if (unpack_other_types::w != none) {
         // L57: o, w = w, o
-        std::pair<snakehead::Int, std::variant<snakehead::Int, std::monostate>> values_1 =
-                std::pair<snakehead::Int, std::variant<snakehead::Int, std::monostate>>{
-                *std::get_if<0>(&::snk::unpack_other_types::w), ::snk::unpack_other_types::o};
+        std::pair<Int, Optional<Int>> values_1 =
+                std::pair<Int, Optional<Int>>{*unpack_other_types::w, unpack_other_types::o};
                 SNK_KEEP(values_1); SNK_GC();
-        snakehead::Int snk_h_unpacked57_4_0 = values_1.first;
-        ::snk::unpack_other_types::w =
-                snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(
-                values_1.second);  SNK_DROP(values_1);
-        ::snk::unpack_other_types::o =
-                snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                snk_h_unpacked57_4_0});
+        Int unpacked57 = values_1.first;
+        unpack_other_types::w = py::stored_global<Optional<Int>>(values_1.second);
+                SNK_DROP(values_1);
+        unpack_other_types::o = py::stored_global<Optional<Int>>(
+                Optional<Int>{py::some, unpacked57});
     }
-    snakehead::print(::snk::unpack_other_types::union_text_(::snk::unpack_other_types::o),
-            ::snk::unpack_other_types::union_text_(::snk::unpack_other_types::w));
-            SNK_CHECK_GC(58);
+    py::print(unpack_other_types::union_text_(unpack_other_types::o),
+            unpack_other_types::union_text_(unpack_other_types::w));  SNK_CHECK_GC(58);
 }
 
 // The module's initialisation (unpack_other_types.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -223,27 +188,25 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::unpack_other_types::snk_h_init();  SNK_CHECK(30);
+    unpack_other_types::snk_h_init();  SNK_CHECK(30);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer&) const {}
+void A::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-        snakehead::type_id("__main__", "A"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<A>};
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0,
-        &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        snakehead::type_id("__main__", "B"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<B>, 1, snakehead::ancestors<A>};
+const py::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0, &B::descriptor};
+const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
+        py::ancestors<A>};
 
 }  // namespace snk::unpack_other_types

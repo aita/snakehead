@@ -18,15 +18,20 @@ export module bytes_codec_handlers;
 
 import snakehead;
 
+namespace snk::bytes_codec_handlers {
+
+namespace py = snakehead;
+using py::bytes, py::str;
+
+}  // namespace snk::bytes_codec_handlers
+
 export namespace snk::bytes_codec_handlers {
 
-inline constexpr const char* snk_file_ = "bytes_codec_handlers.py";
-
 // L7: def decoded(b: bytes, enc: str, errors: str) -> None:
-void decoded(snakehead::bytes b, snakehead::str enc, snakehead::str errors);
+void decoded(bytes b, str enc, str errors);
 
 // L14: def encoded(s: str, enc: str, errors: str) -> None:
-void encoded(snakehead::str s, snakehead::str enc, snakehead::str errors);
+void encoded(str s, str enc, str errors);
 
 // L21: def main() -> None:
 void main();

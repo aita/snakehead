@@ -15,35 +15,40 @@ export module io_unnamed;
 
 import snakehead;
 
+namespace snk::io_unnamed {
+
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::io_unnamed
+
 export namespace snk::io_unnamed {
 
-inline constexpr const char* snk_file_ = "io_unnamed.py";
-
-inline snakehead::str ROOT{};
+inline str ROOT{};
 
 // L9: def free() -> int:
 // The lowest descriptor free: the same as before if everything is closed.
-SNK_SMALL snakehead::Int free();
+SNK_SMALL Int free();
 
 // L16: def first(path: str) -> str:
-snakehead::str first(snakehead::str path);
+str first(str path);
 
 // L22: def fails(n: int) -> str:
-snakehead::str fails(snakehead::Int n);
+str fails(Int n);
 
 // L28: def loops(path: str) -> None:
-void loops(snakehead::str path);
+void loops(str path);
 
 // L58: def statements(path: str) -> None:
-void statements(snakehead::str path);
+void statements(str path);
 
 // L84: def main() -> None:
 SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ROOT);
+    py::trace(tracer, ROOT);
 }
 
 // io_unnamed.py's top, which the initialisation runs.

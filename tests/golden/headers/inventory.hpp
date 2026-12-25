@@ -17,12 +17,15 @@
 
 namespace snk::inventory {
 
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::Int, py::Object, py::list, py::str;
+
 inline constexpr const char* snk_file_ = "inventory.py";
 
 // L12: class Kind(Enum):
 enum class Kind { FOOD, TOY };
-inline constexpr snakehead::Descriptor Kind_type_{"Kind", nullptr, nullptr, "inventory",
-        snakehead::type_id("inventory", "Kind"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Kind_type_{"Kind", nullptr, nullptr, "inventory",
+        py::type_id("inventory", "Kind"), py::Kind::Enum};
 
 inline constexpr std::array<Kind, 2> enum_members_(Kind)
 {
@@ -35,14 +38,14 @@ inline const char* enum_name_(Kind c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Kind c)
+inline Int enum_value_(Kind c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Kind(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Kind, snakehead::Int value)
+inline int enum_index_(Kind, Int value)
 {
     for (Kind c : enum_members_(Kind{}))
         if (enum_value_(c) == value)
@@ -52,15 +55,15 @@ inline int enum_index_(Kind, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Kind, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Kind, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Kind";
+    message = py::to_text(value) + " is not a valid Kind";
     return message.c_str();
 }
 
 // Kind[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Kind, const snakehead::str& name)
+inline int enum_name_index_(Kind, const str& name)
 {
     for (Kind c : enum_members_(Kind{}))
         if (name == enum_name_(c))
@@ -72,17 +75,16 @@ inline std::string to_text(Kind c) { return std::string("Kind.") + enum_name_(c)
 
 inline std::string repr_text(Kind c)
 {
-    return std::string("<Kind.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Kind.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Kind c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Kind c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Kind a, Kind b) { return a == b; }
 
 // L20: class Priority(IntEnum):
 enum class Priority { LOW, HIGH };
-inline constexpr snakehead::Descriptor Priority_type_{"Priority", nullptr, nullptr, "inventory",
-        snakehead::type_id("inventory", "Priority"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Priority_type_{"Priority", nullptr, nullptr, "inventory",
+        py::type_id("inventory", "Priority"), py::Kind::Enum};
 
 inline constexpr std::array<Priority, 2> enum_members_(Priority)
 {
@@ -95,14 +97,14 @@ inline const char* enum_name_(Priority c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Priority c)
+inline Int enum_value_(Priority c)
 {
     constexpr std::int64_t values[] = {1, 3};
     return values[static_cast<int>(c)];
 }
 
 // Priority(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Priority, snakehead::Int value)
+inline int enum_index_(Priority, Int value)
 {
     for (Priority c : enum_members_(Priority{}))
         if (enum_value_(c) == value)
@@ -112,15 +114,15 @@ inline int enum_index_(Priority, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Priority, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Priority, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Priority";
+    message = py::to_text(value) + " is not a valid Priority";
     return message.c_str();
 }
 
 // Priority[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Priority, const snakehead::str& name)
+inline int enum_name_index_(Priority, const str& name)
 {
     for (Priority c : enum_members_(Priority{}))
         if (name == enum_name_(c))
@@ -128,131 +130,127 @@ inline int enum_name_index_(Priority, const snakehead::str& name)
     return -1;
 }
 
-inline std::string to_text(Priority c) { return snakehead::to_text(enum_value_(c)); } 
+inline std::string to_text(Priority c) { return py::to_text(enum_value_(c)); } 
         // str() of an IntEnum member: its value
 
 inline std::string repr_text(Priority c)
 {
-    return std::string("<Priority.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) +
-        ">";
+    return std::string("<Priority.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Priority c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Priority c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Priority a, Priority b) { return a == b; }
 
 inline constexpr std::int64_t LIMIT = 5;
 
 // L25: class StockError(Exception):
-struct StockError : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct StockError : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L29: class Stock:
-struct Stock : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Stock : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     Kind kind{};
-    snakehead::Int count{};
+    Int count{};
 
     // L30: def __init__(self, kind: Kind, count: int) -> None:
-    SNK_SMALL void init_(Kind kind, snakehead::Int count);
+    SNK_SMALL void init_(Kind kind, Int count);
 
     // L34: def take(self, n: int) -> int:
-    snakehead::Int take(snakehead::Int n);
+    Int take(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L41: def counts(stocks: list[Stock]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct counts final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct counts final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::list<Stock*> stocks;
+    list<Stock*> stocks;
     Stock* s = nullptr;
-    snakehead::list<Stock*> s_seq_1;
-    snakehead::iterator_of<snakehead::list<Stock*>> s_it_1;
+    list<Stock*> s_seq_1;
+    py::iterator_of<list<Stock*>> s_it_1;
 
-    explicit counts(snakehead::list<Stock*> stocks);
+    explicit counts(list<Stock*> stocks);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L46: def guarded(stocks: list[Stock]) -> Iterator[int]:
 // A yield inside try/finally: the finally runs when a loop in another module leaves early.
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct guarded final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct guarded final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::list<Stock*> stocks;
+    void close_dropped() override { py::close_generator(this); }
+    list<Stock*> stocks;
     Stock* s = nullptr;
-    snakehead::list<Stock*> s_seq_1;
-    snakehead::iterator_of<snakehead::list<Stock*>> s_it_1;
+    list<Stock*> s_seq_1;
+    py::iterator_of<list<Stock*>> s_it_1;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
-    snakehead::BaseException* held_1 = nullptr;
-    snakehead::BaseException* fprev_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
+    BaseException* held_1 = nullptr;
+    BaseException* fprev_1 = nullptr;
 
-    explicit guarded(snakehead::list<Stock*> stocks);
+    explicit guarded(list<Stock*> stocks);
 
     // L48: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Int& out);
+    bool body_1(Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L55: def pick[T](xs: list[T], i: int) -> T:
-template <class T> T pick(snakehead::list<T> xs, snakehead::Int i)
+template <class T> T pick(list<T> xs, Int i)
 {
     SNK_DEF_LEAF("pick", 55, T);
 
     // L56: return xs[i % len(xs)]
-    snakehead::Int mod_1{};
-    SNK_REQUIRE(snakehead::mod(i, snakehead::len(xs), mod_1), 56);
-    T item_1 = snakehead::unfilled<T>();
+    Int mod_1{};
+    SNK_REQUIRE(py::mod(i, py::len(xs), mod_1), 56);
+    T item_1 = py::unfilled<T>();
     SNK_REQUIRE(xs.item(mod_1, item_1), 56);
     return item_1;
 }
 
 // L59: @noalloc
 // L60: def clamp(n: int) -> int:
-SNK_SMALL snakehead::Int clamp(snakehead::Int n);
+SNK_SMALL Int clamp(Int n);
 
 // L16: def label(self) -> str:
-SNK_SMALL snakehead::str Kind_label(Kind self);
+SNK_SMALL str Kind_label(Kind self);
 
 }  // namespace snk::inventory

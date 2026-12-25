@@ -14,52 +14,57 @@ export module eq_optional;
 
 import snakehead;
 
+namespace snk::eq_optional {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional;
+
+}  // namespace snk::eq_optional
+
 export namespace snk::eq_optional {
 
-inline constexpr const char* snk_file_ = "eq_optional.py";
-
 // L7: class T:
-struct T : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct T : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     // L8: def __init__(self, n: int = 0) -> None:
-    SNK_SMALL void init_(snakehead::Int n = 0);
+    SNK_SMALL void init_(Int n = 0);
 
     // L11: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(T* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: class U(T):
 struct U : T {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: @dataclass(frozen=True)
 // L23: class V:
 struct V {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
+    static const py::Descriptor descriptor;
+    Int x;
 
     // L26: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(const V& other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L30: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<T> t{};
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<T> t{};
 
     // L31: def __init__(self, t: T | None) -> None:
     SNK_SMALL void init_(T* t);
@@ -67,17 +72,17 @@ struct Holder : snakehead::Object {
     // L34: def same(self, other: "Holder") -> bool:
     bool same(Holder* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L38: def make(n: int) -> T | None:
-SNK_SMALL T* make(snakehead::Int n);
+SNK_SMALL T* make(Int n);
 
 // L45: def compare(x: T | None, y: T | None, u: U | None) -> None:
 void compare(T* x, T* y, U* u);
 
 // L64: def values(a: V | None, b: V | None) -> None:
-void values(std::variant<V, std::monostate> a, std::variant<V, std::monostate> b);
+void values(Optional<V> a, Optional<V> b);
 
 // eq_optional.py's top, which the initialisation runs.
 void snk_h_top();

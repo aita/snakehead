@@ -22,19 +22,19 @@ namespace snk::generator_method_later {
 Bag_each::Bag_each(Bag* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Bag_each::snk_h_step(snakehead::Int& out)
+bool Bag_each::snk_h_step(Int& out)
 {
     SNK_PART_OF("Bag_each", 10);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        i_from_1 = snakehead::Int(0);
+        i_from_1 = Int(0);
         i_to_1 = self->n;
-        i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
+        i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
         for (; i_range_1.next(i); ) {  SNK_GC(); SNK_LEAVE_POLL();
             // L12: yield i
             out = i;  SNK_KEEP(out);
@@ -49,61 +49,61 @@ bool Bag_each::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Bag_each::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool Bag_each::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Bag_each::next(snakehead::Int& out)
+bool Bag_each::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 Bag_pair::Bag_pair() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Bag_pair::snk_h_step(snakehead::str& out)
+bool Bag_pair::snk_h_step(str& out)
 {
     SNK_PART_OF("Bag_pair", 15);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L16: yield "a"
         out = "a";  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 16);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 16);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
         // L17: yield "b"
         out = "b";  SNK_KEEP(out);
         state = 2;
         return true;
     case 2:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 17);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 17);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
     }
     state = -1;
@@ -111,49 +111,49 @@ bool Bag_pair::snk_h_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Bag_pair::snk_h_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool Bag_pair::snk_h_next(str& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Bag_pair::next(snakehead::str& out)
+bool Bag_pair::next(str& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 // L7: def __init__(self, n: int) -> None:
-void Bag::init_(snakehead::Int n)
+void Bag::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L10: def each(self) -> Iterator[int]:
-snakehead::Iterator<snakehead::Int>* Bag::each()
+Iterator<Int>* Bag::each()
 {
-    SNK_DEF("each", 10, snakehead::Iterator<snakehead::Int>*);
+    SNK_DEF("each", 10, Iterator<Int>*);
 
-    return snakehead::make<::snk::generator_method_later::Bag_each>(this);
+    return py::make<generator_method_later::Bag_each>(this);
 }
 
 // L15: def pair() -> Iterator[str]:
-snakehead::Iterator<snakehead::str>* Bag::pair()
+Iterator<str>* Bag::pair()
 {
-    SNK_DEF("pair", 15, snakehead::Iterator<snakehead::str>*);
+    SNK_DEF("pair", 15, Iterator<str>*);
 
-    return snakehead::make<::snk::generator_method_later::Bag_pair>();
+    return py::make<generator_method_later::Bag_pair>();
 }
 
 // L21: def __init__(self, bag: Bag) -> None:
@@ -163,90 +163,80 @@ void User::init_(Bag* bag)
 }
 
 // L24: def total(self) -> int:
-snakehead::Int User::total()
+Int User::total()
 {
-    SNK_DEF("total", 24, snakehead::Int);
+    SNK_DEF("total", 24, Int);
 
-    snakehead::Int t = 0;
-    snakehead::Int i;
-    ::snk::generator_method_later::Bag_each* Bag_each_1 =
-            snakehead::make<::snk::generator_method_later::Bag_each>(bag);
-            SNK_ROOTS(t, i, Bag_each_1);
+    Int t = 0;
+    Int i;
+    generator_method_later::Bag_each* Bag_each_1 =
+            py::make<generator_method_later::Bag_each>(this->bag);  SNK_ROOTS(t, i, Bag_each_1);
     while (Bag_each_1->snk_h_next(i)) {  SNK_KEEP(i); SNK_GC_POLL(26);
-        t = snakehead::own::add<1>(t, i);  SNK_KEEP(t);
+        t = py::own::add<1>(t, i);  SNK_KEEP(t);
     }
             SNK_KEEP(i); SNK_DROP(Bag_each_1); SNK_CHECK_GC(26);
     return t;
 }
 
 // L30: def squares(self) -> list[int]:
-snakehead::list<snakehead::Int> User::squares()
+list<Int> User::squares()
 {
-    SNK_DEF("squares", 30, snakehead::list<snakehead::Int>);
+    SNK_DEF("squares", 30, list<Int>);
 
-    snakehead::list<snakehead::Int> snk_h_comp_31_15;
-    snakehead::Int snk_h_v_i_31_15;
-    ::snk::generator_method_later::Bag_each* Bag_each_1 =
-            snakehead::make<::snk::generator_method_later::Bag_each>(bag);
-            SNK_ROOTS(snk_h_comp_31_15, snk_h_v_i_31_15, Bag_each_1);
-    while (Bag_each_1->snk_h_next(snk_h_v_i_31_15)) {  SNK_KEEP(snk_h_v_i_31_15); SNK_GC_POLL(31);
-        if (static_cast<std::int64_t>(snk_h_v_i_31_15.low_bits() & 1ULL) == 1) {
-            snk_h_comp_31_15.append(snk_h_v_i_31_15 * snk_h_v_i_31_15);
+    list<Int> comp;
+    Int i;
+    generator_method_later::Bag_each* Bag_each_1 =
+            py::make<generator_method_later::Bag_each>(this->bag);  SNK_ROOTS(comp, i, Bag_each_1);
+    while (Bag_each_1->snk_h_next(i)) {  SNK_KEEP(i); SNK_GC_POLL(31);
+        if (static_cast<std::int64_t>(i.low_bits() & 1ULL) == 1) {
+            comp.append(i * i);
         }
     }
-            SNK_KEEP(snk_h_v_i_31_15); SNK_DROP(Bag_each_1); SNK_CHECK_GC(31);
-    return snk_h_comp_31_15;
+            SNK_KEEP(i); SNK_DROP(Bag_each_1); SNK_CHECK_GC(31);
+    return comp;
 }
 
 // L33: def names(self) -> str:
-snakehead::str User::names()
+str User::names()
 {
-    SNK_DEF("names", 33, snakehead::str);
+    SNK_DEF("names", 33, str);
 
     // L34: return "".join(s for s in Bag.pair())
-    snakehead::list<snakehead::str> snk_h_comp_34_22;
-    snakehead::str snk_h_v_s_34_22;
-    ::snk::generator_method_later::Bag_pair* Bag_pair_1 =
-            snakehead::make<::snk::generator_method_later::Bag_pair>();
-            SNK_ROOTS(snk_h_comp_34_22, snk_h_v_s_34_22, Bag_pair_1);
-    while (Bag_pair_1->snk_h_next(snk_h_v_s_34_22)) {  SNK_KEEP(snk_h_v_s_34_22); SNK_GC_POLL(34);
-        snk_h_comp_34_22.append(snk_h_v_s_34_22);
+    list<str> comp;
+    str s;
+    generator_method_later::Bag_pair* Bag_pair_1 = py::make<generator_method_later::Bag_pair>();
+            SNK_ROOTS(comp, s, Bag_pair_1);
+    while (Bag_pair_1->snk_h_next(s)) {  SNK_KEEP(s); SNK_GC_POLL(34);
+        comp.append(s);
     }
-            SNK_KEEP(snk_h_v_s_34_22); SNK_DROP(Bag_pair_1, snk_h_v_s_34_22); SNK_CHECK_GC(34);
-    return snakehead::str("").join(snk_h_comp_34_22);
+            SNK_KEEP(s); SNK_DROP(Bag_pair_1, s); SNK_CHECK_GC(34);
+    return str("").join(comp);
 }
 
 // L52: def main() -> None:
 void main()
 {
     SNK_DEF("main", 52, void);
-    SNK_ROOTS((snakehead::stack<User>) user_obj,
-            (snakehead::stack<Tagged<snakehead::str>>) tagged_obj,
-            (snakehead::stack<Tagged<double>>) tagged_obj_1, (User*) user, (snakehead::Int) total_1,
-            (snakehead::list<snakehead::Int>) squares_1, (snakehead::list<snakehead::str>) tags_1,
-            (snakehead::Int) highest_1);
+    SNK_ROOTS((py::stack<User>) user_obj, (py::stack<Tagged<str>>) tagged_obj,
+            (py::stack<Tagged<double>>) tagged_obj_1, (User*) user, (Int) total_1,
+            (list<Int>) squares_1, (list<str>) tags_1, (Int) highest_1);
 
-    snakehead::stack<User> user_obj;  SNK_KEEP(user_obj);
-    snakehead::stack<Tagged<snakehead::str>> tagged_obj;  SNK_KEEP(tagged_obj);
-    snakehead::stack<Tagged<double>> tagged_obj_1;  SNK_KEEP(tagged_obj_1);
-    User* user = snakehead::init(user_obj.make(), snakehead::init(snakehead::make<Bag>(), 6));
-            SNK_KEEP(user); SNK_GC();
+    py::stack<User> user_obj;  SNK_KEEP(user_obj);
+    py::stack<Tagged<str>> tagged_obj;  SNK_KEEP(tagged_obj);
+    py::stack<Tagged<double>> tagged_obj_1;  SNK_KEEP(tagged_obj_1);
+    User* user = py::init(user_obj.make(), py::init(py::make<Bag>(), 6));  SNK_KEEP(user); SNK_GC();
     // L54: print(user.total(), user.squares(), user.names())
-    snakehead::Int total_1 = user->total();  SNK_KEEP(total_1); SNK_CHECK(54);
-    snakehead::list<snakehead::Int> squares_1 = user->squares();
-            SNK_KEEP(squares_1); SNK_CHECK(54);
-    snakehead::str names_1 = user->names();  SNK_DROP(user); SNK_CHECK(54);
-    snakehead::print(total_1, squares_1, names_1);
+    Int total_1 = user->total();  SNK_KEEP(total_1); SNK_CHECK(54);
+    list<Int> squares_1 = user->squares();  SNK_KEEP(squares_1); SNK_CHECK(54);
+    str names_1 = user->names();  SNK_DROP(user); SNK_CHECK(54);
+    py::print(total_1, squares_1, names_1);
             SNK_KEEP(squares_1, total_1); SNK_DROP(squares_1); SNK_CHECK_GC(54);
     // L55: print(Tagged(Bag(3), "x").tags(), Tagged(Bag(4), 1.5).highest())
-    snakehead::list<snakehead::str> tags_1 =
-            snakehead::init(tagged_obj.make(), snakehead::init(snakehead::make<Bag>(), 3),
-            "x")->tags();  SNK_KEEP(tags_1); SNK_CHECK_GC(55);
-    snakehead::Int highest_1 = snakehead::init(tagged_obj_1.make(),
-            snakehead::init(snakehead::make<Bag>(), 4), 1.5)->highest();
+    list<str> tags_1 = py::init(tagged_obj.make(), py::init(py::make<Bag>(), 3), "x")->tags();
+            SNK_KEEP(tags_1); SNK_CHECK_GC(55);
+    Int highest_1 = py::init(tagged_obj_1.make(), py::init(py::make<Bag>(), 4), 1.5)->highest();
             SNK_KEEP(highest_1); SNK_CHECK_GC(55);
-    snakehead::print(tags_1, highest_1);
-            SNK_KEEP(highest_1, tags_1); SNK_DROP(tags_1); SNK_CHECK_GC(55);
+    py::print(tags_1, highest_1);  SNK_KEEP(highest_1, tags_1); SNK_DROP(tags_1); SNK_CHECK_GC(55);
 }
 
 // generator_method_later.py's top, which the initialisation runs.
@@ -254,21 +244,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::generator_method_later::main();  SNK_CHECK_GC(58);
+    generator_method_later::main();  SNK_CHECK_GC(58);
 }
 
 // The module's initialisation (generator_method_later.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -277,40 +267,40 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::generator_method_later::snk_h_init();  SNK_CHECK(58);
+    generator_method_later::snk_h_init();  SNK_CHECK(58);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Bag::trace_fields(snakehead::Tracer& t) const
+void Bag::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Bag, "Bag", "__main__");
 
-void User::trace_fields(snakehead::Tracer& t) const
+void User::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->bag);
+    py::trace(t, this->bag);
 }
 
 SNK_CLASS_TABLES(User, "User", "__main__");
 
-void Bag_each::trace_fields(snakehead::Tracer& t) const
+void Bag_each::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->i);
-    snakehead::trace(t, this->i_from_1);
-    snakehead::trace(t, this->i_to_1);
-    snakehead::trace(t, this->i_range_1);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->i);
+    py::trace(t, this->i_from_1);
+    py::trace(t, this->i_to_1);
+    py::trace(t, this->i_range_1);
 }
 
 SNK_GENERATOR_TABLES(Bag_each, "Bag_each");
 
-void Bag_pair::trace_fields(snakehead::Tracer& t) const
+void Bag_pair::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
 }
 
 SNK_GENERATOR_TABLES(Bag_pair, "Bag_pair");

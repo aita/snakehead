@@ -14,16 +14,13 @@ export module tally;
 
 import snakehead;
 
-export namespace snk::tally {
-
-inline constexpr const char* snk_file_ = "tally.py";
-
-}  // namespace snk::tally
-
 namespace snk::tally {
 
+namespace py = snakehead;
+using py::Int;
+
 // L7: def _square(i: int) -> int:
-SNK_SMALL snakehead::Int _square(snakehead::Int i);
+SNK_SMALL Int _square(Int i);
 
 }  // namespace snk::tally
 

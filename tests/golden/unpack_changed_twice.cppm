@@ -16,9 +16,13 @@ export module unpack_changed_twice;
 
 import snakehead;
 
-export namespace snk::unpack_changed_twice {
+namespace snk::unpack_changed_twice {
 
-inline constexpr const char* snk_file_ = "unpack_changed_twice.py";
+namespace py = snakehead;
+
+}  // namespace snk::unpack_changed_twice
+
+export namespace snk::unpack_changed_twice {
 
 // L5: def main() -> None:
 void main();

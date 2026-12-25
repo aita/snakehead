@@ -33,4 +33,4 @@ def $info_bad() -> CacheInfo: may allocate
 def $clear_bad() -> None: noalloc
 def $init() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError, IndexError, NameError; may allocate
 def $start() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError, IndexError, NameError; may allocate
-cpp-interface 05ad72e587356f52b1787844f60a8ed3
+cpp-interface 579168af8ced76b444cad76ae96fe2a5

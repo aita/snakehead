@@ -1,54 +1,54 @@
 snakehead-sourcemap 1
 file dynamic_fall_off.cppm dynamic_fall_off.py
-20 25 class Box:
-45 35 def inner(m):
-g 79
-80 35 def inner(m):
-g 84
-85 35 def inner(m):
+25 25 class Box:
+50 35 def inner(m):
+g 81
+82 35 def inner(m):
+g 85
+86 35 def inner(m):
 file dynamic_fall_off.impl.cpp dynamic_fall_off.py
-19 26 def __init__(self, v):
-21 27 self.v = v
-25 29 def get(self, want):
-29 30 if want:
-30 31 return self.v
-32 30 if want:
-f 26 33 29 get
-36 5 def sign(x):
-40 6 if x > 0:
-41 7 return "plus"
-42 8 elif x < 0:
-43 9 return "minus"
-45 6 if x > 0:
-f 37 46 5 sign
-49 12 def find(xs, y):
-56 13 for i in range(len(xs)):
-66 14 if xs[i] == y:
-67 15 return i
-74 14 if xs[i] == y:
-75 15 return i
-80 13 for i in range(len(xs)):
-f 50 81 12 find
-84 18 def tried(s):
-90 19 try:
-92 20 return int(s)
-l 91 95
-97 22 print("not a number:", s)
-l 96 98
-99 19 try:
-f 85 102 18 tried
-104 35 def inner(m):
-108 36 if m:
-109 37 return n
-111 36 if m:
-f 105 112 35 inner
-115 34 def outer(n):
-119 35 def inner(m):
-123 39 return [inner(0), inner(1)]
-f 116 127 34 outer
-130 42 print(sign(2), sign(-1), sign(0))
-146 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
-152 44 print(tried("12"), tried("x"))
-157 45 print(Box(5).get(1), Box(5).get(0), outer(3))
-f 131 165 1 <module>
-169 42 print(sign(2), sign(-1), sign(0))
+23 26 def __init__(self, v):
+25 27 self.v = v
+29 29 def get(self, want):
+33 30 if want:
+34 31 return self.v
+36 30 if want:
+f 30 37 29 get
+40 5 def sign(x):
+44 6 if x > 0:
+45 7 return "plus"
+46 8 elif x < 0:
+47 9 return "minus"
+49 6 if x > 0:
+f 41 50 5 sign
+53 12 def find(xs, y):
+60 13 for i in range(len(xs)):
+70 14 if xs[i] == y:
+71 15 return i
+78 14 if xs[i] == y:
+79 15 return i
+84 13 for i in range(len(xs)):
+f 54 85 12 find
+88 18 def tried(s):
+94 19 try:
+96 20 return int(s)
+l 95 99
+101 22 print("not a number:", s)
+l 100 102
+103 19 try:
+f 89 106 18 tried
+108 35 def inner(m):
+112 36 if m:
+113 37 return n
+115 36 if m:
+f 109 116 35 inner
+119 34 def outer(n):
+123 35 def inner(m):
+126 39 return [inner(0), inner(1)]
+f 120 129 34 outer
+132 42 print(sign(2), sign(-1), sign(0))
+147 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
+151 44 print(tried("12"), tried("x"))
+155 45 print(Box(5).get(1), Box(5).get(0), outer(3))
+f 133 160 1 <module>
+164 42 print(sign(2), sign(-1), sign(0))

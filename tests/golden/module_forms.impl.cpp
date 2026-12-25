@@ -25,32 +25,32 @@ import collections;
 namespace snk::module_forms {
 
 // (the __init__ @dataclass generates)
-void P::init_(snakehead::list<snakehead::Int> xs, snakehead::Int y)
+void P::init_(list<Int> xs, Int y)
 {
-    this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
-    this->y = snakehead::stored<snakehead::Int>(this, y);
+    this->xs = py::stored<list<Int>>(this, xs);
+    this->y = py::stored<Int>(this, y);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str P::repr_() const
+str P::repr_() const
 {
-    return snakehead::format("P(xs=", xs, ", y=", y, ")");
+    return py::format("P(xs=", xs, ", y=", y, ")");
 }
 
 // (the __init__ @dataclass generates)
-void Q::init_(snakehead::Int a, std::variant<snakehead::Int, std::monostate> b)
+void Q::init_(Int a, Optional<Int> b)
 {
-    this->a = snakehead::stored<snakehead::Int>(this, a);
-    this->b = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, b);
+    this->a = py::stored<Int>(this, a);
+    this->b = py::stored<Optional<Int>>(this, b);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Q::repr_() const
+str Q::repr_() const
 {
-    const auto snk_h_text_b = ::snk::module_forms::union_repr_(b);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("Q(a=", a, ", b=", snk_h_text_b, ")");
+    const auto text_b = module_forms::union_repr_(b);
+    if (py::raised())
+        return str();
+    return py::format("Q(a=", a, ", b=", text_b, ")");
 }
 
 // L39: def __enter__(self) -> C:
@@ -61,98 +61,90 @@ SNK_SMALL C* C::enter_()
 
 // L42: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c:
 //         types.TracebackType | None) -> None:
-SNK_SMALL bool C::exit_(snakehead::BaseException*)
+SNK_SMALL bool C::exit_(BaseException*)
 {
     SNK_DEF("__exit__", 42, bool);
 
-    snakehead::print("exit");
+    py::print("exit");
     return false;
 }
 
 // L45: def run(self) -> int:
-SNK_SMALL snakehead::Int C::run()
+SNK_SMALL Int C::run()
 {
     return 7;
 }
 
 // L67: def __init__(self, t: int) -> None:
-SNK_SMALL void Clock::init_(snakehead::Int t)
+SNK_SMALL void Clock::init_(Int t)
 {
-    this->t = snakehead::stored<snakehead::Int>(this, t);
+    this->t = py::stored<Int>(this, t);
 }
 
 // L74: def __init__(self) -> None:
 SNK_SMALL void Noted::init_()
 {
-    note = 5;
+    this->note = 5;
 }
 
 // L53: def apply(f: collections.abc.Callable[[int], int], xs: abc.Iterable[int]) -> list[int]:
-snakehead::list<snakehead::Int> apply(snakehead::fn<snakehead::Int(snakehead::Int)> f,
-        snakehead::list<snakehead::Int> xs)
+list<Int> apply(fn<Int(Int)> f, list<Int> xs)
 {
-    SNK_DEF("apply", 53, snakehead::list<snakehead::Int>);
+    SNK_DEF("apply", 53, list<Int>);
 
-    snakehead::list<snakehead::Int> snk_h_comp_54_11;
-            SNK_ROOTS(f, xs, snk_h_comp_54_11, (snakehead::Int) snk_h_v_t_54_11);
-    for (snakehead::Int snk_h_v_t_54_11 : xs) {  SNK_KEEP(snk_h_v_t_54_11); SNK_GC_POLL(54);
-        snk_h_comp_54_11.append(f(snk_h_v_t_54_11));  SNK_KEEP(snk_h_v_t_54_11);
+    list<Int> comp;  SNK_ROOTS(f, xs, comp, (Int) t);
+    for (Int t : xs) {  SNK_KEEP(t); SNK_GC_POLL(54);
+        comp.append(f(t));  SNK_KEEP(t);
     }
-    return snk_h_comp_54_11;
+    return comp;
 }
 
 // L53: def apply(f: collections.abc.Callable[[int], int], xs: abc.Iterable[int]) -> list[int]:
-snakehead::list<snakehead::Int> snk_h_ov1_apply(snakehead::fn<snakehead::Int(snakehead::Int)> f,
-        snakehead::tuple_of<snakehead::Int> xs)
+list<Int> snk_h_ov1_apply(fn<Int(Int)> f, tuple_of<Int> xs)
 {
-    SNK_DEF("apply", 53, snakehead::list<snakehead::Int>);
+    SNK_DEF("apply", 53, list<Int>);
 
-    snakehead::list<snakehead::Int> snk_h_comp_54_4100011;
-            SNK_ROOTS(f, xs, snk_h_comp_54_4100011, (snakehead::Int) snk_h_v_t_54_4100011);
-    for (snakehead::Int snk_h_v_t_54_4100011 : xs) {
-                SNK_KEEP(snk_h_v_t_54_4100011); SNK_GC_POLL(54);
-        snk_h_comp_54_4100011.append(f(snk_h_v_t_54_4100011));  SNK_KEEP(snk_h_v_t_54_4100011);
+    list<Int> comp;  SNK_ROOTS(f, xs, comp, (Int) t);
+    for (Int t : xs) {  SNK_KEEP(t); SNK_GC_POLL(54);
+        comp.append(f(t));  SNK_KEEP(t);
     }
-    return snk_h_comp_54_4100011;
+    return comp;
 }
 
 // L53: def apply(f: collections.abc.Callable[[int], int], xs: abc.Iterable[int]) -> list[int]:
-snakehead::list<snakehead::Int> snk_h_ov2_apply(snakehead::fn<snakehead::Int(snakehead::Int)> f,
-        snakehead::Iterator<snakehead::Int>* xs)
+list<Int> snk_h_ov2_apply(fn<Int(Int)> f, Iterator<Int>* xs)
 {
-    SNK_DEF("apply", 53, snakehead::list<snakehead::Int>);
+    SNK_DEF("apply", 53, list<Int>);
 
-    snakehead::list<snakehead::Int> snk_h_comp_54_4200011;
-    snakehead::Int snk_h_v_t_54_4200011;
+    list<Int> comp;
+    Int t;
     // L54: [f(t) for t in xs]
-    snakehead::Iterator<snakehead::Int>* generator_1 = xs;
-            SNK_ROOTS(f, snk_h_comp_54_4200011, snk_h_v_t_54_4200011, generator_1);
-    while (generator_1->next(snk_h_v_t_54_4200011)) {
-                SNK_KEEP(snk_h_v_t_54_4200011); SNK_GC_POLL(54);
-        snk_h_comp_54_4200011.append(f(snk_h_v_t_54_4200011));  SNK_KEEP(snk_h_v_t_54_4200011);
+    Iterator<Int>* generator_1 = xs;  SNK_ROOTS(f, comp, t, generator_1);
+    while (generator_1->next(t)) {  SNK_KEEP(t); SNK_GC_POLL(54);
+        comp.append(f(t));  SNK_KEEP(t);
     }
-            SNK_KEEP(snk_h_v_t_54_4200011); SNK_DROP(f, generator_1); SNK_CHECK_GC(54);
-    return snk_h_comp_54_4200011;
+            SNK_KEEP(t); SNK_DROP(f, generator_1); SNK_CHECK_GC(54);
+    return comp;
 }
 
 // L57: def shadow(t: list[int], field: int) -> int:
-SNK_SMALL snakehead::Int shadow(snakehead::list<snakehead::Int> t, snakehead::Int field)
+SNK_SMALL Int shadow(list<Int> t, Int field)
 {
-    SNK_DEF_LEAF("shadow", 57, snakehead::Int);
+    SNK_DEF_LEAF("shadow", 57, Int);
 
     // L58: enum = t[0] + field
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(t.item(0, item_1), 58);
-    snakehead::Int enum_ = item_1 + field;
+    Int enum_ = item_1 + field;
     return enum_;
 }
 
-snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
+Int lambda_closure_0::operator()(Int x)
 {
     return x + 1;
 }
 
-snakehead::Int lambda_closure_1::operator()(snakehead::Int x)
+Int lambda_closure_1::operator()(Int x)
 {
     return x + 1;
 }
@@ -161,66 +153,54 @@ snakehead::Int lambda_closure_1::operator()(snakehead::Int x)
 void main()
 {
     SNK_DEF("main", 87, void);
-    SNK_ROOTS((snakehead::stack<::snk::collections::deque<snakehead::Int>>) deque_obj,
-            (snakehead::stack<P>) p_obj, (snakehead::stack<P>) p_obj_1, (snakehead::stack<C>) c_obj,
-            (snakehead::stack<Clock>) clock_obj, (snakehead::stack<Noted>) noted_obj,
-            (::snk::collections::deque<snakehead::Int>*) d,
-            (::snk::collections::deque<snakehead::Int>*) e, (P*) p, (P*) snk_h_print_arg3_91_4,
-            (Color) snk_h_print_arg4_91_4, (Q*) snk_u, (snakehead::Int) first_1,
-            (snakehead::list<snakehead::Int>) apply_1, (snakehead::Int) shadow_1,
-            (snakehead::str) go_1, (Clock*) k, (snakehead::shadow::ErasedWide) snk_held_1, (C*) c);
+    SNK_ROOTS((py::stack<::snk::collections::deque<Int>>) deque_obj, (py::stack<P>) p_obj,
+            (py::stack<P>) p_obj_1, (py::stack<C>) c_obj, (py::stack<Clock>) clock_obj,
+            (py::stack<Noted>) noted_obj, (::snk::collections::deque<Int>*) d,
+            (::snk::collections::deque<Int>*) e, (P*) p, (P*) print_arg3, (Color) print_arg4,
+            (Q*) snk_u, (Int) first_1, (list<Int>) apply_1, (Int) shadow_1, (str) go_1, (Clock*) k,
+            (py::shadow::ErasedWide) held, (C*) c);
 
-    snakehead::stack<::snk::collections::deque<snakehead::Int>> deque_obj;  SNK_KEEP(deque_obj);
-    snakehead::stack<P> p_obj;  SNK_KEEP(p_obj);
-    snakehead::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
-    snakehead::stack<C> c_obj;  SNK_KEEP(c_obj);
-    snakehead::stack<Clock> clock_obj;  SNK_KEEP(clock_obj);
-    snakehead::stack<Noted> noted_obj;  SNK_KEEP(noted_obj);
-    ::snk::collections::deque<snakehead::Int>* d =
-            snakehead::init_rooted(deque_obj.make(),
-            snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2}),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-            SNK_KEEP(d); SNK_CHECK_GC(88);
-    ::snk::collections::deque<snakehead::Int>* e = d;  SNK_KEEP(e);
-    P* p = snakehead::init_rooted(p_obj.make(), snakehead::list<snakehead::Int>{1, 2}, 3);
-            SNK_KEEP(p); SNK_GC();
+    py::stack<::snk::collections::deque<Int>> deque_obj;  SNK_KEEP(deque_obj);
+    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
+    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<Clock> clock_obj;  SNK_KEEP(clock_obj);
+    py::stack<Noted> noted_obj;  SNK_KEEP(noted_obj);
+    ::snk::collections::deque<Int>* d =
+            py::init_rooted(deque_obj.make(), py::iter_list(list<Int>{1, 2}),
+            Optional<Int>{py::nothing});  SNK_KEEP(d); SNK_CHECK_GC(88);
+    ::snk::collections::deque<Int>* e = d;  SNK_KEEP(e);
+    P* p = py::init_rooted(p_obj.make(), list<Int>{1, 2}, 3);  SNK_KEEP(p); SNK_GC();
     // L91: print(d, e, p, dc.replace(p, xs=[5]), Color.RED, Color.BLUE.value)
-    P* snk_h_print_arg3_91_4 = snakehead::init_rooted(p_obj_1.make(),
-            snakehead::list<snakehead::Int>{5}, p->y);  SNK_KEEP(snk_h_print_arg3_91_4); SNK_GC();
-    Color snk_h_print_arg4_91_4 = Color::RED;  SNK_KEEP(snk_h_print_arg4_91_4);
-    std::int64_t snk_h_print_arg5_91_4 = enum_value_(Color::BLUE).value();  SNK_GC();
-    snakehead::str snk_h_print_text0_91_4 = d->str_();  SNK_DROP(d); SNK_CHECK(91);
-    snakehead::str snk_h_print_text1_91_4 = e->str_();  SNK_DROP(e); SNK_CHECK(91);
-    snakehead::print(snk_h_print_text0_91_4, snk_h_print_text1_91_4, p, snk_h_print_arg3_91_4,
-            snk_h_print_arg4_91_4, snk_h_print_arg5_91_4);
-            SNK_KEEP(p, snk_h_print_arg3_91_4, snk_h_print_arg4_91_4);
-            SNK_DROP(p, snk_h_print_arg3_91_4, snk_h_print_arg4_91_4); SNK_CHECK_GC(91);
+    P* print_arg3 = py::init_rooted(p_obj_1.make(), list<Int>{5}, p->y);
+            SNK_KEEP(print_arg3); SNK_GC();
+    Color print_arg4 = Color::RED;  SNK_KEEP(print_arg4);
+    std::int64_t print_arg5 = enum_value_(Color::BLUE).value();  SNK_GC();
+    str print_text0 = d->str_();  SNK_DROP(d); SNK_CHECK(91);
+    str print_text1 = e->str_();  SNK_DROP(e); SNK_CHECK(91);
+    py::print(print_text0, print_text1, p, print_arg3, print_arg4, print_arg5);
+            SNK_KEEP(p, print_arg3, print_arg4); SNK_DROP(p, print_arg3, print_arg4);
+            SNK_CHECK_GC(91);
     // L92: print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(),
     //         UserId(3), "t.a"))
-    Q* snk_u = snakehead::init_rooted(snakehead::make<Q>(), 1,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    Q* snk_u = py::init_rooted(py::make<Q>(), 1, Optional<Int>{py::nothing});
             SNK_KEEP(snk_u); SNK_GC();
-    snakehead::Int first_1 = ::snk::module_forms::first<snakehead::Int>(
-            snakehead::list<snakehead::Int>{3, 4});  SNK_KEEP(first_1); SNK_CHECK(92);
-    snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_1{};
-    snakehead::list<snakehead::Int> apply_1 =
-            ::snk::module_forms::apply(f, snakehead::list<snakehead::Int>{1, 2});
-            SNK_KEEP(apply_1); SNK_CHECK(92);
-    snakehead::Int shadow_1 = ::snk::module_forms::shadow(snakehead::list<snakehead::Int>{4}, 5);
-            SNK_KEEP(shadow_1); SNK_CHECK(92);
-    snakehead::str go_1 = ::snk::module_forms::go<C*>(c_obj.make(), 3, "t.a");
-            SNK_KEEP(go_1); SNK_CHECK_GC(92);
-    snakehead::print(snk_u, first_1, apply_1, shadow_1, go_1);
+    Int first_1 = module_forms::first<Int>(list<Int>{3, 4});  SNK_KEEP(first_1); SNK_CHECK(92);
+    fn<Int(Int)> f = lambda_closure_1{};
+    list<Int> apply_1 = module_forms::apply(f, list<Int>{1, 2});  SNK_KEEP(apply_1); SNK_CHECK(92);
+    Int shadow_1 = module_forms::shadow(list<Int>{4}, 5);  SNK_KEEP(shadow_1); SNK_CHECK(92);
+    str go_1 = module_forms::go<C*>(c_obj.make(), 3, "t.a");  SNK_KEEP(go_1); SNK_CHECK_GC(92);
+    py::print(snk_u, first_1, apply_1, shadow_1, go_1);
             SNK_KEEP(apply_1, first_1, go_1, shadow_1, snk_u); SNK_DROP(apply_1, go_1, snk_u);
             SNK_CHECK_GC(92);
-    Clock* k = snakehead::init(clock_obj.make(), 4);  SNK_KEEP(k); SNK_GC();
-    snakehead::print(k->t, snakehead::init(noted_obj.make())->note, Named::enum_, Named::double_);
+    Clock* k = py::init(clock_obj.make(), 4);  SNK_KEEP(k); SNK_GC();
+    py::print(k->t, py::init(noted_obj.make())->note, Named::enum_, Named::double_);
             SNK_DROP(k); SNK_CHECK_GC(94);
     {
-        auto&& snk_held_1 = snakehead::make<C>();  SNK_KEEP(snk_held_1);
-        SNK_WITH(snk_held_1, 95, C* c) {
+        auto&& held = py::make<C>();  SNK_KEEP(held);
+        SNK_WITH(held, 95, C* c) {
                     SNK_KEEP(c);
-            snakehead::print(c->run());  SNK_CHECK_GC(96);
+            py::print(c->run());  SNK_CHECK_GC(96);
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -228,58 +208,53 @@ void main()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->xs);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->xs);
+    py::trace(t, this->y);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
 
-void Q::trace_fields(snakehead::Tracer& t) const
+void Q::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
 }
 
-const snakehead::GcType Q::gc_type{sizeof(Q), &snakehead::trace_object<Q>, nullptr, false, 0,
-        &Q::descriptor};
-const snakehead::Descriptor Q::descriptor{"Q", nullptr, &Q::gc_type, "__main__",
-        snakehead::type_id("__main__", "Q"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Q>, 0, nullptr, nullptr,
-        &snakehead::detail::namedtuple_items<Q>};
+const py::GcType Q::gc_type{sizeof(Q), &py::trace_object<Q>, nullptr, false, 0, &Q::descriptor};
+const py::Descriptor Q::descriptor{"Q", nullptr, &Q::gc_type, "__main__",
+        py::type_id("__main__", "Q"), py::Kind::Class, 0, py::object_offset_of<Q>, 0, nullptr,
+        nullptr, &py::detail::namedtuple_items<Q>};
 
-void C::trace_fields(snakehead::Tracer&) const {}
+void C::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
-const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
-        snakehead::type_id("__main__", "C"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<C>};
+const py::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
+const py::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
+        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>};
 
-void Clock::trace_fields(snakehead::Tracer& t) const
+void Clock::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->t);
+    py::trace(t, this->t);
 }
 
 SNK_CLASS_TABLES(Clock, "Clock", "__main__");
 
-void Noted::trace_fields(snakehead::Tracer& t) const
+void Noted::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->note);
+    py::trace(t, this->note);
 }
 
 SNK_CLASS_TABLES(Noted, "Noted", "__main__");
 
-void Named::trace_fields(snakehead::Tracer&) const {}
+void Named::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Named::gc_type{sizeof(Named), nullptr, nullptr, false, 0,
-        &Named::descriptor};
-const snakehead::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type, "__main__",
-        snakehead::type_id("__main__", "Named"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Named>};
+const py::GcType Named::gc_type{sizeof(Named), nullptr, nullptr, false, 0, &Named::descriptor};
+const py::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type, "__main__",
+        py::type_id("__main__", "Named"), py::Kind::Class, 0, py::object_offset_of<Named>};
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::module_forms

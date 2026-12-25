@@ -24,14 +24,15 @@ import snakehead;
 
 namespace snk::super_init_skipped_protocol {
 
-// (the attributes: references to the object's own fields, and the set bits of those it may not have
-//         set)
-Named::Named(snakehead::str& name, snakehead::SetBit name_set) : name(name), name_set_(name_set) {}
+using py::list;
 
 // (the attributes: references to the object's own fields, and the set bits of those it may not have
 //         set)
-Labelled::Labelled(snakehead::str& name, snakehead::Int& size, snakehead::SetBit name_set,
-        snakehead::SetBit size_set)
+Named::Named(str& name, py::SetBit name_set) : name(name), name_set_(name_set) {}
+
+// (the attributes: references to the object's own fields, and the set bits of those it may not have
+//         set)
+Labelled::Labelled(str& name, Int& size, py::SetBit name_set, py::SetBit size_set)
     : name(name),
       size(size),
       name_set_(name_set),
@@ -40,11 +41,10 @@ Labelled::Labelled(snakehead::str& name, snakehead::Int& size, snakehead::SetBit
 }
 
 // L21: def __init__(self, name: str) -> None:
-SNK_SMALL void Base::init_(snakehead::str name)
+SNK_SMALL void Base::init_(str name)
 {
-    snakehead::set_field(this, &Base::name, &Base::fields_set_, 0) =
-            snakehead::stored<snakehead::str>(this, name);
-    snakehead::set_field(this, &Base::size, &Base::fields_set_, 1) = 3;
+    py::set_field(this, &Base::name, &Base::fields_set_, 0) = py::stored<str>(this, name);
+    py::set_field(this, &Base::size, &Base::fields_set_, 1) = 3;
 }
 
 // L27: def __init__(self, ready: bool) -> None:
@@ -61,8 +61,8 @@ SNK_SMALL void Lazy::init_(bool ready)
 // L34: def __init__(self) -> None:
 SNK_SMALL void Plain::init_()
 {
-    name = snakehead::stored<snakehead::str>(this, "plain");
-    size = 1;
+    this->name = py::stored<str>(this, "plain");
+    this->size = 1;
 }
 
 // L40: def __init__(self) -> None:
@@ -70,7 +70,7 @@ SNK_SMALL void Shown::init_()
 {
     SNK_DEF("__init__", 40, void);
 
-    size = 0;
+    this->size = 0;
     show();  SNK_CHECK(42);
 }
 
@@ -83,8 +83,7 @@ SNK_SMALL void Later::init_()
     SNK_DEF("__init__", 49, void);
 
     Shown::init_();  SNK_CHECK(50);
-    snakehead::set_field(this, &Later::name, &Later::fields_set_, 0) =
-            snakehead::stored<snakehead::str>(this, "later");
+    py::set_field(this, &Later::name, &Later::fields_set_, 0) = py::stored<str>(this, "later");
 }
 
 // L53: def show(self) -> None:
@@ -92,141 +91,132 @@ SNK_SMALL void Later::show()
 {
     SNK_DEF("show", 53, void);
 
-    snakehead::print("shown, name set:", snakehead::field_is_set(this, &Later::fields_set_, 0));
+    py::print("shown, name set:", py::field_is_set(this, &Later::fields_set_, 0));
 }
 
 // L73: def main() -> None:
 void main()
 {
     SNK_DEF("main", 73, void);
-    SNK_ROOTS((snakehead::stack<Lazy>) lazy_obj, (snakehead::stack<Plain>) plain_obj,
-            (snakehead::stack<Later>) later_obj, (snakehead::stack<Named_of<Lazy*>>) named_of_obj,
-            (snakehead::stack<Named_of<Plain*>>) named_of_obj_1,
-            (snakehead::stack<Lazy>) lazy_obj_1, (snakehead::stack<Named_of<Lazy*>>) named_of_obj_2,
-            (Lazy*) lazy_1, (snakehead::str) show_1, (snakehead::str) show_2, (Later*) later_1,
-            (Named*) a, (Named*) p, (Lazy*) late, (snakehead::list<Labelled*>) held, (Labelled*) h,
-            (snakehead::str) both_1, (Named*) keep_1, (Named*) b);
+    SNK_ROOTS((py::stack<Lazy>) lazy_obj, (py::stack<Plain>) plain_obj,
+            (py::stack<Later>) later_obj, (py::stack<Named_of<Lazy*>>) named_of_obj,
+            (py::stack<Named_of<Plain*>>) named_of_obj_1, (py::stack<Lazy>) lazy_obj_1,
+            (py::stack<Named_of<Lazy*>>) named_of_obj_2, (Lazy*) lazy_1, (str) show_1, (str) show_2,
+            (Later*) later_1, (Named*) a, (Named*) p, (Lazy*) late, (list<Labelled*>) held,
+            (Labelled*) h, (str) both_1, (Named*) keep_1, (Named*) b);
 
-    snakehead::stack<Lazy> lazy_obj;  SNK_KEEP(lazy_obj);
-    snakehead::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
-    snakehead::stack<Later> later_obj;  SNK_KEEP(later_obj);
-    snakehead::stack<Named_of<Lazy*>> named_of_obj;  SNK_KEEP(named_of_obj);
-    snakehead::stack<Named_of<Plain*>> named_of_obj_1;  SNK_KEEP(named_of_obj_1);
-    snakehead::stack<Lazy> lazy_obj_1;  SNK_KEEP(lazy_obj_1);
-    snakehead::stack<Named_of<Lazy*>> named_of_obj_2;  SNK_KEEP(named_of_obj_2);
+    py::stack<Lazy> lazy_obj;  SNK_KEEP(lazy_obj);
+    py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
+    py::stack<Later> later_obj;  SNK_KEEP(later_obj);
+    py::stack<Named_of<Lazy*>> named_of_obj;  SNK_KEEP(named_of_obj);
+    py::stack<Named_of<Plain*>> named_of_obj_1;  SNK_KEEP(named_of_obj_1);
+    py::stack<Lazy> lazy_obj_1;  SNK_KEEP(lazy_obj_1);
+    py::stack<Named_of<Lazy*>> named_of_obj_2;  SNK_KEEP(named_of_obj_2);
     // L74: print(show(Lazy(True)), show(Plain()), show(Later()))
-    Lazy* lazy_1 = snakehead::init(lazy_obj.make(), true);  SNK_KEEP(lazy_1); SNK_CHECK_GC(74);
-    snakehead::str show_1 = ::snk::super_init_skipped_protocol::show<Lazy*>(lazy_1);
+    Lazy* lazy_1 = py::init(lazy_obj.make(), true);  SNK_KEEP(lazy_1); SNK_CHECK_GC(74);
+    str show_1 = super_init_skipped_protocol::show<Lazy*>(lazy_1);
             SNK_KEEP(show_1); SNK_DROP(lazy_1); SNK_CHECK(74);
-    snakehead::str show_2 = ::snk::super_init_skipped_protocol::show<Plain*>(
-            snakehead::init(plain_obj.make()));  SNK_KEEP(show_2); SNK_CHECK_GC(74);
-    Later* later_1 = snakehead::init(later_obj.make());  SNK_KEEP(later_1); SNK_CHECK_GC(74);
-    snakehead::str show_3 = ::snk::super_init_skipped_protocol::show<Later*>(later_1);
+    str show_2 = super_init_skipped_protocol::show<Plain*>(py::init(plain_obj.make()));
+            SNK_KEEP(show_2); SNK_CHECK_GC(74);
+    Later* later_1 = py::init(later_obj.make());  SNK_KEEP(later_1); SNK_CHECK_GC(74);
+    str show_3 = super_init_skipped_protocol::show<Later*>(later_1);
             SNK_DROP(later_1); SNK_CHECK(74);
-    snakehead::print(show_1, show_2, show_3);
+    py::print(show_1, show_2, show_3);
             SNK_KEEP(show_1, show_2); SNK_DROP(show_1, show_2); SNK_CHECK_GC(74);
     // L75: a: Named = Lazy(True)
-    Lazy* lazy_2 = snakehead::init(snakehead::make<Lazy>(), true);  SNK_CHECK(75);
+    Lazy* lazy_2 = py::init(py::make<Lazy>(), true);  SNK_CHECK(75);
     Named* a = named_of_obj.make(lazy_2);  SNK_KEEP(a); SNK_GC();
     // L76: print(a.name)
-    SNK_REQUIRE(snakehead::proto_ready(Named_name_(a), "name"), 76);  SNK_KEEP(a); SNK_GC();
-    snakehead::print(snakehead::proto_get(Named_name_(a), "name"));
-            SNK_KEEP(a); SNK_DROP(a); SNK_CHECK_GC(76);
-    Named* p = named_of_obj_1.make(snakehead::init(snakehead::make<Plain>()));
-            SNK_KEEP(p); SNK_GC();
+    SNK_REQUIRE(py::proto_ready(Named_name_(a), "name"), 76);  SNK_KEEP(a); SNK_GC();
+    py::print(py::proto_get(Named_name_(a), "name"));  SNK_KEEP(a); SNK_DROP(a); SNK_CHECK_GC(76);
+    Named* p = named_of_obj_1.make(py::init(py::make<Plain>()));  SNK_KEEP(p); SNK_GC();
     // L78: print(p.name)
-    SNK_REQUIRE(snakehead::proto_ready(Named_name_(p), "name"), 78);  SNK_KEEP(p); SNK_GC();
-    snakehead::print(snakehead::proto_get(Named_name_(p), "name"));
-            SNK_KEEP(p); SNK_DROP(p); SNK_CHECK_GC(78);
-    Lazy* late = snakehead::init(lazy_obj_1.make(), false);  SNK_KEEP(late); SNK_CHECK_GC(79);
-    ::snk::super_init_skipped_protocol::rename<Lazy*>(late, "set later");  SNK_CHECK(80);
+    SNK_REQUIRE(py::proto_ready(Named_name_(p), "name"), 78);  SNK_KEEP(p); SNK_GC();
+    py::print(py::proto_get(Named_name_(p), "name"));  SNK_KEEP(p); SNK_DROP(p); SNK_CHECK_GC(78);
+    Lazy* late = py::init(lazy_obj_1.make(), false);  SNK_KEEP(late); SNK_CHECK_GC(79);
+    super_init_skipped_protocol::rename<Lazy*>(late, "set later");  SNK_CHECK(80);
     // L81: print(late.name, show(late))
-    SNK_REQUIRE(snakehead::field_set_ok(late, &Base::fields_set_, 0, "name"), 81);
-    snakehead::str snk_u = snakehead::get_field(late, &Base::name, &Base::fields_set_, 0, "name");
-    snakehead::str show_4 = ::snk::super_init_skipped_protocol::show<Lazy*>(late);  SNK_CHECK(81);
-    snakehead::print(snk_u, show_4);  SNK_CHECK_GC(81);
+    SNK_REQUIRE(py::field_set_ok(late, &Base::fields_set_, 0, "name"), 81);
+    str snk_u = py::get_field(late, &Base::name, &Base::fields_set_, 0, "name");
+    str show_4 = super_init_skipped_protocol::show<Lazy*>(late);  SNK_CHECK(81);
+    py::print(snk_u, show_4);  SNK_CHECK_GC(81);
     // L82: held: list[Labelled] = [Lazy(True), Plain(), Later()]
-    Lazy* lazy_3 = snakehead::init(snakehead::make<Lazy>(), true);  SNK_CHECK(82);
-    Labelled* labelled_of_1 = snakehead::make<Labelled_of<Lazy*>>(lazy_3);
-    Labelled* labelled_of_2 = snakehead::make<Labelled_of<Plain*>>(
-            snakehead::init(snakehead::make<Plain>()));
-    Later* later_2 = snakehead::init(snakehead::make<Later>());  SNK_CHECK(82);
-    Labelled* labelled_of_3 = snakehead::make<Labelled_of<Later*>>(later_2);
-    snakehead::list<Labelled*> held{labelled_of_1, labelled_of_2, labelled_of_3};  SNK_KEEP(held);
+    Lazy* lazy_3 = py::init(py::make<Lazy>(), true);  SNK_CHECK(82);
+    Labelled* labelled_of_1 = py::make<Labelled_of<Lazy*>>(lazy_3);
+    Labelled* labelled_of_2 = py::make<Labelled_of<Plain*>>(py::init(py::make<Plain>()));
+    Later* later_2 = py::init(py::make<Later>());  SNK_CHECK(82);
+    Labelled* labelled_of_3 = py::make<Labelled_of<Later*>>(later_2);
+    list<Labelled*> held{labelled_of_1, labelled_of_2, labelled_of_3};  SNK_KEEP(held);
     for (Labelled* h : held) {  SNK_KEEP(h); SNK_GC_POLL(83);
         // L84: print(both(h), keep(h).name, show(h))
-        snakehead::str both_1 = ::snk::super_init_skipped_protocol::both<Labelled*>(h);
+        str both_1 = super_init_skipped_protocol::both<Labelled*>(h);
                 SNK_KEEP(both_1); SNK_CHECK(84);
-        Named* keep_1 = ::snk::super_init_skipped_protocol::keep<Labelled*>(h);
+        Named* keep_1 = super_init_skipped_protocol::keep<Labelled*>(h);
                 SNK_KEEP(keep_1); SNK_CHECK(84);
-        SNK_REQUIRE(snakehead::proto_ready(Named_name_(keep_1), "name"), 84);  SNK_KEEP(keep_1);
-        snakehead::str snk_u_1 = snakehead::proto_get(Named_name_(keep_1), "name");
+        SNK_REQUIRE(py::proto_ready(Named_name_(keep_1), "name"), 84);  SNK_KEEP(keep_1);
+        str snk_u_1 = py::proto_get(Named_name_(keep_1), "name");
                 SNK_KEEP(keep_1); SNK_DROP(keep_1);
-        snakehead::str show_5 = ::snk::super_init_skipped_protocol::show<Labelled*>(h);
-                SNK_CHECK(84);
-        snakehead::print(both_1, snk_u_1, show_5);
-                SNK_KEEP(both_1); SNK_DROP(both_1); SNK_CHECK(84);
+        str show_5 = super_init_skipped_protocol::show<Labelled*>(h);  SNK_CHECK(84);
+        py::print(both_1, snk_u_1, show_5);  SNK_KEEP(both_1); SNK_DROP(both_1); SNK_CHECK(84);
     }
             SNK_DROP(held);
     // L85: b: Named = Lazy(False)
-    Lazy* lazy_4 = snakehead::init(snakehead::make<Lazy>(), false);  SNK_CHECK(85);
+    Lazy* lazy_4 = py::init(py::make<Lazy>(), false);  SNK_CHECK(85);
     Named* b = named_of_obj_2.make(lazy_4);  SNK_KEEP(b); SNK_GC();
-    snakehead::proto_set(Named_name_(b)) = snakehead::stored<snakehead::str>(b, "via the protocol");
-            SNK_KEEP(b); SNK_GC();
+    py::proto_set(Named_name_(b)) = py::stored<str>(b, "via the protocol");  SNK_KEEP(b); SNK_GC();
     // L87: print(b.name, hasattr(late, "size"))
-    SNK_REQUIRE(snakehead::proto_ready(Named_name_(b), "name"), 87);  SNK_KEEP(b); SNK_GC();
-    snakehead::print(snakehead::proto_get(Named_name_(b), "name"),
-            snakehead::field_is_set(late, &Base::fields_set_, 1));
+    SNK_REQUIRE(py::proto_ready(Named_name_(b), "name"), 87);  SNK_KEEP(b); SNK_GC();
+    py::print(py::proto_get(Named_name_(b), "name"), py::field_is_set(late, &Base::fields_set_, 1));
             SNK_KEEP(b); SNK_DROP(b, late); SNK_CHECK_GC(87);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Base::trace_fields(snakehead::Tracer& t) const
+void Base::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->size);
+    py::trace(t, this->name);
+    py::trace(t, this->size);
 }
 
 SNK_CLASS_TABLES(Base, "Base", "__main__");
 
-void Lazy::trace_fields(snakehead::Tracer& t) const
+void Lazy::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
-    snakehead::trace(t, this->ready);
+    py::trace(t, this->ready);
 }
 
-const snakehead::GcType Lazy::gc_type{sizeof(Lazy), &snakehead::trace_object<Lazy>,
-        Base::gc_type.finalize, false, 0, &Lazy::descriptor};
-const snakehead::Descriptor Lazy::descriptor{"Lazy", &Base::descriptor, &Lazy::gc_type, "__main__",
-        snakehead::type_id("__main__", "Lazy"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Lazy>, 1, snakehead::ancestors<Base>};
+const py::GcType Lazy::gc_type{sizeof(Lazy), &py::trace_object<Lazy>, Base::gc_type.finalize, false,
+        0, &Lazy::descriptor};
+const py::Descriptor Lazy::descriptor{"Lazy", &Base::descriptor, &Lazy::gc_type, "__main__",
+        py::type_id("__main__", "Lazy"), py::Kind::Class, 0, py::object_offset_of<Lazy>, 1,
+        py::ancestors<Base>};
 
-void Plain::trace_fields(snakehead::Tracer& t) const
+void Plain::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->size);
+    py::trace(t, this->name);
+    py::trace(t, this->size);
 }
 
 SNK_CLASS_TABLES(Plain, "Plain", "__main__");
 
-void Shown::trace_fields(snakehead::Tracer& t) const
+void Shown::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->size);
+    py::trace(t, this->size);
 }
 
 SNK_CLASS_TABLES(Shown, "Shown", "__main__");
 
-void Later::trace_fields(snakehead::Tracer& t) const
+void Later::trace_fields(py::Tracer& t) const
 {
     Shown::trace_fields(t);
-    snakehead::trace(t, this->name);
+    py::trace(t, this->name);
 }
 
-const snakehead::GcType Later::gc_type{sizeof(Later), &snakehead::trace_object<Later>,
-        Shown::gc_type.finalize, false, 0, &Later::descriptor};
-const snakehead::Descriptor Later::descriptor{"Later", &Shown::descriptor, &Later::gc_type,
-        "__main__", snakehead::type_id("__main__", "Later"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Later>, 1, snakehead::ancestors<Shown>};
+const py::GcType Later::gc_type{sizeof(Later), &py::trace_object<Later>, Shown::gc_type.finalize,
+        false, 0, &Later::descriptor};
+const py::Descriptor Later::descriptor{"Later", &Shown::descriptor, &Later::gc_type, "__main__",
+        py::type_id("__main__", "Later"), py::Kind::Class, 0, py::object_offset_of<Later>, 1,
+        py::ancestors<Shown>};
 
 }  // namespace snk::super_init_skipped_protocol

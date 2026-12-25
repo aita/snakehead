@@ -15,55 +15,48 @@ import snakehead;
 
 namespace snk::str_find_periodic {
 
+using py::Int, py::list;
+
+constexpr const char* snk_file_ = "str_find_periodic.py";
+
 // str_find_periodic.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::list<snakehead::str>) tmp_1, (snakehead::Int) snk_u,
-            (snakehead::Int) snk_u_1,
-            (std::tuple<snakehead::str, snakehead::str, snakehead::str>) tmp_2,
-            (snakehead::Int) snk_u_2, (snakehead::Int) snk_u_3, (snakehead::Int) tmp_3);
+    SNK_ROOTS((list<str>) tmp_1, (Int) snk_u, (Int) snk_u_1, (std::tuple<str, str, str>) tmp_2,
+            (Int) snk_u_2, (Int) snk_u_3, (Int) tmp_3);
 
-    ::snk::str_find_periodic::s = snakehead::stored_global<snakehead::str>(snakehead::str("abcab") *
-            200000 + "da");  SNK_GC();
-    ::snk::str_find_periodic::n = snakehead::stored_global<snakehead::str>(snakehead::str("abcab") *
-            100000 + "da");  SNK_GC();
-    ::snk::str_find_periodic::r = snakehead::stored_global<snakehead::str>("ad" +
-            snakehead::str("bacba") * 100000);  SNK_GC();
-    snakehead::print(::snk::str_find_periodic::s.find(::snk::str_find_periodic::n),
-            ::snk::str_find_periodic::s.slice(0, -1).find(::snk::str_find_periodic::n),
-            ::snk::str_find_periodic::s.rfind(::snk::str_find_periodic::n),
-            ::snk::str_find_periodic::s.count(::snk::str_find_periodic::n),
-            ::snk::str_find_periodic::s.contains(::snk::str_find_periodic::n),
-            ::snk::str_find_periodic::s.slice(0, -1).contains(::snk::str_find_periodic::n));
-            SNK_CHECK_GC(7);
+    str_find_periodic::s = py::stored_global<str>(str("abcab") * 200000 + "da");  SNK_GC();
+    str_find_periodic::n = py::stored_global<str>(str("abcab") * 100000 + "da");  SNK_GC();
+    str_find_periodic::r = py::stored_global<str>("ad" + str("bacba") * 100000);  SNK_GC();
+    py::print(str_find_periodic::s.find(str_find_periodic::n),
+            str_find_periodic::s.slice(0, -1).find(str_find_periodic::n),
+            str_find_periodic::s.rfind(str_find_periodic::n),
+            str_find_periodic::s.count(str_find_periodic::n),
+            str_find_periodic::s.contains(str_find_periodic::n),
+            str_find_periodic::s.slice(0, -1).contains(str_find_periodic::n));  SNK_CHECK_GC(7);
     // L8: print(len(s.split(n)), len(s.replace(n, "x")), s.partition(n)[2], s.find(n, 10, 900000),
     //         s.rfind(n, 5))
-    snakehead::list<snakehead::str> tmp_1 =
-            ::snk::str_find_periodic::s.split(::snk::str_find_periodic::n);
+    list<str> tmp_1 = str_find_periodic::s.split(str_find_periodic::n);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    snakehead::Int snk_u = snakehead::len(tmp_1);  SNK_KEEP(snk_u); SNK_DROP(tmp_1);
-    snakehead::Int snk_u_1 = snakehead::len(
-            ::snk::str_find_periodic::s.replace(::snk::str_find_periodic::n, "x"));
+    Int snk_u = py::len(tmp_1);  SNK_KEEP(snk_u); SNK_DROP(tmp_1);
+    Int snk_u_1 = py::len(str_find_periodic::s.replace(str_find_periodic::n, "x"));
             SNK_KEEP(snk_u_1); SNK_GC();
-    std::tuple<snakehead::str, snakehead::str, snakehead::str> tmp_2 =
-            ::snk::str_find_periodic::s.partition(::snk::str_find_periodic::n);
+    std::tuple<str, str, str> tmp_2 = str_find_periodic::s.partition(str_find_periodic::n);
             SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-    snakehead::print(snk_u, snk_u_1, std::get<2>(tmp_2),
-            ::snk::str_find_periodic::s.find(::snk::str_find_periodic::n, 10, 900000),
-            ::snk::str_find_periodic::s.rfind(::snk::str_find_periodic::n, 5));
+    py::print(snk_u, snk_u_1, std::get<2>(tmp_2),
+            str_find_periodic::s.find(str_find_periodic::n, 10, 900000),
+            str_find_periodic::s.rfind(str_find_periodic::n, 5));
             SNK_KEEP(snk_u, snk_u_1, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(8);
     // L9: print((r + "bacba" * 100000).rfind(r), s.rfind("b" + n), s.index(n), s.count("abcab" *
     //         40), s.find("ab" * 40))
-    snakehead::Int snk_u_2 = (::snk::str_find_periodic::r + snakehead::str("bacba") * 100000).rfind(
-            ::snk::str_find_periodic::r);  SNK_KEEP(snk_u_2); SNK_GC();
-    snakehead::Int snk_u_3 = ::snk::str_find_periodic::s.rfind("b" + ::snk::str_find_periodic::n);
+    Int snk_u_2 = (str_find_periodic::r + str("bacba") * 100000).rfind(str_find_periodic::r);
+            SNK_KEEP(snk_u_2); SNK_GC();
+    Int snk_u_3 = str_find_periodic::s.rfind("b" + str_find_periodic::n);
             SNK_KEEP(snk_u_3); SNK_GC();
-    snakehead::Int tmp_3 = ::snk::str_find_periodic::s.index(::snk::str_find_periodic::n);
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(9);
-    snakehead::print(snk_u_2, snk_u_3, tmp_3,
-            ::snk::str_find_periodic::s.count(snakehead::str("abcab") * 40),
-            ::snk::str_find_periodic::s.find(snakehead::str("ab") * 40));
+    Int tmp_3 = str_find_periodic::s.index(str_find_periodic::n);  SNK_KEEP(tmp_3); SNK_CHECK_GC(9);
+    py::print(snk_u_2, snk_u_3, tmp_3, str_find_periodic::s.count(str("abcab") * 40),
+            str_find_periodic::s.find(str("ab") * 40));
             SNK_KEEP(snk_u_2, snk_u_3, tmp_3); SNK_CHECK_GC(9);
 }
 
@@ -71,19 +64,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -96,7 +89,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::str_find_periodic::snk_h_init();  SNK_CHECK(4);
+    str_find_periodic::snk_h_init();  SNK_CHECK(4);
 }
 
 }  // namespace snk::str_find_periodic

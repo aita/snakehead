@@ -19,173 +19,153 @@ import snakehead;
 
 namespace snk::nonlocal_narrowed_lazily {
 
-snakehead::Int f_closure_0::operator()()
+using py::TypeError, py::list, py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "nonlocal_narrowed_lazily.py";
+
+Int f_closure_0::operator()()
 {
-    x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::nothing});
     return 1;
 }
 
 // L5: def outer(x: int | None) -> int:
-snakehead::Int outer(std::variant<snakehead::Int, std::monostate> x_arg)
+Int outer(Optional<Int> x_arg)
 {
-    SNK_DEF("outer", 5, snakehead::Int);
+    SNK_DEF("outer", 5, Int);
 
-    snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x =
-            snakehead::make<snakehead::Cell<std::variant<snakehead::Int, std::monostate>>>();
-    x->value = snakehead::shaded(x_arg);
-    snakehead::fn<snakehead::Int()> f = f_closure_0{x};
+    py::Cell<Optional<Int>>* x = py::make<py::Cell<Optional<Int>>>();
+    x->value = py::shaded(x_arg);
+    fn<Int()> f = f_closure_0{x};
 
-    if (x->value.index() == 1) {
-        x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 10});
+    if (x->value == none) {
+        x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::some, 10});
     }
     // L13: y = x + f()
-    SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 13);
-            SNK_ROOTS(x, f, (snakehead::Int) tmp_1, (snakehead::Int) result_1);
-    snakehead::Int tmp_1 = *std::get_if<0>(&x->value);  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_GC();
-    snakehead::Int result_1 = f();  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(13);
-    snakehead::Int y = tmp_1 + result_1;
+    SNK_REQUIRE(py::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 13);
+            SNK_ROOTS(x, f, (Int) tmp_1, (Int) result_1);
+    Int tmp_1 = *x->value;  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_GC();
+    Int result_1 = f();  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(13);
+    Int y = tmp_1 + result_1;
     return y;
 }
 
-snakehead::Int f_closure_1::operator()()
+Int f_closure_1::operator()()
 {
-    x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::nothing});
     return 1;
 }
 
 // L20: def two(x: int | None) -> int:
-snakehead::Int two(std::variant<snakehead::Int, std::monostate> x_arg)
+Int two(Optional<Int> x_arg)
 {
-    SNK_DEF("two", 20, snakehead::Int);
+    SNK_DEF("two", 20, Int);
 
-    snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x =
-            snakehead::make<snakehead::Cell<std::variant<snakehead::Int, std::monostate>>>();
-    x->value = snakehead::shaded(x_arg);
-    snakehead::fn<snakehead::Int()> f = f_closure_1{x};
+    py::Cell<Optional<Int>>* x = py::make<py::Cell<Optional<Int>>>();
+    x->value = py::shaded(x_arg);
+    fn<Int()> f = f_closure_1{x};
 
-    if (x->value.index() == 1) {
+    if (x->value == none) {
         return 0;
     }
     // L28: return x + f()
-    SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 28);
-            SNK_ROOTS(x, f, (snakehead::Int) tmp_1, (snakehead::Int) result_1);
-    snakehead::Int tmp_1 = *std::get_if<0>(&x->value);  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_GC();
-    snakehead::Int result_1 = f();  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(28);
+    SNK_REQUIRE(py::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 28);
+            SNK_ROOTS(x, f, (Int) tmp_1, (Int) result_1);
+    Int tmp_1 = *x->value;  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_GC();
+    Int result_1 = f();  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(28);
     return tmp_1 + result_1;
 }
 
 void clear_closure_2::operator()()
 {
-    x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::nothing});
 }
 
 // L34: def f() -> int:
-snakehead::Int f()
+Int f()
 {
-    SNK_DEF("f", 34, snakehead::Int);
+    SNK_DEF("f", 34, Int);
 
-    snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x =
-            snakehead::make<snakehead::Cell<std::variant<snakehead::Int, std::monostate>>>();
-    x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    py::Cell<Optional<Int>>* x = py::make<py::Cell<Optional<Int>>>();
+    x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::nothing});
 
-    snakehead::fn<void()> clear = clear_closure_2{x};
+    fn<void()> clear = clear_closure_2{x};
 
-    if (x->value.index() == 1) {
-        x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+    if (x->value == none) {
+        x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::some, 3});
     }
             SNK_ROOTS(x, clear);
     clear();  SNK_DROP(clear); SNK_GC();
     // L44: x += 1
-    SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 44);
-    x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            *std::get_if<0>(&x->value) + 1});  SNK_GC();
+    SNK_REQUIRE(py::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 44);
+    x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::some, *x->value + 1});  SNK_GC();
     // L45: return x
-    SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 45);
-    return *std::get_if<0>(&x->value);
+    SNK_REQUIRE(py::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 45);
+    return *x->value;
 }
 
 void clear_closure_3::operator()()
 {
-    x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::nothing});
 }
 
 // L48: def g() -> int:
-snakehead::Int g()
+Int g()
 {
-    SNK_DEF("g", 48, snakehead::Int);
+    SNK_DEF("g", 48, Int);
 
-    snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x =
-            snakehead::make<snakehead::Cell<std::variant<snakehead::Int, std::monostate>>>();
-    x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    py::Cell<Optional<Int>>* x = py::make<py::Cell<Optional<Int>>>();
+    x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::nothing});
 
-    snakehead::fn<void()> clear = clear_closure_3{x};
+    fn<void()> clear = clear_closure_3{x};
 
-    if (x->value.index() == 1) {
-        x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+    if (x->value == none) {
+        x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::some, 3});
     }
     // L57: x += 1
-    SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 57);
+    SNK_REQUIRE(py::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 57);
             SNK_ROOTS(x, clear);
-    x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            *std::get_if<0>(&x->value) + 1});  SNK_GC();
+    x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::some, *x->value + 1});  SNK_GC();
     clear();  SNK_DROP(clear); SNK_GC();
     // L59: return x + 1
-    SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 59);
-    return *std::get_if<0>(&x->value) + 1;
+    SNK_REQUIRE(py::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 59);
+    return *x->value + 1;
 }
 
 // nonlocal_narrowed_lazily.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::Int) outer_1, (snakehead::shadow::ErasedWide) snk_held_1,
-            (snakehead::fn<snakehead::Int()>) h_item_1, (snakehead::fn<snakehead::Int()>) h_1);
+    SNK_ROOTS((Int) outer_1, (py::shadow::ErasedWide) held, (fn<Int()>) h_item_1, (fn<Int()>) h_1);
 
     // L17: print(outer(None), outer(3))
 
-    snakehead::Int outer_1 = ::snk::nonlocal_narrowed_lazily::outer(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    Int outer_1 = nonlocal_narrowed_lazily::outer(Optional<Int>{py::nothing});
             SNK_KEEP(outer_1); SNK_CHECK_GC(17);
-    snakehead::Int outer_2 = ::snk::nonlocal_narrowed_lazily::outer(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
-            SNK_CHECK(17);
-    snakehead::print(outer_1, outer_2);  SNK_KEEP(outer_1); SNK_CHECK_GC(17);
+    Int outer_2 = nonlocal_narrowed_lazily::outer(Optional<Int>{py::some, 3});  SNK_CHECK(17);
+    py::print(outer_1, outer_2);  SNK_KEEP(outer_1); SNK_CHECK_GC(17);
 
     // L31: print(two(3))
-    snakehead::Int two_1 = ::snk::nonlocal_narrowed_lazily::two(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
-            SNK_CHECK(31);
-    snakehead::print(two_1);  SNK_CHECK_GC(31);
+    Int two_1 = nonlocal_narrowed_lazily::two(Optional<Int>{py::some, 3});  SNK_CHECK(31);
+    py::print(two_1);  SNK_CHECK_GC(31);
 
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::fn<snakehead::Int()>>{
-                ::snk::nonlocal_narrowed_lazily::f, ::snk::nonlocal_narrowed_lazily::g};
-                SNK_KEEP(snk_held_1);
+        auto&& held = list<fn<Int()>>{nonlocal_narrowed_lazily::f, nonlocal_narrowed_lazily::g};
+                SNK_KEEP(held);
 
-        for (snakehead::fn<snakehead::Int()> h_item_1 : snk_held_1) {  SNK_KEEP(h_item_1); SNK_GC();
-            ::snk::nonlocal_narrowed_lazily::h = h_item_1;  SNK_POLL(62);
+        for (fn<Int()> h_item_1 : held) {  SNK_KEEP(h_item_1); SNK_GC();
+            nonlocal_narrowed_lazily::h = h_item_1;  SNK_POLL(62);
 
 
-            ::snk::nonlocal_narrowed_lazily::snk_h_set_h = true;
+            nonlocal_narrowed_lazily::snk_h_set_h = true;
             SNK_TRY {
                 // L64: print(h())
-                snakehead::fn<snakehead::Int()> h_1 = ::snk::nonlocal_narrowed_lazily::h;
-                        SNK_KEEP(h_1);
-                snakehead::Int result_1 = h_1();  SNK_DROP(h_1); SNK_CHECK(64);
-                snakehead::print(result_1);  SNK_CHECK(64);
-            } SNK_EXCEPT(snakehead::TypeError, e) {
-                snakehead::print("TypeError");
+                fn<Int()> h_1 = nonlocal_narrowed_lazily::h;  SNK_KEEP(h_1);
+                Int result_1 = h_1();  SNK_DROP(h_1); SNK_CHECK(64);
+                py::print(result_1);  SNK_CHECK(64);
+            } SNK_EXCEPT(TypeError, e) {
+                py::print("TypeError");
             } SNK_END_TRY
         }
     }
@@ -195,19 +175,19 @@ void snk_h_top()
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -216,29 +196,29 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::nonlocal_narrowed_lazily::snk_h_init();  SNK_CHECK(17);
+    nonlocal_narrowed_lazily::snk_h_init();  SNK_CHECK(17);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void f_closure_0::trace_fields(snakehead::Tracer& t) const
+void f_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-void f_closure_1::trace_fields(snakehead::Tracer& t) const
+void f_closure_1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-void clear_closure_2::trace_fields(snakehead::Tracer& t) const
+void clear_closure_2::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-void clear_closure_3::trace_fields(snakehead::Tracer& t) const
+void clear_closure_3::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 }  // namespace snk::nonlocal_narrowed_lazily

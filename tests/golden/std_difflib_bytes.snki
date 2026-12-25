@@ -3,4 +3,4 @@ module std_difflib_bytes (std_difflib_bytes.py)
 imports difflib
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnboundLocalError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnboundLocalError, KeyboardInterrupt; may allocate
-cpp-interface 5460a6fe382e1db725aa93f2f858b7d3
+cpp-interface a3080cf67738885d4c3e505331f1673a

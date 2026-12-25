@@ -14,17 +14,22 @@ export module large_tuple_list;
 
 import snakehead;
 
+namespace snk::large_tuple_list {
+
+namespace py = snakehead;
+using py::list;
+
+}  // namespace snk::large_tuple_list
+
 export namespace snk::large_tuple_list {
 
-inline constexpr const char* snk_file_ = "large_tuple_list.py";
-
-inline snakehead::list<std::tuple<double, double, double>> P =
-        snakehead::list<std::tuple<double, double, double>>::of_object(nullptr);
+inline list<std::tuple<double, double, double>> P =
+        list<std::tuple<double, double, double>>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, P);
+    py::trace(tracer, P);
 }
 
 // large_tuple_list.py's top, which the initialisation runs.

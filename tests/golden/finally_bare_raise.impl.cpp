@@ -17,26 +17,28 @@ import snakehead;
 
 namespace snk::finally_bare_raise {
 
+using py::KeyError, py::ValueError, py::str;
+
+constexpr const char* snk_file_ = "finally_bare_raise.py";
+
 // L5: def in_flight() -> None:
 void in_flight()
 {
-    SNK_DEF("in_flight", 5, void);  SNK_ROOTS((snakehead::str) tmp_1);
+    SNK_DEF("in_flight", 5, void);  SNK_ROOTS((str) tmp_1);
 
     SNK_TRY {
         // L7: raise KeyError("a")
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                snakehead::box(snakehead::str("a"))), 7);
-    } SNK_EXCEPT(snakehead::KeyError, e) {
+        SNK_RAISE(py::exception_with<KeyError>(py::box(str("a"))), 7);
+    } SNK_EXCEPT(KeyError, e) {
         // L9: print("handling", repr(e))
-        snakehead::str tmp_1 = snakehead::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-        snakehead::print("handling", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
+        str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+        py::print("handling", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
         SNK_TRY {
             // L11: raise ValueError("b")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("b"))), 11);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("b"))), 11);
         } SNK_FINALLY {
             // L13: raise
-            SNK_REQUIRE(snakehead::reraise(), 13);  SNK_PASS(); SNK_GC();
+            SNK_REQUIRE(py::reraise(), 13);  SNK_PASS(); SNK_GC();
         } SNK_END_TRY
     } SNK_END_TRY
 }
@@ -44,21 +46,20 @@ void in_flight()
 // L16: def nothing_in_flight() -> None:
 void nothing_in_flight()
 {
-    SNK_DEF("nothing_in_flight", 16, void);  SNK_ROOTS((snakehead::str) tmp_1);
+    SNK_DEF("nothing_in_flight", 16, void);  SNK_ROOTS((str) tmp_1);
 
     SNK_TRY {
         // L18: raise KeyError("a")
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                snakehead::box(snakehead::str("a"))), 18);
-    } SNK_EXCEPT(snakehead::KeyError, e) {
+        SNK_RAISE(py::exception_with<KeyError>(py::box(str("a"))), 18);
+    } SNK_EXCEPT(KeyError, e) {
         // L20: print("handling", repr(e))
-        snakehead::str tmp_1 = snakehead::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-        snakehead::print("handling", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(20);
+        str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+        py::print("handling", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(20);
         SNK_TRY {
-            snakehead::print("body");  SNK_GC();
+            py::print("body");  SNK_GC();
         } SNK_FINALLY {
             // L24: raise
-            SNK_REQUIRE(snakehead::reraise(), 24);  SNK_PASS(); SNK_GC();
+            SNK_REQUIRE(py::reraise(), 24);  SNK_PASS(); SNK_GC();
         } SNK_END_TRY
     } SNK_END_TRY
 }
@@ -66,28 +67,26 @@ void nothing_in_flight()
 // L27: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 27, void);
-    SNK_ROOTS((snakehead::str) tmp_1, (snakehead::str) tmp_2, (snakehead::str) tmp_3,
-            (snakehead::str) tmp_4);
+    SNK_DEF("main", 27, void);  SNK_ROOTS((str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4);
 
     SNK_TRY {
-        ::snk::finally_bare_raise::in_flight();  SNK_CHECK_GC(29);
-    } SNK_EXCEPT(snakehead::ValueError, v) {
+        finally_bare_raise::in_flight();  SNK_CHECK_GC(29);
+    } SNK_EXCEPT(ValueError, v) {
         // L31: print("caught", repr(v), repr(v.__context__))
-        snakehead::str tmp_1 = snakehead::exception_repr(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-        snakehead::str tmp_2 = snakehead::exception_repr_or_none(snakehead::exception_context(v));
+        str tmp_1 = py::exception_repr(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+        str tmp_2 = py::exception_repr_or_none(py::exception_context(v));
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(31);
-        snakehead::print("caught", tmp_1, tmp_2);
+        py::print("caught", tmp_1, tmp_2);
                 SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(31);
     } SNK_END_TRY
     SNK_TRY {
-        ::snk::finally_bare_raise::nothing_in_flight();  SNK_CHECK_GC(33);
-    } SNK_EXCEPT(snakehead::KeyError, k) {
+        finally_bare_raise::nothing_in_flight();  SNK_CHECK_GC(33);
+    } SNK_EXCEPT(KeyError, k) {
         // L35: print("caught", repr(k), repr(k.__context__))
-        snakehead::str tmp_3 = snakehead::exception_repr(k);  SNK_KEEP(tmp_3); SNK_CHECK_GC(35);
-        snakehead::str tmp_4 = snakehead::exception_repr_or_none(snakehead::exception_context(k));
+        str tmp_3 = py::exception_repr(k);  SNK_KEEP(tmp_3); SNK_CHECK_GC(35);
+        str tmp_4 = py::exception_repr_or_none(py::exception_context(k));
                 SNK_KEEP(tmp_4); SNK_CHECK_GC(35);
-        snakehead::print("caught", tmp_3, tmp_4);
+        py::print("caught", tmp_3, tmp_4);
                 SNK_KEEP(tmp_3, tmp_4); SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(35);
     } SNK_END_TRY
 }
@@ -97,21 +96,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::finally_bare_raise::main();  SNK_CHECK_GC(38);
+    finally_bare_raise::main();  SNK_CHECK_GC(38);
 }
 
 // The module's initialisation (finally_bare_raise.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -120,7 +119,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::finally_bare_raise::snk_h_init();  SNK_CHECK(38);
+    finally_bare_raise::snk_h_init();  SNK_CHECK(38);
 }
 
 }  // namespace snk::finally_bare_raise

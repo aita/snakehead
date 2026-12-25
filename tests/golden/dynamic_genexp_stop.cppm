@@ -14,99 +14,104 @@ export module dynamic_genexp_stop;
 
 import snakehead;
 
+namespace snk::dynamic_genexp_stop {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::fn, py::list;
+
+}  // namespace snk::dynamic_genexp_stop
+
 export namespace snk::dynamic_genexp_stop {
 
-inline constexpr const char* snk_file_ = "dynamic_genexp_stop.py";
-
-inline snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> xs = list<Int>::of_object(nullptr);
 
 // L5: def stop(x):
-snakehead::Int stop(snakehead::Int x);
+Int stop(Int x);
 
 // L11: def tried(f):
-snakehead::Any tried(snakehead::fn<snakehead::Any()> f);
+Any tried(fn<Any()> f);
 
 // L20: lambda:
 struct lambda_closure_0 {
-    snakehead::Any operator()();
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L21: lambda:
 struct lambda_closure_1 {
-    snakehead::Any operator()();
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L22: lambda:
 struct lambda_closure_2 {
-    snakehead::Any operator()();
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L23: lambda:
 struct lambda_closure_3 {
-    snakehead::Any operator()();
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L26: lambda:
 struct lambda_closure_4 {
-    snakehead::Any operator()();
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L27: lambda:
 struct lambda_closure_5 {
-    snakehead::Any operator()();
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L28: lambda:
 struct lambda_closure_6 {
-    snakehead::Any operator()();
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L29: lambda:
 struct lambda_closure_7 {
-    snakehead::Any operator()();
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L32: lambda:
 struct lambda_closure_8 {
-    snakehead::Any operator()();
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L33: lambda:
 struct lambda_closure_9 {
-    snakehead::Any operator()();
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L34: lambda:
 struct lambda_closure_10 {
-    snakehead::Any operator()();
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, xs);
+    py::trace(tracer, xs);
 }
 
 // dynamic_genexp_stop.py's top, which the initialisation runs.

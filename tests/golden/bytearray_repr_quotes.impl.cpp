@@ -15,38 +15,38 @@ import snakehead;
 
 namespace snk::bytearray_repr_quotes {
 
+using py::bytearray, py::list, py::str;
+
+constexpr const char* snk_file_ = "bytearray_repr_quotes.py";
+
 // bytearray_repr_quotes.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (snakehead::bytes) b_item_1,
-            (snakehead::bytes) b_1, (snakehead::bytearray) snk_u, (snakehead::bytes) b_3,
-            (snakehead::str) snk_u_1, (snakehead::bytes) b_4, (snakehead::str) snk_u_2,
-            (snakehead::bytes) b_5);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (bytes) b_item_1, (bytes) b_1, (bytearray) snk_u,
+            (bytes) b_3, (str) snk_u_1, (bytes) b_4, (str) snk_u_2, (bytes) b_5);
 
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"'">(),
-                snakehead::bytes_literal<"\"">(), snakehead::bytes_literal<"'\"">(),
-                snakehead::bytes_literal<"it's">(), snakehead::bytes_literal<"a'b">(),
-                snakehead::bytes_literal<"a\"b">(), snakehead::bytes_literal<"a'\"b">(),
-                snakehead::bytes_literal<"'\\\012\377">(), snakehead::bytes_literal<"">()};
-                SNK_KEEP(snk_held_1); SNK_GC();
-        for (snakehead::bytes b_item_1 : snk_held_1) {  SNK_KEEP(b_item_1); SNK_GC();
-            ::snk::bytearray_repr_quotes::b = b_item_1;  SNK_POLL(3);
-            ::snk::bytearray_repr_quotes::snk_h_set_b = true;
+        auto&& held = list<bytes>{py::bytes_literal<"'">(), py::bytes_literal<"\"">(),
+                py::bytes_literal<"'\"">(), py::bytes_literal<"it's">(), py::bytes_literal<"a'b">(),
+                py::bytes_literal<"a\"b">(), py::bytes_literal<"a'\"b">(),
+                py::bytes_literal<"'\\\012\377">(), py::bytes_literal<"">()};
+                SNK_KEEP(held); SNK_GC();
+        for (bytes b_item_1 : held) {  SNK_KEEP(b_item_1); SNK_GC();
+            bytearray_repr_quotes::b = b_item_1;  SNK_POLL(3);
+            bytearray_repr_quotes::snk_h_set_b = true;
             // L4: print(b, bytearray(b), repr(bytearray(b)), f"{bytearray(b)}", [bytearray(b)])
-            snakehead::bytes b_1 = ::snk::bytearray_repr_quotes::b;  SNK_KEEP(b_1);
-            snakehead::bytes b_2 = ::snk::bytearray_repr_quotes::b;
-            snakehead::bytearray snk_u = snakehead::bytearray::of_view(b_2);  SNK_KEEP(snk_u);
-            snakehead::bytes b_3 = ::snk::bytearray_repr_quotes::b;  SNK_KEEP(b_3);
-            snakehead::str snk_u_1 = snakehead::str(repr_text(snakehead::bytearray::of_view(b_3)));
+            bytes b_1 = bytearray_repr_quotes::b;  SNK_KEEP(b_1);
+            bytes b_2 = bytearray_repr_quotes::b;
+            bytearray snk_u = bytearray::of_view(b_2);  SNK_KEEP(snk_u);
+            bytes b_3 = bytearray_repr_quotes::b;  SNK_KEEP(b_3);
+            str snk_u_1 = str(repr_text(bytearray::of_view(b_3)));
                     SNK_KEEP(snk_u_1, b_3); SNK_DROP(b_3);
-            snakehead::bytes b_4 = ::snk::bytearray_repr_quotes::b;  SNK_KEEP(b_4);
-            snakehead::str snk_u_2 = snakehead::format(snakehead::bytearray::of_view(b_4));
+            bytes b_4 = bytearray_repr_quotes::b;  SNK_KEEP(b_4);
+            str snk_u_2 = py::format(bytearray::of_view(b_4));
                     SNK_KEEP(snk_u_2, b_4); SNK_DROP(b_4);
-            snakehead::bytes b_5 = ::snk::bytearray_repr_quotes::b;  SNK_KEEP(b_5);
-            snakehead::print(b_1, snk_u, snk_u_1, snk_u_2,
-                    snakehead::list<snakehead::bytearray>{snakehead::bytearray::of_view(b_5)});
+            bytes b_5 = bytearray_repr_quotes::b;  SNK_KEEP(b_5);
+            py::print(b_1, snk_u, snk_u_1, snk_u_2, list<bytearray>{bytearray::of_view(b_5)});
                     SNK_KEEP(b_1, b_5, snk_u, snk_u_1, snk_u_2);
                     SNK_DROP(b_1, b_5, snk_u, snk_u_1, snk_u_2); SNK_CHECK(4);
         }
@@ -57,19 +57,19 @@ void snk_h_top()
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -79,7 +79,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::bytearray_repr_quotes::snk_h_init();  SNK_CHECK(3);
+    bytearray_repr_quotes::snk_h_init();  SNK_CHECK(3);
 }
 
 }  // namespace snk::bytearray_repr_quotes

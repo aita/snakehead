@@ -20,183 +20,153 @@ import snakehead;
 namespace snk::generic_class_more {
 
 // (the __init__ @dataclass generates)
-void Leaf::init_(snakehead::str name)
+void Leaf::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Leaf::repr_() const
+str Leaf::repr_() const
 {
-    return snakehead::format("Leaf(name=", snakehead::repr(name), ")");
+    return py::format("Leaf(name=", py::repr(name), ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Leaf::eq_(const Leaf* snk_h_other) const
+bool Leaf::eq_(const Leaf* other) const
 {
-    return this == snk_h_other || name == snk_h_other->name;
+    return this == other || name == other->name;
 }
 
 // (the __init__ @dataclass generates)
-void Branch::init_(snakehead::str label, snakehead::list<Leaf*> leaves)
+void Branch::init_(str label, list<Leaf*> leaves)
 {
-    this->label = snakehead::stored<snakehead::str>(this, label);
-    this->leaves = snakehead::stored<snakehead::list<Leaf*>>(this, leaves);
+    this->label = py::stored<str>(this, label);
+    this->leaves = py::stored<list<Leaf*>>(this, leaves);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Branch::repr_() const
+str Branch::repr_() const
 {
-    return snakehead::format("Branch(label=", snakehead::repr(label), ", leaves=", leaves, ")");
+    return py::format("Branch(label=", py::repr(label), ", leaves=", leaves, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Branch::eq_(const Branch* snk_h_other) const
+bool Branch::eq_(const Branch* other) const
 {
-    return this == snk_h_other || label == snk_h_other->label &&
-            snakehead::py_eq(leaves, snk_h_other->leaves);
+    return this == other || label == other->label && py::py_eq(leaves, other->leaves);
 }
 
 // L33: def __init__(self) -> None:
 SNK_SMALL void Holder::init_()
 {
-    n = 1;
+    this->n = 1;
 }
 
 // L64: def main() -> None:
 void main()
 {
     SNK_DEF("main", 64, void);
-    SNK_ROOTS((snakehead::stack<Pair<snakehead::Int, snakehead::str>>) pair_obj,
-            (snakehead::stack<Pair<snakehead::Int, snakehead::str>>) pair_obj_1,
-            (snakehead::stack<Pair<snakehead::Int, snakehead::str>>) pair_obj_2,
-            (snakehead::stack<Pair<snakehead::Int, snakehead::str>>) pair_obj_3,
-            (
-            snakehead::stack<Pair<snakehead::list<snakehead::Int>,
-            Pair<snakehead::str, double>*>>) pair_obj_4,
-            (
-            snakehead::stack<Pair<snakehead::list<snakehead::Int>,
-            Pair<snakehead::str, double>*>>) pair_obj_5,
-            (
-            snakehead::stack<Pair<snakehead::list<snakehead::Int>,
-            Pair<snakehead::str, double>*>>) pair_obj_6,
-            (snakehead::stack<Point<double>>) point_obj,
-            (snakehead::stack<Point<double>>) point_obj_1,
-            (snakehead::stack<Point<snakehead::str>>) point_obj_2,
-            (snakehead::stack<Branch>) branch_obj, (snakehead::stack<Branch>) branch_obj_1,
-            (Pair<snakehead::Int, snakehead::str>*) a,
-            (Pair<snakehead::list<snakehead::Int>, Pair<snakehead::str, double>*>*) nested,
-            (Point<double>*) p, (Point<snakehead::str>*) q, (Branch*) br, (Holder*) h,
-            (snakehead::Int) apply_1, (snakehead::str) apply_2,
-            (snakehead::fn<snakehead::list<double>()>) maker_1, (snakehead::list<double>) result_1,
-            (snakehead::Int) counted_1, (Box<snakehead::str>*) b,
-            (snakehead::fn<snakehead::str()>) g, (snakehead::str) snk_u,
-            (snakehead::fn<std::pair<snakehead::str, snakehead::Int>()>) pair_with_1,
-            (std::pair<snakehead::str, snakehead::Int>) snk_u_1);
+    SNK_ROOTS((py::stack<Pair<Int, str>>) pair_obj, (py::stack<Pair<Int, str>>) pair_obj_1,
+            (py::stack<Pair<Int, str>>) pair_obj_2, (py::stack<Pair<Int, str>>) pair_obj_3,
+            (py::stack<Pair<list<Int>, Pair<str, double>*>>) pair_obj_4,
+            (py::stack<Pair<list<Int>, Pair<str, double>*>>) pair_obj_5,
+            (py::stack<Pair<list<Int>, Pair<str, double>*>>) pair_obj_6,
+            (py::stack<Point<double>>) point_obj, (py::stack<Point<double>>) point_obj_1,
+            (py::stack<Point<str>>) point_obj_2, (py::stack<Branch>) branch_obj,
+            (py::stack<Branch>) branch_obj_1, (Pair<Int, str>*) a,
+            (Pair<list<Int>, Pair<str, double>*>*) nested, (Point<double>*) p, (Point<str>*) q,
+            (Branch*) br, (Holder*) h, (Int) apply_1, (str) apply_2, (fn<list<double>()>) maker_1,
+            (list<double>) result_1, (Int) counted_1, (Box<str>*) b, (fn<str()>) g, (str) snk_u,
+            (fn<std::pair<str, Int>()>) pair_with_1, (std::pair<str, Int>) snk_u_1);
 
-    snakehead::stack<Pair<snakehead::Int, snakehead::str>> pair_obj;  SNK_KEEP(pair_obj);
-    snakehead::stack<Pair<snakehead::Int, snakehead::str>> pair_obj_1;  SNK_KEEP(pair_obj_1);
-    snakehead::stack<Pair<snakehead::Int, snakehead::str>> pair_obj_2;  SNK_KEEP(pair_obj_2);
-    snakehead::stack<Pair<snakehead::Int, snakehead::str>> pair_obj_3;  SNK_KEEP(pair_obj_3);
-    snakehead::stack<Pair<snakehead::list<snakehead::Int>,
-            Pair<snakehead::str, double>*>> pair_obj_4;  SNK_KEEP(pair_obj_4);
-    snakehead::stack<Pair<snakehead::list<snakehead::Int>,
-            Pair<snakehead::str, double>*>> pair_obj_5;  SNK_KEEP(pair_obj_5);
-    snakehead::stack<Pair<snakehead::list<snakehead::Int>,
-            Pair<snakehead::str, double>*>> pair_obj_6;  SNK_KEEP(pair_obj_6);
-    snakehead::stack<Point<double>> point_obj;  SNK_KEEP(point_obj);
-    snakehead::stack<Point<double>> point_obj_1;  SNK_KEEP(point_obj_1);
-    snakehead::stack<Point<snakehead::str>> point_obj_2;  SNK_KEEP(point_obj_2);
-    snakehead::stack<Branch> branch_obj;  SNK_KEEP(branch_obj);
-    snakehead::stack<Branch> branch_obj_1;  SNK_KEEP(branch_obj_1);
-    Pair<snakehead::Int, snakehead::str>* a = snakehead::init_rooted(pair_obj.make(), 1, "a");
-            SNK_KEEP(a); SNK_GC();
+    py::stack<Pair<Int, str>> pair_obj;  SNK_KEEP(pair_obj);
+    py::stack<Pair<Int, str>> pair_obj_1;  SNK_KEEP(pair_obj_1);
+    py::stack<Pair<Int, str>> pair_obj_2;  SNK_KEEP(pair_obj_2);
+    py::stack<Pair<Int, str>> pair_obj_3;  SNK_KEEP(pair_obj_3);
+    py::stack<Pair<list<Int>, Pair<str, double>*>> pair_obj_4;  SNK_KEEP(pair_obj_4);
+    py::stack<Pair<list<Int>, Pair<str, double>*>> pair_obj_5;  SNK_KEEP(pair_obj_5);
+    py::stack<Pair<list<Int>, Pair<str, double>*>> pair_obj_6;  SNK_KEEP(pair_obj_6);
+    py::stack<Point<double>> point_obj;  SNK_KEEP(point_obj);
+    py::stack<Point<double>> point_obj_1;  SNK_KEEP(point_obj_1);
+    py::stack<Point<str>> point_obj_2;  SNK_KEEP(point_obj_2);
+    py::stack<Branch> branch_obj;  SNK_KEEP(branch_obj);
+    py::stack<Branch> branch_obj_1;  SNK_KEEP(branch_obj_1);
+    Pair<Int, str>* a = py::init_rooted(pair_obj.make(), 1, "a");  SNK_KEEP(a); SNK_GC();
     // L66: print(a == Pair(1, "a"), a == Pair(2, "a"), a != Pair(1, "b"))
-    bool eq_1 = a->eq_(snakehead::init_rooted(pair_obj_1.make(), 1, "a"));  SNK_CHECK_GC(66);
-    bool eq_2 = a->eq_(snakehead::init_rooted(pair_obj_2.make(), 2, "a"));  SNK_CHECK_GC(66);
-    bool ne_1 = !a->eq_(snakehead::init_rooted(pair_obj_3.make(), 1, "b"));  SNK_CHECK_GC(66);
-    snakehead::print(eq_1, eq_2, ne_1);  SNK_GC();
-    Pair<snakehead::list<snakehead::Int>, Pair<snakehead::str, double>*>* nested =
-            snakehead::init_rooted(pair_obj_4.make(), snakehead::list<snakehead::Int>{1, 2},
-            snakehead::init_rooted(snakehead::make<Pair<snakehead::str, double>>(), "x", 2.5));
-            SNK_KEEP(nested); SNK_GC();
+    bool eq_1 = a->eq_(py::init_rooted(pair_obj_1.make(), 1, "a"));  SNK_CHECK_GC(66);
+    bool eq_2 = a->eq_(py::init_rooted(pair_obj_2.make(), 2, "a"));  SNK_CHECK_GC(66);
+    bool ne_1 = !a->eq_(py::init_rooted(pair_obj_3.make(), 1, "b"));  SNK_CHECK_GC(66);
+    py::print(eq_1, eq_2, ne_1);  SNK_GC();
+    Pair<list<Int>, Pair<str, double>*>* nested =
+            py::init_rooted(pair_obj_4.make(), list<Int>{1, 2},
+            py::init_rooted(py::make<Pair<str, double>>(), "x", 2.5));  SNK_KEEP(nested); SNK_GC();
     // L68: print(nested == Pair([1, 2], Pair("x", 2.5)), nested == Pair([1], Pair("x", 2.5)))
     bool eq_3 =
-            nested->eq_(snakehead::init_rooted(pair_obj_5.make(),
-            snakehead::list<snakehead::Int>{1, 2},
-            snakehead::init_rooted(snakehead::make<Pair<snakehead::str, double>>(), "x", 2.5)));
-            SNK_CHECK_GC(68);
+            nested->eq_(py::init_rooted(pair_obj_5.make(), list<Int>{1, 2},
+            py::init_rooted(py::make<Pair<str, double>>(), "x", 2.5)));  SNK_CHECK_GC(68);
     bool eq_4 =
-            nested->eq_(snakehead::init_rooted(pair_obj_6.make(),
-            snakehead::list<snakehead::Int>{1},
-            snakehead::init_rooted(snakehead::make<Pair<snakehead::str, double>>(), "x", 2.5)));
+            nested->eq_(py::init_rooted(pair_obj_6.make(), list<Int>{1},
+            py::init_rooted(py::make<Pair<str, double>>(), "x", 2.5)));
             SNK_DROP(nested); SNK_CHECK_GC(68);
-    snakehead::print(eq_3, eq_4);  SNK_GC();
-    Point<double>* p = snakehead::init_rooted(point_obj.make(), 1.5, 2.5);  SNK_KEEP(p); SNK_GC();
+    py::print(eq_3, eq_4);  SNK_GC();
+    Point<double>* p = py::init_rooted(point_obj.make(), 1.5, 2.5);  SNK_KEEP(p); SNK_GC();
     // L70: print(p, p == Point(1.5, 2.5), p.x + p.y)
-    bool eq_5 = p->eq_(snakehead::init_rooted(point_obj_1.make(), 1.5, 2.5));  SNK_CHECK_GC(70);
-    snakehead::print(p, eq_5, p->x + p->y);  SNK_KEEP(p); SNK_DROP(p); SNK_CHECK_GC(70);
-    Point<snakehead::str>* q = snakehead::init_rooted(point_obj_2.make(), "a", "b");
-            SNK_KEEP(q); SNK_GC();
-    snakehead::print(q, q->y);  SNK_KEEP(q); SNK_DROP(q); SNK_CHECK_GC(72);
-    Branch* br = snakehead::init_rooted(branch_obj.make(), "top",
-            snakehead::list<Leaf*>{snakehead::init_rooted(snakehead::make<Leaf>(), "l1")});
-            SNK_KEEP(br); SNK_GC();
-    br->leaves.append(snakehead::init_rooted(snakehead::make<Leaf>(), "l2"));  SNK_GC();
-    snakehead::print(br,
-            br->eq_(snakehead::init_rooted(branch_obj_1.make(), "top",
-            snakehead::list<Leaf*>{snakehead::init_rooted(snakehead::make<Leaf>(), "l1"),
-            snakehead::init_rooted(snakehead::make<Leaf>(), "l2")})));
+    bool eq_5 = p->eq_(py::init_rooted(point_obj_1.make(), 1.5, 2.5));  SNK_CHECK_GC(70);
+    py::print(p, eq_5, p->x + p->y);  SNK_KEEP(p); SNK_DROP(p); SNK_CHECK_GC(70);
+    Point<str>* q = py::init_rooted(point_obj_2.make(), "a", "b");  SNK_KEEP(q); SNK_GC();
+    py::print(q, q->y);  SNK_KEEP(q); SNK_DROP(q); SNK_CHECK_GC(72);
+    Branch* br = py::init_rooted(branch_obj.make(), "top",
+            list<Leaf*>{py::init_rooted(py::make<Leaf>(), "l1")});  SNK_KEEP(br); SNK_GC();
+    br->leaves.append(py::init_rooted(py::make<Leaf>(), "l2"));  SNK_GC();
+    py::print(br,
+            br->eq_(py::init_rooted(branch_obj_1.make(), "top",
+            list<Leaf*>{py::init_rooted(py::make<Leaf>(), "l1"),
+            py::init_rooted(py::make<Leaf>(), "l2")})));
             SNK_KEEP(br); SNK_DROP(br); SNK_CHECK_GC(75);
-    Holder* h = snakehead::init(snakehead::make<Holder>());  SNK_KEEP(h);
+    Holder* h = py::init(py::make<Holder>());  SNK_KEEP(h);
     // L77: print(h.apply(3), h.apply("s"), h.maker(2.5)(), h.counted([1, 2, 3]), h.counted(["a"]))
-    snakehead::Int apply_1 = h->apply<snakehead::Int>(3);  SNK_KEEP(apply_1); SNK_CHECK(77);
-    snakehead::str apply_2 = h->apply<snakehead::str>("s");  SNK_KEEP(apply_2); SNK_CHECK(77);
-    snakehead::fn<snakehead::list<double>()> maker_1 = h->maker<double>(2.5);
-            SNK_KEEP(maker_1); SNK_CHECK(77);
-    snakehead::list<double> result_1 = maker_1();
-            SNK_KEEP(result_1); SNK_DROP(maker_1); SNK_CHECK_GC(77);
-    snakehead::Int counted_1 = h->counted<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3});
-            SNK_KEEP(counted_1); SNK_CHECK(77);
-    snakehead::Int counted_2 = h->counted<snakehead::str>(snakehead::list<snakehead::str>{"a"});
-            SNK_DROP(a, h); SNK_CHECK(77);
-    snakehead::print(apply_1, apply_2, result_1, counted_1, counted_2);
+    Int apply_1 = h->apply<Int>(3);  SNK_KEEP(apply_1); SNK_CHECK(77);
+    str apply_2 = h->apply<str>("s");  SNK_KEEP(apply_2); SNK_CHECK(77);
+    fn<list<double>()> maker_1 = h->maker<double>(2.5);  SNK_KEEP(maker_1); SNK_CHECK(77);
+    list<double> result_1 = maker_1();  SNK_KEEP(result_1); SNK_DROP(maker_1); SNK_CHECK_GC(77);
+    Int counted_1 = h->counted<Int>(list<Int>{1, 2, 3});  SNK_KEEP(counted_1); SNK_CHECK(77);
+    Int counted_2 = h->counted<str>(list<str>{"a"});  SNK_DROP(a, h); SNK_CHECK(77);
+    py::print(apply_1, apply_2, result_1, counted_1, counted_2);
             SNK_KEEP(apply_1, apply_2, counted_1, result_1); SNK_DROP(apply_2, result_1);
             SNK_CHECK_GC(77);
-    Box<snakehead::str>* b = snakehead::init(snakehead::make<Box<snakehead::str>>(), "x");
-            SNK_KEEP(b);
-    snakehead::fn<snakehead::str()> g = b->getter();  SNK_KEEP(g); SNK_CHECK(79);
-    b->item = snakehead::stored<snakehead::str>(b, "y");
+    Box<str>* b = py::init(py::make<Box<str>>(), "x");  SNK_KEEP(b);
+    fn<str()> g = b->getter();  SNK_KEEP(g); SNK_CHECK(79);
+    b->item = py::stored<str>(b, "y");
     // L81: print(g(), b.pair_with(3)())
-    snakehead::str snk_u = g();  SNK_KEEP(snk_u); SNK_DROP(g); SNK_GC();
-    snakehead::fn<std::pair<snakehead::str, snakehead::Int>()> pair_with_1 =
-            b->pair_with<snakehead::Int>(3);  SNK_KEEP(pair_with_1); SNK_DROP(b); SNK_CHECK(81);
-    std::pair<snakehead::str, snakehead::Int> snk_u_1 = pair_with_1();
+    str snk_u = g();  SNK_KEEP(snk_u); SNK_DROP(g); SNK_GC();
+    fn<std::pair<str, Int>()> pair_with_1 = b->pair_with<Int>(3);
+            SNK_KEEP(pair_with_1); SNK_DROP(b); SNK_CHECK(81);
+    std::pair<str, Int> snk_u_1 = pair_with_1();
             SNK_KEEP(snk_u_1); SNK_DROP(pair_with_1); SNK_GC();
-    snakehead::print(snk_u, snk_u_1);
+    py::print(snk_u, snk_u_1);
             SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(81);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Leaf::trace_fields(snakehead::Tracer& t) const
+void Leaf::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Leaf, "Leaf", "__main__");
 
-void Branch::trace_fields(snakehead::Tracer& t) const
+void Branch::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->label);
-    snakehead::trace(t, this->leaves);
+    py::trace(t, this->label);
+    py::trace(t, this->leaves);
 }
 
 SNK_CLASS_TABLES(Branch, "Branch", "__main__");
 
-void Holder::trace_fields(snakehead::Tracer& t) const
+void Holder::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Holder, "Holder", "__main__");

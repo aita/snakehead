@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file int_bit_count.cppm int_bit_count.py
 file int_bit_count.impl.cpp int_bit_count.py
-20 2 def main() -> None:
-24 3 n: int = -255
-25 4 print(n.bit_count(), (0).bit_count(), True.bit_count(), (2**100 - 1).bit_count(), (-(2**200) - 5).bit_count())
-37 5 print((-(2**63)).bit_count(), (2**63).bit_count(), (2**63 - 1).bit_count(), (2**62).bit_count())
-46 6 for i in range(-3, 4):
-47 7 print((i * 12345678901234567890123).bit_count(), end=" ")
-54 8 print()
-f 21 55 2 main
-58 9 main()
-f 59 63 1 <module>
+24 2 def main() -> None:
+28 3 n: int = -255
+29 4 print(n.bit_count(), (0).bit_count(), True.bit_count(), (2**100 - 1).bit_count(), (-(2**200) - 5).bit_count())
+40 5 print((-(2**63)).bit_count(), (2**63).bit_count(), (2**63 - 1).bit_count(), (2**62).bit_count())
+48 6 for i in range(-3, 4):
+49 7 print((i * 12345678901234567890123).bit_count(), end=" ")
+56 8 print()
+f 25 57 2 main
+60 9 main()
+f 61 65 1 <module>

@@ -15,56 +15,58 @@ export module constrained_default;
 
 import snakehead;
 
+namespace snk::constrained_default {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::constrained_default
+
 export namespace snk::constrained_default {
 
 inline constexpr const char* snk_file_ = "constrained_default.py";
 
-template <class T> snakehead::list<T> scale(snakehead::list<T> xs, snakehead::Int k = 2);
+template <class T> list<T> scale(list<T> xs, Int k = 2);
 
-template <> inline snakehead::list<snakehead::Int> scale<snakehead::Int>(
-        snakehead::list<snakehead::Int> xs, snakehead::Int k)
+template <> inline list<Int> scale<Int>(list<Int> xs, Int k)
 {
-    SNK_DEF("scale", 5, snakehead::list<snakehead::Int>);
+    SNK_DEF("scale", 5, list<Int>);
 
-    snakehead::list<snakehead::Int> snk_h_comp_6_11;
-    for (snakehead::Int snk_h_v_x_6_11 : xs) {
-                SNK_GC_WITH(xs, k, snk_h_comp_6_11, snk_h_v_x_6_11); SNK_POLL(6);
-        snk_h_comp_6_11.append(snk_h_v_x_6_11 * k);
+    list<Int> comp;
+    for (Int x : xs) {  SNK_GC_WITH(xs, k, comp, x); SNK_POLL(6);
+        comp.append(x * k);
     }
-    return snk_h_comp_6_11;
+    return comp;
 }
 
-template <> inline snakehead::list<double> scale<double>(snakehead::list<double> xs,
-        snakehead::Int k)
+template <> inline list<double> scale<double>(list<double> xs, Int k)
 {
-    SNK_DEF("scale", 5, snakehead::list<double>);
+    SNK_DEF("scale", 5, list<double>);
 
-    snakehead::list<double> snk_h_comp_6_11;
-    for (double snk_h_v_x_6_11 : xs) {  SNK_GC_WITH(xs, k, snk_h_comp_6_11); SNK_POLL(6);
+    list<double> comp;
+    for (double x : xs) {  SNK_GC_WITH(xs, k, comp); SNK_POLL(6);
         // L6: [x * k for x in xs]
         double value_1{};
-        SNK_REQUIRE(snakehead::to_float(k, value_1), 6);
-        snk_h_comp_6_11.append(snk_h_v_x_6_11 * value_1);
+        SNK_REQUIRE(py::to_float(k, value_1), 6);
+        comp.append(x * value_1);
     }
-    return snk_h_comp_6_11;
+    return comp;
 }
 
-template <class T> T shift(T x, T by, snakehead::Int scale = 1, snakehead::str label = "s");
+template <class T> T shift(T x, T by, Int scale = 1, str label = "s");
 
-template <> inline snakehead::Int shift<snakehead::Int>(snakehead::Int x, snakehead::Int by,
-        snakehead::Int scale, snakehead::str label)
+template <> inline Int shift<Int>(Int x, Int by, Int scale, str label)
 {
-    return snakehead::own::mul<1>(x + by, scale);
+    return py::own::mul<1>(x + by, scale);
 }
 
-template <> inline double shift<double>(double x, double by, snakehead::Int scale,
-        snakehead::str label)
+template <> inline double shift<double>(double x, double by, Int scale, str label)
 {
     SNK_DEF_LEAF("shift", 9, double);
 
     // L10: return (x + by) * scale
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(scale, value_1), 10);
+    SNK_REQUIRE(py::to_float(scale, value_1), 10);
     return (x + by) * value_1;
 }
 

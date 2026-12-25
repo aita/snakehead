@@ -17,6 +17,14 @@ export module generic_constrained_default;
 
 import snakehead;
 
+namespace snk::generic_constrained_default {
+
+namespace py = snakehead;
+using py::Optional, py::none;
+using py::operator*;
+
+}  // namespace snk::generic_constrained_default
+
 export namespace snk::generic_constrained_default {
 
 inline constexpr const char* snk_file_ = "generic_constrained_default.py";
@@ -30,10 +38,9 @@ template <class T> T dflt(T a, T b = 0)
 }
 
 // L7: def second[T: (int, str)](a: T, b: T | None = None) -> T:
-template <class T> T second(T a, std::variant<T, std::monostate> b =
-        std::variant<T, std::monostate>{std::in_place_index<1>})
+template <class T> T second(T a, Optional<T> b = Optional<T>{py::nothing})
 {
-    return b.index() == 1 ? a : *std::get_if<0>(&b);
+    return b == none ? a : *b;
 }
 
 // L11: def run() -> None:

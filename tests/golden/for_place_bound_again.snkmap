@@ -1,78 +1,78 @@
 snakehead-sourcemap 1
 file for_place_bound_again.cppm for_place_bound_again.py
 0 88 main()
-23 5 class Node:
-35 10 class World:
-53 30 class Pile[T]:
-69 31 def __init__(self, xs: list[T]) -> None:
-71 32 self.xs = xs
-75 34 def walk(self) -> list[T]:
-79 35 out: list[T] = []
-80 36 for x in self.xs:
-83 37 self.xs = [x]
-84 38 out.append(x)
-87 39 return out
-f 76 88 34 walk
+30 5 class Node:
+42 10 class World:
+60 30 class Pile[T]:
+76 31 def __init__(self, xs: list[T]) -> None:
+78 32 self.xs = xs
+82 34 def walk(self) -> list[T]:
+86 35 out: list[T] = []
+87 36 for x in self.xs:
+90 37 self.xs = [x]
+91 38 out.append(x)
+94 39 return out
+f 83 95 34 walk
 file for_place_bound_again.impl.cpp for_place_bound_again.py
 0 88 main()
-22 6 def __init__(self, v: int) -> None:
-24 7 self.v = v
-28 11 def __init__(self, n: int) -> None:
-32 12 self.events = [Node(i) for i in range(n)]
-f 29 67 11 __init__
-70 14 def run(self) -> int:
-74 15 t = 0
-75 16 for e in self.events:
-78 17 self.events = [Node(e.v + 1)]
-80 18 pad = [e.v] * 4
-81 19 t += e.v + len(pad)
-84 20 return t
-f 71 85 14 run
-88 22 def big(self) -> int:
-92 23 t = 1
-94 24 for e in self.events:
-97 25 self.events = []
-98 26 t = t * 10**9 + e.v
-101 27 return t
-f 89 102 22 big
-105 42 def local() -> int:
-109 43 xs = [Node(i) for i in range(1, 9)]
-120 44 t = 0
-121 45 for x in xs:
-124 46 xs = [Node(5)]
-125 47 t = t * 10**3 + x.v
-128 48 return t + len(xs)
-f 106 129 42 local
-132 51 def numbered() -> int:
-136 52 xs = [Node(i) for i in range(1, 9)]
-147 53 t = 0
-148 54 for i, x in enumerate(xs):
-157 55 xs = [Node(5)]
-158 56 t = t * 10**3 + x.v * (i + 1)
-162 57 return t + len(xs)
-f 133 163 51 numbered
-166 60 def keys() -> str:
-171 61 d = {str(i): Node(i) for i in range(8)}
-184 62 t = ""
-186 63 for k in d:
-189 64 d = {k + "a": Node(1)}
-191 65 t += k
-194 63 for k in d:
-195 66 return t + str(len(d))
-f 167 196 60 keys
-199 72 def of_module() -> int:
-203 74 t = 0
-204 75 for x in shared:
-207 76 shared = [Node(7)]
-210 77 t = t * 10**3 + x.v
-213 78 return t
-f 200 214 72 of_module
-217 81 def main() -> None:
-231 82 print(World(3000).run(), World(8).big())
-239 83 print(Pile([str(i) * 3 for i in range(9)]).walk())
-251 84 print(local(), numbered(), keys(), of_module())
-f 218 259 81 main
-262 69 shared = [Node(i) for i in range(1, 9)]
-f 263 282 1 <module>
-305 81 def main() -> None:
-310 88 main()
+24 6 def __init__(self, v: int) -> None:
+26 7 self.v = v
+30 11 def __init__(self, n: int) -> None:
+34 12 self.events = [Node(i) for i in range(n)]
+f 31 60 11 __init__
+63 14 def run(self) -> int:
+67 15 t = 0
+68 16 for e in self.events:
+71 17 self.events = [Node(e.v + 1)]
+73 18 pad = [e.v] * 4
+74 19 t += e.v + len(pad)
+77 20 return t
+f 64 78 14 run
+81 22 def big(self) -> int:
+85 23 t = 1
+86 24 for e in self.events:
+89 25 self.events = []
+90 26 t = t * 10**9 + e.v
+93 27 return t
+f 82 94 22 big
+97 42 def local() -> int:
+101 43 xs = [Node(i) for i in range(1, 9)]
+109 44 t = 0
+110 45 for x in xs:
+113 46 xs = [Node(5)]
+114 47 t = t * 10**3 + x.v
+117 48 return t + len(xs)
+f 98 118 42 local
+121 51 def numbered() -> int:
+125 52 xs = [Node(i) for i in range(1, 9)]
+133 53 t = 0
+134 54 for i, x in enumerate(xs):
+141 55 xs = [Node(5)]
+142 56 t = t * 10**3 + x.v * (i + 1)
+145 57 return t + len(xs)
+f 122 146 51 numbered
+149 60 def keys() -> str:
+154 61 d = {str(i): Node(i) for i in range(8)}
+163 62 t = ""
+165 63 for k in d:
+168 64 d = {k + "a": Node(1)}
+169 65 t += k
+172 63 for k in d:
+173 66 return t + str(len(d))
+f 150 174 60 keys
+177 72 def of_module() -> int:
+181 74 t = 0
+182 75 for x in shared:
+185 76 shared = [Node(7)]
+187 77 t = t * 10**3 + x.v
+190 78 return t
+f 178 191 72 of_module
+194 81 def main() -> None:
+205 82 print(World(3000).run(), World(8).big())
+211 83 print(Pile([str(i) * 3 for i in range(9)]).walk())
+221 84 print(local(), numbered(), keys(), of_module())
+f 195 227 81 main
+230 69 shared = [Node(i) for i in range(1, 9)]
+f 231 246 1 <module>
+269 81 def main() -> None:
+274 88 main()

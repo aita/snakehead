@@ -13,74 +13,79 @@ export module eq_declined_dropped;
 
 import snakehead;
 
+namespace snk::eq_declined_dropped {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::Optional;
+
+}  // namespace snk::eq_declined_dropped
+
 export namespace snk::eq_declined_dropped {
 
-inline constexpr const char* snk_file_ = "eq_declined_dropped.py";
-
 // L6: class Draft:
-struct Draft : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::Int, std::monostate> n{};
+struct Draft : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Optional<Int> n{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     // L7: def __init__(self, n: int | None) -> None:
-    SNK_SMALL void init_(std::variant<snakehead::Int, std::monostate> n);
+    SNK_SMALL void init_(Optional<Int> n);
 
     // L10: def __eq__(self, other: object) -> bool:
     virtual bool eq_(Draft* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L16: class Dropped(Draft):
 struct Dropped : Draft {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L17: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Draft* other) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: class Asking(Draft):
 struct Asking : Draft {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L23: def __eq__(self, other: object) -> bool:
     bool eq_(Draft* other) override;
 
     // L27: def ask(self, other: object) -> None:
-    SNK_SMALL void ask(snakehead::Any other);
+    SNK_SMALL void ask(Any other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L32: class Chosen(Draft):
 struct Chosen : Draft {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L33: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Draft* other) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L37: class Last(Draft):
 struct Last : Draft {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L38: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Draft* other) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L42: def main() -> None:

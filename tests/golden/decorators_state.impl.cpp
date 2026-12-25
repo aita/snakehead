@@ -17,49 +17,45 @@ import snakehead;
 
 namespace snk::decorators_state {
 
-snakehead::fn<snakehead::Int(snakehead::Int)> deco_closure_0::operator()(
-        snakehead::fn<snakehead::Int(snakehead::Int)> f)
+constexpr const char* snk_file_ = "decorators_state.py";
+
+fn<Int(Int)> deco_closure_0::operator()(fn<Int(Int)> f)
 {
-    ::snk::decorators_state::seen.append("apply " + tag);
+    decorators_state::seen.append("apply " + tag);
     return f;
 }
 
 // L9: def note(tag: str) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(
-        snakehead::fn<snakehead::Int(snakehead::Int)>)> note(snakehead::str tag)
+fn<fn<Int(Int)>(fn<Int(Int)>)> note(str tag)
 {
-    SNK_DEF("note", 9,
-            snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(
-            snakehead::fn<snakehead::Int(snakehead::Int)>)>);
+    SNK_DEF("note", 9, fn<fn<Int(Int)>(fn<Int(Int)>)>);
 
-    ::snk::decorators_state::seen.append("make " + tag);  SNK_GC_WITH(tag);
+    decorators_state::seen.append("make " + tag);  SNK_GC_WITH(tag);
 
-    snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(
-            snakehead::fn<snakehead::Int(snakehead::Int)>)> deco = deco_closure_0{tag};
+    fn<fn<Int(Int)>(fn<Int(Int)>)> deco = deco_closure_0{tag};
 
     return deco;
 }
 
-snakehead::Int wrapper_closure_1::operator()(snakehead::Int x)
+Int wrapper_closure_1::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("wrapper", 22, snakehead::Int);
+    SNK_DEF_RECURSIVE("wrapper", 22, Int);
 
-    calls->value += 1;  SNK_ROOTS((snakehead::Int) result_1);
+    calls->value += 1;  SNK_ROOTS((Int) result_1);
     // L25: return f(x) * 100 + calls
-    snakehead::Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(25);
-    return snakehead::own::add<1>(result_1 * 100, calls->value);
+    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(25);
+    return py::own::add<1>(result_1 * 100, calls->value);
 }
 
 // L19: def counted(f: Callable[[int], int]) -> Callable[[int], int]:
-snakehead::fn<snakehead::Int(snakehead::Int)> counted(
-        snakehead::fn<snakehead::Int(snakehead::Int)> f)
+fn<Int(Int)> counted(fn<Int(Int)> f)
 {
-    SNK_DEF("counted", 19, snakehead::fn<snakehead::Int(snakehead::Int)>);
+    SNK_DEF("counted", 19, fn<Int(Int)>);
 
-    snakehead::Cell<snakehead::Int>* calls = snakehead::make<snakehead::Cell<snakehead::Int>>();
+    py::Cell<Int>* calls = py::make<py::Cell<Int>>();
     calls->value = 0;
 
-    snakehead::fn<snakehead::Int(snakehead::Int)> wrapper = wrapper_closure_1{calls, f};
+    fn<Int(Int)> wrapper = wrapper_closure_1{calls, f};
 
     return wrapper;
 }
@@ -69,13 +65,13 @@ snakehead::fn<snakehead::Int(snakehead::Int)> counted(
 namespace snk::decorators_state {
 
 // L30: @note("a") @note("b") def one(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_one(snakehead::Int x)
+SNK_SMALL Int _decorated_one(Int x)
 {
     return x;
 }
 
 // L36: @counted def two(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_two(snakehead::Int x)
+SNK_SMALL Int _decorated_two(Int x)
 {
     return x;
 }
@@ -84,77 +80,65 @@ SNK_SMALL snakehead::Int _decorated_two(snakehead::Int x)
 
 namespace snk::decorators_state {
 
-snakehead::Int wrapper_closure_2::operator()(snakehead::Int x)
+Int wrapper_closure_2::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("wrapper", 43, snakehead::Int);  SNK_ROOTS((snakehead::Int) result_1);
+    SNK_DEF_RECURSIVE("wrapper", 43, Int);  SNK_ROOTS((Int) result_1);
 
     // L44: return f(x) * k
-    snakehead::Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(44);
+    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(44);
     return result_1 * k;
 }
 
-snakehead::fn<snakehead::Int(snakehead::Int)> scaled_closure_3::operator()(
-        snakehead::fn<snakehead::Int(snakehead::Int)> f)
+fn<Int(Int)> scaled_closure_3::operator()(fn<Int(Int)> f)
 {
-    SNK_DEF("scaled", 42, snakehead::fn<snakehead::Int(snakehead::Int)>);
+    SNK_DEF("scaled", 42, fn<Int(Int)>);
 
-    snakehead::fn<snakehead::Int(snakehead::Int)> wrapper = wrapper_closure_2{k, f};
+    fn<Int(Int)> wrapper = wrapper_closure_2{k, f};
 
     return wrapper;
 }
 
-snakehead::Int _decorated_inner_closure_4::operator()(snakehead::Int x)
+Int _decorated_inner_closure_4::operator()(Int x)
 {
     return x + k;
 }
 
 // L41: def outer(k: int) -> int:
-snakehead::Int outer(snakehead::Int k)
+Int outer(Int k)
 {
-    SNK_DEF("outer", 41, snakehead::Int);
+    SNK_DEF("outer", 41, Int);
 
-    snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(
-            snakehead::fn<snakehead::Int(snakehead::Int)>)> scaled = scaled_closure_3{k};
+    fn<fn<Int(Int)>(fn<Int(Int)>)> scaled = scaled_closure_3{k};
 
-    snakehead::fn<snakehead::Int(snakehead::Int)> _decorated_inner = _decorated_inner_closure_4{k};
-            SNK_ROOTS(scaled,
-                    (snakehead::fn<snakehead::Int(snakehead::Int)>) snk_u_Zudecorated_innerZd_2,
-                    (snakehead::fn<snakehead::Int(snakehead::Int)>) result_1,
-                    (snakehead::fn<snakehead::Int(snakehead::Int)>) inner,
-                    (snakehead::Int) result_2, (snakehead::Int) result_3);
-    snakehead::fn<snakehead::Int(snakehead::Int)> snk_u_Zudecorated_innerZd_2 =
-            ::snk::decorators_state::counted(_decorated_inner);
+    fn<Int(Int)> _decorated_inner = _decorated_inner_closure_4{k};
+            SNK_ROOTS(scaled, (fn<Int(Int)>) snk_u_Zudecorated_innerZd_2, (fn<Int(Int)>) result_1,
+                    (fn<Int(Int)>) inner, (Int) result_2, (Int) result_3);
+    fn<Int(Int)> snk_u_Zudecorated_innerZd_2 = decorators_state::counted(_decorated_inner);
             SNK_KEEP(snk_u_Zudecorated_innerZd_2); SNK_CHECK_GC(49);
 
     // L48: scaled
-    snakehead::fn<snakehead::Int(snakehead::Int)> result_1 = scaled(snk_u_Zudecorated_innerZd_2);
+    fn<Int(Int)> result_1 = scaled(snk_u_Zudecorated_innerZd_2);
             SNK_KEEP(result_1, snk_u_Zudecorated_innerZd_2);
             SNK_DROP(scaled, snk_u_Zudecorated_innerZd_2); SNK_CHECK_GC(48);
-    snakehead::fn<snakehead::Int(snakehead::Int)> inner = result_1;
-            SNK_KEEP(inner); SNK_DROP(result_1);
+    fn<Int(Int)> inner = result_1;  SNK_KEEP(inner); SNK_DROP(result_1);
 
     // L53: return inner(1) + inner(2)
-    snakehead::Int result_2 = inner(snakehead::Int(1));  SNK_KEEP(result_2); SNK_CHECK_GC(53);
-    snakehead::Int result_3 = inner(snakehead::Int(2));
-            SNK_KEEP(result_3); SNK_DROP(inner); SNK_CHECK_GC(53);
+    Int result_2 = inner(Int(1));  SNK_KEEP(result_2); SNK_CHECK_GC(53);
+    Int result_3 = inner(Int(2));  SNK_KEEP(result_3); SNK_DROP(inner); SNK_CHECK_GC(53);
     return result_2 + result_3;
 }
 
 // L56: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 56, void);
-    SNK_ROOTS((snakehead::Int) result_1, (snakehead::Int) result_2, (snakehead::Int) result_3);
+    SNK_DEF("main", 56, void);  SNK_ROOTS((Int) result_1, (Int) result_2, (Int) result_3);
 
     // L57: print(seen, one(3), two(1), two(1), outer(3))
-    snakehead::Int result_1 = ::snk::decorators_state::one(snakehead::Int(3));
-            SNK_KEEP(result_1); SNK_CHECK_GC(57);
-    snakehead::Int result_2 = ::snk::decorators_state::two(snakehead::Int(1));
-            SNK_KEEP(result_2); SNK_CHECK(57);
-    snakehead::Int result_3 = ::snk::decorators_state::two(snakehead::Int(1));
-            SNK_KEEP(result_3); SNK_CHECK(57);
-    snakehead::Int outer_1 = ::snk::decorators_state::outer(3);  SNK_CHECK(57);
-    snakehead::print(::snk::decorators_state::seen, result_1, result_2, result_3, outer_1);
+    Int result_1 = decorators_state::one(Int(3));  SNK_KEEP(result_1); SNK_CHECK_GC(57);
+    Int result_2 = decorators_state::two(Int(1));  SNK_KEEP(result_2); SNK_CHECK(57);
+    Int result_3 = decorators_state::two(Int(1));  SNK_KEEP(result_3); SNK_CHECK(57);
+    Int outer_1 = decorators_state::outer(3);  SNK_CHECK(57);
+    py::print(decorators_state::seen, result_1, result_2, result_3, outer_1);
             SNK_KEEP(result_1, result_2, result_3); SNK_CHECK_GC(57);
 }
 
@@ -162,73 +146,54 @@ SNK_SMALL void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS(
-            (
-            snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(
-            snakehead::fn<snakehead::Int(snakehead::Int)>)>) note_1,
-            (
-            snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(
-            snakehead::fn<snakehead::Int(snakehead::Int)>)>) note_2,
-            (snakehead::fn<snakehead::Int(snakehead::Int)>) result_1,
-            (snakehead::fn<snakehead::Int(snakehead::Int)>) result_2);
+    SNK_ROOTS((fn<fn<Int(Int)>(fn<Int(Int)>)>) note_1, (fn<fn<Int(Int)>(fn<Int(Int)>)>) note_2,
+            (fn<Int(Int)>) result_1, (fn<Int(Int)>) result_2);
 
-    ::snk::decorators_state::seen = snakehead::stored_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>());  SNK_GC();
+    decorators_state::seen = py::stored_global<list<str>>(list<str>());  SNK_GC();
 
     // L30: note("a")
-    snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(
-            snakehead::fn<snakehead::Int(snakehead::Int)>)> note_1 =
-            ::snk::decorators_state::note("a");  SNK_KEEP(note_1); SNK_CHECK(30);
-    ::snk::decorators_state::snk_u_Zudecorated_oneZd_2 =
-            snakehead::stored_global<snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(
-            snakehead::fn<snakehead::Int(snakehead::Int)>)>>(note_1);  SNK_CHECK(30);
+    fn<fn<Int(Int)>(fn<Int(Int)>)> note_1 = decorators_state::note("a");
+            SNK_KEEP(note_1); SNK_CHECK(30);
+    decorators_state::snk_u_Zudecorated_oneZd_2 =
+            py::stored_global<fn<fn<Int(Int)>(fn<Int(Int)>)>>(note_1);  SNK_CHECK(30);
     // L31: note("b")
-    snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(
-            snakehead::fn<snakehead::Int(snakehead::Int)>)> note_2 =
-            ::snk::decorators_state::note("b");  SNK_KEEP(note_2); SNK_CHECK(31);
-    ::snk::decorators_state::snk_u_Zudecorated_oneZd_3 =
-            snakehead::stored_global<snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(
-            snakehead::fn<snakehead::Int(snakehead::Int)>)>>(note_2);  SNK_CHECK(31);
+    fn<fn<Int(Int)>(fn<Int(Int)>)> note_2 = decorators_state::note("b");
+            SNK_KEEP(note_2); SNK_CHECK(31);
+    decorators_state::snk_u_Zudecorated_oneZd_3 =
+            py::stored_global<fn<fn<Int(Int)>(fn<Int(Int)>)>>(note_2);  SNK_CHECK(31);
     // L31: note("b")
-    snakehead::fn<snakehead::Int(snakehead::Int)> result_1 =
-            ::snk::decorators_state::snk_u_Zudecorated_oneZd_3(
-            ::snk::decorators_state::_decorated_one);  SNK_KEEP(result_1); SNK_CHECK(31);
-    ::snk::decorators_state::snk_u_Zudecorated_oneZd_4 =
-            snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(result_1);
+    fn<Int(Int)> result_1 = decorators_state::snk_u_Zudecorated_oneZd_3(
+            decorators_state::_decorated_one);  SNK_KEEP(result_1); SNK_CHECK(31);
+    decorators_state::snk_u_Zudecorated_oneZd_4 = py::stored_global<fn<Int(Int)>>(result_1);
 
     // L30: note("a")
-    snakehead::fn<snakehead::Int(snakehead::Int)> result_2 =
-            ::snk::decorators_state::snk_u_Zudecorated_oneZd_2(
-            ::snk::decorators_state::snk_u_Zudecorated_oneZd_4);  SNK_KEEP(result_2); SNK_CHECK(30);
-    ::snk::decorators_state::one =
-            snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(result_2);
+    fn<Int(Int)> result_2 = decorators_state::snk_u_Zudecorated_oneZd_2(
+            decorators_state::snk_u_Zudecorated_oneZd_4);  SNK_KEEP(result_2); SNK_CHECK(30);
+    decorators_state::one = py::stored_global<fn<Int(Int)>>(result_2);
 
     // L36: counted
-    snakehead::fn<snakehead::Int(snakehead::Int)> counted_1 =
-            ::snk::decorators_state::counted(::snk::decorators_state::_decorated_two);
+    fn<Int(Int)> counted_1 = decorators_state::counted(decorators_state::_decorated_two);
             SNK_CHECK(36);
-    ::snk::decorators_state::two =
-            snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(counted_1);
-            SNK_CHECK(36);
+    decorators_state::two = py::stored_global<fn<Int(Int)>>(counted_1);  SNK_CHECK(36);
 }
 
 // The module's initialisation (decorators_state.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -237,37 +202,37 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::decorators_state::snk_h_init();  SNK_CHECK(56);
-    ::snk::decorators_state::main();  SNK_CHECK(61);
+    decorators_state::snk_h_init();  SNK_CHECK(56);
+    decorators_state::main();  SNK_CHECK(61);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void deco_closure_0::trace_fields(snakehead::Tracer& t) const
+void deco_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->tag);
+    py::trace(t, this->tag);
 }
 
-void wrapper_closure_1::trace_fields(snakehead::Tracer& t) const
+void wrapper_closure_1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->calls);
-    snakehead::trace(t, this->f);
+    py::trace(t, this->calls);
+    py::trace(t, this->f);
 }
 
-void wrapper_closure_2::trace_fields(snakehead::Tracer& t) const
+void wrapper_closure_2::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->k);
-    snakehead::trace(t, this->f);
+    py::trace(t, this->k);
+    py::trace(t, this->f);
 }
 
-void scaled_closure_3::trace_fields(snakehead::Tracer& t) const
+void scaled_closure_3::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->k);
+    py::trace(t, this->k);
 }
 
-void _decorated_inner_closure_4::trace_fields(snakehead::Tracer& t) const
+void _decorated_inner_closure_4::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->k);
+    py::trace(t, this->k);
 }
 
 }  // namespace snk::decorators_state

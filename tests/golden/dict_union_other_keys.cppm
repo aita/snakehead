@@ -13,9 +13,13 @@ export module dict_union_other_keys;
 
 import snakehead;
 
-export namespace snk::dict_union_other_keys {
+namespace snk::dict_union_other_keys {
 
-inline constexpr const char* snk_file_ = "dict_union_other_keys.py";
+namespace py = snakehead;
+
+}  // namespace snk::dict_union_other_keys
+
+export namespace snk::dict_union_other_keys {
 
 // L2: def main() -> None:
 void main();

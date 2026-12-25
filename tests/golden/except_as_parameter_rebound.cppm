@@ -16,15 +16,20 @@ export module except_as_parameter_rebound;
 
 import snakehead;
 
+namespace snk::except_as_parameter_rebound {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::except_as_parameter_rebound
+
 export namespace snk::except_as_parameter_rebound {
 
-inline constexpr const char* snk_file_ = "except_as_parameter_rebound.py";
-
 // L6: def parse(e: str) -> int:
-snakehead::Int parse(snakehead::str e);
+Int parse(str e);
 
 // L17: def first(words: list[str]) -> str:
-snakehead::str first(snakehead::list<snakehead::str> words);
+str first(list<str> words);
 
 // L29: def main() -> None:
 SNK_SMALL void main();

@@ -48,44 +48,45 @@ import snakehead;
 
 namespace snk::struct_ {
 
+using py::BaseException;
+
 // ../../stdlib/struct.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::struct_::AS_INT_ = 0;
-    ::snk::struct_::AS_FLOAT_ = 1;
-    ::snk::struct_::AS_BOOL_ = 2;
-    ::snk::struct_::TYPE_NAME_ = 3;
+    struct_::AS_INT_ = 0;
+    struct_::AS_FLOAT_ = 1;
+    struct_::AS_BOOL_ = 2;
+    struct_::TYPE_NAME_ = 3;
 }
 
 // The module's initialisation (../../stdlib/struct.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void error::trace_fields(snakehead::Tracer&) const {}
+void error::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType error::gc_type{sizeof(error), &snakehead::trace_object<error>, nullptr,
-        false, 0, &error::descriptor};
-const snakehead::Descriptor error::descriptor{"struct.error", &snakehead::Exception::descriptor,
-        &error::gc_type, "struct", snakehead::type_id("struct", "error"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<error>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType error::gc_type{sizeof(error), &py::trace_object<error>, nullptr, false, 0,
+        &error::descriptor};
+const py::Descriptor error::descriptor{"struct.error", &Exception::descriptor, &error::gc_type,
+        "struct", py::type_id("struct", "error"), py::Kind::Class, 0, py::object_offset_of<error>,
+        2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::struct_

@@ -19,167 +19,129 @@ import snakehead;
 
 namespace snk::unicode_error_attributes {
 
+using py::Int, py::UnicodeDecodeError, py::UnicodeEncodeError, py::UnicodeError, py::bytes, py::str;
+
+constexpr const char* snk_file_ = "unicode_error_attributes.py";
+
 // L6: def main() -> None:
 void main()
 {
     SNK_DEF("main", 6, void);
-    SNK_ROOTS((snakehead::Int) tmp_1, (snakehead::Int) tmp_2, (snakehead::str) tmp_3,
-            (snakehead::str) tmp_4, (snakehead::bytes) tmp_5, (snakehead::Int) tmp_6,
-            (snakehead::Int) tmp_7, (snakehead::str) tmp_8, (snakehead::bytes) tmp_9,
-            (snakehead::bytes) tmp_10, (snakehead::Int) snk_u, (snakehead::str) tmp_11,
-            (snakehead::str) tmp_12, (snakehead::Int) tmp_13, (snakehead::Int) tmp_14,
-            (snakehead::str) tmp_15, (snakehead::Int) tmp_16, (snakehead::Int) tmp_17,
-            (snakehead::str) tmp_18, (snakehead::str) tmp_19, (snakehead::str) tmp_20,
-            (snakehead::str) tmp_21, (snakehead::Int) tmp_22, (snakehead::Int) tmp_23,
-            (snakehead::str) tmp_24, (snakehead::str) tmp_25, (snakehead::Int) tmp_26,
-            (snakehead::Int) tmp_27, (snakehead::str) tmp_28, (snakehead::str) tmp_29,
-            (snakehead::str) tmp_30, (snakehead::Int) tmp_31, (snakehead::Int) tmp_32,
-            (snakehead::str) tmp_33, (snakehead::str) tmp_34, (snakehead::str) tmp_35,
-            (snakehead::Int) tmp_36, (snakehead::Int) tmp_37, (snakehead::str) tmp_38,
-            (snakehead::str) tmp_39);
+    SNK_ROOTS((Int) tmp_1, (Int) tmp_2, (str) tmp_3, (str) tmp_4, (bytes) tmp_5, (Int) tmp_6,
+            (Int) tmp_7, (str) tmp_8, (bytes) tmp_9, (bytes) tmp_10, (Int) snk_u, (str) tmp_11,
+            (str) tmp_12, (Int) tmp_13, (Int) tmp_14, (str) tmp_15, (Int) tmp_16, (Int) tmp_17,
+            (str) tmp_18, (str) tmp_19, (str) tmp_20, (str) tmp_21, (Int) tmp_22, (Int) tmp_23,
+            (str) tmp_24, (str) tmp_25, (Int) tmp_26, (Int) tmp_27, (str) tmp_28, (str) tmp_29,
+            (str) tmp_30, (Int) tmp_31, (Int) tmp_32, (str) tmp_33, (str) tmp_34, (str) tmp_35,
+            (Int) tmp_36, (Int) tmp_37, (str) tmp_38, (str) tmp_39);
 
     SNK_TRY {
-        snakehead::bytes_literal<"\377">().decode_utf8();  SNK_CHECK_GC(8);
-    } SNK_EXCEPT(snakehead::UnicodeDecodeError, e) {
+        py::bytes_literal<"\377">().decode_utf8();  SNK_CHECK_GC(8);
+    } SNK_EXCEPT(UnicodeDecodeError, e) {
         // L10: print(e.start, e.end, e.reason, e.encoding, e.object)
-        snakehead::Int tmp_1 = snakehead::unicode_error_start(e);
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
-        snakehead::Int tmp_2 = snakehead::unicode_error_end(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
-        snakehead::str tmp_3 = snakehead::unicode_error_reason(e);
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
-        snakehead::str tmp_4 = snakehead::unicode_error_encoding(e);
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(10);
-        snakehead::bytes tmp_5 = snakehead::unicode_error_decode_object(e);
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(10);
-        snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+        Int tmp_1 = py::unicode_error_start(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+        Int tmp_2 = py::unicode_error_end(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
+        str tmp_3 = py::unicode_error_reason(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
+        str tmp_4 = py::unicode_error_encoding(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(10);
+        bytes tmp_5 = py::unicode_error_decode_object(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(10);
+        py::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
                 SNK_KEEP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_DROP(tmp_3, tmp_4, tmp_5);
                 SNK_CHECK_GC(10);
     } SNK_END_TRY
     SNK_TRY {
-        snakehead::bytes_literal<"ab\303">().decode_utf8();  SNK_CHECK_GC(12);
-    } SNK_EXCEPT(snakehead::UnicodeDecodeError, e) {
+        py::bytes_literal<"ab\303">().decode_utf8();  SNK_CHECK_GC(12);
+    } SNK_EXCEPT(UnicodeDecodeError, e) {
         // L14: print(e.start, e.end, e.reason, e.object, len(e.object), e)
-        snakehead::Int tmp_6 = snakehead::unicode_error_start(e);
-                SNK_KEEP(tmp_6); SNK_CHECK_GC(14);
-        snakehead::Int tmp_7 = snakehead::unicode_error_end(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(14);
-        snakehead::str tmp_8 = snakehead::unicode_error_reason(e);
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(14);
-        snakehead::bytes tmp_9 = snakehead::unicode_error_decode_object(e);
-                SNK_KEEP(tmp_9); SNK_CHECK_GC(14);
-        snakehead::bytes tmp_10 = snakehead::unicode_error_decode_object(e);
-                SNK_KEEP(tmp_10); SNK_CHECK_GC(14);
-        snakehead::Int snk_u = snakehead::len(tmp_10);  SNK_KEEP(snk_u); SNK_DROP(tmp_10);
-        snakehead::str tmp_11 = snakehead::exception_str(e);  SNK_KEEP(tmp_11); SNK_CHECK_GC(14);
-        snakehead::print(tmp_6, tmp_7, tmp_8, tmp_9, snk_u, tmp_11);
+        Int tmp_6 = py::unicode_error_start(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(14);
+        Int tmp_7 = py::unicode_error_end(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(14);
+        str tmp_8 = py::unicode_error_reason(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(14);
+        bytes tmp_9 = py::unicode_error_decode_object(e);  SNK_KEEP(tmp_9); SNK_CHECK_GC(14);
+        bytes tmp_10 = py::unicode_error_decode_object(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(14);
+        Int snk_u = py::len(tmp_10);  SNK_KEEP(snk_u); SNK_DROP(tmp_10);
+        str tmp_11 = py::exception_str(e);  SNK_KEEP(tmp_11); SNK_CHECK_GC(14);
+        py::print(tmp_6, tmp_7, tmp_8, tmp_9, snk_u, tmp_11);
                 SNK_KEEP(snk_u, tmp_11, tmp_6, tmp_7, tmp_8, tmp_9); SNK_DROP(tmp_11, tmp_8, tmp_9);
                 SNK_CHECK_GC(14);
     } SNK_END_TRY
     SNK_TRY {
-        snakehead::bytes_literal<"ok\200\201">().decode_ascii();  SNK_CHECK_GC(16);
-    } SNK_EXCEPT(snakehead::UnicodeDecodeError, e) {
+        py::bytes_literal<"ok\200\201">().decode_ascii();  SNK_CHECK_GC(16);
+    } SNK_EXCEPT(UnicodeDecodeError, e) {
         // L18: print(e.encoding, e.start, e.end, e.reason)
-        snakehead::str tmp_12 = snakehead::unicode_error_encoding(e);
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(18);
-        snakehead::Int tmp_13 = snakehead::unicode_error_start(e);
-                SNK_KEEP(tmp_13); SNK_CHECK_GC(18);
-        snakehead::Int tmp_14 = snakehead::unicode_error_end(e);
-                SNK_KEEP(tmp_14); SNK_CHECK_GC(18);
-        snakehead::str tmp_15 = snakehead::unicode_error_reason(e);
-                SNK_KEEP(tmp_15); SNK_CHECK_GC(18);
-        snakehead::print(tmp_12, tmp_13, tmp_14, tmp_15);
+        str tmp_12 = py::unicode_error_encoding(e);  SNK_KEEP(tmp_12); SNK_CHECK_GC(18);
+        Int tmp_13 = py::unicode_error_start(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(18);
+        Int tmp_14 = py::unicode_error_end(e);  SNK_KEEP(tmp_14); SNK_CHECK_GC(18);
+        str tmp_15 = py::unicode_error_reason(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(18);
+        py::print(tmp_12, tmp_13, tmp_14, tmp_15);
                 SNK_KEEP(tmp_12, tmp_13, tmp_14, tmp_15); SNK_DROP(tmp_12, tmp_15);
                 SNK_CHECK_GC(18);
     } SNK_END_TRY
     SNK_TRY {
-        snakehead::encode_ascii("é");  SNK_CHECK_GC(20);
-    } SNK_EXCEPT(snakehead::UnicodeEncodeError, e) {
+        py::encode_ascii("é");  SNK_CHECK_GC(20);
+    } SNK_EXCEPT(UnicodeEncodeError, e) {
         // L22: print(e.start, e.end, e.reason, e.encoding, e.object)
-        snakehead::Int tmp_16 = snakehead::unicode_error_start(e);
-                SNK_KEEP(tmp_16); SNK_CHECK_GC(22);
-        snakehead::Int tmp_17 = snakehead::unicode_error_end(e);
-                SNK_KEEP(tmp_17); SNK_CHECK_GC(22);
-        snakehead::str tmp_18 = snakehead::unicode_error_reason(e);
-                SNK_KEEP(tmp_18); SNK_CHECK_GC(22);
-        snakehead::str tmp_19 = snakehead::unicode_error_encoding(e);
-                SNK_KEEP(tmp_19); SNK_CHECK_GC(22);
-        snakehead::str tmp_20 = snakehead::unicode_error_encode_object(e);
-                SNK_KEEP(tmp_20); SNK_CHECK_GC(22);
-        snakehead::print(tmp_16, tmp_17, tmp_18, tmp_19, tmp_20);
+        Int tmp_16 = py::unicode_error_start(e);  SNK_KEEP(tmp_16); SNK_CHECK_GC(22);
+        Int tmp_17 = py::unicode_error_end(e);  SNK_KEEP(tmp_17); SNK_CHECK_GC(22);
+        str tmp_18 = py::unicode_error_reason(e);  SNK_KEEP(tmp_18); SNK_CHECK_GC(22);
+        str tmp_19 = py::unicode_error_encoding(e);  SNK_KEEP(tmp_19); SNK_CHECK_GC(22);
+        str tmp_20 = py::unicode_error_encode_object(e);  SNK_KEEP(tmp_20); SNK_CHECK_GC(22);
+        py::print(tmp_16, tmp_17, tmp_18, tmp_19, tmp_20);
                 SNK_KEEP(tmp_16, tmp_17, tmp_18, tmp_19, tmp_20); SNK_DROP(tmp_18, tmp_19, tmp_20);
                 SNK_CHECK_GC(22);
     } SNK_END_TRY
     SNK_TRY {
-        snakehead::encode_latin1("a€€b");  SNK_CHECK_GC(24);
-    } SNK_EXCEPT(snakehead::UnicodeError, e) {
+        py::encode_latin1("a€€b");  SNK_CHECK_GC(24);
+    } SNK_EXCEPT(UnicodeError, e) {
         // L26: print(e)
-        snakehead::str tmp_21 = snakehead::exception_str(e);  SNK_KEEP(tmp_21); SNK_CHECK_GC(26);
-        snakehead::print(tmp_21);  SNK_KEEP(tmp_21); SNK_DROP(tmp_21); SNK_CHECK_GC(26);
-        if (snakehead::is<snakehead::UnicodeEncodeError>(e)) {
+        str tmp_21 = py::exception_str(e);  SNK_KEEP(tmp_21); SNK_CHECK_GC(26);
+        py::print(tmp_21);  SNK_KEEP(tmp_21); SNK_DROP(tmp_21); SNK_CHECK_GC(26);
+        if (py::is<UnicodeEncodeError>(e)) {
             // L28: print(e.start, e.end, e.object, e.object[e.start:e.end])
-            snakehead::Int tmp_22 = snakehead::unicode_error_start(
-                    static_cast<snakehead::UnicodeEncodeError*>(e));
+            Int tmp_22 = py::unicode_error_start(static_cast<UnicodeEncodeError*>(e));
                     SNK_KEEP(tmp_22); SNK_CHECK_GC(28);
-            snakehead::Int tmp_23 = snakehead::unicode_error_end(
-                    static_cast<snakehead::UnicodeEncodeError*>(e));
+            Int tmp_23 = py::unicode_error_end(static_cast<UnicodeEncodeError*>(e));
                     SNK_KEEP(tmp_23); SNK_CHECK_GC(28);
-            snakehead::str tmp_24 = snakehead::unicode_error_encode_object(
-                    static_cast<snakehead::UnicodeEncodeError*>(e));
+            str tmp_24 = py::unicode_error_encode_object(static_cast<UnicodeEncodeError*>(e));
                     SNK_KEEP(tmp_24); SNK_CHECK_GC(28);
-            snakehead::str tmp_25 = snakehead::unicode_error_encode_object(
-                    static_cast<snakehead::UnicodeEncodeError*>(e));
+            str tmp_25 = py::unicode_error_encode_object(static_cast<UnicodeEncodeError*>(e));
                     SNK_KEEP(tmp_25); SNK_CHECK_GC(28);
-            snakehead::Int tmp_26 = snakehead::unicode_error_start(
-                    static_cast<snakehead::UnicodeEncodeError*>(e));
+            Int tmp_26 = py::unicode_error_start(static_cast<UnicodeEncodeError*>(e));
                     SNK_KEEP(tmp_26); SNK_CHECK_GC(28);
-            snakehead::Int tmp_27 = snakehead::unicode_error_end(
-                    static_cast<snakehead::UnicodeEncodeError*>(e));
+            Int tmp_27 = py::unicode_error_end(static_cast<UnicodeEncodeError*>(e));
                     SNK_KEEP(tmp_27); SNK_CHECK_GC(28);
-            snakehead::print(tmp_22, tmp_23, tmp_24, tmp_25.slice(tmp_26, tmp_27));
+            py::print(tmp_22, tmp_23, tmp_24, tmp_25.slice(tmp_26, tmp_27));
                     SNK_KEEP(tmp_22, tmp_23, tmp_24, tmp_26, tmp_27); SNK_DROP(tmp_24, tmp_25);
                     SNK_CHECK_GC(28);
         }
     } SNK_END_TRY
     SNK_TRY {
         // L30: print("ab" + chr(0xD800) + chr(0xDC00) + "c")
-        snakehead::str tmp_28 = snakehead::chr(55296);  SNK_KEEP(tmp_28); SNK_CHECK_GC(30);
-        snakehead::str tmp_29 = snakehead::chr(56320);  SNK_KEEP(tmp_29); SNK_CHECK_GC(30);
-        snakehead::print(snakehead::format("ab", tmp_28, tmp_29, "c"));
+        str tmp_28 = py::chr(55296);  SNK_KEEP(tmp_28); SNK_CHECK_GC(30);
+        str tmp_29 = py::chr(56320);  SNK_KEEP(tmp_29); SNK_CHECK_GC(30);
+        py::print(py::format("ab", tmp_28, tmp_29, "c"));
                 SNK_KEEP(tmp_28, tmp_29); SNK_DROP(tmp_28, tmp_29); SNK_CHECK_GC(30);
-    } SNK_EXCEPT(snakehead::UnicodeEncodeError, e) {
+    } SNK_EXCEPT(UnicodeEncodeError, e) {
         // L32: print(e.encoding, e.start, e.end, e.reason, len(e.object))
-        snakehead::str tmp_30 = snakehead::unicode_error_encoding(e);
-                SNK_KEEP(tmp_30); SNK_CHECK_GC(32);
-        snakehead::Int tmp_31 = snakehead::unicode_error_start(e);
-                SNK_KEEP(tmp_31); SNK_CHECK_GC(32);
-        snakehead::Int tmp_32 = snakehead::unicode_error_end(e);
-                SNK_KEEP(tmp_32); SNK_CHECK_GC(32);
-        snakehead::str tmp_33 = snakehead::unicode_error_reason(e);
-                SNK_KEEP(tmp_33); SNK_CHECK_GC(32);
-        snakehead::str tmp_34 = snakehead::unicode_error_encode_object(e);
-                SNK_KEEP(tmp_34); SNK_CHECK_GC(32);
-        snakehead::print(tmp_30, tmp_31, tmp_32, tmp_33, snakehead::len(tmp_34));
+        str tmp_30 = py::unicode_error_encoding(e);  SNK_KEEP(tmp_30); SNK_CHECK_GC(32);
+        Int tmp_31 = py::unicode_error_start(e);  SNK_KEEP(tmp_31); SNK_CHECK_GC(32);
+        Int tmp_32 = py::unicode_error_end(e);  SNK_KEEP(tmp_32); SNK_CHECK_GC(32);
+        str tmp_33 = py::unicode_error_reason(e);  SNK_KEEP(tmp_33); SNK_CHECK_GC(32);
+        str tmp_34 = py::unicode_error_encode_object(e);  SNK_KEEP(tmp_34); SNK_CHECK_GC(32);
+        py::print(tmp_30, tmp_31, tmp_32, tmp_33, py::len(tmp_34));
                 SNK_KEEP(tmp_30, tmp_31, tmp_32, tmp_33); SNK_DROP(tmp_30, tmp_33, tmp_34);
                 SNK_CHECK_GC(32);
     } SNK_END_TRY
     SNK_TRY {
         // L34: raise UnicodeEncodeError("ascii", "xé", 1, 2, "made here")
-        SNK_RAISE(snakehead::exception_with<snakehead::UnicodeEncodeError>(
-                snakehead::box(snakehead::str("ascii")), snakehead::box(snakehead::str("xé")),
-                snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2)),
-                snakehead::box(snakehead::str("made here"))), 34);
-    } SNK_EXCEPT(snakehead::UnicodeEncodeError, e) {
+        SNK_RAISE(py::exception_with<UnicodeEncodeError>(py::box(str("ascii")), py::box(str("xé")),
+                py::box(Int(1)), py::box(Int(2)), py::box(str("made here"))), 34);
+    } SNK_EXCEPT(UnicodeEncodeError, e) {
         // L36: print(e.encoding, e.start, e.end, e.reason, e.object)
-        snakehead::str tmp_35 = snakehead::unicode_error_encoding(e);
-                SNK_KEEP(tmp_35); SNK_CHECK_GC(36);
-        snakehead::Int tmp_36 = snakehead::unicode_error_start(e);
-                SNK_KEEP(tmp_36); SNK_CHECK_GC(36);
-        snakehead::Int tmp_37 = snakehead::unicode_error_end(e);
-                SNK_KEEP(tmp_37); SNK_CHECK_GC(36);
-        snakehead::str tmp_38 = snakehead::unicode_error_reason(e);
-                SNK_KEEP(tmp_38); SNK_CHECK_GC(36);
-        snakehead::str tmp_39 = snakehead::unicode_error_encode_object(e);
-                SNK_KEEP(tmp_39); SNK_CHECK_GC(36);
-        snakehead::print(tmp_35, tmp_36, tmp_37, tmp_38, tmp_39);
+        str tmp_35 = py::unicode_error_encoding(e);  SNK_KEEP(tmp_35); SNK_CHECK_GC(36);
+        Int tmp_36 = py::unicode_error_start(e);  SNK_KEEP(tmp_36); SNK_CHECK_GC(36);
+        Int tmp_37 = py::unicode_error_end(e);  SNK_KEEP(tmp_37); SNK_CHECK_GC(36);
+        str tmp_38 = py::unicode_error_reason(e);  SNK_KEEP(tmp_38); SNK_CHECK_GC(36);
+        str tmp_39 = py::unicode_error_encode_object(e);  SNK_KEEP(tmp_39); SNK_CHECK_GC(36);
+        py::print(tmp_35, tmp_36, tmp_37, tmp_38, tmp_39);
                 SNK_KEEP(tmp_35, tmp_36, tmp_37, tmp_38, tmp_39); SNK_DROP(tmp_35, tmp_38, tmp_39);
                 SNK_CHECK_GC(36);
     } SNK_END_TRY
@@ -190,21 +152,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::unicode_error_attributes::main();  SNK_CHECK_GC(39);
+    unicode_error_attributes::main();  SNK_CHECK_GC(39);
 }
 
 // The module's initialisation (unicode_error_attributes.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -213,7 +175,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::unicode_error_attributes::snk_h_init();  SNK_CHECK(39);
+    unicode_error_attributes::snk_h_init();  SNK_CHECK(39);
 }
 
 }  // namespace snk::unicode_error_attributes

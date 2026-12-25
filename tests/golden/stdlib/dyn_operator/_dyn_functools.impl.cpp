@@ -27,37 +27,35 @@ import snakehead;
 
 namespace snk::_dyn_functools {
 
-// L16: def reduce(function, iterable, initial=_missing, /):
-snakehead::Any reduce(snakehead::Any function, snakehead::Any iterable, snakehead::Any initial)
-{
-    SNK_LIB_FRAME(snakehead::Any);
+using py::Iterator, py::TypeError, py::str;
 
-    snakehead::Any it = snakehead::dyn::unbound();  SNK_CHECK(17);
-    snakehead::Any value = snakehead::dyn::unbound();  SNK_CHECK(17);
-    snakehead::Any element = snakehead::dyn::unbound();  SNK_CHECK(17);
-            SNK_ROOTS_IN(snakehead::ctx(), function, iterable, initial, it, value, element,
-                    (snakehead::Any) tmp_1, (snakehead::Any) _dyn_element_28_4,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1);
+// L16: def reduce(function, iterable, initial=_missing, /):
+Any reduce(Any function, Any iterable, Any initial)
+{
+    SNK_LIB_FRAME(Any);
+
+    Any it = py::dyn::unbound();  SNK_CHECK(17);
+    Any value = py::dyn::unbound();  SNK_CHECK(17);
+    Any element = py::dyn::unbound();  SNK_CHECK(17);
+            SNK_ROOTS_IN(py::ctx(), function, iterable, initial, it, value, element, (Any) tmp_1,
+                    (Any) _dyn_element_28_4, (Iterator<Any>*) generator_1);
     // L16: _missing, /):
 
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "omitted", {});
-            SNK_KEEP(tmp_1); SNK_CHECK(16);
-    bool tmp_2 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(21), "", {initial, tmp_1}));  SNK_CHECK(16);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(16);
+    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {initial, tmp_1}));
+            SNK_CHECK(16);
     if (tmp_2) {
-        initial = ::snk::_dyn_functools::snk_u_Zudyndef_reduceZd_initial;  SNK_KEEP(initial);
+        initial = _dyn_functools::snk_u_Zudyndef_reduceZd_initial;  SNK_KEEP(initial);
     }
     SNK_TRY {
         // L19: it = iter(iterable)
-        snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter", {iterable});
-                SNK_CHECK(19);
+        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "iter", {iterable});  SNK_CHECK(19);
         it = tmp_3;  SNK_KEEP(it);
-    } SNK_EXCEPT(snakehead::TypeError) {
+    } SNK_EXCEPT(TypeError) {
         // L21: raise TypeError("reduce() arg 2 must support iteration") from None
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::str("reduce() arg 2 must support iteration"))), nullptr),
-                21);
+        SNK_RAISE(
+                py::with_cause(py::exception_with<TypeError>(
+                py::box(str("reduce() arg 2 must support iteration"))), nullptr), 21);
     } SNK_END_TRY
     // L22: if initial is _missing:
     //          value = next(it, _missing)
@@ -65,36 +63,34 @@ snakehead::Any reduce(snakehead::Any function, snakehead::Any iterable, snakehea
     //              raise TypeError("reduce() of empty iterable with no initial value")
     //      else:
     //          value = initial
-    bool tmp_4 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(21), "",
-            {initial, ::snk::_dyn_functools::_missing}));  SNK_CHECK(22);
+    bool tmp_4 =
+            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
+            {initial, _dyn_functools::_missing}));  SNK_CHECK(22);
     if (tmp_4) {
-        value = snakehead::dyn::run(snakehead::dyn::Op(42), "",
-                {it, ::snk::_dyn_functools::_missing});  SNK_KEEP(value); SNK_CHECK(23);
+        value = py::dyn::run(py::dyn::Op(42), "", {it, _dyn_functools::_missing});
+                SNK_KEEP(value); SNK_CHECK(23);
         // L24: if value is _missing:
         //          raise TypeError("reduce() of empty iterable with no initial value")
-        bool tmp_5 = snakehead::dyn::as_bool(
-                snakehead::dyn::run(snakehead::dyn::Op(21), "",
-                {value, ::snk::_dyn_functools::_missing}));  SNK_CHECK(24);
+        bool tmp_5 =
+                py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
+                {value, _dyn_functools::_missing}));  SNK_CHECK(24);
         if (tmp_5) {
             // L25: raise TypeError("reduce() of empty iterable with no initial value")
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::str(
-                    "reduce() of empty iterable with no initial value"))), 25);
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(str("reduce() of empty iterable with no initial value"))), 25);
         }
     } else {
         value = initial;  SNK_KEEP(value);
     }
-    snakehead::Any _dyn_element_28_4;  SNK_KEEP(_dyn_element_28_4);
+    Any _dyn_element_28_4;  SNK_KEEP(_dyn_element_28_4);
     // L28: for element in it:
     //          value = function(value, element)
-    snakehead::Iterator<snakehead::Any>* tmp_6 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {it}));
+    Iterator<Any>* tmp_6 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {it}));
             SNK_DROP(initial, it, iterable, tmp_1); SNK_CHECK(28);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_6;  SNK_KEEP(generator_1);
+    Iterator<Any>* generator_1 = tmp_6;  SNK_KEEP(generator_1);
     while (generator_1->next(_dyn_element_28_4)) {  SNK_KEEP(_dyn_element_28_4);
         element = _dyn_element_28_4;  SNK_KEEP(element);
-        value = snakehead::dyn::call(function, {value, element});  SNK_KEEP(value); SNK_CHECK(29);
+        value = py::dyn::call(function, {value, element});  SNK_KEEP(value); SNK_CHECK(29);
     }
             SNK_KEEP(_dyn_element_28_4); SNK_CHECK(28);
     return value;
@@ -103,48 +99,42 @@ snakehead::Any reduce(snakehead::Any function, snakehead::Any iterable, snakehea
 // ../../stdlib/_dyn_functools.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), (snakehead::Any) tmp_1, (snakehead::Any) tmp_2);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2);
 
-    ::snk::_dyn_functools::_missing = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::_dyn_functools::snk_u_Zudyndef_reduceZd_initial =
-            snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::_dyn_functools::_kwd_mark = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    _dyn_functools::_missing = py::stored_global<Any>(Any());
+    _dyn_functools::snk_u_Zudyndef_reduceZd_initial = py::stored_global<Any>(Any());
+    _dyn_functools::_kwd_mark = py::stored_global<Any>(Any());
 
     // L13: _missing = object()
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "object", {});
-            SNK_KEEP(tmp_1); SNK_CHECK(13);
-    ::snk::_dyn_functools::_missing = snakehead::stored_global<snakehead::Any>(tmp_1);
-            SNK_CHECK(13);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_KEEP(tmp_1); SNK_CHECK(13);
+    _dyn_functools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(13);
 
-    ::snk::_dyn_functools::snk_u_Zudyndef_reduceZd_initial =
-            snakehead::stored_global<snakehead::Any>(::snk::_dyn_functools::_missing);
+    _dyn_functools::snk_u_Zudyndef_reduceZd_initial =
+            py::stored_global<Any>(_dyn_functools::_missing);
 
     // L33: _kwd_mark = (object(),)
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "object", {});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(33);
-    ::snk::_dyn_functools::_kwd_mark =
-            snakehead::stored_global<snakehead::Any>(
-            snakehead::box(std::tuple<snakehead::Any>{tmp_2}));
+    _dyn_functools::_kwd_mark = py::stored_global<Any>(py::box(std::tuple<Any>{tmp_2}));
 }
 
 // The module's initialisation (../../stdlib/_dyn_functools.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

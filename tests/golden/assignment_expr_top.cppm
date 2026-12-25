@@ -14,27 +14,32 @@ export module assignment_expr_top;
 
 import snakehead;
 
+namespace snk::assignment_expr_top {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::assignment_expr_top
+
 export namespace snk::assignment_expr_top {
 
-inline constexpr const char* snk_file_ = "assignment_expr_top.py";
-
-inline snakehead::list<snakehead::Int> data = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::Int n{};
-inline snakehead::Int item{};
-inline snakehead::Int total{};
-inline snakehead::Int k{};
+inline list<Int> data = list<Int>::of_object(nullptr);
+inline Int n{};
+inline Int item{};
+inline Int total{};
+inline Int k{};
 
 // L15: def use() -> int:
-snakehead::Int use();
+Int use();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, data);
-    snakehead::trace(snk_h_tracer, n);
-    snakehead::trace(snk_h_tracer, item);
-    snakehead::trace(snk_h_tracer, total);
-    snakehead::trace(snk_h_tracer, k);
+    py::trace(tracer, data);
+    py::trace(tracer, n);
+    py::trace(tracer, item);
+    py::trace(tracer, total);
+    py::trace(tracer, k);
 }
 
 // assignment_expr_top.py's top, which the initialisation runs.

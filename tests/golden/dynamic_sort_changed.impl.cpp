@@ -15,89 +15,80 @@ import _dyn_builtins;
 
 namespace snk::dynamic_sort_changed {
 
-snakehead::Any key_closure_0::operator()(snakehead::Any x)
-{
-    SNK_DEF("key", 4, snakehead::Any);
+using py::Int, py::KeyError, py::ValueError, py::fn, py::list, py::str;
 
-    static constinit const snakehead::dyn::Site site_append_1{"append"};
-            SNK_ROOTS(x, (snakehead::Int) tmp_1);
+constexpr const char* snk_file_ = "dynamic_sort_changed.py";
+
+Any key_closure_0::operator()(Any x)
+{
+    SNK_DEF("key", 4, Any);
+
+    static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(x, (Int) tmp_1);
     // L5: if len(xs) < 9:
     //         xs.append(100)
-    snakehead::Int tmp_1 = snakehead::dyn::len(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
+    Int tmp_1 = py::dyn::len(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     if (tmp_1 < 9) {
-        snakehead::dyn::callmethod(site_append_1, xs, {snakehead::box(snakehead::Int(100))});
-                SNK_CHECK_GC(6);
+        py::dyn::callmethod(site_append_1, xs, {py::box(Int(100))});  SNK_CHECK_GC(6);
     }
     // L7: return -x
-    snakehead::Any tmp_2 = snakehead::dyn::neg(x);  SNK_CHECK(7);
+    Any tmp_2 = py::dyn::neg(x);  SNK_CHECK(7);
     return tmp_2;
 }
 
 // L3: def grow(xs):
-snakehead::Any grow(snakehead::Any xs)
+Any grow(Any xs)
 {
-    SNK_DEF_RECURSIVE("grow", 3, snakehead::Any);
+    SNK_DEF_RECURSIVE("grow", 3, Any);
 
-    snakehead::fn<snakehead::Any(snakehead::Any)> key = key_closure_0{xs};
-            SNK_ROOTS(xs, key, (snakehead::Any) tmp_1);
+    fn<Any(Any)> key = key_closure_0{xs};  SNK_ROOTS(xs, key, (Any) tmp_1);
     // L8: return key
-    snakehead::Any tmp_1 = snakehead::dyn::function(
-            snakehead::fn<snakehead::Any(snakehead::Any)>(key),
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}};
-            static constexpr snakehead::dyn::FuncInfo info{"grow.<locals>.key", ps, 1};
-            return &info; }(),
-            [](
-            const snakehead::fn<snakehead::Any(
-            snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-             return f(a[0]); });  SNK_KEEP(tmp_1); SNK_DROP(key, xs); SNK_CHECK_GC(8);
+    Any tmp_1 = py::dyn::function(fn<Any(Any)>(key),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"grow.<locals>.key", ps, 1}; return &info; }(),
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            SNK_KEEP(tmp_1); SNK_DROP(key, xs); SNK_CHECK_GC(8);
     return tmp_1;
 }
 
-snakehead::Any key_closure_1::operator()(snakehead::Any x)
+Any key_closure_1::operator()(Any x)
 {
-    SNK_DEF("key", 12, snakehead::Any);
+    SNK_DEF("key", 12, Any);
 
-    static constinit const snakehead::dyn::Site site_clear_1{"clear"};  SNK_ROOTS(x);
-    snakehead::dyn::callmethod(site_clear_1, xs, {});  SNK_CHECK_GC(13);
+    static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS(x);
+    py::dyn::callmethod(site_clear_1, xs, {});  SNK_CHECK_GC(13);
     // L14: return -x
-    snakehead::Any tmp_1 = snakehead::dyn::neg(x);  SNK_CHECK(14);
+    Any tmp_1 = py::dyn::neg(x);  SNK_CHECK(14);
     return tmp_1;
 }
 
 // L11: def clear(xs):
-snakehead::Any clear(snakehead::Any xs)
+Any clear(Any xs)
 {
-    SNK_DEF_RECURSIVE("clear", 11, snakehead::Any);
+    SNK_DEF_RECURSIVE("clear", 11, Any);
 
-    snakehead::fn<snakehead::Any(snakehead::Any)> key = key_closure_1{xs};
-            SNK_ROOTS(xs, key, (snakehead::Any) tmp_1);
+    fn<Any(Any)> key = key_closure_1{xs};  SNK_ROOTS(xs, key, (Any) tmp_1);
     // L15: return key
-    snakehead::Any tmp_1 = snakehead::dyn::function(
-            snakehead::fn<snakehead::Any(snakehead::Any)>(key),
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}};
-            static constexpr snakehead::dyn::FuncInfo info{"clear.<locals>.key", ps, 1};
-            return &info; }(),
-            [](
-            const snakehead::fn<snakehead::Any(
-            snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-             return f(a[0]); });  SNK_KEEP(tmp_1); SNK_DROP(key, xs); SNK_CHECK_GC(15);
+    Any tmp_1 = py::dyn::function(fn<Any(Any)>(key),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"clear.<locals>.key", ps, 1}; return &info; }(),
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            SNK_KEEP(tmp_1); SNK_DROP(key, xs); SNK_CHECK_GC(15);
     return tmp_1;
 }
 
 // L18: def bad(x):
-snakehead::Any bad(snakehead::Any x)
+Any bad(Any x)
 {
-    SNK_DEF("bad", 18, snakehead::Any);  SNK_ROOTS(x);
+    SNK_DEF("bad", 18, Any);  SNK_ROOTS(x);
 
     // L19: if x == 2:
     //          raise KeyError("two")
-    bool tmp_1 = snakehead::dyn::eq(x, snakehead::box(snakehead::Int(2)));  SNK_CHECK_GC(19);
+    bool tmp_1 = py::dyn::eq(x, py::box(Int(2)));  SNK_CHECK_GC(19);
     if (tmp_1) {
         // L20: raise KeyError("two")
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                snakehead::box(snakehead::str("two"))), 20);
+        SNK_RAISE(py::exception_with<KeyError>(py::box(str("two"))), 20);
     }
     return x;
 }
@@ -107,13 +98,11 @@ void main()
 {
     SNK_DEF("main", 24, void);
 
-    snakehead::Any make = snakehead::dyn::unbound();  SNK_CHECK(25);
-    snakehead::Any xs = snakehead::dyn::unbound();  SNK_CHECK(25);
-            SNK_ROOTS(make, xs, (snakehead::Any) tmp_1, (snakehead::Any) tmp_2,
-                    (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Any) _dyn_make_25_4,
-                    (snakehead::Any) tmp_3, (snakehead::Any) tmp_5, (snakehead::str) tmp_6,
-                    (snakehead::Any) tmp_7, (snakehead::Any) tmp_8, (snakehead::Any) tmp_9,
-                    (snakehead::Any) snk_u, (snakehead::Any) tmp_10, (snakehead::Any) tmp_11);
+    Any make = py::dyn::unbound();  SNK_CHECK(25);
+    Any xs = py::dyn::unbound();  SNK_CHECK(25);
+            SNK_ROOTS(make, xs, (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held,
+                    (Any) _dyn_make_25_4, (Any) tmp_3, (Any) tmp_5, (str) tmp_6, (Any) tmp_7,
+                    (Any) tmp_8, (Any) tmp_9, (Any) snk_u, (Any) tmp_10, (Any) tmp_11);
     // L25: for make in [grow, clear]:
     //          xs = [3, 1, 2]
     //          try:
@@ -121,99 +110,80 @@ void main()
     //              print("sorted", xs)
     //          except ValueError as e:
     //              print(e, xs)
-    snakehead::Any tmp_1 =
-            snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_sort_changed::grow>,
-            snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::dynamic_sort_changed::grow,
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::Param ps[] = {{"xs", 0, false}};
-            static constexpr snakehead::dyn::FuncInfo info{"grow", ps, 1}; return &info; }(),
-            [](
-            const snakehead::fn<snakehead::Any(
-            snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-             return f(a[0]); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
-    snakehead::Any tmp_2 =
-            snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_sort_changed::clear>,
-            snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::dynamic_sort_changed::clear,
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::Param ps[] = {{"xs", 0, false}};
-            static constexpr snakehead::dyn::FuncInfo info{"clear", ps, 1}; return &info; }(),
-            [](
-            const snakehead::fn<snakehead::Any(
-            snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-             return f(a[0]); });  SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
+    Any tmp_1 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_sort_changed::grow>,
+            fn<Any(Any)>>(dynamic_sort_changed::grow,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"xs", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"grow", ps, 1}; return &info; }(),
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
+    Any tmp_2 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_sort_changed::clear>,
+            fn<Any(Any)>>(dynamic_sort_changed::clear,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"xs", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"clear", ps, 1}; return &info; }(),
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Any>{tmp_1, tmp_2};  SNK_KEEP(snk_held_1);
-        for (snakehead::Any _dyn_make_25_4 : snk_held_1) {
-                    SNK_KEEP(_dyn_make_25_4); SNK_GC_POLL(25);
+        auto&& held = list<Any>{tmp_1, tmp_2};  SNK_KEEP(held);
+        for (Any _dyn_make_25_4 : held) {  SNK_KEEP(_dyn_make_25_4); SNK_GC_POLL(25);
             make = _dyn_make_25_4;  SNK_KEEP(make);
-            xs =
-                    snakehead::box(snakehead::list<snakehead::Any>{
-                    snakehead::box(snakehead::Int(3)), snakehead::box(snakehead::Int(1)),
-                    snakehead::box(snakehead::Int(2))});  SNK_KEEP(xs);
+            xs = py::box(list<Any>{py::box(Int(3)), py::box(Int(1)), py::box(Int(2))});
+                    SNK_KEEP(xs);
             SNK_TRY {
                 // L28: xs.sort(key=make(xs))
-                snakehead::Any tmp_3 = snakehead::dyn::call(make, {xs});
-                        SNK_KEEP(tmp_3); SNK_CHECK(28);
-                snakehead::dyn::run(snakehead::dyn::Op(36), "sort/key", {xs, tmp_3});
+                Any tmp_3 = py::dyn::call(make, {xs});  SNK_KEEP(tmp_3); SNK_CHECK(28);
+                py::dyn::run(py::dyn::Op(36), "sort/key", {xs, tmp_3});
                         SNK_DROP(tmp_3); SNK_CHECK(28);
-                snakehead::print("sorted", xs);  SNK_KEEP(xs); SNK_CHECK(29);
-            } SNK_EXCEPT(snakehead::ValueError, e) {
+                py::print("sorted", xs);  SNK_KEEP(xs); SNK_CHECK(29);
+            } SNK_EXCEPT(ValueError, e) {
                 // L31: print(e, xs)
-                snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_CHECK(31);
-                snakehead::print(tmp_4, xs);  SNK_KEEP(xs); SNK_CHECK(31);
+                str tmp_4 = py::exception_str(e);  SNK_CHECK(31);
+                py::print(tmp_4, xs);  SNK_KEEP(xs); SNK_CHECK(31);
             } SNK_END_TRY
         }
     }
-    xs =
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(3)),
-            snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))});
+    xs = py::box(list<Any>{py::box(Int(3)), py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(xs); SNK_GC();
     SNK_TRY {
         // L34: xs.sort(key=bad)
-        snakehead::Any tmp_5 =
-                snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_sort_changed::bad>,
-                snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::dynamic_sort_changed::bad,
-                []() -> const snakehead::dyn::FuncInfo* {
-                 static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}};
-                static constexpr snakehead::dyn::FuncInfo info{"bad", ps, 1}; return &info; }(),
-                [](
-                const snakehead::fn<snakehead::Any(
-                snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-                 return f(a[0]); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(34);
-        snakehead::dyn::run(snakehead::dyn::Op(36), "sort/key", {xs, tmp_5});
-                SNK_DROP(tmp_5); SNK_CHECK_GC(34);
-    } SNK_EXCEPT(snakehead::KeyError, e) {
+        Any tmp_5 =
+                py::dyn::module_function<py::dyn::FunctionTag<&dynamic_sort_changed::bad>,
+                fn<Any(Any)>>(dynamic_sort_changed::bad,
+                []() -> const py::dyn::FuncInfo* {
+                 static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
+                static constexpr py::dyn::FuncInfo info{"bad", ps, 1}; return &info; }(),
+                [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
+                });  SNK_KEEP(tmp_5); SNK_CHECK_GC(34);
+        py::dyn::run(py::dyn::Op(36), "sort/key", {xs, tmp_5});  SNK_DROP(tmp_5); SNK_CHECK_GC(34);
+    } SNK_EXCEPT(KeyError, e) {
         // L36: print(repr(e), xs)
-        snakehead::str tmp_6 = snakehead::exception_repr(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(36);
-        snakehead::print(tmp_6, xs);  SNK_KEEP(tmp_6, xs); SNK_DROP(tmp_6); SNK_CHECK_GC(36);
+        str tmp_6 = py::exception_repr(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(36);
+        py::print(tmp_6, xs);  SNK_KEEP(tmp_6, xs); SNK_DROP(tmp_6); SNK_CHECK_GC(36);
     } SNK_END_TRY
-    snakehead::dyn::run(snakehead::dyn::Op(36), "sort/reverse", {xs, snakehead::box(true)});
-            SNK_CHECK_GC(37);
+    py::dyn::run(py::dyn::Op(36), "sort/reverse", {xs, py::box(true)});  SNK_CHECK_GC(37);
     // L38: print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
-    snakehead::Any tmp_7 = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted", {xs});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(38);
-    snakehead::Any tmp_8 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
-            {snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))});
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "sorted", {xs});  SNK_KEEP(tmp_7); SNK_CHECK_GC(38);
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {py::box(Int(2)), py::box(Int(1)), py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(tmp_8); SNK_CHECK_GC(38);
-    snakehead::Any tmp_9 = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted", {tmp_8});
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_8});
             SNK_KEEP(tmp_9); SNK_CHECK_GC(38);
-    snakehead::Any snk_u = snakehead::box(snakehead::str("bca"));  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::Any tmp_10 =
-            snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::_dyn_builtins::ord_>,
-            snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::_dyn_builtins::ord_,
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::Param ps[] = {{"c", 1, false}};
-            static constexpr snakehead::dyn::FuncInfo info{"<built-in>ord", ps, 1}; return &info;
-            }(),
-            [](
-            const snakehead::fn<snakehead::Any(
-            snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-             return f(a[0]); });  SNK_KEEP(tmp_10); SNK_CHECK_GC(38);
-    snakehead::Any tmp_11 = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted/key,reverse",
-            {snk_u, tmp_10, snakehead::box(true)});
+    Any snk_u = py::box(str("bca"));  SNK_KEEP(snk_u); SNK_GC();
+    Any tmp_10 =
+            py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::ord_>,
+            fn<Any(Any)>>(::snk::_dyn_builtins::ord_,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"c", 1, false}};
+            static constexpr py::dyn::FuncInfo info{"<built-in>ord", ps, 1}; return &info; }(),
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(38);
+    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "sorted/key,reverse",
+            {snk_u, tmp_10, py::box(true)});
             SNK_KEEP(tmp_11); SNK_DROP(make, snk_u, tmp_10, tmp_8); SNK_CHECK_GC(38);
-    snakehead::print(xs, tmp_7, tmp_9, tmp_11);
+    py::print(xs, tmp_7, tmp_9, tmp_11);
             SNK_KEEP(tmp_11, tmp_7, tmp_9, xs); SNK_DROP(tmp_11, tmp_7, tmp_9, xs);
             SNK_CHECK_GC(38);
 }
@@ -223,21 +193,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::dynamic_sort_changed::main();  SNK_CHECK_GC(41);
+    dynamic_sort_changed::main();  SNK_CHECK_GC(41);
 }
 
 // The module's initialisation (dynamic_sort_changed.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -246,19 +216,19 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dynamic_sort_changed::snk_h_init();  SNK_CHECK(0);
+    dynamic_sort_changed::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void key_closure_0::trace_fields(snakehead::Tracer& t) const
+void key_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->xs);
+    py::trace(t, this->xs);
 }
 
-void key_closure_1::trace_fields(snakehead::Tracer& t) const
+void key_closure_1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->xs);
+    py::trace(t, this->xs);
 }
 
 }  // namespace snk::dynamic_sort_changed

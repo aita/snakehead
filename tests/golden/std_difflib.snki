@@ -4,4 +4,4 @@ imports difflib
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, UnboundLocalError, MemoryError, LookupError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, UnboundLocalError, MemoryError, LookupError; may allocate
-cpp-interface cc1f753a9605e2ee99be5fcf643e8745
+cpp-interface d41eedcc3d13faa9a8df8b44f68daf5b

@@ -16,47 +16,54 @@ export module generic_key_raises;
 
 import snakehead;
 
+namespace snk::generic_key_raises {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::set;
+
+}  // namespace snk::generic_key_raises
+
 export namespace snk::generic_key_raises {
 
 inline constexpr const char* snk_file_ = "generic_key_raises.py";
 
 // L5: class Key:
-struct Key : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Key : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L9: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    Int hash_();
 
     // L14: def __eq__(self, o: object) -> bool:
     bool eq_(Key* o);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Key* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Key* a, Key* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Key* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Key* a, Key* b) { return py::py_eq(a, b); }
 
 // L20: def holds[T](d: dict[T, int], k: T) -> bool:
-template <class T> bool holds(snakehead::dict<T, snakehead::Int> d, T k)
+template <class T> bool holds(dict<T, Int> d, T k)
 {
     SNK_DEF("holds", 20, bool);
 
     bool found = d.contains(k);  SNK_CHECK(21);
-    snakehead::print("looked");
+    py::print("looked");
     return found;
 }
 
 // L26: def member[T](s: set[T], k: T) -> bool:
-template <class T> bool member(snakehead::set<T> s, T k)
+template <class T> bool member(set<T> s, T k)
 {
     SNK_DEF("member", 26, bool);
 
     bool found = s.contains(k);  SNK_CHECK(27);
-    snakehead::print("searched");
+    py::print("searched");
     return found;
 }
 

@@ -17,68 +17,69 @@ export module union_equal_nested;
 
 import snakehead;
 
-export namespace snk::union_equal_nested {
+namespace snk::union_equal_nested {
 
-inline constexpr const char* snk_file_ = "union_equal_nested.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::bytearray, py::bytes, py::dict, py::list, py::str, py::tuple_of;
+
+}  // namespace snk::union_equal_nested
+
+export namespace snk::union_equal_nested {
 
 // L5: @dataclass
 // L6: class R:
-struct R : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    std::variant<double, snakehead::Int, std::monostate> v{};
-    snakehead::list<std::variant<double, snakehead::Int, snakehead::str>> w{};
+struct R : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    std::variant<double, Int, std::monostate> v{};
+    list<std::variant<double, Int, str>> w{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<double, snakehead::Int, std::monostate> v,
-            snakehead::list<std::variant<double, snakehead::Int, snakehead::str>> w);
+    void init_(std::variant<double, Int, std::monostate> v, list<std::variant<double, Int, str>> w);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const R* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<std::pair<std::variant<double, snakehead::Int>, snakehead::str>> ts =
-        snakehead::list<std::pair<std::variant<double, snakehead::Int>, snakehead::str>>::of_object(
-        nullptr);
-inline std::pair<std::variant<double, snakehead::Int>, snakehead::str> q{};
-inline snakehead::dict<snakehead::str, std::variant<double, snakehead::Int>> ds =
-        snakehead::dict<snakehead::str, std::variant<double, snakehead::Int>>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, std::variant<double, snakehead::Int>> es =
-        snakehead::dict<snakehead::str, std::variant<double, snakehead::Int>>::of_object(nullptr);
-inline std::pair<snakehead::str, std::variant<double, snakehead::Int>> k{};
-inline std::variant<double, snakehead::Int> v{};
-inline snakehead::tuple_of<std::variant<double, snakehead::Int>> tt =
-        snakehead::tuple_of<std::variant<double, snakehead::Int>>(
-        snakehead::list<std::variant<double, snakehead::Int>>::of_object(nullptr));
-inline std::variant<double, snakehead::Int, std::monostate> n =
-        std::variant<double, snakehead::Int, std::monostate>{std::monostate{}};
-inline std::variant<double, snakehead::Int, std::monostate> o =
-        std::variant<double, snakehead::Int, std::monostate>{std::monostate{}};
-inline std::variant<double, snakehead::Int> a{};
-inline std::variant<double, snakehead::Int> b{};
-inline snakehead::list<std::variant<snakehead::bytearray, snakehead::bytes>> xb =
-        snakehead::list<std::variant<snakehead::bytearray, snakehead::bytes>>::of_object(nullptr);
-inline snakehead::list<std::variant<bool, double>> xf =
-        snakehead::list<std::variant<bool, double>>::of_object(nullptr);
+inline list<std::pair<std::variant<double, Int>, str>> ts =
+        list<std::pair<std::variant<double, Int>, str>>::of_object(nullptr);
+inline std::pair<std::variant<double, Int>, str> q{};
+inline dict<str, std::variant<double, Int>> ds =
+        dict<str, std::variant<double, Int>>::of_object(nullptr);
+inline dict<str, std::variant<double, Int>> es =
+        dict<str, std::variant<double, Int>>::of_object(nullptr);
+inline std::pair<str, std::variant<double, Int>> k{};
+inline std::variant<double, Int> v{};
+inline tuple_of<std::variant<double, Int>> tt =
+        tuple_of<std::variant<double, Int>>(list<std::variant<double, Int>>::of_object(nullptr));
+inline std::variant<double, Int, std::monostate> n =
+        std::variant<double, Int, std::monostate>{std::monostate{}};
+inline std::variant<double, Int, std::monostate> o =
+        std::variant<double, Int, std::monostate>{std::monostate{}};
+inline std::variant<double, Int> a{};
+inline std::variant<double, Int> b{};
+inline list<std::variant<bytearray, bytes>> xb =
+        list<std::variant<bytearray, bytes>>::of_object(nullptr);
+inline list<std::variant<bool, double>> xf = list<std::variant<bool, double>>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ts);
-    snakehead::trace(snk_h_tracer, q);
-    snakehead::trace(snk_h_tracer, ds);
-    snakehead::trace(snk_h_tracer, es);
-    snakehead::trace(snk_h_tracer, k);
-    snakehead::trace(snk_h_tracer, v);
-    snakehead::trace(snk_h_tracer, tt);
-    snakehead::trace(snk_h_tracer, n);
-    snakehead::trace(snk_h_tracer, o);
-    snakehead::trace(snk_h_tracer, a);
-    snakehead::trace(snk_h_tracer, b);
-    snakehead::trace(snk_h_tracer, xb);
-    snakehead::trace(snk_h_tracer, xf);
+    py::trace(tracer, ts);
+    py::trace(tracer, q);
+    py::trace(tracer, ds);
+    py::trace(tracer, es);
+    py::trace(tracer, k);
+    py::trace(tracer, v);
+    py::trace(tracer, tt);
+    py::trace(tracer, n);
+    py::trace(tracer, o);
+    py::trace(tracer, a);
+    py::trace(tracer, b);
+    py::trace(tracer, xb);
+    py::trace(tracer, xf);
 }
 
 // union_equal_nested.py's top, which the initialisation runs.

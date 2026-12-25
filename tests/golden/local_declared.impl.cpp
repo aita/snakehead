@@ -19,17 +19,21 @@ import snakehead;
 
 namespace snk::local_declared {
 
-// L4: def pick(n: int) -> str:
-snakehead::str pick(snakehead::Int n)
-{
-    SNK_DEF("pick", 4, snakehead::str);
+using py::ValueError, py::dict, py::fn;
 
-    snakehead::str out_;
+constexpr const char* snk_file_ = "local_declared.py";
+
+// L4: def pick(n: int) -> str:
+str pick(Int n)
+{
+    SNK_DEF("pick", 4, str);
+
+    str out_;
     if (n > 2) {
         out_ = "big";
     } else if (n < 0) {
         // L9: raise ValueError(n)
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(n)), 9);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(n)), 9);
     } else {
         out_ = "small";
     }
@@ -37,21 +41,20 @@ snakehead::str pick(snakehead::Int n)
 }
 
 // L15: def first(xs: list[int]) -> int | None:
-std::variant<snakehead::Int, std::monostate> first(snakehead::list<snakehead::Int> xs)
+Optional<Int> first(list<Int> xs)
 {
-    SNK_DEF("first", 15, std::variant<snakehead::Int, std::monostate>);
+    SNK_DEF("first", 15, Optional<Int>);
 
-    std::variant<snakehead::Int, std::monostate> found =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
-    for (snakehead::Int x : xs) {  SNK_GC_WITH(xs, found, x); SNK_POLL(18);
-        snakehead::Int y;
+    Optional<Int> found = Optional<Int>{py::nothing};
+    for (Int x : xs) {  SNK_GC_WITH(xs, found, x); SNK_POLL(18);
+        Int y;
         if (static_cast<std::int64_t>(x.low_bits() & 1ULL) == 0) {
-            y = snakehead::floordiv(x, snakehead::Int(2));
+            y = py::floordiv(x, Int(2));
         } else {
             y = x * 3;
         }
         if (y > 10) {
-            found = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, y};
+            found = Optional<Int>{py::some, y};
             break;
         }
     }
@@ -59,42 +62,41 @@ std::variant<snakehead::Int, std::monostate> first(snakehead::list<snakehead::In
 }
 
 // L30: def words() -> list[str]:
-snakehead::list<snakehead::str> words()
+list<str> words()
 {
-    SNK_DEF("words", 30, snakehead::list<snakehead::str>);
+    SNK_DEF("words", 30, list<str>);
 
-    snakehead::list<snakehead::str> got;
-    snakehead::dict<snakehead::str, snakehead::Int> seen;
-            SNK_ROOTS(got, seen, (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) w);
+    list<str> got;
+    dict<str, Int> seen;  SNK_ROOTS(got, seen, (py::shadow::ErasedWide) held, (str) w);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{"a", "b", "a"};  SNK_KEEP(snk_held_1);
-        for (snakehead::str w : snk_held_1) {  SNK_KEEP(w); SNK_GC_POLL(34);
-            snakehead::Int n = seen.get(w, 0);  SNK_KEEP(w);
+        auto&& held = list<str>{"a", "b", "a"};  SNK_KEEP(held);
+        for (str w : held) {  SNK_KEEP(w); SNK_GC_POLL(34);
+            Int n = seen.get(w, 0);  SNK_KEEP(w);
             seen.set(w, n + 1);
             // L38: got.append(f"{w}{n}")
-            snakehead::str value_1 = snakehead::format(w, n);  SNK_KEEP(w); SNK_CHECK(38);
+            str value_1 = py::format(w, n);  SNK_KEEP(w); SNK_CHECK(38);
             got.append(value_1);
         }
     }
     return got;
 }
 
-void add_closure_0::operator()(snakehead::Int k)
+void add_closure_0::operator()(Int k)
 {
     total->value += k;
 }
 
 // L42: def closure() -> int:
-snakehead::Int closure()
+Int closure()
 {
-    SNK_DEF("closure", 42, snakehead::Int);
+    SNK_DEF("closure", 42, Int);
 
-    snakehead::Cell<snakehead::Int>* total = snakehead::make<snakehead::Cell<snakehead::Int>>();
+    py::Cell<Int>* total = py::make<py::Cell<Int>>();
     total->value = 1;
 
-    snakehead::fn<void(snakehead::Int)> add = add_closure_0{total};  SNK_ROOTS(total, add);
+    fn<void(Int)> add = add_closure_0{total};  SNK_ROOTS(total, add);
 
-    add(snakehead::Int(4));  SNK_DROP(add); SNK_GC();
+    add(Int(4));  SNK_DROP(add); SNK_GC();
     return total->value;
 }
 
@@ -104,23 +106,17 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L54: print(pick(1), pick(5), first([1, 2, 5]), first([1]), words(), closure())
-    snakehead::str pick_1 = ::snk::local_declared::pick(1);  SNK_CHECK(54);
-    snakehead::str pick_2 = ::snk::local_declared::pick(5);  SNK_CHECK(54);
-            SNK_ROOTS(pick_1, pick_2, (std::variant<snakehead::Int, std::monostate>) first_1,
-                    (std::variant<snakehead::Int, std::monostate>) first_2,
-                    (snakehead::list<snakehead::str>) words_1, (snakehead::Int) closure_1);
-    std::variant<snakehead::Int, std::monostate> first_1 =
-            ::snk::local_declared::first(snakehead::list<snakehead::Int>{1, 2, 5});
+    str pick_1 = local_declared::pick(1);  SNK_CHECK(54);
+    str pick_2 = local_declared::pick(5);  SNK_CHECK(54);
+            SNK_ROOTS(pick_1, pick_2, (Optional<Int>) first_1, (Optional<Int>) first_2,
+                    (list<str>) words_1, (Int) closure_1);
+    Optional<Int> first_1 = local_declared::first(list<Int>{1, 2, 5});
             SNK_KEEP(first_1); SNK_CHECK_GC(54);
-    std::variant<snakehead::Int, std::monostate> first_2 =
-            ::snk::local_declared::first(snakehead::list<snakehead::Int>{1});
-            SNK_KEEP(first_2); SNK_CHECK(54);
-    snakehead::list<snakehead::str> words_1 = ::snk::local_declared::words();
-            SNK_KEEP(words_1); SNK_CHECK(54);
-    snakehead::Int closure_1 = ::snk::local_declared::closure();
-            SNK_KEEP(closure_1); SNK_CHECK(54);
-    snakehead::print(pick_1, pick_2, ::snk::local_declared::union_text_(first_1),
-            ::snk::local_declared::union_text_(first_2), words_1, closure_1);
+    Optional<Int> first_2 = local_declared::first(list<Int>{1});  SNK_KEEP(first_2); SNK_CHECK(54);
+    list<str> words_1 = local_declared::words();  SNK_KEEP(words_1); SNK_CHECK(54);
+    Int closure_1 = local_declared::closure();  SNK_KEEP(closure_1); SNK_CHECK(54);
+    py::print(pick_1, pick_2, local_declared::union_text_(first_1),
+            local_declared::union_text_(first_2), words_1, closure_1);
             SNK_KEEP(closure_1, pick_1, pick_2, words_1);
             SNK_DROP(first_1, first_2, pick_1, pick_2, words_1); SNK_CHECK_GC(54);
 }
@@ -129,14 +125,14 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -145,14 +141,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::local_declared::snk_h_init();  SNK_CHECK(54);
+    local_declared::snk_h_init();  SNK_CHECK(54);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void add_closure_0::trace_fields(snakehead::Tracer& t) const
+void add_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->total);
+    py::trace(t, this->total);
 }
 
 }  // namespace snk::local_declared

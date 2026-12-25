@@ -32,9 +32,9 @@ namespace snk::fnmatch {
 
 // L24: def _normcase(s: str) -> str:
 // os.path.normcase(), without the rest of os.path.
-SNK_SMALL snakehead::str _normcase(snakehead::str s)
+SNK_SMALL str _normcase(str s)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), s);
+    SNK_ROOTS_IN(py::ctx(), s);
 
     if (::snk::snakehead_sys::_sys_platform == "win32") {
         return s.replace("/", "\\").lower();
@@ -60,86 +60,75 @@ namespace snk::fnmatch {
 // Both FILENAME and PATTERN are first case-normalized
 // if the operating system requires it.
 // If you don't want this, use fnmatchcase(FILENAME, PATTERN).
-bool fnmatch(snakehead::str name, snakehead::str pat)
+bool fnmatch(str name, str pat)
 {
     SNK_LIB_FRAME(bool);
-    SNK_ROOTS_IN(snakehead::ctx(), name, pat,
-            (snakehead::stack<::snk::snakehead_pattern::Pattern>) pattern_obj,
+    SNK_ROOTS_IN(py::ctx(), name, pat, (py::stack<::snk::snakehead_pattern::Pattern>) pattern_obj,
             (::snk::snakehead_pattern::Pattern*) pattern_1);
 
-    snakehead::stack<::snk::snakehead_pattern::Pattern> pattern_obj;  SNK_KEEP(pattern_obj);
+    py::stack<::snk::snakehead_pattern::Pattern> pattern_obj;  SNK_KEEP(pattern_obj);
     // L46: return Pattern(_normcase(pat), False).matches(_normcase(name))
     ::snk::snakehead_pattern::Pattern* pattern_1 =
-            snakehead::init_rooted(pattern_obj.make(), ::snk::fnmatch::_normcase(pat), false, "");
+            py::init_rooted(pattern_obj.make(), fnmatch::_normcase(pat), false, "");
             SNK_KEEP(pattern_1); SNK_DROP(pat); SNK_CHECK(46);
-    bool matches_1 = pattern_1->matches(::snk::fnmatch::_normcase(name));  SNK_CHECK(46);
+    bool matches_1 = pattern_1->matches(fnmatch::_normcase(name));  SNK_CHECK(46);
     return matches_1;
 }
 
 // L49: def filter(names: Iterable[str], pat: str) -> list[str]:
 // Construct a list from those elements of the iterable NAMES that match PAT.
-snakehead::list<snakehead::str> filter(snakehead::Iterator<snakehead::str>* names,
-        snakehead::str pat)
+list<str> filter(Iterator<str>* names, str pat)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::str>);
-    SNK_ROOTS_IN(snakehead::ctx(), names, pat,
-            (snakehead::stack<::snk::snakehead_pattern::Pattern>) pattern_obj,
-            (::snk::snakehead_pattern::Pattern*) pattern,
-            (snakehead::list<snakehead::str>) snk_h_comp_52_11, (snakehead::str) snk_h_v_name_52_11,
-            (snakehead::Iterator<snakehead::str>*) generator_1);
+    SNK_LIB_FRAME(list<str>);
+    SNK_ROOTS_IN(py::ctx(), names, pat, (py::stack<::snk::snakehead_pattern::Pattern>) pattern_obj,
+            (::snk::snakehead_pattern::Pattern*) pattern, (list<str>) comp, (str) name,
+            (Iterator<str>*) generator_1);
 
-    snakehead::stack<::snk::snakehead_pattern::Pattern> pattern_obj;  SNK_KEEP(pattern_obj);
+    py::stack<::snk::snakehead_pattern::Pattern> pattern_obj;  SNK_KEEP(pattern_obj);
     ::snk::snakehead_pattern::Pattern* pattern =
-            snakehead::init_rooted(pattern_obj.make(), ::snk::fnmatch::_normcase(pat), false, "");
+            py::init_rooted(pattern_obj.make(), fnmatch::_normcase(pat), false, "");
             SNK_KEEP(pattern); SNK_DROP(pat); SNK_CHECK(51);
-    snakehead::list<snakehead::str> snk_h_comp_52_11;  SNK_KEEP(snk_h_comp_52_11);
-    snakehead::str snk_h_v_name_52_11;  SNK_KEEP(snk_h_v_name_52_11);
+    list<str> comp;  SNK_KEEP(comp);
+    str name;  SNK_KEEP(name);
     // L52: [name for name in names if pattern.matches(_normcase(name))]
-    snakehead::Iterator<snakehead::str>* generator_1 = names;
-            SNK_KEEP(generator_1); SNK_DROP(names);
-    while (generator_1->next(snk_h_v_name_52_11)) {  SNK_KEEP(snk_h_v_name_52_11);
+    Iterator<str>* generator_1 = names;  SNK_KEEP(generator_1); SNK_DROP(names);
+    while (generator_1->next(name)) {  SNK_KEEP(name);
         // L52: [name for name in names if pattern.matches(_normcase(name))]
-        bool matches_1 = pattern->matches(::snk::fnmatch::_normcase(snk_h_v_name_52_11));
-                SNK_CHECK(52);
+        bool matches_1 = pattern->matches(fnmatch::_normcase(name));  SNK_CHECK(52);
         if (matches_1) {
-            snk_h_comp_52_11.append(snk_h_v_name_52_11);
+            comp.append(name);
         }
     }
-            SNK_KEEP(snk_h_v_name_52_11); SNK_CHECK(52);
-    return snk_h_comp_52_11;
+            SNK_KEEP(name); SNK_CHECK(52);
+    return comp;
 }
 
 // L55: def filterfalse(names: Iterable[str], pat: str) -> list[str]:
 // Construct a list from those elements of the iterable NAMES that do not match PAT.
-snakehead::list<snakehead::str> filterfalse(snakehead::Iterator<snakehead::str>* names,
-        snakehead::str pat)
+list<str> filterfalse(Iterator<str>* names, str pat)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::str>);
-    SNK_ROOTS_IN(snakehead::ctx(), names, pat,
-            (snakehead::stack<::snk::snakehead_pattern::Pattern>) pattern_obj,
-            (::snk::snakehead_pattern::Pattern*) pattern,
-            (snakehead::list<snakehead::str>) snk_h_comp_58_11, (snakehead::str) snk_h_v_name_58_11,
-            (snakehead::Iterator<snakehead::str>*) generator_1);
+    SNK_LIB_FRAME(list<str>);
+    SNK_ROOTS_IN(py::ctx(), names, pat, (py::stack<::snk::snakehead_pattern::Pattern>) pattern_obj,
+            (::snk::snakehead_pattern::Pattern*) pattern, (list<str>) comp, (str) name,
+            (Iterator<str>*) generator_1);
 
-    snakehead::stack<::snk::snakehead_pattern::Pattern> pattern_obj;  SNK_KEEP(pattern_obj);
+    py::stack<::snk::snakehead_pattern::Pattern> pattern_obj;  SNK_KEEP(pattern_obj);
     ::snk::snakehead_pattern::Pattern* pattern =
-            snakehead::init_rooted(pattern_obj.make(), ::snk::fnmatch::_normcase(pat), false, "");
+            py::init_rooted(pattern_obj.make(), fnmatch::_normcase(pat), false, "");
             SNK_KEEP(pattern); SNK_DROP(pat); SNK_CHECK(57);
-    snakehead::list<snakehead::str> snk_h_comp_58_11;  SNK_KEEP(snk_h_comp_58_11);
-    snakehead::str snk_h_v_name_58_11;  SNK_KEEP(snk_h_v_name_58_11);
+    list<str> comp;  SNK_KEEP(comp);
+    str name;  SNK_KEEP(name);
     // L58: [name for name in names if not pattern.matches(_normcase(name))]
-    snakehead::Iterator<snakehead::str>* generator_1 = names;
-            SNK_KEEP(generator_1); SNK_DROP(names);
-    while (generator_1->next(snk_h_v_name_58_11)) {  SNK_KEEP(snk_h_v_name_58_11);
+    Iterator<str>* generator_1 = names;  SNK_KEEP(generator_1); SNK_DROP(names);
+    while (generator_1->next(name)) {  SNK_KEEP(name);
         // L58: [name for name in names if not pattern.matches(_normcase(name))]
-        bool matches_1 = pattern->matches(::snk::fnmatch::_normcase(snk_h_v_name_58_11));
-                SNK_CHECK(58);
+        bool matches_1 = pattern->matches(fnmatch::_normcase(name));  SNK_CHECK(58);
         if (!matches_1) {
-            snk_h_comp_58_11.append(snk_h_v_name_58_11);
+            comp.append(name);
         }
     }
-            SNK_KEEP(snk_h_v_name_58_11); SNK_CHECK(58);
-    return snk_h_comp_58_11;
+            SNK_KEEP(name); SNK_CHECK(58);
+    return comp;
 }
 
 // L61: def fnmatchcase(name: str, pat: str) -> bool:
@@ -147,17 +136,16 @@ snakehead::list<snakehead::str> filterfalse(snakehead::Iterator<snakehead::str>*
 //
 // This is a version of fnmatch() which doesn't case-normalize
 // its arguments.
-SNK_SMALL bool fnmatchcase(snakehead::str name, snakehead::str pat)
+SNK_SMALL bool fnmatchcase(str name, str pat)
 {
     SNK_LIB_FRAME(bool);
-    SNK_ROOTS_IN(snakehead::ctx(), name, pat,
-            (snakehead::stack<::snk::snakehead_pattern::Pattern>) pattern_obj,
+    SNK_ROOTS_IN(py::ctx(), name, pat, (py::stack<::snk::snakehead_pattern::Pattern>) pattern_obj,
             (::snk::snakehead_pattern::Pattern*) pattern_1);
 
-    snakehead::stack<::snk::snakehead_pattern::Pattern> pattern_obj;  SNK_KEEP(pattern_obj);
+    py::stack<::snk::snakehead_pattern::Pattern> pattern_obj;  SNK_KEEP(pattern_obj);
     // L67: return Pattern(pat, False).matches(name)
     ::snk::snakehead_pattern::Pattern* pattern_1 =
-            snakehead::init_rooted(pattern_obj.make(), pat, false, "");
+            py::init_rooted(pattern_obj.make(), pat, false, "");
             SNK_KEEP(pattern_1); SNK_DROP(pat); SNK_CHECK(67);
     bool matches_1 = pattern_1->matches(name);  SNK_CHECK(67);
     return matches_1;
@@ -167,14 +155,12 @@ SNK_SMALL bool fnmatchcase(snakehead::str name, snakehead::str pat)
 // Translate a shell PATTERN to a regular expression.
 //
 // There is no way to quote meta-characters.
-SNK_SMALL snakehead::str translate(snakehead::str pat)
+SNK_SMALL str translate(str pat)
 {
-    SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS_IN(snakehead::ctx(), (snakehead::shadow::ErasedWide) snk_held_3);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), (py::shadow::ErasedWide) held);
 
-    auto snk_held_3 = ::snk::snakehead_pattern::translate_part(pat, "*", ".");
-            SNK_KEEP(snk_held_3);
-    auto& [parts, star_indices] = snk_held_3;  SNK_CHECK(76);
+    auto held = ::snk::snakehead_pattern::translate_part(pat, "*", ".");  SNK_KEEP(held);
+    auto& [parts, star_indices] = held;  SNK_CHECK(76);
     return ::snk::snakehead_pattern::join_translated_parts(parts, star_indices);
 }
 
@@ -190,14 +176,14 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

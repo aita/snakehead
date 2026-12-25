@@ -30,84 +30,79 @@ import snakehead;
 
 namespace snk::generic_constrained_shapes {
 
+using py::str;
+
 // L39: def __init__(self, x: T) -> None:
-template <> void Box<snakehead::Int>::init_(snakehead::Int x)
+template <> void Box<Int>::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x * 2);
+    this->x = py::stored<Int>(this, x * 2);
 }
 
 // L39: def __init__(self, x: T) -> None:
 template <> void Box<double>::init_(double x)
 {
-    this->x = snakehead::stored<double>(this, x * 2.0);
+    this->x = py::stored<double>(this, x * 2.0);
 }
 
 // L54: def main() -> None:
 void main()
 {
     SNK_DEF("main", 54, void);
-    SNK_ROOTS((snakehead::stack<Holder<snakehead::str>>) holder_obj,
-            (snakehead::stack<Plain>) plain_obj, (snakehead::stack<Plain>) plain_obj_1,
-            (snakehead::stack<Box<snakehead::Int>>) box_obj,
-            (snakehead::stack<Box<double>>) box_obj_1, (Holder<snakehead::str>*) h,
-            (snakehead::Int) pair_1, (snakehead::Int) mix_1, (Box<snakehead::Int>*) b,
-            (Box<double>*) c, (snakehead::Int) v,
-            (::snk::generic_constrained_shapes::doubles<snakehead::Int, snakehead::str>*) doubles_1,
-            (::snk::generic_constrained_shapes::doubles<double, snakehead::Int>*) doubles_2);
+    SNK_ROOTS((py::stack<Holder<str>>) holder_obj, (py::stack<Plain>) plain_obj,
+            (py::stack<Plain>) plain_obj_1, (py::stack<Box<Int>>) box_obj,
+            (py::stack<Box<double>>) box_obj_1, (Holder<str>*) h, (Int) pair_1, (Int) mix_1,
+            (Box<Int>*) b, (Box<double>*) c, (Int) v,
+            (generic_constrained_shapes::doubles<Int, str>*) doubles_1,
+            (generic_constrained_shapes::doubles<double, Int>*) doubles_2);
 
-    snakehead::stack<Holder<snakehead::str>> holder_obj;  SNK_KEEP(holder_obj);
-    snakehead::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
-    snakehead::stack<Plain> plain_obj_1;  SNK_KEEP(plain_obj_1);
-    snakehead::stack<Box<snakehead::Int>> box_obj;  SNK_KEEP(box_obj);
-    snakehead::stack<Box<double>> box_obj_1;  SNK_KEEP(box_obj_1);
-    Holder<snakehead::str>* h = snakehead::init(holder_obj.make(), "x");  SNK_KEEP(h); SNK_GC();
-    snakehead::print(h->twice<snakehead::Int>(5), h->twice<double>(1.5));  SNK_CHECK_GC(56);
+    py::stack<Holder<str>> holder_obj;  SNK_KEEP(holder_obj);
+    py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
+    py::stack<Plain> plain_obj_1;  SNK_KEEP(plain_obj_1);
+    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Box<double>> box_obj_1;  SNK_KEEP(box_obj_1);
+    Holder<str>* h = py::init(holder_obj.make(), "x");  SNK_KEEP(h); SNK_GC();
+    py::print(h->twice<Int>(5), h->twice<double>(1.5));  SNK_CHECK_GC(56);
     // L57: print(h.pair(2, "v"), h.pair(0.5, 3, n=4))
-    snakehead::Int pair_1 = h->pair<snakehead::Int, snakehead::str>(2, "v", 1);
-            SNK_KEEP(pair_1); SNK_CHECK(57);
-    double pair_2 = h->pair<double, snakehead::Int>(0.5, 3, 4);  SNK_DROP(h); SNK_CHECK(57);
-    snakehead::print(pair_1, pair_2);  SNK_KEEP(pair_1); SNK_CHECK_GC(57);
+    Int pair_1 = h->pair<Int, str>(2, "v", 1);  SNK_KEEP(pair_1); SNK_CHECK(57);
+    double pair_2 = h->pair<double, Int>(0.5, 3, 4);  SNK_DROP(h); SNK_CHECK(57);
+    py::print(pair_1, pair_2);  SNK_KEEP(pair_1); SNK_CHECK_GC(57);
     // L58: print(Plain().mix(3, [1]), Plain().mix(2.5, "s"))
-    snakehead::Int mix_1 = plain_obj.make()->mix<snakehead::Int, snakehead::list<snakehead::Int>>(3,
-            snakehead::list<snakehead::Int>{1});  SNK_KEEP(mix_1); SNK_CHECK_GC(58);
-    double mix_2 = plain_obj_1.make()->mix<double, snakehead::str>(2.5, "s");  SNK_CHECK_GC(58);
-    snakehead::print(mix_1, mix_2);  SNK_KEEP(mix_1); SNK_CHECK_GC(58);
-    Box<snakehead::Int>* b = snakehead::init(box_obj.make(), 3);  SNK_KEEP(b); SNK_GC();
+    Int mix_1 = plain_obj.make()->mix<Int, list<Int>>(3, list<Int>{1});
+            SNK_KEEP(mix_1); SNK_CHECK_GC(58);
+    double mix_2 = plain_obj_1.make()->mix<double, str>(2.5, "s");  SNK_CHECK_GC(58);
+    py::print(mix_1, mix_2);  SNK_KEEP(mix_1); SNK_CHECK_GC(58);
+    Box<Int>* b = py::init(box_obj.make(), 3);  SNK_KEEP(b); SNK_GC();
     // L60: print(b.bump("a"))
-    snakehead::Int bump_1 = b->bump<snakehead::str>("a");  SNK_DROP(b); SNK_CHECK(60);
-    snakehead::print(bump_1);  SNK_CHECK_GC(60);
-    Box<double>* c = snakehead::init(box_obj_1.make(), 1.5);  SNK_KEEP(c); SNK_GC();
+    Int bump_1 = b->bump<str>("a");  SNK_DROP(b); SNK_CHECK(60);
+    py::print(bump_1);  SNK_CHECK_GC(60);
+    Box<double>* c = py::init(box_obj_1.make(), 1.5);  SNK_KEEP(c); SNK_GC();
     // L62: print(c.bump(7), c.bump([1.0]))
-    double bump_2 = c->bump<snakehead::Int>(7);  SNK_CHECK(62);
-    double bump_3 = c->bump<snakehead::list<double>>(snakehead::list<double>{1.0});
-            SNK_DROP(c); SNK_CHECK(62);
-    snakehead::print(bump_2, bump_3);  SNK_GC();
-    snakehead::Int v;  SNK_KEEP(v);
-    ::snk::generic_constrained_shapes::doubles<snakehead::Int, snakehead::str>* doubles_1 =
-            snakehead::make<::snk::generic_constrained_shapes::doubles<snakehead::Int,
-            snakehead::str>>(2, "a");  SNK_KEEP(doubles_1);
+    double bump_2 = c->bump<Int>(7);  SNK_CHECK(62);
+    double bump_3 = c->bump<list<double>>(list<double>{1.0});  SNK_DROP(c); SNK_CHECK(62);
+    py::print(bump_2, bump_3);  SNK_GC();
+    Int v;  SNK_KEEP(v);
+    generic_constrained_shapes::doubles<Int, str>* doubles_1 =
+            py::make<generic_constrained_shapes::doubles<Int, str>>(2, "a");  SNK_KEEP(doubles_1);
     while (doubles_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(63);
-        snakehead::print(v);  SNK_KEEP(v); SNK_CHECK(64);
+        py::print(v);  SNK_KEEP(v); SNK_CHECK(64);
     }
             SNK_KEEP(v); SNK_DROP(doubles_1); SNK_CHECK(63);
     double w;
-    ::snk::generic_constrained_shapes::doubles<double, snakehead::Int>* doubles_2 =
-            snakehead::make<::snk::generic_constrained_shapes::doubles<double, snakehead::Int>>(1.5,
-            3);  SNK_KEEP(doubles_2);
+    generic_constrained_shapes::doubles<double, Int>* doubles_2 =
+            py::make<generic_constrained_shapes::doubles<double, Int>>(1.5, 3);
+            SNK_KEEP(doubles_2);
     while (doubles_2->snk_h_next(w)) {  SNK_GC_POLL(65);
-        snakehead::print(w);
+        py::print(w);
     }
             SNK_CHECK(65);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Plain::trace_fields(snakehead::Tracer&) const {}
+void Plain::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0,
-        &Plain::descriptor};
-const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
-        snakehead::type_id("__main__", "Plain"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Plain>};
+const py::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0, &Plain::descriptor};
+const py::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
+        py::type_id("__main__", "Plain"), py::Kind::Class, 0, py::object_offset_of<Plain>};
 
 }  // namespace snk::generic_constrained_shapes

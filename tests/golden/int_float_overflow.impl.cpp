@@ -16,14 +16,17 @@ import math;
 
 namespace snk::int_float_overflow {
 
+using py::ZeroDivisionError, py::fn;
+
+constexpr const char* snk_file_ = "int_float_overflow.py";
+
 // L9: def __init__(self) -> None:
 SNK_SMALL void C::init_()
 {
     SNK_DEF("__init__", 9, void);
 
-    x = 1.0;  SNK_ROOTS(this);
-    log = snakehead::stored<snakehead::list<snakehead::str>>(this,
-            snakehead::list<snakehead::str>());  SNK_GC();
+    this->x = 1.0;  SNK_ROOTS(this);
+    this->log = py::stored<list<str>>(this, list<str>());  SNK_GC();
 }
 
 // L13: def __enter__(self) -> "C":
@@ -33,17 +36,17 @@ SNK_SMALL C* C::enter_()
 }
 
 // L16: def __exit__(self, a: object, b: object, c: object) -> None:
-SNK_SMALL bool C::exit_(snakehead::BaseException*)
+SNK_SMALL bool C::exit_(BaseException*)
 {
     SNK_DEF("__exit__", 16, bool);
 
-    snakehead::Unrooted unrooted_;
-    log.append("exit");
-    snakehead::print("exit");  SNK_GC();
+    py::Unrooted unrooted_;
+    this->log.append("exit");
+    py::print("exit");  SNK_GC();
     return false;
 }
 
-gen::gen(snakehead::Int n) : n(n) {}
+gen::gen(Int n) : n(n) {}
 
 // L44: try (finally): the body, to its next yield (false when it ends)
 bool gen::body_1(double& out)
@@ -57,15 +60,15 @@ bool gen::body_1(double& out)
         tstate_1 = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 45);
+        if (py::raised()) {
+            py::tb_here(&fn_, 45);
             tstate_1 = 0;
             return false;
         }
         // L46: yield n / 2
         truediv_1 = double{};
-        if (!snakehead::truediv(n, 2, truediv_1)) {
-            snakehead::tb_here(&fn_, 46);
+        if (!py::truediv(n, 2, truediv_1)) {
+            py::tb_here(&fn_, 46);
             tstate_1 = 0;
             return false;
         }
@@ -73,8 +76,8 @@ bool gen::body_1(double& out)
         tstate_1 = 2;
         return true;
     case 2:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 46);
+        if (py::raised()) {
+            py::tb_here(&fn_, 46);
             tstate_1 = 0;
             return false;
         }
@@ -83,8 +86,8 @@ bool gen::body_1(double& out)
         tstate_1 = 3;
         return true;
     case 3:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 47);
+        if (py::raised()) {
+            py::tb_here(&fn_, 47);
             tstate_1 = 0;
             return false;
         }
@@ -98,27 +101,27 @@ bool gen::snk_h_step(double& out)
 {
     SNK_PART_OF("gen", 43);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L44: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        held_1 = snakehead::take_raised();  SNK_GC();
-        snakehead::generator_handle(this, held_1, fprev_1);  SNK_GC();
+        held_1 = py::take_raised();  SNK_GC();
+        py::generator_handle(this, held_1, fprev_1);  SNK_GC();
         // finally:
-        snakehead::print("gen finally");  SNK_GC();
-        snakehead::generator_unhandle(this, fprev_1);  SNK_GC();
-        if (snakehead::after_finally(held_1)) {
+        py::print("gen finally");  SNK_GC();
+        py::generator_unhandle(this, fprev_1);  SNK_GC();
+        if (py::after_finally(held_1)) {
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
                 SNK_GC();
     }
@@ -129,24 +132,24 @@ bool gen::snk_h_step(double& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 SNK_ALWAYS_INLINE bool gen::snk_h_next(double& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
 bool gen::next(double& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -159,7 +162,7 @@ void gen::snk_h_release()
     fprev_1 = nullptr;
 }
 
-gen2::gen2(snakehead::Int n) : n(n) {}
+gen2::gen2(Int n) : n(n) {}
 
 // L53: try (finally): the body, to its next yield (false when it ends)
 bool gen2::body_1(double& out)
@@ -169,24 +172,24 @@ bool gen2::body_1(double& out)
     switch (tstate_1) {
     case 0:
     case 1:;
-        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
+        if (py::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
             tstate_1 = 1;
             return true;
         }
-        if (snakehead::raised_is<snakehead::OverflowError>()) {
+        if (py::raised_is<OverflowError>()) {
             // L57: except OverflowError as e:
-            e = snakehead::take_raised<snakehead::OverflowError>();
-            snakehead::generator_handle(this, e, hprev_2);
+            e = py::take_raised<OverflowError>();
+            py::generator_handle(this, e, hprev_2);
             // L58: print("gen2", e)
-            tmp_1 = snakehead::exception_str(e);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 58);
+            tmp_1 = py::exception_str(e);
+            if (py::raised()) {
+                py::tb_here(&fn_, 58);
                 tstate_1 = 0;
                 return false;
             }
-            snakehead::print("gen2", tmp_1);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 58);
+            py::print("gen2", tmp_1);
+            if (py::raised()) {
+                py::tb_here(&fn_, 58);
                 tstate_1 = 0;
                 return false;
             }
@@ -195,13 +198,13 @@ bool gen2::body_1(double& out)
             tstate_1 = 2;
             return true;
         case 2:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 59);
+            if (py::raised()) {
+                py::tb_here(&fn_, 59);
                 tstate_1 = 0;
                 return false;
             }
-            snakehead::generator_unhandle(this, hprev_2);
-        } else if (snakehead::raised()) {
+            py::generator_unhandle(this, hprev_2);
+        } else if (py::raised()) {
             tstate_1 = 0;
             return false;
         }
@@ -222,15 +225,15 @@ bool gen2::body_2(double& out)
         tstate_2 = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 54);
+        if (py::raised()) {
+            py::tb_here(&fn_, 54);
             tstate_2 = 0;
             return false;
         }
         // L55: yield n * 1.5
         value_1 = double{};
-        if (!snakehead::to_float(n, value_1)) {
-            snakehead::tb_here(&fn_, 55);
+        if (!py::to_float(n, value_1)) {
+            py::tb_here(&fn_, 55);
             tstate_2 = 0;
             return false;
         }
@@ -238,8 +241,8 @@ bool gen2::body_2(double& out)
         tstate_2 = 2;
         return true;
     case 2:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 55);
+        if (py::raised()) {
+            py::tb_here(&fn_, 55);
             tstate_2 = 0;
             return false;
         }
@@ -248,8 +251,8 @@ bool gen2::body_2(double& out)
         tstate_2 = 3;
         return true;
     case 3:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 56);
+        if (py::raised()) {
+            py::tb_here(&fn_, 56);
             tstate_2 = 0;
             return false;
         }
@@ -263,27 +266,27 @@ bool gen2::snk_h_step(double& out)
 {
     SNK_PART_OF("gen2", 52);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L53: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        held_1 = snakehead::take_raised();  SNK_GC();
-        snakehead::generator_handle(this, held_1, fprev_1);  SNK_GC();
+        held_1 = py::take_raised();  SNK_GC();
+        py::generator_handle(this, held_1, fprev_1);  SNK_GC();
         // finally:
-        snakehead::print("gen2 finally");  SNK_GC();
-        snakehead::generator_unhandle(this, fprev_1);  SNK_GC();
-        if (snakehead::after_finally(held_1)) {
+        py::print("gen2 finally");  SNK_GC();
+        py::generator_unhandle(this, fprev_1);  SNK_GC();
+        if (py::after_finally(held_1)) {
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
                 SNK_GC();
     }
@@ -294,24 +297,24 @@ bool gen2::snk_h_step(double& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 SNK_ALWAYS_INLINE bool gen2::snk_h_next(double& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
 bool gen2::next(double& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -327,7 +330,7 @@ void gen2::snk_h_release()
 }
 
 // L21: def fin(n: int, k: int) -> float:
-double fin(snakehead::Int n, snakehead::Int k)
+double fin(Int n, Int k)
 {
     SNK_DEF("fin", 21, double);
 
@@ -336,79 +339,79 @@ double fin(snakehead::Int n, snakehead::Int k)
         if (k == 0) {
             // L25: r = n + 1.5
             double value_1{};
-            SNK_REQUIRE(snakehead::to_float(n, value_1), 25);
+            SNK_REQUIRE(py::to_float(n, value_1), 25);
             r = value_1 + 1.5;
         } else if (k == 1) {
             // L27: r = n / 2
             double truediv_1{};
-            SNK_REQUIRE(snakehead::truediv(n, 2, truediv_1), 27);
+            SNK_REQUIRE(py::truediv(n, 2, truediv_1), 27);
             r = truediv_1;
         } else if (k == 2) {
             // L29: r = math.sqrt(n)
             double value_2{};
-            SNK_REQUIRE(snakehead::to_float(n, value_2), 29);
-            double tmp_1 = snakehead::math::sqrt(value_2);  SNK_CHECK(29);
+            SNK_REQUIRE(py::to_float(n, value_2), 29);
+            double tmp_1 = py::math::sqrt(value_2);  SNK_CHECK(29);
             r = tmp_1;
         } else if (k == 3) {
             // L31: r = max(1.0, float(n))
             double value_3{};
-            SNK_REQUIRE(snakehead::to_float(n, value_3), 31);
-            r = snakehead::max_of<double>(1.0, value_3);
+            SNK_REQUIRE(py::to_float(n, value_3), 31);
+            r = py::max_of<double>(1.0, value_3);
         }
     } SNK_FINALLY {
-        snakehead::print("finally", r);
+        py::print("finally", r);
     } SNK_END_TRY
     return r;
 }
 
 // L37: def withs(c: C, n: int) -> None:
-void withs(C* c, snakehead::Int n)
+void withs(C* c, Int n)
 {
     SNK_DEF("withs", 37, void);  SNK_ROOTS(c, n);
 
     SNK_WITH(c, 38, C*) {
         // L39: c.x = n * 0.5
         double value_1{};
-        SNK_REQUIRE(snakehead::to_float(n, value_1), 39);
+        SNK_REQUIRE(py::to_float(n, value_1), 39);
         c->x = value_1 * 0.5;
-        snakehead::print("not here");  SNK_GC();
+        py::print("not here");  SNK_GC();
     } SNK_END_WITH  SNK_PASS();
 }
 
 // L64: def zero(n: int, d: int) -> str:
-snakehead::str zero(snakehead::Int n, snakehead::Int d)
+str zero(Int n, Int d)
 {
-    SNK_DEF("zero", 64, snakehead::str);
+    SNK_DEF("zero", 64, str);
 
-    snakehead::str result = {};  SNK_ROOTS(n, d, result);
+    str result = {};  SNK_ROOTS(n, d, result);
     SNK_TRY {
         // L66: return str(n / d)
         double truediv_1{};
-        SNK_REQUIRE(snakehead::truediv(n, d, truediv_1), 66);
-        result = snakehead::to_str(truediv_1);  SNK_KEEP(result); SNK_GC();
-    } SNK_EXCEPT(snakehead::ZeroDivisionError) {
+        SNK_REQUIRE(py::truediv(n, d, truediv_1), 66);
+        result = py::to_str(truediv_1);  SNK_KEEP(result); SNK_GC();
+    } SNK_EXCEPT(ZeroDivisionError) {
         result = "zero";  SNK_KEEP(result);
     } SNK_END_TRY
     return result;
 }
 
 // L71: def outer(n: int, d: int) -> str:
-SNK_SMALL snakehead::str outer(snakehead::Int n, snakehead::Int d)
+SNK_SMALL str outer(Int n, Int d)
 {
-    SNK_DEF("outer", 71, snakehead::str);  SNK_ROOTS((snakehead::str) s);
+    SNK_DEF("outer", 71, str);  SNK_ROOTS((str) s);
 
-    snakehead::str s = ::snk::int_float_overflow::zero(n, d);  SNK_KEEP(s); SNK_CHECK_GC(72);
-    snakehead::print("outer goes on");  SNK_GC();
+    str s = int_float_overflow::zero(n, d);  SNK_KEEP(s); SNK_CHECK_GC(72);
+    py::print("outer goes on");  SNK_GC();
     return s;
 }
 
-double lambda_closure_0::operator()(snakehead::Int n)
+double lambda_closure_0::operator()(Int n)
 {
     SNK_DEF_LEAF("<lambda>", 102, double);
 
     // L102: n / 2 + 1
     double truediv_1{};
-    SNK_REQUIRE(snakehead::truediv(n, 2, truediv_1), 102);
+    SNK_REQUIRE(py::truediv(n, 2, truediv_1), 102);
     return truediv_1 + 1.0;
 }
 
@@ -417,156 +420,147 @@ void main()
 {
     SNK_DEF("main", 77, void);
 
-    snakehead::Int big =
+    Int big =
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<45> k{
-            &snakehead::bigint::Big::gc_type, 45, 45,
-            {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1051132928u, 37976034u, 213548078u,
-            104066011u, 304828041u, 715397434u, 941855333u, 836882521u, 52261513u, 75578910u,
-            498298143u, 431661287u, 148584805u, 440565732u, 221242225u, 1038135174u, 196296115u,
-            697592331u, 413537523u, 241881486u, 4733296u, 487291893u, 752880697u, 22065069u,
-            342109743u, 769808639u, 767119712u, 24626061u, 859610095u, 872365233u, 991945829u,
-            436u}}; return snakehead::bigint::constant_int(k); }());
-            SNK_ROOTS(big, (C*) c, (snakehead::list<snakehead::str>) snk_h_print_arg2_88_8,
-                    (snakehead::str) snk_h_print_text0_88_8,
-                    (::snk::int_float_overflow::gen*) gen_1, (snakehead::str) tmp_2,
-                    (::snk::int_float_overflow::gen2*) gen2_1, (snakehead::str) tmp_3,
-                    (snakehead::list<double>) snk_h_comp_101_10,
-                    (snakehead::fn<double(snakehead::Int)>) f, (snakehead::str) tmp_4);
-    C* c = snakehead::init_rooted(snakehead::make<C>());  SNK_KEEP(c); SNK_CHECK_GC(79);
+            []() noexcept { static constexpr py::bigint::Constant<45> k{&py::bigint::Big::gc_type,
+            45, 45, {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1051132928u, 37976034u,
+            213548078u, 104066011u, 304828041u, 715397434u, 941855333u, 836882521u, 52261513u,
+            75578910u, 498298143u, 431661287u, 148584805u, 440565732u, 221242225u, 1038135174u,
+            196296115u, 697592331u, 413537523u, 241881486u, 4733296u, 487291893u, 752880697u,
+            22065069u, 342109743u, 769808639u, 767119712u, 24626061u, 859610095u, 872365233u,
+            991945829u, 436u}}; return py::bigint::constant_int(k); }());
+            SNK_ROOTS(big, (C*) c, (list<str>) print_arg2, (str) print_text0,
+                    (int_float_overflow::gen*) gen_1, (str) tmp_2,
+                    (int_float_overflow::gen2*) gen2_1, (str) tmp_3, (list<double>) comp,
+                    (fn<double(Int)>) f, (str) tmp_4);
+    C* c = py::init_rooted(py::make<C>());  SNK_KEEP(c); SNK_CHECK_GC(79);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(80);
-        const std::int64_t k_end_1 = snakehead::range_block_end(k, 4, 1);
+        const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
                 // L82: print(fin(big, k))
-                double fin_1 = ::snk::int_float_overflow::fin(big, snakehead::small(k));
-                        SNK_CHECK(82);
-                snakehead::print(fin_1);
-            } SNK_EXCEPT(snakehead::OverflowError, e) {
+                double fin_1 = int_float_overflow::fin(big, py::small(k));  SNK_CHECK(82);
+                py::print(fin_1);
+            } SNK_EXCEPT(OverflowError, e) {
                 // L84: print(k, e)
-                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(84);
-                snakehead::print(k, tmp_1);  SNK_CHECK(84);
+                str tmp_1 = py::exception_str(e);  SNK_CHECK(84);
+                py::print(k, tmp_1);  SNK_CHECK(84);
             } SNK_END_TRY
         }
     }
     SNK_TRY {
-        ::snk::int_float_overflow::withs(c, big);  SNK_CHECK(86);
-    } SNK_EXCEPT(snakehead::OverflowError, e) {
+        int_float_overflow::withs(c, big);  SNK_CHECK(86);
+    } SNK_EXCEPT(OverflowError, e) {
         // L88: print(e, c.x, c.log)
-        double snk_h_print_arg1_88_8 = c->x;
-        snakehead::list<snakehead::str> snk_h_print_arg2_88_8 = c->log;
-                SNK_KEEP(snk_h_print_arg2_88_8);
-        snakehead::str snk_h_print_text0_88_8 = snakehead::exception_str(e);
-                SNK_KEEP(snk_h_print_text0_88_8); SNK_CHECK_GC(88);
-        snakehead::print(snk_h_print_text0_88_8, snk_h_print_arg1_88_8, snk_h_print_arg2_88_8);
-                SNK_KEEP(snk_h_print_arg2_88_8, snk_h_print_text0_88_8);
-                SNK_DROP(snk_h_print_arg2_88_8, snk_h_print_text0_88_8); SNK_CHECK_GC(88);
+        double print_arg1 = c->x;
+        list<str> print_arg2 = c->log;  SNK_KEEP(print_arg2);
+        str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(88);
+        py::print(print_text0, print_arg1, print_arg2);
+                SNK_KEEP(print_arg2, print_text0); SNK_DROP(print_arg2, print_text0);
+                SNK_CHECK_GC(88);
     } SNK_END_GUARD  SNK_DROP(c); SNK_PASS();
     SNK_TRY {
         double x;
-        ::snk::int_float_overflow::gen* gen_1 =
-                snakehead::make<::snk::int_float_overflow::gen>(big);  SNK_KEEP(gen_1);
+        int_float_overflow::gen* gen_1 = py::make<int_float_overflow::gen>(big);  SNK_KEEP(gen_1);
         SNK_TRY {
             while (gen_1->snk_h_next(x)) {  SNK_GC_POLL(90);
-                snakehead::print(x);
+                py::print(x);
             }
                     SNK_CHECK(90);
         } SNK_FINALLY {
-            snakehead::close_generator(gen_1);  SNK_KEEP(gen_1); SNK_GC();
+            py::close_generator(gen_1);  SNK_KEEP(gen_1); SNK_GC();
         } SNK_END_GUARD  SNK_DROP(gen_1); SNK_PASS();
-    } SNK_EXCEPT(snakehead::OverflowError, e) {
+    } SNK_EXCEPT(OverflowError, e) {
         // L93: print(e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(93);
-        snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(93);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(93);
+        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(93);
     } SNK_END_TRY
     double y;
-    ::snk::int_float_overflow::gen2* gen2_1 = snakehead::make<::snk::int_float_overflow::gen2>(big);
-            SNK_KEEP(gen2_1);
+    int_float_overflow::gen2* gen2_1 = py::make<int_float_overflow::gen2>(big);  SNK_KEEP(gen2_1);
     SNK_TRY {
         while (gen2_1->snk_h_next(y)) {  SNK_GC_POLL(94);
-            snakehead::print(y);
+            py::print(y);
         }
                 SNK_CHECK(94);
     } SNK_FINALLY {
-        snakehead::close_generator(gen2_1);  SNK_KEEP(gen2_1); SNK_GC();
+        py::close_generator(gen2_1);  SNK_KEEP(gen2_1); SNK_GC();
     } SNK_END_GUARD  SNK_DROP(gen2_1); SNK_PASS();
     // L96: print(outer(1, 0))
-    snakehead::str outer_1 = ::snk::int_float_overflow::outer(1, 0);  SNK_CHECK(96);
-    snakehead::print(outer_1);  SNK_CHECK_GC(96);
+    str outer_1 = int_float_overflow::outer(1, 0);  SNK_CHECK(96);
+    py::print(outer_1);  SNK_CHECK_GC(96);
     SNK_TRY {
         // L98: print(outer(big, 3))
-        snakehead::str outer_2 = ::snk::int_float_overflow::outer(big, 3);  SNK_CHECK(98);
-        snakehead::print(outer_2);  SNK_CHECK_GC(98);
-    } SNK_EXCEPT(snakehead::OverflowError, e) {
+        str outer_2 = int_float_overflow::outer(big, 3);  SNK_CHECK(98);
+        py::print(outer_2);  SNK_CHECK_GC(98);
+    } SNK_EXCEPT(OverflowError, e) {
         // L100: print(e)
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(100);
-        snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(100);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(100);
+        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(100);
     } SNK_END_TRY
     // L101: print([i / 2 for i in range(3)], len("abc") / 2, (big % 7) / 2, (big & 255) / 2)
-    snakehead::list<double> snk_h_comp_101_10;  SNK_KEEP(snk_h_comp_101_10);
-    for (std::int64_t snk_h_v_i_101_10 = 0; snk_h_v_i_101_10 < 3; snk_h_v_i_101_10++) {  SNK_GC();
-        snk_h_comp_101_10.append(snakehead::truediv(snk_h_v_i_101_10, 2));
+    list<double> comp;  SNK_KEEP(comp);
+    for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
+        comp.append(py::truediv(i, 2));
     }
-    snakehead::print(snk_h_comp_101_10, snakehead::truediv(snakehead::len("abc"), 2),
-            snakehead::truediv(big % 7, 2),
-            snakehead::truediv(static_cast<std::int64_t>(big.low_bits() & 255ULL), 2));
-            SNK_KEEP(snk_h_comp_101_10); SNK_DROP(snk_h_comp_101_10); SNK_GC();
-    snakehead::fn<double(snakehead::Int)> f = lambda_closure_0{};  SNK_KEEP(f);
+    py::print(comp, py::truediv(py::len("abc"), 2), py::truediv(big % 7, 2),
+            py::truediv(static_cast<std::int64_t>(big.low_bits() & 255ULL), 2));
+            SNK_KEEP(comp); SNK_DROP(comp); SNK_GC();
+    fn<double(Int)> f = lambda_closure_0{};  SNK_KEEP(f);
     SNK_TRY {
         // L104: print(f(big))
         double result_1 = f(big);  SNK_KEEP(big); SNK_CHECK_GC(104);
-        snakehead::print(result_1);  SNK_GC();
-    } SNK_EXCEPT(snakehead::OverflowError, e) {
+        py::print(result_1);  SNK_GC();
+    } SNK_EXCEPT(OverflowError, e) {
         // L106: print(e)
-        snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(106);
-        snakehead::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(106);
+        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(106);
+        py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(106);
     } SNK_END_TRY
 }
 
 // L112: def f(n: int) -> float:
-SNK_SMALL double f(snakehead::Int n)
+SNK_SMALL double f(Int n)
 {
     SNK_DEF("f", 112, double);
 
     // L113: x = n / 2
     double truediv_1{};
-    SNK_REQUIRE(snakehead::truediv(n, 2, truediv_1), 113);
+    SNK_REQUIRE(py::truediv(n, 2, truediv_1), 113);
     double x = truediv_1;
-    snakehead::print("after div", x);
+    py::print("after div", x);
     return x;
 }
 
 // L118: def g(n: int) -> float:
-SNK_SMALL double g(snakehead::Int n)
+SNK_SMALL double g(Int n)
 {
     SNK_DEF("g", 118, double);
 
     // L119: x = float(n)
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(n, value_1), 119);
+    SNK_REQUIRE(py::to_float(n, value_1), 119);
     double x = value_1;
-    snakehead::print("after float", x);
+    py::print("after float", x);
     return x;
 }
 
 // L124: def h(n: int, ys: list[float]) -> float:
-SNK_SMALL double h(snakehead::Int n, snakehead::list<double> ys)
+SNK_SMALL double h(Int n, list<double> ys)
 {
     SNK_DEF_LEAF("h", 124, double);
 
     // L125: ys.append(n + 0.5)
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(n, value_1), 125);
+    SNK_REQUIRE(py::to_float(n, value_1), 125);
     ys.append(value_1 + 0.5);
     // L126: ys.append(n * 0.5)
     double value_2{};
-    SNK_REQUIRE(snakehead::to_float(n, value_2), 126);
+    SNK_REQUIRE(py::to_float(n, value_2), 126);
     ys.append(value_2 * 0.5);
     return ys.unchecked(0);
 }
 
 // L130: def k(n: int) -> None:
-void k(snakehead::Int n)
+void k(Int n)
 {
     SNK_DEF("k", 130, void);
 
@@ -575,15 +569,15 @@ void k(snakehead::Int n)
     SNK_TRY {
         // L132: x = n / 2
         double truediv_1{};
-        SNK_REQUIRE(snakehead::truediv(n, 2, truediv_1), 132);
+        SNK_REQUIRE(py::truediv(n, 2, truediv_1), 132);
         x = truediv_1;
-    } SNK_EXCEPT(snakehead::OverflowError) {
-        snakehead::print("caught");  SNK_GC();
+    } SNK_EXCEPT(OverflowError) {
+        py::print("caught");  SNK_GC();
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(n); snakehead::expect_none_left();
+    } SNK_END_GUARD  SNK_DROP(n); py::expect_none_left();
     if (returning)
         return;  SNK_GC();
-    snakehead::print("not caught", x);  SNK_GC();
+    py::print("not caught", x);  SNK_GC();
 }
 
 // L139: def more() -> None:
@@ -591,71 +585,67 @@ void more()
 {
     SNK_DEF("more", 139, void);
 
-    snakehead::list<double> ys;  SNK_ROOTS(ys);
+    list<double> ys;  SNK_ROOTS(ys);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(141);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 4, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             SNK_TRY {
                 if (i == 0) {
-                    ::snk::int_float_overflow::f(
+                    int_float_overflow::f(
                             (
-                            []() noexcept { static constexpr snakehead::bigint::Constant<45> k{
-                            &snakehead::bigint::Big::gc_type, 45, 45,
+                            []() noexcept { static constexpr py::bigint::Constant<45> k{
+                            &py::bigint::Big::gc_type, 45, 45,
                             {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1051132928u,
                             37976034u, 213548078u, 104066011u, 304828041u, 715397434u, 941855333u,
                             836882521u, 52261513u, 75578910u, 498298143u, 431661287u, 148584805u,
                             440565732u, 221242225u, 1038135174u, 196296115u, 697592331u, 413537523u,
                             241881486u, 4733296u, 487291893u, 752880697u, 22065069u, 342109743u,
                             769808639u, 767119712u, 24626061u, 859610095u, 872365233u, 991945829u,
-                            436u}}; return snakehead::bigint::constant_int(k); }()));
-                            SNK_CHECK(143);
+                            436u}}; return py::bigint::constant_int(k); }()));  SNK_CHECK(143);
                 }
                 if (i == 1) {
-                    ::snk::int_float_overflow::g(
+                    int_float_overflow::g(
                             (
-                            []() noexcept { static constexpr snakehead::bigint::Constant<45> k{
-                            &snakehead::bigint::Big::gc_type, 45, 45,
+                            []() noexcept { static constexpr py::bigint::Constant<45> k{
+                            &py::bigint::Big::gc_type, 45, 45,
                             {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1051132928u,
                             37976034u, 213548078u, 104066011u, 304828041u, 715397434u, 941855333u,
                             836882521u, 52261513u, 75578910u, 498298143u, 431661287u, 148584805u,
                             440565732u, 221242225u, 1038135174u, 196296115u, 697592331u, 413537523u,
                             241881486u, 4733296u, 487291893u, 752880697u, 22065069u, 342109743u,
                             769808639u, 767119712u, 24626061u, 859610095u, 872365233u, 991945829u,
-                            436u}}; return snakehead::bigint::constant_int(k); }()));
-                            SNK_CHECK(144);
+                            436u}}; return py::bigint::constant_int(k); }()));  SNK_CHECK(144);
                 }
                 if (i == 2) {
-                    ::snk::int_float_overflow::h(
+                    int_float_overflow::h(
                             (
-                            []() noexcept { static constexpr snakehead::bigint::Constant<45> k{
-                            &snakehead::bigint::Big::gc_type, 45, 45,
+                            []() noexcept { static constexpr py::bigint::Constant<45> k{
+                            &py::bigint::Big::gc_type, 45, 45,
                             {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1051132928u,
                             37976034u, 213548078u, 104066011u, 304828041u, 715397434u, 941855333u,
                             836882521u, 52261513u, 75578910u, 498298143u, 431661287u, 148584805u,
                             440565732u, 221242225u, 1038135174u, 196296115u, 697592331u, 413537523u,
                             241881486u, 4733296u, 487291893u, 752880697u, 22065069u, 342109743u,
                             769808639u, 767119712u, 24626061u, 859610095u, 872365233u, 991945829u,
-                            436u}}; return snakehead::bigint::constant_int(k); }()), ys);
-                            SNK_CHECK(145);
+                            436u}}; return py::bigint::constant_int(k); }()), ys);  SNK_CHECK(145);
                 }
                 if (i == 3) {
-                    ::snk::int_float_overflow::k(
+                    int_float_overflow::k(
                             (
-                            []() noexcept { static constexpr snakehead::bigint::Constant<45> k{
-                            &snakehead::bigint::Big::gc_type, 45, 45,
+                            []() noexcept { static constexpr py::bigint::Constant<45> k{
+                            &py::bigint::Big::gc_type, 45, 45,
                             {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1051132928u,
                             37976034u, 213548078u, 104066011u, 304828041u, 715397434u, 941855333u,
                             836882521u, 52261513u, 75578910u, 498298143u, 431661287u, 148584805u,
                             440565732u, 221242225u, 1038135174u, 196296115u, 697592331u, 413537523u,
                             241881486u, 4733296u, 487291893u, 752880697u, 22065069u, 342109743u,
                             769808639u, 767119712u, 24626061u, 859610095u, 872365233u, 991945829u,
-                            436u}}; return snakehead::bigint::constant_int(k); }()));
-                            SNK_CHECK(146);
+                            436u}}; return py::bigint::constant_int(k); }()));  SNK_CHECK(146);
                 }
-            } SNK_EXCEPT(snakehead::OverflowError, e) {
+            } SNK_EXCEPT(OverflowError, e) {
                 // L148: print(i, e, ys)
-                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(148);
-                snakehead::print(i, tmp_1, ys);  SNK_KEEP(ys); SNK_CHECK(148);
+                str tmp_1 = py::exception_str(e);  SNK_CHECK(148);
+                py::print(i, tmp_1, ys);  SNK_KEEP(ys); SNK_CHECK(148);
             } SNK_END_TRY
         }
     }
@@ -668,23 +658,23 @@ void snk_h_top()
 
     ::snk::math::snk_h_init();  SNK_CHECK(4);
 
-    ::snk::int_float_overflow::main();  SNK_CHECK_GC(109);
+    int_float_overflow::main();  SNK_CHECK_GC(109);
 
-    ::snk::int_float_overflow::more();  SNK_CHECK(151);
+    int_float_overflow::more();  SNK_CHECK(151);
 }
 
 // The module's initialisation (int_float_overflow.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -693,56 +683,56 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::int_float_overflow::snk_h_init();  SNK_CHECK(4);
+    int_float_overflow::snk_h_init();  SNK_CHECK(4);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void C::trace_fields(snakehead::Tracer& t) const
+void C::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->log);
+    py::trace(t, this->x);
+    py::trace(t, this->log);
 }
 
 SNK_CLASS_TABLES(C, "C", "__main__");
 
-void gen::trace_fields(snakehead::Tracer& t) const
+void gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->truediv_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->held_1);
-    snakehead::trace(t, this->fprev_1);
+    Generator<double, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->n);
+    py::trace(t, this->truediv_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->held_1);
+    py::trace(t, this->fprev_1);
 }
 
-const snakehead::GcType gen::gc_type{sizeof(gen), &snakehead::trace_object<gen>, nullptr, true, 0,
-        &gen::descriptor, nullptr, false, nullptr, &snakehead::keep_suspended<gen>};
-const snakehead::Descriptor gen::descriptor{"gen", nullptr, &gen::gc_type, nullptr, 0,
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<gen>};
+const py::GcType gen::gc_type{sizeof(gen), &py::trace_object<gen>, nullptr, true, 0,
+        &gen::descriptor, nullptr, false, nullptr, &py::keep_suspended<gen>};
+const py::Descriptor gen::descriptor{"gen", nullptr, &gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<gen>};
 
-void gen2::trace_fields(snakehead::Tracer& t) const
+void gen2::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->e);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->value_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->held_1);
-    snakehead::trace(t, this->fprev_1);
-    snakehead::trace(t, this->tstate_2);
-    snakehead::trace(t, this->hexc_2);
-    snakehead::trace(t, this->hprev_2);
+    Generator<double, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->n);
+    py::trace(t, this->e);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->value_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->held_1);
+    py::trace(t, this->fprev_1);
+    py::trace(t, this->tstate_2);
+    py::trace(t, this->hexc_2);
+    py::trace(t, this->hprev_2);
 }
 
-const snakehead::GcType gen2::gc_type{sizeof(gen2), &snakehead::trace_object<gen2>, nullptr, true,
-        0, &gen2::descriptor, nullptr, false, nullptr, &snakehead::keep_suspended<gen2>};
-const snakehead::Descriptor gen2::descriptor{"gen2", nullptr, &gen2::gc_type, nullptr, 0,
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<gen2>};
+const py::GcType gen2::gc_type{sizeof(gen2), &py::trace_object<gen2>, nullptr, true, 0,
+        &gen2::descriptor, nullptr, false, nullptr, &py::keep_suspended<gen2>};
+const py::Descriptor gen2::descriptor{"gen2", nullptr, &gen2::gc_type, nullptr, 0, py::Kind::Class,
+        0, py::object_offset_of<gen2>};
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::int_float_overflow

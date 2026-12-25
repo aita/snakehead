@@ -26,24 +26,26 @@ import snakehead;
 
 namespace snk::snakehead_pattern {
 
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
 struct Piece;
-Piece* _set(snakehead::str stuff);
+Piece* _set(str stuff);
 
 // L22: class Piece:
 // One part of a pattern: kind, and the characters or the ranges (pairs of them) it matches.
-struct Piece : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int kind{};
-    snakehead::str chars{};
-    snakehead::list<std::pair<snakehead::str, snakehead::str>> ranges{};
+struct Piece : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int kind{};
+    str chars{};
+    list<std::pair<str, str>> ranges{};
 
-    SNK_SMALL void init_(snakehead::Int kind, snakehead::str chars,
-            snakehead::list<std::pair<snakehead::str, snakehead::str>> ranges);
+    SNK_SMALL void init_(Int kind, str chars, list<std::pair<str, str>> ranges);
 
-    bool takes(snakehead::str c);
+    bool takes(str c);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::snakehead_pattern
@@ -52,27 +54,27 @@ export namespace snk::snakehead_pattern {
 
 // L88: class Pattern:
 // A shell pattern, to match whole names with.
-struct Pattern : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str _sep{};
+struct Pattern : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str _sep{};
     bool _fold{};
-    snakehead::list<Piece*> _pieces{};
+    list<Piece*> _pieces{};
 
-    void init_(snakehead::str pattern, bool fold, snakehead::str sep = "");
+    void init_(str pattern, bool fold, str sep = "");
 
-    bool matches(snakehead::str name);
+    bool matches(str name);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int ANY{};
-inline snakehead::Int STAR{};
-inline snakehead::Int LITERAL{};
-inline snakehead::Int SET{};
-inline snakehead::Int NOT{};
-inline snakehead::Int NEVER{};
-inline snakehead::str SPECIAL{};
+inline Int ANY{};
+inline Int STAR{};
+inline Int LITERAL{};
+inline Int SET{};
+inline Int NOT{};
+inline Int NEVER{};
+inline str SPECIAL{};
 
 }  // namespace snk::snakehead_pattern
 
@@ -80,22 +82,22 @@ namespace snk::snakehead_pattern {
 
 // L47: def _set(stuff: str) -> Piece:
 // The piece of [stuff].
-Piece* _set(snakehead::str stuff);
+Piece* _set(str stuff);
 
 }  // namespace snk::snakehead_pattern
 
 export namespace snk::snakehead_pattern {
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ANY);
-    snakehead::trace(snk_h_tracer, STAR);
-    snakehead::trace(snk_h_tracer, LITERAL);
-    snakehead::trace(snk_h_tracer, SET);
-    snakehead::trace(snk_h_tracer, NOT);
-    snakehead::trace(snk_h_tracer, NEVER);
-    snakehead::trace(snk_h_tracer, SPECIAL);
+    py::trace(tracer, ANY);
+    py::trace(tracer, STAR);
+    py::trace(tracer, LITERAL);
+    py::trace(tracer, SET);
+    py::trace(tracer, NOT);
+    py::trace(tracer, NEVER);
+    py::trace(tracer, SPECIAL);
 }
 
 // ../../stdlib/snakehead_pattern.py's top, which the initialisation runs.

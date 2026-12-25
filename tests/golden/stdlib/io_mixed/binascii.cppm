@@ -25,14 +25,20 @@ export module binascii;
 
 import snakehead;
 
+namespace snk::binascii {
+
+namespace py = snakehead;
+using py::Int, py::bytes, py::list;
+
+}  // namespace snk::binascii
+
 export namespace snk::binascii {
 
-inline snakehead::bytes HEX_{};
-inline snakehead::bytes HEX_UPPER_{};
-inline snakehead::bytes BASE64_{};
-inline snakehead::list<snakehead::Int> BASE64_VALUES_ =
-        snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> CRC_ = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline bytes HEX_{};
+inline bytes HEX_UPPER_{};
+inline bytes BASE64_{};
+inline list<Int> BASE64_VALUES_ = list<Int>::of_object(nullptr);
+inline list<Int> CRC_ = list<Int>::of_object(nullptr);
 
 }  // namespace snk::binascii
 
@@ -40,10 +46,10 @@ namespace snk::binascii {
 
 // L34: def _values(alphabet: bytes) -> list[int]:
 // the value of each byte in the alphabet, 64 where it has none
-snakehead::list<snakehead::Int> _values(snakehead::bytes alphabet);
+list<Int> _values(bytes alphabet);
 
 // L173: def _crc_table() -> list[int]:
-snakehead::list<snakehead::Int> _crc_table();
+list<Int> _crc_table();
 
 }  // namespace snk::binascii
 
@@ -51,16 +57,16 @@ export namespace snk::binascii {
 
 // L186: def crc32(data: bytes, value: int = 0, /) -> int:
 // Compute CRC-32 incrementally.
-snakehead::Int crc32(snakehead::bytes data, snakehead::Int value = 0);
+Int crc32(bytes data, Int value = 0);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, HEX_);
-    snakehead::trace(snk_h_tracer, HEX_UPPER_);
-    snakehead::trace(snk_h_tracer, BASE64_);
-    snakehead::trace(snk_h_tracer, BASE64_VALUES_);
-    snakehead::trace(snk_h_tracer, CRC_);
+    py::trace(tracer, HEX_);
+    py::trace(tracer, HEX_UPPER_);
+    py::trace(tracer, BASE64_);
+    py::trace(tracer, BASE64_VALUES_);
+    py::trace(tracer, CRC_);
 }
 
 // ../../stdlib/binascii.py's top, which the initialisation runs.

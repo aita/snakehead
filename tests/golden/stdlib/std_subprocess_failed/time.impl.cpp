@@ -33,7 +33,7 @@ namespace snk::time {
 // Monotonic clock, cannot go backward.
 SNK_SMALL double monotonic()
 {
-    return snakehead::time::perf_counter();
+    return py::time::perf_counter();
 }
 
 }  // namespace snk::time

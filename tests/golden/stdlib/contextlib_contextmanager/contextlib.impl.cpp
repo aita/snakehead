@@ -44,11 +44,9 @@ namespace snk::contextlib {
 
 // L108: def __init__(self, gen: Generator[None, None, None]) -> None:
 SNK_SMALL void GeneratorContextManagerNone_::init_(
-        snakehead::Generator<snakehead::NoneType, snakehead::NoneType, snakehead::NoneType>* gen)
+        Generator<py::NoneType, py::NoneType, py::NoneType>* gen)
 {
-    this->gen =
-            snakehead::stored<snakehead::Generator<snakehead::NoneType, snakehead::NoneType,
-            snakehead::NoneType>*>(this, gen);
+    this->gen = py::stored<Generator<py::NoneType, py::NoneType, py::NoneType>*>(this, gen);
 }
 
 // L111: def __enter__(self) -> None:
@@ -56,60 +54,59 @@ void GeneratorContextManagerNone_::enter_()
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS_IN(snakehead::ctx(), this);
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
     SNK_TRY {
-        snakehead::next_or_stop(gen);  SNK_CHECK(113);
-    } SNK_EXCEPT(snakehead::StopIteration) {
+        py::next_or_stop(this->gen);  SNK_CHECK(113);
+    } SNK_EXCEPT(StopIteration) {
         // L115: raise RuntimeError("generator didn't yield") from None
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("generator didn't yield"))), nullptr), 115);
+        SNK_RAISE(
+                py::with_cause(py::exception_with<RuntimeError>(
+                py::box(str("generator didn't yield"))), nullptr), 115);
     } SNK_END_TRY
 }
 
 // L117: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback:
 //         TracebackType | None) -> bool:
-bool GeneratorContextManagerNone_::exit_(const snakehead::Descriptor*,
-        snakehead::BaseException* value, snakehead::Traceback* traceback)
+bool GeneratorContextManagerNone_::exit_(const py::Descriptor*, BaseException* value,
+        py::Traceback* traceback)
 {
     SNK_LIB_FRAME(bool);
 
-    snakehead::Unrooted unrooted_;
+    py::Unrooted unrooted_;
     bool result = false;
-    bool returning = false;  SNK_ROOTS_IN(snakehead::ctx(), this);
-    if (value == nullptr) {
+    bool returning = false;  SNK_ROOTS_IN(py::ctx(), this);
+    if (value == none) {
         // L122: return self._finish()
         bool _finish_1 = _finish();  SNK_CHECK(122);
         return _finish_1;
     }
     SNK_TRY {
-        snakehead::throw_into(gen, value);  SNK_CHECK(124);
-    } SNK_EXCEPT(snakehead::StopIteration, exc) {
-        result = !snakehead::same_object(exc, value);
+        py::throw_into(this->gen, value);  SNK_CHECK(124);
+    } SNK_EXCEPT(StopIteration, exc) {
+        result = !py::same_object(exc, value);
         returning = true;
-    } SNK_EXCEPT(snakehead::RuntimeError, exc) {
-        if (snakehead::same_object(exc, value)) {
-            snakehead::with_traceback(exc, traceback);
+    } SNK_EXCEPT(RuntimeError, exc) {
+        if (py::same_object(exc, value)) {
+            py::with_traceback(exc, traceback);
             result = false;
             returning = true;
             return;
         }
-        if (snakehead::is<snakehead::StopIteration>(value) &&
-                snakehead::same_object(snakehead::exception_cause(exc),
-                static_cast<snakehead::StopIteration*>(value))) {
-            snakehead::with_traceback(static_cast<snakehead::StopIteration*>(value), traceback);
+        if (py::is<StopIteration>(value) &&
+                py::same_object(py::exception_cause(exc), static_cast<StopIteration*>(value))) {
+            py::with_traceback(static_cast<StopIteration*>(value), traceback);
             result = false;
             returning = true;
             return;
         }
         // L141: raise
-        snakehead::raise(exc);  SNK_PASS();
-    } SNK_EXCEPT(snakehead::BaseException, exc) {
-        if (!snakehead::same_object(exc, value)) {
+        py::raise(exc);  SNK_PASS();
+    } SNK_EXCEPT(BaseException, exc) {
+        if (!py::same_object(exc, value)) {
             // L148: raise
-            snakehead::raise(exc);  SNK_PASS();
+            py::raise(exc);  SNK_PASS();
         }
-        snakehead::with_traceback(exc, traceback);
+        py::with_traceback(exc, traceback);
         result = false;
         returning = true;
     } SNK_END_TRY
@@ -117,10 +114,10 @@ bool GeneratorContextManagerNone_::exit_(const snakehead::Descriptor*,
         return result;
     SNK_TRY {
         // L152: raise RuntimeError("generator didn't stop after throw()")
-        SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("generator didn't stop after throw()"))), 152);
+        SNK_RAISE(py::exception_with<RuntimeError>(
+                py::box(str("generator didn't stop after throw()"))), 152);
     } SNK_FINALLY {
-        snakehead::close_by_hand(gen);  SNK_CHECK(154);
+        py::close_by_hand(this->gen);  SNK_CHECK(154);
     } SNK_END_TRY
     return result;
 }
@@ -132,10 +129,10 @@ bool GeneratorContextManagerNone_::_finish()
     SNK_LIB_FRAME(bool);
 
     bool result = false;
-    bool returning = false;  SNK_ROOTS_IN(snakehead::ctx(), this);
+    bool returning = false;  SNK_ROOTS_IN(py::ctx(), this);
     SNK_TRY {
-        snakehead::next_or_stop(gen);  SNK_CHECK(159);
-    } SNK_EXCEPT(snakehead::StopIteration) {
+        py::next_or_stop(this->gen);  SNK_CHECK(159);
+    } SNK_EXCEPT(StopIteration) {
         result = false;
         returning = true;
     } SNK_END_TRY
@@ -143,27 +140,26 @@ bool GeneratorContextManagerNone_::_finish()
         return result;
     SNK_TRY {
         // L163: raise RuntimeError("generator didn't stop")
-        SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("generator didn't stop"))), 163);
+        SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("generator didn't stop"))), 163);
     } SNK_FINALLY {
-        snakehead::close_by_hand(gen);  SNK_CHECK(165);
+        py::close_by_hand(this->gen);  SNK_CHECK(165);
     } SNK_END_TRY
     return result;
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void GeneratorContextManagerNone_::trace_fields(snakehead::Tracer& t) const
+void GeneratorContextManagerNone_::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->gen);
+    py::trace(t, this->gen);
 }
 
-const snakehead::GcType GeneratorContextManagerNone_::gc_type{sizeof(GeneratorContextManagerNone_),
-        &snakehead::trace_object<GeneratorContextManagerNone_>, nullptr, false, 0,
+const py::GcType GeneratorContextManagerNone_::gc_type{sizeof(GeneratorContextManagerNone_),
+        &py::trace_object<GeneratorContextManagerNone_>, nullptr, false, 0,
         &GeneratorContextManagerNone_::descriptor};
-const snakehead::Descriptor GeneratorContextManagerNone_::descriptor{
+const py::Descriptor GeneratorContextManagerNone_::descriptor{
         "contextlib._GeneratorContextManagerNone", nullptr, &GeneratorContextManagerNone_::gc_type,
-        "contextlib", snakehead::type_id("contextlib", "_GeneratorContextManagerNone"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<GeneratorContextManagerNone_>};
+        "contextlib", py::type_id("contextlib", "_GeneratorContextManagerNone"), py::Kind::Class, 0,
+        py::object_offset_of<GeneratorContextManagerNone_>};
 
 }  // namespace snk::contextlib

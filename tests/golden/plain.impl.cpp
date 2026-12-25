@@ -19,6 +19,10 @@ import shapes_b;
 
 namespace snk::plain {
 
+using py::Int, py::str;
+
+constexpr const char* snk_file_ = "plain.py";
+
 // L7: def main() -> None:
 void main()
 {
@@ -27,16 +31,16 @@ void main()
     // L8: print(shapes_a.describe(shapes_a.make_square(3)))
     ::snk::shapes_b::Square* make_square_1 = ::snk::shapes_a::make_square(3);
             SNK_KEEP(make_square_1); SNK_CHECK_GC(8);
-    snakehead::str describe_1 = ::snk::shapes_a::describe(make_square_1);
+    str describe_1 = ::snk::shapes_a::describe(make_square_1);
             SNK_DROP(make_square_1); SNK_CHECK(8);
-    snakehead::print(describe_1);  SNK_CHECK_GC(8);
+    py::print(describe_1);  SNK_CHECK_GC(8);
     // L9: print(shapes_a.describe(shapes_a.make_square(2)))
     ::snk::shapes_b::Square* make_square_2 = ::snk::shapes_a::make_square(2);  SNK_CHECK(9);
-    snakehead::str describe_2 = ::snk::shapes_a::describe(make_square_2);  SNK_CHECK(9);
-    snakehead::print(describe_2);  SNK_CHECK_GC(9);
+    str describe_2 = ::snk::shapes_a::describe(make_square_2);  SNK_CHECK(9);
+    py::print(describe_2);  SNK_CHECK_GC(9);
     // L10: print(shapes_a.total_area())
-    snakehead::Int total_area_1 = ::snk::shapes_a::total_area();  SNK_CHECK(10);
-    snakehead::print(total_area_1);  SNK_CHECK_GC(10);
+    Int total_area_1 = ::snk::shapes_a::total_area();  SNK_CHECK(10);
+    py::print(total_area_1);  SNK_CHECK_GC(10);
 }
 
 // plain.py's top, which the initialisation runs.
@@ -51,14 +55,14 @@ void snk_h_top()
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -67,8 +71,8 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::plain::snk_h_init();  SNK_CHECK(7);
-    ::snk::plain::main();  SNK_CHECK(14);
+    plain::snk_h_init();  SNK_CHECK(7);
+    plain::main();  SNK_CHECK(14);
 }
 
 }  // namespace snk::plain

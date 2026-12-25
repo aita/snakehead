@@ -17,212 +17,182 @@ import re;
 
 namespace snk::maybe_none_locals {
 
-// L6: def lst(k: int) -> list[int] | Any:
-SNK_SMALL std::variant<snakehead::list<snakehead::Int>, std::monostate> lst(snakehead::Int k)
-{
-    SNK_DEF("lst", 6, std::variant<snakehead::list<snakehead::Int>, std::monostate>);
+using py::ValueError, py::none;
 
-    return std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>,
-            snakehead::list<snakehead::Int>{1, k}};
+constexpr const char* snk_file_ = "maybe_none_locals.py";
+
+// L6: def lst(k: int) -> list[int] | Any:
+SNK_SMALL Optional<list<Int>> lst(Int k)
+{
+    SNK_DEF("lst", 6, Optional<list<Int>>);
+
+    return Optional<list<Int>>{py::some, list<Int>{1, k}};
 }
 
 // L10: def dct() -> dict[str, int] | Any:
-SNK_SMALL std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> dct()
+SNK_SMALL Optional<dict<str, Int>> dct()
 {
-    SNK_DEF("dct", 10,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>);
+    SNK_DEF("dct", 10, Optional<dict<str, Int>>);
 
-    return std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}};
+    return Optional<dict<str, Int>>{py::some, dict<str, Int>{{"a", 1}}};
 }
 
 // L14: def tup() -> tuple[int, str] | Any:
-SNK_SMALL std::variant<std::pair<snakehead::Int, snakehead::str>, std::monostate> tup()
+SNK_SMALL Optional<std::pair<Int, str>> tup()
 {
-    SNK_DEF("tup", 14, std::variant<std::pair<snakehead::Int, snakehead::str>, std::monostate>);
+    SNK_DEF("tup", 14, Optional<std::pair<Int, str>>);
 
-    return std::variant<std::pair<snakehead::Int, snakehead::str>, std::monostate>{
-            std::in_place_index<0>, std::pair<snakehead::Int, snakehead::str>{1, "x"}};
+    return Optional<std::pair<Int, str>>{py::some, std::pair<Int, str>{1, "x"}};
 }
 
 // L18: def num() -> int | Any:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> num()
+SNK_SMALL Optional<Int> num()
 {
-    SNK_DEF("num", 18, std::variant<snakehead::Int, std::monostate>);
+    SNK_DEF("num", 18, Optional<Int>);
 
-    return std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5};
+    return Optional<Int>{py::some, 5};
 }
 
 // L22: def flo() -> float | Any:
-SNK_SMALL std::variant<double, std::monostate> flo()
+SNK_SMALL Optional<double> flo()
 {
-    SNK_DEF("flo", 22, std::variant<double, std::monostate>);
+    SNK_DEF("flo", 22, Optional<double>);
 
-    return std::variant<double, std::monostate>{std::in_place_index<0>, 2.5};
+    return Optional<double>{py::some, 2.5};
 }
 
 // L26: def main() -> None:
 void main()
 {
     SNK_DEF("main", 26, void);
-    SNK_ROOTS((::snk::re::Match<snakehead::str>*) m,
-            (std::variant<snakehead::str, std::monostate>) g, (snakehead::str) s,
-            (snakehead::str) r, (std::variant<snakehead::list<snakehead::Int>, std::monostate>) q,
-            (snakehead::list<snakehead::Int>) snk_h_unpacked36_4, (snakehead::Int) item_1,
-            (snakehead::Int) a, (snakehead::Int) item_2, (snakehead::Int) b,
-            (snakehead::shadow::ErasedWide) snk_held_26,
-            (std::variant<snakehead::list<snakehead::Int>, std::monostate>) snk_h_item38_8,
-            (snakehead::list<snakehead::Int>) snk_h_unpacked38_8,
-            (std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>) e,
-            (std::variant<std::pair<snakehead::Int, snakehead::str>, std::monostate>) h,
-            (std::pair<snakehead::Int, snakehead::str>) i,
-            (snakehead::shadow::ErasedWide) snk_held_27,
-            (std::variant<snakehead::Int, std::monostate>) n, (snakehead::Int) o,
-            (snakehead::Int) p, (std::variant<double, std::monostate>) u,
-            (std::variant<snakehead::str, std::monostate>) group_1);
+    SNK_ROOTS((::snk::re::Match<str>*) m, (Optional<str>) g, (str) s, (str) r,
+            (Optional<list<Int>>) q, (list<Int>) unpacked36_4, (Int) item_1, (Int) a, (Int) item_2,
+            (Int) b, (py::shadow::ErasedWide) held, (Optional<list<Int>>) item38_8,
+            (list<Int>) unpacked38_8, (Optional<dict<str, Int>>) e,
+            (Optional<std::pair<Int, str>>) h, (std::pair<Int, str>) i,
+            (py::shadow::ErasedWide) held_2, (Optional<Int>) n, (Int) o, (Int) p,
+            (Optional<double>) u, (Optional<str>) group_1);
 
-    ::snk::re::Match<snakehead::str>* m =
-            ::snk::re::match<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-            std::in_place_index<1>, "(a)"}, "ab", 0);  SNK_KEEP(m); SNK_CHECK_GC(27);
-    if (!(m != nullptr)) {
-        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(28);
+    ::snk::re::Match<str>* m = ::snk::re::match<str>(
+            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "(a)"}, "ab", 0);
+            SNK_KEEP(m); SNK_CHECK_GC(27);
+    if (!(m != none)) {
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(28);
     }
-    std::variant<snakehead::str, std::monostate> g =
-            m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1});
+    Optional<str> g = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
             SNK_KEEP(g); SNK_CHECK(29);
     // L30: s: str = g
-    SNK_REQUIRE(snakehead::not_none_or(g, "expected str, got NoneType"), 30);
-            SNK_KEEP(g); SNK_GC();
-    snakehead::str s = snakehead::not_none(g);  SNK_KEEP(s);
-    snakehead::print(s);  SNK_KEEP(s); SNK_CHECK_GC(31);
-    snakehead::str r = "";  SNK_KEEP(r);
+    SNK_REQUIRE(py::not_none_or(g, "expected str, got NoneType"), 30);  SNK_KEEP(g); SNK_GC();
+    str s = py::not_none(g);  SNK_KEEP(s);
+    py::print(s);  SNK_KEEP(s); SNK_CHECK_GC(31);
+    str r = "";  SNK_KEEP(r);
     // L33: r = g
-    SNK_REQUIRE(snakehead::not_none_or(g, "expected str, got NoneType"), 33);
-            SNK_KEEP(g); SNK_GC();
-    r = snakehead::not_none(g);  SNK_KEEP(r);
-    snakehead::print(r);  SNK_KEEP(r); SNK_CHECK_GC(34);
-    std::variant<snakehead::list<snakehead::Int>, std::monostate> q =
-            ::snk::maybe_none_locals::lst(2);  SNK_KEEP(q); SNK_CHECK(35);
+    SNK_REQUIRE(py::not_none_or(g, "expected str, got NoneType"), 33);  SNK_KEEP(g); SNK_GC();
+    r = py::not_none(g);  SNK_KEEP(r);
+    py::print(r);  SNK_KEEP(r); SNK_CHECK_GC(34);
+    Optional<list<Int>> q = maybe_none_locals::lst(2);  SNK_KEEP(q); SNK_CHECK(35);
     // L36: a, b = q
-    SNK_REQUIRE(snakehead::not_none_or(q, "cannot unpack non-iterable NoneType object"), 36);
+    SNK_REQUIRE(py::not_none_or(q, "cannot unpack non-iterable NoneType object"), 36);
             SNK_KEEP(q); SNK_GC();
-    snakehead::list<snakehead::Int> snk_h_unpacked36_4 = snakehead::not_none(q);
-            SNK_KEEP(snk_h_unpacked36_4);
-    if (snakehead::len(snk_h_unpacked36_4) < 2) {
+    list<Int> unpacked36_4 = py::not_none(q);  SNK_KEEP(unpacked36_4);
+    if (py::len(unpacked36_4) < 2) {
         // L36: a, b = q
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ",
-                snakehead::len(snk_h_unpacked36_4), ")"))), 36);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("not enough values to unpack (expected 2, got ",
+                py::len(unpacked36_4), ")"))), 36);
     }
-    if (snakehead::len(snk_h_unpacked36_4) > 2) {
+    if (py::len(unpacked36_4) > 2) {
         // L36: a, b = q
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("too many values to unpack (expected 2, got ",
-                snakehead::len(snk_h_unpacked36_4), ")"))), 36);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("too many values to unpack (expected 2, got ",
+                py::len(unpacked36_4), ")"))), 36);
     }
     // L36: a, b = q
-    snakehead::Int item_1{};
-    SNK_REQUIRE(snk_h_unpacked36_4.item(0, item_1), 36);  SNK_KEEP(item_1);
-    snakehead::Int a = item_1;  SNK_KEEP(a);
+    Int item_1{};
+    SNK_REQUIRE(unpacked36_4.item(0, item_1), 36);  SNK_KEEP(item_1);
+    Int a = item_1;  SNK_KEEP(a);
     // L36: a, b = q
-    snakehead::Int item_2{};
-    SNK_REQUIRE(snk_h_unpacked36_4.item(1, item_2), 36);  SNK_KEEP(item_2);
-    snakehead::Int b = item_2;  SNK_KEEP(b);
-    snakehead::print(a, b);  SNK_KEEP(a, b); SNK_CHECK_GC(37);
+    Int item_2{};
+    SNK_REQUIRE(unpacked36_4.item(1, item_2), 36);  SNK_KEEP(item_2);
+    Int b = item_2;  SNK_KEEP(b);
+    py::print(a, b);  SNK_KEEP(a, b); SNK_CHECK_GC(37);
     {
-        auto&& snk_held_26 =
-                snakehead::list<std::variant<snakehead::list<snakehead::Int>, std::monostate>>{q};
-                SNK_KEEP(snk_held_26);
-        for (std::variant<snakehead::list<snakehead::Int>, std::monostate> snk_h_item38_8
-                : snk_held_26) {  SNK_KEEP(snk_h_item38_8); SNK_GC_POLL(38);
+        auto&& held = list<Optional<list<Int>>>{q};  SNK_KEEP(held);
+        for (Optional<list<Int>> item38_8 : held) {  SNK_KEEP(item38_8); SNK_GC_POLL(38);
             // L38: for c, d in [q]:
-            SNK_REQUIRE(snakehead::not_none_or(snk_h_item38_8,
-                    "cannot unpack non-iterable NoneType object"), 38);  SNK_KEEP(snk_h_item38_8);
-            snakehead::list<snakehead::Int> snk_h_unpacked38_8 =
-                    snakehead::not_none(snk_h_item38_8);  SNK_KEEP(snk_h_unpacked38_8);
-            if (snakehead::len(snk_h_unpacked38_8) < 2) {
+            SNK_REQUIRE(py::not_none_or(item38_8, "cannot unpack non-iterable NoneType object"),
+                    38);  SNK_KEEP(item38_8);
+            list<Int> unpacked38_8 = py::not_none(item38_8);  SNK_KEEP(unpacked38_8);
+            if (py::len(unpacked38_8) < 2) {
                 // L38: for c, d in [q]:
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                        snakehead::box(snakehead::format(
-                        "not enough values to unpack (expected 2, got ",
-                        snakehead::len(snk_h_unpacked38_8), ")"))), 38);
+                SNK_RAISE(py::exception_with<ValueError>(
+                        py::box(py::format("not enough values to unpack (expected 2, got ",
+                        py::len(unpacked38_8), ")"))), 38);
             }
-            if (snakehead::len(snk_h_unpacked38_8) > 2) {
+            if (py::len(unpacked38_8) > 2) {
                 // L38: for c, d in [q]:
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                        snakehead::box(snakehead::format(
-                        "too many values to unpack (expected 2, got ",
-                        snakehead::len(snk_h_unpacked38_8), ")"))), 38);
+                SNK_RAISE(py::exception_with<ValueError>(
+                        py::box(py::format("too many values to unpack (expected 2, got ",
+                        py::len(unpacked38_8), ")"))), 38);
             }
             // L38: for c, d in [q]:
-            snakehead::Int item_3{};
-            SNK_REQUIRE(snk_h_unpacked38_8.item(0, item_3), 38);
-            snakehead::Int c = item_3;
+            Int item_3{};
+            SNK_REQUIRE(unpacked38_8.item(0, item_3), 38);
+            Int c = item_3;
             // L38: for c, d in [q]:
-            snakehead::Int item_4{};
-            SNK_REQUIRE(snk_h_unpacked38_8.item(1, item_4), 38);  SNK_DROP(snk_h_unpacked38_8);
-            snakehead::Int d = item_4;
-            snakehead::print(c, d);  SNK_CHECK(39);
+            Int item_4{};
+            SNK_REQUIRE(unpacked38_8.item(1, item_4), 38);  SNK_DROP(unpacked38_8);
+            Int d = item_4;
+            py::print(c, d);  SNK_CHECK(39);
         }
     }
-            SNK_DROP(g, r, snk_h_unpacked36_4);
+            SNK_DROP(g, r, unpacked36_4);
     // L40: xs: list[int] = q
-    SNK_REQUIRE(snakehead::not_none_or(q, "expected list[int], got NoneType"), 40);
-            SNK_KEEP(q); SNK_GC();
-    snakehead::list<snakehead::Int> xs = snakehead::not_none(q);
-    snakehead::print(xs);  SNK_CHECK_GC(41);
-    std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> e =
-            ::snk::maybe_none_locals::dct();  SNK_KEEP(e); SNK_CHECK(42);
+    SNK_REQUIRE(py::not_none_or(q, "expected list[int], got NoneType"), 40);  SNK_KEEP(q); SNK_GC();
+    list<Int> xs = py::not_none(q);
+    py::print(xs);  SNK_CHECK_GC(41);
+    Optional<dict<str, Int>> e = maybe_none_locals::dct();  SNK_KEEP(e); SNK_CHECK(42);
     // L43: f: dict[str, int] = e
-    SNK_REQUIRE(snakehead::not_none_or(e, "expected dict[str, int], got NoneType"), 43);
+    SNK_REQUIRE(py::not_none_or(e, "expected dict[str, int], got NoneType"), 43);
             SNK_KEEP(e); SNK_GC();
-    snakehead::dict<snakehead::str, snakehead::Int> f = snakehead::not_none(e);  SNK_DROP(e);
-    snakehead::print(f);  SNK_CHECK_GC(44);
-    std::variant<std::pair<snakehead::Int, snakehead::str>, std::monostate> h =
-            ::snk::maybe_none_locals::tup();  SNK_KEEP(h); SNK_CHECK(45);
+    dict<str, Int> f = py::not_none(e);  SNK_DROP(e);
+    py::print(f);  SNK_CHECK_GC(44);
+    Optional<std::pair<Int, str>> h = maybe_none_locals::tup();  SNK_KEEP(h); SNK_CHECK(45);
     // L46: i: tuple[int, str] = h
-    SNK_REQUIRE(snakehead::not_none_or(h, "expected tuple[int, str], got NoneType"), 46);
+    SNK_REQUIRE(py::not_none_or(h, "expected tuple[int, str], got NoneType"), 46);
             SNK_KEEP(h); SNK_GC();
-    std::pair<snakehead::Int, snakehead::str> i = snakehead::not_none(h);  SNK_KEEP(i);
+    std::pair<Int, str> i = py::not_none(h);  SNK_KEEP(i);
     // L47: j, k = h
-    SNK_REQUIRE(snakehead::not_none_or(h, "cannot unpack non-iterable NoneType object"), 47);
+    SNK_REQUIRE(py::not_none_or(h, "cannot unpack non-iterable NoneType object"), 47);
             SNK_KEEP(h); SNK_GC();
-    auto snk_held_27 = snakehead::not_none(h);  SNK_KEEP(snk_held_27); SNK_DROP(h);
-    auto& [j, k] = snk_held_27;
-    snakehead::print(i, j, k);  SNK_KEEP(i); SNK_DROP(i); SNK_CHECK_GC(48);
-    std::variant<snakehead::Int, std::monostate> n = ::snk::maybe_none_locals::num();
-            SNK_KEEP(n); SNK_CHECK(49);
+    auto held_2 = py::not_none(h);  SNK_KEEP(held_2); SNK_DROP(h);
+    auto& [j, k] = held_2;
+    py::print(i, j, k);  SNK_KEEP(i); SNK_DROP(i); SNK_CHECK_GC(48);
+    Optional<Int> n = maybe_none_locals::num();  SNK_KEEP(n); SNK_CHECK(49);
     // L50: o: int = n
-    SNK_REQUIRE(snakehead::not_none_or(n, "expected int, got NoneType"), 50);
-            SNK_KEEP(n); SNK_GC();
-    snakehead::Int o = snakehead::not_none(n);  SNK_KEEP(o);
-    snakehead::Int p = 0;  SNK_KEEP(p);
+    SNK_REQUIRE(py::not_none_or(n, "expected int, got NoneType"), 50);  SNK_KEEP(n); SNK_GC();
+    Int o = py::not_none(n);  SNK_KEEP(o);
+    Int p = 0;  SNK_KEEP(p);
     // L52: p = n
-    SNK_REQUIRE(snakehead::not_none_or(n, "expected int, got NoneType"), 52);
-            SNK_KEEP(n); SNK_GC();
-    p = snakehead::not_none(n);  SNK_KEEP(p); SNK_DROP(n);
-    snakehead::print(o, p + 1);  SNK_KEEP(o); SNK_CHECK_GC(53);
-    std::variant<double, std::monostate> u = ::snk::maybe_none_locals::flo();
-            SNK_KEEP(u); SNK_CHECK(54);
+    SNK_REQUIRE(py::not_none_or(n, "expected int, got NoneType"), 52);  SNK_KEEP(n); SNK_GC();
+    p = py::not_none(n);  SNK_KEEP(p); SNK_DROP(n);
+    py::print(o, p + 1);  SNK_KEEP(o); SNK_CHECK_GC(53);
+    Optional<double> u = maybe_none_locals::flo();  SNK_KEEP(u); SNK_CHECK(54);
     // L55: v: float = u
-    SNK_REQUIRE(snakehead::not_none_or(u, "expected float, got NoneType"), 55);
-            SNK_KEEP(u); SNK_GC();
-    double v = snakehead::not_none(u);
+    SNK_REQUIRE(py::not_none_or(u, "expected float, got NoneType"), 55);  SNK_KEEP(u); SNK_GC();
+    double v = py::not_none(u);
     double w = 0.0;
     // L57: w = u
-    SNK_REQUIRE(snakehead::not_none_or(u, "expected float, got NoneType"), 57);
-            SNK_KEEP(u); SNK_GC();
-    w = snakehead::not_none(u);  SNK_DROP(u);
-    snakehead::print(v, w);  SNK_GC();
+    SNK_REQUIRE(py::not_none_or(u, "expected float, got NoneType"), 57);  SNK_KEEP(u); SNK_GC();
+    w = py::not_none(u);  SNK_DROP(u);
+    py::print(v, w);  SNK_GC();
     // L59: s = m.group(1)
-    std::variant<snakehead::str, std::monostate> group_1 =
-            m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1});
+    Optional<str> group_1 = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
             SNK_KEEP(group_1); SNK_DROP(m); SNK_CHECK(59);
-    SNK_REQUIRE(snakehead::not_none_or(group_1, "expected str, got NoneType"), 59);
+    SNK_REQUIRE(py::not_none_or(group_1, "expected str, got NoneType"), 59);
             SNK_KEEP(group_1); SNK_GC();
-    s = snakehead::not_none(group_1);  SNK_KEEP(s); SNK_DROP(group_1);
-    snakehead::print(s);  SNK_KEEP(s); SNK_DROP(s); SNK_CHECK_GC(60);
+    s = py::not_none(group_1);  SNK_KEEP(s); SNK_DROP(group_1);
+    py::print(s);  SNK_KEEP(s); SNK_DROP(s); SNK_CHECK_GC(60);
 }
 
 // maybe_none_locals.py's top, which the initialisation runs.
@@ -232,21 +202,21 @@ void snk_h_top()
 
     ::snk::re::snk_h_init();  SNK_GC();
 
-    ::snk::maybe_none_locals::main();  SNK_CHECK(63);
+    maybe_none_locals::main();  SNK_CHECK(63);
 }
 
 // The module's initialisation (maybe_none_locals.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -255,7 +225,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::maybe_none_locals::snk_h_init();  SNK_CHECK(2);
+    maybe_none_locals::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::maybe_none_locals

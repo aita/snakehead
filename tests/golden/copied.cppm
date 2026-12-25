@@ -15,9 +15,13 @@ export module copied;
 
 import snakehead;
 
-export namespace snk::copied {
+namespace snk::copied {
 
-inline constexpr const char* snk_file_ = "copied.py";
+namespace py = snakehead;
+
+}  // namespace snk::copied
+
+export namespace snk::copied {
 
 // L8: def main() -> None:
 SNK_SMALL void main();

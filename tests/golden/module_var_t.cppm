@@ -13,16 +13,21 @@ export module module_var_t;
 
 import snakehead;
 
+namespace snk::module_var_t {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::module_var_t
+
 export namespace snk::module_var_t {
 
-inline constexpr const char* snk_file_ = "module_var_t.py";
-
-inline snakehead::list<snakehead::Int> t = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> t = list<Int>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, t);
+    py::trace(tracer, t);
 }
 
 // module_var_t.py's top, which the initialisation runs.

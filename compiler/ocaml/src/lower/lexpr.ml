@@ -160,6 +160,16 @@ let field_test (obj : C.expr) (objh : expr) (f : field) =
       | None -> internal "field %s: tested, but it has no set bit" f.fname)
     | _ -> internal "field %s: tested, but not of a class" f.fname
 
+(* None where it is a null pointer *)
+let none_pointer = C.Lined (C.mark_none, C.Id "nullptr")
+
+(* The address of member [k] of the union [c], of the type [t], which holds it *)
+let held_member (t : ty) k c =
+  let read = C.Call (C.Id (Printf.sprintf "std::get_if<%d>" k), [ C.Un ("&", c) ]) in
+  match t with
+  | TUnion [ other; TNone ] when other <> TNone && k = 0 -> C.Lined (C.mark_optional, read)
+  | _ -> read
+
 (* C++ that may be evaluated twice, with the same value and no effect: a name, a member of one,
    a field read through the runtime's accessors of such. *)
 let rec rereadable (c : C.expr) =
@@ -1309,7 +1319,8 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     ([], C.Call (C.Id "snakehead::str", [ text_with_nul s ]), KNone)
   | Str s -> ignore text; ([], C.Id (c_string s), KNone)
   | Bytes s -> ([], bytes_literal s, KNone)
-  | None_ -> ([], C.Id "nullptr", KNone)
+  (* (none for an object's pointer; the runtime's own parameters take nullptr) *)
+  | None_ -> ([], (match e.ty with TOptional _ when String.ends_with ~suffix:"*" (cty e.ty) -> none_pointer | _ -> C.Id "nullptr"), KNone)
   (* a local of dynamic code read where it may not be assigned yet: UnboundLocalError then (the
      read itself placed at line -1, so that it is not checked again) *)
   | Local v when e.loc.line >= 0 && Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, e.loc) ->
@@ -1456,7 +1467,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
   | UnionGet (x, k) ->
     (* narrowed by a test of this member: it is there *)
     let pre, c = lexpr fx sx x in
-    (pre, C.Un ("*", C.Call (C.Id (Printf.sprintf "std::get_if<%d>" k), [ C.Un ("&", c) ])), int_k e)
+    (pre, C.Un ("*", held_member x.ty k c), int_k e)
   | IsInstance (x, k) ->
     let pre, c = lexpr fx sx x in
     (pre, C.Bin ("==", C.Call (C.Dot (c, "index"), []), C.Id (string_of_int k)), KNone)
@@ -1935,7 +1946,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
          | TInt -> C.Bin ("!=", c, C.Id "0")
          | TFloat -> C.Bin ("!=", c, C.Id "0.0")
          | TList _ | TTupleOf _ | TStr | TBytes | TByteArray | TArray _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ -> C.Bin ("!=", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0")
-         | _ -> C.Bin ("!=", c, C.Id "nullptr")), KNone)
+         | _ -> C.Bin ("!=", c, none_pointer)), KNone)
   | HasField (x, f, opt) when has_field_static x f ->
     if opt then lexpr_k fx sx { e with e = IsNone (x, false) } else ([], C.Id "true", KNone)
   | HasField (x, f, opt) ->
@@ -1949,17 +1960,17 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
       if is_defaultable g f.fname then
         C.Call (C.Id "snakehead::field_is_readable", [ c; C.Id ("&" ^ cn ^ "::fields_set_"); C.Id (string_of_int bit); C.Id (string_of_int (default_words g)) ])
       else C.Call (C.Id "snakehead::field_is_set", [ c; C.Id ("&" ^ cn ^ "::fields_set_"); C.Id (string_of_int bit) ]) in
-    (pre, (if opt then C.Bin ("&&", C.Bin ("!=", c, C.Id "nullptr"), test) else test), KNone)
+    (pre, (if opt then C.Bin ("&&", C.Bin ("!=", c, none_pointer), test) else test), KNone)
   | IsNone ({ ty = TUnion ts; _ } as x, is) ->
     let pre, c = lexpr fx sx x in
-    (pre, C.Bin ((if is then "==" else "!="), C.Call (C.Dot (c, "index"), []), C.Id (string_of_int (union_index ts TNone))), KNone)
+    (pre, C.Bin ((if is then "==" else "!="), C.Call (C.Dot (c, "index"), []), C.Lined (C.mark_none, C.Id (string_of_int (union_index ts TNone)))), KNone)
   | IsNone (({ ty = TAny; _ } as x), is) ->
     let pre, c = lexpr fx sx x in
     let none = C.Call (C.Dot (c, "is_none"), []) in
     (pre, (if is then none else C.Un ("!", none)), KNone)
   | IsNone (x, is) ->
     let pre, c = lexpr fx sx x in
-    (pre, C.Bin ((if is then "==" else "!="), c, C.Id "nullptr"), KNone)
+    (pre, C.Bin ((if is then "==" else "!="), c, none_pointer), KNone)
   | Operator (sym, _, _, a, b) ->
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     (pre, C.Bin (sym, bulk_operand (List.nth xs 0), List.nth xs 1), int_k e)
@@ -2075,7 +2086,7 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     (* a field, or a local a nested function assigns: read again, it may hold another member by now *)
     let pre, c = operand x in
     (test pre (C.Call (C.Id (Printf.sprintf "snakehead::holds_member<%d>" k), [ c; field_where x; narrow_expected e.ty; union_names x.ty ])),
-     C.Un ("*", C.Call (C.Id (Printf.sprintf "std::get_if<%d>" k), [ C.Un ("&", c) ])), int_k e)
+     C.Un ("*", held_member x.ty k c), int_k e)
   | UnionCast ({ e = Call (Func fn, _, _); _ } as x) ->
     (* an overloaded function's result as the union its chosen overload gives (Check: a call
        is cast only there) *)

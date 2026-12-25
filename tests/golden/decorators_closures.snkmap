@@ -1,145 +1,145 @@
 snakehead-sourcemap 1
 file decorators_closures.cppm decorators_closures.py
-25 32 def inner(y: int) -> int:
-34 35 g: Callable[[int], int] = lambda q: q + n
-42 31 def w(x: int) -> int:
-51 30 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-64 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
-72 44 def w(x: int) -> int:
-95 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
-162 18 def add() -> None:
-208 32 def inner(y: int) -> int:
-215 35 g: Callable[[int], int] = lambda q: q + n
-236 32 def inner(y: int) -> int:
-243 35 g: Callable[[int], int] = lambda q: q + n
-264 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
-file decorators_closures.impl.cpp decorators_closures.py
-19 32 def inner(y: int) -> int:
-24 33 return f(y) * n
-f 20 26 32 inner
-28 35 g: Callable[[int], int] = lambda q: q + n
-33 31 def w(x: int) -> int:
-37 32 def inner(y: int) -> int:
+30 32 def inner(y: int) -> int:
 39 35 g: Callable[[int], int] = lambda q: q + n
-42 36 return inner(x) + g(0)
-f 34 46 31 w
-48 30 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-53 31 def w(x: int) -> int:
-55 38 return w
-f 50 56 30 deco
-59 29 def scaled(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-66 30 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-69 40 return deco
-f 61 70 29 scaled
-72 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
-f 73 79 45 <lambda>
-81 44 def w(x: int) -> int:
-86 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
-93 46 return f(x)
-f 82 95 44 w
-98 43 def ordered(f: Callable[[int], int]) -> Callable[[int], int]:
-103 44 def w(x: int) -> int:
-105 48 return w
-f 100 106 43 ordered
-113 51 @wrap
-115 53 return x
-122 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
-f 123 127 8 <lambda>
-130 51 @wrap
-134 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
-137 9 return g()
-f 131 139 51 w
-146 56 @wrap
-151 58 return s * k
-f 147 153 56 two
-159 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
-f 160 167 8 <lambda>
-170 56 @wrap
-174 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
-177 9 return g()
-f 171 179 56 w
-186 61 @wrap
-190 63 if x > 1:
-192 64 raise ValueError(x)
-194 65 return x
-f 187 195 61 bad
-201 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
-f 202 208 8 <lambda>
-211 61 @wrap
-215 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
-217 9 return g()
-f 212 219 61 w
-226 68 @kept
-228 70 return x + 1
-235 18 def add() -> None:
-239 19 xs.append(fn(*args, **kwargs))
-f 236 240 18 add
-243 68 @kept
-247 16 xs = []
-249 18 def add() -> None:
-251 21 add()
-252 22 add()
-254 23 print(len(xs), xs[0])
-259 24 return xs[1]
-f 244 262 68 w
-269 73 @kept
-271 75 return s + "!"
-278 18 def add() -> None:
-282 19 xs.append(fn(*args, **kwargs))
-f 279 283 18 add
-286 73 @kept
-290 16 xs = []
-292 18 def add() -> None:
-294 21 add()
-295 22 add()
-297 23 print(len(xs), xs[0])
-302 24 return xs[1]
-f 287 305 73 w
-312 78 @scaled(1)
-314 80 return x
-321 32 def inner(y: int) -> int:
-325 33 return f(y) * n
-f 322 327 32 inner
-329 35 g: Callable[[int], int] = lambda q: q + n
-335 78 @scaled(1)
-339 32 def inner(y: int) -> int:
-341 35 g: Callable[[int], int] = lambda q: q + n
-344 36 return inner(x) + g(0)
-f 336 348 78 w
-355 83 @scaled(100)
-357 85 return x
-364 32 def inner(y: int) -> int:
-368 33 return f(y) * n
-f 365 370 32 inner
+47 31 def w(x: int) -> int:
+56 30 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+67 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
+75 44 def w(x: int) -> int:
+97 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
+164 18 def add() -> None:
+210 32 def inner(y: int) -> int:
+217 35 g: Callable[[int], int] = lambda q: q + n
+238 32 def inner(y: int) -> int:
+245 35 g: Callable[[int], int] = lambda q: q + n
+266 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
+file decorators_closures.impl.cpp decorators_closures.py
+23 32 def inner(y: int) -> int:
+28 33 return f(y) * n
+f 24 30 32 inner
+32 35 g: Callable[[int], int] = lambda q: q + n
+37 31 def w(x: int) -> int:
+41 32 def inner(y: int) -> int:
+43 35 g: Callable[[int], int] = lambda q: q + n
+45 36 return inner(x) + g(0)
+f 38 48 31 w
+50 30 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+54 31 def w(x: int) -> int:
+56 38 return w
+f 51 57 30 deco
+60 29 def scaled(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+64 30 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+66 40 return deco
+f 61 67 29 scaled
+69 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
+f 70 76 45 <lambda>
+78 44 def w(x: int) -> int:
+83 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
+88 46 return f(x)
+f 79 90 44 w
+93 43 def ordered(f: Callable[[int], int]) -> Callable[[int], int]:
+97 44 def w(x: int) -> int:
+99 48 return w
+f 94 100 43 ordered
+107 51 @wrap
+109 53 return x
+116 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
+f 117 121 8 <lambda>
+124 51 @wrap
+128 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
+130 9 return g()
+f 125 132 51 w
+139 56 @wrap
+144 58 return s * k
+f 140 146 56 two
+152 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
+f 153 160 8 <lambda>
+163 56 @wrap
+167 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
+169 9 return g()
+f 164 171 56 w
+178 61 @wrap
+182 63 if x > 1:
+184 64 raise ValueError(x)
+186 65 return x
+f 179 187 61 bad
+193 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
+f 194 200 8 <lambda>
+203 61 @wrap
+207 8 g: Callable[[], R] = lambda: fn(*args, **kwargs)
+209 9 return g()
+f 204 211 61 w
+218 68 @kept
+220 70 return x + 1
+227 18 def add() -> None:
+231 19 xs.append(fn(*args, **kwargs))
+f 228 232 18 add
+235 68 @kept
+239 16 xs = []
+241 18 def add() -> None:
+243 21 add()
+244 22 add()
+246 23 print(len(xs), xs[0])
+251 24 return xs[1]
+f 236 254 68 w
+261 73 @kept
+263 75 return s + "!"
+270 18 def add() -> None:
+274 19 xs.append(fn(*args, **kwargs))
+f 271 275 18 add
+278 73 @kept
+282 16 xs = []
+284 18 def add() -> None:
+286 21 add()
+287 22 add()
+289 23 print(len(xs), xs[0])
+294 24 return xs[1]
+f 279 297 73 w
+304 78 @scaled(1)
+306 80 return x
+313 32 def inner(y: int) -> int:
+317 33 return f(y) * n
+f 314 318 32 inner
+320 35 g: Callable[[int], int] = lambda q: q + n
+326 78 @scaled(1)
+330 32 def inner(y: int) -> int:
+332 35 g: Callable[[int], int] = lambda q: q + n
+334 36 return inner(x) + g(0)
+f 327 337 78 w
+344 83 @scaled(100)
+346 85 return x
+353 32 def inner(y: int) -> int:
+357 33 return f(y) * n
+f 354 358 32 inner
+360 35 g: Callable[[int], int] = lambda q: q + n
+366 83 @scaled(100)
+370 32 def inner(y: int) -> int:
 372 35 g: Callable[[int], int] = lambda q: q + n
-378 83 @scaled(100)
-382 32 def inner(y: int) -> int:
-384 35 g: Callable[[int], int] = lambda q: q + n
-387 36 return inner(x) + g(0)
-f 379 391 83 w
-398 88 @ordered
-400 90 return x
-407 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
-f 408 412 45 <lambda>
-415 88 @ordered
-420 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
-426 46 return f(x)
-f 416 427 88 w
-434 93 @ordered
-436 95 return -x
-443 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
-f 444 448 45 <lambda>
-451 93 @ordered
-456 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
-462 46 return f(x)
-f 452 463 93 w
-466 78 @scaled(1)
-472 83 @scaled(100)
-477 98 print(one(5), two("ab"), one(6))
-484 99 print(three(1), four("a"))
-489 100 print(a(1), b(1))
-493 101 print(up(5), down(5))
-496 102 bad(0.5)
-497 103 bad(2.0)
-f 467 498 1 <module>
-502 78 @scaled(1)
+374 36 return inner(x) + g(0)
+f 367 377 83 w
+384 88 @ordered
+386 90 return x
+393 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
+f 394 398 45 <lambda>
+401 88 @ordered
+406 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
+410 46 return f(x)
+f 402 411 88 w
+418 93 @ordered
+420 95 return -x
+427 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
+f 428 432 45 <lambda>
+435 93 @ordered
+440 45 print(sorted([3, 1, 2, x], key=lambda q: f(q)))
+444 46 return f(x)
+f 436 445 93 w
+448 78 @scaled(1)
+454 83 @scaled(100)
+458 98 print(one(5), two("ab"), one(6))
+463 99 print(three(1), four("a"))
+467 100 print(a(1), b(1))
+471 101 print(up(5), down(5))
+474 102 bad(0.5)
+475 103 bad(2.0)
+f 449 476 1 <module>
+480 78 @scaled(1)

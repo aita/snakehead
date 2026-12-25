@@ -17,26 +17,31 @@ export module unpack_wide_values;
 
 import snakehead;
 
-export namespace snk::unpack_wide_values {
+namespace snk::unpack_wide_values {
 
-inline constexpr const char* snk_file_ = "unpack_wide_values.py";
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::unpack_wide_values
+
+export namespace snk::unpack_wide_values {
 
 // L7: @dataclass(frozen=True)
 // L8: class Four:
 struct Four {
-    static const snakehead::Descriptor descriptor;
+    static const py::Descriptor descriptor;
     double a;
     double b;
     double c;
     double d;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: @dataclass(frozen=True)
 // L16: class Nine:
 struct Nine {
-    static const snakehead::Descriptor descriptor;
+    static const py::Descriptor descriptor;
     double a;
     double b;
     double c;
@@ -47,39 +52,39 @@ struct Nine {
     double h;
     double i;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: @dataclass(frozen=True)
 // L29: class Pair:
 struct Pair {
-    static const snakehead::Descriptor descriptor;
+    static const py::Descriptor descriptor;
     Nine p;
     Four q;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L34: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L35: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Nine NINE{};
 inline Four FOUR{};
 
 // L43: def make(n: int) -> tuple[Node, Nine]:
-SNK_SMALL std::pair<Node*, Nine> make(snakehead::Int n);
+SNK_SMALL std::pair<Node*, Nine> make(Int n);
 
 // L47: def nested(n: int) -> tuple[Node, tuple[Node, Pair]]:
-SNK_SMALL std::pair<Node*, std::pair<Node*, Pair>> nested(snakehead::Int n);
+SNK_SMALL std::pair<Node*, std::pair<Node*, Pair>> nested(Int n);
 
 // L51: def main() -> None:
 void main();

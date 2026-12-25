@@ -18,173 +18,173 @@ export module features_params_calls;
 
 import snakehead;
 
+namespace snk::features_params_calls {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::fn, py::list, py::str, py::tuple_of;
+
+}  // namespace snk::features_params_calls
+
 export namespace snk::features_params_calls {
 
-inline constexpr const char* snk_file_ = "features_params_calls.py";
-
 // L85: class Greeter:
-struct Greeter : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str prefix{};
+struct Greeter : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str prefix{};
 
     // L86: def __init__(self, prefix: str) -> None:
-    SNK_SMALL void init_(snakehead::str prefix);
+    SNK_SMALL void init_(str prefix);
 
     // L89: def greet(self, name: str, *, loud: bool = False) -> str:
-    SNK_SMALL snakehead::str greet(snakehead::str name, bool loud = false);
+    SNK_SMALL str greet(str name, bool loud = false);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L94: class Plain:
-struct Plain : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Plain : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L95: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L98: def add(self, x: int) -> int:
-    SNK_SMALL snakehead::Int add(snakehead::Int x);
+    SNK_SMALL Int add(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int COUNTER{};
-inline snakehead::str LABEL{};
+inline Int COUNTER{};
+inline str LABEL{};
 
 // L11: def bump(step: int = 1) -> int:
-SNK_SMALL snakehead::Int bump(snakehead::Int step = 1);
+SNK_SMALL Int bump(Int step = 1);
 
 // L17: def set_label(text: str) -> str:
-SNK_SMALL snakehead::str set_label(snakehead::str text);
+SNK_SMALL str set_label(str text);
 
 // L23: def sum_all(*xs: int, start: int = 0) -> int:
-snakehead::Int sum_all(snakehead::tuple_of<snakehead::Int> xs, snakehead::Int start = 0);
+Int sum_all(tuple_of<Int> xs, Int start = 0);
 
 // L30: def tag(name: str, *values: str, sep: str = ",", prefix: str = "#", end: str = "!") -> str:
-snakehead::str tag(snakehead::str name, snakehead::tuple_of<snakehead::str> values,
-        snakehead::str sep = ",", snakehead::str prefix = "#", snakehead::str end = "!");
+str tag(str name, tuple_of<str> values, str sep = ",", str prefix = "#", str end = "!");
 
 // L34: def divide(a: int, b: int, /, mode: str = "text") -> str:
-SNK_SMALL snakehead::str divide(snakehead::Int a, snakehead::Int b, snakehead::str mode = "text");
+SNK_SMALL str divide(Int a, Int b, str mode = "text");
 
 // L44: def step(by: int) -> int:
 struct step_closure_0 {
-    snakehead::Cell<snakehead::Int>* count;
-    snakehead::Int operator()(snakehead::Int by);
+    py::Cell<Int>* count;
+    Int operator()(Int by);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L41: def make_counter(start: int) -> Callable[[int], int]:
-snakehead::fn<snakehead::Int(snakehead::Int)> make_counter(snakehead::Int start);
+fn<Int(Int)> make_counter(Int start);
 
 // L53: lambda x:
 struct lambda_closure_1 {
-    snakehead::Int n;
-    snakehead::Int operator()(snakehead::Int x);
+    Int n;
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L52: def make_adder(n: int) -> Callable[[int], int]:
-snakehead::fn<snakehead::Int(snakehead::Int)> make_adder(snakehead::Int n);
+fn<Int(Int)> make_adder(Int n);
 
 // L57: lambda x:
 struct lambda_closure_2 {
-    snakehead::fn<snakehead::Int(snakehead::Int)> f;
-    snakehead::fn<snakehead::Int(snakehead::Int)> g;
-    snakehead::Int operator()(snakehead::Int x);
+    fn<Int(Int)> f;
+    fn<Int(Int)> g;
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L56: def compose(f: Callable[[int], int], g: Callable[[int], int]) -> Callable[[int], int]:
-snakehead::fn<snakehead::Int(snakehead::Int)> compose(
-        snakehead::fn<snakehead::Int(snakehead::Int)> f,
-        snakehead::fn<snakehead::Int(snakehead::Int)> g);
+fn<Int(Int)> compose(fn<Int(Int)> f, fn<Int(Int)> g);
 
 // L63: def inner(x: int) -> int:
 struct inner_closure_3 {
-    snakehead::Cell<snakehead::Int>* acc;
-    snakehead::Int n;
-    snakehead::Int operator()(snakehead::Int x);
+    py::Cell<Int>* acc;
+    Int n;
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L60: def outer(n: int) -> int:
-snakehead::Int outer(snakehead::Int n);
+Int outer(Int n);
 
 // L74: def go(k: int, acc: int = 1) -> int:
 struct go_closure_4 {
-    snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)>>* go;
-    snakehead::Int operator()(snakehead::Int k, snakehead::Int acc = 1);
+    py::Cell<fn<Int(Int, Int)>>* go;
+    Int operator()(Int k, Int acc = 1);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L73: def fact(n: int) -> int:
-snakehead::Int fact(snakehead::Int n);
+Int fact(Int n);
 
 // L81: def defaults(x: int, scale: int = 10, offset: int = -1) -> int:
-SNK_SMALL snakehead::Int defaults(snakehead::Int x, snakehead::Int scale = 10,
-        snakehead::Int offset = -1);
+SNK_SMALL Int defaults(Int x, Int scale = 10, Int offset = -1);
 
 // L102: def apply(f: Callable[[int], int], xs: list[int]) -> list[int]:
-snakehead::list<snakehead::Int> apply(snakehead::fn<snakehead::Int(snakehead::Int)> f,
-        snakehead::list<snakehead::Int> xs);
+list<Int> apply(fn<Int(Int)> f, list<Int> xs);
 
 // L106: def order(tag_name: str) -> int:
-SNK_SMALL snakehead::Int order(snakehead::str tag_name);
+SNK_SMALL Int order(str tag_name);
 
 // L127: lambda x:
 struct lambda_closure_5 {
-    snakehead::Int operator()(snakehead::Int x);
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L133: def deep(y: int) -> int:
 struct deep_closure_6 {
-    snakehead::Int x;
-    snakehead::Int operator()(snakehead::Int y);
+    Int x;
+    Int operator()(Int y);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L132: def nested(x: int) -> int:
 struct nested_closure_7 {
-    snakehead::Int operator()(snakehead::Int x);
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L138: lambda x:
 struct lambda_closure_8 {
-    snakehead::Int operator()(snakehead::Int x);
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L139: lambda a, b:
 struct lambda_closure_9 {
-    snakehead::Int operator()(snakehead::Int a, snakehead::Int b);
+    Int operator()(Int a, Int b);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L111: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, COUNTER);
-    snakehead::trace(snk_h_tracer, LABEL);
+    py::trace(tracer, COUNTER);
+    py::trace(tracer, LABEL);
 }
 
 // features_params_calls.py's top, which the initialisation runs.

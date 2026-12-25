@@ -15,82 +15,86 @@ export module escape_kept_by_runtime;
 
 import snakehead;
 
+namespace snk::escape_kept_by_runtime {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::frozenset, py::list, py::set, py::str;
+
+}  // namespace snk::escape_kept_by_runtime
+
 export namespace snk::escape_kept_by_runtime {
 
-inline constexpr const char* snk_file_ = "escape_kept_by_runtime.py";
-
 // L9: class K:
-struct K : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct K : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    snakehead::Int hash_();
+    Int hash_();
 
     bool eq_(K* o);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(K* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(K* a, K* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
 // L22: class R:
-struct R : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct R : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str);
+    str format_(str);
 
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L31: class T:
-struct T : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct T : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str);
+    str format_(str);
 
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<K*> KEPT = snakehead::list<K*>::of_object(nullptr);
-inline snakehead::list<R*> REPR = snakehead::list<R*>::of_object(nullptr);
-inline snakehead::list<T*> STR = snakehead::list<T*>::of_object(nullptr);
+inline list<K*> KEPT = list<K*>::of_object(nullptr);
+inline list<R*> REPR = list<R*>::of_object(nullptr);
+inline list<T*> STR = list<T*>::of_object(nullptr);
 
 // L40: def use(how: int, n: int, s: set[K], d: dict[K, int], fs: frozenset[K], xs: list[K]) -> str:
-snakehead::str use(snakehead::Int how, snakehead::Int n, snakehead::set<K*> s,
-        snakehead::dict<K*, snakehead::Int> d, snakehead::frozenset<K*> fs, snakehead::list<K*> xs);
+str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> xs);
 
 // L71: def burn(n: int) -> int:
-snakehead::Int burn(snakehead::Int n);
+Int burn(Int n);
 
 // L76: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, KEPT);
-    snakehead::trace(snk_h_tracer, REPR);
-    snakehead::trace(snk_h_tracer, STR);
+    py::trace(tracer, KEPT);
+    py::trace(tracer, REPR);
+    py::trace(tracer, STR);
 }
 
 // escape_kept_by_runtime.py's top, which the initialisation runs.

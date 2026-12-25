@@ -12,30 +12,35 @@ export module reflect_method_values;
 
 import snakehead;
 
+namespace snk::reflect_method_values {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::reflect_method_values
+
 export namespace snk::reflect_method_values {
 
-inline constexpr const char* snk_file_ = "reflect_method_values.py";
-
 // L4: class Counter:
-struct Counter : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Counter : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L5: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L8: def bump(self, k: int) -> int:
-    SNK_SMALL snakehead::Int bump(snakehead::Int k);
+    SNK_SMALL Int bump(Int k);
 
     // L12: def name(self) -> str:
-    SNK_SMALL snakehead::str name();
+    SNK_SMALL str name();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L16: def run(c: Counter, ops: list[str]) -> None:
-void run(Counter* c, snakehead::list<snakehead::str> ops);
+void run(Counter* c, list<str> ops);
 
 // L22: def main() -> None:
 void main();

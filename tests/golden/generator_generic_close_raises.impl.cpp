@@ -19,50 +19,50 @@ import snakehead;
 
 namespace snk::generator_generic_close_raises {
 
+using py::Int, py::str;
+
 // L21: def main() -> None:
 void main()
 {
     SNK_DEF("main", 21, void);
 
-    snakehead::Int n;
-    ::snk::generator_generic_close_raises::fragile<snakehead::Int>* fragile_1 =
-            snakehead::make<::snk::generator_generic_close_raises::fragile<snakehead::Int>>(3);
-            SNK_ROOTS(n, fragile_1, (snakehead::str) s,
-                    (::snk::generator_generic_close_raises::fragile<snakehead::str>*) fragile_2);
+    Int n;
+    generator_generic_close_raises::fragile<Int>* fragile_1 =
+            py::make<generator_generic_close_raises::fragile<Int>>(3);
+            SNK_ROOTS(n, fragile_1, (str) s,
+                    (generator_generic_close_raises::fragile<str>*) fragile_2);
     SNK_TRY {
         while (fragile_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(22);
-            snakehead::print(n);  SNK_KEEP(n); SNK_CHECK(23);
+            py::print(n);  SNK_KEEP(n); SNK_CHECK(23);
             break;
         }
                 SNK_KEEP(n); SNK_CHECK_GC(22);
     } SNK_FINALLY {
-        snakehead::close_generator(fragile_1);  SNK_KEEP(fragile_1); SNK_GC();
+        py::close_generator(fragile_1);  SNK_KEEP(fragile_1); SNK_GC();
     } SNK_END_GUARD  SNK_DROP(fragile_1); SNK_PASS();
-    snakehead::str s;  SNK_KEEP(s);
-    ::snk::generator_generic_close_raises::fragile<snakehead::str>* fragile_2 =
-            snakehead::make<::snk::generator_generic_close_raises::fragile<snakehead::str>>("a");
-            SNK_KEEP(fragile_2);
+    str s;  SNK_KEEP(s);
+    generator_generic_close_raises::fragile<str>* fragile_2 =
+            py::make<generator_generic_close_raises::fragile<str>>("a");  SNK_KEEP(fragile_2);
     SNK_TRY {
         while (fragile_2->snk_h_next(s)) {  SNK_KEEP(s); SNK_GC_POLL(25);
-            snakehead::print(s);  SNK_KEEP(s); SNK_CHECK(26);
+            py::print(s);  SNK_KEEP(s); SNK_CHECK(26);
             break;
         }
                 SNK_KEEP(s); SNK_CHECK_GC(25);
     } SNK_FINALLY {
-        snakehead::close_generator(fragile_2);  SNK_KEEP(fragile_2); SNK_GC();
+        py::close_generator(fragile_2);  SNK_KEEP(fragile_2); SNK_GC();
     } SNK_END_GUARD  SNK_DROP(fragile_2, s); SNK_PASS();
-    snakehead::print("went on");  SNK_GC();
+    py::print("went on");  SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Oops::trace_fields(snakehead::Tracer&) const {}
+void Oops::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Oops::gc_type{sizeof(Oops), &snakehead::trace_object<Oops>, nullptr, false,
-        0, &Oops::descriptor};
-const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::descriptor,
-        &Oops::gc_type, "__main__", snakehead::type_id("__main__", "Oops"), snakehead::Kind::Class,
-        0, snakehead::object_offset_of<Oops>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Oops::gc_type{sizeof(Oops), &py::trace_object<Oops>, nullptr, false, 0,
+        &Oops::descriptor};
+const py::Descriptor Oops::descriptor{"Oops", &Exception::descriptor, &Oops::gc_type, "__main__",
+        py::type_id("__main__", "Oops"), py::Kind::Class, 0, py::object_offset_of<Oops>, 2,
+        py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::generator_generic_close_raises

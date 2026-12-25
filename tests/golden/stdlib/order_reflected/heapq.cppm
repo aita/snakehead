@@ -37,50 +37,44 @@ import snakehead;
 
 namespace snk::heapq {
 
-template <class T> void _siftdown(snakehead::list<T> heap, snakehead::Int startpos,
-        snakehead::Int pos);
-template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos);
+namespace py = snakehead;
+using py::IndexError, py::Int, py::RuntimeError, py::fn, py::list, py::str;
+
+template <class T> void _siftdown(list<T> heap, Int startpos, Int pos);
+template <class T> void _siftup(list<T> heap, Int pos);
 
 }  // namespace snk::heapq
 
 export namespace snk::heapq {
 
-template <class T> void _siftdown_objects(snakehead::list<T> heap, snakehead::Int startpos,
-        snakehead::Int pos, snakehead::fn<bool(T, T)> less);
-template <class T> void _siftup_objects(snakehead::list<T> heap, snakehead::Int pos,
-        snakehead::fn<bool(T, T)> less);
-
-}  // namespace snk::heapq
-
-export namespace snk::heapq {
+template <class T> void _siftdown_objects(list<T> heap, Int startpos, Int pos, fn<bool(T, T)> less);
+template <class T> void _siftup_objects(list<T> heap, Int pos, fn<bool(T, T)> less);
 
 // L32: def heappush[T: Ordered](heap: list[T], item: T, /) -> None:
 // Push item onto heap, maintaining the heap invariant.
-template <class T> void heappush(snakehead::list<T> heap, T item)
+template <class T> void heappush(list<T> heap, T item)
 {
     SNK_LIB_FRAME(void);
 
     heap.append(item);
-    ::snk::heapq::_siftdown<T>(heap, 0, snakehead::small(snakehead::len(heap).value() - 1));
-            SNK_CHECK(35);
+    heapq::_siftdown<T>(heap, 0, py::small(py::len(heap).value() - 1));  SNK_CHECK(35);
 }
 
 // L38: def heappop[T: Ordered](heap: list[T], /) -> T:
 // Pop the smallest item off the heap, maintaining the heap invariant.
-template <class T> T heappop(snakehead::list<T> heap)
+template <class T> T heappop(list<T> heap)
 {
-    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(snakehead::ctx(), heap, (T) lastelt, (T) returnitem);
+    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, (T) lastelt, (T) returnitem);
 
-    if (snakehead::len(heap) == 0) {
+    if (py::len(heap) == 0) {
         // L41: raise IndexError("index out of range")  # CPython's _heapq message
-        SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(
-                snakehead::box(snakehead::str("index out of range"))), 41);
+        SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 41);
     }
     T lastelt = heap.pop();  SNK_KEEP(lastelt);
-    if (snakehead::len(heap) != 0) {
+    if (py::len(heap) != 0) {
         T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
         heap.set_unchecked(0, lastelt);
-        ::snk::heapq::_siftup<T>(heap, 0);  SNK_CHECK(46);
+        heapq::_siftup<T>(heap, 0);  SNK_CHECK(46);
         return returnitem;
     }
     return lastelt;
@@ -91,29 +85,28 @@ template <class T> T heappop(snakehead::list<T> heap)
 namespace snk::heapq {
 
 // L289: def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
-template <class T> void _siftdown(snakehead::list<T> heap, snakehead::Int startpos,
-        snakehead::Int pos)
+template <class T> void _siftdown(list<T> heap, Int startpos, Int pos)
 {
     SNK_LIB_FRAME(void);
 
     // L290: newitem = heap[pos]
-    T item_1 = snakehead::unfilled<T>();
+    T item_1 = py::unfilled<T>();
     SNK_REQUIRE(heap.item(pos, item_1), 290);
     T newitem = item_1;
     while (pos > startpos) {
-        std::int64_t parentpos = snakehead::rshift64(pos.value() - 1, 1);
+        std::int64_t parentpos = py::rshift64(pos.value() - 1, 1);
         // L293: parent = heap[parentpos]
-        T item_2 = snakehead::unfilled<T>();
+        T item_2 = py::unfilled<T>();
         SNK_REQUIRE(heap.item(parentpos, item_2), 293);
         T parent = item_2;
         // L294: if newitem < parent:
         //           heap[pos] = parent
         //           pos = parentpos
         //           continue
-        bool order_1 = snakehead::param_lt<T>(newitem, parent);  SNK_CHECK(294);
+        bool order_1 = py::param_lt<T>(newitem, parent);  SNK_CHECK(294);
         if (order_1) {
             SNK_REQUIRE(heap.put(pos, parent), 295);
-            pos = snakehead::small(parentpos);
+            pos = py::small(parentpos);
             continue;
         }
         break;
@@ -122,42 +115,41 @@ template <class T> void _siftdown(snakehead::list<T> heap, snakehead::Int startp
 }
 
 // L302: def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
-template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos)
+template <class T> void _siftup(list<T> heap, Int pos)
 {
     SNK_LIB_FRAME(void);
 
-    std::int64_t endpos = snakehead::len(heap).value();
-    snakehead::Int startpos = pos;
+    std::int64_t endpos = py::len(heap).value();
+    Int startpos = pos;
     // L305: newitem = heap[pos]
-    T item_1 = snakehead::unfilled<T>();
+    T item_1 = py::unfilled<T>();
     SNK_REQUIRE(heap.item(pos, item_1), 305);
     T newitem = item_1;
-    snakehead::Int childpos = snakehead::small(2 * pos.value() + 1);
-            SNK_ROOTS_IN(snakehead::ctx(), heap, pos, startpos, newitem, childpos,
-                    (snakehead::Int) rightpos);
-    while (childpos < snakehead::small(endpos)) {
-        snakehead::Int rightpos = childpos + 1;  SNK_KEEP(rightpos);
+    Int childpos = py::small(2 * pos.value() + 1);
+            SNK_ROOTS_IN(py::ctx(), heap, pos, startpos, newitem, childpos, (Int) rightpos);
+    while (childpos < py::small(endpos)) {
+        Int rightpos = childpos + 1;  SNK_KEEP(rightpos);
         // L309: if rightpos < endpos and not heap[childpos] < heap[rightpos]:
         //           childpos = rightpos
-        if (rightpos < snakehead::small(endpos)) {
-            T item_2 = snakehead::unfilled<T>();
+        if (rightpos < py::small(endpos)) {
+            T item_2 = py::unfilled<T>();
             SNK_REQUIRE(heap.item(childpos, item_2), 309);
-            T item_3 = snakehead::unfilled<T>();
+            T item_3 = py::unfilled<T>();
             SNK_REQUIRE(heap.item(rightpos, item_3), 309);
-            bool order_1 = snakehead::param_lt<T>(item_2, item_3);  SNK_CHECK(309);
+            bool order_1 = py::param_lt<T>(item_2, item_3);  SNK_CHECK(309);
             if (!order_1) {
                 childpos = rightpos;  SNK_KEEP(childpos);
             }
         }
         // L311: heap[pos] = heap[childpos]
-        T item_4 = snakehead::unfilled<T>();
+        T item_4 = py::unfilled<T>();
         SNK_REQUIRE(heap.item(childpos, item_4), 311);
         SNK_REQUIRE(heap.put(pos, item_4), 311);
         pos = childpos;  SNK_KEEP(pos);
-        childpos = snakehead::small(2 * pos.value() + 1);  SNK_KEEP(childpos);
+        childpos = py::small(2 * pos.value() + 1);  SNK_KEEP(childpos);
     }
     SNK_REQUIRE(heap.put(pos, newitem), 314);
-    ::snk::heapq::_siftdown<T>(heap, startpos, pos);  SNK_CHECK(315);
+    heapq::_siftdown<T>(heap, startpos, pos);  SNK_CHECK(315);
 }
 
 }  // namespace snk::heapq
@@ -165,31 +157,29 @@ template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos)
 export namespace snk::heapq {
 
 // L396: def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None:
-template <class T> void _heappush_objects(snakehead::list<T> heap, T item,
-        snakehead::fn<bool(T, T)> less)
+template <class T> void _heappush_objects(list<T> heap, T item, fn<bool(T, T)> less)
 {
     SNK_LIB_FRAME(void);
 
-    heap.append(item);  SNK_ROOTS_IN(snakehead::ctx(), heap, less);
-    ::snk::heapq::_siftdown_objects<T>(heap, 0, snakehead::small(snakehead::len(heap).value() - 1),
-            less);  SNK_CHECK(398);
+    heap.append(item);  SNK_ROOTS_IN(py::ctx(), heap, less);
+    heapq::_siftdown_objects<T>(heap, 0, py::small(py::len(heap).value() - 1), less);
+            SNK_CHECK(398);
 }
 
 // L401: def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T:
-template <class T> T _heappop_objects(snakehead::list<T> heap, snakehead::fn<bool(T, T)> less)
+template <class T> T _heappop_objects(list<T> heap, fn<bool(T, T)> less)
 {
-    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(snakehead::ctx(), heap, less, (T) lastelt, (T) returnitem);
+    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, less, (T) lastelt, (T) returnitem);
 
-    if (snakehead::len(heap) == 0) {
+    if (py::len(heap) == 0) {
         // L403: raise IndexError("index out of range")  # CPython's _heapq message
-        SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(
-                snakehead::box(snakehead::str("index out of range"))), 403);
+        SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 403);
     }
     T lastelt = heap.pop();  SNK_KEEP(lastelt);
-    if (snakehead::len(heap) != 0) {
+    if (py::len(heap) != 0) {
         T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
         heap.set_unchecked(0, lastelt);
-        ::snk::heapq::_siftup_objects<T>(heap, 0, less);  SNK_CHECK(408);
+        heapq::_siftup_objects<T>(heap, 0, less);  SNK_CHECK(408);
         return returnitem;
     }
     return lastelt;
@@ -197,30 +187,27 @@ template <class T> T _heappop_objects(snakehead::list<T> heap, snakehead::fn<boo
 
 // L443: def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T],
 //         bool]) -> None:
-template <class T> void _siftdown_objects(snakehead::list<T> heap, snakehead::Int startpos,
-        snakehead::Int pos, snakehead::fn<bool(T, T)> less)
+template <class T> void _siftdown_objects(list<T> heap, Int startpos, Int pos, fn<bool(T, T)> less)
 {
     SNK_LIB_FRAME(void);
 
-    std::int64_t size = snakehead::len(heap).value();
-            SNK_ROOTS_IN(snakehead::ctx(), heap, startpos, pos, less, (snakehead::Int) parentpos);
-    if (pos >= snakehead::small(size)) {
+    std::int64_t size = py::len(heap).value();
+            SNK_ROOTS_IN(py::ctx(), heap, startpos, pos, less, (Int) parentpos);
+    if (pos >= py::small(size)) {
         // L446: raise IndexError("index out of range")
-        SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(
-                snakehead::box(snakehead::str("index out of range"))), 446);
+        SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 446);
     }
     while (pos > startpos) {
-        snakehead::Int parentpos = snakehead::rshift(pos - 1, snakehead::Int(1));
-                SNK_KEEP(parentpos);
+        Int parentpos = py::rshift(pos - 1, Int(1));  SNK_KEEP(parentpos);
         // L449: before = less(heap[pos], heap[parentpos])
-        T item_1 = snakehead::unfilled<T>();
+        T item_1 = py::unfilled<T>();
         SNK_REQUIRE(heap.item(pos, item_1), 449);
         bool result_1 = less(item_1, heap[parentpos]);  SNK_CHECK(449);
         bool before = result_1;
-        if (snakehead::len(heap) != snakehead::small(size)) {
+        if (py::len(heap) != py::small(size)) {
             // L451: raise RuntimeError("list changed size during iteration")
-            SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(
-                    snakehead::box(snakehead::str("list changed size during iteration"))), 451);
+            SNK_RAISE(py::exception_with<RuntimeError>(
+                    py::box(str("list changed size during iteration"))), 451);
         }
         if (!before) {
             break;
@@ -233,48 +220,44 @@ template <class T> void _siftdown_objects(snakehead::list<T> heap, snakehead::In
 }
 
 // L460: def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
-template <class T> void _siftup_objects(snakehead::list<T> heap, snakehead::Int pos,
-        snakehead::fn<bool(T, T)> less)
+template <class T> void _siftup_objects(list<T> heap, Int pos, fn<bool(T, T)> less)
 {
     SNK_LIB_FRAME(void);
 
-    std::int64_t endpos = snakehead::len(heap).value();
-    snakehead::Int startpos = pos;
-            SNK_ROOTS_IN(snakehead::ctx(), heap, pos, less, startpos, (snakehead::Int) childpos,
-                    (T) item_1);
-    if (pos >= snakehead::small(endpos)) {
+    std::int64_t endpos = py::len(heap).value();
+    Int startpos = pos;
+            SNK_ROOTS_IN(py::ctx(), heap, pos, less, startpos, (Int) childpos, (T) item_1);
+    if (pos >= py::small(endpos)) {
         // L464: raise IndexError("index out of range")
-        SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(
-                snakehead::box(snakehead::str("index out of range"))), 464);
+        SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 464);
     }
-    while (pos < snakehead::small(snakehead::rshift64(endpos, 1))) {
-        snakehead::Int childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1));
-                SNK_KEEP(childpos);
-        if (childpos + 1 < snakehead::small(endpos)) {
+    while (pos < py::small(py::rshift64(endpos, 1))) {
+        Int childpos = py::own::add<1>(2 * pos, Int(1));  SNK_KEEP(childpos);
+        if (childpos + 1 < py::small(endpos)) {
             // L468: if not less(heap[childpos], heap[childpos + 1]):
             //           childpos += 1
-            T item_1 = snakehead::unfilled<T>();
+            T item_1 = py::unfilled<T>();
             SNK_REQUIRE(heap.item(childpos, item_1), 468);  SNK_KEEP(item_1);
             bool result_1 = less(item_1, heap[childpos.value() + 1]);
                     SNK_KEEP(item_1); SNK_DROP(item_1); SNK_CHECK(468);
             if (!result_1) {
                 childpos += 1;  SNK_KEEP(childpos);
             }
-            if (snakehead::len(heap) != snakehead::small(endpos)) {
+            if (py::len(heap) != py::small(endpos)) {
                 // L471: raise RuntimeError("list changed size during iteration")
-                SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(
-                        snakehead::box(snakehead::str("list changed size during iteration"))), 471);
+                SNK_RAISE(py::exception_with<RuntimeError>(
+                        py::box(str("list changed size during iteration"))), 471);
             }
         }
         // L472: child = heap[childpos]
-        T item_2 = snakehead::unfilled<T>();
+        T item_2 = py::unfilled<T>();
         SNK_REQUIRE(heap.item(childpos, item_2), 472);
         T child = item_2;
         heap.set(childpos, heap[pos]);
         heap.set(pos, child);
         pos = childpos;  SNK_KEEP(pos);
     }
-    ::snk::heapq::_siftdown_objects<T>(heap, startpos, pos, less);  SNK_CHECK(476);
+    heapq::_siftdown_objects<T>(heap, startpos, pos, less);  SNK_CHECK(476);
 }
 
 }  // namespace snk::heapq

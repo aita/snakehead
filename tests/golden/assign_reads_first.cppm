@@ -16,19 +16,16 @@ export module assign_reads_first;
 
 import snakehead;
 
-export namespace snk::assign_reads_first {
-
-inline constexpr const char* snk_file_ = "assign_reads_first.py";
-
-}  // namespace snk::assign_reads_first
-
 namespace snk::assign_reads_first {
+
+namespace py = snakehead;
+using py::Int, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -40,7 +37,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -56,22 +53,22 @@ inline bool p{};
 inline bool snk_h_set_p{};
 inline bool q{};
 inline bool snk_h_set_q{};
-inline snakehead::Int n{};
+inline Int n{};
 inline bool snk_h_set_n{};
 
 // L3: def bad(x: bool) -> bool:
 bool bad(bool x);
 
 // L9: def ops(p: bool, q: bool, n: int, s: str) -> None:
-void ops(bool p, bool q, snakehead::Int n, snakehead::str s);
+void ops(bool p, bool q, Int n, str s);
 
 // L68: def divided(p: bool, zero: int) -> None:
-void divided(bool p, snakehead::Int zero);
+void divided(bool p, Int zero);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, n);
+    py::trace(tracer, n);
 }
 
 // assign_reads_first.py's top, which the initialisation runs.

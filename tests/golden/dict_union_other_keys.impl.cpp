@@ -15,71 +15,51 @@ import snakehead;
 
 namespace snk::dict_union_other_keys {
 
+using py::Int, py::dict, py::list, py::str;
+
+constexpr const char* snk_file_ = "dict_union_other_keys.py";
+
 // L2: def main() -> None:
 void main()
 {
     SNK_DEF("main", 2, void);
 
-    snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> d =
-            snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>{
-            {std::pair<snakehead::Int, snakehead::str>{1, "a"}, 1},
-            {std::pair<snakehead::Int, snakehead::str>{2, "b"}, 2}};
-    snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> e =
-            snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>{
-            {std::pair<snakehead::Int, snakehead::str>{2, "b"}, 5},
-            {std::pair<snakehead::Int, snakehead::str>{3, "c"}, 3}};
-            SNK_ROOTS(d, e,
-                    (
-                    snakehead::dict<std::pair<snakehead::Int, snakehead::str>,
-                    snakehead::Int>) snk_u,
-                    (
-                    snakehead::dict<std::pair<snakehead::Int, snakehead::str>,
-                    snakehead::Int>) snk_u_1,
-                    (
-                    snakehead::dict<std::pair<snakehead::Int, snakehead::str>,
-                    snakehead::Int>) snk_u_2,
-                    (
-                    snakehead::dict<std::pair<snakehead::Int, snakehead::str>,
-                    snakehead::Int>) snk_u_3,
-                    (snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>) f,
-                    (
-                    snakehead::list<snakehead::dict<std::pair<snakehead::Int, snakehead::str>,
-                    snakehead::Int>>) xs,
-                    (
-                    snakehead::dict<std::pair<snakehead::Int, snakehead::str>,
-                    snakehead::Int>) old_1);
+    dict<std::pair<Int, str>, Int> d =
+            dict<std::pair<Int, str>, Int>{{std::pair<Int, str>{1, "a"}, 1},
+            {std::pair<Int, str>{2, "b"}, 2}};
+    dict<std::pair<Int, str>, Int> e =
+            dict<std::pair<Int, str>, Int>{{std::pair<Int, str>{2, "b"}, 5},
+            {std::pair<Int, str>{3, "c"}, 3}};
+            SNK_ROOTS(d, e, (dict<std::pair<Int, str>, Int>) snk_u,
+                    (dict<std::pair<Int, str>, Int>) snk_u_1,
+                    (dict<std::pair<Int, str>, Int>) snk_u_2,
+                    (dict<std::pair<Int, str>, Int>) snk_u_3, (dict<std::pair<Int, str>, Int>) f,
+                    (list<dict<std::pair<Int, str>, Int>>) xs,
+                    (dict<std::pair<Int, str>, Int>) old_1);
     // L5: print(d | e, {**d, (9, "z"): 0, **e}, {**d})
-    snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> snk_u =
-            snakehead::dict_merged(
-            snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>(), d.copy());
-            SNK_KEEP(snk_u); SNK_GC();
-    snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> snk_u_1 =
-            snakehead::dict_merged(snk_u,
-            snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>{
-            {std::pair<snakehead::Int, snakehead::str>{9, "z"}, 0}});
+    dict<std::pair<Int, str>, Int> snk_u =
+            py::dict_merged(dict<std::pair<Int, str>, Int>(), d.copy());  SNK_KEEP(snk_u); SNK_GC();
+    dict<std::pair<Int, str>, Int> snk_u_1 =
+            py::dict_merged(snk_u,
+            dict<std::pair<Int, str>, Int>{{std::pair<Int, str>{9, "z"}, 0}});
             SNK_KEEP(snk_u_1, snk_u); SNK_DROP(snk_u); SNK_GC();
-    snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> snk_u_2 =
-            snakehead::dict_merged(snk_u_1, e.copy());
+    dict<std::pair<Int, str>, Int> snk_u_2 = py::dict_merged(snk_u_1, e.copy());
             SNK_KEEP(snk_u_2, snk_u_1); SNK_DROP(snk_u_1); SNK_GC();
-    snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> snk_u_3 =
-            snakehead::dict_merged(
-            snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>(), d.copy());
+    dict<std::pair<Int, str>, Int> snk_u_3 =
+            py::dict_merged(dict<std::pair<Int, str>, Int>(), d.copy());
             SNK_KEEP(snk_u_3); SNK_GC();
-    snakehead::print(d | e, snk_u_2, snk_u_3);
+    py::print(d | e, snk_u_2, snk_u_3);
             SNK_KEEP(snk_u_2, snk_u_3); SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(5);
-    snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> f = d;  SNK_KEEP(f);
+    dict<std::pair<Int, str>, Int> f = d;  SNK_KEEP(f);
     f |= e;  SNK_KEEP(f); SNK_GC();
-    snakehead::print(d, f, e);  SNK_KEEP(d, e, f); SNK_DROP(e, f); SNK_CHECK_GC(8);
-    snakehead::list<snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>> xs{
-            d};  SNK_KEEP(xs);
+    py::print(d, f, e);  SNK_KEEP(d, e, f); SNK_DROP(e, f); SNK_CHECK_GC(8);
+    list<dict<std::pair<Int, str>, Int>> xs{d};  SNK_KEEP(xs);
     // L10: xs[0] |= {(7, "q"): 7}
-    snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> old_1 =
-            xs.unchecked(0);  SNK_KEEP(old_1);
-    old_1 |= snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>{
-            {std::pair<snakehead::Int, snakehead::str>{7, "q"}, 7}};  SNK_KEEP(old_1); SNK_GC();
+    dict<std::pair<Int, str>, Int> old_1 = xs.unchecked(0);  SNK_KEEP(old_1);
+    old_1 |= dict<std::pair<Int, str>, Int>{{std::pair<Int, str>{7, "q"}, 7}};
+            SNK_KEEP(old_1); SNK_GC();
     xs.set_unchecked(0, old_1);  SNK_DROP(old_1);
-    snakehead::print(d, snakehead::len(xs.unchecked(0)));
-            SNK_KEEP(d); SNK_DROP(d, xs); SNK_CHECK_GC(11);
+    py::print(d, py::len(xs.unchecked(0)));  SNK_KEEP(d); SNK_DROP(d, xs); SNK_CHECK_GC(11);
 }
 
 // dict_union_other_keys.py's top, which the initialisation runs.
@@ -87,21 +67,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::dict_union_other_keys::main();  SNK_CHECK_GC(14);
+    dict_union_other_keys::main();  SNK_CHECK_GC(14);
 }
 
 // The module's initialisation (dict_union_other_keys.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -110,7 +90,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dict_union_other_keys::snk_h_init();  SNK_CHECK(14);
+    dict_union_other_keys::snk_h_init();  SNK_CHECK(14);
 }
 
 }  // namespace snk::dict_union_other_keys

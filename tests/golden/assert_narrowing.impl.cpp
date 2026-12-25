@@ -17,24 +17,29 @@ import snakehead;
 
 namespace snk::assert_narrowing {
 
-// L4: def f(x: int | None) -> int:
-SNK_SMALL snakehead::Int f(std::variant<snakehead::Int, std::monostate> x)
-{
-    SNK_DEF("f", 4, snakehead::Int);
+using py::none;
+using py::operator*;
 
-    if (!(x.index() != 1)) {
-        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(5);
+constexpr const char* snk_file_ = "assert_narrowing.py";
+
+// L4: def f(x: int | None) -> int:
+SNK_SMALL Int f(Optional<Int> x)
+{
+    SNK_DEF("f", 4, Int);
+
+    if (x == none) {
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(5);
     }
-    return *std::get_if<0>(&x) + 1;
+    return *x + 1;
 }
 
 // L9: def g(v: int | str) -> str:
-SNK_SMALL snakehead::str g(std::variant<snakehead::Int, snakehead::str> v)
+SNK_SMALL str g(std::variant<Int, str> v)
 {
-    SNK_DEF("g", 9, snakehead::str);  SNK_ROOTS(v);
+    SNK_DEF("g", 9, str);  SNK_ROOTS(v);
 
     if (!(v.index() == 1)) {
-        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(10);
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(10);
     }
     return (*std::get_if<1>(&v)).upper();
 }
@@ -45,27 +50,25 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L14: print(f(1), g("hi"))
-    snakehead::Int f_1 = ::snk::assert_narrowing::f(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
-            SNK_CHECK(14);  SNK_ROOTS(f_1, (snakehead::str) g_1);
-    snakehead::str g_1 = ::snk::assert_narrowing::g(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "hi"});
+    Int f_1 = assert_narrowing::f(Optional<Int>{py::some, 1});  SNK_CHECK(14);
+            SNK_ROOTS(f_1, (str) g_1);
+    str g_1 = assert_narrowing::g(std::variant<Int, str>{std::in_place_index<1>, "hi"});
             SNK_KEEP(g_1); SNK_CHECK_GC(14);
-    snakehead::print(f_1, g_1);  SNK_KEEP(f_1, g_1); SNK_DROP(g_1); SNK_CHECK_GC(14);
+    py::print(f_1, g_1);  SNK_KEEP(f_1, g_1); SNK_DROP(g_1); SNK_CHECK_GC(14);
 }
 
 // The module's initialisation (assert_narrowing.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -74,7 +77,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::assert_narrowing::snk_h_init();  SNK_CHECK(14);
+    assert_narrowing::snk_h_init();  SNK_CHECK(14);
 }
 
 }  // namespace snk::assert_narrowing

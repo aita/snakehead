@@ -1,99 +1,99 @@
 snakehead-sourcemap 1
 file dynamic_genexp_stop.cppm dynamic_genexp_stop.py
-30 20 tried(lambda: sum(stop(x) for x in xs)),
-37 21 tried(lambda: list(stop(x) for x in xs)),
-44 22 tried(lambda: set(stop(x) for x in xs)),
-51 23 tried(lambda: tuple(stop(x) for x in xs)),
-58 26 tried(lambda: sorted(stop(x) for x in xs)),
-65 27 tried(lambda: min(stop(x) for x in xs)),
-72 28 tried(lambda: any(stop(x) for x in xs)),
-79 29 tried(lambda: all(stop(x) for x in xs)),
-86 32 tried(lambda: max(stop(x) for x in xs)),
-93 33 tried(lambda: [stop(x) for x in xs]),
-100 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
+35 20 tried(lambda: sum(stop(x) for x in xs)),
+42 21 tried(lambda: list(stop(x) for x in xs)),
+49 22 tried(lambda: set(stop(x) for x in xs)),
+56 23 tried(lambda: tuple(stop(x) for x in xs)),
+63 26 tried(lambda: sorted(stop(x) for x in xs)),
+70 27 tried(lambda: min(stop(x) for x in xs)),
+77 28 tried(lambda: any(stop(x) for x in xs)),
+84 29 tried(lambda: all(stop(x) for x in xs)),
+91 32 tried(lambda: max(stop(x) for x in xs)),
+98 33 tried(lambda: [stop(x) for x in xs]),
+105 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
 file dynamic_genexp_stop.impl.cpp dynamic_genexp_stop.py
-20 5 def stop(x):
-24 6 if x == 7:
-25 7 return x
-28 8 raise StopIteration
-f 21 29 5 stop
-32 11 def tried(f):
-37 12 try:
-39 13 return f()
-l 38 41
-42 15 return type(e).__name__
-l 42 44
-45 12 try:
-f 33 46 11 tried
-48 20 tried(lambda: sum(stop(x) for x in xs)),
-l 58 68
-l 69 74
-f 49 79 20 <lambda>
-81 21 tried(lambda: list(stop(x) for x in xs)),
-l 91 101
-l 102 107
-f 82 112 21 <lambda>
-114 22 tried(lambda: set(stop(x) for x in xs)),
-l 124 134
-l 135 140
-f 115 145 22 <lambda>
-147 23 tried(lambda: tuple(stop(x) for x in xs)),
-l 157 167
-l 168 173
-f 148 178 23 <lambda>
-180 26 tried(lambda: sorted(stop(x) for x in xs)),
-l 190 200
-l 201 206
-f 181 211 26 <lambda>
-213 27 tried(lambda: min(stop(x) for x in xs)),
-l 223 233
-l 234 239
-f 214 244 27 <lambda>
-246 28 tried(lambda: any(stop(x) for x in xs)),
-l 253 265
-l 266 271
-f 247 273 28 <lambda>
-275 29 tried(lambda: all(stop(x) for x in xs)),
-l 282 294
-l 295 300
-f 276 302 29 <lambda>
-304 32 tried(lambda: max(stop(x) for x in xs)),
-l 314 324
-l 325 330
-f 305 335 32 <lambda>
-337 33 tried(lambda: [stop(x) for x in xs]),
-f 338 354 33 <lambda>
-356 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
-l 365 376
-l 377 382
-f 357 384 34 <lambda>
-387 18 xs = [1, 2]
-407 20 tried(lambda: sum(stop(x) for x in xs)),
-409 21 tried(lambda: list(stop(x) for x in xs)),
-411 22 tried(lambda: set(stop(x) for x in xs)),
-413 23 tried(lambda: tuple(stop(x) for x in xs)),
-415 19 print(
-416 20 tried(lambda: sum(stop(x) for x in xs)),
-417 21 tried(lambda: list(stop(x) for x in xs)),
-418 22 tried(lambda: set(stop(x) for x in xs)),
-419 23 tried(lambda: tuple(stop(x) for x in xs)),
-426 26 tried(lambda: sorted(stop(x) for x in xs)),
-428 27 tried(lambda: min(stop(x) for x in xs)),
-430 28 tried(lambda: any(stop(x) for x in xs)),
-432 29 tried(lambda: all(stop(x) for x in xs)),
-434 25 print(
-435 26 tried(lambda: sorted(stop(x) for x in xs)),
-436 27 tried(lambda: min(stop(x) for x in xs)),
-437 28 tried(lambda: any(stop(x) for x in xs)),
-438 29 tried(lambda: all(stop(x) for x in xs)),
-445 32 tried(lambda: max(stop(x) for x in xs)),
-447 33 tried(lambda: [stop(x) for x in xs]),
-449 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
-451 35 sum(x for x in xs),
-465 31 print(
-466 32 tried(lambda: max(stop(x) for x in xs)),
-467 33 tried(lambda: [stop(x) for x in xs]),
-468 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
-469 35 sum(x for x in xs),
-f 388 471 1 <module>
-475 18 xs = [1, 2]
+24 5 def stop(x):
+28 6 if x == 7:
+29 7 return x
+32 8 raise StopIteration
+f 25 33 5 stop
+36 11 def tried(f):
+41 12 try:
+43 13 return f()
+l 42 45
+46 15 return type(e).__name__
+l 46 47
+48 12 try:
+f 37 49 11 tried
+51 20 tried(lambda: sum(stop(x) for x in xs)),
+l 59 67
+l 68 72
+f 52 76 20 <lambda>
+78 21 tried(lambda: list(stop(x) for x in xs)),
+l 86 94
+l 95 99
+f 79 103 21 <lambda>
+105 22 tried(lambda: set(stop(x) for x in xs)),
+l 113 121
+l 122 126
+f 106 130 22 <lambda>
+132 23 tried(lambda: tuple(stop(x) for x in xs)),
+l 140 148
+l 149 153
+f 133 157 23 <lambda>
+159 26 tried(lambda: sorted(stop(x) for x in xs)),
+l 167 175
+l 176 180
+f 160 184 26 <lambda>
+186 27 tried(lambda: min(stop(x) for x in xs)),
+l 194 202
+l 203 207
+f 187 211 27 <lambda>
+213 28 tried(lambda: any(stop(x) for x in xs)),
+l 220 231
+l 232 236
+f 214 238 28 <lambda>
+240 29 tried(lambda: all(stop(x) for x in xs)),
+l 247 258
+l 259 263
+f 241 265 29 <lambda>
+267 32 tried(lambda: max(stop(x) for x in xs)),
+l 275 283
+l 284 288
+f 268 292 32 <lambda>
+294 33 tried(lambda: [stop(x) for x in xs]),
+f 295 309 33 <lambda>
+311 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
+l 318 327
+l 328 332
+f 312 334 34 <lambda>
+337 18 xs = [1, 2]
+352 20 tried(lambda: sum(stop(x) for x in xs)),
+354 21 tried(lambda: list(stop(x) for x in xs)),
+355 22 tried(lambda: set(stop(x) for x in xs)),
+356 23 tried(lambda: tuple(stop(x) for x in xs)),
+357 19 print(
+358 20 tried(lambda: sum(stop(x) for x in xs)),
+359 21 tried(lambda: list(stop(x) for x in xs)),
+360 22 tried(lambda: set(stop(x) for x in xs)),
+361 23 tried(lambda: tuple(stop(x) for x in xs)),
+368 26 tried(lambda: sorted(stop(x) for x in xs)),
+369 27 tried(lambda: min(stop(x) for x in xs)),
+370 28 tried(lambda: any(stop(x) for x in xs)),
+371 29 tried(lambda: all(stop(x) for x in xs)),
+372 25 print(
+373 26 tried(lambda: sorted(stop(x) for x in xs)),
+374 27 tried(lambda: min(stop(x) for x in xs)),
+375 28 tried(lambda: any(stop(x) for x in xs)),
+376 29 tried(lambda: all(stop(x) for x in xs)),
+383 32 tried(lambda: max(stop(x) for x in xs)),
+384 33 tried(lambda: [stop(x) for x in xs]),
+386 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
+388 35 sum(x for x in xs),
+399 31 print(
+400 32 tried(lambda: max(stop(x) for x in xs)),
+401 33 tried(lambda: [stop(x) for x in xs]),
+402 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
+403 35 sum(x for x in xs),
+f 338 404 1 <module>
+408 18 xs = [1, 2]

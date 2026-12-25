@@ -20,130 +20,122 @@ import snakehead;
 
 namespace snk::nested_classes {
 
+using py::BaseException, py::ValueError, py::none;
+
 // (the __init__ @dataclass generates)
-void snk_u_TreeZpNode::init_(snakehead::Int value, snk_u_TreeZpNode* left, snk_u_TreeZpNode* right)
+void snk_u_TreeZpNode::init_(Int value, snk_u_TreeZpNode* left, snk_u_TreeZpNode* right)
 {
-    this->value = snakehead::stored<snakehead::Int>(this, value);
+    this->value = py::stored<Int>(this, value);
     this->left = left;
     this->right = right;
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str snk_u_TreeZpNode::repr_() const
+str snk_u_TreeZpNode::repr_() const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
-        return snakehead::str();
-    snakehead::repr_guard repr_running_{this};
+        return str();
+    py::repr_guard repr_running_{this};
     if (repr_running_.running()) {
-        return snakehead::str("...");
+        return str("...");
     }
-    const auto snk_h_text_left = left ? left->repr_() : snakehead::str("None");
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = right ? right->repr_() : snakehead::str("None");
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("Tree.Node(value=", value, ", left=", snk_h_text_left, ", right=",
-            snk_h_text_right, ")");
+    const auto text_left = left ? left->repr_() : str("None");
+    if (py::raised())
+        return str();
+    const auto text_right = right ? right->repr_() : str("None");
+    if (py::raised())
+        return str();
+    return py::format("Tree.Node(value=", value, ", left=", text_left, ", right=", text_right, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str snk_u_TreeZpNode::str_()
+str snk_u_TreeZpNode::str_()
 {
     return repr_();
 }
 
 // (the __eq__ @dataclass generates)
-bool snk_u_TreeZpNode::eq_(const snk_u_TreeZpNode* snk_h_other) const
+bool snk_u_TreeZpNode::eq_(const snk_u_TreeZpNode* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || value == snk_h_other->value &&
-            snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || value == other->value && py::py_eq(left, other->left) &&
+            py::py_eq(right, other->right);
 }
 
 // L20: def total(self) -> int:
-snakehead::Int snk_u_TreeZpNode::total()
+Int snk_u_TreeZpNode::total()
 {
-    SNK_DEF_RECURSIVE("total", 20, snakehead::Int);
+    SNK_DEF_RECURSIVE("total", 20, Int);
 
-    snakehead::Int t = value;
-            SNK_ROOTS(this, t, (snakehead::Int) total_1, (snakehead::Int) total_2);
-    if (left != nullptr) {
+    Int t = this->value;  SNK_ROOTS(this, t, (Int) total_1, (Int) total_2);
+    if (this->left != none) {
         // L23: t += self.left.total()
-        SNK_REQUIRE(snakehead::not_none_attr_ok(left, "total"), 23);
-        snakehead::Int total_1 = snakehead::not_none(left)->total();
-                SNK_KEEP(total_1); SNK_CHECK_GC(23);
+        SNK_REQUIRE(py::not_none_attr_ok(this->left, "total"), 23);
+        Int total_1 = py::not_none(this->left)->total();  SNK_KEEP(total_1); SNK_CHECK_GC(23);
         t += total_1;  SNK_KEEP(t);
     }
-    if (right != nullptr) {
+    if (this->right != none) {
         // L25: t += self.right.total()
-        SNK_REQUIRE(snakehead::not_none_attr_ok(right, "total"), 25);
-        snakehead::Int total_2 = snakehead::not_none(right)->total();
-                SNK_KEEP(total_2); SNK_CHECK_GC(25);
+        SNK_REQUIRE(py::not_none_attr_ok(this->right, "total"), 25);
+        Int total_2 = py::not_none(this->right)->total();  SNK_KEEP(total_2); SNK_CHECK_GC(25);
         t += total_2;  SNK_KEEP(t);
     }
     return t;
 }
 
 // L29: def __init__(self, at: int) -> None:
-SNK_SMALL void snk_u_TreeZpError::init_(snakehead::Int at)
+SNK_SMALL void snk_u_TreeZpError::init_(Int at)
 {
-    SNK_DEF("__init__", 29, void);  SNK_ROOTS(this, at, (snakehead::str) value_1);
+    SNK_DEF("__init__", 29, void);  SNK_ROOTS(this, at, (str) value_1);
 
     // L30: super().__init__(f"at {at}")
-    snakehead::str value_1 = snakehead::format("at ", at);  SNK_KEEP(value_1, at); SNK_CHECK_GC(30);
-    snakehead::set_exception_args(this, snakehead::box(value_1));
-            SNK_KEEP(value_1); SNK_DROP(value_1); SNK_GC();
-    this->at = snakehead::stored<snakehead::Int>(this, at);
+    str value_1 = py::format("at ", at);  SNK_KEEP(value_1, at); SNK_CHECK_GC(30);
+    py::set_exception_args(this, py::box(value_1));  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_GC();
+    this->at = py::stored<Int>(this, at);
 }
 
 // L71: class Unit:
-SNK_SMALL snakehead::str snk_u_ShapeZpPointZpUnit::snk_h_get0_NAME()
+SNK_SMALL str snk_u_ShapeZpPointZpUnit::snk_h_get0_NAME()
 {
     return "mm";
 }
 
 // L74: def __init__(self, x: int) -> None:
-SNK_SMALL void snk_u_ShapeZpPoint::init_(snakehead::Int x)
+SNK_SMALL void snk_u_ShapeZpPoint::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
-    unit = snakehead::make<snk_u_ShapeZpPointZpUnit>();
+    this->x = py::stored<Int>(this, x);
+    this->unit = py::make<snk_u_ShapeZpPointZpUnit>();
 }
 
 // L78: def label(self) -> str:
-SNK_SMALL snakehead::str snk_u_ShapeZpPoint::label()
+SNK_SMALL str snk_u_ShapeZpPoint::label()
 {
-    SNK_DEF("label", 78, snakehead::str);  SNK_ROOTS(this, (snakehead::str) value_1);
+    SNK_DEF("label", 78, str);  SNK_ROOTS(this, (str) value_1);
 
     // L79: return f"at {self.x}"
-    snakehead::str value_1 = snakehead::format("at ", x);  SNK_KEEP(value_1); SNK_CHECK_GC(79);
+    str value_1 = py::format("at ", this->x);  SNK_KEEP(value_1); SNK_CHECK_GC(79);
     return value_1;
 }
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-snk_u_ShapeZpRow::snk_u_ShapeZpRow(snakehead::KeyOrder<1> snk_h_keys, snakehead::Int x)
-    : x(x),
-      keys_(snk_h_keys)
-{
-}
+snk_u_ShapeZpRow::snk_u_ShapeZpRow(py::KeyOrder<1> keys, Int x) : x(x), keys_(keys) {}
 
 // (a dict's repr, in the order of its keys)
-snakehead::str snk_u_ShapeZpRow::repr_() const
+str snk_u_ShapeZpRow::repr_() const
 {
-    snakehead::str snk_h_text = snakehead::str("{");
-    for (int snk_h_i = 0; snk_h_i < keys_.count; snk_h_i++) {
-        const char* snk_h_sep = snk_h_i > 0 ? ", " : "";
-        switch (keys_.order[snk_h_i]) {
+    str text = str("{");
+    for (int i = 0; i < keys_.count; i++) {
+        const char* sep = i > 0 ? ", " : "";
+        switch (keys_.order[i]) {
         case 0:
-            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'x': ", x);
+            text = py::format(text, sep, "'x': ", x);
             break;
         }
     }
-    return snakehead::format(snk_h_text, "}");
+    return py::format(text, "}");
 }
 
 // L94: def __init__(self, kind: Kind = Kind.ROUND, at: Point | None = None) -> None:
@@ -152,14 +144,14 @@ SNK_SMALL void Shape::init_(snk_u_ShapeZpKind kind, snk_u_ShapeZpPoint* at)
     SNK_DEF("__init__", 94, void);
 
     this->kind = kind;  SNK_ROOTS(this, at);
-    this->at = at != nullptr ? at : snakehead::init_rooted(snakehead::make<snk_u_ShapeZpPoint>(),
-            0);  SNK_DROP(at); SNK_GC();
+    this->at = at != none ? at : py::init_rooted(py::make<snk_u_ShapeZpPoint>(), 0);
+            SNK_DROP(at); SNK_GC();
 }
 
 // L98: def is_round(self) -> bool:
 SNK_SMALL bool Shape::is_round()
 {
-    return kind == snk_u_ShapeZpKind::ROUND;
+    return this->kind == snk_u_ShapeZpKind::ROUND;
 }
 
 // L102: def origin() -> Point:
@@ -167,13 +159,13 @@ SNK_SMALL snk_u_ShapeZpPoint* Shape::origin()
 {
     SNK_DEF("origin", 102, snk_u_ShapeZpPoint*);
 
-    return snakehead::init_rooted(snakehead::make<snk_u_ShapeZpPoint>(), 0);
+    return py::init_rooted(py::make<snk_u_ShapeZpPoint>(), 0);
 }
 
 // L108: def far(self) -> bool:
 SNK_SMALL bool snk_u_CircleZpCenter::far_()
 {
-    return x > 3;
+    return this->x > 3;
 }
 
 // L111: def __init__(self) -> None:
@@ -181,50 +173,48 @@ SNK_SMALL void Circle::init_()
 {
     SNK_DEF("__init__", 111, void);
 
-    Shape::init_(snk_u_ShapeZpKind::ROUND,
-            snakehead::init_rooted(snakehead::make<snk_u_CircleZpCenter>(), 9));  SNK_CHECK_GC(112);
+    Shape::init_(snk_u_ShapeZpKind::ROUND, py::init_rooted(py::make<snk_u_CircleZpCenter>(), 9));
+            SNK_CHECK_GC(112);
 }
 
 // (the __init__ @dataclass generates)
-void snk_u_ConfZpDb::init_(snakehead::str host, snakehead::Int port)
+void snk_u_ConfZpDb::init_(str host, Int port)
 {
-    this->host = snakehead::stored<snakehead::str>(this, host);
-    this->port = snakehead::stored<snakehead::Int>(this, port);
+    this->host = py::stored<str>(this, host);
+    this->port = py::stored<Int>(this, port);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str snk_u_ConfZpDb::repr_() const
+str snk_u_ConfZpDb::repr_() const
 {
-    return snakehead::format("Conf.Db(host=", snakehead::repr(host), ", port=", port, ")");
+    return py::format("Conf.Db(host=", py::repr(host), ", port=", port, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool snk_u_ConfZpDb::eq_(const snk_u_ConfZpDb* snk_h_other) const
+bool snk_u_ConfZpDb::eq_(const snk_u_ConfZpDb* other) const
 {
-    return this == snk_h_other || host == snk_h_other->host && port == snk_h_other->port;
+    return this == other || host == other->host && port == other->port;
 }
 
 // (the __init__ @dataclass generates)
-void Conf::init_(snakehead::str name, snk_u_ConfZpDb* db,
-        snakehead::dict<snakehead::str, snk_u_ConfZpDb*> more)
+void Conf::init_(str name, snk_u_ConfZpDb* db, dict<str, snk_u_ConfZpDb*> more)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
     this->db = db;
-    this->more = snakehead::stored<snakehead::dict<snakehead::str, snk_u_ConfZpDb*>>(this, more);
+    this->more = py::stored<dict<str, snk_u_ConfZpDb*>>(this, more);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Conf::repr_() const
+str Conf::repr_() const
 {
-    const auto snk_h_text_db = db->repr_();
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("Conf(name=", snakehead::repr(name), ", db=", snk_h_text_db, ", more=",
-            more, ")");
+    const auto text_db = db->repr_();
+    if (py::raised())
+        return str();
+    return py::format("Conf(name=", py::repr(name), ", db=", text_db, ", more=", more, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Conf::str_()
+str Conf::str_()
 {
     return repr_();
 }
@@ -232,18 +222,18 @@ snakehead::str Conf::str_()
 Tree_values::Tree_values(Tree* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Tree_values::snk_h_step(snakehead::Int& out)
+bool Tree_values::snk_h_step(Int& out)
 {
     SNK_PART_OF("Tree_values", 43);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         n = self->root;
-        while (n != nullptr) {  SNK_GC(); SNK_LEAVE_POLL();
+        while (n != none) {  SNK_GC(); SNK_LEAVE_POLL();
             // L46: yield n.value
             out = n->value;  SNK_KEEP(out);
             state = 1;
@@ -257,26 +247,26 @@ bool Tree_values::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Tree_values::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool Tree_values::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Tree_values::next(snakehead::Int& out)
+bool Tree_values::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -285,324 +275,268 @@ void Tree::init_()
 {
     SNK_DEF("__init__", 33, void);
 
-    root = nullptr;
-    make = snakehead::stored<snakehead::fn<snk_u_TreeZpNode*(snakehead::Int)>>(this,
-            lambda_closure_0{this});
+    this->root = nullptr;
+    this->make = py::stored<fn<snk_u_TreeZpNode*(Int)>>(this, lambda_closure_0{this});
 }
 
 // L37: def add(self, v: int) -> Node:
-snk_u_TreeZpNode* Tree::add(snakehead::Int v)
+snk_u_TreeZpNode* Tree::add(Int v)
 {
     SNK_DEF("add", 37, snk_u_TreeZpNode*);  SNK_ROOTS(this, v, (snk_u_TreeZpError*) tree_error_1);
 
     if (v < 0) {
         // L39: raise self.Error(v)
-        snk_u_TreeZpError* tree_error_1 =
-                snakehead::init_rooted(snakehead::make<snk_u_TreeZpError>(), v);
+        snk_u_TreeZpError* tree_error_1 = py::init_rooted(py::make<snk_u_TreeZpError>(), v);
                 SNK_KEEP(tree_error_1); SNK_CHECK_GC(39);
         SNK_RAISE(tree_error_1, 39);
     }
-    root = make(v);  SNK_KEEP(v); SNK_DROP(v); SNK_GC();
+    this->root = this->make(v);  SNK_KEEP(v); SNK_DROP(v); SNK_GC();
     // L41: return self.root
-    SNK_REQUIRE(snakehead::not_none_ok(root, "field 'root' of 'Tree'", "Tree.Node"), 41);  SNK_GC();
-    return snakehead::not_none(root);
+    SNK_REQUIRE(py::not_none_ok(this->root, "field 'root' of 'Tree'", "Tree.Node"), 41);  SNK_GC();
+    return py::not_none(this->root);
 }
 
 // L43: def values(self) -> Iterator[int]:
-snakehead::Iterator<snakehead::Int>* Tree::values()
+Iterator<Int>* Tree::values()
 {
-    SNK_DEF("values", 43, snakehead::Iterator<snakehead::Int>*);
+    SNK_DEF("values", 43, Iterator<Int>*);
 
-    return snakehead::make<::snk::nested_classes::Tree_values>(this);
+    return py::make<nested_classes::Tree_values>(this);
 }
 
 // L50: def single(cls, v: int) -> Node:
-snk_u_TreeZpNode* Tree::single(snakehead::Int v)
+snk_u_TreeZpNode* Tree::single(Int v)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), v);
+    SNK_ROOTS_IN(py::ctx(), v);
 
-    return snakehead::init_rooted(snakehead::make<snk_u_TreeZpNode>(), v, nullptr, nullptr);
+    return py::init_rooted(py::make<snk_u_TreeZpNode>(), v, nullptr, nullptr);
 }
 
 // L35: lambda v:
-snk_u_TreeZpNode* lambda_closure_0::operator()(snakehead::Int v)
+snk_u_TreeZpNode* lambda_closure_0::operator()(Int v)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), v);
+    SNK_ROOTS_IN(py::ctx(), v);
 
-    return snakehead::init_rooted(snakehead::make<snk_u_TreeZpNode>(), v, self_->root, nullptr);
+    return py::init_rooted(py::make<snk_u_TreeZpNode>(), v, self_->root, nullptr);
 }
 
 // L131: def main() -> None:
 void main()
 {
     SNK_DEF("main", 131, void);
-    SNK_ROOTS((snakehead::stack<snk_u_TreeZpNode>) tree_node_obj,
-            (snakehead::stack<snk_u_TreeZpNode>) tree_node_obj_1,
-            (snakehead::stack<Circle>) circle_obj,
-            (snakehead::stack<snk_u_ShapeZpPoint>) shape_point_obj,
-            (snakehead::stack<snk_u_ShapeZpRow>) shape_row_obj,
-            (snakehead::stack<snk_u_ShapeZpBox<snakehead::Int>>) shape_box_obj,
-            (snakehead::stack<Conf>) conf_obj, (snakehead::stack<snk_u_ConfZpDb>) conf_db_obj,
-            (Tree*) t, (snakehead::Int) snk_h_print_arg0_136_4,
-            (snk_u_TreeZpNode*) snk_h_print_arg1_136_4,
-            (snakehead::list<snakehead::Int>) snk_h_comp_136_39, (snakehead::Int) snk_h_elt_136_39,
-            (::snk::nested_classes::Tree_values*) Tree_values_1,
-            (snakehead::Int) snk_h_print_arg2_140_8, (snakehead::str) snk_h_print_arg3_140_8,
-            (snakehead::str) snk_h_print_arg4_140_8, (snakehead::str) snk_h_print_arg5_140_8,
-            (snakehead::str) snk_h_print_text1_140_8, (snk_u_TreeZpNode*) n,
-            (snk_u_TreeZpNode*) snk_h_print_arg3_142_4,
-            (const snakehead::Descriptor*) snk_h_print_arg1_143_4,
-            (snakehead::str) snk_h_print_text0_143_4, (snakehead::str) snk_h_print_text1_143_4,
-            (snk_u_TreeZpNode*) snk_h_part_left_145_37, (Circle*) c, (snakehead::Int) snk_u_1,
-            (snakehead::Int) snk_u_3, (snk_u_ShapeZpPoint*) origin_1, (snk_u_ShapeZpKind) snk_u_4,
-            (const snakehead::Descriptor*) snk_h_print_arg0_150_4,
-            (const snakehead::Descriptor*) snk_h_print_arg1_150_4,
-            (const snakehead::Descriptor*) snk_h_print_arg2_150_4,
-            (const snakehead::Descriptor*) snk_h_print_arg3_150_4,
-            (snakehead::list<snakehead::Int>) snk_h_print_arg5_150_4,
-            (snakehead::list<snk_u_ShapeZpKind>) snk_h_comp_150_96,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snk_u_ShapeZpKind) snk_h_v_k_150_96,
-            (snakehead::list<snk_u_ShapeZpKind>) snk_h_print_arg6_150_4,
-            (snakehead::str) snk_h_print_text0_150_4, (snakehead::str) snk_h_print_text1_150_4,
-            (snakehead::str) snk_h_print_text2_150_4, (snakehead::str) snk_h_print_text3_150_4,
-            (snakehead::str) tmp_1, (snk_u_ShapeZpKind) snk_h_subject_155_4,
-            (snk_u_ShapeZpRow*) row, (snk_u_ShapeZpBox<snakehead::Int>*) box,
-            (snakehead::str) label_1, (snakehead::str) Shape_Kind_label_1, (Conf*) conf,
-            (snakehead::Int) item_1);
+    SNK_ROOTS((py::stack<snk_u_TreeZpNode>) tree_node_obj,
+            (py::stack<snk_u_TreeZpNode>) tree_node_obj_1, (py::stack<Circle>) circle_obj,
+            (py::stack<snk_u_ShapeZpPoint>) shape_point_obj,
+            (py::stack<snk_u_ShapeZpRow>) shape_row_obj,
+            (py::stack<snk_u_ShapeZpBox<Int>>) shape_box_obj, (py::stack<Conf>) conf_obj,
+            (py::stack<snk_u_ConfZpDb>) conf_db_obj, (Tree*) t, (Int) print_arg0,
+            (snk_u_TreeZpNode*) print_arg1, (list<Int>) comp, (Int) elt,
+            (nested_classes::Tree_values*) Tree_values_1, (Int) print_arg2_2, (str) print_arg3,
+            (str) print_arg4, (str) print_arg5, (str) print_text1_2, (snk_u_TreeZpNode*) n,
+            (snk_u_TreeZpNode*) print_arg3_2, (const py::Descriptor*) print_arg1_2,
+            (str) print_text0_2, (str) print_text1_3, (snk_u_TreeZpNode*) part_left, (Circle*) c,
+            (Int) snk_u_1, (Int) snk_u_3, (snk_u_ShapeZpPoint*) origin_1,
+            (snk_u_ShapeZpKind) snk_u_4, (const py::Descriptor*) print_arg0_3,
+            (const py::Descriptor*) print_arg1_3, (const py::Descriptor*) print_arg2_4,
+            (const py::Descriptor*) print_arg3_3, (list<Int>) print_arg5_2,
+            (list<snk_u_ShapeZpKind>) comp_2, (py::shadow::ErasedWide) held, (snk_u_ShapeZpKind) k,
+            (list<snk_u_ShapeZpKind>) print_arg6, (str) print_text0_3, (str) print_text1_4,
+            (str) print_text2, (str) print_text3_2, (str) tmp_1, (snk_u_ShapeZpKind) subject,
+            (snk_u_ShapeZpRow*) row, (snk_u_ShapeZpBox<Int>*) box, (str) label_1,
+            (str) Shape_Kind_label_1, (Conf*) conf, (Int) item_1);
 
-    snakehead::stack<snk_u_TreeZpNode> tree_node_obj;  SNK_KEEP(tree_node_obj);
-    snakehead::stack<snk_u_TreeZpNode> tree_node_obj_1;  SNK_KEEP(tree_node_obj_1);
-    snakehead::stack<Circle> circle_obj;  SNK_KEEP(circle_obj);
-    snakehead::stack<snk_u_ShapeZpPoint> shape_point_obj;  SNK_KEEP(shape_point_obj);
-    snakehead::stack<snk_u_ShapeZpRow> shape_row_obj;  SNK_KEEP(shape_row_obj);
-    snakehead::stack<snk_u_ShapeZpBox<snakehead::Int>> shape_box_obj;  SNK_KEEP(shape_box_obj);
-    snakehead::stack<Conf> conf_obj;  SNK_KEEP(conf_obj);
-    snakehead::stack<snk_u_ConfZpDb> conf_db_obj;  SNK_KEEP(conf_db_obj);
-    Tree* t = snakehead::init_rooted(snakehead::make<Tree>());  SNK_KEEP(t); SNK_CHECK_GC(132);
+    py::stack<snk_u_TreeZpNode> tree_node_obj;  SNK_KEEP(tree_node_obj);
+    py::stack<snk_u_TreeZpNode> tree_node_obj_1;  SNK_KEEP(tree_node_obj_1);
+    py::stack<Circle> circle_obj;  SNK_KEEP(circle_obj);
+    py::stack<snk_u_ShapeZpPoint> shape_point_obj;  SNK_KEEP(shape_point_obj);
+    py::stack<snk_u_ShapeZpRow> shape_row_obj;  SNK_KEEP(shape_row_obj);
+    py::stack<snk_u_ShapeZpBox<Int>> shape_box_obj;  SNK_KEEP(shape_box_obj);
+    py::stack<Conf> conf_obj;  SNK_KEEP(conf_obj);
+    py::stack<snk_u_ConfZpDb> conf_db_obj;  SNK_KEEP(conf_db_obj);
+    Tree* t = py::init_rooted(py::make<Tree>());  SNK_KEEP(t); SNK_CHECK_GC(132);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(133);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 4, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            t->add(snakehead::small(i));  SNK_CHECK(134);
+            t->add(py::small(i));  SNK_CHECK(134);
         }
     }
-    if (!(t->root != nullptr)) {
-        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(135);
+    if (!(t->root != none)) {
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(135);
     }
     // L136: print(t.root.total(), t.root, list(t.values()))
     // L136: print(t.root.total(), t.root, list(t.values()))
-    SNK_REQUIRE(snakehead::not_none_attr_ok(t->root, "total"), 136);
-    snakehead::Int snk_h_print_arg0_136_4 = snakehead::not_none(t->root)->total();
-            SNK_KEEP(snk_h_print_arg0_136_4); SNK_CHECK(136);
+    SNK_REQUIRE(py::not_none_attr_ok(t->root, "total"), 136);
+    Int print_arg0 = py::not_none(t->root)->total();  SNK_KEEP(print_arg0); SNK_CHECK(136);
     // L136: print(t.root.total(), t.root, list(t.values()))
-    SNK_REQUIRE(snakehead::not_none_ok(t->root, "field 'root' of 'Tree'", "Tree.Node"), 136);
-            SNK_GC();
-    snk_u_TreeZpNode* snk_h_print_arg1_136_4 = snakehead::not_none(t->root);
-            SNK_KEEP(snk_h_print_arg1_136_4);
+    SNK_REQUIRE(py::not_none_ok(t->root, "field 'root' of 'Tree'", "Tree.Node"), 136);  SNK_GC();
+    snk_u_TreeZpNode* print_arg1 = py::not_none(t->root);  SNK_KEEP(print_arg1);
     // L136: print(t.root.total(), t.root, list(t.values()))
-    snakehead::list<snakehead::Int> snk_h_comp_136_39;  SNK_KEEP(snk_h_comp_136_39);
-    snakehead::Int snk_h_elt_136_39;  SNK_KEEP(snk_h_elt_136_39);
-    ::snk::nested_classes::Tree_values* Tree_values_1 =
-            snakehead::make<::snk::nested_classes::Tree_values>(t);  SNK_KEEP(Tree_values_1);
-    while (Tree_values_1->snk_h_next(snk_h_elt_136_39)) {
-                SNK_KEEP(snk_h_elt_136_39); SNK_GC_POLL(136);
-        snk_h_comp_136_39.append(snk_h_elt_136_39);
+    list<Int> comp;  SNK_KEEP(comp);
+    Int elt;  SNK_KEEP(elt);
+    nested_classes::Tree_values* Tree_values_1 = py::make<nested_classes::Tree_values>(t);
+            SNK_KEEP(Tree_values_1);
+    while (Tree_values_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(136);
+        comp.append(elt);
     }
-            SNK_KEEP(snk_h_elt_136_39); SNK_DROP(Tree_values_1); SNK_CHECK(136);
-    snakehead::list<snakehead::Int> snk_h_print_arg2_136_4 = snk_h_comp_136_39;
-            SNK_DROP(snk_h_comp_136_39);
-    snakehead::str snk_h_print_text1_136_4 = snk_h_print_arg1_136_4->str_();
-            SNK_DROP(snk_h_print_arg1_136_4); SNK_CHECK(136);
-    snakehead::print(snk_h_print_arg0_136_4, snk_h_print_text1_136_4, snk_h_print_arg2_136_4);
-            SNK_KEEP(snk_h_print_arg0_136_4); SNK_CHECK_GC(136);
+            SNK_KEEP(elt); SNK_DROP(Tree_values_1); SNK_CHECK(136);
+    list<Int> print_arg2 = comp;  SNK_DROP(comp);
+    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(136);
+    py::print(print_arg0, print_text1, print_arg2);  SNK_KEEP(print_arg0); SNK_CHECK_GC(136);
     SNK_TRY {
         t->add(-1);  SNK_CHECK(138);
     } SNK_EXCEPT(snk_u_TreeZpError, e) {
         // L140: print("error", e, e.at, repr(e), type(e).__name__, type(e).__qualname__)
-        snakehead::Int snk_h_print_arg2_140_8 = e->at;  SNK_KEEP(snk_h_print_arg2_140_8);
-        snakehead::str snk_h_print_arg3_140_8 = snakehead::exception_repr(e);
-                SNK_KEEP(snk_h_print_arg3_140_8); SNK_CHECK_GC(140);
-        snakehead::str snk_h_print_arg4_140_8 = snakehead::type_attr_name(snakehead::type_of(e));
-                SNK_KEEP(snk_h_print_arg4_140_8); SNK_GC();
-        snakehead::str snk_h_print_arg5_140_8 =
-                snakehead::type_attr_qualname(snakehead::type_of(e));
-                SNK_KEEP(snk_h_print_arg5_140_8); SNK_GC();
-        snakehead::str snk_h_print_text1_140_8 = snakehead::exception_str(e);
-                SNK_KEEP(snk_h_print_text1_140_8); SNK_CHECK_GC(140);
-        snakehead::print("error", snk_h_print_text1_140_8, snk_h_print_arg2_140_8,
-                snk_h_print_arg3_140_8, snk_h_print_arg4_140_8, snk_h_print_arg5_140_8);
-                SNK_KEEP(snk_h_print_arg2_140_8, snk_h_print_arg3_140_8, snk_h_print_arg4_140_8);
-                SNK_KEEP(snk_h_print_arg5_140_8, snk_h_print_text1_140_8);
-                SNK_DROP(snk_h_print_arg3_140_8, snk_h_print_arg4_140_8, snk_h_print_arg5_140_8);
-                SNK_DROP(snk_h_print_text1_140_8); SNK_CHECK_GC(140);
+        Int print_arg2_2 = e->at;  SNK_KEEP(print_arg2_2);
+        str print_arg3 = py::exception_repr(e);  SNK_KEEP(print_arg3); SNK_CHECK_GC(140);
+        str print_arg4 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg4); SNK_GC();
+        str print_arg5 = py::type_attr_qualname(py::type_of(e));  SNK_KEEP(print_arg5); SNK_GC();
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(140);
+        py::print("error", print_text1_2, print_arg2_2, print_arg3, print_arg4, print_arg5);
+                SNK_KEEP(print_arg2_2, print_arg3, print_arg4, print_arg5, print_text1_2);
+                SNK_DROP(print_arg3, print_arg4, print_arg5, print_text1_2); SNK_CHECK_GC(140);
     } SNK_END_GUARD  SNK_DROP(t); SNK_PASS();
-    snk_u_TreeZpNode* n = snakehead::init_rooted(tree_node_obj.make(), 5,
-            snakehead::init_rooted(snakehead::make<snk_u_TreeZpNode>(), 6, nullptr, nullptr),
-            nullptr);  SNK_KEEP(n); SNK_GC();
+    snk_u_TreeZpNode* n = py::init_rooted(tree_node_obj.make(), 5,
+            py::init_rooted(py::make<snk_u_TreeZpNode>(), 6, nullptr, nullptr), nullptr);
+            SNK_KEEP(n); SNK_GC();
     // L142: print(n, isinstance(n, Tree.Node), n == Tree.Node(5, Tree.Node(6)), Tree.single(3))
     // L142: print(n, isinstance(n, Tree.Node), n == Tree.Node(5, Tree.Node(6)), Tree.single(3))
     bool eq_1 =
-            n->eq_(snakehead::init_rooted(tree_node_obj_1.make(), 5,
-            snakehead::init_rooted(snakehead::make<snk_u_TreeZpNode>(), 6, nullptr, nullptr),
-            nullptr));  SNK_CHECK_GC(142);
-    bool snk_h_print_arg2_142_4 = eq_1;
-    snk_u_TreeZpNode* snk_h_print_arg3_142_4 = snakehead::class_object<Tree>()->single(3);
-            SNK_KEEP(snk_h_print_arg3_142_4); SNK_GC();
-    snakehead::str snk_h_print_text0_142_4 = n->str_();  SNK_CHECK(142);
-    snakehead::str snk_h_print_text3_142_4 = snk_h_print_arg3_142_4->str_();
-            SNK_DROP(snk_h_print_arg3_142_4); SNK_CHECK(142);
-    snakehead::print(snk_h_print_text0_142_4, true, snk_h_print_arg2_142_4,
-            snk_h_print_text3_142_4);  SNK_CHECK_GC(142);
+            n->eq_(py::init_rooted(tree_node_obj_1.make(), 5,
+            py::init_rooted(py::make<snk_u_TreeZpNode>(), 6, nullptr, nullptr), nullptr));
+            SNK_CHECK_GC(142);
+    bool print_arg2_3 = eq_1;
+    snk_u_TreeZpNode* print_arg3_2 = py::class_object<Tree>()->single(3);
+            SNK_KEEP(print_arg3_2); SNK_GC();
+    str print_text0 = n->str_();  SNK_CHECK(142);
+    str print_text3 = print_arg3_2->str_();  SNK_DROP(print_arg3_2); SNK_CHECK(142);
+    py::print(print_text0, true, print_arg2_3, print_text3);  SNK_CHECK_GC(142);
     // L143: print(Tree.Node, type(n), Tree.Node.__name__, Tree.Node.__qualname__,
     //         Tree.Node.__module__)
-    const snakehead::Descriptor* snk_h_print_arg0_143_4 = &snk_u_TreeZpNode::descriptor;
-    const snakehead::Descriptor* snk_h_print_arg1_143_4 = snakehead::type_of(n);
-            SNK_KEEP(snk_h_print_arg1_143_4);
-    snakehead::str snk_h_print_text0_143_4 = snakehead::type_repr(snk_h_print_arg0_143_4);
-            SNK_KEEP(snk_h_print_text0_143_4); SNK_GC();
-    snakehead::str snk_h_print_text1_143_4 = snakehead::type_repr(snk_h_print_arg1_143_4);
-            SNK_KEEP(snk_h_print_text1_143_4, snk_h_print_arg1_143_4);
-            SNK_DROP(snk_h_print_arg1_143_4); SNK_GC();
-    snakehead::print(snk_h_print_text0_143_4, snk_h_print_text1_143_4, "Node", "Tree.Node",
-            "__main__");
-            SNK_KEEP(snk_h_print_text0_143_4, snk_h_print_text1_143_4);
-            SNK_DROP(snk_h_print_text0_143_4, snk_h_print_text1_143_4); SNK_CHECK_GC(143);
-    snk_u_TreeZpNode* snk_h_part_left_145_37 = n->left;  SNK_KEEP(snk_h_part_left_145_37);
-    if (snk_h_part_left_145_37 != nullptr) {
-        snakehead::Int v = n->value;
-        snakehead::Int w = snk_h_part_left_145_37->value;
-        snakehead::print(v, w);  SNK_CHECK_GC(146);
+    const py::Descriptor* print_arg0_2 = &snk_u_TreeZpNode::descriptor;
+    const py::Descriptor* print_arg1_2 = py::type_of(n);  SNK_KEEP(print_arg1_2);
+    str print_text0_2 = py::type_repr(print_arg0_2);  SNK_KEEP(print_text0_2); SNK_GC();
+    str print_text1_3 = py::type_repr(print_arg1_2);
+            SNK_KEEP(print_text1_3, print_arg1_2); SNK_DROP(print_arg1_2); SNK_GC();
+    py::print(print_text0_2, print_text1_3, "Node", "Tree.Node", "__main__");
+            SNK_KEEP(print_text0_2, print_text1_3); SNK_DROP(print_text0_2, print_text1_3);
+            SNK_CHECK_GC(143);
+    snk_u_TreeZpNode* part_left = n->left;  SNK_KEEP(part_left);
+    if (part_left != none) {
+        Int v = n->value;
+        Int w = part_left->value;
+        py::print(v, w);  SNK_CHECK_GC(146);
     }
-            SNK_DROP(n, snk_h_part_left_145_37);
-    Circle* c = snakehead::init_rooted(circle_obj.make());  SNK_KEEP(c); SNK_CHECK_GC(147);
+            SNK_DROP(n, part_left);
+    Circle* c = py::init_rooted(circle_obj.make());  SNK_KEEP(c); SNK_CHECK_GC(147);
     // L148: print(c.is_round(), c.at.x, isinstance(c.at, Circle.Center), Circle.Point(3).x,
     //         Circle.origin().x, c.at.unit.NAME)
     bool snk_u = c->is_round();
-    snakehead::Int snk_u_1 = c->at->x;  SNK_KEEP(snk_u_1);
-    bool snk_u_2 = snakehead::is<snk_u_CircleZpCenter>(c->at);
-    snakehead::Int snk_u_3 = snakehead::init_rooted(shape_point_obj.make(), 3)->x;
-            SNK_KEEP(snk_u_3); SNK_GC();
+    Int snk_u_1 = c->at->x;  SNK_KEEP(snk_u_1);
+    bool snk_u_2 = py::is<snk_u_CircleZpCenter>(c->at);
+    Int snk_u_3 = py::init_rooted(shape_point_obj.make(), 3)->x;  SNK_KEEP(snk_u_3); SNK_GC();
     snk_u_ShapeZpPoint* origin_1 = Circle::origin();  SNK_KEEP(origin_1); SNK_CHECK(148);
-    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, origin_1->x, c->at->unit->snk_h_get0_NAME());
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, origin_1->x, c->at->unit->snk_h_get0_NAME());
             SNK_KEEP(snk_u_1, snk_u_3); SNK_DROP(origin_1); SNK_CHECK_GC(148);
     // L149: print(Shape.Kind.ROUND, repr(Shape.Kind("sq")), Shape.Kind["ROUND"], Shape.Level.HIGH +
     //         1, Shape.Opt.A | Shape.Opt.B, repr(Shape.Level.LOW), repr(Shape.Opt.A))
     snk_u_ShapeZpKind snk_u_4 = snk_u_ShapeZpKind::ROUND;  SNK_KEEP(snk_u_4);
     int member_1 = enum_index_(snk_u_ShapeZpKind{}, "sq");  SNK_GC();
     if (member_1 < 0) {
-        snakehead::raise_kind(snakehead::FaultKind::ValueError,
-                enum_missing_(snk_u_ShapeZpKind{}, "sq", 149));  SNK_CHECK_GC(149);
+        py::raise_kind(py::FaultKind::ValueError, enum_missing_(snk_u_ShapeZpKind{}, "sq", 149));
+                SNK_CHECK_GC(149);
     }
-    snakehead::print(snk_u_4, snakehead::str(repr_text(static_cast<snk_u_ShapeZpKind>(member_1))),
+    py::print(snk_u_4, str(repr_text(static_cast<snk_u_ShapeZpKind>(member_1))),
             snk_u_ShapeZpKind::ROUND, enum_value_(snk_u_ShapeZpLevel::HIGH).value() + 1,
-            snk_u_ShapeZpOpt::A | snk_u_ShapeZpOpt::B,
-            snakehead::str(repr_text(snk_u_ShapeZpLevel::LOW)),
-            snakehead::str(repr_text(snk_u_ShapeZpOpt::A)));
+            snk_u_ShapeZpOpt::A | snk_u_ShapeZpOpt::B, str(repr_text(snk_u_ShapeZpLevel::LOW)),
+            str(repr_text(snk_u_ShapeZpOpt::A)));
             SNK_KEEP(snk_u_4); SNK_DROP(snk_u_4); SNK_CHECK_GC(149);
     // L150: print(Shape.Kind, Shape.Point, Circle.Center, Shape.Point.Unit, Shape.DEFAULT,
     //         Shape.sizes, [k for k in Shape.Kind])
-    const snakehead::Descriptor* snk_h_print_arg0_150_4 = &snk_u_ShapeZpKind_type_;
-            SNK_KEEP(snk_h_print_arg0_150_4);
-    const snakehead::Descriptor* snk_h_print_arg1_150_4 = &snk_u_ShapeZpPoint::descriptor;
-            SNK_KEEP(snk_h_print_arg1_150_4);
-    const snakehead::Descriptor* snk_h_print_arg2_150_4 = &snk_u_CircleZpCenter::descriptor;
-            SNK_KEEP(snk_h_print_arg2_150_4);
-    const snakehead::Descriptor* snk_h_print_arg3_150_4 = &snk_u_ShapeZpPointZpUnit::descriptor;
-            SNK_KEEP(snk_h_print_arg3_150_4);
-    snakehead::list<snakehead::Int> snk_h_print_arg5_150_4 =
-            ::snk::nested_classes::snk_h_class_ShapeZd_sizes;  SNK_KEEP(snk_h_print_arg5_150_4);
+    const py::Descriptor* print_arg0_3 = &snk_u_ShapeZpKind_type_;  SNK_KEEP(print_arg0_3);
+    const py::Descriptor* print_arg1_3 = &snk_u_ShapeZpPoint::descriptor;  SNK_KEEP(print_arg1_3);
+    const py::Descriptor* print_arg2_4 = &snk_u_CircleZpCenter::descriptor;  SNK_KEEP(print_arg2_4);
+    const py::Descriptor* print_arg3_3 = &snk_u_ShapeZpPointZpUnit::descriptor;
+            SNK_KEEP(print_arg3_3);
+    list<Int> print_arg5_2 = nested_classes::snk_h_class_ShapeZd_sizes;  SNK_KEEP(print_arg5_2);
     // L150: print(Shape.Kind, Shape.Point, Circle.Center, Shape.Point.Unit, Shape.DEFAULT,
     //         Shape.sizes, [k for k in Shape.Kind])
-    snakehead::list<snk_u_ShapeZpKind> snk_h_comp_150_96;  SNK_KEEP(snk_h_comp_150_96);
+    list<snk_u_ShapeZpKind> comp_2;  SNK_KEEP(comp_2);
     {
-        auto&& snk_held_1 = enum_members_(snk_u_ShapeZpKind{});  SNK_KEEP(snk_held_1); SNK_GC();
-        for (snk_u_ShapeZpKind snk_h_v_k_150_96 : snk_held_1) {
-                    SNK_KEEP(snk_h_v_k_150_96); SNK_GC_POLL(150);
-            snk_h_comp_150_96.append(snk_h_v_k_150_96);
+        auto&& held = enum_members_(snk_u_ShapeZpKind{});  SNK_KEEP(held); SNK_GC();
+        for (snk_u_ShapeZpKind k : held) {  SNK_KEEP(k); SNK_GC_POLL(150);
+            comp_2.append(k);
         }
     }
-    snakehead::list<snk_u_ShapeZpKind> snk_h_print_arg6_150_4 = snk_h_comp_150_96;
-            SNK_KEEP(snk_h_print_arg6_150_4); SNK_DROP(snk_h_comp_150_96);
-    snakehead::str snk_h_print_text0_150_4 = snakehead::type_repr(snk_h_print_arg0_150_4);
-            SNK_KEEP(snk_h_print_text0_150_4, snk_h_print_arg0_150_4);
-            SNK_DROP(snk_h_print_arg0_150_4); SNK_GC();
-    snakehead::str snk_h_print_text1_150_4 = snakehead::type_repr(snk_h_print_arg1_150_4);
-            SNK_KEEP(snk_h_print_text1_150_4, snk_h_print_arg1_150_4);
-            SNK_DROP(snk_h_print_arg1_150_4); SNK_GC();
-    snakehead::str snk_h_print_text2_150_4 = snakehead::type_repr(snk_h_print_arg2_150_4);
-            SNK_KEEP(snk_h_print_text2_150_4, snk_h_print_arg2_150_4);
-            SNK_DROP(snk_h_print_arg2_150_4); SNK_GC();
-    snakehead::str snk_h_print_text3_150_4 = snakehead::type_repr(snk_h_print_arg3_150_4);
-            SNK_KEEP(snk_h_print_text3_150_4, snk_h_print_arg3_150_4);
-            SNK_DROP(snk_h_print_arg3_150_4); SNK_GC();
-    snakehead::print(snk_h_print_text0_150_4, snk_h_print_text1_150_4, snk_h_print_text2_150_4,
-            snk_h_print_text3_150_4, snk_h_class_ShapeZd_DEFAULT, snk_h_print_arg5_150_4,
-            snk_h_print_arg6_150_4);
-            SNK_KEEP(snk_h_print_arg5_150_4, snk_h_print_arg6_150_4, snk_h_print_text0_150_4);
-            SNK_KEEP(snk_h_print_text1_150_4, snk_h_print_text2_150_4, snk_h_print_text3_150_4);
-            SNK_DROP(snk_h_print_arg5_150_4, snk_h_print_arg6_150_4, snk_h_print_text0_150_4);
-            SNK_DROP(snk_h_print_text1_150_4, snk_h_print_text2_150_4, snk_h_print_text3_150_4);
-            SNK_CHECK_GC(150);
+    list<snk_u_ShapeZpKind> print_arg6 = comp_2;  SNK_KEEP(print_arg6); SNK_DROP(comp_2);
+    str print_text0_3 = py::type_repr(print_arg0_3);
+            SNK_KEEP(print_text0_3, print_arg0_3); SNK_DROP(print_arg0_3); SNK_GC();
+    str print_text1_4 = py::type_repr(print_arg1_3);
+            SNK_KEEP(print_text1_4, print_arg1_3); SNK_DROP(print_arg1_3); SNK_GC();
+    str print_text2 = py::type_repr(print_arg2_4);
+            SNK_KEEP(print_text2, print_arg2_4); SNK_DROP(print_arg2_4); SNK_GC();
+    str print_text3_2 = py::type_repr(print_arg3_3);
+            SNK_KEEP(print_text3_2, print_arg3_3); SNK_DROP(print_arg3_3); SNK_GC();
+    py::print(print_text0_3, print_text1_4, print_text2, print_text3_2, snk_h_class_ShapeZd_DEFAULT,
+            print_arg5_2, print_arg6);
+            SNK_KEEP(print_arg5_2, print_arg6, print_text0_3, print_text1_4, print_text2);
+            SNK_KEEP(print_text3_2);
+            SNK_DROP(print_arg5_2, print_arg6, print_text0_3, print_text1_4, print_text2);
+            SNK_DROP(print_text3_2); SNK_CHECK_GC(150);
     SNK_TRY {
         // L152: print(Shape.Kind("zz"))
         int member_2 = enum_index_(snk_u_ShapeZpKind{}, "zz");  SNK_GC();
         if (member_2 < 0) {
-            snakehead::raise_kind(snakehead::FaultKind::ValueError,
+            py::raise_kind(py::FaultKind::ValueError,
                     enum_missing_(snk_u_ShapeZpKind{}, "zz", 152));  SNK_CHECK_GC(152);
         }
-        snakehead::print(static_cast<snk_u_ShapeZpKind>(member_2));  SNK_GC();
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        py::print(static_cast<snk_u_ShapeZpKind>(member_2));  SNK_GC();
+    } SNK_EXCEPT(ValueError, e) {
         // L154: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(154);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(154);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(154);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(154);
     } SNK_END_TRY
-    snk_u_ShapeZpKind snk_h_subject_155_4 = c->kind;  SNK_KEEP(snk_h_subject_155_4);
-    if (snk_h_subject_155_4 == snk_u_ShapeZpKind::ROUND) {
-        snakehead::print("round");  SNK_GC();
+    snk_u_ShapeZpKind subject = c->kind;  SNK_KEEP(subject);
+    if (subject == snk_u_ShapeZpKind::ROUND) {
+        py::print("round");  SNK_GC();
     } else {
-        snakehead::print("square");  SNK_GC();
+        py::print("square");  SNK_GC();
     }
-            SNK_DROP(snk_h_subject_155_4);
-    snk_u_ShapeZpRow* row = shape_row_obj.make(snakehead::KeyOrder<1>{0}, 1);
-            SNK_KEEP(row); SNK_GC();
-    snk_u_ShapeZpBox<snakehead::Int>* box = snakehead::init(shape_box_obj.make(), 3);
-            SNK_KEEP(box); SNK_GC();
+            SNK_DROP(subject);
+    snk_u_ShapeZpRow* row = shape_row_obj.make(py::KeyOrder<1>{0}, 1);  SNK_KEEP(row); SNK_GC();
+    snk_u_ShapeZpBox<Int>* box = py::init(shape_box_obj.make(), 3);  SNK_KEEP(box); SNK_GC();
     // L162: print(label(c.at), Shape.Kind.ROUND.label(), row, box.item + 1, isinstance(box,
     //         Shape.Box), type(box).__name__)
-    snakehead::str label_1 = ::snk::nested_classes::label<snk_u_ShapeZpPoint*>(c->at);
+    str label_1 = nested_classes::label<snk_u_ShapeZpPoint*>(c->at);
             SNK_KEEP(label_1); SNK_DROP(c); SNK_CHECK(162);
-    snakehead::str Shape_Kind_label_1 =
-            ::snk::nested_classes::snk_u_ShapeZpKind_label(snk_u_ShapeZpKind::ROUND);
+    str Shape_Kind_label_1 = nested_classes::snk_u_ShapeZpKind_label(snk_u_ShapeZpKind::ROUND);
             SNK_KEEP(Shape_Kind_label_1); SNK_CHECK(162);
-    snakehead::print(label_1, Shape_Kind_label_1, row, box->item + 1, box != nullptr,
-            snakehead::type_attr_name(snakehead::type_of(box)));
+    py::print(label_1, Shape_Kind_label_1, row, box->item + 1, box != none,
+            py::type_attr_name(py::type_of(box)));
             SNK_KEEP(Shape_Kind_label_1, label_1, row);
             SNK_DROP(Shape_Kind_label_1, box, label_1, row); SNK_CHECK_GC(162);
-    Conf* conf = snakehead::init_rooted(conf_obj.make(), "a",
-            snakehead::init_rooted(snakehead::make<snk_u_ConfZpDb>(), "h", 3),
-            snakehead::dict<snakehead::str, snk_u_ConfZpDb*>());  SNK_KEEP(conf); SNK_GC();
-    conf->more.set("x", snakehead::init_rooted(snakehead::make<snk_u_ConfZpDb>(), "h", 1));
-            SNK_GC();
+    Conf* conf = py::init_rooted(conf_obj.make(), "a",
+            py::init_rooted(py::make<snk_u_ConfZpDb>(), "h", 3), dict<str, snk_u_ConfZpDb*>());
+            SNK_KEEP(conf); SNK_GC();
+    conf->more.set("x", py::init_rooted(py::make<snk_u_ConfZpDb>(), "h", 1));  SNK_GC();
     // L165: print(conf, conf.db == Conf.Db("h", 3), {conf.db: 1}[Conf.Db("h", 3)])
-    bool snk_h_print_arg1_165_4 = conf->db->eq_(snakehead::init_rooted(conf_db_obj.make(), "h", 3));
-            SNK_GC();
+    bool print_arg1_4 = conf->db->eq_(py::init_rooted(conf_db_obj.make(), "h", 3));  SNK_GC();
     // L165: print(conf, conf.db == Conf.Db("h", 3), {conf.db: 1}[Conf.Db("h", 3)])
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(
-            (snakehead::dict<snk_u_ConfZpDb*, snakehead::Int>{{conf->db, 1}}.item(
-            snakehead::init_rooted(snakehead::make<snk_u_ConfZpDb>(), "h", 3), item_1)), 165);
+            (dict<snk_u_ConfZpDb*, Int>{{conf->db, 1}}.item(
+            py::init_rooted(py::make<snk_u_ConfZpDb>(), "h", 3), item_1)), 165);
             SNK_KEEP(item_1); SNK_GC();
-    snakehead::Int snk_h_print_arg2_165_4 = item_1;
-    snakehead::str snk_h_print_text0_165_4 = conf->str_();  SNK_DROP(conf); SNK_CHECK(165);
-    snakehead::print(snk_h_print_text0_165_4, snk_h_print_arg1_165_4, snk_h_print_arg2_165_4);
-            SNK_CHECK_GC(165);
+    Int print_arg2_5 = item_1;
+    str print_text0_4 = conf->str_();  SNK_DROP(conf); SNK_CHECK(165);
+    py::print(print_text0_4, print_arg1_4, print_arg2_5);  SNK_CHECK_GC(165);
 }
 
 // L59: def label(self) -> str:
-SNK_SMALL snakehead::str snk_u_ShapeZpKind_label(snk_u_ShapeZpKind self)
+SNK_SMALL str snk_u_ShapeZpKind_label(snk_u_ShapeZpKind self)
 {
-    SNK_DEF("Shape.Kind_label", 59, snakehead::str);
+    SNK_DEF("Shape.Kind_label", 59, str);
 
-    return snakehead::str(enum_name_(self)).lower();
+    return str(enum_name_(self)).lower();
 }
 
 // nested_classes.py's top, which the initialisation runs.
@@ -610,9 +544,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::nested_classes::snk_h_class_ShapeZd_sizes =
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{snakehead::len(enum_value_(snk_u_ShapeZpKind::ROUND)),
+    nested_classes::snk_h_class_ShapeZd_sizes =
+            py::stored_global<list<Int>>(list<Int>{py::len(enum_value_(snk_u_ShapeZpKind::ROUND)),
             7});  SNK_GC();
 }
 
@@ -620,19 +553,19 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -641,127 +574,123 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::nested_classes::snk_h_init();  SNK_CHECK(131);
-    ::snk::nested_classes::main();  SNK_CHECK(169);
+    nested_classes::snk_h_init();  SNK_CHECK(131);
+    nested_classes::main();  SNK_CHECK(169);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void snk_u_TreeZpNode::trace_fields(snakehead::Tracer& t) const
+void snk_u_TreeZpNode::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->value);
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->value);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(snk_u_TreeZpNode, "Tree.Node", "__main__");
 
-void snk_u_TreeZpError::trace_fields(snakehead::Tracer& t) const
+void snk_u_TreeZpError::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->at);
+    py::trace(t, this->at);
 }
 
-const snakehead::GcType snk_u_TreeZpError::gc_type{sizeof(snk_u_TreeZpError),
-        &snakehead::trace_object<snk_u_TreeZpError>, nullptr, false, 0,
-        &snk_u_TreeZpError::descriptor};
-const snakehead::Descriptor snk_u_TreeZpError::descriptor{"Tree.Error",
-        &snakehead::Exception::descriptor, &snk_u_TreeZpError::gc_type, "__main__",
-        snakehead::type_id("__main__", "Tree.Error"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<snk_u_TreeZpError>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType snk_u_TreeZpError::gc_type{sizeof(snk_u_TreeZpError),
+        &py::trace_object<snk_u_TreeZpError>, nullptr, false, 0, &snk_u_TreeZpError::descriptor};
+const py::Descriptor snk_u_TreeZpError::descriptor{"Tree.Error", &Exception::descriptor,
+        &snk_u_TreeZpError::gc_type, "__main__", py::type_id("__main__", "Tree.Error"),
+        py::Kind::Class, 0, py::object_offset_of<snk_u_TreeZpError>, 2,
+        py::ancestors<BaseException, Exception>};
 
-void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->self_);
+    py::trace(t, this->self_);
 }
 
-void Tree::trace_fields(snakehead::Tracer& t) const
+void Tree::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->root);
-    snakehead::trace(t, this->make);
+    py::trace(t, this->root);
+    py::trace(t, this->make);
 }
 
 SNK_CLASS_TABLES(Tree, "Tree", "__main__");
 
-void snk_u_ShapeZpPointZpUnit::trace_fields(snakehead::Tracer&) const {}
+void snk_u_ShapeZpPointZpUnit::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType snk_u_ShapeZpPointZpUnit::gc_type{sizeof(snk_u_ShapeZpPointZpUnit), nullptr,
+const py::GcType snk_u_ShapeZpPointZpUnit::gc_type{sizeof(snk_u_ShapeZpPointZpUnit), nullptr,
         nullptr, false, 0, &snk_u_ShapeZpPointZpUnit::descriptor};
-const snakehead::Descriptor snk_u_ShapeZpPointZpUnit::descriptor{"Shape.Point.Unit", nullptr,
-        &snk_u_ShapeZpPointZpUnit::gc_type, "__main__",
-        snakehead::type_id("__main__", "Shape.Point.Unit"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<snk_u_ShapeZpPointZpUnit>};
+const py::Descriptor snk_u_ShapeZpPointZpUnit::descriptor{"Shape.Point.Unit", nullptr,
+        &snk_u_ShapeZpPointZpUnit::gc_type, "__main__", py::type_id("__main__", "Shape.Point.Unit"),
+        py::Kind::Class, 0, py::object_offset_of<snk_u_ShapeZpPointZpUnit>};
 
-void snk_u_ShapeZpPoint::trace_fields(snakehead::Tracer& t) const
+void snk_u_ShapeZpPoint::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->unit);
+    py::trace(t, this->x);
+    py::trace(t, this->unit);
 }
 
 SNK_CLASS_TABLES(snk_u_ShapeZpPoint, "Shape.Point", "__main__");
 
-void snk_u_ShapeZpRow::trace_fields(snakehead::Tracer& t) const
+void snk_u_ShapeZpRow::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(snk_u_ShapeZpRow, "Shape.Row", "__main__");
 
-void Shape::trace_fields(snakehead::Tracer& t) const
+void Shape::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->kind);
-    snakehead::trace(t, this->at);
+    py::trace(t, this->kind);
+    py::trace(t, this->at);
 }
 
 SNK_CLASS_TABLES(Shape, "Shape", "__main__");
 
-void snk_u_CircleZpCenter::trace_fields(snakehead::Tracer& t) const
+void snk_u_CircleZpCenter::trace_fields(py::Tracer& t) const
 {
     snk_u_ShapeZpPoint::trace_fields(t);
 }
 
-const snakehead::GcType snk_u_CircleZpCenter::gc_type{sizeof(snk_u_CircleZpCenter),
-        &snakehead::trace_object<snk_u_CircleZpCenter>, snk_u_ShapeZpPoint::gc_type.finalize, false,
-        0, &snk_u_CircleZpCenter::descriptor};
-const snakehead::Descriptor snk_u_CircleZpCenter::descriptor{"Circle.Center",
+const py::GcType snk_u_CircleZpCenter::gc_type{sizeof(snk_u_CircleZpCenter),
+        &py::trace_object<snk_u_CircleZpCenter>, snk_u_ShapeZpPoint::gc_type.finalize, false, 0,
+        &snk_u_CircleZpCenter::descriptor};
+const py::Descriptor snk_u_CircleZpCenter::descriptor{"Circle.Center",
         &snk_u_ShapeZpPoint::descriptor, &snk_u_CircleZpCenter::gc_type, "__main__",
-        snakehead::type_id("__main__", "Circle.Center"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<snk_u_CircleZpCenter>, 1,
-        snakehead::ancestors<snk_u_ShapeZpPoint>};
+        py::type_id("__main__", "Circle.Center"), py::Kind::Class, 0,
+        py::object_offset_of<snk_u_CircleZpCenter>, 1, py::ancestors<snk_u_ShapeZpPoint>};
 
-void Circle::trace_fields(snakehead::Tracer& t) const
+void Circle::trace_fields(py::Tracer& t) const
 {
     Shape::trace_fields(t);
 }
 
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
-        Shape::gc_type.finalize, false, 0, &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
-        "__main__", snakehead::type_id("__main__", "Circle"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Circle>, 1, snakehead::ancestors<Shape>};
+const py::GcType Circle::gc_type{sizeof(Circle), &py::trace_object<Circle>, Shape::gc_type.finalize,
+        false, 0, &Circle::descriptor};
+const py::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type, "__main__",
+        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>, 1,
+        py::ancestors<Shape>};
 
-void snk_u_ConfZpDb::trace_fields(snakehead::Tracer& t) const
+void snk_u_ConfZpDb::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->host);
-    snakehead::trace(t, this->port);
+    py::trace(t, this->host);
+    py::trace(t, this->port);
 }
 
 SNK_CLASS_TABLES(snk_u_ConfZpDb, "Conf.Db", "__main__");
 
-void Conf::trace_fields(snakehead::Tracer& t) const
+void Conf::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->db);
-    snakehead::trace(t, this->more);
+    py::trace(t, this->name);
+    py::trace(t, this->db);
+    py::trace(t, this->more);
 }
 
 SNK_CLASS_TABLES(Conf, "Conf", "__main__");
 
-void Tree_values::trace_fields(snakehead::Tracer& t) const
+void Tree_values::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->n);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->n);
 }
 
 SNK_GENERATOR_TABLES(Tree_values, "Tree_values");

@@ -18,145 +18,151 @@ export module std_collections_more;
 import snakehead;
 import collections;
 
+namespace snk::std_collections_more {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::std_collections_more
+
 export namespace snk::std_collections_more {
 
 inline constexpr const char* snk_file_ = "std_collections_more.py";
 
 // L9: @dataclass
 // L10: class N:
-struct N : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::collections::deque<N*>> c{};
+struct N : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::collections::deque<N*>> c{};
 
     // (the __init__ @dataclass generates)
     void init_(::snk::collections::deque<N*>* c);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (the __eq__ @dataclass generates)
     bool eq_(const N* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: class M:
-struct M : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::collections::deque<M*>> q{};
-    snakehead::member<::snk::collections::defaultdict<snakehead::str, M*>> d{};
-    snakehead::member<::snk::collections::OrderedDict<snakehead::str, M*>> o{};
-    snakehead::Int which{};
+struct M : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::collections::deque<M*>> q{};
+    py::member<::snk::collections::defaultdict<str, M*>> d{};
+    py::member<::snk::collections::OrderedDict<str, M*>> o{};
+    Int which{};
 
     // L15: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L21: def __repr__(self) -> str:
-    snakehead::str repr_();
+    str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: class Tree[T]:
 template <class T>
-struct Tree : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Tree : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T v{};
-    snakehead::list<Tree<T>*> kids{};
+    list<Tree<T>*> kids{};
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // L30: def __init__(self, v: T, kids: "list[Tree[T]]") -> None:
-    void init_(T v, snakehead::list<Tree<T>*> kids);
+    void init_(T v, list<Tree<T>*> kids);
 
     // L34: def __repr__(self) -> str:
-    snakehead::str repr_();
+    str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // (object.__str__: its __repr__)
-template <class T> snakehead::str Tree<T>::str_()
+template <class T> str Tree<T>::str_()
 {
     return repr_();
 }
 
 // L30: def __init__(self, v: T, kids: "list[Tree[T]]") -> None:
-template <class T> void Tree<T>::init_(T v, snakehead::list<Tree<T>*> kids)
+template <class T> void Tree<T>::init_(T v, list<Tree<T>*> kids)
 {
-    this->v = snakehead::stored<T>(this, v);
-    this->kids = snakehead::stored<snakehead::list<Tree<T>*>>(this, kids);
+    this->v = py::stored<T>(this, v);
+    this->kids = py::stored<list<Tree<T>*>>(this, kids);
 }
 
 // L34: def __repr__(self) -> str:
-template <class T> snakehead::str Tree<T>::repr_()
+template <class T> str Tree<T>::repr_()
 {
-    SNK_DEF_RECURSIVE("__repr__", 34, snakehead::str);
+    SNK_DEF_RECURSIVE("__repr__", 34, str);
 
-    snakehead::Unrooted unrooted_;
-            SNK_ROOTS(this, (snakehead::str) tmp_1, (snakehead::str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) value_1);
     // L35: return f"Tree({self.v!r}, {self.kids!r})"
-    snakehead::str tmp_1 = snakehead::str(repr_text(v));  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-    snakehead::str value_1 = snakehead::format("Tree(", tmp_1, ", ", kids, ")");
+    str tmp_1 = str(repr_text(this->v));  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
+    str value_1 = py::format("Tree(", tmp_1, ", ", this->kids, ")");
             SNK_KEEP(value_1, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(35);
     return value_1;
 }
 
-template <class T> void Tree<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Tree<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
-    snakehead::trace(t, this->kids);
+    py::trace(t, this->v);
+    py::trace(t, this->kids);
 }
 
-template <class T> const snakehead::GcType Tree<T>::gc_type{sizeof(Tree<T>),
-        &snakehead::trace_object<Tree<T>>, nullptr, false, 0, &Tree<T>::descriptor};
-template <class T> const snakehead::Descriptor Tree<T>::descriptor{"Tree", nullptr,
-        &Tree<T>::gc_type, "__main__", snakehead::type_id("__main__", "Tree"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Tree<T>>};
+template <class T> const py::GcType Tree<T>::gc_type{sizeof(Tree<T>), &py::trace_object<Tree<T>>,
+        nullptr, false, 0, &Tree<T>::descriptor};
+template <class T> const py::Descriptor Tree<T>::descriptor{"Tree", nullptr, &Tree<T>::gc_type,
+        "__main__", py::type_id("__main__", "Tree"), py::Kind::Class, 0,
+        py::object_offset_of<Tree<T>>};
 
 // L38: def one() -> int:
-SNK_SMALL snakehead::Int one();
+SNK_SMALL Int one();
 
 // L43: int
 struct lambda_closure_0 {
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L46: int
 struct lambda_closure_1 {
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L64: int
 struct lambda_closure_2 {
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L102: int print(d, d["new"]) other:
 struct lambda_closure_3 {
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L114: int
 struct lambda_closure_4 {
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L42: def main() -> None:

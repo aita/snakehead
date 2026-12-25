@@ -1,34 +1,34 @@
 snakehead-sourcemap 1
 file narrowed_by_assignment.cppm narrowed_by_assignment.py
-24 6 class Node:
+29 6 class Node:
 file narrowed_by_assignment.impl.cpp narrowed_by_assignment.py
-23 7 def __init__(self, k: int, nxt: "Node | None") -> None:
-27 8 self.k = k
-28 9 self.names = ["a"]
-30 10 self.nxt = nxt
-f 24 31 7 __init__
-34 13 def f() -> int:
-38 14 node: Node | None = None
-39 15 t = 0
-40 16 for i in range(25):
-43 17 node = Node(i, node if i % 10 else None)
-45 18 t += len(node.names) + node.k
-48 19 return t
-f 35 49 13 f
-52 22 def g(v: int | str, c: bool) -> int:
-54 23 v = 3
-55 24 if c:
-56 25 v = "abc"
-57 26 return len(v)
-59 27 v += 1
-61 28 return v + 1
-65 31 def h(n: Node | None) -> int:
-70 32 while n is not None:
-71 33 n = n.nxt
-72 34 if n is None:
-73 35 n = Node(9, None)
-74 36 return n.k
-77 37 return 0
-f 66 78 31 h
-81 40 print(f(), g(1, True), g("x", False), h(Node(1, None)))
-f 82 101 1 <module>
+27 7 def __init__(self, k: int, nxt: "Node | None") -> None:
+31 8 self.k = k
+32 9 self.names = ["a"]
+33 10 self.nxt = nxt
+f 28 34 7 __init__
+37 13 def f() -> int:
+41 14 node: Node | None = None
+42 15 t = 0
+43 16 for i in range(25):
+46 17 node = Node(i, node if i % 10 else None)
+48 18 t += len(node.names) + node.k
+51 19 return t
+f 38 52 13 f
+55 22 def g(v: int | str, c: bool) -> int:
+57 23 v = 3
+58 24 if c:
+59 25 v = "abc"
+60 26 return len(v)
+62 27 v += 1
+63 28 return v + 1
+67 31 def h(n: Node | None) -> int:
+72 32 while n is not None:
+73 33 n = n.nxt
+74 34 if n is None:
+75 35 n = Node(9, None)
+76 36 return n.k
+79 37 return 0
+f 68 80 31 h
+83 40 print(f(), g(1, True), g("x", False), h(Node(1, None)))
+f 84 100 1 <module>

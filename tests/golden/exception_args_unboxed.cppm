@@ -21,14 +21,19 @@ export module exception_args_unboxed;
 
 import snakehead;
 
-export namespace snk::exception_args_unboxed {
+namespace snk::exception_args_unboxed {
 
-inline constexpr const char* snk_file_ = "exception_args_unboxed.py";
+namespace py = snakehead;
+using py::Exception, py::Int, py::list, py::str;
+
+}  // namespace snk::exception_args_unboxed
+
+export namespace snk::exception_args_unboxed {
 
 // L14: class Kind(Enum):
 enum class Kind { LEX, PARSE };
-inline constexpr snakehead::Descriptor Kind_type_{"Kind", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Kind"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Kind_type_{"Kind", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Kind"), py::Kind::Enum};
 
 inline constexpr std::array<Kind, 2> enum_members_(Kind)
 {
@@ -41,14 +46,14 @@ inline const char* enum_name_(Kind c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Kind c)
+inline Int enum_value_(Kind c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Kind(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Kind, snakehead::Int value)
+inline int enum_index_(Kind, Int value)
 {
     for (Kind c : enum_members_(Kind{}))
         if (enum_value_(c) == value)
@@ -58,15 +63,15 @@ inline int enum_index_(Kind, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Kind, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Kind, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Kind";
+    message = py::to_text(value) + " is not a valid Kind";
     return message.c_str();
 }
 
 // Kind[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Kind, const snakehead::str& name)
+inline int enum_name_index_(Kind, const str& name)
 {
     for (Kind c : enum_members_(Kind{}))
         if (name == enum_name_(c))
@@ -78,49 +83,48 @@ inline std::string to_text(Kind c) { return std::string("Kind.") + enum_name_(c)
 
 inline std::string repr_text(Kind c)
 {
-    return std::string("<Kind.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Kind.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Kind c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Kind c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Kind a, Kind b) { return a == b; }
 
 // L8: @dataclass(frozen=True)
 // L9: class Pos:
 struct Pos {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int line;
-    snakehead::Int col;
+    static const py::Descriptor descriptor;
+    Int line;
+    Int col;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L19: class ParseError(Exception):
-struct ParseError : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct ParseError : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     Pos pos{};
-    snakehead::list<snakehead::str> expected{};
+    list<str> expected{};
 
     // L20: def __init__(self, pos: Pos, expected: list[str]) -> None:
-    SNK_SMALL void init_(const Pos& pos, snakehead::list<snakehead::str> expected);
+    SNK_SMALL void init_(const Pos& pos, list<str> expected);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L25: class KindError(Exception):
-struct KindError : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct KindError : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     Kind kind{};
 
     // L26: def __init__(self, kind: Kind, where: tuple[int, int]) -> None:
-    SNK_SMALL void init_(Kind kind, std::pair<snakehead::Int, snakehead::Int> where);
+    SNK_SMALL void init_(Kind kind, std::pair<Int, Int> where);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L31: def main() -> None:

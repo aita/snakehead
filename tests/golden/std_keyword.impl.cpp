@@ -14,20 +14,23 @@ import keyword;
 
 namespace snk::std_keyword {
 
+using py::list;
+
+constexpr const char* snk_file_ = "std_keyword.py";
+
 // std_keyword.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) word_item_1,
-            (snakehead::str) word_1, (snakehead::str) word_3);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (str) word_item_1, (str) word_1, (str) word_3);
 
     ::snk::keyword::snk_h_init();  SNK_CHECK_GC(2);
 
-    snakehead::print(::snk::keyword::kwlist);  SNK_CHECK_GC(4);
-    snakehead::print(::snk::keyword::softkwlist);  SNK_CHECK_GC(5);
+    py::print(::snk::keyword::kwlist);  SNK_CHECK_GC(4);
+    py::print(::snk::keyword::softkwlist);  SNK_CHECK_GC(5);
     {
-        auto&& snk_held_1 = [] {
-            static constexpr snakehead::TextRow snk_rows_[] = {
+        auto&& held = [] {
+            static constexpr py::TextRow snk_rows_[] = {
                 "if",
                 "If",
                 "match",
@@ -37,17 +40,17 @@ void snk_h_top()
                 "",
                 "yield",
             };
-            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-        }();  SNK_KEEP(snk_held_1);
-        for (snakehead::str word_item_1 : snk_held_1) {  SNK_KEEP(word_item_1); SNK_GC();
-            ::snk::std_keyword::word = word_item_1;  SNK_POLL(6);
-            ::snk::std_keyword::snk_h_set_word = true;
+            return py::of_rows<list<str>>(snk_rows_);
+        }();  SNK_KEEP(held);
+        for (str word_item_1 : held) {  SNK_KEEP(word_item_1); SNK_GC();
+            std_keyword::word = word_item_1;  SNK_POLL(6);
+            std_keyword::snk_h_set_word = true;
             // L7: print(word, keyword.iskeyword(word), keyword.issoftkeyword(word))
-            snakehead::str word_1 = ::snk::std_keyword::word;  SNK_KEEP(word_1);
-            snakehead::str word_2 = ::snk::std_keyword::word;
+            str word_1 = std_keyword::word;  SNK_KEEP(word_1);
+            str word_2 = std_keyword::word;
             bool snk_u = ::snk::keyword::iskeyword(word_2);
-            snakehead::str word_3 = ::snk::std_keyword::word;  SNK_KEEP(word_3);
-            snakehead::print(word_1, snk_u, ::snk::keyword::issoftkeyword(word_3));
+            str word_3 = std_keyword::word;  SNK_KEEP(word_3);
+            py::print(word_1, snk_u, ::snk::keyword::issoftkeyword(word_3));
                     SNK_KEEP(word_1); SNK_DROP(word_1, word_3); SNK_CHECK(7);
         }
     }
@@ -57,19 +60,19 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -79,7 +82,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_keyword::snk_h_init();  SNK_CHECK(2);
+    std_keyword::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::std_keyword

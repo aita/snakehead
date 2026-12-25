@@ -40,6 +40,9 @@ import snakehead;
 
 namespace snk::threading {
 
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Object;
+
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "_state\000acquire\000release\000locked\000";
 void _check_timeout(bool blocking, double timeout);
@@ -51,10 +54,10 @@ export namespace snk::threading {
 // L92: class Lock:
 // A lock object is a synchronization primitive.  To create a lock,
 // call threading.Lock().
-struct Lock : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int _state{};
+struct Lock : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int _state{};
 
     // L97: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -80,39 +83,38 @@ struct Lock : snakehead::Object {
 
     // L122: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object)
     //         -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // Lock's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Lock_types_[] =
-        {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member Lock_members_[] =
-        {{0, snakehead::MemberKind::Field, 1038, &Lock_types_[0],
-        static_cast<std::uint32_t>(offsetof(Lock, _state) - snakehead::object_offset_of<Lock>), 0,
-        0, 0, 0, nullptr}, {7, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {15, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {23, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr py::FieldType Lock_types_[] = {{py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member Lock_members_[] =
+        {{0, py::MemberKind::Field, 1038, &Lock_types_[0],
+        static_cast<std::uint32_t>(offsetof(Lock, _state) - py::object_offset_of<Lock>), 0, 0, 0, 0,
+        nullptr}, {7, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {15, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {23, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Lock_by_name_[] = {0, 1, 3, 2};
-inline constexpr snakehead::MemberRef Lock_vars_[] = {{0, 0}};
-inline constexpr snakehead::TypeTable Lock_table_{reflect_pool_, Lock_members_, Lock_by_name_, 4,
-        nullptr, nullptr, nullptr, 0, Lock_vars_, 1, 1};
+inline constexpr py::MemberRef Lock_vars_[] = {{0, 0}};
+inline constexpr py::TypeTable Lock_table_{reflect_pool_, Lock_members_, Lock_by_name_, 4, nullptr,
+        nullptr, nullptr, 0, Lock_vars_, 1, 1};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
 
 inline double TIMEOUT_MAX{};
 inline Lock* _counter_lock{};
-inline snakehead::Int _counter{};
+inline Int _counter{};
 
 // L34: def get_ident() -> int:
 // Return a non-zero integer that uniquely identifies the current thread
 // amongst other threads that exist simultaneously.
-SNK_SMALL snakehead::Int get_ident();
+SNK_SMALL Int get_ident();
 
 }  // namespace snk::threading
 
@@ -141,10 +143,10 @@ void _check_timeout(bool blocking, double timeout);
 export namespace snk::threading {
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, _counter_lock);
-    snakehead::trace(snk_h_tracer, _counter);
+    py::trace(tracer, _counter_lock);
+    py::trace(tracer, _counter);
 }
 
 // ../../stdlib/threading.py's top, which the initialisation runs.

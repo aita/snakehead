@@ -19,54 +19,52 @@ import snakehead;
 
 namespace snk::get_type_hints {
 
+constexpr const char* snk_file_ = "get_type_hints.py";
+
 // (the __init__ @dataclass generates)
-void Shape::init_(snakehead::str name, snakehead::Int sides)
+void Shape::init_(str name, Int sides)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    this->sides = snakehead::stored<snakehead::Int>(this, sides);
+    this->name = py::stored<str>(this, name);
+    this->sides = py::stored<Int>(this, sides);
 }
 
 // (the __init__ @dataclass generates)
-void Point::init_(double x, double y, std::variant<snakehead::str, std::monostate> label,
-        snakehead::list<snakehead::str> tags,
-        snakehead::dict<snakehead::str, snakehead::Int> counts, Color color, Shape* owner,
-        const snakehead::Descriptor* kind, snakehead::str mode,
-        std::pair<snakehead::Int, snakehead::str> pair, std::int32_t small, snakehead::Int note,
-        std::variant<snakehead::Int, std::monostate> opt,
-        std::variant<snakehead::Int, snakehead::str> either, snakehead::list<Point*> seq,
-        snakehead::Any anything, bool flag)
+void Point::init_(double x, double y, Optional<str> label, list<str> tags, dict<str, Int> counts,
+        Color color, Shape* owner, const py::Descriptor* kind, str mode, std::pair<Int, str> pair,
+        std::int32_t small, Int note, Optional<Int> opt, std::variant<Int, str> either,
+        list<Point*> seq, Any anything, bool flag)
 {
     this->x = x;
     this->y = y;
-    this->label = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, label);
-    this->tags = snakehead::stored<snakehead::list<snakehead::str>>(this, tags);
-    this->counts = snakehead::stored<snakehead::dict<snakehead::str, snakehead::Int>>(this, counts);
+    this->label = py::stored<Optional<str>>(this, label);
+    this->tags = py::stored<list<str>>(this, tags);
+    this->counts = py::stored<dict<str, Int>>(this, counts);
     this->color = color;
     this->owner = owner;
     this->kind = kind;
-    this->mode = snakehead::stored<snakehead::str>(this, mode);
-    this->pair = snakehead::stored<std::pair<snakehead::Int, snakehead::str>>(this, pair);
+    this->mode = py::stored<str>(this, mode);
+    this->pair = py::stored<std::pair<Int, str>>(this, pair);
     this->small = small;
-    this->note = snakehead::stored<snakehead::Int>(this, note);
-    this->opt = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, opt);
-    this->either = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this, either);
-    this->seq = snakehead::stored<snakehead::list<Point*>>(this, seq);
-    this->anything = snakehead::stored<snakehead::Any>(this, anything);
+    this->note = py::stored<Int>(this, note);
+    this->opt = py::stored<Optional<Int>>(this, opt);
+    this->either = py::stored<std::variant<Int, str>>(this, either);
+    this->seq = py::stored<list<Point*>>(this, seq);
+    this->anything = py::stored<Any>(this, anything);
     this->flag = flag;
 }
 
 // (the __init__ @dataclass generates)
-void Base::init_(snakehead::Int a, snakehead::str b)
+void Base::init_(Int a, str b)
 {
-    this->a = snakehead::stored<snakehead::Int>(this, a);
-    this->b = snakehead::stored<snakehead::str>(this, b);
+    this->a = py::stored<Int>(this, a);
+    this->b = py::stored<str>(this, b);
 }
 
 // (the __init__ @dataclass generates)
-void Derived::init_(snakehead::Int a, snakehead::str b, double c)
+void Derived::init_(Int a, str b, double c)
 {
-    this->a = snakehead::stored<snakehead::Int>(this, a);
-    this->b = snakehead::stored<snakehead::str>(this, b);
+    this->a = py::stored<Int>(this, a);
+    this->b = py::stored<str>(this, b);
     this->c = c;
 }
 
@@ -74,119 +72,113 @@ void Derived::init_(snakehead::Int a, snakehead::str b, double c)
 void main()
 {
     SNK_DEF("main", 52, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_2,
-            (snakehead::shadow::ErasedWide) snk_held_1, (const snakehead::Descriptor*) item_1,
-            (snakehead::list<snakehead::reflect::FieldInfo*>) tmp_1,
-            (snakehead::reflect::FieldInfo*) f);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+            (const py::Descriptor*) item_1, (list<py::reflect::FieldInfo*>) tmp_1,
+            (py::reflect::FieldInfo*) f);
 
     {
-        auto&& snk_held_2 = snakehead::dict<snakehead::str, const snakehead::Descriptor*>{
-                {"x", &snakehead::float_type}, {"y", &snakehead::float_type},
-                {"label", snakehead::type_form("str | None")},
-                {"tags", snakehead::type_form("list[str]")},
-                {"counts", snakehead::type_form("dict[str, int]")}, {"color", &Color_type_},
-                {"owner", snakehead::type_form("__main__.Shape | None")},
-                {"kind", snakehead::type_form("type[__main__.Shape]")},
-                {"mode", snakehead::type_form("typing.Literal['a', 'b']")},
-                {"pair", snakehead::type_form("tuple[int, str]")},
-                {"small", snakehead::type_form("<class 'snakehead.types.i32'>")},
-                {"note", &snakehead::int_type}, {"opt", snakehead::type_form("int | None")},
-                {"either", snakehead::type_form("int | str")},
-                {"seq", snakehead::type_form("list[__main__.Point]")},
-                {"LIMIT", snakehead::type_form("typing.ClassVar[int]")},
-                {"anything", snakehead::type_form("typing.Any")},
-                {"flag", &snakehead::bool_type}}.items();  SNK_KEEP(snk_held_2); SNK_GC();
-        for (auto snk_held_1 : snk_held_2) {  SNK_KEEP(snk_held_1); SNK_GC();
-            auto& [k, v] = snk_held_1;  SNK_POLL(53);
-            snakehead::print(k, snakehead::type_repr(v));  SNK_CHECK(54);
+        auto&& held = dict<str, const py::Descriptor*>{{"x", &py::float_type},
+                {"y", &py::float_type}, {"label", py::type_form("str | None")},
+                {"tags", py::type_form("list[str]")}, {"counts", py::type_form("dict[str, int]")},
+                {"color", &Color_type_}, {"owner", py::type_form("__main__.Shape | None")},
+                {"kind", py::type_form("type[__main__.Shape]")},
+                {"mode", py::type_form("typing.Literal['a', 'b']")},
+                {"pair", py::type_form("tuple[int, str]")},
+                {"small", py::type_form("<class 'snakehead.types.i32'>")}, {"note", &py::int_type},
+                {"opt", py::type_form("int | None")}, {"either", py::type_form("int | str")},
+                {"seq", py::type_form("list[__main__.Point]")},
+                {"LIMIT", py::type_form("typing.ClassVar[int]")},
+                {"anything", py::type_form("typing.Any")}, {"flag", &py::bool_type}}.items();
+                SNK_KEEP(held); SNK_GC();
+        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+            auto& [k, v] = held_2;  SNK_POLL(53);
+            py::print(k, py::type_repr(v));  SNK_CHECK(54);
         }
     }
-    snakehead::print(snakehead::dict<snakehead::str, const snakehead::Descriptor*>{
-            {"a", &snakehead::int_type}, {"b", &snakehead::StrObject::descriptor},
-            {"c", &snakehead::float_type}});  SNK_CHECK_GC(55);
+    py::print(dict<str, const py::Descriptor*>{{"a", &py::int_type},
+            {"b", &py::StrObject::descriptor}, {"c", &py::float_type}});  SNK_CHECK_GC(55);
     // L56: print(get_type_hints(Shape)["name"] is str)
-    const snakehead::Descriptor* item_1 = nullptr;
+    const py::Descriptor* item_1 = nullptr;
     SNK_REQUIRE(
-            (snakehead::dict<snakehead::str, const snakehead::Descriptor*>{
-            {"name", &snakehead::StrObject::descriptor},
-            {"sides", &snakehead::int_type}}.item("name", item_1)), 56);  SNK_KEEP(item_1);
-    snakehead::print(item_1 == &snakehead::StrObject::descriptor);  SNK_DROP(item_1); SNK_GC();
+            (dict<str, const py::Descriptor*>{{"name", &py::StrObject::descriptor},
+            {"sides", &py::int_type}}.item("name", item_1)), 56);  SNK_KEEP(item_1);
+    py::print(item_1 == &py::StrObject::descriptor);  SNK_DROP(item_1); SNK_GC();
     // L57: for f in reflect.fields(Point):
     //          print(f.name, f.cls)
-    snakehead::list<snakehead::reflect::FieldInfo*> tmp_1 =
-            snakehead::reflect::fields_of(&Point::descriptor);  SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
-    for (snakehead::reflect::FieldInfo* f : tmp_1) {  SNK_KEEP(f); SNK_GC_POLL(57);
-        snakehead::print(f->name, f->cls);  SNK_CHECK(58);
+    list<py::reflect::FieldInfo*> tmp_1 = py::reflect::fields_of(&Point::descriptor);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
+    for (py::reflect::FieldInfo* f : tmp_1) {  SNK_KEEP(f); SNK_GC_POLL(57);
+        py::print(f->name, f->cls);  SNK_CHECK(58);
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Shape::trace_fields(snakehead::Tracer& t) const
+void Shape::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->sides);
+    py::trace(t, this->name);
+    py::trace(t, this->sides);
 }
 
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-        false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-        snakehead::type_id("__main__", "Shape"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Shape>, 0, nullptr, &Shape_table_};
+const py::GcType Shape::gc_type{sizeof(Shape), &py::trace_object<Shape>, nullptr, false, 0,
+        &Shape::descriptor};
+const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
+        py::type_id("__main__", "Shape"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Shape>, 0, nullptr,
+        &Shape_table_};
 
-void Point::trace_fields(snakehead::Tracer& t) const
+void Point::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
-    snakehead::trace(t, this->label);
-    snakehead::trace(t, this->tags);
-    snakehead::trace(t, this->counts);
-    snakehead::trace(t, this->color);
-    snakehead::trace(t, this->owner);
-    snakehead::trace(t, this->kind);
-    snakehead::trace(t, this->mode);
-    snakehead::trace(t, this->pair);
-    snakehead::trace(t, this->small);
-    snakehead::trace(t, this->note);
-    snakehead::trace(t, this->opt);
-    snakehead::trace(t, this->either);
-    snakehead::trace(t, this->seq);
-    snakehead::trace(t, this->anything);
-    snakehead::trace(t, this->flag);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
+    py::trace(t, this->label);
+    py::trace(t, this->tags);
+    py::trace(t, this->counts);
+    py::trace(t, this->color);
+    py::trace(t, this->owner);
+    py::trace(t, this->kind);
+    py::trace(t, this->mode);
+    py::trace(t, this->pair);
+    py::trace(t, this->small);
+    py::trace(t, this->note);
+    py::trace(t, this->opt);
+    py::trace(t, this->either);
+    py::trace(t, this->seq);
+    py::trace(t, this->anything);
+    py::trace(t, this->flag);
 }
 
-const snakehead::GcType Point::gc_type{sizeof(Point), &snakehead::trace_object<Point>, nullptr,
-        false, 0, &Point::descriptor};
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
-        snakehead::type_id("__main__", "Point"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Point>, 0, nullptr, &Point_table_};
+const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
+        &Point::descriptor};
+const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Point>, 0, nullptr,
+        &Point_table_};
 
-void Base::trace_fields(snakehead::Tracer& t) const
+void Base::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
 }
 
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-        0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-        snakehead::type_id("__main__", "Base"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Base>, 0, nullptr, &Base_table_};
+const py::GcType Base::gc_type{sizeof(Base), &py::trace_object<Base>, nullptr, false, 0,
+        &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Base>, 0, nullptr,
+        &Base_table_};
 
-void Derived::trace_fields(snakehead::Tracer& t) const
+void Derived::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
-    snakehead::trace(t, this->c);
+    py::trace(t, this->c);
 }
 
-const snakehead::GcType Derived::gc_type{sizeof(Derived), &snakehead::trace_object<Derived>,
+const py::GcType Derived::gc_type{sizeof(Derived), &py::trace_object<Derived>,
         Base::gc_type.finalize, false, 0, &Derived::descriptor};
-const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &Derived::gc_type,
-        "__main__", snakehead::type_id("__main__", "Derived"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Derived>, 1, snakehead::ancestors<Base>, &Derived_table_};
+const py::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &Derived::gc_type,
+        "__main__", py::type_id("__main__", "Derived"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Derived>, 1,
+        py::ancestors<Base>, &Derived_table_};
 
 }  // namespace snk::get_type_hints

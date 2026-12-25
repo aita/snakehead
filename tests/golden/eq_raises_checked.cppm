@@ -16,26 +16,31 @@ export module eq_raises_checked;
 
 import snakehead;
 
+namespace snk::eq_raises_checked {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object;
+
+}  // namespace snk::eq_raises_checked
+
 export namespace snk::eq_raises_checked {
 
-inline constexpr const char* snk_file_ = "eq_raises_checked.py";
-
 // L7: class Strict:
-struct Strict : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
+struct Strict : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
 
     // L8: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(snakehead::Int v);
+    SNK_SMALL void init_(Int v);
 
     // L11: def __eq__(self, other: object) -> bool:
     bool eq_(Strict* other);
 
     // L18: def __ne__(self, other: Any) -> bool:
-    bool ne_(snakehead::Any other);
+    bool ne_(Any other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L24: def check(a: Strict, b: Strict) -> bool:

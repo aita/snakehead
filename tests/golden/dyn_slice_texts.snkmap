@@ -1,25 +1,25 @@
 snakehead-sourcemap 1
 file dyn_slice_texts.cppm dyn_slice_texts.py
-21 3 class Plain:
+26 3 class Plain:
 file dyn_slice_texts.impl.cpp dyn_slice_texts.py
-19 7 def each(x):
-25 8 try:
-27 9 print(x[1:2])
-l 26 31
-33 11 print("read:", e)
-l 32 35
-36 12 try:
-37 13 x[1:2] = [1]
-l 37 42
-44 15 print("store:", e)
-l 43 46
-47 16 try:
-48 17 del x[1:2]
-l 48 51
-53 19 print("del:", e)
-l 52 55
-f 20 56 7 each
-59 22 for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:
-101 23 each(v)
-f 60 105 1 <module>
-109 22 for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:
+23 7 def each(x):
+27 8 try:
+29 9 print(x[1:2])
+l 28 32
+34 11 print("read:", e)
+l 33 36
+37 12 try:
+38 13 x[1:2] = [1]
+l 38 41
+43 15 print("store:", e)
+l 42 45
+46 16 try:
+47 17 del x[1:2]
+l 47 49
+51 19 print("del:", e)
+l 50 53
+f 24 54 7 each
+57 22 for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:
+95 23 each(v)
+f 58 99 1 <module>
+103 22 for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:

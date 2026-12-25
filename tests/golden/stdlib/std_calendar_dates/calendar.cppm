@@ -37,13 +37,21 @@ export module calendar;
 import snakehead;
 import datetime;
 
+namespace snk::calendar {
+
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::Optional,
+        py::ValueError, py::fn, py::list, py::str;
+
+}  // namespace snk::calendar
+
 export namespace snk::calendar {
 
 // L59: class Month(IntEnum):
 enum class Month { JANUARY, FEBRUARY, MARCH, APRIL, MAY, JUNE, JULY, AUGUST, SEPTEMBER, OCTOBER,
         NOVEMBER, DECEMBER };
-inline constexpr snakehead::Descriptor Month_type_{"Month", nullptr, nullptr, "calendar",
-        snakehead::type_id("calendar", "Month"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Month_type_{"Month", nullptr, nullptr, "calendar",
+        py::type_id("calendar", "Month"), py::Kind::Enum};
 
 inline constexpr std::array<Month, 12> enum_members_(Month)
 {
@@ -60,14 +68,14 @@ inline const char* enum_name_(Month c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Month c)
+inline Int enum_value_(Month c)
 {
     constexpr std::int64_t values[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12};
     return values[static_cast<int>(c)];
 }
 
 // Month(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Month, snakehead::Int value)
+inline int enum_index_(Month, Int value)
 {
     for (Month c : enum_members_(Month{}))
         if (enum_value_(c) == value)
@@ -77,15 +85,15 @@ inline int enum_index_(Month, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Month, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Month, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Month";
+    message = py::to_text(value) + " is not a valid Month";
     return message.c_str();
 }
 
 // Month[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Month, const snakehead::str& name)
+inline int enum_name_index_(Month, const str& name)
 {
     for (Month c : enum_members_(Month{}))
         if (name == enum_name_(c))
@@ -93,22 +101,21 @@ inline int enum_name_index_(Month, const snakehead::str& name)
     return -1;
 }
 
-inline std::string to_text(Month c) { return snakehead::to_text(enum_value_(c)); } 
+inline std::string to_text(Month c) { return py::to_text(enum_value_(c)); } 
         // str() of an IntEnum member: its value
 
 inline std::string repr_text(Month c)
 {
-    return std::string("<Month.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Month.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Month c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Month c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Month a, Month b) { return a == b; }
 
 // L89: class Day(IntEnum):
 enum class Day { MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY };
-inline constexpr snakehead::Descriptor Day_type_{"Day", nullptr, nullptr, "calendar",
-        snakehead::type_id("calendar", "Day"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Day_type_{"Day", nullptr, nullptr, "calendar",
+        py::type_id("calendar", "Day"), py::Kind::Enum};
 
 inline constexpr std::array<Day, 7> enum_members_(Day)
 {
@@ -123,14 +130,14 @@ inline const char* enum_name_(Day c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Day c)
+inline Int enum_value_(Day c)
 {
     constexpr std::int64_t values[] = {0, 1, 2, 3, 4, 5, 6};
     return values[static_cast<int>(c)];
 }
 
 // Day(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Day, snakehead::Int value)
+inline int enum_index_(Day, Int value)
 {
     for (Day c : enum_members_(Day{}))
         if (enum_value_(c) == value)
@@ -140,15 +147,15 @@ inline int enum_index_(Day, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Day, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Day, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Day";
+    message = py::to_text(value) + " is not a valid Day";
     return message.c_str();
 }
 
 // Day[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Day, const snakehead::str& name)
+inline int enum_name_index_(Day, const str& name)
 {
     for (Day c : enum_members_(Day{}))
         if (name == enum_name_(c))
@@ -156,16 +163,15 @@ inline int enum_name_index_(Day, const snakehead::str& name)
     return -1;
 }
 
-inline std::string to_text(Day c) { return snakehead::to_text(enum_value_(c)); } 
+inline std::string to_text(Day c) { return py::to_text(enum_value_(c)); } 
         // str() of an IntEnum member: its value
 
 inline std::string repr_text(Day c)
 {
-    return std::string("<Day.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Day.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Day c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Day c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Day a, Day b) { return a == b; }
 struct Calendar;
 
@@ -173,28 +179,28 @@ struct Calendar;
 
 namespace snk::calendar {
 
-void _validate_month(snakehead::Any month);
+void _validate_month(Any month);
 
 }  // namespace snk::calendar
 
 export namespace snk::calendar {
 
-std::pair<snakehead::Int, snakehead::Int> monthrange(snakehead::Int year, snakehead::Int month);
+std::pair<Int, Int> monthrange(Int year, Int month);
 
 }  // namespace snk::calendar
 
 namespace snk::calendar {
 
-snakehead::Any _monthlen(snakehead::Any year, snakehead::Any month);
-snakehead::Any _prevmonth(snakehead::Any year, snakehead::Any month);
-snakehead::Any _nextmonth(snakehead::Any year, snakehead::Any month);
-snakehead::Any _text_calendar();
+Any _monthlen(Any year, Any month);
+Any _prevmonth(Any year, Any month);
+Any _nextmonth(Any year, Any month);
+Any _text_calendar();
 
 }  // namespace snk::calendar
 
 export namespace snk::calendar {
 
-snakehead::str formatstring(snakehead::Any cols, snakehead::Int colwidth, snakehead::Int spacing);
+str formatstring(Any cols, Int colwidth, Int spacing);
 
 }  // namespace snk::calendar
 
@@ -208,33 +214,33 @@ constexpr std::int64_t _spacing = 6;
 export namespace snk::calendar {
 
 // L42: class IllegalMonthError(ValueError):
-struct IllegalMonthError : snakehead::ValueError {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int month{};
+struct IllegalMonthError : ValueError {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int month{};
 
     // L43: def __init__(self, month: int) -> None:
-    SNK_SMALL void init_(snakehead::Int month);
+    SNK_SMALL void init_(Int month);
 
     // L46: def __str__(self):
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L50: class IllegalWeekdayError(ValueError):
-struct IllegalWeekdayError : snakehead::ValueError {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int weekday{};
+struct IllegalWeekdayError : ValueError {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int weekday{};
 
     // L51: def __init__(self, weekday: int) -> None:
-    SNK_SMALL void init_(snakehead::Int weekday);
+    SNK_SMALL void init_(Int weekday);
 
     // L54: def __str__(self):
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::calendar
@@ -243,25 +249,25 @@ namespace snk::calendar {
 
 // L111: class _Names:
 // A read-only list of names (CPython's are computed for the locale)
-struct Names_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any _names{};
-    snakehead::Any dyn_attrs_{};
+struct Names_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _names{};
+    Any dyn_attrs_{};
 
     // L114: def __init__(self, names):
-    SNK_SMALL void init_(snakehead::Any names);
+    SNK_SMALL void init_(Any names);
 
     // L117: def __getitem__(self, i: Any) -> Any:
-    SNK_SMALL snakehead::Any snk_u_ZuZugetitem_Zu(snakehead::Any i);
+    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any i);
 
     // L120: def __len__(self):
-    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
     // L123: def __iter__(self):
-    SNK_SMALL snakehead::Any snk_u_ZuZuiter_Zu();
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::calendar
@@ -271,53 +277,45 @@ export namespace snk::calendar {
 // L201: class Calendar:
 // Base calendar class. This class doesn't do any formatting. It simply
 // provides data to subclasses.
-struct Calendar : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int firstweekday{};
-    snakehead::Any dyn_attrs_{};
+struct Calendar : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int firstweekday{};
+    Any dyn_attrs_{};
 
-    SNK_SMALL void init_(snakehead::Int firstweekday = 0);
+    SNK_SMALL void init_(Int firstweekday = 0);
 
-    SNK_SMALL snakehead::Int getfirstweekday();
+    SNK_SMALL Int getfirstweekday();
 
-    SNK_SMALL void setfirstweekday(snakehead::Int firstweekday);
+    SNK_SMALL void setfirstweekday(Int firstweekday);
 
-    SNK_SMALL snakehead::Iterator<snakehead::Int>* iterweekdays();
+    SNK_SMALL Iterator<Int>* iterweekdays();
 
-    SNK_SMALL snakehead::Iterator<::snk::datetime::snk_h_type_date*>* itermonthdates(
-            snakehead::Int year, snakehead::Int month);
+    SNK_SMALL Iterator<::snk::datetime::snk_h_type_date*>* itermonthdates(Int year, Int month);
 
-    snakehead::Any _weeks_of_dates(snakehead::Any year, snakehead::Any month);
+    Any _weeks_of_dates(Any year, Any month);
 
-    SNK_SMALL snakehead::Iterator<snakehead::Any>* itermonthdays(snakehead::Int year,
-            snakehead::Int month);
+    SNK_SMALL Iterator<Any>* itermonthdays(Int year, Int month);
 
-    SNK_SMALL snakehead::Iterator<snakehead::Any>* itermonthdays2(snakehead::Int year,
-            snakehead::Int month);
+    SNK_SMALL Iterator<Any>* itermonthdays2(Int year, Int month);
 
-    SNK_SMALL snakehead::Iterator<snakehead::Any>* itermonthdays3(snakehead::Int year,
-            snakehead::Int month);
+    SNK_SMALL Iterator<Any>* itermonthdays3(Int year, Int month);
 
-    SNK_SMALL snakehead::Iterator<snakehead::Any>* itermonthdays4(snakehead::Int year,
-            snakehead::Int month);
+    SNK_SMALL Iterator<Any>* itermonthdays4(Int year, Int month);
 
-    SNK_SMALL snakehead::list<snakehead::Any> monthdatescalendar(snakehead::Int year,
-            snakehead::Int month);
+    SNK_SMALL list<Any> monthdatescalendar(Int year, Int month);
 
-    snakehead::list<snakehead::Any> monthdays2calendar(snakehead::Int year, snakehead::Int month);
+    list<Any> monthdays2calendar(Int year, Int month);
 
-    snakehead::list<snakehead::Any> monthdayscalendar(snakehead::Int year, snakehead::Int month);
+    list<Any> monthdayscalendar(Int year, Int month);
 
-    snakehead::list<snakehead::Any> yeardatescalendar(snakehead::Int year,
-            snakehead::Int width = 3);
+    list<Any> yeardatescalendar(Int year, Int width = 3);
 
-    snakehead::list<snakehead::Any> yeardays2calendar(snakehead::Int year,
-            snakehead::Int width = 3);
+    list<Any> yeardays2calendar(Int year, Int width = 3);
 
-    snakehead::list<snakehead::Any> yeardayscalendar(snakehead::Int year, snakehead::Int width = 3);
+    list<Any> yeardayscalendar(Int year, Int width = 3);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 struct TextCalendar;
@@ -327,10 +325,9 @@ struct TextCalendar;
 //         a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in
 //         row) for j in range(height):
 struct _genexpr_435_20_closure_0 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_colwidth, snakehead::Any _gen_self,
-            snakehead::Any theyear);
-    void trace_fields(snakehead::Tracer&) const;
+    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_colwidth, Any _gen_self,
+            Any theyear);
+    void trace_fields(py::Tracer&) const;
 };
 
 // L435: (self.formatmonthname(theyear, k, colwidth, False) for k in months) a(formatstring(names,
@@ -338,285 +335,272 @@ struct _genexpr_435_20_closure_0 {
 //         a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in
 //         row) for j in range(height):
 struct lambda_closure_1 {
-    snakehead::Cell<snakehead::Any>* colwidth;
-    snakehead::Any operator()();
-    void trace_fields(snakehead::Tracer& t) const;
+    py::Cell<Any>* colwidth;
+    Any operator()();
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L439: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height =
 //         max(len(cal) for cal in row) for j in range(height):
 struct _genexpr_439_22_closure_2 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_header);
-    void trace_fields(snakehead::Tracer&) const;
+    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_header);
+    void trace_fields(py::Tracer&) const;
 };
 
 // L439: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height =
 //         max(len(cal) for cal in row) for j in range(height):
 struct lambda_closure_3 {
-    snakehead::Cell<snakehead::Any>* header;
-    snakehead::Any operator()();
-    void trace_fields(snakehead::Tracer& t) const;
+    py::Cell<Any>* header;
+    Any operator()();
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L341: class TextCalendar(Calendar):
 // Subclass of Calendar that outputs a calendar as a simple plain text
 // similar to the UNIX program cal.
 struct TextCalendar : Calendar {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    SNK_SMALL void prweek(snakehead::Any theweek, snakehead::Int width);
+    SNK_SMALL void prweek(Any theweek, Int width);
 
-    snakehead::str formatday(snakehead::Int day, snakehead::Int weekday, snakehead::Int width);
+    str formatday(Int day, Int weekday, Int width);
 
-    snakehead::str formatweek(snakehead::Any theweek, snakehead::Int width);
+    str formatweek(Any theweek, Int width);
 
-    snakehead::str formatweekday(snakehead::Int day, snakehead::Int width);
+    str formatweekday(Int day, Int width);
 
-    snakehead::str formatweekheader(snakehead::Int width);
+    str formatweekheader(Int width);
 
-    snakehead::str formatmonthname(snakehead::Int theyear, snakehead::Int themonth,
-            snakehead::Int width, bool withyear = true);
+    str formatmonthname(Int theyear, Int themonth, Int width, bool withyear = true);
 
-    SNK_SMALL void prmonth(snakehead::Int theyear, snakehead::Int themonth, snakehead::Int w = 0,
-            snakehead::Int l = 0);
+    SNK_SMALL void prmonth(Int theyear, Int themonth, Int w = 0, Int l = 0);
 
-    snakehead::str formatmonth(snakehead::Int theyear, snakehead::Int themonth,
-            snakehead::Int w = 0, snakehead::Int l = 0);
+    str formatmonth(Int theyear, Int themonth, Int w = 0, Int l = 0);
 
-    snakehead::str formatyear(snakehead::Int theyear, snakehead::Int w = 2, snakehead::Int l = 1,
-            snakehead::Int c = 6, snakehead::Int m = 3);
+    str formatyear(Int theyear, Int w = 2, Int l = 1, Int c = 6, Int m = 3);
 
-    SNK_SMALL void pryear(snakehead::Int theyear, snakehead::Int w = 0, snakehead::Int l = 0,
-            snakehead::Int c = 6, snakehead::Int m = 3);
+    SNK_SMALL void pryear(Int theyear, Int w = 0, Int l = 0, Int c = 6, Int m = 3);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L461: class HTMLCalendar(Calendar):
 // This calendar returns complete HTML pages.
 struct HTMLCalendar : Calendar {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    snakehead::str formatday(snakehead::Int day, snakehead::Int weekday);
+    str formatday(Int day, Int weekday);
 
-    snakehead::str formatweek(snakehead::Any theweek);
+    str formatweek(Any theweek);
 
-    snakehead::str formatweekday(snakehead::Int day);
+    str formatweekday(Int day);
 
-    snakehead::str formatweekheader();
+    str formatweekheader();
 
-    snakehead::str formatmonthname(snakehead::Int theyear, snakehead::Int themonth,
-            bool withyear = true);
+    str formatmonthname(Int theyear, Int themonth, bool withyear = true);
 
-    snakehead::str formatmonth(snakehead::Int theyear, snakehead::Int themonth,
-            bool withyear = true);
+    str formatmonth(Int theyear, Int themonth, bool withyear = true);
 
-    snakehead::str formatyear(snakehead::Int theyear, snakehead::Int width = 3);
+    str formatyear(Int theyear, Int width = 3);
 
-    snakehead::str formatyearpage(snakehead::Int theyear, snakehead::Int width = 3,
-            std::variant<snakehead::str, std::monostate> css =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "calendar.css"},
-            std::variant<snakehead::str, std::monostate> encoding =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    str formatyearpage(Int theyear, Int width = 3,
+            Optional<str> css = Optional<str>{py::some, "calendar.css"},
+            Optional<str> encoding = Optional<str>{py::nothing});
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Any snk_u_ZuZuall_Zu{};
-inline snakehead::Any error{};
-inline snakehead::Any mdays{};
-inline snakehead::Any day_name{};
-inline snakehead::Any day_abbr{};
-inline snakehead::Any month_name{};
-inline snakehead::Any month_abbr{};
-inline snakehead::Any snk_u_Zudyncls_HTMLCalendarZd_cssclasses{};
-inline snakehead::Any snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head{};
-inline snakehead::Any snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday{};
-inline snakehead::Any snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head{};
-inline snakehead::Any snk_u_Zudyncls_HTMLCalendarZd_cssclass_month{};
-inline snakehead::Any snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head{};
-inline snakehead::Any snk_u_Zudyncls_HTMLCalendarZd_cssclass_year{};
-inline snakehead::Any c{};
-inline snakehead::Any EPOCH_ORD_{};
-inline snakehead::Int JANUARY{};
-inline snakehead::Int FEBRUARY{};
-inline snakehead::Int MARCH{};
-inline snakehead::Int APRIL{};
-inline snakehead::Int MAY{};
-inline snakehead::Int JUNE{};
-inline snakehead::Int JULY{};
-inline snakehead::Int AUGUST{};
-inline snakehead::Int SEPTEMBER{};
-inline snakehead::Int OCTOBER{};
-inline snakehead::Int NOVEMBER{};
-inline snakehead::Int DECEMBER{};
-inline snakehead::Int MONDAY{};
-inline snakehead::Int TUESDAY{};
-inline snakehead::Int WEDNESDAY{};
-inline snakehead::Int THURSDAY{};
-inline snakehead::Int FRIDAY{};
-inline snakehead::Int SATURDAY{};
-inline snakehead::Int SUNDAY{};
-inline snakehead::Int snk_h_default_formatZd_colwidth{};
-inline snakehead::Int snk_h_default_formatZd_spacing{};
-inline snakehead::Int snk_h_default_formatstringZd_colwidth{};
-inline snakehead::Int snk_h_default_formatstringZd_spacing{};
-inline snakehead::Int EPOCH{};
+inline Any snk_u_ZuZuall_Zu{};
+inline Any error{};
+inline Any mdays{};
+inline Any day_name{};
+inline Any day_abbr{};
+inline Any month_name{};
+inline Any month_abbr{};
+inline Any snk_u_Zudyncls_HTMLCalendarZd_cssclasses{};
+inline Any snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head{};
+inline Any snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday{};
+inline Any snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head{};
+inline Any snk_u_Zudyncls_HTMLCalendarZd_cssclass_month{};
+inline Any snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head{};
+inline Any snk_u_Zudyncls_HTMLCalendarZd_cssclass_year{};
+inline Any c{};
+inline Any EPOCH_ORD_{};
+inline Int JANUARY{};
+inline Int FEBRUARY{};
+inline Int MARCH{};
+inline Int APRIL{};
+inline Int MAY{};
+inline Int JUNE{};
+inline Int JULY{};
+inline Int AUGUST{};
+inline Int SEPTEMBER{};
+inline Int OCTOBER{};
+inline Int NOVEMBER{};
+inline Int DECEMBER{};
+inline Int MONDAY{};
+inline Int TUESDAY{};
+inline Int WEDNESDAY{};
+inline Int THURSDAY{};
+inline Int FRIDAY{};
+inline Int SATURDAY{};
+inline Int SUNDAY{};
+inline Int snk_h_default_formatZd_colwidth{};
+inline Int snk_h_default_formatZd_spacing{};
+inline Int snk_h_default_formatstringZd_colwidth{};
+inline Int snk_h_default_formatstringZd_spacing{};
+inline Int EPOCH{};
 
 // L216: def iterweekdays(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Calendar_iterweekdays final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Calendar_iterweekdays final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
+    void close_dropped() override { py::close_generator(this); }
     Calendar* self = nullptr;
-    snakehead::Any i;
-    snakehead::Any _dyn_i_221_8;
-    snakehead::Any tmp_1;
-    snakehead::Any tmp_2;
-    snakehead::Iterator<snakehead::Any>* tmp_3 = nullptr;
-    snakehead::Any tmp_4;
-    snakehead::Int tmp_5;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    Any i;
+    Any _dyn_i_221_8;
+    Any tmp_1;
+    Any tmp_2;
+    Iterator<Any>* tmp_3 = nullptr;
+    Any tmp_4;
+    Int tmp_5;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
     explicit Calendar_iterweekdays(Calendar* self);
 
     // L221: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Int& out);
+    bool body_1(Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L259: def itermonthdays3(self, year: int, month: int) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Calendar_itermonthdays3 final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Calendar_itermonthdays3 final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Calendar* self = nullptr;
-    snakehead::Int year;
-    snakehead::Int month;
-    snakehead::Any day1;
-    snakehead::Any ndays;
-    snakehead::Any days_before;
-    snakehead::Any days_after;
-    snakehead::Any y;
-    snakehead::Any m;
-    snakehead::Any end;
-    snakehead::Any d;
-    snakehead::Int _dyn_d_269_8;
-    snakehead::Int _dyn_d_271_8;
-    snakehead::Int _dyn_d_274_8;
-    snakehead::Any tmp_1;
-    snakehead::Any tmp_2;
-    snakehead::Any tmp_3;
-    snakehead::Any tmp_4;
-    snakehead::Any tmp_5;
-    snakehead::Any tmp_6;
-    snakehead::Any tmp_7;
-    snakehead::Any tmp_8;
-    std::pair<snakehead::Int, snakehead::Int> monthrange_1;
-    std::pair<snakehead::Any, snakehead::Any> values_1;
-    snakehead::Any tmp_9;
-    snakehead::Any tmp_10;
-    snakehead::Any tmp_11;
-    snakehead::Any tmp_12;
-    snakehead::Any tmp_13;
-    snakehead::Any _prevmonth_1;
-    std::pair<snakehead::Any, snakehead::Any> values_2;
-    snakehead::Any _monthlen_1;
-    snakehead::Any tmp_14;
-    snakehead::Any tmp_15;
-    snakehead::Any tmp_16;
-    snakehead::Int tmp_17;
-    snakehead::Int _dyn_d_269_8_from_1;
-    snakehead::Any tmp_18;
-    snakehead::Int tmp_19;
-    snakehead::Int _dyn_d_269_8_to_1;
-    snakehead::RangeLoop<true> _dyn_d_269_8_range_1;
-    snakehead::Int _dyn_d_271_8_from_1;
-    snakehead::Any tmp_20;
-    snakehead::Any tmp_21;
-    snakehead::Int tmp_22;
-    snakehead::Int _dyn_d_271_8_to_1;
-    snakehead::RangeLoop<true> _dyn_d_271_8_range_1;
-    snakehead::Any _nextmonth_1;
-    std::pair<snakehead::Any, snakehead::Any> values_3;
-    snakehead::Int _dyn_d_274_8_from_1;
-    snakehead::Any tmp_23;
-    snakehead::Any tmp_24;
-    snakehead::Int tmp_25;
-    snakehead::Int _dyn_d_274_8_to_1;
-    snakehead::RangeLoop<true> _dyn_d_274_8_range_1;
+    Int year;
+    Int month;
+    Any day1;
+    Any ndays;
+    Any days_before;
+    Any days_after;
+    Any y;
+    Any m;
+    Any end;
+    Any d;
+    Int _dyn_d_269_8;
+    Int _dyn_d_271_8;
+    Int _dyn_d_274_8;
+    Any tmp_1;
+    Any tmp_2;
+    Any tmp_3;
+    Any tmp_4;
+    Any tmp_5;
+    Any tmp_6;
+    Any tmp_7;
+    Any tmp_8;
+    std::pair<Int, Int> monthrange_1;
+    std::pair<Any, Any> values_1;
+    Any tmp_9;
+    Any tmp_10;
+    Any tmp_11;
+    Any tmp_12;
+    Any tmp_13;
+    Any _prevmonth_1;
+    std::pair<Any, Any> values_2;
+    Any _monthlen_1;
+    Any tmp_14;
+    Any tmp_15;
+    Any tmp_16;
+    Int tmp_17;
+    Int _dyn_d_269_8_from_1;
+    Any tmp_18;
+    Int tmp_19;
+    Int _dyn_d_269_8_to_1;
+    py::RangeLoop<true> _dyn_d_269_8_range_1;
+    Int _dyn_d_271_8_from_1;
+    Any tmp_20;
+    Any tmp_21;
+    Int tmp_22;
+    Int _dyn_d_271_8_to_1;
+    py::RangeLoop<true> _dyn_d_271_8_range_1;
+    Any _nextmonth_1;
+    std::pair<Any, Any> values_3;
+    Int _dyn_d_274_8_from_1;
+    Any tmp_23;
+    Any tmp_24;
+    Int tmp_25;
+    Int _dyn_d_274_8_to_1;
+    py::RangeLoop<true> _dyn_d_274_8_range_1;
 
-    Calendar_itermonthdays3(Calendar* self, snakehead::Int year, snakehead::Int month);
+    Calendar_itermonthdays3(Calendar* self, Int year, Int month);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L224: def itermonthdates(self, year: int, month: int) -> Iterator[datetime.date]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Calendar_itermonthdates final
-        : snakehead::Generator<::snk::datetime::snk_h_type_date*, snakehead::NoneType,
-        snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+        : Generator<::snk::datetime::snk_h_type_date*, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Calendar* self = nullptr;
-    snakehead::Int year;
-    snakehead::Int month;
-    snakehead::Any y;
-    snakehead::Any m;
-    snakehead::Any d;
-    snakehead::Any snk_h_item230_12;
-    snakehead::Any _dyn_y_230_8;
-    snakehead::Any _dyn_m_230_8;
-    snakehead::Any _dyn_d_230_8;
-    snakehead::Any tmp_1;
-    snakehead::Any tmp_2;
-    snakehead::Any tmp_3;
-    ::snk::calendar::Calendar_itermonthdays3* Calendar_itermonthdays3_1 = nullptr;
-    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_1;
-    snakehead::Int tmp_4;
-    snakehead::Int tmp_5;
-    snakehead::Int tmp_6;
+    Int year;
+    Int month;
+    Any y;
+    Any m;
+    Any d;
+    Any snk_h_item230_12;
+    Any _dyn_y_230_8;
+    Any _dyn_m_230_8;
+    Any _dyn_d_230_8;
+    Any tmp_1;
+    Any tmp_2;
+    Any tmp_3;
+    calendar::Calendar_itermonthdays3* Calendar_itermonthdays3_1 = nullptr;
+    std::tuple<Any, Any, Any> values_1;
+    Int tmp_4;
+    Int tmp_5;
+    Int tmp_6;
     ::snk::datetime::snk_h_type_date* date_1 = nullptr;
 
-    Calendar_itermonthdates(Calendar* self, snakehead::Int year, snakehead::Int month);
+    Calendar_itermonthdates(Calendar* self, Int year, Int month);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(::snk::datetime::snk_h_type_date*& out);
@@ -628,168 +612,165 @@ struct Calendar_itermonthdates final
     // The next value into `out`, or false when the generator is finished.
     bool next(::snk::datetime::snk_h_type_date*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L237: def itermonthdays(self, year: int, month: int) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Calendar_itermonthdays final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Calendar_itermonthdays final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Calendar* self = nullptr;
-    snakehead::Int year;
-    snakehead::Int month;
-    snakehead::Any day1;
-    snakehead::Any ndays;
-    snakehead::Any days_before;
-    snakehead::Any i;
-    snakehead::Any days_after;
-    snakehead::Int _dyn_i_244_8;
-    snakehead::Int _dyn_from_246_8;
-    snakehead::Int _dyn_i_248_8;
-    snakehead::Any tmp_1;
-    snakehead::Any tmp_2;
-    snakehead::Any tmp_3;
-    snakehead::Any tmp_4;
-    snakehead::Any tmp_5;
-    std::pair<snakehead::Int, snakehead::Int> monthrange_1;
-    std::pair<snakehead::Any, snakehead::Any> values_1;
-    snakehead::Any tmp_6;
-    snakehead::Any tmp_7;
-    snakehead::Int _dyn_i_244_8_from_1;
-    snakehead::Any tmp_8;
-    snakehead::Int tmp_9;
-    snakehead::Int _dyn_i_244_8_to_1;
-    snakehead::RangeLoop<true> _dyn_i_244_8_range_1;
-    snakehead::Int _dyn_from_246_8_from_1;
-    snakehead::Any tmp_10;
-    snakehead::Any tmp_11;
-    snakehead::Int tmp_12;
-    snakehead::Int _dyn_from_246_8_to_1;
-    snakehead::RangeLoop<true> _dyn_from_246_8_range_1;
-    snakehead::Any tmp_13;
-    snakehead::Any tmp_14;
-    snakehead::Any tmp_15;
-    snakehead::Int _dyn_i_248_8_from_1;
-    snakehead::Any tmp_16;
-    snakehead::Int tmp_17;
-    snakehead::Int _dyn_i_248_8_to_1;
-    snakehead::RangeLoop<true> _dyn_i_248_8_range_1;
+    Int year;
+    Int month;
+    Any day1;
+    Any ndays;
+    Any days_before;
+    Any i;
+    Any days_after;
+    Int _dyn_i_244_8;
+    Int _dyn_from_246_8;
+    Int _dyn_i_248_8;
+    Any tmp_1;
+    Any tmp_2;
+    Any tmp_3;
+    Any tmp_4;
+    Any tmp_5;
+    std::pair<Int, Int> monthrange_1;
+    std::pair<Any, Any> values_1;
+    Any tmp_6;
+    Any tmp_7;
+    Int _dyn_i_244_8_from_1;
+    Any tmp_8;
+    Int tmp_9;
+    Int _dyn_i_244_8_to_1;
+    py::RangeLoop<true> _dyn_i_244_8_range_1;
+    Int _dyn_from_246_8_from_1;
+    Any tmp_10;
+    Any tmp_11;
+    Int tmp_12;
+    Int _dyn_from_246_8_to_1;
+    py::RangeLoop<true> _dyn_from_246_8_range_1;
+    Any tmp_13;
+    Any tmp_14;
+    Any tmp_15;
+    Int _dyn_i_248_8_from_1;
+    Any tmp_16;
+    Int tmp_17;
+    Int _dyn_i_248_8_to_1;
+    py::RangeLoop<true> _dyn_i_248_8_range_1;
 
-    Calendar_itermonthdays(Calendar* self, snakehead::Int year, snakehead::Int month);
+    Calendar_itermonthdays(Calendar* self, Int year, Int month);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L251: def itermonthdays2(self, year: int, month: int) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Calendar_itermonthdays2 final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Calendar_itermonthdays2 final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
+    void close_dropped() override { py::close_generator(this); }
     Calendar* self = nullptr;
-    snakehead::Int year;
-    snakehead::Int month;
-    snakehead::Any i;
-    snakehead::Any d;
-    snakehead::Any snk_h_item256_12;
-    snakehead::Any _dyn_i_256_8;
-    snakehead::Any _dyn_d_256_8;
-    snakehead::Any tmp_1;
-    snakehead::Any tmp_2;
-    snakehead::Iterator<snakehead::Any>* itermonthdays_1 = nullptr;
-    snakehead::Any snk_u;
-    snakehead::Any tmp_3;
-    snakehead::Iterator<snakehead::Any>* tmp_4 = nullptr;
-    std::pair<snakehead::Any, snakehead::Any> values_1;
-    snakehead::Any tmp_5;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    Int year;
+    Int month;
+    Any i;
+    Any d;
+    Any snk_h_item256_12;
+    Any _dyn_i_256_8;
+    Any _dyn_d_256_8;
+    Any tmp_1;
+    Any tmp_2;
+    Iterator<Any>* itermonthdays_1 = nullptr;
+    Any snk_u;
+    Any tmp_3;
+    Iterator<Any>* tmp_4 = nullptr;
+    std::pair<Any, Any> values_1;
+    Any tmp_5;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    Calendar_itermonthdays2(Calendar* self, snakehead::Int year, snakehead::Int month);
+    Calendar_itermonthdays2(Calendar* self, Int year, Int month);
 
     // L256: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L277: def itermonthdays4(self, year: int, month: int) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Calendar_itermonthdays4 final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Calendar_itermonthdays4 final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Calendar* self = nullptr;
-    snakehead::Int year;
-    snakehead::Int month;
-    snakehead::Any i;
-    snakehead::Any y;
-    snakehead::Any m;
-    snakehead::Any d;
-    snakehead::Int snk_h_count282_28;
-    snakehead::Any snk_h_counted282_28;
-    snakehead::Any snk_h_unpacked282_12_0;
-    snakehead::Any snk_h_unpacked282_15_1;
-    snakehead::Any _dyn_i_282_8;
-    snakehead::Any _dyn_y_282_8;
-    snakehead::Any _dyn_m_282_8;
-    snakehead::Any _dyn_d_282_8;
-    snakehead::Any tmp_1;
-    snakehead::Any tmp_2;
-    snakehead::Any tmp_3;
-    snakehead::Any tmp_4;
-    ::snk::calendar::Calendar_itermonthdays3* Calendar_itermonthdays3_1 = nullptr;
-    std::pair<snakehead::Any, snakehead::Any> values_1;
-    std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_2;
-    snakehead::Any tmp_5;
-    snakehead::Any tmp_6;
+    Int year;
+    Int month;
+    Any i;
+    Any y;
+    Any m;
+    Any d;
+    Int snk_h_count282_28;
+    Any snk_h_counted282_28;
+    Any snk_h_unpacked282_12_0;
+    Any snk_h_unpacked282_15_1;
+    Any _dyn_i_282_8;
+    Any _dyn_y_282_8;
+    Any _dyn_m_282_8;
+    Any _dyn_d_282_8;
+    Any tmp_1;
+    Any tmp_2;
+    Any tmp_3;
+    Any tmp_4;
+    calendar::Calendar_itermonthdays3* Calendar_itermonthdays3_1 = nullptr;
+    std::pair<Any, Any> values_1;
+    std::tuple<Any, Any, Any> values_2;
+    Any tmp_5;
+    Any tmp_6;
 
-    Calendar_itermonthdays4(Calendar* self, snakehead::Int year, snakehead::Int month);
+    Calendar_itermonthdays4(Calendar* self, Int year, Int month);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::calendar
@@ -801,86 +782,82 @@ namespace snk::calendar {
 //         a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in
 //         row) for j in range(height):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_435_20_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_435_20_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    static inline constinit const snakehead::dyn::Site site_formatmonthname_1{"formatmonthname"};
-    snakehead::Any _gen_iter;
-    snakehead::fn<snakehead::Any()> _gen_read_colwidth;
-    snakehead::Any _gen_self;
-    snakehead::Any theyear;
-    snakehead::Any k;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any snk_u;
-    snakehead::Any tmp_2;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    static inline constinit const py::dyn::Site site_formatmonthname_1{"formatmonthname"};
+    Any _gen_iter;
+    fn<Any()> _gen_read_colwidth;
+    Any _gen_self;
+    Any theyear;
+    Any k;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any snk_u;
+    Any tmp_2;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_435_20_gen(snakehead::Any _gen_iter,
-            snakehead::fn<snakehead::Any()> _gen_read_colwidth, snakehead::Any _gen_self,
-            snakehead::Any theyear);
+    _genexpr_435_20_gen(Any _gen_iter, fn<Any()> _gen_read_colwidth, Any _gen_self, Any theyear);
 
     // L435: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L439: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height =
 //         max(len(cal) for cal in row) for j in range(height):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_439_22_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_439_22_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::fn<snakehead::Any()> _gen_read_header;
-    snakehead::Any k;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    fn<Any()> _gen_read_header;
+    Any k;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_439_22_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_header);
+    _genexpr_439_22_gen(Any _gen_iter, fn<Any()> _gen_read_header);
 
     // L439: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::calendar
@@ -889,19 +866,19 @@ export namespace snk::calendar {
 
 // L137: def isleap(year: int) -> bool:
 // Return True for leap years, False for non-leap years.
-SNK_SMALL bool isleap(snakehead::Int year);
+SNK_SMALL bool isleap(Int year);
 
 // L142: def leapdays(y1: int, y2: int) -> int:
 // Return number of leap years in range [y1, y2).
 // Assume y1 <= y2.
-SNK_SMALL snakehead::Int leapdays(snakehead::Int y1, snakehead::Int y2);
+SNK_SMALL Int leapdays(Int y1, Int y2);
 
 }  // namespace snk::calendar
 
 namespace snk::calendar {
 
 // L150: def _ordinal(year, month, day):
-snakehead::Any _ordinal(snakehead::Any year, snakehead::Any month, snakehead::Any day);
+Any _ordinal(Any year, Any month, Any day);
 
 }  // namespace snk::calendar
 
@@ -909,79 +886,75 @@ export namespace snk::calendar {
 
 // L161: def weekday(year: int, month: int, day: int) -> int:
 // Return weekday (0-6 ~ Mon-Sun) for year, month (1-12), day (1-31).
-snakehead::Int weekday(snakehead::Int year, snakehead::Int month, snakehead::Int day);
+Int weekday(Int year, Int month, Int day);
 
 }  // namespace snk::calendar
 
 namespace snk::calendar {
 
 // L170: def _validate_month(month):
-void _validate_month(snakehead::Any month);
+void _validate_month(Any month);
 
 }  // namespace snk::calendar
 
 export namespace snk::calendar {
 
 // L174: def monthrange(year: int, month: int) -> tuple[int, int]:
-std::pair<snakehead::Int, snakehead::Int> monthrange(snakehead::Int year, snakehead::Int month);
+std::pair<Int, Int> monthrange(Int year, Int month);
 
 }  // namespace snk::calendar
 
 namespace snk::calendar {
 
 // L183: def _monthlen(year, month):
-snakehead::Any _monthlen(snakehead::Any year, snakehead::Any month);
+Any _monthlen(Any year, Any month);
 
 // L187: def _prevmonth(year, month):
-snakehead::Any _prevmonth(snakehead::Any year, snakehead::Any month);
+Any _prevmonth(Any year, Any month);
 
 // L194: def _nextmonth(year, month):
-snakehead::Any _nextmonth(snakehead::Any year, snakehead::Any month);
+Any _nextmonth(Any year, Any month);
 
 }  // namespace snk::calendar
 
 export namespace snk::calendar {
 
 // L602: def firstweekday() -> int:
-SNK_SMALL snakehead::Int firstweekday();
+SNK_SMALL Int firstweekday();
 
 // L606: def setfirstweekday(firstweekday: int) -> None:
-void setfirstweekday(snakehead::Int firstweekday);
+void setfirstweekday(Int firstweekday);
 
 // L612: def monthcalendar(year: int, month: int) -> list[Any]:
-SNK_SMALL snakehead::list<snakehead::Any> monthcalendar(snakehead::Int year, snakehead::Int month);
+SNK_SMALL list<Any> monthcalendar(Int year, Int month);
 
 // L616: def prweek(theweek: Any, width: int) -> None:
-SNK_SMALL void prweek(snakehead::Any theweek, snakehead::Int width);
+SNK_SMALL void prweek(Any theweek, Int width);
 
 // L620: def week(theweek: Any, width: int) -> str:
-SNK_SMALL snakehead::str week(snakehead::Any theweek, snakehead::Int width);
+SNK_SMALL str week(Any theweek, Int width);
 
 // L624: def weekheader(width: int) -> str:
-SNK_SMALL snakehead::str weekheader(snakehead::Int width);
+SNK_SMALL str weekheader(Int width);
 
 // L628: def prmonth(theyear: int, themonth: int, w: int = 0, l: int = 0) -> None:
-SNK_SMALL void prmonth(snakehead::Int theyear, snakehead::Int themonth, snakehead::Int w = 0,
-        snakehead::Int l = 0);
+SNK_SMALL void prmonth(Int theyear, Int themonth, Int w = 0, Int l = 0);
 
 // L632: def month(theyear: int, themonth: int, w: int = 0, l: int = 0) -> str:
-SNK_SMALL snakehead::str month(snakehead::Int theyear, snakehead::Int themonth,
-        snakehead::Int w = 0, snakehead::Int l = 0);
+SNK_SMALL str month(Int theyear, Int themonth, Int w = 0, Int l = 0);
 
 // L636: def calendar(theyear: int, w: int = 2, l: int = 1, c: int = 6, m: int = 3) -> str:
-SNK_SMALL snakehead::str calendar(snakehead::Int theyear, snakehead::Int w = 2,
-        snakehead::Int l = 1, snakehead::Int c = 6, snakehead::Int m = 3);
+SNK_SMALL str calendar(Int theyear, Int w = 2, Int l = 1, Int c = 6, Int m = 3);
 
 // L640: def prcal(theyear: int, w: int = 0, l: int = 0, c: int = 6, m: int = 3) -> None:
-SNK_SMALL void prcal(snakehead::Int theyear, snakehead::Int w = 0, snakehead::Int l = 0,
-        snakehead::Int c = 6, snakehead::Int m = 3);
+SNK_SMALL void prcal(Int theyear, Int w = 0, Int l = 0, Int c = 6, Int m = 3);
 
 }  // namespace snk::calendar
 
 namespace snk::calendar {
 
 // L644: def _text_calendar():
-SNK_SMALL snakehead::Any _text_calendar();
+SNK_SMALL Any _text_calendar();
 
 }  // namespace snk::calendar
 
@@ -989,58 +962,58 @@ export namespace snk::calendar {
 
 // L653: def format(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> None:
 // Prints multi-column formatting for year calendars
-SNK_SMALL void format(snakehead::Any cols, snakehead::Int colwidth, snakehead::Int spacing);
+SNK_SMALL void format(Any cols, Int colwidth, Int spacing);
 
 // L658: def formatstring(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> str:
 // Returns a string formatted from n strings, centered within n columns.
-snakehead::str formatstring(snakehead::Any cols, snakehead::Int colwidth, snakehead::Int spacing);
+str formatstring(Any cols, Int colwidth, Int spacing);
 
 // L667: def timegm(tuple: Any) -> int:
-snakehead::Int timegm(snakehead::Any tuple);
+Int timegm(Any tuple);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_u_ZuZuall_Zu);
-    snakehead::trace(snk_h_tracer, error);
-    snakehead::trace(snk_h_tracer, mdays);
-    snakehead::trace(snk_h_tracer, day_name);
-    snakehead::trace(snk_h_tracer, day_abbr);
-    snakehead::trace(snk_h_tracer, month_name);
-    snakehead::trace(snk_h_tracer, month_abbr);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclasses);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclass_month);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclass_year);
-    snakehead::trace(snk_h_tracer, c);
-    snakehead::trace(snk_h_tracer, EPOCH_ORD_);
-    snakehead::trace(snk_h_tracer, JANUARY);
-    snakehead::trace(snk_h_tracer, FEBRUARY);
-    snakehead::trace(snk_h_tracer, MARCH);
-    snakehead::trace(snk_h_tracer, APRIL);
-    snakehead::trace(snk_h_tracer, MAY);
-    snakehead::trace(snk_h_tracer, JUNE);
-    snakehead::trace(snk_h_tracer, JULY);
-    snakehead::trace(snk_h_tracer, AUGUST);
-    snakehead::trace(snk_h_tracer, SEPTEMBER);
-    snakehead::trace(snk_h_tracer, OCTOBER);
-    snakehead::trace(snk_h_tracer, NOVEMBER);
-    snakehead::trace(snk_h_tracer, DECEMBER);
-    snakehead::trace(snk_h_tracer, MONDAY);
-    snakehead::trace(snk_h_tracer, TUESDAY);
-    snakehead::trace(snk_h_tracer, WEDNESDAY);
-    snakehead::trace(snk_h_tracer, THURSDAY);
-    snakehead::trace(snk_h_tracer, FRIDAY);
-    snakehead::trace(snk_h_tracer, SATURDAY);
-    snakehead::trace(snk_h_tracer, SUNDAY);
-    snakehead::trace(snk_h_tracer, snk_h_default_formatZd_colwidth);
-    snakehead::trace(snk_h_tracer, snk_h_default_formatZd_spacing);
-    snakehead::trace(snk_h_tracer, snk_h_default_formatstringZd_colwidth);
-    snakehead::trace(snk_h_tracer, snk_h_default_formatstringZd_spacing);
-    snakehead::trace(snk_h_tracer, EPOCH);
+    py::trace(tracer, snk_u_ZuZuall_Zu);
+    py::trace(tracer, error);
+    py::trace(tracer, mdays);
+    py::trace(tracer, day_name);
+    py::trace(tracer, day_abbr);
+    py::trace(tracer, month_name);
+    py::trace(tracer, month_abbr);
+    py::trace(tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclasses);
+    py::trace(tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head);
+    py::trace(tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday);
+    py::trace(tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head);
+    py::trace(tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclass_month);
+    py::trace(tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head);
+    py::trace(tracer, snk_u_Zudyncls_HTMLCalendarZd_cssclass_year);
+    py::trace(tracer, c);
+    py::trace(tracer, EPOCH_ORD_);
+    py::trace(tracer, JANUARY);
+    py::trace(tracer, FEBRUARY);
+    py::trace(tracer, MARCH);
+    py::trace(tracer, APRIL);
+    py::trace(tracer, MAY);
+    py::trace(tracer, JUNE);
+    py::trace(tracer, JULY);
+    py::trace(tracer, AUGUST);
+    py::trace(tracer, SEPTEMBER);
+    py::trace(tracer, OCTOBER);
+    py::trace(tracer, NOVEMBER);
+    py::trace(tracer, DECEMBER);
+    py::trace(tracer, MONDAY);
+    py::trace(tracer, TUESDAY);
+    py::trace(tracer, WEDNESDAY);
+    py::trace(tracer, THURSDAY);
+    py::trace(tracer, FRIDAY);
+    py::trace(tracer, SATURDAY);
+    py::trace(tracer, SUNDAY);
+    py::trace(tracer, snk_h_default_formatZd_colwidth);
+    py::trace(tracer, snk_h_default_formatZd_spacing);
+    py::trace(tracer, snk_h_default_formatstringZd_colwidth);
+    py::trace(tracer, snk_h_default_formatstringZd_spacing);
+    py::trace(tracer, EPOCH);
 }
 
 // ../../stdlib/calendar.py's top, which the initialisation runs.
@@ -1051,481 +1024,397 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class IllegalMonthError for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_IllegalMonthError_fields_[] = {
-    {"month",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<IllegalMonthError*>(o)->month); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<IllegalMonthError*>(o)->month = snakehead::stored<snakehead::Int>(o, x); },
-        true},
+inline const py::dyn::Field snk_dyn_IllegalMonthError_fields_[] = {
+    {"month", [](Object* o) -> Any { return py::box(static_cast<IllegalMonthError*>(o)->month); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<IllegalMonthError*>(o)->month = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Method snk_dyn_IllegalMonthError_methods_[] = {
+inline const py::dyn::Method snk_dyn_IllegalMonthError_methods_[] = {
     {"__str__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<IllegalMonthError*>(o)->str_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<IllegalMonthError*>(o)->str_()); }},
 };
-inline const snakehead::dyn::Param snk_dyn_IllegalMonthError_init_[] = {{"month", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_IllegalMonthError_{&IllegalMonthError::descriptor,
+inline const py::dyn::Param snk_dyn_IllegalMonthError_init_[] = {{"month", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_IllegalMonthError_{&IllegalMonthError::descriptor,
         snk_dyn_IllegalMonthError_fields_, 1, snk_dyn_IllegalMonthError_methods_, 1, nullptr, 0,
         nullptr, snk_dyn_IllegalMonthError_init_, 1,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<IllegalMonthError>(), a0_))); },
-        "IllegalMonthError.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<IllegalMonthError>};
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<IllegalMonthError>(), a0_))); },
+        "IllegalMonthError.__init__", 0, nullptr, 0, &py::dyn::clone_object<IllegalMonthError>};
 inline const bool snk_dyn_IllegalMonthError_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_IllegalMonthError_);
+        py::dyn::register_class(&snk_dyn_IllegalMonthError_);
 
 // the names of class IllegalWeekdayError for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_IllegalWeekdayError_fields_[] = {
+inline const py::dyn::Field snk_dyn_IllegalWeekdayError_fields_[] = {
     {"weekday",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<IllegalWeekdayError*>(o)->weekday); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<IllegalWeekdayError*>(o)->weekday = snakehead::stored<snakehead::Int>(o, x); },
-        true},
+        [](Object* o) -> Any { return py::box(static_cast<IllegalWeekdayError*>(o)->weekday); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<IllegalWeekdayError*>(o)->weekday = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Method snk_dyn_IllegalWeekdayError_methods_[] = {
+inline const py::dyn::Method snk_dyn_IllegalWeekdayError_methods_[] = {
     {"__str__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<IllegalWeekdayError*>(o)->str_()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<IllegalWeekdayError*>(o)->str_()); }},
 };
-inline const snakehead::dyn::Param snk_dyn_IllegalWeekdayError_init_[] = {{"weekday", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_IllegalWeekdayError_{
-        &IllegalWeekdayError::descriptor, snk_dyn_IllegalWeekdayError_fields_, 1,
-        snk_dyn_IllegalWeekdayError_methods_, 1, nullptr, 0, nullptr,
-        snk_dyn_IllegalWeekdayError_init_, 1,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<IllegalWeekdayError>(), a0_))); },
-        "IllegalWeekdayError.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<IllegalWeekdayError>};
+inline const py::dyn::Param snk_dyn_IllegalWeekdayError_init_[] = {{"weekday", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_IllegalWeekdayError_{&IllegalWeekdayError::descriptor,
+        snk_dyn_IllegalWeekdayError_fields_, 1, snk_dyn_IllegalWeekdayError_methods_, 1, nullptr, 0,
+        nullptr, snk_dyn_IllegalWeekdayError_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<IllegalWeekdayError>(), a0_)));
+        }, "IllegalWeekdayError.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<IllegalWeekdayError>};
 inline const bool snk_dyn_IllegalWeekdayError_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_IllegalWeekdayError_);
+        py::dyn::register_class(&snk_dyn_IllegalWeekdayError_);
 
 // the names of class _Names for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Names_p_fields_[] = {
-    snakehead::dyn::any_field("_names",
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Names_*>(o)->_names; }),
+inline const py::dyn::Field snk_dyn_Names_p_fields_[] = {
+    py::dyn::any_field("_names", [](Object* o) -> Any* { return &static_cast<Names_*>(o)->_names;
+        }),
 };
-inline const snakehead::dyn::Param snk_dyn_Names_p_params0_[] = {{"names", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Names_p_params1_[] = {{"i", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Names_p_methods_[] = {
+inline const py::dyn::Param snk_dyn_Names_p_params0_[] = {{"names", 0, false}};
+inline const py::dyn::Param snk_dyn_Names_p_params1_[] = {{"i", 0, false}};
+inline const py::dyn::Method snk_dyn_Names_p_methods_[] = {
     {"__init__", snk_dyn_Names_p_params0_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Names_*>(o)->init_(a[0]); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Names_*>(o)->init_(a[0]);
+        return Any(); }},
     {"__getitem__", snk_dyn_Names_p_params1_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Names_*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
     {"__len__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Names_*>(o)->snk_u_ZuZulen_Zu()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Names_*>(o)->snk_u_ZuZulen_Zu()); }},
     {"__iter__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Names_*>(o)->snk_u_ZuZuiter_Zu(); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Names_p_init_[] = {{"names", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Names_p_{&Names_::descriptor,
-        snk_dyn_Names_p_fields_, 1, snk_dyn_Names_p_methods_, 4, nullptr, 0,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Names_*>(o)->dyn_attrs_;
-        }, snk_dyn_Names_p_init_, 1,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Names_>(), a[0]))); }, "_Names.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<Names_>};
-inline const bool snk_dyn_Names_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Names_p_);
+inline const py::dyn::Param snk_dyn_Names_p_init_[] = {{"names", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Names_p_{&Names_::descriptor, snk_dyn_Names_p_fields_, 1,
+        snk_dyn_Names_p_methods_, 4, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Names_*>(o)->dyn_attrs_; },
+        snk_dyn_Names_p_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<Names_>(), a[0]))); },
+        "_Names.__init__", 0, nullptr, 0, &py::dyn::clone_object<Names_>};
+inline const bool snk_dyn_Names_p_registered_ = py::dyn::register_class(&snk_dyn_Names_p_);
 
 // the names of class Calendar for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Calendar_fields_[] = {
-    {"firstweekday",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Calendar*>(o)->firstweekday); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<Calendar*>(o)->firstweekday = snakehead::stored<snakehead::Int>(o, x); }, true},
+inline const py::dyn::Field snk_dyn_Calendar_fields_[] = {
+    {"firstweekday", [](Object* o) -> Any { return py::box(static_cast<Calendar*>(o)->firstweekday);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v);
+        if (py::raised()) return; static_cast<Calendar*>(o)->firstweekday = py::stored<Int>(o, x);
+        }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Calendar_params0_[] = {{"firstweekday", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Calendar_params2_[] = {{"firstweekday", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Calendar_params4_[] =
+inline const py::dyn::Param snk_dyn_Calendar_params0_[] = {{"firstweekday", 0, true}};
+inline const py::dyn::Param snk_dyn_Calendar_params2_[] = {{"firstweekday", 0, false}};
+inline const py::dyn::Param snk_dyn_Calendar_params4_[] = {{"year", 0, false}, {"month", 0, false}};
+inline const py::dyn::Param snk_dyn_Calendar_params5_[] = {{"year", 0, false}, {"month", 0, false}};
+inline const py::dyn::Param snk_dyn_Calendar_params6_[] = {{"year", 0, false}, {"month", 0, false}};
+inline const py::dyn::Param snk_dyn_Calendar_params7_[] = {{"year", 0, false}, {"month", 0, false}};
+inline const py::dyn::Param snk_dyn_Calendar_params8_[] = {{"year", 0, false}, {"month", 0, false}};
+inline const py::dyn::Param snk_dyn_Calendar_params9_[] = {{"year", 0, false}, {"month", 0, false}};
+inline const py::dyn::Param snk_dyn_Calendar_params10_[] =
         {{"year", 0, false}, {"month", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Calendar_params5_[] =
+inline const py::dyn::Param snk_dyn_Calendar_params11_[] =
         {{"year", 0, false}, {"month", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Calendar_params6_[] =
+inline const py::dyn::Param snk_dyn_Calendar_params12_[] =
         {{"year", 0, false}, {"month", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Calendar_params7_[] =
-        {{"year", 0, false}, {"month", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Calendar_params8_[] =
-        {{"year", 0, false}, {"month", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Calendar_params9_[] =
-        {{"year", 0, false}, {"month", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Calendar_params10_[] =
-        {{"year", 0, false}, {"month", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Calendar_params11_[] =
-        {{"year", 0, false}, {"month", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Calendar_params12_[] =
-        {{"year", 0, false}, {"month", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Calendar_params13_[] =
-        {{"year", 0, false}, {"width", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Calendar_params14_[] =
-        {{"year", 0, false}, {"width", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_Calendar_params15_[] =
-        {{"year", 0, false}, {"width", 0, true}};
-inline const snakehead::dyn::Method snk_dyn_Calendar_methods_[] = {
+inline const py::dyn::Param snk_dyn_Calendar_params13_[] = {{"year", 0, false}, {"width", 0, true}};
+inline const py::dyn::Param snk_dyn_Calendar_params14_[] = {{"year", 0, false}, {"width", 0, true}};
+inline const py::dyn::Param snk_dyn_Calendar_params15_[] = {{"year", 0, false}, {"width", 0, true}};
+inline const py::dyn::Method snk_dyn_Calendar_methods_[] = {
     {"__init__", snk_dyn_Calendar_params0_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[0])); if (snakehead::raised()) return snakehead::Any();
-        static_cast<Calendar*>(o)->init_(a0_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any(); static_cast<Calendar*>(o)->init_(a0_); return Any(); }},
     {"getfirstweekday", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Calendar*>(o)->getfirstweekday()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Calendar*>(o)->getfirstweekday()); }},
     {"setfirstweekday", snk_dyn_Calendar_params2_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<Calendar*>(o)->setfirstweekday(a0_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Calendar*>(o)->setfirstweekday(a0_); return Any(); }},
     {"iterweekdays", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::dyn::from_iterator(static_cast<Calendar*>(o)->iterweekdays()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<Calendar*>(o)->iterweekdays()); }},
     {"itermonthdates", snk_dyn_Calendar_params4_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::dyn::from_iterator(static_cast<Calendar*>(o)->itermonthdates(a0_, a1_));
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any();
+        return py::dyn::from_iterator(static_cast<Calendar*>(o)->itermonthdates(a0_, a1_)); }},
     {"_weeks_of_dates", snk_dyn_Calendar_params5_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Calendar*>(o)->_weeks_of_dates(a[0], a[1]); }},
     {"itermonthdays", snk_dyn_Calendar_params6_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::dyn::from_iterator(static_cast<Calendar*>(o)->itermonthdays(a0_, a1_));
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any();
+        return py::dyn::from_iterator(static_cast<Calendar*>(o)->itermonthdays(a0_, a1_)); }},
     {"itermonthdays2", snk_dyn_Calendar_params7_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::dyn::from_iterator(static_cast<Calendar*>(o)->itermonthdays2(a0_, a1_));
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any();
+        return py::dyn::from_iterator(static_cast<Calendar*>(o)->itermonthdays2(a0_, a1_)); }},
     {"itermonthdays3", snk_dyn_Calendar_params8_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::dyn::from_iterator(static_cast<Calendar*>(o)->itermonthdays3(a0_, a1_));
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any();
+        return py::dyn::from_iterator(static_cast<Calendar*>(o)->itermonthdays3(a0_, a1_)); }},
     {"itermonthdays4", snk_dyn_Calendar_params9_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::dyn::from_iterator(static_cast<Calendar*>(o)->itermonthdays4(a0_, a1_));
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any();
+        return py::dyn::from_iterator(static_cast<Calendar*>(o)->itermonthdays4(a0_, a1_)); }},
     {"monthdatescalendar", snk_dyn_Calendar_params10_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Calendar*>(o)->monthdatescalendar(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<Calendar*>(o)->monthdatescalendar(a0_, a1_)); }},
     {"monthdays2calendar", snk_dyn_Calendar_params11_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Calendar*>(o)->monthdays2calendar(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<Calendar*>(o)->monthdays2calendar(a0_, a1_)); }},
     {"monthdayscalendar", snk_dyn_Calendar_params12_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Calendar*>(o)->monthdayscalendar(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<Calendar*>(o)->monthdayscalendar(a0_, a1_)); }},
     {"yeardatescalendar", snk_dyn_Calendar_params13_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(3)
-        : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Calendar*>(o)->yeardatescalendar(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(3) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<Calendar*>(o)->yeardatescalendar(a0_, a1_)); }},
     {"yeardays2calendar", snk_dyn_Calendar_params14_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(3)
-        : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Calendar*>(o)->yeardays2calendar(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(3) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<Calendar*>(o)->yeardays2calendar(a0_, a1_)); }},
     {"yeardayscalendar", snk_dyn_Calendar_params15_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(3)
-        : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Calendar*>(o)->yeardayscalendar(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(3) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<Calendar*>(o)->yeardayscalendar(a0_, a1_)); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Calendar_init_[] = {{"firstweekday", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Calendar_{&Calendar::descriptor,
-        snk_dyn_Calendar_fields_, 1, snk_dyn_Calendar_methods_, 16, nullptr, 0,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Calendar*>(o)->dyn_attrs_;
-        }, snk_dyn_Calendar_init_, 1,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[0])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Calendar>(), a0_))); }, "Calendar.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<Calendar>};
-inline const bool snk_dyn_Calendar_registered_ = snakehead::dyn::register_class(&snk_dyn_Calendar_);
+inline const py::dyn::Param snk_dyn_Calendar_init_[] = {{"firstweekday", 0, true}};
+inline const py::dyn::ClassTable snk_dyn_Calendar_{&Calendar::descriptor, snk_dyn_Calendar_fields_,
+        1, snk_dyn_Calendar_methods_, 16, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Calendar*>(o)->dyn_attrs_; },
+        snk_dyn_Calendar_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Calendar>(), a0_))); },
+        "Calendar.__init__", 0, nullptr, 0, &py::dyn::clone_object<Calendar>};
+inline const bool snk_dyn_Calendar_registered_ = py::dyn::register_class(&snk_dyn_Calendar_);
 
 // the names of class TextCalendar for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_TextCalendar_params0_[] =
+inline const py::dyn::Param snk_dyn_TextCalendar_params0_[] =
         {{"theweek", 0, false}, {"width", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_TextCalendar_params1_[] =
+inline const py::dyn::Param snk_dyn_TextCalendar_params1_[] =
         {{"day", 0, false}, {"weekday", 0, false}, {"width", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_TextCalendar_params2_[] =
+inline const py::dyn::Param snk_dyn_TextCalendar_params2_[] =
         {{"theweek", 0, false}, {"width", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_TextCalendar_params3_[] =
+inline const py::dyn::Param snk_dyn_TextCalendar_params3_[] =
         {{"day", 0, false}, {"width", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_TextCalendar_params4_[] = {{"width", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_TextCalendar_params5_[] =
+inline const py::dyn::Param snk_dyn_TextCalendar_params4_[] = {{"width", 0, false}};
+inline const py::dyn::Param snk_dyn_TextCalendar_params5_[] =
         {{"theyear", 0, false}, {"themonth", 0, false}, {"width", 0, false}, {"withyear", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_TextCalendar_params6_[] =
+inline const py::dyn::Param snk_dyn_TextCalendar_params6_[] =
         {{"theyear", 0, false}, {"themonth", 0, false}, {"w", 0, true}, {"l", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_TextCalendar_params7_[] =
+inline const py::dyn::Param snk_dyn_TextCalendar_params7_[] =
         {{"theyear", 0, false}, {"themonth", 0, false}, {"w", 0, true}, {"l", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_TextCalendar_params8_[] =
+inline const py::dyn::Param snk_dyn_TextCalendar_params8_[] =
         {{"theyear", 0, false}, {"w", 0, true}, {"l", 0, true}, {"c", 0, true}, {"m", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_TextCalendar_params9_[] =
+inline const py::dyn::Param snk_dyn_TextCalendar_params9_[] =
         {{"theyear", 0, false}, {"w", 0, true}, {"l", 0, true}, {"c", 0, true}, {"m", 0, true}};
-inline const snakehead::dyn::Method snk_dyn_TextCalendar_methods_[] = {
+inline const py::dyn::Method snk_dyn_TextCalendar_methods_[] = {
     {"prweek", snk_dyn_TextCalendar_params0_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<TextCalendar*>(o)->prweek(a[0], a1_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
+        static_cast<TextCalendar*>(o)->prweek(a[0], a1_); return Any(); }},
     {"formatday", snk_dyn_TextCalendar_params1_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        const auto a2_ = snakehead::dyn::to_int(a[2]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextCalendar*>(o)->formatday(a0_, a1_, a2_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = py::dyn::to_int(a[2]); if (py::raised()) return Any();
+        return py::box(static_cast<TextCalendar*>(o)->formatday(a0_, a1_, a2_)); }},
     {"formatweek", snk_dyn_TextCalendar_params2_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextCalendar*>(o)->formatweek(a[0], a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<TextCalendar*>(o)->formatweek(a[0], a1_)); }},
     {"formatweekday", snk_dyn_TextCalendar_params3_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextCalendar*>(o)->formatweekday(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<TextCalendar*>(o)->formatweekday(a0_, a1_)); }},
     {"formatweekheader", snk_dyn_TextCalendar_params4_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextCalendar*>(o)->formatweekheader(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<TextCalendar*>(o)->formatweekheader(a0_)); }},
     {"formatmonthname", snk_dyn_TextCalendar_params5_, 4,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        const auto a2_ = snakehead::dyn::to_int(a[2]);
-        const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<bool>(true)
-        : snakehead::dyn::to_bool(a[3])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextCalendar*>(o)->formatmonthname(a0_, a1_, a2_, a3_));
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = py::dyn::to_int(a[2]);
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[3])); if (py::raised()) return Any();
+        return py::box(static_cast<TextCalendar*>(o)->formatmonthname(a0_, a1_, a2_, a3_)); }},
     {"prmonth", snk_dyn_TextCalendar_params6_, 4,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[2]));
-        const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[3])); if (snakehead::raised()) return snakehead::Any();
-        static_cast<TextCalendar*>(o)->prmonth(a0_, a1_, a2_, a3_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(0) : py::dyn::to_int(a[2]));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Int>(0) : py::dyn::to_int(a[3]));
+        if (py::raised()) return Any(); static_cast<TextCalendar*>(o)->prmonth(a0_, a1_, a2_, a3_);
+        return Any(); }},
     {"formatmonth", snk_dyn_TextCalendar_params7_, 4,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[2]));
-        const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[3])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextCalendar*>(o)->formatmonth(a0_, a1_, a2_, a3_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(0) : py::dyn::to_int(a[2]));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Int>(0) : py::dyn::to_int(a[3]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<TextCalendar*>(o)->formatmonth(a0_, a1_, a2_, a3_)); }},
     {"formatyear", snk_dyn_TextCalendar_params8_, 5,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(2)
-        : snakehead::dyn::to_int(a[1]));
-        const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Int>(1)
-        : snakehead::dyn::to_int(a[2]));
-        const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Int>(6)
-        : snakehead::dyn::to_int(a[3]));
-        const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Int>(3)
-        : snakehead::dyn::to_int(a[4])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<TextCalendar*>(o)->formatyear(a0_, a1_, a2_, a3_, a4_));
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(2) : py::dyn::to_int(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(1) : py::dyn::to_int(a[2]));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Int>(6) : py::dyn::to_int(a[3]));
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Int>(3) : py::dyn::to_int(a[4]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<TextCalendar*>(o)->formatyear(a0_, a1_, a2_, a3_, a4_)); }},
     {"pryear", snk_dyn_TextCalendar_params9_, 5,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[1]));
-        const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[2]));
-        const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Int>(6)
-        : snakehead::dyn::to_int(a[3]));
-        const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Int>(3)
-        : snakehead::dyn::to_int(a[4])); if (snakehead::raised()) return snakehead::Any();
-        static_cast<TextCalendar*>(o)->pryear(a0_, a1_, a2_, a3_, a4_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(0) : py::dyn::to_int(a[2]));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Int>(6) : py::dyn::to_int(a[3]));
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Int>(3) : py::dyn::to_int(a[4]));
+        if (py::raised()) return Any();
+        static_cast<TextCalendar*>(o)->pryear(a0_, a1_, a2_, a3_, a4_); return Any(); }},
 };
-inline const snakehead::dyn::Param snk_dyn_TextCalendar_init_[] = {{"firstweekday", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_TextCalendar_{&TextCalendar::descriptor, nullptr, 0,
+inline const py::dyn::Param snk_dyn_TextCalendar_init_[] = {{"firstweekday", 0, true}};
+inline const py::dyn::ClassTable snk_dyn_TextCalendar_{&TextCalendar::descriptor, nullptr, 0,
         snk_dyn_TextCalendar_methods_, 10, nullptr, 0, nullptr, snk_dyn_TextCalendar_init_, 1,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[0])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<TextCalendar>(), a0_))); }, "Calendar.__init__", 0, nullptr,
-        0, &snakehead::dyn::clone_object<TextCalendar>};
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<TextCalendar>(), a0_))); },
+        "Calendar.__init__", 0, nullptr, 0, &py::dyn::clone_object<TextCalendar>};
 inline const bool snk_dyn_TextCalendar_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_TextCalendar_);
+        py::dyn::register_class(&snk_dyn_TextCalendar_);
 
 // the names of class HTMLCalendar for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_HTMLCalendar_params0_[] =
+inline const py::dyn::Param snk_dyn_HTMLCalendar_params0_[] =
         {{"day", 0, false}, {"weekday", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_HTMLCalendar_params1_[] = {{"theweek", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_HTMLCalendar_params2_[] = {{"day", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_HTMLCalendar_params4_[] =
+inline const py::dyn::Param snk_dyn_HTMLCalendar_params1_[] = {{"theweek", 0, false}};
+inline const py::dyn::Param snk_dyn_HTMLCalendar_params2_[] = {{"day", 0, false}};
+inline const py::dyn::Param snk_dyn_HTMLCalendar_params4_[] =
         {{"theyear", 0, false}, {"themonth", 0, false}, {"withyear", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_HTMLCalendar_params5_[] =
+inline const py::dyn::Param snk_dyn_HTMLCalendar_params5_[] =
         {{"theyear", 0, false}, {"themonth", 0, false}, {"withyear", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_HTMLCalendar_params6_[] =
+inline const py::dyn::Param snk_dyn_HTMLCalendar_params6_[] =
         {{"theyear", 0, false}, {"width", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_HTMLCalendar_params7_[] =
+inline const py::dyn::Param snk_dyn_HTMLCalendar_params7_[] =
         {{"theyear", 0, false}, {"width", 0, true}, {"css", 0, true}, {"encoding", 0, true}};
-inline const snakehead::dyn::Method snk_dyn_HTMLCalendar_methods_[] = {
+inline const py::dyn::Method snk_dyn_HTMLCalendar_methods_[] = {
     {"formatday", snk_dyn_HTMLCalendar_params0_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<HTMLCalendar*>(o)->formatday(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<HTMLCalendar*>(o)->formatday(a0_, a1_)); }},
     {"formatweek", snk_dyn_HTMLCalendar_params1_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<HTMLCalendar*>(o)->formatweek(a[0])); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<HTMLCalendar*>(o)->formatweek(a[0])); }},
     {"formatweekday", snk_dyn_HTMLCalendar_params2_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<HTMLCalendar*>(o)->formatweekday(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<HTMLCalendar*>(o)->formatweekday(a0_)); }},
     {"formatweekheader", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<HTMLCalendar*>(o)->formatweekheader()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<HTMLCalendar*>(o)->formatweekheader()); }},
     {"formatmonthname", snk_dyn_HTMLCalendar_params4_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<bool>(true)
-        : snakehead::dyn::to_bool(a[2])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<HTMLCalendar*>(o)->formatmonthname(a0_, a1_, a2_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[2])); if (py::raised()) return Any();
+        return py::box(static_cast<HTMLCalendar*>(o)->formatmonthname(a0_, a1_, a2_)); }},
     {"formatmonth", snk_dyn_HTMLCalendar_params5_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<bool>(true)
-        : snakehead::dyn::to_bool(a[2])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<HTMLCalendar*>(o)->formatmonth(a0_, a1_, a2_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[2])); if (py::raised()) return Any();
+        return py::box(static_cast<HTMLCalendar*>(o)->formatmonth(a0_, a1_, a2_)); }},
     {"formatyear", snk_dyn_HTMLCalendar_params6_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(3)
-        : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<HTMLCalendar*>(o)->formatyear(a0_, a1_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(3) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<HTMLCalendar*>(o)->formatyear(a0_, a1_)); }},
     {"formatyearpage", snk_dyn_HTMLCalendar_params7_, 4,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(3)
-        : snakehead::dyn::to_int(a[1]));
-        const auto a2_ = (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "calendar.css"})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[2],
-        "str | None")); const auto a3_ =
-        (snakehead::dyn::missing(a[3])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[3],
-        "str | None")); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<HTMLCalendar*>(o)->formatyearpage(a0_, a1_, a2_, a3_));
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(3) : py::dyn::to_int(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<str>>(Optional<str>{py::some, "calendar.css"})
+        : py::dyn::to_union<Optional<str>>(a[2], "str | None"));
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[3], "str | None")); if (py::raised()) return Any();
+        return py::box(static_cast<HTMLCalendar*>(o)->formatyearpage(a0_, a1_, a2_, a3_)); }},
 };
-inline const snakehead::dyn::Field snk_dyn_HTMLCalendar_attrs_[] = {
-    {"cssclasses",
-        [](snakehead::Object* ) -> snakehead::Any {
-         return ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses; },
-        [](snakehead::Object* , const snakehead::Any& v) {
-         ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses =
-        snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses},
+inline const py::dyn::Field snk_dyn_HTMLCalendar_attrs_[] = {
+    {"cssclasses", [](Object* ) -> Any { return calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses;
+        },
+        [](Object* , const Any& v) { calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses},
     {"cssclasses_weekday_head",
-        [](snakehead::Object* ) -> snakehead::Any {
-         return ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head; },
-        [](snakehead::Object* , const snakehead::Any& v) {
-         ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head =
-        snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head},
+        [](Object* ) -> Any {
+         return calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head; },
+        [](Object* ,
+        const Any& v) { calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head},
     {"cssclass_noday",
-        [](snakehead::Object* ) -> snakehead::Any {
-         return ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday; },
-        [](snakehead::Object* , const snakehead::Any& v) {
-         ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday =
-        snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday},
+        [](Object* ) -> Any { return calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday; },
+        [](Object* , const Any& v) { calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday},
     {"cssclass_month_head",
-        [](snakehead::Object* ) -> snakehead::Any {
-         return ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head; },
-        [](snakehead::Object* , const snakehead::Any& v) {
-         ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head =
-        snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head},
+        [](Object* ) -> Any { return calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head; },
+        [](Object* , const Any& v) { calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head},
     {"cssclass_month",
-        [](snakehead::Object* ) -> snakehead::Any {
-         return ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month; },
-        [](snakehead::Object* , const snakehead::Any& v) {
-         ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month =
-        snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month},
+        [](Object* ) -> Any { return calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month; },
+        [](Object* , const Any& v) { calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month},
     {"cssclass_year_head",
-        [](snakehead::Object* ) -> snakehead::Any {
-         return ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head; },
-        [](snakehead::Object* , const snakehead::Any& v) {
-         ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head =
-        snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head},
+        [](Object* ) -> Any { return calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head; },
+        [](Object* , const Any& v) { calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head},
     {"cssclass_year",
-        [](snakehead::Object* ) -> snakehead::Any {
-         return ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year; },
-        [](snakehead::Object* , const snakehead::Any& v) {
-         ::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year =
-        snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &::snk::calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year},
+        [](Object* ) -> Any { return calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year; },
+        [](Object* , const Any& v) { calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year},
 };
-inline const snakehead::dyn::Param snk_dyn_HTMLCalendar_init_[] = {{"firstweekday", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_HTMLCalendar_{&HTMLCalendar::descriptor, nullptr, 0,
+inline const py::dyn::Param snk_dyn_HTMLCalendar_init_[] = {{"firstweekday", 0, true}};
+inline const py::dyn::ClassTable snk_dyn_HTMLCalendar_{&HTMLCalendar::descriptor, nullptr, 0,
         snk_dyn_HTMLCalendar_methods_, 8, snk_dyn_HTMLCalendar_attrs_, 7, nullptr,
         snk_dyn_HTMLCalendar_init_, 1,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(0)
-        : snakehead::dyn::to_int(a[0])); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<HTMLCalendar>(), a0_))); }, "Calendar.__init__", 0, nullptr,
-        0, &snakehead::dyn::clone_object<HTMLCalendar>};
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<HTMLCalendar>(), a0_))); },
+        "Calendar.__init__", 0, nullptr, 0, &py::dyn::clone_object<HTMLCalendar>};
 inline const bool snk_dyn_HTMLCalendar_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_HTMLCalendar_);
+        py::dyn::register_class(&snk_dyn_HTMLCalendar_);
 
 }  // namespace snk::calendar

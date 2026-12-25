@@ -19,46 +19,49 @@ import snakehead;
 
 namespace snk::narrowing_after_calls {
 
+using py::AttributeError, py::Exception, py::Iterator, py::TypeError, py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "narrowing_after_calls.py";
+
 // L7: def __init__(self, v: int) -> None:
-SNK_SMALL void A::init_(snakehead::Int v)
+SNK_SMALL void A::init_(Int v)
 {
-    this->v = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, v});
-    u = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, v});
-    next = nullptr;
+    this->v = py::stored<Optional<Int>>(this, Optional<Int>{py::some, v});
+    this->u = py::stored<std::variant<Int, str>>(this,
+            std::variant<Int, str>{std::in_place_index<0>, v});
+    this->next = nullptr;
 }
 
 // L12: def clear(self) -> int:
-SNK_SMALL snakehead::Int A::clear()
+SNK_SMALL Int A::clear()
 {
-    v = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-    u = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "s"});
-    next = nullptr;
+    this->v = py::stored<Optional<Int>>(this, Optional<Int>{py::nothing});
+    this->u = py::stored<std::variant<Int, str>>(this,
+            std::variant<Int, str>{std::in_place_index<1>, "s"});
+    this->next = nullptr;
     return 1;
 }
 
 // L18: def name(self) -> str:
-snakehead::str A::name()
+str A::name()
 {
     return "A";
 }
 
 // L23: def name(self) -> str:
-SNK_SMALL snakehead::str B::name()
+SNK_SMALL str B::name()
 {
-    SNK_DEF("name", 23, snakehead::str);  SNK_ROOTS(this, (snakehead::str) tmp_1);
+    SNK_DEF("name", 23, str);  SNK_ROOTS(this, (str) tmp_1);
 
     // L24: return "B" + str(self.v)
-    snakehead::str tmp_1 = snakehead::str(::snk::narrowing_after_calls::union_text_(v));
+    str tmp_1 = str(narrowing_after_calls::union_text_(this->v));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
     return "B" + tmp_1;
 }
 
 // L26: def only(self) -> int:
-SNK_SMALL snakehead::Int B::only()
+SNK_SMALL Int B::only()
 {
     return 5;
 }
@@ -72,31 +75,29 @@ SNK_SMALL void H::init_(A* a)
 n7::n7(A* a) : a(a) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool n7::snk_h_step(snakehead::Int& out)
+bool n7::snk_h_step(Int& out)
 {
     SNK_PART_OF("n7", 107);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        while (a->v.index() != 1) {  SNK_GC(); SNK_LEAVE_POLL();
+        while (a->v != none) {  SNK_GC(); SNK_LEAVE_POLL();
             // L109: yield a.v
-            SNK_LEAVE_REQUIRE(snakehead::holds_member<0>(a->v, "field 'v' of 'A'", "int",
-                    "int|NoneType"), 109);
-            out = *std::get_if<0>(&a->v);  SNK_KEEP(out);
+            SNK_LEAVE_REQUIRE(py::holds_member<0>(a->v, "field 'v' of 'A'", "int", "int|NoneType"),
+                    109);
+            out = *a->v;  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_CHECK(109);
-            if (a->v.index() != 1) {
+            if (a->v != none) {
                 // L111: a.v += 1
-                SNK_LEAVE_REQUIRE(snakehead::holds_member<0>(a->v, "field 'v' of 'A'", "int",
+                SNK_LEAVE_REQUIRE(py::holds_member<0>(a->v, "field 'v' of 'A'", "int",
                         "int|NoneType"), 111);
-                a->v = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(a,
-                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                        *std::get_if<0>(&a->v) + 1});
+                a->v = py::stored<Optional<Int>>(a, Optional<Int>{py::some, *a->v + 1});
             }
         }
     }
@@ -105,61 +106,57 @@ bool n7::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool n7::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool n7::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool n7::next(snakehead::Int& out)
+bool n7::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 // L35: def val(a: A) -> int | None:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> val(A* a)
+SNK_SMALL Optional<Int> val(A* a)
 {
     return a->v;
 }
 
 // L39: def uni(a: A) -> int | str:
-SNK_SMALL std::variant<snakehead::Int, snakehead::str> uni(A* a)
+SNK_SMALL std::variant<Int, str> uni(A* a)
 {
     return a->u;
 }
 
 // L43: def n1(a: A, f: Callable[[], int]) -> str:
-SNK_SMALL snakehead::str n1(A* a, snakehead::fn<snakehead::Int()> f)
+SNK_SMALL str n1(A* a, fn<Int()> f)
 {
-    SNK_DEF("n1", 43, snakehead::str);
-    SNK_ROOTS(a, f, (snakehead::Int) x, (snakehead::Int) result_1, (snakehead::Int) y,
-            (std::variant<snakehead::Int, std::monostate>) z, (snakehead::str) value_1);
+    SNK_DEF("n1", 43, str);
+    SNK_ROOTS(a, f, (Int) x, (Int) result_1, (Int) y, (Optional<Int>) z, (str) value_1);
 
-    if (a->v.index() != 1) {
+    if (a->v != none) {
         // L45: x = a.v + 1
-        SNK_REQUIRE(snakehead::holds_member<0>(a->v, "field 'v' of 'A'", "int", "int|NoneType"),
-                45);
-        snakehead::Int x = *std::get_if<0>(&a->v) + 1;  SNK_KEEP(x); SNK_GC();
+        SNK_REQUIRE(py::holds_member<0>(a->v, "field 'v' of 'A'", "int", "int|NoneType"), 45);
+        Int x = *a->v + 1;  SNK_KEEP(x); SNK_GC();
         // L46: y = f()
-        snakehead::Int result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(46);
-        snakehead::Int y = result_1;  SNK_KEEP(y);
-        std::variant<snakehead::Int, std::monostate> z = ::snk::narrowing_after_calls::val(a);
-                SNK_KEEP(z);
+        Int result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(46);
+        Int y = result_1;  SNK_KEEP(y);
+        Optional<Int> z = narrowing_after_calls::val(a);  SNK_KEEP(z);
         // L48: return f"{x} {y} {z}"
-        snakehead::str value_1 = snakehead::format(x, " ", y, " ",
-                ::snk::narrowing_after_calls::union_text_(z));
+        str value_1 = py::format(x, " ", y, " ", narrowing_after_calls::union_text_(z));
                 SNK_KEEP(value_1, x, y); SNK_DROP(z); SNK_CHECK_GC(48);
         return value_1;
     }
@@ -167,34 +164,33 @@ SNK_SMALL snakehead::str n1(A* a, snakehead::fn<snakehead::Int()> f)
 }
 
 // L52: def n2(a: A) -> str:
-SNK_SMALL snakehead::str n2(A* a)
+SNK_SMALL str n2(A* a)
 {
-    SNK_DEF("n2", 52, snakehead::str);
-    SNK_ROOTS(a, (snakehead::Int) x, (snakehead::Int) tmp_1, (snakehead::str) value_1);
+    SNK_DEF("n2", 52, str);  SNK_ROOTS(a, (Int) x, (Int) tmp_1, (str) value_1);
 
     if (a->u.index() == 0) {
         // L54: x = a.u * 2
-        SNK_REQUIRE(snakehead::holds_member<0>(a->u, "field 'u' of 'A'", "int", "int|str"), 54);
-        snakehead::Int x = *std::get_if<0>(&a->u) * 2;  SNK_KEEP(x); SNK_GC();
+        SNK_REQUIRE(py::holds_member<0>(a->u, "field 'u' of 'A'", "int", "int|str"), 54);
+        Int x = *std::get_if<0>(&a->u) * 2;  SNK_KEEP(x); SNK_GC();
         a->clear();
         // L56: return f"{x} {uni(a)}"
-        snakehead::Int tmp_1 = snakehead::int_text(x);  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(56);
-        snakehead::str value_1 = snakehead::format(tmp_1, " ",
-                ::snk::narrowing_after_calls::union_text_(::snk::narrowing_after_calls::uni(a)));
+        Int tmp_1 = py::int_text(x);  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(56);
+        str value_1 = py::format(tmp_1, " ",
+                narrowing_after_calls::union_text_(narrowing_after_calls::uni(a)));
                 SNK_KEEP(value_1, tmp_1); SNK_CHECK_GC(56);
         return value_1;
     }
     // L57: return "str " + a.u
-    SNK_REQUIRE(snakehead::holds_member<1>(a->u, "field 'u' of 'A'", "str", "int|str"), 57);
+    SNK_REQUIRE(py::holds_member<1>(a->u, "field 'u' of 'A'", "str", "int|str"), 57);
     return "str " + *std::get_if<1>(&a->u);
 }
 
 // L60: def n3(a: A | None, k: int) -> str:
-snakehead::str n3(A* a, snakehead::Int k)
+str n3(A* a, Int k)
 {
-    SNK_DEF("n3", 60, snakehead::str);
+    SNK_DEF("n3", 60, str);
 
-    while (a != nullptr) {  SNK_POLL(61);
+    while (a != none) {  SNK_POLL(61);
         if (k == 0) {
             a = nullptr;
             continue;
@@ -206,72 +202,68 @@ snakehead::str n3(A* a, snakehead::Int k)
 }
 
 // L70: def nm(h: H) -> str:
-SNK_SMALL snakehead::str nm(H* h)
+SNK_SMALL str nm(H* h)
 {
-    SNK_DEF("nm", 70, snakehead::str);  SNK_ROOTS(h, (snakehead::str) name_1);
+    SNK_DEF("nm", 70, str);  SNK_ROOTS(h, (str) name_1);
 
     // L71: return h.a.name()
-    snakehead::str name_1 = h->a->name();  SNK_KEEP(name_1); SNK_DROP(h); SNK_CHECK_GC(71);
+    str name_1 = h->a->name();  SNK_KEEP(name_1); SNK_DROP(h); SNK_CHECK_GC(71);
     return name_1;
 }
 
 // L74: def n4(h: H, f: Callable[[], int]) -> str:
-SNK_SMALL snakehead::str n4(H* h, snakehead::fn<snakehead::Int()> f)
+SNK_SMALL str n4(H* h, fn<Int()> f)
 {
-    SNK_DEF("n4", 74, snakehead::str);
-    SNK_ROOTS(h, f, (snakehead::Int) x, (snakehead::Int) tmp_1, (snakehead::str) value_1,
-            (snakehead::str) name_1);
+    SNK_DEF("n4", 74, str);  SNK_ROOTS(h, f, (Int) x, (Int) tmp_1, (str) value_1, (str) name_1);
 
-    if (snakehead::is<B>(h->a)) {
+    if (py::is<B>(h->a)) {
         // L76: x = h.a.only()
-        SNK_REQUIRE((snakehead::narrowed_ok<B, A>(h->a, "field 'a' of 'H'", "only", false)), 76);
-        snakehead::Int x = snakehead::narrowed_cast<B, A>(h->a)->only();  SNK_KEEP(x);
+        SNK_REQUIRE((py::narrowed_ok<B, A>(h->a, "field 'a' of 'H'", "only", false)), 76);
+        Int x = py::narrowed_cast<B, A>(h->a)->only();  SNK_KEEP(x);
         f();  SNK_CHECK_GC(77);
         // L78: return f"{x} {nm(h)}"
-        snakehead::Int tmp_1 = snakehead::int_text(x);  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(78);
-        snakehead::str nm_1 = ::snk::narrowing_after_calls::nm(h);  SNK_CHECK(78);
-        snakehead::str value_1 = snakehead::format(tmp_1, " ", nm_1);
-                SNK_KEEP(value_1, tmp_1); SNK_CHECK_GC(78);
+        Int tmp_1 = py::int_text(x);  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(78);
+        str nm_1 = narrowing_after_calls::nm(h);  SNK_CHECK(78);
+        str value_1 = py::format(tmp_1, " ", nm_1);  SNK_KEEP(value_1, tmp_1); SNK_CHECK_GC(78);
         return value_1;
     }
             SNK_DROP(f);
     // L79: return h.a.name()
-    snakehead::str name_1 = h->a->name();  SNK_KEEP(name_1); SNK_DROP(h); SNK_CHECK_GC(79);
+    str name_1 = h->a->name();  SNK_KEEP(name_1); SNK_DROP(h); SNK_CHECK_GC(79);
     return name_1;
 }
 
 // L82: def n5(x: int | str | None) -> str:
-SNK_SMALL snakehead::str n5(std::variant<snakehead::Int, snakehead::str, std::monostate> x)
+SNK_SMALL str n5(std::variant<Int, str, std::monostate> x)
 {
-    SNK_DEF("n5", 82, snakehead::str);
+    SNK_DEF("n5", 82, str);
 
-    if (x.index() == 2) {
+    if (x == none) {
         return "i";
     }
-            SNK_ROOTS(x, (snakehead::str) y, (snakehead::str) value_1, (snakehead::str) tmp_1);
+            SNK_ROOTS(x, (str) y, (str) value_1, (str) tmp_1);
     if (x.index() == 1) {
-        snakehead::str y = *std::get_if<1>(&x);  SNK_KEEP(y, x); SNK_GC();
-        x = std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,
-                snakehead::len(*std::get_if<1>(&x))};  SNK_KEEP(x, x); SNK_GC();
+        str y = *std::get_if<1>(&x);  SNK_KEEP(y, x); SNK_GC();
+        x = std::variant<Int, str, std::monostate>{std::in_place_index<0>,
+                py::len(*std::get_if<1>(&x))};  SNK_KEEP(x, x); SNK_GC();
         // L88: return y + str(x)
-        snakehead::str value_1 = snakehead::format(y, *std::get_if<0>(&x));
+        str value_1 = py::format(y, *std::get_if<0>(&x));
                 SNK_KEEP(value_1, y, x); SNK_DROP(y); SNK_CHECK_GC(88);
         return value_1;
     }
-    x = std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,
-            *std::get_if<0>(&x) + 1};  SNK_KEEP(x, x); SNK_GC();
+    x = std::variant<Int, str, std::monostate>{std::in_place_index<0>, *std::get_if<0>(&x) + 1};
+            SNK_KEEP(x, x); SNK_GC();
     // L90: return str(x)
-    snakehead::str tmp_1 = snakehead::to_str(*std::get_if<0>(&x));
-            SNK_KEEP(tmp_1, x); SNK_DROP(x); SNK_CHECK_GC(90);
+    str tmp_1 = py::to_str(*std::get_if<0>(&x));  SNK_KEEP(tmp_1, x); SNK_DROP(x); SNK_CHECK_GC(90);
     return tmp_1;
 }
 
 // L93: def n6(xs: list[int | None]) -> int:
-snakehead::Int n6(snakehead::list<std::variant<snakehead::Int, std::monostate>> xs)
+Int n6(list<Optional<Int>> xs)
 {
-    SNK_DEF("n6", 93, snakehead::Int);
+    SNK_DEF("n6", 93, Int);
 
-    snakehead::Int t = 0;
+    Int t = 0;
     // L95: for i in range(len(xs)):
     //          x = xs[i]
     //          if x is None:
@@ -281,48 +273,41 @@ snakehead::Int n6(snakehead::list<std::variant<snakehead::Int, std::monostate>> 
     //          t += x
     //          w = xs[i]
     //          t += 100 if w is None else w
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::len(xs);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(xs);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_GC_WITH(xs, t, i_range_1);
-        snakehead::Int i_big_1;
+        Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(xs, t, i_range_1, i_big_1); SNK_POLL(95);
-            std::variant<snakehead::Int, std::monostate> x = xs.unchecked(i_big_1.value());
-            if (x.index() == 1) {
-                xs.set_unchecked(i_big_1.value(),
-                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
+            Optional<Int> x = xs.unchecked(i_big_1.value());
+            if (x == none) {
+                xs.set_unchecked(i_big_1.value(), Optional<Int>{py::some, 1});
                 continue;
             }
-            xs.set_unchecked(i_big_1.value(),
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-            t = snakehead::own::add<1>(t, *std::get_if<0>(&x));
-            std::variant<snakehead::Int, std::monostate> w = xs.unchecked(i_big_1.value());
-            t = snakehead::own::add<1>(t, w.index() == 1 ? snakehead::Int(100)
-                    : *std::get_if<0>(&w));
+            xs.set_unchecked(i_big_1.value(), Optional<Int>{py::nothing});
+            t = py::own::add<1>(t, *x);
+            Optional<Int> w = xs.unchecked(i_big_1.value());
+            t = py::own::add<1>(t, w == none ? Int(100) : *w);
         }
                 SNK_GC_WITH(t);
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(xs, t); SNK_POLL(95);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, t);
-                std::variant<snakehead::Int, std::monostate> x = xs.unchecked(i);
-                if (x.index() == 1) {
-                    xs.set_unchecked(i,
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                            1});
+                Optional<Int> x = xs.unchecked(i);
+                if (x == none) {
+                    xs.set_unchecked(i, Optional<Int>{py::some, 1});
                     continue;
                 }
-                xs.set_unchecked(i,
-                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                t = snakehead::own::add<1>(t, *std::get_if<0>(&x));
-                std::variant<snakehead::Int, std::monostate> w = xs.unchecked(i);
-                t = snakehead::own::add<1>(t,
-                        w.index() == 1 ? snakehead::Int(100) : *std::get_if<0>(&w));
+                xs.set_unchecked(i, Optional<Int>{py::nothing});
+                t = py::own::add<1>(t, *x);
+                Optional<Int> w = xs.unchecked(i);
+                t = py::own::add<1>(t, w == none ? Int(100) : *w);
             }
         }
     }
@@ -330,40 +315,35 @@ snakehead::Int n6(snakehead::list<std::variant<snakehead::Int, std::monostate>> 
 }
 
 // L114: def n8(d: dict[str, int | None]) -> list[str]:
-snakehead::list<snakehead::str> n8(
-        snakehead::dict<snakehead::str, std::variant<snakehead::Int, std::monostate>> d)
+list<str> n8(dict<str, Optional<Int>> d)
 {
-    SNK_DEF("n8", 114, snakehead::list<snakehead::str>);
+    SNK_DEF("n8", 114, list<str>);
 
-    snakehead::list<snakehead::str> out_;
-            SNK_ROOTS(d, out_, (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) k,
-                    (std::variant<snakehead::Int, std::monostate>) v, (snakehead::Int) tmp_1,
-                    (std::variant<snakehead::Int, std::monostate>) item_2);
+    list<str> out_;
+            SNK_ROOTS(d, out_, (py::shadow::ErasedWide) held, (str) k, (Optional<Int>) v,
+                    (Int) tmp_1, (Optional<Int>) item_2);
     {
-        auto&& snk_held_1 = d.keys_view().list();  SNK_KEEP(snk_held_1); SNK_GC();
-        for (snakehead::str k : snk_held_1) {  SNK_KEEP(k); SNK_GC_POLL(116);
+        auto&& held = d.keys_view().list();  SNK_KEEP(held); SNK_GC();
+        for (str k : held) {  SNK_KEEP(k); SNK_GC_POLL(116);
             // L117: v = d[k]
-            std::variant<snakehead::Int, std::monostate> item_1{};
+            Optional<Int> item_1{};
             SNK_REQUIRE(d.item(k, item_1), 117);
-            std::variant<snakehead::Int, std::monostate> v = item_1;  SNK_KEEP(v);
-            if (v.index() != 1 && *std::get_if<0>(&v) > 1) {  SNK_KEEP(v);
-                d.set(k, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            Optional<Int> v = item_1;  SNK_KEEP(v);
+            if (v != none && *v > 1) {  SNK_KEEP(v);
+                d.set(k, Optional<Int>{py::nothing});
                 // L120: out.append(f"{k}{v}{d[k]}")
-                snakehead::Int tmp_1 = snakehead::int_text(*std::get_if<0>(&v));
-                        SNK_KEEP(tmp_1, v); SNK_CHECK(120);
-                std::variant<snakehead::Int, std::monostate> item_2{};
+                Int tmp_1 = py::int_text(*v);  SNK_KEEP(tmp_1, v); SNK_CHECK(120);
+                Optional<Int> item_2{};
                 SNK_REQUIRE(d.item(k, item_2), 120);  SNK_KEEP(item_2);
-                snakehead::str value_1 = snakehead::format(k, tmp_1,
-                        ::snk::narrowing_after_calls::union_text_(item_2));
+                str value_1 = py::format(k, tmp_1, narrowing_after_calls::union_text_(item_2));
                         SNK_KEEP(k, tmp_1); SNK_DROP(item_2); SNK_CHECK(120);
                 out_.append(value_1);
             } else {  SNK_KEEP(v);
-                if (v.index() != 1 && *std::get_if<0>(&v) != 0) {  SNK_KEEP(v);
+                if (py::truthy(v)) {  SNK_KEEP(v);
                     out_.append("one");
                 } else {  SNK_KEEP(v);
                     // L124: out.append(str(v))
-                    snakehead::str tmp_2 = snakehead::str(
-                            ::snk::narrowing_after_calls::union_text_(v));  SNK_CHECK(124);
+                    str tmp_2 = str(narrowing_after_calls::union_text_(v));  SNK_CHECK(124);
                     out_.append(tmp_2);
                 }
             }
@@ -374,65 +354,59 @@ snakehead::list<snakehead::str> n8(
 }
 
 // L128: def n9(a: int | str, b: int | str) -> str:
-SNK_SMALL snakehead::str n9(std::variant<snakehead::Int, snakehead::str> a,
-        std::variant<snakehead::Int, snakehead::str> b)
+SNK_SMALL str n9(std::variant<Int, str> a, std::variant<Int, str> b)
 {
-    SNK_DEF("n9", 128, snakehead::str);  SNK_ROOTS(a, b, (snakehead::str) tmp_1);
+    SNK_DEF("n9", 128, str);  SNK_ROOTS(a, b, (str) tmp_1);
 
     if (a.index() == 0 && b.index() == 0) {
         // L130: return str(a + b)
-        snakehead::str tmp_1 = snakehead::to_str(*std::get_if<0>(&a) + *std::get_if<0>(&b));
+        str tmp_1 = py::to_str(*std::get_if<0>(&a) + *std::get_if<0>(&b));
                 SNK_KEEP(tmp_1, a, b); SNK_CHECK_GC(130);
         return tmp_1;
     }
     if (a.index() == 1 && b.index() == 1) {
         return *std::get_if<1>(&a) + *std::get_if<1>(&b);
     }
-    return a.index() == 0 == (b.index() == 1) ? snakehead::str("mixed") : snakehead::str("?");
+    return a.index() == 0 == (b.index() == 1) ? str("mixed") : str("?");
 }
 
 // L136: def n10(v: int | str | list[int]) -> str:
-SNK_SMALL snakehead::str n10(
-        std::variant<snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str> v)
+SNK_SMALL str n10(std::variant<Int, list<Int>, str> v)
 {
-    SNK_DEF("n10", 136, snakehead::str);
-    SNK_ROOTS(v, (snakehead::str) value_1, (snakehead::str) tmp_1);
+    SNK_DEF("n10", 136, str);  SNK_ROOTS(v, (str) value_1, (str) tmp_1);
 
     if (v.index() == 0) {
         // L139: v = "now " + str(v)
-        snakehead::str value_1 = snakehead::format("now ", *std::get_if<0>(&v));
+        str value_1 = py::format("now ", *std::get_if<0>(&v));
                 SNK_KEEP(value_1, v); SNK_CHECK_GC(139);
-        v = std::variant<snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str>{
-                std::in_place_index<2>, value_1};  SNK_KEEP(v); SNK_DROP(value_1);
+        v = std::variant<Int, list<Int>, str>{std::in_place_index<2>, value_1};
+                SNK_KEEP(v); SNK_DROP(value_1);
     } else if (v.index() == 2) {
-        v = std::variant<snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str>{
-                std::in_place_index<1>,
-                snakehead::list<snakehead::Int>{snakehead::len(*std::get_if<2>(&v))}};
-                SNK_KEEP(v, v); SNK_GC();
+        v = std::variant<Int, list<Int>, str>{std::in_place_index<1>,
+                list<Int>{py::len(*std::get_if<2>(&v))}};  SNK_KEEP(v, v); SNK_GC();
     } else {
-        v = std::variant<snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str>{
-                std::in_place_index<0>, snakehead::list_sum(*std::get_if<1>(&v))};
-                SNK_KEEP(v, v); SNK_GC();
+        v = std::variant<Int, list<Int>, str>{std::in_place_index<0>,
+                py::list_sum(*std::get_if<1>(&v))};  SNK_KEEP(v, v); SNK_GC();
     }
     // L144: return repr(v)
-    snakehead::str tmp_1 = snakehead::str(::snk::narrowing_after_calls::union_repr_(v));
+    str tmp_1 = str(narrowing_after_calls::union_repr_(v));
             SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(144);
     return tmp_1;
 }
 
-snakehead::Int swap_closure_0::operator()()
+Int swap_closure_0::operator()()
 {
-    SNK_DEF("swap", 156, snakehead::Int);
+    SNK_DEF("swap", 156, Int);
 
-    h->a = snakehead::init(snakehead::make<B>(), 7);
+    h->a = py::init(py::make<B>(), 7);
     return 1;
 }
 
-snakehead::Int swap2_closure_1::operator()()
+Int swap2_closure_1::operator()()
 {
-    SNK_DEF("swap2", 172, snakehead::Int);
+    SNK_DEF("swap2", 172, Int);
 
-    h->a = snakehead::init(snakehead::make<A>(), 9);
+    h->a = py::init(py::make<A>(), 9);
     return 1;
 }
 
@@ -440,142 +414,113 @@ snakehead::Int swap2_closure_1::operator()()
 void main()
 {
     SNK_DEF("main", 147, void);
-    SNK_ROOTS((snakehead::stack<H>) h_obj, (A*) a, (snakehead::str) n1_1, (snakehead::str) n1_2,
-            (snakehead::str) n2_1, (snakehead::shadow::ErasedWide) snk_held_2,
-            (snakehead::str) n3_1, (snakehead::str) n3_2, (H*) h,
-            (snakehead::fn<snakehead::Int()>) swap, (snakehead::str) n4_1, (snakehead::str) n4_2,
-            (snakehead::str) n5_1, (snakehead::str) n5_2, (A*) r,
-            (snakehead::Iterator<snakehead::Int>*) g, (snakehead::Int) tmp_1,
-            (snakehead::Int) tmp_2, (snakehead::list<snakehead::Int>) snk_h_comp_167_15,
-            (snakehead::Int) snk_h_elt_167_15, (snakehead::Iterator<snakehead::Int>*) generator_1,
-            (snakehead::str) n9_1, (snakehead::str) n9_2, (snakehead::str) n9_3,
-            (snakehead::str) n10_1, (snakehead::str) n10_2,
-            (snakehead::fn<snakehead::Int()>) swap2);
+    SNK_ROOTS((py::stack<H>) h_obj, (A*) a, (str) n1_1, (str) n1_2, (str) n2_1,
+            (py::shadow::ErasedWide) held, (str) n3_1, (str) n3_2, (H*) h, (fn<Int()>) swap,
+            (str) n4_1, (str) n4_2, (str) n5_1, (str) n5_2, (A*) r, (Iterator<Int>*) g, (Int) tmp_1,
+            (Int) tmp_2, (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1, (str) n9_1,
+            (str) n9_2, (str) n9_3, (str) n10_1, (str) n10_2, (fn<Int()>) swap2);
 
-    snakehead::stack<H> h_obj;  SNK_KEEP(h_obj);
-    A* a = snakehead::init(snakehead::make<A>(), 4);  SNK_KEEP(a);
+    py::stack<H> h_obj;  SNK_KEEP(h_obj);
+    A* a = py::init(py::make<A>(), 4);  SNK_KEEP(a);
     // L149: print(n1(a, a.clear), n1(a, a.clear))
-    snakehead::str n1_1 = ::snk::narrowing_after_calls::n1(a, snakehead::bind_method(a, &A::clear));
+    str n1_1 = narrowing_after_calls::n1(a, py::bind_method(a, &A::clear));
             SNK_KEEP(n1_1, a); SNK_CHECK_GC(149);
-    snakehead::str n1_2 = ::snk::narrowing_after_calls::n1(a, snakehead::bind_method(a, &A::clear));
+    str n1_2 = narrowing_after_calls::n1(a, py::bind_method(a, &A::clear));
             SNK_KEEP(n1_2, a); SNK_CHECK_GC(149);
-    snakehead::print(n1_1, n1_2);  SNK_KEEP(n1_1, n1_2); SNK_DROP(n1_1, n1_2); SNK_CHECK_GC(149);
+    py::print(n1_1, n1_2);  SNK_KEEP(n1_1, n1_2); SNK_DROP(n1_1, n1_2); SNK_CHECK_GC(149);
     // L150: print(n2(A(3)), n2(a))
-    snakehead::str n2_1 = ::snk::narrowing_after_calls::n2(
-            snakehead::init(snakehead::make<A>(), 3));  SNK_KEEP(n2_1); SNK_CHECK(150);
-    snakehead::str n2_2 = ::snk::narrowing_after_calls::n2(a);  SNK_CHECK(150);
-    snakehead::print(n2_1, n2_2);  SNK_KEEP(n2_1); SNK_DROP(n2_1); SNK_CHECK_GC(150);
-    auto snk_held_2 = std::pair<A*, A*>{snakehead::init(snakehead::make<A>(), 1),
-            snakehead::init(snakehead::make<A>(), 2)};  SNK_KEEP(snk_held_2);
-    auto& [p, q] = snk_held_2;
+    str n2_1 = narrowing_after_calls::n2(py::init(py::make<A>(), 3));
+            SNK_KEEP(n2_1); SNK_CHECK(150);
+    str n2_2 = narrowing_after_calls::n2(a);  SNK_CHECK(150);
+    py::print(n2_1, n2_2);  SNK_KEEP(n2_1); SNK_DROP(n2_1); SNK_CHECK_GC(150);
+    auto held = std::pair<A*, A*>{py::init(py::make<A>(), 1), py::init(py::make<A>(), 2)};
+            SNK_KEEP(held);
+    auto& [p, q] = held;
     p->next = q;
     // L153: print(n3(p, 5), n3(p, 1), n3(None, 1))
-    snakehead::str n3_1 = ::snk::narrowing_after_calls::n3(p, 5);  SNK_KEEP(n3_1); SNK_CHECK(153);
-    snakehead::str n3_2 = ::snk::narrowing_after_calls::n3(p, 1);  SNK_KEEP(n3_2); SNK_CHECK(153);
-    snakehead::str n3_3 = ::snk::narrowing_after_calls::n3(nullptr, 1);  SNK_CHECK(153);
-    snakehead::print(n3_1, n3_2, n3_3);
-            SNK_KEEP(n3_1, n3_2); SNK_DROP(n3_1, n3_2); SNK_CHECK_GC(153);
-    H* h = snakehead::init(snakehead::make<H>(), snakehead::init(snakehead::make<B>(), 6));
-            SNK_KEEP(h);
+    str n3_1 = narrowing_after_calls::n3(p, 5);  SNK_KEEP(n3_1); SNK_CHECK(153);
+    str n3_2 = narrowing_after_calls::n3(p, 1);  SNK_KEEP(n3_2); SNK_CHECK(153);
+    str n3_3 = narrowing_after_calls::n3(nullptr, 1);  SNK_CHECK(153);
+    py::print(n3_1, n3_2, n3_3);  SNK_KEEP(n3_1, n3_2); SNK_DROP(n3_1, n3_2); SNK_CHECK_GC(153);
+    H* h = py::init(py::make<H>(), py::init(py::make<B>(), 6));  SNK_KEEP(h);
 
-    snakehead::fn<snakehead::Int()> swap = swap_closure_0{h};  SNK_KEEP(swap);
+    fn<Int()> swap = swap_closure_0{h};  SNK_KEEP(swap);
 
     // L160: print(n4(h, swap), n4(H(A(1)), swap))
-    snakehead::str n4_1 = ::snk::narrowing_after_calls::n4(h, swap);
-            SNK_KEEP(n4_1); SNK_CHECK(160);
-    snakehead::str n4_2 = ::snk::narrowing_after_calls::n4(
-            snakehead::init(h_obj.make(), snakehead::init(snakehead::make<A>(), 1)), swap);
+    str n4_1 = narrowing_after_calls::n4(h, swap);  SNK_KEEP(n4_1); SNK_CHECK(160);
+    str n4_2 = narrowing_after_calls::n4(py::init(h_obj.make(), py::init(py::make<A>(), 1)), swap);
             SNK_KEEP(n4_2); SNK_DROP(swap); SNK_CHECK_GC(160);
-    snakehead::print(n4_1, n4_2);  SNK_KEEP(n4_1, n4_2); SNK_DROP(n4_1, n4_2); SNK_CHECK_GC(160);
+    py::print(n4_1, n4_2);  SNK_KEEP(n4_1, n4_2); SNK_DROP(n4_1, n4_2); SNK_CHECK_GC(160);
     // L161: print(n5(None), n5("abc"), n5(8))
-    snakehead::str n5_1 = ::snk::narrowing_after_calls::n5(
-            std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>});
+    str n5_1 = narrowing_after_calls::n5(
+            std::variant<Int, str, std::monostate>{std::in_place_index<2>});
             SNK_KEEP(n5_1); SNK_CHECK(161);
-    snakehead::str n5_2 = ::snk::narrowing_after_calls::n5(
-            std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>,
-            "abc"});  SNK_KEEP(n5_2); SNK_CHECK(161);
-    snakehead::str n5_3 = ::snk::narrowing_after_calls::n5(
-            std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,
-            8});  SNK_CHECK(161);
-    snakehead::print(n5_1, n5_2, n5_3);
-            SNK_KEEP(n5_1, n5_2); SNK_DROP(n5_1, n5_2); SNK_CHECK_GC(161);
+    str n5_2 = narrowing_after_calls::n5(
+            std::variant<Int, str, std::monostate>{std::in_place_index<1>, "abc"});
+            SNK_KEEP(n5_2); SNK_CHECK(161);
+    str n5_3 = narrowing_after_calls::n5(
+            std::variant<Int, str, std::monostate>{std::in_place_index<0>, 8});  SNK_CHECK(161);
+    py::print(n5_1, n5_2, n5_3);  SNK_KEEP(n5_1, n5_2); SNK_DROP(n5_1, n5_2); SNK_CHECK_GC(161);
     // L162: print(n6([1, None, 3, None]))
-    snakehead::Int n6_1 = ::snk::narrowing_after_calls::n6(
-            snakehead::list<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}});  SNK_CHECK(162);
-    snakehead::print(n6_1);  SNK_CHECK_GC(162);
-    A* r = snakehead::init(snakehead::make<A>(), 1);  SNK_KEEP(r);
-    snakehead::Iterator<snakehead::Int>* g = snakehead::make<::snk::narrowing_after_calls::n7>(r);
-            SNK_KEEP(g);
+    Int n6_1 = narrowing_after_calls::n6(
+            list<Optional<Int>>{Optional<Int>{py::some, 1}, Optional<Int>{py::nothing},
+            Optional<Int>{py::some, 3}, Optional<Int>{py::nothing}});  SNK_CHECK(162);
+    py::print(n6_1);  SNK_CHECK_GC(162);
+    A* r = py::init(py::make<A>(), 1);  SNK_KEEP(r);
+    Iterator<Int>* g = py::make<narrowing_after_calls::n7>(r);  SNK_KEEP(g);
     // L165: print(next(g), next(g))
-    snakehead::Int tmp_1 = snakehead::next_or_stop(g);  SNK_KEEP(tmp_1, g); SNK_CHECK_GC(165);
-    snakehead::Int tmp_2 = snakehead::next_or_stop(g);  SNK_KEEP(tmp_2, g); SNK_CHECK_GC(165);
-    snakehead::print(tmp_1, tmp_2);  SNK_KEEP(tmp_1, tmp_2); SNK_CHECK_GC(165);
+    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1, g); SNK_CHECK_GC(165);
+    Int tmp_2 = py::next_or_stop(g);  SNK_KEEP(tmp_2, g); SNK_CHECK_GC(165);
+    py::print(tmp_1, tmp_2);  SNK_KEEP(tmp_1, tmp_2); SNK_CHECK_GC(165);
     r->clear();  SNK_DROP(r);
     // L167: print(list(g))
-    snakehead::list<snakehead::Int> snk_h_comp_167_15;  SNK_KEEP(snk_h_comp_167_15);
-    snakehead::Int snk_h_elt_167_15;  SNK_KEEP(snk_h_elt_167_15);
+    list<Int> comp;  SNK_KEEP(comp);
+    Int elt;  SNK_KEEP(elt);
     // L167: g))
-    snakehead::Iterator<snakehead::Int>* generator_1 = g;  SNK_KEEP(generator_1); SNK_DROP(g);
-    while (generator_1->next(snk_h_elt_167_15)) {  SNK_KEEP(snk_h_elt_167_15); SNK_GC_POLL(167);
-        snk_h_comp_167_15.append(snk_h_elt_167_15);
+    Iterator<Int>* generator_1 = g;  SNK_KEEP(generator_1); SNK_DROP(g);
+    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(167);
+        comp.append(elt);
     }
-            SNK_KEEP(snk_h_elt_167_15); SNK_DROP(generator_1); SNK_CHECK(167);
-    snakehead::print(snk_h_comp_167_15);
-            SNK_KEEP(snk_h_comp_167_15); SNK_DROP(snk_h_comp_167_15); SNK_CHECK_GC(167);
+            SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(167);
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(167);
     // L168: print(n8({"a": 1, "b": 2, "c": None, "d": 0}))
-    snakehead::list<snakehead::str> n8_1 =
-            ::snk::narrowing_after_calls::n8(
-            snakehead::dict<snakehead::str, std::variant<snakehead::Int, std::monostate>>{
-            {"a", std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}},
-            {"b", std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}},
-            {"c", std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}},
-            {"d", std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0}}});
-            SNK_CHECK(168);
-    snakehead::print(n8_1);  SNK_CHECK_GC(168);
+    list<str> n8_1 = narrowing_after_calls::n8(
+            dict<str, Optional<Int>>{{"a", Optional<Int>{py::some, 1}},
+            {"b", Optional<Int>{py::some, 2}}, {"c", Optional<Int>{py::nothing}},
+            {"d", Optional<Int>{py::some, 0}}});  SNK_CHECK(168);
+    py::print(n8_1);  SNK_CHECK_GC(168);
     // L169: print(n9(1, 2), n9("a", "b"), n9(1, "b"), n9("a", 2))
-    snakehead::str n9_1 = ::snk::narrowing_after_calls::n9(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1},
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2});
-            SNK_KEEP(n9_1); SNK_CHECK(169);
-    snakehead::str n9_2 = ::snk::narrowing_after_calls::n9(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"},
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "b"});
-            SNK_KEEP(n9_2); SNK_CHECK(169);
-    snakehead::str n9_3 = ::snk::narrowing_after_calls::n9(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1},
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "b"});
-            SNK_KEEP(n9_3); SNK_CHECK(169);
-    snakehead::str n9_4 = ::snk::narrowing_after_calls::n9(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"},
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2});
-            SNK_DROP(a); SNK_CHECK(169);
-    snakehead::print(n9_1, n9_2, n9_3, n9_4);
+    str n9_1 = narrowing_after_calls::n9(std::variant<Int, str>{std::in_place_index<0>, 1},
+            std::variant<Int, str>{std::in_place_index<0>, 2});  SNK_KEEP(n9_1); SNK_CHECK(169);
+    str n9_2 = narrowing_after_calls::n9(std::variant<Int, str>{std::in_place_index<1>, "a"},
+            std::variant<Int, str>{std::in_place_index<1>, "b"});  SNK_KEEP(n9_2); SNK_CHECK(169);
+    str n9_3 = narrowing_after_calls::n9(std::variant<Int, str>{std::in_place_index<0>, 1},
+            std::variant<Int, str>{std::in_place_index<1>, "b"});  SNK_KEEP(n9_3); SNK_CHECK(169);
+    str n9_4 = narrowing_after_calls::n9(std::variant<Int, str>{std::in_place_index<1>, "a"},
+            std::variant<Int, str>{std::in_place_index<0>, 2});  SNK_DROP(a); SNK_CHECK(169);
+    py::print(n9_1, n9_2, n9_3, n9_4);
             SNK_KEEP(n9_1, n9_2, n9_3); SNK_DROP(n9_1, n9_2, n9_3); SNK_CHECK_GC(169);
     // L170: print(n10(1), n10("abc"), n10([1, 2]))
-    snakehead::str n10_1 = ::snk::narrowing_after_calls::n10(
-            std::variant<snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str>{
-            std::in_place_index<0>, 1});  SNK_KEEP(n10_1); SNK_CHECK(170);
-    snakehead::str n10_2 = ::snk::narrowing_after_calls::n10(
-            std::variant<snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str>{
-            std::in_place_index<2>, "abc"});  SNK_KEEP(n10_2); SNK_CHECK(170);
-    snakehead::str n10_3 = ::snk::narrowing_after_calls::n10(
-            std::variant<snakehead::Int, snakehead::list<snakehead::Int>, snakehead::str>{
-            std::in_place_index<1>, snakehead::list<snakehead::Int>{1, 2}});  SNK_CHECK(170);
-    snakehead::print(n10_1, n10_2, n10_3);
+    str n10_1 = narrowing_after_calls::n10(
+            std::variant<Int, list<Int>, str>{std::in_place_index<0>, 1});
+            SNK_KEEP(n10_1); SNK_CHECK(170);
+    str n10_2 = narrowing_after_calls::n10(
+            std::variant<Int, list<Int>, str>{std::in_place_index<2>, "abc"});
+            SNK_KEEP(n10_2); SNK_CHECK(170);
+    str n10_3 = narrowing_after_calls::n10(
+            std::variant<Int, list<Int>, str>{std::in_place_index<1>, list<Int>{1, 2}});
+            SNK_CHECK(170);
+    py::print(n10_1, n10_2, n10_3);
             SNK_KEEP(n10_1, n10_2); SNK_DROP(n10_1, n10_2); SNK_CHECK_GC(170);
 
-    snakehead::fn<snakehead::Int()> swap2 = swap2_closure_1{h};  SNK_KEEP(swap2);
+    fn<Int()> swap2 = swap2_closure_1{h};  SNK_KEEP(swap2);
 
     SNK_TRY {
         // L177: print(n4(h, swap2))
-        snakehead::str n4_3 = ::snk::narrowing_after_calls::n4(h, swap2);  SNK_CHECK(177);
-        snakehead::print(n4_3);  SNK_CHECK_GC(177);
-    } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::AttributeError, snakehead::TypeError), e) {
-        snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));  SNK_CHECK_GC(179);
+        str n4_3 = narrowing_after_calls::n4(h, swap2);  SNK_CHECK(177);
+        py::print(n4_3);  SNK_CHECK_GC(177);
+    } SNK_EXCEPT_OF(Exception, (AttributeError, TypeError), e) {
+        py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(179);
     } SNK_END_TRY
 }
 
@@ -584,21 +529,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::narrowing_after_calls::main();  SNK_CHECK_GC(182);
+    narrowing_after_calls::main();  SNK_CHECK_GC(182);
 }
 
 // The module's initialisation (narrowing_after_calls.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -607,54 +552,54 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::narrowing_after_calls::snk_h_init();  SNK_CHECK(182);
+    narrowing_after_calls::snk_h_init();  SNK_CHECK(182);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
-    snakehead::trace(t, this->u);
-    snakehead::trace(t, this->next);
+    py::trace(t, this->v);
+    py::trace(t, this->u);
+    py::trace(t, this->next);
 }
 
 SNK_CLASS_TABLES(A, "A", "__main__");
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), &snakehead::trace_object<B>, A::gc_type.finalize,
-        false, 0, &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        snakehead::type_id("__main__", "B"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<B>, 1, snakehead::ancestors<A>};
+const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
+        &B::descriptor};
+const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
+        py::ancestors<A>};
 
-void H::trace_fields(snakehead::Tracer& t) const
+void H::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->a);
+    py::trace(t, this->a);
 }
 
 SNK_CLASS_TABLES(H, "H", "__main__");
 
-void n7::trace_fields(snakehead::Tracer& t) const
+void n7::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->a);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->a);
 }
 
 SNK_GENERATOR_TABLES(n7, "n7");
 
-void swap_closure_0::trace_fields(snakehead::Tracer& t) const
+void swap_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->h);
+    py::trace(t, this->h);
 }
 
-void swap2_closure_1::trace_fields(snakehead::Tracer& t) const
+void swap2_closure_1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->h);
+    py::trace(t, this->h);
 }
 
 }  // namespace snk::narrowing_after_calls

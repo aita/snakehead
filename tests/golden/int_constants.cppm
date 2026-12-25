@@ -20,19 +20,16 @@ export module int_constants;
 
 import snakehead;
 
-export namespace snk::int_constants {
-
-inline constexpr const char* snk_file_ = "int_constants.py";
-
-}  // namespace snk::int_constants
-
 namespace snk::int_constants {
+
+namespace py = snakehead;
+using py::Any, py::Generator, py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -44,7 +41,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -62,152 +59,149 @@ constexpr std::int64_t MID = std::int64_t{4611686018427387904};
 
 // L18: @dataclass
 // L19: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::list<snakehead::Int> ys{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    list<Int> ys{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::list<snakehead::Int> ys);
+    void init_(Int x, list<Int> ys);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L24: class N(NamedTuple):
 struct N {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int a;
-    snakehead::Int b = snakehead::int_constant<std::int64_t{5000000000000000000}>();
+    static const py::Descriptor descriptor;
+    Int a;
+    Int b = py::int_constant<std::int64_t{5000000000000000000}>();
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::pair<snakehead::Int, snakehead::Int> as_tuple_(const N& o) { return {o.a, o.b}; }
-inline std::uint64_t hash_key(const N& o) { return snakehead::hash_key(as_tuple_(o)); }
-inline bool key_equal(const N& a, const N& b) {
-         return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
+inline std::pair<Int, Int> as_tuple_(const N& o) { return {o.a, o.b}; }
+inline std::uint64_t hash_key(const N& o) { return py::hash_key(as_tuple_(o)); }
+inline bool key_equal(const N& a, const N& b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L29: class C:
-struct C : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct C : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr std::int64_t k = std::int64_t{9223372036854775805};
-    snakehead::Int n{};
+    Int n{};
 
     // L32: def __init__(self, n: int = 9223372036854775804) -> None:
-    SNK_SMALL void init_(snakehead::Int n =
-            snakehead::int_constant<std::int64_t{9223372036854775804}>());
+    SNK_SMALL void init_(Int n = py::int_constant<std::int64_t{9223372036854775804}>());
 
     // L29: class C:
-    SNK_SMALL snakehead::Int snk_h_get0_k();
+    SNK_SMALL Int snk_h_get0_k();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int g{};
+inline Int g{};
 
 // L101: def gen(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct gen final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int n;
-    snakehead::Int _;
-    snakehead::Int _from_1;
-    snakehead::Int _to_1;
-    snakehead::RangeLoop<true> _range_1;
+    Int n;
+    Int _;
+    Int _from_1;
+    Int _to_1;
+    py::RangeLoop<true> _range_1;
 
-    explicit gen(snakehead::Int n);
+    explicit gen(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L36: def ret() -> int:
-SNK_SMALL snakehead::Int ret();
+SNK_SMALL Int ret();
 
 // L40: def ret_const() -> int:
-SNK_SMALL snakehead::Int ret_const();
+SNK_SMALL Int ret_const();
 
 // L44: def opt(b: bool) -> int | None:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> opt(bool b);
+SNK_SMALL Optional<Int> opt(bool b);
 
 // L48: def either(b: bool, n: int) -> int:
-SNK_SMALL snakehead::Int either(bool b, snakehead::Int n);
+SNK_SMALL Int either(bool b, Int n);
 
 // L53: def default(n: int = LOW) -> int:
-SNK_SMALL snakehead::Int default_(snakehead::Int n = snakehead::int_constant<LOW>());
+SNK_SMALL Int default_(Int n = py::int_constant<LOW>());
 
 // L57: def aug(n: int) -> int:
-SNK_SMALL snakehead::Int aug(snakehead::Int n);
+SNK_SMALL Int aug(Int n);
 
 // L67: def local(n: int) -> int:
-snakehead::Int local(snakehead::Int n);
+Int local(Int n);
 
 // L76: def shows(n: int) -> str:
-snakehead::str shows(snakehead::Int n);
+str shows(Int n);
 
 // L90: def fns(n: int) -> list[int]:
-snakehead::list<snakehead::Int> fns(snakehead::Int n);
+list<Int> fns(Int n);
 
 // L96: lambda a:
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int a);
+    Int operator()(Int a);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L97: lambda:
 struct lambda_closure_1 {
-    snakehead::Int operator()();
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L95: def lam(n: int) -> int:
-snakehead::Int lam(snakehead::Int n);
+Int lam(Int n);
 
 // L107: def cmps(n: int, xs: list[int], d: dict[int, int]) -> list[bool]:
-SNK_SMALL snakehead::list<bool> cmps(snakehead::Int n, snakehead::list<snakehead::Int> xs,
-        snakehead::dict<snakehead::Int, snakehead::Int> d);
+SNK_SMALL list<bool> cmps(Int n, list<Int> xs, dict<Int, Int> d);
 
 // L111: def getters(d: dict[int, int]) -> int:
-SNK_SMALL snakehead::Int getters(snakehead::dict<snakehead::Int, snakehead::Int> d);
+SNK_SMALL Int getters(dict<Int, Int> d);
 
 // L115: def obj() -> object:
-SNK_SMALL snakehead::Any obj();
+SNK_SMALL Any obj();
 
 // L119: @noalloc
 // L120: def held(c: C, xs: list[int]) -> bool:
-SNK_SMALL bool held(C* c, snakehead::list<snakehead::Int> xs);
+SNK_SMALL bool held(C* c, list<Int> xs);
 
 // L127: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, g);
+    py::trace(tracer, g);
 }
 
 // int_constants.py's top, which the initialisation runs.

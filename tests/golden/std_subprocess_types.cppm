@@ -23,19 +23,16 @@ export module std_subprocess_types;
 import snakehead;
 import subprocess;
 
-export namespace snk::std_subprocess_types {
-
-inline constexpr const char* snk_file_ = "std_subprocess_types.py";
-
-}  // namespace snk::std_subprocess_types
-
 namespace snk::std_subprocess_types {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::bytes, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -47,7 +44,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -59,40 +56,35 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::std_subprocess_types {
 
-snakehead::str first(::snk::subprocess::_snk_class_Popen_str* p, snakehead::str text);
-
-}  // namespace snk::std_subprocess_types
-
-export namespace snk::std_subprocess_types {
+str first(::snk::subprocess::_snk_class_Popen_str* p, str text);
 
 // L10: class Tool:
-struct Tool : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::subprocess::_snk_class_Popen_str> child{};
-    snakehead::member<::snk::subprocess::_snk_class_Popen_bytes> raw{};
+struct Tool : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::subprocess::_snk_class_Popen_str> child{};
+    py::member<::snk::subprocess::_snk_class_Popen_bytes> raw{};
 
     // L11: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    void init_(str name);
 
     // L15: def ask(self, text: str) -> str:
-    SNK_SMALL snakehead::str ask(snakehead::str text);
+    SNK_SMALL str ask(str text);
 
     // L18: def end(self) -> int:
-    snakehead::Int end();
+    Int end();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L24: def first(p: Popen[str], text: str) -> str:
-snakehead::str first(::snk::subprocess::_snk_class_Popen_str* p, snakehead::str text);
+str first(::snk::subprocess::_snk_class_Popen_str* p, str text);
 
 // L32: def sizes(done: list[CompletedProcess[bytes]]) -> list[int]:
-snakehead::list<snakehead::Int> sizes(
-        snakehead::list<::snk::subprocess::CompletedProcess<snakehead::bytes>*> done);
+list<Int> sizes(list<::snk::subprocess::CompletedProcess<bytes>*> done);
 
 // L36: def open_files() -> int:
-snakehead::Int open_files();
+Int open_files();
 
 // L47: def let_go() -> None:
 void let_go();

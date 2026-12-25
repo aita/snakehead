@@ -1,29 +1,29 @@
 snakehead-sourcemap 1
 file recursion_values.cppm recursion_values.py
 0 60 main()
-28 28 class Shape:
-39 33 class Square(Shape):
-54 41 class Circle(Shape):
+33 28 class Shape:
+44 33 class Square(Shape):
+59 41 class Circle(Shape):
 file recursion_values.impl.cpp recursion_values.py
 0 60 main()
-22 29 def area(self) -> int:
-24 30 return 0
-28 34 def __init__(self, side: int) -> None:
-30 35 self.side = side
-34 37 def area(self) -> int:
-39 38 return apply_int(inc, self.side) * self.side
-f 35 42 37 area
-45 42 def area(self) -> int:
-50 43 return apply_int(callback, 3)
-f 46 53 42 area
-56 7 def inc(n: int) -> int:
-58 8 return n + 1
-62 11 def shout(s: str) -> str:
-64 12 return s + "!"
-68 15 def apply_int(f: Callable[[int], int], x: int) -> int:
-74 16 return f(x)
-f 70 76 15 apply_int
-79 19 def apply_str(f: Callable[[str], str], x: str) -> str:
+24 29 def area(self) -> int:
+26 30 return 0
+30 34 def __init__(self, side: int) -> None:
+32 35 self.side = side
+36 37 def area(self) -> int:
+41 38 return apply_int(inc, self.side) * self.side
+f 37 44 37 area
+47 42 def area(self) -> int:
+52 43 return apply_int(callback, 3)
+f 48 55 42 area
+58 7 def inc(n: int) -> int:
+60 8 return n + 1
+64 11 def shout(s: str) -> str:
+66 12 return s + "!"
+70 15 def apply_int(f: Callable[[int], int], x: int) -> int:
+75 16 return f(x)
+f 71 77 15 apply_int
+80 19 def apply_str(f: Callable[[str], str], x: str) -> str:
 84 20 return f(x)
 f 81 85 19 apply_str
 88 23 def callback(n: int) -> int:
@@ -37,6 +37,6 @@ f 89 96 23 callback
 f 100 110 46 total
 113 53 def main() -> None:
 118 54 print(apply_int(callback, 1), apply_str(shout, "a"))
-123 55 shapes: list[Shape] = [Square(2), Circle(), Shape()]
-126 56 print(total(shapes))
-f 114 128 53 main
+122 55 shapes: list[Shape] = [Square(2), Circle(), Shape()]
+124 56 print(total(shapes))
+f 114 126 53 main

@@ -17,57 +17,61 @@ import abc;
 
 namespace snk::abstract_class_methods {
 
+using py::NotImplementedError;
+
+constexpr const char* snk_file_ = "abstract_class_methods.py";
+
 // L9: def make(cls) -> "A":
 A* A::make()
 {
     SNK_DEF("make", 9, A*);
 
     // L9: def make(cls) -> "A": ...
-    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 9);
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 9);
 }
 
 // L13: def p(self) -> int:
-snakehead::Int A::p()
+Int A::p()
 {
-    SNK_DEF("p", 13, snakehead::Int);
+    SNK_DEF("p", 13, Int);
 
     // L13: def p(self) -> int: ...
-    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 13);
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 13);
 }
 
 // L17: def s(x: int) -> int:
-snakehead::Int A::s(snakehead::Int x)
+Int A::s(Int x)
 {
-    SNK_DEF("s", 17, snakehead::Int);
+    SNK_DEF("s", 17, Int);
 
     // L17: def s(x: int) -> int: ...
-    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 17);
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 17);
 }
 
 // L21: def __init__(self) -> None:
 SNK_SMALL void B::init_()
 {
-    v = 1;
+    this->v = 1;
 }
 
 // L25: def make(cls) -> "A":
 SNK_SMALL A* B::make()
 {
-    SNK_DEF("make", 25, A*);  SNK_ROOTS(this, (B*) snk_h_new_2_B_0_1);
+    SNK_DEF("make", 25, A*);  SNK_ROOTS(this, (B*) new_2_B);
 
     // L26: return cls()
-    B* snk_h_new_2_B_0_1 = snk_h_new_2_B_0();  SNK_KEEP(snk_h_new_2_B_0_1); SNK_CHECK_GC(26);
-    return snk_h_new_2_B_0_1;
+    B* new_2_B = snk_h_new_2_B_0();  SNK_KEEP(new_2_B); SNK_CHECK_GC(26);
+    return new_2_B;
 }
 
 // L29: def p(self) -> int:
-SNK_SMALL snakehead::Int B::p()
+SNK_SMALL Int B::p()
 {
-    return v;
+    return this->v;
 }
 
 // L33: def s(x: int) -> int:
-SNK_SMALL snakehead::Int B::s(snakehead::Int x)
+SNK_SMALL Int B::s(Int x)
 {
     return x + 1;
 }
@@ -77,7 +81,7 @@ SNK_SMALL B* B::snk_h_new_2_B_0()
 {
     SNK_LIB_DEF(B*);
 
-    return snakehead::init(snakehead::make<B>());
+    return py::init(py::make<B>());
 }
 
 // L37: def use(a: A) -> None:
@@ -86,28 +90,27 @@ SNK_SMALL void use(A* a)
     SNK_DEF("use", 37, void);
 
     // L38: print(a.p, a.s(3))
-    snakehead::Int p_1 = a->p();  SNK_CHECK(38);
-    snakehead::Int s_1 = a->s(3);  SNK_CHECK(38);
-    snakehead::print(p_1, s_1);  SNK_CHECK(38);
+    Int p_1 = a->p();  SNK_CHECK(38);
+    Int s_1 = a->s(3);  SNK_CHECK(38);
+    py::print(p_1, s_1);  SNK_CHECK(38);
 }
 
 // L41: def main() -> None:
 void main()
 {
     SNK_DEF("main", 41, void);
-    SNK_ROOTS((snakehead::stack<B>) b_obj, (snakehead::stack<B>) b_obj_1, (A*) make_1, (A*) make_2,
-            (snakehead::Int) p_1);
+    SNK_ROOTS((py::stack<B>) b_obj, (py::stack<B>) b_obj_1, (A*) make_1, (A*) make_2, (Int) p_1);
 
-    snakehead::stack<B> b_obj;  SNK_KEEP(b_obj);
-    snakehead::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
+    py::stack<B> b_obj;  SNK_KEEP(b_obj);
+    py::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
     // L42: use(B.make())
-    A* make_1 = snakehead::class_object<B>()->make();  SNK_KEEP(make_1); SNK_CHECK_GC(42);
-    ::snk::abstract_class_methods::use(make_1);  SNK_DROP(make_1); SNK_CHECK(42);
-    ::snk::abstract_class_methods::use(snakehead::init(b_obj.make()));  SNK_CHECK_GC(43);
+    A* make_1 = py::class_object<B>()->make();  SNK_KEEP(make_1); SNK_CHECK_GC(42);
+    abstract_class_methods::use(make_1);  SNK_DROP(make_1); SNK_CHECK(42);
+    abstract_class_methods::use(py::init(b_obj.make()));  SNK_CHECK_GC(43);
     // L44: print(B().make().p, B.s(5))
-    A* make_2 = snakehead::init(b_obj_1.make())->make();  SNK_KEEP(make_2); SNK_CHECK_GC(44);
-    snakehead::Int p_1 = make_2->p();  SNK_KEEP(p_1); SNK_DROP(make_2); SNK_CHECK(44);
-    snakehead::print(p_1, snakehead::class_object<B>()->s(5));  SNK_KEEP(p_1); SNK_CHECK_GC(44);
+    A* make_2 = py::init(b_obj_1.make())->make();  SNK_KEEP(make_2); SNK_CHECK_GC(44);
+    Int p_1 = make_2->p();  SNK_KEEP(p_1); SNK_DROP(make_2); SNK_CHECK(44);
+    py::print(p_1, py::class_object<B>()->s(5));  SNK_KEEP(p_1); SNK_CHECK_GC(44);
 }
 
 // abstract_class_methods.py's top, which the initialisation runs.
@@ -115,21 +118,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::abstract_class_methods::main();  SNK_CHECK_GC(47);
+    abstract_class_methods::main();  SNK_CHECK_GC(47);
 }
 
 // The module's initialisation (abstract_class_methods.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -138,32 +141,32 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::abstract_class_methods::snk_h_init();  SNK_CHECK(3);
+    abstract_class_methods::snk_h_init();  SNK_CHECK(3);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
     ::snk::abc::ABC::trace_fields(t);
 }
 
-const snakehead::GcType A::gc_type{sizeof(A), nullptr, ::snk::abc::ABC::gc_type.finalize, false, 0,
+const py::GcType A::gc_type{sizeof(A), nullptr, ::snk::abc::ABC::gc_type.finalize, false, 0,
         &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", &::snk::abc::ABC::descriptor, &A::gc_type,
-        "__main__", snakehead::type_id("__main__", "A"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<A>, 1, snakehead::ancestors<::snk::abc::ABC>};
+const py::Descriptor A::descriptor{"A", &::snk::abc::ABC::descriptor, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>, 1,
+        py::ancestors<::snk::abc::ABC>};
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), &snakehead::trace_object<B>, A::gc_type.finalize,
-        false, 0, &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        snakehead::type_id("__main__", "B"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<B>, 2, snakehead::ancestors<::snk::abc::ABC, A>};
+const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
+        &B::descriptor};
+const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 2,
+        py::ancestors<::snk::abc::ABC, A>};
 
 }  // namespace snk::abstract_class_methods

@@ -1,46 +1,46 @@
 snakehead-sourcemap 1
 file format_spec_runtime.cppm format_spec_runtime.py
 file format_spec_runtime.impl.cpp format_spec_runtime.py
-18 5 def big(k: int) -> int:
-20 6 return (1 << 70) + k
-27 9 def main() -> None:
-31 10 specs = [
-109 17 for spec in specs:
-110 18 out: list[str] = []
-111 19 try:
-113 20 out.append(format(-1234567, spec))
-l 112 116
+22 5 def big(k: int) -> int:
+24 6 return (1 << 70) + k
+30 9 def main() -> None:
+34 10 specs = [
+110 17 for spec in specs:
+111 18 out: list[str] = []
+112 19 try:
+114 20 out.append(format(-1234567, spec))
+l 113 117
 119 22 out.append(str(e))
 l 118 121
 122 23 try:
 124 24 out.append(format(big(5), spec))
 l 123 127
-130 26 out.append(str(e))
-l 129 132
-133 27 try:
-135 28 out.append(format(True, spec))
-l 134 138
-141 30 out.append(str(e))
-l 140 143
-144 31 try:
-146 32 out.append(format(-1234.56789012, spec))
-l 145 149
-152 34 out.append(str(e))
-l 151 154
-155 35 try:
-157 36 out.append(f"{1.797e308:{spec}}"[:40])
-l 156 160
-163 38 out.append(str(e))
-l 162 165
-166 39 try:
-168 40 out.append(format("héy", spec))
-l 167 171
-174 42 out.append(str(e))
-l 173 176
-177 43 print(repr(spec))
-178 44 for line in out:
-179 45 print("   ", repr(line))
-184 46 print(f"{1234.56789012:.7_f} {0.5:.,f} {12345.678:,.5,f}")
-f 28 187 9 main
-190 49 main()
-f 191 195 1 <module>
+129 26 out.append(str(e))
+l 128 131
+132 27 try:
+134 28 out.append(format(True, spec))
+l 133 137
+139 30 out.append(str(e))
+l 138 141
+142 31 try:
+144 32 out.append(format(-1234.56789012, spec))
+l 143 147
+149 34 out.append(str(e))
+l 148 151
+152 35 try:
+154 36 out.append(f"{1.797e308:{spec}}"[:40])
+l 153 157
+159 38 out.append(str(e))
+l 158 161
+162 39 try:
+164 40 out.append(format("héy", spec))
+l 163 167
+169 42 out.append(str(e))
+l 168 171
+172 43 print(repr(spec))
+173 44 for line in out:
+174 45 print("   ", repr(line))
+179 46 print(f"{1234.56789012:.7_f} {0.5:.,f} {12345.678:,.5,f}")
+f 31 181 9 main
+184 49 main()
+f 185 189 1 <module>

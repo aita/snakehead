@@ -15,33 +15,38 @@ export module any_bytes_tuples;
 
 import snakehead;
 
+namespace snk::any_bytes_tuples {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::any_bytes_tuples
+
 export namespace snk::any_bytes_tuples {
 
-inline constexpr const char* snk_file_ = "any_bytes_tuples.py";
-
 // L43: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any v{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any v{};
 
     // L44: def __init__(self, v: Any) -> None:
-    SNK_SMALL void init_(snakehead::Any v);
+    SNK_SMALL void init_(Any v);
 
     // L47: def size(self) -> int:
-    SNK_SMALL snakehead::Int size();
+    SNK_SMALL Int size();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L7: def kind(x: Any) -> str:
-snakehead::str kind(snakehead::Any x);
+str kind(Any x);
 
 // L24: def matched(x: Any) -> str:
-snakehead::str matched(snakehead::Any x);
+str matched(Any x);
 
 // L36: def parts(n: int) -> list[Any]:
-snakehead::list<snakehead::Any> parts(snakehead::Int n);
+list<Any> parts(Int n);
 
 // L55: def main() -> None:
 void main();

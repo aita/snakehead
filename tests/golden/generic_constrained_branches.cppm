@@ -13,185 +13,182 @@ export module generic_constrained_branches;
 
 import snakehead;
 
+namespace snk::generic_constrained_branches {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::bytes, py::str;
+
+}  // namespace snk::generic_constrained_branches
+
 export namespace snk::generic_constrained_branches {
 
 inline constexpr const char* snk_file_ = "generic_constrained_branches.py";
 
-template <class S> S cut(S s, snakehead::Int a, snakehead::Int b);
-template <> inline snakehead::str cut<snakehead::str>(snakehead::str s, snakehead::Int a,
-        snakehead::Int b);
-template <> inline snakehead::bytes cut<snakehead::bytes>(snakehead::bytes s, snakehead::Int a,
-        snakehead::Int b);
-template <class S> snakehead::str decoded(S s);
-template <> inline snakehead::str decoded<snakehead::str>(snakehead::str s);
-template <> inline snakehead::str decoded<snakehead::bytes>(snakehead::bytes s);
+template <class S> S cut(S s, Int a, Int b);
+template <> inline str cut<str>(str s, Int a, Int b);
+template <> inline bytes cut<bytes>(bytes s, Int a, Int b);
+template <class S> str decoded(S s);
+template <> inline str decoded<str>(str s);
+template <> inline str decoded<bytes>(bytes s);
 
 // L6: class Text[S: (str, bytes)]:
 template <class S>
-struct Text : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Text : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     S s{};
 
     // L7: def __init__(self, s: S) -> None:
     void init_(S s);
 
     // L10: def plain(self) -> str:
-    snakehead::str plain();
+    str plain();
 
     // L13: def part(self, a: int) -> S:
-    S part(snakehead::Int a);
+    S part(Int a);
 
-    snakehead::Int code(snakehead::Int i);
+    Int code(Int i);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L7: def __init__(self, s: S) -> None:
 template <class S> void Text<S>::init_(S s)
 {
-    this->s = snakehead::stored<S>(this, s);
+    this->s = py::stored<S>(this, s);
 }
 
 // L10: def plain(self) -> str:
-template <class S> snakehead::str Text<S>::plain()
+template <class S> str Text<S>::plain()
 {
-    SNK_DEF("plain", 10, snakehead::str);  SNK_ROOTS(this, (snakehead::str) decoded_1);
+    SNK_DEF("plain", 10, str);  SNK_ROOTS(this, (str) decoded_1);
 
     // L11: return decoded(self.s)
-    snakehead::str decoded_1 = ::snk::generic_constrained_branches::decoded<S>(s);
+    str decoded_1 = generic_constrained_branches::decoded<S>(this->s);
             SNK_KEEP(decoded_1); SNK_CHECK_GC(11);
     return decoded_1;
 }
 
 // L13: def part(self, a: int) -> S:
-template <class S> S Text<S>::part(snakehead::Int a)
+template <class S> S Text<S>::part(Int a)
 {
     SNK_DEF("part", 13, S);  SNK_ROOTS(this, (S) cut_1);
 
     // L14: return cut(self.s, a)
-    S cut_1 = ::snk::generic_constrained_branches::cut<S>(s, a, 1000);
+    S cut_1 = generic_constrained_branches::cut<S>(this->s, a, 1000);
             SNK_KEEP(cut_1); SNK_CHECK_GC(14);
     return cut_1;
 }
 
-template <class S> void Text<S>::trace_fields(snakehead::Tracer& t) const
+template <class S> void Text<S>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->s);
+    py::trace(t, this->s);
 }
 
-template <class S> const snakehead::GcType Text<S>::gc_type{sizeof(Text<S>),
-        &snakehead::trace_object<Text<S>>, nullptr, false, 0, &Text<S>::descriptor};
-template <class S> const snakehead::Descriptor Text<S>::descriptor{"Text", nullptr,
-        &Text<S>::gc_type, "__main__", snakehead::type_id("__main__", "Text"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Text<S>>};
+template <class S> const py::GcType Text<S>::gc_type{sizeof(Text<S>), &py::trace_object<Text<S>>,
+        nullptr, false, 0, &Text<S>::descriptor};
+template <class S> const py::Descriptor Text<S>::descriptor{"Text", nullptr, &Text<S>::gc_type,
+        "__main__", py::type_id("__main__", "Text"), py::Kind::Class, 0,
+        py::object_offset_of<Text<S>>};
 // L16: def code(self, i: int) -> int:
-template <> snakehead::Int Text<snakehead::str>::code(snakehead::Int i);
+template <> Int Text<str>::code(Int i);
 // L16: def code(self, i: int) -> int:
-template <> snakehead::Int Text<snakehead::bytes>::code(snakehead::Int i);
+template <> Int Text<bytes>::code(Int i);
 
 template <class S> S ends(S s);
 
-template <> inline snakehead::str ends<snakehead::str>(snakehead::str s)
+template <> inline str ends<str>(str s)
 {
-    SNK_DEF("ends", 23, snakehead::str);
-    SNK_ROOTS(s, (snakehead::str) cut_1, (snakehead::str) cut_2);
+    SNK_DEF("ends", 23, str);  SNK_ROOTS(s, (str) cut_1, (str) cut_2);
 
     // L24: return cut(s, 0, 1) + cut(s, len(s) - 1)
-    snakehead::str cut_1 = ::snk::generic_constrained_branches::cut<snakehead::str>(s, 0, 1);
-            SNK_KEEP(cut_1); SNK_CHECK_GC(24);
-    snakehead::str cut_2 = ::snk::generic_constrained_branches::cut<snakehead::str>(s,
-            snakehead::small(snakehead::len(s).value() - 1), 1000);
+    str cut_1 = generic_constrained_branches::cut<str>(s, 0, 1);  SNK_KEEP(cut_1); SNK_CHECK_GC(24);
+    str cut_2 = generic_constrained_branches::cut<str>(s, py::small(py::len(s).value() - 1), 1000);
             SNK_KEEP(cut_2); SNK_DROP(s); SNK_CHECK(24);
     return cut_1 + cut_2;
 }
 
-template <> inline snakehead::bytes ends<snakehead::bytes>(snakehead::bytes s)
+template <> inline bytes ends<bytes>(bytes s)
 {
-    SNK_DEF("ends", 23, snakehead::bytes);
-    SNK_ROOTS(s, (snakehead::bytes) cut_1, (snakehead::bytes) cut_2);
+    SNK_DEF("ends", 23, bytes);  SNK_ROOTS(s, (bytes) cut_1, (bytes) cut_2);
 
     // L24: return cut(s, 0, 1) + cut(s, len(s) - 1)
-    snakehead::bytes cut_1 = ::snk::generic_constrained_branches::cut<snakehead::bytes>(s, 0, 1);
+    bytes cut_1 = generic_constrained_branches::cut<bytes>(s, 0, 1);
             SNK_KEEP(cut_1); SNK_CHECK_GC(24);
-    snakehead::bytes cut_2 = ::snk::generic_constrained_branches::cut<snakehead::bytes>(s,
-            snakehead::small(snakehead::len(s).value() - 1), 1000);
-            SNK_KEEP(cut_2); SNK_DROP(s); SNK_CHECK(24);
+    bytes cut_2 = generic_constrained_branches::cut<bytes>(s, py::small(py::len(s).value() - 1),
+            1000);  SNK_KEEP(cut_2); SNK_DROP(s); SNK_CHECK(24);
     return cut_1 + cut_2;
 }
 
-template <class S> S cut(S s, snakehead::Int a, snakehead::Int b);
+template <class S> S cut(S s, Int a, Int b);
 
-template <> inline snakehead::str cut<snakehead::str>(snakehead::str s, snakehead::Int a,
-        snakehead::Int b)
+template <> inline str cut<str>(str s, Int a, Int b)
 {
-    SNK_DEF("cut", 27, snakehead::str);  SNK_ROOTS(s);
+    SNK_DEF("cut", 27, str);  SNK_ROOTS(s);
 
     return s.slice(a, b);
 }
 
-template <> inline snakehead::bytes cut<snakehead::bytes>(snakehead::bytes s, snakehead::Int a,
-        snakehead::Int b)
+template <> inline bytes cut<bytes>(bytes s, Int a, Int b)
 {
-    SNK_DEF("cut", 27, snakehead::bytes);  SNK_ROOTS(s);
+    SNK_DEF("cut", 27, bytes);  SNK_ROOTS(s);
 
     return s.slice(a, b);
 }
 
-template <class S> snakehead::str decoded(S s);
+template <class S> str decoded(S s);
 
-template <> inline snakehead::str decoded<snakehead::str>(snakehead::str s)
+template <> inline str decoded<str>(str s)
 {
-    SNK_DEF("decoded", 31, snakehead::str);
+    SNK_DEF("decoded", 31, str);
 
     return s;
 }
 
-template <> inline snakehead::str decoded<snakehead::bytes>(snakehead::bytes s)
+template <> inline str decoded<bytes>(bytes s)
 {
-    SNK_DEF("decoded", 31, snakehead::str);  SNK_ROOTS(s);
+    SNK_DEF("decoded", 31, str);  SNK_ROOTS(s);
 
     return s.decode_latin1();
 }
 
-template <class S> S encoded(S like, snakehead::str s);
+template <class S> S encoded(S like, str s);
 
-template <> inline snakehead::str encoded<snakehead::str>(snakehead::str like, snakehead::str s)
+template <> inline str encoded<str>(str like, str s)
 {
-    SNK_DEF("encoded", 37, snakehead::str);
+    SNK_DEF("encoded", 37, str);
 
     return s;
 }
 
-template <> inline snakehead::bytes encoded<snakehead::bytes>(snakehead::bytes like,
-        snakehead::str s)
+template <> inline bytes encoded<bytes>(bytes like, str s)
 {
-    SNK_DEF("encoded", 37, snakehead::bytes);  SNK_ROOTS((snakehead::bytes) tmp_1);
+    SNK_DEF("encoded", 37, bytes);  SNK_ROOTS((bytes) tmp_1);
 
     // L39: return s.encode("latin-1")
-    snakehead::bytes tmp_1 = snakehead::encode_latin1(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
+    bytes tmp_1 = py::encode_latin1(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
     return tmp_1;
 }
 
-template <class S> snakehead::str kind(S s);
+template <class S> str kind(S s);
 
-template <> inline snakehead::str kind<snakehead::str>(snakehead::str s)
+template <> inline str kind<str>(str s)
 {
-    SNK_DEF("kind", 44, snakehead::str);  SNK_ROOTS(s);
+    SNK_DEF("kind", 44, str);  SNK_ROOTS(s);
 
     return "str " + s.upper();
 }
 
-template <> inline snakehead::str kind<snakehead::bytes>(snakehead::bytes s)
+template <> inline str kind<bytes>(bytes s)
 {
-    SNK_DEF("kind", 44, snakehead::str);  SNK_ROOTS(s);
+    SNK_DEF("kind", 44, str);  SNK_ROOTS(s);
 
     return "bytes " + s.hex();
 }
 
-template <> inline snakehead::str kind<snakehead::Int>(snakehead::Int s)
+template <> inline str kind<Int>(Int s)
 {
-    SNK_DEF("kind", 44, snakehead::str);
+    SNK_DEF("kind", 44, str);
 
     return "int";
 }

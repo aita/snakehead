@@ -16,24 +16,26 @@ import methlib;
 
 namespace snk::methmain {
 
+constexpr const char* snk_file_ = "methmain.py";
+
 // L16: @mine def m(self, x: int) -> int:
-SNK_SMALL snakehead::Int C::_decorated_methmain_1_C_m(snakehead::Int x)
+SNK_SMALL Int C::_decorated_methmain_1_C_m(Int x)
 {
-    SNK_DEF("m", 16, snakehead::Int);
+    SNK_DEF("m", 16, Int);
 
     // L18: return super().m(x) + 100
-    snakehead::Int m_1 = ::snk::methlib::C::m(x);  SNK_CHECK(18);
+    Int m_1 = ::snk::methlib::C::m(x);  SNK_CHECK(18);
     return m_1 + 100;
 }
 
 // L16: mine def m(self, x: int) -> int:
-SNK_SMALL snakehead::Int C::m(snakehead::Int x)
+SNK_SMALL Int C::m(Int x)
 {
-    SNK_DEF("wrapper", 16, snakehead::Int);
+    SNK_DEF("wrapper", 16, Int);
 
-    snakehead::print("main", "m");
+    py::print("main", "m");
     // L10: return f(*args, **kwargs)
-    snakehead::Int _decorated_methmain_1_C_m_1 = _decorated_methmain_1_C_m(x);  SNK_CHECK(10);
+    Int _decorated_methmain_1_C_m_1 = _decorated_methmain_1_C_m(x);  SNK_CHECK(10);
     return _decorated_methmain_1_C_m_1;
 }
 
@@ -42,29 +44,29 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    snakehead::stack<C> c_obj;
-    snakehead::stack<C> c_obj_1;
-    snakehead::stack<::snk::methlib::C> c_obj_2;
+    py::stack<C> c_obj;
+    py::stack<C> c_obj_1;
+    py::stack<::snk::methlib::C> c_obj_2;
 
     // L21: print(C().m(1), C().n(1), methlib.C().n(1))
-    snakehead::Int m_1 = c_obj.make()->m(1);  SNK_CHECK(21);
-    snakehead::Int n_1 = c_obj_1.make()->n(1);  SNK_CHECK(21);
-    snakehead::Int n_2 = c_obj_2.make()->n(1);  SNK_CHECK(21);
-    snakehead::print(m_1, n_1, n_2);  SNK_CHECK(21);
+    Int m_1 = c_obj.make()->m(1);  SNK_CHECK(21);
+    Int n_1 = c_obj_1.make()->n(1);  SNK_CHECK(21);
+    Int n_2 = c_obj_2.make()->n(1);  SNK_CHECK(21);
+    py::print(m_1, n_1, n_2);  SNK_CHECK(21);
 }
 
 // The module's initialisation (methmain.py's top): it runs once, at the first import of the module
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -74,20 +76,20 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::methmain::snk_h_init();  SNK_CHECK(3);
+    methmain::snk_h_init();  SNK_CHECK(3);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void C::trace_fields(snakehead::Tracer& t) const
+void C::trace_fields(py::Tracer& t) const
 {
     ::snk::methlib::C::trace_fields(t);
 }
 
-const snakehead::GcType C::gc_type{sizeof(C), nullptr, ::snk::methlib::C::gc_type.finalize, false,
-        0, &C::descriptor};
-const snakehead::Descriptor C::descriptor{"C", &::snk::methlib::C::descriptor, &C::gc_type,
-        "__main__", snakehead::type_id("__main__", "C"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<C>, 1, snakehead::ancestors<::snk::methlib::C>};
+const py::GcType C::gc_type{sizeof(C), nullptr, ::snk::methlib::C::gc_type.finalize, false, 0,
+        &C::descriptor};
+const py::Descriptor C::descriptor{"C", &::snk::methlib::C::descriptor, &C::gc_type, "__main__",
+        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>, 1,
+        py::ancestors<::snk::methlib::C>};
 
 }  // namespace snk::methmain

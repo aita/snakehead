@@ -16,93 +16,91 @@ import snakehead;
 
 namespace snk::dynamic_set_small_table {
 
+using py::fn, py::list;
+
+constexpr const char* snk_file_ = "dynamic_set_small_table.py";
+
 // L4: def __init__(self, x):
-void K::init_(snakehead::Int x)
+void K::init_(Int x)
 {
     SNK_DEF("__init__", 4, void);
 
-    this->x = snakehead::stored<snakehead::Any>(this, snakehead::box(x));
+    this->x = py::stored<Any>(this, py::box(x));
 }
 
 // L7: def __repr__(self):
-snakehead::str K::repr_()
+str K::repr_()
 {
-    SNK_DEF("__repr__", 7, snakehead::str);
+    SNK_DEF("__repr__", 7, str);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, (snakehead::str) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L8: return f"K{self.x}"
-    snakehead::str tmp_1 = snakehead::dyn::as_str(
-            snakehead::dyn::run(snakehead::dyn::Op(33), "", {x}));
+    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->x}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    return snakehead::format("K", tmp_1);
+    return py::format("K", tmp_1);
 }
 
 // L10: def __hash__(self):
-snakehead::Int K::hash_()
+Int K::hash_()
 {
-    SNK_DEF("__hash__", 10, snakehead::Int);
+    SNK_DEF("__hash__", 10, Int);
 
-    snakehead::Unrooted unrooted_;
-    static constinit const snakehead::dyn::Site site_append_1{"append"};  SNK_ROOTS(this);
-    snakehead::dyn::callmethod(site_append_1, ::snk::dynamic_set_small_table::LOG, {x});
-            SNK_CHECK_GC(11);
+    py::Unrooted unrooted_;
+    static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(this);
+    py::dyn::callmethod(site_append_1, dynamic_set_small_table::LOG, {this->x});  SNK_CHECK_GC(11);
     return 1;
 }
 
 // L14: def __eq__(self, other):
-bool K::eq_(snakehead::Any other)
+bool K::eq_(Any other)
 {
     SNK_DEF("__eq__", 14, bool);
 
-    snakehead::Unrooted unrooted_;
-    static constinit const snakehead::dyn::Site site_x_1{"x"};
-    static constinit const snakehead::dyn::Site site_append_1{"append"};
-    static constinit const snakehead::dyn::Site site_pop_1{"pop"};
-    static constinit const snakehead::dyn::Site site_x_2{"x"};
+    py::Unrooted unrooted_;
+    static constinit const py::dyn::Site site_x_1{"x"};
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_pop_1{"pop"};
+    static constinit const py::dyn::Site site_x_2{"x"};
     // L15: LOG.append((self.x, other.x))
-    snakehead::Any tmp_1 = x;
-            SNK_ROOTS(this, other, tmp_1, (snakehead::Any) tmp_2, (snakehead::Any) snk_u);
-    snakehead::Any tmp_2 = snakehead::dyn::getattr(site_x_1, other);
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
-    snakehead::dyn::callmethod(site_append_1, ::snk::dynamic_set_small_table::LOG,
-            {snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_1, tmp_2})});
+    Any tmp_1 = this->x;  SNK_ROOTS(this, other, tmp_1, (Any) tmp_2, (Any) snk_u);
+    Any tmp_2 = py::dyn::getattr(site_x_1, other);  SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
+    py::dyn::callmethod(site_append_1, dynamic_set_small_table::LOG,
+            {py::box(std::pair<Any, Any>{tmp_1, tmp_2})});
             SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(15);
     // L16: if ACT:
     //          ACT.pop()()
-    bool tmp_3 = snakehead::dyn::truth(::snk::dynamic_set_small_table::ACT);  SNK_CHECK(16);
+    bool tmp_3 = py::dyn::truth(dynamic_set_small_table::ACT);  SNK_CHECK(16);
     if (tmp_3) {
         // L17: ACT.pop()()
-        snakehead::Any tmp_4 = snakehead::dyn::callmethod(site_pop_1,
-                ::snk::dynamic_set_small_table::ACT, {});  SNK_CHECK(17);
-        snakehead::dyn::call(tmp_4, {});  SNK_CHECK(17);
+        Any tmp_4 = py::dyn::callmethod(site_pop_1, dynamic_set_small_table::ACT, {});
+                SNK_CHECK(17);
+        py::dyn::call(tmp_4, {});  SNK_CHECK(17);
     }
     // L18: return self.x == other.x
-    snakehead::Any snk_u = x;  SNK_KEEP(snk_u);
-    snakehead::Any tmp_5 = snakehead::dyn::getattr(site_x_2, other);
-            SNK_DROP(other); SNK_CHECK(18);
-    bool tmp_6 = snakehead::dyn::eq(snk_u, tmp_5);  SNK_CHECK(18);
+    Any snk_u = this->x;  SNK_KEEP(snk_u);
+    Any tmp_5 = py::dyn::getattr(site_x_2, other);  SNK_DROP(other); SNK_CHECK(18);
+    bool tmp_6 = py::dyn::eq(snk_u, tmp_5);  SNK_CHECK(18);
     return tmp_6;
 }
 
 // L25: def show(a, b=""):
-SNK_SMALL void show(snakehead::Any a, snakehead::Any b)
+SNK_SMALL void show(Any a, Any b)
 {
     SNK_DEF("show", 25, void);
 
-    static constinit const snakehead::dyn::Site site_clear_1{"clear"};
-    snakehead::print(a, b, ::snk::dynamic_set_small_table::LOG);  SNK_CHECK_GC(26);
-    snakehead::dyn::callmethod(site_clear_1, ::snk::dynamic_set_small_table::LOG, {});
-            SNK_CHECK(27);
+    static constinit const py::dyn::Site site_clear_1{"clear"};
+    py::print(a, b, dynamic_set_small_table::LOG);  SNK_CHECK_GC(26);
+    py::dyn::callmethod(site_clear_1, dynamic_set_small_table::LOG, {});  SNK_CHECK(27);
 }
 
 void cut_closure_0::operator()()
 {
-    SNK_DEF("cut", 34, void);  SNK_ROOTS((snakehead::Any) tmp_1);
+    SNK_DEF("cut", 34, void);  SNK_ROOTS((Any) tmp_1);
 
     // L36: s &= t
-    snakehead::Any tmp_1 = snakehead::dyn::arith(snakehead::dyn::Op(60), s->value, t->value);
+    Any tmp_1 = py::dyn::arith(py::dyn::Op(60), s->value, t->value);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-    s->value = snakehead::stored<snakehead::Any>(s, tmp_1);  SNK_CHECK(36);
+    s->value = py::stored<Any>(s, tmp_1);  SNK_CHECK(36);
 }
 
 // L30: def main():
@@ -110,118 +108,102 @@ void main()
 {
     SNK_DEF("main", 30, void);
 
-    snakehead::Cell<snakehead::Any>* s = snakehead::make<snakehead::Cell<snakehead::Any>>();
-    snakehead::Cell<snakehead::Any>* t = snakehead::make<snakehead::Cell<snakehead::Any>>();
-    static constinit const snakehead::dyn::Site site_append_1{"append"};
-    static constinit const snakehead::dyn::Site site_append_2{"append"};
-    static constinit const snakehead::dyn::Site site_add_1{"add"};
-    static constinit const snakehead::dyn::Site site_update_1{"update"};
+    py::Cell<Any>* s = py::make<py::Cell<Any>>();
+    py::Cell<Any>* t = py::make<py::Cell<Any>>();
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_append_2{"append"};
+    static constinit const py::dyn::Site site_add_1{"add"};
+    static constinit const py::dyn::Site site_update_1{"update"};
     // L31: s = {K(1), K(2), K(3)}
-    snakehead::Any tmp_1 = snakehead::dyn::unbound();  SNK_CHECK(31);
-    s->value = snakehead::stored<snakehead::Any>(s, tmp_1);  SNK_CHECK(31);
+    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(31);
+    s->value = py::stored<Any>(s, tmp_1);  SNK_CHECK(31);
     // L31: s = {K(1), K(2), K(3)}
-    snakehead::Any tmp_2 = snakehead::dyn::unbound();  SNK_CHECK(31);
-    t->value = snakehead::stored<snakehead::Any>(t, tmp_2);  SNK_CHECK(31);
-    snakehead::Any d = snakehead::dyn::unbound();  SNK_CHECK(31);
+    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(31);
+    t->value = py::stored<Any>(t, tmp_2);  SNK_CHECK(31);
+    Any d = py::dyn::unbound();  SNK_CHECK(31);
     // L31: s = {K(1), K(2), K(3)}
-    K* k_1 = snakehead::init(snakehead::make<K>(), 1);  SNK_CHECK(31);
-            SNK_ROOTS(s, t, tmp_1, tmp_2, d, k_1, (snakehead::Any) tmp_3, (K*) k_2,
-                    (snakehead::Any) tmp_4, (K*) k_3, (snakehead::Any) tmp_5,
-                    (snakehead::Any) tmp_6, (K*) k_4, (snakehead::Any) tmp_7, (K*) k_5,
-                    (snakehead::Any) tmp_8, (snakehead::Any) tmp_9, (snakehead::fn<void()>) cut,
-                    (snakehead::Any) tmp_10, (K*) k_6, (snakehead::Any) tmp_11, (snakehead::Any) a,
-                    (snakehead::Any) tmp_13, (snakehead::Any) snk_u, (K*) k_7,
-                    (snakehead::Any) tmp_14, (K*) k_8, (snakehead::Any) tmp_15,
-                    (snakehead::Any) snk_u_1, (K*) k_9, (snakehead::Any) tmp_16,
-                    (snakehead::Any) snk_u_2, (K*) k_10, (snakehead::Any) tmp_17,
-                    (snakehead::Any) a_1, (snakehead::Any) b, (snakehead::Any) tmp_20,
-                    (snakehead::Any) tmp_21);
-    snakehead::Any tmp_3 = snakehead::box(k_1);  SNK_KEEP(tmp_3, k_1); SNK_CHECK_GC(31);
-    K* k_2 = snakehead::init(snakehead::make<K>(), 2);  SNK_KEEP(k_2); SNK_CHECK(31);
-    snakehead::Any tmp_4 = snakehead::box(k_2);  SNK_KEEP(tmp_4, k_2); SNK_CHECK_GC(31);
-    K* k_3 = snakehead::init(snakehead::make<K>(), 3);  SNK_KEEP(k_3); SNK_CHECK(31);
-    snakehead::Any tmp_5 = snakehead::box(k_3);  SNK_KEEP(tmp_5, k_3); SNK_CHECK_GC(31);
-    snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_of",
-            {tmp_3, tmp_4, tmp_5});  SNK_KEEP(tmp_6); SNK_CHECK_GC(31);
-    s->value = snakehead::stored<snakehead::Any>(s, tmp_6);  SNK_CHECK(31);
+    K* k_1 = py::init(py::make<K>(), 1);  SNK_CHECK(31);
+            SNK_ROOTS(s, t, tmp_1, tmp_2, d, k_1, (Any) tmp_3, (K*) k_2, (Any) tmp_4, (K*) k_3,
+                    (Any) tmp_5, (Any) tmp_6, (K*) k_4, (Any) tmp_7, (K*) k_5, (Any) tmp_8,
+                    (Any) tmp_9, (fn<void()>) cut, (Any) tmp_10, (K*) k_6, (Any) tmp_11, (Any) a,
+                    (Any) tmp_13, (Any) snk_u, (K*) k_7, (Any) tmp_14, (K*) k_8, (Any) tmp_15,
+                    (Any) snk_u_1, (K*) k_9, (Any) tmp_16, (Any) snk_u_2, (K*) k_10, (Any) tmp_17,
+                    (Any) a_1, (Any) b, (Any) tmp_20, (Any) tmp_21);
+    Any tmp_3 = py::box(k_1);  SNK_KEEP(tmp_3, k_1); SNK_CHECK_GC(31);
+    K* k_2 = py::init(py::make<K>(), 2);  SNK_KEEP(k_2); SNK_CHECK(31);
+    Any tmp_4 = py::box(k_2);  SNK_KEEP(tmp_4, k_2); SNK_CHECK_GC(31);
+    K* k_3 = py::init(py::make<K>(), 3);  SNK_KEEP(k_3); SNK_CHECK(31);
+    Any tmp_5 = py::box(k_3);  SNK_KEEP(tmp_5, k_3); SNK_CHECK_GC(31);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "set_of", {tmp_3, tmp_4, tmp_5});
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(31);
+    s->value = py::stored<Any>(s, tmp_6);  SNK_CHECK(31);
     // L32: t = {K(3), K(1)}
-    K* k_4 = snakehead::init(snakehead::make<K>(), 3);  SNK_KEEP(k_4); SNK_CHECK(32);
-    snakehead::Any tmp_7 = snakehead::box(k_4);  SNK_KEEP(tmp_7, k_4); SNK_CHECK_GC(32);
-    K* k_5 = snakehead::init(snakehead::make<K>(), 1);  SNK_KEEP(k_5); SNK_CHECK(32);
-    snakehead::Any tmp_8 = snakehead::box(k_5);  SNK_KEEP(tmp_8, k_5); SNK_CHECK_GC(32);
-    snakehead::Any tmp_9 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_of", {tmp_7, tmp_8});
+    K* k_4 = py::init(py::make<K>(), 3);  SNK_KEEP(k_4); SNK_CHECK(32);
+    Any tmp_7 = py::box(k_4);  SNK_KEEP(tmp_7, k_4); SNK_CHECK_GC(32);
+    K* k_5 = py::init(py::make<K>(), 1);  SNK_KEEP(k_5); SNK_CHECK(32);
+    Any tmp_8 = py::box(k_5);  SNK_KEEP(tmp_8, k_5); SNK_CHECK_GC(32);
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "set_of", {tmp_7, tmp_8});
             SNK_KEEP(tmp_9); SNK_CHECK_GC(32);
-    t->value = snakehead::stored<snakehead::Any>(t, tmp_9);  SNK_CHECK(32);
+    t->value = py::stored<Any>(t, tmp_9);  SNK_CHECK(32);
 
-    snakehead::fn<void()> cut = cut_closure_0{s, t};  SNK_KEEP(cut);
+    fn<void()> cut = cut_closure_0{s, t};  SNK_KEEP(cut);
 
     // L38: ACT.append(cut)
-    snakehead::Any tmp_10 = snakehead::dyn::function(snakehead::fn<void()>(cut),
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.cut", nullptr, 0};
-            return &info; }(),
-            [](
-            const snakehead::fn<void(
-            )>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { f();
-            return snakehead::Any(); });  SNK_KEEP(tmp_10); SNK_CHECK_GC(38);
-    snakehead::dyn::callmethod(site_append_1, ::snk::dynamic_set_small_table::ACT, {tmp_10});
-            SNK_CHECK(38);
+    Any tmp_10 = py::dyn::function(fn<void()>(cut),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"main.<locals>.cut", nullptr, 0}; return &info;
+            }(), [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any();
+            });  SNK_KEEP(tmp_10); SNK_CHECK_GC(38);
+    py::dyn::callmethod(site_append_1, dynamic_set_small_table::ACT, {tmp_10});  SNK_CHECK(38);
     // L39: show(K(3) in s, s)
-    K* k_6 = snakehead::init(snakehead::make<K>(), 3);  SNK_KEEP(k_6); SNK_CHECK(39);
-    snakehead::Any tmp_11 = snakehead::box(k_6);  SNK_KEEP(tmp_11, k_6); SNK_CHECK_GC(39);
-    bool tmp_12 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(19), "", {tmp_11, s->value}));  SNK_CHECK_GC(39);
-    snakehead::Any a = snakehead::box(tmp_12);  SNK_KEEP(a); SNK_GC();
-    ::snk::dynamic_set_small_table::show(a, s->value);  SNK_CHECK(39);
+    K* k_6 = py::init(py::make<K>(), 3);  SNK_KEEP(k_6); SNK_CHECK(39);
+    Any tmp_11 = py::box(k_6);  SNK_KEEP(tmp_11, k_6); SNK_CHECK_GC(39);
+    bool tmp_12 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_11, s->value}));
+            SNK_CHECK_GC(39);
+    Any a = py::box(tmp_12);  SNK_KEEP(a); SNK_GC();
+    dynamic_set_small_table::show(a, s->value);  SNK_CHECK(39);
     // L40: ACT.append(cut)
-    snakehead::Any tmp_13 = snakehead::dyn::function(snakehead::fn<void()>(cut),
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.cut", nullptr, 0};
-            return &info; }(),
-            [](
-            const snakehead::fn<void(
-            )>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { f();
-            return snakehead::Any(); });  SNK_KEEP(tmp_13); SNK_CHECK_GC(40);
-    snakehead::dyn::callmethod(site_append_2, ::snk::dynamic_set_small_table::ACT, {tmp_13});
-            SNK_CHECK(40);
+    Any tmp_13 = py::dyn::function(fn<void()>(cut),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"main.<locals>.cut", nullptr, 0}; return &info;
+            }(), [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any();
+            });  SNK_KEEP(tmp_13); SNK_CHECK_GC(40);
+    py::dyn::callmethod(site_append_2, dynamic_set_small_table::ACT, {tmp_13});  SNK_CHECK(40);
     // L41: s.add(K(4))
-    snakehead::Any snk_u = s->value;  SNK_KEEP(snk_u);
-    K* k_7 = snakehead::init(snakehead::make<K>(), 4);  SNK_KEEP(k_7); SNK_CHECK(41);
-    snakehead::Any tmp_14 = snakehead::box(k_7);  SNK_KEEP(tmp_14, k_7); SNK_CHECK_GC(41);
-    snakehead::dyn::callmethod(site_add_1, snk_u, {tmp_14});  SNK_CHECK(41);
-    ::snk::dynamic_set_small_table::show(s->value, snakehead::box(snakehead::str("")));
-            SNK_CHECK_GC(42);
+    Any snk_u = s->value;  SNK_KEEP(snk_u);
+    K* k_7 = py::init(py::make<K>(), 4);  SNK_KEEP(k_7); SNK_CHECK(41);
+    Any tmp_14 = py::box(k_7);  SNK_KEEP(tmp_14, k_7); SNK_CHECK_GC(41);
+    py::dyn::callmethod(site_add_1, snk_u, {tmp_14});  SNK_CHECK(41);
+    dynamic_set_small_table::show(s->value, py::box(str("")));  SNK_CHECK_GC(42);
     // L43: d = {K(1): 1, K(2): 2, K(3): 3}
-    K* k_8 = snakehead::init(snakehead::make<K>(), 1);  SNK_KEEP(k_8); SNK_CHECK(43);
-    snakehead::Any tmp_15 = snakehead::box(k_8);  SNK_KEEP(tmp_15, k_8); SNK_CHECK_GC(43);
-    snakehead::Any snk_u_1 = snakehead::box(snakehead::Int(1));  SNK_KEEP(snk_u_1); SNK_GC();
-    K* k_9 = snakehead::init(snakehead::make<K>(), 2);  SNK_KEEP(k_9); SNK_CHECK(43);
-    snakehead::Any tmp_16 = snakehead::box(k_9);  SNK_KEEP(tmp_16, k_9); SNK_CHECK_GC(43);
-    snakehead::Any snk_u_2 = snakehead::box(snakehead::Int(2));  SNK_KEEP(snk_u_2); SNK_GC();
-    K* k_10 = snakehead::init(snakehead::make<K>(), 3);  SNK_KEEP(k_10); SNK_CHECK(43);
-    snakehead::Any tmp_17 = snakehead::box(k_10);  SNK_KEEP(tmp_17, k_10); SNK_CHECK_GC(43);
-    d = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
-            {tmp_15, snk_u_1, tmp_16, snk_u_2, tmp_17, snakehead::box(snakehead::Int(3))});
+    K* k_8 = py::init(py::make<K>(), 1);  SNK_KEEP(k_8); SNK_CHECK(43);
+    Any tmp_15 = py::box(k_8);  SNK_KEEP(tmp_15, k_8); SNK_CHECK_GC(43);
+    Any snk_u_1 = py::box(Int(1));  SNK_KEEP(snk_u_1); SNK_GC();
+    K* k_9 = py::init(py::make<K>(), 2);  SNK_KEEP(k_9); SNK_CHECK(43);
+    Any tmp_16 = py::box(k_9);  SNK_KEEP(tmp_16, k_9); SNK_CHECK_GC(43);
+    Any snk_u_2 = py::box(Int(2));  SNK_KEEP(snk_u_2); SNK_GC();
+    K* k_10 = py::init(py::make<K>(), 3);  SNK_KEEP(k_10); SNK_CHECK(43);
+    Any tmp_17 = py::box(k_10);  SNK_KEEP(tmp_17, k_10); SNK_CHECK_GC(43);
+    d = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {tmp_15, snk_u_1, tmp_16, snk_u_2, tmp_17, py::box(Int(3))});
             SNK_KEEP(d); SNK_CHECK_GC(43);
     // L44: show(d == d, d != d)
-    bool tmp_18 = snakehead::dyn::eq(d, d);  SNK_CHECK(44);
-    snakehead::Any a_1 = snakehead::box(tmp_18);  SNK_KEEP(a_1); SNK_GC();
-    bool tmp_19 = snakehead::dyn::ne(d, d);  SNK_CHECK(44);
-    snakehead::Any b = snakehead::box(tmp_19);  SNK_KEEP(b); SNK_GC();
-    ::snk::dynamic_set_small_table::show(a_1, b);  SNK_CHECK(44);
-    snakehead::dyn::callmethod(site_update_1, s->value, {d});  SNK_CHECK(45);
-    ::snk::dynamic_set_small_table::show(s->value, snakehead::box(snakehead::str("")));
-            SNK_CHECK_GC(46);
+    bool tmp_18 = py::dyn::eq(d, d);  SNK_CHECK(44);
+    Any a_1 = py::box(tmp_18);  SNK_KEEP(a_1); SNK_GC();
+    bool tmp_19 = py::dyn::ne(d, d);  SNK_CHECK(44);
+    Any b = py::box(tmp_19);  SNK_KEEP(b); SNK_GC();
+    dynamic_set_small_table::show(a_1, b);  SNK_CHECK(44);
+    py::dyn::callmethod(site_update_1, s->value, {d});  SNK_CHECK(45);
+    dynamic_set_small_table::show(s->value, py::box(str("")));  SNK_CHECK_GC(46);
     // L47: show(set(d), frozenset(d))
-    snakehead::Any tmp_20 = snakehead::dyn::run(snakehead::dyn::Op(49), "set", {d});
-            SNK_KEEP(tmp_20); SNK_CHECK_GC(47);
-    snakehead::Any tmp_21 = snakehead::dyn::run(snakehead::dyn::Op(49), "frozenset", {d});
+    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "set", {d});  SNK_KEEP(tmp_20); SNK_CHECK_GC(47);
+    Any tmp_21 = py::dyn::run(py::dyn::Op(49), "frozenset", {d});
             SNK_KEEP(tmp_21); SNK_DROP(a, a_1, b, cut, d, k_1, k_10, k_2);
             SNK_DROP(k_3, k_4, k_5, k_6, k_7, k_8, k_9, s);
             SNK_DROP(snk_u, snk_u_1, snk_u_2, t, tmp_1, tmp_10, tmp_11, tmp_13);
             SNK_DROP(tmp_14, tmp_15, tmp_16, tmp_17, tmp_2, tmp_3, tmp_4, tmp_5);
             SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(47);
-    ::snk::dynamic_set_small_table::show(tmp_20, tmp_21);  SNK_CHECK(47);
+    dynamic_set_small_table::show(tmp_20, tmp_21);  SNK_CHECK(47);
 }
 
 // dynamic_set_small_table.py's top, which the initialisation runs.
@@ -229,38 +211,32 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::dynamic_set_small_table::ACT =
-            snakehead::stored_global<snakehead::Any>(snakehead::Any());  SNK_GC();
-    ::snk::dynamic_set_small_table::LOG =
-            snakehead::stored_global<snakehead::Any>(snakehead::Any());  SNK_GC();
+    dynamic_set_small_table::ACT = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_set_small_table::LOG = py::stored_global<Any>(Any());  SNK_GC();
 
-    ::snk::dynamic_set_small_table::ACT =
-            snakehead::stored_global<snakehead::Any>(
-            snakehead::box(snakehead::list<snakehead::Any>()));  SNK_GC();
-    ::snk::dynamic_set_small_table::LOG =
-            snakehead::stored_global<snakehead::Any>(
-            snakehead::box(snakehead::list<snakehead::Any>()));  SNK_GC();
+    dynamic_set_small_table::ACT = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+    dynamic_set_small_table::LOG = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
 
-    ::snk::dynamic_set_small_table::main();  SNK_CHECK(50);
+    dynamic_set_small_table::main();  SNK_CHECK(50);
 }
 
 // The module's initialisation (dynamic_set_small_table.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -269,23 +245,23 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dynamic_set_small_table::snk_h_init();  SNK_CHECK(0);
+    dynamic_set_small_table::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void K::trace_fields(snakehead::Tracer& t) const
+void K::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->x);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(K, "K", "__main__");
 
-void cut_closure_0::trace_fields(snakehead::Tracer& t) const
+void cut_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->s);
-    snakehead::trace(t, this->t);
+    py::trace(t, this->s);
+    py::trace(t, this->t);
 }
 
 }  // namespace snk::dynamic_set_small_table

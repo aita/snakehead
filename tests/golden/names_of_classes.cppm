@@ -18,14 +18,19 @@ export module names_of_classes;
 
 import snakehead;
 
-export namespace snk::names_of_classes {
+namespace snk::names_of_classes {
 
-inline constexpr const char* snk_file_ = "names_of_classes.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::fn, py::list, py::str;
+
+}  // namespace snk::names_of_classes
+
+export namespace snk::names_of_classes {
 
 // L9: class Color(Enum):
 enum class snk_h_type_Color { RED, Color };
-inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Color"), py::Kind::Enum};
 
 inline constexpr std::array<snk_h_type_Color, 2> enum_members_(snk_h_type_Color)
 {
@@ -38,14 +43,14 @@ inline const char* enum_name_(snk_h_type_Color c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(snk_h_type_Color c)
+inline Int enum_value_(snk_h_type_Color c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Color(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(snk_h_type_Color, snakehead::Int value)
+inline int enum_index_(snk_h_type_Color, Int value)
 {
     for (snk_h_type_Color c : enum_members_(snk_h_type_Color{}))
         if (enum_value_(c) == value)
@@ -55,15 +60,15 @@ inline int enum_index_(snk_h_type_Color, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(snk_h_type_Color, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(snk_h_type_Color, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Color";
+    message = py::to_text(value) + " is not a valid Color";
     return message.c_str();
 }
 
 // Color[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(snk_h_type_Color, const snakehead::str& name)
+inline int enum_name_index_(snk_h_type_Color, const str& name)
 {
     for (snk_h_type_Color c : enum_members_(snk_h_type_Color{}))
         if (name == enum_name_(c))
@@ -75,26 +80,25 @@ inline std::string to_text(snk_h_type_Color c) { return std::string("Color.") + 
 
 inline std::string repr_text(snk_h_type_Color c)
 {
-    return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Color.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(snk_h_type_Color c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(snk_h_type_Color c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(snk_h_type_Color a, snk_h_type_Color b) { return a == b; }
-snakehead::Int helper(snakehead::Int n);
+Int helper(Int n);
 
 constexpr std::int64_t LIMIT = 10;
 
 // L14: class B:
-struct snk_h_type_B : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
+struct snk_h_type_B : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
 
     // L15: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 struct snk_h_type_A;
@@ -102,107 +106,107 @@ struct snk_h_type_A;
 // L53: lambda:
 struct lambda_closure_0 {
     snk_h_type_B* operator()();
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L26: class A:
-struct snk_h_type_A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int B{};
-    snakehead::Int helper{};
-    snakehead::Int LIMIT{};
+struct snk_h_type_A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int B{};
+    Int helper{};
+    Int LIMIT{};
     snk_h_type_Color Color{};
-    snakehead::Int print{};
-    snakehead::member<snk_h_type_B> b{};
-    snakehead::Int snakehead_{};
-    snakehead::Int std_{};
+    Int print{};
+    py::member<snk_h_type_B> b{};
+    Int snakehead_{};
+    Int std_{};
 
     // L27: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L37: def go(self) -> int:
-    snakehead::Int go();
+    Int go();
 
     // L46: def make(self) -> "A":
     SNK_SMALL snk_h_type_A* make();
 
     // L49: def B_(self) -> list[B]:
-    SNK_SMALL snakehead::list<snk_h_type_B*> snk_u_B_();
+    SNK_SMALL list<snk_h_type_B*> snk_u_B_();
 
     // L52: def cb(self) -> Callable[[], B]:
-    snakehead::fn<snk_h_type_B*()> cb();
+    fn<snk_h_type_B*()> cb();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L56: @dataclass
 // L57: class D:
-struct D : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int A{};
-    snakehead::str helper{};
+struct D : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int A{};
+    str helper{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int A, snakehead::str helper = "x");
+    void init_(Int A, str helper = "x");
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L88: class Fib:
-struct snk_h_type_Fib : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct snk_h_type_Fib : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L89: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L92: def Fib(self) -> int:
-    SNK_SMALL snakehead::Int Fib();
+    SNK_SMALL Int Fib();
 
     // L95: def int(self) -> str:
-    SNK_SMALL snakehead::str int_();
+    SNK_SMALL str int_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L102: class S:
-struct snk_h_type_S : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int S{};
+struct snk_h_type_S : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int S{};
 
     // L103: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L106: def again(self) -> int:
-    SNK_SMALL snakehead::Int again();
+    SNK_SMALL Int again();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline snk_h_type_A* a{};
 inline D* d{};
 
 // L19: def helper(n: int) -> int:
-SNK_SMALL snakehead::Int helper(snakehead::Int n);
+SNK_SMALL Int helper(Int n);
 
 // L69: def make() -> B:
 SNK_SMALL snk_h_type_B* make();
 
 // L73: def f(B: int) -> int:
-SNK_SMALL snakehead::Int f(snakehead::Int B);
+SNK_SMALL Int f(Int B);
 
 // L78: def g() -> int:
-SNK_SMALL snakehead::Int g();
+SNK_SMALL Int g();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, a);
-    snakehead::trace(snk_h_tracer, d);
+    py::trace(tracer, a);
+    py::trace(tracer, d);
 }
 
 // names_of_classes.py's top, which the initialisation runs.

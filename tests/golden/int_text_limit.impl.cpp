@@ -15,49 +15,53 @@ import snakehead;
 
 namespace snk::int_text_limit {
 
+using py::ValueError, py::dict, py::fn;
+
+constexpr const char* snk_file_ = "int_text_limit.py";
+
 // (the __init__ @dataclass generates)
-void D::init_(snakehead::Int n, snakehead::list<snakehead::Int> xs)
+void D::init_(Int n, list<Int> xs)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
-    this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
+    this->n = py::stored<Int>(this, n);
+    this->xs = py::stored<list<Int>>(this, xs);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str D::repr_() const
+str D::repr_() const
 {
-    return snakehead::format("D(n=", n, ", xs=", xs, ")");
+    return py::format("D(n=", n, ", xs=", xs, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str D::str_()
+str D::str_()
 {
     return repr_();
 }
 
 // (object.__format__: str(self), for an empty spec)
-snakehead::str D::format_(snakehead::str)
+str D::format_(str)
 {
     return str_();
 }
 
 // L15: def __enter__(self) -> int:
-snakehead::Int W::enter_()
+Int W::enter_()
 {
     return 1;
 }
 
 // L18: def __exit__(self, t: object, v: object, tb: object) -> None:
-bool W::exit_(snakehead::BaseException*)
+bool W::exit_(BaseException*)
 {
-    snakehead::Unrooted unrooted_;
-    ::snk::int_text_limit::log.append("exit");
+    py::Unrooted unrooted_;
+    int_text_limit::log.append("exit");
     return false;
 }
 
-gen::gen(snakehead::Int n) : n(n) {}
+gen::gen(Int n) : n(n) {}
 
 // L51: try (finally): the body, to its next yield (false when it ends)
-bool gen::body_1(snakehead::str& out)
+bool gen::body_1(str& out)
 {
     SNK_PART_OF("gen", 50);
 
@@ -68,15 +72,15 @@ bool gen::body_1(snakehead::str& out)
         tstate_1 = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 52);
+        if (py::raised()) {
+            py::tb_here(&fn_, 52);
             tstate_1 = 0;
             return false;
         }
         // L53: yield str(n)
-        tmp_1 = snakehead::to_str(n);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 53);
+        tmp_1 = py::to_str(n);
+        if (py::raised()) {
+            py::tb_here(&fn_, 53);
             tstate_1 = 0;
             return false;
         }
@@ -84,8 +88,8 @@ bool gen::body_1(snakehead::str& out)
         tstate_1 = 2;
         return true;
     case 2:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 53);
+        if (py::raised()) {
+            py::tb_here(&fn_, 53);
             tstate_1 = 0;
             return false;
         }
@@ -94,8 +98,8 @@ bool gen::body_1(snakehead::str& out)
         tstate_1 = 3;
         return true;
     case 3:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 54);
+        if (py::raised()) {
+            py::tb_here(&fn_, 54);
             tstate_1 = 0;
             return false;
         }
@@ -105,31 +109,31 @@ bool gen::body_1(snakehead::str& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool gen::snk_h_step(snakehead::str& out)
+bool gen::snk_h_step(str& out)
 {
     SNK_PART_OF("gen", 50);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L51: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        held_1 = snakehead::take_raised();  SNK_GC();
-        snakehead::generator_handle(this, held_1, fprev_1);  SNK_GC();
+        held_1 = py::take_raised();  SNK_GC();
+        py::generator_handle(this, held_1, fprev_1);  SNK_GC();
         // finally:
-        ::snk::int_text_limit::log.append("gen");
-        snakehead::generator_unhandle(this, fprev_1);  SNK_GC();
-        if (snakehead::after_finally(held_1)) {
+        int_text_limit::log.append("gen");
+        py::generator_unhandle(this, fprev_1);  SNK_GC();
+        if (py::after_finally(held_1)) {
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
                 SNK_GC();
     }
@@ -138,26 +142,26 @@ bool gen::snk_h_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool gen::snk_h_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool gen::snk_h_next(str& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool gen::next(snakehead::str& out)
+bool gen::next(str& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -171,47 +175,46 @@ void gen::snk_h_release()
 }
 
 // L22: def note(s: str) -> str:
-SNK_SMALL snakehead::str note(snakehead::str s)
+SNK_SMALL str note(str s)
 {
-    ::snk::int_text_limit::log.append(s);
+    int_text_limit::log.append(s);
     return s;
 }
 
 // L27: def direct(n: int) -> str:
-snakehead::str direct(snakehead::Int n)
+str direct(Int n)
 {
-    SNK_DEF("direct", 27, snakehead::str);
+    SNK_DEF("direct", 27, str);
 
-    snakehead::str result = {};  SNK_ROOTS(n, result, (snakehead::str) s);
+    str result = {};  SNK_ROOTS(n, result, (str) s);
     SNK_TRY {
-        snakehead::str s = snakehead::to_str(n);  SNK_KEEP(s, n); SNK_CHECK_GC(29);
+        str s = py::to_str(n);  SNK_KEEP(s, n); SNK_CHECK_GC(29);
         result = s;  SNK_KEEP(result); SNK_DROP(s);
-    } SNK_EXCEPT(snakehead::ValueError) {
+    } SNK_EXCEPT(ValueError) {
         result = "caught";  SNK_KEEP(result);
     } SNK_FINALLY {
-        ::snk::int_text_limit::log.append("fin");
-    } SNK_END_GUARD  SNK_DROP(n); snakehead::expect_none_left(); SNK_GC();
+        int_text_limit::log.append("fin");
+    } SNK_END_GUARD  SNK_DROP(n); py::expect_none_left(); SNK_GC();
     return result;
 }
 
 // L37: def through(n: int) -> str:
-snakehead::str through(snakehead::Int n)
+str through(Int n)
 {
-    SNK_DEF("through", 37, snakehead::str);
-    SNK_ROOTS(n, (snakehead::stack<W>) w_obj, (snakehead::str) result,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) note_1,
-            (snakehead::Int) tmp_1, (snakehead::str) value_1);
+    SNK_DEF("through", 37, str);
+    SNK_ROOTS(n, (py::stack<W>) w_obj, (str) result, (py::shadow::ErasedWide) held, (str) note_1,
+            (Int) tmp_1, (str) value_1);
 
-    snakehead::stack<W> w_obj;  SNK_KEEP(w_obj);
-    snakehead::str result = {};  SNK_KEEP(result);
+    py::stack<W> w_obj;  SNK_KEEP(w_obj);
+    str result = {};  SNK_KEEP(result);
     {
-        auto&& snk_held_1 = w_obj.make();  SNK_KEEP(snk_held_1); SNK_GC();
-        SNK_WITH(snk_held_1, 38, snakehead::Int) {
+        auto&& held = w_obj.make();  SNK_KEEP(held); SNK_GC();
+        SNK_WITH(held, 38, Int) {
             // L39: return f"{note('a')} {n} {note('b')}"
-            snakehead::str note_1 = ::snk::int_text_limit::note("a");  SNK_KEEP(note_1);
-            snakehead::Int tmp_1 = snakehead::int_text(n);  SNK_KEEP(tmp_1, n); SNK_CHECK_GC(39);
-            snakehead::str note_2 = ::snk::int_text_limit::note("b");
-            snakehead::str value_1 = snakehead::format(note_1, " ", tmp_1, " ", note_2);
+            str note_1 = int_text_limit::note("a");  SNK_KEEP(note_1);
+            Int tmp_1 = py::int_text(n);  SNK_KEEP(tmp_1, n); SNK_CHECK_GC(39);
+            str note_2 = int_text_limit::note("b");
+            str value_1 = py::format(note_1, " ", tmp_1, " ", note_2);
                     SNK_KEEP(value_1, note_1, tmp_1); SNK_DROP(note_1); SNK_CHECK_GC(39);
             result = value_1;  SNK_KEEP(result);
         } SNK_END_WITH
@@ -221,130 +224,114 @@ snakehead::str through(snakehead::Int n)
 }
 
 // L42: def order(n: int) -> None:
-SNK_SMALL void order(snakehead::Int n)
+SNK_SMALL void order(Int n)
 {
-    SNK_DEF("order", 42, void);  SNK_ROOTS(n, (snakehead::str) note_1, (snakehead::str) value_1);
+    SNK_DEF("order", 42, void);  SNK_ROOTS(n, (str) note_1, (str) value_1);
 
     // L43: print(note("p1"), f"{n}", note("p2"))
-    snakehead::str note_1 = ::snk::int_text_limit::note("p1");  SNK_KEEP(note_1); SNK_GC();
-    snakehead::str value_1 = snakehead::format(n);
-            SNK_KEEP(value_1, n); SNK_DROP(n); SNK_CHECK_GC(43);
-    snakehead::str note_2 = ::snk::int_text_limit::note("p2");
-    snakehead::print(note_1, value_1, note_2);
+    str note_1 = int_text_limit::note("p1");  SNK_KEEP(note_1); SNK_GC();
+    str value_1 = py::format(n);  SNK_KEEP(value_1, n); SNK_DROP(n); SNK_CHECK_GC(43);
+    str note_2 = int_text_limit::note("p2");
+    py::print(note_1, value_1, note_2);
             SNK_KEEP(note_1, value_1); SNK_DROP(note_1, value_1); SNK_CHECK_GC(43);
 }
 
 // L46: def joined(xs: list[int]) -> str:
-snakehead::str joined(snakehead::list<snakehead::Int> xs)
+str joined(list<Int> xs)
 {
-    SNK_DEF("joined", 46, snakehead::str);
+    SNK_DEF("joined", 46, str);
 
     // L47: return ",".join([str(x) for x in xs])
-    snakehead::list<snakehead::str> snk_h_comp_47_20;
-            SNK_ROOTS(xs, snk_h_comp_47_20, (snakehead::Int) snk_h_v_x_47_20);
-    for (snakehead::Int snk_h_v_x_47_20 : xs) {  SNK_KEEP(snk_h_v_x_47_20); SNK_GC_POLL(47);
+    list<str> comp;  SNK_ROOTS(xs, comp, (Int) x);
+    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(47);
         // L47: [str(x) for x in xs])
-        snakehead::str tmp_1 = snakehead::to_str(snk_h_v_x_47_20);
-                SNK_KEEP(snk_h_v_x_47_20); SNK_CHECK(47);
-        snk_h_comp_47_20.append(tmp_1);
+        str tmp_1 = py::to_str(x);  SNK_KEEP(x); SNK_CHECK(47);
+        comp.append(tmp_1);
     }
             SNK_DROP(xs);
-    return snakehead::str(",").join(snk_h_comp_47_20);
+    return str(",").join(comp);
 }
 
-snakehead::Int lambda_closure_0::operator()(snakehead::str x)
+Int lambda_closure_0::operator()(str x)
 {
-    return snakehead::len(x);
+    return py::len(x);
 }
 
 // L59: def run(k: int, n: int) -> None:
-void run(snakehead::Int k, snakehead::Int n)
+void run(Int k, Int n)
 {
     SNK_DEF("run", 59, void);
-    SNK_ROOTS(k, n, (snakehead::stack<D>) d_obj, (snakehead::stack<D>) d_obj_1,
-            (snakehead::str) value_1, (snakehead::str) s, (snakehead::str) _format_1,
-            (snakehead::str) tmp_1, (snakehead::str) value_2, (snakehead::str) g,
-            (::snk::int_text_limit::gen*) gen_1, (snakehead::str) value_3, (snakehead::str) tmp_2,
-            (snakehead::str) tmp_3);
+    SNK_ROOTS(k, n, (py::stack<D>) d_obj, (py::stack<D>) d_obj_1, (str) value_1, (str) s,
+            (str) _format_1, (str) tmp_1, (str) value_2, (str) g, (int_text_limit::gen*) gen_1,
+            (str) value_3, (str) tmp_2, (str) tmp_3);
 
-    snakehead::stack<D> d_obj;  SNK_KEEP(d_obj);
-    snakehead::stack<D> d_obj_1;  SNK_KEEP(d_obj_1);
+    py::stack<D> d_obj;  SNK_KEEP(d_obj);
+    py::stack<D> d_obj_1;  SNK_KEEP(d_obj_1);
     if (k == 0) {
-        snakehead::print(n);  SNK_KEEP(n); SNK_CHECK_GC(61);
+        py::print(n);  SNK_KEEP(n); SNK_CHECK_GC(61);
     } else if (k == 1) {
         // L63: print(f"<{n}>{n + 1}")
-        snakehead::str value_1 = snakehead::format("<", n, ">", n + 1);
-                SNK_KEEP(value_1, n); SNK_CHECK_GC(63);
-        snakehead::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_GC();
+        str value_1 = py::format("<", n, ">", n + 1);  SNK_KEEP(value_1, n); SNK_CHECK_GC(63);
+        py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_GC();
     } else {
-        snakehead::str s;  SNK_KEEP(s);
+        str s;  SNK_KEEP(s);
         if (k == 2) {
-            s = ::snk::int_text_limit::joined(snakehead::list<snakehead::Int>{1, n, 2});
-                    SNK_KEEP(s); SNK_CHECK_GC(65);
-            snakehead::print("after", snakehead::len(s));  SNK_GC();
+            s = int_text_limit::joined(list<Int>{1, n, 2});  SNK_KEEP(s); SNK_CHECK_GC(65);
+            py::print("after", py::len(s));  SNK_GC();
         } else if (k == 3) {
-            s = snakehead::str(repr_text(snakehead::list<snakehead::Int>{1, n}));
-                    SNK_KEEP(s); SNK_CHECK_GC(68);
-            snakehead::print("after", snakehead::len(s));  SNK_GC();
+            s = str(repr_text(list<Int>{1, n}));  SNK_KEEP(s); SNK_CHECK_GC(68);
+            py::print("after", py::len(s));  SNK_GC();
         } else if (k == 4) {
-            s =
-                    snakehead::str(
-                    repr_text(snakehead::init_rooted(d_obj.make(), n,
-                    snakehead::list<snakehead::Int>())));  SNK_KEEP(s); SNK_CHECK_GC(71);
-            snakehead::print("after", snakehead::len(s));  SNK_GC();
+            s = str(repr_text(py::init_rooted(d_obj.make(), n, list<Int>())));
+                    SNK_KEEP(s); SNK_CHECK_GC(71);
+            py::print("after", py::len(s));  SNK_GC();
         } else if (k == 5) {
             // L74: s = f"{D(1, [n])} {(n, 1)} {[{'a': n}]}"
-            snakehead::str _format_1 = snakehead::init_rooted(d_obj_1.make(), 1,
-                    snakehead::list<snakehead::Int>{n})->format_("");
+            str _format_1 = py::init_rooted(d_obj_1.make(), 1, list<Int>{n})->format_("");
                     SNK_KEEP(_format_1); SNK_CHECK_GC(74);
-            snakehead::str tmp_1 = snakehead::str(
-                    snakehead::repr_text(std::pair<snakehead::Int, snakehead::Int>{n, 1}));
+            str tmp_1 = str(py::repr_text(std::pair<Int, Int>{n, 1}));
                     SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
-            snakehead::str value_2 = snakehead::format(_format_1, " ", tmp_1, " ",
-                    snakehead::list<snakehead::dict<snakehead::str, snakehead::Int>>{
-                    snakehead::dict<snakehead::str, snakehead::Int>{{"a", n}}});
+            str value_2 = py::format(_format_1, " ", tmp_1, " ",
+                    list<dict<str, Int>>{dict<str, Int>{{"a", n}}});
                     SNK_KEEP(value_2, _format_1, tmp_1); SNK_DROP(_format_1, tmp_1);
                     SNK_CHECK_GC(74);
             s = value_2;  SNK_KEEP(s); SNK_DROP(value_2);
-            snakehead::print("after", snakehead::len(s));  SNK_GC();
+            py::print("after", py::len(s));  SNK_GC();
         } else if (k == 6) {
-            s = ::snk::int_text_limit::through(n);  SNK_KEEP(s); SNK_CHECK_GC(77);
-            snakehead::print("after", snakehead::len(s));  SNK_GC();
+            s = int_text_limit::through(n);  SNK_KEEP(s); SNK_CHECK_GC(77);
+            py::print("after", py::len(s));  SNK_GC();
         } else if (k == 7) {
-            ::snk::int_text_limit::order(n);  SNK_CHECK_GC(80);
-            snakehead::print("after");  SNK_GC();
+            int_text_limit::order(n);  SNK_CHECK_GC(80);
+            py::print("after");  SNK_GC();
         } else if (k == 8) {
-            snakehead::str g;  SNK_KEEP(g);
-            ::snk::int_text_limit::gen* gen_1 = snakehead::make<::snk::int_text_limit::gen>(n);
-                    SNK_KEEP(gen_1);
+            str g;  SNK_KEEP(g);
+            int_text_limit::gen* gen_1 = py::make<int_text_limit::gen>(n);  SNK_KEEP(gen_1);
             SNK_TRY {
                 while (gen_1->snk_h_next(g)) {  SNK_KEEP(g); SNK_GC_POLL(83);
-                    ::snk::int_text_limit::log.append(g);
+                    int_text_limit::log.append(g);
                 }
                         SNK_KEEP(g); SNK_CHECK_GC(83);
             } SNK_FINALLY {
-                snakehead::close_generator(gen_1);  SNK_KEEP(gen_1); SNK_GC();
+                py::close_generator(gen_1);  SNK_KEEP(gen_1); SNK_GC();
             } SNK_END_GUARD  SNK_DROP(g, gen_1); SNK_PASS();
-            snakehead::print("after");  SNK_GC();
+            py::print("after");  SNK_GC();
         } else if (k == 9) {
             // L87: s = "{}".format(n)
-            snakehead::str value_3 = snakehead::format(n);  SNK_KEEP(value_3, n); SNK_CHECK_GC(87);
+            str value_3 = py::format(n);  SNK_KEEP(value_3, n); SNK_CHECK_GC(87);
             s = value_3;  SNK_KEEP(s); SNK_DROP(value_3);
-            snakehead::print("after", snakehead::len(s));  SNK_GC();
+            py::print("after", py::len(s));  SNK_GC();
         } else if (k == 10) {
             // L90: s = max([str(n), "a"], key=lambda x: len(x))
-            snakehead::str tmp_2 = snakehead::to_str(n);  SNK_KEEP(tmp_2, n); SNK_CHECK_GC(90);
-            snakehead::list<snakehead::str> snk_u = snakehead::list<snakehead::str>{tmp_2, "a"};
-                    SNK_DROP(tmp_2);
-            snakehead::fn<snakehead::Int(snakehead::str)> snk_u_1 = lambda_closure_0{};
-            s = snakehead::list_max_by(snk_u, snk_u_1);  SNK_KEEP(s); SNK_CHECK_GC(90);
-            snakehead::print("after", snakehead::len(s));  SNK_GC();
+            str tmp_2 = py::to_str(n);  SNK_KEEP(tmp_2, n); SNK_CHECK_GC(90);
+            list<str> snk_u = list<str>{tmp_2, "a"};  SNK_DROP(tmp_2);
+            fn<Int(str)> snk_u_1 = lambda_closure_0{};
+            s = py::list_max_by(snk_u, snk_u_1);  SNK_KEEP(s); SNK_CHECK_GC(90);
+            py::print("after", py::len(s));  SNK_GC();
         } else if (k == 11) {
             // L93: s = f"{n:d}"
-            snakehead::str tmp_3 = snakehead::format_int(n, "d");
-                    SNK_KEEP(tmp_3, n); SNK_CHECK_GC(93);
-            s = snakehead::format(tmp_3);  SNK_KEEP(s, tmp_3); SNK_DROP(tmp_3); SNK_GC();
-            snakehead::print("after", snakehead::len(s));  SNK_GC();
+            str tmp_3 = py::format_int(n, "d");  SNK_KEEP(tmp_3, n); SNK_CHECK_GC(93);
+            s = py::format(tmp_3);  SNK_KEEP(s, tmp_3); SNK_DROP(tmp_3); SNK_GC();
+            py::print("after", py::len(s));  SNK_GC();
         }
     }
 }
@@ -354,130 +341,125 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::int_text_limit::BIG = snakehead::stored_global<snakehead::Int>(
+    int_text_limit::BIG = py::stored_global<Int>(
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<554> k{
-            &snakehead::bigint::Big::gc_type, 554, 554,
-            {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
+            []() noexcept { static constexpr py::bigint::Constant<554> k{&py::bigint::Big::gc_type,
+            554, 554, {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
             0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
             0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
             0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
             0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
             0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
             0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
-            0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1041235968u, 85734665u, 873567159u,
-            439316709u, 1014916088u, 149472771u, 112724555u, 407507685u, 54951409u, 838528607u,
-            541070800u, 47976080u, 216101323u, 641834553u, 376160968u, 86338481u, 205219804u,
-            258370011u, 294987193u, 275914952u, 396269358u, 350903684u, 600296451u, 60695052u,
-            39102669u, 87914338u, 370005685u, 608918297u, 234980081u, 189559196u, 378050360u,
-            667700161u, 772626305u, 800415270u, 295093792u, 181083911u, 156759234u, 577010109u,
-            625096321u, 565528369u, 176371156u, 639271477u, 422544467u, 970029501u, 299578309u,
-            681793298u, 889161428u, 108686056u, 188677110u, 807855206u, 496914632u, 623308025u,
-            329617967u, 44363444u, 111594696u, 938995359u, 721991159u, 431128020u, 355196826u,
-            431419283u, 934207081u, 927978731u, 21461089u, 293759922u, 389194794u, 345424918u,
-            604011861u, 132115449u, 396782588u, 160657435u, 599144725u, 873838694u, 23968841u,
-            398834571u, 56117414u, 394387067u, 1007052301u, 99438474u, 216788011u, 1012056318u,
-            579163075u, 389519193u, 516341872u, 540018470u, 634665988u, 398544660u, 978470869u,
-            91097543u, 434771715u, 651560894u, 508126755u, 225117479u, 344978616u, 685642242u,
-            205284481u, 233120608u, 679841863u, 992668377u, 943279441u, 783705820u, 802442521u,
-            24888700u, 33704591u, 849400520u, 582690879u, 199329736u, 332931121u, 669746202u,
-            269923075u, 503425592u, 946279561u, 913069590u, 461577275u, 49524172u, 433142351u,
-            645138811u, 431791044u, 543685194u, 475723435u, 48479046u, 129014100u, 663359021u,
-            370165746u, 130148757u, 942439350u, 204478484u, 356183297u, 144533910u, 415331819u,
-            23662736u, 1015842607u, 34957303u, 136881599u, 710409551u, 883320799u, 295831518u,
-            534276995u, 745122493u, 901747701u, 468687715u, 731201578u, 279457410u, 663582717u,
-            436720535u, 358394134u, 970911468u, 311528667u, 844114795u, 487337021u, 312658859u,
-            318439025u, 221448030u, 894150207u, 221695205u, 283487660u, 58056034u, 514491930u,
-            975286108u, 351357937u, 1010897254u, 1056150843u, 596995719u, 103829771u, 583422787u,
-            422684753u, 278258536u, 874166453u, 21977588u, 984096478u, 1052679143u, 512047661u,
-            51173007u, 470186008u, 865655769u, 706020445u, 960317514u, 357523380u, 296754933u,
-            473283178u, 686150122u, 913042868u, 714654548u, 343993644u, 214327835u, 719067571u,
-            430180842u, 634165572u, 917688449u, 100177955u, 687790434u, 656942805u, 88624684u,
-            431339048u, 537752710u, 962438168u, 238673650u, 707726223u, 1061976247u, 590628078u,
-            391030593u, 18952763u, 248994943u, 148167233u, 539066777u, 336363197u, 593015333u,
-            936667369u, 422300463u, 988894032u, 451957257u, 647145145u, 449991068u, 577056617u,
-            710385738u, 1026925397u, 343217241u, 894412815u, 103171333u, 979939936u, 780724668u,
-            753313623u, 794070316u, 318838391u, 28128921u, 1041115222u, 54437934u, 815897280u,
-            644198497u, 1071976713u, 115817998u, 557066124u, 839762731u, 960346485u, 481835899u,
-            333958809u, 806088567u, 1041034231u, 62472567u, 256717219u, 966263800u, 297748085u,
-            348557261u, 41651024u, 714523003u, 132479411u, 706112376u, 46387096u, 138444077u,
-            719216871u, 1012675258u, 1023639597u, 677525074u, 165257078u, 815007873u, 48685788u,
-            760934008u, 936591181u, 69938924u, 485633324u, 617148417u, 644842406u, 181280483u,
-            727715237u, 382706731u, 851411176u, 244116973u, 23221577u, 473338321u, 574005347u,
-            24712925u, 667035269u, 157634798u, 359185368u, 297192037u, 999472841u, 790171926u,
-            1054253791u, 742290844u, 225041470u, 637416613u, 24928455u, 718836609u, 764208719u,
-            827492760u, 301557115u, 496869095u, 507035262u, 770434726u, 146714296u, 548852286u,
-            209213370u, 419508099u, 789945363u, 652863412u, 114827222u, 290939944u, 651408697u,
-            279508596u, 791013505u, 861037231u, 104486214u, 507895713u, 817477085u, 361194216u,
-            1013390280u, 649860563u, 187255839u, 349653081u, 473207210u, 974096900u, 1016536581u,
-            691719942u, 1055790094u, 306255134u, 1030106414u, 628361787u, 1061343748u, 505443455u,
-            1052653791u, 351378265u, 739031533u, 146582120u, 206185098u, 109503756u, 354445855u,
-            334142290u, 624620564u, 109027446u, 268950781u, 676514614u, 1042924229u, 743870461u,
-            1062679072u, 61415483u, 591780748u, 533214067u, 863188012u, 864099768u, 875811927u,
-            525221215u, 163898359u, 915415400u, 264344773u, 512810413u, 966995049u, 524760509u,
-            77552319u, 582175573u, 325260988u, 930394785u, 635617241u, 819631619u, 229164556u,
-            866962078u, 890937790u, 327617207u, 1019266431u, 903070668u, 432895643u, 672451788u,
-            42478285u, 301538912u, 553814033u, 1071506065u, 203593044u, 307122390u, 181248917u,
-            457857623u, 385649079u, 1053599508u, 721356607u, 71968355u, 333569038u, 843087099u,
-            708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u, 484544553u,
-            289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u, 817282u}};
-            return snakehead::bigint::constant_int(k); }()));
-            SNK_ROOTS((snakehead::str) direct_1, (snakehead::Int) k_2, (snakehead::str) tmp_1);
-    ::snk::int_text_limit::log = snakehead::stored_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>());  SNK_GC();
+            0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1041235968u, 85734665u,
+            873567159u, 439316709u, 1014916088u, 149472771u, 112724555u, 407507685u, 54951409u,
+            838528607u, 541070800u, 47976080u, 216101323u, 641834553u, 376160968u, 86338481u,
+            205219804u, 258370011u, 294987193u, 275914952u, 396269358u, 350903684u, 600296451u,
+            60695052u, 39102669u, 87914338u, 370005685u, 608918297u, 234980081u, 189559196u,
+            378050360u, 667700161u, 772626305u, 800415270u, 295093792u, 181083911u, 156759234u,
+            577010109u, 625096321u, 565528369u, 176371156u, 639271477u, 422544467u, 970029501u,
+            299578309u, 681793298u, 889161428u, 108686056u, 188677110u, 807855206u, 496914632u,
+            623308025u, 329617967u, 44363444u, 111594696u, 938995359u, 721991159u, 431128020u,
+            355196826u, 431419283u, 934207081u, 927978731u, 21461089u, 293759922u, 389194794u,
+            345424918u, 604011861u, 132115449u, 396782588u, 160657435u, 599144725u, 873838694u,
+            23968841u, 398834571u, 56117414u, 394387067u, 1007052301u, 99438474u, 216788011u,
+            1012056318u, 579163075u, 389519193u, 516341872u, 540018470u, 634665988u, 398544660u,
+            978470869u, 91097543u, 434771715u, 651560894u, 508126755u, 225117479u, 344978616u,
+            685642242u, 205284481u, 233120608u, 679841863u, 992668377u, 943279441u, 783705820u,
+            802442521u, 24888700u, 33704591u, 849400520u, 582690879u, 199329736u, 332931121u,
+            669746202u, 269923075u, 503425592u, 946279561u, 913069590u, 461577275u, 49524172u,
+            433142351u, 645138811u, 431791044u, 543685194u, 475723435u, 48479046u, 129014100u,
+            663359021u, 370165746u, 130148757u, 942439350u, 204478484u, 356183297u, 144533910u,
+            415331819u, 23662736u, 1015842607u, 34957303u, 136881599u, 710409551u, 883320799u,
+            295831518u, 534276995u, 745122493u, 901747701u, 468687715u, 731201578u, 279457410u,
+            663582717u, 436720535u, 358394134u, 970911468u, 311528667u, 844114795u, 487337021u,
+            312658859u, 318439025u, 221448030u, 894150207u, 221695205u, 283487660u, 58056034u,
+            514491930u, 975286108u, 351357937u, 1010897254u, 1056150843u, 596995719u, 103829771u,
+            583422787u, 422684753u, 278258536u, 874166453u, 21977588u, 984096478u, 1052679143u,
+            512047661u, 51173007u, 470186008u, 865655769u, 706020445u, 960317514u, 357523380u,
+            296754933u, 473283178u, 686150122u, 913042868u, 714654548u, 343993644u, 214327835u,
+            719067571u, 430180842u, 634165572u, 917688449u, 100177955u, 687790434u, 656942805u,
+            88624684u, 431339048u, 537752710u, 962438168u, 238673650u, 707726223u, 1061976247u,
+            590628078u, 391030593u, 18952763u, 248994943u, 148167233u, 539066777u, 336363197u,
+            593015333u, 936667369u, 422300463u, 988894032u, 451957257u, 647145145u, 449991068u,
+            577056617u, 710385738u, 1026925397u, 343217241u, 894412815u, 103171333u, 979939936u,
+            780724668u, 753313623u, 794070316u, 318838391u, 28128921u, 1041115222u, 54437934u,
+            815897280u, 644198497u, 1071976713u, 115817998u, 557066124u, 839762731u, 960346485u,
+            481835899u, 333958809u, 806088567u, 1041034231u, 62472567u, 256717219u, 966263800u,
+            297748085u, 348557261u, 41651024u, 714523003u, 132479411u, 706112376u, 46387096u,
+            138444077u, 719216871u, 1012675258u, 1023639597u, 677525074u, 165257078u, 815007873u,
+            48685788u, 760934008u, 936591181u, 69938924u, 485633324u, 617148417u, 644842406u,
+            181280483u, 727715237u, 382706731u, 851411176u, 244116973u, 23221577u, 473338321u,
+            574005347u, 24712925u, 667035269u, 157634798u, 359185368u, 297192037u, 999472841u,
+            790171926u, 1054253791u, 742290844u, 225041470u, 637416613u, 24928455u, 718836609u,
+            764208719u, 827492760u, 301557115u, 496869095u, 507035262u, 770434726u, 146714296u,
+            548852286u, 209213370u, 419508099u, 789945363u, 652863412u, 114827222u, 290939944u,
+            651408697u, 279508596u, 791013505u, 861037231u, 104486214u, 507895713u, 817477085u,
+            361194216u, 1013390280u, 649860563u, 187255839u, 349653081u, 473207210u, 974096900u,
+            1016536581u, 691719942u, 1055790094u, 306255134u, 1030106414u, 628361787u, 1061343748u,
+            505443455u, 1052653791u, 351378265u, 739031533u, 146582120u, 206185098u, 109503756u,
+            354445855u, 334142290u, 624620564u, 109027446u, 268950781u, 676514614u, 1042924229u,
+            743870461u, 1062679072u, 61415483u, 591780748u, 533214067u, 863188012u, 864099768u,
+            875811927u, 525221215u, 163898359u, 915415400u, 264344773u, 512810413u, 966995049u,
+            524760509u, 77552319u, 582175573u, 325260988u, 930394785u, 635617241u, 819631619u,
+            229164556u, 866962078u, 890937790u, 327617207u, 1019266431u, 903070668u, 432895643u,
+            672451788u, 42478285u, 301538912u, 553814033u, 1071506065u, 203593044u, 307122390u,
+            181248917u, 457857623u, 385649079u, 1053599508u, 721356607u, 71968355u, 333569038u,
+            843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u,
+            484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u,
+            817282u}}; return py::bigint::constant_int(k); }()));
+            SNK_ROOTS((str) direct_1, (Int) k_2, (str) tmp_1);
+    int_text_limit::log = py::stored_global<list<str>>(list<str>());  SNK_GC();
 
     // L97: print(direct(BIG), direct(5), log)
-    snakehead::str direct_1 = ::snk::int_text_limit::direct(::snk::int_text_limit::BIG);
-            SNK_KEEP(direct_1); SNK_CHECK(97);
-    snakehead::str direct_2 = ::snk::int_text_limit::direct(5);  SNK_CHECK(97);
-    snakehead::print(direct_1, direct_2, ::snk::int_text_limit::log);
+    str direct_1 = int_text_limit::direct(int_text_limit::BIG);  SNK_KEEP(direct_1); SNK_CHECK(97);
+    str direct_2 = int_text_limit::direct(5);  SNK_CHECK(97);
+    py::print(direct_1, direct_2, int_text_limit::log);
             SNK_KEEP(direct_1); SNK_DROP(direct_1); SNK_CHECK_GC(97);
     for (std::int64_t k_i_1 = 0; k_i_1 < 12; ) {  SNK_GC_POLL(98);
-        const std::int64_t k_i_1_end_1 = snakehead::range_block_end(k_i_1, 12, 1);
+        const std::int64_t k_i_1_end_1 = py::range_block_end(k_i_1, 12, 1);
         for (; k_i_1 < k_i_1_end_1; k_i_1++) {  SNK_GC();
-            ::snk::int_text_limit::k = k_i_1;
-            ::snk::int_text_limit::snk_h_set_k = true;
-            ::snk::int_text_limit::log.clear();
+            int_text_limit::k = k_i_1;
+            int_text_limit::snk_h_set_k = true;
+            int_text_limit::log.clear();
             SNK_TRY {
                 // L101: run(k, BIG)
-                snakehead::Int k_1 = ::snk::int_text_limit::k;
-                ::snk::int_text_limit::run(k_1, ::snk::int_text_limit::BIG);  SNK_CHECK(101);
-            } SNK_EXCEPT(snakehead::ValueError, e) {
+                Int k_1 = int_text_limit::k;
+                int_text_limit::run(k_1, int_text_limit::BIG);  SNK_CHECK(101);
+            } SNK_EXCEPT(ValueError, e) {
                 // L103: print(k, str(e)[:22], log)
-                snakehead::Int k_2 = ::snk::int_text_limit::k;  SNK_KEEP(k_2);
-                snakehead::str tmp_1 = snakehead::exception_str(e);
-                        SNK_KEEP(tmp_1); SNK_CHECK(103);
-                snakehead::print(k_2, tmp_1.slice(0, 22), ::snk::int_text_limit::log);
+                Int k_2 = int_text_limit::k;  SNK_KEEP(k_2);
+                str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK(103);
+                py::print(k_2, tmp_1.slice(0, 22), int_text_limit::log);
                         SNK_KEEP(k_2); SNK_DROP(tmp_1); SNK_CHECK(103);
             } SNK_END_TRY
             // L104: run(k, 7)
-            snakehead::Int k_3 = ::snk::int_text_limit::k;
-            ::snk::int_text_limit::run(k_3, 7);  SNK_CHECK(104);
+            Int k_3 = int_text_limit::k;
+            int_text_limit::run(k_3, 7);  SNK_CHECK(104);
         }
     }
     // L105: print(direct(BIG))
-    snakehead::str direct_3 = ::snk::int_text_limit::direct(::snk::int_text_limit::BIG);
-            SNK_CHECK(105);
-    snakehead::print(direct_3);  SNK_CHECK_GC(105);
+    str direct_3 = int_text_limit::direct(int_text_limit::BIG);  SNK_CHECK(105);
+    py::print(direct_3);  SNK_CHECK_GC(105);
 }
 
 // The module's initialisation (int_text_limit.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -486,42 +468,41 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::int_text_limit::snk_h_init();  SNK_CHECK(4);
+    int_text_limit::snk_h_init();  SNK_CHECK(4);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void D::trace_fields(snakehead::Tracer& t) const
+void D::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->xs);
+    py::trace(t, this->n);
+    py::trace(t, this->xs);
 }
 
 SNK_CLASS_TABLES(D, "D", "__main__");
 
-void W::trace_fields(snakehead::Tracer&) const {}
+void W::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType W::gc_type{sizeof(W), nullptr, nullptr, false, 0, &W::descriptor};
-const snakehead::Descriptor W::descriptor{"W", nullptr, &W::gc_type, "__main__",
-        snakehead::type_id("__main__", "W"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<W>};
+const py::GcType W::gc_type{sizeof(W), nullptr, nullptr, false, 0, &W::descriptor};
+const py::Descriptor W::descriptor{"W", nullptr, &W::gc_type, "__main__",
+        py::type_id("__main__", "W"), py::Kind::Class, 0, py::object_offset_of<W>};
 
-void gen::trace_fields(snakehead::Tracer& t) const
+void gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->held_1);
-    snakehead::trace(t, this->fprev_1);
+    Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->n);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->held_1);
+    py::trace(t, this->fprev_1);
 }
 
-const snakehead::GcType gen::gc_type{sizeof(gen), &snakehead::trace_object<gen>, nullptr, true, 0,
-        &gen::descriptor, nullptr, false, nullptr, &snakehead::keep_suspended<gen>};
-const snakehead::Descriptor gen::descriptor{"gen", nullptr, &gen::gc_type, nullptr, 0,
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<gen>};
+const py::GcType gen::gc_type{sizeof(gen), &py::trace_object<gen>, nullptr, true, 0,
+        &gen::descriptor, nullptr, false, nullptr, &py::keep_suspended<gen>};
+const py::Descriptor gen::descriptor{"gen", nullptr, &gen::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<gen>};
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::int_text_limit

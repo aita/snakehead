@@ -14,32 +14,37 @@ export module isinstance_evaluated;
 
 import snakehead;
 
+namespace snk::isinstance_evaluated {
+
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::isinstance_evaluated
+
 export namespace snk::isinstance_evaluated {
 
-inline constexpr const char* snk_file_ = "isinstance_evaluated.py";
-
 // L4: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L5: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L9: class Leaf(Node):
 struct Leaf : Node {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: def made(n: int) -> Node:
-SNK_SMALL Node* made(snakehead::Int n);
+SNK_SMALL Node* made(Int n);
 
 // isinstance_evaluated.py's top, which the initialisation runs.
 void snk_h_top();

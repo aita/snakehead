@@ -16,16 +16,20 @@ export module std_datetime_order;
 import snakehead;
 import datetime;
 
-export namespace snk::std_datetime_order {
+namespace snk::std_datetime_order {
 
-inline constexpr const char* snk_file_ = "std_datetime_order.py";
+namespace py = snakehead;
+
+}  // namespace snk::std_datetime_order
+
+export namespace snk::std_datetime_order {
 
 // L8: orted(ds)
 struct lambda_closure_0 {
     bool operator()(::snk::datetime::snk_h_type_date* snk_h_left,
             ::snk::datetime::snk_h_type_date* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L8: in(ds)
@@ -33,7 +37,7 @@ struct lambda_closure_1 {
     bool operator()(::snk::datetime::snk_h_type_date* snk_h_left,
             ::snk::datetime::snk_h_type_date* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L8: ax(ds)
@@ -41,7 +45,7 @@ struct lambda_closure_2 {
     bool operator()(::snk::datetime::snk_h_type_date* snk_h_left,
             ::snk::datetime::snk_h_type_date* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L8: in(ds[0], ds[1])
@@ -49,7 +53,7 @@ struct lambda_closure_3 {
     bool operator()(::snk::datetime::snk_h_type_date* snk_h_left,
             ::snk::datetime::snk_h_type_date* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L9: s.sort(reverse=True) print(ds) ts = [datetime(2024, 3, 1, 4, tzinfo=UTC), datetime(2023, 5,
@@ -60,21 +64,21 @@ struct lambda_closure_4 {
     bool operator()(::snk::datetime::snk_h_type_date* snk_h_left,
             ::snk::datetime::snk_h_type_date* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L12: orted(ts)
 struct lambda_closure_5 {
     bool operator()(::snk::datetime::datetime* snk_h_left, ::snk::datetime::datetime* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L12: ax(ts)
 struct lambda_closure_6 {
     bool operator()(::snk::datetime::datetime* snk_h_left, ::snk::datetime::datetime* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L14: orted(ms)
@@ -82,7 +86,7 @@ struct lambda_closure_7 {
     bool operator()(::snk::datetime::snk_h_type_time* snk_h_left,
             ::snk::datetime::snk_h_type_time* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L14: in(ms)
@@ -90,7 +94,7 @@ struct lambda_closure_8 {
     bool operator()(::snk::datetime::snk_h_type_time* snk_h_left,
             ::snk::datetime::snk_h_type_time* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L16: orted(es)
@@ -98,7 +102,7 @@ struct lambda_closure_9 {
     bool operator()(::snk::datetime::timedelta* snk_h_left,
             ::snk::datetime::timedelta* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L16: ax(es)
@@ -106,7 +110,7 @@ struct lambda_closure_10 {
     bool operator()(::snk::datetime::timedelta* snk_h_left,
             ::snk::datetime::timedelta* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L6: def main() -> None:

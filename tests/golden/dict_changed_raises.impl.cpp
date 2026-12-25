@@ -19,18 +19,22 @@ import snakehead;
 
 namespace snk::dict_changed_raises {
 
-gen::gen(snakehead::dict<snakehead::Int, snakehead::str> d) : d(d) {}
+using py::RuntimeError;
+
+constexpr const char* snk_file_ = "dict_changed_raises.py";
+
+gen::gen(dict<Int, str> d) : d(d) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool gen::snk_h_step(snakehead::str& out)
+bool gen::snk_h_step(str& out)
 {
     SNK_PART_OF("gen", 21);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         v_seq_1 = d.values();  SNK_GC();
         v_it_1 = v_seq_1.begin();  SNK_GC();
@@ -50,37 +54,37 @@ bool gen::snk_h_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool gen::snk_h_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool gen::snk_h_next(str& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool gen::next(snakehead::str& out)
+bool gen::next(str& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 // L7: def grow(d: dict[int, int]) -> int:
-snakehead::Int grow(snakehead::dict<snakehead::Int, snakehead::Int> d)
+Int grow(dict<Int, Int> d)
 {
-    SNK_DEF("grow", 7, snakehead::Int);
+    SNK_DEF("grow", 7, Int);
 
-    snakehead::Int n = 0;
-    for (snakehead::Int k : d) {  SNK_GC_WITH(d, n, k); SNK_POLL(9);
-        n = snakehead::own::add<1>(n, k);
+    Int n = 0;
+    for (Int k : d) {  SNK_GC_WITH(d, n, k); SNK_POLL(9);
+        n = py::own::add<1>(n, k);
         d.set(k + 10, 1);
     }
             SNK_CHECK(9);
@@ -88,23 +92,23 @@ snakehead::Int grow(snakehead::dict<snakehead::Int, snakehead::Int> d)
 }
 
 // L15: def pairs(d: dict[int, str]) -> None:
-void pairs(snakehead::dict<snakehead::Int, snakehead::str> d)
+void pairs(dict<Int, str> d)
 {
     SNK_DEF("pairs", 15, void);
 
     for (auto [k, v] : d.items()) {  SNK_POLL(16);
-        snakehead::print(k, v);  SNK_CHECK(17);
+        py::print(k, v);  SNK_CHECK(17);
         d.erase(k);  SNK_CHECK(18);
     }
             SNK_CHECK(16);
 }
 
 // L26: def swap(d: dict[int, int]) -> None:
-void swap(snakehead::dict<snakehead::Int, snakehead::Int> d)
+void swap(dict<Int, Int> d)
 {
-    SNK_DEF("swap", 26, void);  SNK_ROOTS(d, (snakehead::Int) k);
+    SNK_DEF("swap", 26, void);  SNK_ROOTS(d, (Int) k);
 
-    for (snakehead::Int k : d) {  SNK_KEEP(k); SNK_GC_POLL(27);
+    for (Int k : d) {  SNK_KEEP(k); SNK_GC_POLL(27);
         d.erase(k);  SNK_KEEP(k); SNK_CHECK(28);
         d.set(k + 100, 1);
     }
@@ -112,89 +116,74 @@ void swap(snakehead::dict<snakehead::Int, snakehead::Int> d)
 }
 
 // L32: def comp(d: dict[int, int]) -> list[int]:
-snakehead::list<snakehead::Int> comp(snakehead::dict<snakehead::Int, snakehead::Int> d)
+list<Int> comp(dict<Int, Int> d)
 {
-    SNK_DEF("comp", 32, snakehead::list<snakehead::Int>);
+    SNK_DEF("comp", 32, list<Int>);
 
-    snakehead::list<snakehead::Int> snk_h_comp_33_11;
-            SNK_ROOTS(d, snk_h_comp_33_11, (snakehead::Int) snk_h_v_k_33_11);
-    for (snakehead::Int snk_h_v_k_33_11 : d) {  SNK_KEEP(snk_h_v_k_33_11); SNK_GC_POLL(33);
+    list<Int> comp_2;  SNK_ROOTS(d, comp_2, (Int) k);
+    for (Int k : d) {  SNK_KEEP(k); SNK_GC_POLL(33);
         // L33: [d.pop(k) for k in d]
-        snakehead::Int tmp_1 = d.pop(snk_h_v_k_33_11);  SNK_KEEP(snk_h_v_k_33_11); SNK_CHECK(33);
-        snk_h_comp_33_11.append(tmp_1);
+        Int tmp_1 = d.pop(k);  SNK_KEEP(k); SNK_CHECK(33);
+        comp_2.append(tmp_1);
     }
             SNK_CHECK(33);
-    return snk_h_comp_33_11;
+    return comp_2;
 }
 
 // L36: def main() -> None:
 void main()
 {
     SNK_DEF("main", 36, void);
-    SNK_ROOTS((snakehead::dict<snakehead::Int, snakehead::str>) e, (snakehead::str) v,
-            (::snk::dict_changed_raises::gen*) gen_1,
-            (snakehead::dict<snakehead::Int, snakehead::Int>) d, (snakehead::Int) k,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) k_item_1,
-            (snakehead::Int) k_item_2);
+    SNK_ROOTS((dict<Int, str>) e, (str) v, (dict_changed_raises::gen*) gen_1, (dict<Int, Int>) d,
+            (Int) k, (py::shadow::ErasedWide) held, (Int) k_item_1, (Int) k_item_2);
 
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(37);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 5, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             SNK_TRY {
                 if (i == 0) {
-                    ::snk::dict_changed_raises::grow(
-                            snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1}});
-                            SNK_CHECK(40);
+                    dict_changed_raises::grow(dict<Int, Int>{{1, 1}});  SNK_CHECK(40);
                 } else if (i == 1) {
-                    ::snk::dict_changed_raises::pairs(
-                            snakehead::dict<snakehead::Int, snakehead::str>{{1, "a"}, {2, "b"}});
-                            SNK_CHECK(42);
+                    dict_changed_raises::pairs(dict<Int, str>{{1, "a"}, {2, "b"}});  SNK_CHECK(42);
                 } else if (i == 2) {
-                    snakehead::dict<snakehead::Int, snakehead::str> e =
-                            snakehead::dict<snakehead::Int, snakehead::str>{{1, "x"}, {2, "y"}};
-                            SNK_KEEP(e);
-                    snakehead::str v;  SNK_KEEP(v);
-                    ::snk::dict_changed_raises::gen* gen_1 =
-                            snakehead::make<::snk::dict_changed_raises::gen>(e);  SNK_KEEP(gen_1);
+                    dict<Int, str> e = dict<Int, str>{{1, "x"}, {2, "y"}};  SNK_KEEP(e);
+                    str v;  SNK_KEEP(v);
+                    dict_changed_raises::gen* gen_1 = py::make<dict_changed_raises::gen>(e);
+                            SNK_KEEP(gen_1);
                     while (gen_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(45);
                         e.set(5, v);
                     }
                             SNK_KEEP(v); SNK_DROP(e, gen_1, v); SNK_CHECK(45);
                 } else if (i == 3) {
-                    ::snk::dict_changed_raises::swap(
-                            snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1}, {2, 2}});
-                            SNK_CHECK(48);
+                    dict_changed_raises::swap(dict<Int, Int>{{1, 1}, {2, 2}});  SNK_CHECK(48);
                 } else {
-                    ::snk::dict_changed_raises::comp(
-                            snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1}, {2, 2}});
-                            SNK_CHECK(50);
+                    dict_changed_raises::comp(dict<Int, Int>{{1, 1}, {2, 2}});  SNK_CHECK(50);
                 }
-            } SNK_EXCEPT(snakehead::RuntimeError, x) {
+            } SNK_EXCEPT(RuntimeError, x) {
                 // L52: print(i, x)
-                snakehead::str tmp_1 = snakehead::exception_str(x);  SNK_CHECK(52);
-                snakehead::print(i, tmp_1);  SNK_CHECK(52);
+                str tmp_1 = py::exception_str(x);  SNK_CHECK(52);
+                py::print(i, tmp_1);  SNK_CHECK(52);
             } SNK_END_TRY
         }
     }
-    snakehead::dict<snakehead::Int, snakehead::Int> d =
-            snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1}};  SNK_KEEP(d);
-    snakehead::Int k;  SNK_KEEP(k);
+    dict<Int, Int> d = dict<Int, Int>{{1, 1}};  SNK_KEEP(d);
+    Int k;  SNK_KEEP(k);
     {
-        auto&& snk_held_1 = d.keys();  SNK_KEEP(snk_held_1); SNK_GC();
-        for (snakehead::Int k_item_1 : snk_held_1) {  SNK_KEEP(k_item_1); SNK_GC();
+        auto&& held = d.keys();  SNK_KEEP(held); SNK_GC();
+        for (Int k_item_1 : held) {  SNK_KEEP(k_item_1); SNK_GC();
             k = k_item_1;  SNK_KEEP(k); SNK_POLL(54);
-            SNK_REQUIRE(d.update(k, snakehead::aug_add{}, 1), 55);  SNK_KEEP(k);
+            SNK_REQUIRE(d.update(k, py::aug_add{}, 1), 55);  SNK_KEEP(k);
             if (k == 1) {
                 break;
             }
         }
     }
-    for (snakehead::Int k_item_2 : d) {  SNK_KEEP(k_item_2); SNK_GC();
+    for (Int k_item_2 : d) {  SNK_KEEP(k_item_2); SNK_GC();
         k = k_item_2;  SNK_KEEP(k); SNK_POLL(58);
         d.set(k, 7);
     }
             SNK_CHECK(58);
-    snakehead::print(d);  SNK_KEEP(d); SNK_CHECK_GC(60);
+    py::print(d);  SNK_KEEP(d); SNK_CHECK_GC(60);
 }
 
 // dict_changed_raises.py's top, which the initialisation runs.
@@ -202,21 +191,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::dict_changed_raises::main();  SNK_CHECK_GC(63);
+    dict_changed_raises::main();  SNK_CHECK_GC(63);
 }
 
 // The module's initialisation (dict_changed_raises.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -225,18 +214,18 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dict_changed_raises::snk_h_init();  SNK_CHECK(63);
+    dict_changed_raises::snk_h_init();  SNK_CHECK(63);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void gen::trace_fields(snakehead::Tracer& t) const
+void gen::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->d);
-    snakehead::trace(t, this->v);
-    snakehead::trace(t, this->v_seq_1);
-    snakehead::trace(t, this->v_it_1);
+    Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->d);
+    py::trace(t, this->v);
+    py::trace(t, this->v_seq_1);
+    py::trace(t, this->v_it_1);
 }
 
 SNK_GENERATOR_TABLES(gen, "gen");

@@ -1,72 +1,72 @@
 snakehead-sourcemap 1
 file generic_recursion.cppm generic_recursion.py
-25 58 class Node[T]:
-42 71 def of[U](self, y: U) -> "Node[tuple[T, U]]":
-46 72 return Node((self.x, y), None)
-f 43 48 71 of
-54 59 def __init__(self, x: T, next: "Node[T] | None") -> None:
-56 60 self.x = x
-57 61 self.next = next
-61 63 def count(self) -> int:
-65 64 if self.next is None:
-66 65 return 1
-69 66 return 1 + self.next.count()
-f 62 74 63 count
-77 68 def wrap(self) -> "Node[list[T]]":
-81 69 return Node([self.x], None)
-f 78 83 68 wrap
-98 7 def swap[A, B](a: A, b: B, n: int) -> int:
-103 8 if n == 0:
-105 9 return size([a]) + 2 * size([b, b])
+32 58 class Node[T]:
+49 71 def of[U](self, y: U) -> "Node[tuple[T, U]]":
+53 72 return Node((self.x, y), None)
+f 50 54 71 of
+60 59 def __init__(self, x: T, next: "Node[T] | None") -> None:
+62 60 self.x = x
+63 61 self.next = next
+67 63 def count(self) -> int:
+71 64 if self.next is None:
+72 65 return 1
+75 66 return 1 + self.next.count()
+f 68 78 63 count
+81 68 def wrap(self) -> "Node[list[T]]":
+85 69 return Node([self.x], None)
+f 82 86 68 wrap
+101 7 def swap[A, B](a: A, b: B, n: int) -> int:
+105 8 if n == 0:
+107 9 return size([a]) + 2 * size([b, b])
 112 10 return swap(b, a, n - 1) + 1
-f 99 115 7 swap
+f 102 115 7 swap
 118 13 def fixed[A](a: A, n: int) -> str:
-123 14 if n == 0:
-125 15 return str(n)
-129 16 return "." + fixed([1], n - 1)
-f 119 133 13 fixed
-136 19 def larger[T](x: T, n: int) -> int:
-141 20 if n == 0:
-143 21 return size([x, x])
-148 22 return larger(x, n - 1)
-f 137 151 19 larger
-154 25 def size[T](xs: list[T]) -> int:
-158 26 if not xs:
-159 27 return 0
-163 28 return 1 + size(xs[1:])
-f 155 167 25 size
-170 31 def even[T](x: T, n: int) -> bool:
-174 32 if n == 0:
-175 33 return True
-179 34 return odd(x, n - 1)
-f 171 181 31 even
-184 37 def odd[T](x: T, n: int) -> bool:
-188 38 if n == 0:
-189 39 return False
-193 40 return even(x, n - 1)
-f 185 195 37 odd
-198 43 def never[T](x: T, n: int) -> int:
-202 44 if n == 0:
-203 45 return 0
-207 46 return never([x], n - 1)
-f 199 210 43 never
-213 50 def again(y: T, k: int) -> T:
-226 51 if k == 0:
-227 52 return y
-230 53 return again(f(y), k - 1)
-f 223 236 50 again
-245 49 def apply[T](f: Callable[[T], T], x: T, n: int) -> T:
-251 50 def again(y: T, k: int) -> T:
-255 55 return again(x, n)
-f 246 257 49 apply
-260 77 print(even("e", 4), odd(1, 4), apply(lambda v: v * 2, 3, 4))
+122 14 if n == 0:
+124 15 return str(n)
+128 16 return "." + fixed([1], n - 1)
+f 119 131 13 fixed
+134 19 def larger[T](x: T, n: int) -> int:
+138 20 if n == 0:
+140 21 return size([x, x])
+144 22 return larger(x, n - 1)
+f 135 147 19 larger
+150 25 def size[T](xs: list[T]) -> int:
+154 26 if not xs:
+155 27 return 0
+159 28 return 1 + size(xs[1:])
+f 151 163 25 size
+166 31 def even[T](x: T, n: int) -> bool:
+170 32 if n == 0:
+171 33 return True
+175 34 return odd(x, n - 1)
+f 167 177 31 even
+180 37 def odd[T](x: T, n: int) -> bool:
+184 38 if n == 0:
+185 39 return False
+189 40 return even(x, n - 1)
+f 181 191 37 odd
+194 43 def never[T](x: T, n: int) -> int:
+198 44 if n == 0:
+199 45 return 0
+203 46 return never([x], n - 1)
+f 195 206 43 never
+209 50 def again(y: T, k: int) -> T:
+222 51 if k == 0:
+223 52 return y
+226 53 return again(f(y), k - 1)
+f 219 231 50 again
+240 49 def apply[T](f: Callable[[T], T], x: T, n: int) -> T:
+245 50 def again(y: T, k: int) -> T:
+249 55 return again(x, n)
+f 241 251 49 apply
+254 77 print(even("e", 4), odd(1, 4), apply(lambda v: v * 2, 3, 4))
 file generic_recursion.impl.cpp generic_recursion.py
 19 77 print(even("e", 4), odd(1, 4), apply(lambda v: v * 2, 3, 4))
 25 75 def main() -> None:
-37 76 print(swap(1, "a", 3), swap(1, "a", 4), fixed("x", 3), larger(1.5, 2))
-47 77 print(even("e", 4), odd(1, 4), apply(lambda v: v * 2, 3, 4))
-52 78 n = Node(1, Node(2, None))
-56 79 print(n.count(), n.wrap().wrap().x, n.of("y").of(2.5).x)
-f 26 67 75 main
-70 82 main()
-f 71 75 1 <module>
+35 76 print(swap(1, "a", 3), swap(1, "a", 4), fixed("x", 3), larger(1.5, 2))
+42 77 print(even("e", 4), odd(1, 4), apply(lambda v: v * 2, 3, 4))
+46 78 n = Node(1, Node(2, None))
+49 79 print(n.count(), n.wrap().wrap().x, n.of("y").of(2.5).x)
+f 26 58 75 main
+61 82 main()
+f 62 66 1 <module>

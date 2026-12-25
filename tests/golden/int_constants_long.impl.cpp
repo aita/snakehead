@@ -18,18 +18,19 @@ import snakehead;
 
 namespace snk::int_constants_long {
 
+constexpr const char* snk_file_ = "int_constants_long.py";
+
 // L8: def shifted() -> int:
-SNK_SMALL snakehead::Int shifted()
+SNK_SMALL Int shifted()
 {
-    return snakehead::lshift(snakehead::Int(1), snakehead::Int(std::int64_t{4611686018427387903}));
+    return py::lshift(Int(1), Int(std::int64_t{4611686018427387903}));
 }
 
 // L12: def raised() -> int:
-SNK_SMALL snakehead::Int raised()
+SNK_SMALL Int raised()
 {
-    return snakehead::own::add<3>(snakehead::ipow(snakehead::Int(3),
-            std::int64_t{4611686018427387903}),
-            snakehead::ipow(snakehead::Int(-2), std::int64_t{2305843009213693952}));
+    return py::own::add<3>(py::ipow(Int(3), std::int64_t{4611686018427387903}),
+            py::ipow(Int(-2), std::int64_t{2305843009213693952}));
 }
 
 // L16: def main() -> None:
@@ -37,11 +38,10 @@ void main()
 {
     SNK_DEF("main", 16, void);
 
-    if (snakehead::len(snakehead::sys::argv) > 5) {
-        snakehead::print(::snk::int_constants_long::shifted(), ::snk::int_constants_long::raised());
-                SNK_CHECK(18);
+    if (py::len(py::sys::argv) > 5) {
+        py::print(int_constants_long::shifted(), int_constants_long::raised());  SNK_CHECK(18);
     }
-    snakehead::print(0, -1, 1, -1);
+    py::print(0, -1, 1, -1);
 }
 
 // int_constants_long.py's top, which the initialisation runs.
@@ -49,21 +49,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::int_constants_long::main();  SNK_CHECK(22);
+    int_constants_long::main();  SNK_CHECK(22);
 }
 
 // The module's initialisation (int_constants_long.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -72,7 +72,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::int_constants_long::snk_h_init();  SNK_CHECK(22);
+    int_constants_long::snk_h_init();  SNK_CHECK(22);
 }
 
 }  // namespace snk::int_constants_long

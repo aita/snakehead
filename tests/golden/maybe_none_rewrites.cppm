@@ -19,19 +19,17 @@ export module maybe_none_rewrites;
 
 import snakehead;
 
-export namespace snk::maybe_none_rewrites {
-
-inline constexpr const char* snk_file_ = "maybe_none_rewrites.py";
-
-}  // namespace snk::maybe_none_rewrites
-
 namespace snk::maybe_none_rewrites {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::none, py::str;
+using py::operator*;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -43,7 +41,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -55,20 +53,16 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::maybe_none_rewrites {
 
-template <class S> S first(std::variant<S, std::monostate> x, S y);
-
-}  // namespace snk::maybe_none_rewrites
-
-export namespace snk::maybe_none_rewrites {
+template <class S> S first(Optional<S> x, S y);
 
 // L10: class Ver:
-struct Ver : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Ver : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L11: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L14: def __lt__(self, other: Ver) -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(Ver* other);
@@ -80,41 +74,41 @@ struct Ver : snakehead::Object {
     SNK_SMALL bool eq_(Ver* other);
 
     // L23: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Ver* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Ver* a, Ver* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Ver* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Ver* a, Ver* b) { return py::py_eq(a, b); }
 
-inline snakehead::Int k{};
+inline Int k{};
 inline bool snk_h_set_k{};
-inline snakehead::Int x{};
+inline Int x{};
 inline bool snk_h_set_x{};
 
 // L27: def ver(x: int) -> Ver | Any:
-SNK_SMALL Ver* ver(snakehead::Int x);
+SNK_SMALL Ver* ver(Int x);
 
 // L31: def num(x: int) -> int | Any:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> num(snakehead::Int x);
+SNK_SMALL Optional<Int> num(Int x);
 
 // L35: def text(x: int) -> str | Any:
-SNK_SMALL std::variant<snakehead::str, std::monostate> text(snakehead::Int x);
+SNK_SMALL Optional<str> text(Int x);
 
 // L39: def tried(k: int, x: int) -> None:
-void tried(snakehead::Int k, snakehead::Int x);
+void tried(Int k, Int x);
 
 // L68: def first[S](x: S | None, y: S) -> S:
-template <class S> S first(std::variant<S, std::monostate> x, S y)
+template <class S> S first(Optional<S> x, S y)
 {
-    return x.index() == 1 ? y : *std::get_if<0>(&x);
+    return x == none ? y : *x;
 }
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, k);
-    snakehead::trace(snk_h_tracer, x);
+    py::trace(tracer, k);
+    py::trace(tracer, x);
 }
 
 // maybe_none_rewrites.py's top, which the initialisation runs.

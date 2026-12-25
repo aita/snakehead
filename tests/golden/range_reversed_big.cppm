@@ -12,50 +12,55 @@ export module range_reversed_big;
 
 import snakehead;
 
-export namespace snk::range_reversed_big {
+namespace snk::range_reversed_big {
 
-inline constexpr const char* snk_file_ = "range_reversed_big.py";
+namespace py = snakehead;
+using py::Generator, py::Int, py::list;
+
+}  // namespace snk::range_reversed_big
+
+export namespace snk::range_reversed_big {
 
 // L40: def gen(a: int, z: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct gen final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int a;
-    snakehead::Int z;
-    snakehead::Int i;
-    snakehead::Int i_from_1;
-    snakehead::Int i_to_1;
-    snakehead::RangeLoop<false> i_range_1;
+    Int a;
+    Int z;
+    Int i;
+    Int i_from_1;
+    Int i_to_1;
+    py::RangeLoop<false> i_range_1;
 
-    gen(snakehead::Int a, snakehead::Int z);
+    gen(Int a, Int z);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L6: def back(a: int, z: int) -> list[int]:
-snakehead::list<snakehead::Int> back(snakehead::Int a, snakehead::Int z);
+list<Int> back(Int a, Int z);
 
 // L15: def by(a: int, z: int) -> list[int]:
-snakehead::list<snakehead::Int> by(snakehead::Int a, snakehead::Int z);
+list<Int> by(Int a, Int z);
 
 // L19: def total(n: int) -> int:
-snakehead::Int total(snakehead::Int n);
+Int total(Int n);
 
 // L30: def reassigned(a: int, z: int) -> list[int]:
-snakehead::list<snakehead::Int> reassigned(snakehead::Int a, snakehead::Int z);
+list<Int> reassigned(Int a, Int z);
 
 // L45: def main() -> None:
 void main();

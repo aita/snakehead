@@ -17,19 +17,16 @@ export module dict_changed_in_eq;
 
 import snakehead;
 
-export namespace snk::dict_changed_in_eq {
-
-inline constexpr const char* snk_file_ = "dict_changed_in_eq.py";
-
-}  // namespace snk::dict_changed_in_eq
-
 namespace snk::dict_changed_in_eq {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::fn, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -41,7 +38,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -54,28 +51,26 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::dict_changed_in_eq {
 
 // L8: class K:
-struct K : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct K : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
-    SNK_SMALL void init_(snakehead::Int x);
+    SNK_SMALL void init_(Int x);
 
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
     bool eq_(K* other);
 
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(K* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(K* a, K* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
-inline snakehead::list<snakehead::dict<K*, snakehead::Int>> D =
-        snakehead::list<snakehead::dict<K*, snakehead::Int>>::of_object(nullptr);
-inline snakehead::list<snakehead::fn<void()>> DO =
-        snakehead::list<snakehead::fn<void()>>::of_object(nullptr);
+inline list<dict<K*, Int>> D = list<dict<K*, Int>>::of_object(nullptr);
+inline list<fn<void()>> DO = list<fn<void()>>::of_object(nullptr);
 
 // L25: def pop() -> None:
 void pop();
@@ -102,10 +97,10 @@ void garbage();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, D);
-    snakehead::trace(snk_h_tracer, DO);
+    py::trace(tracer, D);
+    py::trace(tracer, DO);
 }
 
 // dict_changed_in_eq.py's top, which the initialisation runs.

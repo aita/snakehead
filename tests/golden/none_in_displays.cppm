@@ -20,40 +20,45 @@ export module none_in_displays;
 
 import snakehead;
 
+namespace snk::none_in_displays {
+
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::none_in_displays
+
 export namespace snk::none_in_displays {
 
-inline constexpr const char* snk_file_ = "none_in_displays.py";
-
 // L5: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L10: class Square(Shape):
 struct Square : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: class Circle(Shape):
 struct Circle : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: def area(s: Shape | None) -> int:
-SNK_SMALL snakehead::Int area(Shape* s);
+SNK_SMALL Int area(Shape* s);
 
 // L22: def main() -> None:
 void main();

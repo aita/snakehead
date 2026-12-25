@@ -36,18 +36,16 @@ namespace snk::os::path {
 // L63: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
-SNK_SMALL std::pair<snakehead::str, snakehead::str> split(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
+SNK_SMALL std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p)
 {
-    SNK_LIB_FRAME(std::pair<snakehead::str, snakehead::str>);
+    SNK_LIB_FRAME(std::pair<str, str>);
 
     // L66: return ntpath.split(p) if on_windows else posixpath.split(p)
-    std::pair<snakehead::str, snakehead::str> value_1;  SNK_ROOTS_IN(snakehead::ctx(), p, value_1);
+    std::pair<str, str> value_1;  SNK_ROOTS_IN(py::ctx(), p, value_1);
     if (::snk::snakehead_osbase::on_windows) {
         value_1 = ::snk::ntpath::split(p);  SNK_KEEP(value_1);
     } else {
-        std::pair<snakehead::str, snakehead::str> split_1 = ::snk::posixpath::split(p);
-                SNK_CHECK(66);
+        std::pair<str, str> split_1 = ::snk::posixpath::split(p);  SNK_CHECK(66);
         value_1 = split_1;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -58,20 +56,17 @@ SNK_SMALL std::pair<snakehead::str, snakehead::str> split(
 //
 // Extension is everything from the last dot to the end, ignoring
 // leading dots.  Returns "(root, ext)"; ext may be empty.
-SNK_SMALL std::pair<snakehead::str, snakehead::str> splitext(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
+SNK_SMALL std::pair<str, str> splitext(std::variant<::snk::snakehead_files::PathLike*, str> p)
 {
-    SNK_LIB_FRAME(std::pair<snakehead::str, snakehead::str>);
+    SNK_LIB_FRAME(std::pair<str, str>);
 
     // L74: return ntpath.splitext(p) if on_windows else posixpath.splitext(p)
-    std::pair<snakehead::str, snakehead::str> value_1;  SNK_ROOTS_IN(snakehead::ctx(), p, value_1);
+    std::pair<str, str> value_1;  SNK_ROOTS_IN(py::ctx(), p, value_1);
     if (::snk::snakehead_osbase::on_windows) {
-        std::pair<snakehead::str, snakehead::str> splitext_1 = ::snk::ntpath::splitext(p);
-                SNK_CHECK(74);
+        std::pair<str, str> splitext_1 = ::snk::ntpath::splitext(p);  SNK_CHECK(74);
         value_1 = splitext_1;  SNK_KEEP(value_1);
     } else {
-        std::pair<snakehead::str, snakehead::str> splitext_2 = ::snk::posixpath::splitext(p);
-                SNK_CHECK(74);
+        std::pair<str, str> splitext_2 = ::snk::posixpath::splitext(p);  SNK_CHECK(74);
         value_1 = splitext_2;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -80,10 +75,9 @@ SNK_SMALL std::pair<snakehead::str, snakehead::str> splitext(
 // L77: def splitdrive(p: StrPath) -> tuple[str, str]:
 // Split a pathname into drive and path. On Posix, drive is always
 // empty.
-SNK_SMALL std::pair<snakehead::str, snakehead::str> splitdrive(
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p)
+SNK_SMALL std::pair<str, str> splitdrive(std::variant<::snk::snakehead_files::PathLike*, str> p)
 {
-    SNK_ROOTS_IN(snakehead::ctx(), p);
+    SNK_ROOTS_IN(py::ctx(), p);
 
     return ::snk::snakehead_osbase::on_windows ? ::snk::ntpath::splitdrive(p)
             : ::snk::posixpath::splitdrive(p);
@@ -100,43 +94,37 @@ void snk_h_top()
     ::snk::posixpath::snk_h_init();  SNK_CHECK(14);
     ::snk::snakehead_osbase::snk_h_init();  SNK_CHECK(31);
 
-    ::snk::os::path::curdir = snakehead::stored_global<snakehead::str>(".");
-    ::snk::os::path::pardir = snakehead::stored_global<snakehead::str>("..");
-    ::snk::os::path::extsep = snakehead::stored_global<snakehead::str>(".");
-    ::snk::os::path::sep = snakehead::stored_global<snakehead::str>(
-            ::snk::snakehead_osbase::on_windows ? snakehead::str("\\") : snakehead::str("/"));
-    ::snk::os::path::pathsep = snakehead::stored_global<snakehead::str>(
-            ::snk::snakehead_osbase::on_windows ? snakehead::str(";") : snakehead::str(":"));
-    ::snk::os::path::defpath = snakehead::stored_global<snakehead::str>(
-            ::snk::snakehead_osbase::on_windows ? snakehead::str(".;C:\\bin")
-            : snakehead::str("/bin:/usr/bin"));
-    ::snk::os::path::altsep =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            ::snk::snakehead_osbase::on_windows
-            ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "/"}
-            : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-    ::snk::os::path::devnull = snakehead::stored_global<snakehead::str>(
-            ::snk::snakehead_osbase::on_windows ? snakehead::str("nul")
-            : snakehead::str("/dev/null"));
+    path::curdir = py::stored_global<str>(".");
+    path::pardir = py::stored_global<str>("..");
+    path::extsep = py::stored_global<str>(".");
+    path::sep = py::stored_global<str>(::snk::snakehead_osbase::on_windows ? str("\\") : str("/"));
+    path::pathsep = py::stored_global<str>(::snk::snakehead_osbase::on_windows ? str(";")
+            : str(":"));
+    path::defpath = py::stored_global<str>(::snk::snakehead_osbase::on_windows ? str(".;C:\\bin")
+            : str("/bin:/usr/bin"));
+    path::altsep = py::stored_global<Optional<str>>(::snk::snakehead_osbase::on_windows
+            ? Optional<str>{py::some, "/"} : Optional<str>{py::nothing});
+    path::devnull = py::stored_global<str>(::snk::snakehead_osbase::on_windows ? str("nul")
+            : str("/dev/null"));
 }
 
 // The module's initialisation (../../stdlib/os/path.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

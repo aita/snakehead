@@ -28,28 +28,30 @@ import snakehead;
 
 namespace snk::binascii {
 
+using py::BaseException, py::Exception, py::bytearray;
+
 // L34: def _values(alphabet: bytes) -> list[int]:
 // the value of each byte in the alphabet, 64 where it has none
-snakehead::list<snakehead::Int> _values(snakehead::bytes alphabet)
+list<Int> _values(bytes alphabet)
 {
-    snakehead::list<snakehead::Int> table = snakehead::list<snakehead::Int>{64} * 256;
+    list<Int> table = list<Int>{64} * 256;
     // L37: for i in range(len(alphabet)):
     //          table[alphabet[i]] = i
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::len(alphabet);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(alphabet);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::Int i_big_1;
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+        Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
             table.set_unchecked(alphabet.unchecked(i_big_1.value()).value(), i_big_1);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            table.set_unchecked(alphabet.unchecked(i).value(), snakehead::small(i));
+            table.set_unchecked(alphabet.unchecked(i).value(), py::small(i));
         }
     }
     return table;
@@ -61,61 +63,57 @@ namespace snk::binascii {
 
 // L45: def b2a_hex(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
 // Hexadecimal representation of binary data.
-snakehead::bytes b2a_hex(snakehead::bytes data, snakehead::str sep, snakehead::Int bytes_per_sep)
+bytes b2a_hex(bytes data, str sep, Int bytes_per_sep)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS_IN(snakehead::ctx(), data, sep, bytes_per_sep, (snakehead::bytearray) out_,
-            (snakehead::Int) group);
+    SNK_LIB_FRAME(bytes);
+    SNK_ROOTS_IN(py::ctx(), data, sep, bytes_per_sep, (bytearray) out_, (Int) group);
 
-    snakehead::bytearray out_ = snakehead::bytearray();  SNK_KEEP(out_);
-    std::int64_t n = snakehead::len(data).value();
-    snakehead::Int group = 0;  SNK_KEEP(group);
+    bytearray out_ = bytearray();  SNK_KEEP(out_);
+    std::int64_t n = py::len(data).value();
+    Int group = 0;  SNK_KEEP(group);
     std::int64_t mark = 0;
-    if (snakehead::len(sep) != 0) {
-        if (snakehead::len(sep) != 1) {
+    if (py::len(sep) != 0) {
+        if (py::len(sep) != 1) {
             // L53: raise ValueError("sep must be length 1.")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("sep must be length 1."))), 53);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("sep must be length 1."))), 53);
         }
         // L54: mark = ord(sep)
-        snakehead::Int tmp_1 = snakehead::ord(sep);  SNK_CHECK(54);
+        Int tmp_1 = py::ord(sep);  SNK_CHECK(54);
         mark = tmp_1.value();
         if (mark > 127) {
             // L56: raise ValueError("sep must be ASCII.")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("sep must be ASCII."))), 56);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("sep must be ASCII."))), 56);
         }
-        group = snakehead::abs_int(bytes_per_sep);  SNK_KEEP(group);
+        group = py::abs_int(bytes_per_sep);  SNK_KEEP(group);
     }
             SNK_DROP(sep);
     for (std::int64_t i = 0; i < n; i++) {
-        if (group != 0 && i != 0 && (bytes_per_sep > 0 ? snakehead::small(n - i) % group == 0
-                : snakehead::small(i) % group == 0)) {
-            out_.append(snakehead::small(mark));  SNK_CHECK(61);
+        if (group != 0 && i != 0 && (bytes_per_sep > 0 ? py::small(n - i) % group == 0
+                : py::small(i) % group == 0)) {
+            out_.append(py::small(mark));  SNK_CHECK(61);
         }
-        snakehead::Int b = data.unchecked(i);
+        Int b = data.unchecked(i);
         // L63: out.append(_HEX[b >> 4])
-        snakehead::Int item_1{};
-        SNK_REQUIRE(::snk::binascii::HEX_.item(snakehead::rshift64(b.value(), 4), item_1), 63);
+        Int item_1{};
+        SNK_REQUIRE(binascii::HEX_.item(py::rshift64(b.value(), 4), item_1), 63);
         out_.append(item_1);  SNK_CHECK(63);
         // L64: out.append(_HEX[b & 15])
-        snakehead::Int item_2{};
-        SNK_REQUIRE(::snk::binascii::HEX_.item(b.value() & 15, item_2), 64);
+        Int item_2{};
+        SNK_REQUIRE(binascii::HEX_.item(b.value() & 15, item_2), 64);
         out_.append(item_2);  SNK_CHECK(64);
     }
             SNK_DROP(bytes_per_sep, data);
-    return snakehead::bytes::of_view(out_);
+    return bytes::of_view(out_);
 }
 
 // L68: def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
 // Hexadecimal representation of binary data.
-SNK_SMALL snakehead::bytes hexlify(snakehead::bytes data, snakehead::str sep,
-        snakehead::Int bytes_per_sep)
+SNK_SMALL bytes hexlify(bytes data, str sep, Int bytes_per_sep)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
     // L70: return b2a_hex(data, sep, bytes_per_sep)
-    snakehead::bytes b2a_hex_1 = ::snk::binascii::b2a_hex(data, sep, bytes_per_sep);  SNK_CHECK(70);
+    bytes b2a_hex_1 = binascii::b2a_hex(data, sep, bytes_per_sep);  SNK_CHECK(70);
     return b2a_hex_1;
 }
 
@@ -124,22 +122,21 @@ SNK_SMALL snakehead::bytes hexlify(snakehead::bytes data, snakehead::str sep,
 namespace snk::binascii {
 
 // L73: def _digit(c: int) -> int:
-snakehead::Int _digit(snakehead::Int c)
+Int _digit(Int c)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     if (48 <= c && c <= 57) {
-        return snakehead::small(c.value() - 48);
+        return py::small(c.value() - 48);
     }
     if (97 <= c && c <= 102) {
-        return snakehead::small(c.value() - 87);
+        return py::small(c.value() - 87);
     }
     if (65 <= c && c <= 70) {
-        return snakehead::small(c.value() - 55);
+        return py::small(c.value() - 55);
     }
     // L80: raise Error("Non-hexadecimal digit found")
-    SNK_RAISE(snakehead::exception_with<Error>(
-            snakehead::box(snakehead::str("Non-hexadecimal digit found"))), 80);
+    SNK_RAISE(py::exception_with<Error>(py::box(str("Non-hexadecimal digit found"))), 80);
 }
 
 }  // namespace snk::binascii
@@ -148,159 +145,148 @@ namespace snk::binascii {
 
 // L83: def a2b_hex(hexstr: bytes, /) -> bytes:
 // Binary data of hexadecimal representation.
-snakehead::bytes a2b_hex(snakehead::bytes hexstr)
+bytes a2b_hex(bytes hexstr)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS_IN(snakehead::ctx(), hexstr, (snakehead::bytearray) out_, (snakehead::Int) i_from_1,
-            (snakehead::Int) i_to_1, (snakehead::RangeLoop<true>) i_range_1,
-            (snakehead::Int) i_big_1);
+    SNK_LIB_FRAME(bytes);
+    SNK_ROOTS_IN(py::ctx(), hexstr, (bytearray) out_, (Int) i_from_1, (Int) i_to_1,
+            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
-    if (snakehead::mod64(snakehead::len(hexstr).value(), 2) != 0) {
+    if (py::mod64(py::len(hexstr).value(), 2) != 0) {
         // L86: raise Error("Odd-length string")
-        SNK_RAISE(snakehead::exception_with<Error>(
-                snakehead::box(snakehead::str("Odd-length string"))), 86);
+        SNK_RAISE(py::exception_with<Error>(py::box(str("Odd-length string"))), 86);
     }
-    snakehead::bytearray out_ = snakehead::bytearray();  SNK_KEEP(out_);
+    bytearray out_ = bytearray();  SNK_KEEP(out_);
     // L88: for i in range(0, len(hexstr), 2):
     //          out.append(_digit(hexstr[i]) << 4 | _digit(hexstr[i + 1]))
-    snakehead::Int i_from_1 = snakehead::Int(0);  SNK_KEEP(i_from_1);
-    snakehead::Int i_to_1 = snakehead::len(hexstr);  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+    Int i_to_1 = py::len(hexstr);  SNK_KEEP(i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 2, i_a_1, i_b_1, nullptr, &i_cut_1);
+    py::range_bounds(i_from_1, i_to_1, 2, i_a_1, i_b_1, nullptr, &i_cut_1);
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 2);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 2);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1);
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             // L89: out.append(_digit(hexstr[i]) << 4 | _digit(hexstr[i + 1]))
-            snakehead::Int _digit_1 = ::snk::binascii::_digit(hexstr.unchecked(i_big_1.value()));
-                    SNK_CHECK(89);
-            snakehead::Int tmp_1 = snakehead::lshift(_digit_1, snakehead::Int(4));
-            snakehead::Int item_1{};
+            Int _digit_1 = binascii::_digit(hexstr.unchecked(i_big_1.value()));  SNK_CHECK(89);
+            Int tmp_1 = py::lshift(_digit_1, Int(4));
+            Int item_1{};
             SNK_REQUIRE(hexstr.item(i_big_1.value() + 1, item_1), 89);
-            snakehead::Int _digit_2 = ::snk::binascii::_digit(item_1);  SNK_CHECK(89);
-            out_.append(snakehead::own::or_<1>(tmp_1, _digit_2));  SNK_CHECK(89);
+            Int _digit_2 = binascii::_digit(item_1);  SNK_CHECK(89);
+            out_.append(py::own::or_<1>(tmp_1, _digit_2));  SNK_CHECK(89);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i += 2) {
             // L89: out.append(_digit(hexstr[i]) << 4 | _digit(hexstr[i + 1]))
-            snakehead::Int _digit_3 = ::snk::binascii::_digit(hexstr.unchecked(i));  SNK_CHECK(89);
-            snakehead::Int tmp_2 = snakehead::lshift(_digit_3, snakehead::Int(4));
-            snakehead::Int item_2{};
+            Int _digit_3 = binascii::_digit(hexstr.unchecked(i));  SNK_CHECK(89);
+            Int tmp_2 = py::lshift(_digit_3, Int(4));
+            Int item_2{};
             SNK_REQUIRE(hexstr.item(i + 1, item_2), 89);
-            snakehead::Int _digit_4 = ::snk::binascii::_digit(item_2);  SNK_CHECK(89);
-            out_.append(snakehead::own::or_<1>(tmp_2, _digit_4));  SNK_CHECK(89);
+            Int _digit_4 = binascii::_digit(item_2);  SNK_CHECK(89);
+            out_.append(py::own::or_<1>(tmp_2, _digit_4));  SNK_CHECK(89);
         }
     }
             SNK_DROP(hexstr);
-    return snakehead::bytes::of_view(out_);
+    return bytes::of_view(out_);
 }
 
 // L93: def unhexlify(hexstr: bytes, /) -> bytes:
 // Binary data of hexadecimal representation.
-SNK_SMALL snakehead::bytes unhexlify(snakehead::bytes hexstr)
+SNK_SMALL bytes unhexlify(bytes hexstr)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
     // L95: return a2b_hex(hexstr)
-    snakehead::bytes a2b_hex_1 = ::snk::binascii::a2b_hex(hexstr);  SNK_CHECK(95);
+    bytes a2b_hex_1 = binascii::a2b_hex(hexstr);  SNK_CHECK(95);
     return a2b_hex_1;
 }
 
 // L98: def b2a_base64(data: bytes, /, *, newline: bool = True) -> bytes:
 // Base64-code line of data.
-snakehead::bytes b2a_base64(snakehead::bytes data, bool newline)
+bytes b2a_base64(bytes data, bool newline)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS_IN(snakehead::ctx(), data, (snakehead::bytearray) out_, (snakehead::Int) v);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), data, (bytearray) out_, (Int) v);
 
-    snakehead::bytearray out_ = snakehead::bytearray();  SNK_KEEP(out_);
-    std::int64_t n = snakehead::len(data).value();
-    std::int64_t whole = n - snakehead::mod64(n, 3);
-    snakehead::Int v;  SNK_KEEP(v);
-    for (std::int64_t i = 0; i < whole; i = snakehead::range_step(i, 3, whole)) {
+    bytearray out_ = bytearray();  SNK_KEEP(out_);
+    std::int64_t n = py::len(data).value();
+    std::int64_t whole = n - py::mod64(n, 3);
+    Int v;  SNK_KEEP(v);
+    for (std::int64_t i = 0; i < whole; i = py::range_step(i, 3, whole)) {
         // L104: v = data[i] << 16 | data[i + 1] << 8 | data[i + 2]
-        std::int64_t tmp_1 = snakehead::lshift64(data.unchecked(i).value(), 16);
-        snakehead::Int item_1{};
+        std::int64_t tmp_1 = py::lshift64(data.unchecked(i).value(), 16);
+        Int item_1{};
         SNK_REQUIRE(data.item(i + 1, item_1), 104);
-        std::int64_t tmp_2 = tmp_1 | snakehead::lshift64(item_1.value(), 8);
-        snakehead::Int item_2{};
+        std::int64_t tmp_2 = tmp_1 | py::lshift64(item_1.value(), 8);
+        Int item_2{};
         SNK_REQUIRE(data.item(i + 2, item_2), 104);
-        v = snakehead::small(tmp_2 | item_2.value());  SNK_KEEP(v);
+        v = py::small(tmp_2 | item_2.value());  SNK_KEEP(v);
         // L105: out.append(_BASE64[v >> 18])
-        snakehead::Int item_3{};
-        SNK_REQUIRE(::snk::binascii::BASE64_.item(snakehead::rshift64(v.value(), 18), item_3), 105);
+        Int item_3{};
+        SNK_REQUIRE(binascii::BASE64_.item(py::rshift64(v.value(), 18), item_3), 105);
         out_.append(item_3);  SNK_CHECK(105);
         // L106: out.append(_BASE64[(v >> 12) & 63])
-        snakehead::Int item_4{};
-        SNK_REQUIRE(::snk::binascii::BASE64_.item(snakehead::rshift64(v.value(), 12) & 63, item_4),
-                106);
+        Int item_4{};
+        SNK_REQUIRE(binascii::BASE64_.item(py::rshift64(v.value(), 12) & 63, item_4), 106);
         out_.append(item_4);  SNK_CHECK(106);
         // L107: out.append(_BASE64[(v >> 6) & 63])
-        snakehead::Int item_5{};
-        SNK_REQUIRE(::snk::binascii::BASE64_.item(snakehead::rshift64(v.value(), 6) & 63, item_5),
-                107);
+        Int item_5{};
+        SNK_REQUIRE(binascii::BASE64_.item(py::rshift64(v.value(), 6) & 63, item_5), 107);
         out_.append(item_5);  SNK_CHECK(107);
         // L108: out.append(_BASE64[v & 63])
-        snakehead::Int item_6{};
-        SNK_REQUIRE(::snk::binascii::BASE64_.item(v.value() & 63, item_6), 108);
+        Int item_6{};
+        SNK_REQUIRE(binascii::BASE64_.item(v.value() & 63, item_6), 108);
         out_.append(item_6);  SNK_CHECK(108);
     }
-    if (snakehead::mod64(n, 3) == 1) {
+    if (py::mod64(n, 3) == 1) {
         v = data.unchecked(whole);  SNK_KEEP(v);
         // L111: out.append(_BASE64[v >> 2])
-        snakehead::Int item_7{};
-        SNK_REQUIRE(::snk::binascii::BASE64_.item(snakehead::rshift64(v.value(), 2), item_7), 111);
+        Int item_7{};
+        SNK_REQUIRE(binascii::BASE64_.item(py::rshift64(v.value(), 2), item_7), 111);
         out_.append(item_7);  SNK_CHECK(111);
         // L112: out.append(_BASE64[(v & 3) << 4])
-        snakehead::Int item_8{};
-        SNK_REQUIRE(::snk::binascii::BASE64_.item(snakehead::lshift64(v.value() & 3, 4), item_8),
-                112);
+        Int item_8{};
+        SNK_REQUIRE(binascii::BASE64_.item(py::lshift64(v.value() & 3, 4), item_8), 112);
         out_.append(item_8);  SNK_CHECK(112);
-        out_.extend(snakehead::bytes_literal<"==">());
-    } else if (snakehead::mod64(n, 3) == 2) {
+        out_.extend(py::bytes_literal<"==">());
+    } else if (py::mod64(n, 3) == 2) {
         v =
-                snakehead::small(snakehead::lshift64(data.unchecked(whole).value(),
+                py::small(py::lshift64(data.unchecked(whole).value(),
                 8) | data.unchecked(whole + 1).value());  SNK_KEEP(v);
         // L116: out.append(_BASE64[v >> 10])
-        snakehead::Int item_9{};
-        SNK_REQUIRE(::snk::binascii::BASE64_.item(snakehead::rshift64(v.value(), 10), item_9), 116);
+        Int item_9{};
+        SNK_REQUIRE(binascii::BASE64_.item(py::rshift64(v.value(), 10), item_9), 116);
         out_.append(item_9);  SNK_CHECK(116);
         // L117: out.append(_BASE64[(v >> 4) & 63])
-        snakehead::Int item_10{};
-        SNK_REQUIRE(::snk::binascii::BASE64_.item(snakehead::rshift64(v.value(), 4) & 63, item_10),
-                117);
+        Int item_10{};
+        SNK_REQUIRE(binascii::BASE64_.item(py::rshift64(v.value(), 4) & 63, item_10), 117);
         out_.append(item_10);  SNK_CHECK(117);
         // L118: out.append(_BASE64[(v & 15) << 2])
-        snakehead::Int item_11{};
-        SNK_REQUIRE(::snk::binascii::BASE64_.item(snakehead::lshift64(v.value() & 15, 2), item_11),
-                118);
+        Int item_11{};
+        SNK_REQUIRE(binascii::BASE64_.item(py::lshift64(v.value() & 15, 2), item_11), 118);
         out_.append(item_11);  SNK_CHECK(118);
-        out_.extend(snakehead::bytes_literal<"=">());
+        out_.extend(py::bytes_literal<"=">());
     }
             SNK_DROP(data);
     if (newline) {
-        out_.extend(snakehead::bytes_literal<"\012">());
+        out_.extend(py::bytes_literal<"\012">());
     }
-    return snakehead::bytes::of_view(out_);
+    return bytes::of_view(out_);
 }
 
 // L125: def a2b_base64(data: bytes, /, *, strict_mode: bool = False) -> bytes:
 // Decode a line of base64 data.
-snakehead::bytes a2b_base64(snakehead::bytes data, bool strict_mode)
+bytes a2b_base64(bytes data, bool strict_mode)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS_IN(snakehead::ctx(), data, (snakehead::bytearray) out_, (snakehead::Int) left,
-            (snakehead::Int) i_from_1, (snakehead::Int) i_to_1,
-            (snakehead::RangeLoop<true>) i_range_1, (snakehead::Int) i_big_1, (snakehead::Int) c,
-            (snakehead::Int) v);
+    SNK_LIB_FRAME(bytes);
+    SNK_ROOTS_IN(py::ctx(), data, (bytearray) out_, (Int) left, (Int) i_from_1, (Int) i_to_1,
+            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) c, (Int) v);
 
-    snakehead::bytearray out_ = snakehead::bytearray();  SNK_KEEP(out_);
+    bytearray out_ = bytearray();  SNK_KEEP(out_);
     std::int64_t quad = 0;
-    snakehead::Int left = 0;  SNK_KEEP(left);
+    Int left = 0;  SNK_KEEP(left);
     std::int64_t pads = 0;
     // L131: for i in range(len(data)):
     //           c = data[i]
@@ -337,19 +323,19 @@ snakehead::bytes a2b_base64(snakehead::bytes data, bool strict_mode)
     //               quad = 0
     //               out.append((left << 6 | v) & 255)
     //               left = 0
-    snakehead::Int i_from_1 = snakehead::Int(0);  SNK_KEEP(i_from_1);
-    snakehead::Int i_to_1 = snakehead::len(data);  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+    Int i_to_1 = py::len(data);  SNK_KEEP(i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1);
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            snakehead::Int c = data.unchecked(i_big_1.value());  SNK_KEEP(c);
+            Int c = data.unchecked(i_big_1.value());  SNK_KEEP(c);
             if (c == 61) {
                 pads += 1;
                 if (quad >= 2 && quad + pads <= 4 || !strict_mode) {
@@ -360,31 +346,31 @@ snakehead::bytes a2b_base64(snakehead::bytes data, bool strict_mode)
                 }
                 // L139: raise Error("Leading padding not allowed" if i == 0 else "Excess padding
                 //         not allowed")
-                SNK_RAISE(snakehead::exception_with<Error>(
-                        snakehead::box(i_big_1 == 0 ? snakehead::str("Leading padding not allowed")
-                        : snakehead::str("Excess padding not allowed"))), 139);
+                SNK_RAISE(py::exception_with<Error>(
+                        py::box(i_big_1 == 0 ? str("Leading padding not allowed")
+                        : str("Excess padding not allowed"))), 139);
             }
             // L140: v = _BASE64_VALUES[c]
-            snakehead::Int item_1{};
-            SNK_REQUIRE(::snk::binascii::BASE64_VALUES_.item(c, item_1), 140);
-            snakehead::Int v = item_1;  SNK_KEEP(v);
+            Int item_1{};
+            SNK_REQUIRE(binascii::BASE64_VALUES_.item(c, item_1), 140);
+            Int v = item_1;  SNK_KEEP(v);
             if (v >= 64) {
                 if (strict_mode) {
                     // L143: raise Error("Only base64 data is allowed")
-                    SNK_RAISE(snakehead::exception_with<Error>(
-                            snakehead::box(snakehead::str("Only base64 data is allowed"))), 143);
+                    SNK_RAISE(py::exception_with<Error>(
+                            py::box(str("Only base64 data is allowed"))), 143);
                 }
                 continue;
             }
             if (strict_mode && pads != 0) {
                 if (quad + pads == 4) {
                     // L147: raise Error("Excess data after padding")
-                    SNK_RAISE(snakehead::exception_with<Error>(
-                            snakehead::box(snakehead::str("Excess data after padding"))), 147);
+                    SNK_RAISE(py::exception_with<Error>(py::box(str("Excess data after padding"))),
+                            147);
                 }
                 // L148: raise Error("Discontinuous padding not allowed")
-                SNK_RAISE(snakehead::exception_with<Error>(
-                        snakehead::box(snakehead::str("Discontinuous padding not allowed"))), 148);
+                SNK_RAISE(py::exception_with<Error>(
+                        py::box(str("Discontinuous padding not allowed"))), 148);
             }
             pads = 0;
             if (quad == 0) {
@@ -392,31 +378,29 @@ snakehead::bytes a2b_base64(snakehead::bytes data, bool strict_mode)
                 left = v;  SNK_KEEP(left);
             } else if (quad == 1) {
                 quad = 2;
-                out_.append(snakehead::small(
-                        static_cast<std::int64_t>(
-                        (left.low_bits() << 2 | snakehead::own::low_bits(
-                        snakehead::rshift(v, snakehead::Int(4)))) & 255ULL)));  SNK_CHECK(155);
-                left = snakehead::small(static_cast<std::int64_t>(v.low_bits() & 15ULL));
-                        SNK_KEEP(left);
+                out_.append(
+                        py::small(static_cast<std::int64_t>(
+                        (left.low_bits() << 2 | py::own::low_bits(
+                        py::rshift(v, Int(4)))) & 255ULL)));  SNK_CHECK(155);
+                left = py::small(static_cast<std::int64_t>(v.low_bits() & 15ULL));  SNK_KEEP(left);
             } else if (quad == 2) {
                 quad = 3;
-                out_.append(snakehead::small(
-                        static_cast<std::int64_t>(
-                        (left.low_bits() << 4 | snakehead::own::low_bits(
-                        snakehead::rshift(v, snakehead::Int(2)))) & 255ULL)));  SNK_CHECK(159);
-                left = snakehead::small(static_cast<std::int64_t>(v.low_bits() & 3ULL));
-                        SNK_KEEP(left);
+                out_.append(
+                        py::small(static_cast<std::int64_t>(
+                        (left.low_bits() << 4 | py::own::low_bits(
+                        py::rshift(v, Int(2)))) & 255ULL)));  SNK_CHECK(159);
+                left = py::small(static_cast<std::int64_t>(v.low_bits() & 3ULL));  SNK_KEEP(left);
             } else {
                 quad = 0;
-                out_.append(snakehead::small(
-                        static_cast<std::int64_t>((left.low_bits() << 6 | v.low_bits()) & 255ULL)));
-                        SNK_CHECK(163);
+                out_.append(
+                        py::small(static_cast<std::int64_t>(
+                        (left.low_bits() << 6 | v.low_bits()) & 255ULL)));  SNK_CHECK(163);
                 left = 0;  SNK_KEEP(left);
             }
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            snakehead::Int c = data.unchecked(i);  SNK_KEEP(c);
+            Int c = data.unchecked(i);  SNK_KEEP(c);
             if (c == 61) {
                 pads += 1;
                 if (quad >= 2 && quad + pads <= 4 || !strict_mode) {
@@ -427,31 +411,31 @@ snakehead::bytes a2b_base64(snakehead::bytes data, bool strict_mode)
                 }
                 // L139: raise Error("Leading padding not allowed" if i == 0 else "Excess padding
                 //         not allowed")
-                SNK_RAISE(snakehead::exception_with<Error>(
-                        snakehead::box(i == 0 ? snakehead::str("Leading padding not allowed")
-                        : snakehead::str("Excess padding not allowed"))), 139);
+                SNK_RAISE(py::exception_with<Error>(
+                        py::box(i == 0 ? str("Leading padding not allowed")
+                        : str("Excess padding not allowed"))), 139);
             }
             // L140: v = _BASE64_VALUES[c]
-            snakehead::Int item_2{};
-            SNK_REQUIRE(::snk::binascii::BASE64_VALUES_.item(c, item_2), 140);
-            snakehead::Int v = item_2;  SNK_KEEP(v);
+            Int item_2{};
+            SNK_REQUIRE(binascii::BASE64_VALUES_.item(c, item_2), 140);
+            Int v = item_2;  SNK_KEEP(v);
             if (v >= 64) {
                 if (strict_mode) {
                     // L143: raise Error("Only base64 data is allowed")
-                    SNK_RAISE(snakehead::exception_with<Error>(
-                            snakehead::box(snakehead::str("Only base64 data is allowed"))), 143);
+                    SNK_RAISE(py::exception_with<Error>(
+                            py::box(str("Only base64 data is allowed"))), 143);
                 }
                 continue;
             }
             if (strict_mode && pads != 0) {
                 if (quad + pads == 4) {
                     // L147: raise Error("Excess data after padding")
-                    SNK_RAISE(snakehead::exception_with<Error>(
-                            snakehead::box(snakehead::str("Excess data after padding"))), 147);
+                    SNK_RAISE(py::exception_with<Error>(py::box(str("Excess data after padding"))),
+                            147);
                 }
                 // L148: raise Error("Discontinuous padding not allowed")
-                SNK_RAISE(snakehead::exception_with<Error>(
-                        snakehead::box(snakehead::str("Discontinuous padding not allowed"))), 148);
+                SNK_RAISE(py::exception_with<Error>(
+                        py::box(str("Discontinuous padding not allowed"))), 148);
             }
             pads = 0;
             if (quad == 0) {
@@ -459,25 +443,23 @@ snakehead::bytes a2b_base64(snakehead::bytes data, bool strict_mode)
                 left = v;  SNK_KEEP(left);
             } else if (quad == 1) {
                 quad = 2;
-                out_.append(snakehead::small(
-                        static_cast<std::int64_t>(
-                        (left.low_bits() << 2 | snakehead::own::low_bits(
-                        snakehead::rshift(v, snakehead::Int(4)))) & 255ULL)));  SNK_CHECK(155);
-                left = snakehead::small(static_cast<std::int64_t>(v.low_bits() & 15ULL));
-                        SNK_KEEP(left);
+                out_.append(
+                        py::small(static_cast<std::int64_t>(
+                        (left.low_bits() << 2 | py::own::low_bits(
+                        py::rshift(v, Int(4)))) & 255ULL)));  SNK_CHECK(155);
+                left = py::small(static_cast<std::int64_t>(v.low_bits() & 15ULL));  SNK_KEEP(left);
             } else if (quad == 2) {
                 quad = 3;
-                out_.append(snakehead::small(
-                        static_cast<std::int64_t>(
-                        (left.low_bits() << 4 | snakehead::own::low_bits(
-                        snakehead::rshift(v, snakehead::Int(2)))) & 255ULL)));  SNK_CHECK(159);
-                left = snakehead::small(static_cast<std::int64_t>(v.low_bits() & 3ULL));
-                        SNK_KEEP(left);
+                out_.append(
+                        py::small(static_cast<std::int64_t>(
+                        (left.low_bits() << 4 | py::own::low_bits(
+                        py::rshift(v, Int(2)))) & 255ULL)));  SNK_CHECK(159);
+                left = py::small(static_cast<std::int64_t>(v.low_bits() & 3ULL));  SNK_KEEP(left);
             } else {
                 quad = 0;
-                out_.append(snakehead::small(
-                        static_cast<std::int64_t>((left.low_bits() << 6 | v.low_bits()) & 255ULL)));
-                        SNK_CHECK(163);
+                out_.append(
+                        py::small(static_cast<std::int64_t>(
+                        (left.low_bits() << 6 | v.low_bits()) & 255ULL)));  SNK_CHECK(163);
                 left = 0;  SNK_KEEP(left);
             }
         }
@@ -485,19 +467,17 @@ snakehead::bytes a2b_base64(snakehead::bytes data, bool strict_mode)
     if (quad == 1) {
         // L166: raise Error("Invalid base64-encoded string: number of data characters "
         //                   f"({len(out) // 3 * 4 + 1}) cannot be 1 more than a multiple of 4")
-        SNK_RAISE(snakehead::exception_with<Error>(
-                snakehead::box(snakehead::format(
-                "Invalid base64-encoded string: number of data characters (",
-                snakehead::floordiv64(snakehead::len(out_).value(), 3) * 4 + 1,
+        SNK_RAISE(py::exception_with<Error>(
+                py::box(py::format("Invalid base64-encoded string: number of data characters (",
+                py::floordiv64(py::len(out_).value(), 3) * 4 + 1,
                 ") cannot be 1 more than a multiple of 4"))), 166);
     }
             SNK_DROP(data);
     if (quad != 0 && quad + pads < 4) {
         // L169: raise Error("Incorrect padding")
-        SNK_RAISE(snakehead::exception_with<Error>(
-                snakehead::box(snakehead::str("Incorrect padding"))), 169);
+        SNK_RAISE(py::exception_with<Error>(py::box(str("Incorrect padding"))), 169);
     }
-    return snakehead::bytes::of_view(out_);
+    return bytes::of_view(out_);
 }
 
 }  // namespace snk::binascii
@@ -505,16 +485,15 @@ snakehead::bytes a2b_base64(snakehead::bytes data, bool strict_mode)
 namespace snk::binascii {
 
 // L173: def _crc_table() -> list[int]:
-snakehead::list<snakehead::Int> _crc_table()
+list<Int> _crc_table()
 {
-    snakehead::list<snakehead::Int> table;
+    list<Int> table;
     for (std::int64_t n = 0; n < 256; n++) {
-        snakehead::Int c = snakehead::small(n);
+        Int c = py::small(n);
         for (std::int64_t k = 0; k < 8; k++) {
             c = static_cast<std::int64_t>(c.low_bits() & 1ULL) != 0
-                    ? snakehead::own::xor_<2>(snakehead::Int(std::int64_t{3988292384}),
-                    snakehead::rshift(c, snakehead::Int(1)))
-                    : snakehead::rshift(c, snakehead::Int(1));
+                    ? py::own::xor_<2>(Int(std::int64_t{3988292384}), py::rshift(c, Int(1)))
+                    : py::rshift(c, Int(1));
         }
         table.append(c);
     }
@@ -528,54 +507,49 @@ namespace snk::binascii {
 // ../../stdlib/binascii.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::binascii::HEX_ = snakehead::stored_global<snakehead::bytes>(
-            snakehead::bytes_literal<"0123456789abcdef">());
-    ::snk::binascii::HEX_UPPER_ = snakehead::stored_global<snakehead::bytes>(
-            snakehead::bytes_literal<"0123456789ABCDEF">());
-    ::snk::binascii::BASE64_ = snakehead::stored_global<snakehead::bytes>(
-            snakehead::bytes_literal<"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/">(
+    binascii::HEX_ = py::stored_global<bytes>(py::bytes_literal<"0123456789abcdef">());
+    binascii::HEX_UPPER_ = py::stored_global<bytes>(py::bytes_literal<"0123456789ABCDEF">());
+    binascii::BASE64_ = py::stored_global<bytes>(
+            py::bytes_literal<"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/">(
             ));
 
     // L42: _BASE64_VALUES = _values(_BASE64)
-    snakehead::list<snakehead::Int> _values_1 = ::snk::binascii::_values(::snk::binascii::BASE64_);
-    ::snk::binascii::BASE64_VALUES_ =
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(_values_1);
+    list<Int> _values_1 = binascii::_values(binascii::BASE64_);
+    binascii::BASE64_VALUES_ = py::stored_global<list<Int>>(_values_1);
 
     // L183: _CRC = _crc_table()
-    snakehead::list<snakehead::Int> _crc_table_1 = ::snk::binascii::_crc_table();
-    ::snk::binascii::CRC_ = snakehead::stored_global<snakehead::list<snakehead::Int>>(_crc_table_1);
+    list<Int> _crc_table_1 = binascii::_crc_table();
+    binascii::CRC_ = py::stored_global<list<Int>>(_crc_table_1);
 }
 
 // The module's initialisation (../../stdlib/binascii.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Error::trace_fields(snakehead::Tracer&) const {}
+void Error::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Error::gc_type{sizeof(Error), &snakehead::trace_object<Error>, nullptr,
-        false, 0, &Error::descriptor};
-const snakehead::Descriptor Error::descriptor{"binascii.Error", &snakehead::ValueError::descriptor,
-        &Error::gc_type, "binascii", snakehead::type_id("binascii", "Error"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Error>, 3,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception,
-        snakehead::ValueError>};
+const py::GcType Error::gc_type{sizeof(Error), &py::trace_object<Error>, nullptr, false, 0,
+        &Error::descriptor};
+const py::Descriptor Error::descriptor{"binascii.Error", &ValueError::descriptor, &Error::gc_type,
+        "binascii", py::type_id("binascii", "Error"), py::Kind::Class, 0,
+        py::object_offset_of<Error>, 3, py::ancestors<BaseException, Exception, ValueError>};
 
 }  // namespace snk::binascii

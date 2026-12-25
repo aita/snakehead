@@ -1,47 +1,47 @@
 snakehead-sourcemap 1
 file dynamic_eq_declined.cppm dynamic_eq_declined.py
-20 3 class A:
-36 9 class B(A):
-47 15 class C:
-66 25 class D(C):
-74 29 class E(A):
-g 101
-102 29 class E(A):
-g 117
-118 29 class E(A):
-g 132
-133 29 class E(A):
+25 3 class A:
+41 9 class B(A):
+52 15 class C:
+71 25 class D(C):
+79 29 class E(A):
+g 106
+107 29 class E(A):
+g 120
+121 29 class E(A):
 g 135
 136 29 class E(A):
+g 138
+139 29 class E(A):
 file dynamic_eq_declined.impl.cpp dynamic_eq_declined.py
-18 4 def __eq__(self, other):
-23 5 print("A.eq", end=" ")
-25 6 return NotImplemented
-f 19 29 4 __eq__
-32 10 def __eq__(self, other):
-37 11 print("B.eq", end=" ")
-39 12 return NotImplemented
-f 33 43 10 __eq__
-46 16 def __eq__(self, other):
-51 17 print("C.eq", end=" ")
-53 18 return NotImplemented
-f 47 57 16 __eq__
-60 20 def __ne__(self, other):
-64 21 print("C.ne", end=" ")
-66 22 return NotImplemented
-f 61 70 20 __ne__
+22 4 def __eq__(self, other):
+27 5 print("A.eq", end=" ")
+29 6 return NotImplemented
+f 23 32 4 __eq__
+35 10 def __eq__(self, other):
+40 11 print("B.eq", end=" ")
+42 12 return NotImplemented
+f 36 45 10 __eq__
+48 16 def __eq__(self, other):
+53 17 print("C.eq", end=" ")
+55 18 return NotImplemented
+f 49 58 16 __eq__
+61 20 def __ne__(self, other):
+65 21 print("C.ne", end=" ")
+67 22 return NotImplemented
+f 62 70 20 __ne__
 73 33 def f(a, b):
 78 34 print(a == b, end=" | ")
 81 35 print(b == a, end=" | ")
 84 36 print(a != b, end=" | ")
 87 37 print(b != a, end=" | ")
 89 38 print([a] == [b])
-f 74 91 33 f
-94 41 def main():
-102 42 xs = [A(), B(), C(), D(), E(), 1, "s", None]
-110 43 for a in xs:
-111 44 for b in xs:
-112 45 f(a, b)
-f 95 115 41 main
-118 48 main()
-f 119 123 1 <module>
+f 74 90 33 f
+93 41 def main():
+100 42 xs = [A(), B(), C(), D(), E(), 1, "s", None]
+107 43 for a in xs:
+108 44 for b in xs:
+109 45 f(a, b)
+f 94 112 41 main
+115 48 main()
+f 116 120 1 <module>

@@ -3,4 +3,4 @@ module functools_reduce_initial (functools_reduce_initial.py)
 imports functools
 def add(a: int, b: int) -> int: may allocate
 def main() -> None: may raise TypeError, ValueError, UnicodeEncodeError, RecursionError; may allocate
-cpp-interface d0997fc8ea24680a0ecc926e0340bd41
+cpp-interface 6e7e29b7aece5cc48d62018acb81cfa8

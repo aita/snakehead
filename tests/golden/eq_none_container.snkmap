@@ -1,26 +1,26 @@
 snakehead-sourcemap 1
 file eq_none_container.cppm eq_none_container.py
-24 9 class K:
-40 19 class H:
+29 9 class K:
+45 19 class H:
 file eq_none_container.impl.cpp eq_none_container.py
-22 10 def __init__(self, v: int) -> None:
-24 11 self.v = v
-28 13 def __eq__(self, other: Any) -> bool:
-32 14 print("  K.__eq__ of", self.v, "with None:", other is None)
-34 15 return other is None or (isinstance(other, K) and self.v == other.v)
-f 29 45 13 __eq__
-g 54
-60 23 def main() -> None:
-76 24 k = K(1)
-77 25 xs: list[Optional[K]] = [k, None]
-79 26 print(None in xs, xs.count(None), xs.index(None))
-84 27 ys: list[Optional[K]] = [None]
-85 28 ks: list[Optional[K]] = [k]
-87 29 print(k in ys, ys == ks, ks == ys)
-92 30 print(H(k) == H(None), H(None) == H(k), H(None) == H(None))
+26 10 def __init__(self, v: int) -> None:
+28 11 self.v = v
+32 13 def __eq__(self, other: Any) -> bool:
+36 14 print("  K.__eq__ of", self.v, "with None:", other is None)
+38 15 return other is None or (isinstance(other, K) and self.v == other.v)
+f 33 49 13 __eq__
+g 58
+64 23 def main() -> None:
+78 24 k = K(1)
+79 25 xs: list[Optional[K]] = [k, None]
+81 26 print(None in xs, xs.count(None), xs.index(None))
+85 27 ys: list[Optional[K]] = [None]
+86 28 ks: list[Optional[K]] = [k]
+88 29 print(k in ys, ys == ks, ks == ys)
+93 30 print(H(k) == H(None), H(None) == H(k), H(None) == H(None))
 100 31 zs: list[Optional[K]] = [K(2), None]
 101 32 zs.remove(None)
 103 33 print(len(zs), zs[0] is None)
-f 61 107 23 main
+f 65 107 23 main
 110 36 main()
 f 111 115 1 <module>

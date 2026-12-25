@@ -15,24 +15,29 @@ export module set_constant_long;
 
 import snakehead;
 
+namespace snk::set_constant_long {
+
+namespace py = snakehead;
+using py::Int, py::set;
+
+}  // namespace snk::set_constant_long
+
 export namespace snk::set_constant_long {
 
-inline constexpr const char* snk_file_ = "set_constant_long.py";
-
-inline snakehead::set<snakehead::Int> s29 = snakehead::set<snakehead::Int>::of_object(nullptr);
-inline snakehead::set<snakehead::Int> s30 = snakehead::set<snakehead::Int>::of_object(nullptr);
-inline snakehead::set<snakehead::Int> s31 = snakehead::set<snakehead::Int>::of_object(nullptr);
-inline snakehead::set<snakehead::Int> s32 = snakehead::set<snakehead::Int>::of_object(nullptr);
-inline snakehead::set<snakehead::Int> s100 = snakehead::set<snakehead::Int>::of_object(nullptr);
+inline set<Int> s29 = set<Int>::of_object(nullptr);
+inline set<Int> s30 = set<Int>::of_object(nullptr);
+inline set<Int> s31 = set<Int>::of_object(nullptr);
+inline set<Int> s32 = set<Int>::of_object(nullptr);
+inline set<Int> s100 = set<Int>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, s29);
-    snakehead::trace(snk_h_tracer, s30);
-    snakehead::trace(snk_h_tracer, s31);
-    snakehead::trace(snk_h_tracer, s32);
-    snakehead::trace(snk_h_tracer, s100);
+    py::trace(tracer, s29);
+    py::trace(tracer, s30);
+    py::trace(tracer, s31);
+    py::trace(tracer, s32);
+    py::trace(tracer, s100);
 }
 
 // set_constant_long.py's top, which the initialisation runs.

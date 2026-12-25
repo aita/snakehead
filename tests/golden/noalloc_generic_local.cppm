@@ -21,6 +21,13 @@ export module noalloc_generic_local;
 
 import snakehead;
 
+namespace snk::noalloc_generic_local {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Object, py::dict, py::frozenset, py::list, py::str;
+
+}  // namespace snk::noalloc_generic_local
+
 export namespace snk::noalloc_generic_local {
 
 inline constexpr const char* snk_file_ = "noalloc_generic_local.py";
@@ -33,7 +40,7 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -45,7 +52,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -58,34 +65,34 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::noalloc_generic_local {
 
 // L50: class Point:
-struct Point : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct Point : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
     // L51: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(snakehead::Int x);
+    SNK_SMALL void init_(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: def both[T](a: T, b: T) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
-struct both final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct both final : Generator<T, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
-    using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
-    using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
-    T a = snakehead::unset<T>();
-    T b = snakehead::unset<T>();
+    using py::Generator<T, py::NoneType, py::NoneType>::state;
+    using py::Generator<T, py::NoneType, py::NoneType>::sent;
+    using py::Generator<T, py::NoneType, py::NoneType>::returned;
+    T a = py::unset<T>();
+    T b = py::unset<T>();
     bool c;
-    T r = snakehead::unset<T>();
-    snakehead::list<bool> c_seq_1;
-    snakehead::iterator_of<snakehead::list<bool>> c_it_1;
+    T r = py::unset<T>();
+    list<bool> c_seq_1;
+    py::iterator_of<list<bool>> c_it_1;
 
     both(T a, T b);
 
@@ -99,7 +106,7 @@ struct both final : snakehead::Generator<T, snakehead::NoneType, snakehead::None
     // The next value into `out`, or false when the generator is finished.
     bool next(T& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> both<T>::both(T a, T b) : a(a), b(b) {}
@@ -109,13 +116,13 @@ template <class T> bool both<T>::snk_h_step(T& out)
 {
     SNK_PART_OF("both", 17);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        c_seq_1 = snakehead::list<bool>{true, false};
+        c_seq_1 = list<bool>{true, false};
         c_it_1 = c_seq_1.begin();  SNK_GC();
         while (c_it_1 != c_seq_1.end()) {  SNK_GC();
             c = *c_it_1;
@@ -140,49 +147,48 @@ template <class T> bool both<T>::snk_h_step(T& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 template <class T> SNK_ALWAYS_INLINE bool both<T>::snk_h_next(T& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
 template <class T> bool both<T>::next(T& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
-template <class T> void both<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void both<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
-    snakehead::trace(t, this->c);
-    snakehead::trace(t, this->r);
-    snakehead::trace(t, this->c_seq_1);
-    snakehead::trace(t, this->c_it_1);
+    Generator<T, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
+    py::trace(t, this->c);
+    py::trace(t, this->r);
+    py::trace(t, this->c_seq_1);
+    py::trace(t, this->c_it_1);
 }
 
-template <class T> const snakehead::GcType both<T>::gc_type{sizeof(both<T>),
-        &snakehead::trace_object<both<T>>, nullptr, true, 0, &both<T>::descriptor};
-template <class T> const snakehead::Descriptor both<T>::descriptor{"both", nullptr,
-        &both<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<both<T>>};
+template <class T> const py::GcType both<T>::gc_type{sizeof(both<T>), &py::trace_object<both<T>>,
+        nullptr, true, 0, &both<T>::descriptor};
+template <class T> const py::Descriptor both<T>::descriptor{"both", nullptr, &both<T>::gc_type,
+        nullptr, 0, py::Kind::Class, 0, py::object_offset_of<both<T>>};
 
 // L8: @noalloc
 // L9: def pick[T](a: T, b: T, c: bool) -> T:
 template <class T> T pick(T a, T b, bool c)
 {
-    T r = snakehead::unset<T>();
+    T r = py::unset<T>();
     if (c) {
         r = a;
     } else {
@@ -193,28 +199,23 @@ template <class T> T pick(T a, T b, bool c)
 
 // L26: @noalloc
 // L27: def longer(a: list[int], b: list[int]) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> longer(snakehead::list<snakehead::Int> a,
-        snakehead::list<snakehead::Int> b);
+SNK_SMALL list<Int> longer(list<Int> a, list<Int> b);
 
 // L35: @noalloc
 // L36: def swapped[K](a: dict[str, int], b: frozenset[int], k: K, c: bool) -> tuple[dict[str, int],
 //         frozenset[int], tuple[K, int]]:
-template <class K> std::tuple<snakehead::dict<snakehead::str, snakehead::Int>,
-        snakehead::frozenset<snakehead::Int>,
-        std::pair<K, snakehead::Int>> swapped(snakehead::dict<snakehead::str, snakehead::Int> a,
-        snakehead::frozenset<snakehead::Int> b, K k, bool c)
+template <class K> std::tuple<dict<str, Int>, frozenset<Int>, std::pair<K, Int>> swapped(
+        dict<str, Int> a, frozenset<Int> b, K k, bool c)
 {
-    snakehead::dict<snakehead::str, snakehead::Int> d =
-            snakehead::unset<snakehead::dict<snakehead::str, snakehead::Int>>();
-    snakehead::frozenset<snakehead::Int> f =
-            snakehead::unset<snakehead::frozenset<snakehead::Int>>();
-    std::pair<K, snakehead::Int> p = snakehead::unset<std::pair<K, snakehead::Int>>();
+    dict<str, Int> d = py::unset<dict<str, Int>>();
+    frozenset<Int> f = py::unset<frozenset<Int>>();
+    std::pair<K, Int> p = py::unset<std::pair<K, Int>>();
     if (c) {
         d = a;
         f = b;
-        p = std::pair<K, snakehead::Int>{k, 1};
+        p = std::pair<K, Int>{k, 1};
     } else {
-        p = std::pair<K, snakehead::Int>{k, 2};
+        p = std::pair<K, Int>{k, 2};
         d = a;
         f = b;
     }

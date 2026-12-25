@@ -9,3 +9,9 @@
 export module concurrent;
 
 import snakehead;
+
+namespace snk::concurrent {
+
+namespace py = snakehead;
+
+}  // namespace snk::concurrent

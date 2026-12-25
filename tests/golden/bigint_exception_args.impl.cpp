@@ -15,19 +15,23 @@ import snakehead;
 
 namespace snk::bigint_exception_args {
 
+using py::KeyError, py::ValueError, py::str;
+
+constexpr const char* snk_file_ = "bigint_exception_args.py";
+
 // L3: def f(n: int) -> int:
-snakehead::Int f(snakehead::Int n)
+Int f(Int n)
 {
-    SNK_DEF("f", 3, snakehead::Int);
+    SNK_DEF("f", 3, Int);
 
     if (n > 5) {
         // L5: raise ValueError(n, 2**100)
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(n),
-                snakehead::box(
+        SNK_RAISE(py::exception_with<ValueError>(py::box(n),
+                py::box(
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
-                &snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}};
-                return snakehead::bigint::constant_int(k); }()))), 5);
+                []() noexcept { static constexpr py::bigint::Constant<4> k{
+                &py::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}};
+                return py::bigint::constant_int(k); }()))), 5);
     }
     return n;
 }
@@ -36,112 +40,108 @@ snakehead::Int f(snakehead::Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::str) tmp_1, (snakehead::str) tmp_2, (snakehead::str) tmp_3,
-            (snakehead::Int) tmp_4, (snakehead::Int) tmp_5, (snakehead::str) tmp_6,
-            (snakehead::str) tmp_7, (snakehead::str) value_1);
+    SNK_ROOTS((str) tmp_1, (str) tmp_2, (str) tmp_3, (Int) tmp_4, (Int) tmp_5, (str) tmp_6,
+            (str) tmp_7, (str) value_1);
 
     SNK_TRY {
-        ::snk::bigint_exception_args::f(
+        bigint_exception_args::f(
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-                &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-                return snakehead::bigint::constant_int(k); }()));  SNK_CHECK(8);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
+                return py::bigint::constant_int(k); }()));  SNK_CHECK(8);
+    } SNK_EXCEPT(ValueError, e) {
         // L10: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(10);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(10);
         // L11: print(repr(e))
-        snakehead::str tmp_2 = snakehead::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(11);
+        str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
+        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(11);
     } SNK_END_TRY
-    ::snk::bigint_exception_args::xs =
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{
+    bigint_exception_args::xs = py::stored_global<list<Int>>(
+            list<Int>{
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}};
-            return snakehead::bigint::constant_int(k); }()),
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()),
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
-            &snakehead::bigint::Big::gc_type, 4, -4, {0u, 0u, 0u, 1u}};
-            return snakehead::bigint::constant_int(k); }())});
-    snakehead::print(::snk::bigint_exception_args::xs,
-            std::pair<snakehead::Int, snakehead::Int>{
+            []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
+            -4, {0u, 0u, 0u, 1u}}; return py::bigint::constant_int(k); }())});
+    py::print(bigint_exception_args::xs,
+            std::pair<Int, Int>{
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}};
-            return snakehead::bigint::constant_int(k); }()), 1},
-            snakehead::dict<snakehead::Int, snakehead::Int>{
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()), 1},
+            dict<Int, Int>{
             {
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}};
-            return snakehead::bigint::constant_int(k); }()), 1}});  SNK_CHECK_GC(13);
-    ::snk::bigint_exception_args::d =
-            snakehead::stored_global<snakehead::dict<snakehead::Int, snakehead::Int>>(
-            snakehead::dict<snakehead::Int, snakehead::Int>{
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()), 1}});
+            SNK_CHECK_GC(13);
+    bigint_exception_args::d = py::stored_global<dict<Int, Int>>(
+            dict<Int, Int>{
             {
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}};
-            return snakehead::bigint::constant_int(k); }()), 1}});
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()), 1}});
     SNK_TRY {
         // L16: d[2**81]
-        snakehead::Int item_1{};
-        SNK_REQUIRE(::snk::bigint_exception_args::d.item(
+        Int item_1{};
+        SNK_REQUIRE(bigint_exception_args::d.item(
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-                &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 2097152u}};
-                return snakehead::bigint::constant_int(k); }()), item_1), 16);
-    } SNK_EXCEPT(snakehead::KeyError, e) {
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 2097152u}};
+                return py::bigint::constant_int(k); }()), item_1), 16);
+    } SNK_EXCEPT(KeyError, e) {
         // L18: print(e)
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
-        snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(18);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
+        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(18);
     } SNK_END_TRY
     // L19: print(f"{2**80} {2**80!r} {2**80:x} {-2**80:,}")
-    snakehead::Int tmp_4 = snakehead::int_text(
+    Int tmp_4 =
+            py::int_text(
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}};
-            return snakehead::bigint::constant_int(k); }()));  SNK_KEEP(tmp_4); SNK_CHECK_GC(19);
-    snakehead::Int tmp_5 = snakehead::int_text(
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()));
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(19);
+    Int tmp_5 =
+            py::int_text(
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}};
-            return snakehead::bigint::constant_int(k); }()));  SNK_KEEP(tmp_5); SNK_CHECK_GC(19);
-    snakehead::str tmp_6 = snakehead::format_int(
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()));
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(19);
+    str tmp_6 =
+            py::format_int(
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}};
-            return snakehead::bigint::constant_int(k); }()), "x");  SNK_KEEP(tmp_6); SNK_GC();
-    snakehead::str tmp_7 = snakehead::format_int(
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()), "x");
+            SNK_KEEP(tmp_6); SNK_GC();
+    str tmp_7 =
+            py::format_int(
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 1048576u}};
-            return snakehead::bigint::constant_int(k); }()), ",");
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            -3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()), ",");
             SNK_KEEP(tmp_7); SNK_CHECK_GC(19);
-    snakehead::str value_1 = snakehead::format(tmp_4, " ", tmp_5, " ", tmp_6, " ", tmp_7);
+    str value_1 = py::format(tmp_4, " ", tmp_5, " ", tmp_6, " ", tmp_7);
             SNK_KEEP(value_1, tmp_4, tmp_5, tmp_6, tmp_7); SNK_DROP(tmp_6, tmp_7); SNK_CHECK_GC(19);
-    snakehead::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(19);
+    py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(19);
 }
 
 // The module's initialisation (bigint_exception_args.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -150,7 +150,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::bigint_exception_args::snk_h_init();  SNK_CHECK(7);
+    bigint_exception_args::snk_h_init();  SNK_CHECK(7);
 }
 
 }  // namespace snk::bigint_exception_args

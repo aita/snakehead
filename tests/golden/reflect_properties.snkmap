@@ -1,35 +1,35 @@
 snakehead-sourcemap 1
 file reflect_properties.cppm reflect_properties.py
-40 12 class Rect:
-110 33 class Square(Rect):
+37 12 class Rect:
+103 33 class Square(Rect):
 file reflect_properties.impl.cpp reflect_properties.py
-33 17 def area(self) -> float:
-35 18 return self.w * self.h
-39 21 def broken(self) -> int:
-44 22 raise AttributeError("no broken")
-f 40 46 21 broken
-49 25 def bad(self) -> int:
-54 26 raise ValueError("bad getter")
-f 50 56 25 bad
-59 29 def nums(self) -> list[int]:
-63 30 return [1, 2]
-f 60 64 29 nums
-67 34 def __init__(self, s: float) -> None:
-71 35 super().__init__(s, s)
-f 68 72 34 __init__
-75 38 def area(self) -> float:
-77 39 return 100.0
-81 42 def show(o: Rect, n: str) -> None:
-87 43 try:
-88 44 v = getattr(o, n)
-89 45 if isinstance(v, float):
-91 46 print(n, "=", v)
-94 48 print(n, "is something")
-l 88 97
-99 50 print(n, "AttributeError", e)
-l 98 102
-104 52 print(n, "ValueError", e)
-l 103 107
+37 17 def area(self) -> float:
+39 18 return self.w * self.h
+43 21 def broken(self) -> int:
+48 22 raise AttributeError("no broken")
+f 44 49 21 broken
+52 25 def bad(self) -> int:
+57 26 raise ValueError("bad getter")
+f 53 58 25 bad
+61 29 def nums(self) -> list[int]:
+65 30 return [1, 2]
+f 62 66 29 nums
+69 34 def __init__(self, s: float) -> None:
+73 35 super().__init__(s, s)
+f 70 74 34 __init__
+77 38 def area(self) -> float:
+79 39 return 100.0
+83 42 def show(o: Rect, n: str) -> None:
+88 43 try:
+89 44 v = getattr(o, n)
+90 45 if isinstance(v, float):
+92 46 print(n, "=", v)
+95 48 print(n, "is something")
+l 89 98
+100 50 print(n, "AttributeError", e)
+l 99 103
+105 52 print(n, "ValueError", e)
+l 104 107
 108 53 try:
 110 54 print("has", n, hasattr(o, n))
 l 109 112
@@ -38,35 +38,35 @@ l 113 117
 118 57 d: Any = "dflt"
 119 58 try:
 120 59 w = getattr(o, n, d)
-122 60 print("or", n, isinstance(w, str))
-l 120 124
-126 62 print("or", n, "ValueError", e)
-l 125 129
-f 82 130 42 show
-133 71 def write(o: Rect, n: str) -> None:
-137 72 try:
-138 73 setattr(o, n, 3.0)
-l 138 139
-141 75 print(e)
-l 140 143
-f 134 144 71 write
-147 65 for o in [Rect(2.0, 3.0), Square(4.0)]:
-176 66 for n in ["area", "broken", "bad", "w"]:
-183 67 show(o, n)
-190 68 r = Rect(1.0, 1.0)
-193 78 write(r, "area")
-194 79 try:
-195 80 reflect.set(r, "area", 3.0)
-l 195 197
-199 82 print(type(e).__name__, e)
-l 198 204
-205 83 try:
-206 84 reflect.get(r, "area", float)
-l 206 208
-210 86 print(type(e).__name__, e)
-l 209 215
-217 87 print([f.name for f in reflect.fields(r)])
-231 88 for k, v in vars(r).items():
-246 89 print(k)
-f 148 250 1 <module>
-254 65 for o in [Rect(2.0, 3.0), Square(4.0)]:
+121 60 print("or", n, isinstance(w, str))
+l 120 122
+124 62 print("or", n, "ValueError", e)
+l 123 127
+f 84 128 42 show
+131 71 def write(o: Rect, n: str) -> None:
+135 72 try:
+136 73 setattr(o, n, 3.0)
+l 136 137
+139 75 print(e)
+l 138 141
+f 132 142 71 write
+145 65 for o in [Rect(2.0, 3.0), Square(4.0)]:
+168 66 for n in ["area", "broken", "bad", "w"]:
+174 67 show(o, n)
+181 68 r = Rect(1.0, 1.0)
+184 78 write(r, "area")
+185 79 try:
+186 80 reflect.set(r, "area", 3.0)
+l 186 187
+189 82 print(type(e).__name__, e)
+l 188 192
+193 83 try:
+194 84 reflect.get(r, "area", float)
+l 194 196
+198 86 print(type(e).__name__, e)
+l 197 202
+204 87 print([f.name for f in reflect.fields(r)])
+215 88 for k, v in vars(r).items():
+227 89 print(k)
+f 146 231 1 <module>
+235 65 for o in [Rect(2.0, 3.0), Square(4.0)]:

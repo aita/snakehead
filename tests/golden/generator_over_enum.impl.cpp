@@ -21,10 +21,12 @@ import snakehead;
 
 namespace snk::generator_over_enum {
 
+constexpr const char* snk_file_ = "generator_over_enum.py";
+
 names::names() {}
 
 // L22: try (finally): the body, to its next yield (false when it ends)
-bool names::body_1(snakehead::str& out)
+bool names::body_1(str& out)
 {
     SNK_PART_OF("names", 21);
 
@@ -40,12 +42,12 @@ bool names::body_1(snakehead::str& out)
                 return false;
             }
             // L24: yield c.name
-            out = snakehead::str(enum_name_(c));
+            out = str(enum_name_(c));
             tstate_1 = 1;
             return true;
         case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 24);
+            if (py::raised()) {
+                py::tb_here(&fn_, 24);
                 tstate_1 = 0;
                 return false;
             }
@@ -56,31 +58,31 @@ bool names::body_1(snakehead::str& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool names::snk_h_step(snakehead::str& out)
+bool names::snk_h_step(str& out)
 {
     SNK_PART_OF("names", 21);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L22: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        held_1 = snakehead::take_raised();  SNK_GC();
-        snakehead::generator_handle(this, held_1, fprev_1);  SNK_GC();
+        held_1 = py::take_raised();  SNK_GC();
+        py::generator_handle(this, held_1, fprev_1);  SNK_GC();
         // finally:
-        snakehead::print("done");  SNK_GC();
-        snakehead::generator_unhandle(this, fprev_1);  SNK_GC();
-        if (snakehead::after_finally(held_1)) {
+        py::print("done");  SNK_GC();
+        py::generator_unhandle(this, fprev_1);  SNK_GC();
+        if (py::after_finally(held_1)) {
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
                 SNK_GC();
     }
@@ -89,26 +91,26 @@ bool names::snk_h_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool names::snk_h_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool names::snk_h_next(str& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool names::next(snakehead::str& out)
+bool names::next(str& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -124,15 +126,15 @@ void names::snk_h_release()
 pairs::pairs() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool pairs::snk_h_step(std::pair<Color, snakehead::Int>& out)
+bool pairs::snk_h_step(std::pair<Color, Int>& out)
 {
     SNK_PART_OF("pairs", 29);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         c_seq_1 = enum_members_(Color{});  SNK_GC();
         c_it_1 = c_seq_1.begin();  SNK_GC();
@@ -145,8 +147,7 @@ bool pairs::snk_h_step(std::pair<Color, snakehead::Int>& out)
                 level = *level_it_1;
                 ++level_it_1;  SNK_LEAVE_POLL();
                 // L32: yield (c, level + c.value)
-                out = std::pair<Color, snakehead::Int>{c, enum_value_(level) + enum_value_(c)};
-                        SNK_KEEP(out);
+                out = std::pair<Color, Int>{c, enum_value_(level) + enum_value_(c)};  SNK_KEEP(out);
                 state = 1;
                 return true;
             case 1:;  SNK_LEAVE_CHECK(32);
@@ -159,26 +160,26 @@ bool pairs::snk_h_step(std::pair<Color, snakehead::Int>& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool pairs::snk_h_next(std::pair<Color, snakehead::Int>& out)
+SNK_ALWAYS_INLINE bool pairs::snk_h_next(std::pair<Color, Int>& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool pairs::next(std::pair<Color, snakehead::Int>& out)
+bool pairs::next(std::pair<Color, Int>& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -189,11 +190,11 @@ bool perms::snk_h_step(Perm& out)
 {
     SNK_PART_OF("perms", 35);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         p_seq_1 = enum_members_(Perm{});  SNK_GC();
         p_it_1 = p_seq_1.begin();  SNK_GC();
@@ -227,24 +228,24 @@ bool perms::snk_h_step(Perm& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 SNK_ALWAYS_INLINE bool perms::snk_h_next(Perm& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
 bool perms::next(Perm& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -254,103 +255,95 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L42: print(list(names()), list(pairs()), list(perms()))
-    snakehead::list<snakehead::str> snk_h_comp_42_11;
+    list<str> comp;
 
-    snakehead::str snk_h_elt_42_11;
+    str elt;
 
-    ::snk::generator_over_enum::names* names_1 =
-            snakehead::make<::snk::generator_over_enum::names>();
-            SNK_ROOTS(snk_h_comp_42_11, snk_h_elt_42_11, names_1,
-                    (snakehead::list<std::pair<Color, snakehead::Int>>) snk_h_comp_42_26,
-                    (std::pair<Color, snakehead::Int>) snk_h_elt_42_26,
-                    (::snk::generator_over_enum::pairs*) pairs_1,
-                    (snakehead::list<Perm>) snk_h_comp_42_41, (Perm) snk_h_elt_42_41,
-                    (::snk::generator_over_enum::perms*) perms_1, (snakehead::Int) snk_h_count43_17,
-                    (std::pair<Color, snakehead::Int>) snk_h_counted43_17,
-                    (::snk::generator_over_enum::pairs*) pairs_2,
-                    (snakehead::shadow::ErasedWide) snk_held_1);
+    generator_over_enum::names* names_1 = py::make<generator_over_enum::names>();
+            SNK_ROOTS(comp, elt, names_1, (list<std::pair<Color, Int>>) comp_2,
+                    (std::pair<Color, Int>) elt_2, (generator_over_enum::pairs*) pairs_1,
+                    (list<Perm>) comp_3, (Perm) elt_3, (generator_over_enum::perms*) perms_1,
+                    (Int) count43_17, (std::pair<Color, Int>) counted43_17,
+                    (generator_over_enum::pairs*) pairs_2, (py::shadow::ErasedWide) held);
     SNK_TRY {
-        while (names_1->snk_h_next(snk_h_elt_42_11)) {  SNK_KEEP(snk_h_elt_42_11); SNK_GC_POLL(42);
+        while (names_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(42);
 
 
-            snk_h_comp_42_11.append(snk_h_elt_42_11);
+            comp.append(elt);
         }
-                SNK_KEEP(snk_h_elt_42_11); SNK_CHECK_GC(42);
+                SNK_KEEP(elt); SNK_CHECK_GC(42);
     } SNK_FINALLY {
-        snakehead::close_generator(names_1);  SNK_KEEP(names_1); SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(names_1, snk_h_elt_42_11); SNK_PASS();
+        py::close_generator(names_1);  SNK_KEEP(names_1); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(names_1, elt); SNK_PASS();
 
-    snakehead::list<std::pair<Color, snakehead::Int>> snk_h_comp_42_26;  SNK_KEEP(snk_h_comp_42_26);
-    std::pair<Color, snakehead::Int> snk_h_elt_42_26;  SNK_KEEP(snk_h_elt_42_26);
+    list<std::pair<Color, Int>> comp_2;  SNK_KEEP(comp_2);
+    std::pair<Color, Int> elt_2;  SNK_KEEP(elt_2);
 
-    ::snk::generator_over_enum::pairs* pairs_1 =
-            snakehead::make<::snk::generator_over_enum::pairs>();  SNK_KEEP(pairs_1);
-    while (pairs_1->snk_h_next(snk_h_elt_42_26)) {  SNK_KEEP(snk_h_elt_42_26); SNK_GC_POLL(42);
+    generator_over_enum::pairs* pairs_1 = py::make<generator_over_enum::pairs>();
+            SNK_KEEP(pairs_1);
+    while (pairs_1->snk_h_next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(42);
 
 
-        snk_h_comp_42_26.append(snk_h_elt_42_26);
+        comp_2.append(elt_2);
     }
-            SNK_KEEP(snk_h_elt_42_26); SNK_DROP(pairs_1, snk_h_elt_42_26); SNK_CHECK_GC(42);
+            SNK_KEEP(elt_2); SNK_DROP(pairs_1, elt_2); SNK_CHECK_GC(42);
 
-    snakehead::list<Perm> snk_h_comp_42_41;  SNK_KEEP(snk_h_comp_42_41);
-    Perm snk_h_elt_42_41 = snakehead::unset<Perm>();  SNK_KEEP(snk_h_elt_42_41);
+    list<Perm> comp_3;  SNK_KEEP(comp_3);
+    Perm elt_3 = py::unset<Perm>();  SNK_KEEP(elt_3);
 
-    ::snk::generator_over_enum::perms* perms_1 =
-            snakehead::make<::snk::generator_over_enum::perms>();  SNK_KEEP(perms_1);
-    while (perms_1->snk_h_next(snk_h_elt_42_41)) {  SNK_KEEP(snk_h_elt_42_41); SNK_GC_POLL(42);
+    generator_over_enum::perms* perms_1 = py::make<generator_over_enum::perms>();
+            SNK_KEEP(perms_1);
+    while (perms_1->snk_h_next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(42);
 
 
-        snk_h_comp_42_41.append(snk_h_elt_42_41);
+        comp_3.append(elt_3);
     }
-            SNK_KEEP(snk_h_elt_42_41); SNK_DROP(perms_1, snk_h_elt_42_41); SNK_CHECK(42);
-    snakehead::print(snk_h_comp_42_11, snk_h_comp_42_26, snk_h_comp_42_41);
-            SNK_KEEP(snk_h_comp_42_11, snk_h_comp_42_26, snk_h_comp_42_41);
-            SNK_DROP(snk_h_comp_42_11, snk_h_comp_42_26, snk_h_comp_42_41); SNK_CHECK_GC(42);
-    snakehead::Int snk_h_count43_17 = 0;  SNK_KEEP(snk_h_count43_17);
-    std::pair<Color, snakehead::Int> snk_h_counted43_17;  SNK_KEEP(snk_h_counted43_17);
-    ::snk::generator_over_enum::pairs* pairs_2 =
-            snakehead::make<::snk::generator_over_enum::pairs>();  SNK_KEEP(pairs_2);
-    while (pairs_2->snk_h_next(snk_h_counted43_17)) {
-                SNK_KEEP(snk_h_counted43_17); SNK_GC_POLL(43);
-        auto snk_held_1 = std::pair<snakehead::Int, std::pair<Color, snakehead::Int>>{
-                snk_h_count43_17, snk_h_counted43_17};  SNK_KEEP(snk_held_1);
-        auto& [snk_h_unpacked43_4_0, snk_h_unpacked43_7_1] = snk_held_1;
-        ::snk::generator_over_enum::i =
-                snakehead::stored_global<snakehead::Int>(snk_h_unpacked43_4_0);
-        ::snk::generator_over_enum::snk_h_set_i = true;
+            SNK_KEEP(elt_3); SNK_DROP(perms_1, elt_3); SNK_CHECK(42);
+    py::print(comp, comp_2, comp_3);
+            SNK_KEEP(comp, comp_2, comp_3); SNK_DROP(comp, comp_2, comp_3); SNK_CHECK_GC(42);
+    Int count43_17 = 0;  SNK_KEEP(count43_17);
+    std::pair<Color, Int> counted43_17;  SNK_KEEP(counted43_17);
+    generator_over_enum::pairs* pairs_2 = py::make<generator_over_enum::pairs>();
+            SNK_KEEP(pairs_2);
+    while (pairs_2->snk_h_next(counted43_17)) {  SNK_KEEP(counted43_17); SNK_GC_POLL(43);
+        auto held = std::pair<Int, std::pair<Color, Int>>{count43_17, counted43_17};
+                SNK_KEEP(held);
+        auto& [unpacked43, unpacked43_2] = held;
+        generator_over_enum::i = py::stored_global<Int>(unpacked43);
+        generator_over_enum::snk_h_set_i = true;
         // L43: for i, (c, n) in enumerate(pairs()):
-        std::pair<Color, snakehead::Int> values_1 = snk_h_unpacked43_7_1;
-        ::snk::generator_over_enum::c = values_1.first;
-        ::snk::generator_over_enum::n = snakehead::stored_global<snakehead::Int>(values_1.second);
-        ::snk::generator_over_enum::snk_h_set_c = true;
-        ::snk::generator_over_enum::snk_h_set_n = true;
-        snk_h_count43_17 += 1;  SNK_KEEP(snk_h_count43_17);
+        std::pair<Color, Int> values_1 = unpacked43_2;
+        generator_over_enum::c = values_1.first;
+        generator_over_enum::n = py::stored_global<Int>(values_1.second);
+        generator_over_enum::snk_h_set_c = true;
+        generator_over_enum::snk_h_set_n = true;
+        count43_17 += 1;  SNK_KEEP(count43_17);
         // L44: print(i, c, n)
-        snakehead::Int i_1 = ::snk::generator_over_enum::i;
-        Color c_1 = ::snk::generator_over_enum::c;
-        snakehead::Int n_1 = ::snk::generator_over_enum::n;
-        snakehead::print(i_1, c_1, n_1);  SNK_CHECK(44);
+        Int i_1 = generator_over_enum::i;
+        Color c_1 = generator_over_enum::c;
+        Int n_1 = generator_over_enum::n;
+        py::print(i_1, c_1, n_1);  SNK_CHECK(44);
     }
-            SNK_KEEP(snk_h_counted43_17); SNK_CHECK(43);
+            SNK_KEEP(counted43_17); SNK_CHECK(43);
 }
 
 // The module's initialisation (generator_over_enum.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -359,50 +352,49 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::generator_over_enum::snk_h_init();  SNK_CHECK(42);
+    generator_over_enum::snk_h_init();  SNK_CHECK(42);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void names::trace_fields(snakehead::Tracer& t) const
+void names::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->c);
-    snakehead::trace(t, this->c_seq_1);
-    snakehead::trace(t, this->c_it_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->held_1);
-    snakehead::trace(t, this->fprev_1);
+    Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->c);
+    py::trace(t, this->c_seq_1);
+    py::trace(t, this->c_it_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->held_1);
+    py::trace(t, this->fprev_1);
 }
 
-const snakehead::GcType names::gc_type{sizeof(names), &snakehead::trace_object<names>, nullptr,
-        true, 0, &names::descriptor, nullptr, false, nullptr, &snakehead::keep_suspended<names>};
-const snakehead::Descriptor names::descriptor{"names", nullptr, &names::gc_type, nullptr, 0,
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<names>};
+const py::GcType names::gc_type{sizeof(names), &py::trace_object<names>, nullptr, true, 0,
+        &names::descriptor, nullptr, false, nullptr, &py::keep_suspended<names>};
+const py::Descriptor names::descriptor{"names", nullptr, &names::gc_type, nullptr, 0,
+        py::Kind::Class, 0, py::object_offset_of<names>};
 
-void pairs::trace_fields(snakehead::Tracer& t) const
+void pairs::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<std::pair<Color, snakehead::Int>, snakehead::NoneType,
-            snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->c);
-    snakehead::trace(t, this->level);
-    snakehead::trace(t, this->c_seq_1);
-    snakehead::trace(t, this->c_it_1);
-    snakehead::trace(t, this->level_seq_1);
-    snakehead::trace(t, this->level_it_1);
+    Generator<std::pair<Color, Int>, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->c);
+    py::trace(t, this->level);
+    py::trace(t, this->c_seq_1);
+    py::trace(t, this->c_it_1);
+    py::trace(t, this->level_seq_1);
+    py::trace(t, this->level_it_1);
 }
 
 SNK_GENERATOR_TABLES(pairs, "pairs");
 
-void perms::trace_fields(snakehead::Tracer& t) const
+void perms::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<Perm, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->p);
-    snakehead::trace(t, this->p_seq_1);
-    snakehead::trace(t, this->p_it_1);
-    snakehead::trace(t, this->p_seq_2);
-    snakehead::trace(t, this->p_it_2);
+    Generator<Perm, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->p);
+    py::trace(t, this->p_seq_1);
+    py::trace(t, this->p_it_1);
+    py::trace(t, this->p_seq_2);
+    py::trace(t, this->p_it_2);
 }
 
 SNK_GENERATOR_TABLES(perms, "perms");

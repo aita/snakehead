@@ -1,59 +1,59 @@
 snakehead-sourcemap 1
 file dict_changed_raises.cppm dict_changed_raises.py
-25 21 def gen(d: dict[int, str]) -> Iterator[str]:
+30 21 def gen(d: dict[int, str]) -> Iterator[str]:
 file dict_changed_raises.impl.cpp dict_changed_raises.py
-35 22 for v in d.values():
-41 23 yield v
-c 26 50 21 gen
-77 7 def grow(d: dict[int, int]) -> int:
-81 8 n = 0
-82 9 for k in d:
-83 10 n += k
-84 11 d[k + 10] = 1
+39 22 for v in d.values():
+45 23 yield v
+c 30 54 21 gen
+81 7 def grow(d: dict[int, int]) -> int:
+85 8 n = 0
 86 9 for k in d:
-87 12 return n
-f 78 88 7 grow
-91 15 def pairs(d: dict[int, str]) -> None:
-95 16 for k, v in d.items():
-96 17 print(k, v)
-97 18 del d[k]
+87 10 n += k
+88 11 d[k + 10] = 1
+90 9 for k in d:
+91 12 return n
+f 82 92 7 grow
+95 15 def pairs(d: dict[int, str]) -> None:
 99 16 for k, v in d.items():
-f 92 100 15 pairs
-103 26 def swap(d: dict[int, int]) -> None:
-107 27 for k in d:
-108 28 del d[k]
-109 29 d[k + 100] = 1
+100 17 print(k, v)
+101 18 del d[k]
+103 16 for k, v in d.items():
+f 96 104 15 pairs
+107 26 def swap(d: dict[int, int]) -> None:
 111 27 for k in d:
-f 104 112 26 swap
-115 32 def comp(d: dict[int, int]) -> list[int]:
-119 33 return [d.pop(k) for k in d]
-f 116 128 32 comp
-131 36 def main() -> None:
+112 28 del d[k]
+113 29 d[k + 100] = 1
+115 27 for k in d:
+f 108 116 26 swap
+119 32 def comp(d: dict[int, int]) -> list[int]:
+123 33 return [d.pop(k) for k in d]
+f 120 131 32 comp
+134 36 def main() -> None:
 140 37 for i in range(5):
 143 38 try:
 144 39 if i == 0:
 145 40 grow({1: 1})
-148 41 elif i == 1:
-149 42 pairs({1: "a", 2: "b"})
-152 43 elif i == 2:
-153 44 e = {1: "x", 2: "y"}
-157 45 for v in gen(e):
-160 46 e[5] = v
-163 47 elif i == 3:
-164 48 swap({1: 1, 2: 2})
-168 50 comp({1: 1, 2: 2})
-l 144 172
-174 52 print(i, x)
-l 173 176
-179 53 d = {1: 1}
-182 54 for k in d.keys():
-186 55 d[k] += 1
-187 56 if k == 1:
-188 57 break
-192 58 for k in d:
-194 59 d[k] = 7
-196 58 for k in d:
-197 60 print(d)
-f 132 198 36 main
-201 63 main()
-f 202 206 1 <module>
+146 41 elif i == 1:
+147 42 pairs({1: "a", 2: "b"})
+148 43 elif i == 2:
+149 44 e = {1: "x", 2: "y"}
+151 45 for v in gen(e):
+154 46 e[5] = v
+157 47 elif i == 3:
+158 48 swap({1: 1, 2: 2})
+160 50 comp({1: 1, 2: 2})
+l 144 162
+164 52 print(i, x)
+l 163 166
+169 53 d = {1: 1}
+171 54 for k in d.keys():
+175 55 d[k] += 1
+176 56 if k == 1:
+177 57 break
+181 58 for k in d:
+183 59 d[k] = 7
+185 58 for k in d:
+186 60 print(d)
+f 135 187 36 main
+190 63 main()
+f 191 195 1 <module>

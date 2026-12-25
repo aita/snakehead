@@ -15,44 +15,46 @@ import snakehead;
 
 namespace snk::state_ {
 
+using py::BaseException;
+
+constexpr const char* snk_file_ = "state.py";
+
 // state.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::state_::TRIES = snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>());  SNK_GC();
+    state_::TRIES = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
 }
 
 // The module's initialisation (state.py's top): it runs once, at the first import of the module
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Flaky::trace_fields(snakehead::Tracer&) const {}
+void Flaky::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Flaky::gc_type{sizeof(Flaky), &snakehead::trace_object<Flaky>, nullptr,
-        false, 0, &Flaky::descriptor};
-const snakehead::Descriptor Flaky::descriptor{"state.Flaky", &snakehead::Exception::descriptor,
-        &Flaky::gc_type, "state", snakehead::type_id("state", "Flaky"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Flaky>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Flaky::gc_type{sizeof(Flaky), &py::trace_object<Flaky>, nullptr, false, 0,
+        &Flaky::descriptor};
+const py::Descriptor Flaky::descriptor{"state.Flaky", &Exception::descriptor, &Flaky::gc_type,
+        "state", py::type_id("state", "Flaky"), py::Kind::Class, 0, py::object_offset_of<Flaky>, 2,
+        py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::state_

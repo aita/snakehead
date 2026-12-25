@@ -20,121 +20,109 @@ namespace snk::closure_default_captures {
 // L5: def __init__(self) -> None:
 SNK_SMALL void Base::init_()
 {
-    k = 1;
-    name = snakehead::stored<snakehead::str>(this, "b");
+    this->k = 1;
+    this->name = py::stored<str>(this, "b");
 }
 
 // L9: def go(self) -> int:
-snakehead::Int Base::go()
+Int Base::go()
 {
-    SNK_DEF("go", 9, snakehead::Int);
+    SNK_DEF("go", 9, Int);
 
-    snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> num = num_closure_0{this};
-            SNK_ROOTS(num, (snakehead::Int) tmp_1, (snakehead::Int) tmp_2);
+    fn<Int(Int, Int)> num = num_closure_0{this};  SNK_ROOTS(num, (Int) tmp_1, (Int) tmp_2);
     // L13: return num(12) + num(1, 2) + num(1, yellow=3)
 
-    snakehead::Int tmp_1 = num(snakehead::Int(12), snakehead::Int(0));  SNK_KEEP(tmp_1); SNK_GC();
-    snakehead::Int tmp_2 = num(snakehead::Int(1), snakehead::Int(2));  SNK_KEEP(tmp_2); SNK_GC();
-    return snakehead::own::add<1>(tmp_1 + tmp_2, num(snakehead::Int(1), snakehead::Int(3)));
+    Int tmp_1 = num(Int(12), Int(0));  SNK_KEEP(tmp_1); SNK_GC();
+    Int tmp_2 = num(Int(1), Int(2));  SNK_KEEP(tmp_2); SNK_GC();
+    return py::own::add<1>(tmp_1 + tmp_2, num(Int(1), Int(3)));
 }
 
 // L15: def texts(self, extra: str) -> str:
-snakehead::str Base::texts(snakehead::str extra)
+str Base::texts(str extra)
 {
-    SNK_DEF("texts", 15, snakehead::str);
+    SNK_DEF("texts", 15, str);
 
-    snakehead::fn<snakehead::str(snakehead::Int, snakehead::str, snakehead::str, double,
-            std::variant<snakehead::Int, std::monostate>)> show = show_closure_1{this, extra};
-            SNK_ROOTS(show, (snakehead::str) result_1, (snakehead::str) result_2,
-                    (snakehead::str) result_3);
+    fn<str(Int, str, str, double, Optional<Int>)> show = show_closure_1{this, extra};
+            SNK_ROOTS(show, (str) result_1, (str) result_2, (str) result_3);
     // L20: return show(1) + show(2, "-") + show(3, end="?", o=4)
 
-    snakehead::str result_1 = show(snakehead::Int(1), ", ", "!", 0.5,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    str result_1 = show(Int(1), ", ", "!", 0.5, Optional<Int>{py::nothing});
             SNK_KEEP(result_1); SNK_CHECK_GC(20);
-    snakehead::str result_2 = show(snakehead::Int(2), "-", "!", 0.5,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    str result_2 = show(Int(2), "-", "!", 0.5, Optional<Int>{py::nothing});
             SNK_KEEP(result_2); SNK_CHECK_GC(20);
-    snakehead::str result_3 = show(snakehead::Int(3), ", ", "?", 0.5,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4});
+    str result_3 = show(Int(3), ", ", "?", 0.5, Optional<Int>{py::some, 4});
             SNK_KEEP(result_3); SNK_DROP(show); SNK_CHECK_GC(20);
-    return snakehead::format(result_1, result_2, result_3);
+    return py::format(result_1, result_2, result_3);
 }
 
 // L22: def made(self) -> int:
-snakehead::Int Base::made()
+Int Base::made()
 {
-    SNK_DEF("made", 22, snakehead::Int);
+    SNK_DEF("made", 22, Int);
 
-    snakehead::fn<snakehead::Int(snakehead::Int)> outer = outer_closure_3{this};
-            SNK_ROOTS(outer, (snakehead::Int) result_1, (snakehead::Int) result_2);
+    fn<Int(Int)> outer = outer_closure_3{this};  SNK_ROOTS(outer, (Int) result_1, (Int) result_2);
     // L29: return outer() + outer(5)
 
-    snakehead::Int result_1 = outer(snakehead::Int(2));  SNK_KEEP(result_1); SNK_CHECK_GC(29);
-    snakehead::Int result_2 = outer(snakehead::Int(5));
-            SNK_KEEP(result_2); SNK_DROP(outer); SNK_CHECK_GC(29);
+    Int result_1 = outer(Int(2));  SNK_KEEP(result_1); SNK_CHECK_GC(29);
+    Int result_2 = outer(Int(5));  SNK_KEEP(result_2); SNK_DROP(outer); SNK_CHECK_GC(29);
     return result_1 + result_2;
 }
 
 // L32: def cm(cls, q: int) -> int:
-snakehead::Int Base::cm(snakehead::Int q)
+Int Base::cm(Int q)
 {
-    SNK_DEF("cm", 32, snakehead::Int);
+    SNK_DEF("cm", 32, Int);
 
-    snakehead::fn<snakehead::Int(snakehead::Int)> h = h_closure_4{q};
-            SNK_ROOTS(h, (snakehead::Int) result_1, (snakehead::Int) result_2);
+    fn<Int(Int)> h = h_closure_4{q};  SNK_ROOTS(h, (Int) result_1, (Int) result_2);
     // L36: return h() + h(1)
 
-    snakehead::Int result_1 = h(snakehead::Int(4));  SNK_KEEP(result_1); SNK_CHECK_GC(36);
-    snakehead::Int result_2 = h(snakehead::Int(1));
-            SNK_KEEP(result_2); SNK_DROP(h); SNK_CHECK_GC(36);
+    Int result_1 = h(Int(4));  SNK_KEEP(result_1); SNK_CHECK_GC(36);
+    Int result_2 = h(Int(1));  SNK_KEEP(result_2); SNK_DROP(h); SNK_CHECK_GC(36);
     return result_1 + result_2;
 }
 
 // L10: def num(n: int, yellow: int = 0) -> int:
-snakehead::Int num_closure_0::operator()(snakehead::Int n, snakehead::Int yellow)
+Int num_closure_0::operator()(Int n, Int yellow)
 {
-    return snakehead::own::add<1>(n + yellow, self_->k);
+    return py::own::add<1>(n + yellow, self_->k);
 }
 
 // L16: def show(n: int, sep: str = ", ", *, end: str = "!", f: float = 0.5, o: int | None = None)
 //         -> str:
-snakehead::str show_closure_1::operator()(snakehead::Int n, snakehead::str sep, snakehead::str end,
-        double f, std::variant<snakehead::Int, std::monostate> o)
+str show_closure_1::operator()(Int n, str sep, str end, double f, Optional<Int> o)
 {
-    SNK_DEF("show", 16, snakehead::str);
+    SNK_DEF("show", 16, str);
 
-    n = n + 1;  SNK_ROOTS(n, sep, end, o, (snakehead::str) value_1);
+    n = n + 1;  SNK_ROOTS(n, sep, end, o, (str) value_1);
     // L18: return f"{self.name}{extra}{n}{sep}{f}{o}{end}"
-    snakehead::str value_1 = snakehead::format(self_->name, extra, n, sep, f,
-            ::snk::closure_default_captures::union_text_(o), end);
+    str value_1 = py::format(self_->name, extra, n, sep, f,
+            closure_default_captures::union_text_(o), end);
             SNK_KEEP(value_1, n, sep, end); SNK_DROP(end, n, o, sep); SNK_CHECK_GC(18);
     return value_1;
 }
 
 // L24: def inner(b: int = 3) -> int:
-snakehead::Int inner_closure_2::operator()(snakehead::Int b)
+Int inner_closure_2::operator()(Int b)
 {
-    return snakehead::own::add<1>(a * b, self_->k);
+    return py::own::add<1>(a * b, self_->k);
 }
 
 // L23: def outer(a: int = 2) -> int:
-snakehead::Int outer_closure_3::operator()(snakehead::Int a)
+Int outer_closure_3::operator()(Int a)
 {
-    SNK_DEF("outer", 23, snakehead::Int);
+    SNK_DEF("outer", 23, Int);
 
-    snakehead::fn<snakehead::Int(snakehead::Int)> inner = inner_closure_2{self_, a};
-            SNK_ROOTS(inner, (snakehead::Int) result_1, (snakehead::Int) result_2);
+    fn<Int(Int)> inner = inner_closure_2{self_, a};
+            SNK_ROOTS(inner, (Int) result_1, (Int) result_2);
     // L27: return inner() + inner(4)
 
-    snakehead::Int result_1 = inner(snakehead::Int(3));  SNK_KEEP(result_1); SNK_CHECK_GC(27);
-    snakehead::Int result_2 = inner(snakehead::Int(4));
-            SNK_KEEP(result_2); SNK_DROP(inner); SNK_CHECK_GC(27);
+    Int result_1 = inner(Int(3));  SNK_KEEP(result_1); SNK_CHECK_GC(27);
+    Int result_2 = inner(Int(4));  SNK_KEEP(result_2); SNK_DROP(inner); SNK_CHECK_GC(27);
     return result_1 + result_2;
 }
 
 // L33: def h(z: int = 4) -> int:
-snakehead::Int h_closure_4::operator()(snakehead::Int z)
+Int h_closure_4::operator()(Int z)
 {
     return z + q;
 }
@@ -144,46 +132,38 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::closure_default_captures::b =
-            snakehead::stored_global<Base*>(snakehead::init(snakehead::make<Base>()));
-            SNK_ROOTS((snakehead::Int) go_1, (snakehead::str) texts_1, (snakehead::Int) made_1,
-                    (snakehead::Int) cm_1, (snakehead::list<snakehead::str>) get_1);
+    closure_default_captures::b = py::stored_global<Base*>(py::init(py::make<Base>()));
+            SNK_ROOTS((Int) go_1, (str) texts_1, (Int) made_1, (Int) cm_1, (list<str>) get_1);
     // L51: print(b.go(), b.texts("x"), b.made(), Base.cm(1))
-    snakehead::Int go_1 = ::snk::closure_default_captures::b->go();
-            SNK_KEEP(go_1); SNK_CHECK_GC(51);
-    snakehead::str texts_1 = ::snk::closure_default_captures::b->texts("x");
-            SNK_KEEP(texts_1); SNK_CHECK(51);
-    snakehead::Int made_1 = ::snk::closure_default_captures::b->made();
-            SNK_KEEP(made_1); SNK_CHECK(51);
-    snakehead::Int cm_1 = snakehead::class_object<Base>()->cm(1);  SNK_KEEP(cm_1); SNK_CHECK_GC(51);
-    snakehead::print(go_1, texts_1, made_1, cm_1);
+    Int go_1 = closure_default_captures::b->go();  SNK_KEEP(go_1); SNK_CHECK_GC(51);
+    str texts_1 = closure_default_captures::b->texts("x");  SNK_KEEP(texts_1); SNK_CHECK(51);
+    Int made_1 = closure_default_captures::b->made();  SNK_KEEP(made_1); SNK_CHECK(51);
+    Int cm_1 = py::class_object<Base>()->cm(1);  SNK_KEEP(cm_1); SNK_CHECK_GC(51);
+    py::print(go_1, texts_1, made_1, cm_1);
             SNK_KEEP(cm_1, go_1, made_1, texts_1); SNK_DROP(texts_1); SNK_CHECK_GC(51);
     // L52: print(Box("a").get(1), Box(3).get(0))
-    snakehead::list<snakehead::str> get_1 =
-            snakehead::init(snakehead::make<Box<snakehead::str>>(), "a")->get(1);
-            SNK_KEEP(get_1); SNK_CHECK(52);
-    snakehead::list<snakehead::Int> get_2 =
-            snakehead::init(snakehead::make<Box<snakehead::Int>>(), 3)->get(0);  SNK_CHECK(52);
-    snakehead::print(get_1, get_2);  SNK_KEEP(get_1); SNK_DROP(get_1); SNK_CHECK_GC(52);
+    list<str> get_1 = py::init(py::make<Box<str>>(), "a")->get(1);  SNK_KEEP(get_1); SNK_CHECK(52);
+    list<Int> get_2 = py::init(py::make<Box<Int>>(), 3)->get(0);  SNK_CHECK(52);
+    py::print(get_1, get_2);  SNK_KEEP(get_1); SNK_DROP(get_1); SNK_CHECK_GC(52);
 }
 
 // The module's initialisation (closure_default_captures.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -193,42 +173,42 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::closure_default_captures::snk_h_init();  SNK_CHECK(50);
+    closure_default_captures::snk_h_init();  SNK_CHECK(50);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void num_closure_0::trace_fields(snakehead::Tracer& t) const
+void num_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->self_);
+    py::trace(t, this->self_);
 }
 
-void show_closure_1::trace_fields(snakehead::Tracer& t) const
+void show_closure_1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->self_);
-    snakehead::trace(t, this->extra);
+    py::trace(t, this->self_);
+    py::trace(t, this->extra);
 }
 
-void inner_closure_2::trace_fields(snakehead::Tracer& t) const
+void inner_closure_2::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->self_);
-    snakehead::trace(t, this->a);
+    py::trace(t, this->self_);
+    py::trace(t, this->a);
 }
 
-void outer_closure_3::trace_fields(snakehead::Tracer& t) const
+void outer_closure_3::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->self_);
+    py::trace(t, this->self_);
 }
 
-void h_closure_4::trace_fields(snakehead::Tracer& t) const
+void h_closure_4::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->q);
+    py::trace(t, this->q);
 }
 
-void Base::trace_fields(snakehead::Tracer& t) const
+void Base::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->k);
-    snakehead::trace(t, this->name);
+    py::trace(t, this->k);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Base, "Base", "__main__");

@@ -21,14 +21,22 @@ export module module_forms;
 
 import snakehead;
 
+namespace snk::module_forms {
+
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Iterator, py::Object, py::Optional, py::fn, py::list, py::str,
+        py::tuple_of;
+
+}  // namespace snk::module_forms
+
 export namespace snk::module_forms {
 
 inline constexpr const char* snk_file_ = "module_forms.py";
 
 // L17: class Color(enum.Enum):
 enum class Color { RED, BLUE };
-inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Color"), py::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -41,14 +49,14 @@ inline const char* enum_name_(Color c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Color c)
+inline Int enum_value_(Color c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Color(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Color, snakehead::Int value)
+inline int enum_index_(Color, Int value)
 {
     for (Color c : enum_members_(Color{}))
         if (enum_value_(c) == value)
@@ -58,15 +66,15 @@ inline int enum_index_(Color, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Color, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Color, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Color";
+    message = py::to_text(value) + " is not a valid Color";
     return message.c_str();
 }
 
 // Color[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Color, const snakehead::str& name)
+inline int enum_name_index_(Color, const str& name)
 {
     for (Color c : enum_members_(Color{}))
         if (name == enum_name_(c))
@@ -78,11 +86,10 @@ inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(
 
 inline std::string repr_text(Color c)
 {
-    return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Color.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 }  // namespace snk::module_forms
@@ -93,7 +100,7 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -105,7 +112,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -119,200 +126,196 @@ export namespace snk::module_forms {
 
 // L22: @dc.dataclass(frozen=True)
 // L23: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr std::int64_t k = 4;
-    snakehead::list<snakehead::Int> xs{};
-    snakehead::Int y{};
+    list<Int> xs{};
+    Int y{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::list<snakehead::Int> xs, snakehead::Int y = 3);
+    void init_(list<Int> xs, Int y = 3);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: class Q(t.NamedTuple):
-struct Q : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int a{};
-    std::variant<snakehead::Int, std::monostate> b{};
+struct Q : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int a{};
+    Optional<Int> b{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int a, std::variant<snakehead::Int, std::monostate> b);
+    void init_(Int a, Optional<Int> b);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::pair<snakehead::Int, std::variant<snakehead::Int, std::monostate>> as_tuple_(
-        const Q* o) { return {o->a, o->b}; }
+inline std::pair<Int, Optional<Int>> as_tuple_(const Q* o) { return {o->a, o->b}; }
 
 // L34: class R(t.Protocol):
-struct R : snakehead::Object {
+struct R : Object {
 
     // L35: def run(self) -> int:
-    virtual snakehead::Int run() = 0;
+    virtual Int run() = 0;
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to R, stored as a R (type erasure): its functions call the object's
 template <class T>
 struct R_of final : R {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit R_of(T obj);
 
-    snakehead::Int run() override;
+    Int run() override;
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> R_of<T>::R_of(T obj) : obj(obj) {}
 
-template <class T> snakehead::Int R_of<T>::run()
+template <class T> Int R_of<T>::run()
 {
     return obj->run();
 }
 
-template <class T> void R_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void R_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType R_of<T>::gc_type{sizeof(R_of<T>),
-        &snakehead::trace_object<R_of<T>>, nullptr, false, 0, &R_of<T>::descriptor};
-template <class T> const snakehead::Descriptor R_of<T>::descriptor{"R", nullptr, &R_of<T>::gc_type,
-        nullptr, 0, snakehead::Kind::Class, 0, snakehead::object_offset_of<R_of<T>>};
+template <class T> const py::GcType R_of<T>::gc_type{sizeof(R_of<T>), &py::trace_object<R_of<T>>,
+        nullptr, false, 0, &R_of<T>::descriptor};
+template <class T> const py::Descriptor R_of<T>::descriptor{"R", nullptr, &R_of<T>::gc_type,
+        nullptr, 0, py::Kind::Class, 0, py::object_offset_of<R_of<T>>};
 
 // what R asks of a class (the checker has checked the types)
 template <class T>
 concept R_protocol = requires(T x) { x->run(); };
 
 // L38: class C:
-struct C : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct C : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L39: def __enter__(self) -> C:
     SNK_SMALL C* enter_();
 
     // L42: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c:
     //         types.TracebackType | None) -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
     // L45: def run(self) -> int:
-    SNK_SMALL snakehead::Int run();
+    SNK_SMALL Int run();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L62: class Clock:
 // A field, a parameter and a constant with the name of a module.
-struct Clock : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int t{};
+struct Clock : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int t{};
 
     // L67: def __init__(self, t: int) -> None:
-    SNK_SMALL void init_(snakehead::Int t);
+    SNK_SMALL void init_(Int t);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L71: class Noted:
-struct Noted : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int note{};
+struct Noted : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int note{};
 
     // L74: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L78: class Named:
-struct Named : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Named : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr std::int64_t enum_ = 5;
     static constexpr std::int64_t double_ = 5 * 2;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L49: def first(xs: t.Sequence[T]) -> T:
-template <class T> T first(snakehead::list<T> xs)
+template <class T> T first(list<T> xs)
 {
     SNK_DEF_LEAF("first", 49, T);
 
     // L50: return xs[0]
-    T item_1 = snakehead::unfilled<T>();
+    T item_1 = py::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 50);
     return item_1;
 }
 
 // L49: def first(xs: t.Sequence[T]) -> T:
-template <class T> T snk_h_ov1_first(snakehead::tuple_of<T> xs)
+template <class T> T snk_h_ov1_first(tuple_of<T> xs)
 {
     SNK_DEF_LEAF("first", 49, T);
 
     // L50: return xs[0]
-    T item_1 = snakehead::unfilled<T>();
+    T item_1 = py::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 50);
     return item_1;
 }
 
 // L53: def apply(f: collections.abc.Callable[[int], int], xs: abc.Iterable[int]) -> list[int]:
-snakehead::list<snakehead::Int> apply(snakehead::fn<snakehead::Int(snakehead::Int)> f,
-        snakehead::list<snakehead::Int> xs);
+list<Int> apply(fn<Int(Int)> f, list<Int> xs);
 
 // L53: def apply(f: collections.abc.Callable[[int], int], xs: abc.Iterable[int]) -> list[int]:
-snakehead::list<snakehead::Int> snk_h_ov1_apply(snakehead::fn<snakehead::Int(snakehead::Int)> f,
-        snakehead::tuple_of<snakehead::Int> xs);
+list<Int> snk_h_ov1_apply(fn<Int(Int)> f, tuple_of<Int> xs);
 
 // L53: def apply(f: collections.abc.Callable[[int], int], xs: abc.Iterable[int]) -> list[int]:
-snakehead::list<snakehead::Int> snk_h_ov2_apply(snakehead::fn<snakehead::Int(snakehead::Int)> f,
-        snakehead::Iterator<snakehead::Int>* xs);
+list<Int> snk_h_ov2_apply(fn<Int(Int)> f, Iterator<Int>* xs);
 
 // L57: def shadow(t: list[int], field: int) -> int:
-SNK_SMALL snakehead::Int shadow(snakehead::list<snakehead::Int> t, snakehead::Int field);
+SNK_SMALL Int shadow(list<Int> t, Int field);
 
 // L83: def go(r: R, u: UserId, m: t.Literal["t.a", "b"]) -> str:
-template <R_protocol R_r> snakehead::str go(R_r r, snakehead::Int u, snakehead::str m)
+template <R_protocol R_r> str go(R_r r, Int u, str m)
 {
-    SNK_DEF("go", 83, snakehead::str);
+    SNK_DEF("go", 83, str);
 
     // L84: return f"{r.run()} {u} {m} {u + 1}"
-    snakehead::Int run_1 = r->run();  SNK_CHECK(84);  SNK_ROOTS((snakehead::str) value_1);
-    snakehead::str value_1 = snakehead::format(run_1, " ", u, " ", m, " ", u + 1);
+    Int run_1 = r->run();  SNK_CHECK(84);  SNK_ROOTS((str) value_1);
+    str value_1 = py::format(run_1, " ", u, " ", m, " ", u + 1);
             SNK_KEEP(value_1); SNK_CHECK_GC(84);
     return value_1;
 }
 
 // L92: lambda x:
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int x);
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L92: lambda x:
 struct lambda_closure_1 {
-    snakehead::Int operator()(snakehead::Int x);
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L87: def main() -> None:

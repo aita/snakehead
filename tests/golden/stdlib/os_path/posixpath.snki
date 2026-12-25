@@ -24,4 +24,4 @@ def isdir(s: PathLike | int | str) -> bool: may raise Exception, IndexError, Run
 def isjunction(path: PathLike | str) -> bool: noalloc; escapes path
 def commonprefix(m: Iterator[str]) -> str: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface cdb41d2ccd9047c94c919a519a34edb5
+cpp-interface e41928d4a386f229e0a69a23d5b3412c

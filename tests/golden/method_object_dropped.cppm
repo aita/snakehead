@@ -14,45 +14,50 @@ export module method_object_dropped;
 
 import snakehead;
 
-export namespace snk::method_object_dropped {
+namespace snk::method_object_dropped {
 
-inline constexpr const char* snk_file_ = "method_object_dropped.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::method_object_dropped
+
+export namespace snk::method_object_dropped {
 
 struct Node;
 
 // L4: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Node> node{};
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Node> node{};
 
     // L5: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L9: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Holder> holder{};
-    snakehead::str name{};
-    snakehead::list<snakehead::Int> items{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Holder> holder{};
+    str name{};
+    list<Int> items{};
 
     // L10: def __init__(self, holder: Holder, name: str) -> None:
-    SNK_SMALL void init_(Holder* holder, snakehead::str name);
+    SNK_SMALL void init_(Holder* holder, str name);
 
     // L15: def leave(self) -> str:
-    snakehead::str leave();
+    str leave();
 
     // L21: def twice(self) -> int:
-    snakehead::Int twice();
+    Int twice();
 
     // L26: def grown(self, k: int) -> int:
-    SNK_SMALL snakehead::Int grown(snakehead::Int k);
+    SNK_SMALL Int grown(Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L31: def main() -> None:

@@ -21,204 +21,168 @@ import re._constants;
 
 namespace snk::std_re {
 
-// L5: def shown(m: re.Match[str] | None) -> str:
-SNK_SMALL snakehead::str shown(::snk::re::Match<snakehead::str>* m)
-{
-    SNK_DEF("shown", 5, snakehead::str);
+using py::IndexError, py::Iterator, py::Optional, py::ValueError, py::dict, py::fn, py::list,
+        py::none, py::tuple_of;
 
-    if (m == nullptr) {
+constexpr const char* snk_file_ = "std_re.py";
+
+// L5: def shown(m: re.Match[str] | None) -> str:
+SNK_SMALL str shown(::snk::re::Match<str>* m)
+{
+    SNK_DEF("shown", 5, str);
+
+    if (m == none) {
         return "None";
     }
     // L8: return f"{m.span()} {m.groups()} {m.lastindex} {m.lastgroup}"
-    std::pair<snakehead::Int, snakehead::Int> span_1 =
-            m->span(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
+    std::pair<Int, Int> span_1 = m->span(std::variant<Int, str>{std::in_place_index<0>, 0});
             SNK_CHECK(8);
-            SNK_ROOTS(m, span_1, (snakehead::str) tmp_1,
-                    (snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>) groups_1,
-                    (snakehead::str) tmp_2);
-    snakehead::str tmp_1 = snakehead::str(snakehead::repr_text(span_1));
+            SNK_ROOTS(m, span_1, (str) tmp_1, (tuple_of<Optional<str>>) groups_1, (str) tmp_2);
+    str tmp_1 = str(py::repr_text(span_1));
             SNK_KEEP(tmp_1, span_1); SNK_DROP(span_1); SNK_CHECK_GC(8);
-    snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> groups_1 =
-            m->groups(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    tuple_of<Optional<str>> groups_1 = m->groups(Optional<str>{py::nothing});
             SNK_KEEP(groups_1); SNK_CHECK(8);
-    snakehead::str tmp_2 = snakehead::str(::snk::std_re::union_text_(m->lastindex));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-    return snakehead::format(tmp_1, " ", groups_1, " ", tmp_2, " ",
-            ::snk::std_re::union_text_(m->lastgroup()));
+    str tmp_2 = str(std_re::union_text_(m->lastindex));  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
+    return py::format(tmp_1, " ", groups_1, " ", tmp_2, " ", std_re::union_text_(m->lastgroup()));
 }
 
 // L11: def functions() -> None:
 void functions()
 {
     SNK_DEF("functions", 11, void);
-    SNK_ROOTS((::snk::re::Match<snakehead::str>*) match_1, (snakehead::str) shown_1,
-            (::snk::re::Match<snakehead::str>*) match_2, (snakehead::str) shown_2,
-            (::snk::re::Match<snakehead::str>*) search_1, (snakehead::str) shown_3,
-            (::snk::re::Match<snakehead::str>*) fullmatch_1, (snakehead::str) shown_4,
-            (::snk::re::Match<snakehead::str>*) fullmatch_2, (snakehead::str) shown_5,
-            (snakehead::str) sub_1, (snakehead::str) sub_2,
-            (std::pair<snakehead::str, snakehead::Int>) subn_1, (snakehead::str) sub_3,
-            (::snk::re::Pattern<snakehead::str>*) compile_1,
-            (snakehead::list<snakehead::str>) _split_texts_1,
-            (snakehead::list<std::variant<snakehead::str, std::monostate>>) split_1,
-            (::snk::re::Pattern<snakehead::str>*) compile_2,
-            (snakehead::list<snakehead::str>) _split_texts_2,
-            (::snk::re::Pattern<snakehead::str>*) compile_3,
-            (snakehead::list<snakehead::str>) _split_texts_3,
-            (snakehead::list<snakehead::str>) snk_h_comp_17_10,
-            (::snk::re::Match<snakehead::str>*) snk_h_v_m_17_10,
-            (snakehead::Iterator<::snk::re::Match<snakehead::str>*>*) finditer_1,
-            (snakehead::Iterator<::snk::re::Match<snakehead::str>*>*) generator_1,
-            (snakehead::list<snakehead::Int>) snk_h_comp_17_67,
-            (::snk::re::Match<snakehead::str>*) snk_h_v_m_17_67,
-            (snakehead::Iterator<::snk::re::Match<snakehead::str>*>*) finditer_2,
-            (snakehead::Iterator<::snk::re::Match<snakehead::str>*>*) generator_2,
-            (snakehead::str) escape_1, (snakehead::bytes) escape_2);
+    SNK_ROOTS((::snk::re::Match<str>*) match_1, (str) shown_1, (::snk::re::Match<str>*) match_2,
+            (str) shown_2, (::snk::re::Match<str>*) search_1, (str) shown_3,
+            (::snk::re::Match<str>*) fullmatch_1, (str) shown_4,
+            (::snk::re::Match<str>*) fullmatch_2, (str) shown_5, (str) sub_1, (str) sub_2,
+            (std::pair<str, Int>) subn_1, (str) sub_3, (::snk::re::Pattern<str>*) compile_1,
+            (list<str>) _split_texts_1, (list<Optional<str>>) split_1,
+            (::snk::re::Pattern<str>*) compile_2, (list<str>) _split_texts_2,
+            (::snk::re::Pattern<str>*) compile_3, (list<str>) _split_texts_3, (list<str>) comp,
+            (::snk::re::Match<str>*) m, (Iterator<::snk::re::Match<str>*>*) finditer_1,
+            (Iterator<::snk::re::Match<str>*>*) generator_1, (list<Int>) comp_2,
+            (::snk::re::Match<str>*) m_2, (Iterator<::snk::re::Match<str>*>*) finditer_2,
+            (Iterator<::snk::re::Match<str>*>*) generator_2, (str) escape_1, (bytes) escape_2);
 
     // L12: print(shown(re.match(r"a(b)?", "abc")), shown(re.match("b", "abc")),
     //         shown(re.search("b", "abc")))
-    ::snk::re::Match<snakehead::str>* match_1 =
-            ::snk::re::match<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Match<str>* match_1 =
+            ::snk::re::match<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "a(b)?"}, "abc", 0);  SNK_KEEP(match_1); SNK_CHECK_GC(12);
-    snakehead::str shown_1 = ::snk::std_re::shown(match_1);  SNK_KEEP(shown_1); SNK_CHECK(12);
-    ::snk::re::Match<snakehead::str>* match_2 =
-            ::snk::re::match<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    str shown_1 = std_re::shown(match_1);  SNK_KEEP(shown_1); SNK_CHECK(12);
+    ::snk::re::Match<str>* match_2 =
+            ::snk::re::match<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "b"}, "abc", 0);  SNK_KEEP(match_2); SNK_CHECK(12);
-    snakehead::str shown_2 = ::snk::std_re::shown(match_2);  SNK_KEEP(shown_2); SNK_CHECK(12);
-    ::snk::re::Match<snakehead::str>* search_1 =
-            ::snk::re::search<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    str shown_2 = std_re::shown(match_2);  SNK_KEEP(shown_2); SNK_CHECK(12);
+    ::snk::re::Match<str>* search_1 =
+            ::snk::re::search<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "b"}, "abc", 0);  SNK_KEEP(search_1); SNK_CHECK(12);
-    snakehead::str shown_3 = ::snk::std_re::shown(search_1);  SNK_KEEP(shown_3); SNK_CHECK(12);
-    snakehead::print(shown_1, shown_2, shown_3);
-            SNK_KEEP(shown_1, shown_2, shown_3); SNK_CHECK_GC(12);
+    str shown_3 = std_re::shown(search_1);  SNK_KEEP(shown_3); SNK_CHECK(12);
+    py::print(shown_1, shown_2, shown_3);  SNK_KEEP(shown_1, shown_2, shown_3); SNK_CHECK_GC(12);
     // L13: print(shown(re.fullmatch("a|ab", "ab")), shown(re.fullmatch("a", "ab")))
-    ::snk::re::Match<snakehead::str>* fullmatch_1 =
-            ::snk::re::fullmatch<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Match<str>* fullmatch_1 =
+            ::snk::re::fullmatch<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "a|ab"}, "ab", 0);  SNK_KEEP(fullmatch_1); SNK_CHECK(13);
-    snakehead::str shown_4 = ::snk::std_re::shown(fullmatch_1);  SNK_KEEP(shown_4); SNK_CHECK(13);
-    ::snk::re::Match<snakehead::str>* fullmatch_2 =
-            ::snk::re::fullmatch<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    str shown_4 = std_re::shown(fullmatch_1);  SNK_KEEP(shown_4); SNK_CHECK(13);
+    ::snk::re::Match<str>* fullmatch_2 =
+            ::snk::re::fullmatch<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "a"}, "ab", 0);  SNK_KEEP(fullmatch_2); SNK_CHECK(13);
-    snakehead::str shown_5 = ::snk::std_re::shown(fullmatch_2);  SNK_KEEP(shown_5); SNK_CHECK(13);
-    snakehead::print(shown_4, shown_5);  SNK_KEEP(shown_4, shown_5); SNK_CHECK_GC(13);
+    str shown_5 = std_re::shown(fullmatch_2);  SNK_KEEP(shown_5); SNK_CHECK(13);
+    py::print(shown_4, shown_5);  SNK_KEEP(shown_4, shown_5); SNK_CHECK_GC(13);
     // L14: print(re.sub(r"\s+", " ", "a  b \t\nc"), re.sub("a", "b", "aaa", count=2),
     //         re.subn("(?i)B", "x", "abAB"))
-    snakehead::str sub_1 = ::snk::re::sub<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-            std::in_place_index<1>, "\\s+"},
-            std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
-            snakehead::str>{std::in_place_index<1>, " "}, "a  b \t\nc", 0, 0);
-            SNK_KEEP(sub_1); SNK_CHECK(14);
-    snakehead::str sub_2 = ::snk::re::sub<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-            std::in_place_index<1>, "a"},
-            std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
-            snakehead::str>{std::in_place_index<1>, "b"}, "aaa", 2, 0);
-            SNK_KEEP(sub_2); SNK_CHECK(14);
-    std::pair<snakehead::str, snakehead::Int> subn_1 =
-            ::snk::re::subn<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-            std::in_place_index<1>, "(?i)B"},
-            std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
-            snakehead::str>{std::in_place_index<1>, "x"}, "abAB", 0, 0);
-            SNK_KEEP(subn_1); SNK_CHECK_GC(14);
-    snakehead::print(sub_1, sub_2, subn_1);  SNK_KEEP(sub_1, sub_2, subn_1); SNK_CHECK_GC(14);
+    str sub_1 = ::snk::re::sub<str>(
+            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "\\s+"},
+            std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>, " "},
+            "a  b \t\nc", 0, 0);  SNK_KEEP(sub_1); SNK_CHECK(14);
+    str sub_2 = ::snk::re::sub<str>(
+            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "a"},
+            std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>, "b"}, "aaa",
+            2, 0);  SNK_KEEP(sub_2); SNK_CHECK(14);
+    std::pair<str, Int> subn_1 = ::snk::re::subn<str>(
+            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "(?i)B"},
+            std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>, "x"}, "abAB",
+            0, 0);  SNK_KEEP(subn_1); SNK_CHECK_GC(14);
+    py::print(sub_1, sub_2, subn_1);  SNK_KEEP(sub_1, sub_2, subn_1); SNK_CHECK_GC(14);
     // L15: print(re.sub(r"(\w+) (?P<b>\w+)", r"\g<b> \1\n\x\g<0>".replace("\\x", ""), "one two"))
-    snakehead::str sub_3 = ::snk::re::sub<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-            std::in_place_index<1>, "(\\w+) (?P<b>\\w+)"},
-            std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
-            snakehead::str>{std::in_place_index<1>,
-            snakehead::str("\\g<b> \\1\\n\\x\\g<0>").replace("\\x", "")}, "one two", 0, 0);
+    str sub_3 = ::snk::re::sub<str>(
+            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
+            "(\\w+) (?P<b>\\w+)"},
+            std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>,
+            str("\\g<b> \\1\\n\\x\\g<0>").replace("\\x", "")}, "one two", 0, 0);
             SNK_KEEP(sub_3); SNK_CHECK_GC(15);
-    snakehead::print(sub_3);  SNK_KEEP(sub_3); SNK_CHECK_GC(15);
+    py::print(sub_3);  SNK_KEEP(sub_3); SNK_CHECK_GC(15);
     // L16: print(re.split("[,;]", "a,b;c"), re.split("([,;])", "a,b;c"), re.split(",", "a,b,c",
     //         maxsplit=1), re.split("x*", "axb"))
-    ::snk::re::Pattern<snakehead::str>* compile_1 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_1 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "[,;]"}, 0);  SNK_KEEP(compile_1); SNK_CHECK(16);
-    snakehead::list<snakehead::str> _split_texts_1 = compile_1->_split_texts("a,b;c", 0);
+    list<str> _split_texts_1 = compile_1->_split_texts("a,b;c", 0);
             SNK_KEEP(_split_texts_1); SNK_CHECK(16);
-    snakehead::list<std::variant<snakehead::str, std::monostate>> split_1 =
-            ::snk::re::split<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-            std::in_place_index<1>, "([,;])"}, "a,b;c", 0, 0);  SNK_KEEP(split_1); SNK_CHECK_GC(16);
-    ::snk::re::Pattern<snakehead::str>* compile_2 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    list<Optional<str>> split_1 = ::snk::re::split<str>(
+            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "([,;])"}, "a,b;c",
+            0, 0);  SNK_KEEP(split_1); SNK_CHECK_GC(16);
+    ::snk::re::Pattern<str>* compile_2 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, ","}, 0);  SNK_KEEP(compile_2); SNK_CHECK(16);
-    snakehead::list<snakehead::str> _split_texts_2 = compile_2->_split_texts("a,b,c", 1);
+    list<str> _split_texts_2 = compile_2->_split_texts("a,b,c", 1);
             SNK_KEEP(_split_texts_2); SNK_CHECK(16);
-    ::snk::re::Pattern<snakehead::str>* compile_3 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_3 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "x*"}, 0);  SNK_KEEP(compile_3); SNK_CHECK(16);
-    snakehead::list<snakehead::str> _split_texts_3 = compile_3->_split_texts("axb", 0);
+    list<str> _split_texts_3 = compile_3->_split_texts("axb", 0);
             SNK_KEEP(_split_texts_3); SNK_CHECK(16);
-    snakehead::print(_split_texts_1, split_1, _split_texts_2, _split_texts_3);
+    py::print(_split_texts_1, split_1, _split_texts_2, _split_texts_3);
             SNK_KEEP(_split_texts_1, _split_texts_2, _split_texts_3, split_1); SNK_CHECK_GC(16);
     // L17: print([m.group() for m in re.finditer(r"\w+", "It's a test")], [m.start() for m in
     //         re.finditer("x*", "axb")])
-    snakehead::list<snakehead::str> snk_h_comp_17_10;  SNK_KEEP(snk_h_comp_17_10);
-    ::snk::re::Match<snakehead::str>* snk_h_v_m_17_10 = nullptr;
+    list<str> comp;  SNK_KEEP(comp);
+    ::snk::re::Match<str>* m = nullptr;
     // L17: [m.group() for m in re.finditer(r"\w+", "It's a test")], [m.start() for m in
     //         re.finditer("x*", "axb")])
-    snakehead::Iterator<::snk::re::Match<snakehead::str>*>* finditer_1 =
-            ::snk::re::finditer<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    Iterator<::snk::re::Match<str>*>* finditer_1 =
+            ::snk::re::finditer<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "\\w+"}, "It's a test", 0);
             SNK_KEEP(finditer_1); SNK_CHECK(17);
-    snakehead::Iterator<::snk::re::Match<snakehead::str>*>* generator_1 = finditer_1;
-            SNK_KEEP(generator_1);
+    Iterator<::snk::re::Match<str>*>* generator_1 = finditer_1;  SNK_KEEP(generator_1);
     SNK_TRY {
-        while (generator_1->next(snk_h_v_m_17_10)) {  SNK_KEEP(snk_h_v_m_17_10); SNK_GC_POLL(17);
-            snk_h_comp_17_10.append(snk_h_v_m_17_10->_whole());
+        while (generator_1->next(m)) {  SNK_KEEP(m); SNK_GC_POLL(17);
+            comp.append(m->_whole());
         }
-                SNK_KEEP(snk_h_v_m_17_10);
+                SNK_KEEP(m);
     } SNK_FINALLY {
-        snakehead::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(17);
-    snakehead::list<snakehead::Int> snk_h_comp_17_67;  SNK_KEEP(snk_h_comp_17_67);
-    ::snk::re::Match<snakehead::str>* snk_h_v_m_17_67 = nullptr;
+    list<Int> comp_2;  SNK_KEEP(comp_2);
+    ::snk::re::Match<str>* m_2 = nullptr;
     // L17: [m.start() for m in re.finditer("x*", "axb")])
-    snakehead::Iterator<::snk::re::Match<snakehead::str>*>* finditer_2 =
-            ::snk::re::finditer<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    Iterator<::snk::re::Match<str>*>* finditer_2 =
+            ::snk::re::finditer<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "x*"}, "axb", 0);  SNK_KEEP(finditer_2); SNK_CHECK(17);
-    snakehead::Iterator<::snk::re::Match<snakehead::str>*>* generator_2 = finditer_2;
-            SNK_KEEP(generator_2);
+    Iterator<::snk::re::Match<str>*>* generator_2 = finditer_2;  SNK_KEEP(generator_2);
     SNK_TRY {
-        while (generator_2->next(snk_h_v_m_17_67)) {  SNK_KEEP(snk_h_v_m_17_67); SNK_GC_POLL(17);
+        while (generator_2->next(m_2)) {  SNK_KEEP(m_2); SNK_GC_POLL(17);
             // L17: [m.start() for m in re.finditer("x*", "axb")])
-            snakehead::Int start_1 = snk_h_v_m_17_67->start(
-                    std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
+            Int start_1 = m_2->start(std::variant<Int, str>{std::in_place_index<0>, 0});
                     SNK_CHECK(17);
-            snk_h_comp_17_67.append(start_1);
+            comp_2.append(start_1);
         }
-                SNK_KEEP(snk_h_v_m_17_67);
+                SNK_KEEP(m_2);
     } SNK_FINALLY {
-        snakehead::close_generator(generator_2);  SNK_KEEP(generator_2); SNK_GC();
+        py::close_generator(generator_2);  SNK_KEEP(generator_2); SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(17);
-    snakehead::print(snk_h_comp_17_10, snk_h_comp_17_67);
-            SNK_KEEP(snk_h_comp_17_10, snk_h_comp_17_67); SNK_CHECK_GC(17);
+    py::print(comp, comp_2);  SNK_KEEP(comp, comp_2); SNK_CHECK_GC(17);
     // L18: print(re.escape("a+b=c (d)\n"), re.escape(b"1.5\xff"), re.escape(""))
-    snakehead::str escape_1 = ::snk::re::escape<snakehead::str>("a+b=c (d)\n");
+    str escape_1 = ::snk::re::escape<str>("a+b=c (d)\n");
             SNK_KEEP(escape_1);
             SNK_DROP(_split_texts_1, _split_texts_2, _split_texts_3, compile_1, compile_2);
             SNK_DROP(compile_3, finditer_1, finditer_2, fullmatch_1, fullmatch_2, generator_1);
             SNK_DROP(generator_2, match_1, match_2, search_1, shown_1, shown_2, shown_3, shown_4);
-            SNK_DROP(shown_5, snk_h_comp_17_10, snk_h_comp_17_67, snk_h_v_m_17_10, snk_h_v_m_17_67);
-            SNK_DROP(split_1, sub_1, sub_2, sub_3, subn_1); SNK_CHECK_GC(18);
-    snakehead::bytes escape_2 = ::snk::re::escape<snakehead::bytes>(
-            snakehead::bytes_literal<"1.5\377">());  SNK_KEEP(escape_2); SNK_CHECK_GC(18);
-    snakehead::str escape_3 = ::snk::re::escape<snakehead::str>("");  SNK_CHECK(18);
-    snakehead::print(escape_1, escape_2, escape_3);
+            SNK_DROP(shown_5, comp, comp_2, m, m_2, split_1, sub_1, sub_2); SNK_DROP(sub_3, subn_1);
+            SNK_CHECK_GC(18);
+    bytes escape_2 = ::snk::re::escape<bytes>(py::bytes_literal<"1.5\377">());
+            SNK_KEEP(escape_2); SNK_CHECK_GC(18);
+    str escape_3 = ::snk::re::escape<str>("");  SNK_CHECK(18);
+    py::print(escape_1, escape_2, escape_3);
             SNK_KEEP(escape_1, escape_2); SNK_DROP(escape_1, escape_2); SNK_CHECK_GC(18);
 }
 
@@ -226,125 +190,98 @@ void functions()
 void the_match()
 {
     SNK_DEF("the_match", 21, void);
-    SNK_ROOTS((::snk::re::Match<snakehead::str>*) m,
-            (snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>) groups_1,
-            (snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>) groups_2,
-            (
-            snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>) groupdict_1, (snakehead::str) snk_u,
-            (snakehead::Int) snk_u_1, (snakehead::dict<snakehead::str, snakehead::Int>) snk_u_2,
-            (snakehead::str) snk_u_3, (snakehead::str) expand_1,
-            (snakehead::shadow::ErasedWide) snk_held_27, (snakehead::Int) bad,
-            (snakehead::str) tmp_2);
+    SNK_ROOTS((::snk::re::Match<str>*) m, (tuple_of<Optional<str>>) groups_1,
+            (tuple_of<Optional<str>>) groups_2, (dict<str, Optional<str>>) groupdict_1, (str) snk_u,
+            (Int) snk_u_1, (dict<str, Int>) snk_u_2, (str) snk_u_3, (str) expand_1,
+            (py::shadow::ErasedWide) held, (Int) bad, (str) tmp_2);
 
-    ::snk::re::Match<snakehead::str>* m =
-            ::snk::re::search<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-            std::in_place_index<1>, "(?P<year>\\d{4})-(?P<month>\\d\\d)(-(?P<day>\\d\\d))?"},
-            "on 2024-05, or so", 0);  SNK_KEEP(m); SNK_CHECK_GC(22);
-    if (!(m != nullptr)) {
-        snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(23);
+    ::snk::re::Match<str>* m = ::snk::re::search<str>(
+            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
+            "(?P<year>\\d{4})-(?P<month>\\d\\d)(-(?P<day>\\d\\d))?"}, "on 2024-05, or so", 0);
+            SNK_KEEP(m); SNK_CHECK_GC(22);
+    if (!(m != none)) {
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(23);
     }
     // L24: print(m, m.start(), m.end(), m.span("month"), m.span("day"), m.start(3), m.pos,
     //         m.endpos)
-    snakehead::Int snk_h_print_arg1_24_4 =
-            m->start(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
+    Int print_arg1 = m->start(std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_CHECK(24);
+    Int print_arg2 = m->end(std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_CHECK(24);
+    std::pair<Int, Int> print_arg3 =
+            m->span(std::variant<Int, str>{std::in_place_index<1>, "month"});  SNK_CHECK(24);
+    std::pair<Int, Int> print_arg4 = m->span(std::variant<Int, str>{std::in_place_index<1>, "day"});
             SNK_CHECK(24);
-    snakehead::Int snk_h_print_arg2_24_4 =
-            m->end(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
-            SNK_CHECK(24);
-    std::pair<snakehead::Int, snakehead::Int> snk_h_print_arg3_24_4 =
-            m->span(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "month"});
-            SNK_CHECK(24);
-    std::pair<snakehead::Int, snakehead::Int> snk_h_print_arg4_24_4 =
-            m->span(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "day"});
-            SNK_CHECK(24);
-    snakehead::Int snk_h_print_arg5_24_4 =
-            m->start(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 3});
-            SNK_CHECK(24);
-    snakehead::Int snk_h_print_arg6_24_4 = m->pos;
-    snakehead::Int snk_h_print_arg7_24_4 = m->endpos;
-    snakehead::str snk_h_print_text0_24_4 = m->str_();  SNK_CHECK(24);
-    snakehead::print(snk_h_print_text0_24_4, snk_h_print_arg1_24_4, snk_h_print_arg2_24_4,
-            snk_h_print_arg3_24_4, snk_h_print_arg4_24_4, snk_h_print_arg5_24_4,
-            snk_h_print_arg6_24_4, snk_h_print_arg7_24_4);  SNK_CHECK_GC(24);
+    Int print_arg5 = m->start(std::variant<Int, str>{std::in_place_index<0>, 3});  SNK_CHECK(24);
+    Int print_arg6 = m->pos;
+    Int print_arg7 = m->endpos;
+    str print_text0 = m->str_();  SNK_CHECK(24);
+    py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4, print_arg5, print_arg6,
+            print_arg7);  SNK_CHECK_GC(24);
     // L25: print(m.groups(), m.groups("?"), m.groupdict(), m.groupdict("-"))
-    snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> groups_1 =
-            m->groups(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    tuple_of<Optional<str>> groups_1 = m->groups(Optional<str>{py::nothing});
             SNK_KEEP(groups_1); SNK_CHECK(25);
-    snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> groups_2 =
-            m->groups(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "?"});
+    tuple_of<Optional<str>> groups_2 = m->groups(Optional<str>{py::some, "?"});
             SNK_KEEP(groups_2); SNK_CHECK(25);
-    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> groupdict_1 =
-            m->groupdict(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    dict<str, Optional<str>> groupdict_1 = m->groupdict(Optional<str>{py::nothing});
             SNK_KEEP(groupdict_1); SNK_CHECK(25);
-    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> groupdict_2 =
-            m->groupdict(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "-"});
+    dict<str, Optional<str>> groupdict_2 = m->groupdict(Optional<str>{py::some, "-"});
             SNK_CHECK(25);
-    snakehead::print(groups_1, groups_2, groupdict_1, groupdict_2);
+    py::print(groups_1, groups_2, groupdict_1, groupdict_2);
             SNK_KEEP(groupdict_1, groups_1, groups_2); SNK_DROP(groupdict_1, groups_1, groups_2);
             SNK_CHECK_GC(25);
     // L26: print(m.re.pattern, m.re.groups, m.re.groupindex, m.string, m.regs)
-    snakehead::str snk_u = m->re->pattern;  SNK_KEEP(snk_u);
-    snakehead::Int snk_u_1 = m->re->groups;  SNK_KEEP(snk_u_1);
-    snakehead::dict<snakehead::str, snakehead::Int> snk_u_2 = m->re->groupindex();
-            SNK_KEEP(snk_u_2);
-    snakehead::str snk_u_3 = m->string;  SNK_KEEP(snk_u_3);
-    snakehead::tuple_of<std::pair<snakehead::Int, snakehead::Int>> regs_1 = m->regs();
-            SNK_CHECK(26);
-    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, regs_1);
+    str snk_u = m->re->pattern;  SNK_KEEP(snk_u);
+    Int snk_u_1 = m->re->groups;  SNK_KEEP(snk_u_1);
+    dict<str, Int> snk_u_2 = m->re->groupindex();  SNK_KEEP(snk_u_2);
+    str snk_u_3 = m->string;  SNK_KEEP(snk_u_3);
+    tuple_of<std::pair<Int, Int>> regs_1 = m->regs();  SNK_CHECK(26);
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, regs_1);
             SNK_KEEP(snk_u, snk_u_1, snk_u_2, snk_u_3); SNK_DROP(snk_u, snk_u_2, snk_u_3);
             SNK_CHECK_GC(26);
     // L27: print(m.expand(r"\g<month>/\1[\4]"), m.lastindex, m.lastgroup)
-    snakehead::str expand_1 = m->expand("\\g<month>/\\1[\\4]");  SNK_KEEP(expand_1); SNK_CHECK(27);
-    snakehead::print(expand_1, ::snk::std_re::union_text_(m->lastindex),
-            ::snk::std_re::union_text_(m->lastgroup()));
+    str expand_1 = m->expand("\\g<month>/\\1[\\4]");  SNK_KEEP(expand_1); SNK_CHECK(27);
+    py::print(expand_1, std_re::union_text_(m->lastindex), std_re::union_text_(m->lastgroup()));
             SNK_KEEP(expand_1); SNK_DROP(expand_1); SNK_CHECK_GC(27);
     {
-        auto&& snk_held_27 = snakehead::list<snakehead::Int>{5, -1};  SNK_KEEP(snk_held_27);
-        for (snakehead::Int bad : snk_held_27) {  SNK_KEEP(bad); SNK_GC_POLL(28);
+        auto&& held = list<Int>{5, -1};  SNK_KEEP(held);
+        for (Int bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(28);
             SNK_TRY {
-                m->start(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, bad});
-                        SNK_CHECK(30);
-            } SNK_EXCEPT(snakehead::IndexError, e) {
+                m->start(std::variant<Int, str>{std::in_place_index<0>, bad});  SNK_CHECK(30);
+            } SNK_EXCEPT(IndexError, e) {
                 // L32: print(e)
-                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(32);
-                snakehead::print(tmp_1);  SNK_CHECK(32);
+                str tmp_1 = py::exception_str(e);  SNK_CHECK(32);
+                py::print(tmp_1);  SNK_CHECK(32);
             } SNK_END_TRY
         }
     }
     SNK_TRY {
-        m->end(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "hour"});
-                SNK_CHECK(34);
-    } SNK_EXCEPT(snakehead::IndexError, e) {
+        m->end(std::variant<Int, str>{std::in_place_index<1>, "hour"});  SNK_CHECK(34);
+    } SNK_EXCEPT(IndexError, e) {
         // L36: print(e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(36);
-        snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(36);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(36);
+        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(36);
     } SNK_END_TRY
 }
 
-snakehead::str double_closure_0::operator()(::snk::re::Match<snakehead::str>* m)
+str double_closure_0::operator()(::snk::re::Match<str>* m)
 {
-    SNK_DEF("double", 40, snakehead::str);
+    SNK_DEF("double", 40, str);
 
     // L41: return m.re.pattern + str(m.end())
-    snakehead::str tmp_1 = m->re->pattern;
-    snakehead::Int end_1 =
-            m->end(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
-            SNK_CHECK(41);  SNK_ROOTS((snakehead::str) value_1);
-    snakehead::str value_1 = snakehead::format(tmp_1, end_1);  SNK_KEEP(value_1); SNK_CHECK_GC(41);
+    str tmp_1 = m->re->pattern;
+    Int end_1 = m->end(std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_CHECK(41);
+            SNK_ROOTS((str) value_1);
+    str value_1 = py::format(tmp_1, end_1);  SNK_KEEP(value_1); SNK_CHECK_GC(41);
     return value_1;
 }
 
-snakehead::str lambda_closure_1::operator()(::snk::re::Match<snakehead::str>* m)
+str lambda_closure_1::operator()(::snk::re::Match<str>* m)
 {
-    SNK_DEF("<lambda>", 43, snakehead::str);
+    SNK_DEF("<lambda>", 43, str);
 
     // L43: str(m.end() * n), "a1b22c333"))
-    snakehead::Int end_1 =
-            m->end(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
-            SNK_CHECK(43);  SNK_ROOTS(end_1, (snakehead::str) tmp_1);
-    snakehead::str tmp_1 = snakehead::to_str(end_1 * n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+    Int end_1 = m->end(std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_CHECK(43);
+            SNK_ROOTS(end_1, (str) tmp_1);
+    str tmp_1 = py::to_str(end_1 * n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
     return tmp_1;
 }
 
@@ -353,44 +290,33 @@ void callbacks()
 {
     SNK_DEF("callbacks", 39, void);
 
-    snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)> double_ = double_closure_0{};
-    std::int64_t n = 3;
-            SNK_ROOTS(double_, (snakehead::str) sub_1, (snakehead::str) sub_3,
-                    (snakehead::str) sub_4);
+    fn<str(::snk::re::Match<str>*)> double_ = double_closure_0{};
+    std::int64_t n = 3;  SNK_ROOTS(double_, (str) sub_1, (str) sub_3, (str) sub_4);
     // L43: print(re.sub("a", double, "banana"), re.sub(r"\d+", lambda m: str(m.end() * n),
     //         "a1b22c333"))
-    snakehead::str sub_1 = ::snk::re::sub<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-            std::in_place_index<1>, "a"},
-            std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
-            snakehead::str>{std::in_place_index<0>, double_}, "banana", 0, 0);
-            SNK_KEEP(sub_1); SNK_DROP(double_); SNK_CHECK_GC(43);
-    snakehead::str sub_2 = ::snk::re::sub<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-            std::in_place_index<1>, "\\d+"},
-            std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
-            snakehead::str>{std::in_place_index<0>, lambda_closure_1{n}}, "a1b22c333", 0, 0);
-            SNK_CHECK(43);
-    snakehead::print(sub_1, sub_2);  SNK_KEEP(sub_1); SNK_DROP(sub_1); SNK_CHECK_GC(43);
+    str sub_1 = ::snk::re::sub<str>(
+            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "a"},
+            std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<0>, double_},
+            "banana", 0, 0);  SNK_KEEP(sub_1); SNK_DROP(double_); SNK_CHECK_GC(43);
+    str sub_2 = ::snk::re::sub<str>(
+            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "\\d+"},
+            std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<0>,
+            lambda_closure_1{n}}, "a1b22c333", 0, 0);  SNK_CHECK(43);
+    py::print(sub_1, sub_2);  SNK_KEEP(sub_1); SNK_DROP(sub_1); SNK_CHECK_GC(43);
     // L44: print(re.sub("", "-", "abc"), re.sub("b*", "x", "abc"), re.sub("$", "!", "a\n"))
-    snakehead::str sub_3 = ::snk::re::sub<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-            std::in_place_index<1>, ""},
-            std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
-            snakehead::str>{std::in_place_index<1>, "-"}, "abc", 0, 0);
-            SNK_KEEP(sub_3); SNK_CHECK(44);
-    snakehead::str sub_4 = ::snk::re::sub<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-            std::in_place_index<1>, "b*"},
-            std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
-            snakehead::str>{std::in_place_index<1>, "x"}, "abc", 0, 0);
-            SNK_KEEP(sub_4); SNK_CHECK(44);
-    snakehead::str sub_5 = ::snk::re::sub<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-            std::in_place_index<1>, "$"},
-            std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
-            snakehead::str>{std::in_place_index<1>, "!"}, "a\n", 0, 0);  SNK_CHECK(44);
-    snakehead::print(sub_3, sub_4, sub_5);
+    str sub_3 = ::snk::re::sub<str>(
+            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, ""},
+            std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>, "-"}, "abc",
+            0, 0);  SNK_KEEP(sub_3); SNK_CHECK(44);
+    str sub_4 = ::snk::re::sub<str>(
+            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "b*"},
+            std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>, "x"}, "abc",
+            0, 0);  SNK_KEEP(sub_4); SNK_CHECK(44);
+    str sub_5 = ::snk::re::sub<str>(
+            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "$"},
+            std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>, "!"}, "a\n",
+            0, 0);  SNK_CHECK(44);
+    py::print(sub_3, sub_4, sub_5);
             SNK_KEEP(sub_3, sub_4); SNK_DROP(sub_3, sub_4); SNK_CHECK_GC(44);
 }
 
@@ -399,167 +325,141 @@ void wide()
 {
     SNK_DEF("wide", 47, void);
 
-    snakehead::str text = "naïve café – 日本語 テキスト 😀 end";
+    str text = "naïve café – 日本語 テキスト 😀 end";
     // L49: print([m.span() for m in re.finditer(r"\w+", text)])
-    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> snk_h_comp_49_10;
-            SNK_ROOTS(text, snk_h_comp_49_10, (::snk::re::Match<snakehead::str>*) snk_h_v_m_49_10,
-                    (snakehead::Iterator<::snk::re::Match<snakehead::str>*>*) finditer_1,
-                    (snakehead::Iterator<::snk::re::Match<snakehead::str>*>*) generator_1,
-                    (snakehead::list<snakehead::str>) snk_h_comp_50_10,
-                    (::snk::re::Match<snakehead::str>*) snk_h_v_m_50_10,
-                    (snakehead::Iterator<::snk::re::Match<snakehead::str>*>*) finditer_2,
-                    (snakehead::Iterator<::snk::re::Match<snakehead::str>*>*) generator_2,
-                    (::snk::re::Match<snakehead::str>*) search_1, (snakehead::str) shown_1,
-                    (::snk::re::Match<snakehead::str>*) search_2, (snakehead::str) shown_2,
-                    (snakehead::str) sub_1, (::snk::re::Pattern<snakehead::str>*) compile_1,
-                    (::snk::re::Pattern<snakehead::str>*) p, (snakehead::str) shown_3,
-                    (snakehead::str) shown_4, (snakehead::str) shown_5, (snakehead::str) shown_7,
-                    (::snk::re::Pattern<snakehead::str>*) compile_2, (snakehead::str) shown_8,
-                    (::snk::re::Pattern<snakehead::str>*) compile_3, (snakehead::str) long_,
-                    (snakehead::str) shown_10);
-    ::snk::re::Match<snakehead::str>* snk_h_v_m_49_10 = nullptr;
+    list<std::pair<Int, Int>> comp;
+            SNK_ROOTS(text, comp, (::snk::re::Match<str>*) m,
+                    (Iterator<::snk::re::Match<str>*>*) finditer_1,
+                    (Iterator<::snk::re::Match<str>*>*) generator_1, (list<str>) comp_2,
+                    (::snk::re::Match<str>*) m_2, (Iterator<::snk::re::Match<str>*>*) finditer_2,
+                    (Iterator<::snk::re::Match<str>*>*) generator_2,
+                    (::snk::re::Match<str>*) search_1, (str) shown_1,
+                    (::snk::re::Match<str>*) search_2, (str) shown_2, (str) sub_1,
+                    (::snk::re::Pattern<str>*) compile_1, (::snk::re::Pattern<str>*) p,
+                    (str) shown_3, (str) shown_4, (str) shown_5, (str) shown_7,
+                    (::snk::re::Pattern<str>*) compile_2, (str) shown_8,
+                    (::snk::re::Pattern<str>*) compile_3, (str) long_, (str) shown_10);
+    ::snk::re::Match<str>* m = nullptr;
     // L49: [m.span() for m in re.finditer(r"\w+", text)])
-    snakehead::Iterator<::snk::re::Match<snakehead::str>*>* finditer_1 =
-            ::snk::re::finditer<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    Iterator<::snk::re::Match<str>*>* finditer_1 =
+            ::snk::re::finditer<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "\\w+"}, text, 0);  SNK_KEEP(finditer_1); SNK_CHECK_GC(49);
-    snakehead::Iterator<::snk::re::Match<snakehead::str>*>* generator_1 = finditer_1;
-            SNK_KEEP(generator_1);
+    Iterator<::snk::re::Match<str>*>* generator_1 = finditer_1;  SNK_KEEP(generator_1);
     SNK_TRY {
-        while (generator_1->next(snk_h_v_m_49_10)) {  SNK_KEEP(snk_h_v_m_49_10); SNK_GC_POLL(49);
+        while (generator_1->next(m)) {  SNK_KEEP(m); SNK_GC_POLL(49);
             // L49: [m.span() for m in re.finditer(r"\w+", text)])
-            std::pair<snakehead::Int, snakehead::Int> span_1 =
-                    snk_h_v_m_49_10->span(std::variant<snakehead::Int, snakehead::str>{
-                    std::in_place_index<0>, 0});  SNK_CHECK(49);
-            snk_h_comp_49_10.append(span_1);
+            std::pair<Int, Int> span_1 = m->span(std::variant<Int, str>{std::in_place_index<0>, 0});
+                    SNK_CHECK(49);
+            comp.append(span_1);
         }
-                SNK_KEEP(snk_h_v_m_49_10);
+                SNK_KEEP(m);
     } SNK_FINALLY {
-        snakehead::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(49);
-    snakehead::print(snk_h_comp_49_10);  SNK_KEEP(snk_h_comp_49_10); SNK_CHECK_GC(49);
+    py::print(comp);  SNK_KEEP(comp); SNK_CHECK_GC(49);
     // L50: print([m.group() for m in re.finditer(r"é|語|😀", text)],
     //         shown(re.search("(?<=日本)語", text)))
-    snakehead::list<snakehead::str> snk_h_comp_50_10;  SNK_KEEP(snk_h_comp_50_10);
-    ::snk::re::Match<snakehead::str>* snk_h_v_m_50_10 = nullptr;
+    list<str> comp_2;  SNK_KEEP(comp_2);
+    ::snk::re::Match<str>* m_2 = nullptr;
     // L50: [m.group() for m in re.finditer(r"é|語|😀", text)],
     //         shown(re.search("(?<=日本)語", text)))
-    snakehead::Iterator<::snk::re::Match<snakehead::str>*>* finditer_2 =
-            ::snk::re::finditer<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    Iterator<::snk::re::Match<str>*>* finditer_2 =
+            ::snk::re::finditer<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "é|語|😀"}, text, 0);  SNK_KEEP(finditer_2); SNK_CHECK(50);
-    snakehead::Iterator<::snk::re::Match<snakehead::str>*>* generator_2 = finditer_2;
-            SNK_KEEP(generator_2);
+    Iterator<::snk::re::Match<str>*>* generator_2 = finditer_2;  SNK_KEEP(generator_2);
     SNK_TRY {
-        while (generator_2->next(snk_h_v_m_50_10)) {  SNK_KEEP(snk_h_v_m_50_10); SNK_GC_POLL(50);
-            snk_h_comp_50_10.append(snk_h_v_m_50_10->_whole());
+        while (generator_2->next(m_2)) {  SNK_KEEP(m_2); SNK_GC_POLL(50);
+            comp_2.append(m_2->_whole());
         }
-                SNK_KEEP(snk_h_v_m_50_10);
+                SNK_KEEP(m_2);
     } SNK_FINALLY {
-        snakehead::close_generator(generator_2);  SNK_KEEP(generator_2); SNK_GC();
+        py::close_generator(generator_2);  SNK_KEEP(generator_2); SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(50);
-    ::snk::re::Match<snakehead::str>* search_1 =
-            ::snk::re::search<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Match<str>* search_1 =
+            ::snk::re::search<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "(?<=日本)語"}, text, 0);
             SNK_KEEP(search_1); SNK_CHECK_GC(50);
-    snakehead::str shown_1 = ::snk::std_re::shown(search_1);  SNK_KEEP(shown_1); SNK_CHECK(50);
-    snakehead::print(snk_h_comp_50_10, shown_1);
-            SNK_KEEP(shown_1, snk_h_comp_50_10); SNK_CHECK_GC(50);
+    str shown_1 = std_re::shown(search_1);  SNK_KEEP(shown_1); SNK_CHECK(50);
+    py::print(comp_2, shown_1);  SNK_KEEP(shown_1, comp_2); SNK_CHECK_GC(50);
     // L51: print(shown(re.search("(?i)CAFÉ", text)), re.sub("[^\x00-\x7f]", "?", text),
     //         re.split("[é–]", text))
-    ::snk::re::Match<snakehead::str>* search_2 =
-            ::snk::re::search<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Match<str>* search_2 =
+            ::snk::re::search<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "(?i)CAFÉ"}, text, 0);
             SNK_KEEP(search_2);
-            SNK_DROP(finditer_1, finditer_2, generator_1, generator_2, search_1, shown_1);
-            SNK_DROP(snk_h_comp_49_10, snk_h_comp_50_10, snk_h_v_m_49_10, snk_h_v_m_50_10);
-            SNK_CHECK_GC(51);
-    snakehead::str shown_2 = ::snk::std_re::shown(search_2);
-            SNK_KEEP(shown_2); SNK_DROP(search_2); SNK_CHECK(51);
-    snakehead::str sub_1 = ::snk::re::sub<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-            std::in_place_index<1>, snakehead::str(std::string_view("[^\000-\177]", 6))},
-            std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
-            snakehead::str>{std::in_place_index<1>, "?"}, text, 0, 0);
-            SNK_KEEP(sub_1); SNK_CHECK_GC(51);
-    ::snk::re::Pattern<snakehead::str>* compile_1 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+            SNK_DROP(finditer_1, finditer_2, generator_1, generator_2, search_1, shown_1, comp);
+            SNK_DROP(comp_2, m, m_2); SNK_CHECK_GC(51);
+    str shown_2 = std_re::shown(search_2);  SNK_KEEP(shown_2); SNK_DROP(search_2); SNK_CHECK(51);
+    str sub_1 = ::snk::re::sub<str>(
+            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
+            str(std::string_view("[^\000-\177]", 6))},
+            std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>, "?"}, text,
+            0, 0);  SNK_KEEP(sub_1); SNK_CHECK_GC(51);
+    ::snk::re::Pattern<str>* compile_1 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "[é–]"}, 0);  SNK_KEEP(compile_1); SNK_CHECK(51);
-    snakehead::list<snakehead::str> _split_texts_1 = compile_1->_split_texts(text, 0);
+    list<str> _split_texts_1 = compile_1->_split_texts(text, 0);
             SNK_DROP(compile_1); SNK_CHECK(51);
-    snakehead::print(shown_2, sub_1, _split_texts_1);
+    py::print(shown_2, sub_1, _split_texts_1);
             SNK_KEEP(shown_2, sub_1); SNK_DROP(shown_2, sub_1); SNK_CHECK_GC(51);
-    ::snk::re::Pattern<snakehead::str>* p =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-            std::in_place_index<1>, "本."}, 0);  SNK_KEEP(p); SNK_CHECK(52);
+    ::snk::re::Pattern<str>* p = ::snk::re::compile<str>(
+            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "本."}, 0);
+            SNK_KEEP(p); SNK_CHECK(52);
     // L53: print(shown(p.search(text, 14)), shown(p.search(text, 15)), shown(p.search(text, 0,
     //         15)), shown(p.match(text, 14)))
-    ::snk::re::Match<snakehead::str>* search_3 =
-            p->search(text, 14, std::int64_t{4611686018427387903});  SNK_CHECK(53);
-    snakehead::str shown_3 = ::snk::std_re::shown(search_3);  SNK_KEEP(shown_3); SNK_CHECK(53);
-    ::snk::re::Match<snakehead::str>* search_4 =
-            p->search(text, 15, std::int64_t{4611686018427387903});  SNK_CHECK(53);
-    snakehead::str shown_4 = ::snk::std_re::shown(search_4);  SNK_KEEP(shown_4); SNK_CHECK(53);
-    ::snk::re::Match<snakehead::str>* search_5 = p->search(text, 0, 15);  SNK_CHECK(53);
-    snakehead::str shown_5 = ::snk::std_re::shown(search_5);  SNK_KEEP(shown_5); SNK_CHECK(53);
-    ::snk::re::Match<snakehead::str>* match_1 =
-            p->match(text, 14, std::int64_t{4611686018427387903});
+    ::snk::re::Match<str>* search_3 = p->search(text, 14, std::int64_t{4611686018427387903});
+            SNK_CHECK(53);
+    str shown_3 = std_re::shown(search_3);  SNK_KEEP(shown_3); SNK_CHECK(53);
+    ::snk::re::Match<str>* search_4 = p->search(text, 15, std::int64_t{4611686018427387903});
+            SNK_CHECK(53);
+    str shown_4 = std_re::shown(search_4);  SNK_KEEP(shown_4); SNK_CHECK(53);
+    ::snk::re::Match<str>* search_5 = p->search(text, 0, 15);  SNK_CHECK(53);
+    str shown_5 = std_re::shown(search_5);  SNK_KEEP(shown_5); SNK_CHECK(53);
+    ::snk::re::Match<str>* match_1 = p->match(text, 14, std::int64_t{4611686018427387903});
             SNK_DROP(p, text); SNK_CHECK(53);
-    snakehead::str shown_6 = ::snk::std_re::shown(match_1);  SNK_CHECK(53);
-    snakehead::print(shown_3, shown_4, shown_5, shown_6);
+    str shown_6 = std_re::shown(match_1);  SNK_CHECK(53);
+    py::print(shown_3, shown_4, shown_5, shown_6);
             SNK_KEEP(shown_3, shown_4, shown_5); SNK_DROP(shown_3, shown_4, shown_5);
             SNK_CHECK_GC(53);
     // L54: print(shown(re.search("^b", "ab")), shown(re.compile("^b").search("ab", 1)),
     //         shown(re.compile("a$").search("aab", 0, 2)))
-    ::snk::re::Match<snakehead::str>* search_6 =
-            ::snk::re::search<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Match<str>* search_6 =
+            ::snk::re::search<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "^b"}, "ab", 0);  SNK_CHECK(54);
-    snakehead::str shown_7 = ::snk::std_re::shown(search_6);  SNK_KEEP(shown_7); SNK_CHECK(54);
-    ::snk::re::Pattern<snakehead::str>* compile_2 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    str shown_7 = std_re::shown(search_6);  SNK_KEEP(shown_7); SNK_CHECK(54);
+    ::snk::re::Pattern<str>* compile_2 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "^b"}, 0);  SNK_KEEP(compile_2); SNK_CHECK(54);
-    ::snk::re::Match<snakehead::str>* search_7 =
-            compile_2->search("ab", 1, std::int64_t{4611686018427387903});
+    ::snk::re::Match<str>* search_7 = compile_2->search("ab", 1, std::int64_t{4611686018427387903});
             SNK_DROP(compile_2); SNK_CHECK(54);
-    snakehead::str shown_8 = ::snk::std_re::shown(search_7);  SNK_KEEP(shown_8); SNK_CHECK(54);
-    ::snk::re::Pattern<snakehead::str>* compile_3 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    str shown_8 = std_re::shown(search_7);  SNK_KEEP(shown_8); SNK_CHECK(54);
+    ::snk::re::Pattern<str>* compile_3 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "a$"}, 0);  SNK_KEEP(compile_3); SNK_CHECK(54);
-    ::snk::re::Match<snakehead::str>* search_8 = compile_3->search("aab", 0, 2);
+    ::snk::re::Match<str>* search_8 = compile_3->search("aab", 0, 2);
             SNK_DROP(compile_3); SNK_CHECK(54);
-    snakehead::str shown_9 = ::snk::std_re::shown(search_8);  SNK_CHECK(54);
-    snakehead::print(shown_7, shown_8, shown_9);
+    str shown_9 = std_re::shown(search_8);  SNK_CHECK(54);
+    py::print(shown_7, shown_8, shown_9);
             SNK_KEEP(shown_7, shown_8); SNK_DROP(shown_7, shown_8); SNK_CHECK_GC(54);
-    snakehead::str long_ = snakehead::format(snakehead::str("あ") * 1000, "x",
-            snakehead::str("い") * 1000);  SNK_KEEP(long_); SNK_GC();
+    str long_ = py::format(str("あ") * 1000, "x", str("い") * 1000);  SNK_KEEP(long_); SNK_GC();
     // L56: print(shown(re.search("x", long)), shown(re.search("い{3}$", long)))
-    ::snk::re::Match<snakehead::str>* search_9 =
-            ::snk::re::search<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Match<str>* search_9 =
+            ::snk::re::search<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "x"}, long_, 0);  SNK_CHECK(56);
-    snakehead::str shown_10 = ::snk::std_re::shown(search_9);  SNK_KEEP(shown_10); SNK_CHECK(56);
-    ::snk::re::Match<snakehead::str>* search_10 =
-            ::snk::re::search<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    str shown_10 = std_re::shown(search_9);  SNK_KEEP(shown_10); SNK_CHECK(56);
+    ::snk::re::Match<str>* search_10 =
+            ::snk::re::search<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "い{3}$"}, long_, 0);  SNK_DROP(long_); SNK_CHECK(56);
-    snakehead::str shown_11 = ::snk::std_re::shown(search_10);  SNK_CHECK(56);
-    snakehead::print(shown_10, shown_11);  SNK_KEEP(shown_10); SNK_DROP(shown_10); SNK_CHECK_GC(56);
+    str shown_11 = std_re::shown(search_10);  SNK_CHECK(56);
+    py::print(shown_10, shown_11);  SNK_KEEP(shown_10); SNK_DROP(shown_10); SNK_CHECK_GC(56);
 }
 
-snakehead::bytes lambda_closure_2::operator()(::snk::re::Match<snakehead::bytes>* m)
+bytes lambda_closure_2::operator()(::snk::re::Match<bytes>* m)
 {
-    SNK_DEF("<lambda>", 65, snakehead::bytes);  SNK_ROOTS(m, (snakehead::bytes) value_1);
+    SNK_DEF("<lambda>", 65, bytes);  SNK_ROOTS(m, (bytes) value_1);
 
     // L65: m.string[:1] * 2, b"cat"), re.subn(b"", b".", b"ab"))
-    snakehead::bytes value_1 = m->string.slice(0, 1) * 2;
-            SNK_KEEP(value_1); SNK_DROP(m); SNK_CHECK_GC(65);
+    bytes value_1 = m->string.slice(0, 1) * 2;  SNK_KEEP(value_1); SNK_DROP(m); SNK_CHECK_GC(65);
     return value_1;
 }
 
@@ -567,116 +467,90 @@ snakehead::bytes lambda_closure_2::operator()(::snk::re::Match<snakehead::bytes>
 void of_bytes()
 {
     SNK_DEF("of_bytes", 59, void);
-    SNK_ROOTS((::snk::re::Pattern<snakehead::bytes>*) p, (snakehead::bytes) snk_h_print_arg1_61_4,
-            (
-            snakehead::list<snakehead::tuple_of<std::variant<snakehead::bytes,
-            std::monostate>>>) snk_h_comp_61_44,
-            (::snk::re::Match<snakehead::bytes>*) snk_h_v_m_61_44,
-            (snakehead::Iterator<::snk::re::Match<snakehead::bytes>*>*) finditer_1,
-            (snakehead::Iterator<::snk::re::Match<snakehead::bytes>*>*) generator_1,
-            (::snk::re::Match<snakehead::bytes>*) m,
-            (std::pair<snakehead::Int, snakehead::Int>) snk_h_print_arg1_64_8,
-            (snakehead::bytes) snk_h_print_arg2_64_8,
-            (std::variant<snakehead::Int, std::monostate>) snk_h_print_arg4_64_8,
-            (snakehead::str) snk_h_print_text0_64_8,
-            (::snk::re::Pattern<snakehead::bytes>*) compile_1,
-            (snakehead::list<snakehead::bytes>) _split_texts_1,
-            (std::variant<::snk::re::Pattern<snakehead::bytes>*, snakehead::bytes>) pattern,
-            (
-            std::variant<snakehead::fn<snakehead::bytes(::snk::re::Match<snakehead::bytes>*)>,
-            snakehead::bytes>) repl, (snakehead::bytes) sub_1,
-            (std::pair<snakehead::bytes, snakehead::Int>) subn_1);
+    SNK_ROOTS((::snk::re::Pattern<bytes>*) p, (bytes) print_arg1,
+            (list<tuple_of<Optional<bytes>>>) comp, (::snk::re::Match<bytes>*) m_2,
+            (Iterator<::snk::re::Match<bytes>*>*) finditer_1,
+            (Iterator<::snk::re::Match<bytes>*>*) generator_1, (::snk::re::Match<bytes>*) m,
+            (std::pair<Int, Int>) print_arg1_2, (bytes) print_arg2_2, (Optional<Int>) print_arg4,
+            (str) print_text0_2, (::snk::re::Pattern<bytes>*) compile_1,
+            (list<bytes>) _split_texts_1, (std::variant<::snk::re::Pattern<bytes>*, bytes>) pattern,
+            (std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes>) repl, (bytes) sub_1,
+            (std::pair<bytes, Int>) subn_1);
 
-    ::snk::re::Pattern<snakehead::bytes>* p =
-            ::snk::re::compile<snakehead::bytes>(
-            std::variant<::snk::re::Pattern<snakehead::bytes>*, snakehead::bytes>{
-            std::in_place_index<1>, snakehead::bytes_literal<"(\\w+)=(\\d*)">()}, 0);
-            SNK_KEEP(p); SNK_CHECK_GC(60);
+    ::snk::re::Pattern<bytes>* p = ::snk::re::compile<bytes>(
+            std::variant<::snk::re::Pattern<bytes>*, bytes>{std::in_place_index<1>,
+            py::bytes_literal<"(\\w+)=(\\d*)">()}, 0);  SNK_KEEP(p); SNK_CHECK_GC(60);
     // L61: print(p, p.sub(rb"\2=\1", b"a=1 b=22"), [m.groups() for m in p.finditer(b"a=1 b=
     //         \xff=3")])
-    snakehead::bytes snk_h_print_arg1_61_4 =
-            p->sub(
-            std::variant<snakehead::fn<snakehead::bytes(::snk::re::Match<snakehead::bytes>*)>,
-            snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"\\2=\\1">()},
-            snakehead::bytes_literal<"a=1 b=22">(), 0);
-            SNK_KEEP(snk_h_print_arg1_61_4); SNK_CHECK_GC(61);
+    bytes print_arg1 =
+            p->sub(std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes>{std::in_place_index<1>,
+            py::bytes_literal<"\\2=\\1">()}, py::bytes_literal<"a=1 b=22">(), 0);
+            SNK_KEEP(print_arg1); SNK_CHECK_GC(61);
     // L61: print(p, p.sub(rb"\2=\1", b"a=1 b=22"), [m.groups() for m in p.finditer(b"a=1 b=
     //         \xff=3")])
-    snakehead::list<snakehead::tuple_of<std::variant<snakehead::bytes,
-            std::monostate>>> snk_h_comp_61_44;  SNK_KEEP(snk_h_comp_61_44);
-    ::snk::re::Match<snakehead::bytes>* snk_h_v_m_61_44 = nullptr;
+    list<tuple_of<Optional<bytes>>> comp;  SNK_KEEP(comp);
+    ::snk::re::Match<bytes>* m_2 = nullptr;
     // L61: [m.groups() for m in p.finditer(b"a=1 b= \xff=3")])
-    snakehead::Iterator<::snk::re::Match<snakehead::bytes>*>* finditer_1 =
-            p->finditer(snakehead::bytes_literal<"a=1 b= \377=3">(), 0,
-            std::int64_t{4611686018427387903});  SNK_KEEP(finditer_1); SNK_GC();
-    snakehead::Iterator<::snk::re::Match<snakehead::bytes>*>* generator_1 = finditer_1;
+    Iterator<::snk::re::Match<bytes>*>* finditer_1 =
+            p->finditer(py::bytes_literal<"a=1 b= \377=3">(), 0, std::int64_t{4611686018427387903});
+            SNK_KEEP(finditer_1); SNK_GC();
+    Iterator<::snk::re::Match<bytes>*>* generator_1 = finditer_1;
             SNK_KEEP(generator_1); SNK_DROP(finditer_1);
     SNK_TRY {
-        while (generator_1->next(snk_h_v_m_61_44)) {  SNK_KEEP(snk_h_v_m_61_44); SNK_GC_POLL(61);
+        while (generator_1->next(m_2)) {  SNK_KEEP(m_2); SNK_GC_POLL(61);
             // L61: [m.groups() for m in p.finditer(b"a=1 b= \xff=3")])
-            snakehead::tuple_of<std::variant<snakehead::bytes, std::monostate>> groups_1 =
-                    snk_h_v_m_61_44->groups(std::variant<snakehead::bytes, std::monostate>{
-                    std::in_place_index<1>});  SNK_CHECK(61);
-            snk_h_comp_61_44.append(groups_1);
+            tuple_of<Optional<bytes>> groups_1 = m_2->groups(Optional<bytes>{py::nothing});
+                    SNK_CHECK(61);
+            comp.append(groups_1);
         }
-                SNK_KEEP(snk_h_v_m_61_44);
+                SNK_KEEP(m_2);
     } SNK_FINALLY {
-        snakehead::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1, snk_h_v_m_61_44); SNK_CHECK(61);
-    snakehead::list<snakehead::tuple_of<std::variant<snakehead::bytes,
-            std::monostate>>> snk_h_print_arg2_61_4 = snk_h_comp_61_44;  SNK_DROP(snk_h_comp_61_44);
-    snakehead::str snk_h_print_text0_61_4 = p->str_();  SNK_CHECK(61);
-    snakehead::print(snk_h_print_text0_61_4, snk_h_print_arg1_61_4, snk_h_print_arg2_61_4);
-            SNK_KEEP(snk_h_print_arg1_61_4); SNK_DROP(snk_h_print_arg1_61_4); SNK_CHECK_GC(61);
-    ::snk::re::Match<snakehead::bytes>* m =
-            p->search(snakehead::bytes_literal<"  key=7">(), 0, std::int64_t{4611686018427387903});
-            SNK_KEEP(m); SNK_CHECK_GC(62);
-    if (m != nullptr) {
+        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(generator_1, m_2); SNK_CHECK(61);
+    list<tuple_of<Optional<bytes>>> print_arg2 = comp;  SNK_DROP(comp);
+    str print_text0 = p->str_();  SNK_CHECK(61);
+    py::print(print_text0, print_arg1, print_arg2);
+            SNK_KEEP(print_arg1); SNK_DROP(print_arg1); SNK_CHECK_GC(61);
+    ::snk::re::Match<bytes>* m = p->search(py::bytes_literal<"  key=7">(), 0,
+            std::int64_t{4611686018427387903});  SNK_KEEP(m); SNK_CHECK_GC(62);
+    if (m != none) {
         // L64: print(m, m.span(1), m.string, m.re is p, m.lastindex)
-        std::pair<snakehead::Int, snakehead::Int> snk_h_print_arg1_64_8 =
-                m->span(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1});
-                SNK_KEEP(snk_h_print_arg1_64_8); SNK_CHECK(64);
-        snakehead::bytes snk_h_print_arg2_64_8 = m->string;  SNK_KEEP(snk_h_print_arg2_64_8);
-        bool snk_h_print_arg3_64_8 = snakehead::same_object(m->re, p);
-        std::variant<snakehead::Int, std::monostate> snk_h_print_arg4_64_8 = m->lastindex;
-                SNK_KEEP(snk_h_print_arg4_64_8);
-        snakehead::str snk_h_print_text0_64_8 = m->str_();
-                SNK_KEEP(snk_h_print_text0_64_8); SNK_CHECK(64);
-        snakehead::print(snk_h_print_text0_64_8, snk_h_print_arg1_64_8, snk_h_print_arg2_64_8,
-                snk_h_print_arg3_64_8, ::snk::std_re::union_text_(snk_h_print_arg4_64_8));
-                SNK_KEEP(snk_h_print_arg1_64_8, snk_h_print_arg2_64_8, snk_h_print_text0_64_8);
-                SNK_DROP(snk_h_print_arg1_64_8, snk_h_print_arg2_64_8, snk_h_print_arg4_64_8);
-                SNK_DROP(snk_h_print_text0_64_8); SNK_CHECK_GC(64);
+        std::pair<Int, Int> print_arg1_2 =
+                m->span(std::variant<Int, str>{std::in_place_index<0>, 1});
+                SNK_KEEP(print_arg1_2); SNK_CHECK(64);
+        bytes print_arg2_2 = m->string;  SNK_KEEP(print_arg2_2);
+        bool print_arg3 = py::same_object(m->re, p);
+        Optional<Int> print_arg4 = m->lastindex;  SNK_KEEP(print_arg4);
+        str print_text0_2 = m->str_();  SNK_KEEP(print_text0_2); SNK_CHECK(64);
+        py::print(print_text0_2, print_arg1_2, print_arg2_2, print_arg3,
+                std_re::union_text_(print_arg4));
+                SNK_KEEP(print_arg1_2, print_arg2_2, print_text0_2);
+                SNK_DROP(print_arg1_2, print_arg2_2, print_arg4, print_text0_2); SNK_CHECK_GC(64);
     }
             SNK_DROP(m, p);
     // L65: print(re.split(rb"\W", b"a-b c"), re.sub(b"a", lambda m: m.string[:1] * 2, b"cat"),
     //         re.subn(b"", b".", b"ab"))
-    ::snk::re::Pattern<snakehead::bytes>* compile_1 =
-            ::snk::re::compile<snakehead::bytes>(
-            std::variant<::snk::re::Pattern<snakehead::bytes>*, snakehead::bytes>{
-            std::in_place_index<1>, snakehead::bytes_literal<"\\W">()}, 0);
+    ::snk::re::Pattern<bytes>* compile_1 =
+            ::snk::re::compile<bytes>(std::variant<::snk::re::Pattern<bytes>*, bytes>{
+            std::in_place_index<1>, py::bytes_literal<"\\W">()}, 0);
             SNK_KEEP(compile_1); SNK_CHECK_GC(65);
-    snakehead::list<snakehead::bytes> _split_texts_1 =
-            compile_1->_split_texts(snakehead::bytes_literal<"a-b c">(), 0);
+    list<bytes> _split_texts_1 = compile_1->_split_texts(py::bytes_literal<"a-b c">(), 0);
             SNK_KEEP(_split_texts_1); SNK_DROP(compile_1); SNK_CHECK_GC(65);
-    std::variant<::snk::re::Pattern<snakehead::bytes>*, snakehead::bytes> pattern =
-            std::variant<::snk::re::Pattern<snakehead::bytes>*, snakehead::bytes>{
-            std::in_place_index<1>, snakehead::bytes_literal<"a">()};  SNK_KEEP(pattern); SNK_GC();
-    std::variant<snakehead::fn<snakehead::bytes(::snk::re::Match<snakehead::bytes>*)>,
-            snakehead::bytes> repl =
-            std::variant<snakehead::fn<snakehead::bytes(::snk::re::Match<snakehead::bytes>*)>,
-            snakehead::bytes>{std::in_place_index<0>, lambda_closure_2{}};  SNK_KEEP(repl);
-    snakehead::bytes sub_1 = ::snk::re::sub<snakehead::bytes>(pattern, repl,
-            snakehead::bytes_literal<"cat">(), 0, 0);
+    std::variant<::snk::re::Pattern<bytes>*, bytes> pattern =
+            std::variant<::snk::re::Pattern<bytes>*, bytes>{std::in_place_index<1>,
+            py::bytes_literal<"a">()};  SNK_KEEP(pattern); SNK_GC();
+    std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes> repl =
+            std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes>{std::in_place_index<0>,
+            lambda_closure_2{}};  SNK_KEEP(repl);
+    bytes sub_1 = ::snk::re::sub<bytes>(pattern, repl, py::bytes_literal<"cat">(), 0, 0);
             SNK_KEEP(sub_1); SNK_DROP(pattern, repl); SNK_CHECK_GC(65);
-    std::pair<snakehead::bytes, snakehead::Int> subn_1 =
-            ::snk::re::subn<snakehead::bytes>(
-            std::variant<::snk::re::Pattern<snakehead::bytes>*, snakehead::bytes>{
-            std::in_place_index<1>, snakehead::bytes_literal<"">()},
-            std::variant<snakehead::fn<snakehead::bytes(::snk::re::Match<snakehead::bytes>*)>,
-            snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<".">()},
-            snakehead::bytes_literal<"ab">(), 0, 0);  SNK_KEEP(subn_1); SNK_CHECK_GC(65);
-    snakehead::print(_split_texts_1, sub_1, subn_1);
+    std::pair<bytes, Int> subn_1 = ::snk::re::subn<bytes>(
+            std::variant<::snk::re::Pattern<bytes>*, bytes>{std::in_place_index<1>,
+            py::bytes_literal<"">()},
+            std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes>{std::in_place_index<1>,
+            py::bytes_literal<".">()}, py::bytes_literal<"ab">(), 0, 0);
+            SNK_KEEP(subn_1); SNK_CHECK_GC(65);
+    py::print(_split_texts_1, sub_1, subn_1);
             SNK_KEEP(_split_texts_1, sub_1, subn_1); SNK_DROP(_split_texts_1, sub_1, subn_1);
             SNK_CHECK_GC(65);
 }
@@ -685,121 +559,95 @@ void of_bytes()
 void patterns()
 {
     SNK_DEF("patterns", 68, void);
-    SNK_ROOTS((::snk::re::Pattern<snakehead::str>*) p, (::snk::re::Pattern<snakehead::str>*) q,
-            (snakehead::Int) snk_h_print_arg1_71_4, (::snk::re::Pattern<snakehead::str>*) compile_1,
-            (snakehead::str) snk_h_print_text0_71_4,
-            (::snk::re::Pattern<snakehead::str>*) compile_2,
-            (::snk::re::RegexFlag) snk_h_print_arg2_72_4,
-            (::snk::re::Pattern<snakehead::str>*) snk_h_print_arg3_72_4,
-            (::snk::re::Pattern<snakehead::bytes>*) snk_h_print_arg4_72_4,
-            (::snk::re::Pattern<snakehead::str>*) compile_3, (snakehead::Int) snk_h_print_arg5_72_4,
-            (snakehead::str) snk_h_print_text1_72_4, (snakehead::str) snk_h_print_text2_72_4,
-            (snakehead::str) snk_h_print_text3_72_4, (snakehead::str) snk_h_print_text4_72_4,
-            (snakehead::dict<::snk::re::Pattern<snakehead::str>*, snakehead::Int>) d,
-            (snakehead::Int) snk_u, (snakehead::Int) item_1,
-            (::snk::re::Pattern<snakehead::str>*) compile_4, (snakehead::str) tmp_1);
+    SNK_ROOTS((::snk::re::Pattern<str>*) p, (::snk::re::Pattern<str>*) q, (Int) print_arg1,
+            (::snk::re::Pattern<str>*) compile_1, (str) print_text0,
+            (::snk::re::Pattern<str>*) compile_2, (::snk::re::RegexFlag) print_arg2_2,
+            (::snk::re::Pattern<str>*) print_arg3_2, (::snk::re::Pattern<bytes>*) print_arg4_2,
+            (::snk::re::Pattern<str>*) compile_3, (Int) print_arg5_2, (str) print_text1,
+            (str) print_text2, (str) print_text3, (str) print_text4,
+            (dict<::snk::re::Pattern<str>*, Int>) d, (Int) snk_u, (Int) item_1,
+            (::snk::re::Pattern<str>*) compile_4, (str) tmp_1);
 
-    ::snk::re::Pattern<snakehead::str>* p =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-            std::in_place_index<1>, "a b # c"}, enum_value_(::snk::re::X | ::snk::re::I));
-            SNK_KEEP(p); SNK_CHECK_GC(69);
-    ::snk::re::Pattern<snakehead::str>* q =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-            std::in_place_index<1>, "a b # c"}, enum_value_(::snk::re::X | ::snk::re::I));
-            SNK_KEEP(q); SNK_CHECK_GC(70);
+    ::snk::re::Pattern<str>* p = ::snk::re::compile<str>(
+            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "a b # c"},
+            enum_value_(::snk::re::X | ::snk::re::I));  SNK_KEEP(p); SNK_CHECK_GC(69);
+    ::snk::re::Pattern<str>* q = ::snk::re::compile<str>(
+            std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "a b # c"},
+            enum_value_(::snk::re::X | ::snk::re::I));  SNK_KEEP(q); SNK_CHECK_GC(70);
     // L71: print(p, p.flags, p == q, p is q, p == re.compile("ab"), hash(p) == hash(q))
-    snakehead::Int snk_h_print_arg1_71_4 = p->flags;  SNK_KEEP(snk_h_print_arg1_71_4);
-    bool snk_h_print_arg2_71_4 = snakehead::asked<false>(p, q,
+    Int print_arg1 = p->flags;  SNK_KEEP(print_arg1);
+    bool print_arg2 = py::asked<false>(p, q,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_KEEP(p, q); SNK_GC();
-    bool snk_h_print_arg3_71_4 = snakehead::same_object(p, q);
+    bool print_arg3 = py::same_object(p, q);
     // L71: print(p, p.flags, p == q, p is q, p == re.compile("ab"), hash(p) == hash(q))
-    ::snk::re::Pattern<snakehead::str>* compile_1 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_1 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "ab"}, 0);  SNK_KEEP(compile_1); SNK_CHECK(71);
-    bool snk_h_print_arg4_71_4 = snakehead::asked<false>(p, compile_1,
+    bool print_arg4 = py::asked<false>(p, compile_1,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_KEEP(p, compile_1); SNK_GC();
-    bool snk_h_print_arg5_71_4 = snakehead::hash_result(p->hash_()) == snakehead::hash_result(
-            q->hash_());  SNK_GC();
-    snakehead::str snk_h_print_text0_71_4 = p->str_();
-            SNK_KEEP(snk_h_print_text0_71_4); SNK_CHECK(71);
-    snakehead::print(snk_h_print_text0_71_4, snk_h_print_arg1_71_4, snk_h_print_arg2_71_4,
-            snk_h_print_arg3_71_4, snk_h_print_arg4_71_4, snk_h_print_arg5_71_4);
-            SNK_KEEP(snk_h_print_arg1_71_4, snk_h_print_text0_71_4); SNK_CHECK_GC(71);
+    bool print_arg5 = py::hash_result(p->hash_()) == py::hash_result(q->hash_());  SNK_GC();
+    str print_text0 = p->str_();  SNK_KEEP(print_text0); SNK_CHECK(71);
+    py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4, print_arg5);
+            SNK_KEEP(print_arg1, print_text0); SNK_CHECK_GC(71);
     // L72: print(re.compile(p) is p, re.I, re.I | re.M | re.S, re.compile("x", re.ASCII),
     //         re.compile(b"x"), re.compile("(?m)x").flags)
     // L72: print(re.compile(p) is p, re.I, re.I | re.M | re.S, re.compile("x", re.ASCII),
     //         re.compile(b"x"), re.compile("(?m)x").flags)
-    ::snk::re::Pattern<snakehead::str>* compile_2 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_2 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<0>, p}, 0);  SNK_KEEP(compile_2); SNK_CHECK(72);
-    bool snk_h_print_arg0_72_4 = snakehead::same_object(compile_2, p);
-    ::snk::re::RegexFlag snk_h_print_arg2_72_4 = ::snk::re::I | ::snk::re::M | ::snk::re::S;
-            SNK_KEEP(snk_h_print_arg2_72_4);
-    ::snk::re::Pattern<snakehead::str>* snk_h_print_arg3_72_4 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    bool print_arg0 = py::same_object(compile_2, p);
+    ::snk::re::RegexFlag print_arg2_2 = ::snk::re::I | ::snk::re::M | ::snk::re::S;
+            SNK_KEEP(print_arg2_2);
+    ::snk::re::Pattern<str>* print_arg3_2 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "x"}, enum_value_(::snk::re::ASCII));
-            SNK_KEEP(snk_h_print_arg3_72_4); SNK_CHECK_GC(72);
-    ::snk::re::Pattern<snakehead::bytes>* snk_h_print_arg4_72_4 =
-            ::snk::re::compile<snakehead::bytes>(
-            std::variant<::snk::re::Pattern<snakehead::bytes>*, snakehead::bytes>{
-            std::in_place_index<1>, snakehead::bytes_literal<"x">()}, 0);
-            SNK_KEEP(snk_h_print_arg4_72_4); SNK_CHECK_GC(72);
+            SNK_KEEP(print_arg3_2); SNK_CHECK_GC(72);
+    ::snk::re::Pattern<bytes>* print_arg4_2 =
+            ::snk::re::compile<bytes>(std::variant<::snk::re::Pattern<bytes>*, bytes>{
+            std::in_place_index<1>, py::bytes_literal<"x">()}, 0);
+            SNK_KEEP(print_arg4_2); SNK_CHECK_GC(72);
     // L72: print(re.compile(p) is p, re.I, re.I | re.M | re.S, re.compile("x", re.ASCII),
     //         re.compile(b"x"), re.compile("(?m)x").flags)
-    ::snk::re::Pattern<snakehead::str>* compile_3 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_3 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "(?m)x"}, 0);  SNK_KEEP(compile_3); SNK_CHECK_GC(72);
-    snakehead::Int snk_h_print_arg5_72_4 = compile_3->flags;  SNK_KEEP(snk_h_print_arg5_72_4);
-    snakehead::str snk_h_print_text1_72_4 = ::snk::re::RegexFlag_str_(::snk::re::I);
-            SNK_KEEP(snk_h_print_text1_72_4);
-    snakehead::str snk_h_print_text2_72_4 = ::snk::re::RegexFlag_str_(snk_h_print_arg2_72_4);
-            SNK_KEEP(snk_h_print_text2_72_4);
-    snakehead::str snk_h_print_text3_72_4 = snk_h_print_arg3_72_4->str_();
-            SNK_KEEP(snk_h_print_text3_72_4); SNK_CHECK(72);
-    snakehead::str snk_h_print_text4_72_4 = snk_h_print_arg4_72_4->str_();
-            SNK_KEEP(snk_h_print_text4_72_4); SNK_CHECK(72);
-    snakehead::print(snk_h_print_arg0_72_4, snk_h_print_text1_72_4, snk_h_print_text2_72_4,
-            snk_h_print_text3_72_4, snk_h_print_text4_72_4, snk_h_print_arg5_72_4);
-            SNK_KEEP(snk_h_print_arg5_72_4, snk_h_print_text1_72_4, snk_h_print_text2_72_4);
-            SNK_KEEP(snk_h_print_text3_72_4, snk_h_print_text4_72_4); SNK_CHECK_GC(72);
-    snakehead::dict<::snk::re::Pattern<snakehead::str>*, snakehead::Int> d =
-            snakehead::dict<::snk::re::Pattern<snakehead::str>*, snakehead::Int>{{p, 1}};
+    Int print_arg5_2 = compile_3->flags;  SNK_KEEP(print_arg5_2);
+    str print_text1 = ::snk::re::RegexFlag_str_(::snk::re::I);  SNK_KEEP(print_text1);
+    str print_text2 = ::snk::re::RegexFlag_str_(print_arg2_2);  SNK_KEEP(print_text2);
+    str print_text3 = print_arg3_2->str_();  SNK_KEEP(print_text3); SNK_CHECK(72);
+    str print_text4 = print_arg4_2->str_();  SNK_KEEP(print_text4); SNK_CHECK(72);
+    py::print(print_arg0, print_text1, print_text2, print_text3, print_text4, print_arg5_2);
+            SNK_KEEP(print_arg5_2, print_text1, print_text2, print_text3, print_text4);
+            SNK_CHECK_GC(72);
+    dict<::snk::re::Pattern<str>*, Int> d = dict<::snk::re::Pattern<str>*, Int>{{p, 1}};
             SNK_KEEP(d);
     d.set(q, 2);
     // L75: print(len(d), d[p])
-    snakehead::Int snk_u = snakehead::len(d);  SNK_KEEP(snk_u);
-    snakehead::Int item_1{};
+    Int snk_u = py::len(d);  SNK_KEEP(snk_u);
+    Int item_1{};
     SNK_REQUIRE(d.item(p, item_1), 75);  SNK_KEEP(item_1); SNK_GC();
-    snakehead::print(snk_u, item_1);  SNK_KEEP(item_1, snk_u); SNK_CHECK_GC(75);
+    py::print(snk_u, item_1);  SNK_KEEP(item_1, snk_u); SNK_CHECK_GC(75);
     ::snk::re::purge();
     // L77: print(re.compile("a b # c", re.X | re.I) == p)
-    ::snk::re::Pattern<snakehead::str>* compile_4 =
-            ::snk::re::compile<snakehead::str>(
-            std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+    ::snk::re::Pattern<str>* compile_4 =
+            ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "a b # c"}, enum_value_(::snk::re::X | ::snk::re::I));
             SNK_KEEP(compile_4); SNK_CHECK_GC(77);
-    snakehead::print(snakehead::asked<false>(compile_4, p,
+    py::print(py::asked<false>(compile_4, p,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); }));
             SNK_KEEP(compile_4, p);
-            SNK_DROP(compile_1, compile_2, compile_3, compile_4, d, q, snk_h_print_arg2_72_4);
-            SNK_DROP(snk_h_print_arg3_72_4, snk_h_print_arg4_72_4, snk_h_print_text0_71_4);
-            SNK_DROP(snk_h_print_text1_72_4, snk_h_print_text2_72_4, snk_h_print_text3_72_4);
-            SNK_DROP(snk_h_print_text4_72_4); SNK_GC();
+            SNK_DROP(compile_1, compile_2, compile_3, compile_4, d, q, print_arg2_2, print_arg3_2);
+            SNK_DROP(print_arg4_2, print_text0, print_text1, print_text2, print_text3, print_text4);
+            SNK_GC();
     SNK_TRY {
-        ::snk::re::compile<snakehead::str>(
-                std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-                std::in_place_index<0>, p}, enum_value_(::snk::re::I));  SNK_CHECK_GC(79);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<0>,
+                p}, enum_value_(::snk::re::I));  SNK_CHECK_GC(79);
+    } SNK_EXCEPT(ValueError, e) {
         // L81: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(81);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(81);
     } SNK_END_TRY
 }
 
@@ -807,23 +655,16 @@ void patterns()
 void errors()
 {
     SNK_DEF("errors", 84, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_28, (snakehead::str) bad,
-            (snakehead::str) snk_h_print_arg0_89_12, (snakehead::str) snk_h_print_arg3_89_12,
-            (std::variant<snakehead::Int, std::monostate>) snk_h_print_arg4_89_12,
-            (std::variant<snakehead::Int, std::monostate>) snk_h_print_arg5_89_12,
-            (std::variant<snakehead::Int, std::monostate>) snk_h_print_arg6_89_12,
-            (snakehead::str) snk_h_print_text1_89_12,
-            (std::variant<snakehead::bytes, snakehead::str, std::monostate>) snk_h_print_arg1_93_8,
-            (std::variant<snakehead::Int, std::monostate>) snk_h_print_arg2_93_8,
-            (std::variant<snakehead::Int, std::monostate>) snk_h_print_arg3_93_8,
-            (snakehead::str) snk_h_print_text0_93_8,
-            (std::variant<snakehead::bytes, snakehead::str, std::monostate>) snk_h_print_arg1_97_8,
-            (snakehead::str) snk_h_print_text0_97_8, (snakehead::str) tmp_1, (snakehead::str) tmp_2,
-            (snakehead::str) tmp_3);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (str) bad, (str) print_arg0, (str) print_arg3,
+            (Optional<Int>) print_arg4, (Optional<Int>) print_arg5, (Optional<Int>) print_arg6,
+            (str) print_text1, (std::variant<bytes, str, std::monostate>) print_arg1,
+            (Optional<Int>) print_arg2, (Optional<Int>) print_arg3_2, (str) print_text0,
+            (std::variant<bytes, str, std::monostate>) print_arg1_2, (str) print_text0_2,
+            (str) tmp_1, (str) tmp_2, (str) tmp_3);
 
     {
-        auto&& snk_held_28 = [] {
-            static constexpr snakehead::TextRow snk_rows_[] = {
+        auto&& held = [] {
+            static constexpr py::TextRow snk_rows_[] = {
                 "(",
                 "a**",
                 "[z-a]",
@@ -834,111 +675,82 @@ void errors()
                 "x\n(y",
                 "*",
             };
-            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-        }();  SNK_KEEP(snk_held_28);
-        for (snakehead::str bad : snk_held_28) {  SNK_KEEP(bad); SNK_GC_POLL(85);
+            return py::of_rows<list<str>>(snk_rows_);
+        }();  SNK_KEEP(held);
+        for (str bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(85);
             SNK_TRY {
-                ::snk::re::compile<snakehead::str>(
-                        std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
+                ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
                         std::in_place_index<1>, bad}, 0);  SNK_CHECK(87);
             } SNK_EXCEPT(::snk::re::_constants::PatternError, e) {
                 // L89: print(repr(bad), e, "|", e.msg, e.pos, e.lineno, e.colno, e.pattern == bad)
-                snakehead::str snk_h_print_arg0_89_12 = snakehead::repr(bad);
-                        SNK_KEEP(snk_h_print_arg0_89_12, bad);
-                snakehead::str snk_h_print_arg3_89_12 = e->msg;  SNK_KEEP(snk_h_print_arg3_89_12);
-                std::variant<snakehead::Int, std::monostate> snk_h_print_arg4_89_12 = e->pos;
-                        SNK_KEEP(snk_h_print_arg4_89_12);
-                std::variant<snakehead::Int, std::monostate> snk_h_print_arg5_89_12 = e->lineno;
-                        SNK_KEEP(snk_h_print_arg5_89_12);
-                std::variant<snakehead::Int, std::monostate> snk_h_print_arg6_89_12 = e->colno;
-                        SNK_KEEP(snk_h_print_arg6_89_12);
-                bool snk_h_print_arg7_89_12 =
-                        snakehead::py_eq(e->pattern,
-                        std::variant<snakehead::bytes, snakehead::str, std::monostate>{
-                        std::in_place_index<1>, bad});
-                snakehead::str snk_h_print_text1_89_12 = snakehead::exception_str(e);
-                        SNK_KEEP(snk_h_print_text1_89_12); SNK_CHECK(89);
-                snakehead::print(snk_h_print_arg0_89_12, snk_h_print_text1_89_12, "|",
-                        snk_h_print_arg3_89_12, ::snk::std_re::union_text_(snk_h_print_arg4_89_12),
-                        ::snk::std_re::union_text_(snk_h_print_arg5_89_12),
-                        ::snk::std_re::union_text_(snk_h_print_arg6_89_12), snk_h_print_arg7_89_12);
-                        SNK_KEEP(snk_h_print_arg0_89_12, snk_h_print_arg3_89_12);
-                        SNK_KEEP(snk_h_print_text1_89_12);
-                        SNK_DROP(snk_h_print_arg0_89_12, snk_h_print_arg3_89_12);
-                        SNK_DROP(snk_h_print_arg4_89_12, snk_h_print_arg5_89_12);
-                        SNK_DROP(snk_h_print_arg6_89_12, snk_h_print_text1_89_12); SNK_CHECK(89);
+                str print_arg0 = py::repr(bad);  SNK_KEEP(print_arg0, bad);
+                str print_arg3 = e->msg;  SNK_KEEP(print_arg3);
+                Optional<Int> print_arg4 = e->pos;  SNK_KEEP(print_arg4);
+                Optional<Int> print_arg5 = e->lineno;  SNK_KEEP(print_arg5);
+                Optional<Int> print_arg6 = e->colno;  SNK_KEEP(print_arg6);
+                bool print_arg7 = py::py_eq(e->pattern,
+                        std::variant<bytes, str, std::monostate>{std::in_place_index<1>, bad});
+                str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK(89);
+                py::print(print_arg0, print_text1, "|", print_arg3, std_re::union_text_(print_arg4),
+                        std_re::union_text_(print_arg5), std_re::union_text_(print_arg6),
+                        print_arg7);
+                        SNK_KEEP(print_arg0, print_arg3, print_text1);
+                        SNK_DROP(print_arg0, print_arg3, print_arg4, print_arg5, print_arg6);
+                        SNK_DROP(print_text1); SNK_CHECK(89);
             } SNK_END_TRY
         }
     }
     SNK_TRY {
-        ::snk::re::compile<snakehead::bytes>(
-                std::variant<::snk::re::Pattern<snakehead::bytes>*, snakehead::bytes>{
-                std::in_place_index<1>, snakehead::bytes_literal<"a\012\377(">()}, 0);
-                SNK_CHECK_GC(91);
+        ::snk::re::compile<bytes>(std::variant<::snk::re::Pattern<bytes>*, bytes>{
+                std::in_place_index<1>, py::bytes_literal<"a\012\377(">()}, 0);  SNK_CHECK_GC(91);
     } SNK_EXCEPT(::snk::re::_constants::PatternError, e) {
         // L93: print(e, e.pattern, e.lineno, e.colno)
-        std::variant<snakehead::bytes, snakehead::str, std::monostate> snk_h_print_arg1_93_8 =
-                e->pattern;  SNK_KEEP(snk_h_print_arg1_93_8);
-        std::variant<snakehead::Int, std::monostate> snk_h_print_arg2_93_8 = e->lineno;
-                SNK_KEEP(snk_h_print_arg2_93_8);
-        std::variant<snakehead::Int, std::monostate> snk_h_print_arg3_93_8 = e->colno;
-                SNK_KEEP(snk_h_print_arg3_93_8);
-        snakehead::str snk_h_print_text0_93_8 = snakehead::exception_str(e);
-                SNK_KEEP(snk_h_print_text0_93_8); SNK_CHECK_GC(93);
-        snakehead::print(snk_h_print_text0_93_8, ::snk::std_re::union_text_(snk_h_print_arg1_93_8),
-                ::snk::std_re::union_text_(snk_h_print_arg2_93_8),
-                ::snk::std_re::union_text_(snk_h_print_arg3_93_8));
-                SNK_KEEP(snk_h_print_text0_93_8);
-                SNK_DROP(snk_h_print_arg1_93_8, snk_h_print_arg2_93_8, snk_h_print_arg3_93_8);
-                SNK_DROP(snk_h_print_text0_93_8); SNK_CHECK_GC(93);
+        std::variant<bytes, str, std::monostate> print_arg1 = e->pattern;  SNK_KEEP(print_arg1);
+        Optional<Int> print_arg2 = e->lineno;  SNK_KEEP(print_arg2);
+        Optional<Int> print_arg3_2 = e->colno;  SNK_KEEP(print_arg3_2);
+        str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(93);
+        py::print(print_text0, std_re::union_text_(print_arg1), std_re::union_text_(print_arg2),
+                std_re::union_text_(print_arg3_2));
+                SNK_KEEP(print_text0); SNK_DROP(print_arg1, print_arg2, print_arg3_2, print_text0);
+                SNK_CHECK_GC(93);
     } SNK_END_TRY
     SNK_TRY {
-        ::snk::re::sub<snakehead::bytes>(
-                std::variant<::snk::re::Pattern<snakehead::bytes>*, snakehead::bytes>{
-                std::in_place_index<1>, snakehead::bytes_literal<"a">()},
-                std::variant<snakehead::fn<snakehead::bytes(::snk::re::Match<snakehead::bytes>*)>,
-                snakehead::bytes>{std::in_place_index<1>, snakehead::bytes_literal<"\\q">()},
-                snakehead::bytes_literal<"a">(), 0, 0);  SNK_CHECK_GC(95);
+        ::snk::re::sub<bytes>(std::variant<::snk::re::Pattern<bytes>*, bytes>{
+                std::in_place_index<1>, py::bytes_literal<"a">()},
+                std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes>{std::in_place_index<1>,
+                py::bytes_literal<"\\q">()}, py::bytes_literal<"a">(), 0, 0);  SNK_CHECK_GC(95);
     } SNK_EXCEPT(::snk::re::_constants::PatternError, e) {
         // L97: print(e, e.pattern)
-        std::variant<snakehead::bytes, snakehead::str, std::monostate> snk_h_print_arg1_97_8 =
-                e->pattern;  SNK_KEEP(snk_h_print_arg1_97_8);
-        snakehead::str snk_h_print_text0_97_8 = snakehead::exception_str(e);
-                SNK_KEEP(snk_h_print_text0_97_8); SNK_CHECK_GC(97);
-        snakehead::print(snk_h_print_text0_97_8, ::snk::std_re::union_text_(snk_h_print_arg1_97_8));
-                SNK_KEEP(snk_h_print_text0_97_8);
-                SNK_DROP(snk_h_print_arg1_97_8, snk_h_print_text0_97_8); SNK_CHECK_GC(97);
+        std::variant<bytes, str, std::monostate> print_arg1_2 = e->pattern;  SNK_KEEP(print_arg1_2);
+        str print_text0_2 = py::exception_str(e);  SNK_KEEP(print_text0_2); SNK_CHECK_GC(97);
+        py::print(print_text0_2, std_re::union_text_(print_arg1_2));
+                SNK_KEEP(print_text0_2); SNK_DROP(print_arg1_2, print_text0_2); SNK_CHECK_GC(97);
     } SNK_END_TRY
     SNK_TRY {
-        ::snk::re::sub<snakehead::str>(
-                std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-                std::in_place_index<1>, "a"},
-                std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
-                snakehead::str>{std::in_place_index<1>, "\\2"}, "a", 0, 0);  SNK_CHECK_GC(99);
+        ::snk::re::sub<str>(std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
+                "a"}, std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>,
+                "\\2"}, "a", 0, 0);  SNK_CHECK_GC(99);
     } SNK_EXCEPT(::snk::re::_constants::PatternError, e) {
         // L101: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(101);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(101);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(101);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(101);
     } SNK_END_TRY
     SNK_TRY {
-        ::snk::re::sub<snakehead::str>(
-                std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-                std::in_place_index<1>, "a"},
-                std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
-                snakehead::str>{std::in_place_index<1>, "\\g<x>"}, "a", 0, 0);  SNK_CHECK_GC(103);
-    } SNK_EXCEPT(snakehead::IndexError, e) {
+        ::snk::re::sub<str>(std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
+                "a"}, std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>,
+                "\\g<x>"}, "a", 0, 0);  SNK_CHECK_GC(103);
+    } SNK_EXCEPT(IndexError, e) {
         // L105: print(e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(105);
-        snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(105);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(105);
+        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(105);
     } SNK_END_TRY
     SNK_TRY {
-        ::snk::re::compile<snakehead::str>(
-                std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
-                std::in_place_index<1>, "a"}, enum_value_(::snk::re::L));  SNK_CHECK_GC(107);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
+                "a"}, enum_value_(::snk::re::L));  SNK_CHECK_GC(107);
+    } SNK_EXCEPT(ValueError, e) {
         // L109: print(e)
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(109);
-        snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(109);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(109);
+        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(109);
     } SNK_END_TRY
 }
 
@@ -949,27 +761,27 @@ void snk_h_top()
 
     ::snk::re::snk_h_init();  SNK_GC();
 
-    ::snk::std_re::functions();  SNK_CHECK(112);
-    ::snk::std_re::the_match();  SNK_CHECK(113);
-    ::snk::std_re::callbacks();  SNK_CHECK(114);
-    ::snk::std_re::wide();  SNK_CHECK(115);
-    ::snk::std_re::of_bytes();  SNK_CHECK(116);
-    ::snk::std_re::patterns();  SNK_CHECK(117);
-    ::snk::std_re::errors();  SNK_CHECK(118);
+    std_re::functions();  SNK_CHECK(112);
+    std_re::the_match();  SNK_CHECK(113);
+    std_re::callbacks();  SNK_CHECK(114);
+    std_re::wide();  SNK_CHECK(115);
+    std_re::of_bytes();  SNK_CHECK(116);
+    std_re::patterns();  SNK_CHECK(117);
+    std_re::errors();  SNK_CHECK(118);
 }
 
 // The module's initialisation (std_re.py's top): it runs once, at the first import of the module
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -978,18 +790,18 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_re::snk_h_init();  SNK_CHECK(2);
+    std_re::snk_h_init();  SNK_CHECK(2);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void double_closure_0::trace_fields(snakehead::Tracer&) const {}
+void double_closure_0::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::std_re

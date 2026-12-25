@@ -17,43 +17,47 @@ export module dict_views_key_errors;
 
 import snakehead;
 
+namespace snk::dict_views_key_errors {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict;
+
+}  // namespace snk::dict_views_key_errors
+
 export namespace snk::dict_views_key_errors {
 
-inline constexpr const char* snk_file_ = "dict_views_key_errors.py";
-
 // L4: class K1:
-struct K1 : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct K1 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L5: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L8: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     // L11: def __eq__(self, o: object) -> bool:
     bool eq_(K1* o);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(K1* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(K1* a, K1* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(K1* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(K1* a, K1* b) { return py::py_eq(a, b); }
 
-inline snakehead::dict<K1*, snakehead::Int> d =
-        snakehead::dict<K1*, snakehead::Int>::of_object(nullptr);
-inline snakehead::Int i{};
+inline dict<K1*, Int> d = dict<K1*, Int>::of_object(nullptr);
+inline Int i{};
 inline bool snk_h_set_i{};
 
 // L17: def f(m: dict[K1, int]) -> int:
-snakehead::Int f(snakehead::dict<K1*, snakehead::Int> m);
+Int f(dict<K1*, Int> m);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, d);
-    snakehead::trace(snk_h_tracer, i);
+    py::trace(tracer, d);
+    py::trace(tracer, i);
 }
 
 // dict_views_key_errors.py's top, which the initialisation runs.

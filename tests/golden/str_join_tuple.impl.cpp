@@ -15,72 +15,66 @@ import snakehead;
 
 namespace snk::str_join_tuple {
 
+using py::list;
+
+constexpr const char* snk_file_ = "str_join_tuple.py";
+
 // L4: def listed(first: str, *rest: str) -> str:
-snakehead::str listed(snakehead::str first, snakehead::tuple_of<snakehead::str> rest)
+str listed(str first, tuple_of<str> rest)
 {
-    SNK_DEF("listed", 4, snakehead::str);
-    SNK_ROOTS(first, rest, (snakehead::str) tmp_1, (snakehead::str) tmp_2, (snakehead::str) tmp_3,
-            (snakehead::list<snakehead::str>) snk_h_part_display_5_87,
-            (snakehead::list<snakehead::str>) snk_h_comp_5_89, (snakehead::str) snk_h_elt_5_89,
-            (snakehead::str) tmp_4);
+    SNK_DEF("listed", 4, str);
+    SNK_ROOTS(first, rest, (str) tmp_1, (str) tmp_2, (str) tmp_3, (list<str>) part_display,
+            (list<str>) comp, (str) elt, (str) tmp_4);
 
     // L5: return ",".join(rest) + "".join(("<", first, ">")) + "-".join((first,)) +
     //         "+".join((*rest, "z"))
-    snakehead::str tmp_1 = snakehead::str(",").join(rest);  SNK_KEEP(tmp_1, rest); SNK_GC();
-    snakehead::str tmp_2 = snakehead::str("").join(
-            snakehead::list<snakehead::str>{"<", first, ">"});  SNK_KEEP(tmp_2); SNK_GC();
-    snakehead::str tmp_3 = snakehead::str("-").join(snakehead::list<snakehead::str>{first});
-            SNK_KEEP(tmp_3); SNK_DROP(first); SNK_GC();
-    snakehead::list<snakehead::str> snk_h_part_display_5_87;  SNK_KEEP(snk_h_part_display_5_87);
+    str tmp_1 = str(",").join(rest);  SNK_KEEP(tmp_1, rest); SNK_GC();
+    str tmp_2 = str("").join(list<str>{"<", first, ">"});  SNK_KEEP(tmp_2); SNK_GC();
+    str tmp_3 = str("-").join(list<str>{first});  SNK_KEEP(tmp_3); SNK_DROP(first); SNK_GC();
+    list<str> part_display;  SNK_KEEP(part_display);
     // L5: (*rest, "z"))
-    snakehead::list<snakehead::str> snk_h_comp_5_89;  SNK_KEEP(snk_h_comp_5_89);
-    for (snakehead::str snk_h_elt_5_89 : rest) {  SNK_KEEP(snk_h_elt_5_89); SNK_GC_POLL(5);
-        snk_h_comp_5_89.append(snk_h_elt_5_89);
+    list<str> comp;  SNK_KEEP(comp);
+    for (str elt : rest) {  SNK_KEEP(elt); SNK_GC_POLL(5);
+        comp.append(elt);
     }
             SNK_DROP(rest);
-    snk_h_part_display_5_87.extend(snk_h_comp_5_89);
-            SNK_KEEP(snk_h_comp_5_89); SNK_DROP(snk_h_comp_5_89); SNK_GC();
-    snk_h_part_display_5_87.extend(snakehead::list<snakehead::str>{"z"});  SNK_GC();
-    snakehead::str tmp_4 = snakehead::str("+").join(snk_h_part_display_5_87);
-            SNK_KEEP(tmp_4, snk_h_part_display_5_87); SNK_DROP(snk_h_part_display_5_87); SNK_GC();
-    return snakehead::format(tmp_1, tmp_2, tmp_3, tmp_4);
+    part_display.extend(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_GC();
+    part_display.extend(list<str>{"z"});  SNK_GC();
+    str tmp_4 = str("+").join(part_display);
+            SNK_KEEP(tmp_4, part_display); SNK_DROP(part_display); SNK_GC();
+    return py::format(tmp_1, tmp_2, tmp_3, tmp_4);
 }
 
 // L8: def joined(t: tuple[str, ...]) -> str:
-snakehead::str joined(snakehead::tuple_of<snakehead::str> t)
+str joined(tuple_of<str> t)
 {
-    SNK_DEF("joined", 8, snakehead::str);
-    SNK_ROOTS(t, (snakehead::str) snk_h_part_operand_9_11, (snakehead::str) snk_h_part_chosen_9_11);
+    SNK_DEF("joined", 8, str);  SNK_ROOTS(t, (str) part_operand, (str) part_chosen);
 
     // L9: return "+".join(t) or "(none)"
-    snakehead::str snk_h_part_operand_9_11 = snakehead::str("+").join(t);
-            SNK_KEEP(snk_h_part_operand_9_11, t); SNK_GC();
-    snakehead::str snk_h_part_chosen_9_11 = snakehead::len(snk_h_part_operand_9_11) != 0
-            ? snk_h_part_operand_9_11 : "(none)";
-            SNK_KEEP(snk_h_part_chosen_9_11); SNK_DROP(snk_h_part_operand_9_11, t); SNK_GC();
-    return snk_h_part_chosen_9_11;
+    str part_operand = str("+").join(t);  SNK_KEEP(part_operand, t); SNK_GC();
+    str part_chosen = py::len(part_operand) != 0 ? part_operand : "(none)";
+            SNK_KEEP(part_chosen); SNK_DROP(part_operand, t); SNK_GC();
+    return part_chosen;
 }
 
 // L12: def main() -> None:
 SNK_SMALL void main()
 {
     SNK_DEF("main", 12, void);
-    SNK_ROOTS((snakehead::str) listed_1, (snakehead::str) listed_2, (snakehead::str) joined_1,
-            (snakehead::str) joined_2);
+    SNK_ROOTS((str) listed_1, (str) listed_2, (str) joined_1, (str) joined_2);
 
     // L13: print(listed("a", "b", "c"), listed("é"))
-    snakehead::str listed_1 = ::snk::str_join_tuple::listed("a",
-            snakehead::tuple_of<snakehead::str>{"b", "c"});  SNK_KEEP(listed_1); SNK_CHECK_GC(13);
-    snakehead::str listed_2 = ::snk::str_join_tuple::listed("é",
-            snakehead::tuple_of<snakehead::str>());  SNK_KEEP(listed_2); SNK_CHECK_GC(13);
-    snakehead::print(listed_1, listed_2);
+    str listed_1 = str_join_tuple::listed("a", tuple_of<str>{"b", "c"});
+            SNK_KEEP(listed_1); SNK_CHECK_GC(13);
+    str listed_2 = str_join_tuple::listed("é", tuple_of<str>());
+            SNK_KEEP(listed_2); SNK_CHECK_GC(13);
+    py::print(listed_1, listed_2);
             SNK_KEEP(listed_1, listed_2); SNK_DROP(listed_1, listed_2); SNK_CHECK_GC(13);
     // L14: print(joined(("1", "2")), joined(()))
-    snakehead::str joined_1 = ::snk::str_join_tuple::joined(
-            snakehead::tuple_of<snakehead::str>{"1", "2"});  SNK_KEEP(joined_1); SNK_CHECK(14);
-    snakehead::str joined_2 = ::snk::str_join_tuple::joined(snakehead::tuple_of<snakehead::str>());
-            SNK_KEEP(joined_2); SNK_CHECK_GC(14);
-    snakehead::print(joined_1, joined_2);
+    str joined_1 = str_join_tuple::joined(tuple_of<str>{"1", "2"});
+            SNK_KEEP(joined_1); SNK_CHECK(14);
+    str joined_2 = str_join_tuple::joined(tuple_of<str>());  SNK_KEEP(joined_2); SNK_CHECK_GC(14);
+    py::print(joined_1, joined_2);
             SNK_KEEP(joined_1, joined_2); SNK_DROP(joined_1, joined_2); SNK_CHECK_GC(14);
 }
 

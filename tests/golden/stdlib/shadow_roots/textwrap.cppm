@@ -29,6 +29,13 @@ export module textwrap;
 
 import snakehead;
 
+namespace snk::textwrap {
+
+namespace py = snakehead;
+using py::fn, py::str;
+
+}  // namespace snk::textwrap
+
 export namespace snk::textwrap {
 
 // L364: def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
@@ -38,7 +45,6 @@ export namespace snk::textwrap {
 // where 'predicate(line)' is True. If 'predicate' is not provided,
 // it will default to adding 'prefix' to all non-empty lines that do not
 // consist solely of whitespace characters.
-snakehead::str indent(snakehead::str text, snakehead::str prefix,
-        snakehead::fn<bool(snakehead::str)> predicate = nullptr);
+str indent(str text, str prefix, fn<bool(str)> predicate = nullptr);
 
 }  // namespace snk::textwrap

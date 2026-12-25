@@ -15,18 +15,23 @@ export module counter_with_json;
 import snakehead;
 import collections;
 
+namespace snk::counter_with_json {
+
+namespace py = snakehead;
+using py::str;
+
+}  // namespace snk::counter_with_json
+
 export namespace snk::counter_with_json {
 
-inline constexpr const char* snk_file_ = "counter_with_json.py";
-
-inline ::snk::collections::Counter<snakehead::str>* a{};
-inline ::snk::collections::Counter<snakehead::str>* b{};
+inline ::snk::collections::Counter<str>* a{};
+inline ::snk::collections::Counter<str>* b{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, a);
-    snakehead::trace(snk_h_tracer, b);
+    py::trace(tracer, a);
+    py::trace(tracer, b);
 }
 
 // counter_with_json.py's top, which the initialisation runs.

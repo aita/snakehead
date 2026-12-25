@@ -17,27 +17,29 @@ import snakehead;
 
 namespace snk::reraise_uncaught {
 
+using py::KeyError, py::ValueError, py::str;
+
+constexpr const char* snk_file_ = "reraise_uncaught.py";
+
 // L5: def rethrow() -> None:
 void rethrow()
 {
     SNK_DEF("rethrow", 5, void);
 
     // L6: raise
-    SNK_REQUIRE(snakehead::reraise(), 6);  SNK_PASS();
+    SNK_REQUIRE(py::reraise(), 6);  SNK_PASS();
 }
 
 // L9: def check(n: int) -> int:
-snakehead::Int check(snakehead::Int n)
+Int check(Int n)
 {
-    SNK_DEF("check", 9, snakehead::Int);
+    SNK_DEF("check", 9, Int);
 
     if (n > 1) {
         // L11: raise ValueError("too big", n) from KeyError(n)
-        snakehead::ValueError* snk_u = snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("too big")), snakehead::box(n));
-        snakehead::KeyError* snk_u_1 = snakehead::exception_with<snakehead::KeyError>(
-                snakehead::box(n));
-        SNK_RAISE(snakehead::with_cause(snk_u, snk_u_1), 11);
+        ValueError* snk_u = py::exception_with<ValueError>(py::box(str("too big")), py::box(n));
+        KeyError* snk_u_1 = py::exception_with<KeyError>(py::box(n));
+        SNK_RAISE(py::with_cause(snk_u, snk_u_1), 11);
     }
     return n;
 }
@@ -48,19 +50,18 @@ void main()
     SNK_DEF("main", 15, void);
 
     // L16: print(check(1))
-    snakehead::Int check_1 = ::snk::reraise_uncaught::check(1);  SNK_CHECK(16);
-            SNK_ROOTS((snakehead::str) tmp_1, (snakehead::str) tmp_2);
-    snakehead::print(check_1);  SNK_CHECK_GC(16);
+    Int check_1 = reraise_uncaught::check(1);  SNK_CHECK(16);  SNK_ROOTS((str) tmp_1, (str) tmp_2);
+    py::print(check_1);  SNK_CHECK_GC(16);
     SNK_TRY {
-        ::snk::reraise_uncaught::check(5);  SNK_CHECK(18);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        reraise_uncaught::check(5);  SNK_CHECK(18);
+    } SNK_EXCEPT(ValueError, e) {
         // L20: print("seen", repr(e), repr(e.__cause__))
-        snakehead::str tmp_1 = snakehead::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-        snakehead::str tmp_2 = snakehead::exception_repr_or_none(snakehead::exception_cause(e));
+        str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+        str tmp_2 = py::exception_repr_or_none(py::exception_cause(e));
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-        snakehead::print("seen", tmp_1, tmp_2);
+        py::print("seen", tmp_1, tmp_2);
                 SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(20);
-        ::snk::reraise_uncaught::rethrow();  SNK_CHECK(21);
+        reraise_uncaught::rethrow();  SNK_CHECK(21);
     } SNK_END_TRY
 }
 
@@ -69,21 +70,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::reraise_uncaught::main();  SNK_CHECK_GC(24);
+    reraise_uncaught::main();  SNK_CHECK_GC(24);
 }
 
 // The module's initialisation (reraise_uncaught.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -92,7 +93,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::reraise_uncaught::snk_h_init();  SNK_CHECK(24);
+    reraise_uncaught::snk_h_init();  SNK_CHECK(24);
 }
 
 }  // namespace snk::reraise_uncaught

@@ -15,26 +15,30 @@ import snakehead;
 
 namespace snk::override_default_dropped {
 
+using py::TypeError, py::str;
+
+constexpr const char* snk_file_ = "override_default_dropped.py";
+
 // L6: def g(self, x: float = 1.5, *, k: int = 2) -> float:
-double A::g(double x, snakehead::Int k)
+double A::g(double x, Int k)
 {
     SNK_DEF_LEAF("g", 6, double);
 
     // L7: return x + k
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(k, value_1), 7);
+    SNK_REQUIRE(py::to_float(k, value_1), 7);
     return x + value_1;
 }
 
 // L6: def g(self, x: float = 1.5, *, k: int = 2) -> float:
-double A::snk_h_dflt_g(snakehead::Int snk_h_mask, double x, snakehead::Int k)
+double A::snk_h_dflt_g(Int mask, double x, Int k)
 {
     SNK_LIB_DEF(double);
 
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         x = 1.5;
     }
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 2ULL) != 0) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
         k = 2;
     }
     // L6: def g(self, x: float = 1.5, *, k: int = 2) -> float:
@@ -44,41 +48,38 @@ double A::snk_h_dflt_g(snakehead::Int snk_h_mask, double x, snakehead::Int k)
 }
 
 // L11: def g(self, x: float, *, k: int) -> float:
-SNK_SMALL double D::g(double x, snakehead::Int k)
+SNK_SMALL double D::g(double x, Int k)
 {
     SNK_DEF_LEAF("g", 11, double);
 
     // L12: return -x - k
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(k, value_1), 12);
+    SNK_REQUIRE(py::to_float(k, value_1), 12);
     return -x - value_1;
 }
 
 // L11: def g(self, x: float, *, k: int) -> float:
-double D::snk_h_dflt_g(snakehead::Int snk_h_mask, double x, snakehead::Int k)
+double D::snk_h_dflt_g(Int mask, double x, Int k)
 {
     SNK_LIB_DEF(double);
 
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 3ULL) == 3) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 3ULL) == 3) {
         // L11: def g(self, x: float, *, k: int) -> float:
         //          return -x - k
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::str(
-                "D.g() missing 1 required positional argument: 'x'"))), 11);
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(str("D.g() missing 1 required positional argument: 'x'"))), 11);
     }
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 3ULL) == 1) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 3ULL) == 1) {
         // L11: def g(self, x: float, *, k: int) -> float:
         //          return -x - k
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::str(
-                "D.g() missing 1 required positional argument: 'x'"))), 11);
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(str("D.g() missing 1 required positional argument: 'x'"))), 11);
     }
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 3ULL) == 2) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 3ULL) == 2) {
         // L11: def g(self, x: float, *, k: int) -> float:
         //          return -x - k
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::str(
-                "D.g() missing 1 required keyword-only argument: 'k'"))), 11);
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(str("D.g() missing 1 required keyword-only argument: 'k'"))), 11);
     }
     // L11: def g(self, x: float, *, k: int) -> float:
     //          return -x - k
@@ -90,45 +91,45 @@ double D::snk_h_dflt_g(snakehead::Int snk_h_mask, double x, snakehead::Int k)
 void main()
 {
     SNK_DEF("main", 15, void);
-    SNK_ROOTS((snakehead::stack<A>) a_obj, (snakehead::stack<D>) d_obj, (A*) a, (A*) d,
-            (snakehead::str) tmp_1, (snakehead::str) tmp_2, (snakehead::str) tmp_3);
+    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<D>) d_obj, (A*) a, (A*) d, (str) tmp_1, (str) tmp_2,
+            (str) tmp_3);
 
-    snakehead::stack<A> a_obj;  SNK_KEEP(a_obj);
-    snakehead::stack<D> d_obj;  SNK_KEEP(d_obj);
+    py::stack<A> a_obj;  SNK_KEEP(a_obj);
+    py::stack<D> d_obj;  SNK_KEEP(d_obj);
     A* a = a_obj.make();  SNK_KEEP(a); SNK_GC();
     // L17: print(a.g())
-    double snk_h_dflt_g_1 = a->snk_h_dflt_g(3, 1.5, 2);  SNK_DROP(a); SNK_CHECK(17);
-    snakehead::print(snk_h_dflt_g_1);  SNK_GC();
+    double dflt_g_1 = a->snk_h_dflt_g(3, 1.5, 2);  SNK_DROP(a); SNK_CHECK(17);
+    py::print(dflt_g_1);  SNK_GC();
     A* d = d_obj.make();  SNK_KEEP(d); SNK_GC();
     // L19: print(d.g(3.0, k=1))
     double g_1 = d->g(3.0, 1);  SNK_CHECK(19);
-    snakehead::print(g_1);  SNK_GC();
+    py::print(g_1);  SNK_GC();
     SNK_TRY {
         // L21: print(d.g(k=1))
-        double snk_h_dflt_g_2 = d->snk_h_dflt_g(1, 1.5, 1);  SNK_CHECK(21);
-        snakehead::print(snk_h_dflt_g_2);  SNK_GC();
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        double dflt_g_2 = d->snk_h_dflt_g(1, 1.5, 1);  SNK_CHECK(21);
+        py::print(dflt_g_2);  SNK_GC();
+    } SNK_EXCEPT(TypeError, e) {
         // L23: print("TypeError:", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
-        snakehead::print("TypeError:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(23);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
+        py::print("TypeError:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(23);
     } SNK_END_TRY
     SNK_TRY {
         // L25: print(d.g(2.0))
-        double snk_h_dflt_g_3 = d->snk_h_dflt_g(2, 2.0, 2);  SNK_CHECK(25);
-        snakehead::print(snk_h_dflt_g_3);  SNK_GC();
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        double dflt_g_3 = d->snk_h_dflt_g(2, 2.0, 2);  SNK_CHECK(25);
+        py::print(dflt_g_3);  SNK_GC();
+    } SNK_EXCEPT(TypeError, e) {
         // L27: print("TypeError:", e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
-        snakehead::print("TypeError:", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(27);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
+        py::print("TypeError:", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(27);
     } SNK_END_TRY
     SNK_TRY {
         // L29: print(d.g())
-        double snk_h_dflt_g_4 = d->snk_h_dflt_g(3, 1.5, 2);  SNK_CHECK(29);
-        snakehead::print(snk_h_dflt_g_4);  SNK_GC();
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        double dflt_g_4 = d->snk_h_dflt_g(3, 1.5, 2);  SNK_CHECK(29);
+        py::print(dflt_g_4);  SNK_GC();
+    } SNK_EXCEPT(TypeError, e) {
         // L31: print("TypeError:", e)
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(31);
-        snakehead::print("TypeError:", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(31);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(31);
+        py::print("TypeError:", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(31);
     } SNK_END_TRY
     d->snk_h_dflt_g(2, 4.0, 2);  SNK_CHECK(32);
 }
@@ -138,21 +139,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::override_default_dropped::main();  SNK_CHECK_GC(35);
+    override_default_dropped::main();  SNK_CHECK_GC(35);
 }
 
 // The module's initialisation (override_default_dropped.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -161,27 +162,25 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::override_default_dropped::snk_h_init();  SNK_CHECK(35);
+    override_default_dropped::snk_h_init();  SNK_CHECK(35);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer&) const {}
+void A::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-        snakehead::type_id("__main__", "A"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<A>};
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
-void D::trace_fields(snakehead::Tracer& t) const
+void D::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const snakehead::GcType D::gc_type{sizeof(D), nullptr, A::gc_type.finalize, false, 0,
-        &D::descriptor};
-const snakehead::Descriptor D::descriptor{"D", &A::descriptor, &D::gc_type, "__main__",
-        snakehead::type_id("__main__", "D"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<D>, 1, snakehead::ancestors<A>};
+const py::GcType D::gc_type{sizeof(D), nullptr, A::gc_type.finalize, false, 0, &D::descriptor};
+const py::Descriptor D::descriptor{"D", &A::descriptor, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>, 1,
+        py::ancestors<A>};
 
 }  // namespace snk::override_default_dropped

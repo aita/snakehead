@@ -16,59 +16,58 @@ import snakehead;
 
 namespace snk::bigint_ranges_of_values {
 
+using py::ValueError, py::bytearray, py::bytes, py::list, py::str;
+
+constexpr const char* snk_file_ = "bigint_ranges_of_values.py";
+
 // L3: def show(what: int) -> None:
-void show(snakehead::Int what)
+void show(Int what)
 {
     SNK_DEF("show", 3, void);
 
-    snakehead::Int big =
+    Int big =
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-            return snakehead::bigint::constant_int(k); }());
-            SNK_ROOTS(what, big, (snakehead::bytes) tmp_1, (snakehead::bytearray) tmp_2,
-                    (snakehead::bytearray) b, (snakehead::Int) tmp_3, (snakehead::Int) tmp_4,
-                    (snakehead::str) tmp_6);
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }());
+            SNK_ROOTS(what, big, (bytes) tmp_1, (bytearray) tmp_2, (bytearray) b, (Int) tmp_3,
+                    (Int) tmp_4, (str) tmp_6);
     SNK_TRY {
         if (what == 0) {
             // L7: print(bytes([1, big]))
-            snakehead::bytes tmp_1 = snakehead::bytes::of_ints(
-                    snakehead::list<snakehead::Int>{1, big});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-            snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_GC();
+            bytes tmp_1 = bytes::of_ints(list<Int>{1, big});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
+            py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_GC();
         } else if (what == 1) {
             // L9: print(bytearray([-big]))
-            snakehead::bytearray tmp_2 = snakehead::bytearray::of_ints(
-                    snakehead::list<snakehead::Int>{-big});  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
-            snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_GC();
+            bytearray tmp_2 = bytearray::of_ints(list<Int>{-big});
+                    SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
+            py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_GC();
         } else {
-            snakehead::bytearray b = snakehead::unset<snakehead::bytearray>();  SNK_KEEP(b);
+            bytearray b = py::unset<bytearray>();  SNK_KEEP(b);
             if (what == 2) {
-                b = snakehead::bytearray::of_view(snakehead::bytes_literal<"ab">());  SNK_KEEP(b);
+                b = bytearray::of_view(py::bytes_literal<"ab">());  SNK_KEEP(b);
                 SNK_REQUIRE(b.put(0, big), 12);  SNK_GC();
             } else if (what == 3) {
                 // L14: print(int("12", big))
-                snakehead::Int tmp_3 = snakehead::parse_int_base("12", big);
-                        SNK_KEEP(tmp_3, big); SNK_CHECK_GC(14);
-                snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(14);
+                Int tmp_3 = py::parse_int_base("12", big);  SNK_KEEP(tmp_3, big); SNK_CHECK_GC(14);
+                py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(14);
             } else if (what == 4) {
                 // L16: print(int("12", -big))
-                snakehead::Int tmp_4 = snakehead::parse_int_base("12", -big);
-                        SNK_KEEP(tmp_4); SNK_CHECK_GC(16);
-                snakehead::print(tmp_4);  SNK_KEEP(tmp_4); SNK_CHECK_GC(16);
+                Int tmp_4 = py::parse_int_base("12", -big);  SNK_KEEP(tmp_4); SNK_CHECK_GC(16);
+                py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_CHECK_GC(16);
             } else if (what == 5) {
                 // L18: print(big in b"ab")
-                bool tmp_5 = snakehead::bytes_literal<"ab">().contains(big);
+                bool tmp_5 = py::bytes_literal<"ab">().contains(big);
                         SNK_KEEP(big); SNK_CHECK_GC(18);
-                snakehead::print(tmp_5);  SNK_GC();
+                py::print(tmp_5);  SNK_GC();
             } else {
-                b = snakehead::bytearray();  SNK_KEEP(b); SNK_GC();
+                b = bytearray();  SNK_KEEP(b); SNK_GC();
                 b.append(big);  SNK_CHECK(21);
             }
         }
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+    } SNK_EXCEPT(ValueError, e) {
         // L23: print(what, e)
-        snakehead::str tmp_6 = snakehead::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(23);
-        snakehead::print(what, tmp_6);  SNK_KEEP(tmp_6, what); SNK_DROP(tmp_6); SNK_CHECK_GC(23);
+        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(23);
+        py::print(what, tmp_6);  SNK_KEEP(tmp_6, what); SNK_DROP(tmp_6); SNK_CHECK_GC(23);
     } SNK_END_TRY
 }
 
@@ -79,14 +78,14 @@ void snk_h_top()
 
     for (std::int64_t i_i_1 = 0; i_i_1 < 7; ) {  SNK_GC_POLL(26);
 
-        const std::int64_t i_i_1_end_1 = snakehead::range_block_end(i_i_1, 7, 1);
+        const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 7, 1);
         for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
-            ::snk::bigint_ranges_of_values::i = i_i_1;
+            bigint_ranges_of_values::i = i_i_1;
 
-            ::snk::bigint_ranges_of_values::snk_h_set_i = true;
+            bigint_ranges_of_values::snk_h_set_i = true;
             // L27: show(i)
-            snakehead::Int i_1 = ::snk::bigint_ranges_of_values::i;
-            ::snk::bigint_ranges_of_values::show(i_1);  SNK_CHECK(27);
+            Int i_1 = bigint_ranges_of_values::i;
+            bigint_ranges_of_values::show(i_1);  SNK_CHECK(27);
         }
     }
 }
@@ -95,19 +94,19 @@ void snk_h_top()
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -116,7 +115,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::bigint_ranges_of_values::snk_h_init();  SNK_CHECK(26);
+    bigint_ranges_of_values::snk_h_init();  SNK_CHECK(26);
 }
 
 }  // namespace snk::bigint_ranges_of_values

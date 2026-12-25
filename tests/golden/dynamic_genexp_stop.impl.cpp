@@ -16,371 +16,321 @@ import snakehead;
 
 namespace snk::dynamic_genexp_stop {
 
+using py::Exception, py::RuntimeError, py::StopIteration, py::str;
+
+constexpr const char* snk_file_ = "dynamic_genexp_stop.py";
+
 // L5: def stop(x):
-snakehead::Int stop(snakehead::Int x)
+Int stop(Int x)
 {
-    SNK_DEF("stop", 5, snakehead::Int);
+    SNK_DEF("stop", 5, Int);
 
     if (x == 7) {
         return x;
     }
     // L8: raise StopIteration
-    SNK_RAISE(snakehead::exception_with<snakehead::StopIteration>(), 8);
+    SNK_RAISE(py::exception_with<StopIteration>(), 8);
 }
 
 // L11: def tried(f):
-snakehead::Any tried(snakehead::fn<snakehead::Any()> f)
+Any tried(fn<Any()> f)
 {
-    SNK_DEF("tried", 11, snakehead::Any);
+    SNK_DEF("tried", 11, Any);
 
-    snakehead::Any result = {};  SNK_ROOTS(f, result, (snakehead::Any) result_1);
+    Any result = {};  SNK_ROOTS(f, result, (Any) result_1);
     SNK_TRY {
         // L13: return f()
-        snakehead::Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(13);
+        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(13);
         result = result_1;  SNK_KEEP(result);
-    } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::StopIteration, snakehead::RuntimeError), e) {
-        result = snakehead::box(snakehead::type_attr_name(snakehead::type_of(e)));
-                SNK_KEEP(result); SNK_GC();
+    } SNK_EXCEPT_OF(Exception, (StopIteration, RuntimeError), e) {
+        result = py::box(py::type_attr_name(py::type_of(e)));  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
     return result;
 }
 
-snakehead::Any lambda_closure_0::operator()()
+Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 20, snakehead::Any);
+    SNK_DEF("<lambda>", 20, Any);
 
     // L20: sum(stop(x) for x in xs)),
-    snakehead::list<snakehead::Any> snk_h_comp_20_21;
-            SNK_ROOTS(snk_h_comp_20_21, (snakehead::shadow::ErasedWide) snk_held_1,
-                    (snakehead::Int) snk_h_v_x_20_21, (snakehead::Int) stop_1,
-                    (snakehead::Any) tmp_1);
+    list<Any> comp;
+            SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) x, (Int) stop_1, (Any) tmp_1);
     SNK_TRY {
         {
-            auto&& snk_held_1 = ::snk::dynamic_genexp_stop::xs;  SNK_KEEP(snk_held_1);
-            for (snakehead::Int snk_h_v_x_20_21 : snk_held_1) {
-                        SNK_KEEP(snk_h_v_x_20_21); SNK_GC_POLL(20);
+            auto&& held = dynamic_genexp_stop::xs;  SNK_KEEP(held);
+            for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(20);
                 // L20: (stop(x) for x in xs)),
-                snakehead::Int stop_1 = ::snk::dynamic_genexp_stop::stop(snk_h_v_x_20_21);
-                        SNK_KEEP(stop_1); SNK_CHECK(20);
-                snk_h_comp_20_21.append(snakehead::box(stop_1));  SNK_KEEP(stop_1); SNK_CHECK(20);
+                Int stop_1 = dynamic_genexp_stop::stop(x);  SNK_KEEP(stop_1); SNK_CHECK(20);
+                comp.append(py::box(stop_1));  SNK_KEEP(stop_1); SNK_CHECK(20);
             }
         }
-    } SNK_EXCEPT(snakehead::StopIteration, snk_h_part_stop_20_21) {
+    } SNK_EXCEPT(StopIteration, part_stop) {
         // L20: (stop(x) for x in xs)),
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("generator raised StopIteration"))),
-                snk_h_part_stop_20_21), 20);
+        SNK_RAISE(
+                py::with_cause(py::exception_with<RuntimeError>(
+                py::box(str("generator raised StopIteration"))), part_stop), 20);
     } SNK_END_TRY
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "sum",
-            {snakehead::box(snk_h_comp_20_21)});
-            SNK_KEEP(tmp_1, snk_h_comp_20_21); SNK_DROP(snk_h_comp_20_21); SNK_CHECK_GC(20);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp)});
+            SNK_KEEP(tmp_1, comp); SNK_DROP(comp); SNK_CHECK_GC(20);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_1::operator()()
+Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 21, snakehead::Any);
+    SNK_DEF("<lambda>", 21, Any);
 
     // L21: list(stop(x) for x in xs)),
-    snakehead::list<snakehead::Any> snk_h_comp_21_22;
-            SNK_ROOTS(snk_h_comp_21_22, (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::Int) snk_h_v_x_21_22, (snakehead::Int) stop_1,
-                    (snakehead::Any) tmp_1);
+    list<Any> comp;
+            SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) x, (Int) stop_1, (Any) tmp_1);
     SNK_TRY {
         {
-            auto&& snk_held_2 = ::snk::dynamic_genexp_stop::xs;  SNK_KEEP(snk_held_2);
-            for (snakehead::Int snk_h_v_x_21_22 : snk_held_2) {
-                        SNK_KEEP(snk_h_v_x_21_22); SNK_GC_POLL(21);
+            auto&& held = dynamic_genexp_stop::xs;  SNK_KEEP(held);
+            for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(21);
                 // L21: (stop(x) for x in xs)),
-                snakehead::Int stop_1 = ::snk::dynamic_genexp_stop::stop(snk_h_v_x_21_22);
-                        SNK_KEEP(stop_1); SNK_CHECK(21);
-                snk_h_comp_21_22.append(snakehead::box(stop_1));  SNK_KEEP(stop_1); SNK_CHECK(21);
+                Int stop_1 = dynamic_genexp_stop::stop(x);  SNK_KEEP(stop_1); SNK_CHECK(21);
+                comp.append(py::box(stop_1));  SNK_KEEP(stop_1); SNK_CHECK(21);
             }
         }
-    } SNK_EXCEPT(snakehead::StopIteration, snk_h_part_stop_21_22) {
+    } SNK_EXCEPT(StopIteration, part_stop) {
         // L21: (stop(x) for x in xs)),
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("generator raised StopIteration"))),
-                snk_h_part_stop_21_22), 21);
+        SNK_RAISE(
+                py::with_cause(py::exception_with<RuntimeError>(
+                py::box(str("generator raised StopIteration"))), part_stop), 21);
     } SNK_END_TRY
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "list",
-            {snakehead::box(snk_h_comp_21_22)});
-            SNK_KEEP(tmp_1, snk_h_comp_21_22); SNK_DROP(snk_h_comp_21_22); SNK_CHECK_GC(21);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {py::box(comp)});
+            SNK_KEEP(tmp_1, comp); SNK_DROP(comp); SNK_CHECK_GC(21);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_2::operator()()
+Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 22, snakehead::Any);
+    SNK_DEF("<lambda>", 22, Any);
 
     // L22: set(stop(x) for x in xs)),
-    snakehead::list<snakehead::Any> snk_h_comp_22_21;
-            SNK_ROOTS(snk_h_comp_22_21, (snakehead::shadow::ErasedWide) snk_held_3,
-                    (snakehead::Int) snk_h_v_x_22_21, (snakehead::Int) stop_1,
-                    (snakehead::Any) tmp_1);
+    list<Any> comp;
+            SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) x, (Int) stop_1, (Any) tmp_1);
     SNK_TRY {
         {
-            auto&& snk_held_3 = ::snk::dynamic_genexp_stop::xs;  SNK_KEEP(snk_held_3);
-            for (snakehead::Int snk_h_v_x_22_21 : snk_held_3) {
-                        SNK_KEEP(snk_h_v_x_22_21); SNK_GC_POLL(22);
+            auto&& held = dynamic_genexp_stop::xs;  SNK_KEEP(held);
+            for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(22);
                 // L22: (stop(x) for x in xs)),
-                snakehead::Int stop_1 = ::snk::dynamic_genexp_stop::stop(snk_h_v_x_22_21);
-                        SNK_KEEP(stop_1); SNK_CHECK(22);
-                snk_h_comp_22_21.append(snakehead::box(stop_1));  SNK_KEEP(stop_1); SNK_CHECK(22);
+                Int stop_1 = dynamic_genexp_stop::stop(x);  SNK_KEEP(stop_1); SNK_CHECK(22);
+                comp.append(py::box(stop_1));  SNK_KEEP(stop_1); SNK_CHECK(22);
             }
         }
-    } SNK_EXCEPT(snakehead::StopIteration, snk_h_part_stop_22_21) {
+    } SNK_EXCEPT(StopIteration, part_stop) {
         // L22: (stop(x) for x in xs)),
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("generator raised StopIteration"))),
-                snk_h_part_stop_22_21), 22);
+        SNK_RAISE(
+                py::with_cause(py::exception_with<RuntimeError>(
+                py::box(str("generator raised StopIteration"))), part_stop), 22);
     } SNK_END_TRY
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "set",
-            {snakehead::box(snk_h_comp_22_21)});
-            SNK_KEEP(tmp_1, snk_h_comp_22_21); SNK_DROP(snk_h_comp_22_21); SNK_CHECK_GC(22);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set", {py::box(comp)});
+            SNK_KEEP(tmp_1, comp); SNK_DROP(comp); SNK_CHECK_GC(22);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_3::operator()()
+Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 23, snakehead::Any);
+    SNK_DEF("<lambda>", 23, Any);
 
     // L23: tuple(stop(x) for x in xs)),
-    snakehead::list<snakehead::Any> snk_h_comp_23_23;
-            SNK_ROOTS(snk_h_comp_23_23, (snakehead::shadow::ErasedWide) snk_held_4,
-                    (snakehead::Int) snk_h_v_x_23_23, (snakehead::Int) stop_1,
-                    (snakehead::Any) tmp_1);
+    list<Any> comp;
+            SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) x, (Int) stop_1, (Any) tmp_1);
     SNK_TRY {
         {
-            auto&& snk_held_4 = ::snk::dynamic_genexp_stop::xs;  SNK_KEEP(snk_held_4);
-            for (snakehead::Int snk_h_v_x_23_23 : snk_held_4) {
-                        SNK_KEEP(snk_h_v_x_23_23); SNK_GC_POLL(23);
+            auto&& held = dynamic_genexp_stop::xs;  SNK_KEEP(held);
+            for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(23);
                 // L23: (stop(x) for x in xs)),
-                snakehead::Int stop_1 = ::snk::dynamic_genexp_stop::stop(snk_h_v_x_23_23);
-                        SNK_KEEP(stop_1); SNK_CHECK(23);
-                snk_h_comp_23_23.append(snakehead::box(stop_1));  SNK_KEEP(stop_1); SNK_CHECK(23);
+                Int stop_1 = dynamic_genexp_stop::stop(x);  SNK_KEEP(stop_1); SNK_CHECK(23);
+                comp.append(py::box(stop_1));  SNK_KEEP(stop_1); SNK_CHECK(23);
             }
         }
-    } SNK_EXCEPT(snakehead::StopIteration, snk_h_part_stop_23_23) {
+    } SNK_EXCEPT(StopIteration, part_stop) {
         // L23: (stop(x) for x in xs)),
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("generator raised StopIteration"))),
-                snk_h_part_stop_23_23), 23);
+        SNK_RAISE(
+                py::with_cause(py::exception_with<RuntimeError>(
+                py::box(str("generator raised StopIteration"))), part_stop), 23);
     } SNK_END_TRY
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "tuple",
-            {snakehead::box(snk_h_comp_23_23)});
-            SNK_KEEP(tmp_1, snk_h_comp_23_23); SNK_DROP(snk_h_comp_23_23); SNK_CHECK_GC(23);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp)});
+            SNK_KEEP(tmp_1, comp); SNK_DROP(comp); SNK_CHECK_GC(23);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_4::operator()()
+Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 26, snakehead::Any);
+    SNK_DEF("<lambda>", 26, Any);
 
     // L26: sorted(stop(x) for x in xs)),
-    snakehead::list<snakehead::Any> snk_h_comp_26_24;
-            SNK_ROOTS(snk_h_comp_26_24, (snakehead::shadow::ErasedWide) snk_held_5,
-                    (snakehead::Int) snk_h_v_x_26_24, (snakehead::Int) stop_1,
-                    (snakehead::Any) tmp_1);
+    list<Any> comp;
+            SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) x, (Int) stop_1, (Any) tmp_1);
     SNK_TRY {
         {
-            auto&& snk_held_5 = ::snk::dynamic_genexp_stop::xs;  SNK_KEEP(snk_held_5);
-            for (snakehead::Int snk_h_v_x_26_24 : snk_held_5) {
-                        SNK_KEEP(snk_h_v_x_26_24); SNK_GC_POLL(26);
+            auto&& held = dynamic_genexp_stop::xs;  SNK_KEEP(held);
+            for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(26);
                 // L26: (stop(x) for x in xs)),
-                snakehead::Int stop_1 = ::snk::dynamic_genexp_stop::stop(snk_h_v_x_26_24);
-                        SNK_KEEP(stop_1); SNK_CHECK(26);
-                snk_h_comp_26_24.append(snakehead::box(stop_1));  SNK_KEEP(stop_1); SNK_CHECK(26);
+                Int stop_1 = dynamic_genexp_stop::stop(x);  SNK_KEEP(stop_1); SNK_CHECK(26);
+                comp.append(py::box(stop_1));  SNK_KEEP(stop_1); SNK_CHECK(26);
             }
         }
-    } SNK_EXCEPT(snakehead::StopIteration, snk_h_part_stop_26_24) {
+    } SNK_EXCEPT(StopIteration, part_stop) {
         // L26: (stop(x) for x in xs)),
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("generator raised StopIteration"))),
-                snk_h_part_stop_26_24), 26);
+        SNK_RAISE(
+                py::with_cause(py::exception_with<RuntimeError>(
+                py::box(str("generator raised StopIteration"))), part_stop), 26);
     } SNK_END_TRY
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted",
-            {snakehead::box(snk_h_comp_26_24)});
-            SNK_KEEP(tmp_1, snk_h_comp_26_24); SNK_DROP(snk_h_comp_26_24); SNK_CHECK_GC(26);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(comp)});
+            SNK_KEEP(tmp_1, comp); SNK_DROP(comp); SNK_CHECK_GC(26);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_5::operator()()
+Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 27, snakehead::Any);
+    SNK_DEF("<lambda>", 27, Any);
 
     // L27: min(stop(x) for x in xs)),
-    snakehead::list<snakehead::Any> snk_h_comp_27_21;
-            SNK_ROOTS(snk_h_comp_27_21, (snakehead::shadow::ErasedWide) snk_held_6,
-                    (snakehead::Int) snk_h_v_x_27_21, (snakehead::Int) stop_1,
-                    (snakehead::Any) tmp_1);
+    list<Any> comp;
+            SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) x, (Int) stop_1, (Any) tmp_1);
     SNK_TRY {
         {
-            auto&& snk_held_6 = ::snk::dynamic_genexp_stop::xs;  SNK_KEEP(snk_held_6);
-            for (snakehead::Int snk_h_v_x_27_21 : snk_held_6) {
-                        SNK_KEEP(snk_h_v_x_27_21); SNK_GC_POLL(27);
+            auto&& held = dynamic_genexp_stop::xs;  SNK_KEEP(held);
+            for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(27);
                 // L27: (stop(x) for x in xs)),
-                snakehead::Int stop_1 = ::snk::dynamic_genexp_stop::stop(snk_h_v_x_27_21);
-                        SNK_KEEP(stop_1); SNK_CHECK(27);
-                snk_h_comp_27_21.append(snakehead::box(stop_1));  SNK_KEEP(stop_1); SNK_CHECK(27);
+                Int stop_1 = dynamic_genexp_stop::stop(x);  SNK_KEEP(stop_1); SNK_CHECK(27);
+                comp.append(py::box(stop_1));  SNK_KEEP(stop_1); SNK_CHECK(27);
             }
         }
-    } SNK_EXCEPT(snakehead::StopIteration, snk_h_part_stop_27_21) {
+    } SNK_EXCEPT(StopIteration, part_stop) {
         // L27: (stop(x) for x in xs)),
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("generator raised StopIteration"))),
-                snk_h_part_stop_27_21), 27);
+        SNK_RAISE(
+                py::with_cause(py::exception_with<RuntimeError>(
+                py::box(str("generator raised StopIteration"))), part_stop), 27);
     } SNK_END_TRY
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "min",
-            {snakehead::box(snk_h_comp_27_21)});
-            SNK_KEEP(tmp_1, snk_h_comp_27_21); SNK_DROP(snk_h_comp_27_21); SNK_CHECK_GC(27);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "min", {py::box(comp)});
+            SNK_KEEP(tmp_1, comp); SNK_DROP(comp); SNK_CHECK_GC(27);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_6::operator()()
+Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 28, snakehead::Any);
+    SNK_DEF("<lambda>", 28, Any);
 
     // L28: any(stop(x) for x in xs)),
-    bool snk_h_comp_28_18 = false;  SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_7);
+    bool comp = false;  SNK_ROOTS((py::shadow::ErasedWide) held);
     SNK_TRY {
         {
-            auto&& snk_held_7 = ::snk::dynamic_genexp_stop::xs;  SNK_KEEP(snk_held_7);
-            for (snakehead::Int snk_h_v_x_28_18 : snk_held_7) {  SNK_POLL(28);
+            auto&& held = dynamic_genexp_stop::xs;  SNK_KEEP(held);
+            for (Int x : held) {  SNK_POLL(28);
                 // L28: any(stop(x) for x in xs)),
-                snakehead::Int stop_1 = ::snk::dynamic_genexp_stop::stop(snk_h_v_x_28_18);
-                        SNK_CHECK(28);
+                Int stop_1 = dynamic_genexp_stop::stop(x);  SNK_CHECK(28);
                 if (stop_1 != 0) {
-                    snk_h_comp_28_18 = true;
+                    comp = true;
                     break;
                 }
             }
         }
-    } SNK_EXCEPT(snakehead::StopIteration, snk_h_part_stop_28_18) {
+    } SNK_EXCEPT(StopIteration, part_stop) {
         // L28: any(stop(x) for x in xs)),
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("generator raised StopIteration"))),
-                snk_h_part_stop_28_18), 28);
+        SNK_RAISE(
+                py::with_cause(py::exception_with<RuntimeError>(
+                py::box(str("generator raised StopIteration"))), part_stop), 28);
     } SNK_END_TRY
-    return snakehead::box(snk_h_comp_28_18);
+    return py::box(comp);
 }
 
-snakehead::Any lambda_closure_7::operator()()
+Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 29, snakehead::Any);
+    SNK_DEF("<lambda>", 29, Any);
 
     // L29: all(stop(x) for x in xs)),
-    bool snk_h_comp_29_18 = true;  SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_8);
+    bool comp = true;  SNK_ROOTS((py::shadow::ErasedWide) held);
     SNK_TRY {
         {
-            auto&& snk_held_8 = ::snk::dynamic_genexp_stop::xs;  SNK_KEEP(snk_held_8);
-            for (snakehead::Int snk_h_v_x_29_18 : snk_held_8) {  SNK_POLL(29);
+            auto&& held = dynamic_genexp_stop::xs;  SNK_KEEP(held);
+            for (Int x : held) {  SNK_POLL(29);
                 // L29: all(stop(x) for x in xs)),
-                snakehead::Int stop_1 = ::snk::dynamic_genexp_stop::stop(snk_h_v_x_29_18);
-                        SNK_CHECK(29);
+                Int stop_1 = dynamic_genexp_stop::stop(x);  SNK_CHECK(29);
                 if (!(stop_1 != 0)) {
-                    snk_h_comp_29_18 = false;
+                    comp = false;
                     break;
                 }
             }
         }
-    } SNK_EXCEPT(snakehead::StopIteration, snk_h_part_stop_29_18) {
+    } SNK_EXCEPT(StopIteration, part_stop) {
         // L29: all(stop(x) for x in xs)),
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("generator raised StopIteration"))),
-                snk_h_part_stop_29_18), 29);
+        SNK_RAISE(
+                py::with_cause(py::exception_with<RuntimeError>(
+                py::box(str("generator raised StopIteration"))), part_stop), 29);
     } SNK_END_TRY
-    return snakehead::box(snk_h_comp_29_18);
+    return py::box(comp);
 }
 
-snakehead::Any lambda_closure_8::operator()()
+Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 32, snakehead::Any);
+    SNK_DEF("<lambda>", 32, Any);
 
     // L32: max(stop(x) for x in xs)),
-    snakehead::list<snakehead::Any> snk_h_comp_32_21;
-            SNK_ROOTS(snk_h_comp_32_21, (snakehead::shadow::ErasedWide) snk_held_9,
-                    (snakehead::Int) snk_h_v_x_32_21, (snakehead::Int) stop_1,
-                    (snakehead::Any) tmp_1);
+    list<Any> comp;
+            SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) x, (Int) stop_1, (Any) tmp_1);
     SNK_TRY {
         {
-            auto&& snk_held_9 = ::snk::dynamic_genexp_stop::xs;  SNK_KEEP(snk_held_9);
-            for (snakehead::Int snk_h_v_x_32_21 : snk_held_9) {
-                        SNK_KEEP(snk_h_v_x_32_21); SNK_GC_POLL(32);
+            auto&& held = dynamic_genexp_stop::xs;  SNK_KEEP(held);
+            for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(32);
                 // L32: (stop(x) for x in xs)),
-                snakehead::Int stop_1 = ::snk::dynamic_genexp_stop::stop(snk_h_v_x_32_21);
-                        SNK_KEEP(stop_1); SNK_CHECK(32);
-                snk_h_comp_32_21.append(snakehead::box(stop_1));  SNK_KEEP(stop_1); SNK_CHECK(32);
+                Int stop_1 = dynamic_genexp_stop::stop(x);  SNK_KEEP(stop_1); SNK_CHECK(32);
+                comp.append(py::box(stop_1));  SNK_KEEP(stop_1); SNK_CHECK(32);
             }
         }
-    } SNK_EXCEPT(snakehead::StopIteration, snk_h_part_stop_32_21) {
+    } SNK_EXCEPT(StopIteration, part_stop) {
         // L32: (stop(x) for x in xs)),
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("generator raised StopIteration"))),
-                snk_h_part_stop_32_21), 32);
+        SNK_RAISE(
+                py::with_cause(py::exception_with<RuntimeError>(
+                py::box(str("generator raised StopIteration"))), part_stop), 32);
     } SNK_END_TRY
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "max",
-            {snakehead::box(snk_h_comp_32_21)});
-            SNK_KEEP(tmp_1, snk_h_comp_32_21); SNK_DROP(snk_h_comp_32_21); SNK_CHECK_GC(32);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "max", {py::box(comp)});
+            SNK_KEEP(tmp_1, comp); SNK_DROP(comp); SNK_CHECK_GC(32);
     return tmp_1;
 }
 
-snakehead::Any lambda_closure_9::operator()()
+Any lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 33, snakehead::Any);
+    SNK_DEF("<lambda>", 33, Any);
 
     // L33: [stop(x) for x in xs]),
-    snakehead::list<snakehead::Any> snk_h_comp_33_18;
+    list<Any> comp;
     {
-        auto snk_held_10 = ::snk::dynamic_genexp_stop::xs;
-        for (snakehead::Int snk_h_v_x_33_18 : snk_held_10) {
-                    SNK_GC_WITH(snk_h_comp_33_18, snk_held_10, snk_h_v_x_33_18); SNK_POLL(33);
+        auto held = dynamic_genexp_stop::xs;
+        for (Int x : held) {  SNK_GC_WITH(comp, held, x); SNK_POLL(33);
             // L33: [stop(x) for x in xs]),
-            snakehead::Int stop_1 = ::snk::dynamic_genexp_stop::stop(snk_h_v_x_33_18);
-                    SNK_CHECK(33);
-            snk_h_comp_33_18.append(snakehead::box(stop_1));  SNK_CHECK(33);
+            Int stop_1 = dynamic_genexp_stop::stop(x);  SNK_CHECK(33);
+            comp.append(py::box(stop_1));  SNK_CHECK(33);
         }
     }
-    return snakehead::box(snk_h_comp_33_18);
+    return py::box(comp);
 }
 
-snakehead::Any lambda_closure_10::operator()()
+Any lambda_closure_10::operator()()
 {
-    SNK_DEF("<lambda>", 34, snakehead::Any);
+    SNK_DEF("<lambda>", 34, Any);
 
     // L34: ",".join(str(stop(x)) for x in xs)),
-    snakehead::list<snakehead::str> snk_h_comp_34_26;
-            SNK_ROOTS(snk_h_comp_34_26, (snakehead::shadow::ErasedWide) snk_held_11,
-                    (snakehead::Int) snk_h_v_x_34_26);
+    list<str> comp;  SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) x);
     SNK_TRY {
         {
-            auto&& snk_held_11 = ::snk::dynamic_genexp_stop::xs;  SNK_KEEP(snk_held_11);
-            for (snakehead::Int snk_h_v_x_34_26 : snk_held_11) {
-                        SNK_KEEP(snk_h_v_x_34_26); SNK_GC_POLL(34);
+            auto&& held = dynamic_genexp_stop::xs;  SNK_KEEP(held);
+            for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(34);
                 // L34: (str(stop(x)) for x in xs)),
-                snakehead::Int stop_1 = ::snk::dynamic_genexp_stop::stop(snk_h_v_x_34_26);
-                        SNK_CHECK(34);
-                snakehead::str tmp_1 = snakehead::to_str(stop_1);  SNK_CHECK(34);
-                snk_h_comp_34_26.append(tmp_1);
+                Int stop_1 = dynamic_genexp_stop::stop(x);  SNK_CHECK(34);
+                str tmp_1 = py::to_str(stop_1);  SNK_CHECK(34);
+                comp.append(tmp_1);
             }
         }
-    } SNK_EXCEPT(snakehead::StopIteration, snk_h_part_stop_34_26) {
+    } SNK_EXCEPT(StopIteration, part_stop) {
         // L34: (str(stop(x)) for x in xs)),
-        SNK_RAISE(snakehead::with_cause(
-                snakehead::exception_with<snakehead::RuntimeError>(
-                snakehead::box(snakehead::str("generator raised StopIteration"))),
-                snk_h_part_stop_34_26), 34);
+        SNK_RAISE(
+                py::with_cause(py::exception_with<RuntimeError>(
+                py::box(str("generator raised StopIteration"))), part_stop), 34);
     } SNK_END_TRY
-    return snakehead::box(snakehead::str(",").join(snk_h_comp_34_26));
+    return py::box(str(",").join(comp));
 }
 
 // dynamic_genexp_stop.py's top, which the initialisation runs.
@@ -388,105 +338,88 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::dynamic_genexp_stop::xs =
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{1, 2});
-            SNK_ROOTS((snakehead::Any) tried_1, (snakehead::Any) tried_2, (snakehead::Any) tried_3,
-                    (snakehead::Any) tried_4, (snakehead::Any) tried_5, (snakehead::Any) tried_6,
-                    (snakehead::Any) tried_7, (snakehead::Any) tried_8, (snakehead::Any) tried_9,
-                    (snakehead::Any) tried_10, (snakehead::Any) tried_11,
-                    (snakehead::list<snakehead::Any>) snk_h_comp_35_7,
-                    (snakehead::shadow::ErasedWide) snk_held_12, (snakehead::Int) snk_h_v_x_35_7,
-                    (snakehead::Any) tmp_1);
+    dynamic_genexp_stop::xs = py::stored_global<list<Int>>(list<Int>{1, 2});
+            SNK_ROOTS((Any) tried_1, (Any) tried_2, (Any) tried_3, (Any) tried_4, (Any) tried_5,
+                    (Any) tried_6, (Any) tried_7, (Any) tried_8, (Any) tried_9, (Any) tried_10,
+                    (Any) tried_11, (list<Any>) comp, (py::shadow::ErasedWide) held, (Int) x,
+                    (Any) tmp_1);
     // L19: print(
     //          tried(lambda: sum(stop(x) for x in xs)),
     //          tried(lambda: list(stop(x) for x in xs)),
     //          tried(lambda: set(stop(x) for x in xs)),
     //          tried(lambda: tuple(stop(x) for x in xs)),
     //      )
-    snakehead::Any tried_1 = ::snk::dynamic_genexp_stop::tried(lambda_closure_0{});
+    Any tried_1 = dynamic_genexp_stop::tried(lambda_closure_0{});
             SNK_KEEP(tried_1); SNK_CHECK_GC(20);
-    snakehead::Any tried_2 = ::snk::dynamic_genexp_stop::tried(lambda_closure_1{});
-            SNK_KEEP(tried_2); SNK_CHECK(21);
-    snakehead::Any tried_3 = ::snk::dynamic_genexp_stop::tried(lambda_closure_2{});
-            SNK_KEEP(tried_3); SNK_CHECK(22);
-    snakehead::Any tried_4 = ::snk::dynamic_genexp_stop::tried(lambda_closure_3{});
-            SNK_KEEP(tried_4); SNK_CHECK(23);
-    snakehead::print(
-            snakehead::line_arg(tried_1),
-            snakehead::line_arg(tried_2),
-            snakehead::line_arg(tried_3),
-            snakehead::line_arg(tried_4));  SNK_CHECK_GC(23);
+    Any tried_2 = dynamic_genexp_stop::tried(lambda_closure_1{});  SNK_KEEP(tried_2); SNK_CHECK(21);
+    Any tried_3 = dynamic_genexp_stop::tried(lambda_closure_2{});  SNK_KEEP(tried_3); SNK_CHECK(22);
+    Any tried_4 = dynamic_genexp_stop::tried(lambda_closure_3{});  SNK_KEEP(tried_4); SNK_CHECK(23);
+    py::print(
+            py::line_arg(tried_1),
+            py::line_arg(tried_2),
+            py::line_arg(tried_3),
+            py::line_arg(tried_4));  SNK_CHECK_GC(23);
     // L25: print(
     //          tried(lambda: sorted(stop(x) for x in xs)),
     //          tried(lambda: min(stop(x) for x in xs)),
     //          tried(lambda: any(stop(x) for x in xs)),
     //          tried(lambda: all(stop(x) for x in xs)),
     //      )
-    snakehead::Any tried_5 = ::snk::dynamic_genexp_stop::tried(lambda_closure_4{});
-            SNK_KEEP(tried_5); SNK_CHECK(26);
-    snakehead::Any tried_6 = ::snk::dynamic_genexp_stop::tried(lambda_closure_5{});
-            SNK_KEEP(tried_6); SNK_CHECK(27);
-    snakehead::Any tried_7 = ::snk::dynamic_genexp_stop::tried(lambda_closure_6{});
-            SNK_KEEP(tried_7); SNK_CHECK(28);
-    snakehead::Any tried_8 = ::snk::dynamic_genexp_stop::tried(lambda_closure_7{});
-            SNK_KEEP(tried_8); SNK_CHECK(29);
-    snakehead::print(
-            snakehead::line_arg(tried_5),
-            snakehead::line_arg(tried_6),
-            snakehead::line_arg(tried_7),
-            snakehead::line_arg(tried_8));  SNK_CHECK_GC(29);
+    Any tried_5 = dynamic_genexp_stop::tried(lambda_closure_4{});  SNK_KEEP(tried_5); SNK_CHECK(26);
+    Any tried_6 = dynamic_genexp_stop::tried(lambda_closure_5{});  SNK_KEEP(tried_6); SNK_CHECK(27);
+    Any tried_7 = dynamic_genexp_stop::tried(lambda_closure_6{});  SNK_KEEP(tried_7); SNK_CHECK(28);
+    Any tried_8 = dynamic_genexp_stop::tried(lambda_closure_7{});  SNK_KEEP(tried_8); SNK_CHECK(29);
+    py::print(
+            py::line_arg(tried_5),
+            py::line_arg(tried_6),
+            py::line_arg(tried_7),
+            py::line_arg(tried_8));  SNK_CHECK_GC(29);
     // L31: print(
     //          tried(lambda: max(stop(x) for x in xs)),
     //          tried(lambda: [stop(x) for x in xs]),
     //          tried(lambda: ",".join(str(stop(x)) for x in xs)),
     //          sum(x for x in xs),
     //      )
-    snakehead::Any tried_9 = ::snk::dynamic_genexp_stop::tried(lambda_closure_8{});
-            SNK_KEEP(tried_9); SNK_CHECK(32);
-    snakehead::Any tried_10 = ::snk::dynamic_genexp_stop::tried(lambda_closure_9{});
+    Any tried_9 = dynamic_genexp_stop::tried(lambda_closure_8{});  SNK_KEEP(tried_9); SNK_CHECK(32);
+    Any tried_10 = dynamic_genexp_stop::tried(lambda_closure_9{});
             SNK_KEEP(tried_10); SNK_CHECK(33);
-    snakehead::Any tried_11 = ::snk::dynamic_genexp_stop::tried(lambda_closure_10{});
+    Any tried_11 = dynamic_genexp_stop::tried(lambda_closure_10{});
             SNK_KEEP(tried_11); SNK_CHECK(34);
-    snakehead::list<snakehead::Any> snk_h_comp_35_7;  SNK_KEEP(snk_h_comp_35_7);
+    list<Any> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_12 = ::snk::dynamic_genexp_stop::xs;  SNK_KEEP(snk_held_12);
-        for (snakehead::Int snk_h_v_x_35_7 : snk_held_12) {
-                    SNK_KEEP(snk_h_v_x_35_7); SNK_GC_POLL(35);
-            snk_h_comp_35_7.append(snakehead::box(snk_h_v_x_35_7));
-                    SNK_KEEP(snk_h_v_x_35_7); SNK_CHECK(35);
+        auto&& held = dynamic_genexp_stop::xs;  SNK_KEEP(held);
+        for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(35);
+            comp.append(py::box(x));  SNK_KEEP(x); SNK_CHECK(35);
         }
     }
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "sum",
-            {snakehead::box(snk_h_comp_35_7)});
-            SNK_KEEP(tmp_1, snk_h_comp_35_7);
-            SNK_DROP(snk_h_comp_35_7, tried_1, tried_2, tried_3, tried_4, tried_5, tried_6);
-            SNK_DROP(tried_7, tried_8); SNK_CHECK_GC(35);
-    snakehead::print(
-            snakehead::line_arg(tried_9),
-            snakehead::line_arg(tried_10),
-            snakehead::line_arg(tried_11),
-            snakehead::line_arg(tmp_1));
-            SNK_DROP(tmp_1, tried_10, tried_11, tried_9); SNK_CHECK_GC(35);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp)});
+            SNK_KEEP(tmp_1, comp);
+            SNK_DROP(comp, tried_1, tried_2, tried_3, tried_4, tried_5, tried_6, tried_7);
+            SNK_DROP(tried_8); SNK_CHECK_GC(35);
+    py::print(
+            py::line_arg(tried_9),
+            py::line_arg(tried_10),
+            py::line_arg(tried_11),
+            py::line_arg(tmp_1));  SNK_DROP(tmp_1, tried_10, tried_11, tried_9); SNK_CHECK_GC(35);
 }
 
 // The module's initialisation (dynamic_genexp_stop.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -500,31 +433,31 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dynamic_genexp_stop::snk_h_init();  SNK_CHECK(18);
+    dynamic_genexp_stop::snk_h_init();  SNK_CHECK(18);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_6::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_6::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_7::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_7::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_8::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_8::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_9::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_9::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_10::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_10::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dynamic_genexp_stop

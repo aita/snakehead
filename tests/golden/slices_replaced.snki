@@ -4,4 +4,4 @@ imports random
 def check(xs: list[int], lo: int, hi: int, vs: list[int]) -> list[int]: may raise ValueError, RecursionError; may allocate; escapes xs, lo, hi, vs
 def $init() -> None: may raise ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError, KeyboardInterrupt, NameError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, TypeError, OverflowError, IndexError, ZeroDivisionError, KeyboardInterrupt, NameError, RecursionError; may allocate
-cpp-interface 10df4e6eddf24cae076bb2bd63a8a128
+cpp-interface f0df50f963d906ca4cbc59a9ca09c45e

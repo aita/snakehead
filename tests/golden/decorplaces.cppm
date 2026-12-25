@@ -13,34 +13,39 @@ export module decorplaces;
 
 import snakehead;
 
-export namespace snk::decorplaces {
+namespace snk::decorplaces {
 
-inline constexpr const char* snk_file_ = "decorplaces.py";
+namespace py = snakehead;
+using py::Int, py::fn;
+
+}  // namespace snk::decorplaces
+
+export namespace snk::decorplaces {
 
 // L7: def wrapped(x: int) -> int:
 struct wrapped_closure_0 {
-    snakehead::fn<snakehead::Int(snakehead::Int)> f;
-    snakehead::Int operator()(snakehead::Int x);
+    fn<Int(Int)> f;
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L6: def d(f: Callable[[int], int]) -> Callable[[int], int]:
-snakehead::fn<snakehead::Int(snakehead::Int)> d(snakehead::fn<snakehead::Int(snakehead::Int)> f);
+fn<Int(Int)> d(fn<Int(Int)> f);
 
 }  // namespace snk::decorplaces
 
 namespace snk::decorplaces {
 
 // L11: @d def f(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_f(snakehead::Int x);
+SNK_SMALL Int _decorated_f(Int x);
 
 }  // namespace snk::decorplaces
 
 export namespace snk::decorplaces {
 
 // L11: d def f(x: int) -> int:
-SNK_SMALL snakehead::Int f(snakehead::Int x);
+SNK_SMALL Int f(Int x);
 
 // decorplaces.py's top, which the initialisation runs.
 void snk_h_top();

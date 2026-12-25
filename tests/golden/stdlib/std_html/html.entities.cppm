@@ -20,24 +20,27 @@ export module html.entities;
 
 import snakehead;
 
+namespace snk::html::entities {
+
+namespace py = snakehead;
+using py::Int, py::dict, py::str;
+
+}  // namespace snk::html::entities
+
 export namespace snk::html::entities {
 
-inline snakehead::dict<snakehead::str, snakehead::Int> name2codepoint =
-        snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, snakehead::str> html5 =
-        snakehead::dict<snakehead::str, snakehead::str>::of_object(nullptr);
-inline snakehead::dict<snakehead::Int, snakehead::str> codepoint2name =
-        snakehead::dict<snakehead::Int, snakehead::str>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, snakehead::str> entitydefs =
-        snakehead::dict<snakehead::str, snakehead::str>::of_object(nullptr);
+inline dict<str, Int> name2codepoint = dict<str, Int>::of_object(nullptr);
+inline dict<str, str> html5 = dict<str, str>::of_object(nullptr);
+inline dict<Int, str> codepoint2name = dict<Int, str>::of_object(nullptr);
+inline dict<str, str> entitydefs = dict<str, str>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, name2codepoint);
-    snakehead::trace(snk_h_tracer, html5);
-    snakehead::trace(snk_h_tracer, codepoint2name);
-    snakehead::trace(snk_h_tracer, entitydefs);
+    py::trace(tracer, name2codepoint);
+    py::trace(tracer, html5);
+    py::trace(tracer, codepoint2name);
+    py::trace(tracer, entitydefs);
 }
 
 // ../../stdlib/html/entities.py's top, which the initialisation runs.

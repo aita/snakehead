@@ -14,77 +14,82 @@ export module dataclass_written_repr;
 
 import snakehead;
 
-export namespace snk::dataclass_written_repr {
+namespace snk::dataclass_written_repr {
 
-inline constexpr const char* snk_file_ = "dataclass_written_repr.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::dataclass_written_repr
+
+export namespace snk::dataclass_written_repr {
 
 // L5: @dataclass
 // L6: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x);
+    void init_(Int x);
 
     // (the __repr__ @dataclass generates)
-    virtual snakehead::str repr_() const;
+    virtual str repr_() const;
 
     // (object.__str__: its __repr__)
-    virtual snakehead::str str_();
+    virtual str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L10: class R(P):
 struct R : P {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // (overrides the __repr__ @dataclass generates above)
-    snakehead::str repr_() const override;
+    str repr_() const override;
 
     // L11: def __repr__(self) -> str:
-    virtual snakehead::str repr_();
+    virtual str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: class S(R):
 struct S : R {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L16: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_() override;
+    SNK_SMALL str repr_() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: class Told(P):
 struct Told : P {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // (overrides the __repr__ @dataclass generates above)
-    snakehead::str repr_() const override;
+    str repr_() const override;
 
     // L21: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
     // L24: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_() override;
+    SNK_SMALL str str_() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: class T(R):
 struct T : R {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline S* r{};
@@ -93,9 +98,9 @@ inline S* r{};
 void show(P* p);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, r);
+    py::trace(tracer, r);
 }
 
 // dataclass_written_repr.py's top, which the initialisation runs.

@@ -42,4 +42,4 @@ def _number_of(name: str) -> int: may raise ValueError; may allocate; escapes na
 def new(name: str, data: bytes, usedforsecurity: bool) -> _Hash: may raise ValueError, Exception, IndexError; may allocate; escapes name
 def pbkdf2_hmac(hash_name: str, password: bytes, salt: bytes, iterations: int, dklen: int | None) -> bytes: may raise ValueError, OverflowError, IndexError, Exception; may allocate; escapes hash_name
 def $init() -> None: may raise Exception; may allocate
-cpp-interface 67e9c8a7ce86efe8b6cc45f610e098cc
+cpp-interface c45208eea5fc979e3e5f68515dc80750

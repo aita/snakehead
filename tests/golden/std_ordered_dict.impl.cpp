@@ -22,146 +22,119 @@ import collections;
 
 namespace snk::std_ordered_dict {
 
+using py::Iterator, py::KeyError, py::Optional, py::RuntimeError, py::dict, py::list, py::tuple_of;
+
+constexpr const char* snk_file_ = "std_ordered_dict.py";
+
 // L34: def __init__(self, size: int) -> None:
-SNK_SMALL void LRU::init_(snakehead::Int size)
+SNK_SMALL void LRU::init_(Int size)
 {
     SNK_DEF("__init__", 34, void);
 
-    this->size = snakehead::stored<snakehead::Int>(this, size);
-            SNK_ROOTS(this,
-                    (
-                    ::snk::collections::OrderedDict<snakehead::Int,
-                    snakehead::str>*) ordereddict_1);
+    this->size = py::stored<Int>(this, size);
+            SNK_ROOTS(this, (::snk::collections::OrderedDict<Int, str>*) ordereddict_1);
     // L36: self.items: OrderedDict[int, str] = OrderedDict()
-    ::snk::collections::OrderedDict<snakehead::Int, snakehead::str>* ordereddict_1 =
-            snakehead::init_rooted(
-            snakehead::make<::snk::collections::OrderedDict<snakehead::Int, snakehead::str>>(),
-            nullptr,
-            std::variant<snakehead::dict<snakehead::Int, snakehead::str>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(ordereddict_1); SNK_CHECK_GC(36);
-    items = ordereddict_1;
+    ::snk::collections::OrderedDict<Int, str>* ordereddict_1 =
+            py::init_rooted(py::make<::snk::collections::OrderedDict<Int, str>>(), nullptr,
+            Optional<dict<Int, str>>{py::nothing});  SNK_KEEP(ordereddict_1); SNK_CHECK_GC(36);
+    this->items = ordereddict_1;
 }
 
 // L38: def get(self, k: int) -> str:
-snakehead::str LRU::get(snakehead::Int k)
+str LRU::get(Int k)
 {
-    SNK_DEF("get", 38, snakehead::str);
+    SNK_DEF("get", 38, str);
 
     // L39: if k in self.items:
     //          self.items.move_to_end(k)
     //          return self.items[k]
-    bool _contains_1 = items->snk_u_ZuZucontains_Zu(k);  SNK_CHECK(39);
+    bool _contains_1 = this->items->snk_u_ZuZucontains_Zu(k);  SNK_CHECK(39);
     if (_contains_1) {
-        items->move_to_end(k, true);  SNK_CHECK(40);
+        this->items->move_to_end(k, true);  SNK_CHECK(40);
         // L41: return self.items[k]
-        snakehead::str _getitem_1 = items->snk_u_ZuZugetitem_Zu(k);  SNK_CHECK(41);
+        str _getitem_1 = this->items->snk_u_ZuZugetitem_Zu(k);  SNK_CHECK(41);
         return _getitem_1;
     }
-            SNK_ROOTS(this, k, (snakehead::str) value_1, (snakehead::str) v);
+            SNK_ROOTS(this, k, (str) value_1, (str) v);
     // L42: v = f"v{k}"
-    snakehead::str value_1 = snakehead::format("v", k);  SNK_KEEP(value_1, k); SNK_CHECK_GC(42);
-    snakehead::str v = value_1;  SNK_KEEP(v); SNK_DROP(value_1);
-    items->snk_u_ZuZusetitem_Zu(k, v);  SNK_CHECK(43);
-    if (items->snk_u_ZuZulen_Zu() > size) {
-        items->popitem(false);  SNK_CHECK(45);
+    str value_1 = py::format("v", k);  SNK_KEEP(value_1, k); SNK_CHECK_GC(42);
+    str v = value_1;  SNK_KEEP(v); SNK_DROP(value_1);
+    this->items->snk_u_ZuZusetitem_Zu(k, v);  SNK_CHECK(43);
+    if (this->items->snk_u_ZuZulen_Zu() > this->size) {
+        this->items->popitem(false);  SNK_CHECK(45);
     }
     return v;
 }
 
 // L6: def show(o: OrderedDict[str, int]) -> None:
-void show(::snk::collections::OrderedDict<snakehead::str, snakehead::Int>* o)
+void show(::snk::collections::OrderedDict<str, Int>* o)
 {
     SNK_DEF("show", 6, void);
 
     // L7: print(o, len(o), list(o), list(reversed(o)))
-    snakehead::Int snk_h_print_arg1_7_4 = o->snk_u_ZuZulen_Zu();
+    Int print_arg1 = o->snk_u_ZuZulen_Zu();
     // L7: print(o, len(o), list(o), list(reversed(o)))
-    snakehead::list<snakehead::str> snk_h_comp_7_26;
-    snakehead::str snk_h_elt_7_26;
-            SNK_ROOTS(o, snk_h_print_arg1_7_4, snk_h_comp_7_26, snk_h_elt_7_26,
-                    (snakehead::Iterator<snakehead::str>*) _iter_1,
-                    (snakehead::Iterator<snakehead::str>*) generator_1,
-                    (snakehead::list<snakehead::str>) snk_h_print_arg2_7_4,
-                    (snakehead::list<snakehead::str>) snk_h_comp_7_35,
-                    (snakehead::str) snk_h_elt_7_35,
-                    (snakehead::Iterator<snakehead::str>*) generator_2,
-                    (
-                    ::snk::collections::odict_keys<snakehead::str,
-                    snakehead::Int>*) snk_h_print_arg0_8_4,
-                    (
-                    ::snk::collections::odict_values<snakehead::str,
-                    snakehead::Int>*) snk_h_print_arg1_8_4);
+    list<str> comp;
+    str elt;
+            SNK_ROOTS(o, print_arg1, comp, elt, (Iterator<str>*) _iter_1,
+                    (Iterator<str>*) generator_1, (list<str>) print_arg2, (list<str>) comp_2,
+                    (str) elt_2, (Iterator<str>*) generator_2,
+                    (::snk::collections::odict_keys<str, Int>*) print_arg0,
+                    (::snk::collections::odict_values<str, Int>*) print_arg1_2);
     // L7: o), list(reversed(o)))
-    snakehead::Iterator<snakehead::str>* _iter_1 = o->snk_u_ZuZuiter_Zu();
-            SNK_KEEP(_iter_1); SNK_GC();
-    snakehead::Iterator<snakehead::str>* generator_1 = _iter_1;
-            SNK_KEEP(generator_1); SNK_DROP(_iter_1);
+    Iterator<str>* _iter_1 = o->snk_u_ZuZuiter_Zu();  SNK_KEEP(_iter_1); SNK_GC();
+    Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1); SNK_DROP(_iter_1);
     SNK_TRY {
-        while (generator_1->next(snk_h_elt_7_26)) {  SNK_KEEP(snk_h_elt_7_26); SNK_GC_POLL(7);
-            snk_h_comp_7_26.append(snk_h_elt_7_26);
+        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(7);
+            comp.append(elt);
         }
-                SNK_KEEP(snk_h_elt_7_26);
+                SNK_KEEP(elt);
     } SNK_FINALLY {
-        snakehead::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1, snk_h_elt_7_26); SNK_CHECK(7);
-    snakehead::list<snakehead::str> snk_h_print_arg2_7_4 = snk_h_comp_7_26;
-            SNK_KEEP(snk_h_print_arg2_7_4); SNK_DROP(snk_h_comp_7_26);
+        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(7);
+    list<str> print_arg2 = comp;  SNK_KEEP(print_arg2); SNK_DROP(comp);
     // L7: print(o, len(o), list(o), list(reversed(o)))
-    snakehead::list<snakehead::str> snk_h_comp_7_35;  SNK_KEEP(snk_h_comp_7_35);
-    snakehead::str snk_h_elt_7_35;  SNK_KEEP(snk_h_elt_7_35);
+    list<str> comp_2;  SNK_KEEP(comp_2);
+    str elt_2;  SNK_KEEP(elt_2);
     // L7: reversed(o)))
-    snakehead::Iterator<snakehead::str>* _reversed_1 = o->snk_u_ZuZureversed_Zu();
-    snakehead::Iterator<snakehead::str>* generator_2 = _reversed_1;  SNK_KEEP(generator_2);
+    Iterator<str>* _reversed_1 = o->snk_u_ZuZureversed_Zu();
+    Iterator<str>* generator_2 = _reversed_1;  SNK_KEEP(generator_2);
     SNK_TRY {
-        while (generator_2->next(snk_h_elt_7_35)) {  SNK_KEEP(snk_h_elt_7_35); SNK_GC_POLL(7);
-            snk_h_comp_7_35.append(snk_h_elt_7_35);
+        while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(7);
+            comp_2.append(elt_2);
         }
-                SNK_KEEP(snk_h_elt_7_35);
+                SNK_KEEP(elt_2);
     } SNK_FINALLY {
-        snakehead::close_generator(generator_2);  SNK_KEEP(generator_2); SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_2, snk_h_elt_7_35); SNK_CHECK(7);
-    snakehead::list<snakehead::str> snk_h_print_arg3_7_4 = snk_h_comp_7_35;
-            SNK_DROP(snk_h_comp_7_35);
-    snakehead::str snk_h_print_text0_7_4 = o->str_();  SNK_CHECK(7);
-    snakehead::print(snk_h_print_text0_7_4, snk_h_print_arg1_7_4, snk_h_print_arg2_7_4,
-            snk_h_print_arg3_7_4);
-            SNK_KEEP(snk_h_print_arg1_7_4, snk_h_print_arg2_7_4); SNK_DROP(snk_h_print_arg2_7_4);
-            SNK_CHECK_GC(7);
+        py::close_generator(generator_2);  SNK_KEEP(generator_2); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(generator_2, elt_2); SNK_CHECK(7);
+    list<str> print_arg3 = comp_2;  SNK_DROP(comp_2);
+    str print_text0 = o->str_();  SNK_CHECK(7);
+    py::print(print_text0, print_arg1, print_arg2, print_arg3);
+            SNK_KEEP(print_arg1, print_arg2); SNK_DROP(print_arg2); SNK_CHECK_GC(7);
     // L8: print(o.keys(), o.values(), o.items())
-    ::snk::collections::odict_keys<snakehead::str, snakehead::Int>* snk_h_print_arg0_8_4 =
-            o->keys();  SNK_KEEP(snk_h_print_arg0_8_4);
-    ::snk::collections::odict_values<snakehead::str, snakehead::Int>* snk_h_print_arg1_8_4 =
-            o->values();  SNK_KEEP(snk_h_print_arg1_8_4);
-    ::snk::collections::odict_items<snakehead::str, snakehead::Int>* snk_h_print_arg2_8_4 =
-            o->items();  SNK_DROP(o);
-    snakehead::str snk_h_print_text0_8_4 = snk_h_print_arg0_8_4->str_();
-            SNK_DROP(snk_h_print_arg0_8_4); SNK_CHECK(8);
-    snakehead::str snk_h_print_text1_8_4 = snk_h_print_arg1_8_4->str_();
-            SNK_DROP(snk_h_print_arg1_8_4); SNK_CHECK(8);
-    snakehead::str snk_h_print_text2_8_4 = snk_h_print_arg2_8_4->str_();  SNK_CHECK(8);
-    snakehead::print(snk_h_print_text0_8_4, snk_h_print_text1_8_4, snk_h_print_text2_8_4);
-            SNK_CHECK_GC(8);
+    ::snk::collections::odict_keys<str, Int>* print_arg0 = o->keys();  SNK_KEEP(print_arg0);
+    ::snk::collections::odict_values<str, Int>* print_arg1_2 = o->values();  SNK_KEEP(print_arg1_2);
+    ::snk::collections::odict_items<str, Int>* print_arg2_2 = o->items();  SNK_DROP(o);
+    str print_text0_2 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(8);
+    str print_text1 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(8);
+    str print_text2 = print_arg2_2->str_();  SNK_CHECK(8);
+    py::print(print_text0_2, print_text1, print_text2);  SNK_CHECK_GC(8);
 }
 
 // L11: def attempt(how: int) -> None:
-void attempt(snakehead::Int how)
+void attempt(Int how)
 {
     SNK_DEF("attempt", 11, void);
-    SNK_ROOTS(how, (::snk::collections::OrderedDict<snakehead::str, snakehead::Int>*) o,
-            (snakehead::str) k, (snakehead::Iterator<snakehead::str>*) generator_1,
-            (snakehead::str) tmp_1);
+    SNK_ROOTS(how, (::snk::collections::OrderedDict<str, Int>*) o, (str) k,
+            (Iterator<str>*) generator_1, (str) tmp_1);
 
-    ::snk::collections::OrderedDict<snakehead::str, snakehead::Int>* o =
-            snakehead::init_rooted(
-            snakehead::make<::snk::collections::OrderedDict<snakehead::str, snakehead::Int>>(),
-            snakehead::iter_list(snakehead::list<std::pair<snakehead::str, snakehead::Int>>{
-            std::pair<snakehead::str, snakehead::Int>{"a", 1},
-            std::pair<snakehead::str, snakehead::Int>{"b", 2},
-            std::pair<snakehead::str, snakehead::Int>{"c", 3}}),
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(o); SNK_CHECK_GC(12);
+    ::snk::collections::OrderedDict<str, Int>* o =
+            py::init_rooted(py::make<::snk::collections::OrderedDict<str, Int>>(),
+            py::iter_list(list<std::pair<str, Int>>{std::pair<str, Int>{"a", 1},
+            std::pair<str, Int>{"b", 2}, std::pair<str, Int>{"c", 3}}),
+            Optional<dict<str, Int>>{py::nothing});  SNK_KEEP(o); SNK_CHECK_GC(12);
     SNK_TRY {
-        snakehead::str k;  SNK_KEEP(k);
+        str k;  SNK_KEEP(k);
         // L14: for k in o:
         //          print(k, end=" ")
         //          if how == 0:
@@ -176,11 +149,11 @@ void attempt(snakehead::Int how)
         //              o.move_to_end("c")
         //          elif how == 5:
         //              o.clear()
-        snakehead::Iterator<snakehead::str>* _iter_1 = o->snk_u_ZuZuiter_Zu();
-        snakehead::Iterator<snakehead::str>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
+        Iterator<str>* _iter_1 = o->snk_u_ZuZuiter_Zu();
+        Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(k)) {  SNK_KEEP(k); SNK_GC_POLL(14);
-                snakehead::print_with(" ", " ", k);  SNK_KEEP(k); SNK_CHECK(15);
+                py::print_with(" ", " ", k);  SNK_KEEP(k); SNK_CHECK(15);
                 if (how == 0) {
                     o->snk_u_ZuZusetitem_Zu(k + "x", 1);  SNK_CHECK(17);
                 } else if (how == 1) {
@@ -197,16 +170,15 @@ void attempt(snakehead::Int how)
             }
                     SNK_KEEP(k);
         } SNK_FINALLY {
-            snakehead::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+            py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
         } SNK_END_GUARD  SNK_DROP(generator_1, k); SNK_CHECK(14);
         // L28: print("done", o)
-        snakehead::str _str_1 = o->str_();  SNK_CHECK(28);
-        snakehead::print("done", _str_1);  SNK_CHECK_GC(28);
-    } SNK_EXCEPT(snakehead::RuntimeError, e) {
+        str _str_1 = o->str_();  SNK_CHECK(28);
+        py::print("done", _str_1);  SNK_CHECK_GC(28);
+    } SNK_EXCEPT(RuntimeError, e) {
         // L30: print("RuntimeError", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
-        snakehead::print("RuntimeError", tmp_1);
-                SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(30);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
+        py::print("RuntimeError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(30);
     } SNK_END_TRY
 }
 
@@ -214,272 +186,211 @@ void attempt(snakehead::Int how)
 void main()
 {
     SNK_DEF("main", 49, void);
-    SNK_ROOTS((snakehead::stack<LRU>) lru_obj,
-            (::snk::collections::OrderedDict<snakehead::str, snakehead::Int>*) o,
-            (snakehead::Int) pop_1, (snakehead::Int) pop_2,
-            (std::variant<snakehead::Int, std::monostate>) snk_u,
-            (std::variant<snakehead::Int, std::monostate>) snk_u_1, (snakehead::Int) snk_u_2,
-            (snakehead::Int) setdefault_1, (snakehead::Int) setdefault_2,
-            (::snk::collections::OrderedDict<snakehead::str, snakehead::Int>*) c,
-            (snakehead::dict<snakehead::str, snakehead::Int>) _as_dict_2,
-            (snakehead::dict<snakehead::str, snakehead::Int>) snk_u_4,
-            (snakehead::dict<snakehead::str, snakehead::Int>) _as_dict_3,
-            (snakehead::dict<snakehead::str, snakehead::Int>) tmp_2,
-            (snakehead::dict<snakehead::str, snakehead::Int>) _as_dict_4,
-            (snakehead::dict<snakehead::str, snakehead::Int>) tmp_3,
-            (std::pair<snakehead::str, snakehead::Int>) snk_h_item73_8, (snakehead::Int) v,
-            (snakehead::Iterator<std::pair<snakehead::str, snakehead::Int>>*) generator_1,
-            (snakehead::Iterator<snakehead::Int>*) generator_2,
-            (snakehead::list<std::pair<snakehead::str, snakehead::Int>>) snk_h_comp_77_61,
-            (std::pair<snakehead::str, snakehead::Int>) snk_h_elt_77_61,
-            (snakehead::Iterator<std::pair<snakehead::str, snakehead::Int>>*) generator_3,
-            (
-            ::snk::collections::OrderedDict<snakehead::str, snakehead::Int>*) snk_h_print_arg0_78_4,
-            (
-            ::snk::collections::OrderedDict<snakehead::str, snakehead::Int>*) snk_h_print_arg1_78_4,
-            (snakehead::dict<snakehead::str, snakehead::Int>) _as_dict_5,
-            (
-            ::snk::collections::OrderedDict<snakehead::str, snakehead::Int>*) snk_h_print_arg2_78_4,
-            (snakehead::str) tmp_4, (snakehead::str) tmp_5, (snakehead::str) tmp_6,
-            (snakehead::str) tmp_7, (snakehead::str) tmp_8,
-            (snakehead::Iterator<std::pair<snakehead::str, snakehead::Int>>*) it,
-            (snakehead::str) tmp_9, (LRU*) lru, (snakehead::shadow::ErasedWide) snk_held_3,
-            (snakehead::Int) k2);
+    SNK_ROOTS((py::stack<LRU>) lru_obj, (::snk::collections::OrderedDict<str, Int>*) o, (Int) pop_1,
+            (Int) pop_2, (Optional<Int>) snk_u, (Optional<Int>) snk_u_1, (Int) snk_u_2,
+            (Int) setdefault_1, (Int) setdefault_2, (::snk::collections::OrderedDict<str, Int>*) c,
+            (dict<str, Int>) _as_dict_2, (dict<str, Int>) snk_u_4, (dict<str, Int>) _as_dict_3,
+            (dict<str, Int>) tmp_2, (dict<str, Int>) _as_dict_4, (dict<str, Int>) tmp_3,
+            (std::pair<str, Int>) item73_8, (Int) v, (Iterator<std::pair<str, Int>>*) generator_1,
+            (Iterator<Int>*) generator_2, (list<std::pair<str, Int>>) comp,
+            (std::pair<str, Int>) elt, (Iterator<std::pair<str, Int>>*) generator_3,
+            (::snk::collections::OrderedDict<str, Int>*) print_arg0,
+            (::snk::collections::OrderedDict<str, Int>*) print_arg1, (dict<str, Int>) _as_dict_5,
+            (::snk::collections::OrderedDict<str, Int>*) print_arg2, (str) tmp_4, (str) tmp_5,
+            (str) tmp_6, (str) tmp_7, (str) tmp_8, (Iterator<std::pair<str, Int>>*) it, (str) tmp_9,
+            (LRU*) lru, (py::shadow::ErasedWide) held, (Int) k2);
 
-    snakehead::stack<LRU> lru_obj;  SNK_KEEP(lru_obj);
-    ::snk::collections::OrderedDict<snakehead::str, snakehead::Int>* o =
-            snakehead::init_rooted(
-            snakehead::make<::snk::collections::OrderedDict<snakehead::str, snakehead::Int>>(),
-            snakehead::iter_list(snakehead::list<std::pair<snakehead::str, snakehead::Int>>{
-            std::pair<snakehead::str, snakehead::Int>{"a", 1},
-            std::pair<snakehead::str, snakehead::Int>{"b", 2},
-            std::pair<snakehead::str, snakehead::Int>{"c", 3}}),
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(o); SNK_CHECK_GC(50);
-    ::snk::std_ordered_dict::show(o);  SNK_CHECK(51);
+    py::stack<LRU> lru_obj;  SNK_KEEP(lru_obj);
+    ::snk::collections::OrderedDict<str, Int>* o =
+            py::init_rooted(py::make<::snk::collections::OrderedDict<str, Int>>(),
+            py::iter_list(list<std::pair<str, Int>>{std::pair<str, Int>{"a", 1},
+            std::pair<str, Int>{"b", 2}, std::pair<str, Int>{"c", 3}}),
+            Optional<dict<str, Int>>{py::nothing});  SNK_KEEP(o); SNK_CHECK_GC(50);
+    std_ordered_dict::show(o);  SNK_CHECK(51);
     o->move_to_end("a", true);  SNK_CHECK(52);
     o->move_to_end("c", false);  SNK_CHECK(53);
-    ::snk::std_ordered_dict::show(o);  SNK_CHECK(54);
+    std_ordered_dict::show(o);  SNK_CHECK(54);
     o->snk_u_ZuZusetitem_Zu("d", 4);  SNK_CHECK(55);
     o->snk_u_ZuZusetitem_Zu("b", 20);  SNK_CHECK(56);
-    snakehead::Int snk_h_aug_item57_4 = o->snk_u_ZuZugetitem_Zu("b");  SNK_CHECK(57);
-    snk_h_aug_item57_4 += 1;
-    o->snk_u_ZuZusetitem_Zu("b", snk_h_aug_item57_4);  SNK_CHECK(57);
+    Int aug_item57_4 = o->snk_u_ZuZugetitem_Zu("b");  SNK_CHECK(57);
+    aug_item57_4 += 1;
+    o->snk_u_ZuZusetitem_Zu("b", aug_item57_4);  SNK_CHECK(57);
     o->snk_u_ZuZudelitem_Zu("c");  SNK_CHECK(58);
-    ::snk::std_ordered_dict::show(o);  SNK_CHECK(59);
+    std_ordered_dict::show(o);  SNK_CHECK(59);
     // L60: print(o.popitem(), o.popitem(last=False), o)
-    std::pair<snakehead::str, snakehead::Int> popitem_1 = o->popitem(true);  SNK_CHECK(60);
-    std::pair<snakehead::str, snakehead::Int> popitem_2 = o->popitem(false);  SNK_CHECK(60);
-    snakehead::str _str_1 = o->str_();  SNK_CHECK(60);
-    snakehead::print(popitem_1, popitem_2, _str_1);  SNK_CHECK_GC(60);
-    ::snk::std_ordered_dict::show(o);  SNK_CHECK(61);
+    std::pair<str, Int> popitem_1 = o->popitem(true);  SNK_CHECK(60);
+    std::pair<str, Int> popitem_2 = o->popitem(false);  SNK_CHECK(60);
+    str _str_1 = o->str_();  SNK_CHECK(60);
+    py::print(popitem_1, popitem_2, _str_1);  SNK_CHECK_GC(60);
+    std_ordered_dict::show(o);  SNK_CHECK(61);
     o->update(
-            snakehead::iter_list(snakehead::list<std::pair<snakehead::str, snakehead::Int>>{
-            std::pair<snakehead::str, snakehead::Int>{"x", 1},
-            std::pair<snakehead::str, snakehead::Int>{"a", 2}}),
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK_GC(62);
-    o->update(nullptr,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"y", 5}}});
+            py::iter_list(list<std::pair<str, Int>>{std::pair<str, Int>{"x", 1},
+            std::pair<str, Int>{"a", 2}}), Optional<dict<str, Int>>{py::nothing});
+            SNK_CHECK_GC(62);
+    o->update(nullptr, Optional<dict<str, Int>>{py::some, dict<str, Int>{{"y", 5}}});
             SNK_CHECK(63);
-    ::snk::std_ordered_dict::show(o);  SNK_CHECK(64);
+    std_ordered_dict::show(o);  SNK_CHECK(64);
     // L65: print(o.pop("x"), o.pop("zz", -1), o.get("y"), o.get("zz"), o.get("zz", 3),
     //         o.setdefault("y", 9), o.setdefault("w", 9))
-    snakehead::Int pop_1 = o->pop("x", snakehead::tuple_of<snakehead::Int>());
-            SNK_KEEP(pop_1); SNK_CHECK_GC(65);
-    snakehead::Int pop_2 = o->pop("zz", snakehead::tuple_of<snakehead::Int>{-1});
-            SNK_KEEP(pop_2); SNK_CHECK(65);
-    std::variant<snakehead::Int, std::monostate> snk_u = o->_dict().get_or_none("y");
-            SNK_KEEP(snk_u); SNK_GC();
-    std::variant<snakehead::Int, std::monostate> snk_u_1 = o->_dict().get_or_none("zz");
-            SNK_KEEP(snk_u_1); SNK_GC();
-    snakehead::Int snk_u_2 = o->_dict().get("zz", 3);  SNK_KEEP(snk_u_2); SNK_GC();
-    snakehead::Int setdefault_1 = o->setdefault("y", 9);  SNK_KEEP(setdefault_1); SNK_CHECK(65);
-    snakehead::Int setdefault_2 = o->setdefault("w", 9);  SNK_KEEP(setdefault_2); SNK_CHECK(65);
-    snakehead::print(pop_1, pop_2, ::snk::std_ordered_dict::union_text_(snk_u),
-            ::snk::std_ordered_dict::union_text_(snk_u_1), snk_u_2, setdefault_1, setdefault_2);
+    Int pop_1 = o->pop("x", tuple_of<Int>());  SNK_KEEP(pop_1); SNK_CHECK_GC(65);
+    Int pop_2 = o->pop("zz", tuple_of<Int>{-1});  SNK_KEEP(pop_2); SNK_CHECK(65);
+    Optional<Int> snk_u = o->_dict().get_or_none("y");  SNK_KEEP(snk_u); SNK_GC();
+    Optional<Int> snk_u_1 = o->_dict().get_or_none("zz");  SNK_KEEP(snk_u_1); SNK_GC();
+    Int snk_u_2 = o->_dict().get("zz", 3);  SNK_KEEP(snk_u_2); SNK_GC();
+    Int setdefault_1 = o->setdefault("y", 9);  SNK_KEEP(setdefault_1); SNK_CHECK(65);
+    Int setdefault_2 = o->setdefault("w", 9);  SNK_KEEP(setdefault_2); SNK_CHECK(65);
+    py::print(pop_1, pop_2, std_ordered_dict::union_text_(snk_u),
+            std_ordered_dict::union_text_(snk_u_1), snk_u_2, setdefault_1, setdefault_2);
             SNK_KEEP(pop_1, pop_2, setdefault_1, setdefault_2, snk_u_2); SNK_DROP(snk_u, snk_u_1);
             SNK_CHECK_GC(65);
-    ::snk::std_ordered_dict::show(o);  SNK_CHECK(66);
-    ::snk::collections::OrderedDict<snakehead::str, snakehead::Int>* c = o->copy();
-            SNK_KEEP(c); SNK_CHECK(67);
+    std_ordered_dict::show(o);  SNK_CHECK(66);
+    ::snk::collections::OrderedDict<str, Int>* c = o->copy();  SNK_KEEP(c); SNK_CHECK(67);
     // L68: print(c == o, c != o, c is o)
     bool eq_1 = c->eq_(o);  SNK_KEEP(o); SNK_CHECK(68);
     bool ne_1 = !c->eq_(o);  SNK_KEEP(o); SNK_CHECK(68);
-    bool tmp_1 = snakehead::same_object(c, o);  SNK_CHECK(68);
-    snakehead::print(eq_1, ne_1, tmp_1);  SNK_GC();
+    bool tmp_1 = py::same_object(c, o);  SNK_CHECK(68);
+    py::print(eq_1, ne_1, tmp_1);  SNK_GC();
     c->move_to_end("a", true);  SNK_CHECK(69);
     // L70: print(c == o, c == {"a": 2, "y": 5, "w": 9}, dict(c), dict(c) == dict(o))
     bool eq_2 = c->eq_(o);  SNK_KEEP(o); SNK_CHECK(70);
-    snakehead::dict<snakehead::str, snakehead::Int> _as_dict_1 = c->_as_dict();  SNK_CHECK(70);
-    bool snk_u_3 = snakehead::py_eq(_as_dict_1,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 2}, {"y", 5}, {"w", 9}});
-            SNK_GC();
-    snakehead::dict<snakehead::str, snakehead::Int> _as_dict_2 = c->_as_dict();
-            SNK_KEEP(_as_dict_2); SNK_CHECK(70);
-    snakehead::dict<snakehead::str, snakehead::Int> snk_u_4 = _as_dict_2.copy();
-            SNK_KEEP(snk_u_4); SNK_DROP(_as_dict_2); SNK_GC();
-    snakehead::dict<snakehead::str, snakehead::Int> _as_dict_3 = c->_as_dict();
-            SNK_KEEP(_as_dict_3); SNK_CHECK(70);
-    snakehead::dict<snakehead::str, snakehead::Int> tmp_2 = _as_dict_3.copy();
-            SNK_KEEP(tmp_2); SNK_DROP(_as_dict_3); SNK_GC();
-    snakehead::dict<snakehead::str, snakehead::Int> _as_dict_4 = o->_as_dict();
-            SNK_KEEP(_as_dict_4); SNK_CHECK(70);
-    snakehead::dict<snakehead::str, snakehead::Int> tmp_3 = _as_dict_4.copy();
-            SNK_KEEP(tmp_3); SNK_DROP(_as_dict_4); SNK_GC();
-    bool snk_u_5 = snakehead::py_eq(tmp_2, tmp_3);
+    dict<str, Int> _as_dict_1 = c->_as_dict();  SNK_CHECK(70);
+    bool snk_u_3 = py::py_eq(_as_dict_1, dict<str, Int>{{"a", 2}, {"y", 5}, {"w", 9}});  SNK_GC();
+    dict<str, Int> _as_dict_2 = c->_as_dict();  SNK_KEEP(_as_dict_2); SNK_CHECK(70);
+    dict<str, Int> snk_u_4 = _as_dict_2.copy();  SNK_KEEP(snk_u_4); SNK_DROP(_as_dict_2); SNK_GC();
+    dict<str, Int> _as_dict_3 = c->_as_dict();  SNK_KEEP(_as_dict_3); SNK_CHECK(70);
+    dict<str, Int> tmp_2 = _as_dict_3.copy();  SNK_KEEP(tmp_2); SNK_DROP(_as_dict_3); SNK_GC();
+    dict<str, Int> _as_dict_4 = o->_as_dict();  SNK_KEEP(_as_dict_4); SNK_CHECK(70);
+    dict<str, Int> tmp_3 = _as_dict_4.copy();  SNK_KEEP(tmp_3); SNK_DROP(_as_dict_4); SNK_GC();
+    bool snk_u_5 = py::py_eq(tmp_2, tmp_3);
             SNK_KEEP(tmp_2, tmp_3); SNK_DROP(tmp_2, tmp_3); SNK_GC();
-    snakehead::print(eq_2, snk_u_3, snk_u_4, snk_u_5);
+    py::print(eq_2, snk_u_3, snk_u_4, snk_u_5);
             SNK_KEEP(snk_u_4); SNK_DROP(snk_u_4); SNK_CHECK_GC(70);
     c->clear();
-    ::snk::std_ordered_dict::show(c);  SNK_CHECK(72);
-    std::pair<snakehead::str, snakehead::Int> snk_h_item73_8;  SNK_KEEP(snk_h_item73_8);
-    snakehead::Int v;  SNK_KEEP(v);
+    std_ordered_dict::show(c);  SNK_CHECK(72);
+    std::pair<str, Int> item73_8;  SNK_KEEP(item73_8);
+    Int v;  SNK_KEEP(v);
     // L73: for k, v in o.items():
     //          print(k, v)
-    snakehead::Iterator<std::pair<snakehead::str, snakehead::Int>>* _iter_1 =
-            o->items()->snk_u_ZuZuiter_Zu();
-    snakehead::Iterator<std::pair<snakehead::str, snakehead::Int>>* generator_1 = _iter_1;
-            SNK_KEEP(generator_1);
+    Iterator<std::pair<str, Int>>* _iter_1 = o->items()->snk_u_ZuZuiter_Zu();
+    Iterator<std::pair<str, Int>>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
     SNK_TRY {
-        while (generator_1->next(snk_h_item73_8)) {  SNK_KEEP(snk_h_item73_8); SNK_GC_POLL(73);
+        while (generator_1->next(item73_8)) {  SNK_KEEP(item73_8); SNK_GC_POLL(73);
             // L73: for k, v in o.items():
-            std::pair<snakehead::str, snakehead::Int> values_1 = snk_h_item73_8;
-            snakehead::str k = values_1.first;
+            std::pair<str, Int> values_1 = item73_8;
+            str k = values_1.first;
             v = values_1.second;  SNK_KEEP(v);
-            snakehead::print(k, v);  SNK_KEEP(v); SNK_CHECK(74);
+            py::print(k, v);  SNK_KEEP(v); SNK_CHECK(74);
         }
-                SNK_KEEP(snk_h_item73_8);
+                SNK_KEEP(item73_8);
     } SNK_FINALLY {
-        snakehead::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1, snk_h_item73_8); SNK_CHECK(73);
+        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(generator_1, item73_8); SNK_CHECK(73);
     // L75: for v in o.values():
     //          print(v, end=" ")
-    snakehead::Iterator<snakehead::Int>* _iter_2 = o->values()->snk_u_ZuZuiter_Zu();
-    snakehead::Iterator<snakehead::Int>* generator_2 = _iter_2;  SNK_KEEP(generator_2);
+    Iterator<Int>* _iter_2 = o->values()->snk_u_ZuZuiter_Zu();
+    Iterator<Int>* generator_2 = _iter_2;  SNK_KEEP(generator_2);
     SNK_TRY {
         while (generator_2->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(75);
-            snakehead::print_with(" ", " ", v);  SNK_KEEP(v); SNK_CHECK(76);
+            py::print_with(" ", " ", v);  SNK_KEEP(v); SNK_CHECK(76);
         }
                 SNK_KEEP(v);
     } SNK_FINALLY {
-        snakehead::close_generator(generator_2);  SNK_KEEP(generator_2); SNK_GC();
+        py::close_generator(generator_2);  SNK_KEEP(generator_2); SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(75);
     // L77: print("a" in o, "a" in o.keys(), 5 in o.values(), sorted(o.items()), bool(o), bool(c))
     bool _contains_1 = o->snk_u_ZuZucontains_Zu("a");  SNK_CHECK(77);
     bool _contains_2 = o->keys()->snk_u_ZuZucontains_Zu("a");  SNK_CHECK(77);
     bool _contains_3 = o->values()->snk_u_ZuZucontains_Zu(5);  SNK_CHECK(77);
-    snakehead::list<std::pair<snakehead::str, snakehead::Int>> snk_h_comp_77_61;
-            SNK_KEEP(snk_h_comp_77_61);
-    std::pair<snakehead::str, snakehead::Int> snk_h_elt_77_61;  SNK_KEEP(snk_h_elt_77_61);
+    list<std::pair<str, Int>> comp;  SNK_KEEP(comp);
+    std::pair<str, Int> elt;  SNK_KEEP(elt);
     // L77: o.items()), bool(o), bool(c))
-    snakehead::Iterator<std::pair<snakehead::str, snakehead::Int>>* _iter_3 =
-            o->items()->snk_u_ZuZuiter_Zu();
-    snakehead::Iterator<std::pair<snakehead::str, snakehead::Int>>* generator_3 = _iter_3;
-            SNK_KEEP(generator_3);
+    Iterator<std::pair<str, Int>>* _iter_3 = o->items()->snk_u_ZuZuiter_Zu();
+    Iterator<std::pair<str, Int>>* generator_3 = _iter_3;  SNK_KEEP(generator_3);
     SNK_TRY {
-        while (generator_3->next(snk_h_elt_77_61)) {  SNK_KEEP(snk_h_elt_77_61); SNK_GC_POLL(77);
-            snk_h_comp_77_61.append(snk_h_elt_77_61);
+        while (generator_3->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(77);
+            comp.append(elt);
         }
-                SNK_KEEP(snk_h_elt_77_61);
+                SNK_KEEP(elt);
     } SNK_FINALLY {
-        snakehead::close_generator(generator_3);  SNK_KEEP(generator_3); SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_3, snk_h_elt_77_61); SNK_CHECK(77);
-    snk_h_comp_77_61.sort(false);  SNK_GC();
-    snakehead::print(_contains_1, _contains_2, _contains_3, snk_h_comp_77_61,
-            o->snk_u_ZuZulen_Zu() != 0, c->snk_u_ZuZulen_Zu() != 0);
-            SNK_KEEP(snk_h_comp_77_61); SNK_DROP(snk_h_comp_77_61); SNK_CHECK_GC(77);
+        py::close_generator(generator_3);  SNK_KEEP(generator_3); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(generator_3, elt); SNK_CHECK(77);
+    comp.sort(false);  SNK_GC();
+    py::print(_contains_1, _contains_2, _contains_3, comp, o->snk_u_ZuZulen_Zu() != 0,
+            c->snk_u_ZuZulen_Zu() != 0);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(77);
     // L78: print(OrderedDict(b=1, a=2), OrderedDict({"q": 1}), OrderedDict(o))
-    ::snk::collections::OrderedDict<snakehead::str, snakehead::Int>* snk_h_print_arg0_78_4 =
-            snakehead::init_rooted(
-            snakehead::make<::snk::collections::OrderedDict<snakehead::str, snakehead::Int>>(),
-            nullptr,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"b", 1},
-            {"a", 2}}});  SNK_KEEP(snk_h_print_arg0_78_4); SNK_CHECK_GC(78);
-    ::snk::collections::OrderedDict<snakehead::str, snakehead::Int>* snk_h_print_arg1_78_4 =
-            snakehead::init_rooted(
-            snakehead::make<::snk::collections::OrderedDict<snakehead::str, snakehead::Int>>(),
-            nullptr,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"q", 1}}});
-            SNK_KEEP(snk_h_print_arg1_78_4); SNK_CHECK_GC(78);
+    ::snk::collections::OrderedDict<str, Int>* print_arg0 =
+            py::init_rooted(py::make<::snk::collections::OrderedDict<str, Int>>(), nullptr,
+            Optional<dict<str, Int>>{py::some, dict<str, Int>{{"b", 1}, {"a", 2}}});
+            SNK_KEEP(print_arg0); SNK_CHECK_GC(78);
+    ::snk::collections::OrderedDict<str, Int>* print_arg1 =
+            py::init_rooted(py::make<::snk::collections::OrderedDict<str, Int>>(), nullptr,
+            Optional<dict<str, Int>>{py::some, dict<str, Int>{{"q", 1}}});
+            SNK_KEEP(print_arg1); SNK_CHECK_GC(78);
     // L78: print(OrderedDict(b=1, a=2), OrderedDict({"q": 1}), OrderedDict(o))
-    snakehead::dict<snakehead::str, snakehead::Int> _as_dict_5 = o->_as_dict();
-            SNK_KEEP(_as_dict_5); SNK_CHECK(78);
-    ::snk::collections::OrderedDict<snakehead::str, snakehead::Int>* snk_h_print_arg2_78_4 =
-            snakehead::init_rooted(
-            snakehead::make<::snk::collections::OrderedDict<snakehead::str, snakehead::Int>>(),
-            nullptr,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, _as_dict_5});
-            SNK_KEEP(snk_h_print_arg2_78_4); SNK_DROP(_as_dict_5); SNK_CHECK_GC(78);
-    snakehead::str snk_h_print_text0_78_4 = snk_h_print_arg0_78_4->str_();
-            SNK_DROP(snk_h_print_arg0_78_4); SNK_CHECK(78);
-    snakehead::str snk_h_print_text1_78_4 = snk_h_print_arg1_78_4->str_();
-            SNK_DROP(snk_h_print_arg1_78_4); SNK_CHECK(78);
-    snakehead::str snk_h_print_text2_78_4 = snk_h_print_arg2_78_4->str_();
-            SNK_DROP(snk_h_print_arg2_78_4); SNK_CHECK(78);
-    snakehead::print(snk_h_print_text0_78_4, snk_h_print_text1_78_4, snk_h_print_text2_78_4);
-            SNK_CHECK_GC(78);
+    dict<str, Int> _as_dict_5 = o->_as_dict();  SNK_KEEP(_as_dict_5); SNK_CHECK(78);
+    ::snk::collections::OrderedDict<str, Int>* print_arg2 =
+            py::init_rooted(py::make<::snk::collections::OrderedDict<str, Int>>(), nullptr,
+            Optional<dict<str, Int>>{py::some, _as_dict_5});
+            SNK_KEEP(print_arg2); SNK_DROP(_as_dict_5); SNK_CHECK_GC(78);
+    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(78);
+    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(78);
+    str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(78);
+    py::print(print_text0, print_text1, print_text2);  SNK_CHECK_GC(78);
     for (std::int64_t f = 0; f < 6; ) {  SNK_GC_POLL(79);
-        const std::int64_t f_end_1 = snakehead::range_block_end(f, 6, 1);
+        const std::int64_t f_end_1 = py::range_block_end(f, 6, 1);
         for (; f < f_end_1; f++) {  SNK_GC();
-            ::snk::std_ordered_dict::attempt(snakehead::small(f));  SNK_CHECK(80);
+            std_ordered_dict::attempt(py::small(f));  SNK_CHECK(80);
         }
     }
     SNK_TRY {
         c->popitem(true);  SNK_CHECK(82);
-    } SNK_EXCEPT(snakehead::KeyError, e) {
+    } SNK_EXCEPT(KeyError, e) {
         // L84: print("KeyError", e)
-        snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(84);
-        snakehead::print("KeyError", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(84);
+        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(84);
+        py::print("KeyError", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(84);
     } SNK_END_TRY
     SNK_TRY {
         c->move_to_end("no", true);  SNK_CHECK(86);
-    } SNK_EXCEPT(snakehead::KeyError, e) {
+    } SNK_EXCEPT(KeyError, e) {
         // L88: print("KeyError", e)
-        snakehead::str tmp_5 = snakehead::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(88);
-        snakehead::print("KeyError", tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(88);
+        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(88);
+        py::print("KeyError", tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(88);
     } SNK_END_TRY
     SNK_TRY {
-        c->pop("no", snakehead::tuple_of<snakehead::Int>());  SNK_CHECK_GC(90);
-    } SNK_EXCEPT(snakehead::KeyError, e) {
+        c->pop("no", tuple_of<Int>());  SNK_CHECK_GC(90);
+    } SNK_EXCEPT(KeyError, e) {
         // L92: print("KeyError", e)
-        snakehead::str tmp_6 = snakehead::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(92);
-        snakehead::print("KeyError", tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(92);
+        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(92);
+        py::print("KeyError", tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(92);
     } SNK_END_TRY
     SNK_TRY {
         // L94: print(c["no"])
-        snakehead::Int _getitem_1 = c->snk_u_ZuZugetitem_Zu("no");  SNK_CHECK(94);
-        snakehead::print(_getitem_1);  SNK_CHECK_GC(94);
-    } SNK_EXCEPT(snakehead::KeyError, e) {
+        Int _getitem_1 = c->snk_u_ZuZugetitem_Zu("no");  SNK_CHECK(94);
+        py::print(_getitem_1);  SNK_CHECK_GC(94);
+    } SNK_EXCEPT(KeyError, e) {
         // L96: print("KeyError", e)
-        snakehead::str tmp_7 = snakehead::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(96);
-        snakehead::print("KeyError", tmp_7);  SNK_KEEP(tmp_7); SNK_DROP(tmp_7); SNK_CHECK_GC(96);
+        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(96);
+        py::print("KeyError", tmp_7);  SNK_KEEP(tmp_7); SNK_DROP(tmp_7); SNK_CHECK_GC(96);
     } SNK_END_TRY
     SNK_TRY {
         c->snk_u_ZuZudelitem_Zu("no");  SNK_CHECK(98);
-    } SNK_EXCEPT(snakehead::KeyError, e) {
+    } SNK_EXCEPT(KeyError, e) {
         // L100: print("KeyError", e)
-        snakehead::str tmp_8 = snakehead::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(100);
-        snakehead::print("KeyError", tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(100);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(100);
+        py::print("KeyError", tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(100);
     } SNK_END_GUARD  SNK_DROP(c); SNK_PASS();
-    snakehead::Iterator<std::pair<snakehead::str, snakehead::Int>>* it =
-            o->items()->snk_u_ZuZuiter_Zu();  SNK_KEEP(it);
+    Iterator<std::pair<str, Int>>* it = o->items()->snk_u_ZuZuiter_Zu();  SNK_KEEP(it);
     o->snk_u_ZuZusetitem_Zu("late", 0);  SNK_DROP(o); SNK_CHECK(102);
     SNK_TRY {
-        snakehead::next_or_stop(it);  SNK_KEEP(it); SNK_CHECK_GC(104);
-    } SNK_EXCEPT(snakehead::RuntimeError, e2) {
+        py::next_or_stop(it);  SNK_KEEP(it); SNK_CHECK_GC(104);
+    } SNK_EXCEPT(RuntimeError, e2) {
         // L106: print("RuntimeError", e2)
-        snakehead::str tmp_9 = snakehead::exception_str(e2);  SNK_KEEP(tmp_9); SNK_CHECK_GC(106);
-        snakehead::print("RuntimeError", tmp_9);
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_9); SNK_CHECK_GC(106);
+        str tmp_9 = py::exception_str(e2);  SNK_KEEP(tmp_9); SNK_CHECK_GC(106);
+        py::print("RuntimeError", tmp_9);  SNK_KEEP(tmp_9); SNK_DROP(tmp_9); SNK_CHECK_GC(106);
     } SNK_END_GUARD  SNK_DROP(it); SNK_PASS();
-    LRU* lru = snakehead::init_rooted(lru_obj.make(), 3);  SNK_KEEP(lru); SNK_CHECK_GC(107);
+    LRU* lru = py::init_rooted(lru_obj.make(), 3);  SNK_KEEP(lru); SNK_CHECK_GC(107);
     {
-        auto&& snk_held_3 = [] {
+        auto&& held = [] {
             static constexpr std::int32_t snk_rows_[] = {
                 1,
                 2,
@@ -490,15 +401,15 @@ void main()
                 1,
                 2,
             };
-            return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
-        }();  SNK_KEEP(snk_held_3);
-        for (snakehead::Int k2 : snk_held_3) {  SNK_KEEP(k2); SNK_GC_POLL(108);
+            return py::of_rows<list<Int>>(snk_rows_);
+        }();  SNK_KEEP(held);
+        for (Int k2 : held) {  SNK_KEEP(k2); SNK_GC_POLL(108);
             lru->get(k2);  SNK_CHECK(109);
         }
     }
     // L110: print(lru.items)
-    snakehead::str _str_2 = lru->items->str_();  SNK_DROP(lru); SNK_CHECK(110);
-    snakehead::print(_str_2);  SNK_CHECK_GC(110);
+    str _str_2 = lru->items->str_();  SNK_DROP(lru); SNK_CHECK(110);
+    py::print(_str_2);  SNK_CHECK_GC(110);
 }
 
 // std_ordered_dict.py's top, which the initialisation runs.
@@ -506,21 +417,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::std_ordered_dict::main();  SNK_CHECK_GC(113);
+    std_ordered_dict::main();  SNK_CHECK_GC(113);
 }
 
 // The module's initialisation (std_ordered_dict.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -529,15 +440,15 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_ordered_dict::snk_h_init();  SNK_CHECK(3);
+    std_ordered_dict::snk_h_init();  SNK_CHECK(3);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void LRU::trace_fields(snakehead::Tracer& t) const
+void LRU::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->size);
-    snakehead::trace(t, this->items);
+    py::trace(t, this->size);
+    py::trace(t, this->items);
 }
 
 SNK_CLASS_TABLES(LRU, "LRU", "__main__");

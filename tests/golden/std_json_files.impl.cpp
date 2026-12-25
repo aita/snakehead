@@ -20,77 +20,61 @@ import snakehead_files;
 
 namespace snk::std_json_files {
 
+using py::Any, py::Int, py::Optional, py::bytes, py::dict, py::list, py::str, py::tuple_of;
+
+constexpr const char* snk_file_ = "std_json_files.py";
+
 // L8: def main() -> None:
 void main()
 {
     SNK_DEF("main", 8, void);
-    SNK_ROOTS((snakehead::stack<::snk::pathlib::Path>) path_obj, (::snk::pathlib::Path*) p,
-            (snakehead::str) dumps_1, (snakehead::str) read_text_1, (snakehead::Any) loads_1,
-            (::snk::io::BufferedReader*) tmp_1, (::snk::io::BufferedReader*) f,
-            (snakehead::list<snakehead::Int>) snk_h_comp_13_14,
-            (snakehead::bytes) snk_h_v_line_13_14,
+    SNK_ROOTS((py::stack<::snk::pathlib::Path>) path_obj, (::snk::pathlib::Path*) p, (str) dumps_1,
+            (str) read_text_1, (Any) loads_1, (::snk::io::BufferedReader*) tmp_1,
+            (::snk::io::BufferedReader*) f, (list<Int>) comp, (bytes) line,
             (::snk::io::BufferedReader_ZuZuiter_Zu*) BufferedReader_iter_1);
 
-    snakehead::stack<::snk::pathlib::Path> path_obj;  SNK_KEEP(path_obj);
-    ::snk::pathlib::Path* p = snakehead::init_rooted(path_obj.make(),
-            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-            ::snk::pathlib::PurePath*,
-            snakehead::str>>{
-            std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
-            snakehead::str>{std::in_place_index<2>, "build/std_json_files.tmp"}});
-            SNK_KEEP(p); SNK_CHECK_GC(9);
+    py::stack<::snk::pathlib::Path> path_obj;  SNK_KEEP(path_obj);
+    ::snk::pathlib::Path* p = py::init_rooted(path_obj.make(),
+            tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
+            str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
+            std::in_place_index<2>, "build/std_json_files.tmp"}});  SNK_KEEP(p); SNK_CHECK_GC(9);
     // L10: p.write_text(json.dumps([1, {"a": None}]), encoding="utf-8")
-    snakehead::str dumps_1 = ::snk::json::dumps(
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"a", snakehead::Any()}})}), false, true, true, true, snakehead::Any(),
-            snakehead::Any(), snakehead::Any(), snakehead::Any(), false,
-            snakehead::dict<snakehead::str, snakehead::Any>());
+    str dumps_1 = ::snk::json::dumps(
+            py::box(list<Any>{py::box(Int(1)), py::box(dict<str, Any>{{"a", Any()}})}), false, true,
+            true, true, Any(), Any(), Any(), Any(), false, dict<str, Any>());
             SNK_KEEP(dumps_1); SNK_CHECK_GC(10);
-    p->write_text(dumps_1, std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-            "utf-8"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(dumps_1); SNK_CHECK(10);
+    p->write_text(dumps_1, Optional<str>{py::some, "utf-8"}, Optional<str>{py::nothing},
+            Optional<str>{py::nothing});  SNK_DROP(dumps_1); SNK_CHECK(10);
     // L11: print(json.loads(p.read_text(encoding="utf-8")) is not None, p.name)
-    snakehead::str read_text_1 = p->read_text(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "utf-8"},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-            SNK_KEEP(read_text_1); SNK_CHECK(11);
-    snakehead::Any loads_1 = ::snk::json::loads(read_text_1, snakehead::Any(), snakehead::Any(),
-            snakehead::Any(), snakehead::Any(), snakehead::Any(), snakehead::Any(),
-            snakehead::dict<snakehead::str, snakehead::Any>());
-            SNK_KEEP(loads_1); SNK_DROP(read_text_1); SNK_CHECK_GC(11);
+    str read_text_1 = p->read_text(Optional<str>{py::some, "utf-8"}, Optional<str>{py::nothing},
+            Optional<str>{py::nothing});  SNK_KEEP(read_text_1); SNK_CHECK(11);
+    Any loads_1 = ::snk::json::loads(read_text_1, Any(), Any(), Any(), Any(), Any(), Any(),
+            dict<str, Any>());  SNK_KEEP(loads_1); SNK_DROP(read_text_1); SNK_CHECK_GC(11);
     bool snk_u = !loads_1.is_none();  SNK_DROP(loads_1); SNK_GC();
-    snakehead::print(snk_u, p->name());  SNK_CHECK_GC(11);
+    py::print(snk_u, p->name());  SNK_CHECK_GC(11);
     // L12: with p.open("rb") as f:
     //          print([len(line) for line in f], isinstance(f, io.BufferedReader))
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> _snk_method_open_1 =
-            ::snk::pathlib::_snk_method_open(p, "rb", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});  SNK_CHECK(12);
+            ::snk::pathlib::_snk_method_open(p, "rb", -1, Optional<str>{py::nothing},
+            Optional<str>{py::nothing}, Optional<str>{py::nothing});  SNK_CHECK(12);
     ::snk::io::BufferedReader* tmp_1 =
-            snakehead::overload_member<1>(_snk_method_open_1, "_snk_method_open", "BufferedReader",
+            py::overload_member<1>(_snk_method_open_1, "_snk_method_open", "BufferedReader",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
     SNK_WITH(tmp_1, 12, ::snk::io::BufferedReader* f) {
                 SNK_KEEP(f);
         // L13: print([len(line) for line in f], isinstance(f, io.BufferedReader))
-        snakehead::list<snakehead::Int> snk_h_comp_13_14;  SNK_KEEP(snk_h_comp_13_14);
-        snakehead::bytes snk_h_v_line_13_14;  SNK_KEEP(snk_h_v_line_13_14);
+        list<Int> comp;  SNK_KEEP(comp);
+        bytes line;  SNK_KEEP(line);
         ::snk::io::BufferedReader_ZuZuiter_Zu* BufferedReader_iter_1 =
-                snakehead::make<::snk::io::BufferedReader_ZuZuiter_Zu>(f);
+                py::make<::snk::io::BufferedReader_ZuZuiter_Zu>(f);
                 SNK_KEEP(BufferedReader_iter_1);
-        while (BufferedReader_iter_1->snk_h_next(snk_h_v_line_13_14)) {
-                    SNK_KEEP(snk_h_v_line_13_14); SNK_GC_POLL(13);
-            snk_h_comp_13_14.append(snakehead::len(snk_h_v_line_13_14));
+        while (BufferedReader_iter_1->snk_h_next(line)) {  SNK_KEEP(line); SNK_GC_POLL(13);
+            comp.append(py::len(line));
         }
-                SNK_KEEP(snk_h_v_line_13_14); SNK_DROP(BufferedReader_iter_1, snk_h_v_line_13_14);
-                SNK_CHECK(13);
-        snakehead::print(snk_h_comp_13_14, true);
-                SNK_KEEP(snk_h_comp_13_14); SNK_DROP(snk_h_comp_13_14); SNK_CHECK_GC(13);
+                SNK_KEEP(line); SNK_DROP(BufferedReader_iter_1, line); SNK_CHECK(13);
+        py::print(comp, true);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(13);
     } SNK_END_WITH  SNK_PASS();
     p->unlink(false);  SNK_CHECK(14);
 }
@@ -104,21 +88,21 @@ void snk_h_top()
     ::snk::json::snk_h_init();  SNK_CHECK_GC(4);
     ::snk::pathlib::snk_h_init();  SNK_CHECK(5);
 
-    ::snk::std_json_files::main();  SNK_CHECK(17);
+    std_json_files::main();  SNK_CHECK(17);
 }
 
 // The module's initialisation (std_json_files.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -127,7 +111,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_json_files::snk_h_init();  SNK_CHECK(3);
+    std_json_files::snk_h_init();  SNK_CHECK(3);
 }
 
 }  // namespace snk::std_json_files

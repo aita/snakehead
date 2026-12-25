@@ -20,22 +20,24 @@ import snakehead;
 
 namespace snk::alias_beside_module_var {
 
+constexpr const char* snk_file_ = "alias_beside_module_var.py";
+
 // L14: def grow(v: Vec) -> Vec:
 SNK_SMALL std::pair<double, double> grow(std::pair<double, double> v)
 {
     SNK_DEF("grow", 14, std::pair<double, double>);  SNK_ROOTS((std::pair<double, double>) g);
 
     std::pair<double, double> g = std::pair<double, double>{std::get<0>(v) *
-            ::snk::alias_beside_module_var::scale,
-            std::get<1>(v) * ::snk::alias_beside_module_var::scale};  SNK_KEEP(g); SNK_GC();
-    ::snk::alias_beside_module_var::history.append(g);
+            alias_beside_module_var::scale, std::get<1>(v) * alias_beside_module_var::scale};
+            SNK_KEEP(g); SNK_GC();
+    alias_beside_module_var::history.append(g);
     return g;
 }
 
 // L20: def count(xs: list[Vec]) -> Score:
-SNK_SMALL snakehead::Int count(snakehead::list<std::pair<double, double>> xs)
+SNK_SMALL Int count(list<std::pair<double, double>> xs)
 {
-    return snakehead::len(xs);
+    return py::len(xs);
 }
 
 // L24: def main() -> None:
@@ -45,14 +47,13 @@ void main()
 
     // L25: print(grow((1.0, 2.0)), grow((0.5, 0.5)))
     std::pair<double, double> grow_1 =
-            ::snk::alias_beside_module_var::grow(std::pair<double, double>{1.0, 2.0});
+            alias_beside_module_var::grow(std::pair<double, double>{1.0, 2.0});
             SNK_KEEP(grow_1); SNK_CHECK_GC(25);
     std::pair<double, double> grow_2 =
-            ::snk::alias_beside_module_var::grow(std::pair<double, double>{0.5, 0.5});
-            SNK_CHECK(25);
-    snakehead::print(grow_1, grow_2);  SNK_KEEP(grow_1); SNK_DROP(grow_1); SNK_GC();
-    snakehead::print(::snk::alias_beside_module_var::count(::snk::alias_beside_module_var::history),
-            ::snk::alias_beside_module_var::history);  SNK_CHECK_GC(26);
+            alias_beside_module_var::grow(std::pair<double, double>{0.5, 0.5});  SNK_CHECK(25);
+    py::print(grow_1, grow_2);  SNK_KEEP(grow_1); SNK_DROP(grow_1); SNK_GC();
+    py::print(alias_beside_module_var::count(alias_beside_module_var::history),
+            alias_beside_module_var::history);  SNK_CHECK_GC(26);
 }
 
 // alias_beside_module_var.py's top, which the initialisation runs.
@@ -60,30 +61,30 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::alias_beside_module_var::scale = 2.0;
-    ::snk::alias_beside_module_var::scale = ::snk::alias_beside_module_var::scale * 1.5;
-    ::snk::alias_beside_module_var::history =
-            snakehead::stored_global<snakehead::list<std::pair<double, double>>>(
-            snakehead::list<std::pair<double, double>>());  SNK_GC();
+    alias_beside_module_var::scale = 2.0;
+    alias_beside_module_var::scale = alias_beside_module_var::scale * 1.5;
+    alias_beside_module_var::history =
+            py::stored_global<list<std::pair<double, double>>>(list<std::pair<double, double>>());
+            SNK_GC();
 }
 
 // The module's initialisation (alias_beside_module_var.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -92,8 +93,8 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::alias_beside_module_var::snk_h_init();  SNK_CHECK(24);
-    ::snk::alias_beside_module_var::main();  SNK_CHECK(30);
+    alias_beside_module_var::snk_h_init();  SNK_CHECK(24);
+    alias_beside_module_var::main();  SNK_CHECK(30);
 }
 
 }  // namespace snk::alias_beside_module_var

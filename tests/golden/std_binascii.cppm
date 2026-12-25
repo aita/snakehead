@@ -12,38 +12,42 @@ export module std_binascii;
 
 import snakehead;
 
+namespace snk::std_binascii {
+
+namespace py = snakehead;
+using py::Int, py::bytes, py::list;
+
+}  // namespace snk::std_binascii
+
 export namespace snk::std_binascii {
 
-inline constexpr const char* snk_file_ = "std_binascii.py";
-
-inline snakehead::list<snakehead::bytes> samples =
-        snakehead::list<snakehead::bytes>::of_object(nullptr);
-inline snakehead::bytes data{};
+inline list<bytes> samples = list<bytes>::of_object(nullptr);
+inline bytes data{};
 inline bool snk_h_set_data{};
-inline snakehead::bytes coded{};
+inline bytes coded{};
 inline bool snk_h_set_coded{};
-inline snakehead::bytes text{};
+inline bytes text{};
 inline bool snk_h_set_text{};
-inline snakehead::bytes bad{};
+inline bytes bad{};
 inline bool snk_h_set_bad{};
-inline snakehead::bytes packed{};
-inline snakehead::bytes hexed{};
-inline snakehead::Int crc{};
+inline bytes packed{};
+inline bytes hexed{};
+inline Int crc{};
 
 // L5: def show(data: bytes) -> None:
-void show(snakehead::bytes data);
+void show(bytes data);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, samples);
-    snakehead::trace(snk_h_tracer, data);
-    snakehead::trace(snk_h_tracer, coded);
-    snakehead::trace(snk_h_tracer, text);
-    snakehead::trace(snk_h_tracer, bad);
-    snakehead::trace(snk_h_tracer, packed);
-    snakehead::trace(snk_h_tracer, hexed);
-    snakehead::trace(snk_h_tracer, crc);
+    py::trace(tracer, samples);
+    py::trace(tracer, data);
+    py::trace(tracer, coded);
+    py::trace(tracer, text);
+    py::trace(tracer, bad);
+    py::trace(tracer, packed);
+    py::trace(tracer, hexed);
+    py::trace(tracer, crc);
 }
 
 // std_binascii.py's top, which the initialisation runs.

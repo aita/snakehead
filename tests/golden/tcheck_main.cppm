@@ -14,9 +14,13 @@ export module tcheck_main;
 
 import snakehead;
 
-export namespace snk::tcheck_main {
+namespace snk::tcheck_main {
 
-inline constexpr const char* snk_file_ = "tcheck_main.py";
+namespace py = snakehead;
+
+}  // namespace snk::tcheck_main
+
+export namespace snk::tcheck_main {
 
 // L10: def main() -> None:
 void main();

@@ -11,17 +11,22 @@ export module std_keyword;
 
 import snakehead;
 
+namespace snk::std_keyword {
+
+namespace py = snakehead;
+using py::str;
+
+}  // namespace snk::std_keyword
+
 export namespace snk::std_keyword {
 
-inline constexpr const char* snk_file_ = "std_keyword.py";
-
-inline snakehead::str word{};
+inline str word{};
 inline bool snk_h_set_word{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, word);
+    py::trace(tracer, word);
 }
 
 // std_keyword.py's top, which the initialisation runs.

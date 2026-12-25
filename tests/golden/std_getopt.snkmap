@@ -1,146 +1,146 @@
 snakehead-sourcemap 1
 file getopt.cppm ../../stdlib/getopt.py
-53 24 class GetoptError(Exception):
+52 24 class GetoptError(Exception):
 file getopt.impl.cpp ../../stdlib/getopt.py
-40 26 def __init__(self, msg: str, opt: str = "") -> None:
-44 27 super().__init__(msg)
-45 28 self.msg = msg
-46 29 self.opt = opt
-70 32 def getopt(args: list[str], shortopts: str, longopts: list[str] | None = None) -> tuple[list[tuple[str, str]], list[str]]:
-79 53 opts: list[tuple[str, str]] = []
-80 54 names: list[str] = []
-83 55 if longopts is not None:
-84 56 names.extend(longopts)
-87 57 at = 0
-96 58 while at < len(args) and args[at].startswith("-") and args[at] != "-":
-108 59 if args[at] == "--":
-109 60 at += 1
-110 61 break
-112 62 if args[at].startswith("--"):
-113 63 at = _do_longs(opts, args[at][2:], names, args, at + 1)
-117 65 at = _do_shorts(opts, args[at][1:], shortopts, args, at + 1)
-124 66 return opts, args[at:]
-137 69 def gnu_getopt(args: list[str], shortopts: str, longopts: list[str] | None = None) -> tuple[list[tuple[str, str]], list[str]]:
-146 79 opts: list[tuple[str, str]] = []
-147 80 prog_args: list[str] = []
-148 81 names: list[str] = []
-151 82 if longopts is not None:
-152 83 names.extend(longopts)
-155 84 all_options_first = False
-156 85 if shortopts.startswith("-"):
-158 86 raise ValueError("an option string that begins with '-' is not supported")
-162 87 if shortopts.startswith("+"):
-163 88 shortopts = shortopts[1:]
-164 89 all_options_first = True
-166 90 at = 0
-167 91 while at < len(args):
-169 92 arg = args[at]
-172 93 if arg == "--":
-173 94 prog_args.extend(args[at + 1:])
-175 95 break
-177 96 if arg[:2] == "--":
-178 97 at = _do_longs(opts, arg[2:], names, args, at + 1)
-180 98 elif arg[:1] == "-" and arg != "-":
-181 99 at = _do_shorts(opts, arg[1:], shortopts, args, at + 1)
-183 100 elif all_options_first:
-184 101 prog_args.extend(args[at:])
-186 102 break
-188 104 prog_args.append(arg)
-189 105 at += 1
-193 106 return opts, prog_args
-203 113 def _do_longs(opts: list[tuple[str, str]], opt: str, longopts: list[str], args: list[str], at: int) -> int:
-211 115 i = opt.find("=")
-212 116 given = i >= 0
-213 117 optarg = ""
-214 118 if given:
-216 119 opt, optarg = opt[:i], opt[i + 1:]
-223 120 has_arg, opt = _long_has_args(opt, longopts)
-227 121 if has_arg != _NONE:
-228 122 if not given and has_arg != _MAYBE:
-229 123 if at >= len(args):
-231 124 raise GetoptError(f"option --{opt} requires argument", opt)
-235 125 optarg = args[at]
-238 126 at += 1
-240 127 elif given:
-242 128 raise GetoptError(f"option --{opt} must not have an argument", opt)
-246 129 opts.append(("--" + opt, optarg))
-247 130 return at
-252 133 def _long_has_args(opt: str, longopts: list[str]) -> tuple[int, str]:
-257 135 possibilities = [o for o in longopts if o.startswith(opt)]
-270 136 if not possibilities:
-272 137 raise GetoptError(f"option --{opt} not recognized", opt)
-275 139 if opt in possibilities:
-276 140 return _NONE, opt
-278 141 elif opt + "=" in possibilities:
-279 142 return _ONE, opt
-280 143 elif opt + "=?" in possibilities:
-281 144 return _MAYBE, opt
-284 146 if len(possibilities) > 1:
-287 147 raise GetoptError(f"option --{opt} not a unique prefix; possible options: {', '.join(possibilities)}", opt)
-292 148 unique_match = possibilities[0]
-294 149 if unique_match.endswith("=?"):
-295 150 return _MAYBE, unique_match[:-2]
-297 151 if unique_match.endswith("="):
-298 152 return _ONE, unique_match[:-1]
-300 153 return _NONE, unique_match
-306 156 def _do_shorts(opts: list[tuple[str, str]], optstring: str, shortopts: str, args: list[str], at: int) -> int:
-314 158 while optstring != "":
-316 159 opt, optstring = optstring[0], optstring[1:]
-323 160 has_arg = _short_has_arg(opt, shortopts)
-325 161 optarg = ""
-326 162 if has_arg != _NONE:
-327 163 if optstring == "" and has_arg != _MAYBE:
-328 164 if at >= len(args):
-330 165 raise GetoptError(f"option -{opt} requires argument", opt)
-334 166 optstring = args[at]
-337 167 at += 1
-340 168 optarg, optstring = optstring, ""
-345 169 opts.append(("-" + opt, optarg))
-348 170 return at
-352 173 def _short_has_arg(opt: str, shortopts: str) -> int:
-363 174 for i in range(len(shortopts)):
-376 175 if opt == shortopts[i] and opt != ":":
-377 176 if not shortopts.startswith(":", i + 1):
-378 177 return _NONE
-380 178 if shortopts.startswith("::", i + 1):
-381 179 return _MAYBE
-383 180 return _ONE
-388 175 if opt == shortopts[i] and opt != ":":
-389 176 if not shortopts.startswith(":", i + 1):
-390 177 return _NONE
-392 178 if shortopts.startswith("::", i + 1):
-393 179 return _MAYBE
-395 180 return _ONE
-401 181 raise GetoptError(f"option -{opt} not recognized", opt)
-410 110 _NONE, _ONE, _MAYBE = 0, 1, 2
+43 26 def __init__(self, msg: str, opt: str = "") -> None:
+47 27 super().__init__(msg)
+48 28 self.msg = msg
+49 29 self.opt = opt
+73 32 def getopt(args: list[str], shortopts: str, longopts: list[str] | None = None) -> tuple[list[tuple[str, str]], list[str]]:
+78 53 opts: list[tuple[str, str]] = []
+79 54 names: list[str] = []
+81 55 if longopts is not None:
+82 56 names.extend(longopts)
+85 57 at = 0
+94 58 while at < len(args) and args[at].startswith("-") and args[at] != "-":
+106 59 if args[at] == "--":
+107 60 at += 1
+108 61 break
+110 62 if args[at].startswith("--"):
+111 63 at = _do_longs(opts, args[at][2:], names, args, at + 1)
+116 65 at = _do_shorts(opts, args[at][1:], shortopts, args, at + 1)
+123 66 return opts, args[at:]
+136 69 def gnu_getopt(args: list[str], shortopts: str, longopts: list[str] | None = None) -> tuple[list[tuple[str, str]], list[str]]:
+141 79 opts: list[tuple[str, str]] = []
+142 80 prog_args: list[str] = []
+143 81 names: list[str] = []
+146 82 if longopts is not None:
+147 83 names.extend(longopts)
+150 84 all_options_first = False
+151 85 if shortopts.startswith("-"):
+153 86 raise ValueError("an option string that begins with '-' is not supported")
+156 87 if shortopts.startswith("+"):
+157 88 shortopts = shortopts[1:]
+158 89 all_options_first = True
+160 90 at = 0
+161 91 while at < len(args):
+163 92 arg = args[at]
+166 93 if arg == "--":
+167 94 prog_args.extend(args[at + 1:])
+169 95 break
+171 96 if arg[:2] == "--":
+172 97 at = _do_longs(opts, arg[2:], names, args, at + 1)
+174 98 elif arg[:1] == "-" and arg != "-":
+175 99 at = _do_shorts(opts, arg[1:], shortopts, args, at + 1)
+177 100 elif all_options_first:
+178 101 prog_args.extend(args[at:])
+180 102 break
+182 104 prog_args.append(arg)
+183 105 at += 1
+187 106 return opts, prog_args
+197 113 def _do_longs(opts: list[tuple[str, str]], opt: str, longopts: list[str], args: list[str], at: int) -> int:
+202 115 i = opt.find("=")
+203 116 given = i >= 0
+204 117 optarg = ""
+205 118 if given:
+207 119 opt, optarg = opt[:i], opt[i + 1:]
+213 120 has_arg, opt = _long_has_args(opt, longopts)
+217 121 if has_arg != _NONE:
+218 122 if not given and has_arg != _MAYBE:
+219 123 if at >= len(args):
+221 124 raise GetoptError(f"option --{opt} requires argument", opt)
+225 125 optarg = args[at]
+228 126 at += 1
+230 127 elif given:
+232 128 raise GetoptError(f"option --{opt} must not have an argument", opt)
+236 129 opts.append(("--" + opt, optarg))
+237 130 return at
+242 133 def _long_has_args(opt: str, longopts: list[str]) -> tuple[int, str]:
+246 135 possibilities = [o for o in longopts if o.startswith(opt)]
+257 136 if not possibilities:
+259 137 raise GetoptError(f"option --{opt} not recognized", opt)
+262 139 if opt in possibilities:
+263 140 return _NONE, opt
+265 141 elif opt + "=" in possibilities:
+266 142 return _ONE, opt
+267 143 elif opt + "=?" in possibilities:
+268 144 return _MAYBE, opt
+271 146 if len(possibilities) > 1:
+274 147 raise GetoptError(f"option --{opt} not a unique prefix; possible options: {', '.join(possibilities)}", opt)
+279 148 unique_match = possibilities[0]
+280 149 if unique_match.endswith("=?"):
+281 150 return _MAYBE, unique_match[:-2]
+283 151 if unique_match.endswith("="):
+284 152 return _ONE, unique_match[:-1]
+286 153 return _NONE, unique_match
+292 156 def _do_shorts(opts: list[tuple[str, str]], optstring: str, shortopts: str, args: list[str], at: int) -> int:
+298 158 while optstring != "":
+300 159 opt, optstring = optstring[0], optstring[1:]
+306 160 has_arg = _short_has_arg(opt, shortopts)
+307 161 optarg = ""
+308 162 if has_arg != _NONE:
+309 163 if optstring == "" and has_arg != _MAYBE:
+310 164 if at >= len(args):
+312 165 raise GetoptError(f"option -{opt} requires argument", opt)
+316 166 optstring = args[at]
+319 167 at += 1
+322 168 optarg, optstring = optstring, ""
+326 169 opts.append(("-" + opt, optarg))
+328 170 return at
+332 173 def _short_has_arg(opt: str, shortopts: str) -> int:
+343 174 for i in range(len(shortopts)):
+356 175 if opt == shortopts[i] and opt != ":":
+357 176 if not shortopts.startswith(":", i + 1):
+358 177 return _NONE
+360 178 if shortopts.startswith("::", i + 1):
+361 179 return _MAYBE
+363 180 return _ONE
+368 175 if opt == shortopts[i] and opt != ":":
+369 176 if not shortopts.startswith(":", i + 1):
+370 177 return _NONE
+372 178 if shortopts.startswith("::", i + 1):
+373 179 return _MAYBE
+375 180 return _ONE
+381 181 raise GetoptError(f"option -{opt} not recognized", opt)
+390 110 _NONE, _ONE, _MAYBE = 0, 1, 2
 file std_getopt.cppm std_getopt.py
 file std_getopt.impl.cpp std_getopt.py
-20 11 def run(args: list[str], shortopts: str) -> None:
-28 12 for gnu in [False, True]:
-31 13 try:
+24 11 def run(args: list[str], shortopts: str) -> None:
+30 12 for gnu in [False, True]:
+33 13 try:
 37 14 if gnu:
 39 15 opts, rest = getopt.gnu_getopt(args, shortopts, LONG)
-48 17 opts, rest = getopt.getopt(args, shortopts, LONG)
-56 18 for name, value in opts:
-58 19 print(name, repr(value), end="; ")
-61 20 print(rest)
-l 32 62
-64 22 print(e, "|", e.opt, "|", e.msg)
-l 63 72
-f 21 75 11 run
-78 2 import getopt
-84 4 SHORT = "ab:c::"
-85 5 LONG = ["alpha", "beta=", "gamma=?", "gap"]
-87 6 LINES = ["", "-a", "-a -b x y", "-abx -a", "-c z", "-cz z", "--alpha --beta 1 --beta=2 rest -a",
-119 25 for line in LINES:
-128 26 run(line.split(), SHORT)
-132 27 run(line.split(), "+" + SHORT)
-137 28 try:
-138 29 getopt.getopt(["-q"], "")
-l 138 141
-143 31 print(e)
-l 142 145
-147 32 opts, rest = getopt.getopt(["-v", "file"], "v")
-157 33 print(opts, rest)
-f 79 158 1 <module>
-162 2 import getopt
+46 17 opts, rest = getopt.getopt(args, shortopts, LONG)
+52 18 for name, value in opts:
+54 19 print(name, repr(value), end="; ")
+57 20 print(rest)
+l 34 58
+60 22 print(e, "|", e.opt, "|", e.msg)
+l 59 66
+f 25 69 11 run
+72 2 import getopt
+78 4 SHORT = "ab:c::"
+79 5 LONG = ["alpha", "beta=", "gamma=?", "gap"]
+80 6 LINES = ["", "-a", "-a -b x y", "-abx -a", "-c z", "-cz z", "--alpha --beta 1 --beta=2 rest -a",
+109 25 for line in LINES:
+118 26 run(line.split(), SHORT)
+121 27 run(line.split(), "+" + SHORT)
+126 28 try:
+127 29 getopt.getopt(["-q"], "")
+l 127 129
+131 31 print(e)
+l 130 133
+135 32 opts, rest = getopt.getopt(["-v", "file"], "v")
+140 33 print(opts, rest)
+f 73 141 1 <module>
+145 2 import getopt

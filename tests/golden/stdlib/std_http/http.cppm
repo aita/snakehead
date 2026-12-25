@@ -28,6 +28,13 @@ export module http;
 
 import snakehead;
 
+namespace snk::http {
+
+namespace py = snakehead;
+using py::Int, py::dict, py::str;
+
+}  // namespace snk::http
+
 export namespace snk::http {
 
 // L163: class HTTPStatus(IntEnum):
@@ -45,8 +52,8 @@ enum class HTTPStatus { CONTINUE, SWITCHING_PROTOCOLS, PROCESSING, EARLY_HINTS, 
         UNAVAILABLE_FOR_LEGAL_REASONS, INTERNAL_SERVER_ERROR, NOT_IMPLEMENTED, BAD_GATEWAY,
         SERVICE_UNAVAILABLE, GATEWAY_TIMEOUT, HTTP_VERSION_NOT_SUPPORTED, VARIANT_ALSO_NEGOTIATES,
         INSUFFICIENT_STORAGE, LOOP_DETECTED, NOT_EXTENDED, NETWORK_AUTHENTICATION_REQUIRED };
-inline constexpr snakehead::Descriptor HTTPStatus_type_{"HTTPStatus", nullptr, nullptr, "http",
-        snakehead::type_id("http", "HTTPStatus"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor HTTPStatus_type_{"HTTPStatus", nullptr, nullptr, "http",
+        py::type_id("http", "HTTPStatus"), py::Kind::Enum};
 
 inline constexpr std::array<HTTPStatus, 62> enum_members_(HTTPStatus)
 {
@@ -97,7 +104,7 @@ inline const char* enum_name_(HTTPStatus c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(HTTPStatus c)
+inline Int enum_value_(HTTPStatus c)
 {
     constexpr std::int64_t values[] =
         {100, 101, 102, 103, 200, 201, 202, 203, 204, 205, 206, 207, 208, 226, 300, 301, 302, 303,
@@ -108,7 +115,7 @@ inline snakehead::Int enum_value_(HTTPStatus c)
 }
 
 // HTTPStatus(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(HTTPStatus, snakehead::Int value)
+inline int enum_index_(HTTPStatus, Int value)
 {
     for (HTTPStatus c : enum_members_(HTTPStatus{}))
         if (enum_value_(c) == value)
@@ -118,15 +125,15 @@ inline int enum_index_(HTTPStatus, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(HTTPStatus, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(HTTPStatus, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid HTTPStatus";
+    message = py::to_text(value) + " is not a valid HTTPStatus";
     return message.c_str();
 }
 
 // HTTPStatus[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(HTTPStatus, const snakehead::str& name)
+inline int enum_name_index_(HTTPStatus, const str& name)
 {
     for (HTTPStatus c : enum_members_(HTTPStatus{}))
         if (name == enum_name_(c))
@@ -142,24 +149,22 @@ inline int enum_name_index_(HTTPStatus, const snakehead::str& name)
     return -1;
 }
 
-inline std::string to_text(HTTPStatus c) { return snakehead::to_text(enum_value_(c)); } 
+inline std::string to_text(HTTPStatus c) { return py::to_text(enum_value_(c)); } 
         // str() of an IntEnum member: its value
 
 inline std::string repr_text(HTTPStatus c)
 {
-    return std::string("<HTTPStatus.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) +
-        ">";
+    return std::string("<HTTPStatus.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(HTTPStatus c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(HTTPStatus c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(HTTPStatus a, HTTPStatus b) { return a == b; }
 
 // L262: class HTTPMethod(StrEnum):
 // HTTP methods and descriptions
 enum class HTTPMethod { CONNECT, DELETE_, GET, HEAD, OPTIONS, PATCH, POST, PUT, TRACE };
-inline constexpr snakehead::Descriptor HTTPMethod_type_{"HTTPMethod", nullptr, nullptr, "http",
-        snakehead::type_id("http", "HTTPMethod"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor HTTPMethod_type_{"HTTPMethod", nullptr, nullptr, "http",
+        py::type_id("http", "HTTPMethod"), py::Kind::Enum};
 
 inline constexpr std::array<HTTPMethod, 9> enum_members_(HTTPMethod)
 {
@@ -175,7 +180,7 @@ inline const char* enum_name_(HTTPMethod c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::str enum_value_(HTTPMethod c)
+inline str enum_value_(HTTPMethod c)
 {
     constexpr const char* values[] =
         {"CONNECT", "DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT", "TRACE"};
@@ -183,7 +188,7 @@ inline snakehead::str enum_value_(HTTPMethod c)
 }
 
 // HTTPMethod(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(HTTPMethod, const snakehead::str& value)
+inline int enum_index_(HTTPMethod, const str& value)
 {
     for (HTTPMethod c : enum_members_(HTTPMethod{}))
         if (enum_value_(c) == value)
@@ -193,15 +198,15 @@ inline int enum_index_(HTTPMethod, const snakehead::str& value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(HTTPMethod, const snakehead::str& value, int)
+[[gnu::noinline]] inline const char* enum_missing_(HTTPMethod, const str& value, int)
 {
     static std::string message;
-    message = snakehead::repr(value).text() + " is not a valid HTTPMethod";
+    message = py::repr(value).text() + " is not a valid HTTPMethod";
     return message.c_str();
 }
 
 // HTTPMethod[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(HTTPMethod, const snakehead::str& name)
+inline int enum_name_index_(HTTPMethod, const str& name)
 {
     for (HTTPMethod c : enum_members_(HTTPMethod{}))
         if (name == enum_name_(c))
@@ -209,29 +214,25 @@ inline int enum_name_index_(HTTPMethod, const snakehead::str& name)
     return -1;
 }
 
-snakehead::str HTTPMethod_repr_(HTTPMethod self);
-inline std::string to_text(HTTPMethod c) { return snakehead::to_text(enum_value_(c)); } 
+str HTTPMethod_repr_(HTTPMethod self);
+inline std::string to_text(HTTPMethod c) { return py::to_text(enum_value_(c)); } 
         // str() of an StrEnum member: its value
 
-inline std::string repr_text(HTTPMethod c) { return ::snk::http::HTTPMethod_repr_(c).text(); } 
+inline std::string repr_text(HTTPMethod c) { return http::HTTPMethod_repr_(c).text(); } 
         // its __repr__
 
-inline std::uint64_t hash_key(HTTPMethod c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(HTTPMethod c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(HTTPMethod a, HTTPMethod b) { return a == b; }
 
-inline snakehead::dict<snakehead::Int, snakehead::str> PHRASES_ =
-        snakehead::dict<snakehead::Int, snakehead::str>::of_object(nullptr);
-inline snakehead::dict<snakehead::Int, snakehead::str> DESCRIPTIONS_ =
-        snakehead::dict<snakehead::Int, snakehead::str>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, snakehead::str> METHODS_ =
-        snakehead::dict<snakehead::str, snakehead::str>::of_object(nullptr);
+inline dict<Int, str> PHRASES_ = dict<Int, str>::of_object(nullptr);
+inline dict<Int, str> DESCRIPTIONS_ = dict<Int, str>::of_object(nullptr);
+inline dict<str, str> METHODS_ = dict<str, str>::of_object(nullptr);
 
 // L234: def phrase(self) -> str:
-SNK_SMALL snakehead::str HTTPStatus_phrase(HTTPStatus self);
+SNK_SMALL str HTTPStatus_phrase(HTTPStatus self);
 
 // L238: def description(self) -> str:
-SNK_SMALL snakehead::str HTTPStatus_description(HTTPStatus self);
+SNK_SMALL str HTTPStatus_description(HTTPStatus self);
 
 // L242: def is_informational(self) -> bool:
 SNK_SMALL bool HTTPStatus_is_informational(HTTPStatus self);
@@ -249,17 +250,17 @@ SNK_SMALL bool HTTPStatus_is_client_error(HTTPStatus self);
 SNK_SMALL bool HTTPStatus_is_server_error(HTTPStatus self);
 
 // L279: def description(self) -> str:
-SNK_SMALL snakehead::str HTTPMethod_description(HTTPMethod self);
+SNK_SMALL str HTTPMethod_description(HTTPMethod self);
 
 // L275: def __repr__(self) -> str:
-SNK_SMALL snakehead::str HTTPMethod_repr_(HTTPMethod self);
+SNK_SMALL str HTTPMethod_repr_(HTTPMethod self);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, PHRASES_);
-    snakehead::trace(snk_h_tracer, DESCRIPTIONS_);
-    snakehead::trace(snk_h_tracer, METHODS_);
+    py::trace(tracer, PHRASES_);
+    py::trace(tracer, DESCRIPTIONS_);
+    py::trace(tracer, METHODS_);
 }
 
 // ../../stdlib/http/__init__.py's top, which the initialisation runs.

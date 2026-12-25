@@ -1,58 +1,58 @@
 snakehead-sourcemap 1
 file super_view_methods.cppm super_view_methods.py
 0 49 main()
-24 6 class A:
-38 18 class B(A):
-55 7 def items(self) -> Iterator[int]:
-80 14 def values(self) -> Iterator[float]:
-104 19 def items(self) -> Iterator[int]:
+29 6 class A:
+43 18 class B(A):
+60 7 def items(self) -> Iterator[int]:
+84 14 def values(self) -> Iterator[float]:
+108 19 def items(self) -> Iterator[int]:
 file super_view_methods.impl.cpp super_view_methods.py
 0 49 main()
-33 8 yield 1
-43 9 yield 2
-c 23 55 7 A_items
-95 15 yield 0.5
-c 85 107 14 A_values
-143 20 for x in super().items():
-148 21 yield x * 10
-c 137 166 19 B_items
-180 20 for x in super().items():
-c 170 202 19 B_items
-236 7 def items(self) -> Iterator[int]:
-f 237 241 7 items
-244 11 def keys(self) -> list[str]:
-248 12 return ["a", "b"]
-f 245 249 11 keys
-252 14 def values(self) -> Iterator[float]:
-f 253 257 14 values
-260 19 def items(self) -> Iterator[int]:
-f 261 265 19 items
-268 23 def total(self) -> int:
-272 24 t = 0
-278 25 for x in super().items():
-283 26 t += x
-l 282 286
-l 287 288
-289 27 return t
-f 269 290 23 total
-293 29 def names(self) -> str:
-298 30 out = ""
+37 8 yield 1
+47 9 yield 2
+c 27 59 7 A_items
+99 15 yield 0.5
+c 89 111 14 A_values
+147 20 for x in super().items():
+152 21 yield x * 10
+c 141 170 19 B_items
+184 20 for x in super().items():
+c 174 206 19 B_items
+240 7 def items(self) -> Iterator[int]:
+f 241 245 7 items
+248 11 def keys(self) -> list[str]:
+252 12 return ["a", "b"]
+f 249 253 11 keys
+256 14 def values(self) -> Iterator[float]:
+f 257 261 14 values
+264 19 def items(self) -> Iterator[int]:
+f 265 269 19 items
+272 23 def total(self) -> int:
+276 24 t = 0
+280 25 for x in super().items():
+284 26 t += x
+l 283 287
+l 288 289
+290 27 return t
+f 273 291 23 total
+294 29 def names(self) -> str:
+299 30 out = ""
 303 31 for k in super().keys():
 305 32 out += k
 307 33 return out
-f 294 308 29 names
+f 295 308 29 names
 311 35 def halves(self) -> list[float]:
 315 36 return [v for v in super().values()]
-l 323 326
-l 327 328
-f 312 330 35 halves
-333 39 def main() -> None:
-337 40 b = B()
-338 41 tens = [x for x in b.items()]
-l 348 353
-l 354 355
-359 42 print(b.total(), tens, b.names(), b.halves())
-364 43 d = {"x": 1}
-366 44 for k, v in d.items():
-370 45 print(k, v)
-f 334 373 39 main
+l 321 324
+l 325 326
+f 312 328 35 halves
+331 39 def main() -> None:
+335 40 b = B()
+336 41 tens = [x for x in b.items()]
+l 343 347
+l 348 349
+352 42 print(b.total(), tens, b.names(), b.halves())
+357 43 d = {"x": 1}
+358 44 for k, v in d.items():
+362 45 print(k, v)
+f 332 365 39 main

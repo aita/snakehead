@@ -18,16 +18,20 @@ import threading;
 
 namespace snk::threads_given_optional {
 
+using py::Optional, py::none;
+
+constexpr const char* snk_file_ = "threads_given_optional.py";
+
 // L11: def touch() -> None:
 SNK_SMALL void touch()
 {
-    snakehead::load_global(::snk::threads_given_optional::SEEN).append("touched");
+    py::load_global(threads_given_optional::SEEN).append("touched");
 }
 
 // L15: def other() -> None:
 SNK_SMALL void other()
 {
-    snakehead::load_global(::snk::threads_given_optional::SEEN).append("other");
+    py::load_global(threads_given_optional::SEEN).append("other");
 }
 
 // L22: def make() -> Thread:
@@ -35,30 +39,28 @@ SNK_SMALL ::snk::threading::Thread* make()
 {
     SNK_DEF("make", 22, ::snk::threading::Thread*);
 
-    snakehead::store_global(::snk::threads_given_optional::CALLBACK_,
-            snakehead::stored_global<snakehead::fn<void()>>(::snk::threads_given_optional::touch));
-            SNK_ROOTS((snakehead::fn<void()>) _call0_1, (::snk::threading::Thread*) thread_1,
-                    (snakehead::fn<void()>) _call0_2, (::snk::threading::Thread*) thread_2);
-    if (snakehead::load_global(::snk::threads_given_optional::CALLBACK_) != nullptr) {
+    py::store_global(threads_given_optional::CALLBACK_,
+            py::stored_global<fn<void()>>(threads_given_optional::touch));
+            SNK_ROOTS((fn<void()>) _call0_1, (::snk::threading::Thread*) thread_1,
+                    (fn<void()>) _call0_2, (::snk::threading::Thread*) thread_2);
+    if (py::load_global(threads_given_optional::CALLBACK_) != none) {
         // L26: return Thread(target=CALLBACK)
-        snakehead::fn<void()> CALLBACK_1 =
-                snakehead::load_global(::snk::threads_given_optional::CALLBACK_);
-        SNK_REQUIRE(snakehead::still_object(CALLBACK_1, "CALLBACK"), 26);
-        snakehead::fn<void()> _call0_1 = ::snk::threading::_call0<bool>(CALLBACK_1, false);
+        fn<void()> CALLBACK_1 = py::load_global(threads_given_optional::CALLBACK_);
+        SNK_REQUIRE(py::still_object(CALLBACK_1, "CALLBACK"), 26);
+        fn<void()> _call0_1 = ::snk::threading::_call0<bool>(CALLBACK_1, false);
                 SNK_KEEP(_call0_1); SNK_GC();
         ::snk::threading::Thread* thread_1 =
-                snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_1,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "CALLBACK");
+                py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
+                Optional<str>{py::nothing}, "CALLBACK");
                 SNK_KEEP(thread_1); SNK_DROP(_call0_1); SNK_CHECK_GC(26);
         return thread_1;
     }
     // L27: return Thread(target=other)
-    snakehead::fn<void()> _call0_2 =
-            ::snk::threading::_call0<bool>(::snk::threads_given_optional::other, false);
+    fn<void()> _call0_2 = ::snk::threading::_call0<bool>(threads_given_optional::other, false);
             SNK_KEEP(_call0_2); SNK_GC();
     ::snk::threading::Thread* thread_2 =
-            snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_2,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "other");
+            py::init_rooted(py::make<::snk::threading::Thread>(), _call0_2,
+            Optional<str>{py::nothing}, "other");
             SNK_KEEP(thread_2); SNK_DROP(_call0_2); SNK_CHECK_GC(27);
     return thread_2;
 }
@@ -70,43 +72,40 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    snakehead::store_global(::snk::threads_given_optional::SEEN,
-            snakehead::stored_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>()));  SNK_GC();
-    snakehead::store_global(::snk::threads_given_optional::MINE,
-            snakehead::stored_own_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>{"main"}));
+    py::store_global(threads_given_optional::SEEN, py::stored_global<list<str>>(list<str>()));
+            SNK_GC();
+    py::store_global(threads_given_optional::MINE,
+            py::stored_own_global<list<str>>(list<str>{"main"}));
 
-    snakehead::store_global(::snk::threads_given_optional::CALLBACK_,
-            snakehead::stored_global<snakehead::fn<void()>>(nullptr));
+    py::store_global(threads_given_optional::CALLBACK_, py::stored_global<fn<void()>>(nullptr));
 
     // L30: t = make()
-    ::snk::threading::Thread* make_1 = ::snk::threads_given_optional::make();  SNK_CHECK(30);
-    snakehead::store_global(::snk::threads_given_optional::t,
-            snakehead::stored_own_global<::snk::threading::Thread*>(make_1));  SNK_CHECK(30);
-    snakehead::load_own_global(::snk::threads_given_optional::t)->start();  SNK_CHECK(31);
-    snakehead::load_own_global(::snk::threads_given_optional::t)->join(
-            std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(32);
-    snakehead::print(snakehead::load_global(::snk::threads_given_optional::SEEN),
-            snakehead::load_own_global(::snk::threads_given_optional::MINE));  SNK_CHECK_GC(33);
+    ::snk::threading::Thread* make_1 = threads_given_optional::make();  SNK_CHECK(30);
+    py::store_global(threads_given_optional::t,
+            py::stored_own_global<::snk::threading::Thread*>(make_1));  SNK_CHECK(30);
+    py::load_own_global(threads_given_optional::t)->start();  SNK_CHECK(31);
+    py::load_own_global(threads_given_optional::t)->join(Optional<double>{py::nothing});
+            SNK_CHECK(32);
+    py::print(py::load_global(threads_given_optional::SEEN),
+            py::load_own_global(threads_given_optional::MINE));  SNK_CHECK_GC(33);
 }
 
 // The module's initialisation (threads_given_optional.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
-        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
+        py::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L2: """The function a thread runs comes from a module variable narrowed by a test.""" from
@@ -115,7 +114,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_given_optional::snk_h_init();  SNK_CHECK(2);
+    threads_given_optional::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::threads_given_optional

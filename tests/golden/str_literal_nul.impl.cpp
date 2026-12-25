@@ -17,80 +17,75 @@ import snakehead;
 
 namespace snk::str_literal_nul {
 
+using py::ValueError, py::list;
+
+constexpr const char* snk_file_ = "str_literal_nul.py";
+
 // L4: def f(s: str) -> None:
-void f(snakehead::str s)
+void f(str s)
 {
     SNK_DEF("f", 4, void);  SNK_ROOTS(s);
 
-    snakehead::print(snakehead::len(snakehead::format("\000", s)),
-            snakehead::len(snakehead::format(s, "\000b", s, "\000")),
-            snakehead::len(snakehead::str(std::string_view("a\000b", 3))),
-            snakehead::len(snakehead::str(std::string_view("a\000b", 3)) + s),
-            snakehead::str(std::string_view("a\000b", 3)) == "a" + s.slice(1, snakehead::len(s)),
-            snakehead::repr(snakehead::format("x\000", s, "y")));  SNK_KEEP(s); SNK_CHECK_GC(5);
-    snakehead::print(snakehead::format("a\000b", s));  SNK_KEEP(s); SNK_DROP(s); SNK_CHECK_GC(13);
+    py::print(py::len(py::format("\000", s)), py::len(py::format(s, "\000b", s, "\000")),
+            py::len(str(std::string_view("a\000b", 3))),
+            py::len(str(std::string_view("a\000b", 3)) + s),
+            str(std::string_view("a\000b", 3)) == "a" + s.slice(1, py::len(s)),
+            py::repr(py::format("x\000", s, "y")));  SNK_KEEP(s); SNK_CHECK_GC(5);
+    py::print(py::format("a\000b", s));  SNK_KEEP(s); SNK_DROP(s); SNK_CHECK_GC(13);
 }
 
 // L19: def g(s: str) -> str:
-snakehead::str g(snakehead::str s)
+str g(str s)
 {
-    SNK_DEF("g", 19, snakehead::str);
+    SNK_DEF("g", 19, str);
 
     std::uint64_t out_room = 0;
     out_room = 0;
-    snakehead::str out_ = "";  SNK_ROOTS(s, out_);
+    str out_ = "";  SNK_ROOTS(s, out_);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
-        out_ = snakehead::own::append(out_, out_room, snakehead::str(std::string_view("\000", 1)));
+        out_ = py::own::append(out_, out_room, str(std::string_view("\000", 1)));
                 SNK_KEEP(out_, out_);
-        out_ = snakehead::own::append(out_, out_room, snakehead::format("a\000", s));
+        out_ = py::own::append(out_, out_room, py::format("a\000", s));  SNK_KEEP(out_, out_, s);
+        out_ = py::own::append(out_, out_room, str(std::string_view("x\000y", 3)), s);
                 SNK_KEEP(out_, out_, s);
-        out_ = snakehead::own::append(out_, out_room, snakehead::str(std::string_view("x\000y", 3)),
-                s);  SNK_KEEP(out_, out_, s);
     }
-    return snakehead::own::share(out_, out_room);
+    return py::own::share(out_, out_room);
 }
 
 // str_literal_nul.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::Int) snk_u, (snakehead::str) g_2, (snakehead::str) tmp_1,
-            (snakehead::str) tmp_2, (snakehead::Int) snk_u_1, (snakehead::Int) item_1,
-            (snakehead::list<snakehead::str>) tmp_3);
+    SNK_ROOTS((Int) snk_u, (str) g_2, (str) tmp_1, (str) tmp_2, (Int) snk_u_1, (Int) item_1,
+            (list<str>) tmp_3);
 
-    ::snk::str_literal_nul::f("x");  SNK_CHECK_GC(16);
+    str_literal_nul::f("x");  SNK_CHECK_GC(16);
 
     // L28: print(len(g("k")), repr(g("k")))
-    snakehead::str g_1 = ::snk::str_literal_nul::g("k");  SNK_CHECK(28);
-    snakehead::Int snk_u = snakehead::len(g_1);  SNK_KEEP(snk_u);
-    snakehead::str g_2 = ::snk::str_literal_nul::g("k");  SNK_KEEP(g_2); SNK_CHECK(28);
-    snakehead::print(snk_u, snakehead::repr(g_2));
-            SNK_KEEP(g_2, snk_u); SNK_DROP(g_2); SNK_CHECK_GC(28);
-    snakehead::print_with(snakehead::str(std::string_view("\000", 1)),
-            snakehead::str(std::string_view("\000\n", 2)),
-            snakehead::str(std::string_view("p\000q", 3)), 1);  SNK_GC();
+    str g_1 = str_literal_nul::g("k");  SNK_CHECK(28);
+    Int snk_u = py::len(g_1);  SNK_KEEP(snk_u);
+    str g_2 = str_literal_nul::g("k");  SNK_KEEP(g_2); SNK_CHECK(28);
+    py::print(snk_u, py::repr(g_2));  SNK_KEEP(g_2, snk_u); SNK_DROP(g_2); SNK_CHECK_GC(28);
+    py::print_with(str(std::string_view("\000", 1)), str(std::string_view("\000\n", 2)),
+            str(std::string_view("p\000q", 3)), 1);  SNK_GC();
     SNK_TRY {
         // L31: raise ValueError("a\0b")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str(std::string_view("a\000b", 3)))), 31);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str(std::string_view("a\000b", 3)))), 31);
+    } SNK_EXCEPT(ValueError, e) {
         // L33: print(len(str(e)))
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-        snakehead::print(snakehead::len(tmp_1));  SNK_DROP(tmp_1); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
+        py::print(py::len(tmp_1));  SNK_DROP(tmp_1); SNK_GC();
     } SNK_END_TRY
     SNK_TRY {
         // L35: raise ValueError(f"a\0b{len('x')}")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("a\000b", snakehead::len("x")))), 35);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        SNK_RAISE(py::exception_with<ValueError>(py::box(py::format("a\000b", py::len("x")))), 35);
+    } SNK_EXCEPT(ValueError, e) {
         // L37: print(len(str(e)))
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
-        snakehead::print(snakehead::len(tmp_2));  SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
+        py::print(py::len(tmp_2));  SNK_DROP(tmp_2); SNK_GC();
     } SNK_END_TRY
-    ::snk::str_literal_nul::d =
-            snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Int>>(
-            snakehead::dict<snakehead::str, snakehead::Int>{
-            {snakehead::str(std::string_view("a\000b", 3)), 1}, {"a", 2}});  SNK_GC();
+    str_literal_nul::d = py::stored_global<dict<str, Int>>(
+            dict<str, Int>{{str(std::string_view("a\000b", 3)), 1}, {"a", 2}});  SNK_GC();
     // L39: print(
     //          len(d),
     //          d["a\0b"],
@@ -101,25 +96,20 @@ void snk_h_top()
     //          "%s\0%d" % ("z", 3) == "z\03",
     //          "{}\0{}".format(1, 2) == "1\02",
     //      )
-    snakehead::Int snk_u_1 = snakehead::len(::snk::str_literal_nul::d);  SNK_KEEP(snk_u_1);
-    snakehead::Int item_1{};
-    SNK_REQUIRE(::snk::str_literal_nul::d.item(snakehead::str(std::string_view("a\000b", 3)),
-            item_1), 41);  SNK_KEEP(item_1); SNK_GC();
-    snakehead::list<snakehead::str> tmp_3 =
-            snakehead::str(std::string_view("a\000b", 3)).split(
-            snakehead::str(std::string_view("\000", 1)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
-    snakehead::print(snk_u_1,
-            snakehead::line_arg(item_1),
-            snakehead::line_arg(tmp_3),
-                    snakehead::str(std::string_view("\000", 1)).join(
-                    snakehead::list<snakehead::str>{"x", "y"}) == snakehead::str(
-                    std::string_view("x\000y", 3)),
-                    snakehead::str(std::string_view("a\000b", 3)).contains(
-                    snakehead::str(std::string_view("\000", 1))),
-                    snakehead::str(std::string_view("a\000b", 3)).replace(
-                    snakehead::str(std::string_view("\000", 1)), "-"),
-                    snakehead::format("z", "\000", snakehead::format_int(3, "d")) == "z\003",
-                    snakehead::format(1, "\000", 2) == "1\002");
+    Int snk_u_1 = py::len(str_literal_nul::d);  SNK_KEEP(snk_u_1);
+    Int item_1{};
+    SNK_REQUIRE(str_literal_nul::d.item(str(std::string_view("a\000b", 3)), item_1), 41);
+            SNK_KEEP(item_1); SNK_GC();
+    list<str> tmp_3 = str(std::string_view("a\000b", 3)).split(str(std::string_view("\000", 1)));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
+    py::print(snk_u_1,
+            py::line_arg(item_1),
+            py::line_arg(tmp_3), str(std::string_view("\000", 1)).join(list<str>{"x", "y"}) ==
+                    str(std::string_view("x\000y", 3)),
+                    str(std::string_view("a\000b", 3)).contains(str(std::string_view("\000", 1))),
+                    str(std::string_view("a\000b", 3)).replace(str(std::string_view("\000", 1)),
+                    "-"), py::format("z", "\000", py::format_int(3, "d")) == "z\003",
+                    py::format(1, "\000", 2) == "1\002");
             SNK_KEEP(snk_u_1); SNK_DROP(tmp_3); SNK_CHECK_GC(42);
 }
 
@@ -127,19 +117,19 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -148,7 +138,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::str_literal_nul::snk_h_init();  SNK_CHECK(16);
+    str_literal_nul::snk_h_init();  SNK_CHECK(16);
 }
 
 }  // namespace snk::str_literal_nul

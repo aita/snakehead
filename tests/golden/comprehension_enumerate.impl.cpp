@@ -20,16 +20,20 @@ import snakehead;
 
 namespace snk::comprehension_enumerate {
 
-snakehead::str lambda_closure_0::operator()(std::pair<snakehead::Int, snakehead::str> t)
+using py::dict;
+
+constexpr const char* snk_file_ = "comprehension_enumerate.py";
+
+str lambda_closure_0::operator()(std::pair<Int, str> t)
 {
-    SNK_DEF("<lambda>", 9, snakehead::str);
+    SNK_DEF("<lambda>", 9, str);
 
     return std::get<1>(t);
 }
 
-snakehead::Int lambda_closure_1::operator()(std::pair<snakehead::Int, snakehead::Int> t)
+Int lambda_closure_1::operator()(std::pair<Int, Int> t)
 {
-    SNK_DEF("<lambda>", 12, snakehead::Int);
+    SNK_DEF("<lambda>", 12, Int);
 
     return std::get<1>(t);
 }
@@ -39,319 +43,232 @@ void f()
 {
     SNK_DEF("f", 3, void);
 
-    std::pair<snakehead::Int, snakehead::Int> p = std::pair<snakehead::Int, snakehead::Int>{9, 9};
-    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> snk_h_comp_5_9;
-    std::int64_t snk_h_count5_21_5_9 = 0;
-            SNK_ROOTS(p, snk_h_comp_5_9, (snakehead::shadow::ErasedWide) snk_held_1,
-                    (snakehead::Int) snk_h_counted5_21_5_9, (snakehead::str) q,
-                    (snakehead::list<snakehead::str>) snk_h_comp_8_10,
-                    (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::str) snk_h_counted8_33_8_10,
-                    (std::pair<snakehead::Int, snakehead::str>) snk_h_v_q_8_10,
-                    (snakehead::str) tmp_1,
-                    (snakehead::list<std::pair<snakehead::Int, snakehead::str>>) snk_h_comp_9_15,
-                    (snakehead::shadow::ErasedWide) snk_held_3,
-                    (snakehead::str) snk_h_counted9_15_9_15,
-                    (snakehead::list<std::pair<snakehead::Int, snakehead::Int>>) snk_h_comp_9_39,
-                    (snakehead::shadow::ErasedWide) snk_held_4,
-                    (snakehead::Int) snk_h_counted9_39_9_39,
-                    (snakehead::list<std::pair<snakehead::Int, snakehead::str>>) snk_h_comp_9_63,
-                    (snakehead::shadow::ErasedWide) snk_held_5,
-                    (snakehead::str) snk_h_counted9_63_9_63,
-                    (
-                    snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
-                    std::pair<snakehead::Int, snakehead::str>>) snk_h_comp_10_10,
-                    (snakehead::shadow::ErasedWide) snk_held_6,
-                    (snakehead::Int) snk_h_counted10_25_10_10,
-                    (std::pair<snakehead::Int, snakehead::Int>) snk_h_v_p_10_10,
-                    (snakehead::shadow::ErasedWide) snk_held_7,
-                    (snakehead::str) snk_h_counted10_52_10_10,
-                    (
-                    snakehead::list<snakehead::list<std::pair<snakehead::Int,
-                    snakehead::Int>>>) snk_h_comp_11_10,
-                    (snakehead::list<snakehead::Int>) enumerate_lens_1,
-                    (snakehead::Int) snk_h_v_k_11_10,
-                    (snakehead::list<std::pair<snakehead::Int, snakehead::Int>>) snk_h_comp_11_11,
-                    (snakehead::Int) snk_h_count11_23_11_11,
-                    (snakehead::Int) snk_h_counted11_23_11_11_from_1,
-                    (snakehead::Int) snk_h_counted11_23_11_11_to_1,
-                    (snakehead::RangeLoop<true>) snk_h_counted11_23_11_11_range_1,
-                    (snakehead::Int) snk_h_counted11_23_11_11_big_1,
-                    (snakehead::list<std::pair<snakehead::Int, snakehead::Int>>) snk_h_comp_12_14,
-                    (snakehead::shadow::ErasedWide) snk_held_8,
-                    (snakehead::Int) snk_h_counted12_14_12_14,
-                    (std::pair<snakehead::Int, snakehead::Int>) tmp_2,
-                    (snakehead::shadow::ErasedWide) snk_held_9,
-                    (snakehead::str) snk_h_counted12_79_12_57,
-                    (std::pair<snakehead::Int, snakehead::str>) snk_h_v_p_12_57);
+    std::pair<Int, Int> p = std::pair<Int, Int>{9, 9};
+    list<std::pair<Int, Int>> comp;
+    std::int64_t count5_21 = 0;
+            SNK_ROOTS(p, comp, (py::shadow::ErasedWide) held, (Int) counted5_21, (str) q,
+                    (list<str>) comp_2, (py::shadow::ErasedWide) held_2, (str) counted8_33,
+                    (std::pair<Int, str>) q_2, (str) tmp_1, (list<std::pair<Int, str>>) comp_3,
+                    (py::shadow::ErasedWide) held_3, (str) counted9_15,
+                    (list<std::pair<Int, Int>>) comp_4, (py::shadow::ErasedWide) held_4,
+                    (Int) counted9_39, (list<std::pair<Int, str>>) comp_5,
+                    (py::shadow::ErasedWide) held_5, (str) counted9_63,
+                    (dict<std::pair<Int, Int>, std::pair<Int, str>>) comp_6,
+                    (py::shadow::ErasedWide) held_6, (Int) counted10_25, (std::pair<Int, Int>) p_3,
+                    (py::shadow::ErasedWide) held_7, (str) counted10_52,
+                    (list<list<std::pair<Int, Int>>>) comp_7, (list<Int>) enumerate_lens_1, (Int) k,
+                    (list<std::pair<Int, Int>>) comp_8, (Int) count11_23, (Int) counted11_23_from_1,
+                    (Int) counted11_23_to_1, (py::RangeLoop<true>) counted11_23_range_1,
+                    (Int) counted11_23_big_1, (list<std::pair<Int, Int>>) comp_9,
+                    (py::shadow::ErasedWide) held_8, (Int) counted12_14,
+                    (std::pair<Int, Int>) tmp_2, (py::shadow::ErasedWide) held_9,
+                    (str) counted12_79, (std::pair<Int, str>) p_5);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{7};  SNK_KEEP(snk_held_1);
-        for (snakehead::Int snk_h_counted5_21_5_9 : snk_held_1) {
-                    SNK_KEEP(snk_h_counted5_21_5_9); SNK_GC_POLL(5);
-            std::pair<snakehead::Int, snakehead::Int> snk_h_v_p_5_9 =
-                    std::pair<snakehead::Int, snakehead::Int>{snk_h_count5_21_5_9,
-                    snk_h_counted5_21_5_9};
-            snk_h_count5_21_5_9 += 1;
-            snk_h_comp_5_9.append(snk_h_v_p_5_9);
+        auto&& held = list<Int>{7};  SNK_KEEP(held);
+        for (Int counted5_21 : held) {  SNK_KEEP(counted5_21); SNK_GC_POLL(5);
+            std::pair<Int, Int> p_2 = std::pair<Int, Int>{count5_21, counted5_21};
+            count5_21 += 1;
+            comp.append(p_2);
         }
     }
-    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> ys = snk_h_comp_5_9;
-            SNK_DROP(snk_h_comp_5_9);
-    snakehead::print(ys, p);  SNK_KEEP(p); SNK_CHECK_GC(6);
-    snakehead::str q = "q";  SNK_KEEP(q);
+    list<std::pair<Int, Int>> ys = comp;  SNK_DROP(comp);
+    py::print(ys, p);  SNK_KEEP(p); SNK_CHECK_GC(6);
+    str q = "q";  SNK_KEEP(q);
     // L8: print([str(q) + "!" for q in enumerate(["a"])], q)
-    snakehead::list<snakehead::str> snk_h_comp_8_10;  SNK_KEEP(snk_h_comp_8_10);
-    std::int64_t snk_h_count8_33_8_10 = 0;
+    list<str> comp_2;  SNK_KEEP(comp_2);
+    std::int64_t count8_33 = 0;
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::str>{"a"};  SNK_KEEP(snk_held_2);
-        for (snakehead::str snk_h_counted8_33_8_10 : snk_held_2) {
-                    SNK_KEEP(snk_h_counted8_33_8_10); SNK_GC_POLL(8);
-            std::pair<snakehead::Int, snakehead::str> snk_h_v_q_8_10 =
-                    std::pair<snakehead::Int, snakehead::str>{snk_h_count8_33_8_10,
-                    snk_h_counted8_33_8_10};  SNK_KEEP(snk_h_v_q_8_10);
-            snk_h_count8_33_8_10 += 1;
+        auto&& held_2 = list<str>{"a"};  SNK_KEEP(held_2);
+        for (str counted8_33 : held_2) {  SNK_KEEP(counted8_33); SNK_GC_POLL(8);
+            std::pair<Int, str> q_2 = std::pair<Int, str>{count8_33, counted8_33};  SNK_KEEP(q_2);
+            count8_33 += 1;
             // L8: [str(q) + "!" for q in enumerate(["a"])], q)
-            snakehead::str tmp_1 = snakehead::str(snakehead::repr_text(snk_h_v_q_8_10));
-                    SNK_KEEP(tmp_1, snk_h_v_q_8_10); SNK_DROP(snk_h_v_q_8_10); SNK_CHECK(8);
-            snk_h_comp_8_10.append(tmp_1 + "!");  SNK_DROP(tmp_1);
+            str tmp_1 = str(py::repr_text(q_2));  SNK_KEEP(tmp_1, q_2); SNK_DROP(q_2); SNK_CHECK(8);
+            comp_2.append(tmp_1 + "!");  SNK_DROP(tmp_1);
         }
     }
-    snakehead::print(snk_h_comp_8_10, q);
-            SNK_KEEP(q, snk_h_comp_8_10); SNK_DROP(snk_h_comp_8_10); SNK_CHECK_GC(8);
+    py::print(comp_2, q);  SNK_KEEP(q, comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(8);
     // L9: print(list(enumerate(["a"])), list(enumerate([1])), sorted(enumerate("ba"), key=lambda t:
     //         t[1]))
-    snakehead::list<std::pair<snakehead::Int, snakehead::str>> snk_h_comp_9_15;
-            SNK_KEEP(snk_h_comp_9_15);
-    std::int64_t snk_h_count9_15_9_15 = 0;
+    list<std::pair<Int, str>> comp_3;  SNK_KEEP(comp_3);
+    std::int64_t count9_15 = 0;
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::str>{"a"};  SNK_KEEP(snk_held_3);
-        for (snakehead::str snk_h_counted9_15_9_15 : snk_held_3) {
-                    SNK_KEEP(snk_h_counted9_15_9_15); SNK_GC_POLL(9);
-            std::pair<snakehead::Int, snakehead::str> snk_h_elt_9_15 =
-                    std::pair<snakehead::Int, snakehead::str>{snk_h_count9_15_9_15,
-                    snk_h_counted9_15_9_15};
-            snk_h_count9_15_9_15 += 1;
-            snk_h_comp_9_15.append(snk_h_elt_9_15);
+        auto&& held_3 = list<str>{"a"};  SNK_KEEP(held_3);
+        for (str counted9_15 : held_3) {  SNK_KEEP(counted9_15); SNK_GC_POLL(9);
+            std::pair<Int, str> elt = std::pair<Int, str>{count9_15, counted9_15};
+            count9_15 += 1;
+            comp_3.append(elt);
         }
     }
-    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> snk_h_comp_9_39;
-            SNK_KEEP(snk_h_comp_9_39);
-    std::int64_t snk_h_count9_39_9_39 = 0;
+    list<std::pair<Int, Int>> comp_4;  SNK_KEEP(comp_4);
+    std::int64_t count9_39 = 0;
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::Int>{1};  SNK_KEEP(snk_held_4);
-        for (snakehead::Int snk_h_counted9_39_9_39 : snk_held_4) {
-                    SNK_KEEP(snk_h_counted9_39_9_39); SNK_GC_POLL(9);
-            std::pair<snakehead::Int, snakehead::Int> snk_h_elt_9_39 =
-                    std::pair<snakehead::Int, snakehead::Int>{snk_h_count9_39_9_39,
-                    snk_h_counted9_39_9_39};
-            snk_h_count9_39_9_39 += 1;
-            snk_h_comp_9_39.append(snk_h_elt_9_39);
+        auto&& held_4 = list<Int>{1};  SNK_KEEP(held_4);
+        for (Int counted9_39 : held_4) {  SNK_KEEP(counted9_39); SNK_GC_POLL(9);
+            std::pair<Int, Int> elt_2 = std::pair<Int, Int>{count9_39, counted9_39};
+            count9_39 += 1;
+            comp_4.append(elt_2);
         }
     }
-    snakehead::list<std::pair<snakehead::Int, snakehead::str>> snk_h_comp_9_63;
-            SNK_KEEP(snk_h_comp_9_63);
-    std::int64_t snk_h_count9_63_9_63 = 0;
+    list<std::pair<Int, str>> comp_5;  SNK_KEEP(comp_5);
+    std::int64_t count9_63 = 0;
     {
-        auto&& snk_held_5 = snakehead::str("ba").chars();  SNK_KEEP(snk_held_5); SNK_GC();
-        for (snakehead::str snk_h_counted9_63_9_63 : snk_held_5) {
-                    SNK_KEEP(snk_h_counted9_63_9_63); SNK_GC_POLL(9);
-            std::pair<snakehead::Int, snakehead::str> snk_h_elt_9_63 =
-                    std::pair<snakehead::Int, snakehead::str>{snk_h_count9_63_9_63,
-                    snk_h_counted9_63_9_63};
-            snk_h_count9_63_9_63 += 1;
-            snk_h_comp_9_63.append(snk_h_elt_9_63);
+        auto&& held_5 = str("ba").chars();  SNK_KEEP(held_5); SNK_GC();
+        for (str counted9_63 : held_5) {  SNK_KEEP(counted9_63); SNK_GC_POLL(9);
+            std::pair<Int, str> elt_3 = std::pair<Int, str>{count9_63, counted9_63};
+            count9_63 += 1;
+            comp_5.append(elt_3);
         }
     }
-    snk_h_comp_9_63.sort_by(lambda_closure_0{}, false);  SNK_CHECK_GC(9);
-    snakehead::print(snk_h_comp_9_15, snk_h_comp_9_39, snk_h_comp_9_63);
-            SNK_KEEP(snk_h_comp_9_15, snk_h_comp_9_39, snk_h_comp_9_63);
-            SNK_DROP(snk_h_comp_9_15, snk_h_comp_9_39, snk_h_comp_9_63); SNK_CHECK_GC(9);
+    comp_5.sort_by(lambda_closure_0{}, false);  SNK_CHECK_GC(9);
+    py::print(comp_3, comp_4, comp_5);
+            SNK_KEEP(comp_3, comp_4, comp_5); SNK_DROP(comp_3, comp_4, comp_5); SNK_CHECK_GC(9);
     // L10: print({p: q for p in enumerate([1, 2]) for q in enumerate(["x"], 3)}, p, q)
-    snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
-            std::pair<snakehead::Int, snakehead::str>> snk_h_comp_10_10;
-            SNK_KEEP(snk_h_comp_10_10);
-    std::int64_t snk_h_count10_25_10_10 = 0;
+    dict<std::pair<Int, Int>, std::pair<Int, str>> comp_6;  SNK_KEEP(comp_6);
+    std::int64_t count10_25 = 0;
     {
-        auto&& snk_held_6 = snakehead::list<snakehead::Int>{1, 2};  SNK_KEEP(snk_held_6);
-        for (snakehead::Int snk_h_counted10_25_10_10 : snk_held_6) {
-                    SNK_KEEP(snk_h_counted10_25_10_10); SNK_GC_POLL(10);
-            std::pair<snakehead::Int, snakehead::Int> snk_h_v_p_10_10 =
-                    std::pair<snakehead::Int, snakehead::Int>{snk_h_count10_25_10_10,
-                    snk_h_counted10_25_10_10};  SNK_KEEP(snk_h_v_p_10_10);
-            snk_h_count10_25_10_10 += 1;
-            std::int64_t snk_h_count10_52_10_10 = 3;
+        auto&& held_6 = list<Int>{1, 2};  SNK_KEEP(held_6);
+        for (Int counted10_25 : held_6) {  SNK_KEEP(counted10_25); SNK_GC_POLL(10);
+            std::pair<Int, Int> p_3 = std::pair<Int, Int>{count10_25, counted10_25};  SNK_KEEP(p_3);
+            count10_25 += 1;
+            std::int64_t count10_52 = 3;
             {
-                auto&& snk_held_7 = snakehead::list<snakehead::str>{"x"};  SNK_KEEP(snk_held_7);
-                for (snakehead::str snk_h_counted10_52_10_10 : snk_held_7) {
-                            SNK_KEEP(snk_h_counted10_52_10_10); SNK_GC_POLL(10);
-                    std::pair<snakehead::Int, snakehead::str> snk_h_v_q_10_10 =
-                            std::pair<snakehead::Int, snakehead::str>{snk_h_count10_52_10_10,
-                            snk_h_counted10_52_10_10};
-                    snk_h_count10_52_10_10 += 1;
-                    snk_h_comp_10_10.set(snk_h_v_p_10_10, snk_h_v_q_10_10);
+                auto&& held_7 = list<str>{"x"};  SNK_KEEP(held_7);
+                for (str counted10_52 : held_7) {  SNK_KEEP(counted10_52); SNK_GC_POLL(10);
+                    std::pair<Int, str> q_3 = std::pair<Int, str>{count10_52, counted10_52};
+                    count10_52 += 1;
+                    comp_6.set(p_3, q_3);
                 }
             }
-                    SNK_DROP(snk_h_v_p_10_10);
+                    SNK_DROP(p_3);
         }
     }
-    snakehead::print(snk_h_comp_10_10, p, q);
-            SNK_KEEP(p, q, snk_h_comp_10_10); SNK_DROP(q, snk_h_comp_10_10); SNK_CHECK_GC(10);
+    py::print(comp_6, p, q);  SNK_KEEP(p, q, comp_6); SNK_DROP(q, comp_6); SNK_CHECK_GC(10);
     // L11: print([[p for p in enumerate(range(k))] for k in enumerate_lens()], p)
-    snakehead::list<snakehead::list<std::pair<snakehead::Int, snakehead::Int>>> snk_h_comp_11_10;
-            SNK_KEEP(snk_h_comp_11_10);
+    list<list<std::pair<Int, Int>>> comp_7;  SNK_KEEP(comp_7);
     // L11: [[p for p in enumerate(range(k))] for k in enumerate_lens()], p)
-    snakehead::list<snakehead::Int> enumerate_lens_1 =
-            ::snk::comprehension_enumerate::enumerate_lens();
+    list<Int> enumerate_lens_1 = comprehension_enumerate::enumerate_lens();
             SNK_KEEP(enumerate_lens_1); SNK_CHECK(11);
-    for (snakehead::Int snk_h_v_k_11_10 : enumerate_lens_1) {
-                SNK_KEEP(snk_h_v_k_11_10); SNK_GC_POLL(11);
-        snakehead::list<std::pair<snakehead::Int, snakehead::Int>> snk_h_comp_11_11;
-                SNK_KEEP(snk_h_comp_11_11);
-        snakehead::Int snk_h_count11_23_11_11 = 0;  SNK_KEEP(snk_h_count11_23_11_11);
+    for (Int k : enumerate_lens_1) {  SNK_KEEP(k); SNK_GC_POLL(11);
+        list<std::pair<Int, Int>> comp_8;  SNK_KEEP(comp_8);
+        Int count11_23 = 0;  SNK_KEEP(count11_23);
         // L11: [p for p in enumerate(range(k))] for k in enumerate_lens()], p)
-        snakehead::Int snk_h_counted11_23_11_11_from_1 = snakehead::Int(0);
-                SNK_KEEP(snk_h_counted11_23_11_11_from_1);
-        snakehead::Int snk_h_counted11_23_11_11_to_1 = snk_h_v_k_11_10;
-                SNK_KEEP(snk_h_counted11_23_11_11_to_1);
-        std::int64_t snk_h_counted11_23_11_11_a_1 = 0;
-        std::int64_t snk_h_counted11_23_11_11_b_1 = 0;
-        bool snk_h_counted11_23_11_11_cut_1 = false;
-        snakehead::range_bounds(snk_h_counted11_23_11_11_from_1, snk_h_counted11_23_11_11_to_1, 1,
-                snk_h_counted11_23_11_11_a_1, snk_h_counted11_23_11_11_b_1, nullptr,
-                &snk_h_counted11_23_11_11_cut_1);
-                SNK_KEEP(snk_h_counted11_23_11_11_from_1, snk_h_counted11_23_11_11_to_1);
-        if (snk_h_counted11_23_11_11_cut_1) {
-            snakehead::RangeLoop<true> snk_h_counted11_23_11_11_range_1 =
-                    snakehead::RangeLoop<true>(snk_h_counted11_23_11_11_from_1,
-                    snk_h_counted11_23_11_11_to_1, 1);
-                    SNK_KEEP(snk_h_counted11_23_11_11_range_1, snk_h_counted11_23_11_11_from_1);
-                    SNK_KEEP(snk_h_counted11_23_11_11_to_1);
-            snakehead::Int snk_h_counted11_23_11_11_big_1;
-                    SNK_KEEP(snk_h_counted11_23_11_11_big_1);
-            for (; snk_h_counted11_23_11_11_range_1.next(snk_h_counted11_23_11_11_big_1); ) {
-                        SNK_KEEP(snk_h_counted11_23_11_11_big_1);
-                        SNK_KEEP_MOVED(snk_h_counted11_23_11_11_range_1); SNK_GC_POLL(11);
-                std::pair<snakehead::Int, snakehead::Int> snk_h_v_p_11_11 =
-                        std::pair<snakehead::Int, snakehead::Int>{snk_h_count11_23_11_11,
-                        snk_h_counted11_23_11_11_big_1};
-                snk_h_count11_23_11_11 += 1;  SNK_KEEP(snk_h_count11_23_11_11);
-                snk_h_comp_11_11.append(snk_h_v_p_11_11);
+        Int counted11_23_from_1 = Int(0);  SNK_KEEP(counted11_23_from_1);
+        Int counted11_23_to_1 = k;  SNK_KEEP(counted11_23_to_1);
+        std::int64_t counted11_23_a_1 = 0;
+        std::int64_t counted11_23_b_1 = 0;
+        bool counted11_23_cut_1 = false;
+        py::range_bounds(counted11_23_from_1, counted11_23_to_1, 1, counted11_23_a_1,
+                counted11_23_b_1, nullptr, &counted11_23_cut_1);
+                SNK_KEEP(counted11_23_from_1, counted11_23_to_1);
+        if (counted11_23_cut_1) {
+            py::RangeLoop<true> counted11_23_range_1 =
+                    py::RangeLoop<true>(counted11_23_from_1, counted11_23_to_1, 1);
+                    SNK_KEEP(counted11_23_range_1, counted11_23_from_1, counted11_23_to_1);
+            Int counted11_23_big_1;  SNK_KEEP(counted11_23_big_1);
+            for (; counted11_23_range_1.next(counted11_23_big_1); ) {
+                        SNK_KEEP(counted11_23_big_1); SNK_KEEP_MOVED(counted11_23_range_1);
+                        SNK_GC_POLL(11);
+                std::pair<Int, Int> p_4 = std::pair<Int, Int>{count11_23, counted11_23_big_1};
+                count11_23 += 1;  SNK_KEEP(count11_23);
+                comp_8.append(p_4);
             }
         } else {
-            for (std::int64_t snk_h_counted11_23_11_11 = snk_h_counted11_23_11_11_a_1;
-                    snk_h_counted11_23_11_11 < snk_h_counted11_23_11_11_b_1; ) {  SNK_GC_POLL(11);
-                const std::int64_t snk_h_counted11_23_11_11_end_1 =
-                        snakehead::range_block_end(snk_h_counted11_23_11_11,
-                        snk_h_counted11_23_11_11_b_1, 1);
-                for (; snk_h_counted11_23_11_11 < snk_h_counted11_23_11_11_end_1;
-                        snk_h_counted11_23_11_11++) {  SNK_GC();
-                    std::pair<snakehead::Int, snakehead::Int> snk_h_v_p_11_11 =
-                            std::pair<snakehead::Int, snakehead::Int>{snk_h_count11_23_11_11,
-                            snk_h_counted11_23_11_11};
-                    snk_h_count11_23_11_11 += 1;  SNK_KEEP(snk_h_count11_23_11_11);
-                    snk_h_comp_11_11.append(snk_h_v_p_11_11);
+            for (std::int64_t counted11_23 = counted11_23_a_1; counted11_23 < counted11_23_b_1; ) {
+                        SNK_GC_POLL(11);
+                const std::int64_t counted11_23_end_1 =
+                        py::range_block_end(counted11_23, counted11_23_b_1, 1);
+                for (; counted11_23 < counted11_23_end_1; counted11_23++) {  SNK_GC();
+                    std::pair<Int, Int> p_4 = std::pair<Int, Int>{count11_23, counted11_23};
+                    count11_23 += 1;  SNK_KEEP(count11_23);
+                    comp_8.append(p_4);
                 }
             }
         }
-        snk_h_comp_11_10.append(snk_h_comp_11_11);  SNK_DROP(snk_h_comp_11_11);
+        comp_7.append(comp_8);  SNK_DROP(comp_8);
     }
             SNK_DROP(enumerate_lens_1);
-    snakehead::print(snk_h_comp_11_10, p);
-            SNK_KEEP(p, snk_h_comp_11_10); SNK_DROP(snk_h_comp_11_10); SNK_CHECK_GC(11);
+    py::print(comp_7, p);  SNK_KEEP(p, comp_7); SNK_DROP(comp_7); SNK_CHECK_GC(11);
     // L12: print(max(enumerate([3, 9, 2]), key=lambda t: t[1]), any(p[0] > 1 for p in
     //         enumerate("abc")), p)
-    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> snk_h_comp_12_14;
-            SNK_KEEP(snk_h_comp_12_14);
-    std::int64_t snk_h_count12_14_12_14 = 0;
+    list<std::pair<Int, Int>> comp_9;  SNK_KEEP(comp_9);
+    std::int64_t count12_14 = 0;
     {
-        auto&& snk_held_8 = snakehead::list<snakehead::Int>{3, 9, 2};  SNK_KEEP(snk_held_8);
-        for (snakehead::Int snk_h_counted12_14_12_14 : snk_held_8) {
-                    SNK_KEEP(snk_h_counted12_14_12_14); SNK_GC_POLL(12);
-            std::pair<snakehead::Int, snakehead::Int> snk_h_elt_12_14 =
-                    std::pair<snakehead::Int, snakehead::Int>{snk_h_count12_14_12_14,
-                    snk_h_counted12_14_12_14};
-            snk_h_count12_14_12_14 += 1;
-            snk_h_comp_12_14.append(snk_h_elt_12_14);
+        auto&& held_8 = list<Int>{3, 9, 2};  SNK_KEEP(held_8);
+        for (Int counted12_14 : held_8) {  SNK_KEEP(counted12_14); SNK_GC_POLL(12);
+            std::pair<Int, Int> elt_4 = std::pair<Int, Int>{count12_14, counted12_14};
+            count12_14 += 1;
+            comp_9.append(elt_4);
         }
     }
-    std::pair<snakehead::Int, snakehead::Int> tmp_2 =
-            snakehead::list_max_by(snk_h_comp_12_14, lambda_closure_1{});
-            SNK_KEEP(tmp_2, snk_h_comp_12_14); SNK_DROP(snk_h_comp_12_14); SNK_CHECK_GC(12);
-    bool snk_h_comp_12_57 = false;
-    std::int64_t snk_h_count12_79_12_57 = 0;
+    std::pair<Int, Int> tmp_2 = py::list_max_by(comp_9, lambda_closure_1{});
+            SNK_KEEP(tmp_2, comp_9); SNK_DROP(comp_9); SNK_CHECK_GC(12);
+    bool comp_10 = false;
+    std::int64_t count12_79 = 0;
     {
-        auto&& snk_held_9 = snakehead::str("abc").chars();  SNK_KEEP(snk_held_9); SNK_GC();
-        for (snakehead::str snk_h_counted12_79_12_57 : snk_held_9) {
-                    SNK_KEEP(snk_h_counted12_79_12_57); SNK_GC_POLL(12);
-            std::pair<snakehead::Int, snakehead::str> snk_h_v_p_12_57 =
-                    std::pair<snakehead::Int, snakehead::str>{snk_h_count12_79_12_57,
-                    snk_h_counted12_79_12_57};  SNK_KEEP(snk_h_v_p_12_57);
-            snk_h_count12_79_12_57 += 1;
-            if (std::get<0>(snk_h_v_p_12_57) > 1) {  SNK_KEEP(snk_h_v_p_12_57);
-                snk_h_comp_12_57 = true;
+        auto&& held_9 = str("abc").chars();  SNK_KEEP(held_9); SNK_GC();
+        for (str counted12_79 : held_9) {  SNK_KEEP(counted12_79); SNK_GC_POLL(12);
+            std::pair<Int, str> p_5 = std::pair<Int, str>{count12_79, counted12_79};  SNK_KEEP(p_5);
+            count12_79 += 1;
+            if (std::get<0>(p_5) > 1) {  SNK_KEEP(p_5);
+                comp_10 = true;
                 break;
-            } else {  SNK_KEEP(snk_h_v_p_12_57);
+            } else {  SNK_KEEP(p_5);
             }
-                    SNK_DROP(snk_h_v_p_12_57);
+                    SNK_DROP(p_5);
         }
     }
-    snakehead::print(tmp_2, snk_h_comp_12_57, p);
-            SNK_KEEP(p, tmp_2); SNK_DROP(p, tmp_2); SNK_CHECK_GC(12);
+    py::print(tmp_2, comp_10, p);  SNK_KEEP(p, tmp_2); SNK_DROP(p, tmp_2); SNK_CHECK_GC(12);
 }
 
 // L15: def enumerate_lens() -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> enumerate_lens()
+SNK_SMALL list<Int> enumerate_lens()
 {
-    SNK_DEF("enumerate_lens", 15, snakehead::list<snakehead::Int>);
+    SNK_DEF("enumerate_lens", 15, list<Int>);
 
-    return snakehead::list<snakehead::Int>{1, 2};
+    return list<Int>{1, 2};
 }
 
 // comprehension_enumerate.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::list<std::pair<snakehead::Int, snakehead::str>>) snk_h_comp_21_6,
-            (snakehead::shadow::ErasedWide) snk_held_10, (snakehead::str) snk_h_counted21_22_21_6);
+    SNK_ROOTS((list<std::pair<Int, str>>) comp, (py::shadow::ErasedWide) held, (str) counted21_22);
 
-    ::snk::comprehension_enumerate::f();  SNK_CHECK_GC(19);
-    ::snk::comprehension_enumerate::one = 1;
+    comprehension_enumerate::f();  SNK_CHECK_GC(19);
+    comprehension_enumerate::one = 1;
     // L21: print([one for one in enumerate("z")], one)
-    snakehead::list<std::pair<snakehead::Int, snakehead::str>> snk_h_comp_21_6;
-            SNK_KEEP(snk_h_comp_21_6);
-    std::int64_t snk_h_count21_22_21_6 = 0;
+    list<std::pair<Int, str>> comp;  SNK_KEEP(comp);
+    std::int64_t count21_22 = 0;
     {
-        auto&& snk_held_10 = snakehead::str("z").chars();  SNK_KEEP(snk_held_10); SNK_GC();
-        for (snakehead::str snk_h_counted21_22_21_6 : snk_held_10) {
-                    SNK_KEEP(snk_h_counted21_22_21_6); SNK_GC_POLL(21);
-            std::pair<snakehead::Int, snakehead::str> snk_h_v_one_21_6 =
-                    std::pair<snakehead::Int, snakehead::str>{snk_h_count21_22_21_6,
-                    snk_h_counted21_22_21_6};
-            snk_h_count21_22_21_6 += 1;
-            snk_h_comp_21_6.append(snk_h_v_one_21_6);
+        auto&& held = str("z").chars();  SNK_KEEP(held); SNK_GC();
+        for (str counted21_22 : held) {  SNK_KEEP(counted21_22); SNK_GC_POLL(21);
+            std::pair<Int, str> one = std::pair<Int, str>{count21_22, counted21_22};
+            count21_22 += 1;
+            comp.append(one);
         }
     }
-    snakehead::print(snk_h_comp_21_6, ::snk::comprehension_enumerate::one);
-            SNK_KEEP(snk_h_comp_21_6); SNK_DROP(snk_h_comp_21_6); SNK_CHECK_GC(21);
+    py::print(comp, comprehension_enumerate::one);
+            SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(21);
 }
 
 // The module's initialisation (comprehension_enumerate.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -360,13 +277,13 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::comprehension_enumerate::snk_h_init();  SNK_CHECK(19);
+    comprehension_enumerate::snk_h_init();  SNK_CHECK(19);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::comprehension_enumerate

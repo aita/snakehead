@@ -14,81 +14,77 @@ import snakehead;
 
 namespace snk::sequence_reflected_declined {
 
+using py::TypeError;
+
+constexpr const char* snk_file_ = "sequence_reflected_declined.py";
+
 // L5: def __radd__(self, other: str) -> str:
-snakehead::str M::snk_u_ZuZuradd_Zu(snakehead::str other)
+str M::snk_u_ZuZuradd_Zu(str other)
 {
-    SNK_DEF("__radd__", 5, snakehead::str);
-    SNK_ROOTS(this, other, (snakehead::str) snk_h_part_operand_0_7_12,
-            (snakehead::str) snk_h_part_operand_1_7_12);
+    SNK_DEF("__radd__", 5, str);
+    SNK_ROOTS(this, other, (str) part_operand_0, (str) part_operand_1);
 
     if (other == "s") {
-        snakehead::str snk_h_part_operand_0_7_12 =
-                snakehead::type_attr_name(snakehead::type_of(this));
-                SNK_KEEP(snk_h_part_operand_0_7_12); SNK_GC();
-        snakehead::str snk_h_part_operand_1_7_12 = "str";  SNK_KEEP(snk_h_part_operand_1_7_12);
+        str part_operand_0 = py::type_attr_name(py::type_of(this));
+                SNK_KEEP(part_operand_0); SNK_GC();
+        str part_operand_1 = "str";  SNK_KEEP(part_operand_1);
         // L7: return NotImplemented
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("can only concatenate str (not \"",
-                snk_h_part_operand_0_7_12, "\") to str"))), 7);
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("can only concatenate str (not \"", part_operand_0,
+                "\") to str"))), 7);
     }
     return other + "m";
 }
 
 // L19: def __radd__(self, other: list[int]) -> int:
-snakehead::Int Tail::snk_u_ZuZuradd_Zu(snakehead::list<snakehead::Int> other)
+Int Tail::snk_u_ZuZuradd_Zu(list<Int> other)
 {
-    SNK_DEF("__radd__", 19, snakehead::Int);
-    SNK_ROOTS(this, other, (snakehead::str) snk_h_part_operand_0_21_12,
-            (snakehead::str) snk_h_part_operand_1_21_12);
+    SNK_DEF("__radd__", 19, Int);
+    SNK_ROOTS(this, other, (str) part_operand_0, (str) part_operand_1);
 
-    if (snakehead::len(other) == 1) {
-        snakehead::str snk_h_part_operand_0_21_12 =
-                snakehead::type_attr_name(snakehead::type_of(this));
-                SNK_KEEP(snk_h_part_operand_0_21_12); SNK_GC();
-        snakehead::str snk_h_part_operand_1_21_12 = "list";  SNK_KEEP(snk_h_part_operand_1_21_12);
+    if (py::len(other) == 1) {
+        str part_operand_0 = py::type_attr_name(py::type_of(this));
+                SNK_KEEP(part_operand_0); SNK_GC();
+        str part_operand_1 = "list";  SNK_KEEP(part_operand_1);
         // L21: return NotImplemented
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("can only concatenate list (not \"",
-                snk_h_part_operand_0_21_12, "\") to list"))), 21);
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("can only concatenate list (not \"", part_operand_0,
+                "\") to list"))), 21);
     }
     return 5;
 }
 
 // L33: def __radd__(self, other: int) -> int:
-snakehead::Int Num::snk_u_ZuZuradd_Zu(snakehead::Int other)
+Int Num::snk_u_ZuZuradd_Zu(Int other)
 {
-    SNK_DEF("__radd__", 33, snakehead::Int);
-    SNK_ROOTS(this, other, (snakehead::str) snk_h_part_operand_0_35_12,
-            (snakehead::str) snk_h_part_operand_1_35_12);
+    SNK_DEF("__radd__", 33, Int);
+    SNK_ROOTS(this, other, (str) part_operand_0, (str) part_operand_1);
 
     if (other == 1) {
-        snakehead::str snk_h_part_operand_0_35_12 =
-                snakehead::type_attr_name(snakehead::type_of(this));
-                SNK_KEEP(snk_h_part_operand_0_35_12); SNK_GC();
-        snakehead::str snk_h_part_operand_1_35_12 = "int";  SNK_KEEP(snk_h_part_operand_1_35_12);
+        str part_operand_0 = py::type_attr_name(py::type_of(this));
+                SNK_KEEP(part_operand_0); SNK_GC();
+        str part_operand_1 = "int";  SNK_KEEP(part_operand_1);
         // L35: return NotImplemented
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("unsupported operand type(s) for +: '",
-                snk_h_part_operand_1_35_12, "' and '", snk_h_part_operand_0_35_12, "'"))), 35);
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("unsupported operand type(s) for +: '", part_operand_1,
+                "' and '", part_operand_0, "'"))), 35);
     }
     return 5;
 }
 
 // L38: def __rmul__(self, other: str) -> int:
-snakehead::Int Num::snk_u_ZuZurmul_Zu(snakehead::str other)
+Int Num::snk_u_ZuZurmul_Zu(str other)
 {
-    SNK_DEF("__rmul__", 38, snakehead::Int);
-    SNK_ROOTS(this, other, (snakehead::str) snk_h_part_operand_0_40_12);
+    SNK_DEF("__rmul__", 38, Int);  SNK_ROOTS(this, other, (str) part_operand_0);
 
     if (other == "x") {
-        snakehead::str snk_h_part_operand_0_40_12 =
-                snakehead::type_attr_name(snakehead::type_of(this));
-                SNK_KEEP(snk_h_part_operand_0_40_12); SNK_GC();
-        snakehead::str snk_h_part_operand_1_40_12 = "str";
+        str part_operand_0 = py::type_attr_name(py::type_of(this));
+                SNK_KEEP(part_operand_0); SNK_GC();
+        str part_operand_1 = "str";
         // L40: return NotImplemented
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("can't multiply sequence by non-int of type '",
-                snk_h_part_operand_0_40_12, "'"))), 40);
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("can't multiply sequence by non-int of type '", part_operand_0,
+                "'"))), 40);
     }
     return 6;
 }
@@ -97,70 +93,64 @@ snakehead::Int Num::snk_u_ZuZurmul_Zu(snakehead::str other)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<M>) m_obj, (snakehead::stack<M>) m_obj_1,
-            (snakehead::stack<Tail>) tail_obj, (snakehead::stack<Tail>) tail_obj_1,
-            (snakehead::stack<Num>) num_obj, (snakehead::stack<Num>) num_obj_1,
-            (snakehead::str) _radd_1, (snakehead::str) _radd_2, (snakehead::str) tmp_1,
-            (snakehead::Int) _radd_3, (snakehead::Int) _radd_4, (snakehead::str) tmp_2,
-            (snakehead::Int) _radd_5, (snakehead::str) tmp_3, (snakehead::Int) _rmul_1,
-            (snakehead::str) tmp_4);
+    SNK_ROOTS((py::stack<M>) m_obj, (py::stack<M>) m_obj_1, (py::stack<Tail>) tail_obj,
+            (py::stack<Tail>) tail_obj_1, (py::stack<Num>) num_obj, (py::stack<Num>) num_obj_1,
+            (str) _radd_1, (str) _radd_2, (str) tmp_1, (Int) _radd_3, (Int) _radd_4, (str) tmp_2,
+            (Int) _radd_5, (str) tmp_3, (Int) _rmul_1, (str) tmp_4);
 
-    snakehead::stack<M> m_obj;  SNK_KEEP(m_obj);
-    snakehead::stack<M> m_obj_1;  SNK_KEEP(m_obj_1);
-    snakehead::stack<Tail> tail_obj;  SNK_KEEP(tail_obj);
-    snakehead::stack<Tail> tail_obj_1;  SNK_KEEP(tail_obj_1);
-    snakehead::stack<Num> num_obj;  SNK_KEEP(num_obj);
-    snakehead::stack<Num> num_obj_1;  SNK_KEEP(num_obj_1);
+    py::stack<M> m_obj;  SNK_KEEP(m_obj);
+    py::stack<M> m_obj_1;  SNK_KEEP(m_obj_1);
+    py::stack<Tail> tail_obj;  SNK_KEEP(tail_obj);
+    py::stack<Tail> tail_obj_1;  SNK_KEEP(tail_obj_1);
+    py::stack<Num> num_obj;  SNK_KEEP(num_obj);
+    py::stack<Num> num_obj_1;  SNK_KEEP(num_obj_1);
 
     // L11: print("a" + M())
-    snakehead::str _radd_1 = m_obj.make()->snk_u_ZuZuradd_Zu("a");
-            SNK_KEEP(_radd_1); SNK_CHECK_GC(11);
-    snakehead::print(_radd_1);  SNK_KEEP(_radd_1); SNK_DROP(_radd_1); SNK_CHECK_GC(11);
+    str _radd_1 = m_obj.make()->snk_u_ZuZuradd_Zu("a");  SNK_KEEP(_radd_1); SNK_CHECK_GC(11);
+    py::print(_radd_1);  SNK_KEEP(_radd_1); SNK_DROP(_radd_1); SNK_CHECK_GC(11);
     SNK_TRY {
         // L13: print("s" + M())
-        snakehead::str _radd_2 = m_obj_1.make()->snk_u_ZuZuradd_Zu("s");
-                SNK_KEEP(_radd_2); SNK_CHECK_GC(13);
-        snakehead::print(_radd_2);  SNK_KEEP(_radd_2); SNK_DROP(_radd_2); SNK_CHECK_GC(13);
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        str _radd_2 = m_obj_1.make()->snk_u_ZuZuradd_Zu("s");  SNK_KEEP(_radd_2); SNK_CHECK_GC(13);
+        py::print(_radd_2);  SNK_KEEP(_radd_2); SNK_DROP(_radd_2); SNK_CHECK_GC(13);
+    } SNK_EXCEPT(TypeError, e) {
         // L15: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
     } SNK_END_TRY
 
     // L25: print([1, 2] + Tail())
-    snakehead::Int _radd_3 = tail_obj.make()->snk_u_ZuZuradd_Zu(
-            snakehead::list<snakehead::Int>{1, 2});  SNK_KEEP(_radd_3); SNK_CHECK_GC(25);
-    snakehead::print(_radd_3);  SNK_KEEP(_radd_3); SNK_CHECK_GC(25);
+    Int _radd_3 = tail_obj.make()->snk_u_ZuZuradd_Zu(list<Int>{1, 2});
+            SNK_KEEP(_radd_3); SNK_CHECK_GC(25);
+    py::print(_radd_3);  SNK_KEEP(_radd_3); SNK_CHECK_GC(25);
     SNK_TRY {
         // L27: print([1] + Tail())
-        snakehead::Int _radd_4 = tail_obj_1.make()->snk_u_ZuZuradd_Zu(
-                snakehead::list<snakehead::Int>{1});  SNK_KEEP(_radd_4); SNK_CHECK_GC(27);
-        snakehead::print(_radd_4);  SNK_KEEP(_radd_4); SNK_CHECK_GC(27);
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        Int _radd_4 = tail_obj_1.make()->snk_u_ZuZuradd_Zu(list<Int>{1});
+                SNK_KEEP(_radd_4); SNK_CHECK_GC(27);
+        py::print(_radd_4);  SNK_KEEP(_radd_4); SNK_CHECK_GC(27);
+    } SNK_EXCEPT(TypeError, e) {
         // L29: print(e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
-        snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(29);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
+        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(29);
     } SNK_END_TRY
 
     SNK_TRY {
         // L45: print(1 + Num())
-        snakehead::Int _radd_5 = num_obj.make()->snk_u_ZuZuradd_Zu(1);
-                SNK_KEEP(_radd_5); SNK_CHECK_GC(45);
-        snakehead::print(_radd_5);  SNK_KEEP(_radd_5); SNK_CHECK_GC(45);
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        Int _radd_5 = num_obj.make()->snk_u_ZuZuradd_Zu(1);  SNK_KEEP(_radd_5); SNK_CHECK_GC(45);
+        py::print(_radd_5);  SNK_KEEP(_radd_5); SNK_CHECK_GC(45);
+    } SNK_EXCEPT(TypeError, e) {
         // L47: print(e)
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(47);
-        snakehead::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(47);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(47);
+        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(47);
     } SNK_END_TRY
     SNK_TRY {
         // L49: print("x" * Num())
-        snakehead::Int _rmul_1 = num_obj_1.make()->snk_u_ZuZurmul_Zu("x");
+        Int _rmul_1 = num_obj_1.make()->snk_u_ZuZurmul_Zu("x");
                 SNK_KEEP(_rmul_1); SNK_CHECK_GC(49);
-        snakehead::print(_rmul_1);  SNK_KEEP(_rmul_1); SNK_CHECK_GC(49);
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        py::print(_rmul_1);  SNK_KEEP(_rmul_1); SNK_CHECK_GC(49);
+    } SNK_EXCEPT(TypeError, e) {
         // L51: print(e)
-        snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(51);
-        snakehead::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(51);
+        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(51);
+        py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(51);
     } SNK_END_TRY
 }
 
@@ -168,14 +158,14 @@ void snk_h_top()
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -184,30 +174,27 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::sequence_reflected_declined::snk_h_init();  SNK_CHECK(11);
+    sequence_reflected_declined::snk_h_init();  SNK_CHECK(11);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void M::trace_fields(snakehead::Tracer&) const {}
+void M::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType M::gc_type{sizeof(M), nullptr, nullptr, false, 0, &M::descriptor};
-const snakehead::Descriptor M::descriptor{"M", nullptr, &M::gc_type, "__main__",
-        snakehead::type_id("__main__", "M"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<M>};
+const py::GcType M::gc_type{sizeof(M), nullptr, nullptr, false, 0, &M::descriptor};
+const py::Descriptor M::descriptor{"M", nullptr, &M::gc_type, "__main__",
+        py::type_id("__main__", "M"), py::Kind::Class, 0, py::object_offset_of<M>};
 
-void Tail::trace_fields(snakehead::Tracer&) const {}
+void Tail::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Tail::gc_type{sizeof(Tail), nullptr, nullptr, false, 0, &Tail::descriptor};
-const snakehead::Descriptor Tail::descriptor{"Tail", nullptr, &Tail::gc_type, "__main__",
-        snakehead::type_id("__main__", "Tail"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Tail>};
+const py::GcType Tail::gc_type{sizeof(Tail), nullptr, nullptr, false, 0, &Tail::descriptor};
+const py::Descriptor Tail::descriptor{"Tail", nullptr, &Tail::gc_type, "__main__",
+        py::type_id("__main__", "Tail"), py::Kind::Class, 0, py::object_offset_of<Tail>};
 
-void Num::trace_fields(snakehead::Tracer&) const {}
+void Num::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Num::gc_type{sizeof(Num), nullptr, nullptr, false, 0, &Num::descriptor};
-const snakehead::Descriptor Num::descriptor{"Num", nullptr, &Num::gc_type, "__main__",
-        snakehead::type_id("__main__", "Num"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Num>};
+const py::GcType Num::gc_type{sizeof(Num), nullptr, nullptr, false, 0, &Num::descriptor};
+const py::Descriptor Num::descriptor{"Num", nullptr, &Num::gc_type, "__main__",
+        py::type_id("__main__", "Num"), py::Kind::Class, 0, py::object_offset_of<Num>};
 
 }  // namespace snk::sequence_reflected_declined

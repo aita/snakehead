@@ -4,4 +4,4 @@ imports
 def fma(x: float, y: float, z: float) -> float: may raise ValueError, OverflowError; noalloc
 def isnan(x: float) -> bool: noalloc
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 72403fd432cae7115de9c93feda12506
+cpp-interface a94d73653135a4931a636dedcbe0e9d3

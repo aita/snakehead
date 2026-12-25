@@ -12,64 +12,69 @@ export module sorting_inherited;
 
 import snakehead;
 
+namespace snk::sorting_inherited {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::sorting_inherited
+
 export namespace snk::sorting_inherited {
 
-inline constexpr const char* snk_file_ = "sorting_inherited.py";
-
 // L3: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L4: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L7: def __lt__(self, other: "Base") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(Base* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: class A(Base):
 struct A : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: class B(A):
 struct B : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
 
     // L16: def __init__(self, n: int, name: str) -> None:
-    SNK_SMALL void init_(snakehead::Int n, snakehead::str name);
+    SNK_SMALL void init_(Int n, str name);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L23: orted(xs)
 struct lambda_closure_0 {
     bool operator()(A* snk_h_left, A* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L23: in(xs).n
 struct lambda_closure_1 {
     bool operator()(A* snk_h_left, A* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L23: ax(A(1), A(5)).n
 struct lambda_closure_2 {
     bool operator()(A* snk_h_left, A* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L24: s.sort(reverse=True) print([x.n for x in xs]) print([x.name for x in sorted([B(2, "two"),
@@ -77,21 +82,21 @@ struct lambda_closure_2 {
 struct lambda_closure_3 {
     bool operator()(A* snk_h_left, A* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L26: orted([B(2, "two"), B(1, "one"), B(2, "again")])
 struct lambda_closure_4 {
     bool operator()(B* snk_h_left, B* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L28: orted(mixed)
 struct lambda_closure_5 {
     bool operator()(Base* snk_h_left, Base* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L21: def main() -> None:

@@ -17,13 +17,18 @@ export module nan_tuples_by_value;
 
 import snakehead;
 
-export namespace snk::nan_tuples_by_value {
+namespace snk::nan_tuples_by_value {
 
-inline constexpr const char* snk_file_ = "nan_tuples_by_value.py";
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::nan_tuples_by_value
+
+export namespace snk::nan_tuples_by_value {
 
 // L8: class Vec(NamedTuple):
 struct Vec {
-    static const snakehead::Descriptor descriptor;
+    static const py::Descriptor descriptor;
     double x;
     double y;
 
@@ -39,7 +44,7 @@ struct Vec {
     // (tuple order: the first field that differs decides)
     bool ge_(const Vec& snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 inline std::pair<double, double> as_tuple_(const Vec& o) { return {o.x, o.y}; }
 
@@ -48,37 +53,37 @@ SNK_SMALL double nan();
 
 // L20: lambda p:
 struct lambda_closure_0 {
-    std::pair<double, snakehead::Int> operator()(std::pair<double, snakehead::Int> p);
+    std::pair<double, Int> operator()(std::pair<double, Int> p);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L25: lambda p:
 struct lambda_closure_1 {
-    std::pair<snakehead::Int, double> operator()(std::pair<double, snakehead::Int> p);
+    std::pair<Int, double> operator()(std::pair<double, Int> p);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L25: lambda p:
 struct lambda_closure_2 {
-    std::pair<snakehead::Int, double> operator()(std::pair<double, snakehead::Int> p);
+    std::pair<Int, double> operator()(std::pair<double, Int> p);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L26: lambda p:
 struct lambda_closure_3 {
-    std::pair<double, snakehead::Int> operator()(std::pair<double, snakehead::Int> p);
+    std::pair<double, Int> operator()(std::pair<double, Int> p);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L26: lambda p:
 struct lambda_closure_4 {
-    std::pair<double, snakehead::Int> operator()(std::pair<double, snakehead::Int> p);
+    std::pair<double, Int> operator()(std::pair<double, Int> p);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L17: def main() -> None:

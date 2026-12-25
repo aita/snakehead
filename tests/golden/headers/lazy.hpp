@@ -15,17 +15,18 @@
 
 namespace snk::lazy {
 
-inline constexpr const char* snk_file_ = "lazy.py";
+namespace py = snakehead;
+using py::Int, py::list;
 
-inline snakehead::list<snakehead::Int> calls = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline list<Int> calls = list<Int>::of_object(nullptr);
 
 // L5: def made() -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> made();
+SNK_SMALL list<Int> made();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, calls);
+    py::trace(tracer, calls);
 }
 
 // lazy.py's top, which the initialisation runs.

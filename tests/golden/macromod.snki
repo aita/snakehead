@@ -3,4 +3,4 @@ module macromod (macromod.py)
 imports EDOM_
 def $init() -> None: may raise ValueError, RecursionError; noalloc
 def $start() -> None: may raise ValueError, RecursionError; noalloc
-cpp-interface 73a128cfb421e711def63a366dc9c275
+cpp-interface b4423013da0723c8e8af26df1abe462e

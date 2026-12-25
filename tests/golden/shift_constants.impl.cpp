@@ -21,21 +21,23 @@ import snakehead;
 
 namespace snk::shift_constants {
 
+constexpr const char* snk_file_ = "shift_constants.py";
+
 // L20: def hash32(x: int, n: int) -> int:
-SNK_SMALL snakehead::Int hash32(snakehead::Int x, snakehead::Int n)
+SNK_SMALL Int hash32(Int x, Int n)
 {
-    SNK_DEF_LEAF("hash32", 20, snakehead::Int);
+    SNK_DEF_LEAF("hash32", 20, Int);
 
     // L21: return (x << n) & ((1 << 32) - 1)
-    snakehead::Int lshift_masked_1{};
-    SNK_REQUIRE(snakehead::lshift_masked(x, n, std::int64_t{4294967295}, lshift_masked_1), 21);
+    Int lshift_masked_1{};
+    SNK_REQUIRE(py::lshift_masked(x, n, std::int64_t{4294967295}, lshift_masked_1), 21);
     return lshift_masked_1;
 }
 
 // L24: def masked(x: int) -> int:
-SNK_SMALL snakehead::Int masked(snakehead::Int x)
+SNK_SMALL Int masked(Int x)
 {
-    return snakehead::small(static_cast<std::int64_t>(x.low_bits() << 13 & 4611686018427387903ULL));
+    return py::small(static_cast<std::int64_t>(x.low_bits() << 13 & 4611686018427387903ULL));
 }
 
 // L28: def main() -> None:
@@ -43,23 +45,20 @@ void main()
 {
     SNK_DEF("main", 28, void);
 
-    snakehead::print(M, MASK32, HIGH, snakehead::int_constant<LOW>(), FLAGS);
-    snakehead::print(P, Q, 243, snakehead::int_constant<(-std::int64_t{9223372036854775807} - 1)>(),
-            -1, 1, 7);
-    snakehead::print(5 ^ -1, 5 ^ 3, 12 & 10, 12 | 3, -4, 0, -1,
-            snakehead::int_constant<std::int64_t{6917529027641081856}>());
-    snakehead::print(0, 0, snakehead::int_constant<(-std::int64_t{9223372036854775807} - 1)>(), -1);
+    py::print(M, MASK32, HIGH, py::int_constant<LOW>(), FLAGS);
+    py::print(P, Q, 243, py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(), -1, 1, 7);
+    py::print(5 ^ -1, 5 ^ 3, 12 & 10, 12 | 3, -4, 0, -1,
+            py::int_constant<std::int64_t{6917529027641081856}>());
+    py::print(0, 0, py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(), -1);
     // L33: print(hash32(0x12345678, 8), hash32(-1, 4), masked(-3), masked(1 << 50))
-    snakehead::Int hash32_1 = ::snk::shift_constants::hash32(305419896, 8);  SNK_CHECK(33);
-    snakehead::Int hash32_2 = ::snk::shift_constants::hash32(-1, 4);  SNK_CHECK(33);
-    snakehead::print(hash32_1, hash32_2, ::snk::shift_constants::masked(-3),
-            ::snk::shift_constants::masked(std::int64_t{1125899906842624}));  SNK_CHECK(33);
+    Int hash32_1 = shift_constants::hash32(305419896, 8);  SNK_CHECK(33);
+    Int hash32_2 = shift_constants::hash32(-1, 4);  SNK_CHECK(33);
+    py::print(hash32_1, hash32_2, shift_constants::masked(-3),
+            shift_constants::masked(std::int64_t{1125899906842624}));  SNK_CHECK(33);
     std::int64_t a = -1;
-    snakehead::print(snakehead::lshift64(a, 63), snakehead::lshift64(a * 2, 62),
-            snakehead::rshift64(a, 63));  SNK_CHECK(35);
+    py::print(py::lshift64(a, 63), py::lshift64(a * 2, 62), py::rshift64(a, 63));  SNK_CHECK(35);
     std::int64_t k = 0;
-    snakehead::print(snakehead::lshift64(k, 100), 5 & HIGH, std::int64_t{1374389534720} & HIGH);
-            SNK_CHECK(37);
+    py::print(py::lshift64(k, 100), 5 & HIGH, std::int64_t{1374389534720} & HIGH);  SNK_CHECK(37);
 }
 
 }  // namespace snk::shift_constants

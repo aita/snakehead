@@ -21,4 +21,4 @@ class C: heap
   def __init__(cache: int) -> None: noalloc; escapes cache
 def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate
-cpp-interface 612c736fa14e4163b110e933e3694d5d
+cpp-interface ec09a2b4aeb9209665063d919d51e8b7

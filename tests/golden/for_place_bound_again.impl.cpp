@@ -18,196 +18,173 @@ import snakehead;
 
 namespace snk::for_place_bound_again {
 
+using py::dict;
+
 // L6: def __init__(self, v: int) -> None:
-SNK_SMALL void Node::init_(snakehead::Int v)
+SNK_SMALL void Node::init_(Int v)
 {
-    this->v = snakehead::stored<snakehead::Int>(this, v);
+    this->v = py::stored<Int>(this, v);
 }
 
 // L11: def __init__(self, n: int) -> None:
-void World::init_(snakehead::Int n)
+void World::init_(Int n)
 {
     SNK_DEF("__init__", 11, void);
 
-    snakehead::list<Node*> snk_h_comp_12_22;
+    list<Node*> comp;
     // L12: [Node(i) for i in range(n)]
-    snakehead::Int snk_h_v_i_12_22_from_1 = snakehead::Int(0);
-    snakehead::Int snk_h_v_i_12_22_to_1 = n;
-    std::int64_t snk_h_v_i_12_22_a_1 = 0;
-    std::int64_t snk_h_v_i_12_22_b_1 = 0;
-    bool snk_h_v_i_12_22_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_i_12_22_from_1, snk_h_v_i_12_22_to_1, 1, snk_h_v_i_12_22_a_1,
-            snk_h_v_i_12_22_b_1, nullptr, &snk_h_v_i_12_22_cut_1);
-    if (snk_h_v_i_12_22_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_i_12_22_range_1 =
-                snakehead::RangeLoop<true>(snk_h_v_i_12_22_from_1, snk_h_v_i_12_22_to_1, 1);
-                SNK_GC_WITH(this, snk_h_comp_12_22, snk_h_v_i_12_22_range_1);
-        snakehead::Int snk_h_v_i_12_22_big_1;
-        for (; snk_h_v_i_12_22_range_1.next(snk_h_v_i_12_22_big_1); ) {
-                    SNK_GC_WITH(this, snk_h_comp_12_22, snk_h_v_i_12_22_range_1,
-                            snk_h_v_i_12_22_big_1);
-                    SNK_POLL(12);
-            snk_h_comp_12_22.append(snakehead::init(snakehead::make<Node>(),
-                    snk_h_v_i_12_22_big_1));
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    if (i_cut_1) {
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                SNK_GC_WITH(this, comp, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+                    SNK_GC_WITH(this, comp, i_range_1, i_big_1); SNK_POLL(12);
+            comp.append(py::init(py::make<Node>(), i_big_1));
         }
-                SNK_GC_WITH(this, snk_h_comp_12_22);
+                SNK_GC_WITH(this, comp);
     } else {
-        for (std::int64_t snk_h_v_i_12_22 = snk_h_v_i_12_22_a_1;
-                snk_h_v_i_12_22 < snk_h_v_i_12_22_b_1; ) {
-                    SNK_GC_WITH(this, snk_h_comp_12_22); SNK_POLL(12);
-            const std::int64_t snk_h_v_i_12_22_end_1 =
-                    snakehead::range_block_end(snk_h_v_i_12_22, snk_h_v_i_12_22_b_1, 1);
-            for (; snk_h_v_i_12_22 < snk_h_v_i_12_22_end_1; snk_h_v_i_12_22++) {
-                        SNK_GC_WITH(this, snk_h_comp_12_22);
-                snk_h_comp_12_22.append(snakehead::init(snakehead::make<Node>(), snk_h_v_i_12_22));
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(this, comp); SNK_POLL(12);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(this, comp);
+                comp.append(py::init(py::make<Node>(), i));
             }
         }
     }
-    events = snakehead::stored<snakehead::list<Node*>>(this, snk_h_comp_12_22);
+    this->events = py::stored<list<Node*>>(this, comp);
 }
 
 // L14: def run(self) -> int:
-snakehead::Int World::run()
+Int World::run()
 {
-    SNK_DEF("run", 14, snakehead::Int);
+    SNK_DEF("run", 14, Int);
 
-    snakehead::Int t = 0;
+    Int t = 0;
     {
-        auto snk_held_1 = events;
-        for (Node* e : snk_held_1) {  SNK_GC_WITH(this, t, snk_held_1, e); SNK_POLL(16);
-            events = snakehead::stored<snakehead::list<Node*>>(this,
-                    snakehead::list<Node*>{snakehead::init(snakehead::make<Node>(), e->v + 1)});
-            snakehead::list<snakehead::Int> pad = snakehead::list<snakehead::Int>{e->v} * 4;
-            t = snakehead::own::add<3>(t, e->v + snakehead::len(pad));
+        auto held = this->events;
+        for (Node* e : held) {  SNK_GC_WITH(this, t, held, e); SNK_POLL(16);
+            this->events = py::stored<list<Node*>>(this,
+                    list<Node*>{py::init(py::make<Node>(), e->v + 1)});
+            list<Int> pad = list<Int>{e->v} * 4;
+            t = py::own::add<3>(t, e->v + py::len(pad));
         }
     }
     return t;
 }
 
 // L22: def big(self) -> int:
-snakehead::Int World::big()
+Int World::big()
 {
-    SNK_DEF("big", 22, snakehead::Int);
+    SNK_DEF("big", 22, Int);
 
-    snakehead::Int t = 1;
-            SNK_ROOTS(this, t, (snakehead::shadow::ErasedWide) snk_held_2, (Node*) e);
+    Int t = 1;  SNK_ROOTS(this, t, (py::shadow::ErasedWide) held, (Node*) e);
     {
-        auto&& snk_held_2 = events;  SNK_KEEP(snk_held_2);
-        for (Node* e : snk_held_2) {  SNK_KEEP(e); SNK_GC_POLL(24);
-            events = snakehead::stored<snakehead::list<Node*>>(this, snakehead::list<Node*>());
-            snakehead::replace(t, snakehead::own::add<1>(t * 1000000000, e->v));  SNK_KEEP(t);
+        auto&& held = this->events;  SNK_KEEP(held);
+        for (Node* e : held) {  SNK_KEEP(e); SNK_GC_POLL(24);
+            this->events = py::stored<list<Node*>>(this, list<Node*>());
+            py::replace(t, py::own::add<1>(t * 1000000000, e->v));  SNK_KEEP(t);
         }
     }
     return t;
 }
 
 // L42: def local() -> int:
-snakehead::Int local()
+Int local()
 {
-    SNK_DEF("local", 42, snakehead::Int);
+    SNK_DEF("local", 42, Int);
 
-    snakehead::list<Node*> snk_h_comp_43_9;
-    for (std::int64_t snk_h_v_i_43_9 = 1; snk_h_v_i_43_9 < 9; ) {
-                SNK_GC_WITH(snk_h_comp_43_9); SNK_POLL(43);
-        const std::int64_t snk_h_v_i_43_9_end_1 = snakehead::range_block_end(snk_h_v_i_43_9, 9, 1);
-        for (; snk_h_v_i_43_9 < snk_h_v_i_43_9_end_1; snk_h_v_i_43_9++) {
-                    SNK_GC_WITH(snk_h_comp_43_9);
-            snk_h_comp_43_9.append(snakehead::init(snakehead::make<Node>(),
-                    snakehead::small(snk_h_v_i_43_9)));
+    list<Node*> comp;
+    for (std::int64_t i = 1; i < 9; ) {  SNK_GC_WITH(comp); SNK_POLL(43);
+        const std::int64_t i_end_1 = py::range_block_end(i, 9, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
+            comp.append(py::init(py::make<Node>(), py::small(i)));
         }
     }
-    snakehead::list<Node*> xs = snk_h_comp_43_9;
-    snakehead::Int t = 0;
+    list<Node*> xs = comp;
+    Int t = 0;
     {
-        auto snk_held_4 = xs;
-        for (Node* x : snk_held_4) {  SNK_GC_WITH(xs, t, snk_held_4, x); SNK_POLL(45);
-            xs = snakehead::list<Node*>{snakehead::init(snakehead::make<Node>(), 5)};
-            snakehead::replace(t, snakehead::own::add<1>(t * 1000, x->v));
+        auto held = xs;
+        for (Node* x : held) {  SNK_GC_WITH(xs, t, held, x); SNK_POLL(45);
+            xs = list<Node*>{py::init(py::make<Node>(), 5)};
+            py::replace(t, py::own::add<1>(t * 1000, x->v));
         }
     }
-    return t + snakehead::len(xs);
+    return t + py::len(xs);
 }
 
 // L51: def numbered() -> int:
-snakehead::Int numbered()
+Int numbered()
 {
-    SNK_DEF("numbered", 51, snakehead::Int);
+    SNK_DEF("numbered", 51, Int);
 
-    snakehead::list<Node*> snk_h_comp_52_9;
-    for (std::int64_t snk_h_v_i_52_9 = 1; snk_h_v_i_52_9 < 9; ) {
-                SNK_GC_WITH(snk_h_comp_52_9); SNK_POLL(52);
-        const std::int64_t snk_h_v_i_52_9_end_1 = snakehead::range_block_end(snk_h_v_i_52_9, 9, 1);
-        for (; snk_h_v_i_52_9 < snk_h_v_i_52_9_end_1; snk_h_v_i_52_9++) {
-                    SNK_GC_WITH(snk_h_comp_52_9);
-            snk_h_comp_52_9.append(snakehead::init(snakehead::make<Node>(),
-                    snakehead::small(snk_h_v_i_52_9)));
+    list<Node*> comp;
+    for (std::int64_t i_2 = 1; i_2 < 9; ) {  SNK_GC_WITH(comp); SNK_POLL(52);
+        const std::int64_t i_end_1 = py::range_block_end(i_2, 9, 1);
+        for (; i_2 < i_end_1; i_2++) {  SNK_GC_WITH(comp);
+            comp.append(py::init(py::make<Node>(), py::small(i_2)));
         }
     }
-    snakehead::list<Node*> xs = snk_h_comp_52_9;
-    snakehead::Int t = 0;
-    std::int64_t snk_h_count54_16 = 0;
+    list<Node*> xs = comp;
+    Int t = 0;
+    std::int64_t count54_16 = 0;
     {
-        auto snk_held_5 = xs;
-        for (Node* snk_h_counted54_16 : snk_held_5) {
-                    SNK_GC_WITH(xs, t, snk_held_5, snk_h_counted54_16); SNK_POLL(54);
-            auto snk_held_6 = std::pair<snakehead::Int, Node*>{snk_h_count54_16,
-                    snk_h_counted54_16};
-            auto& [i, x] = snk_held_6;
-            snk_h_count54_16 += 1;
-            xs = snakehead::list<Node*>{snakehead::init(snakehead::make<Node>(), 5)};
-            snakehead::replace(t, snakehead::own::add<3>(t * 1000,
-                    x->v * snakehead::small(i.value() + 1)));
+        auto held = xs;
+        for (Node* counted54_16 : held) {  SNK_GC_WITH(xs, t, held, counted54_16); SNK_POLL(54);
+            auto held_2 = std::pair<Int, Node*>{count54_16, counted54_16};
+            auto& [i, x] = held_2;
+            count54_16 += 1;
+            xs = list<Node*>{py::init(py::make<Node>(), 5)};
+            py::replace(t, py::own::add<3>(t * 1000, x->v * py::small(i.value() + 1)));
         }
     }
-    return t + snakehead::len(xs);
+    return t + py::len(xs);
 }
 
 // L60: def keys() -> str:
-snakehead::str keys()
+str keys()
 {
-    SNK_DEF("keys", 60, snakehead::str);
+    SNK_DEF("keys", 60, str);
 
     std::uint64_t t_room = 0;
-    snakehead::dict<snakehead::str, Node*> snk_h_comp_61_8;
-            SNK_ROOTS(snk_h_comp_61_8, (snakehead::dict<snakehead::str, Node*>) d,
-                    (snakehead::str) t, (snakehead::shadow::ErasedWide) snk_held_7,
-                    (snakehead::str) k);
-    for (std::int64_t snk_h_v_i_61_8 = 0; snk_h_v_i_61_8 < 8; ) {  SNK_GC_POLL(61);
-        const std::int64_t snk_h_v_i_61_8_end_1 = snakehead::range_block_end(snk_h_v_i_61_8, 8, 1);
-        for (; snk_h_v_i_61_8 < snk_h_v_i_61_8_end_1; snk_h_v_i_61_8++) {  SNK_GC();
-            snk_h_comp_61_8.set(snakehead::to_str(snakehead::Int(snk_h_v_i_61_8)),
-                    snakehead::init(snakehead::make<Node>(), snakehead::small(snk_h_v_i_61_8)));
+    dict<str, Node*> comp;
+            SNK_ROOTS(comp, (dict<str, Node*>) d, (str) t, (py::shadow::ErasedWide) held, (str) k);
+    for (std::int64_t i = 0; i < 8; ) {  SNK_GC_POLL(61);
+        const std::int64_t i_end_1 = py::range_block_end(i, 8, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            comp.set(py::to_str(Int(i)), py::init(py::make<Node>(), py::small(i)));
         }
     }
-    snakehead::dict<snakehead::str, Node*> d = snk_h_comp_61_8;
-            SNK_KEEP(d); SNK_DROP(snk_h_comp_61_8);
+    dict<str, Node*> d = comp;  SNK_KEEP(d); SNK_DROP(comp);
     t_room = 0;
-    snakehead::str t = "";  SNK_KEEP(t);
+    str t = "";  SNK_KEEP(t);
     {
-        auto&& snk_held_7 = d;  SNK_KEEP(snk_held_7);
-        for (snakehead::str k : snk_held_7) {  SNK_KEEP(k); SNK_GC_POLL(63);
-            d = snakehead::dict<snakehead::str, Node*>{
-                    {k + "a", snakehead::init(snakehead::make<Node>(), 1)}};  SNK_KEEP(d);
-            t = snakehead::own::append(t, t_room, k);  SNK_KEEP(t, k, t);
+        auto&& held = d;  SNK_KEEP(held);
+        for (str k : held) {  SNK_KEEP(k); SNK_GC_POLL(63);
+            d = dict<str, Node*>{{k + "a", py::init(py::make<Node>(), 1)}};  SNK_KEEP(d);
+            t = py::own::append(t, t_room, k);  SNK_KEEP(t, k, t);
         }
     }
             SNK_CHECK(63);
-    return snakehead::format(t, snakehead::len(d));
+    return py::format(t, py::len(d));
 }
 
 // L72: def of_module() -> int:
-snakehead::Int of_module()
+Int of_module()
 {
-    SNK_DEF("of_module", 72, snakehead::Int);
+    SNK_DEF("of_module", 72, Int);
 
-    snakehead::Int t = 0;
+    Int t = 0;
     {
-        auto snk_held_8 = ::snk::for_place_bound_again::shared;
-        for (Node* x : snk_held_8) {  SNK_GC_WITH(t, snk_held_8, x); SNK_POLL(75);
-            ::snk::for_place_bound_again::shared =
-                    snakehead::stored_global<snakehead::list<Node*>>(
-                    snakehead::list<Node*>{snakehead::init(snakehead::make<Node>(), 7)});
-            snakehead::replace(t, snakehead::own::add<1>(t * 1000, x->v));
+        auto held = for_place_bound_again::shared;
+        for (Node* x : held) {  SNK_GC_WITH(t, held, x); SNK_POLL(75);
+            for_place_bound_again::shared =
+                    py::stored_global<list<Node*>>(list<Node*>{py::init(py::make<Node>(), 7)});
+            py::replace(t, py::own::add<1>(t * 1000, x->v));
         }
     }
     return t;
@@ -217,44 +194,35 @@ snakehead::Int of_module()
 void main()
 {
     SNK_DEF("main", 81, void);
-    SNK_ROOTS((snakehead::stack<World>) world_obj, (snakehead::stack<World>) world_obj_1,
-            (snakehead::stack<Pile<snakehead::str>>) pile_obj, (World*) world_1,
-            (snakehead::Int) run_1, (World*) world_2,
-            (snakehead::list<snakehead::str>) snk_h_comp_83_15,
-            (snakehead::list<snakehead::str>) walk_1, (snakehead::Int) local_1,
-            (snakehead::Int) numbered_1, (snakehead::str) keys_1);
+    SNK_ROOTS((py::stack<World>) world_obj, (py::stack<World>) world_obj_1,
+            (py::stack<Pile<str>>) pile_obj, (World*) world_1, (Int) run_1, (World*) world_2,
+            (list<str>) comp, (list<str>) walk_1, (Int) local_1, (Int) numbered_1, (str) keys_1);
 
-    snakehead::stack<World> world_obj;  SNK_KEEP(world_obj);
-    snakehead::stack<World> world_obj_1;  SNK_KEEP(world_obj_1);
-    snakehead::stack<Pile<snakehead::str>> pile_obj;  SNK_KEEP(pile_obj);
+    py::stack<World> world_obj;  SNK_KEEP(world_obj);
+    py::stack<World> world_obj_1;  SNK_KEEP(world_obj_1);
+    py::stack<Pile<str>> pile_obj;  SNK_KEEP(pile_obj);
     // L82: print(World(3000).run(), World(8).big())
-    World* world_1 = snakehead::init_rooted(world_obj.make(), 3000);
-            SNK_KEEP(world_1); SNK_CHECK_GC(82);
-    snakehead::Int run_1 = world_1->run();  SNK_KEEP(run_1); SNK_DROP(world_1); SNK_CHECK(82);
-    World* world_2 = snakehead::init_rooted(world_obj_1.make(), 8);
-            SNK_KEEP(world_2); SNK_CHECK_GC(82);
-    snakehead::Int big_1 = world_2->big();  SNK_DROP(world_2); SNK_CHECK(82);
-    snakehead::print(run_1, big_1);  SNK_KEEP(run_1); SNK_CHECK_GC(82);
+    World* world_1 = py::init_rooted(world_obj.make(), 3000);  SNK_KEEP(world_1); SNK_CHECK_GC(82);
+    Int run_1 = world_1->run();  SNK_KEEP(run_1); SNK_DROP(world_1); SNK_CHECK(82);
+    World* world_2 = py::init_rooted(world_obj_1.make(), 8);  SNK_KEEP(world_2); SNK_CHECK_GC(82);
+    Int big_1 = world_2->big();  SNK_DROP(world_2); SNK_CHECK(82);
+    py::print(run_1, big_1);  SNK_KEEP(run_1); SNK_CHECK_GC(82);
     // L83: print(Pile([str(i) * 3 for i in range(9)]).walk())
-    snakehead::list<snakehead::str> snk_h_comp_83_15;  SNK_KEEP(snk_h_comp_83_15);
-    for (std::int64_t snk_h_v_i_83_15 = 0; snk_h_v_i_83_15 < 9; snk_h_v_i_83_15++) {  SNK_GC();
+    list<str> comp;  SNK_KEEP(comp);
+    for (std::int64_t i = 0; i < 9; i++) {  SNK_GC();
         // L83: [str(i) * 3 for i in range(9)]).walk())
-        snakehead::str value_1 = snakehead::to_str(snakehead::Int(snk_h_v_i_83_15)) * 3;
-                SNK_CHECK(83);
-        snk_h_comp_83_15.append(value_1);
+        str value_1 = py::to_str(Int(i)) * 3;  SNK_CHECK(83);
+        comp.append(value_1);
     }
-    snakehead::list<snakehead::str> walk_1 =
-            snakehead::init(pile_obj.make(), snk_h_comp_83_15)->walk();
-            SNK_KEEP(walk_1); SNK_DROP(snk_h_comp_83_15); SNK_CHECK_GC(83);
-    snakehead::print(walk_1);  SNK_KEEP(walk_1); SNK_DROP(walk_1); SNK_CHECK_GC(83);
+    list<str> walk_1 = py::init(pile_obj.make(), comp)->walk();
+            SNK_KEEP(walk_1); SNK_DROP(comp); SNK_CHECK_GC(83);
+    py::print(walk_1);  SNK_KEEP(walk_1); SNK_DROP(walk_1); SNK_CHECK_GC(83);
     // L84: print(local(), numbered(), keys(), of_module())
-    snakehead::Int local_1 = ::snk::for_place_bound_again::local();
-            SNK_KEEP(local_1); SNK_CHECK(84);
-    snakehead::Int numbered_1 = ::snk::for_place_bound_again::numbered();
-            SNK_KEEP(numbered_1); SNK_CHECK(84);
-    snakehead::str keys_1 = ::snk::for_place_bound_again::keys();  SNK_KEEP(keys_1); SNK_CHECK(84);
-    snakehead::Int of_module_1 = ::snk::for_place_bound_again::of_module();  SNK_CHECK(84);
-    snakehead::print(local_1, numbered_1, keys_1, of_module_1);
+    Int local_1 = for_place_bound_again::local();  SNK_KEEP(local_1); SNK_CHECK(84);
+    Int numbered_1 = for_place_bound_again::numbered();  SNK_KEEP(numbered_1); SNK_CHECK(84);
+    str keys_1 = for_place_bound_again::keys();  SNK_KEEP(keys_1); SNK_CHECK(84);
+    Int of_module_1 = for_place_bound_again::of_module();  SNK_CHECK(84);
+    py::print(local_1, numbered_1, keys_1, of_module_1);
             SNK_KEEP(keys_1, local_1, numbered_1); SNK_DROP(keys_1); SNK_CHECK_GC(84);
 }
 
@@ -263,41 +231,37 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    snakehead::list<Node*> snk_h_comp_69_9;
+    list<Node*> comp;
 
-    for (std::int64_t snk_h_v_i_69_9 = 1; snk_h_v_i_69_9 < 9; ) {
-                SNK_GC_WITH(snk_h_comp_69_9); SNK_POLL(69);
+    for (std::int64_t i = 1; i < 9; ) {  SNK_GC_WITH(comp); SNK_POLL(69);
 
-        const std::int64_t snk_h_v_i_69_9_end_1 = snakehead::range_block_end(snk_h_v_i_69_9, 9, 1);
-        for (; snk_h_v_i_69_9 < snk_h_v_i_69_9_end_1; snk_h_v_i_69_9++) {
-                    SNK_GC_WITH(snk_h_comp_69_9);
+        const std::int64_t i_end_1 = py::range_block_end(i, 9, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
 
-            snk_h_comp_69_9.append(snakehead::init(snakehead::make<Node>(),
-                    snakehead::small(snk_h_v_i_69_9)));
+            comp.append(py::init(py::make<Node>(), py::small(i)));
         }
     }
 
-    ::snk::for_place_bound_again::shared =
-            snakehead::stored_global<snakehead::list<Node*>>(snk_h_comp_69_9);
+    for_place_bound_again::shared = py::stored_global<list<Node*>>(comp);
 }
 
 // The module's initialisation (for_place_bound_again.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -306,22 +270,22 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::for_place_bound_again::snk_h_init();  SNK_CHECK(81);
-    ::snk::for_place_bound_again::main();  SNK_CHECK(88);
+    for_place_bound_again::snk_h_init();  SNK_CHECK(81);
+    for_place_bound_again::main();  SNK_CHECK(88);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Node::trace_fields(snakehead::Tracer& t) const
+void Node::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
 
-void World::trace_fields(snakehead::Tracer& t) const
+void World::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->events);
+    py::trace(t, this->events);
 }
 
 SNK_CLASS_TABLES(World, "World", "__main__");

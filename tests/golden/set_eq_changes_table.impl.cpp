@@ -15,15 +15,19 @@ import snakehead;
 
 namespace snk::set_eq_changes_table {
 
+using py::str;
+
+constexpr const char* snk_file_ = "set_eq_changes_table.py";
+
 // L4: def __init__(self, n: int, act: int) -> None:
-void K::init_(snakehead::Int n, snakehead::Int act)
+void K::init_(Int n, Int act)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
-    this->act = snakehead::stored<snakehead::Int>(this, act);
+    this->n = py::stored<Int>(this, n);
+    this->act = py::stored<Int>(this, act);
 }
 
 // L8: def __hash__(self) -> int:
-snakehead::Int K::hash_()
+Int K::hash_()
 {
     return 7;
 }
@@ -33,68 +37,57 @@ bool K::eq_(K* o)
 {
     SNK_DEF_RECURSIVE("__eq__", 11, bool);
 
-    snakehead::Unrooted unrooted_;
-    ::snk::set_eq_changes_table::LOG.append(n);  SNK_ROOTS(this, o);
-    if (act == 1) {
-        act = 0;
-        ::snk::set_eq_changes_table::S.clear();  SNK_GC();
-        ::snk::set_eq_changes_table::S.add(snakehead::init(snakehead::make<K>(), 9, 0));
-                SNK_CHECK_GC(18);
+    py::Unrooted unrooted_;
+    set_eq_changes_table::LOG.append(this->n);  SNK_ROOTS(this, o);
+    if (this->act == 1) {
+        this->act = 0;
+        set_eq_changes_table::S.clear();  SNK_GC();
+        set_eq_changes_table::S.add(py::init(py::make<K>(), 9, 0));  SNK_CHECK_GC(18);
         return true;
     }
-    if (act == 2) {
-        act = 0;
-        ::snk::set_eq_changes_table::S.discard(this);  SNK_CHECK_GC(22);
-        ::snk::set_eq_changes_table::S.add(snakehead::init(snakehead::make<K>(), 8, 0));
-                SNK_CHECK_GC(23);
+    if (this->act == 2) {
+        this->act = 0;
+        set_eq_changes_table::S.discard(this);  SNK_CHECK_GC(22);
+        set_eq_changes_table::S.add(py::init(py::make<K>(), 8, 0));  SNK_CHECK_GC(23);
         return true;
     }
-    return n == o->n;
+    return this->n == o->n;
 }
 
 // L32: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 32, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) wanted,
-            (snakehead::str) r);
+    SNK_DEF("main", 32, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (Int) wanted, (str) r);
 
     for (std::int64_t act = 0; act < 3; ) {  SNK_GC_POLL(33);
-        const std::int64_t act_end_1 = snakehead::range_block_end(act, 3, 1);
+        const std::int64_t act_end_1 = py::range_block_end(act, 3, 1);
         for (; act < act_end_1; act++) {  SNK_GC();
             {
-                auto&& snk_held_1 = snakehead::list<snakehead::Int>{9, 8, 1, 5};
-                        SNK_KEEP(snk_held_1);
-                for (snakehead::Int wanted : snk_held_1) {  SNK_KEEP(wanted); SNK_GC_POLL(34);
+                auto&& held = list<Int>{9, 8, 1, 5};  SNK_KEEP(held);
+                for (Int wanted : held) {  SNK_KEEP(wanted); SNK_GC_POLL(34);
                     for (std::int64_t how = 0; how < 3; ) {  SNK_GC_POLL(35);
-                        const std::int64_t how_end_1 = snakehead::range_block_end(how, 3, 1);
+                        const std::int64_t how_end_1 = py::range_block_end(how, 3, 1);
                         for (; how < how_end_1; how++) {  SNK_GC();
-                            ::snk::set_eq_changes_table::S.clear();
-                            ::snk::set_eq_changes_table::S.add(
-                                    snakehead::init(snakehead::make<K>(), 1,
-                                    snakehead::small(act)));  SNK_CHECK(37);
-                            ::snk::set_eq_changes_table::LOG.clear();
-                            snakehead::str r = "-";  SNK_KEEP(r);
+                            set_eq_changes_table::S.clear();
+                            set_eq_changes_table::S.add(py::init(py::make<K>(), 1, py::small(act)));
+                                    SNK_CHECK(37);
+                            set_eq_changes_table::LOG.clear();
+                            str r = "-";  SNK_KEEP(r);
                             if (how == 0) {
                                 // L41: r = str(K(wanted, 0) in S)
-                                bool tmp_1 = ::snk::set_eq_changes_table::S.contains(
-                                        snakehead::init(snakehead::make<K>(), wanted, 0));
-                                        SNK_CHECK(41);
-                                r = snakehead::to_str(tmp_1);  SNK_KEEP(r);
+                                bool tmp_1 = set_eq_changes_table::S.contains(
+                                        py::init(py::make<K>(), wanted, 0));  SNK_CHECK(41);
+                                r = py::to_str(tmp_1);  SNK_KEEP(r);
                             } else if (how == 1) {
-                                ::snk::set_eq_changes_table::S.add(
-                                        snakehead::init(snakehead::make<K>(), wanted, 0));
+                                set_eq_changes_table::S.add(py::init(py::make<K>(), wanted, 0));
                                         SNK_CHECK(43);
                             } else {
-                                ::snk::set_eq_changes_table::S.discard(
-                                        snakehead::init(snakehead::make<K>(), wanted, 0));
+                                set_eq_changes_table::S.discard(py::init(py::make<K>(), wanted, 0));
                                         SNK_CHECK(45);
                             }
                             // L46: print(act, wanted, how, r, len(S), LOG)
-                            snakehead::Int tmp_2 = snakehead::len(::snk::set_eq_changes_table::S);
-                                    SNK_CHECK(46);
-                            snakehead::print(act, wanted, how, r, tmp_2,
-                                    ::snk::set_eq_changes_table::LOG);
+                            Int tmp_2 = py::len(set_eq_changes_table::S);  SNK_CHECK(46);
+                            py::print(act, wanted, how, r, tmp_2, set_eq_changes_table::LOG);
                                     SNK_KEEP(r, wanted); SNK_DROP(r); SNK_CHECK(46);
                         }
                     }
@@ -109,32 +102,29 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::set_eq_changes_table::S =
-            snakehead::stored_global<snakehead::set<K*>>(snakehead::set<K*>());  SNK_GC();
-    ::snk::set_eq_changes_table::LOG =
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>());  SNK_GC();
+    set_eq_changes_table::S = py::stored_global<set<K*>>(set<K*>());  SNK_GC();
+    set_eq_changes_table::LOG = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
 
-    ::snk::set_eq_changes_table::main();  SNK_CHECK(49);
+    set_eq_changes_table::main();  SNK_CHECK(49);
 }
 
 // The module's initialisation (set_eq_changes_table.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -143,15 +133,15 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::set_eq_changes_table::snk_h_init();  SNK_CHECK(28);
+    set_eq_changes_table::snk_h_init();  SNK_CHECK(28);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void K::trace_fields(snakehead::Tracer& t) const
+void K::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->act);
+    py::trace(t, this->n);
+    py::trace(t, this->act);
 }
 
 SNK_CLASS_TABLES(K, "K", "__main__");

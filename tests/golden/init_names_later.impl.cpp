@@ -18,40 +18,41 @@ import snakehead;
 
 namespace snk::init_names_later {
 
+constexpr const char* snk_file_ = "init_names_later.py";
+
 // L16: def __init__(self) -> None:
 SNK_SMALL void Shelf::init_()
 {
     SNK_DEF("__init__", 16, void);  SNK_ROOTS(this, (Bag*) bag_1);
 
     // L17: self.bag = Bag(2)
-    Bag* bag_1 = snakehead::init_rooted(snakehead::make<Bag>(), 2, 10);
-            SNK_KEEP(bag_1); SNK_CHECK_GC(17);
-    bag = bag_1;
-    count = 0;
+    Bag* bag_1 = py::init_rooted(py::make<Bag>(), 2, 10);  SNK_KEEP(bag_1); SNK_CHECK_GC(17);
+    this->bag = bag_1;
+    this->count = 0;
 }
 
 // L27: def __init__(self, name: str) -> None:
-SNK_SMALL void Tag::init_(snakehead::str name)
+SNK_SMALL void Tag::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
 }
 
-numbers::numbers(snakehead::Int n, snakehead::Int step) : n(n), step(step) {}
+numbers::numbers(Int n, Int step) : n(n), step(step) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool numbers::snk_h_step(snakehead::Int& out)
+bool numbers::snk_h_step(Int& out)
 {
     SNK_PART_OF("numbers", 21);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        i_from_1 = snakehead::Int(0);
+        i_from_1 = Int(0);
         i_to_1 = n;
-        i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
+        i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
         for (; i_range_1.next(i); ) {  SNK_GC(); SNK_LEAVE_POLL();
             // L23: yield i * step
             out = i * step;  SNK_KEEP(out);
@@ -66,46 +67,45 @@ bool numbers::snk_h_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool numbers::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool numbers::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool numbers::next(snakehead::Int& out)
+bool numbers::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 // L7: def __init__(self, n: int, step: int = 10) -> None:
-void Bag::init_(snakehead::Int n, snakehead::Int step)
+void Bag::init_(Int n, Int step)
 {
     SNK_DEF("__init__", 7, void);
 
-    items = snakehead::stored<snakehead::Iterator<snakehead::Int>*>(this,
-            snakehead::make<::snk::init_names_later::numbers>(n, step));
-    tag = snakehead::init(snakehead::make<Tag>(), "bag");
+    this->items = py::stored<Iterator<Int>*>(this, py::make<init_names_later::numbers>(n, step));
+    this->tag = py::init(py::make<Tag>(), "bag");
 }
 
 // L11: def take(self) -> int:
-snakehead::Int Bag::take()
+Int Bag::take()
 {
-    SNK_DEF("take", 11, snakehead::Int);  SNK_ROOTS(this, (snakehead::Int) tmp_1);
+    SNK_DEF("take", 11, Int);  SNK_ROOTS(this, (Int) tmp_1);
 
     // L12: return next(self.items)
-    snakehead::Int tmp_1 = snakehead::next_or_stop(items);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
+    Int tmp_1 = py::next_or_stop(this->items);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
     return tmp_1;
 }
 
@@ -113,61 +113,60 @@ snakehead::Int Bag::take()
 void main()
 {
     SNK_DEF("main", 31, void);
-    SNK_ROOTS((snakehead::stack<Shelf>) shelf_obj, (Bag*) b, (snakehead::Int) take_1, (Bag*) c,
-            (snakehead::Int) take_3, (Shelf*) s);
+    SNK_ROOTS((py::stack<Shelf>) shelf_obj, (Bag*) b, (Int) take_1, (Bag*) c, (Int) take_3,
+            (Shelf*) s);
 
-    snakehead::stack<Shelf> shelf_obj;  SNK_KEEP(shelf_obj);
-    Bag* b = snakehead::init_rooted(snakehead::make<Bag>(), 3, 10);  SNK_KEEP(b); SNK_CHECK_GC(32);
+    py::stack<Shelf> shelf_obj;  SNK_KEEP(shelf_obj);
+    Bag* b = py::init_rooted(py::make<Bag>(), 3, 10);  SNK_KEEP(b); SNK_CHECK_GC(32);
     // L33: print(b.take(), b.take(), b.tag.name)
-    snakehead::Int take_1 = b->take();  SNK_KEEP(take_1); SNK_CHECK(33);
-    snakehead::Int take_2 = b->take();  SNK_CHECK(33);
-    snakehead::print(take_1, take_2, b->tag->name);
-            SNK_KEEP(take_1); SNK_DROP(b); SNK_CHECK_GC(33);
-    Bag* c = snakehead::init_rooted(snakehead::make<Bag>(), 2, 7);  SNK_KEEP(c); SNK_CHECK_GC(34);
+    Int take_1 = b->take();  SNK_KEEP(take_1); SNK_CHECK(33);
+    Int take_2 = b->take();  SNK_CHECK(33);
+    py::print(take_1, take_2, b->tag->name);  SNK_KEEP(take_1); SNK_DROP(b); SNK_CHECK_GC(33);
+    Bag* c = py::init_rooted(py::make<Bag>(), 2, 7);  SNK_KEEP(c); SNK_CHECK_GC(34);
     // L35: print(c.take(), c.take())
-    snakehead::Int take_3 = c->take();  SNK_KEEP(take_3); SNK_CHECK(35);
-    snakehead::Int take_4 = c->take();  SNK_DROP(c); SNK_CHECK(35);
-    snakehead::print(take_3, take_4);  SNK_KEEP(take_3); SNK_CHECK_GC(35);
-    Shelf* s = snakehead::init_rooted(shelf_obj.make());  SNK_KEEP(s); SNK_CHECK_GC(36);
+    Int take_3 = c->take();  SNK_KEEP(take_3); SNK_CHECK(35);
+    Int take_4 = c->take();  SNK_DROP(c); SNK_CHECK(35);
+    py::print(take_3, take_4);  SNK_KEEP(take_3); SNK_CHECK_GC(35);
+    Shelf* s = py::init_rooted(shelf_obj.make());  SNK_KEEP(s); SNK_CHECK_GC(36);
     // L37: print(s.bag.take(), s.count)
-    snakehead::Int take_5 = s->bag->take();  SNK_CHECK(37);
-    snakehead::print(take_5, s->count);  SNK_DROP(s); SNK_CHECK_GC(37);
+    Int take_5 = s->bag->take();  SNK_CHECK(37);
+    py::print(take_5, s->count);  SNK_DROP(s); SNK_CHECK_GC(37);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Bag::trace_fields(snakehead::Tracer& t) const
+void Bag::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->items);
-    snakehead::trace(t, this->tag);
+    py::trace(t, this->items);
+    py::trace(t, this->tag);
 }
 
 SNK_CLASS_TABLES(Bag, "Bag", "__main__");
 
-void Shelf::trace_fields(snakehead::Tracer& t) const
+void Shelf::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->bag);
-    snakehead::trace(t, this->count);
+    py::trace(t, this->bag);
+    py::trace(t, this->count);
 }
 
 SNK_CLASS_TABLES(Shelf, "Shelf", "__main__");
 
-void Tag::trace_fields(snakehead::Tracer& t) const
+void Tag::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Tag, "Tag", "__main__");
 
-void numbers::trace_fields(snakehead::Tracer& t) const
+void numbers::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->step);
-    snakehead::trace(t, this->i);
-    snakehead::trace(t, this->i_from_1);
-    snakehead::trace(t, this->i_to_1);
-    snakehead::trace(t, this->i_range_1);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->n);
+    py::trace(t, this->step);
+    py::trace(t, this->i);
+    py::trace(t, this->i_from_1);
+    py::trace(t, this->i_to_1);
+    py::trace(t, this->i_range_1);
 }
 
 SNK_GENERATOR_TABLES(numbers, "numbers");

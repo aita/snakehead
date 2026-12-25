@@ -16,82 +16,75 @@ import snakehead;
 
 namespace snk::number_text_space {
 
+using py::Int, py::ValueError, py::list;
+
+constexpr const char* snk_file_ = "number_text_space.py";
+
 // L3: def f(s: str) -> None:
-void f(snakehead::str s)
+void f(str s)
 {
     SNK_DEF("f", 3, void);
 
     std::uint64_t r_room = 0;
     r_room = 0;
-    snakehead::str r = "";
-            SNK_ROOTS(s, r, (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) ch,
-                    (snakehead::Int) tmp_1, (snakehead::Int) tmp_2, (snakehead::str) value_1,
-                    (snakehead::Int) tmp_3, (snakehead::str) value_2);
+    str r = "";
+            SNK_ROOTS(s, r, (py::shadow::ErasedWide) held, (str) ch, (Int) tmp_1, (Int) tmp_2,
+                    (str) value_1, (Int) tmp_3, (str) value_2);
     {
-        auto&& snk_held_1 = s.chars();  SNK_KEEP(snk_held_1); SNK_GC();
-        for (snakehead::str ch : snk_held_1) {  SNK_KEEP(ch); SNK_GC_POLL(5);
+        auto&& held = s.chars();  SNK_KEEP(held); SNK_GC();
+        for (str ch : held) {  SNK_KEEP(ch); SNK_GC_POLL(5);
             // L6: r += str(ord(ch)) + " "
-            snakehead::Int tmp_1 = snakehead::ord(ch);  SNK_KEEP(tmp_1); SNK_CHECK(6);
-            r = snakehead::own::append(r, r_room, snakehead::to_str(tmp_1), " ");
-                    SNK_KEEP(r, r, tmp_1);
+            Int tmp_1 = py::ord(ch);  SNK_KEEP(tmp_1); SNK_CHECK(6);
+            r = py::own::append(r, r_room, py::to_str(tmp_1), " ");  SNK_KEEP(r, r, tmp_1);
         }
     }
     SNK_TRY {
         // L8: r += f"int {int(s)} "
-        snakehead::Int tmp_2 = snakehead::parse_int(s);  SNK_KEEP(tmp_2, s); SNK_CHECK_GC(8);
-        snakehead::str value_1 = snakehead::format("int ", tmp_2, " ");
-                SNK_KEEP(value_1, tmp_2); SNK_CHECK_GC(8);
-        r = snakehead::own::append(r, r_room, value_1);
+        Int tmp_2 = py::parse_int(s);  SNK_KEEP(tmp_2, s); SNK_CHECK_GC(8);
+        str value_1 = py::format("int ", tmp_2, " ");  SNK_KEEP(value_1, tmp_2); SNK_CHECK_GC(8);
+        r = py::own::append(r, r_room, value_1);
                 SNK_KEEP(r, r, value_1); SNK_DROP(value_1); SNK_GC();
-    } SNK_EXCEPT(snakehead::ValueError) {
-        r = snakehead::own::append(r, r_room, "int - ");  SNK_KEEP(r, r); SNK_GC();
-    } SNK_END_GUARD  snakehead::expect_none_left(); SNK_GC();
+    } SNK_EXCEPT(ValueError) {
+        r = py::own::append(r, r_room, "int - ");  SNK_KEEP(r, r); SNK_GC();
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     SNK_TRY {
         // L12: r += f"int8 {int(s, 8)} "
-        snakehead::Int tmp_3 = snakehead::parse_int_base(s, 8);
-                SNK_KEEP(tmp_3, s); SNK_CHECK_GC(12);
-        snakehead::str value_2 = snakehead::format("int8 ", tmp_3, " ");
-                SNK_KEEP(value_2, tmp_3); SNK_CHECK_GC(12);
-        r = snakehead::own::append(r, r_room, value_2);
+        Int tmp_3 = py::parse_int_base(s, 8);  SNK_KEEP(tmp_3, s); SNK_CHECK_GC(12);
+        str value_2 = py::format("int8 ", tmp_3, " ");  SNK_KEEP(value_2, tmp_3); SNK_CHECK_GC(12);
+        r = py::own::append(r, r_room, value_2);
                 SNK_KEEP(r, r, value_2); SNK_DROP(value_2); SNK_GC();
-    } SNK_EXCEPT(snakehead::ValueError) {
-        r = snakehead::own::append(r, r_room, "int8 - ");  SNK_KEEP(r, r); SNK_GC();
-    } SNK_END_GUARD  snakehead::expect_none_left(); SNK_GC();
+    } SNK_EXCEPT(ValueError) {
+        r = py::own::append(r, r_room, "int8 - ");  SNK_KEEP(r, r); SNK_GC();
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     SNK_TRY {
         // L16: r += f"float {float(s)} "
-        double tmp_4 = snakehead::parse_float(s);  SNK_KEEP(s); SNK_CHECK_GC(16);
-        r = snakehead::own::append(r, r_room, snakehead::format("float ", tmp_4, " "));
-                SNK_KEEP(r, r); SNK_GC();
-    } SNK_EXCEPT(snakehead::ValueError) {
-        r = snakehead::own::append(r, r_room, "float - ");  SNK_KEEP(r, r); SNK_GC();
-    } SNK_END_GUARD  snakehead::expect_none_left(); SNK_GC();
-    snakehead::print(snakehead::own::share(r, r_room));  SNK_DROP(r); SNK_CHECK_GC(19);
+        double tmp_4 = py::parse_float(s);  SNK_KEEP(s); SNK_CHECK_GC(16);
+        r = py::own::append(r, r_room, py::format("float ", tmp_4, " "));  SNK_KEEP(r, r); SNK_GC();
+    } SNK_EXCEPT(ValueError) {
+        r = py::own::append(r, r_room, "float - ");  SNK_KEEP(r, r); SNK_GC();
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
+    py::print(py::own::share(r, r_room));  SNK_DROP(r); SNK_CHECK_GC(19);
 }
 
 // L22: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 22, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_2, (snakehead::str) c);
+    SNK_DEF("main", 22, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (str) c);
 
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::str>{"\034", "\035", "\036", "\037", "",
-                " ", " ", "　", " ", "\t", "\013", "\014",
-                snakehead::str(std::string_view("\000", 1)), "\177", "​"};
-                SNK_KEEP(snk_held_2); SNK_GC();
-        for (snakehead::str c : snk_held_2) {  SNK_KEEP(c); SNK_GC_POLL(23);
-            ::snk::number_text_space::f(c + "12");  SNK_CHECK(24);
-            ::snk::number_text_space::f("12" + c);  SNK_CHECK(25);
-            ::snk::number_text_space::f(snakehead::format(" ", c, "12"));
-                    SNK_KEEP(c); SNK_CHECK(26);
-            ::snk::number_text_space::f(snakehead::format(c, " 12"));  SNK_KEEP(c); SNK_CHECK(27);
-            ::snk::number_text_space::f(snakehead::format("12", c, " "));
-                    SNK_KEEP(c); SNK_CHECK(28);
-            ::snk::number_text_space::f(c + "٣");  SNK_CHECK(29);
-            ::snk::number_text_space::f(snakehead::format("+", c, "3"));
-                    SNK_KEEP(c); SNK_CHECK(30);
-            ::snk::number_text_space::f("٣" + c);  SNK_CHECK(31);
-            ::snk::number_text_space::f(c);  SNK_CHECK(32);
+        auto&& held = list<str>{"\034", "\035", "\036", "\037", "", " ", " ", "　", " ", "\t",
+                "\013", "\014", str(std::string_view("\000", 1)), "\177", "​"};
+                SNK_KEEP(held); SNK_GC();
+        for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(23);
+            number_text_space::f(c + "12");  SNK_CHECK(24);
+            number_text_space::f("12" + c);  SNK_CHECK(25);
+            number_text_space::f(py::format(" ", c, "12"));  SNK_KEEP(c); SNK_CHECK(26);
+            number_text_space::f(py::format(c, " 12"));  SNK_KEEP(c); SNK_CHECK(27);
+            number_text_space::f(py::format("12", c, " "));  SNK_KEEP(c); SNK_CHECK(28);
+            number_text_space::f(c + "٣");  SNK_CHECK(29);
+            number_text_space::f(py::format("+", c, "3"));  SNK_KEEP(c); SNK_CHECK(30);
+            number_text_space::f("٣" + c);  SNK_CHECK(31);
+            number_text_space::f(c);  SNK_CHECK(32);
         }
     }
 }
@@ -101,21 +94,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::number_text_space::main();  SNK_CHECK_GC(35);
+    number_text_space::main();  SNK_CHECK_GC(35);
 }
 
 // The module's initialisation (number_text_space.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -124,7 +117,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::number_text_space::snk_h_init();  SNK_CHECK(35);
+    number_text_space::snk_h_init();  SNK_CHECK(35);
 }
 
 }  // namespace snk::number_text_space

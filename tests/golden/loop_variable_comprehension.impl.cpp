@@ -17,8 +17,12 @@ import snakehead;
 
 namespace snk::loop_variable_comprehension {
 
+using py::list;
+
+constexpr const char* snk_file_ = "loop_variable_comprehension.py";
+
 // L5: def __str__(self) -> str:
-SNK_SMALL snakehead::str C::str_()
+SNK_SMALL str C::str_()
 {
     return "c";
 }
@@ -27,80 +31,68 @@ SNK_SMALL snakehead::str C::str_()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (C*) c_item_1, (C*) snk_h_print_arg0_10_4,
-            (snakehead::str) snk_h_print_arg1_10_4,
-            (snakehead::list<snakehead::str>) snk_h_comp_10_21,
-            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) j_item_1,
-            (snakehead::list<snakehead::Int>) snk_h_comp_13_14,
-            (snakehead::Int) snk_h_sum_of_comp_13_48);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (C*) c_item_1, (C*) print_arg0, (str) print_arg1,
+            (list<str>) comp, (py::shadow::ErasedWide) held_2, (Int) j_item_1, (list<Int>) comp_2,
+            (Int) sum_of_comp);
 
     {
-        auto&& snk_held_1 = snakehead::list<C*>{snakehead::make<C>(), snakehead::make<C>()};
-                SNK_KEEP(snk_held_1);
+        auto&& held = list<C*>{py::make<C>(), py::make<C>()};  SNK_KEEP(held);
 
-        for (C* c_item_1 : snk_held_1) {  SNK_KEEP(c_item_1); SNK_GC();
-            ::snk::loop_variable_comprehension::c = c_item_1;  SNK_POLL(9);
+        for (C* c_item_1 : held) {  SNK_KEEP(c_item_1); SNK_GC();
+            loop_variable_comprehension::c = c_item_1;  SNK_POLL(9);
 
 
-            ::snk::loop_variable_comprehension::snk_h_set_c = true;
+            loop_variable_comprehension::snk_h_set_c = true;
             // L10: print(c, str(c), [str(c) for _ in range(2)])
             // L10: print(c, str(c), [str(c) for _ in range(2)])
-            C* c_1 = ::snk::loop_variable_comprehension::c;
-            C* snk_h_print_arg0_10_4 = c_1;  SNK_KEEP(snk_h_print_arg0_10_4);
+            C* c_1 = loop_variable_comprehension::c;
+            C* print_arg0 = c_1;  SNK_KEEP(print_arg0);
             // L10: print(c, str(c), [str(c) for _ in range(2)])
-            C* c_2 = ::snk::loop_variable_comprehension::c;
-            snakehead::str snk_h_print_arg1_10_4 = c_2->str_();  SNK_KEEP(snk_h_print_arg1_10_4);
+            C* c_2 = loop_variable_comprehension::c;
+            str print_arg1 = c_2->str_();  SNK_KEEP(print_arg1);
             // L10: print(c, str(c), [str(c) for _ in range(2)])
-            snakehead::list<snakehead::str> snk_h_comp_10_21;  SNK_KEEP(snk_h_comp_10_21);
-            for (std::int64_t snk_h_v_ZuZu10_21 = 0; snk_h_v_ZuZu10_21 < 2; ) {  SNK_GC_POLL(10);
-                const std::int64_t snk_h_v_ZuZu10_21_end_1 =
-                        snakehead::range_block_end(snk_h_v_ZuZu10_21, 2, 1);
-                for (; snk_h_v_ZuZu10_21 < snk_h_v_ZuZu10_21_end_1; snk_h_v_ZuZu10_21++) {
-                            SNK_GC();
+            list<str> comp;  SNK_KEEP(comp);
+            for (std::int64_t ZuZu10_21 = 0; ZuZu10_21 < 2; ) {  SNK_GC_POLL(10);
+                const std::int64_t ZuZu10_21_end_1 = py::range_block_end(ZuZu10_21, 2, 1);
+                for (; ZuZu10_21 < ZuZu10_21_end_1; ZuZu10_21++) {  SNK_GC();
                     // L10: [str(c) for _ in range(2)])
-                    C* c_3 = ::snk::loop_variable_comprehension::c;
-                    snk_h_comp_10_21.append(c_3->str_());
+                    C* c_3 = loop_variable_comprehension::c;
+                    comp.append(c_3->str_());
                 }
             }
-            snakehead::list<snakehead::str> snk_h_print_arg2_10_4 = snk_h_comp_10_21;
-                    SNK_DROP(snk_h_comp_10_21);
-            snakehead::str snk_h_print_text0_10_4 = snk_h_print_arg0_10_4->str_();
-                    SNK_DROP(snk_h_print_arg0_10_4);
-            snakehead::print(snk_h_print_text0_10_4, snk_h_print_arg1_10_4, snk_h_print_arg2_10_4);
-                    SNK_KEEP(snk_h_print_arg1_10_4); SNK_DROP(snk_h_print_arg1_10_4); SNK_CHECK(10);
+            list<str> print_arg2 = comp;  SNK_DROP(comp);
+            str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0);
+            py::print(print_text0, print_arg1, print_arg2);
+                    SNK_KEEP(print_arg1); SNK_DROP(print_arg1); SNK_CHECK(10);
         }
     }
     for (std::int64_t i_i_1 = 0; i_i_1 < 2; ) {  SNK_GC_POLL(11);
-        const std::int64_t i_i_1_end_1 = snakehead::range_block_end(i_i_1, 2, 1);
+        const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 2, 1);
         for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
-            ::snk::loop_variable_comprehension::i = i_i_1;
-            ::snk::loop_variable_comprehension::snk_h_set_i = true;
+            loop_variable_comprehension::i = i_i_1;
+            loop_variable_comprehension::snk_h_set_i = true;
             {
-                auto&& snk_held_2 = snakehead::list<snakehead::Int>{3, 4};  SNK_KEEP(snk_held_2);
-                for (snakehead::Int j_item_1 : snk_held_2) {  SNK_KEEP(j_item_1); SNK_GC();
-                    ::snk::loop_variable_comprehension::j = j_item_1;  SNK_POLL(12);
-                    ::snk::loop_variable_comprehension::snk_h_set_j = true;
+                auto&& held_2 = list<Int>{3, 4};  SNK_KEEP(held_2);
+                for (Int j_item_1 : held_2) {  SNK_KEEP(j_item_1); SNK_GC();
+                    loop_variable_comprehension::j = j_item_1;  SNK_POLL(12);
+                    loop_variable_comprehension::snk_h_set_j = true;
                     // L13: print([i + j + k for k in range(2)], sum(i * j for _ in range(3)))
-                    snakehead::list<snakehead::Int> snk_h_comp_13_14;  SNK_KEEP(snk_h_comp_13_14);
-                    for (std::int64_t snk_h_v_k_13_14 = 0; snk_h_v_k_13_14 < 2; snk_h_v_k_13_14++) {
-                                SNK_GC();
+                    list<Int> comp_2;  SNK_KEEP(comp_2);
+                    for (std::int64_t k = 0; k < 2; k++) {  SNK_GC();
                         // L13: [i + j + k for k in range(2)], sum(i * j for _ in range(3)))
-                        snakehead::Int i_1 = ::snk::loop_variable_comprehension::i;
-                        snakehead::Int j_1 = ::snk::loop_variable_comprehension::j;
-                        snk_h_comp_13_14.append(snakehead::own::add<1>(i_1 + j_1,
-                                snakehead::small(snk_h_v_k_13_14)));
+                        Int i_1 = loop_variable_comprehension::i;
+                        Int j_1 = loop_variable_comprehension::j;
+                        comp_2.append(py::own::add<1>(i_1 + j_1, py::small(k)));
                     }
-                    snakehead::Int snk_h_sum_of_comp_13_48 = 0;  SNK_KEEP(snk_h_sum_of_comp_13_48);
-                    for (std::int64_t snk_h_v_ZuZu13_48 = 0; snk_h_v_ZuZu13_48 < 3;
-                            snk_h_v_ZuZu13_48++) {  SNK_GC();
+                    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+                    for (std::int64_t ZuZu13_48 = 0; ZuZu13_48 < 3; ZuZu13_48++) {  SNK_GC();
                         // L13: i * j for _ in range(3)))
-                        snakehead::Int i_2 = ::snk::loop_variable_comprehension::i;
-                        snakehead::Int j_2 = ::snk::loop_variable_comprehension::j;
-                        snk_h_sum_of_comp_13_48 += i_2 * j_2;  SNK_KEEP(snk_h_sum_of_comp_13_48);
+                        Int i_2 = loop_variable_comprehension::i;
+                        Int j_2 = loop_variable_comprehension::j;
+                        sum_of_comp += i_2 * j_2;  SNK_KEEP(sum_of_comp);
                     }
-                    snakehead::print(snk_h_comp_13_14, snk_h_sum_of_comp_13_48);
-                            SNK_KEEP(snk_h_comp_13_14, snk_h_sum_of_comp_13_48);
-                            SNK_DROP(snk_h_comp_13_14); SNK_CHECK(13);
+                    py::print(comp_2, sum_of_comp);
+                            SNK_KEEP(comp_2, sum_of_comp); SNK_DROP(comp_2); SNK_CHECK(13);
                 }
             }
         }
@@ -111,19 +103,19 @@ void snk_h_top()
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -132,16 +124,15 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::loop_variable_comprehension::snk_h_init();  SNK_CHECK(9);
+    loop_variable_comprehension::snk_h_init();  SNK_CHECK(9);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void C::trace_fields(snakehead::Tracer&) const {}
+void C::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
-const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
-        snakehead::type_id("__main__", "C"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<C>};
+const py::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
+const py::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
+        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>};
 
 }  // namespace snk::loop_variable_comprehension

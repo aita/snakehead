@@ -17,52 +17,45 @@ import snakehead;
 
 namespace snk::generic_constrained_mono {
 
+using py::fn;
+
 // L40: def main() -> None:
 void main()
 {
     SNK_DEF("main", 40, void);
-    SNK_ROOTS((snakehead::str) shout_1, (snakehead::Int) total_1, (snakehead::Int) countdown_1,
-            (snakehead::fn<snakehead::Int(snakehead::Int)>) g);
+    SNK_ROOTS((str) shout_1, (Int) total_1, (Int) countdown_1, (fn<Int(Int)>) g);
 
-    snakehead::print(::snk::generic_constrained_mono::double_<snakehead::Int>(21),
-            ::snk::generic_constrained_mono::double_<double>(1.25));  SNK_CHECK_GC(41);
+    py::print(generic_constrained_mono::double_<Int>(21),
+            generic_constrained_mono::double_<double>(1.25));  SNK_CHECK_GC(41);
     // L42: print(halve(7), halve(7.0))
-    double halve_1 = ::snk::generic_constrained_mono::halve<snakehead::Int>(7);  SNK_CHECK(42);
-    double halve_2 = ::snk::generic_constrained_mono::halve<double>(7.0);  SNK_CHECK(42);
-    snakehead::print(halve_1, halve_2);  SNK_GC();
+    double halve_1 = generic_constrained_mono::halve<Int>(7);  SNK_CHECK(42);
+    double halve_2 = generic_constrained_mono::halve<double>(7.0);  SNK_CHECK(42);
+    py::print(halve_1, halve_2);  SNK_GC();
     // L43: print(shout("hi"), shout(3))
-    snakehead::str shout_1 = ::snk::generic_constrained_mono::shout<snakehead::str>("hi");
-            SNK_KEEP(shout_1); SNK_CHECK(43);
-    snakehead::str shout_2 = ::snk::generic_constrained_mono::shout<snakehead::Int>(3);
-            SNK_CHECK(43);
-    snakehead::print(shout_1, shout_2);  SNK_KEEP(shout_1); SNK_DROP(shout_1); SNK_CHECK_GC(43);
+    str shout_1 = generic_constrained_mono::shout<str>("hi");  SNK_KEEP(shout_1); SNK_CHECK(43);
+    str shout_2 = generic_constrained_mono::shout<Int>(3);  SNK_CHECK(43);
+    py::print(shout_1, shout_2);  SNK_KEEP(shout_1); SNK_DROP(shout_1); SNK_CHECK_GC(43);
     // L44: print(total([1, 2, 3]), total([0.5, 0.25]))
-    snakehead::Int total_1 = ::snk::generic_constrained_mono::total<snakehead::Int>(
-            snakehead::list<snakehead::Int>{1, 2, 3});  SNK_KEEP(total_1); SNK_CHECK(44);
-    double total_2 = ::snk::generic_constrained_mono::total<double>(
-            snakehead::list<double>{0.5, 0.25});  SNK_CHECK(44);
-    snakehead::print(total_1, total_2);  SNK_KEEP(total_1); SNK_CHECK_GC(44);
+    Int total_1 = generic_constrained_mono::total<Int>(list<Int>{1, 2, 3});
+            SNK_KEEP(total_1); SNK_CHECK(44);
+    double total_2 = generic_constrained_mono::total<double>(list<double>{0.5, 0.25});
+            SNK_CHECK(44);
+    py::print(total_1, total_2);  SNK_KEEP(total_1); SNK_CHECK_GC(44);
     // L45: print(scaled(2, 3), scaled(2.5, 2), scaled(1, 0.5), scaled(0.5, 0.5))
-    double scaled_1 = ::snk::generic_constrained_mono::scaled<snakehead::Int, snakehead::Int>(2, 3);
-            SNK_CHECK(45);
-    double scaled_2 = ::snk::generic_constrained_mono::scaled<double, snakehead::Int>(2.5, 2);
-            SNK_CHECK(45);
-    double scaled_3 = ::snk::generic_constrained_mono::scaled<snakehead::Int, double>(1, 0.5);
-            SNK_CHECK(45);
-    double scaled_4 = ::snk::generic_constrained_mono::scaled<double, double>(0.5, 0.5);
-            SNK_CHECK(45);
-    snakehead::print(scaled_1, scaled_2, scaled_3, scaled_4);  SNK_GC();
+    double scaled_1 = generic_constrained_mono::scaled<Int, Int>(2, 3);  SNK_CHECK(45);
+    double scaled_2 = generic_constrained_mono::scaled<double, Int>(2.5, 2);  SNK_CHECK(45);
+    double scaled_3 = generic_constrained_mono::scaled<Int, double>(1, 0.5);  SNK_CHECK(45);
+    double scaled_4 = generic_constrained_mono::scaled<double, double>(0.5, 0.5);  SNK_CHECK(45);
+    py::print(scaled_1, scaled_2, scaled_3, scaled_4);  SNK_GC();
     // L46: print(countdown(3), countdown(2.5))
-    snakehead::Int countdown_1 = ::snk::generic_constrained_mono::countdown<snakehead::Int>(3);
+    Int countdown_1 = generic_constrained_mono::countdown<Int>(3);
             SNK_KEEP(countdown_1); SNK_CHECK(46);
-    snakehead::Int countdown_2 = ::snk::generic_constrained_mono::countdown<double>(2.5);
-            SNK_CHECK(46);
-    snakehead::print(countdown_1, countdown_2);  SNK_KEEP(countdown_1); SNK_CHECK_GC(46);
-    snakehead::print(::snk::generic_constrained_mono::rem3<snakehead::Int>(10),
-            ::snk::generic_constrained_mono::rem3<double>(-7.5));  SNK_CHECK_GC(47);
-    snakehead::fn<snakehead::Int(snakehead::Int)> g =
-            ::snk::generic_constrained_mono::double_<snakehead::Int>;  SNK_KEEP(g);
-    snakehead::print(g(snakehead::Int(4)));  SNK_DROP(g); SNK_CHECK_GC(49);
+    Int countdown_2 = generic_constrained_mono::countdown<double>(2.5);  SNK_CHECK(46);
+    py::print(countdown_1, countdown_2);  SNK_KEEP(countdown_1); SNK_CHECK_GC(46);
+    py::print(generic_constrained_mono::rem3<Int>(10),
+            generic_constrained_mono::rem3<double>(-7.5));  SNK_CHECK_GC(47);
+    fn<Int(Int)> g = generic_constrained_mono::double_<Int>;  SNK_KEEP(g);
+    py::print(g(Int(4)));  SNK_DROP(g); SNK_CHECK_GC(49);
 }
 
 }  // namespace snk::generic_constrained_mono

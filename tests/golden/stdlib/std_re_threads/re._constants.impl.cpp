@@ -32,62 +32,54 @@ import snakehead;
 
 namespace snk::re::_constants {
 
+using py::BaseException, py::none;
+using py::operator*;
+
 // L39: def __init__(self, msg: str, pattern: str | bytes | None = None, pos: int | None = None) ->
 //         None:
-void PatternError::init_(snakehead::str msg,
-        std::variant<snakehead::bytes, snakehead::str, std::monostate> pattern,
-        std::variant<snakehead::Int, std::monostate> pos)
+void PatternError::init_(str msg, std::variant<bytes, str, std::monostate> pattern,
+        Optional<Int> pos)
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::store(this, this->msg, snakehead::stored<snakehead::str>(this, msg));
-    snakehead::store(this, this->pattern,
-            snakehead::stored<std::variant<snakehead::bytes, snakehead::str, std::monostate>>(this,
+    py::store(this, this->msg, py::stored<str>(this, msg));
+    py::store(this, this->pattern, py::stored<std::variant<bytes, str, std::monostate>>(this,
             pattern));
-    snakehead::store(this, this->pos,
-            snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, pos));
-    snakehead::store(this, this->lineno,
-            snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}));
-    snakehead::store(this, this->colno,
-            snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}));
-            SNK_ROOTS_IN(snakehead::ctx(), this, msg, pattern, pos, (snakehead::str) value_1,
-                    (snakehead::str) text, (snakehead::Int) lineno, (snakehead::Int) colno);
-    if (pattern.index() != 2 && pos.index() != 1) {
+    py::store(this, this->pos, py::stored<Optional<Int>>(this, pos));
+    py::store(this, this->lineno, py::stored<Optional<Int>>(this, Optional<Int>{py::nothing}));
+    py::store(this, this->colno, py::stored<Optional<Int>>(this, Optional<Int>{py::nothing}));
+            SNK_ROOTS_IN(py::ctx(), this, msg, pattern, pos, (str) value_1, (str) text,
+                    (Int) lineno, (Int) colno);
+    if (pattern != none && pos != none) {
         // L46: msg = f"{msg} at position {pos}"
-        snakehead::str value_1 = snakehead::format(msg, " at position ", *std::get_if<0>(&pos));
+        str value_1 = py::format(msg, " at position ", *pos);
                 SNK_KEEP(value_1, msg, pos); SNK_CHECK(46);
         msg = value_1;  SNK_KEEP(msg);
-        snakehead::str text = pattern.index() == 1 ? *std::get_if<1>(&pattern)
+        str text = pattern.index() == 1 ? *std::get_if<1>(&pattern)
                 : (*std::get_if<0>(&pattern)).decode_latin1();  SNK_KEEP(text, pattern);
-        snakehead::Int lineno = text.count("\n", 0, *std::get_if<0>(&pos)) + 1;
-                SNK_KEEP(lineno, pos);
-        snakehead::Int colno = *std::get_if<0>(&pos) - text.rfind("\n", 0, *std::get_if<0>(&pos));
-                SNK_KEEP(colno, pos);
-        snakehead::store(this, this->lineno,
-                snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, lineno}));
-        snakehead::store(this, this->colno,
-                snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, colno}));
+        Int lineno = text.count("\n", 0, *pos) + 1;  SNK_KEEP(lineno, pos);
+        Int colno = *pos - text.rfind("\n", 0, *pos);  SNK_KEEP(colno, pos);
+        py::store(this, this->lineno, py::stored<Optional<Int>>(this,
+                Optional<Int>{py::some, lineno}));
+        py::store(this, this->colno, py::stored<Optional<Int>>(this,
+                Optional<Int>{py::some, colno}));
         if (text.contains("\n")) {
             // L53: msg = f"{msg} (line {lineno}, column {colno})"
-            snakehead::str value_2 = snakehead::format(msg, " (line ", lineno, ", column ", colno,
-                    ")");  SNK_KEEP(msg, lineno, colno); SNK_CHECK(53);
+            str value_2 = py::format(msg, " (line ", lineno, ", column ", colno, ")");
+                    SNK_KEEP(msg, lineno, colno); SNK_CHECK(53);
             msg = value_2;  SNK_KEEP(msg);
         }
                 SNK_DROP(text, value_1);
     }
             SNK_DROP(pattern, pos);
-    snakehead::set_exception_args(this, snakehead::box(msg));  SNK_KEEP(msg);
+    py::set_exception_args(this, py::box(msg));  SNK_KEEP(msg);
 }
 
 // L156: def opnames() -> list[str]:
-SNK_SMALL snakehead::list<snakehead::str> opnames()
+SNK_SMALL list<str> opnames()
 {
     return [] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+        static constexpr py::TextRow snk_rows_[] = {
             "FAILURE",
             "SUCCESS",
             "ANY",
@@ -134,15 +126,15 @@ SNK_SMALL snakehead::list<snakehead::str> opnames()
             "MIN_REPEAT",
             "MAX_REPEAT",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        return py::of_rows<list<str>>(snk_rows_);
     }();
 }
 
 // L168: def atnames() -> list[str]:
-SNK_SMALL snakehead::list<snakehead::str> atnames()
+SNK_SMALL list<str> atnames()
 {
     return [] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+        static constexpr py::TextRow snk_rows_[] = {
             "AT_BEGINNING",
             "AT_BEGINNING_LINE",
             "AT_BEGINNING_STRING",
@@ -156,15 +148,15 @@ SNK_SMALL snakehead::list<snakehead::str> atnames()
             "AT_UNI_BOUNDARY",
             "AT_UNI_NON_BOUNDARY",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        return py::of_rows<list<str>>(snk_rows_);
     }();
 }
 
 // L174: def chnames() -> list[str]:
-SNK_SMALL snakehead::list<snakehead::str> chnames()
+SNK_SMALL list<str> chnames()
 {
     return [] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+        static constexpr py::TextRow snk_rows_[] = {
             "CATEGORY_DIGIT",
             "CATEGORY_NOT_DIGIT",
             "CATEGORY_SPACE",
@@ -184,32 +176,30 @@ SNK_SMALL snakehead::list<snakehead::str> chnames()
             "CATEGORY_UNI_LINEBREAK",
             "CATEGORY_UNI_NOT_LINEBREAK",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        return py::of_rows<list<str>>(snk_rows_);
     }();
 }
 
 // L185: def op_ignore(op: int) -> int:
-SNK_SMALL snakehead::Int op_ignore(snakehead::Int op)
+SNK_SMALL Int op_ignore(Int op)
 {
-    return op == LITERAL ? snakehead::Int(LITERAL_IGNORE) : snakehead::Int(NOT_LITERAL_IGNORE);
+    return op == LITERAL ? Int(LITERAL_IGNORE) : Int(NOT_LITERAL_IGNORE);
 }
 
 // L189: def op_locale_ignore(op: int) -> int:
-SNK_SMALL snakehead::Int op_locale_ignore(snakehead::Int op)
+SNK_SMALL Int op_locale_ignore(Int op)
 {
-    return op == LITERAL ? snakehead::Int(LITERAL_LOC_IGNORE)
-            : snakehead::Int(NOT_LITERAL_LOC_IGNORE);
+    return op == LITERAL ? Int(LITERAL_LOC_IGNORE) : Int(NOT_LITERAL_LOC_IGNORE);
 }
 
 // L193: def op_unicode_ignore(op: int) -> int:
-SNK_SMALL snakehead::Int op_unicode_ignore(snakehead::Int op)
+SNK_SMALL Int op_unicode_ignore(Int op)
 {
-    return op == LITERAL ? snakehead::Int(LITERAL_UNI_IGNORE)
-            : snakehead::Int(NOT_LITERAL_UNI_IGNORE);
+    return op == LITERAL ? Int(LITERAL_UNI_IGNORE) : Int(NOT_LITERAL_UNI_IGNORE);
 }
 
 // L197: def at_multiline(at: int) -> int:
-SNK_SMALL snakehead::Int at_multiline(snakehead::Int at)
+SNK_SMALL Int at_multiline(Int at)
 {
     if (at == AT_BEGINNING) {
         return AT_BEGINNING_LINE;
@@ -221,7 +211,7 @@ SNK_SMALL snakehead::Int at_multiline(snakehead::Int at)
 }
 
 // L205: def at_locale(at: int) -> int:
-SNK_SMALL snakehead::Int at_locale(snakehead::Int at)
+SNK_SMALL Int at_locale(Int at)
 {
     if (at == AT_BOUNDARY) {
         return AT_LOC_BOUNDARY;
@@ -233,7 +223,7 @@ SNK_SMALL snakehead::Int at_locale(snakehead::Int at)
 }
 
 // L213: def at_unicode(at: int) -> int:
-SNK_SMALL snakehead::Int at_unicode(snakehead::Int at)
+SNK_SMALL Int at_unicode(Int at)
 {
     if (at == AT_BOUNDARY) {
         return AT_UNI_BOUNDARY;
@@ -245,7 +235,7 @@ SNK_SMALL snakehead::Int at_unicode(snakehead::Int at)
 }
 
 // L221: def ch_locale(ch: int) -> int:
-SNK_SMALL snakehead::Int ch_locale(snakehead::Int ch)
+SNK_SMALL Int ch_locale(Int ch)
 {
     if (ch == CATEGORY_WORD) {
         return CATEGORY_LOC_WORD;
@@ -257,34 +247,32 @@ SNK_SMALL snakehead::Int ch_locale(snakehead::Int ch)
 }
 
 // L229: def ch_unicode(ch: int) -> int:
-SNK_SMALL snakehead::Int ch_unicode(snakehead::Int ch)
+SNK_SMALL Int ch_unicode(Int ch)
 {
     return ch < CATEGORY_LOC_WORD ? CATEGORY_UNI_DIGIT + ch : ch;
 }
 
 // L234: def ch_negate(ch: int) -> int:
-SNK_SMALL snakehead::Int ch_negate(snakehead::Int ch)
+SNK_SMALL Int ch_negate(Int ch)
 {
     return static_cast<std::int64_t>(ch.low_bits() & 1ULL) == 0 ? ch + 1 : ch - 1;
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void PatternError::trace_fields(snakehead::Tracer& t) const
+void PatternError::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->msg);
-    snakehead::trace(t, this->pattern);
-    snakehead::trace(t, this->pos);
-    snakehead::trace(t, this->lineno);
-    snakehead::trace(t, this->colno);
+    py::trace(t, this->msg);
+    py::trace(t, this->pattern);
+    py::trace(t, this->pos);
+    py::trace(t, this->lineno);
+    py::trace(t, this->colno);
 }
 
-const snakehead::GcType PatternError::gc_type{sizeof(PatternError),
-        &snakehead::trace_object<PatternError>, nullptr, false, 0, &PatternError::descriptor};
-const snakehead::Descriptor PatternError::descriptor{"re.PatternError",
-        &snakehead::Exception::descriptor, &PatternError::gc_type, "re",
-        snakehead::type_id("re", "PatternError"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<PatternError>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType PatternError::gc_type{sizeof(PatternError), &py::trace_object<PatternError>,
+        nullptr, false, 0, &PatternError::descriptor};
+const py::Descriptor PatternError::descriptor{"re.PatternError", &Exception::descriptor,
+        &PatternError::gc_type, "re", py::type_id("re", "PatternError"), py::Kind::Class, 0,
+        py::object_offset_of<PatternError>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::re::_constants

@@ -17,50 +17,42 @@ import snakehead;
 
 namespace snk::dynamic_set_strs {
 
+constexpr const char* snk_file_ = "dynamic_set_strs.py";
+
 // dynamic_set_strs.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::Any) tmp_1, (snakehead::Any) tmp_2, (snakehead::Any) tmp_3,
-            (snakehead::Any) tmp_4, (snakehead::Any) tmp_5, (snakehead::Int) item_1);
+    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Int) item_1);
 
     // L4: print({"a" + "b", "c", 3}, {3, "c", "ab"})
 
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_ofc",
-            {snakehead::box(snakehead::str("a") + snakehead::str("b")),
-            snakehead::box(snakehead::str("c")), snakehead::box(snakehead::Int(3))});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_ofc",
+            {py::box(str("a") + str("b")), py::box(str("c")), py::box(Int(3))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_ofc",
-            {snakehead::box(snakehead::str("a") + snakehead::str("b")),
-            snakehead::box(snakehead::str("c")), snakehead::box(snakehead::Int(3))});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_ofc",
+            {py::box(str("a") + str("b")), py::box(str("c")), py::box(Int(3))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(4);
-    snakehead::print(tmp_1, tmp_2);  SNK_KEEP(tmp_1, tmp_2); SNK_CHECK_GC(4);
-    ::snk::dynamic_set_strs::xs = snakehead::stored_global<snakehead::list<snakehead::Any>>(
-            snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("x")),
-            snakehead::box(snakehead::str("yy")), snakehead::box(snakehead::str("")),
-            snakehead::box(snakehead::str("zé")), snakehead::box(snakehead::Int(4)),
-            snakehead::box(snakehead::str("a longer one")),
-            snakehead::box(std::pair<snakehead::Any, snakehead::Any>{
-            snakehead::box(snakehead::str("t")), snakehead::box(snakehead::Int(1))})});  SNK_GC();
+    py::print(tmp_1, tmp_2);  SNK_KEEP(tmp_1, tmp_2); SNK_CHECK_GC(4);
+    dynamic_set_strs::xs = py::stored_global<list<Any>>(
+            list<Any>{py::box(str("x")), py::box(str("yy")), py::box(str("")), py::box(str("zé")),
+            py::box(Int(4)), py::box(str("a longer one")),
+            py::box(std::pair<Any, Any>{py::box(str("t")), py::box(Int(1))})});  SNK_GC();
     // L6: print(set(xs), hash("c"), hash(("a", "")))
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "set",
-            {snakehead::box(::snk::dynamic_set_strs::xs)});  SNK_KEEP(tmp_3); SNK_CHECK_GC(6);
-    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "hash",
-            {snakehead::box(snakehead::str("c"))});  SNK_KEEP(tmp_4); SNK_CHECK_GC(6);
-    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "hash",
-            {
-            snakehead::box(std::pair<snakehead::Any, snakehead::Any>{
-            snakehead::box(snakehead::str("a")), snakehead::box(snakehead::str(""))})});
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "set", {py::box(dynamic_set_strs::xs)});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(6);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(str("c"))});
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(6);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "hash",
+            {py::box(std::pair<Any, Any>{py::box(str("a")), py::box(str(""))})});
             SNK_KEEP(tmp_5); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(6);
-    snakehead::print(tmp_3, tmp_4, tmp_5);
+    py::print(tmp_3, tmp_4, tmp_5);
             SNK_KEEP(tmp_3, tmp_4, tmp_5); SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(6);
-    ::snk::dynamic_set_strs::d =
-            snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Int>>(
-            snakehead::dict<snakehead::str, snakehead::Int>{{"b", 1}, {"a", 2}});
+    dynamic_set_strs::d = py::stored_global<dict<str, Int>>(dict<str, Int>{{"b", 1}, {"a", 2}});
     // L8: print(d, d["a"], "b" in d)
-    snakehead::Int item_1{};
-    SNK_REQUIRE(::snk::dynamic_set_strs::d.item("a", item_1), 8);  SNK_KEEP(item_1);
-    snakehead::print(::snk::dynamic_set_strs::d, item_1, ::snk::dynamic_set_strs::d.contains("b"));
+    Int item_1{};
+    SNK_REQUIRE(dynamic_set_strs::d.item("a", item_1), 8);  SNK_KEEP(item_1);
+    py::print(dynamic_set_strs::d, item_1, dynamic_set_strs::d.contains("b"));
             SNK_KEEP(item_1); SNK_CHECK_GC(8);
 }
 
@@ -68,19 +60,19 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -91,7 +83,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dynamic_set_strs::snk_h_init();  SNK_CHECK(4);
+    dynamic_set_strs::snk_h_init();  SNK_CHECK(4);
 }
 
 }  // namespace snk::dynamic_set_strs

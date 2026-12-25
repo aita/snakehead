@@ -11,4 +11,4 @@ def changes(done: Event) -> None: may raise RuntimeError, ValueError, TypeError,
 def main() -> None: may raise RecursionError, IndexError, KeyError, ValueError, RuntimeError, TypeError, KeyboardInterrupt, OverflowError, AssertionError; may allocate
 def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
 def $start() -> None: may raise RecursionError, IndexError, KeyError, ValueError, RuntimeError, TypeError, KeyboardInterrupt, OverflowError, AssertionError; may allocate
-cpp-interface d7ea8290a22f7aa0d6976915886ce8a1
+cpp-interface 8d58ce038e1ea0e91906b42a410add1e

@@ -13,23 +13,28 @@ export module wrap_i64_big;
 
 import snakehead;
 
+namespace snk::wrap_i64_big {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::wrap_i64_big
+
 export namespace snk::wrap_i64_big {
 
-inline constexpr const char* snk_file_ = "wrap_i64_big.py";
-
-inline snakehead::Int k{};
+inline Int k{};
 inline bool snk_h_set_k{};
 
 // L6: def f(n: int) -> None:
-SNK_SMALL void f(snakehead::Int n);
+SNK_SMALL void f(Int n);
 
 // L14: def g(n: int) -> None:
-SNK_SMALL void g(snakehead::Int n);
+SNK_SMALL void g(Int n);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, k);
+    py::trace(tracer, k);
 }
 
 // wrap_i64_big.py's top, which the initialisation runs.

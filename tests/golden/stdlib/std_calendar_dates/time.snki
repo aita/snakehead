@@ -3,4 +3,4 @@ module time (../../stdlib/time.py)
 imports 
 def time() -> float: noalloc
 def time_ns() -> int: noalloc
-cpp-interface 97e7d8db09dd213f109b1671a3039a31
+cpp-interface 5f4ea84198dba8f462e7052715ac78aa

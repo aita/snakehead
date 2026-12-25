@@ -17,19 +17,16 @@ export module std_glob;
 
 import snakehead;
 
-export namespace snk::std_glob {
-
-inline constexpr const char* snk_file_ = "std_glob.py";
-
-}  // namespace snk::std_glob
-
 namespace snk::std_glob {
+
+namespace py = snakehead;
+using py::Optional, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -41,7 +38,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -53,19 +50,17 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::std_glob {
 
-inline snakehead::str ROOT{};
-inline snakehead::list<snakehead::str> NAMES = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::str> PATTERNS =
-        snakehead::list<snakehead::str>::of_object(nullptr);
+inline str ROOT{};
+inline list<str> NAMES = list<str>::of_object(nullptr);
+inline list<str> PATTERNS = list<str>::of_object(nullptr);
 
 // L15: def write(path: str) -> None:
-void write(snakehead::str path);
+void write(str path);
 
 // L21: def show(pattern: str, recursive: bool = False, hidden: bool = False, root: str | None =
 //         None) -> None:
-void show(snakehead::str pattern, bool recursive = false, bool hidden = false,
-        std::variant<snakehead::str, std::monostate> root =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+void show(str pattern, bool recursive = false, bool hidden = false,
+        Optional<str> root = Optional<str>{py::nothing});
 
 // L26: def clean() -> None:
 void clean();
@@ -74,11 +69,11 @@ void clean();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ROOT);
-    snakehead::trace(snk_h_tracer, NAMES);
-    snakehead::trace(snk_h_tracer, PATTERNS);
+    py::trace(tracer, ROOT);
+    py::trace(tracer, NAMES);
+    py::trace(tracer, PATTERNS);
 }
 
 // std_glob.py's top, which the initialisation runs.

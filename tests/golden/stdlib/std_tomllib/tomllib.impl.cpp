@@ -20,28 +20,28 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::tomllib::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    tomllib::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
 
-    ::snk::tomllib::_parser::snk_h_init();  SNK_CHECK(8);
+    tomllib::_parser::snk_h_init();  SNK_CHECK(8);
 }
 
 // The module's initialisation (../../stdlib/tomllib/__init__.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

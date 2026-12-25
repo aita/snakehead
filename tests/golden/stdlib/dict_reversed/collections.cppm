@@ -41,6 +41,14 @@ export module collections;
 
 import snakehead;
 
+namespace snk::collections {
+
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Object, py::Optional, py::dict, py::fn, py::none, py::str;
+using py::operator*;
+
+}  // namespace snk::collections
+
 export namespace snk::collections {
 
 // L356: class defaultdict[K, V]:
@@ -52,37 +60,35 @@ export namespace snk::collections {
 // All remaining arguments are treated the same as if they were
 // passed to the dict constructor, including keyword arguments.
 template <class K, class V>
-struct defaultdict : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::fn<V()> default_factory{};
-    snakehead::str _shown{};
+struct defaultdict : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    fn<V()> default_factory{};
+    str _shown{};
     bool _in_repr{};
-    snakehead::dict<K, V> _d{};
+    dict<K, V> _d{};
 
     // L371: def __init__(self, default_factory: Callable[[], V] | None = None, iterable:
     //         Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None,
     //         _shown: str = "<function>") -> None:
-    void init_(snakehead::fn<V()> default_factory = nullptr,
-            snakehead::Iterator<std::pair<K, V>>* iterable = nullptr,
-            std::variant<snakehead::dict<K, V>, std::monostate> _mapping =
-            std::variant<snakehead::dict<K, V>, std::monostate>{std::in_place_index<1>},
-            snakehead::str _shown = "<function>");
+    void init_(fn<V()> default_factory = nullptr, Iterator<std::pair<K, V>>* iterable = nullptr,
+            Optional<dict<K, V>> _mapping = Optional<dict<K, V>>{py::nothing},
+            str _shown = "<function>");
 
     // L383: def _dict(self) -> dict[K, V]:
-    snakehead::dict<K, V> _dict();
+    dict<K, V> _dict();
 
     // L386: def _as_dict(self) -> dict[K, V]:
-    snakehead::dict<K, V> _as_dict();
+    dict<K, V> _as_dict();
 
     // L389: def __len__(self) -> int:
-    snakehead::Int snk_u_ZuZulen_Zu();
+    Int snk_u_ZuZulen_Zu();
 
     // L392: def __iter__(self) -> Iterator[K]:
-    snakehead::Iterator<K>* snk_u_ZuZuiter_Zu();
+    Iterator<K>* snk_u_ZuZuiter_Zu();
 
     // L395: def __reversed__(self) -> Iterator[K]:
-    snakehead::Iterator<K>* snk_u_ZuZureversed_Zu();
+    Iterator<K>* snk_u_ZuZureversed_Zu();
 
     // L398: def __contains__(self, key: K, /) -> bool:
     bool snk_u_ZuZucontains_Zu(K key);
@@ -97,7 +103,7 @@ struct defaultdict : snakehead::Object {
     void snk_u_ZuZudelitem_Zu(K key);
 
     // L415: def __repr__(self) -> str:
-    snakehead::str repr_();
+    str repr_();
 
     // L425: def popitem(self) -> tuple[K, V]:
     // Remove and return a (key, value) pair as a 2-tuple.
@@ -118,82 +124,78 @@ struct defaultdict : snakehead::Object {
     bool eq_(defaultdict<K, V>* other);
 
     // L446: def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-    defaultdict<K, V>* snk_u_ZuZuor_Zu(snakehead::dict<K, V> value);
+    defaultdict<K, V>* snk_u_ZuZuor_Zu(dict<K, V> value);
 
     // L451: def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-    defaultdict<K, V>* snk_u_ZuZuior_Zu(snakehead::dict<K, V> value);
+    defaultdict<K, V>* snk_u_ZuZuior_Zu(dict<K, V> value);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L371: def __init__(self, default_factory: Callable[[], V] | None = None, iterable:
 //         Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None, _shown:
 //         str = "<function>") -> None:
-template <class K, class V> void defaultdict<K, V>::init_(snakehead::fn<V()> default_factory,
-        snakehead::Iterator<std::pair<K, V>>* iterable,
-        std::variant<snakehead::dict<K, V>, std::monostate> _mapping, snakehead::str _shown)
+template <class K, class V> void defaultdict<K, V>::init_(fn<V()> default_factory,
+        Iterator<std::pair<K, V>>* iterable, Optional<dict<K, V>> _mapping, str _shown)
 {
     SNK_LIB_FRAME(void);
 
-    this->default_factory = snakehead::stored<snakehead::fn<V()>>(this, default_factory);
-    this->_shown = snakehead::stored<snakehead::str>(this, _shown);
-    _in_repr = false;
-            SNK_ROOTS_IN(snakehead::ctx(), this, iterable, _mapping,
-                    (std::pair<K, V>) snk_h_item378_16,
-                    (snakehead::Iterator<std::pair<K, V>>*) generator_1,
-                    (snakehead::shadow::ErasedWide) snk_held_1);
-    _d = snakehead::stored<snakehead::dict<K, V>>(this, snakehead::dict<K, V>());
-    if (iterable != nullptr) {
-        std::pair<K, V> snk_h_item378_16 = snakehead::unset<std::pair<K, V>>();
-                SNK_KEEP(snk_h_item378_16);
+    this->default_factory = py::stored<fn<V()>>(this, default_factory);
+    this->_shown = py::stored<str>(this, _shown);
+    this->_in_repr = false;
+            SNK_ROOTS_IN(py::ctx(), this, iterable, _mapping, (std::pair<K, V>) item378_16,
+                    (Iterator<std::pair<K, V>>*) generator_1, (py::shadow::ErasedWide) held);
+    this->_d = py::stored<dict<K, V>>(this, dict<K, V>());
+    if (iterable != none) {
+        std::pair<K, V> item378_16 = py::unset<std::pair<K, V>>();  SNK_KEEP(item378_16);
         // L378: for k, v in iterable:
         //           self._d[k] = v
-        snakehead::Iterator<std::pair<K, V>>* generator_1 = iterable;  SNK_KEEP(generator_1);
-        while (generator_1->next(snk_h_item378_16)) {  SNK_KEEP(snk_h_item378_16);
-            auto snk_held_1 = snk_h_item378_16;  SNK_KEEP(snk_held_1);
-            auto& [k, v] = snk_held_1;
-            _d.set(k, v);  SNK_CHECK(379);
+        Iterator<std::pair<K, V>>* generator_1 = iterable;  SNK_KEEP(generator_1);
+        while (generator_1->next(item378_16)) {  SNK_KEEP(item378_16);
+            auto held = item378_16;  SNK_KEEP(held);
+            auto& [k, v] = held;
+            this->_d.set(k, v);  SNK_CHECK(379);
         }
-                SNK_KEEP(snk_h_item378_16); SNK_DROP(generator_1, snk_h_item378_16); SNK_CHECK(378);
+                SNK_KEEP(item378_16); SNK_DROP(generator_1, item378_16); SNK_CHECK(378);
     }
             SNK_DROP(iterable);
-    if (_mapping.index() != 1) {
-        _d.update(*std::get_if<0>(&_mapping));  SNK_KEEP(_mapping); SNK_CHECK(381);
+    if (_mapping != none) {
+        this->_d.update(*_mapping);  SNK_KEEP(_mapping); SNK_CHECK(381);
     }
 }
 
 // L383: def _dict(self) -> dict[K, V]:
-template <class K, class V> snakehead::dict<K, V> defaultdict<K, V>::_dict()
+template <class K, class V> dict<K, V> defaultdict<K, V>::_dict()
 {
-    return _d;
+    return this->_d;
 }
 
 // L386: def _as_dict(self) -> dict[K, V]:
-template <class K, class V> snakehead::dict<K, V> defaultdict<K, V>::_as_dict()
+template <class K, class V> dict<K, V> defaultdict<K, V>::_as_dict()
 {
-    return _d;
+    return this->_d;
 }
 
 // L389: def __len__(self) -> int:
-template <class K, class V> snakehead::Int defaultdict<K, V>::snk_u_ZuZulen_Zu()
+template <class K, class V> Int defaultdict<K, V>::snk_u_ZuZulen_Zu()
 {
-    return snakehead::len(_d);
+    return py::len(this->_d);
 }
 
 // L392: def __iter__(self) -> Iterator[K]:
-template <class K, class V> snakehead::Iterator<K>* defaultdict<K, V>::snk_u_ZuZuiter_Zu()
+template <class K, class V> Iterator<K>* defaultdict<K, V>::snk_u_ZuZuiter_Zu()
 {
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_ROOTS_IN(py::ctx(), this);
 
-    return snakehead::iter_view(_d.keys_view());
+    return py::iter_view(this->_d.keys_view());
 }
 
 // L395: def __reversed__(self) -> Iterator[K]:
-template <class K, class V> snakehead::Iterator<K>* defaultdict<K, V>::snk_u_ZuZureversed_Zu()
+template <class K, class V> Iterator<K>* defaultdict<K, V>::snk_u_ZuZureversed_Zu()
 {
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_ROOTS_IN(py::ctx(), this);
 
-    return snakehead::reversed_view(_d.keys_view());
+    return py::reversed_view(this->_d.keys_view());
 }
 
 // L398: def __contains__(self, key: K, /) -> bool:
@@ -202,7 +204,7 @@ template <class K, class V> bool defaultdict<K, V>::snk_u_ZuZucontains_Zu(K key)
     SNK_LIB_FRAME(bool);
 
     // L399: return key in self._d
-    bool tmp_1 = _d.contains(key);  SNK_CHECK(399);
+    bool tmp_1 = this->_d.contains(key);  SNK_CHECK(399);
     return tmp_1;
 }
 
@@ -211,19 +213,18 @@ template <class K, class V> V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
 {
     SNK_LIB_FRAME(V);
 
-    snakehead::fn<V()> factory = default_factory;
-            SNK_ROOTS_IN(snakehead::ctx(), this, key, factory);
+    fn<V()> factory = this->default_factory;  SNK_ROOTS_IN(py::ctx(), this, key, factory);
     // L403: if key in self._d or factory is None:
     //           return self._d[key]
-    bool tmp_1 = _d.contains(key);  SNK_KEEP(key); SNK_CHECK(403);
-    if (tmp_1 || factory == nullptr) {
+    bool tmp_1 = this->_d.contains(key);  SNK_KEEP(key); SNK_CHECK(403);
+    if (tmp_1 || factory == none) {
         // L404: return self._d[key]
-        V item_1 = snakehead::unfilled<V>();
-        SNK_REQUIRE(_d.item(key, item_1), 404);
+        V item_1 = py::unfilled<V>();
+        SNK_REQUIRE(this->_d.item(key, item_1), 404);
         return item_1;
     }
     V value = factory();
-    _d.set(key, value);  SNK_CHECK(406);
+    this->_d.set(key, value);  SNK_CHECK(406);
     return value;
 }
 
@@ -232,7 +233,7 @@ template <class K, class V> void defaultdict<K, V>::snk_u_ZuZusetitem_Zu(K key, 
 {
     SNK_LIB_FRAME(void);
 
-    _d.set(key, value);  SNK_CHECK(410);
+    this->_d.set(key, value);  SNK_CHECK(410);
 }
 
 // L412: def __delitem__(self, key: K, /) -> None:
@@ -240,29 +241,29 @@ template <class K, class V> void defaultdict<K, V>::snk_u_ZuZudelitem_Zu(K key)
 {
     SNK_LIB_FRAME(void);
 
-    _d.erase(key);  SNK_CHECK(413);
+    this->_d.erase(key);  SNK_CHECK(413);
 }
 
 // L415: def __repr__(self) -> str:
-template <class K, class V> snakehead::str defaultdict<K, V>::repr_()
+template <class K, class V> str defaultdict<K, V>::repr_()
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Unrooted unrooted_;
-    snakehead::str result = {};
-    snakehead::str shown = default_factory == nullptr ? "None" : _shown;
-            SNK_ROOTS_IN(snakehead::ctx(), this, result, shown);
-    if (_in_repr) {
-        return snakehead::format("defaultdict(", shown, ", {...})");
+    py::Unrooted unrooted_;
+    str result = {};
+    str shown = this->default_factory == none ? "None" : this->_shown;
+            SNK_ROOTS_IN(py::ctx(), this, result, shown);
+    if (this->_in_repr) {
+        return py::format("defaultdict(", shown, ", {...})");
     }
-    _in_repr = true;
+    this->_in_repr = true;
     SNK_TRY {
         // L421: return f"defaultdict({shown}, {self._d!r})"
-        snakehead::str value_1 = snakehead::format("defaultdict(", shown, ", ", _d, ")");
+        str value_1 = py::format("defaultdict(", shown, ", ", this->_d, ")");
                 SNK_KEEP(shown); SNK_CHECK(421);
         result = value_1;  SNK_KEEP(result);
     } SNK_FINALLY {
-        _in_repr = false;
+        this->_in_repr = false;
     } SNK_END_TRY
     return result;
 }
@@ -277,7 +278,7 @@ template <class K, class V> std::pair<K, V> defaultdict<K, V>::popitem()
     SNK_LIB_FRAME(std::pair<K, V>);
 
     // L431: return self._d.popitem()
-    std::pair<K, V> tmp_1 = _d.popitem();  SNK_CHECK(431);
+    std::pair<K, V> tmp_1 = this->_d.popitem();  SNK_CHECK(431);
     return tmp_1;
 }
 
@@ -285,13 +286,12 @@ template <class K, class V> std::pair<K, V> defaultdict<K, V>::popitem()
 // D.copy() -> a shallow copy of D.
 template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::copy()
 {
-    SNK_LIB_FRAME(defaultdict<K, V>*);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(defaultdict<K, V>*);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L435: return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
     defaultdict<K, V>* defaultdict_1 =
-            snakehead::init_rooted(snakehead::make<defaultdict<K, V>>(), default_factory, nullptr,
-            std::variant<snakehead::dict<K, V>, std::monostate>{std::in_place_index<0>, _d},
-            _shown);  SNK_CHECK(435);
+            py::init_rooted(py::make<defaultdict<K, V>>(), this->default_factory, nullptr,
+            Optional<dict<K, V>>{py::some, this->_d}, this->_shown);  SNK_CHECK(435);
     return defaultdict_1;
 }
 
@@ -299,7 +299,7 @@ template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::copy()
 // D.copy() -> a shallow copy of D.
 template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZucopy_Zu()
 {
-    SNK_LIB_FRAME(defaultdict<K, V>*);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(defaultdict<K, V>*);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L439: return self.copy()
     defaultdict<K, V>* copy_1 = copy();  SNK_CHECK(439);
@@ -309,15 +309,14 @@ template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZucopy
 // L441: def __eq__(self, other: object) -> bool:
 template <class K, class V> bool defaultdict<K, V>::eq_(defaultdict<K, V>* other)
 {
-    return snakehead::py_eq(_d, other->_d);
+    return py::py_eq(this->_d, other->_d);
 }
 
 // L446: def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-template <class K,
-        class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuor_Zu(snakehead::dict<K, V> value)
+template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuor_Zu(dict<K, V> value)
 {
     SNK_LIB_FRAME(defaultdict<K, V>*);
-    SNK_ROOTS_IN(snakehead::ctx(), this, value, (defaultdict<K, V>*) d);
+    SNK_ROOTS_IN(py::ctx(), this, value, (defaultdict<K, V>*) d);
 
     defaultdict<K, V>* d = copy();  SNK_KEEP(d); SNK_CHECK(447);
     d->_d.update(value);  SNK_KEEP(value); SNK_CHECK(448);
@@ -325,31 +324,28 @@ template <class K,
 }
 
 // L451: def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-template <class K,
-        class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuior_Zu(snakehead::dict<K, V> value)
+template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuior_Zu(dict<K, V> value)
 {
-    SNK_LIB_FRAME(defaultdict<K, V>*);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(defaultdict<K, V>*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    _d.update(value);  SNK_CHECK(452);
+    this->_d.update(value);  SNK_CHECK(452);
     return this;
 }
 
-template <class K, class V> void defaultdict<K, V>::trace_fields(snakehead::Tracer& t) const
+template <class K, class V> void defaultdict<K, V>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->default_factory);
-    snakehead::trace(t, this->_shown);
-    snakehead::trace(t, this->_in_repr);
-    snakehead::trace(t, this->_d);
+    py::trace(t, this->default_factory);
+    py::trace(t, this->_shown);
+    py::trace(t, this->_in_repr);
+    py::trace(t, this->_d);
 }
 
+template <class K, class V> const py::GcType defaultdict<K, V>::gc_type{sizeof(defaultdict<K, V>),
+        &py::trace_object<defaultdict<K, V>>, nullptr, false, 0, &defaultdict<K, V>::descriptor};
 template <class K,
-        class V> const snakehead::GcType defaultdict<K, V>::gc_type{sizeof(defaultdict<K, V>),
-        &snakehead::trace_object<defaultdict<K, V>>, nullptr, false, 0,
-        &defaultdict<K, V>::descriptor};
-template <class K,
-        class V> const snakehead::Descriptor defaultdict<K, V>::descriptor{
-        "collections.defaultdict", nullptr, &defaultdict<K, V>::gc_type, "collections",
-        snakehead::type_id("collections", "defaultdict"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<defaultdict<K, V>>};
+        class V> const py::Descriptor defaultdict<K, V>::descriptor{"collections.defaultdict",
+        nullptr, &defaultdict<K, V>::gc_type, "collections",
+        py::type_id("collections", "defaultdict"), py::Kind::Class, 0,
+        py::object_offset_of<defaultdict<K, V>>};
 
 }  // namespace snk::collections

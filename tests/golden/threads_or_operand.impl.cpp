@@ -19,11 +19,15 @@ import threading;
 
 namespace snk::threads_or_operand {
 
+using py::fn, py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "threads_or_operand.py";
+
 // L7: def __init__(self) -> None:
 SNK_SMALL void H::init_()
 {
-    snakehead::store(this, s, snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "abc"}));
+    py::store(this, this->s, py::stored<Optional<str>>(this, Optional<str>{py::some, "abc"}));
 }
 
 // L11: def flip(h: H) -> None:
@@ -32,13 +36,11 @@ void flip(H* h)
     SNK_DEF("flip", 11, void);  SNK_ROOTS(h);
 
     for (std::int64_t i = 0; i < 200000; ) {  SNK_GC_POLL(12);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 200000, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 200000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            snakehead::store(h, h->s,
-                    snakehead::stored<std::variant<snakehead::str, std::monostate>>(h,
-                    snakehead::mod64(i, 2) == 0
-                    ? std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}
-                    : std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "abc"}));
+            py::store(h, h->s, py::stored<Optional<str>>(h,
+                    py::mod64(i, 2) == 0 ? Optional<str>{py::nothing}
+                    : Optional<str>{py::some, "abc"}));
         }
     }
 }
@@ -48,39 +50,31 @@ void main()
 {
     SNK_DEF("main", 16, void);
 
-    H* h = snakehead::init(snakehead::make<H>());
-            SNK_ROOTS(h, (snakehead::fn<void()>) _call1_1, (::snk::threading::Thread*) t,
-                    (std::variant<snakehead::str, std::monostate>) snk_h_part_operand_22_12);
+    H* h = py::init(py::make<H>());
+            SNK_ROOTS(h, (fn<void()>) _call1_1, (::snk::threading::Thread*) t,
+                    (Optional<str>) part_operand);
     // L18: t = Thread(target=flip, args=(h,))
-    snakehead::fn<void()> _call1_1 =
-            ::snk::threading::_call1<H*>(::snk::threads_or_operand::flip, h);
+    fn<void()> _call1_1 = ::snk::threading::_call1<H*>(threads_or_operand::flip, h);
             SNK_KEEP(_call1_1); SNK_GC();
-    ::snk::threading::Thread* t = snakehead::init_rooted(
-            snakehead::make<::snk::threading::Thread>(), _call1_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "flip");
-            SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK_GC(18);
+    ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
+            Optional<str>{py::nothing}, "flip");  SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK_GC(18);
     t->start();  SNK_CHECK(19);
     std::int64_t bad = 0;
     for (std::int64_t _ = 0; _ < 200000; ) {  SNK_GC_POLL(21);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, 200000, 1);
+        const std::int64_t _end_1 = py::range_block_end(_, 200000, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
             // L22: s = h.s or "zz"
-            std::variant<snakehead::str, std::monostate> snk_h_part_operand_22_12 =
-                    snakehead::load(h->s);  SNK_KEEP(snk_h_part_operand_22_12);
-            snakehead::str snk_h_part_chosen_22_12 = snk_h_part_operand_22_12.index() != 1 &&
-                    snakehead::len(*std::get_if<0>(&snk_h_part_operand_22_12)) != 0
-                    ? *std::get_if<0>(&snk_h_part_operand_22_12) : "zz";
-                    SNK_KEEP(snk_h_part_operand_22_12); SNK_DROP(snk_h_part_operand_22_12);
-            snakehead::str s = snk_h_part_chosen_22_12;
-            if (snakehead::len(s) == 0) {
+            Optional<str> part_operand = py::load(h->s);  SNK_KEEP(part_operand);
+            str part_chosen = py::truthy(part_operand) ? *part_operand : "zz";
+                    SNK_KEEP(part_operand); SNK_DROP(part_operand);
+            str s = part_chosen;
+            if (py::len(s) == 0) {
                 bad += 1;
             }
         }
     }
-    t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(t); SNK_CHECK(25);
-    snakehead::print(bad, ::snk::threads_or_operand::union_text_(snakehead::load(h->s)));
-            SNK_DROP(h); SNK_CHECK_GC(26);
+    t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(25);
+    py::print(bad, threads_or_operand::union_text_(py::load(h->s)));  SNK_DROP(h); SNK_CHECK_GC(26);
 }
 
 // threads_or_operand.py's top, which the initialisation runs.
@@ -90,19 +84,19 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    ::snk::threads_or_operand::main();  SNK_CHECK(29);
+    threads_or_operand::main();  SNK_CHECK(29);
 }
 
 // The module's initialisation (threads_or_operand.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L3: from threading import Thread class H:
@@ -110,14 +104,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_or_operand::snk_h_init();  SNK_CHECK(3);
+    threads_or_operand::snk_h_init();  SNK_CHECK(3);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void H::trace_fields(snakehead::Tracer& t) const
+void H::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->s);
+    py::trace(t, this->s);
 }
 
 SNK_CLASS_TABLES(H, "H", "__main__");

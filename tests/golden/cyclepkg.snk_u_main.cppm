@@ -14,9 +14,13 @@ export module cyclepkg.snk_u_main;
 
 import snakehead;
 
-export namespace snk::cyclepkg::snk_u_main {
+namespace snk::cyclepkg::snk_u_main {
 
-inline constexpr const char* snk_file_ = "cyclepkg/__main__.py";
+namespace py = snakehead;
+
+}  // namespace snk::cyclepkg::snk_u_main
+
+export namespace snk::cyclepkg::snk_u_main {
 
 // L5: def main() -> None:
 void main();

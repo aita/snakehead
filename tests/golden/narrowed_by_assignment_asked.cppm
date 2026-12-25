@@ -16,62 +16,66 @@ export module narrowed_by_assignment_asked;
 
 import snakehead;
 
+namespace snk::narrowed_by_assignment_asked {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::dict, py::str;
+
+}  // namespace snk::narrowed_by_assignment_asked
+
 export namespace snk::narrowed_by_assignment_asked {
 
-inline constexpr const char* snk_file_ = "narrowed_by_assignment_asked.py";
-
 // L6: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L10: class B(A):
 struct B : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L11: def g(self) -> int:
-    SNK_SMALL snakehead::Int g();
+    SNK_SMALL Int g();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: def other_side(v: int | str) -> int:
-SNK_SMALL snakehead::Int other_side(std::variant<snakehead::Int, snakehead::str> v);
+SNK_SMALL Int other_side(std::variant<Int, str> v);
 
 // L22: def after(v: int | str) -> int:
-SNK_SMALL snakehead::Int after(std::variant<snakehead::Int, snakehead::str> v);
+SNK_SMALL Int after(std::variant<Int, str> v);
 
 // L29: def joined(v: int | str) -> int:
-SNK_SMALL snakehead::Int joined(std::variant<snakehead::Int, snakehead::str> v);
+SNK_SMALL Int joined(std::variant<Int, str> v);
 
 // L38: def conditional(v: int | str) -> int:
-SNK_SMALL snakehead::Int conditional(std::variant<snakehead::Int, snakehead::str> v);
+SNK_SMALL Int conditional(std::variant<Int, str> v);
 
 // L43: def operands(v: int | str) -> int:
-SNK_SMALL snakehead::Int operands(std::variant<snakehead::Int, snakehead::str> v);
+SNK_SMALL Int operands(std::variant<Int, str> v);
 
 // L50: def three(v: int | str | None) -> int:
-SNK_SMALL snakehead::Int three(std::variant<snakehead::Int, snakehead::str, std::monostate> v);
+SNK_SMALL Int three(std::variant<Int, str, std::monostate> v);
 
 // L59: def compared(p: A | None, v: int | None) -> int:
-SNK_SMALL snakehead::Int compared(A* p, std::variant<snakehead::Int, std::monostate> v);
+SNK_SMALL Int compared(A* p, Optional<Int> v);
 
 // L68: def displays(v: int | str) -> None:
-SNK_SMALL void displays(std::variant<snakehead::Int, snakehead::str> v);
+SNK_SMALL void displays(std::variant<Int, str> v);
 
 // L73: def subclass(p: A | None, q: A | int) -> int:
-SNK_SMALL snakehead::Int subclass(A* p, std::variant<A*, snakehead::Int> q);
+SNK_SMALL Int subclass(A* p, std::variant<A*, Int> q);
 
 // L80: def looked_up(d: dict[int, int], k: int) -> int:
-SNK_SMALL snakehead::Int looked_up(snakehead::dict<snakehead::Int, snakehead::Int> d,
-        snakehead::Int k);
+SNK_SMALL Int looked_up(dict<Int, Int> d, Int k);
 
 // L88: def floats(q: float | None) -> float:
-SNK_SMALL double floats(std::variant<double, std::monostate> q);
+SNK_SMALL double floats(Optional<double> q);
 
 // narrowed_by_assignment_asked.py's top, which the initialisation runs.
 void snk_h_top();

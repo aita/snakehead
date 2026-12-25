@@ -17,20 +17,22 @@ import snakehead;
 
 namespace snk::visibility {
 
+constexpr const char* snk_file_ = "visibility.py";
+
 // L10: def __init__(self, base: int) -> None:
-SNK_SMALL void Helper_::init_(snakehead::Int base)
+SNK_SMALL void Helper_::init_(Int base)
 {
-    this->base = snakehead::stored<snakehead::Int>(this, base);
+    this->base = py::stored<Int>(this, base);
 }
 
 // L13: def apply(self, x: int) -> int:
-SNK_SMALL snakehead::Int Helper_::apply(snakehead::Int x)
+SNK_SMALL Int Helper_::apply(Int x)
 {
-    return snakehead::own::add<2>(base, x * snakehead::Int(SCALE));
+    return py::own::add<2>(this->base, x * Int(SCALE));
 }
 
 // L17: def _shifted(x: int) -> int:
-SNK_SMALL snakehead::Int _shifted(snakehead::Int x)
+SNK_SMALL Int _shifted(Int x)
 {
     return x + OFFSET_;
 }
@@ -40,12 +42,12 @@ SNK_SMALL snakehead::Int _shifted(snakehead::Int x)
 namespace snk::visibility {
 
 // L21: def compute(x: int) -> int:
-SNK_SMALL snakehead::Int compute(snakehead::Int x)
+SNK_SMALL Int compute(Int x)
 {
-    SNK_DEF("compute", 21, snakehead::Int);
+    SNK_DEF("compute", 21, Int);
 
-    snakehead::stack<Helper_> _helper_obj;
-    return snakehead::init(_helper_obj.make(), ::snk::visibility::_shifted(x))->apply(x);
+    py::stack<Helper_> _helper_obj;
+    return py::init(_helper_obj.make(), visibility::_shifted(x))->apply(x);
 }
 
 // L25: def main() -> None:
@@ -54,16 +56,16 @@ void main()
     SNK_DEF("main", 25, void);
 
     // L26: print(compute(2), compute(-1))
-    snakehead::Int compute_1 = ::snk::visibility::compute(2);  SNK_CHECK(26);
-    snakehead::Int compute_2 = ::snk::visibility::compute(-1);  SNK_CHECK(26);
-    snakehead::print(compute_1, compute_2);  SNK_CHECK(26);
+    Int compute_1 = visibility::compute(2);  SNK_CHECK(26);
+    Int compute_2 = visibility::compute(-1);  SNK_CHECK(26);
+    py::print(compute_1, compute_2);  SNK_CHECK(26);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Helper_::trace_fields(snakehead::Tracer& t) const
+void Helper_::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->base);
+    py::trace(t, this->base);
 }
 
 SNK_CLASS_TABLES(Helper_, "_Helper", "__main__");

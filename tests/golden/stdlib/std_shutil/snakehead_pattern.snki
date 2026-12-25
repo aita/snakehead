@@ -15,4 +15,4 @@ class Pattern: heap
   def __init__(pattern: str, fold: bool, sep: str) -> None: may raise IndexError, KeyError, ValueError; may allocate; escapes pattern, fold, sep
   def matches(name: str) -> bool: may raise IndexError; may allocate
 def $init() -> None: noalloc
-cpp-interface 2ce27963936bc4a2f1487f5254c0f035
+cpp-interface c6dfb62f13169c64081f898d4a10bec1

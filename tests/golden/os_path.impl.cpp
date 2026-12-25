@@ -26,88 +26,79 @@ import snakehead_osbase;
 
 namespace snk::os_path {
 
+using py::Int, py::ValueError, py::set, py::tuple_of;
+
+constexpr const char* snk_file_ = "os_path.py";
+
 // L12: def main() -> None:
 void main()
 {
     SNK_DEF("main", 12, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_32, (snakehead::str) p,
-            (snakehead::str) snk_u, (std::pair<snakehead::str, snakehead::str>) split_1,
-            (std::pair<snakehead::str, snakehead::str>) splitext_1,
-            (std::tuple<snakehead::str, snakehead::str, snakehead::str>) snk_u_1,
-            (snakehead::str) normpath_1, (snakehead::str) snk_u_3, (snakehead::str) dirname_1,
-            (std::pair<snakehead::str, snakehead::str>) snk_u_4,
-            (std::pair<snakehead::str, snakehead::str>) splitext_2,
-            (std::tuple<snakehead::str, snakehead::str, snakehead::str>) snk_u_5,
-            (snakehead::str) normpath_2, (snakehead::str) commonpath_1,
-            (snakehead::str) commonpath_2, (snakehead::str) commonprefix_1,
-            (snakehead::str) commonpath_3, (snakehead::str) relpath_1, (snakehead::str) relpath_2,
-            (snakehead::list<snakehead::str>) snk_h_comp_25_10,
-            (snakehead::shadow::ErasedWide) snk_held_33, (snakehead::str) snk_h_v_p_25_10,
-            (snakehead::set<snakehead::str>) names, (snakehead::str) commonpath_4,
-            (snakehead::str) commonpath_5, (snakehead::str) commonprefix_2,
-            (::snk::snakehead_osbase::AllowMissing*) snk_h_print_arg0_29_4,
-            (snakehead::list<snakehead::str>) none, (snakehead::shadow::ErasedWide) snk_held_34,
-            (snakehead::list<snakehead::str>) paths, (snakehead::str) tmp_2,
-            (snakehead::shadow::ErasedWide) snk_held_35, (snakehead::str) text,
-            (snakehead::str) expandvars_1, (snakehead::str) abspath_1, (snakehead::str) realpath_1,
-            (snakehead::str) getcwd_1, (snakehead::str) realpath_2);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (str) p, (str) snk_u, (std::pair<str, str>) split_1,
+            (std::pair<str, str>) splitext_1, (std::tuple<str, str, str>) snk_u_1, (str) normpath_1,
+            (str) snk_u_3, (str) dirname_1, (std::pair<str, str>) snk_u_4,
+            (std::pair<str, str>) splitext_2, (std::tuple<str, str, str>) snk_u_5, (str) normpath_2,
+            (str) commonpath_1, (str) commonpath_2, (str) commonprefix_1, (str) commonpath_3,
+            (str) relpath_1, (str) relpath_2, (list<str>) comp, (py::shadow::ErasedWide) held_2,
+            (str) p_2, (set<str>) names, (str) commonpath_4, (str) commonpath_5,
+            (str) commonprefix_2, (::snk::snakehead_osbase::AllowMissing*) print_arg0,
+            (list<str>) none, (py::shadow::ErasedWide) held_3, (list<str>) paths, (str) tmp_2,
+            (py::shadow::ErasedWide) held_4, (str) text, (str) expandvars_1, (str) abspath_1,
+            (str) realpath_1, (str) getcwd_1, (str) realpath_2);
 
     ::snk::snakehead_osbase::environ_->snk_u_ZuZusetitem_Zu("HOME", "/home/me/");  SNK_CHECK_GC(13);
     ::snk::snakehead_osbase::environ_->snk_u_ZuZusetitem_Zu("USERPROFILE", "C:\\Users\\me");
             SNK_CHECK(14);
     ::snk::snakehead_osbase::environ_->snk_u_ZuZusetitem_Zu("USERNAME", "me");  SNK_CHECK(15);
     {
-        auto&& snk_held_32 = ::snk::os_path::PATHS;  SNK_KEEP(snk_held_32);
-        for (snakehead::str p : snk_held_32) {  SNK_KEEP(p); SNK_GC_POLL(16);
+        auto&& held = os_path::PATHS;  SNK_KEEP(held);
+        for (str p : held) {  SNK_KEEP(p); SNK_GC_POLL(16);
             // L17: print(repr(p), posixpath.split(p), posixpath.splitext(p),
             //         posixpath.splitroot(p), posixpath.normpath(p), posixpath.isabs(p),
             //            posixpath.basename(p), posixpath.dirname(p), posixpath.expanduser(p),
             //         posixpath.join(p, "x"), posixpath.join("y", p, "z"))
-            snakehead::str snk_u = snakehead::repr(p);  SNK_KEEP(snk_u, p);
-            std::pair<snakehead::str, snakehead::str> split_1 =
-                    ::snk::posixpath::split(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p});  SNK_KEEP(split_1); SNK_CHECK(17);
-            std::pair<snakehead::str, snakehead::str> splitext_1 =
+            str snk_u = py::repr(p);  SNK_KEEP(snk_u, p);
+            std::pair<str, str> split_1 = ::snk::posixpath::split(
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p});  SNK_KEEP(split_1); SNK_CHECK(17);
+            std::pair<str, str> splitext_1 =
                     ::snk::posixpath::splitext(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p});  SNK_KEEP(splitext_1); SNK_CHECK(17);
-            std::tuple<snakehead::str, snakehead::str, snakehead::str> snk_u_1 =
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p});  SNK_KEEP(splitext_1); SNK_CHECK(17);
+            std::tuple<str, str, str> snk_u_1 =
                     ::snk::posixpath::splitroot(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p});  SNK_KEEP(snk_u_1);
-            snakehead::str normpath_1 = ::snk::posixpath::normpath(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p});  SNK_KEEP(normpath_1); SNK_CHECK(17);
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p});  SNK_KEEP(snk_u_1);
+            str normpath_1 = ::snk::posixpath::normpath(
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p});  SNK_KEEP(normpath_1); SNK_CHECK(17);
             bool snk_u_2 = ::snk::posixpath::isabs(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p});
-            snakehead::str snk_u_3 = ::snk::posixpath::basename(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p});  SNK_KEEP(snk_u_3);
-            snakehead::str dirname_1 = ::snk::posixpath::dirname(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p});  SNK_KEEP(dirname_1); SNK_CHECK(18);
-            snakehead::print(snk_u, split_1, splitext_1, snk_u_1, normpath_1, snk_u_2, snk_u_3,
-                    snakehead::line_arg(dirname_1),
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p});
+            str snk_u_3 = ::snk::posixpath::basename(
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p});  SNK_KEEP(snk_u_3);
+            str dirname_1 = ::snk::posixpath::dirname(
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p});  SNK_KEEP(dirname_1); SNK_CHECK(18);
+            py::print(snk_u, split_1, splitext_1, snk_u_1, normpath_1, snk_u_2, snk_u_3,
+                    py::line_arg(dirname_1),
                             ::snk::posixpath::expanduser(
-                            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                            std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, p}),
                             ::snk::posixpath::join(
-                            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                            std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, p},
-                            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                            snakehead::str>>{
-                            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                            tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                            std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, "x"}}),
                             ::snk::posixpath::join(
-                            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                            std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, "y"},
-                            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                            snakehead::str>>{
-                            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                            tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                            std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, p},
-                            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                            std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, "z"}}));
                     SNK_KEEP(normpath_1, snk_u, snk_u_1, snk_u_3, split_1, splitext_1);
                     SNK_DROP(dirname_1, normpath_1, snk_u, snk_u_1, snk_u_3, split_1, splitext_1);
@@ -116,114 +107,95 @@ void main()
             //         ntpath.normpath(p), ntpath.isabs(p), ntpath.basename(p),
             //            ntpath.splitdrive(p), ntpath.normcase(p), ntpath.expanduser(p),
             //         ntpath.join(p, "x"), ntpath.join("C:\\y", p, "z"), ntpath.join("d:y", p))
-            std::pair<snakehead::str, snakehead::str> snk_u_4 =
-                    ::snk::ntpath::split(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p});  SNK_KEEP(snk_u_4);
-            std::pair<snakehead::str, snakehead::str> splitext_2 =
-                    ::snk::ntpath::splitext(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+            std::pair<str, str> snk_u_4 = ::snk::ntpath::split(
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p});  SNK_KEEP(snk_u_4);
+            std::pair<str, str> splitext_2 =
+                    ::snk::ntpath::splitext(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, p});  SNK_KEEP(splitext_2); SNK_CHECK(19);
-            std::tuple<snakehead::str, snakehead::str, snakehead::str> snk_u_5 =
-                    ::snk::ntpath::splitroot(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+            std::tuple<str, str, str> snk_u_5 =
+                    ::snk::ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, p});  SNK_KEEP(snk_u_5);
-            snakehead::str normpath_2 = ::snk::ntpath::normpath(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p});  SNK_KEEP(normpath_2); SNK_CHECK(19);
-            snakehead::print("  ", snk_u_4, splitext_2, snk_u_5, normpath_2,
-                    ::snk::ntpath::isabs(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+            str normpath_2 = ::snk::ntpath::normpath(
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p});  SNK_KEEP(normpath_2); SNK_CHECK(19);
+            py::print("  ", snk_u_4, splitext_2, snk_u_5, normpath_2,
+                    ::snk::ntpath::isabs(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, p}),
-                    ::snk::ntpath::basename(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                    ::snk::ntpath::basename(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, p}),
-                    ::snk::ntpath::splitdrive(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                    ::snk::ntpath::splitdrive(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, p}),
-                    ::snk::ntpath::normcase(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                    ::snk::ntpath::normcase(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, p}),
-                    ::snk::ntpath::expanduser(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                    ::snk::ntpath::expanduser(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, p}),
-                    ::snk::ntpath::join(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                    ::snk::ntpath::join(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, p},
-                    snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                    snakehead::str>>{
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, "x"}}),
-                    ::snk::ntpath::join(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                    tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    "x"}}),
+                    ::snk::ntpath::join(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, "C:\\y"},
-                    snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                    snakehead::str>>{
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p},
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, "z"}}),
-                    ::snk::ntpath::join(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+                    tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, p},
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    "z"}}),
+                    ::snk::ntpath::join(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, "d:y"},
-                    snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                    snakehead::str>>{
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, p}}));
+                    tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p}}));
                     SNK_KEEP(normpath_2, snk_u_4, snk_u_5, splitext_2);
                     SNK_DROP(normpath_2, snk_u_4, snk_u_5, splitext_2); SNK_CHECK(19);
         }
     }
     // L21: print(posixpath.commonpath(["/a/b/c", "/a/b", "/a/./b/d"]), posixpath.commonpath(["a/b",
     //         "c"]) == "", posixpath.commonprefix(["abc", "abd", "ab"]))
-    snakehead::str commonpath_1 = ::snk::posixpath::commonpath(
-            snakehead::iter_list(snakehead::list<snakehead::str>{"/a/b/c", "/a/b", "/a/./b/d"}));
+    str commonpath_1 = ::snk::posixpath::commonpath(
+            py::iter_list(list<str>{"/a/b/c", "/a/b", "/a/./b/d"}));
             SNK_KEEP(commonpath_1); SNK_CHECK_GC(21);
-    snakehead::str commonpath_2 = ::snk::posixpath::commonpath(
-            snakehead::iter_list(snakehead::list<snakehead::str>{"a/b", "c"}));
+    str commonpath_2 = ::snk::posixpath::commonpath(py::iter_list(list<str>{"a/b", "c"}));
             SNK_KEEP(commonpath_2); SNK_CHECK_GC(21);
-    snakehead::str commonprefix_1 = ::snk::posixpath::commonprefix(
-            snakehead::iter_list(snakehead::list<snakehead::str>{"abc", "abd", "ab"}));
+    str commonprefix_1 = ::snk::posixpath::commonprefix(
+            py::iter_list(list<str>{"abc", "abd", "ab"}));
             SNK_KEEP(commonprefix_1); SNK_CHECK_GC(21);
-    snakehead::print(commonpath_1, commonpath_2 == "", commonprefix_1);
+    py::print(commonpath_1, commonpath_2 == "", commonprefix_1);
             SNK_KEEP(commonpath_1, commonprefix_1);
             SNK_DROP(commonpath_1, commonpath_2, commonprefix_1); SNK_CHECK_GC(21);
     // L22: print(ntpath.commonpath(["C:\\a\\b", "c:/A/b/c"]), posixpath.relpath("/a/b/c", "/a/d"),
     //         posixpath.relpath("/a", "/a"), ntpath.relpath("C:\\a\\b", "c:\\A\\c"))
-    snakehead::str commonpath_3 = ::snk::ntpath::commonpath(
-            snakehead::iter_list(snakehead::list<snakehead::str>{"C:\\a\\b", "c:/A/b/c"}));
+    str commonpath_3 = ::snk::ntpath::commonpath(py::iter_list(list<str>{"C:\\a\\b", "c:/A/b/c"}));
             SNK_KEEP(commonpath_3); SNK_CHECK_GC(22);
-    snakehead::str relpath_1 = ::snk::posixpath::relpath(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            "/a/b/c"},
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+    str relpath_1 = ::snk::posixpath::relpath(
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "/a/b/c"},
+            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<1>, "/a/d"});  SNK_KEEP(relpath_1); SNK_CHECK(22);
-    snakehead::str relpath_2 = ::snk::posixpath::relpath(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            "/a"},
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+    str relpath_2 = ::snk::posixpath::relpath(
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "/a"},
+            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<1>, "/a"});  SNK_KEEP(relpath_2); SNK_CHECK(22);
-    snakehead::str relpath_3 = ::snk::ntpath::relpath(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
+    str relpath_3 = ::snk::ntpath::relpath(
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             "C:\\a\\b"},
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<1>, "c:\\A\\c"});  SNK_CHECK(22);
-    snakehead::print(commonpath_3, relpath_1, relpath_2, relpath_3);
+    py::print(commonpath_3, relpath_1, relpath_2, relpath_3);
             SNK_KEEP(commonpath_3, relpath_1, relpath_2);
             SNK_DROP(commonpath_3, relpath_1, relpath_2); SNK_CHECK_GC(22);
-    snakehead::print(::snk::posixpath::sep, ::snk::os_path::union_text_(::snk::posixpath::altsep),
+    py::print(::snk::posixpath::sep, os_path::union_text_(::snk::posixpath::altsep),
             ::snk::posixpath::pathsep, ::snk::posixpath::defpath, ::snk::posixpath::devnull,
             ::snk::posixpath::curdir, ::snk::posixpath::pardir, ::snk::posixpath::extsep);
             SNK_CHECK_GC(23);
-    snakehead::print(::snk::ntpath::sep, ::snk::os_path::union_text_(::snk::ntpath::altsep),
+    py::print(::snk::ntpath::sep, os_path::union_text_(::snk::ntpath::altsep),
             ::snk::ntpath::pathsep, ::snk::ntpath::defpath, ::snk::ntpath::devnull,
             ::snk::ntpath::curdir, ::snk::ntpath::pardir, ::snk::ntpath::extsep);  SNK_CHECK_GC(24);
     // L25: print([p for p in ["nul", "nul .txt", "a/NUL", "com1.x", "com0", "a.", "a ", "..",
     //         "a:b", "a\x1f", "a*", "lpt\xb9", "c:/x", "conin$", "con1"] if ntpath.isreserved(p)])
-    snakehead::list<snakehead::str> snk_h_comp_25_10;  SNK_KEEP(snk_h_comp_25_10);
+    list<str> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_33 = [] {
-            static constexpr snakehead::TextRow snk_rows_[] = {
+        auto&& held_2 = [] {
+            static constexpr py::TextRow snk_rows_[] = {
                 "nul",
                 "nul .txt",
                 "a/NUL",
@@ -240,85 +212,75 @@ void main()
                 "conin$",
                 "con1",
             };
-            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-        }();  SNK_KEEP(snk_held_33);
-        for (snakehead::str snk_h_v_p_25_10 : snk_held_33) {
-                    SNK_KEEP(snk_h_v_p_25_10); SNK_GC_POLL(25);
+            return py::of_rows<list<str>>(snk_rows_);
+        }();  SNK_KEEP(held_2);
+        for (str p_2 : held_2) {  SNK_KEEP(p_2); SNK_GC_POLL(25);
             // L25: [p for p in ["nul", "nul .txt", "a/NUL", "com1.x", "com0", "a.", "a ", "..",
             //         "a:b", "a\x1f", "a*", "lpt\xb9", "c:/x", "conin$", "con1"] if
             //         ntpath.isreserved(p)])
             bool isreserved_1 = ::snk::ntpath::isreserved(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, snk_h_v_p_25_10});  SNK_CHECK(25);
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    p_2});  SNK_CHECK(25);
             if (isreserved_1) {
-                snk_h_comp_25_10.append(snk_h_v_p_25_10);
+                comp.append(p_2);
             }
         }
     }
-    snakehead::print(snk_h_comp_25_10);
-            SNK_KEEP(snk_h_comp_25_10); SNK_DROP(snk_h_comp_25_10); SNK_CHECK_GC(25);
-    snakehead::set<snakehead::str> names = snakehead::set<snakehead::str>{"/a/b", "/a/c"};
-            SNK_KEEP(names);
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(25);
+    set<str> names = set<str>{"/a/b", "/a/c"};  SNK_KEEP(names);
     // L27: print(posixpath.commonpath(sorted(names)), posixpath.commonpath(iter(["/a", "/a/b"])),
     //         posixpath.commonprefix(sorted(names)), posixpath.isjunction("a"),
     //            ntpath.isjunction("a"))
-    snakehead::str commonpath_4 = ::snk::posixpath::commonpath(
-            snakehead::iter_list(names.sorted()));  SNK_KEEP(commonpath_4); SNK_CHECK_GC(27);
-    snakehead::str commonpath_5 = ::snk::posixpath::commonpath(
-            snakehead::iter_list(snakehead::list<snakehead::str>{"/a", "/a/b"}));
+    str commonpath_4 = ::snk::posixpath::commonpath(py::iter_list(names.sorted()));
+            SNK_KEEP(commonpath_4); SNK_CHECK_GC(27);
+    str commonpath_5 = ::snk::posixpath::commonpath(py::iter_list(list<str>{"/a", "/a/b"}));
             SNK_KEEP(commonpath_5); SNK_CHECK_GC(27);
-    snakehead::str commonprefix_2 = ::snk::posixpath::commonprefix(
-            snakehead::iter_list(names.sorted()));
+    str commonprefix_2 = ::snk::posixpath::commonprefix(py::iter_list(names.sorted()));
             SNK_KEEP(commonprefix_2); SNK_DROP(names); SNK_CHECK_GC(27);
     bool snk_u_6 = ::snk::posixpath::isjunction(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            "a"});
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "a"});
     bool isjunction_1 = ::snk::snakehead_osbase::isjunction(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            "a"});  SNK_CHECK(28);
-    snakehead::print(commonpath_4, commonpath_5, commonprefix_2, snk_u_6,
-            snakehead::line_arg(isjunction_1));
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "a"});
+            SNK_CHECK(28);
+    py::print(commonpath_4, commonpath_5, commonprefix_2, snk_u_6,
+            py::line_arg(isjunction_1));
             SNK_KEEP(commonpath_4, commonpath_5, commonprefix_2);
             SNK_DROP(commonpath_4, commonpath_5, commonprefix_2); SNK_CHECK_GC(28);
     // L29: print(os.path.ALLOW_MISSING, os.path.isjunction("none"))
-    ::snk::snakehead_osbase::AllowMissing* snk_h_print_arg0_29_4 =
-            ::snk::snakehead_osbase::ALLOW_MISSING;  SNK_KEEP(snk_h_print_arg0_29_4);
-    bool snk_h_print_arg1_29_4 = ::snk::snakehead_osbase::isjunction(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            "none"});  SNK_CHECK(29);
-    snakehead::str snk_h_print_text0_29_4 = snk_h_print_arg0_29_4->str_();
-            SNK_DROP(snk_h_print_arg0_29_4);
-    snakehead::print(snk_h_print_text0_29_4, snk_h_print_arg1_29_4);  SNK_CHECK_GC(29);
-    snakehead::list<snakehead::str> none;  SNK_KEEP(none);
+    ::snk::snakehead_osbase::AllowMissing* print_arg0 = ::snk::snakehead_osbase::ALLOW_MISSING;
+            SNK_KEEP(print_arg0);
+    bool print_arg1 = ::snk::snakehead_osbase::isjunction(
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "none"});
+            SNK_CHECK(29);
+    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0);
+    py::print(print_text0, print_arg1);  SNK_CHECK_GC(29);
+    list<str> none;  SNK_KEEP(none);
     {
-        auto&& snk_held_34 = snakehead::list<snakehead::list<snakehead::str>>{
-                snakehead::list<snakehead::str>{"/a", "b"}, none};  SNK_KEEP(snk_held_34);
-        for (snakehead::list<snakehead::str> paths : snk_held_34) {
-                    SNK_KEEP(paths); SNK_GC_POLL(31);
+        auto&& held_3 = list<list<str>>{list<str>{"/a", "b"}, none};  SNK_KEEP(held_3);
+        for (list<str> paths : held_3) {  SNK_KEEP(paths); SNK_GC_POLL(31);
             SNK_TRY {
-                ::snk::posixpath::commonpath(snakehead::iter_list(paths));
-                        SNK_KEEP(paths); SNK_CHECK(33);
-            } SNK_EXCEPT(snakehead::ValueError, e) {
+                ::snk::posixpath::commonpath(py::iter_list(paths));  SNK_KEEP(paths); SNK_CHECK(33);
+            } SNK_EXCEPT(ValueError, e) {
                 // L35: print(e)
-                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(35);
-                snakehead::print(tmp_1);  SNK_CHECK(35);
+                str tmp_1 = py::exception_str(e);  SNK_CHECK(35);
+                py::print(tmp_1);  SNK_CHECK(35);
             } SNK_END_TRY
         }
     }
     SNK_TRY {
-        ::snk::posixpath::relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+        ::snk::posixpath::relpath(std::variant<::snk::snakehead_files::PathLike*, str>{
                 std::in_place_index<1>, ""},
-                std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+                std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                 std::in_place_index<2>});  SNK_CHECK(37);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+    } SNK_EXCEPT(ValueError, e) {
         // L39: print(e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
-        snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(39);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
+        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(39);
     } SNK_END_TRY
     ::snk::snakehead_osbase::environ_->snk_u_ZuZusetitem_Zu("V", "val");  SNK_CHECK(40);
     {
-        auto&& snk_held_35 = [] {
-            static constexpr snakehead::TextRow snk_rows_[] = {
+        auto&& held_4 = [] {
+            static constexpr py::TextRow snk_rows_[] = {
                 "$V",
                 "${V}",
                 "a$V/b",
@@ -332,65 +294,62 @@ void main()
                 "%none%x",
                 "%%V%",
             };
-            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-        }();  SNK_KEEP(snk_held_35);
-        for (snakehead::str text : snk_held_35) {  SNK_KEEP(text); SNK_GC_POLL(41);
+            return py::of_rows<list<str>>(snk_rows_);
+        }();  SNK_KEEP(held_4);
+        for (str text : held_4) {  SNK_KEEP(text); SNK_GC_POLL(41);
             // L42: print(posixpath.expandvars(text), ntpath.expandvars(text))
-            snakehead::str expandvars_1 = ::snk::posixpath::expandvars(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, text});  SNK_KEEP(expandvars_1);
-            snakehead::str expandvars_2 = ::snk::ntpath::expandvars(
-                    std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-                    std::in_place_index<1>, text});
-            snakehead::print(expandvars_1, expandvars_2);
+            str expandvars_1 = ::snk::posixpath::expandvars(
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    text});  SNK_KEEP(expandvars_1);
+            str expandvars_2 = ::snk::ntpath::expandvars(
+                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                    text});
+            py::print(expandvars_1, expandvars_2);
                     SNK_KEEP(expandvars_1); SNK_DROP(expandvars_1); SNK_CHECK(42);
         }
     }
     // L43: print(os.path.join("a", "b") == "a" + os.sep + "b", os.path.isabs(os.path.abspath("x")),
     //         os.path.realpath(".") == os.path.realpath(os.getcwd()))
     bool snk_u_7 = ::snk::os::path::join(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            "a"},
-            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            "b"}}) == snakehead::format("a", ::snk::os::path::sep, "b");  SNK_GC();
-    snakehead::str abspath_1 = ::snk::os::path::abspath(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            "x"});  SNK_KEEP(abspath_1); SNK_CHECK(43);
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "a"},
+            tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "b"}}) ==
+            py::format("a", ::snk::os::path::sep, "b");  SNK_GC();
+    str abspath_1 = ::snk::os::path::abspath(
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "x"});
+            SNK_KEEP(abspath_1); SNK_CHECK(43);
     bool snk_u_8 = ::snk::os::path::isabs(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             abspath_1});  SNK_DROP(abspath_1);
-    snakehead::str realpath_1 = ::snk::os::path::realpath(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            "."}, std::variant<::snk::snakehead_osbase::AllowMissing*, bool>{std::in_place_index<1>,
+    str realpath_1 = ::snk::os::path::realpath(
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "."},
+            std::variant<::snk::snakehead_osbase::AllowMissing*, bool>{std::in_place_index<1>,
             false});  SNK_KEEP(realpath_1); SNK_CHECK(43);
-    snakehead::str getcwd_1 = ::snk::snakehead_osbase::getcwd();  SNK_KEEP(getcwd_1); SNK_CHECK(43);
-    snakehead::str realpath_2 = ::snk::os::path::realpath(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            getcwd_1},
+    str getcwd_1 = ::snk::snakehead_osbase::getcwd();  SNK_KEEP(getcwd_1); SNK_CHECK(43);
+    str realpath_2 = ::snk::os::path::realpath(
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, getcwd_1},
             std::variant<::snk::snakehead_osbase::AllowMissing*, bool>{std::in_place_index<1>,
             false});  SNK_KEEP(realpath_2); SNK_DROP(getcwd_1); SNK_CHECK(43);
-    snakehead::print(snk_u_7, snk_u_8, realpath_1 == realpath_2);
+    py::print(snk_u_7, snk_u_8, realpath_1 == realpath_2);
             SNK_DROP(realpath_1, realpath_2); SNK_GC();
     // L44: print(os.path.isdir("."), os.path.isfile("."), os.path.exists("none"),
     //         os.path.ismount("/"), os.path.splitext("x.py"))
     bool isdir_1 = ::snk::posixpath::isdir(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-            std::in_place_index<2>, "."});  SNK_CHECK(44);
+            std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>, "."});
+            SNK_CHECK(44);
     bool isfile_1 = ::snk::posixpath::isfile(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-            std::in_place_index<2>, "."});  SNK_CHECK(44);
+            std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>, "."});
+            SNK_CHECK(44);
     bool exists_1 = ::snk::posixpath::exists(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-            std::in_place_index<2>, "none"});  SNK_CHECK(44);
+            std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
+            "none"});  SNK_CHECK(44);
     bool ismount_1 = ::snk::os::path::ismount(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            "/"});  SNK_CHECK(44);
-    std::pair<snakehead::str, snakehead::str> splitext_3 =
-            ::snk::os::path::splitext(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            "x.py"});  SNK_CHECK(44);
-    snakehead::print(isdir_1, isfile_1, exists_1, ismount_1, splitext_3);  SNK_CHECK_GC(44);
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "/"});
+            SNK_CHECK(44);
+    std::pair<str, str> splitext_3 =
+            ::snk::os::path::splitext(std::variant<::snk::snakehead_files::PathLike*, str>{
+            std::in_place_index<1>, "x.py"});  SNK_CHECK(44);
+    py::print(isdir_1, isfile_1, exists_1, ismount_1, splitext_3);  SNK_CHECK_GC(44);
 }
 
 // os_path.py's top, which the initialisation runs.
@@ -402,8 +361,8 @@ void snk_h_top()
     ::snk::os::snk_h_init();  SNK_CHECK(4);
     ::snk::posixpath::snk_h_init();  SNK_CHECK(5);
 
-    ::snk::os_path::PATHS = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+    os_path::PATHS = py::stored_global<list<str>>([] {
+        static constexpr py::TextRow snk_rows_[] = {
             "",
             "a",
             "/",
@@ -437,29 +396,29 @@ void snk_h_top()
             "C:\\..\\x",
             "x:y:z",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        return py::of_rows<list<str>>(snk_rows_);
     }());
 
-    ::snk::os_path::main();  SNK_CHECK(47);
+    os_path::main();  SNK_CHECK(47);
 }
 
 // The module's initialisation (os_path.py's top): it runs once, at the first import of the module
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -472,7 +431,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::os_path::snk_h_init();  SNK_CHECK(3);
+    os_path::snk_h_init();  SNK_CHECK(3);
 }
 
 }  // namespace snk::os_path

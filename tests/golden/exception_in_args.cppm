@@ -12,30 +12,35 @@ export module exception_in_args;
 
 import snakehead;
 
+namespace snk::exception_in_args {
+
+namespace py = snakehead;
+using py::Exception, py::str;
+
+}  // namespace snk::exception_in_args
+
 export namespace snk::exception_in_args {
 
-inline constexpr const char* snk_file_ = "exception_in_args.py";
-
 // L1: class A(Exception):
-struct A : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct A : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L2: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
     // L5: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L9: class B(Exception):
-struct B : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct B : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline A* e{};
@@ -43,11 +48,11 @@ inline B* b{};
 inline B* c{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, e);
-    snakehead::trace(snk_h_tracer, b);
-    snakehead::trace(snk_h_tracer, c);
+    py::trace(tracer, e);
+    py::trace(tracer, b);
+    py::trace(tracer, c);
 }
 
 // exception_in_args.py's top, which the initialisation runs.

@@ -16,60 +16,64 @@ import snakehead;
 
 namespace snk::uncaught {
 
+using py::BaseException;
+
+constexpr const char* snk_file_ = "uncaught.py";
+
 // L6: def __init__(self, name: str) -> None:
-SNK_SMALL void Shape::init_(snakehead::str name)
+SNK_SMALL void Shape::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    sides = 0;
+    this->name = py::stored<str>(this, name);
+    this->sides = 0;
 }
 
 // L12: def __init__(self, size: int) -> None:
-SNK_SMALL void Square::init_(snakehead::Int size)
+SNK_SMALL void Square::init_(Int size)
 {
     SNK_DEF("__init__", 12, void);
 
     Shape::init_("rect");
-    name = snakehead::stored<snakehead::str>(this, "square");
-    sides = 4;
-    this->size = snakehead::stored<snakehead::Int>(this, size);
+    this->name = py::stored<str>(this, "square");
+    this->sides = 4;
+    this->size = py::stored<Int>(this, size);
 }
 
 // L20: def __init__(self, code: int) -> None:
-SNK_SMALL void Boom::init_(snakehead::Int code)
+SNK_SMALL void Boom::init_(Int code)
 {
     SNK_DEF("__init__", 20, void);
 
-    snakehead::set_exception_args(this);
-    this->code = snakehead::stored<snakehead::Int>(this, code);
+    py::set_exception_args(this);
+    this->code = py::stored<Int>(this, code);
 }
 
 // L25: def inner(n: int) -> int:
-snakehead::Int inner(snakehead::Int n)
+Int inner(Int n)
 {
-    SNK_DEF("inner", 25, snakehead::Int);
+    SNK_DEF("inner", 25, Int);
 
     if (n > 2) {
         // L27: raise Boom(n)
-        Boom* boom_1 = snakehead::init(snakehead::make<Boom>(), n);  SNK_CHECK(27);
+        Boom* boom_1 = py::init(py::make<Boom>(), n);  SNK_CHECK(27);
         SNK_RAISE(boom_1, 27);
     }
     return n;
 }
 
 // L31: def middle(n: int) -> int:
-snakehead::Int middle(snakehead::Int n)
+Int middle(Int n)
 {
-    SNK_DEF("middle", 31, snakehead::Int);
+    SNK_DEF("middle", 31, Int);
 
-    snakehead::Int result = 0;  SNK_ROOTS(n, result);
+    Int result = 0;  SNK_ROOTS(n, result);
     SNK_TRY {
         // L33: return inner(n)
-        snakehead::Int inner_1 = ::snk::uncaught::inner(n);  SNK_CHECK(33);
+        Int inner_1 = uncaught::inner(n);  SNK_CHECK(33);
         result = inner_1;  SNK_KEEP(result);
     } SNK_EXCEPT(Boom, b) {
-        snakehead::print("seen", b->code);  SNK_CHECK_GC(35);
+        py::print("seen", b->code);  SNK_CHECK_GC(35);
         // L36: raise
-        snakehead::raise(b);  SNK_PASS(); SNK_GC();
+        py::raise(b);  SNK_PASS(); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -77,55 +81,54 @@ snakehead::Int middle(snakehead::Int n)
 // L39: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 39, void);  SNK_ROOTS((snakehead::stack<Square>) square_obj, (Square*) s);
+    SNK_DEF("main", 39, void);  SNK_ROOTS((py::stack<Square>) square_obj, (Square*) s);
 
-    snakehead::stack<Square> square_obj;  SNK_KEEP(square_obj);
-    Square* s = snakehead::init(square_obj.make(), 3);  SNK_KEEP(s); SNK_CHECK_GC(40);
-    snakehead::print(s->name, s->sides, s->size);  SNK_DROP(s); SNK_CHECK_GC(41);
+    py::stack<Square> square_obj;  SNK_KEEP(square_obj);
+    Square* s = py::init(square_obj.make(), 3);  SNK_KEEP(s); SNK_CHECK_GC(40);
+    py::print(s->name, s->sides, s->size);  SNK_DROP(s); SNK_CHECK_GC(41);
     SNK_TRY {
         // L43: print(middle(1))
-        snakehead::Int middle_1 = ::snk::uncaught::middle(1);  SNK_CHECK(43);
-        snakehead::print(middle_1);  SNK_CHECK_GC(43);
+        Int middle_1 = uncaught::middle(1);  SNK_CHECK(43);
+        py::print(middle_1);  SNK_CHECK_GC(43);
         // L44: print(middle(5))
-        snakehead::Int middle_2 = ::snk::uncaught::middle(5);  SNK_CHECK(44);
-        snakehead::print(middle_2);  SNK_CHECK_GC(44);
+        Int middle_2 = uncaught::middle(5);  SNK_CHECK(44);
+        py::print(middle_2);  SNK_CHECK_GC(44);
     } SNK_FINALLY {
-        snakehead::print("cleanup");  SNK_GC();
+        py::print("cleanup");  SNK_GC();
     } SNK_END_TRY
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Shape::trace_fields(snakehead::Tracer& t) const
+void Shape::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->sides);
+    py::trace(t, this->name);
+    py::trace(t, this->sides);
 }
 
 SNK_CLASS_TABLES(Shape, "Shape", "__main__");
 
-void Square::trace_fields(snakehead::Tracer& t) const
+void Square::trace_fields(py::Tracer& t) const
 {
     Shape::trace_fields(t);
-    snakehead::trace(t, this->size);
+    py::trace(t, this->size);
 }
 
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-        Shape::gc_type.finalize, false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
-        "__main__", snakehead::type_id("__main__", "Square"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Square>, 1, snakehead::ancestors<Shape>};
+const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shape::gc_type.finalize,
+        false, 0, &Square::descriptor};
+const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
+        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
+        py::ancestors<Shape>};
 
-void Boom::trace_fields(snakehead::Tracer& t) const
+void Boom::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->code);
+    py::trace(t, this->code);
 }
 
-const snakehead::GcType Boom::gc_type{sizeof(Boom), &snakehead::trace_object<Boom>, nullptr, false,
-        0, &Boom::descriptor};
-const snakehead::Descriptor Boom::descriptor{"Boom", &snakehead::Exception::descriptor,
-        &Boom::gc_type, "__main__", snakehead::type_id("__main__", "Boom"), snakehead::Kind::Class,
-        0, snakehead::object_offset_of<Boom>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Boom::gc_type{sizeof(Boom), &py::trace_object<Boom>, nullptr, false, 0,
+        &Boom::descriptor};
+const py::Descriptor Boom::descriptor{"Boom", &Exception::descriptor, &Boom::gc_type, "__main__",
+        py::type_id("__main__", "Boom"), py::Kind::Class, 0, py::object_offset_of<Boom>, 2,
+        py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::uncaught

@@ -1,19 +1,19 @@
 snakehead-sourcemap 1
 file overload_keyword_only.cppm overload_keyword_only.py
-24 6 class A:
-32 10 class B:
+29 6 class A:
+37 10 class B:
 file overload_keyword_only.impl.cpp overload_keyword_only.py
-22 18 def op(p: str, mode: str = "r", *, enc: str | None = None) -> A | B:
-25 19 if mode == "rb":
-26 20 return B()
-28 21 return A()
-32 28 def must(n: int | str, *, k: int = 1) -> int | str:
+24 18 def op(p: str, mode: str = "r", *, enc: str | None = None) -> A | B:
+26 19 if mode == "rb":
+27 20 return B()
+29 21 return A()
+33 28 def must(n: int | str, *, k: int = 1) -> int | str:
 35 29 return n if isinstance(n, str) else n + k
 40 32 def main() -> None:
-47 33 a = op("x", enc="utf-8")
-51 34 b: B = op("x", "rb")
-57 35 print(type(a).__name__, type(b).__name__, type(op("y")).__name__, type(op("y", "w", enc=None)).__name__)
-75 36 print(must(1, k=2), must("s"), must("s", k=4))
-f 41 89 32 main
-92 39 main()
-f 93 97 1 <module>
+46 33 a = op("x", enc="utf-8")
+49 34 b: B = op("x", "rb")
+53 35 print(type(a).__name__, type(b).__name__, type(op("y")).__name__, type(op("y", "w", enc=None)).__name__)
+67 36 print(must(1, k=2), must("s"), must("s", k=4))
+f 41 78 32 main
+81 39 main()
+f 82 86 1 <module>

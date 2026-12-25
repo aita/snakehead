@@ -1,77 +1,77 @@
 snakehead-sourcemap 1
 file names_of_classes.cppm names_of_classes.py
-89 14 class B:
-103 53 return lambda: B()
-109 26 class A:
-141 57 class D:
-154 88 class Fib:
-172 102 class S:
+93 14 class B:
+107 53 return lambda: B()
+113 26 class A:
+145 57 class D:
+158 88 class Fib:
+176 102 class S:
 file names_of_classes.impl.cpp names_of_classes.py
-24 15 def __init__(self) -> None:
-26 16 self.v = 1
-30 27 def __init__(self) -> None:
-34 28 self.B = 5
-35 29 self.helper = 6
-36 30 self.LIMIT = 7
-37 31 self.Color = Color.RED
-38 32 self.print = 8
-39 33 self.b = B()
-40 34 self.snakehead = 9
-41 35 self.std = 10
-f 31 42 27 __init__
-45 37 def go(self) -> int:
-53 38 b = B()
-55 39 print(self.print, len("abc"), f"{self.std}")
-60 40 c: B | None = self.b
-61 41 assert c is not None
-64 42 if self.Color == Color.RED:
-65 43 return b.v + self.B + helper(1) + self.helper + LIMIT + self.LIMIT + self.snakehead + c.v
-71 44 return 0
-f 46 72 37 go
-75 46 def make(self) -> "A":
-80 47 return A()
-f 76 83 46 make
-86 49 def B_(self) -> list[B]:
-90 50 return [B()]
-f 87 91 49 B_
-94 52 def cb(self) -> Callable[[], B]:
-98 53 return lambda: B()
-f 95 99 52 cb
-109 89 def __init__(self, n: int) -> None:
-111 90 self.n = n
-115 92 def Fib(self) -> int:
-117 93 return self.n
-121 95 def int(self) -> str:
-123 96 return "int"
-127 103 def __init__(self) -> None:
-129 104 self.S = 1
-133 106 def again(self) -> int:
-138 107 return S().S + self.S
-f 134 139 106 again
-142 53 return lambda: B()
-f 143 147 53 <lambda>
-150 19 def helper(n: int) -> int:
-152 20 return n + 1
-156 69 def make() -> B:
-160 70 return B()
-f 157 161 69 make
-164 73 def f(B: int) -> int:
-168 74 x = make()
-169 75 return x.v + B
-f 165 170 73 f
-173 78 def g() -> int:
-177 79 B = 3
-179 80 xs = [make()]
-181 81 y = xs[0]
-182 82 return y.v + B
-f 174 183 78 g
-186 62 a = A()
-205 63 print(a.go(), a.make().B, len(a.B_()), a.cb()().v)
-216 64 d = D(3)
-218 65 print(d.A, d.helper)
-220 66 print(Color.Color, Color.RED.value)
-224 85 print(f(1), g())
-228 99 print(Fib(1).Fib(), Fib(2).int())
-232 110 print(S().again())
-f 187 235 1 <module>
-239 62 a = A()
+28 15 def __init__(self) -> None:
+30 16 self.v = 1
+34 27 def __init__(self) -> None:
+38 28 self.B = 5
+39 29 self.helper = 6
+40 30 self.LIMIT = 7
+41 31 self.Color = Color.RED
+42 32 self.print = 8
+43 33 self.b = B()
+44 34 self.snakehead = 9
+45 35 self.std = 10
+f 35 46 27 __init__
+49 37 def go(self) -> int:
+56 38 b = B()
+58 39 print(self.print, len("abc"), f"{self.std}")
+63 40 c: B | None = self.b
+64 41 assert c is not None
+67 42 if self.Color == Color.RED:
+68 43 return b.v + self.B + helper(1) + self.helper + LIMIT + self.LIMIT + self.snakehead + c.v
+74 44 return 0
+f 50 75 37 go
+78 46 def make(self) -> "A":
+83 47 return A()
+f 79 85 46 make
+88 49 def B_(self) -> list[B]:
+92 50 return [B()]
+f 89 93 49 B_
+96 52 def cb(self) -> Callable[[], B]:
+100 53 return lambda: B()
+f 97 101 52 cb
+111 89 def __init__(self, n: int) -> None:
+113 90 self.n = n
+117 92 def Fib(self) -> int:
+119 93 return self.n
+123 95 def int(self) -> str:
+125 96 return "int"
+129 103 def __init__(self) -> None:
+131 104 self.S = 1
+135 106 def again(self) -> int:
+140 107 return S().S + self.S
+f 136 141 106 again
+144 53 return lambda: B()
+f 145 149 53 <lambda>
+152 19 def helper(n: int) -> int:
+154 20 return n + 1
+158 69 def make() -> B:
+162 70 return B()
+f 159 163 69 make
+166 73 def f(B: int) -> int:
+170 74 x = make()
+171 75 return x.v + B
+f 167 172 73 f
+175 78 def g() -> int:
+179 79 B = 3
+181 80 xs = [make()]
+183 81 y = xs[0]
+184 82 return y.v + B
+f 176 185 78 g
+188 62 a = A()
+204 63 print(a.go(), a.make().B, len(a.B_()), a.cb()().v)
+213 64 d = D(3)
+214 65 print(d.A, d.helper)
+215 66 print(Color.Color, Color.RED.value)
+218 85 print(f(1), g())
+222 99 print(Fib(1).Fib(), Fib(2).int())
+226 110 print(S().again())
+f 189 228 1 <module>
+232 62 a = A()

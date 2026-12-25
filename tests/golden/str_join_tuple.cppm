@@ -13,15 +13,20 @@ export module str_join_tuple;
 
 import snakehead;
 
+namespace snk::str_join_tuple {
+
+namespace py = snakehead;
+using py::str, py::tuple_of;
+
+}  // namespace snk::str_join_tuple
+
 export namespace snk::str_join_tuple {
 
-inline constexpr const char* snk_file_ = "str_join_tuple.py";
-
 // L4: def listed(first: str, *rest: str) -> str:
-snakehead::str listed(snakehead::str first, snakehead::tuple_of<snakehead::str> rest);
+str listed(str first, tuple_of<str> rest);
 
 // L8: def joined(t: tuple[str, ...]) -> str:
-snakehead::str joined(snakehead::tuple_of<snakehead::str> t);
+str joined(tuple_of<str> t);
 
 // L12: def main() -> None:
 SNK_SMALL void main();

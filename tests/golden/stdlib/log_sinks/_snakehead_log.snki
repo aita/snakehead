@@ -127,4 +127,4 @@ def error(msg: str) -> None: may raise TypeError, RecursionError, KeyboardInterr
 def bind() -> Logger: may allocate
 def logger(name: str) -> Logger: may allocate; escapes name
 def $init() -> None: may raise IndexError, KeyError, ValueError; may allocate
-cpp-interface b7e506ceb5e0618b5af006b99a8a3b4e
+cpp-interface f930e86535f8365123aa4d98b4e8b5e1

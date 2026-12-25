@@ -17,10 +17,12 @@ import snakehead;
 
 namespace snk::class_constants_body {
 
+constexpr const char* snk_file_ = "class_constants_body.py";
+
 // L4: class A:
-snakehead::list<snakehead::Int> A::snk_h_get0_c()
+list<Int> A::snk_h_get0_c()
 {
-    return ::snk::class_constants_body::snk_h_class_AZd_c;
+    return class_constants_body::snk_h_class_AZd_c;
 }
 
 // L4: class A:
@@ -30,9 +32,9 @@ bool A::snk_h_get0_t()
 }
 
 // L18: class B(A):
-snakehead::list<snakehead::Int> B::snk_h_get0_c()
+list<Int> B::snk_h_get0_c()
 {
-    return ::snk::class_constants_body::snk_h_class_BZd_c;
+    return class_constants_body::snk_h_class_BZd_c;
 }
 
 // L18: class B(A):
@@ -46,94 +48,79 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::class_constants_body::snk_h_class_AZd_c =
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{A::a, A::b});
-    ::snk::class_constants_body::snk_h_class_AZd_d =
-            snakehead::stored_global<snakehead::dict<snakehead::str,
-            snakehead::list<snakehead::Int>>>(
-            snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>{
-            {"k", ::snk::class_constants_body::snk_h_class_AZd_c}});
-    ::snk::class_constants_body::snk_h_class_AZd_e =
-            snakehead::stored_global<snakehead::Int>(
-            snakehead::len(::snk::class_constants_body::snk_h_class_AZd_c).value() + A::a);
-            SNK_ROOTS((snakehead::str) value_1, (snakehead::list<snakehead::Int>) snk_h_comp_15_8,
-                    (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) snk_h_v_x_15_8,
-                    (snakehead::shadow::ErasedWide) snk_held_2, (A*) o_item_1);
+    class_constants_body::snk_h_class_AZd_c = py::stored_global<list<Int>>(list<Int>{A::a, A::b});
+    class_constants_body::snk_h_class_AZd_d =
+            py::stored_global<dict<str, list<Int>>>(
+            dict<str, list<Int>>{{"k", class_constants_body::snk_h_class_AZd_c}});
+    class_constants_body::snk_h_class_AZd_e =
+            py::stored_global<Int>(py::len(class_constants_body::snk_h_class_AZd_c).value() + A::a);
+            SNK_ROOTS((str) value_1, (list<Int>) comp, (py::shadow::ErasedWide) held, (Int) x,
+                    (py::shadow::ErasedWide) held_2, (A*) o_item_1);
     // L10: f = f"{a}{c}"
-    snakehead::str value_1 = snakehead::format(A::a,
-            ::snk::class_constants_body::snk_h_class_AZd_c);  SNK_KEEP(value_1); SNK_CHECK_GC(10);
-    ::snk::class_constants_body::snk_h_class_AZd_f =
-            snakehead::stored_global<snakehead::str>(value_1);  SNK_DROP(value_1);
-    ::snk::class_constants_body::snk_h_class_AZd_h =
-            snakehead::stored_global<snakehead::Int>(A::a > 0 ? snakehead::Int(-A::a)
-            : snakehead::Int(A::a));
-    ::snk::class_constants_body::snk_h_class_AZd_u =
-            snakehead::stored_global<snakehead::str>(snakehead::str("xy") * 2);  SNK_GC();
-    snakehead::list<snakehead::Int> snk_h_comp_15_8;  SNK_KEEP(snk_h_comp_15_8);
+    str value_1 = py::format(A::a, class_constants_body::snk_h_class_AZd_c);
+            SNK_KEEP(value_1); SNK_CHECK_GC(10);
+    class_constants_body::snk_h_class_AZd_f = py::stored_global<str>(value_1);  SNK_DROP(value_1);
+    class_constants_body::snk_h_class_AZd_h =
+            py::stored_global<Int>(A::a > 0 ? Int(-A::a) : Int(A::a));
+    class_constants_body::snk_h_class_AZd_u = py::stored_global<str>(str("xy") * 2);  SNK_GC();
+    list<Int> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_1 = ::snk::class_constants_body::snk_h_class_AZd_c;  SNK_KEEP(snk_held_1);
-        for (snakehead::Int snk_h_v_x_15_8 : snk_held_1) {
-                    SNK_KEEP(snk_h_v_x_15_8); SNK_GC_POLL(15);
-            snk_h_comp_15_8.append(snk_h_v_x_15_8 + 1);
+        auto&& held = class_constants_body::snk_h_class_AZd_c;  SNK_KEEP(held);
+        for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(15);
+            comp.append(x + 1);
         }
     }
-    ::snk::class_constants_body::snk_h_class_AZd_v =
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(snk_h_comp_15_8);
-            SNK_DROP(snk_h_comp_15_8);
-    ::snk::class_constants_body::snk_h_class_BZd_c =
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            ::snk::class_constants_body::snk_h_class_AZd_c + snakehead::list<snakehead::Int>{9});
+    class_constants_body::snk_h_class_AZd_v = py::stored_global<list<Int>>(comp);  SNK_DROP(comp);
+    class_constants_body::snk_h_class_BZd_c =
+            py::stored_global<list<Int>>(class_constants_body::snk_h_class_AZd_c + list<Int>{9});
             SNK_GC();
 
     {
-        auto&& snk_held_2 = snakehead::list<A*>{snakehead::make<A>(), snakehead::make<B>()};
-                SNK_KEEP(snk_held_2);
+        auto&& held_2 = list<A*>{py::make<A>(), py::make<B>()};  SNK_KEEP(held_2);
 
-        for (A* o_item_1 : snk_held_2) {  SNK_KEEP(o_item_1); SNK_GC();
-            ::snk::class_constants_body::o = o_item_1;  SNK_POLL(23);
+        for (A* o_item_1 : held_2) {  SNK_KEEP(o_item_1); SNK_GC();
+            class_constants_body::o = o_item_1;  SNK_POLL(23);
 
 
-            ::snk::class_constants_body::snk_h_set_o = true;
+            class_constants_body::snk_h_set_o = true;
             // L24: print(o.a, o.b, o.c, o.d, o.e, o.f, o.h, o.t, o.s, o.u, o.v)
-            A* o_1 = ::snk::class_constants_body::o;
-            snakehead::list<snakehead::Int> snk_h_get0_c_1 = o_1->snk_h_get0_c();
-            A* o_2 = ::snk::class_constants_body::o;
-            bool snk_h_get0_t_1 = o_2->snk_h_get0_t();
-            snakehead::print(A::a, A::b, snk_h_get0_c_1,
-                    ::snk::class_constants_body::snk_h_class_AZd_d,
-                    ::snk::class_constants_body::snk_h_class_AZd_e,
-                    ::snk::class_constants_body::snk_h_class_AZd_f,
-                    ::snk::class_constants_body::snk_h_class_AZd_h, snk_h_get0_t_1, "xy",
-                    ::snk::class_constants_body::snk_h_class_AZd_u,
-                    ::snk::class_constants_body::snk_h_class_AZd_v);  SNK_CHECK(24);
+            A* o_1 = class_constants_body::o;
+            list<Int> get0_c_1 = o_1->snk_h_get0_c();
+            A* o_2 = class_constants_body::o;
+            bool get0_t_1 = o_2->snk_h_get0_t();
+            py::print(A::a, A::b, get0_c_1, class_constants_body::snk_h_class_AZd_d,
+                    class_constants_body::snk_h_class_AZd_e,
+                    class_constants_body::snk_h_class_AZd_f,
+                    class_constants_body::snk_h_class_AZd_h, get0_t_1, "xy",
+                    class_constants_body::snk_h_class_AZd_u,
+                    class_constants_body::snk_h_class_AZd_v);  SNK_CHECK(24);
         }
     }
-    ::snk::class_constants_body::snk_h_class_AZd_c.append(5);
+    class_constants_body::snk_h_class_AZd_c.append(5);
     // L26: print(A.d["k"], B.c, B.d)
-    snakehead::list<snakehead::Int> item_1 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
-    SNK_REQUIRE(::snk::class_constants_body::snk_h_class_AZd_d.item("k", item_1), 26);
-    snakehead::print(item_1, ::snk::class_constants_body::snk_h_class_BZd_c,
-            ::snk::class_constants_body::snk_h_class_AZd_d);  SNK_CHECK_GC(26);
+    list<Int> item_1 = py::unfilled<list<Int>>();
+    SNK_REQUIRE(class_constants_body::snk_h_class_AZd_d.item("k", item_1), 26);
+    py::print(item_1, class_constants_body::snk_h_class_BZd_c,
+            class_constants_body::snk_h_class_AZd_d);  SNK_CHECK_GC(26);
 }
 
 // The module's initialisation (class_constants_body.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -143,27 +130,25 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::class_constants_body::snk_h_init();  SNK_CHECK(7);
+    class_constants_body::snk_h_init();  SNK_CHECK(7);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer&) const {}
+void A::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-        snakehead::type_id("__main__", "A"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<A>};
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0,
-        &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        snakehead::type_id("__main__", "B"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<B>, 1, snakehead::ancestors<A>};
+const py::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0, &B::descriptor};
+const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
+        py::ancestors<A>};
 
 }  // namespace snk::class_constants_body

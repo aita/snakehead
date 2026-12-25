@@ -2,4 +2,4 @@ snakehead-interface 1
 module compat (compat.py)
 imports fast pkg pkg.slow math
 def $init() -> None: may raise RecursionError, ValueError; noalloc
-cpp-interface 8f17609679672649f2fae1a895ae206f
+cpp-interface 99ddbdaab73ffb6ec5ebc72053bee3ae

@@ -15,31 +15,35 @@ export module raising_operations;
 
 import snakehead;
 
+namespace snk::raising_operations {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::raising_operations
+
 export namespace snk::raising_operations {
 
-inline constexpr const char* snk_file_ = "raising_operations.py";
-
-inline snakehead::Int BIG{};
+inline Int BIG{};
 
 // L9: def op(k: int, n: int, z: int, s: str, xs: list[int], f: float) -> str:
 // One operation that raises, under an except clause for another class.
-snakehead::str op(snakehead::Int k, snakehead::Int n, snakehead::Int z, snakehead::str s,
-        snakehead::list<snakehead::Int> xs, double f);
+str op(Int k, Int n, Int z, str s, list<Int> xs, double f);
 
 // L78: def mid(k: int, n: int) -> str:
-SNK_SMALL snakehead::str mid(snakehead::Int k, snakehead::Int n);
+SNK_SMALL str mid(Int k, Int n);
 
 // L85: def direct(k: int, n: int, z: int) -> float:
 // Straight in a loop, with a clean-up.
-double direct(snakehead::Int k, snakehead::Int n, snakehead::Int z);
+double direct(Int k, Int n, Int z);
 
 // L109: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, BIG);
+    py::trace(tracer, BIG);
 }
 
 // raising_operations.py's top, which the initialisation runs.

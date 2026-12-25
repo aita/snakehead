@@ -17,27 +17,32 @@ export module jobs_ordered;
 
 import snakehead;
 
+namespace snk::jobs_ordered {
+
+namespace py = snakehead;
+using py::Exception, py::Int, py::list, py::str;
+
+}  // namespace snk::jobs_ordered
+
 export namespace snk::jobs_ordered {
 
-inline constexpr const char* snk_file_ = "jobs_ordered.py";
-
 // L9: class Odd(Exception):
-struct Odd : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Odd : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L10: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: def count(name: str, n: int) -> list[int]:
-snakehead::list<snakehead::Int> count(snakehead::str name, snakehead::Int n);
+list<Int> count(str name, Int n);
 
 // L24: def check(n: int) -> int:
-snakehead::Int check(snakehead::Int n);
+Int check(Int n);
 
 // L31: def main() -> None:
 void main();

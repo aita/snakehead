@@ -18,7 +18,7 @@
 
 namespace snk::plain {
 
-inline constexpr const char* snk_file_ = "plain.py";
+namespace py = snakehead;
 
 // L7: def main() -> None:
 void main();

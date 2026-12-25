@@ -298,7 +298,7 @@ let split ?(members = true) (f : file) ~header_name ~imports ~closure : file * f
                         local_includes = ("snakehead/snakehead.hpp" :: f.local_includes) @ imports;
                         decls = List.concat hs } in
   let source = { header = f.header; pragma_once = false; includes = []; local_includes = closure @ [ header_name ];
-                 module_name = None; imports = []; decls = tables_last (List.concat ss) } in
+                 module_name = None; imports = []; decls = tables_last (List.concat ss); names = [] } in
   (header, source)
 
 (* -- the module form: interface and implementation units (COMPILER.md "Build speed", S2) ------ *)

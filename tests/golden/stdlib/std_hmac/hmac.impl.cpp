@@ -32,6 +32,9 @@ import hashlib;
 
 namespace snk::hmac {
 
+using py::TypeError, py::ValueError, py::list, py::none;
+using py::operator*;
+
 // L71: def __init__(self, key: bytes, msg: bytes | None = None, digestmod: Any = "") -> None:
 // Create a new HMAC object.
 //
@@ -43,66 +46,65 @@ namespace snk::hmac {
 // Required as of 3.8, despite its position after the optional
 // msg argument.  Passing it as a keyword argument is
 // recommended, though not required for legacy API reasons.
-void HMAC::init_(snakehead::bytes key, std::variant<snakehead::bytes, std::monostate> msg,
-        snakehead::Any digestmod)
+void HMAC::init_(bytes key, Optional<bytes> msg, Any digestmod)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(snakehead::ctx(), this, key, msg, digestmod, (::snk::hashlib::Hash_*) _hash_3);
+    SNK_ROOTS_IN(py::ctx(), this, key, msg, digestmod, (::snk::hashlib::Hash_*) _hash_3);
 
     // L83: if not digestmod:
     //          raise TypeError("Missing required argument 'digestmod'.")
-    bool tmp_1 = snakehead::dyn::truth(digestmod);  SNK_CHECK(83);
+    bool tmp_1 = py::dyn::truth(digestmod);  SNK_CHECK(83);
     if (!tmp_1) {
         // L84: raise TypeError("Missing required argument 'digestmod'.")
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::str("Missing required argument 'digestmod'."))), 84);
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(str("Missing required argument 'digestmod'."))), 84);
     }
     // L85: self._outer: hashlib._Hash = _hash(digestmod)
-    ::snk::hashlib::Hash_* _hash_1 =
-            ::snk::hmac::_hash(digestmod, ::snk::hmac::snk_h_default_ZuhashZd_data);  SNK_CHECK(85);
-    _outer = _hash_1;
+    ::snk::hashlib::Hash_* _hash_1 = hmac::_hash(digestmod, hmac::snk_h_default_ZuhashZd_data);
+            SNK_CHECK(85);
+    this->_outer = _hash_1;
     // L86: self._inner: hashlib._Hash = _hash(digestmod)
-    ::snk::hashlib::Hash_* _hash_2 =
-            ::snk::hmac::_hash(digestmod, ::snk::hmac::snk_h_default_ZuhashZd_data);  SNK_CHECK(86);
-    _inner = _hash_2;
-    digest_size = snakehead::stored<snakehead::Int>(this, _inner->digest_size);
-    block_size = snakehead::stored<snakehead::Int>(this, _inner->block_size);
-    if (digest_size == 0) {
+    ::snk::hashlib::Hash_* _hash_2 = hmac::_hash(digestmod, hmac::snk_h_default_ZuhashZd_data);
+            SNK_CHECK(86);
+    this->_inner = _hash_2;
+    this->digest_size = py::stored<Int>(this, this->_inner->digest_size);
+    this->block_size = py::stored<Int>(this, this->_inner->block_size);
+    if (this->digest_size == 0) {
         // L90: raise ValueError("no reason supplied")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("no reason supplied"))), 90);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("no reason supplied"))), 90);
     }
-    if (snakehead::len(key) > block_size) {
+    if (py::len(key) > this->block_size) {
         // L92: key = _hash(digestmod, key).digest()
-        ::snk::hashlib::Hash_* _hash_3 = ::snk::hmac::_hash(digestmod, key);
+        ::snk::hashlib::Hash_* _hash_3 = hmac::_hash(digestmod, key);
                 SNK_KEEP(_hash_3); SNK_CHECK(92);
-        key = _hash_3->digest(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+        key = _hash_3->digest(Optional<Int>{py::nothing});
                 SNK_KEEP(key); SNK_DROP(_hash_3); SNK_CHECK(92);
     }
             SNK_DROP(digestmod);
-    _outer->update(snakehead::hashlib::padded(key, block_size, 92));  SNK_KEEP(key); SNK_CHECK(93);
-    _inner->update(snakehead::hashlib::padded(key, block_size, 54));
+    this->_outer->update(py::hashlib::padded(key, this->block_size, 92));
+            SNK_KEEP(key); SNK_CHECK(93);
+    this->_inner->update(py::hashlib::padded(key, this->block_size, 54));
             SNK_KEEP(key); SNK_DROP(key); SNK_CHECK(94);
-    if (msg.index() != 1) {
-        _inner->update(*std::get_if<0>(&msg));  SNK_KEEP(msg); SNK_CHECK(96);
+    if (msg != none) {
+        this->_inner->update(*msg);  SNK_KEEP(msg); SNK_CHECK(96);
     }
 }
 
 // L99: def name(self) -> str:
-snakehead::str HMAC::name()
+str HMAC::name()
 {
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_ROOTS_IN(py::ctx(), this);
 
-    return snakehead::format("hmac-", _inner->name);
+    return py::format("hmac-", this->_inner->name);
 }
 
 // L102: def update(self, msg: bytes) -> None:
 // Feed data from msg into this hashing object.
-void HMAC::update(snakehead::bytes msg)
+void HMAC::update(bytes msg)
 {
     SNK_LIB_FRAME(void);
 
-    _inner->update(msg);  SNK_CHECK(104);
+    this->_inner->update(msg);  SNK_CHECK(104);
 }
 
 // L106: def copy(self) -> HMAC:
@@ -110,66 +112,61 @@ HMAC* HMAC::copy()
 {
     SNK_LIB_FRAME(HMAC*);
 
-    static constinit const snakehead::dyn::Site site_inner_1{"_inner"};
-    static constinit const snakehead::dyn::Site site_outer_1{"_outer"};
-    static constinit const snakehead::dyn::Site site_digest_size_1{"digest_size"};
-    snakehead::Any other = snakehead::dyn::unbound();  SNK_CHECK(107);
-            SNK_ROOTS_IN(snakehead::ctx(), this, other, (::snk::hashlib::Hash_*) copy_1,
+    static constinit const py::dyn::Site site_inner_1{"_inner"};
+    static constinit const py::dyn::Site site_outer_1{"_outer"};
+    static constinit const py::dyn::Site site_digest_size_1{"digest_size"};
+    Any other = py::dyn::unbound();  SNK_CHECK(107);
+            SNK_ROOTS_IN(py::ctx(), this, other, (::snk::hashlib::Hash_*) copy_1,
                     (::snk::hashlib::Hash_*) copy_2);
     // L111: other = HMAC(b"", None, self._inner.name)
-    HMAC* hmac_1 = snakehead::init_rooted(snakehead::make<HMAC>(), snakehead::bytes_literal<"">(),
-            std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>},
-            snakehead::box(_inner->name));  SNK_CHECK(111);
-    other = snakehead::box(hmac_1);  SNK_KEEP(other);
+    HMAC* hmac_1 = py::init_rooted(py::make<HMAC>(), py::bytes_literal<"">(),
+            Optional<bytes>{py::nothing}, py::box(this->_inner->name));  SNK_CHECK(111);
+    other = py::box(hmac_1);  SNK_KEEP(other);
     // L112: other._inner = self._inner.copy()
-    ::snk::hashlib::Hash_* copy_1 = _inner->copy();  SNK_KEEP(copy_1); SNK_CHECK(112);
-    snakehead::dyn::setattr(site_inner_1, other, snakehead::box(copy_1));
+    ::snk::hashlib::Hash_* copy_1 = this->_inner->copy();  SNK_KEEP(copy_1); SNK_CHECK(112);
+    py::dyn::setattr(site_inner_1, other, py::box(copy_1));
             SNK_KEEP(copy_1); SNK_DROP(copy_1); SNK_CHECK(112);
     // L113: other._outer = self._outer.copy()
-    ::snk::hashlib::Hash_* copy_2 = _outer->copy();  SNK_KEEP(copy_2); SNK_CHECK(113);
-    snakehead::dyn::setattr(site_outer_1, other, snakehead::box(copy_2));
+    ::snk::hashlib::Hash_* copy_2 = this->_outer->copy();  SNK_KEEP(copy_2); SNK_CHECK(113);
+    py::dyn::setattr(site_outer_1, other, py::box(copy_2));
             SNK_KEEP(copy_2); SNK_DROP(copy_2); SNK_CHECK(113);
-    snakehead::dyn::setattr(site_digest_size_1, other, snakehead::box(digest_size));
-            SNK_CHECK(114);
+    py::dyn::setattr(site_digest_size_1, other, py::box(this->digest_size));  SNK_CHECK(114);
     // L115: return other
-    HMAC* tmp_1 = snakehead::dyn::to_object<HMAC>(other, false);  SNK_KEEP(other); SNK_CHECK(115);
+    HMAC* tmp_1 = py::dyn::to_object<HMAC>(other, false);  SNK_KEEP(other); SNK_CHECK(115);
     return tmp_1;
 }
 
 // L117: def digest(self) -> bytes:
-snakehead::bytes HMAC::digest()
+bytes HMAC::digest()
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
-    static constinit const snakehead::dyn::Site site_update_1{"update"};
-    static constinit const snakehead::dyn::Site site_digest_1{"digest"};
-    snakehead::Any h = snakehead::dyn::unbound();  SNK_CHECK(118);
-            SNK_ROOTS_IN(snakehead::ctx(), this, h, (snakehead::bytes) digest_1);
+    static constinit const py::dyn::Site site_update_1{"update"};
+    static constinit const py::dyn::Site site_digest_1{"digest"};
+    Any h = py::dyn::unbound();  SNK_CHECK(118);
+            SNK_ROOTS_IN(py::ctx(), this, h, (bytes) digest_1);
     // L124: h = self._outer.copy()
-    ::snk::hashlib::Hash_* copy_1 = _outer->copy();  SNK_CHECK(124);
-    h = snakehead::box(copy_1);  SNK_KEEP(h);
+    ::snk::hashlib::Hash_* copy_1 = this->_outer->copy();  SNK_CHECK(124);
+    h = py::box(copy_1);  SNK_KEEP(h);
     // L125: h.update(self._inner.digest())
-    snakehead::bytes digest_1 = _inner->digest(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    bytes digest_1 = this->_inner->digest(Optional<Int>{py::nothing});
             SNK_KEEP(digest_1); SNK_CHECK(125);
-    snakehead::dyn::callmethod(site_update_1, h, {snakehead::box(digest_1)});
+    py::dyn::callmethod(site_update_1, h, {py::box(digest_1)});
             SNK_KEEP(digest_1); SNK_DROP(digest_1); SNK_CHECK(125);
     // L126: return h.digest()
-    snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_digest_1, h, {});
-            SNK_DROP(h); SNK_CHECK(126);
-    snakehead::bytes tmp_2 = snakehead::dyn::to_bytes(tmp_1);  SNK_CHECK(126);
+    Any tmp_1 = py::dyn::callmethod(site_digest_1, h, {});  SNK_DROP(h); SNK_CHECK(126);
+    bytes tmp_2 = py::dyn::to_bytes(tmp_1);  SNK_CHECK(126);
     return tmp_2;
 }
 
 // L128: def hexdigest(self) -> str:
 // Like digest(), but returns a string of hexadecimal digits instead.
-snakehead::str HMAC::hexdigest()
+str HMAC::hexdigest()
 {
-    SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::bytes) digest_1);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, (bytes) digest_1);
 
     // L130: return self.digest().hex()
-    snakehead::bytes digest_1 = digest();  SNK_KEEP(digest_1); SNK_CHECK(130);
+    bytes digest_1 = digest();  SNK_KEEP(digest_1); SNK_CHECK(130);
     return digest_1.hex();
 }
 
@@ -178,15 +175,15 @@ snakehead::str HMAC::hexdigest()
 namespace snk::hmac {
 
 // L28: def _same(a: bytes, b: bytes) -> bool:
-SNK_SMALL bool _same(snakehead::bytes a, snakehead::bytes b)
+SNK_SMALL bool _same(bytes a, bytes b)
 {
-    return snakehead::hashlib::same(a, b);
+    return py::hashlib::same(a, b);
 }
 
 // L32: def _padded(key: bytes, size: int, xor: int) -> bytes:
-SNK_SMALL snakehead::bytes _padded(snakehead::bytes key, snakehead::Int size, snakehead::Int xor_)
+SNK_SMALL bytes _padded(bytes key, Int size, Int xor_)
 {
-    return snakehead::hashlib::padded(key, size, xor_);
+    return py::hashlib::padded(key, size, xor_);
 }
 
 }  // namespace snk::hmac
@@ -194,77 +191,71 @@ SNK_SMALL snakehead::bytes _padded(snakehead::bytes key, snakehead::Int size, sn
 namespace snk::hmac {
 
 // L35: def compare_digest(a: Any, b: Any, /) -> bool:
-bool compare_digest(snakehead::Any a, snakehead::Any b)
+bool compare_digest(Any a, Any b)
 {
     SNK_LIB_FRAME(bool);
 
-    snakehead::Any x = snakehead::dyn::unbound();  SNK_CHECK(36);
-            SNK_ROOTS_IN(snakehead::ctx(), a, b, x, (snakehead::str) tmp_1, (snakehead::str) tmp_2,
-                    (snakehead::bytes) tmp_4, (snakehead::shadow::ErasedWide) snk_held_1,
-                    (snakehead::Any) _dyn_x_52_4, (snakehead::str) tmp_9, (snakehead::Any) tmp_10,
-                    (snakehead::bytes) tmp_11);
-    if (snakehead::any_is_str(a) && snakehead::any_is_str(b)) {  SNK_KEEP(a, b);
+    Any x = py::dyn::unbound();  SNK_CHECK(36);
+            SNK_ROOTS_IN(py::ctx(), a, b, x, (str) tmp_1, (str) tmp_2, (bytes) tmp_4,
+                    (py::shadow::ErasedWide) held, (Any) _dyn_x_52_4, (str) tmp_9, (Any) tmp_10,
+                    (bytes) tmp_11);
+    if (py::any_is_str(a) && py::any_is_str(b)) {  SNK_KEEP(a, b);
         // L49: if not a.isascii() or not b.isascii():
         //          raise TypeError("comparing strings with non-ASCII characters is not supported")
-        snakehead::str tmp_1 = snakehead::unbox_str(a, nullptr);  SNK_KEEP(tmp_1, a); SNK_CHECK(49);
+        str tmp_1 = py::unbox_str(a, nullptr);  SNK_KEEP(tmp_1, a); SNK_CHECK(49);
         bool or_1 = !tmp_1.isascii_();  SNK_DROP(tmp_1);
         if (!or_1) {
-            snakehead::str tmp_2 = snakehead::unbox_str(b, nullptr);
-                    SNK_KEEP(tmp_2, b); SNK_CHECK(49);
+            str tmp_2 = py::unbox_str(b, nullptr);  SNK_KEEP(tmp_2, b); SNK_CHECK(49);
             or_1 = !tmp_2.isascii_();  SNK_DROP(tmp_2);
         }
         if (or_1) {
             // L50: raise TypeError("comparing strings with non-ASCII characters is not supported")
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::str(
-                    "comparing strings with non-ASCII characters is not supported"))), 50);
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(str("comparing strings with non-ASCII characters is not supported"))),
+                    50);
         }
         // L51: return _same(a.encode(), b.encode())
-        snakehead::str tmp_3 = snakehead::unbox_str(a, nullptr);  SNK_KEEP(a); SNK_CHECK(51);
-        snakehead::bytes tmp_4 = snakehead::encode_utf8(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(51);
-        snakehead::str tmp_5 = snakehead::unbox_str(b, nullptr);  SNK_KEEP(b); SNK_CHECK(51);
-        snakehead::bytes tmp_6 = snakehead::encode_utf8(tmp_5);  SNK_CHECK(51);
-        return snakehead::hashlib::same(tmp_4, tmp_6);
+        str tmp_3 = py::unbox_str(a, nullptr);  SNK_KEEP(a); SNK_CHECK(51);
+        bytes tmp_4 = py::encode_utf8(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(51);
+        str tmp_5 = py::unbox_str(b, nullptr);  SNK_KEEP(b); SNK_CHECK(51);
+        bytes tmp_6 = py::encode_utf8(tmp_5);  SNK_CHECK(51);
+        return py::hashlib::same(tmp_4, tmp_6);
     } else {  SNK_KEEP(a, b);
     }
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Any>{a, b};  SNK_KEEP(snk_held_1);
-        for (snakehead::Any _dyn_x_52_4 : snk_held_1) {  SNK_KEEP(_dyn_x_52_4);
+        auto&& held = list<Any>{a, b};  SNK_KEEP(held);
+        for (Any _dyn_x_52_4 : held) {  SNK_KEEP(_dyn_x_52_4);
             x = _dyn_x_52_4;  SNK_KEEP(x);
             // L53: if not isinstance(x, (bytes, bytearray)):
             //          raise TypeError(f"a bytes-like object is required, not
             //         '{type(x).__name__}'")
-            bool tmp_7 = snakehead::dyn::as_bool(
-                    snakehead::dyn::run(snakehead::dyn::Op(49), "isinstance_builtin",
-                    {x, snakehead::box(snakehead::str("bytes"))}));  SNK_CHECK(53);
+            bool tmp_7 = py::dyn::as_bool(
+                    py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
+                    {x, py::box(str("bytes"))}));  SNK_CHECK(53);
             bool or_2 = tmp_7;
             if (!or_2) {
-                bool tmp_8 = snakehead::dyn::as_bool(
-                        snakehead::dyn::run(snakehead::dyn::Op(49), "isinstance_builtin",
-                        {x, snakehead::box(snakehead::str("bytearray"))}));  SNK_CHECK(53);
+                bool tmp_8 = py::dyn::as_bool(
+                        py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
+                        {x, py::box(str("bytearray"))}));  SNK_CHECK(53);
                 or_2 = tmp_8;
             }
             if (!or_2) {
                 // L54: raise TypeError(f"a bytes-like object is required, not
                 //         '{type(x).__name__}'")
-                snakehead::str tmp_9 = snakehead::dyn::as_str(
-                        snakehead::dyn::run(snakehead::dyn::Op(49), "typename", {x}));
+                str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
                         SNK_KEEP(tmp_9); SNK_CHECK(54);
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                        snakehead::box(snakehead::format("a bytes-like object is required, not '",
-                        tmp_9, "'"))), 54);
+                SNK_RAISE(py::exception_with<TypeError>(
+                        py::box(py::format("a bytes-like object is required, not '", tmp_9, "'"))),
+                        54);
             }
         }
     }
     // L55: return _same(bytes(a), bytes(b))
-    snakehead::Any tmp_10 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes", {a});
-            SNK_KEEP(tmp_10); SNK_CHECK(55);
-    snakehead::bytes tmp_11 = snakehead::dyn::to_bytes(tmp_10);
-            SNK_KEEP(tmp_11, tmp_10); SNK_CHECK(55);
-    snakehead::Any tmp_12 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes", {b});
-            SNK_DROP(tmp_10, x); SNK_CHECK(55);
-    snakehead::bytes tmp_13 = snakehead::dyn::to_bytes(tmp_12);  SNK_CHECK(55);
-    return snakehead::hashlib::same(tmp_11, tmp_13);
+    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {a});  SNK_KEEP(tmp_10); SNK_CHECK(55);
+    bytes tmp_11 = py::dyn::to_bytes(tmp_10);  SNK_KEEP(tmp_11, tmp_10); SNK_CHECK(55);
+    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {b});  SNK_DROP(tmp_10, x); SNK_CHECK(55);
+    bytes tmp_13 = py::dyn::to_bytes(tmp_12);  SNK_CHECK(55);
+    return py::hashlib::same(tmp_11, tmp_13);
 }
 
 }  // namespace snk::hmac
@@ -272,22 +263,21 @@ bool compare_digest(snakehead::Any a, snakehead::Any b)
 namespace snk::hmac {
 
 // L58: def _hash(digestmod: Any, data: bytes = b"") -> hashlib._Hash:
-::snk::hashlib::Hash_* _hash(snakehead::Any digestmod, snakehead::bytes data)
+::snk::hashlib::Hash_* _hash(Any digestmod, bytes data)
 {
-    SNK_LIB_FRAME(::snk::hashlib::Hash_*);  SNK_ROOTS_IN(snakehead::ctx(), digestmod, data);
+    SNK_LIB_FRAME(::snk::hashlib::Hash_*);  SNK_ROOTS_IN(py::ctx(), digestmod, data);
 
-    if (snakehead::any_is_str(digestmod)) {  SNK_KEEP(digestmod);
+    if (py::any_is_str(digestmod)) {  SNK_KEEP(digestmod);
         // L60: return hashlib.new(digestmod, data)
-        snakehead::str tmp_1 = snakehead::unbox_str(digestmod, nullptr);
-                SNK_KEEP(digestmod); SNK_CHECK(60);
+        str tmp_1 = py::unbox_str(digestmod, nullptr);  SNK_KEEP(digestmod); SNK_CHECK(60);
         ::snk::hashlib::Hash_* new_1 = ::snk::hashlib::new_(tmp_1, data, true);  SNK_CHECK(60);
         return new_1;
     } else {  SNK_KEEP(digestmod);
     }
     // L61: made: hashlib._Hash = digestmod(data)
-    snakehead::Any tmp_2 = snakehead::dyn::call(digestmod, {snakehead::box(data)});
+    Any tmp_2 = py::dyn::call(digestmod, {py::box(data)});
             SNK_KEEP(data); SNK_DROP(data, digestmod); SNK_CHECK(61);
-    ::snk::hashlib::Hash_* made = snakehead::dyn::to_object<::snk::hashlib::Hash_>(tmp_2, false);
+    ::snk::hashlib::Hash_* made = py::dyn::to_object<::snk::hashlib::Hash_>(tmp_2, false);
             SNK_CHECK(61);
     return made;
 }
@@ -311,14 +301,12 @@ namespace snk::hmac {
 // You can now feed arbitrary bytes into the object using its update()
 // method, and can ask for the hash value at any time by calling its digest()
 // or hexdigest() methods.
-SNK_SMALL HMAC* new_(snakehead::bytes key, std::variant<snakehead::bytes, std::monostate> msg,
-        snakehead::Any digestmod)
+SNK_SMALL HMAC* new_(bytes key, Optional<bytes> msg, Any digestmod)
 {
-    SNK_LIB_FRAME(HMAC*);  SNK_ROOTS_IN(snakehead::ctx(), key, msg, digestmod);
+    SNK_LIB_FRAME(HMAC*);  SNK_ROOTS_IN(py::ctx(), key, msg, digestmod);
 
     // L149: return HMAC(key, msg, digestmod)
-    HMAC* hmac_1 = snakehead::init_rooted(snakehead::make<HMAC>(), key, msg, digestmod);
-            SNK_CHECK(149);
+    HMAC* hmac_1 = py::init_rooted(py::make<HMAC>(), key, msg, digestmod);  SNK_CHECK(149);
     return hmac_1;
 }
 
@@ -329,18 +317,16 @@ SNK_SMALL HMAC* new_(snakehead::bytes key, std::variant<snakehead::bytes, std::m
 // msg: bytes, Input message.
 // digest: A hash name suitable for hashlib.new() for best performance. *OR*
 // A hashlib constructor returning a new hash object.
-SNK_SMALL snakehead::bytes digest(snakehead::bytes key, snakehead::bytes msg, snakehead::Any digest)
+SNK_SMALL bytes digest(bytes key, bytes msg, Any digest)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS_IN(snakehead::ctx(), key, msg, digest, (snakehead::stack<HMAC>) hmac_obj,
-            (HMAC*) hmac_1);
+    SNK_LIB_FRAME(bytes);
+    SNK_ROOTS_IN(py::ctx(), key, msg, digest, (py::stack<HMAC>) hmac_obj, (HMAC*) hmac_1);
 
-    snakehead::stack<HMAC> hmac_obj;  SNK_KEEP(hmac_obj);
+    py::stack<HMAC> hmac_obj;  SNK_KEEP(hmac_obj);
     // L160: return HMAC(key, msg, digest).digest()
-    HMAC* hmac_1 = snakehead::init_rooted(hmac_obj.make(), key,
-            std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>, msg}, digest);
+    HMAC* hmac_1 = py::init_rooted(hmac_obj.make(), key, Optional<bytes>{py::some, msg}, digest);
             SNK_KEEP(hmac_1); SNK_DROP(digest, key, msg); SNK_CHECK(160);
-    snakehead::bytes digest_1 = hmac_1->digest();  SNK_CHECK(160);
+    bytes digest_1 = hmac_1->digest();  SNK_CHECK(160);
     return digest_1;
 }
 
@@ -350,47 +336,45 @@ void snk_h_top()
     SNK_LIB_FRAME(void);
 
     ::snk::hashlib::snk_h_init();  SNK_CHECK(18);
-    ::snk::hmac::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    hmac::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
 
-    ::snk::hmac::snk_h_default_ZuhashZd_data =
-            snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"">());
+    hmac::snk_h_default_ZuhashZd_data = py::stored_global<bytes>(py::bytes_literal<"">());
 }
 
 // The module's initialisation (../../stdlib/hmac.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void HMAC::trace_fields(snakehead::Tracer& t) const
+void HMAC::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_outer);
-    snakehead::trace(t, this->_inner);
-    snakehead::trace(t, this->digest_size);
-    snakehead::trace(t, this->block_size);
-    snakehead::trace(t, this->dyn_attrs_);
+    py::trace(t, this->_outer);
+    py::trace(t, this->_inner);
+    py::trace(t, this->digest_size);
+    py::trace(t, this->block_size);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const snakehead::GcType HMAC::gc_type{sizeof(HMAC), &snakehead::trace_object<HMAC>, nullptr, false,
-        0, &HMAC::descriptor};
-const snakehead::Descriptor HMAC::descriptor{"hmac.HMAC", nullptr, &HMAC::gc_type, "hmac",
-        snakehead::type_id("hmac", "HMAC"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<HMAC>};
+const py::GcType HMAC::gc_type{sizeof(HMAC), &py::trace_object<HMAC>, nullptr, false, 0,
+        &HMAC::descriptor};
+const py::Descriptor HMAC::descriptor{"hmac.HMAC", nullptr, &HMAC::gc_type, "hmac",
+        py::type_id("hmac", "HMAC"), py::Kind::Class, 0, py::object_offset_of<HMAC>};
 
 }  // namespace snk::hmac

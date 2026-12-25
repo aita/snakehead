@@ -27,23 +27,23 @@ namespace snk::quopri {
 
 // L18: def encodestring(s: bytes, quotetabs: bool = False, header: bool = False) -> bytes:
 // Encode the bytes s in quoted-printable.
-SNK_SMALL snakehead::bytes encodestring(snakehead::bytes s, bool quotetabs, bool header)
+SNK_SMALL bytes encodestring(bytes s, bool quotetabs, bool header)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
     // L20: return binascii.b2a_qp(s, quotetabs, True, header)
-    snakehead::bytes b2a_qp_1 = ::snk::binascii::b2a_qp(s, quotetabs, true, header);  SNK_CHECK(20);
+    bytes b2a_qp_1 = ::snk::binascii::b2a_qp(s, quotetabs, true, header);  SNK_CHECK(20);
     return b2a_qp_1;
 }
 
 // L23: def decodestring(s: bytes, header: bool = False) -> bytes:
 // Decode quoted-printable bytes.
-SNK_SMALL snakehead::bytes decodestring(snakehead::bytes s, bool header)
+SNK_SMALL bytes decodestring(bytes s, bool header)
 {
-    SNK_LIB_FRAME(snakehead::bytes);
+    SNK_LIB_FRAME(bytes);
 
     // L25: return binascii.a2b_qp(s, header)
-    snakehead::bytes a2b_qp_1 = ::snk::binascii::a2b_qp(s, header);  SNK_CHECK(25);
+    bytes a2b_qp_1 = ::snk::binascii::a2b_qp(s, header);  SNK_CHECK(25);
     return a2b_qp_1;
 }
 
@@ -57,14 +57,14 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

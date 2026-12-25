@@ -19,15 +19,21 @@ export module re._casefix;
 
 import snakehead;
 
+namespace snk::re::_casefix {
+
+namespace py = snakehead;
+using py::Int, py::dict, py::tuple_of;
+
+}  // namespace snk::re::_casefix
+
 export namespace snk::re::_casefix {
 
-inline snakehead::dict<snakehead::Int, snakehead::tuple_of<snakehead::Int>> EXTRA_CASES =
-        snakehead::dict<snakehead::Int, snakehead::tuple_of<snakehead::Int>>::of_object(nullptr);
+inline dict<Int, tuple_of<Int>> EXTRA_CASES = dict<Int, tuple_of<Int>>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, EXTRA_CASES);
+    py::trace(tracer, EXTRA_CASES);
 }
 
 // ../../stdlib/re/_casefix.py's top, which the initialisation runs.

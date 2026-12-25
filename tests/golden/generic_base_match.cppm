@@ -14,74 +14,79 @@ export module generic_base_match;
 
 import snakehead;
 
-export namespace snk::generic_base_match {
+namespace snk::generic_base_match {
 
-inline constexpr const char* snk_file_ = "generic_base_match.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::generic_base_match
+
+export namespace snk::generic_base_match {
 
 // L5: @dataclass
 // L6: class Box[T]:
 template <class T>
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T x{};
 
     // (the __init__ @dataclass generates)
     void init_(T x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // (the __init__ @dataclass generates)
 template <class T> void Box<T>::init_(T x)
 {
-    this->x = snakehead::stored<T>(this, x);
+    this->x = py::stored<T>(this, x);
 }
 
-template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>),
-        &snakehead::trace_object<Box<T>>, nullptr, false, 0, &Box<T>::descriptor};
-template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", snakehead::type_id("__main__", "Box"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Box<T>>};
+template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
+        nullptr, false, 0, &Box<T>::descriptor};
+template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        py::object_offset_of<Box<T>>};
 
 // L10: class IntBox(Box[int]):
-struct IntBox : Box<snakehead::Int> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct IntBox : Box<Int> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L11: def twice(self) -> int:
-    SNK_SMALL snakehead::Int twice();
+    SNK_SMALL Int twice();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: class Big(IntBox):
 struct Big : IntBox {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline Box<snakehead::Int>* b{};
+inline Box<Int>* b{};
 inline Box<double>* half{};
 
 // L19: def f(b: Box[int] | None) -> str:
-SNK_SMALL snakehead::str f(Box<snakehead::Int>* b);
+SNK_SMALL str f(Box<Int>* b);
 
 // L33: def g(i: IntBox) -> int:
-SNK_SMALL snakehead::Int g(IntBox* i);
+SNK_SMALL Int g(IntBox* i);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, b);
-    snakehead::trace(snk_h_tracer, half);
+    py::trace(tracer, b);
+    py::trace(tracer, half);
 }
 
 // generic_base_match.py's top, which the initialisation runs.

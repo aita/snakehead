@@ -3,4 +3,4 @@ module nan_sign_formats (nan_sign_formats.py)
 imports math
 def $init() -> None: may raise ValueError, UnicodeEncodeError, NameError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
 def $start() -> None: may raise ValueError, UnicodeEncodeError, NameError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
-cpp-interface bef74d4fdc8c326e78632b8794f5f23e
+cpp-interface fe0b58e1bb9d72166fe809eaa9e7e704

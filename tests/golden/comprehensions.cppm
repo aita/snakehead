@@ -16,96 +16,101 @@ export module comprehensions;
 
 import snakehead;
 
+namespace snk::comprehensions {
+
+namespace py = snakehead;
+using py::Exception, py::Generator, py::Int, py::Object, py::list;
+
+}  // namespace snk::comprehensions
+
 export namespace snk::comprehensions {
 
-inline constexpr const char* snk_file_ = "comprehensions.py";
-
 // L8: class Bad(Exception):
-struct Bad : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Bad : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L12: @dataclass
 // L13: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x);
+    void init_(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L34: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> xs{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> xs{};
 
     // L35: def __init__(self, xs: list[int]) -> None:
-    SNK_SMALL void init_(snakehead::list<snakehead::Int> xs);
+    SNK_SMALL void init_(list<Int> xs);
 
     // L38: def big(self) -> list[int]:
-    snakehead::list<snakehead::Int> big();
+    list<Int> big();
 
     // L41: def count(self, n: int) -> int:
-    snakehead::Int count(snakehead::Int n);
+    Int count(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: def gen(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct gen final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::list<snakehead::Int> xs;
-    snakehead::Int x;
-    snakehead::Int snk_h_v_y_30_17;
-    snakehead::Int snk_h_v_y_31_18;
-    snakehead::Int snk_h_sum_of_comp_30_17;
-    snakehead::Int snk_h_len_of_comp_31_18;
-    snakehead::list<snakehead::Int> x_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
-    snakehead::list<snakehead::Int> snk_h_v_y_30_17_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> snk_h_v_y_30_17_it_1;
-    snakehead::list<snakehead::Int> snk_h_v_y_31_18_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> snk_h_v_y_31_18_it_1;
+    list<Int> xs;
+    Int x;
+    Int snk_h_v_y_30_17;
+    Int snk_h_v_y_31_18;
+    Int snk_h_sum_of_comp_30_17;
+    Int snk_h_len_of_comp_31_18;
+    list<Int> x_seq_1;
+    py::iterator_of<list<Int>> x_it_1;
+    list<Int> snk_h_v_y_30_17_seq_1;
+    py::iterator_of<list<Int>> snk_h_v_y_30_17_it_1;
+    list<Int> snk_h_v_y_31_18_seq_1;
+    py::iterator_of<list<Int>> snk_h_v_y_31_18_it_1;
 
-    explicit gen(snakehead::list<snakehead::Int> xs);
+    explicit gen(list<Int> xs);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: def noisy(x: int) -> int:
-SNK_SMALL snakehead::Int noisy(snakehead::Int x);
+SNK_SMALL Int noisy(Int x);
 
 // L22: def check(x: int) -> int:
-snakehead::Int check(snakehead::Int x);
+Int check(Int x);
 
 // L79: lambda n:
 struct lambda_closure_0 {
-    snakehead::list<snakehead::Int> ws;
-    snakehead::list<snakehead::Int> operator()(snakehead::Int n);
+    list<Int> ws;
+    list<Int> operator()(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L45: def main() -> None:

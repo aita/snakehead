@@ -28,9 +28,12 @@ import snakehead;
 
 namespace snk::fnmatch {
 
+namespace py = snakehead;
+using py::Iterator, py::list, py::str;
+
 // L24: def _normcase(s: str) -> str:
 // os.path.normcase(), without the rest of os.path.
-SNK_SMALL snakehead::str _normcase(snakehead::str s);
+SNK_SMALL str _normcase(str s);
 
 }  // namespace snk::fnmatch
 
@@ -50,30 +53,28 @@ export namespace snk::fnmatch {
 // Both FILENAME and PATTERN are first case-normalized
 // if the operating system requires it.
 // If you don't want this, use fnmatchcase(FILENAME, PATTERN).
-bool fnmatch(snakehead::str name, snakehead::str pat);
+bool fnmatch(str name, str pat);
 
 // L49: def filter(names: Iterable[str], pat: str) -> list[str]:
 // Construct a list from those elements of the iterable NAMES that match PAT.
-snakehead::list<snakehead::str> filter(snakehead::Iterator<snakehead::str>* names,
-        snakehead::str pat);
+list<str> filter(Iterator<str>* names, str pat);
 
 // L55: def filterfalse(names: Iterable[str], pat: str) -> list[str]:
 // Construct a list from those elements of the iterable NAMES that do not match PAT.
-snakehead::list<snakehead::str> filterfalse(snakehead::Iterator<snakehead::str>* names,
-        snakehead::str pat);
+list<str> filterfalse(Iterator<str>* names, str pat);
 
 // L61: def fnmatchcase(name: str, pat: str) -> bool:
 // Test whether FILENAME matches PATTERN, including case.
 //
 // This is a version of fnmatch() which doesn't case-normalize
 // its arguments.
-SNK_SMALL bool fnmatchcase(snakehead::str name, snakehead::str pat);
+SNK_SMALL bool fnmatchcase(str name, str pat);
 
 // L70: def translate(pat: str) -> str:
 // Translate a shell PATTERN to a regular expression.
 //
 // There is no way to quote meta-characters.
-SNK_SMALL snakehead::str translate(snakehead::str pat);
+SNK_SMALL str translate(str pat);
 
 // ../../stdlib/fnmatch.py's top, which the initialisation runs.
 void snk_h_top();

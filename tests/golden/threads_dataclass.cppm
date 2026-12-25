@@ -17,24 +17,29 @@ export module threads_dataclass;
 
 import snakehead;
 
-export namespace snk::threads_dataclass {
+namespace snk::threads_dataclass {
 
-inline constexpr const char* snk_file_ = "threads_dataclass.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::threads_dataclass
+
+export namespace snk::threads_dataclass {
 
 // L8: @dataclass(order=True)
 // L9: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::Int y{};
-    snakehead::list<snakehead::str> tags{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    Int y{};
+    list<str> tags{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Int y, snakehead::list<snakehead::str> tags);
+    void init_(Int x, Int y, list<str> tags);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const P* snk_h_other) const;
@@ -51,33 +56,32 @@ struct P : snakehead::Object {
     // (the __ge__ @dataclass(order=True) generates)
     bool ge_(const P* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: @dataclass
 // L16: class Q:
-struct Q : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::list<snakehead::Int>> a{};
-    snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> b{};
-    snakehead::member<P> p{};
+struct Q : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<list<Int>> a{};
+    dict<str, list<Int>> b{};
+    py::member<P> p{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::list<snakehead::list<snakehead::Int>> a,
-            snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> b, P* p);
+    void init_(list<list<Int>> a, dict<str, list<Int>> b, P* p);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Q* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: def work(q: Q, r: Q, k: int, out: list[int]) -> None:
-void work(Q* q, Q* r, snakehead::Int k, snakehead::list<snakehead::Int> out_);
+void work(Q* q, Q* r, Int k, list<Int> out_);
 
 // L58: def main() -> None:
 void main();

@@ -15,19 +15,23 @@ import snakehead;
 
 namespace snk::items_contains {
 
+using py::dict, py::list, py::str;
+
+constexpr const char* snk_file_ = "items_contains.py";
+
 // L3: def __init__(self, x: int) -> None:
-SNK_SMALL void K::init_(snakehead::Int x)
+SNK_SMALL void K::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // L6: def __hash__(self) -> int:
-SNK_SMALL snakehead::Int K::hash_()
+SNK_SMALL Int K::hash_()
 {
-    SNK_DEF("__hash__", 6, snakehead::Int);
+    SNK_DEF("__hash__", 6, Int);
 
-    snakehead::print_with(" ", "; ", "hash", x);  SNK_CHECK(7);
-    return x % 3;
+    py::print_with(" ", "; ", "hash", this->x);  SNK_CHECK(7);
+    return this->x % 3;
 }
 
 // L10: def __eq__(self, other: object) -> bool:
@@ -35,76 +39,58 @@ SNK_SMALL bool K::eq_(K* other)
 {
     SNK_DEF("__eq__", 10, bool);
 
-    snakehead::print_with(" ", "; ", "eq", x);  SNK_CHECK(11);
-    return x == other->x;
+    py::print_with(" ", "; ", "eq", this->x);  SNK_CHECK(11);
+    return this->x == other->x;
 }
 
 // L15: def main() -> None:
 void main()
 {
     SNK_DEF("main", 15, void);
-    SNK_ROOTS((snakehead::stack<K>) k_obj, (snakehead::dict<K*, snakehead::Int>) snk_h_comp_16_8,
-            (snakehead::dict<K*, snakehead::Int>) d, (K*) snk_u,
-            (snakehead::dict<K*, snakehead::Int>) tmp_5, (snakehead::list<snakehead::Int>) tmp_7,
-            (snakehead::dict<snakehead::Int, snakehead::Int>) e,
-            (
-            snakehead::dict<std::pair<snakehead::Int, snakehead::str>,
-            snakehead::list<snakehead::Int>>) f);
+    SNK_ROOTS((py::stack<K>) k_obj, (dict<K*, Int>) comp, (dict<K*, Int>) d, (K*) snk_u,
+            (dict<K*, Int>) tmp_5, (list<Int>) tmp_7, (dict<Int, Int>) e,
+            (dict<std::pair<Int, str>, list<Int>>) f);
 
-    snakehead::stack<K> k_obj;  SNK_KEEP(k_obj);
-    snakehead::dict<K*, snakehead::Int> snk_h_comp_16_8;  SNK_KEEP(snk_h_comp_16_8);
-    for (std::int64_t snk_h_v_i_16_8 = 0; snk_h_v_i_16_8 < 5; ) {  SNK_GC_POLL(16);
-        const std::int64_t snk_h_v_i_16_8_end_1 = snakehead::range_block_end(snk_h_v_i_16_8, 5, 1);
-        for (; snk_h_v_i_16_8 < snk_h_v_i_16_8_end_1; snk_h_v_i_16_8++) {  SNK_GC();
-            snk_h_comp_16_8.set(snakehead::init(snakehead::make<K>(),
-                    snakehead::small(snk_h_v_i_16_8)), snk_h_v_i_16_8);  SNK_CHECK(16);
+    py::stack<K> k_obj;  SNK_KEEP(k_obj);
+    dict<K*, Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(16);
+        const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            comp.set(py::init(py::make<K>(), py::small(i)), i);  SNK_CHECK(16);
         }
     }
-    snakehead::dict<K*, snakehead::Int> d = snk_h_comp_16_8;
-            SNK_KEEP(d); SNK_DROP(snk_h_comp_16_8);
-    snakehead::print();  SNK_GC();
+    dict<K*, Int> d = comp;  SNK_KEEP(d); SNK_DROP(comp);
+    py::print();  SNK_GC();
     // L18: print((K(4), 4) in d.items(), (K(4), 5) in d.items(), (K(9), 1) in d.items(), (K(1), 1)
     //         not in d.items())
-    bool tmp_1 = d.items_view().contains(
-            std::pair<K*, snakehead::Int>{snakehead::init(snakehead::make<K>(), 4), 4});
+    bool tmp_1 = d.items_view().contains(std::pair<K*, Int>{py::init(py::make<K>(), 4), 4});
             SNK_CHECK_GC(18);
-    bool tmp_2 = d.items_view().contains(
-            std::pair<K*, snakehead::Int>{snakehead::init(snakehead::make<K>(), 4), 5});
+    bool tmp_2 = d.items_view().contains(std::pair<K*, Int>{py::init(py::make<K>(), 4), 5});
             SNK_CHECK_GC(18);
-    bool tmp_3 = d.items_view().contains(
-            std::pair<K*, snakehead::Int>{snakehead::init(snakehead::make<K>(), 9), 1});
+    bool tmp_3 = d.items_view().contains(std::pair<K*, Int>{py::init(py::make<K>(), 9), 1});
             SNK_CHECK_GC(18);
-    bool tmp_4 = d.items_view().contains(
-            std::pair<K*, snakehead::Int>{snakehead::init(snakehead::make<K>(), 1), 1});
+    bool tmp_4 = d.items_view().contains(std::pair<K*, Int>{py::init(py::make<K>(), 1), 1});
             SNK_CHECK_GC(18);
-    snakehead::print(tmp_1, tmp_2, tmp_3, !tmp_4);  SNK_GC();
+    py::print(tmp_1, tmp_2, tmp_3, !tmp_4);  SNK_GC();
     // L19: print(K(4) in d.keys(), 3 in d.values())
-    K* snk_u = snakehead::init(k_obj.make(), 4);  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::dict<K*, snakehead::Int> tmp_5 = d.keys_view().mapping();
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(19);
+    K* snk_u = py::init(k_obj.make(), 4);  SNK_KEEP(snk_u); SNK_GC();
+    dict<K*, Int> tmp_5 = d.keys_view().mapping();  SNK_KEEP(tmp_5); SNK_CHECK_GC(19);
     bool tmp_6 = tmp_5.contains(snk_u);  SNK_KEEP(snk_u); SNK_DROP(snk_u, tmp_5); SNK_CHECK_GC(19);
-    snakehead::list<snakehead::Int> tmp_7 = d.values_view().list();
-            SNK_KEEP(tmp_7); SNK_DROP(d); SNK_CHECK_GC(19);
-    snakehead::print(tmp_6, tmp_7.contains(3));  SNK_DROP(tmp_7); SNK_GC();
-    snakehead::dict<snakehead::Int, snakehead::Int> e =
-            snakehead::dict<snakehead::Int, snakehead::Int>{{1, 2}, {3, 4}};  SNK_KEEP(e);
+    list<Int> tmp_7 = d.values_view().list();  SNK_KEEP(tmp_7); SNK_DROP(d); SNK_CHECK_GC(19);
+    py::print(tmp_6, tmp_7.contains(3));  SNK_DROP(tmp_7); SNK_GC();
+    dict<Int, Int> e = dict<Int, Int>{{1, 2}, {3, 4}};  SNK_KEEP(e);
     // L21: print((1, 2) in e.items(), (3, 5) in e.items())
-    bool tmp_8 = e.items_view().contains(std::pair<snakehead::Int, snakehead::Int>{1, 2});
-            SNK_CHECK_GC(21);
-    bool tmp_9 = e.items_view().contains(std::pair<snakehead::Int, snakehead::Int>{3, 5});
-            SNK_DROP(e); SNK_CHECK_GC(21);
-    snakehead::print(tmp_8, tmp_9);  SNK_GC();
-    snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::list<snakehead::Int>> f =
-            snakehead::dict<std::pair<snakehead::Int, snakehead::str>,
-            snakehead::list<snakehead::Int>>{
-            {std::pair<snakehead::Int, snakehead::str>{1, "a"},
-            snakehead::list<snakehead::Int>{1}}};  SNK_KEEP(f);
+    bool tmp_8 = e.items_view().contains(std::pair<Int, Int>{1, 2});  SNK_CHECK_GC(21);
+    bool tmp_9 = e.items_view().contains(std::pair<Int, Int>{3, 5});  SNK_DROP(e); SNK_CHECK_GC(21);
+    py::print(tmp_8, tmp_9);  SNK_GC();
+    dict<std::pair<Int, str>, list<Int>> f =
+            dict<std::pair<Int, str>, list<Int>>{{std::pair<Int, str>{1, "a"}, list<Int>{1}}};
+            SNK_KEEP(f);
     // L23: print(((1, "a"), [1]) in f.items())
     bool tmp_10 = f.items_view().contains(
-            std::pair<std::pair<snakehead::Int, snakehead::str>, snakehead::list<snakehead::Int>>{
-            std::pair<snakehead::Int, snakehead::str>{1, "a"}, snakehead::list<snakehead::Int>{1}});
+            std::pair<std::pair<Int, str>, list<Int>>{std::pair<Int, str>{1, "a"}, list<Int>{1}});
             SNK_DROP(f); SNK_CHECK_GC(23);
-    snakehead::print(tmp_10);  SNK_GC();
+    py::print(tmp_10);  SNK_GC();
 }
 
 // items_contains.py's top, which the initialisation runs.
@@ -112,21 +98,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::items_contains::main();  SNK_CHECK_GC(26);
+    items_contains::main();  SNK_CHECK_GC(26);
 }
 
 // The module's initialisation (items_contains.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -135,14 +121,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::items_contains::snk_h_init();  SNK_CHECK(26);
+    items_contains::snk_h_init();  SNK_CHECK(26);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void K::trace_fields(snakehead::Tracer& t) const
+void K::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(K, "K", "__main__");

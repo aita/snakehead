@@ -16,29 +16,34 @@ export module assignment_expr_comprehensions;
 
 import snakehead;
 
+namespace snk::assignment_expr_comprehensions {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::assignment_expr_comprehensions
+
 export namespace snk::assignment_expr_comprehensions {
 
-inline constexpr const char* snk_file_ = "assignment_expr_comprehensions.py";
-
-inline snakehead::Int y{};
+inline Int y{};
 
 // L6: def f(x: int) -> int:
-SNK_SMALL snakehead::Int f(snakehead::Int x);
+SNK_SMALL Int f(Int x);
 
 // L23: lambda q:
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int q);
+    Int operator()(Int q);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L10: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, y);
+    py::trace(tracer, y);
 }
 
 // assignment_expr_comprehensions.py's top, which the initialisation runs.

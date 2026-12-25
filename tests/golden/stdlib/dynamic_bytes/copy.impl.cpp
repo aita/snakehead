@@ -75,127 +75,108 @@ import snakehead;
 
 namespace snk::copy {
 
-// L73: def copy(x: Any) -> Any:
-snakehead::Any copy(snakehead::Any x)
-{
-    SNK_LIB_FRAME(snakehead::Any);
+using py::BaseException, py::Int, py::Iterator, py::KeyError, py::TypeError, py::fn, py::list;
 
-    static constinit const snakehead::dyn::Site site_copy_1{"copy"};
-    static constinit const snakehead::dyn::Site site_name_1{"__name__"};
-    static constinit const snakehead::dyn::Site site_module_1{"__module__"};
-    snakehead::Any cls = snakehead::dyn::unbound();  SNK_CHECK(74);
-    snakehead::Any copier = snakehead::dyn::unbound();  SNK_CHECK(74);
-    snakehead::Any rv = snakehead::dyn::unbound();  SNK_CHECK(74);
-            SNK_ROOTS_IN(snakehead::ctx(), x, cls, copier, rv, (snakehead::Any) tmp_1,
-                    (snakehead::Any) tmp_3, (snakehead::Any) tmp_5, (snakehead::Any) snk_u,
-                    (snakehead::Any) tmp_10, (snakehead::Any) tmp_15, (snakehead::Any) tmp_16,
-                    (snakehead::Any) tmp_17);
-    cls = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {x});  SNK_KEEP(cls); SNK_CHECK(78);
+// L73: def copy(x: Any) -> Any:
+Any copy(Any x)
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_copy_1{"copy"};
+    static constinit const py::dyn::Site site_name_1{"__name__"};
+    static constinit const py::dyn::Site site_module_1{"__module__"};
+    Any cls = py::dyn::unbound();  SNK_CHECK(74);
+    Any copier = py::dyn::unbound();  SNK_CHECK(74);
+    Any rv = py::dyn::unbound();  SNK_CHECK(74);
+            SNK_ROOTS_IN(py::ctx(), x, cls, copier, rv, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5,
+                    (Any) snk_u, (Any) tmp_10, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17);
+    cls = py::dyn::run(py::dyn::Op(49), "type", {x});  SNK_KEEP(cls); SNK_CHECK(78);
 
     // L80: if cls is list or cls is dict or cls is set:
     //          return x.copy()
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
-            {snakehead::box(snakehead::str("list"))});  SNK_KEEP(tmp_1); SNK_CHECK(80);
-    bool tmp_2 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(21), "", {cls, tmp_1}));  SNK_CHECK(80);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
+            SNK_KEEP(tmp_1); SNK_CHECK(80);
+    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_1}));  SNK_CHECK(80);
     bool or_1 = tmp_2;
     if (!or_1) {
-        snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
-                {snakehead::box(snakehead::str("dict"))});  SNK_KEEP(tmp_3); SNK_CHECK(80);
-        bool tmp_4 = snakehead::dyn::as_bool(
-                snakehead::dyn::run(snakehead::dyn::Op(21), "", {cls, tmp_3}));
+        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
+                SNK_KEEP(tmp_3); SNK_CHECK(80);
+        bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_3}));
                 SNK_DROP(tmp_3); SNK_CHECK(80);
         or_1 = tmp_4;
     }
     if (!or_1) {
-        snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
-                {snakehead::box(snakehead::str("set"))});  SNK_KEEP(tmp_5); SNK_CHECK(80);
-        bool tmp_6 = snakehead::dyn::as_bool(
-                snakehead::dyn::run(snakehead::dyn::Op(21), "", {cls, tmp_5}));
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("set"))});
+                SNK_KEEP(tmp_5); SNK_CHECK(80);
+        bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_5}));
                 SNK_DROP(tmp_5); SNK_CHECK(80);
         or_1 = tmp_6;
     }
     if (or_1) {
         // L81: return x.copy()
-        snakehead::Any tmp_7 = snakehead::dyn::callmethod(site_copy_1, x, {});  SNK_CHECK(81);
+        Any tmp_7 = py::dyn::callmethod(site_copy_1, x, {});  SNK_CHECK(81);
         return tmp_7;
     }
-    if (snakehead::any_is_object<snakehead::BaseException>(x)) {  SNK_KEEP(x);
+    if (py::any_is_object<BaseException>(x)) {  SNK_KEEP(x);
         // L83: raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" %
         //         cls.__name__)
-        snakehead::Any snk_u = snakehead::box(
-                snakehead::str("copying an exception ('%s') is not supported by Snakehead yet"));
+        Any snk_u = py::box(str("copying an exception ('%s') is not supported by Snakehead yet"));
                 SNK_KEEP(snk_u);
-        snakehead::Any tmp_8 = snakehead::dyn::getattr(site_name_1, cls);  SNK_CHECK(83);
-        snakehead::Any tmp_9 = snakehead::dyn::mod(snk_u, tmp_8);  SNK_DROP(snk_u); SNK_CHECK(83);
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(tmp_9), 83);
+        Any tmp_8 = py::dyn::getattr(site_name_1, cls);  SNK_CHECK(83);
+        Any tmp_9 = py::dyn::mod(snk_u, tmp_8);  SNK_DROP(snk_u); SNK_CHECK(83);
+        SNK_RAISE(py::exception_with<TypeError>(tmp_9), 83);
     } else {  SNK_KEEP(x);
     }
     // L84: if cls.__module__ == "builtins":   # a number, a str, a tuple, a type, a function ...:
     //         itself
     //          return __clone__(x)
-    snakehead::Any tmp_10 = snakehead::dyn::getattr(site_module_1, cls);
-            SNK_KEEP(tmp_10); SNK_CHECK(84);
-    bool tmp_11 = snakehead::dyn::eq(tmp_10, snakehead::box(snakehead::str("builtins")));
-            SNK_CHECK(84);
+    Any tmp_10 = py::dyn::getattr(site_module_1, cls);  SNK_KEEP(tmp_10); SNK_CHECK(84);
+    bool tmp_11 = py::dyn::eq(tmp_10, py::box(str("builtins")));  SNK_CHECK(84);
     if (tmp_11) {
         // L85: return __clone__(x)
-        snakehead::Any tmp_12 = snakehead::dyn::run(snakehead::dyn::Op(49), "__clone__", {x});
-                SNK_CHECK(85);
+        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "__clone__", {x});  SNK_CHECK(85);
         return tmp_12;
     }
 
-    copier = snakehead::dyn::run(snakehead::dyn::Op(49), "getattr",
-            {x, snakehead::box(snakehead::str("__copy__")), snakehead::Any()});
+    copier = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("__copy__")), Any()});
             SNK_KEEP(copier); SNK_CHECK(87);
     if (!copier.is_none()) {
         // L89: return copier()
-        snakehead::Any tmp_13 = snakehead::dyn::call(copier, {});  SNK_CHECK(89);
+        Any tmp_13 = py::dyn::call(copier, {});  SNK_CHECK(89);
         return tmp_13;
     }
 
-    rv = ::snk::copy::_reduced(x, snakehead::box(snakehead::str("shallow")));
-            SNK_KEEP(rv); SNK_CHECK(91);
+    rv = copy::_reduced(x, py::box(str("shallow")));  SNK_KEEP(rv); SNK_CHECK(91);
     if (rv.is_none()) {
         // L93: return __clone__(x)
-        snakehead::Any tmp_14 = snakehead::dyn::run(snakehead::dyn::Op(49), "__clone__", {x});
-                SNK_CHECK(93);
+        Any tmp_14 = py::dyn::run(py::dyn::Op(49), "__clone__", {x});  SNK_CHECK(93);
         return tmp_14;
     }
-    if (snakehead::any_is_str(rv)) {  SNK_KEEP(rv);
+    if (py::any_is_str(rv)) {  SNK_KEEP(rv);
         return x;
     } else {  SNK_KEEP(rv);
     }
     // L96: return _reconstruct(x, None, *rv)
-    snakehead::Any tmp_15 =
-            snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::copy::_reconstruct>,
-            snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any,
-            snakehead::Any, snakehead::Any, snakehead::Any,
-            snakehead::Any)>>(::snk::copy::_reconstruct,
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::Param ps[] =
+    Any tmp_15 =
+            py::dyn::module_function<py::dyn::FunctionTag<&copy::_reconstruct>,
+            fn<Any(Any, Any, Any, Any, Any, Any, Any)>>(copy::_reconstruct,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
             {{"x", 0, false}, {"memo", 0, false}, {"func", 0, false}, {"args", 0, false},
             {"state", 0, true}, {"listiter", 0, true}, {"dictiter", 0, true}};
-            static constexpr snakehead::dyn::FuncInfo info{"_reconstruct", ps, 7}; return &info;
-            }(),
+            static constexpr py::dyn::FuncInfo info{"_reconstruct", ps, 7}; return &info; }(),
             [](
-            const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any,
-            snakehead::Any, snakehead::Any, snakehead::Any,
-            snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-             const auto a4_ = (snakehead::dyn::missing(a[4])
-            ? static_cast<snakehead::Any>(snakehead::Any()) : a[4]);
-            const auto a5_ = (snakehead::dyn::missing(a[5])
-            ? static_cast<snakehead::Any>(snakehead::Any()) : a[5]);
-            const auto a6_ = (snakehead::dyn::missing(a[6])
-            ? static_cast<snakehead::Any>(snakehead::Any()) : a[6]);
-            if (snakehead::raised()) return snakehead::Any();
-            return f(a[0], a[1], a[2], a[3], a4_, a5_, a6_); });  SNK_KEEP(tmp_15); SNK_CHECK(96);
-    snakehead::Any tmp_16 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*001",
-            {x, snakehead::Any(), rv});  SNK_KEEP(tmp_16); SNK_CHECK(96);
-    snakehead::Any tmp_17 = snakehead::dyn::run(snakehead::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_17); SNK_CHECK(96);
-    snakehead::Any tmp_18 = snakehead::dyn::run(snakehead::dyn::Op(37), "/*",
-            {tmp_15, tmp_16, tmp_17});  SNK_CHECK(96);
+            const fn<Any(Any, Any, Any, Any, Any, Any,
+            Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(Any()) : a[4]);
+            const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<Any>(Any()) : a[5]);
+            const auto a6_ = (py::dyn::missing(a[6]) ? static_cast<Any>(Any()) : a[6]);
+            if (py::raised()) return Any(); return f(a[0], a[1], a[2], a[3], a4_, a5_, a6_); });
+            SNK_KEEP(tmp_15); SNK_CHECK(96);
+    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "list*001", {x, Any(), rv});
+            SNK_KEEP(tmp_16); SNK_CHECK(96);
+    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_17); SNK_CHECK(96);
+    Any tmp_18 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_15, tmp_16, tmp_17});  SNK_CHECK(96);
     return tmp_18;
 }
 
@@ -204,63 +185,56 @@ snakehead::Any copy(snakehead::Any x)
 namespace snk::copy {
 
 // L99: def _reduced(x, how):
-snakehead::Any _reduced(snakehead::Any x, snakehead::Any how)
+Any _reduced(Any x, Any how)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
-    snakehead::Any reductor = snakehead::dyn::unbound();  SNK_CHECK(100);
-    snakehead::Any name = snakehead::dyn::unbound();  SNK_CHECK(100);
-            SNK_ROOTS_IN(snakehead::ctx(), x, how, reductor, name,
-                    (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) _dyn_name_107_4,
-                    (snakehead::Any) tmp_3, (snakehead::Any) snk_u, (snakehead::Any) tmp_5);
-    reductor = snakehead::dyn::run(snakehead::dyn::Op(49), "getattr",
-            {x, snakehead::box(snakehead::str("__reduce_ex__")), snakehead::Any()});
+    Any reductor = py::dyn::unbound();  SNK_CHECK(100);
+    Any name = py::dyn::unbound();  SNK_CHECK(100);
+            SNK_ROOTS_IN(py::ctx(), x, how, reductor, name, (py::shadow::ErasedWide) held,
+                    (str) _dyn_name_107_4, (Any) tmp_3, (Any) snk_u, (Any) tmp_5);
+    reductor = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("__reduce_ex__")), Any()});
             SNK_KEEP(reductor); SNK_CHECK(101);
     if (!reductor.is_none()) {
         // L103: return reductor(4)
-        snakehead::Any tmp_1 = snakehead::dyn::call(reductor, {snakehead::box(snakehead::Int(4))});
-                SNK_CHECK(103);
+        Any tmp_1 = py::dyn::call(reductor, {py::box(Int(4))});  SNK_CHECK(103);
         return tmp_1;
     }
-    reductor = snakehead::dyn::run(snakehead::dyn::Op(49), "getattr",
-            {x, snakehead::box(snakehead::str("__reduce__")), snakehead::Any()});
+    reductor = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("__reduce__")), Any()});
             SNK_KEEP(reductor); SNK_CHECK(104);
     if (!reductor.is_none()) {
         // L106: return reductor()
-        snakehead::Any tmp_2 = snakehead::dyn::call(reductor, {});  SNK_CHECK(106);
+        Any tmp_2 = py::dyn::call(reductor, {});  SNK_CHECK(106);
         return tmp_2;
     }
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{"__getstate__", "__setstate__",
-                "__getnewargs__", "__getnewargs_ex__", "__getinitargs__"};  SNK_KEEP(snk_held_1);
-        for (snakehead::str _dyn_name_107_4 : snk_held_1) {  SNK_KEEP(_dyn_name_107_4);
-            name = snakehead::box(_dyn_name_107_4);  SNK_KEEP(name, _dyn_name_107_4);
+        auto&& held = list<str>{"__getstate__", "__setstate__", "__getnewargs__",
+                "__getnewargs_ex__", "__getinitargs__"};  SNK_KEEP(held);
+        for (str _dyn_name_107_4 : held) {  SNK_KEEP(_dyn_name_107_4);
+            name = py::box(_dyn_name_107_4);  SNK_KEEP(name, _dyn_name_107_4);
             // L108: if hasattr(x, name):
             //           raise Error("un(%s)copyable object of type %s: it defines %s()" % (how,
             //         type(x), name))
-            snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "hasattr",
-                    {x, name});  SNK_KEEP(tmp_3); SNK_CHECK(108);
-            bool tmp_4 = snakehead::dyn::truth(tmp_3);  SNK_CHECK(108);
+            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {x, name});
+                    SNK_KEEP(tmp_3); SNK_CHECK(108);
+            bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(108);
             if (tmp_4) {
                 // L109: raise Error("un(%s)copyable object of type %s: it defines %s()" % (how,
                 //         type(x), name))
-                snakehead::Any snk_u = snakehead::box(
-                        snakehead::str("un(%s)copyable object of type %s: it defines %s()"));
+                Any snk_u = py::box(str("un(%s)copyable object of type %s: it defines %s()"));
                         SNK_KEEP(snk_u);
-                snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {x});
+                Any tmp_5 = py::dyn::run(py::dyn::Op(49), "type", {x});
                         SNK_KEEP(tmp_5); SNK_CHECK(109);
-                snakehead::Any snk_u_1 = snakehead::box(
-                        std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{how, tmp_5,
-                        name});  SNK_DROP(tmp_5);
-                snakehead::Any tmp_6 = snakehead::dyn::mod(snk_u, snk_u_1);
-                        SNK_DROP(snk_u); SNK_CHECK(109);
-                SNK_RAISE(snakehead::exception_with<Error>(tmp_6), 109);
+                Any snk_u_1 = py::box(std::tuple<Any, Any, Any>{how, tmp_5, name});
+                        SNK_DROP(tmp_5);
+                Any tmp_6 = py::dyn::mod(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(109);
+                SNK_RAISE(py::exception_with<Error>(tmp_6), 109);
             }
                     SNK_DROP(tmp_3);
         }
     }
             SNK_DROP(how, name, reductor, x);
-    return snakehead::Any();
+    return Any();
 }
 
 }  // namespace snk::copy
@@ -271,21 +245,20 @@ namespace snk::copy {
 // Deep copy operation on arbitrary Python objects.
 //
 // See the module's __doc__ string for more info.
-SNK_SMALL snakehead::Any deepcopy(snakehead::Any x, snakehead::Any memo)
+SNK_SMALL Any deepcopy(Any x, Any memo)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
     // L118: return _deepcopy(x, {} if memo is None else memo)
-    snakehead::Any value_1;  SNK_ROOTS_IN(snakehead::ctx(), x, memo, value_1);
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), x, memo, value_1);
     if (memo.is_none()) {
-        snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
-                SNK_CHECK(118);
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(118);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
         value_1 = memo;  SNK_KEEP(value_1);
     }
             SNK_DROP(memo);
-    snakehead::Any _deepcopy_1 = ::snk::copy::_deepcopy(x, value_1);  SNK_CHECK(118);
+    Any _deepcopy_1 = copy::_deepcopy(x, value_1);  SNK_CHECK(118);
     return _deepcopy_1;
 }
 
@@ -294,61 +267,52 @@ SNK_SMALL snakehead::Any deepcopy(snakehead::Any x, snakehead::Any memo)
 namespace snk::copy {
 
 // L121: def _deepcopy(x, memo):
-snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
+Any _deepcopy(Any x, Any memo)
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
-    static constinit const snakehead::dyn::Site site_name_1{"__name__"};
-    static constinit const snakehead::dyn::Site site_module_1{"__module__"};
-    snakehead::Any cls = snakehead::dyn::unbound();  SNK_CHECK(122);
-    snakehead::Any d = snakehead::dyn::unbound();  SNK_CHECK(122);
-    snakehead::Any y = snakehead::dyn::unbound();  SNK_CHECK(122);
-    snakehead::Any copier = snakehead::dyn::unbound();  SNK_CHECK(122);
-    snakehead::Any rv = snakehead::dyn::unbound();  SNK_CHECK(122);
-            SNK_ROOTS(x, memo, cls, d, y, copier, rv, (snakehead::Any) tmp_5,
-                    (snakehead::Any) snk_u, (snakehead::Any) tmp_11, (snakehead::Any) tmp_13,
-                    (snakehead::Any) tmp_15, (snakehead::Any) tmp_17,
-                    (snakehead::list<snakehead::Any>) snk_h_comp_140_16,
-                    (snakehead::Any) snk_h_v_a_140_16,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_19,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1, (snakehead::Any) tmp_20,
-                    (snakehead::list<snakehead::Any>) snk_h_comp_142_22,
-                    (snakehead::Any) snk_h_v_a_142_22,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_22,
-                    (snakehead::Iterator<snakehead::Any>*) generator_2, (snakehead::Any) tmp_23,
-                    (snakehead::Any) tmp_25, (snakehead::Any) tmp_26, (snakehead::Any) tmp_27);
-    cls = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {x});
-            SNK_KEEP(cls); SNK_CHECK_GC(122);
+    static constinit const py::dyn::Site site_name_1{"__name__"};
+    static constinit const py::dyn::Site site_module_1{"__module__"};
+    Any cls = py::dyn::unbound();  SNK_CHECK(122);
+    Any d = py::dyn::unbound();  SNK_CHECK(122);
+    Any y = py::dyn::unbound();  SNK_CHECK(122);
+    Any copier = py::dyn::unbound();  SNK_CHECK(122);
+    Any rv = py::dyn::unbound();  SNK_CHECK(122);
+            SNK_ROOTS(x, memo, cls, d, y, copier, rv, (Any) tmp_5, (Any) snk_u, (Any) tmp_11,
+                    (Any) tmp_13, (Any) tmp_15, (Any) tmp_17, (list<Any>) comp, (Any) a_2,
+                    (Iterator<Any>*) tmp_19, (Iterator<Any>*) generator_1, (Any) tmp_20,
+                    (list<Any>) comp_2, (Any) a_3, (Iterator<Any>*) tmp_22,
+                    (Iterator<Any>*) generator_2, (Any) tmp_23, (Any) tmp_25, (Any) tmp_26,
+                    (Any) tmp_27);
+    cls = py::dyn::run(py::dyn::Op(49), "type", {x});  SNK_KEEP(cls); SNK_CHECK_GC(122);
 
     // L124: if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
     //           return x
-    bool tmp_1 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(21), "",
-            {cls, snakehead::box(&snakehead::int_type)}));  SNK_CHECK_GC(124);
+    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, py::box(&py::int_type)}));
+            SNK_CHECK_GC(124);
     bool or_1 = tmp_1;
     if (!or_1) {
-        bool tmp_2 = snakehead::dyn::as_bool(
-                snakehead::dyn::run(snakehead::dyn::Op(21), "",
-                {cls, snakehead::box(&snakehead::StrObject::descriptor)}));  SNK_CHECK_GC(124);
+        bool tmp_2 =
+                py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
+                {cls, py::box(&py::StrObject::descriptor)}));  SNK_CHECK_GC(124);
         or_1 = tmp_2;
     }
     if (!or_1) {
-        bool tmp_3 = snakehead::dyn::as_bool(
-                snakehead::dyn::run(snakehead::dyn::Op(21), "",
-                {cls, snakehead::box(&snakehead::float_type)}));  SNK_CHECK_GC(124);
+        bool tmp_3 =
+                py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
+                {cls, py::box(&py::float_type)}));  SNK_CHECK_GC(124);
         or_1 = tmp_3;
     }
     if (!or_1) {
-        bool tmp_4 = snakehead::dyn::as_bool(
-                snakehead::dyn::run(snakehead::dyn::Op(21), "",
-                {cls, snakehead::box(&snakehead::bool_type)}));  SNK_CHECK_GC(124);
+        bool tmp_4 =
+                py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, py::box(&py::bool_type)}));
+                SNK_CHECK_GC(124);
         or_1 = tmp_4;
     }
     if (!or_1) {
-        snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
-                {snakehead::box(snakehead::str("type"))});  SNK_KEEP(tmp_5); SNK_CHECK_GC(124);
-        bool tmp_6 = snakehead::dyn::as_bool(
-                snakehead::dyn::run(snakehead::dyn::Op(21), "", {cls, tmp_5}));
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("type"))});
+                SNK_KEEP(tmp_5); SNK_CHECK_GC(124);
+        bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_5}));
                 SNK_DROP(tmp_5); SNK_CHECK_GC(124);
         or_1 = tmp_6;
     }
@@ -359,25 +323,23 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
         return x;
     }
 
-    d = snakehead::dyn::run(snakehead::dyn::Op(49), "id", {x});  SNK_KEEP(d); SNK_CHECK_GC(127);
+    d = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(d); SNK_CHECK_GC(127);
     // L128: if d in memo:
     //           return memo[d]
-    bool tmp_7 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(19), "", {d, memo}));  SNK_CHECK_GC(128);
+    bool tmp_7 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {d, memo}));  SNK_CHECK_GC(128);
     if (tmp_7) {
         // L129: return memo[d]
-        snakehead::Any tmp_8 = snakehead::dyn::getitem(memo, d);  SNK_CHECK(129);
+        Any tmp_8 = py::dyn::getitem(memo, d);  SNK_CHECK(129);
         return tmp_8;
     }
-    if (snakehead::any_is_object<snakehead::BaseException>(x)) {  SNK_KEEP(x);
+    if (py::any_is_object<BaseException>(x)) {  SNK_KEEP(x);
         // L131: raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" %
         //         cls.__name__)
-        snakehead::Any snk_u = snakehead::box(
-                snakehead::str("copying an exception ('%s') is not supported by Snakehead yet"));
+        Any snk_u = py::box(str("copying an exception ('%s') is not supported by Snakehead yet"));
                 SNK_KEEP(snk_u); SNK_GC();
-        snakehead::Any tmp_9 = snakehead::dyn::getattr(site_name_1, cls);  SNK_CHECK(131);
-        snakehead::Any tmp_10 = snakehead::dyn::mod(snk_u, tmp_9);  SNK_DROP(snk_u); SNK_CHECK(131);
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(tmp_10), 131);
+        Any tmp_9 = py::dyn::getattr(site_name_1, cls);  SNK_CHECK(131);
+        Any tmp_10 = py::dyn::mod(snk_u, tmp_9);  SNK_DROP(snk_u); SNK_CHECK(131);
+        SNK_RAISE(py::exception_with<TypeError>(tmp_10), 131);
     } else {  SNK_KEEP(x);
     }
             SNK_GC();
@@ -406,12 +368,12 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
     //                   y = x
     //               else:
     //                   y = _reconstruct(x, memo, *rv)
-    snakehead::Any tmp_11 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
-            {snakehead::box(snakehead::str("list"))});  SNK_KEEP(tmp_11); SNK_CHECK_GC(133);
-    bool tmp_12 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(21), "", {cls, tmp_11}));  SNK_CHECK_GC(133);
+    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(133);
+    bool tmp_12 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_11}));
+            SNK_CHECK_GC(133);
     if (tmp_12) {
-        y = ::snk::copy::_deepcopy_list(x, memo);  SNK_KEEP(y); SNK_CHECK(134);
+        y = copy::_deepcopy_list(x, memo);  SNK_KEEP(y); SNK_CHECK(134);
     } else {
         // L135: elif cls is dict:
         //           y = _deepcopy_dict(x, memo)
@@ -435,12 +397,12 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
         //                   y = x
         //               else:
         //                   y = _reconstruct(x, memo, *rv)
-        snakehead::Any tmp_13 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
-                {snakehead::box(snakehead::str("dict"))});  SNK_KEEP(tmp_13); SNK_CHECK_GC(135);
-        bool tmp_14 = snakehead::dyn::as_bool(
-                snakehead::dyn::run(snakehead::dyn::Op(21), "", {cls, tmp_13}));  SNK_CHECK_GC(135);
+        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
+                SNK_KEEP(tmp_13); SNK_CHECK_GC(135);
+        bool tmp_14 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_13}));
+                SNK_CHECK_GC(135);
         if (tmp_14) {
-            y = ::snk::copy::_deepcopy_dict(x, memo);  SNK_KEEP(y); SNK_CHECK(136);
+            y = copy::_deepcopy_dict(x, memo);  SNK_KEEP(y); SNK_CHECK(136);
         } else {
             // L137: elif cls is tuple:
             //           y = _deepcopy_tuple(x, memo)
@@ -462,14 +424,12 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
             //                   y = x
             //               else:
             //                   y = _reconstruct(x, memo, *rv)
-            snakehead::Any tmp_15 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
-                    {snakehead::box(snakehead::str("tuple"))});
+            Any tmp_15 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("tuple"))});
                     SNK_KEEP(tmp_15); SNK_CHECK_GC(137);
-            bool tmp_16 = snakehead::dyn::as_bool(
-                    snakehead::dyn::run(snakehead::dyn::Op(21), "", {cls, tmp_15}));
+            bool tmp_16 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_15}));
                     SNK_CHECK_GC(137);
             if (tmp_16) {
-                y = ::snk::copy::_deepcopy_tuple(x, memo);  SNK_KEEP(y); SNK_CHECK(138);
+                y = copy::_deepcopy_tuple(x, memo);  SNK_KEEP(y); SNK_CHECK(138);
             } else {
                 // L139: elif cls is set:
                 //           y = set([_deepcopy(a, memo) for a in x])
@@ -489,35 +449,27 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
                 //                   y = x
                 //               else:
                 //                   y = _reconstruct(x, memo, *rv)
-                snakehead::Any tmp_17 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
-                        {snakehead::box(snakehead::str("set"))});
+                Any tmp_17 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("set"))});
                         SNK_KEEP(tmp_17); SNK_CHECK_GC(139);
-                bool tmp_18 = snakehead::dyn::as_bool(
-                        snakehead::dyn::run(snakehead::dyn::Op(21), "", {cls, tmp_17}));
+                bool tmp_18 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_17}));
                         SNK_CHECK_GC(139);
                 if (tmp_18) {
                     // L140: y = set([_deepcopy(a, memo) for a in x])
-                    snakehead::list<snakehead::Any> snk_h_comp_140_16;  SNK_KEEP(snk_h_comp_140_16);
-                    snakehead::Any snk_h_v_a_140_16;  SNK_KEEP(snk_h_v_a_140_16);
+                    list<Any> comp;  SNK_KEEP(comp);
+                    Any a_2;  SNK_KEEP(a_2);
                     // L140: [_deepcopy(a, memo) for a in x])
-                    snakehead::Iterator<snakehead::Any>* tmp_19 =
-                            snakehead::dyn::iterate(
-                            snakehead::dyn::run(snakehead::dyn::Op(43), "", {x}));
+                    Iterator<Any>* tmp_19 = py::dyn::iterate(
+                            py::dyn::run(py::dyn::Op(43), "", {x}));
                             SNK_KEEP(tmp_19); SNK_CHECK_GC(140);
-                    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_19;
-                            SNK_KEEP(generator_1);
-                    while (generator_1->next(snk_h_v_a_140_16)) {
-                                SNK_KEEP(snk_h_v_a_140_16); SNK_GC_POLL(140);
+                    Iterator<Any>* generator_1 = tmp_19;  SNK_KEEP(generator_1);
+                    while (generator_1->next(a_2)) {  SNK_KEEP(a_2); SNK_GC_POLL(140);
                         // L140: [_deepcopy(a, memo) for a in x])
-                        snakehead::Any _deepcopy_1 = ::snk::copy::_deepcopy(snk_h_v_a_140_16, memo);
-                                SNK_CHECK(140);
-                        snk_h_comp_140_16.append(_deepcopy_1);  SNK_CHECK(140);
+                        Any _deepcopy_1 = copy::_deepcopy(a_2, memo);  SNK_CHECK(140);
+                        comp.append(_deepcopy_1);  SNK_CHECK(140);
                     }
-                            SNK_KEEP(snk_h_v_a_140_16); SNK_CHECK(140);
-                    y = snakehead::dyn::run(snakehead::dyn::Op(49), "set",
-                            {snakehead::box(snk_h_comp_140_16)});
-                            SNK_KEEP(y, snk_h_comp_140_16);
-                            SNK_DROP(generator_1, snk_h_comp_140_16, snk_h_v_a_140_16, tmp_19);
+                            SNK_KEEP(a_2); SNK_CHECK(140);
+                    y = py::dyn::run(py::dyn::Op(49), "set", {py::box(comp)});
+                            SNK_KEEP(y, comp); SNK_DROP(generator_1, comp, a_2, tmp_19);
                             SNK_CHECK_GC(140);
                 } else {
                     // L141: elif cls is frozenset:
@@ -536,36 +488,27 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
                     //                   y = x
                     //               else:
                     //                   y = _reconstruct(x, memo, *rv)
-                    snakehead::Any tmp_20 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
-                            {snakehead::box(snakehead::str("frozenset"))});
-                            SNK_KEEP(tmp_20); SNK_CHECK_GC(141);
-                    bool tmp_21 = snakehead::dyn::as_bool(
-                            snakehead::dyn::run(snakehead::dyn::Op(21), "", {cls, tmp_20}));
-                            SNK_CHECK_GC(141);
+                    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "typeobj",
+                            {py::box(str("frozenset"))});  SNK_KEEP(tmp_20); SNK_CHECK_GC(141);
+                    bool tmp_21 = py::dyn::as_bool(
+                            py::dyn::run(py::dyn::Op(21), "", {cls, tmp_20}));  SNK_CHECK_GC(141);
                     if (tmp_21) {
                         // L142: y = frozenset([_deepcopy(a, memo) for a in x])
-                        snakehead::list<snakehead::Any> snk_h_comp_142_22;
-                                SNK_KEEP(snk_h_comp_142_22);
-                        snakehead::Any snk_h_v_a_142_22;  SNK_KEEP(snk_h_v_a_142_22);
+                        list<Any> comp_2;  SNK_KEEP(comp_2);
+                        Any a_3;  SNK_KEEP(a_3);
                         // L142: [_deepcopy(a, memo) for a in x])
-                        snakehead::Iterator<snakehead::Any>* tmp_22 =
-                                snakehead::dyn::iterate(
-                                snakehead::dyn::run(snakehead::dyn::Op(43), "", {x}));
+                        Iterator<Any>* tmp_22 = py::dyn::iterate(
+                                py::dyn::run(py::dyn::Op(43), "", {x}));
                                 SNK_KEEP(tmp_22); SNK_CHECK_GC(142);
-                        snakehead::Iterator<snakehead::Any>* generator_2 = tmp_22;
-                                SNK_KEEP(generator_2);
-                        while (generator_2->next(snk_h_v_a_142_22)) {
-                                    SNK_KEEP(snk_h_v_a_142_22); SNK_GC_POLL(142);
+                        Iterator<Any>* generator_2 = tmp_22;  SNK_KEEP(generator_2);
+                        while (generator_2->next(a_3)) {  SNK_KEEP(a_3); SNK_GC_POLL(142);
                             // L142: [_deepcopy(a, memo) for a in x])
-                            snakehead::Any _deepcopy_2 =
-                                    ::snk::copy::_deepcopy(snk_h_v_a_142_22, memo);  SNK_CHECK(142);
-                            snk_h_comp_142_22.append(_deepcopy_2);  SNK_CHECK(142);
+                            Any _deepcopy_2 = copy::_deepcopy(a_3, memo);  SNK_CHECK(142);
+                            comp_2.append(_deepcopy_2);  SNK_CHECK(142);
                         }
-                                SNK_KEEP(snk_h_v_a_142_22); SNK_CHECK(142);
-                        y = snakehead::dyn::run(snakehead::dyn::Op(49), "frozenset",
-                                {snakehead::box(snk_h_comp_142_22)});
-                                SNK_KEEP(y, snk_h_comp_142_22);
-                                SNK_DROP(generator_2, snk_h_comp_142_22, snk_h_v_a_142_22, tmp_22);
+                                SNK_KEEP(a_3); SNK_CHECK(142);
+                        y = py::dyn::run(py::dyn::Op(49), "frozenset", {py::box(comp_2)});
+                                SNK_KEEP(y, comp_2); SNK_DROP(generator_2, comp_2, a_3, tmp_22);
                                 SNK_CHECK_GC(142);
                     } else {
                         // L143: elif cls.__module__ == "builtins":   # a range, a function ...:
@@ -583,72 +526,60 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
                         //                   y = x
                         //               else:
                         //                   y = _reconstruct(x, memo, *rv)
-                        snakehead::Any tmp_23 = snakehead::dyn::getattr(site_module_1, cls);
+                        Any tmp_23 = py::dyn::getattr(site_module_1, cls);
                                 SNK_KEEP(tmp_23); SNK_CHECK(143);
-                        bool tmp_24 = snakehead::dyn::eq(tmp_23,
-                                snakehead::box(snakehead::str("builtins")));  SNK_CHECK_GC(143);
+                        bool tmp_24 = py::dyn::eq(tmp_23, py::box(str("builtins")));
+                                SNK_CHECK_GC(143);
                         if (tmp_24) {
-                            y = snakehead::dyn::run(snakehead::dyn::Op(49), "__clone__", {x});
+                            y = py::dyn::run(py::dyn::Op(49), "__clone__", {x});
                                     SNK_KEEP(y); SNK_CHECK_GC(144);
                         } else {
-                            copier = snakehead::dyn::run(snakehead::dyn::Op(49), "getattr",
-                                    {x, snakehead::box(snakehead::str("__deepcopy__")),
-                                    snakehead::Any()});  SNK_KEEP(copier); SNK_CHECK_GC(146);
+                            copier = py::dyn::run(py::dyn::Op(49), "getattr",
+                                    {x, py::box(str("__deepcopy__")), Any()});
+                                    SNK_KEEP(copier); SNK_CHECK_GC(146);
                             if (!copier.is_none()) {
-                                y = snakehead::dyn::call(copier, {memo});
-                                        SNK_KEEP(y); SNK_CHECK(148);
+                                y = py::dyn::call(copier, {memo});  SNK_KEEP(y); SNK_CHECK(148);
                             } else {
-                                rv = ::snk::copy::_reduced(x,
-                                        snakehead::box(snakehead::str("deep")));
+                                rv = copy::_reduced(x, py::box(str("deep")));
                                         SNK_KEEP(rv); SNK_CHECK_GC(150);
                                 if (rv.is_none()) {
-                                    y = ::snk::copy::_deepcopy_object(x, memo);
+                                    y = copy::_deepcopy_object(x, memo);
                                             SNK_KEEP(y); SNK_CHECK(152);
                                 } else {
-                                    if (snakehead::any_is_str(rv)) {  SNK_KEEP(rv);
+                                    if (py::any_is_str(rv)) {  SNK_KEEP(rv);
                                         y = x;  SNK_KEEP(y);
                                     } else {  SNK_KEEP(rv);
                                         // L156: y = _reconstruct(x, memo, *rv)
-                                        snakehead::Any tmp_25 =
-                                                snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::copy::_reconstruct>,
-                                                snakehead::fn<snakehead::Any(snakehead::Any,
-                                                snakehead::Any, snakehead::Any, snakehead::Any,
-                                                snakehead::Any, snakehead::Any,
-                                                snakehead::Any)>>(::snk::copy::_reconstruct,
-                                                []() -> const snakehead::dyn::FuncInfo* {
-                                                 static constexpr snakehead::dyn::Param ps[] =
+                                        Any tmp_25 =
+                                                py::dyn::module_function<py::dyn::FunctionTag<&copy::_reconstruct>,
+                                                fn<Any(Any, Any, Any, Any, Any, Any, Any)>>(
+                                                copy::_reconstruct,
+                                                []() -> const py::dyn::FuncInfo* {
+                                                 static constexpr py::dyn::Param ps[] =
                                                 {{"x", 0, false}, {"memo", 0, false},
                                                 {"func", 0, false}, {"args", 0, false},
                                                 {"state", 0, true}, {"listiter", 0, true},
                                                 {"dictiter", 0, true}};
-                                                static constexpr snakehead::dyn::FuncInfo info{
+                                                static constexpr py::dyn::FuncInfo info{
                                                 "_reconstruct", ps, 7}; return &info; }(),
                                                 [](
-                                                const snakehead::fn<snakehead::Any(snakehead::Any,
-                                                snakehead::Any, snakehead::Any, snakehead::Any,
-                                                snakehead::Any, snakehead::Any,
-                                                snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-                                                 const auto a4_ = (snakehead::dyn::missing(a[4])
-                                                ? static_cast<snakehead::Any>(snakehead::Any())
-                                                : a[4]); const auto a5_ =
-                                                (snakehead::dyn::missing(a[5])
-                                                ? static_cast<snakehead::Any>(snakehead::Any())
-                                                : a[5]); const auto a6_ =
-                                                (snakehead::dyn::missing(a[6])
-                                                ? static_cast<snakehead::Any>(snakehead::Any())
-                                                : a[6]);
-                                                if (snakehead::raised()) return snakehead::Any();
+                                                const fn<Any(Any, Any, Any, Any, Any, Any,
+                                                Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+                                                 const auto a4_ = (py::dyn::missing(a[4])
+                                                ? static_cast<Any>(Any()) : a[4]);
+                                                const auto a5_ = (py::dyn::missing(a[5])
+                                                ? static_cast<Any>(Any()) : a[5]);
+                                                const auto a6_ = (py::dyn::missing(a[6])
+                                                ? static_cast<Any>(Any()) : a[6]);
+                                                if (py::raised()) return Any();
                                                 return f(a[0], a[1], a[2], a[3], a4_, a5_, a6_); });
                                                 SNK_KEEP(tmp_25); SNK_CHECK_GC(156);
-                                        snakehead::Any tmp_26 =
-                                                snakehead::dyn::run(snakehead::dyn::Op(49),
-                                                "list*001", {x, memo, rv});
+                                        Any tmp_26 = py::dyn::run(py::dyn::Op(49), "list*001",
+                                                {x, memo, rv});
                                                 SNK_KEEP(tmp_26); SNK_CHECK_GC(156);
-                                        snakehead::Any tmp_27 =
-                                                snakehead::dyn::run(snakehead::dyn::Op(49),
-                                                "kwargs*", {});
+                                        Any tmp_27 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                                                 SNK_KEEP(tmp_27); SNK_CHECK_GC(156);
-                                        y = snakehead::dyn::run(snakehead::dyn::Op(37), "/*",
+                                        y = py::dyn::run(py::dyn::Op(37), "/*",
                                                 {tmp_25, tmp_26, tmp_27});
                                                 SNK_KEEP(y); SNK_DROP(tmp_25, tmp_26, tmp_27);
                                                 SNK_CHECK_GC(156);
@@ -673,199 +604,167 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
     // L159: if y is not x:
     //           memo[d] = y
     //           _keep_alive(x, memo) # Make sure x lives at least as long as d
-    bool tmp_28 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(22), "", {y, x}));
+    bool tmp_28 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(22), "", {y, x}));
             SNK_DROP(cls, copier, rv, tmp_11); SNK_CHECK_GC(159);
     if (tmp_28) {
-        snakehead::dyn::setitem(memo, d, y);  SNK_CHECK(160);
-        ::snk::copy::_keep_alive(x, memo);  SNK_CHECK(161);
+        py::dyn::setitem(memo, d, y);  SNK_CHECK(160);
+        copy::_keep_alive(x, memo);  SNK_CHECK(161);
     }
     return y;
 }
 
 // L165: def _deepcopy_list(x, memo):
-snakehead::Any _deepcopy_list(snakehead::Any x, snakehead::Any memo)
+Any _deepcopy_list(Any x, Any memo)
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
-    static constinit const snakehead::dyn::Site site_append_1{"append"};
-    snakehead::Any y = snakehead::dyn::unbound();  SNK_CHECK(166);
-    snakehead::Any append = snakehead::dyn::unbound();  SNK_CHECK(166);
-    snakehead::Any a = snakehead::dyn::unbound();  SNK_CHECK(166);
-            SNK_ROOTS(x, memo, y, append, a, (snakehead::Any) tmp_1, (snakehead::Any) _dyn_a_169_4,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_2,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1);
-    y = snakehead::box(snakehead::list<snakehead::Any>());  SNK_KEEP(y); SNK_GC();
+    static constinit const py::dyn::Site site_append_1{"append"};
+    Any y = py::dyn::unbound();  SNK_CHECK(166);
+    Any append = py::dyn::unbound();  SNK_CHECK(166);
+    Any a = py::dyn::unbound();  SNK_CHECK(166);
+            SNK_ROOTS(x, memo, y, append, a, (Any) tmp_1, (Any) _dyn_a_169_4,
+                    (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1);
+    y = py::box(list<Any>());  SNK_KEEP(y); SNK_GC();
     // L167: memo[id(x)] = y
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "id", {x});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(167);
-    snakehead::dyn::setitem(memo, tmp_1, y);  SNK_CHECK(167);
-    append = snakehead::dyn::getattr(site_append_1, y);  SNK_KEEP(append); SNK_CHECK(168);
-    snakehead::Any _dyn_a_169_4;  SNK_KEEP(_dyn_a_169_4);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(167);
+    py::dyn::setitem(memo, tmp_1, y);  SNK_CHECK(167);
+    append = py::dyn::getattr(site_append_1, y);  SNK_KEEP(append); SNK_CHECK(168);
+    Any _dyn_a_169_4;  SNK_KEEP(_dyn_a_169_4);
     // L169: for a in x:
     //           append(_deepcopy(a, memo))
-    snakehead::Iterator<snakehead::Any>* tmp_2 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {x}));
+    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {x}));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1, x); SNK_CHECK_GC(169);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_2;
-            SNK_KEEP(generator_1); SNK_DROP(tmp_2);
+    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
     while (generator_1->next(_dyn_a_169_4)) {  SNK_KEEP(_dyn_a_169_4); SNK_GC_POLL(169);
         a = _dyn_a_169_4;  SNK_KEEP(a);
         // L170: append(_deepcopy(a, memo))
-        snakehead::Any _deepcopy_1 = ::snk::copy::_deepcopy(a, memo);  SNK_CHECK(170);
-        snakehead::dyn::call(append, {_deepcopy_1});  SNK_CHECK(170);
+        Any _deepcopy_1 = copy::_deepcopy(a, memo);  SNK_CHECK(170);
+        py::dyn::call(append, {_deepcopy_1});  SNK_CHECK(170);
     }
             SNK_KEEP(_dyn_a_169_4); SNK_CHECK(169);
     return y;
 }
 
 // L174: def _deepcopy_tuple(x, memo):
-snakehead::Any _deepcopy_tuple(snakehead::Any x, snakehead::Any memo)
+Any _deepcopy_tuple(Any x, Any memo)
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
-    snakehead::Any y = snakehead::dyn::unbound();  SNK_CHECK(175);
-    snakehead::Any k = snakehead::dyn::unbound();  SNK_CHECK(175);
-    snakehead::Any j = snakehead::dyn::unbound();  SNK_CHECK(175);
-    snakehead::list<snakehead::Any> snk_h_comp_175_8;
-    snakehead::Any snk_h_v_a_175_8;
-            SNK_ROOTS(x, memo, y, k, j, snk_h_comp_175_8, snk_h_v_a_175_8,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_1,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1, (snakehead::Any) tmp_2,
-                    (snakehead::Any) tmp_4, (snakehead::Any) snk_h_item180_8,
-                    (snakehead::Any) tmp_6, (snakehead::Iterator<snakehead::Any>*) tmp_7,
-                    (snakehead::Iterator<snakehead::Any>*) generator_2,
-                    (snakehead::shadow::ErasedWide) snk_held_2);
+    Any y = py::dyn::unbound();  SNK_CHECK(175);
+    Any k = py::dyn::unbound();  SNK_CHECK(175);
+    Any j = py::dyn::unbound();  SNK_CHECK(175);
+    list<Any> comp;
+    Any a;
+            SNK_ROOTS(x, memo, y, k, j, comp, a, (Iterator<Any>*) tmp_1,
+                    (Iterator<Any>*) generator_1, (Any) tmp_2, (Any) tmp_4, (Any) item180_8,
+                    (Any) tmp_6, (Iterator<Any>*) tmp_7, (Iterator<Any>*) generator_2,
+                    (py::shadow::ErasedWide) held);
     // L175: [_deepcopy(a, memo) for a in x]
-    snakehead::Iterator<snakehead::Any>* tmp_1 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {x}));
+    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {x}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(175);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(snk_h_v_a_175_8)) {  SNK_KEEP(snk_h_v_a_175_8); SNK_GC_POLL(175);
+    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
+    while (generator_1->next(a)) {  SNK_KEEP(a); SNK_GC_POLL(175);
         // L175: [_deepcopy(a, memo) for a in x]
-        snakehead::Any _deepcopy_1 = ::snk::copy::_deepcopy(snk_h_v_a_175_8, memo);  SNK_CHECK(175);
-        snk_h_comp_175_8.append(_deepcopy_1);  SNK_CHECK(175);
+        Any _deepcopy_1 = copy::_deepcopy(a, memo);  SNK_CHECK(175);
+        comp.append(_deepcopy_1);  SNK_CHECK(175);
     }
-            SNK_KEEP(snk_h_v_a_175_8); SNK_CHECK(175);
-    y = snakehead::box(snk_h_comp_175_8);  SNK_KEEP(y, snk_h_comp_175_8); SNK_GC();
+            SNK_KEEP(a); SNK_CHECK(175);
+    y = py::box(comp);  SNK_KEEP(y, comp); SNK_GC();
     // L178: if id(x) in memo:
     //           return memo[id(x)]
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "id", {x});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(178);
-    bool tmp_3 = snakehead::dyn::as_bool(
-            snakehead::dyn::run(snakehead::dyn::Op(19), "", {tmp_2, memo}));  SNK_CHECK_GC(178);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(tmp_2); SNK_CHECK_GC(178);
+    bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_2, memo}));
+            SNK_CHECK_GC(178);
     if (tmp_3) {
         // L179: return memo[id(x)]
-        snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "id", {x});
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(179);
-        snakehead::Any tmp_5 = snakehead::dyn::getitem(memo, tmp_4);
-                SNK_DROP(tmp_4); SNK_CHECK(179);
+        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(tmp_4); SNK_CHECK_GC(179);
+        Any tmp_5 = py::dyn::getitem(memo, tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(179);
         return tmp_5;
     }
-    snakehead::Any snk_h_item180_8;  SNK_KEEP(snk_h_item180_8);
+    Any item180_8;  SNK_KEEP(item180_8);
     // L180: for k, j in zip(x, y):
     //           if k is not j:
     //               return tuple(y)
-    snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "zip", {x, y});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(180);
-    snakehead::Iterator<snakehead::Any>* tmp_7 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {tmp_6}));
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "zip", {x, y});  SNK_KEEP(tmp_6); SNK_CHECK_GC(180);
+    Iterator<Any>* tmp_7 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_6}));
             SNK_KEEP(tmp_7); SNK_CHECK_GC(180);
-    snakehead::Iterator<snakehead::Any>* generator_2 = tmp_7;  SNK_KEEP(generator_2);
-    while (generator_2->next(snk_h_item180_8)) {  SNK_KEEP(snk_h_item180_8); SNK_GC_POLL(180);
-        auto snk_held_2 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(snk_h_item180_8, 2));
-                SNK_KEEP(snk_held_2);
-        auto& [_dyn_k_180_4, _dyn_j_180_4] = snk_held_2;  SNK_CHECK(180);
+    Iterator<Any>* generator_2 = tmp_7;  SNK_KEEP(generator_2);
+    while (generator_2->next(item180_8)) {  SNK_KEEP(item180_8); SNK_GC_POLL(180);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item180_8, 2));  SNK_KEEP(held);
+        auto& [_dyn_k_180_4, _dyn_j_180_4] = held;  SNK_CHECK(180);
         k = _dyn_k_180_4;  SNK_KEEP(k);
         j = _dyn_j_180_4;  SNK_KEEP(j);
         // L181: if k is not j:
         //           return tuple(y)
-        bool tmp_8 = snakehead::dyn::as_bool(
-                snakehead::dyn::run(snakehead::dyn::Op(22), "", {k, j}));  SNK_CHECK(181);
+        bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(22), "", {k, j}));  SNK_CHECK(181);
         if (tmp_8) {
             // L182: return tuple(y)
-            snakehead::Any tmp_9 = snakehead::dyn::run(snakehead::dyn::Op(49), "tuple", {y});
-                    SNK_CHECK(182);
+            Any tmp_9 = py::dyn::run(py::dyn::Op(49), "tuple", {y});  SNK_CHECK(182);
             return tmp_9;
         }
     }
-            SNK_KEEP(snk_h_item180_8); SNK_CHECK(180);
+            SNK_KEEP(item180_8); SNK_CHECK(180);
     return x;
 }
 
 // L186: def _deepcopy_dict(x, memo):
-snakehead::Any _deepcopy_dict(snakehead::Any x, snakehead::Any memo)
+Any _deepcopy_dict(Any x, Any memo)
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
-    static constinit const snakehead::dyn::Site site_items_1{"items"};
-    snakehead::Any y = snakehead::dyn::unbound();  SNK_CHECK(187);
-    snakehead::Any key = snakehead::dyn::unbound();  SNK_CHECK(187);
-    snakehead::Any value = snakehead::dyn::unbound();  SNK_CHECK(187);
-            SNK_ROOTS(x, memo, y, key, value, (snakehead::Any) tmp_1,
-                    (snakehead::Any) snk_h_item189_8, (snakehead::Any) tmp_2,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_3,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1,
-                    (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::Any) _deepcopy_1);
-    y = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});  SNK_KEEP(y); SNK_CHECK_GC(187);
+    static constinit const py::dyn::Site site_items_1{"items"};
+    Any y = py::dyn::unbound();  SNK_CHECK(187);
+    Any key = py::dyn::unbound();  SNK_CHECK(187);
+    Any value = py::dyn::unbound();  SNK_CHECK(187);
+            SNK_ROOTS(x, memo, y, key, value, (Any) tmp_1, (Any) item189_8, (Any) tmp_2,
+                    (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1,
+                    (py::shadow::ErasedWide) held, (Any) _deepcopy_1);
+    y = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(y); SNK_CHECK_GC(187);
     // L188: memo[id(x)] = y
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "id", {x});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(188);
-    snakehead::dyn::setitem(memo, tmp_1, y);  SNK_CHECK(188);
-    snakehead::Any snk_h_item189_8;  SNK_KEEP(snk_h_item189_8);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(188);
+    py::dyn::setitem(memo, tmp_1, y);  SNK_CHECK(188);
+    Any item189_8;  SNK_KEEP(item189_8);
     // L189: for key, value in x.items():
     //           y[_deepcopy(key, memo)] = _deepcopy(value, memo)
-    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_items_1, x, {});
-            SNK_KEEP(tmp_2); SNK_CHECK(189);
-    snakehead::Iterator<snakehead::Any>* tmp_3 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {tmp_2}));
+    Any tmp_2 = py::dyn::callmethod(site_items_1, x, {});  SNK_KEEP(tmp_2); SNK_CHECK(189);
+    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
             SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2, x); SNK_CHECK_GC(189);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_3;
-            SNK_KEEP(generator_1); SNK_DROP(tmp_3);
-    while (generator_1->next(snk_h_item189_8)) {  SNK_KEEP(snk_h_item189_8); SNK_GC_POLL(189);
-        auto snk_held_3 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(snk_h_item189_8, 2));
-                SNK_KEEP(snk_held_3);
-        auto& [_dyn_key_189_4, _dyn_value_189_4] = snk_held_3;  SNK_CHECK(189);
+    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1); SNK_DROP(tmp_3);
+    while (generator_1->next(item189_8)) {  SNK_KEEP(item189_8); SNK_GC_POLL(189);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item189_8, 2));  SNK_KEEP(held);
+        auto& [_dyn_key_189_4, _dyn_value_189_4] = held;  SNK_CHECK(189);
         key = _dyn_key_189_4;  SNK_KEEP(key);
         value = _dyn_value_189_4;  SNK_KEEP(value);
         // L190: y[_deepcopy(key, memo)] = _deepcopy(value, memo)
-        snakehead::Any _deepcopy_1 = ::snk::copy::_deepcopy(value, memo);
-                SNK_KEEP(_deepcopy_1); SNK_CHECK(190);
-        snakehead::Any _deepcopy_2 = ::snk::copy::_deepcopy(key, memo);  SNK_CHECK(190);
-        snakehead::dyn::setitem(y, _deepcopy_2, _deepcopy_1);
-                SNK_DROP(_deepcopy_1); SNK_CHECK(190);
+        Any _deepcopy_1 = copy::_deepcopy(value, memo);  SNK_KEEP(_deepcopy_1); SNK_CHECK(190);
+        Any _deepcopy_2 = copy::_deepcopy(key, memo);  SNK_CHECK(190);
+        py::dyn::setitem(y, _deepcopy_2, _deepcopy_1);  SNK_DROP(_deepcopy_1); SNK_CHECK(190);
     }
-            SNK_KEEP(snk_h_item189_8); SNK_CHECK(189);
+            SNK_KEEP(item189_8); SNK_CHECK(189);
     return y;
 }
 
 // L194: def _deepcopy_object(x, memo):
-snakehead::Any _deepcopy_object(snakehead::Any x, snakehead::Any memo)
+Any _deepcopy_object(Any x, Any memo)
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
-    static constinit const snakehead::dyn::Site site_get_1{"get"};
-    snakehead::Any y = snakehead::dyn::unbound();  SNK_CHECK(195);
-    snakehead::Any name = snakehead::dyn::unbound();  SNK_CHECK(195);
-    snakehead::Any held = snakehead::dyn::unbound();  SNK_CHECK(195);
-    snakehead::Any key = snakehead::dyn::unbound();  SNK_CHECK(195);
-    snakehead::Any first = snakehead::dyn::unbound();  SNK_CHECK(195);
-            SNK_ROOTS(x, memo, y, name, held, key, first, (snakehead::Any) tmp_1,
-                    (snakehead::Any) _dyn_name_197_4, (snakehead::Any) tmp_2,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_3,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1, (snakehead::Any) tmp_4,
-                    (snakehead::Any) tmp_9, (snakehead::Any) tmp_10,
-                    (snakehead::list<snakehead::Any>) snk_h_comp_208_38,
-                    (snakehead::Any) snk_h_v_value_208_38,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_11,
-                    (snakehead::Iterator<snakehead::Any>*) generator_2, (snakehead::Any) tmp_12,
-                    (snakehead::Any) tmp_13, (snakehead::Any) _deepcopy_2);
-    y = snakehead::dyn::run(snakehead::dyn::Op(49), "__clone__", {x});
-            SNK_KEEP(y); SNK_CHECK_GC(195);
+    static constinit const py::dyn::Site site_get_1{"get"};
+    Any y = py::dyn::unbound();  SNK_CHECK(195);
+    Any name = py::dyn::unbound();  SNK_CHECK(195);
+    Any held = py::dyn::unbound();  SNK_CHECK(195);
+    Any key = py::dyn::unbound();  SNK_CHECK(195);
+    Any first = py::dyn::unbound();  SNK_CHECK(195);
+            SNK_ROOTS(x, memo, y, name, held, key, first, (Any) tmp_1, (Any) _dyn_name_197_4,
+                    (Any) tmp_2, (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1, (Any) tmp_4,
+                    (Any) tmp_9, (Any) tmp_10, (list<Any>) comp, (Any) value,
+                    (Iterator<Any>*) tmp_11, (Iterator<Any>*) generator_2, (Any) tmp_12,
+                    (Any) tmp_13, (Any) _deepcopy_2);
+    y = py::dyn::run(py::dyn::Op(49), "__clone__", {x});  SNK_KEEP(y); SNK_CHECK_GC(195);
     // L196: memo[id(x)] = y
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "id", {x});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(196);
-    snakehead::dyn::setitem(memo, tmp_1, y);  SNK_CHECK(196);
-    snakehead::Any _dyn_name_197_4;  SNK_KEEP(_dyn_name_197_4);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(196);
+    py::dyn::setitem(memo, tmp_1, y);  SNK_CHECK(196);
+    Any _dyn_name_197_4;  SNK_KEEP(_dyn_name_197_4);
     // L197: for name in __fields__(y):
     //           if hasattr(y, name):
     //               held = getattr(y, name)
@@ -884,12 +783,11 @@ snakehead::Any _deepcopy_object(snakehead::Any x, snakehead::Any memo)
     //                       __alias__(y, name, first[0], first[1])
     //               else:
     //                   __put__(y, name, _deepcopy(held, memo))
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "__fields__", {y});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "__fields__", {y});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(197);
-    snakehead::Iterator<snakehead::Any>* tmp_3 =
-            snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {tmp_2}));
+    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(197);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
+    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
     while (generator_1->next(_dyn_name_197_4)) {  SNK_KEEP(_dyn_name_197_4); SNK_GC_POLL(197);
         name = _dyn_name_197_4;  SNK_KEEP(name);
         // L198: if hasattr(y, name):
@@ -909,11 +807,11 @@ snakehead::Any _deepcopy_object(snakehead::Any x, snakehead::Any memo)
         //                   __alias__(y, name, first[0], first[1])
         //           else:
         //               __put__(y, name, _deepcopy(held, memo))
-        snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "hasattr", {y, name});
+        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "hasattr", {y, name});
                 SNK_KEEP(tmp_4); SNK_CHECK(198);
-        bool tmp_5 = snakehead::dyn::truth(tmp_4);  SNK_CHECK(198);
+        bool tmp_5 = py::dyn::truth(tmp_4);  SNK_CHECK(198);
         if (tmp_5) {
-            held = snakehead::dyn::run(snakehead::dyn::Op(49), "getattr", {y, name});
+            held = py::dyn::run(py::dyn::Op(49), "getattr", {y, name});
                     SNK_KEEP(held); SNK_CHECK(199);
             // L200: if type(held) is list and __alias__(y, name, y, name):
             //           # a typed list, of which held is a copy: two fields that hold one list both
@@ -930,70 +828,61 @@ snakehead::Any _deepcopy_object(snakehead::Any x, snakehead::Any memo)
             //               __alias__(y, name, first[0], first[1])
             //       else:
             //           __put__(y, name, _deepcopy(held, memo))
-            bool tmp_6 = snakehead::dyn::as_bool(
-                    snakehead::dyn::run(snakehead::dyn::Op(49), "typeis",
-                    {held, snakehead::box(snakehead::str("list"))}));  SNK_CHECK(200);
+            bool tmp_6 = py::dyn::as_bool(
+                    py::dyn::run(py::dyn::Op(49), "typeis", {held, py::box(str("list"))}));
+                    SNK_CHECK(200);
             bool and_1 = tmp_6;
             if (and_1) {
-                snakehead::Any tmp_7 = snakehead::dyn::run(snakehead::dyn::Op(49), "__alias__",
-                        {y, name, y, name});  SNK_CHECK(200);
-                bool tmp_8 = snakehead::dyn::truth(tmp_7);  SNK_CHECK(200);
+                Any tmp_7 = py::dyn::run(py::dyn::Op(49), "__alias__", {y, name, y, name});
+                        SNK_CHECK(200);
+                bool tmp_8 = py::dyn::truth(tmp_7);  SNK_CHECK(200);
                 and_1 = tmp_8;
             }
             if (and_1) {
                 // L203: key = ("field", id(held))
-                snakehead::Any tmp_9 = snakehead::box(snakehead::str("field"));  SNK_KEEP(tmp_9);
-                snakehead::Any tmp_10 = snakehead::dyn::run(snakehead::dyn::Op(49), "id", {held});
+                Any tmp_9 = py::box(str("field"));  SNK_KEEP(tmp_9);
+                Any tmp_10 = py::dyn::run(py::dyn::Op(49), "id", {held});
                         SNK_KEEP(tmp_10); SNK_CHECK(203);
-                key = snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_9, tmp_10});
-                        SNK_KEEP(key);
-                first = snakehead::dyn::callmethod(site_get_1, memo, {key});
+                key = py::box(std::pair<Any, Any>{tmp_9, tmp_10});  SNK_KEEP(key);
+                first = py::dyn::callmethod(site_get_1, memo, {key});
                         SNK_KEEP(first); SNK_CHECK(204);
                 if (first.is_none()) {
-                    snakehead::dyn::run(snakehead::dyn::Op(49), "__put__",
-                            {y, name, snakehead::box(snakehead::list<snakehead::Any>())});
+                    py::dyn::run(py::dyn::Op(49), "__put__", {y, name, py::box(list<Any>())});
                             SNK_CHECK(206);
-                    snakehead::dyn::setitem(memo, key,
-                            snakehead::box(std::pair<snakehead::Any, snakehead::Any>{y, name}));
+                    py::dyn::setitem(memo, key, py::box(std::pair<Any, Any>{y, name}));
                             SNK_CHECK(207);
                     // L208: __fill__(y, name, [_deepcopy(value, memo) for value in held])
-                    snakehead::list<snakehead::Any> snk_h_comp_208_38;  SNK_KEEP(snk_h_comp_208_38);
-                    snakehead::Any snk_h_v_value_208_38;  SNK_KEEP(snk_h_v_value_208_38);
+                    list<Any> comp;  SNK_KEEP(comp);
+                    Any value;  SNK_KEEP(value);
                     // L208: [_deepcopy(value, memo) for value in held])
-                    snakehead::Iterator<snakehead::Any>* tmp_11 =
-                            snakehead::dyn::iterate(
-                            snakehead::dyn::run(snakehead::dyn::Op(43), "", {held}));
+                    Iterator<Any>* tmp_11 = py::dyn::iterate(
+                            py::dyn::run(py::dyn::Op(43), "", {held}));
                             SNK_KEEP(tmp_11); SNK_CHECK(208);
-                    snakehead::Iterator<snakehead::Any>* generator_2 = tmp_11;
-                            SNK_KEEP(generator_2);
-                    while (generator_2->next(snk_h_v_value_208_38)) {
-                                SNK_KEEP(snk_h_v_value_208_38); SNK_GC_POLL(208);
+                    Iterator<Any>* generator_2 = tmp_11;  SNK_KEEP(generator_2);
+                    while (generator_2->next(value)) {  SNK_KEEP(value); SNK_GC_POLL(208);
                         // L208: [_deepcopy(value, memo) for value in held])
-                        snakehead::Any _deepcopy_1 =
-                                ::snk::copy::_deepcopy(snk_h_v_value_208_38, memo);  SNK_CHECK(208);
-                        snk_h_comp_208_38.append(_deepcopy_1);  SNK_CHECK(208);
+                        Any _deepcopy_1 = copy::_deepcopy(value, memo);  SNK_CHECK(208);
+                        comp.append(_deepcopy_1);  SNK_CHECK(208);
                     }
-                            SNK_KEEP(snk_h_v_value_208_38); SNK_CHECK(208);
-                    snakehead::dyn::run(snakehead::dyn::Op(49), "__fill__",
-                            {y, name, snakehead::box(snk_h_comp_208_38)});
-                            SNK_KEEP(snk_h_comp_208_38);
-                            SNK_DROP(generator_2, snk_h_comp_208_38, snk_h_v_value_208_38, tmp_11);
+                            SNK_KEEP(value); SNK_CHECK(208);
+                    py::dyn::run(py::dyn::Op(49), "__fill__", {y, name, py::box(comp)});
+                            SNK_KEEP(comp); SNK_DROP(generator_2, comp, value, tmp_11);
                             SNK_CHECK(208);
                 } else {
                     // L210: __alias__(y, name, first[0], first[1])
-                    snakehead::Any tmp_12 = snakehead::dyn::getitem(first,
-                            snakehead::box(snakehead::Int(0)));  SNK_KEEP(tmp_12); SNK_CHECK(210);
-                    snakehead::Any tmp_13 = snakehead::dyn::getitem(first,
-                            snakehead::box(snakehead::Int(1)));  SNK_KEEP(tmp_13); SNK_CHECK(210);
-                    snakehead::dyn::run(snakehead::dyn::Op(49), "__alias__",
-                            {y, name, tmp_12, tmp_13});  SNK_DROP(tmp_12, tmp_13); SNK_CHECK(210);
+                    Any tmp_12 = py::dyn::getitem(first, py::box(Int(0)));
+                            SNK_KEEP(tmp_12); SNK_CHECK(210);
+                    Any tmp_13 = py::dyn::getitem(first, py::box(Int(1)));
+                            SNK_KEEP(tmp_13); SNK_CHECK(210);
+                    py::dyn::run(py::dyn::Op(49), "__alias__", {y, name, tmp_12, tmp_13});
+                            SNK_DROP(tmp_12, tmp_13); SNK_CHECK(210);
                 }
                         SNK_DROP(tmp_10, tmp_9);
             } else {
                 // L212: __put__(y, name, _deepcopy(held, memo))
-                snakehead::Any _deepcopy_2 = ::snk::copy::_deepcopy(held, memo);
+                Any _deepcopy_2 = copy::_deepcopy(held, memo);
                         SNK_KEEP(_deepcopy_2); SNK_CHECK(212);
-                snakehead::dyn::run(snakehead::dyn::Op(49), "__put__", {y, name, _deepcopy_2});
+                py::dyn::run(py::dyn::Op(49), "__put__", {y, name, _deepcopy_2});
                         SNK_DROP(_deepcopy_2); SNK_CHECK(212);
             }
         }
@@ -1012,122 +901,96 @@ snakehead::Any _deepcopy_object(snakehead::Any x, snakehead::Any memo)
 // We store a reference at the id of the memo, which should
 // normally not be used unless someone tries to deepcopy
 // the memo itself...
-void _keep_alive(snakehead::Any x, snakehead::Any memo)
+void _keep_alive(Any x, Any memo)
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const snakehead::dyn::Site site_append_1{"append"};
-            SNK_ROOTS_IN(snakehead::ctx(), x, memo, (snakehead::Any) snk_u);
+    static constinit const py::dyn::Site site_append_1{"append"};
+            SNK_ROOTS_IN(py::ctx(), x, memo, (Any) snk_u);
     SNK_TRY {
         // L227: memo[id(memo)].append(x)
-        snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "id", {memo});
-                SNK_CHECK(227);
-        snakehead::Any tmp_2 = snakehead::dyn::getitem(memo, tmp_1);  SNK_CHECK(227);
-        snakehead::dyn::callmethod(site_append_1, tmp_2, {x});  SNK_CHECK(227);
-    } SNK_EXCEPT(snakehead::KeyError) {
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "id", {memo});  SNK_CHECK(227);
+        Any tmp_2 = py::dyn::getitem(memo, tmp_1);  SNK_CHECK(227);
+        py::dyn::callmethod(site_append_1, tmp_2, {x});  SNK_CHECK(227);
+    } SNK_EXCEPT(KeyError) {
         // L230: memo[id(memo)]=[x]
-        snakehead::Any snk_u = snakehead::box(snakehead::list<snakehead::Any>{x});  SNK_KEEP(snk_u);
-        snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "id", {memo});
-                SNK_CHECK(230);
-        snakehead::dyn::setitem(memo, tmp_3, snk_u);  SNK_CHECK(230);
+        Any snk_u = py::box(list<Any>{x});  SNK_KEEP(snk_u);
+        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "id", {memo});  SNK_CHECK(230);
+        py::dyn::setitem(memo, tmp_3, snk_u);  SNK_CHECK(230);
     } SNK_END_TRY
 }
 
 // L233: def _reconstruct(x, memo, func, args, state=None, listiter=None, dictiter=None):
-snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::Any func,
-        snakehead::Any args, snakehead::Any state_, snakehead::Any listiter,
-        snakehead::Any dictiter)
+Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, Any dictiter)
 {
-    SNK_LIB_DEF_RECURSIVE(snakehead::Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
-    static constinit const snakehead::dyn::Site site_setstate_1{"__setstate__"};
-    static constinit const snakehead::dyn::Site site_items_1{"items"};
-    static constinit const snakehead::dyn::Site site_items_2{"items"};
-    static constinit const snakehead::dyn::Site site_append_1{"append"};
-    static constinit const snakehead::dyn::Site site_append_2{"append"};
-    snakehead::Any deep = snakehead::dyn::unbound();  SNK_CHECK(235);
-    snakehead::Any y = snakehead::dyn::unbound();  SNK_CHECK(235);
-    snakehead::Any slotstate = snakehead::dyn::unbound();  SNK_CHECK(235);
-    snakehead::Any key = snakehead::dyn::unbound();  SNK_CHECK(235);
-    snakehead::Any value = snakehead::dyn::unbound();  SNK_CHECK(235);
-    snakehead::Any item = snakehead::dyn::unbound();  SNK_CHECK(235);
+    static constinit const py::dyn::Site site_setstate_1{"__setstate__"};
+    static constinit const py::dyn::Site site_items_1{"items"};
+    static constinit const py::dyn::Site site_items_2{"items"};
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_append_2{"append"};
+    Any deep = py::dyn::unbound();  SNK_CHECK(235);
+    Any y = py::dyn::unbound();  SNK_CHECK(235);
+    Any slotstate = py::dyn::unbound();  SNK_CHECK(235);
+    Any key = py::dyn::unbound();  SNK_CHECK(235);
+    Any value = py::dyn::unbound();  SNK_CHECK(235);
+    Any item = py::dyn::unbound();  SNK_CHECK(235);
             SNK_ROOTS(x, memo, func, args, state_, listiter, dictiter, deep, y, slotstate, key,
-                    value, item, (snakehead::list<snakehead::Any>) snk_h_comp_237_15,
-                    (snakehead::Any) snk_h_v_arg_237_15,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_3,
-                    (snakehead::Iterator<snakehead::Any>*) generator_1, (snakehead::Any) tmp_4,
-                    (snakehead::Any) tmp_5, (snakehead::Any) tmp_7, (snakehead::Any) tmp_9,
-                    (std::pair<snakehead::Any, snakehead::Any>) values_1,
-                    (snakehead::Any) snk_h_item253_20, (snakehead::Any) tmp_13,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_14,
-                    (snakehead::Iterator<snakehead::Any>*) generator_2,
-                    (snakehead::shadow::ErasedWide) snk_held_4, (snakehead::Any) snk_h_item256_20,
-                    (snakehead::Any) tmp_15, (snakehead::Iterator<snakehead::Any>*) tmp_16,
-                    (snakehead::Iterator<snakehead::Any>*) generator_3,
-                    (snakehead::shadow::ErasedWide) snk_held_5, (snakehead::Any) _dyn_item_261_12,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_18,
-                    (snakehead::Iterator<snakehead::Any>*) generator_4,
-                    (snakehead::Any) _dyn_item_265_12,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_19,
-                    (snakehead::Iterator<snakehead::Any>*) generator_5,
-                    (snakehead::Any) snk_h_item269_16,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_21,
-                    (snakehead::Iterator<snakehead::Any>*) generator_6,
-                    (snakehead::shadow::ErasedWide) snk_held_6, (snakehead::Any) snk_h_item274_16,
-                    (snakehead::Iterator<snakehead::Any>*) tmp_22,
-                    (snakehead::Iterator<snakehead::Any>*) generator_7,
-                    (snakehead::shadow::ErasedWide) snk_held_7);
-    deep = snakehead::box(!memo.is_none());  SNK_KEEP(deep); SNK_GC();
+                    value, item, (list<Any>) comp, (Any) arg, (Iterator<Any>*) tmp_3,
+                    (Iterator<Any>*) generator_1, (Any) tmp_4, (Any) tmp_5, (Any) tmp_7,
+                    (Any) tmp_9, (std::pair<Any, Any>) values_1, (Any) item253_20, (Any) tmp_13,
+                    (Iterator<Any>*) tmp_14, (Iterator<Any>*) generator_2,
+                    (py::shadow::ErasedWide) held, (Any) item256_20, (Any) tmp_15,
+                    (Iterator<Any>*) tmp_16, (Iterator<Any>*) generator_3,
+                    (py::shadow::ErasedWide) held_2, (Any) _dyn_item_261_12,
+                    (Iterator<Any>*) tmp_18, (Iterator<Any>*) generator_4, (Any) _dyn_item_265_12,
+                    (Iterator<Any>*) tmp_19, (Iterator<Any>*) generator_5, (Any) item269_16,
+                    (Iterator<Any>*) tmp_21, (Iterator<Any>*) generator_6,
+                    (py::shadow::ErasedWide) held_3, (Any) item274_16, (Iterator<Any>*) tmp_22,
+                    (Iterator<Any>*) generator_7, (py::shadow::ErasedWide) held_4);
+    deep = py::box(!memo.is_none());  SNK_KEEP(deep); SNK_GC();
     // L236: if deep and args:
     //           args = [_deepcopy(arg, memo) for arg in args]
-    bool tmp_1 = snakehead::dyn::truth(deep);  SNK_CHECK(236);
+    bool tmp_1 = py::dyn::truth(deep);  SNK_CHECK(236);
     if (tmp_1) {
-        bool tmp_2 = snakehead::dyn::truth(args);  SNK_CHECK(236);
+        bool tmp_2 = py::dyn::truth(args);  SNK_CHECK(236);
         if (tmp_2) {
-            snakehead::list<snakehead::Any> snk_h_comp_237_15;  SNK_KEEP(snk_h_comp_237_15);
-            snakehead::Any snk_h_v_arg_237_15;  SNK_KEEP(snk_h_v_arg_237_15);
+            list<Any> comp;  SNK_KEEP(comp);
+            Any arg;  SNK_KEEP(arg);
             // L237: [_deepcopy(arg, memo) for arg in args]
-            snakehead::Iterator<snakehead::Any>* tmp_3 =
-                    snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                    {args}));  SNK_KEEP(tmp_3); SNK_CHECK_GC(237);
-            snakehead::Iterator<snakehead::Any>* generator_1 = tmp_3;
-                    SNK_KEEP(generator_1); SNK_DROP(tmp_3);
-            while (generator_1->next(snk_h_v_arg_237_15)) {
-                        SNK_KEEP(snk_h_v_arg_237_15); SNK_GC_POLL(237);
+            Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {args}));
+                    SNK_KEEP(tmp_3); SNK_CHECK_GC(237);
+            Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1); SNK_DROP(tmp_3);
+            while (generator_1->next(arg)) {  SNK_KEEP(arg); SNK_GC_POLL(237);
                 // L237: [_deepcopy(arg, memo) for arg in args]
-                snakehead::Any _deepcopy_1 = ::snk::copy::_deepcopy(snk_h_v_arg_237_15, memo);
-                        SNK_CHECK(237);
-                snk_h_comp_237_15.append(_deepcopy_1);  SNK_CHECK(237);
+                Any _deepcopy_1 = copy::_deepcopy(arg, memo);  SNK_CHECK(237);
+                comp.append(_deepcopy_1);  SNK_CHECK(237);
             }
-                    SNK_KEEP(snk_h_v_arg_237_15); SNK_DROP(generator_1, snk_h_v_arg_237_15);
-                    SNK_CHECK(237);
-            args = snakehead::box(snk_h_comp_237_15);
-                    SNK_KEEP(args, snk_h_comp_237_15); SNK_DROP(snk_h_comp_237_15); SNK_GC();
+                    SNK_KEEP(arg); SNK_DROP(generator_1, arg); SNK_CHECK(237);
+            args = py::box(comp);  SNK_KEEP(args, comp); SNK_DROP(comp); SNK_GC();
         }
     }
     // L238: y = func(*args)
-    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*1", {args});
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list*1", {args});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(238);
-    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(238);
-    y = snakehead::dyn::run(snakehead::dyn::Op(37), "/*", {func, tmp_4, tmp_5});
-            SNK_KEEP(y); SNK_CHECK_GC(238);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(238);
+    y = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_4, tmp_5});  SNK_KEEP(y); SNK_CHECK_GC(238);
     // L239: if deep:
     //           memo[id(x)] = y
-    bool tmp_6 = snakehead::dyn::truth(deep);  SNK_CHECK(239);
+    bool tmp_6 = py::dyn::truth(deep);  SNK_CHECK(239);
     if (tmp_6) {
         // L240: memo[id(x)] = y
-        snakehead::Any tmp_7 = snakehead::dyn::run(snakehead::dyn::Op(49), "id", {x});
-                SNK_KEEP(tmp_7); SNK_CHECK_GC(240);
-        snakehead::dyn::setitem(memo, tmp_7, y);  SNK_DROP(tmp_7); SNK_CHECK(240);
+        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(tmp_7); SNK_CHECK_GC(240);
+        py::dyn::setitem(memo, tmp_7, y);  SNK_DROP(tmp_7); SNK_CHECK(240);
     }
 
     if (!state_.is_none()) {
         // L243: if deep:
         //           state = _deepcopy(state, memo)
-        bool tmp_8 = snakehead::dyn::truth(deep);  SNK_CHECK(243);
+        bool tmp_8 = py::dyn::truth(deep);  SNK_CHECK(243);
         if (tmp_8) {
-            state_ = ::snk::copy::_deepcopy(state_, memo);  SNK_KEEP(state_); SNK_CHECK(244);
+            state_ = copy::_deepcopy(state_, memo);  SNK_KEEP(state_); SNK_CHECK(244);
         }
         // L245: if hasattr(y, '__setstate__'):
         //           y.__setstate__(state)
@@ -1142,81 +1005,74 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
         //           if slotstate is not None:
         //               for key, value in slotstate.items():
         //                   __put__(y, key, value)
-        snakehead::Any tmp_9 = snakehead::dyn::run(snakehead::dyn::Op(49), "hasattr",
-                {y, snakehead::box(snakehead::str("__setstate__"))});
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "hasattr", {y, py::box(str("__setstate__"))});
                 SNK_KEEP(tmp_9); SNK_CHECK_GC(245);
-        bool tmp_10 = snakehead::dyn::truth(tmp_9);  SNK_CHECK(245);
+        bool tmp_10 = py::dyn::truth(tmp_9);  SNK_CHECK(245);
         if (tmp_10) {
-            snakehead::dyn::callmethod(site_setstate_1, y, {state_});  SNK_CHECK(246);
+            py::dyn::callmethod(site_setstate_1, y, {state_});  SNK_CHECK(246);
         } else {
             // L248: if isinstance(state, tuple) and len(state) == 2:
             //           state, slotstate = state
             //       else:
             //           slotstate = None
-            bool tmp_11 = snakehead::dyn::as_bool(
-                    snakehead::dyn::run(snakehead::dyn::Op(49), "isinstance_builtin",
-                    {state_, snakehead::box(snakehead::str("tuple"))}));  SNK_CHECK_GC(248);
+            bool tmp_11 = py::dyn::as_bool(
+                    py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
+                    {state_, py::box(str("tuple"))}));  SNK_CHECK_GC(248);
             bool and_1 = tmp_11;
             if (and_1) {
-                snakehead::Int tmp_12 = snakehead::dyn::len(state_);  SNK_CHECK(248);
+                Int tmp_12 = py::dyn::len(state_);  SNK_CHECK(248);
                 and_1 = tmp_12 == 2;
             }
             if (and_1) {
                 // L249: state, slotstate = state
-                std::pair<snakehead::Any, snakehead::Any> values_1 =
-                        snakehead::dyn::as_pair(snakehead::dyn::unpacked(state_, 2));
+                std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(state_, 2));
                         SNK_KEEP(values_1); SNK_CHECK_GC(249);
                 state_ = values_1.first;  SNK_KEEP(state_);
                 slotstate = values_1.second;  SNK_KEEP(slotstate); SNK_DROP(values_1);
             } else {
-                slotstate = snakehead::Any();  SNK_KEEP(slotstate); SNK_GC();
+                slotstate = Any();  SNK_KEEP(slotstate); SNK_GC();
             }
             if (!state_.is_none()) {
-                snakehead::Any snk_h_item253_20;  SNK_KEEP(snk_h_item253_20);
+                Any item253_20;  SNK_KEEP(item253_20);
                 // L253: for key, value in state.items():
                 //           __put__(y, key, value)
-                snakehead::Any tmp_13 = snakehead::dyn::callmethod(site_items_1, state_, {});
+                Any tmp_13 = py::dyn::callmethod(site_items_1, state_, {});
                         SNK_KEEP(tmp_13); SNK_CHECK(253);
-                snakehead::Iterator<snakehead::Any>* tmp_14 =
-                        snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                        {tmp_13}));  SNK_KEEP(tmp_14); SNK_CHECK_GC(253);
-                snakehead::Iterator<snakehead::Any>* generator_2 = tmp_14;  SNK_KEEP(generator_2);
-                while (generator_2->next(snk_h_item253_20)) {
-                            SNK_KEEP(snk_h_item253_20); SNK_GC_POLL(253);
-                    auto snk_held_4 = snakehead::dyn::as_pair(
-                            snakehead::dyn::unpacked(snk_h_item253_20, 2));  SNK_KEEP(snk_held_4);
-                    auto& [_dyn_key_253_16, _dyn_value_253_16] = snk_held_4;  SNK_CHECK(253);
+                Iterator<Any>* tmp_14 = py::dyn::iterate(
+                        py::dyn::run(py::dyn::Op(43), "", {tmp_13}));
+                        SNK_KEEP(tmp_14); SNK_CHECK_GC(253);
+                Iterator<Any>* generator_2 = tmp_14;  SNK_KEEP(generator_2);
+                while (generator_2->next(item253_20)) {  SNK_KEEP(item253_20); SNK_GC_POLL(253);
+                    auto held = py::dyn::as_pair(py::dyn::unpacked(item253_20, 2));  SNK_KEEP(held);
+                    auto& [_dyn_key_253_16, _dyn_value_253_16] = held;  SNK_CHECK(253);
                     key = _dyn_key_253_16;  SNK_KEEP(key);
                     value = _dyn_value_253_16;  SNK_KEEP(value);
-                    snakehead::dyn::run(snakehead::dyn::Op(49), "__put__", {y, key, value});
-                            SNK_CHECK(254);
+                    py::dyn::run(py::dyn::Op(49), "__put__", {y, key, value});  SNK_CHECK(254);
                 }
-                        SNK_KEEP(snk_h_item253_20);
-                        SNK_DROP(generator_2, snk_h_item253_20, tmp_13, tmp_14); SNK_CHECK(253);
+                        SNK_KEEP(item253_20); SNK_DROP(generator_2, item253_20, tmp_13, tmp_14);
+                        SNK_CHECK(253);
             }
                     SNK_GC();
             if (!slotstate.is_none()) {
-                snakehead::Any snk_h_item256_20;  SNK_KEEP(snk_h_item256_20);
+                Any item256_20;  SNK_KEEP(item256_20);
                 // L256: for key, value in slotstate.items():
                 //           __put__(y, key, value)
-                snakehead::Any tmp_15 = snakehead::dyn::callmethod(site_items_2, slotstate, {});
+                Any tmp_15 = py::dyn::callmethod(site_items_2, slotstate, {});
                         SNK_KEEP(tmp_15); SNK_CHECK(256);
-                snakehead::Iterator<snakehead::Any>* tmp_16 =
-                        snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                        {tmp_15}));  SNK_KEEP(tmp_16); SNK_CHECK_GC(256);
-                snakehead::Iterator<snakehead::Any>* generator_3 = tmp_16;  SNK_KEEP(generator_3);
-                while (generator_3->next(snk_h_item256_20)) {
-                            SNK_KEEP(snk_h_item256_20); SNK_GC_POLL(256);
-                    auto snk_held_5 = snakehead::dyn::as_pair(
-                            snakehead::dyn::unpacked(snk_h_item256_20, 2));  SNK_KEEP(snk_held_5);
-                    auto& [_dyn_key_256_16, _dyn_value_256_16] = snk_held_5;  SNK_CHECK(256);
+                Iterator<Any>* tmp_16 = py::dyn::iterate(
+                        py::dyn::run(py::dyn::Op(43), "", {tmp_15}));
+                        SNK_KEEP(tmp_16); SNK_CHECK_GC(256);
+                Iterator<Any>* generator_3 = tmp_16;  SNK_KEEP(generator_3);
+                while (generator_3->next(item256_20)) {  SNK_KEEP(item256_20); SNK_GC_POLL(256);
+                    auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item256_20, 2));
+                            SNK_KEEP(held_2);
+                    auto& [_dyn_key_256_16, _dyn_value_256_16] = held_2;  SNK_CHECK(256);
                     key = _dyn_key_256_16;  SNK_KEEP(key);
                     value = _dyn_value_256_16;  SNK_KEEP(value);
-                    snakehead::dyn::run(snakehead::dyn::Op(49), "__put__", {y, key, value});
-                            SNK_CHECK(257);
+                    py::dyn::run(py::dyn::Op(49), "__put__", {y, key, value});  SNK_CHECK(257);
                 }
-                        SNK_KEEP(snk_h_item256_20);
-                        SNK_DROP(generator_3, snk_h_item256_20, tmp_15, tmp_16); SNK_CHECK(256);
+                        SNK_KEEP(item256_20); SNK_DROP(generator_3, item256_20, tmp_15, tmp_16);
+                        SNK_CHECK(256);
             }
                     SNK_GC();
         }
@@ -1232,38 +1088,34 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
         //       else:
         //           for item in listiter:
         //               y.append(item)
-        bool tmp_17 = snakehead::dyn::truth(deep);  SNK_CHECK(260);
+        bool tmp_17 = py::dyn::truth(deep);  SNK_CHECK(260);
         if (tmp_17) {
-            snakehead::Any _dyn_item_261_12;  SNK_KEEP(_dyn_item_261_12);
+            Any _dyn_item_261_12;  SNK_KEEP(_dyn_item_261_12);
             // L261: for item in listiter:
             //           item = _deepcopy(item, memo)
             //           y.append(item)
-            snakehead::Iterator<snakehead::Any>* tmp_18 =
-                    snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                    {listiter}));  SNK_KEEP(tmp_18); SNK_CHECK_GC(261);
-            snakehead::Iterator<snakehead::Any>* generator_4 = tmp_18;
-                    SNK_KEEP(generator_4); SNK_DROP(tmp_18);
+            Iterator<Any>* tmp_18 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {listiter}));
+                    SNK_KEEP(tmp_18); SNK_CHECK_GC(261);
+            Iterator<Any>* generator_4 = tmp_18;  SNK_KEEP(generator_4); SNK_DROP(tmp_18);
             while (generator_4->next(_dyn_item_261_12)) {
                         SNK_KEEP(_dyn_item_261_12); SNK_GC_POLL(261);
                 item = _dyn_item_261_12;  SNK_KEEP(item);
-                item = ::snk::copy::_deepcopy(item, memo);  SNK_KEEP(item); SNK_CHECK(262);
-                snakehead::dyn::callmethod(site_append_1, y, {item});  SNK_CHECK(263);
+                item = copy::_deepcopy(item, memo);  SNK_KEEP(item); SNK_CHECK(262);
+                py::dyn::callmethod(site_append_1, y, {item});  SNK_CHECK(263);
             }
                     SNK_KEEP(_dyn_item_261_12); SNK_DROP(_dyn_item_261_12, generator_4);
                     SNK_CHECK(261);
         } else {
-            snakehead::Any _dyn_item_265_12;  SNK_KEEP(_dyn_item_265_12);
+            Any _dyn_item_265_12;  SNK_KEEP(_dyn_item_265_12);
             // L265: for item in listiter:
             //           y.append(item)
-            snakehead::Iterator<snakehead::Any>* tmp_19 =
-                    snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                    {listiter}));  SNK_KEEP(tmp_19); SNK_CHECK_GC(265);
-            snakehead::Iterator<snakehead::Any>* generator_5 = tmp_19;
-                    SNK_KEEP(generator_5); SNK_DROP(tmp_19);
+            Iterator<Any>* tmp_19 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {listiter}));
+                    SNK_KEEP(tmp_19); SNK_CHECK_GC(265);
+            Iterator<Any>* generator_5 = tmp_19;  SNK_KEEP(generator_5); SNK_DROP(tmp_19);
             while (generator_5->next(_dyn_item_265_12)) {
                         SNK_KEEP(_dyn_item_265_12); SNK_GC_POLL(265);
                 item = _dyn_item_265_12;  SNK_KEEP(item);
-                snakehead::dyn::callmethod(site_append_2, y, {item});  SNK_CHECK(266);
+                py::dyn::callmethod(site_append_2, y, {item});  SNK_CHECK(266);
             }
                     SNK_KEEP(_dyn_item_265_12); SNK_DROP(_dyn_item_265_12, generator_5);
                     SNK_CHECK(265);
@@ -1279,51 +1131,41 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
         //       else:
         //           for key, value in dictiter:
         //               y[key] = value
-        bool tmp_20 = snakehead::dyn::truth(deep);  SNK_CHECK(268);
+        bool tmp_20 = py::dyn::truth(deep);  SNK_CHECK(268);
         if (tmp_20) {
-            snakehead::Any snk_h_item269_16;  SNK_KEEP(snk_h_item269_16);
+            Any item269_16;  SNK_KEEP(item269_16);
             // L269: for key, value in dictiter:
             //           key = _deepcopy(key, memo)
             //           value = _deepcopy(value, memo)
             //           y[key] = value
-            snakehead::Iterator<snakehead::Any>* tmp_21 =
-                    snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                    {dictiter}));  SNK_KEEP(tmp_21); SNK_CHECK_GC(269);
-            snakehead::Iterator<snakehead::Any>* generator_6 = tmp_21;
-                    SNK_KEEP(generator_6); SNK_DROP(tmp_21);
-            while (generator_6->next(snk_h_item269_16)) {
-                        SNK_KEEP(snk_h_item269_16); SNK_GC_POLL(269);
-                auto snk_held_6 = snakehead::dyn::as_pair(
-                        snakehead::dyn::unpacked(snk_h_item269_16, 2));  SNK_KEEP(snk_held_6);
-                auto& [_dyn_key_269_12, _dyn_value_269_12] = snk_held_6;  SNK_CHECK(269);
+            Iterator<Any>* tmp_21 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {dictiter}));
+                    SNK_KEEP(tmp_21); SNK_CHECK_GC(269);
+            Iterator<Any>* generator_6 = tmp_21;  SNK_KEEP(generator_6); SNK_DROP(tmp_21);
+            while (generator_6->next(item269_16)) {  SNK_KEEP(item269_16); SNK_GC_POLL(269);
+                auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item269_16, 2));  SNK_KEEP(held_3);
+                auto& [_dyn_key_269_12, _dyn_value_269_12] = held_3;  SNK_CHECK(269);
                 key = _dyn_key_269_12;  SNK_KEEP(key);
                 value = _dyn_value_269_12;  SNK_KEEP(value);
-                key = ::snk::copy::_deepcopy(key, memo);  SNK_KEEP(key); SNK_CHECK(270);
-                value = ::snk::copy::_deepcopy(value, memo);  SNK_KEEP(value); SNK_CHECK(271);
-                snakehead::dyn::setitem(y, key, value);  SNK_CHECK(272);
+                key = copy::_deepcopy(key, memo);  SNK_KEEP(key); SNK_CHECK(270);
+                value = copy::_deepcopy(value, memo);  SNK_KEEP(value); SNK_CHECK(271);
+                py::dyn::setitem(y, key, value);  SNK_CHECK(272);
             }
-                    SNK_KEEP(snk_h_item269_16); SNK_DROP(generator_6, snk_h_item269_16);
-                    SNK_CHECK(269);
+                    SNK_KEEP(item269_16); SNK_DROP(generator_6, item269_16); SNK_CHECK(269);
         } else {
-            snakehead::Any snk_h_item274_16;  SNK_KEEP(snk_h_item274_16);
+            Any item274_16;  SNK_KEEP(item274_16);
             // L274: for key, value in dictiter:
             //           y[key] = value
-            snakehead::Iterator<snakehead::Any>* tmp_22 =
-                    snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                    {dictiter}));  SNK_KEEP(tmp_22); SNK_CHECK_GC(274);
-            snakehead::Iterator<snakehead::Any>* generator_7 = tmp_22;
-                    SNK_KEEP(generator_7); SNK_DROP(tmp_22);
-            while (generator_7->next(snk_h_item274_16)) {
-                        SNK_KEEP(snk_h_item274_16); SNK_GC_POLL(274);
-                auto snk_held_7 = snakehead::dyn::as_pair(
-                        snakehead::dyn::unpacked(snk_h_item274_16, 2));  SNK_KEEP(snk_held_7);
-                auto& [_dyn_key_274_12, _dyn_value_274_12] = snk_held_7;  SNK_CHECK(274);
+            Iterator<Any>* tmp_22 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {dictiter}));
+                    SNK_KEEP(tmp_22); SNK_CHECK_GC(274);
+            Iterator<Any>* generator_7 = tmp_22;  SNK_KEEP(generator_7); SNK_DROP(tmp_22);
+            while (generator_7->next(item274_16)) {  SNK_KEEP(item274_16); SNK_GC_POLL(274);
+                auto held_4 = py::dyn::as_pair(py::dyn::unpacked(item274_16, 2));  SNK_KEEP(held_4);
+                auto& [_dyn_key_274_12, _dyn_value_274_12] = held_4;  SNK_CHECK(274);
                 key = _dyn_key_274_12;  SNK_KEEP(key);
                 value = _dyn_value_274_12;  SNK_KEEP(value);
-                snakehead::dyn::setitem(y, key, value);  SNK_CHECK(275);
+                py::dyn::setitem(y, key, value);  SNK_CHECK(275);
             }
-                    SNK_KEEP(snk_h_item274_16); SNK_DROP(generator_7, snk_h_item274_16);
-                    SNK_CHECK(274);
+                    SNK_KEEP(item274_16); SNK_DROP(generator_7, item274_16); SNK_CHECK(274);
         }
     }
             SNK_DROP(args, deep, dictiter, func, item, key, listiter, memo);
@@ -1336,73 +1178,65 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
 namespace snk::copy {
 
 // L279: def replace(obj: Any, /, **changes: Any) -> Any:
-snakehead::Any replace(snakehead::Any obj, snakehead::dict<snakehead::str, snakehead::Any> changes)
+Any replace(Any obj, dict<str, Any> changes)
 {
-    SNK_LIB_FRAME(snakehead::Any);
+    SNK_LIB_FRAME(Any);
 
-    snakehead::Any func = snakehead::dyn::unbound();  SNK_CHECK(280);
-            SNK_ROOTS_IN(snakehead::ctx(), obj, changes, func, (snakehead::str) tmp_1,
-                    (snakehead::Any) tmp_2, (snakehead::Any) tmp_3);
-    func = snakehead::dyn::run(snakehead::dyn::Op(49), "getattr",
-            {obj, snakehead::box(snakehead::str("__replace__")), snakehead::Any()});
+    Any func = py::dyn::unbound();  SNK_CHECK(280);
+            SNK_ROOTS_IN(py::ctx(), obj, changes, func, (str) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    func = py::dyn::run(py::dyn::Op(49), "getattr", {obj, py::box(str("__replace__")), Any()});
             SNK_KEEP(func); SNK_CHECK(285);
     if (func.is_none()) {
         // L287: raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-        snakehead::str tmp_1 = snakehead::dyn::as_str(
-                snakehead::dyn::run(snakehead::dyn::Op(49), "typename", {obj}));
+        str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {obj}));
                 SNK_KEEP(tmp_1); SNK_CHECK(287);
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("replace() does not support ", tmp_1,
-                " objects"))), 287);
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("replace() does not support ", tmp_1, " objects"))), 287);
     }
     // L288: return func(**changes)
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*", {});
-            SNK_KEEP(tmp_2); SNK_CHECK(288);
-    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "kwargs*1",
-            {snakehead::box(changes)});  SNK_KEEP(tmp_3, changes); SNK_CHECK(288);
-    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(37), "/*", {func, tmp_2, tmp_3});
-            SNK_CHECK(288);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_2); SNK_CHECK(288);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(changes)});
+            SNK_KEEP(tmp_3, changes); SNK_CHECK(288);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_2, tmp_3});  SNK_CHECK(288);
     return tmp_4;
 }
 
 // ../../stdlib/copy.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::copy::error = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::copy::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::copy::error = snakehead::stored_global<snakehead::Any>(
-            snakehead::box(&Error::descriptor));
+    copy::error = py::stored_global<Any>(Any());
+    copy::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
+    copy::error = py::stored_global<Any>(py::box(&Error::descriptor));
 }
 
 // The module's initialisation (../../stdlib/copy.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Error::trace_fields(snakehead::Tracer&) const {}
+void Error::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Error::gc_type{sizeof(Error), &snakehead::trace_object<Error>, nullptr,
-        false, 0, &Error::descriptor};
-const snakehead::Descriptor Error::descriptor{"copy.Error", &snakehead::Exception::descriptor,
-        &Error::gc_type, "copy", snakehead::type_id("copy", "Error"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Error>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Error::gc_type{sizeof(Error), &py::trace_object<Error>, nullptr, false, 0,
+        &Error::descriptor};
+const py::Descriptor Error::descriptor{"copy.Error", &Exception::descriptor, &Error::gc_type,
+        "copy", py::type_id("copy", "Error"), py::Kind::Class, 0, py::object_offset_of<Error>, 2,
+        py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::copy

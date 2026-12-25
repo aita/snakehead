@@ -3,13 +3,13 @@ file long_line_string_brackets.cppm long_line_string_brackets.py
 0 18 main()
 file long_line_string_brackets.impl.cpp long_line_string_brackets.py
 0 18 main()
-21 5 def show(a: str, b: str) -> None:
-25 6 print(a + b)
-f 22 26 5 show
-29 9 def main() -> None:
-33 10 print("a message long enough to pass the C++ line width of one hundred columns (here, say)")
-36 11 print("a message long enough to pass the C++ line width of one hundred columns {here, say} ok")
-39 12 print("a message long enough to pass the C++ line width of one hundred columns \"(here, say)\" ok")
-42 13 show("a message long enough to pass the C++ line width of one hundred (here, say, so)", "(x, y)")
-45 14 show("a message long enough to pass the C++ line width of one hundred columns ((here, say)", ")")
-f 30 48 9 main
+23 5 def show(a: str, b: str) -> None:
+27 6 print(a + b)
+f 24 28 5 show
+31 9 def main() -> None:
+35 10 print("a message long enough to pass the C++ line width of one hundred columns (here, say)")
+38 11 print("a message long enough to pass the C++ line width of one hundred columns {here, say} ok")
+41 12 print("a message long enough to pass the C++ line width of one hundred columns \"(here, say)\" ok")
+44 13 show("a message long enough to pass the C++ line width of one hundred (here, say, so)", "(x, y)")
+47 14 show("a message long enough to pass the C++ line width of one hundred columns ((here, say)", ")")
+f 32 50 9 main

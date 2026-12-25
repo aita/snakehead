@@ -15,71 +15,76 @@ export module dynamic_mul_errors;
 
 import snakehead;
 
+namespace snk::dynamic_mul_errors {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::str;
+
+}  // namespace snk::dynamic_mul_errors
+
 export namespace snk::dynamic_mul_errors {
 
-inline constexpr const char* snk_file_ = "dynamic_mul_errors.py";
-
 // L6: class R:
-struct R : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any dyn_attrs_{};
+struct R : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L7: def __rmul__(self, o):
-    SNK_SMALL std::pair<snakehead::str, snakehead::Any> snk_u_ZuZurmul_Zu(snakehead::Any o);
+    SNK_SMALL std::pair<str, Any> snk_u_ZuZurmul_Zu(Any o);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: class M:
-struct M : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any dyn_attrs_{};
+struct M : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L12: def __mul__(self, o):
-    SNK_SMALL std::pair<snakehead::str, snakehead::Any> operator*(snakehead::Any o);
+    SNK_SMALL std::pair<str, Any> operator*(Any o);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L16: class S:
-struct S : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any dyn_attrs_{};
+struct S : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: class Three:
-struct Three : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any dyn_attrs_{};
+struct Three : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L21: def __index__(self):
-    SNK_SMALL snakehead::Int snk_u_ZuZuindex_Zu();
+    SNK_SMALL Int snk_u_ZuZuindex_Zu();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: lambda:
 struct lambda_closure_0 {
-    snakehead::Cell<snakehead::Any>* x;
-    snakehead::Cell<snakehead::Any>* s;
-    snakehead::Any operator()();
+    py::Cell<Any>* x;
+    py::Cell<Any>* s;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: lambda:
 struct lambda_closure_1 {
-    snakehead::Cell<snakehead::Any>* s;
-    snakehead::Cell<snakehead::Any>* x;
-    snakehead::Any operator()();
+    py::Cell<Any>* s;
+    py::Cell<Any>* x;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L25: def main():
@@ -96,59 +101,53 @@ void snk_h_init();
 void snk_h_start();
 
 // the names of class R for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_R_params0_[] = {{"o", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_R_methods_[] = {
+inline const py::dyn::Param snk_dyn_R_params0_[] = {{"o", 0, false}};
+inline const py::dyn::Method snk_dyn_R_methods_[] = {
     {"__rmul__", snk_dyn_R_params0_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<R*>(o)->snk_u_ZuZurmul_Zu(a[0])); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<R*>(o)->snk_u_ZuZurmul_Zu(a[0])); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_R_{&R::descriptor, nullptr, 0, snk_dyn_R_methods_,
-        1, nullptr, 0,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<R*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<R>())); }, "R",
-        0, nullptr, 0, &snakehead::dyn::clone_object<R>};
-inline const bool snk_dyn_R_registered_ = snakehead::dyn::register_class(&snk_dyn_R_);
+inline const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, nullptr, 0, snk_dyn_R_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<R*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<R>())); }, "R", 0, nullptr, 0,
+        &py::dyn::clone_object<R>};
+inline const bool snk_dyn_R_registered_ = py::dyn::register_class(&snk_dyn_R_);
 
 // the names of class M for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Param snk_dyn_M_params0_[] = {{"o", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_M_methods_[] = {
+inline const py::dyn::Param snk_dyn_M_params0_[] = {{"o", 0, false}};
+inline const py::dyn::Method snk_dyn_M_methods_[] = {
     {"__mul__", snk_dyn_M_params0_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<M*>(o)->operator*(a[0])); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<M*>(o)->operator*(a[0])); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_M_{&M::descriptor, nullptr, 0, snk_dyn_M_methods_,
-        1, nullptr, 0,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<M*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<M>())); }, "M",
-        0, nullptr, 0, &snakehead::dyn::clone_object<M>};
-inline const bool snk_dyn_M_registered_ = snakehead::dyn::register_class(&snk_dyn_M_);
+inline const py::dyn::ClassTable snk_dyn_M_{&M::descriptor, nullptr, 0, snk_dyn_M_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<M*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<M>())); }, "M", 0, nullptr, 0,
+        &py::dyn::clone_object<M>};
+inline const bool snk_dyn_M_registered_ = py::dyn::register_class(&snk_dyn_M_);
 
 // the names of class S for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_S_{&S::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<S*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<S>())); }, "S",
-        0, nullptr, 0, &snakehead::dyn::clone_object<S>};
-inline const bool snk_dyn_S_registered_ = snakehead::dyn::register_class(&snk_dyn_S_);
+inline const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<S*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<S>())); }, "S", 0, nullptr, 0,
+        &py::dyn::clone_object<S>};
+inline const bool snk_dyn_S_registered_ = py::dyn::register_class(&snk_dyn_S_);
 
 // the names of class Three for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Method snk_dyn_Three_methods_[] = {
+inline const py::dyn::Method snk_dyn_Three_methods_[] = {
     {"__index__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<Three*>(o)->snk_u_ZuZuindex_Zu()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Three*>(o)->snk_u_ZuZuindex_Zu()); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Three_{&Three::descriptor, nullptr, 0,
+inline const py::dyn::ClassTable snk_dyn_Three_{&Three::descriptor, nullptr, 0,
         snk_dyn_Three_methods_, 1, nullptr, 0,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Three*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Three>())); },
-        "Three", 0, nullptr, 0, &snakehead::dyn::clone_object<Three>};
-inline const bool snk_dyn_Three_registered_ = snakehead::dyn::register_class(&snk_dyn_Three_);
+        [](Object* o) -> Any* { return &static_cast<Three*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Three>())); }, "Three", 0, nullptr, 0,
+        &py::dyn::clone_object<Three>};
+inline const bool snk_dyn_Three_registered_ = py::dyn::register_class(&snk_dyn_Three_);
 
 }  // namespace snk::dynamic_mul_errors

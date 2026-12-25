@@ -17,19 +17,16 @@ export module dynamic_int_or_float;
 
 import snakehead;
 
-export namespace snk::dynamic_int_or_float {
-
-inline constexpr const char* snk_file_ = "dynamic_int_or_float.py";
-
-}  // namespace snk::dynamic_int_or_float
-
 namespace snk::dynamic_int_or_float {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::fn, py::str, py::tuple_of;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -41,7 +38,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -55,69 +52,64 @@ export namespace snk::dynamic_int_or_float {
 
 // L9: @dataclass
 // L10: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    std::variant<double, snakehead::Int> v{};
-    std::variant<double, snakehead::Int> w{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    std::variant<double, Int> v{};
+    std::variant<double, Int> w{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<double, snakehead::Int> v,
-            std::variant<double, snakehead::Int> w =
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 7});
+    void init_(std::variant<double, Int> v,
+            std::variant<double, Int> w = std::variant<double, Int>{std::in_place_index<1>, 7});
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: def show(x: int | float) -> str:
-SNK_SMALL snakehead::str show(std::variant<double, snakehead::Int> x);
+SNK_SMALL str show(std::variant<double, Int> x);
 
 // L19: def show_none(x: int | float | None) -> str:
-SNK_SMALL snakehead::str show_none(std::variant<double, snakehead::Int, std::monostate> x);
+SNK_SMALL str show_none(std::variant<double, Int, std::monostate> x);
 
 // L23: def show_str(x: str | float | int) -> str:
-SNK_SMALL snakehead::str show_str(std::variant<double, snakehead::Int, snakehead::str> x);
+SNK_SMALL str show_str(std::variant<double, Int, str> x);
 
 // L27: def show_default(x: int | float = 9007199254740993, y: float | int = 2) -> str:
-SNK_SMALL snakehead::str show_default(
-        std::variant<double, snakehead::Int> x =
-        std::variant<double, snakehead::Int>{std::in_place_index<1>,
-        std::int64_t{9007199254740993}},
-        std::variant<double, snakehead::Int> y =
-        std::variant<double, snakehead::Int>{std::in_place_index<1>, 2});
+SNK_SMALL str show_default(std::variant<double, Int> x =
+        std::variant<double, Int>{std::in_place_index<1>, std::int64_t{9007199254740993}},
+        std::variant<double, Int> y = std::variant<double, Int>{std::in_place_index<1>, 2});
 
 // L31: def back(x: int | float) -> int | float:
-SNK_SMALL std::variant<double, snakehead::Int> back(std::variant<double, snakehead::Int> x);
+SNK_SMALL std::variant<double, Int> back(std::variant<double, Int> x);
 
 // L35: def result(x) -> int | float:
-SNK_SMALL std::variant<double, snakehead::Int> result(snakehead::Any x);
+SNK_SMALL std::variant<double, Int> result(Any x);
 
 // L39: def pair(x: tuple[int | float, str]) -> str:
-SNK_SMALL snakehead::str pair(std::pair<std::variant<double, snakehead::Int>, snakehead::str> x);
+SNK_SMALL str pair(std::pair<std::variant<double, Int>, str> x);
 
 // L43: def rest(*xs: int | float) -> str:
-SNK_SMALL snakehead::str rest(snakehead::tuple_of<std::variant<double, snakehead::Int>> xs);
+SNK_SMALL str rest(tuple_of<std::variant<double, Int>> xs);
 
 // L47: def float_or_str(x: float | str) -> str:
-SNK_SMALL snakehead::str float_or_str(std::variant<double, snakehead::str> x);
+SNK_SMALL str float_or_str(std::variant<double, str> x);
 
 // L59: show_default
 struct lambda_closure_0 {
-    snakehead::fn<snakehead::str(std::variant<double, snakehead::Int>,
-            std::variant<double, snakehead::Int>)> snk_h_shorter_fn_59_41;
-    snakehead::str operator()(std::variant<double, snakehead::Int> snk_h_shorter_arg0);
+    fn<str(std::variant<double, Int>, std::variant<double, Int>)> snk_h_shorter_fn_59_41;
+    str operator()(std::variant<double, Int> snk_h_shorter_arg0);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L51: def one(v):
-void one(snakehead::Any v);
+void one(Any v);
 
 // dynamic_int_or_float.py's top, which the initialisation runs.
 void snk_h_top();
@@ -131,42 +123,32 @@ void snk_h_init();
 void snk_h_start();
 
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Box_fields_[] = {
-    {"v",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<Box*>(o)->v); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(v,
-        "float | int"); if (snakehead::raised()) return;
-        static_cast<Box*>(o)->v = snakehead::stored<std::variant<double, snakehead::Int>>(o, x); },
-        true},
-    {"w",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<Box*>(o)->w); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(v,
-        "float | int"); if (snakehead::raised()) return;
-        static_cast<Box*>(o)->w = snakehead::stored<std::variant<double, snakehead::Int>>(o, x); },
-        true},
+inline const py::dyn::Field snk_dyn_Box_fields_[] = {
+    {"v", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->v); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<std::variant<double, Int>>(v, "float | int"); if (py::raised()) return;
+        static_cast<Box*>(o)->v = py::stored<std::variant<double, Int>>(o, x); }, true},
+    {"w", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->w); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<std::variant<double, Int>>(v, "float | int"); if (py::raised()) return;
+        static_cast<Box*>(o)->w = py::stored<std::variant<double, Int>>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}, {"w", 0, true}};
-inline const snakehead::dyn::DataField snk_dyn_Box_data_[] = {
+inline const py::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}, {"w", 0, true}};
+inline const py::dyn::DataField snk_dyn_Box_data_[] = {
     {"v", 7},
     {"w", 7},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 2,
-        nullptr, 0, nullptr, 0, nullptr, snk_dyn_Box_init_, 2,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[0],
-        "float | int"); const auto a1_ =
-        (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<double, snakehead::Int>>(
-        std::variant<double, snakehead::Int>{std::in_place_index<1>, 7})
-        : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[1], "float | int"));
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Box>(), a0_, a1_))); }, "Box.__init__", 3,
-        snk_dyn_Box_data_, 2, &snakehead::dyn::clone_object<Box>};
-inline const bool snk_dyn_Box_registered_ = snakehead::dyn::register_class(&snk_dyn_Box_);
+inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 2, nullptr, 0,
+        nullptr, 0, nullptr, snk_dyn_Box_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<std::variant<double, Int>>(
+        std::variant<double, Int>{std::in_place_index<1>, 7})
+        : py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int"));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Box>(), a0_, a1_))); },
+        "Box.__init__", 3, snk_dyn_Box_data_, 2, &py::dyn::clone_object<Box>};
+inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 }  // namespace snk::dynamic_int_or_float

@@ -1,18 +1,18 @@
 snakehead-sourcemap 1
 file wrap_i64_big.cppm wrap_i64_big.py
 file wrap_i64_big.impl.cpp wrap_i64_big.py
-20 6 def f(n: int) -> None:
-24 7 print(i64(n), wrap_i64(n), u64(n), wrap_i64(n * n), wrap_i64(-n))
-f 21 29 6 f
-32 14 def g(n: int) -> None:
-36 15 a = wrap_i64(n)
-37 16 b = a + i64(1)
-38 17 print(a, b, a * a, int(a) + 1)
-f 33 40 14 g
-43 10 for k in [0, 5, 2**63 - 1]:
-56 11 f(k)
-61 20 g(2**64 + 7)
-66 21 g(2**63)
+24 6 def f(n: int) -> None:
+28 7 print(i64(n), wrap_i64(n), u64(n), wrap_i64(n * n), wrap_i64(-n))
+f 25 32 6 f
+35 14 def g(n: int) -> None:
+39 15 a = wrap_i64(n)
+40 16 b = a + i64(1)
+41 17 print(a, b, a * a, int(a) + 1)
+f 36 42 14 g
+45 10 for k in [0, 5, 2**63 - 1]:
+58 11 f(k)
+63 20 g(2**64 + 7)
+67 21 g(2**63)
 71 22 g(-(2**63) - 1)
-f 44 76 1 <module>
-80 10 for k in [0, 5, 2**63 - 1]:
+f 46 75 1 <module>
+79 10 for k in [0, 5, 2**63 - 1]:

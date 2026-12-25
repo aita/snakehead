@@ -25,6 +25,12 @@ export module fnmatch;
 
 import snakehead;
 
+namespace snk::fnmatch {
+
+namespace py = snakehead;
+
+}  // namespace snk::fnmatch
+
 export namespace snk::fnmatch {
 
 // ../../stdlib/fnmatch.py's top, which the initialisation runs.

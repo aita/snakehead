@@ -20,34 +20,37 @@ import snakehead;
 
 namespace snk::str_tables {
 
+using py::Optional, py::dict, py::list, py::none;
+
+constexpr const char* snk_file_ = "str_tables.py";
+
 // (the __init__ @dataclass generates)
-void Point::init_(snakehead::Int x, double y, snakehead::str name)
+void Point::init_(Int x, double y, str name)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
     this->y = y;
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
 }
 
 // L13: def label(n: int) -> str:
-SNK_SMALL snakehead::str label(snakehead::Int n)
+SNK_SMALL str label(Int n)
 {
-    SNK_DEF("label", 13, snakehead::str);  SNK_ROOTS(n, (snakehead::str) value_1);
+    SNK_DEF("label", 13, str);  SNK_ROOTS(n, (str) value_1);
 
-    snakehead::print("label", n);  SNK_KEEP(n); SNK_CHECK_GC(14);
+    py::print("label", n);  SNK_KEEP(n); SNK_CHECK_GC(14);
     // L15: return f"#{n}"
-    snakehead::str value_1 = snakehead::format("#", n);
-            SNK_KEEP(value_1, n); SNK_DROP(n); SNK_CHECK_GC(15);
+    str value_1 = py::format("#", n);  SNK_KEEP(value_1, n); SNK_DROP(n); SNK_CHECK_GC(15);
     return value_1;
 }
 
 // L18: def pair(a: int) -> tuple[int, str]:
-SNK_SMALL std::pair<snakehead::Int, snakehead::str> pair(snakehead::Int a)
+SNK_SMALL std::pair<Int, str> pair(Int a)
 {
-    SNK_DEF("pair", 18, std::pair<snakehead::Int, snakehead::str>);  SNK_ROOTS(a);
+    SNK_DEF("pair", 18, std::pair<Int, str>);  SNK_ROOTS(a);
 
-    snakehead::print("pair", a);  SNK_KEEP(a); SNK_CHECK_GC(19);
+    py::print("pair", a);  SNK_KEEP(a); SNK_CHECK_GC(19);
     // L20: return (a, label(a))
-    snakehead::str label_1 = ::snk::str_tables::label(a);  SNK_CHECK(20);
+    str label_1 = str_tables::label(a);  SNK_CHECK(20);
     return {a, label_1};
 }
 
@@ -55,102 +58,70 @@ SNK_SMALL std::pair<snakehead::Int, snakehead::str> pair(snakehead::Int a)
 void translating()
 {
     SNK_DEF("translating", 23, void);
-    SNK_ROOTS((snakehead::dict<snakehead::Int, snakehead::Int>) t, (snakehead::str) tmp_1,
-            (snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>>) drop,
-            (snakehead::str) tmp_2, (snakehead::Int) snk_u,
-            (std::variant<snakehead::Int, std::monostate>) item_1,
-            (snakehead::dict<snakehead::Int, snakehead::str>) w, (snakehead::str) tmp_4,
-            (snakehead::str) tmp_8, (snakehead::str) tmp_9,
-            (
-            snakehead::dict<snakehead::Int,
-            std::variant<snakehead::Int, snakehead::str, std::monostate>>) mixed,
-            (snakehead::str) tmp_13,
-            (
-            snakehead::dict<snakehead::Int,
-            std::variant<snakehead::Int, snakehead::str, std::monostate>>) tmp_14,
-            (snakehead::str) tmp_15, (snakehead::str) tmp_16);
+    SNK_ROOTS((dict<Int, Int>) t, (str) tmp_1, (dict<Int, Optional<Int>>) drop, (str) tmp_2,
+            (Int) snk_u, (Optional<Int>) item_1, (dict<Int, str>) w, (str) tmp_4, (str) tmp_8,
+            (str) tmp_9, (dict<Int, std::variant<Int, str, std::monostate>>) mixed, (str) tmp_13,
+            (dict<Int, std::variant<Int, str, std::monostate>>) tmp_14, (str) tmp_15, (str) tmp_16);
 
-    snakehead::dict<snakehead::Int, snakehead::Int> t = snakehead::str_maketrans("abc", "xyz");
-            SNK_KEEP(t); SNK_CHECK_GC(24);
+    dict<Int, Int> t = py::str_maketrans("abc", "xyz");  SNK_KEEP(t); SNK_CHECK_GC(24);
     // L25: print("aabbcc-d".translate(t))
-    snakehead::str tmp_1 = snakehead::str_translate("aabbcc-d", t);
-            SNK_KEEP(tmp_1, t); SNK_CHECK_GC(25);
-    snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(25);
-    snakehead::print(t);  SNK_KEEP(t); SNK_DROP(t); SNK_CHECK_GC(26);
-    snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>> drop =
-            snakehead::str_maketrans("ab", "AB", "c ");  SNK_KEEP(drop); SNK_CHECK_GC(27);
+    str tmp_1 = py::str_translate("aabbcc-d", t);  SNK_KEEP(tmp_1, t); SNK_CHECK_GC(25);
+    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(25);
+    py::print(t);  SNK_KEEP(t); SNK_DROP(t); SNK_CHECK_GC(26);
+    dict<Int, Optional<Int>> drop = py::str_maketrans("ab", "AB", "c ");
+            SNK_KEEP(drop); SNK_CHECK_GC(27);
     // L28: print("a b c abc".translate(drop))
-    snakehead::str tmp_2 = snakehead::str_translate("a b c abc", drop);
-            SNK_KEEP(tmp_2, drop); SNK_CHECK_GC(28);
-    snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(28);
+    str tmp_2 = py::str_translate("a b c abc", drop);  SNK_KEEP(tmp_2, drop); SNK_CHECK_GC(28);
+    py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(28);
     // L29: print(len(drop), drop[ord("c")] is None)
-    snakehead::Int snk_u = snakehead::len(drop);  SNK_KEEP(snk_u);
-    snakehead::Int tmp_3 = snakehead::ord("c");  SNK_CHECK(29);
-    std::variant<snakehead::Int, std::monostate> item_1{};
+    Int snk_u = py::len(drop);  SNK_KEEP(snk_u);
+    Int tmp_3 = py::ord("c");  SNK_CHECK(29);
+    Optional<Int> item_1{};
     SNK_REQUIRE(drop.item(tmp_3, item_1), 29);  SNK_KEEP(item_1); SNK_DROP(drop);
-    snakehead::print(snk_u, item_1.index() == 1);  SNK_KEEP(snk_u); SNK_DROP(item_1); SNK_GC();
-    snakehead::dict<snakehead::str, snakehead::str> words =
-            snakehead::dict<snakehead::str, snakehead::str>{{"é", "e"}, {"ß", "ss"}, {"x", ""}};
-    snakehead::dict<snakehead::Int, snakehead::str> w = snakehead::str_maketrans(words);
-            SNK_KEEP(w); SNK_CHECK_GC(31);
+    py::print(snk_u, item_1 == none);  SNK_KEEP(snk_u); SNK_DROP(item_1); SNK_GC();
+    dict<str, str> words = dict<str, str>{{"é", "e"}, {"ß", "ss"}, {"x", ""}};
+    dict<Int, str> w = py::str_maketrans(words);  SNK_KEEP(w); SNK_CHECK_GC(31);
     // L32: print("ßéxé!".translate(w))
-    snakehead::str tmp_4 = snakehead::str_translate("ßéxé!", w);
+    str tmp_4 = py::str_translate("ßéxé!", w);
             SNK_KEEP(tmp_4, w); SNK_DROP(w); SNK_CHECK_GC(32);
-    snakehead::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(32);
+    py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(32);
     // L33: codes: dict[int, int | None] = {ord("1"): ord("一"), ord("2"): None}
-    snakehead::Int tmp_5 = snakehead::ord("1");  SNK_CHECK(33);
-    snakehead::Int tmp_6 = snakehead::ord("一");  SNK_CHECK(33);
-    std::variant<snakehead::Int, std::monostate> snk_u_1 =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, tmp_6};
-    snakehead::Int tmp_7 = snakehead::ord("2");  SNK_CHECK(33);
-    snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>> codes =
-            snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>>{
-            {tmp_5, snk_u_1},
-            {tmp_7, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}}};
+    Int tmp_5 = py::ord("1");  SNK_CHECK(33);
+    Int tmp_6 = py::ord("一");  SNK_CHECK(33);
+    Optional<Int> snk_u_1 = Optional<Int>{py::some, tmp_6};
+    Int tmp_7 = py::ord("2");  SNK_CHECK(33);
+    dict<Int, Optional<Int>> codes =
+            dict<Int, Optional<Int>>{{tmp_5, snk_u_1}, {tmp_7, Optional<Int>{py::nothing}}};
     // L34: print("1212-3".translate(codes))
-    snakehead::str tmp_8 = snakehead::str_translate("1212-3", codes);
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(34);
-    snakehead::print(tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(34);
-    snakehead::dict<snakehead::Int, snakehead::str> shout =
-            snakehead::dict<snakehead::Int, snakehead::str>{{32, "_"}, {33, "!!"}};
+    str tmp_8 = py::str_translate("1212-3", codes);  SNK_KEEP(tmp_8); SNK_CHECK_GC(34);
+    py::print(tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(34);
+    dict<Int, str> shout = dict<Int, str>{{32, "_"}, {33, "!!"}};
     // L36: print("hi there!".translate(shout))
-    snakehead::str tmp_9 = snakehead::str_translate("hi there!", shout);
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(36);
-    snakehead::print(tmp_9);  SNK_KEEP(tmp_9); SNK_DROP(tmp_9); SNK_CHECK_GC(36);
+    str tmp_9 = py::str_translate("hi there!", shout);  SNK_KEEP(tmp_9); SNK_CHECK_GC(36);
+    py::print(tmp_9);  SNK_KEEP(tmp_9); SNK_DROP(tmp_9); SNK_CHECK_GC(36);
     // L37: mixed: dict[int, int | str | None] = {ord("a"): "AA", ord("b"): 66, ord("c"): None}
-    snakehead::Int tmp_10 = snakehead::ord("a");  SNK_CHECK(37);
-    snakehead::Int tmp_11 = snakehead::ord("b");  SNK_CHECK(37);
-    snakehead::Int tmp_12 = snakehead::ord("c");  SNK_CHECK(37);
-    snakehead::dict<snakehead::Int,
-            std::variant<snakehead::Int, snakehead::str, std::monostate>> mixed =
-            snakehead::dict<snakehead::Int,
-            std::variant<snakehead::Int, snakehead::str, std::monostate>>{
-            {tmp_10,
-            std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>,
-            "AA"}},
-            {tmp_11,
-            std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,
-            66}},
-            {tmp_12,
-            std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}}};
+    Int tmp_10 = py::ord("a");  SNK_CHECK(37);
+    Int tmp_11 = py::ord("b");  SNK_CHECK(37);
+    Int tmp_12 = py::ord("c");  SNK_CHECK(37);
+    dict<Int, std::variant<Int, str, std::monostate>> mixed =
+            dict<Int, std::variant<Int, str, std::monostate>>{
+            {tmp_10, std::variant<Int, str, std::monostate>{std::in_place_index<1>, "AA"}},
+            {tmp_11, std::variant<Int, str, std::monostate>{std::in_place_index<0>, 66}},
+            {tmp_12, std::variant<Int, str, std::monostate>{std::in_place_index<2>}}};
             SNK_KEEP(mixed);
     // L38: print("abcabc".translate(mixed))
-    snakehead::str tmp_13 = snakehead::str_translate("abcabc", mixed);
-            SNK_KEEP(tmp_13, mixed); SNK_CHECK_GC(38);
-    snakehead::print(tmp_13);  SNK_KEEP(tmp_13); SNK_DROP(tmp_13); SNK_CHECK_GC(38);
+    str tmp_13 = py::str_translate("abcabc", mixed);  SNK_KEEP(tmp_13, mixed); SNK_CHECK_GC(38);
+    py::print(tmp_13);  SNK_KEEP(tmp_13); SNK_DROP(tmp_13); SNK_CHECK_GC(38);
     // L39: print("cab".translate(str.maketrans(mixed)))
-    snakehead::dict<snakehead::Int,
-            std::variant<snakehead::Int, snakehead::str, std::monostate>> tmp_14 =
-            snakehead::str_maketrans(mixed);
+    dict<Int, std::variant<Int, str, std::monostate>> tmp_14 = py::str_maketrans(mixed);
             SNK_KEEP(tmp_14, mixed); SNK_DROP(mixed); SNK_CHECK_GC(39);
-    snakehead::str tmp_15 = snakehead::str_translate("cab", tmp_14);
+    str tmp_15 = py::str_translate("cab", tmp_14);
             SNK_KEEP(tmp_15, tmp_14); SNK_DROP(tmp_14); SNK_CHECK_GC(39);
-    snakehead::print(tmp_15);  SNK_KEEP(tmp_15); SNK_DROP(tmp_15); SNK_CHECK_GC(39);
-    snakehead::dict<snakehead::Int, snakehead::str> empty;
+    py::print(tmp_15);  SNK_KEEP(tmp_15); SNK_DROP(tmp_15); SNK_CHECK_GC(39);
+    dict<Int, str> empty;
     // L41: print("unchanged".translate(empty))
-    snakehead::str tmp_16 = snakehead::str_translate("unchanged", empty);
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(41);
-    snakehead::print(tmp_16);  SNK_KEEP(tmp_16); SNK_DROP(tmp_16); SNK_CHECK_GC(41);
+    str tmp_16 = py::str_translate("unchanged", empty);  SNK_KEEP(tmp_16); SNK_CHECK_GC(41);
+    py::print(tmp_16);  SNK_KEEP(tmp_16); SNK_DROP(tmp_16); SNK_CHECK_GC(41);
 }
 
 // L44: def mapping() -> None:
@@ -158,122 +129,102 @@ void mapping()
 {
     SNK_DEF("mapping", 44, void);
 
-    snakehead::dict<snakehead::str, snakehead::Int> d =
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}, {"b", 22}};
+    dict<str, Int> d = dict<str, Int>{{"a", 1}, {"b", 22}};
     // L46: print("{a}+{b}={a!r:>4}".format_map(d))
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(d.item("a", item_1), 46);
-    snakehead::Int item_2{};
+    Int item_2{};
     SNK_REQUIRE(d.item("b", item_2), 46);
-    snakehead::Int item_3{};
+    Int item_3{};
     SNK_REQUIRE(d.item("a", item_3), 46);
-            SNK_ROOTS(item_1, item_2, (snakehead::str) tmp_1, (snakehead::str) value_1,
-                    (snakehead::str) item_4, (snakehead::str) item_5,
-                    (snakehead::dict<snakehead::str, Point*>) pts, (snakehead::Int) tmp_2,
-                    (Point*) item_8, (snakehead::str) value_2, (snakehead::str) tmp_4,
-                    (snakehead::str) tmp_5, (snakehead::str) tmp_6);
-    snakehead::str tmp_1 = snakehead::to_str(item_3);  SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
-    snakehead::str value_1 = snakehead::format(item_1, "+", item_2, "=",
-            snakehead::format_str(tmp_1, ">4"));
+            SNK_ROOTS(item_1, item_2, (str) tmp_1, (str) value_1, (str) item_4, (str) item_5,
+                    (dict<str, Point*>) pts, (Int) tmp_2, (Point*) item_8, (str) value_2,
+                    (str) tmp_4, (str) tmp_5, (str) tmp_6);
+    str tmp_1 = py::to_str(item_3);  SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
+    str value_1 = py::format(item_1, "+", item_2, "=", py::format_str(tmp_1, ">4"));
             SNK_KEEP(value_1, item_1, item_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(46);
-    snakehead::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(46);
-    snakehead::dict<snakehead::str, snakehead::str> names =
-            snakehead::dict<snakehead::str, snakehead::str>{{"who", "world"}};
+    py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(46);
+    dict<str, str> names = dict<str, str>{{"who", "world"}};
     // L48: print("hello {who}! {who:^9}|".format_map(names))
-    snakehead::str item_4{};
+    str item_4{};
     SNK_REQUIRE(names.item("who", item_4), 48);  SNK_KEEP(item_4);
-    snakehead::str item_5{};
+    str item_5{};
     SNK_REQUIRE(names.item("who", item_5), 48);  SNK_KEEP(item_5);
-    snakehead::print(snakehead::format("hello ", item_4, "! ", snakehead::format_str(item_5, "^9"),
-            "|"));  SNK_KEEP(item_4, item_5); SNK_DROP(item_4, item_5); SNK_CHECK_GC(48);
-    snakehead::dict<snakehead::str, Point*> pts =
-            snakehead::dict<snakehead::str, Point*>{
-            {"p", snakehead::init_rooted(snakehead::make<Point>(), 3, 1.5, "pt")}};
-            SNK_KEEP(pts); SNK_GC();
+    py::print(py::format("hello ", item_4, "! ", py::format_str(item_5, "^9"), "|"));
+            SNK_KEEP(item_4, item_5); SNK_DROP(item_4, item_5); SNK_CHECK_GC(48);
+    dict<str, Point*> pts = dict<str, Point*>{
+            {"p", py::init_rooted(py::make<Point>(), 3, 1.5, "pt")}};  SNK_KEEP(pts); SNK_GC();
     // L50: print("{p.x} {p.y:.2f} {p.name!r}".format_map(pts))
     Point* item_6 = nullptr;
     SNK_REQUIRE(pts.item("p", item_6), 50);
-    snakehead::Int tmp_2 = item_6->x;  SNK_KEEP(tmp_2);
+    Int tmp_2 = item_6->x;  SNK_KEEP(tmp_2);
     Point* item_7 = nullptr;
     SNK_REQUIRE(pts.item("p", item_7), 50);
     double tmp_3 = item_7->y;
     Point* item_8 = nullptr;
     SNK_REQUIRE(pts.item("p", item_8), 50);  SNK_KEEP(item_8); SNK_DROP(pts);
-    snakehead::str value_2 = snakehead::format(tmp_2, " ", snakehead::fixed(tmp_3, 2), " ",
-            snakehead::repr(item_8->name));
+    str value_2 = py::format(tmp_2, " ", py::fixed(tmp_3, 2), " ", py::repr(item_8->name));
             SNK_KEEP(value_2, tmp_2); SNK_DROP(item_8); SNK_CHECK_GC(50);
-    snakehead::print(value_2);  SNK_KEEP(value_2); SNK_DROP(value_2); SNK_CHECK_GC(50);
+    py::print(value_2);  SNK_KEEP(value_2); SNK_DROP(value_2); SNK_CHECK_GC(50);
     std::int64_t w = 3;
     // L53: print(f"[{7:{'>':^1}{w}}]")
-    snakehead::str tmp_4 = snakehead::format_int(7,
-            snakehead::format(snakehead::format_str(">", "^1"), w));
+    str tmp_4 = py::format_int(7, py::format(py::format_str(">", "^1"), w));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(53);
-    snakehead::print(snakehead::format("[", tmp_4, "]"));
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(53);
+    py::print(py::format("[", tmp_4, "]"));  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(53);
     // L54: print(f"[{'ab':{'^':{1}}{w * 2}}]")
-    snakehead::str tmp_5 = snakehead::format_str("^", snakehead::format(1));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(54);
-    snakehead::str tmp_6 = snakehead::format_str("ab", snakehead::format(tmp_5, w * 2));
+    str tmp_5 = py::format_str("^", py::format(1));  SNK_KEEP(tmp_5); SNK_CHECK_GC(54);
+    str tmp_6 = py::format_str("ab", py::format(tmp_5, w * 2));
             SNK_KEEP(tmp_6, tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(54);
-    snakehead::print(snakehead::format("[", tmp_6, "]"));
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(54);
+    py::print(py::format("[", tmp_6, "]"));  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(54);
 }
 
 // L57: def lookups() -> None:
 void lookups()
 {
     SNK_DEF("lookups", 57, void);
-    SNK_ROOTS((snakehead::stack<Point>) point_obj, (Point*) p, (snakehead::list<snakehead::Int>) xs,
-            (std::pair<snakehead::Int, snakehead::str>) t,
-            (snakehead::dict<snakehead::str, snakehead::Int>) d,
-            (snakehead::dict<snakehead::Int, snakehead::str>) n, (snakehead::Int) tmp_1,
-            (snakehead::str) tmp_2, (snakehead::Int) tmp_3, (snakehead::str) tmp_4,
-            (snakehead::str) value_1, (snakehead::Int) tmp_5, (snakehead::str) tmp_6,
-            (snakehead::str) value_2, (snakehead::str) item_3, (snakehead::str) item_4,
-            (snakehead::list<Point*>) pts, (snakehead::str) value_3);
+    SNK_ROOTS((py::stack<Point>) point_obj, (Point*) p, (list<Int>) xs, (std::pair<Int, str>) t,
+            (dict<str, Int>) d, (dict<Int, str>) n, (Int) tmp_1, (str) tmp_2, (Int) tmp_3,
+            (str) tmp_4, (str) value_1, (Int) tmp_5, (str) tmp_6, (str) value_2, (str) item_3,
+            (str) item_4, (list<Point*>) pts, (str) value_3);
 
-    snakehead::stack<Point> point_obj;  SNK_KEEP(point_obj);
-    Point* p = snakehead::init_rooted(point_obj.make(), 3, 2.5, "q");  SNK_KEEP(p); SNK_GC();
-    snakehead::list<snakehead::Int> xs{10, 20, 30};  SNK_KEEP(xs);
-    std::pair<snakehead::Int, snakehead::str> t =
-            std::pair<snakehead::Int, snakehead::str>{7, "seven"};  SNK_KEEP(t);
-    snakehead::dict<snakehead::str, snakehead::Int> d =
-            snakehead::dict<snakehead::str, snakehead::Int>{{"k", 5}};  SNK_KEEP(d);
-    snakehead::dict<snakehead::Int, snakehead::str> n =
-            snakehead::dict<snakehead::Int, snakehead::str>{{1, "one"}};  SNK_KEEP(n);
+    py::stack<Point> point_obj;  SNK_KEEP(point_obj);
+    Point* p = py::init_rooted(point_obj.make(), 3, 2.5, "q");  SNK_KEEP(p); SNK_GC();
+    list<Int> xs{10, 20, 30};  SNK_KEEP(xs);
+    std::pair<Int, str> t = std::pair<Int, str>{7, "seven"};  SNK_KEEP(t);
+    dict<str, Int> d = dict<str, Int>{{"k", 5}};  SNK_KEEP(d);
+    dict<Int, str> n = dict<Int, str>{{1, "one"}};  SNK_KEEP(n);
     // L63: print("{0.x} {0.y:6.2f} {1[2]} {1[0]:>4}".format(p, xs))
-    snakehead::Int tmp_1 = p->x;  SNK_KEEP(tmp_1);
-    snakehead::str tmp_2 = snakehead::format_float(p->y, "6.2f");  SNK_KEEP(tmp_2); SNK_GC();
-    snakehead::Int tmp_3 = xs.unchecked(2);  SNK_KEEP(tmp_3);
-    snakehead::str tmp_4 = snakehead::format_int(xs.unchecked(0), ">4");
+    Int tmp_1 = p->x;  SNK_KEEP(tmp_1);
+    str tmp_2 = py::format_float(p->y, "6.2f");  SNK_KEEP(tmp_2); SNK_GC();
+    Int tmp_3 = xs.unchecked(2);  SNK_KEEP(tmp_3);
+    str tmp_4 = py::format_int(xs.unchecked(0), ">4");
             SNK_KEEP(tmp_4); SNK_DROP(xs); SNK_CHECK_GC(63);
-    snakehead::str value_1 = snakehead::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", tmp_4);
+    str value_1 = py::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", tmp_4);
             SNK_KEEP(value_1, tmp_1, tmp_2, tmp_3, tmp_4); SNK_DROP(tmp_2, tmp_4); SNK_CHECK_GC(63);
-    snakehead::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(63);
+    py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(63);
     // L64: print("{t[0]} {t[1]!r} {d[k]} {n[1]}".format(t=t, d=d, n=n))
-    snakehead::Int tmp_5 = std::get<0>(t);  SNK_KEEP(tmp_5, t); SNK_GC();
-    snakehead::str tmp_6 = snakehead::repr(std::get<1>(t));  SNK_KEEP(tmp_6, t); SNK_GC();
-    snakehead::Int item_1{};
+    Int tmp_5 = std::get<0>(t);  SNK_KEEP(tmp_5, t); SNK_GC();
+    str tmp_6 = py::repr(std::get<1>(t));  SNK_KEEP(tmp_6, t); SNK_GC();
+    Int item_1{};
     SNK_REQUIRE(d.item("k", item_1), 64);  SNK_DROP(d);
-    snakehead::str item_2{};
+    str item_2{};
     SNK_REQUIRE(n.item(1, item_2), 64);  SNK_DROP(n);
-    snakehead::str value_2 = snakehead::format(tmp_5, " ", tmp_6, " ", item_1, " ", item_2);
+    str value_2 = py::format(tmp_5, " ", tmp_6, " ", item_1, " ", item_2);
             SNK_KEEP(value_2, tmp_5, tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(64);
-    snakehead::print(value_2);  SNK_KEEP(value_2); SNK_DROP(value_2); SNK_CHECK_GC(64);
+    py::print(value_2);  SNK_KEEP(value_2); SNK_DROP(value_2); SNK_CHECK_GC(64);
     // L65: print("{0.name[0]} {1[1][2]}".format(p, t))
-    snakehead::str item_3{};
+    str item_3{};
     SNK_REQUIRE(p->name.item(0, item_3), 65);  SNK_KEEP(item_3); SNK_DROP(p);
-    snakehead::str item_4{};
+    str item_4{};
     SNK_REQUIRE(std::get<1>(t).item(2, item_4), 65);  SNK_KEEP(item_4, t); SNK_DROP(t); SNK_GC();
-    snakehead::print(snakehead::format(item_3, " ", item_4));
+    py::print(py::format(item_3, " ", item_4));
             SNK_KEEP(item_3, item_4); SNK_DROP(item_3, item_4); SNK_CHECK_GC(65);
-    snakehead::list<Point*> pts{snakehead::init_rooted(snakehead::make<Point>(), 1, 0.5, "a"),
-            snakehead::init_rooted(snakehead::make<Point>(), 2, 1.5, "b")};
-            SNK_KEEP(pts); SNK_GC();
+    list<Point*> pts{py::init_rooted(py::make<Point>(), 1, 0.5, "a"),
+            py::init_rooted(py::make<Point>(), 2, 1.5, "b")};  SNK_KEEP(pts); SNK_GC();
     // L67: print("{0[1].name} {0[0].x}".format(pts))
-    snakehead::str value_3 = snakehead::format(pts.unchecked(1)->name, " ", pts.unchecked(0)->x);
+    str value_3 = py::format(pts.unchecked(1)->name, " ", pts.unchecked(0)->x);
             SNK_KEEP(value_3); SNK_DROP(pts); SNK_CHECK_GC(67);
-    snakehead::print(value_3);  SNK_KEEP(value_3); SNK_DROP(value_3); SNK_CHECK_GC(67);
+    py::print(value_3);  SNK_KEEP(value_3); SNK_DROP(value_3); SNK_CHECK_GC(67);
 }
 
 // L70: def percent() -> None:
@@ -281,151 +232,120 @@ void percent()
 {
     SNK_DEF("percent", 70, void);
 
-    snakehead::dict<snakehead::str, double> d =
-            snakehead::dict<snakehead::str, double>{{"w", 2.5}, {"h", 10.0}};
+    dict<str, double> d = dict<str, double>{{"w", 2.5}, {"h", 10.0}};
     // L72: print("%(w)s x %(h)6.2f" % d)
     double item_1{};
     SNK_REQUIRE(d.item("w", item_1), 72);
     double item_2{};
     SNK_REQUIRE(d.item("h", item_2), 72);
-            SNK_ROOTS(d, (snakehead::str) tmp_1, (snakehead::str) tmp_2, (snakehead::str) tmp_3,
-                    (snakehead::str) snk_h_formatted_74_10, (snakehead::str) tmp_4,
-                    (snakehead::str) snk_h_formatted_75_10, (snakehead::str) tmp_5,
-                    (snakehead::str) tmp_6, (snakehead::str) tmp_7,
-                    (snakehead::str) snk_h_formatted_77_10, (snakehead::str) tmp_8,
-                    (snakehead::str) tmp_9, (snakehead::str) tmp_10,
-                    (snakehead::str) snk_h_arg2_80_10, (snakehead::str) tmp_11,
-                    (snakehead::str) snk_h_formatted_80_10, (std::pair<snakehead::Int, double>) t,
-                    (snakehead::str) tmp_12,
-                    (std::tuple<snakehead::str, snakehead::str, snakehead::str>) names,
-                    (std::pair<snakehead::Int, snakehead::str>) snk_h_arg0_85_10,
-                    (snakehead::str) tmp_13, (snakehead::str) snk_h_formatted_85_10);
-    snakehead::print(snakehead::format(item_1, " x ", snakehead::format_float(item_2, "6.2f")));
-            SNK_CHECK_GC(72);
+            SNK_ROOTS(d, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) formatted, (str) tmp_4,
+                    (str) formatted_2, (str) tmp_5, (str) tmp_6, (str) tmp_7, (str) formatted_3,
+                    (str) tmp_8, (str) tmp_9, (str) tmp_10, (str) arg2, (str) tmp_11,
+                    (str) formatted_4, (std::pair<Int, double>) t, (str) tmp_12,
+                    (std::tuple<str, str, str>) names, (std::pair<Int, str>) arg0, (str) tmp_13,
+                    (str) formatted_5);
+    py::print(py::format(item_1, " x ", py::format_float(item_2, "6.2f")));  SNK_CHECK_GC(72);
     // L73: print("%(w)r|%(w)-6s|" % d)
     double item_3{};
     SNK_REQUIRE(d.item("w", item_3), 73);
     double item_4{};
     SNK_REQUIRE(d.item("w", item_4), 73);
-    snakehead::print(snakehead::format(item_3, "|",
-            snakehead::format_str(snakehead::to_str(item_4), "<6"), "|"));  SNK_CHECK_GC(73);
+    py::print(py::format(item_3, "|", py::format_str(py::to_str(item_4), "<6"), "|"));
+            SNK_CHECK_GC(73);
     // L74: print("%*d|%-*d|%0*d|" % (5, 3, 4, 7, 6, -42))
-    std::int64_t snk_h_arg6_74_10 = -42;
+    std::int64_t arg6 = -42;
     // L74: "%*d|%-*d|%0*d|" % (5, 3, 4, 7, 6, -42))
-    snakehead::str tmp_1 = snakehead::format_int(3,
-            snakehead::format(snakehead::percent_spec("", "d", "d", 5, false, 0)));
+    str tmp_1 = py::format_int(3, py::format(py::percent_spec("", "d", "d", 5, false, 0)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
-    snakehead::str tmp_2 = snakehead::format_int(7,
-            snakehead::format(snakehead::percent_spec("-", "d", "d", 4, false, 0)));
+    str tmp_2 = py::format_int(7, py::format(py::percent_spec("-", "d", "d", 4, false, 0)));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(74);
-    snakehead::str tmp_3 = snakehead::format_int(snk_h_arg6_74_10,
-            snakehead::format(snakehead::percent_spec("0", "d", "d", 6, false, 0)));
+    str tmp_3 = py::format_int(arg6, py::format(py::percent_spec("0", "d", "d", 6, false, 0)));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(74);
-    snakehead::str snk_h_formatted_74_10 = snakehead::format(tmp_1, "|", tmp_2, "|", tmp_3, "|");
-            SNK_KEEP(snk_h_formatted_74_10, tmp_1, tmp_2, tmp_3); SNK_DROP(tmp_1, tmp_2, tmp_3);
-            SNK_GC();
-    snakehead::print(snk_h_formatted_74_10);
-            SNK_KEEP(snk_h_formatted_74_10); SNK_DROP(snk_h_formatted_74_10); SNK_CHECK_GC(74);
+    str formatted = py::format(tmp_1, "|", tmp_2, "|", tmp_3, "|");
+            SNK_KEEP(formatted, tmp_1, tmp_2, tmp_3); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_GC();
+    py::print(formatted);  SNK_KEEP(formatted); SNK_DROP(formatted); SNK_CHECK_GC(74);
     // L75: print("%*d|" % (-5, 3))
-    std::int64_t snk_h_arg1_75_10 = -5;
+    std::int64_t arg1 = -5;
     // L75: "%*d|" % (-5, 3))
-    snakehead::str tmp_4 = snakehead::format_int(3,
-            snakehead::format(snakehead::percent_spec("", "d", "d", snk_h_arg1_75_10, false, 0)));
+    str tmp_4 = py::format_int(3, py::format(py::percent_spec("", "d", "d", arg1, false, 0)));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(75);
-    snakehead::str snk_h_formatted_75_10 = snakehead::format(tmp_4, "|");
-            SNK_KEEP(snk_h_formatted_75_10, tmp_4); SNK_DROP(tmp_4); SNK_GC();
-    snakehead::print(snk_h_formatted_75_10);
-            SNK_KEEP(snk_h_formatted_75_10); SNK_DROP(snk_h_formatted_75_10); SNK_CHECK_GC(75);
+    str formatted_2 = py::format(tmp_4, "|");
+            SNK_KEEP(formatted_2, tmp_4); SNK_DROP(tmp_4); SNK_GC();
+    py::print(formatted_2);  SNK_KEEP(formatted_2); SNK_DROP(formatted_2); SNK_CHECK_GC(75);
     // L76: print("%.*f|%*.*f|" % (2, 3.14159, 8, 3, 2.71828))
-    snakehead::str tmp_5 = snakehead::format_float(3.14159,
-            snakehead::format(snakehead::percent_spec("", "f", "f", 0, true, 2)));
+    str tmp_5 = py::format_float(3.14159, py::format(py::percent_spec("", "f", "f", 0, true, 2)));
             SNK_KEEP(tmp_5); SNK_CHECK_GC(76);
-    snakehead::str tmp_6 = snakehead::format_float(2.71828,
-            snakehead::format(snakehead::percent_spec("", "f", "f", 8, true, 3)));
+    str tmp_6 = py::format_float(2.71828, py::format(py::percent_spec("", "f", "f", 8, true, 3)));
             SNK_KEEP(tmp_6); SNK_CHECK_GC(76);
-    snakehead::print(snakehead::format(tmp_5, "|", tmp_6, "|"));
+    py::print(py::format(tmp_5, "|", tmp_6, "|"));
             SNK_KEEP(tmp_5, tmp_6); SNK_DROP(tmp_5, tmp_6); SNK_CHECK_GC(76);
     // L77: print("%.*f|" % (-1, 1.5))
-    std::int64_t snk_h_arg1_77_10 = -1;
+    std::int64_t arg1_2 = -1;
     // L77: "%.*f|" % (-1, 1.5))
-    snakehead::str tmp_7 = snakehead::format_float(1.5,
-            snakehead::format(snakehead::percent_spec("", "f", "f", 0, true, snk_h_arg1_77_10)));
+    str tmp_7 = py::format_float(1.5, py::format(py::percent_spec("", "f", "f", 0, true, arg1_2)));
             SNK_KEEP(tmp_7); SNK_CHECK_GC(77);
-    snakehead::str snk_h_formatted_77_10 = snakehead::format(tmp_7, "|");
-            SNK_KEEP(snk_h_formatted_77_10, tmp_7); SNK_DROP(tmp_7); SNK_GC();
-    snakehead::print(snk_h_formatted_77_10);
-            SNK_KEEP(snk_h_formatted_77_10); SNK_DROP(snk_h_formatted_77_10); SNK_CHECK_GC(77);
+    str formatted_3 = py::format(tmp_7, "|");
+            SNK_KEEP(formatted_3, tmp_7); SNK_DROP(tmp_7); SNK_GC();
+    py::print(formatted_3);  SNK_KEEP(formatted_3); SNK_DROP(formatted_3); SNK_CHECK_GC(77);
     // L78: print("%*s|%.*s|%-*s|" % (6, "ab", 2, "abcdef", 4, "x"))
-    snakehead::str tmp_8 = snakehead::format_str("ab",
-            snakehead::format(snakehead::percent_spec("", "s", "", 6, false, 0)));
+    str tmp_8 = py::format_str("ab", py::format(py::percent_spec("", "s", "", 6, false, 0)));
             SNK_KEEP(tmp_8); SNK_CHECK_GC(78);
-    snakehead::str tmp_9 = snakehead::format_str("abcdef",
-            snakehead::format(snakehead::percent_spec("", "s", "", 0, true, 2)));
+    str tmp_9 = py::format_str("abcdef", py::format(py::percent_spec("", "s", "", 0, true, 2)));
             SNK_KEEP(tmp_9); SNK_CHECK_GC(78);
-    snakehead::str tmp_10 = snakehead::format_str("x",
-            snakehead::format(snakehead::percent_spec("-", "s", "", 4, false, 0)));
+    str tmp_10 = py::format_str("x", py::format(py::percent_spec("-", "s", "", 4, false, 0)));
             SNK_KEEP(tmp_10); SNK_CHECK_GC(78);
-    snakehead::print(snakehead::format(tmp_8, "|", tmp_9, "|", tmp_10, "|"));
+    py::print(py::format(tmp_8, "|", tmp_9, "|", tmp_10, "|"));
             SNK_KEEP(tmp_10, tmp_8, tmp_9); SNK_DROP(tmp_10, tmp_8, tmp_9); SNK_CHECK_GC(78);
     std::int64_t width = 7;
     // L80: print("[%*s]" % (width, label(1)))
-    snakehead::str snk_h_arg2_80_10 = ::snk::str_tables::label(1);
-            SNK_KEEP(snk_h_arg2_80_10); SNK_CHECK(80);
+    str arg2 = str_tables::label(1);  SNK_KEEP(arg2); SNK_CHECK(80);
     // L80: "[%*s]" % (width, label(1)))
-    snakehead::str tmp_11 = snakehead::format_str(snk_h_arg2_80_10,
-            snakehead::format(snakehead::percent_spec("", "s", "", width, false, 0)));
-            SNK_KEEP(tmp_11, snk_h_arg2_80_10); SNK_DROP(snk_h_arg2_80_10); SNK_CHECK_GC(80);
-    snakehead::str snk_h_formatted_80_10 = snakehead::format("[", tmp_11, "]");
-            SNK_KEEP(snk_h_formatted_80_10, tmp_11); SNK_DROP(tmp_11); SNK_GC();
-    snakehead::print(snk_h_formatted_80_10);
-            SNK_KEEP(snk_h_formatted_80_10); SNK_DROP(snk_h_formatted_80_10); SNK_CHECK_GC(80);
-    std::pair<snakehead::Int, double> t = std::pair<snakehead::Int, double>{1, 2.5};  SNK_KEEP(t);
+    str tmp_11 = py::format_str(arg2, py::format(py::percent_spec("", "s", "", width, false, 0)));
+            SNK_KEEP(tmp_11, arg2); SNK_DROP(arg2); SNK_CHECK_GC(80);
+    str formatted_4 = py::format("[", tmp_11, "]");
+            SNK_KEEP(formatted_4, tmp_11); SNK_DROP(tmp_11); SNK_GC();
+    py::print(formatted_4);  SNK_KEEP(formatted_4); SNK_DROP(formatted_4); SNK_CHECK_GC(80);
+    std::pair<Int, double> t = std::pair<Int, double>{1, 2.5};  SNK_KEEP(t);
     // L82: print("%d and %.1f" % t)
-    snakehead::str tmp_12 = snakehead::format_int(std::get<0>(t), "d");
-            SNK_KEEP(tmp_12, t); SNK_CHECK_GC(82);
-    snakehead::print(snakehead::format(tmp_12, " and ", snakehead::fixed(std::get<1>(t), 1)));
+    str tmp_12 = py::format_int(std::get<0>(t), "d");  SNK_KEEP(tmp_12, t); SNK_CHECK_GC(82);
+    py::print(py::format(tmp_12, " and ", py::fixed(std::get<1>(t), 1)));
             SNK_KEEP(t, tmp_12); SNK_DROP(t, tmp_12); SNK_CHECK_GC(82);
-    std::tuple<snakehead::str, snakehead::str, snakehead::str> names =
-            std::tuple<snakehead::str, snakehead::str, snakehead::str>{"ann", "bob", "cy"};
+    std::tuple<str, str, str> names = std::tuple<str, str, str>{"ann", "bob", "cy"};
             SNK_KEEP(names);
-    snakehead::print(snakehead::format(std::get<0>(names), ", ", std::get<1>(names), " and ",
+    py::print(py::format(std::get<0>(names), ", ", std::get<1>(names), " and ",
             std::get<2>(names)));  SNK_KEEP(names); SNK_DROP(names); SNK_CHECK_GC(84);
     // L85: print("%d:%s" % pair(4))
-    std::pair<snakehead::Int, snakehead::str> snk_h_arg0_85_10 = ::snk::str_tables::pair(4);
-            SNK_KEEP(snk_h_arg0_85_10); SNK_CHECK(85);
+    std::pair<Int, str> arg0 = str_tables::pair(4);  SNK_KEEP(arg0); SNK_CHECK(85);
     // L85: "%d:%s" % pair(4))
-    snakehead::str tmp_13 = snakehead::format_int(std::get<0>(snk_h_arg0_85_10), "d");
-            SNK_KEEP(tmp_13, snk_h_arg0_85_10); SNK_DROP(d); SNK_CHECK_GC(85);
-    snakehead::str snk_h_formatted_85_10 =
-            snakehead::format(tmp_13, ":", std::get<1>(snk_h_arg0_85_10));
-            SNK_KEEP(snk_h_formatted_85_10, tmp_13, snk_h_arg0_85_10);
-            SNK_DROP(snk_h_arg0_85_10, tmp_13); SNK_GC();
-    snakehead::print(snk_h_formatted_85_10);
-            SNK_KEEP(snk_h_formatted_85_10); SNK_DROP(snk_h_formatted_85_10); SNK_CHECK_GC(85);
+    str tmp_13 = py::format_int(std::get<0>(arg0), "d");
+            SNK_KEEP(tmp_13, arg0); SNK_DROP(d); SNK_CHECK_GC(85);
+    str formatted_5 = py::format(tmp_13, ":", std::get<1>(arg0));
+            SNK_KEEP(formatted_5, tmp_13, arg0); SNK_DROP(arg0, tmp_13); SNK_GC();
+    py::print(formatted_5);  SNK_KEEP(formatted_5); SNK_DROP(formatted_5); SNK_CHECK_GC(85);
 }
 
-std::pair<double, snakehead::Int> lambda_closure_0::operator()(std::pair<double, snakehead::Int> q)
+std::pair<double, Int> lambda_closure_0::operator()(std::pair<double, Int> q)
 {
-    SNK_DEF("<lambda>", 95, std::pair<double, snakehead::Int>);
+    SNK_DEF("<lambda>", 95, std::pair<double, Int>);
 
     return {std::get<0>(q), std::get<1>(q)};
 }
 
-snakehead::Int lambda_closure_1::operator()(std::pair<double, snakehead::Int> q)
+Int lambda_closure_1::operator()(std::pair<double, Int> q)
 {
-    SNK_DEF("<lambda>", 97, snakehead::Int);
+    SNK_DEF("<lambda>", 97, Int);
 
     return -std::get<1>(q);
 }
 
-double lambda_closure_2::operator()(std::pair<double, snakehead::Int> q)
+double lambda_closure_2::operator()(std::pair<double, Int> q)
 {
     SNK_DEF("<lambda>", 100, double);
 
     // L100: q[0] * q[1])
     double tmp_1 = std::get<0>(q);
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(std::get<1>(q), value_1), 100);
+    SNK_REQUIRE(py::to_float(std::get<1>(q), value_1), 100);
     return tmp_1 * value_1;
 }
 
@@ -434,63 +354,50 @@ void indexing()
 {
     SNK_DEF("indexing", 88, void);
 
-    std::tuple<snakehead::Int, snakehead::str, double> t =
-            std::tuple<snakehead::Int, snakehead::str, double>{1, "a", 2.5};
-            SNK_ROOTS(t, (std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>) u,
-                    (snakehead::list<std::pair<double, snakehead::Int>>) ps,
-                    (snakehead::list<std::pair<double, snakehead::Int>>) tmp_2,
-                    (snakehead::list<std::pair<double, snakehead::Int>>) snk_u,
-                    (std::pair<double, snakehead::Int>) tmp_3,
-                    (std::pair<double, snakehead::Int>) tmp_4,
-                    (std::pair<double, snakehead::Int>) best, (snakehead::Int) tmp_6,
-                    (snakehead::Int) tmp_7);
-    snakehead::print(std::get<0>(t), std::get<1>(t), std::get<2>(t), std::get<2>(t),
-            std::get<0>(t));  SNK_KEEP(t); SNK_DROP(t); SNK_CHECK_GC(90);
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> u =
-            std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{10, 20, 30};  SNK_KEEP(u);
+    std::tuple<Int, str, double> t = std::tuple<Int, str, double>{1, "a", 2.5};
+            SNK_ROOTS(t, (std::tuple<Int, Int, Int>) u, (list<std::pair<double, Int>>) ps,
+                    (list<std::pair<double, Int>>) tmp_2, (list<std::pair<double, Int>>) snk_u,
+                    (std::pair<double, Int>) tmp_3, (std::pair<double, Int>) tmp_4,
+                    (std::pair<double, Int>) best, (Int) tmp_6, (Int) tmp_7);
+    py::print(std::get<0>(t), std::get<1>(t), std::get<2>(t), std::get<2>(t), std::get<0>(t));
+            SNK_KEEP(t); SNK_DROP(t); SNK_CHECK_GC(90);
+    std::tuple<Int, Int, Int> u = std::tuple<Int, Int, Int>{10, 20, 30};  SNK_KEEP(u);
     for (std::int64_t i = -3; i < 3; i++) {  SNK_GC();
         // L93: print(i, u[i])
-        snakehead::Int tmp_1 = snakehead::tuple_index(u, i);  SNK_KEEP(u); SNK_CHECK(93);
-        snakehead::print(i, tmp_1);  SNK_CHECK(93);
+        Int tmp_1 = py::tuple_index(u, i);  SNK_KEEP(u); SNK_CHECK(93);
+        py::print(i, tmp_1);  SNK_CHECK(93);
     }
-    snakehead::list<std::pair<double, snakehead::Int>> ps{std::pair<double, snakehead::Int>{1.5, 2},
-            std::pair<double, snakehead::Int>{0.5, 3}, std::pair<double, snakehead::Int>{1.5, 1}};
-            SNK_KEEP(ps);
+    list<std::pair<double, Int>> ps{std::pair<double, Int>{1.5, 2}, std::pair<double, Int>{0.5, 3},
+            std::pair<double, Int>{1.5, 1}};  SNK_KEEP(ps);
     ps.sort_by(lambda_closure_0{}, false);  SNK_CHECK_GC(95);
-    snakehead::print(ps);  SNK_KEEP(ps); SNK_CHECK_GC(96);
+    py::print(ps);  SNK_KEEP(ps); SNK_CHECK_GC(96);
     // L97: print(sorted(ps, key=lambda q: -q[1]))
-    snakehead::list<std::pair<double, snakehead::Int>> tmp_2 =
-            snakehead::sorted_by(ps, lambda_closure_1{}, false);
+    list<std::pair<double, Int>> tmp_2 = py::sorted_by(ps, lambda_closure_1{}, false);
             SNK_KEEP(tmp_2, ps); SNK_CHECK_GC(97);
-    snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(97);
+    py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(97);
     // L98: print(sorted(ps), min(ps), max(ps))
-    snakehead::list<std::pair<double, snakehead::Int>> snk_u = snakehead::sorted(ps, false);
-            SNK_KEEP(snk_u, ps); SNK_GC();
-    std::pair<double, snakehead::Int> tmp_3 = snakehead::list_min(ps);
-            SNK_KEEP(tmp_3, ps); SNK_CHECK_GC(98);
-    std::pair<double, snakehead::Int> tmp_4 = snakehead::list_max(ps);
-            SNK_KEEP(tmp_4, ps); SNK_CHECK_GC(98);
-    snakehead::print(snk_u, tmp_3, tmp_4);
+    list<std::pair<double, Int>> snk_u = py::sorted(ps, false);  SNK_KEEP(snk_u, ps); SNK_GC();
+    std::pair<double, Int> tmp_3 = py::list_min(ps);  SNK_KEEP(tmp_3, ps); SNK_CHECK_GC(98);
+    std::pair<double, Int> tmp_4 = py::list_max(ps);  SNK_KEEP(tmp_4, ps); SNK_CHECK_GC(98);
+    py::print(snk_u, tmp_3, tmp_4);
             SNK_KEEP(snk_u, tmp_3, tmp_4); SNK_DROP(snk_u, tmp_3, tmp_4); SNK_CHECK_GC(98);
-    snakehead::print(snakehead::sorted(
-            snakehead::list<std::pair<double, snakehead::str>>{
-            std::pair<double, snakehead::str>{-0.0, "b"},
-            std::pair<double, snakehead::str>{0.0, "a"},
-            std::pair<double, snakehead::str>{-1.5, "z"}}, false));  SNK_CHECK_GC(99);
-    std::pair<double, snakehead::Int> best = snakehead::list_max_by(ps, lambda_closure_2{});
+    py::print(
+            py::sorted(list<std::pair<double, str>>{std::pair<double, str>{-0.0, "b"},
+            std::pair<double, str>{0.0, "a"}, std::pair<double, str>{-1.5, "z"}}, false));
+            SNK_CHECK_GC(99);
+    std::pair<double, Int> best = py::list_max_by(ps, lambda_closure_2{});
             SNK_KEEP(best, ps); SNK_DROP(ps); SNK_CHECK_GC(100);
     // L101: print(best[0] + best[1])
     double tmp_5 = std::get<0>(best);  SNK_KEEP(best); SNK_GC();
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(std::get<1>(best), value_1), 101);
+    SNK_REQUIRE(py::to_float(std::get<1>(best), value_1), 101);
             SNK_KEEP(best); SNK_DROP(best); SNK_GC();
-    snakehead::print(tmp_5 + value_1);  SNK_GC();
+    py::print(tmp_5 + value_1);  SNK_GC();
     std::int64_t k = 2;
     // L103: print(u[k] + u[k - 3])
-    snakehead::Int tmp_6 = snakehead::tuple_index(u, k);  SNK_KEEP(tmp_6, u); SNK_CHECK_GC(103);
-    snakehead::Int tmp_7 = snakehead::tuple_index(u, k - 3);
-            SNK_KEEP(tmp_7, u); SNK_DROP(u); SNK_CHECK_GC(103);
-    snakehead::print(tmp_6 + tmp_7);  SNK_CHECK_GC(103);
+    Int tmp_6 = py::tuple_index(u, k);  SNK_KEEP(tmp_6, u); SNK_CHECK_GC(103);
+    Int tmp_7 = py::tuple_index(u, k - 3);  SNK_KEEP(tmp_7, u); SNK_DROP(u); SNK_CHECK_GC(103);
+    py::print(tmp_6 + tmp_7);  SNK_CHECK_GC(103);
 }
 
 // L106: def main() -> None:
@@ -498,28 +405,28 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 106, void);
 
-    ::snk::str_tables::translating();  SNK_CHECK_GC(107);
-    ::snk::str_tables::mapping();  SNK_CHECK(108);
-    ::snk::str_tables::lookups();  SNK_CHECK(109);
-    ::snk::str_tables::percent();  SNK_CHECK(110);
-    ::snk::str_tables::indexing();  SNK_CHECK(111);
+    str_tables::translating();  SNK_CHECK_GC(107);
+    str_tables::mapping();  SNK_CHECK(108);
+    str_tables::lookups();  SNK_CHECK(109);
+    str_tables::percent();  SNK_CHECK(110);
+    str_tables::indexing();  SNK_CHECK(111);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Point::trace_fields(snakehead::Tracer& t) const
+void Point::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
-    snakehead::trace(t, this->name);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Point, "Point", "__main__");
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::str_tables

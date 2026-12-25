@@ -17,35 +17,40 @@ export module print_file_order;
 import snakehead;
 import io;
 
+namespace snk::print_file_order {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::print_file_order
+
 export namespace snk::print_file_order {
 
-inline constexpr const char* snk_file_ = "print_file_order.py";
-
 // L6: class W:
-struct W : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct W : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L7: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L10: def write(self, s: str) -> int:
-    SNK_SMALL snakehead::Int write(snakehead::str s);
+    SNK_SMALL Int write(str s);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::str p{};
+inline str p{};
 inline ::snk::io::TextIOWrapper* f{};
 
 // L15: def v(s: str) -> str:
-SNK_SMALL snakehead::str v(snakehead::str s);
+SNK_SMALL str v(str s);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, p);
-    snakehead::trace(snk_h_tracer, f);
+    py::trace(tracer, p);
+    py::trace(tracer, f);
 }
 
 // print_file_order.py's top, which the initialisation runs.

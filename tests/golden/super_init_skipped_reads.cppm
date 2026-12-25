@@ -25,13 +25,10 @@ export module super_init_skipped_reads;
 
 import snakehead;
 
-export namespace snk::super_init_skipped_reads {
-
-inline constexpr const char* snk_file_ = "super_init_skipped_reads.py";
-
-}  // namespace snk::super_init_skipped_reads
-
 namespace snk::super_init_skipped_reads {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "n\000label\000ready\000extra\000";
@@ -41,110 +38,105 @@ inline constexpr char reflect_pool_[] = "n\000label\000ready\000extra\000";
 export namespace snk::super_init_skipped_reads {
 
 // L12: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::str label{};
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    str label{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
-    snakehead::FieldOrder<3> fields_order_;   // the order of first assignments, for vars()
+    py::FieldOrder<3> fields_order_;   // the order of first assignments, for vars()
 
     // L13: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // Base's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Base_types_[] =
-        {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Str, 0, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member Base_members_[] =
-        {{0, snakehead::MemberKind::Field, 1166, &Base_types_[0],
-        static_cast<std::uint32_t>(offsetof(Base, n) - snakehead::object_offset_of<Base>), 0, 0, 0,
-        0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Base, fields_set_) - snakehead::object_offset_of<Base>),
-        0, 0}, {2, snakehead::MemberKind::Field, 1166, &Base_types_[1],
-        static_cast<std::uint32_t>(offsetof(Base, label) - snakehead::object_offset_of<Base>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Base, fields_set_) - snakehead::object_offset_of<Base>),
-        1, 1}};
+inline constexpr py::FieldType Base_types_[] =
+        {{py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Str, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member Base_members_[] =
+        {{0, py::MemberKind::Field, 1166, &Base_types_[0],
+        static_cast<std::uint32_t>(offsetof(Base, n) - py::object_offset_of<Base>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Base, fields_set_) - py::object_offset_of<Base>), 0, 0},
+        {2, py::MemberKind::Field, 1166, &Base_types_[1],
+        static_cast<std::uint32_t>(offsetof(Base, label) - py::object_offset_of<Base>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Base, fields_set_) - py::object_offset_of<Base>), 1,
+        1}};
 inline constexpr std::uint16_t Base_by_name_[] = {1, 0};
-inline constexpr snakehead::MemberRef Base_vars_[] = {{0, 0}, {0, 1}};
-inline constexpr snakehead::TypeTable Base_table_{reflect_pool_, Base_members_, Base_by_name_, 2,
-        nullptr, nullptr, nullptr, 0, Base_vars_, 2, 1,
-        static_cast<std::int32_t>(offsetof(Base, fields_order_) -
-        snakehead::object_offset_of<Base>)};
+inline constexpr py::MemberRef Base_vars_[] = {{0, 0}, {0, 1}};
+inline constexpr py::TypeTable Base_table_{reflect_pool_, Base_members_, Base_by_name_, 2, nullptr,
+        nullptr, nullptr, 0, Base_vars_, 2, 1,
+        static_cast<std::int32_t>(offsetof(Base, fields_order_) - py::object_offset_of<Base>)};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
 
 // L18: class Lazy(Base):
 struct Lazy : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool ready{};
 
     // L19: def __init__(self, ready: bool) -> None:
     SNK_SMALL void init_(bool ready);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // Lazy's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Lazy_types_[] =
-        {{snakehead::Kind::Bool, 0, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member Lazy_members_[] =
-        {{8, snakehead::MemberKind::Field, 1038, &Lazy_types_[0],
-        static_cast<std::uint32_t>(offsetof(Lazy, ready) - snakehead::object_offset_of<Lazy>), 0, 0,
-        0, 0, nullptr, 0, -1, 2}};
+inline constexpr py::FieldType Lazy_types_[] = {{py::Kind::Bool, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member Lazy_members_[] =
+        {{8, py::MemberKind::Field, 1038, &Lazy_types_[0],
+        static_cast<std::uint32_t>(offsetof(Lazy, ready) - py::object_offset_of<Lazy>), 0, 0, 0, 0,
+        nullptr, 0, -1, 2}};
 inline constexpr std::uint16_t Lazy_by_name_[] = {0};
-inline constexpr snakehead::MemberRef Lazy_vars_[] = {{1, 0}, {0, 0}, {0, 1}};
-inline constexpr snakehead::TypeTable Lazy_table_{reflect_pool_, Lazy_members_, Lazy_by_name_, 1,
-        nullptr, nullptr, nullptr, 0, Lazy_vars_, 3, 1,
-        static_cast<std::int32_t>(offsetof(Base, fields_order_) -
-        snakehead::object_offset_of<Base>)};
+inline constexpr py::MemberRef Lazy_vars_[] = {{1, 0}, {0, 0}, {0, 1}};
+inline constexpr py::TypeTable Lazy_table_{reflect_pool_, Lazy_members_, Lazy_by_name_, 1, nullptr,
+        nullptr, nullptr, 0, Lazy_vars_, 3, 1,
+        static_cast<std::int32_t>(offsetof(Base, fields_order_) - py::object_offset_of<Base>)};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
 
 // L25: class Late(Base):
 struct Late : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int extra{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int extra{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L26: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(snakehead::Int k);
+    SNK_SMALL void init_(Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // Late's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Late_types_[] =
-        {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member Late_members_[] =
-        {{14, snakehead::MemberKind::Field, 1166, &Late_types_[0],
-        static_cast<std::uint32_t>(offsetof(Late, extra) - snakehead::object_offset_of<Late>), 0, 0,
-        0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - snakehead::object_offset_of<Late>),
-        0, 2}};
+inline constexpr py::FieldType Late_types_[] = {{py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member Late_members_[] =
+        {{14, py::MemberKind::Field, 1166, &Late_types_[0],
+        static_cast<std::uint32_t>(offsetof(Late, extra) - py::object_offset_of<Late>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(Late, fields_set_) - py::object_offset_of<Late>), 0,
+        2}};
 inline constexpr std::uint16_t Late_by_name_[] = {0};
-inline constexpr snakehead::MemberRef Late_vars_[] = {{0, 0}, {0, 1}, {1, 0}};
-inline constexpr snakehead::TypeTable Late_table_{reflect_pool_, Late_members_, Late_by_name_, 1,
-        nullptr, nullptr, nullptr, 0, Late_vars_, 3, 1,
-        static_cast<std::int32_t>(offsetof(Base, fields_order_) -
-        snakehead::object_offset_of<Base>)};
+inline constexpr py::MemberRef Late_vars_[] = {{0, 0}, {0, 1}, {1, 0}};
+inline constexpr py::TypeTable Late_table_{reflect_pool_, Late_members_, Late_by_name_, 1, nullptr,
+        nullptr, nullptr, 0, Late_vars_, 3, 1,
+        static_cast<std::int32_t>(offsetof(Base, fields_order_) - py::object_offset_of<Base>)};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif

@@ -14,20 +14,25 @@ export module global_narrowed_noraise;
 
 import snakehead;
 
+namespace snk::global_narrowed_noraise {
+
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::global_narrowed_noraise
+
 export namespace snk::global_narrowed_noraise {
 
-inline constexpr const char* snk_file_ = "global_narrowed_noraise.py";
-
 // L6: class N:
-struct N : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct N : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L7: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline N* cur{};
@@ -37,12 +42,12 @@ SNK_SMALL void set_cur();
 
 // L19: @noraise
 // L20: def f() -> int:
-SNK_SMALL snakehead::Int f();
+SNK_SMALL Int f();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, cur);
+    py::trace(tracer, cur);
 }
 
 // global_narrowed_noraise.py's top, which the initialisation runs.

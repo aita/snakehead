@@ -12,16 +12,21 @@ export module dynamic_except_as_closures;
 
 import snakehead;
 
-export namespace snk::dynamic_except_as_closures {
+namespace snk::dynamic_except_as_closures {
 
-inline constexpr const char* snk_file_ = "dynamic_except_as_closures.py";
+namespace py = snakehead;
+using py::Any, py::str;
+
+}  // namespace snk::dynamic_except_as_closures
+
+export namespace snk::dynamic_except_as_closures {
 
 // L5: def rd():
 struct rd_closure_0 {
-    snakehead::Cell<snakehead::Any>* s;
-    snakehead::Any operator()();
+    py::Cell<Any>* s;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L2: def f():
@@ -29,10 +34,10 @@ void f();
 
 // L21: def up():
 struct up_closure_1 {
-    snakehead::Cell<snakehead::Any>* s;
+    py::Cell<Any>* s;
     void operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: def k():
@@ -40,10 +45,10 @@ void k();
 
 // L43: def rd():
 struct rd_closure_2 {
-    snakehead::Cell<snakehead::Any>* s;
-    snakehead::str operator()();
+    py::Cell<Any>* s;
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L40: def m():

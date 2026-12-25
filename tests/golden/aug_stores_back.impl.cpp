@@ -15,31 +15,34 @@ import snakehead;
 
 namespace snk::aug_stores_back {
 
+using py::IndexError, py::fn, py::set;
+
+constexpr const char* snk_file_ = "aug_stores_back.py";
+
 // L14: def __init__(self) -> None:
 SNK_SMALL void C::init_()
 {
     SNK_DEF("__init__", 14, void);
 
-    v = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-            snakehead::list<snakehead::Int>{1});
+    this->v = py::stored<list<Int>>(this, list<Int>{1});
 }
 
 // L78: def __init__(self, x: int) -> None:
-SNK_SMALL void Key::init_(snakehead::Int x)
+SNK_SMALL void Key::init_(Int x)
 {
-    this->x = snakehead::stored<snakehead::Int>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // L81: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool Key::eq_(Key* other)
 {
-    return x == other->x;
+    return this->x == other->x;
 }
 
 // L84: def __hash__(self) -> int:
-SNK_SMALL snakehead::Int Key::hash_()
+SNK_SMALL Int Key::hash_()
 {
-    return x;
+    return this->x;
 }
 
 // L118: def __init__(self) -> None:
@@ -47,175 +50,151 @@ SNK_SMALL void D::init_()
 {
     SNK_DEF("__init__", 118, void);  SNK_ROOTS(this);
 
-    b = snakehead::stored<snakehead::bytearray>(this,
-            snakehead::bytearray::of_view(snakehead::bytes_literal<"ab">()));  SNK_GC();
-    d = snakehead::stored<snakehead::dict<snakehead::str, snakehead::Int>>(this,
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}});
+    this->b = py::stored<bytearray>(this, bytearray::of_view(py::bytes_literal<"ab">()));  SNK_GC();
+    this->d = py::stored<dict<str, Int>>(this, dict<str, Int>{{"a", 1}});
 }
 
 // L3: def show(xs: list[list[int]]) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> show(snakehead::list<snakehead::list<snakehead::Int>> xs)
+SNK_SMALL list<Int> show(list<list<Int>> xs)
 {
-    SNK_DEF("show", 3, snakehead::list<snakehead::Int>);  SNK_ROOTS(xs);
+    SNK_DEF("show", 3, list<Int>);  SNK_ROOTS(xs);
 
     xs.clear();  SNK_DROP(xs); SNK_GC();
-    return snakehead::list<snakehead::Int>{9};
+    return list<Int>{9};
 }
 
 // L8: def shift(xs: list[list[int]]) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> shift(snakehead::list<snakehead::list<snakehead::Int>> xs)
+SNK_SMALL list<Int> shift(list<list<Int>> xs)
 {
-    SNK_DEF("shift", 8, snakehead::list<snakehead::Int>);  SNK_ROOTS(xs);
+    SNK_DEF("shift", 8, list<Int>);  SNK_ROOTS(xs);
 
-    xs.insert(0, snakehead::list<snakehead::Int>());  SNK_DROP(xs); SNK_GC();
-    return snakehead::list<snakehead::Int>{9};
+    xs.insert(0, list<Int>());  SNK_DROP(xs); SNK_GC();
+    return list<Int>{9};
 }
 
 // L18: def swap(c: C) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> swap(C* c)
+SNK_SMALL list<Int> swap(C* c)
 {
-    SNK_DEF("swap", 18, snakehead::list<snakehead::Int>);
+    SNK_DEF("swap", 18, list<Int>);
 
-    c->v = snakehead::stored<snakehead::list<snakehead::Int>>(c,
-            snakehead::list<snakehead::Int>{5});
-    return snakehead::list<snakehead::Int>{6};
+    c->v = py::stored<list<Int>>(c, list<Int>{5});
+    return list<Int>{6};
 }
 
 // L23: def drop(d: dict[str, list[int]]) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> drop(
-        snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> d)
+SNK_SMALL list<Int> drop(dict<str, list<Int>> d)
 {
-    SNK_DEF("drop", 23, snakehead::list<snakehead::Int>);  SNK_ROOTS(d);
+    SNK_DEF("drop", 23, list<Int>);  SNK_ROOTS(d);
 
     d.pop("a");  SNK_DROP(d); SNK_CHECK_GC(24);
-    return snakehead::list<snakehead::Int>{3};
+    return list<Int>{3};
 }
 
 // L28: def main() -> None:
 void main()
 {
     SNK_DEF("main", 28, void);
-    SNK_ROOTS((snakehead::stack<C>) c_obj, (snakehead::list<snakehead::list<snakehead::Int>>) a,
-            (snakehead::list<snakehead::Int>) old_1, (snakehead::list<snakehead::Int>) tmp_1,
-            (snakehead::str) tmp_2, (snakehead::list<snakehead::Int>) b,
-            (snakehead::list<snakehead::Int>) old_2, (snakehead::list<snakehead::Int>) show_1,
-            (snakehead::str) tmp_3, (snakehead::list<snakehead::Int>) old_3,
-            (snakehead::list<snakehead::Int>) shift_1, (C*) c,
-            (snakehead::list<snakehead::Int>) old, (snakehead::list<snakehead::Int>) old_4,
-            (snakehead::list<snakehead::Int>) swap_1,
-            (snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>) d,
-            (snakehead::list<snakehead::Int>) old_5, (snakehead::list<snakehead::Int>) drop_1,
-            (snakehead::list<snakehead::set<snakehead::Int>>) s,
-            (snakehead::set<snakehead::Int>) old_6, (snakehead::str) tmp_4,
-            (snakehead::list<snakehead::Int>) n, (snakehead::Int) item_7, (snakehead::str) tmp_5);
+    SNK_ROOTS((py::stack<C>) c_obj, (list<list<Int>>) a, (list<Int>) old_1, (list<Int>) tmp_1,
+            (str) tmp_2, (list<Int>) b, (list<Int>) old_2, (list<Int>) show_1, (str) tmp_3,
+            (list<Int>) old_3, (list<Int>) shift_1, (C*) c, (list<Int>) old, (list<Int>) old_4,
+            (list<Int>) swap_1, (dict<str, list<Int>>) d, (list<Int>) old_5, (list<Int>) drop_1,
+            (list<set<Int>>) s, (set<Int>) old_6, (str) tmp_4, (list<Int>) n, (Int) item_7,
+            (str) tmp_5);
 
-    snakehead::stack<C> c_obj;  SNK_KEEP(c_obj);
-    snakehead::list<snakehead::list<snakehead::Int>> a{snakehead::list<snakehead::Int>{1}};
-            SNK_KEEP(a);
+    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    list<list<Int>> a{list<Int>{1}};  SNK_KEEP(a);
     SNK_TRY {
         // L31: a[0] += a.pop(-1)
-        snakehead::list<snakehead::Int> item_1 =
-                snakehead::unfilled<snakehead::list<snakehead::Int>>();
+        list<Int> item_1 = py::unfilled<list<Int>>();
         SNK_REQUIRE(a.item(0, item_1), 31);
-        snakehead::list<snakehead::Int> old_1 = item_1;  SNK_KEEP(old_1);
-        snakehead::list<snakehead::Int> tmp_1 = a.pop(-1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+        list<Int> old_1 = item_1;  SNK_KEEP(old_1);
+        list<Int> tmp_1 = a.pop(-1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
         old_1 += tmp_1;  SNK_KEEP(old_1); SNK_DROP(tmp_1);
         SNK_REQUIRE(a.put(0, old_1), 31);  SNK_DROP(old_1); SNK_GC();
-        snakehead::print("no", a);  SNK_KEEP(a); SNK_CHECK_GC(32);
-    } SNK_EXCEPT(snakehead::IndexError, e) {
+        py::print("no", a);  SNK_KEEP(a); SNK_CHECK_GC(32);
+    } SNK_EXCEPT(IndexError, e) {
         // L34: print(e, a)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
-        snakehead::print(tmp_2, a);  SNK_KEEP(a, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(34);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
+        py::print(tmp_2, a);  SNK_KEEP(a, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(34);
     } SNK_END_TRY
-    a = snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1},
-            snakehead::list<snakehead::Int>{2}};  SNK_KEEP(a);
-    snakehead::list<snakehead::Int> b = a.unchecked(0);  SNK_KEEP(b);
+    a = list<list<Int>>{list<Int>{1}, list<Int>{2}};  SNK_KEEP(a);
+    list<Int> b = a.unchecked(0);  SNK_KEEP(b);
     SNK_TRY {
         // L38: a[0] += show(a)
-        snakehead::list<snakehead::Int> item_2 =
-                snakehead::unfilled<snakehead::list<snakehead::Int>>();
+        list<Int> item_2 = py::unfilled<list<Int>>();
         SNK_REQUIRE(a.item(0, item_2), 38);
-        snakehead::list<snakehead::Int> old_2 = item_2;  SNK_KEEP(old_2);
-        snakehead::list<snakehead::Int> show_1 = ::snk::aug_stores_back::show(a);
-                SNK_KEEP(show_1); SNK_CHECK_GC(38);
+        list<Int> old_2 = item_2;  SNK_KEEP(old_2);
+        list<Int> show_1 = aug_stores_back::show(a);  SNK_KEEP(show_1); SNK_CHECK_GC(38);
         old_2 += show_1;  SNK_KEEP(old_2); SNK_DROP(show_1);
         SNK_REQUIRE(a.put(0, old_2), 38);  SNK_DROP(old_2); SNK_GC();
-        snakehead::print("no", a);  SNK_KEEP(a); SNK_CHECK_GC(39);
-    } SNK_EXCEPT(snakehead::IndexError, e) {
+        py::print("no", a);  SNK_KEEP(a); SNK_CHECK_GC(39);
+    } SNK_EXCEPT(IndexError, e) {
         // L41: print(e, a, b)
-        snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(41);
-        snakehead::print(tmp_3, a, b);  SNK_KEEP(a, b, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(41);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(41);
+        py::print(tmp_3, a, b);  SNK_KEEP(a, b, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(41);
     } SNK_END_TRY
-    a = snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1},
-            snakehead::list<snakehead::Int>{2}};  SNK_KEEP(a);
+    a = list<list<Int>>{list<Int>{1}, list<Int>{2}};  SNK_KEEP(a);
     b = a.unchecked(0);  SNK_KEEP(b);
     // L44: a[0] += shift(a)
-    snakehead::list<snakehead::Int> item_3 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    list<Int> item_3 = py::unfilled<list<Int>>();
     SNK_REQUIRE(a.item(0, item_3), 44);
-    snakehead::list<snakehead::Int> old_3 = item_3;  SNK_KEEP(old_3);
-    snakehead::list<snakehead::Int> shift_1 = ::snk::aug_stores_back::shift(a);
-            SNK_KEEP(shift_1); SNK_CHECK_GC(44);
+    list<Int> old_3 = item_3;  SNK_KEEP(old_3);
+    list<Int> shift_1 = aug_stores_back::shift(a);  SNK_KEEP(shift_1); SNK_CHECK_GC(44);
     old_3 += shift_1;  SNK_KEEP(old_3); SNK_DROP(shift_1);
     SNK_REQUIRE(a.put(0, old_3), 44);  SNK_DROP(old_3); SNK_GC();
-    snakehead::print(a, b);  SNK_KEEP(a, b); SNK_CHECK_GC(45);
+    py::print(a, b);  SNK_KEEP(a, b); SNK_CHECK_GC(45);
     b.append(77);
-    snakehead::print(a, b);  SNK_KEEP(a, b); SNK_DROP(b); SNK_CHECK_GC(47);
-    C* c = snakehead::init_rooted(c_obj.make());  SNK_KEEP(c); SNK_CHECK_GC(48);
-    snakehead::list<snakehead::Int> old = c->v;  SNK_KEEP(old);
+    py::print(a, b);  SNK_KEEP(a, b); SNK_DROP(b); SNK_CHECK_GC(47);
+    C* c = py::init_rooted(c_obj.make());  SNK_KEEP(c); SNK_CHECK_GC(48);
+    list<Int> old = c->v;  SNK_KEEP(old);
     // L50: c.v += swap(c)
-    snakehead::list<snakehead::Int> old_4 = c->v;  SNK_KEEP(old_4);
-    snakehead::list<snakehead::Int> swap_1 = ::snk::aug_stores_back::swap(c);
-            SNK_KEEP(swap_1); SNK_CHECK(50);
+    list<Int> old_4 = c->v;  SNK_KEEP(old_4);
+    list<Int> swap_1 = aug_stores_back::swap(c);  SNK_KEEP(swap_1); SNK_CHECK(50);
     old_4 += swap_1;  SNK_KEEP(old_4); SNK_DROP(swap_1); SNK_GC();
     c->v = old_4;  SNK_DROP(old_4);
-    snakehead::print(c->v, old);  SNK_KEEP(old); SNK_CHECK_GC(51);
+    py::print(c->v, old);  SNK_KEEP(old); SNK_CHECK_GC(51);
     old.append(77);
-    snakehead::print(c->v);  SNK_DROP(c); SNK_CHECK_GC(53);
-    snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> d =
-            snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>{
-            {"a", snakehead::list<snakehead::Int>{1}}};  SNK_KEEP(d);
+    py::print(c->v);  SNK_DROP(c); SNK_CHECK_GC(53);
+    dict<str, list<Int>> d = dict<str, list<Int>>{{"a", list<Int>{1}}};  SNK_KEEP(d);
     // L55: old = d["a"]
-    snakehead::list<snakehead::Int> item_4 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    list<Int> item_4 = py::unfilled<list<Int>>();
     SNK_REQUIRE(d.item("a", item_4), 55);
     old = item_4;  SNK_KEEP(old);
     // L56: d["a"] += drop(d)
-    snakehead::list<snakehead::Int> item_5 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    list<Int> item_5 = py::unfilled<list<Int>>();
     SNK_REQUIRE(d.item("a", item_5), 56);
-    snakehead::list<snakehead::Int> old_5 = item_5;  SNK_KEEP(old_5);
-    snakehead::list<snakehead::Int> drop_1 = ::snk::aug_stores_back::drop(d);
-            SNK_KEEP(drop_1); SNK_CHECK(56);
+    list<Int> old_5 = item_5;  SNK_KEEP(old_5);
+    list<Int> drop_1 = aug_stores_back::drop(d);  SNK_KEEP(drop_1); SNK_CHECK(56);
     old_5 += drop_1;  SNK_KEEP(old_5); SNK_DROP(drop_1); SNK_GC();
     d.set("a", old_5);  SNK_DROP(a, old_5);
-    snakehead::print(d, old);  SNK_KEEP(d, old); SNK_CHECK_GC(57);
+    py::print(d, old);  SNK_KEEP(d, old); SNK_CHECK_GC(57);
     old.append(77);  SNK_DROP(old);
-    snakehead::print(d);  SNK_KEEP(d); SNK_DROP(d); SNK_CHECK_GC(59);
-    snakehead::list<snakehead::set<snakehead::Int>> s{snakehead::set<snakehead::Int>{1}};
-            SNK_KEEP(s);
+    py::print(d);  SNK_KEEP(d); SNK_DROP(d); SNK_CHECK_GC(59);
+    list<set<Int>> s{set<Int>{1}};  SNK_KEEP(s);
     SNK_TRY {
         // L62: s[0] |= s.pop()
-        snakehead::set<snakehead::Int> item_6 =
-                snakehead::unfilled<snakehead::set<snakehead::Int>>();
+        set<Int> item_6 = py::unfilled<set<Int>>();
         SNK_REQUIRE(s.item(0, item_6), 62);
-        snakehead::set<snakehead::Int> old_6 = item_6;  SNK_KEEP(old_6);
+        set<Int> old_6 = item_6;  SNK_KEEP(old_6);
         old_6 |= s.pop();  SNK_KEEP(old_6);
         SNK_REQUIRE(s.put(0, old_6), 62);  SNK_DROP(old_6); SNK_GC();
-        snakehead::print("no", s);  SNK_KEEP(s); SNK_CHECK_GC(63);
-    } SNK_EXCEPT(snakehead::IndexError, e) {
+        py::print("no", s);  SNK_KEEP(s); SNK_CHECK_GC(63);
+    } SNK_EXCEPT(IndexError, e) {
         // L65: print(e, s)
-        snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(65);
-        snakehead::print(tmp_4, s);  SNK_KEEP(s, tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(65);
+        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(65);
+        py::print(tmp_4, s);  SNK_KEEP(s, tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(65);
     } SNK_END_GUARD  SNK_DROP(s); SNK_PASS();
-    snakehead::list<snakehead::Int> n{1, 2};  SNK_KEEP(n);
+    list<Int> n{1, 2};  SNK_KEEP(n);
     SNK_TRY {
         // L68: n[1] += n.pop()
-        snakehead::Int item_7{};
+        Int item_7{};
         SNK_REQUIRE(n.item(1, item_7), 68);  SNK_KEEP(item_7);
         SNK_REQUIRE(n.put(1, item_7 + n.pop()), 68);  SNK_GC();
-        snakehead::print("no", n);  SNK_KEEP(n); SNK_CHECK_GC(69);
-    } SNK_EXCEPT(snakehead::IndexError, e) {
+        py::print("no", n);  SNK_KEEP(n); SNK_CHECK_GC(69);
+    } SNK_EXCEPT(IndexError, e) {
         // L71: print(e, n)
-        snakehead::str tmp_5 = snakehead::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(71);
-        snakehead::print(tmp_5, n);  SNK_KEEP(n, tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(71);
+        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(71);
+        py::print(tmp_5, n);  SNK_KEEP(n, tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(71);
     } SNK_END_TRY
 }
 
@@ -224,101 +203,84 @@ void aliases()
 {
     SNK_DEF("aliases", 89, void);
 
-    snakehead::list<snakehead::dict<snakehead::str, snakehead::Int>> ds{
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}};
-    snakehead::dict<snakehead::str, snakehead::Int> d = ds.unchecked(0);
+    list<dict<str, Int>> ds{dict<str, Int>{{"a", 1}}};
+    dict<str, Int> d = ds.unchecked(0);
     // L92: ds[0] |= {"b": 2}
-    snakehead::dict<snakehead::str, snakehead::Int> old_1 = ds.unchecked(0);
-            SNK_ROOTS(ds, d, old_1, (snakehead::list<snakehead::bytearray>) bs,
-                    (snakehead::bytearray) b, (snakehead::bytearray) old_2,
-                    (snakehead::bytearray) old_3,
-                    (snakehead::dict<Key*, snakehead::list<snakehead::Int>>) ks,
-                    (snakehead::list<snakehead::Int>) item_2, (snakehead::list<snakehead::Int>) k,
-                    (Key*) target_1, (snakehead::list<snakehead::Int>) item_3,
-                    (snakehead::list<snakehead::Int>) old_4,
-                    (snakehead::list<snakehead::Int>) item_4,
-                    (snakehead::dict<snakehead::Int, snakehead::set<snakehead::Int>>) ss,
-                    (snakehead::set<snakehead::Int>) s, (snakehead::set<snakehead::Int>) old_5,
-                    (snakehead::set<snakehead::Int>) old_6,
-                    (snakehead::list<snakehead::list<snakehead::Int>>) xs,
-                    (snakehead::list<snakehead::Int>) x, (snakehead::list<snakehead::Int>) old_7);
-    old_1 |= snakehead::dict<snakehead::str, snakehead::Int>{{"b", 2}};  SNK_KEEP(old_1); SNK_GC();
+    dict<str, Int> old_1 = ds.unchecked(0);
+            SNK_ROOTS(ds, d, old_1, (list<bytearray>) bs, (bytearray) b, (bytearray) old_2,
+                    (bytearray) old_3, (dict<Key*, list<Int>>) ks, (list<Int>) item_2,
+                    (list<Int>) k, (Key*) target_1, (list<Int>) item_3, (list<Int>) old_4,
+                    (list<Int>) item_4, (dict<Int, set<Int>>) ss, (set<Int>) s, (set<Int>) old_5,
+                    (set<Int>) old_6, (list<list<Int>>) xs, (list<Int>) x, (list<Int>) old_7);
+    old_1 |= dict<str, Int>{{"b", 2}};  SNK_KEEP(old_1); SNK_GC();
     ds.set_unchecked(0, old_1);  SNK_DROP(old_1);
-    snakehead::print(d, ds);  SNK_KEEP(d, ds); SNK_DROP(d, ds); SNK_CHECK_GC(93);
-    snakehead::list<snakehead::bytearray> bs{
-            snakehead::bytearray::of_view(snakehead::bytes_literal<"ab">())};
-            SNK_KEEP(bs); SNK_GC();
-    snakehead::bytearray b = bs.unchecked(0);  SNK_KEEP(b);
+    py::print(d, ds);  SNK_KEEP(d, ds); SNK_DROP(d, ds); SNK_CHECK_GC(93);
+    list<bytearray> bs{bytearray::of_view(py::bytes_literal<"ab">())};  SNK_KEEP(bs); SNK_GC();
+    bytearray b = bs.unchecked(0);  SNK_KEEP(b);
     // L96: bs[0] += b"cd"
-    snakehead::bytearray old_2 = bs.unchecked(0);  SNK_KEEP(old_2);
-    old_2 += snakehead::bytes_literal<"cd">();  SNK_KEEP(old_2); SNK_GC();
+    bytearray old_2 = bs.unchecked(0);  SNK_KEEP(old_2);
+    old_2 += py::bytes_literal<"cd">();  SNK_KEEP(old_2); SNK_GC();
     bs.set_unchecked(0, old_2);  SNK_DROP(old_2);
     // L97: bs[0] *= 2
-    snakehead::bytearray item_1 = snakehead::unfilled<snakehead::bytearray>();
+    bytearray item_1 = py::unfilled<bytearray>();
     SNK_REQUIRE(bs.item(0, item_1), 97);
-    snakehead::bytearray old_3 = item_1;  SNK_KEEP(old_3);
+    bytearray old_3 = item_1;  SNK_KEEP(old_3);
     old_3 *= 2;  SNK_KEEP(old_3); SNK_CHECK(97);
     SNK_REQUIRE(bs.put(0, old_3), 97);  SNK_DROP(old_3); SNK_GC();
-    snakehead::print(b, bs);  SNK_KEEP(b, bs); SNK_DROP(b, bs); SNK_CHECK_GC(98);
-    snakehead::dict<Key*, snakehead::list<snakehead::Int>> ks =
-            snakehead::dict<Key*, snakehead::list<snakehead::Int>>{
-            {snakehead::init(snakehead::make<Key>(), 1), snakehead::list<snakehead::Int>{1}},
-            {snakehead::init(snakehead::make<Key>(), 2), snakehead::list<snakehead::Int>{2}}};
-            SNK_KEEP(ks);
+    py::print(b, bs);  SNK_KEEP(b, bs); SNK_DROP(b, bs); SNK_CHECK_GC(98);
+    dict<Key*, list<Int>> ks = dict<Key*, list<Int>>{{py::init(py::make<Key>(), 1), list<Int>{1}},
+            {py::init(py::make<Key>(), 2), list<Int>{2}}};  SNK_KEEP(ks);
     // L100: k = ks[Key(1)]
-    snakehead::list<snakehead::Int> item_2 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
-    SNK_REQUIRE(ks.item(snakehead::init(snakehead::make<Key>(), 1), item_2), 100);
-            SNK_KEEP(item_2); SNK_GC();
-    snakehead::list<snakehead::Int> k = item_2;  SNK_KEEP(k); SNK_DROP(item_2);
+    list<Int> item_2 = py::unfilled<list<Int>>();
+    SNK_REQUIRE(ks.item(py::init(py::make<Key>(), 1), item_2), 100);  SNK_KEEP(item_2); SNK_GC();
+    list<Int> k = item_2;  SNK_KEEP(k); SNK_DROP(item_2);
     // L101: ks[Key(1)] += [5]
-    Key* target_1 = snakehead::init(snakehead::make<Key>(), 1);  SNK_KEEP(target_1);
-    snakehead::list<snakehead::Int> item_3 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    Key* target_1 = py::init(py::make<Key>(), 1);  SNK_KEEP(target_1);
+    list<Int> item_3 = py::unfilled<list<Int>>();
     SNK_REQUIRE(ks.item(target_1, item_3), 101);  SNK_KEEP(item_3); SNK_GC();
-    snakehead::list<snakehead::Int> old_4 = item_3;  SNK_KEEP(old_4); SNK_DROP(item_3);
-    old_4 += snakehead::list<snakehead::Int>{5};  SNK_KEEP(old_4); SNK_GC();
+    list<Int> old_4 = item_3;  SNK_KEEP(old_4); SNK_DROP(item_3);
+    old_4 += list<Int>{5};  SNK_KEEP(old_4); SNK_GC();
     ks.set(target_1, old_4);  SNK_DROP(old_4, target_1);
     // L102: print(k, ks[Key(1)])
-    snakehead::list<snakehead::Int> item_4 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
-    SNK_REQUIRE(ks.item(snakehead::init(snakehead::make<Key>(), 1), item_4), 102);
+    list<Int> item_4 = py::unfilled<list<Int>>();
+    SNK_REQUIRE(ks.item(py::init(py::make<Key>(), 1), item_4), 102);
             SNK_KEEP(item_4); SNK_DROP(ks); SNK_GC();
-    snakehead::print(k, item_4);  SNK_KEEP(item_4, k); SNK_DROP(item_4, k); SNK_CHECK_GC(102);
-    snakehead::dict<snakehead::Int, snakehead::set<snakehead::Int>> ss =
-            snakehead::dict<snakehead::Int, snakehead::set<snakehead::Int>>{
-            {1, snakehead::set_constant<snakehead::Int>({1, 2, 3})}};  SNK_KEEP(ss); SNK_GC();
+    py::print(k, item_4);  SNK_KEEP(item_4, k); SNK_DROP(item_4, k); SNK_CHECK_GC(102);
+    dict<Int, set<Int>> ss = dict<Int, set<Int>>{{1, py::set_constant<Int>({1, 2, 3})}};
+            SNK_KEEP(ss); SNK_GC();
     // L104: s = ss[1]
-    snakehead::set<snakehead::Int> item_5 = snakehead::unfilled<snakehead::set<snakehead::Int>>();
+    set<Int> item_5 = py::unfilled<set<Int>>();
     SNK_REQUIRE(ss.item(1, item_5), 104);
-    snakehead::set<snakehead::Int> s = item_5;  SNK_KEEP(s);
+    set<Int> s = item_5;  SNK_KEEP(s);
     // L105: ss[1] &= {2, 3, 4}
-    snakehead::set<snakehead::Int> item_6 = snakehead::unfilled<snakehead::set<snakehead::Int>>();
+    set<Int> item_6 = py::unfilled<set<Int>>();
     SNK_REQUIRE(ss.item(1, item_6), 105);
-    snakehead::set<snakehead::Int> old_5 = item_6;  SNK_KEEP(old_5);
-    old_5 &= snakehead::set_constant<snakehead::Int>({2, 3, 4});  SNK_KEEP(old_5); SNK_GC();
+    set<Int> old_5 = item_6;  SNK_KEEP(old_5);
+    old_5 &= py::set_constant<Int>({2, 3, 4});  SNK_KEEP(old_5); SNK_GC();
     ss.set(1, old_5);  SNK_DROP(old_5);
     // L106: ss[1] -= {2}
-    snakehead::set<snakehead::Int> item_7 = snakehead::unfilled<snakehead::set<snakehead::Int>>();
+    set<Int> item_7 = py::unfilled<set<Int>>();
     SNK_REQUIRE(ss.item(1, item_7), 106);
-    snakehead::set<snakehead::Int> old_6 = item_7;  SNK_KEEP(old_6);
-    old_6 -= snakehead::set<snakehead::Int>{2};  SNK_KEEP(old_6); SNK_GC();
+    set<Int> old_6 = item_7;  SNK_KEEP(old_6);
+    old_6 -= set<Int>{2};  SNK_KEEP(old_6); SNK_GC();
     ss.set(1, old_6);  SNK_DROP(old_6);
-    snakehead::print(s, ss);  SNK_KEEP(s, ss); SNK_DROP(s, ss); SNK_CHECK_GC(107);
-    snakehead::list<snakehead::list<snakehead::Int>> xs{snakehead::list<snakehead::Int>{1}};
-            SNK_KEEP(xs);
-    snakehead::list<snakehead::Int> x = xs.unchecked(0);  SNK_KEEP(x);
+    py::print(s, ss);  SNK_KEEP(s, ss); SNK_DROP(s, ss); SNK_CHECK_GC(107);
+    list<list<Int>> xs{list<Int>{1}};  SNK_KEEP(xs);
+    list<Int> x = xs.unchecked(0);  SNK_KEEP(x);
     // L110: xs[0] *= 3
-    snakehead::list<snakehead::Int> old_7 = xs.unchecked(0);  SNK_KEEP(old_7);
+    list<Int> old_7 = xs.unchecked(0);  SNK_KEEP(old_7);
     old_7 *= 3;  SNK_KEEP(old_7); SNK_CHECK_GC(110);
     xs.set_unchecked(0, old_7);  SNK_DROP(old_7);
-    snakehead::print(x, xs);  SNK_KEEP(x, xs); SNK_DROP(x, xs); SNK_CHECK_GC(111);
+    py::print(x, xs);  SNK_KEEP(x, xs); SNK_DROP(x, xs); SNK_CHECK_GC(111);
 }
 
-snakehead::bytes f_closure_0::operator()()
+bytes f_closure_0::operator()()
 {
-    SNK_DEF("f", 152, snakehead::bytes);
+    SNK_DEF("f", 152, bytes);
 
-    w->value = snakehead::stored<snakehead::bytearray>(w,
-            snakehead::bytearray::of_view(snakehead::bytes_literal<"other">()));  SNK_GC();
-    return snakehead::bytes_literal<"!">();
+    w->value = py::stored<bytearray>(w, bytearray::of_view(py::bytes_literal<"other">()));
+            SNK_GC();
+    return py::bytes_literal<"!">();
 }
 
 // L126: def places() -> None:
@@ -326,100 +288,79 @@ void places()
 {
     SNK_DEF("places", 126, void);
 
-    snakehead::Cell<snakehead::bytearray>* w =
-            snakehead::make<snakehead::Cell<snakehead::bytearray>>();
-            SNK_ROOTS(w, (snakehead::stack<D>) d_obj, (D*) c, (snakehead::bytearray) b,
-                    (snakehead::dict<snakehead::str, snakehead::Int>) d,
-                    (snakehead::dict<snakehead::Int, snakehead::bytearray>) m,
-                    (snakehead::bytearray) x, (snakehead::bytearray) old_1,
-                    (snakehead::bytearray) old_2, (snakehead::bytearray) g,
-                    (snakehead::bytearray) y, (snakehead::bytearray) z,
-                    (snakehead::fn<snakehead::bytes()>) f, (snakehead::bytearray) w2,
-                    (snakehead::bytearray) old_3, (snakehead::bytes) result_1,
-                    (
-                    snakehead::dict<snakehead::Int,
-                    snakehead::dict<snakehead::str, snakehead::Int>>) ds,
-                    (snakehead::dict<snakehead::str, snakehead::Int>) q,
-                    (snakehead::dict<snakehead::str, snakehead::Int>) old_4,
-                    (snakehead::dict<snakehead::str, snakehead::Int>) e);
-    snakehead::stack<D> d_obj;  SNK_KEEP(d_obj);
-    D* c = snakehead::init_rooted(d_obj.make());  SNK_KEEP(c); SNK_CHECK_GC(127);
-    snakehead::bytearray b = c->b;  SNK_KEEP(b);
-    c->b += snakehead::bytes_literal<"cd">();  SNK_GC();
+    py::Cell<bytearray>* w = py::make<py::Cell<bytearray>>();
+            SNK_ROOTS(w, (py::stack<D>) d_obj, (D*) c, (bytearray) b, (dict<str, Int>) d,
+                    (dict<Int, bytearray>) m, (bytearray) x, (bytearray) old_1, (bytearray) old_2,
+                    (bytearray) g, (bytearray) y, (bytearray) z, (fn<bytes()>) f, (bytearray) w2,
+                    (bytearray) old_3, (bytes) result_1, (dict<Int, dict<str, Int>>) ds,
+                    (dict<str, Int>) q, (dict<str, Int>) old_4, (dict<str, Int>) e);
+    py::stack<D> d_obj;  SNK_KEEP(d_obj);
+    D* c = py::init_rooted(d_obj.make());  SNK_KEEP(c); SNK_CHECK_GC(127);
+    bytearray b = c->b;  SNK_KEEP(b);
+    c->b += py::bytes_literal<"cd">();  SNK_GC();
     c->b *= 2;  SNK_CHECK_GC(130);
-    snakehead::print(b, c->b);  SNK_KEEP(b); SNK_GC();
-    snakehead::dict<snakehead::str, snakehead::Int> d = c->d;  SNK_KEEP(d);
-    c->d |= snakehead::dict<snakehead::str, snakehead::Int>{{"x", 2}};  SNK_GC();
-    snakehead::print(d, c->d);  SNK_KEEP(d); SNK_DROP(d); SNK_CHECK_GC(134);
-    snakehead::dict<snakehead::Int, snakehead::bytearray> m =
-            snakehead::dict<snakehead::Int, snakehead::bytearray>{
-            {1, snakehead::bytearray::of_view(snakehead::bytes_literal<"m">())}};
-            SNK_KEEP(m); SNK_GC();
+    py::print(b, c->b);  SNK_KEEP(b); SNK_GC();
+    dict<str, Int> d = c->d;  SNK_KEEP(d);
+    c->d |= dict<str, Int>{{"x", 2}};  SNK_GC();
+    py::print(d, c->d);  SNK_KEEP(d); SNK_DROP(d); SNK_CHECK_GC(134);
+    dict<Int, bytearray> m = dict<Int, bytearray>{
+            {1, bytearray::of_view(py::bytes_literal<"m">())}};  SNK_KEEP(m); SNK_GC();
     // L136: x = m[1]
-    snakehead::bytearray item_1 = snakehead::unfilled<snakehead::bytearray>();
+    bytearray item_1 = py::unfilled<bytearray>();
     SNK_REQUIRE(m.item(1, item_1), 136);
-    snakehead::bytearray x = item_1;  SNK_KEEP(x);
+    bytearray x = item_1;  SNK_KEEP(x);
     // L137: m[1] += b"n"
-    snakehead::bytearray item_2 = snakehead::unfilled<snakehead::bytearray>();
+    bytearray item_2 = py::unfilled<bytearray>();
     SNK_REQUIRE(m.item(1, item_2), 137);
-    snakehead::bytearray old_1 = item_2;  SNK_KEEP(old_1);
-    old_1 += snakehead::bytes_literal<"n">();  SNK_KEEP(old_1); SNK_GC();
+    bytearray old_1 = item_2;  SNK_KEEP(old_1);
+    old_1 += py::bytes_literal<"n">();  SNK_KEEP(old_1); SNK_GC();
     m.set(1, old_1);  SNK_DROP(old_1);
     // L138: m[1] *= 2
-    snakehead::bytearray item_3 = snakehead::unfilled<snakehead::bytearray>();
+    bytearray item_3 = py::unfilled<bytearray>();
     SNK_REQUIRE(m.item(1, item_3), 138);
-    snakehead::bytearray old_2 = item_3;  SNK_KEEP(old_2);
+    bytearray old_2 = item_3;  SNK_KEEP(old_2);
     old_2 *= 2;  SNK_KEEP(old_2); SNK_CHECK_GC(138);
     m.set(1, old_2);  SNK_DROP(old_2);
-    snakehead::print(x, m);  SNK_KEEP(m, x); SNK_DROP(m, x); SNK_CHECK_GC(139);
-    snakehead::bytearray g = ::snk::aug_stores_back::G;  SNK_KEEP(g);
-    ::snk::aug_stores_back::G += snakehead::bytes_literal<"h">();  SNK_GC();
-    ::snk::aug_stores_back::G = snakehead::stored_global<snakehead::bytearray>(
-            ::snk::aug_stores_back::G);
-    ::snk::aug_stores_back::G *= 2;  SNK_CHECK_GC(143);
-    ::snk::aug_stores_back::G = snakehead::stored_global<snakehead::bytearray>(
-            ::snk::aug_stores_back::G);
-    snakehead::print(g, ::snk::aug_stores_back::G);  SNK_KEEP(g); SNK_DROP(g); SNK_GC();
-    snakehead::bytearray y = snakehead::bytearray::of_view(snakehead::bytes_literal<"y">());
-            SNK_KEEP(y); SNK_GC();
-    snakehead::bytearray z = y;  SNK_KEEP(z);
-    y += snakehead::bytes_literal<"z">();  SNK_KEEP(y); SNK_GC();
+    py::print(x, m);  SNK_KEEP(m, x); SNK_DROP(m, x); SNK_CHECK_GC(139);
+    bytearray g = aug_stores_back::G;  SNK_KEEP(g);
+    aug_stores_back::G += py::bytes_literal<"h">();  SNK_GC();
+    aug_stores_back::G = py::stored_global<bytearray>(aug_stores_back::G);
+    aug_stores_back::G *= 2;  SNK_CHECK_GC(143);
+    aug_stores_back::G = py::stored_global<bytearray>(aug_stores_back::G);
+    py::print(g, aug_stores_back::G);  SNK_KEEP(g); SNK_DROP(g); SNK_GC();
+    bytearray y = bytearray::of_view(py::bytes_literal<"y">());  SNK_KEEP(y); SNK_GC();
+    bytearray z = y;  SNK_KEEP(z);
+    y += py::bytes_literal<"z">();  SNK_KEEP(y); SNK_GC();
     y *= 3;  SNK_KEEP(y); SNK_CHECK_GC(148);
-    snakehead::print(z, y);  SNK_KEEP(y, z); SNK_GC();
-    w->value = snakehead::stored<snakehead::bytearray>(w,
-            snakehead::bytearray::of_view(snakehead::bytes_literal<"w">()));  SNK_GC();
+    py::print(z, y);  SNK_KEEP(y, z); SNK_GC();
+    w->value = py::stored<bytearray>(w, bytearray::of_view(py::bytes_literal<"w">()));  SNK_GC();
 
-    snakehead::fn<snakehead::bytes()> f = f_closure_0{w};  SNK_KEEP(f);
+    fn<bytes()> f = f_closure_0{w};  SNK_KEEP(f);
 
-    snakehead::bytearray w2 = w->value;  SNK_KEEP(w2);
+    bytearray w2 = w->value;  SNK_KEEP(w2);
     // L158: w += f()
-    snakehead::bytearray old_3 = w->value;  SNK_KEEP(old_3);
-    snakehead::bytes result_1 = f();  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(158);
+    bytearray old_3 = w->value;  SNK_KEEP(old_3);
+    bytes result_1 = f();  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(158);
     old_3 += result_1;  SNK_KEEP(old_3); SNK_DROP(result_1); SNK_GC();
     w->value = old_3;  SNK_DROP(old_3);
-    snakehead::print(w->value, w2);  SNK_KEEP(w2); SNK_DROP(w, w2); SNK_GC();
-    snakehead::print(z, y);  SNK_KEEP(y, z); SNK_DROP(y, z); SNK_GC();
-    snakehead::dict<snakehead::Int, snakehead::dict<snakehead::str, snakehead::Int>> ds =
-            snakehead::dict<snakehead::Int, snakehead::dict<snakehead::str, snakehead::Int>>{
-            {1, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}}};  SNK_KEEP(ds);
+    py::print(w->value, w2);  SNK_KEEP(w2); SNK_DROP(w, w2); SNK_GC();
+    py::print(z, y);  SNK_KEEP(y, z); SNK_DROP(y, z); SNK_GC();
+    dict<Int, dict<str, Int>> ds = dict<Int, dict<str, Int>>{{1, dict<str, Int>{{"a", 1}}}};
+            SNK_KEEP(ds);
     // L162: q = ds[1]
-    snakehead::dict<snakehead::str, snakehead::Int> item_4 =
-            snakehead::unfilled<snakehead::dict<snakehead::str, snakehead::Int>>();
+    dict<str, Int> item_4 = py::unfilled<dict<str, Int>>();
     SNK_REQUIRE(ds.item(1, item_4), 162);
-    snakehead::dict<snakehead::str, snakehead::Int> q = item_4;  SNK_KEEP(q);
+    dict<str, Int> q = item_4;  SNK_KEEP(q);
     // L163: ds[1] |= {"b": 1}
-    snakehead::dict<snakehead::str, snakehead::Int> item_5 =
-            snakehead::unfilled<snakehead::dict<snakehead::str, snakehead::Int>>();
+    dict<str, Int> item_5 = py::unfilled<dict<str, Int>>();
     SNK_REQUIRE(ds.item(1, item_5), 163);
-    snakehead::dict<snakehead::str, snakehead::Int> old_4 = item_5;  SNK_KEEP(old_4);
-    old_4 |= snakehead::dict<snakehead::str, snakehead::Int>{{"b", 1}};
-            SNK_KEEP(old_4); SNK_DROP(b); SNK_GC();
+    dict<str, Int> old_4 = item_5;  SNK_KEEP(old_4);
+    old_4 |= dict<str, Int>{{"b", 1}};  SNK_KEEP(old_4); SNK_DROP(b); SNK_GC();
     ds.set(1, old_4);  SNK_DROP(old_4);
-    snakehead::print(q, ds);  SNK_KEEP(ds, q); SNK_DROP(ds); SNK_CHECK_GC(164);
-    snakehead::dict<snakehead::str, snakehead::Int> e = q;  SNK_KEEP(e);
-    e |= snakehead::dict<snakehead::str, snakehead::Int>{{"c", 1}};
-            SNK_KEEP(e); SNK_DROP(c, e); SNK_GC();
-    snakehead::print(q);  SNK_KEEP(q); SNK_DROP(q); SNK_CHECK_GC(167);
+    py::print(q, ds);  SNK_KEEP(ds, q); SNK_DROP(ds); SNK_CHECK_GC(164);
+    dict<str, Int> e = q;  SNK_KEEP(e);
+    e |= dict<str, Int>{{"c", 1}};  SNK_KEEP(e); SNK_DROP(c, e); SNK_GC();
+    py::print(q);  SNK_KEEP(q); SNK_DROP(q); SNK_CHECK_GC(167);
 }
 
 // aug_stores_back.py's top, which the initialisation runs.
@@ -427,33 +368,33 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::aug_stores_back::main();  SNK_CHECK_GC(74);
+    aug_stores_back::main();  SNK_CHECK_GC(74);
 
-    ::snk::aug_stores_back::aliases();  SNK_CHECK(114);
+    aug_stores_back::aliases();  SNK_CHECK(114);
 
-    ::snk::aug_stores_back::G = snakehead::stored_global<snakehead::bytearray>(
-            snakehead::bytearray::of_view(snakehead::bytes_literal<"g">()));  SNK_GC();
+    aug_stores_back::G = py::stored_global<bytearray>(bytearray::of_view(py::bytes_literal<"g">()));
+            SNK_GC();
 
-    ::snk::aug_stores_back::places();  SNK_CHECK(170);
+    aug_stores_back::places();  SNK_CHECK(170);
 }
 
 // The module's initialisation (aug_stores_back.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -462,36 +403,36 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::aug_stores_back::snk_h_init();  SNK_CHECK(74);
+    aug_stores_back::snk_h_init();  SNK_CHECK(74);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void C::trace_fields(snakehead::Tracer& t) const
+void C::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
 SNK_CLASS_TABLES(C, "C", "__main__");
 
-void Key::trace_fields(snakehead::Tracer& t) const
+void Key::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
 SNK_CLASS_TABLES(Key, "Key", "__main__");
 
-void D::trace_fields(snakehead::Tracer& t) const
+void D::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
-    snakehead::trace(t, this->d);
+    py::trace(t, this->b);
+    py::trace(t, this->d);
 }
 
 SNK_CLASS_TABLES(D, "D", "__main__");
 
-void f_closure_0::trace_fields(snakehead::Tracer& t) const
+void f_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->w);
+    py::trace(t, this->w);
 }
 
 }  // namespace snk::aug_stores_back

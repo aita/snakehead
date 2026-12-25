@@ -20,60 +20,65 @@ import snakehead;
 import io;
 import threading;
 
-export namespace snk::threads_files {
+namespace snk::threads_files {
 
-inline constexpr const char* snk_file_ = "threads_files.py";
+namespace py = snakehead;
+using py::Int, py::bytes, py::list, py::str;
+
+}  // namespace snk::threads_files
+
+export namespace snk::threads_files {
 
 // L21: class Reader(threading.Thread):
 struct Reader : ::snk::threading::Thread {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int fd{};
-    snakehead::list<snakehead::str> lines{};
-    snakehead::bytes whole{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int fd{};
+    list<str> lines{};
+    bytes whole{};
 
     // L22: def __init__(self, fd: int) -> None:
-    SNK_SMALL void init_(snakehead::Int fd);
+    SNK_SMALL void init_(Int fd);
 
     // L28: def run(self) -> None:
     void run() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L36: class Own(threading.Thread):
 struct Own : ::snk::threading::Thread {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int who{};
-    snakehead::Int total{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int who{};
+    Int total{};
 
-    SNK_SMALL void init_(snakehead::Int who);
+    SNK_SMALL void init_(Int who);
 
     void run() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::str ROOT{};
+inline str ROOT{};
 inline ::snk::io::TextIOWrapper* SHARED{};
 inline ::snk::io::BufferedWriter* RAW{};
 
 // L13: def writes(who: int) -> None:
-void writes(snakehead::Int who);
+void writes(Int who);
 
 // L54: def garbage(turns: int) -> int:
-snakehead::Int garbage(snakehead::Int turns);
+Int garbage(Int turns);
 
 // L65: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ROOT);
-    snakehead::trace(snk_h_tracer, SHARED);
-    snakehead::trace(snk_h_tracer, RAW);
+    py::trace(tracer, ROOT);
+    py::trace(tracer, SHARED);
+    py::trace(tracer, RAW);
 }
 
 // threads_files.py's top, which the initialisation runs.

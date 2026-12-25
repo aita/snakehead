@@ -15,41 +15,46 @@ export module replace_rebinding;
 
 import snakehead;
 
-export namespace snk::replace_rebinding {
+namespace snk::replace_rebinding {
 
-inline constexpr const char* snk_file_ = "replace_rebinding.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::replace_rebinding
+
+export namespace snk::replace_rebinding {
 
 // L7: @dataclass
 // L8: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::Int y{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    Int y{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Int y);
+    void init_(Int x, Int y);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline P* origin{};
 
 // L16: def move() -> int:
-SNK_SMALL snakehead::Int move();
+SNK_SMALL Int move();
 
 // L25: def change() -> int:
 struct change_closure_0 {
-    snakehead::Cell<P*>* p;
-    snakehead::Int operator()();
+    py::Cell<P*>* p;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: def local() -> P:
@@ -59,9 +64,9 @@ P* local();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, origin);
+    py::trace(tracer, origin);
 }
 
 // replace_rebinding.py's top, which the initialisation runs.

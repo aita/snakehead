@@ -1,70 +1,70 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-93 577 class Thread:
+56 92 class Lock:
+96 577 class Thread:
 197 676 def run() -> None:
 213 677 function(a, b, c, d)
 228 675 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
-232 676 def run() -> None:
-233 678 return run
-g 266
-267 678 return run
-g 269
-270 678 return run
+231 676 def run() -> None:
+232 678 return run
+g 260
+261 678 return run
+g 263
+264 678 return run
+g 270
+271 678 return run
+g 273
+274 678 return run
 g 276
 277 678 return run
 g 279
 280 678 return run
-g 282
-283 678 return run
-g 285
-286 678 return run
-g 339
-340 678 return run
-g 342
-343 678 return run
-g 345
-346 678 return run
-g 353
-354 678 return run
+g 315
+316 678 return run
+g 318
+319 678 return run
+g 321
+322 678 return run
+g 327
+328 678 return run
 file threading.impl.cpp ../../stdlib/threading.py
-43 97 def __init__(self) -> None:
-45 98 self._state: int = 0
-52 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
-56 105 _check_timeout(blocking, timeout)
-58 106 return _lock_acquire(self, blocking, timeout)
-66 108 def release(self) -> None:
-70 113 _lock_release(self)
-75 115 def locked(self) -> bool:
-77 117 return _lock_locked(self)
-81 119 def __enter__(self) -> bool:
-86 120 return _lock_acquire(self, True, -1.0)
-92 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-96 123 _lock_release(self)
-107 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-112 593 self._target = target
-114 595 self.name = _newname(_target_name) if name is None or name == "" else name
-122 596 self._ident: int = 0  # set before the thread runs
-123 597 self._started: int = 0
-124 598 self._done: int = 0
-132 600 def start(self) -> None:
-136 606 _thread_start(self, self.name, self.run)
-146 608 def run(self) -> None:
-150 615 target = self._target
-151 616 if target is not None:
-152 617 target()
-162 619 def join(self, timeout: float | None = None) -> None:
-166 626 if self._started == 0:
-168 627 raise RuntimeError("cannot join thread before it is started")
-171 628 if self._ident == get_ident():
-173 629 raise RuntimeError("cannot join current thread")
-176 630 if timeout is None:
-177 631 _thread_join(self, -1.0)
-179 633 _check_range(timeout)
-180 634 _thread_join(self, max(timeout, 0.0))
-187 637 def ident(self) -> int | None:
-189 639 ident = self._ident
-190 640 return ident if ident != 0 else None
+46 97 def __init__(self) -> None:
+48 98 self._state: int = 0
+55 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+59 105 _check_timeout(blocking, timeout)
+61 106 return _lock_acquire(self, blocking, timeout)
+69 108 def release(self) -> None:
+73 113 _lock_release(self)
+78 115 def locked(self) -> bool:
+80 117 return _lock_locked(self)
+84 119 def __enter__(self) -> bool:
+89 120 return _lock_acquire(self, True, -1.0)
+95 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+99 123 _lock_release(self)
+110 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+114 593 self._target = target
+116 595 self.name = _newname(_target_name) if name is None or name == "" else name
+124 596 self._ident: int = 0  # set before the thread runs
+125 597 self._started: int = 0
+126 598 self._done: int = 0
+134 600 def start(self) -> None:
+138 606 _thread_start(self, self.name, self.run)
+148 608 def run(self) -> None:
+152 615 target = self._target
+153 616 if target is not None:
+154 617 target()
+164 619 def join(self, timeout: float | None = None) -> None:
+168 626 if self._started == 0:
+170 627 raise RuntimeError("cannot join thread before it is started")
+173 628 if self._ident == get_ident():
+175 629 raise RuntimeError("cannot join current thread")
+178 630 if timeout is None:
+179 631 _thread_join(self, -1.0)
+181 633 _check_range(timeout)
+182 634 _thread_join(self, max(timeout, 0.0))
+188 637 def ident(self) -> int | None:
+190 639 ident = self._ident
+191 640 return ident if ident != 0 else None
 196 642 def is_alive(self) -> bool:
 198 644 return self._started != 0 and not _thread_done(self)
 204 34 def get_ident() -> int:
@@ -84,70 +84,70 @@ file threading.impl.cpp ../../stdlib/threading.py
 290 85 _check_range(timeout)
 291 86 if not blocking and timeout != -1.0:
 293 87 raise ValueError("can't specify a timeout for a non-blocking call")
-297 88 if timeout < 0 and timeout != -1.0:
-299 89 raise ValueError("timeout value must be a non-negative number")
-305 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-315 570 _counter += 1
-318 571 n = _counter
-l 314 319
-321 569 with _counter_lock:
-322 572 if target != "":
-324 573 return f"Thread-{n} ({target})"
-330 574 return f"Thread-{n}"
-339 30 TIMEOUT_MAX: float = 9223372036.0
-343 400 _counter_lock = Lock()
-345 401 _counter: int = 0
-350 30 TIMEOUT_MAX: float = 9223372036.0
+296 88 if timeout < 0 and timeout != -1.0:
+298 89 raise ValueError("timeout value must be a non-negative number")
+304 567 def _newname(target: str) -> str:
+309 569 with _counter_lock:
+312 570 _counter += 1
+314 571 n = _counter
+l 311 315
+317 569 with _counter_lock:
+318 572 if target != "":
+320 573 return f"Thread-{n} ({target})"
+326 574 return f"Thread-{n}"
+335 30 TIMEOUT_MAX: float = 9223372036.0
+339 400 _counter_lock = Lock()
+341 401 _counter: int = 0
+346 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_setattr_names.cppm threads_setattr_names.py
-23 8 class Cell:
-g 65
-66 8 class Cell:
+28 8 class Cell:
+g 68
+69 8 class Cell:
 file threads_setattr_names.impl.cpp threads_setattr_names.py
-23 9 def __init__(self):
-27 10 self.a = 0
-29 11 self.b = "s"
-f 24 31 9 __init__
-34 14 def write(c, names, values, n):
-38 15 for i in range(n):
-70 16 setattr(c, names[i % len(names)], values[i % len(values)])
-90 15 for i in range(n):
-92 16 setattr(c, names[i % len(names)], values[i % len(values)])
-f 35 108 14 write
-111 19 def read(c, names, n, out):
-116 20 seen = 0
-133 21 for i in range(n):
-154 22 v = getattr(c, names[i % len(names)])
-161 23 if isinstance(v, list):
-163 24 seen += len(v)
-168 25 elif isinstance(v, str):
-170 26 seen += len(v)
-182 27 out.append(seen >= 0)
-f 112 186 19 read
-189 30 def main():
-195 31 c = Cell()
-214 32 names = ["".join(["", "a"]), "".join(["", "b"])]
-219 33 out = []
-226 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
-237 34 ts = [
-238 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
-239 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
-255 34 ts = [
-256 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
-257 37 Thread(target=read, args=(c, names, 20000, out)),
-265 34 ts = [
-266 37 Thread(target=read, args=(c, names, 20000, out)),
-267 38 Thread(target=read, args=(c, names, 20000, out)),
-275 34 ts = [
-276 38 Thread(target=read, args=(c, names, 20000, out)),
-277 34 ts = [
-282 40 for t in ts:
-288 41 t.start()
-294 42 for t in ts:
-304 43 t.join()
-307 44 print(out)
-f 190 308 30 main
-311 3 """Fields of an object set and read by names computed when they run, from several threads."""
-317 47 main()
-f 312 318 1 <module>
-322 3 """Fields of an object set and read by names computed when they run, from several threads."""
+27 9 def __init__(self):
+31 10 self.a = 0
+32 11 self.b = "s"
+f 28 33 9 __init__
+36 14 def write(c, names, values, n):
+40 15 for i in range(n):
+67 16 setattr(c, names[i % len(names)], values[i % len(values)])
+83 15 for i in range(n):
+85 16 setattr(c, names[i % len(names)], values[i % len(values)])
+f 37 98 14 write
+101 19 def read(c, names, n, out):
+106 20 seen = 0
+120 21 for i in range(n):
+139 22 v = getattr(c, names[i % len(names)])
+144 23 if isinstance(v, list):
+146 24 seen += len(v)
+150 25 elif isinstance(v, str):
+152 26 seen += len(v)
+163 27 out.append(seen >= 0)
+f 102 165 19 read
+168 30 def main():
+174 31 c = Cell()
+189 32 names = ["".join(["", "a"]), "".join(["", "b"])]
+192 33 out = []
+199 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
+206 34 ts = [
+207 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
+208 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
+219 34 ts = [
+220 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
+221 37 Thread(target=read, args=(c, names, 20000, out)),
+226 34 ts = [
+227 37 Thread(target=read, args=(c, names, 20000, out)),
+228 38 Thread(target=read, args=(c, names, 20000, out)),
+233 34 ts = [
+234 38 Thread(target=read, args=(c, names, 20000, out)),
+235 34 ts = [
+239 40 for t in ts:
+244 41 t.start()
+250 42 for t in ts:
+258 43 t.join()
+261 44 print(out)
+f 169 262 30 main
+265 3 """Fields of an object set and read by names computed when they run, from several threads."""
+271 47 main()
+f 266 272 1 <module>
+276 3 """Fields of an object set and read by names computed when they run, from several threads."""

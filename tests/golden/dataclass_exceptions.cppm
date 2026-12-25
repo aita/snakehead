@@ -15,51 +15,56 @@ export module dataclass_exceptions;
 
 import snakehead;
 
-export namespace snk::dataclass_exceptions {
+namespace snk::dataclass_exceptions {
 
-inline constexpr const char* snk_file_ = "dataclass_exceptions.py";
+namespace py = snakehead;
+using py::Exception, py::Int, py::str;
+
+}  // namespace snk::dataclass_exceptions
+
+export namespace snk::dataclass_exceptions {
 
 // L6: @dataclass
 // L7: class Ex(Exception):
-struct Ex : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int code{};
+struct Ex : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int code{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int code);
+    void init_(Int code);
 
     // (the __eq__ @dataclass generates)
     virtual bool eq_(const Ex* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: class Below(Ex):
 struct Below : Ex {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L15: @dataclass
 // L16: class More(Ex):
 struct More : Ex {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str text{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str text{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int code, snakehead::str text = "m");
+    void init_(Int code, str text = "m");
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Ex* snk_h_other_) const override;
 
     // L19: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // dataclass_exceptions.py's top, which the initialisation runs.

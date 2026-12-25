@@ -17,57 +17,62 @@ export module future_annotations;
 
 import snakehead;
 
-export namespace snk::future_annotations {
+namespace snk::future_annotations {
 
-inline constexpr const char* snk_file_ = "future_annotations.py";
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Object, py::list;
+
+}  // namespace snk::future_annotations
+
+export namespace snk::future_annotations {
 
 struct Node;
 struct Tree;
 
 // L12: @dataclass
 // L13: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int value{};
-    snakehead::member<Tree> tree{};
-    snakehead::list<Node*> children{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int value{};
+    py::member<Tree> tree{};
+    list<Node*> children{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int value, Tree* tree, snakehead::list<Node*> children);
+    void init_(Int value, Tree* tree, list<Node*> children);
 
-    SNK_SMALL Node* add(snakehead::Int value);
+    SNK_SMALL Node* add(Int value);
 
-    SNK_SMALL snakehead::Iterator<Node*>* walk();
+    SNK_SMALL Iterator<Node*>* walk();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: class Tree:
-struct Tree : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int count{};
-    snakehead::member<Node> root{};
+struct Tree : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int count{};
+    py::member<Node> root{};
 
-    SNK_SMALL void init_(snakehead::Int root_value);
+    SNK_SMALL void init_(Int root_value);
 
     SNK_SMALL void grew();
 
     Node* deepest();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L25: def walk(self) -> Iterator[Node]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Node_walk final : snakehead::Generator<Node*, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Node_walk final : Generator<Node*, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Node* self = nullptr;
-    snakehead::list<Node*> todo;
+    list<Node*> todo;
     Node* n = nullptr;
     Node* tmp_1 = nullptr;
 
@@ -83,17 +88,17 @@ struct Node_walk final : snakehead::Generator<Node*, snakehead::NoneType, snakeh
     // The next value into `out`, or false when the generator is finished.
     bool next(Node*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L50: def build(values: list[int]) -> Tree:
-Tree* build(snakehead::list<snakehead::Int> values);
+Tree* build(list<Int> values);
 
 // L58: def total(tree: Tree) -> int:
-snakehead::Int total(Tree* tree);
+Int total(Tree* tree);
 
 // L62: def depth(node: "Node") -> int:
-snakehead::Int depth(Node* node);
+Int depth(Node* node);
 
 // L69: def main() -> None:
 void main();

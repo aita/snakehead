@@ -14,66 +14,63 @@ import snakehead;
 
 namespace snk::reflect_method_values {
 
+using py::AttributeError, py::TypeError, py::dict, py::fn;
+
+constexpr const char* snk_file_ = "reflect_method_values.py";
+
 // L5: def __init__(self) -> None:
 SNK_SMALL void Counter::init_()
 {
-    n = 0;
+    this->n = 0;
 }
 
 // L8: def bump(self, k: int) -> int:
-SNK_SMALL snakehead::Int Counter::bump(snakehead::Int k)
+SNK_SMALL Int Counter::bump(Int k)
 {
-    n += k;
-    return n;
+    this->n += k;
+    return this->n;
 }
 
 // L12: def name(self) -> str:
-SNK_SMALL snakehead::str Counter::name()
+SNK_SMALL str Counter::name()
 {
     return "counter";
 }
 
 // L16: def run(c: Counter, ops: list[str]) -> None:
-void run(Counter* c, snakehead::list<snakehead::str> ops)
+void run(Counter* c, list<str> ops)
 {
     SNK_DEF("run", 16, void);
-    SNK_ROOTS(c, ops, (snakehead::str) op,
-            (snakehead::fn<snakehead::Int(snakehead::Int)>) snk_h_rmeth_value_18_12,
-            (Counter*) snk_h_rmeth_obj_18_12, (snakehead::str) snk_h_rmeth_name_18_12,
-            (snakehead::fn<snakehead::Int(snakehead::Int)>) f);
+    SNK_ROOTS(c, ops, (str) op, (fn<Int(Int)>) rmeth_value, (Counter*) rmeth_obj, (str) rmeth_name,
+            (fn<Int(Int)>) f);
 
-    for (snakehead::str op : ops) {  SNK_KEEP(op); SNK_GC_POLL(17);
-        snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_rmeth_value_18_12;
-                SNK_KEEP(snk_h_rmeth_value_18_12);
+    for (str op : ops) {  SNK_KEEP(op); SNK_GC_POLL(17);
+        fn<Int(Int)> rmeth_value;  SNK_KEEP(rmeth_value);
         // L18: f = reflect.method(c, op, int, int)
-        Counter* snk_h_rmeth_obj_18_12 = c;  SNK_KEEP(snk_h_rmeth_obj_18_12);
-        snakehead::str snk_h_rmeth_name_18_12 = op;  SNK_KEEP(snk_h_rmeth_name_18_12);
-        if (snk_h_rmeth_name_18_12 == "bump") {
-            snk_h_rmeth_value_18_12 = snakehead::bind_method(snk_h_rmeth_obj_18_12, &Counter::bump);
-                    SNK_KEEP(snk_h_rmeth_value_18_12, snk_h_rmeth_obj_18_12);
-        } else if (snk_h_rmeth_name_18_12 == "n") {
+        Counter* rmeth_obj = c;  SNK_KEEP(rmeth_obj);
+        str rmeth_name = op;  SNK_KEEP(rmeth_name);
+        if (rmeth_name == "bump") {
+            rmeth_value = py::bind_method(rmeth_obj, &Counter::bump);
+                    SNK_KEEP(rmeth_value, rmeth_obj);
+        } else if (rmeth_name == "n") {
             // L18: reflect.method(c, op, int, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("'n' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_18_12)),
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("'n' of '", py::type_attr_name(py::type_of(rmeth_obj)),
                     "' is not a method"))), 18);
-        } else if (snk_h_rmeth_name_18_12 == "name") {
+        } else if (rmeth_name == "name") {
             // L18: reflect.method(c, op, int, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::format("method 'name' of '",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_18_12)),
-                    "' is not a (int) -> int"))), 18);
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("method 'name' of '",
+                    py::type_attr_name(py::type_of(rmeth_obj)), "' is not a (int) -> int"))), 18);
         } else {
             // L18: reflect.method(c, op, int, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                    snakehead::box(snakehead::format("'",
-                    snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_18_12)),
-                    "' object has no attribute '", snk_h_rmeth_name_18_12, "'"))), 18);
+            SNK_RAISE(py::exception_with<AttributeError>(
+                    py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj)),
+                    "' object has no attribute '", rmeth_name, "'"))), 18);
         }
-                SNK_DROP(snk_h_rmeth_name_18_12, snk_h_rmeth_obj_18_12);
-        snakehead::fn<snakehead::Int(snakehead::Int)> f = snk_h_rmeth_value_18_12;
-                SNK_KEEP(f); SNK_DROP(snk_h_rmeth_value_18_12);
-        snakehead::print(op, f(snakehead::Int(2)));  SNK_KEEP(op); SNK_DROP(f); SNK_CHECK(19);
+                SNK_DROP(rmeth_name, rmeth_obj);
+        fn<Int(Int)> f = rmeth_value;  SNK_KEEP(f); SNK_DROP(rmeth_value);
+        py::print(op, f(Int(2)));  SNK_KEEP(op); SNK_DROP(f); SNK_CHECK(19);
     }
 }
 
@@ -82,62 +79,54 @@ void main()
 {
     SNK_DEF("main", 22, void);
 
-    Counter* c = snakehead::init(snakehead::make<Counter>());
-            SNK_ROOTS(c, (snakehead::str) tmp_1,
-                    (snakehead::fn<snakehead::str()>) snk_h_rmeth_value_29_54,
-                    (Counter*) snk_h_rmeth_obj_29_54, (snakehead::str) snk_h_rmeth_name_29_54,
-                    (snakehead::fn<snakehead::str()>) item_1);
-    ::snk::reflect_method_values::run(c, snakehead::list<snakehead::str>{"bump", "bump"});
-            SNK_CHECK_GC(24);
+    Counter* c = py::init(py::make<Counter>());
+            SNK_ROOTS(c, (str) tmp_1, (fn<str()>) rmeth_value, (Counter*) rmeth_obj,
+                    (str) rmeth_name, (fn<str()>) item_1);
+    reflect_method_values::run(c, list<str>{"bump", "bump"});  SNK_CHECK_GC(24);
     SNK_TRY {
-        ::snk::reflect_method_values::run(c, snakehead::list<snakehead::str>{"name"});
-                SNK_CHECK(26);
-    } SNK_EXCEPT(snakehead::TypeError, e) {
+        reflect_method_values::run(c, list<str>{"name"});  SNK_CHECK(26);
+    } SNK_EXCEPT(TypeError, e) {
         // L28: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(28);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(28);
     } SNK_END_TRY
-    snakehead::fn<snakehead::str()> snk_h_rmeth_value_29_54;  SNK_KEEP(snk_h_rmeth_value_29_54);
+    fn<str()> rmeth_value;  SNK_KEEP(rmeth_value);
     // L29: handlers: dict[str, reflect.Method0[str]] = {"n": reflect.method(c, "name", str)}
-    Counter* snk_h_rmeth_obj_29_54 = c;  SNK_KEEP(snk_h_rmeth_obj_29_54);
-    snakehead::str snk_h_rmeth_name_29_54 = "name";  SNK_KEEP(snk_h_rmeth_name_29_54);
-    if (snk_h_rmeth_name_29_54 == "bump") {
+    Counter* rmeth_obj = c;  SNK_KEEP(rmeth_obj);
+    str rmeth_name = "name";  SNK_KEEP(rmeth_name);
+    if (rmeth_name == "bump") {
         // L29: reflect.method(c, "name", str)}
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("method 'bump' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_29_54)),
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("method 'bump' of '", py::type_attr_name(py::type_of(rmeth_obj)),
                 "' is not a () -> str"))), 29);
-    } else if (snk_h_rmeth_name_29_54 == "n") {
+    } else if (rmeth_name == "n") {
         // L29: reflect.method(c, "name", str)}
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::format("'n' of '",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_29_54)),
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("'n' of '", py::type_attr_name(py::type_of(rmeth_obj)),
                 "' is not a method"))), 29);
-    } else if (snk_h_rmeth_name_29_54 == "name") {
-        snk_h_rmeth_value_29_54 = snakehead::bind_method(snk_h_rmeth_obj_29_54, &Counter::name);
-                SNK_KEEP(snk_h_rmeth_value_29_54, snk_h_rmeth_obj_29_54); SNK_GC();
+    } else if (rmeth_name == "name") {
+        rmeth_value = py::bind_method(rmeth_obj, &Counter::name);
+                SNK_KEEP(rmeth_value, rmeth_obj); SNK_GC();
     } else {
         // L29: reflect.method(c, "name", str)}
-        SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(
-                snakehead::box(snakehead::format("'",
-                snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_29_54)),
-                "' object has no attribute '", snk_h_rmeth_name_29_54, "'"))), 29);
+        SNK_RAISE(py::exception_with<AttributeError>(
+                py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj)),
+                "' object has no attribute '", rmeth_name, "'"))), 29);
     }
-            SNK_DROP(c, snk_h_rmeth_name_29_54, snk_h_rmeth_obj_29_54);
-    snakehead::dict<snakehead::str, snakehead::fn<snakehead::str()>> handlers =
-            snakehead::dict<snakehead::str, snakehead::fn<snakehead::str()>>{
-            {"n", snk_h_rmeth_value_29_54}};  SNK_DROP(snk_h_rmeth_value_29_54);
+            SNK_DROP(c, rmeth_name, rmeth_obj);
+    dict<str, fn<str()>> handlers = dict<str, fn<str()>>{{"n", rmeth_value}};
+            SNK_DROP(rmeth_value);
     // L30: print(handlers["n"]())
-    snakehead::fn<snakehead::str()> item_1{};
+    fn<str()> item_1{};
     SNK_REQUIRE(handlers.item("n", item_1), 30);  SNK_KEEP(item_1);
-    snakehead::print(item_1());  SNK_DROP(item_1); SNK_CHECK_GC(30);
+    py::print(item_1());  SNK_DROP(item_1); SNK_CHECK_GC(30);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Counter::trace_fields(snakehead::Tracer& t) const
+void Counter::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Counter, "Counter", "__main__");

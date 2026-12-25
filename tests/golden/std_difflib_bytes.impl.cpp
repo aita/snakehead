@@ -16,139 +16,122 @@ import difflib;
 
 namespace snk::std_difflib_bytes {
 
+using py::Int, py::Iterator, py::fn, py::list, py::str;
+
+constexpr const char* snk_file_ = "std_difflib_bytes.py";
+
 // std_difflib_bytes.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::Any) tmp_1, (::snk::difflib::diff_bytes*) diff_bytes_1,
-            (snakehead::Any) tmp_2, (::snk::difflib::diff_bytes*) diff_bytes_2);
+    SNK_ROOTS((Any) tmp_1, (::snk::difflib::diff_bytes*) diff_bytes_1, (Any) tmp_2,
+            (::snk::difflib::diff_bytes*) diff_bytes_2);
 
     ::snk::difflib::snk_h_init();  SNK_GC();
-    ::snk::std_difflib_bytes::A = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-            SNK_GC();
-    ::snk::std_difflib_bytes::B = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-            SNK_GC();
+    std_difflib_bytes::A = py::stored_global<Any>(Any());  SNK_GC();
+    std_difflib_bytes::B = py::stored_global<Any>(Any());  SNK_GC();
 
-    ::snk::std_difflib_bytes::A = snakehead::stored_global<snakehead::Any>(
-            snakehead::box(snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::bytes_literal<"one\012">()),
-            snakehead::box(snakehead::bytes_literal<"two\012">()),
-            snakehead::box(snakehead::bytes_literal<"caf\303\251\012">()),
-            snakehead::box(snakehead::bytes_literal<"\377\000\012">()),
-            snakehead::box(snakehead::bytes_literal<"same\012">())}));  SNK_GC();
-    ::snk::std_difflib_bytes::B = snakehead::stored_global<snakehead::Any>(
-            snakehead::box(snakehead::list<snakehead::Any>{
-            snakehead::box(snakehead::bytes_literal<"one\012">()),
-            snakehead::box(snakehead::bytes_literal<"2\012">()),
-            snakehead::box(snakehead::bytes_literal<"caf\303\251\012">()),
-            snakehead::box(snakehead::bytes_literal<"\376\000\012">()),
-            snakehead::box(snakehead::bytes_literal<"same\012">()),
-            snakehead::box(snakehead::bytes_literal<"new\012">())}));  SNK_GC();
+    std_difflib_bytes::A = py::stored_global<Any>(
+            py::box(list<Any>{py::box(py::bytes_literal<"one\012">()),
+            py::box(py::bytes_literal<"two\012">()),
+            py::box(py::bytes_literal<"caf\303\251\012">()),
+            py::box(py::bytes_literal<"\377\000\012">()),
+            py::box(py::bytes_literal<"same\012">())}));  SNK_GC();
+    std_difflib_bytes::B = py::stored_global<Any>(
+            py::box(list<Any>{py::box(py::bytes_literal<"one\012">()),
+            py::box(py::bytes_literal<"2\012">()), py::box(py::bytes_literal<"caf\303\251\012">()),
+            py::box(py::bytes_literal<"\376\000\012">()), py::box(py::bytes_literal<"same\012">()),
+            py::box(py::bytes_literal<"new\012">())}));  SNK_GC();
     // L7: for line in difflib.diff_bytes(difflib.unified_diff, A, B, b"a.txt", b"b\xff.txt",
     //         b"then", b"now"):
     //         print(line)
-    snakehead::Any tmp_1 =
-            snakehead::dyn::module_function<::snk::difflib::unified_diff,
-            snakehead::fn<snakehead::Iterator<snakehead::str>*(snakehead::Any, snakehead::Any,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::Int,
-            snakehead::str)>>(+[](snakehead::Any a0, snakehead::Any a1, snakehead::str a2,
-            snakehead::str a3, snakehead::str a4, snakehead::str a5, snakehead::Int a6,
-            snakehead::str a7) -> snakehead::Iterator<snakehead::str>* {
-             return snakehead::make<::snk::difflib::unified_diff>(a0, a1, a2, a3, a4, a5, a6, a7);
-            },
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::Param ps[] =
+    Any tmp_1 =
+            py::dyn::module_function<::snk::difflib::unified_diff,
+            fn<Iterator<str>*(Any, Any, str, str, str, str, Int, str)>>(
+            +[](Any a0, Any a1, str a2, str a3, str a4, str a5, Int a6,
+            str a7) -> Iterator<str>* { return py::make<::snk::difflib::unified_diff>(a0, a1, a2,
+            a3, a4, a5, a6, a7); },
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
             {{"a", 0, false}, {"b", 0, false}, {"fromfile", 0, true}, {"tofile", 0, true},
             {"fromfiledate", 0, true}, {"tofiledate", 0, true}, {"n", 0, true},
-            {"lineterm", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"unified_diff",
-            ps, 8}; return &info; }(),
+            {"lineterm", 0, true}}; static constexpr py::dyn::FuncInfo info{"unified_diff", ps, 8};
+            return &info; }(),
             [](
-            const snakehead::fn<snakehead::Iterator<snakehead::str>*(snakehead::Any, snakehead::Any,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::Int,
-            snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-             const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("")
-            : snakehead::dyn::to_str(a[2]));
-            const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::str>("")
-            : snakehead::dyn::to_str(a[3]));
-            const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::str>("")
-            : snakehead::dyn::to_str(a[4]));
-            const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::str>("")
-            : snakehead::dyn::to_str(a[5]));
-            const auto a6_ = (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Int>(3)
-            : snakehead::dyn::to_int(a[6]));
-            const auto a7_ = (snakehead::dyn::missing(a[7]) ? static_cast<snakehead::str>("\n")
-            : snakehead::dyn::to_str(a[7])); if (snakehead::raised()) return snakehead::Any();
-            return snakehead::dyn::from_iterator(f(a[0], a[1], a2_, a3_, a4_, a5_, a6_, a7_)); });
+            const fn<Iterator<str>*(Any, Any, str, str, str, str, Int,
+            str)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("")
+            : py::dyn::to_str(a[2])); const auto a3_ =
+            (py::dyn::missing(a[3]) ? static_cast<str>("") : py::dyn::to_str(a[3]));
+            const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<str>("")
+            : py::dyn::to_str(a[4])); const auto a5_ =
+            (py::dyn::missing(a[5]) ? static_cast<str>("") : py::dyn::to_str(a[5]));
+            const auto a6_ = (py::dyn::missing(a[6]) ? static_cast<Int>(3) : py::dyn::to_int(a[6]));
+            const auto a7_ = (py::dyn::missing(a[7]) ? static_cast<str>("\n")
+            : py::dyn::to_str(a[7])); if (py::raised()) return Any();
+            return py::dyn::from_iterator(f(a[0], a[1], a2_, a3_, a4_, a5_, a6_, a7_)); });
             SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
     ::snk::difflib::diff_bytes* diff_bytes_1 =
-            snakehead::make<::snk::difflib::diff_bytes>(tmp_1, ::snk::std_difflib_bytes::A,
-            ::snk::std_difflib_bytes::B, snakehead::bytes_literal<"a.txt">(),
-            snakehead::bytes_literal<"b\377.txt">(), snakehead::bytes_literal<"then">(),
-            snakehead::bytes_literal<"now">(), 3,
+            py::make<::snk::difflib::diff_bytes>(tmp_1, std_difflib_bytes::A, std_difflib_bytes::B,
+            py::bytes_literal<"a.txt">(), py::bytes_literal<"b\377.txt">(),
+            py::bytes_literal<"then">(), py::bytes_literal<"now">(), 3,
             ::snk::difflib::snk_h_default_diff_bytesZd_lineterm);  SNK_KEEP(diff_bytes_1); SNK_GC();
     SNK_TRY {
-        while (diff_bytes_1->snk_h_next(::snk::std_difflib_bytes::line)) {  SNK_GC_POLL(7);
-            ::snk::std_difflib_bytes::snk_h_set_line = true;
+        while (diff_bytes_1->snk_h_next(std_difflib_bytes::line)) {  SNK_GC_POLL(7);
+            std_difflib_bytes::snk_h_set_line = true;
             // L8: print(line)
-            snakehead::bytes line_1 = ::snk::std_difflib_bytes::line;
-            snakehead::print(line_1);
+            bytes line_1 = std_difflib_bytes::line;
+            py::print(line_1);
         }
                 SNK_CHECK(7);
     } SNK_FINALLY {
-        snakehead::close_generator(diff_bytes_1);  SNK_KEEP(diff_bytes_1); SNK_GC();
+        py::close_generator(diff_bytes_1);  SNK_KEEP(diff_bytes_1); SNK_GC();
     } SNK_END_TRY
     // L9: for line in difflib.diff_bytes(difflib.context_diff, A, B, lineterm=b""):
     //         print(line)
-    snakehead::Any tmp_2 =
-            snakehead::dyn::module_function<::snk::difflib::context_diff,
-            snakehead::fn<snakehead::Iterator<snakehead::str>*(snakehead::Any, snakehead::Any,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::Int,
-            snakehead::str)>>(+[](snakehead::Any a0, snakehead::Any a1, snakehead::str a2,
-            snakehead::str a3, snakehead::str a4, snakehead::str a5, snakehead::Int a6,
-            snakehead::str a7) -> snakehead::Iterator<snakehead::str>* {
-             return snakehead::make<::snk::difflib::context_diff>(a0, a1, a2, a3, a4, a5, a6, a7);
-            },
-            []() -> const snakehead::dyn::FuncInfo* {
-             static constexpr snakehead::dyn::Param ps[] =
+    Any tmp_2 =
+            py::dyn::module_function<::snk::difflib::context_diff,
+            fn<Iterator<str>*(Any, Any, str, str, str, str, Int, str)>>(
+            +[](Any a0, Any a1, str a2, str a3, str a4, str a5, Int a6,
+            str a7) -> Iterator<str>* { return py::make<::snk::difflib::context_diff>(a0, a1, a2,
+            a3, a4, a5, a6, a7); },
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
             {{"a", 0, false}, {"b", 0, false}, {"fromfile", 0, true}, {"tofile", 0, true},
             {"fromfiledate", 0, true}, {"tofiledate", 0, true}, {"n", 0, true},
-            {"lineterm", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"context_diff",
-            ps, 8}; return &info; }(),
+            {"lineterm", 0, true}}; static constexpr py::dyn::FuncInfo info{"context_diff", ps, 8};
+            return &info; }(),
             [](
-            const snakehead::fn<snakehead::Iterator<snakehead::str>*(snakehead::Any, snakehead::Any,
-            snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::Int,
-            snakehead::str)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-             const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("")
-            : snakehead::dyn::to_str(a[2]));
-            const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::str>("")
-            : snakehead::dyn::to_str(a[3]));
-            const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::str>("")
-            : snakehead::dyn::to_str(a[4]));
-            const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::str>("")
-            : snakehead::dyn::to_str(a[5]));
-            const auto a6_ = (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Int>(3)
-            : snakehead::dyn::to_int(a[6]));
-            const auto a7_ = (snakehead::dyn::missing(a[7]) ? static_cast<snakehead::str>("\n")
-            : snakehead::dyn::to_str(a[7])); if (snakehead::raised()) return snakehead::Any();
-            return snakehead::dyn::from_iterator(f(a[0], a[1], a2_, a3_, a4_, a5_, a6_, a7_)); });
+            const fn<Iterator<str>*(Any, Any, str, str, str, str, Int,
+            str)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("")
+            : py::dyn::to_str(a[2])); const auto a3_ =
+            (py::dyn::missing(a[3]) ? static_cast<str>("") : py::dyn::to_str(a[3]));
+            const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<str>("")
+            : py::dyn::to_str(a[4])); const auto a5_ =
+            (py::dyn::missing(a[5]) ? static_cast<str>("") : py::dyn::to_str(a[5]));
+            const auto a6_ = (py::dyn::missing(a[6]) ? static_cast<Int>(3) : py::dyn::to_int(a[6]));
+            const auto a7_ = (py::dyn::missing(a[7]) ? static_cast<str>("\n")
+            : py::dyn::to_str(a[7])); if (py::raised()) return Any();
+            return py::dyn::from_iterator(f(a[0], a[1], a2_, a3_, a4_, a5_, a6_, a7_)); });
             SNK_KEEP(tmp_2); SNK_DROP(diff_bytes_1, tmp_1); SNK_CHECK_GC(9);
     ::snk::difflib::diff_bytes* diff_bytes_2 =
-            snakehead::make<::snk::difflib::diff_bytes>(tmp_2, ::snk::std_difflib_bytes::A,
-            ::snk::std_difflib_bytes::B, ::snk::difflib::snk_h_default_diff_bytesZd_fromfile,
+            py::make<::snk::difflib::diff_bytes>(tmp_2, std_difflib_bytes::A, std_difflib_bytes::B,
+            ::snk::difflib::snk_h_default_diff_bytesZd_fromfile,
             ::snk::difflib::snk_h_default_diff_bytesZd_tofile,
             ::snk::difflib::snk_h_default_diff_bytesZd_fromfiledate,
-            ::snk::difflib::snk_h_default_diff_bytesZd_tofiledate, 3,
-            snakehead::bytes_literal<"">());  SNK_KEEP(diff_bytes_2); SNK_DROP(tmp_2); SNK_GC();
+            ::snk::difflib::snk_h_default_diff_bytesZd_tofiledate, 3, py::bytes_literal<"">());
+            SNK_KEEP(diff_bytes_2); SNK_DROP(tmp_2); SNK_GC();
     SNK_TRY {
-        while (diff_bytes_2->snk_h_next(::snk::std_difflib_bytes::line)) {  SNK_GC_POLL(9);
-            ::snk::std_difflib_bytes::snk_h_set_line = true;
+        while (diff_bytes_2->snk_h_next(std_difflib_bytes::line)) {  SNK_GC_POLL(9);
+            std_difflib_bytes::snk_h_set_line = true;
             // L10: print(line)
-            snakehead::bytes line_2 = ::snk::std_difflib_bytes::line;
-            snakehead::print(line_2);
+            bytes line_2 = std_difflib_bytes::line;
+            py::print(line_2);
         }
                 SNK_CHECK(9);
     } SNK_FINALLY {
-        snakehead::close_generator(diff_bytes_2);  SNK_KEEP(diff_bytes_2); SNK_GC();
+        py::close_generator(diff_bytes_2);  SNK_KEEP(diff_bytes_2); SNK_GC();
     } SNK_END_TRY
 }
 
@@ -156,19 +139,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -179,7 +162,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_difflib_bytes::snk_h_init();  SNK_CHECK(3);
+    std_difflib_bytes::snk_h_init();  SNK_CHECK(3);
 }
 
 }  // namespace snk::std_difflib_bytes

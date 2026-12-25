@@ -15,32 +15,37 @@ export module abstract_class_methods;
 import snakehead;
 import abc;
 
-export namespace snk::abstract_class_methods {
+namespace snk::abstract_class_methods {
 
-inline constexpr const char* snk_file_ = "abstract_class_methods.py";
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::abstract_class_methods
+
+export namespace snk::abstract_class_methods {
 
 // L6: class A(ABC):
 struct A : ::snk::abc::ABC {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L9: def make(cls) -> "A":
     virtual A* make();
 
     // L13: def p(self) -> int:
-    virtual snakehead::Int p();
+    virtual Int p();
 
     // L17: def s(x: int) -> int:
-    virtual snakehead::Int s(snakehead::Int x);
+    virtual Int s(Int x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: class B(A):
 struct B : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
 
     // L21: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -49,15 +54,15 @@ struct B : A {
     SNK_SMALL A* make() override;
 
     // L29: def p(self) -> int:
-    SNK_SMALL snakehead::Int p() override;
+    SNK_SMALL Int p() override;
 
     // L33: def s(x: int) -> int:
-    SNK_SMALL snakehead::Int s(snakehead::Int x) override;
+    SNK_SMALL Int s(Int x) override;
 
     // L25: def make(cls) -> "A":
     SNK_SMALL B* snk_h_new_2_B_0();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L37: def use(a: A) -> None:

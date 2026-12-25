@@ -34,7 +34,7 @@ namespace snk::time {
 // Fractions of a second may be present if the system clock provides them.
 SNK_SMALL double time()
 {
-    return snakehead::time::time();
+    return py::time::time();
 }
 
 }  // namespace snk::time

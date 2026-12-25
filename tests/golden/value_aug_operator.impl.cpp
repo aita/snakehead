@@ -19,35 +19,39 @@ import snakehead;
 
 namespace snk::value_aug_operator {
 
+using py::list;
+
+constexpr const char* snk_file_ = "value_aug_operator.py";
+
 // (the __repr__ @dataclass generates)
-snakehead::str Vec::repr_() const
+str Vec::repr_() const
 {
-    return snakehead::format("Vec(x=", x, ", y=", y, ")");
+    return py::format("Vec(x=", x, ", y=", y, ")");
 }
 
 // L13: def __add__(self, o: "Vec") -> "Vec":
 SNK_SMALL Vec Vec::operator+(const Vec& o) const
 {
-    return {x + o.x, y + o.y};
+    return {this->x + o.x, this->y + o.y};
 }
 
 // L16: def __sub__(self, o: "Vec") -> "Vec":
 SNK_SMALL Vec Vec::operator-(const Vec& o) const
 {
-    return {x - o.x, y - o.y};
+    return {this->x - o.x, this->y - o.y};
 }
 
 // L19: def __mul__(self, k: float) -> "Vec":
 SNK_SMALL Vec Vec::operator*(double k) const
 {
-    return {x * k, y * k};
+    return {this->x * k, this->y * k};
 }
 
 // L24: def __init__(self) -> None:
 SNK_SMALL void Body::init_()
 {
-    pos = Vec{0.0, 1.0};
-    vel = Vec{0.5, -0.25};
+    this->pos = Vec{0.0, 1.0};
+    this->vel = Vec{0.5, -0.25};
 }
 
 // L28: def step(self) -> None:
@@ -55,43 +59,42 @@ void Body::step()
 {
     SNK_DEF("step", 28, void);
 
-    Vec snk_h_aug_item29_8 = pos;
-    snk_h_aug_item29_8 = snk_h_aug_item29_8 + vel * 2.0;
-    pos = snk_h_aug_item29_8;
-    Vec snk_h_aug_item30_8 = vel;
-    snk_h_aug_item30_8 = snk_h_aug_item30_8 * 0.5;
-    vel = snk_h_aug_item30_8;
+    Vec aug_item29_8 = this->pos;
+    aug_item29_8 = aug_item29_8 + this->vel * 2.0;
+    this->pos = aug_item29_8;
+    Vec aug_item30_8 = this->vel;
+    aug_item30_8 = aug_item30_8 * 0.5;
+    this->vel = aug_item30_8;
 }
 
 // L33: def main() -> None:
 void main()
 {
     SNK_DEF("main", 33, void);
-    SNK_ROOTS((snakehead::stack<Body>) body_obj, (Vec) a, (Vec) same, (Body*) b,
-            (snakehead::list<Vec>) vs, (Vec) snk_h_aug_item45_4);
+    SNK_ROOTS((py::stack<Body>) body_obj, (Vec) a, (Vec) same, (Body*) b, (list<Vec>) vs,
+            (Vec) aug_item45_4);
 
-    snakehead::stack<Body> body_obj;  SNK_KEEP(body_obj);
+    py::stack<Body> body_obj;  SNK_KEEP(body_obj);
     Vec a{1.0, 2.0};  SNK_KEEP(a);
     Vec same = a;  SNK_KEEP(same);
     a = a + Vec{3.0, 4.0};  SNK_KEEP(a); SNK_GC();
     a = a - Vec{0.5, 0.5};  SNK_KEEP(a); SNK_GC();
     a = a * 2.0;  SNK_KEEP(a); SNK_GC();
-    snakehead::print(a, same);  SNK_KEEP(a, same); SNK_DROP(a, same); SNK_CHECK_GC(39);
-    Body* b = snakehead::init(body_obj.make());  SNK_KEEP(b); SNK_GC();
+    py::print(a, same);  SNK_KEEP(a, same); SNK_DROP(a, same); SNK_CHECK_GC(39);
+    Body* b = py::init(body_obj.make());  SNK_KEEP(b); SNK_GC();
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_POLL(41);
-        const std::int64_t _end_1 = snakehead::range_block_end(_, 3, 1);
+        const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
         for (; _ < _end_1; _++) {
             b->step();  SNK_CHECK(42);
         }
     }
-    snakehead::print(b->pos, b->vel);  SNK_DROP(b); SNK_CHECK_GC(43);
-    snakehead::list<Vec> vs{Vec{1.0, 1.0}, Vec{2.0, 2.0}};  SNK_KEEP(vs);
-    Vec snk_h_aug_item45_4 = vs.unchecked(1);  SNK_KEEP(snk_h_aug_item45_4);
-    snk_h_aug_item45_4 = snk_h_aug_item45_4 + vs.unchecked(0);
-            SNK_KEEP(snk_h_aug_item45_4); SNK_GC();
-    vs.set_unchecked(1, snk_h_aug_item45_4);  SNK_DROP(snk_h_aug_item45_4);
-    snakehead::print(vs);  SNK_KEEP(vs); SNK_DROP(vs); SNK_CHECK_GC(46);
-    snakehead::print(static_cast<std::uint64_t>(static_cast<std::int64_t>(5ULL)),
+    py::print(b->pos, b->vel);  SNK_DROP(b); SNK_CHECK_GC(43);
+    list<Vec> vs{Vec{1.0, 1.0}, Vec{2.0, 2.0}};  SNK_KEEP(vs);
+    Vec aug_item45_4 = vs.unchecked(1);  SNK_KEEP(aug_item45_4);
+    aug_item45_4 = aug_item45_4 + vs.unchecked(0);  SNK_KEEP(aug_item45_4); SNK_GC();
+    vs.set_unchecked(1, aug_item45_4);  SNK_DROP(aug_item45_4);
+    py::print(vs);  SNK_KEEP(vs); SNK_DROP(vs); SNK_CHECK_GC(46);
+    py::print(static_cast<std::uint64_t>(static_cast<std::int64_t>(5ULL)),
             static_cast<std::uint64_t>(static_cast<std::int64_t>(18446744073709551615ULL)),
             static_cast<std::uint64_t>(static_cast<std::int64_t>(5ULL)),
             static_cast<std::int64_t>(7ULL));  SNK_GC();
@@ -99,24 +102,23 @@ void main()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Vec::trace_fields(snakehead::Tracer& t) const
+void Vec::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
 }
 
-const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Vec"), snakehead::Kind::Value};
+const py::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Vec"), py::Kind::Value};
 
-void Body::trace_fields(snakehead::Tracer& t) const
+void Body::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->pos);
-    snakehead::trace(t, this->vel);
+    py::trace(t, this->pos);
+    py::trace(t, this->vel);
 }
 
-const snakehead::GcType Body::gc_type{sizeof(Body), nullptr, nullptr, false, 0, &Body::descriptor};
-const snakehead::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "__main__",
-        snakehead::type_id("__main__", "Body"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Body>};
+const py::GcType Body::gc_type{sizeof(Body), nullptr, nullptr, false, 0, &Body::descriptor};
+const py::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "__main__",
+        py::type_id("__main__", "Body"), py::Kind::Class, 0, py::object_offset_of<Body>};
 
 }  // namespace snk::value_aug_operator

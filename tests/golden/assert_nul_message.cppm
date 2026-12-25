@@ -15,9 +15,13 @@ export module assert_nul_message;
 
 import snakehead;
 
-export namespace snk::assert_nul_message {
+namespace snk::assert_nul_message {
 
-inline constexpr const char* snk_file_ = "assert_nul_message.py";
+namespace py = snakehead;
+
+}  // namespace snk::assert_nul_message
+
+export namespace snk::assert_nul_message {
 
 // L5: def main() -> None:
 void main();

@@ -3,4 +3,4 @@ module std_quopri (std_quopri.py)
 imports binascii quopri
 def $init() -> None: may raise UnicodeEncodeError, NameError, IndexError, ValueError, KeyboardInterrupt, RecursionError; may allocate
 def $start() -> None: may raise UnicodeEncodeError, NameError, IndexError, ValueError, KeyboardInterrupt, RecursionError; may allocate
-cpp-interface 38333b5611b1b4616f7282f2c75902df
+cpp-interface ea4c3649c10e979e92cdfe6310879b9d

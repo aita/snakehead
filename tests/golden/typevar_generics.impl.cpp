@@ -22,10 +22,12 @@ import snakehead;
 
 namespace snk::typevar_generics {
 
+using py::bytes;
+
 // L12: def __init__(self, name: str) -> None:
-SNK_SMALL void Animal::init_(snakehead::str name)
+SNK_SMALL void Animal::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
 }
 
 }  // namespace snk::typevar_generics
@@ -33,11 +35,11 @@ SNK_SMALL void Animal::init_(snakehead::str name)
 namespace snk::typevar_generics {
 
 // L74: @twice def show(a: int, b: str) -> str:
-SNK_SMALL snakehead::str _decorated_show(snakehead::Int a, snakehead::str b)
+SNK_SMALL str _decorated_show(Int a, str b)
 {
-    SNK_DEF("show", 74, snakehead::str);
+    SNK_DEF("show", 74, str);
 
-    snakehead::print(a, b);  SNK_CHECK(76);
+    py::print(a, b);  SNK_CHECK(76);
     return b;
 }
 
@@ -46,14 +48,13 @@ SNK_SMALL snakehead::str _decorated_show(snakehead::Int a, snakehead::str b)
 namespace snk::typevar_generics {
 
 // L74: twice def show(a: int, b: str) -> str:
-SNK_SMALL snakehead::str show(snakehead::Int a, snakehead::str b)
+SNK_SMALL str show(Int a, str b)
 {
-    SNK_DEF("inner", 74, snakehead::str);
+    SNK_DEF("inner", 74, str);
 
-    ::snk::typevar_generics::_decorated_show(a, b);  SNK_CHECK(68);
+    typevar_generics::_decorated_show(a, b);  SNK_CHECK(68);
     // L69: return f(*args, **kwargs)
-    snakehead::str _decorated_show_1 = ::snk::typevar_generics::_decorated_show(a, b);
-            SNK_CHECK(69);
+    str _decorated_show_1 = typevar_generics::_decorated_show(a, b);  SNK_CHECK(69);
     return _decorated_show_1;
 }
 
@@ -61,50 +62,41 @@ SNK_SMALL snakehead::str show(snakehead::Int a, snakehead::str b)
 void main()
 {
     SNK_DEF("main", 82, void);
-    SNK_ROOTS((snakehead::stack<Box<snakehead::Int>>) box_obj,
-            (snakehead::stack<Named<snakehead::str>>) named_obj,
-            (snakehead::stack<Named<snakehead::Int>>) named_obj_1, (snakehead::str) snk_u,
-            (snakehead::str) joined_1, (snakehead::bytes) joined_2, (Box<snakehead::Int>*) b);
+    SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Named<str>>) named_obj,
+            (py::stack<Named<Int>>) named_obj_1, (str) snk_u, (str) joined_1, (bytes) joined_2,
+            (Box<Int>*) b);
 
-    snakehead::stack<Box<snakehead::Int>> box_obj;  SNK_KEEP(box_obj);
-    snakehead::stack<Named<snakehead::str>> named_obj;  SNK_KEEP(named_obj);
-    snakehead::stack<Named<snakehead::Int>> named_obj_1;  SNK_KEEP(named_obj_1);
+    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Named<str>> named_obj;  SNK_KEEP(named_obj);
+    py::stack<Named<Int>> named_obj_1;  SNK_KEEP(named_obj_1);
     // L83: print(first([1, 2]), first(["a"]), swap((1, "b")), double(2), double(1.5))
-    snakehead::Int first_1 = ::snk::typevar_generics::first<snakehead::Int>(
-            snakehead::list<snakehead::Int>{1, 2});  SNK_CHECK(83);
-    snakehead::str first_2 = ::snk::typevar_generics::first<snakehead::str>(
-            snakehead::list<snakehead::str>{"a"});  SNK_CHECK(83);
-    std::pair<snakehead::str, snakehead::Int> swap_1 =
-            ::snk::typevar_generics::swap<snakehead::Int, snakehead::str>(
-            std::pair<snakehead::Int, snakehead::str>{1, "b"});  SNK_CHECK(83);
-    snakehead::Int double_1 = ::snk::typevar_generics::double_<snakehead::Int>(2);  SNK_CHECK(83);
-    double double_2 = ::snk::typevar_generics::double_<double>(1.5);  SNK_CHECK(83);
-    snakehead::print(first_1, first_2, swap_1, double_1, double_2);  SNK_CHECK_GC(83);
+    Int first_1 = typevar_generics::first<Int>(list<Int>{1, 2});  SNK_CHECK(83);
+    str first_2 = typevar_generics::first<str>(list<str>{"a"});  SNK_CHECK(83);
+    std::pair<str, Int> swap_1 = typevar_generics::swap<Int, str>(std::pair<Int, str>{1, "b"});
+            SNK_CHECK(83);
+    Int double_1 = typevar_generics::double_<Int>(2);  SNK_CHECK(83);
+    double double_2 = typevar_generics::double_<double>(1.5);  SNK_CHECK(83);
+    py::print(first_1, first_2, swap_1, double_1, double_2);  SNK_CHECK_GC(83);
     // L84: print(named(Dog("rex")).name, joined("a", "b"), joined(b"a", b"b"))
-    Dog* named_1 = ::snk::typevar_generics::named<Dog*>(
-            snakehead::init(snakehead::make<Dog>(), "rex"));  SNK_CHECK(84);
-    snakehead::str snk_u = named_1->name;  SNK_KEEP(snk_u);
-    snakehead::str joined_1 = ::snk::typevar_generics::joined<snakehead::str>("a", "b");
-            SNK_KEEP(joined_1); SNK_CHECK(84);
-    snakehead::bytes joined_2 = ::snk::typevar_generics::joined<snakehead::bytes>(
-            snakehead::bytes_literal<"a">(), snakehead::bytes_literal<"b">());
-            SNK_KEEP(joined_2); SNK_CHECK_GC(84);
-    snakehead::print(snk_u, joined_1, joined_2);
+    Dog* named_1 = typevar_generics::named<Dog*>(py::init(py::make<Dog>(), "rex"));  SNK_CHECK(84);
+    str snk_u = named_1->name;  SNK_KEEP(snk_u);
+    str joined_1 = typevar_generics::joined<str>("a", "b");  SNK_KEEP(joined_1); SNK_CHECK(84);
+    bytes joined_2 = typevar_generics::joined<bytes>(py::bytes_literal<"a">(),
+            py::bytes_literal<"b">());  SNK_KEEP(joined_2); SNK_CHECK_GC(84);
+    py::print(snk_u, joined_1, joined_2);
             SNK_KEEP(joined_1, joined_2, snk_u); SNK_DROP(joined_1, joined_2, snk_u);
             SNK_CHECK_GC(84);
-    Box<snakehead::Int>* b = snakehead::init(box_obj.make(), 3);  SNK_KEEP(b); SNK_GC();
-    snakehead::print(b->get(), b->both<snakehead::str>("k"),
-            ::snk::typevar_generics::union_text_(
-            snakehead::init(snakehead::make<Pair<snakehead::str, snakehead::Int>>(), "k",
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2})->v),
-            ::snk::typevar_generics::union_text_(
-            snakehead::init(snakehead::make<Pair<snakehead::Int, snakehead::str>>(), 1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})->v),
-            snakehead::init(named_obj.make(), "n")->get(),
-            snakehead::init(named_obj_1.make(), 1)->label());  SNK_DROP(b); SNK_CHECK_GC(86);
+    Box<Int>* b = py::init(box_obj.make(), 3);  SNK_KEEP(b); SNK_GC();
+    py::print(b->get(), b->both<str>("k"),
+            typevar_generics::union_text_(
+            py::init(py::make<Pair<str, Int>>(), "k", Optional<Int>{py::some, 2})->v),
+            typevar_generics::union_text_(
+            py::init(py::make<Pair<Int, str>>(), 1, Optional<str>{py::nothing})->v),
+            py::init(named_obj.make(), "n")->get(), py::init(named_obj_1.make(), 1)->label());
+            SNK_DROP(b); SNK_CHECK_GC(86);
     // L87: print(show(1, "z"))
-    snakehead::str show_1 = ::snk::typevar_generics::show(1, "z");  SNK_CHECK(87);
-    snakehead::print(show_1);  SNK_CHECK_GC(87);
+    str show_1 = typevar_generics::show(1, "z");  SNK_CHECK(87);
+    py::print(show_1);  SNK_CHECK_GC(87);
 }
 
 // typevar_generics.py's top, which the initialisation runs.
@@ -112,21 +104,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::typevar_generics::main();  SNK_CHECK_GC(90);
+    typevar_generics::main();  SNK_CHECK_GC(90);
 }
 
 // The module's initialisation (typevar_generics.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -135,27 +127,27 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::typevar_generics::snk_h_init();  SNK_CHECK(90);
+    typevar_generics::snk_h_init();  SNK_CHECK(90);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Animal::trace_fields(snakehead::Tracer& t) const
+void Animal::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Animal, "Animal", "__main__");
 
-void Dog::trace_fields(snakehead::Tracer& t) const
+void Dog::trace_fields(py::Tracer& t) const
 {
     Animal::trace_fields(t);
 }
 
-const snakehead::GcType Dog::gc_type{sizeof(Dog), &snakehead::trace_object<Dog>,
-        Animal::gc_type.finalize, false, 0, &Dog::descriptor};
-const snakehead::Descriptor Dog::descriptor{"Dog", &Animal::descriptor, &Dog::gc_type, "__main__",
-        snakehead::type_id("__main__", "Dog"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Dog>, 1, snakehead::ancestors<Animal>};
+const py::GcType Dog::gc_type{sizeof(Dog), &py::trace_object<Dog>, Animal::gc_type.finalize, false,
+        0, &Dog::descriptor};
+const py::Descriptor Dog::descriptor{"Dog", &Animal::descriptor, &Dog::gc_type, "__main__",
+        py::type_id("__main__", "Dog"), py::Kind::Class, 0, py::object_offset_of<Dog>, 1,
+        py::ancestors<Animal>};
 
 }  // namespace snk::typevar_generics

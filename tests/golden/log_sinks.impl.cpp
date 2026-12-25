@@ -20,25 +20,30 @@ import _snakehead_log;
 
 namespace snk::log_sinks {
 
+using py::Any, py::KeyError, py::Optional, py::ValueError, py::dict, py::none, py::tuple_of;
+using py::operator*;
+
+constexpr const char* snk_file_ = "log_sinks.py";
+
 // L10: def __init__(self, name: str) -> None:
-SNK_SMALL void Out::init_(snakehead::str name)
+SNK_SMALL void Out::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
 }
 
 // L13: def write(self, s: str, /) -> int:
-SNK_SMALL snakehead::Int Out::write(snakehead::str s)
+SNK_SMALL Int Out::write(str s)
 {
-    SNK_DEF("write", 13, snakehead::Int);
+    SNK_DEF("write", 13, Int);
 
-    snakehead::print_with(" ", "", name, s);  SNK_CHECK(14);
-    return snakehead::len(s);
+    py::print_with(" ", "", this->name, s);  SNK_CHECK(14);
+    return py::len(s);
 }
 
 // L19: def __init__(self) -> None:
 SNK_SMALL void Counter::init_()
 {
-    n = 0;
+    this->n = 0;
 }
 
 // L22: def count(self, r: log.Record) -> None:
@@ -46,8 +51,8 @@ SNK_SMALL void Counter::count(::snk::_snakehead_log::Record* r)
 {
     SNK_DEF("count", 22, void);
 
-    n += 1;
-    snakehead::print("counted", n, r->msg);  SNK_CHECK(24);
+    this->n += 1;
+    py::print("counted", this->n, r->msg);  SNK_CHECK(24);
 }
 
 // L27: def shown(r: log.Record) -> None:
@@ -55,11 +60,10 @@ void shown(::snk::_snakehead_log::Record* r)
 {
     SNK_DEF("shown", 27, void);  SNK_ROOTS(r);
 
-    snakehead::print(r->level, r->logger, r->msg,
-            snakehead::sorted(r->values.keys_view().list(), false), r->file, r->line, r->func,
-            snakehead::repr(r->span), snakehead::repr(r->trace_id), snakehead::repr(r->span_id));
+    py::print(r->level, r->logger, r->msg, py::sorted(r->values.keys_view().list(), false), r->file,
+            r->line, r->func, py::repr(r->span), py::repr(r->trace_id), py::repr(r->span_id));
             SNK_CHECK_GC(28);
-    snakehead::print(r->time_ns > std::int64_t{1700000000000000000}, r->thread != 0);
+    py::print(r->time_ns > std::int64_t{1700000000000000000}, r->thread != 0);
             SNK_DROP(r); SNK_GC();
 }
 
@@ -68,10 +72,10 @@ void lambda_closure_0::operator()(::snk::_snakehead_log::Record* snk_u_ZuZusnake
     snk_u_ZuZusnakehead_self.append(snk_u_ZuZusnakehead_a0);
 }
 
-snakehead::fn<void(::snk::_snakehead_log::Record*)> lambda_closure_1::operator()(
-        snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self)
+fn<void(::snk::_snakehead_log::Record*)> lambda_closure_1::operator()(
+        list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self)
 {
-    SNK_DEF("<lambda>", 35, snakehead::fn<void(::snk::_snakehead_log::Record*)>);
+    SNK_DEF("<lambda>", 35, fn<void(::snk::_snakehead_log::Record*)>);
 
     return lambda_closure_0{snk_u_ZuZusnakehead_self};
 }
@@ -80,7 +84,7 @@ void lambda_closure_2::operator()(::snk::_snakehead_log::Record* r)
 {
     SNK_DEF("<lambda>", 35, void);
 
-    snakehead::print("lambda", r->msg);  SNK_CHECK(35);
+    py::print("lambda", r->msg);  SNK_CHECK(35);
 }
 
 // L32: def kinds() -> None:
@@ -88,73 +92,57 @@ void kinds()
 {
     SNK_DEF("kinds", 32, void);
 
-    snakehead::list<::snk::_snakehead_log::Record*> kept;
-    Counter* c = snakehead::init(snakehead::make<Counter>());
-            SNK_ROOTS(kept, c, (snakehead::fn<void(::snk::_snakehead_log::Record*)>) result_1,
-                    (snakehead::fn<void(::snk::_snakehead_log::Record*)>) tmp_1,
-                    (snakehead::fn<void(::snk::_snakehead_log::Record*)>) tmp_2,
-                    (snakehead::fn<void(::snk::_snakehead_log::Record*)>) tmp_3,
-                    (snakehead::list<snakehead::fn<void(::snk::_snakehead_log::Record*)>>) sinks,
-                    (snakehead::fn<void(::snk::_snakehead_log::Record*)>) s,
-                    (
-                    std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                    std::monostate>) made_38_28_, (::snk::_snakehead_log::Logger*) logger_39_38_,
-                    (
-                    std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                    std::monostate>) made_39_38_,
-                    (snakehead::list<snakehead::str>) snk_h_comp_40_10,
-                    (::snk::_snakehead_log::Record*) snk_h_v_r_40_10,
-                    (snakehead::fn<void(::snk::_snakehead_log::Record*)>) again,
+    list<::snk::_snakehead_log::Record*> kept;
+    Counter* c = py::init(py::make<Counter>());
+            SNK_ROOTS(kept, c, (fn<void(::snk::_snakehead_log::Record*)>) result_1,
+                    (fn<void(::snk::_snakehead_log::Record*)>) tmp_1,
+                    (fn<void(::snk::_snakehead_log::Record*)>) tmp_2,
+                    (fn<void(::snk::_snakehead_log::Record*)>) tmp_3,
+                    (list<fn<void(::snk::_snakehead_log::Record*)>>) sinks,
+                    (fn<void(::snk::_snakehead_log::Record*)>) s,
+                    (Optional<dict<str, Any>>) made_38_28_,
+                    (::snk::_snakehead_log::Logger*) logger_39_38_,
+                    (Optional<dict<str, Any>>) made_39_38_, (list<str>) comp,
+                    (::snk::_snakehead_log::Record*) r_2,
+                    (fn<void(::snk::_snakehead_log::Record*)>) again,
                     (::snk::_snakehead_log::Record*) r);
     // L35: sinks: list[log.Sink] = [kept.append, lambda r: print("lambda", r.msg), c.count, shown,
     //         log.Text(Out("text"), time=False)]
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> result_1 = lambda_closure_1{}(kept);
+    fn<void(::snk::_snakehead_log::Record*)> result_1 = lambda_closure_1{}(kept);
             SNK_KEEP(result_1, kept); SNK_CHECK_GC(35);
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> tmp_1 = lambda_closure_2{};
-            SNK_KEEP(tmp_1);
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> tmp_2 =
-            snakehead::bind_method(c, &Counter::count);  SNK_KEEP(tmp_2, c); SNK_GC();
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> tmp_3 = ::snk::log_sinks::shown;
-            SNK_KEEP(tmp_3);
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> Text_1 =
-            ::snk::_snakehead_log::Text(
-            snakehead::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
-            snakehead::init(snakehead::make<Out>(), "text")), false, false);  SNK_CHECK(35);
-    snakehead::list<snakehead::fn<void(::snk::_snakehead_log::Record*)>> sinks{result_1, tmp_1,
-            tmp_2, tmp_3, Text_1};  SNK_KEEP(sinks); SNK_DROP(result_1, tmp_1, tmp_2, tmp_3);
-    for (snakehead::fn<void(::snk::_snakehead_log::Record*)> s : sinks) {
-                SNK_KEEP(s); SNK_GC_POLL(36);
-        ::snk::_snakehead_log::configure(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-                std::in_place_index<1>}, s,
-                std::variant<snakehead::list<snakehead::str>, std::monostate>{
-                std::in_place_index<1>},
-                std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-                std::in_place_index<1>});  SNK_CHECK(37);
-        if (snakehead::log::on<"log_sinks", 20>()) {
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                    std::monostate> made_38_28_ =
-                    snakehead::log::emit("log_sinks", 20, "one", "a", "log_sinks.py", 38, "kinds",
-                    1);  SNK_KEEP(made_38_28_);
-            if (made_38_28_.index() != 1) {
-                ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_38_28_), "log_sinks", 20,
-                        "one", "log_sinks.py", 38, "kinds");  SNK_KEEP(made_38_28_); SNK_CHECK(38);
+    fn<void(::snk::_snakehead_log::Record*)> tmp_1 = lambda_closure_2{};  SNK_KEEP(tmp_1);
+    fn<void(::snk::_snakehead_log::Record*)> tmp_2 = py::bind_method(c, &Counter::count);
+            SNK_KEEP(tmp_2, c); SNK_GC();
+    fn<void(::snk::_snakehead_log::Record*)> tmp_3 = log_sinks::shown;  SNK_KEEP(tmp_3);
+    fn<void(::snk::_snakehead_log::Record*)> Text_1 =
+            ::snk::_snakehead_log::Text(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
+            py::init(py::make<Out>(), "text")), false, false);  SNK_CHECK(35);
+    list<fn<void(::snk::_snakehead_log::Record*)>> sinks{result_1, tmp_1, tmp_2, tmp_3, Text_1};
+            SNK_KEEP(sinks); SNK_DROP(result_1, tmp_1, tmp_2, tmp_3);
+    for (fn<void(::snk::_snakehead_log::Record*)> s : sinks) {  SNK_KEEP(s); SNK_GC_POLL(36);
+        ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
+                Optional<dict<str, Int>>{py::nothing}, s, Optional<list<str>>{py::nothing},
+                Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(37);
+        if (py::log::on<"log_sinks", 20>()) {
+            Optional<dict<str, Any>> made_38_28_ =
+                    py::log::emit("log_sinks", 20, "one", "a", "log_sinks.py", 38, "kinds", 1);
+                    SNK_KEEP(made_38_28_);
+            if (made_38_28_ != none) {
+                ::snk::_snakehead_log::_deliver(*made_38_28_, "log_sinks", 20, "one",
+                        "log_sinks.py", 38, "kinds");  SNK_KEEP(made_38_28_); SNK_CHECK(38);
             }
                     SNK_DROP(made_38_28_);
         }
         ::snk::_snakehead_log::Logger* logger_39_38_ =
-                ::snk::_snakehead_log::_logger("log_sinks", snakehead::log::converted("b", 2));
+                ::snk::_snakehead_log::_logger("log_sinks", py::log::converted("b", 2));
                 SNK_KEEP(logger_39_38_);
-        if (snakehead::log::on<"", 20>() && snakehead::log::wanted(logger_39_38_->_name, 20)) {
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                    std::monostate> made_39_38_ =
-                    snakehead::log::emit_bound(logger_39_38_->_values, logger_39_38_->_name, 20,
-                    "two", "a", "log_sinks.py", 39, "kinds", 1);  SNK_KEEP(made_39_38_);
-            if (made_39_38_.index() != 1) {
-                ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_39_38_), logger_39_38_->_name,
-                        20, "two", "log_sinks.py", 39, "kinds");
-                        SNK_KEEP(made_39_38_); SNK_CHECK(39);
+        if (py::log::on<"", 20>() && py::log::wanted(logger_39_38_->_name, 20)) {
+            Optional<dict<str, Any>> made_39_38_ =
+                    py::log::emit_bound(logger_39_38_->_values, logger_39_38_->_name, 20, "two",
+                    "a", "log_sinks.py", 39, "kinds", 1);  SNK_KEEP(made_39_38_);
+            if (made_39_38_ != none) {
+                ::snk::_snakehead_log::_deliver(*made_39_38_, logger_39_38_->_name, 20, "two",
+                        "log_sinks.py", 39, "kinds");  SNK_KEEP(made_39_38_); SNK_CHECK(39);
             }
                     SNK_DROP(made_39_38_);
         }
@@ -162,18 +150,14 @@ void kinds()
     }
             SNK_DROP(sinks);
     // L40: print([r.msg for r in kept], c.n)
-    snakehead::list<snakehead::str> snk_h_comp_40_10;  SNK_KEEP(snk_h_comp_40_10);
-    for (::snk::_snakehead_log::Record* snk_h_v_r_40_10 : kept) {
-                SNK_KEEP(snk_h_v_r_40_10); SNK_GC_POLL(40);
-        snk_h_comp_40_10.append(snk_h_v_r_40_10->msg);
+    list<str> comp;  SNK_KEEP(comp);
+    for (::snk::_snakehead_log::Record* r_2 : kept) {  SNK_KEEP(r_2); SNK_GC_POLL(40);
+        comp.append(r_2->msg);
     }
-    snakehead::print(snk_h_comp_40_10, c->n);
-            SNK_KEEP(snk_h_comp_40_10); SNK_DROP(c, snk_h_comp_40_10); SNK_CHECK_GC(40);
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> again =
-            ::snk::_snakehead_log::Text(
-            snakehead::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
-            snakehead::init(snakehead::make<Out>(), "again")), false, false);
-            SNK_KEEP(again); SNK_CHECK(42);
+    py::print(comp, c->n);  SNK_KEEP(comp); SNK_DROP(c, comp); SNK_CHECK_GC(40);
+    fn<void(::snk::_snakehead_log::Record*)> again =
+            ::snk::_snakehead_log::Text(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
+            py::init(py::make<Out>(), "again")), false, false);  SNK_KEEP(again); SNK_CHECK(42);
     for (::snk::_snakehead_log::Record* r : kept) {  SNK_KEEP(r); SNK_GC_POLL(43);
         again(r);  SNK_KEEP(r); SNK_CHECK(44);
     }
@@ -184,10 +168,10 @@ void lambda_closure_3::operator()(::snk::_snakehead_log::Record* snk_u_ZuZusnake
     snk_u_ZuZusnakehead_self.append(snk_u_ZuZusnakehead_a0);
 }
 
-snakehead::fn<void(::snk::_snakehead_log::Record*)> lambda_closure_4::operator()(
-        snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self)
+fn<void(::snk::_snakehead_log::Record*)> lambda_closure_4::operator()(
+        list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self)
 {
-    SNK_DEF("<lambda>", 49, snakehead::fn<void(::snk::_snakehead_log::Record*)>);
+    SNK_DEF("<lambda>", 49, fn<void(::snk::_snakehead_log::Record*)>);
 
     return lambda_closure_3{snk_u_ZuZusnakehead_self};
 }
@@ -197,170 +181,126 @@ void tees()
 {
     SNK_DEF("tees", 47, void);
 
-    snakehead::list<::snk::_snakehead_log::Record*> kept;
-            SNK_ROOTS(kept, (snakehead::fn<void(::snk::_snakehead_log::Record*)>) Text_1,
-                    (
-                    std::pair<snakehead::Int,
-                    snakehead::fn<void(::snk::_snakehead_log::Record*)>>) tmp_1,
-                    (snakehead::fn<void(::snk::_snakehead_log::Record*)>) result_1,
-                    (
-                    std::pair<snakehead::Int,
-                    snakehead::fn<void(::snk::_snakehead_log::Record*)>>) tmp_2,
-                    (snakehead::fn<void(::snk::_snakehead_log::Record*)>) Text_2,
-                    (snakehead::fn<void(::snk::_snakehead_log::Record*)>) tee_1,
-                    (
-                    std::pair<snakehead::Int,
-                    snakehead::fn<void(::snk::_snakehead_log::Record*)>>) tmp_3,
-                    (snakehead::fn<void(::snk::_snakehead_log::Record*)>) tee_2,
-                    (
-                    std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                    std::monostate>) made_51_18_,
-                    (
-                    std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                    std::monostate>) made_52_17_,
-                    (
-                    std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                    std::monostate>) made_53_20_,
-                    (
-                    std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                    std::monostate>) made_54_18_,
-                    (snakehead::list<snakehead::str>) snk_h_comp_55_10,
-                    (::snk::_snakehead_log::Record*) snk_h_v_r_55_10,
-                    (snakehead::fn<void(::snk::_snakehead_log::Record*)>) tee_3,
-                    (
-                    std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                    std::monostate>) made_57_27_);
+    list<::snk::_snakehead_log::Record*> kept;
+            SNK_ROOTS(kept, (fn<void(::snk::_snakehead_log::Record*)>) Text_1,
+                    (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_1,
+                    (fn<void(::snk::_snakehead_log::Record*)>) result_1,
+                    (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_2,
+                    (fn<void(::snk::_snakehead_log::Record*)>) Text_2,
+                    (fn<void(::snk::_snakehead_log::Record*)>) tee_1,
+                    (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_3,
+                    (fn<void(::snk::_snakehead_log::Record*)>) tee_2,
+                    (Optional<dict<str, Any>>) made_51_18_, (Optional<dict<str, Any>>) made_52_17_,
+                    (Optional<dict<str, Any>>) made_53_20_, (Optional<dict<str, Any>>) made_54_18_,
+                    (list<str>) comp, (::snk::_snakehead_log::Record*) r,
+                    (fn<void(::snk::_snakehead_log::Record*)>) tee_3,
+                    (Optional<dict<str, Any>>) made_57_27_);
     // L49: log.configure(sink=log.tee((log.INFO, log.Text(Out("info"), time=False)), (log.ERROR,
     //         kept.append),
     //                                 (log.WARNING, log.tee((log.ERROR, log.Text(Out("inner"),
     //         time=False))))), level=log.DEBUG)
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> Text_1 =
-            ::snk::_snakehead_log::Text(
-            snakehead::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
-            snakehead::init(snakehead::make<Out>(), "info")), false, false);
-            SNK_KEEP(Text_1); SNK_CHECK_GC(49);
-    std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>> tmp_1 =
-            std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>>{
-            ::snk::_snakehead_log::INFO, Text_1};  SNK_KEEP(tmp_1);
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> result_1 = lambda_closure_4{}(kept);
+    fn<void(::snk::_snakehead_log::Record*)> Text_1 =
+            ::snk::_snakehead_log::Text(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
+            py::init(py::make<Out>(), "info")), false, false);  SNK_KEEP(Text_1); SNK_CHECK_GC(49);
+    std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>> tmp_1 =
+            std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{::snk::_snakehead_log::INFO,
+            Text_1};  SNK_KEEP(tmp_1);
+    fn<void(::snk::_snakehead_log::Record*)> result_1 = lambda_closure_4{}(kept);
             SNK_KEEP(result_1, kept); SNK_CHECK_GC(49);
-    std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>> tmp_2 =
-            std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>>{
-            ::snk::_snakehead_log::ERROR_, result_1};  SNK_KEEP(tmp_2);
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> Text_2 =
-            ::snk::_snakehead_log::Text(
-            snakehead::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
-            snakehead::init(snakehead::make<Out>(), "inner")), false, false);
-            SNK_KEEP(Text_2); SNK_CHECK(50);
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> tee_1 =
+    std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>> tmp_2 =
+            std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{::snk::_snakehead_log::ERROR_,
+            result_1};  SNK_KEEP(tmp_2);
+    fn<void(::snk::_snakehead_log::Record*)> Text_2 =
+            ::snk::_snakehead_log::Text(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
+            py::init(py::make<Out>(), "inner")), false, false);  SNK_KEEP(Text_2); SNK_CHECK(50);
+    fn<void(::snk::_snakehead_log::Record*)> tee_1 =
             ::snk::_snakehead_log::tee(
-            snakehead::tuple_of<std::pair<snakehead::Int,
-            snakehead::fn<void(::snk::_snakehead_log::Record*)>>>{
-            std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>>{
-            ::snk::_snakehead_log::ERROR_, Text_2}});  SNK_KEEP(tee_1); SNK_CHECK(50);
-    std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>> tmp_3 =
-            std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>>{
-            ::snk::_snakehead_log::WARNING,
+            tuple_of<std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>>{
+            std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{::snk::_snakehead_log::ERROR_,
+            Text_2}});  SNK_KEEP(tee_1); SNK_CHECK(50);
+    std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>> tmp_3 =
+            std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{::snk::_snakehead_log::WARNING,
             tee_1};  SNK_KEEP(tmp_3);
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> tee_2 =
+    fn<void(::snk::_snakehead_log::Record*)> tee_2 =
             ::snk::_snakehead_log::tee(
-            snakehead::tuple_of<std::pair<snakehead::Int,
-            snakehead::fn<void(::snk::_snakehead_log::Record*)>>>{tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tee_2); SNK_CHECK(50);
-    ::snk::_snakehead_log::configure(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            ::snk::_snakehead_log::DEBUG},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, tee_2,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK(50);
-    if (snakehead::log::on<"log_sinks", 10>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_51_18_ =
-                snakehead::log::emit("log_sinks", 10, "d", "", "log_sinks.py", 51, "tees");
+            tuple_of<std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>>{tmp_1, tmp_2,
+            tmp_3});  SNK_KEEP(tee_2); SNK_CHECK(50);
+    ::snk::_snakehead_log::configure(Optional<Int>{py::some, ::snk::_snakehead_log::DEBUG},
+            Optional<dict<str, Int>>{py::nothing}, tee_2, Optional<list<str>>{py::nothing},
+            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(50);
+    if (py::log::on<"log_sinks", 10>()) {
+        Optional<dict<str, Any>> made_51_18_ =
+                py::log::emit("log_sinks", 10, "d", "", "log_sinks.py", 51, "tees");
                 SNK_KEEP(made_51_18_); SNK_GC();
-        if (made_51_18_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_51_18_), "log_sinks", 10, "d",
-                    "log_sinks.py", 51, "tees");  SNK_KEEP(made_51_18_); SNK_CHECK_GC(51);
+        if (made_51_18_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_51_18_, "log_sinks", 10, "d", "log_sinks.py", 51,
+                    "tees");  SNK_KEEP(made_51_18_); SNK_CHECK_GC(51);
         }
                 SNK_DROP(made_51_18_);
     }
             SNK_GC();
-    if (snakehead::log::on<"log_sinks", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_52_17_ =
-                snakehead::log::emit("log_sinks", 20, "i", "", "log_sinks.py", 52, "tees");
+    if (py::log::on<"log_sinks", 20>()) {
+        Optional<dict<str, Any>> made_52_17_ =
+                py::log::emit("log_sinks", 20, "i", "", "log_sinks.py", 52, "tees");
                 SNK_KEEP(made_52_17_); SNK_GC();
-        if (made_52_17_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_52_17_), "log_sinks", 20, "i",
-                    "log_sinks.py", 52, "tees");  SNK_KEEP(made_52_17_); SNK_CHECK_GC(52);
+        if (made_52_17_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_52_17_, "log_sinks", 20, "i", "log_sinks.py", 52,
+                    "tees");  SNK_KEEP(made_52_17_); SNK_CHECK_GC(52);
         }
                 SNK_DROP(made_52_17_);
     }
             SNK_GC();
-    if (snakehead::log::on<"log_sinks", 30>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_53_20_ =
-                snakehead::log::emit("log_sinks", 30, "w", "", "log_sinks.py", 53, "tees");
+    if (py::log::on<"log_sinks", 30>()) {
+        Optional<dict<str, Any>> made_53_20_ =
+                py::log::emit("log_sinks", 30, "w", "", "log_sinks.py", 53, "tees");
                 SNK_KEEP(made_53_20_); SNK_GC();
-        if (made_53_20_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_53_20_), "log_sinks", 30, "w",
-                    "log_sinks.py", 53, "tees");  SNK_KEEP(made_53_20_); SNK_CHECK_GC(53);
+        if (made_53_20_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_53_20_, "log_sinks", 30, "w", "log_sinks.py", 53,
+                    "tees");  SNK_KEEP(made_53_20_); SNK_CHECK_GC(53);
         }
                 SNK_DROP(made_53_20_);
     }
             SNK_GC();
-    if (snakehead::log::on<"log_sinks", 40>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_54_18_ =
-                snakehead::log::emit("log_sinks", 40, "e", "", "log_sinks.py", 54, "tees");
+    if (py::log::on<"log_sinks", 40>()) {
+        Optional<dict<str, Any>> made_54_18_ =
+                py::log::emit("log_sinks", 40, "e", "", "log_sinks.py", 54, "tees");
                 SNK_KEEP(made_54_18_); SNK_GC();
-        if (made_54_18_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_54_18_), "log_sinks", 40, "e",
-                    "log_sinks.py", 54, "tees");  SNK_KEEP(made_54_18_); SNK_CHECK_GC(54);
+        if (made_54_18_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_54_18_, "log_sinks", 40, "e", "log_sinks.py", 54,
+                    "tees");  SNK_KEEP(made_54_18_); SNK_CHECK_GC(54);
         }
                 SNK_DROP(made_54_18_);
     }
             SNK_GC();
     // L55: print([r.msg for r in kept])
-    snakehead::list<snakehead::str> snk_h_comp_55_10;  SNK_KEEP(snk_h_comp_55_10);
-    for (::snk::_snakehead_log::Record* snk_h_v_r_55_10 : kept) {
-                SNK_KEEP(snk_h_v_r_55_10); SNK_GC_POLL(55);
-        snk_h_comp_55_10.append(snk_h_v_r_55_10->msg);
+    list<str> comp;  SNK_KEEP(comp);
+    for (::snk::_snakehead_log::Record* r : kept) {  SNK_KEEP(r); SNK_GC_POLL(55);
+        comp.append(r->msg);
     }
-    snakehead::print(snk_h_comp_55_10);  SNK_KEEP(snk_h_comp_55_10); SNK_CHECK_GC(55);
+    py::print(comp);  SNK_KEEP(comp); SNK_CHECK_GC(55);
     // L56: log.configure(sink=log.tee())
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> tee_3 =
+    fn<void(::snk::_snakehead_log::Record*)> tee_3 =
             ::snk::_snakehead_log::tee(
-            snakehead::tuple_of<std::pair<snakehead::Int,
-            snakehead::fn<void(::snk::_snakehead_log::Record*)>>>());
-            SNK_KEEP(tee_3);
-            SNK_DROP(Text_1, Text_2, kept, result_1, snk_h_comp_55_10, tee_1, tee_2, tmp_1);
+            tuple_of<std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>>());
+            SNK_KEEP(tee_3); SNK_DROP(Text_1, Text_2, kept, result_1, comp, tee_1, tee_2, tmp_1);
             SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(56);
-    ::snk::_snakehead_log::configure(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, tee_3,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-            std::in_place_index<1>});  SNK_DROP(tee_3); SNK_CHECK(56);
-    if (snakehead::log::on<"log_sinks", 40>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_57_27_ =
-                snakehead::log::emit("log_sinks", 40, "to nothing", "", "log_sinks.py", 57, "tees");
+    ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
+            Optional<dict<str, Int>>{py::nothing}, tee_3, Optional<list<str>>{py::nothing},
+            Optional<dict<str, Any>>{py::nothing});  SNK_DROP(tee_3); SNK_CHECK(56);
+    if (py::log::on<"log_sinks", 40>()) {
+        Optional<dict<str, Any>> made_57_27_ =
+                py::log::emit("log_sinks", 40, "to nothing", "", "log_sinks.py", 57, "tees");
                 SNK_KEEP(made_57_27_); SNK_GC();
-        if (made_57_27_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_57_27_), "log_sinks", 40,
-                    "to nothing", "log_sinks.py", 57, "tees");
-                    SNK_KEEP(made_57_27_); SNK_CHECK_GC(57);
+        if (made_57_27_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_57_27_, "log_sinks", 40, "to nothing",
+                    "log_sinks.py", 57, "tees");  SNK_KEEP(made_57_27_); SNK_CHECK_GC(57);
         }
                 SNK_DROP(made_57_27_);
     }
             SNK_GC();
-    ::snk::_snakehead_log::configure(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            ::snk::_snakehead_log::INFO},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, nullptr,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK(58);
+    ::snk::_snakehead_log::configure(Optional<Int>{py::some, ::snk::_snakehead_log::INFO},
+            Optional<dict<str, Int>>{py::nothing}, nullptr, Optional<list<str>>{py::nothing},
+            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(58);
 }
 
 void lambda_closure_5::operator()(::snk::_snakehead_log::Record* snk_u_ZuZusnakehead_a0)
@@ -368,10 +308,10 @@ void lambda_closure_5::operator()(::snk::_snakehead_log::Record* snk_u_ZuZusnake
     snk_u_ZuZusnakehead_self.append(snk_u_ZuZusnakehead_a0);
 }
 
-snakehead::fn<void(::snk::_snakehead_log::Record*)> lambda_closure_6::operator()(
-        snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self)
+fn<void(::snk::_snakehead_log::Record*)> lambda_closure_6::operator()(
+        list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self)
 {
-    SNK_DEF("<lambda>", 71, snakehead::fn<void(::snk::_snakehead_log::Record*)>);
+    SNK_DEF("<lambda>", 71, fn<void(::snk::_snakehead_log::Record*)>);
 
     return lambda_closure_5{snk_u_ZuZusnakehead_self};
 }
@@ -380,178 +320,145 @@ snakehead::fn<void(::snk::_snakehead_log::Record*)> lambda_closure_6::operator()
 void standard()
 {
     SNK_DEF("standard", 61, void);
-    SNK_ROOTS((snakehead::fn<void(::snk::_snakehead_log::Record*)>) Text_1,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_64_30_,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_66_33_,
-            (std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>>) tmp_1,
-            (std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>>) tmp_2,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_68_20_,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_69_22_, (snakehead::list<::snk::_snakehead_log::Record*>) kept,
-            (std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>>) tmp_3,
-            (snakehead::fn<void(::snk::_snakehead_log::Record*)>) result_1,
-            (std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>>) tmp_4,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_72_35_,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_73_21_,
-            (snakehead::fn<void(::snk::_snakehead_log::Record*)>) Text_5);
+    SNK_ROOTS((fn<void(::snk::_snakehead_log::Record*)>) Text_1,
+            (Optional<dict<str, Any>>) made_64_30_, (Optional<dict<str, Any>>) made_66_33_,
+            (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_1,
+            (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_2,
+            (Optional<dict<str, Any>>) made_68_20_, (Optional<dict<str, Any>>) made_69_22_,
+            (list<::snk::_snakehead_log::Record*>) kept,
+            (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_3,
+            (fn<void(::snk::_snakehead_log::Record*)>) result_1,
+            (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_4,
+            (Optional<dict<str, Any>>) made_72_35_, (Optional<dict<str, Any>>) made_73_21_,
+            (fn<void(::snk::_snakehead_log::Record*)>) Text_5);
 
     // L63: log.configure(sink=log.Text(sys.stdout, time=False))
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> Text_1 =
+    fn<void(::snk::_snakehead_log::Record*)> Text_1 =
             ::snk::_snakehead_log::Text(
-            snakehead::make<::snk::_snakehead_log::SupportsWrite_of<::snk::_snakehead_log::Std_*>>(
-            snakehead::init(snakehead::make<::snk::_snakehead_log::Std_>(), 1)), false, false);
+            py::make<::snk::_snakehead_log::SupportsWrite_of<::snk::_snakehead_log::Std_*>>(
+            py::init(py::make<::snk::_snakehead_log::Std_>(), 1)), false, false);
             SNK_KEEP(Text_1); SNK_CHECK_GC(63);
-    ::snk::_snakehead_log::configure(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, Text_1,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-            std::in_place_index<1>});  SNK_DROP(Text_1); SNK_CHECK(63);
-    if (snakehead::log::on<"log_sinks", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_64_30_ =
-                snakehead::log::emit("log_sinks", 20, "to stdout", "a", "log_sinks.py", 64,
-                "standard", 1);  SNK_KEEP(made_64_30_); SNK_GC();
-        if (made_64_30_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_64_30_), "log_sinks", 20,
-                    "to stdout", "log_sinks.py", 64, "standard");
-                    SNK_KEEP(made_64_30_); SNK_CHECK_GC(64);
+    ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
+            Optional<dict<str, Int>>{py::nothing}, Text_1, Optional<list<str>>{py::nothing},
+            Optional<dict<str, Any>>{py::nothing});  SNK_DROP(Text_1); SNK_CHECK(63);
+    if (py::log::on<"log_sinks", 20>()) {
+        Optional<dict<str, Any>> made_64_30_ =
+                py::log::emit("log_sinks", 20, "to stdout", "a", "log_sinks.py", 64, "standard", 1);
+                SNK_KEEP(made_64_30_); SNK_GC();
+        if (made_64_30_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_64_30_, "log_sinks", 20, "to stdout",
+                    "log_sinks.py", 64, "standard");  SNK_KEEP(made_64_30_); SNK_CHECK_GC(64);
         }
                 SNK_DROP(made_64_30_);
     }
             SNK_GC();
-    snakehead::print("between");  SNK_GC();
-    if (snakehead::log::on<"log_sinks", 30>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_66_33_ =
-                snakehead::log::emit("log_sinks", 30, "again", "b", "log_sinks.py", 66, "standard",
-                "x y");  SNK_KEEP(made_66_33_); SNK_GC();
-        if (made_66_33_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_66_33_), "log_sinks", 30, "again",
-                    "log_sinks.py", 66, "standard");  SNK_KEEP(made_66_33_); SNK_CHECK_GC(66);
+    py::print("between");  SNK_GC();
+    if (py::log::on<"log_sinks", 30>()) {
+        Optional<dict<str, Any>> made_66_33_ =
+                py::log::emit("log_sinks", 30, "again", "b", "log_sinks.py", 66, "standard", "x y");
+                SNK_KEEP(made_66_33_); SNK_GC();
+        if (made_66_33_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_66_33_, "log_sinks", 30, "again", "log_sinks.py",
+                    66, "standard");  SNK_KEEP(made_66_33_); SNK_CHECK_GC(66);
         }
                 SNK_DROP(made_66_33_);
     }
             SNK_GC();
     // L67: log.configure(sink=log.tee((log.INFO, log.Text(sys.stdout, time=False)), (log.ERROR,
     //         log.Text(sys.stdout, time=False, color=True))))
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> Text_2 =
+    fn<void(::snk::_snakehead_log::Record*)> Text_2 =
             ::snk::_snakehead_log::Text(
-            snakehead::make<::snk::_snakehead_log::SupportsWrite_of<::snk::_snakehead_log::Std_*>>(
-            snakehead::init(snakehead::make<::snk::_snakehead_log::Std_>(), 1)), false, false);
-            SNK_CHECK(67);
-    std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>> tmp_1 =
-            std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>>{
-            ::snk::_snakehead_log::INFO, Text_2};  SNK_KEEP(tmp_1);
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> Text_3 =
+            py::make<::snk::_snakehead_log::SupportsWrite_of<::snk::_snakehead_log::Std_*>>(
+            py::init(py::make<::snk::_snakehead_log::Std_>(), 1)), false, false);  SNK_CHECK(67);
+    std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>> tmp_1 =
+            std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{::snk::_snakehead_log::INFO,
+            Text_2};  SNK_KEEP(tmp_1);
+    fn<void(::snk::_snakehead_log::Record*)> Text_3 =
             ::snk::_snakehead_log::Text(
-            snakehead::make<::snk::_snakehead_log::SupportsWrite_of<::snk::_snakehead_log::Std_*>>(
-            snakehead::init(snakehead::make<::snk::_snakehead_log::Std_>(), 1)), true, false);
-            SNK_CHECK(67);
-    std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>> tmp_2 =
-            std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>>{
-            ::snk::_snakehead_log::ERROR_, Text_3};  SNK_KEEP(tmp_2);
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> tee_1 =
+            py::make<::snk::_snakehead_log::SupportsWrite_of<::snk::_snakehead_log::Std_*>>(
+            py::init(py::make<::snk::_snakehead_log::Std_>(), 1)), true, false);  SNK_CHECK(67);
+    std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>> tmp_2 =
+            std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{::snk::_snakehead_log::ERROR_,
+            Text_3};  SNK_KEEP(tmp_2);
+    fn<void(::snk::_snakehead_log::Record*)> tee_1 =
             ::snk::_snakehead_log::tee(
-            snakehead::tuple_of<std::pair<snakehead::Int,
-            snakehead::fn<void(::snk::_snakehead_log::Record*)>>>{tmp_1, tmp_2});
+            tuple_of<std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>>{tmp_1, tmp_2});
             SNK_DROP(tmp_1, tmp_2); SNK_CHECK(67);
-    ::snk::_snakehead_log::configure(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, tee_1,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK(67);
-    if (snakehead::log::on<"log_sinks", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_68_20_ =
-                snakehead::log::emit("log_sinks", 20, "once", "", "log_sinks.py", 68, "standard");
+    ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
+            Optional<dict<str, Int>>{py::nothing}, tee_1, Optional<list<str>>{py::nothing},
+            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(67);
+    if (py::log::on<"log_sinks", 20>()) {
+        Optional<dict<str, Any>> made_68_20_ =
+                py::log::emit("log_sinks", 20, "once", "", "log_sinks.py", 68, "standard");
                 SNK_KEEP(made_68_20_); SNK_GC();
-        if (made_68_20_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_68_20_), "log_sinks", 20, "once",
-                    "log_sinks.py", 68, "standard");  SNK_KEEP(made_68_20_); SNK_CHECK_GC(68);
+        if (made_68_20_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_68_20_, "log_sinks", 20, "once", "log_sinks.py",
+                    68, "standard");  SNK_KEEP(made_68_20_); SNK_CHECK_GC(68);
         }
                 SNK_DROP(made_68_20_);
     }
             SNK_GC();
-    if (snakehead::log::on<"log_sinks", 40>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_69_22_ =
-                snakehead::log::emit("log_sinks", 40, "twice", "", "log_sinks.py", 69, "standard");
+    if (py::log::on<"log_sinks", 40>()) {
+        Optional<dict<str, Any>> made_69_22_ =
+                py::log::emit("log_sinks", 40, "twice", "", "log_sinks.py", 69, "standard");
                 SNK_KEEP(made_69_22_); SNK_GC();
-        if (made_69_22_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_69_22_), "log_sinks", 40, "twice",
-                    "log_sinks.py", 69, "standard");  SNK_KEEP(made_69_22_); SNK_CHECK_GC(69);
+        if (made_69_22_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_69_22_, "log_sinks", 40, "twice", "log_sinks.py",
+                    69, "standard");  SNK_KEEP(made_69_22_); SNK_CHECK_GC(69);
         }
                 SNK_DROP(made_69_22_);
     }
             SNK_GC();
-    snakehead::list<::snk::_snakehead_log::Record*> kept;  SNK_KEEP(kept);
+    list<::snk::_snakehead_log::Record*> kept;  SNK_KEEP(kept);
     // L71: log.configure(sink=log.tee((log.INFO, log.Text(sys.stdout, time=False)), (log.ERROR,
     //         kept.append)))
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> Text_4 =
+    fn<void(::snk::_snakehead_log::Record*)> Text_4 =
             ::snk::_snakehead_log::Text(
-            snakehead::make<::snk::_snakehead_log::SupportsWrite_of<::snk::_snakehead_log::Std_*>>(
-            snakehead::init(snakehead::make<::snk::_snakehead_log::Std_>(), 1)), false, false);
-            SNK_CHECK(71);
-    std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>> tmp_3 =
-            std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>>{
-            ::snk::_snakehead_log::INFO, Text_4};  SNK_KEEP(tmp_3);
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> result_1 = lambda_closure_6{}(kept);
+            py::make<::snk::_snakehead_log::SupportsWrite_of<::snk::_snakehead_log::Std_*>>(
+            py::init(py::make<::snk::_snakehead_log::Std_>(), 1)), false, false);  SNK_CHECK(71);
+    std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>> tmp_3 =
+            std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{::snk::_snakehead_log::INFO,
+            Text_4};  SNK_KEEP(tmp_3);
+    fn<void(::snk::_snakehead_log::Record*)> result_1 = lambda_closure_6{}(kept);
             SNK_KEEP(result_1, kept); SNK_CHECK_GC(71);
-    std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>> tmp_4 =
-            std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>>{
-            ::snk::_snakehead_log::ERROR_, result_1};  SNK_KEEP(tmp_4); SNK_DROP(result_1);
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> tee_2 =
+    std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>> tmp_4 =
+            std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{::snk::_snakehead_log::ERROR_,
+            result_1};  SNK_KEEP(tmp_4); SNK_DROP(result_1);
+    fn<void(::snk::_snakehead_log::Record*)> tee_2 =
             ::snk::_snakehead_log::tee(
-            snakehead::tuple_of<std::pair<snakehead::Int,
-            snakehead::fn<void(::snk::_snakehead_log::Record*)>>>{tmp_3, tmp_4});
+            tuple_of<std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>>{tmp_3, tmp_4});
             SNK_DROP(tmp_3, tmp_4); SNK_CHECK(71);
-    ::snk::_snakehead_log::configure(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, tee_2,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK(71);
-    if (snakehead::log::on<"log_sinks", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_72_35_ =
-                snakehead::log::emit("log_sinks", 20, "the runtime's alone", "", "log_sinks.py", 72,
+    ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
+            Optional<dict<str, Int>>{py::nothing}, tee_2, Optional<list<str>>{py::nothing},
+            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(71);
+    if (py::log::on<"log_sinks", 20>()) {
+        Optional<dict<str, Any>> made_72_35_ =
+                py::log::emit("log_sinks", 20, "the runtime's alone", "", "log_sinks.py", 72,
                 "standard");  SNK_KEEP(made_72_35_); SNK_GC();
-        if (made_72_35_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_72_35_), "log_sinks", 20,
-                    "the runtime's alone", "log_sinks.py", 72, "standard");
-                    SNK_KEEP(made_72_35_); SNK_CHECK_GC(72);
+        if (made_72_35_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_72_35_, "log_sinks", 20, "the runtime's alone",
+                    "log_sinks.py", 72, "standard");  SNK_KEEP(made_72_35_); SNK_CHECK_GC(72);
         }
                 SNK_DROP(made_72_35_);
     }
             SNK_GC();
-    if (snakehead::log::on<"log_sinks", 40>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_73_21_ =
-                snakehead::log::emit("log_sinks", 40, "both", "", "log_sinks.py", 73, "standard");
+    if (py::log::on<"log_sinks", 40>()) {
+        Optional<dict<str, Any>> made_73_21_ =
+                py::log::emit("log_sinks", 40, "both", "", "log_sinks.py", 73, "standard");
                 SNK_KEEP(made_73_21_); SNK_GC();
-        if (made_73_21_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_73_21_), "log_sinks", 40, "both",
-                    "log_sinks.py", 73, "standard");  SNK_KEEP(made_73_21_); SNK_CHECK_GC(73);
+        if (made_73_21_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_73_21_, "log_sinks", 40, "both", "log_sinks.py",
+                    73, "standard");  SNK_KEEP(made_73_21_); SNK_CHECK_GC(73);
         }
                 SNK_DROP(made_73_21_);
     }
             SNK_GC();
-    snakehead::print(snakehead::len(kept));  SNK_GC();
+    py::print(py::len(kept));  SNK_GC();
     // L75: log.Text(sys.stdout, time=False)(kept[0])
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> Text_5 =
+    fn<void(::snk::_snakehead_log::Record*)> Text_5 =
             ::snk::_snakehead_log::Text(
-            snakehead::make<::snk::_snakehead_log::SupportsWrite_of<::snk::_snakehead_log::Std_*>>(
-            snakehead::init(snakehead::make<::snk::_snakehead_log::Std_>(), 1)), false, false);
+            py::make<::snk::_snakehead_log::SupportsWrite_of<::snk::_snakehead_log::Std_*>>(
+            py::init(py::make<::snk::_snakehead_log::Std_>(), 1)), false, false);
             SNK_KEEP(Text_5); SNK_CHECK(75);
     ::snk::_snakehead_log::Record* item_1 = nullptr;
     SNK_REQUIRE(kept.item(0, item_1), 75);  SNK_DROP(kept);
@@ -559,18 +466,18 @@ void standard()
 }
 
 // L78: def is_masked(r: log.Record, key: str) -> bool:
-SNK_SMALL bool is_masked(::snk::_snakehead_log::Record* r, snakehead::str key)
+SNK_SMALL bool is_masked(::snk::_snakehead_log::Record* r, str key)
 {
     SNK_DEF("is_masked", 78, bool);
 
     // L79: v = r.values[key]
-    snakehead::Any item_1{};
+    Any item_1{};
     SNK_REQUIRE(r->values.item(key, item_1), 79);
-    snakehead::Any v = item_1;
+    Any v = item_1;
     // L80: return isinstance(v, str) and v == "***"
-    bool and_1 = snakehead::any_is_str(v);
+    bool and_1 = py::any_is_str(v);
     if (and_1) {
-        snakehead::str tmp_1 = snakehead::unbox_str(v, nullptr);  SNK_CHECK(80);
+        str tmp_1 = py::unbox_str(v, nullptr);  SNK_CHECK(80);
         and_1 = tmp_1 == "***";
     }
     return and_1;
@@ -580,52 +487,26 @@ SNK_SMALL bool is_masked(::snk::_snakehead_log::Record* r, snakehead::str key)
 void blocks()
 {
     SNK_DEF("blocks", 83, void);
-    SNK_ROOTS((snakehead::fn<void(::snk::_snakehead_log::Record*)>) Text_1,
+    SNK_ROOTS((fn<void(::snk::_snakehead_log::Record*)>) Text_1,
             (::snk::_snakehead_log::Capture*) cap,
-            (snakehead::fn<void(::snk::_snakehead_log::Record*)>) Text_2,
-            (snakehead::shadow::ErasedWide) snk_held_13,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_86_21_, (snakehead::shadow::ErasedWide) snk_held_14,
-            (::snk::_snakehead_log::Capture*) cap_1,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_88_37_,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_89_35_,
-            (snakehead::fn<void(::snk::_snakehead_log::Record*)>) Text_3,
-            (snakehead::shadow::ErasedWide) snk_held_15,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_91_29_,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_92_25_,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_93_21_, (snakehead::shadow::ErasedWide) snk_held_16,
-            (::snk::_snakehead_log::Capture*) cap_2,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_97_25_,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_100_21_);
+            (fn<void(::snk::_snakehead_log::Record*)>) Text_2, (py::shadow::ErasedWide) held,
+            (Optional<dict<str, Any>>) made_86_21_, (py::shadow::ErasedWide) held_2,
+            (::snk::_snakehead_log::Capture*) cap_1, (Optional<dict<str, Any>>) made_88_37_,
+            (Optional<dict<str, Any>>) made_89_35_,
+            (fn<void(::snk::_snakehead_log::Record*)>) Text_3, (py::shadow::ErasedWide) held_3,
+            (Optional<dict<str, Any>>) made_91_29_, (Optional<dict<str, Any>>) made_92_25_,
+            (Optional<dict<str, Any>>) made_93_21_, (py::shadow::ErasedWide) held_4,
+            (::snk::_snakehead_log::Capture*) cap_2, (Optional<dict<str, Any>>) made_97_25_,
+            (Optional<dict<str, Any>>) made_100_21_);
 
     // L84: log.configure(sink=log.Text(Out("process"), time=False))
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> Text_1 =
-            ::snk::_snakehead_log::Text(
-            snakehead::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
-            snakehead::init(snakehead::make<Out>(), "process")), false, false);
+    fn<void(::snk::_snakehead_log::Record*)> Text_1 =
+            ::snk::_snakehead_log::Text(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
+            py::init(py::make<Out>(), "process")), false, false);
             SNK_KEEP(Text_1); SNK_CHECK_GC(84);
-    ::snk::_snakehead_log::configure(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, Text_1,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-            std::in_place_index<1>});  SNK_DROP(Text_1); SNK_CHECK(84);
+    ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
+            Optional<dict<str, Int>>{py::nothing}, Text_1, Optional<list<str>>{py::nothing},
+            Optional<dict<str, Any>>{py::nothing});  SNK_DROP(Text_1); SNK_CHECK(84);
     ::snk::_snakehead_log::Capture* cap;
     // L85: with log.to(log.Text(Out("outer"), time=False)):
     //          log.info("1")
@@ -637,53 +518,47 @@ void blocks()
     //              log.info("4")
     //          log.info("5")
     //          print(cap.messages(), is_masked(cap.records[0], "secret"))
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> Text_2 =
-            ::snk::_snakehead_log::Text(
-            snakehead::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
-            snakehead::init(snakehead::make<Out>(), "outer")), false, false);
-            SNK_KEEP(Text_2); SNK_CHECK(85);
+    fn<void(::snk::_snakehead_log::Record*)> Text_2 =
+            ::snk::_snakehead_log::Text(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
+            py::init(py::make<Out>(), "outer")), false, false);  SNK_KEEP(Text_2); SNK_CHECK(85);
     {
-        auto&& snk_held_13 = ::snk::_snakehead_log::to(Text_2);  SNK_KEEP(snk_held_13);
-        SNK_WITH(snk_held_13, 85, void) {
-            if (snakehead::log::on<"log_sinks", 20>()) {
-                std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                        std::monostate> made_86_21_ =
-                        snakehead::log::emit("log_sinks", 20, "1", "", "log_sinks.py", 86,
-                        "blocks");  SNK_KEEP(made_86_21_); SNK_GC();
-                if (made_86_21_.index() != 1) {
-                    ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_86_21_), "log_sinks", 20,
-                            "1", "log_sinks.py", 86, "blocks");
-                            SNK_KEEP(made_86_21_); SNK_CHECK_GC(86);
+        auto&& held = ::snk::_snakehead_log::to(Text_2);  SNK_KEEP(held);
+        SNK_WITH(held, 85, void) {
+            if (py::log::on<"log_sinks", 20>()) {
+                Optional<dict<str, Any>> made_86_21_ =
+                        py::log::emit("log_sinks", 20, "1", "", "log_sinks.py", 86, "blocks");
+                        SNK_KEEP(made_86_21_); SNK_GC();
+                if (made_86_21_ != none) {
+                    ::snk::_snakehead_log::_deliver(*made_86_21_, "log_sinks", 20, "1",
+                            "log_sinks.py", 86, "blocks");  SNK_KEEP(made_86_21_); SNK_CHECK_GC(86);
                 }
                         SNK_DROP(made_86_21_);
             }
                     SNK_GC();
             {
-                auto&& snk_held_14 = ::snk::_snakehead_log::capture();  SNK_KEEP(snk_held_14);
-                SNK_WITH(snk_held_14, 87, ::snk::_snakehead_log::Capture* cap_1) {
+                auto&& held_2 = ::snk::_snakehead_log::capture();  SNK_KEEP(held_2);
+                SNK_WITH(held_2, 87, ::snk::_snakehead_log::Capture* cap_1) {
                             SNK_KEEP(cap_1);
                     cap = cap_1;  SNK_KEEP(cap);
-                    if (snakehead::log::on<"log_sinks", 20>()) {
-                        std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                                std::monostate> made_88_37_ =
-                                snakehead::log::emit("log_sinks", 20, "2", "secret", "log_sinks.py",
-                                88, "blocks", "s");  SNK_KEEP(made_88_37_); SNK_GC();
-                        if (made_88_37_.index() != 1) {
-                            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_88_37_),
-                                    "log_sinks", 20, "2", "log_sinks.py", 88, "blocks");
+                    if (py::log::on<"log_sinks", 20>()) {
+                        Optional<dict<str, Any>> made_88_37_ =
+                                py::log::emit("log_sinks", 20, "2", "secret", "log_sinks.py", 88,
+                                "blocks", "s");  SNK_KEEP(made_88_37_); SNK_GC();
+                        if (made_88_37_ != none) {
+                            ::snk::_snakehead_log::_deliver(*made_88_37_, "log_sinks", 20, "2",
+                                    "log_sinks.py", 88, "blocks");
                                     SNK_KEEP(made_88_37_); SNK_CHECK_GC(88);
                         }
                                 SNK_DROP(made_88_37_);
                     }
                             SNK_GC();
-                    if (snakehead::log::on<"log_sinks", 10>()) {
-                        std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                                std::monostate> made_89_35_ =
-                                snakehead::log::emit("log_sinks", 10, "not wanted", "",
-                                "log_sinks.py", 89, "blocks");  SNK_KEEP(made_89_35_); SNK_GC();
-                        if (made_89_35_.index() != 1) {
-                            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_89_35_),
-                                    "log_sinks", 10, "not wanted", "log_sinks.py", 89, "blocks");
+                    if (py::log::on<"log_sinks", 10>()) {
+                        Optional<dict<str, Any>> made_89_35_ =
+                                py::log::emit("log_sinks", 10, "not wanted", "", "log_sinks.py", 89,
+                                "blocks");  SNK_KEEP(made_89_35_); SNK_GC();
+                        if (made_89_35_ != none) {
+                            ::snk::_snakehead_log::_deliver(*made_89_35_, "log_sinks", 10,
+                                    "not wanted", "log_sinks.py", 89, "blocks");
                                     SNK_KEEP(made_89_35_); SNK_CHECK_GC(89);
                         }
                                 SNK_DROP(made_89_35_);
@@ -691,24 +566,21 @@ void blocks()
                             SNK_GC();
                     // L90: with log.to(log.Text(sys.stdout, time=False)):
                     //          log.info("3")
-                    snakehead::fn<void(::snk::_snakehead_log::Record*)> Text_3 =
+                    fn<void(::snk::_snakehead_log::Record*)> Text_3 =
                             ::snk::_snakehead_log::Text(
-                            snakehead::make<::snk::_snakehead_log::SupportsWrite_of<::snk::_snakehead_log::Std_*>>(
-                            snakehead::init(snakehead::make<::snk::_snakehead_log::Std_>(), 1)),
-                            false, false);  SNK_KEEP(Text_3); SNK_CHECK(90);
+                            py::make<::snk::_snakehead_log::SupportsWrite_of<::snk::_snakehead_log::Std_*>>(
+                            py::init(py::make<::snk::_snakehead_log::Std_>(), 1)), false, false);
+                            SNK_KEEP(Text_3); SNK_CHECK(90);
                     {
-                        auto&& snk_held_15 = ::snk::_snakehead_log::to(Text_3);
-                                SNK_KEEP(snk_held_15);
-                        SNK_WITH(snk_held_15, 90, void) {
-                            if (snakehead::log::on<"log_sinks", 20>()) {
-                                std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                                        std::monostate> made_91_29_ =
-                                        snakehead::log::emit("log_sinks", 20, "3", "",
-                                        "log_sinks.py", 91, "blocks");
-                                        SNK_KEEP(made_91_29_); SNK_GC();
-                                if (made_91_29_.index() != 1) {
-                                    ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_91_29_),
-                                            "log_sinks", 20, "3", "log_sinks.py", 91, "blocks");
+                        auto&& held_3 = ::snk::_snakehead_log::to(Text_3);  SNK_KEEP(held_3);
+                        SNK_WITH(held_3, 90, void) {
+                            if (py::log::on<"log_sinks", 20>()) {
+                                Optional<dict<str, Any>> made_91_29_ =
+                                        py::log::emit("log_sinks", 20, "3", "", "log_sinks.py", 91,
+                                        "blocks");  SNK_KEEP(made_91_29_); SNK_GC();
+                                if (made_91_29_ != none) {
+                                    ::snk::_snakehead_log::_deliver(*made_91_29_, "log_sinks", 20,
+                                            "3", "log_sinks.py", 91, "blocks");
                                             SNK_KEEP(made_91_29_); SNK_CHECK_GC(91);
                                 }
                                         SNK_DROP(made_91_29_);
@@ -717,14 +589,13 @@ void blocks()
                         } SNK_END_WITH
                     }
                             SNK_PASS();
-                    if (snakehead::log::on<"log_sinks", 20>()) {
-                        std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                                std::monostate> made_92_25_ =
-                                snakehead::log::emit("log_sinks", 20, "4", "", "log_sinks.py", 92,
+                    if (py::log::on<"log_sinks", 20>()) {
+                        Optional<dict<str, Any>> made_92_25_ =
+                                py::log::emit("log_sinks", 20, "4", "", "log_sinks.py", 92,
                                 "blocks");  SNK_KEEP(made_92_25_); SNK_GC();
-                        if (made_92_25_.index() != 1) {
-                            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_92_25_),
-                                    "log_sinks", 20, "4", "log_sinks.py", 92, "blocks");
+                        if (made_92_25_ != none) {
+                            ::snk::_snakehead_log::_deliver(*made_92_25_, "log_sinks", 20, "4",
+                                    "log_sinks.py", 92, "blocks");
                                     SNK_KEEP(made_92_25_); SNK_CHECK_GC(92);
                         }
                                 SNK_DROP(made_92_25_);
@@ -733,71 +604,65 @@ void blocks()
                 } SNK_END_WITH
             }
                     SNK_PASS();
-            if (snakehead::log::on<"log_sinks", 20>()) {
-                std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                        std::monostate> made_93_21_ =
-                        snakehead::log::emit("log_sinks", 20, "5", "", "log_sinks.py", 93,
-                        "blocks");  SNK_KEEP(made_93_21_); SNK_GC();
-                if (made_93_21_.index() != 1) {
-                    ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_93_21_), "log_sinks", 20,
-                            "5", "log_sinks.py", 93, "blocks");
-                            SNK_KEEP(made_93_21_); SNK_CHECK_GC(93);
+            if (py::log::on<"log_sinks", 20>()) {
+                Optional<dict<str, Any>> made_93_21_ =
+                        py::log::emit("log_sinks", 20, "5", "", "log_sinks.py", 93, "blocks");
+                        SNK_KEEP(made_93_21_); SNK_GC();
+                if (made_93_21_ != none) {
+                    ::snk::_snakehead_log::_deliver(*made_93_21_, "log_sinks", 20, "5",
+                            "log_sinks.py", 93, "blocks");  SNK_KEEP(made_93_21_); SNK_CHECK_GC(93);
                 }
                         SNK_DROP(made_93_21_);
             }
                     SNK_GC();
             // L94: print(cap.messages(), is_masked(cap.records[0], "secret"))
-            snakehead::list<snakehead::str> messages_1 = cap->messages();
+            list<str> messages_1 = cap->messages();
             ::snk::_snakehead_log::Record* item_1 = nullptr;
             SNK_REQUIRE(cap->records.item(0, item_1), 94);
-            bool is_masked_1 = ::snk::log_sinks::is_masked(item_1, "secret");  SNK_CHECK(94);
-            snakehead::print(messages_1, is_masked_1);  SNK_CHECK_GC(94);
+            bool is_masked_1 = log_sinks::is_masked(item_1, "secret");  SNK_CHECK(94);
+            py::print(messages_1, is_masked_1);  SNK_CHECK_GC(94);
         } SNK_END_WITH
     }
             SNK_PASS();
     SNK_TRY {
         {
-            auto&& snk_held_16 = ::snk::_snakehead_log::capture();  SNK_KEEP(snk_held_16);
-            SNK_WITH(snk_held_16, 96, ::snk::_snakehead_log::Capture* cap_2) {
+            auto&& held_4 = ::snk::_snakehead_log::capture();  SNK_KEEP(held_4);
+            SNK_WITH(held_4, 96, ::snk::_snakehead_log::Capture* cap_2) {
                         SNK_KEEP(cap_2);
                 cap = cap_2;  SNK_KEEP(cap);
-                if (snakehead::log::on<"log_sinks", 20>()) {
-                    std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                            std::monostate> made_97_25_ =
-                            snakehead::log::emit("log_sinks", 20, "6", "", "log_sinks.py", 97,
-                            "blocks");  SNK_KEEP(made_97_25_); SNK_GC();
-                    if (made_97_25_.index() != 1) {
-                        ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_97_25_), "log_sinks",
-                                20, "6", "log_sinks.py", 97, "blocks");
+                if (py::log::on<"log_sinks", 20>()) {
+                    Optional<dict<str, Any>> made_97_25_ =
+                            py::log::emit("log_sinks", 20, "6", "", "log_sinks.py", 97, "blocks");
+                            SNK_KEEP(made_97_25_); SNK_GC();
+                    if (made_97_25_ != none) {
+                        ::snk::_snakehead_log::_deliver(*made_97_25_, "log_sinks", 20, "6",
+                                "log_sinks.py", 97, "blocks");
                                 SNK_KEEP(made_97_25_); SNK_CHECK_GC(97);
                     }
                             SNK_DROP(made_97_25_);
                 }
                         SNK_GC();
                 // L98: raise KeyError("left")
-                SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                        snakehead::box(snakehead::str("left"))), 98);
+                SNK_RAISE(py::exception_with<KeyError>(py::box(str("left"))), 98);
             } SNK_END_WITH
         }
                 SNK_PASS();
-    } SNK_EXCEPT(snakehead::KeyError) {
-        if (snakehead::log::on<"log_sinks", 20>()) {
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                    std::monostate> made_100_21_ =
-                    snakehead::log::emit("log_sinks", 20, "7", "", "log_sinks.py", 100, "blocks");
+    } SNK_EXCEPT(KeyError) {
+        if (py::log::on<"log_sinks", 20>()) {
+            Optional<dict<str, Any>> made_100_21_ =
+                    py::log::emit("log_sinks", 20, "7", "", "log_sinks.py", 100, "blocks");
                     SNK_KEEP(made_100_21_); SNK_GC();
-            if (made_100_21_.index() != 1) {
-                ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_100_21_), "log_sinks", 20,
-                        "7", "log_sinks.py", 100, "blocks");
-                        SNK_KEEP(made_100_21_); SNK_CHECK_GC(100);
+            if (made_100_21_ != none) {
+                ::snk::_snakehead_log::_deliver(*made_100_21_, "log_sinks", 20, "7", "log_sinks.py",
+                        100, "blocks");  SNK_KEEP(made_100_21_); SNK_CHECK_GC(100);
             }
                     SNK_DROP(made_100_21_);
         }
                 SNK_GC();
     } SNK_END_TRY
     // L101: print(cap.messages())
-    snakehead::list<snakehead::str> messages_2 = cap->messages();  SNK_DROP(cap);
-    snakehead::print(messages_2);  SNK_CHECK_GC(101);
+    list<str> messages_2 = cap->messages();  SNK_DROP(cap);
+    py::print(messages_2);  SNK_CHECK_GC(101);
 }
 
 void bad_closure_7::operator()(::snk::_snakehead_log::Record* r)
@@ -805,38 +670,33 @@ void bad_closure_7::operator()(::snk::_snakehead_log::Record* r)
     SNK_DEF("bad", 105, void);
 
     // L106: raise ValueError("no room for " + r.msg)
-    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-            snakehead::box("no room for " + r->msg)), 106);
+    SNK_RAISE(py::exception_with<ValueError>(py::box("no room for " + r->msg)), 106);
 }
 
 void logs_closure_8::operator()(::snk::_snakehead_log::Record* r)
 {
-    SNK_DEF_RECURSIVE("logs", 108, void);
-    SNK_ROOTS(r,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_109_32_);
+    SNK_DEF_RECURSIVE("logs", 108, void);  SNK_ROOTS(r, (Optional<dict<str, Any>>) made_109_32_);
 
-    if (snakehead::log::on<"log_sinks", 40>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_109_32_ =
-                snakehead::log::emit("log_sinks", 40, "from a sink", "", "log_sinks.py", 109,
+    if (py::log::on<"log_sinks", 40>()) {
+        Optional<dict<str, Any>> made_109_32_ =
+                py::log::emit("log_sinks", 40, "from a sink", "", "log_sinks.py", 109,
                 "raising.<locals>.logs");  SNK_KEEP(made_109_32_); SNK_GC();
-        if (made_109_32_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_109_32_), "log_sinks", 40,
-                    "from a sink", "log_sinks.py", 109, "raising.<locals>.logs");
+        if (made_109_32_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_109_32_, "log_sinks", 40, "from a sink",
+                    "log_sinks.py", 109, "raising.<locals>.logs");
                     SNK_KEEP(made_109_32_); SNK_CHECK_GC(109);
         }
                 SNK_DROP(made_109_32_);
     }
             SNK_GC();
-    snakehead::print("handled", r->msg);  SNK_DROP(r); SNK_CHECK_GC(110);
+    py::print("handled", r->msg);  SNK_DROP(r); SNK_CHECK_GC(110);
 }
 
 void lambda_closure_9::operator()(::snk::_snakehead_log::Record* r)
 {
     SNK_DEF("<lambda>", 116, void);
 
-    snakehead::print("after it", r->msg);  SNK_CHECK(116);
+    py::print("after it", r->msg);  SNK_CHECK(116);
 }
 
 // L104: def raising() -> None:
@@ -844,118 +704,89 @@ void raising()
 {
     SNK_DEF("raising", 104, void);
 
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> bad = bad_closure_7{};
+    fn<void(::snk::_snakehead_log::Record*)> bad = bad_closure_7{};
 
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> logs = logs_closure_8{};
-            SNK_ROOTS(bad, logs,
-                    (
-                    std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                    std::monostate>) made_113_20_,
-                    (
-                    std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                    std::monostate>) made_114_24_,
-                    (
-                    std::pair<snakehead::Int,
-                    snakehead::fn<void(::snk::_snakehead_log::Record*)>>) tmp_1,
-                    (
-                    std::pair<snakehead::Int,
-                    snakehead::fn<void(::snk::_snakehead_log::Record*)>>) tmp_2,
-                    (
-                    std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                    std::monostate>) made_117_20_,
-                    (
-                    std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                    std::monostate>) made_119_17_,
-                    (
-                    std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                    std::monostate>) made_120_17_);
+    fn<void(::snk::_snakehead_log::Record*)> logs = logs_closure_8{};
+            SNK_ROOTS(bad, logs, (Optional<dict<str, Any>>) made_113_20_,
+                    (Optional<dict<str, Any>>) made_114_24_,
+                    (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_1,
+                    (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_2,
+                    (Optional<dict<str, Any>>) made_117_20_,
+                    (Optional<dict<str, Any>>) made_119_17_,
+                    (Optional<dict<str, Any>>) made_120_17_);
 
-    ::snk::_snakehead_log::configure(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, bad,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK_GC(112);
-    if (snakehead::log::on<"log_sinks", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_113_20_ =
-                snakehead::log::emit("log_sinks", 20, "lost", "", "log_sinks.py", 113, "raising");
+    ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
+            Optional<dict<str, Int>>{py::nothing}, bad, Optional<list<str>>{py::nothing},
+            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK_GC(112);
+    if (py::log::on<"log_sinks", 20>()) {
+        Optional<dict<str, Any>> made_113_20_ =
+                py::log::emit("log_sinks", 20, "lost", "", "log_sinks.py", 113, "raising");
                 SNK_KEEP(made_113_20_); SNK_GC();
-        if (made_113_20_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_113_20_), "log_sinks", 20, "lost",
-                    "log_sinks.py", 113, "raising");  SNK_KEEP(made_113_20_); SNK_CHECK_GC(113);
+        if (made_113_20_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_113_20_, "log_sinks", 20, "lost", "log_sinks.py",
+                    113, "raising");  SNK_KEEP(made_113_20_); SNK_CHECK_GC(113);
         }
                 SNK_DROP(made_113_20_);
     }
             SNK_GC();
-    if (snakehead::log::on<"log_sinks", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_114_24_ =
-                snakehead::log::emit("log_sinks", 20, "lost too", "", "log_sinks.py", 114,
-                "raising");  SNK_KEEP(made_114_24_); SNK_GC();
-        if (made_114_24_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_114_24_), "log_sinks", 20,
-                    "lost too", "log_sinks.py", 114, "raising");
-                    SNK_KEEP(made_114_24_); SNK_CHECK_GC(114);
+    if (py::log::on<"log_sinks", 20>()) {
+        Optional<dict<str, Any>> made_114_24_ =
+                py::log::emit("log_sinks", 20, "lost too", "", "log_sinks.py", 114, "raising");
+                SNK_KEEP(made_114_24_); SNK_GC();
+        if (made_114_24_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_114_24_, "log_sinks", 20, "lost too",
+                    "log_sinks.py", 114, "raising");  SNK_KEEP(made_114_24_); SNK_CHECK_GC(114);
         }
                 SNK_DROP(made_114_24_);
     }
             SNK_GC();
-    snakehead::print("the program goes on");  SNK_GC();
+    py::print("the program goes on");  SNK_GC();
     // L116: log.configure(sink=log.tee((0, bad), (0, lambda r: print("after it", r.msg))))
-    std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>> tmp_1 =
-            std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>>{0, bad};
+    std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>> tmp_1 =
+            std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{0, bad};
             SNK_KEEP(tmp_1); SNK_DROP(bad);
-    std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>> tmp_2 =
-            std::pair<snakehead::Int, snakehead::fn<void(::snk::_snakehead_log::Record*)>>{0,
-            lambda_closure_9{}};  SNK_KEEP(tmp_2);
-    snakehead::fn<void(::snk::_snakehead_log::Record*)> tee_1 =
+    std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>> tmp_2 =
+            std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{0, lambda_closure_9{}};
+            SNK_KEEP(tmp_2);
+    fn<void(::snk::_snakehead_log::Record*)> tee_1 =
             ::snk::_snakehead_log::tee(
-            snakehead::tuple_of<std::pair<snakehead::Int,
-            snakehead::fn<void(::snk::_snakehead_log::Record*)>>>{tmp_1, tmp_2});
+            tuple_of<std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>>{tmp_1, tmp_2});
             SNK_DROP(tmp_1, tmp_2); SNK_CHECK(116);
-    ::snk::_snakehead_log::configure(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, tee_1,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK(116);
-    if (snakehead::log::on<"log_sinks", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_117_20_ =
-                snakehead::log::emit("log_sinks", 20, "kept", "", "log_sinks.py", 117, "raising");
+    ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
+            Optional<dict<str, Int>>{py::nothing}, tee_1, Optional<list<str>>{py::nothing},
+            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(116);
+    if (py::log::on<"log_sinks", 20>()) {
+        Optional<dict<str, Any>> made_117_20_ =
+                py::log::emit("log_sinks", 20, "kept", "", "log_sinks.py", 117, "raising");
                 SNK_KEEP(made_117_20_); SNK_GC();
-        if (made_117_20_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_117_20_), "log_sinks", 20, "kept",
-                    "log_sinks.py", 117, "raising");  SNK_KEEP(made_117_20_); SNK_CHECK_GC(117);
+        if (made_117_20_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_117_20_, "log_sinks", 20, "kept", "log_sinks.py",
+                    117, "raising");  SNK_KEEP(made_117_20_); SNK_CHECK_GC(117);
         }
                 SNK_DROP(made_117_20_);
     }
             SNK_GC();
-    ::snk::_snakehead_log::configure(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, logs,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-            std::in_place_index<1>});  SNK_DROP(logs); SNK_CHECK(118);
-    if (snakehead::log::on<"log_sinks", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_119_17_ =
-                snakehead::log::emit("log_sinks", 20, "a", "", "log_sinks.py", 119, "raising");
+    ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
+            Optional<dict<str, Int>>{py::nothing}, logs, Optional<list<str>>{py::nothing},
+            Optional<dict<str, Any>>{py::nothing});  SNK_DROP(logs); SNK_CHECK(118);
+    if (py::log::on<"log_sinks", 20>()) {
+        Optional<dict<str, Any>> made_119_17_ =
+                py::log::emit("log_sinks", 20, "a", "", "log_sinks.py", 119, "raising");
                 SNK_KEEP(made_119_17_); SNK_GC();
-        if (made_119_17_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_119_17_), "log_sinks", 20, "a",
-                    "log_sinks.py", 119, "raising");  SNK_KEEP(made_119_17_); SNK_CHECK_GC(119);
+        if (made_119_17_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_119_17_, "log_sinks", 20, "a", "log_sinks.py",
+                    119, "raising");  SNK_KEEP(made_119_17_); SNK_CHECK_GC(119);
         }
                 SNK_DROP(made_119_17_);
     }
             SNK_GC();
-    if (snakehead::log::on<"log_sinks", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_120_17_ =
-                snakehead::log::emit("log_sinks", 20, "b", "", "log_sinks.py", 120, "raising");
+    if (py::log::on<"log_sinks", 20>()) {
+        Optional<dict<str, Any>> made_120_17_ =
+                py::log::emit("log_sinks", 20, "b", "", "log_sinks.py", 120, "raising");
                 SNK_KEEP(made_120_17_); SNK_GC();
-        if (made_120_17_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_120_17_), "log_sinks", 20, "b",
-                    "log_sinks.py", 120, "raising");  SNK_KEEP(made_120_17_); SNK_CHECK_GC(120);
+        if (made_120_17_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_120_17_, "log_sinks", 20, "b", "log_sinks.py",
+                    120, "raising");  SNK_KEEP(made_120_17_); SNK_CHECK_GC(120);
         }
                 SNK_DROP(made_120_17_);
     }
@@ -963,7 +794,7 @@ void raising()
 }
 
 // L123: def later(f: Callable[[], None]) -> None:
-SNK_SMALL void later(snakehead::fn<void()> f)
+SNK_SMALL void later(fn<void()> f)
 {
     SNK_DEF("later", 123, void);  SNK_ROOTS(f);
 
@@ -972,19 +803,15 @@ SNK_SMALL void later(snakehead::fn<void()> f)
 
 void lambda_closure_10::operator()()
 {
-    SNK_DEF("<lambda>", 133, void);
-    SNK_ROOTS(
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_133_41_);
+    SNK_DEF("<lambda>", 133, void);  SNK_ROOTS((Optional<dict<str, Any>>) made_133_41_);
 
-    if (snakehead::log::on<"log_sinks", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_133_41_ =
-                snakehead::log::emit("log_sinks", 20, "in a lambda", "", "log_sinks.py", 133,
+    if (py::log::on<"log_sinks", 20>()) {
+        Optional<dict<str, Any>> made_133_41_ =
+                py::log::emit("log_sinks", 20, "in a lambda", "", "log_sinks.py", 133,
                 "main.<locals>.<lambda>");  SNK_KEEP(made_133_41_); SNK_GC();
-        if (made_133_41_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_133_41_), "log_sinks", 20,
-                    "in a lambda", "log_sinks.py", 133, "main.<locals>.<lambda>");
+        if (made_133_41_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_133_41_, "log_sinks", 20, "in a lambda",
+                    "log_sinks.py", 133, "main.<locals>.<lambda>");
                     SNK_KEEP(made_133_41_); SNK_CHECK_GC(133);
         }
                 SNK_DROP(made_133_41_);
@@ -997,12 +824,12 @@ void main()
 {
     SNK_DEF("main", 127, void);
 
-    ::snk::log_sinks::kinds();  SNK_CHECK_GC(128);
-    ::snk::log_sinks::tees();  SNK_CHECK(129);
-    ::snk::log_sinks::standard();  SNK_CHECK(130);
-    ::snk::log_sinks::blocks();  SNK_CHECK(131);
-    ::snk::log_sinks::raising();  SNK_CHECK(132);
-    ::snk::log_sinks::later(lambda_closure_10{});  SNK_CHECK(133);
+    log_sinks::kinds();  SNK_CHECK_GC(128);
+    log_sinks::tees();  SNK_CHECK(129);
+    log_sinks::standard();  SNK_CHECK(130);
+    log_sinks::blocks();  SNK_CHECK(131);
+    log_sinks::raising();  SNK_CHECK(132);
+    log_sinks::later(lambda_closure_10{});  SNK_CHECK(133);
 }
 
 // log_sinks.py's top, which the initialisation runs.
@@ -1017,14 +844,14 @@ void snk_h_top()
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -1033,55 +860,55 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::log_sinks::snk_h_init();  SNK_CHECK(127);
-    ::snk::log_sinks::main();  SNK_CHECK(137);
+    log_sinks::snk_h_init();  SNK_CHECK(127);
+    log_sinks::main();  SNK_CHECK(137);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Out::trace_fields(snakehead::Tracer& t) const
+void Out::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Out, "Out", "__main__");
 
-void Counter::trace_fields(snakehead::Tracer& t) const
+void Counter::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Counter, "Counter", "__main__");
 
-void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->snk_u_ZuZusnakehead_self);
+    py::trace(t, this->snk_u_ZuZusnakehead_self);
 }
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_3::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_3::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->snk_u_ZuZusnakehead_self);
+    py::trace(t, this->snk_u_ZuZusnakehead_self);
 }
 
-void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_5::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_5::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->snk_u_ZuZusnakehead_self);
+    py::trace(t, this->snk_u_ZuZusnakehead_self);
 }
 
-void lambda_closure_6::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_6::trace_fields(py::Tracer&) const {}
 
-void bad_closure_7::trace_fields(snakehead::Tracer&) const {}
+void bad_closure_7::trace_fields(py::Tracer&) const {}
 
-void logs_closure_8::trace_fields(snakehead::Tracer&) const {}
+void logs_closure_8::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_9::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_9::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_10::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_10::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::log_sinks

@@ -14,7 +14,7 @@ import snakehead;
 namespace snk::snk_u_a_Zub {
 
 // L1: def twice(x: int) -> int:
-SNK_SMALL snakehead::Int twice(snakehead::Int x)
+SNK_SMALL Int twice(Int x)
 {
     return x * 2;
 }

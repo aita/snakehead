@@ -17,122 +17,122 @@ import snakehead;
 
 namespace snk::fault_class_method {
 
+using py::ValueError;
+
+constexpr const char* snk_file_ = "fault_class_method.py";
+
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void Level::init_(snakehead::Int n)
+SNK_SMALL void Level::init_(Int n)
 {
     SNK_DEF("__init__", 6, void);
 
-    _n = 0;  SNK_ROOTS(this);
+    this->_n = 0;  SNK_ROOTS(this);
     snk_h_set_n(n);  SNK_CHECK_GC(8);
 }
 
 // L11: def n(self) -> int:
-SNK_SMALL snakehead::Int Level::n()
+SNK_SMALL Int Level::n()
 {
-    return _n;
+    return this->_n;
 }
 
 // L15: def n(self, value: int) -> None:
-void Level::snk_h_set_n(snakehead::Int value)
+void Level::snk_h_set_n(Int value)
 {
-    SNK_DEF("n", 15, void);  SNK_ROOTS(this, value, (snakehead::str) text_1);
+    SNK_DEF("n", 15, void);  SNK_ROOTS(this, value, (str) text_1);
 
     if (value > 9) {
         // L17: raise ValueError(self.text(value))
-        snakehead::str text_1 = text(value);  SNK_KEEP(text_1); SNK_CHECK_GC(17);
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(text_1)), 17);
+        str text_1 = text(value);  SNK_KEEP(text_1); SNK_CHECK_GC(17);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(text_1)), 17);
     }
-    _n = snakehead::stored<snakehead::Int>(this, value);
+    this->_n = py::stored<Int>(this, value);
 }
 
 // L21: def text(value: int) -> str:
-SNK_SMALL snakehead::str Level::text(snakehead::Int value)
+SNK_SMALL str Level::text(Int value)
 {
-    SNK_DEF("text", 21, snakehead::str);  SNK_ROOTS((snakehead::str) value_1);
+    SNK_DEF("text", 21, str);  SNK_ROOTS((str) value_1);
 
     // L22: return "level " + str(value)
-    snakehead::str value_1 = snakehead::format("level ", value);
-            SNK_KEEP(value_1); SNK_CHECK_GC(22);
+    str value_1 = py::format("level ", value);  SNK_KEEP(value_1); SNK_CHECK_GC(22);
     return value_1;
 }
 
 // L25: def parse(cls, s: str) -> "Level":
-SNK_SMALL Level* Level::parse(snakehead::str s)
+SNK_SMALL Level* Level::parse(str s)
 {
-    SNK_DEF("parse", 25, Level*);  SNK_ROOTS(this, (snakehead::Int) tmp_1);
+    SNK_DEF("parse", 25, Level*);  SNK_ROOTS(this, (Int) tmp_1);
 
     // L26: return cls(int(s))
-    snakehead::Int tmp_1 = snakehead::parse_int(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-    Level* snk_h_new_0_Level_1_1 = snk_h_new_0_Level_1(tmp_1);  SNK_CHECK(26);
-    return snk_h_new_0_Level_1_1;
+    Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+    Level* new_0_Level = snk_h_new_0_Level_1(tmp_1);  SNK_CHECK(26);
+    return new_0_Level;
 }
 
 // L25: def parse(cls, s: str) -> "Level":
-Level* Level::snk_h_new_0_Level_1(snakehead::Int snk_h_maker_arg0)
+Level* Level::snk_h_new_0_Level_1(Int maker_arg0)
 {
-    SNK_LIB_DEF(Level*);  SNK_ROOTS(snk_h_maker_arg0, (Level*) level_1);
+    SNK_LIB_DEF(Level*);  SNK_ROOTS(maker_arg0, (Level*) level_1);
 
     // L25: def parse(cls, s: str) -> "Level":
     //          return cls(int(s))
-    Level* level_1 = snakehead::init_rooted(snakehead::make<Level>(), snk_h_maker_arg0);
-            SNK_KEEP(level_1); SNK_DROP(snk_h_maker_arg0); SNK_CHECK_GC(25);
+    Level* level_1 = py::init_rooted(py::make<Level>(), maker_arg0);
+            SNK_KEEP(level_1); SNK_DROP(maker_arg0); SNK_CHECK_GC(25);
     return level_1;
 }
 
 // L29: class Deep(Level):
-SNK_SMALL Level* Deep::snk_h_new_0_Level_1(snakehead::Int snk_h_maker_arg0)
+SNK_SMALL Level* Deep::snk_h_new_0_Level_1(Int maker_arg0)
 {
-    SNK_LIB_DEF(Level*);  SNK_ROOTS(snk_h_maker_arg0, (Deep*) deep_1);
+    SNK_LIB_DEF(Level*);  SNK_ROOTS(maker_arg0, (Deep*) deep_1);
 
     // L29: class Deep(Level):
     //          pass
 
-    Deep* deep_1 = snakehead::init_rooted(snakehead::make<Deep>(), snk_h_maker_arg0);
-            SNK_KEEP(deep_1); SNK_DROP(snk_h_maker_arg0); SNK_CHECK_GC(29);
+    Deep* deep_1 = py::init_rooted(py::make<Deep>(), maker_arg0);
+            SNK_KEEP(deep_1); SNK_DROP(maker_arg0); SNK_CHECK_GC(29);
     return deep_1;
 }
 
 // L33: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 33, void);
-    SNK_ROOTS((Level*) parse_1, (snakehead::str) tmp_1, (Level*) parse_2);
+    SNK_DEF("main", 33, void);  SNK_ROOTS((Level*) parse_1, (str) tmp_1, (Level*) parse_2);
 
     // L34: print(Deep.parse("4").n)
-    Level* parse_1 = snakehead::class_object<Deep>()->parse("4");
-            SNK_KEEP(parse_1); SNK_CHECK_GC(34);
-    snakehead::print(parse_1->n());  SNK_DROP(parse_1); SNK_CHECK_GC(34);
+    Level* parse_1 = py::class_object<Deep>()->parse("4");  SNK_KEEP(parse_1); SNK_CHECK_GC(34);
+    py::print(parse_1->n());  SNK_DROP(parse_1); SNK_CHECK_GC(34);
     SNK_TRY {
-        snakehead::class_object<Level>()->parse("x");  SNK_CHECK_GC(36);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        py::class_object<Level>()->parse("x");  SNK_CHECK_GC(36);
+    } SNK_EXCEPT(ValueError, e) {
         // L38: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(38);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(38);
     } SNK_END_TRY
     // L39: print(Deep.parse("12").n)
-    Level* parse_2 = snakehead::class_object<Deep>()->parse("12");
-            SNK_KEEP(parse_2); SNK_CHECK_GC(39);
-    snakehead::print(parse_2->n());  SNK_DROP(parse_2); SNK_CHECK_GC(39);
+    Level* parse_2 = py::class_object<Deep>()->parse("12");  SNK_KEEP(parse_2); SNK_CHECK_GC(39);
+    py::print(parse_2->n());  SNK_DROP(parse_2); SNK_CHECK_GC(39);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Level::trace_fields(snakehead::Tracer& t) const
+void Level::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_n);
+    py::trace(t, this->_n);
 }
 
 SNK_CLASS_TABLES(Level, "Level", "__main__");
 
-void Deep::trace_fields(snakehead::Tracer& t) const
+void Deep::trace_fields(py::Tracer& t) const
 {
     Level::trace_fields(t);
 }
 
-const snakehead::GcType Deep::gc_type{sizeof(Deep), &snakehead::trace_object<Deep>,
-        Level::gc_type.finalize, false, 0, &Deep::descriptor};
-const snakehead::Descriptor Deep::descriptor{"Deep", &Level::descriptor, &Deep::gc_type, "__main__",
-        snakehead::type_id("__main__", "Deep"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Deep>, 1, snakehead::ancestors<Level>};
+const py::GcType Deep::gc_type{sizeof(Deep), &py::trace_object<Deep>, Level::gc_type.finalize,
+        false, 0, &Deep::descriptor};
+const py::Descriptor Deep::descriptor{"Deep", &Level::descriptor, &Deep::gc_type, "__main__",
+        py::type_id("__main__", "Deep"), py::Kind::Class, 0, py::object_offset_of<Deep>, 1,
+        py::ancestors<Level>};
 
 }  // namespace snk::fault_class_method

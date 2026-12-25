@@ -22,78 +22,83 @@ import snakehead;
 
 namespace snk::catch_fault_model {
 
+using py::Any, py::AttributeError, py::BaseException, py::IndexError, py::LookupError,
+        py::TypeError, py::ValueError;
+
+constexpr const char* snk_file_ = "catch_fault_model.py";
+
 // L14: def __init__(self) -> None:
 SNK_SMALL void A::init_()
 {
-    n = 1;
+    this->n = 1;
 }
 
 // L17: def val(self) -> int:
-snakehead::Int A::val()
+Int A::val()
 {
     return 1;
 }
 
 // L22: def val(self) -> int:
-snakehead::Int B::val()
+Int B::val()
 {
-    SNK_DEF("val", 22, snakehead::Int);
+    SNK_DEF("val", 22, Int);
 
-    if (n > 0) {
+    if (this->n > 0) {
         // L24: raise E()
-        SNK_RAISE(snakehead::make<E>(), 24);
+        SNK_RAISE(py::make<E>(), 24);
     }
     return 2;
 }
 
 // L28: def first(xs: list[int]) -> int:
-snakehead::Int first(snakehead::list<snakehead::Int> xs)
+Int first(list<Int> xs)
 {
-    SNK_DEF("first", 28, snakehead::Int);
+    SNK_DEF("first", 28, Int);
 
-    snakehead::Int result = 0;
+    Int result = 0;
     SNK_TRY {
         // L30: return xs[0]
-        snakehead::Int item_1{};
+        Int item_1{};
         SNK_REQUIRE(xs.item(0, item_1), 30);
         result = item_1;
-    } SNK_EXCEPT(snakehead::Exception) {
+    } SNK_EXCEPT(Exception) {
         result = 0;
-    } SNK_END_GUARD  SNK_ROOTS(result); snakehead::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left(); SNK_GC();
     return result;
 }
 
 // L35: def double(d: dict[int, int]) -> None:
-void double_(snakehead::dict<snakehead::Int, snakehead::Int> d)
+void double_(dict<Int, Int> d)
 {
-    SNK_DEF("double", 35, void);  SNK_ROOTS(d, (snakehead::Int) k);
+    SNK_DEF("double", 35, void);  SNK_ROOTS(d, (Int) k);
 
     SNK_TRY {
-        for (snakehead::Int k : d) {  SNK_KEEP(k); SNK_POLL(38);
+        for (Int k : d) {  SNK_KEEP(k); SNK_POLL(38);
             if (k < 10) {  SNK_GC();
                 d.set(k * 10, 0);
             }
         }
                 SNK_CHECK(38);
-    } SNK_EXCEPT(snakehead::Exception) {
-        snakehead::print("caught");  SNK_GC();
+    } SNK_EXCEPT(Exception) {
+        py::print("caught");  SNK_GC();
     } SNK_END_TRY
 }
 
 // L45: def third(xs: list[int]) -> int:
-snakehead::Int third(snakehead::list<snakehead::Int> xs)
+Int third(list<Int> xs)
 {
-    SNK_DEF("third", 45, snakehead::Int);
+    SNK_DEF("third", 45, Int);
 
-    snakehead::Int result = 0;
+    Int result = 0;
     SNK_TRY {
         // L47: return xs[3]
-        snakehead::Int item_1{};
+        Int item_1{};
         SNK_REQUIRE(xs.item(3, item_1), 47);
         result = item_1;
-    } SNK_EXCEPT(snakehead::IndexError) {
+    } SNK_EXCEPT(IndexError) {
         result = 0;
-    } SNK_END_GUARD  SNK_ROOTS(result); snakehead::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left(); SNK_GC();
     return result;
 }
 
@@ -106,137 +111,132 @@ double ratio(double a, double b)
     SNK_TRY {
         // L54: return a / b
         double div_1{};
-        SNK_REQUIRE(snakehead::div(a, b, div_1), 54);
+        SNK_REQUIRE(py::div(a, b, div_1), 54);
         result = div_1;
-    } SNK_EXCEPT(snakehead::Exception) {
+    } SNK_EXCEPT(Exception) {
         result = 0.0;
-    } SNK_END_GUARD  snakehead::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     return result;
 }
 
 // L59: def check(n: int) -> int:
-snakehead::Int check(snakehead::Int n)
+Int check(Int n)
 {
-    SNK_DEF("check", 59, snakehead::Int);
+    SNK_DEF("check", 59, Int);
 
     if (n < 0) {
         // L61: raise ValueError("negative")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("negative"))), 61);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative"))), 61);
     }
     return n;
 }
 
 // L65: def guarded(n: int) -> int:
-snakehead::Int guarded(snakehead::Int n)
+Int guarded(Int n)
 {
-    SNK_DEF("guarded", 65, snakehead::Int);
+    SNK_DEF("guarded", 65, Int);
 
-    snakehead::Int result = 0;
+    Int result = 0;
     SNK_TRY {
         // L67: return check(n)
-        snakehead::Int check_1 = ::snk::catch_fault_model::check(n);  SNK_CHECK(67);
+        Int check_1 = catch_fault_model::check(n);  SNK_CHECK(67);
         result = check_1;
-    } SNK_EXCEPT(snakehead::Exception) {
+    } SNK_EXCEPT(Exception) {
         result = 0;
-    } SNK_END_GUARD  SNK_ROOTS(result); snakehead::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left(); SNK_GC();
     return result;
 }
 
 // L72: def sign(n: int) -> int:
-snakehead::Int sign(snakehead::Int n)
+Int sign(Int n)
 {
-    SNK_DEF("sign", 72, snakehead::Int);
+    SNK_DEF("sign", 72, Int);
 
-    snakehead::Int result = 0;
+    Int result = 0;
     bool returning = false;  SNK_ROOTS(n, result);
     SNK_TRY {
         if (n < 0) {
             // L75: raise ValueError("negative")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("negative"))), 75);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative"))), 75);
         }
-    } SNK_EXCEPT(snakehead::ValueError) {
+    } SNK_EXCEPT(ValueError) {
         result = 0;  SNK_KEEP(result);
         returning = true;
-    } SNK_END_GUARD  snakehead::expect_none_left();
+    } SNK_END_GUARD  py::expect_none_left();
     if (returning)
         return result;  SNK_GC();
     return n;
 }
 
 // L81: def typed() -> int:
-snakehead::Int typed()
+Int typed()
 {
-    SNK_DEF("typed", 81, snakehead::Int);
+    SNK_DEF("typed", 81, Int);
 
-    snakehead::Int result = 0;  SNK_ROOTS(result);
+    Int result = 0;  SNK_ROOTS(result);
     SNK_TRY {
         // L83: raise TypeError("no")
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
-                snakehead::box(snakehead::str("no"))), 83);
-    } SNK_EXCEPT(snakehead::TypeError) {
+        SNK_RAISE(py::exception_with<TypeError>(py::box(str("no"))), 83);
+    } SNK_EXCEPT(TypeError) {
         result = 0;  SNK_KEEP(result);
-    } SNK_END_GUARD  snakehead::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     return result;
 }
 
 // L88: def lookup_error() -> str:
-snakehead::str lookup_error()
+str lookup_error()
 {
-    SNK_DEF("lookup_error", 88, snakehead::str);
+    SNK_DEF("lookup_error", 88, str);
 
-    snakehead::str result = {};  SNK_ROOTS(result);
+    str result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L90: raise LookupError("bad")
-        SNK_RAISE(snakehead::exception_with<snakehead::LookupError>(
-                snakehead::box(snakehead::str("bad"))), 90);
-    } SNK_EXCEPT(snakehead::LookupError) {
+        SNK_RAISE(py::exception_with<LookupError>(py::box(str("bad"))), 90);
+    } SNK_EXCEPT(LookupError) {
         result = "lookup";  SNK_KEEP(result);
-    } SNK_END_GUARD  snakehead::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     return result;
 }
 
 // L95: def not_str(n: int) -> str:
-snakehead::str not_str(snakehead::Int n)
+str not_str(Int n)
 {
-    SNK_DEF("not_str", 95, snakehead::str);
+    SNK_DEF("not_str", 95, str);
 
-    snakehead::str result = {};  SNK_ROOTS(n, result);
+    str result = {};  SNK_ROOTS(n, result);
     SNK_TRY {
         // L97: raise ValueError(n)
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(n)), 97);
-    } SNK_EXCEPT(snakehead::ValueError) {
+        SNK_RAISE(py::exception_with<ValueError>(py::box(n)), 97);
+    } SNK_EXCEPT(ValueError) {
         result = "int argument";  SNK_KEEP(result);
-    } SNK_END_GUARD  SNK_DROP(n); snakehead::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(n); py::expect_none_left(); SNK_GC();
     return result;
 }
 
 // L102: def two_args(n: int) -> str:
-snakehead::str two_args(snakehead::Int n)
+str two_args(Int n)
 {
-    SNK_DEF("two_args", 102, snakehead::str);
+    SNK_DEF("two_args", 102, str);
 
-    snakehead::str result = {};  SNK_ROOTS(n, result);
+    str result = {};  SNK_ROOTS(n, result);
     SNK_TRY {
         // L104: raise ValueError("bad", n)
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("bad")), snakehead::box(n)), 104);
-    } SNK_EXCEPT(snakehead::ValueError) {
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("bad")), py::box(n)), 104);
+    } SNK_EXCEPT(ValueError) {
         result = "two arguments";  SNK_KEEP(result);
-    } SNK_END_GUARD  SNK_DROP(n); snakehead::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(n); py::expect_none_left(); SNK_GC();
     return result;
 }
 
 // L109: def call_val(a: A) -> int:
-snakehead::Int call_val(A* a)
+Int call_val(A* a)
 {
-    SNK_DEF("call_val", 109, snakehead::Int);
+    SNK_DEF("call_val", 109, Int);
 
-    snakehead::Int result = 0;
+    Int result = 0;
     SNK_TRY {
         // L111: return a.val()
-        snakehead::Int val_1 = a->val();  SNK_CHECK(111);
+        Int val_1 = a->val();  SNK_CHECK(111);
         result = val_1;
     } SNK_EXCEPT(E) {
         result = -1;
@@ -245,119 +245,105 @@ snakehead::Int call_val(A* a)
 }
 
 // L116: def attribute(a: A, name: str) -> None:
-void attribute(A* a, snakehead::str name)
+void attribute(A* a, str name)
 {
     SNK_DEF("attribute", 116, void);
 
-    snakehead::Any v;  SNK_ROOTS(a, name, v, (snakehead::Any) tmp_1);
+    Any v;  SNK_ROOTS(a, name, v, (Any) tmp_1);
     SNK_TRY {
         // L118: v: Any = getattr(a, name)
-        snakehead::Any tmp_1 = snakehead::reflect::getattr(a, name);
-                SNK_KEEP(tmp_1, a, name); SNK_CHECK_GC(118);
+        Any tmp_1 = py::reflect::getattr(a, name);  SNK_KEEP(tmp_1, a, name); SNK_CHECK_GC(118);
         v = tmp_1;  SNK_KEEP(v); SNK_DROP(tmp_1);
-    } SNK_EXCEPT(snakehead::AttributeError) {
-        v = snakehead::Any();  SNK_KEEP(v); SNK_GC();
+    } SNK_EXCEPT(AttributeError) {
+        v = Any();  SNK_KEEP(v); SNK_GC();
     } SNK_END_GUARD  SNK_DROP(a, name); SNK_PASS();
-    snakehead::print(v.is_none());  SNK_DROP(v); SNK_GC();
+    py::print(v.is_none());  SNK_DROP(v); SNK_GC();
 }
 
 // L124: def main() -> None:
 void main()
 {
     SNK_DEF("main", 124, void);
-    SNK_ROOTS((snakehead::stack<A>) a_obj, (snakehead::stack<B>) b_obj,
-            (snakehead::list<snakehead::Int>) empty, (snakehead::Int) first_1,
-            (snakehead::Int) third_1, (snakehead::Int) guarded_1, (snakehead::Int) sign_1,
-            (snakehead::str) not_str_1, (snakehead::Int) call_val_1, (snakehead::Int) call_val_2);
+    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<B>) b_obj, (list<Int>) empty, (Int) first_1,
+            (Int) third_1, (Int) guarded_1, (Int) sign_1, (str) not_str_1, (Int) call_val_1,
+            (Int) call_val_2);
 
-    snakehead::stack<A> a_obj;  SNK_KEEP(a_obj);
-    snakehead::stack<B> b_obj;  SNK_KEEP(b_obj);
-    snakehead::list<snakehead::Int> empty{4};  SNK_KEEP(empty);
+    py::stack<A> a_obj;  SNK_KEEP(a_obj);
+    py::stack<B> b_obj;  SNK_KEEP(b_obj);
+    list<Int> empty{4};  SNK_KEEP(empty);
     empty.clear();  SNK_GC();
     // L127: print(first(empty), first([4]))
-    snakehead::Int first_1 = ::snk::catch_fault_model::first(empty);
+    Int first_1 = catch_fault_model::first(empty);
             SNK_KEEP(first_1); SNK_DROP(empty); SNK_CHECK(127);
-    snakehead::Int first_2 = ::snk::catch_fault_model::first(snakehead::list<snakehead::Int>{4});
-            SNK_CHECK(127);
-    snakehead::print(first_1, first_2);  SNK_KEEP(first_1); SNK_CHECK_GC(127);
-    ::snk::catch_fault_model::double_(snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1}});
-            SNK_CHECK(128);
+    Int first_2 = catch_fault_model::first(list<Int>{4});  SNK_CHECK(127);
+    py::print(first_1, first_2);  SNK_KEEP(first_1); SNK_CHECK_GC(127);
+    catch_fault_model::double_(dict<Int, Int>{{1, 1}});  SNK_CHECK(128);
     // L129: print(third([1, 2]), third([1, 2, 3, 4]))
-    snakehead::Int third_1 = ::snk::catch_fault_model::third(snakehead::list<snakehead::Int>{1, 2});
-            SNK_KEEP(third_1); SNK_CHECK(129);
-    snakehead::Int third_2 = ::snk::catch_fault_model::third(
-            snakehead::list<snakehead::Int>{1, 2, 3, 4});  SNK_CHECK(129);
-    snakehead::print(third_1, third_2);  SNK_KEEP(third_1); SNK_CHECK_GC(129);
+    Int third_1 = catch_fault_model::third(list<Int>{1, 2});  SNK_KEEP(third_1); SNK_CHECK(129);
+    Int third_2 = catch_fault_model::third(list<Int>{1, 2, 3, 4});  SNK_CHECK(129);
+    py::print(third_1, third_2);  SNK_KEEP(third_1); SNK_CHECK_GC(129);
     // L130: print(ratio(1.0, 0.0), ratio(1.0, 4.0))
-    double ratio_1 = ::snk::catch_fault_model::ratio(1.0, 0.0);  SNK_CHECK(130);
-    double ratio_2 = ::snk::catch_fault_model::ratio(1.0, 4.0);  SNK_CHECK(130);
-    snakehead::print(ratio_1, ratio_2);  SNK_GC();
+    double ratio_1 = catch_fault_model::ratio(1.0, 0.0);  SNK_CHECK(130);
+    double ratio_2 = catch_fault_model::ratio(1.0, 4.0);  SNK_CHECK(130);
+    py::print(ratio_1, ratio_2);  SNK_GC();
     // L131: print(guarded(-1), guarded(5))
-    snakehead::Int guarded_1 = ::snk::catch_fault_model::guarded(-1);
-            SNK_KEEP(guarded_1); SNK_CHECK(131);
-    snakehead::Int guarded_2 = ::snk::catch_fault_model::guarded(5);  SNK_CHECK(131);
-    snakehead::print(guarded_1, guarded_2);  SNK_KEEP(guarded_1); SNK_CHECK_GC(131);
+    Int guarded_1 = catch_fault_model::guarded(-1);  SNK_KEEP(guarded_1); SNK_CHECK(131);
+    Int guarded_2 = catch_fault_model::guarded(5);  SNK_CHECK(131);
+    py::print(guarded_1, guarded_2);  SNK_KEEP(guarded_1); SNK_CHECK_GC(131);
     // L132: print(sign(-3), sign(3))
-    snakehead::Int sign_1 = ::snk::catch_fault_model::sign(-3);  SNK_KEEP(sign_1); SNK_CHECK(132);
-    snakehead::Int sign_2 = ::snk::catch_fault_model::sign(3);  SNK_CHECK(132);
-    snakehead::print(sign_1, sign_2);  SNK_KEEP(sign_1); SNK_CHECK_GC(132);
+    Int sign_1 = catch_fault_model::sign(-3);  SNK_KEEP(sign_1); SNK_CHECK(132);
+    Int sign_2 = catch_fault_model::sign(3);  SNK_CHECK(132);
+    py::print(sign_1, sign_2);  SNK_KEEP(sign_1); SNK_CHECK_GC(132);
     // L133: print(typed())
-    snakehead::Int typed_1 = ::snk::catch_fault_model::typed();  SNK_CHECK(133);
-    snakehead::print(typed_1);  SNK_CHECK_GC(133);
+    Int typed_1 = catch_fault_model::typed();  SNK_CHECK(133);
+    py::print(typed_1);  SNK_CHECK_GC(133);
     // L134: print(lookup_error())
-    snakehead::str lookup_error_1 = ::snk::catch_fault_model::lookup_error();  SNK_CHECK(134);
-    snakehead::print(lookup_error_1);  SNK_CHECK_GC(134);
+    str lookup_error_1 = catch_fault_model::lookup_error();  SNK_CHECK(134);
+    py::print(lookup_error_1);  SNK_CHECK_GC(134);
     // L135: print(not_str(3), two_args(4))
-    snakehead::str not_str_1 = ::snk::catch_fault_model::not_str(3);
-            SNK_KEEP(not_str_1); SNK_CHECK(135);
-    snakehead::str two_args_1 = ::snk::catch_fault_model::two_args(4);  SNK_CHECK(135);
-    snakehead::print(not_str_1, two_args_1);
-            SNK_KEEP(not_str_1); SNK_DROP(not_str_1); SNK_CHECK_GC(135);
+    str not_str_1 = catch_fault_model::not_str(3);  SNK_KEEP(not_str_1); SNK_CHECK(135);
+    str two_args_1 = catch_fault_model::two_args(4);  SNK_CHECK(135);
+    py::print(not_str_1, two_args_1);  SNK_KEEP(not_str_1); SNK_DROP(not_str_1); SNK_CHECK_GC(135);
     // L136: print(call_val(A()), call_val(B()))
-    snakehead::Int call_val_1 = ::snk::catch_fault_model::call_val(snakehead::init(a_obj.make()));
+    Int call_val_1 = catch_fault_model::call_val(py::init(a_obj.make()));
             SNK_KEEP(call_val_1); SNK_CHECK_GC(136);
-    snakehead::Int call_val_2 = ::snk::catch_fault_model::call_val(snakehead::init(b_obj.make()));
+    Int call_val_2 = catch_fault_model::call_val(py::init(b_obj.make()));
             SNK_KEEP(call_val_2); SNK_CHECK_GC(136);
-    snakehead::print(call_val_1, call_val_2);  SNK_KEEP(call_val_1, call_val_2); SNK_CHECK_GC(136);
-    ::snk::catch_fault_model::attribute(snakehead::init(snakehead::make<A>()), "n");
-            SNK_CHECK(137);
-    ::snk::catch_fault_model::attribute(snakehead::init(snakehead::make<A>()), "m");
-            SNK_CHECK(138);
+    py::print(call_val_1, call_val_2);  SNK_KEEP(call_val_1, call_val_2); SNK_CHECK_GC(136);
+    catch_fault_model::attribute(py::init(py::make<A>()), "n");  SNK_CHECK(137);
+    catch_fault_model::attribute(py::init(py::make<A>()), "m");  SNK_CHECK(138);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void E::trace_fields(snakehead::Tracer&) const {}
+void E::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType E::gc_type{sizeof(E), &snakehead::trace_object<E>, nullptr, false, 0,
-        &E::descriptor};
-const snakehead::Descriptor E::descriptor{"E", &snakehead::Exception::descriptor, &E::gc_type,
-        "__main__", snakehead::type_id("__main__", "E"), snakehead::Kind::Class,
-        snakehead::DescFlags::complete, snakehead::object_offset_of<E>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>, &E_table_};
+const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, nullptr, false, 0, &E::descriptor};
+const py::Descriptor E::descriptor{"E", &Exception::descriptor, &E::gc_type, "__main__",
+        py::type_id("__main__", "E"), py::Kind::Class, py::DescFlags::complete,
+        py::object_offset_of<E>, 2, py::ancestors<BaseException, Exception>, &E_table_};
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-const snakehead::GcType A::gc_type{sizeof(A), &snakehead::trace_object<A>, nullptr, false, 0,
-        &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-        snakehead::type_id("__main__", "A"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<A>, 0, nullptr, &A_table_};
+const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<A>, 0, nullptr,
+        &A_table_};
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), &snakehead::trace_object<B>, A::gc_type.finalize,
-        false, 0, &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        snakehead::type_id("__main__", "B"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<B>, 1, snakehead::ancestors<A>, &B_table_};
+const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
+        &B::descriptor};
+const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<B>, 1,
+        py::ancestors<A>, &B_table_};
 
 }  // namespace snk::catch_fault_model

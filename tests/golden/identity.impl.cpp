@@ -17,11 +17,15 @@ import snakehead;
 
 namespace snk::identity {
 
+using py::list, py::none;
+
+constexpr const char* snk_file_ = "identity.py";
+
 // L7: def __init__(self, name: str) -> None:
-SNK_SMALL void Node::init_(snakehead::str name)
+SNK_SMALL void Node::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    parent = nullptr;
+    this->name = py::stored<str>(this, name);
+    this->parent = nullptr;
 }
 
 // L11: def __eq__(self, other: object) -> bool:
@@ -29,8 +33,8 @@ SNK_SMALL bool Node::eq_(Node* other)
 {
     SNK_DEF("__eq__", 11, bool);
 
-    snakehead::print("eq called");
-    return other->name == name;
+    py::print("eq called");
+    return other->name == this->name;
 }
 
 // L20: def root_of(n: Node) -> Node:
@@ -38,10 +42,10 @@ Node* root_of(Node* n)
 {
     SNK_DEF("root_of", 20, Node*);
 
-    while (n->parent != nullptr) {  SNK_POLL(21);
+    while (n->parent != none) {  SNK_POLL(21);
         // L22: n = n.parent
-        SNK_REQUIRE(snakehead::not_none_ok(n->parent, "field 'parent' of 'Node'", "Node"), 22);
-        n = snakehead::not_none(n->parent);
+        SNK_REQUIRE(py::not_none_ok(n->parent, "field 'parent' of 'Node'", "Node"), 22);
+        n = py::not_none(n->parent);
     }
     return n;
 }
@@ -50,88 +54,84 @@ Node* root_of(Node* n)
 void main()
 {
     SNK_DEF("main", 26, void);
-    SNK_ROOTS((snakehead::stack<Node>) node_obj, (snakehead::stack<Leaf>) leaf_obj, (Node*) a,
-            (Node*) b, (Leaf*) leaf, (snakehead::list<Node*>) seen,
-            (snakehead::list<snakehead::str>) snk_h_comp_37_10, (Node*) snk_h_v_n_37_10, (Node*) p,
-            (Node*) q, (Leaf*) r);
+    SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Leaf>) leaf_obj, (Node*) a, (Node*) b,
+            (Leaf*) leaf, (list<Node*>) seen, (list<str>) comp, (Node*) n, (Node*) p, (Node*) q,
+            (Leaf*) r);
 
-    snakehead::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    snakehead::stack<Leaf> leaf_obj;  SNK_KEEP(leaf_obj);
-    Node* a = snakehead::init(snakehead::make<Node>(), "a");  SNK_KEEP(a);
-    Node* b = snakehead::init(snakehead::make<Node>(), "a");  SNK_KEEP(b);
-    Leaf* leaf = snakehead::init(snakehead::make<Leaf>(), "x");  SNK_KEEP(leaf);
+    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Leaf> leaf_obj;  SNK_KEEP(leaf_obj);
+    Node* a = py::init(py::make<Node>(), "a");  SNK_KEEP(a);
+    Node* b = py::init(py::make<Node>(), "a");  SNK_KEEP(b);
+    Leaf* leaf = py::init(py::make<Leaf>(), "x");  SNK_KEEP(leaf);
     leaf->parent = a;
     // L31: print(a is b, a is not b, a == b)
-    bool tmp_1 = snakehead::same_object(a, b);  SNK_CHECK(31);
-    bool tmp_2 = snakehead::same_object(a, b);  SNK_CHECK(31);
-    bool eq_1 = snakehead::reflected(a, b,
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+    bool tmp_1 = py::same_object(a, b);  SNK_CHECK(31);
+    bool tmp_2 = py::same_object(a, b);  SNK_CHECK(31);
+    bool eq_1 = py::reflected(a, b, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_KEEP(a, b); SNK_CHECK_GC(31);
-    snakehead::print(tmp_1, !tmp_2, eq_1);  SNK_GC();
+    py::print(tmp_1, !tmp_2, eq_1);  SNK_GC();
     // L32: print(a is a, root_of(leaf) is a, root_of(a) is a)
-    bool tmp_3 = snakehead::same_object(a, a);  SNK_CHECK(32);
-    Node* root_of_1 = ::snk::identity::root_of(leaf);  SNK_CHECK(32);
-    bool tmp_4 = snakehead::same_object(root_of_1, a);  SNK_CHECK(32);
-    Node* root_of_2 = ::snk::identity::root_of(a);  SNK_CHECK(32);
-    bool tmp_5 = snakehead::same_object(root_of_2, a);  SNK_CHECK(32);
-    snakehead::print(tmp_3, tmp_4, tmp_5);  SNK_GC();
+    bool tmp_3 = py::same_object(a, a);  SNK_CHECK(32);
+    Node* root_of_1 = identity::root_of(leaf);  SNK_CHECK(32);
+    bool tmp_4 = py::same_object(root_of_1, a);  SNK_CHECK(32);
+    Node* root_of_2 = identity::root_of(a);  SNK_CHECK(32);
+    bool tmp_5 = py::same_object(root_of_2, a);  SNK_CHECK(32);
+    py::print(tmp_3, tmp_4, tmp_5);  SNK_GC();
     Node* base = leaf;
     // L34: print(base is leaf, leaf is base, leaf is not a)
-    bool tmp_6 = snakehead::same_object(base, leaf);  SNK_CHECK(34);
-    bool tmp_7 = snakehead::same_object(leaf, base);  SNK_CHECK(34);
-    bool tmp_8 = snakehead::same_object(leaf, a);  SNK_CHECK(34);
-    snakehead::print(tmp_6, tmp_7, !tmp_8);  SNK_GC();
+    bool tmp_6 = py::same_object(base, leaf);  SNK_CHECK(34);
+    bool tmp_7 = py::same_object(leaf, base);  SNK_CHECK(34);
+    bool tmp_8 = py::same_object(leaf, a);  SNK_CHECK(34);
+    py::print(tmp_6, tmp_7, !tmp_8);  SNK_GC();
     // L35: print(leaf.parent is a, a.parent is leaf, b.parent is a)
-    SNK_REQUIRE(snakehead::not_none_ok(leaf->parent, "field 'parent' of 'Leaf'", "Node"), 35);
-            SNK_GC();
-    bool tmp_9 = snakehead::same_object(snakehead::not_none(leaf->parent), a);  SNK_CHECK(35);
-    bool tmp_10 = snakehead::same_object(a->parent, leaf);  SNK_DROP(leaf); SNK_CHECK(35);
-    bool tmp_11 = snakehead::same_object(b->parent, a);  SNK_CHECK(35);
-    snakehead::print(tmp_9, tmp_10, tmp_11);  SNK_GC();
-    snakehead::list<Node*> seen{a, b};  SNK_KEEP(seen);
+    SNK_REQUIRE(py::not_none_ok(leaf->parent, "field 'parent' of 'Leaf'", "Node"), 35);  SNK_GC();
+    bool tmp_9 = py::same_object(py::not_none(leaf->parent), a);  SNK_CHECK(35);
+    bool tmp_10 = py::same_object(a->parent, leaf);  SNK_DROP(leaf); SNK_CHECK(35);
+    bool tmp_11 = py::same_object(b->parent, a);  SNK_CHECK(35);
+    py::print(tmp_9, tmp_10, tmp_11);  SNK_GC();
+    list<Node*> seen{a, b};  SNK_KEEP(seen);
     // L37: print([n.name for n in seen if n is b])
-    snakehead::list<snakehead::str> snk_h_comp_37_10;  SNK_KEEP(snk_h_comp_37_10);
-    for (Node* snk_h_v_n_37_10 : seen) {  SNK_KEEP(snk_h_v_n_37_10); SNK_POLL(37);
+    list<str> comp;  SNK_KEEP(comp);
+    for (Node* n : seen) {  SNK_KEEP(n); SNK_POLL(37);
         // L37: [n.name for n in seen if n is b])
-        bool tmp_12 = snakehead::same_object(snk_h_v_n_37_10, b);  SNK_CHECK(37);
+        bool tmp_12 = py::same_object(n, b);  SNK_CHECK(37);
         if (tmp_12) {  SNK_GC();
-            snk_h_comp_37_10.append(snk_h_v_n_37_10->name);
+            comp.append(n->name);
         }
     }
             SNK_DROP(b);
-    snakehead::print(snk_h_comp_37_10);
-            SNK_KEEP(snk_h_comp_37_10); SNK_DROP(snk_h_comp_37_10); SNK_CHECK_GC(37);
-    bool same = snakehead::same_object(seen.unchecked(0), a);  SNK_DROP(a, seen); SNK_CHECK(38);
-    snakehead::print(same);  SNK_GC();
-    Node* p = snakehead::init(node_obj.make(), "p");  SNK_KEEP(p); SNK_GC();
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(37);
+    bool same = py::same_object(seen.unchecked(0), a);  SNK_DROP(a, seen); SNK_CHECK(38);
+    py::print(same);  SNK_GC();
+    Node* p = py::init(node_obj.make(), "p");  SNK_KEEP(p); SNK_GC();
     Node* q = p;  SNK_KEEP(q);
-    Leaf* r = snakehead::init(leaf_obj.make(), "r");  SNK_KEEP(r); SNK_GC();
+    Leaf* r = py::init(leaf_obj.make(), "r");  SNK_KEEP(r); SNK_GC();
     // L44: print(p is q, p is r, r is not q)
-    bool tmp_13 = snakehead::same_object(p, q);  SNK_CHECK(44);
-    bool tmp_14 = snakehead::same_object(p, r);  SNK_DROP(p); SNK_CHECK(44);
-    bool tmp_15 = snakehead::same_object(r, q);  SNK_DROP(q, r); SNK_CHECK(44);
-    snakehead::print(tmp_13, tmp_14, !tmp_15);  SNK_GC();
+    bool tmp_13 = py::same_object(p, q);  SNK_CHECK(44);
+    bool tmp_14 = py::same_object(p, r);  SNK_DROP(p); SNK_CHECK(44);
+    bool tmp_15 = py::same_object(r, q);  SNK_DROP(q, r); SNK_CHECK(44);
+    py::print(tmp_13, tmp_14, !tmp_15);  SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Node::trace_fields(snakehead::Tracer& t) const
+void Node::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->parent);
+    py::trace(t, this->name);
+    py::trace(t, this->parent);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
 
-void Leaf::trace_fields(snakehead::Tracer& t) const
+void Leaf::trace_fields(py::Tracer& t) const
 {
     Node::trace_fields(t);
 }
 
-const snakehead::GcType Leaf::gc_type{sizeof(Leaf), &snakehead::trace_object<Leaf>,
-        Node::gc_type.finalize, false, 0, &Leaf::descriptor};
-const snakehead::Descriptor Leaf::descriptor{"Leaf", &Node::descriptor, &Leaf::gc_type, "__main__",
-        snakehead::type_id("__main__", "Leaf"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Leaf>, 1, snakehead::ancestors<Node>};
+const py::GcType Leaf::gc_type{sizeof(Leaf), &py::trace_object<Leaf>, Node::gc_type.finalize, false,
+        0, &Leaf::descriptor};
+const py::Descriptor Leaf::descriptor{"Leaf", &Node::descriptor, &Leaf::gc_type, "__main__",
+        py::type_id("__main__", "Leaf"), py::Kind::Class, 0, py::object_offset_of<Leaf>, 1,
+        py::ancestors<Node>};
 
 }  // namespace snk::identity

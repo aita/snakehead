@@ -19,24 +19,28 @@ import snakehead;
 
 namespace snk::dict_hash_once {
 
+using py::dict;
+
+constexpr const char* snk_file_ = "dict_hash_once.py";
+
 // L8: def __init__(self, n: int, log: list[str]) -> None:
-SNK_SMALL void Key::init_(snakehead::Int n, snakehead::list<snakehead::str> log)
+SNK_SMALL void Key::init_(Int n, list<str> log)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
-    this->log = snakehead::stored<snakehead::list<snakehead::str>>(this, log);
+    this->n = py::stored<Int>(this, n);
+    this->log = py::stored<list<str>>(this, log);
 }
 
 // L12: def __hash__(self) -> int:
-SNK_SMALL snakehead::Int Key::hash_()
+SNK_SMALL Int Key::hash_()
 {
-    SNK_DEF("__hash__", 12, snakehead::Int);
+    SNK_DEF("__hash__", 12, Int);
 
-    snakehead::Unrooted unrooted_;
+    py::Unrooted unrooted_;
     // L13: self.log.append(f"h{self.n}")
-    snakehead::list<snakehead::str> snk_u = log;  SNK_ROOTS(this, snk_u, (snakehead::str) value_1);
-    snakehead::str value_1 = snakehead::format("h", n);  SNK_KEEP(value_1); SNK_CHECK_GC(13);
+    list<str> snk_u = this->log;  SNK_ROOTS(this, snk_u, (str) value_1);
+    str value_1 = py::format("h", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(13);
     snk_u.append(value_1);
-    return n % 100;
+    return this->n % 100;
 }
 
 // L16: def __eq__(self, other: object) -> bool:
@@ -44,27 +48,26 @@ SNK_SMALL bool Key::eq_(Key* other)
 {
     SNK_DEF("__eq__", 16, bool);
 
-    snakehead::Unrooted unrooted_;
+    py::Unrooted unrooted_;
     // L17: self.log.append(f"e{self.n}")
-    snakehead::list<snakehead::str> snk_u = log;
-            SNK_ROOTS(this, other, snk_u, (snakehead::str) value_1);
-    snakehead::str value_1 = snakehead::format("e", n);  SNK_KEEP(value_1); SNK_CHECK_GC(17);
+    list<str> snk_u = this->log;  SNK_ROOTS(this, other, snk_u, (str) value_1);
+    str value_1 = py::format("e", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(17);
     snk_u.append(value_1);
-    return n == other->n;
+    return this->n == other->n;
 }
 
 // L22: def __init__(self) -> None:
 SNK_SMALL void Sum::init_()
 {
-    total = 0;
+    this->total = 0;
 }
 
 // L26: def shown(log: list[str]) -> str:
-SNK_SMALL snakehead::str shown(snakehead::list<snakehead::str> log)
+SNK_SMALL str shown(list<str> log)
 {
-    SNK_DEF("shown", 26, snakehead::str);  SNK_ROOTS(log, (snakehead::str) out_);
+    SNK_DEF("shown", 26, str);  SNK_ROOTS(log, (str) out_);
 
-    snakehead::str out_ = snakehead::str(" ").join(log);  SNK_KEEP(out_, log); SNK_GC();
+    str out_ = str(" ").join(log);  SNK_KEEP(out_, log); SNK_GC();
     log.clear();  SNK_DROP(log); SNK_GC();
     return out_;
 }
@@ -73,130 +76,114 @@ SNK_SMALL snakehead::str shown(snakehead::list<snakehead::str> log)
 void main()
 {
     SNK_DEF("main", 32, void);
-    SNK_ROOTS((snakehead::stack<Sum>) sum_obj, (snakehead::stack<Key>) key_obj,
-            (snakehead::stack<Key>) key_obj_1, (snakehead::list<snakehead::str>) log,
-            (snakehead::dict<Key*, snakehead::Int>) d, (Key*) k, (snakehead::str) shown_1, (Sum*) s,
-            (snakehead::Int) old_1, (snakehead::Int) item_1, (snakehead::Int) snk_u,
-            (snakehead::Int) item_2, (snakehead::Int) item_3, (snakehead::Int) item_4,
-            (snakehead::Int) tmp_3, (snakehead::Int) tmp_4, (snakehead::Int) tmp_5,
-            (snakehead::Int) tmp_6, (snakehead::Int) tmp_7, (snakehead::Int) tmp_8,
-            (
-            snakehead::dict<std::pair<snakehead::Int, snakehead::str>,
-            snakehead::Int>) snk_h_comp_53_40,
-            (snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>) pairs,
-            (snakehead::Int) item_5, (snakehead::Int) tmp_9,
-            (snakehead::dict<Key*, snakehead::Int>) none);
+    SNK_ROOTS((py::stack<Sum>) sum_obj, (py::stack<Key>) key_obj, (py::stack<Key>) key_obj_1,
+            (list<str>) log, (dict<Key*, Int>) d, (Key*) k, (str) shown_1, (Sum*) s, (Int) old_1,
+            (Int) item_1, (Int) snk_u, (Int) item_2, (Int) item_3, (Int) item_4, (Int) tmp_3,
+            (Int) tmp_4, (Int) tmp_5, (Int) tmp_6, (Int) tmp_7, (Int) tmp_8,
+            (dict<std::pair<Int, str>, Int>) comp, (dict<std::pair<Int, str>, Int>) pairs,
+            (Int) item_5, (Int) tmp_9, (dict<Key*, Int>) none);
 
-    snakehead::stack<Sum> sum_obj;  SNK_KEEP(sum_obj);
-    snakehead::stack<Key> key_obj;  SNK_KEEP(key_obj);
-    snakehead::stack<Key> key_obj_1;  SNK_KEEP(key_obj_1);
-    snakehead::list<snakehead::str> log;  SNK_KEEP(log);
-    snakehead::dict<Key*, snakehead::Int> d;  SNK_KEEP(d);
-    Key* k = snakehead::init(snakehead::make<Key>(), 3, log);  SNK_KEEP(k);
+    py::stack<Sum> sum_obj;  SNK_KEEP(sum_obj);
+    py::stack<Key> key_obj;  SNK_KEEP(key_obj);
+    py::stack<Key> key_obj_1;  SNK_KEEP(key_obj_1);
+    list<str> log;  SNK_KEEP(log);
+    dict<Key*, Int> d;  SNK_KEEP(d);
+    Key* k = py::init(py::make<Key>(), 3, log);  SNK_KEEP(k);
     d.set(k, 1);  SNK_CHECK(36);
     // L37: print("store", shown(log))
-    snakehead::str shown_1 = ::snk::dict_hash_once::shown(log);
-            SNK_KEEP(shown_1); SNK_CHECK_GC(37);
-    snakehead::print("store", shown_1);  SNK_KEEP(shown_1); SNK_DROP(shown_1); SNK_CHECK_GC(37);
-    Sum* s = snakehead::init(sum_obj.make());  SNK_KEEP(s); SNK_GC();
+    str shown_1 = dict_hash_once::shown(log);  SNK_KEEP(shown_1); SNK_CHECK_GC(37);
+    py::print("store", shown_1);  SNK_KEEP(shown_1); SNK_DROP(shown_1); SNK_CHECK_GC(37);
+    Sum* s = py::init(sum_obj.make());  SNK_KEEP(s); SNK_GC();
     // L39: s.total += d[k]
-    snakehead::Int old_1 = s->total;  SNK_KEEP(old_1);
-    snakehead::Int item_1{};
+    Int old_1 = s->total;  SNK_KEEP(old_1);
+    Int item_1{};
     SNK_REQUIRE(d.item(k, item_1), 39);  SNK_KEEP(item_1); SNK_GC();
     s->total = old_1 + item_1;
     // L40: print("read", s.total, shown(log))
-    snakehead::Int snk_u = s->total;  SNK_KEEP(snk_u); SNK_DROP(s);
-    snakehead::str shown_2 = ::snk::dict_hash_once::shown(log);  SNK_CHECK(40);
-    snakehead::print("read", snk_u, shown_2);  SNK_KEEP(snk_u); SNK_CHECK_GC(40);
+    Int snk_u = s->total;  SNK_KEEP(snk_u); SNK_DROP(s);
+    str shown_2 = dict_hash_once::shown(log);  SNK_CHECK(40);
+    py::print("read", snk_u, shown_2);  SNK_KEEP(snk_u); SNK_CHECK_GC(40);
     // L41: d[k] += 1
-    snakehead::Int item_2{};
+    Int item_2{};
     SNK_REQUIRE(d.item(k, item_2), 41);  SNK_KEEP(item_2); SNK_GC();
     d.set(k, item_2 + 1);  SNK_CHECK(0);
     // L42: print("in place", d[k], shown(log))
-    snakehead::Int item_3{};
+    Int item_3{};
     SNK_REQUIRE(d.item(k, item_3), 42);  SNK_KEEP(item_3); SNK_GC();
-    snakehead::str shown_3 = ::snk::dict_hash_once::shown(log);  SNK_CHECK(42);
-    snakehead::print("in place", item_3, shown_3);  SNK_KEEP(item_3); SNK_CHECK_GC(42);
+    str shown_3 = dict_hash_once::shown(log);  SNK_CHECK(42);
+    py::print("in place", item_3, shown_3);  SNK_KEEP(item_3); SNK_CHECK_GC(42);
     // L43: print("equal key", d[Key(3, log)], shown(log))
-    snakehead::Int item_4{};
-    SNK_REQUIRE(d.item(snakehead::init(snakehead::make<Key>(), 3, log), item_4), 43);
-            SNK_KEEP(item_4); SNK_GC();
-    snakehead::str shown_4 = ::snk::dict_hash_once::shown(log);  SNK_CHECK(43);
-    snakehead::print("equal key", item_4, shown_4);  SNK_KEEP(item_4); SNK_CHECK_GC(43);
+    Int item_4{};
+    SNK_REQUIRE(d.item(py::init(py::make<Key>(), 3, log), item_4), 43);  SNK_KEEP(item_4); SNK_GC();
+    str shown_4 = dict_hash_once::shown(log);  SNK_CHECK(43);
+    py::print("equal key", item_4, shown_4);  SNK_KEEP(item_4); SNK_CHECK_GC(43);
     // L44: print("same hash", Key(103, log) in d, shown(log))
-    bool tmp_1 = d.contains(snakehead::init(key_obj.make(), 103, log));  SNK_CHECK_GC(44);
-    snakehead::str shown_5 = ::snk::dict_hash_once::shown(log);  SNK_CHECK(44);
-    snakehead::print("same hash", tmp_1, shown_5);  SNK_CHECK_GC(44);
+    bool tmp_1 = d.contains(py::init(key_obj.make(), 103, log));  SNK_CHECK_GC(44);
+    str shown_5 = dict_hash_once::shown(log);  SNK_CHECK(44);
+    py::print("same hash", tmp_1, shown_5);  SNK_CHECK_GC(44);
     // L45: print("other hash", Key(11, log) in d, shown(log))
-    bool tmp_2 = d.contains(snakehead::init(key_obj_1.make(), 11, log));  SNK_CHECK_GC(45);
-    snakehead::str shown_6 = ::snk::dict_hash_once::shown(log);  SNK_CHECK(45);
-    snakehead::print("other hash", tmp_2, shown_6);  SNK_CHECK_GC(45);
+    bool tmp_2 = d.contains(py::init(key_obj_1.make(), 11, log));  SNK_CHECK_GC(45);
+    str shown_6 = dict_hash_once::shown(log);  SNK_CHECK(45);
+    py::print("other hash", tmp_2, shown_6);  SNK_CHECK_GC(45);
     for (std::int64_t i = 20; i < 60; ) {  SNK_GC_POLL(46);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 60, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 60, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            d.set(snakehead::init(snakehead::make<Key>(), snakehead::small(i), log), i);
-                    SNK_CHECK(47);
+            d.set(py::init(py::make<Key>(), py::small(i), log), i);  SNK_CHECK(47);
         }
     }
     // L48: print("grown", len(d), shown(log))
-    snakehead::Int tmp_3 = snakehead::len(d);  SNK_KEEP(tmp_3); SNK_CHECK(48);
-    snakehead::str shown_7 = ::snk::dict_hash_once::shown(log);  SNK_CHECK(48);
-    snakehead::print("grown", tmp_3, shown_7);  SNK_KEEP(tmp_3); SNK_CHECK_GC(48);
+    Int tmp_3 = py::len(d);  SNK_KEEP(tmp_3); SNK_CHECK(48);
+    str shown_7 = dict_hash_once::shown(log);  SNK_CHECK(48);
+    py::print("grown", tmp_3, shown_7);  SNK_KEEP(tmp_3); SNK_CHECK_GC(48);
     // L49: print(d.setdefault(Key(3, log), 9), d.setdefault(Key(4, log), 9), shown(log))
-    snakehead::Int tmp_4 = d.setdefault(snakehead::init(snakehead::make<Key>(), 3, log), 9);
+    Int tmp_4 = d.setdefault(py::init(py::make<Key>(), 3, log), 9);
             SNK_KEEP(tmp_4); SNK_CHECK_GC(49);
-    snakehead::Int tmp_5 = d.setdefault(snakehead::init(snakehead::make<Key>(), 4, log), 9);
+    Int tmp_5 = d.setdefault(py::init(py::make<Key>(), 4, log), 9);
             SNK_KEEP(tmp_5); SNK_CHECK_GC(49);
-    snakehead::str shown_8 = ::snk::dict_hash_once::shown(log);  SNK_CHECK(49);
-    snakehead::print(tmp_4, tmp_5, shown_8);  SNK_KEEP(tmp_4, tmp_5); SNK_CHECK_GC(49);
+    str shown_8 = dict_hash_once::shown(log);  SNK_CHECK(49);
+    py::print(tmp_4, tmp_5, shown_8);  SNK_KEEP(tmp_4, tmp_5); SNK_CHECK_GC(49);
     // L50: print(d.get(Key(5, log), -1), d.pop(k), shown(log))
-    snakehead::Int tmp_6 = d.get(snakehead::init(snakehead::make<Key>(), 5, log), -1);
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(50);
-    snakehead::Int tmp_7 = d.pop(k);  SNK_KEEP(tmp_7, k); SNK_CHECK_GC(50);
-    snakehead::str shown_9 = ::snk::dict_hash_once::shown(log);  SNK_CHECK(50);
-    snakehead::print(tmp_6, tmp_7, shown_9);  SNK_KEEP(tmp_6, tmp_7); SNK_CHECK_GC(50);
-    d.erase(snakehead::init(snakehead::make<Key>(), 20, log));  SNK_CHECK_GC(51);
+    Int tmp_6 = d.get(py::init(py::make<Key>(), 5, log), -1);  SNK_KEEP(tmp_6); SNK_CHECK_GC(50);
+    Int tmp_7 = d.pop(k);  SNK_KEEP(tmp_7, k); SNK_CHECK_GC(50);
+    str shown_9 = dict_hash_once::shown(log);  SNK_CHECK(50);
+    py::print(tmp_6, tmp_7, shown_9);  SNK_KEEP(tmp_6, tmp_7); SNK_CHECK_GC(50);
+    d.erase(py::init(py::make<Key>(), 20, log));  SNK_CHECK_GC(51);
     // L52: print(len(d), shown(log))
-    snakehead::Int tmp_8 = snakehead::len(d);  SNK_KEEP(tmp_8); SNK_DROP(d); SNK_CHECK(52);
-    snakehead::str shown_10 = ::snk::dict_hash_once::shown(log);  SNK_CHECK(52);
-    snakehead::print(tmp_8, shown_10);  SNK_KEEP(tmp_8); SNK_CHECK_GC(52);
-    snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> snk_h_comp_53_40;
-            SNK_KEEP(snk_h_comp_53_40);
-    for (std::int64_t snk_h_v_i_53_40 = 0; snk_h_v_i_53_40 < 30; snk_h_v_i_53_40++) {  SNK_GC();
-        snk_h_comp_53_40.set(std::pair<snakehead::Int, snakehead::str>{snk_h_v_i_53_40,
-                snakehead::to_str(snakehead::Int(snk_h_v_i_53_40))}, snk_h_v_i_53_40);
+    Int tmp_8 = py::len(d);  SNK_KEEP(tmp_8); SNK_DROP(d); SNK_CHECK(52);
+    str shown_10 = dict_hash_once::shown(log);  SNK_CHECK(52);
+    py::print(tmp_8, shown_10);  SNK_KEEP(tmp_8); SNK_CHECK_GC(52);
+    dict<std::pair<Int, str>, Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t i_2 = 0; i_2 < 30; i_2++) {  SNK_GC();
+        comp.set(std::pair<Int, str>{i_2, py::to_str(Int(i_2))}, i_2);
     }
-    snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> pairs =
-            snk_h_comp_53_40;  SNK_KEEP(pairs); SNK_DROP(snk_h_comp_53_40);
+    dict<std::pair<Int, str>, Int> pairs = comp;  SNK_KEEP(pairs); SNK_DROP(comp);
     // L54: print(pairs[(7, "7")], (7, "8") in pairs, pairs.pop((3, "3")), len(pairs))
-    snakehead::Int item_5{};
-    SNK_REQUIRE(pairs.item(std::pair<snakehead::Int, snakehead::str>{7, "7"}, item_5), 54);
-            SNK_KEEP(item_5);
-    bool snk_u_1 = pairs.contains(std::pair<snakehead::Int, snakehead::str>{7, "8"});  SNK_GC();
-    snakehead::Int tmp_9 = pairs.pop(std::pair<snakehead::Int, snakehead::str>{3, "3"});
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(54);
-    snakehead::print(item_5, snk_u_1, tmp_9, snakehead::len(pairs));
+    Int item_5{};
+    SNK_REQUIRE(pairs.item(std::pair<Int, str>{7, "7"}, item_5), 54);  SNK_KEEP(item_5);
+    bool snk_u_1 = pairs.contains(std::pair<Int, str>{7, "8"});  SNK_GC();
+    Int tmp_9 = pairs.pop(std::pair<Int, str>{3, "3"});  SNK_KEEP(tmp_9); SNK_CHECK_GC(54);
+    py::print(item_5, snk_u_1, tmp_9, py::len(pairs));
             SNK_KEEP(item_5, tmp_9); SNK_DROP(pairs); SNK_CHECK_GC(54);
-    snakehead::dict<Key*, snakehead::Int> none;  SNK_KEEP(none);
+    dict<Key*, Int> none;  SNK_KEEP(none);
     // L56: print("empty", k in none, shown(log))
     bool tmp_10 = none.contains(k);  SNK_KEEP(k); SNK_DROP(k, none); SNK_CHECK_GC(56);
-    snakehead::str shown_11 = ::snk::dict_hash_once::shown(log);  SNK_DROP(log); SNK_CHECK(56);
-    snakehead::print("empty", tmp_10, shown_11);  SNK_CHECK_GC(56);
+    str shown_11 = dict_hash_once::shown(log);  SNK_DROP(log); SNK_CHECK(56);
+    py::print("empty", tmp_10, shown_11);  SNK_CHECK_GC(56);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Key::trace_fields(snakehead::Tracer& t) const
+void Key::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->log);
+    py::trace(t, this->n);
+    py::trace(t, this->log);
 }
 
 SNK_CLASS_TABLES(Key, "Key", "__main__");
 
-void Sum::trace_fields(snakehead::Tracer& t) const
+void Sum::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->total);
+    py::trace(t, this->total);
 }
 
 SNK_CLASS_TABLES(Sum, "Sum", "__main__");

@@ -23,12 +23,16 @@ import snakehead;
 
 namespace snk::formatting {
 
-// L10: def noisy(x: int) -> int:
-SNK_SMALL snakehead::Int noisy(snakehead::Int x)
-{
-    SNK_DEF("noisy", 10, snakehead::Int);
+using py::list, py::str;
 
-    snakehead::print("noisy", x);  SNK_CHECK(11);
+constexpr const char* snk_file_ = "formatting.py";
+
+// L10: def noisy(x: int) -> int:
+SNK_SMALL Int noisy(Int x)
+{
+    SNK_DEF("noisy", 10, Int);
+
+    py::print("noisy", x);  SNK_CHECK(11);
     return x;
 }
 
@@ -41,337 +45,269 @@ void main()
     double f = 1234.5;
     std::int64_t w = 12;
     std::int64_t p = 2;
-            SNK_ROOTS_GROUPS(((snakehead::str) tmp_1, (snakehead::str) tmp_2,
-                    (snakehead::str) tmp_4, (snakehead::str) tmp_5, (snakehead::str) tmp_6,
-                    (snakehead::str) tmp_7, (snakehead::str) tmp_8, (snakehead::str) tmp_10,
-                    (snakehead::str) tmp_11, (snakehead::str) tmp_12, (snakehead::str) tmp_13,
-                    (snakehead::str) tmp_14, (snakehead::str) tmp_15, (snakehead::str) tmp_16,
-                    (snakehead::str) tmp_17, (snakehead::str) tmp_18, (snakehead::str) tmp_19,
-                    (snakehead::str) tmp_20, (snakehead::str) tmp_21, (snakehead::str) tmp_22,
-                    (snakehead::str) tmp_23, (snakehead::str) tmp_24, (snakehead::str) tmp_25,
-                    (snakehead::str) tmp_26, (snakehead::str) tmp_27, (snakehead::str) tmp_28,
-                    (snakehead::str) tmp_29, (snakehead::str) tmp_31, (snakehead::str) tmp_33,
-                    (snakehead::str) tmp_34, (snakehead::str) tmp_35, (snakehead::str) tmp_37,
-                    (snakehead::str) tmp_38, (snakehead::str) s, (snakehead::Int) snk_u,
-                    (snakehead::Int) snk_u_1, (snakehead::Int) snk_u_2, (snakehead::Int) snk_u_3,
-                    (snakehead::Int) tmp_39, (snakehead::Int) tmp_40,
-                    (std::tuple<snakehead::str, snakehead::str, snakehead::str>) tmp_41,
-                    (std::tuple<snakehead::str, snakehead::str, snakehead::str>) tmp_42,
-                    (std::tuple<snakehead::str, snakehead::str, snakehead::str>) tmp_43,
-                    (std::tuple<snakehead::str, snakehead::str, snakehead::str>) tmp_44,
-                    (snakehead::list<snakehead::str>) tmp_45,
-                    (snakehead::list<snakehead::str>) tmp_46,
-                    (snakehead::list<snakehead::str>) tmp_47,
-                    (snakehead::list<snakehead::str>) snk_u_4,
-                    (snakehead::list<snakehead::str>) snk_u_5,
-                    (snakehead::list<snakehead::str>) snk_u_6,
-                    (snakehead::list<snakehead::str>) tmp_48,
-                    (snakehead::list<snakehead::str>) tmp_49, (snakehead::str) snk_u_7,
-                    (snakehead::str) tmp_50, (snakehead::str) tmp_51, (snakehead::str) tmp_52,
-                    (snakehead::str) snk_u_8, (snakehead::str) snk_u_9, (snakehead::str) value_1,
-                    (snakehead::str) value_2, (snakehead::str) snk_h_formatted_52_10,
-                    (snakehead::str) value_3, (snakehead::str) snk_h_formatted_52_59,
-                    (snakehead::str) value_4), ((snakehead::str) snk_u_10, (snakehead::str) value_5,
-                    (snakehead::str) code, (snakehead::str) tmp_53));
-    snakehead::print(snakehead::format("[", snakehead::format_int(n, "08,"), "] [",
-            snakehead::format_int(n, "09,"), "] [", snakehead::format_int(n, "010,"), "] [",
-            snakehead::format_int(-n, "010,"), "] [", snakehead::format_int(n, "07,"), "] [",
-            snakehead::format_int(n, "06,"), "] [", snakehead::format_int(n, "05,"), "] [",
-            snakehead::format_int(n, "010_"), "] [", snakehead::format_int(n, "010_x"), "] [",
-            snakehead::format_int(255, "010_b"), "]"));  SNK_CHECK_GC(20);
-    snakehead::print(snakehead::format("[", snakehead::format_int(1234567, "012,d"), "] [",
-            snakehead::format_float(f, "012,.1f"), "] [", snakehead::format_float(f, "011,.1f"),
-            "] [", snakehead::format_float(f, "010,.1f"), "] [",
-            snakehead::format_float(-f, "012,.2f"), "] [", snakehead::format_int(0, "05,"), "] [",
-            snakehead::format_int(12, "0=8,"), "] [", snakehead::format_int(12, "x=8,"), "] [",
-            snakehead::format_float(f, "012,"), "]"));  SNK_CHECK_GC(21);
-    snakehead::print(snakehead::format("[", snakehead::format_float(f, "012,e"), "] [",
-            snakehead::format_float(1e20, "030,f"), "] [", snakehead::format_int(12345, "+010,"),
-            "] [", snakehead::format_int(12345, " 010,"), "]"));  SNK_CHECK_GC(22);
-    snakehead::print(snakehead::format("[", snakehead::format_float(-0.0, "z.1f"), "] [",
-            snakehead::format_float(-0.04, "z.1f"), "] [", snakehead::format_float(-0.06, "z.1f"),
-            "] [", snakehead::format_float(-0.0, "z"), "] [",
-            snakehead::format_float(-1e-9, "z.3e"), "] [", snakehead::format_float(-0.0, "z%"),
-            "] [", snakehead::format_float(-0.0001, "z.2%"), "] [",
-            snakehead::format_float(-0.0, "+z.1f"), "]"));  SNK_CHECK_GC(23);
+            SNK_ROOTS_GROUPS(((str) tmp_1, (str) tmp_2, (str) tmp_4, (str) tmp_5, (str) tmp_6,
+                    (str) tmp_7, (str) tmp_8, (str) tmp_10, (str) tmp_11, (str) tmp_12,
+                    (str) tmp_13, (str) tmp_14, (str) tmp_15, (str) tmp_16, (str) tmp_17,
+                    (str) tmp_18, (str) tmp_19, (str) tmp_20, (str) tmp_21, (str) tmp_22,
+                    (str) tmp_23, (str) tmp_24, (str) tmp_25, (str) tmp_26, (str) tmp_27,
+                    (str) tmp_28, (str) tmp_29, (str) tmp_31, (str) tmp_33, (str) tmp_34,
+                    (str) tmp_35, (str) tmp_37, (str) tmp_38, (str) s, (Int) snk_u, (Int) snk_u_1,
+                    (Int) snk_u_2, (Int) snk_u_3, (Int) tmp_39, (Int) tmp_40,
+                    (std::tuple<str, str, str>) tmp_41, (std::tuple<str, str, str>) tmp_42,
+                    (std::tuple<str, str, str>) tmp_43, (std::tuple<str, str, str>) tmp_44,
+                    (list<str>) tmp_45, (list<str>) tmp_46, (list<str>) tmp_47, (list<str>) snk_u_4,
+                    (list<str>) snk_u_5, (list<str>) snk_u_6, (list<str>) tmp_48,
+                    (list<str>) tmp_49, (str) snk_u_7, (str) tmp_50, (str) tmp_51, (str) tmp_52,
+                    (str) snk_u_8, (str) snk_u_9, (str) value_1, (str) value_2, (str) formatted_2,
+                    (str) value_3, (str) formatted_3, (str) value_4),
+                    ((str) snk_u_10, (str) value_5, (str) code, (str) tmp_53));
+    py::print(py::format("[", py::format_int(n, "08,"), "] [", py::format_int(n, "09,"), "] [",
+            py::format_int(n, "010,"), "] [", py::format_int(-n, "010,"), "] [",
+            py::format_int(n, "07,"), "] [", py::format_int(n, "06,"), "] [",
+            py::format_int(n, "05,"), "] [", py::format_int(n, "010_"), "] [",
+            py::format_int(n, "010_x"), "] [", py::format_int(255, "010_b"), "]"));
+            SNK_CHECK_GC(20);
+    py::print(py::format("[", py::format_int(1234567, "012,d"), "] [",
+            py::format_float(f, "012,.1f"), "] [", py::format_float(f, "011,.1f"), "] [",
+            py::format_float(f, "010,.1f"), "] [", py::format_float(-f, "012,.2f"), "] [",
+            py::format_int(0, "05,"), "] [", py::format_int(12, "0=8,"), "] [",
+            py::format_int(12, "x=8,"), "] [", py::format_float(f, "012,"), "]"));
+            SNK_CHECK_GC(21);
+    py::print(py::format("[", py::format_float(f, "012,e"), "] [", py::format_float(1e20, "030,f"),
+            "] [", py::format_int(12345, "+010,"), "] [", py::format_int(12345, " 010,"), "]"));
+            SNK_CHECK_GC(22);
+    py::print(py::format("[", py::format_float(-0.0, "z.1f"), "] [",
+            py::format_float(-0.04, "z.1f"), "] [", py::format_float(-0.06, "z.1f"), "] [",
+            py::format_float(-0.0, "z"), "] [", py::format_float(-1e-9, "z.3e"), "] [",
+            py::format_float(-0.0, "z%"), "] [", py::format_float(-0.0001, "z.2%"), "] [",
+            py::format_float(-0.0, "+z.1f"), "]"));  SNK_CHECK_GC(23);
     // L24: print(f"[{-0.0:zg}] [{-1e-20:z.3g}] [{float('nan'):z}] [{-0.0:z,.1f}] [{-0.0:z08.1f}]
     //         [{-0.0:z.0E}]")
-    snakehead::str tmp_1 = snakehead::format_float(-0.0, "zg");  SNK_KEEP(tmp_1); SNK_GC();
-    snakehead::str tmp_2 = snakehead::format_float(-1e-20, "z.3g");  SNK_KEEP(tmp_2); SNK_GC();
-    double tmp_3 = snakehead::parse_float("nan");  SNK_CHECK_GC(24);
-    snakehead::print(snakehead::format("[", tmp_1, "] [", tmp_2, "] [",
-            snakehead::format_float(tmp_3, "z"), "] [", snakehead::format_float(-0.0, "z,.1f"),
-            "] [", snakehead::format_float(-0.0, "z08.1f"), "] [",
-            snakehead::format_float(-0.0, "z.0E"), "]"));
+    str tmp_1 = py::format_float(-0.0, "zg");  SNK_KEEP(tmp_1); SNK_GC();
+    str tmp_2 = py::format_float(-1e-20, "z.3g");  SNK_KEEP(tmp_2); SNK_GC();
+    double tmp_3 = py::parse_float("nan");  SNK_CHECK_GC(24);
+    py::print(py::format("[", tmp_1, "] [", tmp_2, "] [", py::format_float(tmp_3, "z"), "] [",
+            py::format_float(-0.0, "z,.1f"), "] [", py::format_float(-0.0, "z08.1f"), "] [",
+            py::format_float(-0.0, "z.0E"), "]"));
             SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(24);
-    snakehead::print(snakehead::format("[", snakehead::format_float(1.0, "#"), "] [",
-            snakehead::format_float(1e16, "#"), "] [", snakehead::format_float(1.5, "#g"), "] [",
-            snakehead::format_float(100.0, "#g"), "] [", snakehead::format_float(1e-5, "#g"), "] [",
-            snakehead::format_float(3.0, "#.0f"), "] [", snakehead::format_float(3.0, "#.0e"),
-            "] [", snakehead::format_float(3.0, "#.0%"), "] [", snakehead::format_float(0.0, "#g"),
-            "]"));  SNK_CHECK_GC(25);
+    py::print(py::format("[", py::format_float(1.0, "#"), "] [", py::format_float(1e16, "#"), "] [",
+            py::format_float(1.5, "#g"), "] [", py::format_float(100.0, "#g"), "] [",
+            py::format_float(1e-5, "#g"), "] [", py::format_float(3.0, "#.0f"), "] [",
+            py::format_float(3.0, "#.0e"), "] [", py::format_float(3.0, "#.0%"), "] [",
+            py::format_float(0.0, "#g"), "]"));  SNK_CHECK_GC(25);
     // L26: print(f"[{123456789.0:#g}] [{1.0:#.3}] [{1e16:#.3}] [{12.0:#.2}] [{1.5:#.0}]
     //         [{float('inf'):#g}] [{2.5:#G}] [{1e-5:#.2G}]")
-    snakehead::str tmp_4 = snakehead::format_float(123456789.0, "#g");  SNK_KEEP(tmp_4); SNK_GC();
-    snakehead::str tmp_5 = snakehead::format_float(1.0, "#.3");  SNK_KEEP(tmp_5); SNK_GC();
-    snakehead::str tmp_6 = snakehead::format_float(1e16, "#.3");  SNK_KEEP(tmp_6); SNK_GC();
-    snakehead::str tmp_7 = snakehead::format_float(12.0, "#.2");  SNK_KEEP(tmp_7); SNK_GC();
-    snakehead::str tmp_8 = snakehead::format_float(1.5, "#.0");  SNK_KEEP(tmp_8); SNK_GC();
-    double tmp_9 = snakehead::parse_float("inf");  SNK_CHECK_GC(26);
-    snakehead::print(snakehead::format("[", tmp_4, "] [", tmp_5, "] [", tmp_6, "] [", tmp_7, "] [",
-            tmp_8, "] [", snakehead::format_float(tmp_9, "#g"), "] [",
-            snakehead::format_float(2.5, "#G"), "] [", snakehead::format_float(1e-5, "#.2G"), "]"));
+    str tmp_4 = py::format_float(123456789.0, "#g");  SNK_KEEP(tmp_4); SNK_GC();
+    str tmp_5 = py::format_float(1.0, "#.3");  SNK_KEEP(tmp_5); SNK_GC();
+    str tmp_6 = py::format_float(1e16, "#.3");  SNK_KEEP(tmp_6); SNK_GC();
+    str tmp_7 = py::format_float(12.0, "#.2");  SNK_KEEP(tmp_7); SNK_GC();
+    str tmp_8 = py::format_float(1.5, "#.0");  SNK_KEEP(tmp_8); SNK_GC();
+    double tmp_9 = py::parse_float("inf");  SNK_CHECK_GC(26);
+    py::print(py::format("[", tmp_4, "] [", tmp_5, "] [", tmp_6, "] [", tmp_7, "] [", tmp_8, "] [",
+            py::format_float(tmp_9, "#g"), "] [", py::format_float(2.5, "#G"), "] [",
+            py::format_float(1e-5, "#.2G"), "]"));
             SNK_KEEP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8);
             SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(26);
-    snakehead::print(snakehead::format("[", snakehead::format_float(1.0, "#n"), "] [",
-            snakehead::format_float(1234.5, "#,.0f"), "] [", snakehead::format_float(12.0, ".2"),
-            "] [", snakehead::format_float(123.0, ".3"), "] [", snakehead::format_float(1.0, ".3"),
-            "] [", snakehead::format_float(0.5, ".0"), "] [", snakehead::format_float(9.99, ".2"),
-            "] [", snakehead::format_int(n, "#.2f"), "]"));  SNK_CHECK_GC(27);
+    py::print(py::format("[", py::format_float(1.0, "#n"), "] [", py::format_float(1234.5, "#,.0f"),
+            "] [", py::format_float(12.0, ".2"), "] [", py::format_float(123.0, ".3"), "] [",
+            py::format_float(1.0, ".3"), "] [", py::format_float(0.5, ".0"), "] [",
+            py::format_float(9.99, ".2"), "] [", py::format_int(n, "#.2f"), "]"));
+            SNK_CHECK_GC(27);
     // L28: print(f"[{n:{w}}] [{f:{w}.{p}f}] [{'ab':>{w}}] [{'ab':{'^'}{w}}] [{n:{w},}] [{f:{''}}]
     //         [{True:{w}}] [{True:{''}}] [{n:{'x'}}]")
-    snakehead::str tmp_10 = snakehead::format_int(n, snakehead::format(w));
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(28);
-    snakehead::str tmp_11 = snakehead::format_float(f, snakehead::format(w, ".", p, "f"));
+    str tmp_10 = py::format_int(n, py::format(w));  SNK_KEEP(tmp_10); SNK_CHECK_GC(28);
+    str tmp_11 = py::format_float(f, py::format(w, ".", p, "f"));
             SNK_KEEP(tmp_11); SNK_CHECK_GC(28);
-    snakehead::str tmp_12 = snakehead::format_str("ab", snakehead::format(">", w));
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(28);
-    snakehead::str tmp_13 = snakehead::format_str("ab", snakehead::format("^", w));
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(28);
-    snakehead::str tmp_14 = snakehead::format_int(n, snakehead::format(w, ","));
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(28);
-    snakehead::str tmp_15 = snakehead::format_float(f, snakehead::format(""));
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(28);
-    snakehead::str tmp_16 = snakehead::format_bool(true, snakehead::format(w));
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(28);
-    snakehead::str tmp_17 = snakehead::format_bool(true, snakehead::format(""));
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(28);
-    snakehead::str tmp_18 = snakehead::format_int(n, snakehead::format("x"));
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(28);
-    snakehead::print(snakehead::format("[", tmp_10, "] [", tmp_11, "] [", tmp_12, "] [", tmp_13,
-            "] [", tmp_14, "] [", tmp_15, "] [", tmp_16, "] [", tmp_17, "] [", tmp_18, "]"));
+    str tmp_12 = py::format_str("ab", py::format(">", w));  SNK_KEEP(tmp_12); SNK_CHECK_GC(28);
+    str tmp_13 = py::format_str("ab", py::format("^", w));  SNK_KEEP(tmp_13); SNK_CHECK_GC(28);
+    str tmp_14 = py::format_int(n, py::format(w, ","));  SNK_KEEP(tmp_14); SNK_CHECK_GC(28);
+    str tmp_15 = py::format_float(f, py::format(""));  SNK_KEEP(tmp_15); SNK_CHECK_GC(28);
+    str tmp_16 = py::format_bool(true, py::format(w));  SNK_KEEP(tmp_16); SNK_CHECK_GC(28);
+    str tmp_17 = py::format_bool(true, py::format(""));  SNK_KEEP(tmp_17); SNK_CHECK_GC(28);
+    str tmp_18 = py::format_int(n, py::format("x"));  SNK_KEEP(tmp_18); SNK_CHECK_GC(28);
+    py::print(py::format("[", tmp_10, "] [", tmp_11, "] [", tmp_12, "] [", tmp_13, "] [", tmp_14,
+            "] [", tmp_15, "] [", tmp_16, "] [", tmp_17, "] [", tmp_18, "]"));
             SNK_KEEP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17);
             SNK_KEEP(tmp_18);
             SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17);
             SNK_DROP(tmp_18); SNK_CHECK_GC(28);
     // L29: print(f"[{f:{w - 4}.{p + 1}e}] [{-0.0:{'z'}.{p}f}] [{n!r:>{w}}] [{'q'!r:{w}}]")
-    snakehead::str tmp_19 = snakehead::format_float(f, snakehead::format(w - 4, ".", p + 1, "e"));
+    str tmp_19 = py::format_float(f, py::format(w - 4, ".", p + 1, "e"));
             SNK_KEEP(tmp_19); SNK_CHECK_GC(29);
-    snakehead::str tmp_20 = snakehead::format_float(-0.0, snakehead::format("z", ".", p, "f"));
+    str tmp_20 = py::format_float(-0.0, py::format("z", ".", p, "f"));
             SNK_KEEP(tmp_20); SNK_CHECK_GC(29);
-    snakehead::str tmp_21 = snakehead::format_str(snakehead::to_str(snakehead::Int(n)),
-            snakehead::format(">", w));  SNK_KEEP(tmp_21); SNK_CHECK_GC(29);
-    snakehead::str tmp_22 = snakehead::format_str(snakehead::repr("q"), snakehead::format(w));
-            SNK_KEEP(tmp_22); SNK_CHECK_GC(29);
-    snakehead::print(snakehead::format("[", tmp_19, "] [", tmp_20, "] [", tmp_21, "] [", tmp_22,
-            "]"));
+    str tmp_21 = py::format_str(py::to_str(Int(n)), py::format(">", w));
+            SNK_KEEP(tmp_21); SNK_CHECK_GC(29);
+    str tmp_22 = py::format_str(py::repr("q"), py::format(w));  SNK_KEEP(tmp_22); SNK_CHECK_GC(29);
+    py::print(py::format("[", tmp_19, "] [", tmp_20, "] [", tmp_21, "] [", tmp_22, "]"));
             SNK_KEEP(tmp_19, tmp_20, tmp_21, tmp_22); SNK_DROP(tmp_19, tmp_20, tmp_21, tmp_22);
             SNK_CHECK_GC(29);
-    snakehead::print(snakehead::format(snakehead::format_int(42, "d"), "|",
-            snakehead::format_int(-42, "5d"), "|", snakehead::format_int(42, "<5d"), "|",
-            snakehead::format_int(-42, "05d"), "|", snakehead::format_int(5, "+d"), "|",
-            snakehead::format_int(5, " d"), "|", snakehead::format_int(255, "x"), "|",
-            snakehead::format_int(255, "#x"), "|", snakehead::format_int(255, "#X"), "|",
-            snakehead::format_int(8, "o"), "|", snakehead::format_int(8, "#o")));  SNK_CHECK_GC(30);
-    snakehead::print(snakehead::format(snakehead::format_float(3.14159, "f"), "|",
-            snakehead::fixed(2.675, 2), "|", snakehead::format_float(-3.14159, "10.3f"), "|",
-            snakehead::format_float(3.0, "<10.3f"), "|", snakehead::format_float(12345.678, "e"),
-            "|", snakehead::format_float(1e-5, "g"), "|", snakehead::format_float(1e20, "G")));
-            SNK_CHECK_GC(31);
+    py::print(py::format(py::format_int(42, "d"), "|", py::format_int(-42, "5d"), "|",
+            py::format_int(42, "<5d"), "|", py::format_int(-42, "05d"), "|",
+            py::format_int(5, "+d"), "|", py::format_int(5, " d"), "|", py::format_int(255, "x"),
+            "|", py::format_int(255, "#x"), "|", py::format_int(255, "#X"), "|",
+            py::format_int(8, "o"), "|", py::format_int(8, "#o")));  SNK_CHECK_GC(30);
+    py::print(py::format(py::format_float(3.14159, "f"), "|", py::fixed(2.675, 2), "|",
+            py::format_float(-3.14159, "10.3f"), "|", py::format_float(3.0, "<10.3f"), "|",
+            py::format_float(12345.678, "e"), "|", py::format_float(1e-5, "g"), "|",
+            py::format_float(1e20, "G")));  SNK_CHECK_GC(31);
     // L32: print("%s|%10s|%-10s|%.1s|%r|%5r|%c|%%|%d%%" % ("hi", "hi", "hi", "hi", "hi", "a", 65,
     //         50))
-    snakehead::str tmp_23 = snakehead::format_str("hi", ">10");  SNK_KEEP(tmp_23); SNK_GC();
-    snakehead::str tmp_24 = snakehead::format_str("hi", "<10");  SNK_KEEP(tmp_24); SNK_GC();
-    snakehead::str tmp_25 = snakehead::format_str("hi", ".1");  SNK_KEEP(tmp_25); SNK_GC();
-    snakehead::str tmp_26 = snakehead::repr("hi");  SNK_KEEP(tmp_26); SNK_GC();
-    snakehead::str tmp_27 = snakehead::format_str(snakehead::repr("a"), ">5");
-            SNK_KEEP(tmp_27); SNK_GC();
-    snakehead::str tmp_28 = snakehead::percent_chr(65);  SNK_KEEP(tmp_28); SNK_CHECK_GC(32);
-    snakehead::print(snakehead::format("hi", "|", tmp_23, "|", tmp_24, "|", tmp_25, "|", tmp_26,
-            "|", tmp_27, "|", tmp_28, "|%|", snakehead::format_int(50, "d"), "%"));
+    str tmp_23 = py::format_str("hi", ">10");  SNK_KEEP(tmp_23); SNK_GC();
+    str tmp_24 = py::format_str("hi", "<10");  SNK_KEEP(tmp_24); SNK_GC();
+    str tmp_25 = py::format_str("hi", ".1");  SNK_KEEP(tmp_25); SNK_GC();
+    str tmp_26 = py::repr("hi");  SNK_KEEP(tmp_26); SNK_GC();
+    str tmp_27 = py::format_str(py::repr("a"), ">5");  SNK_KEEP(tmp_27); SNK_GC();
+    str tmp_28 = py::percent_chr(65);  SNK_KEEP(tmp_28); SNK_CHECK_GC(32);
+    py::print(py::format("hi", "|", tmp_23, "|", tmp_24, "|", tmp_25, "|", tmp_26, "|", tmp_27, "|",
+            tmp_28, "|%|", py::format_int(50, "d"), "%"));
             SNK_KEEP(tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28);
             SNK_DROP(tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28); SNK_CHECK_GC(32);
     // L33: print("%s|%s|%d|%d|%d|%i|%u|%05f|%05s|%+s|%#s" % (1.5, True, True, 3.99, -3.99, 7, 7,
     //         float("inf"), "ab", "ab", "a"))
-    snakehead::str tmp_29 = snakehead::format_bool(true, "d");  SNK_KEEP(tmp_29); SNK_GC();
-    snakehead::Int tmp_30 = snakehead::to_int(3.99);  SNK_CHECK(33);
-    snakehead::str tmp_31 = snakehead::format_int(tmp_30, "d");  SNK_KEEP(tmp_31); SNK_CHECK_GC(33);
-    snakehead::Int tmp_32 = snakehead::to_int(-3.99);  SNK_CHECK(33);
-    snakehead::str tmp_33 = snakehead::format_int(tmp_32, "d");  SNK_KEEP(tmp_33); SNK_CHECK_GC(33);
-    snakehead::str tmp_34 = snakehead::format_int(7, "d");  SNK_KEEP(tmp_34); SNK_GC();
-    snakehead::str tmp_35 = snakehead::format_int(7, "d");  SNK_KEEP(tmp_35); SNK_GC();
-    double tmp_36 = snakehead::parse_float("inf");  SNK_CHECK_GC(33);
-    snakehead::print(snakehead::format(1.5, "|", true, "|", tmp_29, "|", tmp_31, "|", tmp_33, "|",
-            tmp_34, "|", tmp_35, "|", snakehead::format_float(tmp_36, "05f"), "|",
-            snakehead::format_str("ab", ">5"), "|ab|a"));
+    str tmp_29 = py::format_bool(true, "d");  SNK_KEEP(tmp_29); SNK_GC();
+    Int tmp_30 = py::to_int(3.99);  SNK_CHECK(33);
+    str tmp_31 = py::format_int(tmp_30, "d");  SNK_KEEP(tmp_31); SNK_CHECK_GC(33);
+    Int tmp_32 = py::to_int(-3.99);  SNK_CHECK(33);
+    str tmp_33 = py::format_int(tmp_32, "d");  SNK_KEEP(tmp_33); SNK_CHECK_GC(33);
+    str tmp_34 = py::format_int(7, "d");  SNK_KEEP(tmp_34); SNK_GC();
+    str tmp_35 = py::format_int(7, "d");  SNK_KEEP(tmp_35); SNK_GC();
+    double tmp_36 = py::parse_float("inf");  SNK_CHECK_GC(33);
+    py::print(py::format(1.5, "|", true, "|", tmp_29, "|", tmp_31, "|", tmp_33, "|", tmp_34, "|",
+            tmp_35, "|", py::format_float(tmp_36, "05f"), "|", py::format_str("ab", ">5"),
+            "|ab|a"));
             SNK_KEEP(tmp_29, tmp_31, tmp_33, tmp_34, tmp_35);
             SNK_DROP(tmp_29, tmp_31, tmp_33, tmp_34, tmp_35); SNK_CHECK_GC(33);
-    snakehead::print(snakehead::format(snakehead::fixed(0.5, 0), "|", snakehead::fixed(1.5, 0), "|",
-            snakehead::format_float(1.0, "#.0f"), "|", snakehead::format_float(3.0, "f"), "|",
-            snakehead::format_float(-2.25, "05.1f"), "|", snakehead::format_int(-255, "x"), "|",
-            snakehead::format_str("abcdef", ">5.3"), "|", snakehead::format_int(3, "<+6d"), "|",
-            snakehead::format_int(3, "<6d"), "|", snakehead::format_int(10, "#5x"), "|",
-            snakehead::format_int(10, "#05x"), "|", 1.5));  SNK_CHECK_GC(34);
+    py::print(py::format(py::fixed(0.5, 0), "|", py::fixed(1.5, 0), "|",
+            py::format_float(1.0, "#.0f"), "|", py::format_float(3.0, "f"), "|",
+            py::format_float(-2.25, "05.1f"), "|", py::format_int(-255, "x"), "|",
+            py::format_str("abcdef", ">5.3"), "|", py::format_int(3, "<+6d"), "|",
+            py::format_int(3, "<6d"), "|", py::format_int(10, "#5x"), "|",
+            py::format_int(10, "#05x"), "|", 1.5));  SNK_CHECK_GC(34);
     // L35: print("%s and %s" % ([1, 2], (3, "x")), "%d items" % n, "%5.1f%%" % 99.5, "%s" % "one",
     //         "100%%" % ())
-    snakehead::str tmp_37 = snakehead::str(repr_text(snakehead::list<snakehead::Int>{1, 2}));
-            SNK_KEEP(tmp_37); SNK_CHECK_GC(35);
-    snakehead::str tmp_38 = snakehead::str(
-            snakehead::repr_text(std::pair<snakehead::Int, snakehead::str>{3, "x"}));
+    str tmp_37 = str(repr_text(list<Int>{1, 2}));  SNK_KEEP(tmp_37); SNK_CHECK_GC(35);
+    str tmp_38 = str(py::repr_text(std::pair<Int, str>{3, "x"}));
             SNK_KEEP(tmp_38); SNK_CHECK_GC(35);
-    snakehead::print(snakehead::format(tmp_37, " and ", tmp_38),
-            snakehead::format(snakehead::format_int(n, "d"), " items"),
-            snakehead::format(snakehead::format_float(99.5, "5.1f"), "%"), snakehead::format("one"),
-            snakehead::format("100%"));
+    py::print(py::format(tmp_37, " and ", tmp_38), py::format(py::format_int(n, "d"), " items"),
+            py::format(py::format_float(99.5, "5.1f"), "%"), py::format("one"), py::format("100%"));
             SNK_KEEP(tmp_37, tmp_38); SNK_DROP(tmp_37, tmp_38); SNK_CHECK_GC(35);
-    snakehead::str s = "héllo wörld, héllo";  SNK_KEEP(s);
-    snakehead::print(s.find("llo", 3), s.find("llo", 3, 8), s.find("llo", -5),
-            s.rfind("héllo", 0, 10), s.find("", 18), s.find("", 19));  SNK_CHECK_GC(37);
+    str s = "héllo wörld, héllo";  SNK_KEEP(s);
+    py::print(s.find("llo", 3), s.find("llo", 3, 8), s.find("llo", -5), s.rfind("héllo", 0, 10),
+            s.find("", 18), s.find("", 19));  SNK_CHECK_GC(37);
     // L38: print(s.count("l", 3), s.count("l", 3, 5), s.count("", 2, 5), s.count("", 20),
     //         s.index("wör", 2), s.rindex("l", 0, -3))
-    snakehead::Int snk_u = s.count("l", 3);  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::Int snk_u_1 = s.count("l", 3, 5);  SNK_KEEP(snk_u_1); SNK_GC();
-    snakehead::Int snk_u_2 = s.count("", 2, 5);  SNK_KEEP(snk_u_2); SNK_GC();
-    snakehead::Int snk_u_3 = s.count("", 20);  SNK_KEEP(snk_u_3); SNK_GC();
-    snakehead::Int tmp_39 = s.index("wör", 2);  SNK_KEEP(tmp_39); SNK_CHECK_GC(38);
-    snakehead::Int tmp_40 = s.rindex("l", 0, -3);  SNK_KEEP(tmp_40); SNK_CHECK_GC(38);
-    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_39, tmp_40);
+    Int snk_u = s.count("l", 3);  SNK_KEEP(snk_u); SNK_GC();
+    Int snk_u_1 = s.count("l", 3, 5);  SNK_KEEP(snk_u_1); SNK_GC();
+    Int snk_u_2 = s.count("", 2, 5);  SNK_KEEP(snk_u_2); SNK_GC();
+    Int snk_u_3 = s.count("", 20);  SNK_KEEP(snk_u_3); SNK_GC();
+    Int tmp_39 = s.index("wör", 2);  SNK_KEEP(tmp_39); SNK_CHECK_GC(38);
+    Int tmp_40 = s.rindex("l", 0, -3);  SNK_KEEP(tmp_40); SNK_CHECK_GC(38);
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_39, tmp_40);
             SNK_KEEP(snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_39, tmp_40); SNK_CHECK_GC(38);
-    snakehead::print(s.startswith("llo", 2), s.startswith("llo", 2, 4), s.endswith("wör", 0, 9),
+    py::print(s.startswith("llo", 2), s.startswith("llo", 2, 4), s.endswith("wör", 0, 9),
             s.startswith("", 18), s.startswith("", 19));  SNK_GC();
-    snakehead::print(s.startswith_any(std::pair<snakehead::str, snakehead::str>{"x", "hé"}),
-            s.endswith_any(std::pair<snakehead::str, snakehead::str>{"lo", "zz"}),
-            snakehead::str("abc").startswith_any(
-            std::pair<snakehead::str, snakehead::str>{"b", "c"}));  SNK_GC();
-    snakehead::print(snakehead::repr(snakehead::str("a\tbc\td\n\tx\r1234\t5").expandtabs()),
-            snakehead::repr(snakehead::str("a\tb").expandtabs(4)),
-            snakehead::repr(snakehead::str("\tx").expandtabs(0)),
-            snakehead::repr(snakehead::str("ab\tc").expandtabs(-1)));  SNK_CHECK_GC(41);
-    snakehead::print(snakehead::str("prefix-body").removeprefix("prefix-"),
-            snakehead::str("body.py").removesuffix(".py"), snakehead::str("x").removesuffix(""),
-            snakehead::str("x").removeprefix("y"));  SNK_CHECK_GC(42);
+    py::print(s.startswith_any(std::pair<str, str>{"x", "hé"}),
+            s.endswith_any(std::pair<str, str>{"lo", "zz"}),
+            str("abc").startswith_any(std::pair<str, str>{"b", "c"}));  SNK_GC();
+    py::print(py::repr(str("a\tbc\td\n\tx\r1234\t5").expandtabs()),
+            py::repr(str("a\tb").expandtabs(4)), py::repr(str("\tx").expandtabs(0)),
+            py::repr(str("ab\tc").expandtabs(-1)));  SNK_CHECK_GC(41);
+    py::print(str("prefix-body").removeprefix("prefix-"), str("body.py").removesuffix(".py"),
+            str("x").removesuffix(""), str("x").removeprefix("y"));  SNK_CHECK_GC(42);
     // L43: print(s.partition(", "), s.partition("#"), s.rpartition("héllo"), s.rpartition("#"))
-    std::tuple<snakehead::str, snakehead::str, snakehead::str> tmp_41 = s.partition(", ");
-            SNK_KEEP(tmp_41); SNK_CHECK_GC(43);
-    std::tuple<snakehead::str, snakehead::str, snakehead::str> tmp_42 = s.partition("#");
-            SNK_KEEP(tmp_42); SNK_CHECK_GC(43);
-    std::tuple<snakehead::str, snakehead::str, snakehead::str> tmp_43 = s.rpartition("héllo");
-            SNK_KEEP(tmp_43); SNK_CHECK_GC(43);
-    std::tuple<snakehead::str, snakehead::str, snakehead::str> tmp_44 = s.rpartition("#");
-            SNK_KEEP(tmp_44); SNK_CHECK_GC(43);
-    snakehead::print(tmp_41, tmp_42, tmp_43, tmp_44);
+    std::tuple<str, str, str> tmp_41 = s.partition(", ");  SNK_KEEP(tmp_41); SNK_CHECK_GC(43);
+    std::tuple<str, str, str> tmp_42 = s.partition("#");  SNK_KEEP(tmp_42); SNK_CHECK_GC(43);
+    std::tuple<str, str, str> tmp_43 = s.rpartition("héllo");  SNK_KEEP(tmp_43); SNK_CHECK_GC(43);
+    std::tuple<str, str, str> tmp_44 = s.rpartition("#");  SNK_KEEP(tmp_44); SNK_CHECK_GC(43);
+    py::print(tmp_41, tmp_42, tmp_43, tmp_44);
             SNK_KEEP(tmp_41, tmp_42, tmp_43, tmp_44); SNK_DROP(tmp_41, tmp_42, tmp_43, tmp_44);
             SNK_CHECK_GC(43);
-    snakehead::print(snakehead::str("a-b-c-d").replace("-", "+", 2),
-            snakehead::str("ab").replace("", "-", 2), snakehead::str("ab").replace("", "-", 5),
-            snakehead::str("aaa").replace("a", "b", 0), snakehead::str("ab").replace("", "-", -1));
-            SNK_CHECK_GC(44);
+    py::print(str("a-b-c-d").replace("-", "+", 2), str("ab").replace("", "-", 2),
+            str("ab").replace("", "-", 5), str("aaa").replace("a", "b", 0),
+            str("ab").replace("", "-", -1));  SNK_CHECK_GC(44);
     // L45: print("a,b,c,d".split(",", 2), "a,b,c,d".rsplit(",", 2), "a,,b".rsplit(","), "  a b  c
     //         ".split(None, 1), "  a b  c  ".rsplit(None, 1))
-    snakehead::list<snakehead::str> tmp_45 = snakehead::str("a,b,c,d").split(",", 2);
-            SNK_KEEP(tmp_45); SNK_CHECK_GC(45);
-    snakehead::list<snakehead::str> tmp_46 = snakehead::str("a,b,c,d").rsplit(",", 2);
-            SNK_KEEP(tmp_46); SNK_CHECK_GC(45);
-    snakehead::list<snakehead::str> tmp_47 = snakehead::str("a,,b").rsplit(",");
-            SNK_KEEP(tmp_47); SNK_CHECK_GC(45);
-    snakehead::print(tmp_45, tmp_46, tmp_47,
-            snakehead::str("  a b  c  ").split_whitespace(1, false),
-            snakehead::str("  a b  c  ").split_whitespace(1, true));
+    list<str> tmp_45 = str("a,b,c,d").split(",", 2);  SNK_KEEP(tmp_45); SNK_CHECK_GC(45);
+    list<str> tmp_46 = str("a,b,c,d").rsplit(",", 2);  SNK_KEEP(tmp_46); SNK_CHECK_GC(45);
+    list<str> tmp_47 = str("a,,b").rsplit(",");  SNK_KEEP(tmp_47); SNK_CHECK_GC(45);
+    py::print(tmp_45, tmp_46, tmp_47, str("  a b  c  ").split_whitespace(1, false),
+            str("  a b  c  ").split_whitespace(1, true));
             SNK_KEEP(tmp_45, tmp_46, tmp_47); SNK_DROP(tmp_45, tmp_46, tmp_47); SNK_CHECK_GC(45);
     // L46: print("  a b  c  ".rsplit(), "a b c".split(maxsplit=1), "a b c".rsplit(maxsplit=0),
     //         "x--y--z".split(sep="--", maxsplit=1), "".rsplit(","))
-    snakehead::list<snakehead::str> snk_u_4 = snakehead::str("  a b  c  ").rsplit();
-            SNK_KEEP(snk_u_4); SNK_GC();
-    snakehead::list<snakehead::str> snk_u_5 = snakehead::str("a b c").split_whitespace(1, false);
-            SNK_KEEP(snk_u_5); SNK_GC();
-    snakehead::list<snakehead::str> snk_u_6 = snakehead::str("a b c").split_whitespace(0, true);
-            SNK_KEEP(snk_u_6); SNK_GC();
-    snakehead::list<snakehead::str> tmp_48 = snakehead::str("x--y--z").split("--", 1);
-            SNK_KEEP(tmp_48); SNK_CHECK_GC(46);
-    snakehead::list<snakehead::str> tmp_49 = snakehead::str("").rsplit(",");
-            SNK_KEEP(tmp_49); SNK_CHECK_GC(46);
-    snakehead::print(snk_u_4, snk_u_5, snk_u_6, tmp_48, tmp_49);
+    list<str> snk_u_4 = str("  a b  c  ").rsplit();  SNK_KEEP(snk_u_4); SNK_GC();
+    list<str> snk_u_5 = str("a b c").split_whitespace(1, false);  SNK_KEEP(snk_u_5); SNK_GC();
+    list<str> snk_u_6 = str("a b c").split_whitespace(0, true);  SNK_KEEP(snk_u_6); SNK_GC();
+    list<str> tmp_48 = str("x--y--z").split("--", 1);  SNK_KEEP(tmp_48); SNK_CHECK_GC(46);
+    list<str> tmp_49 = str("").rsplit(",");  SNK_KEEP(tmp_49); SNK_CHECK_GC(46);
+    py::print(snk_u_4, snk_u_5, snk_u_6, tmp_48, tmp_49);
             SNK_KEEP(snk_u_4, snk_u_5, snk_u_6, tmp_48, tmp_49);
             SNK_DROP(snk_u_4, snk_u_5, snk_u_6, tmp_48, tmp_49); SNK_CHECK_GC(46);
-    snakehead::print(snakehead::str("one\ntwo\r\nthree\rfour\013fivesix seven\n").splitlines(),
-            snakehead::str("a\n\nb\r\n").splitlines(true), snakehead::str("").splitlines(),
-            snakehead::str("x").splitlines(true));  SNK_CHECK_GC(47);
-    snakehead::print(snakehead::str("a\tb").expandtabs(2),
-            snakehead::len(s) > 100 ? snakehead::str("a b").replace("a", "c", 1) : "skip");
+    py::print(str("one\ntwo\r\nthree\rfour\013fivesix seven\n").splitlines(),
+            str("a\n\nb\r\n").splitlines(true), str("").splitlines(), str("x").splitlines(true));
+            SNK_CHECK_GC(47);
+    py::print(str("a\tb").expandtabs(2),
+            py::len(s) > 100 ? str("a b").replace("a", "c", 1) : "skip");
             SNK_DROP(s); SNK_CHECK_GC(48);
-    snakehead::print(snakehead::format(n, " and ", "x"), snakehead::format("b", "a", "b"),
-            snakehead::format(1, "-", 2.5), snakehead::format("{literal} ", n));  SNK_GC();
+    py::print(py::format(n, " and ", "x"), py::format("b", "a", "b"), py::format(1, "-", 2.5),
+            py::format("{literal} ", n));  SNK_GC();
     // L50: print("{:>8}|{:<6.2f}|{:^7}|{!r}|{:,}".format("r", 3.14159, "mid", "q", 1234567),
     //         "{0:{1}}|{0:>{1}}".format(n, 6))
-    snakehead::str snk_u_7 = snakehead::format(snakehead::format_str("r", ">8"), "|",
-            snakehead::format_float(3.14159, "<6.2f"), "|", snakehead::format_str("mid", "^7"), "|",
-            snakehead::repr("q"), "|", snakehead::format_int(1234567, ","));
-            SNK_KEEP(snk_u_7); SNK_GC();
-    snakehead::str tmp_50 = snakehead::format_int(n, snakehead::format(6));
-            SNK_KEEP(tmp_50); SNK_CHECK_GC(50);
-    snakehead::str tmp_51 = snakehead::format_int(n, snakehead::format(">", 6));
-            SNK_KEEP(tmp_51); SNK_CHECK_GC(50);
-    snakehead::print(snk_u_7, snakehead::format(tmp_50, "|", tmp_51));
+    str snk_u_7 = py::format(py::format_str("r", ">8"), "|", py::format_float(3.14159, "<6.2f"),
+            "|", py::format_str("mid", "^7"), "|", py::repr("q"), "|",
+            py::format_int(1234567, ","));  SNK_KEEP(snk_u_7); SNK_GC();
+    str tmp_50 = py::format_int(n, py::format(6));  SNK_KEEP(tmp_50); SNK_CHECK_GC(50);
+    str tmp_51 = py::format_int(n, py::format(">", 6));  SNK_KEEP(tmp_51); SNK_CHECK_GC(50);
+    py::print(snk_u_7, py::format(tmp_50, "|", tmp_51));
             SNK_KEEP(snk_u_7, tmp_50, tmp_51); SNK_DROP(snk_u_7, tmp_50, tmp_51); SNK_CHECK_GC(50);
     // L51: print("{:{}.{}f}".format(2.71828, 8, 3), "{n:#x} {n:08b}".format(n=255), "{}".format([1,
     //         2]))
-    snakehead::str tmp_52 = snakehead::format_float(2.71828, snakehead::format(8, ".", 3, "f"));
+    str tmp_52 = py::format_float(2.71828, py::format(8, ".", 3, "f"));
             SNK_KEEP(tmp_52); SNK_CHECK_GC(51);
-    snakehead::str snk_u_8 = snakehead::format(tmp_52);
-            SNK_KEEP(snk_u_8, tmp_52); SNK_DROP(tmp_52); SNK_GC();
-    snakehead::str snk_u_9 = snakehead::format(snakehead::format_int(255, "#x"), " ",
-            snakehead::format_int(255, "08b"));  SNK_KEEP(snk_u_9); SNK_GC();
-    snakehead::list<snakehead::Int> snk_h_arg0_51_77{1, 2};
+    str snk_u_8 = py::format(tmp_52);  SNK_KEEP(snk_u_8, tmp_52); SNK_DROP(tmp_52); SNK_GC();
+    str snk_u_9 = py::format(py::format_int(255, "#x"), " ", py::format_int(255, "08b"));
+            SNK_KEEP(snk_u_9); SNK_GC();
+    list<Int> arg0{1, 2};
     // L51: "{}".format([1, 2]))
-    snakehead::str value_1 = snakehead::format(snk_h_arg0_51_77);
-            SNK_KEEP(value_1); SNK_CHECK_GC(51);
-    snakehead::str snk_h_formatted_51_77 = value_1;  SNK_DROP(value_1);
-    snakehead::print(snk_u_8, snk_u_9, snk_h_formatted_51_77);
+    str value_1 = py::format(arg0);  SNK_KEEP(value_1); SNK_CHECK_GC(51);
+    str formatted = value_1;  SNK_DROP(value_1);
+    py::print(snk_u_8, snk_u_9, formatted);
             SNK_KEEP(snk_u_8, snk_u_9); SNK_DROP(snk_u_8, snk_u_9); SNK_CHECK_GC(51);
     // L52: print("{} {} {}".format(noisy(1), noisy(2), noisy(3)), "{1} {0}".format(noisy(4),
     //         noisy(5)), "{a}{b}".format(b=noisy(6), a=noisy(7)))
-    snakehead::Int snk_h_arg0_52_10 = ::snk::formatting::noisy(1);  SNK_CHECK(52);
-    snakehead::Int snk_h_arg1_52_10 = ::snk::formatting::noisy(2);  SNK_CHECK(52);
-    snakehead::Int snk_h_arg2_52_10 = ::snk::formatting::noisy(3);  SNK_CHECK(52);
+    Int arg0_2 = formatting::noisy(1);  SNK_CHECK(52);
+    Int arg1 = formatting::noisy(2);  SNK_CHECK(52);
+    Int arg2 = formatting::noisy(3);  SNK_CHECK(52);
     // L52: "{} {} {}".format(noisy(1), noisy(2), noisy(3)), "{1} {0}".format(noisy(4), noisy(5)),
     //         "{a}{b}".format(b=noisy(6), a=noisy(7)))
-    snakehead::str value_2 = snakehead::format(snk_h_arg0_52_10, " ", snk_h_arg1_52_10, " ",
-            snk_h_arg2_52_10);  SNK_KEEP(value_2); SNK_CHECK_GC(52);
-    snakehead::str snk_h_formatted_52_10 = value_2;
-            SNK_KEEP(snk_h_formatted_52_10); SNK_DROP(value_2);
-    snakehead::Int snk_h_arg0_52_59 = ::snk::formatting::noisy(4);  SNK_CHECK(52);
-    snakehead::Int snk_h_arg1_52_59 = ::snk::formatting::noisy(5);  SNK_CHECK(52);
+    str value_2 = py::format(arg0_2, " ", arg1, " ", arg2);  SNK_KEEP(value_2); SNK_CHECK_GC(52);
+    str formatted_2 = value_2;  SNK_KEEP(formatted_2); SNK_DROP(value_2);
+    Int arg0_3 = formatting::noisy(4);  SNK_CHECK(52);
+    Int arg1_2 = formatting::noisy(5);  SNK_CHECK(52);
     // L52: "{1} {0}".format(noisy(4), noisy(5)), "{a}{b}".format(b=noisy(6), a=noisy(7)))
-    snakehead::str value_3 = snakehead::format(snk_h_arg1_52_59, " ", snk_h_arg0_52_59);
-            SNK_KEEP(value_3); SNK_CHECK_GC(52);
-    snakehead::str snk_h_formatted_52_59 = value_3;
-            SNK_KEEP(snk_h_formatted_52_59); SNK_DROP(value_3);
-    snakehead::Int snk_h_arg0_52_97 = ::snk::formatting::noisy(6);  SNK_CHECK(52);
-    snakehead::Int snk_h_arg1_52_97 = ::snk::formatting::noisy(7);  SNK_CHECK(52);
+    str value_3 = py::format(arg1_2, " ", arg0_3);  SNK_KEEP(value_3); SNK_CHECK_GC(52);
+    str formatted_3 = value_3;  SNK_KEEP(formatted_3); SNK_DROP(value_3);
+    Int arg0_4 = formatting::noisy(6);  SNK_CHECK(52);
+    Int arg1_3 = formatting::noisy(7);  SNK_CHECK(52);
     // L52: "{a}{b}".format(b=noisy(6), a=noisy(7)))
-    snakehead::str value_4 = snakehead::format(snk_h_arg1_52_97, snk_h_arg0_52_97);
-            SNK_KEEP(value_4); SNK_CHECK_GC(52);
-    snakehead::str snk_h_formatted_52_97 = value_4;  SNK_DROP(value_4);
-    snakehead::print(snk_h_formatted_52_10, snk_h_formatted_52_59, snk_h_formatted_52_97);
-            SNK_KEEP(snk_h_formatted_52_10, snk_h_formatted_52_59);
-            SNK_DROP(snk_h_formatted_52_10, snk_h_formatted_52_59); SNK_CHECK_GC(52);
+    str value_4 = py::format(arg1_3, arg0_4);  SNK_KEEP(value_4); SNK_CHECK_GC(52);
+    str formatted_4 = value_4;  SNK_DROP(value_4);
+    py::print(formatted_2, formatted_3, formatted_4);
+            SNK_KEEP(formatted_2, formatted_3); SNK_DROP(formatted_2, formatted_3);
+            SNK_CHECK_GC(52);
     // L53: print("%s=%d" % ("k", 7), "{0}{0}".format(noisy(8)))
-    snakehead::str snk_u_10 = snakehead::format("k", "=", snakehead::format_int(7, "d"));
-            SNK_KEEP(snk_u_10); SNK_GC();
-    snakehead::Int snk_h_arg0_53_30 = ::snk::formatting::noisy(8);  SNK_CHECK(53);
+    str snk_u_10 = py::format("k", "=", py::format_int(7, "d"));  SNK_KEEP(snk_u_10); SNK_GC();
+    Int arg0_5 = formatting::noisy(8);  SNK_CHECK(53);
     // L53: "{0}{0}".format(noisy(8)))
-    snakehead::str value_5 = snakehead::format(snk_h_arg0_53_30, snk_h_arg0_53_30);
-            SNK_KEEP(value_5); SNK_CHECK_GC(53);
-    snakehead::str snk_h_formatted_53_30 = value_5;  SNK_DROP(value_5);
-    snakehead::print(snk_u_10, snk_h_formatted_53_30);
-            SNK_KEEP(snk_u_10); SNK_DROP(snk_u_10); SNK_CHECK_GC(53);
-    snakehead::str code = snakehead::len(snakehead::sys::argv) > 0 ? snakehead::str("q")
-            : snakehead::str("d");  SNK_KEEP(code); SNK_GC();
+    str value_5 = py::format(arg0_5, arg0_5);  SNK_KEEP(value_5); SNK_CHECK_GC(53);
+    str formatted_5 = value_5;  SNK_DROP(value_5);
+    py::print(snk_u_10, formatted_5);  SNK_KEEP(snk_u_10); SNK_DROP(snk_u_10); SNK_CHECK_GC(53);
+    str code = py::len(py::sys::argv) > 0 ? str("q") : str("d");  SNK_KEEP(code); SNK_GC();
     // L55: print(f"{n:{code}}")
-    snakehead::str tmp_53 = snakehead::format_int(n, snakehead::format(code));
+    str tmp_53 = py::format_int(n, py::format(code));
             SNK_KEEP(tmp_53, code); SNK_DROP(code); SNK_CHECK_GC(55);
-    snakehead::print(snakehead::format(tmp_53));
-            SNK_KEEP(tmp_53); SNK_DROP(tmp_53); SNK_CHECK_GC(55);
+    py::print(py::format(tmp_53));  SNK_KEEP(tmp_53); SNK_DROP(tmp_53); SNK_CHECK_GC(55);
 }
 
 }  // namespace snk::formatting

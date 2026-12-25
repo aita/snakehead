@@ -17,27 +17,31 @@ export module std_method_floats;
 import snakehead;
 import random;
 
-export namespace snk::std_method_floats {
+namespace snk::std_method_floats {
 
-inline constexpr const char* snk_file_ = "std_method_floats.py";
+namespace py = snakehead;
+
+}  // namespace snk::std_method_floats
+
+export namespace snk::std_method_floats {
 
 // L9: class R(random.Random):
 struct R : ::snk::random::Random {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L10: def twice(self) -> float:
     SNK_SMALL double twice();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline ::snk::random::Random* r{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, r);
+    py::trace(tracer, r);
 }
 
 // std_method_floats.py's top, which the initialisation runs.

@@ -18,107 +18,112 @@ export module runtime_called_raises;
 
 import snakehead;
 
+namespace snk::runtime_called_raises {
+
+namespace py = snakehead;
+using py::Exception, py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::runtime_called_raises
+
 export namespace snk::runtime_called_raises {
 
-inline constexpr const char* snk_file_ = "runtime_called_raises.py";
-
 // L8: class Bad(Exception):
-struct Bad : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Bad : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L12: class K:
-struct K : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct K : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
     bool bad{};
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // L13: def __init__(self, n: int, bad: bool = False) -> None:
-    SNK_SMALL void init_(snakehead::Int n, bool bad = false);
+    SNK_SMALL void init_(Int n, bool bad = false);
 
     // L17: def __eq__(self, o: object) -> bool:
     bool eq_(K* o);
 
     // L24: def __hash__(self) -> int:
-    snakehead::Int hash_();
+    Int hash_();
 
     // L29: def __repr__(self) -> str:
-    snakehead::str repr_();
+    str repr_();
 
     // L34: def __lt__(self, o: "K") -> bool:
     bool snk_u_ZuZult_Zu(K* o);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(K* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(K* a, K* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
 // L40: @dataclass(frozen=True)
 // L41: class V:
 struct V {
-    static const snakehead::Descriptor descriptor;
+    static const py::Descriptor descriptor;
     double x;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // L44: def __add__(self, o: "V") -> "V":
     V operator+(const V& o) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L50: @dataclass
 // L51: class D:
-struct D : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<K> k{};
-    snakehead::Int m{};
+struct D : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<K> k{};
+    Int m{};
 
     // (the __init__ @dataclass generates)
-    void init_(K* k, snakehead::Int m);
+    void init_(K* k, Int m);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (the __eq__ @dataclass generates)
     bool eq_(const D* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L56: def index(ks: list[K], k: K) -> int:
-snakehead::Int index(snakehead::list<K*> ks, K* k);
+Int index(list<K*> ks, K* k);
 
 // L66: def has(ks: list[K], k: K) -> bool:
-SNK_SMALL bool has(snakehead::list<K*> ks, K* k);
+SNK_SMALL bool has(list<K*> ks, K* k);
 
 // L70: def text(ks: list[K]) -> str:
-SNK_SMALL snakehead::str text(snakehead::list<K*> ks);
+SNK_SMALL str text(list<K*> ks);
 
 // L136: s.sort() except Bad as e:
 struct lambda_closure_0 {
     bool operator()(K* snk_h_left, K* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L140: in(ks)
 struct lambda_closure_1 {
     bool operator()(K* snk_h_left, K* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L74: def main() -> None:

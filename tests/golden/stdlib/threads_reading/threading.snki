@@ -33,4 +33,4 @@ class Thread: heap
   def ident() -> int | None: noalloc
   def is_alive() -> bool: noalloc
 def $init() -> None: may allocate
-cpp-interface 2a8c996a34a8cb4ee779de3c37a4a9be
+cpp-interface 77c334890d175b63b05068171d10e90f

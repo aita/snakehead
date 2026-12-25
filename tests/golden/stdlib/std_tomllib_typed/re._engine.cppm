@@ -37,6 +37,13 @@ export module re._engine;
 
 import snakehead;
 
+namespace snk::re::_engine {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::bytearray, py::bytes, py::list, py::str;
+
+}  // namespace snk::re::_engine
+
 export namespace snk::re::_engine {
 
 struct State;
@@ -47,20 +54,16 @@ namespace snk::re::_engine {
 
 struct Node_;
 bool _in_set(Node_* node, std::int64_t c);
-snakehead::Int _high_of(snakehead::list<snakehead::Int> words, snakehead::Int fold, bool negated);
-void _utf8(snakehead::Int c, snakehead::bytearray out_);
-snakehead::list<Node_*> _after_ends(snakehead::list<Node_*> ends, Node_* node);
-Node_* _literal_node(snakehead::bytearray literal);
+Int _high_of(list<Int> words, Int fold, bool negated);
+void _utf8(Int c, bytearray out_);
+list<Node_*> _after_ends(list<Node_*> ends, Node_* node);
+Node_* _literal_node(bytearray literal);
 void _mark_alternatives(Node_* start);
 Node_* _run_of(Node_* node, bool istext);
 void _mark_alternative(Node_* alt);
 std::int64_t _count(State* st, Node_* node, std::int64_t ptr, std::int64_t most);
 bool _match(State* st, Node_* node, bool toplevel);
 bool _search(State* st);
-
-}  // namespace snk::re::_engine
-
-namespace snk::re::_engine {
 
 constexpr std::int64_t BYTE_ = 0;
 constexpr std::int64_t snk_u_ZuTEXT = 1;
@@ -115,72 +118,71 @@ constexpr std::int64_t J_ASSERT_ = 14;
 constexpr std::int64_t J_ASSERT_NOT_ = 15;
 
 // L172: class _Node:
-struct Node_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Node_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     std::int64_t op{};
     std::int64_t arg{};
-    snakehead::member<Node_> nxt{};
-    snakehead::member<Node_> sub{};
+    py::member<Node_> nxt{};
+    py::member<Node_> sub{};
     std::int64_t lo{};
     std::int64_t hi{};
     std::int64_t size{};
-    snakehead::bytes text{};
-    snakehead::bytes table{};
-    snakehead::bytes wide{};
+    bytes text{};
+    bytes table{};
+    bytes wide{};
     std::int64_t high{};
     std::int64_t fold{};
     bool negated{};
-    snakehead::list<snakehead::Int> words{};
-    snakehead::list<Node_*> alts{};
+    list<Int> words{};
+    list<Node_*> alts{};
 
     // L173: def __init__(self, op: i64) -> None:
     void init_(std::int64_t op);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L332: class _Linker:
 // Links a pattern's code into nodes.
-struct Linker_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> code{};
+struct Linker_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> code{};
     bool istext{};
-    snakehead::Int at{};
+    Int at{};
     bool refers{};
 
     // L335: def __init__(self, code: list[int], istext: bool) -> None:
-    SNK_SMALL void init_(snakehead::list<snakehead::Int> code, bool istext);
+    SNK_SMALL void init_(list<Int> code, bool istext);
 
     // L341: def set_node(self, words: list[int], fold: int, negated: bool) -> _Node:
-    Node_* set_node(snakehead::list<snakehead::Int> words, snakehead::Int fold, bool negated);
+    Node_* set_node(list<Int> words, Int fold, bool negated);
 
     // L361: def one(self, i: int) -> _Node:
     // The node of the instruction at i, which matches one character; self.at: after it.
-    Node_* one(snakehead::Int i);
+    Node_* one(Int i);
 
     // L409: def block(self, i: int, stop: int, ends: list[_Node]) -> list[_Node]:
     // Links the code from i to stop, or to a JUMP, after the nodes `ends`, whose next is not
     // set yet; gives the nodes that end it. self.at: where it stopped.
-    snakehead::list<Node_*> block(snakehead::Int i, snakehead::Int stop,
-            snakehead::list<Node_*> ends);
+    list<Node_*> block(Int i, Int stop, list<Node_*> ends);
 
     // L552: def body(self, i: int, stop: int, last: _Node) -> _Node:
     // The first node of the code from i to stop, which goes on at `last`.
-    Node_* body(snakehead::Int i, snakehead::Int stop, Node_* last);
+    Node_* body(Int i, Int stop, Node_* last);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L577: class _First:
 // The bytes a match from a node can start with: those marked, while `known`.
-struct First_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::bytearray table{};
+struct First_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    bytearray table{};
     bool known{};
-    snakehead::Int budget{};
+    Int budget{};
 
     // L580: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -188,7 +190,7 @@ struct First_ : snakehead::Object {
     // L585: def add(self, node: _Node) -> None:
     void add(Node_* node);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::re::_engine
@@ -197,26 +199,26 @@ export namespace snk::re::_engine {
 
 // L636: class Program:
 // A pattern ready to run.
-struct Program : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int groups{};
+struct Program : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int groups{};
     bool istext{};
-    snakehead::member<Node_> node{};
+    py::member<Node_> node{};
     std::int64_t search_kind{};
     std::int64_t least{};
-    snakehead::bytes part{};
+    bytes part{};
     std::int64_t size{};
     std::int64_t byte{};
     bool literal{};
-    snakehead::bytes first{};
-    snakehead::member<Node_> set{};
-    snakehead::member<Node_> run{};
+    bytes first{};
+    py::member<Node_> set{};
+    py::member<Node_> run{};
 
     // L639: def __init__(self, code: list[int], groups: int, istext: bool) -> None:
-    void init_(snakehead::list<snakehead::Int> code, snakehead::Int groups, bool istext);
+    void init_(list<Int> code, Int groups, bool istext);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::re::_engine
@@ -225,41 +227,41 @@ namespace snk::re::_engine {
 
 // L805: class _Repeat:
 // A repeat that is running (SRE_REPEAT).
-struct Repeat_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Repeat_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     std::int64_t count{};
-    snakehead::member<Node_> node{};
-    snakehead::member<Repeat_> prev{};
+    py::member<Node_> node{};
+    py::member<Repeat_> prev{};
     std::int64_t last_ptr{};
 
     // L808: def __init__(self, node: _Node, prev: "_Repeat | None") -> None:
     SNK_SMALL void init_(Node_* node, Repeat_* prev);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L815: class _Frame:
 // An instruction that waits, with what it needs to go on.
-struct Frame_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Frame_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     std::int64_t jump{};
-    snakehead::member<Node_> node{};
+    py::member<Node_> node{};
     std::int64_t ptr{};
     bool toplevel{};
     std::int64_t count{};
     std::int64_t lastmark{};
     std::int64_t lastindex{};
     std::int64_t last_ptr{};
-    snakehead::member<Repeat_> rep{};
-    snakehead::member<Frame_> below{};
-    snakehead::member<Frame_> above{};
+    py::member<Repeat_> rep{};
+    py::member<Frame_> below{};
+    py::member<Frame_> above{};
 
     // L818: def __init__(self, node: _Node) -> None:
     void init_(Node_* node);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::re::_engine
@@ -268,33 +270,33 @@ export namespace snk::re::_engine {
 
 // L832: class State:
 // A pattern's matching in a text: where it is, the marks, what waits (SRE_STATE).
-struct State : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Program> program{};
-    snakehead::Any text{};
+struct State : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Program> program{};
+    Any text{};
     std::int64_t begin{};
     std::int64_t start{};
     std::int64_t end{};
     std::int64_t ptr{};
-    snakehead::list<std::int64_t> marks{};
+    list<std::int64_t> marks{};
     std::int64_t lastmark{};
     std::int64_t lastindex{};
     bool must_advance{};
     bool match_all{};
-    snakehead::member<Repeat_> repeat{};
-    snakehead::list<std::int64_t> saved{};
+    py::member<Repeat_> repeat{};
+    list<std::int64_t> saved{};
     std::int64_t steps{};
-    snakehead::member<Frame_> top{};
+    py::member<Frame_> top{};
 
     // L835: def __init__(self, program: Program, text: Any, begin: i64, start: i64, end: i64) ->
     //         None:
-    void init_(Program* program, snakehead::Any text, std::int64_t begin, std::int64_t start,
+    void init_(Program* program, Any text, std::int64_t begin, std::int64_t start,
             std::int64_t end);
 
     // L852: def again(self, text: Any, begin: i64, start: i64, end: i64) -> None:
     // Ready for another text: as a new one, but for the memory it holds already.
-    void again(snakehead::Any text, std::int64_t begin, std::int64_t start, std::int64_t end);
+    void again(Any text, std::int64_t begin, std::int64_t start, std::int64_t end);
 
     // L863: def reset(self) -> None:
     SNK_SMALL void reset();
@@ -310,14 +312,14 @@ struct State : snakehead::Object {
     // L880: def search(self) -> bool:
     SNK_SMALL bool search();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L35: def text_of_str(s: str, /) -> Any:
-SNK_SMALL snakehead::Any text_of_str(snakehead::str s);
+SNK_SMALL Any text_of_str(str s);
 
 // L39: def text_of_bytes(s: bytes, /) -> Any:
-SNK_SMALL snakehead::Any text_of_bytes(snakehead::bytes s);
+SNK_SMALL Any text_of_bytes(bytes s);
 
 // L43: def str_start() -> i64:
 SNK_SMALL std::int64_t str_start();
@@ -330,45 +332,40 @@ SNK_SMALL std::int64_t bytes_start();
 namespace snk::re::_engine {
 
 // L51: def _load(t: Any, at: i64, /) -> i64:
-SNK_SMALL std::int64_t _load(snakehead::Any t, std::int64_t at);
+SNK_SMALL std::int64_t _load(Any t, std::int64_t at);
 
 // L55: def _code_at(t: Any, at: i64, /) -> i64:
-SNK_SMALL std::int64_t _code_at(snakehead::Any t, std::int64_t at);
+SNK_SMALL std::int64_t _code_at(Any t, std::int64_t at);
 
 // L59: def _after(t: Any, at: i64, /) -> i64:
-SNK_SMALL std::int64_t _after(snakehead::Any t, std::int64_t at);
+SNK_SMALL std::int64_t _after(Any t, std::int64_t at);
 
 // L63: def _before(t: Any, at: i64, /) -> i64:
-SNK_SMALL std::int64_t _before(snakehead::Any t, std::int64_t at);
+SNK_SMALL std::int64_t _before(Any t, std::int64_t at);
 
 // L67: def _flag(table: bytes, c: i64, /) -> bool:
-SNK_SMALL bool _flag(snakehead::bytes table, std::int64_t c);
+SNK_SMALL bool _flag(bytes table, std::int64_t c);
 
 // L71: def _span(t: Any, at: i64, end: i64, table: bytes, /) -> i64:
-SNK_SMALL std::int64_t _span(snakehead::Any t, std::int64_t at, std::int64_t end,
-        snakehead::bytes table);
+SNK_SMALL std::int64_t _span(Any t, std::int64_t at, std::int64_t end, bytes table);
 
 // L75: def _skip(t: Any, at: i64, end: i64, table: bytes, /) -> i64:
-SNK_SMALL std::int64_t _skip(snakehead::Any t, std::int64_t at, std::int64_t end,
-        snakehead::bytes table);
+SNK_SMALL std::int64_t _skip(Any t, std::int64_t at, std::int64_t end, bytes table);
 
 // L79: def _find_byte(t: Any, at: i64, end: i64, b: i64, /) -> i64:
-SNK_SMALL std::int64_t _find_byte(snakehead::Any t, std::int64_t at, std::int64_t end,
-        std::int64_t b);
+SNK_SMALL std::int64_t _find_byte(Any t, std::int64_t at, std::int64_t end, std::int64_t b);
 
 // L83: def _rfind_byte(t: Any, start: i64, at: i64, b: i64, /) -> i64:
-SNK_SMALL std::int64_t _rfind_byte(snakehead::Any t, std::int64_t start, std::int64_t at,
-        std::int64_t b);
+SNK_SMALL std::int64_t _rfind_byte(Any t, std::int64_t start, std::int64_t at, std::int64_t b);
 
 // L87: def _has_at(t: Any, at: i64, end: i64, part: bytes, /) -> bool:
-SNK_SMALL bool _has_at(snakehead::Any t, std::int64_t at, std::int64_t end, snakehead::bytes part);
+SNK_SMALL bool _has_at(Any t, std::int64_t at, std::int64_t end, bytes part);
 
 // L91: def _find_part(t: Any, at: i64, end: i64, part: bytes, /) -> i64:
-SNK_SMALL std::int64_t _find_part(snakehead::Any t, std::int64_t at, std::int64_t end,
-        snakehead::bytes part);
+SNK_SMALL std::int64_t _find_part(Any t, std::int64_t at, std::int64_t end, bytes part);
 
 // L95: def _same_bytes(t: Any, a: i64, b: i64, n: i64, /) -> bool:
-SNK_SMALL bool _same_bytes(snakehead::Any t, std::int64_t a, std::int64_t b, std::int64_t n);
+SNK_SMALL bool _same_bytes(Any t, std::int64_t a, std::int64_t b, std::int64_t n);
 
 // L99: def _in_category(category: i64, c: i64, /) -> bool:
 SNK_SMALL bool _in_category(std::int64_t category, std::int64_t c);
@@ -381,16 +378,16 @@ SNK_SMALL void _poll();
 export namespace snk::re::_engine {
 
 // L107: def offset_of_index(s: str, index: i64, /) -> i64:
-SNK_SMALL std::int64_t offset_of_index(snakehead::str s, std::int64_t index);
+SNK_SMALL std::int64_t offset_of_index(str s, std::int64_t index);
 
 // L111: def index_of_offset(s: str, offset: i64, /) -> i64:
-SNK_SMALL std::int64_t index_of_offset(snakehead::str s, std::int64_t offset);
+SNK_SMALL std::int64_t index_of_offset(str s, std::int64_t offset);
 
 // L115: def part_of(s: str, a: i64, b: i64, /) -> str:
-SNK_SMALL snakehead::str part_of(snakehead::str s, std::int64_t a, std::int64_t b);
+SNK_SMALL str part_of(str s, std::int64_t a, std::int64_t b);
 
 // L119: def str_size(s: str, /) -> i64:
-SNK_SMALL std::int64_t str_size(snakehead::str s);
+SNK_SMALL std::int64_t str_size(str s);
 
 }  // namespace snk::re::_engine
 
@@ -410,7 +407,7 @@ SNK_SMALL std::int64_t _upper_ascii(std::int64_t c);
 
 // L205: def _charset(words: list[int], ch: int) -> bool:
 // Whether the character is a member of the set (sre_lib.h's charset).
-bool _charset(snakehead::list<snakehead::Int> words, snakehead::Int ch);
+bool _charset(list<Int> words, Int ch);
 
 // L260: def _in_set(node: _Node, c: i64) -> bool:
 // Whether the character is in the set, folded as the set says (without its table).
@@ -418,17 +415,17 @@ bool _in_set(Node_* node, std::int64_t c);
 
 // L275: def _high_of(words: list[int], fold: int, negated: bool) -> int:
 // What the characters that are not ASCII do in a set.
-snakehead::Int _high_of(snakehead::list<snakehead::Int> words, snakehead::Int fold, bool negated);
+Int _high_of(list<Int> words, Int fold, bool negated);
 
 // L314: def _utf8(c: int, out: bytearray) -> None:
 // The character as a str holds it (a surrogate in three bytes, as chr() makes one).
-void _utf8(snakehead::Int c, snakehead::bytearray out_);
+void _utf8(Int c, bytearray out_);
 
 // L559: def _after_ends(ends: list[_Node], node: _Node) -> list[_Node]:
-snakehead::list<Node_*> _after_ends(snakehead::list<Node_*> ends, Node_* node);
+list<Node_*> _after_ends(list<Node_*> ends, Node_* node);
 
 // L565: def _literal_node(literal: bytearray) -> _Node:
-Node_* _literal_node(snakehead::bytearray literal);
+Node_* _literal_node(bytearray literal);
 
 // L695: def _mark_alternatives(start: _Node) -> None:
 // Gives each alternative of the branches reached from a node its first bytes, and each
@@ -436,7 +433,7 @@ Node_* _literal_node(snakehead::bytearray literal);
 void _mark_alternatives(Node_* start);
 
 // L719: def _follows(table: bytes, c: i64, istext: bool) -> bool:
-SNK_SMALL bool _follows(snakehead::bytes table, std::int64_t c, bool istext);
+SNK_SMALL bool _follows(bytes table, std::int64_t c, bool istext);
 
 // L724: def _back_to(st: State, node: _Node, floor: i64, ptr: i64) -> i64:
 // The last place from ptr back to floor at which what follows the REPEAT_ONE may match, or -1
@@ -521,559 +518,415 @@ bool _search(State* st);
 export namespace snk::re::_engine {
 
 // the names of class _Node for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Node_p_fields_[] = {
+inline const py::dyn::Field snk_dyn_Node_p_fields_[] = {
     {"op",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'op' of a '_Node'"),
-        snakehead::Any(); }, nullptr, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'op' of a '_Node'"), Any(); }, nullptr, true},
     {"arg",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'arg' of a '_Node'"),
-        snakehead::Any(); }, nullptr, true},
-    {"nxt",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Node_*>(static_cast<Node_*>(o)->nxt)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<Node_>(v, false); if (snakehead::raised()) return;
-        static_cast<Node_*>(o)->nxt = x; }},
-    {"sub",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Node_*>(static_cast<Node_*>(o)->sub)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<Node_>(v, false); if (snakehead::raised()) return;
-        static_cast<Node_*>(o)->sub = x; }},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'arg' of a '_Node'"), Any(); }, nullptr, true},
+    {"nxt", [](Object* o) -> Any { return py::box(static_cast<Node_*>(static_cast<Node_*>(o)->nxt));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node_>(v, false);
+        if (py::raised()) return; static_cast<Node_*>(o)->nxt = x; }},
+    {"sub", [](Object* o) -> Any { return py::box(static_cast<Node_*>(static_cast<Node_*>(o)->sub));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node_>(v, false);
+        if (py::raised()) return; static_cast<Node_*>(o)->sub = x; }},
     {"lo",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'lo' of a '_Node'"),
-        snakehead::Any(); }, nullptr, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'lo' of a '_Node'"), Any(); }, nullptr, true},
     {"hi",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'hi' of a '_Node'"),
-        snakehead::Any(); }, nullptr, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'hi' of a '_Node'"), Any(); }, nullptr, true},
     {"size",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'size' of a '_Node'"),
-        snakehead::Any(); }, nullptr, true},
-    {"text",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Node_*>(o)->text); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bytes(v); if (snakehead::raised()) return;
-        static_cast<Node_*>(o)->text = snakehead::stored<snakehead::bytes>(o, x); }, true},
-    {"table",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Node_*>(o)->table); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bytes(v); if (snakehead::raised()) return;
-        static_cast<Node_*>(o)->table = snakehead::stored<snakehead::bytes>(o, x); }, true},
-    {"wide",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Node_*>(o)->wide); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bytes(v); if (snakehead::raised()) return;
-        static_cast<Node_*>(o)->wide = snakehead::stored<snakehead::bytes>(o, x); }, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'size' of a '_Node'"), Any(); }, nullptr, true},
+    {"text", [](Object* o) -> Any { return py::box(static_cast<Node_*>(o)->text); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<Node_*>(o)->text = py::stored<bytes>(o, x); }, true},
+    {"table", [](Object* o) -> Any { return py::box(static_cast<Node_*>(o)->table); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<Node_*>(o)->table = py::stored<bytes>(o, x); }, true},
+    {"wide", [](Object* o) -> Any { return py::box(static_cast<Node_*>(o)->wide); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<Node_*>(o)->wide = py::stored<bytes>(o, x); }, true},
     {"high",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'high' of a '_Node'"),
-        snakehead::Any(); }, nullptr, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'high' of a '_Node'"), Any(); }, nullptr, true},
     {"fold",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'fold' of a '_Node'"),
-        snakehead::Any(); }, nullptr, true},
-    {"negated",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Node_*>(o)->negated); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'fold' of a '_Node'"), Any(); }, nullptr, true},
+    {"negated", [](Object* o) -> Any { return py::box(static_cast<Node_*>(o)->negated); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<Node_*>(o)->negated = x; }, true},
     {"words",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::box_list(static_cast<Node_*>(o)->words, "list[int]"); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> snakehead::list<snakehead::Int> {
-         return snakehead::dyn::to_list_int(v); }); if (snakehead::raised()) return;
-        static_cast<Node_*>(o)->words = snakehead::stored<snakehead::list<snakehead::Int>>(o, x); },
-        false, [](snakehead::Object* o, snakehead::Object* set,
-        bool fill) { return snakehead::dyn::field_list(o, static_cast<Node_*>(o)->words, set, fill);
-        }},
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Node_*>(o)->words, "list[int]");
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; static_cast<Node_*>(o)->words = py::stored<list<Int>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Node_*>(o)->words, set, fill); }},
     {"alts",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::box_list(static_cast<Node_*>(o)->alts, "list[_Node]"); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> snakehead::list<Node_*> {
-         return snakehead::dyn::to_list_by<Node_*>(v, "list[_Node]",
-        [](const snakehead::Any& x) -> Node_* { return snakehead::dyn::to_object<Node_>(x, false);
-        }); }); if (snakehead::raised()) return;
-        static_cast<Node_*>(o)->alts = snakehead::stored<snakehead::list<Node_*>>(o, x); }, false,
-        [](snakehead::Object* o, snakehead::Object* set,
-        bool fill) { return snakehead::dyn::field_list(o, static_cast<Node_*>(o)->alts, set, fill);
-        }},
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Node_*>(o)->alts,
+        "list[_Node]"); }, [](Object* o,
+        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Node_*> {
+         return py::dyn::to_list_by<Node_*>(v, "list[_Node]",
+        [](const Any& x) -> Node_* { return py::dyn::to_object<Node_>(x, false); }); });
+        if (py::raised()) return; static_cast<Node_*>(o)->alts = py::stored<list<Node_*>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Node_*>(o)->alts, set, fill); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Node_p_params0_[] = {{"op", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Node_p_methods_[] = {
+inline const py::dyn::Param snk_dyn_Node_p_params0_[] = {{"op", 0, false}};
+inline const py::dyn::Method snk_dyn_Node_p_methods_[] = {
     {"__init__", snk_dyn_Node_p_params0_, 1, nullptr},
 };
-inline const snakehead::dyn::Param snk_dyn_Node_p_init_[] = {{"op", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Node_p_{&Node_::descriptor, snk_dyn_Node_p_fields_,
-        15, snk_dyn_Node_p_methods_, 1, nullptr, 0, nullptr, snk_dyn_Node_p_init_, 1, nullptr,
-        "_Node.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Node_>};
-inline const bool snk_dyn_Node_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Node_p_);
+inline const py::dyn::Param snk_dyn_Node_p_init_[] = {{"op", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Node_p_{&Node_::descriptor, snk_dyn_Node_p_fields_, 15,
+        snk_dyn_Node_p_methods_, 1, nullptr, 0, nullptr, snk_dyn_Node_p_init_, 1, nullptr,
+        "_Node.__init__", 0, nullptr, 0, &py::dyn::clone_object<Node_>};
+inline const bool snk_dyn_Node_p_registered_ = py::dyn::register_class(&snk_dyn_Node_p_);
 
 // the names of class _Linker for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Linker_p_fields_[] = {
+inline const py::dyn::Field snk_dyn_Linker_p_fields_[] = {
     {"code",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::box_list(static_cast<Linker_*>(o)->code, "list[int]"); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> snakehead::list<snakehead::Int> {
-         return snakehead::dyn::to_list_int(v); }); if (snakehead::raised()) return;
-        static_cast<Linker_*>(o)->code = snakehead::stored<snakehead::list<snakehead::Int>>(o, x);
-        }, false, [](snakehead::Object* o, snakehead::Object* set,
-        bool fill) { return snakehead::dyn::field_list(o, static_cast<Linker_*>(o)->code, set,
-        fill); }},
-    {"istext",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Linker_*>(o)->istext); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Linker_*>(o)->code,
+        "list[int]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; static_cast<Linker_*>(o)->code = py::stored<list<Int>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Linker_*>(o)->code, set, fill); }},
+    {"istext", [](Object* o) -> Any { return py::box(static_cast<Linker_*>(o)->istext); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<Linker_*>(o)->istext = x; }, true},
-    {"at",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Linker_*>(o)->at); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<Linker_*>(o)->at = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"refers",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Linker_*>(o)->refers); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+    {"at", [](Object* o) -> Any { return py::box(static_cast<Linker_*>(o)->at); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Linker_*>(o)->at = py::stored<Int>(o, x); }, true},
+    {"refers", [](Object* o) -> Any { return py::box(static_cast<Linker_*>(o)->refers); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<Linker_*>(o)->refers = x; }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Linker_p_params0_[] =
+inline const py::dyn::Param snk_dyn_Linker_p_params0_[] =
         {{"code", 0, false}, {"istext", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Linker_p_params1_[] =
+inline const py::dyn::Param snk_dyn_Linker_p_params1_[] =
         {{"words", 0, false}, {"fold", 0, false}, {"negated", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Linker_p_params2_[] = {{"i", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Linker_p_params3_[] =
+inline const py::dyn::Param snk_dyn_Linker_p_params2_[] = {{"i", 0, false}};
+inline const py::dyn::Param snk_dyn_Linker_p_params3_[] =
         {{"i", 0, false}, {"stop", 0, false}, {"ends", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Linker_p_params4_[] =
+inline const py::dyn::Param snk_dyn_Linker_p_params4_[] =
         {{"i", 0, false}, {"stop", 0, false}, {"last", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Linker_p_methods_[] = {
+inline const py::dyn::Method snk_dyn_Linker_p_methods_[] = {
     {"__init__", snk_dyn_Linker_p_params0_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[0],
-        [](const snakehead::Any& v) -> snakehead::list<snakehead::Int> {
-         return snakehead::dyn::to_list_int(v); }); const auto a1_ = snakehead::dyn::to_bool(a[1]);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<Linker_*>(o)->init_(a0_, a1_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
+        static_cast<Linker_*>(o)->init_(a0_, a1_); return Any(); }},
     {"set_node", snk_dyn_Linker_p_params1_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[0],
-        [](const snakehead::Any& v) -> snakehead::list<snakehead::Int> {
-         return snakehead::dyn::to_list_int(v); }); const auto a1_ = snakehead::dyn::to_int(a[1]);
-        const auto a2_ = snakehead::dyn::to_bool(a[2]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Linker_*>(o)->set_node(a0_, a1_, a2_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_bool(a[2]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<Linker_*>(o)->set_node(a0_, a1_, a2_)); }},
     {"one", snk_dyn_Linker_p_params2_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Linker_*>(o)->one(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Linker_*>(o)->one(a0_)); }},
     {"block", snk_dyn_Linker_p_params3_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        const auto a2_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[2],
-        [](const snakehead::Any& v) -> snakehead::list<Node_*> {
-         return snakehead::dyn::to_list_by<Node_*>(v, "list[_Node]",
-        [](const snakehead::Any& x) -> Node_* { return snakehead::dyn::to_object<Node_>(x, false);
-        }); }); if (snakehead::raised()) return snakehead::Any();
-        return snakehead::dyn::box_list(static_cast<Linker_*>(o)->block(a0_, a1_, a2_),
-        "list[_Node]"); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = py::dyn::given<py::dyn::Given::Keep>(a[2],
+        [](const Any& v) -> list<Node_*> {
+         return py::dyn::to_list_by<Node_*>(v, "list[_Node]",
+        [](const Any& x) -> Node_* { return py::dyn::to_object<Node_>(x, false); }); });
+        if (py::raised()) return Any();
+        return py::dyn::box_list(static_cast<Linker_*>(o)->block(a0_, a1_, a2_), "list[_Node]"); }},
     {"body", snk_dyn_Linker_p_params4_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        const auto a2_ = snakehead::dyn::to_object<Node_>(a[2], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<Linker_*>(o)->body(a0_, a1_, a2_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = py::dyn::to_object<Node_>(a[2], false); if (py::raised()) return Any();
+        return py::box(static_cast<Linker_*>(o)->body(a0_, a1_, a2_)); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Linker_p_init_[] =
-        {{"code", 0, false}, {"istext", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Linker_p_{&Linker_::descriptor,
-        snk_dyn_Linker_p_fields_, 4, snk_dyn_Linker_p_methods_, 5, nullptr, 0, nullptr,
-        snk_dyn_Linker_p_init_, 2,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[0],
-        [](const snakehead::Any& v) -> snakehead::list<snakehead::Int> {
-         return snakehead::dyn::to_list_int(v); }); const auto a1_ = snakehead::dyn::to_bool(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Linker_>(), a0_, a1_))); }, "_Linker.__init__", 0, nullptr,
-        0, &snakehead::dyn::clone_object<Linker_>};
-inline const bool snk_dyn_Linker_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Linker_p_);
+inline const py::dyn::Param snk_dyn_Linker_p_init_[] = {{"code", 0, false}, {"istext", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Linker_p_{&Linker_::descriptor, snk_dyn_Linker_p_fields_,
+        4, snk_dyn_Linker_p_methods_, 5, nullptr, 0, nullptr, snk_dyn_Linker_p_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Linker_>(), a0_, a1_))); },
+        "_Linker.__init__", 0, nullptr, 0, &py::dyn::clone_object<Linker_>};
+inline const bool snk_dyn_Linker_p_registered_ = py::dyn::register_class(&snk_dyn_Linker_p_);
 
 // the names of class _First for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_First_p_fields_[] = {
-    {"table",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<First_*>(o)->table); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bytearray(v); if (snakehead::raised()) return;
-        static_cast<First_*>(o)->table = snakehead::stored<snakehead::bytearray>(o, x); }},
-    {"known",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<First_*>(o)->known); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+inline const py::dyn::Field snk_dyn_First_p_fields_[] = {
+    {"table", [](Object* o) -> Any { return py::box(static_cast<First_*>(o)->table); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytearray(v);
+        if (py::raised()) return; static_cast<First_*>(o)->table = py::stored<bytearray>(o, x); }},
+    {"known", [](Object* o) -> Any { return py::box(static_cast<First_*>(o)->known); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<First_*>(o)->known = x; }, true},
-    {"budget",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<First_*>(o)->budget); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<First_*>(o)->budget = snakehead::stored<snakehead::Int>(o, x); }, true},
+    {"budget", [](Object* o) -> Any { return py::box(static_cast<First_*>(o)->budget); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<First_*>(o)->budget = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_First_p_params1_[] = {{"node", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_First_p_methods_[] = {
+inline const py::dyn::Param snk_dyn_First_p_params1_[] = {{"node", 0, false}};
+inline const py::dyn::Method snk_dyn_First_p_methods_[] = {
     {"__init__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<First_*>(o)->init_(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<First_*>(o)->init_();
+        return Any(); }},
     {"add", snk_dyn_First_p_params1_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<Node_>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<First_*>(o)->add(a0_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Node_>(a[0], false); if (py::raised()) return Any();
+        static_cast<First_*>(o)->add(a0_); return Any(); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_First_p_{&First_::descriptor,
-        snk_dyn_First_p_fields_, 3, snk_dyn_First_p_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<First_>()))); }, "_First.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<First_>};
-inline const bool snk_dyn_First_p_registered_ = snakehead::dyn::register_class(&snk_dyn_First_p_);
+inline const py::dyn::ClassTable snk_dyn_First_p_{&First_::descriptor, snk_dyn_First_p_fields_, 3,
+        snk_dyn_First_p_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<First_>()))); },
+        "_First.__init__", 0, nullptr, 0, &py::dyn::clone_object<First_>};
+inline const bool snk_dyn_First_p_registered_ = py::dyn::register_class(&snk_dyn_First_p_);
 
 // the names of class Program for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Program_fields_[] = {
-    {"groups",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Program*>(o)->groups); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<Program*>(o)->groups = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"istext",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Program*>(o)->istext); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+inline const py::dyn::Field snk_dyn_Program_fields_[] = {
+    {"groups", [](Object* o) -> Any { return py::box(static_cast<Program*>(o)->groups); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Program*>(o)->groups = py::stored<Int>(o, x); }, true},
+    {"istext", [](Object* o) -> Any { return py::box(static_cast<Program*>(o)->istext); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<Program*>(o)->istext = x; }, true},
     {"node",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Node_*>(static_cast<Program*>(o)->node)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<Node_>(v, false); if (snakehead::raised()) return;
-        static_cast<Program*>(o)->node = x; }},
+        [](Object* o) -> Any { return py::box(static_cast<Node_*>(static_cast<Program*>(o)->node));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node_>(v, false);
+        if (py::raised()) return; static_cast<Program*>(o)->node = x; }},
     {"search_kind",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'search_kind' of a 'Program'"),
-        snakehead::Any(); }, nullptr, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'search_kind' of a 'Program'"), Any(); }, nullptr, true},
     {"least",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'least' of a 'Program'"),
-        snakehead::Any(); }, nullptr, true},
-    {"part",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Program*>(o)->part); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bytes(v); if (snakehead::raised()) return;
-        static_cast<Program*>(o)->part = snakehead::stored<snakehead::bytes>(o, x); }, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'least' of a 'Program'"), Any(); }, nullptr, true},
+    {"part", [](Object* o) -> Any { return py::box(static_cast<Program*>(o)->part); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<Program*>(o)->part = py::stored<bytes>(o, x); }, true},
     {"size",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'size' of a 'Program'"),
-        snakehead::Any(); }, nullptr, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'size' of a 'Program'"), Any(); }, nullptr, true},
     {"byte",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'byte' of a 'Program'"),
-        snakehead::Any(); }, nullptr, true},
-    {"literal",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Program*>(o)->literal); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'byte' of a 'Program'"), Any(); }, nullptr, true},
+    {"literal", [](Object* o) -> Any { return py::box(static_cast<Program*>(o)->literal); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<Program*>(o)->literal = x; }, true},
-    {"first",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Program*>(o)->first); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bytes(v); if (snakehead::raised()) return;
-        static_cast<Program*>(o)->first = snakehead::stored<snakehead::bytes>(o, x); }, true},
+    {"first", [](Object* o) -> Any { return py::box(static_cast<Program*>(o)->first); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<Program*>(o)->first = py::stored<bytes>(o, x); }, true},
     {"set",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Node_*>(static_cast<Program*>(o)->set)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<Node_>(v, false); if (snakehead::raised()) return;
-        static_cast<Program*>(o)->set = x; }},
+        [](Object* o) -> Any { return py::box(static_cast<Node_*>(static_cast<Program*>(o)->set));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node_>(v, false);
+        if (py::raised()) return; static_cast<Program*>(o)->set = x; }},
     {"run",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Node_*>(static_cast<Program*>(o)->run)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<Node_>(v, true); if (snakehead::raised()) return;
-        static_cast<Program*>(o)->run = x; }},
+        [](Object* o) -> Any { return py::box(static_cast<Node_*>(static_cast<Program*>(o)->run));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node_>(v, true);
+        if (py::raised()) return; static_cast<Program*>(o)->run = x; }},
 };
-inline const snakehead::dyn::Param snk_dyn_Program_params0_[] =
+inline const py::dyn::Param snk_dyn_Program_params0_[] =
         {{"code", 0, false}, {"groups", 0, false}, {"istext", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Program_methods_[] = {
+inline const py::dyn::Method snk_dyn_Program_methods_[] = {
     {"__init__", snk_dyn_Program_params0_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[0],
-        [](const snakehead::Any& v) -> snakehead::list<snakehead::Int> {
-         return snakehead::dyn::to_list_int(v); }); const auto a1_ = snakehead::dyn::to_int(a[1]);
-        const auto a2_ = snakehead::dyn::to_bool(a[2]);
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<Program*>(o)->init_(a0_, a1_, a2_); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_bool(a[2]);
+        if (py::raised()) return Any(); static_cast<Program*>(o)->init_(a0_, a1_, a2_);
+        return Any(); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Program_init_[] =
+inline const py::dyn::Param snk_dyn_Program_init_[] =
         {{"code", 0, false}, {"groups", 0, false}, {"istext", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Program_{&Program::descriptor,
-        snk_dyn_Program_fields_, 12, snk_dyn_Program_methods_, 1, nullptr, 0, nullptr,
-        snk_dyn_Program_init_, 3,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[0],
-        [](const snakehead::Any& v) -> snakehead::list<snakehead::Int> {
-         return snakehead::dyn::to_list_int(v); }); const auto a1_ = snakehead::dyn::to_int(a[1]);
-        const auto a2_ = snakehead::dyn::to_bool(a[2]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Program>(), a0_, a1_, a2_))); }, "Program.__init__", 0,
-        nullptr, 0, &snakehead::dyn::clone_object<Program>};
-inline const bool snk_dyn_Program_registered_ = snakehead::dyn::register_class(&snk_dyn_Program_);
+inline const py::dyn::ClassTable snk_dyn_Program_{&Program::descriptor, snk_dyn_Program_fields_, 12,
+        snk_dyn_Program_methods_, 1, nullptr, 0, nullptr, snk_dyn_Program_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_bool(a[2]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Program>(), a0_, a1_, a2_))); },
+        "Program.__init__", 0, nullptr, 0, &py::dyn::clone_object<Program>};
+inline const bool snk_dyn_Program_registered_ = py::dyn::register_class(&snk_dyn_Program_);
 
 // the names of class _Repeat for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Repeat_p_fields_[] = {
+inline const py::dyn::Field snk_dyn_Repeat_p_fields_[] = {
     {"count",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'count' of a '_Repeat'"),
-        snakehead::Any(); }, nullptr, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'count' of a '_Repeat'"), Any(); }, nullptr, true},
     {"node",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Node_*>(static_cast<Repeat_*>(o)->node)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<Node_>(v, false); if (snakehead::raised()) return;
-        static_cast<Repeat_*>(o)->node = x; }},
+        [](Object* o) -> Any { return py::box(static_cast<Node_*>(static_cast<Repeat_*>(o)->node));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node_>(v, false);
+        if (py::raised()) return; static_cast<Repeat_*>(o)->node = x; }},
     {"prev",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Repeat_*>(static_cast<Repeat_*>(o)->prev)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<Repeat_>(v, true);
-        if (snakehead::raised()) return; static_cast<Repeat_*>(o)->prev = x; }},
+        [](Object* o) -> Any { return py::box(
+        static_cast<Repeat_*>(static_cast<Repeat_*>(o)->prev)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Repeat_>(v, true);
+        if (py::raised()) return; static_cast<Repeat_*>(o)->prev = x; }},
     {"last_ptr",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'last_ptr' of a '_Repeat'"),
-        snakehead::Any(); }, nullptr, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'last_ptr' of a '_Repeat'"), Any(); }, nullptr, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Repeat_p_params0_[] =
-        {{"node", 0, false}, {"prev", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Repeat_p_methods_[] = {
+inline const py::dyn::Param snk_dyn_Repeat_p_params0_[] = {{"node", 0, false}, {"prev", 0, false}};
+inline const py::dyn::Method snk_dyn_Repeat_p_methods_[] = {
     {"__init__", snk_dyn_Repeat_p_params0_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<Node_>(a[0], false);
-        const auto a1_ = snakehead::dyn::to_object<Repeat_>(a[1], true);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<Repeat_*>(o)->init_(a0_, a1_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Node_>(a[0], false);
+        const auto a1_ = py::dyn::to_object<Repeat_>(a[1], true); if (py::raised()) return Any();
+        static_cast<Repeat_*>(o)->init_(a0_, a1_); return Any(); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Repeat_p_init_[] =
-        {{"node", 0, false}, {"prev", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Repeat_p_{&Repeat_::descriptor,
-        snk_dyn_Repeat_p_fields_, 4, snk_dyn_Repeat_p_methods_, 1, nullptr, 0, nullptr,
-        snk_dyn_Repeat_p_init_, 2,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<Node_>(a[0], false);
-        const auto a1_ = snakehead::dyn::to_object<Repeat_>(a[1], true);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Repeat_>(), a0_, a1_))); }, "_Repeat.__init__", 0, nullptr,
-        0, &snakehead::dyn::clone_object<Repeat_>};
-inline const bool snk_dyn_Repeat_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Repeat_p_);
+inline const py::dyn::Param snk_dyn_Repeat_p_init_[] = {{"node", 0, false}, {"prev", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Repeat_p_{&Repeat_::descriptor, snk_dyn_Repeat_p_fields_,
+        4, snk_dyn_Repeat_p_methods_, 1, nullptr, 0, nullptr, snk_dyn_Repeat_p_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Node_>(a[0], false);
+        const auto a1_ = py::dyn::to_object<Repeat_>(a[1], true); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Repeat_>(), a0_, a1_))); },
+        "_Repeat.__init__", 0, nullptr, 0, &py::dyn::clone_object<Repeat_>};
+inline const bool snk_dyn_Repeat_p_registered_ = py::dyn::register_class(&snk_dyn_Repeat_p_);
 
 // the names of class _Frame for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Frame_p_fields_[] = {
+inline const py::dyn::Field snk_dyn_Frame_p_fields_[] = {
     {"jump",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'jump' of a '_Frame'"),
-        snakehead::Any(); }, nullptr, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'jump' of a '_Frame'"), Any(); }, nullptr, true},
     {"node",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Node_*>(static_cast<Frame_*>(o)->node)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<Node_>(v, false); if (snakehead::raised()) return;
-        static_cast<Frame_*>(o)->node = x; }},
+        [](Object* o) -> Any { return py::box(static_cast<Node_*>(static_cast<Frame_*>(o)->node));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node_>(v, false);
+        if (py::raised()) return; static_cast<Frame_*>(o)->node = x; }},
     {"ptr",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'ptr' of a '_Frame'"),
-        snakehead::Any(); }, nullptr, true},
-    {"toplevel",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Frame_*>(o)->toplevel); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'ptr' of a '_Frame'"), Any(); }, nullptr, true},
+    {"toplevel", [](Object* o) -> Any { return py::box(static_cast<Frame_*>(o)->toplevel); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<Frame_*>(o)->toplevel = x; }, true},
     {"count",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'count' of a '_Frame'"),
-        snakehead::Any(); }, nullptr, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'count' of a '_Frame'"), Any(); }, nullptr, true},
     {"lastmark",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'lastmark' of a '_Frame'"),
-        snakehead::Any(); }, nullptr, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'lastmark' of a '_Frame'"), Any(); }, nullptr, true},
     {"lastindex",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'lastindex' of a '_Frame'"),
-        snakehead::Any(); }, nullptr, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'lastindex' of a '_Frame'"), Any(); }, nullptr, true},
     {"last_ptr",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'last_ptr' of a '_Frame'"),
-        snakehead::Any(); }, nullptr, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'last_ptr' of a '_Frame'"), Any(); }, nullptr, true},
     {"rep",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Repeat_*>(static_cast<Frame_*>(o)->rep)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<Repeat_>(v, true);
-        if (snakehead::raised()) return; static_cast<Frame_*>(o)->rep = x; }},
+        [](Object* o) -> Any { return py::box(static_cast<Repeat_*>(static_cast<Frame_*>(o)->rep));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Repeat_>(v, true);
+        if (py::raised()) return; static_cast<Frame_*>(o)->rep = x; }},
     {"below",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Frame_*>(static_cast<Frame_*>(o)->below)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<Frame_>(v, false);
-        if (snakehead::raised()) return; static_cast<Frame_*>(o)->below = x; }},
+        [](Object* o) -> Any { return py::box(static_cast<Frame_*>(static_cast<Frame_*>(o)->below));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Frame_>(v, false);
+        if (py::raised()) return; static_cast<Frame_*>(o)->below = x; }},
     {"above",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Frame_*>(static_cast<Frame_*>(o)->above)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<Frame_>(v, true); if (snakehead::raised()) return;
-        static_cast<Frame_*>(o)->above = x; }},
+        [](Object* o) -> Any { return py::box(static_cast<Frame_*>(static_cast<Frame_*>(o)->above));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Frame_>(v, true);
+        if (py::raised()) return; static_cast<Frame_*>(o)->above = x; }},
 };
-inline const snakehead::dyn::Param snk_dyn_Frame_p_params0_[] = {{"node", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Frame_p_methods_[] = {
+inline const py::dyn::Param snk_dyn_Frame_p_params0_[] = {{"node", 0, false}};
+inline const py::dyn::Method snk_dyn_Frame_p_methods_[] = {
     {"__init__", snk_dyn_Frame_p_params0_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<Node_>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any(); static_cast<Frame_*>(o)->init_(a0_);
-        return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Node_>(a[0], false); if (py::raised()) return Any();
+        static_cast<Frame_*>(o)->init_(a0_); return Any(); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Frame_p_init_[] = {{"node", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Frame_p_{&Frame_::descriptor,
-        snk_dyn_Frame_p_fields_, 11, snk_dyn_Frame_p_methods_, 1, nullptr, 0, nullptr,
-        snk_dyn_Frame_p_init_, 1,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_object<Node_>(a[0], false);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Frame_>(), a0_))); }, "_Frame.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<Frame_>};
-inline const bool snk_dyn_Frame_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Frame_p_);
+inline const py::dyn::Param snk_dyn_Frame_p_init_[] = {{"node", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Frame_p_{&Frame_::descriptor, snk_dyn_Frame_p_fields_, 11,
+        snk_dyn_Frame_p_methods_, 1, nullptr, 0, nullptr, snk_dyn_Frame_p_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Node_>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Frame_>(), a0_))); },
+        "_Frame.__init__", 0, nullptr, 0, &py::dyn::clone_object<Frame_>};
+inline const bool snk_dyn_Frame_p_registered_ = py::dyn::register_class(&snk_dyn_Frame_p_);
 
 // the names of class State for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_State_fields_[] = {
+inline const py::dyn::Field snk_dyn_State_fields_[] = {
     {"program",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Program*>(static_cast<State*>(o)->program)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<Program>(v, false);
-        if (snakehead::raised()) return; static_cast<State*>(o)->program = x; }},
-    snakehead::dyn::any_field("text",
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<State*>(o)->text; }),
+        [](Object* o) -> Any { return py::box(
+        static_cast<Program*>(static_cast<State*>(o)->program)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Program>(v, false);
+        if (py::raised()) return; static_cast<State*>(o)->program = x; }},
+    py::dyn::any_field("text", [](Object* o) -> Any* { return &static_cast<State*>(o)->text; }),
     {"begin",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'begin' of a 'State'"),
-        snakehead::Any(); }, nullptr, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'begin' of a 'State'"), Any(); }, nullptr, true},
     {"start",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'start' of a 'State'"),
-        snakehead::Any(); }, nullptr, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'start' of a 'State'"), Any(); }, nullptr, true},
     {"end",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'end' of a 'State'"),
-        snakehead::Any(); }, nullptr, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'end' of a 'State'"), Any(); }, nullptr, true},
     {"ptr",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'ptr' of a 'State'"),
-        snakehead::Any(); }, nullptr, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'ptr' of a 'State'"), Any(); }, nullptr, true},
     {"marks",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'marks' of a 'State'"),
-        snakehead::Any(); }, nullptr},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'marks' of a 'State'"), Any(); }, nullptr},
     {"lastmark",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'lastmark' of a 'State'"),
-        snakehead::Any(); }, nullptr, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'lastmark' of a 'State'"), Any(); }, nullptr, true},
     {"lastindex",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'lastindex' of a 'State'"),
-        snakehead::Any(); }, nullptr, true},
-    {"must_advance",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<State*>(o)->must_advance); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'lastindex' of a 'State'"), Any(); }, nullptr, true},
+    {"must_advance", [](Object* o) -> Any { return py::box(static_cast<State*>(o)->must_advance); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<State*>(o)->must_advance = x; }, true},
-    {"match_all",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<State*>(o)->match_all); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+    {"match_all", [](Object* o) -> Any { return py::box(static_cast<State*>(o)->match_all); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<State*>(o)->match_all = x; }, true},
     {"repeat",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Repeat_*>(static_cast<State*>(o)->repeat)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<Repeat_>(v, true);
-        if (snakehead::raised()) return; static_cast<State*>(o)->repeat = x; }},
+        [](Object* o) -> Any { return py::box(
+        static_cast<Repeat_*>(static_cast<State*>(o)->repeat)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Repeat_>(v, true);
+        if (py::raised()) return; static_cast<State*>(o)->repeat = x; }},
     {"saved",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'saved' of a 'State'"),
-        snakehead::Any(); }, nullptr},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'saved' of a 'State'"), Any(); }, nullptr},
     {"steps",
-        [](snakehead::Object*) -> snakehead::Any {
-         return snakehead::dyn::not_supported("reading the attribute 'steps' of a 'State'"),
-        snakehead::Any(); }, nullptr, true},
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'steps' of a 'State'"), Any(); }, nullptr, true},
     {"top",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Frame_*>(static_cast<State*>(o)->top)); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_object<Frame_>(v, false);
-        if (snakehead::raised()) return; static_cast<State*>(o)->top = x; }},
+        [](Object* o) -> Any { return py::box(static_cast<Frame_*>(static_cast<State*>(o)->top)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Frame_>(v, false);
+        if (py::raised()) return; static_cast<State*>(o)->top = x; }},
 };
-inline const snakehead::dyn::Param snk_dyn_State_params0_[] =
+inline const py::dyn::Param snk_dyn_State_params0_[] =
         {{"program", 0, false}, {"text", 0, false}, {"begin", 0, false}, {"start", 0, false},
         {"end", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_State_params1_[] =
+inline const py::dyn::Param snk_dyn_State_params1_[] =
         {{"text", 0, false}, {"begin", 0, false}, {"start", 0, false}, {"end", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_State_methods_[] = {
+inline const py::dyn::Method snk_dyn_State_methods_[] = {
     {"__init__", snk_dyn_State_params0_, 5, nullptr},
     {"again", snk_dyn_State_params1_, 4, nullptr},
     {"reset", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<State*>(o)->reset(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<State*>(o)->reset();
+        return Any(); }},
     {"advance", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<State*>(o)->advance(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<State*>(o)->advance();
+        return Any(); }},
     {"match", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<State*>(o)->match()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<State*>(o)->match()); }},
     {"search", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<State*>(o)->search()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<State*>(o)->search()); }},
 };
-inline const snakehead::dyn::Param snk_dyn_State_init_[] =
+inline const py::dyn::Param snk_dyn_State_init_[] =
         {{"program", 0, false}, {"text", 0, false}, {"begin", 0, false}, {"start", 0, false},
         {"end", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_State_{&State::descriptor, snk_dyn_State_fields_,
-        15, snk_dyn_State_methods_, 6, nullptr, 0, nullptr, snk_dyn_State_init_, 5, nullptr,
-        "State.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<State>};
-inline const bool snk_dyn_State_registered_ = snakehead::dyn::register_class(&snk_dyn_State_);
+inline const py::dyn::ClassTable snk_dyn_State_{&State::descriptor, snk_dyn_State_fields_, 15,
+        snk_dyn_State_methods_, 6, nullptr, 0, nullptr, snk_dyn_State_init_, 5, nullptr,
+        "State.__init__", 0, nullptr, 0, &py::dyn::clone_object<State>};
+inline const bool snk_dyn_State_registered_ = py::dyn::register_class(&snk_dyn_State_);
 
 }  // namespace snk::re::_engine

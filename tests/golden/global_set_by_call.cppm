@@ -16,11 +16,16 @@ export module global_set_by_call;
 
 import snakehead;
 
+namespace snk::global_set_by_call {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::global_set_by_call
+
 export namespace snk::global_set_by_call {
 
-inline constexpr const char* snk_file_ = "global_set_by_call.py";
-
-inline snakehead::Int X{};
+inline Int X{};
 inline bool snk_h_set_X{};
 
 // L6: def setx() -> None:
@@ -33,9 +38,9 @@ SNK_SMALL void show();
 SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, X);
+    py::trace(tracer, X);
 }
 
 // global_set_by_call.py's top, which the initialisation runs.

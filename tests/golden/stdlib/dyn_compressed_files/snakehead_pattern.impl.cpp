@@ -28,34 +28,33 @@ namespace snk::snakehead_pattern {
 // ../../stdlib/snakehead_pattern.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::snakehead_pattern::ANY = 0;
-    ::snk::snakehead_pattern::STAR = 1;
-    ::snk::snakehead_pattern::LITERAL = 2;
-    ::snk::snakehead_pattern::SET = 3;
-    ::snk::snakehead_pattern::NOT = 4;
-    ::snk::snakehead_pattern::NEVER = 5;
+    snakehead_pattern::ANY = 0;
+    snakehead_pattern::STAR = 1;
+    snakehead_pattern::LITERAL = 2;
+    snakehead_pattern::SET = 3;
+    snakehead_pattern::NOT = 4;
+    snakehead_pattern::NEVER = 5;
 
-    ::snk::snakehead_pattern::SPECIAL =
-            snakehead::stored_global<snakehead::str>("()[]{}?*+-|^$\\.&~# \t\n\r\013\014");
+    snakehead_pattern::SPECIAL = py::stored_global<str>("()[]{}?*+-|^$\\.&~# \t\n\r\013\014");
 }
 
 // The module's initialisation (../../stdlib/snakehead_pattern.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

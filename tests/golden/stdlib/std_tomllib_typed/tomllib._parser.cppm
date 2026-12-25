@@ -15,26 +15,32 @@ export module tomllib._parser;
 
 import snakehead;
 
+namespace snk::tomllib::_parser {
+
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::ValueError,
+        py::fn, py::list, py::str;
+
+}  // namespace snk::tomllib::_parser
+
 export namespace snk::tomllib::_parser {
 
-snakehead::dict<snakehead::str, snakehead::Any> loads(snakehead::str s, snakehead::Any parse_float);
-snakehead::Any skip_chars(snakehead::Any src, snakehead::Any pos, snakehead::Any chars);
-snakehead::Any skip_comment(snakehead::Any src, snakehead::Any pos);
-snakehead::Any create_dict_rule(snakehead::Any src, snakehead::Any pos, snakehead::Any out_);
-snakehead::Any create_list_rule(snakehead::Any src, snakehead::Any pos, snakehead::Any out_);
-snakehead::Any key_value_rule(snakehead::Any src, snakehead::Any pos, snakehead::Any out_,
-        snakehead::Any header, snakehead::Any parse_float);
-snakehead::Any parse_key_value_pair(snakehead::Any src, snakehead::Any pos,
-        snakehead::Any parse_float);
-snakehead::Any parse_key(snakehead::Any src, snakehead::Any pos);
-snakehead::Any parse_key_part(snakehead::Any src, snakehead::Any pos);
-snakehead::Any parse_one_line_basic_str(snakehead::Any src, snakehead::Any pos);
-snakehead::Any parse_hex_char(snakehead::Any src, snakehead::Any pos, snakehead::Any hex_len);
-snakehead::Any parse_literal_str(snakehead::Any src, snakehead::Any pos);
-snakehead::Any parse_basic_str(snakehead::Any src, snakehead::Any pos, snakehead::Any multiline);
-snakehead::Any parse_value(snakehead::Any src, snakehead::Any pos, snakehead::Any parse_float);
-snakehead::Any is_unicode_scalar_value(snakehead::Any codepoint);
-snakehead::Any make_safe_parse_float(snakehead::Any parse_float);
+py::dict<str, Any> loads(str s, Any parse_float);
+Any skip_chars(Any src, Any pos, Any chars);
+Any skip_comment(Any src, Any pos);
+Any create_dict_rule(Any src, Any pos, Any out_);
+Any create_list_rule(Any src, Any pos, Any out_);
+Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float);
+Any parse_key_value_pair(Any src, Any pos, Any parse_float);
+Any parse_key(Any src, Any pos);
+Any parse_key_part(Any src, Any pos);
+Any parse_one_line_basic_str(Any src, Any pos);
+Any parse_hex_char(Any src, Any pos, Any hex_len);
+Any parse_literal_str(Any src, Any pos);
+Any parse_basic_str(Any src, Any pos, Any multiline);
+Any parse_value(Any src, Any pos, Any parse_float);
+Any is_unicode_scalar_value(Any codepoint);
+Any make_safe_parse_float(Any parse_float);
 
 // L64: class TOMLDecodeError(ValueError):
 // An error raised if a document is not valid TOML.
@@ -45,104 +51,102 @@ snakehead::Any make_safe_parse_float(snakehead::Any parse_float);
 // pos: The index of doc where parsing failed
 // lineno: The line corresponding to pos
 // colno: The column corresponding to pos
-struct TOMLDecodeError : snakehead::ValueError {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str msg{};
-    snakehead::str doc{};
-    snakehead::Int pos{};
-    snakehead::Int lineno{};
-    snakehead::Int colno{};
+struct TOMLDecodeError : ValueError {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str msg{};
+    str doc{};
+    Int pos{};
+    Int lineno{};
+    Int colno{};
 
     // L75: def __init__(self, msg: str, doc: str, pos: int) -> None:
-    void init_(snakehead::str msg, snakehead::str doc, snakehead::Int pos);
+    void init_(str msg, str doc, Int pos);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L179: class Flags:
 // Flags that map to parsed keys/namespaces.
-struct Flags : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::dict<snakehead::str, snakehead::Any> _flags{};
-    snakehead::list<snakehead::Any> _pending_flags{};
-    snakehead::Any dyn_attrs_{};
+struct Flags : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::dict<str, Any> _flags{};
+    list<Any> _pending_flags{};
+    Any dyn_attrs_{};
 
     // L188: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L192: def add_pending(self, key, flag):
-    SNK_SMALL void add_pending(snakehead::Any key, snakehead::Any flag);
+    SNK_SMALL void add_pending(Any key, Any flag);
 
     // L195: def finalize_pending(self):
     void finalize_pending();
 
     // L200: def unset_all(self, key):
-    void unset_all(snakehead::Any key);
+    void unset_all(Any key);
 
     // L208: def set(self, key, flag, *, recursive):
-    void set(snakehead::Any key, snakehead::Any flag, snakehead::Any recursive);
+    void set(Any key, Any flag, Any recursive);
 
     // L219: def is_(self, key, flag):
-    snakehead::Any is_(snakehead::Any key, snakehead::Any flag);
+    Any is_(Any key, Any flag);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L237: class NestedDict:
-struct NestedDict : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::dict<snakehead::str, snakehead::Any> dict{};
-    snakehead::Any dyn_attrs_{};
+struct NestedDict : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::dict<str, Any> dict{};
+    Any dyn_attrs_{};
 
     // L238: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L242: def get_or_create_nest(self, key, *, access_lists = True,):
-    snakehead::Any get_or_create_nest(snakehead::Any key,
-            snakehead::Any access_lists = snakehead::box(true));
+    Any get_or_create_nest(Any key, Any access_lists = py::box(true));
 
     // L259: def append_nest_to_list(self, key):
-    void append_nest_to_list(snakehead::Any key);
+    void append_nest_to_list(Any key);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L271: class Output:
-struct Output : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any data{};
-    snakehead::Any flags{};
-    snakehead::Any dyn_attrs_{};
+struct Output : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any data{};
+    Any flags{};
+    Any dyn_attrs_{};
 
     // L272: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Any TYPE_CHECKING{};
-inline snakehead::Any ASCII_CTRL{};
-inline snakehead::Any ILLEGAL_BASIC_STR_CHARS{};
-inline snakehead::Any ILLEGAL_MULTILINE_BASIC_STR_CHARS{};
-inline snakehead::Any ILLEGAL_LITERAL_STR_CHARS{};
-inline snakehead::Any ILLEGAL_MULTILINE_LITERAL_STR_CHARS{};
-inline snakehead::Any ILLEGAL_COMMENT_CHARS{};
-inline snakehead::Any TOML_WS{};
-inline snakehead::Any TOML_WS_AND_NEWLINE{};
-inline snakehead::Any BARE_KEY_CHARS{};
-inline snakehead::Any KEY_INITIAL_CHARS{};
-inline snakehead::Any HEXDIGIT_CHARS{};
-inline snakehead::Any snk_u_Zudyncls_FlagsZd_FROZZEN{};
-inline snakehead::Any snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST{};
-inline snakehead::Int MAX_KEY_PARTS{};
-inline snakehead::dict<snakehead::str, snakehead::str> BASIC_STR_ESCAPE_REPLACEMENTS =
-        snakehead::dict<snakehead::str, snakehead::str>::of_object(nullptr);
-inline snakehead::Any snk_h_default_loadZd_parse_float{};
-inline snakehead::Any snk_h_default_loadsZd_parse_float{};
+inline Any TYPE_CHECKING{};
+inline Any ASCII_CTRL{};
+inline Any ILLEGAL_BASIC_STR_CHARS{};
+inline Any ILLEGAL_MULTILINE_BASIC_STR_CHARS{};
+inline Any ILLEGAL_LITERAL_STR_CHARS{};
+inline Any ILLEGAL_MULTILINE_LITERAL_STR_CHARS{};
+inline Any ILLEGAL_COMMENT_CHARS{};
+inline Any TOML_WS{};
+inline Any TOML_WS_AND_NEWLINE{};
+inline Any BARE_KEY_CHARS{};
+inline Any KEY_INITIAL_CHARS{};
+inline Any HEXDIGIT_CHARS{};
+inline Any snk_u_Zudyncls_FlagsZd_FROZZEN{};
+inline Any snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST{};
+inline Int MAX_KEY_PARTS{};
+inline py::dict<str, str> BASIC_STR_ESCAPE_REPLACEMENTS = py::dict<str, str>::of_object(nullptr);
+inline Any snk_h_default_loadZd_parse_float{};
+inline Any snk_h_default_loadsZd_parse_float{};
 
 }  // namespace snk::tomllib::_parser
 
@@ -150,45 +154,43 @@ namespace snk::tomllib::_parser {
 
 // L379: (header + key[:i] for i in range(1, len(key))) for cont_key in relative_path_cont_keys:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_379_30_gen final
-        : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct _genexpr_379_30_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::Any _gen_iter;
-    snakehead::Any header;
-    snakehead::fn<snakehead::Any()> _gen_read_key;
-    snakehead::Any i;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any snk_u;
-    snakehead::Any tmp_2;
-    snakehead::Any tmp_3;
-    snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any header;
+    fn<Any()> _gen_read_key;
+    Any i;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any snk_u;
+    Any tmp_2;
+    Any tmp_3;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
-    _genexpr_379_30_gen(snakehead::Any _gen_iter, snakehead::Any header,
-            snakehead::fn<snakehead::Any()> _gen_read_key);
+    _genexpr_379_30_gen(Any _gen_iter, Any header, fn<Any()> _gen_read_key);
 
     // L379: for: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 }  // namespace snk::tomllib::_parser
@@ -196,101 +198,95 @@ struct _genexpr_379_30_gen final
 export namespace snk::tomllib::_parser {
 
 // L96: def load(fp: Any, /, *, parse_float: Any = float) -> dict[str, Any]:
-snakehead::dict<snakehead::str, snakehead::Any> load(snakehead::Any fp, snakehead::Any parse_float);
+py::dict<str, Any> load(Any fp, Any parse_float);
 
 // L108: def loads(s: str, /, *, parse_float: Any = float) -> dict[str, Any]:
-snakehead::dict<snakehead::str, snakehead::Any> loads(snakehead::str s, snakehead::Any parse_float);
+py::dict<str, Any> loads(str s, Any parse_float);
 
 // L277: def skip_chars(src, pos, chars):
-snakehead::Any skip_chars(snakehead::Any src, snakehead::Any pos, snakehead::Any chars);
+Any skip_chars(Any src, Any pos, Any chars);
 
 // L286: def skip_until(src, pos, expect, *, error_on, error_on_eof,):
-snakehead::Any skip_until(snakehead::Any src, snakehead::Any pos, snakehead::Any expect,
-        snakehead::Any error_on, snakehead::Any error_on_eof);
+Any skip_until(Any src, Any pos, Any expect, Any error_on, Any error_on_eof);
 
 // L308: def skip_comment(src, pos):
-snakehead::Any skip_comment(snakehead::Any src, snakehead::Any pos);
+Any skip_comment(Any src, Any pos);
 
 // L320: def skip_comments_and_array_ws(src, pos):
-snakehead::Any skip_comments_and_array_ws(snakehead::Any src, snakehead::Any pos);
+Any skip_comments_and_array_ws(Any src, Any pos);
 
 // L329: def create_dict_rule(src, pos, out):
-snakehead::Any create_dict_rule(snakehead::Any src, snakehead::Any pos, snakehead::Any out_);
+Any create_dict_rule(Any src, Any pos, Any out_);
 
 // L349: def create_list_rule(src, pos, out):
-snakehead::Any create_list_rule(snakehead::Any src, snakehead::Any pos, snakehead::Any out_);
+Any create_list_rule(Any src, Any pos, Any out_);
 
 // L379: (header + key[:i] for i in range(1, len(key))) for cont_key in relative_path_cont_keys:
 struct _genexpr_379_30_closure_0 {
-    snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter, snakehead::Any header,
-            snakehead::fn<snakehead::Any()> _gen_read_key);
+    Iterator<Any>* operator()(Any _gen_iter, Any header, fn<Any()> _gen_read_key);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L379: (header + key[:i] for i in range(1, len(key))) for cont_key in relative_path_cont_keys:
 struct lambda_closure_1 {
-    snakehead::Cell<snakehead::Any>* key;
-    snakehead::Any operator()();
+    py::Cell<Any>* key;
+    Any operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L372: def key_value_rule(src, pos, out, header, parse_float):
-snakehead::Any key_value_rule(snakehead::Any src, snakehead::Any pos, snakehead::Any out_,
-        snakehead::Any header, snakehead::Any parse_float);
+Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float);
 
 // L406: def parse_key_value_pair(src, pos, parse_float):
-snakehead::Any parse_key_value_pair(snakehead::Any src, snakehead::Any pos,
-        snakehead::Any parse_float);
+Any parse_key_value_pair(Any src, Any pos, Any parse_float);
 
 // L422: def parse_key(src, pos):
-snakehead::Any parse_key(snakehead::Any src, snakehead::Any pos);
+Any parse_key(Any src, Any pos);
 
 // L444: def parse_key_part(src, pos):
-snakehead::Any parse_key_part(snakehead::Any src, snakehead::Any pos);
+Any parse_key_part(Any src, Any pos);
 
 // L460: def parse_one_line_basic_str(src, pos):
-SNK_SMALL snakehead::Any parse_one_line_basic_str(snakehead::Any src, snakehead::Any pos);
+SNK_SMALL Any parse_one_line_basic_str(Any src, Any pos);
 
 // L465: def parse_array(src, pos, parse_float):
-snakehead::Any parse_array(snakehead::Any src, snakehead::Any pos, snakehead::Any parse_float);
+Any parse_array(Any src, Any pos, Any parse_float);
 
 // L489: def parse_inline_table(src, pos, parse_float):
-snakehead::Any parse_inline_table(snakehead::Any src, snakehead::Any pos,
-        snakehead::Any parse_float);
+Any parse_inline_table(Any src, Any pos, Any parse_float);
 
 // L521: def parse_basic_str_escape(src, pos, *, multiline = False):
-snakehead::Any parse_basic_str_escape(snakehead::Any src, snakehead::Any pos,
-        snakehead::Any multiline = snakehead::box(false));
+Any parse_basic_str_escape(Any src, Any pos, Any multiline = py::box(false));
 
 // L550: def parse_basic_str_escape_multiline(src, pos):
-SNK_SMALL snakehead::Any parse_basic_str_escape_multiline(snakehead::Any src, snakehead::Any pos);
+SNK_SMALL Any parse_basic_str_escape_multiline(Any src, Any pos);
 
 // L554: def parse_hex_char(src, pos, hex_len):
-snakehead::Any parse_hex_char(snakehead::Any src, snakehead::Any pos, snakehead::Any hex_len);
+Any parse_hex_char(Any src, Any pos, Any hex_len);
 
 // L567: def parse_literal_str(src, pos):
-snakehead::Any parse_literal_str(snakehead::Any src, snakehead::Any pos);
+Any parse_literal_str(Any src, Any pos);
 
 // L576: def parse_multiline_str(src, pos, *, literal):
-snakehead::Any parse_multiline_str(snakehead::Any src, snakehead::Any pos, snakehead::Any literal);
+Any parse_multiline_str(Any src, Any pos, Any literal);
 
 // L607: def parse_basic_str(src, pos, *, multiline):
-snakehead::Any parse_basic_str(snakehead::Any src, snakehead::Any pos, snakehead::Any multiline);
+Any parse_basic_str(Any src, Any pos, Any multiline);
 
 // L639: def parse_value(src, pos, parse_float):
-snakehead::Any parse_value(snakehead::Any src, snakehead::Any pos, snakehead::Any parse_float);
+Any parse_value(Any src, Any pos, Any parse_float);
 
 // L707: def is_unicode_scalar_value(codepoint):
-SNK_SMALL snakehead::Any is_unicode_scalar_value(snakehead::Any codepoint);
+SNK_SMALL Any is_unicode_scalar_value(Any codepoint);
 
 // L723: def safe_parse_float(float_str):
 struct safe_parse_float_closure_2 {
-    snakehead::Any parse_float;
-    snakehead::Any operator()(snakehead::Any float_str);
+    Any parse_float;
+    Any operator()(Any float_str);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L711: def make_safe_parse_float(parse_float):
@@ -300,29 +296,29 @@ struct safe_parse_float_closure_2 {
 // would be mixed with parsed TOML tables and arrays, thus confusing
 // the parser. The returned decorated callable raises `ValueError`
 // instead of returning illegal types.
-snakehead::Any make_safe_parse_float(snakehead::Any parse_float);
+Any make_safe_parse_float(Any parse_float);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, TYPE_CHECKING);
-    snakehead::trace(snk_h_tracer, ASCII_CTRL);
-    snakehead::trace(snk_h_tracer, ILLEGAL_BASIC_STR_CHARS);
-    snakehead::trace(snk_h_tracer, ILLEGAL_MULTILINE_BASIC_STR_CHARS);
-    snakehead::trace(snk_h_tracer, ILLEGAL_LITERAL_STR_CHARS);
-    snakehead::trace(snk_h_tracer, ILLEGAL_MULTILINE_LITERAL_STR_CHARS);
-    snakehead::trace(snk_h_tracer, ILLEGAL_COMMENT_CHARS);
-    snakehead::trace(snk_h_tracer, TOML_WS);
-    snakehead::trace(snk_h_tracer, TOML_WS_AND_NEWLINE);
-    snakehead::trace(snk_h_tracer, BARE_KEY_CHARS);
-    snakehead::trace(snk_h_tracer, KEY_INITIAL_CHARS);
-    snakehead::trace(snk_h_tracer, HEXDIGIT_CHARS);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_FlagsZd_FROZZEN);
-    snakehead::trace(snk_h_tracer, snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST);
-    snakehead::trace(snk_h_tracer, MAX_KEY_PARTS);
-    snakehead::trace(snk_h_tracer, BASIC_STR_ESCAPE_REPLACEMENTS);
-    snakehead::trace(snk_h_tracer, snk_h_default_loadZd_parse_float);
-    snakehead::trace(snk_h_tracer, snk_h_default_loadsZd_parse_float);
+    py::trace(tracer, TYPE_CHECKING);
+    py::trace(tracer, ASCII_CTRL);
+    py::trace(tracer, ILLEGAL_BASIC_STR_CHARS);
+    py::trace(tracer, ILLEGAL_MULTILINE_BASIC_STR_CHARS);
+    py::trace(tracer, ILLEGAL_LITERAL_STR_CHARS);
+    py::trace(tracer, ILLEGAL_MULTILINE_LITERAL_STR_CHARS);
+    py::trace(tracer, ILLEGAL_COMMENT_CHARS);
+    py::trace(tracer, TOML_WS);
+    py::trace(tracer, TOML_WS_AND_NEWLINE);
+    py::trace(tracer, BARE_KEY_CHARS);
+    py::trace(tracer, KEY_INITIAL_CHARS);
+    py::trace(tracer, HEXDIGIT_CHARS);
+    py::trace(tracer, snk_u_Zudyncls_FlagsZd_FROZZEN);
+    py::trace(tracer, snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST);
+    py::trace(tracer, MAX_KEY_PARTS);
+    py::trace(tracer, BASIC_STR_ESCAPE_REPLACEMENTS);
+    py::trace(tracer, snk_h_default_loadZd_parse_float);
+    py::trace(tracer, snk_h_default_loadsZd_parse_float);
 }
 
 // ../../stdlib/tomllib/_parser.py's top, which the initialisation runs.
@@ -333,183 +329,136 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class TOMLDecodeError for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_TOMLDecodeError_fields_[] = {
-    {"msg",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TOMLDecodeError*>(o)->msg); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<TOMLDecodeError*>(o)->msg = snakehead::stored<snakehead::str>(o, x); }, true},
-    {"doc",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TOMLDecodeError*>(o)->doc); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<TOMLDecodeError*>(o)->doc = snakehead::stored<snakehead::str>(o, x); }, true},
-    {"pos",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TOMLDecodeError*>(o)->pos); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<TOMLDecodeError*>(o)->pos = snakehead::stored<snakehead::Int>(o, x); }, true},
-    {"lineno",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TOMLDecodeError*>(o)->lineno); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<TOMLDecodeError*>(o)->lineno = snakehead::stored<snakehead::Int>(o, x); },
-        true},
-    {"colno",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<TOMLDecodeError*>(o)->colno); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return;
-        static_cast<TOMLDecodeError*>(o)->colno = snakehead::stored<snakehead::Int>(o, x); }, true},
+inline const py::dyn::Field snk_dyn_TOMLDecodeError_fields_[] = {
+    {"msg", [](Object* o) -> Any { return py::box(static_cast<TOMLDecodeError*>(o)->msg); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<TOMLDecodeError*>(o)->msg = py::stored<str>(o, x); }, true},
+    {"doc", [](Object* o) -> Any { return py::box(static_cast<TOMLDecodeError*>(o)->doc); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<TOMLDecodeError*>(o)->doc = py::stored<str>(o, x); }, true},
+    {"pos", [](Object* o) -> Any { return py::box(static_cast<TOMLDecodeError*>(o)->pos); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<TOMLDecodeError*>(o)->pos = py::stored<Int>(o, x); }, true},
+    {"lineno", [](Object* o) -> Any { return py::box(static_cast<TOMLDecodeError*>(o)->lineno); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<TOMLDecodeError*>(o)->lineno = py::stored<Int>(o, x); }, true},
+    {"colno", [](Object* o) -> Any { return py::box(static_cast<TOMLDecodeError*>(o)->colno); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<TOMLDecodeError*>(o)->colno = py::stored<Int>(o, x); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_TOMLDecodeError_init_[] =
+inline const py::dyn::Param snk_dyn_TOMLDecodeError_init_[] =
         {{"msg", 0, false}, {"doc", 0, false}, {"pos", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_TOMLDecodeError_{&TOMLDecodeError::descriptor,
+inline const py::dyn::ClassTable snk_dyn_TOMLDecodeError_{&TOMLDecodeError::descriptor,
         snk_dyn_TOMLDecodeError_fields_, 5, nullptr, 0, nullptr, 0, nullptr,
         snk_dyn_TOMLDecodeError_init_, 3,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = snakehead::dyn::to_str(a[1]);
-        const auto a2_ = snakehead::dyn::to_int(a[2]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<TOMLDecodeError>(), a0_, a1_, a2_))); },
-        "TOMLDecodeError.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<TOMLDecodeError>};
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_str(a[1]); const auto a2_ = py::dyn::to_int(a[2]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init(py::make<TOMLDecodeError>(), a0_, a1_, a2_))); }, "TOMLDecodeError.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<TOMLDecodeError>};
 inline const bool snk_dyn_TOMLDecodeError_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_TOMLDecodeError_);
+        py::dyn::register_class(&snk_dyn_TOMLDecodeError_);
 
 // the names of class Flags for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Flags_fields_[] = {
-    {"_flags",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Flags*>(o)->_flags); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_dict(v); if (snakehead::raised()) return;
-        static_cast<Flags*>(o)->_flags =
-        snakehead::stored<snakehead::dict<snakehead::str, snakehead::Any>>(o, x); }},
+inline const py::dyn::Field snk_dyn_Flags_fields_[] = {
+    {"_flags", [](Object* o) -> Any { return py::box(static_cast<Flags*>(o)->_flags); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_dict(v); if (py::raised()) return;
+        static_cast<Flags*>(o)->_flags = py::stored<py::dict<str, Any>>(o, x); }},
     {"_pending_flags",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<Flags*>(o)->_pending_flags); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_list(v); if (snakehead::raised()) return;
-        static_cast<Flags*>(o)->_pending_flags =
-        snakehead::stored<snakehead::list<snakehead::Any>>(o, x); }},
+        [](Object* o) -> Any { return py::box(static_cast<Flags*>(o)->_pending_flags); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
+        static_cast<Flags*>(o)->_pending_flags = py::stored<list<Any>>(o, x); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Flags_params1_[] =
-        {{"key", 0, false}, {"flag", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Flags_params3_[] = {{"key", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Flags_params4_[] =
+inline const py::dyn::Param snk_dyn_Flags_params1_[] = {{"key", 0, false}, {"flag", 0, false}};
+inline const py::dyn::Param snk_dyn_Flags_params3_[] = {{"key", 0, false}};
+inline const py::dyn::Param snk_dyn_Flags_params4_[] =
         {{"key", 0, false}, {"flag", 0, false}, {"recursive", 2, false}};
-inline const snakehead::dyn::Param snk_dyn_Flags_params5_[] =
-        {{"key", 0, false}, {"flag", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Flags_methods_[] = {
+inline const py::dyn::Param snk_dyn_Flags_params5_[] = {{"key", 0, false}, {"flag", 0, false}};
+inline const py::dyn::Method snk_dyn_Flags_methods_[] = {
     {"__init__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Flags*>(o)->init_(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Flags*>(o)->init_();
+        return Any(); }},
     {"add_pending", snk_dyn_Flags_params1_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Flags*>(o)->add_pending(a[0], a[1]); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Flags*>(o)->add_pending(a[0], a[1]); return Any(); }},
     {"finalize_pending", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Flags*>(o)->finalize_pending(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Flags*>(o)->finalize_pending(); return Any(); }},
     {"unset_all", snk_dyn_Flags_params3_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Flags*>(o)->unset_all(a[0]); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Flags*>(o)->unset_all(a[0]); return Any(); }},
     {"set", snk_dyn_Flags_params4_, 3,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Flags*>(o)->set(a[0], a[1], a[2]); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Flags*>(o)->set(a[0], a[1], a[2]); return Any(); }},
     {"is_", snk_dyn_Flags_params5_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Flags*>(o)->is_(a[0], a[1]); }},
 };
-inline const snakehead::dyn::Field snk_dyn_Flags_attrs_[] = {
-    {"FROZEN",
-        [](snakehead::Object* ) -> snakehead::Any {
-         return ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_FROZZEN; },
-        [](snakehead::Object* , const snakehead::Any& v) {
-         ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_FROZZEN =
-        snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_FROZZEN},
-    {"EXPLICIT_NEST",
-        [](snakehead::Object* ) -> snakehead::Any {
-         return ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST; },
-        [](snakehead::Object* , const snakehead::Any& v) {
-         ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST =
-        snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST},
+inline const py::dyn::Field snk_dyn_Flags_attrs_[] = {
+    {"FROZEN", [](Object* ) -> Any { return _parser::snk_u_Zudyncls_FlagsZd_FROZZEN; },
+        [](Object* , const Any& v) { _parser::snk_u_Zudyncls_FlagsZd_FROZZEN =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_parser::snk_u_Zudyncls_FlagsZd_FROZZEN},
+    {"EXPLICIT_NEST", [](Object* ) -> Any { return _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST; },
+        [](Object* , const Any& v) { _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Flags_{&Flags::descriptor, snk_dyn_Flags_fields_, 2,
+inline const py::dyn::ClassTable snk_dyn_Flags_{&Flags::descriptor, snk_dyn_Flags_fields_, 2,
         snk_dyn_Flags_methods_, 6, snk_dyn_Flags_attrs_, 2,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Flags*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Flags>()))); }, "Flags.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<Flags>};
-inline const bool snk_dyn_Flags_registered_ = snakehead::dyn::register_class(&snk_dyn_Flags_);
+        [](Object* o) -> Any* { return &static_cast<Flags*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<Flags>()))); },
+        "Flags.__init__", 0, nullptr, 0, &py::dyn::clone_object<Flags>};
+inline const bool snk_dyn_Flags_registered_ = py::dyn::register_class(&snk_dyn_Flags_);
 
 // the names of class NestedDict for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_NestedDict_fields_[] = {
-    {"dict",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<NestedDict*>(o)->dict); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_dict(v); if (snakehead::raised()) return;
-        static_cast<NestedDict*>(o)->dict =
-        snakehead::stored<snakehead::dict<snakehead::str, snakehead::Any>>(o, x); }},
+inline const py::dyn::Field snk_dyn_NestedDict_fields_[] = {
+    {"dict", [](Object* o) -> Any { return py::box(static_cast<NestedDict*>(o)->dict); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_dict(v); if (py::raised()) return;
+        static_cast<NestedDict*>(o)->dict = py::stored<py::dict<str, Any>>(o, x); }},
 };
-inline const snakehead::dyn::Param snk_dyn_NestedDict_params1_[] =
+inline const py::dyn::Param snk_dyn_NestedDict_params1_[] =
         {{"key", 0, false}, {"access_lists", 2, true}};
-inline const snakehead::dyn::Param snk_dyn_NestedDict_params2_[] = {{"key", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_NestedDict_methods_[] = {
+inline const py::dyn::Param snk_dyn_NestedDict_params2_[] = {{"key", 0, false}};
+inline const py::dyn::Method snk_dyn_NestedDict_methods_[] = {
     {"__init__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<NestedDict*>(o)->init_(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<NestedDict*>(o)->init_();
+        return Any(); }},
     {"get_or_create_nest", snk_dyn_NestedDict_params1_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<snakehead::Any>(snakehead::box(true)) : a[1]);
-        if (snakehead::raised()) return snakehead::Any();
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(true)) : a[1]);
+        if (py::raised()) return Any();
         return static_cast<NestedDict*>(o)->get_or_create_nest(a[0], a1_); }},
     {"append_nest_to_list", snk_dyn_NestedDict_params2_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<NestedDict*>(o)->append_nest_to_list(a[0]); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<NestedDict*>(o)->append_nest_to_list(a[0]); return Any(); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_NestedDict_{&NestedDict::descriptor,
+inline const py::dyn::ClassTable snk_dyn_NestedDict_{&NestedDict::descriptor,
         snk_dyn_NestedDict_fields_, 1, snk_dyn_NestedDict_methods_, 3, nullptr, 0,
-        [](snakehead::Object* o) -> snakehead::Any* {
-         return &static_cast<NestedDict*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<NestedDict>()))); }, "NestedDict.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<NestedDict>};
-inline const bool snk_dyn_NestedDict_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_NestedDict_);
+        [](Object* o) -> Any* { return &static_cast<NestedDict*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<NestedDict>()))); },
+        "NestedDict.__init__", 0, nullptr, 0, &py::dyn::clone_object<NestedDict>};
+inline const bool snk_dyn_NestedDict_registered_ = py::dyn::register_class(&snk_dyn_NestedDict_);
 
 // the names of class Output for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Output_fields_[] = {
-    snakehead::dyn::any_field("data",
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Output*>(o)->data; }),
-    snakehead::dyn::any_field("flags",
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Output*>(o)->flags; }),
+inline const py::dyn::Field snk_dyn_Output_fields_[] = {
+    py::dyn::any_field("data", [](Object* o) -> Any* { return &static_cast<Output*>(o)->data; }),
+    py::dyn::any_field("flags", [](Object* o) -> Any* { return &static_cast<Output*>(o)->flags; }),
 };
-inline const snakehead::dyn::Method snk_dyn_Output_methods_[] = {
+inline const py::dyn::Method snk_dyn_Output_methods_[] = {
     {"__init__", nullptr, 0,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         static_cast<Output*>(o)->init_(); return snakehead::Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Output*>(o)->init_();
+        return Any(); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Output_{&Output::descriptor, snk_dyn_Output_fields_,
-        2, snk_dyn_Output_methods_, 1, nullptr, 0,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Output*>(o)->dyn_attrs_;
-        }, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<Output>()))); }, "Output.__init__", 0, nullptr, 0,
-        &snakehead::dyn::clone_object<Output>};
-inline const bool snk_dyn_Output_registered_ = snakehead::dyn::register_class(&snk_dyn_Output_);
+inline const py::dyn::ClassTable snk_dyn_Output_{&Output::descriptor, snk_dyn_Output_fields_, 2,
+        snk_dyn_Output_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Output*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<Output>()))); },
+        "Output.__init__", 0, nullptr, 0, &py::dyn::clone_object<Output>};
+inline const bool snk_dyn_Output_registered_ = py::dyn::register_class(&snk_dyn_Output_);
 
 }  // namespace snk::tomllib::_parser

@@ -17,102 +17,107 @@ export module generic_base_operators;
 
 import snakehead;
 
+namespace snk::generic_base_operators {
+
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::Object, py::Optional, py::list;
+
+}  // namespace snk::generic_base_operators
+
 export namespace snk::generic_base_operators {
 
 inline constexpr const char* snk_file_ = "generic_base_operators.py";
 
 // L8: class Bag[T]:
 template <class T>
-struct Bag : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<T> xs{};
+struct Bag : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<T> xs{};
 
-    void init_(snakehead::list<T> xs);
+    void init_(list<T> xs);
 
-    snakehead::Int snk_u_ZuZulen_Zu();
+    Int snk_u_ZuZulen_Zu();
 
-    snakehead::Iterator<T>* snk_u_ZuZuiter_Zu();
+    Iterator<T>* snk_u_ZuZuiter_Zu();
 
-    T snk_u_ZuZugetitem_Zu(snakehead::Int i);
+    T snk_u_ZuZugetitem_Zu(Int i);
 
-    bool snk_u_ZuZucontains_Zu(snakehead::Any x);
+    bool snk_u_ZuZucontains_Zu(Any x);
 
     Bag<T>* operator+(Bag<T>* o);
 
     Bag<T>* snk_u_ZuZuiadd_Zu(Bag<T>* o);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> void Bag<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Bag<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->xs);
+    py::trace(t, this->xs);
 }
 
-template <class T> const snakehead::GcType Bag<T>::gc_type{sizeof(Bag<T>),
-        &snakehead::trace_object<Bag<T>>, nullptr, false, 0, &Bag<T>::descriptor};
-template <class T> const snakehead::Descriptor Bag<T>::descriptor{"Bag", nullptr, &Bag<T>::gc_type,
-        "__main__", snakehead::type_id("__main__", "Bag"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Bag<T>>};
+template <class T> const py::GcType Bag<T>::gc_type{sizeof(Bag<T>), &py::trace_object<Bag<T>>,
+        nullptr, false, 0, &Bag<T>::descriptor};
+template <class T> const py::Descriptor Bag<T>::descriptor{"Bag", nullptr, &Bag<T>::gc_type,
+        "__main__", py::type_id("__main__", "Bag"), py::Kind::Class, 0,
+        py::object_offset_of<Bag<T>>};
 
 // L35: class Ints(Bag[int]):
-struct Ints : Bag<snakehead::Int> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::Int, std::monostate> default_{};
+struct Ints : Bag<Int> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Optional<Int> default_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    snakehead::Int total();
+    Int total();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int snk_h_class_BagZd_made{};
-inline std::variant<snakehead::Int, std::monostate> snk_h_class_IntsZd_default =
-        std::variant<snakehead::Int, std::monostate>{std::monostate{}};
+inline Int snk_h_class_BagZd_made{};
+inline Optional<Int> snk_h_class_IntsZd_default = Optional<Int>{std::monostate{}};
 inline Ints* a{};
 inline Ints* b{};
 
 // L11: def __init__(self, xs: list[T]) -> None:
-template <class T> void Bag<T>::init_(snakehead::list<T> xs)
+template <class T> void Bag<T>::init_(list<T> xs)
 {
-    this->xs = snakehead::stored<snakehead::list<T>>(this, xs);
-    ::snk::generic_base_operators::snk_h_class_BagZd_made += 1;
-    ::snk::generic_base_operators::snk_h_class_BagZd_made =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::generic_base_operators::snk_h_class_BagZd_made);
+    this->xs = py::stored<list<T>>(this, xs);
+    generic_base_operators::snk_h_class_BagZd_made += 1;
+    generic_base_operators::snk_h_class_BagZd_made =
+            py::stored_global<Int>(generic_base_operators::snk_h_class_BagZd_made);
 }
 
 // L15: def __len__(self) -> int:
-template <class T> snakehead::Int Bag<T>::snk_u_ZuZulen_Zu()
+template <class T> Int Bag<T>::snk_u_ZuZulen_Zu()
 {
-    return snakehead::len(xs);
+    return py::len(this->xs);
 }
 
 // L18: def __iter__(self) -> Iterator[T]:
-template <class T> snakehead::Iterator<T>* Bag<T>::snk_u_ZuZuiter_Zu()
+template <class T> Iterator<T>* Bag<T>::snk_u_ZuZuiter_Zu()
 {
-    SNK_DEF("__iter__", 18, snakehead::Iterator<T>*);  SNK_ROOTS(this);
+    SNK_DEF("__iter__", 18, Iterator<T>*);  SNK_ROOTS(this);
 
-    return snakehead::iter_list(xs);
+    return py::iter_list(this->xs);
 }
 
 // L21: def __getitem__(self, i: int) -> T:
-template <class T> T Bag<T>::snk_u_ZuZugetitem_Zu(snakehead::Int i)
+template <class T> T Bag<T>::snk_u_ZuZugetitem_Zu(Int i)
 {
     SNK_DEF_LEAF("__getitem__", 21, T);
 
     // L22: return self.xs[i]
-    T item_1 = snakehead::unfilled<T>();
-    SNK_REQUIRE(xs.item(i, item_1), 22);
+    T item_1 = py::unfilled<T>();
+    SNK_REQUIRE(this->xs.item(i, item_1), 22);
     return item_1;
 }
 
 // L24: def __contains__(self, x: object) -> bool:
-template <class T> bool Bag<T>::snk_u_ZuZucontains_Zu(snakehead::Any x)
+template <class T> bool Bag<T>::snk_u_ZuZucontains_Zu(Any x)
 {
-    return snakehead::len(xs) > 2;
+    return py::len(this->xs) > 2;
 }
 
 // L27: def __add__(self, o: "Bag[T]") -> "Bag[T]":
@@ -120,8 +125,8 @@ template <class T> Bag<T>* Bag<T>::operator+(Bag<T>* o)
 {
     SNK_DEF("__add__", 27, Bag<T>*);
 
-    snakehead::Unrooted unrooted_;
-    return snakehead::init(snakehead::make<Bag<T>>(), xs + o->xs);
+    py::Unrooted unrooted_;
+    return py::init(py::make<Bag<T>>(), this->xs + o->xs);
 }
 
 // L30: def __iadd__(self, o: "Bag[T]") -> Self:
@@ -129,17 +134,17 @@ template <class T> Bag<T>* Bag<T>::snk_u_ZuZuiadd_Zu(Bag<T>* o)
 {
     SNK_DEF("__iadd__", 30, Bag<T>*);
 
-    xs = snakehead::stored<snakehead::list<T>>(this, xs + o->xs);  SNK_GC_WITH(this);
+    this->xs = py::stored<list<T>>(this, this->xs + o->xs);  SNK_GC_WITH(this);
     return this;
 }
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_BagZd_made);
-    snakehead::trace(snk_h_tracer, snk_h_class_IntsZd_default);
-    snakehead::trace(snk_h_tracer, a);
-    snakehead::trace(snk_h_tracer, b);
+    py::trace(tracer, snk_h_class_BagZd_made);
+    py::trace(tracer, snk_h_class_IntsZd_default);
+    py::trace(tracer, a);
+    py::trace(tracer, b);
 }
 
 // generic_base_operators.py's top, which the initialisation runs.

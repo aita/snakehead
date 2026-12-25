@@ -19,133 +19,125 @@ import snakehead;
 
 namespace snk::class_constants_unpacked {
 
+constexpr const char* snk_file_ = "class_constants_unpacked.py";
+
 // L14: class C:
-snakehead::Int C::snk_h_get0_A()
+Int C::snk_h_get0_A()
 {
     return C::A;
 }
 
 // L14: class C:
-snakehead::Int C::snk_h_get0_B()
+Int C::snk_h_get0_B()
 {
     return C::B;
 }
 
 // L27: def both(self) -> int:
-SNK_SMALL snakehead::Int E::both()
+SNK_SMALL Int E::both()
 {
-    SNK_DEF("both", 27, snakehead::Int);
+    SNK_DEF("both", 27, Int);
 
-    return snakehead::own::add<1>(snk_h_get0_A() * 10, snk_h_get0_B());
+    return py::own::add<1>(snk_h_get0_A() * 10, snk_h_get0_B());
 }
 
 // L24: class E(C):
-SNK_SMALL snakehead::Int E::snk_h_get0_A()
+SNK_SMALL Int E::snk_h_get0_A()
 {
     return E::A;
 }
 
 // L24: class E(C):
-SNK_SMALL snakehead::Int E::snk_h_get0_B()
+SNK_SMALL Int E::snk_h_get0_B()
 {
     return E::B;
 }
 
 // L6: def made() -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> made()
+SNK_SMALL list<Int> made()
 {
-    SNK_DEF("made", 6, snakehead::list<snakehead::Int>);
+    SNK_DEF("made", 6, list<Int>);
 
-    snakehead::print("made");  SNK_GC();
-    return snakehead::list<snakehead::Int>{1};
+    py::print("made");  SNK_GC();
+    return list<Int>{1};
 }
 
 // class_constants_unpacked.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<C>) c_obj, (snakehead::stack<E>) e_obj,
-            (snakehead::stack<E>) e_obj_1, (snakehead::list<snakehead::Int>) made_1,
-            (snakehead::Int) snk_h_get0_B_1, (snakehead::Int) snk_u, (snakehead::Int) snk_u_1,
-            (snakehead::Int) both_1, (snakehead::list<Dir>) snk_h_comp_42_6,
-            (snakehead::shadow::ErasedWide) snk_held_1, (Dir) snk_h_v_d_42_6);
+    SNK_ROOTS((py::stack<C>) c_obj, (py::stack<E>) e_obj, (py::stack<E>) e_obj_1,
+            (list<Int>) made_1, (Int) get0_B_1, (Int) snk_u, (Int) snk_u_1, (Int) both_1,
+            (list<Dir>) comp, (py::shadow::ErasedWide) held, (Dir) d);
 
-    snakehead::stack<C> c_obj;  SNK_KEEP(c_obj);
-    snakehead::stack<E> e_obj;  SNK_KEEP(e_obj);
-    snakehead::stack<E> e_obj_1;  SNK_KEEP(e_obj_1);
+    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<E> e_obj;  SNK_KEEP(e_obj);
+    py::stack<E> e_obj_1;  SNK_KEEP(e_obj_1);
 
-    ::snk::class_constants_unpacked::W = 4;
-    ::snk::class_constants_unpacked::snk_h_class_CZd_X = 7;
-    ::snk::class_constants_unpacked::snk_h_class_CZd_S =
-            snakehead::stored_global<snakehead::Int>(::snk::class_constants_unpacked::W);
-    ::snk::class_constants_unpacked::snk_h_class_CZd_T =
-            snakehead::stored_global<snakehead::Int>(::snk::class_constants_unpacked::W + 1);
+    class_constants_unpacked::W = 4;
+    class_constants_unpacked::snk_h_class_CZd_X = 7;
+    class_constants_unpacked::snk_h_class_CZd_S =
+            py::stored_global<Int>(class_constants_unpacked::W);
+    class_constants_unpacked::snk_h_class_CZd_T =
+            py::stored_global<Int>(class_constants_unpacked::W + 1);
     // L20: L = M = made()
-    snakehead::list<snakehead::Int> made_1 = ::snk::class_constants_unpacked::made();
-            SNK_KEEP(made_1); SNK_CHECK_GC(20);
-    ::snk::class_constants_unpacked::snk_h_class_CZd_L =
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(made_1);
+    list<Int> made_1 = class_constants_unpacked::made();  SNK_KEEP(made_1); SNK_CHECK_GC(20);
+    class_constants_unpacked::snk_h_class_CZd_L = py::stored_global<list<Int>>(made_1);
             SNK_DROP(made_1); SNK_CHECK(20);
-    ::snk::class_constants_unpacked::snk_h_class_CZd_M =
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            ::snk::class_constants_unpacked::snk_h_class_CZd_L);
-    ::snk::class_constants_unpacked::snk_h_class_CZd_U =
-            snakehead::stored_global<snakehead::Int>(C::N +
-            ::snk::class_constants_unpacked::snk_h_class_CZd_X);
-    ::snk::class_constants_unpacked::snk_h_class_CZd_V =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::class_constants_unpacked::snk_h_class_CZd_U);
+    class_constants_unpacked::snk_h_class_CZd_M =
+            py::stored_global<list<Int>>(class_constants_unpacked::snk_h_class_CZd_L);
+    class_constants_unpacked::snk_h_class_CZd_U =
+            py::stored_global<Int>(C::N + class_constants_unpacked::snk_h_class_CZd_X);
+    class_constants_unpacked::snk_h_class_CZd_V =
+            py::stored_global<Int>(class_constants_unpacked::snk_h_class_CZd_U);
 
     // L36: print(C.A, C.B, C().B, C.X, C.Y, C.N, C.P, C.Q, C.R, C.S, C.T, C.U, C.V)
-    snakehead::Int snk_h_get0_B_1 = c_obj.make()->snk_h_get0_B();
-            SNK_KEEP(snk_h_get0_B_1); SNK_GC();
-    snakehead::print(C::A, C::B, snk_h_get0_B_1, ::snk::class_constants_unpacked::snk_h_class_CZd_X,
-            C::Y, C::N, "p", C::Q, C::R, ::snk::class_constants_unpacked::snk_h_class_CZd_S,
-            ::snk::class_constants_unpacked::snk_h_class_CZd_T,
-            ::snk::class_constants_unpacked::snk_h_class_CZd_U,
-            ::snk::class_constants_unpacked::snk_h_class_CZd_V);
-            SNK_KEEP(snk_h_get0_B_1); SNK_CHECK_GC(36);
+    Int get0_B_1 = c_obj.make()->snk_h_get0_B();  SNK_KEEP(get0_B_1); SNK_GC();
+    py::print(C::A, C::B, get0_B_1, class_constants_unpacked::snk_h_class_CZd_X, C::Y, C::N, "p",
+            C::Q, C::R, class_constants_unpacked::snk_h_class_CZd_S,
+            class_constants_unpacked::snk_h_class_CZd_T,
+            class_constants_unpacked::snk_h_class_CZd_U,
+            class_constants_unpacked::snk_h_class_CZd_V);  SNK_KEEP(get0_B_1); SNK_CHECK_GC(36);
     // L37: print(E.A, E().B, E.X, E().both())
-    snakehead::Int snk_u = e_obj.make()->snk_h_get0_B();  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::Int snk_u_1 = ::snk::class_constants_unpacked::snk_h_class_CZd_X;  SNK_KEEP(snk_u_1);
-    snakehead::Int both_1 = e_obj_1.make()->both();  SNK_KEEP(both_1); SNK_CHECK_GC(37);
-    snakehead::print(E::A, snk_u, snk_u_1, both_1);
-            SNK_KEEP(both_1, snk_u, snk_u_1); SNK_CHECK_GC(37);
-    ::snk::class_constants_unpacked::snk_h_class_CZd_L.append(2);
-    snakehead::print(::snk::class_constants_unpacked::snk_h_class_CZd_M,
-            ::snk::class_constants_unpacked::snk_h_class_CZd_L);  SNK_CHECK_GC(39);
-    ::snk::class_constants_unpacked::snk_h_class_CZd_X = 1;
-    snakehead::print(::snk::class_constants_unpacked::snk_h_class_CZd_X, C::Y,
-            ::snk::class_constants_unpacked::snk_h_class_CZd_X);  SNK_CHECK_GC(41);
+    Int snk_u = e_obj.make()->snk_h_get0_B();  SNK_KEEP(snk_u); SNK_GC();
+    Int snk_u_1 = class_constants_unpacked::snk_h_class_CZd_X;  SNK_KEEP(snk_u_1);
+    Int both_1 = e_obj_1.make()->both();  SNK_KEEP(both_1); SNK_CHECK_GC(37);
+    py::print(E::A, snk_u, snk_u_1, both_1);  SNK_KEEP(both_1, snk_u, snk_u_1); SNK_CHECK_GC(37);
+    class_constants_unpacked::snk_h_class_CZd_L.append(2);
+    py::print(class_constants_unpacked::snk_h_class_CZd_M,
+            class_constants_unpacked::snk_h_class_CZd_L);  SNK_CHECK_GC(39);
+    class_constants_unpacked::snk_h_class_CZd_X = 1;
+    py::print(class_constants_unpacked::snk_h_class_CZd_X, C::Y,
+            class_constants_unpacked::snk_h_class_CZd_X);  SNK_CHECK_GC(41);
     // L42: print([d for d in Dir], Dir.WEST, Dir.DOWN.value)
-    snakehead::list<Dir> snk_h_comp_42_6;  SNK_KEEP(snk_h_comp_42_6);
+    list<Dir> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_1 = enum_members_(Dir{});  SNK_KEEP(snk_held_1); SNK_GC();
-        for (Dir snk_h_v_d_42_6 : snk_held_1) {  SNK_KEEP(snk_h_v_d_42_6); SNK_GC_POLL(42);
-            snk_h_comp_42_6.append(snk_h_v_d_42_6);
+        auto&& held = enum_members_(Dir{});  SNK_KEEP(held); SNK_GC();
+        for (Dir d : held) {  SNK_KEEP(d); SNK_GC_POLL(42);
+            comp.append(d);
         }
     }
-    snakehead::print(snk_h_comp_42_6, Dir::LEFT, enum_value_(Dir::DOWN));
-            SNK_KEEP(snk_h_comp_42_6); SNK_DROP(snk_h_comp_42_6); SNK_CHECK_GC(42);
+    py::print(comp, Dir::LEFT, enum_value_(Dir::DOWN));
+            SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(42);
 }
 
 // The module's initialisation (class_constants_unpacked.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -154,27 +146,25 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::class_constants_unpacked::snk_h_init();  SNK_CHECK(11);
+    class_constants_unpacked::snk_h_init();  SNK_CHECK(11);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void C::trace_fields(snakehead::Tracer&) const {}
+void C::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
-const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
-        snakehead::type_id("__main__", "C"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<C>};
+const py::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
+const py::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
+        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>};
 
-void E::trace_fields(snakehead::Tracer& t) const
+void E::trace_fields(py::Tracer& t) const
 {
     C::trace_fields(t);
 }
 
-const snakehead::GcType E::gc_type{sizeof(E), nullptr, C::gc_type.finalize, false, 0,
-        &E::descriptor};
-const snakehead::Descriptor E::descriptor{"E", &C::descriptor, &E::gc_type, "__main__",
-        snakehead::type_id("__main__", "E"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<E>, 1, snakehead::ancestors<C>};
+const py::GcType E::gc_type{sizeof(E), nullptr, C::gc_type.finalize, false, 0, &E::descriptor};
+const py::Descriptor E::descriptor{"E", &C::descriptor, &E::gc_type, "__main__",
+        py::type_id("__main__", "E"), py::Kind::Class, 0, py::object_offset_of<E>, 1,
+        py::ancestors<C>};
 
 }  // namespace snk::class_constants_unpacked

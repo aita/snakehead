@@ -18,6 +18,8 @@ import snakehead;
 
 namespace snk::constant_divisions {
 
+constexpr const char* snk_file_ = "constant_divisions.py";
+
 // (the __init__ @dataclass generates)
 void K::init_(double x, double y)
 {
@@ -26,13 +28,13 @@ void K::init_(double x, double y)
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str K::repr_() const
+str K::repr_() const
 {
-    return snakehead::format("K(x=", x, ", y=", y, ")");
+    return py::format("K(x=", x, ", y=", y, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str K::str_()
+str K::str_()
 {
     return repr_();
 }
@@ -48,27 +50,25 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    snakehead::stack<K> k_obj;
-    ::snk::constant_divisions::H = snakehead::truediv(1, 3) < 0.5;
+    py::stack<K> k_obj;
+    constant_divisions::H = py::truediv(1, 3) < 0.5;
 
-    snakehead::print(::snk::constant_divisions::f(Y, Z_, W), Y, Z_, W, A, B, C, D, F, G,
-            ::snk::constant_divisions::H, I,
-            snakehead::init_rooted(k_obj.make(), Y, snakehead::truediv(1, 8))->str_());
-            SNK_CHECK(29);
+    py::print(constant_divisions::f(Y, Z_, W), Y, Z_, W, A, B, C, D, F, G, constant_divisions::H, I,
+            py::init_rooted(k_obj.make(), Y, py::truediv(1, 8))->str_());  SNK_CHECK(29);
 }
 
 // The module's initialisation (constant_divisions.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -77,20 +77,19 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::constant_divisions::snk_h_init();  SNK_CHECK(15);
+    constant_divisions::snk_h_init();  SNK_CHECK(15);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void K::trace_fields(snakehead::Tracer& t) const
+void K::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
 }
 
-const snakehead::GcType K::gc_type{sizeof(K), nullptr, nullptr, false, 0, &K::descriptor};
-const snakehead::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
-        snakehead::type_id("__main__", "K"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<K>};
+const py::GcType K::gc_type{sizeof(K), nullptr, nullptr, false, 0, &K::descriptor};
+const py::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
+        py::type_id("__main__", "K"), py::Kind::Class, 0, py::object_offset_of<K>};
 
 }  // namespace snk::constant_divisions

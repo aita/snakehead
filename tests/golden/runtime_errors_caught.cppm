@@ -19,22 +19,26 @@ export module runtime_errors_caught;
 
 import snakehead;
 
+namespace snk::runtime_errors_caught {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::runtime_errors_caught
+
 export namespace snk::runtime_errors_caught {
 
-inline constexpr const char* snk_file_ = "runtime_errors_caught.py";
-
 // L5: def rep(s: str, n: int) -> str:
-SNK_SMALL snakehead::str rep(snakehead::str s, snakehead::Int n);
+SNK_SMALL str rep(str s, Int n);
 
 // L9: def grow(xs: list[int], n: int) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> grow(snakehead::list<snakehead::Int> xs,
-        snakehead::Int n);
+SNK_SMALL list<Int> grow(list<Int> xs, Int n);
 
 // L14: def saug(s: str, n: int) -> str:
-snakehead::str saug(snakehead::str s, snakehead::Int n);
+str saug(str s, Int n);
 
 // L22: def half(n: int) -> float:
-SNK_SMALL double half(snakehead::Int n);
+SNK_SMALL double half(Int n);
 
 // L26: def main() -> None:
 void main();

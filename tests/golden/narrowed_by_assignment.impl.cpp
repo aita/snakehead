@@ -19,58 +19,60 @@ import snakehead;
 
 namespace snk::narrowed_by_assignment {
 
+using py::none;
+
+constexpr const char* snk_file_ = "narrowed_by_assignment.py";
+
 // L7: def __init__(self, k: int, nxt: "Node | None") -> None:
-SNK_SMALL void Node::init_(snakehead::Int k, Node* nxt)
+SNK_SMALL void Node::init_(Int k, Node* nxt)
 {
     SNK_DEF("__init__", 7, void);
 
-    this->k = snakehead::stored<snakehead::Int>(this, k);
-    names = snakehead::stored<snakehead::list<snakehead::str>>(this,
-            snakehead::list<snakehead::str>{"a"});
+    this->k = py::stored<Int>(this, k);
+    this->names = py::stored<list<str>>(this, list<str>{"a"});
     this->nxt = nxt;
 }
 
 // L13: def f() -> int:
-snakehead::Int f()
+Int f()
 {
-    SNK_DEF("f", 13, snakehead::Int);
+    SNK_DEF("f", 13, Int);
 
     Node* node = nullptr;
-    snakehead::Int t = 0;  SNK_ROOTS(node, t);
+    Int t = 0;  SNK_ROOTS(node, t);
     for (std::int64_t i = 0; i < 25; ) {  SNK_GC_POLL(16);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 25, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 25, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            node = snakehead::init_rooted(snakehead::make<Node>(), snakehead::small(i),
-                    snakehead::mod64(i, 10) != 0 ? node : nullptr);  SNK_KEEP(node); SNK_CHECK(17);
-            t = snakehead::own::add<3>(t, snakehead::len(node->names) + node->k);  SNK_KEEP(t);
+            node = py::init_rooted(py::make<Node>(), py::small(i),
+                    py::mod64(i, 10) != 0 ? node : nullptr);  SNK_KEEP(node); SNK_CHECK(17);
+            t = py::own::add<3>(t, py::len(node->names) + node->k);  SNK_KEEP(t);
         }
     }
     return t;
 }
 
 // L22: def g(v: int | str, c: bool) -> int:
-SNK_SMALL snakehead::Int g(std::variant<snakehead::Int, snakehead::str> v, bool c)
+SNK_SMALL Int g(std::variant<Int, str> v, bool c)
 {
-    v = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 3};
+    v = std::variant<Int, str>{std::in_place_index<0>, 3};
     if (c) {
-        v = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "abc"};
-        return snakehead::len(*std::get_if<1>(&v));
+        v = std::variant<Int, str>{std::in_place_index<1>, "abc"};
+        return py::len(*std::get_if<1>(&v));
     }
-    v = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
-            *std::get_if<0>(&v) + 1};
+    v = std::variant<Int, str>{std::in_place_index<0>, *std::get_if<0>(&v) + 1};
     return *std::get_if<0>(&v) + 1;
 }
 
 // L31: def h(n: Node | None) -> int:
-snakehead::Int h(Node* n)
+Int h(Node* n)
 {
-    SNK_DEF("h", 31, snakehead::Int);  SNK_ROOTS(n, (snakehead::stack<Node>) node_obj);
+    SNK_DEF("h", 31, Int);  SNK_ROOTS(n, (py::stack<Node>) node_obj);
 
-    snakehead::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    while (n != nullptr) {  SNK_POLL(32);
+    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    while (n != none) {  SNK_POLL(32);
         n = n->nxt;  SNK_KEEP(n);
-        if (n == nullptr) {  SNK_GC();
-            n = snakehead::init_rooted(node_obj.make(), 9, nullptr);  SNK_KEEP(n); SNK_CHECK(35);
+        if (n == none) {  SNK_GC();
+            n = py::init_rooted(node_obj.make(), 9, nullptr);  SNK_KEEP(n); SNK_CHECK(35);
             return n->k;
         }
     }
@@ -81,37 +83,34 @@ snakehead::Int h(Node* n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<Node>) node_obj, (snakehead::Int) f_1, (snakehead::Int) snk_u,
-            (snakehead::Int) snk_u_1, (Node*) node_1);
+    SNK_ROOTS((py::stack<Node>) node_obj, (Int) f_1, (Int) snk_u, (Int) snk_u_1, (Node*) node_1);
 
-    snakehead::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
 
     // L40: print(f(), g(1, True), g("x", False), h(Node(1, None)))
-    snakehead::Int f_1 = ::snk::narrowed_by_assignment::f();  SNK_KEEP(f_1); SNK_CHECK_GC(40);
-    snakehead::Int snk_u = ::snk::narrowed_by_assignment::g(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, true);
+    Int f_1 = narrowed_by_assignment::f();  SNK_KEEP(f_1); SNK_CHECK_GC(40);
+    Int snk_u = narrowed_by_assignment::g(std::variant<Int, str>{std::in_place_index<0>, 1}, true);
             SNK_KEEP(snk_u);
-    snakehead::Int snk_u_1 = ::snk::narrowed_by_assignment::g(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}, false);
-            SNK_KEEP(snk_u_1);
-    Node* node_1 = snakehead::init_rooted(node_obj.make(), 1, nullptr);
+    Int snk_u_1 = narrowed_by_assignment::g(std::variant<Int, str>{std::in_place_index<1>, "x"},
+            false);  SNK_KEEP(snk_u_1);
+    Node* node_1 = py::init_rooted(node_obj.make(), 1, nullptr);
             SNK_KEEP(node_1); SNK_CHECK_GC(40);
-    snakehead::Int h_1 = ::snk::narrowed_by_assignment::h(node_1);  SNK_DROP(node_1); SNK_CHECK(40);
-    snakehead::print(f_1, snk_u, snk_u_1, h_1);  SNK_KEEP(f_1, snk_u, snk_u_1); SNK_CHECK_GC(40);
+    Int h_1 = narrowed_by_assignment::h(node_1);  SNK_DROP(node_1); SNK_CHECK(40);
+    py::print(f_1, snk_u, snk_u_1, h_1);  SNK_KEEP(f_1, snk_u, snk_u_1); SNK_CHECK_GC(40);
 }
 
 // The module's initialisation (narrowed_by_assignment.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -120,16 +119,16 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::narrowed_by_assignment::snk_h_init();  SNK_CHECK(40);
+    narrowed_by_assignment::snk_h_init();  SNK_CHECK(40);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Node::trace_fields(snakehead::Tracer& t) const
+void Node::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->k);
-    snakehead::trace(t, this->names);
-    snakehead::trace(t, this->nxt);
+    py::trace(t, this->k);
+    py::trace(t, this->names);
+    py::trace(t, this->nxt);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");

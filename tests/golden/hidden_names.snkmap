@@ -1,146 +1,146 @@
 snakehead-sourcemap 1
 file hidden_names.cppm hidden_names.py
 0 185 main()
-39 78 class Point:
-53 124 def two(n: int) -> Iterator[tuple[int, int]]:
-83 137 def inner() -> Generator[int, None, str]:
-106 142 def outer() -> Generator[int, None, str]:
-152 74 print(sorted(xs, key=len), _key)
+36 78 class Point:
+50 124 def two(n: int) -> Iterator[tuple[int, int]]:
+78 137 def inner() -> Generator[int, None, str]:
+101 142 def outer() -> Generator[int, None, str]:
+147 74 print(sorted(xs, key=len), _key)
 file hidden_names.impl.cpp hidden_names.py
 0 185 main()
-46 125 for k in range(n):
-51 126 yield (k, k * k)
-c 37 60 124 two
-100 138 yield 1
-110 139 return "done"
-c 90 116 137 inner
-155 143 result_145_12 = "r"
-156 144 print(result_145_12)
-163 145 return (yield from inner())
-c 146 184 142 outer
-211 12 def comp_nested() -> None:
-215 13 _comp_17_12: list[int] = [10, 20, 30, 40]
-216 14 n = len(_comp_17_12)
-217 15 k = 1
-218 16 if k > 0:
-219 17 r = [_comp_17_12[j] for j in range(n)]
-228 18 print(r)
-f 212 230 12 comp_nested
-233 21 def comp_same_block() -> None:
-237 22 _comp_24_8: list[int] = [10, 20, 30, 40]
-238 23 n = len(_comp_24_8)
-239 24 r = [_comp_24_8[j] for j in range(n)]
-247 25 print(r, _comp_24_8)
-f 234 248 21 comp_same_block
-251 28 def comp_variable() -> None:
-255 30 j_32_8 = 7
-256 31 xs = [1, 2, 3]
-257 32 r = [j * j_32_8 for j in xs]
+48 125 for k in range(n):
+53 126 yield (k, k * k)
+c 39 62 124 two
+102 138 yield 1
+112 139 return "done"
+c 92 118 137 inner
+157 143 result_145_12 = "r"
+158 144 print(result_145_12)
+165 145 return (yield from inner())
+c 148 186 142 outer
+213 12 def comp_nested() -> None:
+217 13 _comp_17_12: list[int] = [10, 20, 30, 40]
+218 14 n = len(_comp_17_12)
+219 15 k = 1
+220 16 if k > 0:
+221 17 r = [_comp_17_12[j] for j in range(n)]
+229 18 print(r)
+f 214 231 12 comp_nested
+234 21 def comp_same_block() -> None:
+238 22 _comp_24_8: list[int] = [10, 20, 30, 40]
+239 23 n = len(_comp_24_8)
+240 24 r = [_comp_24_8[j] for j in range(n)]
+248 25 print(r, _comp_24_8)
+f 235 249 21 comp_same_block
+252 28 def comp_variable() -> None:
+256 30 j_32_8 = 7
+257 31 xs = [1, 2, 3]
+258 32 r = [j * j_32_8 for j in xs]
 264 33 print(r, j_32_8)
-f 252 265 28 comp_variable
+f 253 265 28 comp_variable
 268 36 def unpacked_item() -> None:
 272 38 _item37_8 = "mine"
 273 39 total = 0
 276 40 for a, b in [(1, 2), (3, 4)]:
-282 41 total += a * b
-285 42 print(total, _item37_8)
-f 269 287 36 unpacked_item
-290 45 def formatted() -> None:
-294 47 _arg0 = "a0"
-295 48 _arg1 = "a1"
-296 49 _formatted = "f"
-297 50 _arg0_52_8 = "c0"
-298 51 _formatted_52_8 = "cf"
-300 52 s = "{} {}".format(len([1, 2]), str(3) + "x")
-308 53 print(s, _arg0, _arg1, _formatted, _arg0_52_8, _formatted_52_8)
-f 291 311 45 formatted
-314 56 def reversed_start(a: int, n: int) -> None:
-318 58 _start60_22 = -1
-319 59 out: list[int] = []
-320 60 for i in reversed(range(a + 1, n)):
-337 61 out.append(i)
-353 62 print(out, _start60_22)
-f 315 354 56 reversed_start
-357 65 def any_all(xs: list[int]) -> None:
-361 67 _elt = 99
-363 68 print(any(iter(xs)), all(iter(xs)), _elt)
-f 358 378 65 any_all
-380 74 print(sorted(xs, key=len), _key)
-386 71 def sort_key(xs: list[str]) -> None:
-390 73 _key = "k"
-392 74 print(sorted(xs, key=len), _key)
-f 387 395 71 sort_key
-398 83 def subject_and_parts(p: Point, q: tuple[int, int], d: dict[str, int]) -> None:
-410 85 _subject_89_4 = "s"
-411 86 _matched_89_4 = "m"
-412 87 _subject0_96_4 = "o"
-413 88 _value = "v"
-414 89 match Point(p.x + 1, p.y):
-417 90 case Point(x=1, y=yy) if yy > 0:
-421 91 print("first", yy)
-424 90 case Point(x=1, y=yy) if yy > 0:
-425 92 case Point(x=xx, y=0):
-427 93 print("second", xx)
-429 95 print("other")
-433 96 match (q[0], q[1]):
-438 97 case (0, b):
-440 98 print("zero", b)
-442 99 case (a, b):
-444 100 print("pair", a, b)
-447 102 case {"a": 1, **rest}:
-468 103 print("rest", rest)
-470 105 print("no a")
-473 106 print(_subject_89_4, _matched_89_4, _subject0_96_4, _key_value(), _value)
-f 400 477 83 subject_and_parts
-484 109 def _key_value() -> str:
-488 110 _key = "k"
-489 111 _value = "v"
-490 112 _subject0_0_0 = "s0"
-491 113 return _key + _value + _subject0_0_0
-f 485 492 109 _key_value
-499 116 def new_spellings() -> None:
-503 118 snk_h_comp_120_8, snk_h_v_x_120_8, __snk_comp_120_8, __snk_v_x_120_8 = [1, 2], 5, [3], 6
-510 119 xs = [1, 2, 3]
-511 120 r = [x + 1 for x in xs]
-522 121 print(r, snk_h_comp_120_8, snk_h_v_x_120_8, __snk_comp_120_8, __snk_v_x_120_8)
-f 500 524 116 new_spellings
-527 129 def gen_item() -> None:
-531 130 _item132_8 = "mine"
-532 131 total = 0
-534 132 for a, b in two(3):
-540 133 total += a + b
-543 134 print(total, _item132_8)
-f 528 545 129 gen_item
-548 148 def suspend_result() -> None:
-552 149 g = outer()
-555 150 print(list(g))
-f 549 566 148 suspend_result
-569 153 def nested_parts(xs: list[list[int]]) -> None:
-573 154 _item_156_14, _matched_155_4 = "o", "m"
-574 155 match xs:
-575 156 case [[a, b], [c]]:
-584 157 print("nested", a, b, c)
-588 156 case [[a, b], [c]]:
-589 159 print("other")
-591 160 print(_item_156_14, _matched_155_4)
-f 570 592 153 nested_parts
-595 163 def main() -> None:
-604 164 comp_nested()
-605 165 comp_same_block()
-606 166 comp_variable()
-607 167 unpacked_item()
-608 168 formatted()
-609 169 reversed_start(0, 5)
-610 170 reversed_start(2, 2)
-611 171 any_all([1, 2, 0])
-612 172 any_all([])
-613 173 sort_key(["ccc", "a", "bb"])
-615 174 subject_and_parts(Point(0, 3), (0, 9), {"a": 1, "b": 2})
-619 175 subject_and_parts(Point(5, 0), (1, 2), {"b": 2})
-622 176 subject_and_parts(Point(5, 5), (1, 2), {"a": 2})
-625 177 new_spellings()
-626 178 gen_item()
-627 179 suspend_result()
-628 180 nested_parts([[1, 2], [3]])
-631 181 nested_parts([[1], [3]])
-f 596 634 163 main
+281 41 total += a * b
+284 42 print(total, _item37_8)
+f 269 285 36 unpacked_item
+288 45 def formatted() -> None:
+292 47 _arg0 = "a0"
+293 48 _arg1 = "a1"
+294 49 _formatted = "f"
+295 50 _arg0_52_8 = "c0"
+296 51 _formatted_52_8 = "cf"
+298 52 s = "{} {}".format(len([1, 2]), str(3) + "x")
+305 53 print(s, _arg0, _arg1, _formatted, _arg0_52_8, _formatted_52_8)
+f 289 308 45 formatted
+311 56 def reversed_start(a: int, n: int) -> None:
+315 58 _start60_22 = -1
+316 59 out: list[int] = []
+317 60 for i in reversed(range(a + 1, n)):
+334 61 out.append(i)
+350 62 print(out, _start60_22)
+f 312 351 56 reversed_start
+354 65 def any_all(xs: list[int]) -> None:
+358 67 _elt = 99
+360 68 print(any(iter(xs)), all(iter(xs)), _elt)
+f 355 375 65 any_all
+377 74 print(sorted(xs, key=len), _key)
+383 71 def sort_key(xs: list[str]) -> None:
+387 73 _key = "k"
+389 74 print(sorted(xs, key=len), _key)
+f 384 392 71 sort_key
+395 83 def subject_and_parts(p: Point, q: tuple[int, int], d: dict[str, int]) -> None:
+404 85 _subject_89_4 = "s"
+405 86 _matched_89_4 = "m"
+406 87 _subject0_96_4 = "o"
+407 88 _value = "v"
+408 89 match Point(p.x + 1, p.y):
+411 90 case Point(x=1, y=yy) if yy > 0:
+415 91 print("first", yy)
+418 90 case Point(x=1, y=yy) if yy > 0:
+419 92 case Point(x=xx, y=0):
+421 93 print("second", xx)
+423 95 print("other")
+427 96 match (q[0], q[1]):
+430 97 case (0, b):
+432 98 print("zero", b)
+434 99 case (a, b):
+436 100 print("pair", a, b)
+439 102 case {"a": 1, **rest}:
+458 103 print("rest", rest)
+460 105 print("no a")
+463 106 print(_subject_89_4, _matched_89_4, _subject0_96_4, _key_value(), _value)
+f 396 467 83 subject_and_parts
+474 109 def _key_value() -> str:
+478 110 _key = "k"
+479 111 _value = "v"
+480 112 _subject0_0_0 = "s0"
+481 113 return _key + _value + _subject0_0_0
+f 475 482 109 _key_value
+489 116 def new_spellings() -> None:
+493 118 snk_h_comp_120_8, snk_h_v_x_120_8, __snk_comp_120_8, __snk_v_x_120_8 = [1, 2], 5, [3], 6
+496 119 xs = [1, 2, 3]
+497 120 r = [x + 1 for x in xs]
+505 121 print(r, snk_h_comp_120_8, snk_h_v_x_120_8, __snk_comp_120_8, __snk_v_x_120_8)
+f 490 507 116 new_spellings
+510 129 def gen_item() -> None:
+514 130 _item132_8 = "mine"
+515 131 total = 0
+517 132 for a, b in two(3):
+522 133 total += a + b
+525 134 print(total, _item132_8)
+f 511 527 129 gen_item
+530 148 def suspend_result() -> None:
+534 149 g = outer()
+536 150 print(list(g))
+f 531 545 148 suspend_result
+548 153 def nested_parts(xs: list[list[int]]) -> None:
+552 154 _item_156_14, _matched_155_4 = "o", "m"
+553 155 match xs:
+554 156 case [[a, b], [c]]:
+563 157 print("nested", a, b, c)
+567 156 case [[a, b], [c]]:
+568 159 print("other")
+570 160 print(_item_156_14, _matched_155_4)
+f 549 571 153 nested_parts
+574 163 def main() -> None:
+583 164 comp_nested()
+584 165 comp_same_block()
+585 166 comp_variable()
+586 167 unpacked_item()
+587 168 formatted()
+588 169 reversed_start(0, 5)
+589 170 reversed_start(2, 2)
+590 171 any_all([1, 2, 0])
+591 172 any_all([])
+592 173 sort_key(["ccc", "a", "bb"])
+593 174 subject_and_parts(Point(0, 3), (0, 9), {"a": 1, "b": 2})
+595 175 subject_and_parts(Point(5, 0), (1, 2), {"b": 2})
+597 176 subject_and_parts(Point(5, 5), (1, 2), {"a": 2})
+599 177 new_spellings()
+600 178 gen_item()
+601 179 suspend_result()
+602 180 nested_parts([[1, 2], [3]])
+603 181 nested_parts([[1], [3]])
+f 575 604 163 main

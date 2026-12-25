@@ -18,15 +18,19 @@ import traceback;
 
 namespace snk::traceback_field {
 
+using py::AssertionError, py::Optional, py::ValueError, py::none, py::set;
+
+constexpr const char* snk_file_ = "traceback_field.py";
+
 // L8: def __init__(self, tb: TracebackType, at: float) -> None:
-SNK_SMALL void Report::init_(snakehead::Traceback* tb, double at)
+SNK_SMALL void Report::init_(py::Traceback* tb, double at)
 {
-    this->tb = snakehead::stored<snakehead::Traceback*>(this, tb);
+    this->tb = py::stored<py::Traceback*>(this, tb);
     this->at = at;
 }
 
 // L14: def __init__(self, tb: TracebackType, at: float, urgent: bool) -> None:
-SNK_SMALL void Late::init_(snakehead::Traceback* tb, double at, bool urgent)
+SNK_SMALL void Late::init_(py::Traceback* tb, double at, bool urgent)
 {
     SNK_DEF("__init__", 14, void);
 
@@ -35,40 +39,39 @@ SNK_SMALL void Late::init_(snakehead::Traceback* tb, double at, bool urgent)
 }
 
 // L19: def fail(n: int) -> None:
-void fail(snakehead::Int n)
+void fail(Int n)
 {
     SNK_DEF("fail", 19, void);
 
     // L20: raise ValueError(f"number {n}")
-    snakehead::str value_1 = snakehead::format("number ", n);  SNK_CHECK(20);
-    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 20);
+    str value_1 = py::format("number ", n);  SNK_CHECK(20);
+    SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 20);
 }
 
 // L23: def report(n: int) -> Report:
-Report* report(snakehead::Int n)
+Report* report(Int n)
 {
     SNK_DEF("report", 23, Report*);
 
     Report* result = nullptr;
     bool returning = false;  SNK_ROOTS(n, result);
     SNK_TRY {
-        ::snk::traceback_field::fail(n);  SNK_CHECK(25);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
-        snakehead::Traceback* tb = snakehead::exception_traceback_read(e);  SNK_GC();
-        if (!(tb != nullptr)) {
-            snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(28);
+        traceback_field::fail(n);  SNK_CHECK(25);
+    } SNK_EXCEPT(ValueError, e) {
+        py::Traceback* tb = py::exception_traceback_read(e);  SNK_GC();
+        if (!(tb != none)) {
+            py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(28);
         }
         // L29: return Report(tb, n / 2) if n % 2 == 0 else Late(tb, n / 2, n % 3 == 0)
         Report* value_1;
         if (static_cast<std::int64_t>(n.low_bits() & 1ULL) == 0) {
             double truediv_1{};
-            SNK_REQUIRE(snakehead::truediv(n, 2, truediv_1), 29);
-            value_1 = snakehead::init(snakehead::make<Report>(), tb, truediv_1);
+            SNK_REQUIRE(py::truediv(n, 2, truediv_1), 29);
+            value_1 = py::init(py::make<Report>(), tb, truediv_1);
         } else {
             double truediv_2{};
-            SNK_REQUIRE(snakehead::truediv(n, 2, truediv_2), 29);
-            Late* late_1 = snakehead::init(snakehead::make<Late>(), tb, truediv_2, n % 3 == 0);
-                    SNK_CHECK(29);
+            SNK_REQUIRE(py::truediv(n, 2, truediv_2), 29);
+            Late* late_1 = py::init(py::make<Late>(), tb, truediv_2, n % 3 == 0);  SNK_CHECK(29);
             value_1 = static_cast<Report*>(late_1);
         }
         result = value_1;  SNK_KEEP(result);
@@ -77,72 +80,68 @@ Report* report(snakehead::Int n)
     if (returning)
         return result;  SNK_DROP(result);
     // L30: raise AssertionError
-    SNK_RAISE(snakehead::exception_with<snakehead::AssertionError>(), 30);
+    SNK_RAISE(py::exception_with<AssertionError>(), 30);
 }
 
 // L33: def churn(n: int) -> int:
-snakehead::Int churn(snakehead::Int n)
+Int churn(Int n)
 {
-    SNK_DEF("churn", 33, snakehead::Int);
+    SNK_DEF("churn", 33, Int);
 
-    snakehead::list<snakehead::list<snakehead::Int>> kept;
+    list<list<Int>> kept;
     // L35: for i in range(n):
     //          kept.append([i, i + 1])
     //          if len(kept) > 100:
     //              kept.clear()
-    snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = n;
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(kept, i_from_1, i_to_1, (snakehead::RangeLoop<true>) i_range_1,
-                    (snakehead::Int) i_big_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_ROOTS(kept, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(35);
-            kept.append(snakehead::list<snakehead::Int>{i_big_1, i_big_1 + 1});
-            if (snakehead::len(kept) > 100) {
+            kept.append(list<Int>{i_big_1, i_big_1 + 1});
+            if (py::len(kept) > 100) {
                 kept.clear();
             }
         }
                 SNK_GC();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(35);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                kept.append(snakehead::list<snakehead::Int>{i, snakehead::Int(i) + 1});
-                if (snakehead::len(kept) > 100) {
+                kept.append(list<Int>{i, Int(i) + 1});
+                if (py::len(kept) > 100) {
                     kept.clear();
                 }
             }
         }
     }
-    return snakehead::len(kept);
+    return py::len(kept);
 }
 
 // L42: def names(tb: TracebackType) -> list[str]:
-snakehead::list<snakehead::str> names(snakehead::Traceback* tb)
+list<str> names(py::Traceback* tb)
 {
-    SNK_DEF("names", 42, snakehead::list<snakehead::str>);
+    SNK_DEF("names", 42, list<str>);
 
-    snakehead::list<snakehead::str> snk_h_comp_43_11;
-            SNK_ROOTS(snk_h_comp_43_11,
-                    (snakehead::list<::snk::traceback::FrameSummary*>) extract_tb_1,
-                    (::snk::traceback::FrameSummary*) snk_h_v_frame_43_11);
+    list<str> comp;
+            SNK_ROOTS(comp, (list<::snk::traceback::FrameSummary*>) extract_tb_1,
+                    (::snk::traceback::FrameSummary*) frame);
     // L43: [frame.name for frame in traceback.extract_tb(tb)]
-    snakehead::list<::snk::traceback::FrameSummary*> extract_tb_1 =
-            ::snk::traceback::extract_tb(tb,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    list<::snk::traceback::FrameSummary*> extract_tb_1 =
+            ::snk::traceback::extract_tb(tb, Optional<Int>{py::nothing});
             SNK_KEEP(extract_tb_1); SNK_CHECK_GC(43);
-    for (::snk::traceback::FrameSummary* snk_h_v_frame_43_11 : extract_tb_1) {
-                SNK_KEEP(snk_h_v_frame_43_11); SNK_GC_POLL(43);
-        snk_h_comp_43_11.append(snk_h_v_frame_43_11->name);
+    for (::snk::traceback::FrameSummary* frame : extract_tb_1) {  SNK_KEEP(frame); SNK_GC_POLL(43);
+        comp.append(frame->name);
     }
-    return snk_h_comp_43_11;
+    return comp;
 }
 
 // L46: def main() -> None:
@@ -150,70 +149,56 @@ void main()
 {
     SNK_DEF("main", 46, void);
 
-    snakehead::list<Report*> snk_h_comp_47_14;
-            SNK_ROOTS(snk_h_comp_47_14, (snakehead::list<Report*>) reports,
-                    (snakehead::Int) churn_1, (Report*) r, (Report*) snk_h_v_r_52_14,
-                    (snakehead::set<snakehead::str>) snk_h_comp_52_52, (Report*) snk_h_v_r_52_52,
-                    (snakehead::list<snakehead::str>) names_1);
-    for (std::int64_t snk_h_v_i_47_14 = 0; snk_h_v_i_47_14 < 50; ) {  SNK_GC_POLL(47);
-        const std::int64_t snk_h_v_i_47_14_end_1 =
-                snakehead::range_block_end(snk_h_v_i_47_14, 50, 1);
-        for (; snk_h_v_i_47_14 < snk_h_v_i_47_14_end_1; snk_h_v_i_47_14++) {  SNK_GC();
+    list<Report*> comp;
+            SNK_ROOTS(comp, (list<Report*>) reports, (Int) churn_1, (Report*) r, (Report*) r_2,
+                    (set<str>) comp_2, (Report*) r_3, (list<str>) names_1);
+    for (std::int64_t i = 0; i < 50; ) {  SNK_GC_POLL(47);
+        const std::int64_t i_end_1 = py::range_block_end(i, 50, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L47: [report(i) for i in range(50)]
-            Report* report_1 = ::snk::traceback_field::report(snakehead::small(snk_h_v_i_47_14));
-                    SNK_CHECK(47);
-            snk_h_comp_47_14.append(report_1);
+            Report* report_1 = traceback_field::report(py::small(i));  SNK_CHECK(47);
+            comp.append(report_1);
         }
     }
-    snakehead::list<Report*> reports = snk_h_comp_47_14;
-            SNK_KEEP(reports); SNK_DROP(snk_h_comp_47_14);
+    list<Report*> reports = comp;  SNK_KEEP(reports); SNK_DROP(comp);
     // L48: print(churn(200000))
-    snakehead::Int churn_1 = ::snk::traceback_field::churn(200000);
-            SNK_KEEP(churn_1); SNK_CHECK_GC(48);
-    snakehead::print(churn_1);  SNK_KEEP(churn_1); SNK_CHECK_GC(48);
+    Int churn_1 = traceback_field::churn(200000);  SNK_KEEP(churn_1); SNK_CHECK_GC(48);
+    py::print(churn_1);  SNK_KEEP(churn_1); SNK_CHECK_GC(48);
     for (Report* r : reports) {  SNK_KEEP(r); SNK_GC_POLL(49);
         // L50: r.tb = reports[(int(r.at * 2) + 1) % 50].tb
-        snakehead::Int tmp_1 = snakehead::to_int(r->at * 2.0);  SNK_CHECK(50);
+        Int tmp_1 = py::to_int(r->at * 2.0);  SNK_CHECK(50);
         Report* item_1 = nullptr;
-        SNK_REQUIRE(reports.item(snakehead::own::mod<1>(tmp_1 + 1, snakehead::Int(50)), item_1),
-                50);
-        r->tb = snakehead::stored<snakehead::Traceback*>(r, item_1->tb);
+        SNK_REQUIRE(reports.item(py::own::mod<1>(tmp_1 + 1, Int(50)), item_1), 50);
+        r->tb = py::stored<py::Traceback*>(r, item_1->tb);
     }
     // L51: print(churn(200000))
-    snakehead::Int churn_2 = ::snk::traceback_field::churn(200000);  SNK_CHECK(51);
-    snakehead::print(churn_2);  SNK_CHECK_GC(51);
+    Int churn_2 = traceback_field::churn(200000);  SNK_CHECK(51);
+    py::print(churn_2);  SNK_CHECK_GC(51);
     // L52: print(sum((r.at for r in reports), 0.0), sorted({" ".join(names(r.tb)) for r in
     //         reports}))
-    double snk_h_sum_of_comp_52_14 = 0.0;
-    double snk_h_low_of_comp_52_14 = 0.0;
-    for (Report* snk_h_v_r_52_14 : reports) {  SNK_KEEP(snk_h_v_r_52_14); SNK_GC_POLL(52);
-        double snk_h_item_of_comp_52_14 = snk_h_v_r_52_14->at;
-        double snk_h_next_of_comp_52_14 = snk_h_sum_of_comp_52_14 + snk_h_item_of_comp_52_14;
-        if (snakehead::abs(snk_h_sum_of_comp_52_14) >= snakehead::abs(snk_h_item_of_comp_52_14)) {
-            snk_h_low_of_comp_52_14 += snk_h_sum_of_comp_52_14 - snk_h_next_of_comp_52_14 +
-                    snk_h_item_of_comp_52_14;
+    double sum_of_comp = 0.0;
+    double low_of_comp = 0.0;
+    for (Report* r_2 : reports) {  SNK_KEEP(r_2); SNK_GC_POLL(52);
+        double item_of_comp = r_2->at;
+        double next_of_comp = sum_of_comp + item_of_comp;
+        if (py::abs(sum_of_comp) >= py::abs(item_of_comp)) {
+            low_of_comp += sum_of_comp - next_of_comp + item_of_comp;
         } else {
-            snk_h_low_of_comp_52_14 += snk_h_item_of_comp_52_14 - snk_h_next_of_comp_52_14 +
-                    snk_h_sum_of_comp_52_14;
+            low_of_comp += item_of_comp - next_of_comp + sum_of_comp;
         }
-        snk_h_sum_of_comp_52_14 = snk_h_next_of_comp_52_14;
+        sum_of_comp = next_of_comp;
     }
-    if (snk_h_low_of_comp_52_14 != 0.0 &&
-            snk_h_low_of_comp_52_14 - snk_h_low_of_comp_52_14 == 0.0) {
-        snk_h_sum_of_comp_52_14 += snk_h_low_of_comp_52_14;
+    if (low_of_comp != 0.0 && low_of_comp - low_of_comp == 0.0) {
+        sum_of_comp += low_of_comp;
     }
-    snakehead::set<snakehead::str> snk_h_comp_52_52;  SNK_KEEP(snk_h_comp_52_52);
-    for (Report* snk_h_v_r_52_52 : reports) {  SNK_KEEP(snk_h_v_r_52_52); SNK_GC_POLL(52);
+    set<str> comp_2;  SNK_KEEP(comp_2);
+    for (Report* r_3 : reports) {  SNK_KEEP(r_3); SNK_GC_POLL(52);
         // L52: {" ".join(names(r.tb)) for r in reports}))
-        snakehead::list<snakehead::str> names_1 =
-                ::snk::traceback_field::names(snk_h_v_r_52_52->tb);
-                SNK_KEEP(names_1); SNK_CHECK(52);
-        snk_h_comp_52_52.add(snakehead::str(" ").join(names_1));
-                SNK_KEEP(names_1); SNK_DROP(names_1);
+        list<str> names_1 = traceback_field::names(r_3->tb);  SNK_KEEP(names_1); SNK_CHECK(52);
+        comp_2.add(str(" ").join(names_1));  SNK_KEEP(names_1); SNK_DROP(names_1);
     }
             SNK_DROP(reports);
-    snakehead::print(snk_h_sum_of_comp_52_14, snk_h_comp_52_52.sorted());
-            SNK_DROP(snk_h_comp_52_52); SNK_CHECK_GC(52);
+    py::print(sum_of_comp, comp_2.sorted());  SNK_DROP(comp_2); SNK_CHECK_GC(52);
 }
 
 // traceback_field.py's top, which the initialisation runs.
@@ -223,21 +208,21 @@ void snk_h_top()
 
     ::snk::traceback::snk_h_init();
 
-    ::snk::traceback_field::main();  SNK_CHECK_GC(55);
+    traceback_field::main();  SNK_CHECK_GC(55);
 }
 
 // The module's initialisation (traceback_field.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -246,29 +231,29 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::traceback_field::snk_h_init();  SNK_CHECK(3);
+    traceback_field::snk_h_init();  SNK_CHECK(3);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Report::trace_fields(snakehead::Tracer& t) const
+void Report::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->tb);
-    snakehead::trace(t, this->at);
+    py::trace(t, this->tb);
+    py::trace(t, this->at);
 }
 
 SNK_CLASS_TABLES(Report, "Report", "__main__");
 
-void Late::trace_fields(snakehead::Tracer& t) const
+void Late::trace_fields(py::Tracer& t) const
 {
     Report::trace_fields(t);
-    snakehead::trace(t, this->urgent);
+    py::trace(t, this->urgent);
 }
 
-const snakehead::GcType Late::gc_type{sizeof(Late), &snakehead::trace_object<Late>,
-        Report::gc_type.finalize, false, 0, &Late::descriptor};
-const snakehead::Descriptor Late::descriptor{"Late", &Report::descriptor, &Late::gc_type,
-        "__main__", snakehead::type_id("__main__", "Late"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Late>, 1, snakehead::ancestors<Report>};
+const py::GcType Late::gc_type{sizeof(Late), &py::trace_object<Late>, Report::gc_type.finalize,
+        false, 0, &Late::descriptor};
+const py::Descriptor Late::descriptor{"Late", &Report::descriptor, &Late::gc_type, "__main__",
+        py::type_id("__main__", "Late"), py::Kind::Class, 0, py::object_offset_of<Late>, 1,
+        py::ancestors<Report>};
 
 }  // namespace snk::traceback_field

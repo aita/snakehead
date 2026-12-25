@@ -16,73 +16,74 @@ import snakehead;
 
 namespace snk::recursion {
 
+using py::none;
+
+constexpr const char* snk_file_ = "recursion.py";
+
 // L6: def __init__(self, depth: int) -> None:
-SNK_SMALL void Tree::init_(snakehead::Int depth)
+SNK_SMALL void Tree::init_(Int depth)
 {
-    this->depth = snakehead::stored<snakehead::Int>(this, depth);
-    left = nullptr;
-    right = nullptr;
+    this->depth = py::stored<Int>(this, depth);
+    this->left = nullptr;
+    this->right = nullptr;
 }
 
 // L11: def size(self) -> int:
-snakehead::Int Tree::size()
+Int Tree::size()
 {
-    SNK_DEF_RECURSIVE("size", 11, snakehead::Int);
+    SNK_DEF_RECURSIVE("size", 11, Int);
 
-    snakehead::Int n = 1;
-    Tree* left = this->left;
-            SNK_ROOTS(this, n, left, (snakehead::Int) size_1, (Tree*) right,
-                    (snakehead::Int) size_2);
-    if (left != nullptr) {
+    Int n = 1;
+    Tree* left = this->left;  SNK_ROOTS(this, n, left, (Int) size_1, (Tree*) right, (Int) size_2);
+    if (left != none) {
         // L15: n += left.size()
-        snakehead::Int size_1 = left->size();  SNK_KEEP(size_1); SNK_CHECK_GC(15);
-        n = snakehead::own::add<1>(n, size_1);  SNK_KEEP(n);
+        Int size_1 = left->size();  SNK_KEEP(size_1); SNK_CHECK_GC(15);
+        n = py::own::add<1>(n, size_1);  SNK_KEEP(n);
     }
             SNK_DROP(left);
     Tree* right = this->right;  SNK_KEEP(right);
-    if (right != nullptr) {
+    if (right != none) {
         // L18: n += right.size()
-        snakehead::Int size_2 = right->size();  SNK_KEEP(size_2); SNK_CHECK_GC(18);
-        n = snakehead::own::add<1>(n, size_2);  SNK_KEEP(n);
+        Int size_2 = right->size();  SNK_KEEP(size_2); SNK_CHECK_GC(18);
+        n = py::own::add<1>(n, size_2);  SNK_KEEP(n);
     }
     return n;
 }
 
 // L22: def build(depth: int) -> Tree:
-Tree* build(snakehead::Int depth)
+Tree* build(Int depth)
 {
     SNK_DEF_RECURSIVE("build", 22, Tree*);
 
-    Tree* t = snakehead::init(snakehead::make<Tree>(), depth);
-            SNK_ROOTS(depth, t, (Tree*) build_1);
+    Tree* t = py::init(py::make<Tree>(), depth);  SNK_ROOTS(depth, t, (Tree*) build_1);
     if (depth > 0) {
         // L25: t.left = build(depth - 1)
-        Tree* build_1 = ::snk::recursion::build(depth - 1);  SNK_KEEP(build_1); SNK_CHECK_GC(25);
+        Tree* build_1 = recursion::build(depth - 1);  SNK_KEEP(build_1); SNK_CHECK_GC(25);
         t->left = build_1;  SNK_DROP(build_1);
         // L26: t.right = build(depth - 1)
-        Tree* build_2 = ::snk::recursion::build(depth - 1);  SNK_CHECK(26);
+        Tree* build_2 = recursion::build(depth - 1);  SNK_CHECK(26);
         t->right = build_2;
     }
     return t;
 }
 
 // L30: def fib(n: int) -> int:
-snakehead::Int fib(snakehead::Int n)
+Int fib(Int n)
 {
-    SNK_DEF_RECURSIVE("fib", 30, snakehead::Int);
+    SNK_DEF_RECURSIVE("fib", 30, Int);
 
     if (n < 2) {
         return n;
     }
-            SNK_ROOTS(n, (snakehead::Int) fib_1);
+            SNK_ROOTS(n, (Int) fib_1);
     // L33: return fib(n - 1) + fib(n - 2)
-    snakehead::Int fib_1 = ::snk::recursion::fib(n - 1);  SNK_KEEP(fib_1); SNK_CHECK_GC(33);
-    snakehead::Int fib_2 = ::snk::recursion::fib(n - 2);  SNK_CHECK(33);
+    Int fib_1 = recursion::fib(n - 1);  SNK_KEEP(fib_1); SNK_CHECK_GC(33);
+    Int fib_2 = recursion::fib(n - 2);  SNK_CHECK(33);
     return fib_1 + fib_2;
 }
 
 // L36: def is_even(n: int) -> bool:
-bool is_even(snakehead::Int n)
+bool is_even(Int n)
 {
     SNK_DEF_RECURSIVE("is_even", 36, bool);
 
@@ -91,12 +92,12 @@ bool is_even(snakehead::Int n)
     }
             SNK_ROOTS(n);
     // L39: return is_odd(n - 1)
-    bool is_odd_1 = ::snk::recursion::is_odd(n - 1);  SNK_DROP(n); SNK_CHECK_GC(39);
+    bool is_odd_1 = recursion::is_odd(n - 1);  SNK_DROP(n); SNK_CHECK_GC(39);
     return is_odd_1;
 }
 
 // L42: def is_odd(n: int) -> bool:
-bool is_odd(snakehead::Int n)
+bool is_odd(Int n)
 {
     SNK_DEF_RECURSIVE("is_odd", 42, bool);
 
@@ -105,12 +106,12 @@ bool is_odd(snakehead::Int n)
     }
             SNK_ROOTS(n);
     // L45: return is_even(n - 1)
-    bool is_even_1 = ::snk::recursion::is_even(n - 1);  SNK_DROP(n); SNK_CHECK_GC(45);
+    bool is_even_1 = recursion::is_even(n - 1);  SNK_DROP(n); SNK_CHECK_GC(45);
     return is_even_1;
 }
 
 // L48: def square(n: int) -> int:
-SNK_SMALL snakehead::Int square(snakehead::Int n)
+SNK_SMALL Int square(Int n)
 {
     return n * n;
 }
@@ -118,27 +119,26 @@ SNK_SMALL snakehead::Int square(snakehead::Int n)
 // L52: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 52, void);  SNK_ROOTS((snakehead::Int) fib_1, (Tree*) build_1);
+    SNK_DEF("main", 52, void);  SNK_ROOTS((Int) fib_1, (Tree*) build_1);
 
     // L53: print(fib(20), is_even(10), is_odd(7), square(9))
-    snakehead::Int fib_1 = ::snk::recursion::fib(20);  SNK_KEEP(fib_1); SNK_CHECK_GC(53);
-    bool is_even_1 = ::snk::recursion::is_even(10);  SNK_CHECK(53);
-    bool is_odd_1 = ::snk::recursion::is_odd(7);  SNK_CHECK(53);
-    snakehead::print(fib_1, is_even_1, is_odd_1, ::snk::recursion::square(9));
-            SNK_KEEP(fib_1); SNK_CHECK_GC(53);
+    Int fib_1 = recursion::fib(20);  SNK_KEEP(fib_1); SNK_CHECK_GC(53);
+    bool is_even_1 = recursion::is_even(10);  SNK_CHECK(53);
+    bool is_odd_1 = recursion::is_odd(7);  SNK_CHECK(53);
+    py::print(fib_1, is_even_1, is_odd_1, recursion::square(9));  SNK_KEEP(fib_1); SNK_CHECK_GC(53);
     // L54: print(build(6).size())
-    Tree* build_1 = ::snk::recursion::build(6);  SNK_KEEP(build_1); SNK_CHECK(54);
-    snakehead::Int size_1 = build_1->size();  SNK_DROP(build_1); SNK_CHECK(54);
-    snakehead::print(size_1);  SNK_CHECK_GC(54);
+    Tree* build_1 = recursion::build(6);  SNK_KEEP(build_1); SNK_CHECK(54);
+    Int size_1 = build_1->size();  SNK_DROP(build_1); SNK_CHECK(54);
+    py::print(size_1);  SNK_CHECK_GC(54);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Tree::trace_fields(snakehead::Tracer& t) const
+void Tree::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->depth);
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->depth);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(Tree, "Tree", "__main__");

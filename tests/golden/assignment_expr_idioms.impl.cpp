@@ -19,43 +19,48 @@ import snakehead;
 
 namespace snk::assignment_expr_idioms {
 
+using py::Optional, py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "assignment_expr_idioms.py";
+
 // L6: def __init__(self, v: int, nxt: "P | None" = None) -> None:
-SNK_SMALL void P::init_(snakehead::Int v, P* nxt)
+SNK_SMALL void P::init_(Int v, P* nxt)
 {
-    this->v = snakehead::stored<snakehead::Int>(this, v);
+    this->v = py::stored<Int>(this, v);
     this->nxt = nxt;
 }
 
 // L36: def __init__(self, s: str) -> None:
-SNK_SMALL void Lexer::init_(snakehead::str s)
+SNK_SMALL void Lexer::init_(str s)
 {
-    this->s = snakehead::stored<snakehead::str>(this, s);
-    i = 0;
-    cur = nullptr;
+    this->s = py::stored<str>(this, s);
+    this->i = 0;
+    this->cur = nullptr;
 }
 
 // L41: def next(self) -> str:
-SNK_SMALL snakehead::str Lexer::next()
+SNK_SMALL str Lexer::next()
 {
-    SNK_DEF_LEAF("next", 41, snakehead::str);
+    SNK_DEF_LEAF("next", 41, str);
 
-    if (i >= snakehead::len(s)) {
+    if (this->i >= py::len(this->s)) {
         return "";
     }
-    i += 1;
+    this->i += 1;
     // L45: return self.s[self.i - 1]
-    snakehead::str item_1{};
-    SNK_REQUIRE(s.item(i - 1, item_1), 45);
+    str item_1{};
+    SNK_REQUIRE(this->s.item(this->i - 1, item_1), 45);
     return item_1;
 }
 
 // L47: def all(self) -> list[str]:
-snakehead::list<snakehead::str> Lexer::all()
+list<str> Lexer::all()
 {
-    SNK_DEF("all", 47, snakehead::list<snakehead::str>);
+    SNK_DEF("all", 47, list<str>);
 
-    snakehead::list<snakehead::str> out_;
-    snakehead::str c;  SNK_ROOTS(this, out_, c, (snakehead::str) up);
+    list<str> out_;
+    str c;  SNK_ROOTS(this, out_, c, (str) up);
     // L49: while (c := self.next()) != "":
     //          if (up := c.upper()) in ("A", "B"):
     //              continue
@@ -64,7 +69,7 @@ snakehead::list<snakehead::str> Lexer::all()
         c = next();  SNK_KEEP(c); SNK_CHECK(49);
         if (!(c != ""))
             break;  SNK_POLL(49);
-        snakehead::str up;  SNK_KEEP(up);
+        str up;  SNK_KEEP(up);
         // L50: if (up := c.upper()) in ("A", "B"):
         //          continue
         up = c.upper();  SNK_KEEP(up);
@@ -77,65 +82,64 @@ snakehead::list<snakehead::str> Lexer::all()
 }
 
 // L55: def load(self, k: int) -> int:
-snakehead::Int Lexer::load(snakehead::Int k)
+Int Lexer::load(Int k)
 {
-    SNK_DEF("load", 55, snakehead::Int);
+    SNK_DEF("load", 55, Int);
 
     P* cur;
     // L56: if (cur := self.cur) is None:
     //          self.cur = cur = P(k)
     cur = this->cur;
-    if (cur == nullptr) {
-        P* snk_h_chained57_12 = snakehead::init(snakehead::make<P>(), k, nullptr);
-        this->cur = snk_h_chained57_12;
-        cur = snk_h_chained57_12;
+    if (cur == none) {
+        P* chained57_12 = py::init(py::make<P>(), k, nullptr);
+        this->cur = chained57_12;
+        cur = chained57_12;
     }
     return cur->v;
 }
 
 // L11: def mk(k: int) -> P | None:
-SNK_SMALL P* mk(snakehead::Int k)
+SNK_SMALL P* mk(Int k)
 {
     SNK_DEF("mk", 11, P*);
 
-    return k > 1 ? snakehead::init(snakehead::make<P>(), k,
-            snakehead::init(snakehead::make<P>(), k + 1, nullptr)) : nullptr;
+    return k > 1 ? py::init(py::make<P>(), k, py::init(py::make<P>(), k + 1, nullptr)) : nullptr;
 }
 
 // L15: def early(k: int) -> int:
-snakehead::Int early(snakehead::Int k)
+Int early(Int k)
 {
-    SNK_DEF("early", 15, snakehead::Int);  SNK_ROOTS((P*) m);
+    SNK_DEF("early", 15, Int);  SNK_ROOTS((P*) m);
 
     P* m;
     // L16: if (m := mk(k)) is None:
     //          return 0
-    m = ::snk::assignment_expr_idioms::mk(k);  SNK_KEEP(m); SNK_CHECK_GC(16);
-    if (m == nullptr) {
+    m = assignment_expr_idioms::mk(k);  SNK_KEEP(m); SNK_CHECK_GC(16);
+    if (m == none) {
         return 0;
     }
     return m->v;
 }
 
 // L21: def find(d: dict[str, int], k: str) -> int:
-snakehead::Int find(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::str k)
+Int find(dict<str, Int> d, str k)
 {
-    SNK_DEF("find", 21, snakehead::Int);
+    SNK_DEF("find", 21, Int);
 
-    std::variant<snakehead::Int, std::monostate> v;  SNK_ROOTS(d, k, v, (snakehead::Int) w);
+    Optional<Int> v;  SNK_ROOTS(d, k, v, (Int) w);
     // L22: if (v := d.get(k)) is not None:
     //          return v
     v = d.get_or_none(k);  SNK_KEEP(v, k); SNK_GC();
-    if (v.index() != 1) {
-        return *std::get_if<0>(&v);
+    if (v != none) {
+        return *v;
     }
             SNK_DROP(v);
-    snakehead::Int w;  SNK_KEEP(w);
+    Int w;  SNK_KEEP(w);
     // L24: if k in d and (w := d[k]) > 3:
     //          return w
     if (d.contains(k)) {  SNK_KEEP(k);
         // L24: w := d[k]) > 3:
-        snakehead::Int item_1{};
+        Int item_1{};
         SNK_REQUIRE(d.item(k, item_1), 24);
         w = item_1;  SNK_KEEP(w);
         if (w > 3) {
@@ -148,20 +152,20 @@ snakehead::Int find(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead
 }
 
 // L29: def attr(p: P | None) -> int:
-snakehead::Int attr(P* p)
+Int attr(P* p)
 {
-    SNK_DEF("attr", 29, snakehead::Int);
+    SNK_DEF("attr", 29, Int);
 
     P* n;
-    snakehead::Int q;
+    Int q;
     // L30: if p is not None and (n := p.nxt) is not None and (q := n.v) > 2:
     //          return p.v + n.v + q
-    if (p != nullptr) {
+    if (p != none) {
         n = p->nxt;
-        if (n != nullptr) {
+        if (n != none) {
             q = n->v;
             if (q > 2) {
-                return snakehead::own::add<1>(p->v + n->v, q);
+                return py::own::add<1>(p->v + n->v, q);
             }
         }
     }
@@ -172,127 +176,105 @@ snakehead::Int attr(P* p)
 void main()
 {
     SNK_DEF("main", 61, void);
-    SNK_ROOTS((snakehead::stack<P>) p_obj, (snakehead::stack<Lexer>) lexer_obj,
-            (snakehead::Int) early_1, (snakehead::Int) find_1, (snakehead::Int) find_2,
-            (snakehead::Int) attr_1, (snakehead::Int) attr_2, (snakehead::Int) attr_3,
-            (snakehead::list<snakehead::Int>) snk_h_comp_65_10, (P*) z,
-            (snakehead::dict<snakehead::Int, snakehead::Int>) snk_h_comp_66_10, (Lexer*) lx,
-            (snakehead::list<snakehead::str>) all_1, (snakehead::Int) load_1, (P*) g,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::list<snakehead::Int>) xs,
-            (snakehead::str) s, (snakehead::Int) tmp_1, (snakehead::str) text,
-            (snakehead::list<snakehead::str>) snk_h_comp_77_10,
-            (snakehead::list<snakehead::str>) tmp_2, (snakehead::str) snk_h_v_part_77_10,
-            (snakehead::str) p);
+    SNK_ROOTS((py::stack<P>) p_obj, (py::stack<Lexer>) lexer_obj, (Int) early_1, (Int) find_1,
+            (Int) find_2, (Int) attr_1, (Int) attr_2, (Int) attr_3, (list<Int>) comp, (P*) z,
+            (dict<Int, Int>) comp_2, (Lexer*) lx, (list<str>) all_1, (Int) load_1, (P*) g,
+            (py::shadow::ErasedWide) held, (list<Int>) xs, (str) s, (Int) tmp_1, (str) text,
+            (list<str>) comp_3, (list<str>) tmp_2, (str) part, (str) p);
 
-    snakehead::stack<P> p_obj;  SNK_KEEP(p_obj);
-    snakehead::stack<Lexer> lexer_obj;  SNK_KEEP(lexer_obj);
+    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<Lexer> lexer_obj;  SNK_KEEP(lexer_obj);
     // L62: print(early(0), early(3))
-    snakehead::Int early_1 = ::snk::assignment_expr_idioms::early(0);
-            SNK_KEEP(early_1); SNK_CHECK_GC(62);
-    snakehead::Int early_2 = ::snk::assignment_expr_idioms::early(3);  SNK_CHECK(62);
-    snakehead::print(early_1, early_2);  SNK_KEEP(early_1); SNK_CHECK_GC(62);
+    Int early_1 = assignment_expr_idioms::early(0);  SNK_KEEP(early_1); SNK_CHECK_GC(62);
+    Int early_2 = assignment_expr_idioms::early(3);  SNK_CHECK(62);
+    py::print(early_1, early_2);  SNK_KEEP(early_1); SNK_CHECK_GC(62);
     // L63: print(find({"a": 1, "b": 5}, "b"), find({}, "a"))
-    snakehead::Int find_1 = ::snk::assignment_expr_idioms::find(
-            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}, {"b", 5}}, "b");
+    Int find_1 = assignment_expr_idioms::find(dict<str, Int>{{"a", 1}, {"b", 5}}, "b");
             SNK_KEEP(find_1); SNK_CHECK(63);
-    snakehead::Int find_2 = ::snk::assignment_expr_idioms::find(
-            snakehead::dict<snakehead::str, snakehead::Int>(), "a");
+    Int find_2 = assignment_expr_idioms::find(dict<str, Int>(), "a");
             SNK_KEEP(find_2); SNK_CHECK_GC(63);
-    snakehead::print(find_1, find_2);  SNK_KEEP(find_1, find_2); SNK_CHECK_GC(63);
+    py::print(find_1, find_2);  SNK_KEEP(find_1, find_2); SNK_CHECK_GC(63);
     // L64: print(attr(None), attr(mk(4)), attr(P(1)))
-    snakehead::Int attr_1 = ::snk::assignment_expr_idioms::attr(nullptr);
-            SNK_KEEP(attr_1); SNK_CHECK(64);
-    P* mk_1 = ::snk::assignment_expr_idioms::mk(4);  SNK_CHECK(64);
-    snakehead::Int attr_2 = ::snk::assignment_expr_idioms::attr(mk_1);
-            SNK_KEEP(attr_2); SNK_CHECK(64);
-    snakehead::Int attr_3 = ::snk::assignment_expr_idioms::attr(
-            snakehead::init(p_obj.make(), 1, nullptr));  SNK_KEEP(attr_3); SNK_CHECK_GC(64);
-    snakehead::print(attr_1, attr_2, attr_3);  SNK_KEEP(attr_1, attr_2, attr_3); SNK_CHECK_GC(64);
+    Int attr_1 = assignment_expr_idioms::attr(nullptr);  SNK_KEEP(attr_1); SNK_CHECK(64);
+    P* mk_1 = assignment_expr_idioms::mk(4);  SNK_CHECK(64);
+    Int attr_2 = assignment_expr_idioms::attr(mk_1);  SNK_KEEP(attr_2); SNK_CHECK(64);
+    Int attr_3 = assignment_expr_idioms::attr(py::init(p_obj.make(), 1, nullptr));
+            SNK_KEEP(attr_3); SNK_CHECK_GC(64);
+    py::print(attr_1, attr_2, attr_3);  SNK_KEEP(attr_1, attr_2, attr_3); SNK_CHECK_GC(64);
     // L65: print([z.v for x in range(5) if (z := mk(x)) is not None])
-    snakehead::list<snakehead::Int> snk_h_comp_65_10;  SNK_KEEP(snk_h_comp_65_10);
-    for (std::int64_t snk_h_v_x_65_10 = 0; snk_h_v_x_65_10 < 5; ) {  SNK_GC_POLL(65);
-        const std::int64_t snk_h_v_x_65_10_end_1 =
-                snakehead::range_block_end(snk_h_v_x_65_10, 5, 1);
-        for (; snk_h_v_x_65_10 < snk_h_v_x_65_10_end_1; snk_h_v_x_65_10++) {  SNK_GC();
+    list<Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t x = 0; x < 5; ) {  SNK_GC_POLL(65);
+        const std::int64_t x_end_1 = py::range_block_end(x, 5, 1);
+        for (; x < x_end_1; x++) {  SNK_GC();
             P* z;
             // L65: [z.v for x in range(5) if (z := mk(x)) is not None])
-            z = ::snk::assignment_expr_idioms::mk(snakehead::small(snk_h_v_x_65_10));
-                    SNK_KEEP(z); SNK_CHECK(65);
-            if (z != nullptr) {
-                snk_h_comp_65_10.append(z->v);
+            z = assignment_expr_idioms::mk(py::small(x));  SNK_KEEP(z); SNK_CHECK(65);
+            if (z != none) {
+                comp.append(z->v);
             }
                     SNK_DROP(z);
         }
     }
-    snakehead::print(snk_h_comp_65_10);
-            SNK_KEEP(snk_h_comp_65_10); SNK_DROP(snk_h_comp_65_10); SNK_CHECK_GC(65);
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(65);
     // L66: print({x: y for x in range(5) if (y := x * x) % 2 == 0})
-    snakehead::dict<snakehead::Int, snakehead::Int> snk_h_comp_66_10;  SNK_KEEP(snk_h_comp_66_10);
-    for (std::int64_t snk_h_v_x_66_10 = 0; snk_h_v_x_66_10 < 5; ) {  SNK_GC_POLL(66);
-        const std::int64_t snk_h_v_x_66_10_end_1 =
-                snakehead::range_block_end(snk_h_v_x_66_10, 5, 1);
-        for (; snk_h_v_x_66_10 < snk_h_v_x_66_10_end_1; snk_h_v_x_66_10++) {
+    dict<Int, Int> comp_2;  SNK_KEEP(comp_2);
+    for (std::int64_t x_2 = 0; x_2 < 5; ) {  SNK_GC_POLL(66);
+        const std::int64_t x_end_1_2 = py::range_block_end(x_2, 5, 1);
+        for (; x_2 < x_end_1_2; x_2++) {
             std::int64_t y;
             // L66: {x: y for x in range(5) if (y := x * x) % 2 == 0})
-            y = snk_h_v_x_66_10 * snk_h_v_x_66_10;
+            y = x_2 * x_2;
             if (static_cast<std::int64_t>(static_cast<std::uint64_t>(y) & 1ULL) == 0) {  SNK_GC();
-                snk_h_comp_66_10.set(snk_h_v_x_66_10, y);
+                comp_2.set(x_2, y);
             }
         }
     }
-    snakehead::print(snk_h_comp_66_10);
-            SNK_KEEP(snk_h_comp_66_10); SNK_DROP(snk_h_comp_66_10); SNK_CHECK_GC(66);
-    Lexer* lx = snakehead::init(lexer_obj.make(), "abcdab");  SNK_KEEP(lx); SNK_GC();
+    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(66);
+    Lexer* lx = py::init(lexer_obj.make(), "abcdab");  SNK_KEEP(lx); SNK_GC();
     // L68: print(lx.all(), lx.load(4), lx.load(5))
-    snakehead::list<snakehead::str> all_1 = lx->all();  SNK_KEEP(all_1); SNK_CHECK(68);
-    snakehead::Int load_1 = lx->load(4);  SNK_KEEP(load_1); SNK_CHECK(68);
-    snakehead::Int load_2 = lx->load(5);  SNK_DROP(lx); SNK_CHECK(68);
-    snakehead::print(all_1, load_1, load_2);
-            SNK_KEEP(all_1, load_1); SNK_DROP(all_1); SNK_CHECK_GC(68);
+    list<str> all_1 = lx->all();  SNK_KEEP(all_1); SNK_CHECK(68);
+    Int load_1 = lx->load(4);  SNK_KEEP(load_1); SNK_CHECK(68);
+    Int load_2 = lx->load(5);  SNK_DROP(lx); SNK_CHECK(68);
+    py::print(all_1, load_1, load_2);  SNK_KEEP(all_1, load_1); SNK_DROP(all_1); SNK_CHECK_GC(68);
     P* g;
     // L69: r = g.v if (g := mk(3)) is not None else 0
-    g = ::snk::assignment_expr_idioms::mk(3);  SNK_KEEP(g); SNK_CHECK(69);
-    snakehead::Int r = g != nullptr ? g->v : snakehead::Int(0);  SNK_DROP(g);
-    snakehead::print(r);  SNK_CHECK_GC(70);
-    auto snk_held_1 = std::pair<snakehead::Int, snakehead::Int>{0, 0};  SNK_KEEP(snk_held_1);
-    auto& [total, sq] = snk_held_1;
+    g = assignment_expr_idioms::mk(3);  SNK_KEEP(g); SNK_CHECK(69);
+    Int r = g != none ? g->v : Int(0);  SNK_DROP(g);
+    py::print(r);  SNK_CHECK_GC(70);
+    auto held = std::pair<Int, Int>{0, 0};  SNK_KEEP(held);
+    auto& [total, sq] = held;
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(72);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L73: total += (sq := i * i) + sq
-            sq = snakehead::small(i * i);  SNK_KEEP(snk_held_1);
-            total += sq + sq;  SNK_KEEP(snk_held_1);
+            sq = py::small(i * i);  SNK_KEEP(held);
+            total += sq + sq;  SNK_KEEP(held);
         }
     }
-    snakehead::print(total, total != 0 ? sq : snakehead::Int(0));  SNK_CHECK_GC(74);
-    snakehead::list<snakehead::Int> xs = snakehead::unset<snakehead::list<snakehead::Int>>();
-            SNK_KEEP(xs);
-    snakehead::str s;  SNK_KEEP(s);
+    py::print(total, total != 0 ? sq : Int(0));  SNK_CHECK_GC(74);
+    list<Int> xs = py::unset<list<Int>>();  SNK_KEEP(xs);
+    str s;  SNK_KEEP(s);
     // L75: print(max(xs := [3, 1, 2]), xs, len(s := "abc"), s)
-    xs = snakehead::list<snakehead::Int>{3, 1, 2};  SNK_KEEP(xs);
-    snakehead::Int tmp_1 = snakehead::list_max(xs);  SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(75);
+    xs = list<Int>{3, 1, 2};  SNK_KEEP(xs);
+    Int tmp_1 = py::list_max(xs);  SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(75);
     s = "abc";  SNK_KEEP(s);
-    snakehead::print(tmp_1, xs, snakehead::len(s), s);
-            SNK_KEEP(s, tmp_1, xs); SNK_DROP(s, xs); SNK_CHECK_GC(75);
-    snakehead::str text = "a,b;c";  SNK_KEEP(text);
+    py::print(tmp_1, xs, py::len(s), s);  SNK_KEEP(s, tmp_1, xs); SNK_DROP(s, xs); SNK_CHECK_GC(75);
+    str text = "a,b;c";  SNK_KEEP(text);
     // L77: print([p for part in text.split(";") if len(p := part.strip()) > 1])
-    snakehead::list<snakehead::str> snk_h_comp_77_10;  SNK_KEEP(snk_h_comp_77_10);
+    list<str> comp_3;  SNK_KEEP(comp_3);
     // L77: [p for part in text.split(";") if len(p := part.strip()) > 1])
-    snakehead::list<snakehead::str> tmp_2 = text.split(";");
-            SNK_KEEP(tmp_2); SNK_DROP(text); SNK_CHECK_GC(77);
-    for (snakehead::str snk_h_v_part_77_10 : tmp_2) {
-                SNK_KEEP(snk_h_v_part_77_10); SNK_GC_POLL(77);
-        snakehead::str p;  SNK_KEEP(p);
+    list<str> tmp_2 = text.split(";");  SNK_KEEP(tmp_2); SNK_DROP(text); SNK_CHECK_GC(77);
+    for (str part : tmp_2) {  SNK_KEEP(part); SNK_GC_POLL(77);
+        str p;  SNK_KEEP(p);
         // L77: [p for part in text.split(";") if len(p := part.strip()) > 1])
-        p = snk_h_v_part_77_10.strip();  SNK_KEEP(p);
-        if (snakehead::len(p) > 1) {
-            snk_h_comp_77_10.append(p);
+        p = part.strip();  SNK_KEEP(p);
+        if (py::len(p) > 1) {
+            comp_3.append(p);
         }
                 SNK_DROP(p);
     }
             SNK_DROP(tmp_2);
-    snakehead::print(snk_h_comp_77_10);
-            SNK_KEEP(snk_h_comp_77_10); SNK_DROP(snk_h_comp_77_10); SNK_CHECK_GC(77);
+    py::print(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(77);
 }
 
 // assignment_expr_idioms.py's top, which the initialisation runs.
@@ -300,21 +282,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::assignment_expr_idioms::main();  SNK_CHECK_GC(80);
+    assignment_expr_idioms::main();  SNK_CHECK_GC(80);
 }
 
 // The module's initialisation (assignment_expr_idioms.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -323,24 +305,24 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::assignment_expr_idioms::snk_h_init();  SNK_CHECK(80);
+    assignment_expr_idioms::snk_h_init();  SNK_CHECK(80);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
-    snakehead::trace(t, this->nxt);
+    py::trace(t, this->v);
+    py::trace(t, this->nxt);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
 
-void Lexer::trace_fields(snakehead::Tracer& t) const
+void Lexer::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->s);
-    snakehead::trace(t, this->i);
-    snakehead::trace(t, this->cur);
+    py::trace(t, this->s);
+    py::trace(t, this->i);
+    py::trace(t, this->cur);
 }
 
 SNK_CLASS_TABLES(Lexer, "Lexer", "__main__");

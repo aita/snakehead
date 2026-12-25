@@ -22,45 +22,48 @@ export module threads_first_start;
 import snakehead;
 import threading;
 
+namespace snk::threads_first_start {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Object, py::dict, py::fn, py::list, py::set,
+        py::str;
+
+}  // namespace snk::threads_first_start
+
 export namespace snk::threads_first_start {
 
-inline constexpr const char* snk_file_ = "threads_first_start.py";
-
 // L9: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr std::int64_t count = 0;
-    snakehead::Int n{};
-    snakehead::member<Node> below{};
-    snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> more{};
+    Int n{};
+    py::member<Node> below{};
+    dict<str, list<Int>> more{};
 
     // L12: def __init__(self, n: int, below: "Node | None" = None) -> None:
-    SNK_SMALL void init_(snakehead::Int n, Node* below = nullptr);
+    SNK_SMALL void init_(Int n, Node* below = nullptr);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline ::snk::threading::Lock* LOCK{};
 inline Node* TOP{};
-inline std::pair<snakehead::Int, Node*> PAIR{};
-inline std::variant<Node*, snakehead::Int, snakehead::list<Node*>> EITHER{};
-inline snakehead::dict<std::pair<snakehead::Int, snakehead::str>,
-        snakehead::set<snakehead::Int>> TABLE =
-        snakehead::dict<std::pair<snakehead::Int, snakehead::str>,
-        snakehead::set<snakehead::Int>>::of_object(nullptr);
-inline snakehead::fn<snakehead::Int(snakehead::Int)> ADD{};
-inline snakehead::Iterator<snakehead::Int>* COUNT{};
-inline snakehead::str TEXT_{};
-inline snakehead::Int BIG{};
-inline snakehead::list<Node*> LATER = snakehead::list<Node*>::of_object(nullptr);
+inline std::pair<Int, Node*> PAIR{};
+inline std::variant<Node*, Int, list<Node*>> EITHER{};
+inline dict<std::pair<Int, str>, set<Int>> TABLE =
+        dict<std::pair<Int, str>, set<Int>>::of_object(nullptr);
+inline fn<Int(Int)> ADD{};
+inline Iterator<Int>* COUNT{};
+inline str TEXT_{};
+inline Int BIG{};
+inline list<Node*> LATER = list<Node*>::of_object(nullptr);
 
 // L36: def counting(node: Node) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct counting final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct counting final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Node* node = nullptr;
@@ -68,71 +71,70 @@ struct counting final
     explicit counting(Node* node);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: def chain(n: int) -> Node | None:
-Node* chain(snakehead::Int n);
+Node* chain(Int n);
 
 // L28: def add(n: int) -> int:
 struct add_closure_0 {
-    snakehead::list<snakehead::Int> seen;
+    list<Int> seen;
     Node* start;
-    snakehead::Int operator()(snakehead::Int n);
+    Int operator()(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L25: def adder(start: Node) -> Callable[[int], int]:
-snakehead::fn<snakehead::Int(snakehead::Int)> adder(Node* start);
+fn<Int(Int)> adder(Node* start);
 
 // L54: def listed(value: Node | list[Node] | int) -> list[Node]:
-SNK_SMALL snakehead::list<Node*> listed(
-        std::variant<Node*, snakehead::Int, snakehead::list<Node*>> value);
+SNK_SMALL list<Node*> listed(std::variant<Node*, Int, list<Node*>> value);
 
 // L58: def length() -> int:
-snakehead::Int length();
+Int length();
 
 // L67: def work(k: int) -> None:
-void work(snakehead::Int k);
+void work(Int k);
 
 // L83: def garbage() -> int:
 // Enough of it for collections.
-snakehead::Int garbage();
+Int garbage();
 
 // L88: def run(threads: int) -> None:
-void run(snakehead::Int threads);
+void run(Int threads);
 
 // L96: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, LOCK);
-    snakehead::trace(snk_h_tracer, TOP);
-    snakehead::trace(snk_h_tracer, PAIR);
-    snakehead::trace(snk_h_tracer, EITHER);
-    snakehead::trace(snk_h_tracer, TABLE);
-    snakehead::trace(snk_h_tracer, ADD);
-    snakehead::trace(snk_h_tracer, BIG);
-    snakehead::trace(snk_h_tracer, LATER);
+    py::trace(tracer, LOCK);
+    py::trace(tracer, TOP);
+    py::trace(tracer, PAIR);
+    py::trace(tracer, EITHER);
+    py::trace(tracer, TABLE);
+    py::trace(tracer, ADD);
+    py::trace(tracer, BIG);
+    py::trace(tracer, LATER);
 }
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, COUNT);
-    snakehead::trace(snk_h_tracer, TEXT_);
+    py::trace(tracer, COUNT);
+    py::trace(tracer, TEXT_);
 }
 
 // threads_first_start.py's top, which the initialisation runs.

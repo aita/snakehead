@@ -23,8 +23,10 @@ import tempfile;
 
 namespace snk::types_closable_files {
 
+using py::Optional, py::tuple_of;
+
 // L8: def shut(xs: list[Closable]) -> None:
-void shut(snakehead::list<::snk::_snakehead_protocols::Closable*> xs)
+void shut(list<::snk::_snakehead_protocols::Closable*> xs)
 {
     SNK_DEF("shut", 8, void);  SNK_ROOTS(xs, (::snk::_snakehead_protocols::Closable*) x);
 
@@ -39,116 +41,99 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::io::snk_h_init();
-            SNK_ROOTS((std::variant<::snk::snakehead_files::PathLike*, snakehead::str>) a,
+            SNK_ROOTS((std::variant<::snk::snakehead_files::PathLike*, str>) a,
                     (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::BufferedReader*) tmp_2,
-                    (::snk::io::TextIOWrapper*) tmp_3, (snakehead::Int) size_1);
+                    (::snk::io::TextIOWrapper*) tmp_3, (Int) size_1);
     ::snk::os::snk_h_init();  SNK_CHECK_GC(2);
     ::snk::tempfile::snk_h_init();  SNK_CHECK(3);
 
     // L18: p = os.path.join(tempfile.mkdtemp(), "f")
-    snakehead::str mkdtemp_1 = ::snk::tempfile::mkdtemp(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
+    str mkdtemp_1 = ::snk::tempfile::mkdtemp(Optional<str>{py::nothing}, Optional<str>{py::nothing},
+            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>});  SNK_CHECK(18);
-    std::variant<::snk::snakehead_files::PathLike*, snakehead::str> a =
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            mkdtemp_1};  SNK_KEEP(a);
-    ::snk::types_closable_files::p =
-            snakehead::stored_global<snakehead::str>(
+    std::variant<::snk::snakehead_files::PathLike*, str> a =
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, mkdtemp_1};
+            SNK_KEEP(a);
+    types_closable_files::p = py::stored_global<str>(
             ::snk::os::path::join(a,
-            snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            "f"}}));  SNK_DROP(a);
+            tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "f"}}));
+            SNK_DROP(a);
     // L19: w = open(p, "w")
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 =
-            ::snk::io::open(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-            std::in_place_index<2>, ::snk::types_closable_files::p}, "w", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(19);
+            ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
+            std::in_place_index<2>, types_closable_files::p}, "w", -1, Optional<str>{py::nothing},
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(19);
     ::snk::io::TextIOWrapper* tmp_1 =
-            snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
+            py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-    ::snk::types_closable_files::w = snakehead::stored_global<::snk::io::TextIOWrapper*>(tmp_1);
+    types_closable_files::w = py::stored_global<::snk::io::TextIOWrapper*>(tmp_1);
             SNK_DROP(tmp_1); SNK_CHECK(19);
-    ::snk::types_closable_files::w->write("hello");  SNK_CHECK(20);
-    ::snk::types_closable_files::shut(
-            snakehead::list<::snk::_snakehead_protocols::Closable*>{
-            snakehead::make<::snk::_snakehead_protocols::Closable_of<::snk::io::TextIOWrapper*>>(
-            ::snk::types_closable_files::w)});  SNK_CHECK(21);
+    types_closable_files::w->write("hello");  SNK_CHECK(20);
+    types_closable_files::shut(list<::snk::_snakehead_protocols::Closable*>{
+            py::make<::snk::_snakehead_protocols::Closable_of<::snk::io::TextIOWrapper*>>(
+            types_closable_files::w)});  SNK_CHECK(21);
     // L22: r = open(p, "rb")
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_2 =
-            ::snk::io::open(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-            std::in_place_index<2>, ::snk::types_closable_files::p}, "rb", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(22);
+            ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
+            std::in_place_index<2>, types_closable_files::p}, "rb", -1, Optional<str>{py::nothing},
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(22);
     ::snk::io::BufferedReader* tmp_2 =
-            snakehead::overload_member<1>(open_2, "open", "BufferedReader",
+            py::overload_member<1>(open_2, "open", "BufferedReader",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             SNK_KEEP(tmp_2); SNK_CHECK_GC(22);
-    ::snk::types_closable_files::r = snakehead::stored_global<::snk::io::BufferedReader*>(tmp_2);
+    types_closable_files::r = py::stored_global<::snk::io::BufferedReader*>(tmp_2);
             SNK_DROP(tmp_2); SNK_CHECK(22);
     // L23: t = open(p)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_3 =
-            ::snk::io::open(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
-            std::in_place_index<2>, ::snk::types_closable_files::p}, "r", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(23);
+            ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
+            std::in_place_index<2>, types_closable_files::p}, "r", -1, Optional<str>{py::nothing},
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(23);
     ::snk::io::TextIOWrapper* tmp_3 =
-            snakehead::overload_member<4>(open_3, "open", "TextIOWrapper",
+            py::overload_member<4>(open_3, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
-    ::snk::types_closable_files::t = snakehead::stored_global<::snk::io::TextIOWrapper*>(tmp_3);
+    types_closable_files::t = py::stored_global<::snk::io::TextIOWrapper*>(tmp_3);
             SNK_DROP(tmp_3); SNK_CHECK(23);
     // L24: print(size(r), size(t))
-    snakehead::Int size_1 = ::snk::types_closable_files::size<::snk::io::BufferedReader*>(
-            ::snk::types_closable_files::r);  SNK_KEEP(size_1); SNK_CHECK(24);
-    snakehead::Int size_2 = ::snk::types_closable_files::size<::snk::io::TextIOWrapper*>(
-            ::snk::types_closable_files::t);  SNK_CHECK(24);
-    snakehead::print(size_1, size_2);  SNK_KEEP(size_1); SNK_CHECK_GC(24);
-    ::snk::types_closable_files::shut(
-            snakehead::list<::snk::_snakehead_protocols::Closable*>{
-            snakehead::make<::snk::_snakehead_protocols::Closable_of<::snk::io::BufferedReader*>>(
-            ::snk::types_closable_files::r),
-            snakehead::make<::snk::_snakehead_protocols::Closable_of<::snk::io::TextIOWrapper*>>(
-            ::snk::types_closable_files::t)});  SNK_CHECK(25);
+    Int size_1 = types_closable_files::size<::snk::io::BufferedReader*>(types_closable_files::r);
+            SNK_KEEP(size_1); SNK_CHECK(24);
+    Int size_2 = types_closable_files::size<::snk::io::TextIOWrapper*>(types_closable_files::t);
+            SNK_CHECK(24);
+    py::print(size_1, size_2);  SNK_KEEP(size_1); SNK_CHECK_GC(24);
+    types_closable_files::shut(list<::snk::_snakehead_protocols::Closable*>{
+            py::make<::snk::_snakehead_protocols::Closable_of<::snk::io::BufferedReader*>>(
+            types_closable_files::r),
+            py::make<::snk::_snakehead_protocols::Closable_of<::snk::io::TextIOWrapper*>>(
+            types_closable_files::t)});  SNK_CHECK(25);
     // L26: print(r.closed, t.closed)
-    bool snk_u = ::snk::types_closable_files::r->closed();
-    bool closed_1 = ::snk::types_closable_files::t->closed();  SNK_CHECK(26);
-    snakehead::print(snk_u, closed_1);  SNK_GC();
-    snakehead::print("Closable");  SNK_GC();
+    bool snk_u = types_closable_files::r->closed();
+    bool closed_1 = types_closable_files::t->closed();  SNK_CHECK(26);
+    py::print(snk_u, closed_1);  SNK_GC();
+    py::print("Closable");  SNK_GC();
 }
 
 // The module's initialisation (types_closable_files.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -158,7 +143,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::types_closable_files::snk_h_init();  SNK_CHECK(1);
+    types_closable_files::snk_h_init();  SNK_CHECK(1);
 }
 
 }  // namespace snk::types_closable_files

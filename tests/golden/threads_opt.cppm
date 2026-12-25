@@ -17,56 +17,58 @@ export module threads_opt;
 import snakehead;
 import threading;
 
+namespace snk::threads_opt {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::threads_opt
+
 export namespace snk::threads_opt {
 
-inline constexpr const char* snk_file_ = "threads_opt.py";
-
 // L12: class Counter:
-struct Counter : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::threading::Lock> lock{};
-    snakehead::dict<snakehead::str, snakehead::Int> seen{};
-    snakehead::dict<std::pair<snakehead::Int, snakehead::str>, double> weights{};
-    snakehead::Int step{};
-    snakehead::str name{};
+struct Counter : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::threading::Lock> lock{};
+    dict<str, Int> seen{};
+    dict<std::pair<Int, str>, double> weights{};
+    Int step{};
+    str name{};
 
     SNK_SMALL void init_();
 
-    void count(snakehead::list<snakehead::str> words);
+    void count(list<str> words);
 
-    SNK_SMALL snakehead::str shown();
+    SNK_SMALL str shown();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::str> WORDS = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, snakehead::Int> TOTALS =
-        snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
-inline snakehead::dict<snakehead::Int, snakehead::str> TEXTS =
-        snakehead::dict<snakehead::Int, snakehead::str>::of_object(nullptr);
+inline list<str> WORDS = list<str>::of_object(nullptr);
+inline dict<str, Int> TOTALS = dict<str, Int>::of_object(nullptr);
+inline dict<Int, str> TEXTS = dict<Int, str>::of_object(nullptr);
 inline ::snk::threading::Lock* LOCK{};
-inline snakehead::dict<snakehead::Int, snakehead::Int> OWN =
-        snakehead::dict<snakehead::Int, snakehead::Int>::of_object(nullptr);
+inline dict<Int, Int> OWN = dict<Int, Int>::of_object(nullptr);
 
 // L37: def own(k: int, rounds: int) -> None:
 // Each thread its own key of the shared dict, which grows while the others look.
-void own(snakehead::Int k, snakehead::Int rounds);
+void own(Int k, Int rounds);
 
 // L50: def reads(c: Counter, out: list[int], k: int) -> None:
-void reads(Counter* c, snakehead::list<snakehead::Int> out_, snakehead::Int k);
+void reads(Counter* c, list<Int> out_, Int k);
 
 // L57: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, WORDS);
-    snakehead::trace(snk_h_tracer, TOTALS);
-    snakehead::trace(snk_h_tracer, TEXTS);
-    snakehead::trace(snk_h_tracer, LOCK);
-    snakehead::trace(snk_h_tracer, OWN);
+    py::trace(tracer, WORDS);
+    py::trace(tracer, TOTALS);
+    py::trace(tracer, TEXTS);
+    py::trace(tracer, LOCK);
+    py::trace(tracer, OWN);
 }
 
 // threads_opt.py's top, which the initialisation runs.

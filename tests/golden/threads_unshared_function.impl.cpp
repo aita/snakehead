@@ -18,81 +18,75 @@ import threading;
 
 namespace snk::threads_unshared_function {
 
+using py::Optional, py::str;
+
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void C::init_(snakehead::Int n)
+SNK_SMALL void C::init_(Int n)
 {
-    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
+    py::store(this, this->n, py::stored<Int>(this, n));
 }
 
 // L13: def __init__(self, n: int) -> None:
-SNK_SMALL void Free::init_(snakehead::Int n)
+SNK_SMALL void Free::init_(Int n)
 {
-    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
+    py::store(this, this->n, py::stored<Int>(this, n));
 }
 
 // L41: def num(c: C) -> int:
-SNK_SMALL snakehead::Int num(C* c)
+SNK_SMALL Int num(C* c)
 {
-    return snakehead::load(c->n);
+    return py::load(c->n);
 }
 
 // L45: def go(b: Base[list[int]]) -> None:
-SNK_SMALL void go(Base<snakehead::list<snakehead::Int>>* b)
+SNK_SMALL void go(Base<list<Int>>* b)
 {
     SNK_DEF("go", 45, void);  SNK_ROOTS(b);
 
-    snakehead::print(snakehead::load(b->t));  SNK_DROP(b); SNK_CHECK_GC(46);
+    py::print(py::load(b->t));  SNK_DROP(b); SNK_CHECK_GC(46);
 }
 
 // L49: def go2(b: Base[Callable[[C], int]]) -> None:
-SNK_SMALL void go2(Base<snakehead::fn<snakehead::Int(C*)>>* b)
+SNK_SMALL void go2(Base<fn<Int(C*)>>* b)
 {
-    SNK_DEF("go2", 49, void);  SNK_ROOTS(b, (snakehead::Int) look_1);
+    SNK_DEF("go2", 49, void);  SNK_ROOTS(b, (Int) look_1);
 
     // L50: print(b.look())
-    snakehead::Int look_1 = b->look();  SNK_KEEP(look_1); SNK_DROP(b); SNK_CHECK_GC(50);
-    snakehead::print(look_1);  SNK_KEEP(look_1); SNK_CHECK_GC(50);
+    Int look_1 = b->look();  SNK_KEEP(look_1); SNK_DROP(b); SNK_CHECK_GC(50);
+    py::print(look_1);  SNK_KEEP(look_1); SNK_CHECK_GC(50);
 }
 
 // L53: def main() -> None:
 void main()
 {
     SNK_DEF("main", 53, void);
-    SNK_ROOTS((snakehead::stack<Free>) free_obj, (Base<snakehead::list<snakehead::Int>>*) p,
-            (Base<snakehead::fn<snakehead::Int(C*)>>*) f, (snakehead::fn<void()>) _call1_1,
-            (::snk::threading::Thread*) thread_1, (snakehead::fn<void()>) _call1_2,
-            (::snk::threading::Thread*) thread_2, (snakehead::list<::snk::threading::Thread*>) ts,
+    SNK_ROOTS((py::stack<Free>) free_obj, (Base<list<Int>>*) p, (Base<fn<Int(C*)>>*) f,
+            (fn<void()>) _call1_1, (::snk::threading::Thread*) thread_1, (fn<void()>) _call1_2,
+            (::snk::threading::Thread*) thread_2, (list<::snk::threading::Thread*>) ts,
             (::snk::threading::Thread*) t);
 
-    snakehead::stack<Free> free_obj;  SNK_KEEP(free_obj);
-    snakehead::print(snakehead::load(snakehead::init(free_obj.make(), 1)->n));  SNK_CHECK_GC(54);
-    Base<snakehead::list<snakehead::Int>>* p =
-            snakehead::init_rooted(snakehead::make<Pair<snakehead::Int>>(), 3);
-            SNK_KEEP(p); SNK_CHECK_GC(55);
-    Base<snakehead::fn<snakehead::Int(C*)>>* f =
-            snakehead::init(snakehead::make<Fn<C*>>(), ::snk::threads_unshared_function::num,
-            snakehead::init(snakehead::make<C>(), 4));  SNK_KEEP(f); SNK_CHECK(56);
+    py::stack<Free> free_obj;  SNK_KEEP(free_obj);
+    py::print(py::load(py::init(free_obj.make(), 1)->n));  SNK_CHECK_GC(54);
+    Base<list<Int>>* p = py::init_rooted(py::make<Pair<Int>>(), 3);  SNK_KEEP(p); SNK_CHECK_GC(55);
+    Base<fn<Int(C*)>>* f = py::init(py::make<Fn<C*>>(), threads_unshared_function::num,
+            py::init(py::make<C>(), 4));  SNK_KEEP(f); SNK_CHECK(56);
     // L57: ts = [Thread(target=go, args=(p,)), Thread(target=go2, args=(f,))]
-    snakehead::fn<void()> _call1_1 =
-            ::snk::threading::_call1<Base<snakehead::list<snakehead::Int>>*>(
-            ::snk::threads_unshared_function::go, p);  SNK_KEEP(_call1_1);
+    fn<void()> _call1_1 = ::snk::threading::_call1<Base<list<Int>>*>(threads_unshared_function::go,
+            p);  SNK_KEEP(_call1_1);
     ::snk::threading::Thread* thread_1 =
-            snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "go");
-            SNK_KEEP(thread_1); SNK_CHECK_GC(57);
-    snakehead::fn<void()> _call1_2 =
-            ::snk::threading::_call1<Base<snakehead::fn<snakehead::Int(C*)>>*>(
-            ::snk::threads_unshared_function::go2, f);
-            SNK_KEEP(_call1_2); SNK_DROP(_call1_1, f, p);
+            py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
+            Optional<str>{py::nothing}, "go");  SNK_KEEP(thread_1); SNK_CHECK_GC(57);
+    fn<void()> _call1_2 = ::snk::threading::_call1<Base<fn<Int(C*)>>*>(
+            threads_unshared_function::go2, f);  SNK_KEEP(_call1_2); SNK_DROP(_call1_1, f, p);
     ::snk::threading::Thread* thread_2 =
-            snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_2,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "go2");
+            py::init_rooted(py::make<::snk::threading::Thread>(), _call1_2,
+            Optional<str>{py::nothing}, "go2");
             SNK_KEEP(thread_2); SNK_DROP(_call1_2); SNK_CHECK_GC(57);
-    snakehead::list<::snk::threading::Thread*> ts{thread_1, thread_2};
+    list<::snk::threading::Thread*> ts{thread_1, thread_2};
             SNK_KEEP(ts); SNK_DROP(thread_1, thread_2);
     for (::snk::threading::Thread* t : ts) {  SNK_KEEP(t); SNK_GC_POLL(58);
         t->start();  SNK_CHECK(59);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(60);
+        t->join(Optional<double>{py::nothing});  SNK_CHECK(60);
     }
 }
 
@@ -103,19 +97,19 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    ::snk::threads_unshared_function::main();  SNK_CHECK(63);
+    threads_unshared_function::main();  SNK_CHECK(63);
 }
 
 // The module's initialisation (threads_unshared_function.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L1: """As threads_unshared_more, of a type parameter that the class above has in a function's
@@ -124,21 +118,21 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_unshared_function::snk_h_init();  SNK_CHECK(1);
+    threads_unshared_function::snk_h_init();  SNK_CHECK(1);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void C::trace_fields(snakehead::Tracer& t) const
+void C::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(C, "C", "__main__");
 
-void Free::trace_fields(snakehead::Tracer& t) const
+void Free::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Free, "Free", "__main__");

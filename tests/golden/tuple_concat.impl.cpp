@@ -21,45 +21,37 @@ import snakehead;
 
 namespace snk::tuple_concat {
 
+using py::Int, py::str;
+
+constexpr const char* snk_file_ = "tuple_concat.py";
+
 // L8: def main() -> None:
 void main()
 {
     SNK_DEF("main", 8, void);
 
-    std::pair<snakehead::Int, snakehead::Int> p = std::pair<snakehead::Int, snakehead::Int>{1, 2};
-    std::pair<snakehead::Int, snakehead::Int> q = std::pair<snakehead::Int, snakehead::Int>{3, 4};
-            SNK_ROOTS(p, q,
-                    (std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>) r,
-                    (std::pair<snakehead::str, snakehead::str>) names,
-                    (std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>) nums,
-                    (std::pair<bool, snakehead::str>) t);
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int> r =
-            snakehead::tuple_concat(p, q);  SNK_KEEP(r, p, q); SNK_GC();
-    snakehead::print(r, std::get<0>(r), std::get<3>(r));
-            SNK_KEEP(r); SNK_DROP(r); SNK_CHECK_GC(12);
-    snakehead::print(snakehead::tuple_concat(std::tuple<snakehead::Int>{1},
-            std::pair<snakehead::Int, snakehead::Int>{2, 3}),
-            snakehead::tuple_concat(std::tuple<>{}, std::tuple<snakehead::Int>{5}),
-            snakehead::tuple_concat(std::pair<snakehead::Int, snakehead::Int>{1, 2},
-            std::tuple<>{}), snakehead::tuple_concat(std::tuple<snakehead::Int>{1},
-            std::tuple<snakehead::Int>{2}),
-            snakehead::tuple_concat(std::tuple<>{}, std::tuple<>{}));  SNK_CHECK_GC(14);
-    std::pair<snakehead::str, snakehead::str> names =
-            std::pair<snakehead::str, snakehead::str>{"a", "b"};  SNK_KEEP(names);
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> nums =
-            std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{10, 20, 30};  SNK_KEEP(nums);
-    snakehead::print(snakehead::tuple_concat(names, nums),
-            std::get<2>(snakehead::tuple_concat(names, nums)),
-            std::get<3>(snakehead::tuple_concat(names, nums)));
+    std::pair<Int, Int> p = std::pair<Int, Int>{1, 2};
+    std::pair<Int, Int> q = std::pair<Int, Int>{3, 4};
+            SNK_ROOTS(p, q, (std::tuple<Int, Int, Int, Int>) r, (std::pair<str, str>) names,
+                    (std::tuple<Int, Int, Int>) nums, (std::pair<bool, str>) t);
+    std::tuple<Int, Int, Int, Int> r = py::tuple_concat(p, q);  SNK_KEEP(r, p, q); SNK_GC();
+    py::print(r, std::get<0>(r), std::get<3>(r));  SNK_KEEP(r); SNK_DROP(r); SNK_CHECK_GC(12);
+    py::print(py::tuple_concat(std::tuple<Int>{1}, std::pair<Int, Int>{2, 3}),
+            py::tuple_concat(std::tuple<>{}, std::tuple<Int>{5}),
+            py::tuple_concat(std::pair<Int, Int>{1, 2}, std::tuple<>{}),
+            py::tuple_concat(std::tuple<Int>{1}, std::tuple<Int>{2}),
+            py::tuple_concat(std::tuple<>{}, std::tuple<>{}));  SNK_CHECK_GC(14);
+    std::pair<str, str> names = std::pair<str, str>{"a", "b"};  SNK_KEEP(names);
+    std::tuple<Int, Int, Int> nums = std::tuple<Int, Int, Int>{10, 20, 30};  SNK_KEEP(nums);
+    py::print(py::tuple_concat(names, nums), std::get<2>(py::tuple_concat(names, nums)),
+            std::get<3>(py::tuple_concat(names, nums)));
             SNK_KEEP(names, nums); SNK_DROP(names, nums); SNK_CHECK_GC(18);
-    snakehead::print(snakehead::tuple_concat(
-            snakehead::tuple_concat(std::tuple<snakehead::Int>{1}, std::tuple<snakehead::Int>{2}),
-            std::pair<snakehead::Int, snakehead::Int>{3, 4}));  SNK_CHECK_GC(20);
-    snakehead::print(std::get<1>(snakehead::tuple_concat(p, q)),
-            std::get<2>(snakehead::tuple_concat(p, q)));
+    py::print(py::tuple_concat(py::tuple_concat(std::tuple<Int>{1}, std::tuple<Int>{2}),
+            std::pair<Int, Int>{3, 4}));  SNK_CHECK_GC(20);
+    py::print(std::get<1>(py::tuple_concat(p, q)), std::get<2>(py::tuple_concat(p, q)));
             SNK_KEEP(p, q); SNK_DROP(p, q); SNK_CHECK_GC(21);
-    std::pair<bool, snakehead::str> t = std::pair<bool, snakehead::str>{true, "x"};  SNK_KEEP(t);
-    snakehead::print(snakehead::tuple_concat(t, std::tuple<double>{1.5}), t);
+    std::pair<bool, str> t = std::pair<bool, str>{true, "x"};  SNK_KEEP(t);
+    py::print(py::tuple_concat(t, std::tuple<double>{1.5}), t);
             SNK_KEEP(t); SNK_DROP(t); SNK_CHECK_GC(23);
 }
 

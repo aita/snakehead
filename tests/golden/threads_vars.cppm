@@ -19,210 +19,216 @@ export module threads_vars;
 import snakehead;
 import threading;
 
+namespace snk::threads_vars {
+
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Object, py::dict, py::fn, py::list, py::str;
+
+}  // namespace snk::threads_vars
+
 export namespace snk::threads_vars {
 
 inline constexpr const char* snk_file_ = "threads_vars.py";
 
-void say(snakehead::str text);
+void say(str text);
 
 // L9: class Note:
-struct Note : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str text{};
+struct Note : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str text{};
 
     // L10: def __init__(self, text: str) -> None:
-    SNK_SMALL void init_(snakehead::str text);
+    SNK_SMALL void init_(str text);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L49: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L50: def act(self) -> str:
-    virtual snakehead::str act();
+    virtual str act();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L54: class Below(Base):
 struct Below : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    SNK_SMALL snakehead::str act() override;
+    SNK_SMALL str act() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L60: class Key:
-struct Key : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Key : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str);
+    str format_(str);
 
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     SNK_SMALL bool eq_(Key* other);
 
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    SNK_SMALL snakehead::str shown();
+    SNK_SMALL str shown();
 
     SNK_SMALL Key* enter_();
 
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Key* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Key* a, Key* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Key* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Key* a, Key* b) { return py::py_eq(a, b); }
 
 // L86: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::fn<snakehead::str()> act{};
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    fn<str()> act{};
 
     // L87: def __init__(self, act: Callable[[], str]) -> None:
-    SNK_SMALL void init_(snakehead::fn<snakehead::str()> act);
+    SNK_SMALL void init_(fn<str()> act);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L91: class Speaks(Protocol):
-struct Speaks : snakehead::Object {
+struct Speaks : Object {
 
     // L92: def speak(self) -> str:
-    virtual snakehead::str speak() = 0;
+    virtual str speak() = 0;
 
-    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Speaks, stored as a Speaks (type erasure): its functions call the object's
 template <class T>
 struct Speaks_of final : Speaks {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T obj;
 
     explicit Speaks_of(T obj);
 
-    snakehead::str speak() override;
+    str speak() override;
 
-    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    Object* snk_object_() const override { return py::proto_object(obj); }
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> Speaks_of<T>::Speaks_of(T obj) : obj(obj) {}
 
-template <class T> snakehead::str Speaks_of<T>::speak()
+template <class T> str Speaks_of<T>::speak()
 {
     return obj->speak();
 }
 
-template <class T> void Speaks_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Speaks_of<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->obj);
+    py::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType Speaks_of<T>::gc_type{sizeof(Speaks_of<T>),
-        &snakehead::trace_object<Speaks_of<T>>, nullptr, false, 0, &Speaks_of<T>::descriptor};
-template <class T> const snakehead::Descriptor Speaks_of<T>::descriptor{"Speaks", nullptr,
-        &Speaks_of<T>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Speaks_of<T>>};
+template <class T> const py::GcType Speaks_of<T>::gc_type{sizeof(Speaks_of<T>),
+        &py::trace_object<Speaks_of<T>>, nullptr, false, 0, &Speaks_of<T>::descriptor};
+template <class T> const py::Descriptor Speaks_of<T>::descriptor{"Speaks", nullptr,
+        &Speaks_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Speaks_of<T>>};
 
 // what Speaks asks of a class (the checker has checked the types)
 template <class T>
 concept Speaks_protocol = requires(T x) { x->speak(); };
 
 // L95: class Dog:
-struct Dog : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Dog : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    SNK_SMALL snakehead::str speak();
+    SNK_SMALL str speak();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L100: class Worker:
-struct Worker : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Worker : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     SNK_SMALL void init_();
 
     SNK_SMALL void go();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L109: class Runs(Thread):
 struct Runs : ::snk::threading::Thread {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     SNK_SMALL void init_();
 
     SNK_SMALL void run() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<Note*> DIRECT = snakehead::list<Note*>::of_object(nullptr);
-inline snakehead::list<Note*> BY_CALL = snakehead::list<Note*>::of_object(nullptr);
-inline snakehead::list<Note*> BY_OVERRIDE = snakehead::list<Note*>::of_object(nullptr);
-inline snakehead::list<Note*> BY_EQ = snakehead::list<Note*>::of_object(nullptr);
-inline snakehead::list<Note*> BY_REPR = snakehead::list<Note*>::of_object(nullptr);
-inline snakehead::list<Note*> BY_FIELD = snakehead::list<Note*>::of_object(nullptr);
-inline snakehead::list<Note*> BY_ARGUMENT = snakehead::list<Note*>::of_object(nullptr);
-inline snakehead::list<Note*> BY_LAMBDA = snakehead::list<Note*>::of_object(nullptr);
-inline snakehead::list<Note*> BY_BOUND = snakehead::list<Note*>::of_object(nullptr);
-inline snakehead::list<Note*> BY_RUN = snakehead::list<Note*>::of_object(nullptr);
-inline snakehead::list<Note*> BY_PROTOCOL = snakehead::list<Note*>::of_object(nullptr);
-inline snakehead::list<Note*> BY_PROPERTY = snakehead::list<Note*>::of_object(nullptr);
-inline snakehead::list<Note*> BY_WITH = snakehead::list<Note*>::of_object(nullptr);
-inline snakehead::list<Note*> BY_LIST = snakehead::list<Note*>::of_object(nullptr);
-inline snakehead::list<Note*> BY_HELD = snakehead::list<Note*>::of_object(nullptr);
-inline snakehead::list<Note*> BY_KEY = snakehead::list<Note*>::of_object(nullptr);
-inline snakehead::list<Note*> BY_GENERATOR = snakehead::list<Note*>::of_object(nullptr);
+inline list<Note*> DIRECT = list<Note*>::of_object(nullptr);
+inline list<Note*> BY_CALL = list<Note*>::of_object(nullptr);
+inline list<Note*> BY_OVERRIDE = list<Note*>::of_object(nullptr);
+inline list<Note*> BY_EQ = list<Note*>::of_object(nullptr);
+inline list<Note*> BY_REPR = list<Note*>::of_object(nullptr);
+inline list<Note*> BY_FIELD = list<Note*>::of_object(nullptr);
+inline list<Note*> BY_ARGUMENT = list<Note*>::of_object(nullptr);
+inline list<Note*> BY_LAMBDA = list<Note*>::of_object(nullptr);
+inline list<Note*> BY_BOUND = list<Note*>::of_object(nullptr);
+inline list<Note*> BY_RUN = list<Note*>::of_object(nullptr);
+inline list<Note*> BY_PROTOCOL = list<Note*>::of_object(nullptr);
+inline list<Note*> BY_PROPERTY = list<Note*>::of_object(nullptr);
+inline list<Note*> BY_WITH = list<Note*>::of_object(nullptr);
+inline list<Note*> BY_LIST = list<Note*>::of_object(nullptr);
+inline list<Note*> BY_HELD = list<Note*>::of_object(nullptr);
+inline list<Note*> BY_KEY = list<Note*>::of_object(nullptr);
+inline list<Note*> BY_GENERATOR = list<Note*>::of_object(nullptr);
 inline ::snk::threading::Lock* LOCK{};
-inline snakehead::list<snakehead::str> OUT_ = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<Note*> WORLD = snakehead::list<Note*>::of_object(nullptr);
-inline snakehead::Int TICKS{};
+inline list<str> OUT_ = list<str>::of_object(nullptr);
+inline list<Note*> WORLD = list<Note*>::of_object(nullptr);
+inline Int TICKS{};
 inline Note* LAST{};
 
 // L40: def say(text: str) -> None:
-void say(snakehead::str text);
+void say(str text);
 
 // L45: def called() -> None:
 SNK_SMALL void called();
 
 // L117: def by_field() -> str:
-SNK_SMALL snakehead::str by_field();
+SNK_SMALL str by_field();
 
 // L121: def by_argument() -> str:
-SNK_SMALL snakehead::str by_argument();
+SNK_SMALL str by_argument();
 
 // L125: def by_list() -> str:
-SNK_SMALL snakehead::str by_list();
+SNK_SMALL str by_list();
 
 // L129: def by_held() -> str:
-SNK_SMALL snakehead::str by_held();
+SNK_SMALL str by_held();
 
 // L133: def held(h: Holder) -> None:
 SNK_SMALL void held(Holder* h);
@@ -231,11 +237,10 @@ SNK_SMALL void held(Holder* h);
 SNK_SMALL void direct();
 
 // L142: def objects(b: Base, d: dict[Key, int], k: Key) -> None:
-void objects(Base* b, snakehead::dict<Key*, snakehead::Int> d, Key* k);
+void objects(Base* b, dict<Key*, Int> d, Key* k);
 
 // L152: def callbacks(h: Holder, f: Callable[[], str], fs: list[Callable[[], str]]) -> None:
-void callbacks(Holder* h, snakehead::fn<snakehead::str()> f,
-        snakehead::list<snakehead::fn<snakehead::str()>> fs);
+void callbacks(Holder* h, fn<str()> f, list<fn<str()>> fs);
 
 // L159: def speaks(s: Speaks) -> None:
 template <Speaks_protocol Speaks_s> void speaks(Speaks_s s)
@@ -243,18 +248,18 @@ template <Speaks_protocol Speaks_s> void speaks(Speaks_s s)
     SNK_DEF("speaks", 159, void);
 
     // L160: say(s.speak())
-    snakehead::str speak_1 = s->speak();  SNK_CHECK(160);
-    ::snk::threads_vars::say(speak_1);  SNK_CHECK_GC(160);
+    str speak_1 = s->speak();  SNK_CHECK(160);
+    threads_vars::say(speak_1);  SNK_CHECK_GC(160);
 }
 
 // L163: def counted() -> int:
-snakehead::Int counted();
+Int counted();
 
 // L172: lambda x:
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int x);
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L170: def sorts() -> None:
@@ -264,48 +269,48 @@ void sorts();
 void tick();
 
 // L184: def last() -> str:
-SNK_SMALL snakehead::str last();
+SNK_SMALL str last();
 
 // L198: lambda:
 struct lambda_closure_1 {
     void operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L189: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, DIRECT);
-    snakehead::trace(snk_h_tracer, BY_CALL);
-    snakehead::trace(snk_h_tracer, BY_OVERRIDE);
-    snakehead::trace(snk_h_tracer, BY_EQ);
-    snakehead::trace(snk_h_tracer, BY_REPR);
-    snakehead::trace(snk_h_tracer, BY_FIELD);
-    snakehead::trace(snk_h_tracer, BY_ARGUMENT);
-    snakehead::trace(snk_h_tracer, BY_LAMBDA);
-    snakehead::trace(snk_h_tracer, BY_BOUND);
-    snakehead::trace(snk_h_tracer, BY_RUN);
-    snakehead::trace(snk_h_tracer, BY_PROTOCOL);
-    snakehead::trace(snk_h_tracer, BY_PROPERTY);
-    snakehead::trace(snk_h_tracer, BY_WITH);
-    snakehead::trace(snk_h_tracer, BY_LIST);
-    snakehead::trace(snk_h_tracer, BY_HELD);
-    snakehead::trace(snk_h_tracer, BY_KEY);
-    snakehead::trace(snk_h_tracer, BY_GENERATOR);
-    snakehead::trace(snk_h_tracer, LOCK);
-    snakehead::trace(snk_h_tracer, OUT_);
+    py::trace(tracer, DIRECT);
+    py::trace(tracer, BY_CALL);
+    py::trace(tracer, BY_OVERRIDE);
+    py::trace(tracer, BY_EQ);
+    py::trace(tracer, BY_REPR);
+    py::trace(tracer, BY_FIELD);
+    py::trace(tracer, BY_ARGUMENT);
+    py::trace(tracer, BY_LAMBDA);
+    py::trace(tracer, BY_BOUND);
+    py::trace(tracer, BY_RUN);
+    py::trace(tracer, BY_PROTOCOL);
+    py::trace(tracer, BY_PROPERTY);
+    py::trace(tracer, BY_WITH);
+    py::trace(tracer, BY_LIST);
+    py::trace(tracer, BY_HELD);
+    py::trace(tracer, BY_KEY);
+    py::trace(tracer, BY_GENERATOR);
+    py::trace(tracer, LOCK);
+    py::trace(tracer, OUT_);
 }
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, WORLD);
-    snakehead::trace(snk_h_tracer, TICKS);
-    snakehead::trace(snk_h_tracer, LAST);
+    py::trace(tracer, WORLD);
+    py::trace(tracer, TICKS);
+    py::trace(tracer, LAST);
 }
 
 // threads_vars.py's top, which the initialisation runs.

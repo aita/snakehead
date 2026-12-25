@@ -16,53 +16,57 @@ import contextlib;
 
 namespace snk::with_reraising_manager {
 
-_contextmanager_logged::_contextmanager_logged(snakehead::str name) : name(name) {}
+using py::Exception, py::RuntimeError, py::list, py::none, py::tuple_of;
+using py::operator*;
+
+constexpr const char* snk_file_ = "with_reraising_manager.py";
+
+_contextmanager_logged::_contextmanager_logged(str name) : name(name) {}
 
 // L34: try (finally): the body, to its next yield (false when it ends)
-bool _contextmanager_logged::body_1(snakehead::str& out)
+bool _contextmanager_logged::body_1(str& out)
 {
     SNK_PART_OF("logged", 32);
 
     switch (tstate_1) {
     case 0:
     case 1:;
-        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
+        if (py::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
             tstate_1 = 1;
             return true;
         }
-        if (snakehead::raised_is<snakehead::ValueError>()) {
+        if (py::raised_is<ValueError>()) {
             // L36: except ValueError as e:
-            e = snakehead::take_raised<snakehead::ValueError>();
-            snakehead::generator_handle(this, e, hprev_2);
+            e = py::take_raised<ValueError>();
+            py::generator_handle(this, e, hprev_2);
             // L37: print("value", e)
-            tmp_1 = snakehead::exception_str(e);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 37);
+            tmp_1 = py::exception_str(e);
+            if (py::raised()) {
+                py::tb_here(&fn_, 37);
                 tstate_1 = 0;
                 return false;
             }
-            snakehead::print("value", tmp_1);
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 37);
+            py::print("value", tmp_1);
+            if (py::raised()) {
+                py::tb_here(&fn_, 37);
                 tstate_1 = 0;
                 return false;
             }
             // L38: raise RuntimeError(name) from e
-            snakehead::raise(snakehead::with_cause(
-                    snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(name)), e));
-            snakehead::tb_here(&fn_, 38);
+            py::raise(py::with_cause(py::exception_with<RuntimeError>(py::box(name)), e));
+            py::tb_here(&fn_, 38);
             tstate_1 = 0;
             return false;
-            snakehead::generator_unhandle(this, hprev_2);
-        } else if (snakehead::raised_is<snakehead::Exception>()) {
+            py::generator_unhandle(this, hprev_2);
+        } else if (py::raised_is<Exception>()) {
             // L39: except Exception:
-            snakehead::generator_handle(this, snakehead::take_raised(), hprev_2);
+            py::generator_handle(this, py::take_raised(), hprev_2);
             // L40: raise
-            snakehead::reraise();
+            py::reraise();
             tstate_1 = 0;
             return false;
-            snakehead::generator_unhandle(this, hprev_2);
-        } else if (snakehead::raised()) {
+            py::generator_unhandle(this, hprev_2);
+        } else if (py::raised()) {
             tstate_1 = 0;
             return false;
         }
@@ -72,7 +76,7 @@ bool _contextmanager_logged::body_1(snakehead::str& out)
 }
 
 // L34: try (except): the body, to its next yield (false when it ends)
-bool _contextmanager_logged::body_2(snakehead::str& out)
+bool _contextmanager_logged::body_2(str& out)
 {
     SNK_PART_OF("logged", 32);
 
@@ -83,8 +87,8 @@ bool _contextmanager_logged::body_2(snakehead::str& out)
         tstate_2 = 1;
         return true;
     case 1:;
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 35);
+        if (py::raised()) {
+            py::tb_here(&fn_, 35);
             tstate_2 = 0;
             return false;
         }
@@ -94,36 +98,36 @@ bool _contextmanager_logged::body_2(snakehead::str& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_logged::snk_h_step(snakehead::str& out)
+bool _contextmanager_logged::snk_h_step(str& out)
 {
     SNK_PART_OF("logged", 32);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         // L34: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
                 SNK_GC();
-        held_1 = snakehead::take_raised();  SNK_GC();
-        snakehead::generator_handle(this, held_1, fprev_1);  SNK_GC();
+        held_1 = py::take_raised();  SNK_GC();
+        py::generator_handle(this, held_1, fprev_1);  SNK_GC();
         // finally:
-        snakehead::print("end", name);  SNK_GC();
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 42);  SNK_GC();
+        py::print("end", name);  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 42);  SNK_GC();
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
-        snakehead::generator_unhandle(this, fprev_1);  SNK_GC();
-        if (snakehead::after_finally(held_1)) {
+        py::generator_unhandle(this, fprev_1);  SNK_GC();
+        if (py::after_finally(held_1)) {
             state = -1;
-            return snakehead::raised_out(this);
+            return py::raised_out(this);
         }
                 SNK_GC();
     }
@@ -132,26 +136,26 @@ bool _contextmanager_logged::snk_h_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_logged::snk_h_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool _contextmanager_logged::snk_h_next(str& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool _contextmanager_logged::next(snakehead::str& out)
+bool _contextmanager_logged::next(str& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
@@ -171,48 +175,43 @@ void _contextmanager_logged::snk_h_release()
 namespace snk::with_reraising_manager {
 
 // L5: def boom(n: int) -> int:
-snakehead::Int boom(snakehead::Int n)
+Int boom(Int n)
 {
-    SNK_DEF("boom", 5, snakehead::Int);
+    SNK_DEF("boom", 5, Int);
 
     if (n > 1) {
         // L7: raise ValueError("boom")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("boom"))), 7);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("boom"))), 7);
     }
     return n;
 }
 
 // L11: def a(x: int | str, n: int) -> str:
-snakehead::str a(std::variant<snakehead::Int, snakehead::str> x, snakehead::Int n)
+str a(std::variant<Int, str> x, Int n)
 {
-    SNK_DEF("a", 11, snakehead::str);
-    SNK_ROOTS(x, n, (snakehead::stack<::snk::contextlib::suppress>) suppress_obj,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) value_1,
-            (snakehead::str) tmp_1);
+    SNK_DEF("a", 11, str);
+    SNK_ROOTS(x, n, (py::stack<::snk::contextlib::suppress>) suppress_obj,
+            (py::shadow::ErasedWide) held, (str) value_1, (str) tmp_1);
 
-    snakehead::stack<::snk::contextlib::suppress> suppress_obj;  SNK_KEEP(suppress_obj);
+    py::stack<::snk::contextlib::suppress> suppress_obj;  SNK_KEEP(suppress_obj);
     if (x.index() == 0) {
         {
-            auto&& snk_held_1 = snakehead::init(suppress_obj.make(),
-                    snakehead::tuple_of<const snakehead::Descriptor*>{
-                    &snakehead::ValueError::descriptor});  SNK_KEEP(snk_held_1); SNK_GC();
-            SNK_WITH(snk_held_1, 13, void) {
-                x = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "s"};
-                        SNK_KEEP(x);
-                ::snk::with_reraising_manager::boom(n);  SNK_CHECK(15);
-                x = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 3};
-                        SNK_KEEP(x);
+            auto&& held = py::init(suppress_obj.make(),
+                    tuple_of<const py::Descriptor*>{&ValueError::descriptor});
+                    SNK_KEEP(held); SNK_GC();
+            SNK_WITH(held, 13, void) {
+                x = std::variant<Int, str>{std::in_place_index<1>, "s"};  SNK_KEEP(x);
+                with_reraising_manager::boom(n);  SNK_CHECK(15);
+                x = std::variant<Int, str>{std::in_place_index<0>, 3};  SNK_KEEP(x);
             } SNK_END_WITH
         }
                 SNK_PASS();
         // L17: return "?" if isinstance(x, str) else str(x + 1)
-        snakehead::str value_1;  SNK_KEEP(value_1);
+        str value_1;  SNK_KEEP(value_1);
         if (x.index() == 1) {
             value_1 = "?";  SNK_KEEP(value_1);
         } else {
-            snakehead::str tmp_1 = snakehead::to_str(*std::get_if<0>(&x) + 1);
-                    SNK_KEEP(tmp_1, x); SNK_CHECK_GC(17);
+            str tmp_1 = py::to_str(*std::get_if<0>(&x) + 1);  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(17);
             value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
         }
         return value_1;
@@ -222,63 +221,58 @@ snakehead::str a(std::variant<snakehead::Int, snakehead::str> x, snakehead::Int 
 }
 
 // L21: def b(x: int | None, n: int) -> int:
-snakehead::Int b(std::variant<snakehead::Int, std::monostate> x, snakehead::Int n)
+Int b(Optional<Int> x, Int n)
 {
-    SNK_DEF("b", 21, snakehead::Int);
-    SNK_ROOTS(x, n, (snakehead::stack<::snk::contextlib::suppress>) suppress_obj,
-            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) boom_1);
+    SNK_DEF("b", 21, Int);
+    SNK_ROOTS(x, n, (py::stack<::snk::contextlib::suppress>) suppress_obj,
+            (py::shadow::ErasedWide) held, (Int) boom_1);
 
-    snakehead::stack<::snk::contextlib::suppress> suppress_obj;  SNK_KEEP(suppress_obj);
-    if (x.index() != 1) {
+    py::stack<::snk::contextlib::suppress> suppress_obj;  SNK_KEEP(suppress_obj);
+    if (x != none) {
         {
-            auto&& snk_held_2 = snakehead::init(suppress_obj.make(),
-                    snakehead::tuple_of<const snakehead::Descriptor*>{
-                    &snakehead::ValueError::descriptor});  SNK_KEEP(snk_held_2); SNK_GC();
-            SNK_WITH(snk_held_2, 23, void) {
+            auto&& held = py::init(suppress_obj.make(),
+                    tuple_of<const py::Descriptor*>{&ValueError::descriptor});
+                    SNK_KEEP(held); SNK_GC();
+            SNK_WITH(held, 23, void) {
                 // L24: x += boom(n)
-                snakehead::Int boom_1 = ::snk::with_reraising_manager::boom(n);
-                        SNK_KEEP(boom_1); SNK_CHECK(24);
-                x = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                        *std::get_if<0>(&x) + boom_1};  SNK_KEEP(x, x); SNK_GC();
+                Int boom_1 = with_reraising_manager::boom(n);  SNK_KEEP(boom_1); SNK_CHECK(24);
+                x = Optional<Int>{py::some, *x + boom_1};  SNK_KEEP(x, x); SNK_GC();
                 if (n == 0) {
-                    x = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 100};
-                            SNK_KEEP(x);
+                    x = Optional<Int>{py::some, 100};  SNK_KEEP(x);
                 }
-                ::snk::with_reraising_manager::boom(n + 1);  SNK_CHECK(27);
+                with_reraising_manager::boom(n + 1);  SNK_CHECK(27);
             } SNK_END_WITH
         }
                 SNK_PASS();
-        return *std::get_if<0>(&x) + 1;
+        return *x + 1;
     }
     return 0;
 }
 
 // L33: def logged(name: str) -> Iterator[str]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::str>* logged(snakehead::str name)
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<str>* logged(str name)
 {
-    SNK_DEF("logged", 33, ::snk::contextlib::GeneratorContextManager_<snakehead::str>*);
+    SNK_DEF("logged", 33, ::snk::contextlib::GeneratorContextManager_<str>*);
 
-    return snakehead::init(
-            snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::str>>(),
-            snakehead::make<::snk::with_reraising_manager::_contextmanager_logged>(name));
+    return py::init(py::make<::snk::contextlib::GeneratorContextManager_<str>>(),
+            py::make<with_reraising_manager::_contextmanager_logged>(name));
 }
 
 // L45: def c(n: int) -> int:
-snakehead::Int c(snakehead::Int n)
+Int c(Int n)
 {
-    SNK_DEF("c", 45, snakehead::Int);
+    SNK_DEF("c", 45, Int);
 
-    snakehead::Int result = 0;
+    Int result = 0;
     bool returning = false;
-            SNK_ROOTS(n, result,
-                    (::snk::contextlib::GeneratorContextManager_<snakehead::str>*) logged_1);
+            SNK_ROOTS(n, result, (::snk::contextlib::GeneratorContextManager_<str>*) logged_1);
     // L46: with logged("c"):
     //          return boom(n) + 10
-    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* logged_1 =
-            ::snk::with_reraising_manager::logged("c");  SNK_KEEP(logged_1); SNK_CHECK_GC(46);
-    SNK_WITH_ASKED(logged_1, 46, snakehead::str) {
+    ::snk::contextlib::GeneratorContextManager_<str>* logged_1 =
+            with_reraising_manager::logged("c");  SNK_KEEP(logged_1); SNK_CHECK_GC(46);
+    SNK_WITH_ASKED(logged_1, 46, str) {
         // L47: return boom(n) + 10
-        snakehead::Int boom_1 = ::snk::with_reraising_manager::boom(n);  SNK_CHECK(47);
+        Int boom_1 = with_reraising_manager::boom(n);  SNK_CHECK(47);
         result = boom_1 + 10;  SNK_KEEP(result);
         returning = true;
     } SNK_SUPPRESSED {
@@ -287,92 +281,76 @@ snakehead::Int c(snakehead::Int n)
             SNK_DROP(n); SNK_PASS();
     if (returning)
         return result;
-    snakehead::unreachable();  SNK_GC();
+    py::unreachable();  SNK_GC();
 }
 
 // L50: def d(n: int) -> int:
-snakehead::Int d(snakehead::Int n)
+Int d(Int n)
 {
-    SNK_DEF("d", 50, snakehead::Int);
+    SNK_DEF("d", 50, Int);
 
-    snakehead::str s;
-    snakehead::Int k;
-            SNK_ROOTS(n, s, k,
-                    (::snk::contextlib::GeneratorContextManager_<snakehead::str>*) logged_1,
-                    (snakehead::str) s_1);
+    str s;
+    Int k;
+            SNK_ROOTS(n, s, k, (::snk::contextlib::GeneratorContextManager_<str>*) logged_1,
+                    (str) s_1);
     // L51: with logged("d") as s:
     //          k = boom(n)
-    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* logged_1 =
-            ::snk::with_reraising_manager::logged("d");  SNK_KEEP(logged_1); SNK_CHECK_GC(51);
-    SNK_WITH(logged_1, 51, snakehead::str s_1) {
+    ::snk::contextlib::GeneratorContextManager_<str>* logged_1 =
+            with_reraising_manager::logged("d");  SNK_KEEP(logged_1); SNK_CHECK_GC(51);
+    SNK_WITH(logged_1, 51, str s_1) {
                 SNK_KEEP(s_1);
         s = s_1;  SNK_KEEP(s);
         // L52: k = boom(n)
-        snakehead::Int boom_1 = ::snk::with_reraising_manager::boom(n);  SNK_CHECK(52);
+        Int boom_1 = with_reraising_manager::boom(n);  SNK_CHECK(52);
         k = boom_1;  SNK_KEEP(k);
     } SNK_END_WITH  SNK_PASS();
-    return k + snakehead::len(s);
+    return k + py::len(s);
 }
 
 // with_reraising_manager.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::str) a_1, (snakehead::str) a_2, (snakehead::str) a_3,
-            (snakehead::Int) b_1, (snakehead::Int) b_2, (snakehead::Int) b_3, (snakehead::Int) c_1,
-            (snakehead::shadow::ErasedWide) snk_held_3,
-            (snakehead::fn<snakehead::Int(snakehead::Int)>) f_item_1,
-            (snakehead::fn<snakehead::Int(snakehead::Int)>) f_1, (snakehead::str) tmp_1);
+    SNK_ROOTS((str) a_1, (str) a_2, (str) a_3, (Int) b_1, (Int) b_2, (Int) b_3, (Int) c_1,
+            (py::shadow::ErasedWide) held, (fn<Int(Int)>) f_item_1, (fn<Int(Int)>) f_1,
+            (str) tmp_1);
 
     // L56: print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
 
-    snakehead::str a_1 = ::snk::with_reraising_manager::a(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, 1);
+    str a_1 = with_reraising_manager::a(std::variant<Int, str>{std::in_place_index<0>, 1}, 1);
             SNK_KEEP(a_1); SNK_CHECK_GC(56);
-    snakehead::str a_2 = ::snk::with_reraising_manager::a(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, 2);
+    str a_2 = with_reraising_manager::a(std::variant<Int, str>{std::in_place_index<0>, 1}, 2);
             SNK_KEEP(a_2); SNK_CHECK(56);
-    snakehead::str a_3 = ::snk::with_reraising_manager::a(
-            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "t"}, 0);
+    str a_3 = with_reraising_manager::a(std::variant<Int, str>{std::in_place_index<1>, "t"}, 0);
             SNK_KEEP(a_3); SNK_CHECK(56);
-    snakehead::Int b_1 = ::snk::with_reraising_manager::b(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5}, 0);
+    Int b_1 = with_reraising_manager::b(Optional<Int>{py::some, 5}, 0);
             SNK_KEEP(b_1); SNK_CHECK(56);
-    snakehead::Int b_2 = ::snk::with_reraising_manager::b(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5}, 1);
+    Int b_2 = with_reraising_manager::b(Optional<Int>{py::some, 5}, 1);
             SNK_KEEP(b_2); SNK_CHECK(56);
-    snakehead::Int b_3 = ::snk::with_reraising_manager::b(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5}, 2);
+    Int b_3 = with_reraising_manager::b(Optional<Int>{py::some, 5}, 2);
             SNK_KEEP(b_3); SNK_CHECK(56);
-    snakehead::Int b_4 = ::snk::with_reraising_manager::b(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0);
-            SNK_CHECK(56);
-    snakehead::print(a_1, a_2, a_3, b_1, b_2, b_3, b_4);
+    Int b_4 = with_reraising_manager::b(Optional<Int>{py::nothing}, 0);  SNK_CHECK(56);
+    py::print(a_1, a_2, a_3, b_1, b_2, b_3, b_4);
             SNK_KEEP(a_1, a_2, a_3, b_1, b_2, b_3); SNK_DROP(a_1, a_2, a_3); SNK_CHECK_GC(56);
     // L57: print(c(1), d(1))
-    snakehead::Int c_1 = ::snk::with_reraising_manager::c(1);  SNK_KEEP(c_1); SNK_CHECK(57);
-    snakehead::Int d_1 = ::snk::with_reraising_manager::d(1);  SNK_CHECK(57);
-    snakehead::print(c_1, d_1);  SNK_KEEP(c_1); SNK_CHECK_GC(57);
+    Int c_1 = with_reraising_manager::c(1);  SNK_KEEP(c_1); SNK_CHECK(57);
+    Int d_1 = with_reraising_manager::d(1);  SNK_CHECK(57);
+    py::print(c_1, d_1);  SNK_KEEP(c_1); SNK_CHECK_GC(57);
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{
-                ::snk::with_reraising_manager::c, ::snk::with_reraising_manager::d};
-                SNK_KEEP(snk_held_3);
-        for (snakehead::fn<snakehead::Int(snakehead::Int)> f_item_1 : snk_held_3) {
-                    SNK_KEEP(f_item_1); SNK_GC();
-            ::snk::with_reraising_manager::f = f_item_1;  SNK_POLL(58);
-            ::snk::with_reraising_manager::snk_h_set_f = true;
+        auto&& held = list<fn<Int(Int)>>{with_reraising_manager::c, with_reraising_manager::d};
+                SNK_KEEP(held);
+        for (fn<Int(Int)> f_item_1 : held) {  SNK_KEEP(f_item_1); SNK_GC();
+            with_reraising_manager::f = f_item_1;  SNK_POLL(58);
+            with_reraising_manager::snk_h_set_f = true;
             SNK_TRY {
                 // L60: f(2)
-                snakehead::fn<snakehead::Int(snakehead::Int)> f_1 =
-                        ::snk::with_reraising_manager::f;  SNK_KEEP(f_1);
-                f_1(snakehead::Int(2));  SNK_DROP(f_1); SNK_CHECK(60);
-            } SNK_EXCEPT(snakehead::RuntimeError, e) {
+                fn<Int(Int)> f_1 = with_reraising_manager::f;  SNK_KEEP(f_1);
+                f_1(Int(2));  SNK_DROP(f_1); SNK_CHECK(60);
+            } SNK_EXCEPT(RuntimeError, e) {
                 // L62: print(repr(e), repr(e.__cause__))
-                snakehead::str tmp_1 = snakehead::exception_repr(e);
-                        SNK_KEEP(tmp_1); SNK_CHECK(62);
-                snakehead::str tmp_2 = snakehead::exception_repr_or_none(
-                        snakehead::exception_cause(e));  SNK_CHECK(62);
-                snakehead::print(tmp_1, tmp_2);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK(62);
+                str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK(62);
+                str tmp_2 = py::exception_repr_or_none(py::exception_cause(e));  SNK_CHECK(62);
+                py::print(tmp_1, tmp_2);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK(62);
             } SNK_END_TRY
         }
     }
@@ -382,19 +360,19 @@ void snk_h_top()
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -403,32 +381,32 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::with_reraising_manager::snk_h_init();  SNK_CHECK(1);
+    with_reraising_manager::snk_h_init();  SNK_CHECK(1);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void _contextmanager_logged::trace_fields(snakehead::Tracer& t) const
+void _contextmanager_logged::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->e);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tstate_1);
-    snakehead::trace(t, this->hexc_1);
-    snakehead::trace(t, this->held_1);
-    snakehead::trace(t, this->fprev_1);
-    snakehead::trace(t, this->tstate_2);
-    snakehead::trace(t, this->hexc_2);
-    snakehead::trace(t, this->hprev_2);
+    Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->name);
+    py::trace(t, this->e);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+    py::trace(t, this->held_1);
+    py::trace(t, this->fprev_1);
+    py::trace(t, this->tstate_2);
+    py::trace(t, this->hexc_2);
+    py::trace(t, this->hprev_2);
 }
 
-const snakehead::GcType _contextmanager_logged::gc_type{sizeof(_contextmanager_logged),
-        &snakehead::trace_object<_contextmanager_logged>, nullptr, true, 0,
+const py::GcType _contextmanager_logged::gc_type{sizeof(_contextmanager_logged),
+        &py::trace_object<_contextmanager_logged>, nullptr, true, 0,
         &_contextmanager_logged::descriptor, nullptr, false, nullptr,
-        &snakehead::keep_suspended<_contextmanager_logged>};
-const snakehead::Descriptor _contextmanager_logged::descriptor{"_contextmanager_logged", nullptr,
-        &_contextmanager_logged::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<_contextmanager_logged>};
+        &py::keep_suspended<_contextmanager_logged>};
+const py::Descriptor _contextmanager_logged::descriptor{"_contextmanager_logged", nullptr,
+        &_contextmanager_logged::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_contextmanager_logged>};
 
 }  // namespace snk::with_reraising_manager

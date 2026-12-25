@@ -19,307 +19,283 @@ import threading;
 
 namespace snk::threads_sorting_objects {
 
+using py::Optional, py::ValueError, py::fn, py::str;
+
+constexpr const char* snk_file_ = "threads_sorting_objects.py";
+
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void V::init_(snakehead::Int n)
+SNK_SMALL void V::init_(Int n)
 {
-    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
+    py::store(this, this->n, py::stored<Int>(this, n));
 }
 
 // L11: def __lt__(self, o: "V") -> bool:
 SNK_SMALL bool V::snk_u_ZuZult_Zu(V* o)
 {
-    return snakehead::load(n) < snakehead::load(o->n);
+    return py::load(this->n) < py::load(o->n);
 }
 
-bool lambda_closure_2::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_2::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 21, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_3::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_3::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 22, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_4::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_4::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 22, bool);
 
-    return snk_h_right->snk_u_ZuZult_Zu(snk_h_left);
+    return right->snk_u_ZuZult_Zu(left);
 }
 
 // L19: def work(k: int) -> None:
-void work(snakehead::Int k)
+void work(Int k)
 {
-    SNK_DEF("work", 19, void);  SNK_ROOTS(k, (snakehead::Int) tmp_1, (snakehead::Int) tmp_3);
+    SNK_DEF("work", 19, void);  SNK_ROOTS(k, (Int) tmp_1, (Int) tmp_3);
 
     for (std::int64_t _ = 0; _ < 20; _++) {  SNK_GC();
-        snakehead::list<V*> ys = snakehead::sorted_less(
-                snakehead::load_global(::snk::threads_sorting_objects::shared), lambda_closure_2{},
-                false);  SNK_CHECK(21);
+        list<V*> ys = py::sorted_less(py::load_global(threads_sorting_objects::shared),
+                lambda_closure_2{}, false);  SNK_CHECK(21);
         // L22: out[k] = ys[0].n + max(shared).n + min(shared).n
         V* item_1 = nullptr;
         SNK_REQUIRE(ys.item(0, item_1), 22);
-        snakehead::Int tmp_1 = snakehead::load(item_1->n);  SNK_KEEP(tmp_1);
-        V* tmp_2 = snakehead::list_max_less(
-                snakehead::load_global(::snk::threads_sorting_objects::shared), lambda_closure_4{});
-                SNK_CHECK(22);
-        snakehead::Int tmp_3 = snakehead::load(tmp_2->n);  SNK_KEEP(tmp_3);
-        V* tmp_4 = snakehead::list_min_less(
-                snakehead::load_global(::snk::threads_sorting_objects::shared), lambda_closure_3{});
-                SNK_CHECK(22);
-        SNK_REQUIRE(snakehead::load_global(::snk::threads_sorting_objects::out_).put(k,
-                snakehead::own::add<1>(tmp_1 + tmp_3, snakehead::load(tmp_4->n))), 22);
+        Int tmp_1 = py::load(item_1->n);  SNK_KEEP(tmp_1);
+        V* tmp_2 = py::list_max_less(py::load_global(threads_sorting_objects::shared),
+                lambda_closure_4{});  SNK_CHECK(22);
+        Int tmp_3 = py::load(tmp_2->n);  SNK_KEEP(tmp_3);
+        V* tmp_4 = py::list_min_less(py::load_global(threads_sorting_objects::shared),
+                lambda_closure_3{});  SNK_CHECK(22);
+        SNK_REQUIRE(py::load_global(threads_sorting_objects::out_).put(k,
+                py::own::add<1>(tmp_1 + tmp_3, py::load(tmp_4->n))), 22);
     }
 }
 
-bool lambda_closure_5::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_5::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 40, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
 // L36: def sorts(k: int) -> None:
-void sorts(snakehead::Int k)
+void sorts(Int k)
 {
     SNK_DEF("sorts", 36, void);  SNK_ROOTS(k);
 
     for (std::int64_t _ = 0; _ < 50; _++) {  SNK_GC();
         SNK_TRY {
-            snakehead::load_global(::snk::threads_sorting_objects::changing).sort_less(
-                    lambda_closure_5{}, k == 1);  SNK_CHECK(40);
-        } SNK_EXCEPT(snakehead::ValueError) {
+            py::load_global(threads_sorting_objects::changing).sort_less(lambda_closure_5{},
+                    k == 1);  SNK_CHECK(40);
+        } SNK_EXCEPT(ValueError) {
         } SNK_END_TRY
     }
 }
 
-bool lambda_closure_0::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_0::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 30, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_1::operator()(V* snk_h_left, V* snk_h_right)
+bool lambda_closure_1::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 50, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
 // threads_sorting_objects.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::list<V*>) snk_h_comp_15_9,
-            (snakehead::list<::snk::threading::Thread*>) snk_h_comp_25_5,
-            (snakehead::fn<void()>) _call1_1, (::snk::threading::Thread*) t_value,
-            (snakehead::shadow::ErasedWide) snk_held_2, (::snk::threading::Thread*) t_value_item_1,
-            (::snk::threading::Thread*) t_1, (snakehead::shadow::ErasedWide) snk_held_3,
-            (::snk::threading::Thread*) t_value_item_2, (::snk::threading::Thread*) t_2,
-            (V*) item_2, (snakehead::list<V*>) snk_h_comp_33_11,
-            (snakehead::list<::snk::threading::Thread*>) snk_h_comp_45_5,
-            (snakehead::fn<void()>) _call1_2, (snakehead::shadow::ErasedWide) snk_held_4,
-            (::snk::threading::Thread*) t_value_item_3, (::snk::threading::Thread*) t_3,
-            (snakehead::shadow::ErasedWide) snk_held_5, (::snk::threading::Thread*) t_value_item_4,
-            (::snk::threading::Thread*) t_4, (V*) item_4);
+    SNK_ROOTS((list<V*>) comp, (list<::snk::threading::Thread*>) comp_2, (fn<void()>) _call1_1,
+            (::snk::threading::Thread*) t_value, (py::shadow::ErasedWide) held,
+            (::snk::threading::Thread*) t_value_item_1, (::snk::threading::Thread*) t_1,
+            (py::shadow::ErasedWide) held_2, (::snk::threading::Thread*) t_value_item_2,
+            (::snk::threading::Thread*) t_2, (V*) item_2, (list<V*>) comp_3,
+            (list<::snk::threading::Thread*>) comp_4, (fn<void()>) _call1_2,
+            (py::shadow::ErasedWide) held_3, (::snk::threading::Thread*) t_value_item_3,
+            (::snk::threading::Thread*) t_3, (py::shadow::ErasedWide) held_4,
+            (::snk::threading::Thread*) t_value_item_4, (::snk::threading::Thread*) t_4,
+            (V*) item_4);
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    snakehead::list<V*> snk_h_comp_15_9;  SNK_KEEP(snk_h_comp_15_9);
+    list<V*> comp;  SNK_KEEP(comp);
 
-    for (std::int64_t snk_h_v_i_15_9 = 0; snk_h_v_i_15_9 < 200; ) {  SNK_GC_POLL(15);
+    for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(15);
 
-        const std::int64_t snk_h_v_i_15_9_end_1 =
-                snakehead::range_block_end(snk_h_v_i_15_9, 200, 1);
-        for (; snk_h_v_i_15_9 < snk_h_v_i_15_9_end_1; snk_h_v_i_15_9++) {  SNK_GC();
+        const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
 
-            snk_h_comp_15_9.append(snakehead::init(snakehead::make<V>(),
-                    snakehead::small(snakehead::mod64(snk_h_v_i_15_9 * 7919, 101))));
+            comp.append(py::init(py::make<V>(), py::small(py::mod64(i * 7919, 101))));
         }
     }
 
-    snakehead::store_global(::snk::threads_sorting_objects::shared,
-            snakehead::stored_global<snakehead::list<V*>>(snk_h_comp_15_9));
-            SNK_DROP(snk_h_comp_15_9);
-    snakehead::store_global(::snk::threads_sorting_objects::out_,
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{0, 0, 0, 0}));
+    py::store_global(threads_sorting_objects::shared, py::stored_global<list<V*>>(comp));
+            SNK_DROP(comp);
+    py::store_global(threads_sorting_objects::out_,
+            py::stored_global<list<Int>>(list<Int>{0, 0, 0, 0}));
 
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_25_5;  SNK_KEEP(snk_h_comp_25_5);
+    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
 
-    for (std::int64_t snk_h_v_i_25_5 = 0; snk_h_v_i_25_5 < 4; ) {  SNK_GC_POLL(25);
+    for (std::int64_t i_2 = 0; i_2 < 4; ) {  SNK_GC_POLL(25);
 
-        const std::int64_t snk_h_v_i_25_5_end_1 = snakehead::range_block_end(snk_h_v_i_25_5, 4, 1);
-        for (; snk_h_v_i_25_5 < snk_h_v_i_25_5_end_1; snk_h_v_i_25_5++) {  SNK_GC();
+        const std::int64_t i_end_1_2 = py::range_block_end(i_2, 4, 1);
+        for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
 
             // L25: [threading.Thread(target=work, args=(i,)) for i in range(4)]
-            snakehead::fn<void()> _call1_1 =
-                    ::snk::threading::_call1<snakehead::Int>(::snk::threads_sorting_objects::work,
-                    snakehead::small(snk_h_v_i_25_5));  SNK_KEEP(_call1_1);
+            fn<void()> _call1_1 = ::snk::threading::_call1<Int>(threads_sorting_objects::work,
+                    py::small(i_2));  SNK_KEEP(_call1_1);
             ::snk::threading::Thread* thread_1 =
-                    snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "work");
-                    SNK_DROP(_call1_1); SNK_CHECK(25);
-            snk_h_comp_25_5.append(thread_1);
+                    py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
+                    Optional<str>{py::nothing}, "work");  SNK_DROP(_call1_1); SNK_CHECK(25);
+            comp_2.append(thread_1);
         }
     }
 
-    snakehead::store_global(::snk::threads_sorting_objects::ts,
-            snakehead::stored_own_global<snakehead::list<::snk::threading::Thread*>>(
-            snk_h_comp_25_5));  SNK_DROP(snk_h_comp_25_5);
+    py::store_global(threads_sorting_objects::ts,
+            py::stored_own_global<list<::snk::threading::Thread*>>(comp_2));  SNK_DROP(comp_2);
     ::snk::threading::Thread* t_value;
     {
-        auto snk_held_2 = snakehead::load_own_global(::snk::threads_sorting_objects::ts);
-                SNK_KEEP(snk_held_2);
-        for (::snk::threading::Thread* t_value_item_1 : snk_held_2) {
-                    SNK_KEEP(t_value_item_1); SNK_GC();
+        auto held = py::load_own_global(threads_sorting_objects::ts);  SNK_KEEP(held);
+        for (::snk::threading::Thread* t_value_item_1 : held) {  SNK_KEEP(t_value_item_1); SNK_GC();
             t_value = t_value_item_1;  SNK_KEEP(t_value); SNK_POLL(26);
-            snakehead::store_global(::snk::threads_sorting_objects::t,
-                    snakehead::stored_own_global<::snk::threading::Thread*>(t_value));
-            snakehead::store_global(::snk::threads_sorting_objects::snk_h_set_t, true);
+            py::store_global(threads_sorting_objects::t,
+                    py::stored_own_global<::snk::threading::Thread*>(t_value));
+            py::store_global(threads_sorting_objects::snk_h_set_t, true);
             // L27: t.start()
-            ::snk::threading::Thread* t_1 =
-                    snakehead::load_own_global(::snk::threads_sorting_objects::t);  SNK_KEEP(t_1);
+            ::snk::threading::Thread* t_1 = py::load_own_global(threads_sorting_objects::t);
+                    SNK_KEEP(t_1);
             t_1->start();  SNK_DROP(t_1); SNK_CHECK(27);
         }
     }
     {
-        auto snk_held_3 = snakehead::load_own_global(::snk::threads_sorting_objects::ts);
-                SNK_KEEP(snk_held_3);
-        for (::snk::threading::Thread* t_value_item_2 : snk_held_3) {
+        auto held_2 = py::load_own_global(threads_sorting_objects::ts);  SNK_KEEP(held_2);
+        for (::snk::threading::Thread* t_value_item_2 : held_2) {
                     SNK_KEEP(t_value_item_2); SNK_GC();
             t_value = t_value_item_2;  SNK_KEEP(t_value); SNK_POLL(28);
-            snakehead::store_global(::snk::threads_sorting_objects::t,
-                    snakehead::stored_own_global<::snk::threading::Thread*>(t_value));
-            snakehead::store_global(::snk::threads_sorting_objects::snk_h_set_t, true);
+            py::store_global(threads_sorting_objects::t,
+                    py::stored_own_global<::snk::threading::Thread*>(t_value));
+            py::store_global(threads_sorting_objects::snk_h_set_t, true);
             // L29: t.join()
-            ::snk::threading::Thread* t_2 =
-                    snakehead::load_own_global(::snk::threads_sorting_objects::t);  SNK_KEEP(t_2);
-            t_2->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-                    SNK_DROP(t_2); SNK_CHECK(29);
+            ::snk::threading::Thread* t_2 = py::load_own_global(threads_sorting_objects::t);
+                    SNK_KEEP(t_2);
+            t_2->join(Optional<double>{py::nothing});  SNK_DROP(t_2); SNK_CHECK(29);
         }
     }
-    snakehead::load_global(::snk::threads_sorting_objects::shared).sort_less(lambda_closure_0{},
-            false);  SNK_CHECK_GC(30);
+    py::load_global(threads_sorting_objects::shared).sort_less(lambda_closure_0{}, false);
+            SNK_CHECK_GC(30);
     // L31: print(out, shared[0].n, shared[-1].n)
     V* item_1 = nullptr;
-    SNK_REQUIRE(snakehead::load_global(::snk::threads_sorting_objects::shared).item(0, item_1), 31);
-    snakehead::Int snk_u = snakehead::load(item_1->n);
+    SNK_REQUIRE(py::load_global(threads_sorting_objects::shared).item(0, item_1), 31);
+    Int snk_u = py::load(item_1->n);
     V* item_2 = nullptr;
-    SNK_REQUIRE(snakehead::load_global(::snk::threads_sorting_objects::shared).item(-1, item_2),
-            31);  SNK_KEEP(item_2);
-    snakehead::print(snakehead::load_global(::snk::threads_sorting_objects::out_), snk_u,
-            snakehead::load(item_2->n));  SNK_DROP(item_2); SNK_CHECK_GC(31);
+    SNK_REQUIRE(py::load_global(threads_sorting_objects::shared).item(-1, item_2), 31);
+            SNK_KEEP(item_2);
+    py::print(py::load_global(threads_sorting_objects::out_), snk_u, py::load(item_2->n));
+            SNK_DROP(item_2); SNK_CHECK_GC(31);
 
-    snakehead::list<V*> snk_h_comp_33_11;  SNK_KEEP(snk_h_comp_33_11);
+    list<V*> comp_3;  SNK_KEEP(comp_3);
 
-    for (std::int64_t snk_h_v_i_33_11 = 0; snk_h_v_i_33_11 < 50; ) {  SNK_GC_POLL(33);
+    for (std::int64_t i_3 = 0; i_3 < 50; ) {  SNK_GC_POLL(33);
 
-        const std::int64_t snk_h_v_i_33_11_end_1 =
-                snakehead::range_block_end(snk_h_v_i_33_11, 50, 1);
-        for (; snk_h_v_i_33_11 < snk_h_v_i_33_11_end_1; snk_h_v_i_33_11++) {  SNK_GC();
+        const std::int64_t i_end_1_3 = py::range_block_end(i_3, 50, 1);
+        for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
 
-            snk_h_comp_33_11.append(snakehead::init(snakehead::make<V>(),
-                    snakehead::small(snakehead::mod64(snk_h_v_i_33_11, 7))));
+            comp_3.append(py::init(py::make<V>(), py::small(py::mod64(i_3, 7))));
         }
     }
 
-    snakehead::store_global(::snk::threads_sorting_objects::changing,
-            snakehead::stored_global<snakehead::list<V*>>(snk_h_comp_33_11));
-            SNK_DROP(snk_h_comp_33_11);
+    py::store_global(threads_sorting_objects::changing, py::stored_global<list<V*>>(comp_3));
+            SNK_DROP(comp_3);
 
-    snakehead::list<::snk::threading::Thread*> snk_h_comp_45_5;  SNK_KEEP(snk_h_comp_45_5);
+    list<::snk::threading::Thread*> comp_4;  SNK_KEEP(comp_4);
 
-    for (std::int64_t snk_h_v_k_45_5 = 0; snk_h_v_k_45_5 < 2; ) {  SNK_GC_POLL(45);
+    for (std::int64_t k = 0; k < 2; ) {  SNK_GC_POLL(45);
 
-        const std::int64_t snk_h_v_k_45_5_end_1 = snakehead::range_block_end(snk_h_v_k_45_5, 2, 1);
-        for (; snk_h_v_k_45_5 < snk_h_v_k_45_5_end_1; snk_h_v_k_45_5++) {  SNK_GC();
+        const std::int64_t k_end_1 = py::range_block_end(k, 2, 1);
+        for (; k < k_end_1; k++) {  SNK_GC();
 
             // L45: [threading.Thread(target=sorts, args=(k,)) for k in range(2)]
-            snakehead::fn<void()> _call1_2 =
-                    ::snk::threading::_call1<snakehead::Int>(::snk::threads_sorting_objects::sorts,
-                    snakehead::small(snk_h_v_k_45_5));  SNK_KEEP(_call1_2);
+            fn<void()> _call1_2 = ::snk::threading::_call1<Int>(threads_sorting_objects::sorts,
+                    py::small(k));  SNK_KEEP(_call1_2);
             ::snk::threading::Thread* thread_2 =
-                    snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_2,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "sorts");
-                    SNK_DROP(_call1_2); SNK_CHECK(45);
-            snk_h_comp_45_5.append(thread_2);
+                    py::init_rooted(py::make<::snk::threading::Thread>(), _call1_2,
+                    Optional<str>{py::nothing}, "sorts");  SNK_DROP(_call1_2); SNK_CHECK(45);
+            comp_4.append(thread_2);
         }
     }
 
-    snakehead::store_global(::snk::threads_sorting_objects::ps,
-            snakehead::stored_own_global<snakehead::list<::snk::threading::Thread*>>(
-            snk_h_comp_45_5));  SNK_DROP(snk_h_comp_45_5);
+    py::store_global(threads_sorting_objects::ps,
+            py::stored_own_global<list<::snk::threading::Thread*>>(comp_4));  SNK_DROP(comp_4);
     {
-        auto snk_held_4 = snakehead::load_own_global(::snk::threads_sorting_objects::ps);
-                SNK_KEEP(snk_held_4);
-        for (::snk::threading::Thread* t_value_item_3 : snk_held_4) {
+        auto held_3 = py::load_own_global(threads_sorting_objects::ps);  SNK_KEEP(held_3);
+        for (::snk::threading::Thread* t_value_item_3 : held_3) {
                     SNK_KEEP(t_value_item_3); SNK_GC();
             t_value = t_value_item_3;  SNK_KEEP(t_value); SNK_POLL(46);
-            snakehead::store_global(::snk::threads_sorting_objects::t,
-                    snakehead::stored_own_global<::snk::threading::Thread*>(t_value));
-            snakehead::store_global(::snk::threads_sorting_objects::snk_h_set_t, true);
+            py::store_global(threads_sorting_objects::t,
+                    py::stored_own_global<::snk::threading::Thread*>(t_value));
+            py::store_global(threads_sorting_objects::snk_h_set_t, true);
             // L47: t.start()
-            ::snk::threading::Thread* t_3 =
-                    snakehead::load_own_global(::snk::threads_sorting_objects::t);  SNK_KEEP(t_3);
+            ::snk::threading::Thread* t_3 = py::load_own_global(threads_sorting_objects::t);
+                    SNK_KEEP(t_3);
             t_3->start();  SNK_DROP(t_3); SNK_CHECK(47);
         }
     }
     {
-        auto snk_held_5 = snakehead::load_own_global(::snk::threads_sorting_objects::ps);
-                SNK_KEEP(snk_held_5);
-        for (::snk::threading::Thread* t_value_item_4 : snk_held_5) {
+        auto held_4 = py::load_own_global(threads_sorting_objects::ps);  SNK_KEEP(held_4);
+        for (::snk::threading::Thread* t_value_item_4 : held_4) {
                     SNK_KEEP(t_value_item_4); SNK_GC();
             t_value = t_value_item_4;  SNK_KEEP(t_value); SNK_POLL(48);
-            snakehead::store_global(::snk::threads_sorting_objects::t,
-                    snakehead::stored_own_global<::snk::threading::Thread*>(t_value));
-            snakehead::store_global(::snk::threads_sorting_objects::snk_h_set_t, true);
+            py::store_global(threads_sorting_objects::t,
+                    py::stored_own_global<::snk::threading::Thread*>(t_value));
+            py::store_global(threads_sorting_objects::snk_h_set_t, true);
             // L49: t.join()
-            ::snk::threading::Thread* t_4 =
-                    snakehead::load_own_global(::snk::threads_sorting_objects::t);  SNK_KEEP(t_4);
-            t_4->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-                    SNK_DROP(t_4); SNK_CHECK(49);
+            ::snk::threading::Thread* t_4 = py::load_own_global(threads_sorting_objects::t);
+                    SNK_KEEP(t_4);
+            t_4->join(Optional<double>{py::nothing});  SNK_DROP(t_4); SNK_CHECK(49);
         }
     }
             SNK_DROP(t_value);
-    snakehead::load_global(::snk::threads_sorting_objects::changing).sort_less(lambda_closure_1{},
-            false);  SNK_CHECK_GC(50);
+    py::load_global(threads_sorting_objects::changing).sort_less(lambda_closure_1{}, false);
+            SNK_CHECK_GC(50);
     // L51: print(len(changing), changing[0].n, changing[-1].n)
-    snakehead::Int snk_u_1 = snakehead::len(
-            snakehead::load_global(::snk::threads_sorting_objects::changing));
+    Int snk_u_1 = py::len(py::load_global(threads_sorting_objects::changing));
     V* item_3 = nullptr;
-    SNK_REQUIRE(snakehead::load_global(::snk::threads_sorting_objects::changing).item(0, item_3),
-            51);
-    snakehead::Int snk_u_2 = snakehead::load(item_3->n);
+    SNK_REQUIRE(py::load_global(threads_sorting_objects::changing).item(0, item_3), 51);
+    Int snk_u_2 = py::load(item_3->n);
     V* item_4 = nullptr;
-    SNK_REQUIRE(snakehead::load_global(::snk::threads_sorting_objects::changing).item(-1, item_4),
-            51);  SNK_KEEP(item_4);
-    snakehead::print(snk_u_1, snk_u_2, snakehead::load(item_4->n));
-            SNK_DROP(item_4); SNK_CHECK_GC(51);
+    SNK_REQUIRE(py::load_global(threads_sorting_objects::changing).item(-1, item_4), 51);
+            SNK_KEEP(item_4);
+    py::print(snk_u_1, snk_u_2, py::load(item_4->n));  SNK_DROP(item_4); SNK_CHECK_GC(51);
 }
 
 // The module's initialisation (threads_sorting_objects.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
-        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
+        py::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L2: """Objects ordered by their __lt__, sorted and searched by several threads at once.""" import
@@ -328,28 +304,28 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_sorting_objects::snk_h_init();  SNK_CHECK(2);
+    threads_sorting_objects::snk_h_init();  SNK_CHECK(2);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void V::trace_fields(snakehead::Tracer& t) const
+void V::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(V, "V", "__main__");
 
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::threads_sorting_objects

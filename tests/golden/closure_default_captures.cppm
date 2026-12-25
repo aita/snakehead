@@ -15,6 +15,13 @@ export module closure_default_captures;
 
 import snakehead;
 
+namespace snk::closure_default_captures {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::fn, py::list, py::str;
+
+}  // namespace snk::closure_default_captures
+
 export namespace snk::closure_default_captures {
 
 inline constexpr const char* snk_file_ = "closure_default_captures.py";
@@ -27,7 +34,7 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -39,7 +46,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -56,66 +63,65 @@ struct Base;
 // L10: def num(n: int, yellow: int = 0) -> int:
 struct num_closure_0 {
     Base* self_;
-    snakehead::Int operator()(snakehead::Int n, snakehead::Int yellow = 0);
-    void trace_fields(snakehead::Tracer& t) const;
+    Int operator()(Int n, Int yellow = 0);
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L16: def show(n: int, sep: str = ", ", *, end: str = "!", f: float = 0.5, o: int | None = None)
 //         -> str:
 struct show_closure_1 {
     Base* self_;
-    snakehead::str extra;
-    snakehead::str operator()(snakehead::Int n, snakehead::str sep = ", ", snakehead::str end = "!",
-            double f = 0.5, std::variant<snakehead::Int, std::monostate> o =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-    void trace_fields(snakehead::Tracer& t) const;
+    str extra;
+    str operator()(Int n, str sep = ", ", str end = "!", double f = 0.5,
+            Optional<Int> o = Optional<Int>{py::nothing});
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L24: def inner(b: int = 3) -> int:
 struct inner_closure_2 {
     Base* self_;
-    snakehead::Int a;
-    snakehead::Int operator()(snakehead::Int b = 3);
-    void trace_fields(snakehead::Tracer& t) const;
+    Int a;
+    Int operator()(Int b = 3);
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L23: def outer(a: int = 2) -> int:
 struct outer_closure_3 {
     Base* self_;
-    snakehead::Int operator()(snakehead::Int a = 2);
-    void trace_fields(snakehead::Tracer& t) const;
+    Int operator()(Int a = 2);
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: def h(z: int = 4) -> int:
 struct h_closure_4 {
-    snakehead::Int q;
-    snakehead::Int operator()(snakehead::Int z = 4);
-    void trace_fields(snakehead::Tracer& t) const;
+    Int q;
+    Int operator()(Int z = 4);
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L4: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int k{};
-    snakehead::str name{};
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int k{};
+    str name{};
 
     // L5: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L9: def go(self) -> int:
-    snakehead::Int go();
+    Int go();
 
     // L15: def texts(self, extra: str) -> str:
-    snakehead::str texts(snakehead::str extra);
+    str texts(str extra);
 
     // L22: def made(self) -> int:
-    snakehead::Int made();
+    Int made();
 
     // L32: def cm(cls, q: int) -> int:
-    snakehead::Int cm(snakehead::Int q);
+    Int cm(Int q);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class T> struct Box;
@@ -124,81 +130,79 @@ template <class T> struct Box;
 template <class T>
 struct rep_closure_5 {
     Box<T>* self_;
-    snakehead::Int n;
-    snakehead::list<T> operator()(snakehead::Int m = 2);
-    void trace_fields(snakehead::Tracer& t) const;
+    Int n;
+    list<T> operator()(Int m = 2);
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> void rep_closure_5<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void rep_closure_5<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->self_);
-    snakehead::trace(t, this->n);
+    py::trace(t, this->self_);
+    py::trace(t, this->n);
 }
 
 // L39: class Box[T]:
 template <class T>
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T v{};
 
     // L40: def __init__(self, v: T) -> None:
     void init_(T v);
 
     // L43: def get(self, n: int) -> list[T]:
-    snakehead::list<T> get(snakehead::Int n);
+    list<T> get(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L40: def __init__(self, v: T) -> None:
 template <class T> void Box<T>::init_(T v)
 {
-    this->v = snakehead::stored<T>(this, v);
+    this->v = py::stored<T>(this, v);
 }
 
 // L43: def get(self, n: int) -> list[T]:
-template <class T> snakehead::list<T> Box<T>::get(snakehead::Int n)
+template <class T> list<T> Box<T>::get(Int n)
 {
-    SNK_DEF("get", 43, snakehead::list<T>);
+    SNK_DEF("get", 43, list<T>);
 
-    snakehead::fn<snakehead::list<T>(snakehead::Int)> rep = rep_closure_5<T>{this, n};
-            SNK_ROOTS(rep, (snakehead::list<T>) result_1, (snakehead::list<T>) result_2);
+    fn<list<T>(Int)> rep = rep_closure_5<T>{this, n};
+            SNK_ROOTS(rep, (list<T>) result_1, (list<T>) result_2);
     // L47: return rep() + rep(1)
 
-    snakehead::list<T> result_1 = rep(snakehead::Int(2));  SNK_KEEP(result_1); SNK_CHECK_GC(47);
-    snakehead::list<T> result_2 = rep(snakehead::Int(1));
-            SNK_KEEP(result_2); SNK_DROP(rep); SNK_CHECK_GC(47);
+    list<T> result_1 = rep(Int(2));  SNK_KEEP(result_1); SNK_CHECK_GC(47);
+    list<T> result_2 = rep(Int(1));  SNK_KEEP(result_2); SNK_DROP(rep); SNK_CHECK_GC(47);
     return result_1 + result_2;
 }
 
-template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
-template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>),
-        &snakehead::trace_object<Box<T>>, nullptr, false, 0, &Box<T>::descriptor};
-template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", snakehead::type_id("__main__", "Box"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Box<T>>};
+template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
+        nullptr, false, 0, &Box<T>::descriptor};
+template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        py::object_offset_of<Box<T>>};
 
 inline Base* b{};
 // L44: def rep(m: int = 2) -> list[T]:
-template <class T> snakehead::list<T> rep_closure_5<T>::operator()(snakehead::Int m)
+template <class T> list<T> rep_closure_5<T>::operator()(Int m)
 {
-    SNK_DEF("rep", 44, snakehead::list<T>);
+    SNK_DEF("rep", 44, list<T>);
 
     // L45: return [self.v] * (m + n)
-    snakehead::list<T> value_1 = snakehead::list<T>{self_->v} * (m + n);
-            SNK_CHECK(45); SNK_GC_WITH(value_1);
+    list<T> value_1 = list<T>{self_->v} * (m + n);  SNK_CHECK(45); SNK_GC_WITH(value_1);
     return value_1;
 }
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, b);
+    py::trace(tracer, b);
 }
 
 // closure_default_captures.py's top, which the initialisation runs.

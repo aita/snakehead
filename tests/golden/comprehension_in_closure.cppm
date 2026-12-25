@@ -13,133 +13,137 @@ export module comprehension_in_closure;
 
 import snakehead;
 
+namespace snk::comprehension_in_closure {
+
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::set;
+
+}  // namespace snk::comprehension_in_closure
+
 export namespace snk::comprehension_in_closure {
 
-inline constexpr const char* snk_file_ = "comprehension_in_closure.py";
-
-inline snakehead::list<snakehead::list<snakehead::Int>> m =
-        snakehead::list<snakehead::list<snakehead::Int>>::of_object(nullptr);
+inline list<list<Int>> m = list<list<Int>>::of_object(nullptr);
 
 // L5: lambda:
 struct lambda_closure_0 {
-    snakehead::list<snakehead::list<snakehead::Int>> d;
-    snakehead::Int operator()();
+    list<list<Int>> d;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L4: def a(d: list[list[int]]) -> int:
-snakehead::Int a(snakehead::list<snakehead::list<snakehead::Int>> d);
+Int a(list<list<Int>> d);
 
 // L13: def g() -> int:
 struct g_closure_1 {
-    snakehead::list<snakehead::list<snakehead::Int>> d;
-    snakehead::Int operator()();
+    list<list<Int>> d;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L12: def b(d: list[list[int]]) -> int:
-snakehead::Int b(snakehead::list<snakehead::list<snakehead::Int>> d);
+Int b(list<list<Int>> d);
 
 // L22: lambda:
 struct lambda_closure_2 {
-    snakehead::list<snakehead::list<snakehead::Int>> d;
-    snakehead::list<snakehead::Int> operator()();
+    list<list<Int>> d;
+    list<Int> operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L21: def c(d: list[list[int]]) -> list[int]:
-snakehead::list<snakehead::Int> c(snakehead::list<snakehead::list<snakehead::Int>> d);
+list<Int> c(list<list<Int>> d);
 
 // L31: lambda:
 struct lambda_closure_3 {
-    snakehead::list<snakehead::list<snakehead::Int>> d;
-    snakehead::Int operator()();
+    list<list<Int>> d;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: def h(d: list[list[int]]) -> int:
-snakehead::Int h(snakehead::list<snakehead::list<snakehead::Int>> d);
+Int h(list<list<Int>> d);
 
 // L36: def g() -> list[int]:
 struct g_closure_4 {
-    snakehead::list<snakehead::list<snakehead::Int>> d;
-    snakehead::list<snakehead::Int> operator()();
+    list<list<Int>> d;
+    list<Int> operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L35: def k(d: list[list[int]]) -> int:
-snakehead::Int k(snakehead::list<snakehead::list<snakehead::Int>> d);
+Int k(list<list<Int>> d);
 
 // L46: lambda:
 struct lambda_closure_5 {
-    snakehead::list<snakehead::Int> d;
-    snakehead::Int operator()();
+    list<Int> d;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L45: def one(d: list[int]) -> int:
-snakehead::Int one(snakehead::list<snakehead::Int> d);
+Int one(list<Int> d);
 
 // L53: lambda:
 struct lambda_closure_6 {
-    snakehead::list<snakehead::list<snakehead::Int>> d;
-    snakehead::dict<snakehead::Int, snakehead::Int> operator()();
+    list<list<Int>> d;
+    dict<Int, Int> operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L54: lambda:
 struct lambda_closure_7 {
-    snakehead::list<snakehead::list<snakehead::Int>> d;
-    snakehead::set<snakehead::Int> operator()();
+    list<list<Int>> d;
+    set<Int> operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L52: def st(d: list[list[int]]) -> int:
-snakehead::Int st(snakehead::list<snakehead::list<snakehead::Int>> d);
+Int st(list<list<Int>> d);
 
 // L64: def g() -> int:
 struct g_closure_8 {
-    snakehead::list<snakehead::list<snakehead::Int>> d;
-    snakehead::Int operator()();
+    list<list<Int>> d;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L71: lambda:
 struct lambda_closure_9 {
-    snakehead::list<snakehead::list<snakehead::Int>> d;
-    snakehead::list<snakehead::Int> operator()();
+    list<list<Int>> d;
+    list<Int> operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L60: def after(d: list[list[int]]) -> int:
-snakehead::Int after(snakehead::list<snakehead::list<snakehead::Int>> d);
+Int after(list<list<Int>> d);
 
 // L77: lambda:
 struct lambda_closure_10 {
-    snakehead::list<snakehead::list<snakehead::Int>> d;
-    snakehead::Cell<snakehead::Int>* v;
-    snakehead::Int operator()();
+    list<list<Int>> d;
+    py::Cell<Int>* v;
+    Int operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L75: def still(d: list[list[int]]) -> int:
-snakehead::Int still(snakehead::list<snakehead::list<snakehead::Int>> d);
+Int still(list<list<Int>> d);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, m);
+    py::trace(tracer, m);
 }
 
 // comprehension_in_closure.py's top, which the initialisation runs.

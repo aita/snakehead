@@ -16,19 +16,16 @@ export module std_sys;
 
 import snakehead;
 
-export namespace snk::std_sys {
-
-inline constexpr const char* snk_file_ = "std_sys.py";
-
-}  // namespace snk::std_sys
-
 namespace snk::std_sys {
+
+namespace py = snakehead;
+using py::Int, py::fn, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -40,7 +37,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -53,8 +50,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::std_sys {
 
 // L7: def leave(how: Callable[[int | str | None], None]) -> None:
-SNK_SMALL void leave(
-        snakehead::fn<void(std::variant<snakehead::Int, snakehead::str, std::monostate>)> how);
+SNK_SMALL void leave(fn<void(std::variant<Int, str, std::monostate>)> how);
 
 // L11: def main() -> None:
 void main();

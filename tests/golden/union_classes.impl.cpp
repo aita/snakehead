@@ -22,35 +22,39 @@ import snakehead;
 
 namespace snk::union_classes {
 
+using py::KeyError, py::Optional, py::dict, py::frozenset, py::set;
+
+constexpr const char* snk_file_ = "union_classes.py";
+
 // (the __repr__ @dataclass generates)
-snakehead::str Num::repr_() const
+str Num::repr_() const
 {
-    return snakehead::format("Num(value=", value, ")");
+    return py::format("Num(value=", value, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Num::eq_(const Num& snk_h_other) const
+bool Num::eq_(const Num& other) const
 {
-    return value == snk_h_other.value;
+    return value == other.value;
 }
 
 // (the __init__ @dataclass generates)
-void Name::init_(snakehead::str name, snakehead::Int line)
+void Name::init_(str name, Int line)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    this->line = snakehead::stored<snakehead::Int>(this, line);
+    this->name = py::stored<str>(this, name);
+    this->line = py::stored<Int>(this, line);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Name::repr_() const
+str Name::repr_() const
 {
-    return snakehead::format("Name(name=", snakehead::repr(name), ", line=", line, ")");
+    return py::format("Name(name=", py::repr(name), ", line=", line, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Name::eq_(const Name* snk_h_other) const
+bool Name::eq_(const Name* other) const
 {
-    return this == snk_h_other || name == snk_h_other->name && line == snk_h_other->line;
+    return this == other || name == other->name && line == other->line;
 }
 
 // (the __init__ @dataclass generates)
@@ -58,114 +62,109 @@ void Bin::init_(Op op, std::variant<Bin*, Call*, Name*, Num> left,
         std::variant<Bin*, Call*, Name*, Num> right)
 {
     this->op = op;
-    this->left = snakehead::stored<std::variant<Bin*, Call*, Name*, Num>>(this, left);
-    this->right = snakehead::stored<std::variant<Bin*, Call*, Name*, Num>>(this, right);
+    this->left = py::stored<std::variant<Bin*, Call*, Name*, Num>>(this, left);
+    this->right = py::stored<std::variant<Bin*, Call*, Name*, Num>>(this, right);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Bin::repr_() const
+str Bin::repr_() const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
-        return snakehead::str();
-    snakehead::repr_guard repr_running_{this};
+        return str();
+    py::repr_guard repr_running_{this};
     if (repr_running_.running()) {
-        return snakehead::str("...");
+        return str("...");
     }
-    const auto snk_h_text_left = ::snk::union_classes::union_repr_(left);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_right = ::snk::union_classes::union_repr_(right);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("Bin(op=", repr_text(op), ", left=", snk_h_text_left, ", right=",
-            snk_h_text_right, ")");
+    const auto text_left = union_classes::union_repr_(left);
+    if (py::raised())
+        return str();
+    const auto text_right = union_classes::union_repr_(right);
+    if (py::raised())
+        return str();
+    return py::format("Bin(op=", repr_text(op), ", left=", text_left, ", right=", text_right, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Bin::eq_(const Bin* snk_h_other) const
+bool Bin::eq_(const Bin* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || op == snk_h_other->op &&
-            snakehead::py_eq(left, snk_h_other->left) &&
-            snakehead::py_eq(right, snk_h_other->right);
+    return this == other || op == other->op && py::py_eq(left, other->left) &&
+            py::py_eq(right, other->right);
 }
 
 // (the __init__ @dataclass generates)
 void Call::init_(std::variant<Bin*, Call*, Name*, Num> fn,
-        snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>> args,
+        tuple_of<std::variant<Bin*, Call*, Name*, Num>> args,
         std::variant<Bin*, Call*, Name*, Num, std::monostate> star)
 {
-    this->fn = snakehead::stored<std::variant<Bin*, Call*, Name*, Num>>(this, fn);
-    this->args = snakehead::stored<snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>>>(this,
-            args);
-    this->star = snakehead::stored<std::variant<Bin*, Call*, Name*, Num, std::monostate>>(this,
-            star);
+    this->fn = py::stored<std::variant<Bin*, Call*, Name*, Num>>(this, fn);
+    this->args = py::stored<tuple_of<std::variant<Bin*, Call*, Name*, Num>>>(this, args);
+    this->star = py::stored<std::variant<Bin*, Call*, Name*, Num, std::monostate>>(this, star);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Call::repr_() const
+str Call::repr_() const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
-        return snakehead::str();
-    snakehead::repr_guard repr_running_{this};
+        return str();
+    py::repr_guard repr_running_{this};
     if (repr_running_.running()) {
-        return snakehead::str("...");
+        return str("...");
     }
-    const auto snk_h_text_fn = ::snk::union_classes::union_repr_(fn);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_star = ::snk::union_classes::union_repr_(star);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("Call(fn=", snk_h_text_fn, ", args=", args, ", star=", snk_h_text_star,
-            ")");
+    const auto text_fn = union_classes::union_repr_(fn);
+    if (py::raised())
+        return str();
+    const auto text_star = union_classes::union_repr_(star);
+    if (py::raised())
+        return str();
+    return py::format("Call(fn=", text_fn, ", args=", args, ", star=", text_star, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Call::eq_(const Call* snk_h_other) const
+bool Call::eq_(const Call* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(fn, snk_h_other->fn) &&
-            snakehead::py_eq(args, snk_h_other->args) && snakehead::py_eq(star, snk_h_other->star);
+    return this == other || py::py_eq(fn, other->fn) && py::py_eq(args, other->args) &&
+            py::py_eq(star, other->star);
 }
 
 // (the __init__ @dataclass generates)
-void Cell::init_(snakehead::Int v)
+void Cell::init_(Int v)
 {
-    this->v = snakehead::stored<snakehead::Int>(this, v);
+    this->v = py::stored<Int>(this, v);
 }
 
 // (the __eq__ @dataclass generates)
-bool Cell::eq_(const Cell* snk_h_other) const
+bool Cell::eq_(const Cell* other) const
 {
-    return this == snk_h_other || v == snk_h_other->v;
+    return this == other || v == other->v;
 }
 
 // (the __init__ @dataclass generates)
-void Row::init_(snakehead::list<std::variant<Cell*, Row*>> cells)
+void Row::init_(list<std::variant<Cell*, Row*>> cells)
 {
-    this->cells = snakehead::stored<snakehead::list<std::variant<Cell*, Row*>>>(this, cells);
+    this->cells = py::stored<list<std::variant<Cell*, Row*>>>(this, cells);
 }
 
 // (the __eq__ @dataclass generates)
-bool Row::eq_(const Row* snk_h_other) const
+bool Row::eq_(const Row* other) const
 {
-    snakehead::recursion_guard recursion_depth_;
+    py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == snk_h_other || snakehead::py_eq(cells, snk_h_other->cells);
+    return this == other || py::py_eq(cells, other->cells);
 }
 
 // L52: def __init__(self, n: int) -> None:
-SNK_SMALL void Token::init_(snakehead::Int n)
+SNK_SMALL void Token::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L56: def eq(a: Expr, b: Expr | None) -> bool:
@@ -175,7 +174,8 @@ SNK_SMALL bool eq(std::variant<Bin*, Call*, Name*, Num> a,
     SNK_DEF("eq", 56, bool);
 
     // L57: return a == b
-    bool value_1 = snakehead::py_eq(
+    bool value_1 =
+            py::py_eq(
             std::visit([](const auto& x) {
              return std::variant<Bin*, Call*, Name*, Num, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, a), b);  SNK_CHECK(57);
@@ -189,7 +189,7 @@ SNK_SMALL bool ne(std::variant<Bin*, Call*, Name*, Num, std::monostate> a,
     SNK_DEF("ne", 60, bool);
 
     // L61: return a != b
-    bool value_1 = !snakehead::py_eq(a, b);  SNK_CHECK(61);
+    bool value_1 = !py::py_eq(a, b);  SNK_CHECK(61);
     return value_1;
 }
 
@@ -197,107 +197,99 @@ SNK_SMALL bool ne(std::variant<Bin*, Call*, Name*, Num, std::monostate> a,
 void main()
 {
     SNK_DEF("main", 64, void);
-    SNK_ROOTS((snakehead::stack<Row>) row_obj, (snakehead::stack<Token>) token_obj,
-            (snakehead::stack<Token>) token_obj_1, (Name*) x,
-            (std::variant<Bin*, Call*, Name*, Num>) e, (std::variant<Bin*, Call*, Name*, Num>) c,
-            (std::variant<Bin*, Call*, Name*, Num>) c2, (std::variant<Bin*, Call*, Name*, Num>) c3,
-            (std::variant<Name*, Num>) nn,
-            (snakehead::dict<std::variant<Bin*, Call*, Name*, Num>, snakehead::str>) seen,
-            (snakehead::str) item_1, (std::variant<snakehead::str, std::monostate>) tmp_1,
-            (snakehead::str) tmp_2, (snakehead::Int) tmp_5,
-            (snakehead::list<std::variant<Bin*, Call*, Name*, Num>>) snk_h_comp_79_10,
-            (std::variant<Bin*, Call*, Name*, Num>) snk_h_v_k_79_10,
-            (
-            snakehead::dict<std::pair<snakehead::str, std::variant<Bin*, Call*, Name*, Num>>,
-            snakehead::Int>) pairs,
-            (
-            snakehead::dict<std::variant<Bin*, Call*, Name*, Num, std::monostate>,
-            snakehead::Int>) opt, (snakehead::Int) item_2, (snakehead::Int) item_3,
-            (std::variant<snakehead::Int, std::monostate>) tmp_7,
-            (
-            snakehead::dict<snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>>,
-            snakehead::Int>) many, (snakehead::Int) item_4, (snakehead::Int) item_5,
-            (snakehead::set<std::variant<Bin*, Call*, Name*, Num>>) s, (snakehead::Int) tmp_9,
-            (snakehead::set<std::variant<Bin*, Call*, Name*, Num>>) tmp_12,
-            (snakehead::frozenset<std::variant<Bin*, Call*, Name*, Num>>) fs,
-            (snakehead::str) item_6, (std::variant<Cell*, Row*>) r, (std::variant<Cell*, Row*>) q,
-            (snakehead::Int) tmp_14, (snakehead::list<std::variant<Cell*, Row*>>) rows,
-            (snakehead::Int) tmp_16, (Token*) t,
-            (std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str>) m,
-            (std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str>) n,
-            (std::variant<double, std::monostate>) o);
+    SNK_ROOTS((py::stack<Row>) row_obj, (py::stack<Token>) token_obj,
+            (py::stack<Token>) token_obj_1, (Name*) x, (std::variant<Bin*, Call*, Name*, Num>) e,
+            (std::variant<Bin*, Call*, Name*, Num>) c, (std::variant<Bin*, Call*, Name*, Num>) c2,
+            (std::variant<Bin*, Call*, Name*, Num>) c3, (std::variant<Name*, Num>) nn,
+            (dict<std::variant<Bin*, Call*, Name*, Num>, str>) seen, (str) item_1,
+            (Optional<str>) tmp_1, (str) tmp_2, (Int) tmp_5,
+            (list<std::variant<Bin*, Call*, Name*, Num>>) comp,
+            (std::variant<Bin*, Call*, Name*, Num>) k,
+            (dict<std::pair<str, std::variant<Bin*, Call*, Name*, Num>>, Int>) pairs,
+            (dict<std::variant<Bin*, Call*, Name*, Num, std::monostate>, Int>) opt, (Int) item_2,
+            (Int) item_3, (Optional<Int>) tmp_7,
+            (dict<tuple_of<std::variant<Bin*, Call*, Name*, Num>>, Int>) many, (Int) item_4,
+            (Int) item_5, (set<std::variant<Bin*, Call*, Name*, Num>>) s, (Int) tmp_9,
+            (set<std::variant<Bin*, Call*, Name*, Num>>) tmp_12,
+            (frozenset<std::variant<Bin*, Call*, Name*, Num>>) fs, (str) item_6,
+            (std::variant<Cell*, Row*>) r, (std::variant<Cell*, Row*>) q, (Int) tmp_14,
+            (list<std::variant<Cell*, Row*>>) rows, (Int) tmp_16, (Token*) t,
+            (std::variant<Token*, list<Int>, str>) m, (std::variant<Token*, list<Int>, str>) n,
+            (Optional<double>) o);
 
-    snakehead::stack<Row> row_obj;  SNK_KEEP(row_obj);
-    snakehead::stack<Token> token_obj;  SNK_KEEP(token_obj);
-    snakehead::stack<Token> token_obj_1;  SNK_KEEP(token_obj_1);
-    Name* x = snakehead::init_rooted(snakehead::make<Name>(), "x", 1);  SNK_KEEP(x); SNK_GC();
+    py::stack<Row> row_obj;  SNK_KEEP(row_obj);
+    py::stack<Token> token_obj;  SNK_KEEP(token_obj);
+    py::stack<Token> token_obj_1;  SNK_KEEP(token_obj_1);
+    Name* x = py::init_rooted(py::make<Name>(), "x", 1);  SNK_KEEP(x); SNK_GC();
     std::variant<Bin*, Call*, Name*, Num> e =
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<0>,
-            snakehead::init_rooted(snakehead::make<Bin>(), Op::ADD,
+            py::init_rooted(py::make<Bin>(), Op::ADD,
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>, x},
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{2}})};
             SNK_KEEP(e); SNK_GC();
     std::variant<Bin*, Call*, Name*, Num> c =
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<Call>(),
+            py::init_rooted(py::make<Call>(),
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>, x},
-            snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>>{
+            tuple_of<std::variant<Bin*, Call*, Name*, Num>>{
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{1}}, e},
             std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<4>})};
             SNK_KEEP(c); SNK_GC();
     std::variant<Bin*, Call*, Name*, Num> c2 =
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<Call>(),
+            py::init_rooted(py::make<Call>(),
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>,
-            snakehead::init_rooted(snakehead::make<Name>(), "x", 1)},
-            snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>>{
+            py::init_rooted(py::make<Name>(), "x", 1)},
+            tuple_of<std::variant<Bin*, Call*, Name*, Num>>{
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{1}},
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<0>,
-            snakehead::init_rooted(snakehead::make<Bin>(), Op::ADD,
+            py::init_rooted(py::make<Bin>(), Op::ADD,
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>,
-            snakehead::init_rooted(snakehead::make<Name>(), "x", 1)},
+            py::init_rooted(py::make<Name>(), "x", 1)},
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{2}})}},
             std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<4>})};
             SNK_KEEP(c2); SNK_GC();
     std::variant<Bin*, Call*, Name*, Num> c3 =
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<Call>(),
+            py::init_rooted(py::make<Call>(),
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>,
-            snakehead::init_rooted(snakehead::make<Name>(), "x", 1)},
-            snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>>{
+            py::init_rooted(py::make<Name>(), "x", 1)},
+            tuple_of<std::variant<Bin*, Call*, Name*, Num>>{
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{1}}},
             std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<3>, Num{3}})};
             SNK_KEEP(c3); SNK_GC();
     // L70: print(eq(e, e), eq(e, c), eq(c, c2), eq(c, c3), eq(c, None), ne(None, None), ne(c, c2),
     //         ne(None, c))
-    bool eq_1 = ::snk::union_classes::eq(e,
+    bool eq_1 = union_classes::eq(e,
             std::visit([](const auto& x) {
              return std::variant<Bin*, Call*, Name*, Num, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, e));
             SNK_KEEP(e); SNK_CHECK_GC(70);
-    bool eq_2 = ::snk::union_classes::eq(e,
+    bool eq_2 = union_classes::eq(e,
             std::visit([](const auto& x) {
              return std::variant<Bin*, Call*, Name*, Num, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, c));
             SNK_KEEP(c); SNK_CHECK_GC(70);
-    bool eq_3 = ::snk::union_classes::eq(c,
+    bool eq_3 = union_classes::eq(c,
             std::visit([](const auto& x) {
              return std::variant<Bin*, Call*, Name*, Num, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, c2));
             SNK_KEEP(c2); SNK_CHECK_GC(70);
-    bool eq_4 = ::snk::union_classes::eq(c,
+    bool eq_4 = union_classes::eq(c,
             std::visit([](const auto& x) {
              return std::variant<Bin*, Call*, Name*, Num, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, c3));
             SNK_KEEP(c3); SNK_CHECK_GC(70);
-    bool eq_5 = ::snk::union_classes::eq(c,
+    bool eq_5 = union_classes::eq(c,
             std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<4>});
             SNK_CHECK(70);
-    bool ne_1 = ::snk::union_classes::ne(
-            std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<4>},
+    bool ne_1 =
+            union_classes::ne(std::variant<Bin*, Call*, Name*, Num, std::monostate>{
+            std::in_place_index<4>},
             std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<4>});
             SNK_CHECK(70);
-    bool ne_2 = ::snk::union_classes::ne(
+    bool ne_2 =
+            union_classes::ne(
             std::visit([](const auto& x) {
              return std::variant<Bin*, Call*, Name*, Num, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, c),
@@ -305,42 +297,42 @@ void main()
              return std::variant<Bin*, Call*, Name*, Num, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, c2));
             SNK_KEEP(c, c2); SNK_CHECK_GC(70);
-    bool ne_3 = ::snk::union_classes::ne(
-            std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<4>},
+    bool ne_3 =
+            union_classes::ne(std::variant<Bin*, Call*, Name*, Num, std::monostate>{
+            std::in_place_index<4>},
             std::visit([](const auto& x) {
              return std::variant<Bin*, Call*, Name*, Num, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, c));
             SNK_KEEP(c); SNK_CHECK_GC(70);
-    snakehead::print(eq_1, eq_2, eq_3, eq_4, eq_5, ne_1, ne_2, ne_3);  SNK_GC();
+    py::print(eq_1, eq_2, eq_3, eq_4, eq_5, ne_1, ne_2, ne_3);  SNK_GC();
     std::variant<Name*, Num> nn = std::variant<Name*, Num>{std::in_place_index<1>, Num{2}};
             SNK_KEEP(nn);
     // L73: print(e == nn, nn == Num(2), Num(3) == nn, c == Call(x, (), None))
-    bool value_1 = snakehead::py_eq(e,
+    bool value_1 =
+            py::py_eq(e,
             std::visit([](const auto& x) {
              return std::variant<Bin*, Call*, Name*, Num>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, nn));
             SNK_KEEP(e, nn); SNK_CHECK_GC(73);
-    bool value_2 = snakehead::py_eq(c,
-            std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<Call>(),
+    bool value_2 =
+            py::py_eq(c, std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<1>,
+            py::init_rooted(py::make<Call>(),
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>, x},
-            snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>>(),
+            tuple_of<std::variant<Bin*, Call*, Name*, Num>>(),
             std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<4>})});
             SNK_KEEP(c); SNK_CHECK_GC(73);
-    snakehead::print(value_1, snakehead::py_eq(nn,
-            std::variant<Name*, Num>{std::in_place_index<1>, Num{2}}),
-            snakehead::py_eq(std::variant<Name*, Num>{std::in_place_index<1>, Num{3}}, nn),
-            value_2);  SNK_KEEP(nn); SNK_GC();
-    snakehead::dict<std::variant<Bin*, Call*, Name*, Num>, snakehead::str> seen =
-            snakehead::dict<std::variant<Bin*, Call*, Name*, Num>, snakehead::str>{{c, "call"},
-            {e, "bin"}, {std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{2}},
-            "two"}};  SNK_KEEP(seen); SNK_CHECK(75);
+    py::print(value_1, py::py_eq(nn, std::variant<Name*, Num>{std::in_place_index<1>, Num{2}}),
+            py::py_eq(std::variant<Name*, Num>{std::in_place_index<1>, Num{3}}, nn), value_2);
+            SNK_KEEP(nn); SNK_GC();
+    dict<std::variant<Bin*, Call*, Name*, Num>, str> seen =
+            dict<std::variant<Bin*, Call*, Name*, Num>, str>{{c, "call"}, {e, "bin"},
+            {std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{2}}, "two"}};
+            SNK_KEEP(seen); SNK_CHECK(75);
     // L76: print(seen[c2], seen.get(c3), seen.get(c3, "none"), nn in seen, c3 in seen, len(seen))
-    snakehead::str item_1{};
+    str item_1{};
     SNK_REQUIRE(seen.item(c2, item_1), 76);  SNK_KEEP(item_1); SNK_GC();
-    std::variant<snakehead::str, std::monostate> tmp_1 = seen.get_or_none(c3);
-            SNK_KEEP(tmp_1, c3); SNK_CHECK_GC(76);
-    snakehead::str tmp_2 = seen.get(c3, "none");  SNK_KEEP(tmp_2, c3); SNK_CHECK_GC(76);
+    Optional<str> tmp_1 = seen.get_or_none(c3);  SNK_KEEP(tmp_1, c3); SNK_CHECK_GC(76);
+    str tmp_2 = seen.get(c3, "none");  SNK_KEEP(tmp_2, c3); SNK_CHECK_GC(76);
     bool tmp_3 =
             seen.contains(
             std::visit([](const auto& x) {
@@ -348,241 +340,217 @@ void main()
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, nn));
             SNK_KEEP(nn); SNK_CHECK_GC(76);
     bool tmp_4 = seen.contains(c3);  SNK_KEEP(c3); SNK_CHECK_GC(76);
-    snakehead::Int tmp_5 = snakehead::len(seen);  SNK_KEEP(tmp_5); SNK_CHECK(76);
-    snakehead::print(item_1, ::snk::union_classes::union_text_(tmp_1), tmp_2, tmp_3, tmp_4, tmp_5);
+    Int tmp_5 = py::len(seen);  SNK_KEEP(tmp_5); SNK_CHECK(76);
+    py::print(item_1, union_classes::union_text_(tmp_1), tmp_2, tmp_3, tmp_4, tmp_5);
             SNK_KEEP(item_1, tmp_2, tmp_5); SNK_CHECK_GC(76);
     seen.set(c3, "star");  SNK_CHECK(77);
     seen.erase(c);  SNK_KEEP(c); SNK_CHECK_GC(78);
     // L79: print([k for k in seen])
-    snakehead::list<std::variant<Bin*, Call*, Name*, Num>> snk_h_comp_79_10;
-            SNK_KEEP(snk_h_comp_79_10);
-    for (std::variant<Bin*, Call*, Name*, Num> snk_h_v_k_79_10 : seen) {
-                SNK_KEEP(snk_h_v_k_79_10); SNK_GC_POLL(79);
-        snk_h_comp_79_10.append(snk_h_v_k_79_10);  SNK_CHECK(79);
+    list<std::variant<Bin*, Call*, Name*, Num>> comp;  SNK_KEEP(comp);
+    for (std::variant<Bin*, Call*, Name*, Num> k : seen) {  SNK_KEEP(k); SNK_GC_POLL(79);
+        comp.append(k);  SNK_CHECK(79);
     }
-    snakehead::print(snk_h_comp_79_10);  SNK_KEEP(snk_h_comp_79_10); SNK_CHECK_GC(79);
-    snakehead::dict<std::pair<snakehead::str, std::variant<Bin*, Call*, Name*, Num>>,
-            snakehead::Int> pairs =
-            snakehead::dict<std::pair<snakehead::str, std::variant<Bin*, Call*, Name*, Num>>,
-            snakehead::Int>{
-            {std::pair<snakehead::str, std::variant<Bin*, Call*, Name*, Num>>{"a", c}, 1}};
+    py::print(comp);  SNK_KEEP(comp); SNK_CHECK_GC(79);
+    dict<std::pair<str, std::variant<Bin*, Call*, Name*, Num>>, Int> pairs =
+            dict<std::pair<str, std::variant<Bin*, Call*, Name*, Num>>, Int>{
+            {std::pair<str, std::variant<Bin*, Call*, Name*, Num>>{"a", c}, 1}};
             SNK_KEEP(pairs); SNK_CHECK(80);
-    pairs.set(std::pair<snakehead::str, std::variant<Bin*, Call*, Name*, Num>>{"a", c2}, 2);
-            SNK_CHECK(81);
-    pairs.set(std::pair<snakehead::str, std::variant<Bin*, Call*, Name*, Num>>{"b", c2}, 3);
-            SNK_CHECK(82);
+    pairs.set(std::pair<str, std::variant<Bin*, Call*, Name*, Num>>{"a", c2}, 2);  SNK_CHECK(81);
+    pairs.set(std::pair<str, std::variant<Bin*, Call*, Name*, Num>>{"b", c2}, 3);  SNK_CHECK(82);
     // L83: print(pairs, ("a", c3) in pairs)
-    bool tmp_6 =
-            pairs.contains(std::pair<snakehead::str, std::variant<Bin*, Call*, Name*, Num>>{"a",
-            c3});  SNK_CHECK_GC(83);
-    snakehead::print(pairs, tmp_6);  SNK_KEEP(pairs); SNK_CHECK_GC(83);
-    snakehead::dict<std::variant<Bin*, Call*, Name*, Num, std::monostate>, snakehead::Int> opt =
-            snakehead::dict<std::variant<Bin*, Call*, Name*, Num, std::monostate>, snakehead::Int>{
+    bool tmp_6 = pairs.contains(std::pair<str, std::variant<Bin*, Call*, Name*, Num>>{"a", c3});
+            SNK_CHECK_GC(83);
+    py::print(pairs, tmp_6);  SNK_KEEP(pairs); SNK_CHECK_GC(83);
+    dict<std::variant<Bin*, Call*, Name*, Num, std::monostate>, Int> opt =
+            dict<std::variant<Bin*, Call*, Name*, Num, std::monostate>, Int>{
             {std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<4>}, 0},
             {std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<2>, x}, 1}};
             SNK_KEEP(opt); SNK_CHECK(84);
     // L85: print(opt[None], opt[Name("x", 1)], opt.get(Name("x", 2)))
-    snakehead::Int item_2{};
+    Int item_2{};
     SNK_REQUIRE(
             opt.item(std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<4>},
             item_2), 85);  SNK_KEEP(item_2); SNK_GC();
-    snakehead::Int item_3{};
+    Int item_3{};
     SNK_REQUIRE(
             opt.item(std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<2>,
-            snakehead::init_rooted(snakehead::make<Name>(), "x", 1)}, item_3), 85);
-            SNK_KEEP(item_3); SNK_GC();
-    std::variant<snakehead::Int, std::monostate> tmp_7 =
-            opt.get_or_none(std::variant<Bin*, Call*, Name*, Num, std::monostate>{
-            std::in_place_index<2>, snakehead::init_rooted(snakehead::make<Name>(), "x", 2)});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(85);
-    snakehead::print(item_2, item_3, ::snk::union_classes::union_text_(tmp_7));
+            py::init_rooted(py::make<Name>(), "x", 1)}, item_3), 85);  SNK_KEEP(item_3); SNK_GC();
+    Optional<Int> tmp_7 = opt.get_or_none(
+            std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<2>,
+            py::init_rooted(py::make<Name>(), "x", 2)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(85);
+    py::print(item_2, item_3, union_classes::union_text_(tmp_7));
             SNK_KEEP(item_2, item_3); SNK_CHECK_GC(85);
-    snakehead::dict<snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>>,
-            snakehead::Int> many =
-            snakehead::dict<snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>>,
-            snakehead::Int>{
-            {snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>>{
+    dict<tuple_of<std::variant<Bin*, Call*, Name*, Num>>, Int> many =
+            dict<tuple_of<std::variant<Bin*, Call*, Name*, Num>>, Int>{
+            {tuple_of<std::variant<Bin*, Call*, Name*, Num>>{
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>, x}, e}, 1},
-            {snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>>(), 0}};
+            {tuple_of<std::variant<Bin*, Call*, Name*, Num>>(), 0}};
             SNK_KEEP(many); SNK_CHECK_GC(86);
     // L87: print(many[(Name("x", 1), e)], many[()], (x,) in many)
-    snakehead::Int item_4{};
+    Int item_4{};
     SNK_REQUIRE(
-            many.item(snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>>{
+            many.item(tuple_of<std::variant<Bin*, Call*, Name*, Num>>{
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>,
-            snakehead::init_rooted(snakehead::make<Name>(), "x", 1)}, e}, item_4), 87);
+            py::init_rooted(py::make<Name>(), "x", 1)}, e}, item_4), 87);
             SNK_KEEP(item_4); SNK_GC();
-    snakehead::Int item_5{};
-    SNK_REQUIRE(many.item(snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>>(), item_5),
-            87);  SNK_KEEP(item_5); SNK_GC();
+    Int item_5{};
+    SNK_REQUIRE(many.item(tuple_of<std::variant<Bin*, Call*, Name*, Num>>(), item_5), 87);
+            SNK_KEEP(item_5); SNK_GC();
     bool tmp_8 =
-            many.contains(snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>>{
+            many.contains(tuple_of<std::variant<Bin*, Call*, Name*, Num>>{
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>, x}});  SNK_CHECK_GC(87);
-    snakehead::print(item_4, item_5, tmp_8);  SNK_KEEP(item_4, item_5); SNK_CHECK_GC(87);
-    snakehead::set<std::variant<Bin*, Call*, Name*, Num>> s =
-            snakehead::set<std::variant<Bin*, Call*, Name*, Num>>{c, c2, e,
+    py::print(item_4, item_5, tmp_8);  SNK_KEEP(item_4, item_5); SNK_CHECK_GC(87);
+    set<std::variant<Bin*, Call*, Name*, Num>> s =
+            set<std::variant<Bin*, Call*, Name*, Num>>{c, c2, e,
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>, x}};
             SNK_KEEP(s); SNK_CHECK(88);
     s.add(std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{2}});  SNK_CHECK_GC(89);
     s.discard(c2);  SNK_KEEP(c2); SNK_CHECK_GC(90);
     // L91: print(len(s), c in s, e in s, s == {e, x, nn})
-    snakehead::Int tmp_9 = snakehead::len(s);  SNK_KEEP(tmp_9); SNK_CHECK(91);
+    Int tmp_9 = py::len(s);  SNK_KEEP(tmp_9); SNK_CHECK(91);
     bool tmp_10 = s.contains(c);  SNK_KEEP(c); SNK_CHECK_GC(91);
     bool tmp_11 = s.contains(e);  SNK_KEEP(e); SNK_CHECK_GC(91);
-    snakehead::set<std::variant<Bin*, Call*, Name*, Num>> tmp_12 =
-            snakehead::set<std::variant<Bin*, Call*, Name*, Num>>{e,
+    set<std::variant<Bin*, Call*, Name*, Num>> tmp_12 =
+            set<std::variant<Bin*, Call*, Name*, Num>>{e,
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>, x},
             std::visit([](const auto& x) {
              return std::variant<Bin*, Call*, Name*, Num>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, nn)};
-            SNK_KEEP(tmp_12, nn); SNK_DROP(c3, e, item_1, many, nn, opt, pairs, snk_h_comp_79_10);
+            SNK_KEEP(tmp_12, nn); SNK_DROP(c3, e, item_1, many, nn, opt, pairs, comp);
             SNK_DROP(tmp_1, tmp_2, tmp_7, x); SNK_CHECK_GC(91);
-    bool value_3 = snakehead::py_eq(s, tmp_12);
+    bool value_3 = py::py_eq(s, tmp_12);
             SNK_KEEP(s, tmp_12); SNK_DROP(s, tmp_12); SNK_CHECK_GC(91);
-    snakehead::print(tmp_9, tmp_10, tmp_11, value_3);  SNK_KEEP(tmp_9); SNK_GC();
-    snakehead::frozenset<std::variant<Bin*, Call*, Name*, Num>> fs =
-            snakehead::frozenset_of(snakehead::list<std::variant<Bin*, Call*, Name*, Num>>{c, c2});
+    py::print(tmp_9, tmp_10, tmp_11, value_3);  SNK_KEEP(tmp_9); SNK_GC();
+    frozenset<std::variant<Bin*, Call*, Name*, Num>> fs =
+            py::frozenset_of(list<std::variant<Bin*, Call*, Name*, Num>>{c, c2});
             SNK_KEEP(fs); SNK_DROP(c, c2); SNK_CHECK_GC(92);
     // L93: print(len(fs))
-    snakehead::Int tmp_13 = snakehead::len(fs);  SNK_DROP(fs); SNK_CHECK(93);
-    snakehead::print(tmp_13);  SNK_GC();
+    Int tmp_13 = py::len(fs);  SNK_DROP(fs); SNK_CHECK(93);
+    py::print(tmp_13);  SNK_GC();
     SNK_TRY {
         // L95: print(seen[Num(9)])
-        snakehead::str item_6{};
+        str item_6{};
         SNK_REQUIRE(seen.item(std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{9}},
                 item_6), 95);  SNK_KEEP(item_6); SNK_GC();
-        snakehead::print(item_6);  SNK_KEEP(item_6); SNK_DROP(item_6); SNK_CHECK_GC(95);
-    } SNK_EXCEPT(snakehead::KeyError, err) {
-        snakehead::print("missing", snakehead::len(snakehead::exception_args(err)));  SNK_GC();
+        py::print(item_6);  SNK_KEEP(item_6); SNK_DROP(item_6); SNK_CHECK_GC(95);
+    } SNK_EXCEPT(KeyError, err) {
+        py::print("missing", py::len(py::exception_args(err)));  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(seen); SNK_PASS();
     std::variant<Cell*, Row*> r = std::variant<Cell*, Row*>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<Row>(),
-            snakehead::list<std::variant<Cell*, Row*>>{
-            std::variant<Cell*, Row*>{std::in_place_index<0>,
-            snakehead::init_rooted(snakehead::make<Cell>(), 1)},
+            py::init_rooted(py::make<Row>(),
+            list<std::variant<Cell*, Row*>>{
+            std::variant<Cell*, Row*>{std::in_place_index<0>, py::init_rooted(py::make<Cell>(), 1)},
             std::variant<Cell*, Row*>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<Row>(),
-            snakehead::list<std::variant<Cell*, Row*>>{
+            py::init_rooted(py::make<Row>(),
+            list<std::variant<Cell*, Row*>>{
             std::variant<Cell*, Row*>{std::in_place_index<0>,
-            snakehead::init_rooted(snakehead::make<Cell>(), 2)}})}})};  SNK_KEEP(r); SNK_GC();
+            py::init_rooted(py::make<Cell>(), 2)}})}})};  SNK_KEEP(r); SNK_GC();
     std::variant<Cell*, Row*> q = std::variant<Cell*, Row*>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<Row>(),
-            snakehead::list<std::variant<Cell*, Row*>>{
-            std::variant<Cell*, Row*>{std::in_place_index<0>,
-            snakehead::init_rooted(snakehead::make<Cell>(), 1)},
+            py::init_rooted(py::make<Row>(),
+            list<std::variant<Cell*, Row*>>{
+            std::variant<Cell*, Row*>{std::in_place_index<0>, py::init_rooted(py::make<Cell>(), 1)},
             std::variant<Cell*, Row*>{std::in_place_index<1>,
-            snakehead::init_rooted(snakehead::make<Row>(),
-            snakehead::list<std::variant<Cell*, Row*>>{
+            py::init_rooted(py::make<Row>(),
+            list<std::variant<Cell*, Row*>>{
             std::variant<Cell*, Row*>{std::in_place_index<0>,
-            snakehead::init_rooted(snakehead::make<Cell>(), 2)}})}})};  SNK_KEEP(q); SNK_GC();
+            py::init_rooted(py::make<Cell>(), 2)}})}})};  SNK_KEEP(q); SNK_GC();
     // L101: print(r == q, r != q, r == Row([]), [r].index(q))
-    bool value_4 = snakehead::py_eq(r, q);  SNK_KEEP(r, q); SNK_CHECK_GC(101);
-    bool value_5 = !snakehead::py_eq(r, q);  SNK_KEEP(r, q); SNK_CHECK_GC(101);
-    bool value_6 = snakehead::py_eq(r,
-            std::variant<Cell*, Row*>{std::in_place_index<1>,
-            snakehead::init_rooted(row_obj.make(), snakehead::list<std::variant<Cell*, Row*>>())});
+    bool value_4 = py::py_eq(r, q);  SNK_KEEP(r, q); SNK_CHECK_GC(101);
+    bool value_5 = !py::py_eq(r, q);  SNK_KEEP(r, q); SNK_CHECK_GC(101);
+    bool value_6 =
+            py::py_eq(r, std::variant<Cell*, Row*>{std::in_place_index<1>,
+            py::init_rooted(row_obj.make(), list<std::variant<Cell*, Row*>>())});
             SNK_KEEP(r); SNK_CHECK_GC(101);
-    snakehead::Int tmp_14 = snakehead::py_index(snakehead::list<std::variant<Cell*, Row*>>{r}, q);
+    Int tmp_14 = py::py_index(list<std::variant<Cell*, Row*>>{r}, q);
             SNK_KEEP(tmp_14, q); SNK_CHECK_GC(101);
-    snakehead::print(value_4, value_5, value_6, tmp_14);  SNK_KEEP(tmp_14); SNK_CHECK_GC(101);
-    snakehead::list<std::variant<Cell*, Row*>> rows{
-            std::variant<Cell*, Row*>{std::in_place_index<0>,
-            snakehead::init_rooted(snakehead::make<Cell>(), 1)}, q};
-            SNK_KEEP(rows); SNK_DROP(q); SNK_GC();
+    py::print(value_4, value_5, value_6, tmp_14);  SNK_KEEP(tmp_14); SNK_CHECK_GC(101);
+    list<std::variant<Cell*, Row*>> rows{
+            std::variant<Cell*, Row*>{std::in_place_index<0>, py::init_rooted(py::make<Cell>(), 1)},
+            q};  SNK_KEEP(rows); SNK_DROP(q); SNK_GC();
     // L103: print(r in rows, rows.index(r), Cell(1) in rows, Cell(2) in rows)
-    bool tmp_15 = snakehead::py_contains(rows, r);  SNK_KEEP(rows, r); SNK_CHECK_GC(103);
-    snakehead::Int tmp_16 = snakehead::py_index(rows, r);
-            SNK_KEEP(tmp_16, rows, r); SNK_DROP(r); SNK_CHECK_GC(103);
-    bool tmp_17 = snakehead::py_contains(rows,
+    bool tmp_15 = py::py_contains(rows, r);  SNK_KEEP(rows, r); SNK_CHECK_GC(103);
+    Int tmp_16 = py::py_index(rows, r);  SNK_KEEP(tmp_16, rows, r); SNK_DROP(r); SNK_CHECK_GC(103);
+    bool tmp_17 = py::py_contains(rows,
             std::variant<Cell*, Row*>{std::in_place_index<0>,
-            snakehead::init_rooted(snakehead::make<Cell>(), 1)});
-            SNK_KEEP(rows); SNK_CHECK_GC(103);
-    bool tmp_18 = snakehead::py_contains(rows,
+            py::init_rooted(py::make<Cell>(), 1)});  SNK_KEEP(rows); SNK_CHECK_GC(103);
+    bool tmp_18 = py::py_contains(rows,
             std::variant<Cell*, Row*>{std::in_place_index<0>,
-            snakehead::init_rooted(snakehead::make<Cell>(), 2)});
+            py::init_rooted(py::make<Cell>(), 2)});
             SNK_KEEP(rows); SNK_DROP(rows); SNK_CHECK_GC(103);
-    snakehead::print(tmp_15, tmp_16, tmp_17, tmp_18);  SNK_KEEP(tmp_16); SNK_CHECK_GC(103);
-    Token* t = snakehead::init(token_obj.make(), 1);  SNK_KEEP(t); SNK_GC();
-    std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str> m =
-            std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str>{
-            std::in_place_index<0>, t};  SNK_KEEP(m);
-    std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str> n =
-            std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str>{
-            std::in_place_index<0>, snakehead::init(token_obj_1.make(), 1)};  SNK_KEEP(n); SNK_GC();
-    snakehead::print(snakehead::py_eq(m, n),
-            snakehead::py_eq(m,
-            std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str>{
-            std::in_place_index<0>, t}), !snakehead::py_eq(n,
-            std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str>{
-            std::in_place_index<0>, t}));  SNK_KEEP(m, n); SNK_DROP(t); SNK_GC();
-    n = std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str>{
-            std::in_place_index<1>, snakehead::list<snakehead::Int>{1, 2}};  SNK_KEEP(n);
-    m = std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str>{
-            std::in_place_index<1>, snakehead::list<snakehead::Int>{1, 2}};  SNK_KEEP(m);
-    snakehead::print(snakehead::py_eq(*std::get_if<1>(&m), *std::get_if<1>(&n)));
+    py::print(tmp_15, tmp_16, tmp_17, tmp_18);  SNK_KEEP(tmp_16); SNK_CHECK_GC(103);
+    Token* t = py::init(token_obj.make(), 1);  SNK_KEEP(t); SNK_GC();
+    std::variant<Token*, list<Int>, str> m =
+            std::variant<Token*, list<Int>, str>{std::in_place_index<0>, t};  SNK_KEEP(m);
+    std::variant<Token*, list<Int>, str> n =
+            std::variant<Token*, list<Int>, str>{std::in_place_index<0>,
+            py::init(token_obj_1.make(), 1)};  SNK_KEEP(n); SNK_GC();
+    py::print(py::py_eq(m, n), py::py_eq(m,
+            std::variant<Token*, list<Int>, str>{std::in_place_index<0>, t}),
+            !py::py_eq(n, std::variant<Token*, list<Int>, str>{std::in_place_index<0>, t}));
+            SNK_KEEP(m, n); SNK_DROP(t); SNK_GC();
+    n = std::variant<Token*, list<Int>, str>{std::in_place_index<1>, list<Int>{1, 2}};  SNK_KEEP(n);
+    m = std::variant<Token*, list<Int>, str>{std::in_place_index<1>, list<Int>{1, 2}};  SNK_KEEP(m);
+    py::print(py::py_eq(*std::get_if<1>(&m), *std::get_if<1>(&n)));
             SNK_KEEP(m, n); SNK_DROP(m, n); SNK_GC();
-    std::variant<double, std::monostate> o =
-            std::variant<double, std::monostate>{std::in_place_index<0>, 1.5};  SNK_KEEP(o);
-    snakehead::print(snakehead::py_eq(o,
-            std::variant<double, std::monostate>{std::in_place_index<0>, 1.5}),
-            snakehead::py_eq(o, std::variant<double, std::monostate>{std::in_place_index<1>}),
-            !snakehead::py_eq(std::variant<double, std::monostate>{std::in_place_index<1>}, o));
-            SNK_KEEP(o); SNK_DROP(o); SNK_GC();
+    Optional<double> o = Optional<double>{py::some, 1.5};  SNK_KEEP(o);
+    py::print(py::py_eq(o, Optional<double>{py::some, 1.5}),
+            py::py_eq(o, Optional<double>{py::nothing}),
+            !py::py_eq(Optional<double>{py::nothing}, o));  SNK_KEEP(o); SNK_DROP(o); SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Num::trace_fields(snakehead::Tracer& t) const
+void Num::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->value);
+    py::trace(t, this->value);
 }
 
-const snakehead::Descriptor Num::descriptor{"Num", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Num"), snakehead::Kind::Value};
+const py::Descriptor Num::descriptor{"Num", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Num"), py::Kind::Value};
 
-void Name::trace_fields(snakehead::Tracer& t) const
+void Name::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->line);
+    py::trace(t, this->name);
+    py::trace(t, this->line);
 }
 
 SNK_CLASS_TABLES(Name, "Name", "__main__");
 
-void Bin::trace_fields(snakehead::Tracer& t) const
+void Bin::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->op);
-    snakehead::trace(t, this->left);
-    snakehead::trace(t, this->right);
+    py::trace(t, this->op);
+    py::trace(t, this->left);
+    py::trace(t, this->right);
 }
 
 SNK_CLASS_TABLES(Bin, "Bin", "__main__");
 
-void Call::trace_fields(snakehead::Tracer& t) const
+void Call::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->fn);
-    snakehead::trace(t, this->args);
-    snakehead::trace(t, this->star);
+    py::trace(t, this->fn);
+    py::trace(t, this->args);
+    py::trace(t, this->star);
 }
 
 SNK_CLASS_TABLES(Call, "Call", "__main__");
 
-void Cell::trace_fields(snakehead::Tracer& t) const
+void Cell::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
 SNK_CLASS_TABLES(Cell, "Cell", "__main__");
 
-void Row::trace_fields(snakehead::Tracer& t) const
+void Row::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->cells);
+    py::trace(t, this->cells);
 }
 
 SNK_CLASS_TABLES(Row, "Row", "__main__");
 
-void Token::trace_fields(snakehead::Tracer& t) const
+void Token::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(Token, "Token", "__main__");

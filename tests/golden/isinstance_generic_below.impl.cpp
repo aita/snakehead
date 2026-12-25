@@ -16,31 +16,30 @@ import snakehead;
 
 namespace snk::isinstance_generic_below {
 
+using py::none;
+
 // L46: def num(s: str) -> int:
-SNK_SMALL snakehead::Int num(snakehead::str s)
+SNK_SMALL Int num(str s)
 {
-    return snakehead::len(s);
+    return py::len(s);
 }
 
 // L50: def kind(b: Base[int] | None) -> str:
-SNK_SMALL snakehead::str kind(Base<snakehead::Int>* b)
+SNK_SMALL str kind(Base<Int>* b)
 {
-    SNK_DEF("kind", 50, snakehead::str);
-    SNK_ROOTS(b, (snakehead::str) value_1, (snakehead::str) value_2);
+    SNK_DEF("kind", 50, str);  SNK_ROOTS(b, (str) value_1, (str) value_2);
 
-    if (snakehead::is_of_generic(b, snakehead::type_id("__main__", "Sub"))) {  SNK_KEEP(b);
+    if (py::is_of_generic(b, py::type_id("__main__", "Sub"))) {  SNK_KEEP(b);
         // L52: return f"sub {b.look()}"
-        snakehead::str value_1 = snakehead::format("sub ", b->look());
-                SNK_KEEP(value_1); SNK_CHECK_GC(52);
+        str value_1 = py::format("sub ", b->look());  SNK_KEEP(value_1); SNK_CHECK_GC(52);
         return value_1;
     } else {  SNK_KEEP(b);
     }
             SNK_GC();
-    if (snakehead::is_of_generic(b, snakehead::type_id("__main__", "Fixed")) ||
-            snakehead::is_of_generic(b, snakehead::type_id("__main__", "Lst"))) {  SNK_KEEP(b);
+    if (py::is_of_generic(b, py::type_id("__main__", "Fixed")) ||
+            py::is_of_generic(b, py::type_id("__main__", "Lst"))) {  SNK_KEEP(b);
         // L54: return f"fixed {b.look()}"
-        snakehead::str value_2 = snakehead::format("fixed ", b->look());
-                SNK_KEEP(value_2); SNK_CHECK_GC(54);
+        str value_2 = py::format("fixed ", b->look());  SNK_KEEP(value_2); SNK_CHECK_GC(54);
         return value_2;
     } else {  SNK_KEEP(b);
     }
@@ -52,83 +51,63 @@ SNK_SMALL snakehead::str kind(Base<snakehead::Int>* b)
 void main()
 {
     SNK_DEF("main", 58, void);
-    SNK_ROOTS((snakehead::stack<Lst<snakehead::Int>>) lst_obj,
-            (snakehead::stack<Fn<snakehead::str>>) fn_obj,
-            (snakehead::stack<G<snakehead::Int>>) g_obj, (Base<snakehead::Int>*) a,
-            (Base<snakehead::Int>*) b, (Base<snakehead::list<snakehead::Int>>*) c,
-            (Base<snakehead::fn<snakehead::Int(snakehead::str)>>*) d, (Plain*) e,
-            (Base<snakehead::Int>*) f, (snakehead::str) kind_1, (snakehead::str) kind_2,
-            (snakehead::str) kind_3, (snakehead::list<bool>) snk_h_comp_80_10,
-            (snakehead::shadow::ErasedWide) snk_held_1, (Base<snakehead::Int>*) snk_h_v_x_80_10);
+    SNK_ROOTS((py::stack<Lst<Int>>) lst_obj, (py::stack<Fn<str>>) fn_obj, (py::stack<G<Int>>) g_obj,
+            (Base<Int>*) a, (Base<Int>*) b, (Base<list<Int>>*) c, (Base<fn<Int(str)>>*) d,
+            (Plain*) e, (Base<Int>*) f, (str) kind_1, (str) kind_2, (str) kind_3, (list<bool>) comp,
+            (py::shadow::ErasedWide) held, (Base<Int>*) x);
 
-    snakehead::stack<Lst<snakehead::Int>> lst_obj;  SNK_KEEP(lst_obj);
-    snakehead::stack<Fn<snakehead::str>> fn_obj;  SNK_KEEP(fn_obj);
-    snakehead::stack<G<snakehead::Int>> g_obj;  SNK_KEEP(g_obj);
-    Base<snakehead::Int>* a = snakehead::init(
-            snakehead::make<Sub<snakehead::Int, snakehead::str>>(), 1, "x");
-            SNK_KEEP(a); SNK_CHECK(59);
-    snakehead::print(snakehead::is_of_generic(a, snakehead::type_id("__main__", "Sub")),
-            snakehead::is_of_generic(a, snakehead::type_id("__main__", "Fixed")), a != nullptr);
+    py::stack<Lst<Int>> lst_obj;  SNK_KEEP(lst_obj);
+    py::stack<Fn<str>> fn_obj;  SNK_KEEP(fn_obj);
+    py::stack<G<Int>> g_obj;  SNK_KEEP(g_obj);
+    Base<Int>* a = py::init(py::make<Sub<Int, str>>(), 1, "x");  SNK_KEEP(a); SNK_CHECK(59);
+    py::print(py::is_of_generic(a, py::type_id("__main__", "Sub")),
+            py::is_of_generic(a, py::type_id("__main__", "Fixed")), a != none);
             SNK_KEEP(a); SNK_GC();
-    Base<snakehead::Int>* b = snakehead::init(snakehead::make<Fixed<snakehead::str>>(), "x");
-            SNK_KEEP(b); SNK_CHECK(61);
-    snakehead::print(snakehead::is_of_generic(b, snakehead::type_id("__main__", "Sub")),
-            snakehead::is_of_generic(b, snakehead::type_id("__main__", "Fixed")));
-            SNK_KEEP(b); SNK_GC();
-    Base<snakehead::list<snakehead::Int>>* c = snakehead::init_rooted(lst_obj.make(), 3);
-            SNK_KEEP(c); SNK_CHECK_GC(63);
-    snakehead::print(snakehead::is_of_generic(c, snakehead::type_id("__main__", "Lst")));
-            SNK_KEEP(c); SNK_GC();
-    Base<snakehead::fn<snakehead::Int(snakehead::str)>>* d =
-            snakehead::init(fn_obj.make(), ::snk::isinstance_generic_below::num, "a");
+    Base<Int>* b = py::init(py::make<Fixed<str>>(), "x");  SNK_KEEP(b); SNK_CHECK(61);
+    py::print(py::is_of_generic(b, py::type_id("__main__", "Sub")),
+            py::is_of_generic(b, py::type_id("__main__", "Fixed")));  SNK_KEEP(b); SNK_GC();
+    Base<list<Int>>* c = py::init_rooted(lst_obj.make(), 3);  SNK_KEEP(c); SNK_CHECK_GC(63);
+    py::print(py::is_of_generic(c, py::type_id("__main__", "Lst")));  SNK_KEEP(c); SNK_GC();
+    Base<fn<Int(str)>>* d = py::init(fn_obj.make(), isinstance_generic_below::num, "a");
             SNK_KEEP(d); SNK_CHECK_GC(65);
-    snakehead::print(snakehead::is_of_generic(d, snakehead::type_id("__main__", "Fn")));
-            SNK_KEEP(d); SNK_GC();
-    Plain* e = snakehead::init(g_obj.make(), 3);  SNK_KEEP(e); SNK_GC();
-    snakehead::print(snakehead::is_of_generic(e, snakehead::type_id("__main__", "G")));
-            SNK_KEEP(e); SNK_GC();
-    if (snakehead::is_of_generic(a, snakehead::type_id("__main__", "Sub"))) {  SNK_KEEP(a);
-        snakehead::print("sub");  SNK_GC();
+    py::print(py::is_of_generic(d, py::type_id("__main__", "Fn")));  SNK_KEEP(d); SNK_GC();
+    Plain* e = py::init(g_obj.make(), 3);  SNK_KEEP(e); SNK_GC();
+    py::print(py::is_of_generic(e, py::type_id("__main__", "G")));  SNK_KEEP(e); SNK_GC();
+    if (py::is_of_generic(a, py::type_id("__main__", "Sub"))) {  SNK_KEEP(a);
+        py::print("sub");  SNK_GC();
     } else {  SNK_KEEP(a);
     }
             SNK_GC();
-    if (snakehead::is_of_generic(a, snakehead::type_id("__main__", "Fixed"))) {  SNK_KEEP(a);
-        snakehead::print("fixed");  SNK_GC();
+    if (py::is_of_generic(a, py::type_id("__main__", "Fixed"))) {  SNK_KEEP(a);
+        py::print("fixed");  SNK_GC();
     } else {  SNK_KEEP(a);
-        if (snakehead::is_of_generic(a, snakehead::type_id("__main__", "Sub"))) {  SNK_KEEP(a);
-            snakehead::print("match");  SNK_GC();
+        if (py::is_of_generic(a, py::type_id("__main__", "Sub"))) {  SNK_KEEP(a);
+            py::print("match");  SNK_GC();
         } else {  SNK_KEEP(a);
-            snakehead::print("none");  SNK_GC();
+            py::print("none");  SNK_GC();
         }
                 SNK_GC();
     }
             SNK_GC();
-    Base<snakehead::Int>* f = b;  SNK_KEEP(f);
+    Base<Int>* f = b;  SNK_KEEP(f);
     // L79: print(isinstance(f, Sub), isinstance(f, Fixed), kind(a), kind(b), kind(None))
-    snakehead::str kind_1 = ::snk::isinstance_generic_below::kind(a);
-            SNK_KEEP(kind_1); SNK_CHECK(79);
-    snakehead::str kind_2 = ::snk::isinstance_generic_below::kind(b);
-            SNK_KEEP(kind_2); SNK_CHECK(79);
-    snakehead::str kind_3 = ::snk::isinstance_generic_below::kind(nullptr);
-            SNK_KEEP(kind_3); SNK_CHECK(79);
-    snakehead::print(snakehead::is_of_generic(f, snakehead::type_id("__main__", "Sub")),
-            snakehead::is_of_generic(f, snakehead::type_id("__main__", "Fixed")), kind_1, kind_2,
-            kind_3);  SNK_KEEP(f, kind_1, kind_2, kind_3); SNK_CHECK_GC(79);
+    str kind_1 = isinstance_generic_below::kind(a);  SNK_KEEP(kind_1); SNK_CHECK(79);
+    str kind_2 = isinstance_generic_below::kind(b);  SNK_KEEP(kind_2); SNK_CHECK(79);
+    str kind_3 = isinstance_generic_below::kind(nullptr);  SNK_KEEP(kind_3); SNK_CHECK(79);
+    py::print(py::is_of_generic(f, py::type_id("__main__", "Sub")),
+            py::is_of_generic(f, py::type_id("__main__", "Fixed")), kind_1, kind_2, kind_3);
+            SNK_KEEP(f, kind_1, kind_2, kind_3); SNK_CHECK_GC(79);
     // L80: print([isinstance(x, (Sub, Fixed)) for x in [a, b]])
-    snakehead::list<bool> snk_h_comp_80_10;  SNK_KEEP(snk_h_comp_80_10);
+    list<bool> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_1 = snakehead::list<Base<snakehead::Int>*>{a, b};  SNK_KEEP(snk_held_1);
-        for (Base<snakehead::Int>* snk_h_v_x_80_10 : snk_held_1) {
-                    SNK_KEEP(snk_h_v_x_80_10); SNK_GC_POLL(80);
-            snk_h_comp_80_10.append(snakehead::is_of_generic(snk_h_v_x_80_10,
-                    snakehead::type_id("__main__", "Sub")) ||
-                    snakehead::is_of_generic(snk_h_v_x_80_10,
-                    snakehead::type_id("__main__", "Fixed")));  SNK_KEEP(snk_h_v_x_80_10);
+        auto&& held = list<Base<Int>*>{a, b};  SNK_KEEP(held);
+        for (Base<Int>* x : held) {  SNK_KEEP(x); SNK_GC_POLL(80);
+            comp.append(py::is_of_generic(x, py::type_id("__main__", "Sub")) ||
+                    py::is_of_generic(x, py::type_id("__main__", "Fixed")));  SNK_KEEP(x);
         }
     }
             SNK_DROP(c, d, e, f, kind_1, kind_2, kind_3);
-    snakehead::print(snk_h_comp_80_10);
-            SNK_KEEP(snk_h_comp_80_10); SNK_DROP(snk_h_comp_80_10); SNK_GC();
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_GC();
 }
 
 // isinstance_generic_below.py's top, which the initialisation runs.
@@ -136,21 +115,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::isinstance_generic_below::main();  SNK_CHECK_GC(83);
+    isinstance_generic_below::main();  SNK_CHECK_GC(83);
 }
 
 // The module's initialisation (isinstance_generic_below.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -159,17 +138,15 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::isinstance_generic_below::snk_h_init();  SNK_CHECK(83);
+    isinstance_generic_below::snk_h_init();  SNK_CHECK(83);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Plain::trace_fields(snakehead::Tracer&) const {}
+void Plain::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0,
-        &Plain::descriptor};
-const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
-        snakehead::type_id("__main__", "Plain"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Plain>};
+const py::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0, &Plain::descriptor};
+const py::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
+        py::type_id("__main__", "Plain"), py::Kind::Class, 0, py::object_offset_of<Plain>};
 
 }  // namespace snk::isinstance_generic_below

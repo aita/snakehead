@@ -18,29 +18,30 @@ import snakehead;
 
 namespace snk::finally_inner_loop {
 
-snakehead::Int first_closure_0::operator()(snakehead::list<snakehead::Int> xs)
-{
-    SNK_DEF("first", 19, snakehead::Int);
+using py::ValueError, py::fn, py::str;
 
-    for (snakehead::Int x : xs) {  SNK_POLL(20);
+constexpr const char* snk_file_ = "finally_inner_loop.py";
+
+Int first_closure_0::operator()(list<Int> xs)
+{
+    SNK_DEF("first", 19, Int);
+
+    for (Int x : xs) {  SNK_POLL(20);
         return x;
     }
     return -1;
 }
 
 // L5: def cleanup(items: list[int]) -> int:
-snakehead::Int cleanup(snakehead::list<snakehead::Int> items)
+Int cleanup(list<Int> items)
 {
-    SNK_DEF("cleanup", 5, snakehead::Int);
+    SNK_DEF("cleanup", 5, Int);
 
-    snakehead::Int total = 0;
-            SNK_ROOTS(items, total, (snakehead::Int) i,
-                    (snakehead::fn<snakehead::Int(snakehead::list<snakehead::Int>)>) first,
-                    (snakehead::Int) result_1);
+    Int total = 0;  SNK_ROOTS(items, total, (Int) i, (fn<Int(list<Int>)>) first, (Int) result_1);
     SNK_TRY {
-        total = snakehead::list_sum(items);  SNK_KEEP(total, items); SNK_GC();
+        total = py::list_sum(items);  SNK_KEEP(total, items); SNK_GC();
     } SNK_FINALLY {
-        for (snakehead::Int i : items) {  SNK_KEEP(i); SNK_POLL(10);
+        for (Int i : items) {  SNK_KEEP(i); SNK_POLL(10);
             if (i < 0) {
                 continue;
             }
@@ -53,12 +54,10 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> items)
             break;
         }
 
-        snakehead::fn<snakehead::Int(snakehead::list<snakehead::Int>)> first = first_closure_0{};
-                SNK_KEEP(first);
+        fn<Int(list<Int>)> first = first_closure_0{};  SNK_KEEP(first);
 
         // L24: total += first(items)
-        snakehead::Int result_1 = first(items);
-                SNK_KEEP(result_1, items); SNK_DROP(first); SNK_CHECK_GC(24);
+        Int result_1 = first(items);  SNK_KEEP(result_1, items); SNK_DROP(first); SNK_CHECK_GC(24);
         total += result_1;  SNK_KEEP(total);
     } SNK_END_TRY
     return total;
@@ -70,24 +69,23 @@ void nested()
     SNK_DEF("nested", 28, void);
 
     for (std::int64_t round = 0; round < 2; ) {  SNK_GC_POLL(29);
-        const std::int64_t round_end_1 = snakehead::range_block_end(round, 2, 1);
+        const std::int64_t round_end_1 = py::range_block_end(round, 2, 1);
         for (; round < round_end_1; round++) {  SNK_GC();
             SNK_TRY {
                 if (round == 1) {
                     // L32: raise ValueError("boom")
-                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                            snakehead::box(snakehead::str("boom"))), 32);
+                    SNK_RAISE(py::exception_with<ValueError>(py::box(str("boom"))), 32);
                 }
-            } SNK_EXCEPT(snakehead::ValueError, e) {
+            } SNK_EXCEPT(ValueError, e) {
                 // L34: print("caught", e)
-                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(34);
-                snakehead::print("caught", tmp_1);  SNK_CHECK(34);
+                str tmp_1 = py::exception_str(e);  SNK_CHECK(34);
+                py::print("caught", tmp_1);  SNK_CHECK(34);
             } SNK_FINALLY {
                 for (std::int64_t j = 0; j < 5; j++) {  SNK_GC();
                     if (j == 2) {
                         break;
                     }
-                    snakehead::print(round, j);
+                    py::print(round, j);
                 }
             } SNK_END_TRY
         }
@@ -97,34 +95,32 @@ void nested()
 // finally_inner_loop.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::Int) cleanup_1, (snakehead::Int) cleanup_2);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) cleanup_1, (Int) cleanup_2);
 
     // L42: print(cleanup([1, -2, 3, 20, 4]))
 
-    snakehead::Int cleanup_1 = ::snk::finally_inner_loop::cleanup(
-            snakehead::list<snakehead::Int>{1, -2, 3, 20, 4});
+    Int cleanup_1 = finally_inner_loop::cleanup(list<Int>{1, -2, 3, 20, 4});
             SNK_KEEP(cleanup_1); SNK_CHECK_GC(42);
-    snakehead::print(cleanup_1);  SNK_KEEP(cleanup_1); SNK_CHECK_GC(42);
+    py::print(cleanup_1);  SNK_KEEP(cleanup_1); SNK_CHECK_GC(42);
     // L43: print(cleanup([]))
-    snakehead::Int cleanup_2 = ::snk::finally_inner_loop::cleanup(
-            snakehead::list<snakehead::Int>());  SNK_KEEP(cleanup_2); SNK_CHECK_GC(43);
-    snakehead::print(cleanup_2);  SNK_KEEP(cleanup_2); SNK_CHECK_GC(43);
-    ::snk::finally_inner_loop::nested();  SNK_CHECK(44);
+    Int cleanup_2 = finally_inner_loop::cleanup(list<Int>());
+            SNK_KEEP(cleanup_2); SNK_CHECK_GC(43);
+    py::print(cleanup_2);  SNK_KEEP(cleanup_2); SNK_CHECK_GC(43);
+    finally_inner_loop::nested();  SNK_CHECK(44);
 }
 
 // The module's initialisation (finally_inner_loop.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -133,11 +129,11 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::finally_inner_loop::snk_h_init();  SNK_CHECK(42);
+    finally_inner_loop::snk_h_init();  SNK_CHECK(42);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void first_closure_0::trace_fields(snakehead::Tracer&) const {}
+void first_closure_0::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::finally_inner_loop

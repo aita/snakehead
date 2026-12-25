@@ -17,9 +17,14 @@ export module masked_shift;
 
 import snakehead;
 
-export namespace snk::masked_shift {
+namespace snk::masked_shift {
 
-inline constexpr const char* snk_file_ = "masked_shift.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::list;
+
+}  // namespace snk::masked_shift
+
+export namespace snk::masked_shift {
 
 constexpr std::int64_t M32 = std::int64_t{4294967295};
 constexpr std::int64_t M63 = std::int64_t{9223372036854775807};
@@ -28,32 +33,32 @@ constexpr std::int64_t LOW = (-std::int64_t{9223372036854775807} - 1);
 
 // L13: class Rng:
 // A 32-bit xorshift: the idiom the masked shift is for.
-struct Rng : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int state_{};
+struct Rng : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int state_{};
 
     // L16: def __init__(self, seed: int) -> None:
-    SNK_SMALL void init_(snakehead::Int seed);
+    SNK_SMALL void init_(Int seed);
 
     // L19: def next(self) -> int:
-    SNK_SMALL snakehead::Int next();
+    SNK_SMALL Int next();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: def masked(x: int, n: int) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> masked(snakehead::Int x, snakehead::Int n);
+SNK_SMALL list<Int> masked(Int x, Int n);
 
 // L32: def calls(log: list[int], v: int) -> int:
-SNK_SMALL snakehead::Int calls(snakehead::list<snakehead::Int> log, snakehead::Int v);
+SNK_SMALL Int calls(list<Int> log, Int v);
 
 // L37: def mods(a: int, b: int) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> mods(snakehead::Int a, snakehead::Int b);
+SNK_SMALL list<Int> mods(Int a, Int b);
 
 // L41: def lowest(a: int, b: int) -> list[int]:
 // With the lowest int, which has no negation.
-SNK_SMALL snakehead::list<snakehead::Int> lowest(snakehead::Int a, snakehead::Int b);
+SNK_SMALL list<Int> lowest(Int a, Int b);
 
 // L46: def main() -> None:
 void main();

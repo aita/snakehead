@@ -19,19 +19,16 @@ export module assign_reads_itself;
 
 import snakehead;
 
-export namespace snk::assign_reads_itself {
-
-inline constexpr const char* snk_file_ = "assign_reads_itself.py";
-
-}  // namespace snk::assign_reads_itself
-
 namespace snk::assign_reads_itself {
+
+namespace py = snakehead;
+using py::Int, py::Optional, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -43,7 +40,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -61,19 +58,19 @@ inline bool g{};
 SNK_SMALL bool no();
 
 // L9: def bad(text: str) -> bool:
-bool bad(snakehead::str text);
+bool bad(str text);
 
 // L13: def reads(r: bool, n: int, x: int | None) -> None:
-void reads(bool r, snakehead::Int n, std::variant<snakehead::Int, std::monostate> x);
+void reads(bool r, Int n, Optional<Int> x);
 
 // L40: def raises() -> None:
 void raises();
 
 // L58: def nested(r: bool, s: bool, n: int) -> None:
-void nested(bool r, bool s, snakehead::Int n);
+void nested(bool r, bool s, Int n);
 
 // L78: def raised(r: bool, n: int) -> None:
-void raised(bool r, snakehead::Int n);
+void raised(bool r, Int n);
 
 // assign_reads_itself.py's top, which the initialisation runs.
 void snk_h_top();

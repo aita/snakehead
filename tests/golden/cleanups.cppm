@@ -15,17 +15,22 @@ export module cleanups;
 
 import snakehead;
 
+namespace snk::cleanups {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::cleanups
+
 export namespace snk::cleanups {
 
-inline constexpr const char* snk_file_ = "cleanups.py";
-
-void inner(snakehead::list<snakehead::Int> xs);
+void inner(list<Int> xs);
 
 // L6: def outer(xs: list[int], zero: int) -> None:
-void outer(snakehead::list<snakehead::Int> xs, snakehead::Int zero);
+void outer(list<Int> xs, Int zero);
 
 // L13: def inner(xs: list[int]) -> None:
-void inner(snakehead::list<snakehead::Int> xs);
+void inner(list<Int> xs);
 
 // L20: def main() -> None:
 void main();

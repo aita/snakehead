@@ -19,18 +19,22 @@ import snakehead;
 
 namespace snk::dict_views_key_errors {
 
+using py::ValueError, py::str;
+
+constexpr const char* snk_file_ = "dict_views_key_errors.py";
+
 // L5: def __init__(self, n: int) -> None:
-SNK_SMALL void K1::init_(snakehead::Int n)
+SNK_SMALL void K1::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L8: def __hash__(self) -> int:
-SNK_SMALL snakehead::Int K1::hash_()
+SNK_SMALL Int K1::hash_()
 {
-    SNK_DEF("__hash__", 8, snakehead::Int);
+    SNK_DEF("__hash__", 8, Int);
 
-    return snakehead::hash_int(n);
+    return py::hash_int(this->n);
 }
 
 // L11: def __eq__(self, o: object) -> bool:
@@ -38,44 +42,41 @@ bool K1::eq_(K1* o)
 {
     SNK_DEF("__eq__", 11, bool);
 
-    if (n > 5) {
+    if (this->n > 5) {
         // L13: raise ValueError("eq")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("eq"))), 13);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("eq"))), 13);
     }
-    return o->n == n;
+    return o->n == this->n;
 }
 
 // L17: def f(m: dict[K1, int]) -> int:
-snakehead::Int f(snakehead::dict<K1*, snakehead::Int> m)
+Int f(dict<K1*, Int> m)
 {
-    SNK_DEF("f", 17, snakehead::Int);
+    SNK_DEF("f", 17, Int);
 
-    snakehead::Int t = 0;
-            SNK_ROOTS(m, t, (K1*) k, (snakehead::shadow::ErasedWide) snk_held_1,
-                    (std::pair<K1*, snakehead::Int>) snk_h_item19_8, (K1*) k_item_1,
-                    (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) w);
+    Int t = 0;
+            SNK_ROOTS(m, t, (K1*) k, (py::shadow::ErasedWide) held, (std::pair<K1*, Int>) item19_8,
+                    (K1*) k_item_1, (py::shadow::ErasedWide) held_2, (Int) w);
     K1* k;
     {
-        auto&& snk_held_1 = m.items();  SNK_KEEP(snk_held_1); SNK_GC();
-        for (std::pair<K1*, snakehead::Int> snk_h_item19_8 : snk_held_1) {
-                    SNK_KEEP(snk_h_item19_8); SNK_GC_POLL(19);
+        auto&& held = m.items();  SNK_KEEP(held); SNK_GC();
+        for (std::pair<K1*, Int> item19_8 : held) {  SNK_KEEP(item19_8); SNK_GC_POLL(19);
             // L19: for k, v in m.items():
-            std::pair<K1*, snakehead::Int> values_1 = snk_h_item19_8;
+            std::pair<K1*, Int> values_1 = item19_8;
             k = values_1.first;  SNK_KEEP(k);
-            snakehead::Int v = values_1.second;
-            t = snakehead::own::add<3>(t, k->n + v);  SNK_KEEP(t);
+            Int v = values_1.second;
+            t = py::own::add<3>(t, k->n + v);  SNK_KEEP(t);
         }
     }
     for (K1* k_item_1 : m) {  SNK_KEEP(k_item_1); SNK_GC();
         k = k_item_1;  SNK_KEEP(k); SNK_POLL(21);
-        t = snakehead::own::add<1>(t, k->n);  SNK_KEEP(t);
+        t = py::own::add<1>(t, k->n);  SNK_KEEP(t);
     }
             SNK_DROP(k);
     {
-        auto&& snk_held_2 = m.values();  SNK_KEEP(snk_held_2); SNK_GC();
-        for (snakehead::Int w : snk_held_2) {  SNK_KEEP(w); SNK_GC_POLL(23);
-            t = snakehead::own::add<1>(t, w);  SNK_KEEP(t);
+        auto&& held_2 = m.values();  SNK_KEEP(held_2); SNK_GC();
+        for (Int w : held_2) {  SNK_KEEP(w); SNK_GC_POLL(23);
+            t = py::own::add<1>(t, w);  SNK_KEEP(t);
         }
     }
     return t;
@@ -85,60 +86,50 @@ snakehead::Int f(snakehead::dict<K1*, snakehead::Int> m)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<K1>) k1_obj, (snakehead::Int) f_1, (snakehead::Int) item_1,
-            (snakehead::str) snk_h_print_text0_38_4);
+    SNK_ROOTS((py::stack<K1>) k1_obj, (Int) f_1, (Int) item_1, (str) print_text0);
 
-    snakehead::stack<K1> k1_obj;  SNK_KEEP(k1_obj);
+    py::stack<K1> k1_obj;  SNK_KEEP(k1_obj);
 
     // L28: print(f({K1(1): 2, K1(3): 4}))
-    snakehead::dict<K1*, snakehead::Int> tmp_1 =
-            snakehead::dict<K1*, snakehead::Int>{{snakehead::init(snakehead::make<K1>(), 1), 2},
-            {snakehead::init(snakehead::make<K1>(), 3), 4}};  SNK_CHECK(28);
-    snakehead::Int f_1 = ::snk::dict_views_key_errors::f(tmp_1);  SNK_KEEP(f_1); SNK_CHECK_GC(28);
-    snakehead::print(f_1);  SNK_KEEP(f_1); SNK_CHECK_GC(28);
+    dict<K1*, Int> tmp_1 = dict<K1*, Int>{{py::init(py::make<K1>(), 1), 2},
+            {py::init(py::make<K1>(), 3), 4}};  SNK_CHECK(28);
+    Int f_1 = dict_views_key_errors::f(tmp_1);  SNK_KEEP(f_1); SNK_CHECK_GC(28);
+    py::print(f_1);  SNK_KEEP(f_1); SNK_CHECK_GC(28);
 
     // L30: d = {K1(1): 2}
-    snakehead::dict<K1*, snakehead::Int> tmp_2 =
-            snakehead::dict<K1*, snakehead::Int>{{snakehead::init(snakehead::make<K1>(), 1), 2}};
-            SNK_CHECK(30);
-    ::snk::dict_views_key_errors::d =
-            snakehead::stored_global<snakehead::dict<K1*, snakehead::Int>>(tmp_2);  SNK_CHECK(30);
+    dict<K1*, Int> tmp_2 = dict<K1*, Int>{{py::init(py::make<K1>(), 1), 2}};  SNK_CHECK(30);
+    dict_views_key_errors::d = py::stored_global<dict<K1*, Int>>(tmp_2);  SNK_CHECK(30);
     SNK_TRY {
         // L32: print(K1(9) in d, d[K1(1)])
-        bool tmp_3 = ::snk::dict_views_key_errors::d.contains(snakehead::init(k1_obj.make(), 9));
+        bool tmp_3 = dict_views_key_errors::d.contains(py::init(k1_obj.make(), 9));
                 SNK_CHECK_GC(32);
-        snakehead::Int item_1{};
-        SNK_REQUIRE(::snk::dict_views_key_errors::d.item(snakehead::init(snakehead::make<K1>(), 1),
-                item_1), 32);  SNK_KEEP(item_1); SNK_GC();
-        snakehead::print(tmp_3, item_1);  SNK_KEEP(item_1); SNK_CHECK_GC(32);
-        ::snk::dict_views_key_errors::d.set(snakehead::init(snakehead::make<K1>(), 17), 1);
-                SNK_CHECK(33);
+        Int item_1{};
+        SNK_REQUIRE(dict_views_key_errors::d.item(py::init(py::make<K1>(), 1), item_1), 32);
+                SNK_KEEP(item_1); SNK_GC();
+        py::print(tmp_3, item_1);  SNK_KEEP(item_1); SNK_CHECK_GC(32);
+        dict_views_key_errors::d.set(py::init(py::make<K1>(), 17), 1);  SNK_CHECK(33);
         for (std::int64_t i_i_1 = 0; i_i_1 < 20; ) {  SNK_GC_POLL(34);
-            const std::int64_t i_i_1_end_1 = snakehead::range_block_end(i_i_1, 20, 1);
+            const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 20, 1);
             for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
-                ::snk::dict_views_key_errors::i = i_i_1;
-                ::snk::dict_views_key_errors::snk_h_set_i = true;
+                dict_views_key_errors::i = i_i_1;
+                dict_views_key_errors::snk_h_set_i = true;
                 // L35: d[K1(i)] = i
-                snakehead::Int i_1 = ::snk::dict_views_key_errors::i;
-                snakehead::Int i_2 = ::snk::dict_views_key_errors::i;
-                ::snk::dict_views_key_errors::d.set(snakehead::init(snakehead::make<K1>(), i_2),
-                        i_1);  SNK_CHECK(35);
+                Int i_1 = dict_views_key_errors::i;
+                Int i_2 = dict_views_key_errors::i;
+                dict_views_key_errors::d.set(py::init(py::make<K1>(), i_2), i_1);  SNK_CHECK(35);
             }
         }
         // L36: print(f(d))
-        snakehead::Int f_2 = ::snk::dict_views_key_errors::f(::snk::dict_views_key_errors::d);
-                SNK_CHECK(36);
-        snakehead::print(f_2);  SNK_CHECK_GC(36);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        Int f_2 = dict_views_key_errors::f(dict_views_key_errors::d);  SNK_CHECK(36);
+        py::print(f_2);  SNK_CHECK_GC(36);
+    } SNK_EXCEPT(ValueError, e) {
         // L38: print(e, len(d))
         // L38: print(e, len(d))
-        snakehead::Int tmp_4 = snakehead::len(::snk::dict_views_key_errors::d);  SNK_CHECK(38);
-        std::int64_t snk_h_print_arg1_38_4 = tmp_4.value();
-        snakehead::str snk_h_print_text0_38_4 = snakehead::exception_str(e);
-                SNK_KEEP(snk_h_print_text0_38_4); SNK_CHECK_GC(38);
-        snakehead::print(snk_h_print_text0_38_4, snk_h_print_arg1_38_4);
-                SNK_KEEP(snk_h_print_text0_38_4); SNK_DROP(snk_h_print_text0_38_4);
-                SNK_CHECK_GC(38);
+        Int tmp_4 = py::len(dict_views_key_errors::d);  SNK_CHECK(38);
+        std::int64_t print_arg1 = tmp_4.value();
+        str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(38);
+        py::print(print_text0, print_arg1);
+                SNK_KEEP(print_text0); SNK_DROP(print_text0); SNK_CHECK_GC(38);
     } SNK_END_TRY
 }
 
@@ -146,19 +137,19 @@ void snk_h_top()
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -167,14 +158,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dict_views_key_errors::snk_h_init();  SNK_CHECK(28);
+    dict_views_key_errors::snk_h_init();  SNK_CHECK(28);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void K1::trace_fields(snakehead::Tracer& t) const
+void K1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(K1, "K1", "__main__");

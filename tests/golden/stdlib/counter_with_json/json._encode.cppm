@@ -26,16 +26,19 @@ import snakehead;
 
 namespace snk::json::_encode {
 
-bool _plain(snakehead::str s);
-bool _plain_ascii(snakehead::str s);
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
+
+bool _plain(str s);
+bool _plain_ascii(str s);
 
 }  // namespace snk::json::_encode
 
 export namespace snk::json::_encode {
 
-snakehead::str encode_basestring(snakehead::str s);
-snakehead::str encode_basestring_ascii(snakehead::str s);
-snakehead::str float_text(double o, bool allow_nan);
+str encode_basestring(str s);
+str encode_basestring_ascii(str s);
+str float_text(double o, bool allow_nan);
 
 }  // namespace snk::json::_encode
 
@@ -43,11 +46,11 @@ namespace snk::json::_encode {
 
 // L23: class _Other(Exception):
 // A value json.encoder has to encode.
-struct Other_ : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Other_ : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 }  // namespace snk::json::_encode
@@ -55,51 +58,50 @@ struct Other_ : snakehead::Exception {
 export namespace snk::json::_encode {
 
 // L94: class PlainEncoder:
-struct PlainEncoder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct PlainEncoder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool ensure_ascii{};
     bool allow_nan{};
     bool sort_keys{};
-    std::variant<snakehead::str, std::monostate> indent{};
-    snakehead::str item_separator{};
-    snakehead::str key_separator{};
-    snakehead::list<snakehead::str> out_{};
+    Optional<str> indent{};
+    str item_separator{};
+    str key_separator{};
+    list<str> out_{};
 
-    SNK_SMALL void init_(bool ensure_ascii, bool allow_nan, bool sort_keys,
-            std::variant<snakehead::str, std::monostate> indent, snakehead::str item_separator,
-            snakehead::str key_separator);
+    SNK_SMALL void init_(bool ensure_ascii, bool allow_nan, bool sort_keys, Optional<str> indent,
+            str item_separator, str key_separator);
 
-    std::variant<snakehead::str, std::monostate> encode(snakehead::Any o);
+    Optional<str> encode(Any o);
 
-    void string(snakehead::str s);
+    void string(str s);
 
-    void value(snakehead::Any o, snakehead::Int level);
+    void value(Any o, Int level);
 
-    void array(snakehead::list<snakehead::Any> items, snakehead::Int level);
+    void array(list<Any> items, Int level);
 
-    void object(snakehead::dict<snakehead::str, snakehead::Any> items, snakehead::Int level);
+    void object(dict<str, Any> items, Int level);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::str HEX_{};
-inline snakehead::Int DEPTH_{};
+inline str HEX_{};
+inline Int DEPTH_{};
 
 }  // namespace snk::json::_encode
 
 namespace snk::json::_encode {
 
 // L27: def _escape(c: int) -> str:
-snakehead::str _escape(snakehead::Int c);
+str _escape(Int c);
 
 // L45: def _plain(s: str) -> bool:
 // Whether no character of s needs an escape (False may be wrong: a character that is not
 // printable and needs none).
-SNK_SMALL bool _plain(snakehead::str s);
+SNK_SMALL bool _plain(str s);
 
 // L51: def _plain_ascii(s: str) -> bool:
-SNK_SMALL bool _plain_ascii(snakehead::str s);
+SNK_SMALL bool _plain_ascii(str s);
 
 }  // namespace snk::json::_encode
 
@@ -107,20 +109,20 @@ export namespace snk::json::_encode {
 
 // L55: def encode_basestring(s: str) -> str:
 // Return a JSON representation of a Python string
-snakehead::str encode_basestring(snakehead::str s);
+str encode_basestring(str s);
 
 // L62: def encode_basestring_ascii(s: str) -> str:
 // Return an ASCII-only JSON representation of a Python string
-snakehead::str encode_basestring_ascii(snakehead::str s);
+str encode_basestring_ascii(str s);
 
 // L80: def float_text(o: float, allow_nan: bool) -> str:
-snakehead::str float_text(double o, bool allow_nan);
+str float_text(double o, bool allow_nan);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, HEX_);
-    snakehead::trace(snk_h_tracer, DEPTH_);
+    py::trace(tracer, HEX_);
+    py::trace(tracer, DEPTH_);
 }
 
 // ../../stdlib/json/_encode.py's top, which the initialisation runs.
@@ -131,135 +133,106 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class _Other for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_Other_p_{&Other_::descriptor, nullptr, 0, nullptr,
-        0, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Other_>())); },
-        "_Other", 0, nullptr, 0, &snakehead::dyn::clone_object<Other_>};
-inline const bool snk_dyn_Other_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Other_p_);
+inline const py::dyn::ClassTable snk_dyn_Other_p_{&Other_::descriptor, nullptr, 0, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Other_>())); }, "_Other", 0, nullptr, 0,
+        &py::dyn::clone_object<Other_>};
+inline const bool snk_dyn_Other_p_registered_ = py::dyn::register_class(&snk_dyn_Other_p_);
 
 // the names of class PlainEncoder for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_PlainEncoder_fields_[] = {
+inline const py::dyn::Field snk_dyn_PlainEncoder_fields_[] = {
     {"ensure_ascii",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<PlainEncoder*>(o)->ensure_ascii); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
+        [](Object* o) -> Any { return py::box(static_cast<PlainEncoder*>(o)->ensure_ascii); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<PlainEncoder*>(o)->ensure_ascii = x; }, true},
-    {"allow_nan",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<PlainEncoder*>(o)->allow_nan); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
-        static_cast<PlainEncoder*>(o)->allow_nan = x; }, true},
-    {"sort_keys",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<PlainEncoder*>(o)->sort_keys); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_bool(v); if (snakehead::raised()) return;
-        static_cast<PlainEncoder*>(o)->sort_keys = x; }, true},
-    {"indent",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<PlainEncoder*>(o)->indent); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v,
-        "str | None"); if (snakehead::raised()) return;
-        static_cast<PlainEncoder*>(o)->indent =
-        snakehead::stored<std::variant<snakehead::str, std::monostate>>(o, x); }, true},
+    {"allow_nan", [](Object* o) -> Any { return py::box(static_cast<PlainEncoder*>(o)->allow_nan);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v);
+        if (py::raised()) return; static_cast<PlainEncoder*>(o)->allow_nan = x; }, true},
+    {"sort_keys", [](Object* o) -> Any { return py::box(static_cast<PlainEncoder*>(o)->sort_keys);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v);
+        if (py::raised()) return; static_cast<PlainEncoder*>(o)->sort_keys = x; }, true},
+    {"indent", [](Object* o) -> Any { return py::dyn::boxed(static_cast<PlainEncoder*>(o)->indent);
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<str>>(v, "str | None"); if (py::raised()) return;
+        static_cast<PlainEncoder*>(o)->indent = py::stored<Optional<str>>(o, x); }, true},
     {"item_separator",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<PlainEncoder*>(o)->item_separator); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<PlainEncoder*>(o)->item_separator = snakehead::stored<snakehead::str>(o, x); },
-        true},
+        [](Object* o) -> Any { return py::box(static_cast<PlainEncoder*>(o)->item_separator); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<PlainEncoder*>(o)->item_separator = py::stored<str>(o, x); }, true},
     {"key_separator",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::box(static_cast<PlainEncoder*>(o)->key_separator); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_str(v); if (snakehead::raised()) return;
-        static_cast<PlainEncoder*>(o)->key_separator = snakehead::stored<snakehead::str>(o, x); },
-        true},
+        [](Object* o) -> Any { return py::box(static_cast<PlainEncoder*>(o)->key_separator); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<PlainEncoder*>(o)->key_separator = py::stored<str>(o, x); }, true},
     {"out",
-        [](snakehead::Object* o) -> snakehead::Any {
-         return snakehead::dyn::box_list(static_cast<PlainEncoder*>(o)->out_, "list[str]"); },
-        [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> snakehead::list<snakehead::str> {
-         return snakehead::dyn::to_list_str(v); }); if (snakehead::raised()) return;
-        static_cast<PlainEncoder*>(o)->out_ =
-        snakehead::stored<snakehead::list<snakehead::str>>(o, x); }, false,
-        [](snakehead::Object* o, snakehead::Object* set,
-        bool fill) { return snakehead::dyn::field_list(o, static_cast<PlainEncoder*>(o)->out_, set,
-        fill); }},
-};
-inline const snakehead::dyn::Param snk_dyn_PlainEncoder_params0_[] =
-        {{"ensure_ascii", 0, false}, {"allow_nan", 0, false}, {"sort_keys", 0, false},
-        {"indent", 0, false}, {"item_separator", 0, false}, {"key_separator", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PlainEncoder_params1_[] = {{"o", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PlainEncoder_params2_[] = {{"s", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PlainEncoder_params3_[] =
-        {{"o", 0, false}, {"level", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PlainEncoder_params4_[] =
-        {{"items", 0, false}, {"level", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_PlainEncoder_params5_[] =
-        {{"items", 0, false}, {"level", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_PlainEncoder_methods_[] = {
-    {"__init__", snk_dyn_PlainEncoder_params0_, 6,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bool(a[0]);
-        const auto a1_ = snakehead::dyn::to_bool(a[1]);
-        const auto a2_ = snakehead::dyn::to_bool(a[2]);
-        const auto a3_ = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(
-        a[3], "str | None"); const auto a4_ = snakehead::dyn::to_str(a[4]);
-        const auto a5_ = snakehead::dyn::to_str(a[5]);
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<PlainEncoder*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_); return snakehead::Any();
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<PlainEncoder*>(o)->out_,
+        "list[str]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+        if (py::raised()) return; static_cast<PlainEncoder*>(o)->out_ = py::stored<list<str>>(o, x);
+        }, false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<PlainEncoder*>(o)->out_, set, fill);
         }},
-    {"encode", snk_dyn_PlainEncoder_params1_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::dyn::boxed(static_cast<PlainEncoder*>(o)->encode(a[0])); }},
-    {"string", snk_dyn_PlainEncoder_params2_, 1,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_str(a[0]);
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<PlainEncoder*>(o)->string(a0_); return snakehead::Any(); }},
-    {"value", snk_dyn_PlainEncoder_params3_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<PlainEncoder*>(o)->value(a[0], a1_); return snakehead::Any(); }},
-    {"array", snk_dyn_PlainEncoder_params4_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_list(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<PlainEncoder*>(o)->array(a0_, a1_); return snakehead::Any(); }},
-    {"object", snk_dyn_PlainEncoder_params5_, 2,
-        [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_dict(a[0]);
-        const auto a1_ = snakehead::dyn::to_int(a[1]);
-        if (snakehead::raised()) return snakehead::Any();
-        static_cast<PlainEncoder*>(o)->object(a0_, a1_); return snakehead::Any(); }},
 };
-inline const snakehead::dyn::Param snk_dyn_PlainEncoder_init_[] =
+inline const py::dyn::Param snk_dyn_PlainEncoder_params0_[] =
         {{"ensure_ascii", 0, false}, {"allow_nan", 0, false}, {"sort_keys", 0, false},
         {"indent", 0, false}, {"item_separator", 0, false}, {"key_separator", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_PlainEncoder_{&PlainEncoder::descriptor,
+inline const py::dyn::Param snk_dyn_PlainEncoder_params1_[] = {{"o", 0, false}};
+inline const py::dyn::Param snk_dyn_PlainEncoder_params2_[] = {{"s", 0, false}};
+inline const py::dyn::Param snk_dyn_PlainEncoder_params3_[] =
+        {{"o", 0, false}, {"level", 0, false}};
+inline const py::dyn::Param snk_dyn_PlainEncoder_params4_[] =
+        {{"items", 0, false}, {"level", 0, false}};
+inline const py::dyn::Param snk_dyn_PlainEncoder_params5_[] =
+        {{"items", 0, false}, {"level", 0, false}};
+inline const py::dyn::Method snk_dyn_PlainEncoder_methods_[] = {
+    {"__init__", snk_dyn_PlainEncoder_params0_, 6,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bool(a[0]); const auto a1_ = py::dyn::to_bool(a[1]);
+        const auto a2_ = py::dyn::to_bool(a[2]);
+        const auto a3_ = py::dyn::to_union<Optional<str>>(a[3], "str | None");
+        const auto a4_ = py::dyn::to_str(a[4]); const auto a5_ = py::dyn::to_str(a[5]);
+        if (py::raised()) return Any();
+        static_cast<PlainEncoder*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_); return Any(); }},
+    {"encode", snk_dyn_PlainEncoder_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::boxed(static_cast<PlainEncoder*>(o)->encode(a[0])); }},
+    {"string", snk_dyn_PlainEncoder_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<PlainEncoder*>(o)->string(a0_); return Any(); }},
+    {"value", snk_dyn_PlainEncoder_params3_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
+        static_cast<PlainEncoder*>(o)->value(a[0], a1_); return Any(); }},
+    {"array", snk_dyn_PlainEncoder_params4_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_list(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any(); static_cast<PlainEncoder*>(o)->array(a0_, a1_);
+        return Any(); }},
+    {"object", snk_dyn_PlainEncoder_params5_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_dict(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any(); static_cast<PlainEncoder*>(o)->object(a0_, a1_);
+        return Any(); }},
+};
+inline const py::dyn::Param snk_dyn_PlainEncoder_init_[] =
+        {{"ensure_ascii", 0, false}, {"allow_nan", 0, false}, {"sort_keys", 0, false},
+        {"indent", 0, false}, {"item_separator", 0, false}, {"key_separator", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_PlainEncoder_{&PlainEncoder::descriptor,
         snk_dyn_PlainEncoder_fields_, 7, snk_dyn_PlainEncoder_methods_, 6, nullptr, 0, nullptr,
         snk_dyn_PlainEncoder_init_, 6,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_bool(a[0]);
-        const auto a1_ = snakehead::dyn::to_bool(a[1]);
-        const auto a2_ = snakehead::dyn::to_bool(a[2]);
-        const auto a3_ = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(
-        a[3], "str | None"); const auto a4_ = snakehead::dyn::to_str(a[4]);
-        const auto a5_ = snakehead::dyn::to_str(a[5]);
-        if (snakehead::raised()) return snakehead::Any();
-        return snakehead::box(static_cast<const snakehead::Object*>(
-        snakehead::init(snakehead::make<PlainEncoder>(), a0_, a1_, a2_, a3_, a4_, a5_))); },
-        "PlainEncoder.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<PlainEncoder>};
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_bool(a[0]);
+        const auto a1_ = py::dyn::to_bool(a[1]); const auto a2_ = py::dyn::to_bool(a[2]);
+        const auto a3_ = py::dyn::to_union<Optional<str>>(a[3], "str | None");
+        const auto a4_ = py::dyn::to_str(a[4]); const auto a5_ = py::dyn::to_str(a[5]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init(py::make<PlainEncoder>(), a0_, a1_, a2_, a3_, a4_, a5_))); },
+        "PlainEncoder.__init__", 0, nullptr, 0, &py::dyn::clone_object<PlainEncoder>};
 inline const bool snk_dyn_PlainEncoder_registered_ =
-        snakehead::dyn::register_class(&snk_dyn_PlainEncoder_);
+        py::dyn::register_class(&snk_dyn_PlainEncoder_);
 
 }  // namespace snk::json::_encode

@@ -18,87 +18,91 @@ export module mixed;
 
 import snakehead;
 
-export namespace snk::mixed {
+namespace snk::mixed {
 
-inline constexpr const char* snk_file_ = "mixed.py";
+namespace py = snakehead;
+using py::Generator, py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::mixed
+
+export namespace snk::mixed {
 
 constexpr std::int64_t LIMIT = 3 * 4;
 constexpr double SCALE = 0.5;
 
 // L13: @dataclass
 // L14: class Item:
-struct Item : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int name_len{};
+struct Item : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int name_len{};
     double weight{};
-    snakehead::Int tag{};
+    Int tag{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int name_len, double weight = 1.0, snakehead::Int tag = -1);
+    void init_(Int name_len, double weight = 1.0, Int tag = -1);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int value{};
-    snakehead::member<Node> next{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int value{};
+    py::member<Node> next{};
 
     // L21: def __init__(self, value: int) -> None:
-    SNK_SMALL void init_(snakehead::Int value);
+    SNK_SMALL void init_(Int value);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L64: def evens(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct evens final
-        : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct evens final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int n;
-    snakehead::Int k;
+    Int n;
+    Int k;
 
-    explicit evens(snakehead::Int n);
+    explicit evens(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: def tick(label: str, n: int) -> int:
-SNK_SMALL snakehead::Int tick(snakehead::str label, snakehead::Int n);
+SNK_SMALL Int tick(str label, Int n);
 
 // L31: def make(n: int, weight: float = 2.5, tag: int = 7) -> Item:
-SNK_SMALL Item* make(snakehead::Int n, double weight = 2.5, snakehead::Int tag = 7);
+SNK_SMALL Item* make(Int n, double weight = 2.5, Int tag = 7);
 
 // L35: def chain(n: int) -> Node:
-Node* chain(snakehead::Int n);
+Node* chain(Int n);
 
 // L45: def length(node: Node | None) -> int:
-snakehead::Int length(Node* node);
+Int length(Node* node);
 
 // L53: def minmax(xs: list[int]) -> tuple[int, int]:
-std::pair<snakehead::Int, snakehead::Int> minmax(snakehead::list<snakehead::Int> xs);
+std::pair<Int, Int> minmax(list<Int> xs);
 
 // L72: def main() -> None:
 void main();

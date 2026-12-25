@@ -17,30 +17,38 @@ export module methods_collect;
 
 import snakehead;
 
+namespace snk::methods_collect {
+
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Int, py::Iterator, py::Object, py::dict, py::list, py::set,
+        py::str;
+
+}  // namespace snk::methods_collect
+
 export namespace snk::methods_collect {
 
 inline constexpr const char* snk_file_ = "methods_collect.py";
 
-snakehead::Int churn(snakehead::Int n);
+Int churn(Int n);
 
 // L19: class Num:
-struct Num : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::str name{};
+struct Num : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    str name{};
 
     // L20: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L24: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Num* other);
 
     // L28: def __ne__(self, other: object) -> bool:
-    SNK_SMALL bool ne_(snakehead::Any other);
+    SNK_SMALL bool ne_(Any other);
 
     // L32: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     // L36: def __lt__(self, other: "Num") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(Num* other);
@@ -79,71 +87,71 @@ struct Num : snakehead::Object {
     SNK_SMALL bool snk_u_ZuZubool_Zu();
 
     // L85: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
     // L89: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
     // L93: def __format__(self, spec: str) -> str:
-    SNK_SMALL snakehead::str format_(snakehead::str spec);
+    SNK_SMALL str format_(str spec);
 
     // L97: def __call__(self, k: int) -> int:
-    SNK_SMALL snakehead::Int snk_u_ZuZucall_Zu(snakehead::Int k);
+    SNK_SMALL Int snk_u_ZuZucall_Zu(Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Num* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Num* a, Num* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Num* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Num* a, Num* b) { return py::py_eq(a, b); }
 
 // L102: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<Num*> xs{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Num*> xs{};
 
     // L103: def __init__(self, xs: list[Num]) -> None:
-    SNK_SMALL void init_(snakehead::list<Num*> xs);
+    SNK_SMALL void init_(list<Num*> xs);
 
     // L106: def __len__(self) -> int:
-    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
     // L110: def __getitem__(self, i: int) -> Num:
-    SNK_SMALL Num* snk_u_ZuZugetitem_Zu(snakehead::Int i);
+    SNK_SMALL Num* snk_u_ZuZugetitem_Zu(Int i);
 
     // L114: def __setitem__(self, i: int, x: Num) -> None:
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(snakehead::Int i, Num* x);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(Int i, Num* x);
 
     // L118: def __contains__(self, x: Num) -> bool:
     SNK_SMALL bool snk_u_ZuZucontains_Zu(Num* x);
 
     // L122: def __iter__(self) -> Iterator[Num]:
-    SNK_SMALL snakehead::Iterator<Num*>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<Num*>* snk_u_ZuZuiter_Zu();
 
     // L126: def __enter__(self) -> "Box":
     SNK_SMALL Box* enter_();
 
     // L130: def __exit__(self, *args: object) -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L134: @dataclass
 // L135: class Row:
-struct Row : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Num> a{};
-    snakehead::list<Num*> b{};
+struct Row : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Num> a{};
+    list<Num*> b{};
 
     // (the __init__ @dataclass generates)
-    void init_(Num* a, snakehead::list<Num*> b);
+    void init_(Num* a, list<Num*> b);
 
     // (the __repr__ @dataclass generates)
-    virtual snakehead::str repr_() const;
+    virtual str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (the __eq__ @dataclass generates)
     virtual bool eq_(const Row* snk_h_other) const;
@@ -151,73 +159,73 @@ struct Row : snakehead::Object {
     // L139: def __post_init__(self) -> None:
     SNK_SMALL void post_init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L144: @dataclass
 // L145: class Wide(Row):
 struct Wide : Row {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str c{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str c{};
 
     // (the __init__ @dataclass generates)
-    void init_(Num* a, snakehead::list<Num*> b, snakehead::str c = "c");
+    void init_(Num* a, list<Num*> b, str c = "c");
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const override;
+    str repr_() const override;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Row* snk_h_other_) const override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L149: @dataclass
 // L150: class Seen:
-struct Seen : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str a{};
+struct Seen : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str a{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str a);
+    void init_(str a);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // L153: def __post_init__(self) -> None:
     SNK_SMALL void post_init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L262: class Loud:
 // Its methods only print: in a program with threads a thread may wait for the output there, and
 //         others
 // collect meanwhile.
-struct Loud : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Loud : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L266: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L269: def said(self, what: str, r: bool) -> bool:
-    SNK_SMALL bool said(snakehead::str what, bool r);
+    SNK_SMALL bool said(str what, bool r);
 
     // L273: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Loud* other);
 
     // L277: def __ne__(self, other: object) -> bool:
-    SNK_SMALL bool ne_(snakehead::Any other);
+    SNK_SMALL bool ne_(Any other);
 
     // L281: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
     // L285: def __lt__(self, other: "Loud") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(Loud* other);
@@ -235,52 +243,52 @@ struct Loud : snakehead::Object {
     SNK_SMALL bool snk_u_ZuZubool_Zu();
 
     // L305: def __len__(self) -> int:
-    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
     // L309: def __contains__(self, k: int) -> bool:
-    SNK_SMALL bool snk_u_ZuZucontains_Zu(snakehead::Int k);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(Int k);
 
     // L313: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
     // L317: def __format__(self, spec: str) -> str:
-    SNK_SMALL snakehead::str format_(snakehead::str spec);
+    SNK_SMALL str format_(str spec);
 
     // L321: def __call__(self) -> int:
-    SNK_SMALL snakehead::Int snk_u_ZuZucall_Zu();
+    SNK_SMALL Int snk_u_ZuZucall_Zu();
 
     // L325: def __getitem__(self, i: int) -> int:
-    SNK_SMALL snakehead::Int snk_u_ZuZugetitem_Zu(snakehead::Int i);
+    SNK_SMALL Int snk_u_ZuZugetitem_Zu(Int i);
 
     // L329: def __setitem__(self, i: int, x: int) -> None:
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(snakehead::Int i, snakehead::Int x);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(Int i, Int x);
 
     // L333: def __iadd__(self, other: int) -> "Loud":
-    SNK_SMALL Loud* snk_u_ZuZuiadd_Zu(snakehead::Int other);
+    SNK_SMALL Loud* snk_u_ZuZuiadd_Zu(Int other);
 
     // L338: def __neg__(self) -> int:
-    SNK_SMALL snakehead::Int snk_u_ZuZuneg_Zu();
+    SNK_SMALL Int snk_u_ZuZuneg_Zu();
 
     // L342: def __enter__(self) -> int:
-    SNK_SMALL snakehead::Int enter_();
+    SNK_SMALL Int enter_();
 
     // L346: def __exit__(self, *args: object) -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Loud* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Loud* a, Loud* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Loud* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Loud* a, Loud* b) { return py::py_eq(a, b); }
 
 // L350: class Vague:
 // Its other is Any.
-struct Vague : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Vague : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L353: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L356: def __lt__(self, other: "Vague") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(Vague* other);
@@ -295,51 +303,51 @@ struct Vague : snakehead::Object {
     SNK_SMALL bool snk_u_ZuZuge_Zu(Vague* other);
 
     // L368: def __eq__(self, other: Any) -> bool:
-    SNK_SMALL bool eq_(snakehead::Any other);
+    SNK_SMALL bool eq_(Any other);
 
     // L372: def __ne__(self, other: Any) -> bool:
-    SNK_SMALL bool ne_(snakehead::Any other);
+    SNK_SMALL bool ne_(Any other);
 
     // L376: def __hash__(self) -> int:
-    SNK_SMALL snakehead::Int hash_();
+    SNK_SMALL Int hash_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Vague* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(Vague* a, Vague* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Vague* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Vague* a, Vague* b) { return py::py_eq(a, b); }
 
 // L380: @dataclass
 // L381: class Told:
-struct Told : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int a{};
+struct Told : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int a{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int a);
+    void init_(Int a);
 
     // L384: def __post_init__(self) -> None:
     SNK_SMALL void post_init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L388: @dataclass
 // L389: class ToldMore(Told):
 struct ToldMore : Told {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Loud> b{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Loud> b{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int a, Loud* b);
+    void init_(Int a, Loud* b);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: def churn(n: int) -> int:
 // Room taken and let go.
-snakehead::Int churn(snakehead::Int n);
+Int churn(Int n);
 
 // L158: def first(a: Num, b: Num) -> bool:
 SNK_SMALL bool first(Num* a, Num* b);
@@ -356,7 +364,7 @@ template <class T> bool upper(T a, T b)
     SNK_DEF("upper", 170, bool);
 
     // L171: return a > b
-    bool order_1 = snakehead::param_gt<T>(a, b);  SNK_CHECK_GC(171);
+    bool order_1 = py::param_gt<T>(a, b);  SNK_CHECK_GC(171);
     return order_1;
 }
 
@@ -366,7 +374,7 @@ template <class T> bool lower(T a, T b)
     SNK_DEF("lower", 174, bool);
 
     // L175: return a < b
-    bool order_1 = snakehead::param_lt<T>(a, b);  SNK_CHECK_GC(175);
+    bool order_1 = py::param_lt<T>(a, b);  SNK_CHECK_GC(175);
     return order_1;
 }
 
@@ -376,7 +384,7 @@ template <class T> bool upper_same(T a, T b)
     SNK_DEF("upper_same", 178, bool);
 
     // L179: return a >= b
-    bool order_1 = snakehead::param_ge<T>(a, b);  SNK_CHECK_GC(179);
+    bool order_1 = py::param_ge<T>(a, b);  SNK_CHECK_GC(179);
     return order_1;
 }
 
@@ -386,7 +394,7 @@ template <class T> bool lower_same(T a, T b)
     SNK_DEF("lower_same", 182, bool);
 
     // L183: return a <= b
-    bool order_1 = snakehead::param_le<T>(a, b);  SNK_CHECK_GC(183);
+    bool order_1 = py::param_le<T>(a, b);  SNK_CHECK_GC(183);
     return order_1;
 }
 
@@ -396,7 +404,7 @@ template <class T> bool equal(T a, T b)
     SNK_DEF("equal", 186, bool);
 
     // L187: return a == b
-    bool order_1 = snakehead::param_eq<T>(a, b);  SNK_CHECK_GC(187);
+    bool order_1 = py::param_eq<T>(a, b);  SNK_CHECK_GC(187);
     return order_1;
 }
 
@@ -406,7 +414,7 @@ template <class T> bool unequal(T a, T b)
     SNK_DEF("unequal", 190, bool);
 
     // L191: return a != b
-    bool order_1 = snakehead::param_ne<T>(a, b);  SNK_CHECK_GC(191);
+    bool order_1 = py::param_ne<T>(a, b);  SNK_CHECK_GC(191);
     return order_1;
 }
 
@@ -420,7 +428,7 @@ SNK_SMALL bool negated(Num* a);
 SNK_SMALL Num* one(Num* a, Num* b);
 
 // L206: def size(b: "Box") -> int:
-SNK_SMALL snakehead::Int size(Box* b);
+SNK_SMALL Int size(Box* b);
 
 // L210: def holds(b: "Box", x: Num) -> bool:
 SNK_SMALL bool holds(Box* b, Num* x);
@@ -429,28 +437,28 @@ SNK_SMALL bool holds(Box* b, Num* x);
 SNK_SMALL Seen* seen();
 
 // L218: def hashed(a: Num) -> int:
-SNK_SMALL snakehead::Int hashed(Num* a);
+SNK_SMALL Int hashed(Num* a);
 
 // L222: def key_of(d: dict[Num, int], a: Num) -> bool:
-SNK_SMALL bool key_of(snakehead::dict<Num*, snakehead::Int> d, Num* a);
+SNK_SMALL bool key_of(dict<Num*, Int> d, Num* a);
 
 // L226: def listed(xs: list[Num], a: Num) -> bool:
-SNK_SMALL bool listed(snakehead::list<Num*> xs, Num* a);
+SNK_SMALL bool listed(list<Num*> xs, Num* a);
 
 // L230: def equal_lists(xs: list[Num], ys: list[Num]) -> bool:
-SNK_SMALL bool equal_lists(snakehead::list<Num*> xs, snakehead::list<Num*> ys);
+SNK_SMALL bool equal_lists(list<Num*> xs, list<Num*> ys);
 
 // L234: def text(a: Num) -> str:
-SNK_SMALL snakehead::str text(Num* a);
+SNK_SMALL str text(Num* a);
 
 // L238: def called(a: Num) -> int:
-SNK_SMALL snakehead::Int called(Num* a);
+SNK_SMALL Int called(Num* a);
 
 // L242: def largest(xs: list[Num]) -> Num:
-Num* largest(snakehead::list<Num*> xs);
+Num* largest(list<Num*> xs);
 
 // L250: def made(n: int) -> Row:
-SNK_SMALL Row* made(snakehead::Int n);
+SNK_SMALL Row* made(Int n);
 
 template <class T> T chosen(T a, T b);
 
@@ -463,15 +471,15 @@ template <> inline Num* chosen<Num*>(Num* a, Num* b)
     return _gt_1 ? a : b;
 }
 
-template <> inline snakehead::Int chosen<snakehead::Int>(snakehead::Int a, snakehead::Int b)
+template <> inline Int chosen<Int>(Int a, Int b)
 {
-    SNK_DEF("chosen", 254, snakehead::Int);
+    SNK_DEF("chosen", 254, Int);
 
     return a > b ? a : b;
 }
 
 // L258: def compares(a: Num, b: Num) -> list[bool]:
-snakehead::list<bool> compares(Num* a, Num* b);
+list<bool> compares(Num* a, Num* b);
 
 // L393: def loud_gt(a: Loud, b: Loud) -> bool:
 SNK_SMALL bool loud_gt(Loud* a, Loud* b);
@@ -483,49 +491,49 @@ SNK_SMALL bool loud_ne(Loud* a, Loud* b);
 SNK_SMALL bool loud_eq(Loud* a, Loud* b);
 
 // L405: def loud_true(a: Loud) -> int:
-SNK_SMALL snakehead::Int loud_true(Loud* a);
+SNK_SMALL Int loud_true(Loud* a);
 
 // L409: def loud_not(a: Loud) -> bool:
 SNK_SMALL bool loud_not(Loud* a);
 
 // L413: def loud_len(a: Loud) -> int:
-SNK_SMALL snakehead::Int loud_len(Loud* a);
+SNK_SMALL Int loud_len(Loud* a);
 
 // L417: def loud_in(a: Loud, k: int) -> bool:
-SNK_SMALL bool loud_in(Loud* a, snakehead::Int k);
+SNK_SMALL bool loud_in(Loud* a, Int k);
 
 // L421: def loud_hash(a: Loud) -> int:
-SNK_SMALL snakehead::Int loud_hash(Loud* a);
+SNK_SMALL Int loud_hash(Loud* a);
 
 // L425: def loud_key(d: dict[Loud, int], a: Loud) -> int:
-SNK_SMALL snakehead::Int loud_key(snakehead::dict<Loud*, snakehead::Int> d, Loud* a);
+SNK_SMALL Int loud_key(dict<Loud*, Int> d, Loud* a);
 
 // L429: def loud_get(d: dict[Loud, int], a: Loud) -> int:
-SNK_SMALL snakehead::Int loud_get(snakehead::dict<Loud*, snakehead::Int> d, Loud* a);
+SNK_SMALL Int loud_get(dict<Loud*, Int> d, Loud* a);
 
 // L433: def loud_put(d: dict[Loud, int], a: Loud) -> None:
-SNK_SMALL void loud_put(snakehead::dict<Loud*, snakehead::Int> d, Loud* a);
+SNK_SMALL void loud_put(dict<Loud*, Int> d, Loud* a);
 
 // L437: def loud_member(s: set[Loud], a: Loud) -> bool:
-SNK_SMALL bool loud_member(snakehead::set<Loud*> s, Loud* a);
+SNK_SMALL bool loud_member(set<Loud*> s, Loud* a);
 
 // L441: def loud_listed(xs: list[Loud], a: Loud) -> bool:
-SNK_SMALL bool loud_listed(snakehead::list<Loud*> xs, Loud* a);
+SNK_SMALL bool loud_listed(list<Loud*> xs, Loud* a);
 
 // L445: def loud_lists(xs: list[Loud], ys: list[Loud]) -> bool:
-SNK_SMALL bool loud_lists(snakehead::list<Loud*> xs, snakehead::list<Loud*> ys);
+SNK_SMALL bool loud_lists(list<Loud*> xs, list<Loud*> ys);
 
 // L449: def loud_str(a: Loud) -> str:
-SNK_SMALL snakehead::str loud_str(Loud* a);
+SNK_SMALL str loud_str(Loud* a);
 
 // L453: def loud_text(a: Loud) -> str:
-SNK_SMALL snakehead::str loud_text(Loud* a);
+SNK_SMALL str loud_text(Loud* a);
 
 // L457: def loud_call(a: Loud) -> int:
-SNK_SMALL snakehead::Int loud_call(Loud* a);
+SNK_SMALL Int loud_call(Loud* a);
 
 // L461: def loud_item(a: Loud) -> int:
-SNK_SMALL snakehead::Int loud_item(Loud* a);
+SNK_SMALL Int loud_item(Loud* a);
 
 // L465: def loud_set(a: Loud) -> None:
 SNK_SMALL void loud_set(Loud* a);
@@ -534,10 +542,10 @@ SNK_SMALL void loud_set(Loud* a);
 SNK_SMALL void loud_iadd(Loud* a);
 
 // L473: def loud_neg(a: Loud) -> int:
-SNK_SMALL snakehead::Int loud_neg(Loud* a);
+SNK_SMALL Int loud_neg(Loud* a);
 
 // L477: def loud_with(a: Loud) -> int:
-snakehead::Int loud_with(Loud* a);
+Int loud_with(Loud* a);
 
 // L482: def loud_made() -> Told:
 SNK_SMALL Told* loud_made();
@@ -549,21 +557,21 @@ SNK_SMALL ToldMore* loud_kept(Loud* a);
 struct lambda_closure_0 {
     bool operator()(Loud* snk_h_left, Loud* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L500: in(a, b).n
 struct lambda_closure_1 {
     bool operator()(Loud* snk_h_left, Loud* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L500: orted([b, a])
 struct lambda_closure_2 {
     bool operator()(Loud* snk_h_left, Loud* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L490: def loud() -> None:
@@ -573,21 +581,21 @@ void loud();
 struct lambda_closure_3 {
     bool operator()(Num* snk_h_left, Num* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L511: ax(xs)
 struct lambda_closure_4 {
     bool operator()(Num* snk_h_left, Num* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L511: in(xs)
 struct lambda_closure_5 {
     bool operator()(Num* snk_h_left, Num* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L503: def main() -> None:

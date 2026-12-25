@@ -20,12 +20,16 @@ import snakehead;
 
 namespace snk::future_annotations {
 
+using py::none;
+
+constexpr const char* snk_file_ = "future_annotations.py";
+
 // (the __init__ @dataclass generates)
-void Node::init_(snakehead::Int value, Tree* tree, snakehead::list<Node*> children)
+void Node::init_(Int value, Tree* tree, list<Node*> children)
 {
-    this->value = snakehead::stored<snakehead::Int>(this, value);
+    this->value = py::stored<Int>(this, value);
     this->tree = tree;
-    this->children = snakehead::stored<snakehead::list<Node*>>(this, children);
+    this->children = py::stored<list<Node*>>(this, children);
 }
 
 Node_walk::Node_walk(Node* self) : self(self) {}
@@ -35,14 +39,14 @@ bool Node_walk::snk_h_step(Node*& out)
 {
     SNK_PART_OF("Node_walk", 25);
 
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        todo = snakehead::list<Node*>{self};
-        while (snakehead::len(todo) != 0) {  SNK_GC(); SNK_LEAVE_POLL();
+        todo = list<Node*>{self};
+        while (py::len(todo) != 0) {  SNK_GC(); SNK_LEAVE_POLL();
             // L28: n = todo.pop(0)
             tmp_1 = todo.pop(0);  SNK_LEAVE_CHECK(28);
             n = tmp_1;
@@ -61,66 +65,66 @@ bool Node_walk::snk_h_step(Node*& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 SNK_ALWAYS_INLINE bool Node_walk::snk_h_next(Node*& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
 bool Node_walk::next(Node*& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
 // L18: def add(self, value: int) -> Node:
-Node* Node::add(snakehead::Int value)
+Node* Node::add(Int value)
 {
     SNK_DEF("add", 18, Node*);  SNK_ROOTS(this, value, (Node*) child);
 
-    Node* child = snakehead::init_rooted(snakehead::make<Node>(), value, tree,
-            snakehead::list<Node*>());  SNK_KEEP(child); SNK_DROP(value); SNK_GC();
-    children.append(child);  SNK_CHECK(20);
-    if (tree != nullptr) {
+    Node* child = py::init_rooted(py::make<Node>(), value, this->tree, list<Node*>());
+            SNK_KEEP(child); SNK_DROP(value); SNK_GC();
+    this->children.append(child);  SNK_CHECK(20);
+    if (this->tree != none) {
         // L22: self.tree.grew()
-        SNK_REQUIRE(snakehead::not_none_attr_ok(tree, "grew"), 22);
-        snakehead::not_none(tree)->grew();
+        SNK_REQUIRE(py::not_none_attr_ok(this->tree, "grew"), 22);
+        py::not_none(this->tree)->grew();
     }
     return child;
 }
 
 // L25: def walk(self) -> Iterator[Node]:
-snakehead::Iterator<Node*>* Node::walk()
+Iterator<Node*>* Node::walk()
 {
-    SNK_DEF("walk", 25, snakehead::Iterator<Node*>*);
+    SNK_DEF("walk", 25, Iterator<Node*>*);
 
-    return snakehead::make<::snk::future_annotations::Node_walk>(this);
+    return py::make<future_annotations::Node_walk>(this);
 }
 
 // L34: def __init__(self, root_value: int) -> None:
-void Tree::init_(snakehead::Int root_value)
+void Tree::init_(Int root_value)
 {
     SNK_DEF("__init__", 34, void);
 
-    count = 1;  SNK_ROOTS(this, root_value);
-    root = snakehead::init_rooted(snakehead::make<Node>(), root_value, nullptr,
-            snakehead::list<Node*>());  SNK_DROP(root_value); SNK_GC();
-    root->tree = this;
+    this->count = 1;  SNK_ROOTS(this, root_value);
+    this->root = py::init_rooted(py::make<Node>(), root_value, nullptr, list<Node*>());
+            SNK_DROP(root_value); SNK_GC();
+    this->root->tree = this;
 }
 
 // L39: def grew(self) -> None:
 void Tree::grew()
 {
-    count += 1;
+    this->count += 1;
 }
 
 // L42: def deepest(self) -> Node:
@@ -128,11 +132,11 @@ Node* Tree::deepest()
 {
     SNK_DEF("deepest", 42, Node*);
 
-    Node* best = root;
-            SNK_ROOTS(best, (Node*) n, (::snk::future_annotations::Node_walk*) Node_walk_1);
+    Node* best = this->root;
+            SNK_ROOTS(best, (Node*) n, (future_annotations::Node_walk*) Node_walk_1);
     Node* n = nullptr;
-    ::snk::future_annotations::Node_walk* Node_walk_1 =
-            snakehead::make<::snk::future_annotations::Node_walk>(root);  SNK_KEEP(Node_walk_1);
+    future_annotations::Node_walk* Node_walk_1 =
+            py::make<future_annotations::Node_walk>(this->root);  SNK_KEEP(Node_walk_1);
     while (Node_walk_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(44);
         if (n->value > best->value) {
             best = n;  SNK_KEEP(best);
@@ -143,15 +147,14 @@ Node* Tree::deepest()
 }
 
 // L50: def build(values: list[int]) -> Tree:
-Tree* build(snakehead::list<snakehead::Int> values)
+Tree* build(list<Int> values)
 {
     SNK_DEF("build", 50, Tree*);
-    SNK_ROOTS(values, (Tree*) tree, (Node*) node, (snakehead::Int) v, (Node*) value_1);
+    SNK_ROOTS(values, (Tree*) tree, (Node*) node, (Int) v, (Node*) value_1);
 
-    Tree* tree = snakehead::init_rooted(snakehead::make<Tree>(), 0);
-            SNK_KEEP(tree); SNK_CHECK_GC(51);
+    Tree* tree = py::init_rooted(py::make<Tree>(), 0);  SNK_KEEP(tree); SNK_CHECK_GC(51);
     Node* node = tree->root;  SNK_KEEP(node);
-    for (snakehead::Int v : values) {  SNK_KEEP(v); SNK_GC_POLL(53);
+    for (Int v : values) {  SNK_KEEP(v); SNK_GC_POLL(53);
         // L54: node = node.add(v) if v % 2 == 0 else tree.root.add(v)
         Node* value_1;
         if (static_cast<std::int64_t>(v.low_bits() & 1ULL) == 0) {
@@ -167,38 +170,35 @@ Tree* build(snakehead::list<snakehead::Int> values)
 }
 
 // L58: def total(tree: Tree) -> int:
-snakehead::Int total(Tree* tree)
+Int total(Tree* tree)
 {
-    SNK_DEF("total", 58, snakehead::Int);
+    SNK_DEF("total", 58, Int);
 
     // L59: return sum(n.value for n in tree.root.walk())
-    snakehead::Int snk_h_sum_of_comp_59_14 = 0;
-            SNK_ROOTS(snk_h_sum_of_comp_59_14, (Node*) snk_h_v_n_59_14,
-                    (::snk::future_annotations::Node_walk*) Node_walk_1);
-    Node* snk_h_v_n_59_14 = nullptr;
-    ::snk::future_annotations::Node_walk* Node_walk_1 =
-            snakehead::make<::snk::future_annotations::Node_walk>(tree->root);
-            SNK_KEEP(Node_walk_1);
-    while (Node_walk_1->snk_h_next(snk_h_v_n_59_14)) {  SNK_KEEP(snk_h_v_n_59_14); SNK_GC_POLL(59);
-        snk_h_sum_of_comp_59_14 += snk_h_v_n_59_14->value;  SNK_KEEP(snk_h_sum_of_comp_59_14);
+    Int sum_of_comp = 0;
+            SNK_ROOTS(sum_of_comp, (Node*) n, (future_annotations::Node_walk*) Node_walk_1);
+    Node* n = nullptr;
+    future_annotations::Node_walk* Node_walk_1 =
+            py::make<future_annotations::Node_walk>(tree->root);  SNK_KEEP(Node_walk_1);
+    while (Node_walk_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(59);
+        sum_of_comp += n->value;  SNK_KEEP(sum_of_comp);
     }
-            SNK_KEEP(snk_h_v_n_59_14); SNK_DROP(Node_walk_1, snk_h_v_n_59_14); SNK_CHECK_GC(59);
-    return snk_h_sum_of_comp_59_14;
+            SNK_KEEP(n); SNK_DROP(Node_walk_1, n); SNK_CHECK_GC(59);
+    return sum_of_comp;
 }
 
 // L62: def depth(node: "Node") -> int:
-snakehead::Int depth(Node* node)
+Int depth(Node* node)
 {
-    SNK_DEF_RECURSIVE("depth", 62, snakehead::Int);
+    SNK_DEF_RECURSIVE("depth", 62, Int);
 
-    snakehead::Int d = 1;
-            SNK_ROOTS(node, d, (snakehead::shadow::ErasedWide) snk_held_1, (Node*) c);
+    Int d = 1;  SNK_ROOTS(node, d, (py::shadow::ErasedWide) held, (Node*) c);
     {
-        auto&& snk_held_1 = node->children;  SNK_KEEP(snk_held_1);
-        for (Node* c : snk_held_1) {  SNK_KEEP(c); SNK_GC_POLL(64);
+        auto&& held = node->children;  SNK_KEEP(held);
+        for (Node* c : held) {  SNK_KEEP(c); SNK_GC_POLL(64);
             // L65: d = max(d, 1 + depth(c))
-            snakehead::Int depth_1 = ::snk::future_annotations::depth(c);  SNK_CHECK(65);
-            d = snakehead::max_of<snakehead::Int>(d, 1 + depth_1);  SNK_KEEP(d);
+            Int depth_1 = future_annotations::depth(c);  SNK_CHECK(65);
+            d = py::max_of<Int>(d, 1 + depth_1);  SNK_KEEP(d);
         }
     }
     return d;
@@ -208,61 +208,59 @@ snakehead::Int depth(Node* node)
 void main()
 {
     SNK_DEF("main", 69, void);
-    SNK_ROOTS((Tree*) tree, (snakehead::Int) snk_u, (snakehead::Int) snk_u_1,
-            (snakehead::list<snakehead::Int>) snk_h_comp_73_10, (Node*) snk_h_v_n_73_10,
-            (::snk::future_annotations::Node_walk*) Node_walk_1);
+    SNK_ROOTS((Tree*) tree, (Int) snk_u, (Int) snk_u_1, (list<Int>) comp, (Node*) n,
+            (future_annotations::Node_walk*) Node_walk_1);
 
-    Tree* tree = ::snk::future_annotations::build(snakehead::list<snakehead::Int>{4, 1, 6, 3, 8});
+    Tree* tree = future_annotations::build(list<Int>{4, 1, 6, 3, 8});
             SNK_KEEP(tree); SNK_CHECK_GC(70);
     // L71: print(tree.count, total(tree))
-    snakehead::Int snk_u = tree->count;  SNK_KEEP(snk_u);
-    snakehead::Int total_1 = ::snk::future_annotations::total(tree);  SNK_CHECK(71);
-    snakehead::print(snk_u, total_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(71);
+    Int snk_u = tree->count;  SNK_KEEP(snk_u);
+    Int total_1 = future_annotations::total(tree);  SNK_CHECK(71);
+    py::print(snk_u, total_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(71);
     // L72: print(tree.deepest().value, depth(tree.root))
     Node* deepest_1 = tree->deepest();  SNK_CHECK(72);
-    snakehead::Int snk_u_1 = deepest_1->value;  SNK_KEEP(snk_u_1);
-    snakehead::Int depth_1 = ::snk::future_annotations::depth(tree->root);  SNK_CHECK(72);
-    snakehead::print(snk_u_1, depth_1);  SNK_KEEP(snk_u_1); SNK_CHECK_GC(72);
+    Int snk_u_1 = deepest_1->value;  SNK_KEEP(snk_u_1);
+    Int depth_1 = future_annotations::depth(tree->root);  SNK_CHECK(72);
+    py::print(snk_u_1, depth_1);  SNK_KEEP(snk_u_1); SNK_CHECK_GC(72);
     // L73: print([n.value for n in tree.root.walk()])
-    snakehead::list<snakehead::Int> snk_h_comp_73_10;  SNK_KEEP(snk_h_comp_73_10);
-    Node* snk_h_v_n_73_10 = nullptr;
-    ::snk::future_annotations::Node_walk* Node_walk_1 =
-            snakehead::make<::snk::future_annotations::Node_walk>(tree->root);
+    list<Int> comp;  SNK_KEEP(comp);
+    Node* n = nullptr;
+    future_annotations::Node_walk* Node_walk_1 =
+            py::make<future_annotations::Node_walk>(tree->root);
             SNK_KEEP(Node_walk_1); SNK_DROP(tree);
-    while (Node_walk_1->snk_h_next(snk_h_v_n_73_10)) {  SNK_KEEP(snk_h_v_n_73_10); SNK_GC_POLL(73);
-        snk_h_comp_73_10.append(snk_h_v_n_73_10->value);
+    while (Node_walk_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(73);
+        comp.append(n->value);
     }
-            SNK_KEEP(snk_h_v_n_73_10); SNK_DROP(Node_walk_1, snk_h_v_n_73_10); SNK_CHECK(73);
-    snakehead::print(snk_h_comp_73_10);
-            SNK_KEEP(snk_h_comp_73_10); SNK_DROP(snk_h_comp_73_10); SNK_CHECK_GC(73);
+            SNK_KEEP(n); SNK_DROP(Node_walk_1, n); SNK_CHECK(73);
+    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(73);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Node::trace_fields(snakehead::Tracer& t) const
+void Node::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->value);
-    snakehead::trace(t, this->tree);
-    snakehead::trace(t, this->children);
+    py::trace(t, this->value);
+    py::trace(t, this->tree);
+    py::trace(t, this->children);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
 
-void Tree::trace_fields(snakehead::Tracer& t) const
+void Tree::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->count);
-    snakehead::trace(t, this->root);
+    py::trace(t, this->count);
+    py::trace(t, this->root);
 }
 
 SNK_CLASS_TABLES(Tree, "Tree", "__main__");
 
-void Node_walk::trace_fields(snakehead::Tracer& t) const
+void Node_walk::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<Node*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->todo);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->tmp_1);
+    Generator<Node*, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->todo);
+    py::trace(t, this->n);
+    py::trace(t, this->tmp_1);
 }
 
 SNK_GENERATOR_TABLES(Node_walk, "Node_walk");

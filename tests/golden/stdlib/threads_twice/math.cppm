@@ -38,6 +38,13 @@ export module math;
 
 import snakehead;
 
+namespace snk::math {
+
+namespace py = snakehead;
+using py::Iterator;
+
+}  // namespace snk::math
+
 export namespace snk::math {
 
 inline double inf{};
@@ -63,7 +70,7 @@ SNK_SMALL bool isfinite(double x);
 // Return an accurate floating-point sum of values in the iterable seq.
 //
 // Assumes IEEE-754 floating-point arithmetic.
-double fsum(snakehead::Iterator<double>* seq);
+double fsum(Iterator<double>* seq);
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

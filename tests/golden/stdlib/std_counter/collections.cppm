@@ -41,6 +41,15 @@ export module collections;
 
 import snakehead;
 
+namespace snk::collections {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Object, py::Optional, py::dict, py::fn, py::list,
+        py::none, py::str;
+using py::operator*;
+
+}  // namespace snk::collections
+
 export namespace snk::collections {
 
 template <class K> struct Counter;
@@ -50,73 +59,65 @@ template <class K> struct Counter;
 // L809: lambda item:
 template <class K>
 struct lambda_closure_0 {
-    snakehead::Int operator()(std::pair<K, snakehead::Int> item);
-    void trace_fields(snakehead::Tracer&) const;
+    Int operator()(std::pair<K, Int> item);
+    void trace_fields(py::Tracer&) const;
 };
 
-template <class K> void lambda_closure_0<K>::trace_fields(snakehead::Tracer&) const {}
+template <class K> void lambda_closure_0<K>::trace_fields(py::Tracer&) const {}
 
 // L755: class Counter[K]:
 // Dict subclass for counting hashable items.  Sometimes called a bag
 // or multiset.  Elements are stored as dictionary keys and their counts
 // are stored as dictionary values.
 template <class K>
-struct Counter : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::dict<K, snakehead::Int> _d{};
+struct Counter : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    dict<K, Int> _d{};
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void init_(snakehead::Iterator<K>* iterable = nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate> _mapping =
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});
+    void init_(Iterator<K>* iterable = nullptr,
+            Optional<dict<K, Int>> _mapping = Optional<dict<K, Int>>{py::nothing});
 
-    snakehead::dict<K, snakehead::Int> _dict();
+    dict<K, Int> _dict();
 
-    snakehead::dict<K, snakehead::Int> _as_dict();
+    dict<K, Int> _as_dict();
 
-    snakehead::Int snk_u_ZuZulen_Zu();
+    Int snk_u_ZuZulen_Zu();
 
-    snakehead::Iterator<K>* snk_u_ZuZuiter_Zu();
+    Iterator<K>* snk_u_ZuZuiter_Zu();
 
-    snakehead::Iterator<K>* snk_u_ZuZureversed_Zu();
+    Iterator<K>* snk_u_ZuZureversed_Zu();
 
     bool snk_u_ZuZucontains_Zu(K key);
 
-    snakehead::Int snk_u_ZuZugetitem_Zu(K key);
+    Int snk_u_ZuZugetitem_Zu(K key);
 
-    void snk_u_ZuZusetitem_Zu(K key, snakehead::Int value);
+    void snk_u_ZuZusetitem_Zu(K key, Int value);
 
     void snk_u_ZuZudelitem_Zu(K elem);
 
-    snakehead::Int total();
+    Int total();
 
-    snakehead::list<std::pair<K, snakehead::Int>> most_common(
-            std::variant<snakehead::Int, std::monostate> n =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    list<std::pair<K, Int>> most_common(Optional<Int> n = Optional<Int>{py::nothing});
 
-    snakehead::Iterator<K>* elements();
+    Iterator<K>* elements();
 
-    void update(snakehead::Iterator<K>* iterable = nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate> _mapping =
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});
+    void update(Iterator<K>* iterable = nullptr,
+            Optional<dict<K, Int>> _mapping = Optional<dict<K, Int>>{py::nothing});
 
-    void subtract(snakehead::Iterator<K>* iterable = nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate> _mapping =
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});
+    void subtract(Iterator<K>* iterable = nullptr,
+            Optional<dict<K, Int>> _mapping = Optional<dict<K, Int>>{py::nothing});
 
-    std::pair<K, snakehead::Int> popitem();
+    std::pair<K, Int> popitem();
 
     Counter<K>* copy();
 
     Counter<K>* snk_u_ZuZucopy_Zu();
 
-    snakehead::str repr_();
+    str repr_();
 
     bool eq_(Counter<K>* other);
 
@@ -150,53 +151,50 @@ struct Counter : snakehead::Object {
 
     Counter<K>* snk_u_ZuZuiand_Zu(Counter<K>* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // (object.__str__: its __repr__)
-template <class K> snakehead::str Counter<K>::str_()
+template <class K> str Counter<K>::str_()
 {
     return repr_();
 }
 
-template <class K> void Counter<K>::trace_fields(snakehead::Tracer& t) const
+template <class K> void Counter<K>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_d);
+    py::trace(t, this->_d);
 }
 
-template <class K> const snakehead::GcType Counter<K>::gc_type{sizeof(Counter<K>),
-        &snakehead::trace_object<Counter<K>>, nullptr, false, 0, &Counter<K>::descriptor};
-template <class K> const snakehead::Descriptor Counter<K>::descriptor{"collections.Counter",
-        nullptr, &Counter<K>::gc_type, "collections", snakehead::type_id("collections", "Counter"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Counter<K>>};
+template <class K> const py::GcType Counter<K>::gc_type{sizeof(Counter<K>),
+        &py::trace_object<Counter<K>>, nullptr, false, 0, &Counter<K>::descriptor};
+template <class K> const py::Descriptor Counter<K>::descriptor{"collections.Counter", nullptr,
+        &Counter<K>::gc_type, "collections", py::type_id("collections", "Counter"), py::Kind::Class,
+        0, py::object_offset_of<Counter<K>>};
 
 // L814: def elements(self) -> Iterator[K]:
 // Iterator over elements repeating each as many times as its count.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class K>
-struct Counter_elements final : snakehead::Generator<K, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Counter_elements final : Generator<K, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    using snakehead::Generator<K, snakehead::NoneType, snakehead::NoneType>::state;
-    using snakehead::Generator<K, snakehead::NoneType, snakehead::NoneType>::sent;
-    using snakehead::Generator<K, snakehead::NoneType, snakehead::NoneType>::returned;
+    using py::Generator<K, py::NoneType, py::NoneType>::state;
+    using py::Generator<K, py::NoneType, py::NoneType>::sent;
+    using py::Generator<K, py::NoneType, py::NoneType>::returned;
     Counter<K>* self = nullptr;
-    std::pair<K, snakehead::Int> snk_h_item816_12;
-    K elem = snakehead::unset<K>();
-    snakehead::Int count;
-    snakehead::Int _;
-    typename snakehead::dict<K,
-            snakehead::Int>::template view<typename snakehead::dict<K,
-            snakehead::Int>::Item> snk_h_item816_12_seq_1;
-    snakehead::iterator_of<typename snakehead::dict<K,
-            snakehead::Int>::template view<typename snakehead::dict<K,
-            snakehead::Int>::Item>> snk_h_item816_12_it_1;
-    std::pair<K, snakehead::Int> values_1;
-    snakehead::Int _from_1;
-    snakehead::Int _to_1;
-    snakehead::RangeLoop<true> _range_1;
+    std::pair<K, Int> snk_h_item816_12;
+    K elem = py::unset<K>();
+    Int count;
+    Int _;
+    typename dict<K, Int>::template view<typename dict<K, Int>::Item> snk_h_item816_12_seq_1;
+    py::iterator_of<typename dict<K,
+            Int>::template view<typename dict<K, Int>::Item>> snk_h_item816_12_it_1;
+    std::pair<K, Int> values_1;
+    Int _from_1;
+    Int _to_1;
+    py::RangeLoop<true> _range_1;
 
     explicit Counter_elements(Counter<K>* self);
 
@@ -210,7 +208,7 @@ struct Counter_elements final : snakehead::Generator<K, snakehead::NoneType, sna
     // The next value into `out`, or false when the generator is finished.
     bool next(K& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 template <class K> Counter_elements<K>::Counter_elements(Counter<K>* self) : self(self) {}
@@ -218,11 +216,11 @@ template <class K> Counter_elements<K>::Counter_elements(Counter<K>* self) : sel
 // The machine: runs to the next yield (true) or to the end (false).
 template <class K> bool Counter_elements<K>::snk_h_step(K& out)
 {
-    const int snk_h_resume = state;
-    state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
         snk_h_item816_12_seq_1 = self->_d.items();
         snk_h_item816_12_it_1 = snk_h_item816_12_seq_1.begin();
@@ -233,9 +231,9 @@ template <class K> bool Counter_elements<K>::snk_h_step(K& out)
             values_1 = snk_h_item816_12;
             elem = values_1.first;
             count = values_1.second;
-            _from_1 = snakehead::Int(0);
+            _from_1 = Int(0);
             _to_1 = count;
-            _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
+            _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
             for (; _range_1.next(_); ) {
                 // L818: yield elem
                 out = elem;  SNK_KEEP(out);
@@ -252,91 +250,88 @@ template <class K> bool Counter_elements<K>::snk_h_step(K& out)
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 template <class K> SNK_ALWAYS_INLINE bool Counter_elements<K>::snk_h_next(K& out)
 {
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
 template <class K> bool Counter_elements<K>::next(K& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
-template <class K> void Counter_elements<K>::trace_fields(snakehead::Tracer& t) const
+template <class K> void Counter_elements<K>::trace_fields(py::Tracer& t) const
 {
-    snakehead::Generator<K, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->self);
-    snakehead::trace(t, this->snk_h_item816_12);
-    snakehead::trace(t, this->elem);
-    snakehead::trace(t, this->count);
-    snakehead::trace(t, this->_);
-    snakehead::trace(t, this->snk_h_item816_12_seq_1);
-    snakehead::trace(t, this->snk_h_item816_12_it_1);
-    snakehead::trace(t, this->values_1);
-    snakehead::trace(t, this->_from_1);
-    snakehead::trace(t, this->_to_1);
-    snakehead::trace(t, this->_range_1);
+    Generator<K, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->snk_h_item816_12);
+    py::trace(t, this->elem);
+    py::trace(t, this->count);
+    py::trace(t, this->_);
+    py::trace(t, this->snk_h_item816_12_seq_1);
+    py::trace(t, this->snk_h_item816_12_it_1);
+    py::trace(t, this->values_1);
+    py::trace(t, this->_from_1);
+    py::trace(t, this->_to_1);
+    py::trace(t, this->_range_1);
 }
 
-template <class K> const snakehead::GcType Counter_elements<K>::gc_type{sizeof(Counter_elements<K>),
-        &snakehead::trace_object<Counter_elements<K>>, nullptr, true, 0,
-        &Counter_elements<K>::descriptor};
-template <class K> const snakehead::Descriptor Counter_elements<K>::descriptor{"Counter_elements",
-        nullptr, &Counter_elements<K>::gc_type, nullptr, 0, snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Counter_elements<K>>};
+template <class K> const py::GcType Counter_elements<K>::gc_type{sizeof(Counter_elements<K>),
+        &py::trace_object<Counter_elements<K>>, nullptr, true, 0, &Counter_elements<K>::descriptor};
+template <class K> const py::Descriptor Counter_elements<K>::descriptor{"Counter_elements", nullptr,
+        &Counter_elements<K>::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<Counter_elements<K>>};
 
 // L763: def __init__(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None
 //         = None) -> None:
 // Create a new, empty Counter object.  And if given, count elements
 // from an input iterable.  Or, initialize the count from another mapping
 // of elements to their counts.
-template <class K> void Counter<K>::init_(snakehead::Iterator<K>* iterable,
-        std::variant<snakehead::dict<K, snakehead::Int>, std::monostate> _mapping)
+template <class K> void Counter<K>::init_(Iterator<K>* iterable, Optional<dict<K, Int>> _mapping)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this, iterable, _mapping);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, iterable, _mapping);
 
-    _d = snakehead::stored<snakehead::dict<K, snakehead::Int>>(this,
-            snakehead::dict<K, snakehead::Int>());
+    this->_d = py::stored<dict<K, Int>>(this, dict<K, Int>());
     update(iterable, _mapping);  SNK_CHECK(769);
 }
 
 // L771: def _dict(self) -> dict[K, int]:
-template <class K> snakehead::dict<K, snakehead::Int> Counter<K>::_dict()
+template <class K> dict<K, Int> Counter<K>::_dict()
 {
-    return _d;
+    return this->_d;
 }
 
 // L774: def _as_dict(self) -> dict[K, int]:
-template <class K> snakehead::dict<K, snakehead::Int> Counter<K>::_as_dict()
+template <class K> dict<K, Int> Counter<K>::_as_dict()
 {
-    return _d;
+    return this->_d;
 }
 
 // L777: def __len__(self) -> int:
-template <class K> snakehead::Int Counter<K>::snk_u_ZuZulen_Zu()
+template <class K> Int Counter<K>::snk_u_ZuZulen_Zu()
 {
-    return snakehead::len(_d);
+    return py::len(this->_d);
 }
 
 // L780: def __iter__(self) -> Iterator[K]:
-template <class K> snakehead::Iterator<K>* Counter<K>::snk_u_ZuZuiter_Zu()
+template <class K> Iterator<K>* Counter<K>::snk_u_ZuZuiter_Zu()
 {
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_ROOTS_IN(py::ctx(), this);
 
-    return snakehead::iter_view(_d.keys_view());
+    return py::iter_view(this->_d.keys_view());
 }
 
 // L783: def __reversed__(self) -> Iterator[K]:
-template <class K> snakehead::Iterator<K>* Counter<K>::snk_u_ZuZureversed_Zu()
+template <class K> Iterator<K>* Counter<K>::snk_u_ZuZureversed_Zu()
 {
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_ROOTS_IN(py::ctx(), this);
 
-    return snakehead::reversed_view(_d.keys_view());
+    return py::reversed_view(this->_d.keys_view());
 }
 
 // L786: def __contains__(self, key: K, /) -> bool:
@@ -345,27 +340,27 @@ template <class K> bool Counter<K>::snk_u_ZuZucontains_Zu(K key)
     SNK_LIB_FRAME(bool);
 
     // L787: return key in self._d
-    bool tmp_1 = _d.contains(key);  SNK_CHECK(787);
+    bool tmp_1 = this->_d.contains(key);  SNK_CHECK(787);
     return tmp_1;
 }
 
 // L789: def __getitem__(self, key: K, /) -> int:
 // The count of elements not in the Counter is zero.
-template <class K> snakehead::Int Counter<K>::snk_u_ZuZugetitem_Zu(K key)
+template <class K> Int Counter<K>::snk_u_ZuZugetitem_Zu(K key)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     // L791: return self._d.get(key, 0)
-    snakehead::Int tmp_1 = _d.get(key, 0);  SNK_CHECK(791);
+    Int tmp_1 = this->_d.get(key, 0);  SNK_CHECK(791);
     return tmp_1;
 }
 
 // L793: def __setitem__(self, key: K, value: int, /) -> None:
-template <class K> void Counter<K>::snk_u_ZuZusetitem_Zu(K key, snakehead::Int value)
+template <class K> void Counter<K>::snk_u_ZuZusetitem_Zu(K key, Int value)
 {
     SNK_LIB_FRAME(void);
 
-    _d.set(key, value);  SNK_CHECK(794);
+    this->_d.set(key, value);  SNK_CHECK(794);
 }
 
 // L796: def __delitem__(self, elem: K, /) -> None:
@@ -376,46 +371,45 @@ template <class K> void Counter<K>::snk_u_ZuZudelitem_Zu(K elem)
 
     // L798: if elem in self._d:
     //           del self._d[elem]
-    bool tmp_1 = _d.contains(elem);  SNK_CHECK(798);
+    bool tmp_1 = this->_d.contains(elem);  SNK_CHECK(798);
     if (tmp_1) {
-        _d.erase(elem);  SNK_CHECK(799);
+        this->_d.erase(elem);  SNK_CHECK(799);
     }
 }
 
 // L801: def total(self) -> int:
 // Sum of the counts
-template <class K> snakehead::Int Counter<K>::total()
+template <class K> Int Counter<K>::total()
 {
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_ROOTS_IN(py::ctx(), this);
 
-    return snakehead::list_sum(_d.values_view().list());
+    return py::list_sum(this->_d.values_view().list());
 }
 
 // L805: def most_common(self, n: int | None = None) -> list[tuple[K, int]]:
 // List the n most common elements and their counts from the most
 // common to the least.  If n is None, then list all element counts.
-template <class K> snakehead::list<std::pair<K, snakehead::Int>> Counter<K>::most_common(
-        std::variant<snakehead::Int, std::monostate> n)
+template <class K> list<std::pair<K, Int>> Counter<K>::most_common(Optional<Int> n)
 {
-    SNK_LIB_FRAME(snakehead::list<std::pair<K, snakehead::Int>>);
-    SNK_ROOTS_IN(snakehead::ctx(), this, n, (snakehead::list<std::pair<K, snakehead::Int>>) items);
+    SNK_LIB_FRAME(list<std::pair<K, Int>>);
+    SNK_ROOTS_IN(py::ctx(), this, n, (list<std::pair<K, Int>>) items);
 
     // L809: items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
-    snakehead::list<std::pair<K, snakehead::Int>> snk_u = _d.items_view().list();
-    snakehead::fn<snakehead::Int(std::pair<K, snakehead::Int>)> snk_u_1 = lambda_closure_0<K>{};
-    snakehead::list<std::pair<K, snakehead::Int>> items =
-            snakehead::sorted_by(snk_u, snk_u_1, true);  SNK_KEEP(items); SNK_CHECK(809);
-    if (n.index() == 1) {
+    list<std::pair<K, Int>> snk_u = this->_d.items_view().list();
+    fn<Int(std::pair<K, Int>)> snk_u_1 = lambda_closure_0<K>{};
+    list<std::pair<K, Int>> items = py::sorted_by(snk_u, snk_u_1, true);
+            SNK_KEEP(items); SNK_CHECK(809);
+    if (n == none) {
         return items;
     }
-    return items.slice(0, snakehead::max_of<snakehead::Int>(*std::get_if<0>(&n), 0));
+    return items.slice(0, py::max_of<Int>(*n, 0));
 }
 
 // L814: def elements(self) -> Iterator[K]:
 // Iterator over elements repeating each as many times as its count.
-template <class K> snakehead::Iterator<K>* Counter<K>::elements()
+template <class K> Iterator<K>* Counter<K>::elements()
 {
-    return snakehead::make<::snk::collections::Counter_elements<K>>(this);
+    return py::make<collections::Counter_elements<K>>(this);
 }
 
 // L820: def update(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None =
@@ -423,41 +417,36 @@ template <class K> snakehead::Iterator<K>* Counter<K>::elements()
 // Like dict.update() but add counts instead of replacing them.
 //
 // Source can be an iterable, a dictionary, or another Counter instance.
-template <class K> void Counter<K>::update(snakehead::Iterator<K>* iterable,
-        std::variant<snakehead::dict<K, snakehead::Int>, std::monostate> _mapping)
+template <class K> void Counter<K>::update(Iterator<K>* iterable, Optional<dict<K, Int>> _mapping)
 {
     SNK_LIB_FRAME(void);
 
-    K elem = snakehead::unset<K>();
-            SNK_ROOTS_IN(snakehead::ctx(), this, iterable, _mapping, elem,
-                    (snakehead::Iterator<K>*) generator_1,
-                    (snakehead::shadow::ErasedWide) snk_held_26,
-                    (std::pair<K, snakehead::Int>) snk_h_item829_16, (snakehead::Int) count);
-    if (iterable != nullptr) {
+    K elem = py::unset<K>();
+            SNK_ROOTS_IN(py::ctx(), this, iterable, _mapping, elem, (Iterator<K>*) generator_1,
+                    (py::shadow::ErasedWide) held, (std::pair<K, Int>) item829_16, (Int) count);
+    if (iterable != none) {
         // L826: for elem in iterable:
         //           self._d[elem] = self._d.get(elem, 0) + 1
-        snakehead::Iterator<K>* generator_1 = iterable;  SNK_KEEP(generator_1);
+        Iterator<K>* generator_1 = iterable;  SNK_KEEP(generator_1);
         while (generator_1->next(elem)) {  SNK_KEEP(elem);
             // L827: self._d[elem] = self._d.get(elem, 0) + 1
-            snakehead::Int tmp_1 = _d.get(elem, 0);  SNK_KEEP(elem); SNK_CHECK(827);
-            _d.set(elem, tmp_1 + 1);  SNK_CHECK(827);
+            Int tmp_1 = this->_d.get(elem, 0);  SNK_KEEP(elem); SNK_CHECK(827);
+            this->_d.set(elem, tmp_1 + 1);  SNK_CHECK(827);
         }
                 SNK_KEEP(elem); SNK_DROP(generator_1); SNK_CHECK(826);
     }
             SNK_DROP(iterable);
-    if (_mapping.index() != 1) {
+    if (_mapping != none) {
         {
-            auto&& snk_held_26 = (*std::get_if<0>(&_mapping)).items();
-                    SNK_KEEP(snk_held_26, _mapping);
-            for (std::pair<K, snakehead::Int> snk_h_item829_16 : snk_held_26) {
-                        SNK_KEEP(snk_h_item829_16);
+            auto&& held = (*_mapping).items();  SNK_KEEP(held, _mapping);
+            for (std::pair<K, Int> item829_16 : held) {  SNK_KEEP(item829_16);
                 // L829: for elem, count in _mapping.items():
-                std::pair<K, snakehead::Int> values_1 = snk_h_item829_16;
+                std::pair<K, Int> values_1 = item829_16;
                 elem = values_1.first;  SNK_KEEP(elem);
-                snakehead::Int count = values_1.second;  SNK_KEEP(count);
+                Int count = values_1.second;  SNK_KEEP(count);
                 // L830: self._d[elem] = count + self._d.get(elem, 0)
-                snakehead::Int tmp_2 = _d.get(elem, 0);  SNK_KEEP(elem); SNK_CHECK(830);
-                _d.set(elem, count + tmp_2);  SNK_CHECK(830);
+                Int tmp_2 = this->_d.get(elem, 0);  SNK_KEEP(elem); SNK_CHECK(830);
+                this->_d.set(elem, count + tmp_2);  SNK_CHECK(830);
             }
         }
                 SNK_CHECK(829);
@@ -471,41 +460,36 @@ template <class K> void Counter<K>::update(snakehead::Iterator<K>* iterable,
 // allowed to contain zero and negative counts.
 //
 // Source can be an iterable, a dictionary, or another Counter instance.
-template <class K> void Counter<K>::subtract(snakehead::Iterator<K>* iterable,
-        std::variant<snakehead::dict<K, snakehead::Int>, std::monostate> _mapping)
+template <class K> void Counter<K>::subtract(Iterator<K>* iterable, Optional<dict<K, Int>> _mapping)
 {
     SNK_LIB_FRAME(void);
 
-    K elem = snakehead::unset<K>();
-            SNK_ROOTS_IN(snakehead::ctx(), this, iterable, _mapping, elem,
-                    (snakehead::Iterator<K>*) generator_1,
-                    (snakehead::shadow::ErasedWide) snk_held_27,
-                    (std::pair<K, snakehead::Int>) snk_h_item843_16, (snakehead::Int) count);
-    if (iterable != nullptr) {
+    K elem = py::unset<K>();
+            SNK_ROOTS_IN(py::ctx(), this, iterable, _mapping, elem, (Iterator<K>*) generator_1,
+                    (py::shadow::ErasedWide) held, (std::pair<K, Int>) item843_16, (Int) count);
+    if (iterable != none) {
         // L840: for elem in iterable:
         //           self._d[elem] = self._d.get(elem, 0) - 1
-        snakehead::Iterator<K>* generator_1 = iterable;  SNK_KEEP(generator_1);
+        Iterator<K>* generator_1 = iterable;  SNK_KEEP(generator_1);
         while (generator_1->next(elem)) {  SNK_KEEP(elem);
             // L841: self._d[elem] = self._d.get(elem, 0) - 1
-            snakehead::Int tmp_1 = _d.get(elem, 0);  SNK_KEEP(elem); SNK_CHECK(841);
-            _d.set(elem, tmp_1 - 1);  SNK_CHECK(841);
+            Int tmp_1 = this->_d.get(elem, 0);  SNK_KEEP(elem); SNK_CHECK(841);
+            this->_d.set(elem, tmp_1 - 1);  SNK_CHECK(841);
         }
                 SNK_KEEP(elem); SNK_DROP(generator_1); SNK_CHECK(840);
     }
             SNK_DROP(iterable);
-    if (_mapping.index() != 1) {
+    if (_mapping != none) {
         {
-            auto&& snk_held_27 = (*std::get_if<0>(&_mapping)).items();
-                    SNK_KEEP(snk_held_27, _mapping);
-            for (std::pair<K, snakehead::Int> snk_h_item843_16 : snk_held_27) {
-                        SNK_KEEP(snk_h_item843_16);
+            auto&& held = (*_mapping).items();  SNK_KEEP(held, _mapping);
+            for (std::pair<K, Int> item843_16 : held) {  SNK_KEEP(item843_16);
                 // L843: for elem, count in _mapping.items():
-                std::pair<K, snakehead::Int> values_1 = snk_h_item843_16;
+                std::pair<K, Int> values_1 = item843_16;
                 elem = values_1.first;  SNK_KEEP(elem);
-                snakehead::Int count = values_1.second;  SNK_KEEP(count);
+                Int count = values_1.second;  SNK_KEEP(count);
                 // L844: self._d[elem] = self._d.get(elem, 0) - count
-                snakehead::Int tmp_2 = _d.get(elem, 0);  SNK_KEEP(elem); SNK_CHECK(844);
-                _d.set(elem, tmp_2 - count);  SNK_CHECK(844);
+                Int tmp_2 = this->_d.get(elem, 0);  SNK_KEEP(elem); SNK_CHECK(844);
+                this->_d.set(elem, tmp_2 - count);  SNK_CHECK(844);
             }
         }
                 SNK_CHECK(843);
@@ -517,12 +501,12 @@ template <class K> void Counter<K>::subtract(snakehead::Iterator<K>* iterable,
 //
 // Pairs are returned in LIFO (last-in, first-out) order.
 // Raises KeyError if the dict is empty.
-template <class K> std::pair<K, snakehead::Int> Counter<K>::popitem()
+template <class K> std::pair<K, Int> Counter<K>::popitem()
 {
-    SNK_LIB_FRAME(std::pair<K, snakehead::Int>);
+    SNK_LIB_FRAME(std::pair<K, Int>);
 
     // L852: return self._d.popitem()
-    std::pair<K, snakehead::Int> tmp_1 = _d.popitem();  SNK_CHECK(852);
+    std::pair<K, Int> tmp_1 = this->_d.popitem();  SNK_CHECK(852);
     return tmp_1;
 }
 
@@ -530,12 +514,11 @@ template <class K> std::pair<K, snakehead::Int> Counter<K>::popitem()
 // Return a shallow copy.
 template <class K> Counter<K>* Counter<K>::copy()
 {
-    SNK_LIB_FRAME(Counter<K>*);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Counter<K>*);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L856: return Counter(_mapping=self._d)
-    Counter<K>* counter_1 = snakehead::init_rooted(snakehead::make<Counter<K>>(), nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{std::in_place_index<0>,
-            _d});  SNK_CHECK(856);
+    Counter<K>* counter_1 = py::init_rooted(py::make<Counter<K>>(), nullptr,
+            Optional<dict<K, Int>>{py::some, this->_d});  SNK_CHECK(856);
     return counter_1;
 }
 
@@ -543,7 +526,7 @@ template <class K> Counter<K>* Counter<K>::copy()
 // Return a shallow copy.
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZucopy_Zu()
 {
-    SNK_LIB_FRAME(Counter<K>*);  SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(Counter<K>*);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L860: return self.copy()
     Counter<K>* copy_1 = copy();  SNK_CHECK(860);
@@ -551,32 +534,28 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZucopy_Zu()
 }
 
 // L862: def __repr__(self) -> str:
-template <class K> snakehead::str Counter<K>::repr_()
+template <class K> str Counter<K>::repr_()
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Unrooted unrooted_;
-            SNK_ROOTS_IN(snakehead::ctx(), this,
-                    (snakehead::dict<K, snakehead::Int>) snk_h_comp_865_16,
-                    (snakehead::list<std::pair<K, snakehead::Int>>) most_common_1,
-                    (snakehead::shadow::ErasedWide) snk_held_28,
-                    (snakehead::dict<K, snakehead::Int>) shown);
-    if (snakehead::len(_d) == 0) {
+    py::Unrooted unrooted_;
+            SNK_ROOTS_IN(py::ctx(), this, (dict<K, Int>) comp,
+                    (list<std::pair<K, Int>>) most_common_1, (py::shadow::ErasedWide) held,
+                    (dict<K, Int>) shown);
+    if (py::len(this->_d) == 0) {
         return "Counter()";
     }
-    snakehead::dict<K, snakehead::Int> snk_h_comp_865_16;  SNK_KEEP(snk_h_comp_865_16);
+    dict<K, Int> comp;  SNK_KEEP(comp);
     // L865: {elem: count for elem, count in self.most_common()}
-    snakehead::list<std::pair<K, snakehead::Int>> most_common_1 =
-            most_common(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    list<std::pair<K, Int>> most_common_1 = most_common(Optional<Int>{py::nothing});
             SNK_KEEP(most_common_1); SNK_CHECK(865);
-    for (auto snk_held_28 : most_common_1) {  SNK_KEEP(snk_held_28);
-        auto& [snk_h_v_elem_865_16, snk_h_v_count_865_16] = snk_held_28;
-        snk_h_comp_865_16.set(snk_h_v_elem_865_16, snk_h_v_count_865_16);  SNK_CHECK(865);
+    for (auto held : most_common_1) {  SNK_KEEP(held);
+        auto& [elem, count] = held;
+        comp.set(elem, count);  SNK_CHECK(865);
     }
-    snakehead::dict<K, snakehead::Int> shown = snk_h_comp_865_16;  SNK_KEEP(shown);
+    dict<K, Int> shown = comp;  SNK_KEEP(shown);
     // L866: return f"Counter({shown!r})"
-    snakehead::str value_1 = snakehead::format("Counter(", shown, ")");
-            SNK_KEEP(shown); SNK_CHECK(866);
+    str value_1 = py::format("Counter(", shown, ")");  SNK_KEEP(shown); SNK_CHECK(866);
     return value_1;
 }
 
@@ -602,13 +581,13 @@ template <class K> bool Counter<K>::snk_u_ZuZule_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(bool);
 
-    K elem = snakehead::unset<K>();
-    for (K elem_item_1 : _d) {
+    K elem = py::unset<K>();
+    for (K elem_item_1 : this->_d) {
         elem = elem_item_1;
         // L877: if self[elem] > other[elem]:
         //           return False
-        snakehead::Int _getitem_1 = snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(877);
-        snakehead::Int _getitem_2 = other->snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(877);
+        Int _getitem_1 = snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(877);
+        Int _getitem_2 = other->snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(877);
         if (_getitem_1 > _getitem_2) {
             return false;
         }
@@ -618,8 +597,8 @@ template <class K> bool Counter<K>::snk_u_ZuZule_Zu(Counter<K>* other)
         elem = elem_item_2;
         // L880: if self[elem] > other[elem]:
         //           return False
-        snakehead::Int _getitem_3 = snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(880);
-        snakehead::Int _getitem_4 = other->snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(880);
+        Int _getitem_3 = snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(880);
+        Int _getitem_4 = other->snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(880);
         if (_getitem_3 > _getitem_4) {
             return false;
         }
@@ -677,28 +656,24 @@ template <class K> Counter<K>* Counter<K>::operator+(Counter<K>* other)
 {
     SNK_LIB_FRAME(Counter<K>*);
 
-    snakehead::Unrooted unrooted_;
-            SNK_ROOTS_IN(snakehead::ctx(), this, other, (Counter<K>*) result, (K) elem,
-                    (snakehead::Int) count, (snakehead::shadow::ErasedWide) snk_held_29,
-                    (std::pair<K, snakehead::Int>) snk_h_item899_12, (snakehead::Int) newcount,
-                    (snakehead::shadow::ErasedWide) snk_held_30,
-                    (std::pair<K, snakehead::Int>) snk_h_item903_12);
-    Counter<K>* result = snakehead::init_rooted(snakehead::make<Counter<K>>(), nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(result); SNK_CHECK(898);
-    K elem = snakehead::unset<K>();  SNK_KEEP(elem);
-    snakehead::Int count;  SNK_KEEP(count);
+    py::Unrooted unrooted_;
+            SNK_ROOTS_IN(py::ctx(), this, other, (Counter<K>*) result, (K) elem, (Int) count,
+                    (py::shadow::ErasedWide) held, (std::pair<K, Int>) item899_12, (Int) newcount,
+                    (py::shadow::ErasedWide) held_2, (std::pair<K, Int>) item903_12);
+    Counter<K>* result = py::init_rooted(py::make<Counter<K>>(), nullptr,
+            Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(898);
+    K elem = py::unset<K>();  SNK_KEEP(elem);
+    Int count;  SNK_KEEP(count);
     {
-        auto&& snk_held_29 = _d.items();  SNK_KEEP(snk_held_29);
-        for (std::pair<K, snakehead::Int> snk_h_item899_12 : snk_held_29) {
-                    SNK_KEEP(snk_h_item899_12);
+        auto&& held = this->_d.items();  SNK_KEEP(held);
+        for (std::pair<K, Int> item899_12 : held) {  SNK_KEEP(item899_12);
             // L899: for elem, count in self._d.items():
-            std::pair<K, snakehead::Int> values_1 = snk_h_item899_12;
+            std::pair<K, Int> values_1 = item899_12;
             elem = values_1.first;  SNK_KEEP(elem);
             count = values_1.second;  SNK_KEEP(count);
             // L900: newcount = count + other[elem]
-            snakehead::Int _getitem_1 = other->snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(900);
-            snakehead::Int newcount = count + _getitem_1;  SNK_KEEP(newcount);
+            Int _getitem_1 = other->snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(900);
+            Int newcount = count + _getitem_1;  SNK_KEEP(newcount);
             if (newcount > 0) {
                 result->snk_u_ZuZusetitem_Zu(elem, newcount);  SNK_CHECK(902);
             }
@@ -706,16 +681,15 @@ template <class K> Counter<K>* Counter<K>::operator+(Counter<K>* other)
     }
             SNK_CHECK(899);
     {
-        auto&& snk_held_30 = other->_d.items();  SNK_KEEP(snk_held_30);
-        for (std::pair<K, snakehead::Int> snk_h_item903_12 : snk_held_30) {
-                    SNK_KEEP(snk_h_item903_12);
+        auto&& held_2 = other->_d.items();  SNK_KEEP(held_2);
+        for (std::pair<K, Int> item903_12 : held_2) {  SNK_KEEP(item903_12);
             // L903: for elem, count in other._d.items():
-            std::pair<K, snakehead::Int> values_2 = snk_h_item903_12;
+            std::pair<K, Int> values_2 = item903_12;
             elem = values_2.first;  SNK_KEEP(elem);
             count = values_2.second;  SNK_KEEP(count);
             // L904: if elem not in self._d and count > 0:
             //           result[elem] = count
-            bool tmp_1 = !_d.contains(elem);  SNK_KEEP(elem); SNK_CHECK(904);
+            bool tmp_1 = !this->_d.contains(elem);  SNK_KEEP(elem); SNK_CHECK(904);
             if (tmp_1 && count > 0) {
                 result->snk_u_ZuZusetitem_Zu(elem, count);  SNK_CHECK(905);
             }
@@ -731,28 +705,24 @@ template <class K> Counter<K>* Counter<K>::operator-(Counter<K>* other)
 {
     SNK_LIB_FRAME(Counter<K>*);
 
-    snakehead::Unrooted unrooted_;
-            SNK_ROOTS_IN(snakehead::ctx(), this, other, (Counter<K>*) result, (K) elem,
-                    (snakehead::Int) count, (snakehead::shadow::ErasedWide) snk_held_31,
-                    (std::pair<K, snakehead::Int>) snk_h_item911_12, (snakehead::Int) newcount,
-                    (snakehead::shadow::ErasedWide) snk_held_32,
-                    (std::pair<K, snakehead::Int>) snk_h_item915_12);
-    Counter<K>* result = snakehead::init_rooted(snakehead::make<Counter<K>>(), nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(result); SNK_CHECK(910);
-    K elem = snakehead::unset<K>();  SNK_KEEP(elem);
-    snakehead::Int count;  SNK_KEEP(count);
+    py::Unrooted unrooted_;
+            SNK_ROOTS_IN(py::ctx(), this, other, (Counter<K>*) result, (K) elem, (Int) count,
+                    (py::shadow::ErasedWide) held, (std::pair<K, Int>) item911_12, (Int) newcount,
+                    (py::shadow::ErasedWide) held_2, (std::pair<K, Int>) item915_12);
+    Counter<K>* result = py::init_rooted(py::make<Counter<K>>(), nullptr,
+            Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(910);
+    K elem = py::unset<K>();  SNK_KEEP(elem);
+    Int count;  SNK_KEEP(count);
     {
-        auto&& snk_held_31 = _d.items();  SNK_KEEP(snk_held_31);
-        for (std::pair<K, snakehead::Int> snk_h_item911_12 : snk_held_31) {
-                    SNK_KEEP(snk_h_item911_12);
+        auto&& held = this->_d.items();  SNK_KEEP(held);
+        for (std::pair<K, Int> item911_12 : held) {  SNK_KEEP(item911_12);
             // L911: for elem, count in self._d.items():
-            std::pair<K, snakehead::Int> values_1 = snk_h_item911_12;
+            std::pair<K, Int> values_1 = item911_12;
             elem = values_1.first;  SNK_KEEP(elem);
             count = values_1.second;  SNK_KEEP(count);
             // L912: newcount = count - other[elem]
-            snakehead::Int _getitem_1 = other->snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(912);
-            snakehead::Int newcount = count - _getitem_1;  SNK_KEEP(newcount);
+            Int _getitem_1 = other->snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(912);
+            Int newcount = count - _getitem_1;  SNK_KEEP(newcount);
             if (newcount > 0) {
                 result->snk_u_ZuZusetitem_Zu(elem, newcount);  SNK_CHECK(914);
             }
@@ -760,16 +730,15 @@ template <class K> Counter<K>* Counter<K>::operator-(Counter<K>* other)
     }
             SNK_CHECK(911);
     {
-        auto&& snk_held_32 = other->_d.items();  SNK_KEEP(snk_held_32);
-        for (std::pair<K, snakehead::Int> snk_h_item915_12 : snk_held_32) {
-                    SNK_KEEP(snk_h_item915_12);
+        auto&& held_2 = other->_d.items();  SNK_KEEP(held_2);
+        for (std::pair<K, Int> item915_12 : held_2) {  SNK_KEEP(item915_12);
             // L915: for elem, count in other._d.items():
-            std::pair<K, snakehead::Int> values_2 = snk_h_item915_12;
+            std::pair<K, Int> values_2 = item915_12;
             elem = values_2.first;  SNK_KEEP(elem);
             count = values_2.second;  SNK_KEEP(count);
             // L916: if elem not in self._d and count < 0:
             //           result[elem] = 0 - count
-            bool tmp_1 = !_d.contains(elem);  SNK_KEEP(elem); SNK_CHECK(916);
+            bool tmp_1 = !this->_d.contains(elem);  SNK_KEEP(elem); SNK_CHECK(916);
             if (tmp_1 && count < 0) {
                 result->snk_u_ZuZusetitem_Zu(elem, 0 - count);  SNK_CHECK(917);
             }
@@ -784,29 +753,24 @@ template <class K> Counter<K>* Counter<K>::operator-(Counter<K>* other)
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuor_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(Counter<K>*);
-    SNK_ROOTS_IN(snakehead::ctx(), this, other, (Counter<K>*) result, (K) elem,
-            (snakehead::Int) count, (snakehead::shadow::ErasedWide) snk_held_33,
-            (std::pair<K, snakehead::Int>) snk_h_item923_12, (snakehead::Int) newcount,
-            (snakehead::shadow::ErasedWide) snk_held_34,
-            (std::pair<K, snakehead::Int>) snk_h_item927_12);
+    SNK_ROOTS_IN(py::ctx(), this, other, (Counter<K>*) result, (K) elem, (Int) count,
+            (py::shadow::ErasedWide) held, (std::pair<K, Int>) item923_12, (Int) newcount,
+            (py::shadow::ErasedWide) held_2, (std::pair<K, Int>) item927_12);
 
-    Counter<K>* result = snakehead::init_rooted(snakehead::make<Counter<K>>(), nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(result); SNK_CHECK(922);
-    K elem = snakehead::unset<K>();  SNK_KEEP(elem);
-    snakehead::Int count;  SNK_KEEP(count);
+    Counter<K>* result = py::init_rooted(py::make<Counter<K>>(), nullptr,
+            Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(922);
+    K elem = py::unset<K>();  SNK_KEEP(elem);
+    Int count;  SNK_KEEP(count);
     {
-        auto&& snk_held_33 = _d.items();  SNK_KEEP(snk_held_33);
-        for (std::pair<K, snakehead::Int> snk_h_item923_12 : snk_held_33) {
-                    SNK_KEEP(snk_h_item923_12);
+        auto&& held = this->_d.items();  SNK_KEEP(held);
+        for (std::pair<K, Int> item923_12 : held) {  SNK_KEEP(item923_12);
             // L923: for elem, count in self._d.items():
-            std::pair<K, snakehead::Int> values_1 = snk_h_item923_12;
+            std::pair<K, Int> values_1 = item923_12;
             elem = values_1.first;  SNK_KEEP(elem);
             count = values_1.second;  SNK_KEEP(count);
             // L924: newcount = max(count, other[elem])
-            snakehead::Int _getitem_1 = other->snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(924);
-            snakehead::Int newcount = snakehead::max_of<snakehead::Int>(count, _getitem_1);
-                    SNK_KEEP(newcount);
+            Int _getitem_1 = other->snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(924);
+            Int newcount = py::max_of<Int>(count, _getitem_1);  SNK_KEEP(newcount);
             if (newcount > 0) {
                 result->snk_u_ZuZusetitem_Zu(elem, newcount);  SNK_CHECK(926);
             }
@@ -814,16 +778,15 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuor_Zu(Counter<K>* other)
     }
             SNK_CHECK(923);
     {
-        auto&& snk_held_34 = other->_d.items();  SNK_KEEP(snk_held_34);
-        for (std::pair<K, snakehead::Int> snk_h_item927_12 : snk_held_34) {
-                    SNK_KEEP(snk_h_item927_12);
+        auto&& held_2 = other->_d.items();  SNK_KEEP(held_2);
+        for (std::pair<K, Int> item927_12 : held_2) {  SNK_KEEP(item927_12);
             // L927: for elem, count in other._d.items():
-            std::pair<K, snakehead::Int> values_2 = snk_h_item927_12;
+            std::pair<K, Int> values_2 = item927_12;
             elem = values_2.first;  SNK_KEEP(elem);
             count = values_2.second;  SNK_KEEP(count);
             // L928: if elem not in self._d and count > 0:
             //           result[elem] = count
-            bool tmp_1 = !_d.contains(elem);  SNK_KEEP(elem); SNK_CHECK(928);
+            bool tmp_1 = !this->_d.contains(elem);  SNK_KEEP(elem); SNK_CHECK(928);
             if (tmp_1 && count > 0) {
                 result->snk_u_ZuZusetitem_Zu(elem, count);  SNK_CHECK(929);
             }
@@ -838,21 +801,18 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuor_Zu(Counter<K>* other)
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuand_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(Counter<K>*);
-    SNK_ROOTS_IN(snakehead::ctx(), this, other, (Counter<K>*) result,
-            (snakehead::shadow::ErasedWide) snk_held_36,
-            (snakehead::shadow::ErasedWide) snk_held_35, (snakehead::Int) newcount);
+    SNK_ROOTS_IN(py::ctx(), this, other, (Counter<K>*) result, (py::shadow::ErasedWide) held,
+            (py::shadow::ErasedWide) held_2, (Int) newcount);
 
-    Counter<K>* result = snakehead::init_rooted(snakehead::make<Counter<K>>(), nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(result); SNK_CHECK(934);
+    Counter<K>* result = py::init_rooted(py::make<Counter<K>>(), nullptr,
+            Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(934);
     {
-        auto&& snk_held_36 = _d.items();  SNK_KEEP(snk_held_36);
-        for (auto snk_held_35 : snk_held_36) {  SNK_KEEP(snk_held_35);
-            auto& [elem, count] = snk_held_35;
+        auto&& held = this->_d.items();  SNK_KEEP(held);
+        for (auto held_2 : held) {  SNK_KEEP(held_2);
+            auto& [elem, count] = held_2;
             // L936: newcount = min(count, other[elem])
-            snakehead::Int _getitem_1 = other->snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(936);
-            snakehead::Int newcount = snakehead::min_of<snakehead::Int>(count, _getitem_1);
-                    SNK_KEEP(newcount);
+            Int _getitem_1 = other->snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(936);
+            Int newcount = py::min_of<Int>(count, _getitem_1);  SNK_KEEP(newcount);
             if (newcount > 0) {
                 result->snk_u_ZuZusetitem_Zu(elem, newcount);  SNK_CHECK(938);
             }
@@ -867,17 +827,15 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuand_Zu(Counter<K>* other)
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZupos_Zu()
 {
     SNK_LIB_FRAME(Counter<K>*);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (Counter<K>*) result,
-            (snakehead::shadow::ErasedWide) snk_held_38,
-            (snakehead::shadow::ErasedWide) snk_held_37);
+    SNK_ROOTS_IN(py::ctx(), this, (Counter<K>*) result, (py::shadow::ErasedWide) held,
+            (py::shadow::ErasedWide) held_2);
 
-    Counter<K>* result = snakehead::init_rooted(snakehead::make<Counter<K>>(), nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(result); SNK_CHECK(943);
+    Counter<K>* result = py::init_rooted(py::make<Counter<K>>(), nullptr,
+            Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(943);
     {
-        auto&& snk_held_38 = _d.items();  SNK_KEEP(snk_held_38);
-        for (auto snk_held_37 : snk_held_38) {  SNK_KEEP(snk_held_37);
-            auto& [elem, count] = snk_held_37;
+        auto&& held = this->_d.items();  SNK_KEEP(held);
+        for (auto held_2 : held) {  SNK_KEEP(held_2);
+            auto& [elem, count] = held_2;
             if (count > 0) {
                 result->snk_u_ZuZusetitem_Zu(elem, count);  SNK_CHECK(946);
             }
@@ -893,17 +851,15 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZupos_Zu()
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuneg_Zu()
 {
     SNK_LIB_FRAME(Counter<K>*);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (Counter<K>*) result,
-            (snakehead::shadow::ErasedWide) snk_held_40,
-            (snakehead::shadow::ErasedWide) snk_held_39);
+    SNK_ROOTS_IN(py::ctx(), this, (Counter<K>*) result, (py::shadow::ErasedWide) held,
+            (py::shadow::ErasedWide) held_2);
 
-    Counter<K>* result = snakehead::init_rooted(snakehead::make<Counter<K>>(), nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(result); SNK_CHECK(953);
+    Counter<K>* result = py::init_rooted(py::make<Counter<K>>(), nullptr,
+            Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(953);
     {
-        auto&& snk_held_40 = _d.items();  SNK_KEEP(snk_held_40);
-        for (auto snk_held_39 : snk_held_40) {  SNK_KEEP(snk_held_39);
-            auto& [elem, count] = snk_held_39;
+        auto&& held = this->_d.items();  SNK_KEEP(held);
+        for (auto held_2 : held) {  SNK_KEEP(held_2);
+            auto& [elem, count] = held_2;
             if (count < 0) {
                 result->snk_u_ZuZusetitem_Zu(elem, 0 - count);  SNK_CHECK(956);
             }
@@ -921,21 +877,20 @@ template <class K> Counter<K>* Counter<K>::_keep_positive()
 
     // L961: for elem in [elem for elem, count in self._d.items() if not count > 0]:
     //           del self._d[elem]
-    snakehead::list<K> snk_h_comp_961_20;
-            SNK_ROOTS_IN(snakehead::ctx(), this, snk_h_comp_961_20,
-                    (snakehead::shadow::ErasedWide) snk_held_42,
-                    (snakehead::shadow::ErasedWide) snk_held_41, (K) elem);
+    list<K> comp;
+            SNK_ROOTS_IN(py::ctx(), this, comp, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (K) elem);
     {
-        auto&& snk_held_42 = _d.items();  SNK_KEEP(snk_held_42);
-        for (auto snk_held_41 : snk_held_42) {  SNK_KEEP(snk_held_41);
-            auto& [snk_h_v_elem_961_20, snk_h_v_count_961_20] = snk_held_41;
-            if (!(snk_h_v_count_961_20 > 0)) {
-                snk_h_comp_961_20.append(snk_h_v_elem_961_20);
+        auto&& held = this->_d.items();  SNK_KEEP(held);
+        for (auto held_2 : held) {  SNK_KEEP(held_2);
+            auto& [elem_2, count] = held_2;
+            if (!(count > 0)) {
+                comp.append(elem_2);
             }
         }
     }
-    for (K elem : snk_h_comp_961_20) {  SNK_KEEP(elem);
-        _d.erase(elem);  SNK_KEEP(elem); SNK_CHECK(962);
+    for (K elem : comp) {  SNK_KEEP(elem);
+        this->_d.erase(elem);  SNK_KEEP(elem); SNK_CHECK(962);
     }
     return this;
 }
@@ -945,16 +900,16 @@ template <class K> Counter<K>* Counter<K>::_keep_positive()
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuiadd_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(Counter<K>*);
-    SNK_ROOTS_IN(snakehead::ctx(), this, other, (snakehead::shadow::ErasedWide) snk_held_44,
-            (snakehead::shadow::ErasedWide) snk_held_43);
+    SNK_ROOTS_IN(py::ctx(), this, other, (py::shadow::ErasedWide) held,
+            (py::shadow::ErasedWide) held_2);
 
     {
-        auto&& snk_held_44 = other->_d.items();  SNK_KEEP(snk_held_44);
-        for (auto snk_held_43 : snk_held_44) {  SNK_KEEP(snk_held_43);
-            auto& [elem, count] = snk_held_43;
-            snakehead::Int snk_h_aug_item968_12 = snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(968);
-            snk_h_aug_item968_12 += count;
-            snk_u_ZuZusetitem_Zu(elem, snk_h_aug_item968_12);  SNK_CHECK(968);
+        auto&& held = other->_d.items();  SNK_KEEP(held);
+        for (auto held_2 : held) {  SNK_KEEP(held_2);
+            auto& [elem, count] = held_2;
+            Int aug_item968_12 = snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(968);
+            aug_item968_12 += count;
+            snk_u_ZuZusetitem_Zu(elem, aug_item968_12);  SNK_CHECK(968);
         }
     }
             SNK_CHECK(967);
@@ -968,16 +923,16 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuiadd_Zu(Counter<K>* other)
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuisub_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(Counter<K>*);
-    SNK_ROOTS_IN(snakehead::ctx(), this, other, (snakehead::shadow::ErasedWide) snk_held_46,
-            (snakehead::shadow::ErasedWide) snk_held_45);
+    SNK_ROOTS_IN(py::ctx(), this, other, (py::shadow::ErasedWide) held,
+            (py::shadow::ErasedWide) held_2);
 
     {
-        auto&& snk_held_46 = other->_d.items();  SNK_KEEP(snk_held_46);
-        for (auto snk_held_45 : snk_held_46) {  SNK_KEEP(snk_held_45);
-            auto& [elem, count] = snk_held_45;
-            snakehead::Int snk_h_aug_item974_12 = snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(974);
-            snk_h_aug_item974_12 -= count;
-            snk_u_ZuZusetitem_Zu(elem, snk_h_aug_item974_12);  SNK_CHECK(974);
+        auto&& held = other->_d.items();  SNK_KEEP(held);
+        for (auto held_2 : held) {  SNK_KEEP(held_2);
+            auto& [elem, count] = held_2;
+            Int aug_item974_12 = snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(974);
+            aug_item974_12 -= count;
+            snk_u_ZuZusetitem_Zu(elem, aug_item974_12);  SNK_CHECK(974);
         }
     }
             SNK_CHECK(973);
@@ -991,17 +946,16 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuisub_Zu(Counter<K>* other)
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuior_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(Counter<K>*);
-    SNK_ROOTS_IN(snakehead::ctx(), this, other, (snakehead::shadow::ErasedWide) snk_held_48,
-            (snakehead::shadow::ErasedWide) snk_held_47, (snakehead::Int) _getitem_1);
+    SNK_ROOTS_IN(py::ctx(), this, other, (py::shadow::ErasedWide) held,
+            (py::shadow::ErasedWide) held_2, (Int) _getitem_1);
 
     {
-        auto&& snk_held_48 = other->_d.items();  SNK_KEEP(snk_held_48);
-        for (auto snk_held_47 : snk_held_48) {  SNK_KEEP(snk_held_47);
-            auto& [elem, other_count] = snk_held_47;
+        auto&& held = other->_d.items();  SNK_KEEP(held);
+        for (auto held_2 : held) {  SNK_KEEP(held_2);
+            auto& [elem, other_count] = held_2;
             // L980: if other_count > self[elem]:
             //           self[elem] = other_count
-            snakehead::Int _getitem_1 = snk_u_ZuZugetitem_Zu(elem);
-                    SNK_KEEP(_getitem_1); SNK_CHECK(980);
+            Int _getitem_1 = snk_u_ZuZugetitem_Zu(elem);  SNK_KEEP(_getitem_1); SNK_CHECK(980);
             if (other_count > _getitem_1) {
                 snk_u_ZuZusetitem_Zu(elem, other_count);  SNK_CHECK(981);
             }
@@ -1018,20 +972,20 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuior_Zu(Counter<K>* other)
 template <class K> Counter<K>* Counter<K>::snk_u_ZuZuiand_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(Counter<K>*);
-    SNK_ROOTS_IN(snakehead::ctx(), this, other, (snakehead::shadow::ErasedWide) snk_held_50,
-            (snakehead::shadow::ErasedWide) snk_held_49, (snakehead::Int) _getitem_1);
+    SNK_ROOTS_IN(py::ctx(), this, other, (py::shadow::ErasedWide) held,
+            (py::shadow::ErasedWide) held_2, (Int) _getitem_1);
 
     {
-        auto&& snk_held_50 = _d.items();  SNK_KEEP(snk_held_50);
-        for (auto snk_held_49 : snk_held_50) {  SNK_KEEP(snk_held_49);
-            auto& [elem, count] = snk_held_49;
+        auto&& held = this->_d.items();  SNK_KEEP(held);
+        for (auto held_2 : held) {  SNK_KEEP(held_2);
+            auto& [elem, count] = held_2;
             // L987: if other[elem] < count:
             //           self[elem] = other[elem]
-            snakehead::Int _getitem_1 = other->snk_u_ZuZugetitem_Zu(elem);
+            Int _getitem_1 = other->snk_u_ZuZugetitem_Zu(elem);
                     SNK_KEEP(_getitem_1); SNK_CHECK(987);
             if (_getitem_1 < count) {
                 // L988: self[elem] = other[elem]
-                snakehead::Int _getitem_2 = other->snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(988);
+                Int _getitem_2 = other->snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(988);
                 snk_u_ZuZusetitem_Zu(elem, _getitem_2);  SNK_CHECK(988);
             }
         }
@@ -1042,7 +996,7 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuiand_Zu(Counter<K>* other)
     return _keep_positive_1;
 }
 // L809: lambda item:
-template <class K> snakehead::Int lambda_closure_0<K>::operator()(std::pair<K, snakehead::Int> item)
+template <class K> Int lambda_closure_0<K>::operator()(std::pair<K, Int> item)
 {
     return std::get<1>(item);
 }

@@ -16,45 +16,50 @@ export module replace_of_expression;
 
 import snakehead;
 
-export namespace snk::replace_of_expression {
+namespace snk::replace_of_expression {
 
-inline constexpr const char* snk_file_ = "replace_of_expression.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::replace_of_expression
+
+export namespace snk::replace_of_expression {
 
 // L7: @dataclass(frozen=True)
 // L8: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::str y{};
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    str y{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::str y);
+    void init_(Int x, str y);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L13: @dataclass
 // L14: class H:
-struct H : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<A> a{};
-    snakehead::member<H> b{};
+struct H : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<A> a{};
+    py::member<H> b{};
 
     // (the __init__ @dataclass generates)
     void init_(A* a, H* b);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline H* h{};
@@ -67,13 +72,13 @@ SNK_SMALL A* mk();
 SNK_SMALL H* ch(H* h);
 
 // L33: def later(h: H) -> int:
-SNK_SMALL snakehead::Int later(H* h);
+SNK_SMALL Int later(H* h);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, h);
-    snakehead::trace(snk_h_tracer, hh);
+    py::trace(tracer, h);
+    py::trace(tracer, hh);
 }
 
 // replace_of_expression.py's top, which the initialisation runs.

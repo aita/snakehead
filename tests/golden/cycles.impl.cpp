@@ -21,20 +21,24 @@ import walker;
 
 namespace snk::cycles {
 
+using py::BaseException, py::list, py::none;
+
+constexpr const char* snk_file_ = "cycles.py";
+
 // L15: def visit(self, depth: int) -> int:
-snakehead::Int Deep::visit(snakehead::Int depth)
+Int Deep::visit(Int depth)
 {
-    SNK_DEF_RECURSIVE("visit", 15, snakehead::Int);  SNK_ROOTS((snakehead::Int) walk_1);
+    SNK_DEF_RECURSIVE("visit", 15, Int);  SNK_ROOTS((Int) walk_1);
 
     // L16: return walk(self, depth)
-    snakehead::Int walk_1 = ::snk::walker::walk(this, depth);  SNK_KEEP(walk_1); SNK_CHECK_GC(16);
+    Int walk_1 = ::snk::walker::walk(this, depth);  SNK_KEEP(walk_1); SNK_CHECK_GC(16);
     return walk_1;
 }
 
 // L20: def visit(self, depth: int) -> int:
-SNK_SMALL snakehead::Int Shallow::visit(snakehead::Int depth)
+SNK_SMALL Int Shallow::visit(Int depth)
 {
-    SNK_DEF("visit", 20, snakehead::Int);
+    SNK_DEF("visit", 20, Int);
 
     return ::snk::walker::leaf(depth);
 }
@@ -42,99 +46,98 @@ SNK_SMALL snakehead::Int Shallow::visit(snakehead::Int depth)
 // L43: def __init__(self) -> None:
 SNK_SMALL void Counter::init_()
 {
-    calls = 0;
+    this->calls = 0;
 }
 
 // L46: def down(self, n: int) -> int:
-snakehead::Int Counter::down(snakehead::Int n)
+Int Counter::down(Int n)
 {
-    SNK_DEF_RECURSIVE("down", 46, snakehead::Int);
+    SNK_DEF_RECURSIVE("down", 46, Int);
 
-    calls += 1;
+    this->calls += 1;
     if (n == 0) {
         return 0;
     }
-            SNK_ROOTS(this, n, (snakehead::Int) down_1);
+            SNK_ROOTS(this, n, (Int) down_1);
     // L50: return self.down(n - 1) + 1
-    snakehead::Int down_1 = down(n - 1);  SNK_KEEP(down_1); SNK_DROP(n); SNK_CHECK_GC(50);
+    Int down_1 = down(n - 1);  SNK_KEEP(down_1); SNK_DROP(n); SNK_CHECK_GC(50);
     return down_1 + 1;
 }
 
 // L54: def __init__(self, n: int) -> None:
-void Chain::init_(snakehead::Int n)
+void Chain::init_(Int n)
 {
     SNK_DEF_RECURSIVE("__init__", 54, void);
 
-    this->n = snakehead::stored<snakehead::Int>(this, n);
-    next = nullptr;  SNK_ROOTS(this, n, (Chain*) chain_1);
+    this->n = py::stored<Int>(this, n);
+    this->next = nullptr;  SNK_ROOTS(this, n, (Chain*) chain_1);
     if (n > 0) {
         // L58: self.next = Chain(n - 1)
-        Chain* chain_1 = snakehead::init_rooted(snakehead::make<Chain>(), n - 1);
+        Chain* chain_1 = py::init_rooted(py::make<Chain>(), n - 1);
                 SNK_KEEP(chain_1); SNK_CHECK_GC(58);
-        next = chain_1;
+        this->next = chain_1;
     }
 }
 
 // L60: def length(self) -> int:
-snakehead::Int Chain::length()
+Int Chain::length()
 {
-    SNK_DEF_RECURSIVE("length", 60, snakehead::Int);
+    SNK_DEF_RECURSIVE("length", 60, Int);
 
-    Chain* nxt = next;
+    Chain* nxt = this->next;
     // L62: return 1 if nxt is None else 1 + nxt.length()
-    snakehead::Int value_1;  SNK_ROOTS(nxt, value_1, (snakehead::Int) length_1);
-    if (nxt == nullptr) {
-        value_1 = snakehead::Int(1);  SNK_KEEP(value_1);
+    Int value_1;  SNK_ROOTS(nxt, value_1, (Int) length_1);
+    if (nxt == none) {
+        value_1 = Int(1);  SNK_KEEP(value_1);
     } else {
-        snakehead::Int length_1 = nxt->length();  SNK_KEEP(length_1); SNK_CHECK_GC(62);
+        Int length_1 = nxt->length();  SNK_KEEP(length_1); SNK_CHECK_GC(62);
         value_1 = 1 + length_1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L24: def ping(n: int) -> int:
-snakehead::Int ping(snakehead::Int n)
+Int ping(Int n)
 {
-    SNK_DEF_RECURSIVE("ping", 24, snakehead::Int);
+    SNK_DEF_RECURSIVE("ping", 24, Int);
 
     if (n == 1) {
         // L26: raise Other()
-        SNK_RAISE(snakehead::make<Other>(), 26);
+        SNK_RAISE(py::make<Other>(), 26);
     }
     if (n <= 0) {
         return 0;
     }
-            SNK_ROOTS(n, (snakehead::Int) pong_1);
+            SNK_ROOTS(n, (Int) pong_1);
     // L29: return pong(n - 1)
-    snakehead::Int pong_1 = ::snk::cycles::pong(n - 1);
-            SNK_KEEP(pong_1); SNK_DROP(n); SNK_CHECK_GC(29);
+    Int pong_1 = cycles::pong(n - 1);  SNK_KEEP(pong_1); SNK_DROP(n); SNK_CHECK_GC(29);
     return pong_1;
 }
 
 // L32: def pong(n: int) -> int:
-snakehead::Int pong(snakehead::Int n)
+Int pong(Int n)
 {
-    SNK_DEF_RECURSIVE("pong", 32, snakehead::Int);
+    SNK_DEF_RECURSIVE("pong", 32, Int);
 
     if (n == 7) {
         // L34: raise Bad()
-        SNK_RAISE(snakehead::make<::snk::walker::Bad>(), 34);
+        SNK_RAISE(py::make<::snk::walker::Bad>(), 34);
     }
-            SNK_ROOTS(n, (snakehead::Int) ping_1);
+            SNK_ROOTS(n, (Int) ping_1);
     // L35: return ping(n - 1) + countdown(n)
-    snakehead::Int ping_1 = ::snk::cycles::ping(n - 1);  SNK_KEEP(ping_1); SNK_CHECK_GC(35);
-    snakehead::Int countdown_1 = ::snk::walker::countdown(n);  SNK_CHECK(35);
+    Int ping_1 = cycles::ping(n - 1);  SNK_KEEP(ping_1); SNK_CHECK_GC(35);
+    Int countdown_1 = ::snk::walker::countdown(n);  SNK_CHECK(35);
     return ping_1 + countdown_1;
 }
 
 // L38: def caller(n: int) -> int:
-SNK_SMALL snakehead::Int caller(snakehead::Int n)
+SNK_SMALL Int caller(Int n)
 {
-    SNK_DEF("caller", 38, snakehead::Int);  SNK_ROOTS(n, (snakehead::Int) ping_1);
+    SNK_DEF("caller", 38, Int);  SNK_ROOTS(n, (Int) ping_1);
 
     // L39: return ping(n) + twice(n)
-    snakehead::Int ping_1 = ::snk::cycles::ping(n);  SNK_KEEP(ping_1); SNK_CHECK_GC(39);
-    snakehead::Int twice_1 = ::snk::walker::twice(n);  SNK_CHECK(39);
+    Int ping_1 = cycles::ping(n);  SNK_KEEP(ping_1); SNK_CHECK_GC(39);
+    Int twice_1 = ::snk::walker::twice(n);  SNK_CHECK(39);
     return ping_1 + twice_1;
 }
 
@@ -142,100 +145,95 @@ SNK_SMALL snakehead::Int caller(snakehead::Int n)
 void main()
 {
     SNK_DEF("main", 65, void);
-    SNK_ROOTS((snakehead::stack<Deep>) deep_obj, (snakehead::stack<Shallow>) shallow_obj,
-            (snakehead::stack<::snk::walker::Node>) node_obj,
-            (snakehead::stack<Counter>) counter_obj, (snakehead::stack<Chain>) chain_obj,
-            (snakehead::Int) walk_1, (snakehead::Int) walk_2, (snakehead::Int) walk_3,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) n, (snakehead::Int) ping_1,
-            (Counter*) c, (Chain*) chain_1);
+    SNK_ROOTS((py::stack<Deep>) deep_obj, (py::stack<Shallow>) shallow_obj,
+            (py::stack<::snk::walker::Node>) node_obj, (py::stack<Counter>) counter_obj,
+            (py::stack<Chain>) chain_obj, (Int) walk_1, (Int) walk_2, (Int) walk_3,
+            (py::shadow::ErasedWide) held, (Int) n, (Int) ping_1, (Counter*) c, (Chain*) chain_1);
 
-    snakehead::stack<Deep> deep_obj;  SNK_KEEP(deep_obj);
-    snakehead::stack<Shallow> shallow_obj;  SNK_KEEP(shallow_obj);
-    snakehead::stack<::snk::walker::Node> node_obj;  SNK_KEEP(node_obj);
-    snakehead::stack<Counter> counter_obj;  SNK_KEEP(counter_obj);
-    snakehead::stack<Chain> chain_obj;  SNK_KEEP(chain_obj);
+    py::stack<Deep> deep_obj;  SNK_KEEP(deep_obj);
+    py::stack<Shallow> shallow_obj;  SNK_KEEP(shallow_obj);
+    py::stack<::snk::walker::Node> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Counter> counter_obj;  SNK_KEEP(counter_obj);
+    py::stack<Chain> chain_obj;  SNK_KEEP(chain_obj);
     // L66: print(walk(Deep(1), 0), walk(Shallow(2), 0), walk(Node(3), 0))
-    snakehead::Int walk_1 = ::snk::walker::walk(snakehead::init(deep_obj.make(), 1), 0);
+    Int walk_1 = ::snk::walker::walk(py::init(deep_obj.make(), 1), 0);
             SNK_KEEP(walk_1); SNK_CHECK_GC(66);
-    snakehead::Int walk_2 = ::snk::walker::walk(snakehead::init(shallow_obj.make(), 2), 0);
+    Int walk_2 = ::snk::walker::walk(py::init(shallow_obj.make(), 2), 0);
             SNK_KEEP(walk_2); SNK_CHECK_GC(66);
-    snakehead::Int walk_3 = ::snk::walker::walk(snakehead::init(node_obj.make(), 3), 0);
+    Int walk_3 = ::snk::walker::walk(py::init(node_obj.make(), 3), 0);
             SNK_KEEP(walk_3); SNK_CHECK_GC(66);
-    snakehead::print(walk_1, walk_2, walk_3);  SNK_KEEP(walk_1, walk_2, walk_3); SNK_CHECK_GC(66);
+    py::print(walk_1, walk_2, walk_3);  SNK_KEEP(walk_1, walk_2, walk_3); SNK_CHECK_GC(66);
     // L67: print(caller(4))
-    snakehead::Int caller_1 = ::snk::cycles::caller(4);  SNK_CHECK(67);
-    snakehead::print(caller_1);  SNK_CHECK_GC(67);
+    Int caller_1 = cycles::caller(4);  SNK_CHECK(67);
+    py::print(caller_1);  SNK_CHECK_GC(67);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{1, 8, -1};  SNK_KEEP(snk_held_1);
-        for (snakehead::Int n : snk_held_1) {  SNK_KEEP(n); SNK_GC_POLL(68);
+        auto&& held = list<Int>{1, 8, -1};  SNK_KEEP(held);
+        for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(68);
             SNK_TRY {
                 // L70: print(ping(n), countdown(n))
-                snakehead::Int ping_1 = ::snk::cycles::ping(n);  SNK_KEEP(ping_1); SNK_CHECK(70);
-                snakehead::Int countdown_1 = ::snk::walker::countdown(n);  SNK_CHECK(70);
-                snakehead::print(ping_1, countdown_1);  SNK_KEEP(ping_1); SNK_CHECK(70);
+                Int ping_1 = cycles::ping(n);  SNK_KEEP(ping_1); SNK_CHECK(70);
+                Int countdown_1 = ::snk::walker::countdown(n);  SNK_CHECK(70);
+                py::print(ping_1, countdown_1);  SNK_KEEP(ping_1); SNK_CHECK(70);
             } SNK_EXCEPT(Other) {
-                snakehead::print("other", n);  SNK_KEEP(n); SNK_CHECK(72);
+                py::print("other", n);  SNK_KEEP(n); SNK_CHECK(72);
             } SNK_EXCEPT(::snk::walker::Bad) {
-                snakehead::print("bad", n);  SNK_KEEP(n); SNK_CHECK(74);
+                py::print("bad", n);  SNK_KEEP(n); SNK_CHECK(74);
             } SNK_END_TRY
         }
     }
-    Counter* c = snakehead::init(counter_obj.make());  SNK_KEEP(c); SNK_GC();
+    Counter* c = py::init(counter_obj.make());  SNK_KEEP(c); SNK_GC();
     // L76: print(c.down(5), c.calls)
-    snakehead::Int down_1 = c->down(5);  SNK_CHECK(76);
-    snakehead::print(down_1, c->calls);  SNK_DROP(c); SNK_CHECK_GC(76);
+    Int down_1 = c->down(5);  SNK_CHECK(76);
+    py::print(down_1, c->calls);  SNK_DROP(c); SNK_CHECK_GC(76);
     // L77: print(Chain(4).length())
-    Chain* chain_1 = snakehead::init_rooted(chain_obj.make(), 4);
-            SNK_KEEP(chain_1); SNK_CHECK_GC(77);
-    snakehead::Int length_1 = chain_1->length();  SNK_DROP(chain_1); SNK_CHECK(77);
-    snakehead::print(length_1);  SNK_CHECK_GC(77);
+    Chain* chain_1 = py::init_rooted(chain_obj.make(), 4);  SNK_KEEP(chain_1); SNK_CHECK_GC(77);
+    Int length_1 = chain_1->length();  SNK_DROP(chain_1); SNK_CHECK(77);
+    py::print(length_1);  SNK_CHECK_GC(77);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Other::trace_fields(snakehead::Tracer&) const {}
+void Other::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Other::gc_type{sizeof(Other), &snakehead::trace_object<Other>, nullptr,
-        false, 0, &Other::descriptor};
-const snakehead::Descriptor Other::descriptor{"Other", &snakehead::Exception::descriptor,
-        &Other::gc_type, "__main__", snakehead::type_id("__main__", "Other"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Other>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Other::gc_type{sizeof(Other), &py::trace_object<Other>, nullptr, false, 0,
+        &Other::descriptor};
+const py::Descriptor Other::descriptor{"Other", &Exception::descriptor, &Other::gc_type, "__main__",
+        py::type_id("__main__", "Other"), py::Kind::Class, 0, py::object_offset_of<Other>, 2,
+        py::ancestors<BaseException, Exception>};
 
-void Deep::trace_fields(snakehead::Tracer& t) const
+void Deep::trace_fields(py::Tracer& t) const
 {
     ::snk::walker::Node::trace_fields(t);
 }
 
-const snakehead::GcType Deep::gc_type{sizeof(Deep), &snakehead::trace_object<Deep>,
+const py::GcType Deep::gc_type{sizeof(Deep), &py::trace_object<Deep>,
         ::snk::walker::Node::gc_type.finalize, false, 0, &Deep::descriptor};
-const snakehead::Descriptor Deep::descriptor{"Deep", &::snk::walker::Node::descriptor,
-        &Deep::gc_type, "__main__", snakehead::type_id("__main__", "Deep"), snakehead::Kind::Class,
-        0, snakehead::object_offset_of<Deep>, 1, snakehead::ancestors<::snk::walker::Node>};
+const py::Descriptor Deep::descriptor{"Deep", &::snk::walker::Node::descriptor, &Deep::gc_type,
+        "__main__", py::type_id("__main__", "Deep"), py::Kind::Class, 0, py::object_offset_of<Deep>,
+        1, py::ancestors<::snk::walker::Node>};
 
-void Shallow::trace_fields(snakehead::Tracer& t) const
+void Shallow::trace_fields(py::Tracer& t) const
 {
     ::snk::walker::Node::trace_fields(t);
 }
 
-const snakehead::GcType Shallow::gc_type{sizeof(Shallow), &snakehead::trace_object<Shallow>,
+const py::GcType Shallow::gc_type{sizeof(Shallow), &py::trace_object<Shallow>,
         ::snk::walker::Node::gc_type.finalize, false, 0, &Shallow::descriptor};
-const snakehead::Descriptor Shallow::descriptor{"Shallow", &::snk::walker::Node::descriptor,
-        &Shallow::gc_type, "__main__", snakehead::type_id("__main__", "Shallow"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Shallow>, 1,
-        snakehead::ancestors<::snk::walker::Node>};
+const py::Descriptor Shallow::descriptor{"Shallow", &::snk::walker::Node::descriptor,
+        &Shallow::gc_type, "__main__", py::type_id("__main__", "Shallow"), py::Kind::Class, 0,
+        py::object_offset_of<Shallow>, 1, py::ancestors<::snk::walker::Node>};
 
-void Counter::trace_fields(snakehead::Tracer& t) const
+void Counter::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->calls);
+    py::trace(t, this->calls);
 }
 
 SNK_CLASS_TABLES(Counter, "Counter", "__main__");
 
-void Chain::trace_fields(snakehead::Tracer& t) const
+void Chain::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->next);
+    py::trace(t, this->n);
+    py::trace(t, this->next);
 }
 
 SNK_CLASS_TABLES(Chain, "Chain", "__main__");

@@ -19,68 +19,61 @@ import snakehead;
 
 namespace snk::generic_base_operators {
 
+using py::none;
+using py::operator*;
+
 // L38: def total(self) -> int:
-snakehead::Int Ints::total()
+Int Ints::total()
 {
-    SNK_DEF("total", 38, snakehead::Int);
+    SNK_DEF("total", 38, Int);
 
     // L39: more = self.default if self.default is not None else 0
-    std::variant<snakehead::Int, std::monostate> snk_h_attribute_value_0;
-    if (snakehead::field_is_set(this, &Ints::fields_set_, 0)) {
+    Optional<Int> attribute_value_0;
+    if (py::field_is_set(this, &Ints::fields_set_, 0)) {
         // L39: self.default is not None else 0
-        SNK_REQUIRE(snakehead::field_set_ok(this, &Ints::fields_set_, 0, "default"), 39);
-        snk_h_attribute_value_0 = snakehead::get_field(this, &Ints::default_, &Ints::fields_set_, 0,
-                "default");
+        SNK_REQUIRE(py::field_set_ok(this, &Ints::fields_set_, 0, "default"), 39);
+        attribute_value_0 = py::get_field(this, &Ints::default_, &Ints::fields_set_, 0, "default");
     } else {
-        snk_h_attribute_value_0 = ::snk::generic_base_operators::snk_h_class_IntsZd_default;
+        attribute_value_0 = generic_base_operators::snk_h_class_IntsZd_default;
     }
-    snakehead::Int value_1;
-            SNK_ROOTS(this, snk_h_attribute_value_0, value_1,
-                    (std::variant<snakehead::Int, std::monostate>) snk_h_attribute_value_1,
-                    (snakehead::Int) more, (snakehead::Int) snk_h_sum_of_comp_40_19,
-                    (snakehead::Int) snk_h_v_x_40_19,
-                    (snakehead::Iterator<snakehead::Int>*) _iter_1,
-                    (snakehead::Iterator<snakehead::Int>*) generator_1);
-    if (snk_h_attribute_value_0.index() != 1) {
-        std::variant<snakehead::Int, std::monostate> snk_h_attribute_value_1;
-                SNK_KEEP(snk_h_attribute_value_1);
-        if (snakehead::field_is_set(this, &Ints::fields_set_, 0)) {
+    Int value_1;
+            SNK_ROOTS(this, attribute_value_0, value_1, (Optional<Int>) attribute_value_1,
+                    (Int) more, (Int) sum_of_comp, (Int) x, (Iterator<Int>*) _iter_1,
+                    (Iterator<Int>*) generator_1);
+    if (attribute_value_0 != none) {
+        Optional<Int> attribute_value_1;  SNK_KEEP(attribute_value_1);
+        if (py::field_is_set(this, &Ints::fields_set_, 0)) {
             // L39: self.default if self.default is not None else 0
-            SNK_REQUIRE(snakehead::field_set_ok(this, &Ints::fields_set_, 0, "default"), 39);
-            snk_h_attribute_value_1 = snakehead::get_field(this, &Ints::default_,
-                    &Ints::fields_set_, 0, "default");  SNK_KEEP(snk_h_attribute_value_1);
+            SNK_REQUIRE(py::field_set_ok(this, &Ints::fields_set_, 0, "default"), 39);
+            attribute_value_1 = py::get_field(this, &Ints::default_, &Ints::fields_set_, 0,
+                    "default");  SNK_KEEP(attribute_value_1);
         } else {
-            snk_h_attribute_value_1 = ::snk::generic_base_operators::snk_h_class_IntsZd_default;
-                    SNK_KEEP(snk_h_attribute_value_1);
+            attribute_value_1 = generic_base_operators::snk_h_class_IntsZd_default;
+                    SNK_KEEP(attribute_value_1);
         }
-        SNK_REQUIRE(snakehead::holds_member<0>(snk_h_attribute_value_1, nullptr, "int",
-                "int|NoneType"), 39);
-        value_1 = *std::get_if<0>(&snk_h_attribute_value_1);
-                SNK_KEEP(value_1, snk_h_attribute_value_1); SNK_DROP(snk_h_attribute_value_1);
-                SNK_GC();
+        SNK_REQUIRE(py::holds_member<0>(attribute_value_1, nullptr, "int", "int|NoneType"), 39);
+        value_1 = *attribute_value_1;
+                SNK_KEEP(value_1, attribute_value_1); SNK_DROP(attribute_value_1); SNK_GC();
     } else {
-        value_1 = snakehead::Int(0);  SNK_KEEP(value_1);
+        value_1 = Int(0);  SNK_KEEP(value_1);
     }
-            SNK_DROP(snk_h_attribute_value_0);
-    snakehead::Int more = value_1;  SNK_KEEP(more);
+            SNK_DROP(attribute_value_0);
+    Int more = value_1;  SNK_KEEP(more);
     // L40: return sum([x for x in self]) + more
-    snakehead::Int snk_h_sum_of_comp_40_19 = 0;  SNK_KEEP(snk_h_sum_of_comp_40_19);
-    snakehead::Int snk_h_v_x_40_19;  SNK_KEEP(snk_h_v_x_40_19);
+    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    Int x;  SNK_KEEP(x);
     // L40: [x for x in self]) + more
-    snakehead::Iterator<snakehead::Int>* _iter_1 = snk_u_ZuZuiter_Zu();
-            SNK_KEEP(_iter_1); SNK_CHECK_GC(40);
-    snakehead::Iterator<snakehead::Int>* generator_1 = _iter_1;
-            SNK_KEEP(generator_1); SNK_DROP(_iter_1);
+    Iterator<Int>* _iter_1 = snk_u_ZuZuiter_Zu();  SNK_KEEP(_iter_1); SNK_CHECK_GC(40);
+    Iterator<Int>* generator_1 = _iter_1;  SNK_KEEP(generator_1); SNK_DROP(_iter_1);
     SNK_TRY {
-        while (generator_1->next(snk_h_v_x_40_19)) {  SNK_KEEP(snk_h_v_x_40_19); SNK_GC_POLL(40);
-            snk_h_sum_of_comp_40_19 = snakehead::own::add<1>(snk_h_sum_of_comp_40_19,
-                    snk_h_v_x_40_19);  SNK_KEEP(snk_h_sum_of_comp_40_19);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(40);
+            sum_of_comp = py::own::add<1>(sum_of_comp, x);  SNK_KEEP(sum_of_comp);
         }
-                SNK_KEEP(snk_h_v_x_40_19);
+                SNK_KEEP(x);
     } SNK_FINALLY {
-        snakehead::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(40);
-    return snk_h_sum_of_comp_40_19 + more;
+    return sum_of_comp + more;
 }
 
 // generic_base_operators.py's top, which the initialisation runs.
@@ -88,32 +81,24 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::generic_base_operators::snk_h_class_BagZd_made = 0;
-    ::snk::generic_base_operators::snk_h_class_IntsZd_default =
-            snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    generic_base_operators::snk_h_class_BagZd_made = 0;
+    generic_base_operators::snk_h_class_IntsZd_default =
+            py::stored_global<Optional<Int>>(Optional<Int>{py::nothing});
 
-    ::snk::generic_base_operators::a =
-            snakehead::stored_global<Ints*>(
-            snakehead::init(snakehead::make<Ints>(), snakehead::list<snakehead::Int>{1, 2}));
-            SNK_ROOTS((Bag<snakehead::Int>*) _iadd_1, (Ints*) tmp_1, (snakehead::Int) tmp_2,
-                    (snakehead::Int) _getitem_1, (snakehead::list<snakehead::Int>) snk_h_comp_50_4,
-                    (snakehead::Int) snk_h_v_x_50_4,
-                    (snakehead::Iterator<snakehead::Int>*) generator_1, (snakehead::Int) total_1,
-                    (Bag<snakehead::Int>*) _add_1, (snakehead::Int) tmp_3, (snakehead::Int) tmp_4,
-                    (Ints*) tmp_5, (snakehead::Int) total_2, (snakehead::Int) total_3);
+    generic_base_operators::a = py::stored_global<Ints*>(
+            py::init(py::make<Ints>(), list<Int>{1, 2}));
+            SNK_ROOTS((Bag<Int>*) _iadd_1, (Ints*) tmp_1, (Int) tmp_2, (Int) _getitem_1,
+                    (list<Int>) comp, (Int) x, (Iterator<Int>*) generator_1, (Int) total_1,
+                    (Bag<Int>*) _add_1, (Int) tmp_3, (Int) tmp_4, (Ints*) tmp_5, (Int) total_2,
+                    (Int) total_3);
     // L44: a += Ints([5])
-    Bag<snakehead::Int>* _iadd_1 = ::snk::generic_base_operators::a->snk_u_ZuZuiadd_Zu(
-            snakehead::init(snakehead::make<Ints>(), snakehead::list<snakehead::Int>{5}));
-            SNK_KEEP(_iadd_1); SNK_CHECK_GC(44);
-    Ints* tmp_1 = snakehead::narrow_object<Ints, Bag<snakehead::Int>>(_iadd_1);
+    Bag<Int>* _iadd_1 = generic_base_operators::a->snk_u_ZuZuiadd_Zu(
+            py::init(py::make<Ints>(), list<Int>{5}));  SNK_KEEP(_iadd_1); SNK_CHECK_GC(44);
+    Ints* tmp_1 = py::narrow_object<Ints, Bag<Int>>(_iadd_1);
             SNK_KEEP(tmp_1, _iadd_1); SNK_DROP(_iadd_1); SNK_CHECK_GC(44);
-    ::snk::generic_base_operators::a = snakehead::stored_global<Ints*>(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(44);
-    snakehead::set_field(::snk::generic_base_operators::a, &Ints::default_, &Ints::fields_set_, 0) =
-            snakehead::stored<std::variant<snakehead::Int, std::monostate>>(
-            ::snk::generic_base_operators::a,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 10});
+    generic_base_operators::a = py::stored_global<Ints*>(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(44);
+    py::set_field(generic_base_operators::a, &Ints::default_, &Ints::fields_set_, 0) =
+            py::stored<Optional<Int>>(generic_base_operators::a, Optional<Int>{py::some, 10});
     // L46: print(
     //          len(a),
     //          a[0],
@@ -124,84 +109,70 @@ void snk_h_top()
     //          bool(Ints([])),
     //          Bag.made,
     //      )
-    snakehead::Int tmp_2 = snakehead::len_result(
-            ::snk::generic_base_operators::a->snk_u_ZuZulen_Zu());
+    Int tmp_2 = py::len_result(generic_base_operators::a->snk_u_ZuZulen_Zu());
             SNK_KEEP(tmp_2); SNK_CHECK_GC(47);
-    snakehead::Int _getitem_1 = ::snk::generic_base_operators::a->snk_u_ZuZugetitem_Zu(0);
+    Int _getitem_1 = generic_base_operators::a->snk_u_ZuZugetitem_Zu(0);
             SNK_KEEP(_getitem_1); SNK_CHECK(48);
-    bool snk_u = ::snk::generic_base_operators::a->snk_u_ZuZucontains_Zu(
-            snakehead::box(snakehead::Int(3)));  SNK_GC();
-    snakehead::list<snakehead::Int> snk_h_comp_50_4;  SNK_KEEP(snk_h_comp_50_4);
-    snakehead::Int snk_h_v_x_50_4;  SNK_KEEP(snk_h_v_x_50_4);
+    bool snk_u = generic_base_operators::a->snk_u_ZuZucontains_Zu(py::box(Int(3)));  SNK_GC();
+    list<Int> comp;  SNK_KEEP(comp);
+    Int x;  SNK_KEEP(x);
     // L50: [x for x in a],
-    snakehead::Iterator<snakehead::Int>* _iter_1 =
-            ::snk::generic_base_operators::a->snk_u_ZuZuiter_Zu();  SNK_CHECK(50);
-    snakehead::Iterator<snakehead::Int>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
+    Iterator<Int>* _iter_1 = generic_base_operators::a->snk_u_ZuZuiter_Zu();  SNK_CHECK(50);
+    Iterator<Int>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
     SNK_TRY {
-        while (generator_1->next(snk_h_v_x_50_4)) {  SNK_KEEP(snk_h_v_x_50_4); SNK_GC_POLL(50);
-            snk_h_comp_50_4.append(snk_h_v_x_50_4);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(50);
+            comp.append(x);
         }
-                SNK_KEEP(snk_h_v_x_50_4);
+                SNK_KEEP(x);
     } SNK_FINALLY {
-        snakehead::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(50);
-    snakehead::Int total_1 = ::snk::generic_base_operators::a->total();
-            SNK_KEEP(total_1); SNK_CHECK(51);
-    Bag<snakehead::Int>* _add_1 = ::snk::generic_base_operators::a->operator+(
-            ::snk::generic_base_operators::a);  SNK_KEEP(_add_1); SNK_CHECK(52);
-    snakehead::Int tmp_3 = snakehead::len_result(_add_1->snk_u_ZuZulen_Zu());
+    Int total_1 = generic_base_operators::a->total();  SNK_KEEP(total_1); SNK_CHECK(51);
+    Bag<Int>* _add_1 = generic_base_operators::a->operator+(generic_base_operators::a);
+            SNK_KEEP(_add_1); SNK_CHECK(52);
+    Int tmp_3 = py::len_result(_add_1->snk_u_ZuZulen_Zu());
             SNK_KEEP(tmp_3); SNK_DROP(_add_1); SNK_CHECK_GC(52);
-    snakehead::Int tmp_4 = snakehead::len_result(
-            snakehead::init(snakehead::make<Ints>(),
-            snakehead::list<snakehead::Int>())->snk_u_ZuZulen_Zu());
+    Int tmp_4 = py::len_result(py::init(py::make<Ints>(), list<Int>())->snk_u_ZuZulen_Zu());
             SNK_KEEP(tmp_4); SNK_CHECK_GC(53);
-    snakehead::print(
-            snakehead::line_arg(tmp_2),
-            snakehead::line_arg(_getitem_1), snk_u, snk_h_comp_50_4,
-            snakehead::line_arg(total_1),
-            snakehead::line_arg(tmp_3),
-            tmp_4 != 0, ::snk::generic_base_operators::snk_h_class_BagZd_made);
-            SNK_KEEP(snk_h_comp_50_4); SNK_DROP(snk_h_comp_50_4); SNK_CHECK_GC(53);
-    ::snk::generic_base_operators::b =
-            snakehead::stored_global<Ints*>(::snk::generic_base_operators::a);
+    py::print(
+            py::line_arg(tmp_2),
+            py::line_arg(_getitem_1), snk_u, comp,
+            py::line_arg(total_1),
+            py::line_arg(tmp_3),
+            tmp_4 != 0, generic_base_operators::snk_h_class_BagZd_made);
+            SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(53);
+    generic_base_operators::b = py::stored_global<Ints*>(generic_base_operators::a);
     // L57: b += a
-    Bag<snakehead::Int>* _iadd_2 = ::snk::generic_base_operators::b->snk_u_ZuZuiadd_Zu(
-            ::snk::generic_base_operators::a);  SNK_CHECK(57);
-    Ints* tmp_5 = snakehead::narrow_object<Ints, Bag<snakehead::Int>>(_iadd_2);
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(57);
-    ::snk::generic_base_operators::b = snakehead::stored_global<Ints*>(tmp_5);
-            SNK_DROP(tmp_5); SNK_CHECK(57);
-    snakehead::set_field(::snk::generic_base_operators::b, &Ints::default_, &Ints::fields_set_, 0) =
-            snakehead::stored<std::variant<snakehead::Int, std::monostate>>(
-            ::snk::generic_base_operators::b,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    Bag<Int>* _iadd_2 = generic_base_operators::b->snk_u_ZuZuiadd_Zu(generic_base_operators::a);
+            SNK_CHECK(57);
+    Ints* tmp_5 = py::narrow_object<Ints, Bag<Int>>(_iadd_2);  SNK_KEEP(tmp_5); SNK_CHECK_GC(57);
+    generic_base_operators::b = py::stored_global<Ints*>(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(57);
+    py::set_field(generic_base_operators::b, &Ints::default_, &Ints::fields_set_, 0) =
+            py::stored<Optional<Int>>(generic_base_operators::b, Optional<Int>{py::nothing});
     // L59: print(b.total(), a.total(), b is a)
-    snakehead::Int total_2 = ::snk::generic_base_operators::b->total();
-            SNK_KEEP(total_2); SNK_CHECK(59);
-    snakehead::Int total_3 = ::snk::generic_base_operators::a->total();
-            SNK_KEEP(total_3); SNK_CHECK(59);
-    snakehead::print(total_2, total_3,
-            snakehead::same_object(::snk::generic_base_operators::b,
-            ::snk::generic_base_operators::a));  SNK_KEEP(total_2, total_3); SNK_CHECK_GC(59);
+    Int total_2 = generic_base_operators::b->total();  SNK_KEEP(total_2); SNK_CHECK(59);
+    Int total_3 = generic_base_operators::a->total();  SNK_KEEP(total_3); SNK_CHECK(59);
+    py::print(total_2, total_3, py::same_object(generic_base_operators::b,
+            generic_base_operators::a));  SNK_KEEP(total_2, total_3); SNK_CHECK_GC(59);
 }
 
 // The module's initialisation (generic_base_operators.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -210,21 +181,21 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::generic_base_operators::snk_h_init();  SNK_CHECK(9);
+    generic_base_operators::snk_h_init();  SNK_CHECK(9);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Ints::trace_fields(snakehead::Tracer& t) const
+void Ints::trace_fields(py::Tracer& t) const
 {
-    Bag<snakehead::Int>::trace_fields(t);
-    snakehead::trace(t, this->default_);
+    Bag<Int>::trace_fields(t);
+    py::trace(t, this->default_);
 }
 
-const snakehead::GcType Ints::gc_type{sizeof(Ints), &snakehead::trace_object<Ints>,
-        Bag<snakehead::Int>::gc_type.finalize, false, 0, &Ints::descriptor};
-const snakehead::Descriptor Ints::descriptor{"Ints", &Bag<snakehead::Int>::descriptor,
-        &Ints::gc_type, "__main__", snakehead::type_id("__main__", "Ints"), snakehead::Kind::Class,
-        0, snakehead::object_offset_of<Ints>, 1, snakehead::ancestors<Bag<snakehead::Int>>};
+const py::GcType Ints::gc_type{sizeof(Ints), &py::trace_object<Ints>, Bag<Int>::gc_type.finalize,
+        false, 0, &Ints::descriptor};
+const py::Descriptor Ints::descriptor{"Ints", &Bag<Int>::descriptor, &Ints::gc_type, "__main__",
+        py::type_id("__main__", "Ints"), py::Kind::Class, 0, py::object_offset_of<Ints>, 1,
+        py::ancestors<Bag<Int>>};
 
 }  // namespace snk::generic_base_operators

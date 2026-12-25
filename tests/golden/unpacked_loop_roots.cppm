@@ -20,43 +20,48 @@ export module unpacked_loop_roots;
 
 import snakehead;
 
+namespace snk::unpacked_loop_roots {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::unpacked_loop_roots
+
 export namespace snk::unpacked_loop_roots {
 
-inline constexpr const char* snk_file_ = "unpacked_loop_roots.py";
-
-snakehead::Int waste(snakehead::Int n);
+Int waste(Int n);
 
 // L9: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
-    snakehead::Int twice{};
-    snakehead::str name{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
+    Int twice{};
+    str name{};
 
     // L10: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(snakehead::Int v);
+    SNK_SMALL void init_(Int v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L113: def nodes(xs: list[Node]) -> Iterator[Node]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct nodes final : snakehead::Generator<Node*, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct nodes final : Generator<Node*, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::list<Node*> xs;
+    list<Node*> xs;
     std::int64_t i = 0;
-    snakehead::Int i_from_1;
-    snakehead::Int i_to_1;
+    Int i_from_1;
+    Int i_to_1;
     std::int64_t i_a_1;
     std::int64_t i_b_1;
     bool i_cut_1;
     Node* item_1 = nullptr;
 
-    explicit nodes(snakehead::list<Node*> xs);
+    explicit nodes(list<Node*> xs);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Node*& out);
@@ -68,40 +73,38 @@ struct nodes final : snakehead::Generator<Node*, snakehead::NoneType, snakehead:
     // The next value into `out`, or false when the generator is finished.
     bool next(Node*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L16: def waste(n: int) -> int:
-snakehead::Int waste(snakehead::Int n);
+Int waste(Int n);
 
 // L22: def whole(n: Node, v: int) -> bool:
-SNK_SMALL bool whole(Node* n, snakehead::Int v);
+SNK_SMALL bool whole(Node* n, Int v);
 
 // L26: def items(rounds: int) -> tuple[int, int]:
-std::pair<snakehead::Int, snakehead::Int> items(snakehead::Int rounds);
+std::pair<Int, Int> items(Int rounds);
 
 // L39: def pairs(rounds: int) -> int:
-snakehead::Int pairs(snakehead::Int rounds);
+Int pairs(Int rounds);
 
 // L58: def enumerated(rounds: int) -> int:
-snakehead::Int enumerated(snakehead::Int rounds);
+Int enumerated(Int rounds);
 
 // L79: def replaced(d: dict[int, Node], k: int, n: Node) -> int:
-SNK_SMALL snakehead::Int replaced(snakehead::dict<snakehead::Int, Node*> d, snakehead::Int k,
-        Node* n);
+SNK_SMALL Int replaced(dict<Int, Node*> d, Int k, Node* n);
 
 // L84: def comprehended(rounds: int) -> int:
-snakehead::Int comprehended(snakehead::Int rounds);
+Int comprehended(Int rounds);
 
 // L93: def many() -> tuple[str, str, str, str, str, str, str, str, str, str]:
-std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-        snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str> many();
+std::tuple<str, str, str, str, str, str, str, str, str, str> many();
 
 // L98: def wide(rounds: int) -> int:
-snakehead::Int wide(snakehead::Int rounds);
+Int wide(Int rounds);
 
 // L119: def generated(rounds: int) -> int:
-snakehead::Int generated(snakehead::Int rounds);
+Int generated(Int rounds);
 
 // L132: def main() -> None:
 void main();

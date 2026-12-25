@@ -16,14 +16,18 @@ import snakehead;
 
 namespace snk::system_exit_zero {
 
-// L5: def check(xs: list[int]) -> int:
-snakehead::Int check(snakehead::list<snakehead::Int> xs)
-{
-    SNK_DEF("check", 5, snakehead::Int);
+using py::SystemExit;
 
-    if (snakehead::len(xs) == 0) {
+constexpr const char* snk_file_ = "system_exit_zero.py";
+
+// L5: def check(xs: list[int]) -> int:
+Int check(list<Int> xs)
+{
+    SNK_DEF("check", 5, Int);
+
+    if (py::len(xs) == 0) {
         // L7: sys.exit()
-        SNK_RAISE(snakehead::exception_with<snakehead::SystemExit>(), 7);
+        SNK_RAISE(py::exception_with<SystemExit>(), 7);
     }
     return xs.unchecked(0);
 }
@@ -34,28 +38,26 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L11: print(check([4]))
-    snakehead::Int check_1 = ::snk::system_exit_zero::check(snakehead::list<snakehead::Int>{4});
-            SNK_CHECK(11);  SNK_ROOTS((snakehead::Int) check_2);
-    snakehead::print(check_1);  SNK_CHECK_GC(11);
+    Int check_1 = system_exit_zero::check(list<Int>{4});  SNK_CHECK(11);  SNK_ROOTS((Int) check_2);
+    py::print(check_1);  SNK_CHECK_GC(11);
     // L12: print(check([]))
-    snakehead::Int check_2 = ::snk::system_exit_zero::check(snakehead::list<snakehead::Int>());
-            SNK_KEEP(check_2); SNK_CHECK_GC(12);
-    snakehead::print(check_2);  SNK_KEEP(check_2); SNK_CHECK_GC(12);
-    snakehead::print("not reached");  SNK_GC();
+    Int check_2 = system_exit_zero::check(list<Int>());  SNK_KEEP(check_2); SNK_CHECK_GC(12);
+    py::print(check_2);  SNK_KEEP(check_2); SNK_CHECK_GC(12);
+    py::print("not reached");  SNK_GC();
 }
 
 // The module's initialisation (system_exit_zero.py's top): it runs once, at the first import of the
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -64,7 +66,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::system_exit_zero::snk_h_init();  SNK_CHECK(11);
+    system_exit_zero::snk_h_init();  SNK_CHECK(11);
 }
 
 }  // namespace snk::system_exit_zero

@@ -26,4 +26,4 @@ def work(seed: int, bad: list[str]) -> None: may raise ValueError, RecursionErro
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, ValueError, OverflowError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, IndexError, ValueError, OverflowError; may allocate
-cpp-interface b3f801cfdfde07d132760cf07d969d96
+cpp-interface b1890514ad572ddbea400b1c6722970c

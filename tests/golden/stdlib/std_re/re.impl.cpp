@@ -144,67 +144,60 @@ import re._parser;
 namespace snk::re {
 
 // L398: def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
-template <> Match<snakehead::str>* Pattern<snakehead::str>::_found(snakehead::str string,
-        snakehead::Int pos, snakehead::Int endpos, ::snk::re::_engine::State* st)
+template <> Match<str>* Pattern<str>::_found(str string, Int pos, Int endpos,
+        re::_engine::State* st)
 {
-    SNK_LIB_FRAME(Match<snakehead::str>*);
+    SNK_LIB_FRAME(Match<str>*);
 
-    std::int64_t n = snakehead::len(string).value();
-            SNK_ROOTS_IN(snakehead::ctx(), this, string, pos, endpos, st);
+    std::int64_t n = py::len(string).value();
+            SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, st);
     // L400: return Match(self, string, max(0, min(pos, n)), max(0, min(endpos, n)), st)
-    Match<snakehead::str>* match_1 =
-            snakehead::init_rooted(snakehead::make<Match<snakehead::str>>(), this, string,
-            snakehead::max_of<snakehead::Int>(0, snakehead::min_of<snakehead::Int>(pos, n)),
-            snakehead::max_of<snakehead::Int>(0, snakehead::min_of<snakehead::Int>(endpos, n)), st);
-            SNK_CHECK(400);
+    Match<str>* match_1 = py::init_rooted(py::make<Match<str>>(), this, string,
+            py::max_of<Int>(0, py::min_of<Int>(pos, n)),
+            py::max_of<Int>(0, py::min_of<Int>(endpos, n)), st);  SNK_CHECK(400);
     return match_1;
 }
 
 // L398: def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
-template <> Match<snakehead::bytes>* Pattern<snakehead::bytes>::_found(snakehead::bytes string,
-        snakehead::Int pos, snakehead::Int endpos, ::snk::re::_engine::State* st)
+template <> Match<bytes>* Pattern<bytes>::_found(bytes string, Int pos, Int endpos,
+        re::_engine::State* st)
 {
-    SNK_LIB_FRAME(Match<snakehead::bytes>*);
+    SNK_LIB_FRAME(Match<bytes>*);
 
-    std::int64_t n = snakehead::len(string).value();
-            SNK_ROOTS_IN(snakehead::ctx(), this, string, pos, endpos, st);
+    std::int64_t n = py::len(string).value();
+            SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, st);
     // L400: return Match(self, string, max(0, min(pos, n)), max(0, min(endpos, n)), st)
-    Match<snakehead::bytes>* match_1 =
-            snakehead::init_rooted(snakehead::make<Match<snakehead::bytes>>(), this, string,
-            snakehead::max_of<snakehead::Int>(0, snakehead::min_of<snakehead::Int>(pos, n)),
-            snakehead::max_of<snakehead::Int>(0, snakehead::min_of<snakehead::Int>(endpos, n)), st);
-            SNK_CHECK(400);
+    Match<bytes>* match_1 = py::init_rooted(py::make<Match<bytes>>(), this, string,
+            py::max_of<Int>(0, py::min_of<Int>(pos, n)),
+            py::max_of<Int>(0, py::min_of<Int>(endpos, n)), st);  SNK_CHECK(400);
     return match_1;
 }
 
 // L437: def findall(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) ->
 //         list[Any]:
 // Return a list of all non-overlapping matches of pattern in string.
-template <> snakehead::list<snakehead::Any> Pattern<snakehead::str>::findall(snakehead::str string,
-        snakehead::Int pos, snakehead::Int endpos)
+template <> list<Any> Pattern<str>::findall(str string, Int pos, Int endpos)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::Any>);
+    SNK_LIB_FRAME(list<Any>);
 
-    snakehead::list<snakehead::Any> out_;
-            SNK_ROOTS_IN(snakehead::ctx(), this, string, pos, endpos, out_,
-                    (snakehead::list<snakehead::str>) _findall_texts_1, (snakehead::str) text,
-                    (snakehead::list<snakehead::tuple_of<snakehead::str>>) _findall_groups_1,
-                    (snakehead::tuple_of<snakehead::str>) groups);
+    list<Any> out_;
+            SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, out_, (list<str>) _findall_texts_1,
+                    (str) text, (list<tuple_of<str>>) _findall_groups_1, (tuple_of<str>) groups);
     if (this->groups <= 1) {
         // L443: for text in self._findall_texts(string, pos, endpos):
         //           out.append(text)
-        snakehead::list<snakehead::str> _findall_texts_1 = _findall_texts(string, pos, endpos);
+        list<str> _findall_texts_1 = _findall_texts(string, pos, endpos);
                 SNK_KEEP(_findall_texts_1); SNK_CHECK(443);
-        for (snakehead::str text : _findall_texts_1) {  SNK_KEEP(text);
-            out_.append(snakehead::box(text));  SNK_KEEP(text);
+        for (str text : _findall_texts_1) {  SNK_KEEP(text);
+            out_.append(py::box(text));  SNK_KEEP(text);
         }
     } else {
         // L446: for groups in self._findall_groups(string, pos, endpos):
         //           out.append(groups)
-        snakehead::list<snakehead::tuple_of<snakehead::str>> _findall_groups_1 =
-                _findall_groups(string, pos, endpos);  SNK_KEEP(_findall_groups_1); SNK_CHECK(446);
-        for (snakehead::tuple_of<snakehead::str> groups : _findall_groups_1) {  SNK_KEEP(groups);
-            out_.append(snakehead::box(groups));  SNK_KEEP(groups);
+        list<tuple_of<str>> _findall_groups_1 = _findall_groups(string, pos, endpos);
+                SNK_KEEP(_findall_groups_1); SNK_CHECK(446);
+        for (tuple_of<str> groups : _findall_groups_1) {  SNK_KEEP(groups);
+            out_.append(py::box(groups));  SNK_KEEP(groups);
         }
     }
     return out_;
@@ -213,31 +206,29 @@ template <> snakehead::list<snakehead::Any> Pattern<snakehead::str>::findall(sna
 // L437: def findall(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) ->
 //         list[Any]:
 // Return a list of all non-overlapping matches of pattern in string.
-template <> snakehead::list<snakehead::Any> Pattern<snakehead::bytes>::findall(
-        snakehead::bytes string, snakehead::Int pos, snakehead::Int endpos)
+template <> list<Any> Pattern<bytes>::findall(bytes string, Int pos, Int endpos)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::Any>);
+    SNK_LIB_FRAME(list<Any>);
 
-    snakehead::list<snakehead::Any> out_;
-            SNK_ROOTS_IN(snakehead::ctx(), this, string, pos, endpos, out_,
-                    (snakehead::list<snakehead::bytes>) _findall_texts_1, (snakehead::bytes) text,
-                    (snakehead::list<snakehead::tuple_of<snakehead::bytes>>) _findall_groups_1,
-                    (snakehead::tuple_of<snakehead::bytes>) groups);
+    list<Any> out_;
+            SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, out_, (list<bytes>) _findall_texts_1,
+                    (bytes) text, (list<tuple_of<bytes>>) _findall_groups_1,
+                    (tuple_of<bytes>) groups);
     if (this->groups <= 1) {
         // L443: for text in self._findall_texts(string, pos, endpos):
         //           out.append(text)
-        snakehead::list<snakehead::bytes> _findall_texts_1 = _findall_texts(string, pos, endpos);
+        list<bytes> _findall_texts_1 = _findall_texts(string, pos, endpos);
                 SNK_KEEP(_findall_texts_1); SNK_CHECK(443);
-        for (snakehead::bytes text : _findall_texts_1) {  SNK_KEEP(text);
-            out_.append(snakehead::box(text));  SNK_KEEP(text);
+        for (bytes text : _findall_texts_1) {  SNK_KEEP(text);
+            out_.append(py::box(text));  SNK_KEEP(text);
         }
     } else {
         // L446: for groups in self._findall_groups(string, pos, endpos):
         //           out.append(groups)
-        snakehead::list<snakehead::tuple_of<snakehead::bytes>> _findall_groups_1 =
-                _findall_groups(string, pos, endpos);  SNK_KEEP(_findall_groups_1); SNK_CHECK(446);
-        for (snakehead::tuple_of<snakehead::bytes> groups : _findall_groups_1) {  SNK_KEEP(groups);
-            out_.append(snakehead::box(groups));  SNK_KEEP(groups);
+        list<tuple_of<bytes>> _findall_groups_1 = _findall_groups(string, pos, endpos);
+                SNK_KEEP(_findall_groups_1); SNK_CHECK(446);
+        for (tuple_of<bytes> groups : _findall_groups_1) {  SNK_KEEP(groups);
+            out_.append(py::box(groups));  SNK_KEEP(groups);
         }
     }
     return out_;
@@ -247,26 +238,22 @@ template <> snakehead::list<snakehead::Any> Pattern<snakehead::bytes>::findall(
 //         = 0) -> tuple[AnyStr, int]:
 // Return the tuple (new_string, number_of_subs_made) found by replacing the leftmost
 //         non-overlapping occurrences of pattern with the replacement repl.
-template <> std::pair<snakehead::str, snakehead::Int> Pattern<snakehead::str>::subn(
-        std::variant<snakehead::fn<snakehead::str(Match<snakehead::str>*)>, snakehead::str> repl,
-        snakehead::str string, snakehead::Int count)
+template <> std::pair<str, Int> Pattern<str>::subn(std::variant<fn<str(Match<str>*)>, str> repl,
+        str string, Int count)
 {
-    SNK_LIB_FRAME(std::pair<snakehead::str, snakehead::Int>);
+    SNK_LIB_FRAME(std::pair<str, Int>);
 
-    Template_<snakehead::str>* template_ = nullptr;
-            SNK_ROOTS_IN(snakehead::ctx(), this, repl, string, count, template_,
-                    (::snk::re::_engine::State*) st, (snakehead::list<snakehead::str>) out_,
-                    (snakehead::Int) n, (Match<snakehead::str>*) _found_1,
-                    (snakehead::Int) k_from_1, (snakehead::Int) k_to_1,
-                    (snakehead::RangeLoop<true>) k_range_1, (snakehead::Int) k_big_1,
-                    (snakehead::Int) i);
+    Template_<str>* template_ = nullptr;
+            SNK_ROOTS_IN(py::ctx(), this, repl, string, count, template_, (re::_engine::State*) st,
+                    (list<str>) out_, (Int) n, (Match<str>*) _found_1, (Int) k_from_1, (Int) k_to_1,
+                    (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) i);
     if (repl.index() == 1) {
         template_ = _template(*std::get_if<1>(&repl));  SNK_KEEP(template_, repl); SNK_CHECK(528);
     }
-    ::snk::re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);  SNK_KEEP(st); SNK_CHECK(529);
-    snakehead::list<snakehead::str> out_;  SNK_KEEP(out_);
+    re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);  SNK_KEEP(st); SNK_CHECK(529);
+    list<str> out_;  SNK_KEEP(out_);
     std::int64_t last = st->begin;
-    snakehead::Int n = 0;  SNK_KEEP(n);
+    Int n = 0;  SNK_KEEP(n);
     // L533: while (count == 0 or n < count) and st.search():
     //           if last < st.start:
     //               # get segment before this match
@@ -296,22 +283,21 @@ template <> std::pair<snakehead::str, snakehead::Int> Pattern<snakehead::str>::s
         if (!and_1)
             break;
         if (last < st->start) {
-            out_.append(::snk::re::_cut<snakehead::str>(string,
-                    snakehead::fixed_sub<std::int64_t>(last, st->begin),
-                    snakehead::fixed_sub<std::int64_t>(st->start, st->begin)));
+            out_.append(re::_cut<str>(string, py::fixed_sub<std::int64_t>(last, st->begin),
+                    py::fixed_sub<std::int64_t>(st->start, st->begin)));
         }
-        if (template_ == nullptr) {
+        if (template_ == none) {
             if (!(repl.index() == 1)) {
                 // L540: out.append(repl(self._found(string, 0, _FAR, st)))
-                Match<snakehead::str>* _found_1 = _found(string, 0, snk_u_ZuFAR, st);
+                Match<str>* _found_1 = _found(string, 0, snk_u_ZuFAR, st);
                         SNK_KEEP(_found_1); SNK_CHECK(540);
-                snakehead::str result_1 = (*std::get_if<0>(&repl))(_found_1);
+                str result_1 = (*std::get_if<0>(&repl))(_found_1);
                         SNK_KEEP(repl, _found_1); SNK_DROP(_found_1); SNK_CHECK(540);
                 out_.append(result_1);
             }
         } else {
             // L542: out.append(template.literals[0])
-            snakehead::str item_1{};
+            str item_1{};
             SNK_REQUIRE(template_->literals.item(0, item_1), 542);
             out_.append(item_1);
             // L543: for k in range(len(template.groups)):
@@ -321,58 +307,53 @@ template <> std::pair<snakehead::str, snakehead::Int> Pattern<snakehead::str>::s
             //           else:
             //               out.append(_marked(string, st, i - 1))
             //           out.append(template.literals[k + 1])
-            snakehead::Int k_from_1 = snakehead::Int(0);  SNK_KEEP(k_from_1);
-            snakehead::Int k_to_1 = snakehead::len(template_->groups);  SNK_KEEP(k_to_1);
+            Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
+            Int k_to_1 = py::len(template_->groups);  SNK_KEEP(k_to_1);
             std::int64_t k_a_1 = 0;
             std::int64_t k_b_1 = 0;
             bool k_cut_1 = false;
-            snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
+            py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
                     SNK_KEEP(k_from_1, k_to_1);
             if (k_cut_1) {
-                snakehead::RangeLoop<true> k_range_1 =
-                        snakehead::RangeLoop<true>(k_from_1, k_to_1, 1);
+                py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                         SNK_KEEP(k_range_1, k_from_1, k_to_1);
-                snakehead::Int k_big_1;  SNK_KEEP(k_big_1);
+                Int k_big_1;  SNK_KEEP(k_big_1);
                 for (; k_range_1.next(k_big_1); ) {  SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
                     // L544: i = template.groups[k]
-                    snakehead::Int item_2{};
+                    Int item_2{};
                     SNK_REQUIRE(template_->groups.item(k_big_1, item_2), 544);
-                    snakehead::Int i = item_2;  SNK_KEEP(i);
+                    Int i = item_2;  SNK_KEEP(i);
                     if (i == 0) {
-                        out_.append(::snk::re::_cut<snakehead::str>(string,
-                                snakehead::fixed_sub<std::int64_t>(st->start, st->begin),
-                                snakehead::fixed_sub<std::int64_t>(st->ptr, st->begin)));
+                        out_.append(re::_cut<str>(string,
+                                py::fixed_sub<std::int64_t>(st->start, st->begin),
+                                py::fixed_sub<std::int64_t>(st->ptr, st->begin)));
                     } else {
                         // L548: out.append(_marked(string, st, i - 1))
-                        snakehead::str _marked_1 =
-                                ::snk::re::_marked<snakehead::str>(string, st, i - 1);
-                                SNK_CHECK(548);
+                        str _marked_1 = re::_marked<str>(string, st, i - 1);  SNK_CHECK(548);
                         out_.append(_marked_1);
                     }
                     // L549: out.append(template.literals[k + 1])
-                    snakehead::str item_3{};
+                    str item_3{};
                     SNK_REQUIRE(template_->literals.item(k_big_1.value() + 1, item_3), 549);
                     out_.append(item_3);
                 }
             } else {
                 for (std::int64_t k = k_a_1; k < k_b_1; k++) {
                     // L544: i = template.groups[k]
-                    snakehead::Int item_4{};
+                    Int item_4{};
                     SNK_REQUIRE(template_->groups.item(k, item_4), 544);
-                    snakehead::Int i = item_4;  SNK_KEEP(i);
+                    Int i = item_4;  SNK_KEEP(i);
                     if (i == 0) {
-                        out_.append(::snk::re::_cut<snakehead::str>(string,
-                                snakehead::fixed_sub<std::int64_t>(st->start, st->begin),
-                                snakehead::fixed_sub<std::int64_t>(st->ptr, st->begin)));
+                        out_.append(re::_cut<str>(string,
+                                py::fixed_sub<std::int64_t>(st->start, st->begin),
+                                py::fixed_sub<std::int64_t>(st->ptr, st->begin)));
                     } else {
                         // L548: out.append(_marked(string, st, i - 1))
-                        snakehead::str _marked_2 =
-                                ::snk::re::_marked<snakehead::str>(string, st, i - 1);
-                                SNK_CHECK(548);
+                        str _marked_2 = re::_marked<str>(string, st, i - 1);  SNK_CHECK(548);
                         out_.append(_marked_2);
                     }
                     // L549: out.append(template.literals[k + 1])
-                    snakehead::str item_5{};
+                    str item_5{};
                     SNK_REQUIRE(template_->literals.item(k + 1, item_5), 549);
                     out_.append(item_5);
                 }
@@ -384,38 +365,33 @@ template <> std::pair<snakehead::str, snakehead::Int> Pattern<snakehead::str>::s
     }
             SNK_DROP(count, repl, template_);
     if (last < st->end) {
-        out_.append(::snk::re::_cut<snakehead::str>(string,
-                snakehead::fixed_sub<std::int64_t>(last, st->begin),
-                snakehead::fixed_sub<std::int64_t>(st->end, st->begin)));
+        out_.append(re::_cut<str>(string, py::fixed_sub<std::int64_t>(last, st->begin),
+                py::fixed_sub<std::int64_t>(st->end, st->begin)));
     }
     _left(st);  SNK_DROP(st);
-    return {::snk::re::_joined<snakehead::str>(string, out_), n};
+    return {re::_joined<str>(string, out_), n};
 }
 
 // L524: def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int
 //         = 0) -> tuple[AnyStr, int]:
 // Return the tuple (new_string, number_of_subs_made) found by replacing the leftmost
 //         non-overlapping occurrences of pattern with the replacement repl.
-template <> std::pair<snakehead::bytes, snakehead::Int> Pattern<snakehead::bytes>::subn(
-        std::variant<snakehead::fn<snakehead::bytes(Match<snakehead::bytes>*)>,
-        snakehead::bytes> repl, snakehead::bytes string, snakehead::Int count)
+template <> std::pair<bytes, Int> Pattern<bytes>::subn(
+        std::variant<fn<bytes(Match<bytes>*)>, bytes> repl, bytes string, Int count)
 {
-    SNK_LIB_FRAME(std::pair<snakehead::bytes, snakehead::Int>);
+    SNK_LIB_FRAME(std::pair<bytes, Int>);
 
-    Template_<snakehead::bytes>* template_ = nullptr;
-            SNK_ROOTS_IN(snakehead::ctx(), this, repl, string, count, template_,
-                    (::snk::re::_engine::State*) st, (snakehead::list<snakehead::bytes>) out_,
-                    (snakehead::Int) n, (Match<snakehead::bytes>*) _found_1,
-                    (snakehead::Int) k_from_1, (snakehead::Int) k_to_1,
-                    (snakehead::RangeLoop<true>) k_range_1, (snakehead::Int) k_big_1,
-                    (snakehead::Int) i);
+    Template_<bytes>* template_ = nullptr;
+            SNK_ROOTS_IN(py::ctx(), this, repl, string, count, template_, (re::_engine::State*) st,
+                    (list<bytes>) out_, (Int) n, (Match<bytes>*) _found_1, (Int) k_from_1,
+                    (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) i);
     if (repl.index() == 1) {
         template_ = _template(*std::get_if<1>(&repl));  SNK_KEEP(template_, repl); SNK_CHECK(528);
     }
-    ::snk::re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);  SNK_KEEP(st); SNK_CHECK(529);
-    snakehead::list<snakehead::bytes> out_;  SNK_KEEP(out_);
+    re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);  SNK_KEEP(st); SNK_CHECK(529);
+    list<bytes> out_;  SNK_KEEP(out_);
     std::int64_t last = st->begin;
-    snakehead::Int n = 0;  SNK_KEEP(n);
+    Int n = 0;  SNK_KEEP(n);
     // L533: while (count == 0 or n < count) and st.search():
     //           if last < st.start:
     //               # get segment before this match
@@ -445,22 +421,21 @@ template <> std::pair<snakehead::bytes, snakehead::Int> Pattern<snakehead::bytes
         if (!and_1)
             break;
         if (last < st->start) {
-            out_.append(::snk::re::_cut<snakehead::bytes>(string,
-                    snakehead::fixed_sub<std::int64_t>(last, st->begin),
-                    snakehead::fixed_sub<std::int64_t>(st->start, st->begin)));
+            out_.append(re::_cut<bytes>(string, py::fixed_sub<std::int64_t>(last, st->begin),
+                    py::fixed_sub<std::int64_t>(st->start, st->begin)));
         }
-        if (template_ == nullptr) {
+        if (template_ == none) {
             if (!(repl.index() == 1)) {
                 // L540: out.append(repl(self._found(string, 0, _FAR, st)))
-                Match<snakehead::bytes>* _found_1 = _found(string, 0, snk_u_ZuFAR, st);
+                Match<bytes>* _found_1 = _found(string, 0, snk_u_ZuFAR, st);
                         SNK_KEEP(_found_1); SNK_CHECK(540);
-                snakehead::bytes result_1 = (*std::get_if<0>(&repl))(_found_1);
+                bytes result_1 = (*std::get_if<0>(&repl))(_found_1);
                         SNK_KEEP(repl, _found_1); SNK_DROP(_found_1); SNK_CHECK(540);
                 out_.append(result_1);
             }
         } else {
             // L542: out.append(template.literals[0])
-            snakehead::bytes item_1{};
+            bytes item_1{};
             SNK_REQUIRE(template_->literals.item(0, item_1), 542);
             out_.append(item_1);
             // L543: for k in range(len(template.groups)):
@@ -470,58 +445,53 @@ template <> std::pair<snakehead::bytes, snakehead::Int> Pattern<snakehead::bytes
             //           else:
             //               out.append(_marked(string, st, i - 1))
             //           out.append(template.literals[k + 1])
-            snakehead::Int k_from_1 = snakehead::Int(0);  SNK_KEEP(k_from_1);
-            snakehead::Int k_to_1 = snakehead::len(template_->groups);  SNK_KEEP(k_to_1);
+            Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
+            Int k_to_1 = py::len(template_->groups);  SNK_KEEP(k_to_1);
             std::int64_t k_a_1 = 0;
             std::int64_t k_b_1 = 0;
             bool k_cut_1 = false;
-            snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
+            py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
                     SNK_KEEP(k_from_1, k_to_1);
             if (k_cut_1) {
-                snakehead::RangeLoop<true> k_range_1 =
-                        snakehead::RangeLoop<true>(k_from_1, k_to_1, 1);
+                py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                         SNK_KEEP(k_range_1, k_from_1, k_to_1);
-                snakehead::Int k_big_1;  SNK_KEEP(k_big_1);
+                Int k_big_1;  SNK_KEEP(k_big_1);
                 for (; k_range_1.next(k_big_1); ) {  SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
                     // L544: i = template.groups[k]
-                    snakehead::Int item_2{};
+                    Int item_2{};
                     SNK_REQUIRE(template_->groups.item(k_big_1, item_2), 544);
-                    snakehead::Int i = item_2;  SNK_KEEP(i);
+                    Int i = item_2;  SNK_KEEP(i);
                     if (i == 0) {
-                        out_.append(::snk::re::_cut<snakehead::bytes>(string,
-                                snakehead::fixed_sub<std::int64_t>(st->start, st->begin),
-                                snakehead::fixed_sub<std::int64_t>(st->ptr, st->begin)));
+                        out_.append(re::_cut<bytes>(string,
+                                py::fixed_sub<std::int64_t>(st->start, st->begin),
+                                py::fixed_sub<std::int64_t>(st->ptr, st->begin)));
                     } else {
                         // L548: out.append(_marked(string, st, i - 1))
-                        snakehead::bytes _marked_1 =
-                                ::snk::re::_marked<snakehead::bytes>(string, st, i - 1);
-                                SNK_CHECK(548);
+                        bytes _marked_1 = re::_marked<bytes>(string, st, i - 1);  SNK_CHECK(548);
                         out_.append(_marked_1);
                     }
                     // L549: out.append(template.literals[k + 1])
-                    snakehead::bytes item_3{};
+                    bytes item_3{};
                     SNK_REQUIRE(template_->literals.item(k_big_1.value() + 1, item_3), 549);
                     out_.append(item_3);
                 }
             } else {
                 for (std::int64_t k = k_a_1; k < k_b_1; k++) {
                     // L544: i = template.groups[k]
-                    snakehead::Int item_4{};
+                    Int item_4{};
                     SNK_REQUIRE(template_->groups.item(k, item_4), 544);
-                    snakehead::Int i = item_4;  SNK_KEEP(i);
+                    Int i = item_4;  SNK_KEEP(i);
                     if (i == 0) {
-                        out_.append(::snk::re::_cut<snakehead::bytes>(string,
-                                snakehead::fixed_sub<std::int64_t>(st->start, st->begin),
-                                snakehead::fixed_sub<std::int64_t>(st->ptr, st->begin)));
+                        out_.append(re::_cut<bytes>(string,
+                                py::fixed_sub<std::int64_t>(st->start, st->begin),
+                                py::fixed_sub<std::int64_t>(st->ptr, st->begin)));
                     } else {
                         // L548: out.append(_marked(string, st, i - 1))
-                        snakehead::bytes _marked_2 =
-                                ::snk::re::_marked<snakehead::bytes>(string, st, i - 1);
-                                SNK_CHECK(548);
+                        bytes _marked_2 = re::_marked<bytes>(string, st, i - 1);  SNK_CHECK(548);
                         out_.append(_marked_2);
                     }
                     // L549: out.append(template.literals[k + 1])
-                    snakehead::bytes item_5{};
+                    bytes item_5{};
                     SNK_REQUIRE(template_->literals.item(k + 1, item_5), 549);
                     out_.append(item_5);
                 }
@@ -533,44 +503,43 @@ template <> std::pair<snakehead::bytes, snakehead::Int> Pattern<snakehead::bytes
     }
             SNK_DROP(count, repl, template_);
     if (last < st->end) {
-        out_.append(::snk::re::_cut<snakehead::bytes>(string,
-                snakehead::fixed_sub<std::int64_t>(last, st->begin),
-                snakehead::fixed_sub<std::int64_t>(st->end, st->begin)));
+        out_.append(re::_cut<bytes>(string, py::fixed_sub<std::int64_t>(last, st->begin),
+                py::fixed_sub<std::int64_t>(st->end, st->begin)));
     }
     _left(st);  SNK_DROP(st);
-    return {::snk::re::_joined<snakehead::bytes>(string, out_), n};
+    return {re::_joined<bytes>(string, out_), n};
 }
 
 // L570: def __eq__(self, other: object) -> bool:
-template <> bool Pattern<snakehead::str>::eq_(Pattern<snakehead::str>* other)
+template <> bool Pattern<str>::eq_(Pattern<str>* other)
 {
-    if (!(other != nullptr)) {
-        return snakehead::decline();
+    if (!(other != none)) {
+        return py::decline();
     }
-    return flags == other->flags && snakehead::py_eq(_code, other->_code) &&
-            pattern == other->pattern;
+    return this->flags == other->flags && py::py_eq(this->_code, other->_code) &&
+            this->pattern == other->pattern;
 }
 
 // L570: def __eq__(self, other: object) -> bool:
-template <> bool Pattern<snakehead::bytes>::eq_(Pattern<snakehead::bytes>* other)
+template <> bool Pattern<bytes>::eq_(Pattern<bytes>* other)
 {
-    if (!(other != nullptr)) {
-        return snakehead::decline();
+    if (!(other != none)) {
+        return py::decline();
     }
-    return flags == other->flags && snakehead::py_eq(_code, other->_code) &&
-            pattern == other->pattern;
+    return this->flags == other->flags && py::py_eq(this->_code, other->_code) &&
+            this->pattern == other->pattern;
 }
 
 // L575: def __hash__(self) -> int:
-template <> snakehead::Int Pattern<snakehead::str>::hash_()
+template <> Int Pattern<str>::hash_()
 {
-    return snakehead::hash_str(pattern) ^ flags;
+    return py::hash_str(this->pattern) ^ this->flags;
 }
 
 // L575: def __hash__(self) -> int:
-template <> snakehead::Int Pattern<snakehead::bytes>::hash_()
+template <> Int Pattern<bytes>::hash_()
 {
-    return snakehead::hash_bytes(pattern) ^ flags;
+    return py::hash_bytes(this->pattern) ^ this->flags;
 }
 
 }  // namespace snk::re
@@ -578,12 +547,12 @@ template <> snakehead::Int Pattern<snakehead::bytes>::hash_()
 namespace snk::re {
 
 // L191: def _flags_text(flags: int) -> str:
-snakehead::str _flags_text(snakehead::Int flags)
+str _flags_text(Int flags)
 {
-    snakehead::list<snakehead::str> names;
+    list<str> names;
     {
-        auto&& snk_held_25 = [] {
-            static constexpr std::pair<std::int32_t, snakehead::TextRow> snk_rows_[] = {
+        auto&& held = [] {
+            static constexpr std::pair<std::int32_t, py::TextRow> snk_rows_[] = {
                 {2, "re.IGNORECASE"},
                 {4, "re.LOCALE"},
                 {8, "re.MULTILINE"},
@@ -593,24 +562,23 @@ snakehead::str _flags_text(snakehead::Int flags)
                 {128, "re.DEBUG"},
                 {256, "re.ASCII"},
             };
-            return snakehead::of_rows<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>(
-                    snk_rows_);
+            return py::of_rows<list<std::pair<Int, str>>>(snk_rows_);
         }();
-        for (auto snk_held_24 : snk_held_25) {
-            auto& [value, name] = snk_held_24;
+        for (auto held_2 : held) {
+            auto& [value, name] = held_2;
             if ((flags & value) != 0) {
                 names.append(name);
-                flags = flags & snakehead::Int(value ^ -1);
+                flags = flags & Int(value ^ -1);
             }
         }
     }
-            SNK_ROOTS_IN(snakehead::ctx(), flags, names, (snakehead::shadow::ErasedWide) slot_2,
-                    (snakehead::shadow::ErasedWide) slot_3);
+            SNK_ROOTS_IN(py::ctx(), flags, names, (py::shadow::ErasedWide) slot_2,
+                    (py::shadow::ErasedWide) slot_3);
     if (flags != 0) {
-        names.append(snakehead::format(snakehead::format_int(flags, "#x")));  SNK_KEEP(flags);
+        names.append(py::format(py::format_int(flags, "#x")));  SNK_KEEP(flags);
     }
             SNK_DROP(flags);
-    return snakehead::str("|").join(names);
+    return str("|").join(names);
 }
 
 }  // namespace snk::re
@@ -621,8 +589,8 @@ namespace snk::re {
 // Clear the regular expression caches
 SNK_SMALL void purge()
 {
-    ::snk::re::_strs.clear();
-    ::snk::re::_bytes.clear();
+    re::_strs.clear();
+    re::_bytes.clear();
 }
 
 }  // namespace snk::re
@@ -630,18 +598,18 @@ SNK_SMALL void purge()
 namespace snk::re {
 
 // L167: def __str__(self) -> str:
-SNK_SMALL snakehead::str RegexFlag_str_(RegexFlag self)
+SNK_SMALL str RegexFlag_str_(RegexFlag self)
 {
-    return snakehead::str(repr_text(self));
+    return str(repr_text(self));
 }
 
 // L164: def __repr__(self) -> str:
-SNK_SMALL snakehead::str RegexFlag_repr_(RegexFlag self)
+SNK_SMALL str RegexFlag_repr_(RegexFlag self)
 {
     // L165: return _flags_text(self.value) if self.value != 0 else "re.NOFLAG"
-    snakehead::str value_1;  SNK_ROOTS_IN(snakehead::ctx(), value_1);
+    str value_1;  SNK_ROOTS_IN(py::ctx(), value_1);
     if (enum_value_(self) != 0) {
-        snakehead::str _flags_text_1 = ::snk::re::_flags_text(enum_value_(self));
+        str _flags_text_1 = re::_flags_text(enum_value_(self));
         value_1 = _flags_text_1;  SNK_KEEP(value_1);
     } else {
         value_1 = "re.NOFLAG";  SNK_KEEP(value_1);
@@ -652,35 +620,30 @@ SNK_SMALL snakehead::str RegexFlag_repr_(RegexFlag self)
 // ../../stdlib/re/__init__.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::re::_compiler::snk_h_init();
-    ::snk::re::_strs =
-            snakehead::stored_global<snakehead::dict<std::pair<snakehead::str, snakehead::Int>,
-            Pattern<snakehead::str>*>>(
-            snakehead::dict<std::pair<snakehead::str, snakehead::Int>, Pattern<snakehead::str>*>());
-    ::snk::re::_bytes =
-            snakehead::stored_global<snakehead::dict<std::pair<snakehead::str, snakehead::Int>,
-            Pattern<snakehead::bytes>*>>(
-            snakehead::dict<std::pair<snakehead::str, snakehead::Int>, Pattern<snakehead::bytes>*>(
-            ));
+    re::_compiler::snk_h_init();
+    re::_strs = py::stored_global<dict<std::pair<str, Int>, Pattern<str>*>>(
+            dict<std::pair<str, Int>, Pattern<str>*>());
+    re::_bytes = py::stored_global<dict<std::pair<str, Int>, Pattern<bytes>*>>(
+            dict<std::pair<str, Int>, Pattern<bytes>*>());
 }
 
 // The module's initialisation (../../stdlib/re/__init__.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

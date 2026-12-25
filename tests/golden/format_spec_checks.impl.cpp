@@ -16,101 +16,96 @@ import snakehead;
 
 namespace snk::format_spec_checks {
 
-// L4: def one(k: int, spec: str) -> str:
-snakehead::str one(snakehead::Int k, snakehead::str spec)
-{
-    SNK_DEF("one", 4, snakehead::str);
+using py::OverflowError, py::ValueError, py::list;
 
-    snakehead::str result = {};
-            SNK_ROOTS(k, spec, result, (snakehead::str) tmp_1, (snakehead::str) tmp_2,
-                    (snakehead::str) tmp_3, (snakehead::str) tmp_4, (snakehead::str) tmp_5,
-                    (snakehead::str) tmp_6);
+constexpr const char* snk_file_ = "format_spec_checks.py";
+
+// L4: def one(k: int, spec: str) -> str:
+str one(Int k, str spec)
+{
+    SNK_DEF("one", 4, str);
+
+    str result = {};
+            SNK_ROOTS(k, spec, result, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4,
+                    (str) tmp_5, (str) tmp_6);
     SNK_TRY {
         if (k == 0) {
             // L7: return f"{65:{spec}}"
-            snakehead::str tmp_1 = snakehead::format_int(65, snakehead::format(spec));
+            str tmp_1 = py::format_int(65, py::format(spec));
                     SNK_KEEP(tmp_1, spec); SNK_CHECK_GC(7);
-            result = snakehead::format(tmp_1);  SNK_KEEP(result, tmp_1); SNK_DROP(tmp_1); SNK_GC();
+            result = py::format(tmp_1);  SNK_KEEP(result, tmp_1); SNK_DROP(tmp_1); SNK_GC();
             return;
         }
         if (k == 1) {
             // L9: return f"{1.5:{spec}}"
-            snakehead::str tmp_2 = snakehead::format_float(1.5, snakehead::format(spec));
+            str tmp_2 = py::format_float(1.5, py::format(spec));
                     SNK_KEEP(tmp_2, spec); SNK_CHECK_GC(9);
-            result = snakehead::format(tmp_2);  SNK_KEEP(result, tmp_2); SNK_DROP(tmp_2); SNK_GC();
+            result = py::format(tmp_2);  SNK_KEEP(result, tmp_2); SNK_DROP(tmp_2); SNK_GC();
             return;
         }
         if (k == 2) {
             // L11: return f"{'ab':{spec}}"
-            snakehead::str tmp_3 = snakehead::format_str("ab", snakehead::format(spec));
+            str tmp_3 = py::format_str("ab", py::format(spec));
                     SNK_KEEP(tmp_3, spec); SNK_CHECK_GC(11);
-            result = snakehead::format(tmp_3);  SNK_KEEP(result, tmp_3); SNK_DROP(tmp_3); SNK_GC();
+            result = py::format(tmp_3);  SNK_KEEP(result, tmp_3); SNK_DROP(tmp_3); SNK_GC();
             return;
         }
         // L12: return f"{True:{spec}}"
-        snakehead::str tmp_4 = snakehead::format_bool(true, snakehead::format(spec));
+        str tmp_4 = py::format_bool(true, py::format(spec));
                 SNK_KEEP(tmp_4, spec); SNK_CHECK_GC(12);
-        result = snakehead::format(tmp_4);  SNK_KEEP(result, tmp_4); SNK_DROP(tmp_4); SNK_GC();
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        result = py::format(tmp_4);  SNK_KEEP(result, tmp_4); SNK_DROP(tmp_4); SNK_GC();
+    } SNK_EXCEPT(ValueError, e) {
         // L14: return str(e)
-        snakehead::str tmp_5 = snakehead::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(14);
+        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(14);
         result = tmp_5;  SNK_KEEP(result);
-    } SNK_EXCEPT(snakehead::OverflowError, e) {
+    } SNK_EXCEPT(OverflowError, e) {
         // L16: return str(e)
-        snakehead::str tmp_6 = snakehead::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(16);
+        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(16);
         result = tmp_6;  SNK_KEEP(result);
     } SNK_END_TRY
     return result;
 }
 
 // L19: def mix(h: int, r: str) -> int:
-snakehead::Int mix(snakehead::Int h, snakehead::str r)
+Int mix(Int h, str r)
 {
-    SNK_DEF("mix", 19, snakehead::Int);
+    SNK_DEF("mix", 19, Int);
 
     // L20: return (h * 31 + sum([ord(c) * (j + 1) for j, c in enumerate(r)])) & 0xFFFFFFFF
-    snakehead::Int snk_h_sum_of_comp_20_25 = 0;
-    std::int64_t snk_h_count20_55_20_25 = 0;
-            SNK_ROOTS(h, r, snk_h_sum_of_comp_20_25, (snakehead::shadow::ErasedWide) snk_held_1,
-                    (snakehead::str) snk_h_counted20_55_20_25,
-                    (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) tmp_1);
+    Int sum_of_comp = 0;
+    std::int64_t count20_55 = 0;
+            SNK_ROOTS(h, r, sum_of_comp, (py::shadow::ErasedWide) held, (str) counted20_55,
+                    (py::shadow::ErasedWide) held_2, (Int) tmp_1);
     {
-        auto&& snk_held_1 = r.chars();  SNK_KEEP(snk_held_1); SNK_GC();
-        for (snakehead::str snk_h_counted20_55_20_25 : snk_held_1) {
-                    SNK_KEEP(snk_h_counted20_55_20_25); SNK_GC_POLL(20);
-            auto snk_held_2 = std::pair<snakehead::Int, snakehead::str>{snk_h_count20_55_20_25,
-                    snk_h_counted20_55_20_25};  SNK_KEEP(snk_held_2);
-            auto& [snk_h_v_j_20_25, snk_h_v_c_20_25] = snk_held_2;
-            snk_h_count20_55_20_25 += 1;
+        auto&& held = r.chars();  SNK_KEEP(held); SNK_GC();
+        for (str counted20_55 : held) {  SNK_KEEP(counted20_55); SNK_GC_POLL(20);
+            auto held_2 = std::pair<Int, str>{count20_55, counted20_55};  SNK_KEEP(held_2);
+            auto& [j, c] = held_2;
+            count20_55 += 1;
             // L20: ord(c) * (j + 1) for j, c in enumerate(r)])) & 0xFFFFFFFF
-            snakehead::Int tmp_1 = snakehead::ord(snk_h_v_c_20_25);  SNK_KEEP(tmp_1); SNK_CHECK(20);
-            snk_h_sum_of_comp_20_25 = snakehead::own::add<3>(snk_h_sum_of_comp_20_25,
-                    snakehead::Int::from_i128(snakehead::i128(tmp_1.value()) *
-                    (snk_h_v_j_20_25.value() + 1)));  SNK_KEEP(snk_h_sum_of_comp_20_25);
+            Int tmp_1 = py::ord(c);  SNK_KEEP(tmp_1); SNK_CHECK(20);
+            sum_of_comp = py::own::add<3>(sum_of_comp,
+                    Int::from_i128(py::i128(tmp_1.value()) * (j.value() + 1)));
+                    SNK_KEEP(sum_of_comp);
         }
     }
-    return snakehead::small(static_cast<std::int64_t>(h.low_bits() * 31ULL +
-            snk_h_sum_of_comp_20_25.low_bits() & 4294967295ULL));
+    return py::small(static_cast<std::int64_t>(h.low_bits() * 31ULL +
+            sum_of_comp.low_bits() & 4294967295ULL));
 }
 
 // L23: def main() -> None:
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_3, (snakehead::str) spec,
-            (snakehead::list<snakehead::str>) snk_h_comp_25_20, (snakehead::Int) n,
-            (snakehead::Int) h1, (snakehead::shadow::ErasedWide) snk_held_4, (snakehead::str) a,
-            (snakehead::shadow::ErasedWide) snk_held_5, (snakehead::str) s,
-            (snakehead::shadow::ErasedWide) snk_held_6, (snakehead::str) z,
-            (snakehead::shadow::ErasedWide) snk_held_7, (snakehead::str) h,
-            (snakehead::shadow::ErasedWide) snk_held_8, (snakehead::str) w,
-            (snakehead::shadow::ErasedWide) snk_held_9, (snakehead::str) g,
-            (snakehead::shadow::ErasedWide) snk_held_10, (snakehead::str) p,
-            (snakehead::shadow::ErasedWide) snk_held_11, (snakehead::str) t);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (str) spec, (list<str>) comp, (Int) n, (Int) h1,
+            (py::shadow::ErasedWide) held_2, (str) a, (py::shadow::ErasedWide) held_3, (str) s,
+            (py::shadow::ErasedWide) held_4, (str) z, (py::shadow::ErasedWide) held_5, (str) h,
+            (py::shadow::ErasedWide) held_6, (str) w, (py::shadow::ErasedWide) held_7, (str) g,
+            (py::shadow::ErasedWide) held_8, (str) p, (py::shadow::ErasedWide) held_9, (str) t);
 
     {
-        auto&& snk_held_3 = [] {
-            static constexpr snakehead::TextRow snk_rows_[] = {
+        auto&& held = [] {
+            static constexpr py::TextRow snk_rows_[] = {
                 ",s",
                 "+,",
                 " ",
@@ -126,64 +121,53 @@ void main()
                 "c,",
                 "+c",
             };
-            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
-        }();  SNK_KEEP(snk_held_3);
-        for (snakehead::str spec : snk_held_3) {  SNK_KEEP(spec); SNK_GC_POLL(24);
+            return py::of_rows<list<str>>(snk_rows_);
+        }();  SNK_KEEP(held);
+        for (str spec : held) {  SNK_KEEP(spec); SNK_GC_POLL(24);
             // L25: print(spec, [one(k, spec) for k in range(4)])
-            snakehead::list<snakehead::str> snk_h_comp_25_20;  SNK_KEEP(snk_h_comp_25_20);
-            for (std::int64_t snk_h_v_k_25_20 = 0; snk_h_v_k_25_20 < 4; ) {  SNK_GC_POLL(25);
-                const std::int64_t snk_h_v_k_25_20_end_1 =
-                        snakehead::range_block_end(snk_h_v_k_25_20, 4, 1);
-                for (; snk_h_v_k_25_20 < snk_h_v_k_25_20_end_1; snk_h_v_k_25_20++) {  SNK_GC();
+            list<str> comp;  SNK_KEEP(comp);
+            for (std::int64_t k_2 = 0; k_2 < 4; ) {  SNK_GC_POLL(25);
+                const std::int64_t k_end_1_2 = py::range_block_end(k_2, 4, 1);
+                for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
                     // L25: [one(k, spec) for k in range(4)])
-                    snakehead::str one_1 = ::snk::format_spec_checks::one(
-                            snakehead::small(snk_h_v_k_25_20), spec);  SNK_CHECK(25);
-                    snk_h_comp_25_20.append(one_1);
+                    str one_1 = format_spec_checks::one(py::small(k_2), spec);  SNK_CHECK(25);
+                    comp.append(one_1);
                 }
             }
-            snakehead::print(spec, snk_h_comp_25_20);
-                    SNK_KEEP(snk_h_comp_25_20, spec); SNK_DROP(snk_h_comp_25_20); SNK_CHECK(25);
+            py::print(spec, comp);  SNK_KEEP(comp, spec); SNK_DROP(comp); SNK_CHECK(25);
         }
     }
-    snakehead::Int n = 0;  SNK_KEEP(n);
-    snakehead::Int h1 = 0;  SNK_KEEP(h1);
+    Int n = 0;  SNK_KEEP(n);
+    Int h1 = 0;  SNK_KEEP(h1);
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::str>{"", "="};  SNK_KEEP(snk_held_4);
-        for (snakehead::str a : snk_held_4) {  SNK_KEEP(a); SNK_GC_POLL(28);
+        auto&& held_2 = list<str>{"", "="};  SNK_KEEP(held_2);
+        for (str a : held_2) {  SNK_KEEP(a); SNK_GC_POLL(28);
             {
-                auto&& snk_held_5 = snakehead::list<snakehead::str>{"", "+", " "};
-                        SNK_KEEP(snk_held_5);
-                for (snakehead::str s : snk_held_5) {  SNK_KEEP(s); SNK_GC_POLL(29);
+                auto&& held_3 = list<str>{"", "+", " "};  SNK_KEEP(held_3);
+                for (str s : held_3) {  SNK_KEEP(s); SNK_GC_POLL(29);
                     {
-                        auto&& snk_held_6 = snakehead::list<snakehead::str>{"", "z"};
-                                SNK_KEEP(snk_held_6);
-                        for (snakehead::str z : snk_held_6) {  SNK_KEEP(z); SNK_GC_POLL(30);
+                        auto&& held_4 = list<str>{"", "z"};  SNK_KEEP(held_4);
+                        for (str z : held_4) {  SNK_KEEP(z); SNK_GC_POLL(30);
                             {
-                                auto&& snk_held_7 = snakehead::list<snakehead::str>{"", "#"};
-                                        SNK_KEEP(snk_held_7);
-                                for (snakehead::str h : snk_held_7) {  SNK_KEEP(h); SNK_GC_POLL(31);
+                                auto&& held_5 = list<str>{"", "#"};  SNK_KEEP(held_5);
+                                for (str h : held_5) {  SNK_KEEP(h); SNK_GC_POLL(31);
                                     {
-                                        auto&& snk_held_8 = snakehead::list<snakehead::str>{"",
-                                                "07"};  SNK_KEEP(snk_held_8);
-                                        for (snakehead::str w : snk_held_8) {
-                                                    SNK_KEEP(w); SNK_GC_POLL(32);
+                                        auto&& held_6 = list<str>{"", "07"};  SNK_KEEP(held_6);
+                                        for (str w : held_6) {  SNK_KEEP(w); SNK_GC_POLL(32);
                                             {
-                                                auto&& snk_held_9 =
-                                                        snakehead::list<snakehead::str>{"", ",",
-                                                        "_", ",,", "_,", ",_"};
-                                                        SNK_KEEP(snk_held_9);
-                                                for (snakehead::str g : snk_held_9) {
+                                                auto&& held_7 = list<str>{"", ",", "_", ",,", "_,",
+                                                        ",_"};  SNK_KEEP(held_7);
+                                                for (str g : held_7) {
                                                             SNK_KEEP(g); SNK_GC_POLL(33);
                                                     {
-                                                        auto&& snk_held_10 =
-                                                                snakehead::list<snakehead::str>{"",
-                                                                ".3", ".", "._"};
-                                                                SNK_KEEP(snk_held_10);
-                                                        for (snakehead::str p : snk_held_10) {
+                                                        auto&& held_8 =
+                                                                list<str>{"", ".3", ".", "._"};
+                                                                SNK_KEEP(held_8);
+                                                        for (str p : held_8) {
                                                                     SNK_KEEP(p); SNK_GC_POLL(34);
                                                             {
-                                                                auto&& snk_held_11 = [] {
-                                                                    static constexpr snakehead::TextRow snk_rows_[] =
+                                                                auto&& held_9 = [] {
+                                                                    static constexpr py::TextRow snk_rows_[] =
                                                                             {
                                                                         "",
                                                                         "d",
@@ -197,29 +181,26 @@ void main()
                                                                         "ss",
                                                                         "é",
                                                                     };
-                                                                    return snakehead::of_rows<snakehead::list<snakehead::str>>(
+                                                                    return py::of_rows<list<str>>(
                                                                             snk_rows_);
-                                                                }();  SNK_KEEP(snk_held_11);
-                                                                for (snakehead::str t
-                                                                        : snk_held_11) {
+                                                                }();  SNK_KEEP(held_9);
+                                                                for (str t : held_9) {
                                                                             SNK_KEEP(t); SNK_GC_POLL(35);
                                                                     for (std::int64_t k = 0; k < 4;
                                                                             ) {  SNK_GC_POLL(36);
                                                                         const std::int64_t k_end_1 =
-                                                                                snakehead::range_block_end(k,
-                                                                                4, 1);
+                                                                                py::range_block_end(k, 4, 1);
                                                                         for (; k < k_end_1; k++) {
                                                                                     SNK_GC();
-                                                                            snakehead::str r =
-                                                                                    ::snk::format_spec_checks::one(
-                                                                                    snakehead::small(k),
-                                                                                    snakehead::format(a, s, z, h,
-                                                                                    w, g, p, t));
+                                                                            str r =
+                                                                                    format_spec_checks::one(
+                                                                                    py::small(k),
+                                                                                    py::format(a, s, z, h, w, g,
+                                                                                    p, t));
                                                                                     SNK_KEEP(a, s, z, h, w, g, p);
                                                                                     SNK_KEEP(t); SNK_CHECK(37);
                                                                             n += 1;  SNK_KEEP(n);
-                                                                            h1 =
-                                                                                    ::snk::format_spec_checks::mix(
+                                                                            h1 = format_spec_checks::mix(
                                                                                     h1, r);
                                                                                     SNK_KEEP(h1); SNK_CHECK(39);
                                                                         }
@@ -240,7 +221,7 @@ void main()
             }
         }
     }
-    snakehead::print(n, h1);  SNK_KEEP(h1, n); SNK_CHECK_GC(40);
+    py::print(n, h1);  SNK_KEEP(h1, n); SNK_CHECK_GC(40);
 }
 
 // format_spec_checks.py's top, which the initialisation runs.
@@ -248,21 +229,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::format_spec_checks::main();  SNK_CHECK_GC(43);
+    format_spec_checks::main();  SNK_CHECK_GC(43);
 }
 
 // The module's initialisation (format_spec_checks.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -271,7 +252,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::format_spec_checks::snk_h_init();  SNK_CHECK(43);
+    format_spec_checks::snk_h_init();  SNK_CHECK(43);
 }
 
 }  // namespace snk::format_spec_checks

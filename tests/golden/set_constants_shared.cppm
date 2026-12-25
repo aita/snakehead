@@ -17,23 +17,28 @@ export module set_constants_shared;
 
 import snakehead;
 
+namespace snk::set_constants_shared {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::set, py::str;
+
+}  // namespace snk::set_constants_shared
+
 export namespace snk::set_constants_shared {
 
-inline constexpr const char* snk_file_ = "set_constants_shared.py";
-
 // L26: class C:
-struct C : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct C : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L27: def m(self) -> str:
-    SNK_SMALL snakehead::str m();
+    SNK_SMALL str m();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::list<snakehead::Int> k = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::set<snakehead::Int> q = snakehead::set<snakehead::Int>::of_object(nullptr);
+inline list<Int> k = list<Int>::of_object(nullptr);
+inline set<Int> q = set<Int>::of_object(nullptr);
 inline bool snk_h_set_q{};
 
 // L4: def f() -> None:
@@ -43,7 +48,7 @@ SNK_SMALL void f();
 struct h_closure_1 {
     void operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L8: def g() -> None:
@@ -51,16 +56,16 @@ void g();
 
 // L17: lambda x:
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int x);
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, k);
-    snakehead::trace(snk_h_tracer, q);
+    py::trace(tracer, k);
+    py::trace(tracer, q);
 }
 
 // set_constants_shared.py's top, which the initialisation runs.

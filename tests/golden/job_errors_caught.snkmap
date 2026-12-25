@@ -1,48 +1,48 @@
 snakehead-sourcemap 1
 file job_errors_caught.cppm job_errors_caught.py
 0 50 main()
-25 17 def gen(a: int, b: int) -> Iterator[int]:
+30 17 def gen(a: int, b: int) -> Iterator[int]:
 file job_errors_caught.impl.cpp job_errors_caught.py
 0 50 main()
-35 18 for i in range(a, b):
-40 19 yield i
-c 26 49 17 gen
-76 8 def bad(n: int) -> int:
-80 9 xs = [1, 2]
-82 10 return xs[n]
-f 77 85 8 bad
-88 13 def key(k: str) -> int:
-93 14 return {"a": 1}[k]
-f 89 96 13 key
-99 22 def main() -> None:
-108 23 try:
-109 24 InterpreterPoolExecutor(0)
-l 109 110
-112 26 print(e)
-l 111 114
-115 27 with InterpreterPoolExecutor(2) as ex:
-120 28 a = ex.submit(bad, 1)
-124 29 b = ex.submit(bad, 5)
+40 18 for i in range(a, b):
+45 19 yield i
+c 31 54 17 gen
+81 8 def bad(n: int) -> int:
+85 9 xs = [1, 2]
+87 10 return xs[n]
+f 82 90 8 bad
+93 13 def key(k: str) -> int:
+98 14 return {"a": 1}[k]
+f 94 101 13 key
+104 22 def main() -> None:
+111 23 try:
+112 24 InterpreterPoolExecutor(0)
+l 112 113
+115 26 print(e)
+l 114 117
+118 27 with InterpreterPoolExecutor(2) as ex:
+122 28 a = ex.submit(bad, 1)
+125 29 b = ex.submit(bad, 5)
 128 30 c = ex.submit(key, "z")
-133 31 print(a.result())
-135 32 for k in range(2):
-136 33 try:
-138 34 print(b.result() if k == 0 else c.result())
-l 137 147
-150 36 print(type(e).__name__, e)
-l 149 154
-l 119 157
-158 27 with InterpreterPoolExecutor(2) as ex:
-l 158 159
-160 37 try:
-161 38 ex.submit(bad, 1)
+132 31 print(a.result())
+134 32 for k in range(2):
+135 33 try:
+137 34 print(b.result() if k == 0 else c.result())
+l 136 146
+148 36 print(type(e).__name__, e)
+l 147 151
+l 121 154
+155 27 with InterpreterPoolExecutor(2) as ex:
+l 155 156
+157 37 try:
+158 38 ex.submit(bad, 1)
+l 158 160
+162 40 print(e)
 l 161 164
-166 40 print(e)
-l 165 168
-169 41 n = 0
-171 42 for v in gen(5, 10**30):
-178 43 n += v
-179 44 if v > 8:
-180 45 break
-184 46 print(n)
-f 100 185 22 main
+165 41 n = 0
+167 42 for v in gen(5, 10**30):
+173 43 n += v
+174 44 if v > 8:
+175 45 break
+179 46 print(n)
+f 105 180 22 main

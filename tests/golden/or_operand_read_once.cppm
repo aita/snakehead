@@ -12,34 +12,39 @@ export module or_operand_read_once;
 
 import snakehead;
 
+namespace snk::or_operand_read_once {
+
+namespace py = snakehead;
+using py::Object, py::str;
+
+}  // namespace snk::or_operand_read_once
+
 export namespace snk::or_operand_read_once {
 
-inline constexpr const char* snk_file_ = "or_operand_read_once.py";
-
 // L4: class T:
-struct T : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct T : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
     bool truth{};
 
-    SNK_SMALL void init_(snakehead::str name, bool truth);
+    SNK_SMALL void init_(str name, bool truth);
 
     SNK_SMALL bool snk_u_ZuZubool_Zu();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: class Holder:
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<T> t{};
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<T> t{};
 
     // L18: def __init__(self, t: T) -> None:
     SNK_SMALL void init_(T* t);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Holder* holder{};
@@ -48,21 +53,21 @@ inline T* top{};
 
 // L38: def change() -> bool:
 struct change_closure_0 {
-    snakehead::Cell<T*>* local;
+    py::Cell<T*>* local;
     bool operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, holder);
-    snakehead::trace(snk_h_tracer, current);
-    snakehead::trace(snk_h_tracer, top);
+    py::trace(tracer, holder);
+    py::trace(tracer, current);
+    py::trace(tracer, top);
 }
 
 // or_operand_read_once.py's top, which the initialisation runs.

@@ -16,6 +16,13 @@ export module generic_hashed;
 
 import snakehead;
 
+namespace snk::generic_hashed {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::set, py::str;
+
+}  // namespace snk::generic_hashed
+
 export namespace snk::generic_hashed {
 
 inline constexpr const char* snk_file_ = "generic_hashed.py";
@@ -23,99 +30,95 @@ inline constexpr const char* snk_file_ = "generic_hashed.py";
 // L7: @dataclass(frozen=True)
 // L8: class Key:
 struct Key {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n;
+    static const py::Descriptor descriptor;
+    Int n;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Key& snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(const Key& o) { return snakehead::hash_fields(o.n); }
-inline std::int64_t tuple_hash(const Key& o) { return snakehead::detail::hash_of_fields(o.n); }
-inline bool key_equal(const Key& a, const Key& b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(const Key& o) { return py::hash_fields(o.n); }
+inline std::int64_t tuple_hash(const Key& o) { return py::detail::hash_of_fields(o.n); }
+inline bool key_equal(const Key& a, const Key& b) { return py::py_eq(a, b); }
 
 // L12: @dataclass(frozen=True)
 // L13: class Other:
-struct Other : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str s{};
+struct Other : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str s{};
     Key k{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str s, const Key& k);
+    void init_(str s, const Key& k);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Other* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(Other* o) {
-         if (o == nullptr) return snakehead::hash_key(std::monostate{});
-        return snakehead::hash_fields(o->s, o->k); }
-inline std::int64_t tuple_hash(Other* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
-        return snakehead::detail::hash_of_fields(o->s, o->k); }
-inline bool key_equal(Other* a, Other* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(Other* o) { if (o == nullptr) return py::hash_key(std::monostate{});
+        return py::hash_fields(o->s, o->k); }
+inline std::int64_t tuple_hash(Other* o) { if (o == nullptr) return py::detail::hash_of_none;
+        return py::detail::hash_of_fields(o->s, o->k); }
+inline bool key_equal(Other* a, Other* b) { return py::py_eq(a, b); }
 
 // L18: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 inline std::uint64_t hash_key(P* o) {
-         return snakehead::hash_key(snakehead::Int(o == nullptr ? 0 : snakehead::identity_hash(o)));
-        }
+         return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(P* a, P* b) { return a == b; }
 
 // L22: class Q:
-struct Q : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Q : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 inline std::uint64_t hash_key(Q* o) {
-         return snakehead::hash_key(snakehead::Int(o == nullptr ? 0 : snakehead::identity_hash(o)));
-        }
+         return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(Q* a, Q* b) { return a == b; }
 
 // L26: class R:
-struct R : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct R : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 inline std::uint64_t hash_key(R* o) {
-         return snakehead::hash_key(snakehead::Int(o == nullptr ? 0 : snakehead::identity_hash(o)));
-        }
+         return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(R* a, R* b) { return a == b; }
 
 // L46: class Repo[K, V]:
 template <class K, class V>
-struct Repo : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::dict<K, V> d{};
+struct Repo : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    dict<K, V> d{};
 
     // L47: def __init__(self) -> None:
     void init_();
 
     // L50: def put(self, k: K, v: V) -> int:
-    snakehead::Int put(K k, V v);
+    Int put(K k, V v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L47: def __init__(self) -> None:
@@ -123,81 +126,79 @@ template <class K, class V> void Repo<K, V>::init_()
 {
     SNK_DEF("__init__", 47, void);  SNK_ROOTS(this);
 
-    d = snakehead::stored<snakehead::dict<K, V>>(this, snakehead::dict<K, V>());  SNK_GC();
+    this->d = py::stored<dict<K, V>>(this, dict<K, V>());  SNK_GC();
 }
 
 // L50: def put(self, k: K, v: V) -> int:
-template <class K, class V> snakehead::Int Repo<K, V>::put(K k, V v)
+template <class K, class V> Int Repo<K, V>::put(K k, V v)
 {
-    SNK_DEF("put", 50, snakehead::Int);
+    SNK_DEF("put", 50, Int);
 
-    d.set(k, v);  SNK_CHECK(51);
-    return snakehead::len(d);
+    this->d.set(k, v);  SNK_CHECK(51);
+    return py::len(this->d);
 }
 
-template <class K, class V> void Repo<K, V>::trace_fields(snakehead::Tracer& t) const
+template <class K, class V> void Repo<K, V>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->d);
+    py::trace(t, this->d);
 }
 
-template <class K, class V> const snakehead::GcType Repo<K, V>::gc_type{sizeof(Repo<K, V>),
-        &snakehead::trace_object<Repo<K, V>>, nullptr, false, 0, &Repo<K, V>::descriptor};
-template <class K, class V> const snakehead::Descriptor Repo<K, V>::descriptor{"Repo", nullptr,
-        &Repo<K, V>::gc_type, "__main__", snakehead::type_id("__main__", "Repo"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Repo<K, V>>};
+template <class K, class V> const py::GcType Repo<K, V>::gc_type{sizeof(Repo<K, V>),
+        &py::trace_object<Repo<K, V>>, nullptr, false, 0, &Repo<K, V>::descriptor};
+template <class K, class V> const py::Descriptor Repo<K, V>::descriptor{"Repo", nullptr,
+        &Repo<K, V>::gc_type, "__main__", py::type_id("__main__", "Repo"), py::Kind::Class, 0,
+        py::object_offset_of<Repo<K, V>>};
 
 // L55: class Mid[A](Repo[A, int]):
 template <class A>
-struct Mid : Repo<A, snakehead::Int> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Mid : Repo<A, Int> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class A> void Mid<A>::trace_fields(snakehead::Tracer& t) const
+template <class A> void Mid<A>::trace_fields(py::Tracer& t) const
 {
-    Repo<A, snakehead::Int>::trace_fields(t);
+    Repo<A, Int>::trace_fields(t);
 }
 
-template <class A> const snakehead::GcType Mid<A>::gc_type{sizeof(Mid<A>),
-        &snakehead::trace_object<Mid<A>>, Repo<A, snakehead::Int>::gc_type.finalize, false, 0,
-        &Mid<A>::descriptor};
-template <class A> const snakehead::Descriptor Mid<A>::descriptor{"Mid",
-        &Repo<A, snakehead::Int>::descriptor, &Mid<A>::gc_type, "__main__",
-        snakehead::type_id("__main__", "Mid"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Mid<A>>, 1, snakehead::ancestors<Repo<A, snakehead::Int>>};
+template <class A> const py::GcType Mid<A>::gc_type{sizeof(Mid<A>), &py::trace_object<Mid<A>>,
+        Repo<A, Int>::gc_type.finalize, false, 0, &Mid<A>::descriptor};
+template <class A> const py::Descriptor Mid<A>::descriptor{"Mid", &Repo<A, Int>::descriptor,
+        &Mid<A>::gc_type, "__main__", py::type_id("__main__", "Mid"), py::Kind::Class, 0,
+        py::object_offset_of<Mid<A>>, 1, py::ancestors<Repo<A, Int>>};
 
 // L59: class Rows(Mid[Q]):
 struct Rows : Mid<Q*> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L63: class Keys(Repo[Other, str]):
-struct Keys : Repo<Other*, snakehead::str> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Keys : Repo<Other*, str> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L67: class Bag[E]:
 template <class E>
-struct Bag : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<E> xs{};
+struct Bag : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<E> xs{};
 
     // L68: def __init__(self) -> None:
     void init_();
 
     // L71: def add(self, x: E) -> int:
-    snakehead::Int add(E x);
+    Int add(E x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L68: def __init__(self) -> None:
@@ -205,33 +206,33 @@ template <class E> void Bag<E>::init_()
 {
     SNK_DEF("__init__", 68, void);  SNK_ROOTS(this);
 
-    xs = snakehead::stored<snakehead::list<E>>(this, snakehead::list<E>());  SNK_GC();
+    this->xs = py::stored<list<E>>(this, list<E>());  SNK_GC();
 }
 
 // L71: def add(self, x: E) -> int:
-template <class E> snakehead::Int Bag<E>::add(E x)
+template <class E> Int Bag<E>::add(E x)
 {
-    SNK_DEF("add", 71, snakehead::Int);
+    SNK_DEF("add", 71, Int);
 
-    xs.append(x);
+    this->xs.append(x);
     // L73: return len({y for y in self.xs})
-    snakehead::set<E> snk_h_comp_73_19;  SNK_ROOTS(this, snk_h_comp_73_19, (E) snk_h_v_y_73_19);
-    for (E snk_h_v_y_73_19 : xs) {  SNK_KEEP(snk_h_v_y_73_19); SNK_GC_POLL(73);
-        snk_h_comp_73_19.add(snk_h_v_y_73_19);  SNK_KEEP(snk_h_v_y_73_19); SNK_CHECK(73);
+    set<E> comp;  SNK_ROOTS(this, comp, (E) y);
+    for (E y : this->xs) {  SNK_KEEP(y); SNK_GC_POLL(73);
+        comp.add(y);  SNK_KEEP(y); SNK_CHECK(73);
     }
-    return snakehead::len(snk_h_comp_73_19);
+    return py::len(comp);
 }
 
-template <class E> void Bag<E>::trace_fields(snakehead::Tracer& t) const
+template <class E> void Bag<E>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->xs);
+    py::trace(t, this->xs);
 }
 
-template <class E> const snakehead::GcType Bag<E>::gc_type{sizeof(Bag<E>),
-        &snakehead::trace_object<Bag<E>>, nullptr, false, 0, &Bag<E>::descriptor};
-template <class E> const snakehead::Descriptor Bag<E>::descriptor{"Bag", nullptr, &Bag<E>::gc_type,
-        "__main__", snakehead::type_id("__main__", "Bag"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Bag<E>>};
+template <class E> const py::GcType Bag<E>::gc_type{sizeof(Bag<E>), &py::trace_object<Bag<E>>,
+        nullptr, false, 0, &Bag<E>::descriptor};
+template <class E> const py::Descriptor Bag<E>::descriptor{"Bag", nullptr, &Bag<E>::gc_type,
+        "__main__", py::type_id("__main__", "Bag"), py::Kind::Class, 0,
+        py::object_offset_of<Bag<E>>};
 
 inline Rows* rows{};
 inline Q* q{};
@@ -239,45 +240,43 @@ inline Keys* keys{};
 inline Bag<P*>* bag{};
 
 // L30: def uniq[T](xs: list[T]) -> int:
-template <class T> snakehead::Int uniq(snakehead::list<T> xs)
+template <class T> Int uniq(list<T> xs)
 {
-    SNK_DEF("uniq", 30, snakehead::Int);
+    SNK_DEF("uniq", 30, Int);
 
-    snakehead::set<T> s;  SNK_ROOTS(xs, s, (T) x);
+    set<T> s;  SNK_ROOTS(xs, s, (T) x);
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(32);
         s.add(x);  SNK_KEEP(x); SNK_CHECK(33);
     }
-    return snakehead::len(s);
+    return py::len(s);
 }
 
 // L37: def inner[T](x: T, y: T) -> int:
-template <class T> snakehead::Int inner(T x, T y)
+template <class T> Int inner(T x, T y)
 {
-    SNK_DEF("inner", 37, snakehead::Int);
+    SNK_DEF("inner", 37, Int);
 
-    snakehead::dict<T, snakehead::Int> d = snakehead::dict<T, snakehead::Int>{{x, 1}, {y, 2}};
-            SNK_CHECK(38);
-    return snakehead::len(d);
+    dict<T, Int> d = dict<T, Int>{{x, 1}, {y, 2}};  SNK_CHECK(38);
+    return py::len(d);
 }
 
 // L42: def outer[U](a: U, b: U) -> int:
-template <class U> snakehead::Int outer(U a, U b)
+template <class U> Int outer(U a, U b)
 {
-    SNK_DEF("outer", 42, snakehead::Int);  SNK_ROOTS((snakehead::Int) inner_1);
+    SNK_DEF("outer", 42, Int);  SNK_ROOTS((Int) inner_1);
 
     // L43: return inner(a, b)
-    snakehead::Int inner_1 = ::snk::generic_hashed::inner<U>(a, b);
-            SNK_KEEP(inner_1); SNK_CHECK_GC(43);
+    Int inner_1 = generic_hashed::inner<U>(a, b);  SNK_KEEP(inner_1); SNK_CHECK_GC(43);
     return inner_1;
 }
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, rows);
-    snakehead::trace(snk_h_tracer, q);
-    snakehead::trace(snk_h_tracer, keys);
-    snakehead::trace(snk_h_tracer, bag);
+    py::trace(tracer, rows);
+    py::trace(tracer, q);
+    py::trace(tracer, keys);
+    py::trace(tracer, bag);
 }
 
 // generic_hashed.py's top, which the initialisation runs.

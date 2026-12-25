@@ -16,32 +16,35 @@ import snakehead;
 
 namespace snk::generic_base_match {
 
+using py::list, py::none;
+
+constexpr const char* snk_file_ = "generic_base_match.py";
+
 // L11: def twice(self) -> int:
-SNK_SMALL snakehead::Int IntBox::twice()
+SNK_SMALL Int IntBox::twice()
 {
-    return x * 2;
+    return this->x * 2;
 }
 
 // L19: def f(b: Box[int] | None) -> str:
-SNK_SMALL snakehead::str f(Box<snakehead::Int>* b)
+SNK_SMALL str f(Box<Int>* b)
 {
-    SNK_DEF("f", 19, snakehead::str);
-    SNK_ROOTS(b, (IntBox*) i, (snakehead::str) value_1, (snakehead::str) value_2);
+    SNK_DEF("f", 19, str);  SNK_ROOTS(b, (IntBox*) i, (str) value_1, (str) value_2);
 
-    if (snakehead::is<Big>(b)) {
+    if (py::is<Big>(b)) {
         return "big";
-    } else if (snakehead::is<IntBox>(b) && static_cast<IntBox*>(b)->x == 3) {
+    } else if (py::is<IntBox>(b) && static_cast<IntBox*>(b)->x == 3) {
         return "three";
-    } else if (snakehead::is<IntBox>(b)) {
+    } else if (py::is<IntBox>(b)) {
         IntBox* i = static_cast<IntBox*>(b);  SNK_KEEP(i);
         // L26: return "int " + str(i.twice())
-        snakehead::str value_1 = snakehead::format("int ", i->twice());
+        str value_1 = py::format("int ", i->twice());
                 SNK_KEEP(value_1); SNK_DROP(i); SNK_CHECK_GC(26);
         return value_1;
-    } else if (b != nullptr) {
-        snakehead::Int x = b->x;
+    } else if (b != none) {
+        Int x = b->x;
         // L28: return "box " + str(x)
-        snakehead::str value_2 = snakehead::format("box ", x);  SNK_KEEP(value_2); SNK_CHECK_GC(28);
+        str value_2 = py::format("box ", x);  SNK_KEEP(value_2); SNK_CHECK_GC(28);
         return value_2;
     } else {
         return "none";
@@ -49,9 +52,9 @@ SNK_SMALL snakehead::str f(Box<snakehead::Int>* b)
 }
 
 // L33: def g(i: IntBox) -> int:
-SNK_SMALL snakehead::Int g(IntBox* i)
+SNK_SMALL Int g(IntBox* i)
 {
-    snakehead::Int v = i->x;
+    Int v = i->x;
     return v;
 }
 
@@ -59,85 +62,75 @@ SNK_SMALL snakehead::Int g(IntBox* i)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::stack<Big>) big_obj, (snakehead::stack<IntBox>) intbox_obj,
-            (snakehead::stack<IntBox>) intbox_obj_1,
-            (snakehead::stack<Box<snakehead::Int>>) box_obj,
-            (snakehead::stack<IntBox>) intbox_obj_2, (snakehead::str) f_1, (snakehead::str) f_2,
-            (snakehead::str) f_3, (snakehead::str) f_4, (snakehead::str) f_5,
-            (snakehead::Int) snk_u, (snakehead::Int) snk_u_1,
-            (snakehead::list<snakehead::str>) snk_h_comp_46_49,
-            (snakehead::shadow::ErasedWide) snk_held_1, (Box<snakehead::Int>*) snk_h_v_k_46_49);
+    SNK_ROOTS((py::stack<Big>) big_obj, (py::stack<IntBox>) intbox_obj,
+            (py::stack<IntBox>) intbox_obj_1, (py::stack<Box<Int>>) box_obj,
+            (py::stack<IntBox>) intbox_obj_2, (str) f_1, (str) f_2, (str) f_3, (str) f_4, (str) f_5,
+            (Int) snk_u, (Int) snk_u_1, (list<str>) comp, (py::shadow::ErasedWide) held,
+            (Box<Int>*) k);
 
-    snakehead::stack<Big> big_obj;  SNK_KEEP(big_obj);
-    snakehead::stack<IntBox> intbox_obj;  SNK_KEEP(intbox_obj);
-    snakehead::stack<IntBox> intbox_obj_1;  SNK_KEEP(intbox_obj_1);
-    snakehead::stack<Box<snakehead::Int>> box_obj;  SNK_KEEP(box_obj);
-    snakehead::stack<IntBox> intbox_obj_2;  SNK_KEEP(intbox_obj_2);
+    py::stack<Big> big_obj;  SNK_KEEP(big_obj);
+    py::stack<IntBox> intbox_obj;  SNK_KEEP(intbox_obj);
+    py::stack<IntBox> intbox_obj_1;  SNK_KEEP(intbox_obj_1);
+    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
+    py::stack<IntBox> intbox_obj_2;  SNK_KEEP(intbox_obj_2);
 
     // L39: print(f(Big(1)), f(IntBox(3)), f(IntBox(4)), f(Box(5)), f(None), g(IntBox(6)))
-    snakehead::str f_1 = ::snk::generic_base_match::f(snakehead::init_rooted(big_obj.make(), 1));
+    str f_1 = generic_base_match::f(py::init_rooted(big_obj.make(), 1));
             SNK_KEEP(f_1); SNK_CHECK_GC(39);
-    snakehead::str f_2 = ::snk::generic_base_match::f(snakehead::init_rooted(intbox_obj.make(), 3));
+    str f_2 = generic_base_match::f(py::init_rooted(intbox_obj.make(), 3));
             SNK_KEEP(f_2); SNK_CHECK_GC(39);
-    snakehead::str f_3 = ::snk::generic_base_match::f(
-            snakehead::init_rooted(intbox_obj_1.make(), 4));  SNK_KEEP(f_3); SNK_CHECK_GC(39);
-    snakehead::str f_4 = ::snk::generic_base_match::f(snakehead::init_rooted(box_obj.make(), 5));
+    str f_3 = generic_base_match::f(py::init_rooted(intbox_obj_1.make(), 4));
+            SNK_KEEP(f_3); SNK_CHECK_GC(39);
+    str f_4 = generic_base_match::f(py::init_rooted(box_obj.make(), 5));
             SNK_KEEP(f_4); SNK_CHECK_GC(39);
-    snakehead::str f_5 = ::snk::generic_base_match::f(nullptr);  SNK_KEEP(f_5); SNK_CHECK(39);
-    snakehead::print(f_1, f_2, f_3, f_4, f_5,
-            ::snk::generic_base_match::g(snakehead::init_rooted(intbox_obj_2.make(), 6)));
+    str f_5 = generic_base_match::f(nullptr);  SNK_KEEP(f_5); SNK_CHECK(39);
+    py::print(f_1, f_2, f_3, f_4, f_5,
+            generic_base_match::g(py::init_rooted(intbox_obj_2.make(), 6)));
             SNK_KEEP(f_1, f_2, f_3, f_4, f_5); SNK_DROP(f_1, f_2, f_3, f_4, f_5); SNK_CHECK_GC(39);
-    ::snk::generic_base_match::b = snakehead::stored_global<Box<snakehead::Int>*>(
-            snakehead::init_rooted(snakehead::make<IntBox>(), 8));  SNK_GC();
-    ::snk::generic_base_match::b->x += 1;
-    ::snk::generic_base_match::b->x =
-            snakehead::floordiv(::snk::generic_base_match::b->x, snakehead::Int(2));
-    ::snk::generic_base_match::half =
-            snakehead::stored_global<Box<double>*>(
-            snakehead::init_rooted(snakehead::make<Box<double>>(), 7.5));  SNK_GC();
-    ::snk::generic_base_match::half->x =
-            snakehead::floordiv(::snk::generic_base_match::half->x, 2.0);
-    snakehead::print(::snk::generic_base_match::half->x,
-            snakehead::is<IntBox>(::snk::generic_base_match::b),
-            snakehead::is<Big>(::snk::generic_base_match::b),
-            snakehead::type_of(::snk::generic_base_match::b) == &IntBox::descriptor);  SNK_GC();
+    generic_base_match::b = py::stored_global<Box<Int>*>(py::init_rooted(py::make<IntBox>(), 8));
+            SNK_GC();
+    generic_base_match::b->x += 1;
+    generic_base_match::b->x = py::floordiv(generic_base_match::b->x, Int(2));
+    generic_base_match::half = py::stored_global<Box<double>*>(
+            py::init_rooted(py::make<Box<double>>(), 7.5));  SNK_GC();
+    generic_base_match::half->x = py::floordiv(generic_base_match::half->x, 2.0);
+    py::print(generic_base_match::half->x, py::is<IntBox>(generic_base_match::b),
+            py::is<Big>(generic_base_match::b),
+            py::type_of(generic_base_match::b) == &IntBox::descriptor);  SNK_GC();
     // L46: print(hasattr(b, "twice"), getattr(b, "x"), b.x, [type(k).__name__ for k in [b, Box(1),
     //         Big(2)]])
-    snakehead::Int snk_u = ::snk::generic_base_match::b->x;  SNK_KEEP(snk_u);
-    snakehead::Int snk_u_1 = ::snk::generic_base_match::b->x;  SNK_KEEP(snk_u_1);
-    snakehead::list<snakehead::str> snk_h_comp_46_49;  SNK_KEEP(snk_h_comp_46_49);
+    Int snk_u = generic_base_match::b->x;  SNK_KEEP(snk_u);
+    Int snk_u_1 = generic_base_match::b->x;  SNK_KEEP(snk_u_1);
+    list<str> comp;  SNK_KEEP(comp);
     {
-        auto&& snk_held_1 = snakehead::list<Box<snakehead::Int>*>{::snk::generic_base_match::b,
-                snakehead::init_rooted(snakehead::make<Box<snakehead::Int>>(), 1),
-                snakehead::init_rooted(snakehead::make<Big>(), 2)};  SNK_KEEP(snk_held_1); SNK_GC();
-        for (Box<snakehead::Int>* snk_h_v_k_46_49 : snk_held_1) {
-                    SNK_KEEP(snk_h_v_k_46_49); SNK_GC_POLL(46);
-            snk_h_comp_46_49.append(snakehead::type_attr_name(snakehead::type_of(snk_h_v_k_46_49)));
+        auto&& held = list<Box<Int>*>{generic_base_match::b,
+                py::init_rooted(py::make<Box<Int>>(), 1), py::init_rooted(py::make<Big>(), 2)};
+                SNK_KEEP(held); SNK_GC();
+        for (Box<Int>* k : held) {  SNK_KEEP(k); SNK_GC_POLL(46);
+            comp.append(py::type_attr_name(py::type_of(k)));
         }
     }
-    snakehead::print(snakehead::is<IntBox>(::snk::generic_base_match::b), snk_u, snk_u_1,
-            snk_h_comp_46_49);
-            SNK_KEEP(snk_h_comp_46_49, snk_u, snk_u_1); SNK_DROP(snk_h_comp_46_49);
-            SNK_CHECK_GC(46);
+    py::print(py::is<IntBox>(generic_base_match::b), snk_u, snk_u_1, comp);
+            SNK_KEEP(comp, snk_u, snk_u_1); SNK_DROP(comp); SNK_CHECK_GC(46);
 }
 
 // The module's initialisation (generic_base_match.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -146,32 +139,31 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::generic_base_match::snk_h_init();  SNK_CHECK(39);
+    generic_base_match::snk_h_init();  SNK_CHECK(39);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void IntBox::trace_fields(snakehead::Tracer& t) const
+void IntBox::trace_fields(py::Tracer& t) const
 {
-    Box<snakehead::Int>::trace_fields(t);
+    Box<Int>::trace_fields(t);
 }
 
-const snakehead::GcType IntBox::gc_type{sizeof(IntBox), &snakehead::trace_object<IntBox>,
-        Box<snakehead::Int>::gc_type.finalize, false, 0, &IntBox::descriptor};
-const snakehead::Descriptor IntBox::descriptor{"IntBox", &Box<snakehead::Int>::descriptor,
-        &IntBox::gc_type, "__main__", snakehead::type_id("__main__", "IntBox"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<IntBox>, 1,
-        snakehead::ancestors<Box<snakehead::Int>>};
+const py::GcType IntBox::gc_type{sizeof(IntBox), &py::trace_object<IntBox>,
+        Box<Int>::gc_type.finalize, false, 0, &IntBox::descriptor};
+const py::Descriptor IntBox::descriptor{"IntBox", &Box<Int>::descriptor, &IntBox::gc_type,
+        "__main__", py::type_id("__main__", "IntBox"), py::Kind::Class, 0,
+        py::object_offset_of<IntBox>, 1, py::ancestors<Box<Int>>};
 
-void Big::trace_fields(snakehead::Tracer& t) const
+void Big::trace_fields(py::Tracer& t) const
 {
     IntBox::trace_fields(t);
 }
 
-const snakehead::GcType Big::gc_type{sizeof(Big), &snakehead::trace_object<Big>,
-        IntBox::gc_type.finalize, false, 0, &Big::descriptor};
-const snakehead::Descriptor Big::descriptor{"Big", &IntBox::descriptor, &Big::gc_type, "__main__",
-        snakehead::type_id("__main__", "Big"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Big>, 2, snakehead::ancestors<Box<snakehead::Int>, IntBox>};
+const py::GcType Big::gc_type{sizeof(Big), &py::trace_object<Big>, IntBox::gc_type.finalize, false,
+        0, &Big::descriptor};
+const py::Descriptor Big::descriptor{"Big", &IntBox::descriptor, &Big::gc_type, "__main__",
+        py::type_id("__main__", "Big"), py::Kind::Class, 0, py::object_offset_of<Big>, 2,
+        py::ancestors<Box<Int>, IntBox>};
 
 }  // namespace snk::generic_base_match

@@ -15,19 +15,16 @@ export module declared_types_kept;
 
 import snakehead;
 
-export namespace snk::declared_types_kept {
-
-inline constexpr const char* snk_file_ = "declared_types_kept.py";
-
-}  // namespace snk::declared_types_kept
-
 namespace snk::declared_types_kept {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::dict, py::list, py::set, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -39,7 +36,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -52,54 +49,53 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::declared_types_kept {
 
 // L4: class Grid:
-struct Grid : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::list<snakehead::Int>> rows{};
-    snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> by{};
-    snakehead::list<double> fs{};
-    std::variant<snakehead::list<snakehead::Int>, std::monostate> opt{};
-    snakehead::list<snakehead::set<snakehead::Int>> sets{};
-    snakehead::Int w{};
+struct Grid : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<list<Int>> rows{};
+    dict<str, list<Int>> by{};
+    list<double> fs{};
+    Optional<list<Int>> opt{};
+    list<set<Int>> sets{};
+    Int w{};
 
     // L5: def __init__(self, w: int, h: int) -> None:
-    void init_(snakehead::Int w, snakehead::Int h);
+    void init_(Int w, Int h);
 
     // L13: def reset(self, n: int) -> None:
-    void reset(snakehead::Int n);
+    void reset(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L21: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L25: class Sq(Shape):
 struct Sq : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L26: def area(self) -> int:
-    SNK_SMALL snakehead::Int area();
+    SNK_SMALL Int area();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Grid* g{};
 
 // L30: def loops(v: str | None, x: int | str, s: Shape) -> None:
-void loops(std::variant<snakehead::str, std::monostate> v,
-        std::variant<snakehead::Int, snakehead::str> x, Shape* s);
+void loops(Optional<str> v, std::variant<Int, str> x, Shape* s);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, g);
+    py::trace(tracer, g);
 }
 
 // declared_types_kept.py's top, which the initialisation runs.

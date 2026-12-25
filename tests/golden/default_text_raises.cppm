@@ -16,87 +16,92 @@ export module default_text_raises;
 
 import snakehead;
 
+namespace snk::default_text_raises {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::default_text_raises
+
 export namespace snk::default_text_raises {
 
-inline constexpr const char* snk_file_ = "default_text_raises.py";
-
 // L7: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // (object.__str__: its __repr__)
-    virtual snakehead::str str_();
+    virtual str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str);
+    str format_(str);
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L11: def __repr__(self) -> str:
-    snakehead::str repr_();
+    str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: class B(A):
 struct B : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L18: def __str__(self) -> str:
-    snakehead::str str_() override;
+    str str_() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L24: @dataclass
 // L25: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::member<P> y{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    py::member<P> y{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, P* y = nullptr);
+    void init_(Int x, P* y = nullptr);
 
     // (the __repr__ @dataclass generates)
-    virtual snakehead::str repr_() const;
+    virtual str repr_() const;
 
     // (object.__str__: its __repr__)
-    virtual snakehead::str str_();
+    virtual str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str);
+    str format_(str);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L30: @dataclass
 // L31: class Q(P):
 struct Q : P {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, P* y = nullptr);
+    void init_(Int x, P* y = nullptr);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const override;
+    str repr_() const override;
 
     // L32: def __str__(self) -> str:
-    snakehead::str str_() override;
+    str str_() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline P* deep{};
-inline snakehead::Int i{};
+inline Int i{};
 inline bool snk_h_set_i{};
-inline snakehead::str s{};
+inline str s{};
 inline bool snk_h_set_s{};
 
 // L38: def show(b: A) -> None:
@@ -106,11 +111,11 @@ void show(A* b);
 void showp(P* b);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, deep);
-    snakehead::trace(snk_h_tracer, i);
-    snakehead::trace(snk_h_tracer, s);
+    py::trace(tracer, deep);
+    py::trace(tracer, i);
+    py::trace(tracer, s);
 }
 
 // default_text_raises.py's top, which the initialisation runs.

@@ -17,20 +17,25 @@ export module io_mixed;
 
 import snakehead;
 
+namespace snk::io_mixed {
+
+namespace py = snakehead;
+using py::Int, py::bytes, py::str;
+
+}  // namespace snk::io_mixed
+
 export namespace snk::io_mixed {
 
-inline constexpr const char* snk_file_ = "io_mixed.py";
-
-inline snakehead::str PATH{};
+inline str PATH{};
 
 // L12: def content() -> bytes:
-snakehead::bytes content();
+bytes content();
 
 // L17: def start() -> None:
 void start();
 
 // L22: def mixed(mode: str, size: int, seed: int) -> None:
-void mixed(snakehead::str mode, snakehead::Int size, snakehead::Int seed);
+void mixed(str mode, Int size, Int seed);
 
 // L65: def update() -> None:
 // Records changed in place, near each other and far.
@@ -40,7 +45,7 @@ void update();
 void text();
 
 // L98: def reader(size: int, seed: int) -> None:
-void reader(snakehead::Int size, snakehead::Int seed);
+void reader(Int size, Int seed);
 
 // L126: def large() -> None:
 void large();
@@ -49,9 +54,9 @@ void large();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, PATH);
+    py::trace(tracer, PATH);
 }
 
 // io_mixed.py's top, which the initialisation runs.

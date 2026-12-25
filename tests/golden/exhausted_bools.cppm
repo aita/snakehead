@@ -15,42 +15,47 @@ export module exhausted_bools;
 
 import snakehead;
 
+namespace snk::exhausted_bools {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::str;
+
+}  // namespace snk::exhausted_bools
+
 export namespace snk::exhausted_bools {
 
-inline constexpr const char* snk_file_ = "exhausted_bools.py";
-
 // L72: class Switch:
-struct Switch : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Switch : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     bool on{};
 
     // L73: def __init__(self, on: bool) -> None:
     SNK_SMALL void init_(bool on);
 
     // L76: def text(self) -> str:
-    SNK_SMALL snakehead::str text();
+    SNK_SMALL str text();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L7: def matched(b: bool) -> int:
-SNK_SMALL snakehead::Int matched(bool b);
+SNK_SMALL Int matched(bool b);
 
 // L17: def tested(b: bool) -> int:
-SNK_SMALL snakehead::Int tested(bool b);
+SNK_SMALL Int tested(bool b);
 
 // L26: def not_first(b: bool) -> str:
-SNK_SMALL snakehead::str not_first(bool b);
+SNK_SMALL str not_first(bool b);
 
 // L34: def none_first(b: bool | None) -> int:
-SNK_SMALL snakehead::Int none_first(std::variant<bool, std::monostate> b);
+SNK_SMALL Int none_first(Optional<bool> b);
 
 // L46: def none_last(b: bool | None) -> int:
-SNK_SMALL snakehead::Int none_last(std::variant<bool, std::monostate> b);
+SNK_SMALL Int none_last(Optional<bool> b);
 
 // L58: def among(b: bool | float | str) -> str:
-SNK_SMALL snakehead::str among(std::variant<bool, double, snakehead::str> b);
+SNK_SMALL str among(std::variant<bool, double, str> b);
 
 // L85: def main() -> None:
 void main();

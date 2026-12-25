@@ -39,6 +39,8 @@ import snakehead;
 
 namespace snk::colorsys {
 
+namespace py = snakehead;
+
 double _v(double m1, double m2, double hue);
 
 constexpr double ONE_THIRD = 1.0 / 3.0;

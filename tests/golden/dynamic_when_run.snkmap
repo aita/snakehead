@@ -1,27 +1,27 @@
 snakehead-sourcemap 1
 file dynamic_when_run.cppm dynamic_when_run.py
 file dynamic_when_run.impl.cpp dynamic_when_run.py
-23 9 def p(a, b):
-28 10 return a**b
-f 24 31 9 p
-34 13 def ip(x, e):
-38 14 x **= e
-40 15 return x
-f 35 41 13 ip
-44 18 def code(f):
-51 19 try:
-52 20 f()
-l 52 53
-55 22 return e.code
-l 54 59
-60 19 try:
-f 45 63 18 code
-66 25 def a():
-71 26 raise SystemExit((1, 2))
-f 67 74 25 a
-77 29 def b():
-82 30 raise SystemExit([3])
-f 78 85 29 b
+27 9 def p(a, b):
+32 10 return a**b
+f 28 35 9 p
+38 13 def ip(x, e):
+42 14 x **= e
+44 15 return x
+f 39 45 13 ip
+48 18 def code(f):
+55 19 try:
+56 20 f()
+l 56 57
+59 22 return e.code
+l 58 62
+63 19 try:
+f 49 66 18 code
+69 25 def a():
+74 26 raise SystemExit((1, 2))
+f 70 76 25 a
+79 29 def b():
+84 30 raise SystemExit([3])
+f 80 85 29 b
 88 33 def c():
 93 34 sys.exit(4)
 f 89 94 33 c
@@ -29,6 +29,6 @@ f 89 94 33 c
 102 38 raise SystemExit
 f 98 103 37 d
 106 41 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
-136 42 print(code(a), code(b), code(c), code(d))
-f 107 146 1 <module>
-150 41 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
+130 42 print(code(a), code(b), code(c), code(d))
+f 107 136 1 <module>
+140 41 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))

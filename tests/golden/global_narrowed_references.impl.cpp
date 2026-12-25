@@ -18,17 +18,20 @@ import snakehead;
 
 namespace snk::global_narrowed_references {
 
+using py::TypeError, py::list, py::none;
+
+constexpr const char* snk_file_ = "global_narrowed_references.py";
+
 // L15: def __init__(self) -> None:
 SNK_SMALL void A::init_()
 {
     SNK_DEF("__init__", 15, void);
 
-    g = snakehead::stored<snakehead::fn<snakehead::Int()>>(this,
-            ::snk::global_narrowed_references::one);
+    this->g = py::stored<fn<Int()>>(this, global_narrowed_references::one);
 }
 
 // L8: def one() -> int:
-SNK_SMALL snakehead::Int one()
+SNK_SMALL Int one()
 {
     return 1;
 }
@@ -36,58 +39,55 @@ SNK_SMALL snakehead::Int one()
 // L22: def clear(a: A) -> None:
 SNK_SMALL void clear(A* a)
 {
-    ::snk::global_narrowed_references::snk_h_class_AZd_f =
-            snakehead::stored_global<snakehead::fn<snakehead::Int()>>(nullptr);
-    a->g = snakehead::stored<snakehead::fn<snakehead::Int()>>(a, nullptr);
-    ::snk::global_narrowed_references::h =
-            snakehead::stored_global<snakehead::fn<snakehead::Int()>>(nullptr);
+    global_narrowed_references::snk_h_class_AZd_f = py::stored_global<fn<Int()>>(nullptr);
+    a->g = py::stored<fn<Int()>>(a, nullptr);
+    global_narrowed_references::h = py::stored_global<fn<Int()>>(nullptr);
 }
 
 // L29: def t1(a: A) -> int:
-SNK_SMALL snakehead::Int t1(A* a)
+SNK_SMALL Int t1(A* a)
 {
-    SNK_DEF("t1", 29, snakehead::Int);  SNK_ROOTS(a);
+    SNK_DEF("t1", 29, Int);  SNK_ROOTS(a);
 
-    if (::snk::global_narrowed_references::snk_h_class_AZd_f != nullptr) {
-        ::snk::global_narrowed_references::clear(a);
+    if (global_narrowed_references::snk_h_class_AZd_f != none) {
+        global_narrowed_references::clear(a);
         // L32: return A.f()
-        SNK_REQUIRE(snakehead::not_none_ok(::snk::global_narrowed_references::snk_h_class_AZd_f,
-                nullptr, "function"), 32);  SNK_GC();
-        return snakehead::not_none(::snk::global_narrowed_references::snk_h_class_AZd_f)();
+        SNK_REQUIRE(py::not_none_ok(global_narrowed_references::snk_h_class_AZd_f, nullptr,
+                "function"), 32);  SNK_GC();
+        return py::not_none(global_narrowed_references::snk_h_class_AZd_f)();
     }
     return 0;
 }
 
 // L36: def t2(a: A) -> int:
-SNK_SMALL snakehead::Int t2(A* a)
+SNK_SMALL Int t2(A* a)
 {
-    SNK_DEF("t2", 36, snakehead::Int);
+    SNK_DEF("t2", 36, Int);
 
-    snakehead::Int k = 0;  SNK_ROOTS(a, k, (snakehead::fn<snakehead::Int()>) g);
-    if (a->g != nullptr) {
-        ::snk::global_narrowed_references::clear(a);
+    Int k = 0;  SNK_ROOTS(a, k, (fn<Int()>) g);
+    if (a->g != none) {
+        global_narrowed_references::clear(a);
         // L40: g = a.g
-        SNK_REQUIRE(snakehead::not_none_ok(a->g, "field 'g' of 'A'", "function"), 40);  SNK_GC();
-        snakehead::fn<snakehead::Int()> g = snakehead::not_none(a->g);  SNK_KEEP(g);
+        SNK_REQUIRE(py::not_none_ok(a->g, "field 'g' of 'A'", "function"), 40);  SNK_GC();
+        fn<Int()> g = py::not_none(a->g);  SNK_KEEP(g);
         k = g();  SNK_KEEP(k); SNK_DROP(g); SNK_GC();
     }
     return k;
 }
 
 // L45: def t3(a: A) -> int:
-SNK_SMALL snakehead::Int t3(A* a)
+SNK_SMALL Int t3(A* a)
 {
-    SNK_DEF("t3", 45, snakehead::Int);
+    SNK_DEF("t3", 45, Int);
 
-    ::snk::global_narrowed_references::h =
-            snakehead::stored_global<snakehead::fn<snakehead::Int()>>(
-            ::snk::global_narrowed_references::one);  SNK_ROOTS(a);
-    if (::snk::global_narrowed_references::h != nullptr) {
-        ::snk::global_narrowed_references::clear(a);
+    global_narrowed_references::h = py::stored_global<fn<Int()>>(global_narrowed_references::one);
+            SNK_ROOTS(a);
+    if (global_narrowed_references::h != none) {
+        global_narrowed_references::clear(a);
         // L50: return h()
-        SNK_REQUIRE(snakehead::not_none_ok(::snk::global_narrowed_references::h, nullptr,
-                "function"), 50);  SNK_GC();
-        return snakehead::not_none(::snk::global_narrowed_references::h)();
+        SNK_REQUIRE(py::not_none_ok(global_narrowed_references::h, nullptr, "function"), 50);
+                SNK_GC();
+        return py::not_none(global_narrowed_references::h)();
     }
     return 0;
 }
@@ -97,37 +97,29 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::global_narrowed_references::snk_h_class_AZd_f =
-            snakehead::stored_global<snakehead::fn<snakehead::Int()>>(
-            ::snk::global_narrowed_references::one);
+    global_narrowed_references::snk_h_class_AZd_f =
+            py::stored_global<fn<Int()>>(global_narrowed_references::one);
 
-    ::snk::global_narrowed_references::h =
-            snakehead::stored_global<snakehead::fn<snakehead::Int()>>(
-            ::snk::global_narrowed_references::one);
-            SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1,
-                    (snakehead::fn<snakehead::Int(A*)>) t_item_1,
-                    (snakehead::fn<snakehead::Int(A*)>) t_1);
+    global_narrowed_references::h = py::stored_global<fn<Int()>>(global_narrowed_references::one);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (fn<Int(A*)>) t_item_1, (fn<Int(A*)>) t_1);
 
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::fn<snakehead::Int(A*)>>{
-                ::snk::global_narrowed_references::t1, ::snk::global_narrowed_references::t2,
-                ::snk::global_narrowed_references::t3};  SNK_KEEP(snk_held_1);
+        auto&& held = list<fn<Int(A*)>>{global_narrowed_references::t1,
+                global_narrowed_references::t2, global_narrowed_references::t3};  SNK_KEEP(held);
 
-        for (snakehead::fn<snakehead::Int(A*)> t_item_1 : snk_held_1) {
-                    SNK_KEEP(t_item_1); SNK_GC();
-            ::snk::global_narrowed_references::t = t_item_1;  SNK_POLL(54);
+        for (fn<Int(A*)> t_item_1 : held) {  SNK_KEEP(t_item_1); SNK_GC();
+            global_narrowed_references::t = t_item_1;  SNK_POLL(54);
 
 
-            ::snk::global_narrowed_references::snk_h_set_t = true;
+            global_narrowed_references::snk_h_set_t = true;
             SNK_TRY {
                 // L56: print(t(A()))
-                snakehead::fn<snakehead::Int(A*)> t_1 = ::snk::global_narrowed_references::t;
-                        SNK_KEEP(t_1);
-                A* a_1 = snakehead::init_rooted(snakehead::make<A>());  SNK_CHECK(56);
-                snakehead::Int result_1 = t_1(a_1);  SNK_DROP(t_1); SNK_CHECK(56);
-                snakehead::print(result_1);  SNK_CHECK(56);
-            } SNK_EXCEPT(snakehead::TypeError, e) {
-                snakehead::print("TypeError");
+                fn<Int(A*)> t_1 = global_narrowed_references::t;  SNK_KEEP(t_1);
+                A* a_1 = py::init_rooted(py::make<A>());  SNK_CHECK(56);
+                Int result_1 = t_1(a_1);  SNK_DROP(t_1); SNK_CHECK(56);
+                py::print(result_1);  SNK_CHECK(56);
+            } SNK_EXCEPT(TypeError, e) {
+                py::print("TypeError");
             } SNK_END_TRY
         }
     }
@@ -137,19 +129,19 @@ void snk_h_top()
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -158,14 +150,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::global_narrowed_references::snk_h_init();  SNK_CHECK(13);
+    global_narrowed_references::snk_h_init();  SNK_CHECK(13);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->g);
+    py::trace(t, this->g);
 }
 
 SNK_CLASS_TABLES(A, "A", "__main__");

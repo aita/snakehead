@@ -20,8 +20,10 @@ import snakehead;
 
 namespace snk::member_spellings {
 
+constexpr const char* snk_file_ = "member_spellings.py";
+
 // (object.__str__: its __repr__)
-snakehead::str W::str_()
+str W::str_()
 {
     return repr_();
 }
@@ -29,26 +31,26 @@ snakehead::str W::str_()
 // L11: def __init__(self) -> None:
 SNK_SMALL void W::init_()
 {
-    gc_type_ = 4;
-    trace_fields_ = 5;
-    snk_u_init_ = 6;
-    descriptor_ = 7;
+    this->gc_type_ = 4;
+    this->trace_fields_ = 5;
+    this->snk_u_init_ = 6;
+    this->descriptor_ = 7;
 }
 
 // L17: def __repr__(self) -> str:
-SNK_SMALL snakehead::str W::repr_()
+SNK_SMALL str W::repr_()
 {
     return "W()";
 }
 
 // L20: def repr_(self) -> str:
-SNK_SMALL snakehead::str W::snk_u_repr_()
+SNK_SMALL str W::snk_u_repr_()
 {
     return "own repr_";
 }
 
 // L23: def str_(self) -> str:
-SNK_SMALL snakehead::str W::snk_u_str_()
+SNK_SMALL str W::snk_u_str_()
 {
     return "own str_";
 }
@@ -56,56 +58,56 @@ SNK_SMALL snakehead::str W::snk_u_str_()
 // L28: def __init__(self) -> None:
 SNK_SMALL void K::init_()
 {
-    n = 3;
+    this->n = 3;
 }
 
 // L31: def make(self) -> Callable[[], int]:
-snakehead::fn<snakehead::Int()> K::make()
+fn<Int()> K::make()
 {
-    SNK_DEF("make", 31, snakehead::fn<snakehead::Int()>);
+    SNK_DEF("make", 31, fn<Int()>);
 
     std::int64_t snk_u_self_ = 10;
 
-    snakehead::fn<snakehead::Int()> f = f_closure_0{this, snk_u_self_};
+    fn<Int()> f = f_closure_0{this, snk_u_self_};
     return f;
 }
 
 // L40: def init_(self) -> str:
-SNK_SMALL snakehead::str NoInit::snk_u_init_()
+SNK_SMALL str NoInit::snk_u_init_()
 {
     return "own init_";
 }
 
 // (the __init__ @dataclass generates)
-void P::init_(snakehead::Int snk_u_eq_, snakehead::Int snk_u_hash_, snakehead::str snk_u_lt_)
+void P::init_(Int snk_u_eq_, Int snk_u_hash_, str snk_u_lt_)
 {
-    this->snk_u_eq_ = snakehead::stored<snakehead::Int>(this, snk_u_eq_);
-    this->snk_u_hash_ = snakehead::stored<snakehead::Int>(this, snk_u_hash_);
-    this->snk_u_lt_ = snakehead::stored<snakehead::str>(this, snk_u_lt_);
+    this->snk_u_eq_ = py::stored<Int>(this, snk_u_eq_);
+    this->snk_u_hash_ = py::stored<Int>(this, snk_u_hash_);
+    this->snk_u_lt_ = py::stored<str>(this, snk_u_lt_);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str P::repr_() const
+str P::repr_() const
 {
-    return snakehead::format("P(eq_=", snk_u_eq_, ", hash_=", snk_u_hash_, ", lt_=",
-            snakehead::repr(snk_u_lt_), ")");
+    return py::format("P(eq_=", snk_u_eq_, ", hash_=", snk_u_hash_, ", lt_=", py::repr(snk_u_lt_),
+            ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool P::eq_(const P* snk_h_other) const
+bool P::eq_(const P* other) const
 {
-    return this == snk_h_other || snk_u_eq_ == snk_h_other->snk_u_eq_ &&
-            snk_u_hash_ == snk_h_other->snk_u_hash_ && snk_u_lt_ == snk_h_other->snk_u_lt_;
+    return this == other || snk_u_eq_ == other->snk_u_eq_ && snk_u_hash_ == other->snk_u_hash_ &&
+            snk_u_lt_ == other->snk_u_lt_;
 }
 
 // L50: def format_(self) -> str:
-SNK_SMALL snakehead::str P::snk_u_format_()
+SNK_SMALL str P::snk_u_format_()
 {
     return "own format_";
 }
 
 // L34: def f() -> int:
-snakehead::Int f_closure_0::operator()()
+Int f_closure_0::operator()()
 {
     return self_->n + snk_u_self_;
 }
@@ -114,70 +116,63 @@ snakehead::Int f_closure_0::operator()()
 void run()
 {
     SNK_DEF("run", 54, void);
-    SNK_ROOTS((snakehead::stack<W>) w_obj, (snakehead::stack<NoInit>) noinit_obj,
-            (snakehead::stack<P>) p_obj, (snakehead::stack<P>) p_obj_1, (W*) w,
-            (snakehead::str) snk_u, (snakehead::fn<snakehead::Int()>) make_1,
-            (snakehead::Int) snk_u_1, (P*) p);
+    SNK_ROOTS((py::stack<W>) w_obj, (py::stack<NoInit>) noinit_obj, (py::stack<P>) p_obj,
+            (py::stack<P>) p_obj_1, (W*) w, (str) snk_u, (fn<Int()>) make_1, (Int) snk_u_1, (P*) p);
 
-    snakehead::stack<W> w_obj;  SNK_KEEP(w_obj);
-    snakehead::stack<NoInit> noinit_obj;  SNK_KEEP(noinit_obj);
-    snakehead::stack<P> p_obj;  SNK_KEEP(p_obj);
-    snakehead::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
-    W* w = snakehead::init(w_obj.make());  SNK_KEEP(w); SNK_GC();
-    snakehead::print(w->gc_type_, w->trace_fields_, w->snk_u_init_, w->descriptor_);
-            SNK_CHECK_GC(56);
-    snakehead::print(snakehead::str(repr_text(w)), w->str_(), w->snk_u_repr_(), w->snk_u_str_());
+    py::stack<W> w_obj;  SNK_KEEP(w_obj);
+    py::stack<NoInit> noinit_obj;  SNK_KEEP(noinit_obj);
+    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
+    W* w = py::init(w_obj.make());  SNK_KEEP(w); SNK_GC();
+    py::print(w->gc_type_, w->trace_fields_, w->snk_u_init_, w->descriptor_);  SNK_CHECK_GC(56);
+    py::print(str(repr_text(w)), w->str_(), w->snk_u_repr_(), w->snk_u_str_());
             SNK_KEEP(w); SNK_DROP(w); SNK_CHECK_GC(57);
     // L58: print(NoInit().init_(), K().make()())
-    snakehead::str snk_u = noinit_obj.make()->snk_u_init_();  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::fn<snakehead::Int()> make_1 = snakehead::init(snakehead::make<K>())->make();
-            SNK_KEEP(make_1); SNK_CHECK(58);
-    snakehead::Int snk_u_1 = make_1();  SNK_KEEP(snk_u_1); SNK_DROP(make_1); SNK_GC();
-    snakehead::print(snk_u, snk_u_1);  SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u); SNK_CHECK_GC(58);
-    P* p = snakehead::init_rooted(p_obj.make(), 1, 2, "a");  SNK_KEEP(p); SNK_GC();
-    snakehead::print(p, p->eq_(snakehead::init_rooted(p_obj_1.make(), 1, 2, "a")),
-            p->snk_u_eq_ + p->snk_u_hash_, p->snk_u_lt_, p->snk_u_format_());
-            SNK_KEEP(p); SNK_DROP(p); SNK_CHECK_GC(60);
+    str snk_u = noinit_obj.make()->snk_u_init_();  SNK_KEEP(snk_u); SNK_GC();
+    fn<Int()> make_1 = py::init(py::make<K>())->make();  SNK_KEEP(make_1); SNK_CHECK(58);
+    Int snk_u_1 = make_1();  SNK_KEEP(snk_u_1); SNK_DROP(make_1); SNK_GC();
+    py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u); SNK_CHECK_GC(58);
+    P* p = py::init_rooted(p_obj.make(), 1, 2, "a");  SNK_KEEP(p); SNK_GC();
+    py::print(p, p->eq_(py::init_rooted(p_obj_1.make(), 1, 2, "a")), p->snk_u_eq_ + p->snk_u_hash_,
+            p->snk_u_lt_, p->snk_u_format_());  SNK_KEEP(p); SNK_DROP(p); SNK_CHECK_GC(60);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void W::trace_fields(snakehead::Tracer& t) const
+void W::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->gc_type_);
-    snakehead::trace(t, this->trace_fields_);
-    snakehead::trace(t, this->snk_u_init_);
-    snakehead::trace(t, this->descriptor_);
+    py::trace(t, this->gc_type_);
+    py::trace(t, this->trace_fields_);
+    py::trace(t, this->snk_u_init_);
+    py::trace(t, this->descriptor_);
 }
 
 SNK_CLASS_TABLES(W, "W", "__main__");
 
-void f_closure_0::trace_fields(snakehead::Tracer& t) const
+void f_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->self_);
-    snakehead::trace(t, this->snk_u_self_);
+    py::trace(t, this->self_);
+    py::trace(t, this->snk_u_self_);
 }
 
-void K::trace_fields(snakehead::Tracer& t) const
+void K::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
 SNK_CLASS_TABLES(K, "K", "__main__");
 
-void NoInit::trace_fields(snakehead::Tracer&) const {}
+void NoInit::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType NoInit::gc_type{sizeof(NoInit), nullptr, nullptr, false, 0,
-        &NoInit::descriptor};
-const snakehead::Descriptor NoInit::descriptor{"NoInit", nullptr, &NoInit::gc_type, "__main__",
-        snakehead::type_id("__main__", "NoInit"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<NoInit>};
+const py::GcType NoInit::gc_type{sizeof(NoInit), nullptr, nullptr, false, 0, &NoInit::descriptor};
+const py::Descriptor NoInit::descriptor{"NoInit", nullptr, &NoInit::gc_type, "__main__",
+        py::type_id("__main__", "NoInit"), py::Kind::Class, 0, py::object_offset_of<NoInit>};
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->snk_u_eq_);
-    snakehead::trace(t, this->snk_u_hash_);
-    snakehead::trace(t, this->snk_u_lt_);
+    py::trace(t, this->snk_u_eq_);
+    py::trace(t, this->snk_u_hash_);
+    py::trace(t, this->snk_u_lt_);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");

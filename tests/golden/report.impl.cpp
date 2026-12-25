@@ -18,30 +18,31 @@ import totals;
 
 namespace snk::report {
 
+using py::Int, py::list, py::str;
+
+constexpr const char* snk_file_ = "report.py";
+
 // L6: def main() -> None:
 void main()
 {
     SNK_DEF("main", 6, void);
-    SNK_ROOTS((snakehead::stack<::snk::totals::Tally>) tally_obj, (::snk::totals::Tally*) t,
-            (snakehead::Int) add_all_1, (snakehead::Int) add_all_2, (snakehead::Int) snk_u,
-            (snakehead::str) label_1);
+    SNK_ROOTS((py::stack<::snk::totals::Tally>) tally_obj, (::snk::totals::Tally*) t,
+            (Int) add_all_1, (Int) add_all_2, (Int) snk_u, (str) label_1);
 
-    snakehead::stack<::snk::totals::Tally> tally_obj;  SNK_KEEP(tally_obj);
-    ::snk::totals::Tally* t = snakehead::init(tally_obj.make(), "report");  SNK_KEEP(t); SNK_GC();
+    py::stack<::snk::totals::Tally> tally_obj;  SNK_KEEP(tally_obj);
+    ::snk::totals::Tally* t = py::init(tally_obj.make(), "report");  SNK_KEEP(t); SNK_GC();
     // L8: print(t.add_all([1, 2, 3]), t.add_all([10]), t.added, total())
-    snakehead::Int add_all_1 = t->add_all(snakehead::list<snakehead::Int>{1, 2, 3});
-            SNK_KEEP(add_all_1); SNK_CHECK(8);
-    snakehead::Int add_all_2 = t->add_all(snakehead::list<snakehead::Int>{10});
-            SNK_KEEP(add_all_2); SNK_CHECK(8);
-    snakehead::Int snk_u = t->added;  SNK_KEEP(snk_u);
-    std::int64_t total_1 = snakehead::host_call(counter::total);  SNK_CHECK_GC(8);
-    snakehead::print(add_all_1, add_all_2, snk_u, total_1);
+    Int add_all_1 = t->add_all(list<Int>{1, 2, 3});  SNK_KEEP(add_all_1); SNK_CHECK(8);
+    Int add_all_2 = t->add_all(list<Int>{10});  SNK_KEEP(add_all_2); SNK_CHECK(8);
+    Int snk_u = t->added;  SNK_KEEP(snk_u);
+    std::int64_t total_1 = py::host_call(counter::total);  SNK_CHECK_GC(8);
+    py::print(add_all_1, add_all_2, snk_u, total_1);
             SNK_KEEP(add_all_1, add_all_2, snk_u); SNK_CHECK_GC(8);
     // L9: print(label(t.name), share(4))
-    snakehead::str label_1 = snakehead::str(snakehead::host_call(counter::label, t->name.view()));
+    str label_1 = str(py::host_call(counter::label, t->name.view()));
             SNK_KEEP(label_1); SNK_DROP(t); SNK_CHECK_GC(9);
-    std::int64_t share_1 = snakehead::host_call(counter::share, 4);  SNK_CHECK_GC(9);
-    snakehead::print(label_1, share_1);  SNK_KEEP(label_1); SNK_DROP(label_1); SNK_CHECK_GC(9);
+    std::int64_t share_1 = py::host_call(counter::share, 4);  SNK_CHECK_GC(9);
+    py::print(label_1, share_1);  SNK_KEEP(label_1); SNK_DROP(label_1); SNK_CHECK_GC(9);
 }
 
 }  // namespace snk::report

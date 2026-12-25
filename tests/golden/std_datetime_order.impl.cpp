@@ -18,100 +18,102 @@ import datetime;
 
 namespace snk::std_datetime_order {
 
-bool lambda_closure_0::operator()(::snk::datetime::snk_h_type_date* snk_h_left,
-        ::snk::datetime::snk_h_type_date* snk_h_right)
+using py::Int, py::fn, py::list, py::str;
+
+constexpr const char* snk_file_ = "std_datetime_order.py";
+
+bool lambda_closure_0::operator()(::snk::datetime::snk_h_type_date* left,
+        ::snk::datetime::snk_h_type_date* right)
 {
     SNK_DEF("<lambda>", 8, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_1::operator()(::snk::datetime::snk_h_type_date* snk_h_left,
-        ::snk::datetime::snk_h_type_date* snk_h_right)
+bool lambda_closure_1::operator()(::snk::datetime::snk_h_type_date* left,
+        ::snk::datetime::snk_h_type_date* right)
 {
     SNK_DEF("<lambda>", 8, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_2::operator()(::snk::datetime::snk_h_type_date* snk_h_left,
-        ::snk::datetime::snk_h_type_date* snk_h_right)
+bool lambda_closure_2::operator()(::snk::datetime::snk_h_type_date* left,
+        ::snk::datetime::snk_h_type_date* right)
 {
     SNK_DEF("<lambda>", 8, bool);
 
-    return snk_h_left->snk_u_ZuZugt_Zu(snk_h_right);
+    return left->snk_u_ZuZugt_Zu(right);
 }
 
-bool lambda_closure_3::operator()(::snk::datetime::snk_h_type_date* snk_h_left,
-        ::snk::datetime::snk_h_type_date* snk_h_right)
+bool lambda_closure_3::operator()(::snk::datetime::snk_h_type_date* left,
+        ::snk::datetime::snk_h_type_date* right)
 {
     SNK_DEF("<lambda>", 8, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_4::operator()(::snk::datetime::snk_h_type_date* snk_h_left,
-        ::snk::datetime::snk_h_type_date* snk_h_right)
+bool lambda_closure_4::operator()(::snk::datetime::snk_h_type_date* left,
+        ::snk::datetime::snk_h_type_date* right)
 {
     SNK_DEF("<lambda>", 9, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_5::operator()(::snk::datetime::datetime* snk_h_left,
-        ::snk::datetime::datetime* snk_h_right)
+bool lambda_closure_5::operator()(::snk::datetime::datetime* left, ::snk::datetime::datetime* right)
 {
-    SNK_DEF("<lambda>", 12, bool);  SNK_ROOTS(snk_h_left);
+    SNK_DEF("<lambda>", 12, bool);  SNK_ROOTS(left);
 
     // L12: orted(ts), max(ts))
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_DROP(snk_h_left); SNK_CHECK_GC(12);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(12);
     return _lt_1;
 }
 
-bool lambda_closure_6::operator()(::snk::datetime::datetime* snk_h_left,
-        ::snk::datetime::datetime* snk_h_right)
+bool lambda_closure_6::operator()(::snk::datetime::datetime* left, ::snk::datetime::datetime* right)
 {
-    SNK_DEF("<lambda>", 12, bool);  SNK_ROOTS(snk_h_left);
+    SNK_DEF("<lambda>", 12, bool);  SNK_ROOTS(left);
 
     // L12: ax(ts))
-    bool _gt_1 = snk_h_left->snk_u_ZuZugt_Zu(snk_h_right);  SNK_DROP(snk_h_left); SNK_CHECK_GC(12);
+    bool _gt_1 = left->snk_u_ZuZugt_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(12);
     return _gt_1;
 }
 
-bool lambda_closure_7::operator()(::snk::datetime::snk_h_type_time* snk_h_left,
-        ::snk::datetime::snk_h_type_time* snk_h_right)
+bool lambda_closure_7::operator()(::snk::datetime::snk_h_type_time* left,
+        ::snk::datetime::snk_h_type_time* right)
 {
     SNK_DEF("<lambda>", 14, bool);
 
     // L14: orted(ms), min(ms))
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_CHECK(14);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(14);
     return _lt_1;
 }
 
-bool lambda_closure_8::operator()(::snk::datetime::snk_h_type_time* snk_h_left,
-        ::snk::datetime::snk_h_type_time* snk_h_right)
+bool lambda_closure_8::operator()(::snk::datetime::snk_h_type_time* left,
+        ::snk::datetime::snk_h_type_time* right)
 {
     SNK_DEF("<lambda>", 14, bool);
 
     // L14: in(ms))
-    bool _lt_1 = snk_h_left->snk_u_ZuZult_Zu(snk_h_right);  SNK_CHECK(14);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(14);
     return _lt_1;
 }
 
-bool lambda_closure_9::operator()(::snk::datetime::timedelta* snk_h_left,
-        ::snk::datetime::timedelta* snk_h_right)
+bool lambda_closure_9::operator()(::snk::datetime::timedelta* left,
+        ::snk::datetime::timedelta* right)
 {
     SNK_DEF("<lambda>", 16, bool);
 
-    return snk_h_left->snk_u_ZuZult_Zu(snk_h_right);
+    return left->snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_10::operator()(::snk::datetime::timedelta* snk_h_left,
-        ::snk::datetime::timedelta* snk_h_right)
+bool lambda_closure_10::operator()(::snk::datetime::timedelta* left,
+        ::snk::datetime::timedelta* right)
 {
     SNK_DEF("<lambda>", 16, bool);
 
-    return snk_h_left->snk_u_ZuZugt_Zu(snk_h_right);
+    return left->snk_u_ZuZugt_Zu(right);
 }
 
 // L6: def main() -> None:
@@ -121,174 +123,155 @@ void main()
 
     // L7: ds = [date(2024, 3, 1), date(2023, 5, 2), date(2024, 1, 9)]
     ::snk::datetime::snk_h_type_date* date_1 =
-            snakehead::init(snakehead::make<::snk::datetime::snk_h_type_date>(), 2024, 3, 1);
-            SNK_CHECK(7);
+            py::init(py::make<::snk::datetime::snk_h_type_date>(), 2024, 3, 1);  SNK_CHECK(7);
     ::snk::datetime::snk_h_type_date* date_2 =
-            snakehead::init(snakehead::make<::snk::datetime::snk_h_type_date>(), 2023, 5, 2);
-            SNK_CHECK(7);
+            py::init(py::make<::snk::datetime::snk_h_type_date>(), 2023, 5, 2);  SNK_CHECK(7);
     ::snk::datetime::snk_h_type_date* date_3 =
-            snakehead::init(snakehead::make<::snk::datetime::snk_h_type_date>(), 2024, 1, 9);
-            SNK_CHECK(7);
-    snakehead::list<::snk::datetime::snk_h_type_date*> ds{date_1, date_2, date_3};
-            SNK_ROOTS(ds, (snakehead::list<::snk::datetime::snk_h_type_date*>) snk_h_print_arg0_8_4,
-                    (::snk::datetime::snk_h_type_date*) snk_h_print_arg1_8_4,
-                    (::snk::datetime::snk_h_type_date*) snk_h_print_arg2_8_4,
-                    (::snk::datetime::snk_h_type_date*) snk_h_print_arg3_8_4,
-                    (snakehead::str) snk_h_print_text1_8_4, (snakehead::str) snk_h_print_text2_8_4,
-                    (snakehead::list<::snk::datetime::datetime*>) ts,
-                    (snakehead::list<::snk::datetime::datetime*>) tmp_1,
-                    (::snk::datetime::datetime*) tmp_2,
-                    (snakehead::list<::snk::datetime::snk_h_type_time*>) ms,
-                    (snakehead::list<::snk::datetime::snk_h_type_time*>) tmp_3,
+            py::init(py::make<::snk::datetime::snk_h_type_date>(), 2024, 1, 9);  SNK_CHECK(7);
+    list<::snk::datetime::snk_h_type_date*> ds{date_1, date_2, date_3};
+            SNK_ROOTS(ds, (list<::snk::datetime::snk_h_type_date*>) print_arg0,
+                    (::snk::datetime::snk_h_type_date*) print_arg1,
+                    (::snk::datetime::snk_h_type_date*) print_arg2,
+                    (::snk::datetime::snk_h_type_date*) print_arg3, (str) print_text1,
+                    (str) print_text2, (list<::snk::datetime::datetime*>) ts,
+                    (list<::snk::datetime::datetime*>) tmp_1, (::snk::datetime::datetime*) tmp_2,
+                    (list<::snk::datetime::snk_h_type_time*>) ms,
+                    (list<::snk::datetime::snk_h_type_time*>) tmp_3,
                     (::snk::datetime::snk_h_type_time*) tmp_4,
                     (::snk::datetime::timedelta*) timedelta_1,
                     (::snk::datetime::timedelta*) timedelta_2,
                     (::snk::datetime::timedelta*) timedelta_3,
-                    (snakehead::list<::snk::datetime::timedelta*>) es,
-                    (snakehead::list<::snk::datetime::timedelta*>) snk_h_print_arg0_16_4,
-                    (::snk::datetime::timedelta*) snk_h_print_arg1_16_4,
+                    (list<::snk::datetime::timedelta*>) es,
+                    (list<::snk::datetime::timedelta*>) print_arg0_2,
+                    (::snk::datetime::timedelta*) print_arg1_2,
                     (::snk::datetime::timedelta*) item_3,
-                    (::snk::datetime::timedelta*) snk_h_print_arg2_16_4,
+                    (::snk::datetime::timedelta*) print_arg2_2,
                     (::snk::datetime::timedelta*) timedelta_4,
-                    (::snk::datetime::timedelta*) snk_h_print_arg3_16_4,
-                    (snakehead::str) snk_h_print_text1_16_4,
-                    (snakehead::str) snk_h_print_text2_16_4);
+                    (::snk::datetime::timedelta*) print_arg3_2, (str) print_text1_2,
+                    (str) print_text2_2);
     // L8: print(sorted(ds), min(ds), max(ds), min(ds[0], ds[1]))
-    snakehead::list<::snk::datetime::snk_h_type_date*> snk_h_print_arg0_8_4 =
-            snakehead::sorted_less(ds, lambda_closure_0{}, false);
-            SNK_KEEP(snk_h_print_arg0_8_4, ds); SNK_CHECK_GC(8);
-    ::snk::datetime::snk_h_type_date* snk_h_print_arg1_8_4 =
-            snakehead::list_min_less(ds, lambda_closure_1{});
-            SNK_KEEP(snk_h_print_arg1_8_4, ds); SNK_CHECK_GC(8);
-    ::snk::datetime::snk_h_type_date* snk_h_print_arg2_8_4 =
-            snakehead::list_max_less(ds, lambda_closure_2{});
-            SNK_KEEP(snk_h_print_arg2_8_4, ds); SNK_CHECK_GC(8);
+    list<::snk::datetime::snk_h_type_date*> print_arg0 =
+            py::sorted_less(ds, lambda_closure_0{}, false);
+            SNK_KEEP(print_arg0, ds); SNK_CHECK_GC(8);
+    ::snk::datetime::snk_h_type_date* print_arg1 = py::list_min_less(ds, lambda_closure_1{});
+            SNK_KEEP(print_arg1, ds); SNK_CHECK_GC(8);
+    ::snk::datetime::snk_h_type_date* print_arg2 = py::list_max_less(ds, lambda_closure_2{});
+            SNK_KEEP(print_arg2, ds); SNK_CHECK_GC(8);
     // L8: print(sorted(ds), min(ds), max(ds), min(ds[0], ds[1]))
     ::snk::datetime::snk_h_type_date* item_1 = nullptr;
     SNK_REQUIRE(ds.item(0, item_1), 8);
     ::snk::datetime::snk_h_type_date* item_2 = nullptr;
     SNK_REQUIRE(ds.item(1, item_2), 8);
-    snakehead::list<::snk::datetime::snk_h_type_date*> snk_u =
-            snakehead::list<::snk::datetime::snk_h_type_date*>{item_1, item_2};
-    snakehead::fn<bool(::snk::datetime::snk_h_type_date*,
-            ::snk::datetime::snk_h_type_date*)> snk_u_1 = lambda_closure_3{};
-    ::snk::datetime::snk_h_type_date* snk_h_print_arg3_8_4 =
-            snakehead::list_min_less(snk_u, snk_u_1);
-            SNK_KEEP(snk_h_print_arg3_8_4); SNK_CHECK_GC(8);
-    snakehead::str snk_h_print_text1_8_4 = snk_h_print_arg1_8_4->str_();
-            SNK_KEEP(snk_h_print_text1_8_4); SNK_DROP(snk_h_print_arg1_8_4); SNK_CHECK(8);
-    snakehead::str snk_h_print_text2_8_4 = snk_h_print_arg2_8_4->str_();
-            SNK_KEEP(snk_h_print_text2_8_4); SNK_DROP(snk_h_print_arg2_8_4); SNK_CHECK(8);
-    snakehead::str snk_h_print_text3_8_4 = snk_h_print_arg3_8_4->str_();
-            SNK_DROP(snk_h_print_arg3_8_4); SNK_CHECK(8);
-    snakehead::print(snk_h_print_arg0_8_4, snk_h_print_text1_8_4, snk_h_print_text2_8_4,
-            snk_h_print_text3_8_4);
-            SNK_KEEP(snk_h_print_arg0_8_4, snk_h_print_text1_8_4, snk_h_print_text2_8_4);
-            SNK_DROP(snk_h_print_arg0_8_4, snk_h_print_text1_8_4, snk_h_print_text2_8_4);
-            SNK_CHECK_GC(8);
+    list<::snk::datetime::snk_h_type_date*> snk_u =
+            list<::snk::datetime::snk_h_type_date*>{item_1, item_2};
+    fn<bool(::snk::datetime::snk_h_type_date*, ::snk::datetime::snk_h_type_date*)> snk_u_1 =
+            lambda_closure_3{};
+    ::snk::datetime::snk_h_type_date* print_arg3 = py::list_min_less(snk_u, snk_u_1);
+            SNK_KEEP(print_arg3); SNK_CHECK_GC(8);
+    str print_text1 = print_arg1->str_();
+            SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK(8);
+    str print_text2 = print_arg2->str_();
+            SNK_KEEP(print_text2); SNK_DROP(print_arg2); SNK_CHECK(8);
+    str print_text3 = print_arg3->str_();  SNK_DROP(print_arg3); SNK_CHECK(8);
+    py::print(print_arg0, print_text1, print_text2, print_text3);
+            SNK_KEEP(print_arg0, print_text1, print_text2);
+            SNK_DROP(print_arg0, print_text1, print_text2); SNK_CHECK_GC(8);
     ds.sort_less(lambda_closure_4{}, true);  SNK_CHECK_GC(9);
-    snakehead::print(ds);  SNK_KEEP(ds); SNK_DROP(ds); SNK_CHECK_GC(10);
+    py::print(ds);  SNK_KEEP(ds); SNK_DROP(ds); SNK_CHECK_GC(10);
     // L11: ts = [datetime(2024, 3, 1, 4, tzinfo=UTC), datetime(2023, 5, 2, tzinfo=UTC)]
     ::snk::datetime::datetime* datetime_1 =
-            snakehead::init(snakehead::make<::snk::datetime::datetime>(), 2024, 3, 1, 4, 0, 0, 0,
+            py::init(py::make<::snk::datetime::datetime>(), 2024, 3, 1, 4, 0, 0, 0,
             ::snk::datetime::UTC, 0);  SNK_CHECK(11);
     ::snk::datetime::datetime* datetime_2 =
-            snakehead::init(snakehead::make<::snk::datetime::datetime>(), 2023, 5, 2, 0, 0, 0, 0,
+            py::init(py::make<::snk::datetime::datetime>(), 2023, 5, 2, 0, 0, 0, 0,
             ::snk::datetime::UTC, 0);  SNK_CHECK(11);
-    snakehead::list<::snk::datetime::datetime*> ts{datetime_1, datetime_2};  SNK_KEEP(ts);
+    list<::snk::datetime::datetime*> ts{datetime_1, datetime_2};  SNK_KEEP(ts);
     // L12: print(sorted(ts), max(ts))
-    snakehead::list<::snk::datetime::datetime*> tmp_1 =
-            snakehead::sorted_less(ts, lambda_closure_5{}, false);
+    list<::snk::datetime::datetime*> tmp_1 = py::sorted_less(ts, lambda_closure_5{}, false);
             SNK_KEEP(tmp_1, ts); SNK_CHECK_GC(12);
-    ::snk::datetime::datetime* tmp_2 = snakehead::list_max_less(ts, lambda_closure_6{});
+    ::snk::datetime::datetime* tmp_2 = py::list_max_less(ts, lambda_closure_6{});
             SNK_KEEP(tmp_2, ts); SNK_DROP(ts); SNK_CHECK_GC(12);
-    snakehead::str _str_1 = tmp_2->str_();  SNK_DROP(tmp_2); SNK_CHECK(12);
-    snakehead::print(tmp_1, _str_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(12);
+    str _str_1 = tmp_2->str_();  SNK_DROP(tmp_2); SNK_CHECK(12);
+    py::print(tmp_1, _str_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(12);
     // L13: ms = [time(4, 5), time(1, 2, 3)]
     ::snk::datetime::snk_h_type_time* time_1 =
-            snakehead::init(snakehead::make<::snk::datetime::snk_h_type_time>(), 4, 5, 0, 0,
-            nullptr, 0);  SNK_CHECK(13);
+            py::init(py::make<::snk::datetime::snk_h_type_time>(), 4, 5, 0, 0, nullptr, 0);
+            SNK_CHECK(13);
     ::snk::datetime::snk_h_type_time* time_2 =
-            snakehead::init(snakehead::make<::snk::datetime::snk_h_type_time>(), 1, 2, 3, 0,
-            nullptr, 0);  SNK_CHECK(13);
-    snakehead::list<::snk::datetime::snk_h_type_time*> ms{time_1, time_2};  SNK_KEEP(ms);
+            py::init(py::make<::snk::datetime::snk_h_type_time>(), 1, 2, 3, 0, nullptr, 0);
+            SNK_CHECK(13);
+    list<::snk::datetime::snk_h_type_time*> ms{time_1, time_2};  SNK_KEEP(ms);
     // L14: print(sorted(ms), min(ms))
-    snakehead::list<::snk::datetime::snk_h_type_time*> tmp_3 =
-            snakehead::sorted_less(ms, lambda_closure_7{}, false);
+    list<::snk::datetime::snk_h_type_time*> tmp_3 = py::sorted_less(ms, lambda_closure_7{}, false);
             SNK_KEEP(tmp_3, ms); SNK_CHECK_GC(14);
-    ::snk::datetime::snk_h_type_time* tmp_4 = snakehead::list_min_less(ms, lambda_closure_8{});
+    ::snk::datetime::snk_h_type_time* tmp_4 = py::list_min_less(ms, lambda_closure_8{});
             SNK_KEEP(tmp_4, ms); SNK_DROP(ms); SNK_CHECK_GC(14);
-    snakehead::str _str_2 = tmp_4->str_();  SNK_DROP(tmp_4); SNK_CHECK(14);
-    snakehead::print(tmp_3, _str_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(14);
+    str _str_2 = tmp_4->str_();  SNK_DROP(tmp_4); SNK_CHECK(14);
+    py::print(tmp_3, _str_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(14);
     // L15: es = [timedelta(days=-1, seconds=4), timedelta(hours=5), timedelta(0)]
     ::snk::datetime::timedelta* timedelta_1 =
-            snakehead::init_rooted(snakehead::make<::snk::datetime::timedelta>(),
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, -1},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 4},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});
+            py::init_rooted(py::make<::snk::datetime::timedelta>(),
+            std::variant<double, Int>{std::in_place_index<1>, -1},
+            std::variant<double, Int>{std::in_place_index<1>, 4},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0});
             SNK_KEEP(timedelta_1); SNK_CHECK_GC(15);
     ::snk::datetime::timedelta* timedelta_2 =
-            snakehead::init_rooted(snakehead::make<::snk::datetime::timedelta>(),
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 5},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});
+            py::init_rooted(py::make<::snk::datetime::timedelta>(),
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 5},
+            std::variant<double, Int>{std::in_place_index<1>, 0});
             SNK_KEEP(timedelta_2); SNK_CHECK_GC(15);
     ::snk::datetime::timedelta* timedelta_3 =
-            snakehead::init_rooted(snakehead::make<::snk::datetime::timedelta>(),
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});
+            py::init_rooted(py::make<::snk::datetime::timedelta>(),
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0});
             SNK_KEEP(timedelta_3); SNK_CHECK_GC(15);
-    snakehead::list<::snk::datetime::timedelta*> es{timedelta_1, timedelta_2, timedelta_3};
+    list<::snk::datetime::timedelta*> es{timedelta_1, timedelta_2, timedelta_3};
             SNK_KEEP(es); SNK_DROP(timedelta_1, timedelta_2, timedelta_3);
     // L16: print(sorted(es), max(es), abs(es[0]), abs(timedelta(1)))
-    snakehead::list<::snk::datetime::timedelta*> snk_h_print_arg0_16_4 =
-            snakehead::sorted_less(es, lambda_closure_9{}, false);
-            SNK_KEEP(snk_h_print_arg0_16_4, es); SNK_CHECK_GC(16);
-    ::snk::datetime::timedelta* snk_h_print_arg1_16_4 =
-            snakehead::list_max_less(es, lambda_closure_10{});
-            SNK_KEEP(snk_h_print_arg1_16_4, es); SNK_CHECK_GC(16);
+    list<::snk::datetime::timedelta*> print_arg0_2 = py::sorted_less(es, lambda_closure_9{}, false);
+            SNK_KEEP(print_arg0_2, es); SNK_CHECK_GC(16);
+    ::snk::datetime::timedelta* print_arg1_2 = py::list_max_less(es, lambda_closure_10{});
+            SNK_KEEP(print_arg1_2, es); SNK_CHECK_GC(16);
     // L16: print(sorted(es), max(es), abs(es[0]), abs(timedelta(1)))
     ::snk::datetime::timedelta* item_3 = nullptr;
     SNK_REQUIRE(es.item(0, item_3), 16);  SNK_KEEP(item_3); SNK_DROP(es);
-    ::snk::datetime::timedelta* snk_h_print_arg2_16_4 = item_3->snk_u_ZuZuabs_Zu();
-            SNK_KEEP(snk_h_print_arg2_16_4); SNK_DROP(item_3); SNK_CHECK(16);
+    ::snk::datetime::timedelta* print_arg2_2 = item_3->snk_u_ZuZuabs_Zu();
+            SNK_KEEP(print_arg2_2); SNK_DROP(item_3); SNK_CHECK(16);
     // L16: print(sorted(es), max(es), abs(es[0]), abs(timedelta(1)))
     ::snk::datetime::timedelta* timedelta_4 =
-            snakehead::init_rooted(snakehead::make<::snk::datetime::timedelta>(),
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 1},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
-            std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});
+            py::init_rooted(py::make<::snk::datetime::timedelta>(),
+            std::variant<double, Int>{std::in_place_index<1>, 1},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0});
             SNK_KEEP(timedelta_4); SNK_CHECK_GC(16);
-    ::snk::datetime::timedelta* snk_h_print_arg3_16_4 = timedelta_4->snk_u_ZuZuabs_Zu();
-            SNK_KEEP(snk_h_print_arg3_16_4); SNK_DROP(timedelta_4); SNK_CHECK(16);
-    snakehead::str snk_h_print_text1_16_4 = snk_h_print_arg1_16_4->str_();
-            SNK_KEEP(snk_h_print_text1_16_4); SNK_DROP(snk_h_print_arg1_16_4); SNK_CHECK(16);
-    snakehead::str snk_h_print_text2_16_4 = snk_h_print_arg2_16_4->str_();
-            SNK_KEEP(snk_h_print_text2_16_4); SNK_DROP(snk_h_print_arg2_16_4); SNK_CHECK(16);
-    snakehead::str snk_h_print_text3_16_4 = snk_h_print_arg3_16_4->str_();
-            SNK_DROP(snk_h_print_arg3_16_4); SNK_CHECK(16);
-    snakehead::print(snk_h_print_arg0_16_4, snk_h_print_text1_16_4, snk_h_print_text2_16_4,
-            snk_h_print_text3_16_4);
-            SNK_KEEP(snk_h_print_arg0_16_4, snk_h_print_text1_16_4, snk_h_print_text2_16_4);
-            SNK_DROP(snk_h_print_arg0_16_4, snk_h_print_text1_16_4, snk_h_print_text2_16_4);
-            SNK_CHECK_GC(16);
+    ::snk::datetime::timedelta* print_arg3_2 = timedelta_4->snk_u_ZuZuabs_Zu();
+            SNK_KEEP(print_arg3_2); SNK_DROP(timedelta_4); SNK_CHECK(16);
+    str print_text1_2 = print_arg1_2->str_();
+            SNK_KEEP(print_text1_2); SNK_DROP(print_arg1_2); SNK_CHECK(16);
+    str print_text2_2 = print_arg2_2->str_();
+            SNK_KEEP(print_text2_2); SNK_DROP(print_arg2_2); SNK_CHECK(16);
+    str print_text3_2 = print_arg3_2->str_();  SNK_DROP(print_arg3_2); SNK_CHECK(16);
+    py::print(print_arg0_2, print_text1_2, print_text2_2, print_text3_2);
+            SNK_KEEP(print_arg0_2, print_text1_2, print_text2_2);
+            SNK_DROP(print_arg0_2, print_text1_2, print_text2_2); SNK_CHECK_GC(16);
 }
 
 // std_datetime_order.py's top, which the initialisation runs.
@@ -298,21 +281,21 @@ void snk_h_top()
 
     ::snk::datetime::snk_h_init();  SNK_CHECK_GC(3);
 
-    ::snk::std_datetime_order::main();  SNK_CHECK(19);
+    std_datetime_order::main();  SNK_CHECK(19);
 }
 
 // The module's initialisation (std_datetime_order.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -321,31 +304,31 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_datetime_order::snk_h_init();  SNK_CHECK(3);
+    std_datetime_order::snk_h_init();  SNK_CHECK(3);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_6::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_6::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_7::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_7::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_8::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_8::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_9::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_9::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_10::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_10::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::std_datetime_order

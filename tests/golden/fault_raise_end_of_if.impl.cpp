@@ -14,23 +14,24 @@ import snakehead;
 
 namespace snk::fault_raise_end_of_if {
 
+using py::ValueError;
+
 // L6: def __init__(self, a: int) -> None:
-SNK_SMALL void Box::init_(snakehead::Int a)
+SNK_SMALL void Box::init_(Int a)
 {
-    this->a = snakehead::stored<snakehead::Int>(this, a);
+    this->a = py::stored<Int>(this, a);
 }
 
 // L9: def get(self, limit: int) -> int:
-snakehead::Int Box::get(snakehead::Int limit)
+Int Box::get(Int limit)
 {
-    SNK_DEF("get", 9, snakehead::Int);
+    SNK_DEF("get", 9, Int);
 
-    if (a > limit) {
+    if (this->a > limit) {
         // L11: raise ValueError("too big")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("too big"))), 11);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("too big"))), 11);
     }
-    return a;
+    return this->a;
 }
 
 // L26: def main() -> None:
@@ -38,29 +39,29 @@ void main()
 {
     SNK_DEF("main", 26, void);
 
-    snakehead::stack<Box> box_obj;
-    snakehead::stack<Pair<snakehead::str>> pair_obj;
-    Box* b = snakehead::init(box_obj.make(), 5);
+    py::stack<Box> box_obj;
+    py::stack<Pair<str>> pair_obj;
+    Box* b = py::init(box_obj.make(), 5);
     // L28: print(b.get(10))
-    snakehead::Int get_1 = b->get(10);  SNK_CHECK(28);
-    snakehead::print(get_1);  SNK_CHECK(28);
-    Pair<snakehead::str>* p = snakehead::init(pair_obj.make(), "x", 3);
+    Int get_1 = b->get(10);  SNK_CHECK(28);
+    py::print(get_1);  SNK_CHECK(28);
+    Pair<str>* p = py::init(pair_obj.make(), "x", 3);
     // L30: print(p.first(5))
-    snakehead::str first_1 = p->first(5);  SNK_CHECK(30);
-    snakehead::print(first_1);  SNK_CHECK(30);
+    str first_1 = p->first(5);  SNK_CHECK(30);
+    py::print(first_1);  SNK_CHECK(30);
     // L31: print(b.get(5))
-    snakehead::Int get_2 = b->get(5);  SNK_CHECK(31);
-    snakehead::print(get_2);  SNK_CHECK(31);
+    Int get_2 = b->get(5);  SNK_CHECK(31);
+    py::print(get_2);  SNK_CHECK(31);
     // L32: print(p.first(1))
-    snakehead::str first_2 = p->first(1);  SNK_CHECK(32);
-    snakehead::print(first_2);  SNK_CHECK(32);
+    str first_2 = p->first(1);  SNK_CHECK(32);
+    py::print(first_2);  SNK_CHECK(32);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Box::trace_fields(snakehead::Tracer& t) const
+void Box::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->a);
+    py::trace(t, this->a);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");

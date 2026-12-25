@@ -18,64 +18,69 @@ export module threads_dynamic_shared;
 
 import snakehead;
 
+namespace snk::threads_dynamic_shared {
+
+namespace py = snakehead;
+using py::Any, py::Object;
+
+}  // namespace snk::threads_dynamic_shared
+
 export namespace snk::threads_dynamic_shared {
 
-inline constexpr const char* snk_file_ = "threads_dynamic_shared.py";
-
 // L7: class Thing:
-struct Thing : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Any dyn_attrs_{};
+struct Thing : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Any SEEN{};
-inline snakehead::Any OBJ{};
-inline snakehead::Any TABLE{};
-inline snakehead::Any KEYED{};
-inline snakehead::Any NUMBERS{};
-inline snakehead::Any COUNTED{};
-inline snakehead::Any bad{};
-inline snakehead::Any out_{};
-inline snakehead::Any ts{};
-inline snakehead::Any t{};
-inline snakehead::Any _dyn_t_87_0{};
+inline Any SEEN{};
+inline Any OBJ{};
+inline Any TABLE{};
+inline Any KEYED{};
+inline Any NUMBERS{};
+inline Any COUNTED{};
+inline Any bad{};
+inline Any out_{};
+inline Any ts{};
+inline Any t{};
+inline Any _dyn_t_87_0{};
 inline bool snk_h_set_Zudyn_t_87_0{};
-inline snakehead::Any _dyn_t_89_0{};
+inline Any _dyn_t_89_0{};
 inline bool snk_h_set_Zudyn_t_89_0{};
 
 // L17: def churn(n):
-snakehead::Any churn(snakehead::Any n);
+Any churn(Any n);
 
 // L25: def one_thread():
 void one_thread();
 
 // L37: def change(who):
-void change(snakehead::Any who);
+void change(Any who);
 
 // L50: def look(bad):
-void look(snakehead::Any bad);
+void look(Any bad);
 
 // L72: def step(out):
-void step(snakehead::Any out_);
+void step(Any out_);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, SEEN);
-    snakehead::trace(snk_h_tracer, OBJ);
-    snakehead::trace(snk_h_tracer, TABLE);
-    snakehead::trace(snk_h_tracer, KEYED);
-    snakehead::trace(snk_h_tracer, NUMBERS);
-    snakehead::trace(snk_h_tracer, COUNTED);
-    snakehead::trace(snk_h_tracer, bad);
-    snakehead::trace(snk_h_tracer, out_);
-    snakehead::trace(snk_h_tracer, ts);
-    snakehead::trace(snk_h_tracer, t);
-    snakehead::trace(snk_h_tracer, _dyn_t_87_0);
-    snakehead::trace(snk_h_tracer, _dyn_t_89_0);
+    py::trace(tracer, SEEN);
+    py::trace(tracer, OBJ);
+    py::trace(tracer, TABLE);
+    py::trace(tracer, KEYED);
+    py::trace(tracer, NUMBERS);
+    py::trace(tracer, COUNTED);
+    py::trace(tracer, bad);
+    py::trace(tracer, out_);
+    py::trace(tracer, ts);
+    py::trace(tracer, t);
+    py::trace(tracer, _dyn_t_87_0);
+    py::trace(tracer, _dyn_t_89_0);
 }
 
 // threads_dynamic_shared.py's top, which the initialisation runs.
@@ -90,13 +95,11 @@ void snk_h_init();
 void snk_h_start();
 
 // the names of class Thing for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_Thing_{&Thing::descriptor, nullptr, 0, nullptr, 0,
-        nullptr, 0,
-        [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Thing*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Thing>())); },
-        "Thing", 0, nullptr, 0, &snakehead::dyn::clone_object<Thing>};
-inline const bool snk_dyn_Thing_registered_ = snakehead::dyn::register_class(&snk_dyn_Thing_);
+inline const py::dyn::ClassTable snk_dyn_Thing_{&Thing::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, [](Object* o) -> Any* { return &static_cast<Thing*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Thing>())); }, "Thing", 0, nullptr, 0,
+        &py::dyn::clone_object<Thing>};
+inline const bool snk_dyn_Thing_registered_ = py::dyn::register_class(&snk_dyn_Thing_);
 
 }  // namespace snk::threads_dynamic_shared

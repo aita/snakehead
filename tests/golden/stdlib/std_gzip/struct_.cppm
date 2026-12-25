@@ -46,28 +46,35 @@ export module struct_;
 
 import snakehead;
 
+namespace snk::struct_ {
+
+namespace py = snakehead;
+using py::Exception, py::Int;
+
+}  // namespace snk::struct_
+
 export namespace snk::struct_ {
 
 // L52: class error(Exception):
-struct error : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct error : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline snakehead::Int AS_INT_{};
-inline snakehead::Int AS_FLOAT_{};
-inline snakehead::Int AS_BOOL_{};
-inline snakehead::Int TYPE_NAME_{};
+inline Int AS_INT_{};
+inline Int AS_FLOAT_{};
+inline Int AS_BOOL_{};
+inline Int TYPE_NAME_{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, AS_INT_);
-    snakehead::trace(snk_h_tracer, AS_FLOAT_);
-    snakehead::trace(snk_h_tracer, AS_BOOL_);
-    snakehead::trace(snk_h_tracer, TYPE_NAME_);
+    py::trace(tracer, AS_INT_);
+    py::trace(tracer, AS_FLOAT_);
+    py::trace(tracer, AS_BOOL_);
+    py::trace(tracer, TYPE_NAME_);
 }
 
 // ../../stdlib/struct.py's top, which the initialisation runs.

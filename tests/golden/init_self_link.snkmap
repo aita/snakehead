@@ -1,40 +1,40 @@
 snakehead-sourcemap 1
 file init_self_link.cppm init_self_link.py
-20 5 class Link:
-37 20 class Named(Link):
+25 5 class Link:
+42 20 class Named(Link):
 file init_self_link.impl.cpp init_self_link.py
-18 6 def __init__(self, value: int) -> None:
-20 7 self.next: Link = self
-21 8 self.prev = self
-22 9 self.value = value
-26 11 def add(self, value: int) -> "Link":
-30 12 new = Link(value)
-31 13 new.next = self.next
-32 14 new.prev = self
-33 15 self.next.prev = new
-34 16 self.next = new
-35 17 return new
-f 27 36 11 add
-39 21 def __init__(self, name: str) -> None:
-43 22 super().__init__(0)
-44 23 self.owner: Link = self
-45 24 self.name = name
-f 40 47 21 __init__
-50 27 def values(ring: Link) -> list[int]:
-54 28 out: list[int] = []
-55 29 at = ring.next
-56 30 while at is not ring:
-57 31 out.append(at.value)
-58 32 at = at.next
-60 33 return out
-f 51 61 27 values
-64 36 ring = Link(0)
-74 37 print(values(ring), ring.next is ring)
-80 38 for i in range(5):
-86 39 ring.prev.add(i * i)
-93 40 print(values(ring), ring.prev.value, ring.prev.prev.value)
-99 42 named = Named("n")
-101 43 named.add(7)
-103 44 print(named.owner is named, named.name, values(named), values(named.owner))
-f 65 123 1 <module>
-127 36 ring = Link(0)
+20 6 def __init__(self, value: int) -> None:
+22 7 self.next: Link = self
+23 8 self.prev = self
+24 9 self.value = value
+28 11 def add(self, value: int) -> "Link":
+32 12 new = Link(value)
+33 13 new.next = self.next
+34 14 new.prev = self
+35 15 self.next.prev = new
+36 16 self.next = new
+37 17 return new
+f 29 38 11 add
+41 21 def __init__(self, name: str) -> None:
+45 22 super().__init__(0)
+46 23 self.owner: Link = self
+47 24 self.name = name
+f 42 48 21 __init__
+51 27 def values(ring: Link) -> list[int]:
+55 28 out: list[int] = []
+56 29 at = ring.next
+57 30 while at is not ring:
+58 31 out.append(at.value)
+59 32 at = at.next
+61 33 return out
+f 52 62 27 values
+65 36 ring = Link(0)
+73 37 print(values(ring), ring.next is ring)
+77 38 for i in range(5):
+83 39 ring.prev.add(i * i)
+90 40 print(values(ring), ring.prev.value, ring.prev.prev.value)
+95 42 named = Named("n")
+97 43 named.add(7)
+99 44 print(named.owner is named, named.name, values(named), values(named.owner))
+f 66 114 1 <module>
+118 36 ring = Link(0)

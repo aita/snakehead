@@ -15,53 +15,58 @@ export module except_name_closure;
 
 import snakehead;
 
+namespace snk::except_name_closure {
+
+namespace py = snakehead;
+using py::KeyError, py::ValueError, py::fn, py::list, py::str;
+
+}  // namespace snk::except_name_closure
+
 export namespace snk::except_name_closure {
 
-inline constexpr const char* snk_file_ = "except_name_closure.py";
-
-inline snakehead::fn<snakehead::str()> g{};
+inline fn<str()> g{};
 
 // L10: def g() -> str:
 struct g_closure_0 {
-    snakehead::Cell<snakehead::KeyError*>* e;
-    snakehead::Cell<bool>* snk_h_clause_e;
-    snakehead::str operator()();
+    py::Cell<KeyError*>* e;
+    py::Cell<bool>* snk_h_clause_e;
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L6: def ret_closure() -> Callable[[], str]:
-snakehead::fn<snakehead::str()> ret_closure();
+fn<str()> ret_closure();
 
 // L23: lambda:
 struct lambda_closure_1 {
-    snakehead::Cell<snakehead::ValueError*>* e;
-    snakehead::Cell<bool>* snk_h_clause_e;
-    snakehead::str operator()();
+    py::Cell<ValueError*>* e;
+    py::Cell<bool>* snk_h_clause_e;
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L16: def lam() -> list[str]:
-snakehead::list<snakehead::str> lam();
+list<str> lam();
 
 // L38: def g() -> str:
 struct g_closure_2 {
-    snakehead::str s;
-    snakehead::Cell<snakehead::ValueError*>* e;
-    snakehead::Cell<bool>* snk_h_clause_e;
-    snakehead::str operator()();
+    str s;
+    py::Cell<ValueError*>* e;
+    py::Cell<bool>* snk_h_clause_e;
+    str operator()();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: def direct() -> str:
-snakehead::str direct();
+str direct();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, g);
+    py::trace(tracer, g);
 }
 
 // except_name_closure.py's top, which the initialisation runs.

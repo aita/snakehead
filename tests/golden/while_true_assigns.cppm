@@ -15,19 +15,16 @@ export module while_true_assigns;
 
 import snakehead;
 
-export namespace snk::while_true_assigns {
-
-inline constexpr const char* snk_file_ = "while_true_assigns.py";
-
-}  // namespace snk::while_true_assigns
-
 namespace snk::while_true_assigns {
+
+namespace py = snakehead;
+using py::Int, py::Optional, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -39,7 +36,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -51,24 +48,24 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::while_true_assigns {
 
-inline snakehead::Int top{};
+inline Int top{};
 
 // L4: def halve(n: int) -> int:
-snakehead::Int halve(snakehead::Int n);
+Int halve(Int n);
 
 // L13: def first_big(xs: list[int]) -> int | None:
-std::variant<snakehead::Int, std::monostate> first_big(snakehead::list<snakehead::Int> xs);
+Optional<Int> first_big(list<Int> xs);
 
 // L28: def nested(n: int) -> str:
-snakehead::str nested(snakehead::Int n);
+str nested(Int n);
 
 // L43: def guarded(xs: list[int]) -> str:
-snakehead::str guarded(snakehead::list<snakehead::Int> xs);
+str guarded(list<Int> xs);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, top);
+    py::trace(tracer, top);
 }
 
 // while_true_assigns.py's top, which the initialisation runs.

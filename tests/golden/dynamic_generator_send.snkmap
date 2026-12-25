@@ -1,42 +1,42 @@
 snakehead-sourcemap 1
 file dynamic_generator_send.cppm dynamic_generator_send.py
-23 6 def echo():
+28 6 def echo():
 file dynamic_generator_send.impl.cpp dynamic_generator_send.py
-33 7 x = yield 1
-59 8 print("got", x)
-66 9 y = yield x
-76 10 print("got", y)
-83 11 return 7
-c 23 89 6 echo
-116 14 def main():
-124 15 g = echo()
-134 16 try:
-135 17 g.send(1)
-l 135 137
+37 7 x = yield 1
+63 8 print("got", x)
+70 9 y = yield x
+80 10 print("got", y)
+87 11 return 7
+c 27 93 6 echo
+120 14 def main():
+128 15 g = echo()
+135 16 try:
+136 17 g.send(1)
+l 136 137
 139 19 print(e)
 l 138 141
 143 20 print(next(g))
-147 21 print(g.send("s"))
-150 22 try:
-151 23 g.send([3])
-l 151 155
-156 25 print("stop", e.value)
+146 21 print(g.send("s"))
+149 22 try:
+150 23 g.send([3])
+l 150 152
+153 25 print("stop", e.value)
+l 153 154
+155 26 try:
+156 27 next(g)
 l 156 157
-158 26 try:
-159 27 next(g)
-l 159 160
-161 29 print("stop", e.value)
-l 161 162
-164 30 for v in echo():
-167 31 print(v)
-170 32 h = echo()
-173 33 print(h.send(None), next(h))
-178 34 try:
-179 35 next(h)
-l 179 180
-181 37 print("stop", e.value)
-l 181 182
-184 38 print(sum(1 for _ in echo()))
-f 117 198 14 main
-201 41 main()
-f 202 206 1 <module>
+158 29 print("stop", e.value)
+l 158 159
+161 30 for v in echo():
+164 31 print(v)
+167 32 h = echo()
+169 33 print(h.send(None), next(h))
+172 34 try:
+173 35 next(h)
+l 173 174
+175 37 print("stop", e.value)
+l 175 176
+178 38 print(sum(1 for _ in echo()))
+f 121 190 14 main
+193 41 main()
+f 194 198 1 <module>

@@ -13,31 +13,35 @@ export module std_getopt;
 
 import snakehead;
 
+namespace snk::std_getopt {
+
+namespace py = snakehead;
+using py::list, py::str;
+
+}  // namespace snk::std_getopt
+
 export namespace snk::std_getopt {
 
-inline constexpr const char* snk_file_ = "std_getopt.py";
-
-inline snakehead::str SHORT{};
-inline snakehead::list<snakehead::str> LONG = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::str> LINES = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::str line{};
+inline str SHORT{};
+inline list<str> LONG = list<str>::of_object(nullptr);
+inline list<str> LINES = list<str>::of_object(nullptr);
+inline str line{};
 inline bool snk_h_set_line{};
-inline snakehead::list<std::pair<snakehead::str, snakehead::str>> opts =
-        snakehead::list<std::pair<snakehead::str, snakehead::str>>::of_object(nullptr);
-inline snakehead::list<snakehead::str> rest = snakehead::list<snakehead::str>::of_object(nullptr);
+inline list<std::pair<str, str>> opts = list<std::pair<str, str>>::of_object(nullptr);
+inline list<str> rest = list<str>::of_object(nullptr);
 
 // L11: def run(args: list[str], shortopts: str) -> None:
-void run(snakehead::list<snakehead::str> args, snakehead::str shortopts);
+void run(list<str> args, str shortopts);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, SHORT);
-    snakehead::trace(snk_h_tracer, LONG);
-    snakehead::trace(snk_h_tracer, LINES);
-    snakehead::trace(snk_h_tracer, line);
-    snakehead::trace(snk_h_tracer, opts);
-    snakehead::trace(snk_h_tracer, rest);
+    py::trace(tracer, SHORT);
+    py::trace(tracer, LONG);
+    py::trace(tracer, LINES);
+    py::trace(tracer, line);
+    py::trace(tracer, opts);
+    py::trace(tracer, rest);
 }
 
 // std_getopt.py's top, which the initialisation runs.

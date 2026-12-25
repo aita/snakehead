@@ -19,6 +19,14 @@ export module maybe_none_places;
 
 import snakehead;
 
+namespace snk::maybe_none_places {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::none, py::str;
+using py::operator*;
+
+}  // namespace snk::maybe_none_places
+
 export namespace snk::maybe_none_places {
 
 inline constexpr const char* snk_file_ = "maybe_none_places.py";
@@ -31,7 +39,7 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -43,7 +51,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -57,116 +65,112 @@ export namespace snk::maybe_none_places {
 
 // L7: @dataclass(frozen=True)
 // L8: class K:
-struct K : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int a{};
-    std::variant<snakehead::str, std::monostate> t{};
+struct K : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int a{};
+    Optional<str> t{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int a, std::variant<snakehead::str, std::monostate> t);
+    void init_(Int a, Optional<str> t);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const K* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(K* o) {
-         if (o == nullptr) return snakehead::hash_key(std::monostate{});
-        return snakehead::hash_fields(o->a, o->t); }
-inline std::int64_t tuple_hash(K* o) { if (o == nullptr) return snakehead::detail::hash_of_none;
-        return snakehead::detail::hash_of_fields(o->a, o->t); }
-inline bool key_equal(K* a, K* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(K* o) { if (o == nullptr) return py::hash_key(std::monostate{});
+        return py::hash_fields(o->a, o->t); }
+inline std::int64_t tuple_hash(K* o) { if (o == nullptr) return py::detail::hash_of_none;
+        return py::detail::hash_of_fields(o->a, o->t); }
+inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
 // L13: class N(NamedTuple):
-struct N : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int a{};
-    std::variant<snakehead::str, std::monostate> t{};
+struct N : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int a{};
+    Optional<str> t{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int a, std::variant<snakehead::str, std::monostate> t);
+    void init_(Int a, Optional<str> t);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const N* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::pair<snakehead::Int, std::variant<snakehead::str, std::monostate>> as_tuple_(
-        const N* o) { return {o->a, o->t}; }
+inline std::pair<Int, Optional<str>> as_tuple_(const N* o) { return {o->a, o->t}; }
 
 // L18: class D(TypedDict):
-struct D : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::str, std::monostate> t{};
-    snakehead::Int n{};
-    snakehead::KeyOrder<2> keys_;
+struct D : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Optional<str> t{};
+    Int n{};
+    py::KeyOrder<2> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
-    D(snakehead::KeyOrder<2> snk_h_keys, std::variant<snakehead::str, std::monostate> t,
-            snakehead::Int n);
+    D(py::KeyOrder<2> snk_h_keys, Optional<str> t, Int n);
 
     // (a dict's repr, in the order of its keys)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (== of dicts: the same keys, with equal values)
     bool eq_(const D* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L35: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L36: def get(self) -> str | Any:
-    virtual std::variant<snakehead::str, std::monostate> get();
+    virtual Optional<str> get();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L40: class Sub(Base):
 struct Sub : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L41: def get(self) -> str | Any:
-    SNK_SMALL std::variant<snakehead::str, std::monostate> get() override;
+    SNK_SMALL Optional<str> get() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline std::variant<snakehead::str, std::monostate> NAME =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline Optional<str> NAME = Optional<str>{std::monostate{}};
 
 // L23: def give[T](x: T | Any, d: T) -> T:
-template <class T> T give(std::variant<T, std::monostate> x, T d)
+template <class T> T give(Optional<T> x, T d)
 {
     SNK_DEF("give", 23, T);
 
-    return x.index() != 1 ? *std::get_if<0>(&x) : d;
+    return x != none ? *x : d;
 }
 
 // L30: def setname(s: str) -> None:
-SNK_SMALL void setname(snakehead::str s);
+SNK_SMALL void setname(str s);
 
 // L45: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, NAME);
+    py::trace(tracer, NAME);
 }
 
 // maybe_none_places.py's top, which the initialisation runs.

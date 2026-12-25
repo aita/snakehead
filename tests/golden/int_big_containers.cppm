@@ -16,19 +16,16 @@ export module int_big_containers;
 
 import snakehead;
 
-export namespace snk::int_big_containers {
-
-inline constexpr const char* snk_file_ = "int_big_containers.py";
-
-}  // namespace snk::int_big_containers
-
 namespace snk::int_big_containers {
+
+namespace py = snakehead;
+using py::Int;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -40,7 +37,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -54,20 +51,20 @@ export namespace snk::int_big_containers {
 
 // L15: lambda x:
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int x);
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L15: lambda x:
 struct lambda_closure_1 {
-    snakehead::Int operator()(snakehead::Int x);
+    Int operator()(Int x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L3: def attempt(k: int, a: int) -> None:
-void attempt(snakehead::Int k, snakehead::Int a);
+void attempt(Int k, Int a);
 
 // L48: def main() -> None:
 void main();

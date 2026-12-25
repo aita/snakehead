@@ -19,85 +19,80 @@ import snakehead;
 
 namespace snk::dynamic_typed_list_places {
 
+using py::none;
+
+constexpr const char* snk_file_ = "dynamic_typed_list_places.py";
+
 // L7: def __init__(self, w=4, h=2):
-SNK_SMALL void Canvas::init_(snakehead::Int w, snakehead::Int h)
+SNK_SMALL void Canvas::init_(Int w, Int h)
 {
     SNK_DEF("__init__", 7, void);
 
-    this->w = snakehead::stored<snakehead::Int>(this, w);
-    this->h = snakehead::stored<snakehead::Int>(this, h);
+    this->w = py::stored<Int>(this, w);
+    this->h = py::stored<Int>(this, h);
     // L10: self.buf: list[int] = [0] * (w * h * 3)
-    snakehead::list<snakehead::Int> value_1 = snakehead::list<snakehead::Int>{0} *
-            snakehead::own::mul<1>(w * h, snakehead::Int(3));
+    list<Int> value_1 = list<Int>{0} * py::own::mul<1>(w * h, Int(3));
             SNK_CHECK(10); SNK_GC_WITH(this, value_1);
-    buf = snakehead::stored<snakehead::list<snakehead::Int>>(this, value_1);
+    this->buf = py::stored<list<Int>>(this, value_1);
 }
 
 // L12: def clear(self, color):
-SNK_SMALL void Canvas::clear(std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> color)
+SNK_SMALL void Canvas::clear(std::tuple<Int, Int, Int> color)
 {
     SNK_DEF("clear", 12, void);
 
-    auto snk_held_1 = color;
-    auto& [r, g, b] = snk_held_1;
-            SNK_ROOTS(this, (snakehead::shadow::ErasedWide) snk_held_1,
-                    (snakehead::list<snakehead::Int>) value_1);
-            SNK_KEEP(snk_held_1);
+    auto held = color;
+    auto& [r, g, b] = held;
+            SNK_ROOTS(this, (py::shadow::ErasedWide) held, (list<Int>) value_1); SNK_KEEP(held);
     // L14: self.buf[:] = [r, g, b] * (self.w * self.h)
-    snakehead::list<snakehead::Int> value_1 = snakehead::list<snakehead::Int>{r, g, b} * (w * h);
+    list<Int> value_1 = list<Int>{r, g, b} * (this->w * this->h);
             SNK_KEEP(value_1); SNK_CHECK_GC(14);
-    buf.set_slice(nullptr, nullptr, value_1);
+    this->buf.set_slice(nullptr, nullptr, value_1);
             SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(14);
 }
 
 // L16: def row(self, x, n, color):
-void Canvas::row(snakehead::Int x, snakehead::Int n,
-        std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> color)
+void Canvas::row(Int x, Int n, std::tuple<Int, Int, Int> color)
 {
     SNK_DEF("row", 16, void);
 
-    auto snk_held_2 = color;
-    auto& [r, g, b] = snk_held_2;
-            SNK_ROOTS(this, x, n, color, (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::list<snakehead::Int>) value_1,
-                    (snakehead::list<snakehead::Int>) row, (snakehead::Int) base,
-                    (std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>) snk_h_taken21_41,
-                    (snakehead::list<snakehead::Int>) snk_h_taken_items21_41);
-            SNK_KEEP(snk_held_2);
+    auto held = color;
+    auto& [r, g, b] = held;
+            SNK_ROOTS(this, x, n, color, (py::shadow::ErasedWide) held, (list<Int>) value_1,
+                    (list<Int>) row, (Int) base, (std::tuple<Int, Int, Int>) taken21_41,
+                    (list<Int>) taken_items21_41);
+            SNK_KEEP(held);
     // L18: row = [r, g, b] * n
-    snakehead::list<snakehead::Int> value_1 = snakehead::list<snakehead::Int>{r, g, b} * n;
-            SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(18);
-    snakehead::list<snakehead::Int> row = value_1;  SNK_KEEP(row); SNK_DROP(value_1);
-    buf.set_slice(x, x + snakehead::len(row), row);
+    list<Int> value_1 = list<Int>{r, g, b} * n;  SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(18);
+    list<Int> row = value_1;  SNK_KEEP(row); SNK_DROP(value_1);
+    this->buf.set_slice(x, x + py::len(row), row);
             SNK_KEEP(row, x); SNK_DROP(row); SNK_CHECK_GC(19);
-    snakehead::Int base = x * 3;  SNK_KEEP(base); SNK_DROP(x);
+    Int base = x * 3;  SNK_KEEP(base); SNK_DROP(x);
     // L21: self.buf[base : base + 3] = list(color)
-    std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> snk_h_taken21_41 = color;
-            SNK_KEEP(snk_h_taken21_41); SNK_DROP(color);
-    snakehead::list<snakehead::Int> snk_h_taken_items21_41{std::get<0>(snk_h_taken21_41),
-            std::get<1>(snk_h_taken21_41), std::get<2>(snk_h_taken21_41)};
-            SNK_KEEP(snk_h_taken_items21_41, snk_h_taken21_41, snk_h_taken21_41, snk_h_taken21_41);
-            SNK_DROP(snk_h_taken21_41); SNK_GC();
-    buf.set_slice(base, base + 3, snk_h_taken_items21_41);
-            SNK_KEEP(base, snk_h_taken_items21_41); SNK_DROP(snk_h_taken_items21_41);
-            SNK_CHECK_GC(21);
+    std::tuple<Int, Int, Int> taken21_41 = color;  SNK_KEEP(taken21_41); SNK_DROP(color);
+    list<Int> taken_items21_41{std::get<0>(taken21_41), std::get<1>(taken21_41),
+            std::get<2>(taken21_41)};
+            SNK_KEEP(taken_items21_41, taken21_41, taken21_41, taken21_41); SNK_DROP(taken21_41);
+            SNK_GC();
+    this->buf.set_slice(base, base + 3, taken_items21_41);
+            SNK_KEEP(base, taken_items21_41); SNK_DROP(taken_items21_41); SNK_CHECK_GC(21);
 }
 
 // L23: def col(self, y0, n):
-snakehead::list<snakehead::Int> Canvas::col(snakehead::Int y0, snakehead::Int n)
+list<Int> Canvas::col(Int y0, Int n)
 {
-    SNK_DEF("col", 23, snakehead::list<snakehead::Int>);
+    SNK_DEF("col", 23, list<Int>);
 
-    snakehead::list<snakehead::Int> buf = this->buf;
-    snakehead::Int y_from_1 = y0;
-    snakehead::Int y_to_1 = y0 + n;
-    snakehead::RangeLoop<true> y_range_1 = snakehead::RangeLoop<true>(y_from_1, y_to_1, 1);
+    list<Int> buf = this->buf;
+    Int y_from_1 = y0;
+    Int y_to_1 = y0 + n;
+    py::RangeLoop<true> y_range_1 = py::RangeLoop<true>(y_from_1, y_to_1, 1);
             SNK_GC_WITH(this, buf, y_range_1);
     {
-        snakehead::Int y;
+        Int y;
         for (; y_range_1.next(y); ) {  SNK_GC_WITH(this, buf, y_range_1, y); SNK_POLL(25);
             // L26: buf[y] = buf[y] + 1
-            snakehead::Int item_1{};
+            Int item_1{};
             SNK_REQUIRE(buf.item(y, item_1), 26);
             buf.set(y, item_1 + 1);
         }
@@ -111,80 +106,69 @@ SNK_SMALL void B::init_()
 {
     SNK_DEF("__init__", 31, void);
 
-    buf = snakehead::stored<snakehead::list<snakehead::Int>>(this,
-            snakehead::list<snakehead::Int>{0} * 6);  SNK_GC_WITH(this);
-    fs = snakehead::stored<snakehead::list<double>>(this, snakehead::list<double>{0.5, 1.5, 2.5});
+    this->buf = py::stored<list<Int>>(this, list<Int>{0} * 6);  SNK_GC_WITH(this);
+    this->fs = py::stored<list<double>>(this, list<double>{0.5, 1.5, 2.5});
 }
 
 // L36: def fill(b, at, row):
-void fill(B* b, snakehead::Int at, snakehead::list<snakehead::Int> row)
+void fill(B* b, Int at, list<Int> row)
 {
     SNK_DEF("fill", 36, void);
-    SNK_ROOTS(b, at, row, (snakehead::list<snakehead::Int>) snk_u, (snakehead::Int) item_1,
-            (snakehead::list<snakehead::Int>) snk_u_1);
+    SNK_ROOTS(b, at, row, (list<Int>) snk_u, (Int) item_1, (list<Int>) snk_u_1);
 
-    b->buf.set_slice(at, at + snakehead::len(row), row);
+    b->buf.set_slice(at, at + py::len(row), row);
             SNK_KEEP(at, row); SNK_DROP(row); SNK_CHECK_GC(37);
     // L38: print(b.buf[at:], b.buf[at], b.buf[: at + 1])
-    snakehead::list<snakehead::Int> snk_u =
-            b->buf.slice(at, snakehead::int_constant<std::int64_t{9223372036854775807}>());
+    list<Int> snk_u = b->buf.slice(at, py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(snk_u, at); SNK_GC();
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(b->buf.item(at, item_1), 38);  SNK_KEEP(item_1);
-    snakehead::print(snk_u, item_1, b->buf.slice(0, at.value() + 1));
+    py::print(snk_u, item_1, b->buf.slice(0, at.value() + 1));
             SNK_KEEP(item_1, snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(38);
     b->buf.set(at, 9);
     // L40: b.buf[at] += 1
-    snakehead::list<snakehead::Int> target_1 = b->buf;
+    list<Int> target_1 = b->buf;
     target_1.set(at, target_1[at] + 1);
     b->buf.erase(at);  SNK_KEEP(at); SNK_CHECK_GC(41);
     b->buf.erase_slice(at, at.value() + 1);  SNK_KEEP(at); SNK_CHECK_GC(42);
     // L43: print(b.buf, b.fs[at], b.fs[at:])
-    snakehead::list<snakehead::Int> snk_u_1 = b->buf;  SNK_KEEP(snk_u_1);
+    list<Int> snk_u_1 = b->buf;  SNK_KEEP(snk_u_1);
     double item_2{};
     SNK_REQUIRE(b->fs.item(at, item_2), 43);
-    snakehead::print(snk_u_1, item_2,
-            b->fs.slice(at, snakehead::int_constant<std::int64_t{9223372036854775807}>()));
+    py::print(snk_u_1, item_2, b->fs.slice(at,
+            py::int_constant<std::int64_t{9223372036854775807}>()));
             SNK_KEEP(at, snk_u_1); SNK_DROP(at, b, snk_u_1); SNK_CHECK_GC(43);
 }
 
 // L46: def local(at, v):
-void local(snakehead::Int at, snakehead::Int v)
+void local(Int at, Int v)
 {
     SNK_DEF("local", 46, void);
 
-    snakehead::list<snakehead::Int> xs{1, 2, 3, 4};
-            SNK_ROOTS(at, v, xs, (snakehead::list<snakehead::Int>) ys,
-                    (snakehead::list<snakehead::Int>) zs, (snakehead::Int) snk_u,
-                    (snakehead::Int) tmp_1, (snakehead::Int) tmp_2,
-                    (snakehead::list<snakehead::Int>) snk_u_2,
-                    (snakehead::list<snakehead::Int>) value_1);
-    xs.set_slice(at, nullptr, snakehead::list<snakehead::Int>{v, v});
-            SNK_KEEP(at); SNK_CHECK_GC(48);
-    snakehead::list<snakehead::Int> ys =
-            xs.slice(at, snakehead::int_constant<std::int64_t{9223372036854775807}>());
+    list<Int> xs{1, 2, 3, 4};
+            SNK_ROOTS(at, v, xs, (list<Int>) ys, (list<Int>) zs, (Int) snk_u, (Int) tmp_1,
+                    (Int) tmp_2, (list<Int>) snk_u_2, (list<Int>) value_1);
+    xs.set_slice(at, nullptr, list<Int>{v, v});  SNK_KEEP(at); SNK_CHECK_GC(48);
+    list<Int> ys = xs.slice(at, py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(ys, at); SNK_GC();
-    snakehead::list<snakehead::Int> zs = xs.slice(0, at);  SNK_KEEP(zs, at);
+    list<Int> zs = xs.slice(0, at);  SNK_KEEP(zs, at);
     SNK_REQUIRE(xs.put(at, v), 51);  SNK_GC();
     xs.insert(at, v);  SNK_KEEP(at, v); SNK_CHECK_GC(52);
     xs.append(v);
-    xs.extend(snakehead::list<snakehead::Int>{v});  SNK_GC();
-    xs += snakehead::list<snakehead::Int>{v};  SNK_KEEP(xs); SNK_GC();
+    xs.extend(list<Int>{v});  SNK_GC();
+    xs += list<Int>{v};  SNK_KEEP(xs); SNK_GC();
     // L56: print(xs, ys, zs, xs[at], xs.pop(at), xs.index(v), v in xs, xs.count(v))
-    snakehead::Int snk_u = xs[at];  SNK_KEEP(snk_u);
-    snakehead::Int tmp_1 = xs.pop(at);  SNK_KEEP(tmp_1, at); SNK_CHECK_GC(56);
-    snakehead::Int tmp_2 = xs.index(v);  SNK_KEEP(tmp_2, v); SNK_CHECK_GC(56);
-    snakehead::print(xs, ys, zs, snk_u, tmp_1, tmp_2, xs.contains(v), xs.count(v));
+    Int snk_u = xs[at];  SNK_KEEP(snk_u);
+    Int tmp_1 = xs.pop(at);  SNK_KEEP(tmp_1, at); SNK_CHECK_GC(56);
+    Int tmp_2 = xs.index(v);  SNK_KEEP(tmp_2, v); SNK_CHECK_GC(56);
+    py::print(xs, ys, zs, snk_u, tmp_1, tmp_2, xs.contains(v), xs.count(v));
             SNK_KEEP(snk_u, tmp_1, tmp_2, v, xs, ys, zs); SNK_DROP(ys, zs); SNK_CHECK_GC(56);
     xs.remove(v);  SNK_KEEP(v); SNK_CHECK_GC(57);
     // L58: print(xs, xs == [1, v], xs + [v], xs * at)
-    bool snk_u_1 = snakehead::py_eq(xs, snakehead::list<snakehead::Int>{1, v});
-            SNK_KEEP(xs); SNK_GC();
-    snakehead::list<snakehead::Int> snk_u_2 = xs + snakehead::list<snakehead::Int>{v};
-            SNK_KEEP(snk_u_2); SNK_DROP(v); SNK_GC();
-    snakehead::list<snakehead::Int> value_1 = xs * at;
-            SNK_KEEP(value_1); SNK_DROP(at); SNK_CHECK_GC(58);
-    snakehead::print(xs, snk_u_1, snk_u_2, value_1);
+    bool snk_u_1 = py::py_eq(xs, list<Int>{1, v});  SNK_KEEP(xs); SNK_GC();
+    list<Int> snk_u_2 = xs + list<Int>{v};  SNK_KEEP(snk_u_2); SNK_DROP(v); SNK_GC();
+    list<Int> value_1 = xs * at;  SNK_KEEP(value_1); SNK_DROP(at); SNK_CHECK_GC(58);
+    py::print(xs, snk_u_1, snk_u_2, value_1);
             SNK_KEEP(snk_u_2, value_1, xs); SNK_DROP(snk_u_2, value_1, xs); SNK_CHECK_GC(58);
 }
 
@@ -192,11 +176,10 @@ void local(snakehead::Int at, snakehead::Int v)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Canvas*) canvas_1, (snakehead::shadow::ErasedWide) snk_held_3, (Canvas*) c_item_1,
-            (Canvas*) c_1, (Canvas*) c_2, (Canvas*) c_3, (Canvas*) c_4, (Canvas*) c_5,
-            (Canvas*) c_6, (snakehead::list<snakehead::Int>) col_2, (Canvas*) c_7, (B*) b_1,
-            (snakehead::shadow::ErasedWide) snk_held_4, (snakehead::Int) x_item_1,
-            (snakehead::shadow::ErasedWide) snk_held_5, (snakehead::Int) v_item_1);
+    SNK_ROOTS((Canvas*) canvas_1, (py::shadow::ErasedWide) held, (Canvas*) c_item_1, (Canvas*) c_1,
+            (Canvas*) c_2, (Canvas*) c_3, (Canvas*) c_4, (Canvas*) c_5, (Canvas*) c_6,
+            (list<Int>) col_2, (Canvas*) c_7, (B*) b_1, (py::shadow::ErasedWide) held_2,
+            (Int) x_item_1, (py::shadow::ErasedWide) held_3, (Int) v_item_1);
 
     // L61: for c in (Canvas(), None):
     //          if c:
@@ -205,67 +188,62 @@ void snk_h_top()
     //              print(c.col(0, 5), c.buf)
     //              print(c.col(0, 5) is c.buf)
 
-    Canvas* canvas_1 = snakehead::init_rooted(snakehead::make<Canvas>(), 4, 2);
+    Canvas* canvas_1 = py::init_rooted(py::make<Canvas>(), 4, 2);
             SNK_KEEP(canvas_1); SNK_CHECK_GC(61);
     {
-        auto&& snk_held_3 = snakehead::list<Canvas*>{canvas_1, nullptr};  SNK_KEEP(snk_held_3);
+        auto&& held = list<Canvas*>{canvas_1, nullptr};  SNK_KEEP(held);
 
-        for (Canvas* c_item_1 : snk_held_3) {  SNK_KEEP(c_item_1); SNK_GC();
-            ::snk::dynamic_typed_list_places::c = c_item_1;  SNK_POLL(61);
+        for (Canvas* c_item_1 : held) {  SNK_KEEP(c_item_1); SNK_GC();
+            dynamic_typed_list_places::c = c_item_1;  SNK_POLL(61);
 
 
-            ::snk::dynamic_typed_list_places::snk_h_set_c = true;
+            dynamic_typed_list_places::snk_h_set_c = true;
             // L62: if c:
             //          c.clear((1, 2, 3))
             //          c.row(1, 2, (7, 8, 9))
             //          print(c.col(0, 5), c.buf)
             //          print(c.col(0, 5) is c.buf)
-            Canvas* c_1 = ::snk::dynamic_typed_list_places::c;  SNK_KEEP(c_1);
-            if (c_1 != nullptr) {
+            Canvas* c_1 = dynamic_typed_list_places::c;  SNK_KEEP(c_1);
+            if (c_1 != none) {
                 // L63: c.clear((1, 2, 3))
-                Canvas* c_2 = ::snk::dynamic_typed_list_places::c;  SNK_KEEP(c_2);
-                c_2->clear(std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{1, 2, 3});
-                        SNK_DROP(c_2); SNK_CHECK(63);
+                Canvas* c_2 = dynamic_typed_list_places::c;  SNK_KEEP(c_2);
+                c_2->clear(std::tuple<Int, Int, Int>{1, 2, 3});  SNK_DROP(c_2); SNK_CHECK(63);
                 // L64: c.row(1, 2, (7, 8, 9))
-                Canvas* c_3 = ::snk::dynamic_typed_list_places::c;  SNK_KEEP(c_3);
-                c_3->row(1, 2, std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{7, 8, 9});
-                        SNK_DROP(c_3); SNK_CHECK(64);
+                Canvas* c_3 = dynamic_typed_list_places::c;  SNK_KEEP(c_3);
+                c_3->row(1, 2, std::tuple<Int, Int, Int>{7, 8, 9});  SNK_DROP(c_3); SNK_CHECK(64);
                 // L65: print(c.col(0, 5), c.buf)
-                Canvas* c_4 = ::snk::dynamic_typed_list_places::c;  SNK_KEEP(c_4);
-                snakehead::list<snakehead::Int> col_1 = c_4->col(0, 5);
-                        SNK_DROP(c_4); SNK_CHECK(65);
-                Canvas* c_5 = ::snk::dynamic_typed_list_places::c;  SNK_KEEP(c_5);
-                snakehead::print(col_1, c_5->buf);  SNK_DROP(c_5); SNK_CHECK(65);
+                Canvas* c_4 = dynamic_typed_list_places::c;  SNK_KEEP(c_4);
+                list<Int> col_1 = c_4->col(0, 5);  SNK_DROP(c_4); SNK_CHECK(65);
+                Canvas* c_5 = dynamic_typed_list_places::c;  SNK_KEEP(c_5);
+                py::print(col_1, c_5->buf);  SNK_DROP(c_5); SNK_CHECK(65);
                 // L66: print(c.col(0, 5) is c.buf)
-                Canvas* c_6 = ::snk::dynamic_typed_list_places::c;  SNK_KEEP(c_6);
-                snakehead::list<snakehead::Int> col_2 = c_6->col(0, 5);
-                        SNK_KEEP(col_2); SNK_DROP(c_6); SNK_CHECK(66);
-                Canvas* c_7 = ::snk::dynamic_typed_list_places::c;  SNK_KEEP(c_7);
-                snakehead::print(snakehead::same_object(col_2, c_7->buf));  SNK_DROP(c_7, col_2);
+                Canvas* c_6 = dynamic_typed_list_places::c;  SNK_KEEP(c_6);
+                list<Int> col_2 = c_6->col(0, 5);  SNK_KEEP(col_2); SNK_DROP(c_6); SNK_CHECK(66);
+                Canvas* c_7 = dynamic_typed_list_places::c;  SNK_KEEP(c_7);
+                py::print(py::same_object(col_2, c_7->buf));  SNK_DROP(c_7, col_2);
             }
                     SNK_DROP(c_1);
         }
     }
     // L67: b = B()
-    B* b_1 = snakehead::init_rooted(snakehead::make<B>());  SNK_KEEP(b_1); SNK_CHECK_GC(67);
-    ::snk::dynamic_typed_list_places::b = snakehead::stored_global<B*>(b_1);
-            SNK_DROP(b_1); SNK_CHECK(67);
-    ::snk::dynamic_typed_list_places::fill(::snk::dynamic_typed_list_places::b, 1,
-            snakehead::list<snakehead::Int>{7, 8});  SNK_CHECK(68);
+    B* b_1 = py::init_rooted(py::make<B>());  SNK_KEEP(b_1); SNK_CHECK_GC(67);
+    dynamic_typed_list_places::b = py::stored_global<B*>(b_1);  SNK_DROP(b_1); SNK_CHECK(67);
+    dynamic_typed_list_places::fill(dynamic_typed_list_places::b, 1, list<Int>{7, 8});
+            SNK_CHECK(68);
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::Int>{1, 2};  SNK_KEEP(snk_held_4);
-        for (snakehead::Int x_item_1 : snk_held_4) {  SNK_KEEP(x_item_1); SNK_GC();
-            ::snk::dynamic_typed_list_places::x = x_item_1;  SNK_POLL(69);
-            ::snk::dynamic_typed_list_places::snk_h_set_x = true;
+        auto&& held_2 = list<Int>{1, 2};  SNK_KEEP(held_2);
+        for (Int x_item_1 : held_2) {  SNK_KEEP(x_item_1); SNK_GC();
+            dynamic_typed_list_places::x = x_item_1;  SNK_POLL(69);
+            dynamic_typed_list_places::snk_h_set_x = true;
             {
-                auto&& snk_held_5 = snakehead::list<snakehead::Int>{5, 4};  SNK_KEEP(snk_held_5);
-                for (snakehead::Int v_item_1 : snk_held_5) {  SNK_KEEP(v_item_1); SNK_GC();
-                    ::snk::dynamic_typed_list_places::v = v_item_1;  SNK_POLL(70);
-                    ::snk::dynamic_typed_list_places::snk_h_set_v = true;
+                auto&& held_3 = list<Int>{5, 4};  SNK_KEEP(held_3);
+                for (Int v_item_1 : held_3) {  SNK_KEEP(v_item_1); SNK_GC();
+                    dynamic_typed_list_places::v = v_item_1;  SNK_POLL(70);
+                    dynamic_typed_list_places::snk_h_set_v = true;
                     // L71: local(x, v)
-                    snakehead::Int x_1 = ::snk::dynamic_typed_list_places::x;
-                    snakehead::Int v_1 = ::snk::dynamic_typed_list_places::v;
-                    ::snk::dynamic_typed_list_places::local(x_1, v_1);  SNK_CHECK(71);
+                    Int x_1 = dynamic_typed_list_places::x;
+                    Int v_1 = dynamic_typed_list_places::v;
+                    dynamic_typed_list_places::local(x_1, v_1);  SNK_CHECK(71);
                 }
             }
         }
@@ -276,19 +254,19 @@ void snk_h_top()
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -297,24 +275,24 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::dynamic_typed_list_places::snk_h_init();  SNK_CHECK(61);
+    dynamic_typed_list_places::snk_h_init();  SNK_CHECK(61);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Canvas::trace_fields(snakehead::Tracer& t) const
+void Canvas::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->w);
-    snakehead::trace(t, this->h);
-    snakehead::trace(t, this->buf);
+    py::trace(t, this->w);
+    py::trace(t, this->h);
+    py::trace(t, this->buf);
 }
 
 SNK_CLASS_TABLES(Canvas, "Canvas", "__main__");
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->buf);
-    snakehead::trace(t, this->fs);
+    py::trace(t, this->buf);
+    py::trace(t, this->fs);
 }
 
 SNK_CLASS_TABLES(B, "B", "__main__");

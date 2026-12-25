@@ -17,27 +17,32 @@ export module print_reassigned_order;
 
 import snakehead;
 
+namespace snk::print_reassigned_order {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::print_reassigned_order
+
 export namespace snk::print_reassigned_order {
 
-inline constexpr const char* snk_file_ = "print_reassigned_order.py";
-
 // L7: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L11: def __str__(self) -> str:
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline P* p{};
-inline snakehead::Int n{};
+inline Int n{};
 
 // L19: def bump() -> P:
 SNK_SMALL P* bump();
@@ -46,10 +51,10 @@ SNK_SMALL P* bump();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, p);
-    snakehead::trace(snk_h_tracer, n);
+    py::trace(tracer, p);
+    py::trace(tracer, n);
 }
 
 // print_reassigned_order.py's top, which the initialisation runs.

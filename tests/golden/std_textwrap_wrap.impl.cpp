@@ -16,143 +16,120 @@ import textwrap;
 
 namespace snk::std_textwrap_wrap {
 
+using py::Optional, py::ValueError, py::list;
+
+constexpr const char* snk_file_ = "std_textwrap_wrap.py";
+
 // std_textwrap_wrap.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::std_textwrap_wrap::TEXT_ =
-            snakehead::stored_global<snakehead::str>(
+    std_textwrap_wrap::TEXT_ = py::stored_global<str>(
             "Look, goof-ball -- use the -b option!  It's a well-known e-mail-like  thing.\tSee \"here.\" And 'there'? Yes! supercalifragilisticexpialidocious café-au-lait and x--y, a---b, --foo, -1-2, I'm done.\n");
-            SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_4, (snakehead::Int) width_item_1,
-                    (snakehead::shadow::ErasedWide) snk_held_5, (snakehead::Int) lines_item_1,
-                    (snakehead::Int) lines_1, (snakehead::str) fill_1, (snakehead::str) shorten_1,
-                    (snakehead::str) shorten_2, (snakehead::str) shorten_3,
-                    (snakehead::list<snakehead::str>) wrap_7, (snakehead::str) fill_3,
-                    (snakehead::str) snk_u, (snakehead::str) tmp_2);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) width_item_1,
+                    (py::shadow::ErasedWide) held_2, (Int) lines_item_1, (Int) lines_1,
+                    (str) fill_1, (str) shorten_1, (str) shorten_2, (str) shorten_3,
+                    (list<str>) wrap_7, (str) fill_3, (str) snk_u, (str) tmp_2);
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::Int>{3, 7, 10, 16, 30, 70};
-                SNK_KEEP(snk_held_4);
-        for (snakehead::Int width_item_1 : snk_held_4) {  SNK_KEEP(width_item_1); SNK_GC();
-            ::snk::std_textwrap_wrap::width = width_item_1;  SNK_POLL(7);
-            ::snk::std_textwrap_wrap::snk_h_set_width = true;
+        auto&& held = list<Int>{3, 7, 10, 16, 30, 70};  SNK_KEEP(held);
+        for (Int width_item_1 : held) {  SNK_KEEP(width_item_1); SNK_GC();
+            std_textwrap_wrap::width = width_item_1;  SNK_POLL(7);
+            std_textwrap_wrap::snk_h_set_width = true;
             // L8: print(wrap(TEXT, width))
-            snakehead::Int width_1 = ::snk::std_textwrap_wrap::width;
-            snakehead::list<snakehead::str> wrap_1 =
-                    ::snk::textwrap::wrap(::snk::std_textwrap_wrap::TEXT_, width_1, "", "", true,
-                    true, false, true, true, true, 8,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, " [...]");
+            Int width_1 = std_textwrap_wrap::width;
+            list<str> wrap_1 = ::snk::textwrap::wrap(std_textwrap_wrap::TEXT_, width_1, "", "",
+                    true, true, false, true, true, true, 8, Optional<Int>{py::nothing}, " [...]");
                     SNK_CHECK(8);
-            snakehead::print(wrap_1);  SNK_CHECK(8);
+            py::print(wrap_1);  SNK_CHECK(8);
             // L9: print(wrap(TEXT, width, break_long_words=False))
-            snakehead::Int width_2 = ::snk::std_textwrap_wrap::width;
-            snakehead::list<snakehead::str> wrap_2 =
-                    ::snk::textwrap::wrap(::snk::std_textwrap_wrap::TEXT_, width_2, "", "", true,
-                    true, false, false, true, true, 8,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, " [...]");
+            Int width_2 = std_textwrap_wrap::width;
+            list<str> wrap_2 = ::snk::textwrap::wrap(std_textwrap_wrap::TEXT_, width_2, "", "",
+                    true, true, false, false, true, true, 8, Optional<Int>{py::nothing}, " [...]");
                     SNK_CHECK(9);
-            snakehead::print(wrap_2);  SNK_CHECK(9);
+            py::print(wrap_2);  SNK_CHECK(9);
             // L10: print(wrap(TEXT, width, break_on_hyphens=False, fix_sentence_endings=True))
-            snakehead::Int width_3 = ::snk::std_textwrap_wrap::width;
-            snakehead::list<snakehead::str> wrap_3 =
-                    ::snk::textwrap::wrap(::snk::std_textwrap_wrap::TEXT_, width_3, "", "", true,
-                    true, true, true, true, false, 8,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, " [...]");
+            Int width_3 = std_textwrap_wrap::width;
+            list<str> wrap_3 = ::snk::textwrap::wrap(std_textwrap_wrap::TEXT_, width_3, "", "",
+                    true, true, true, true, true, false, 8, Optional<Int>{py::nothing}, " [...]");
                     SNK_CHECK(10);
-            snakehead::print(wrap_3);  SNK_CHECK(10);
+            py::print(wrap_3);  SNK_CHECK(10);
             // L11: print(wrap(TEXT, width, drop_whitespace=False, expand_tabs=False))
-            snakehead::Int width_4 = ::snk::std_textwrap_wrap::width;
-            snakehead::list<snakehead::str> wrap_4 =
-                    ::snk::textwrap::wrap(::snk::std_textwrap_wrap::TEXT_, width_4, "", "", false,
-                    true, false, true, false, true, 8,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, " [...]");
+            Int width_4 = std_textwrap_wrap::width;
+            list<str> wrap_4 = ::snk::textwrap::wrap(std_textwrap_wrap::TEXT_, width_4, "", "",
+                    false, true, false, true, false, true, 8, Optional<Int>{py::nothing}, " [...]");
                     SNK_CHECK(11);
-            snakehead::print(wrap_4);  SNK_CHECK(11);
+            py::print(wrap_4);  SNK_CHECK(11);
             {
-                auto&& snk_held_5 = snakehead::list<snakehead::Int>{1, 2, 4};  SNK_KEEP(snk_held_5);
-                for (snakehead::Int lines_item_1 : snk_held_5) {  SNK_KEEP(lines_item_1); SNK_GC();
-                    ::snk::std_textwrap_wrap::lines = lines_item_1;  SNK_POLL(12);
-                    ::snk::std_textwrap_wrap::snk_h_set_lines = true;
+                auto&& held_2 = list<Int>{1, 2, 4};  SNK_KEEP(held_2);
+                for (Int lines_item_1 : held_2) {  SNK_KEEP(lines_item_1); SNK_GC();
+                    std_textwrap_wrap::lines = lines_item_1;  SNK_POLL(12);
+                    std_textwrap_wrap::snk_h_set_lines = true;
                     SNK_TRY {
                         // L14: print(wrap(TEXT, width, max_lines=lines))
-                        snakehead::Int width_5 = ::snk::std_textwrap_wrap::width;
-                        snakehead::Int lines_1 = ::snk::std_textwrap_wrap::lines;
-                                SNK_KEEP(lines_1);
-                        snakehead::list<snakehead::str> wrap_5 =
-                                ::snk::textwrap::wrap(::snk::std_textwrap_wrap::TEXT_, width_5, "",
-                                "", true, true, false, true, true, true, 8,
-                                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                lines_1}, " [...]");  SNK_CHECK(14);
-                        snakehead::print(wrap_5);  SNK_CHECK(14);
-                    } SNK_EXCEPT(snakehead::ValueError, e) {
+                        Int width_5 = std_textwrap_wrap::width;
+                        Int lines_1 = std_textwrap_wrap::lines;  SNK_KEEP(lines_1);
+                        list<str> wrap_5 = ::snk::textwrap::wrap(std_textwrap_wrap::TEXT_, width_5,
+                                "", "", true, true, false, true, true, true, 8,
+                                Optional<Int>{py::some, lines_1}, " [...]");  SNK_CHECK(14);
+                        py::print(wrap_5);  SNK_CHECK(14);
+                    } SNK_EXCEPT(ValueError, e) {
                         // L16: print(e)
-                        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(16);
-                        snakehead::print(tmp_1);  SNK_CHECK(16);
+                        str tmp_1 = py::exception_str(e);  SNK_CHECK(16);
+                        py::print(tmp_1);  SNK_CHECK(16);
                     } SNK_END_TRY
                 }
             }
         }
     }
     // L17: print(fill(TEXT, 40, initial_indent="* ", subsequent_indent="  "))
-    snakehead::str fill_1 = ::snk::textwrap::fill(::snk::std_textwrap_wrap::TEXT_, 40, "* ", "  ",
-            true, true, false, true, true, true, 8,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, " [...]");
+    str fill_1 = ::snk::textwrap::fill(std_textwrap_wrap::TEXT_, 40, "* ", "  ", true, true, false,
+            true, true, true, 8, Optional<Int>{py::nothing}, " [...]");
             SNK_KEEP(fill_1); SNK_CHECK_GC(17);
-    snakehead::print(fill_1);  SNK_KEEP(fill_1); SNK_CHECK_GC(17);
+    py::print(fill_1);  SNK_KEEP(fill_1); SNK_CHECK_GC(17);
     // L18: print(shorten(TEXT, 30), shorten("Hello  world!", width=12), shorten("Hello  world!",
     //         width=11, placeholder="..."))
-    snakehead::str shorten_1 = ::snk::textwrap::shorten(::snk::std_textwrap_wrap::TEXT_, 30, "", "",
-            true, true, false, true, true, true, 8, " [...]");  SNK_KEEP(shorten_1); SNK_CHECK(18);
-    snakehead::str shorten_2 = ::snk::textwrap::shorten("Hello  world!", 12, "", "", true, true,
-            false, true, true, true, 8, " [...]");  SNK_KEEP(shorten_2); SNK_CHECK(18);
-    snakehead::str shorten_3 = ::snk::textwrap::shorten("Hello  world!", 11, "", "", true, true,
-            false, true, true, true, 8, "...");  SNK_KEEP(shorten_3); SNK_CHECK(18);
-    snakehead::print(shorten_1, shorten_2, shorten_3);
+    str shorten_1 = ::snk::textwrap::shorten(std_textwrap_wrap::TEXT_, 30, "", "", true, true,
+            false, true, true, true, 8, " [...]");  SNK_KEEP(shorten_1); SNK_CHECK(18);
+    str shorten_2 = ::snk::textwrap::shorten("Hello  world!", 12, "", "", true, true, false, true,
+            true, true, 8, " [...]");  SNK_KEEP(shorten_2); SNK_CHECK(18);
+    str shorten_3 = ::snk::textwrap::shorten("Hello  world!", 11, "", "", true, true, false, true,
+            true, true, 8, "...");  SNK_KEEP(shorten_3); SNK_CHECK(18);
+    py::print(shorten_1, shorten_2, shorten_3);
             SNK_KEEP(shorten_1, shorten_2, shorten_3); SNK_CHECK_GC(18);
-    ::snk::std_textwrap_wrap::w = snakehead::stored_global<::snk::textwrap::TextWrapper*>(
-            snakehead::init(snakehead::make<::snk::textwrap::TextWrapper>(), 20, "", "", true, true,
-            false, true, true, true, 8,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}, " (more)"));
+    std_textwrap_wrap::w = py::stored_global<::snk::textwrap::TextWrapper*>(
+            py::init(py::make<::snk::textwrap::TextWrapper>(), 20, "", "", true, true, false, true,
+            true, true, 8, Optional<Int>{py::some, 3}, " (more)"));
             SNK_DROP(fill_1, shorten_1, shorten_2, shorten_3); SNK_GC();
     // L20: print(w.wrap(TEXT))
-    snakehead::list<snakehead::str> wrap_6 =
-            ::snk::std_textwrap_wrap::w->wrap(::snk::std_textwrap_wrap::TEXT_);  SNK_CHECK(20);
-    snakehead::print(wrap_6);  SNK_CHECK_GC(20);
-    ::snk::std_textwrap_wrap::w->max_lines =
-            snakehead::stored<std::variant<snakehead::Int, std::monostate>>(
-            ::snk::std_textwrap_wrap::w,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-    ::snk::std_textwrap_wrap::w->width = 25;
+    list<str> wrap_6 = std_textwrap_wrap::w->wrap(std_textwrap_wrap::TEXT_);  SNK_CHECK(20);
+    py::print(wrap_6);  SNK_CHECK_GC(20);
+    std_textwrap_wrap::w->max_lines =
+            py::stored<Optional<Int>>(std_textwrap_wrap::w, Optional<Int>{py::nothing});
+    std_textwrap_wrap::w->width = 25;
     // L23: print(w.fill(TEXT))
-    snakehead::str fill_2 = ::snk::std_textwrap_wrap::w->fill(::snk::std_textwrap_wrap::TEXT_);
-            SNK_CHECK(23);
-    snakehead::print(fill_2);  SNK_CHECK_GC(23);
+    str fill_2 = std_textwrap_wrap::w->fill(std_textwrap_wrap::TEXT_);  SNK_CHECK(23);
+    py::print(fill_2);  SNK_CHECK_GC(23);
     // L24: print(textwrap.wrap(""), textwrap.fill("   "), repr(textwrap.shorten("", 10)),
     //         textwrap.wrap("a\u00a0b c", 2))
-    snakehead::list<snakehead::str> wrap_7 =
-            ::snk::textwrap::wrap("", 70, "", "", true, true, false, true, true, true, 8,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, " [...]");
-            SNK_KEEP(wrap_7); SNK_CHECK(24);
-    snakehead::str fill_3 = ::snk::textwrap::fill("   ", 70, "", "", true, true, false, true, true,
-            true, 8, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            " [...]");  SNK_KEEP(fill_3); SNK_CHECK(24);
-    snakehead::str shorten_4 = ::snk::textwrap::shorten("", 10, "", "", true, true, false, true,
-            true, true, 8, " [...]");  SNK_CHECK(24);
-    snakehead::str snk_u = snakehead::repr(shorten_4);  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::list<snakehead::str> wrap_8 =
-            ::snk::textwrap::wrap("a b c", 2, "", "", true, true, false, true, true, true, 8,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, " [...]");
-            SNK_CHECK(24);
-    snakehead::print(wrap_7, fill_3, snk_u, wrap_8);
+    list<str> wrap_7 = ::snk::textwrap::wrap("", 70, "", "", true, true, false, true, true, true, 8,
+            Optional<Int>{py::nothing}, " [...]");  SNK_KEEP(wrap_7); SNK_CHECK(24);
+    str fill_3 = ::snk::textwrap::fill("   ", 70, "", "", true, true, false, true, true, true, 8,
+            Optional<Int>{py::nothing}, " [...]");  SNK_KEEP(fill_3); SNK_CHECK(24);
+    str shorten_4 = ::snk::textwrap::shorten("", 10, "", "", true, true, false, true, true, true, 8,
+            " [...]");  SNK_CHECK(24);
+    str snk_u = py::repr(shorten_4);  SNK_KEEP(snk_u); SNK_GC();
+    list<str> wrap_8 = ::snk::textwrap::wrap("a b c", 2, "", "", true, true, false, true, true,
+            true, 8, Optional<Int>{py::nothing}, " [...]");  SNK_CHECK(24);
+    py::print(wrap_7, fill_3, snk_u, wrap_8);
             SNK_KEEP(fill_3, snk_u, wrap_7); SNK_DROP(fill_3, snk_u, wrap_7); SNK_CHECK_GC(24);
     SNK_TRY {
-        ::snk::textwrap::wrap(::snk::std_textwrap_wrap::TEXT_, 0, "", "", true, true, false, true,
-                true, true, 8, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                " [...]");  SNK_CHECK(26);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        ::snk::textwrap::wrap(std_textwrap_wrap::TEXT_, 0, "", "", true, true, false, true, true,
+                true, 8, Optional<Int>{py::nothing}, " [...]");  SNK_CHECK(26);
+    } SNK_EXCEPT(ValueError, e) {
         // L28: print(e)
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
-        snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(28);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
+        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(28);
     } SNK_END_TRY
 }
 
@@ -160,19 +137,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -181,7 +158,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::std_textwrap_wrap::snk_h_init();  SNK_CHECK(2);
+    std_textwrap_wrap::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::std_textwrap_wrap

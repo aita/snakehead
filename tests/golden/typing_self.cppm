@@ -14,59 +14,64 @@ export module typing_self;
 
 import snakehead;
 
-export namespace snk::typing_self {
+namespace snk::typing_self {
 
-inline constexpr const char* snk_file_ = "typing_self.py";
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::list, py::str;
+
+}  // namespace snk::typing_self
+
+export namespace snk::typing_self {
 
 struct File;
 struct Shape;
 
 // L9: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
     double scale{};
-    snakehead::member<Shape> parent{};
+    py::member<Shape> parent{};
 
-    SNK_SMALL void init_(snakehead::str name = "shape");
+    SNK_SMALL void init_(str name = "shape");
 
     virtual Shape* set_scale(double scale);
 
-    SNK_SMALL Shape* renamed(snakehead::str name);
+    SNK_SMALL Shape* renamed(str name);
 
-    SNK_SMALL Shape* make(snakehead::str name);
+    SNK_SMALL Shape* make(str name);
 
     SNK_SMALL Shape* bigger(Shape* other);
 
-    SNK_SMALL Shape* find(snakehead::str name);
+    SNK_SMALL Shape* find(str name);
 
     SNK_SMALL Shape* me();
 
     SNK_SMALL Shape* under(Shape* parent);
 
-    SNK_SMALL snakehead::Iterator<Shape*>* chain();
+    SNK_SMALL Iterator<Shape*>* chain();
 
-    SNK_SMALL snakehead::list<Shape*> twins();
+    SNK_SMALL list<Shape*> twins();
 
-    SNK_SMALL snakehead::str show();
+    SNK_SMALL str show();
 
-    virtual Shape* snk_h_new_0_Shape_1(snakehead::str snk_h_maker_arg0);
+    virtual Shape* snk_h_new_0_Shape_1(str snk_h_maker_arg0);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L58: class Circle(Shape):
 struct Circle : Shape {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int radius{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int radius{};
 
     // L59: def __init__(self, name: str = "circle") -> None:
-    SNK_SMALL void init_(snakehead::str name = "circle");
+    SNK_SMALL void init_(str name = "circle");
 
     // L63: def set_radius(self, r: int) -> Self:
-    SNK_SMALL Circle* set_radius(snakehead::Int r);
+    SNK_SMALL Circle* set_radius(Int r);
 
     // L67: def set_scale(self, scale: float) -> Self:
     SNK_SMALL Circle* set_scale(double scale) override;
@@ -75,27 +80,27 @@ struct Circle : Shape {
     Circle* grow();
 
     // L58: class Circle(Shape):
-    Shape* snk_h_new_0_Shape_1(snakehead::str snk_h_maker_arg0) override;
+    Shape* snk_h_new_0_Shape_1(str snk_h_maker_arg0) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L76: class Dot(Circle):
 struct Dot : Circle {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L76: class Dot(Circle):
-    SNK_SMALL Shape* snk_h_new_0_Shape_1(snakehead::str snk_h_maker_arg0) override;
+    SNK_SMALL Shape* snk_h_new_0_Shape_1(str snk_h_maker_arg0) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L80: class Resource:
-struct Resource : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::str> log{};
+struct Resource : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<str> log{};
 
     // L81: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -105,32 +110,32 @@ struct Resource : snakehead::Object {
 
     // L88: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb:
     //         TracebackType | None) -> None:
-    SNK_SMALL bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L92: class File(Resource):
 struct File : Resource {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    SNK_SMALL snakehead::Iterator<snakehead::str>* lines();
+    SNK_SMALL Iterator<str>* lines();
 
-    SNK_SMALL snakehead::Int write(snakehead::str s);
+    SNK_SMALL Int write(str s);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L104: @dataclass(frozen=True)
 // L105: class Vec:
 struct Vec {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
-    snakehead::Int y;
+    static const py::Descriptor descriptor;
+    Int x;
+    Int y;
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // L109: def __add__(self, other: Self) -> Self:
     SNK_SMALL Vec operator+(const Vec& other) const;
@@ -139,47 +144,47 @@ struct Vec {
     SNK_SMALL Vec unit() const;
 
     // L116: def times(self, k: int) -> Self:
-    SNK_SMALL Vec times(snakehead::Int k) const;
+    SNK_SMALL Vec times(Int k) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L120: @dataclass
 // L121: class Tree:
-struct Tree : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int value{};
-    snakehead::member<Tree> left{};
-    snakehead::member<Tree> right{};
+struct Tree : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int value{};
+    py::member<Tree> left{};
+    py::member<Tree> right{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int value, Tree* left = nullptr, Tree* right = nullptr);
+    void init_(Int value, Tree* left = nullptr, Tree* right = nullptr);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // L126: def total(self) -> int:
-    snakehead::Int total();
+    Int total();
 
     // L134: def copy(self) -> Self:
     SNK_SMALL Tree* copy();
 
     // L134: def copy(self) -> Self:
-    SNK_SMALL Tree* snk_h_new_0_Tree_3(snakehead::Int snk_h_maker_arg0, Tree* snk_h_maker_arg1,
+    SNK_SMALL Tree* snk_h_new_0_Tree_3(Int snk_h_maker_arg0, Tree* snk_h_maker_arg1,
             Tree* snk_h_maker_arg2);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L45: def chain(self) -> Iterator[Self]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Shape_chain final : snakehead::Generator<Shape*, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Shape_chain final : Generator<Shape*, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Shape* self = nullptr;
@@ -197,47 +202,46 @@ struct Shape_chain final : snakehead::Generator<Shape*, snakehead::NoneType, sna
     // The next value into `out`, or false when the generator is finished.
     bool next(Shape*& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L93: def lines(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct File_lines final
-        : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct File_lines final : Generator<str, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
+    void close_dropped() override { py::close_generator(this); }
     File* self = nullptr;
     Resource* snk_h_self_result_94_23 = nullptr;
     File* inner = nullptr;
     File* file_1 = nullptr;
     File* tmp_1 = nullptr;
-    snakehead::str item_1;
+    str item_1;
     File* with_1 = nullptr;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
 
     explicit File_lines(File* self);
 
     // L94: with: the body, to its next yield (false when it ends)
-    bool body_1(snakehead::str& out);
+    bool body_1(str& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::str& out);
+    bool snk_h_step(str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::str& out) override;
+    bool next(str& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L138: def main() -> None:

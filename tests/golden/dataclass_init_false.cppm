@@ -16,22 +16,27 @@ export module dataclass_init_false;
 
 import snakehead;
 
-export namespace snk::dataclass_init_false {
+namespace snk::dataclass_init_false {
 
-inline constexpr const char* snk_file_ = "dataclass_init_false.py";
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::dataclass_init_false
+
+export namespace snk::dataclass_init_false {
 
 // L7: @dataclass(init=False)
 // L8: class Temp:
-struct Temp : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Temp : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     double celsius{};
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Temp* snk_h_other) const;
@@ -42,33 +47,33 @@ struct Temp : snakehead::Object {
     // L14: def fahrenheit(self) -> float:
     SNK_SMALL double fahrenheit();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L18: @dataclass(init=False)
 // L19: class Range:
-struct Range : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int low{};
-    snakehead::Int high{};
+struct Range : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int low{};
+    Int high{};
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Range* snk_h_other) const;
 
     // L23: def __init__(self, high: int) -> None:
-    void init_(snakehead::Int high);
+    void init_(Int high);
 
     // L29: def size(self) -> int:
-    SNK_SMALL snakehead::Int size();
+    SNK_SMALL Int size();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: def main() -> None:

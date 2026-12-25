@@ -24,6 +24,12 @@ export module compression._streams;
 
 import snakehead;
 
+namespace snk::compression::_streams {
+
+namespace py = snakehead;
+
+}  // namespace snk::compression::_streams
+
 export namespace snk::compression::_streams {
 
 // ../../stdlib/compression/_streams.py's top, which the initialisation runs.

@@ -12,12 +12,17 @@ export module fault_continuation_line;
 
 import snakehead;
 
+namespace snk::fault_continuation_line {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::fault_continuation_line
+
 export namespace snk::fault_continuation_line {
 
-inline constexpr const char* snk_file_ = "fault_continuation_line.py";
-
 // L6: def pick(xs: list[int], i: int) -> int:
-SNK_SMALL snakehead::Int pick(snakehead::list<snakehead::Int> xs, snakehead::Int i);
+SNK_SMALL Int pick(list<Int> xs, Int i);
 
 // L12: def main() -> None:
 void main();

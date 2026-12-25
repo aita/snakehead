@@ -24,20 +24,23 @@ import functools;
 
 namespace snk::functools_cache_calls {
 
+using py::KeyError, py::RecursionError;
+
+constexpr const char* snk_file_ = "functools_cache_calls.py";
+
 // L13: @cache def deep(n: int) -> int:
-snakehead::Int _decorated_deep(snakehead::Int n)
+Int _decorated_deep(Int n)
 {
-    SNK_DEF_RECURSIVE("deep", 13, snakehead::Int);
+    SNK_DEF_RECURSIVE("deep", 13, Int);
 
     // L15: return 0 if n == 0 else 1 + deep(n - 1)
-    snakehead::Int value_1;  SNK_ROOTS(n, value_1, (snakehead::Int) snk_h_cached_deep_1);
+    Int value_1;  SNK_ROOTS(n, value_1, (Int) cached_deep_1);
     if (n == 0) {
-        value_1 = snakehead::Int(0);  SNK_KEEP(value_1);
+        value_1 = Int(0);  SNK_KEEP(value_1);
     } else {
-        snakehead::Int snk_h_cached_deep_1 =
-                ::snk::functools_cache_calls::snk_h_cached_deep(2, n - 1);
-                SNK_KEEP(snk_h_cached_deep_1); SNK_CHECK_GC(15);
-        value_1 = 1 + snk_h_cached_deep_1;  SNK_KEEP(value_1);
+        Int cached_deep_1 = functools_cache_calls::snk_h_cached_deep(2, n - 1);
+                SNK_KEEP(cached_deep_1); SNK_CHECK_GC(15);
+        value_1 = 1 + cached_deep_1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
@@ -47,81 +50,74 @@ snakehead::Int _decorated_deep(snakehead::Int n)
 namespace snk::functools_cache_calls {
 
 // L13: e def deep(n: int) -> int:
-snakehead::Int snk_h_cached_deep(snakehead::Int snk_h_how, snakehead::Int n)
+Int snk_h_cached_deep(Int how, Int n)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    std::pair<snakehead::Int, snakehead::Int> snk_h_key =
-            std::pair<snakehead::Int, snakehead::Int>{snk_h_how, n};
-            SNK_ROOTS_IN(snakehead::ctx(), n, snk_h_key);
+    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), n, key);
 
-    if (::snk::functools_cache_calls::snk_h_cache_deep.contains(snk_h_key)) {  SNK_KEEP(snk_h_key);
+    if (functools_cache_calls::snk_h_cache_deep.contains(key)) {  SNK_KEEP(key);
 
-        ::snk::functools_cache_calls::snk_h_hits_deep += 1;
-        ::snk::functools_cache_calls::snk_h_hits_deep =
-                snakehead::stored_global<snakehead::Int>(
-                ::snk::functools_cache_calls::snk_h_hits_deep);
+        functools_cache_calls::snk_h_hits_deep += 1;
+        functools_cache_calls::snk_h_hits_deep =
+                py::stored_global<Int>(functools_cache_calls::snk_h_hits_deep);
 
         // L13: cache
-        snakehead::Int item_1{};
-        SNK_REQUIRE(::snk::functools_cache_calls::snk_h_cache_deep.item(snk_h_key, item_1), 13);
+        Int item_1{};
+        SNK_REQUIRE(functools_cache_calls::snk_h_cache_deep.item(key, item_1), 13);
         return item_1;
-    } else {  SNK_KEEP(snk_h_key);
+    } else {  SNK_KEEP(key);
     }
 
-    ::snk::functools_cache_calls::snk_h_misses_deep += 1;
-    ::snk::functools_cache_calls::snk_h_misses_deep =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::functools_cache_calls::snk_h_misses_deep);
+    functools_cache_calls::snk_h_misses_deep += 1;
+    functools_cache_calls::snk_h_misses_deep =
+            py::stored_global<Int>(functools_cache_calls::snk_h_misses_deep);
 
-    snakehead::Int snk_h_result = ::snk::functools_cache_calls::_decorated_deep(n);  SNK_CHECK(13);
+    Int result = functools_cache_calls::_decorated_deep(n);  SNK_CHECK(13);
 
-    ::snk::functools_cache_calls::snk_h_cache_deep.set(snk_h_key, snk_h_result);
+    functools_cache_calls::snk_h_cache_deep.set(key, result);
 
-    return snk_h_result;
+    return result;
 }
 
 // L13: def deep(n: int) -> int:
-snakehead::Int snk_h_value_deep(snakehead::Int n)
+Int snk_h_value_deep(Int n)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     // L13: cache
-    snakehead::Int snk_h_cached_deep_1 = ::snk::functools_cache_calls::snk_h_cached_deep(2, n);
-            SNK_CHECK(13);
-    return snk_h_cached_deep_1;
+    Int cached_deep_1 = functools_cache_calls::snk_h_cached_deep(2, n);  SNK_CHECK(13);
+    return cached_deep_1;
 }
 
 // L13: def deep(n: int) -> int:
-SNK_SMALL snakehead::Int deep(snakehead::Int n)
+SNK_SMALL Int deep(Int n)
 {
-    SNK_DEF("deep", 13, snakehead::Int);  SNK_ROOTS((snakehead::Int) snk_h_cached_deep_1);
+    SNK_DEF("deep", 13, Int);  SNK_ROOTS((Int) cached_deep_1);
 
     // L13: cache
 
-    snakehead::Int snk_h_cached_deep_1 = ::snk::functools_cache_calls::snk_h_cached_deep(2, n);
-            SNK_KEEP(snk_h_cached_deep_1); SNK_CHECK_GC(13);
-    return snk_h_cached_deep_1;
+    Int cached_deep_1 = functools_cache_calls::snk_h_cached_deep(2, n);
+            SNK_KEEP(cached_deep_1); SNK_CHECK_GC(13);
+    return cached_deep_1;
 }
 
 // L13: def deep(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_deep()
 {
-    return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
-            ::snk::functools_cache_calls::snk_h_hits_deep,
-            ::snk::functools_cache_calls::snk_h_misses_deep,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::len(::snk::functools_cache_calls::snk_h_cache_deep));
+    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+            functools_cache_calls::snk_h_hits_deep, functools_cache_calls::snk_h_misses_deep,
+            Optional<Int>{py::nothing}, py::len(functools_cache_calls::snk_h_cache_deep));
 }
 
 // L13: def deep(n: int) -> int:
 void snk_h_clear_deep()
 {
-    ::snk::functools_cache_calls::snk_h_cache_deep.clear();
+    functools_cache_calls::snk_h_cache_deep.clear();
 
-    ::snk::functools_cache_calls::snk_h_hits_deep = 0;
+    functools_cache_calls::snk_h_hits_deep = 0;
 
-    ::snk::functools_cache_calls::snk_h_misses_deep = 0;
+    functools_cache_calls::snk_h_misses_deep = 0;
 }
 
 }  // namespace snk::functools_cache_calls
@@ -129,14 +125,12 @@ void snk_h_clear_deep()
 namespace snk::functools_cache_calls {
 
 // L18: @lru_cache(None) def pick(c: Color, xs: tuple[int, str], flag: bool = False) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> _decorated_pick(Color c,
-        std::pair<snakehead::Int, snakehead::str> xs, bool flag)
+SNK_SMALL list<Int> _decorated_pick(Color c, std::pair<Int, str> xs, bool flag)
 {
-    SNK_DEF("pick", 18, snakehead::list<snakehead::Int>);  SNK_ROOTS(xs);
+    SNK_DEF("pick", 18, list<Int>);  SNK_ROOTS(xs);
 
-    snakehead::print("pick", snakehead::str(enum_name_(c)), xs, flag);
-            SNK_KEEP(xs); SNK_CHECK_GC(20);
-    return snakehead::list<snakehead::Int>{std::get<0>(xs)};
+    py::print("pick", str(enum_name_(c)), xs, flag);  SNK_KEEP(xs); SNK_CHECK_GC(20);
+    return list<Int>{std::get<0>(xs)};
 }
 
 }  // namespace snk::functools_cache_calls
@@ -144,88 +138,77 @@ SNK_SMALL snakehead::list<snakehead::Int> _decorated_pick(Color c,
 namespace snk::functools_cache_calls {
 
 // L18: cache(None) def pick(c: Color, xs: tuple[int, str], flag: bool = False) -> list[int]:
-snakehead::list<snakehead::Int> snk_h_cached_pick(snakehead::Int snk_h_how, Color c,
-        std::pair<snakehead::Int, snakehead::str> xs, bool flag)
+list<Int> snk_h_cached_pick(Int how, Color c, std::pair<Int, str> xs, bool flag)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::Int>);
+    SNK_LIB_FRAME(list<Int>);
 
-    std::tuple<snakehead::Int, Color, std::pair<snakehead::Int, snakehead::str>, bool> snk_h_key =
-            std::tuple<snakehead::Int, Color, std::pair<snakehead::Int, snakehead::str>, bool>{
-            snk_h_how, c, xs, flag};  SNK_ROOTS_IN(snakehead::ctx(), xs, snk_h_key);
+    std::tuple<Int, Color, std::pair<Int, str>, bool> key =
+            std::tuple<Int, Color, std::pair<Int, str>, bool>{how, c, xs, flag};
+            SNK_ROOTS_IN(py::ctx(), xs, key);
 
-    if (::snk::functools_cache_calls::snk_h_cache_pick.contains(snk_h_key)) {  SNK_KEEP(snk_h_key);
+    if (functools_cache_calls::snk_h_cache_pick.contains(key)) {  SNK_KEEP(key);
 
-        ::snk::functools_cache_calls::snk_h_hits_pick += 1;
-        ::snk::functools_cache_calls::snk_h_hits_pick =
-                snakehead::stored_global<snakehead::Int>(
-                ::snk::functools_cache_calls::snk_h_hits_pick);
+        functools_cache_calls::snk_h_hits_pick += 1;
+        functools_cache_calls::snk_h_hits_pick =
+                py::stored_global<Int>(functools_cache_calls::snk_h_hits_pick);
 
         // L18: lru_cache(None)
-        snakehead::list<snakehead::Int> item_1 =
-                snakehead::unfilled<snakehead::list<snakehead::Int>>();
-        SNK_REQUIRE(::snk::functools_cache_calls::snk_h_cache_pick.item(snk_h_key, item_1), 18);
+        list<Int> item_1 = py::unfilled<list<Int>>();
+        SNK_REQUIRE(functools_cache_calls::snk_h_cache_pick.item(key, item_1), 18);
         return item_1;
-    } else {  SNK_KEEP(snk_h_key);
+    } else {  SNK_KEEP(key);
     }
 
-    ::snk::functools_cache_calls::snk_h_misses_pick += 1;
-    ::snk::functools_cache_calls::snk_h_misses_pick =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::functools_cache_calls::snk_h_misses_pick);
+    functools_cache_calls::snk_h_misses_pick += 1;
+    functools_cache_calls::snk_h_misses_pick =
+            py::stored_global<Int>(functools_cache_calls::snk_h_misses_pick);
 
-    snakehead::list<snakehead::Int> snk_h_result =
-            ::snk::functools_cache_calls::_decorated_pick(c, xs, flag);  SNK_CHECK(18);
+    list<Int> result = functools_cache_calls::_decorated_pick(c, xs, flag);  SNK_CHECK(18);
 
-    ::snk::functools_cache_calls::snk_h_cache_pick.set(snk_h_key, snk_h_result);
+    functools_cache_calls::snk_h_cache_pick.set(key, result);
 
-    return snk_h_result;
+    return result;
 }
 
 // L18: ache(None) def pick(c: Color, xs: tuple[int, str], flag: bool = False) -> list[int]:
-snakehead::list<snakehead::Int> snk_h_value_pick(Color c,
-        std::pair<snakehead::Int, snakehead::str> xs, bool flag)
+list<Int> snk_h_value_pick(Color c, std::pair<Int, str> xs, bool flag)
 {
-    SNK_LIB_FRAME(snakehead::list<snakehead::Int>);
+    SNK_LIB_FRAME(list<Int>);
 
     // L18: lru_cache(None)
-    snakehead::list<snakehead::Int> snk_h_cached_pick_1 =
-            ::snk::functools_cache_calls::snk_h_cached_pick(4, c, xs, flag);  SNK_CHECK(18);
-    return snk_h_cached_pick_1;
+    list<Int> cached_pick_1 = functools_cache_calls::snk_h_cached_pick(4, c, xs, flag);
+            SNK_CHECK(18);
+    return cached_pick_1;
 }
 
 // L18: che(None) def pick(c: Color, xs: tuple[int, str], flag: bool = False) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> pick(Color c,
-        std::pair<snakehead::Int, snakehead::str> xs, bool flag)
+SNK_SMALL list<Int> pick(Color c, std::pair<Int, str> xs, bool flag)
 {
-    SNK_DEF("pick", 18, snakehead::list<snakehead::Int>);
-    SNK_ROOTS((snakehead::list<snakehead::Int>) snk_h_cached_pick_1);
+    SNK_DEF("pick", 18, list<Int>);  SNK_ROOTS((list<Int>) cached_pick_1);
 
     // L18: lru_cache(None)
 
-    snakehead::list<snakehead::Int> snk_h_cached_pick_1 =
-            ::snk::functools_cache_calls::snk_h_cached_pick(4, c, xs, flag);
-            SNK_KEEP(snk_h_cached_pick_1); SNK_CHECK_GC(18);
-    return snk_h_cached_pick_1;
+    list<Int> cached_pick_1 = functools_cache_calls::snk_h_cached_pick(4, c, xs, flag);
+            SNK_KEEP(cached_pick_1); SNK_CHECK_GC(18);
+    return cached_pick_1;
 }
 
 // L18: he(None) def pick(c: Color, xs: tuple[int, str], flag: bool = False) -> list[int]:
 ::snk::functools::CacheInfo* snk_h_info_pick()
 {
-    return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
-            ::snk::functools_cache_calls::snk_h_hits_pick,
-            ::snk::functools_cache_calls::snk_h_misses_pick,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::len(::snk::functools_cache_calls::snk_h_cache_pick));
+    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+            functools_cache_calls::snk_h_hits_pick, functools_cache_calls::snk_h_misses_pick,
+            Optional<Int>{py::nothing}, py::len(functools_cache_calls::snk_h_cache_pick));
 }
 
 // L18: e(None) def pick(c: Color, xs: tuple[int, str], flag: bool = False) -> list[int]:
 void snk_h_clear_pick()
 {
-    ::snk::functools_cache_calls::snk_h_cache_pick.clear();
+    functools_cache_calls::snk_h_cache_pick.clear();
 
-    ::snk::functools_cache_calls::snk_h_hits_pick = 0;
+    functools_cache_calls::snk_h_hits_pick = 0;
 
-    ::snk::functools_cache_calls::snk_h_misses_pick = 0;
+    functools_cache_calls::snk_h_misses_pick = 0;
 }
 
 }  // namespace snk::functools_cache_calls
@@ -233,19 +216,18 @@ void snk_h_clear_pick()
 namespace snk::functools_cache_calls {
 
 // L24: @lru_cache(maxsize=1) def again(n: int) -> int:
-snakehead::Int _decorated_again(snakehead::Int n)
+Int _decorated_again(Int n)
 {
-    SNK_DEF_RECURSIVE("again", 24, snakehead::Int);  SNK_ROOTS(n, (snakehead::Int) value_1);
+    SNK_DEF_RECURSIVE("again", 24, Int);  SNK_ROOTS(n, (Int) value_1);
 
-    snakehead::print("again", n);  SNK_KEEP(n); SNK_CHECK_GC(26);
+    py::print("again", n);  SNK_KEEP(n); SNK_CHECK_GC(26);
     // L27: return n if n == 0 else again(n - 1) + 1
-    snakehead::Int value_1;  SNK_KEEP(value_1);
+    Int value_1;  SNK_KEEP(value_1);
     if (n == 0) {
         value_1 = n;  SNK_KEEP(value_1);
     } else {
-        snakehead::Int snk_h_cached_again_1 =
-                ::snk::functools_cache_calls::snk_h_cached_again(2, n - 1);  SNK_CHECK(27);
-        value_1 = snk_h_cached_again_1 + 1;  SNK_KEEP(value_1);
+        Int cached_again_1 = functools_cache_calls::snk_h_cached_again(2, n - 1);  SNK_CHECK(27);
+        value_1 = cached_again_1 + 1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
@@ -255,93 +237,86 @@ snakehead::Int _decorated_again(snakehead::Int n)
 namespace snk::functools_cache_calls {
 
 // L24: cache(maxsize=1) def again(n: int) -> int:
-snakehead::Int snk_h_cached_again(snakehead::Int snk_h_how, snakehead::Int n)
+Int snk_h_cached_again(Int how, Int n)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    std::pair<snakehead::Int, snakehead::Int> snk_h_key =
-            std::pair<snakehead::Int, snakehead::Int>{snk_h_how, n};
-    snakehead::Int snk_h_result;  SNK_ROOTS_IN(snakehead::ctx(), n, snk_h_key, snk_h_result);
+    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};
+    Int result;  SNK_ROOTS_IN(py::ctx(), n, key, result);
 
-    if (::snk::functools_cache_calls::snk_h_cache_again.contains(snk_h_key)) {  SNK_KEEP(snk_h_key);
+    if (functools_cache_calls::snk_h_cache_again.contains(key)) {  SNK_KEEP(key);
 
-        ::snk::functools_cache_calls::snk_h_hits_again += 1;
-        ::snk::functools_cache_calls::snk_h_hits_again =
-                snakehead::stored_global<snakehead::Int>(
-                ::snk::functools_cache_calls::snk_h_hits_again);
+        functools_cache_calls::snk_h_hits_again += 1;
+        functools_cache_calls::snk_h_hits_again =
+                py::stored_global<Int>(functools_cache_calls::snk_h_hits_again);
 
-        snk_h_result = ::snk::functools_cache_calls::snk_h_cache_again.pop(snk_h_key);
-                SNK_KEEP(snk_h_result, snk_h_key); SNK_CHECK(24);
+        result = functools_cache_calls::snk_h_cache_again.pop(key);
+                SNK_KEEP(result, key); SNK_CHECK(24);
 
-        ::snk::functools_cache_calls::snk_h_cache_again.set(snk_h_key, snk_h_result);
+        functools_cache_calls::snk_h_cache_again.set(key, result);
 
-        return snk_h_result;
-    } else {  SNK_KEEP(snk_h_key);
+        return result;
+    } else {  SNK_KEEP(key);
     }
 
-    ::snk::functools_cache_calls::snk_h_misses_again += 1;
-    ::snk::functools_cache_calls::snk_h_misses_again =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::functools_cache_calls::snk_h_misses_again);
+    functools_cache_calls::snk_h_misses_again += 1;
+    functools_cache_calls::snk_h_misses_again =
+            py::stored_global<Int>(functools_cache_calls::snk_h_misses_again);
 
-    snk_h_result = ::snk::functools_cache_calls::_decorated_again(n);
-            SNK_KEEP(snk_h_result); SNK_DROP(n); SNK_CHECK(24);
+    result = functools_cache_calls::_decorated_again(n);
+            SNK_KEEP(result); SNK_DROP(n); SNK_CHECK(24);
 
-    if (!::snk::functools_cache_calls::snk_h_cache_again.contains(snk_h_key)) {
-                SNK_KEEP(snk_h_key);
+    if (!functools_cache_calls::snk_h_cache_again.contains(key)) {  SNK_KEEP(key);
 
-        if (snakehead::len(::snk::functools_cache_calls::snk_h_cache_again) >= 1) {
-            ::snk::functools_cache_calls::snk_h_cache_again.drop_first();
+        if (py::len(functools_cache_calls::snk_h_cache_again) >= 1) {
+            functools_cache_calls::snk_h_cache_again.drop_first();
         }
 
-        ::snk::functools_cache_calls::snk_h_cache_again.set(snk_h_key, snk_h_result);
-    } else {  SNK_KEEP(snk_h_key);
+        functools_cache_calls::snk_h_cache_again.set(key, result);
+    } else {  SNK_KEEP(key);
     }
 
-    return snk_h_result;
+    return result;
 }
 
 // L24: ache(maxsize=1) def again(n: int) -> int:
-snakehead::Int snk_h_value_again(snakehead::Int n)
+Int snk_h_value_again(Int n)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     // L24: lru_cache(maxsize=1)
-    snakehead::Int snk_h_cached_again_1 = ::snk::functools_cache_calls::snk_h_cached_again(2, n);
-            SNK_CHECK(24);
-    return snk_h_cached_again_1;
+    Int cached_again_1 = functools_cache_calls::snk_h_cached_again(2, n);  SNK_CHECK(24);
+    return cached_again_1;
 }
 
 // L24: che(maxsize=1) def again(n: int) -> int:
-SNK_SMALL snakehead::Int again(snakehead::Int n)
+SNK_SMALL Int again(Int n)
 {
-    SNK_DEF("again", 24, snakehead::Int);  SNK_ROOTS((snakehead::Int) snk_h_cached_again_1);
+    SNK_DEF("again", 24, Int);  SNK_ROOTS((Int) cached_again_1);
 
     // L24: lru_cache(maxsize=1)
 
-    snakehead::Int snk_h_cached_again_1 = ::snk::functools_cache_calls::snk_h_cached_again(2, n);
-            SNK_KEEP(snk_h_cached_again_1); SNK_CHECK_GC(24);
-    return snk_h_cached_again_1;
+    Int cached_again_1 = functools_cache_calls::snk_h_cached_again(2, n);
+            SNK_KEEP(cached_again_1); SNK_CHECK_GC(24);
+    return cached_again_1;
 }
 
 // L24: he(maxsize=1) def again(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_again()
 {
-    return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
-            ::snk::functools_cache_calls::snk_h_hits_again,
-            ::snk::functools_cache_calls::snk_h_misses_again,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-            snakehead::len(::snk::functools_cache_calls::snk_h_cache_again));
+    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+            functools_cache_calls::snk_h_hits_again, functools_cache_calls::snk_h_misses_again,
+            Optional<Int>{py::some, 1}, py::len(functools_cache_calls::snk_h_cache_again));
 }
 
 // L24: e(maxsize=1) def again(n: int) -> int:
 void snk_h_clear_again()
 {
-    ::snk::functools_cache_calls::snk_h_cache_again.clear();
+    functools_cache_calls::snk_h_cache_again.clear();
 
-    ::snk::functools_cache_calls::snk_h_hits_again = 0;
+    functools_cache_calls::snk_h_hits_again = 0;
 
-    ::snk::functools_cache_calls::snk_h_misses_again = 0;
+    functools_cache_calls::snk_h_misses_again = 0;
 }
 
 }  // namespace snk::functools_cache_calls
@@ -349,14 +324,12 @@ void snk_h_clear_again()
 namespace snk::functools_cache_calls {
 
 // L30: @cache def maybe(s: str | None, k: int | None = None) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> _decorated_maybe(
-        std::variant<snakehead::str, std::monostate> s,
-        std::variant<snakehead::Int, std::monostate> k)
+SNK_SMALL Optional<str> _decorated_maybe(Optional<str> s, Optional<Int> k)
 {
-    SNK_DEF("maybe", 30, std::variant<snakehead::str, std::monostate>);  SNK_ROOTS(s, k);
+    SNK_DEF("maybe", 30, Optional<str>);  SNK_ROOTS(s, k);
 
-    snakehead::print("maybe", ::snk::functools_cache_calls::union_text_(s),
-            ::snk::functools_cache_calls::union_text_(k));  SNK_DROP(k); SNK_CHECK_GC(32);
+    py::print("maybe", functools_cache_calls::union_text_(s),
+            functools_cache_calls::union_text_(k));  SNK_DROP(k); SNK_CHECK_GC(32);
     return s;
 }
 
@@ -365,92 +338,77 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> _decorated_maybe(
 namespace snk::functools_cache_calls {
 
 // L30: e def maybe(s: str | None, k: int | None = None) -> str | None:
-std::variant<snakehead::str, std::monostate> snk_h_cached_maybe(snakehead::Int snk_h_how,
-        std::variant<snakehead::str, std::monostate> s,
-        std::variant<snakehead::Int, std::monostate> k)
+Optional<str> snk_h_cached_maybe(Int how, Optional<str> s, Optional<Int> k)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
+    SNK_LIB_FRAME(Optional<str>);
 
-    std::tuple<snakehead::Int, std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::Int, std::monostate>> snk_h_key =
-            std::tuple<snakehead::Int, std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::Int, std::monostate>>{snk_h_how, s, k};
-            SNK_ROOTS_IN(snakehead::ctx(), s, k, snk_h_key);
+    std::tuple<Int, Optional<str>, Optional<Int>> key =
+            std::tuple<Int, Optional<str>, Optional<Int>>{how, s, k};
+            SNK_ROOTS_IN(py::ctx(), s, k, key);
 
-    if (::snk::functools_cache_calls::snk_h_cache_maybe.contains(snk_h_key)) {  SNK_KEEP(snk_h_key);
+    if (functools_cache_calls::snk_h_cache_maybe.contains(key)) {  SNK_KEEP(key);
 
-        ::snk::functools_cache_calls::snk_h_hits_maybe += 1;
-        ::snk::functools_cache_calls::snk_h_hits_maybe =
-                snakehead::stored_global<snakehead::Int>(
-                ::snk::functools_cache_calls::snk_h_hits_maybe);
+        functools_cache_calls::snk_h_hits_maybe += 1;
+        functools_cache_calls::snk_h_hits_maybe =
+                py::stored_global<Int>(functools_cache_calls::snk_h_hits_maybe);
 
         // L30: cache
-        std::variant<snakehead::str, std::monostate> item_1{};
-        SNK_REQUIRE(::snk::functools_cache_calls::snk_h_cache_maybe.item(snk_h_key, item_1), 30);
+        Optional<str> item_1{};
+        SNK_REQUIRE(functools_cache_calls::snk_h_cache_maybe.item(key, item_1), 30);
         return item_1;
-    } else {  SNK_KEEP(snk_h_key);
+    } else {  SNK_KEEP(key);
     }
 
-    ::snk::functools_cache_calls::snk_h_misses_maybe += 1;
-    ::snk::functools_cache_calls::snk_h_misses_maybe =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::functools_cache_calls::snk_h_misses_maybe);
+    functools_cache_calls::snk_h_misses_maybe += 1;
+    functools_cache_calls::snk_h_misses_maybe =
+            py::stored_global<Int>(functools_cache_calls::snk_h_misses_maybe);
 
-    std::variant<snakehead::str, std::monostate> snk_h_result =
-            ::snk::functools_cache_calls::_decorated_maybe(s, k);  SNK_CHECK(30);
+    Optional<str> result = functools_cache_calls::_decorated_maybe(s, k);  SNK_CHECK(30);
 
-    ::snk::functools_cache_calls::snk_h_cache_maybe.set(snk_h_key, snk_h_result);
+    functools_cache_calls::snk_h_cache_maybe.set(key, result);
 
-    return snk_h_result;
+    return result;
 }
 
 // L30: def maybe(s: str | None, k: int | None = None) -> str | None:
-std::variant<snakehead::str, std::monostate> snk_h_value_maybe(
-        std::variant<snakehead::str, std::monostate> s,
-        std::variant<snakehead::Int, std::monostate> k)
+Optional<str> snk_h_value_maybe(Optional<str> s, Optional<Int> k)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
+    SNK_LIB_FRAME(Optional<str>);
 
     // L30: cache
-    std::variant<snakehead::str, std::monostate> snk_h_cached_maybe_1 =
-            ::snk::functools_cache_calls::snk_h_cached_maybe(3, s, k);  SNK_CHECK(30);
-    return snk_h_cached_maybe_1;
+    Optional<str> cached_maybe_1 = functools_cache_calls::snk_h_cached_maybe(3, s, k);
+            SNK_CHECK(30);
+    return cached_maybe_1;
 }
 
 // L30: def maybe(s: str | None, k: int | None = None) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> maybe(
-        std::variant<snakehead::str, std::monostate> s,
-        std::variant<snakehead::Int, std::monostate> k)
+SNK_SMALL Optional<str> maybe(Optional<str> s, Optional<Int> k)
 {
-    SNK_DEF("maybe", 30, std::variant<snakehead::str, std::monostate>);
-    SNK_ROOTS((std::variant<snakehead::str, std::monostate>) snk_h_cached_maybe_1);
+    SNK_DEF("maybe", 30, Optional<str>);  SNK_ROOTS((Optional<str>) cached_maybe_1);
 
     // L30: cache
 
-    std::variant<snakehead::str, std::monostate> snk_h_cached_maybe_1 =
-            ::snk::functools_cache_calls::snk_h_cached_maybe(3, s, k);
-            SNK_KEEP(snk_h_cached_maybe_1); SNK_CHECK_GC(30);
-    return snk_h_cached_maybe_1;
+    Optional<str> cached_maybe_1 = functools_cache_calls::snk_h_cached_maybe(3, s, k);
+            SNK_KEEP(cached_maybe_1); SNK_CHECK_GC(30);
+    return cached_maybe_1;
 }
 
 // L30: def maybe(s: str | None, k: int | None = None) -> str | None:
 ::snk::functools::CacheInfo* snk_h_info_maybe()
 {
-    return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
-            ::snk::functools_cache_calls::snk_h_hits_maybe,
-            ::snk::functools_cache_calls::snk_h_misses_maybe,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::len(::snk::functools_cache_calls::snk_h_cache_maybe));
+    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+            functools_cache_calls::snk_h_hits_maybe, functools_cache_calls::snk_h_misses_maybe,
+            Optional<Int>{py::nothing}, py::len(functools_cache_calls::snk_h_cache_maybe));
 }
 
 // L30: def maybe(s: str | None, k: int | None = None) -> str | None:
 void snk_h_clear_maybe()
 {
-    ::snk::functools_cache_calls::snk_h_cache_maybe.clear();
+    functools_cache_calls::snk_h_cache_maybe.clear();
 
-    ::snk::functools_cache_calls::snk_h_hits_maybe = 0;
+    functools_cache_calls::snk_h_hits_maybe = 0;
 
-    ::snk::functools_cache_calls::snk_h_misses_maybe = 0;
+    functools_cache_calls::snk_h_misses_maybe = 0;
 }
 
 }  // namespace snk::functools_cache_calls
@@ -458,11 +416,11 @@ void snk_h_clear_maybe()
 namespace snk::functools_cache_calls {
 
 // L36: @cache def now() -> int:
-SNK_SMALL snakehead::Int _decorated_now()
+SNK_SMALL Int _decorated_now()
 {
-    SNK_DEF("now", 36, snakehead::Int);
+    SNK_DEF("now", 36, Int);
 
-    snakehead::print("now");
+    py::print("now");
     return 7;
 }
 
@@ -471,90 +429,84 @@ SNK_SMALL snakehead::Int _decorated_now()
 namespace snk::functools_cache_calls {
 
 // L36: e def now() -> int:
-snakehead::Int snk_h_cached_now(snakehead::Int snk_h_how)
+Int snk_h_cached_now(Int how)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    snakehead::Int snk_h_key = snk_h_how;  SNK_ROOTS_IN(snakehead::ctx(), snk_h_key);
+    Int key = how;  SNK_ROOTS_IN(py::ctx(), key);
 
-    if (::snk::functools_cache_calls::snk_h_cache_now.contains(snk_h_key)) {  SNK_KEEP(snk_h_key);
+    if (functools_cache_calls::snk_h_cache_now.contains(key)) {  SNK_KEEP(key);
 
-        ::snk::functools_cache_calls::snk_h_hits_now += 1;
-        ::snk::functools_cache_calls::snk_h_hits_now =
-                snakehead::stored_global<snakehead::Int>(
-                ::snk::functools_cache_calls::snk_h_hits_now);
+        functools_cache_calls::snk_h_hits_now += 1;
+        functools_cache_calls::snk_h_hits_now =
+                py::stored_global<Int>(functools_cache_calls::snk_h_hits_now);
 
         // L36: cache
-        snakehead::Int item_1{};
-        SNK_REQUIRE(::snk::functools_cache_calls::snk_h_cache_now.item(snk_h_key, item_1), 36);
+        Int item_1{};
+        SNK_REQUIRE(functools_cache_calls::snk_h_cache_now.item(key, item_1), 36);
         return item_1;
-    } else {  SNK_KEEP(snk_h_key);
+    } else {  SNK_KEEP(key);
     }
 
-    ::snk::functools_cache_calls::snk_h_misses_now += 1;
-    ::snk::functools_cache_calls::snk_h_misses_now =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::functools_cache_calls::snk_h_misses_now);
+    functools_cache_calls::snk_h_misses_now += 1;
+    functools_cache_calls::snk_h_misses_now =
+            py::stored_global<Int>(functools_cache_calls::snk_h_misses_now);
 
-    snakehead::Int snk_h_result = ::snk::functools_cache_calls::_decorated_now();  SNK_CHECK(36);
+    Int result = functools_cache_calls::_decorated_now();  SNK_CHECK(36);
 
-    ::snk::functools_cache_calls::snk_h_cache_now.set(snk_h_key, snk_h_result);
+    functools_cache_calls::snk_h_cache_now.set(key, result);
 
-    return snk_h_result;
+    return result;
 }
 
 // L36: def now() -> int:
-snakehead::Int snk_h_value_now()
+Int snk_h_value_now()
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     // L36: cache
-    snakehead::Int snk_h_cached_now_1 = ::snk::functools_cache_calls::snk_h_cached_now(1);
-            SNK_CHECK(36);
-    return snk_h_cached_now_1;
+    Int cached_now_1 = functools_cache_calls::snk_h_cached_now(1);  SNK_CHECK(36);
+    return cached_now_1;
 }
 
 // L36: def now() -> int:
-SNK_SMALL snakehead::Int now()
+SNK_SMALL Int now()
 {
-    SNK_DEF("now", 36, snakehead::Int);  SNK_ROOTS((snakehead::Int) snk_h_cached_now_1);
+    SNK_DEF("now", 36, Int);  SNK_ROOTS((Int) cached_now_1);
 
     // L36: cache
 
-    snakehead::Int snk_h_cached_now_1 = ::snk::functools_cache_calls::snk_h_cached_now(1);
-            SNK_KEEP(snk_h_cached_now_1); SNK_CHECK_GC(36);
-    return snk_h_cached_now_1;
+    Int cached_now_1 = functools_cache_calls::snk_h_cached_now(1);
+            SNK_KEEP(cached_now_1); SNK_CHECK_GC(36);
+    return cached_now_1;
 }
 
 // L36: def now() -> int:
 ::snk::functools::CacheInfo* snk_h_info_now()
 {
-    return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
-            ::snk::functools_cache_calls::snk_h_hits_now,
-            ::snk::functools_cache_calls::snk_h_misses_now,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::len(::snk::functools_cache_calls::snk_h_cache_now));
+    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+            functools_cache_calls::snk_h_hits_now, functools_cache_calls::snk_h_misses_now,
+            Optional<Int>{py::nothing}, py::len(functools_cache_calls::snk_h_cache_now));
 }
 
 // L36: def now() -> int:
 void snk_h_clear_now()
 {
-    ::snk::functools_cache_calls::snk_h_cache_now.clear();
+    functools_cache_calls::snk_h_cache_now.clear();
 
-    ::snk::functools_cache_calls::snk_h_hits_now = 0;
+    functools_cache_calls::snk_h_hits_now = 0;
 
-    ::snk::functools_cache_calls::snk_h_misses_now = 0;
+    functools_cache_calls::snk_h_misses_now = 0;
 }
 
 // L42: def apply(f: Callable[[int], int], n: int) -> int:
-SNK_SMALL snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int n)
+SNK_SMALL Int apply(fn<Int(Int)> f, Int n)
 {
-    SNK_DEF("apply", 42, snakehead::Int);
-    SNK_ROOTS(f, n, (snakehead::Int) result_1, (snakehead::Int) result_2);
+    SNK_DEF("apply", 42, Int);  SNK_ROOTS(f, n, (Int) result_1, (Int) result_2);
 
     // L43: return f(n) + f(n)
-    snakehead::Int result_1 = f(n);  SNK_KEEP(result_1, n); SNK_CHECK_GC(43);
-    snakehead::Int result_2 = f(n);  SNK_KEEP(result_2, n); SNK_DROP(f, n); SNK_CHECK_GC(43);
+    Int result_1 = f(n);  SNK_KEEP(result_1, n); SNK_CHECK_GC(43);
+    Int result_2 = f(n);  SNK_KEEP(result_2, n); SNK_DROP(f, n); SNK_CHECK_GC(43);
     return result_1 + result_2;
 }
 
@@ -562,106 +514,79 @@ SNK_SMALL snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, 
 void main()
 {
     SNK_DEF("main", 46, void);
-    SNK_ROOTS((snakehead::Int) snk_h_cached_deep_1, (snakehead::list<snakehead::Int>) a,
-            (snakehead::list<snakehead::Int>) snk_h_cached_pick_1,
-            (snakehead::list<snakehead::Int>) snk_h_cached_pick_2,
-            (snakehead::list<snakehead::Int>) snk_h_cached_pick_3,
-            (snakehead::Int) snk_h_cached_again_1, (snakehead::Int) snk_h_cached_again_2,
-            (std::variant<snakehead::str, std::monostate>) snk_h_cached_maybe_1,
-            (std::variant<snakehead::str, std::monostate>) snk_h_cached_maybe_2,
-            (std::variant<snakehead::str, std::monostate>) snk_h_cached_maybe_3,
-            (std::variant<snakehead::str, std::monostate>) snk_h_cached_maybe_4,
-            (std::variant<snakehead::str, std::monostate>) snk_h_cached_maybe_5,
-            (snakehead::Int) snk_h_cached_now_1, (snakehead::Int) snk_h_cached_now_2,
-            (snakehead::Int) apply_1);
+    SNK_ROOTS((Int) cached_deep_1, (list<Int>) a, (list<Int>) cached_pick_1,
+            (list<Int>) cached_pick_2, (list<Int>) cached_pick_3, (Int) cached_again_1,
+            (Int) cached_again_2, (Optional<str>) cached_maybe_1, (Optional<str>) cached_maybe_2,
+            (Optional<str>) cached_maybe_3, (Optional<str>) cached_maybe_4,
+            (Optional<str>) cached_maybe_5, (Int) cached_now_1, (Int) cached_now_2, (Int) apply_1);
 
     // L47: print(deep(150))  # (a deep one: functools_cache_depth.py)
-    snakehead::Int snk_h_cached_deep_1 = ::snk::functools_cache_calls::snk_h_cached_deep(2, 150);
-            SNK_KEEP(snk_h_cached_deep_1); SNK_CHECK_GC(47);
-    snakehead::print(snk_h_cached_deep_1);  SNK_KEEP(snk_h_cached_deep_1); SNK_CHECK_GC(47);
-    snakehead::list<snakehead::Int> a =
-            ::snk::functools_cache_calls::snk_h_cached_pick(3, Color::RED,
-            std::pair<snakehead::Int, snakehead::str>{1, "x"}, false);  SNK_KEEP(a); SNK_CHECK(48);
+    Int cached_deep_1 = functools_cache_calls::snk_h_cached_deep(2, 150);
+            SNK_KEEP(cached_deep_1); SNK_CHECK_GC(47);
+    py::print(cached_deep_1);  SNK_KEEP(cached_deep_1); SNK_CHECK_GC(47);
+    list<Int> a = functools_cache_calls::snk_h_cached_pick(3, Color::RED,
+            std::pair<Int, str>{1, "x"}, false);  SNK_KEEP(a); SNK_CHECK(48);
     a.append(5);
     // L50: print(
     //          pick(Color.RED, (1, "x")),
     //          pick(Color.BLUE, (1, "x"), flag=True),
     //          pick(Color.RED, (1, "x"), False),
     //      )
-    snakehead::list<snakehead::Int> snk_h_cached_pick_1 =
-            ::snk::functools_cache_calls::snk_h_cached_pick(3, Color::RED,
-            std::pair<snakehead::Int, snakehead::str>{1, "x"}, false);
-            SNK_KEEP(snk_h_cached_pick_1); SNK_CHECK(51);
-    snakehead::list<snakehead::Int> snk_h_cached_pick_2 =
-            ::snk::functools_cache_calls::snk_h_cached_pick(18, Color::BLUE,
-            std::pair<snakehead::Int, snakehead::str>{1, "x"}, true);
-            SNK_KEEP(snk_h_cached_pick_2); SNK_CHECK(52);
-    snakehead::list<snakehead::Int> snk_h_cached_pick_3 =
-            ::snk::functools_cache_calls::snk_h_cached_pick(4, Color::RED,
-            std::pair<snakehead::Int, snakehead::str>{1, "x"}, false);
-            SNK_KEEP(snk_h_cached_pick_3); SNK_CHECK(53);
-    snakehead::print(
-            snakehead::line_arg(snk_h_cached_pick_1),
-            snakehead::line_arg(snk_h_cached_pick_2),
-            snakehead::line_arg(snk_h_cached_pick_3));
-            SNK_DROP(snk_h_cached_pick_1, snk_h_cached_pick_2, snk_h_cached_pick_3);
-            SNK_CHECK_GC(53);
+    list<Int> cached_pick_1 = functools_cache_calls::snk_h_cached_pick(3, Color::RED,
+            std::pair<Int, str>{1, "x"}, false);  SNK_KEEP(cached_pick_1); SNK_CHECK(51);
+    list<Int> cached_pick_2 = functools_cache_calls::snk_h_cached_pick(18, Color::BLUE,
+            std::pair<Int, str>{1, "x"}, true);  SNK_KEEP(cached_pick_2); SNK_CHECK(52);
+    list<Int> cached_pick_3 = functools_cache_calls::snk_h_cached_pick(4, Color::RED,
+            std::pair<Int, str>{1, "x"}, false);  SNK_KEEP(cached_pick_3); SNK_CHECK(53);
+    py::print(
+            py::line_arg(cached_pick_1),
+            py::line_arg(cached_pick_2),
+            py::line_arg(cached_pick_3));
+            SNK_DROP(cached_pick_1, cached_pick_2, cached_pick_3); SNK_CHECK_GC(53);
     // L55: print(again(3), again(3), again.cache_info())
-    snakehead::Int snk_h_cached_again_1 = ::snk::functools_cache_calls::snk_h_cached_again(2, 3);
-            SNK_KEEP(snk_h_cached_again_1); SNK_CHECK(55);
-    snakehead::Int snk_h_cached_again_2 = ::snk::functools_cache_calls::snk_h_cached_again(2, 3);
-            SNK_KEEP(snk_h_cached_again_2); SNK_CHECK(55);
-    snakehead::print(snk_h_cached_again_1, snk_h_cached_again_2,
-            ::snk::functools_cache_calls::snk_h_info_again());
-            SNK_KEEP(snk_h_cached_again_1, snk_h_cached_again_2); SNK_CHECK_GC(55);
+    Int cached_again_1 = functools_cache_calls::snk_h_cached_again(2, 3);
+            SNK_KEEP(cached_again_1); SNK_CHECK(55);
+    Int cached_again_2 = functools_cache_calls::snk_h_cached_again(2, 3);
+            SNK_KEEP(cached_again_2); SNK_CHECK(55);
+    py::print(cached_again_1, cached_again_2, functools_cache_calls::snk_h_info_again());
+            SNK_KEEP(cached_again_1, cached_again_2); SNK_CHECK_GC(55);
     // L56: print(maybe(None), maybe(None), maybe("a", 1), maybe("a", k=1), maybe("a", 1))
-    std::variant<snakehead::str, std::monostate> snk_h_cached_maybe_1 =
-            ::snk::functools_cache_calls::snk_h_cached_maybe(2,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-            SNK_KEEP(snk_h_cached_maybe_1); SNK_CHECK(56);
-    std::variant<snakehead::str, std::monostate> snk_h_cached_maybe_2 =
-            ::snk::functools_cache_calls::snk_h_cached_maybe(2,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-            SNK_KEEP(snk_h_cached_maybe_2); SNK_CHECK(56);
-    std::variant<snakehead::str, std::monostate> snk_h_cached_maybe_3 =
-            ::snk::functools_cache_calls::snk_h_cached_maybe(3,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "a"},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
-            SNK_KEEP(snk_h_cached_maybe_3); SNK_CHECK(56);
-    std::variant<snakehead::str, std::monostate> snk_h_cached_maybe_4 =
-            ::snk::functools_cache_calls::snk_h_cached_maybe(10,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "a"},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
-            SNK_KEEP(snk_h_cached_maybe_4); SNK_CHECK(56);
-    std::variant<snakehead::str, std::monostate> snk_h_cached_maybe_5 =
-            ::snk::functools_cache_calls::snk_h_cached_maybe(3,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "a"},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
-            SNK_KEEP(snk_h_cached_maybe_5); SNK_DROP(a); SNK_CHECK(56);
-    snakehead::print(::snk::functools_cache_calls::union_text_(snk_h_cached_maybe_1),
-            ::snk::functools_cache_calls::union_text_(snk_h_cached_maybe_2),
-            ::snk::functools_cache_calls::union_text_(snk_h_cached_maybe_3),
-            ::snk::functools_cache_calls::union_text_(snk_h_cached_maybe_4),
-            ::snk::functools_cache_calls::union_text_(snk_h_cached_maybe_5));
-            SNK_DROP(snk_h_cached_maybe_1, snk_h_cached_maybe_2, snk_h_cached_maybe_3);
-            SNK_DROP(snk_h_cached_maybe_4, snk_h_cached_maybe_5); SNK_CHECK_GC(56);
+    Optional<str> cached_maybe_1 = functools_cache_calls::snk_h_cached_maybe(2,
+            Optional<str>{py::nothing}, Optional<Int>{py::nothing});
+            SNK_KEEP(cached_maybe_1); SNK_CHECK(56);
+    Optional<str> cached_maybe_2 = functools_cache_calls::snk_h_cached_maybe(2,
+            Optional<str>{py::nothing}, Optional<Int>{py::nothing});
+            SNK_KEEP(cached_maybe_2); SNK_CHECK(56);
+    Optional<str> cached_maybe_3 = functools_cache_calls::snk_h_cached_maybe(3,
+            Optional<str>{py::some, "a"}, Optional<Int>{py::some, 1});
+            SNK_KEEP(cached_maybe_3); SNK_CHECK(56);
+    Optional<str> cached_maybe_4 = functools_cache_calls::snk_h_cached_maybe(10,
+            Optional<str>{py::some, "a"}, Optional<Int>{py::some, 1});
+            SNK_KEEP(cached_maybe_4); SNK_CHECK(56);
+    Optional<str> cached_maybe_5 = functools_cache_calls::snk_h_cached_maybe(3,
+            Optional<str>{py::some, "a"}, Optional<Int>{py::some, 1});
+            SNK_KEEP(cached_maybe_5); SNK_DROP(a); SNK_CHECK(56);
+    py::print(functools_cache_calls::union_text_(cached_maybe_1),
+            functools_cache_calls::union_text_(cached_maybe_2),
+            functools_cache_calls::union_text_(cached_maybe_3),
+            functools_cache_calls::union_text_(cached_maybe_4),
+            functools_cache_calls::union_text_(cached_maybe_5));
+            SNK_DROP(cached_maybe_1, cached_maybe_2, cached_maybe_3, cached_maybe_4);
+            SNK_DROP(cached_maybe_5); SNK_CHECK_GC(56);
     // L57: print(now(), now(), now.cache_info())
-    snakehead::Int snk_h_cached_now_1 = ::snk::functools_cache_calls::snk_h_cached_now(1);
-            SNK_KEEP(snk_h_cached_now_1); SNK_CHECK(57);
-    snakehead::Int snk_h_cached_now_2 = ::snk::functools_cache_calls::snk_h_cached_now(1);
-            SNK_KEEP(snk_h_cached_now_2); SNK_CHECK(57);
-    snakehead::print(snk_h_cached_now_1, snk_h_cached_now_2,
-            ::snk::functools_cache_calls::snk_h_info_now());
-            SNK_KEEP(snk_h_cached_now_1, snk_h_cached_now_2); SNK_CHECK_GC(57);
+    Int cached_now_1 = functools_cache_calls::snk_h_cached_now(1);
+            SNK_KEEP(cached_now_1); SNK_CHECK(57);
+    Int cached_now_2 = functools_cache_calls::snk_h_cached_now(1);
+            SNK_KEEP(cached_now_2); SNK_CHECK(57);
+    py::print(cached_now_1, cached_now_2, functools_cache_calls::snk_h_info_now());
+            SNK_KEEP(cached_now_1, cached_now_2); SNK_CHECK_GC(57);
     // L58: print(apply(again, 2), again.cache_info())
-    snakehead::Int apply_1 = ::snk::functools_cache_calls::apply(
-            ::snk::functools_cache_calls::snk_h_value_again, 2);  SNK_KEEP(apply_1); SNK_CHECK(58);
-    snakehead::print(apply_1, ::snk::functools_cache_calls::snk_h_info_again());
+    Int apply_1 = functools_cache_calls::apply(functools_cache_calls::snk_h_value_again, 2);
+            SNK_KEEP(apply_1); SNK_CHECK(58);
+    py::print(apply_1, functools_cache_calls::snk_h_info_again());
             SNK_KEEP(apply_1); SNK_CHECK_GC(58);
-    ::snk::functools_cache_calls::snk_h_clear_again();
-    snakehead::print(::snk::functools_cache_calls::snk_h_info_again());  SNK_CHECK_GC(60);
+    functools_cache_calls::snk_h_clear_again();
+    py::print(functools_cache_calls::snk_h_info_again());  SNK_CHECK_GC(60);
 }
 
 }  // namespace snk::functools_cache_calls
@@ -669,20 +594,18 @@ void main()
 namespace snk::functools_cache_calls {
 
 // L63: @cache def fail(n: int) -> int:
-snakehead::Int _decorated_fail(snakehead::Int n)
+Int _decorated_fail(Int n)
 {
-    SNK_DEF_RECURSIVE("fail", 63, snakehead::Int);
-    SNK_ROOTS(n, (snakehead::Int) snk_h_cached_fail_1);
+    SNK_DEF_RECURSIVE("fail", 63, Int);  SNK_ROOTS(n, (Int) cached_fail_1);
 
     if (n == 0) {
         // L66: raise KeyError("zero")
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                snakehead::box(snakehead::str("zero"))), 66);
+        SNK_RAISE(py::exception_with<KeyError>(py::box(str("zero"))), 66);
     }
     // L67: return fail(n - 1)
-    snakehead::Int snk_h_cached_fail_1 = ::snk::functools_cache_calls::snk_h_cached_fail(2, n - 1);
-            SNK_KEEP(snk_h_cached_fail_1); SNK_DROP(n); SNK_CHECK_GC(67);
-    return snk_h_cached_fail_1;
+    Int cached_fail_1 = functools_cache_calls::snk_h_cached_fail(2, n - 1);
+            SNK_KEEP(cached_fail_1); SNK_DROP(n); SNK_CHECK_GC(67);
+    return cached_fail_1;
 }
 
 }  // namespace snk::functools_cache_calls
@@ -690,181 +613,157 @@ snakehead::Int _decorated_fail(snakehead::Int n)
 namespace snk::functools_cache_calls {
 
 // L63: e def fail(n: int) -> int:
-snakehead::Int snk_h_cached_fail(snakehead::Int snk_h_how, snakehead::Int n)
+Int snk_h_cached_fail(Int how, Int n)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    std::pair<snakehead::Int, snakehead::Int> snk_h_key =
-            std::pair<snakehead::Int, snakehead::Int>{snk_h_how, n};
-            SNK_ROOTS_IN(snakehead::ctx(), n, snk_h_key);
+    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), n, key);
 
-    if (::snk::functools_cache_calls::snk_h_cache_fail.contains(snk_h_key)) {  SNK_KEEP(snk_h_key);
+    if (functools_cache_calls::snk_h_cache_fail.contains(key)) {  SNK_KEEP(key);
 
-        ::snk::functools_cache_calls::snk_h_hits_fail += 1;
-        ::snk::functools_cache_calls::snk_h_hits_fail =
-                snakehead::stored_global<snakehead::Int>(
-                ::snk::functools_cache_calls::snk_h_hits_fail);
+        functools_cache_calls::snk_h_hits_fail += 1;
+        functools_cache_calls::snk_h_hits_fail =
+                py::stored_global<Int>(functools_cache_calls::snk_h_hits_fail);
 
         // L63: cache
-        snakehead::Int item_1{};
-        SNK_REQUIRE(::snk::functools_cache_calls::snk_h_cache_fail.item(snk_h_key, item_1), 63);
+        Int item_1{};
+        SNK_REQUIRE(functools_cache_calls::snk_h_cache_fail.item(key, item_1), 63);
         return item_1;
-    } else {  SNK_KEEP(snk_h_key);
+    } else {  SNK_KEEP(key);
     }
 
-    ::snk::functools_cache_calls::snk_h_misses_fail += 1;
-    ::snk::functools_cache_calls::snk_h_misses_fail =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::functools_cache_calls::snk_h_misses_fail);
+    functools_cache_calls::snk_h_misses_fail += 1;
+    functools_cache_calls::snk_h_misses_fail =
+            py::stored_global<Int>(functools_cache_calls::snk_h_misses_fail);
 
-    snakehead::Int snk_h_result = ::snk::functools_cache_calls::_decorated_fail(n);  SNK_CHECK(63);
+    Int result = functools_cache_calls::_decorated_fail(n);  SNK_CHECK(63);
 
-    ::snk::functools_cache_calls::snk_h_cache_fail.set(snk_h_key, snk_h_result);
+    functools_cache_calls::snk_h_cache_fail.set(key, result);
 
-    return snk_h_result;
+    return result;
 }
 
 // L63: def fail(n: int) -> int:
-snakehead::Int snk_h_value_fail(snakehead::Int n)
+Int snk_h_value_fail(Int n)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     // L63: cache
-    snakehead::Int snk_h_cached_fail_1 = ::snk::functools_cache_calls::snk_h_cached_fail(2, n);
-            SNK_CHECK(63);
-    return snk_h_cached_fail_1;
+    Int cached_fail_1 = functools_cache_calls::snk_h_cached_fail(2, n);  SNK_CHECK(63);
+    return cached_fail_1;
 }
 
 // L63: def fail(n: int) -> int:
-SNK_SMALL snakehead::Int fail(snakehead::Int n)
+SNK_SMALL Int fail(Int n)
 {
-    SNK_DEF("fail", 63, snakehead::Int);  SNK_ROOTS((snakehead::Int) snk_h_cached_fail_1);
+    SNK_DEF("fail", 63, Int);  SNK_ROOTS((Int) cached_fail_1);
 
     // L63: cache
 
-    snakehead::Int snk_h_cached_fail_1 = ::snk::functools_cache_calls::snk_h_cached_fail(2, n);
-            SNK_KEEP(snk_h_cached_fail_1); SNK_CHECK_GC(63);
-    return snk_h_cached_fail_1;
+    Int cached_fail_1 = functools_cache_calls::snk_h_cached_fail(2, n);
+            SNK_KEEP(cached_fail_1); SNK_CHECK_GC(63);
+    return cached_fail_1;
 }
 
 // L63: def fail(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_fail()
 {
-    return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
-            ::snk::functools_cache_calls::snk_h_hits_fail,
-            ::snk::functools_cache_calls::snk_h_misses_fail,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::len(::snk::functools_cache_calls::snk_h_cache_fail));
+    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+            functools_cache_calls::snk_h_hits_fail, functools_cache_calls::snk_h_misses_fail,
+            Optional<Int>{py::nothing}, py::len(functools_cache_calls::snk_h_cache_fail));
 }
 
 // L63: def fail(n: int) -> int:
 void snk_h_clear_fail()
 {
-    ::snk::functools_cache_calls::snk_h_cache_fail.clear();
+    functools_cache_calls::snk_h_cache_fail.clear();
 
-    ::snk::functools_cache_calls::snk_h_hits_fail = 0;
+    functools_cache_calls::snk_h_hits_fail = 0;
 
-    ::snk::functools_cache_calls::snk_h_misses_fail = 0;
+    functools_cache_calls::snk_h_misses_fail = 0;
 }
 
 // functools_cache_calls.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((snakehead::str) tmp_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) tmp_1);
 
-    ::snk::functools_cache_calls::snk_h_cache_deep =
-            snakehead::stored_global<snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
-            snakehead::Int>>(
-            snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>());
+    functools_cache_calls::snk_h_cache_deep =
+            py::stored_global<dict<std::pair<Int, Int>, Int>>(dict<std::pair<Int, Int>, Int>());
             SNK_GC();
 
-    ::snk::functools_cache_calls::snk_h_hits_deep = 0;
+    functools_cache_calls::snk_h_hits_deep = 0;
 
-    ::snk::functools_cache_calls::snk_h_misses_deep = 0;
+    functools_cache_calls::snk_h_misses_deep = 0;
 
-    ::snk::functools_cache_calls::snk_h_cache_pick =
-            snakehead::stored_global<snakehead::dict<std::tuple<snakehead::Int, Color,
-            std::pair<snakehead::Int, snakehead::str>, bool>,
-            snakehead::list<snakehead::Int>>>(
-            snakehead::dict<std::tuple<snakehead::Int, Color,
-            std::pair<snakehead::Int, snakehead::str>, bool>, snakehead::list<snakehead::Int>>());
+    functools_cache_calls::snk_h_cache_pick =
+            py::stored_global<dict<std::tuple<Int, Color, std::pair<Int, str>, bool>, list<Int>>>(
+            dict<std::tuple<Int, Color, std::pair<Int, str>, bool>, list<Int>>());  SNK_GC();
+
+    functools_cache_calls::snk_h_hits_pick = 0;
+
+    functools_cache_calls::snk_h_misses_pick = 0;
+
+    functools_cache_calls::snk_h_cache_again =
+            py::stored_global<dict<std::pair<Int, Int>, Int>>(dict<std::pair<Int, Int>, Int>());
             SNK_GC();
 
-    ::snk::functools_cache_calls::snk_h_hits_pick = 0;
+    functools_cache_calls::snk_h_hits_again = 0;
 
-    ::snk::functools_cache_calls::snk_h_misses_pick = 0;
+    functools_cache_calls::snk_h_misses_again = 0;
 
-    ::snk::functools_cache_calls::snk_h_cache_again =
-            snakehead::stored_global<snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
-            snakehead::Int>>(
-            snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>());
+    functools_cache_calls::snk_h_cache_maybe =
+            py::stored_global<dict<std::tuple<Int, Optional<str>, Optional<Int>>, Optional<str>>>(
+            dict<std::tuple<Int, Optional<str>, Optional<Int>>, Optional<str>>());  SNK_GC();
+
+    functools_cache_calls::snk_h_hits_maybe = 0;
+
+    functools_cache_calls::snk_h_misses_maybe = 0;
+
+    functools_cache_calls::snk_h_cache_now = py::stored_global<dict<Int, Int>>(dict<Int, Int>());
             SNK_GC();
 
-    ::snk::functools_cache_calls::snk_h_hits_again = 0;
+    functools_cache_calls::snk_h_hits_now = 0;
 
-    ::snk::functools_cache_calls::snk_h_misses_again = 0;
+    functools_cache_calls::snk_h_misses_now = 0;
 
-    ::snk::functools_cache_calls::snk_h_cache_maybe =
-            snakehead::stored_global<snakehead::dict<std::tuple<snakehead::Int,
-            std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::Int, std::monostate>>,
-            std::variant<snakehead::str, std::monostate>>>(
-            snakehead::dict<std::tuple<snakehead::Int, std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::Int, std::monostate>>,
-            std::variant<snakehead::str, std::monostate>>());  SNK_GC();
-
-    ::snk::functools_cache_calls::snk_h_hits_maybe = 0;
-
-    ::snk::functools_cache_calls::snk_h_misses_maybe = 0;
-
-    ::snk::functools_cache_calls::snk_h_cache_now =
-            snakehead::stored_global<snakehead::dict<snakehead::Int, snakehead::Int>>(
-            snakehead::dict<snakehead::Int, snakehead::Int>());  SNK_GC();
-
-    ::snk::functools_cache_calls::snk_h_hits_now = 0;
-
-    ::snk::functools_cache_calls::snk_h_misses_now = 0;
-
-    ::snk::functools_cache_calls::snk_h_cache_fail =
-            snakehead::stored_global<snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
-            snakehead::Int>>(
-            snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>());
+    functools_cache_calls::snk_h_cache_fail =
+            py::stored_global<dict<std::pair<Int, Int>, Int>>(dict<std::pair<Int, Int>, Int>());
             SNK_GC();
 
-    ::snk::functools_cache_calls::snk_h_hits_fail = 0;
+    functools_cache_calls::snk_h_hits_fail = 0;
 
-    ::snk::functools_cache_calls::snk_h_misses_fail = 0;
+    functools_cache_calls::snk_h_misses_fail = 0;
 
-    ::snk::functools_cache_calls::main();  SNK_CHECK(70);
+    functools_cache_calls::main();  SNK_CHECK(70);
     SNK_TRY {
-        ::snk::functools_cache_calls::snk_h_clear_deep();
-        ::snk::functools_cache_calls::snk_h_cached_deep(2, 5000);  SNK_CHECK(73);
-    } SNK_EXCEPT(snakehead::RecursionError, e) {
+        functools_cache_calls::snk_h_clear_deep();
+        functools_cache_calls::snk_h_cached_deep(2, 5000);  SNK_CHECK(73);
+    } SNK_EXCEPT(RecursionError, e) {
         // L75: print("RecursionError", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
-        snakehead::print("RecursionError", tmp_1);
-                SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(75);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
+        py::print("RecursionError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(75);
     } SNK_END_TRY
-    ::snk::functools_cache_calls::snk_h_cached_fail(2, 2);  SNK_CHECK(76);
+    functools_cache_calls::snk_h_cached_fail(2, 2);  SNK_CHECK(76);
 }
 
 // The module's initialisation (functools_cache_calls.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -874,7 +773,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::functools_cache_calls::snk_h_init();  SNK_CHECK(1);
+    functools_cache_calls::snk_h_init();  SNK_CHECK(1);
 }
 
 }  // namespace snk::functools_cache_calls

@@ -3,4 +3,4 @@ module std_calendar_dates (std_calendar_dates.py)
 imports calendar datetime
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError, KeyboardInterrupt, StopIteration, UnicodeEncodeError; may allocate
 def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError, KeyboardInterrupt, StopIteration, UnicodeEncodeError; may allocate
-cpp-interface a5f506b67e8450f416783c1c5ae5d173
+cpp-interface 32406074b181bd7ab5d4846c1ef05f56

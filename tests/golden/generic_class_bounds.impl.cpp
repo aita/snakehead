@@ -17,10 +17,12 @@ import snakehead;
 
 namespace snk::generic_class_bounds {
 
+using py::Int;
+
 // L6: def __init__(self, name: str) -> None:
-SNK_SMALL void Shape::init_(snakehead::str name)
+SNK_SMALL void Shape::init_(str name)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
 }
 
 // L9: def area(self) -> float:
@@ -42,79 +44,76 @@ SNK_SMALL void Rect::init_(double w, double h)
 // L19: def area(self) -> float:
 SNK_SMALL double Rect::area()
 {
-    return w * h;
+    return this->w * this->h;
 }
 
 // L58: def main() -> None:
 void main()
 {
     SNK_DEF("main", 58, void);
-    SNK_ROOTS((snakehead::stack<Gallery<Rect*>>) gallery_obj,
-            (snakehead::stack<Gallery<Shape*>>) gallery_obj_1,
-            (snakehead::stack<Tally<snakehead::Int>>) tally_obj,
-            (snakehead::stack<Tally<double>>) tally_obj_1, (Rect*) rect_1, (Gallery<Rect*>*) g,
-            (Rect*) biggest_1, (Gallery<Shape*>*) shapes, (Shape*) biggest_2,
-            (Tally<snakehead::Int>*) ints, (Tally<double>*) floats);
+    SNK_ROOTS((py::stack<Gallery<Rect*>>) gallery_obj, (py::stack<Gallery<Shape*>>) gallery_obj_1,
+            (py::stack<Tally<Int>>) tally_obj, (py::stack<Tally<double>>) tally_obj_1,
+            (Rect*) rect_1, (Gallery<Rect*>*) g, (Rect*) biggest_1, (Gallery<Shape*>*) shapes,
+            (Shape*) biggest_2, (Tally<Int>*) ints, (Tally<double>*) floats);
 
-    snakehead::stack<Gallery<Rect*>> gallery_obj;  SNK_KEEP(gallery_obj);
-    snakehead::stack<Gallery<Shape*>> gallery_obj_1;  SNK_KEEP(gallery_obj_1);
-    snakehead::stack<Tally<snakehead::Int>> tally_obj;  SNK_KEEP(tally_obj);
-    snakehead::stack<Tally<double>> tally_obj_1;  SNK_KEEP(tally_obj_1);
+    py::stack<Gallery<Rect*>> gallery_obj;  SNK_KEEP(gallery_obj);
+    py::stack<Gallery<Shape*>> gallery_obj_1;  SNK_KEEP(gallery_obj_1);
+    py::stack<Tally<Int>> tally_obj;  SNK_KEEP(tally_obj);
+    py::stack<Tally<double>> tally_obj_1;  SNK_KEEP(tally_obj_1);
     // L59: g = Gallery(Rect(1.0, 2.0))
-    Rect* rect_1 = snakehead::init(snakehead::make<Rect>(), 1.0, 2.0);
-            SNK_KEEP(rect_1); SNK_CHECK(59);
-    Gallery<Rect*>* g = snakehead::init_rooted(gallery_obj.make(), rect_1);
+    Rect* rect_1 = py::init(py::make<Rect>(), 1.0, 2.0);  SNK_KEEP(rect_1); SNK_CHECK(59);
+    Gallery<Rect*>* g = py::init_rooted(gallery_obj.make(), rect_1);
             SNK_KEEP(g); SNK_DROP(rect_1); SNK_CHECK_GC(59);
     // L60: g.add(Rect(3.0, 1.5))
-    Rect* rect_2 = snakehead::init(snakehead::make<Rect>(), 3.0, 1.5);  SNK_CHECK(60);
+    Rect* rect_2 = py::init(py::make<Rect>(), 3.0, 1.5);  SNK_CHECK(60);
     g->add(rect_2);
     // L61: print(g.total(), g.names(), g.biggest().w)
     double total_1 = g->total();  SNK_CHECK(61);
-    snakehead::str names_1 = g->names();  SNK_CHECK(61);
+    str names_1 = g->names();  SNK_CHECK(61);
     Rect* biggest_1 = g->biggest();  SNK_KEEP(biggest_1); SNK_DROP(g); SNK_CHECK(61);
-    snakehead::print(total_1, names_1, biggest_1->w);  SNK_DROP(biggest_1); SNK_CHECK_GC(61);
-    Gallery<Shape*>* shapes = snakehead::init_rooted(gallery_obj_1.make(),
-            snakehead::init(snakehead::make<Shape>(), "dot"));  SNK_KEEP(shapes); SNK_CHECK_GC(62);
+    py::print(total_1, names_1, biggest_1->w);  SNK_DROP(biggest_1); SNK_CHECK_GC(61);
+    Gallery<Shape*>* shapes = py::init_rooted(gallery_obj_1.make(),
+            py::init(py::make<Shape>(), "dot"));  SNK_KEEP(shapes); SNK_CHECK_GC(62);
     // L63: shapes.add(Rect(2.0, 2.0))
-    Rect* rect_3 = snakehead::init(snakehead::make<Rect>(), 2.0, 2.0);  SNK_CHECK(63);
+    Rect* rect_3 = py::init(py::make<Rect>(), 2.0, 2.0);  SNK_CHECK(63);
     shapes->add(rect_3);
     // L64: print(shapes.total(), shapes.names(), shapes.biggest().name)
     double total_2 = shapes->total();  SNK_CHECK(64);
-    snakehead::str names_2 = shapes->names();  SNK_CHECK(64);
+    str names_2 = shapes->names();  SNK_CHECK(64);
     Shape* biggest_2 = shapes->biggest();  SNK_KEEP(biggest_2); SNK_DROP(shapes); SNK_CHECK(64);
-    snakehead::print(total_2, names_2, biggest_2->name);  SNK_DROP(biggest_2); SNK_CHECK_GC(64);
-    Tally<snakehead::Int>* ints = snakehead::init(tally_obj.make(), 3);  SNK_KEEP(ints); SNK_GC();
+    py::print(total_2, names_2, biggest_2->name);  SNK_DROP(biggest_2); SNK_CHECK_GC(64);
+    Tally<Int>* ints = py::init(tally_obj.make(), 3);  SNK_KEEP(ints); SNK_GC();
     ints->add(4);  SNK_CHECK(66);
-    Tally<double>* floats = snakehead::init(tally_obj_1.make(), 0.5);  SNK_KEEP(floats); SNK_GC();
+    Tally<double>* floats = py::init(tally_obj_1.make(), 0.5);  SNK_KEEP(floats); SNK_GC();
     floats->add(0.25);  SNK_CHECK(68);
     // L69: print(ints.total, ints.over(5), floats.total, floats.over(1.0))
-    snakehead::Int snk_u = ints->total;
+    Int snk_u = ints->total;
     bool over_1 = ints->over(5);  SNK_DROP(ints); SNK_CHECK(69);
     double snk_u_1 = floats->total;
     bool over_2 = floats->over(1.0);  SNK_DROP(floats); SNK_CHECK(69);
-    snakehead::print(snk_u, over_1, snk_u_1, over_2);  SNK_CHECK_GC(69);
+    py::print(snk_u, over_1, snk_u_1, over_2);  SNK_CHECK_GC(69);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Shape::trace_fields(snakehead::Tracer& t) const
+void Shape::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->name);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Shape, "Shape", "__main__");
 
-void Rect::trace_fields(snakehead::Tracer& t) const
+void Rect::trace_fields(py::Tracer& t) const
 {
     Shape::trace_fields(t);
-    snakehead::trace(t, this->w);
-    snakehead::trace(t, this->h);
+    py::trace(t, this->w);
+    py::trace(t, this->h);
 }
 
-const snakehead::GcType Rect::gc_type{sizeof(Rect), &snakehead::trace_object<Rect>,
-        Shape::gc_type.finalize, false, 0, &Rect::descriptor};
-const snakehead::Descriptor Rect::descriptor{"Rect", &Shape::descriptor, &Rect::gc_type, "__main__",
-        snakehead::type_id("__main__", "Rect"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Rect>, 1, snakehead::ancestors<Shape>};
+const py::GcType Rect::gc_type{sizeof(Rect), &py::trace_object<Rect>, Shape::gc_type.finalize,
+        false, 0, &Rect::descriptor};
+const py::Descriptor Rect::descriptor{"Rect", &Shape::descriptor, &Rect::gc_type, "__main__",
+        py::type_id("__main__", "Rect"), py::Kind::Class, 0, py::object_offset_of<Rect>, 1,
+        py::ancestors<Shape>};
 
 }  // namespace snk::generic_class_bounds

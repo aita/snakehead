@@ -21,39 +21,32 @@ import snakehead;
 
 namespace snk::keyerror_enum_key {
 
+using py::KeyError, py::list;
+
+constexpr const char* snk_file_ = "keyerror_enum_key.py";
+
 // keyerror_enum_key.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::Int) i_1, (snakehead::Int) i_2, (snakehead::Int) i_3,
-            (snakehead::Int) i_4, (snakehead::Int) i_5, (snakehead::Int) i_6, (snakehead::Int) i_7,
-            (snakehead::Int) i_8, (snakehead::Int) i_9, (snakehead::Int) i_10,
-            (snakehead::Int) i_11, (snakehead::Int) snk_h_print_arg0_50_8,
-            (snakehead::str) snk_h_print_arg2_50_8, (snakehead::frozenset<Col>) tmp_4,
-            (snakehead::frozenset<Col>) tmp_5, (snakehead::Int) snk_u, (snakehead::set<Col>) tmp_6);
+    SNK_ROOTS((Int) i_1, (Int) i_2, (Int) i_3, (Int) i_4, (Int) i_5, (Int) i_6, (Int) i_7,
+            (Int) i_8, (Int) i_9, (Int) i_10, (Int) i_11, (Int) print_arg0, (str) print_arg2,
+            (frozenset<Col>) tmp_4, (frozenset<Col>) tmp_5, (Int) snk_u, (set<Col>) tmp_6);
 
-    ::snk::keyerror_enum_key::de = snakehead::stored_global<snakehead::dict<Col, snakehead::Int>>(
-            snakehead::dict<Col, snakehead::Int>());  SNK_GC();
-    ::snk::keyerror_enum_key::dn = snakehead::stored_global<snakehead::dict<N, snakehead::Int>>(
-            snakehead::dict<N, snakehead::Int>());  SNK_GC();
-    ::snk::keyerror_enum_key::db = snakehead::stored_global<snakehead::dict<bool, snakehead::Int>>(
-            snakehead::dict<bool, snakehead::Int>());  SNK_GC();
-    ::snk::keyerror_enum_key::df =
-            snakehead::stored_global<snakehead::dict<snakehead::frozenset<Col>, snakehead::Int>>(
-            snakehead::dict<snakehead::frozenset<Col>, snakehead::Int>());  SNK_GC();
-    ::snk::keyerror_enum_key::dt =
-            snakehead::stored_global<snakehead::dict<std::pair<Col, bool>, snakehead::Int>>(
-            snakehead::dict<std::pair<Col, bool>, snakehead::Int>());  SNK_GC();
-    ::snk::keyerror_enum_key::sc = snakehead::stored_global<snakehead::set<Col>>(
-            snakehead::set<Col>());  SNK_GC();
-    ::snk::keyerror_enum_key::ds =
-            snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Int>>(
-            snakehead::dict<snakehead::str, snakehead::Int>());  SNK_GC();
+    keyerror_enum_key::de = py::stored_global<dict<Col, Int>>(dict<Col, Int>());  SNK_GC();
+    keyerror_enum_key::dn = py::stored_global<dict<N, Int>>(dict<N, Int>());  SNK_GC();
+    keyerror_enum_key::db = py::stored_global<dict<bool, Int>>(dict<bool, Int>());  SNK_GC();
+    keyerror_enum_key::df = py::stored_global<dict<frozenset<Col>, Int>>(
+            dict<frozenset<Col>, Int>());  SNK_GC();
+    keyerror_enum_key::dt = py::stored_global<dict<std::pair<Col, bool>, Int>>(
+            dict<std::pair<Col, bool>, Int>());  SNK_GC();
+    keyerror_enum_key::sc = py::stored_global<set<Col>>(set<Col>());  SNK_GC();
+    keyerror_enum_key::ds = py::stored_global<dict<str, Int>>(dict<str, Int>());  SNK_GC();
     for (std::int64_t i_i_1 = 0; i_i_1 < 12; ) {  SNK_GC_POLL(23);
-        const std::int64_t i_i_1_end_1 = snakehead::range_block_end(i_i_1, 12, 1);
+        const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 12, 1);
         for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
-            ::snk::keyerror_enum_key::i = i_i_1;
-            ::snk::keyerror_enum_key::snk_h_set_i = true;
+            keyerror_enum_key::i = i_i_1;
+            keyerror_enum_key::snk_h_set_i = true;
             SNK_TRY {
                 // L25: if i == 0:
                 //          print(de[Col.G])
@@ -79,12 +72,12 @@ void snk_h_top()
                 //          del db[False]
                 //      else:
                 //          print(db.pop(True))
-                snakehead::Int i_1 = ::snk::keyerror_enum_key::i;  SNK_KEEP(i_1);
+                Int i_1 = keyerror_enum_key::i;  SNK_KEEP(i_1);
                 if (i_1 == 0) {
                     // L26: print(de[Col.G])
-                    snakehead::Int item_1{};
-                    SNK_REQUIRE(::snk::keyerror_enum_key::de.item(Col::G, item_1), 26);
-                    snakehead::print(item_1);  SNK_CHECK(26);
+                    Int item_1{};
+                    SNK_REQUIRE(keyerror_enum_key::de.item(Col::G, item_1), 26);
+                    py::print(item_1);  SNK_CHECK(26);
                 } else {
                     // L27: elif i == 1:
                     //          print(dn[N.A])
@@ -108,12 +101,12 @@ void snk_h_top()
                     //          del db[False]
                     //      else:
                     //          print(db.pop(True))
-                    snakehead::Int i_2 = ::snk::keyerror_enum_key::i;  SNK_KEEP(i_2);
+                    Int i_2 = keyerror_enum_key::i;  SNK_KEEP(i_2);
                     if (i_2 == 1) {
                         // L28: print(dn[N.A])
-                        snakehead::Int item_2{};
-                        SNK_REQUIRE(::snk::keyerror_enum_key::dn.item(N::A, item_2), 28);
-                        snakehead::print(item_2);  SNK_CHECK(28);
+                        Int item_2{};
+                        SNK_REQUIRE(keyerror_enum_key::dn.item(N::A, item_2), 28);
+                        py::print(item_2);  SNK_CHECK(28);
                     } else {
                         // L29: elif i == 2:
                         //          print(db[True])
@@ -135,12 +128,12 @@ void snk_h_top()
                         //          del db[False]
                         //      else:
                         //          print(db.pop(True))
-                        snakehead::Int i_3 = ::snk::keyerror_enum_key::i;  SNK_KEEP(i_3);
+                        Int i_3 = keyerror_enum_key::i;  SNK_KEEP(i_3);
                         if (i_3 == 2) {
                             // L30: print(db[True])
-                            snakehead::Int item_3{};
-                            SNK_REQUIRE(::snk::keyerror_enum_key::db.item(true, item_3), 30);
-                            snakehead::print(item_3);  SNK_CHECK(30);
+                            Int item_3{};
+                            SNK_REQUIRE(keyerror_enum_key::db.item(true, item_3), 30);
+                            py::print(item_3);  SNK_CHECK(30);
                         } else {
                             // L31: elif i == 3:
                             //          print(df[frozenset([Col.G])])
@@ -160,15 +153,14 @@ void snk_h_top()
                             //          del db[False]
                             //      else:
                             //          print(db.pop(True))
-                            snakehead::Int i_4 = ::snk::keyerror_enum_key::i;  SNK_KEEP(i_4);
+                            Int i_4 = keyerror_enum_key::i;  SNK_KEEP(i_4);
                             if (i_4 == 3) {
                                 // L32: print(df[frozenset([Col.G])])
-                                snakehead::frozenset<Col> tmp_1 =
-                                        snakehead::frozenset_of(snakehead::list<Col>{Col::G});
+                                frozenset<Col> tmp_1 = py::frozenset_of(list<Col>{Col::G});
                                         SNK_CHECK(32);
-                                snakehead::Int item_4{};
-                                SNK_REQUIRE(::snk::keyerror_enum_key::df.item(tmp_1, item_4), 32);
-                                snakehead::print(item_4);  SNK_CHECK(32);
+                                Int item_4{};
+                                SNK_REQUIRE(keyerror_enum_key::df.item(tmp_1, item_4), 32);
+                                py::print(item_4);  SNK_CHECK(32);
                             } else {
                                 // L33: elif i == 4:
                                 //          print(dt[(Col.R, False)])
@@ -186,13 +178,13 @@ void snk_h_top()
                                 //          del db[False]
                                 //      else:
                                 //          print(db.pop(True))
-                                snakehead::Int i_5 = ::snk::keyerror_enum_key::i;  SNK_KEEP(i_5);
+                                Int i_5 = keyerror_enum_key::i;  SNK_KEEP(i_5);
                                 if (i_5 == 4) {
                                     // L34: print(dt[(Col.R, False)])
-                                    snakehead::Int item_5{};
-                                    SNK_REQUIRE(::snk::keyerror_enum_key::dt.item(
+                                    Int item_5{};
+                                    SNK_REQUIRE(keyerror_enum_key::dt.item(
                                             std::pair<Col, bool>{Col::R, false}, item_5), 34);
-                                    snakehead::print(item_5);  SNK_CHECK(34);
+                                    py::print(item_5);  SNK_CHECK(34);
                                 } else {
                                     // L35: elif i == 5:
                                     //          sc.remove(Col.R)
@@ -208,10 +200,9 @@ void snk_h_top()
                                     //          del db[False]
                                     //      else:
                                     //          print(db.pop(True))
-                                    snakehead::Int i_6 = ::snk::keyerror_enum_key::i;
-                                            SNK_KEEP(i_6);
+                                    Int i_6 = keyerror_enum_key::i;  SNK_KEEP(i_6);
                                     if (i_6 == 5) {
-                                        ::snk::keyerror_enum_key::sc.remove(Col::R);  SNK_CHECK(36);
+                                        keyerror_enum_key::sc.remove(Col::R);  SNK_CHECK(36);
                                     } else {
                                         // L37: elif i == 6:
                                         //          print(de.pop(Col.R))
@@ -225,14 +216,12 @@ void snk_h_top()
                                         //          del db[False]
                                         //      else:
                                         //          print(db.pop(True))
-                                        snakehead::Int i_7 = ::snk::keyerror_enum_key::i;
-                                                SNK_KEEP(i_7);
+                                        Int i_7 = keyerror_enum_key::i;  SNK_KEEP(i_7);
                                         if (i_7 == 6) {
                                             // L38: print(de.pop(Col.R))
-                                            snakehead::Int tmp_2 =
-                                                    ::snk::keyerror_enum_key::de.pop(Col::R);
+                                            Int tmp_2 = keyerror_enum_key::de.pop(Col::R);
                                                     SNK_CHECK(38);
-                                            snakehead::print(tmp_2);  SNK_CHECK(38);
+                                            py::print(tmp_2);  SNK_CHECK(38);
                                         } else {
                                             // L39: elif i == 7:
                                             //          del de[Col.R]
@@ -244,11 +233,9 @@ void snk_h_top()
                                             //          del db[False]
                                             //      else:
                                             //          print(db.pop(True))
-                                            snakehead::Int i_8 = ::snk::keyerror_enum_key::i;
-                                                    SNK_KEEP(i_8);
+                                            Int i_8 = keyerror_enum_key::i;  SNK_KEEP(i_8);
                                             if (i_8 == 7) {
-                                                ::snk::keyerror_enum_key::de.erase(Col::R);
-                                                        SNK_CHECK(40);
+                                                keyerror_enum_key::de.erase(Col::R);  SNK_CHECK(40);
                                             } else {
                                                 // L41: elif i == 8:
                                                 //          de[Col.G] += 1
@@ -258,13 +245,12 @@ void snk_h_top()
                                                 //          del db[False]
                                                 //      else:
                                                 //          print(db.pop(True))
-                                                snakehead::Int i_9 = ::snk::keyerror_enum_key::i;
-                                                        SNK_KEEP(i_9);
+                                                Int i_9 = keyerror_enum_key::i;  SNK_KEEP(i_9);
                                                 if (i_9 == 8) {
                                                     // L42: de[Col.G] += 1
                                                     Col target_1 = Col::G;
-                                                    SNK_REQUIRE(::snk::keyerror_enum_key::de.update(
-                                                            target_1, snakehead::aug_add{}, 1), 42);
+                                                    SNK_REQUIRE(keyerror_enum_key::de.update(
+                                                            target_1, py::aug_add{}, 1), 42);
                                                 } else {
                                                     // L43: elif i == 9:
                                                     //          print(ds["a"])
@@ -272,33 +258,29 @@ void snk_h_top()
                                                     //          del db[False]
                                                     //      else:
                                                     //          print(db.pop(True))
-                                                    snakehead::Int i_10 =
-                                                            ::snk::keyerror_enum_key::i;
+                                                    Int i_10 = keyerror_enum_key::i;
                                                             SNK_KEEP(i_10);
                                                     if (i_10 == 9) {
                                                         // L44: print(ds["a"])
-                                                        snakehead::Int item_7{};
-                                                        SNK_REQUIRE(
-                                                                ::snk::keyerror_enum_key::ds.item(
-                                                                "a", item_7), 44);
-                                                        snakehead::print(item_7);  SNK_CHECK(44);
+                                                        Int item_7{};
+                                                        SNK_REQUIRE(keyerror_enum_key::ds.item("a",
+                                                                item_7), 44);
+                                                        py::print(item_7);  SNK_CHECK(44);
                                                     } else {
                                                         // L45: elif i == 10:
                                                         //          del db[False]
                                                         //      else:
                                                         //          print(db.pop(True))
-                                                        snakehead::Int i_11 =
-                                                                ::snk::keyerror_enum_key::i;
+                                                        Int i_11 = keyerror_enum_key::i;
                                                                 SNK_KEEP(i_11);
                                                         if (i_11 == 10) {
-                                                            ::snk::keyerror_enum_key::db.erase(
-                                                                    false);  SNK_CHECK(46);
+                                                            keyerror_enum_key::db.erase(false);
+                                                                    SNK_CHECK(46);
                                                         } else {
                                                             // L48: print(db.pop(True))
-                                                            snakehead::Int tmp_3 =
-                                                                    ::snk::keyerror_enum_key::db.pop(
+                                                            Int tmp_3 = keyerror_enum_key::db.pop(
                                                                     true);  SNK_CHECK(48);
-                                                            snakehead::print(tmp_3);  SNK_CHECK(48);
+                                                            py::print(tmp_3);  SNK_CHECK(48);
                                                         }
                                                     }
                                                 }
@@ -310,45 +292,35 @@ void snk_h_top()
                         }
                     }
                 }
-            } SNK_EXCEPT(snakehead::KeyError, e) {
+            } SNK_EXCEPT(KeyError, e) {
                 // L50: print(i, e, repr(e))
                 // L50: print(i, e, repr(e))
-                snakehead::Int i_12 = ::snk::keyerror_enum_key::i;
-                snakehead::Int snk_h_print_arg0_50_8 = i_12;  SNK_KEEP(snk_h_print_arg0_50_8);
-                snakehead::str snk_h_print_arg2_50_8 = snakehead::exception_repr(e);
-                        SNK_KEEP(snk_h_print_arg2_50_8); SNK_CHECK(50);
-                snakehead::str snk_h_print_text1_50_8 = snakehead::exception_str(e);  SNK_CHECK(50);
-                snakehead::print(snk_h_print_arg0_50_8, snk_h_print_text1_50_8,
-                        snk_h_print_arg2_50_8);
-                        SNK_KEEP(snk_h_print_arg0_50_8, snk_h_print_arg2_50_8);
-                        SNK_DROP(snk_h_print_arg2_50_8); SNK_CHECK(50);
+                Int i_12 = keyerror_enum_key::i;
+                Int print_arg0 = i_12;  SNK_KEEP(print_arg0);
+                str print_arg2 = py::exception_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK(50);
+                str print_text1 = py::exception_str(e);  SNK_CHECK(50);
+                py::print(print_arg0, print_text1, print_arg2);
+                        SNK_KEEP(print_arg0, print_arg2); SNK_DROP(print_arg2); SNK_CHECK(50);
             } SNK_END_TRY
         }
     }
 
     // L52: fs = frozenset([Col.G])
-    snakehead::frozenset<Col> tmp_4 = snakehead::frozenset_of(snakehead::list<Col>{Col::G});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(52);
-    ::snk::keyerror_enum_key::fs = snakehead::stored_global<snakehead::frozenset<Col>>(tmp_4);
+    frozenset<Col> tmp_4 = py::frozenset_of(list<Col>{Col::G});  SNK_KEEP(tmp_4); SNK_CHECK_GC(52);
+    keyerror_enum_key::fs = py::stored_global<frozenset<Col>>(tmp_4);
             SNK_DROP(tmp_4); SNK_CHECK(52);
-    ::snk::keyerror_enum_key::s2 = snakehead::stored_global<snakehead::set<Col>>(
-            snakehead::set<Col>{Col::R});
+    keyerror_enum_key::s2 = py::stored_global<set<Col>>(set<Col>{Col::R});
     // L54: t = frozenset({Col.G})
-    snakehead::frozenset<Col> tmp_5 = snakehead::frozenset_of(snakehead::set<Col>{Col::G});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(54);
-    ::snk::keyerror_enum_key::t = snakehead::stored_global<snakehead::frozenset<Col>>(tmp_5);
+    frozenset<Col> tmp_5 = py::frozenset_of(set<Col>{Col::G});  SNK_KEEP(tmp_5); SNK_CHECK_GC(54);
+    keyerror_enum_key::t = py::stored_global<frozenset<Col>>(tmp_5);
             SNK_DROP(tmp_5); SNK_CHECK(54);
-    snakehead::print(snakehead::len(::snk::keyerror_enum_key::s2),
-            ::snk::keyerror_enum_key::fs == ::snk::keyerror_enum_key::t,
-            ::snk::keyerror_enum_key::fs.contains(Col::G),
-            snakehead::len(::snk::keyerror_enum_key::fs));  SNK_GC();
+    py::print(py::len(keyerror_enum_key::s2), keyerror_enum_key::fs == keyerror_enum_key::t,
+            keyerror_enum_key::fs.contains(Col::G), py::len(keyerror_enum_key::fs));  SNK_GC();
     // L56: print(len({fs, t}), set([Col.G]) == {Col.G})
-    snakehead::Int snk_u = snakehead::len(
-            snakehead::set<snakehead::frozenset<Col>>{::snk::keyerror_enum_key::fs,
-            ::snk::keyerror_enum_key::t});  SNK_KEEP(snk_u);
-    snakehead::set<Col> tmp_6 = snakehead::set_of(snakehead::list<Col>{Col::G});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(56);
-    snakehead::print(snk_u, snakehead::py_eq(tmp_6, snakehead::set<Col>{Col::G}));
+    Int snk_u = py::len(set<frozenset<Col>>{keyerror_enum_key::fs, keyerror_enum_key::t});
+            SNK_KEEP(snk_u);
+    set<Col> tmp_6 = py::set_of(list<Col>{Col::G});  SNK_KEEP(tmp_6); SNK_CHECK_GC(56);
+    py::print(snk_u, py::py_eq(tmp_6, set<Col>{Col::G}));
             SNK_KEEP(snk_u, tmp_6); SNK_DROP(tmp_6); SNK_GC();
 }
 
@@ -356,19 +328,19 @@ void snk_h_top()
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -377,7 +349,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::keyerror_enum_key::snk_h_init();  SNK_CHECK(16);
+    keyerror_enum_key::snk_h_init();  SNK_CHECK(16);
 }
 
 }  // namespace snk::keyerror_enum_key

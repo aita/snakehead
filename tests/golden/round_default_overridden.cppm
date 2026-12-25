@@ -12,71 +12,73 @@ export module round_default_overridden;
 
 import snakehead;
 
+namespace snk::round_default_overridden {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list;
+
+}  // namespace snk::round_default_overridden
+
 export namespace snk::round_default_overridden {
 
-inline constexpr const char* snk_file_ = "round_default_overridden.py";
-
 // L3: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L4: def __round__(self, ndigits: int = 1) -> int:
-    virtual snakehead::Int snk_u_ZuZuround_Zu(snakehead::Int ndigits = 1);
+    virtual Int snk_u_ZuZuround_Zu(Int ndigits = 1);
 
     // L4: def __round__(self, ndigits: int = 1) -> int:
-    virtual snakehead::Int snk_h_dflt_ZuZuround_Zu(snakehead::Int snk_h_mask,
-            snakehead::Int ndigits);
+    virtual Int snk_h_dflt_ZuZuround_Zu(Int snk_h_mask, Int ndigits);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L8: class B(A):
 struct B : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L9: def __round__(self, ndigits: int = 7) -> int:
-    snakehead::Int snk_u_ZuZuround_Zu(snakehead::Int ndigits = 7) override;
+    Int snk_u_ZuZuround_Zu(Int ndigits = 7) override;
 
     // L9: def __round__(self, ndigits: int = 7) -> int:
-    snakehead::Int snk_h_dflt_ZuZuround_Zu(snakehead::Int snk_h_mask,
-            snakehead::Int ndigits) override;
+    Int snk_h_dflt_ZuZuround_Zu(Int snk_h_mask, Int ndigits) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: class C(B):
 struct C : B {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L21: class D(B):
 struct D : B {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L22: def __round__(self, ndigits: int = 2) -> int:
-    SNK_SMALL snakehead::Int snk_u_ZuZuround_Zu(snakehead::Int ndigits = 2) override;
+    SNK_SMALL Int snk_u_ZuZuround_Zu(Int ndigits = 2) override;
 
     // L22: def __round__(self, ndigits: int = 2) -> int:
-    SNK_SMALL snakehead::Int snk_h_dflt_ZuZuround_Zu(snakehead::Int snk_h_mask,
-            snakehead::Int ndigits) override;
+    SNK_SMALL Int snk_h_dflt_ZuZuround_Zu(Int snk_h_mask, Int ndigits) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<A*> xs = snakehead::list<A*>::of_object(nullptr);
-inline snakehead::list<B*> ys = snakehead::list<B*>::of_object(nullptr);
+inline list<A*> xs = list<A*>::of_object(nullptr);
+inline list<B*> ys = list<B*>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, xs);
-    snakehead::trace(snk_h_tracer, ys);
+    py::trace(tracer, xs);
+    py::trace(tracer, ys);
 }
 
 // round_default_overridden.py's top, which the initialisation runs.

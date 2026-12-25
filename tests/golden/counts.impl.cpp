@@ -13,33 +13,34 @@ import snakehead;
 
 namespace snk::counts {
 
+constexpr const char* snk_file_ = "counts.py";
+
 // counts.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::counts::COUNTS = snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            snakehead::list<snakehead::Int>{0});
-    snakehead::print("counts", snakehead::len(::snk::counts::COUNTS));  SNK_GC();
+    counts::COUNTS = py::stored_global<list<Int>>(list<Int>{0});
+    py::print("counts", py::len(counts::COUNTS));  SNK_GC();
 }
 
 // The module's initialisation (counts.py's top): it runs once, at the first import of the module
 //         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 

@@ -4,4 +4,4 @@ imports
 def twice(f: Callable[[int], int]) -> Callable[[int], int]: may raise RecursionError; may allocate; escapes f
 def _decorated_inc(x: int) -> int: may allocate
 def $init() -> None: may raise RecursionError; may allocate
-cpp-interface 8298c0799a990cba4f6bc259f20426ee
+cpp-interface 213cdc6fb995380e436bc36f21eb57f0

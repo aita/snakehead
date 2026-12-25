@@ -15,18 +15,25 @@ export module numeric_called_early;
 
 import snakehead;
 
+namespace snk::numeric_called_early {
+
+namespace py = snakehead;
+using py::Int, py::Object;
+
+}  // namespace snk::numeric_called_early
+
 export namespace snk::numeric_called_early {
 
 inline constexpr const char* snk_file_ = "numeric_called_early.py";
 
 template <class T> T g(T x);
-template <> inline snakehead::Int g<snakehead::Int>(snakehead::Int x);
+template <> inline Int g<Int>(Int x);
 template <> inline double g<double>(double x);
 
 // L5: class K:
-struct K : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct K : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     template <class T> T go(T x);
 
@@ -40,26 +47,26 @@ struct K : snakehead::Object {
 
     template <class T> T after(T x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L26: class Later:
-struct Later : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Later : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     template <class T> T go3(T x);
 
     template <class T> T go4(T x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L37: class V[T: Numeric]:
 template <class T>
-struct V : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct V : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T x{};
 
     void init_(T x);
@@ -68,37 +75,36 @@ struct V : snakehead::Object {
 
     T b();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> void V<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void V<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-template <class T> const snakehead::GcType V<T>::gc_type{sizeof(V<T>),
-        &snakehead::trace_object<V<T>>, nullptr, false, 0, &V<T>::descriptor};
-template <class T> const snakehead::Descriptor V<T>::descriptor{"V", nullptr, &V<T>::gc_type,
-        "__main__", snakehead::type_id("__main__", "V"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<V<T>>};
+template <class T> const py::GcType V<T>::gc_type{sizeof(V<T>), &py::trace_object<V<T>>, nullptr,
+        false, 0, &V<T>::descriptor};
+template <class T> const py::Descriptor V<T>::descriptor{"V", nullptr, &V<T>::gc_type, "__main__",
+        py::type_id("__main__", "V"), py::Kind::Class, 0, py::object_offset_of<V<T>>};
 
 inline Later* later{};
 inline K* k{};
-template <> inline snakehead::Int K::go2<snakehead::Int>(snakehead::Int x);
+template <> inline Int K::go2<Int>(Int x);
 template <> inline double K::go2<double>(double x);
-template <> inline snakehead::Int K::lo2<snakehead::Int>(snakehead::Int x);
+template <> inline Int K::lo2<Int>(Int x);
 template <> inline double K::lo2<double>(double x);
 template <> inline double K::after<double>(double x);
-template <> inline snakehead::Int Later::go3<snakehead::Int>(snakehead::Int x);
-template <> inline snakehead::Int Later::go4<snakehead::Int>(snakehead::Int x);
-template <> snakehead::Int V<snakehead::Int>::b();
+template <> inline Int Later::go3<Int>(Int x);
+template <> inline Int Later::go4<Int>(Int x);
+template <> Int V<Int>::b();
 template <> double V<double>::b();
 // L6: def go[T: Numeric](self, x: T) -> T:
-template <> inline snakehead::Int K::go<snakehead::Int>(snakehead::Int x)
+template <> inline Int K::go<Int>(Int x)
 {
-    SNK_DEF("go", 6, snakehead::Int);
+    SNK_DEF("go", 6, Int);
 
-    return go2<snakehead::Int>(x) + 1;
+    return go2<Int>(x) + 1;
 }
 // L6: def go[T: Numeric](self, x: T) -> T:
 template <> inline double K::go<double>(double x)
@@ -108,7 +114,7 @@ template <> inline double K::go<double>(double x)
     return go2<double>(x) + 1.0;
 }
 // L9: def go2[T: Numeric](self, x: T) -> T:
-template <> inline snakehead::Int K::go2<snakehead::Int>(snakehead::Int x)
+template <> inline Int K::go2<Int>(Int x)
 {
     return x * 2;
 }
@@ -118,11 +124,11 @@ template <> inline double K::go2<double>(double x)
     return x * 2.0;
 }
 // L12: def lo[T: (int, float)](self, x: T) -> T:
-template <> inline snakehead::Int K::lo<snakehead::Int>(snakehead::Int x)
+template <> inline Int K::lo<Int>(Int x)
 {
-    SNK_DEF("lo", 12, snakehead::Int);
+    SNK_DEF("lo", 12, Int);
 
-    return lo2<snakehead::Int>(x) + 1;
+    return lo2<Int>(x) + 1;
 }
 // L12: def lo[T: (int, float)](self, x: T) -> T:
 template <> inline double K::lo<double>(double x)
@@ -132,7 +138,7 @@ template <> inline double K::lo<double>(double x)
     return lo2<double>(x) + 1.0;
 }
 // L15: def lo2[T: (int, float)](self, x: T) -> T:
-template <> inline snakehead::Int K::lo2<snakehead::Int>(snakehead::Int x)
+template <> inline Int K::lo2<Int>(Int x)
 {
     return x * 2;
 }
@@ -148,49 +154,49 @@ template <> inline double K::after<double>(double x)
     return x - 1.0;
 }
 // L27: def go3[T: Numeric](self, x: T) -> T:
-template <> inline snakehead::Int Later::go3<snakehead::Int>(snakehead::Int x)
+template <> inline Int Later::go3<Int>(Int x)
 {
-    SNK_DEF("go3", 27, snakehead::Int);
+    SNK_DEF("go3", 27, Int);
 
-    return go4<snakehead::Int>(x) * 2;
+    return go4<Int>(x) * 2;
 }
 // L30: def go4[T: Numeric](self, x: T) -> T:
-template <> inline snakehead::Int Later::go4<snakehead::Int>(snakehead::Int x)
+template <> inline Int Later::go4<Int>(Int x)
 {
     return x + 1;
 }
 // L38: def __init__(self, x: T) -> None:
-template <> void V<snakehead::Int>::init_(snakehead::Int x);
+template <> void V<Int>::init_(Int x);
 // L38: def __init__(self, x: T) -> None:
 template <> void V<double>::init_(double x);
 // L41: def a(self) -> T:
-template <> snakehead::Int V<snakehead::Int>::a();
+template <> Int V<Int>::a();
 // L41: def a(self) -> T:
 template <> double V<double>::a();
 // L44: def b(self) -> T:
-template <> snakehead::Int V<snakehead::Int>::b();
+template <> Int V<Int>::b();
 // L44: def b(self) -> T:
 template <> double V<double>::b();
 
 template <class T> T f(T x);
 
-template <> inline snakehead::Int f<snakehead::Int>(snakehead::Int x)
+template <> inline Int f<Int>(Int x)
 {
-    SNK_DEF("f", 48, snakehead::Int);
+    SNK_DEF("f", 48, Int);
 
-    return ::snk::numeric_called_early::g<snakehead::Int>(x) + 1;
+    return numeric_called_early::g<Int>(x) + 1;
 }
 
 template <> inline double f<double>(double x)
 {
     SNK_DEF("f", 48, double);
 
-    return ::snk::numeric_called_early::g<double>(x) + 1.0;
+    return numeric_called_early::g<double>(x) + 1.0;
 }
 
 template <class T> T g(T x);
 
-template <> inline snakehead::Int g<snakehead::Int>(snakehead::Int x)
+template <> inline Int g<Int>(Int x)
 {
     return x * 3;
 }
@@ -201,10 +207,10 @@ template <> inline double g<double>(double x)
 }
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, later);
-    snakehead::trace(snk_h_tracer, k);
+    py::trace(tracer, later);
+    py::trace(tracer, k);
 }
 
 // numeric_called_early.py's top, which the initialisation runs.

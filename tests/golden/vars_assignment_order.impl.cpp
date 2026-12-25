@@ -28,12 +28,16 @@ import snakehead;
 
 namespace snk::vars_assignment_order {
 
+using py::Any, py::dict;
+
+constexpr const char* snk_file_ = "vars_assignment_order.py";
+
 // L13: def __init__(self) -> None:
 SNK_SMALL void Base::init_()
 {
     SNK_DEF("__init__", 13, void);
 
-    first = 1;  SNK_ROOTS(this);
+    this->first = 1;  SNK_ROOTS(this);
     hook();  SNK_CHECK_GC(15);
 }
 
@@ -47,8 +51,8 @@ SNK_SMALL void Child::init_()
 
     this->fields_order_.mark_each({0});  SNK_GC();
     Base::init_();  SNK_CHECK_GC(23);
-    snakehead::set_field(this, &Child::late, &Child::fields_set_, 0, &Child::fields_order_, 1) = 2;
-    snakehead::set_field(this, &Child::after, &Child::fields_set_, 1, &Child::fields_order_, 2) = 3;
+    py::set_field(this, &Child::late, &Child::fields_set_, 0, &Child::fields_order_, 1) = 2;
+    py::set_field(this, &Child::after, &Child::fields_set_, 1, &Child::fields_order_, 2) = 3;
 }
 
 // L27: def hook(self) -> None:
@@ -56,34 +60,31 @@ void Child::hook()
 {
     SNK_DEF("hook", 27, void);
 
-    snakehead::set_field(this, &Child::after, &Child::fields_set_, 1, &Child::fields_order_, 2) =
-            30;
-    snakehead::list<snakehead::str> names;
-            SNK_ROOTS(names, (snakehead::dict<snakehead::str, snakehead::Any>) tmp_1,
-                    (snakehead::shadow::ErasedWide) snk_held_2,
-                    (snakehead::shadow::ErasedWide) snk_held_1);
+    py::set_field(this, &Child::after, &Child::fields_set_, 1, &Child::fields_order_, 2) = 30;
+    list<str> names;
+            SNK_ROOTS(names, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2);
     // L30: for k, v in vars(self).items():
     //          names.append(k)
-    snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(this);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
+    dict<str, Any> tmp_1 = py::reflect::vars(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
     {
-        auto&& snk_held_2 = tmp_1.items();  SNK_KEEP(snk_held_2); SNK_GC();
-        for (auto snk_held_1 : snk_held_2) {  SNK_KEEP(snk_held_1); SNK_GC();
-            auto& [k, v] = snk_held_1;  SNK_POLL(30);
+        auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
+        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+            auto& [k, v] = held_2;  SNK_POLL(30);
             names.append(k);
         }
     }
-    snakehead::print("in hook", names);  SNK_KEEP(names); SNK_DROP(names); SNK_CHECK_GC(32);
+    py::print("in hook", names);  SNK_KEEP(names); SNK_DROP(names); SNK_CHECK_GC(32);
 }
 
 // L36: def __init__(self, x: int) -> None:
-SNK_SMALL void Point::init_(snakehead::Int x)
+SNK_SMALL void Point::init_(Int x)
 {
-    snakehead::set_field(this, &Point::x, &Point::fields_set_, 0, &Point::fields_order_, 0) =
-            snakehead::stored<snakehead::Int>(this, x);
-    snakehead::set_field(this, &Point::label, &Point::fields_set_, 1, &Point::fields_order_, 1) =
-            snakehead::stored<snakehead::str>(this, "p");
-    snakehead::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 0;
+    py::set_field(this, &Point::x, &Point::fields_set_, 0, &Point::fields_order_, 0) =
+            py::stored<Int>(this, x);
+    py::set_field(this, &Point::label, &Point::fields_set_, 1, &Point::fields_order_, 1) =
+            py::stored<str>(this, "p");
+    py::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 0;
 }
 
 // L43: def __init__(self, ready: bool) -> None:
@@ -91,25 +92,24 @@ SNK_SMALL void Lazy::init_(bool ready)
 {
     SNK_DEF("__init__", 43, void);
 
-    snakehead::stamp_field(this->ready, this->fields_order_, 3) = ready;
+    py::stamp_field(this->ready, this->fields_order_, 3) = ready;
     if (ready) {
         Point::init_(1);
     }
 }
 
 // L50: def __init__(self, k: int) -> None:
-SNK_SMALL void Twice::init_(snakehead::Int k)
+SNK_SMALL void Twice::init_(Int k)
 {
     SNK_DEF("__init__", 50, void);
 
-    snakehead::stamp_field(this->k, this->fields_order_, 3) =
-            snakehead::stored<snakehead::Int>(this, k);
+    py::stamp_field(this->k, this->fields_order_, 3) = py::stored<Int>(this, k);
     if (k == 0) {
-        snakehead::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 0;
+        py::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 0;
         Point::init_(5);
     } else {
         Point::init_(6);
-        snakehead::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 1;
+        py::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 1;
     }
 }
 
@@ -118,15 +118,15 @@ SNK_SMALL void Early::init_()
 {
     SNK_DEF("__init__", 61, void);
 
-    snakehead::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 9;
-    snakehead::stamp_field(mine, this->fields_order_, 3) = true;
+    py::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 9;
+    py::stamp_field(this->mine, this->fields_order_, 3) = true;
     Point::init_(2);
 }
 
 // L68: def __init__(self) -> None:
 SNK_SMALL void Root::init_()
 {
-    snakehead::set_field(this, &Root::r, &Root::fields_set_, 0, &Root::fields_order_, 0) = 0;
+    py::set_field(this, &Root::r, &Root::fields_set_, 0, &Root::fields_order_, 0) = 0;
 }
 
 // L73: def __init__(self) -> None:
@@ -134,7 +134,7 @@ SNK_SMALL void Mid::init_()
 {
     SNK_DEF("__init__", 73, void);
 
-    snakehead::set_field(this, &Mid::m, &Mid::fields_set_, 0, &Mid::fields_order_, 1) = 1;
+    py::set_field(this, &Mid::m, &Mid::fields_set_, 0, &Mid::fields_order_, 1) = 1;
     Root::init_();
 }
 
@@ -146,38 +146,32 @@ SNK_SMALL void Leaf::init_(bool go)
     if (go) {
         Mid::init_();  SNK_CHECK(81);
     }
-    snakehead::stamp_field(leaf, this->fields_order_, 2) = 2;
+    py::stamp_field(this->leaf, this->fields_order_, 2) = 2;
 }
 
 // L85: def names(o: Base | Point | Root) -> list[str]:
-snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
+list<str> names(std::variant<Base*, Point*, Root*> o)
 {
-    SNK_DEF("names", 85, snakehead::list<snakehead::str>);
+    SNK_DEF("names", 85, list<str>);
 
-    snakehead::list<snakehead::str> out_;
-    snakehead::str k;
-    snakehead::Any v;
-            SNK_ROOTS(o, out_, k, v, (snakehead::dict<snakehead::str, snakehead::Any>) tmp_1,
-                    (snakehead::shadow::ErasedWide) snk_held_3,
-                    (std::pair<snakehead::str, snakehead::Any>) snk_h_item88_12,
-                    (snakehead::dict<snakehead::str, snakehead::Any>) tmp_2,
-                    (snakehead::shadow::ErasedWide) snk_held_4,
-                    (std::pair<snakehead::str, snakehead::Any>) snk_h_item91_12,
-                    (snakehead::dict<snakehead::str, snakehead::Any>) tmp_3,
-                    (snakehead::shadow::ErasedWide) snk_held_5,
-                    (std::pair<snakehead::str, snakehead::Any>) snk_h_item94_12);
+    list<str> out_;
+    str k;
+    Any v;
+            SNK_ROOTS(o, out_, k, v, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
+                    (std::pair<str, Any>) item88_12, (dict<str, Any>) tmp_2,
+                    (py::shadow::ErasedWide) held_2, (std::pair<str, Any>) item91_12,
+                    (dict<str, Any>) tmp_3, (py::shadow::ErasedWide) held_3,
+                    (std::pair<str, Any>) item94_12);
     if (o.index() == 0) {
         // L88: for k, v in vars(o).items():
         //          out.append(k)
-        snakehead::dict<snakehead::str, snakehead::Any> tmp_1 =
-                snakehead::reflect::vars(*std::get_if<0>(&o));
+        dict<str, Any> tmp_1 = py::reflect::vars(*std::get_if<0>(&o));
                 SNK_KEEP(tmp_1, o); SNK_CHECK_GC(88);
         {
-            auto&& snk_held_3 = tmp_1.items();  SNK_KEEP(snk_held_3); SNK_GC();
-            for (std::pair<snakehead::str, snakehead::Any> snk_h_item88_12 : snk_held_3) {
-                        SNK_KEEP(snk_h_item88_12); SNK_GC_POLL(88);
+            auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
+            for (std::pair<str, Any> item88_12 : held) {  SNK_KEEP(item88_12); SNK_GC_POLL(88);
                 // L88: for k, v in vars(o).items():
-                std::pair<snakehead::str, snakehead::Any> values_1 = snk_h_item88_12;
+                std::pair<str, Any> values_1 = item88_12;
                 k = values_1.first;  SNK_KEEP(k);
                 v = values_1.second;  SNK_KEEP(v);
                 out_.append(k);
@@ -186,15 +180,13 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
     } else if (o.index() == 1) {
         // L91: for k, v in vars(o).items():
         //          out.append(k)
-        snakehead::dict<snakehead::str, snakehead::Any> tmp_2 =
-                snakehead::reflect::vars(*std::get_if<1>(&o));
+        dict<str, Any> tmp_2 = py::reflect::vars(*std::get_if<1>(&o));
                 SNK_KEEP(tmp_2, o); SNK_CHECK_GC(91);
         {
-            auto&& snk_held_4 = tmp_2.items();  SNK_KEEP(snk_held_4); SNK_GC();
-            for (std::pair<snakehead::str, snakehead::Any> snk_h_item91_12 : snk_held_4) {
-                        SNK_KEEP(snk_h_item91_12); SNK_GC_POLL(91);
+            auto&& held_2 = tmp_2.items();  SNK_KEEP(held_2); SNK_GC();
+            for (std::pair<str, Any> item91_12 : held_2) {  SNK_KEEP(item91_12); SNK_GC_POLL(91);
                 // L91: for k, v in vars(o).items():
-                std::pair<snakehead::str, snakehead::Any> values_2 = snk_h_item91_12;
+                std::pair<str, Any> values_2 = item91_12;
                 k = values_2.first;  SNK_KEEP(k);
                 v = values_2.second;  SNK_KEEP(v);
                 out_.append(k);
@@ -203,15 +195,13 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
     } else {
         // L94: for k, v in vars(o).items():
         //          out.append(k)
-        snakehead::dict<snakehead::str, snakehead::Any> tmp_3 =
-                snakehead::reflect::vars(*std::get_if<2>(&o));
+        dict<str, Any> tmp_3 = py::reflect::vars(*std::get_if<2>(&o));
                 SNK_KEEP(tmp_3, o); SNK_CHECK_GC(94);
         {
-            auto&& snk_held_5 = tmp_3.items();  SNK_KEEP(snk_held_5); SNK_GC();
-            for (std::pair<snakehead::str, snakehead::Any> snk_h_item94_12 : snk_held_5) {
-                        SNK_KEEP(snk_h_item94_12); SNK_GC_POLL(94);
+            auto&& held_3 = tmp_3.items();  SNK_KEEP(held_3); SNK_GC();
+            for (std::pair<str, Any> item94_12 : held_3) {  SNK_KEEP(item94_12); SNK_GC_POLL(94);
                 // L94: for k, v in vars(o).items():
-                std::pair<snakehead::str, snakehead::Any> values_3 = snk_h_item94_12;
+                std::pair<str, Any> values_3 = item94_12;
                 k = values_3.first;  SNK_KEEP(k);
                 v = values_3.second;  SNK_KEEP(v);
                 out_.append(k);
@@ -222,15 +212,13 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
 }
 
 // L99: def show(name: str, o: Base | Point | Root) -> None:
-SNK_SMALL void show(snakehead::str name, std::variant<Base*, Point*, Root*> o)
+SNK_SMALL void show(str name, std::variant<Base*, Point*, Root*> o)
 {
-    SNK_DEF("show", 99, void);  SNK_ROOTS(name, (snakehead::list<snakehead::str>) names_1);
+    SNK_DEF("show", 99, void);  SNK_ROOTS(name, (list<str>) names_1);
 
     // L100: print(name, names(o))
-    snakehead::list<snakehead::str> names_1 = ::snk::vars_assignment_order::names(o);
-            SNK_KEEP(names_1); SNK_CHECK_GC(100);
-    snakehead::print(name, names_1);
-            SNK_KEEP(name, names_1); SNK_DROP(name, names_1); SNK_CHECK_GC(100);
+    list<str> names_1 = vars_assignment_order::names(o);  SNK_KEEP(names_1); SNK_CHECK_GC(100);
+    py::print(name, names_1);  SNK_KEEP(name, names_1); SNK_DROP(name, names_1); SNK_CHECK_GC(100);
 }
 
 // L103: def main() -> None:
@@ -241,188 +229,178 @@ void main()
             (Early*) early_1, (Leaf*) leaf_1, (Leaf*) leaf_2, (Mid*) mid_1);
 
     // L104: show("Child", Child())
-    Child* child_1 = snakehead::init_rooted(snakehead::make<Child>());
-            SNK_KEEP(child_1); SNK_CHECK_GC(104);
-    ::snk::vars_assignment_order::show("Child",
+    Child* child_1 = py::init_rooted(py::make<Child>());  SNK_KEEP(child_1); SNK_CHECK_GC(104);
+    vars_assignment_order::show("Child",
             std::variant<Base*, Point*, Root*>{std::in_place_index<0>, child_1});
             SNK_DROP(child_1); SNK_CHECK(104);
     // L105: show("Lazy", Lazy(True))
-    Lazy* lazy_1 = snakehead::init(snakehead::make<Lazy>(), true);
-            SNK_KEEP(lazy_1); SNK_CHECK(105);
-    ::snk::vars_assignment_order::show("Lazy",
+    Lazy* lazy_1 = py::init(py::make<Lazy>(), true);  SNK_KEEP(lazy_1); SNK_CHECK(105);
+    vars_assignment_order::show("Lazy",
             std::variant<Base*, Point*, Root*>{std::in_place_index<1>, lazy_1});
             SNK_DROP(lazy_1); SNK_CHECK(105);
-    Lazy* b = snakehead::init(snakehead::make<Lazy>(), false);  SNK_KEEP(b); SNK_CHECK(106);
-    ::snk::vars_assignment_order::show("Lazy",
+    Lazy* b = py::init(py::make<Lazy>(), false);  SNK_KEEP(b); SNK_CHECK(106);
+    vars_assignment_order::show("Lazy",
             std::variant<Base*, Point*, Root*>{std::in_place_index<1>, b});  SNK_CHECK(107);
-    snakehead::set_field(b, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 7;
-    snakehead::set_field(b, &Point::label, &Point::fields_set_, 1, &Point::fields_order_, 1) =
-            snakehead::stored<snakehead::str>(b, "late");
-    ::snk::vars_assignment_order::show("Lazy",
+    py::set_field(b, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 7;
+    py::set_field(b, &Point::label, &Point::fields_set_, 1, &Point::fields_order_, 1) =
+            py::stored<str>(b, "late");
+    vars_assignment_order::show("Lazy",
             std::variant<Base*, Point*, Root*>{std::in_place_index<1>, b});  SNK_CHECK(110);
-    snakehead::reflect::setattr(b, snakehead::list<snakehead::str>{"x"}.unchecked(0),
-            snakehead::box(snakehead::Int(3)));  SNK_KEEP(b); SNK_CHECK_GC(111);
-    ::snk::vars_assignment_order::show("Lazy",
+    py::reflect::setattr(b, list<str>{"x"}.unchecked(0), py::box(Int(3)));
+            SNK_KEEP(b); SNK_CHECK_GC(111);
+    vars_assignment_order::show("Lazy",
             std::variant<Base*, Point*, Root*>{std::in_place_index<1>, b});  SNK_CHECK(112);
-    snakehead::set_field(b, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 8;
-    ::snk::vars_assignment_order::show("Lazy",
+    py::set_field(b, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 8;
+    vars_assignment_order::show("Lazy",
             std::variant<Base*, Point*, Root*>{std::in_place_index<1>, b});
             SNK_DROP(b); SNK_CHECK(114);
     // L115: show("Twice", Twice(0))
-    Twice* twice_1 = snakehead::init(snakehead::make<Twice>(), 0);
-            SNK_KEEP(twice_1); SNK_CHECK(115);
-    ::snk::vars_assignment_order::show("Twice",
+    Twice* twice_1 = py::init(py::make<Twice>(), 0);  SNK_KEEP(twice_1); SNK_CHECK(115);
+    vars_assignment_order::show("Twice",
             std::variant<Base*, Point*, Root*>{std::in_place_index<1>, twice_1});
             SNK_DROP(twice_1); SNK_CHECK(115);
     // L116: show("Twice", Twice(1))
-    Twice* twice_2 = snakehead::init(snakehead::make<Twice>(), 1);
-            SNK_KEEP(twice_2); SNK_CHECK(116);
-    ::snk::vars_assignment_order::show("Twice",
+    Twice* twice_2 = py::init(py::make<Twice>(), 1);  SNK_KEEP(twice_2); SNK_CHECK(116);
+    vars_assignment_order::show("Twice",
             std::variant<Base*, Point*, Root*>{std::in_place_index<1>, twice_2});
             SNK_DROP(twice_2); SNK_CHECK(116);
     // L117: show("Early", Early())
-    Early* early_1 = snakehead::init(snakehead::make<Early>());  SNK_KEEP(early_1); SNK_CHECK(117);
-    ::snk::vars_assignment_order::show("Early",
+    Early* early_1 = py::init(py::make<Early>());  SNK_KEEP(early_1); SNK_CHECK(117);
+    vars_assignment_order::show("Early",
             std::variant<Base*, Point*, Root*>{std::in_place_index<1>, early_1});
             SNK_DROP(early_1); SNK_CHECK(117);
-    ::snk::vars_assignment_order::show("Point",
+    vars_assignment_order::show("Point",
             std::variant<Base*, Point*, Root*>{std::in_place_index<1>,
-            snakehead::init(snakehead::make<Point>(), 4)});  SNK_CHECK(118);
+            py::init(py::make<Point>(), 4)});  SNK_CHECK(118);
     // L119: show("Leaf", Leaf(True))
-    Leaf* leaf_1 = snakehead::init(snakehead::make<Leaf>(), true);
-            SNK_KEEP(leaf_1); SNK_CHECK(119);
-    ::snk::vars_assignment_order::show("Leaf",
+    Leaf* leaf_1 = py::init(py::make<Leaf>(), true);  SNK_KEEP(leaf_1); SNK_CHECK(119);
+    vars_assignment_order::show("Leaf",
             std::variant<Base*, Point*, Root*>{std::in_place_index<2>, leaf_1});
             SNK_DROP(leaf_1); SNK_CHECK(119);
     // L120: show("Leaf", Leaf(False))
-    Leaf* leaf_2 = snakehead::init(snakehead::make<Leaf>(), false);
-            SNK_KEEP(leaf_2); SNK_CHECK(120);
-    ::snk::vars_assignment_order::show("Leaf",
+    Leaf* leaf_2 = py::init(py::make<Leaf>(), false);  SNK_KEEP(leaf_2); SNK_CHECK(120);
+    vars_assignment_order::show("Leaf",
             std::variant<Base*, Point*, Root*>{std::in_place_index<2>, leaf_2});
             SNK_DROP(leaf_2); SNK_CHECK(120);
     // L121: show("Mid", Mid())
-    Mid* mid_1 = snakehead::init(snakehead::make<Mid>());  SNK_KEEP(mid_1); SNK_CHECK(121);
-    ::snk::vars_assignment_order::show("Mid",
+    Mid* mid_1 = py::init(py::make<Mid>());  SNK_KEEP(mid_1); SNK_CHECK(121);
+    vars_assignment_order::show("Mid",
             std::variant<Base*, Point*, Root*>{std::in_place_index<2>, mid_1});  SNK_CHECK(121);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Base::trace_fields(snakehead::Tracer& t) const
+void Base::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->first);
+    py::trace(t, this->first);
 }
 
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-        0, &Base::descriptor};
-const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-        snakehead::type_id("__main__", "Base"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Base>, 0, nullptr, &Base_table_};
+const py::GcType Base::gc_type{sizeof(Base), &py::trace_object<Base>, nullptr, false, 0,
+        &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Base>, 0, nullptr,
+        &Base_table_};
 
-void Child::trace_fields(snakehead::Tracer& t) const
+void Child::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
-    snakehead::trace(t, this->late);
-    snakehead::trace(t, this->after);
+    py::trace(t, this->late);
+    py::trace(t, this->after);
 }
 
-const snakehead::GcType Child::gc_type{sizeof(Child), &snakehead::trace_object<Child>,
-        Base::gc_type.finalize, false, 0, &Child::descriptor};
-const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child::gc_type,
-        "__main__", snakehead::type_id("__main__", "Child"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed, snakehead::object_offset_of<Child>, 1,
-        snakehead::ancestors<Base>, &Child_table_};
+const py::GcType Child::gc_type{sizeof(Child), &py::trace_object<Child>, Base::gc_type.finalize,
+        false, 0, &Child::descriptor};
+const py::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child::gc_type, "__main__",
+        py::type_id("__main__", "Child"), py::Kind::Class, py::DescFlags::closed,
+        py::object_offset_of<Child>, 1, py::ancestors<Base>, &Child_table_};
 
-void Point::trace_fields(snakehead::Tracer& t) const
+void Point::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
-    snakehead::trace(t, this->label);
-    snakehead::trace(t, this->y);
+    py::trace(t, this->x);
+    py::trace(t, this->label);
+    py::trace(t, this->y);
 }
 
-const snakehead::GcType Point::gc_type{sizeof(Point), &snakehead::trace_object<Point>, nullptr,
-        false, 0, &Point::descriptor};
-const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
-        snakehead::type_id("__main__", "Point"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Point>, 0, nullptr, &Point_table_};
+const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
+        &Point::descriptor};
+const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Point>, 0, nullptr,
+        &Point_table_};
 
-void Lazy::trace_fields(snakehead::Tracer& t) const
-{
-    Point::trace_fields(t);
-    snakehead::trace(t, this->ready);
-}
-
-const snakehead::GcType Lazy::gc_type{sizeof(Lazy), &snakehead::trace_object<Lazy>,
-        Point::gc_type.finalize, false, 0, &Lazy::descriptor};
-const snakehead::Descriptor Lazy::descriptor{"Lazy", &Point::descriptor, &Lazy::gc_type, "__main__",
-        snakehead::type_id("__main__", "Lazy"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed, snakehead::object_offset_of<Lazy>, 1,
-        snakehead::ancestors<Point>, &Lazy_table_};
-
-void Twice::trace_fields(snakehead::Tracer& t) const
+void Lazy::trace_fields(py::Tracer& t) const
 {
     Point::trace_fields(t);
-    snakehead::trace(t, this->k);
+    py::trace(t, this->ready);
 }
 
-const snakehead::GcType Twice::gc_type{sizeof(Twice), &snakehead::trace_object<Twice>,
-        Point::gc_type.finalize, false, 0, &Twice::descriptor};
-const snakehead::Descriptor Twice::descriptor{"Twice", &Point::descriptor, &Twice::gc_type,
-        "__main__", snakehead::type_id("__main__", "Twice"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed, snakehead::object_offset_of<Twice>, 1,
-        snakehead::ancestors<Point>, &Twice_table_};
+const py::GcType Lazy::gc_type{sizeof(Lazy), &py::trace_object<Lazy>, Point::gc_type.finalize,
+        false, 0, &Lazy::descriptor};
+const py::Descriptor Lazy::descriptor{"Lazy", &Point::descriptor, &Lazy::gc_type, "__main__",
+        py::type_id("__main__", "Lazy"), py::Kind::Class, py::DescFlags::closed,
+        py::object_offset_of<Lazy>, 1, py::ancestors<Point>, &Lazy_table_};
 
-void Early::trace_fields(snakehead::Tracer& t) const
+void Twice::trace_fields(py::Tracer& t) const
 {
     Point::trace_fields(t);
-    snakehead::trace(t, this->mine);
+    py::trace(t, this->k);
 }
 
-const snakehead::GcType Early::gc_type{sizeof(Early), &snakehead::trace_object<Early>,
-        Point::gc_type.finalize, false, 0, &Early::descriptor};
-const snakehead::Descriptor Early::descriptor{"Early", &Point::descriptor, &Early::gc_type,
-        "__main__", snakehead::type_id("__main__", "Early"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Early>, 1, snakehead::ancestors<Point>, &Early_table_};
+const py::GcType Twice::gc_type{sizeof(Twice), &py::trace_object<Twice>, Point::gc_type.finalize,
+        false, 0, &Twice::descriptor};
+const py::Descriptor Twice::descriptor{"Twice", &Point::descriptor, &Twice::gc_type, "__main__",
+        py::type_id("__main__", "Twice"), py::Kind::Class, py::DescFlags::closed,
+        py::object_offset_of<Twice>, 1, py::ancestors<Point>, &Twice_table_};
 
-void Root::trace_fields(snakehead::Tracer& t) const
+void Early::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->r);
+    Point::trace_fields(t);
+    py::trace(t, this->mine);
 }
 
-const snakehead::GcType Root::gc_type{sizeof(Root), &snakehead::trace_object<Root>, nullptr, false,
-        0, &Root::descriptor};
-const snakehead::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "__main__",
-        snakehead::type_id("__main__", "Root"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Root>, 0, nullptr, &Root_table_};
+const py::GcType Early::gc_type{sizeof(Early), &py::trace_object<Early>, Point::gc_type.finalize,
+        false, 0, &Early::descriptor};
+const py::Descriptor Early::descriptor{"Early", &Point::descriptor, &Early::gc_type, "__main__",
+        py::type_id("__main__", "Early"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Early>, 1,
+        py::ancestors<Point>, &Early_table_};
 
-void Mid::trace_fields(snakehead::Tracer& t) const
+void Root::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->r);
+}
+
+const py::GcType Root::gc_type{sizeof(Root), &py::trace_object<Root>, nullptr, false, 0,
+        &Root::descriptor};
+const py::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "__main__",
+        py::type_id("__main__", "Root"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Root>, 0, nullptr,
+        &Root_table_};
+
+void Mid::trace_fields(py::Tracer& t) const
 {
     Root::trace_fields(t);
-    snakehead::trace(t, this->m);
+    py::trace(t, this->m);
 }
 
-const snakehead::GcType Mid::gc_type{sizeof(Mid), &snakehead::trace_object<Mid>,
-        Root::gc_type.finalize, false, 0, &Mid::descriptor};
-const snakehead::Descriptor Mid::descriptor{"Mid", &Root::descriptor, &Mid::gc_type, "__main__",
-        snakehead::type_id("__main__", "Mid"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Mid>, 1, snakehead::ancestors<Root>, &Mid_table_};
+const py::GcType Mid::gc_type{sizeof(Mid), &py::trace_object<Mid>, Root::gc_type.finalize, false, 0,
+        &Mid::descriptor};
+const py::Descriptor Mid::descriptor{"Mid", &Root::descriptor, &Mid::gc_type, "__main__",
+        py::type_id("__main__", "Mid"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Mid>, 1,
+        py::ancestors<Root>, &Mid_table_};
 
-void Leaf::trace_fields(snakehead::Tracer& t) const
+void Leaf::trace_fields(py::Tracer& t) const
 {
     Mid::trace_fields(t);
-    snakehead::trace(t, this->leaf);
+    py::trace(t, this->leaf);
 }
 
-const snakehead::GcType Leaf::gc_type{sizeof(Leaf), &snakehead::trace_object<Leaf>,
-        Mid::gc_type.finalize, false, 0, &Leaf::descriptor};
-const snakehead::Descriptor Leaf::descriptor{"Leaf", &Mid::descriptor, &Leaf::gc_type, "__main__",
-        snakehead::type_id("__main__", "Leaf"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed, snakehead::object_offset_of<Leaf>, 2,
-        snakehead::ancestors<Root, Mid>, &Leaf_table_};
+const py::GcType Leaf::gc_type{sizeof(Leaf), &py::trace_object<Leaf>, Mid::gc_type.finalize, false,
+        0, &Leaf::descriptor};
+const py::Descriptor Leaf::descriptor{"Leaf", &Mid::descriptor, &Leaf::gc_type, "__main__",
+        py::type_id("__main__", "Leaf"), py::Kind::Class, py::DescFlags::closed,
+        py::object_offset_of<Leaf>, 2, py::ancestors<Root, Mid>, &Leaf_table_};
 
 }  // namespace snk::vars_assignment_order

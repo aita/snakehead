@@ -38,4 +38,4 @@ class B(A): heap
 def main() -> None: may raise ValueError, UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise ValueError, UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate
 def $start() -> None: may raise ValueError, UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate
-cpp-interface 85aeb509a4d3f0dbc900098122a54636
+cpp-interface c75be0dc37baf42c2ce90d09384f7a9b

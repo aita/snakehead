@@ -17,17 +17,21 @@ export module functools_cache_full;
 import snakehead;
 import functools;
 
+namespace snk::functools_cache_full {
+
+namespace py = snakehead;
+using py::Int, py::dict;
+
+}  // namespace snk::functools_cache_full
+
 export namespace snk::functools_cache_full {
 
-inline constexpr const char* snk_file_ = "functools_cache_full.py";
-
-inline snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> snk_h_cache_f =
-        snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>::of_object(
-        nullptr);
-inline snakehead::Int snk_h_hits_f{};
-inline snakehead::Int snk_h_misses_f{};
-inline snakehead::Int s{};
-inline snakehead::Int i{};
+inline dict<std::pair<Int, Int>, Int> snk_h_cache_f =
+        dict<std::pair<Int, Int>, Int>::of_object(nullptr);
+inline Int snk_h_hits_f{};
+inline Int snk_h_misses_f{};
+inline Int s{};
+inline Int i{};
 inline bool snk_h_set_i{};
 
 }  // namespace snk::functools_cache_full
@@ -35,20 +39,20 @@ inline bool snk_h_set_i{};
 namespace snk::functools_cache_full {
 
 // L6: @lru_cache(maxsize=10000) def f(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_f(snakehead::Int x);
+SNK_SMALL Int _decorated_f(Int x);
 
 }  // namespace snk::functools_cache_full
 
 export namespace snk::functools_cache_full {
 
 // L6: cache(maxsize=10000) def f(x: int) -> int:
-snakehead::Int snk_h_cached_f(snakehead::Int snk_h_how, snakehead::Int x);
+Int snk_h_cached_f(Int snk_h_how, Int x);
 
 // L6: ache(maxsize=10000) def f(x: int) -> int:
-snakehead::Int snk_h_value_f(snakehead::Int x);
+Int snk_h_value_f(Int x);
 
 // L6: che(maxsize=10000) def f(x: int) -> int:
-SNK_SMALL snakehead::Int f(snakehead::Int x);
+SNK_SMALL Int f(Int x);
 
 // L6: he(maxsize=10000) def f(x: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_f();
@@ -60,13 +64,13 @@ void snk_h_clear_f();
 void queue();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_cache_f);
-    snakehead::trace(snk_h_tracer, snk_h_hits_f);
-    snakehead::trace(snk_h_tracer, snk_h_misses_f);
-    snakehead::trace(snk_h_tracer, s);
-    snakehead::trace(snk_h_tracer, i);
+    py::trace(tracer, snk_h_cache_f);
+    py::trace(tracer, snk_h_hits_f);
+    py::trace(tracer, snk_h_misses_f);
+    py::trace(tracer, s);
+    py::trace(tracer, i);
 }
 
 // functools_cache_full.py's top, which the initialisation runs.

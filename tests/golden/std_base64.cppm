@@ -13,28 +13,32 @@ export module std_base64;
 
 import snakehead;
 
+namespace snk::std_base64 {
+
+namespace py = snakehead;
+using py::bytes, py::list;
+
+}  // namespace snk::std_base64
+
 export namespace snk::std_base64 {
 
-inline constexpr const char* snk_file_ = "std_base64.py";
-
-inline snakehead::list<snakehead::bytes> samples =
-        snakehead::list<snakehead::bytes>::of_object(nullptr);
-inline snakehead::bytes data{};
+inline list<bytes> samples = list<bytes>::of_object(nullptr);
+inline bytes data{};
 inline bool snk_h_set_data{};
-inline snakehead::bytes text{};
+inline bytes text{};
 inline bool snk_h_set_text{};
 inline bool fold{};
-inline snakehead::bytes mapped{};
+inline bytes mapped{};
 inline bool snk_h_set_fold{};
 inline bool snk_h_set_mapped{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, samples);
-    snakehead::trace(snk_h_tracer, data);
-    snakehead::trace(snk_h_tracer, text);
-    snakehead::trace(snk_h_tracer, mapped);
+    py::trace(tracer, samples);
+    py::trace(tracer, data);
+    py::trace(tracer, text);
+    py::trace(tracer, mapped);
 }
 
 // std_base64.py's top, which the initialisation runs.

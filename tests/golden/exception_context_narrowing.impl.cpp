@@ -17,69 +17,65 @@ import snakehead;
 
 namespace snk::exception_context_narrowing {
 
+using py::KeyError, py::TypeError, py::ValueError, py::none, py::str;
+
+constexpr const char* snk_file_ = "exception_context_narrowing.py";
+
 // L3: def chain() -> None:
 void chain()
 {
     SNK_DEF("chain", 3, void);
-    SNK_ROOTS((snakehead::BaseException*) value_1, (snakehead::str) tmp_1,
-            (snakehead::BaseException*) value_2, (snakehead::str) tmp_2, (snakehead::str) value_3,
-            (snakehead::BaseException*) value_4, (snakehead::str) tmp_3,
-            (snakehead::BaseException*) c);
+    SNK_ROOTS((BaseException*) value_1, (str) tmp_1, (BaseException*) value_2, (str) tmp_2,
+            (str) value_3, (BaseException*) value_4, (str) tmp_3, (BaseException*) c);
 
     SNK_TRY {
         SNK_TRY {
             SNK_TRY {
                 // L7: raise KeyError("a")
-                SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                        snakehead::box(snakehead::str("a"))), 7);
-            } SNK_EXCEPT(snakehead::KeyError) {
+                SNK_RAISE(py::exception_with<KeyError>(py::box(str("a"))), 7);
+            } SNK_EXCEPT(KeyError) {
                 // L9: raise ValueError("b")
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                        snakehead::box(snakehead::str("b"))), 9);
+                SNK_RAISE(py::exception_with<ValueError>(py::box(str("b"))), 9);
             } SNK_END_TRY
-        } SNK_EXCEPT(snakehead::ValueError, v) {
+        } SNK_EXCEPT(ValueError, v) {
             // L11: raise TypeError("c") from v
-            SNK_RAISE(snakehead::with_cause(
-                    snakehead::exception_with<snakehead::TypeError>(
-                    snakehead::box(snakehead::str("c"))), v), 11);
+            SNK_RAISE(py::with_cause(py::exception_with<TypeError>(py::box(str("c"))), v), 11);
         } SNK_END_TRY
-    } SNK_EXCEPT(snakehead::TypeError, e) {
-        if (snakehead::exception_context(e) != nullptr) {
+    } SNK_EXCEPT(TypeError, e) {
+        if (py::exception_context(e) != none) {
             // L14: print(repr(e.__context__), repr(e.__context__.__context__))
-            snakehead::BaseException* value_1 = snakehead::exception_context(e);  SNK_KEEP(value_1);
-            SNK_REQUIRE(snakehead::not_none_ok(value_1, nullptr, "BaseException"), 14);
+            BaseException* value_1 = py::exception_context(e);  SNK_KEEP(value_1);
+            SNK_REQUIRE(py::not_none_ok(value_1, nullptr, "BaseException"), 14);
                     SNK_KEEP(value_1); SNK_GC(); SNK_GC();
-            snakehead::str tmp_1 = snakehead::exception_repr(snakehead::not_none(value_1));
+            str tmp_1 = py::exception_repr(py::not_none(value_1));
                     SNK_KEEP(tmp_1); SNK_DROP(value_1); SNK_CHECK_GC(14);
-            snakehead::BaseException* value_2 = snakehead::exception_context(e);  SNK_KEEP(value_2);
-            SNK_REQUIRE(snakehead::not_none_attr_ok(value_2, "__context__"), 14);  SNK_GC();
-            snakehead::str tmp_2 = snakehead::exception_repr_or_none(
-                    snakehead::exception_context(snakehead::not_none(value_2)));
+            BaseException* value_2 = py::exception_context(e);  SNK_KEEP(value_2);
+            SNK_REQUIRE(py::not_none_attr_ok(value_2, "__context__"), 14);  SNK_GC();
+            str tmp_2 = py::exception_repr_or_none(py::exception_context(py::not_none(value_2)));
                     SNK_KEEP(tmp_2); SNK_DROP(value_2); SNK_CHECK_GC(14);
-            snakehead::print(tmp_1, tmp_2);
+            py::print(tmp_1, tmp_2);
                     SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(14);
         }
                 SNK_GC();
         // L15: print(repr(e.__cause__.__context__) if e.__cause__ is not None else "none")
-        snakehead::str value_3;  SNK_KEEP(value_3);
-        if (snakehead::exception_cause(e) != nullptr) {
-            snakehead::BaseException* value_4 = snakehead::exception_cause(e);  SNK_KEEP(value_4);
-            SNK_REQUIRE(snakehead::not_none_attr_ok(value_4, "__context__"), 15);  SNK_GC();
-            snakehead::str tmp_3 = snakehead::exception_repr_or_none(
-                    snakehead::exception_context(snakehead::not_none(value_4)));
+        str value_3;  SNK_KEEP(value_3);
+        if (py::exception_cause(e) != none) {
+            BaseException* value_4 = py::exception_cause(e);  SNK_KEEP(value_4);
+            SNK_REQUIRE(py::not_none_attr_ok(value_4, "__context__"), 15);  SNK_GC();
+            str tmp_3 = py::exception_repr_or_none(py::exception_context(py::not_none(value_4)));
                     SNK_KEEP(tmp_3); SNK_DROP(value_4); SNK_CHECK_GC(15);
             value_3 = tmp_3;  SNK_KEEP(value_3); SNK_DROP(tmp_3);
         } else {
             value_3 = "none";  SNK_KEEP(value_3);
         }
                 SNK_GC();
-        snakehead::print(value_3);  SNK_KEEP(value_3); SNK_DROP(value_3); SNK_CHECK_GC(15);
-        snakehead::BaseException* c = snakehead::exception_cause(e);  SNK_KEEP(c); SNK_GC();
-        while (c != nullptr) {  SNK_GC_POLL(17);
+        py::print(value_3);  SNK_KEEP(value_3); SNK_DROP(value_3); SNK_CHECK_GC(15);
+        BaseException* c = py::exception_cause(e);  SNK_KEEP(c); SNK_GC();
+        while (c != none) {  SNK_GC_POLL(17);
             // L18: print("cause chain", repr(c))
-            snakehead::str tmp_4 = snakehead::exception_repr(c);  SNK_KEEP(c); SNK_CHECK(18);
-            snakehead::print("cause chain", tmp_4);  SNK_CHECK(18);
-            c = snakehead::exception_context(c);  SNK_KEEP(c, c);
+            str tmp_4 = py::exception_repr(c);  SNK_KEEP(c); SNK_CHECK(18);
+            py::print("cause chain", tmp_4);  SNK_CHECK(18);
+            c = py::exception_context(c);  SNK_KEEP(c, c);
         }
     } SNK_END_TRY
 }
@@ -87,47 +83,43 @@ void chain()
 // exception_context_narrowing.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::BaseException*) value_1, (snakehead::str) tmp_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((BaseException*) value_1, (str) tmp_1);
 
-    ::snk::exception_context_narrowing::e =
-            snakehead::stored_global<snakehead::BaseException*>(
-            snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("a"))));
+    exception_context_narrowing::e =
+            py::stored_global<BaseException*>(py::exception_with<ValueError>(py::box(str("a"))));
             SNK_GC();
-    if (snakehead::exception_context(::snk::exception_context_narrowing::e) != nullptr) {
+    if (py::exception_context(exception_context_narrowing::e) != none) {
         // L24: print(repr(e.__context__.__context__))
-        snakehead::BaseException* value_1 =
-                snakehead::exception_context(::snk::exception_context_narrowing::e);
+        BaseException* value_1 = py::exception_context(exception_context_narrowing::e);
                 SNK_KEEP(value_1);
-        SNK_REQUIRE(snakehead::not_none_attr_ok(value_1, "__context__"), 24);  SNK_GC();
-        snakehead::str tmp_1 = snakehead::exception_repr_or_none(
-                snakehead::exception_context(snakehead::not_none(value_1)));
+        SNK_REQUIRE(py::not_none_attr_ok(value_1, "__context__"), 24);  SNK_GC();
+        str tmp_1 = py::exception_repr_or_none(py::exception_context(py::not_none(value_1)));
                 SNK_KEEP(tmp_1); SNK_DROP(value_1); SNK_CHECK_GC(24);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(24);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(24);
     } else {
-        snakehead::print("no context");  SNK_GC();
+        py::print("no context");  SNK_GC();
     }
             SNK_GC();
-    ::snk::exception_context_narrowing::chain();  SNK_CHECK(27);
+    exception_context_narrowing::chain();  SNK_CHECK(27);
 }
 
 // The module's initialisation (exception_context_narrowing.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -136,7 +128,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::exception_context_narrowing::snk_h_init();  SNK_CHECK(22);
+    exception_context_narrowing::snk_h_init();  SNK_CHECK(22);
 }
 
 }  // namespace snk::exception_context_narrowing

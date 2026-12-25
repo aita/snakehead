@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-93 577 class Thread:
+56 92 class Lock:
+96 577 class Thread:
 197 658 def run() -> None:
 210 659 function(a)
 220 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
@@ -10,46 +10,46 @@ file threading.cppm ../../stdlib/threading.py
 227 664 def run() -> None:
 241 665 function(a, b)
 252 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-255 664 def run() -> None:
-256 666 return run
+254 664 def run() -> None:
+255 666 return run
 file threading.impl.cpp ../../stdlib/threading.py
-43 97 def __init__(self) -> None:
-45 98 self._state: int = 0
-52 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
-56 105 _check_timeout(blocking, timeout)
-58 106 return _lock_acquire(self, blocking, timeout)
-66 108 def release(self) -> None:
-70 113 _lock_release(self)
-75 115 def locked(self) -> bool:
-77 117 return _lock_locked(self)
-81 119 def __enter__(self) -> bool:
-86 120 return _lock_acquire(self, True, -1.0)
-92 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-96 123 _lock_release(self)
-107 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-112 593 self._target = target
-114 595 self.name = _newname(_target_name) if name is None or name == "" else name
-122 596 self._ident: int = 0  # set before the thread runs
-123 597 self._started: int = 0
-124 598 self._done: int = 0
-132 600 def start(self) -> None:
-136 606 _thread_start(self, self.name, self.run)
-146 608 def run(self) -> None:
-150 615 target = self._target
-151 616 if target is not None:
-152 617 target()
-162 619 def join(self, timeout: float | None = None) -> None:
-166 626 if self._started == 0:
-168 627 raise RuntimeError("cannot join thread before it is started")
-171 628 if self._ident == get_ident():
-173 629 raise RuntimeError("cannot join current thread")
-176 630 if timeout is None:
-177 631 _thread_join(self, -1.0)
-179 633 _check_range(timeout)
-180 634 _thread_join(self, max(timeout, 0.0))
-187 637 def ident(self) -> int | None:
-189 639 ident = self._ident
-190 640 return ident if ident != 0 else None
+46 97 def __init__(self) -> None:
+48 98 self._state: int = 0
+55 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+59 105 _check_timeout(blocking, timeout)
+61 106 return _lock_acquire(self, blocking, timeout)
+69 108 def release(self) -> None:
+73 113 _lock_release(self)
+78 115 def locked(self) -> bool:
+80 117 return _lock_locked(self)
+84 119 def __enter__(self) -> bool:
+89 120 return _lock_acquire(self, True, -1.0)
+95 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+99 123 _lock_release(self)
+110 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+114 593 self._target = target
+116 595 self.name = _newname(_target_name) if name is None or name == "" else name
+124 596 self._ident: int = 0  # set before the thread runs
+125 597 self._started: int = 0
+126 598 self._done: int = 0
+134 600 def start(self) -> None:
+138 606 _thread_start(self, self.name, self.run)
+148 608 def run(self) -> None:
+152 615 target = self._target
+153 616 if target is not None:
+154 617 target()
+164 619 def join(self, timeout: float | None = None) -> None:
+168 626 if self._started == 0:
+170 627 raise RuntimeError("cannot join thread before it is started")
+173 628 if self._ident == get_ident():
+175 629 raise RuntimeError("cannot join current thread")
+178 630 if timeout is None:
+179 631 _thread_join(self, -1.0)
+181 633 _check_range(timeout)
+182 634 _thread_join(self, max(timeout, 0.0))
+188 637 def ident(self) -> int | None:
+190 639 ident = self._ident
+191 640 return ident if ident != 0 else None
 196 642 def is_alive(self) -> bool:
 198 644 return self._started != 0 and not _thread_done(self)
 204 34 def get_ident() -> int:
@@ -69,37 +69,37 @@ file threading.impl.cpp ../../stdlib/threading.py
 290 85 _check_range(timeout)
 291 86 if not blocking and timeout != -1.0:
 293 87 raise ValueError("can't specify a timeout for a non-blocking call")
-297 88 if timeout < 0 and timeout != -1.0:
-299 89 raise ValueError("timeout value must be a non-negative number")
-305 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-315 570 _counter += 1
-318 571 n = _counter
-l 314 319
-321 569 with _counter_lock:
-322 572 if target != "":
-324 573 return f"Thread-{n} ({target})"
-330 574 return f"Thread-{n}"
-339 30 TIMEOUT_MAX: float = 9223372036.0
-343 400 _counter_lock = Lock()
-345 401 _counter: int = 0
-350 30 TIMEOUT_MAX: float = 9223372036.0
+296 88 if timeout < 0 and timeout != -1.0:
+298 89 raise ValueError("timeout value must be a non-negative number")
+304 567 def _newname(target: str) -> str:
+309 569 with _counter_lock:
+312 570 _counter += 1
+314 571 n = _counter
+l 311 315
+317 569 with _counter_lock:
+318 572 if target != "":
+320 573 return f"Thread-{n} ({target})"
+326 574 return f"Thread-{n}"
+335 30 TIMEOUT_MAX: float = 9223372036.0
+339 400 _counter_lock = Lock()
+341 401 _counter: int = 0
+346 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_none.cppm threads_none.py
 0 62 main()
-23 6 class Node:
+28 6 class Node:
 file threads_none.impl.cpp threads_none.py
 0 62 main()
-23 7 def __init__(self, n: int) -> None:
-25 8 self.n = n
-29 10 def twice(self) -> int:
-31 11 return self.n * 2
-35 18 def flips(rounds: int) -> None:
-42 20 for i in range(rounds):
-56 21 cur = Node(7)
-58 22 cur = None
-66 21 cur = Node(7)
-69 22 cur = None
-f 36 74 18 flips
+27 7 def __init__(self, n: int) -> None:
+29 8 self.n = n
+33 10 def twice(self) -> int:
+35 11 return self.n * 2
+39 18 def flips(rounds: int) -> None:
+46 20 for i in range(rounds):
+59 21 cur = Node(7)
+61 22 cur = None
+68 21 cur = Node(7)
+70 22 cur = None
+f 40 74 18 flips
 77 25 def reads(kinds: set[str], wrong: list[int]) -> None:
 81 27 if cur is None:
 82 28 cur = Node(7)
@@ -113,29 +113,29 @@ f 36 74 18 flips
 103 36 wrong.append(2)
 106 37 if cur is not None:
 108 38 cur.n = 7
-l 88 113
-115 40 kinds.add(str(e))
-l 114 117
-f 78 119 25 reads
-122 43 def main() -> None:
-126 45 kinds: set[str] = set()
-127 46 wrong: list[int] = []
-135 47 known = {"'NoneType' object has no attribute 'n'", "'NoneType' object has no attribute 'twice'",
-140 49 readers = [Thread(target=reads, args=(kinds, wrong)) for _ in range(2)]
-160 50 writer = Thread(target=flips, args=(20000,))
-168 51 for t in readers:
-170 52 t.start()
-172 53 writer.start()
-173 54 writer.join()
-175 55 stop = True
-176 56 for t in readers:
-178 57 t.join()
-181 58 print(len(wrong), len(kinds - known))
-f 123 183 43 main
+l 88 112
+114 40 kinds.add(str(e))
+l 113 116
+f 78 118 25 reads
+121 43 def main() -> None:
+125 45 kinds: set[str] = set()
+126 46 wrong: list[int] = []
+132 47 known = {"'NoneType' object has no attribute 'n'", "'NoneType' object has no attribute 'twice'",
+136 49 readers = [Thread(target=reads, args=(kinds, wrong)) for _ in range(2)]
+151 50 writer = Thread(target=flips, args=(20000,))
+158 51 for t in readers:
+160 52 t.start()
+162 53 writer.start()
+163 54 writer.join()
+164 55 stop = True
+165 56 for t in readers:
+167 57 t.join()
+170 58 print(len(wrong), len(kinds - known))
+f 122 171 43 main
+174 1 """A module variable tested not None, and set to None by another thread before it is read again:
+180 14 cur: Node | None = None
+181 15 stop = False
+f 175 182 1 <module>
 186 1 """A module variable tested not None, and set to None by another thread before it is read again:
-192 14 cur: Node | None = None
-193 15 stop = False
-f 187 194 1 <module>
-198 1 """A module variable tested not None, and set to None by another thread before it is read again:
-214 43 def main() -> None:
-219 62 main()
+202 43 def main() -> None:
+207 62 main()

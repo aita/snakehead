@@ -17,4 +17,4 @@ def runs(k: int, hs: list[H], d: dict[H, int]) -> str: may raise StopIteration, 
 def main() -> None: may raise RecursionError, ValueError, RuntimeError, BaseException, StopIteration, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError, ValueError, RuntimeError, BaseException, StopIteration, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, ValueError, RuntimeError, BaseException, StopIteration, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 3605f9b698478aaf9f13bad93489bceb
+cpp-interface 23f22f8d6820c3693909714731d7ad0f

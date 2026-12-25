@@ -40,10 +40,12 @@ import snakehead;
 
 namespace snk::threading {
 
+using py::OverflowError, py::ValueError, py::str;
+
 // L97: def __init__(self) -> None:
 SNK_SMALL void Lock::init_()
 {
-    snakehead::store(this, _state, 0);
+    py::store(this, this->_state, 0);
 }
 
 // L100: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
@@ -54,9 +56,9 @@ SNK_SMALL bool Lock::acquire(bool blocking, double timeout)
 {
     SNK_LIB_FRAME(bool);
 
-    ::snk::threading::_check_timeout(blocking, timeout);  SNK_CHECK(105);
+    threading::_check_timeout(blocking, timeout);  SNK_CHECK(105);
     // L106: return _lock_acquire(self, blocking, timeout)
-    bool tmp_1 = snakehead::threading::lock_acquire(this, blocking, timeout);  SNK_CHECK(106);
+    bool tmp_1 = py::threading::lock_acquire(this, blocking, timeout);  SNK_CHECK(106);
     return tmp_1;
 }
 
@@ -68,14 +70,14 @@ SNK_SMALL void Lock::release()
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::threading::lock_release(this);  SNK_CHECK(113);
+    py::threading::lock_release(this);  SNK_CHECK(113);
 }
 
 // L115: def locked(self) -> bool:
 // Return whether the lock is in the locked state.
 SNK_SMALL bool Lock::locked()
 {
-    return snakehead::threading::lock_locked(this);
+    return py::threading::lock_locked(this);
 }
 
 // L119: def __enter__(self) -> bool:
@@ -84,26 +86,26 @@ SNK_SMALL bool Lock::enter_()
     SNK_LIB_FRAME(bool);
 
     // L120: return _lock_acquire(self, True, -1.0)
-    bool tmp_1 = snakehead::threading::lock_acquire(this, true, -1.0);  SNK_CHECK(120);
+    bool tmp_1 = py::threading::lock_acquire(this, true, -1.0);  SNK_CHECK(120);
     return tmp_1;
 }
 
 // L122: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) ->
 //         None:
-SNK_SMALL bool Lock::exit_(snakehead::BaseException*)
+SNK_SMALL bool Lock::exit_(BaseException*)
 {
     SNK_LIB_FRAME(bool);
 
-    snakehead::threading::lock_release(this);  SNK_CHECK(123);
+    py::threading::lock_release(this);  SNK_CHECK(123);
     return false;
 }
 
 // L34: def get_ident() -> int:
 // Return a non-zero integer that uniquely identifies the current thread
 // amongst other threads that exist simultaneously.
-SNK_SMALL snakehead::Int get_ident()
+SNK_SMALL Int get_ident()
 {
-    return snakehead::threading::get_ident();
+    return py::threading::get_ident();
 }
 
 }  // namespace snk::threading
@@ -116,7 +118,7 @@ SNK_SMALL bool _lock_acquire(Lock* lock, bool blocking, double timeout)
     SNK_LIB_FRAME(bool);
 
     // L45: def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-    bool tmp_1 = snakehead::threading::lock_acquire(lock, blocking, timeout);  SNK_CHECK(45);
+    bool tmp_1 = py::threading::lock_acquire(lock, blocking, timeout);  SNK_CHECK(45);
     return tmp_1;
 }
 
@@ -125,19 +127,19 @@ SNK_SMALL void _lock_release(Lock* lock)
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::threading::lock_release(lock);  SNK_CHECK(49);
+    py::threading::lock_release(lock);  SNK_CHECK(49);
 }
 
 // L53: def _lock_locked(lock: Lock) -> bool:
 SNK_SMALL bool _lock_locked(Lock* lock)
 {
-    return snakehead::threading::lock_locked(lock);
+    return py::threading::lock_locked(lock);
 }
 
 // L74: def _isnan(x: float) -> bool:
 SNK_SMALL bool _isnan(double x)
 {
-    return snakehead::math::isnan(x);
+    return py::math::isnan(x);
 }
 
 // L77: def _check_range(timeout: float) -> None:
@@ -145,16 +147,16 @@ void _check_range(double timeout)
 {
     SNK_LIB_FRAME(void);
 
-    if (snakehead::math::isnan(timeout)) {
+    if (py::math::isnan(timeout)) {
         // L79: raise ValueError("Invalid value NaN (not a number)")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("Invalid value NaN (not a number)"))), 79);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid value NaN (not a number)"))),
+                79);
     }
-    if (timeout > snakehead::load_global(::snk::threading::TIMEOUT_MAX) ||
-            timeout < -snakehead::load_global(::snk::threading::TIMEOUT_MAX)) {
+    if (timeout > py::load_global(threading::TIMEOUT_MAX) ||
+            timeout < -py::load_global(threading::TIMEOUT_MAX)) {
         // L81: raise OverflowError("timestamp out of range for platform time_t")
-        SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(
-                snakehead::box(snakehead::str("timestamp out of range for platform time_t"))), 81);
+        SNK_RAISE(py::exception_with<OverflowError>(
+                py::box(str("timestamp out of range for platform time_t"))), 81);
     }
 }
 
@@ -163,17 +165,16 @@ void _check_timeout(bool blocking, double timeout)
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threading::_check_range(timeout);  SNK_CHECK(85);
+    threading::_check_range(timeout);  SNK_CHECK(85);
     if (!blocking && timeout != -1.0) {
         // L87: raise ValueError("can't specify a timeout for a non-blocking call")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("can't specify a timeout for a non-blocking call"))),
-                87);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(str("can't specify a timeout for a non-blocking call"))), 87);
     }
     if (timeout < 0 && timeout != -1.0) {
         // L89: raise ValueError("timeout value must be a non-negative number")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("timeout value must be a non-negative number"))), 89);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(str("timeout value must be a non-negative number"))), 89);
     }
 }
 
@@ -184,42 +185,42 @@ namespace snk::threading {
 // ../../stdlib/threading.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    snakehead::store_global(::snk::threading::TIMEOUT_MAX, 9223372036.0);
+    py::store_global(threading::TIMEOUT_MAX, 9223372036.0);
 
-    snakehead::store_global(::snk::threading::_counter_lock,
-            snakehead::stored_global<Lock*>(snakehead::init(snakehead::make<Lock>())));
-    snakehead::store_global(::snk::threading::_counter, 0);
+    py::store_global(threading::_counter_lock,
+            py::stored_global<Lock*>(py::init(py::make<Lock>())));
+    py::store_global(threading::_counter, 0);
 }
 
 // The module's initialisation (../../stdlib/threading.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Lock::trace_fields(snakehead::Tracer& t) const
+void Lock::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->_state);
+    py::trace(t, this->_state);
 }
 
-const snakehead::GcType Lock::gc_type{sizeof(Lock), &snakehead::trace_object<Lock>, nullptr, false,
-        0, &Lock::descriptor};
-const snakehead::Descriptor Lock::descriptor{"threading.Lock", nullptr, &Lock::gc_type, "threading",
-        snakehead::type_id("threading", "Lock"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<Lock>, 0, nullptr, &Lock_table_};
+const py::GcType Lock::gc_type{sizeof(Lock), &py::trace_object<Lock>, nullptr, false, 0,
+        &Lock::descriptor};
+const py::Descriptor Lock::descriptor{"threading.Lock", nullptr, &Lock::gc_type, "threading",
+        py::type_id("threading", "Lock"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Lock>, 0, nullptr,
+        &Lock_table_};
 
 }  // namespace snk::threading

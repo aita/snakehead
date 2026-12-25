@@ -3,21 +3,21 @@ file alias_beside_module_var.cppm alias_beside_module_var.py
 0 30 main()
 file alias_beside_module_var.impl.cpp alias_beside_module_var.py
 0 30 main()
-24 14 def grow(v: Vec) -> Vec:
-28 15 g = (v[0] * scale, v[1] * scale)
-31 16 history.append(g)
-32 17 return g
-f 25 33 14 grow
-36 20 def count(xs: list[Vec]) -> Score:
-38 21 return len(xs)
-42 24 def main() -> None:
-47 25 print(grow((1.0, 2.0)), grow((0.5, 0.5)))
-54 26 print(count(history), history)
-f 43 56 24 main
-59 9 scale = 2.0
-64 10 scale = scale * 1.5
-65 11 history: list[Vec] = []
-f 60 68 1 <module>
-72 9 scale = 2.0
-91 24 def main() -> None:
-96 30 main()
+26 14 def grow(v: Vec) -> Vec:
+30 15 g = (v[0] * scale, v[1] * scale)
+33 16 history.append(g)
+34 17 return g
+f 27 35 14 grow
+38 20 def count(xs: list[Vec]) -> Score:
+40 21 return len(xs)
+44 24 def main() -> None:
+49 25 print(grow((1.0, 2.0)), grow((0.5, 0.5)))
+55 26 print(count(history), history)
+f 45 57 24 main
+60 9 scale = 2.0
+65 10 scale = scale * 1.5
+66 11 history: list[Vec] = []
+f 61 69 1 <module>
+73 9 scale = 2.0
+92 24 def main() -> None:
+97 30 main()

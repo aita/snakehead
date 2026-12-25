@@ -19,19 +19,16 @@ export module unpack_other_types;
 
 import snakehead;
 
-export namespace snk::unpack_other_types {
-
-inline constexpr const char* snk_file_ = "unpack_other_types.py";
-
-}  // namespace snk::unpack_other_types
-
 namespace snk::unpack_other_types {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -43,7 +40,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -56,42 +53,38 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::unpack_other_types {
 
 // L15: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L19: class B(A):
 struct B : A {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline std::variant<snakehead::Int, std::monostate> o =
-        std::variant<snakehead::Int, std::monostate>{std::monostate{}};
-inline std::variant<snakehead::Int, std::monostate> w =
-        std::variant<snakehead::Int, std::monostate>{std::monostate{}};
+inline Optional<Int> o = Optional<Int>{std::monostate{}};
+inline Optional<Int> w = Optional<Int>{std::monostate{}};
 
 // L6: def f(a: int | None, b: int | None) -> None:
-void f(std::variant<snakehead::Int, std::monostate> a,
-        std::variant<snakehead::Int, std::monostate> b);
+void f(Optional<Int> a, Optional<Int> b);
 
 // L23: def g(p: A) -> A:
 SNK_SMALL A* g(A* p);
 
 // L36: def h(s: str | int, x: float, xs: list[tuple[int, str]]) -> None:
-void h(std::variant<snakehead::Int, snakehead::str> s, double x,
-        snakehead::list<std::pair<snakehead::Int, snakehead::str>> xs);
+void h(std::variant<Int, str> s, double x, list<std::pair<Int, str>> xs);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, o);
-    snakehead::trace(snk_h_tracer, w);
+    py::trace(tracer, o);
+    py::trace(tracer, w);
 }
 
 // unpack_other_types.py's top, which the initialisation runs.

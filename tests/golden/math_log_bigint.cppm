@@ -12,40 +12,44 @@ export module math_log_bigint;
 
 import snakehead;
 
+namespace snk::math_log_bigint {
+
+namespace py = snakehead;
+using py::Int, py::fn, py::list;
+
+}  // namespace snk::math_log_bigint
+
 export namespace snk::math_log_bigint {
 
-inline constexpr const char* snk_file_ = "math_log_bigint.py";
-
-inline snakehead::Int k{};
+inline Int k{};
 inline bool snk_h_set_k{};
-inline snakehead::Int bad{};
+inline Int bad{};
 inline bool snk_h_set_bad{};
-inline snakehead::list<snakehead::fn<double(double)>> logs =
-        snakehead::list<snakehead::fn<double(double)>>::of_object(nullptr);
-inline snakehead::fn<double(double)> f{};
+inline list<fn<double(double)>> logs = list<fn<double(double)>>::of_object(nullptr);
+inline fn<double(double)> f{};
 inline bool snk_h_set_f{};
 
 // L23: math.log2
 struct lambda_closure_0 {
     double operator()(double snk_u_ZuZusnakehead_a0);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L23: log10
 struct lambda_closure_1 {
     double operator()(double snk_u_ZuZusnakehead_a0);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, k);
-    snakehead::trace(snk_h_tracer, bad);
-    snakehead::trace(snk_h_tracer, logs);
-    snakehead::trace(snk_h_tracer, f);
+    py::trace(tracer, k);
+    py::trace(tracer, bad);
+    py::trace(tracer, logs);
+    py::trace(tracer, f);
 }
 
 // math_log_bigint.py's top, which the initialisation runs.

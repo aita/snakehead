@@ -20,21 +20,23 @@ import functools;
 
 namespace snk::functools_cache_depth {
 
+using py::KeyError, py::Optional, py::str;
+
+constexpr const char* snk_file_ = "functools_cache_depth.py";
+
 // L7: @cache def deep(n: int) -> int:
-snakehead::Int _decorated_deep(snakehead::Int n)
+Int _decorated_deep(Int n)
 {
-    SNK_DEF_RECURSIVE("deep", 7, snakehead::Int);
-    SNK_ROOTS(n, (snakehead::Int) snk_h_cached_deep_1);
+    SNK_DEF_RECURSIVE("deep", 7, Int);  SNK_ROOTS(n, (Int) cached_deep_1);
 
     if (n == 0) {
         // L10: raise KeyError("bottom")
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
-                snakehead::box(snakehead::str("bottom"))), 10);
+        SNK_RAISE(py::exception_with<KeyError>(py::box(str("bottom"))), 10);
     }
     // L11: return 1 + deep(n - 1)
-    snakehead::Int snk_h_cached_deep_1 = ::snk::functools_cache_depth::snk_h_cached_deep(2, n - 1);
-            SNK_KEEP(snk_h_cached_deep_1); SNK_DROP(n); SNK_CHECK_GC(11);
-    return 1 + snk_h_cached_deep_1;
+    Int cached_deep_1 = functools_cache_depth::snk_h_cached_deep(2, n - 1);
+            SNK_KEEP(cached_deep_1); SNK_DROP(n); SNK_CHECK_GC(11);
+    return 1 + cached_deep_1;
 }
 
 }  // namespace snk::functools_cache_depth
@@ -42,81 +44,74 @@ snakehead::Int _decorated_deep(snakehead::Int n)
 namespace snk::functools_cache_depth {
 
 // L7: e def deep(n: int) -> int:
-snakehead::Int snk_h_cached_deep(snakehead::Int snk_h_how, snakehead::Int n)
+Int snk_h_cached_deep(Int how, Int n)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
-    std::pair<snakehead::Int, snakehead::Int> snk_h_key =
-            std::pair<snakehead::Int, snakehead::Int>{snk_h_how, n};
-            SNK_ROOTS_IN(snakehead::ctx(), n, snk_h_key);
+    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), n, key);
 
-    if (::snk::functools_cache_depth::snk_h_cache_deep.contains(snk_h_key)) {  SNK_KEEP(snk_h_key);
+    if (functools_cache_depth::snk_h_cache_deep.contains(key)) {  SNK_KEEP(key);
 
-        ::snk::functools_cache_depth::snk_h_hits_deep += 1;
-        ::snk::functools_cache_depth::snk_h_hits_deep =
-                snakehead::stored_global<snakehead::Int>(
-                ::snk::functools_cache_depth::snk_h_hits_deep);
+        functools_cache_depth::snk_h_hits_deep += 1;
+        functools_cache_depth::snk_h_hits_deep =
+                py::stored_global<Int>(functools_cache_depth::snk_h_hits_deep);
 
         // L7: cache
-        snakehead::Int item_1{};
-        SNK_REQUIRE(::snk::functools_cache_depth::snk_h_cache_deep.item(snk_h_key, item_1), 7);
+        Int item_1{};
+        SNK_REQUIRE(functools_cache_depth::snk_h_cache_deep.item(key, item_1), 7);
         return item_1;
-    } else {  SNK_KEEP(snk_h_key);
+    } else {  SNK_KEEP(key);
     }
 
-    ::snk::functools_cache_depth::snk_h_misses_deep += 1;
-    ::snk::functools_cache_depth::snk_h_misses_deep =
-            snakehead::stored_global<snakehead::Int>(
-            ::snk::functools_cache_depth::snk_h_misses_deep);
+    functools_cache_depth::snk_h_misses_deep += 1;
+    functools_cache_depth::snk_h_misses_deep =
+            py::stored_global<Int>(functools_cache_depth::snk_h_misses_deep);
 
-    snakehead::Int snk_h_result = ::snk::functools_cache_depth::_decorated_deep(n);  SNK_CHECK(7);
+    Int result = functools_cache_depth::_decorated_deep(n);  SNK_CHECK(7);
 
-    ::snk::functools_cache_depth::snk_h_cache_deep.set(snk_h_key, snk_h_result);
+    functools_cache_depth::snk_h_cache_deep.set(key, result);
 
-    return snk_h_result;
+    return result;
 }
 
 // L7: def deep(n: int) -> int:
-snakehead::Int snk_h_value_deep(snakehead::Int n)
+Int snk_h_value_deep(Int n)
 {
-    SNK_LIB_FRAME(snakehead::Int);
+    SNK_LIB_FRAME(Int);
 
     // L7: cache
-    snakehead::Int snk_h_cached_deep_1 = ::snk::functools_cache_depth::snk_h_cached_deep(2, n);
-            SNK_CHECK(7);
-    return snk_h_cached_deep_1;
+    Int cached_deep_1 = functools_cache_depth::snk_h_cached_deep(2, n);  SNK_CHECK(7);
+    return cached_deep_1;
 }
 
 // L7: def deep(n: int) -> int:
-SNK_SMALL snakehead::Int deep(snakehead::Int n)
+SNK_SMALL Int deep(Int n)
 {
-    SNK_DEF("deep", 7, snakehead::Int);  SNK_ROOTS((snakehead::Int) snk_h_cached_deep_1);
+    SNK_DEF("deep", 7, Int);  SNK_ROOTS((Int) cached_deep_1);
 
     // L7: cache
 
-    snakehead::Int snk_h_cached_deep_1 = ::snk::functools_cache_depth::snk_h_cached_deep(2, n);
-            SNK_KEEP(snk_h_cached_deep_1); SNK_CHECK_GC(7);
-    return snk_h_cached_deep_1;
+    Int cached_deep_1 = functools_cache_depth::snk_h_cached_deep(2, n);
+            SNK_KEEP(cached_deep_1); SNK_CHECK_GC(7);
+    return cached_deep_1;
 }
 
 // L7: def deep(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_deep()
 {
-    return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
-            ::snk::functools_cache_depth::snk_h_hits_deep,
-            ::snk::functools_cache_depth::snk_h_misses_deep,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::len(::snk::functools_cache_depth::snk_h_cache_deep));
+    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+            functools_cache_depth::snk_h_hits_deep, functools_cache_depth::snk_h_misses_deep,
+            Optional<Int>{py::nothing}, py::len(functools_cache_depth::snk_h_cache_deep));
 }
 
 // L7: def deep(n: int) -> int:
 void snk_h_clear_deep()
 {
-    ::snk::functools_cache_depth::snk_h_cache_deep.clear();
+    functools_cache_depth::snk_h_cache_deep.clear();
 
-    ::snk::functools_cache_depth::snk_h_hits_deep = 0;
+    functools_cache_depth::snk_h_hits_deep = 0;
 
-    ::snk::functools_cache_depth::snk_h_misses_deep = 0;
+    functools_cache_depth::snk_h_misses_deep = 0;
 }
 
 // functools_cache_depth.py's top, which the initialisation runs.
@@ -124,39 +119,36 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::functools_cache_depth::snk_h_cache_deep =
-            snakehead::stored_global<snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
-            snakehead::Int>>(
-            snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>());
+    functools_cache_depth::snk_h_cache_deep =
+            py::stored_global<dict<std::pair<Int, Int>, Int>>(dict<std::pair<Int, Int>, Int>());
             SNK_GC();
 
-    ::snk::functools_cache_depth::snk_h_hits_deep = 0;
+    functools_cache_depth::snk_h_hits_deep = 0;
 
-    ::snk::functools_cache_depth::snk_h_misses_deep = 0;
-    snakehead::print("down");  SNK_GC();
+    functools_cache_depth::snk_h_misses_deep = 0;
+    py::print("down");  SNK_GC();
     // L16: print(deep(900))
-    snakehead::Int snk_h_cached_deep_1 = ::snk::functools_cache_depth::snk_h_cached_deep(2, 900);
-            SNK_CHECK(16);
-    snakehead::print(snk_h_cached_deep_1);  SNK_CHECK_GC(16);
+    Int cached_deep_1 = functools_cache_depth::snk_h_cached_deep(2, 900);  SNK_CHECK(16);
+    py::print(cached_deep_1);  SNK_CHECK_GC(16);
 }
 
 // The module's initialisation (functools_cache_depth.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -167,7 +159,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::functools_cache_depth::snk_h_init();  SNK_CHECK(1);
+    functools_cache_depth::snk_h_init();  SNK_CHECK(1);
 }
 
 }  // namespace snk::functools_cache_depth

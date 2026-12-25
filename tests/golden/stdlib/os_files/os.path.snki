@@ -7,4 +7,4 @@ def basename(p: PathLike | str) -> str: may raise RecursionError, KeyboardInterr
 def expandvars(path: PathLike | str) -> str: may raise RecursionError, KeyboardInterrupt; may allocate; escapes path
 def relpath(path: PathLike | str, start: PathLike | str | None) -> str: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes path, start
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 6714a6b964a40f06b9e181f13bb3ae0d
+cpp-interface 817adaf5232077ca06a479b53644fb14

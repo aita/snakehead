@@ -11,27 +11,32 @@ export module operator_raises;
 
 import snakehead;
 
+namespace snk::operator_raises {
+
+namespace py = snakehead;
+using py::Exception, py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::operator_raises
+
 export namespace snk::operator_raises {
 
-inline constexpr const char* snk_file_ = "operator_raises.py";
-
 // L4: class Mismatch(Exception):
-struct Mismatch : snakehead::Exception {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Mismatch : Exception {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L8: class Money:
-struct Money : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int amount{};
-    snakehead::str unit{};
+struct Money : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int amount{};
+    str unit{};
 
     // L9: def __init__(self, amount: int, unit: str) -> None:
-    SNK_SMALL void init_(snakehead::Int amount, snakehead::str unit);
+    SNK_SMALL void init_(Int amount, str unit);
 
     // L13: def __add__(self, other: "Money") -> "Money":
     virtual Money* operator+(Money* other);
@@ -40,34 +45,34 @@ struct Money : snakehead::Object {
     Money* operator-(Money* other);
 
     // L23: def __mul__(self, other: "Money") -> int:
-    snakehead::Int operator*(Money* other);
+    Int operator*(Money* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: class Tagged(Money):
 struct Tagged : Money {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L30: def __add__(self, other: Money) -> Money:
     Money* operator+(Money* other) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Money* yen{};
 
 // L36: def total(parts: list[Money]) -> Money:
-Money* total(snakehead::list<Money*> parts);
+Money* total(list<Money*> parts);
 
 // L43: def show(parts: list[Money]) -> None:
-void show(snakehead::list<Money*> parts);
+void show(list<Money*> parts);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, yen);
+    py::trace(tracer, yen);
 }
 
 // operator_raises.py's top, which the initialisation runs.

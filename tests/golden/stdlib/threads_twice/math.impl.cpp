@@ -41,43 +41,45 @@ import snakehead;
 
 namespace snk::math {
 
+using py::Int, py::OverflowError, py::ValueError, py::list, py::str;
+
 // L438: def fabs(x: float, /) -> float:
 // Return the absolute value of the float x.
 SNK_SMALL double fabs(double x)
 {
-    return snakehead::math::fabs(x);
+    return py::math::fabs(x);
 }
 
 // L552: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
 SNK_SMALL bool isnan(double x)
 {
-    return snakehead::math::isnan(x);
+    return py::math::isnan(x);
 }
 
 // L558: def isinf(x: float, /) -> bool:
 // Return True if x is a positive or negative infinity, and False otherwise.
 SNK_SMALL bool isinf(double x)
 {
-    return snakehead::math::isinf(x);
+    return py::math::isinf(x);
 }
 
 // L564: def isfinite(x: float, /) -> bool:
 // Return True if x is neither an infinity nor a NaN, and False otherwise.
 SNK_SMALL bool isfinite(double x)
 {
-    return snakehead::math::isfinite(x);
+    return py::math::isfinite(x);
 }
 
 // L598: def fsum(seq: Iterable[float], /) -> float:
 // Return an accurate floating-point sum of values in the iterable seq.
 //
 // Assumes IEEE-754 floating-point arithmetic.
-double fsum(snakehead::Iterator<double>* seq)
+double fsum(Iterator<double>* seq)
 {
     SNK_LIB_FRAME(double);
 
-    snakehead::list<double> partials;
+    list<double> partials;
     double special_sum = 0.0;
     double inf_sum = 0.0;
     double item;
@@ -119,10 +121,9 @@ double fsum(snakehead::Iterator<double>* seq)
     //                       partials.append(x)
     //                   n += 1
     //           del partials[n:]
-    snakehead::Iterator<double>* generator_1 = seq;
-            SNK_ROOTS_IN(snakehead::ctx(), partials, generator_1, (snakehead::Int) j_from_1,
-                    (snakehead::Int) j_to_1, (snakehead::RangeLoop<true>) j_range_1,
-                    (snakehead::Int) j_big_1);
+    Iterator<double>* generator_1 = seq;
+            SNK_ROOTS_IN(py::ctx(), partials, generator_1, (Int) j_from_1, (Int) j_to_1,
+                    (py::RangeLoop<true>) j_range_1, (Int) j_big_1);
     while (generator_1->next(item)) {
         x = item;
         double xsave = x;
@@ -139,20 +140,20 @@ double fsum(snakehead::Iterator<double>* seq)
         //               partials[i] = lo
         //               i += 1
         //           x = hi
-        snakehead::Int j_from_1 = snakehead::Int(0);  SNK_KEEP(j_from_1);
-        snakehead::Int j_to_1 = partials.size_asked(partials_own_1);  SNK_KEEP(j_to_1);
+        Int j_from_1 = Int(0);  SNK_KEEP(j_from_1);
+        Int j_to_1 = partials.size_asked(partials_own_1);  SNK_KEEP(j_to_1);
         std::int64_t j_a_1 = 0;
         std::int64_t j_b_1 = 0;
         bool j_cut_1 = false;
-        snakehead::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
+        py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
                 SNK_KEEP(j_from_1, j_to_1);
         if (j_cut_1) {
-            snakehead::RangeLoop<true> j_range_1 = snakehead::RangeLoop<true>(j_from_1, j_to_1, 1);
+            py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
                     SNK_KEEP(j_range_1, j_from_1, j_to_1);
-            snakehead::Int j_big_1;  SNK_KEEP(j_big_1);
+            Int j_big_1;  SNK_KEEP(j_big_1);
             for (; j_range_1.next(j_big_1); ) {  SNK_KEEP(j_big_1); SNK_KEEP_MOVED(j_range_1);
                 y = partials.unchecked(j_big_1.value());
-                if (snakehead::math::fabs(x) < snakehead::math::fabs(y)) {
+                if (py::math::fabs(x) < py::math::fabs(y)) {
                     // L613: x, y = y, x
                     std::pair<double, double> values_2 = std::pair<double, double>{y, x};
                     x = values_2.first;
@@ -170,7 +171,7 @@ double fsum(snakehead::Iterator<double>* seq)
         } else {
             for (std::int64_t j = j_a_1; j < j_b_1; j++) {
                 y = partials.unchecked(j);
-                if (snakehead::math::fabs(x) < snakehead::math::fabs(y)) {
+                if (py::math::fabs(x) < py::math::fabs(y)) {
                     // L613: x, y = y, x
                     std::pair<double, double> values_1 = std::pair<double, double>{y, x};
                     x = values_1.first;
@@ -188,19 +189,19 @@ double fsum(snakehead::Iterator<double>* seq)
         }
         n = i;
         if (x != 0.0) {
-            if (!snakehead::math::isfinite(x)) {
-                if (snakehead::math::isfinite(xsave)) {
+            if (!py::math::isfinite(x)) {
+                if (py::math::isfinite(xsave)) {
                     // L626: raise OverflowError("intermediate overflow in fsum")
-                    SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(
-                            snakehead::box(snakehead::str("intermediate overflow in fsum"))), 626);
+                    SNK_RAISE(py::exception_with<OverflowError>(
+                            py::box(str("intermediate overflow in fsum"))), 626);
                 }
-                if (snakehead::math::isinf(xsave)) {
+                if (py::math::isinf(xsave)) {
                     inf_sum += xsave;
                 }
                 special_sum += xsave;
                 n = 0;
             } else {
-                if (snakehead::small(n) < snakehead::len(partials)) {
+                if (py::small(n) < py::len(partials)) {
                     partials.set_unchecked(n, x);
                 } else {
                     partials.append(x);
@@ -212,14 +213,13 @@ double fsum(snakehead::Iterator<double>* seq)
     }
             SNK_DROP(generator_1); SNK_CHECK(606);
     if (special_sum != 0.0) {
-        if (snakehead::math::isnan(inf_sum)) {
+        if (py::math::isnan(inf_sum)) {
             // L640: raise ValueError("-inf + inf in fsum")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                    snakehead::box(snakehead::str("-inf + inf in fsum"))), 640);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("-inf + inf in fsum"))), 640);
         }
         return special_sum;
     }
-    n = snakehead::len(partials).value();
+    n = py::len(partials).value();
     hi = 0.0;
     if (n > 0) {
         n -= 1;
@@ -256,23 +256,23 @@ void snk_h_top()
     SNK_LIB_FRAME(void);
 
     // L46: inf: Final = float("inf")
-    double tmp_1 = snakehead::parse_float("inf");  SNK_CHECK(46);
-    snakehead::store_global(::snk::math::inf, tmp_1);  SNK_CHECK(46);
+    double tmp_1 = py::parse_float("inf");  SNK_CHECK(46);
+    py::store_global(math::inf, tmp_1);  SNK_CHECK(46);
     // L47: nan: Final = float("nan")
-    double tmp_2 = snakehead::parse_float("nan");  SNK_CHECK(47);
-    snakehead::store_global(::snk::math::nan, tmp_2);  SNK_CHECK(47);
+    double tmp_2 = py::parse_float("nan");  SNK_CHECK(47);
+    py::store_global(math::nan, tmp_2);  SNK_CHECK(47);
 }
 
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 }  // namespace snk::math

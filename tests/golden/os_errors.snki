@@ -10,4 +10,4 @@ def show(e: OSError) -> None: may raise UnicodeEncodeError, ValueError, Recursio
 def main() -> None: may raise UnicodeEncodeError, ValueError, RecursionError, Exception, TypeError, AttributeError, KeyboardInterrupt, OSError; may allocate
 def $init() -> None: may raise UnicodeEncodeError, ValueError, RecursionError, Exception, TypeError, AttributeError, KeyboardInterrupt, OSError; may allocate
 def $start() -> None: may raise UnicodeEncodeError, ValueError, RecursionError, Exception, TypeError, AttributeError, KeyboardInterrupt, OSError; may allocate
-cpp-interface e1058e3bc513a4a2cb96001b42e4afdd
+cpp-interface 927e109ab96f4ba0b6dca409e1f7fed7

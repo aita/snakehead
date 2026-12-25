@@ -18,19 +18,16 @@ export module os_path;
 
 import snakehead;
 
-export namespace snk::os_path {
-
-inline constexpr const char* snk_file_ = "os_path.py";
-
-}  // namespace snk::os_path
-
 namespace snk::os_path {
+
+namespace py = snakehead;
+using py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -42,7 +39,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -54,15 +51,15 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::os_path {
 
-inline snakehead::list<snakehead::str> PATHS = snakehead::list<snakehead::str>::of_object(nullptr);
+inline list<str> PATHS = list<str>::of_object(nullptr);
 
 // L12: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, PATHS);
+    py::trace(tracer, PATHS);
 }
 
 // os_path.py's top, which the initialisation runs.

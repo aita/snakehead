@@ -19,179 +19,163 @@ import snakehead;
 
 namespace snk::big_int_owners {
 
+using py::list;
+
+constexpr const char* snk_file_ = "big_int_owners.py";
+
 // L6: def twice(n: int) -> None:
-void twice(snakehead::Int n)
+void twice(Int n)
 {
     SNK_DEF("twice", 6, void);
 
-    snakehead::Int a =
+    Int a =
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<11> k{
-            &snakehead::bigint::Big::gc_type, 11, 11,
-            {720941217u, 803994746u, 175825445u, 993902009u, 906409603u, 258341137u, 875757527u,
-            618569148u, 111067674u, 418446017u, 130392u}};
-            return snakehead::bigint::constant_int(k); }()) + n;
-    snakehead::Int b =
+            []() noexcept { static constexpr py::bigint::Constant<11> k{&py::bigint::Big::gc_type,
+            11, 11, {720941217u, 803994746u, 175825445u, 993902009u, 906409603u, 258341137u,
+            875757527u, 618569148u, 111067674u, 418446017u, 130392u}};
+            return py::bigint::constant_int(k); }()) + n;
+    Int b =
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<16> k{
-            &snakehead::bigint::Big::gc_type, 16, 16,
-            {1018802913u, 235545044u, 1020522857u, 577572506u, 144607198u, 557126936u, 498753734u,
-            153412735u, 686560223u, 286301377u, 337570203u, 850455968u, 301029378u, 378234273u,
-            416798562u, 21404u}}; return snakehead::bigint::constant_int(k); }()) + n;
-    snakehead::Int c =
+            []() noexcept { static constexpr py::bigint::Constant<16> k{&py::bigint::Big::gc_type,
+            16, 16, {1018802913u, 235545044u, 1020522857u, 577572506u, 144607198u, 557126936u,
+            498753734u, 153412735u, 686560223u, 286301377u, 337570203u, 850455968u, 301029378u,
+            378234273u, 416798562u, 21404u}}; return py::bigint::constant_int(k); }()) + n;
+    Int c =
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<19> k{
-            &snakehead::bigint::Big::gc_type, 19, 19,
-            {816568513u, 285646928u, 13678993u, 63641017u, 1061198470u, 825885231u, 961155110u,
-            982479119u, 803692695u, 345324024u, 953651430u, 617752326u, 37656898u, 40744444u,
-            19312732u, 858070866u, 825349533u, 885530585u, 2906767u}};
-            return snakehead::bigint::constant_int(k); }()) + n;
-    snakehead::Int d;
-            SNK_ROOTS(a, b, c, d,
-                    (std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>) values_1);
+            []() noexcept { static constexpr py::bigint::Constant<19> k{&py::bigint::Big::gc_type,
+            19, 19, {816568513u, 285646928u, 13678993u, 63641017u, 1061198470u, 825885231u,
+            961155110u, 982479119u, 803692695u, 345324024u, 953651430u, 617752326u, 37656898u,
+            40744444u, 19312732u, 858070866u, 825349533u, 885530585u, 2906767u}};
+            return py::bigint::constant_int(k); }()) + n;
+    Int d;  SNK_ROOTS(a, b, c, d, (std::tuple<Int, Int, Int>) values_1);
     for (std::int64_t _ = 0; _ < 4; _++) {  SNK_GC();
         // L11: a, b, c = c, c, a + 1
-        std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> values_1 =
-                std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{c, c, a + 1};
+        std::tuple<Int, Int, Int> values_1 = std::tuple<Int, Int, Int>{c, c, a + 1};
                 SNK_KEEP(values_1);
         a = std::get<0>(values_1);  SNK_KEEP(a, values_1);
         b = std::get<1>(values_1);  SNK_KEEP(b, values_1);
         c = std::get<2>(values_1);  SNK_KEEP(c, values_1); SNK_DROP(values_1);
         a = a + 1;  SNK_KEEP(a);
-        snakehead::replace(d, snakehead::own::add<1>(a * 3,
+        py::replace(d, py::own::add<1>(a * 3,
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<21> k{
-                &snakehead::bigint::Big::gc_type, 21, 21,
+                []() noexcept { static constexpr py::bigint::Constant<21> k{
+                &py::bigint::Big::gc_type, 21, 21,
                 {703345u, 195384351u, 37858279u, 705355244u, 849220719u, 924773868u, 150269398u,
                 342023220u, 450057720u, 204743336u, 261783779u, 707255898u, 900390393u, 581164110u,
                 506544075u, 748441094u, 1001732987u, 452746180u, 488097502u, 245427392u, 6802772u}};
-                return snakehead::bigint::constant_int(k); }())));  SNK_KEEP(d);
-        snakehead::print(b % 1000003, a % 1000003, c % 1000003, d % 1000003);
+                return py::bigint::constant_int(k); }())));  SNK_KEEP(d);
+        py::print(b % 1000003, a % 1000003, c % 1000003, d % 1000003);
     }
 }
 
-snakehead::Int lambda_closure_0::operator()()
+Int lambda_closure_0::operator()()
 {
     return a->value + b->value;
 }
 
 // L17: def shared(n: int) -> Callable[[], int]:
-snakehead::fn<snakehead::Int()> shared(snakehead::Int n)
+fn<Int()> shared(Int n)
 {
-    SNK_DEF("shared", 17, snakehead::fn<snakehead::Int()>);
+    SNK_DEF("shared", 17, fn<Int()>);
 
-    snakehead::Cell<snakehead::Int>* a = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    snakehead::Cell<snakehead::Int>* b = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    auto snk_held_1 = std::pair<snakehead::Int, snakehead::Int>{
+    py::Cell<Int>* a = py::make<py::Cell<Int>>();
+    py::Cell<Int>* b = py::make<py::Cell<Int>>();
+    auto held = std::pair<Int, Int>{
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<11> k{
-            &snakehead::bigint::Big::gc_type, 11, 11,
-            {720941217u, 803994746u, 175825445u, 993902009u, 906409603u, 258341137u, 875757527u,
-            618569148u, 111067674u, 418446017u, 130392u}};
-            return snakehead::bigint::constant_int(k); }()) + n,
+            []() noexcept { static constexpr py::bigint::Constant<11> k{&py::bigint::Big::gc_type,
+            11, 11, {720941217u, 803994746u, 175825445u, 993902009u, 906409603u, 258341137u,
+            875757527u, 618569148u, 111067674u, 418446017u, 130392u}};
+            return py::bigint::constant_int(k); }()) + n,
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<16> k{
-            &snakehead::bigint::Big::gc_type, 16, 16,
-            {1018802913u, 235545044u, 1020522857u, 577572506u, 144607198u, 557126936u, 498753734u,
-            153412735u, 686560223u, 286301377u, 337570203u, 850455968u, 301029378u, 378234273u,
-            416798562u, 21404u}}; return snakehead::bigint::constant_int(k); }()) + n};
-    auto& [a_value, b_value] = snk_held_1;
-    a->value = snakehead::stored<snakehead::Int>(a, a_value);
-    b->value = snakehead::stored<snakehead::Int>(b, b_value);
-    snakehead::fn<snakehead::Int()> get = lambda_closure_0{b, a};
-            SNK_ROOTS(n, a, b, (snakehead::shadow::ErasedWide) snk_held_1,
-                    (snakehead::fn<snakehead::Int()>) get, (snakehead::list<snakehead::Int>) keep,
-                    (snakehead::Int) x, (snakehead::Int) y);
-            SNK_KEEP(snk_held_1, get);
+            []() noexcept { static constexpr py::bigint::Constant<16> k{&py::bigint::Big::gc_type,
+            16, 16, {1018802913u, 235545044u, 1020522857u, 577572506u, 144607198u, 557126936u,
+            498753734u, 153412735u, 686560223u, 286301377u, 337570203u, 850455968u, 301029378u,
+            378234273u, 416798562u, 21404u}}; return py::bigint::constant_int(k); }()) + n};
+    auto& [a_value, b_value] = held;
+    a->value = py::stored<Int>(a, a_value);
+    b->value = py::stored<Int>(b, b_value);
+    fn<Int()> get = lambda_closure_0{b, a};
+            SNK_ROOTS(n, a, b, (py::shadow::ErasedWide) held, (fn<Int()>) get, (list<Int>) keep,
+                    (Int) x, (Int) y);
+            SNK_KEEP(held, get);
     for (std::int64_t i = 0; i < 6; ) {  SNK_GC_POLL(20);
-        const std::int64_t i_end_1 = snakehead::range_block_end(i, 6, 1);
+        const std::int64_t i_end_1 = py::range_block_end(i, 6, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L21: a, b = a * 3 + i, b * 5 + a
-            std::pair<snakehead::Int, snakehead::Int> values_1 =
-                    std::pair<snakehead::Int, snakehead::Int>{
-                    snakehead::own::add<1>(a->value * 3, snakehead::small(i)),
-                    snakehead::own::add<1>(b->value * 5, a->value)};
-            a_value = values_1.first;  SNK_KEEP(snk_held_1);
-            b_value = values_1.second;  SNK_KEEP(snk_held_1);
-            a->value = snakehead::stored<snakehead::Int>(a, a_value);
-            b->value = snakehead::stored<snakehead::Int>(b, b_value);
-            snakehead::print(get() % 1000003);
+            std::pair<Int, Int> values_1 =
+                    std::pair<Int, Int>{py::own::add<1>(a->value * 3, py::small(i)),
+                    py::own::add<1>(b->value * 5, a->value)};
+            a_value = values_1.first;  SNK_KEEP(held);
+            b_value = values_1.second;  SNK_KEEP(held);
+            a->value = py::stored<Int>(a, a_value);
+            b->value = py::stored<Int>(b, b_value);
+            py::print(get() % 1000003);
         }
     }
-    snakehead::list<snakehead::Int> keep{a->value, b->value};  SNK_KEEP(keep);
+    list<Int> keep{a->value, b->value};  SNK_KEEP(keep);
     // L24: a, b = 7**200 + n, 11**200 + n
-    std::pair<snakehead::Int, snakehead::Int> values_2 =
-            std::pair<snakehead::Int, snakehead::Int>{
+    std::pair<Int, Int> values_2 = std::pair<Int, Int>{
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<19> k{
-            &snakehead::bigint::Big::gc_type, 19, 19,
-            {816568513u, 285646928u, 13678993u, 63641017u, 1061198470u, 825885231u, 961155110u,
-            982479119u, 803692695u, 345324024u, 953651430u, 617752326u, 37656898u, 40744444u,
-            19312732u, 858070866u, 825349533u, 885530585u, 2906767u}};
-            return snakehead::bigint::constant_int(k); }()) + n,
+            []() noexcept { static constexpr py::bigint::Constant<19> k{&py::bigint::Big::gc_type,
+            19, 19, {816568513u, 285646928u, 13678993u, 63641017u, 1061198470u, 825885231u,
+            961155110u, 982479119u, 803692695u, 345324024u, 953651430u, 617752326u, 37656898u,
+            40744444u, 19312732u, 858070866u, 825349533u, 885530585u, 2906767u}};
+            return py::bigint::constant_int(k); }()) + n,
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<24> k{
-            &snakehead::bigint::Big::gc_type, 24, 24,
-            {439786593u, 4294413u, 433233259u, 768011746u, 1047274034u, 619359934u, 36959859u,
-            633672584u, 581356651u, 92509886u, 9184925u, 56172087u, 1058152476u, 1072506991u,
-            276132082u, 537636843u, 76223451u, 607123001u, 410104114u, 334034797u, 378766409u,
-            68632952u, 748311885u, 3u}}; return snakehead::bigint::constant_int(k); }()) + n};
-    a_value = values_2.first;  SNK_KEEP(snk_held_1);
-    b_value = values_2.second;  SNK_KEEP(snk_held_1);
-    a->value = snakehead::stored<snakehead::Int>(a, a_value);  SNK_DROP(a);
-    b->value = snakehead::stored<snakehead::Int>(b, b_value);  SNK_DROP(b);
-    snakehead::Int x =
+            []() noexcept { static constexpr py::bigint::Constant<24> k{&py::bigint::Big::gc_type,
+            24, 24, {439786593u, 4294413u, 433233259u, 768011746u, 1047274034u, 619359934u,
+            36959859u, 633672584u, 581356651u, 92509886u, 9184925u, 56172087u, 1058152476u,
+            1072506991u, 276132082u, 537636843u, 76223451u, 607123001u, 410104114u, 334034797u,
+            378766409u, 68632952u, 748311885u, 3u}}; return py::bigint::constant_int(k); }()) + n};
+    a_value = values_2.first;  SNK_KEEP(held);
+    b_value = values_2.second;  SNK_KEEP(held);
+    a->value = py::stored<Int>(a, a_value);  SNK_DROP(a);
+    b->value = py::stored<Int>(b, b_value);  SNK_DROP(b);
+    Int x =
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<24> k{
-            &snakehead::bigint::Big::gc_type, 24, 24,
-            {1035255449u, 911560789u, 293577275u, 856856206u, 166979206u, 358442733u, 674834893u,
-            589658667u, 834516155u, 992650530u, 650138439u, 975162316u, 340536583u, 405569917u,
-            521855468u, 325798511u, 740265927u, 262136414u, 732004004u, 411772329u, 161575002u,
-            484273527u, 433614417u, 8680u}}; return snakehead::bigint::constant_int(k); }()) + n;
-            SNK_KEEP(x);
-    snakehead::Int y =
+            []() noexcept { static constexpr py::bigint::Constant<24> k{&py::bigint::Big::gc_type,
+            24, 24, {1035255449u, 911560789u, 293577275u, 856856206u, 166979206u, 358442733u,
+            674834893u, 589658667u, 834516155u, 992650530u, 650138439u, 975162316u, 340536583u,
+            405569917u, 521855468u, 325798511u, 740265927u, 262136414u, 732004004u, 411772329u,
+            161575002u, 484273527u, 433614417u, 8680u}}; return py::bigint::constant_int(k); }()) +
+            n;  SNK_KEEP(x);
+    Int y =
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<26> k{
-            &snakehead::bigint::Big::gc_type, 26, 26,
-            {818867937u, 1018807436u, 497762464u, 725217435u, 986429656u, 488285985u, 133770234u,
-            660956243u, 230338422u, 550439799u, 633450164u, 327204375u, 426637047u, 277709246u,
-            768753092u, 533112831u, 630816075u, 329292111u, 710995631u, 10995984u, 403197227u,
-            340538988u, 541612222u, 94571589u, 85681297u, 102990772u}};
-            return snakehead::bigint::constant_int(k); }()) + n;  SNK_KEEP(y); SNK_DROP(n);
-    snakehead::print(keep.unchecked(0) % 1000003, keep.unchecked(1) % 1000003, x % 1000003,
-            y % 1000003);  SNK_DROP(keep); SNK_GC();
+            []() noexcept { static constexpr py::bigint::Constant<26> k{&py::bigint::Big::gc_type,
+            26, 26, {818867937u, 1018807436u, 497762464u, 725217435u, 986429656u, 488285985u,
+            133770234u, 660956243u, 230338422u, 550439799u, 633450164u, 327204375u, 426637047u,
+            277709246u, 768753092u, 533112831u, 630816075u, 329292111u, 710995631u, 10995984u,
+            403197227u, 340538988u, 541612222u, 94571589u, 85681297u, 102990772u}};
+            return py::bigint::constant_int(k); }()) + n;  SNK_KEEP(y); SNK_DROP(n);
+    py::print(keep.unchecked(0) % 1000003, keep.unchecked(1) % 1000003, x % 1000003, y % 1000003);
+            SNK_DROP(keep); SNK_GC();
     return get;
 }
 
 // L31: def rotated(n: int) -> None:
-void rotated(snakehead::Int n)
+void rotated(Int n)
 {
     SNK_DEF("rotated", 31, void);
 
-    snakehead::Int a =
+    Int a =
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<6> k{
-            &snakehead::bigint::Big::gc_type, 6, 6,
-            {443025051u, 147192946u, 1007320351u, 793293276u, 393298807u, 120u}};
-            return snakehead::bigint::constant_int(k); }()) + n;
-    snakehead::Int b =
+            []() noexcept { static constexpr py::bigint::Constant<6> k{&py::bigint::Big::gc_type, 6,
+            6, {443025051u, 147192946u, 1007320351u, 793293276u, 393298807u, 120u}};
+            return py::bigint::constant_int(k); }()) + n;
+    Int b =
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<8> k{
-            &snakehead::bigint::Big::gc_type, 8, 8,
-            {679515389u, 1002183923u, 691655192u, 691787827u, 41272972u, 841413933u, 340849637u,
-            958807u}}; return snakehead::bigint::constant_int(k); }()) + n;
-    snakehead::Int c =
+            []() noexcept { static constexpr py::bigint::Constant<8> k{&py::bigint::Big::gc_type, 8,
+            8, {679515389u, 1002183923u, 691655192u, 691787827u, 41272972u, 841413933u, 340849637u,
+            958807u}}; return py::bigint::constant_int(k); }()) + n;
+    Int c =
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<10> k{
-            &snakehead::bigint::Big::gc_type, 10, 10,
-            {146745431u, 496055996u, 567873264u, 1047758616u, 26857815u, 743954097u, 984083531u,
-            588336756u, 601998010u, 243u}}; return snakehead::bigint::constant_int(k); }()) + n;
-            SNK_ROOTS(a, b, c,
-                    (std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>) values_1);
+            []() noexcept { static constexpr py::bigint::Constant<10> k{&py::bigint::Big::gc_type,
+            10, 10, {146745431u, 496055996u, 567873264u, 1047758616u, 26857815u, 743954097u,
+            984083531u, 588336756u, 601998010u, 243u}}; return py::bigint::constant_int(k); }()) +
+            n;  SNK_ROOTS(a, b, c, (std::tuple<Int, Int, Int>) values_1);
     for (std::int64_t i = 0; i < 5; i++) {  SNK_GC();
         // L36: a, b, c = b, c, a
-        std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> values_1 =
-                std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{b, c, a};
+        std::tuple<Int, Int, Int> values_1 = std::tuple<Int, Int, Int>{b, c, a};
                 SNK_KEEP(values_1);
         a = std::get<0>(values_1);  SNK_KEEP(a, values_1);
         b = std::get<1>(values_1);  SNK_KEEP(b, values_1);
@@ -200,31 +184,30 @@ void rotated(snakehead::Int n)
             continue;
         }
         a = a + b;  SNK_KEEP(a);
-        snakehead::Int t = c;
+        Int t = c;
         c = t * 2;  SNK_KEEP(c);
     }
-    snakehead::print(a, b, c);  SNK_KEEP(a, b, c); SNK_CHECK_GC(42);
+    py::print(a, b, c);  SNK_KEEP(a, b, c); SNK_CHECK_GC(42);
 }
 
 // L45: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 45, void);  SNK_ROOTS((snakehead::fn<snakehead::Int()>) shared_1);
+    SNK_DEF("main", 45, void);  SNK_ROOTS((fn<Int()>) shared_1);
 
-    ::snk::big_int_owners::twice(1);  SNK_CHECK_GC(46);
+    big_int_owners::twice(1);  SNK_CHECK_GC(46);
     // L47: print(shared(1)() % 1000003)
-    snakehead::fn<snakehead::Int()> shared_1 = ::snk::big_int_owners::shared(1);
-            SNK_KEEP(shared_1); SNK_CHECK(47);
-    snakehead::print(shared_1() % 1000003);  SNK_DROP(shared_1); SNK_GC();
-    ::snk::big_int_owners::rotated(1);  SNK_CHECK(48);
+    fn<Int()> shared_1 = big_int_owners::shared(1);  SNK_KEEP(shared_1); SNK_CHECK(47);
+    py::print(shared_1() % 1000003);  SNK_DROP(shared_1); SNK_GC();
+    big_int_owners::rotated(1);  SNK_CHECK(48);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
-    snakehead::trace(t, this->a);
+    py::trace(t, this->b);
+    py::trace(t, this->a);
 }
 
 }  // namespace snk::big_int_owners

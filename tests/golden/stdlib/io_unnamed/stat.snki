@@ -15,4 +15,4 @@ def S_ISBLK(mode: int) -> bool: noalloc
 def S_ISREG(mode: int) -> bool: noalloc
 def S_ISFIFO(mode: int) -> bool: noalloc
 def S_ISSOCK(mode: int) -> bool: noalloc
-cpp-interface 031a40a0ad4172e9c00c8cdc9662330a
+cpp-interface 3152cb7d0d46e8f70a55f1da874f25fe

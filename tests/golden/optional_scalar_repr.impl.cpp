@@ -23,89 +23,86 @@ import snakehead;
 
 namespace snk::optional_scalar_repr {
 
+constexpr const char* snk_file_ = "optional_scalar_repr.py";
+
 // (the __init__ @dataclass generates)
-void A::init_(std::variant<double, std::monostate> score,
-        std::variant<snakehead::Int, std::monostate> n,
-        std::variant<snakehead::str, std::monostate> s, std::variant<bool, std::monostate> b)
+void A::init_(Optional<double> score, Optional<Int> n, Optional<str> s, Optional<bool> b)
 {
     this->score = score;
-    this->n = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, n);
-    this->s = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, s);
+    this->n = py::stored<Optional<Int>>(this, n);
+    this->s = py::stored<Optional<str>>(this, s);
     this->b = b;
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str A::repr_() const
+str A::repr_() const
 {
-    const auto snk_h_text_score = ::snk::optional_scalar_repr::union_repr_(score);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_n = ::snk::optional_scalar_repr::union_repr_(n);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_s = ::snk::optional_scalar_repr::union_repr_(s);
-    if (snakehead::raised())
-        return snakehead::str();
-    const auto snk_h_text_b = ::snk::optional_scalar_repr::union_repr_(b);
-    if (snakehead::raised())
-        return snakehead::str();
-    return snakehead::format("A(score=", snk_h_text_score, ", n=", snk_h_text_n, ", s=",
-            snk_h_text_s, ", b=", snk_h_text_b, ")");
+    const auto text_score = optional_scalar_repr::union_repr_(score);
+    if (py::raised())
+        return str();
+    const auto text_n = optional_scalar_repr::union_repr_(n);
+    if (py::raised())
+        return str();
+    const auto text_s = optional_scalar_repr::union_repr_(s);
+    if (py::raised())
+        return str();
+    const auto text_b = optional_scalar_repr::union_repr_(b);
+    if (py::raised())
+        return str();
+    return py::format("A(score=", text_score, ", n=", text_n, ", s=", text_s, ", b=", text_b, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str A::str_()
+str A::str_()
 {
     return repr_();
 }
 
 // (the __init__ @dataclass generates)
-void Span::init_(std::pair<snakehead::Int, snakehead::Int> ends, snakehead::str name)
+void Span::init_(std::pair<Int, Int> ends, str name)
 {
-    this->ends = snakehead::stored<std::pair<snakehead::Int, snakehead::Int>>(this, ends);
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->ends = py::stored<std::pair<Int, Int>>(this, ends);
+    this->name = py::stored<str>(this, name);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Span::repr_() const
+str Span::repr_() const
 {
-    return snakehead::format("Span(ends=", ends, ", name=", snakehead::repr(name), ")");
+    return py::format("Span(ends=", ends, ", name=", py::repr(name), ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str Span::str_()
+str Span::str_()
 {
     return repr_();
 }
 
 // L22: def pair(t: tuple[int, int] = (1, 2)) -> int:
-SNK_SMALL snakehead::Int pair(std::pair<snakehead::Int, snakehead::Int> t)
+SNK_SMALL Int pair(std::pair<Int, Int> t)
 {
-    SNK_DEF("pair", 22, snakehead::Int);
+    SNK_DEF("pair", 22, Int);
 
-    return snakehead::own::add<1>(std::get<0>(t) * 10, std::get<1>(t));
+    return py::own::add<1>(std::get<0>(t) * 10, std::get<1>(t));
 }
 
 // L26: def label(t: tuple[str, int, float] = ("x", -3, 0.5), sep: str = ":") -> str:
-SNK_SMALL snakehead::str label(std::tuple<snakehead::str, snakehead::Int, double> t,
-        snakehead::str sep)
+SNK_SMALL str label(std::tuple<str, Int, double> t, str sep)
 {
-    SNK_DEF("label", 26, snakehead::str);  SNK_ROOTS(t, sep, (snakehead::str) value_1);
+    SNK_DEF("label", 26, str);  SNK_ROOTS(t, sep, (str) value_1);
 
     // L27: return t[0] + sep + str(t[1]) + sep + str(t[2])
-    snakehead::str value_1 = snakehead::format(std::get<0>(t), sep, std::get<1>(t), sep,
-            std::get<2>(t));  SNK_KEEP(value_1, t, sep); SNK_DROP(sep, t); SNK_CHECK_GC(27);
+    str value_1 = py::format(std::get<0>(t), sep, std::get<1>(t), sep, std::get<2>(t));
+            SNK_KEEP(value_1, t, sep); SNK_DROP(sep, t); SNK_CHECK_GC(27);
     return value_1;
 }
 
 // L30: def nested(t: tuple[tuple[int, int], bool] = ((1, 2), True)) -> str:
-SNK_SMALL snakehead::str nested(std::pair<std::pair<snakehead::Int, snakehead::Int>, bool> t)
+SNK_SMALL str nested(std::pair<std::pair<Int, Int>, bool> t)
 {
-    SNK_DEF("nested", 30, snakehead::str);  SNK_ROOTS(t, (snakehead::str) tmp_1);
+    SNK_DEF("nested", 30, str);  SNK_ROOTS(t, (str) tmp_1);
 
     // L31: return str(t)
-    snakehead::str tmp_1 = snakehead::str(snakehead::repr_text(t));
-            SNK_KEEP(tmp_1, t); SNK_DROP(t); SNK_CHECK_GC(31);
+    str tmp_1 = str(py::repr_text(t));  SNK_KEEP(tmp_1, t); SNK_DROP(t); SNK_CHECK_GC(31);
     return tmp_1;
 }
 
@@ -113,109 +110,81 @@ SNK_SMALL snakehead::str nested(std::pair<std::pair<snakehead::Int, snakehead::I
 void run()
 {
     SNK_DEF("run", 34, void);
-    SNK_ROOTS((snakehead::str) _str_1, (snakehead::str) _str_2, (snakehead::str) _str_3,
-            (snakehead::str) tmp_1, (snakehead::str) _str_4, (Span*) snk_h_print_arg0_39_4,
-            (Span*) snk_h_print_arg1_39_4, (Span*) snk_h_print_arg2_39_4, (snakehead::str) label_1,
-            (snakehead::str) nested_1);
+    SNK_ROOTS((str) _str_1, (str) _str_2, (str) _str_3, (str) tmp_1, (str) _str_4,
+            (Span*) print_arg0, (Span*) print_arg1, (Span*) print_arg2, (str) label_1,
+            (str) nested_1);
 
     // L35: print(A())
-    snakehead::str _str_1 = snakehead::init_rooted(snakehead::make<A>(),
-            std::variant<double, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate>{std::in_place_index<1>})->str_();
-            SNK_KEEP(_str_1); SNK_CHECK_GC(35);
-    snakehead::print(_str_1);  SNK_KEEP(_str_1); SNK_DROP(_str_1); SNK_CHECK_GC(35);
+    str _str_1 = py::init_rooted(py::make<A>(), Optional<double>{py::nothing},
+            Optional<Int>{py::nothing}, Optional<str>{py::nothing},
+            Optional<bool>{py::nothing})->str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(35);
+    py::print(_str_1);  SNK_KEEP(_str_1); SNK_DROP(_str_1); SNK_CHECK_GC(35);
     // L36: print(A(2.5, 3, "it's", True))
-    snakehead::str _str_2 = snakehead::init_rooted(snakehead::make<A>(),
-            std::variant<double, std::monostate>{std::in_place_index<0>, 2.5},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "it's"},
-            std::variant<bool, std::monostate>{std::in_place_index<0>, true})->str_();
-            SNK_KEEP(_str_2); SNK_CHECK_GC(36);
-    snakehead::print(_str_2);  SNK_KEEP(_str_2); SNK_DROP(_str_2); SNK_CHECK_GC(36);
+    str _str_2 = py::init_rooted(py::make<A>(), Optional<double>{py::some, 2.5},
+            Optional<Int>{py::some, 3}, Optional<str>{py::some, "it's"},
+            Optional<bool>{py::some, true})->str_();  SNK_KEEP(_str_2); SNK_CHECK_GC(36);
+    py::print(_str_2);  SNK_KEEP(_str_2); SNK_DROP(_str_2); SNK_CHECK_GC(36);
     // L37: print(A(n=-7, s="a\nb"))
-    snakehead::str _str_3 = snakehead::init_rooted(snakehead::make<A>(),
-            std::variant<double, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -7},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "a\nb"},
-            std::variant<bool, std::monostate>{std::in_place_index<1>})->str_();
-            SNK_KEEP(_str_3); SNK_CHECK_GC(37);
-    snakehead::print(_str_3);  SNK_KEEP(_str_3); SNK_DROP(_str_3); SNK_CHECK_GC(37);
+    str _str_3 = py::init_rooted(py::make<A>(), Optional<double>{py::nothing},
+            Optional<Int>{py::some, -7}, Optional<str>{py::some, "a\nb"},
+            Optional<bool>{py::nothing})->str_();  SNK_KEEP(_str_3); SNK_CHECK_GC(37);
+    py::print(_str_3);  SNK_KEEP(_str_3); SNK_DROP(_str_3); SNK_CHECK_GC(37);
     // L38: print(repr(A(b=False)), str(A(score=1e20)))
-    snakehead::str tmp_1 = snakehead::str(
-            repr_text(snakehead::init_rooted(snakehead::make<A>(),
-            std::variant<double, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate>{std::in_place_index<0>, false})));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
-    snakehead::str _str_4 = snakehead::init_rooted(snakehead::make<A>(),
-            std::variant<double, std::monostate>{std::in_place_index<0>, 1e20},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate>{std::in_place_index<1>})->str_();
-            SNK_KEEP(_str_4); SNK_CHECK_GC(38);
-    snakehead::print(tmp_1, _str_4);
-            SNK_KEEP(_str_4, tmp_1); SNK_DROP(_str_4, tmp_1); SNK_CHECK_GC(38);
+    str tmp_1 =
+            str(
+            repr_text(py::init_rooted(py::make<A>(), Optional<double>{py::nothing},
+            Optional<Int>{py::nothing}, Optional<str>{py::nothing},
+            Optional<bool>{py::some, false})));  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
+    str _str_4 = py::init_rooted(py::make<A>(), Optional<double>{py::some, 1e20},
+            Optional<Int>{py::nothing}, Optional<str>{py::nothing},
+            Optional<bool>{py::nothing})->str_();  SNK_KEEP(_str_4); SNK_CHECK_GC(38);
+    py::print(tmp_1, _str_4);  SNK_KEEP(_str_4, tmp_1); SNK_DROP(_str_4, tmp_1); SNK_CHECK_GC(38);
     // L39: print(Span(), Span((2, 3)), Span(name="x"))
-    Span* snk_h_print_arg0_39_4 = snakehead::init_rooted(snakehead::make<Span>(),
-            std::pair<snakehead::Int, snakehead::Int>{0, 1}, "span");
-            SNK_KEEP(snk_h_print_arg0_39_4); SNK_GC();
-    Span* snk_h_print_arg1_39_4 = snakehead::init_rooted(snakehead::make<Span>(),
-            std::pair<snakehead::Int, snakehead::Int>{2, 3}, "span");
-            SNK_KEEP(snk_h_print_arg1_39_4); SNK_GC();
-    Span* snk_h_print_arg2_39_4 = snakehead::init_rooted(snakehead::make<Span>(),
-            std::pair<snakehead::Int, snakehead::Int>{0, 1}, "x");
-            SNK_KEEP(snk_h_print_arg2_39_4); SNK_GC();
-    snakehead::str snk_h_print_text0_39_4 = snk_h_print_arg0_39_4->str_();
-            SNK_DROP(snk_h_print_arg0_39_4); SNK_CHECK(39);
-    snakehead::str snk_h_print_text1_39_4 = snk_h_print_arg1_39_4->str_();
-            SNK_DROP(snk_h_print_arg1_39_4); SNK_CHECK(39);
-    snakehead::str snk_h_print_text2_39_4 = snk_h_print_arg2_39_4->str_();
-            SNK_DROP(snk_h_print_arg2_39_4); SNK_CHECK(39);
-    snakehead::print(snk_h_print_text0_39_4, snk_h_print_text1_39_4, snk_h_print_text2_39_4);
-            SNK_CHECK_GC(39);
+    Span* print_arg0 = py::init_rooted(py::make<Span>(), std::pair<Int, Int>{0, 1}, "span");
+            SNK_KEEP(print_arg0); SNK_GC();
+    Span* print_arg1 = py::init_rooted(py::make<Span>(), std::pair<Int, Int>{2, 3}, "span");
+            SNK_KEEP(print_arg1); SNK_GC();
+    Span* print_arg2 = py::init_rooted(py::make<Span>(), std::pair<Int, Int>{0, 1}, "x");
+            SNK_KEEP(print_arg2); SNK_GC();
+    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(39);
+    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(39);
+    str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(39);
+    py::print(print_text0, print_text1, print_text2);  SNK_CHECK_GC(39);
     // L40: print(pair(), pair((3, 4)))
-    snakehead::Int pair_1 = ::snk::optional_scalar_repr::pair(
-            std::pair<snakehead::Int, snakehead::Int>{1, 2});  SNK_CHECK(40);
-    snakehead::Int pair_2 = ::snk::optional_scalar_repr::pair(
-            std::pair<snakehead::Int, snakehead::Int>{3, 4});  SNK_CHECK(40);
-    snakehead::print(pair_1, pair_2);  SNK_CHECK_GC(40);
+    Int pair_1 = optional_scalar_repr::pair(std::pair<Int, Int>{1, 2});  SNK_CHECK(40);
+    Int pair_2 = optional_scalar_repr::pair(std::pair<Int, Int>{3, 4});  SNK_CHECK(40);
+    py::print(pair_1, pair_2);  SNK_CHECK_GC(40);
     // L41: print(label(), label(("y", 1, 2.0), "-"))
-    snakehead::str label_1 = ::snk::optional_scalar_repr::label(
-            std::tuple<snakehead::str, snakehead::Int, double>{"x", -3, 0.5}, ":");
+    str label_1 = optional_scalar_repr::label(std::tuple<str, Int, double>{"x", -3, 0.5}, ":");
             SNK_KEEP(label_1); SNK_CHECK(41);
-    snakehead::str label_2 = ::snk::optional_scalar_repr::label(
-            std::tuple<snakehead::str, snakehead::Int, double>{"y", 1, 2.0}, "-");  SNK_CHECK(41);
-    snakehead::print(label_1, label_2);  SNK_KEEP(label_1); SNK_DROP(label_1); SNK_CHECK_GC(41);
+    str label_2 = optional_scalar_repr::label(std::tuple<str, Int, double>{"y", 1, 2.0}, "-");
+            SNK_CHECK(41);
+    py::print(label_1, label_2);  SNK_KEEP(label_1); SNK_DROP(label_1); SNK_CHECK_GC(41);
     // L42: print(nested(), nested(((0, 0), False)))
-    snakehead::str nested_1 = ::snk::optional_scalar_repr::nested(
-            std::pair<std::pair<snakehead::Int, snakehead::Int>, bool>{
-            std::pair<snakehead::Int, snakehead::Int>{1, 2}, true});
+    str nested_1 = optional_scalar_repr::nested(
+            std::pair<std::pair<Int, Int>, bool>{std::pair<Int, Int>{1, 2}, true});
             SNK_KEEP(nested_1); SNK_CHECK(42);
-    snakehead::str nested_2 = ::snk::optional_scalar_repr::nested(
-            std::pair<std::pair<snakehead::Int, snakehead::Int>, bool>{
-            std::pair<snakehead::Int, snakehead::Int>{0, 0}, false});  SNK_CHECK(42);
-    snakehead::print(nested_1, nested_2);  SNK_KEEP(nested_1); SNK_DROP(nested_1); SNK_CHECK_GC(42);
+    str nested_2 = optional_scalar_repr::nested(
+            std::pair<std::pair<Int, Int>, bool>{std::pair<Int, Int>{0, 0}, false});  SNK_CHECK(42);
+    py::print(nested_1, nested_2);  SNK_KEEP(nested_1); SNK_DROP(nested_1); SNK_CHECK_GC(42);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->score);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->s);
-    snakehead::trace(t, this->b);
+    py::trace(t, this->score);
+    py::trace(t, this->n);
+    py::trace(t, this->s);
+    py::trace(t, this->b);
 }
 
 SNK_CLASS_TABLES(A, "A", "__main__");
 
-void Span::trace_fields(snakehead::Tracer& t) const
+void Span::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->ends);
-    snakehead::trace(t, this->name);
+    py::trace(t, this->ends);
+    py::trace(t, this->name);
 }
 
 SNK_CLASS_TABLES(Span, "Span", "__main__");

@@ -1,16 +1,16 @@
 snakehead-sourcemap 1
 file dataclass_eq_inherited.cppm dataclass_eq_inherited.py
-21 5 class P:
-37 10 class Q(P):
-49 14 class U(Q):
+26 5 class P:
+42 10 class Q(P):
+54 14 class U(Q):
 file dataclass_eq_inherited.impl.cpp dataclass_eq_inherited.py
-g 24
-37 18 def same(a: P, b: P) -> None:
-41 19 print(a == b, a != b, [a] == [b])
-f 38 44 18 same
-47 22 same(Q(1, 2), Q(1, 3))
-53 23 same(Q(1, 2), Q(2, 2))
-55 24 same(Q(1, 2), P(1))
-57 25 same(U(1, 2), U(1, 3))
-f 48 59 1 <module>
-63 22 same(Q(1, 2), Q(1, 3))
+g 28
+41 18 def same(a: P, b: P) -> None:
+45 19 print(a == b, a != b, [a] == [b])
+f 42 47 18 same
+50 22 same(Q(1, 2), Q(1, 3))
+56 23 same(Q(1, 2), Q(2, 2))
+58 24 same(Q(1, 2), P(1))
+60 25 same(U(1, 2), U(1, 3))
+f 51 62 1 <module>
+66 22 same(Q(1, 2), Q(1, 3))

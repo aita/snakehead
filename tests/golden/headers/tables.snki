@@ -14,4 +14,4 @@ def counted() -> int: may raise RecursionError; may allocate
 def main() -> None: may raise UnicodeEncodeError, IndexError, ValueError, RecursionError; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, IndexError, ValueError; may allocate
-cpp-interface e74d64ad9eff73e636977fc5fc84d52f
+cpp-interface e405ce450a268a420de79f3f88772f10

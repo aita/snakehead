@@ -27,6 +27,13 @@ export module ipaddress;
 
 import snakehead;
 
+namespace snk::ipaddress {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::ValueError, py::bytes, py::list, py::str;
+
+}  // namespace snk::ipaddress
+
 export namespace snk::ipaddress {
 
 struct IPv6Address;
@@ -35,13 +42,12 @@ struct IPv6Address;
 
 namespace snk::ipaddress {
 
-snakehead::Int _from_bytes(snakehead::bytes data);
-bool _inside(snakehead::Int ip, snakehead::list<std::pair<snakehead::Int, snakehead::Int>> networks,
-        snakehead::Int bits);
-snakehead::Int _v4_from_string(snakehead::str text);
-snakehead::str _v4_to_string(snakehead::Int ip);
-snakehead::Int _v6_from_string(snakehead::str text);
-snakehead::str _v6_to_string(snakehead::Int ip, snakehead::Int count);
+Int _from_bytes(bytes data);
+bool _inside(Int ip, list<std::pair<Int, Int>> networks, Int bits);
+Int _v4_from_string(str text);
+str _v4_to_string(Int ip);
+Int _v6_from_string(str text);
+str _v6_to_string(Int ip, Int count);
 
 }  // namespace snk::ipaddress
 
@@ -49,54 +55,54 @@ export namespace snk::ipaddress {
 
 // L18: class AddressValueError(ValueError):
 // A Value Error related to the address.
-struct AddressValueError : snakehead::ValueError {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct AddressValueError : ValueError {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L22: class NetmaskValueError(ValueError):
 // A Value Error related to the netmask.
-struct NetmaskValueError : snakehead::ValueError {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct NetmaskValueError : ValueError {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L100: class _BaseAddress:
 // An address: an int of max_prefixlen bits.
-struct BaseAddress_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int _ip{};
+struct BaseAddress_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int _ip{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str);
+    str format_(str);
 
     // L103: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L107: def version(self) -> int:
-    virtual snakehead::Int version();
+    virtual Int version();
 
     // L111: def max_prefixlen(self) -> int:
-    virtual snakehead::Int max_prefixlen();
+    virtual Int max_prefixlen();
 
     // L114: def _zone(self) -> str | None:
-    virtual std::variant<snakehead::str, std::monostate> _zone();
+    virtual Optional<str> _zone();
 
     // L117: def _make(self, n: int) -> "_BaseAddress":
-    virtual BaseAddress_* _make(snakehead::Int n);
+    virtual BaseAddress_* _make(Int n);
 
     // L120: def _check_int_address(self, address: int) -> None:
-    void _check_int_address(snakehead::Int address);
+    void _check_int_address(Int address);
 
     // L127: def _check_packed_address(self, address: bytes, expected_len: int) -> None:
-    void _check_packed_address(snakehead::bytes address, snakehead::Int expected_len);
+    void _check_packed_address(bytes address, Int expected_len);
 
     // L132: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(BaseAddress_* other);
@@ -117,50 +123,50 @@ struct BaseAddress_ : snakehead::Object {
     SNK_SMALL bool snk_u_ZuZuge_Zu(BaseAddress_* other);
 
     // L157: def __add__(self, other: int) -> "_BaseAddress":
-    SNK_SMALL BaseAddress_* operator+(snakehead::Int other);
+    SNK_SMALL BaseAddress_* operator+(Int other);
 
     // L160: def __sub__(self, other: int) -> "_BaseAddress":
-    SNK_SMALL BaseAddress_* operator-(snakehead::Int other);
+    SNK_SMALL BaseAddress_* operator-(Int other);
 
     // L163: def __hash__(self) -> int:
-    virtual snakehead::Int hash_();
+    virtual Int hash_();
 
     // L166: def __str__(self) -> str:
-    virtual snakehead::str str_();
+    virtual str str_();
 
     // L170: def compressed(self) -> str:
-    SNK_SMALL snakehead::str compressed();
+    SNK_SMALL str compressed();
 
     // L174: def exploded(self) -> str:
-    virtual snakehead::str exploded();
+    virtual str exploded();
 
     // L178: def packed(self) -> bytes:
-    SNK_SMALL snakehead::bytes packed();
+    SNK_SMALL bytes packed();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(BaseAddress_* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(BaseAddress_* a, BaseAddress_* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(BaseAddress_* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(BaseAddress_* a, BaseAddress_* b) { return py::py_eq(a, b); }
 
 // L216: class IPv4Address(_BaseAddress):
 // Represent and manipulate single IPv4 Addresses.
 struct IPv4Address : BaseAddress_ {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void init_(std::variant<snakehead::bytes, snakehead::Int, snakehead::str> address);
+    void init_(std::variant<bytes, Int, str> address);
 
-    SNK_SMALL snakehead::Int version() override;
+    SNK_SMALL Int version() override;
 
-    SNK_SMALL snakehead::Int max_prefixlen() override;
+    SNK_SMALL Int max_prefixlen() override;
 
-    SNK_SMALL BaseAddress_* _make(snakehead::Int n) override;
+    SNK_SMALL BaseAddress_* _make(Int n) override;
 
-    SNK_SMALL snakehead::str str_() override;
+    SNK_SMALL str str_() override;
 
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    snakehead::str reverse_pointer();
+    str reverse_pointer();
 
     SNK_SMALL bool is_reserved();
 
@@ -178,37 +184,37 @@ struct IPv4Address : BaseAddress_ {
 
     SNK_SMALL IPv6Address* ipv6_mapped();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L395: class IPv6Address(_BaseAddress):
 // Represent and manipulate single IPv6 Addresses.
 struct IPv6Address : BaseAddress_ {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::str, std::monostate> scope_id{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Optional<str> scope_id{};
 
-    void init_(std::variant<snakehead::bytes, snakehead::Int, snakehead::str> address);
+    void init_(std::variant<bytes, Int, str> address);
 
-    SNK_SMALL snakehead::Int version() override;
+    SNK_SMALL Int version() override;
 
-    SNK_SMALL snakehead::Int max_prefixlen() override;
+    SNK_SMALL Int max_prefixlen() override;
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> _zone() override;
+    SNK_SMALL Optional<str> _zone() override;
 
-    SNK_SMALL BaseAddress_* _make(snakehead::Int n) override;
+    SNK_SMALL BaseAddress_* _make(Int n) override;
 
-    snakehead::str str_() override;
+    str str_() override;
 
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    SNK_SMALL snakehead::Int hash_() override;
+    SNK_SMALL Int hash_() override;
 
-    snakehead::str _full();
+    str _full();
 
-    snakehead::str exploded() override;
+    str exploded() override;
 
-    snakehead::str reverse_pointer();
+    str reverse_pointer();
 
     SNK_SMALL bool is_multicast();
 
@@ -228,55 +234,49 @@ struct IPv6Address : BaseAddress_ {
 
     SNK_SMALL IPv4Address* ipv4_mapped();
 
-    SNK_SMALL std::variant<std::pair<IPv4Address*, IPv4Address*>, std::monostate> teredo();
+    SNK_SMALL Optional<std::pair<IPv4Address*, IPv4Address*>> teredo();
 
     SNK_SMALL IPv4Address* sixtofour();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(IPv6Address* o) { return snakehead::hash_key(o->hash_()); }
-inline bool key_equal(IPv6Address* a, IPv6Address* b) { return snakehead::py_eq(a, b); }
+inline std::uint64_t hash_key(IPv6Address* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(IPv6Address* a, IPv6Address* b) { return py::py_eq(a, b); }
 
-inline snakehead::list<std::pair<snakehead::Int, snakehead::Int>> V4_PRIVATE_ =
-        snakehead::list<std::pair<snakehead::Int, snakehead::Int>>::of_object(nullptr);
-inline snakehead::list<std::pair<snakehead::Int, snakehead::Int>> V4_EXCEPTIONS_ =
-        snakehead::list<std::pair<snakehead::Int, snakehead::Int>>::of_object(nullptr);
-inline snakehead::list<std::pair<snakehead::Int, snakehead::Int>> V6_PRIVATE_ =
-        snakehead::list<std::pair<snakehead::Int, snakehead::Int>>::of_object(nullptr);
-inline snakehead::list<std::pair<snakehead::Int, snakehead::Int>> V6_EXCEPTIONS_ =
-        snakehead::list<std::pair<snakehead::Int, snakehead::Int>>::of_object(nullptr);
-inline snakehead::list<std::pair<snakehead::Int, snakehead::Int>> V6_RESERVED_ =
-        snakehead::list<std::pair<snakehead::Int, snakehead::Int>>::of_object(nullptr);
-inline snakehead::str HEX_DIGITS_{};
+inline list<std::pair<Int, Int>> V4_PRIVATE_ = list<std::pair<Int, Int>>::of_object(nullptr);
+inline list<std::pair<Int, Int>> V4_EXCEPTIONS_ = list<std::pair<Int, Int>>::of_object(nullptr);
+inline list<std::pair<Int, Int>> V6_PRIVATE_ = list<std::pair<Int, Int>>::of_object(nullptr);
+inline list<std::pair<Int, Int>> V6_EXCEPTIONS_ = list<std::pair<Int, Int>>::of_object(nullptr);
+inline list<std::pair<Int, Int>> V6_RESERVED_ = list<std::pair<Int, Int>>::of_object(nullptr);
+inline str HEX_DIGITS_{};
 
 }  // namespace snk::ipaddress
 
 namespace snk::ipaddress {
 
 // L86: def _from_bytes(data: bytes) -> int:
-snakehead::Int _from_bytes(snakehead::bytes data);
+Int _from_bytes(bytes data);
 
 // L93: def _inside(ip: int, networks: list[tuple[int, int]], bits: int) -> bool:
-bool _inside(snakehead::Int ip, snakehead::list<std::pair<snakehead::Int, snakehead::Int>> networks,
-        snakehead::Int bits);
+bool _inside(Int ip, list<std::pair<Int, Int>> networks, Int bits);
 
 // L182: def _parse_octet(octet: str) -> int:
-snakehead::Int _parse_octet(snakehead::str octet);
+Int _parse_octet(str octet);
 
 // L197: def _v4_from_string(text: str) -> int:
-snakehead::Int _v4_from_string(snakehead::str text);
+Int _v4_from_string(str text);
 
 // L212: def _v4_to_string(ip: int) -> str:
-SNK_SMALL snakehead::str _v4_to_string(snakehead::Int ip);
+SNK_SMALL str _v4_to_string(Int ip);
 
 // L293: def _parse_hextet(hextet: str) -> int:
-snakehead::Int _parse_hextet(snakehead::str hextet);
+Int _parse_hextet(str hextet);
 
 // L302: def _v6_from_string(text: str) -> int:
-snakehead::Int _v6_from_string(snakehead::str text);
+Int _v6_from_string(str text);
 
 // L366: def _v6_to_string(ip: int, count: int = 8) -> str:
-snakehead::str _v6_to_string(snakehead::Int ip, snakehead::Int count = 8);
+str _v6_to_string(Int ip, Int count = 8);
 
 }  // namespace snk::ipaddress
 
@@ -296,18 +296,17 @@ export namespace snk::ipaddress {
 // Raises:
 // ValueError: if the *address* passed isn't either a v4 or a v6
 // address
-std::variant<IPv4Address*, IPv6Address*> ip_address(
-        std::variant<snakehead::bytes, snakehead::Int, snakehead::str> address);
+std::variant<IPv4Address*, IPv6Address*> ip_address(std::variant<bytes, Int, str> address);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, V4_PRIVATE_);
-    snakehead::trace(snk_h_tracer, V4_EXCEPTIONS_);
-    snakehead::trace(snk_h_tracer, V6_PRIVATE_);
-    snakehead::trace(snk_h_tracer, V6_EXCEPTIONS_);
-    snakehead::trace(snk_h_tracer, V6_RESERVED_);
-    snakehead::trace(snk_h_tracer, HEX_DIGITS_);
+    py::trace(tracer, V4_PRIVATE_);
+    py::trace(tracer, V4_EXCEPTIONS_);
+    py::trace(tracer, V6_PRIVATE_);
+    py::trace(tracer, V6_EXCEPTIONS_);
+    py::trace(tracer, V6_RESERVED_);
+    py::trace(tracer, HEX_DIGITS_);
 }
 
 // ../../stdlib/ipaddress.py's top, which the initialisation runs.

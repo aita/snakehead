@@ -15,17 +15,22 @@ export module std_zlib;
 import snakehead;
 import random;
 
+namespace snk::std_zlib {
+
+namespace py = snakehead;
+using py::Int, py::bytes, py::str;
+
+}  // namespace snk::std_zlib
+
 export namespace snk::std_zlib {
 
-inline constexpr const char* snk_file_ = "std_zlib.py";
-
-inline snakehead::bytes TEXT_{};
-inline snakehead::bytes STREAM{};
-inline snakehead::bytes RAW{};
-inline snakehead::bytes GZIP{};
+inline bytes TEXT_{};
+inline bytes STREAM{};
+inline bytes RAW{};
+inline bytes GZIP{};
 
 // L34: def noise(rng: random.Random, size: int, kinds: int) -> bytes:
-snakehead::bytes noise(::snk::random::Random* rng, snakehead::Int size, snakehead::Int kinds);
+bytes noise(::snk::random::Random* rng, Int size, Int kinds);
 
 // L38: def round_trips() -> None:
 void round_trips();
@@ -34,7 +39,7 @@ void round_trips();
 void pieces();
 
 // L85: def outcome(data: bytes, wbits: int) -> str:
-snakehead::str outcome(snakehead::bytes data, snakehead::Int wbits);
+str outcome(bytes data, Int wbits);
 
 // L92: def damaged() -> None:
 void damaged();
@@ -52,12 +57,12 @@ void checksums();
 void many();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, TEXT_);
-    snakehead::trace(snk_h_tracer, STREAM);
-    snakehead::trace(snk_h_tracer, RAW);
-    snakehead::trace(snk_h_tracer, GZIP);
+    py::trace(tracer, TEXT_);
+    py::trace(tracer, STREAM);
+    py::trace(tracer, RAW);
+    py::trace(tracer, GZIP);
 }
 
 // std_zlib.py's top, which the initialisation runs.

@@ -1,34 +1,34 @@
 snakehead-sourcemap 1
 file dataclass_written_repr.cppm dataclass_written_repr.py
-23 6 class P:
-41 10 class R(P):
-55 15 class S(R):
-66 20 class Told(P):
-83 28 class T(R):
+28 6 class P:
+46 10 class R(P):
+60 15 class S(R):
+71 20 class Told(P):
+88 28 class T(R):
 file dataclass_written_repr.impl.cpp dataclass_written_repr.py
-g 26
-g 32
-g 38
-44 11 def __repr__(self) -> str:
-50 12 return f"R{self.x}!"
-f 45 52 11 __repr__
-55 16 def __repr__(self) -> str:
-61 17 return "S" + super().__repr__()
-f 56 63 16 __repr__
-g 66
-72 21 def __repr__(self) -> str:
-74 22 return "Told"
-78 24 def __str__(self) -> str:
-80 25 return "told"
-84 32 def show(p: P) -> None:
-89 33 print(p, [p], f"{p!r}", str(p))
-f 85 102 32 show
-105 36 show(P(1))
-112 37 show(R(2))
-114 38 show(S(3))
-116 39 show(T(4))
-118 40 show(Told(6))
-120 41 r = S(5)
-124 42 print(r, repr(r))
-f 106 132 1 <module>
-136 36 show(P(1))
+g 30
+g 36
+g 42
+48 11 def __repr__(self) -> str:
+54 12 return f"R{self.x}!"
+f 49 56 11 __repr__
+59 16 def __repr__(self) -> str:
+65 17 return "S" + super().__repr__()
+f 60 67 16 __repr__
+g 70
+76 21 def __repr__(self) -> str:
+78 22 return "Told"
+82 24 def __str__(self) -> str:
+84 25 return "told"
+88 32 def show(p: P) -> None:
+93 33 print(p, [p], f"{p!r}", str(p))
+f 89 101 32 show
+104 36 show(P(1))
+109 37 show(R(2))
+110 38 show(S(3))
+111 39 show(T(4))
+112 40 show(Told(6))
+113 41 r = S(5)
+115 42 print(r, repr(r))
+f 105 121 1 <module>
+125 36 show(P(1))

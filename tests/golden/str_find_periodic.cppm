@@ -13,20 +13,25 @@ export module str_find_periodic;
 
 import snakehead;
 
+namespace snk::str_find_periodic {
+
+namespace py = snakehead;
+using py::str;
+
+}  // namespace snk::str_find_periodic
+
 export namespace snk::str_find_periodic {
 
-inline constexpr const char* snk_file_ = "str_find_periodic.py";
-
-inline snakehead::str s{};
-inline snakehead::str n{};
-inline snakehead::str r{};
+inline str s{};
+inline str n{};
+inline str r{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, s);
-    snakehead::trace(snk_h_tracer, n);
-    snakehead::trace(snk_h_tracer, r);
+    py::trace(tracer, s);
+    py::trace(tracer, n);
+    py::trace(tracer, r);
 }
 
 // str_find_periodic.py's top, which the initialisation runs.

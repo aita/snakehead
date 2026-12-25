@@ -25,24 +25,26 @@ import snakehead;
 
 namespace snk::gc {
 
+using py::ValueError, py::str;
+
 // L19: def _collect() -> None:
 SNK_SMALL void _collect()
 {
     SNK_LIB_FRAME(void);
 
-    snakehead::heap::collect();  SNK_CHECK(19);
+    py::heap::collect();  SNK_CHECK(19);
 }
 
 // L23: def _hold(held: bool, /) -> None:
 SNK_SMALL void _hold(bool held)
 {
-    snakehead::heap::hold(held);
+    py::heap::hold(held);
 }
 
 // L27: def _held() -> bool:
 SNK_SMALL bool _held()
 {
-    return snakehead::heap::held();
+    return py::heap::held();
 }
 
 }  // namespace snk::gc
@@ -53,36 +55,35 @@ namespace snk::gc {
 // Automatic collections go on.
 SNK_SMALL void enable()
 {
-    snakehead::heap::hold(false);
+    py::heap::hold(false);
 }
 
 // L35: def disable() -> None:
 // No automatic collection is made, in any thread of the program, until enable().
 SNK_SMALL void disable()
 {
-    snakehead::heap::hold(true);
+    py::heap::hold(true);
 }
 
 // L40: def isenabled() -> bool:
 // Whether automatic collections are made.
 SNK_SMALL bool isenabled()
 {
-    return !snakehead::heap::held();
+    return !py::heap::held();
 }
 
 // L45: def collect(generation: int = 2) -> None:
 // A whole collection, whichever generation is named: the collector has none.
-void collect(snakehead::Int generation)
+void collect(Int generation)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), generation);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), generation);
 
     if (generation < 0 || generation > 2) {
         // L48: raise ValueError("invalid generation")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::str("invalid generation"))), 48);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("invalid generation"))), 48);
     }
             SNK_DROP(generation);
-    snakehead::heap::collect();  SNK_CHECK(49);
+    py::heap::collect();  SNK_CHECK(49);
 }
 
 }  // namespace snk::gc

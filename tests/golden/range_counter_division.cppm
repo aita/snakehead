@@ -13,21 +13,26 @@ export module range_counter_division;
 
 import snakehead;
 
+namespace snk::range_counter_division {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::range_counter_division
+
 export namespace snk::range_counter_division {
 
-inline constexpr const char* snk_file_ = "range_counter_division.py";
-
 // L7: def halves(n: int) -> list[float]:
-snakehead::list<double> halves(snakehead::Int n);
+list<double> halves(Int n);
 
 // L11: def pairs(n: int) -> list[tuple[float, bool]]:
-snakehead::list<std::pair<double, bool>> pairs(snakehead::Int n);
+list<std::pair<double, bool>> pairs(Int n);
 
 // L15: def loop(n: int) -> float:
-double loop(snakehead::Int n);
+double loop(Int n);
 
 // L24: def past(a: int, b: int) -> list[float]:
-snakehead::list<double> past(snakehead::Int a, snakehead::Int b);
+list<double> past(Int a, Int b);
 
 // range_counter_division.py's top, which the initialisation runs.
 void snk_h_top();

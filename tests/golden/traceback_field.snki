@@ -15,4 +15,4 @@ def names(tb: TracebackType) -> list[str]: may raise ValueError, KeyboardInterru
 def main() -> None: may raise RecursionError, AssertionError, OverflowError, KeyboardInterrupt, IndexError, ValueError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError, AssertionError, OverflowError, KeyboardInterrupt, IndexError, ValueError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise RecursionError, AssertionError, OverflowError, KeyboardInterrupt, IndexError, ValueError, UnicodeEncodeError; may allocate
-cpp-interface ece3cd0bae8d3cba441b3eef3b535a76
+cpp-interface 6c795f1cc90a076856720ac2ad26e327

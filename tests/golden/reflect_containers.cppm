@@ -20,14 +20,19 @@ export module reflect_containers;
 
 import snakehead;
 
-export namespace snk::reflect_containers {
+namespace snk::reflect_containers {
 
-inline constexpr const char* snk_file_ = "reflect_containers.py";
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
+
+}  // namespace snk::reflect_containers
+
+export namespace snk::reflect_containers {
 
 // L10: class Color(Enum):
 enum class Color { RED, BLUE };
-inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Color"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Color"), py::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -40,14 +45,14 @@ inline const char* enum_name_(Color c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Color c)
+inline Int enum_value_(Color c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Color(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Color, snakehead::Int value)
+inline int enum_index_(Color, Int value)
 {
     for (Color c : enum_members_(Color{}))
         if (enum_value_(c) == value)
@@ -57,15 +62,15 @@ inline int enum_index_(Color, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Color, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Color, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Color";
+    message = py::to_text(value) + " is not a valid Color";
     return message.c_str();
 }
 
 // Color[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Color, const snakehead::str& name)
+inline int enum_name_index_(Color, const str& name)
 {
     for (Color c : enum_members_(Color{}))
         if (name == enum_name_(c))
@@ -77,11 +82,10 @@ inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(
 
 inline std::string repr_text(Color c)
 {
-    return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Color.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 }  // namespace snk::reflect_containers
@@ -98,31 +102,30 @@ export namespace snk::reflect_containers {
 
 // L15: @dataclass
 // L16: class Point:
-struct Point : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
+struct Point : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x = 0);
+    void init_(Int x = 0);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // Point's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Point_types_[] =
-        {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member Point_members_[] =
-        {{0, snakehead::MemberKind::Field, 1039, &Point_types_[0],
-        static_cast<std::uint32_t>(offsetof(Point, x) - snakehead::object_offset_of<Point>), 0, 0,
-        0, 0, nullptr}};
+inline constexpr py::FieldType Point_types_[] = {{py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member Point_members_[] =
+        {{0, py::MemberKind::Field, 1039, &Point_types_[0],
+        static_cast<std::uint32_t>(offsetof(Point, x) - py::object_offset_of<Point>), 0, 0, 0, 0,
+        nullptr}};
 inline constexpr std::uint16_t Point_by_name_[] = {0};
-inline constexpr snakehead::MemberRef Point_fields_[] = {{0, 0}};
-inline constexpr snakehead::MemberRef Point_vars_[] = {{0, 0}};
-inline constexpr snakehead::TypeTable Point_table_{reflect_pool_, Point_members_, Point_by_name_, 1,
+inline constexpr py::MemberRef Point_fields_[] = {{0, 0}};
+inline constexpr py::MemberRef Point_vars_[] = {{0, 0}};
+inline constexpr py::TypeTable Point_table_{reflect_pool_, Point_members_, Point_by_name_, 1,
         nullptr, nullptr, Point_fields_, 1, Point_vars_, 1, 5};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
@@ -130,110 +133,99 @@ inline constexpr snakehead::TypeTable Point_table_{reflect_pool_, Point_members_
 
 // L20: @dataclass
 // L21: class Bag:
-struct Bag : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::Int> xs{};
-    snakehead::dict<snakehead::str, double> names{};
-    snakehead::list<snakehead::Any> anys{};
-    snakehead::list<Point*> points{};
-    snakehead::list<Color> colors{};
-    snakehead::dict<snakehead::Int, snakehead::str> counts{};
-    std::variant<snakehead::list<snakehead::str>, std::monostate> maybe{};
-    snakehead::Int n{};
-    snakehead::Any loose{};
+struct Bag : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> xs{};
+    dict<str, double> names{};
+    list<Any> anys{};
+    list<Point*> points{};
+    list<Color> colors{};
+    dict<Int, str> counts{};
+    Optional<list<str>> maybe{};
+    Int n{};
+    Any loose{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::list<snakehead::Int> xs, snakehead::dict<snakehead::str, double> names,
-            snakehead::list<snakehead::Any> anys, snakehead::list<Point*> points,
-            snakehead::list<Color> colors, snakehead::dict<snakehead::Int, snakehead::str> counts,
-            std::variant<snakehead::list<snakehead::str>, std::monostate> maybe =
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
-            snakehead::Int n = 0, snakehead::Any loose = snakehead::Any());
+    void init_(list<Int> xs, dict<str, double> names, list<Any> anys, list<Point*> points,
+            list<Color> colors, dict<Int, str> counts,
+            Optional<list<str>> maybe = Optional<list<str>>{py::nothing}, Int n = 0,
+            Any loose = Any());
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 // Bag's member table (step 1)
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr snakehead::FieldType Bag_types_[] =
-        {{snakehead::Kind::List, 0, false, 4,
-        snakehead::reflect::container_descriptor<snakehead::list<snakehead::Int>>(), nullptr},
-        {snakehead::Kind::Dict, 0, false, 4,
-        snakehead::reflect::container_descriptor<snakehead::dict<snakehead::str, double>>(),
-        nullptr}, {snakehead::Kind::List, 0, false, 1,
-        snakehead::reflect::container_descriptor<snakehead::list<snakehead::Any>>(), nullptr},
-        {snakehead::Kind::List, 0, false, 4,
-        snakehead::reflect::container_descriptor<snakehead::list<Point*>>(), nullptr},
-        {snakehead::Kind::List, 0, false, 4,
-        snakehead::reflect::container_descriptor<snakehead::list<Color>>(), nullptr},
-        {snakehead::Kind::Dict, 0, false, 4,
-        snakehead::reflect::container_descriptor<snakehead::dict<snakehead::Int, snakehead::str>>(),
-        nullptr}, {snakehead::Kind::List, 0, true, 4,
-        snakehead::reflect::container_descriptor<snakehead::list<snakehead::str>>(), nullptr},
-        {snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {snakehead::Kind::Any, 0, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member Bag_members_[] =
-        {{2, snakehead::MemberKind::Field, 1039, &Bag_types_[0],
-        static_cast<std::uint32_t>(offsetof(Bag, xs) - snakehead::object_offset_of<Bag>), 0, 0, 0,
-        0, nullptr}, {5, snakehead::MemberKind::Field, 1039, &Bag_types_[1],
-        static_cast<std::uint32_t>(offsetof(Bag, names) - snakehead::object_offset_of<Bag>), 0, 0,
-        0, 0, nullptr}, {11, snakehead::MemberKind::Field, 1039, &Bag_types_[2],
-        static_cast<std::uint32_t>(offsetof(Bag, anys) - snakehead::object_offset_of<Bag>), 0, 0, 0,
-        0, nullptr}, {16, snakehead::MemberKind::Field, 1039, &Bag_types_[3],
-        static_cast<std::uint32_t>(offsetof(Bag, points) - snakehead::object_offset_of<Bag>), 0, 0,
-        0, 0, nullptr}, {23, snakehead::MemberKind::Field, 1039, &Bag_types_[4],
-        static_cast<std::uint32_t>(offsetof(Bag, colors) - snakehead::object_offset_of<Bag>), 0, 0,
-        0, 0, nullptr}, {30, snakehead::MemberKind::Field, 1039, &Bag_types_[5],
-        static_cast<std::uint32_t>(offsetof(Bag, counts) - snakehead::object_offset_of<Bag>), 0, 0,
-        0, 0, nullptr}, {37, snakehead::MemberKind::Field, 1039, &Bag_types_[6],
-        static_cast<std::uint32_t>(offsetof(Bag, maybe) - snakehead::object_offset_of<Bag>), 0, 0,
-        0, 0, nullptr}, {43, snakehead::MemberKind::Field, 1039, &Bag_types_[7],
-        static_cast<std::uint32_t>(offsetof(Bag, n) - snakehead::object_offset_of<Bag>), 0, 0, 0, 0,
-        nullptr}, {45, snakehead::MemberKind::Field, 1039, &Bag_types_[8],
-        static_cast<std::uint32_t>(offsetof(Bag, loose) - snakehead::object_offset_of<Bag>), 0, 0,
-        0, 0, nullptr}};
+inline constexpr py::FieldType Bag_types_[] =
+        {{py::Kind::List, 0, false, 4, py::reflect::container_descriptor<list<Int>>(), nullptr},
+        {py::Kind::Dict, 0, false, 4, py::reflect::container_descriptor<dict<str, double>>(),
+        nullptr}, {py::Kind::List, 0, false, 1, py::reflect::container_descriptor<list<Any>>(),
+        nullptr}, {py::Kind::List, 0, false, 4, py::reflect::container_descriptor<list<Point*>>(),
+        nullptr}, {py::Kind::List, 0, false, 4, py::reflect::container_descriptor<list<Color>>(),
+        nullptr}, {py::Kind::Dict, 0, false, 4, py::reflect::container_descriptor<dict<Int, str>>(),
+        nullptr}, {py::Kind::List, 0, true, 4, py::reflect::container_descriptor<list<str>>(),
+        nullptr}, {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member Bag_members_[] =
+        {{2, py::MemberKind::Field, 1039, &Bag_types_[0],
+        static_cast<std::uint32_t>(offsetof(Bag, xs) - py::object_offset_of<Bag>), 0, 0, 0, 0,
+        nullptr}, {5, py::MemberKind::Field, 1039, &Bag_types_[1],
+        static_cast<std::uint32_t>(offsetof(Bag, names) - py::object_offset_of<Bag>), 0, 0, 0, 0,
+        nullptr}, {11, py::MemberKind::Field, 1039, &Bag_types_[2],
+        static_cast<std::uint32_t>(offsetof(Bag, anys) - py::object_offset_of<Bag>), 0, 0, 0, 0,
+        nullptr}, {16, py::MemberKind::Field, 1039, &Bag_types_[3],
+        static_cast<std::uint32_t>(offsetof(Bag, points) - py::object_offset_of<Bag>), 0, 0, 0, 0,
+        nullptr}, {23, py::MemberKind::Field, 1039, &Bag_types_[4],
+        static_cast<std::uint32_t>(offsetof(Bag, colors) - py::object_offset_of<Bag>), 0, 0, 0, 0,
+        nullptr}, {30, py::MemberKind::Field, 1039, &Bag_types_[5],
+        static_cast<std::uint32_t>(offsetof(Bag, counts) - py::object_offset_of<Bag>), 0, 0, 0, 0,
+        nullptr}, {37, py::MemberKind::Field, 1039, &Bag_types_[6],
+        static_cast<std::uint32_t>(offsetof(Bag, maybe) - py::object_offset_of<Bag>), 0, 0, 0, 0,
+        nullptr}, {43, py::MemberKind::Field, 1039, &Bag_types_[7],
+        static_cast<std::uint32_t>(offsetof(Bag, n) - py::object_offset_of<Bag>), 0, 0, 0, 0,
+        nullptr}, {45, py::MemberKind::Field, 1039, &Bag_types_[8],
+        static_cast<std::uint32_t>(offsetof(Bag, loose) - py::object_offset_of<Bag>), 0, 0, 0, 0,
+        nullptr}};
 inline constexpr std::uint16_t Bag_by_name_[] = {2, 4, 5, 8, 6, 7, 1, 3, 0};
-inline constexpr snakehead::MemberRef Bag_fields_[] =
+inline constexpr py::MemberRef Bag_fields_[] =
         {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {0, 6}, {0, 7}, {0, 8}};
-inline constexpr snakehead::MemberRef Bag_vars_[] =
+inline constexpr py::MemberRef Bag_vars_[] =
         {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {0, 6}, {0, 7}, {0, 8}};
-inline constexpr snakehead::TypeTable Bag_table_{reflect_pool_, Bag_members_, Bag_by_name_, 9,
-        nullptr, nullptr, Bag_fields_, 9, Bag_vars_, 9, 5};
+inline constexpr py::TypeTable Bag_table_{reflect_pool_, Bag_members_, Bag_by_name_, 9, nullptr,
+        nullptr, Bag_fields_, 9, Bag_vars_, 9, 5};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
 
 inline Bag* b{};
-inline snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, double> d =
-        snakehead::dict<snakehead::str, double>::of_object(nullptr);
-inline snakehead::list<snakehead::Any> a = snakehead::list<snakehead::Any>::of_object(nullptr);
-inline snakehead::list<Point*> ps = snakehead::list<Point*>::of_object(nullptr);
-inline snakehead::list<Color> cs = snakehead::list<Color>::of_object(nullptr);
-inline snakehead::dict<snakehead::Int, snakehead::str> c =
-        snakehead::dict<snakehead::Int, snakehead::str>::of_object(nullptr);
-inline snakehead::str name{};
+inline list<Int> xs = list<Int>::of_object(nullptr);
+inline dict<str, double> d = dict<str, double>::of_object(nullptr);
+inline list<Any> a = list<Any>::of_object(nullptr);
+inline list<Point*> ps = list<Point*>::of_object(nullptr);
+inline list<Color> cs = list<Color>::of_object(nullptr);
+inline dict<Int, str> c = dict<Int, str>::of_object(nullptr);
+inline str name{};
 inline bool snk_h_set_name{};
-inline snakehead::list<snakehead::str> m = snakehead::list<snakehead::str>::of_object(nullptr);
+inline list<str> m = list<str>::of_object(nullptr);
 
 // L33: def read_all(b: Bag, name: str) -> None:
-void read_all(Bag* b, snakehead::str name);
+void read_all(Bag* b, str name);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, b);
-    snakehead::trace(snk_h_tracer, xs);
-    snakehead::trace(snk_h_tracer, d);
-    snakehead::trace(snk_h_tracer, a);
-    snakehead::trace(snk_h_tracer, ps);
-    snakehead::trace(snk_h_tracer, cs);
-    snakehead::trace(snk_h_tracer, c);
-    snakehead::trace(snk_h_tracer, name);
-    snakehead::trace(snk_h_tracer, m);
+    py::trace(tracer, b);
+    py::trace(tracer, xs);
+    py::trace(tracer, d);
+    py::trace(tracer, a);
+    py::trace(tracer, ps);
+    py::trace(tracer, cs);
+    py::trace(tracer, c);
+    py::trace(tracer, name);
+    py::trace(tracer, m);
 }
 
 // reflect_containers.py's top, which the initialisation runs.

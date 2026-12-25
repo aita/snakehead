@@ -14,17 +14,20 @@ import snakehead;
 
 namespace snk::module_var_augmented_unassigned {
 
+using py::NameError;
+
+constexpr const char* snk_file_ = "module_var_augmented_unassigned.py";
+
 // L9: def f() -> None:
 SNK_SMALL void f()
 {
     SNK_DEF_LEAF("f", 9, void);
 
     // L11: s += "b"
-    SNK_REQUIRE(snakehead::var_is_set(::snk::module_var_augmented_unassigned::snk_h_set_s,
-            snakehead::FaultKind::NameError, "name 's' is not defined"), 11);
-    ::snk::module_var_augmented_unassigned::s += "b";
-    ::snk::module_var_augmented_unassigned::s =
-            snakehead::stored_global<snakehead::str>(::snk::module_var_augmented_unassigned::s);
+    SNK_REQUIRE(py::var_is_set(module_var_augmented_unassigned::snk_h_set_s,
+            py::FaultKind::NameError, "name 's' is not defined"), 11);
+    module_var_augmented_unassigned::s += "b";
+    module_var_augmented_unassigned::s = py::stored_global<str>(module_var_augmented_unassigned::s);
 }
 
 // L14: def g() -> None:
@@ -33,11 +36,10 @@ SNK_SMALL void g()
     SNK_DEF_LEAF("g", 14, void);
 
     // L16: n += 1
-    SNK_REQUIRE(snakehead::var_is_set(::snk::module_var_augmented_unassigned::snk_h_set_n,
-            snakehead::FaultKind::NameError, "name 'n' is not defined"), 16);
-    ::snk::module_var_augmented_unassigned::n += 1;
-    ::snk::module_var_augmented_unassigned::n =
-            snakehead::stored_global<snakehead::Int>(::snk::module_var_augmented_unassigned::n);
+    SNK_REQUIRE(py::var_is_set(module_var_augmented_unassigned::snk_h_set_n,
+            py::FaultKind::NameError, "name 'n' is not defined"), 16);
+    module_var_augmented_unassigned::n += 1;
+    module_var_augmented_unassigned::n = py::stored_global<Int>(module_var_augmented_unassigned::n);
 }
 
 // L19: def h() -> None:
@@ -46,43 +48,41 @@ SNK_SMALL void h()
     SNK_DEF("h", 19, void);
 
     // L21: xs += [2]
-    SNK_REQUIRE(snakehead::var_is_set(::snk::module_var_augmented_unassigned::snk_h_set_xs,
-            snakehead::FaultKind::NameError, "name 'xs' is not defined"), 21);  SNK_GC();
-    ::snk::module_var_augmented_unassigned::xs += snakehead::list<snakehead::Int>{2};  SNK_GC();
-    ::snk::module_var_augmented_unassigned::xs =
-            snakehead::stored_global<snakehead::list<snakehead::Int>>(
-            ::snk::module_var_augmented_unassigned::xs);
+    SNK_REQUIRE(py::var_is_set(module_var_augmented_unassigned::snk_h_set_xs,
+            py::FaultKind::NameError, "name 'xs' is not defined"), 21);  SNK_GC();
+    module_var_augmented_unassigned::xs += list<Int>{2};  SNK_GC();
+    module_var_augmented_unassigned::xs =
+            py::stored_global<list<Int>>(module_var_augmented_unassigned::xs);
 }
 
 // L31: def inner() -> None:
 void inner()
 {
-    SNK_DEF("inner", 31, void);  SNK_ROOTS((snakehead::str) tmp_1);
+    SNK_DEF("inner", 31, void);  SNK_ROOTS((str) tmp_1);
 
     SNK_TRY {
         // L34: n *= 2
-        SNK_REQUIRE(snakehead::var_is_set(::snk::module_var_augmented_unassigned::snk_h_set_n,
-                snakehead::FaultKind::NameError, "name 'n' is not defined"), 34);  SNK_GC();
-        ::snk::module_var_augmented_unassigned::n *= 2;
-        ::snk::module_var_augmented_unassigned::n =
-                snakehead::stored_global<snakehead::Int>(::snk::module_var_augmented_unassigned::n);
-    } SNK_EXCEPT(snakehead::NameError, e) {
+        SNK_REQUIRE(py::var_is_set(module_var_augmented_unassigned::snk_h_set_n,
+                py::FaultKind::NameError, "name 'n' is not defined"), 34);  SNK_GC();
+        module_var_augmented_unassigned::n *= 2;
+        module_var_augmented_unassigned::n =
+                py::stored_global<Int>(module_var_augmented_unassigned::n);
+    } SNK_EXCEPT(NameError, e) {
         // L36: print("inner", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-        snakehead::print("inner", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(36);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+        py::print("inner", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(36);
     } SNK_END_TRY
-    ::snk::module_var_augmented_unassigned::n = 5;
-    ::snk::module_var_augmented_unassigned::snk_h_set_n = true;
+    module_var_augmented_unassigned::n = 5;
+    module_var_augmented_unassigned::snk_h_set_n = true;
     // L38: n -= 1
-    SNK_REQUIRE(snakehead::var_is_set(::snk::module_var_augmented_unassigned::snk_h_set_n,
-            snakehead::FaultKind::NameError, "name 'n' is not defined"), 38);  SNK_GC();
-    ::snk::module_var_augmented_unassigned::n -= 1;
-    ::snk::module_var_augmented_unassigned::n =
-            snakehead::stored_global<snakehead::Int>(::snk::module_var_augmented_unassigned::n);
+    SNK_REQUIRE(py::var_is_set(module_var_augmented_unassigned::snk_h_set_n,
+            py::FaultKind::NameError, "name 'n' is not defined"), 38);  SNK_GC();
+    module_var_augmented_unassigned::n -= 1;
+    module_var_augmented_unassigned::n = py::stored_global<Int>(module_var_augmented_unassigned::n);
     // L39: print(n)
-    SNK_REQUIRE(snakehead::var_is_set(::snk::module_var_augmented_unassigned::snk_h_set_n,
-            snakehead::FaultKind::NameError, "name 'n' is not defined"), 39);  SNK_GC();
-    snakehead::print(::snk::module_var_augmented_unassigned::n);  SNK_CHECK_GC(39);
+    SNK_REQUIRE(py::var_is_set(module_var_augmented_unassigned::snk_h_set_n,
+            py::FaultKind::NameError, "name 'n' is not defined"), 39);  SNK_GC();
+    py::print(module_var_augmented_unassigned::n);  SNK_CHECK_GC(39);
 }
 
 // module_var_augmented_unassigned.py's top, which the initialisation runs.
@@ -90,64 +90,59 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    if (snakehead::len(snakehead::sys::argv) > 50) {
-        ::snk::module_var_augmented_unassigned::s = snakehead::stored_global<snakehead::str>("a");
-        ::snk::module_var_augmented_unassigned::snk_h_set_s = true;
-        ::snk::module_var_augmented_unassigned::n = 1;
-        ::snk::module_var_augmented_unassigned::snk_h_set_n = true;
-        ::snk::module_var_augmented_unassigned::xs =
-                snakehead::stored_global<snakehead::list<snakehead::Int>>(
-                snakehead::list<snakehead::Int>{1});
-        ::snk::module_var_augmented_unassigned::snk_h_set_xs = true;
+    if (py::len(py::sys::argv) > 50) {
+        module_var_augmented_unassigned::s = py::stored_global<str>("a");
+        module_var_augmented_unassigned::snk_h_set_s = true;
+        module_var_augmented_unassigned::n = 1;
+        module_var_augmented_unassigned::snk_h_set_n = true;
+        module_var_augmented_unassigned::xs = py::stored_global<list<Int>>(list<Int>{1});
+        module_var_augmented_unassigned::snk_h_set_xs = true;
     }
-            SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (snakehead::fn<void()>) k_item_1,
-                    (snakehead::fn<void()>) k_1);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (fn<void()>) k_item_1, (fn<void()>) k_1);
 
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::fn<void()>>{
-                ::snk::module_var_augmented_unassigned::f,
-                ::snk::module_var_augmented_unassigned::g,
-                ::snk::module_var_augmented_unassigned::h};  SNK_KEEP(snk_held_1);
+        auto&& held = list<fn<void()>>{module_var_augmented_unassigned::f,
+                module_var_augmented_unassigned::g, module_var_augmented_unassigned::h};
+                SNK_KEEP(held);
 
-        for (snakehead::fn<void()> k_item_1 : snk_held_1) {  SNK_KEEP(k_item_1); SNK_GC();
-            ::snk::module_var_augmented_unassigned::k = k_item_1;  SNK_POLL(24);
+        for (fn<void()> k_item_1 : held) {  SNK_KEEP(k_item_1); SNK_GC();
+            module_var_augmented_unassigned::k = k_item_1;  SNK_POLL(24);
 
 
-            ::snk::module_var_augmented_unassigned::snk_h_set_k = true;
+            module_var_augmented_unassigned::snk_h_set_k = true;
             SNK_TRY {
                 // L26: k()
-                snakehead::fn<void()> k_1 = ::snk::module_var_augmented_unassigned::k;
-                        SNK_KEEP(k_1);
+                fn<void()> k_1 = module_var_augmented_unassigned::k;  SNK_KEEP(k_1);
                 k_1();  SNK_DROP(k_1); SNK_CHECK(26);
-            } SNK_EXCEPT(snakehead::NameError, e) {
+            } SNK_EXCEPT(NameError, e) {
                 // L28: print(e)
-                snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(28);
-                snakehead::print(tmp_1);  SNK_CHECK(28);
+                str tmp_1 = py::exception_str(e);  SNK_CHECK(28);
+                py::print(tmp_1);  SNK_CHECK(28);
             } SNK_END_TRY
         }
     }
 
-    ::snk::module_var_augmented_unassigned::inner();  SNK_CHECK_GC(42);
-    ::snk::module_var_augmented_unassigned::g();  SNK_CHECK(43);
+    module_var_augmented_unassigned::inner();  SNK_CHECK_GC(42);
+    module_var_augmented_unassigned::g();  SNK_CHECK(43);
 }
 
 // The module's initialisation (module_var_augmented_unassigned.py's top): it runs once, at the
 //         first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -156,7 +151,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::module_var_augmented_unassigned::snk_h_init();  SNK_CHECK(3);
+    module_var_augmented_unassigned::snk_h_init();  SNK_CHECK(3);
 }
 
 }  // namespace snk::module_var_augmented_unassigned

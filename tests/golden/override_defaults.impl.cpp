@@ -15,13 +15,17 @@ import snakehead;
 
 namespace snk::override_defaults {
 
+using py::list;
+
+constexpr const char* snk_file_ = "override_defaults.py";
+
 // L5: def f(self, x: int = 1, y: str = "a") -> str:
-snakehead::str A::f(snakehead::Int x, snakehead::str y)
+str A::f(Int x, str y)
 {
-    SNK_DEF("f", 5, snakehead::str);  SNK_ROOTS((snakehead::str) value_1);
+    SNK_DEF("f", 5, str);  SNK_ROOTS((str) value_1);
 
     // L6: return "A" + str(x) + y
-    snakehead::str value_1 = snakehead::format("A", x, y);  SNK_KEEP(value_1); SNK_CHECK_GC(6);
+    str value_1 = py::format("A", x, y);  SNK_KEEP(value_1); SNK_CHECK_GC(6);
     return value_1;
 }
 
@@ -32,43 +36,43 @@ double A::g(double x)
 }
 
 // L11: def h(self, *, k: int = 0) -> int:
-snakehead::Int A::h(snakehead::Int k)
+Int A::h(Int k)
 {
     return k;
 }
 
 // L14: def show(self, x: int = 7) -> None:
-void A::show(snakehead::Int x)
+void A::show(Int x)
 {
     SNK_DEF("show", 14, void);
 
-    snakehead::print("show", x);  SNK_CHECK(15);
+    py::print("show", x);  SNK_CHECK(15);
 }
 
 // L5: def f(self, x: int = 1, y: str = "a") -> str:
-snakehead::str A::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x, snakehead::str y)
+str A::snk_h_dflt_f(Int mask, Int x, str y)
 {
-    SNK_LIB_DEF(snakehead::str);
+    SNK_LIB_DEF(str);
 
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         x = 1;
     }
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 2ULL) != 0) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
         y = "a";
     }
-            SNK_ROOTS(this, x, y, (snakehead::str) f_1);
+            SNK_ROOTS(this, x, y, (str) f_1);
     // L5: def f(self, x: int = 1, y: str = "a") -> str:
     //         return "A" + str(x) + y
-    snakehead::str f_1 = f(x, y);  SNK_KEEP(f_1); SNK_DROP(x, y); SNK_CHECK_GC(5);
+    str f_1 = f(x, y);  SNK_KEEP(f_1); SNK_DROP(x, y); SNK_CHECK_GC(5);
     return f_1;
 }
 
 // L8: def g(self, x: float = 1.5) -> float:
-double A::snk_h_dflt_g(snakehead::Int snk_h_mask, double x)
+double A::snk_h_dflt_g(Int mask, double x)
 {
     SNK_LIB_DEF(double);
 
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         x = 1.5;
     }
 
@@ -76,11 +80,11 @@ double A::snk_h_dflt_g(snakehead::Int snk_h_mask, double x)
 }
 
 // L11: def h(self, *, k: int = 0) -> int:
-snakehead::Int A::snk_h_dflt_h(snakehead::Int snk_h_mask, snakehead::Int k)
+Int A::snk_h_dflt_h(Int mask, Int k)
 {
-    SNK_LIB_DEF(snakehead::Int);
+    SNK_LIB_DEF(Int);
 
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         k = 0;
     }
 
@@ -88,11 +92,11 @@ snakehead::Int A::snk_h_dflt_h(snakehead::Int snk_h_mask, snakehead::Int k)
 }
 
 // L14: def show(self, x: int = 7) -> None:
-void A::snk_h_dflt_show(snakehead::Int snk_h_mask, snakehead::Int x)
+void A::snk_h_dflt_show(Int mask, Int x)
 {
     SNK_LIB_DEF(void);
 
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         x = 7;
     }
 
@@ -100,12 +104,12 @@ void A::snk_h_dflt_show(snakehead::Int snk_h_mask, snakehead::Int x)
 }
 
 // L19: def f(self, x: int = 5, y: str = "a") -> str:
-snakehead::str B::f(snakehead::Int x, snakehead::str y)
+str B::f(Int x, str y)
 {
-    SNK_DEF("f", 19, snakehead::str);  SNK_ROOTS((snakehead::str) value_1);
+    SNK_DEF("f", 19, str);  SNK_ROOTS((str) value_1);
 
     // L20: return "B" + str(x) + y
-    snakehead::str value_1 = snakehead::format("B", x, y);  SNK_KEEP(value_1); SNK_CHECK_GC(20);
+    str value_1 = py::format("B", x, y);  SNK_KEEP(value_1); SNK_CHECK_GC(20);
     return value_1;
 }
 
@@ -116,43 +120,43 @@ SNK_SMALL double B::g(double x)
 }
 
 // L25: def h(self, *, k: int = 3) -> int:
-SNK_SMALL snakehead::Int B::h(snakehead::Int k)
+SNK_SMALL Int B::h(Int k)
 {
     return k + 100;
 }
 
 // L28: def show(self, x: int = 8) -> None:
-SNK_SMALL void B::show(snakehead::Int x)
+SNK_SMALL void B::show(Int x)
 {
     SNK_DEF("show", 28, void);
 
-    snakehead::print("show B", x);  SNK_CHECK(29);
+    py::print("show B", x);  SNK_CHECK(29);
 }
 
 // L19: def f(self, x: int = 5, y: str = "a") -> str:
-snakehead::str B::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x, snakehead::str y)
+str B::snk_h_dflt_f(Int mask, Int x, str y)
 {
-    SNK_LIB_DEF(snakehead::str);
+    SNK_LIB_DEF(str);
 
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         x = 5;
     }
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 2ULL) != 0) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
         y = "a";
     }
-            SNK_ROOTS(this, x, y, (snakehead::str) f_1);
+            SNK_ROOTS(this, x, y, (str) f_1);
     // L19: def f(self, x: int = 5, y: str = "a") -> str:
     //          return "B" + str(x) + y
-    snakehead::str f_1 = f(x, y);  SNK_KEEP(f_1); SNK_DROP(x, y); SNK_CHECK_GC(19);
+    str f_1 = f(x, y);  SNK_KEEP(f_1); SNK_DROP(x, y); SNK_CHECK_GC(19);
     return f_1;
 }
 
 // L22: def g(self, x: float = 2.5) -> float:
-SNK_SMALL double B::snk_h_dflt_g(snakehead::Int snk_h_mask, double x)
+SNK_SMALL double B::snk_h_dflt_g(Int mask, double x)
 {
     SNK_LIB_DEF(double);
 
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         x = 2.5;
     }
 
@@ -160,11 +164,11 @@ SNK_SMALL double B::snk_h_dflt_g(snakehead::Int snk_h_mask, double x)
 }
 
 // L25: def h(self, *, k: int = 3) -> int:
-SNK_SMALL snakehead::Int B::snk_h_dflt_h(snakehead::Int snk_h_mask, snakehead::Int k)
+SNK_SMALL Int B::snk_h_dflt_h(Int mask, Int k)
 {
-    SNK_LIB_DEF(snakehead::Int);
+    SNK_LIB_DEF(Int);
 
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         k = 3;
     }
 
@@ -172,11 +176,11 @@ SNK_SMALL snakehead::Int B::snk_h_dflt_h(snakehead::Int snk_h_mask, snakehead::I
 }
 
 // L28: def show(self, x: int = 8) -> None:
-SNK_SMALL void B::snk_h_dflt_show(snakehead::Int snk_h_mask, snakehead::Int x)
+SNK_SMALL void B::snk_h_dflt_show(Int mask, Int x)
 {
     SNK_LIB_DEF(void);
 
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         x = 8;
     }
 
@@ -184,53 +188,47 @@ SNK_SMALL void B::snk_h_dflt_show(snakehead::Int snk_h_mask, snakehead::Int x)
 }
 
 // L33: def f(self, x: int = 9, y: str = "c") -> str:
-SNK_SMALL snakehead::str C::f(snakehead::Int x, snakehead::str y)
+SNK_SMALL str C::f(Int x, str y)
 {
-    SNK_DEF("f", 33, snakehead::str);  SNK_ROOTS((snakehead::str) value_1);
+    SNK_DEF("f", 33, str);  SNK_ROOTS((str) value_1);
 
     // L34: return "C" + str(x) + y
-    snakehead::str value_1 = snakehead::format("C", x, y);  SNK_KEEP(value_1); SNK_CHECK_GC(34);
+    str value_1 = py::format("C", x, y);  SNK_KEEP(value_1); SNK_CHECK_GC(34);
     return value_1;
 }
 
 // L33: def f(self, x: int = 9, y: str = "c") -> str:
-SNK_SMALL snakehead::str C::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x,
-        snakehead::str y)
+SNK_SMALL str C::snk_h_dflt_f(Int mask, Int x, str y)
 {
-    SNK_LIB_DEF(snakehead::str);
+    SNK_LIB_DEF(str);
 
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         x = 9;
     }
-    if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 2ULL) != 0) {
+    if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
         y = "c";
     }
-            SNK_ROOTS(this, x, y, (snakehead::str) f_1);
+            SNK_ROOTS(this, x, y, (str) f_1);
     // L33: def f(self, x: int = 9, y: str = "c") -> str:
     //          return "C" + str(x) + y
-    snakehead::str f_1 = f(x, y);  SNK_KEEP(f_1); SNK_DROP(x, y); SNK_CHECK_GC(33);
+    str f_1 = f(x, y);  SNK_KEEP(f_1); SNK_DROP(x, y); SNK_CHECK_GC(33);
     return f_1;
 }
 
 // L37: def through(a: A) -> None:
 void through(A* a)
 {
-    SNK_DEF("through", 37, void);
-    SNK_ROOTS(a, (snakehead::str) snk_h_dflt_f_1, (snakehead::str) snk_h_dflt_f_2);
+    SNK_DEF("through", 37, void);  SNK_ROOTS(a, (str) dflt_f_1, (str) dflt_f_2);
 
     // L38: print(a.f(), a.f(2), a.f(y="z"), a.g(), a.h(), a.h(k=1))
-    snakehead::str snk_h_dflt_f_1 = a->snk_h_dflt_f(3, 1, "a");
-            SNK_KEEP(snk_h_dflt_f_1); SNK_CHECK_GC(38);
-    snakehead::str snk_h_dflt_f_2 = a->snk_h_dflt_f(2, 2, "a");
-            SNK_KEEP(snk_h_dflt_f_2); SNK_CHECK(38);
-    snakehead::str snk_h_dflt_f_3 = a->snk_h_dflt_f(1, 1, "z");  SNK_CHECK(38);
-    double snk_h_dflt_g_1 = a->snk_h_dflt_g(1, 1.5);  SNK_CHECK(38);
-    snakehead::Int snk_h_dflt_h_1 = a->snk_h_dflt_h(1, 0);  SNK_CHECK(38);
-    snakehead::Int h_1 = a->h(1);
-    snakehead::print(snk_h_dflt_f_1, snk_h_dflt_f_2, snk_h_dflt_f_3, snk_h_dflt_g_1, snk_h_dflt_h_1,
-            h_1);
-            SNK_KEEP(snk_h_dflt_f_1, snk_h_dflt_f_2); SNK_DROP(snk_h_dflt_f_1, snk_h_dflt_f_2);
-            SNK_CHECK_GC(38);
+    str dflt_f_1 = a->snk_h_dflt_f(3, 1, "a");  SNK_KEEP(dflt_f_1); SNK_CHECK_GC(38);
+    str dflt_f_2 = a->snk_h_dflt_f(2, 2, "a");  SNK_KEEP(dflt_f_2); SNK_CHECK(38);
+    str dflt_f_3 = a->snk_h_dflt_f(1, 1, "z");  SNK_CHECK(38);
+    double dflt_g_1 = a->snk_h_dflt_g(1, 1.5);  SNK_CHECK(38);
+    Int dflt_h_1 = a->snk_h_dflt_h(1, 0);  SNK_CHECK(38);
+    Int h_1 = a->h(1);
+    py::print(dflt_f_1, dflt_f_2, dflt_f_3, dflt_g_1, dflt_h_1, h_1);
+            SNK_KEEP(dflt_f_1, dflt_f_2); SNK_DROP(dflt_f_1, dflt_f_2); SNK_CHECK_GC(38);
     a->snk_h_dflt_show(1, 7);  SNK_CHECK(39);
 }
 
@@ -238,39 +236,34 @@ void through(A* a)
 void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((snakehead::stack<A>) a_obj, (snakehead::stack<B>) b_obj, (snakehead::stack<C>) c_obj,
-            (snakehead::stack<B>) b_obj_1, (snakehead::stack<C>) c_obj_1, (B*) b,
-            (snakehead::str) snk_h_dflt_f_1, (B*) c, (snakehead::str) snk_h_dflt_f_2,
-            (snakehead::list<A*>) items, (A*) it);
+    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<B>) b_obj, (py::stack<C>) c_obj,
+            (py::stack<B>) b_obj_1, (py::stack<C>) c_obj_1, (B*) b, (str) dflt_f_1, (B*) c,
+            (str) dflt_f_2, (list<A*>) items, (A*) it);
 
-    snakehead::stack<A> a_obj;  SNK_KEEP(a_obj);
-    snakehead::stack<B> b_obj;  SNK_KEEP(b_obj);
-    snakehead::stack<C> c_obj;  SNK_KEEP(c_obj);
-    snakehead::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
-    snakehead::stack<C> c_obj_1;  SNK_KEEP(c_obj_1);
-    ::snk::override_defaults::through(a_obj.make());  SNK_CHECK_GC(43);
-    ::snk::override_defaults::through(b_obj.make());  SNK_CHECK_GC(44);
-    ::snk::override_defaults::through(c_obj.make());  SNK_CHECK_GC(45);
+    py::stack<A> a_obj;  SNK_KEEP(a_obj);
+    py::stack<B> b_obj;  SNK_KEEP(b_obj);
+    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
+    py::stack<C> c_obj_1;  SNK_KEEP(c_obj_1);
+    override_defaults::through(a_obj.make());  SNK_CHECK_GC(43);
+    override_defaults::through(b_obj.make());  SNK_CHECK_GC(44);
+    override_defaults::through(c_obj.make());  SNK_CHECK_GC(45);
     B* b = b_obj_1.make();  SNK_KEEP(b); SNK_GC();
     // L47: print(b.f(), b.g(), b.h())
-    snakehead::str snk_h_dflt_f_1 = b->snk_h_dflt_f(3, 5, "a");
-            SNK_KEEP(snk_h_dflt_f_1); SNK_CHECK(47);
-    snakehead::print(snk_h_dflt_f_1, b->g(2.5), b->h(3));
-            SNK_KEEP(snk_h_dflt_f_1); SNK_DROP(b, snk_h_dflt_f_1); SNK_CHECK_GC(47);
+    str dflt_f_1 = b->snk_h_dflt_f(3, 5, "a");  SNK_KEEP(dflt_f_1); SNK_CHECK(47);
+    py::print(dflt_f_1, b->g(2.5), b->h(3));
+            SNK_KEEP(dflt_f_1); SNK_DROP(b, dflt_f_1); SNK_CHECK_GC(47);
     B* c = c_obj_1.make();  SNK_KEEP(c); SNK_GC();
     // L49: print(c.f(), c.f(x=4))
-    snakehead::str snk_h_dflt_f_2 = c->snk_h_dflt_f(3, 5, "a");
-            SNK_KEEP(snk_h_dflt_f_2); SNK_CHECK(49);
-    snakehead::str snk_h_dflt_f_3 = c->snk_h_dflt_f(2, 4, "a");  SNK_DROP(c); SNK_CHECK(49);
-    snakehead::print(snk_h_dflt_f_2, snk_h_dflt_f_3);
-            SNK_KEEP(snk_h_dflt_f_2); SNK_DROP(snk_h_dflt_f_2); SNK_CHECK_GC(49);
-    snakehead::list<A*> items{snakehead::make<A>(), snakehead::make<B>(), snakehead::make<C>()};
-            SNK_KEEP(items);
+    str dflt_f_2 = c->snk_h_dflt_f(3, 5, "a");  SNK_KEEP(dflt_f_2); SNK_CHECK(49);
+    str dflt_f_3 = c->snk_h_dflt_f(2, 4, "a");  SNK_DROP(c); SNK_CHECK(49);
+    py::print(dflt_f_2, dflt_f_3);  SNK_KEEP(dflt_f_2); SNK_DROP(dflt_f_2); SNK_CHECK_GC(49);
+    list<A*> items{py::make<A>(), py::make<B>(), py::make<C>()};  SNK_KEEP(items);
     for (A* it : items) {  SNK_KEEP(it); SNK_GC_POLL(51);
         // L52: print(it.f(), it.g())
-        snakehead::str snk_h_dflt_f_4 = it->snk_h_dflt_f(3, 1, "a");  SNK_CHECK(52);
-        double snk_h_dflt_g_1 = it->snk_h_dflt_g(1, 1.5);  SNK_CHECK(52);
-        snakehead::print(snk_h_dflt_f_4, snk_h_dflt_g_1);  SNK_CHECK(52);
+        str dflt_f_4 = it->snk_h_dflt_f(3, 1, "a");  SNK_CHECK(52);
+        double dflt_g_1 = it->snk_h_dflt_g(1, 1.5);  SNK_CHECK(52);
+        py::print(dflt_f_4, dflt_g_1);  SNK_CHECK(52);
     }
 }
 
@@ -279,21 +272,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::override_defaults::main();  SNK_CHECK_GC(55);
+    override_defaults::main();  SNK_CHECK_GC(55);
 }
 
 // The module's initialisation (override_defaults.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -302,38 +295,35 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::override_defaults::snk_h_init();  SNK_CHECK(55);
+    override_defaults::snk_h_init();  SNK_CHECK(55);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer&) const {}
+void A::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-        snakehead::type_id("__main__", "A"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<A>};
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0,
-        &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        snakehead::type_id("__main__", "B"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<B>, 1, snakehead::ancestors<A>};
+const py::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0, &B::descriptor};
+const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
+        py::ancestors<A>};
 
-void C::trace_fields(snakehead::Tracer& t) const
+void C::trace_fields(py::Tracer& t) const
 {
     B::trace_fields(t);
 }
 
-const snakehead::GcType C::gc_type{sizeof(C), nullptr, B::gc_type.finalize, false, 0,
-        &C::descriptor};
-const snakehead::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__main__",
-        snakehead::type_id("__main__", "C"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<C>, 2, snakehead::ancestors<A, B>};
+const py::GcType C::gc_type{sizeof(C), nullptr, B::gc_type.finalize, false, 0, &C::descriptor};
+const py::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__main__",
+        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>, 2,
+        py::ancestors<A, B>};
 
 }  // namespace snk::override_defaults

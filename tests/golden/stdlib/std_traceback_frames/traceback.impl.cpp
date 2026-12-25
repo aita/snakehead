@@ -51,6 +51,9 @@ import snakehead;
 
 namespace snk::traceback {
 
+using py::none;
+using py::operator*;
+
 // L92: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None)
 //         -> None:
 // Construct a FrameSummary.
@@ -63,30 +66,23 @@ namespace snk::traceback {
 // the linecache.
 //
 // Snakehead: only line is taken (keyword-only); no lookup_line or locals.
-SNK_SMALL void FrameSummary::init_(snakehead::str filename,
-        std::variant<snakehead::Int, std::monostate> lineno, snakehead::str name,
-        std::variant<snakehead::str, std::monostate> line)
+SNK_SMALL void FrameSummary::init_(str filename, Optional<Int> lineno, str name, Optional<str> line)
 {
     SNK_LIB_FRAME(void);
 
-    this->filename = snakehead::stored<snakehead::str>(this, filename);
-    this->lineno = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, lineno);
-    this->name = snakehead::stored<snakehead::str>(this, name);
-    std::variant<snakehead::str, std::monostate> text =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-            SNK_ROOTS_IN(snakehead::ctx(), this, lineno, line, text,
-                    (snakehead::list<snakehead::str>) tmp_1);
-    if (line.index() != 1) {
+    this->filename = py::stored<str>(this, filename);
+    this->lineno = py::stored<Optional<Int>>(this, lineno);
+    this->name = py::stored<str>(this, name);
+    Optional<str> text = Optional<str>{py::nothing};
+            SNK_ROOTS_IN(py::ctx(), this, lineno, line, text, (list<str>) tmp_1);
+    if (line != none) {
         // L111: text = line.split("\n", 1)[0].strip()
-        snakehead::list<snakehead::str> tmp_1 = (*std::get_if<0>(&line)).split("\n", 1);
-                SNK_KEEP(tmp_1, line); SNK_CHECK(111);
-        text = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                tmp_1.unchecked(0).strip()};  SNK_KEEP(text);
-    } else if (lineno.index() != 1) {
-        text = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""};
-                SNK_KEEP(text);
+        list<str> tmp_1 = (*line).split("\n", 1);  SNK_KEEP(tmp_1, line); SNK_CHECK(111);
+        text = Optional<str>{py::some, tmp_1.unchecked(0).strip()};  SNK_KEEP(text);
+    } else if (lineno != none) {
+        text = Optional<str>{py::some, ""};  SNK_KEEP(text);
     }
-    this->line = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, text);
+    this->line = py::stored<Optional<str>>(this, text);
 }
 
 // L116: def __eq__(self, other: object) -> bool:
@@ -94,18 +90,19 @@ SNK_SMALL void FrameSummary::init_(snakehead::str filename,
 // here); a tuple as (filename, lineno, name, line). Unhashable, as CPython's.
 SNK_SMALL bool FrameSummary::eq_(FrameSummary* other)
 {
-    return filename == other->filename && lineno == other->lineno && name == other->name;
+    return this->filename == other->filename && this->lineno == other->lineno &&
+            this->name == other->name;
 }
 
 // L123: def __repr__(self) -> str:
-SNK_SMALL snakehead::str FrameSummary::repr_()
+SNK_SMALL str FrameSummary::repr_()
 {
-    SNK_LIB_FRAME(snakehead::str);
+    SNK_LIB_FRAME(str);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS_IN(snakehead::ctx(), this);
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
     // L124: return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
-    snakehead::str value_1 = snakehead::format("<FrameSummary file ", filename, ", line ",
-            ::snk::traceback::union_text_(lineno), " in ", name, ">");  SNK_CHECK(124);
+    str value_1 = py::format("<FrameSummary file ", this->filename, ", line ",
+            traceback::union_text_(this->lineno), " in ", this->name, ">");  SNK_CHECK(124);
     return value_1;
 }
 
@@ -115,23 +112,23 @@ namespace snk::traceback {
 
 // L49: def _tb_name(tb: TracebackType, /) -> str:
 // The name of the entry's function ("<module>" for a module's top).
-SNK_SMALL snakehead::str _tb_name(snakehead::Traceback* tb)
+SNK_SMALL str _tb_name(py::Traceback* tb)
 {
-    return snakehead::traceback_name(tb);
+    return py::traceback_name(tb);
 }
 
 // L55: def _tb_filename(tb: TracebackType, /) -> str:
 // The entry's file, as tracebacks name it.
-SNK_SMALL snakehead::str _tb_filename(snakehead::Traceback* tb)
+SNK_SMALL str _tb_filename(py::Traceback* tb)
 {
-    return snakehead::traceback_filename(tb);
+    return py::traceback_filename(tb);
 }
 
 // L61: def _tb_source(tb: TracebackType, /) -> str:
 // The entry's source line, stripped; "" where the build has no source for it.
-SNK_SMALL snakehead::str _tb_source(snakehead::Traceback* tb)
+SNK_SMALL str _tb_source(py::Traceback* tb)
 {
-    return snakehead::traceback_source(tb);
+    return py::traceback_source(tb);
 }
 
 }  // namespace snk::traceback
@@ -151,37 +148,30 @@ namespace snk::traceback {
 // whitespace stripped; if the source is not available it is None.
 //
 // Snakehead: the result is a list[FrameSummary] (no StackSummary yet).
-snakehead::list<FrameSummary*> extract_tb(snakehead::Traceback* tb,
-        std::variant<snakehead::Int, std::monostate> limit)
+list<FrameSummary*> extract_tb(py::Traceback* tb, Optional<Int> limit)
 {
-    SNK_LIB_FRAME(snakehead::list<FrameSummary*>);
+    SNK_LIB_FRAME(list<FrameSummary*>);
 
-    snakehead::list<FrameSummary*> frames;
-            SNK_ROOTS_IN(snakehead::ctx(), tb, limit, frames, (snakehead::str) filename,
-                    (std::variant<snakehead::Int, std::monostate>) lineno, (snakehead::str) name,
-                    (std::variant<snakehead::str, std::monostate>) line);
-    while (tb != nullptr) {
+    list<FrameSummary*> frames;
+            SNK_ROOTS_IN(py::ctx(), tb, limit, frames, (str) filename, (Optional<Int>) lineno,
+                    (str) name, (Optional<str>) line);
+    while (tb != none) {
         // L145: frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb),
         //         line=_tb_source(tb)))
-        snakehead::str filename = snakehead::traceback_filename(tb);  SNK_KEEP(filename, tb);
-        std::variant<snakehead::Int, std::monostate> lineno =
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                snakehead::traceback_lineno(tb)};  SNK_KEEP(lineno, tb);
-        snakehead::str name = snakehead::traceback_name(tb);  SNK_KEEP(name, tb);
-        std::variant<snakehead::str, std::monostate> line =
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                snakehead::traceback_source(tb)};  SNK_KEEP(line, tb);
-        FrameSummary* framesummary_1 = snakehead::init_rooted(snakehead::make<FrameSummary>(),
-                filename, lineno, name, line);
-                SNK_DROP(filename, line, lineno, name); SNK_CHECK(145);
+        str filename = py::traceback_filename(tb);  SNK_KEEP(filename, tb);
+        Optional<Int> lineno = Optional<Int>{py::some, py::traceback_lineno(tb)};
+                SNK_KEEP(lineno, tb);
+        str name = py::traceback_name(tb);  SNK_KEEP(name, tb);
+        Optional<str> line = Optional<str>{py::some, py::traceback_source(tb)};  SNK_KEEP(line, tb);
+        FrameSummary* framesummary_1 = py::init_rooted(py::make<FrameSummary>(), filename, lineno,
+                name, line);  SNK_DROP(filename, line, lineno, name); SNK_CHECK(145);
         frames.append(framesummary_1);
-        tb = snakehead::traceback_next(tb);  SNK_KEEP(tb, tb);
+        tb = py::traceback_next(tb);  SNK_KEEP(tb, tb);
     }
             SNK_DROP(tb);
-    if (limit.index() != 1) {
-        frames = *std::get_if<0>(&limit) >= 0 ? frames.slice(0, *std::get_if<0>(&limit))
-                : frames.slice(*std::get_if<0>(&limit),
-                snakehead::int_constant<std::int64_t{9223372036854775807}>());
+    if (limit != none) {
+        frames = *limit >= 0 ? frames.slice(0, *limit)
+                : frames.slice(*limit, py::int_constant<std::int64_t{9223372036854775807}>());
                 SNK_KEEP(frames, limit);
     }
     return frames;
@@ -190,11 +180,11 @@ snakehead::list<FrameSummary*> extract_tb(snakehead::Traceback* tb,
 // ../../stdlib/traceback.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::traceback::RECURSIVE_CUTOFF_ = 3;
+    traceback::RECURSIVE_CUTOFF_ = 3;
 
-    ::snk::traceback::CAUSE_ = snakehead::stored_global<snakehead::str>(
+    traceback::CAUSE_ = py::stored_global<str>(
             "\nThe above exception was the direct cause of the following exception:\n\n");
-    ::snk::traceback::CONTEXT_ = snakehead::stored_global<snakehead::str>(
+    traceback::CONTEXT_ = py::stored_global<str>(
             "\nDuring handling of the above exception, another exception occurred:\n\n");
 }
 
@@ -202,36 +192,36 @@ void snk_h_top()
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void FrameSummary::trace_fields(snakehead::Tracer& t) const
+void FrameSummary::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->filename);
-    snakehead::trace(t, this->lineno);
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->line);
+    py::trace(t, this->filename);
+    py::trace(t, this->lineno);
+    py::trace(t, this->name);
+    py::trace(t, this->line);
 }
 
-const snakehead::GcType FrameSummary::gc_type{sizeof(FrameSummary),
-        &snakehead::trace_object<FrameSummary>, nullptr, false, 0, &FrameSummary::descriptor};
-const snakehead::Descriptor FrameSummary::descriptor{"traceback.FrameSummary", nullptr,
-        &FrameSummary::gc_type, "traceback", snakehead::type_id("traceback", "FrameSummary"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<FrameSummary>};
+const py::GcType FrameSummary::gc_type{sizeof(FrameSummary), &py::trace_object<FrameSummary>,
+        nullptr, false, 0, &FrameSummary::descriptor};
+const py::Descriptor FrameSummary::descriptor{"traceback.FrameSummary", nullptr,
+        &FrameSummary::gc_type, "traceback", py::type_id("traceback", "FrameSummary"),
+        py::Kind::Class, 0, py::object_offset_of<FrameSummary>};
 
 }  // namespace snk::traceback

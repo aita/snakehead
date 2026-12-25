@@ -21,40 +21,45 @@ import snakehead;
 
 namespace snk::exception_objects {
 
+using py::Any, py::IndexError, py::KeyError, py::RuntimeError, py::ZeroDivisionError, py::dict,
+        py::list;
+
+constexpr const char* snk_file_ = "exception_objects.py";
+
 // L12: def __str__(self) -> str:
-SNK_SMALL snakehead::str Loud::str_()
+SNK_SMALL str Loud::str_()
 {
     return "LOUD";
 }
 
 // L21: def __repr__(self) -> str:
-SNK_SMALL snakehead::str Shown::repr_()
+SNK_SMALL str Shown::repr_()
 {
     return "Shown!";
 }
 
 // L26: def __init__(self, a: int, b: str) -> None:
-SNK_SMALL void Two::init_(snakehead::Int a, snakehead::str b)
+SNK_SMALL void Two::init_(Int a, str b)
 {
     SNK_DEF("__init__", 26, void);  SNK_ROOTS(this, a, b);
 
-    snakehead::set_exception_args(this, snakehead::box(a));  SNK_KEEP(a); SNK_DROP(a); SNK_GC();
-    this->b = snakehead::stored<snakehead::str>(this, b);
+    py::set_exception_args(this, py::box(a));  SNK_KEEP(a); SNK_DROP(a); SNK_GC();
+    this->b = py::stored<str>(this, b);
 }
 
 // L32: def __init__(self, a: int, b: str = "d") -> None:
-SNK_SMALL void Keep::init_(snakehead::Int a, snakehead::str b)
+SNK_SMALL void Keep::init_(Int a, str b)
 {
-    this->b = snakehead::stored<snakehead::str>(this, b);
+    this->b = py::stored<str>(this, b);
 }
 
 // L37: def __init__(self, code: int) -> None:
-SNK_SMALL void Reset::init_(snakehead::Int code)
+SNK_SMALL void Reset::init_(Int code)
 {
     SNK_DEF("__init__", 37, void);
 
-    snakehead::set_exception_args(this);
-    this->code = snakehead::stored<snakehead::Int>(this, code);
+    py::set_exception_args(this);
+    this->code = py::stored<Int>(this, code);
 }
 
 // L43: def __init__(self, x: float) -> None:
@@ -62,114 +67,94 @@ SNK_SMALL void Wide::init_(double x)
 {
     SNK_DEF("__init__", 43, void);  SNK_ROOTS(this);
 
-    snakehead::set_exception_args(this, snakehead::box(snakehead::str("wide")), snakehead::box(x),
-            snakehead::Any());  SNK_GC();
+    py::set_exception_args(this, py::box(str("wide")), py::box(x), Any());  SNK_GC();
 }
 
 // L47: def show(e: BaseException) -> None:
-void show(snakehead::BaseException* e)
+void show(BaseException* e)
 {
     SNK_DEF("show", 47, void);
 
     // L48: print(str(e), "|", repr(e), "|", len(e.args))
-    snakehead::str value_1;
-            SNK_ROOTS(e, value_1, (snakehead::str) tmp_1, (snakehead::str) value_2,
-                    (snakehead::str) tmp_2, (snakehead::str) value_3, (snakehead::str) tmp_3,
-                    (snakehead::str) value_4, (snakehead::str) tmp_4, (snakehead::str) value_5,
-                    (snakehead::str) tmp_5, (snakehead::str) value_6, (snakehead::str) tmp_6,
-                    (snakehead::str) value_7, (snakehead::str) tmp_7, (snakehead::str) value_8,
-                    (snakehead::str) tmp_8);
-    if (snakehead::is<Loud>(e)) {
-        SNK_REQUIRE((snakehead::narrowed_ok<Loud, snakehead::BaseException>(e, nullptr)), 48);
-        value_1 = snakehead::narrowed_cast<Loud, snakehead::BaseException>(e)->str_();
-                SNK_KEEP(value_1);
+    str value_1;
+            SNK_ROOTS(e, value_1, (str) tmp_1, (str) value_2, (str) tmp_2, (str) value_3,
+                    (str) tmp_3, (str) value_4, (str) tmp_4, (str) value_5, (str) tmp_5,
+                    (str) value_6, (str) tmp_6, (str) value_7, (str) tmp_7, (str) value_8,
+                    (str) tmp_8);
+    if (py::is<Loud>(e)) {
+        SNK_REQUIRE((py::narrowed_ok<Loud, BaseException>(e, nullptr)), 48);
+        value_1 = py::narrowed_cast<Loud, BaseException>(e)->str_();  SNK_KEEP(value_1);
     } else {
-        snakehead::str tmp_1 = snakehead::exception_own_str(e);
-                SNK_KEEP(tmp_1, e); SNK_CHECK_GC(48);
+        str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1, e); SNK_CHECK_GC(48);
         value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
     }
-    snakehead::str value_2;  SNK_KEEP(value_2);
-    if (snakehead::is<Shown>(e)) {
-        SNK_REQUIRE((snakehead::narrowed_ok<Shown, snakehead::BaseException>(e, nullptr)), 48);
-        value_2 = snakehead::narrowed_cast<Shown, snakehead::BaseException>(e)->repr_();
-                SNK_KEEP(value_2);
+    str value_2;  SNK_KEEP(value_2);
+    if (py::is<Shown>(e)) {
+        SNK_REQUIRE((py::narrowed_ok<Shown, BaseException>(e, nullptr)), 48);
+        value_2 = py::narrowed_cast<Shown, BaseException>(e)->repr_();  SNK_KEEP(value_2);
     } else {
-        snakehead::str tmp_2 = snakehead::exception_own_repr(e);
-                SNK_KEEP(tmp_2, e); SNK_CHECK_GC(48);
+        str tmp_2 = py::exception_own_repr(e);  SNK_KEEP(tmp_2, e); SNK_CHECK_GC(48);
         value_2 = tmp_2;  SNK_KEEP(value_2); SNK_DROP(tmp_2);
     }
-    snakehead::print(value_1, "|", value_2, "|", snakehead::len(snakehead::exception_args(e)));
+    py::print(value_1, "|", value_2, "|", py::len(py::exception_args(e)));
             SNK_KEEP(e, value_1, value_2); SNK_DROP(value_1, value_2); SNK_CHECK_GC(48);
     // L49: print(e)
-    snakehead::str value_3;  SNK_KEEP(value_3);
-    if (snakehead::is<Loud>(e)) {
-        SNK_REQUIRE((snakehead::narrowed_ok<Loud, snakehead::BaseException>(e, nullptr)), 49);
-        value_3 = snakehead::narrowed_cast<Loud, snakehead::BaseException>(e)->str_();
-                SNK_KEEP(value_3);
+    str value_3;  SNK_KEEP(value_3);
+    if (py::is<Loud>(e)) {
+        SNK_REQUIRE((py::narrowed_ok<Loud, BaseException>(e, nullptr)), 49);
+        value_3 = py::narrowed_cast<Loud, BaseException>(e)->str_();  SNK_KEEP(value_3);
     } else {
-        snakehead::str tmp_3 = snakehead::exception_own_str(e);
-                SNK_KEEP(tmp_3, e); SNK_CHECK_GC(49);
+        str tmp_3 = py::exception_own_str(e);  SNK_KEEP(tmp_3, e); SNK_CHECK_GC(49);
         value_3 = tmp_3;  SNK_KEEP(value_3); SNK_DROP(tmp_3);
     }
-    snakehead::print(value_3);  SNK_KEEP(value_3); SNK_DROP(value_3); SNK_CHECK_GC(49);
+    py::print(value_3);  SNK_KEEP(value_3); SNK_DROP(value_3); SNK_CHECK_GC(49);
     // L50: print(f"{e} {e!r} {e!s:>12}|")
-    snakehead::str value_4;  SNK_KEEP(value_4);
-    if (snakehead::is<Loud>(e)) {
-        SNK_REQUIRE((snakehead::narrowed_ok<Loud, snakehead::BaseException>(e, nullptr)), 50);
-        value_4 = snakehead::narrowed_cast<Loud, snakehead::BaseException>(e)->str_();
-                SNK_KEEP(value_4);
+    str value_4;  SNK_KEEP(value_4);
+    if (py::is<Loud>(e)) {
+        SNK_REQUIRE((py::narrowed_ok<Loud, BaseException>(e, nullptr)), 50);
+        value_4 = py::narrowed_cast<Loud, BaseException>(e)->str_();  SNK_KEEP(value_4);
     } else {
-        snakehead::str tmp_4 = snakehead::exception_own_str(e);
-                SNK_KEEP(tmp_4, e); SNK_CHECK_GC(50);
+        str tmp_4 = py::exception_own_str(e);  SNK_KEEP(tmp_4, e); SNK_CHECK_GC(50);
         value_4 = tmp_4;  SNK_KEEP(value_4); SNK_DROP(tmp_4);
     }
-    snakehead::str value_5;  SNK_KEEP(value_5);
-    if (snakehead::is<Shown>(e)) {
-        SNK_REQUIRE((snakehead::narrowed_ok<Shown, snakehead::BaseException>(e, nullptr)), 50);
-        value_5 = snakehead::narrowed_cast<Shown, snakehead::BaseException>(e)->repr_();
-                SNK_KEEP(value_5);
+    str value_5;  SNK_KEEP(value_5);
+    if (py::is<Shown>(e)) {
+        SNK_REQUIRE((py::narrowed_ok<Shown, BaseException>(e, nullptr)), 50);
+        value_5 = py::narrowed_cast<Shown, BaseException>(e)->repr_();  SNK_KEEP(value_5);
     } else {
-        snakehead::str tmp_5 = snakehead::exception_own_repr(e);
-                SNK_KEEP(tmp_5, e); SNK_CHECK_GC(50);
+        str tmp_5 = py::exception_own_repr(e);  SNK_KEEP(tmp_5, e); SNK_CHECK_GC(50);
         value_5 = tmp_5;  SNK_KEEP(value_5); SNK_DROP(tmp_5);
     }
-    snakehead::str value_6;  SNK_KEEP(value_6);
-    if (snakehead::is<Loud>(e)) {
-        SNK_REQUIRE((snakehead::narrowed_ok<Loud, snakehead::BaseException>(e, nullptr)), 50);
-        value_6 = snakehead::narrowed_cast<Loud, snakehead::BaseException>(e)->str_();
-                SNK_KEEP(value_6);
+    str value_6;  SNK_KEEP(value_6);
+    if (py::is<Loud>(e)) {
+        SNK_REQUIRE((py::narrowed_ok<Loud, BaseException>(e, nullptr)), 50);
+        value_6 = py::narrowed_cast<Loud, BaseException>(e)->str_();  SNK_KEEP(value_6);
     } else {
-        snakehead::str tmp_6 = snakehead::exception_own_str(e);
-                SNK_KEEP(tmp_6, e); SNK_CHECK_GC(50);
+        str tmp_6 = py::exception_own_str(e);  SNK_KEEP(tmp_6, e); SNK_CHECK_GC(50);
         value_6 = tmp_6;  SNK_KEEP(value_6); SNK_DROP(tmp_6);
     }
-    snakehead::print(snakehead::format(value_4, " ", value_5, " ",
-            snakehead::format_str(value_6, ">12"), "|"));
+    py::print(py::format(value_4, " ", value_5, " ", py::format_str(value_6, ">12"), "|"));
             SNK_KEEP(value_4, value_5, value_6); SNK_DROP(value_4, value_5, value_6);
             SNK_CHECK_GC(50);
     // L51: print("%s / %r" % (e, e))
-    snakehead::str value_7;  SNK_KEEP(value_7);
-    if (snakehead::is<Loud>(e)) {
-        SNK_REQUIRE((snakehead::narrowed_ok<Loud, snakehead::BaseException>(e, nullptr)), 51);
-        value_7 = snakehead::narrowed_cast<Loud, snakehead::BaseException>(e)->str_();
-                SNK_KEEP(value_7);
+    str value_7;  SNK_KEEP(value_7);
+    if (py::is<Loud>(e)) {
+        SNK_REQUIRE((py::narrowed_ok<Loud, BaseException>(e, nullptr)), 51);
+        value_7 = py::narrowed_cast<Loud, BaseException>(e)->str_();  SNK_KEEP(value_7);
     } else {
-        snakehead::str tmp_7 = snakehead::exception_own_str(e);
-                SNK_KEEP(tmp_7, e); SNK_CHECK_GC(51);
+        str tmp_7 = py::exception_own_str(e);  SNK_KEEP(tmp_7, e); SNK_CHECK_GC(51);
         value_7 = tmp_7;  SNK_KEEP(value_7); SNK_DROP(tmp_7);
     }
-    snakehead::str value_8;  SNK_KEEP(value_8);
-    if (snakehead::is<Shown>(e)) {
-        SNK_REQUIRE((snakehead::narrowed_ok<Shown, snakehead::BaseException>(e, nullptr)), 51);
-        value_8 = snakehead::narrowed_cast<Shown, snakehead::BaseException>(e)->repr_();
-                SNK_KEEP(value_8);
+    str value_8;  SNK_KEEP(value_8);
+    if (py::is<Shown>(e)) {
+        SNK_REQUIRE((py::narrowed_ok<Shown, BaseException>(e, nullptr)), 51);
+        value_8 = py::narrowed_cast<Shown, BaseException>(e)->repr_();  SNK_KEEP(value_8);
     } else {
-        snakehead::str tmp_8 = snakehead::exception_own_repr(e);
-                SNK_KEEP(tmp_8, e); SNK_CHECK_GC(51);
+        str tmp_8 = py::exception_own_repr(e);  SNK_KEEP(tmp_8, e); SNK_CHECK_GC(51);
         value_8 = tmp_8;  SNK_KEEP(value_8); SNK_DROP(tmp_8);
     }
             SNK_DROP(e);
-    snakehead::print(snakehead::format(value_7, " / ", value_8));
+    py::print(py::format(value_7, " / ", value_8));
             SNK_KEEP(value_7, value_8); SNK_DROP(value_7, value_8); SNK_CHECK_GC(51);
 }
 
@@ -177,200 +162,152 @@ void show(snakehead::BaseException* e)
 void main()
 {
     SNK_DEF("main", 54, void);
-    SNK_ROOTS((Two*) two_1, (Wide*) wide_1, (snakehead::Any) snk_u, (snakehead::ValueError*) e,
-            (snakehead::Any) item_1, (snakehead::Any) first, (snakehead::Int) tmp_1,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Any) a, (Two*) two_2,
-            (snakehead::str) snk_h_print_arg0_87_8, (snakehead::str) value_1,
-            (snakehead::str) tmp_3, (snakehead::str) snk_h_print_arg2_87_8,
-            (snakehead::str) value_2, (snakehead::str) tmp_4,
-            (snakehead::str) snk_h_print_arg1_93_8, (snakehead::str) snk_h_print_text0_93_8,
-            (snakehead::str) snk_h_print_arg1_97_8, (snakehead::str) snk_h_print_text0_97_8,
-            (snakehead::str) snk_h_print_arg1_102_8, (snakehead::str) snk_h_print_text0_102_8);
+    SNK_ROOTS((Two*) two_1, (Wide*) wide_1, (Any) snk_u, (ValueError*) e, (Any) item_1, (Any) first,
+            (Int) tmp_1, (py::shadow::ErasedWide) held, (Any) a, (Two*) two_2, (str) print_arg0,
+            (str) value_1, (str) tmp_3, (str) print_arg2, (str) value_2, (str) tmp_4,
+            (str) print_arg1, (str) print_text0, (str) print_arg1_2, (str) print_text0_2,
+            (str) print_arg1_3, (str) print_text0_3);
 
-    ::snk::exception_objects::show(snakehead::exception_with<snakehead::ValueError>(
-            snakehead::box(snakehead::str("bad")), snakehead::box(snakehead::Int(3))));
+    exception_objects::show(py::exception_with<ValueError>(py::box(str("bad")), py::box(Int(3))));
             SNK_CHECK_GC(55);
-    ::snk::exception_objects::show(snakehead::exception_with<snakehead::ValueError>(
-            snakehead::box(snakehead::str("bad"))));  SNK_CHECK_GC(56);
-    ::snk::exception_objects::show(snakehead::exception_with<snakehead::ValueError>());
-            SNK_CHECK_GC(57);
-    ::snk::exception_objects::show(snakehead::exception_with<snakehead::ValueError>(
-            snakehead::box(snakehead::str(""))));  SNK_CHECK_GC(58);
-    ::snk::exception_objects::show(snakehead::exception_with<snakehead::KeyError>(
-            snakehead::box(snakehead::str("k"))));  SNK_CHECK_GC(59);
-    ::snk::exception_objects::show(snakehead::exception_with<snakehead::KeyError>(
-            snakehead::box(snakehead::str("k")), snakehead::box(snakehead::Int(1))));
+    exception_objects::show(py::exception_with<ValueError>(py::box(str("bad"))));  SNK_CHECK_GC(56);
+    exception_objects::show(py::exception_with<ValueError>());  SNK_CHECK_GC(57);
+    exception_objects::show(py::exception_with<ValueError>(py::box(str(""))));  SNK_CHECK_GC(58);
+    exception_objects::show(py::exception_with<KeyError>(py::box(str("k"))));  SNK_CHECK_GC(59);
+    exception_objects::show(py::exception_with<KeyError>(py::box(str("k")), py::box(Int(1))));
             SNK_CHECK_GC(60);
-    ::snk::exception_objects::show(snakehead::exception_with<snakehead::KeyError>());
-            SNK_CHECK_GC(61);
-    ::snk::exception_objects::show(snakehead::exception_with<snakehead::IndexError>(
-            snakehead::box(snakehead::Int(7))));  SNK_CHECK_GC(62);
-    ::snk::exception_objects::show(snakehead::exception_with<Bad>(
-            snakehead::box(snakehead::str("x"))));  SNK_CHECK_GC(63);
-    ::snk::exception_objects::show(snakehead::make<Bad>());  SNK_CHECK(64);
-    ::snk::exception_objects::show(snakehead::exception_with<Loud>(
-            snakehead::box(snakehead::str("x"))));  SNK_CHECK_GC(65);
-    ::snk::exception_objects::show(snakehead::exception_with<Quiet>(
-            snakehead::box(snakehead::str("q")), snakehead::box(snakehead::Int(2))));
+    exception_objects::show(py::exception_with<KeyError>());  SNK_CHECK_GC(61);
+    exception_objects::show(py::exception_with<IndexError>(py::box(Int(7))));  SNK_CHECK_GC(62);
+    exception_objects::show(py::exception_with<Bad>(py::box(str("x"))));  SNK_CHECK_GC(63);
+    exception_objects::show(py::make<Bad>());  SNK_CHECK(64);
+    exception_objects::show(py::exception_with<Loud>(py::box(str("x"))));  SNK_CHECK_GC(65);
+    exception_objects::show(py::exception_with<Quiet>(py::box(str("q")), py::box(Int(2))));
             SNK_CHECK_GC(66);
-    ::snk::exception_objects::show(snakehead::exception_with<Shown>(
-            snakehead::box(snakehead::str("s"))));  SNK_CHECK_GC(67);
+    exception_objects::show(py::exception_with<Shown>(py::box(str("s"))));  SNK_CHECK_GC(67);
     // L68: show(Two(1, "x"))
-    Two* two_1 = snakehead::init_rooted(snakehead::make<Two>(), 1, "x");
-            SNK_KEEP(two_1); SNK_CHECK_GC(68);
-    ::snk::exception_objects::show(two_1);  SNK_DROP(two_1); SNK_CHECK(68);
-    ::snk::exception_objects::show(snakehead::init(
-            snakehead::exception_new(snakehead::make<Keep>(), snakehead::box(snakehead::Int(1))), 1,
-            "d"));  SNK_CHECK_GC(69);
-    ::snk::exception_objects::show(snakehead::init(
-            snakehead::exception_new(snakehead::make<Keep>(), snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::str("z"))), 1, "z"));  SNK_CHECK_GC(70);
-    ::snk::exception_objects::show(snakehead::init(
-            snakehead::exception_new(snakehead::make<Keep>(), snakehead::box(snakehead::Int(1))), 1,
-            "z"));  SNK_CHECK_GC(71);
+    Two* two_1 = py::init_rooted(py::make<Two>(), 1, "x");  SNK_KEEP(two_1); SNK_CHECK_GC(68);
+    exception_objects::show(two_1);  SNK_DROP(two_1); SNK_CHECK(68);
+    exception_objects::show(py::init(py::exception_new(py::make<Keep>(), py::box(Int(1))), 1, "d"));
+            SNK_CHECK_GC(69);
+    exception_objects::show(py::init(
+            py::exception_new(py::make<Keep>(), py::box(Int(1)), py::box(str("z"))), 1, "z"));
+            SNK_CHECK_GC(70);
+    exception_objects::show(py::init(py::exception_new(py::make<Keep>(), py::box(Int(1))), 1, "z"));
+            SNK_CHECK_GC(71);
     // L72: show(Reset(5))
-    Reset* reset_1 = snakehead::init(snakehead::make<Reset>(), 5);  SNK_CHECK(72);
-    ::snk::exception_objects::show(reset_1);  SNK_CHECK(72);
+    Reset* reset_1 = py::init(py::make<Reset>(), 5);  SNK_CHECK(72);
+    exception_objects::show(reset_1);  SNK_CHECK(72);
     // L73: show(Wide(2.5))
-    Wide* wide_1 = snakehead::init_rooted(snakehead::make<Wide>(), 2.5);
-            SNK_KEEP(wide_1); SNK_CHECK_GC(73);
-    ::snk::exception_objects::show(wide_1);  SNK_DROP(wide_1); SNK_CHECK(73);
-    ::snk::exception_objects::show(snakehead::exception_with<snakehead::ValueError>(
-            snakehead::box(1.5), snakehead::Any(), snakehead::box(true),
-            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
-            snakehead::box(snakehead::str("a")),
-            snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{
-            {"k", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(2.0)})}})}),
-            snakehead::box(snakehead::str("q\"uote"))));  SNK_CHECK_GC(74);
-    ::snk::exception_objects::show(snakehead::exception_with<snakehead::RuntimeError>(
-            snakehead::box(snakehead::exception_with<snakehead::ValueError>(
-            snakehead::box(snakehead::str("inner"))))));  SNK_CHECK_GC(75);
+    Wide* wide_1 = py::init_rooted(py::make<Wide>(), 2.5);  SNK_KEEP(wide_1); SNK_CHECK_GC(73);
+    exception_objects::show(wide_1);  SNK_DROP(wide_1); SNK_CHECK(73);
+    exception_objects::show(py::exception_with<ValueError>(py::box(1.5), Any(), py::box(true),
+            py::box(list<Any>{py::box(Int(1)), py::box(str("a")),
+            py::box(dict<str, Any>{{"k", py::box(list<Any>{py::box(2.0)})}})}),
+            py::box(str("q\"uote"))));  SNK_CHECK_GC(74);
+    exception_objects::show(py::exception_with<RuntimeError>(
+            py::box(py::exception_with<ValueError>(py::box(str("inner"))))));  SNK_CHECK_GC(75);
     // L76: show(RuntimeError(KeyError("inner"), 2))
-    snakehead::Any snk_u = snakehead::box(
-            snakehead::exception_with<snakehead::KeyError>(
-            snakehead::box(snakehead::str("inner"))));  SNK_KEEP(snk_u); SNK_GC();
-    ::snk::exception_objects::show(snakehead::exception_with<snakehead::RuntimeError>(snk_u,
-            snakehead::box(snakehead::Int(2))));
+    Any snk_u = py::box(py::exception_with<KeyError>(py::box(str("inner"))));
+            SNK_KEEP(snk_u); SNK_GC();
+    exception_objects::show(py::exception_with<RuntimeError>(snk_u, py::box(Int(2))));
             SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(76);
-    snakehead::ValueError* e = snakehead::exception_with<snakehead::ValueError>(
-            snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::str("two")));
+    ValueError* e = py::exception_with<ValueError>(py::box(Int(2)), py::box(str("two")));
             SNK_KEEP(e); SNK_GC();
     // L78: first = e.args[0]
-    snakehead::Any item_1{};
-    SNK_REQUIRE(snakehead::exception_args(e).item(0, item_1), 78);  SNK_KEEP(e, item_1); SNK_GC();
-    snakehead::Any first = item_1;  SNK_KEEP(first); SNK_DROP(item_1);
-    if (snakehead::any_is_int(first)) {  SNK_KEEP(first);
+    Any item_1{};
+    SNK_REQUIRE(py::exception_args(e).item(0, item_1), 78);  SNK_KEEP(e, item_1); SNK_GC();
+    Any first = item_1;  SNK_KEEP(first); SNK_DROP(item_1);
+    if (py::any_is_int(first)) {  SNK_KEEP(first);
         // L80: print(first + 1)
-        snakehead::Int tmp_1 = snakehead::unbox_int(first, nullptr);
-                SNK_KEEP(tmp_1, first); SNK_CHECK_GC(80);
-        snakehead::print(tmp_1 + 1);  SNK_CHECK_GC(80);
+        Int tmp_1 = py::unbox_int(first, nullptr);  SNK_KEEP(tmp_1, first); SNK_CHECK_GC(80);
+        py::print(tmp_1 + 1);  SNK_CHECK_GC(80);
     } else {  SNK_KEEP(first);
     }
             SNK_DROP(first); SNK_GC();
     {
-        auto&& snk_held_1 = snakehead::exception_args(e);  SNK_KEEP(snk_held_1, e); SNK_GC();
-        for (snakehead::Any a : snk_held_1) {  SNK_KEEP(a); SNK_GC_POLL(81);
-            if (snakehead::any_is_str(a)) {  SNK_KEEP(a);
+        auto&& held = py::exception_args(e);  SNK_KEEP(held, e); SNK_GC();
+        for (Any a : held) {  SNK_KEEP(a); SNK_GC_POLL(81);
+            if (py::any_is_str(a)) {  SNK_KEEP(a);
                 // L83: print("str arg", a)
-                snakehead::str tmp_2 = snakehead::unbox_str(a, nullptr);
-                        SNK_KEEP(a); SNK_CHECK(83);
-                snakehead::print("str arg", tmp_2);  SNK_CHECK(83);
+                str tmp_2 = py::unbox_str(a, nullptr);  SNK_KEEP(a); SNK_CHECK(83);
+                py::print("str arg", tmp_2);  SNK_CHECK(83);
             } else {  SNK_KEEP(a);
             }
         }
     }
     SNK_TRY {
         // L85: raise Two(3, "y")
-        Two* two_2 = snakehead::init_rooted(snakehead::make<Two>(), 3, "y");
-                SNK_KEEP(two_2); SNK_CHECK_GC(85);
+        Two* two_2 = py::init_rooted(py::make<Two>(), 3, "y");  SNK_KEEP(two_2); SNK_CHECK_GC(85);
         SNK_RAISE(two_2, 85);
-    } SNK_EXCEPT(snakehead::Exception, caught) {
+    } SNK_EXCEPT(Exception, caught) {
         // L87: print(type(caught).__name__, caught, repr(caught))
-        snakehead::str snk_h_print_arg0_87_8 =
-                snakehead::type_attr_name(snakehead::type_of(caught));
-                SNK_KEEP(snk_h_print_arg0_87_8); SNK_GC();
+        str print_arg0 = py::type_attr_name(py::type_of(caught));  SNK_KEEP(print_arg0); SNK_GC();
         // L87: print(type(caught).__name__, caught, repr(caught))
-        snakehead::str value_1;  SNK_KEEP(value_1);
-        if (snakehead::is<Shown>(caught)) {
-            SNK_REQUIRE((snakehead::narrowed_ok<Shown, snakehead::Exception>(caught, nullptr)), 87);
-            value_1 = snakehead::narrowed_cast<Shown, snakehead::Exception>(caught)->repr_();
-                    SNK_KEEP(value_1);
+        str value_1;  SNK_KEEP(value_1);
+        if (py::is<Shown>(caught)) {
+            SNK_REQUIRE((py::narrowed_ok<Shown, Exception>(caught, nullptr)), 87);
+            value_1 = py::narrowed_cast<Shown, Exception>(caught)->repr_();  SNK_KEEP(value_1);
         } else {
-            snakehead::str tmp_3 = snakehead::exception_own_repr(caught);
-                    SNK_KEEP(tmp_3); SNK_CHECK_GC(87);
+            str tmp_3 = py::exception_own_repr(caught);  SNK_KEEP(tmp_3); SNK_CHECK_GC(87);
             value_1 = tmp_3;  SNK_KEEP(value_1); SNK_DROP(tmp_3);
         }
-        snakehead::str snk_h_print_arg2_87_8 = value_1;
-                SNK_KEEP(snk_h_print_arg2_87_8); SNK_DROP(value_1);
+        str print_arg2 = value_1;  SNK_KEEP(print_arg2); SNK_DROP(value_1);
         // L87: print(type(caught).__name__, caught, repr(caught))
-        snakehead::str value_2;  SNK_KEEP(value_2);
-        if (snakehead::is<Loud>(caught)) {
-            SNK_REQUIRE((snakehead::narrowed_ok<Loud, snakehead::Exception>(caught, nullptr)), 87);
-            value_2 = snakehead::narrowed_cast<Loud, snakehead::Exception>(caught)->str_();
-                    SNK_KEEP(value_2);
+        str value_2;  SNK_KEEP(value_2);
+        if (py::is<Loud>(caught)) {
+            SNK_REQUIRE((py::narrowed_ok<Loud, Exception>(caught, nullptr)), 87);
+            value_2 = py::narrowed_cast<Loud, Exception>(caught)->str_();  SNK_KEEP(value_2);
         } else {
-            snakehead::str tmp_4 = snakehead::exception_own_str(caught);
-                    SNK_KEEP(tmp_4); SNK_CHECK_GC(87);
+            str tmp_4 = py::exception_own_str(caught);  SNK_KEEP(tmp_4); SNK_CHECK_GC(87);
             value_2 = tmp_4;  SNK_KEEP(value_2); SNK_DROP(tmp_4);
         }
-        snakehead::str snk_h_print_text1_87_8 = value_2;  SNK_DROP(value_2);
-        snakehead::print(snk_h_print_arg0_87_8, snk_h_print_text1_87_8, snk_h_print_arg2_87_8);
-                SNK_KEEP(snk_h_print_arg0_87_8, snk_h_print_arg2_87_8);
-                SNK_DROP(snk_h_print_arg0_87_8, snk_h_print_arg2_87_8); SNK_CHECK_GC(87);
-        if (snakehead::is<Two>(caught)) {
-            snakehead::print(static_cast<Two*>(caught)->b,
-                    snakehead::len(snakehead::exception_args(static_cast<Two*>(caught))));
-                    SNK_CHECK_GC(89);
+        str print_text1 = value_2;  SNK_DROP(value_2);
+        py::print(print_arg0, print_text1, print_arg2);
+                SNK_KEEP(print_arg0, print_arg2); SNK_DROP(print_arg0, print_arg2);
+                SNK_CHECK_GC(87);
+        if (py::is<Two>(caught)) {
+            py::print(static_cast<Two*>(caught)->b,
+                    py::len(py::exception_args(static_cast<Two*>(caught))));  SNK_CHECK_GC(89);
         }
     } SNK_END_TRY
     SNK_TRY {
         // L91: {"a": 1}["missing"]
-        snakehead::Int item_2{};
-        SNK_REQUIRE(
-                (snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}.item("missing", item_2)),
-                91);
-    } SNK_EXCEPT(snakehead::KeyError, k) {
+        Int item_2{};
+        SNK_REQUIRE((dict<str, Int>{{"a", 1}}.item("missing", item_2)), 91);
+    } SNK_EXCEPT(KeyError, k) {
         // L93: print(k, repr(k), len(k.args))
-        snakehead::str snk_h_print_arg1_93_8 = snakehead::exception_own_repr(k);
-                SNK_KEEP(snk_h_print_arg1_93_8); SNK_CHECK_GC(93);
-        std::int64_t snk_h_print_arg2_93_8 = snakehead::len(snakehead::exception_args(k)).value();
-                SNK_GC();
-        snakehead::str snk_h_print_text0_93_8 = snakehead::exception_own_str(k);
-                SNK_KEEP(snk_h_print_text0_93_8); SNK_CHECK_GC(93);
-        snakehead::print(snk_h_print_text0_93_8, snk_h_print_arg1_93_8, snk_h_print_arg2_93_8);
-                SNK_KEEP(snk_h_print_arg1_93_8, snk_h_print_text0_93_8);
-                SNK_DROP(snk_h_print_arg1_93_8, snk_h_print_text0_93_8); SNK_CHECK_GC(93);
+        str print_arg1 = py::exception_own_repr(k);  SNK_KEEP(print_arg1); SNK_CHECK_GC(93);
+        std::int64_t print_arg2_2 = py::len(py::exception_args(k)).value();  SNK_GC();
+        str print_text0 = py::exception_own_str(k);  SNK_KEEP(print_text0); SNK_CHECK_GC(93);
+        py::print(print_text0, print_arg1, print_arg2_2);
+                SNK_KEEP(print_arg1, print_text0); SNK_DROP(print_arg1, print_text0);
+                SNK_CHECK_GC(93);
     } SNK_END_TRY
     SNK_TRY {
         // L95: [1][5]
-        snakehead::Int item_3{};
-        SNK_REQUIRE(snakehead::list<snakehead::Int>{1}.item(5, item_3), 95);
-    } SNK_EXCEPT(snakehead::IndexError, i) {
+        Int item_3{};
+        SNK_REQUIRE(list<Int>{1}.item(5, item_3), 95);
+    } SNK_EXCEPT(IndexError, i) {
         // L97: print(i, repr(i))
-        snakehead::str snk_h_print_arg1_97_8 = snakehead::exception_own_repr(i);
-                SNK_KEEP(snk_h_print_arg1_97_8); SNK_CHECK_GC(97);
-        snakehead::str snk_h_print_text0_97_8 = snakehead::exception_own_str(i);
-                SNK_KEEP(snk_h_print_text0_97_8); SNK_CHECK_GC(97);
-        snakehead::print(snk_h_print_text0_97_8, snk_h_print_arg1_97_8);
-                SNK_KEEP(snk_h_print_arg1_97_8, snk_h_print_text0_97_8);
-                SNK_DROP(snk_h_print_arg1_97_8, snk_h_print_text0_97_8); SNK_CHECK_GC(97);
+        str print_arg1_2 = py::exception_own_repr(i);  SNK_KEEP(print_arg1_2); SNK_CHECK_GC(97);
+        str print_text0_2 = py::exception_own_str(i);  SNK_KEEP(print_text0_2); SNK_CHECK_GC(97);
+        py::print(print_text0_2, print_arg1_2);
+                SNK_KEEP(print_arg1_2, print_text0_2); SNK_DROP(print_arg1_2, print_text0_2);
+                SNK_CHECK_GC(97);
     } SNK_END_TRY
-    std::int64_t zero = snakehead::len(snakehead::exception_args(e)).value() - 2;
-            SNK_KEEP(e); SNK_GC();
+    std::int64_t zero = py::len(py::exception_args(e)).value() - 2;  SNK_KEEP(e); SNK_GC();
     SNK_TRY {
         // L100: print(1 // zero)
         std::int64_t floordiv64_1{};
-        SNK_REQUIRE(snakehead::floordiv64(1, zero, floordiv64_1), 100);
-        snakehead::print(floordiv64_1);  SNK_GC();
-    } SNK_EXCEPT(snakehead::ZeroDivisionError, z) {
+        SNK_REQUIRE(py::floordiv64(1, zero, floordiv64_1), 100);
+        py::print(floordiv64_1);  SNK_GC();
+    } SNK_EXCEPT(ZeroDivisionError, z) {
         // L102: print(z, repr(z))
-        snakehead::str snk_h_print_arg1_102_8 = snakehead::exception_own_repr(z);
-                SNK_KEEP(snk_h_print_arg1_102_8); SNK_CHECK_GC(102);
-        snakehead::str snk_h_print_text0_102_8 = snakehead::exception_own_str(z);
-                SNK_KEEP(snk_h_print_text0_102_8); SNK_CHECK_GC(102);
-        snakehead::print(snk_h_print_text0_102_8, snk_h_print_arg1_102_8);
-                SNK_KEEP(snk_h_print_arg1_102_8, snk_h_print_text0_102_8);
-                SNK_DROP(snk_h_print_arg1_102_8, snk_h_print_text0_102_8); SNK_CHECK_GC(102);
+        str print_arg1_3 = py::exception_own_repr(z);  SNK_KEEP(print_arg1_3); SNK_CHECK_GC(102);
+        str print_text0_3 = py::exception_own_str(z);  SNK_KEEP(print_text0_3); SNK_CHECK_GC(102);
+        py::print(print_text0_3, print_arg1_3);
+                SNK_KEEP(print_arg1_3, print_text0_3); SNK_DROP(print_arg1_3, print_text0_3);
+                SNK_CHECK_GC(102);
     } SNK_END_TRY
 }
 
@@ -379,21 +316,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::exception_objects::main();  SNK_CHECK_GC(105);
+    exception_objects::main();  SNK_CHECK_GC(105);
 }
 
 // The module's initialisation (exception_objects.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -402,108 +339,94 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::exception_objects::snk_h_init();  SNK_CHECK(105);
+    exception_objects::snk_h_init();  SNK_CHECK(105);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Bad::trace_fields(snakehead::Tracer&) const {}
+void Bad::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Bad::gc_type{sizeof(Bad), &snakehead::trace_object<Bad>, nullptr, false, 0,
+const py::GcType Bad::gc_type{sizeof(Bad), &py::trace_object<Bad>, nullptr, false, 0,
         &Bad::descriptor};
-const snakehead::Descriptor Bad::descriptor{"Bad", &snakehead::ValueError::descriptor,
-        &Bad::gc_type, "__main__", snakehead::type_id("__main__", "Bad"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Bad>, 3,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception,
-        snakehead::ValueError>};
+const py::Descriptor Bad::descriptor{"Bad", &ValueError::descriptor, &Bad::gc_type, "__main__",
+        py::type_id("__main__", "Bad"), py::Kind::Class, 0, py::object_offset_of<Bad>, 3,
+        py::ancestors<BaseException, Exception, ValueError>};
 
-void Loud::trace_fields(snakehead::Tracer&) const {}
+void Loud::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Loud::gc_type{sizeof(Loud), &snakehead::trace_object<Loud>, nullptr, false,
-        0, &Loud::descriptor};
-const snakehead::Descriptor Loud::descriptor{"Loud", &snakehead::ValueError::descriptor,
-        &Loud::gc_type, "__main__", snakehead::type_id("__main__", "Loud"), snakehead::Kind::Class,
-        0, snakehead::object_offset_of<Loud>, 3,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception,
-        snakehead::ValueError>};
+const py::GcType Loud::gc_type{sizeof(Loud), &py::trace_object<Loud>, nullptr, false, 0,
+        &Loud::descriptor};
+const py::Descriptor Loud::descriptor{"Loud", &ValueError::descriptor, &Loud::gc_type, "__main__",
+        py::type_id("__main__", "Loud"), py::Kind::Class, 0, py::object_offset_of<Loud>, 3,
+        py::ancestors<BaseException, Exception, ValueError>};
 static const bool Loud_str_registered_ =
-        snakehead::register_exception_str(&Loud::descriptor,
-        [](snakehead::BaseException* e) -> snakehead::str { return static_cast<Loud*>(e)->str_();
-        });
+        py::register_exception_str(&Loud::descriptor,
+        [](BaseException* e) -> str { return static_cast<Loud*>(e)->str_(); });
 
-void Quiet::trace_fields(snakehead::Tracer& t) const
+void Quiet::trace_fields(py::Tracer& t) const
 {
     Loud::trace_fields(t);
 }
 
-const snakehead::GcType Quiet::gc_type{sizeof(Quiet), &snakehead::trace_object<Quiet>,
-        Loud::gc_type.finalize, false, 0, &Quiet::descriptor};
-const snakehead::Descriptor Quiet::descriptor{"Quiet", &Loud::descriptor, &Quiet::gc_type,
-        "__main__", snakehead::type_id("__main__", "Quiet"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Quiet>, 4,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception, snakehead::ValueError,
-        Loud>};
+const py::GcType Quiet::gc_type{sizeof(Quiet), &py::trace_object<Quiet>, Loud::gc_type.finalize,
+        false, 0, &Quiet::descriptor};
+const py::Descriptor Quiet::descriptor{"Quiet", &Loud::descriptor, &Quiet::gc_type, "__main__",
+        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>, 4,
+        py::ancestors<BaseException, Exception, ValueError, Loud>};
 
-void Shown::trace_fields(snakehead::Tracer&) const {}
+void Shown::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Shown::gc_type{sizeof(Shown), &snakehead::trace_object<Shown>, nullptr,
-        false, 0, &Shown::descriptor};
-const snakehead::Descriptor Shown::descriptor{"Shown", &snakehead::Exception::descriptor,
-        &Shown::gc_type, "__main__", snakehead::type_id("__main__", "Shown"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Shown>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Shown::gc_type{sizeof(Shown), &py::trace_object<Shown>, nullptr, false, 0,
+        &Shown::descriptor};
+const py::Descriptor Shown::descriptor{"Shown", &Exception::descriptor, &Shown::gc_type, "__main__",
+        py::type_id("__main__", "Shown"), py::Kind::Class, 0, py::object_offset_of<Shown>, 2,
+        py::ancestors<BaseException, Exception>};
 static const bool Shown_repr_registered_ =
-        snakehead::register_exception_repr(&Shown::descriptor,
-        [](snakehead::BaseException* e) -> snakehead::str { return static_cast<Shown*>(e)->repr_();
-        });
+        py::register_exception_repr(&Shown::descriptor,
+        [](BaseException* e) -> str { return static_cast<Shown*>(e)->repr_(); });
 
-void Two::trace_fields(snakehead::Tracer& t) const
+void Two::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
+    py::trace(t, this->b);
 }
 
-const snakehead::GcType Two::gc_type{sizeof(Two), &snakehead::trace_object<Two>, nullptr, false, 0,
+const py::GcType Two::gc_type{sizeof(Two), &py::trace_object<Two>, nullptr, false, 0,
         &Two::descriptor};
-const snakehead::Descriptor Two::descriptor{"Two", &snakehead::Exception::descriptor, &Two::gc_type,
-        "__main__", snakehead::type_id("__main__", "Two"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Two>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::Descriptor Two::descriptor{"Two", &Exception::descriptor, &Two::gc_type, "__main__",
+        py::type_id("__main__", "Two"), py::Kind::Class, 0, py::object_offset_of<Two>, 2,
+        py::ancestors<BaseException, Exception>};
 
-void Keep::trace_fields(snakehead::Tracer& t) const
+void Keep::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->b);
+    py::trace(t, this->b);
 }
 
-const snakehead::GcType Keep::gc_type{sizeof(Keep), &snakehead::trace_object<Keep>, nullptr, false,
-        0, &Keep::descriptor};
-const snakehead::Descriptor Keep::descriptor{"Keep", &snakehead::Exception::descriptor,
-        &Keep::gc_type, "__main__", snakehead::type_id("__main__", "Keep"), snakehead::Kind::Class,
-        0, snakehead::object_offset_of<Keep>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Keep::gc_type{sizeof(Keep), &py::trace_object<Keep>, nullptr, false, 0,
+        &Keep::descriptor};
+const py::Descriptor Keep::descriptor{"Keep", &Exception::descriptor, &Keep::gc_type, "__main__",
+        py::type_id("__main__", "Keep"), py::Kind::Class, 0, py::object_offset_of<Keep>, 2,
+        py::ancestors<BaseException, Exception>};
 
-void Reset::trace_fields(snakehead::Tracer& t) const
+void Reset::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->code);
+    py::trace(t, this->code);
 }
 
-const snakehead::GcType Reset::gc_type{sizeof(Reset), &snakehead::trace_object<Reset>, nullptr,
-        false, 0, &Reset::descriptor};
-const snakehead::Descriptor Reset::descriptor{"Reset", &snakehead::Exception::descriptor,
-        &Reset::gc_type, "__main__", snakehead::type_id("__main__", "Reset"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Reset>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Reset::gc_type{sizeof(Reset), &py::trace_object<Reset>, nullptr, false, 0,
+        &Reset::descriptor};
+const py::Descriptor Reset::descriptor{"Reset", &Exception::descriptor, &Reset::gc_type, "__main__",
+        py::type_id("__main__", "Reset"), py::Kind::Class, 0, py::object_offset_of<Reset>, 2,
+        py::ancestors<BaseException, Exception>};
 
-void Wide::trace_fields(snakehead::Tracer& t) const
+void Wide::trace_fields(py::Tracer& t) const
 {
     Bad::trace_fields(t);
 }
 
-const snakehead::GcType Wide::gc_type{sizeof(Wide), &snakehead::trace_object<Wide>,
-        Bad::gc_type.finalize, false, 0, &Wide::descriptor};
-const snakehead::Descriptor Wide::descriptor{"Wide", &Bad::descriptor, &Wide::gc_type, "__main__",
-        snakehead::type_id("__main__", "Wide"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Wide>, 4,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception, snakehead::ValueError,
-        Bad>};
+const py::GcType Wide::gc_type{sizeof(Wide), &py::trace_object<Wide>, Bad::gc_type.finalize, false,
+        0, &Wide::descriptor};
+const py::Descriptor Wide::descriptor{"Wide", &Bad::descriptor, &Wide::gc_type, "__main__",
+        py::type_id("__main__", "Wide"), py::Kind::Class, 0, py::object_offset_of<Wide>, 4,
+        py::ancestors<BaseException, Exception, ValueError, Bad>};
 
 }  // namespace snk::exception_objects

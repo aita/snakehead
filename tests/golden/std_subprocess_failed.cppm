@@ -20,19 +20,16 @@ export module std_subprocess_failed;
 
 import snakehead;
 
-export namespace snk::std_subprocess_failed {
-
-inline constexpr const char* snk_file_ = "std_subprocess_failed.py";
-
-}  // namespace snk::std_subprocess_failed
-
 namespace snk::std_subprocess_failed {
+
+namespace py = snakehead;
+using py::Int;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -44,7 +41,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -63,7 +60,7 @@ void empty();
 void shown();
 
 // L38: def start(case: int) -> None:
-void start(snakehead::Int case_);
+void start(Int case_);
 
 // L55: def leaks() -> None:
 void leaks();

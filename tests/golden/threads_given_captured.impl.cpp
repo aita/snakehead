@@ -18,31 +18,35 @@ import threading;
 
 namespace snk::threads_given_captured {
 
+using py::Optional, py::none;
+
+constexpr const char* snk_file_ = "threads_given_captured.py";
+
 // L20: def __init__(self, f: Callable[[], None]) -> None:
-SNK_SMALL void Holds::init_(snakehead::fn<void()> f)
+SNK_SMALL void Holds::init_(fn<void()> f)
 {
-    snakehead::store(this, this->f, snakehead::stored<snakehead::fn<void()>>(this, f));
+    py::store(this, this->f, py::stored<fn<void()>>(this, f));
 }
 
 // L11: def touch() -> None:
 SNK_SMALL void touch()
 {
-    snakehead::load_global(::snk::threads_given_captured::SEEN).append("touched");
+    py::load_global(threads_given_captured::SEEN).append("touched");
 }
 
 // L15: def other() -> None:
 SNK_SMALL void other()
 {
-    snakehead::load_global(::snk::threads_given_captured::SEEN).append("other");
+    py::load_global(threads_given_captured::SEEN).append("other");
 }
 
 // L24: def matches(h: Holds | None) -> None:
 void matches(Holds* h)
 {
-    SNK_DEF_RECURSIVE("matches", 24, void);  SNK_ROOTS(h, (snakehead::fn<void()>) g);
+    SNK_DEF_RECURSIVE("matches", 24, void);  SNK_ROOTS(h, (fn<void()>) g);
 
-    if (h != nullptr) {
-        snakehead::fn<void()> g = snakehead::load(h->f);  SNK_KEEP(g);
+    if (h != none) {
+        fn<void()> g = py::load(h->f);  SNK_KEEP(g);
         g();  SNK_DROP(g); SNK_CHECK_GC(27);
     }
 }
@@ -51,54 +55,50 @@ void matches(Holds* h)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::fn<void()>) _call1_1, (::snk::threading::Thread*) thread_1);
+    SNK_ROOTS((fn<void()>) _call1_1, (::snk::threading::Thread*) thread_1);
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    snakehead::store_global(::snk::threads_given_captured::SEEN,
-            snakehead::stored_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>()));  SNK_GC();
-    snakehead::store_global(::snk::threads_given_captured::MINE,
-            snakehead::stored_own_global<snakehead::list<snakehead::str>>(
-            snakehead::list<snakehead::str>{"main"}));
+    py::store_global(threads_given_captured::SEEN, py::stored_global<list<str>>(list<str>()));
+            SNK_GC();
+    py::store_global(threads_given_captured::MINE,
+            py::stored_own_global<list<str>>(list<str>{"main"}));
 
-    snakehead::store_global(::snk::threads_given_captured::HOLDS,
-            snakehead::stored_global<Holds*>(
-            snakehead::init(snakehead::make<Holds>(), ::snk::threads_given_captured::touch)));
+    py::store_global(threads_given_captured::HOLDS,
+            py::stored_global<Holds*>(py::init(py::make<Holds>(), threads_given_captured::touch)));
     // L33: t = Thread(target=matches, args=(HOLDS,))
-    snakehead::fn<void()> _call1_1 =
-            ::snk::threading::_call1<Holds*>(::snk::threads_given_captured::matches,
-            snakehead::load_global(::snk::threads_given_captured::HOLDS));  SNK_KEEP(_call1_1);
+    fn<void()> _call1_1 = ::snk::threading::_call1<Holds*>(threads_given_captured::matches,
+            py::load_global(threads_given_captured::HOLDS));  SNK_KEEP(_call1_1);
     ::snk::threading::Thread* thread_1 =
-            snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "matches");
+            py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
+            Optional<str>{py::nothing}, "matches");
             SNK_KEEP(thread_1); SNK_DROP(_call1_1); SNK_CHECK_GC(33);
-    snakehead::store_global(::snk::threads_given_captured::t,
-            snakehead::stored_own_global<::snk::threading::Thread*>(thread_1));
+    py::store_global(threads_given_captured::t,
+            py::stored_own_global<::snk::threading::Thread*>(thread_1));
             SNK_DROP(thread_1); SNK_CHECK(33);
-    snakehead::load_own_global(::snk::threads_given_captured::t)->start();  SNK_CHECK(34);
-    snakehead::load_own_global(::snk::threads_given_captured::t)->join(
-            std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(35);
-    snakehead::print(snakehead::load_global(::snk::threads_given_captured::SEEN),
-            snakehead::load_own_global(::snk::threads_given_captured::MINE));  SNK_CHECK_GC(36);
+    py::load_own_global(threads_given_captured::t)->start();  SNK_CHECK(34);
+    py::load_own_global(threads_given_captured::t)->join(Optional<double>{py::nothing});
+            SNK_CHECK(35);
+    py::print(py::load_global(threads_given_captured::SEEN),
+            py::load_own_global(threads_given_captured::MINE));  SNK_CHECK_GC(36);
 }
 
 // The module's initialisation (threads_given_captured.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit snakehead::threading::Import snk_h_done;
-    if (!snk_h_done.begin()) {
+    static constinit py::threading::Import done;
+    if (!done.begin()) {
         return;
     }
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_module_roots(&snk_h_trace, nullptr);
-        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_module_roots(&snk_h_trace, nullptr);
+        py::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
-    snk_h_done.end(!snakehead::raised());
+    done.end(!py::raised());
 }
 
 // L2: """A thread's match takes a function out of an object.""" from collections.abc import
@@ -107,14 +107,14 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::threads_given_captured::snk_h_init();  SNK_CHECK(2);
+    threads_given_captured::snk_h_init();  SNK_CHECK(2);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Holds::trace_fields(snakehead::Tracer& t) const
+void Holds::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->f);
+    py::trace(t, this->f);
 }
 
 SNK_CLASS_TABLES(Holds, "Holds", "__main__");

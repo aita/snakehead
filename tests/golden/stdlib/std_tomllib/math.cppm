@@ -39,6 +39,13 @@ export module math;
 
 import snakehead;
 
+namespace snk::math {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::math
+
 export namespace snk::math {
 
 inline double inf{};
@@ -49,7 +56,7 @@ inline double nan{};
 namespace snk::math {
 
 // L380: def _floor(x: float, /) -> int:
-SNK_SMALL snakehead::Int _floor(double x);
+SNK_SMALL Int _floor(double x);
 
 }  // namespace snk::math
 
@@ -59,7 +66,7 @@ export namespace snk::math {
 // Return the floor of x as an Integral.
 //
 // This is the largest integer <= x.
-SNK_SMALL snakehead::Int floor(std::variant<double, snakehead::Int> x);
+SNK_SMALL Int floor(std::variant<double, Int> x);
 
 // L438: def fabs(x: float, /) -> float:
 // Return the absolute value of the float x.
@@ -73,7 +80,7 @@ namespace snk::math {
 SNK_SMALL double _frexp_mantissa(double x);
 
 // L496: def _frexp_exponent(x: float, /) -> int:
-SNK_SMALL snakehead::Int _frexp_exponent(double x);
+SNK_SMALL Int _frexp_exponent(double x);
 
 }  // namespace snk::math
 
@@ -84,7 +91,7 @@ export namespace snk::math {
 //
 // m is a float and e is an int, such that x = m * 2.**e.
 // If x is 0, m and e are both 0.  Else 0.5 <= abs(m) < 1.0.
-SNK_SMALL std::pair<double, snakehead::Int> frexp(double x);
+SNK_SMALL std::pair<double, Int> frexp(double x);
 
 }  // namespace snk::math
 

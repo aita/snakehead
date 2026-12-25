@@ -12,12 +12,17 @@ export module aug_target_first;
 
 import snakehead;
 
+namespace snk::aug_target_first {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::aug_target_first
+
 export namespace snk::aug_target_first {
 
-inline constexpr const char* snk_file_ = "aug_target_first.py";
-
 // L2: def none(xs: list[int]) -> int:
-SNK_SMALL snakehead::Int none(snakehead::list<snakehead::Int> xs);
+SNK_SMALL Int none(list<Int> xs);
 
 // L6: def main() -> None:
 void main();

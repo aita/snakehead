@@ -14,9 +14,13 @@ export module tuple_len_truth;
 
 import snakehead;
 
-export namespace snk::tuple_len_truth {
+namespace snk::tuple_len_truth {
 
-inline constexpr const char* snk_file_ = "tuple_len_truth.py";
+namespace py = snakehead;
+
+}  // namespace snk::tuple_len_truth
+
+export namespace snk::tuple_len_truth {
 
 // L4: def main() -> None:
 SNK_SMALL void main();

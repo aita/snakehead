@@ -16,43 +16,48 @@ export module toplevel;
 
 import snakehead;
 
+namespace snk::toplevel {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::toplevel
+
 export namespace snk::toplevel {
 
-inline constexpr const char* snk_file_ = "toplevel.py";
-
-inline snakehead::Int TOTAL{};
-inline snakehead::Int i{};
+inline Int TOTAL{};
+inline Int i{};
 inline bool snk_h_set_i{};
-inline snakehead::list<snakehead::str> NAMES = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::str w{};
+inline list<str> NAMES = list<str>::of_object(nullptr);
+inline str w{};
 inline bool snk_h_set_w{};
-inline snakehead::Int A{};
-inline snakehead::str B{};
-inline snakehead::list<snakehead::Int> C = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> D = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::str WORDS{};
-inline snakehead::Int k{};
-inline snakehead::str MODE{};
-inline snakehead::Int VAL{};
+inline Int A{};
+inline str B{};
+inline list<Int> C = list<Int>::of_object(nullptr);
+inline list<Int> D = list<Int>::of_object(nullptr);
+inline str WORDS{};
+inline Int k{};
+inline str MODE{};
+inline Int VAL{};
 
 // L36: def main() -> None:
 SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, TOTAL);
-    snakehead::trace(snk_h_tracer, i);
-    snakehead::trace(snk_h_tracer, NAMES);
-    snakehead::trace(snk_h_tracer, w);
-    snakehead::trace(snk_h_tracer, A);
-    snakehead::trace(snk_h_tracer, B);
-    snakehead::trace(snk_h_tracer, C);
-    snakehead::trace(snk_h_tracer, D);
-    snakehead::trace(snk_h_tracer, WORDS);
-    snakehead::trace(snk_h_tracer, k);
-    snakehead::trace(snk_h_tracer, MODE);
-    snakehead::trace(snk_h_tracer, VAL);
+    py::trace(tracer, TOTAL);
+    py::trace(tracer, i);
+    py::trace(tracer, NAMES);
+    py::trace(tracer, w);
+    py::trace(tracer, A);
+    py::trace(tracer, B);
+    py::trace(tracer, C);
+    py::trace(tracer, D);
+    py::trace(tracer, WORDS);
+    py::trace(tracer, k);
+    py::trace(tracer, MODE);
+    py::trace(tracer, VAL);
 }
 
 // toplevel.py's top, which the initialisation runs.

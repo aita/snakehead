@@ -27,9 +27,12 @@ import snakehead;
 
 namespace snk::fnmatch {
 
+namespace py = snakehead;
+using py::Iterator, py::list, py::str;
+
 // L24: def _normcase(s: str) -> str:
 // os.path.normcase(), without the rest of os.path.
-SNK_SMALL snakehead::str _normcase(snakehead::str s);
+SNK_SMALL str _normcase(str s);
 
 }  // namespace snk::fnmatch
 
@@ -37,8 +40,7 @@ export namespace snk::fnmatch {
 
 // L49: def filter(names: Iterable[str], pat: str) -> list[str]:
 // Construct a list from those elements of the iterable NAMES that match PAT.
-snakehead::list<snakehead::str> filter(snakehead::Iterator<snakehead::str>* names,
-        snakehead::str pat);
+list<str> filter(Iterator<str>* names, str pat);
 
 // ../../stdlib/fnmatch.py's top, which the initialisation runs.
 void snk_h_top();

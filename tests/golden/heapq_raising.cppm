@@ -12,132 +12,137 @@ export module heapq_raising;
 
 import snakehead;
 
+namespace snk::heapq_raising {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::list, py::str;
+
+}  // namespace snk::heapq_raising
+
 export namespace snk::heapq_raising {
 
-inline constexpr const char* snk_file_ = "heapq_raising.py";
-
 // L7: class Job:
-struct Job : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    std::variant<snakehead::Int, std::monostate> pri{};
+struct Job : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    Optional<Int> pri{};
 
     // L8: def __init__(self, name: str, pri: int | None) -> None:
-    SNK_SMALL void init_(snakehead::str name, std::variant<snakehead::Int, std::monostate> pri);
+    SNK_SMALL void init_(str name, Optional<Int> pri);
 
     // L12: def __lt__(self, other: "Job") -> bool:
     bool snk_u_ZuZult_Zu(Job* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L21: class Grows:
-struct Grows : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
-    snakehead::str how{};
+struct Grows : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    str how{};
 
-    SNK_SMALL void init_(snakehead::Int n, snakehead::str how = "");
+    SNK_SMALL void init_(Int n, str how = "");
 
     bool snk_u_ZuZult_Zu(Grows* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::list<Grows*> held = snakehead::list<Grows*>::of_object(nullptr);
+inline list<Grows*> held = list<Grows*>::of_object(nullptr);
 
 // L35: def names(heap: list[Job]) -> list[str]:
-snakehead::list<snakehead::str> names(snakehead::list<Job*> heap);
+list<str> names(list<Job*> heap);
 
 // L39: def jobs() -> list[Job]:
-snakehead::list<Job*> jobs();
+list<Job*> jobs();
 
 // L47: eapq.heappush(heap, Job("new", 1)) elif what == "pop":
 struct lambda_closure_0 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L51: eapq.heappop(heap).name
 struct lambda_closure_1 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L54: eapq.heapreplace(heap, Job("new", 7)).name
 struct lambda_closure_2 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L56: eapq.heappushpop(heap, Job("new", 7)).name
 struct lambda_closure_3 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L58: eapq.heapify(heap) except ValueError as e:
 struct lambda_closure_4 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L43: def tried(what: str) -> None:
-void tried(snakehead::str what);
+void tried(str what);
 
 // L67: eapq.heappush(held, Grows(n, how)) print("pushed") except (RuntimeError, IndexError) as e:
 struct lambda_closure_5 {
     bool operator()(Grows* snk_h_left, Grows* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L74: eapq.heappop(held).n
 struct lambda_closure_6 {
     bool operator()(Grows* snk_h_left, Grows* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L80: eapq.heappushpop(held, Grows(n)).n
 struct lambda_closure_7 {
     bool operator()(Grows* snk_h_left, Grows* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L64: def grown(how: str, n: int) -> None:
-void grown(snakehead::str how, snakehead::Int n);
+void grown(str how, Int n);
 
 // L92: eapq.heapify(good) print(names(good)) print([heapq.heappop(good).name for _ in range(11)])
 //         main()
 struct lambda_closure_8 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L94: eapq.heappop(good).name for _ in range(11)
 struct lambda_closure_9 {
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L85: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, held);
+    py::trace(tracer, held);
 }
 
 // heapq_raising.py's top, which the initialisation runs.

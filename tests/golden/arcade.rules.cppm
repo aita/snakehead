@@ -18,14 +18,19 @@ import snakehead;
 import arcade;
 import arcade.board;
 
-export namespace snk::arcade::rules {
+namespace snk::arcade::rules {
 
-inline constexpr const char* snk_file_ = "arcade/rules.py";
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::arcade::rules
+
+export namespace snk::arcade::rules {
 
 // L9: class Move(Enum):
 enum class Move { RIGHT, DOWN };
-inline constexpr snakehead::Descriptor Move_type_{"Move", nullptr, nullptr, "arcade.rules",
-        snakehead::type_id("arcade.rules", "Move"), snakehead::Kind::Enum};
+inline constexpr py::Descriptor Move_type_{"Move", nullptr, nullptr, "arcade.rules",
+        py::type_id("arcade.rules", "Move"), py::Kind::Enum};
 
 inline constexpr std::array<Move, 2> enum_members_(Move)
 {
@@ -38,14 +43,14 @@ inline const char* enum_name_(Move c)
     return names[static_cast<int>(c)];
 }
 
-inline snakehead::Int enum_value_(Move c)
+inline Int enum_value_(Move c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Move(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Move, snakehead::Int value)
+inline int enum_index_(Move, Int value)
 {
     for (Move c : enum_members_(Move{}))
         if (enum_value_(c) == value)
@@ -55,15 +60,15 @@ inline int enum_index_(Move, snakehead::Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Move, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Move, Int value, int)
 {
     static std::string message;
-    message = snakehead::to_text(value) + " is not a valid Move";
+    message = py::to_text(value) + " is not a valid Move";
     return message.c_str();
 }
 
 // Move[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Move, const snakehead::str& name)
+inline int enum_name_index_(Move, const str& name)
 {
     for (Move c : enum_members_(Move{}))
         if (name == enum_name_(c))
@@ -75,14 +80,13 @@ inline std::string to_text(Move c) { return std::string("Move.") + enum_name_(c)
 
 inline std::string repr_text(Move c)
 {
-    return std::string("<Move.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
+    return std::string("<Move.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Move c) {
-         return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Move c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Move a, Move b) { return a == b; }
 
 // L14: def walk(b: Board, moves: list[Move]) -> int:
-snakehead::Int walk(::snk::arcade::board::Board* b, snakehead::list<Move> moves);
+Int walk(::snk::arcade::board::Board* b, list<Move> moves);
 
 }  // namespace snk::arcade::rules

@@ -1,21 +1,21 @@
 snakehead-sourcemap 1
 file class_constants_body.cppm class_constants_body.py
-23 4 class A:
-38 18 class B(A):
+28 4 class A:
+43 18 class B(A):
 file class_constants_body.impl.cpp class_constants_body.py
-21 4 class A:
-33 18 class B(A):
-45 7 c = [a, b]
+23 4 class A:
+35 18 class B(A):
+47 7 c = [a, b]
 52 8 d = {"k": c}
-57 9 e = len(c) + a
-64 10 f = f"{a}{c}"
-68 11 h = -a if a > 0 else a
-71 14 u = s * 2
-73 15 v = [x + 1 for x in c]
-84 19 c = A.c + [9]
-89 23 for o in [A(), B()]:
-99 24 print(o.a, o.b, o.c, o.d, o.e, o.f, o.h, o.t, o.s, o.u, o.v)
-112 25 A.c.append(5)
-114 26 print(A.d["k"], B.c, B.d)
-f 46 118 1 <module>
-122 7 c = [a, b]
+55 9 e = len(c) + a
+60 10 f = f"{a}{c}"
+63 11 h = -a if a > 0 else a
+65 14 u = s * 2
+66 15 v = [x + 1 for x in c]
+74 19 c = A.c + [9]
+78 23 for o in [A(), B()]:
+87 24 print(o.a, o.b, o.c, o.d, o.e, o.f, o.h, o.t, o.s, o.u, o.v)
+99 25 A.c.append(5)
+101 26 print(A.d["k"], B.c, B.d)
+f 48 105 1 <module>
+109 7 c = [a, b]

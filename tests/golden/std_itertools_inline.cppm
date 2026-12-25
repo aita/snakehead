@@ -17,21 +17,26 @@ export module std_itertools_inline;
 
 import snakehead;
 
+namespace snk::std_itertools_inline {
+
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::std_itertools_inline
+
 export namespace snk::std_itertools_inline {
 
-inline constexpr const char* snk_file_ = "std_itertools_inline.py";
-
 // L8: def add(a: int, b: int) -> int:
-SNK_SMALL snakehead::Int add(snakehead::Int a, snakehead::Int b);
+SNK_SMALL Int add(Int a, Int b);
 
 // L12: def label(n: int, s: str) -> str:
-SNK_SMALL snakehead::str label(snakehead::Int n, snakehead::str s);
+SNK_SMALL str label(Int n, str s);
 
 // L26: lambda a, b:
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int a, snakehead::Int b);
+    Int operator()(Int a, Int b);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L16: def main() -> None:

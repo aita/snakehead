@@ -17,72 +17,77 @@ export module global_narrowed_code;
 
 import snakehead;
 
+namespace snk::global_narrowed_code {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Object, py::fn, py::str;
+
+}  // namespace snk::global_narrowed_code
+
 export namespace snk::global_narrowed_code {
 
-inline constexpr const char* snk_file_ = "global_narrowed_code.py";
-
 // L7: class N:
-struct N : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct N : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr std::int64_t n = 1;
-    snakehead::Int k{};
+    Int k{};
 
     // (object.__format__: str(self), for an empty spec)
-    snakehead::str format_(snakehead::str);
+    str format_(str);
 
-    SNK_SMALL void init_(snakehead::Int k);
+    SNK_SMALL void init_(Int k);
 
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
-    SNK_SMALL snakehead::Int p();
+    SNK_SMALL Int p();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline N* cur{};
-inline snakehead::Iterator<snakehead::Int>* g{};
-inline snakehead::fn<snakehead::Int()> f{};
+inline Iterator<Int>* g{};
+inline fn<Int()> f{};
 inline bool snk_h_set_f{};
 
 // L28: def gen() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct gen final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
 
     gen();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L36: def text() -> int:
-SNK_SMALL snakehead::Int text();
+SNK_SMALL Int text();
 
 // L45: def prop() -> int:
-SNK_SMALL snakehead::Int prop();
+SNK_SMALL Int prop();
 
 // L54: def same() -> int:
-SNK_SMALL snakehead::Int same();
+SNK_SMALL Int same();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, cur);
-    snakehead::trace(snk_h_tracer, g);
-    snakehead::trace(snk_h_tracer, f);
+    py::trace(tracer, cur);
+    py::trace(tracer, g);
+    py::trace(tracer, f);
 }
 
 // global_narrowed_code.py's top, which the initialisation runs.

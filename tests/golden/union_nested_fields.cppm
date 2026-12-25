@@ -18,19 +18,16 @@ export module union_nested_fields;
 
 import snakehead;
 
-export namespace snk::union_nested_fields {
-
-inline constexpr const char* snk_file_ = "union_nested_fields.py";
-
-}  // namespace snk::union_nested_fields
-
 namespace snk::union_nested_fields {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -42,7 +39,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -56,132 +53,132 @@ export namespace snk::union_nested_fields {
 
 // L7: @dataclass
 // L8: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int line{};
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int line{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int line);
+    void init_(Int line);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L12: @dataclass
 // L13: class B:
-struct B : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int line{};
+struct B : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int line{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int line);
+    void init_(Int line);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: @dataclass
 // L18: class X:
-struct X : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct X : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     std::variant<A*, B*> r{};
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<A*, B*> r);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L22: @dataclass
 // L23: class Y:
-struct Y : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Y : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     std::variant<A*, B*> r{};
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<A*, B*> r);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L27: @dataclass
 // L28: class P:
-struct P : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct P : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     std::variant<X*, Y*> node{};
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<X*, Y*> node);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L32: class Half:
-struct Half : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Half : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L33: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L37: def twice(self) -> int:
-    SNK_SMALL snakehead::Int twice();
+    SNK_SMALL Int twice();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L41: class Sub(Half):
 struct Sub : Half {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L45: @dataclass
 // L46: class Twice:
-struct Twice : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int twice{};
+struct Twice : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int twice{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int twice);
+    void init_(Int twice);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L50: @dataclass
 // L51: class Text:
-struct Text : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str twice{};
+struct Text : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str twice{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str twice);
+    void init_(str twice);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L55: def line(p: P) -> int:
-snakehead::Int line(P* p);
+Int line(P* p);
 
 // L59: def among(p: P) -> bool:
 bool among(P* p);
 
 // L63: def make(n: int) -> X | Y:
-SNK_SMALL std::variant<X*, Y*> make(snakehead::Int n);
+SNK_SMALL std::variant<X*, Y*> make(Int n);
 
 // L68: def twice(r: Half | Twice) -> int:
-SNK_SMALL snakehead::Int twice(std::variant<Half*, Twice*> r);
+SNK_SMALL Int twice(std::variant<Half*, Twice*> r);
 
 // L72: def shown(r: Sub | Text) -> str:
-SNK_SMALL snakehead::str shown(std::variant<Sub*, Text*> r);
+SNK_SMALL str shown(std::variant<Sub*, Text*> r);
 
 // L76: def main() -> None:
 void main();

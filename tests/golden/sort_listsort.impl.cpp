@@ -25,70 +25,69 @@ import heapq;
 
 namespace snk::sort_listsort {
 
+constexpr const char* snk_file_ = "sort_listsort.py";
+
 // L16: def __init__(self, seed: int) -> None:
-SNK_SMALL void Lcg::init_(snakehead::Int seed)
+SNK_SMALL void Lcg::init_(Int seed)
 {
-    state_ = snakehead::stored<snakehead::Int>(this, seed);
+    this->state_ = py::stored<Int>(this, seed);
 }
 
 // L19: def next(self) -> int:
-SNK_SMALL snakehead::Int Lcg::next()
+SNK_SMALL Int Lcg::next()
 {
-    state_ =
-            snakehead::small(static_cast<std::int64_t>(state_.low_bits() * 1103515245ULL +
+    this->state_ =
+            py::small(static_cast<std::int64_t>(this->state_.low_bits() * 1103515245ULL +
             12345ULL & 2147483647ULL));
-    return snakehead::floordiv(state_, snakehead::Int(65536));
+    return py::floordiv(this->state_, Int(65536));
 }
 
 // L24: def signature(xs: list[float]) -> int:
 // A hash of the order of xs: a nan, and each finite value, a code of its own.
-snakehead::Int signature(snakehead::list<double> xs)
+Int signature(list<double> xs)
 {
-    SNK_DEF("signature", 24, snakehead::Int);
+    SNK_DEF("signature", 24, Int);
 
     std::int64_t h = 0;
     for (double x : xs) {  SNK_GC_WITH(xs); SNK_POLL(27);
         // L28: code = 1000003 if x != x else int(x) + 1
-        snakehead::Int value_1;
+        Int value_1;
         if (x != x) {
-            value_1 = snakehead::Int(1000003);
+            value_1 = Int(1000003);
         } else {
-            snakehead::Int tmp_1 = snakehead::to_int(x);  SNK_CHECK(28);
+            Int tmp_1 = py::to_int(x);  SNK_CHECK(28);
             value_1 = tmp_1 + 1;
         }
-        snakehead::Int code = value_1;
-        h = snakehead::own::mod<1>(snakehead::small(h * 31) + code,
-                snakehead::Int(1000000007)).value();
+        Int code = value_1;
+        h = py::own::mod<1>(py::small(h * 31) + code, Int(1000000007)).value();
     }
-    return snakehead::small(h);
+    return py::small(h);
 }
 
 // L33: def index_signature(idx: list[int]) -> int:
-snakehead::Int index_signature(snakehead::list<snakehead::Int> idx)
+Int index_signature(list<Int> idx)
 {
-    SNK_DEF("index_signature", 33, snakehead::Int);
+    SNK_DEF("index_signature", 33, Int);
 
     std::int64_t h = 0;
-    for (snakehead::Int i : idx) {  SNK_GC_WITH(idx, i); SNK_POLL(35);
-        h =
-                snakehead::own::mod<1>(snakehead::own::add<1>(snakehead::small(h * 131) + i,
-                snakehead::Int(1)), snakehead::Int(1000000007)).value();
+    for (Int i : idx) {  SNK_GC_WITH(idx, i); SNK_POLL(35);
+        h = py::own::mod<1>(py::own::add<1>(py::small(h * 131) + i, Int(1)),
+                Int(1000000007)).value();
     }
-    return snakehead::small(h);
+    return py::small(h);
 }
 
 // L40: def make(kind: str, n: int, seed: int) -> list[float]:
-snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::Int seed)
+list<double> make(str kind, Int n, Int seed)
 {
-    SNK_DEF("make", 40, snakehead::list<double>);
-    SNK_ROOTS(kind, n, seed, (snakehead::stack<Lcg>) lcg_obj, (Lcg*) rng,
-            (snakehead::list<double>) out_, (snakehead::Int) i_from_1, (snakehead::Int) i_to_1,
-            (snakehead::RangeLoop<true>) i_range_1, (snakehead::Int) i_big_1);
+    SNK_DEF("make", 40, list<double>);
+    SNK_ROOTS(kind, n, seed, (py::stack<Lcg>) lcg_obj, (Lcg*) rng, (list<double>) out_,
+            (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
-    snakehead::stack<Lcg> lcg_obj;  SNK_KEEP(lcg_obj);
-    Lcg* rng = snakehead::init(lcg_obj.make(), seed);  SNK_KEEP(rng); SNK_DROP(seed); SNK_GC();
-    double nan = snakehead::parse_float("nan");  SNK_CHECK_GC(42);
-    snakehead::list<double> out_;  SNK_KEEP(out_);
+    py::stack<Lcg> lcg_obj;  SNK_KEEP(lcg_obj);
+    Lcg* rng = py::init(lcg_obj.make(), seed);  SNK_KEEP(rng); SNK_DROP(seed); SNK_GC();
+    double nan = py::parse_float("nan");  SNK_CHECK_GC(42);
+    list<double> out_;  SNK_KEEP(out_);
     // L44: for i in range(n):
     //          r = rng.next()
     //          if kind == "random":
@@ -105,38 +104,38 @@ snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::I
     //              out.append(nan if r % 9 == 0 else float(r % 1000))
     //          else:  # nan_dups
     //              out.append(nan if r % 3 == 0 else float(r % 4))
-    snakehead::Int i_from_1 = snakehead::Int(0);  SNK_KEEP(i_from_1);
-    snakehead::Int i_to_1 = n;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+    Int i_to_1 = n;  SNK_KEEP(i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
-        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
-        snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(44);
-            snakehead::Int r = rng->next();
+            Int r = rng->next();
             if (kind == "random") {
-                out_.append(snakehead::to_float(r % 100000));
+                out_.append(py::to_float(r % 100000));
             } else if (kind == "dups") {
                 out_.append(static_cast<double>(static_cast<std::int64_t>(r.low_bits() & 7ULL)));
             } else if (kind == "sorted") {
                 // L51: out.append(float(i))
                 double value_1{};
-                SNK_REQUIRE(snakehead::to_float(i_big_1, value_1), 51);
+                SNK_REQUIRE(py::to_float(i_big_1, value_1), 51);
                 out_.append(value_1);
             } else if (kind == "reversed") {
                 // L53: out.append(float(n - i))
                 double value_2{};
-                SNK_REQUIRE(snakehead::to_float(n - i_big_1, value_2), 53);
+                SNK_REQUIRE(py::to_float(n - i_big_1, value_2), 53);
                 out_.append(value_2);
             } else if (kind == "sawtooth") {
-                out_.append(snakehead::to_float(i_big_1 % 23));
+                out_.append(py::to_float(i_big_1 % 23));
             } else if (kind == "nan") {
-                out_.append(r % 9 == 0 ? nan : snakehead::to_float(r % 1000));
+                out_.append(r % 9 == 0 ? nan : py::to_float(r % 1000));
             } else {
                 out_.append(r % 3 == 0 ? nan
                         : static_cast<double>(static_cast<std::int64_t>(r.low_bits() & 3ULL)));
@@ -145,11 +144,11 @@ snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::I
                 SNK_GC();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(44);
-            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                snakehead::Int r = rng->next();
+                Int r = rng->next();
                 if (kind == "random") {
-                    out_.append(snakehead::to_float(r % 100000));
+                    out_.append(py::to_float(r % 100000));
                 } else if (kind == "dups") {
                     out_.append(static_cast<double>(
                             static_cast<std::int64_t>(r.low_bits() & 7ULL)));
@@ -158,12 +157,12 @@ snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::I
                 } else if (kind == "reversed") {
                     // L53: out.append(float(n - i))
                     double value_3{};
-                    SNK_REQUIRE(snakehead::to_float(n - i, value_3), 53);
+                    SNK_REQUIRE(py::to_float(n - i, value_3), 53);
                     out_.append(value_3);
                 } else if (kind == "sawtooth") {
-                    out_.append(snakehead::to_float(snakehead::Int(i) % 23));
+                    out_.append(py::to_float(Int(i) % 23));
                 } else if (kind == "nan") {
-                    out_.append(r % 9 == 0 ? nan : snakehead::to_float(r % 1000));
+                    out_.append(r % 9 == 0 ? nan : py::to_float(r % 1000));
                 } else {
                     out_.append(r % 3 == 0 ? nan
                             : static_cast<double>(static_cast<std::int64_t>(r.low_bits() & 3ULL)));
@@ -174,29 +173,29 @@ snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::I
     return out_;
 }
 
-double lambda_closure_0::operator()(snakehead::str s)
+double lambda_closure_0::operator()(str s)
 {
     SNK_DEF("<lambda>", 85, double);
 
     // L85: keys[names.index(s)]))
-    snakehead::Int tmp_1 = names.index(s);  SNK_CHECK(85);
+    Int tmp_1 = names.index(s);  SNK_CHECK(85);
     double item_1{};
     SNK_REQUIRE(keys.item(tmp_1, item_1), 85);
     return item_1;
 }
 
-double lambda_closure_1::operator()(snakehead::str s)
+double lambda_closure_1::operator()(str s)
 {
     SNK_DEF("<lambda>", 86, double);
 
     // L86: keys[names.index(s)], reverse=True))
-    snakehead::Int tmp_1 = names.index(s);  SNK_CHECK(86);
+    Int tmp_1 = names.index(s);  SNK_CHECK(86);
     double item_1{};
     SNK_REQUIRE(keys.item(tmp_1, item_1), 86);
     return item_1;
 }
 
-double lambda_closure_2::operator()(snakehead::Int i)
+double lambda_closure_2::operator()(Int i)
 {
     SNK_DEF_LEAF("<lambda>", 88, double);
 
@@ -206,19 +205,19 @@ double lambda_closure_2::operator()(snakehead::Int i)
     return item_1;
 }
 
-snakehead::Int lambda_closure_3::operator()(snakehead::str snk_h_key)
+Int lambda_closure_3::operator()(str key)
 {
-    return snakehead::len(snk_h_key);
+    return py::len(key);
 }
 
-snakehead::Int lambda_closure_4::operator()(snakehead::str snk_h_key)
+Int lambda_closure_4::operator()(str key)
 {
-    return snakehead::len(snk_h_key);
+    return py::len(key);
 }
 
-snakehead::Int lambda_closure_5::operator()(std::pair<snakehead::Int, snakehead::str> p)
+Int lambda_closure_5::operator()(std::pair<Int, str> p)
 {
-    SNK_DEF("<lambda>", 94, snakehead::Int);
+    SNK_DEF("<lambda>", 94, Int);
 
     return std::get<0>(p);
 }
@@ -237,66 +236,55 @@ double lambda_closure_7::operator()(double x)
 void small_cases()
 {
     SNK_DEF("small_cases", 63, void);
-    SNK_ROOTS((snakehead::list<snakehead::list<double>>) cases, (snakehead::list<double>) xs,
-            (snakehead::list<double>) zs, (snakehead::list<double>) xs_item_1,
-            (snakehead::list<double>) ys, (snakehead::list<snakehead::str>) names,
-            (snakehead::list<double>) keys, (snakehead::list<snakehead::str>) tmp_1,
-            (snakehead::list<snakehead::str>) tmp_2,
-            (snakehead::list<snakehead::Int>) snk_h_comp_87_10,
-            (snakehead::list<snakehead::Int>) idx, (snakehead::list<snakehead::str>) words,
-            (snakehead::list<snakehead::str>) tmp_3, (snakehead::list<snakehead::str>) tmp_4,
-            (snakehead::list<std::pair<snakehead::Int, snakehead::str>>) tmp_5,
-            (snakehead::list<snakehead::list<double>>) scans, (snakehead::list<double>) xs_item_2);
+    SNK_ROOTS((list<list<double>>) cases, (list<double>) xs, (list<double>) zs,
+            (list<double>) xs_item_1, (list<double>) ys, (list<str>) names, (list<double>) keys,
+            (list<str>) tmp_1, (list<str>) tmp_2, (list<Int>) comp, (list<Int>) idx,
+            (list<str>) words, (list<str>) tmp_3, (list<str>) tmp_4,
+            (list<std::pair<Int, str>>) tmp_5, (list<list<double>>) scans,
+            (list<double>) xs_item_2);
 
-    double nan = snakehead::parse_float("nan");  SNK_CHECK_GC(64);
-    double inf = snakehead::parse_float("inf");  SNK_CHECK_GC(65);
-    snakehead::list<snakehead::list<double>> cases{snakehead::list<double>{nan, 3.0, 1.0, 2.0},
-            snakehead::list<double>{3.0, 1.0, nan, 2.0, 0.5},
-            snakehead::list<double>{3.0, 2.0, 1.0, nan},
-            snakehead::list<double>{2.0, nan, 1.0, nan, 0.0},
-            snakehead::list<double>{nan, nan, 1.0}, snakehead::list<double>{1.0, 1.0, nan, 1.0},
-            snakehead::list<double>{5.0, 4.0, nan, 3.0, 2.0, 1.0},
-            snakehead::list<double>{1.0, 2.0, 3.0, nan, 0.0, -1.0}};  SNK_KEEP(cases);
-    snakehead::list<double> xs = snakehead::unset<snakehead::list<double>>();  SNK_KEEP(xs);
-    snakehead::list<double> zs = snakehead::unset<snakehead::list<double>>();  SNK_KEEP(zs);
-    for (snakehead::list<double> xs_item_1 : cases) {  SNK_KEEP(xs_item_1); SNK_GC();
+    double nan = py::parse_float("nan");  SNK_CHECK_GC(64);
+    double inf = py::parse_float("inf");  SNK_CHECK_GC(65);
+    list<list<double>> cases{list<double>{nan, 3.0, 1.0, 2.0},
+            list<double>{3.0, 1.0, nan, 2.0, 0.5}, list<double>{3.0, 2.0, 1.0, nan},
+            list<double>{2.0, nan, 1.0, nan, 0.0}, list<double>{nan, nan, 1.0},
+            list<double>{1.0, 1.0, nan, 1.0}, list<double>{5.0, 4.0, nan, 3.0, 2.0, 1.0},
+            list<double>{1.0, 2.0, 3.0, nan, 0.0, -1.0}};  SNK_KEEP(cases);
+    list<double> xs = py::unset<list<double>>();  SNK_KEEP(xs);
+    list<double> zs = py::unset<list<double>>();  SNK_KEEP(zs);
+    for (list<double> xs_item_1 : cases) {  SNK_KEEP(xs_item_1); SNK_GC();
         xs = xs_item_1;  SNK_KEEP(xs); SNK_POLL(71);
-        snakehead::print(snakehead::sorted(xs, false), snakehead::sorted(xs, true));  SNK_KEEP(xs);
-        snakehead::list<double> ys = xs.copy();  SNK_KEEP(ys);
+        py::print(py::sorted(xs, false), py::sorted(xs, true));  SNK_KEEP(xs);
+        list<double> ys = xs.copy();  SNK_KEEP(ys);
         ys.sort(false);
         zs = xs.copy();  SNK_KEEP(zs);
         zs.sort(true);
-        snakehead::print(ys, zs);  SNK_KEEP(ys, zs); SNK_DROP(ys);
+        py::print(ys, zs);  SNK_KEEP(ys, zs); SNK_DROP(ys);
     }
             SNK_DROP(cases);
-    zs = snakehead::list<double>{0.0, -0.0, inf, -inf, 1.0, -1.0, -0.0, 0.0, nan, -inf};
-            SNK_KEEP(zs);
-    snakehead::print(snakehead::sorted(zs, false), snakehead::sorted(zs, true));
-            SNK_KEEP(zs); SNK_DROP(zs); SNK_GC();
-    snakehead::print(snakehead::sorted(snakehead::list<double>{-0.0, 0.0, -0.0}, false),
-            snakehead::sorted(snakehead::list<double>{0.0, -0.0, 0.0}, true));  SNK_GC();
-    snakehead::list<snakehead::str> names{"a", "b", "c", "d", "e", "f"};  SNK_KEEP(names);
-    snakehead::list<double> keys{2.0, nan, 1.0, nan, 0.0, 1.0};  SNK_KEEP(keys);
+    zs = list<double>{0.0, -0.0, inf, -inf, 1.0, -1.0, -0.0, 0.0, nan, -inf};  SNK_KEEP(zs);
+    py::print(py::sorted(zs, false), py::sorted(zs, true));  SNK_KEEP(zs); SNK_DROP(zs); SNK_GC();
+    py::print(py::sorted(list<double>{-0.0, 0.0, -0.0}, false),
+            py::sorted(list<double>{0.0, -0.0, 0.0}, true));  SNK_GC();
+    list<str> names{"a", "b", "c", "d", "e", "f"};  SNK_KEEP(names);
+    list<double> keys{2.0, nan, 1.0, nan, 0.0, 1.0};  SNK_KEEP(keys);
     // L85: print(sorted(names, key=lambda s: keys[names.index(s)]))
-    snakehead::list<snakehead::str> tmp_1 =
-            snakehead::sorted_by(names, lambda_closure_0{keys, names}, false);
+    list<str> tmp_1 = py::sorted_by(names, lambda_closure_0{keys, names}, false);
             SNK_KEEP(tmp_1, names); SNK_CHECK_GC(85);
-    snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(85);
+    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(85);
     // L86: print(sorted(names, key=lambda s: keys[names.index(s)], reverse=True))
-    snakehead::list<snakehead::str> tmp_2 =
-            snakehead::sorted_by(names, lambda_closure_1{keys, names}, true);
+    list<str> tmp_2 = py::sorted_by(names, lambda_closure_1{keys, names}, true);
             SNK_KEEP(tmp_2, names); SNK_DROP(names); SNK_CHECK_GC(86);
-    snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(86);
-    snakehead::list<snakehead::Int> snk_h_comp_87_10;  SNK_KEEP(snk_h_comp_87_10);
-    for (std::int64_t snk_h_v_i_87_10 = 0; snk_h_v_i_87_10 < 6; snk_h_v_i_87_10++) {  SNK_GC();
-        snk_h_comp_87_10.append(snakehead::small(snk_h_v_i_87_10));
+    py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(86);
+    list<Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t i = 0; i < 6; i++) {  SNK_GC();
+        comp.append(py::small(i));
     }
-    snakehead::list<snakehead::Int> idx = snk_h_comp_87_10;
-            SNK_KEEP(idx); SNK_DROP(snk_h_comp_87_10);
+    list<Int> idx = comp;  SNK_KEEP(idx); SNK_DROP(comp);
     idx.sort_by(lambda_closure_2{keys}, false);  SNK_DROP(keys); SNK_CHECK_GC(88);
-    snakehead::print(idx);  SNK_KEEP(idx); SNK_DROP(idx); SNK_CHECK_GC(89);
-    snakehead::list<snakehead::str> words = [] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+    py::print(idx);  SNK_KEEP(idx); SNK_DROP(idx); SNK_CHECK_GC(89);
+    list<str> words = [] {
+        static constexpr py::TextRow snk_rows_[] = {
             "pear",
             "fig",
             "apple",
@@ -306,51 +294,43 @@ void small_cases()
             "lime",
             "banana",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        return py::of_rows<list<str>>(snk_rows_);
     }();  SNK_KEEP(words);
     // L92: print(sorted(words, key=len, reverse=True), sorted(words, key=len))
-    snakehead::list<snakehead::str> tmp_3 = snakehead::sorted_by(words, lambda_closure_3{}, true);
+    list<str> tmp_3 = py::sorted_by(words, lambda_closure_3{}, true);
             SNK_KEEP(tmp_3, words); SNK_CHECK_GC(92);
-    snakehead::list<snakehead::str> tmp_4 = snakehead::sorted_by(words, lambda_closure_4{}, false);
+    list<str> tmp_4 = py::sorted_by(words, lambda_closure_4{}, false);
             SNK_KEEP(tmp_4, words); SNK_DROP(words); SNK_CHECK_GC(92);
-    snakehead::print(tmp_3, tmp_4);
-            SNK_KEEP(tmp_3, tmp_4); SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(92);
-    snakehead::list<std::pair<snakehead::Int, snakehead::str>> pairs{
-            std::pair<snakehead::Int, snakehead::str>{1, "x"},
-            std::pair<snakehead::Int, snakehead::str>{0, "y"},
-            std::pair<snakehead::Int, snakehead::str>{1, "z"},
-            std::pair<snakehead::Int, snakehead::str>{0, "w"},
-            std::pair<snakehead::Int, snakehead::str>{2, "v"},
-            std::pair<snakehead::Int, snakehead::str>{1, "u"}};
+    py::print(tmp_3, tmp_4);  SNK_KEEP(tmp_3, tmp_4); SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(92);
+    list<std::pair<Int, str>> pairs{std::pair<Int, str>{1, "x"}, std::pair<Int, str>{0, "y"},
+            std::pair<Int, str>{1, "z"}, std::pair<Int, str>{0, "w"}, std::pair<Int, str>{2, "v"},
+            std::pair<Int, str>{1, "u"}};
     // L94: print(sorted(pairs, key=lambda p: p[0], reverse=True))
-    snakehead::list<std::pair<snakehead::Int, snakehead::str>> tmp_5 =
-            snakehead::sorted_by(pairs, lambda_closure_5{}, true);
+    list<std::pair<Int, str>> tmp_5 = py::sorted_by(pairs, lambda_closure_5{}, true);
             SNK_KEEP(tmp_5); SNK_CHECK_GC(94);
-    snakehead::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(94);
-    snakehead::print(snakehead::sorted(snakehead::list<bool>{true, false, true, false}, true),
-            snakehead::sorted(snakehead::list<snakehead::Int>{3, 1, 2, 1, 3}, true));
-            SNK_CHECK_GC(95);
-    snakehead::list<snakehead::list<double>> scans{snakehead::list<double>{nan, 1.0, 2.0},
-            snakehead::list<double>{1.0, nan, 2.0}, snakehead::list<double>{2.0, 1.0, nan},
-            snakehead::list<double>{nan, nan}, snakehead::list<double>{1.0, 2.0, 1.0}};
+    py::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(94);
+    py::print(py::sorted(list<bool>{true, false, true, false}, true),
+            py::sorted(list<Int>{3, 1, 2, 1, 3}, true));  SNK_CHECK_GC(95);
+    list<list<double>> scans{list<double>{nan, 1.0, 2.0}, list<double>{1.0, nan, 2.0},
+            list<double>{2.0, 1.0, nan}, list<double>{nan, nan}, list<double>{1.0, 2.0, 1.0}};
             SNK_KEEP(scans);
-    for (snakehead::list<double> xs_item_2 : scans) {  SNK_KEEP(xs_item_2); SNK_GC();
+    for (list<double> xs_item_2 : scans) {  SNK_KEEP(xs_item_2); SNK_GC();
         xs = xs_item_2;  SNK_KEEP(xs); SNK_POLL(98);
         // L99: print(min(xs), max(xs), min(xs, key=lambda x: -x), max(xs, key=lambda x: -x))
-        double tmp_6 = snakehead::list_min(xs);  SNK_KEEP(xs); SNK_CHECK(99);
-        double tmp_7 = snakehead::list_max(xs);  SNK_KEEP(xs); SNK_CHECK(99);
-        double tmp_8 = snakehead::list_min_by(xs, lambda_closure_6{});  SNK_KEEP(xs); SNK_CHECK(99);
-        double tmp_9 = snakehead::list_max_by(xs, lambda_closure_7{});  SNK_KEEP(xs); SNK_CHECK(99);
-        snakehead::print(tmp_6, tmp_7, tmp_8, tmp_9);
+        double tmp_6 = py::list_min(xs);  SNK_KEEP(xs); SNK_CHECK(99);
+        double tmp_7 = py::list_max(xs);  SNK_KEEP(xs); SNK_CHECK(99);
+        double tmp_8 = py::list_min_by(xs, lambda_closure_6{});  SNK_KEEP(xs); SNK_CHECK(99);
+        double tmp_9 = py::list_max_by(xs, lambda_closure_7{});  SNK_KEEP(xs); SNK_CHECK(99);
+        py::print(tmp_6, tmp_7, tmp_8, tmp_9);
     }
             SNK_DROP(scans, xs);
-    snakehead::print(snakehead::min_of<double>(nan, 1.0), snakehead::min_of<double>(1.0, nan),
-            snakehead::max_of<double>(nan, 1.0), snakehead::max_of<double>(1.0, nan),
-            snakehead::min_of<double>(snakehead::min_of<double>(2.0, nan), 1.0),
-            snakehead::max_of<double>(snakehead::max_of<double>(1.0, nan), 2.0));  SNK_GC();
+    py::print(py::min_of<double>(nan, 1.0), py::min_of<double>(1.0, nan),
+            py::max_of<double>(nan, 1.0), py::max_of<double>(1.0, nan),
+            py::min_of<double>(py::min_of<double>(2.0, nan), 1.0),
+            py::max_of<double>(py::max_of<double>(1.0, nan), 2.0));  SNK_GC();
 }
 
-double lambda_closure_8::operator()(snakehead::Int i)
+double lambda_closure_8::operator()(Int i)
 {
     SNK_DEF_LEAF("<lambda>", 113, double);
 
@@ -360,7 +340,7 @@ double lambda_closure_8::operator()(snakehead::Int i)
     return item_1;
 }
 
-double lambda_closure_9::operator()(snakehead::Int i)
+double lambda_closure_9::operator()(Int i)
 {
     SNK_DEF_LEAF("<lambda>", 116, double);
 
@@ -375,9 +355,8 @@ void big_cases()
 {
     SNK_DEF("big_cases", 103, void);
 
-    snakehead::Cell<snakehead::list<double>>* xs =
-            snakehead::make<snakehead::Cell<snakehead::list<double>>>();
-    snakehead::list<snakehead::Int> sizes = [] {
+    py::Cell<list<double>>* xs = py::make<py::Cell<list<double>>>();
+    list<Int> sizes = [] {
         static constexpr std::int32_t snk_rows_[] = {
             0,
             1,
@@ -403,134 +382,99 @@ void big_cases()
             1999,
             2000,
         };
-        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+        return py::of_rows<list<Int>>(snk_rows_);
     }();
-            SNK_ROOTS(xs, sizes, (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::str) kind,
-                    (snakehead::list<snakehead::Int>) row, (snakehead::Int) n,
-                    (snakehead::list<snakehead::Int>) snk_h_comp_112_18,
-                    (snakehead::Int) snk_h_v_i_112_18_from_1,
-                    (snakehead::Int) snk_h_v_i_112_18_to_1,
-                    (snakehead::RangeLoop<true>) snk_h_v_i_112_18_range_1,
-                    (snakehead::Int) snk_h_v_i_112_18_big_1, (snakehead::list<snakehead::Int>) idx,
-                    (snakehead::list<snakehead::Int>) snk_h_comp_115_18,
-                    (snakehead::Int) snk_h_v_i_115_18_from_1,
-                    (snakehead::Int) snk_h_v_i_115_18_to_1,
-                    (snakehead::RangeLoop<true>) snk_h_v_i_115_18_range_1,
-                    (snakehead::Int) snk_h_v_i_115_18_big_1, (snakehead::list<double>) ys);
+            SNK_ROOTS(xs, sizes, (py::shadow::ErasedWide) held, (str) kind, (list<Int>) row,
+                    (Int) n, (list<Int>) comp, (Int) i_from_1, (Int) i_to_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (list<Int>) idx,
+                    (list<Int>) comp_2, (Int) i_from_1_2, (Int) i_to_1_2,
+                    (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2, (list<double>) ys);
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::str>{"random", "dups", "sorted", "reversed",
-                "sawtooth", "nan", "nan_dups"};  SNK_KEEP(snk_held_3);
-        for (snakehead::str kind : snk_held_3) {  SNK_KEEP(kind); SNK_GC_POLL(106);
-            snakehead::list<snakehead::Int> row;  SNK_KEEP(row);
-            for (snakehead::Int n : sizes) {  SNK_KEEP(n); SNK_GC_POLL(108);
+        auto&& held = list<str>{"random", "dups", "sorted", "reversed", "sawtooth", "nan",
+                "nan_dups"};  SNK_KEEP(held);
+        for (str kind : held) {  SNK_KEEP(kind); SNK_GC_POLL(106);
+            list<Int> row;  SNK_KEEP(row);
+            for (Int n : sizes) {  SNK_KEEP(n); SNK_GC_POLL(108);
                 // L109: xs = make(kind, n, 7 * n + len(kind))
-                snakehead::list<double> make_1 =
-                        ::snk::sort_listsort::make(kind, n,
-                        snakehead::own::add<1>(7 * n, snakehead::len(kind)));  SNK_CHECK(109);
-                xs->value = snakehead::stored<snakehead::list<double>>(xs, make_1);  SNK_CHECK(109);
+                list<double> make_1 = sort_listsort::make(kind, n,
+                        py::own::add<1>(7 * n, py::len(kind)));  SNK_CHECK(109);
+                xs->value = py::stored<list<double>>(xs, make_1);  SNK_CHECK(109);
                 // L110: row.append(signature(sorted(xs)))
-                snakehead::Int signature_1 =
-                        ::snk::sort_listsort::signature(snakehead::sorted(xs->value, false));
+                Int signature_1 = sort_listsort::signature(py::sorted(xs->value, false));
                         SNK_CHECK(110);
                 row.append(signature_1);
                 // L111: row.append(signature(sorted(xs, reverse=True)))
-                snakehead::Int signature_2 =
-                        ::snk::sort_listsort::signature(snakehead::sorted(xs->value, true));
+                Int signature_2 = sort_listsort::signature(py::sorted(xs->value, true));
                         SNK_CHECK(111);
                 row.append(signature_2);
-                snakehead::list<snakehead::Int> snk_h_comp_112_18;  SNK_KEEP(snk_h_comp_112_18);
+                list<Int> comp;  SNK_KEEP(comp);
                 // L112: [i for i in range(n)]
-                snakehead::Int snk_h_v_i_112_18_from_1 = snakehead::Int(0);
-                        SNK_KEEP(snk_h_v_i_112_18_from_1);
-                snakehead::Int snk_h_v_i_112_18_to_1 = n;  SNK_KEEP(snk_h_v_i_112_18_to_1);
-                std::int64_t snk_h_v_i_112_18_a_1 = 0;
-                std::int64_t snk_h_v_i_112_18_b_1 = 0;
-                bool snk_h_v_i_112_18_cut_1 = false;
-                snakehead::range_bounds(snk_h_v_i_112_18_from_1, snk_h_v_i_112_18_to_1, 1,
-                        snk_h_v_i_112_18_a_1, snk_h_v_i_112_18_b_1, nullptr,
-                        &snk_h_v_i_112_18_cut_1);
-                        SNK_KEEP(snk_h_v_i_112_18_from_1, snk_h_v_i_112_18_to_1);
-                if (snk_h_v_i_112_18_cut_1) {
-                    snakehead::RangeLoop<true> snk_h_v_i_112_18_range_1 =
-                            snakehead::RangeLoop<true>(snk_h_v_i_112_18_from_1,
-                            snk_h_v_i_112_18_to_1, 1);
-                            SNK_KEEP(snk_h_v_i_112_18_range_1, snk_h_v_i_112_18_from_1);
-                            SNK_KEEP(snk_h_v_i_112_18_to_1);
-                    snakehead::Int snk_h_v_i_112_18_big_1;  SNK_KEEP(snk_h_v_i_112_18_big_1);
-                    for (; snk_h_v_i_112_18_range_1.next(snk_h_v_i_112_18_big_1); ) {
-                                SNK_KEEP(snk_h_v_i_112_18_big_1);
-                                SNK_KEEP_MOVED(snk_h_v_i_112_18_range_1); SNK_GC_POLL(112);
-                        snk_h_comp_112_18.append(snk_h_v_i_112_18_big_1);
+                Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+                Int i_to_1 = n;  SNK_KEEP(i_to_1);
+                std::int64_t i_a_1 = 0;
+                std::int64_t i_b_1 = 0;
+                bool i_cut_1 = false;
+                py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+                        SNK_KEEP(i_from_1, i_to_1);
+                if (i_cut_1) {
+                    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                            SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                    Int i_big_1;  SNK_KEEP(i_big_1);
+                    for (; i_range_1.next(i_big_1); ) {
+                                SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(112);
+                        comp.append(i_big_1);
                     }
                 } else {
-                    for (std::int64_t snk_h_v_i_112_18 = snk_h_v_i_112_18_a_1;
-                            snk_h_v_i_112_18 < snk_h_v_i_112_18_b_1; ) {  SNK_GC_POLL(112);
-                        const std::int64_t snk_h_v_i_112_18_end_1 =
-                                snakehead::range_block_end(snk_h_v_i_112_18, snk_h_v_i_112_18_b_1,
-                                1);
-                        for (; snk_h_v_i_112_18 < snk_h_v_i_112_18_end_1; snk_h_v_i_112_18++) {
-                                    SNK_GC();
-                            snk_h_comp_112_18.append(snk_h_v_i_112_18);
+                    for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(112);
+                        const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
+                        for (; i < i_end_1; i++) {  SNK_GC();
+                            comp.append(i);
                         }
                     }
                 }
-                snakehead::list<snakehead::Int> idx = snk_h_comp_112_18;
-                        SNK_KEEP(idx); SNK_DROP(snk_h_comp_112_18);
+                list<Int> idx = comp;  SNK_KEEP(idx); SNK_DROP(comp);
                 idx.sort_by(lambda_closure_8{xs}, false);  SNK_CHECK(113);
                 // L114: row.append(index_signature(idx))
-                snakehead::Int index_signature_1 = ::snk::sort_listsort::index_signature(idx);
-                        SNK_CHECK(114);
+                Int index_signature_1 = sort_listsort::index_signature(idx);  SNK_CHECK(114);
                 row.append(index_signature_1);
-                snakehead::list<snakehead::Int> snk_h_comp_115_18;  SNK_KEEP(snk_h_comp_115_18);
+                list<Int> comp_2;  SNK_KEEP(comp_2);
                 // L115: [i for i in range(n)]
-                snakehead::Int snk_h_v_i_115_18_from_1 = snakehead::Int(0);
-                        SNK_KEEP(snk_h_v_i_115_18_from_1);
-                snakehead::Int snk_h_v_i_115_18_to_1 = n;  SNK_KEEP(snk_h_v_i_115_18_to_1);
-                std::int64_t snk_h_v_i_115_18_a_1 = 0;
-                std::int64_t snk_h_v_i_115_18_b_1 = 0;
-                bool snk_h_v_i_115_18_cut_1 = false;
-                snakehead::range_bounds(snk_h_v_i_115_18_from_1, snk_h_v_i_115_18_to_1, 1,
-                        snk_h_v_i_115_18_a_1, snk_h_v_i_115_18_b_1, nullptr,
-                        &snk_h_v_i_115_18_cut_1);
-                        SNK_KEEP(snk_h_v_i_115_18_from_1, snk_h_v_i_115_18_to_1);
-                if (snk_h_v_i_115_18_cut_1) {
-                    snakehead::RangeLoop<true> snk_h_v_i_115_18_range_1 =
-                            snakehead::RangeLoop<true>(snk_h_v_i_115_18_from_1,
-                            snk_h_v_i_115_18_to_1, 1);
-                            SNK_KEEP(snk_h_v_i_115_18_range_1, snk_h_v_i_115_18_from_1);
-                            SNK_KEEP(snk_h_v_i_115_18_to_1);
-                    snakehead::Int snk_h_v_i_115_18_big_1;  SNK_KEEP(snk_h_v_i_115_18_big_1);
-                    for (; snk_h_v_i_115_18_range_1.next(snk_h_v_i_115_18_big_1); ) {
-                                SNK_KEEP(snk_h_v_i_115_18_big_1);
-                                SNK_KEEP_MOVED(snk_h_v_i_115_18_range_1); SNK_GC_POLL(115);
-                        snk_h_comp_115_18.append(snk_h_v_i_115_18_big_1);
+                Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
+                Int i_to_1_2 = n;  SNK_KEEP(i_to_1_2);
+                std::int64_t i_a_1_2 = 0;
+                std::int64_t i_b_1_2 = 0;
+                bool i_cut_1_2 = false;
+                py::range_bounds(i_from_1_2, i_to_1_2, 1, i_a_1_2, i_b_1_2, nullptr, &i_cut_1_2);
+                        SNK_KEEP(i_from_1_2, i_to_1_2);
+                if (i_cut_1_2) {
+                    py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
+                            SNK_KEEP(i_range_1_2, i_from_1_2, i_to_1_2);
+                    Int i_big_1_2;  SNK_KEEP(i_big_1_2);
+                    for (; i_range_1_2.next(i_big_1_2); ) {
+                                SNK_KEEP(i_big_1_2); SNK_KEEP_MOVED(i_range_1_2); SNK_GC_POLL(115);
+                        comp_2.append(i_big_1_2);
                     }
                 } else {
-                    for (std::int64_t snk_h_v_i_115_18 = snk_h_v_i_115_18_a_1;
-                            snk_h_v_i_115_18 < snk_h_v_i_115_18_b_1; ) {  SNK_GC_POLL(115);
-                        const std::int64_t snk_h_v_i_115_18_end_1 =
-                                snakehead::range_block_end(snk_h_v_i_115_18, snk_h_v_i_115_18_b_1,
-                                1);
-                        for (; snk_h_v_i_115_18 < snk_h_v_i_115_18_end_1; snk_h_v_i_115_18++) {
-                                    SNK_GC();
-                            snk_h_comp_115_18.append(snk_h_v_i_115_18);
+                    for (std::int64_t i_2 = i_a_1_2; i_2 < i_b_1_2; ) {  SNK_GC_POLL(115);
+                        const std::int64_t i_end_1_2 = py::range_block_end(i_2, i_b_1_2, 1);
+                        for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
+                            comp_2.append(i_2);
                         }
                     }
                 }
-                idx = snk_h_comp_115_18;  SNK_KEEP(idx); SNK_DROP(snk_h_comp_115_18);
+                idx = comp_2;  SNK_KEEP(idx); SNK_DROP(comp_2);
                 idx.sort_by(lambda_closure_9{xs}, true);  SNK_CHECK(116);
                 // L117: row.append(index_signature(idx))
-                snakehead::Int index_signature_2 = ::snk::sort_listsort::index_signature(idx);
+                Int index_signature_2 = sort_listsort::index_signature(idx);
                         SNK_DROP(idx); SNK_CHECK(117);
                 row.append(index_signature_2);
-                snakehead::list<double> ys = xs->value.copy();  SNK_KEEP(ys);
+                list<double> ys = xs->value.copy();  SNK_KEEP(ys);
                 ys.sort(false);
                 // L120: row.append(signature(ys))
-                snakehead::Int signature_3 = ::snk::sort_listsort::signature(ys);
-                        SNK_DROP(ys); SNK_CHECK(120);
+                Int signature_3 = sort_listsort::signature(ys);  SNK_DROP(ys); SNK_CHECK(120);
                 row.append(signature_3);
             }
-            snakehead::print(kind, row);  SNK_KEEP(kind, row); SNK_DROP(row); SNK_CHECK(121);
+            py::print(kind, row);  SNK_KEEP(kind, row); SNK_DROP(row); SNK_CHECK(121);
         }
     }
 }
@@ -539,116 +483,99 @@ void big_cases()
 void heapq_cases()
 {
     SNK_DEF("heapq_cases", 124, void);
-    SNK_ROOTS((snakehead::stack<Lcg>) lcg_obj, (snakehead::list<double>) xs,
-            (snakehead::list<double>) nsmallest_1, (snakehead::list<double>) nlargest_1,
-            (snakehead::list<double>) nsmallest_2, (snakehead::list<double>) nlargest_2,
-            (snakehead::list<double>) nsmallest_3, (snakehead::list<double>) nlargest_3,
-            (snakehead::list<double>) nsmallest_4, (snakehead::list<double>) ys,
-            (snakehead::list<double>) nsmallest_5, (snakehead::list<double>) nlargest_4,
-            (snakehead::list<snakehead::Int>) nsmallest_6, (Lcg*) g, (snakehead::Int) _,
-            (snakehead::list<double>) zs, (snakehead::Int) next_2, (snakehead::Int) small);
+    SNK_ROOTS((py::stack<Lcg>) lcg_obj, (list<double>) xs, (list<double>) nsmallest_1,
+            (list<double>) nlargest_1, (list<double>) nsmallest_2, (list<double>) nlargest_2,
+            (list<double>) nsmallest_3, (list<double>) nlargest_3, (list<double>) nsmallest_4,
+            (list<double>) ys, (list<double>) nsmallest_5, (list<double>) nlargest_4,
+            (list<Int>) nsmallest_6, (Lcg*) g, (Int) _, (list<double>) zs, (Int) next_2,
+            (Int) small);
 
-    snakehead::stack<Lcg> lcg_obj;  SNK_KEEP(lcg_obj);
-    double nan = snakehead::parse_float("nan");  SNK_CHECK_GC(125);
-    snakehead::list<double> xs{3.0, nan, 1.0, 2.0, nan, 0.5};  SNK_KEEP(xs);
+    py::stack<Lcg> lcg_obj;  SNK_KEEP(lcg_obj);
+    double nan = py::parse_float("nan");  SNK_CHECK_GC(125);
+    list<double> xs{3.0, nan, 1.0, 2.0, nan, 0.5};  SNK_KEEP(xs);
     // L127: print(heapq.nsmallest(1, xs), heapq.nlargest(1, xs), heapq.nsmallest(6, xs),
     //         heapq.nlargest(9, xs))
-    snakehead::list<double> nsmallest_1 =
-            ::snk::heapq::nsmallest<double>(1, snakehead::iter_list(xs));
+    list<double> nsmallest_1 = ::snk::heapq::nsmallest<double>(1, py::iter_list(xs));
             SNK_KEEP(nsmallest_1, xs); SNK_CHECK_GC(127);
-    snakehead::list<double> nlargest_1 =
-            ::snk::heapq::nlargest<double>(1, snakehead::iter_list(xs));
+    list<double> nlargest_1 = ::snk::heapq::nlargest<double>(1, py::iter_list(xs));
             SNK_KEEP(nlargest_1, xs); SNK_CHECK_GC(127);
-    snakehead::list<double> nsmallest_2 =
-            ::snk::heapq::nsmallest<double>(6, snakehead::iter_list(xs));
+    list<double> nsmallest_2 = ::snk::heapq::nsmallest<double>(6, py::iter_list(xs));
             SNK_KEEP(nsmallest_2, xs); SNK_CHECK_GC(127);
-    snakehead::list<double> nlargest_2 =
-            ::snk::heapq::nlargest<double>(9, snakehead::iter_list(xs));
+    list<double> nlargest_2 = ::snk::heapq::nlargest<double>(9, py::iter_list(xs));
             SNK_KEEP(nlargest_2, xs); SNK_CHECK_GC(127);
-    snakehead::print(nsmallest_1, nlargest_1, nsmallest_2, nlargest_2);
+    py::print(nsmallest_1, nlargest_1, nsmallest_2, nlargest_2);
             SNK_KEEP(nlargest_1, nlargest_2, nsmallest_1, nsmallest_2);
             SNK_DROP(nlargest_1, nlargest_2, nsmallest_1, nsmallest_2); SNK_GC();
     // L128: print(heapq.nsmallest(1, [nan, 1.0]), heapq.nlargest(1, [nan, 1.0]), heapq.nsmallest(0,
     //         xs))
-    snakehead::list<double> nsmallest_3 =
-            ::snk::heapq::nsmallest<double>(1,
-            snakehead::iter_list(snakehead::list<double>{nan, 1.0}));
-            SNK_KEEP(nsmallest_3); SNK_CHECK_GC(128);
-    snakehead::list<double> nlargest_3 =
-            ::snk::heapq::nlargest<double>(1,
-            snakehead::iter_list(snakehead::list<double>{nan, 1.0}));
-            SNK_KEEP(nlargest_3); SNK_CHECK_GC(128);
-    snakehead::list<double> nsmallest_4 =
-            ::snk::heapq::nsmallest<double>(0, snakehead::iter_list(xs));
+    list<double> nsmallest_3 = ::snk::heapq::nsmallest<double>(1,
+            py::iter_list(list<double>{nan, 1.0}));  SNK_KEEP(nsmallest_3); SNK_CHECK_GC(128);
+    list<double> nlargest_3 = ::snk::heapq::nlargest<double>(1,
+            py::iter_list(list<double>{nan, 1.0}));  SNK_KEEP(nlargest_3); SNK_CHECK_GC(128);
+    list<double> nsmallest_4 = ::snk::heapq::nsmallest<double>(0, py::iter_list(xs));
             SNK_KEEP(nsmallest_4, xs); SNK_DROP(xs); SNK_CHECK_GC(128);
-    snakehead::print(nsmallest_3, nlargest_3, nsmallest_4);
+    py::print(nsmallest_3, nlargest_3, nsmallest_4);
             SNK_KEEP(nlargest_3, nsmallest_3, nsmallest_4);
             SNK_DROP(nlargest_3, nsmallest_3, nsmallest_4); SNK_GC();
     // L131: ys = [3.0, float("nan"), 1.0, 2.0]
-    double tmp_1 = snakehead::parse_float("nan");  SNK_CHECK_GC(131);
-    snakehead::list<double> ys{3.0, tmp_1, 1.0, 2.0};  SNK_KEEP(ys);
+    double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(131);
+    list<double> ys{3.0, tmp_1, 1.0, 2.0};  SNK_KEEP(ys);
     // L132: print(heapq.nsmallest(2, ys), heapq.nlargest(2, ys), heapq.nsmallest(3, [2, 1, 2, 1]))
-    snakehead::list<double> nsmallest_5 =
-            ::snk::heapq::nsmallest<double>(2, snakehead::iter_list(ys));
+    list<double> nsmallest_5 = ::snk::heapq::nsmallest<double>(2, py::iter_list(ys));
             SNK_KEEP(nsmallest_5, ys); SNK_CHECK_GC(132);
-    snakehead::list<double> nlargest_4 =
-            ::snk::heapq::nlargest<double>(2, snakehead::iter_list(ys));
+    list<double> nlargest_4 = ::snk::heapq::nlargest<double>(2, py::iter_list(ys));
             SNK_KEEP(nlargest_4, ys); SNK_DROP(ys); SNK_CHECK_GC(132);
-    snakehead::list<snakehead::Int> nsmallest_6 =
-            ::snk::heapq::nsmallest<snakehead::Int>(3,
-            snakehead::iter_list(snakehead::list<snakehead::Int>{2, 1, 2, 1}));
+    list<Int> nsmallest_6 = ::snk::heapq::nsmallest<Int>(3, py::iter_list(list<Int>{2, 1, 2, 1}));
             SNK_KEEP(nsmallest_6); SNK_CHECK_GC(132);
-    snakehead::print(nsmallest_5, nlargest_4, nsmallest_6);
+    py::print(nsmallest_5, nlargest_4, nsmallest_6);
             SNK_KEEP(nlargest_4, nsmallest_5, nsmallest_6);
             SNK_DROP(nlargest_4, nsmallest_5, nsmallest_6); SNK_CHECK_GC(132);
-    Lcg* g = snakehead::init(lcg_obj.make(), 11);  SNK_KEEP(g); SNK_GC();
+    Lcg* g = py::init(lcg_obj.make(), 11);  SNK_KEEP(g); SNK_GC();
     std::int64_t total = 0;
     for (std::int64_t _i_2 = 0; _i_2 < 2000; ) {  SNK_GC_POLL(135);
-        const std::int64_t _i_2_end_1 = snakehead::range_block_end(_i_2, 2000, 1);
+        const std::int64_t _i_2_end_1 = py::range_block_end(_i_2, 2000, 1);
         for (; _i_2 < _i_2_end_1; _i_2++) {  SNK_GC();
-            snakehead::Int _ = _i_2;  SNK_KEEP(_);
+            Int _ = _i_2;  SNK_KEEP(_);
             // L136: size = 2 + g.next() % 90
-            snakehead::Int next_1 = g->next();
+            Int next_1 = g->next();
             std::int64_t size = 2 + (next_1 % 90).value();
-            snakehead::list<double> zs;  SNK_KEEP(zs);
+            list<double> zs;  SNK_KEEP(zs);
             for (std::int64_t _i_1 = 0; _i_1 < size; ) {  SNK_GC_POLL(138);
-                const std::int64_t _i_1_end_1 = snakehead::range_block_end(_i_1, size, 1);
+                const std::int64_t _i_1_end_1 = py::range_block_end(_i_1, size, 1);
                 for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC();
                     _ = _i_1;  SNK_KEEP(_);
                     // L139: zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
-                    snakehead::Int next_2 = g->next();  SNK_KEEP(next_2);
+                    Int next_2 = g->next();  SNK_KEEP(next_2);
                     double value_1;
                     if (next_2 % 10 == 0) {
-                        double tmp_2 = snakehead::parse_float("nan");  SNK_CHECK(139);
+                        double tmp_2 = py::parse_float("nan");  SNK_CHECK(139);
                         value_1 = tmp_2;
                     } else {
-                        snakehead::Int next_3 = g->next();
-                        value_1 = snakehead::to_float(next_3 % 7);
+                        Int next_3 = g->next();
+                        value_1 = py::to_float(next_3 % 7);
                     }
                     zs.append(value_1);
                 }
             }
             // L140: n = 2 + g.next() % size
-            snakehead::Int next_4 = g->next();
-            std::int64_t n = 2 + (next_4 % snakehead::small(size)).value();
+            Int next_4 = g->next();
+            std::int64_t n = 2 + (next_4 % py::small(size)).value();
             // L141: small = signature(heapq.nsmallest(n, zs))
-            snakehead::list<double> nsmallest_7 =
-                    ::snk::heapq::nsmallest<double>(snakehead::small(n), snakehead::iter_list(zs));
-                    SNK_KEEP(zs); SNK_CHECK(141);
-            snakehead::Int small = ::snk::sort_listsort::signature(nsmallest_7);
-                    SNK_KEEP(small); SNK_CHECK(141);
+            list<double> nsmallest_7 = ::snk::heapq::nsmallest<double>(py::small(n),
+                    py::iter_list(zs));  SNK_KEEP(zs); SNK_CHECK(141);
+            Int small = sort_listsort::signature(nsmallest_7);  SNK_KEEP(small); SNK_CHECK(141);
             // L142: large = signature(heapq.nlargest(n, zs))
-            snakehead::list<double> nlargest_5 =
-                    ::snk::heapq::nlargest<double>(snakehead::small(n), snakehead::iter_list(zs));
-                    SNK_KEEP(zs); SNK_DROP(zs); SNK_CHECK(142);
-            snakehead::Int large = ::snk::sort_listsort::signature(nlargest_5);  SNK_CHECK(142);
-            total = snakehead::own::mod<1>(
-                    snakehead::own::add<1>(snakehead::own::add<2>(snakehead::small(total * 31),
-                    small * 7), large), snakehead::Int(1000000007)).value();
+            list<double> nlargest_5 = ::snk::heapq::nlargest<double>(py::small(n),
+                    py::iter_list(zs));  SNK_KEEP(zs); SNK_DROP(zs); SNK_CHECK(142);
+            Int large = sort_listsort::signature(nlargest_5);  SNK_CHECK(142);
+            total =
+                    py::own::mod<1>(py::own::add<1>(
+                    py::own::add<2>(py::small(total * 31), small * 7), large),
+                    Int(1000000007)).value();
         }
     }
             SNK_DROP(g);
-    snakehead::print("heap paths", total);  SNK_GC();
+    py::print("heap paths", total);  SNK_GC();
 }
 
 // L147: def main() -> None:
@@ -656,55 +583,55 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 147, void);
 
-    ::snk::sort_listsort::small_cases();  SNK_CHECK_GC(148);
-    ::snk::sort_listsort::heapq_cases();  SNK_CHECK(149);
-    ::snk::sort_listsort::big_cases();  SNK_CHECK(150);
+    sort_listsort::small_cases();  SNK_CHECK_GC(148);
+    sort_listsort::heapq_cases();  SNK_CHECK(149);
+    sort_listsort::big_cases();  SNK_CHECK(150);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Lcg::trace_fields(snakehead::Tracer& t) const
+void Lcg::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->state_);
+    py::trace(t, this->state_);
 }
 
 SNK_CLASS_TABLES(Lcg, "Lcg", "__main__");
 
-void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_0::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->keys);
-    snakehead::trace(t, this->names);
+    py::trace(t, this->keys);
+    py::trace(t, this->names);
 }
 
-void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_1::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->keys);
-    snakehead::trace(t, this->names);
+    py::trace(t, this->keys);
+    py::trace(t, this->names);
 }
 
-void lambda_closure_2::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_2::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->keys);
+    py::trace(t, this->keys);
 }
 
-void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_6::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_6::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_7::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_7::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_8::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_8::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->xs);
+    py::trace(t, this->xs);
 }
 
-void lambda_closure_9::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_9::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->xs);
+    py::trace(t, this->xs);
 }
 
 }  // namespace snk::sort_listsort

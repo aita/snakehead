@@ -22,13 +22,18 @@ export module html;
 
 import snakehead;
 
+namespace snk::html {
+
+namespace py = snakehead;
+using py::Int, py::dict, py::set, py::str;
+
+}  // namespace snk::html
+
 export namespace snk::html {
 
-inline snakehead::dict<snakehead::Int, snakehead::str> _invalid_charrefs =
-        snakehead::dict<snakehead::Int, snakehead::str>::of_object(nullptr);
-inline snakehead::set<snakehead::Int> _invalid_codepoints =
-        snakehead::set<snakehead::Int>::of_object(nullptr);
-inline snakehead::str HEX_{};
+inline dict<Int, str> _invalid_charrefs = dict<Int, str>::of_object(nullptr);
+inline set<Int> _invalid_codepoints = set<Int>::of_object(nullptr);
+inline str HEX_{};
 
 }  // namespace snk::html
 
@@ -36,16 +41,15 @@ namespace snk::html {
 
 // L98: def _number(num: int) -> str:
 // The character of the reference &#num;
-SNK_SMALL snakehead::str _number(snakehead::Int num);
+SNK_SMALL str _number(Int num);
 
 // L109: def _name(s: str) -> str:
 // What &s stands for
-snakehead::str _name(snakehead::str s);
+str _name(str s);
 
 // L123: def _digits(s: str, start: int, base: int) -> tuple[int, int]:
 // The number written at s[start:] and where it ends; past the last code point it stays there
-std::pair<snakehead::Int, snakehead::Int> _digits(snakehead::str s, snakehead::Int start,
-        snakehead::Int base);
+std::pair<Int, Int> _digits(str s, Int start, Int base);
 
 }  // namespace snk::html
 
@@ -57,14 +61,14 @@ export namespace snk::html {
 // This function uses the rules defined by the HTML 5 standard
 // for both valid and invalid character references, and the list of
 // HTML 5 named character references defined in html.entities.html5.
-snakehead::str unescape(snakehead::str s);
+str unescape(str s);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, _invalid_charrefs);
-    snakehead::trace(snk_h_tracer, _invalid_codepoints);
-    snakehead::trace(snk_h_tracer, HEX_);
+    py::trace(tracer, _invalid_charrefs);
+    py::trace(tracer, _invalid_codepoints);
+    py::trace(tracer, HEX_);
 }
 
 // ../../stdlib/html/__init__.py's top, which the initialisation runs.

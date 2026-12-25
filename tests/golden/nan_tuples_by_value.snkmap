@@ -7,41 +7,41 @@ file math.impl.cpp ../../stdlib/math.py
 70 46 inf: Final = float("inf")
 file nan_tuples_by_value.cppm nan_tuples_by_value.py
 0 38 main()
-25 8 class Vec(NamedTuple):
-50 20 ps.sort(key=lambda p: (p[0], p[1]))
-57 25 print(min(ps, key=lambda p: (p[1], p[0])), max(ps, key=lambda p: (p[1], p[0])))
-71 26 print(min((nan(), 2), (1.0, 1), key=lambda p: p), max((1.0, 1), (nan(), 2), key=lambda p: p))
+30 8 class Vec(NamedTuple):
+55 20 ps.sort(key=lambda p: (p[0], p[1]))
+62 25 print(min(ps, key=lambda p: (p[1], p[0])), max(ps, key=lambda p: (p[1], p[0])))
+76 26 print(min((nan(), 2), (1.0, 1), key=lambda p: p), max((1.0, 1), (nan(), 2), key=lambda p: p))
 file nan_tuples_by_value.impl.cpp nan_tuples_by_value.py
 0 38 main()
-72 13 def nan() -> float:
-77 14 return float("nan")
-f 73 79 13 nan
-81 20 ps.sort(key=lambda p: (p[0], p[1]))
-f 82 86 20 <lambda>
-88 25 print(min(ps, key=lambda p: (p[1], p[0])), max(ps, key=lambda p: (p[1], p[0])))
-f 89 93 25 <lambda>
-f 96 100 25 <lambda>
-102 26 print(min((nan(), 2), (1.0, 1), key=lambda p: p), max((1.0, 1), (nan(), 2), key=lambda p: p))
-113 17 def main() -> None:
-118 18 x = math.sqrt(2.0) * 1e308 * 10.0
-121 19 ps = [(1.0, 2), (x - x, 1), (0.5, 3), (nan(), 0)]
+76 13 def nan() -> float:
+81 14 return float("nan")
+f 77 83 13 nan
+85 20 ps.sort(key=lambda p: (p[0], p[1]))
+f 86 90 20 <lambda>
+92 25 print(min(ps, key=lambda p: (p[1], p[0])), max(ps, key=lambda p: (p[1], p[0])))
+f 93 97 25 <lambda>
+f 100 104 25 <lambda>
+106 26 print(min((nan(), 2), (1.0, 1), key=lambda p: p), max((1.0, 1), (nan(), 2), key=lambda p: p))
+117 17 def main() -> None:
+122 18 x = math.sqrt(2.0) * 1e308 * 10.0
+125 19 ps = [(1.0, 2), (x - x, 1), (0.5, 3), (nan(), 0)]
 134 20 ps.sort(key=lambda p: (p[0], p[1]))
 135 21 print(ps)
 136 22 print(sorted(ps))
 137 23 print(sorted(ps, reverse=True))
 139 24 print(min(ps), max(ps))
-146 25 print(min(ps, key=lambda p: (p[1], p[0])), max(ps, key=lambda p: (p[1], p[0])))
-154 26 print(min((nan(), 2), (1.0, 1), key=lambda p: p), max((1.0, 1), (nan(), 2), key=lambda p: p))
-170 27 a = Vec(1.0, 2.0)
-171 28 b = Vec(1.0, 3.0)
-173 29 c = Vec(nan(), 1.0)
-175 30 print(a < b, b < a, a <= b, b >= a, a > b)
-179 31 print(c < a, a < c, c <= Vec(nan(), 1.0), c >= Vec(nan(), 0.0), Vec(0.5, nan()) < Vec(0.5, 1.0))
-187 32 xs = [nan(), 1.0]
-191 33 print(xs == [nan(), 1.0], [1.0, 2.0] == [1.0, 2.0], nan() in xs, 1.0 in xs, xs.count(nan()))
-203 34 print((nan(), 1) == (nan(), 1), (1.0, 1) == (1.0, 1))
-f 114 211 17 main
-214 4 import math
-f 215 219 1 <module>
-237 17 def main() -> None:
-242 38 main()
+143 25 print(min(ps, key=lambda p: (p[1], p[0])), max(ps, key=lambda p: (p[1], p[0])))
+150 26 print(min((nan(), 2), (1.0, 1), key=lambda p: p), max((1.0, 1), (nan(), 2), key=lambda p: p))
+163 27 a = Vec(1.0, 2.0)
+164 28 b = Vec(1.0, 3.0)
+166 29 c = Vec(nan(), 1.0)
+168 30 print(a < b, b < a, a <= b, b >= a, a > b)
+172 31 print(c < a, a < c, c <= Vec(nan(), 1.0), c >= Vec(nan(), 0.0), Vec(0.5, nan()) < Vec(0.5, 1.0))
+180 32 xs = [nan(), 1.0]
+184 33 print(xs == [nan(), 1.0], [1.0, 2.0] == [1.0, 2.0], nan() in xs, 1.0 in xs, xs.count(nan()))
+194 34 print((nan(), 1) == (nan(), 1), (1.0, 1) == (1.0, 1))
+f 118 200 17 main
+203 4 import math
+f 204 208 1 <module>
+226 17 def main() -> None:
+231 38 main()

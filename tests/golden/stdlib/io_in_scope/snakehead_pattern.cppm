@@ -23,26 +23,33 @@ export module snakehead_pattern;
 
 import snakehead;
 
+namespace snk::snakehead_pattern {
+
+namespace py = snakehead;
+using py::Int, py::str;
+
+}  // namespace snk::snakehead_pattern
+
 export namespace snk::snakehead_pattern {
 
-inline snakehead::Int ANY{};
-inline snakehead::Int STAR{};
-inline snakehead::Int LITERAL{};
-inline snakehead::Int SET{};
-inline snakehead::Int NOT{};
-inline snakehead::Int NEVER{};
-inline snakehead::str SPECIAL{};
+inline Int ANY{};
+inline Int STAR{};
+inline Int LITERAL{};
+inline Int SET{};
+inline Int NOT{};
+inline Int NEVER{};
+inline str SPECIAL{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, ANY);
-    snakehead::trace(snk_h_tracer, STAR);
-    snakehead::trace(snk_h_tracer, LITERAL);
-    snakehead::trace(snk_h_tracer, SET);
-    snakehead::trace(snk_h_tracer, NOT);
-    snakehead::trace(snk_h_tracer, NEVER);
-    snakehead::trace(snk_h_tracer, SPECIAL);
+    py::trace(tracer, ANY);
+    py::trace(tracer, STAR);
+    py::trace(tracer, LITERAL);
+    py::trace(tracer, SET);
+    py::trace(tracer, NOT);
+    py::trace(tracer, NEVER);
+    py::trace(tracer, SPECIAL);
 }
 
 // ../../stdlib/snakehead_pattern.py's top, which the initialisation runs.

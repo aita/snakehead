@@ -17,18 +17,23 @@ export module operators;
 
 import snakehead;
 
+namespace snk::operators {
+
+namespace py = snakehead;
+using py::Int, py::list;
+
+}  // namespace snk::operators
+
 export namespace snk::operators {
 
-inline constexpr const char* snk_file_ = "operators.py";
-
 // L8: def squares(n: int) -> list[int]:
-snakehead::list<snakehead::Int> squares(snakehead::Int n);
+list<Int> squares(Int n);
 
 // L12: def evens_of(xs: list[int]) -> list[int]:
-snakehead::list<snakehead::Int> evens_of(snakehead::list<snakehead::Int> xs);
+list<Int> evens_of(list<Int> xs);
 
 // L17: def flags(bits: int) -> list[int]:
-snakehead::list<snakehead::Int> flags(snakehead::Int bits);
+list<Int> flags(Int bits);
 
 // L21: def main() -> None:
 void main();

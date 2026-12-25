@@ -14,11 +14,15 @@ import snakehead;
 
 namespace snk::operator_raises {
 
+using py::BaseException;
+
+constexpr const char* snk_file_ = "operator_raises.py";
+
 // L9: def __init__(self, amount: int, unit: str) -> None:
-SNK_SMALL void Money::init_(snakehead::Int amount, snakehead::str unit)
+SNK_SMALL void Money::init_(Int amount, str unit)
 {
-    this->amount = snakehead::stored<snakehead::Int>(this, amount);
-    this->unit = snakehead::stored<snakehead::str>(this, unit);
+    this->amount = py::stored<Int>(this, amount);
+    this->unit = py::stored<str>(this, unit);
 }
 
 // L13: def __add__(self, other: "Money") -> "Money":
@@ -26,13 +30,13 @@ Money* Money::operator+(Money* other)
 {
     SNK_DEF("__add__", 13, Money*);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, other);
-    if (unit != other->unit) {
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
+    if (this->unit != other->unit) {
         // L15: raise Mismatch(f"{self.unit} + {other.unit}")
-        SNK_RAISE(snakehead::exception_with<Mismatch>(
-                snakehead::box(snakehead::format(unit, " + ", other->unit))), 15);
+        SNK_RAISE(py::exception_with<Mismatch>(py::box(py::format(this->unit, " + ", other->unit))),
+                15);
     }
-    return snakehead::init(snakehead::make<Money>(), amount + other->amount, unit);
+    return py::init(py::make<Money>(), this->amount + other->amount, this->unit);
 }
 
 // L18: def __sub__(self, other: "Money") -> "Money":
@@ -40,25 +44,25 @@ Money* Money::operator-(Money* other)
 {
     SNK_DEF("__sub__", 18, Money*);
 
-    snakehead::Unrooted unrooted_;  SNK_ROOTS(this, other);
-    if (unit != other->unit) {
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
+    if (this->unit != other->unit) {
         // L20: raise Mismatch(f"{self.unit} - {other.unit}")
-        SNK_RAISE(snakehead::exception_with<Mismatch>(
-                snakehead::box(snakehead::format(unit, " - ", other->unit))), 20);
+        SNK_RAISE(py::exception_with<Mismatch>(py::box(py::format(this->unit, " - ", other->unit))),
+                20);
     }
-    return snakehead::init(snakehead::make<Money>(), amount - other->amount, unit);
+    return py::init(py::make<Money>(), this->amount - other->amount, this->unit);
 }
 
 // L23: def __mul__(self, other: "Money") -> int:
-snakehead::Int Money::operator*(Money* other)
+Int Money::operator*(Money* other)
 {
-    SNK_DEF("__mul__", 23, snakehead::Int);
+    SNK_DEF("__mul__", 23, Int);
 
-    if (unit != "") {
+    if (this->unit != "") {
         // L25: raise Mismatch("*")
-        SNK_RAISE(snakehead::exception_with<Mismatch>(snakehead::box(snakehead::str("*"))), 25);
+        SNK_RAISE(py::exception_with<Mismatch>(py::box(str("*"))), 25);
     }
-    return amount * other->amount;
+    return this->amount * other->amount;
 }
 
 // L30: def __add__(self, other: Money) -> Money:
@@ -66,30 +70,27 @@ Money* Tagged::operator+(Money* other)
 {
     SNK_DEF("__add__", 30, Money*);
 
-    snakehead::Unrooted unrooted_;
+    py::Unrooted unrooted_;
     if (other->amount == 0) {
         // L32: raise Mismatch("nothing to add")
-        SNK_RAISE(snakehead::exception_with<Mismatch>(
-                snakehead::box(snakehead::str("nothing to add"))), 32);
+        SNK_RAISE(py::exception_with<Mismatch>(py::box(str("nothing to add"))), 32);
     }
-    return snakehead::init(snakehead::make<Money>(), amount + other->amount, "tagged");
+    return py::init(py::make<Money>(), this->amount + other->amount, "tagged");
 }
 
 // L36: def total(parts: list[Money]) -> Money:
-Money* total(snakehead::list<Money*> parts)
+Money* total(list<Money*> parts)
 {
     SNK_DEF("total", 36, Money*);
 
     // L37: out = parts[0]
     Money* item_1 = nullptr;
     SNK_REQUIRE(parts.item(0, item_1), 37);
-    Money* out_ = item_1;
-            SNK_ROOTS(parts, out_, (snakehead::shadow::ErasedWide) snk_held_1, (Money*) p);
+    Money* out_ = item_1;  SNK_ROOTS(parts, out_, (py::shadow::ErasedWide) held, (Money*) p);
     {
-        auto&& snk_held_1 = parts.slice(1,
-                snakehead::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(snk_held_1); SNK_GC();
-        for (Money* p : snk_held_1) {  SNK_KEEP(p); SNK_GC_POLL(38);
+        auto&& held = parts.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
+                SNK_KEEP(held); SNK_GC();
+        for (Money* p : held) {  SNK_KEEP(p); SNK_GC_POLL(38);
             out_ = out_->operator+(p);  SNK_KEEP(out_); SNK_CHECK(39);
         }
     }
@@ -97,29 +98,28 @@ Money* total(snakehead::list<Money*> parts)
 }
 
 // L43: def show(parts: list[Money]) -> None:
-void show(snakehead::list<Money*> parts)
+void show(list<Money*> parts)
 {
     SNK_DEF("show", 43, void);
-    SNK_ROOTS(parts, (Money*) t, (snakehead::Int) snk_u, (snakehead::str) snk_u_1,
-            (snakehead::str) tmp_1);
+    SNK_ROOTS(parts, (Money*) t, (Int) snk_u, (str) snk_u_1, (str) tmp_1);
 
     SNK_TRY {
-        Money* t = ::snk::operator_raises::total(parts);  SNK_KEEP(t); SNK_CHECK_GC(45);
+        Money* t = operator_raises::total(parts);  SNK_KEEP(t); SNK_CHECK_GC(45);
         // L46: print(t.amount, t.unit, (t - parts[0]).amount)
-        snakehead::Int snk_u = t->amount;  SNK_KEEP(snk_u);
-        snakehead::str snk_u_1 = t->unit;  SNK_KEEP(snk_u_1);
+        Int snk_u = t->amount;  SNK_KEEP(snk_u);
+        str snk_u_1 = t->unit;  SNK_KEEP(snk_u_1);
         Money* item_1 = nullptr;
         SNK_REQUIRE(parts.item(0, item_1), 46);
         Money* _sub_1 = t->operator-(item_1);  SNK_DROP(t); SNK_CHECK(46);
-        snakehead::Int snk_u_2 = _sub_1->amount;
-        snakehead::print(snk_u, snk_u_1, snk_u_2);
+        Int snk_u_2 = _sub_1->amount;
+        py::print(snk_u, snk_u_1, snk_u_2);
                 SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK_GC(46);
     } SNK_EXCEPT(Mismatch, e) {
         // L48: print("mismatch:", e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-        snakehead::print("mismatch:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(48);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
+        py::print("mismatch:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(48);
     } SNK_FINALLY {
-        snakehead::print("done");  SNK_GC();
+        py::print("done");  SNK_GC();
     } SNK_END_TRY
 }
 
@@ -128,30 +128,24 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::operator_raises::yen = snakehead::stored_global<Money*>(
-            snakehead::init(snakehead::make<Money>(), 100, "JPY"));
-            SNK_ROOTS((snakehead::str) tmp_1);
-    ::snk::operator_raises::show(snakehead::list<Money*>{::snk::operator_raises::yen,
-            snakehead::init(snakehead::make<Money>(), 5, "JPY"),
-            snakehead::init(snakehead::make<Money>(), 7, "JPY")});  SNK_CHECK_GC(54);
-    ::snk::operator_raises::show(snakehead::list<Money*>{::snk::operator_raises::yen,
-            snakehead::init(snakehead::make<Money>(), 5, "USD"),
-            snakehead::init(snakehead::make<Money>(), 7, "JPY")});  SNK_CHECK(55);
-    ::snk::operator_raises::show(snakehead::list<Money*>{
-            snakehead::init(snakehead::make<Tagged>(), 1, "JPY"),
-            snakehead::init(snakehead::make<Money>(), 0, "JPY")});  SNK_CHECK(56);
-    ::snk::operator_raises::show(snakehead::list<Money*>{
-            snakehead::init(snakehead::make<Tagged>(), 1, "JPY"),
-            snakehead::init(snakehead::make<Money>(), 2, "USD")});  SNK_CHECK(57);
+    operator_raises::yen = py::stored_global<Money*>(py::init(py::make<Money>(), 100, "JPY"));
+            SNK_ROOTS((str) tmp_1);
+    operator_raises::show(list<Money*>{operator_raises::yen, py::init(py::make<Money>(), 5, "JPY"),
+            py::init(py::make<Money>(), 7, "JPY")});  SNK_CHECK_GC(54);
+    operator_raises::show(list<Money*>{operator_raises::yen, py::init(py::make<Money>(), 5, "USD"),
+            py::init(py::make<Money>(), 7, "JPY")});  SNK_CHECK(55);
+    operator_raises::show(list<Money*>{py::init(py::make<Tagged>(), 1, "JPY"),
+            py::init(py::make<Money>(), 0, "JPY")});  SNK_CHECK(56);
+    operator_raises::show(list<Money*>{py::init(py::make<Tagged>(), 1, "JPY"),
+            py::init(py::make<Money>(), 2, "USD")});  SNK_CHECK(57);
     SNK_TRY {
         // L59: print(yen * yen)
-        snakehead::Int _mul_1 = ::snk::operator_raises::yen->operator*(::snk::operator_raises::yen);
-                SNK_CHECK(59);
-        snakehead::print(_mul_1);  SNK_CHECK_GC(59);
+        Int _mul_1 = operator_raises::yen->operator*(operator_raises::yen);  SNK_CHECK(59);
+        py::print(_mul_1);  SNK_CHECK_GC(59);
     } SNK_EXCEPT(Mismatch, e) {
         // L61: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(61);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(61);
     } SNK_END_TRY
 }
 
@@ -159,19 +153,19 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -182,37 +176,36 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::operator_raises::snk_h_init();  SNK_CHECK(53);
+    operator_raises::snk_h_init();  SNK_CHECK(53);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Mismatch::trace_fields(snakehead::Tracer&) const {}
+void Mismatch::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Mismatch::gc_type{sizeof(Mismatch), &snakehead::trace_object<Mismatch>,
-        nullptr, false, 0, &Mismatch::descriptor};
-const snakehead::Descriptor Mismatch::descriptor{"Mismatch", &snakehead::Exception::descriptor,
-        &Mismatch::gc_type, "__main__", snakehead::type_id("__main__", "Mismatch"),
-        snakehead::Kind::Class, 0, snakehead::object_offset_of<Mismatch>, 2,
-        snakehead::ancestors<snakehead::BaseException, snakehead::Exception>};
+const py::GcType Mismatch::gc_type{sizeof(Mismatch), &py::trace_object<Mismatch>, nullptr, false, 0,
+        &Mismatch::descriptor};
+const py::Descriptor Mismatch::descriptor{"Mismatch", &Exception::descriptor, &Mismatch::gc_type,
+        "__main__", py::type_id("__main__", "Mismatch"), py::Kind::Class, 0,
+        py::object_offset_of<Mismatch>, 2, py::ancestors<BaseException, Exception>};
 
-void Money::trace_fields(snakehead::Tracer& t) const
+void Money::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->amount);
-    snakehead::trace(t, this->unit);
+    py::trace(t, this->amount);
+    py::trace(t, this->unit);
 }
 
 SNK_CLASS_TABLES(Money, "Money", "__main__");
 
-void Tagged::trace_fields(snakehead::Tracer& t) const
+void Tagged::trace_fields(py::Tracer& t) const
 {
     Money::trace_fields(t);
 }
 
-const snakehead::GcType Tagged::gc_type{sizeof(Tagged), &snakehead::trace_object<Tagged>,
-        Money::gc_type.finalize, false, 0, &Tagged::descriptor};
-const snakehead::Descriptor Tagged::descriptor{"Tagged", &Money::descriptor, &Tagged::gc_type,
-        "__main__", snakehead::type_id("__main__", "Tagged"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Tagged>, 1, snakehead::ancestors<Money>};
+const py::GcType Tagged::gc_type{sizeof(Tagged), &py::trace_object<Tagged>, Money::gc_type.finalize,
+        false, 0, &Tagged::descriptor};
+const py::Descriptor Tagged::descriptor{"Tagged", &Money::descriptor, &Tagged::gc_type, "__main__",
+        py::type_id("__main__", "Tagged"), py::Kind::Class, 0, py::object_offset_of<Tagged>, 1,
+        py::ancestors<Money>};
 
 }  // namespace snk::operator_raises

@@ -19,58 +19,60 @@ import snakehead;
 
 namespace snk::ordered_value_classes {
 
+using py::fn;
+
 // (the __repr__ @dataclass generates)
-snakehead::str P::repr_() const
+str P::repr_() const
 {
-    return snakehead::format("P(n=", n, ")");
+    return py::format("P(n=", n, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool P::eq_(const P& snk_h_other) const
+bool P::eq_(const P& other) const
 {
-    return n == snk_h_other.n;
+    return n == other.n;
 }
 
 // L12: def __lt__(self, o: "P") -> bool:
 SNK_SMALL bool P::snk_u_ZuZult_Zu(const P& o) const
 {
-    return n > o.n;
+    return this->n > o.n;
 }
 
 // L15: def __le__(self, o: "P") -> bool:
 SNK_SMALL bool P::snk_u_ZuZule_Zu(const P& o) const
 {
-    return n >= o.n;
+    return this->n >= o.n;
 }
 
 // L18: def __gt__(self, o: "P") -> bool:
 SNK_SMALL bool P::snk_u_ZuZugt_Zu(const P& o) const
 {
-    return n < o.n;
+    return this->n < o.n;
 }
 
 // L21: def __ge__(self, o: "P") -> bool:
 SNK_SMALL bool P::snk_u_ZuZuge_Zu(const P& o) const
 {
-    return n <= o.n;
+    return this->n <= o.n;
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str Q::repr_() const
+str Q::repr_() const
 {
-    return snakehead::format("Q(n=", n, ")");
+    return py::format("Q(n=", n, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool Q::eq_(const Q& snk_h_other) const
+bool Q::eq_(const Q& other) const
 {
-    return n == snk_h_other.n;
+    return n == other.n;
 }
 
 // L30: def __lt__(self, o: "Q") -> bool:
 SNK_SMALL bool Q::snk_u_ZuZult_Zu(const Q& o) const
 {
-    return n > o.n;
+    return this->n > o.n;
 }
 
 // L25: total_ordering @dataclass(frozen=True) class Q:
@@ -97,46 +99,46 @@ SNK_SMALL bool Q::snk_u_ZuZuge_Zu(const Q& o) const
     return !snk_u_ZuZult_Zu(o);
 }
 
-bool lambda_closure_0::operator()(const P& snk_h_left, const P& snk_h_right)
+bool lambda_closure_0::operator()(const P& left, const P& right)
 {
     SNK_DEF("<lambda>", 47, bool);
 
-    return snk_h_left.snk_u_ZuZugt_Zu(snk_h_right);
+    return left.snk_u_ZuZugt_Zu(right);
 }
 
-bool lambda_closure_1::operator()(const Q& snk_h_left, const Q& snk_h_right)
+bool lambda_closure_1::operator()(const Q& left, const Q& right)
 {
     SNK_DEF("<lambda>", 47, bool);
 
-    return snk_h_left.snk_u_ZuZult_Zu(snk_h_right);
+    return left.snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_2::operator()(const P& snk_h_left, const P& snk_h_right)
+bool lambda_closure_2::operator()(const P& left, const P& right)
 {
     SNK_DEF("<lambda>", 47, bool);
 
-    return snk_h_left.snk_u_ZuZult_Zu(snk_h_right);
+    return left.snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_3::operator()(const Q& snk_h_left, const Q& snk_h_right)
+bool lambda_closure_3::operator()(const Q& left, const Q& right)
 {
     SNK_DEF("<lambda>", 47, bool);
 
-    return snk_h_left.snk_u_ZuZult_Zu(snk_h_right);
+    return left.snk_u_ZuZult_Zu(right);
 }
 
-bool lambda_closure_4::operator()(const P& snk_h_left, const P& snk_h_right)
+bool lambda_closure_4::operator()(const P& left, const P& right)
 {
     SNK_DEF("<lambda>", 47, bool);
 
-    return snk_h_left.snk_u_ZuZugt_Zu(snk_h_right);
+    return left.snk_u_ZuZugt_Zu(right);
 }
 
-bool lambda_closure_5::operator()(const Q& snk_h_left, const Q& snk_h_right)
+bool lambda_closure_5::operator()(const Q& left, const Q& right)
 {
     SNK_DEF("<lambda>", 47, bool);
 
-    return snk_h_left.snk_u_ZuZult_Zu(snk_h_right);
+    return left.snk_u_ZuZult_Zu(right);
 }
 
 // ordered_value_classes.py's top, which the initialisation runs.
@@ -145,47 +147,42 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L46: ps, qs = [P(1), P(3), P(2)], [Q(1), Q(3), Q(2)]
-    std::pair<snakehead::list<P>, snakehead::list<Q>> values_1 =
-            std::pair<snakehead::list<P>, snakehead::list<Q>>{snakehead::list<P>{P{1}, P{3}, P{2}},
-            snakehead::list<Q>{Q{1}, Q{3}, Q{2}}};
-    ::snk::ordered_value_classes::ps = snakehead::stored_global<snakehead::list<P>>(values_1.first);
-    ::snk::ordered_value_classes::qs =
-            snakehead::stored_global<snakehead::list<Q>>(values_1.second);
+    std::pair<list<P>, list<Q>> values_1 =
+            std::pair<list<P>, list<Q>>{list<P>{P{1}, P{3}, P{2}}, list<Q>{Q{1}, Q{3}, Q{2}}};
+    ordered_value_classes::ps = py::stored_global<list<P>>(values_1.first);
+    ordered_value_classes::qs = py::stored_global<list<Q>>(values_1.second);
     // L47: print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1),
     //         P(2)), min(Q(1), Q(2)))
-    P largest_1 = ::snk::ordered_value_classes::largest<P>(::snk::ordered_value_classes::ps);
-            SNK_CHECK(47);
-    Q largest_2 = ::snk::ordered_value_classes::largest<Q>(::snk::ordered_value_classes::qs);
-            SNK_CHECK(47);
-            SNK_ROOTS(largest_1, largest_2, (P) tmp_1, (Q) tmp_2, (snakehead::list<P>) tmp_3,
-                    (snakehead::list<Q>) tmp_4, (P) tmp_5, (Q) tmp_6,
-                    (std::tuple<bool, bool, bool, bool>) three_1,
+    P largest_1 = ordered_value_classes::largest<P>(ordered_value_classes::ps);  SNK_CHECK(47);
+    Q largest_2 = ordered_value_classes::largest<Q>(ordered_value_classes::qs);  SNK_CHECK(47);
+            SNK_ROOTS(largest_1, largest_2, (P) tmp_1, (Q) tmp_2, (list<P>) tmp_3, (list<Q>) tmp_4,
+                    (P) tmp_5, (Q) tmp_6, (std::tuple<bool, bool, bool, bool>) three_1,
                     (std::tuple<bool, bool, bool, bool>) three_2);
-    P tmp_1 = snakehead::list_max_less(::snk::ordered_value_classes::ps, lambda_closure_0{});
+    P tmp_1 = py::list_max_less(ordered_value_classes::ps, lambda_closure_0{});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
-    Q tmp_2 = snakehead::list_min_less(::snk::ordered_value_classes::qs, lambda_closure_1{});
+    Q tmp_2 = py::list_min_less(ordered_value_classes::qs, lambda_closure_1{});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(47);
-    snakehead::list<P> tmp_3 = snakehead::sorted_less(::snk::ordered_value_classes::ps,
-            lambda_closure_2{}, false);  SNK_KEEP(tmp_3); SNK_CHECK_GC(47);
-    snakehead::list<Q> tmp_4 = snakehead::sorted_less(::snk::ordered_value_classes::qs,
-            lambda_closure_3{}, false);  SNK_KEEP(tmp_4); SNK_CHECK_GC(47);
-    snakehead::list<P> snk_u = snakehead::list<P>{P{1}, P{2}};
-    snakehead::fn<bool(P, P)> snk_u_1 = lambda_closure_4{};
-    P tmp_5 = snakehead::list_max_less(snk_u, snk_u_1);  SNK_KEEP(tmp_5); SNK_CHECK_GC(47);
-    snakehead::list<Q> snk_u_2 = snakehead::list<Q>{Q{1}, Q{2}};
-    snakehead::fn<bool(Q, Q)> snk_u_3 = lambda_closure_5{};
-    Q tmp_6 = snakehead::list_min_less(snk_u_2, snk_u_3);  SNK_KEEP(tmp_6); SNK_CHECK_GC(47);
-    snakehead::print(largest_1, largest_2, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
+    list<P> tmp_3 = py::sorted_less(ordered_value_classes::ps, lambda_closure_2{}, false);
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(47);
+    list<Q> tmp_4 = py::sorted_less(ordered_value_classes::qs, lambda_closure_3{}, false);
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(47);
+    list<P> snk_u = list<P>{P{1}, P{2}};
+    fn<bool(P, P)> snk_u_1 = lambda_closure_4{};
+    P tmp_5 = py::list_max_less(snk_u, snk_u_1);  SNK_KEEP(tmp_5); SNK_CHECK_GC(47);
+    list<Q> snk_u_2 = list<Q>{Q{1}, Q{2}};
+    fn<bool(Q, Q)> snk_u_3 = lambda_closure_5{};
+    Q tmp_6 = py::list_min_less(snk_u_2, snk_u_3);  SNK_KEEP(tmp_6); SNK_CHECK_GC(47);
+    py::print(largest_1, largest_2, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
             SNK_KEEP(largest_1, largest_2, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
             SNK_DROP(largest_1, largest_2, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
             SNK_CHECK_GC(47);
     // L48: print(three(P(1), P(2)), three(Q(1), Q(1)), P(1) < P(2), Q(1) <= Q(2))
-    std::tuple<bool, bool, bool, bool> three_1 = ::snk::ordered_value_classes::three<P>(P{1}, P{2});
+    std::tuple<bool, bool, bool, bool> three_1 = ordered_value_classes::three<P>(P{1}, P{2});
             SNK_KEEP(three_1); SNK_CHECK(48);
-    std::tuple<bool, bool, bool, bool> three_2 = ::snk::ordered_value_classes::three<Q>(Q{1}, Q{1});
+    std::tuple<bool, bool, bool, bool> three_2 = ordered_value_classes::three<Q>(Q{1}, Q{1});
             SNK_KEEP(three_2); SNK_CHECK(48);
     bool _le_1 = Q{1}.snk_u_ZuZule_Zu(Q{2});  SNK_CHECK(48);
-    snakehead::print(three_1, three_2, P{1}.snk_u_ZuZult_Zu(P{2}), _le_1);
+    py::print(three_1, three_2, P{1}.snk_u_ZuZult_Zu(P{2}), _le_1);
             SNK_KEEP(three_1, three_2); SNK_DROP(three_1, three_2); SNK_GC();
 }
 
@@ -193,19 +190,19 @@ void snk_h_top()
 //         of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -215,37 +212,37 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::ordered_value_classes::snk_h_init();  SNK_CHECK(3);
+    ordered_value_classes::snk_h_init();  SNK_CHECK(3);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(snakehead::Tracer& t) const
+void P::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-const snakehead::Descriptor P::descriptor{"P", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "P"), snakehead::Kind::Value};
+const py::Descriptor P::descriptor{"P", nullptr, nullptr, "__main__", py::type_id("__main__", "P"),
+        py::Kind::Value};
 
-void Q::trace_fields(snakehead::Tracer& t) const
+void Q::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
+    py::trace(t, this->n);
 }
 
-const snakehead::Descriptor Q::descriptor{"Q", nullptr, nullptr, "__main__",
-        snakehead::type_id("__main__", "Q"), snakehead::Kind::Value};
+const py::Descriptor Q::descriptor{"Q", nullptr, nullptr, "__main__", py::type_id("__main__", "Q"),
+        py::Kind::Value};
 
-void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::ordered_value_classes

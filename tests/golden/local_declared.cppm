@@ -16,19 +16,16 @@ export module local_declared;
 
 import snakehead;
 
-export namespace snk::local_declared {
-
-inline constexpr const char* snk_file_ = "local_declared.py";
-
-}  // namespace snk::local_declared
-
 namespace snk::local_declared {
+
+namespace py = snakehead;
+using py::Int, py::Optional, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -40,7 +37,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -53,24 +50,24 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::local_declared {
 
 // L4: def pick(n: int) -> str:
-snakehead::str pick(snakehead::Int n);
+str pick(Int n);
 
 // L15: def first(xs: list[int]) -> int | None:
-std::variant<snakehead::Int, std::monostate> first(snakehead::list<snakehead::Int> xs);
+Optional<Int> first(list<Int> xs);
 
 // L30: def words() -> list[str]:
-snakehead::list<snakehead::str> words();
+list<str> words();
 
 // L46: def add(k: int) -> None:
 struct add_closure_0 {
-    snakehead::Cell<snakehead::Int>* total;
-    void operator()(snakehead::Int k);
+    py::Cell<Int>* total;
+    void operator()(Int k);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L42: def closure() -> int:
-snakehead::Int closure();
+Int closure();
 
 // local_declared.py's top, which the initialisation runs.
 void snk_h_top();

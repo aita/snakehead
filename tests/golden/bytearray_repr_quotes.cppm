@@ -13,17 +13,22 @@ export module bytearray_repr_quotes;
 
 import snakehead;
 
+namespace snk::bytearray_repr_quotes {
+
+namespace py = snakehead;
+using py::bytes;
+
+}  // namespace snk::bytearray_repr_quotes
+
 export namespace snk::bytearray_repr_quotes {
 
-inline constexpr const char* snk_file_ = "bytearray_repr_quotes.py";
-
-inline snakehead::bytes b{};
+inline bytes b{};
 inline bool snk_h_set_b{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, b);
+    py::trace(tracer, b);
 }
 
 // bytearray_repr_quotes.py's top, which the initialisation runs.

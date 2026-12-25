@@ -15,12 +15,17 @@ export module comprehension_key_first;
 
 import snakehead;
 
+namespace snk::comprehension_key_first {
+
+namespace py = snakehead;
+using py::Int;
+
+}  // namespace snk::comprehension_key_first
+
 export namespace snk::comprehension_key_first {
 
-inline constexpr const char* snk_file_ = "comprehension_key_first.py";
-
 // L5: def say(n: int, x: int) -> int:
-SNK_SMALL snakehead::Int say(snakehead::Int n, snakehead::Int x);
+SNK_SMALL Int say(Int n, Int x);
 
 // comprehension_key_first.py's top, which the initialisation runs.
 void snk_h_top();

@@ -16,25 +16,26 @@ import snakehead;
 
 namespace snk::int_to_bytes {
 
+using py::Exception, py::OverflowError, py::ValueError, py::bytes, py::list;
+
+constexpr const char* snk_file_ = "int_to_bytes.py";
+
 // L6: def show(n: int, length: int, order: Literal["little", "big"], signed: bool) -> None:
-void show(snakehead::Int n, snakehead::Int length, snakehead::str order, bool signed_)
+void show(Int n, Int length, str order, bool signed_)
 {
-    SNK_DEF("show", 6, void);
-    SNK_ROOTS(n, length, order, (snakehead::bytes) tmp_1, (snakehead::str) snk_u,
-            (snakehead::str) tmp_2);
+    SNK_DEF("show", 6, void);  SNK_ROOTS(n, length, order, (bytes) tmp_1, (str) snk_u, (str) tmp_2);
 
     SNK_TRY {
         // L8: print(n, length, order, signed, n.to_bytes(length, order, signed=signed).hex())
-        snakehead::bytes tmp_1 = snakehead::int_to_bytes(n, length, order, signed_);
+        bytes tmp_1 = py::int_to_bytes(n, length, order, signed_);
                 SNK_KEEP(tmp_1, n, length, order); SNK_CHECK_GC(8);
-        snakehead::print(n, length, order, signed_, tmp_1.hex());
+        py::print(n, length, order, signed_, tmp_1.hex());
                 SNK_KEEP(length, n, order); SNK_DROP(tmp_1); SNK_CHECK_GC(8);
-    } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::OverflowError, snakehead::ValueError), e) {
+    } SNK_EXCEPT_OF(Exception, (OverflowError, ValueError), e) {
         // L10: print(n, length, order, signed, type(e).__name__, e)
-        snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-                SNK_KEEP(snk_u); SNK_GC();
-        snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
-        snakehead::print(n, length, order, signed_, snk_u, tmp_2);
+        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
+        py::print(n, length, order, signed_, snk_u, tmp_2);
                 SNK_KEEP(length, n, order, snk_u, tmp_2); SNK_DROP(snk_u, tmp_2); SNK_CHECK_GC(10);
     } SNK_END_TRY
 }
@@ -43,85 +44,74 @@ void show(snakehead::Int n, snakehead::Int length, snakehead::str order, bool si
 void main()
 {
     SNK_DEF("main", 13, void);
-    SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) n,
-            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) length,
-            (snakehead::bytes) tmp_1, (snakehead::bytes) tmp_2, (snakehead::bytes) tmp_3,
-            (snakehead::bytes) tmp_4, (snakehead::bytes) tmp_5, (snakehead::Int) snk_u,
-            (snakehead::bytes) tmp_6);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n, (py::shadow::ErasedWide) held_2, (Int) length,
+            (bytes) tmp_1, (bytes) tmp_2, (bytes) tmp_3, (bytes) tmp_4, (bytes) tmp_5, (Int) snk_u,
+            (bytes) tmp_6);
 
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, 1, 127, 128, 255, 256, -1, -128,
-                -129, std::int64_t{2147483648},
+        auto&& held = list<Int>{0, 1, 127, 128, 255, 256, -1, -128, -129, std::int64_t{2147483648},
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-                &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
-                return snakehead::bigint::constant_int(k); }()),
-                (-std::int64_t{9223372036854775807} - 1),
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
+                }()), (-std::int64_t{9223372036854775807} - 1),
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-                &snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}};
-                return snakehead::bigint::constant_int(k); }()),
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}};
+                return py::bigint::constant_int(k); }()),
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
-                &snakehead::bigint::Big::gc_type, 4, 4, {5u, 0u, 0u, 1024u}};
-                return snakehead::bigint::constant_int(k); }()),
+                []() noexcept { static constexpr py::bigint::Constant<4> k{
+                &py::bigint::Big::gc_type, 4, 4, {5u, 0u, 0u, 1024u}};
+                return py::bigint::constant_int(k); }()),
                 (
-                []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
-                &snakehead::bigint::Big::gc_type, 4, -4, {0u, 0u, 0u, 1024u}};
-                return snakehead::bigint::constant_int(k); }())};  SNK_KEEP(snk_held_1); SNK_GC();
-        for (snakehead::Int n : snk_held_1) {  SNK_KEEP(n); SNK_GC_POLL(14);
+                []() noexcept { static constexpr py::bigint::Constant<4> k{
+                &py::bigint::Big::gc_type, 4, -4, {0u, 0u, 0u, 1024u}};
+                return py::bigint::constant_int(k); }())};  SNK_KEEP(held); SNK_GC();
+        for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(14);
             {
-                auto&& snk_held_2 = snakehead::list<snakehead::Int>{0, 1, 2, 8, 9, 16};
-                        SNK_KEEP(snk_held_2);
-                for (snakehead::Int length : snk_held_2) {  SNK_KEEP(length); SNK_GC_POLL(31);
-                    ::snk::int_to_bytes::show(n, length, "little", false);  SNK_CHECK(32);
-                    ::snk::int_to_bytes::show(n, length, "little", true);  SNK_CHECK(33);
-                    ::snk::int_to_bytes::show(n, length, "big", false);  SNK_CHECK(34);
-                    ::snk::int_to_bytes::show(n, length, "big", true);  SNK_CHECK(35);
+                auto&& held_2 = list<Int>{0, 1, 2, 8, 9, 16};  SNK_KEEP(held_2);
+                for (Int length : held_2) {  SNK_KEEP(length); SNK_GC_POLL(31);
+                    int_to_bytes::show(n, length, "little", false);  SNK_CHECK(32);
+                    int_to_bytes::show(n, length, "little", true);  SNK_CHECK(33);
+                    int_to_bytes::show(n, length, "big", false);  SNK_CHECK(34);
+                    int_to_bytes::show(n, length, "big", true);  SNK_CHECK(35);
                 }
             }
         }
     }
-    ::snk::int_to_bytes::show(5, -1, "big", false);  SNK_CHECK(36);
-    ::snk::int_to_bytes::show(5,
+    int_to_bytes::show(5, -1, "big", false);  SNK_CHECK(36);
+    int_to_bytes::show(5,
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
-            return snakehead::bigint::constant_int(k); }()), "big", false);  SNK_CHECK(37);
-    ::snk::int_to_bytes::show(5,
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }()), "big", false);
+            SNK_CHECK(37);
+    int_to_bytes::show(5,
             (
-            []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
-            &snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}};
-            return snakehead::bigint::constant_int(k); }()), "big", false);  SNK_CHECK(38);
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            -3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()), "big", false);
+            SNK_CHECK(38);
     // L39: print(
     //          (5).to_bytes(),
     //          (513).to_bytes(3),
     //          (513).to_bytes(byteorder="little", length=2),
     //          True.to_bytes(2, "big"),
     //      )
-    snakehead::bytes tmp_1 = snakehead::int_to_bytes(5, 1, "big", false);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
-    snakehead::bytes tmp_2 = snakehead::int_to_bytes(513, 3, "big", false);
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(41);
-    snakehead::bytes tmp_3 = snakehead::int_to_bytes(513, 2, "little", false);
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
-    snakehead::bytes tmp_4 = snakehead::int_to_bytes(snakehead::Int(true), 2, "big", false);
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(43);
-    snakehead::print(
-            snakehead::line_arg(tmp_1),
-            snakehead::line_arg(tmp_2),
-            snakehead::line_arg(tmp_3),
-            snakehead::line_arg(tmp_4));  SNK_GC();
+    bytes tmp_1 = py::int_to_bytes(5, 1, "big", false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
+    bytes tmp_2 = py::int_to_bytes(513, 3, "big", false);  SNK_KEEP(tmp_2); SNK_CHECK_GC(41);
+    bytes tmp_3 = py::int_to_bytes(513, 2, "little", false);  SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
+    bytes tmp_4 = py::int_to_bytes(Int(true), 2, "big", false);  SNK_KEEP(tmp_4); SNK_CHECK_GC(43);
+    py::print(
+            py::line_arg(tmp_1),
+            py::line_arg(tmp_2),
+            py::line_arg(tmp_3),
+            py::line_arg(tmp_4));  SNK_GC();
     // L45: print(
     //          len((7).to_bytes(1000, "little")), (-7).to_bytes(20, "big", signed=True).hex()
     //      )
-    snakehead::bytes tmp_5 = snakehead::int_to_bytes(7, 1000, "little", false);
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(46);
-    snakehead::Int snk_u = snakehead::len(
-            snakehead::line_arg(tmp_5));  SNK_KEEP(snk_u);
-    snakehead::bytes tmp_6 = snakehead::int_to_bytes(-7, 20, "big", true);
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(46);
-    snakehead::print(snk_u, tmp_6.hex());  SNK_KEEP(snk_u); SNK_CHECK_GC(46);
+    bytes tmp_5 = py::int_to_bytes(7, 1000, "little", false);  SNK_KEEP(tmp_5); SNK_CHECK_GC(46);
+    Int snk_u = py::len(
+            py::line_arg(tmp_5));  SNK_KEEP(snk_u);
+    bytes tmp_6 = py::int_to_bytes(-7, 20, "big", true);  SNK_KEEP(tmp_6); SNK_CHECK_GC(46);
+    py::print(snk_u, tmp_6.hex());  SNK_KEEP(snk_u); SNK_CHECK_GC(46);
 }
 
 }  // namespace snk::int_to_bytes

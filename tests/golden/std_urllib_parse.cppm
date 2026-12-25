@@ -19,19 +19,16 @@ import snakehead;
 import urllib;
 import urllib.parse;
 
-export namespace snk::std_urllib_parse {
-
-inline constexpr const char* snk_file_ = "std_urllib_parse.py";
-
-}  // namespace snk::std_urllib_parse
-
 namespace snk::std_urllib_parse {
+
+namespace py = snakehead;
+using py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -43,7 +40,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -55,30 +52,30 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::std_urllib_parse {
 
-inline snakehead::str s{};
+inline str s{};
 inline bool snk_h_set_s{};
-inline snakehead::str query{};
-inline snakehead::str bad{};
+inline str query{};
+inline str bad{};
 inline bool snk_h_set_bad{};
-inline snakehead::str URL{};
+inline str URL{};
 inline ::snk::urllib::parse::ParseResult* r{};
 inline ::snk::urllib::parse::SplitResult* split{};
-inline snakehead::str ref{};
+inline str ref{};
 inline bool snk_h_set_ref{};
 inline ::snk::urllib::parse::SplitResult* parts{};
 inline bool snk_h_set_parts{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, s);
-    snakehead::trace(snk_h_tracer, query);
-    snakehead::trace(snk_h_tracer, bad);
-    snakehead::trace(snk_h_tracer, URL);
-    snakehead::trace(snk_h_tracer, r);
-    snakehead::trace(snk_h_tracer, split);
-    snakehead::trace(snk_h_tracer, ref);
-    snakehead::trace(snk_h_tracer, parts);
+    py::trace(tracer, s);
+    py::trace(tracer, query);
+    py::trace(tracer, bad);
+    py::trace(tracer, URL);
+    py::trace(tracer, r);
+    py::trace(tracer, split);
+    py::trace(tracer, ref);
+    py::trace(tracer, parts);
 }
 
 // std_urllib_parse.py's top, which the initialisation runs.

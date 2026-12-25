@@ -17,87 +17,92 @@ export module range_computed_step;
 
 import snakehead;
 
+namespace snk::range_computed_step {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::list;
+
+}  // namespace snk::range_computed_step
+
 export namespace snk::range_computed_step {
 
-inline constexpr const char* snk_file_ = "range_computed_step.py";
-
-inline snakehead::Int SIZE{};
-inline snakehead::Int size{};
-inline snakehead::Int i{};
+inline Int SIZE{};
+inline Int size{};
+inline Int i{};
 inline bool snk_h_set_i{};
-inline snakehead::Int a{};
-inline snakehead::Int b{};
-inline snakehead::Int k{};
+inline Int a{};
+inline Int b{};
+inline Int k{};
 inline bool snk_h_set_a{};
 inline bool snk_h_set_b{};
 inline bool snk_h_set_k{};
-inline snakehead::Int big{};
-inline snakehead::Int x{};
+inline Int big{};
+inline Int x{};
 inline bool snk_h_set_x{};
 inline bool verbose{};
 
 // L25: def gen(n: int, k: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct gen final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int n;
-    snakehead::Int k;
+    Int n;
+    Int k;
     std::int64_t snk_h_part_range_start_26_13 = 0;
-    snakehead::Int snk_h_part_range_stop_26_13;
-    snakehead::Int snk_h_part_range_step_26_13;
-    snakehead::Int snk_h_part_range_count_26_13;
-    snakehead::Int snk_h_part_range_at_26_13;
-    snakehead::Int i;
-    snakehead::Int floordiv_1;
-    snakehead::Int snk_h_part_range_at_26_13_from_1;
-    snakehead::Int snk_h_part_range_at_26_13_to_1;
-    snakehead::RangeLoop<true> snk_h_part_range_at_26_13_range_1;
+    Int snk_h_part_range_stop_26_13;
+    Int snk_h_part_range_step_26_13;
+    Int snk_h_part_range_count_26_13;
+    Int snk_h_part_range_at_26_13;
+    Int i;
+    Int floordiv_1;
+    Int snk_h_part_range_at_26_13_from_1;
+    Int snk_h_part_range_at_26_13_to_1;
+    py::RangeLoop<true> snk_h_part_range_at_26_13_range_1;
 
-    gen(snakehead::Int n, snakehead::Int k);
+    gen(Int n, Int k);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L10: def up(a: int, b: int, k: int) -> list[int]:
-snakehead::list<snakehead::Int> up(snakehead::Int a, snakehead::Int b, snakehead::Int k);
+list<Int> up(Int a, Int b, Int k);
 
 // L21: def down(a: int, b: int, k: int) -> list[int]:
-snakehead::list<snakehead::Int> down(snakehead::Int a, snakehead::Int b, snakehead::Int k);
+list<Int> down(Int a, Int b, Int k);
 
 // L33: def say(n: int) -> int:
 struct say_closure_0 {
-    snakehead::Int operator()(snakehead::Int n);
+    Int operator()(Int n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L32: def order() -> None:
 void order();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, SIZE);
-    snakehead::trace(snk_h_tracer, size);
-    snakehead::trace(snk_h_tracer, i);
-    snakehead::trace(snk_h_tracer, a);
-    snakehead::trace(snk_h_tracer, b);
-    snakehead::trace(snk_h_tracer, k);
-    snakehead::trace(snk_h_tracer, big);
-    snakehead::trace(snk_h_tracer, x);
+    py::trace(tracer, SIZE);
+    py::trace(tracer, size);
+    py::trace(tracer, i);
+    py::trace(tracer, a);
+    py::trace(tracer, b);
+    py::trace(tracer, k);
+    py::trace(tracer, big);
+    py::trace(tracer, x);
 }
 
 // range_computed_step.py's top, which the initialisation runs.

@@ -17,11 +17,16 @@ import snakehead;
 
 namespace snk::exit_literal {
 
+using py::Optional, py::ValueError, py::none;
+using py::operator*;
+
+constexpr const char* snk_file_ = "exit_literal.py";
+
 // L7: def __enter__(self) -> None:
 SNK_SMALL void Quiet::enter_() {}
 
 // L10: def __exit__(self, a: object, b: object, c: object) -> Literal[True]:
-SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
+SNK_SMALL bool Quiet::exit_(BaseException*)
 {
     return true;
 }
@@ -30,30 +35,30 @@ SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
 SNK_SMALL void Loud::enter_() {}
 
 // L18: def __exit__(self, a: object, b: object, c: object) -> Literal[False]:
-SNK_SMALL bool Loud::exit_(snakehead::BaseException*)
+SNK_SMALL bool Loud::exit_(BaseException*)
 {
     SNK_DEF("__exit__", 18, bool);
 
-    snakehead::print("out");
+    py::print("out");
     return false;
 }
 
 // L23: def after() -> int:
-snakehead::Int after()
+Int after()
 {
-    SNK_DEF("after", 23, snakehead::Int);
-    SNK_ROOTS((snakehead::stack<Quiet>) quiet_obj, (snakehead::Int) result, (snakehead::Int) y,
-            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) tmp_1);
+    SNK_DEF("after", 23, Int);
+    SNK_ROOTS((py::stack<Quiet>) quiet_obj, (Int) result, (Int) y, (py::shadow::ErasedWide) held,
+            (Int) tmp_1);
 
-    snakehead::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
-    snakehead::Int result = 0;  SNK_KEEP(result);
+    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
+    Int result = 0;  SNK_KEEP(result);
     bool returning = false;
-    snakehead::Int y = 1;  SNK_KEEP(y);
+    Int y = 1;  SNK_KEEP(y);
     {
-        auto&& snk_held_1 = quiet_obj.make();  SNK_KEEP(snk_held_1); SNK_GC();
-        SNK_WITH_ASKED(snk_held_1, 25, void) {
+        auto&& held = quiet_obj.make();  SNK_KEEP(held); SNK_GC();
+        SNK_WITH_ASKED(held, 25, void) {
             // L26: y = int("a")
-            snakehead::Int tmp_1 = snakehead::parse_int("a");  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+            Int tmp_1 = py::parse_int("a");  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
             y = tmp_1;  SNK_KEEP(y);
             result = 5;  SNK_KEEP(result);
             returning = true;
@@ -68,54 +73,49 @@ snakehead::Int after()
 }
 
 // L31: def narrowed() -> str:
-snakehead::str narrowed()
+str narrowed()
 {
-    SNK_DEF("narrowed", 31, snakehead::str);
-    SNK_ROOTS((snakehead::stack<Quiet>) quiet_obj, (std::variant<snakehead::Int, std::monostate>) x,
-            (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) tmp_1,
-            (snakehead::str) value_1, (snakehead::str) tmp_2);
+    SNK_DEF("narrowed", 31, str);
+    SNK_ROOTS((py::stack<Quiet>) quiet_obj, (Optional<Int>) x, (py::shadow::ErasedWide) held,
+            (Int) tmp_1, (str) value_1, (str) tmp_2);
 
-    snakehead::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
-    std::variant<snakehead::Int, std::monostate> x =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};  SNK_KEEP(x);
+    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
+    Optional<Int> x = Optional<Int>{py::nothing};  SNK_KEEP(x);
     {
-        auto&& snk_held_2 = quiet_obj.make();  SNK_KEEP(snk_held_2); SNK_GC();
-        SNK_WITH(snk_held_2, 33, void) {
+        auto&& held = quiet_obj.make();  SNK_KEEP(held); SNK_GC();
+        SNK_WITH(held, 33, void) {
             // L34: print(int("b"))
-            snakehead::Int tmp_1 = snakehead::parse_int("b");  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-            snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-            x = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1};
-                    SNK_KEEP(x);
+            Int tmp_1 = py::parse_int("b");  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
+            py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
+            x = Optional<Int>{py::some, 1};  SNK_KEEP(x);
         } SNK_END_WITH
     }
             SNK_PASS();
     // L36: return "none" if x is None else str(x + 1)
-    snakehead::str value_1;  SNK_KEEP(value_1);
-    if (x.index() == 1) {
+    str value_1;  SNK_KEEP(value_1);
+    if (x == none) {
         value_1 = "none";  SNK_KEEP(value_1);
     } else {
-        snakehead::str tmp_2 = snakehead::to_str(*std::get_if<0>(&x) + 1);
-                SNK_KEEP(tmp_2, x); SNK_CHECK_GC(36);
+        str tmp_2 = py::to_str(*x + 1);  SNK_KEEP(tmp_2, x); SNK_CHECK_GC(36);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L39: def loud(text: str) -> int:
-snakehead::Int loud(snakehead::str text)
+Int loud(str text)
 {
-    SNK_DEF("loud", 39, snakehead::Int);
-    SNK_ROOTS(text, (snakehead::stack<Loud>) loud_obj, (snakehead::Int) result,
-            (snakehead::shadow::ErasedWide) snk_held_3, (snakehead::Int) tmp_1);
+    SNK_DEF("loud", 39, Int);
+    SNK_ROOTS(text, (py::stack<Loud>) loud_obj, (Int) result, (py::shadow::ErasedWide) held,
+            (Int) tmp_1);
 
-    snakehead::stack<Loud> loud_obj;  SNK_KEEP(loud_obj);
-    snakehead::Int result = 0;  SNK_KEEP(result);
+    py::stack<Loud> loud_obj;  SNK_KEEP(loud_obj);
+    Int result = 0;  SNK_KEEP(result);
     {
-        auto&& snk_held_3 = loud_obj.make();  SNK_KEEP(snk_held_3); SNK_GC();
-        SNK_WITH(snk_held_3, 40, void) {
+        auto&& held = loud_obj.make();  SNK_KEEP(held); SNK_GC();
+        SNK_WITH(held, 40, void) {
             // L41: return int(text)
-            snakehead::Int tmp_1 = snakehead::parse_int(text);
-                    SNK_KEEP(tmp_1, text); SNK_CHECK_GC(41);
+            Int tmp_1 = py::parse_int(text);  SNK_KEEP(tmp_1, text); SNK_CHECK_GC(41);
             result = tmp_1;  SNK_KEEP(result);
         } SNK_END_WITH
     }
@@ -126,23 +126,21 @@ snakehead::Int loud(snakehead::str text)
 // exit_literal.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((snakehead::Int) after_1, (snakehead::str) narrowed_1, (snakehead::str) tmp_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) after_1, (str) narrowed_1, (str) tmp_1);
 
     // L44: print(after(), narrowed(), loud("3"))
 
-    snakehead::Int after_1 = ::snk::exit_literal::after();  SNK_KEEP(after_1); SNK_CHECK_GC(44);
-    snakehead::str narrowed_1 = ::snk::exit_literal::narrowed();
-            SNK_KEEP(narrowed_1); SNK_CHECK(44);
-    snakehead::Int loud_1 = ::snk::exit_literal::loud("3");  SNK_CHECK(44);
-    snakehead::print(after_1, narrowed_1, loud_1);
+    Int after_1 = exit_literal::after();  SNK_KEEP(after_1); SNK_CHECK_GC(44);
+    str narrowed_1 = exit_literal::narrowed();  SNK_KEEP(narrowed_1); SNK_CHECK(44);
+    Int loud_1 = exit_literal::loud("3");  SNK_CHECK(44);
+    py::print(after_1, narrowed_1, loud_1);
             SNK_KEEP(after_1, narrowed_1); SNK_DROP(narrowed_1); SNK_CHECK_GC(44);
     SNK_TRY {
-        ::snk::exit_literal::loud("c");  SNK_CHECK(46);
-    } SNK_EXCEPT(snakehead::ValueError, e) {
+        exit_literal::loud("c");  SNK_CHECK(46);
+    } SNK_EXCEPT(ValueError, e) {
         // L48: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-        snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(48);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
+        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(48);
     } SNK_END_TRY
 }
 
@@ -150,14 +148,14 @@ void snk_h_top()
 //         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -166,24 +164,21 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::exit_literal::snk_h_init();  SNK_CHECK(44);
+    exit_literal::snk_h_init();  SNK_CHECK(44);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Quiet::trace_fields(snakehead::Tracer&) const {}
+void Quiet::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0,
-        &Quiet::descriptor};
-const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
-        snakehead::type_id("__main__", "Quiet"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Quiet>};
+const py::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0, &Quiet::descriptor};
+const py::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
+        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>};
 
-void Loud::trace_fields(snakehead::Tracer&) const {}
+void Loud::trace_fields(py::Tracer&) const {}
 
-const snakehead::GcType Loud::gc_type{sizeof(Loud), nullptr, nullptr, false, 0, &Loud::descriptor};
-const snakehead::Descriptor Loud::descriptor{"Loud", nullptr, &Loud::gc_type, "__main__",
-        snakehead::type_id("__main__", "Loud"), snakehead::Kind::Class, 0,
-        snakehead::object_offset_of<Loud>};
+const py::GcType Loud::gc_type{sizeof(Loud), nullptr, nullptr, false, 0, &Loud::descriptor};
+const py::Descriptor Loud::descriptor{"Loud", nullptr, &Loud::gc_type, "__main__",
+        py::type_id("__main__", "Loud"), py::Kind::Class, 0, py::object_offset_of<Loud>};
 
 }  // namespace snk::exit_literal

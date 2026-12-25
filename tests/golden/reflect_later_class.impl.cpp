@@ -19,11 +19,15 @@ import snakehead;
 
 namespace snk::reflect_later_class {
 
+using py::Any, py::dict, py::str;
+
+constexpr const char* snk_file_ = "reflect_later_class.py";
+
 // L6: def __init__(self) -> None:
 SNK_SMALL void A::init_()
 {
-    n = 1;
-    b = nullptr;
+    this->n = 1;
+    this->b = nullptr;
 }
 
 // L12: def __init__(self, a: A) -> None:
@@ -37,38 +41,32 @@ void main()
 {
     SNK_DEF("main", 16, void);
 
-    A* a = snakehead::init(snakehead::make<A>());
-    a->b = snakehead::init(snakehead::make<B>(), a);
-    snakehead::str k;
-            SNK_ROOTS(a, k, (snakehead::dict<snakehead::str, snakehead::Any>) tmp_1,
-                    (snakehead::str) k_item_1,
-                    (snakehead::dict<snakehead::str, snakehead::Any>) tmp_2,
-                    (snakehead::shadow::ErasedWide) snk_held_1,
-                    (std::pair<snakehead::str, snakehead::Any>) snk_h_item21_8);
+    A* a = py::init(py::make<A>());
+    a->b = py::init(py::make<B>(), a);
+    str k;
+            SNK_ROOTS(a, k, (dict<str, Any>) tmp_1, (str) k_item_1, (dict<str, Any>) tmp_2,
+                    (py::shadow::ErasedWide) held, (std::pair<str, Any>) item21_8);
     // L19: for k in vars(a):
     //          print(k)
-    snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(a);
-            SNK_KEEP(tmp_1, a); SNK_CHECK_GC(19);
-    for (snakehead::str k_item_1 : tmp_1) {  SNK_KEEP(k_item_1); SNK_GC();
+    dict<str, Any> tmp_1 = py::reflect::vars(a);  SNK_KEEP(tmp_1, a); SNK_CHECK_GC(19);
+    for (str k_item_1 : tmp_1) {  SNK_KEEP(k_item_1); SNK_GC();
         k = k_item_1;  SNK_KEEP(k); SNK_POLL(19);
-        snakehead::print(k);  SNK_KEEP(k); SNK_CHECK(20);
+        py::print(k);  SNK_KEEP(k); SNK_CHECK(20);
     }
             SNK_DROP(tmp_1);
     // L21: for k, v in vars(a.b).items():
     //          print(k)
-    SNK_REQUIRE(snakehead::not_none_ok(a->b, "field 'b' of 'A'", "B"), 21);  SNK_GC();
-    snakehead::dict<snakehead::str, snakehead::Any> tmp_2 =
-            snakehead::reflect::vars(snakehead::not_none(a->b));
+    SNK_REQUIRE(py::not_none_ok(a->b, "field 'b' of 'A'", "B"), 21);  SNK_GC();
+    dict<str, Any> tmp_2 = py::reflect::vars(py::not_none(a->b));
             SNK_KEEP(tmp_2); SNK_DROP(a); SNK_CHECK_GC(21);
     {
-        auto&& snk_held_1 = tmp_2.items();  SNK_KEEP(snk_held_1); SNK_GC();
-        for (std::pair<snakehead::str, snakehead::Any> snk_h_item21_8 : snk_held_1) {
-                    SNK_KEEP(snk_h_item21_8); SNK_GC_POLL(21);
+        auto&& held = tmp_2.items();  SNK_KEEP(held); SNK_GC();
+        for (std::pair<str, Any> item21_8 : held) {  SNK_KEEP(item21_8); SNK_GC_POLL(21);
             // L21: for k, v in vars(a.b).items():
-            std::pair<snakehead::str, snakehead::Any> values_1 = snk_h_item21_8;
+            std::pair<str, Any> values_1 = item21_8;
             k = values_1.first;  SNK_KEEP(k);
-            snakehead::Any v = values_1.second;
-            snakehead::print(k);  SNK_KEEP(k); SNK_CHECK(22);
+            Any v = values_1.second;
+            py::print(k);  SNK_KEEP(k); SNK_CHECK(22);
         }
     }
 }
@@ -78,21 +76,21 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::reflect_later_class::main();  SNK_CHECK_GC(25);
+    reflect_later_class::main();  SNK_CHECK_GC(25);
 }
 
 // The module's initialisation (reflect_later_class.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -101,33 +99,31 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::reflect_later_class::snk_h_init();  SNK_CHECK(25);
+    reflect_later_class::snk_h_init();  SNK_CHECK(25);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(snakehead::Tracer& t) const
+void A::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->b);
+    py::trace(t, this->n);
+    py::trace(t, this->b);
 }
 
-void B::trace_fields(snakehead::Tracer& t) const
+void B::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->a);
+    py::trace(t, this->a);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), &snakehead::trace_object<B>, nullptr, false, 0,
-        &B::descriptor};
-const snakehead::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
-        snakehead::type_id("__main__", "B"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<B>, 0, nullptr, &B_table_};
-const snakehead::GcType A::gc_type{sizeof(A), &snakehead::trace_object<A>, nullptr, false, 0,
-        &A::descriptor};
-const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-        snakehead::type_id("__main__", "A"), snakehead::Kind::Class,
-        snakehead::DescFlags::closed | snakehead::DescFlags::complete,
-        snakehead::object_offset_of<A>, 0, nullptr, &A_table_};
+const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, nullptr, false, 0, &B::descriptor};
+const py::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<B>, 0, nullptr,
+        &B_table_};
+const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<A>, 0, nullptr,
+        &A_table_};
 
 }  // namespace snk::reflect_later_class

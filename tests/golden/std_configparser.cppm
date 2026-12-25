@@ -17,19 +17,16 @@ export module std_configparser;
 import snakehead;
 import configparser;
 
-export namespace snk::std_configparser {
-
-inline constexpr const char* snk_file_ = "std_configparser.py";
-
-}  // namespace snk::std_configparser
-
 namespace snk::std_configparser {
+
+namespace py = snakehead;
+using py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -41,7 +38,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -55,18 +52,18 @@ export namespace snk::std_configparser {
 
 // L107: class KeepCase(ConfigParser):
 struct KeepCase : ::snk::configparser::ConfigParser {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L108: def optionxform(self, optionstr: str) -> str:
-    SNK_SMALL snakehead::str optionxform(snakehead::str optionstr) override;
+    SNK_SMALL str optionxform(str optionstr) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::str TEXT_{};
-inline snakehead::str INI{};
-inline snakehead::str OUT_{};
+inline str TEXT_{};
+inline str INI{};
+inline str OUT_{};
 
 // L34: def basics() -> None:
 void basics();
@@ -84,11 +81,11 @@ void options();
 void files();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, TEXT_);
-    snakehead::trace(snk_h_tracer, INI);
-    snakehead::trace(snk_h_tracer, OUT_);
+    py::trace(tracer, TEXT_);
+    py::trace(tracer, INI);
+    py::trace(tracer, OUT_);
 }
 
 // std_configparser.py's top, which the initialisation runs.

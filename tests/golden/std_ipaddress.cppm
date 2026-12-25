@@ -16,19 +16,16 @@ export module std_ipaddress;
 import snakehead;
 import ipaddress;
 
-export namespace snk::std_ipaddress {
-
-inline constexpr const char* snk_file_ = "std_ipaddress.py";
-
-}  // namespace snk::std_ipaddress
-
 namespace snk::std_ipaddress {
+
+namespace py = snakehead;
+using py::Int, py::list, py::set, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -40,7 +37,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -52,37 +49,37 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::std_ipaddress {
 
-inline snakehead::list<snakehead::str> FOURS = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::list<snakehead::str> SIXES = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::str text{};
+inline list<str> FOURS = list<str>::of_object(nullptr);
+inline list<str> SIXES = list<str>::of_object(nullptr);
+inline str text{};
 inline bool snk_h_set_text{};
 inline ::snk::ipaddress::IPv4Address* four{};
 inline bool snk_h_set_four{};
 inline ::snk::ipaddress::IPv6Address* six{};
 inline bool snk_h_set_six{};
-inline snakehead::set<::snk::ipaddress::IPv4Address*> seen =
-        snakehead::set<::snk::ipaddress::IPv4Address*>::of_object(nullptr);
-inline snakehead::list<snakehead::str> bad = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::Int which{};
+inline set<::snk::ipaddress::IPv4Address*> seen =
+        set<::snk::ipaddress::IPv4Address*>::of_object(nullptr);
+inline list<str> bad = list<str>::of_object(nullptr);
+inline Int which{};
 inline bool snk_h_set_which{};
-inline snakehead::Int n{};
+inline Int n{};
 inline bool snk_h_set_n{};
 
 // L11: def flags(a: IPv4Address | IPv6Address) -> None:
 void flags(std::variant<::snk::ipaddress::IPv4Address*, ::snk::ipaddress::IPv6Address*> a);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, FOURS);
-    snakehead::trace(snk_h_tracer, SIXES);
-    snakehead::trace(snk_h_tracer, text);
-    snakehead::trace(snk_h_tracer, four);
-    snakehead::trace(snk_h_tracer, six);
-    snakehead::trace(snk_h_tracer, seen);
-    snakehead::trace(snk_h_tracer, bad);
-    snakehead::trace(snk_h_tracer, which);
-    snakehead::trace(snk_h_tracer, n);
+    py::trace(tracer, FOURS);
+    py::trace(tracer, SIXES);
+    py::trace(tracer, text);
+    py::trace(tracer, four);
+    py::trace(tracer, six);
+    py::trace(tracer, seen);
+    py::trace(tracer, bad);
+    py::trace(tracer, which);
+    py::trace(tracer, n);
 }
 
 // std_ipaddress.py's top, which the initialisation runs.
