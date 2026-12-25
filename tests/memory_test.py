@@ -83,17 +83,22 @@ WAYS = {
     # a machine integer past the small ints, stored as an int; a loop over a range past them, whose step makes them
     "machine_integer_stored": ("class Held:\n    def __init__(self) -> None:\n        self.n = 0\n\n\ndef hold(h: Held, n: int) -> None:\n    top = 2 ** 62\n    for i in range(n):\n        if i == 5:\n            top = 2 ** 62 + 3\n        h.n = top\n", "if i == 0:\n    hold(Held(), 3000000)"),
     "range_past_the_small": ("def count(a: int, b: int) -> int:\n    t = 0\n    for i in range(a, b):\n        if i == 7:\n            t = 1\n    return t\n", "if i == 0:\n    t += count(2 ** 62, 2 ** 62 + 3000000)"),
+    # a character past ASCII, read from a str: a new one each time, small (MANY times)
+    "character_read": ("", "k = wide[i % 5]\nt += len(k)"),
+    "character_compared": ("", "if wide[i % 5] < \"b\":\n    t += 1"),
+    "character_in_a_function": ("def at(x: str, n: int) -> str:\n    return x[n]\n", "t += len(at(wide, i % 5))"),
     # (what it makes on the way down is garbage at once)
     "recursion": ("def plus_one(a: int) -> int:\n    return a + 1\n\n\ndef down(n: int, a: int) -> int:\n    if n == 0:\n        return 0\n    c = plus_one(a) & 7\n    return down(n - 1, a) + c\n",
                   "if i % 200 == 0:\n    t += down(200, huge)"),
 }
 
 
-MANY = {"int_of_a_float": 2000000, "big_constant": 3000000, "field_list_display": 2000000, "field_dict_display": 1000000, "field_closure": 3000000, "local_display": 3000000}
+MANY = {"character_read": 8000000, "character_compared": 8000000, "character_in_a_function": 8000000,
+        "int_of_a_float": 2000000, "big_constant": 3000000, "field_list_display": 2000000, "field_dict_display": 1000000, "field_closure": 3000000, "local_display": 3000000}
 # what a step uses that is made before the loop
 MADE = {"b.": "b = Slots()", "loud[": "loud: dict[Loud, int] = {}", "heavy[": "heavy: dict[Heavy, int] = {Heavy(5): 1}\n    hk = Heavy(5)", "with g:": "g = Guard()",
         "blob": "blob = b\"b\" * 500000", "room": "room = bytearray(500000)", "table": "table = {k: k for k in range(5000)}", "row": "row = tuple([k for k in range(65536)])",
-        "group": "group = {k for k in range(8000)}", "line": "line = [k for k in range(65536)]"}
+        "group": "group = {k for k in range(8000)}", "line": "line = [k for k in range(65536)]", "wide": "wide = \"\u65e5\u672c\u8a9e\u00e9a\""}
 
 
 # a loop below a call made on a value of no known type (`# snakehead: dynamic`): each callee runs
