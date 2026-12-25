@@ -332,12 +332,20 @@ inline float from_w<float>(Word w) { return static_cast<float>(w.f); }
 template <class T>
 inline list<T> list_at(Object* o) { return list<T>::of_object(static_cast<ListObject<T>*>(o)); }
 
+// a list's type: of one that is typed code's copy of dynamic code's, the type it would have (dynamic.hpp, CopyType)
+inline const snakehead::gc::Type* plain_type(const Object* o)
+{
+    const snakehead::gc::Type* const t = o->type;
+    return t->id == snakehead::detail::copy_type ? static_cast<const snakehead::dyn::CopyType*>(t)->plain : t;
+}
+
 // f(list<T>) for the list's element type; o is no typed list held by an Any, which typed code's registers never
 // hold: its loops do not ask
 template <class F>
 decltype(auto) visit_own_list(Object* o, F&& f)
 {
     const auto* t = o->type;
+again:
     if (t == &ListObject<Int>::gc_type)
         return f(list_at<Int>(o));
     if (t == &ListObject<double>::gc_type)
@@ -362,6 +370,10 @@ decltype(auto) visit_own_list(Object* o, F&& f)
     if (t == &ListObject<float>::gc_type)
         return f(list_at<float>(o));
 #endif
+    if (t != &ListObject<Word>::gc_type && t->id == snakehead::detail::copy_type) [[unlikely]] {
+        t = plain_type(o);   // (no call here: the callers stay leaves)
+        goto again;
+    }
     return f(list_at<Word>(o));
 }
 // ... of any list
@@ -408,7 +420,7 @@ const snakehead::gc::Type* list_type_of(int kind);
 // of a list at a narrower width
 inline list<Int> ints_of(Object* o)
 {
-    if (o->type == &ListObject<Int>::gc_type)
+    if (plain_type(o) == &ListObject<Int>::gc_type)
         return list_at<Int>(o);
     list<Int> out;
     visit_list(o, [&](auto l) {
@@ -419,7 +431,7 @@ inline list<Int> ints_of(Object* o)
 }
 inline list<double> floats_of(Object* o)
 {
-    if (o->type == &ListObject<double>::gc_type)
+    if (plain_type(o) == &ListObject<double>::gc_type)
         return list_at<double>(o);
     list<double> out;
     visit_list(o, [&](auto l) {
@@ -969,6 +981,7 @@ inline bool td_has(Object* o, std::int64_t k)
 
 namespace {
 
+Word hand_word(Word x, Int levels);   // (dynamic.inc)
 // Whether field i of o is set: always, but in an object that records its fields' writes (item
 // 6), where its "<set>" bit says
 bool field_is_set(Object* o, std::uint32_t i);
@@ -2178,6 +2191,9 @@ constexpr NativeEntry native_table[] = {
     {"str.title", NV(x) *r = of_str(as_str(a[0]).title()); NE},
     {"str.capitalize", NV(x) *r = of_str(as_str(a[0]).capitalize()); NE},
     {"list.pop", NV(x) *r = visit_list(a[0].p, [&](auto l) { return to_w(n > 1 ? l.pop(iv(a[1])) : l.pop()); }); NE},
+    {"dyn.hand", NV(x) *r = hand_word(a[0], iv(a[1])); NE},
+    {"dyn.handed", NV(x) snakehead::handed_now = 0; *r = a[0]; NE},
+    {"list.own", NV(x) if (a[0].p != nullptr) snakehead::dyn::changing_typed(a[0].p); *r = wi(0); NE},
     {"list.erase", NV(x) visit_list(a[0].p, [&](auto l) { l.erase(iv(a[1])); }); *r = wi(0); NE},
     {"list.insert", NV(x)
         visit_list(a[0].p, [&](auto l) {
@@ -2188,7 +2204,7 @@ constexpr NativeEntry native_table[] = {
     {"list.extend", NV(x)
         visit_list(a[0].p, [&](auto l) {
             using T = std::remove_cvref_t<decltype(l.pop())>;
-            if (a[1].p->type == &ListObject<T>::gc_type)
+            if (plain_type(a[1].p) == &ListObject<T>::gc_type)
                 l.extend(list_at<T>(a[1].p));
             else {   // (another kind: element by element)
                 std::vector<Word> v;
@@ -2312,7 +2328,7 @@ constexpr NativeEntry native_table[] = {
     // path's (list_fsum adds as CPython does, with compensation)
     {"sum_i", NV(x)
         Int start = n > 1 ? iv(a[1]) : Int(0);
-        if (a[0].p->type == &ListObject<Int>::gc_type)
+        if (plain_type(a[0].p) == &ListObject<Int>::gc_type)
             *r = wI(list_sum(list_at<Int>(a[0].p), start));
         else {
             list_each(a[0].p, [&](Word w) { start = start + iv(w); });
@@ -2321,7 +2337,7 @@ constexpr NativeEntry native_table[] = {
         NE},
     {"sum_f", NV(x)
         const double start = n > 1 ? a[1].f : 0.0;
-        if (a[0].p->type == &ListObject<double>::gc_type)
+        if (plain_type(a[0].p) == &ListObject<double>::gc_type)
             *r = wf(list_fsum(list_at<double>(a[0].p), start));
         else {
             double s = start;
@@ -4149,7 +4165,7 @@ inline bool is_list_object(const Object* o)
         || t == &ListObject<bool>::gc_type || t == &ListObject<Object*>::gc_type || t == &ListObject<std::uint8_t>::gc_type
         || t == &ListObject<std::int8_t>::gc_type || t == &ListObject<std::int16_t>::gc_type
         || t == &ListObject<std::uint16_t>::gc_type || t == &ListObject<std::int32_t>::gc_type
-        || t == &ListObject<std::uint32_t>::gc_type || t == &ListObject<float>::gc_type || t == &FieldListW::gc_type || snakehead::dyn::is_lent(o);
+        || t == &ListObject<std::uint32_t>::gc_type || t == &ListObject<float>::gc_type || t == &FieldListW::gc_type || snakehead::dyn::is_lent(o) || snakehead::dyn::is_copy(o);
 }
 inline bool is_dict_object(const Object* o) { return is_dict_type_s(o->type) || is_dict_type_i(o->type) || is_a_dict(o); }
 
@@ -4801,7 +4817,7 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
             const snakehead::gc::Type* narrow = im->types[what].b != 0 ? list_type_of(static_cast<int>(im->types[what].b)) : want;
             if (k == A_OBJ && is_typed_ref(w.p))
                 w = wp(want == &ListObject<Word>::gc_type ? any_list_of(w.p) : typed_ref_of(w.p));
-            ok = k == A_OBJ && (w.p->type == want || w.p->type == narrow || is_any_list(w.p));   // (or a list of dynamic code)
+            ok = k == A_OBJ && (plain_type(w.p) == want || plain_type(w.p) == narrow || is_any_list(w.p));   // (or a list of dynamic code)
             *out = w;
             break;
         }

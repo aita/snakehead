@@ -1530,7 +1530,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "walk_follow_symlinks"
         ).split()},
         **{f"CompatiblePathTest.test_{t}": "a statement in a class's body" for t in (
-            "truediv rtruediv"
+            "truediv"
         ).split()},
     },
     "pathlib.windows": {
@@ -1571,7 +1571,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "walk_follow_symlinks"
         ).split()},
         **{f"CompatiblePathTest.test_{t}": "a statement in a class's body" for t in (
-            "truediv rtruediv"
+            "truediv"
         ).split()},
     },
     "pathlib": {
@@ -1654,7 +1654,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "with_name_empty with_stem_empty"
         ).split()},
         **{f"CompatiblePathTest.test_{t}": "a statement in a class's body" for t in (
-            "truediv rtruediv"
+            "truediv"
         ).split()},
     },
     "shutil": {

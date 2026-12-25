@@ -135,7 +135,7 @@ let run ?(vm = false) (p : program) : report =
   run_all ~vm (List.filter (fun (r : Rewrite.t) -> not (List.mem r.name !off)) rewrites) p
 
 (* What a program with dynamic code is, checked, whatever the switches say (Lend) *)
-let () = Semantic.Front.lend := fun p -> Semantic.Given.fix p; ignore (run_all ~vm:false [ Lend.rewrite ] p)
+let () = Semantic.Front.lend := fun p -> Semantic.Given.fix p; Lend.prepare p; ignore (run_all ~vm:false [ Lend.rewrite; Lend.own; Lend.hand ] p)
 
 (* snakehead check --opts: a line for each candidate *)
 let lines (vs : Rewrite.verdict list) =

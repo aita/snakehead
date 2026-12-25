@@ -236,8 +236,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   These refuse programs that no difference would have shown in: the compiler does not know that nobody looks at `xs` again.
   Without an error: a change that typed code makes in a later call to a list it kept (`s = Stack(xs)`, then `s.push(1)`:
   `xs` does not have the 1), and one that it makes to a list a dynamic function returned, if that function's module holds
-  the list too; and a change that dynamic code itself makes to typed code's new list (`s.items.append(1)`, or the list a
-  typed function gave back), which `xs` does not have either.
+  the list too.
+  A change that dynamic code makes to typed code's new list (`s.items.append(1)`, or the list a typed function gave
+  back) is a `TypeError` as one of `xs` is, whatever has the list in it, and so is `xs is s.items`, which CPython
+  answers with `True`. The error may come where the loop with the change begins, before its first turn. A list written where typed
+  code is given it (`s.items = [1]`, `s.rows.append([2])`, `f([3])`) is nobody else's, and there is no error; one with a
+  name first is (`t = [1]`, `s.items = t`), though `t` is not used again.
 - A dict of dynamic code that typed code takes as a `dict[str, Any]` (an argument, a field, `isinstance(x, dict)`) is one
   dict for both, and takes no key but a str from then on: `d[1] = x` in dynamic code is a `TypeError`, at that store,
   that names the hint; give typed code `dict(d)` where the dict has other keys later. Where the typed code only reads its
