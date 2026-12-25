@@ -3,7 +3,7 @@
 # shift counts: 346 of 348; 219 of 219; 61 of 65
 # pop()s: 111 of 131; 96 of 116; 66 of 70
 # bounds: 22450 of 23688; none claimed; none claimed
-# programs with threads, not checked: 101 of 1350; 100 of 1329; 87 of 1222
+# programs with threads, not checked: 103 of 1354; 102 of 1333; 89 of 1226
 tests/cases/abstract_class_methods.py:
 tests/cases/alias_beside_module_var.py:
 tests/cases/any_bytes.py:
@@ -12,6 +12,7 @@ tests/cases/any_features.py:
 tests/cases/any_structural.py:
   main: index (x3)
 tests/cases/any_values.py:
+tests/cases/assert_empty_text.py:
 tests/cases/assert_narrowing.py:
 tests/cases/assert_nul_message.py:
 tests/cases/assign_reads_first.py:
@@ -1952,6 +1953,7 @@ tests/cases/super_init_skipped_vars.py:
 tests/cases/super_init_skipped_wide.py:
 tests/cases/super_init_skipped_word_edges.py:
 tests/cases/super_view_methods.py:
+tests/cases/suspended_at_end.py:
 tests/cases/system_exit.py:
 tests/cases/system_exit_alias.py:
 tests/cases/system_exit_message.py:
@@ -1988,6 +1990,8 @@ tests/cases/threads_dataclass.py:
 tests/cases/threads_dynamic.py:
   a program with threads, not checked
 tests/cases/threads_dynamic_fields.py:
+  a program with threads, not checked
+tests/cases/threads_dynamic_places.py:
   a program with threads, not checked
 tests/cases/threads_dynamic_shared.py:
   a program with threads, not checked
@@ -2659,6 +2663,8 @@ tests/corpus/dunder_raises.py:
   deque.__setitem__: index (x2)
   deque._fill_left: index
   deque._fill_right: index
+tests/corpus/large_frames.py:
+  a program with threads, not checked
 tests/corpus/mandel_jobs.py:
   main: index (x3)
 tests/corpus/paths.py:
