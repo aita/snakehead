@@ -5,8 +5,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 **Status: proposed** (2026-12-25). Nothing of it is built; the measurements are of trials that were not kept.
 
 A program compiled to C++ loads a module as bytecode and runs it on the VM, in one heap: a list that one
-side makes, the other changes ([SPEC.md](../../SPEC.md) 10, item 5 of 0.4). Three steps: the VM on the
-desktop's collector, the form of an `Any`, the objects. Each is useful if the next one slips (section 6).
+side makes, the other changes ([SPEC.md](../../SPEC.md) 10, item 5 of 0.4). Two parts that do not wait for each other: the
+**border**, tried first with the mini collector (`--gc mini`, which a compiled program can be built with today), and the VM on the
+desktop's **collector**. One form of an `Any` in both is not a condition for either.
 
 ## 1. What makes it smaller than it looks
 
@@ -16,19 +17,72 @@ that border exists: dynamic code in C++ reads a class through its `ClassTable`, 
 through its `FuncObj` (`runtime/include/snakehead/dynamic.hpp`). The VM needs no layout of a compiled class, of
 a value class or of a `list[tuple[int, str]]`: it asks the functions that C++'s dynamic code asks.
 
-What it does need is that an `Any` means the same thing in both, and that one collector sees both.
+The VM is on the same runtime already: strs, ints, typed lists and exceptions are the same objects in both.
 
 ## 2. Recommendation
 
 | | proposal | instead of |
 |---|---|---|
+| an `Any` | each side keeps its form, 16 bytes and one word; converted at the border, as `to_any` and `from_any` do now | one form in both: a question of speed, for later (section 5) |
+| containers of `Any`s | by reference: never copied where they can be changed | a copy, whose changes the other side does not see |
 | words of no known kind, in registers and on the C stack under a nested loop | the desktop's collector learns to tell a word that is an object | exact maps of the registers |
-| an `Any` in a list, a dict, a set or a tuple | the runtime's 16 bytes, in both | one word in both |
-| an `Any` in a register of the VM | the NaN box, as now; converted where it is loaded and stored | 16 bytes |
-| the VM's own containers of `Any`s, on a desktop | the runtime's: `list[Any]`, `dict[Any, Any]`, set, tuple | a second kind, converted at the border |
-| boards | nothing changes: mini collector, one word everywhere | |
+| boards | nothing changes: mini collector, words everywhere | |
 
-## 3. Step 1: the VM on the desktop's collector
+## 3. The border
+
+What crosses is one `Any`. What it holds decides:
+
+| | today | what is missing |
+|---|---|---|
+| int, float, bool, None, str, bytes, a type | converted (`to_any`, `from_any` in `runtime/vm/vm.cpp`) | |
+| an exception | the same object, pending in one context: a call returns with one pending, and each side tests | the traceback's entries of both sides in order |
+| a tuple | the runtime's is copied into the VM's | the way back, a copy too. It cannot change, so only `is` can tell |
+| an object of a compiled class, a value class in its box | the pointer passes; the VM's attribute lookup knows its own classes only, and ends in an AttributeError | the VM's four ends (get, set, delete, call a method) ask the class's `ClassTable` before that error. A value class is the copy in its box, as for C++'s dynamic code |
+| a typed list of the program's | compiled code hands it as a `FieldList`: the list by reference, with the functions of a `ListKind` | the VM's list operations ask those functions |
+| `list[Any]`, `dict` and `set` | **not shared**: the pointer passes, but the VM's elements are words of 8 bytes and the runtime's are 16. Each side would read the other's memory wrongly | below |
+| a function, a bound method, a generator | each side has its own | a `FuncObj` whose `invoke` pushes a frame of the VM's and runs a nested loop; a `DynIterator` over a generator; the VM calls a `FuncObj` with `Any`s in a rooted array |
+| a class of the loaded module, and its objects | the `VClass` holds a `Descriptor`, which `isinstance`, `except` and an error's text read | a `ClassTable` made when the class is, so that compiled code can read, set and call by name. Its entries need the member's index beside the object, as one C++ function serves all |
+
+The `VClass` need not become the runtime's descriptor. A loaded class may derive from a compiled one only where that has a glue class, as a
+host's has today; else it is an error at the class statement. (Proposed: exceptions only in the first version.)
+
+### Containers of `Any`s
+
+A copy would be the least work and is wrong: `plugin.fill(xs)` would leave `xs` empty.
+
+- **The runtime's `list[Any]` in the VM**: one more element type of `visit_own_list`, which the general list operations of the VM go through; an
+  element is converted when it is read or written. The fast paths and the stencils look for the VM's own list type, so
+  this one takes the slow path. In a build for a program only; a board's has no such case.
+- **The VM's list in compiled code**: a `FieldList` with a `ListKind` of the VM's, nine functions. Dynamic C++ code reads and changes such a list
+  by reference now. Typed code that asks for a `list[Any]` gets a copy, as it does of a `list[int]` today; coming back to the VM, the
+  list itself is taken out.
+- **Dicts and sets** have no such view in the runtime. Rather than write one into every dict operation of `dynamic.cpp`, the VM of such a program makes
+  the runtime's own `dict[Any, Any]` and set from the start, and converts at their entries. The VM's code names its dict of `Any`s in some 25 places. Until that is done
+  a dict at the border is a TypeError that says so, not a copy.
+
+**Cost of a conversion**, beyond copying a word: 0.4 to 0.5 ns a load, 0.3 to 0.4 ns a store (300,000 slots of ints and of strs).
+
+### The rest
+
+**Recursion.** Both count into the context's depth, so that 500 calls of one side and 500 of the other are 1,000. The VM's array of
+frames stays its own limit, and the native stack's check covers the nested loops.
+
+**The trial with the mini collector** needs nothing of section 4: it scans the C stack and the VM's registers, and stops the
+program. It is for the trial only: such a program has an arena of a fixed size (8 MiB unless told), no threads, and our benchmarks ran 4 to 5 times slower in it than with the
+desktop's collector.
+
+**What a program pays.** One that imports no `importlib.import_module` links none of it: no VM, no check, no
+class tables that it does not have today. One that does: the VM's text (`vm.o` alone is 1.1 MB without the JIT),
+and the tables of the classes in the modules that it exports (`register=`).
+
+**Threads** stay out: a VM runs on one thread, and a program with `threading` that loads modules is refused at first. What
+keeps the way open: the VM's state reached from the context and not in globals, and stores through one function, where the shared heap's rule would go.
+
+**Tests.** The loading work's own programs (its `tests/loading`) in the compiled form too, against CPython; the dynamic modules of the corpus, each run as a
+loaded module of a compiled program; a generated test that passes each kind of value both ways, changes it on
+one side and prints it on the other; collections at every safe point across nested calls.
+
+## 4. The VM on the desktop's collector
 
 **What differs.** The mini collector stops the program, inside an allocation if need be, and scans the C stack. The
 desktop's ([gc.hpp](../../runtime/include/snakehead/gc/gc.hpp), "The contract") collects only at safe points, step by
@@ -100,12 +154,12 @@ The two collectors by themselves, trees of 48-byte objects made and dropped besi
 The VM's corpus on both collectors, interpreted and at JIT threshold 1; with a step at every safe point (`SNAKEHEAD_GC_STRESS`) and the
 check above; the freed cells poisoned (`SNAKEHEAD_GC_POISON`), under AddressSanitizer; `vm_jit_test.py`; pauses in `bench/vm_jit`.
 
-## 4. Step 2: the form of an `Any`
+## 5. Later: one form of an `Any`
 
-Compiled code has 16 bytes: a type and a value. The VM has one word, a NaN box. A `list[Any]` cannot be shared while
-its elements differ in width, so one form has to be chosen for what lies in the heap.
+Not needed for the feature, and the caches of item 6 need not wait: **compiled code's `Any` stays as it is**. What was measured for the
+question of speed:
 
-**Trial 1: one word in compiled code too** (the class `Any` rewritten as the VM's box, everything else as it is; dynamic
+**One word in compiled code too** (the class `Any` rewritten as the VM's box, everything else as it is; dynamic
 programs gave CPython's output). Instructions of one operation on a value of no known type, an empty loop's taken off (`bench/dynamic/ops.py`):
 
 | | 16 bytes | one word | | 16 bytes | one word |
@@ -130,92 +184,35 @@ The trial was not tuned, and some rows would come down. What would not is the re
 type is at hand, with one word it is in the object, a load that often misses the cache, before each operation on an
 object. The caches of item 6 begin with that comparison.
 
-**Trial 2: the VM converts** between a slot of 16 bytes and its word, at a load and at a store. Beyond copying a word:
+So a word in compiled code buys memory with time. The other way, 16 bytes in the VM's lists too, would let its fast paths and stencils
+work on shared lists at the price of the conversion above and of twice the memory. Worth trying only if programs are found that spend
+their time in shared lists.
 
-| | load | store |
-|---|---|---|
-| ints | 0.43 ns | 0.26 ns |
-| strs | 0.51 ns | 0.38 ns |
-
-**The proposal is 16 bytes in the heap, a word in the VM's registers.** Compiled code loses nothing, as is asked. The
-VM pays half a nanosecond where dynamic code reads or stores an element, and memory: 16 bytes an element where it had 8. The
-fields of the VM's own classes stay words, as no compiled code reads them by their place.
-
-- *A list's slot* already has a type of its own (`detail::ListSlot`). The VM's container of words becomes a type chosen
-  when it is built: the word on the mini collector, the runtime's `Any` on the desktop's.
-- *A tuple* in an `Any` is a list's object under another tag, which a word cannot say. `tuple_of<Any>` gets a collector's type of
-  its own, so that the header tells; a frozenset the same.
-- *An int* of more than 48 bits is boxed when it is loaded into a register, as now.
-- *A word for memory's sake* stays possible later behind the same slot type; it would be a decision about compiled
-  code alone.
-
-**Item 6's caches do not depend on more than this**: an `Any` of compiled code keeps its form. They can begin as soon as this is decided.
-
-## 5. Step 3: the objects
-
-| | who owns the form | what the other side does |
-|---|---|---|
-| str, bytes, int, float, exception | shared today | |
-| `list[Any]`, `dict[Any, Any]`, set, tuple of `Any`s | the runtime | the VM uses them (step 2) |
-| a typed list, a list of value classes, of tuples | the compiled program | the VM reads and changes it through its `ListKind`, by reference |
-| an object of a compiled class, a value class in its box | the program | through its `ClassTable` |
-| an object of a loaded class | the VM (`VObj`) | through a `ClassTable` that the VM fills in; its entries need the member's index beside the object, as one C++ function serves all of them |
-| a function, a bound method | both: a `FuncObj` | `invoke` |
-| a generator, an iterator | both: a `DynIterator` | its step |
-
-**The VM's `Descriptor`s.** A `VClass` holds one already, which `isinstance`, `except` and an error's text read. A loaded
-class may derive from a compiled one only where that has a glue class for it, as a host's has today; else it is an
-error at the class statement. (Proposed: not in the first version, but for exceptions, whose layout is shared.)
-
-**Calls.** The VM calls `FuncObj::invoke` with `Any`s in an array on the C stack, rooted. Compiled code calls a function of the
-VM's the same way: `invoke` pushes a frame and runs a nested loop.
-
-**Exceptions** are pending values in one context in both: a call returns with one pending, and each side tests. The traceback
-takes entries from both. Nothing to convert.
-
-**Roots.** The collector traces the shadow stack and the VM's registers, two root tracers. The order of the frames between
-them does not matter to it. A nested loop's scan of the C stack passes over compiled frames too: harmless, as
-it can only keep more.
-
-**Recursion.** Both count into the context's depth, so that 500 calls of one side and 500 of the other are 1,000. The VM's array of
-frames stays its own limit, and the native stack's check covers the nested loops.
-
-**What a program pays.** One that imports no `importlib.import_module` links none of it: no VM, no check, no
-class tables that it does not have today. One that does: the VM's text (`vm.o` alone is 1.1 MB without the JIT),
-and the tables of the classes in the modules that it exports (`register=`).
-
-**Threads** stay out: a VM runs on one thread, and a program with `threading` that loads modules is refused at first. What
-keeps the way open: the VM's state in one structure reached from the context and not in globals (step 3 needs that for the depth
-anyway, and the JIT's stencils read it by the frame), and stores through one function, where the shared heap's rule would go.
-
-**Tests.** The loading work's own programs (its `tests/loading`) in the compiled form too, against CPython; the dynamic modules of the corpus, each run as a
-loaded module of a compiled program; a generated test that passes each kind of value both ways, changes it on
-one side and prints it on the other; collections at every safe point across nested calls.
-
-## 6. The work, and what each step gives alone
+## 6. The work, and what each part gives alone
 
 The times are an agent's own working time, tests included, not a person's, and rough. Their basis: parts 2 to 4 of the JIT's work took about an hour and a half
-together, the fixes after their review about one. Step 1 is of the size of those parts together; step 3 has no like, and is the least certain. The full CI and reviews are not in them.
+together, the fixes after their review about one. The collector is of the size of those parts together; the border has no like, and is
+less certain. The full CI and reviews are not in them.
 
-| step | what changes | estimate | alone it gives |
+| part | what changes | estimate | alone it gives |
 |---|---|---|---|
-| 1 | the collector's question about a word; the VM's stores, roots, nested loops; the JIT's store stencils; `--gc` | 2 to 3 hours | shorter pauses and faster allocation for `snakehead vm`, bundles and the REPL; one collector for a program with a VM in it |
-| 2 | the VM's containers of `Any`s and all that reads them by words (`dynamic.inc`, sorts, dicts' variants, 5 to 8 stencils); a type of its own for a tuple | 2 to 3 hours | the VM and the runtime print, compare and copy the same containers: code that exists twice in `dynamic.inc` and `dynamic.cpp` can go. The caches of item 6 can start |
-| 3 | class tables both ways, functions, iterators, the depth, the loader linked into a compiled program, the driver | 4 to 8 hours | the feature |
+| A. the border, on the mini collector | the VM linked into a compiled program, class tables both ways, functions, lists by reference, the depth | 3 to 5 hours | the feature's trial, whole but for dicts and sets, in a program built with `--gc mini` |
+| B. the VM on the desktop's collector | the collector's question about a word; the VM's stores, roots, nested loops; the JIT's store stencils; `--gc` | 2 to 3 hours | shorter pauses and faster allocation for `snakehead vm`, bundles and the REPL |
+| C. dicts and sets of `Any`s | the runtime's own in the VM of such a program | 1 to 2 hours | nothing without A |
+| D. in the product | A on B; the loader (`verify.cpp`, modules registered by name) and the driver; tracebacks of both sides | 2 to 4 hours | the feature |
 
-- **If 3 slips after 1**: a compiled program can hold the VM with values copied at the border (numbers, strs, lists and
-  dicts of them), and objects passed as handles that only their own side can use. Enough for a configuration or
-  a rule written as a module, not for a plug-in with callbacks on the program's objects.
-- **If 2 turns out slower than expected in the VM**: the word stays the VM's form in `shvm` alone, by the same build choice, and only
-  the VM inside a compiled program has the 16 bytes.
+A and B touch different places and go in either order. Proposed: a short A first (one function called each way, one object, one list),
+as it may still find something that this page does not know; then B, then the rest.
 
-**The risk is in step 1's stores**: one that is missed frees a live object, rarely. Hence the second mark and the poisoned
-cells over the whole corpus before anything is built on it. The risk in step 2 is its size: the words are read in many places, and the
-compiler finds only those that the change of type breaks.
+- **If B slips**: A works with `--gc mini` alone, too slow and too small for a product.
+- **If C slips**: a dict at the border is a TypeError that says so.
+
+**The risk is in B's stores**: one that is missed frees a live object, rarely. Hence the second mark and the poisoned
+cells over the whole corpus before D.
 
 ## 7. Questions
 
 1. Is a loaded class deriving from a compiled one needed in the first version? (Proposed: exceptions only.)
 2. May a program with `threading` load modules, the VM under one lock, or is it refused? (Proposed: refused in 0.4.)
 3. Should `shvm` itself go to the desktop's collector by default if the numbers are as above? It then grows by 90 KB. (Proposed:
-   yes, decided when step 1 is measured.)
+   yes, decided when B is measured.)
