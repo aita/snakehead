@@ -249,7 +249,7 @@ with 1, 2, 4, 8 and 16 MiB, on a processor with 2 MiB of second-level cache for 
 
 shvm has 164 KB more of text (2.57 to 2.73 MB).
 
-**The choice**: `--gc incremental|mini`, of `snakehead vm`, `repl`, `run` and `build` and of `runtime/vm/build.py`; mini the default (`DEFAULT_GC` in `runtime/vm/profiles.py`) until it is decided otherwise (section 7). A program that holds the
+**The choice**: `--gc incremental|mini`, of `snakehead vm`, `repl`, `run` and `build` and of `runtime/vm/build.py`; the incremental one the default (`DEFAULT_GC` in `runtime/vm/profiles.py`), but for a board's profile. A program that holds the
 VM will have the incremental one. With the mini collector the VM's object code is the same as before on a desktop, to the byte, with the JIT and without;
 on a Cortex-M3 it is 342 bytes smaller.
 
@@ -323,4 +323,4 @@ cells over the whole corpus before D.
 
 1. A loaded class derives from a compiled one only where it is an exception, in the first version. (Not built: section 3.)
 2. A program with `threading` that loads modules is refused in 0.4, by an error that says so.
-3. `shvm` takes either collector, by `--gc`; mini stays the default (decided, 2026-12-25). Whether that changes is open (section 4 has the figures). Proposed: yes.
+3. `shvm` takes either collector, by `--gc`; the incremental one is the default on a PC (decided, 2026-12-25: the mini collector's pauses are too long), mini a board's.

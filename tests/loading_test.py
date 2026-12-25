@@ -576,16 +576,16 @@ def main() -> int:
     ap.add_argument("--compiled", action="store_true", help="the programs that load are compiled to C++ (docs/design/vm-in-programs.md)")
     ap.add_argument("--release", action="store_true", help="with --compiled: in the release profile")
     ap.add_argument("--stress", action="store_true", help="with --compiled: a whole collection at every safe point, and freed cells poisoned")
-    ap.add_argument("--gc", choices=["mini", "checked"], default="mini", help="checked: the incremental collector, at work at every safe point, each mark "
+    ap.add_argument("--gc", choices=["mini", "checked"], help="the collector (default: the one that shvm has by itself); checked: the incremental collector, at work at every safe point, each mark "
                     "checked by a second one (runtime/vm/build.py --gc-stress)")
     a = ap.parse_args()
-    if a.sanitize and a.gc != "mini":
+    if a.sanitize and a.gc == "checked":
         ap.error("--sanitize is with the mini collector")
     require_oracle("loading_test")
     shvm = a.shvm
     if shvm is None:
-        out = ROOT / "build" / ("vm-loading-asan" if a.sanitize else "vm-loading-checked" if a.gc == "checked" else "vm-loading")
-        options = ["--sanitize", a.sanitize, "--arena", str(1 << 20)] if a.sanitize else ["--gc", "incremental", "--gc-stress"] if a.gc == "checked" else []
+        out = ROOT / "build" / ("vm-loading-asan" if a.sanitize else f"vm-loading-{a.gc}" if a.gc else "vm-loading")
+        options = ["--sanitize", a.sanitize, "--arena", str(1 << 20)] if a.sanitize else ["--gc", "incremental", "--gc-stress"] if a.gc == "checked" else ["--gc", a.gc] if a.gc else []
         r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "-o", str(out), "--loading", *options], stdout=subprocess.PIPE, text=True)
         if r.returncode != 0:
             return 1

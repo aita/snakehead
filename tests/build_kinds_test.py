@@ -246,10 +246,10 @@ class Test:
                 print(f"ok   --gc: {what}", flush=True)
         for gc in ("mini", "incremental", "default"):
             run(f"vm --run, {gc}", "vm", "pauses.py", "--run", "--gc", gc)
-        run("run --kind=bytecode, incremental", "run", "--kind=bytecode", "--gc", "incremental", "pauses.py")
-        (tmp / "incremental.build").write_text('build(vm_options=["gc=incremental"])\n', encoding="utf-8")
+        run("run --kind=bytecode, mini", "run", "--kind=bytecode", "--gc", "mini", "pauses.py")
+        (tmp / "mini.build").write_text('build(vm_options=["gc=mini"])\n', encoding="utf-8")
         (tmp / "board.build").write_text('build(vm_profile="mcu")\n', encoding="utf-8")
-        run("the project file's", "vm", "--project", "incremental.build", "pauses.py", "--run")
+        run("the project file's", "vm", "--project", "mini.build", "pauses.py", "--run")
         run("a board's VM", "vm", "--project", "board.build", "pauses.py", "--run", "--gc", "incremental",
             ends="snakehead: error: --gc incremental: the VM's profile is mcu, a board's, which has the mini collector: the incremental one needs more memory than a board has")
         run("a device", "repl", "--gc", "incremental", "--device", "none",

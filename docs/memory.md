@@ -18,8 +18,8 @@ the rest of this section, but for the comparison that follows, describes the def
 
 ### The two collectors
 
-A program compiled to C++ has the default one, `incremental`, unless `--gc mini` is given; the register VM (`snakehead vm --run`, `repl`, a bundle) has
-`mini`, unless `--gc incremental` is ([usage.md](usage.md), "The register VM and the REPL"). The answers of a program are the same with both.
+A program compiled to C++ has the default one, `incremental`, unless `--gc mini` is given; so has the register VM on this machine (`snakehead vm --run`,
+`repl`, a bundle) ([usage.md](usage.md), "The register VM and the REPL"). A board's VM has `mini`. The answers of a program are the same with both.
 
 A tree program on the VM, with its JIT, on x86-64 Linux (2026-12-25): it drops 200 trees of 8,191 objects beside a live set; the range of three runs.
 The pause is what `heap_info().longest_pause_us` says, the memory the process's peak:
