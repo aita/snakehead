@@ -368,13 +368,21 @@ def is_int_result(t: Ty) -> bool:
             return False
 
 
+def takes_key(xs: list[Expr]) -> bool:
+    """whether the first of a method's arguments, its receiver, is a dict or a set"""
+    if len(xs) == 0:
+        return False
+    ty = xs[0].ty
+    return isinstance(ty, (TDict, TSet))
+
+
 def word_arguments(b: Builtin, xs: list[Expr]) -> list[Expr]:
     """The arguments of a built-in that it takes as a machine integer (a place, a width, a count): an int past 64 bits is
-    CPython's OverflowError."""
+    CPython's OverflowError. (A dict's pop() and a set's add() take a key, an int of any size.)"""
     at: list[int] = []
     if b.form == "method":
         if b.cpp in WORD_SECOND:
-            at = [1]
+            at = [] if (b.cpp == "insert" or b.cpp == "pop") and takes_key(xs) else [1]
         elif b.cpp == "split" or b.cpp == "rsplit":
             at = [2]
         elif b.cpp == "replace":

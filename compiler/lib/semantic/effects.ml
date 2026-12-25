@@ -904,9 +904,11 @@ let fits_word (x : expr) =
 let short_text (x : expr) = int_known 14000 (fun h -> h <> Ranges.Tagged) x
 
 (* The arguments of a built-in that it takes as a machine integer (a place, a width, a count): an int past 64
-   bits is CPython's OverflowError. *)
+   bits is CPython's OverflowError. (A dict's pop() and a set's add() take a key, an int of any size.) *)
 let word_arguments (call : bcpp) (xs : expr list) =
+  let keyed = match xs with { ty = TDict _ | TSet _; _ } :: _ -> true | _ -> false in
   let at = List.filteri (fun i _ -> match (call, i) with
+      | CMethod ("insert" | "pop"), 1 when keyed -> false
       | CMethod ("insert" | "pop" | "zfill" | "center" | "ljust" | "rjust" | "split_whitespace"), 1
       | CMethod ("split" | "rsplit"), 2 | CMethod "replace", 3 -> true
       | CFunc n, 0 -> String.ends_with ~suffix:"::of_count" n
