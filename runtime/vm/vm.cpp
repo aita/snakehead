@@ -27,7 +27,6 @@
 #include <type_traits>
 #include <memory>
 #include <cmath>
-#include <cstdio>
 #include <cstring>
 #include <optional>
 #include <string>
@@ -4087,7 +4086,7 @@ Word box_enum(const Image* im, std::uint32_t t, std::int64_t pos)
     return wp(e);
 }
 const VClass* script_class(Word w);
-// A typed module's Enum in dynamic code (compiler/lib/semantic/enum_twins.ml): the list of its members'
+// A typed module's Enum in dynamic code (compiler/ocaml/src/semantic/enum_twins.ml): the list of its members'
 // objects there, by position, or null (dynamic code has none of it, or its module has not run yet)
 Object* enum_twins(const Image* im, std::uint32_t t)
 {
@@ -4437,8 +4436,8 @@ slog::Value log_object(slog::Convert& c, const LogShown& s)
     const Descriptor* d = descriptor_of(o);
     if (d != nullptr && is_instance(o, &BaseException::descriptor))
         return c.exception(static_cast<BaseException*>(o));
-    if (const Descriptor* m = slog::moment_class(d); m != nullptr)
-        return c.moment(m, [](const void* p, std::string& out) { out = log_text(*static_cast<const LogShown*>(p), true); }, &s);
+    if (const Descriptor* m = slog::standard_class(d); m != nullptr)
+        return c.standard(m, [](const void* p, std::string& out) { out = log_text(*static_cast<const LogShown*>(p), true); }, &s);
     return log_shown(c, s);
 }
 

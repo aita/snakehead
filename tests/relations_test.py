@@ -1092,7 +1092,7 @@ def tampered(snakehead: Path) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--update", action="store_true")
     ap.add_argument("--fuzz", type=int, default=400)
     ap.add_argument("--wraps", type=int, help="random programs with ints of --bits bits that wrap; half of --fuzz without it")

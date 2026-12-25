@@ -2,7 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built in part** (checked 2026-12-25). Not built: a JIT through the C++ compiler (section 7).
+**Status: built in part** (checked 2026-12-25). Not built: a JIT through the C++ compiler and unchecked
+indexing (section 7), and a compiler on the device (section 1).
 The Pico's build has not run on the board yet (section 10, point 4).
 
 This note covers running Snakehead programs on a microcontroller. The first target is the RP2040
@@ -25,7 +26,7 @@ Built so far (section 9 has the measurements):
 - The FreeRTOS glue, and two boards: QEMU's `mps2-an385` (Cortex-M3) and FreeRTOS's POSIX
   simulator.
 - `snakehead run --gc mini`.
-- The register VM (`runtime/vm`), its bytecode backend in the OCaml compiler (`compiler/lib/vm`,
+- The register VM (`runtime/vm`), its bytecode backend in the OCaml compiler (`compiler/ocaml/src/vm`,
   `snakehead vm`), and the tethered REPL (`snakehead repl`). The VM runs on desktops (`shvm`), on
   QEMU's Cortex-M3 under FreeRTOS with the REPL on the serial line, and builds for the Pico.
 - The Pico (RP2040) build: `runtime/mcu/boards/pico`, for the VM's REPL or a compiled program.
@@ -295,7 +296,7 @@ We do **not** split the registers physically into separate banks for ints, float
   Making one is `BOX`, reading a member the narrowing made sure of is `UNBOX`, and
   `isinstance` is `ANYIS`; a union of some of the members is the same word.
 
-### 4.5 NaN-boxing: not for typed registers, a candidate for `Any`
+### 4.5 NaN-boxing: for `Any`, not for typed registers
 
 - **Not for typed registers.** An `int` must hold the full 64-bit range, and a NaN box has at most
   about 51 bits of payload. Typed registers also need no tag in the first place.
@@ -411,13 +412,13 @@ What the bytecode has for a JIT:
 - **Frames are plain register windows,** so a side exit can rebuild an interpreter frame.
 - **Type feedback** for dynamic opcodes is collected in their cache slots.
 
-A baseline JIT by copy-and-patch, for desktops, is built on this bytecode as an option: [jit.md](jit.md)
+A baseline JIT by copy-and-patch, for desktops, is built on this bytecode as an option, for x86-64 Linux: [jit.md](jit.md)
 has how it works and what it measured. It is decided to be on by default in 0.4.
 
 ### One bytecode for the interpreter and a JIT
 
-- **A JIT reads the interpreter's bytecode** together with its side tables (register types, caches,
-  type feedback).
+- **A JIT reads the interpreter's bytecode** together with its side tables. The baseline JIT uses the register
+  types and has inline caches of its own; the interpreter's caches and type feedback are there for a later one.
 - **An SSA IR**, which the baseline JIT does not have, would be built in memory and never stored.
 - **Deoptimization stays simple.** Returning to the interpreter lands at the same pc with the same
   register layout, so no translation table is needed. LuaJIT also uses one bytecode for its
@@ -472,7 +473,7 @@ host, a host that embeds the VM, wherever clang or GCC is installed; never on a 
 
 As built ([repl.md](repl.md) has the details): `snakehead repl [FILE [ARGS]] [--device CMD] [--typed]`.
 What is typed is dynamic code (section 9.8: `x = 5` then `x = "s"` is fine), unless `--typed`. The host's
-side is `compiler/bin/repl.ml`. It keeps the definitions typed so far (`def`, `class`, imports,
+side is `compiler/ocaml/src/cli/repl.ml`. It keeps the definitions typed so far (`def`, `class`, imports,
 annotated variables) as syntax trees and, of the statements that ran, the names of their variables.
 Each chunk is checked against those and compiled to an image of only what the device does not have:
 the chunk's own code, the modules it is the first to import, and the instances of generics it is
@@ -573,10 +574,10 @@ section 9.14.
 | Part | Where | Size |
 |---|---|---|
 | Opcode list (157 opcodes) | `runtime/vm/opcodes.def`; the compiler's copy is checked against it by `tests/vm_test.py` | |
-| VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~2,000 lines then (now vm.cpp ~8,600, and `dynamic.inc` ~6,200) |
+| VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~2,000 lines then (now vm.cpp ~8,600, and `dynamic.inc` ~6,300) |
 | Desktop runner | `runtime/vm/shvm_main.cpp`, built by `runtime/vm/build.py` | |
-| Backend: HIR to images | `compiler/lib/vm/vmgen.ml` | ~1,400 lines then (~4,800 now) |
-| Commands | `snakehead vm FILE [-o IMG] [--run]`, `snakehead repl [--device CMD]` (`compiler/bin/vm_cmd.ml`, `repl.ml`) | |
+| Backend: HIR to images | `compiler/ocaml/src/vm/vmgen.ml` | ~1,400 lines then (~4,800 now) |
+| Commands | `snakehead vm FILE [-o IMG] [--run]`, `snakehead repl [--device CMD]` (`compiler/ocaml/src/cli/vm_cmd.ml`, `repl.ml`) | |
 | Board firmware | `runtime/mcu/vm_main.cpp`; `runtime/mcu/build.py --vm`; `runtime/mcu/boards/pico` | |
 | Tests | `tests/vm_test.py`: `tests/vm/cases/*.py` against CPython, a REPL transcript, and with `--corpus` every program of `tests/corpus_test.py` the VM compiles (section 9.5) | |
 
@@ -990,7 +991,7 @@ a typed module instead). Other modules keep today's checks.
 
 - **First as an ordinary module** (`Front.load_program`), its types inferred (dynamic-speed.md, 1): one that
   passes is no more dynamic than any other. What follows is of one that does not, and of the REPL's.
-- **The rewrite** (`compiler/lib/semantic/dynamic.ml`, before the checker): each name without a hint that inference
+- **The rewrite** (`compiler/ocaml/src/semantic/dynamic.ml`, before the checker): each name without a hint that inference
   finds no type for (dynamic-speed.md, 2), and every one in the REPL, becomes an `Any`:
   - parameters get `: Any` (a method's `self` excepted);
   - a function without a return annotation gets `-> Any`, `-> None` where it returns no value,
@@ -1040,7 +1041,7 @@ a typed module instead). Other modules keep today's checks.
     `sorted(reverse=)`, `min`/`max(default=)`, `sum(start=)`, `divmod`, `round`, `hash`,
     `tuple`, `set`, `dict`, `isinstance(x, tuple/set/range)`;
   - stage 3, classes: the compiler writes one `snakehead::dyn::ClassTable` for each class of a
-    dynamic module (`compiler/lib/lower/dyn_tables.ml`), filed when the program starts by an
+    dynamic module (`compiler/ocaml/src/lower/dyn_tables.ml`), filed when the program starts by an
     inline variable's initialiser (`register_class`, as `register_exception_str` files an
     exception's `__str__`): its own fields (each read boxed, written through `to_int` and the
     rest), its own methods (a function that takes the arguments the runtime bound, converts
@@ -1460,8 +1461,8 @@ each resumption: `next()` or a `for` loop resuming `x = yield v` raises the C++ 
 
 **Unions are `Any`s** (section 4.4). Their members may be int, float, bool, None, str, lists,
 dicts and objects. Members an `Any` cannot tell apart from another (an enum's int, a
-fixed-width int, a type variable) or holds converted (a tuple) were refused at first; enums and
-tuples came later (section 9.12). This covers
+fixed-width int, a type variable) or holds converted (a tuple) were refused at first; type arguments,
+tuples and enums came later (section 9.12), but for a Flag and a fixed-width int. This covers
 `Optional[int]` and the other optionals of a scalar, which had no word for None before.
 
 **Generic functions are compiled per instance**, as C++ instantiates a template.

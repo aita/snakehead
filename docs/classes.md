@@ -42,7 +42,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     the base's `__init__` calls, or, when the base's `__init__` raised after storing `self`, by
     the code that caught the exception; one assigned after a `return` may never be set. Within
     one class the checker rules it out (`Decl.init_shape`). Such a field is in its class's
-    `maybe_unset` (`Unset.classes`, `compiler/lib/semantic/unset.ml`) and has a bit in the class's
+    `maybe_unset` (`Unset.classes`, `compiler/ocaml/src/semantic/unset.ml`) and has a bit in the class's
     `fields_set_`: a write sets it (`snakehead::set_field(this, &Child::late, &Child::fields_set_,
     0) = 1`, and a reflective `setattr` too), a read checks it (`snakehead::get_field(o,
     &Child::late, &Child::fields_set_, 0, "late")`: CPython's AttributeError, `'Child' object
@@ -210,8 +210,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     literal of constants (Reflection).
   - `@dataclass(eq=, order=, frozen=, unsafe_hash=, repr=, kw_only=)`. `slots=True` and
     `match_args=` are accepted: `__slots__` only stops attributes outside the fields from being
-    added, which the subset never does (`vars()` of such an object is an error), and a class pattern
-    takes positional sub-patterns with `match_args=False` too, which CPython refuses.
+    added, which the subset never does (`vars()` of such an object is an error). A class pattern's
+    positional sub-patterns are the fields that `__init__` takes by position; with `match_args=False`
+    those of the dataclass above, or none.
     `init=False` generates no `__init__`; the class writes its own, which the checker and the
     lowering handle as any class's (`cls.dnoinit`; no `dinit`), and the generated `repr`/`eq`/
     ordering and `fields()` still see the fields. Without its own `__init__` it is rejected
@@ -506,7 +507,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 ## Classes defined inside classes
 
-`class A: class B: ...` (`compiler/lib/syntax/nested.ml`; `tests/cases/nested_classes.py`,
+`class A: class B: ...` (`compiler/ocaml/src/syntax/nested.ml`; `tests/cases/nested_classes.py`,
 `tests/modules/innerclasses`, `tests/vm/cases/dynamic_nested_classes.py`): the inner class is a plain class, a
 dataclass, an exception, an Enum or a Flag, a Protocol, a TypedDict or a generic class, to any depth. It is no closure, as in CPython.
 
@@ -698,7 +699,7 @@ that are not objects.
 
 Decided (revision 2, decisions
 N1–N10); the rules, the decisions and the steps are in SPEC.md 3.6, the design. **Steps
-1a, 1b, 2, 3 and 4 are built**: descriptors for every script-visible type, fields, properties and
+1a, 1b, 2, 3 and 4 are built**, 2 and 3 but for what a raw `getattr` does not read (the known gap below): descriptors for every script-visible type, fields, properties and
 methods by name, type values, and classes by name (`tests/cases/reflect_*.py`,
 `tests/expect/reflect`, `tests/hosts/reflect_gc`). Build options are a later step; constant names are answered
 when compiling, as "Runtime type information" describes.
@@ -712,7 +713,7 @@ cannot see) or names another collector type. Every reflective read of an object 
 Values of the types no heap object has (`int`, a value struct, an Enum) have descriptors with a
 null `type`.
 
-**The member tables** (`compiler/lib/lower/reflect_tables.ml`, `runtime/include/snakehead/reflect.hpp`). Once a
+**The member tables** (`compiler/ocaml/src/lower/reflect_tables.ml`, `runtime/include/snakehead/reflect.hpp`). Once a
 program reflects at all (a computed name, a `snakehead.reflect` call, `dataclasses.fields()` or
 `vars()` anywhere: R2 = b), every class that is not generic gets a constant `snakehead::TypeTable`,
 emitted after its struct and before its descriptor, whose `members` points to it; a program that

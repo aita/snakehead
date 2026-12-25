@@ -114,9 +114,9 @@ file std_colorsys.impl.cpp std_colorsys.py
 88 9 colorsys.hsv_to_rgb(a, b, c)]
 89 8 out = [colorsys.rgb_to_yiq(a, b, c), colorsys.yiq_to_rgb(a, b, c), colorsys.hls_to_rgb(a, b, c),
 93 10 if a >= 0 and b >= 0 and c >= 0 and max(a, b, c) <= 1.0:
-112 11 out.append(colorsys.rgb_to_hls(a, b, c))
-122 12 out.append(colorsys.rgb_to_hsv(a, b, c))
-133 13 print(out)
-143 14 print(colorsys.rgb_to_hsv(1.0, 0.0, 0.0), colorsys.hsv_to_rgb(2.0, 1.0, 1.0))
-f 20 149 1 <module>
-152 2 import colorsys
+105 11 out.append(colorsys.rgb_to_hls(a, b, c))
+115 12 out.append(colorsys.rgb_to_hsv(a, b, c))
+129 13 print(out)
+139 14 print(colorsys.rgb_to_hsv(1.0, 0.0, 0.0), colorsys.hsv_to_rgb(2.0, 1.0, 1.0))
+f 20 145 1 <module>
+148 2 import colorsys

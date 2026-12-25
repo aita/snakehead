@@ -101,7 +101,7 @@ What completion and `help()` ask is a chunk like any other, which gives a str to
 ## 4. Editing
 
 Where stdin and stdout are a terminal; else the lines are read as they are today, prompts included,
-which is what the tests and a pipe use. No library: `compiler/lib/term` in OCaml, with a small C file
+which is what the tests and a pipe use. No library: `compiler/ocaml/src/term` in OCaml, with a small C file
 for what `Unix` lacks (the window's size; the modes of a Windows console, which then speaks the same
 escape sequences).
 
@@ -130,7 +130,7 @@ escape sequences).
 
 ## 5. Completion
 
-Tab (`compiler/bin/complete.ml`): after `import` and `from`, the modules (the standard ones, those of
+Tab (`compiler/ocaml/src/cli/complete.ml`): after `import` and `from`, the modules (the standard ones, those of
 the current directory); after `from m import` and after a module's dot, the names its file binds;
 after another dot, the attributes; else the keywords, the session's names and the built-ins. What the
 candidates have in common is put in, a function's name with its `(`; a Tab that adds nothing lists
@@ -144,7 +144,7 @@ in a chunk of its own that changes nothing of the session. For what dynamic code
 
 `dir()` and `vars()` without arguments are the session's names, which the host has: the chunk gets
 them written out, with a test for a variable that may not be bound. `dir(x)` and `vars(x)` are
-built-ins of the VM's dynamic code, at the prompt only. `help(x)` (`compiler/bin/help.ml`) is the
+built-ins of the VM's dynamic code, at the prompt only. `help(x)` (`compiler/ocaml/src/cli/help.ml`) is the
 signature as typed and the docstring, as CPython's pydoc lays them out: from the cell, for a
 definition of the session's; from the module's file for an imported one. Of another value the device
 says the type, and of a function the name, by which its definition is found. For a built-in it is the
@@ -209,6 +209,6 @@ x86-64 Linux (a cloud machine of four cores), the best of several runs:
 - `tests/vm/repl_files`: programs run before the prompt, as `python -i` runs them; and `%reload`, in
   `tests/vm_test.py`, which also prints the times of section 8 and fails where a line takes much
   longer after 200 chunks than before them.
-- `compiler/tests/history`: sessions at once that add to the history while others write it anew.
+- `compiler/ocaml/tests/history`: sessions at once that add to the history while others write it anew.
 - `tests/repl_tty_test.py`: a pseudo-terminal. Keys go in; what is compared is the screen, by a small
   terminal in the test that knows the sequences the editor writes. Not on Windows.

@@ -363,12 +363,13 @@ Definition join (a b : option (list nat)) : option (list nat) :=
 
 Definition is_true (c : expr) : bool := match c with Bool true => true | _ => false end.
 
-(** Whether no exception is of both classes: a built-in one and a class, neither below the other (no
-    class has two built-in bases). [XUser], which does not say its bases, is never told apart. *)
-Fixpoint apart (c d : exc) : bool :=
+(** Whether no exception is of both classes: two built-in ones, neither below the other (no
+    class has two built-in bases); a class of the program's, whose nearest built-in base is said and is that of all below it, and a
+    built-in one that is neither this base nor above it. [XUser], which does not say its bases, is never told apart. *)
+Definition apart (c d : exc) : bool :=
   match c, d with
   | XB _, XB _ => negb (existsb (exc_beq d) (exc_mro c)) && negb (existsb (exc_beq c) (exc_mro d))
-  | XClass _ b, XB _ => apart b d
+  | XClass _ b, XB _ => negb (existsb (exc_beq d) (exc_mro b))
   | _, _ => false
   end.
 
@@ -417,13 +418,31 @@ Proof.
     apply IH; eapply user_mro_builtin; eassumption.
 Qed.
 
+(** The built-in classes of an exception of a class of the program's are those of this class's base. *)
+Lemma class_builtins x ms b n : In (XClass ms b) (exc_mro x) -> In (XB n) (exc_mro x) -> In (XB n) (exc_mro b).
+Proof.
+  assert (U : forall ms' b', (In (XClass ms b) (exc_mro b') -> In (XB n) (exc_mro b') -> In (XB n) (exc_mro b)) ->
+    In (XClass ms b) (user_mro ms' b' (exc_mro b')) -> In (XB n) (user_mro ms' b' (exc_mro b')) -> In (XB n) (exc_mro b)).
+  { intros ms' b' IH H1 H2. apply user_mro_builtin in H2. apply user_mro_in in H1 as [(a & m & _ & _ & E) | [(c & E) | H1]]; [| discriminate | auto].
+    injection E as _ ->. exact H2. }
+  induction x as [k | k | ms' b' IH l | b' IH k | ms' b' IH]; intros H1 H2.
+  - exfalso. cbn in H1. unfold builtin_mro in H1. destruct (nth_error builtin_bases k).
+    + destruct H1 as [H1 | H1]; [discriminate |]. apply in_map_iff in H1 as (j & E & _). discriminate.
+    + destruct H1 as [H1 | [H1 | []]]; discriminate.
+  - destruct H1 as [H1 | [H1 | []]]; discriminate.
+  - destruct H1 as [H1 | H1]; [discriminate |]. destruct H2 as [H2 | H2]; [discriminate |]. exact (U _ _ IH H1 H2).
+  - destruct H1 as [H1 | H1]; [discriminate |]. destruct H2 as [H2 | H2]; [discriminate |]. auto.
+  - destruct H2 as [H2 | H2]; [discriminate |]. destruct H1 as [H1 | H1]; [| exact (U _ _ IH H1 H2)].
+    injection H1 as _ <-. exact (user_mro_builtin _ _ _ _ H2).
+Qed.
+
 Lemma apart_sound c d x : apart c d = true -> In c (exc_mro x) -> In d (exc_mro x) -> False.
 Proof.
-  induction c as [n | n | ms b IH l | b IH k | ms b IH]; try discriminate; intros A Hc Hd;
-    destruct d as [m | | | |]; try discriminate.
-  - unfold apart in A. apply andb_true_iff in A as [A1 A2]. apply negb_true_iff in A1, A2.
+  destruct c as [n | n | ms b l | b k | ms b]; try discriminate; intros A Hc Hd;
+    destruct d as [m | | | |]; try discriminate; cbn [apart] in A.
+  - apply andb_true_iff in A as [A1 A2]. apply negb_true_iff in A1, A2.
     pose proof (builtin_line x n m Hc Hd) as H. rewrite A1, A2 in H. discriminate.
-  - apply IH; auto. eapply mro_trans; [exact Hc |]. right. apply user_mro_rest, self_in_mro.
+  - apply negb_true_iff in A. rewrite (in_existsb _ _ (class_builtins x ms b m Hc Hd)) in A. discriminate.
 Qed.
 
 Lemma meets_of rb cs x : covers rb x -> handles cs x = true -> meets rb cs = true.

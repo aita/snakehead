@@ -1,0 +1,28 @@
+snakehead-sourcemap 1
+file exception_args_inherited_text.cppm exception_args_inherited_text.py
+0 39 main()
+19 6 class B:
+33 14 class C(B):
+42 19 class D:
+57 23 class E(D):
+file exception_args_inherited_text.impl.cpp exception_args_inherited_text.py
+0 39 main()
+19 7 def __repr__(self) -> str:
+21 8 return "B's repr"
+25 10 def __str__(self) -> str:
+27 11 return "B's str"
+g 61
+93 27 def main() -> None:
+99 28 try:
+103 29 raise ValueError(C())
+l 100 105
+109 31 print(e, repr(e))
+l 106 124
+125 28 try:
+126 32 try:
+130 33 raise ValueError("m", E(3))
+l 127 132
+136 35 print(e, repr(e))
+l 133 151
+152 32 try:
+f 94 153 27 main

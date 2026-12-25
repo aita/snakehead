@@ -41,31 +41,31 @@ f 146 161 15 early
 177 22 if (v := d.get(k)) is not None:
 181 23 return v
 188 24 if k in d and (w := d[k]) > 3:
-199 25 return w
-201 26 return -1
-f 165 202 21 find
-205 29 def attr(p: P | None) -> int:
-214 30 if p is not None and (n := p.nxt) is not None and (q := n.v) > 2:
-224 31 return p.v + n.v + q
-226 32 return 0
-f 206 227 29 attr
-230 61 def main() -> None:
-247 62 print(early(0), early(3))
-258 63 print(find({"a": 1, "b": 5}, "b"), find({}, "a"))
-274 64 print(attr(None), attr(mk(4)), attr(P(1)))
-294 65 print([z.v for x in range(5) if (z := mk(x)) is not None])
-320 66 print({x: y for x in range(5) if (y := x * x) % 2 == 0})
-342 67 lx = Lexer("abcdab")
-346 68 print(lx.all(), lx.load(4), lx.load(5))
-363 69 r = g.v if (g := mk(3)) is not None else 0
-367 70 print(r)
-370 71 total, sq = 0, 0
-373 72 for i in range(3):
-380 73 total += (sq := i * i) + sq
-386 74 print(total, sq if total else 0)
-394 75 print(max(xs := [3, 1, 2]), xs, len(s := "abc"), s)
-409 76 text = "a,b;c"
-412 77 print([p for part in text.split(";") if len(p := part.strip()) > 1])
-f 231 439 61 main
-442 80 main()
-f 443 450 1 <module>
+195 25 return w
+203 26 return -1
+f 165 204 21 find
+207 29 def attr(p: P | None) -> int:
+216 30 if p is not None and (n := p.nxt) is not None and (q := n.v) > 2:
+221 31 return p.v + n.v + q
+225 32 return 0
+f 208 226 29 attr
+229 61 def main() -> None:
+246 62 print(early(0), early(3))
+257 63 print(find({"a": 1, "b": 5}, "b"), find({}, "a"))
+273 64 print(attr(None), attr(mk(4)), attr(P(1)))
+293 65 print([z.v for x in range(5) if (z := mk(x)) is not None])
+319 66 print({x: y for x in range(5) if (y := x * x) % 2 == 0})
+341 67 lx = Lexer("abcdab")
+345 68 print(lx.all(), lx.load(4), lx.load(5))
+362 69 r = g.v if (g := mk(3)) is not None else 0
+366 70 print(r)
+369 71 total, sq = 0, 0
+372 72 for i in range(3):
+379 73 total += (sq := i * i) + sq
+385 74 print(total, sq if total else 0)
+393 75 print(max(xs := [3, 1, 2]), xs, len(s := "abc"), s)
+408 76 text = "a,b;c"
+411 77 print([p for part in text.split(";") if len(p := part.strip()) > 1])
+f 230 438 61 main
+441 80 main()
+f 442 449 1 <module>

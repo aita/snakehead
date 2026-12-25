@@ -286,15 +286,13 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> grow(snakehead::str p
             }
             // L80: if "é" == s[len(s) - 1] and s[0] == s[1]:
             //          same += 100
-            bool and_1 = U'é' == s.code_unchecked(snakehead::len(s).value() - 1);
-            if (and_1) {
+            if (U'é' == s.code_unchecked(snakehead::len(s).value() - 1)) {
                 snakehead::str tmp_1 = s.unchecked(0);
                 snakehead::str item_1{};
                 SNK_REQUIRE(s.item(1, item_1), 80);
-                and_1 = tmp_1 == item_1;
-            }
-            if (and_1) {
-                snakehead::shadow::root<3>(snk_roots_, same += 100);
+                if (tmp_1 == item_1) {
+                    snakehead::shadow::root<3>(snk_roots_, same += 100);
+                }
             }
         }
         snakehead::shadow::safe_point();
@@ -333,15 +331,13 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> grow(snakehead::str p
                 }
                 // L80: if "é" == s[len(s) - 1] and s[0] == s[1]:
                 //          same += 100
-                bool and_2 = U'é' == s.code_unchecked(snakehead::len(s).value() - 1);
-                if (and_2) {
+                if (U'é' == s.code_unchecked(snakehead::len(s).value() - 1)) {
                     snakehead::str tmp_2 = s.unchecked(0);
                     snakehead::str item_2{};
                     SNK_REQUIRE(s.item(1, item_2), 80);
-                    and_2 = tmp_2 == item_2;
-                }
-                if (and_2) {
-                    snakehead::shadow::root<3>(snk_roots_, same += 100);
+                    if (tmp_2 == item_2) {
+                        snakehead::shadow::root<3>(snk_roots_, same += 100);
+                    }
                 }
             }
         }

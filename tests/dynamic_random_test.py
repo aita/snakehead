@@ -24,7 +24,7 @@ from pathlib import Path
 from shutil import which
 
 ROOT = Path(__file__).resolve().parent.parent
-SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"
+SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 
 HEAD = '''# snakehead: dynamic
 class P:

@@ -115,7 +115,7 @@ void snk_h_top();
 // The module's initialisation (default_text_raises.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L66: show(A(1)) show(A(3)) show(B(1)) show(B(3)) showp(P(1)) showp(P(10**5000)) showp(P(1, P(10**5000))) showp(Q(1)) showp(Q(10**5000)) deep = P(0) for i in range(100000):
+// L66: show(A(1)) show(A(3)) show(B(1)) show(B(3)) showp(P(1)) showp(P(10**5000)) showp(P(1, P(10**5000))) showp(Q(1)) showp(Q(10**5000)) deep = P(0) for i in range(20000):
 void snk_h_start();
 
 }  // namespace snk::default_text_raises

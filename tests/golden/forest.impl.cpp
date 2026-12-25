@@ -482,19 +482,17 @@ void step(tree::TreeNode* root, snakehead::Int i)
             bool has_parent_1 = snakehead::host_call(tree::has_parent, a);
             snakehead::shadow::root<2>(snk_roots_, a);
             SNK_CHECK(118);
-            bool and_1 = has_parent_1;
-            if (and_1) {
+            if (has_parent_1) {
                 bool is_within_1 = snakehead::host_call(tree::is_within, b, a);
                 snakehead::shadow::root<3>(snk_roots_, b);
                 snakehead::shadow::root<2>(snk_roots_, a);
                 SNK_CHECK(118);
-                and_1 = !is_within_1;
-            }
-            if (and_1) {
-                snakehead::host_call_allocating(tree::link, b, a);
-                snakehead::shadow::root<2>(snk_roots_, a);
-                snakehead::shadow::root<3>(snk_roots_, b);
-                SNK_CHECK(119);
+                if (!is_within_1) {
+                    snakehead::host_call_allocating(tree::link, b, a);
+                    snakehead::shadow::root<2>(snk_roots_, a);
+                    snakehead::shadow::root<3>(snk_roots_, b);
+                    SNK_CHECK(119);
+                }
             }
             snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::unroot<3>(snk_roots_);
@@ -512,19 +510,17 @@ void step(tree::TreeNode* root, snakehead::Int i)
         snakehead::shadow::root<4>(snk_roots_, victim);
         SNK_CHECK(123);
         snakehead::shadow::safe_point();
-        bool and_2 = has_parent_2;
-        if (and_2) {
+        if (has_parent_2) {
             std::int64_t child_count_1 = snakehead::host_call(tree::child_count, victim);
             snakehead::shadow::root<4>(snk_roots_, victim);
             SNK_CHECK(123);
             snakehead::shadow::safe_point();
-            and_2 = child_count_1 < 6;
-        }
-        if (and_2) {
-            snakehead::host_call(tree::unlink, victim);
-            snakehead::shadow::root<4>(snk_roots_, victim);
-            SNK_CHECK(124);
-            snakehead::shadow::safe_point();
+            if (child_count_1 < 6) {
+                snakehead::host_call(tree::unlink, victim);
+                snakehead::shadow::root<4>(snk_roots_, victim);
+                SNK_CHECK(124);
+                snakehead::shadow::safe_point();
+            }
         }
         snakehead::shadow::unroot<4>(snk_roots_);
     }

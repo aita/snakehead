@@ -1350,7 +1350,7 @@ void _set_dict(snakehead::Any stream, snakehead::Any zstd_dict, snakehead::Int h
     //           given = zstd_dict[0]
     //           how = zstd_dict[1]
     SNK_ROOTS(snakehead::ctx(), decltype(stream), decltype(zstd_dict), decltype(how),
-              snakehead::Any, snakehead::Any, ZstdDict*);
+              snakehead::Any, snakehead::Int, snakehead::Any, ZstdDict*);
     snakehead::shadow::root<0>(snk_roots_, stream);
     snakehead::shadow::root<1>(snk_roots_, zstd_dict);
     snakehead::shadow::root<2>(snk_roots_, how);
@@ -1359,33 +1359,31 @@ void _set_dict(snakehead::Any stream, snakehead::Any zstd_dict, snakehead::Int h
                                                              "isinstance_builtin",
                                                              {zstd_dict, snakehead::box(snakehead::str("tuple"))}));
     SNK_CHECK(432);
-    bool and_1 = tmp_1;
-    if (and_1) {
+    if (tmp_1) {
         snakehead::Int tmp_2 = snakehead::dyn::len(zstd_dict);
+        snakehead::shadow::root<4>(snk_roots_, tmp_2);
         SNK_CHECK(432);
-        and_1 = tmp_2 == 2;
-    }
-    if (and_1) {
-        snakehead::Any tmp_3 = snakehead::dyn::getitem(zstd_dict,
-                                                       snakehead::box(snakehead::Int(1)));
-        snakehead::shadow::root<4>(snk_roots_, tmp_3);
-        SNK_CHECK(432);
-        bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
-                                                                 {tmp_3, snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))})}));
-        snakehead::shadow::unroot<4>(snk_roots_);
-        SNK_CHECK(432);
-        and_1 = tmp_4;
-    }
-    if (and_1) {
-        snakehead::shadow::root<3>(snk_roots_,
-                                   given = snakehead::dyn::getitem(zstd_dict, snakehead::box(snakehead::Int(0))));
-        SNK_CHECK(433);
-        // L434: how = zstd_dict[1]
-        snakehead::Any tmp_5 = snakehead::dyn::getitem(zstd_dict,
-                                                       snakehead::box(snakehead::Int(1)));
-        SNK_CHECK(434);
-        snakehead::shadow::root<2>(snk_roots_, how = snakehead::dyn::to_int(tmp_5));
-        SNK_CHECK(434);
+        if (tmp_2 == 2) {
+            snakehead::Any tmp_3 = snakehead::dyn::getitem(zstd_dict,
+                                                           snakehead::box(snakehead::Int(1)));
+            snakehead::shadow::root<5>(snk_roots_, tmp_3);
+            SNK_CHECK(432);
+            bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
+                                                                     {tmp_3, snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))})}));
+            snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(432);
+            if (tmp_4) {
+                snakehead::shadow::root<3>(snk_roots_,
+                                           given = snakehead::dyn::getitem(zstd_dict, snakehead::box(snakehead::Int(0))));
+                SNK_CHECK(433);
+                // L434: how = zstd_dict[1]
+                snakehead::Any tmp_5 = snakehead::dyn::getitem(zstd_dict,
+                                                               snakehead::box(snakehead::Int(1)));
+                SNK_CHECK(434);
+                snakehead::shadow::root<2>(snk_roots_, how = snakehead::dyn::to_int(tmp_5));
+                SNK_CHECK(434);
+            }
+        }
     }
     if (!snakehead::any_is_object<ZstdDict>(given)) {
         snakehead::shadow::root<3>(snk_roots_, given);
@@ -1397,14 +1395,14 @@ void _set_dict(snakehead::Any stream, snakehead::Any zstd_dict, snakehead::Int h
     }
     // L437: _raise(_load_dict(stream, given._dict, how))
     ZstdDict* tmp_6 = snakehead::unbox_object<ZstdDict>(given, nullptr);
-    snakehead::shadow::root<5>(snk_roots_, tmp_6);
+    snakehead::shadow::root<6>(snk_roots_, tmp_6);
     snakehead::shadow::root<3>(snk_roots_, given);
     SNK_CHECK(437);
     snakehead::Any tmp_7 = snakehead::zstd::load_dict(stream, snakehead::load(tmp_6->_dict), how);
     snakehead::shadow::root<0>(snk_roots_, stream);
     snakehead::shadow::root<2>(snk_roots_, how);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(437);
     ::snk::_zstd::snk_u_Zuraise(tmp_7);
     SNK_CHECK(437);

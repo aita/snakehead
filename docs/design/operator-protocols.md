@@ -82,7 +82,7 @@ pending, so the statement needs the check that calls of methods have (`SNK_CHECK
 load and a branch the C++ compiler cannot always remove. `==` and dict keys have their overloads already (`py_eq`, `hash_key`).
 
 **The VM** compiles generic functions per instance, with T replaced: the operator is then the one of the actual type, by
-the code there is. No opcode and no change of the image. The Python port (`selfhost/`) needs the same few lines in
+the code there is. No opcode and no change of the image. The Python port (`compiler/python/`) needs the same few lines in
 `effects.py`, and in `vmgen.py` as far as it follows generics.
 
 ## 5. Cost and size

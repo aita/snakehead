@@ -4,7 +4,7 @@
 - `dune build --root formal` accepts every file;
 - no theory holds an Admitted or an axiom of its own, and the main theorems rest on nothing but
   Rocq's primitive floats and integers (Print Assumptions);
-- compiler/lib/formal/extracted/formal_hir.ml(i), which snakehead-formal is built with, is what the
+- compiler/ocaml/src/formal/extracted/formal_hir.ml(i), which snakehead-formal is built with, is what the
   proofs extract to (but for white space: another Rocq 9 may wrap the lines elsewhere). --update
   writes it.
 
@@ -85,7 +85,7 @@ def main() -> int:
         print(f"ok   {count} theorems rest on the primitive floats and integers alone")
 
     for name, licence in ("formal_hir.ml", "MIT AND PSF-2.0"), ("formal_hir.mli", "MIT"):
-        path = ROOT / "compiler" / "lib" / "formal" / "extracted" / name
+        path = ROOT / "compiler" / "ocaml" / "src" / "formal" / "extracted" / name
         extracted = HEADER.format(licence) + (BUILT / "extraction" / name).read_text(encoding="utf-8")
         if args.update:
             path.write_text(extracted, encoding="utf-8", newline="\n")

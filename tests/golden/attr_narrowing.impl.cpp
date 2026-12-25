@@ -424,15 +424,13 @@ SNK_SMALL snakehead::Int chained(Top* t)
     SNK_FRAME(snakehead::Int);
     // L134: if t.mid.leaf is not None and t.mid.leaf.v > 2:
     //           return t.mid.leaf.v
-    bool and_1 = t->mid->leaf != nullptr;
-    if (and_1) {
+    if (t->mid->leaf != nullptr) {
         SNK_REQUIRE(snakehead::not_none_attr_ok(t->mid->leaf, "v"), 134);
-        and_1 = snakehead::not_none(t->mid->leaf)->v > 2;
-    }
-    if (and_1) {
-        // L135: return t.mid.leaf.v
-        SNK_REQUIRE(snakehead::not_none_attr_ok(t->mid->leaf, "v"), 135);
-        return snakehead::not_none(t->mid->leaf)->v;
+        if (snakehead::not_none(t->mid->leaf)->v > 2) {
+            // L135: return t.mid.leaf.v
+            SNK_REQUIRE(snakehead::not_none_attr_ok(t->mid->leaf, "v"), 135);
+            return snakehead::not_none(t->mid->leaf)->v;
+        }
     }
     return 0;
 }

@@ -1,0 +1,15 @@
+[../../stdlib/abc.py]
+abstractmethod: noraise; noalloc
+[abstract_class_methods.py]
+A.make: may raise NotImplementedError; noalloc
+A.p: may raise NotImplementedError; noalloc
+A.s: may raise NotImplementedError; noalloc
+B.__init__: noraise; noalloc
+B.make: noraise; may allocate: line 26 calls B.$new_2_B_0, which allocates a B object (it escapes: returned at line 25) (line 25)
+B.p: noraise; noalloc
+B.s: noraise; may allocate: line 34 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+B.$new_2_B_0: noraise; may allocate: line 25 allocates a B object (it escapes: returned at line 25)
+use: may raise NotImplementedError; may allocate: line 38 calls B.s, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 34)
+main: may raise NotImplementedError; may allocate: line 42 calls B.make, which calls B.$new_2_B_0, which allocates a B object (it escapes: returned at line 25) (line 25)
+$init: may raise NotImplementedError; may allocate: line 47 calls main, which calls use, which calls B.s, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 34)
+$start: may raise NotImplementedError; may allocate: line 3 calls $init, which calls main, which calls use, which calls B.s, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 34)

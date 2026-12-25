@@ -94,8 +94,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `assert cond` and `assert cond, "message"`: a failed assert is an AssertionError fault; the
   message, a str, is made only then.
 - **Built-in exceptions** are raised, made and caught as in CPython: any class of CPython's hierarchy
-  but the groups, with any positional arguments (a keyword argument is a compile-time error, as CPython
-  raises TypeError). The design is [design/exceptions.md](design/exceptions.md); `tests/cases/catch_builtin.py`,
+  but the groups, with any positional arguments that an `Any` can hold (not a `list[int]`:
+  `tests/rejects/exception_arg_unboxable.py`). A keyword argument is a compile-time error; CPython raises
+  TypeError for it, but takes `name=`, `path=` and `obj=` of ImportError, NameError and AttributeError. The design is [design/exceptions.md](design/exceptions.md); `tests/cases/catch_builtin.py`,
   `tests/cases/exception_objects.py`, `tests/expect/raise`.
 - An empty list, dict or set (`[]`, `{}`, `set()`, `dict()`) takes its type from where it goes,
   as mypy does: an annotated variable, a parameter, a field, a declared return type, or the other
@@ -336,7 +337,7 @@ and a NUL, so a later `char *` of snakehead.ffi can point into it; the empty one
 handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteArrayObject`, a
 `HeapVec<std::uint8_t>` as a list's typed array holds its elements). Both are in
 `runtime/include/snakehead/bytes.hpp` and `runtime/src/bytes.cpp`; the checker's part is
-`compiler/lib/semantic/bytes_check.ml`.
+`compiler/ocaml/src/semantic/bytes_check.ml`.
 
 - **Literals**: `b"..."` with every escape the parser takes.
 - **Constructors**: `bytes()`, `bytes(n)` (zeros; a negative `n` is CPython's ValueError, a
@@ -754,8 +755,8 @@ checks it. A value of one is stored in its width:
 - storing an `int` is explicit, as mypy requires: `i32(x)` keeps `x` modulo the width, the same
   as `wrap_i32(x)` (`WrapFixed`; a constant is wrapped by the compiler). A literal above
   2**63 - 1, up to 2**64 - 1, is accepted as the argument of `u64(...)` (bitboard masks:
-  `u64(0xFF00000000000000)`); `u64(1 << 63)` and `u64(2**63)` give the same, but with
-  `--int 64` they compute an int of 64 bits first, so the literal is written there;
+  `u64(0xFF00000000000000)`); `u64(1 << 63)` and `u64(2**63)` give the same (with
+  `--int 64` the int wraps, and `u64()` takes its 64 bits);
 - a tuple literal (`(u8(255), u8(1))` is a `tuple[u8, u8]`, so its items and an unpacking of
   it keep the type), a conditional expression whose branches are of one fixed type, and
   `max()`/`min()` of arguments of one fixed type keep it, as CPython keeps the object. A

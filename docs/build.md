@@ -401,7 +401,7 @@ runs, and `Driver.Timings` reports them at the end of the build:
     reads through a value's type (`fn-raises`, `generator-raises`, `job-raises`), `Unset`'s
     `init`, `class-attribute-only`, and `unset-` with `fields`, `complete`, `chain`,
     `order-root`, `order-cap`, `order-index`, `layout-index` and `above-root-order`,
-    `Escape`'s `escape-frame`, `small`, `relations`, `carries`, and of threads
+    `Escape`'s `escape-frame`, `small`, the lowering's `relations` and `carries`, and of threads
     `publishes-nothing`, `own-variable` and `unshared-class`. The notes are calls inside
     those accessors, so a fact read by a path nobody
     enumerated is still recorded if it goes through one of them.

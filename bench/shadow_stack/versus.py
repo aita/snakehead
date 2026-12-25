@@ -32,7 +32,7 @@ def build(tree, label, name, src):
     out = BUILD / f"{name}-{label}"
     env = dict(os.environ, SNAKEHEAD_NO_CACHE="1")
     env.pop("SNAKEHEAD_SHADOW_STACK", None)
-    snk = tree / "_build/default/compiler/bin/main.exe"
+    snk = tree / "_build/default/compiler/ocaml/src/cli/main.exe"
     r = subprocess.run([str(snk), "build", str(src), "--cc", "clang", "--release", "--no-debug", "-o", str(out)],
                        env=env, capture_output=True, text=True, cwd=tree)
     if r.returncode:

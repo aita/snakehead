@@ -1656,11 +1656,14 @@ bool nested_too_deep()
         raise_recursion();
     return true;
 }
-// Where the stack cannot be read, each level counts as a call
+// Where the stack cannot be read, each level counts as a call: false past the limit, RecursionError
+// pending, and the walk ends
 #if defined(__EMSCRIPTEN__)
 using nested_count = recursion_guard;
 #else
-struct nested_count {};
+struct nested_count {
+    explicit constexpr operator bool() const { return true; }
+};
 #endif
 
 // -- the classes of dynamic code (dynamic.hpp's ClassTable) --
@@ -2339,11 +2342,11 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
         return false;
     }
     if (is_plain_tuple(a) || (is_tuple(a) && !defines(a, "__hash__") && !defines(a, "__eq__"))) {
-        if (nested_too_deep()) {
+        const nested_count depth;
+        if (nested_too_deep() || !depth) {
             *out = 0;
             return true;
         }
-        [[maybe_unused]] const nested_count depth;
         std::uint64_t acc = snk_hash_tuple_start;
         const list<Any> items = list_of(a);
         for (const Any& x : items) {
@@ -2407,7 +2410,9 @@ bool has_nan(const Any& a)
     if (is_tuple(a)) {
         if (nested_too_deep())
             return false;
-        [[maybe_unused]] const nested_count depth;
+        const nested_count depth;
+        if (!depth)
+            return false;
         for (const Any& x : list_of(a))
             if (has_nan(x) || raised())
                 return !raised();
@@ -2619,14 +2624,14 @@ SNK_AT_ONCE Place place_of(const AnyTable& t, const Any& key)
 // d[key] = v at its place there; v may be an object made since the dict was
 void put_at(AnyTable& t, const Place& p, const Any& key, const Any& v)
 {
-    (void)detail::only_shaded(v);
+    (void)stored(&t, v);
     if (p.at >= 0) [[likely]] {
         Any& slot = t.entries.in_place(static_cast<std::size_t>(p.at)).value;
         detail::dropping(slot);
         slot = v;
         return;
     }
-    (void)detail::only_shaded(key);
+    (void)stored(&t, key);
     (void)t.put(-1, static_cast<std::uint64_t>(p.hash), AnyKey{key}, v);
 }
 
@@ -3606,7 +3611,9 @@ bool equal(const Any& a, const Any& b)
         return r;
     if (nested_too_deep())
         return false;
-    [[maybe_unused]] const nested_count depth;
+    const nested_count depth;
+    if (!depth)
+        return false;
     if (views(a, b))
         return view_compare(Op::Eq, a, b);
     if ((is_list(a) && is_list(b)) || (is_tuple(a) && is_tuple(b) && !defines(a, "__eq__") && !defines(b, "__eq__"))) {
@@ -3703,7 +3710,9 @@ bool seq_compare(Op op, const Any& a, const Any& b)
 {
     if (nested_too_deep())
         return false;
-    [[maybe_unused]] const nested_count depth;
+    const nested_count depth;
+    if (!depth)
+        return false;
     const list<Any> x = list_of(a), y = list_of(b);
     const std::int64_t n = x.size().value(), m = y.size().value();
     for (std::int64_t i = 0; i < n && i < m; i++)

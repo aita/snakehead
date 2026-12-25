@@ -163,7 +163,7 @@ start, as CPython runs it. What follows:
 |---|---|---|
 | CPython | the whole language at once | the compiler must work with no Python installed; another version would give another program; arbitrary code runs in every build |
 | The register VM | the whole typed subset | a VM for the build machine in every compiler install, cross builds included; a decorator's module must be compiled and run before its users are even declared, so none could be in the module it is used in; values must come back as trees (decorators.md, section 3, "not chosen"); the self-hosted compiler would carry a VM |
-| **An evaluator over the syntax tree** | no dependency; deterministic; a pass like `Syntax.Decorate` and `Syntax.Memo`, portable to `selfhost/` in the same way | a small language |
+| **An evaluator over the syntax tree** | no dependency; deterministic; a pass like `Syntax.Decorate` and `Syntax.Memo`, portable to `compiler/python/` in the same way | a small language |
 
 The plan's language: assignments of compile-time values (numbers, strs, bools, None, tuples and
 lists of them, types, fields, functions), `for` over such a list, `if`, comparisons, f-strings,
@@ -258,7 +258,7 @@ the price of a step before checking. Editors want a language server, later. Not 
 | 5 | `constructor`, `dataclass_transform` read by the checker | 400 lines |
 | 6 | `@comptime.base`: `Class`, `build` before the class, class keywords; the metaclass in the support package; the refusals (`Enum`, `@dataclass`) | 300 lines of Python, 500 of OCaml |
 | 7 | Clients: `total_ordering`, then `Record`'s methods; as a test, a small library of checked models (records.md, section 9) | 400 lines of Python |
-| 8 | The port of 3 and 4 to `selfhost/`, compared tree for tree with the OCaml | as `decorate.py` was |
+| 8 | The port of 3 and 4 to `compiler/python/`, compared tree for tree with the OCaml | as `decorate.py` was |
 
 Open, for the owner:
 

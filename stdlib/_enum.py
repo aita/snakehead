@@ -3,7 +3,7 @@
 """_enum: the base class of an Enum in dynamic code.
 
 `from enum import Enum` in a dynamic module (and at the REPL's prompt) means this class: a class
-derived from it is an ordinary one whose members are its objects (compiler/lib/semantic/dynamic.ml
+derived from it is an ordinary one whose members are its objects (compiler/ocaml/src/semantic/dynamic.ml
 writes them as class attributes, and `__members__`, the dict of them by name). In typed code an
 Enum is a value of the compiler's own. The names in `_x_` are for the code the compiler writes.
 """

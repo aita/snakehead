@@ -4,10 +4,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 
 **Status: built** (checked 2026-12-25). What is open is under "To decide".
 
-The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
+The interchange format of the checked program: the typed HIR (`compiler/ocaml/src/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 16**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 16**. The writer is `compiler/ocaml/src/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -17,8 +17,10 @@ snakehead hir --from-hir app.hir.json --analyse # read, analysed again, written 
 ```
 
 The document is of the program as written: the compiler's rewrites ([hir-opt.md](hir-opt.md)) run after
-it, on what `--from-hir` reads as on a program just checked. One thing is in it already: a call that
-gives a list of dynamic code to typed code has what gives it back (`dynamic_to`, below).
+it, on what `--from-hir` reads as on a program just checked. What is in it already is what the lists of dynamic code
+need where they meet typed code (`compiler/ocaml/src/opt/lend.ml`): a call that gives one to typed code has what gives it back
+(`dynamic_to`, below), a change of a typed list by dynamic code the test before it (`own_list`), and a list written where
+it is given the marks around it (`dyn::hand`, `dyn::handed_over`).
 
 Without `-o`, `snakehead hir` writes to the standard output. `--from-hir` takes the project
 (`snakehead.build`) of the program's `source`, or `--project`. `snakehead build` and `run` do not take
@@ -48,7 +50,7 @@ anything else.
 A change of the HIR changes the format, and cannot be forgotten:
 
 1. a new constructor or field fails the build of `write.ml` (warnings 8 and 9 are errors there);
-2. `dune test` (`compiler/tests/hirjson`) takes the constructors from `hir.ml` itself, and fails for
+2. `dune test` (`compiler/ocaml/tests/hirjson`) takes the constructors from `hir.ml` itself, and fails for
    one without a sample, or whose sample does not come back from JSON as it was;
 3. `tests/hir_json_test.py` fails for a name the writer has and this document has not.
 

@@ -1254,17 +1254,15 @@ void u7()
     snakehead::list<double> snk_h_comp_294_10;
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_294_10);
     for (double snk_h_v_f9_294_10 : l10) {
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(294);
         // L294: [f9 for f9 in l10 if f11 <= f9 < f12 and f9 >= float('inf')])
-        bool and_1 = f11 <= snk_h_v_f9_294_10 && snk_h_v_f9_294_10 < f12;
-        if (and_1) {
+        if (f11 <= snk_h_v_f9_294_10 && snk_h_v_f9_294_10 < f12) {
+            snakehead::shadow::safe_point();
             double tmp_11 = snakehead::parse_float("inf");
             SNK_CHECK(294);
-            and_1 = snk_h_v_f9_294_10 >= tmp_11;
-        }
-        if (and_1) {
-            snk_h_comp_294_10.append(snk_h_v_f9_294_10);
+            if (snk_h_v_f9_294_10 >= tmp_11) {
+                snk_h_comp_294_10.append(snk_h_v_f9_294_10);
+            }
         }
     }
     snakehead::shadow::unroot<7>(snk_roots_);

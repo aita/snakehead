@@ -10,27 +10,27 @@ file assignment_expr_effects.impl.cpp assignment_expr_effects.py
 f 28 37 24 run
 53 9 def low(x: int) -> int:
 62 10 if (y := x & 7) > 3 and (z := y & 3) != 0:
-69 11 return y + z
-71 12 return y
-f 54 72 9 low
-76 16 def sm(x: float) -> float:
-83 17 return (y := x * 2.0) + y
-f 77 85 16 sm
-87 29 def show() -> int:
-93 30 return value
-f 88 96 29 show
-105 28 def late() -> None:
-112 29 def show() -> int:
-118 32 try:
-122 33 print(show())
-l 119 130
-134 35 print(e)
-l 131 143
-144 32 try:
-145 36 value: int = 3
-148 37 print((value := 4), show())
-f 106 162 28 late
-165 40 print(low(6), low(3), sm(1.5), Later().run())
-194 41 late()
-f 166 196 1 <module>
-199 40 print(low(6), low(3), sm(1.5), Later().run())
+66 11 return y + z
+69 12 return y
+f 54 70 9 low
+74 16 def sm(x: float) -> float:
+81 17 return (y := x * 2.0) + y
+f 75 83 16 sm
+85 29 def show() -> int:
+91 30 return value
+f 86 94 29 show
+103 28 def late() -> None:
+110 29 def show() -> int:
+116 32 try:
+120 33 print(show())
+l 117 128
+132 35 print(e)
+l 129 141
+142 32 try:
+143 36 value: int = 3
+146 37 print((value := 4), show())
+f 104 160 28 late
+163 40 print(low(6), low(3), sm(1.5), Later().run())
+192 41 late()
+f 164 194 1 <module>
+197 40 print(low(6), low(3), sm(1.5), Later().run())

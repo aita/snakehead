@@ -2677,36 +2677,31 @@ void Path::_copy(snakehead::str target, bool follow_symlinks, bool preserve_meta
     // L742: if not follow_symlinks and self.is_symlink():
     //           os.symlink(os.readlink(self._str), target, self.is_dir())
     //           return
-    bool and_1 = !follow_symlinks;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(target), snakehead::str,
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(target),
               std::variant<::snk::snakehead_files::PathLike*, snakehead::str>, Path*,
               snakehead::Iterator<Path*>*, Path*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, target);
-    if (and_1) {
+    if (!follow_symlinks) {
         bool is_symlink_1 = is_symlink();
         SNK_CHECK(742);
         snakehead::shadow::safe_point();
-        and_1 = is_symlink_1;
-    }
-    if (and_1) {
-        // L743: os.symlink(os.readlink(self._str), target, self.is_dir())
-        snakehead::str readlink_1 = ::snk::snakehead_osbase::readlink(std::variant<::snk::snakehead_files::PathLike*,
-                                                                      snakehead::str>{std::in_place_index<1>, _str});
-        snakehead::shadow::root<2>(snk_roots_, readlink_1);
-        SNK_CHECK(743);
-        snakehead::shadow::safe_point();
-        std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src = std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-                                                                                                                                              readlink_1};
-        snakehead::shadow::root<3>(snk_roots_, src);
-        snakehead::shadow::unroot<2>(snk_roots_);
-        bool is_dir_1 = is_dir(true);
-        SNK_CHECK(743);
-        ::snk::os::symlink(src, std::variant<::snk::snakehead_files::PathLike*,
-                           snakehead::str>{std::in_place_index<1>, target}, is_dir_1);
-        snakehead::shadow::unroot<3>(snk_roots_);
-        SNK_CHECK(743);
-        return;
+        if (is_symlink_1) {
+            // L743: os.symlink(os.readlink(self._str), target, self.is_dir())
+            snakehead::str readlink_1 = ::snk::snakehead_osbase::readlink(std::variant<::snk::snakehead_files::PathLike*,
+                                                                          snakehead::str>{std::in_place_index<1>, _str});
+            SNK_CHECK(743);
+            std::variant<::snk::snakehead_files::PathLike*, snakehead::str> src = std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
+                                                                                                                                                  readlink_1};
+            snakehead::shadow::root<2>(snk_roots_, src);
+            bool is_dir_1 = is_dir(true);
+            SNK_CHECK(743);
+            ::snk::os::symlink(src, std::variant<::snk::snakehead_files::PathLike*,
+                               snakehead::str>{std::in_place_index<1>, target}, is_dir_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(743);
+            return;
+        }
     }
     // L745: if self.is_dir():
     //           os.mkdir(target)
@@ -2728,12 +2723,12 @@ void Path::_copy(snakehead::str target, bool follow_symlinks, bool preserve_meta
         snakehead::Iterator<Path*>* iterdir_1 = iterdir();
         SNK_CHECK(747);
         snakehead::Iterator<Path*>* generator_1 = iterdir_1;
-        snakehead::shadow::root<5>(snk_roots_, generator_1);
+        snakehead::shadow::root<4>(snk_roots_, generator_1);
         snakehead::try_(
             [&] {
                 SNK_LIB_FRAME(void);
                 while (generator_1->next(child)) {
-                    snakehead::shadow::root<4>(snk_roots_, child);
+                    snakehead::shadow::root<3>(snk_roots_, child);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(747);
                     // L748: child._copy(os.path.join(target, child.name), follow_symlinks, preserve_metadata)
@@ -2744,15 +2739,15 @@ void Path::_copy(snakehead::str target, bool follow_symlinks, bool preserve_meta
                     child->_copy(join_1, follow_symlinks, preserve_metadata);
                     SNK_CHECK(748);
                 }
-                snakehead::shadow::root<4>(snk_roots_, child);
+                snakehead::shadow::root<3>(snk_roots_, child);
             },
             snakehead::finally([&] {
                 snakehead::close_generator(generator_1);
-                snakehead::shadow::root<5>(snk_roots_, generator_1);
+                snakehead::shadow::root<4>(snk_roots_, generator_1);
                 snakehead::shadow::safe_point();
             }));
+        snakehead::shadow::unroot<3>(snk_roots_);
         snakehead::shadow::unroot<4>(snk_roots_);
-        snakehead::shadow::unroot<5>(snk_roots_);
         SNK_CHECK(747);
     } else {
         // L750: self._different(Path(target))
@@ -2760,11 +2755,11 @@ void Path::_copy(snakehead::str target, bool follow_symlinks, bool preserve_meta
                                               snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
                                               PurePath*,
                                               snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str>{std::in_place_index<2>, target}});
-        snakehead::shadow::root<6>(snk_roots_, path_1);
+        snakehead::shadow::root<5>(snk_roots_, path_1);
         SNK_CHECK(750);
         snakehead::shadow::safe_point();
         _different(path_1);
-        snakehead::shadow::unroot<6>(snk_roots_);
+        snakehead::shadow::unroot<5>(snk_roots_);
         SNK_CHECK(750);
         ::snk::shutil::copyfile(std::variant<::snk::snakehead_files::PathLike*,
                                 snakehead::str>{std::in_place_index<1>, _str},
@@ -3454,21 +3449,16 @@ snakehead::str _format(bool windows, snakehead::str drv, snakehead::str root,
     snakehead::shadow::unroot<1>(snk_roots_);
     // L62: if tail and windows and ntpath.splitdrive(tail[0])[0]:
     //          return "." + sep + joined
-    bool and_1 = snakehead::len(tail) != 0;
-    if (and_1) {
-        and_1 = windows;
-    }
-    if (and_1) {
+    if (snakehead::len(tail) != 0 && windows) {
         std::pair<snakehead::str, snakehead::str> splitdrive_1 = ::snk::ntpath::splitdrive(std::variant<::snk::snakehead_files::PathLike*,
                                                                                            snakehead::str>{std::in_place_index<1>, tail.unchecked(0)});
         snakehead::shadow::root<5>(snk_roots_, splitdrive_1);
-        and_1 = snakehead::len(std::get<0>(splitdrive_1)) != 0;
-        snakehead::shadow::root<5>(snk_roots_, splitdrive_1);
-        snakehead::shadow::unroot<5>(snk_roots_);
-    }
-    snakehead::shadow::unroot<2>(snk_roots_);
-    if (and_1) {
-        return snakehead::format(".", sep, joined);
+        if (snakehead::len(std::get<0>(splitdrive_1)) != 0) {
+            snakehead::shadow::root<5>(snk_roots_, splitdrive_1);
+            return snakehead::format(".", sep, joined);
+        } else {
+            snakehead::shadow::root<5>(snk_roots_, splitdrive_1);
+        }
     }
     return joined;
 }

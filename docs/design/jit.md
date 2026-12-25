@@ -116,8 +116,8 @@ ratios use the fastest. `nbody`, `bintrees` and `aobench` are bench/'s programs 
   faster JIT would not help those.
 - Dynamic code with the JIT was about five times as fast as the same source through the C++ path, whose
   dynamic operations were calls of the runtime then. They are faster since: that path now takes less
-  time than the interpreting VM in four of the five programs of [dynamic-speed.md](dynamic-speed.md),
-  section 9. The JIT has not been measured against it again.
+  time than the interpreting VM in all five programs of [dynamic-speed.md](dynamic-speed.md),
+  section 9 (in four of them where every name is an `Any`). The JIT has not been measured against it again.
 - `generators`, `strings` and `big` are 7 to 9% slower than interpreted: they leave the compiled code
   every iteration. That is the worst case of this design in these programs.
 - `exceptions` takes 46 ms on the VM, with or without the JIT, against CPython's 7: raising is the

@@ -6,7 +6,7 @@
 // writes a local into its slot where the local is declared or assigned (root<k>). Objects do
 // not move, so a slot is only written, never read back by the program.
 //
-// Built by the compiler by default (compiler/lib/lower/shadow.ml; SNAKEHEAD_SHADOW_STACK=off in
+// Built by the compiler by default (compiler/ocaml/src/lower/shadow.ml; SNAKEHEAD_SHADOW_STACK=off in
 // its environment builds without frames or safe points, as Snakehead 0.1 did).
 #pragma once
 
@@ -343,7 +343,7 @@ inline void trace_frames(Tracer& t, void*) noexcept { trace_frames_until(t, null
 
 // A safe point of compiled code (SPEC.md 10, Snakehead 0.2; the compiler emits one
 // at the head of each loop's body and on each path that makes a call, in a function that may
-// allocate: compiler/lib/lower/shadow.ml, safe_points). It tests one thread-local flag, which the
+// allocate: compiler/ocaml/src/lower/shadow.ml, safe_points). It tests one thread-local flag, which the
 // allocation that makes a step due raises (snakehead::gc::step_wanted()); step() takes the step if every frame under way is
 // rooted: the host entries under way (unrooted frames) are exactly those up to the entry
 // whose frames are all compiled code (Context::rooted_depth, the program's main entry). Under
@@ -377,7 +377,7 @@ SNAKEHEAD_INLINE void safe_point_big([[maybe_unused]] const Int& made)
 }
 
 // The two in a function that has no frame, as no collection runs under it but at its own safe points
-// (compiler/lib/lower/shadow.ml, without_frame): `live` are the references it holds here and uses
+// (compiler/ocaml/src/lower/shadow.ml, without_frame): `live` are the references it holds here and uses
 // later. Only a step puts them into a frame, so that the way past the test stores none.
 template <class F, std::size_t... I, class... Ts>
 SNAKEHEAD_INLINE void root_each(F& f, std::index_sequence<I...>, const Ts&... live) noexcept

@@ -30,7 +30,7 @@ A list builds several: `--kind=native,bundle`, `kind=["native", "bundle"]`.
 | `threading` | yes | **error** | **error** | **error** |
 | `snakehead.ffi` | yes | **error** | **error** | yes, linked in |
 | A host | yes | **error** | **error** at first (D3) | yes |
-| C libraries ([native-libs.md](native-libs.md)) | yes | shvm with `--native NAME` | the same | Emscripten's ports |
+| C libraries ([native-libs.md](native-libs.md)) | yes | shvm with `--native NAME` | the same | Emscripten's ports of zlib and bzip2, the pinned sources of the others |
 | Dynamic code | yes | yes | yes | yes |
 | Files (0.3) | yes | yes | yes | node's; a browser's in memory |
 | What the VM lacks | yes | **error** | **error** | yes |

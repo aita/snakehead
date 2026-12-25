@@ -12,7 +12,7 @@ What differs from CPython:
   overrides, and datetime's replace(), +, fromordinal() and others do): a datetime is not passed
   where a date is expected, and isinstance(d, date) is False of one. Combine them through date()
   and combine().
-- Methods cannot be overloaded yet, and there are no reflected operators: d1 - d2 takes two
+- The module has no overloaded methods and no reflected operators yet: d1 - d2 takes two
   dates (or two datetimes) and gives a timedelta, so write d - delta as d + -delta; write
   delta + d as d + delta and 2 * delta as delta * 2; of timedeltas, // takes an int (and gives a
   timedelta) and / takes a timedelta (and gives a float).
@@ -22,7 +22,7 @@ What differs from CPython:
 - strftime() is the module's own, with the C locale's names (the directives of C99 and glibc's
   %C %e %g %G %h %k %l %P %s %u %V, and the flags -, _, 0, ^ and a width).
 - now(), today(), fromtimestamp(), timestamp() and astimezone() read the C library's local time.
-- Not yet: strptime() (it needs re), timetuple() and utctimetuple() (there is no struct_time),
+- Not yet: strptime(), timetuple() and utctimetuple() (there is no struct_time),
   utcnow() and utcfromtimestamp() (deprecated), pickling, __replace__ (copy.replace()).
 
 This is CPython 3.14's Lib/_pydatetime.py, with the errors and messages of CPython's C module

@@ -22,7 +22,7 @@ dune build
 ```
 
 The commands below are typed in the `snakehead` directory, where `dune exec snakehead --` runs the
-compiler you built. The compiler itself is `_build/default/compiler/bin/main.exe`.
+compiler you built. The compiler itself is `_build/default/compiler/ocaml/src/cli/main.exe`.
 
 ## A first program
 

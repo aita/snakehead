@@ -16,13 +16,13 @@ predates both: `Int` then checked for overflow and faulted.
 
 Built:
 I0 (the comparisons of `Int` with a C++ integer, `int.hpp`), I3
-(`compiler/lib/syntax/bigint.ml`, our own module, not zarith), I1
+(`compiler/ocaml/src/syntax/bigint.ml`, our own module, not zarith), I1
 (`runtime/include/snakehead/bigint.hpp`, `runtime/src/bigint.cpp`; since [c-core.md](c-core.md) the
 arithmetic is `runtime/src/core_bigint.cpp`; adapted from CPython's
-`longobject.c`), I2 (`compiler/lib/semantic/ranges.ml`, `snakehead check --ranges`), C9a (the
+`longobject.c`), I2 (`compiler/ocaml/src/semantic/ranges.ml`, `snakehead check --ranges`), C9a (the
 word, the default), C9c (literals and constants past 64 bits, the debugger views) and C9b
 (machine integers where I2 proves a range, the host boundary, `--assert-ranges`). Built and
-on by default: I4 and I5, section 7's eager freeing (`compiler/lib/lower/eager.ml`,
+on by default: I4 and I5, section 7's eager freeing (`compiler/ocaml/src/lower/eager.ml`,
 `snakehead::gc::release`, building in place).
 Decided since: big integers can be turned off by a build option ("Turning big integers off"
 below; SPEC.md 3.3). It is task P2,
@@ -380,7 +380,7 @@ word == 3, word == 7   False, True: a bool held where an int is expected (not ma
    neither (it is encoded small or freshly allocated; a new object is grey already).
 5. **A bool in an `int`** (4.3's table, row 1). **Not built; open, for 0.4** (SPEC.md 11). As it is, a bool given where
    an `int` is declared is a compile error in typed code, and an `Any` that holds a bool, narrowed to `int`, raises
-   TypeError when it is read (`tests/expect/raise/narrow_bool_to_int.py`). The runtime's words 3 and 7 are
+   TypeError when it is read (`tests/expect/any/bool_narrowed_to_int.py`). The runtime's words 3 and 7 are
    there, and nothing makes them. The design: such an `int` comes from two places only, an `Any` narrowed
    by `isinstance(x, int)` while it holds a bool, and a `bool` assigned or passed where an
    `int` is declared. Arithmetic takes it as 0 or 1 and gives an int, on the slow path (the
@@ -883,9 +883,9 @@ on machine integers raises nothing except by a zero divisor, a negative shift, o
 
 A host function's `int` parameters and results and a host class's integer fields are machine
 integers of a declared width (3.3). The stub declares it: `def scale(n: i32) -> i64`. A
-stub's plain `int` is 64 bits (below), so a host result
-declared `-> int` (19 of them in the stubs under `tests/hosts`) has a range outside the small
-one, and storing it in a plain `int` field is an allocation site that `@noalloc` rejects.
+stub's plain `int` crosses as 64 bits (below). As built, a host result declared `-> int` (19 of them in
+the stubs under `tests/hosts`) has no range by the rules, so the call itself is an allocation site that
+`@noalloc` rejects.
 
 - **Into the host:** the call's argument is converted where the call stands, after all the
   arguments are evaluated and before the host function is entered, in parameter order: an
@@ -916,7 +916,7 @@ one, and storing it in a plain `int` field is an allocation site that `@noalloc`
 ## 7. Eager freeing
 
 **Built, on by default** (`--no-eager-free` turns it off): the rule below, in
-`compiler/lib/lower/eager.ml`, the lowering's uses of it, the runtime's helpers in `int.hpp`
+`compiler/ocaml/src/lower/eager.ml`, the lowering's uses of it, the runtime's helpers in `int.hpp`
 (`drop`, `replace`, `own::add` and the others), building in place (`bigint::add_into`,
 `sub_into`, `mul_into`) and the collector's entry `snakehead::gc::release` (I5). It runs the
 examples the three reviewed versions failed on (`tests/cases/int_eager.py`, and in jobs
@@ -1108,7 +1108,7 @@ that raises has consumed nothing; the object carries its allocated size, which i
 - **One statement the third version added was not verified:** that an unassigned slot holds
   the word 0 on every path, when a local declared inside a loop's body is a fresh C++
   variable in each iteration. (The other one is verified: a generator's frame is a
-  rescanned object, `compiler/lib/lower/decls.ml`, so the `range()`
+  rescanned object, `compiler/ocaml/src/lower/decls.ml`, so the `range()`
   loop's `next()` / `more()` need no barrier there, as section 8 says.)
 - **Everything about `release` assumes one mutator thread**: it tests `marking` and then
   frees; it rewrites a page's bitmaps and a size class's free list with no synchronisation;
@@ -1290,7 +1290,7 @@ the figures now are at the end of the section.
 - **Values known to be small** go into an `Int` with no test (`snakehead::small`, `Lexpr.int_value`, by section 2's
   ranges), comparisons with one compare words, `len()` is always one, and the write barrier tests a value for
   smallness before it asks for a mark. A list takes a machine integer as an index as it is. `// 2**k` is a shift.
-- **Small functions are inlined** (`compiler/lib/semantic/small.ml`, `SNK_SMALL`): the C++ compiler's inliner counts the
+- **Small functions are inlined** (`compiler/ocaml/src/semantic/small.ml`, `SNK_SMALL`): the C++ compiler's inliner counts the
   slow paths, which nearly never run, and refused `below` (285 against a limit of 225) and a tile's `at` (510) for
   them. A function of at most 48 expressions and statements, those of the small functions it calls counted in it,
   with no loop, guard or recursion, is marked always inline in an optimised build with clang (not on
@@ -1314,7 +1314,7 @@ the figures now are at the end of the section.
   `small_sub`). With a small word as the other operand both say the same, so the C++ compiler need not keep the operand
   and the overflow flag beside the sum: 5 instructions fewer on a field.
 - **A field counted and tested** (`b.life -= 1`, then `if b.life <= 0 or ...`) is one operation,
-  `snakehead::shadow::update_test` (`compiler/lib/lower/fuse.ml`), with one slow path, which holds the safe point for a big
+  `snakehead::shadow::update_test` (`compiler/ocaml/src/lower/fuse.ml`), with one slow path, which holds the safe point for a big
   result too (docs/memory.md). As two statements the test asks again whether the value is small, since the paths of the update
   have met before it: 6 instructions of the 15. The update stays a statement at its own line.
 - **Judged and not built: ranges of fields, parameters and results** over the whole program (`self.state` is always 0
@@ -1369,7 +1369,7 @@ C9 cut in two, and I4 reduced; "The split" below says what moved and why.
   so I0 does not wait: it edits whichever file holds the class when it starts, and the one of
   A0 and I0 that lands second rebases a move. Every number of this note that says "repaired"
   has these overloads.
-- **I3, new: exact integers for the compiler** (S; one new file, `compiler/lib/syntax/bigint.ml`, and
+- **I3, new: exact integers for the compiler** (S; one new file, `compiler/ocaml/src/syntax/bigint.ml`, and
   its tests; nothing else; can start now). Sign and magnitude; add, subtract, multiply,
   floor-divide, compare, shifts, powers, decimal text in and out. I2 needs it for bounds (128
   bits, and their 256-bit products), C9a for literals and constant folding.
@@ -1378,7 +1378,7 @@ C9 cut in two, and I4 reduced; "The split" below says what moved and why.
   list above it has Python's bit operations on negative values, `hex`/`oct`/`bin` text, the
   literals with their prefixes and underscores, the nearest float (ties to even) and the
   int64 views, exact and wrapped. Division is Knuth's algorithm D. Tested against CPython by
-  `compiler/tests/bigint` (cases written by its `gen_cases.py`, and division checked by
+  `compiler/ocaml/tests/bigint` (cases written by its `gen_cases.py`, and division checked by
   `q * b + r` over divisors made to hit the rare correction step).
 - **I5, new: the collector's entry** (S; `gc/gc.hpp`, `gc.cpp` and the collector's
   tests). **Built** (section 7): `snakehead::gc::release(p)` gives a small cell
@@ -1414,7 +1414,7 @@ C9 cut in two, and I4 reduced; "The split" below says what moved and why.
   result is computed into a `std::vector` and then copied into its `Big`, except a sum or a
   difference of operands under 64 digits (a buffer on the stack) and `&` of a big int with a
   small one not negative (its low bits); measured in section 7 on five programs.
-- **I2** (`ranges.ml`, `snakehead check --ranges`, `compiler/bin/main.ml` for the flag; after I3): section
+- **I2** (`ranges.ml`, `snakehead check --ranges`, `compiler/ocaml/src/cli/main.ml` for the flag; after I3): section
   2 as written, with exact bounds. The prototype's `ranges.ml` is its starting point; what it
   lacks: exact integers (it uses doubles), 2.7's "held as a machine integer", the conversion
   sites, and more built-ins if they are added. It offers the compiler
@@ -1422,8 +1422,8 @@ C9 cut in two, and I4 reduced; "The split" below says what moved and why.
   tagged) and `Ranges.conversions` (the sites of 2.7 that may allocate). Tests: the worked
   examples, the three programs of 2.4, and a directory of cases with their expected
   `--ranges` output.
-  **Built** (`compiler/lib/semantic/ranges.ml`; `snakehead check --ranges`; tested by
-  `compiler/tests/ranges`, every operation of 2.3 against every pair of values of the ranges
+  **Built** (`compiler/ocaml/src/semantic/ranges.ml`; `snakehead check --ranges`; tested by
+  `compiler/ocaml/tests/ranges`, every operation of 2.3 against every pair of values of the ranges
   of [-7, 7] and of ranges missing a bound, exact where 2.3 says the result is, sound for `%`,
   `&`, `|`, `^`, and by `tests/ranges_test.py`, four programs with their expected output: 2.8's
   examples and 2.4's three programs (`examples.py`), facts, locals and operations). The
@@ -1461,8 +1461,8 @@ C9 cut in two, and I4 reduced; "The split" below says what moved and why.
   runs over all of them without failing.
 - **C9a, the word** (after I1, **I2**, V1, K5 and the end of track C, which includes
   conversion R1 and R2: `Int`'s operators are then already in the returning form, and
-  C9a rewrites them once). C9's files, **plus** `compiler/lib/hir/hir.ml` (`Int of int64`
-  becomes an exact integer), the literal's path through `compiler/lib/syntax` and `check.ml`
+  C9a rewrites them once). C9's files, **plus** `compiler/ocaml/src/hir/hir.ml` (`Int of int64`
+  becomes an exact integer), the literal's path through `compiler/ocaml/src/syntax` and `check.ml`
   (constant folding of any size), and `effects.ml`. `check.ml`, `hir.ml` and `effects.ml`
   are the chain's files and C9a is the chain's last task, so it owns them in its turn. What
   it does: `Int` becomes the word, with I1 behind its slow paths; `value()` becomes
@@ -1484,7 +1484,7 @@ C9 cut in two, and I4 reduced; "The split" below says what moved and why.
   6); `--ranges` in the build's header comment. And a build mode for the tests that asserts
   every proven range at run time (`lo <= value <= hi` after each proven operation): the
   soundness test of I2's rules, run over the corpus and the cases.
-- **I4, eager freeing in the compiler** (`compiler/lib/lower/eager.ml`, the lowering).
+- **I4, eager freeing in the compiler** (`compiler/ocaml/src/lower/eager.ml`, the lowering).
   **Built** (section 7), with the helpers in `int.hpp` in place of an `own` argument for
   I1's functions, and building in place; `--no-eager-free` turns it off.
 
@@ -1496,7 +1496,7 @@ C9 cut in two, and I4 reduced; "The split" below says what moved and why.
 | I4 owns `effects.ml` (the promotion counts as an allocation) | in **C9a** | no window in which `@noalloc` accepts what allocates |
 | I1 "nothing else" than its two files | unchanged; written without `own`, keeping the capacity field | nothing in I1 depends on eager freeing |
 | C9 after I1, I2, C5 and every other C task | **C9a** (needs I1, I2, I3) then **C9b** | C9a alone makes Snakehead correct; C9b makes it fast and can slip |
-| C9's file list | plus `hir.ml`, the literal's path in `compiler/lib/syntax`, `check.ml`, `effects.ml` | literals and constants of any size; the claim |
+| C9's file list | plus `hir.ml`, the literal's path in `compiler/ocaml/src/syntax`, `check.ml`, `effects.ml` | literals and constants of any size; the claim |
 | (no task) | **I3** | I2 and C9a both need exact integers; neither should own the other's dependency |
 | (no task) | **I0** | a wrong result in the runtime of the time |
 | R1 converts `Int`'s raising operators | before C9a (R1 is in track C) | C9a rewrites converted code once; I1's sites join R1's list unless E1 is merged first |

@@ -97,7 +97,7 @@ f 636 803 107 mixed
 901 122 print(text(pos), text(stick))
 913 123 a, b, c = Vec(1.0, 1.0), Vec(2.0, 3.0), 3.0
 926 125 if longer(a + b * c, a) and (a + b * c).x > made(2.0).x:
-962 126 print("longer", text(a + b * garbage(4)))
+958 126 print("longer", text(a + b * garbage(4)))
 984 127 print(longer(a + b * c, made(1.0) + b * c), text(made(1.0) + made(2.0) * garbage(3) - -made(3.0)))
 1065 128 print([text(a + b * float(k)) for k in range(4) if (a + b * float(k)).x > 1.0])
 1110 129 print(sum([(made(float(k)) + b * c).x for k in range(5)], 0.0), max([(k * a - b).y for k in [1.0, 5.0]]))

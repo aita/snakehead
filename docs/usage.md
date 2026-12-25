@@ -8,7 +8,7 @@ Needs OCaml 5.1 or later, dune, Menhir and yojson (opam), and clang++, MSVC, Ems
 the header form) g++ 13 or later for `build`.
 
 ```
-dune build                                          # _build/default/compiler/bin/main.exe is `snakehead`
+dune build                                          # _build/default/compiler/ocaml/src/cli/main.exe is `snakehead`
 snakehead check app.py                        # parse, check (every restriction; no lowering), compare the tree with CPython's ast
 snakehead cpp app.py -o out                   # app.hpp, app.cpp, app_main.cpp, app.snkmap
 snakehead cpp app.py -o out --modules         # the module form: app.cppm, app.impl.cpp, ...
@@ -403,7 +403,7 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 
 ## The formatter
 
-`snakehead fmt FILE...` (`compiler/lib/fmt/`) formats each file in place as `ruff format` does:
+`snakehead fmt FILE...` (`compiler/ocaml/src/fmt/`) formats each file in place as `ruff format` does:
 black's style, line length 88, double quotes, magic trailing commas, two blank lines around
 top-level definitions and one around nested ones. `--check` lists the files that would change
 and exits 1; `--diff` prints the change as a unified diff (and exits 1 when there is one);

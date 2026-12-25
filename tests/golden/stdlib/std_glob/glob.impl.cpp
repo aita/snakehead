@@ -511,15 +511,13 @@ snakehead::list<snakehead::str> _glob_in(snakehead::str dirname, snakehead::str 
             SNK_REQUIRE(snk_h_v_name_123_11.code(0, code_2), 124);
             or_3 = code_2 != U'.';
         }
-        bool and_1 = or_3;
-        if (and_1) {
+        if (or_3) {
             bool matches_1 = pattern->matches(::snk::os::path::normcase(std::variant<::snk::snakehead_files::PathLike*,
                                                                         snakehead::str>{std::in_place_index<1>, snk_h_v_name_123_11}));
             SNK_CHECK(124);
-            and_1 = matches_1;
-        }
-        if (and_1) {
-            snk_h_comp_123_11.append(snk_h_v_name_123_11);
+            if (matches_1) {
+                snk_h_comp_123_11.append(snk_h_v_name_123_11);
+            }
         }
     }
     return snk_h_comp_123_11;

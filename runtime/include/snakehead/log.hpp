@@ -195,8 +195,8 @@ public:
     inline Value text(std::string_view s) { return Value::of(store.copy(s)); }
     // an object by its repr(); what that raises becomes "<repr failed: ValueError: ...>"
     Value shown(void (*make)(const void* from, std::string& out), const void* from);
-    // an object of the module datetime by its str(), made ISO 8601 (or a timedelta's seconds)
-    Value moment(const Descriptor* d, void (*make)(const void* from, std::string& out), const void* from);
+    // an object of a class that standard_class() gives by its str(), a time's made ISO 8601 (or a timedelta's seconds)
+    Value standard(const Descriptor* d, void (*make)(const void* from, std::string& out), const void* from);
     Value exception(const BaseException* e, int depth = 0);
     Value any(const Any& a);
     Value dynamic_dict(const Any& a, char (*pairs)(const Any& a, DynPair pair, void* data));
@@ -229,7 +229,8 @@ private:
     std::size_t size_ = 0, room_ = 8;
 };
 
-const Descriptor* moment_class(const Descriptor* d);   // datetime's date, time, datetime or timedelta that d is; or null
+// The class of the standard library's, of those a record keeps as their str() (docs/design/log.md, section 3), that d is; or null
+const Descriptor* standard_class(const Descriptor* d);
 
 template <class T>
 struct IsList : std::false_type {};
@@ -332,8 +333,8 @@ Value value(Convert& c, const T& x)
         if (x == nullptr)
             return Value();
         if constexpr (requires { x->str_(); })
-            if (const Descriptor* d = moment_class(descriptor_of(x)); d != nullptr)
-                return c.moment(d, [](const void* p, std::string& out) { out = str_text(*static_cast<const T*>(p)); }, &x);
+            if (const Descriptor* d = standard_class(descriptor_of(x)); d != nullptr)
+                return c.standard(d, [](const void* p, std::string& out) { out = str_text(*static_cast<const T*>(p)); }, &x);
         return c.shown([](const void* p, std::string& out) { out = repr_text(*static_cast<const T*>(p)); }, &x);
     } else {
         return c.shown([](const void* p, std::string& out) { out = repr_text(*static_cast<const T*>(p)); }, &x);

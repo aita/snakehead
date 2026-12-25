@@ -2,10 +2,11 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-A design note for Snakehead 0.3. **Decided and built**: first (b), the stop at safe points, and
-then (c), the marking while the threads run, which is a part of 0.3; the full stop stays as the
+**Status: built** (checked 2026-12-25). The bound of SPEC.md 5.3 T5 is not measured on 8 cores yet.
+
+Taken was first (b), the stop at safe points, and then (c), the marking while the threads run; the full stop stays as the
 reference (c) is tested against. D2 (b) and D3 (a) were taken with it. SPEC.md 5.3 T5 is the
-decision, section 8 what was built. Sections 1 to 7 are the note as proposed, before any of it
+decision; sections 3 (its "The order" is the full stop's; the built cycle's is in section 8) and 8 to 12 say what was built. Sections 1, 2 and 4 to 7 are the note as proposed, before any of it
 was built.
 
 ## 1. The question
@@ -76,23 +77,23 @@ point. Otherwise it can deadlock: `sorted(xs, key=f)` where `f` takes a `Lock` t
 holds. The key function waits for the lock, the lock's owner for the stop to end, and the stop for
 the key function. A withdrawn stop is asked for again after a further part of the live size was
 allocated. A thread that is always unrooted (one that never leaves a host's entry) therefore still
-prevents collection: a host keeps T5's idle point, as 0.2 left hosts.
+prevents collection. The steps a host takes between its calls (`collect_step()`, `collect_within()`) step the shared heap too.
 
-**Locks.** T7's byte locks are never held at a stopping point (no user code, no raise under one), so
+**Locks.** T7's locks of objects are never held at a stopping point (no user code, no raise under one), so
 a stopped thread holds none. A `threading.Lock` may be held by a stopped thread; the collecting
 thread takes none of those.
 
-**A wait for a byte lock is no blocked state.** A thread that waits for one holds references in no root (it is in the
-middle of an operation), so a stop cannot count it as stopped; the stop waits for it. That is short: the holder of a
-byte lock runs no code of the program, passes no stopping point and waits for nothing but the second lock of a
+**A wait for an object's lock is no blocked state.** A thread that waits for one holds references in no root (it is in the
+middle of an operation), so a stop cannot count it as stopped; the stop waits for it. That is short: the holder of
+such a lock runs no code of the program, passes no stopping point and waits for nothing but the second lock of a
 pair, so the wait is as long as one operation of a container.
 
 **T7 still holds.** T7 relies on "no buffer is freed while a thread is in compiled code". It becomes:
 no buffer is freed during an operation, as an operation has no stopping point inside it but where it
 calls user code, after which T7 already makes it read its state again.
 
-**Interrupts and fatal errors.** Both wake a stopped thread as they wake one that waits for a lock
-(T4). `KeyboardInterrupt` is raised after the stop, at the thread's next check.
+**Interrupts and fatal errors.** Neither wakes a stopped thread. `KeyboardInterrupt` is raised after the stop, at the
+main thread's next check.
 
 **Generators.** Bound to their thread and never promoted. A dropped one is closed where 0.2 closes it.
 
@@ -118,6 +119,25 @@ it as blocked is right to go on. What the collection or the claim wrote in the r
 `tests/stop_model_test.py` goes through every interleaving of a worker that waits twice, a helper that claims and a
 stopper, and through seven protocols with one line left out, each of which it finds wrong.
 
+**A host's threads.** Between two outermost entries a host's thread runs no script code, and may draw or wait for the screen for as long as it
+likes. (Its record stayed running at first, so a stop that a worker asked for held every worker until the host's next call.)
+
+- *The first thread* may make and store objects there, so it cannot count as stopped. Its state is unrooted: whoever wants a stop finds that before
+  it asks, and goes on. The shared heap is then collected by the host's `collect_step()`, or while the host says by
+  `snakehead::HostWaits` that it touches nothing, which is the blocked state.
+- *A thread that the host made* gets a record and a heap at its first entry or first Handle (`open_other`), and hands the heap over when it
+  ends (a destructor of a thread's variable). Outside its entries it is blocked, as it may touch no object there but by a Handle: one made there
+  leaves the state for the moment, and one let go of there takes the queue of T6. It takes a step of the collector when it enters.
+  (At first it used the first thread's heap beside that one: `tests/hosts/own_threads` ended in a crash each time.)
+- *Inside an entry* the host's frames above the script's are unrooted, as they always were, so a stop is withdrawn there.
+
+`tests/hosts/waits` and `own_threads`.
+
+**A thread that a fatal error stopped** under a host left its entry by a jump, and what it held of the program's locks stays held. A `Lock`'s word
+has the number of the thread that holds it, and the thread a new number after such a stop: who waits for a lock of an old number takes it
+over (`holder_stopped`). So do the claims of files, and the import of a module that the stopped thread was running, which runs again. What such a
+thread was in the middle of changing is as it left it; a thread that waits for it to *do* something (an Event, a Condition) waits on.
+
 ## 4. Where a thread can stop
 
 0.2's safe points are only in functions that may allocate. A long loop that allocates nothing would
@@ -136,13 +156,13 @@ that imports `threading`** (the compiler sees the whole program):
   without a loop that allocates nothing (bintrees' `check`) therefore has no frame and does not
   stop until it returns. That recursion is the case where a frame cost most;
 - not in a function of `stdlib/` that counts no depth: it may be called inside an expression, beside a
-  temporary in no slot (`compiler/lib/lower/shadow.ml`).
+  temporary in no slot (`compiler/ocaml/src/lower/shadow.ml`).
 
 A program without `threading` is compiled as in 0.2.
 
 **What it should cost.** Not measured in this form. The bound is mode `all` of docs/memory.md, a
 frame in every function: time +3.1% on aobench, -0.4% on nbody, +2.9% on interp, and +19.4% on
-bintrees, whose `check` the rule above leaves out. To be measured when built.
+bintrees, whose `check` the rule above leaves out. What threads cost as built is in section 9.
 
 ## 5. What was tried
 
@@ -158,7 +178,7 @@ one more thread is blocked throughout with a shared object as its root.
 - A stop asked for while a thread is blocked unrooted is withdrawn, and works afterwards.
 
 It shows that the shared cycle works across the heaps of stopped threads. It does not cover the
-runtime's side: real frames, thread start and end, T7's locks, jumps.
+runtime's side: real frames, thread start and end, T7's locks, fatal errors.
 
 Measured with the same code (clang, `-O2`, WSL 2 on a 16-thread desktop, 40000 chains a thread,
 two runs, the ranges covering both; the timing harness is not in the tree). A pause runs from the request to the end, sweep included:
@@ -270,7 +290,7 @@ other mark missed is a fatal error.
   collector take it. Under `--threads=racy` an operation takes it while a cycle marks, for the collector alone (section 12).
 
 **Whether a program starts threads** is one flag for the whole compiler, `Syntax.Threads.on`
-(`compiler/lib/syntax/threads.ml`): the program imports `threading`, in any of its modules. It is
+(`compiler/ocaml/src/syntax/threads.ml`): the program imports `threading`, in any of its modules. It is
 set once the modules are loaded (`Front.load_program`), and from the module list when a program is
 read as HIR (`hirjson/read.ml`), before anything is checked or proven. An analysis that proves
 something of an object by what the code between does (a length, a bound, a field not None) asks it:
@@ -292,8 +312,7 @@ compaction of this one) the address is no identity, and the shared space needs a
 `snakehead::object_identity` (`core.hpp`) is the only door: nothing else takes an address, or asks
 `gc::identity()`, for an object's identity.
 
-**Open.** The bound (SPEC.md 5.3 T5, decided) is not measured on 8 cores. A handle to an unpromoted object used on another
-thread (T6). Threads under a host. A call of C from inside a function
+**Open.** The bound (SPEC.md 5.3 T5, decided) is not measured on 8 cores. A call of C from inside a function
 that C called: its thread's frames of C hold references in no root, so a stop asked for meanwhile is withdrawn.
 
 **A call of C** (`snakehead.ffi`) is a wait like the runtime's own: `Blocked` around it, with the cdata it is given (and
@@ -335,19 +354,18 @@ shared" holds until this thread next runs code that may publish the object.
 2. **Objects that never escape.** What the escape analysis keeps in a frame, and a container a function
    makes and hands to nobody, is unshared for its whole life: no test, no second copy. Little code, on
    top of an analysis that is there. Expected: 5 to 10 points on programs that build local lists.
-   (What contention costs is another matter. Every operation on one object that all threads use takes
-   its lock, a read too, and the lock's cache line goes from core to core: 3 writers and 2 readers of
+   (What contention costs is another matter. Every operation on one object that all threads use took
+   its lock, a read too, and the lock's cache line went from core to core: 3 writers and 2 readers of
    one object's list, dict and set take 1.0 to 1.6 s for 23 million operations on 4 cores; CPython, whose one
-   lock changes hands every 5 ms, 0.7 to 0.8 s. Reads without the lock, checked against a version, would
-   take the readers out of it: a freed buffer is the collector's and stays readable until the next
-   stop. Not built.)
-3. **A field read once between two safe points.** Two reads of `p.x` with no stopping point, no lock and
+   lock changes hands every 5 ms, 0.7 to 0.8 s. Reads without the lock, checked against a version,
+   take the readers out of it: section 10, built.)
+3. **A field read once between two safe points. Built** (`lower/keep.ml`, below). Two reads of `p.x` with no stopping point, no lock and
    no store to an `x` between them may give one value: the lowering keeps it in a local. Small by itself
    (nbody has none), more with 1, where it lets a loop's fields stay in registers.
 4. **Not proposed: plain loads everywhere.** Without the atomics a race is undefined behaviour in C++; and
    it won nothing when measured.
 
-2 comes next. Both leave the guarantee of T7 as it is. What a loop reads from a field (`self.xs[i]`), a set, and
+2 is not built. Both leave the guarantee of T7 as it is. What a loop reads from a field (`self.xs[i]`), a set, and
 a range-for over a dict still ask each time.
 
 **What runs the program's code in the middle.** An operation on a whole set (`a | b`, `a == b`) whose elements have an
@@ -422,7 +440,7 @@ What this rests on:
   is then shared, and its trace stops there; the shared heap's next cycle begins after this and has the variables as
   roots. No shared cycle can be under way, as nothing was shared.
 - **The host's edge.** `begin_sharing()` stops the program where it cannot be right: on another thread than the one that
-  has run the program, in a job, and in an interrupt poll's callback, which runs inside a loop that may hold an
+  has run the program, in a job, in a finalizer, and in an interrupt poll's callback, which runs inside a loop that may hold an
   answer. A Thread made in a job is an error of the
   compiler. *Tests:* `tests/runtime/threads_sharing.cpp`;
   `corpus_test --all-threads --share-at-call` shares the data in the middle of every program, at a construction or a
@@ -571,7 +589,7 @@ values asks the list's header at its end before it takes the lock to see whether
 the program's one generator, and takes a lock word. aobench, time against no threads: 1.37 to 1.31, and 1.22 to 1.16 with a generator of its own for each row (what
 is left of the first is two atomic operations a number, as every thread draws from one generator, whose numbers are in order as CPython's are).
 
-**Classes that no other thread reaches. Built** (`Semantic.Thread_types`), for stand-alone programs. An object is shared when it is
+**Classes that no other thread reaches. Built** (`Semantic.Thread_types`). An object is shared when it is
 promoted, and that begins at three places: a module variable that a started thread may touch (`Thread_vars`), what a Thread is given,
 and what a C++ function keeps. The types of these lead to every class of which an object may be promoted: by the elements of
 containers, the fields of a class, its bases and every class below it, and what the program's function values hold.
@@ -582,10 +600,54 @@ The fields of every other class are plain ones, and a store into one asks nothin
 - A field counts as its declaring class's, so that each access of it, through whichever class, is of one kind.
 - **A hole in the proof ends the program**, in a release build too: the type of such a class has an `on_share` that is a fatal error
   naming the class (`snakehead::never_shared`), called before another thread can reach the object. It costs nothing otherwise.
-- **Under a host** nothing is left out: `Handle::share()` and `begin_sharing()` may share anything.
+- **Under a host** that says `build(host_shares=True)` nothing is left out: `Handle::share()` and `begin_sharing()` may share anything.
+  One that does not say it is refused both where they could (`tests/host_shares_test.py`), and the walk decides as in a stand-alone program.
 
 `tests/cases/threads_unshared.py` has an object for each way to another thread, and `threads_unshared_bound.py` one more; with a rule of the
 walk left out the program ends with the fatal error (each of eight was tried).
+
+Under `--threads=racy` the proof holds as well, and takes away the two questions that racy keeps: the holder's header at the store of a
+reference, and whether a cycle marks before a list's change, where the list's elements are of such a class (`kept_apart`,
+core.hpp: a list that leads to an unshared class is itself reached by no other thread, or the walk had met the class). The second is asked
+all the same in a debug build and with a collection at every safe point, where a hole in the proof ends the program.
+
+**One thread left. Built** (`gc::one_thread_left`). A thread that reads the program's data while it loads leaves all of it shared for good,
+and each later store into a list took and let go its lock: two atomic read-modify-writes, which take longer than everything
+else the store does. While one thread alone is there nobody looks at a lock, so none is taken, and the bits that a promotion
+sets are set in two plain steps.
+
+- *Who says it.* The World's list of threads (`link`, `unlink`): with one in it, it is so.
+- *It becomes false* in `Thread.start()`, on the one thread, before the second exists. A lock is held inside one
+  operation, with no program code under it, so no operation that found it true is under way.
+- *It becomes true* when the last thread but one left the list, as the last thing it does: its region was handed over. The
+  thread that is left may be between a lock's two ends then. It took the lock with an atomic operation and lets it go as it took it
+  (`HeldLock` says whether there is one to let go). The flag is read with acquire, so the thread sees all that the other changed.
+- *A host's own threads* are in no list. `Handle::share()` and `begin_sharing()` say that there may be some, for good. One that enters
+  script code without either is the fatal error, now also in a program that has started a thread itself.
+- A read without the lock looks at the lock's word three times to see that nobody changed the list meanwhile. It looks at none then.
+
+`tests/cases/threads_one_left.py` goes from one thread to several and back; half of the random interleavings of
+`test_gc_concurrent.cpp` run so too.
+
+**What refers to nothing is published by a way of its own** (`promote_alone`): its page's bits, the header's bit and two counts, with no
+walk and no list. A cycle that marks has nothing to trace in it, so it is marked and not put with the grey ones. And while a cycle marks, each
+promotion added to the counts that all threads share and asked for a step of the collector at the next safe point; now each KiB
+promoted does.
+
+Against no threads, time of a frame (instructions in brackets), clang 18, `--release --no-debug`:
+
+| | lcg | entities | tiles | churn | pool |
+|---|---|---|---|---|---|
+| nothing shared, before | 1.07 (1.26) | 1.10 (1.41) | 0.90 (1.06) | 1.05 (1.03) | 1.12 (1.23) |
+| nothing shared | 1.01 (1.06) | 1.01 (1.02) | 0.96 (1.02) | 0.95 (0.96) | 1.04 (1.01) |
+| nothing shared, racy | 1.02 (1.00) | 1.01 (1.02) | 1.02 (1.07) | 1.04 (1.07) | 1.04 (1.04) |
+| `+held`, before | 1.55 | 1.10 | 4.12 | 5.18 | 1.92 |
+| `+held` | 1.42 (1.70) | 1.20 (1.53) | 1.58 (1.84) | 3.12 (3.48) | 1.70 (1.79) |
+| `+held`, racy | 1.17 (1.32) | 1.03 (1.09) | 1.02 (1.07) | 2.95 (3.50) | 1.20 (1.17) |
+
+(Before: 81d1ad664; the times move by some 5% from run to run, those of entities and pool by more. The memory of `churn` is part of its gain:
+under a host the shared heap was not collected at all.) `churn` stays the dear one: every object it makes goes into a shared list, so only a
+cycle of the shared heap frees it, and each frame writes to memory that the last one did not leave in the cache. Racy costs as much there.
 
 ## 10. Reads without the lock
 
@@ -712,6 +774,23 @@ runs in turn. The noise with 4 threads and writes is 10 to 20%.
 containers in each way there is, with every program of the corpus that has threads under ThreadSanitizer and, with a collection at every
 safe point, AddressSanitizer. The first found that `sort(key=)` sorted a block a read could still see.
 
+**Several threads that write one object.** Measured on 4 cores, 2 million operations shared out among the threads, nanoseconds for each by the clock:
+
+| | 1 thread | 2 | 4 |
+|---|---|---|---|
+| `xs[i] = v`, one list | 23 | 49 | 69 |
+| `d[k] = v`, one dict | 24 | 61 | 87 |
+| `xs[i] = v`, a list for each thread, all of them shared | 23 | 13 | 7 |
+| `with lock: c.n += 1` | 21 | 63 | 79, now 53 |
+| a microsecond under a `Lock` and one outside of it, a hundredth of the two | 19 | 40, now 12 | 37, now 17 |
+
+- *The containers' lock* costs what the machine asks. A model of it (a lock word, a length and a pointer in one cache line, a store under it) takes as
+  long with the waiting that is built, and mostly longer with each of three others: looking all the time, with and without a pause, and one atomic
+  operation in place of a look and a compare and exchange. What is left is two cache lines that go from core to core for each write.
+  Fewer would take another container.
+- *A `threading.Lock`* went to sleep as soon as it found itself held. It looks again for some four microseconds first now (`detail::acquire`), also where
+  others sleep already: the one who is running takes it without the system's help. A stop asked for ends the looking.
+
 ## 11. A change of a long container while a cycle marks
 
 A shared list of a million elements, changed by one thread while another allocates: single changes took 45 to
@@ -799,8 +878,22 @@ Under a C++ host at 60 frames a second, three threads at work on the same table 
 frame (`bench/threads/frames.py`), 600 frames: `frame()` took 3.1 ms in the middle and 6.2 at the longest, 3.4 and 6.7 in the
 default mode; `collect_within()` 0.8 ms at the longest, and 0.3.
 
+**Again on 2026-12-25**, with sections 9 and 10 as they are now, the same program with 4 threads on 4 cores, 35 runs of each mode in turn (each has 16 stops):
+all threads were held for longer than SPEC.md 5.3 T5's 0.1 ms in 2 runs of racy (0.11 and 0.16 ms) and in 1 of the default (0.19), and for 0.04 to
+0.05 ms as the longest of a run on average, in both. So racy is no worse, and with a thread for every core the bound holds for nearly every stop, not for each. With 3 threads
+no run of either (2 each) passed 0.05. Of the safe points 99.9% were over within 0.24 to 0.6 ms in most runs; 3 of the 70 took 1.0 to 2.1.
+
 **Tested:** `tests/cases/threads_racefree_marks.py` changes each kind of container and of field under the program's own locks
 while cycles mark. `corpus_test --racy` runs it and the other programs without races under ThreadSanitizer and
 AddressSanitizer, with a cycle at every safe point too, where the concurrent mark is compared with a full stop's;
 `--racy --all-threads` runs the programs of one thread as well. With the lock left out the test fails. With the shading of what goes
 out left out it does **not**; the rule is the default mode's code, which `test_gc_concurrent.cpp` tests (mutants).
+
+## 13. What T8 would still win
+
+SPEC.md 5.3 T8 (proposed) lets a program give up a part of T7 for single objects. With sections 9 and 10 built:
+
+- **Confined** has little speed left to win: `Thread_types` proves most such classes by itself, and data that no other thread reaches costs 0 to 4% of
+  the time. Its worth is the promise that the program checks, and the classes that the walk cannot follow.
+- **Sealed** is for safety mostly: reads of a list or a dict take no lock and scale already. Elements of several words and sets still take it, and would gain.
+- **Racy** for single objects is the one with a measured gain: threads that each fill a shared list of their own pay 23 ns a store, and 2 under `--threads=racy`.

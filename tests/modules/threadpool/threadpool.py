@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """A thread pool in one module, whose Futures another takes: which Future a module's import of the name alone means is
-the program's to say (compiler/lib/semantic/pools.ml)."""
+the program's to say (compiler/ocaml/src/semantic/pools.ml)."""
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor

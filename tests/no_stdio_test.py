@@ -24,10 +24,6 @@ EXCEPT = {
     "runtime/modules/snakehead_gmf.inc": "the same header's, in the module's interface",
     "runtime/src/gc/mini_host_malloc.inc": "operator new's last words over the mini collector's malloc",
     "runtime/src/gc/mini.cpp": "the mini collector's reports",
-    "runtime/vm/jit/jit.inc": "the JIT's figures",
-    "runtime/vm/vm.cpp": "the JIT's figures: the include",
-    "runtime/vm/shvm_main.cpp": "the REPL's standard input, and the image's file",
-    "runtime/vm/attached.cpp": "the executable's own file, whose image it reads",
 }
 
 # (a literal is kept as "": what it says is no use of a stream; an #include's <name> is none)

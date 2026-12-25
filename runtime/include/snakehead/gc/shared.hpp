@@ -256,6 +256,7 @@ Access store_raced(Object *holder, Object *old, Object *value) noexcept;
 Access load_slow(const Object *value, std::uint16_t entry) noexcept;
 
 extern std::atomic<bool> shared_marking;
+extern std::atomic<bool> several_threads;
 
 /* A reference field read and written as an atomic: other threads may store
  * into a shared object's fields. */
@@ -634,6 +635,13 @@ struct RootCell {
 /* It is let go of, and freed at once or when its queue is emptied. `own`: the calling thread is
  * the one that uses its current heap (one the program did not start is not). */
 void release_root_cell(RootCell *cell, bool own) noexcept;
+
+/* Whether one thread alone is left that may come to a shared object, as the runtime last said (several_threads_are();
+ * until then it is taken that there are several). What that thread does to the bits and words of shared objects needs no atomic
+ * read-modify-write then. It is said to be false while the one thread is in the call that makes the second, and true when the
+ * last but one has done all it does here. (An acquire load: what that thread wrote is seen.) */
+SNAKEHEAD_GC_INLINE bool one_thread_left() noexcept { return !detail::several_threads.load(std::memory_order_acquire); }
+void several_threads_are(bool several) noexcept;
 
 /* -- the lock of a shared object (T7) --
  *

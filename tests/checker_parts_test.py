@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: MIT
-"""The port of the checker's parts that depend on nothing else of it (selfhost/folding.py: constant int expressions, and
-selfhost/ranges.py: the operations on ranges; range_walk.py: the range of every int of a function; format_parse.py: the languages of str.format, % and format specs; jobs_check.py: what a
-job may reach; type_ops.py: operations on types) against the OCaml ones (compiler/lib/semantic/types.ml, ranges.ml, format_parse.ml, jobs_check.ml): the answers to the
+"""The port of the checker's parts that depend on nothing else of it (compiler/python/folding.py: constant int expressions, and
+compiler/python/ranges.py: the operations on ranges; range_walk.py: the range of every int of a function; format_parse.py: the languages of str.format, % and format specs; jobs_check.py: what a
+job may reach; type_ops.py: operations on types) against the OCaml ones (compiler/ocaml/src/semantic/types.ml, ranges.ml, format_parse.ml, jobs_check.ml): the answers to the
 questions made here, every operation on the edges of a word and of the tracked bits and on random numbers, and random format strings; what the
-constant expressions of the test programs fold to, what keeps each of their functions from being a job, the ranges of their ints, and the operations on their types, alone and in pairs; with ints of any size, of 64 bits and of 32 (compiler/tests/checker_parts/parts.ml and
-selfhost/print_checker_parts.py write them).
+constant expressions of the test programs fold to, what keeps each of their functions from being a job, the ranges of their ints, and the operations on their types, alone and in pairs; with ints of any size, of 64 bits and of 32 (compiler/ocaml/tests/checker_parts/parts.ml and
+compiler/python/print_checker_parts.py write them).
 
     python tests/checker_parts_test.py                # the port under CPython
     python tests/checker_parts_test.py --compiled     # and compiled by Snakehead (the release profile)
@@ -85,17 +85,17 @@ def questions(n: int) -> list[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    build = ROOT / "_build" / "default" / "compiler"
-    ap.add_argument("--snakehead", type=Path, default=build / "bin" / "main.exe")
+    build = ROOT / "_build" / "default" / "compiler" / "ocaml"
+    ap.add_argument("--snakehead", type=Path, default=build / "src" / "cli" / "main.exe")
     ap.add_argument("--parts", type=Path, default=build / "tests" / "checker_parts" / "parts.exe")
     ap.add_argument("--compiled", action="store_true", help="the port compiled by Snakehead as well")
     ap.add_argument("--random", type=int, default=20_000, metavar="N", help="how many random questions of each kind")
     args = ap.parse_args()
     env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat")}
-    port = str(ROOT / "selfhost" / "print_checker_parts.py")
+    port = str(ROOT / "compiler" / "python" / "print_checker_parts.py")
     sides = {"ocaml": [str(args.parts)], "cpython": [sys.executable, port]}
     if args.compiled:
-        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "selfhost"), port],
+        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "compiler" / "python"), port],
                            capture_output=True, text=True, cwd=ROOT)
         if r.returncode != 0:
             print(f"FAIL snakehead build: {r.stdout}{r.stderr}")
@@ -111,7 +111,7 @@ def main() -> int:
         tests = ROOT / "tests"
         # (hosts' and C's functions too: a job reaches none)
         programs = [*sorted((tests / "cases").glob("*.py")), *sorted((tests / "ffi").glob("*.py")), *sorted((tests / "hosts").glob("*/*.py")),
-                    tests / "checker_parts" / "leaves.py", *sorted((tests / "ranges").glob("*.py")), ROOT / "selfhost" / "vmgen.py", ROOT / "selfhost" / "print_passes.py"]
+                    tests / "checker_parts" / "leaves.py", *sorted((tests / "ranges").glob("*.py")), ROOT / "compiler" / "python" / "vmgen.py", ROOT / "compiler" / "python" / "print_passes.py"]
 
         # (what the program's int holds: the operands of a fold are such)
         narrow = [" ".join(str((int(w) + 2**31) % 2**32 - 2**31) if w.lstrip("-").isdigit() else w for w in q.split(" ")) if q.startswith(("fold", "nested", "big")) else q for q in asked]

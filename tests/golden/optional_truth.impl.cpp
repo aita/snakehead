@@ -78,18 +78,13 @@ SNK_SMALL snakehead::str second(Node* n)
     SNK_ENTER();
     // L25: if n and n.next and n.next.name:
     //          return n.next.name
-    bool and_1 = n != nullptr;
-    if (and_1) {
-        and_1 = n->next != nullptr;
-    }
-    if (and_1) {
+    if (n != nullptr && n->next != nullptr) {
         SNK_REQUIRE(snakehead::not_none_attr_ok(n->next, "name"), 25);
-        and_1 = snakehead::len(snakehead::not_none(n->next)->name) != 0;
-    }
-    if (and_1) {
-        // L26: return n.next.name
-        SNK_REQUIRE(snakehead::not_none_attr_ok(n->next, "name"), 26);
-        return snakehead::not_none(n->next)->name;
+        if (snakehead::len(snakehead::not_none(n->next)->name) != 0) {
+            // L26: return n.next.name
+            SNK_REQUIRE(snakehead::not_none_attr_ok(n->next, "name"), 26);
+            return snakehead::not_none(n->next)->name;
+        }
     }
     return "none";
 }

@@ -551,16 +551,14 @@ void snk_h_top()
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<22>(snk_roots_);
     bool snk_h_part_compared_2_71_3 = value_4;
-    bool and_1 = snk_h_part_compared_2_71_3;
-    if (and_1) {
+    if (snk_h_part_compared_2_71_3) {
         T* snk_h_part_compared_0_71_23 = ::snk::eq_optional::make(-1);
         SNK_CHECK(71);
         bool snk_h_part_compared_2_71_23 = snk_h_part_compared_0_71_23 == nullptr == true;
-        and_1 = snk_h_part_compared_2_71_23;
-    }
-    if (and_1) {
-        snakehead::print("done");
-        snakehead::shadow::safe_point();
+        if (snk_h_part_compared_2_71_23) {
+            snakehead::print("done");
+            snakehead::shadow::safe_point();
+        }
     }
 }
 

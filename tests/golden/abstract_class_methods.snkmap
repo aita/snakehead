@@ -1,0 +1,38 @@
+snakehead-sourcemap 1
+file abc.cppm ../../stdlib/abc.py
+35 22 class ABC:
+60 30 def abstractmethod[F](funcobj: F, /) -> F:
+62 49 return funcobj
+file abc.impl.cpp ../../stdlib/abc.py
+file abstract_class_methods.cppm abstract_class_methods.py
+20 6 class A(ABC):
+37 20 class B(A):
+file abstract_class_methods.impl.cpp abstract_class_methods.py
+20 9 def make(cls) -> "A": ...
+f 21 27 9 make
+30 13 def p(self) -> int: ...
+f 31 37 13 p
+40 17 def s(x: int) -> int: ...
+f 41 47 17 s
+62 21 def __init__(self) -> None:
+64 22 self.v = 1
+68 25 def make(cls) -> "A":
+76 26 return cls()
+f 69 81 25 make
+84 29 def p(self) -> int:
+86 30 return self.v
+90 33 def s(x: int) -> int:
+92 34 return x + 1
+96 25 def make(cls) -> "A":
+117 37 def use(a: A) -> None:
+123 38 print(a.p, a.s(3))
+f 118 129 37 use
+132 41 def main() -> None:
+143 42 use(B.make())
+150 43 use(B())
+154 44 print(B().make().p, B.s(5))
+f 133 166 41 main
+169 3 from abc import ABC, abstractmethod
+174 47 main()
+f 170 177 1 <module>
+180 3 from abc import ABC, abstractmethod

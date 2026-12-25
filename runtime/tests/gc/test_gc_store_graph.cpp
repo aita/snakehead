@@ -74,6 +74,48 @@ TEST(promote_graph_publishes_what_the_value_reaches)
     CHECK(globals.set(0, nullptr) == Access::ok);
 }
 
+/* An object that refers to nothing goes a way of its own, and a promotion sets its bits in plain steps where one thread
+ * is left: published, kept by a cycle, given back and freed all the same. */
+TEST(promote_graph_of_objects_that_refer_to_nothing)
+{
+    for (const bool one : {false, true}) {
+        Settle settle;
+        Globals globals;
+        const OneThread alone(one);
+        Region a = region(1);
+        std::vector<Thing *> xs;
+        const gc::SharedStats before = gc::shared_stats();
+        a->in([&] {
+            Array *array = make_array();
+            CHECK(gc::promote_graph(array) == Access::ok);
+            for (int i = 0; i < Array::COUNT; ++i) {
+                Thing *x = make(&Thing::plain);
+                CHECK(gc::promote_graph(x) == Access::ok && gc::promote_graph(x) == Access::ok);
+                CHECK(gc::is_shared(x) && !gc::is_unscanned(x));
+                gc::detail::write_slot(reinterpret_cast<Object **>(&array->items[i]), x, std::memory_order_release);
+                xs.push_back(x);
+            }
+            gc::detail::write_slot(&globals.slot[0], array, std::memory_order_release);
+            Thing *local = make(&Thing::plain);
+            gc::mark_local(local);
+            CHECK(gc::promote_graph(local) == Access::local_escape && !gc::is_shared(local));
+            CHECK_EQ(gc::shared_stats().promoted_at_store - before.promoted_at_store, Array::COUNT + 1);
+            return 0;
+        });
+        CHECK(a->collect() == Status::ok);
+        CHECK(shared_cycle({a.get()}));
+        CHECK(a->collect() == Status::ok);
+        for (Thing *x : xs)
+            CHECK(intact(x) && gc::is_shared(x));
+        gc::detail::write_slot(&globals.slot[0], nullptr, std::memory_order_release);
+        CHECK(shared_cycle({a.get()}));
+        CHECK(a->collect() == Status::ok);
+        for (Thing *x : xs)
+            CHECK(!allocated(x));
+        CHECK_EQ(gc::shared_stats().violations - before.violations, 0);
+    }
+}
+
 TEST(promote_graph_leaves_region_bound_objects_and_refuses_locals)
 {
     Settle settle;

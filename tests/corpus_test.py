@@ -175,6 +175,9 @@ PROGRAMS = [
     ("shared_presses", "tests/hosts/controls/shared_presses.py", "tests/hosts/controls/shared_presses.py", []),
     # a host whose steps collect the heap that threads share (tests/hosts/shared_frames)
     ("shared_frames", "tests/hosts/shared_frames/run.py", "tests/hosts/shared_frames/shared_frames.py", []),
+    # a host that makes no call while a thread of the script's works; threads of the host's own (tests/hosts/waits, own_threads)
+    ("waits", "tests/hosts/waits/run.py", "tests/hosts/waits/waits.py", []),
+    ("own_threads", "tests/hosts/own_threads/run.py", "tests/hosts/own_threads/own_threads.py", []),
     # host functions and methods as values (lambdas calling them, SPEC.md 5.2 B19)
     ("host_values", "tests/vm/hosts/gauge/values.py", "tests/vm/hosts/gauge/values.py", []),
     # a host's own driver calling the program's functions (the VM's embedding too: tests/vm/hosts/driven)
@@ -261,6 +264,7 @@ PROGRAMS += [
     ("arcade", "tests/modules/arcade/arcade", "tests/modules/arcade/arcade", []),
     # python -m launch: the package's __init__.py runs before __main__.py, which imports nothing of it
     ("log_names", "tests/modules/log_names/shop", "tests/modules/log_names/shop", []),
+    ("log_shown", "tests/modules/log_shown/log_shown.py", "tests/modules/log_shown/log_shown.py", []),
     ("launch", "tests/modules/mainpkg/launch", "tests/modules/mainpkg/launch", []),
     ("report", "tests/hosts/counter/report.py", "tests/hosts/counter/report.py", []),
     # another module's methods in a loop (the release check of COMPILER.md "Build speed", B4b)
@@ -1008,7 +1012,7 @@ def wrapping(snakehead: Path, toolchains: list[str], part: shard.Shard, bits: st
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", action="append", default=[])
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--modules", action="store_true", help="build in the C++20 module form (snakehead build --modules; the header form is the default)")
     ap.add_argument("--no-modules", action="store_true", help="the header form explicitly (the default)")
     ap.add_argument("--poison-frames", action="store_true",
@@ -1120,7 +1124,7 @@ def main() -> int:
         if args.gc_mini is not None and program in MINI_NOT_RUN:
             rows.append(f"| {program} | | not run with the mini collector: {MINI_NOT_RUN[program]} | | | |")
             continue
-        if uses_threads(py_file) and (args.gc_mini is not None or args.store_entry or toolchains == ["wasm"]):
+        if (uses_threads(py_file) or uses_threads(snakehead_file)) and (args.gc_mini is not None or args.store_entry or toolchains == ["wasm"]):
             rows.append(f"| {program} | | not run: it imports threading (SPEC.md 5.3: no WebAssembly, no mini collector; T7's store entry is always on) | | | |")
             continue
         if program in size_not_run:

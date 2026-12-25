@@ -1362,45 +1362,43 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
     //           args = [_deepcopy(arg, memo) for arg in args]
     bool tmp_1 = snakehead::dyn::truth(deep);
     SNK_CHECK(236);
-    bool and_1 = tmp_1;
-    if (and_1) {
+    if (tmp_1) {
         bool tmp_2 = snakehead::dyn::truth(args);
         SNK_CHECK(236);
-        and_1 = tmp_2;
-    }
-    if (and_1) {
-        snakehead::list<snakehead::Any> snk_h_comp_237_15;
-        snakehead::shadow::root<13>(snk_roots_, snk_h_comp_237_15);
-        snakehead::Any snk_h_v_arg_237_15;
-        snakehead::shadow::root<14>(snk_roots_, snk_h_v_arg_237_15);
-        // L237: [_deepcopy(arg, memo) for arg in args]
-        snakehead::Iterator<snakehead::Any>* tmp_3 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
-                                                                                                 "",
-                                                                                                 {args}));
-        snakehead::shadow::root<15>(snk_roots_, tmp_3);
-        SNK_CHECK(237);
-        snakehead::shadow::safe_point();
-        snakehead::Iterator<snakehead::Any>* generator_1 = tmp_3;
-        snakehead::shadow::root<16>(snk_roots_, generator_1);
-        snakehead::shadow::unroot<15>(snk_roots_);
-        while (generator_1->next(snk_h_v_arg_237_15)) {
+        if (tmp_2) {
+            snakehead::list<snakehead::Any> snk_h_comp_237_15;
+            snakehead::shadow::root<13>(snk_roots_, snk_h_comp_237_15);
+            snakehead::Any snk_h_v_arg_237_15;
             snakehead::shadow::root<14>(snk_roots_, snk_h_v_arg_237_15);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(237);
             // L237: [_deepcopy(arg, memo) for arg in args]
-            snakehead::Any _deepcopy_1 = ::snk::copy::_deepcopy(snk_h_v_arg_237_15, memo);
+            snakehead::Iterator<snakehead::Any>* tmp_3 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
+                                                                                                     "",
+                                                                                                     {args}));
+            snakehead::shadow::root<15>(snk_roots_, tmp_3);
             SNK_CHECK(237);
-            snk_h_comp_237_15.append(_deepcopy_1);
+            snakehead::shadow::safe_point();
+            snakehead::Iterator<snakehead::Any>* generator_1 = tmp_3;
+            snakehead::shadow::root<16>(snk_roots_, generator_1);
+            snakehead::shadow::unroot<15>(snk_roots_);
+            while (generator_1->next(snk_h_v_arg_237_15)) {
+                snakehead::shadow::root<14>(snk_roots_, snk_h_v_arg_237_15);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(237);
+                // L237: [_deepcopy(arg, memo) for arg in args]
+                snakehead::Any _deepcopy_1 = ::snk::copy::_deepcopy(snk_h_v_arg_237_15, memo);
+                SNK_CHECK(237);
+                snk_h_comp_237_15.append(_deepcopy_1);
+                SNK_CHECK(237);
+            }
+            snakehead::shadow::root<14>(snk_roots_, snk_h_v_arg_237_15);
+            snakehead::shadow::unroot<16>(snk_roots_);
+            snakehead::shadow::unroot<14>(snk_roots_);
             SNK_CHECK(237);
+            snakehead::shadow::root<3>(snk_roots_, args = snakehead::box(snk_h_comp_237_15));
+            snakehead::shadow::root<13>(snk_roots_, snk_h_comp_237_15);
+            snakehead::shadow::unroot<13>(snk_roots_);
+            snakehead::shadow::safe_point();
         }
-        snakehead::shadow::root<14>(snk_roots_, snk_h_v_arg_237_15);
-        snakehead::shadow::unroot<16>(snk_roots_);
-        snakehead::shadow::unroot<14>(snk_roots_);
-        SNK_CHECK(237);
-        snakehead::shadow::root<3>(snk_roots_, args = snakehead::box(snk_h_comp_237_15));
-        snakehead::shadow::root<13>(snk_roots_, snk_h_comp_237_15);
-        snakehead::shadow::unroot<13>(snk_roots_);
-        snakehead::shadow::safe_point();
     }
     // L238: y = func(*args)
     snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "list*1", {args});
@@ -1471,13 +1469,13 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
                                                                       {state_, snakehead::box(snakehead::str("tuple"))}));
             SNK_CHECK(248);
             snakehead::shadow::safe_point();
-            bool and_2 = tmp_11;
-            if (and_2) {
+            bool and_1 = tmp_11;
+            if (and_1) {
                 snakehead::Int tmp_12 = snakehead::dyn::len(state_);
                 SNK_CHECK(248);
-                and_2 = tmp_12 == 2;
+                and_1 = tmp_12 == 2;
             }
-            if (and_2) {
+            if (and_1) {
                 // L249: state, slotstate = state
                 std::pair<snakehead::Any, snakehead::Any> values_1 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(state_,
                                                                                                                       2));

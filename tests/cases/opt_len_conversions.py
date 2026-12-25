@@ -1,4 +1,4 @@
-# len() of a comprehension whose elements convert ints (compiler/lib/opt/fuse.ml): CPython's errors
+# len() of a comprehension whose elements convert ints (compiler/ocaml/src/opt/fuse.ml): CPython's errors
 
 
 def tried(k: int, xs: list[int]) -> str:

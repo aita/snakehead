@@ -77,7 +77,7 @@ or loses a key during the loop faults, as CPython raises RuntimeError.
 
 The whole-program analyses (the raise sets and fault flags, the recursive functions, the
 escaping parameters, the unsafe sites, the side-effect levels) run on
-`compiler/lib/semantic/callgraph.ml`, which keeps them linear in the program:
+`compiler/ocaml/src/semantic/callgraph.ml`, which keeps them linear in the program:
 
 - The edges are collected once per function: what its body calls, or what its effects read
   of other functions. A method call is a node of its own, a virtual call, whose edges go to
@@ -194,7 +194,9 @@ order, with the order Python evaluates them in.
   it), and `==`, `!=`, `<`, `<=`, `>`, `>=` compare item by item as a list's do (above); the
   other operand may be a fixed tuple of `T`s of any length, converted, as mypy types it
   (`tests/cases/tuple_of_ops.py`). It cannot be changed (no store, no method that writes,
-  rejected). It is a dict key where its items are, but for floats.
+  rejected). It is a dict key where its items are ints, strs, bools, Enum members, fixed-width
+  integers, frozen dataclasses hashed by their fields, or tuples and unions of those; not of floats, bytes, frozensets or
+  other objects, though a bytes and a frozenset are keys themselves.
   A written tuple of `T`s, `(1, 2)`, converts where a `tuple[int, ...]` is expected.
 - `f(*xs)`: a list, a `tuple[T, ...]` or a tuple of `T`s spreads into `*args`
   (`snakehead::tuple_of<T>::of(1, snakehead::spread(xs))`), its elements of the item type, or of a class below it (`spreads_as`): they are read into the call's own tuple.
@@ -214,8 +216,8 @@ order, with the order Python evaluates them in.
   value yet (a `Callable[[...], R]` takes every parameter by position): call it, or wrap it in
   a lambda. A lambda takes plain parameters only. A host function's `*args` is a `std::span<const T>` in
   its C++ (hosts.md); one with `/` or `**kwargs` is left out with why.
-- In typed code `**kwargs` and `f(**d)` are out (SPEC.md 3.4), which dynamic code has
-  (`tests/vm/cases/dynamic_spread.py`); the calls of `snakehead.log` that take `**values` are the compiler's own (stdlib.md, "The
+- In typed code `**kwargs` and `f(**d)` are out (SPEC.md 3.4) but in the wrapper of a `ParamSpec` decorator ("Decorators"); dynamic
+  code has both (`tests/vm/cases/dynamic_spread.py`); the calls of `snakehead.log` that take `**values` are the compiler's own (stdlib.md, "The
   log library").
 - `xs.append` of a list is a function value (`Callable[[T], None]`), as a bound method of a class of the program is: the list is read
   where it is written. A list's other methods are not yet: write a lambda.
@@ -979,7 +981,7 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   annotated source, the same C++ for P and annotated(P) (comments and place-named temporaries
   aside), the record and the warning; `corpus_test.py` runs them against CPython.
 - A program that leaves no hint out has no inference run: it is checked exactly as before.
-- **`snakehead annotate FILE...`** (`compiler/lib/driver/annotate.ml`) writes the hints: for each def whose
+- **`snakehead annotate FILE...`** (`compiler/ocaml/src/driver/annotate.ml`) writes the hints: for each def whose
   header gets one it prints the filled header with the formatter (`Pyfmt.def_header`, the
   defaults and written hints quoted from the source) in place of the header's lines, and each
   assignment that gets one with `Pyfmt.simple_stmt`; a comment inside such a header (which the

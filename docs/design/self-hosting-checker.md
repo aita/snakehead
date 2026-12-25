@@ -7,7 +7,7 @@ below, and `match`. Not ported: parts A, C, D, E and F of "The parts", and the r
 
 Sizes are lines of code without comments and blanks.
 
-What is to port: from the syntax tree after its passes to the HIR, `compiler/lib/semantic` without the table of C's
+What is to port: from the syntax tree after its passes to the HIR, `compiler/ocaml/src/semantic` without the table of C's
 macros. About 28,000 lines in 48 modules when this was planned (67 modules now), of which some 3,300 have a port (the
 ranges, the effects' raise sets, `Dynamic`, `Defassign`, `Format_parse`, `Jobs_check`, `Callgraph`, half of `Types`).
 
@@ -52,12 +52,12 @@ The contract is there, and the replay holds: B, C and D can be ported apart, onc
 
 | Piece | What |
 |---|---|
-| `selfhost/check_state.py` | `ProgramState`, `ModuleState`, `BodyState`, `Report`, `Options`, and what a module's name is bound to. Objects given as arguments, no module's variable: two bodies can be checked beside each other |
-| `selfhost/check_knot.py` | `Knot`: the questions the parts ask one another. A part's functions take it first |
-| `selfhost/check_replay.py`, `hir_same.py`, `run_replay.py` | the knot that answers as the compiler did; two pieces of HIR but for their numbering; the count of *same*, *not ported* and *differs* |
-| `compiler/lib/semantic/crossing.ml` | where `check.ml` asks: seven of its functions pass through it. Nothing listens in the compiler |
-| `compiler/tests/crossings` | the test's program that listens and writes the files ([checker-replay.md](checker-replay.md)) |
-| `selfhost/check_match.py` | the trial: `check_match`, 566 lines of OCaml |
+| `compiler/python/check_state.py` | `ProgramState`, `ModuleState`, `BodyState`, `Report`, `Options`, and what a module's name is bound to. Objects given as arguments, no module's variable: two bodies can be checked beside each other |
+| `compiler/python/check_knot.py` | `Knot`: the questions the parts ask one another. A part's functions take it first |
+| `compiler/python/check_replay.py`, `hir_same.py`, `run_replay.py` | the knot that answers as the compiler did; two pieces of HIR but for their numbering; the count of *same*, *not ported* and *differs* |
+| `compiler/ocaml/src/semantic/crossing.ml` | where `check.ml` asks: seven of its functions pass through it. Nothing listens in the compiler |
+| `compiler/ocaml/tests/crossings` | the test's program that listens and writes the files ([checker-replay.md](checker-replay.md)) |
+| `compiler/python/check_match.py` | the trial: `check_match`, 566 lines of OCaml |
 
 - **On `match`:** `tests/checker_replay_test.py`, 2,852 questions of 188 programs, 57 of them errors with their text and place; 30,242 questions of the part to
   the others. All the same, under CPython and compiled.
@@ -75,7 +75,7 @@ The contract is there, and the replay holds: B, C and D can be ported apart, onc
   by one of the seven where that is the same. `match` calls none of the 61.
 - **How many at once.** A, C, D, B and E's `cdef` wait for nothing of one another: five. D is the largest and falls in two by its functions (calls and methods; built-ins and
   reflection), so six. F waits for B and D. `check_state.py`, `check_knot.py`, `crossing.ml` and `crossings.ml` are common: a change to them is a commit of its own.
-- **What it costs the compiler:** nothing that shows. With nothing listening a marked function tests one reference: `snakehead check` of `selfhost/vmgen.py` took 1.52 s before and 1.49 s after, of
+- **What it costs the compiler:** nothing that shows. With nothing listening a marked function tests one reference: `snakehead check` of `compiler/python/vmgen.py` took 1.52 s before and 1.49 s after, of
   `run_replay.py` 1.02 s and 1.00 s (the best of 12 runs, user time).
 - **Texts of errors:** each is written once, in the function of the rule. A part that needs a rule of another asks the knot or calls the leaf (`type_ops`), and so has no wording of it.
 
@@ -87,7 +87,7 @@ The contract is there, and the replay holds: B, C and D can be ported apart, onc
 | **B. Statements** | `check`: assignment, loops, `with`, `try`, `match`, closures, generators, bodies; `narrow`, `guards`, `hold` | 4,800 | a body's HIR | each body | the same, and every reject whose place is in a body |
 | **C. Expressions** | `check`: names, attributes, operators, comparisons, displays, conditions; `dunders`; `types`' `expect_ty` and dynamic code | 2,800 | an expression's HIR and type | each expression of the replay | the same |
 | **D. Calls** | `check`: calls, generic calls, built-ins, methods of built-in types, iterators, jobs, reflection, `TypedDict`; `builtins`, `bytes_check`, `array_check` | 4,500 | a call's HIR | each call of the replay | the same |
-| **E. C** | `cdef`, `ffi`, `cdata_check`, `cdata_views` | 1,800 | the types of a cdef; cdata's calls and conversions | the parsed types as text (as `compiler/tests/cdef`); then as C and D | `tests/ffi`, damaged cdefs |
+| **E. C** | `cdef`, `ffi`, `cdata_check`, `cdata_views` | 1,800 | the types of a cdef; cdata's calls and conversions | the parsed types as text (as `compiler/ocaml/tests/cdef`); then as C and D | `tests/ffi`, damaged cdefs |
 | **F. Inference and the whole** | `implicit`, `infer`, `type_args`; `check`: inference runs, a module, its initialisation; `front`: the program | 2,300 | the hints; the program | `--show-inferred`; then the whole document, byte for byte | `tests/infer`, the programs of `infer_roundtrip_test` without their hints |
 
 The programs that A to E are compared on have every hint: one that leaves some out is taken as `--emit-annotated` writes it, so none of

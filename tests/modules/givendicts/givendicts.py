@@ -5,6 +5,11 @@
 import givendicts_typed as t
 
 
+def called(f, d):
+    """f a value of any type"""
+    return f(d)
+
+
 def main():
     d = {"a": 1, "gone": 2, "t": "text"}
     print(t.total(d), d)
@@ -54,6 +59,10 @@ def main():
     t.total(k)
     k[2] = "two"
     print(k)
+    read = {"r": 1}
+    print(called(t.total, read))
+    read[2] = "two"
+    print(read)
     print(t.total({"q": 1}), t.same({"q": 1}))
     m = [d, d]
     t.fill(d, "both")

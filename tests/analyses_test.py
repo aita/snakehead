@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MIT
-"""The ports of the whole-program analyses after the checker (selfhost/unset.py: the fields that may be read before they are
+"""The ports of the whole-program analyses after the checker (compiler/python/unset.py: the fields that may be read before they are
 set; levels.py: side-effect levels; small.py: the functions to inline; escape.py: which objects live in a frame;
 instances.py: generic functions whose instances have no end; cpp_shape.py and cpp_place.py: how an expression's C++ is written
 and where a local is declared; restrictions.py: what the lowering cannot write; names.py: C++ names;
-allocations.py and claims.py: what allocates and what @noalloc and @noraise would say) against the compiler's (compiler/lib/semantic/), on the HIR of
+allocations.py and claims.py: what allocates and what @noalloc and @noraise would say) against the compiler's (compiler/ocaml/src/semantic/), on the HIR of
 the test programs. No program that compiles has instances without an end, so instances.py is asked about documents
 whose generic calls are changed at random: another generic function, other type arguments
-(compiler/tests/analyses/analyses.ml and selfhost/print_analyses.py write the answers).
+(compiler/ocaml/tests/analyses/analyses.ml and compiler/python/print_analyses.py write the answers).
 
     python tests/analyses_test.py                # the port under CPython
     python tests/analyses_test.py --compiled     # and compiled by Snakehead (the release profile)
@@ -148,7 +148,7 @@ def named(path: Path, count: int) -> list[Path]:
 
 def some_names() -> list[str]:
     """The C++ keywords and macros the compiler knows, with underscores around them, and random names of what the rules look at."""
-    semantic = ROOT / "compiler" / "lib" / "semantic"
+    semantic = ROOT / "compiler" / "ocaml" / "src" / "semantic"
     listed = re.findall(r'"(\w+)"', (semantic / "names.ml").read_text(encoding="utf-8")) + re.findall(r'^  "(.*)";$', (semantic / "c_macros.ml").read_text(encoding="utf-8"), re.M)
     rng = random.Random(1)
     out = {f"{a}{n}{b}": True for n in listed for a, b in [("", ""), (rng.choice(["_", "__"]), rng.choice(["", "_", "__"])), ("", "_")]}
@@ -161,17 +161,17 @@ def some_names() -> list[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    build = ROOT / "_build" / "default" / "compiler"
-    ap.add_argument("--snakehead", type=Path, default=build / "bin" / "main.exe")
+    build = ROOT / "_build" / "default" / "compiler" / "ocaml"
+    ap.add_argument("--snakehead", type=Path, default=build / "src" / "cli" / "main.exe")
     ap.add_argument("--analyses", type=Path, default=build / "tests" / "analyses" / "analyses.exe")
     ap.add_argument("--compiled", action="store_true", help="the port compiled by Snakehead as well")
     ap.add_argument("--changed", type=int, default=5, metavar="N", help="how many changed documents of each program with generic calls (eight times as many of a small one)")
     args = ap.parse_args()
     env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat")}
-    port = str(ROOT / "selfhost" / "print_analyses.py")
+    port = str(ROOT / "compiler" / "python" / "print_analyses.py")
     sides = {"ocaml": [str(args.analyses)], "cpython": [sys.executable, port]}
     if args.compiled:
-        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "selfhost"), port],
+        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "compiler" / "python"), port],
                            capture_output=True, text=True, cwd=ROOT)
         if r.returncode != 0:
             print(f"FAIL snakehead build: {r.stdout}{r.stderr}")
@@ -184,7 +184,7 @@ def main() -> int:
         out = Path(tmp)
         tests = ROOT / "tests"
         programs = [p for d in ("cases", "escapes", "ranges", "ffi", "warnings") for p in sorted((tests / d).glob("*.py"))]
-        programs += [tests / "analyses" / "leaves.py", *sorted((tests / "hosts").glob("*/*.py")), *(ROOT / "selfhost" / f"{n}.py" for n in ("vmgen", "print_passes", "print_analyses"))]
+        programs += [tests / "analyses" / "leaves.py", *sorted((tests / "hosts").glob("*/*.py")), *(ROOT / "compiler" / "python" / f"{n}.py" for n in ("vmgen", "print_passes", "print_analyses"))]
 
         def hir(p: Path) -> Path | None:
             to = out / f"{p.parent.name}.{p.stem}.json"

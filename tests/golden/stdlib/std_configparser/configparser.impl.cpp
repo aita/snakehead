@@ -2910,7 +2910,6 @@ std::variant<snakehead::Int, std::monostate> RawConfigParser::getint(snakehead::
     SNK_LIB_FRAME(std::variant<snakehead::Int, std::monostate>);
     // L668: if fallback is not None and self._missing(section, option, vars):
     //           return fallback
-    bool and_1 = fallback.index() != 1;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(section), decltype(option), decltype(vars),
               decltype(fallback));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -2918,13 +2917,12 @@ std::variant<snakehead::Int, std::monostate> RawConfigParser::getint(snakehead::
     snakehead::shadow::root<2>(snk_roots_, option);
     snakehead::shadow::root<3>(snk_roots_, vars);
     snakehead::shadow::root<4>(snk_roots_, fallback);
-    if (and_1) {
+    if (fallback.index() != 1) {
         bool _missing_1 = _missing(section, option, vars);
         SNK_CHECK(668);
-        and_1 = _missing_1;
-    }
-    if (and_1) {
-        return fallback;
+        if (_missing_1) {
+            return fallback;
+        }
     }
     snakehead::shadow::unroot<4>(snk_roots_);
     // L670: return int(self.get(section, option, raw=raw, vars=vars))
@@ -2996,20 +2994,18 @@ double RawConfigParser::getfloat(snakehead::str section, snakehead::str option, 
     SNK_LIB_FRAME(double);
     // L689: if fallback is not None and self._missing(section, option, vars):
     //           return fallback
-    bool and_1 = fallback.index() != 1;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(section), decltype(option),
               decltype(vars));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, section);
     snakehead::shadow::root<2>(snk_roots_, option);
     snakehead::shadow::root<3>(snk_roots_, vars);
-    if (and_1) {
+    if (fallback.index() != 1) {
         bool _missing_1 = _missing(section, option, vars);
         SNK_CHECK(689);
-        and_1 = _missing_1;
-    }
-    if (and_1) {
-        return *std::get_if<0>(&fallback);
+        if (_missing_1) {
+            return *std::get_if<0>(&fallback);
+        }
     }
     // L691: return float(self.get(section, option, raw=raw, vars=vars))
     std::variant<snakehead::str, std::monostate> get_1 = get(section, option, raw, vars,
@@ -3034,20 +3030,18 @@ bool RawConfigParser::getboolean(snakehead::str section, snakehead::str option, 
     SNK_LIB_FRAME(bool);
     // L701: if fallback is not None and self._missing(section, option, vars):
     //           return fallback
-    bool and_1 = fallback.index() != 1;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(section), decltype(option),
               decltype(vars));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, section);
     snakehead::shadow::root<2>(snk_roots_, option);
     snakehead::shadow::root<3>(snk_roots_, vars);
-    if (and_1) {
+    if (fallback.index() != 1) {
         bool _missing_1 = _missing(section, option, vars);
         SNK_CHECK(701);
-        and_1 = _missing_1;
-    }
-    if (and_1) {
-        return *std::get_if<0>(&fallback);
+        if (_missing_1) {
+            return *std::get_if<0>(&fallback);
+        }
     }
     // L703: return self._convert_to_boolean(self.get(section, option, raw=raw, vars=vars))
     std::variant<snakehead::str, std::monostate> get_1 = get(section, option, raw, vars,
@@ -3803,25 +3797,27 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
                       std::monostate>{std::in_place_index<1>});
             // L912: if section in parsed and optname in parsed[section]:
             //           del parsed[section][optname]
-            bool and_1 = parsed.contains(section);
-            snakehead::shadow::root<22>(snk_roots_, section);
-            if (and_1) {
+            if (parsed.contains(section)) {
+                snakehead::shadow::root<22>(snk_roots_, section);
                 snakehead::dict<snakehead::str, snakehead::list<snakehead::str>> item_5 = snakehead::unfilled<snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>>();
                 SNK_REQUIRE(parsed.item(section, item_5), 912);
                 snakehead::shadow::root<28>(snk_roots_, item_5);
-                and_1 = item_5.contains(optname);
-                snakehead::shadow::root<8>(snk_roots_, optname);
+                if (item_5.contains(optname)) {
+                    snakehead::shadow::root<8>(snk_roots_, optname);
+                    // L913: del parsed[section][optname]
+                    snakehead::dict<snakehead::str, snakehead::list<snakehead::str>> item_6 = snakehead::unfilled<snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>>();
+                    SNK_REQUIRE(parsed.item(section, item_6), 913);
+                    snakehead::shadow::root<29>(snk_roots_, item_6);
+                    item_6.erase(optname);
+                    snakehead::shadow::root<8>(snk_roots_, optname);
+                    snakehead::shadow::unroot<29>(snk_roots_);
+                    SNK_CHECK(913);
+                } else {
+                    snakehead::shadow::root<8>(snk_roots_, optname);
+                }
                 snakehead::shadow::unroot<28>(snk_roots_);
-            }
-            if (and_1) {
-                // L913: del parsed[section][optname]
-                snakehead::dict<snakehead::str, snakehead::list<snakehead::str>> item_6 = snakehead::unfilled<snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>>();
-                SNK_REQUIRE(parsed.item(section, item_6), 913);
-                snakehead::shadow::root<29>(snk_roots_, item_6);
-                item_6.erase(optname);
-                snakehead::shadow::root<8>(snk_roots_, optname);
-                snakehead::shadow::unroot<29>(snk_roots_);
-                SNK_CHECK(913);
+            } else {
+                snakehead::shadow::root<22>(snk_roots_, section);
             }
         }
         snakehead::shadow::unroot<25>(snk_roots_);

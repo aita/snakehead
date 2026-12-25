@@ -283,18 +283,16 @@ void main()
     snakehead::shadow::safe_point();
     // L75: if a.next is not None and a.next.value is not None:
     //          print("next has", a.next.value)
-    bool and_1 = a->next != nullptr;
-    if (and_1) {
+    if (a->next != nullptr) {
         SNK_REQUIRE(snakehead::not_none_attr_ok(a->next, "value"), 75);
-        and_1 = snakehead::not_none(a->next)->value.index() != 2;
-    }
-    if (and_1) {
-        // L76: print("next has", a.next.value)
-        SNK_REQUIRE(snakehead::not_none_attr_ok(a->next, "value"), 76);
-        snakehead::print("next has",
-                         ::snk::union_features::union_text_(snakehead::not_none(a->next)->value));
-        SNK_CHECK(76);
-        snakehead::shadow::safe_point();
+        if (snakehead::not_none(a->next)->value.index() != 2) {
+            // L76: print("next has", a.next.value)
+            SNK_REQUIRE(snakehead::not_none_attr_ok(a->next, "value"), 76);
+            snakehead::print("next has",
+                             ::snk::union_features::union_text_(snakehead::not_none(a->next)->value));
+            SNK_CHECK(76);
+            snakehead::shadow::safe_point();
+        }
     }
     // L77: print(first_word(a), first_word(b), first_word(Node("z")))
     snakehead::str first_word_1 = ::snk::union_features::first_word(a);

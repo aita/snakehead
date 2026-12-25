@@ -26,7 +26,7 @@
 
 SNAKEHEAD_EXPORT namespace snakehead::dyn {
 
-// The operations, numbered as the compiler numbers them (compiler/lib/vm/vmgen.ml, dyn_ops):
+// The operations, numbered as the compiler numbers them (compiler/ocaml/src/vm/vmgen.ml, dyn_ops):
 // keep the two in the same order.
 enum class Op : std::uint8_t {
     Add, Sub, Mul, MatMul, TrueDiv, FloorDiv, Mod, Pow, LShift, RShift, And, Or, Xor,   // binary
@@ -1288,7 +1288,7 @@ Any from_generator(Generator<Any, Any, R>* g)
 // class the place saw last) is tested first, inline where the test is about as short as the call.
 // eval() does the rest. A function here that may run the program's code or allocate any amount
 // ends with a safe point of its own, its result in a root, so that the compiled code writes none
-// after it (compiler/lib/lower/shadow.ml, reach_of).
+// after it (compiler/ocaml/src/lower/shadow.ml, reach_of).
 
 #if SNAKEHEAD_BIGINT
 SNAKEHEAD_INLINE bool two_small(const Any& a, const Any& b)

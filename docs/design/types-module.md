@@ -146,7 +146,8 @@ total(Monoid(0, lambda a, b: a + b), [1, 2])
 | **0.4** | generic Protocols, and with them `io.Reader`, `io.Writer`, `LineReader`, `ReadSeeker`; operators on an open T and `Additive`; `Sized` and its kin; a body in a Protocol's method; `cls: type[T]`; `singledispatch` |
 | **no** | everything marked so above |
 
-What `Iterable`, `Sequence`, `Mapping`, `Numeric` and the others take, and what they do not yet, is in [stdlib.md](../stdlib.md).
+What `Iterable`, `Sequence`, `Mapping`, `Numeric` and `Hashable` take, and what they do not yet, is in [stdlib.md](../stdlib.md);
+`SupportsInt` and its kin are in [types.md](../types.md).
 
 Decided:
 

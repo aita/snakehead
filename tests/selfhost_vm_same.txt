@@ -339,6 +339,7 @@ except_as_parameter
 except_as_parameter_rebound
 except_as_paths
 except_name_closure
+exception_args_inherited_text
 exception_args_kinds
 exception_args_objects
 exception_args_outlive

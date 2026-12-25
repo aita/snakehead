@@ -1373,22 +1373,27 @@ Value Convert::shown(void (*make)(const void* from, std::string& out), const voi
     return text(out);
 }
 
-const Descriptor* moment_class(const Descriptor* d)
+const Descriptor* standard_class(const Descriptor* d)
 {
+    // (cpython-compat/snakehead/log.py, _SHOWN)
+    static constexpr struct {
+        const char *module, *name;
+    } known[] = {{"datetime", "datetime"}, {"datetime", "date"}, {"datetime", "time"}, {"datetime", "timedelta"},
+                 {"pathlib", "PurePath"},  {"uuid", "UUID"},     {"decimal", "Decimal"}};
     for (; d != nullptr; d = d->base)
-        if (d->module != nullptr && std::strcmp(d->module, "datetime") == 0) {
-            const char* name = type_short_name(d);
-            for (const char* known : {"datetime", "date", "time", "timedelta"})
-                if (std::strcmp(name, known) == 0)
+        if (d->module != nullptr)
+            for (const auto& k : known)
+                if (std::strcmp(d->module, k.module) == 0 && std::strcmp(type_short_name(d), k.name) == 0)
                     return d;
-        }
     return nullptr;
 }
 
-Value Convert::moment(const Descriptor* d, void (*make)(const void* from, std::string& out), const void* from)
+Value Convert::standard(const Descriptor* d, void (*make)(const void* from, std::string& out), const void* from)
 {
     Value v = shown(make, from);
     if (raised())
+        return v;
+    if (std::strcmp(d->module, "datetime") != 0)
         return v;
     const char* name = type_short_name(d);
     std::string text(v.text());
@@ -1546,8 +1551,8 @@ Value Convert::any(const Any& a)
     if (a.kind() != Kind::Type && a.object() != nullptr) {
         if (is_instance(a.object(), &BaseException::descriptor))
             return exception(static_cast<const BaseException*>(a.object()));
-        if (const Descriptor* d = moment_class(descriptor_of(a.object())); d != nullptr)
-            return moment(d, [](const void* p, std::string& out) { out = any_object_str(*static_cast<const Any*>(p)); }, &a);
+        if (const Descriptor* d = standard_class(descriptor_of(a.object())); d != nullptr)
+            return standard(d, [](const void* p, std::string& out) { out = any_object_str(*static_cast<const Any*>(p)); }, &a);
     }
     if (const auto pairs = dyn_pairs_hook.load(std::memory_order_relaxed); pairs != nullptr) {
         const char kind = pairs(a, nullptr, nullptr);
