@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""The port of the passes over the syntax tree that run right after the parse (compiler/python/cpython_warnings.py, walrus.py,
+"""The port of the passes over the syntax tree that run right after the parse (compiler/python/syntax/cpython_warnings.py, walrus.py,
 suspend.py, ctxmgr.py, threads.py, decorate.py, mangle.py, dynamic.py) against the OCaml ones (compiler/ocaml/src/syntax, semantic/dynamic.ml): of each program's tree, which the OCaml
 parser makes, each pass must give the same tree, every place included, or the same error at the same place
 (compiler/ocaml/tests/syntax_passes/passes.ml and compiler/python/print_passes.py write them). The programs are those of

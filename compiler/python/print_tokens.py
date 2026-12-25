@@ -12,8 +12,8 @@ from __future__ import annotations
 import sys
 from time import perf_counter
 
-from hostio import read_text, write_text
-from lexer import Comment, FieldPart, LexError, Literal, Part, Token, tokenize_with_trivia
+from base.hostio import read_text, write_text
+from syntax.lexer import Comment, FieldPart, LexError, Literal, Part, Token, tokenize_with_trivia
 
 
 def place(line: int, col: int, end_line: int, end_col: int) -> str:

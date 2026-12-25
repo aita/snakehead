@@ -131,7 +131,7 @@ SUITES = [
     suite("infer_roundtrip", 300, CHECK, r"tests/(cases|corpus)/.*\.py$", files=r"tests/(cases|corpus)/.*\.py$"),
     suite("hir_json", 200, r"compiler/ocaml/src/(hir|hirjson|semantic|lower|opt)/", r"compiler/ocaml/src/cli/main\.ml", files=r"compiler/ocaml/src/lower/"),
     # the compiler's parts written in Python, against the OCaml ones
-    suite("lexer", 60, r"compiler/ocaml/src/syntax/(lexer|diag)\.ml", r"compiler/ocaml/tests/tokens/", r"compiler/python/(lexer|chars|print_tokens|small|texts)"),
+    suite("lexer", 60, r"compiler/ocaml/src/syntax/(lexer|diag)\.ml", r"compiler/ocaml/tests/tokens/", r"compiler/python/(syntax/lexer|base/|print_tokens)"),
     suite("syntax_passes", 45, SYNTAX, r"compiler/ocaml/src/semantic/dynamic\.ml", r"compiler/ocaml/tests/syntax_passes/", SELFHOST),
     suite("checker_parts", 270, r"compiler/ocaml/src/(syntax|hir|semantic)/", r"compiler/ocaml/tests/checker_parts/", SELFHOST),
     suite("checker_replay", 300, CHECK, r"compiler/ocaml/tests/crossings/", SELFHOST),

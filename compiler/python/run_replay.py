@@ -11,14 +11,14 @@ from __future__ import annotations
 
 import sys
 
-import hir
-from check_match import check_match
-from check_replay import Crossing, Differs, Replay, ReplayReader, asked_stmt, difference
-from check_state import BodyState, Report
-from hir_same import Same
-from hostio import read_text
-from json_value import parse
-from pyast import Match, SourceError
+from base.hostio import read_text
+from base.json_value import parse
+from hir import hir
+from hir.hir_same import Same
+from semantic.check_match import check_match
+from semantic.check_replay import Crossing, Differs, Replay, ReplayReader, asked_stmt, difference
+from semantic.check_state import BodyState, Report
+from syntax.pyast import Match, SourceError
 
 
 class NotPorted(Exception):

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""The port of the lexer to Snakehead (compiler/python/lexer.py) against the OCaml one
+"""The port of the lexer to Snakehead (compiler/python/syntax/lexer.py) against the OCaml one
 (compiler/ocaml/src/syntax/lexer.ml): the tokens of a program with their places and values, the comments, and an
 error's place and text must be the same (compiler/ocaml/tests/tokens/tokens.ml and compiler/python/print_tokens.py print
 them). The programs:
