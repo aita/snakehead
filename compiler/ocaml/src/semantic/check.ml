@@ -599,6 +599,34 @@ and check_display fs ?expected (e : A.expr) : expr =
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when List.exists (fun (_, i) -> i = n) Dynamic.items_names ->
     let t = fst (List.find (fun (_, i) -> i = n) Dynamic.items_names) in
     dyn_to loc ~target:(TList t) (dyn "builtin:list*1" TAny loc [ check_expr fs a ])
+  | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n <> "" && n.[0] = '<' && List.mem_assoc n Typed_loops.tests ->
+    let t = List.assoc n Typed_loops.tests and x = check_expr fs a in
+    let is t = call_builtin (AnyIs t) TBool loc [ x ] in
+    if x.ty <> TAny then mk (Bool (x.ty = t || (n = Typed_loops.is_bytes && x.ty = TByteArray))) TBool loc
+    else if t = TInt then mk (And [ is TInt; mk (Not (is TBool)) TBool loc ]) TBool loc
+    else if n = Typed_loops.is_bytes then mk (Or [ is TBytes; is TByteArray ]) TBool loc
+    else is t
+  | A.Call ({ desc = A.Name n; _ }, [ a; i ], []) when n = Typed_loops.byte_at ->
+    (* (the head of the loop asked for a bytes or a bytearray) *)
+    let x = check_expr fs a in
+    let i = expect_ty i.loc ~target:TInt (check_expr fs i) in
+    let at x i = mk (Index (x, i)) TInt loc in
+    let of_any i = mk (IfExp (call_builtin (AnyIs TBytes) TBool loc [ x ], at (any_get x TBytes) i, at (any_get x TByteArray) i)) TInt loc in
+    let rec small (e : expr) = match e.e with
+      | Local _ | Int _ -> true
+      | Arith (_, a, b) -> small a && small b
+      | _ -> false in
+    if x.ty <> TAny then at x i
+    else if small i then of_any i
+    else
+      let place = new_var (Hidden.part "place" loc) TInt and byte = new_var (Hidden.part "byte" loc) TInt in
+      let put t = [ mk_stmt (Assign (byte, at (any_get x t) (mk (Local place) TInt loc))) loc ] in
+      let first = mk_stmt (Assign (place, i)) loc in
+      let test = call_builtin (AnyIs TBytes) TBool loc [ x ] in
+      let one = put TBytes in
+      let other = put TByteArray in
+      let second = mk_stmt (If (test, one, other)) loc in
+      mk (Comp ([ first; second ], byte)) TInt loc
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.to_float_name || n = Dynamic.to_int_name ->
     dyn_to loc ~target:(if n = Dynamic.to_int_name then TInt else TFloat) (check_expr fs a)
   | A.Attribute ({ desc = A.Call ({ desc = A.Name "type"; _ }, [ a ], []); _ }, "__qualname__")

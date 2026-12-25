@@ -390,6 +390,7 @@ let () =
     | _ -> prerr_string usage; exit 2
   end;
   if cmd = "annotate" then begin
+    Semantic.Typed_loops.enabled := false;
     (* snakehead annotate FILE... [--check] [--diff] [--project FILE] [--record FILE]: type inference
        over each program, and the hints it filled written into its modules; --check lists the
        files that lack hints (exit 1), --diff prints the change *)
@@ -604,6 +605,8 @@ let () =
         Syntax.Threads.host_keeps := Semantic.Project.host_keeps project
       end;
       Semantic.Value_classes.enabled := o.values;
+      (* (the certificates are those of what is built) *)
+      if !Semantic.Certificates.file = None then Semantic.Typed_loops.enabled := false;
       let p = Semantic.Front.load_program ~project file in
       let several = List.length p.modules > 1 in
       (match !Semantic.Infer.last with
