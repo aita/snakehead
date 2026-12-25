@@ -135,7 +135,7 @@ frames stays its own limit (1,001, also after a higher `sys.setrecursionlimit()`
 **Not yet**, by an error or an AttributeError: a typed list that dynamic code of the module holds, a class's attribute read from the class itself (`Shape.limit`), `throw()` and
 `close()` of a generator, `itertools.islice`, `tee` and `compress` in a loaded module (said by `vm --module`), a call of the program's with more than 15 arguments, setting a variable of the program's module.
 
-**Differences that stay.** A tuple in an exception's args is a copy, as any that crosses, so the repr of one that leads back to itself through it goes one turn further. `is` between a big int or `()` and itself after it crossed may be False; the repr of an `enumerate` names an iterator; `type(len).__name__` is
+**Differences that stay.** A tuple in an exception's args is a copy, as any that crosses, so the repr of one that leads back to itself through it goes one turn further. The repr of an `enumerate` names an iterator; `type(len).__name__` is
 `function`; a typed `float` result that is whole is a float (`colorsys.rgb_to_hsv` gives 1.0 where CPython gives 1). A function that gives `None` where a `Callable`'s type says
 an object raises the TypeError at the call, where CPython raises at the first use of it.
 

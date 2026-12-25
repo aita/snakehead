@@ -47,3 +47,6 @@ print(hint(xs))
 def hint2(x: "list | None") -> int:
     return 0 if x is None else len(x)
 print(hint2(xs))
+big, none, empty, fl = 10**30, (), b"", 0.5
+for x in (big, none, empty, fl, "a", "", True):
+    print(api.ret(x) is x, [api.ret(x)][0] is not x)
