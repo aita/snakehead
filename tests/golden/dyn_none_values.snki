@@ -1,0 +1,18 @@
+snakehead-interface 1
+module dyn_none_values (dyn_none_values.py)
+imports _dyn_builtins
+class B: heap
+  def bench() -> None: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in dyn_none_values.S
+  def verify(r: Any) -> None: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in dyn_none_values.S
+  def loop(n: int) -> bool: may raise NotImplementedError, RecursionError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, KeyboardInterrupt; may allocate
+class S(B): heap
+  def verify(r: Any) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
+  def bench() -> None: may raise RecursionError; noalloc
+class T(S): heap
+  def go(xs: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes xs
+def show(x: Any) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
+class U(T): heap
+  def many(k: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes k
+def $init() -> None: may raise UnicodeEncodeError, NotImplementedError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise UnicodeEncodeError, NotImplementedError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, KeyboardInterrupt; may allocate
+cpp-interface 40433a201a205b479636aa61fbae8c90
