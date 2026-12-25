@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::generator_value_loops {
 
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::list;
+
 constexpr const char* snk_file_ = "generator_value_loops.py";
 
 count::count(Int n) : n(n) {}

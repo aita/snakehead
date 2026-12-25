@@ -18,7 +18,9 @@ import snakehead;
 
 namespace snk::exception_args_kinds {
 
-using py::Any, py::BaseException, py::KeyError, py::ValueError, py::dict, py::str;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::KeyError, py::ValueError, py::dict,
+        py::str;
 
 constexpr const char* snk_file_ = "exception_args_kinds.py";
 

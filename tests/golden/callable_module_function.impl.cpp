@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::callable_module_function {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::str;
+
 constexpr const char* snk_file_ = "callable_module_function.py";
 
 // L20: def __init__(self) -> None:

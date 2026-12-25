@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::from_iterables {
 
-using py::fn, py::set, py::tuple_of;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::fn, py::list, py::set, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "from_iterables.py";
 

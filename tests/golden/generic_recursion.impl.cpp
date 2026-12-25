@@ -16,6 +16,9 @@ import snakehead;
 
 namespace snk::generic_recursion {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 Int lambda_closure_1::operator()(Int v)
 {
     return v * 2;

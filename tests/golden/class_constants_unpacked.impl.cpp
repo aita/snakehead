@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::class_constants_unpacked {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "class_constants_unpacked.py";
 
 // L14: class C:

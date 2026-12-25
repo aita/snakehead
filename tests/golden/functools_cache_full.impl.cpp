@@ -20,7 +20,8 @@ import functools;
 
 namespace snk::functools_cache_full {
 
-using py::Optional;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict;
 
 constexpr const char* snk_file_ = "functools_cache_full.py";
 

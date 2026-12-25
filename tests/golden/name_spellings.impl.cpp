@@ -24,7 +24,8 @@ import snakehead;
 
 namespace snk::name_spellings {
 
-using py::fn, py::list;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "name_spellings.py";
 

@@ -40,7 +40,8 @@ import snakehead;
 
 namespace snk::math {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::none;
 using py::operator*;
 
 // L380: def _floor(x: float, /) -> int:

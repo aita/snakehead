@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::nan_elements_dynamic {
 
-using py::Int, py::KeyError, py::ValueError, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::KeyError, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "nan_elements_dynamic.py";
 

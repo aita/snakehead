@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::dynamic_exception_args {
 
-using py::Iterator, py::ValueError, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_exception_args.py";
 

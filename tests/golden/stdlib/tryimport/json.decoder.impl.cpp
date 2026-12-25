@@ -29,8 +29,9 @@ import json._scan;
 
 namespace snk::json::decoder {
 
-using py::BaseException, py::Exception, py::IndexError, py::OverflowError, py::StopIteration,
-        py::fn, py::list;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::IndexError, py::Int, py::OverflowError,
+        py::StopIteration, py::ValueError, py::fn, py::list, py::str;
 
 // L40: def __init__(self, msg: str, doc: str, pos: int) -> None:
 void JSONDecodeError::init_(str msg, str doc, Int pos)

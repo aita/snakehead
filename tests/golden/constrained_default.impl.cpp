@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::constrained_default {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 // L13: def main() -> None:
 void main()
 {

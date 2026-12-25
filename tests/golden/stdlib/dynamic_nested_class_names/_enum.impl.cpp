@@ -23,7 +23,8 @@ import snakehead;
 
 namespace snk::_enum {
 
-using py::Iterator, py::TypeError, py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::TypeError, py::dict, py::list, py::str, py::tuple_of;
 
 // (object.__ne__: not __eq__, which a __ne__ below overrides)
 bool Enum::ne_(Any other)

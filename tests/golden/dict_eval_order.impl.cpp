@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::dict_eval_order {
 
-using py::str;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "dict_eval_order.py";
 

@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::format_spec_runtime {
 
-using py::Exception, py::OverflowError, py::ValueError, py::list, py::str;
+namespace py = snakehead;
+using py::Exception, py::Int, py::OverflowError, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "format_spec_runtime.py";
 

@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::narrowed_by_assignment_shared {
 
-using py::fn, py::none;
+namespace py = snakehead;
+using py::Int, py::fn, py::none, py::str;
 
 constexpr const char* snk_file_ = "narrowed_by_assignment_shared.py";
 

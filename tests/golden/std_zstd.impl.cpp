@@ -22,8 +22,9 @@ import random;
 
 namespace snk::std_zstd {
 
-using py::Any, py::EOFError, py::Exception, py::Optional, py::OverflowError, py::TypeError,
-        py::ValueError, py::list;
+namespace py = snakehead;
+using py::Any, py::EOFError, py::Exception, py::Int, py::Optional, py::OverflowError, py::TypeError,
+        py::ValueError, py::bytes, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_zstd.py";
 

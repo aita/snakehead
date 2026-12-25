@@ -20,6 +20,7 @@ import snakehead_files;
 
 namespace snk::std_json_files {
 
+namespace py = snakehead;
 using py::Any, py::Int, py::Optional, py::bytes, py::dict, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_json_files.py";

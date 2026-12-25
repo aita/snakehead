@@ -3,21 +3,21 @@ file fault_continuation_line.cppm fault_continuation_line.py
 0 25 main()
 file fault_continuation_line.impl.cpp fault_continuation_line.py
 0 25 main()
-21 6 def pick(xs: list[int], i: int) -> int:
-28 7 return (xs[0] +
-30 8 xs[1] +
-32 9 xs[i])
-34 7 return (xs[0] +
-35 8 xs[1] +
-36 9 xs[i])
-f 22 37 6 pick
-40 12 def main() -> None:
-44 13 xs = [1, 2, 3]
-45 14 a = 1
-46 15 b = 2
-47 16 print("start",
-48 17 xs[2],
-49 18 a // b)
-52 19 print(pick(xs,
-55 21 print(pick(xs, 7))
-f 41 57 12 main
+24 6 def pick(xs: list[int], i: int) -> int:
+31 7 return (xs[0] +
+33 8 xs[1] +
+35 9 xs[i])
+37 7 return (xs[0] +
+38 8 xs[1] +
+39 9 xs[i])
+f 25 40 6 pick
+43 12 def main() -> None:
+47 13 xs = [1, 2, 3]
+48 14 a = 1
+49 15 b = 2
+50 16 print("start",
+51 17 xs[2],
+52 18 a // b)
+55 19 print(pick(xs,
+58 21 print(pick(xs, 7))
+f 44 60 12 main

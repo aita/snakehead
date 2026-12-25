@@ -21,6 +21,9 @@ import threading;
 
 namespace snk::threads_top_targets {
 
+namespace py = snakehead;
+using py::BaseException, py::Int, py::list, py::str, py::tuple_of;
+
 constexpr const char* snk_file_ = "threads_top_targets.py";
 
 // L12: def __init__(self, n: int) -> None:

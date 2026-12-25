@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::claims_generic {
 
-using py::str;
+namespace py = snakehead;
+using py::Int, py::list, py::str;
 
 // L30: def main() -> None:
 void main()

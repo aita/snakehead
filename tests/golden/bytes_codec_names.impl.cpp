@@ -20,8 +20,9 @@ import snakehead;
 
 namespace snk::bytes_codec_names {
 
+namespace py = snakehead;
 using py::LookupError, py::UnicodeDecodeError, py::UnicodeEncodeError, py::ValueError,
-        py::bytearray, py::list;
+        py::bytearray, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "bytes_codec_names.py";
 

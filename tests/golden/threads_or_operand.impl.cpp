@@ -19,7 +19,8 @@ import threading;
 
 namespace snk::threads_or_operand {
 
-using py::fn, py::none;
+namespace py = snakehead;
+using py::Optional, py::fn, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "threads_or_operand.py";

@@ -18,6 +18,7 @@ import datetime;
 
 namespace snk::std_datetime_order {
 
+namespace py = snakehead;
 using py::Int, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_datetime_order.py";

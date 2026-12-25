@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::sort_modified_empty {
 
-using py::ValueError, py::fn, py::str;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "sort_modified_empty.py";
 

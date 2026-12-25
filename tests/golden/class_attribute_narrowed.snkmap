@@ -4,81 +4,81 @@ file class_attribute_narrowed.cppm class_attribute_narrowed.py
 90 51 class Sub(Node):
 102 79 class Temp:
 file class_attribute_narrowed.impl.cpp class_attribute_narrowed.py
-30 51 class Sub(Node):
-36 83 def __str__(self) -> str:
-42 84 return f"{self.value}{self.unit}"
-f 37 58 83 __str__
-61 11 def __init__(self, v: int) -> None:
-63 12 self.v = v
-64 13 if v > 5:
-65 14 self.ready = True
-70 16 def link(self, n: "Node") -> None:
-74 17 self.next = n
-77 18 print(self.next.v)
-f 71 88 16 link
-91 20 def drop(self) -> None:
-93 21 self.next = None
-94 22 self.tag = "dropped"
-100 24 def total(self) -> int:
-108 25 if self.next is not None:
-119 26 return self.v + self.next.total()
-134 27 return self.v
-f 101 135 24 total
-138 29 def bad(self) -> str:
-152 30 if self.next is not None:
-162 31 self.drop()
-163 32 try:
-165 33 return str(self.next.v)
-l 164 179
-182 35 return str(e)
-l 180 185
-186 32 try:
-189 36 return "none"
-f 139 190 29 bad
-193 38 def tagged(self) -> int:
-205 39 if isinstance(self.tag, int):
-214 40 self.drop()
-215 41 try:
-217 42 return self.tag + 1
-l 216 230
-232 44 return -1
-l 231 234
-235 41 try:
-238 45 return 0
-f 194 239 38 tagged
-242 47 def add(self, x: int) -> None:
-247 48 self.items = self.items + [x]
-f 243 256 47 add
-259 5 class Node:
-265 6 next: "Node | None" = None
-270 7 tag: int | str = 0
-283 8 items: list[int] = []
-287 55 a, b = Node(1), Node(9)
-291 56 a.link(b)
-293 57 print(a.total(), b.total(), a.ready, b.ready, Sub(1).ready, Node.ready)
-325 58 print(a.bad(), a.bad())
-329 59 print(a.tag, b.tag, b.tagged(), b.tag)
-364 60 a.add(3)
-365 61 a.add(4)
-366 62 Node.items.append(100)
-368 63 print(a.items, b.items, Node.items)
-392 64 a.items.append(5)
-404 65 print(a.items, Sub(2).items)
-426 66 n: Node | None = a
-427 67 while n is not None:
-428 68 print(n.v)
-430 69 n = n.next
-444 70 if a.next is None:
-455 71 a.next = Sub(3)
-458 72 print(a.next.v, a.total())
-475 73 nodes = [Node(i) for i in range(4)]
-486 74 for x, y in zip(nodes, nodes[1:]):
-499 75 x.next = y
-505 76 print(nodes[0].total())
-510 87 t = Temp()
-512 88 t.value += 1.0
-523 89 t.unit = "F"
-525 90 u = Temp()
-527 91 print(t, u, t.unit == u.unit)
-f 266 554 1 <module>
-558 6 next: "Node | None" = None
+31 51 class Sub(Node):
+37 83 def __str__(self) -> str:
+43 84 return f"{self.value}{self.unit}"
+f 38 59 83 __str__
+62 11 def __init__(self, v: int) -> None:
+64 12 self.v = v
+65 13 if v > 5:
+66 14 self.ready = True
+71 16 def link(self, n: "Node") -> None:
+75 17 self.next = n
+78 18 print(self.next.v)
+f 72 89 16 link
+92 20 def drop(self) -> None:
+94 21 self.next = None
+95 22 self.tag = "dropped"
+101 24 def total(self) -> int:
+109 25 if self.next is not None:
+120 26 return self.v + self.next.total()
+135 27 return self.v
+f 102 136 24 total
+139 29 def bad(self) -> str:
+153 30 if self.next is not None:
+163 31 self.drop()
+164 32 try:
+166 33 return str(self.next.v)
+l 165 180
+183 35 return str(e)
+l 181 186
+187 32 try:
+190 36 return "none"
+f 140 191 29 bad
+194 38 def tagged(self) -> int:
+206 39 if isinstance(self.tag, int):
+215 40 self.drop()
+216 41 try:
+218 42 return self.tag + 1
+l 217 231
+233 44 return -1
+l 232 235
+236 41 try:
+239 45 return 0
+f 195 240 38 tagged
+243 47 def add(self, x: int) -> None:
+248 48 self.items = self.items + [x]
+f 244 257 47 add
+260 5 class Node:
+266 6 next: "Node | None" = None
+271 7 tag: int | str = 0
+284 8 items: list[int] = []
+288 55 a, b = Node(1), Node(9)
+292 56 a.link(b)
+294 57 print(a.total(), b.total(), a.ready, b.ready, Sub(1).ready, Node.ready)
+326 58 print(a.bad(), a.bad())
+330 59 print(a.tag, b.tag, b.tagged(), b.tag)
+365 60 a.add(3)
+366 61 a.add(4)
+367 62 Node.items.append(100)
+369 63 print(a.items, b.items, Node.items)
+393 64 a.items.append(5)
+405 65 print(a.items, Sub(2).items)
+427 66 n: Node | None = a
+428 67 while n is not None:
+429 68 print(n.v)
+431 69 n = n.next
+445 70 if a.next is None:
+456 71 a.next = Sub(3)
+459 72 print(a.next.v, a.total())
+476 73 nodes = [Node(i) for i in range(4)]
+487 74 for x, y in zip(nodes, nodes[1:]):
+500 75 x.next = y
+506 76 print(nodes[0].total())
+511 87 t = Temp()
+513 88 t.value += 1.0
+524 89 t.unit = "F"
+526 90 u = Temp()
+528 91 print(t, u, t.unit == u.unit)
+f 267 555 1 <module>
+559 6 next: "Node | None" = None

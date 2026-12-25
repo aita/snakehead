@@ -15,8 +15,9 @@ import snakehead;
 
 namespace snk::exception_args_outlive {
 
-using py::BaseException, py::IndexError, py::KeyError, py::RuntimeError, py::StopIteration,
-        py::ValueError, py::dict, py::list;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::IndexError, py::Int, py::KeyError,
+        py::RuntimeError, py::StopIteration, py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "exception_args_outlive.py";
 

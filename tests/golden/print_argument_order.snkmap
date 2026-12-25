@@ -4,24 +4,24 @@ file print_argument_order.cppm print_argument_order.py
 29 6 class P:
 file print_argument_order.impl.cpp print_argument_order.py
 0 33 main()
-24 7 def __init__(self, n: int) -> None:
-26 8 self.n = n
-30 10 def __str__(self) -> str:
-34 11 print("str")
-35 12 return "P"
-f 31 36 10 __str__
-39 15 def g() -> int:
-43 16 print("g")
-44 17 return 1
-f 40 45 15 g
-48 20 def main() -> None:
-61 21 q = P(7)
-62 22 print()
-63 23 print("one")
-65 24 print(P(1))
-68 25 print(P(1), g())
-73 26 print(P(2), q.n)
-78 27 print(P(3), g(), sep="-")
-83 28 print(P(4), g(), end="!")
-87 29 print()
-f 49 88 20 main
+27 7 def __init__(self, n: int) -> None:
+29 8 self.n = n
+33 10 def __str__(self) -> str:
+37 11 print("str")
+38 12 return "P"
+f 34 39 10 __str__
+42 15 def g() -> int:
+46 16 print("g")
+47 17 return 1
+f 43 48 15 g
+51 20 def main() -> None:
+64 21 q = P(7)
+65 22 print()
+66 23 print("one")
+68 24 print(P(1))
+71 25 print(P(1), g())
+76 26 print(P(2), q.n)
+81 27 print(P(3), g(), sep="-")
+86 28 print(P(4), g(), end="!")
+90 29 print()
+f 52 91 20 main

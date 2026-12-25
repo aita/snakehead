@@ -19,135 +19,135 @@ g 245
 g 249
 250 103 def clear(l):
 file dynamic_lists_by_reference.impl.cpp dynamic_lists_by_reference.py
-28 8 def __init__(self, n):
-30 9 self.n = n
-34 11 def __repr__(self):
-40 12 return "C%r" % self.n
-f 35 44 11 __repr__
-47 16 def __init__(self):
-51 17 self.xs: list[int] = [3, 1, 2]
-52 18 self.fs: list[float] = [0.5]
-53 19 self.ss: list[str] = ["a"]
-54 20 self.cs: list[C] = [C(1)]
-55 21 self.os: list[C | None] = [None]
-f 48 56 16 __init__
-59 124 def __init__(self, a):
-63 125 self.items = [(a, i) for i in range(2)]
-f 60 68 124 __init__
-71 127 def add(self, x):
-75 128 self.items.append(x)
-f 72 76 127 add
-79 24 def grow(l, v):
-84 25 l.append(v)
-85 26 return l
-f 80 86 24 grow
-89 29 def all_ways(l, v):
-102 30 l[0] = v
-103 31 l.insert(1, v)
-104 32 l.extend([v, v])
-105 33 l += [v]
-106 34 l[1:2] = [v, v]
-109 35 del l[0]
-110 36 l.pop()
-111 37 l.pop(0)
-112 38 l.reverse()
-114 39 print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
-f 90 125 29 all_ways
-128 42 def bad(f, *a):
-133 43 try:
-135 44 f(*a)
-141 45 print("no error")
-l 134 142
-143 47 print("TypeError")
-l 143 144
-f 129 145 42 bad
-147 72 l.sort(key=lambda v: -v)
-152 70 def srt(l):
-156 71 l.sort()
-158 72 l.sort(key=lambda v: -v)
-f 153 159 70 srt
-161 77 def walk(l):
-165 78 n = 0
-166 79 for v in l:
-169 80 n += v
-170 81 if len(l) < 9:
-171 82 l.append(1)
-176 83 return n
-f 162 177 77 walk
-179 87 def back(l):
-195 89 [v for v in reversed(l)],
-196 88 return (
-201 89 [v for v in reversed(l)],
-209 88 return (
-210 90 sum(l),
-211 91 max(l),
-212 92 sorted(l),
-213 93 l + [1],
-215 94 [0] + l,
-217 95 l * 2,
-218 96 l[1:3],
-220 97 tuple(l),
-221 98 list(enumerate(l))[:2],
-228 88 return (
-229 90 sum(l),
-230 91 max(l),
-231 92 sorted(l),
-232 93 l + [1],
-233 94 [0] + l,
-234 95 l * 2,
-235 96 l[1:3],
-236 97 tuple(l),
-237 98 list(enumerate(l))[:2],
-f 180 238 87 back
-240 103 def clear(l):
-244 104 l.clear()
-246 105 l *= 2
-f 241 247 103 clear
-250 50 def main():
-261 51 t = T()
-263 52 xs: list[int] = [1, 2]
-265 53 r = grow(xs, 7)
-268 54 print(xs, r, r is xs, id(r) == id(xs))
-275 55 xs.append(8)
-277 56 print(r, len(r))
-280 57 grow(t.xs, 9)
-282 58 print(t.xs)
-284 59 all_ways(t.xs, 5)
-286 60 print(t.xs)
-288 61 all_ways(t.fs, 1.5)
-291 62 all_ways(t.ss, "q")
-293 63 c = C(3)
-295 64 all_ways(t.cs, c)
-298 65 print(t.cs, t.cs[0] is c)
-303 66 grow(t.os, None)
-307 67 grow(t.os, c)
-310 68 print(t.os)
-312 70 def srt(l):
-314 74 srt(t.xs)
-315 75 print(t.xs)
-317 77 def walk(l):
-320 85 print(walk(t.xs), t.xs)
-323 87 def back(l):
-326 101 print(back(xs))
-333 103 def clear(l):
-335 107 clear(xs)
-336 108 print(xs)
-f 251 337 50 main
-340 115 def pairs(xs):
-344 116 return [(i, x) for i, x in enumerate(xs)]
-f 341 361 115 pairs
-364 119 def ints(n):
-368 120 return [i for i in range(n)]
-f 365 399 119 ints
-402 0 
-412 111 main()
-415 131 p = pairs("ab")
-419 132 p.append(3)
-422 133 n = ints(3)
-426 134 n.append("x")
-429 135 q = Q(1)
-431 136 q.add(7)
-432 137 q.items[0] = None
-433 138 print(p, n, q.items)
-f 403 435 1 <module>
-439 0 
+29 8 def __init__(self, n):
+31 9 self.n = n
+35 11 def __repr__(self):
+41 12 return "C%r" % self.n
+f 36 45 11 __repr__
+48 16 def __init__(self):
+52 17 self.xs: list[int] = [3, 1, 2]
+53 18 self.fs: list[float] = [0.5]
+54 19 self.ss: list[str] = ["a"]
+55 20 self.cs: list[C] = [C(1)]
+56 21 self.os: list[C | None] = [None]
+f 49 57 16 __init__
+60 124 def __init__(self, a):
+64 125 self.items = [(a, i) for i in range(2)]
+f 61 69 124 __init__
+72 127 def add(self, x):
+76 128 self.items.append(x)
+f 73 77 127 add
+80 24 def grow(l, v):
+85 25 l.append(v)
+86 26 return l
+f 81 87 24 grow
+90 29 def all_ways(l, v):
+103 30 l[0] = v
+104 31 l.insert(1, v)
+105 32 l.extend([v, v])
+106 33 l += [v]
+107 34 l[1:2] = [v, v]
+110 35 del l[0]
+111 36 l.pop()
+112 37 l.pop(0)
+113 38 l.reverse()
+115 39 print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
+f 91 126 29 all_ways
+129 42 def bad(f, *a):
+134 43 try:
+136 44 f(*a)
+142 45 print("no error")
+l 135 143
+144 47 print("TypeError")
+l 144 145
+f 130 146 42 bad
+148 72 l.sort(key=lambda v: -v)
+153 70 def srt(l):
+157 71 l.sort()
+159 72 l.sort(key=lambda v: -v)
+f 154 160 70 srt
+162 77 def walk(l):
+166 78 n = 0
+167 79 for v in l:
+170 80 n += v
+171 81 if len(l) < 9:
+172 82 l.append(1)
+177 83 return n
+f 163 178 77 walk
+180 87 def back(l):
+196 89 [v for v in reversed(l)],
+197 88 return (
+202 89 [v for v in reversed(l)],
+210 88 return (
+211 90 sum(l),
+212 91 max(l),
+213 92 sorted(l),
+214 93 l + [1],
+216 94 [0] + l,
+218 95 l * 2,
+219 96 l[1:3],
+221 97 tuple(l),
+222 98 list(enumerate(l))[:2],
+229 88 return (
+230 90 sum(l),
+231 91 max(l),
+232 92 sorted(l),
+233 93 l + [1],
+234 94 [0] + l,
+235 95 l * 2,
+236 96 l[1:3],
+237 97 tuple(l),
+238 98 list(enumerate(l))[:2],
+f 181 239 87 back
+241 103 def clear(l):
+245 104 l.clear()
+247 105 l *= 2
+f 242 248 103 clear
+251 50 def main():
+262 51 t = T()
+264 52 xs: list[int] = [1, 2]
+266 53 r = grow(xs, 7)
+269 54 print(xs, r, r is xs, id(r) == id(xs))
+276 55 xs.append(8)
+278 56 print(r, len(r))
+281 57 grow(t.xs, 9)
+283 58 print(t.xs)
+285 59 all_ways(t.xs, 5)
+287 60 print(t.xs)
+289 61 all_ways(t.fs, 1.5)
+292 62 all_ways(t.ss, "q")
+294 63 c = C(3)
+296 64 all_ways(t.cs, c)
+299 65 print(t.cs, t.cs[0] is c)
+304 66 grow(t.os, None)
+308 67 grow(t.os, c)
+311 68 print(t.os)
+313 70 def srt(l):
+315 74 srt(t.xs)
+316 75 print(t.xs)
+318 77 def walk(l):
+321 85 print(walk(t.xs), t.xs)
+324 87 def back(l):
+327 101 print(back(xs))
+334 103 def clear(l):
+336 107 clear(xs)
+337 108 print(xs)
+f 252 338 50 main
+341 115 def pairs(xs):
+345 116 return [(i, x) for i, x in enumerate(xs)]
+f 342 362 115 pairs
+365 119 def ints(n):
+369 120 return [i for i in range(n)]
+f 366 400 119 ints
+403 0 
+413 111 main()
+416 131 p = pairs("ab")
+420 132 p.append(3)
+423 133 n = ints(3)
+427 134 n.append("x")
+430 135 q = Q(1)
+432 136 q.add(7)
+433 137 q.items[0] = None
+434 138 print(p, n, q.items)
+f 404 436 1 <module>
+440 0 

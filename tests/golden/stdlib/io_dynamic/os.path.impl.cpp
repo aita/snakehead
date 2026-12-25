@@ -33,6 +33,9 @@ import snakehead_sys;
 
 namespace snk::os::path {
 
+namespace py = snakehead;
+using py::Optional, py::str;
+
 // L63: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.

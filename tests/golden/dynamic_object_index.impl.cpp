@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::dynamic_object_index {
 
-using py::Exception, py::IndexError, py::TypeError, py::fn, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Exception, py::IndexError, py::Int, py::TypeError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_object_index.py";
 

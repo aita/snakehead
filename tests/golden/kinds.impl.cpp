@@ -21,7 +21,8 @@ import creatures;
 
 namespace snk::kinds {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "kinds.py";
 

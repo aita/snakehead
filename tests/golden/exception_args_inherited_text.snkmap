@@ -7,20 +7,20 @@ file exception_args_inherited_text.cppm exception_args_inherited_text.py
 65 23 class E(D):
 file exception_args_inherited_text.impl.cpp exception_args_inherited_text.py
 0 39 main()
-24 7 def __repr__(self) -> str:
-26 8 return "B's repr"
-30 10 def __str__(self) -> str:
-32 11 return "B's str"
-g 42
-48 27 def main() -> None:
-53 28 try:
-55 29 raise ValueError(C())
-l 54 56
-58 31 print(e, repr(e))
-l 57 61
-62 32 try:
-64 33 raise ValueError("m", E(3))
-l 63 66
-68 35 print(e, repr(e))
-l 67 72
-f 49 73 27 main
+25 7 def __repr__(self) -> str:
+27 8 return "B's repr"
+31 10 def __str__(self) -> str:
+33 11 return "B's str"
+g 43
+49 27 def main() -> None:
+54 28 try:
+56 29 raise ValueError(C())
+l 55 57
+59 31 print(e, repr(e))
+l 58 62
+63 32 try:
+65 33 raise ValueError("m", E(3))
+l 64 67
+69 35 print(e, repr(e))
+l 68 73
+f 50 74 27 main

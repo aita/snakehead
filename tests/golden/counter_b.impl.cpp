@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::counter_b {
 
+namespace py = snakehead;
+using py::Int;
+
 constexpr const char* snk_file_ = "counter_b.py";
 
 // L7: def current() -> int:

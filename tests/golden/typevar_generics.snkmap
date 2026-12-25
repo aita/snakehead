@@ -33,22 +33,22 @@ f 219 224 35 named
 231 41 return a + b
 f 228 232 40 joined
 file typevar_generics.impl.cpp typevar_generics.py
-28 12 def __init__(self, name: str) -> None:
-30 13 self.name = name
-38 74 @twice
-42 76 print(a, b)
-43 77 return b
-f 39 44 74 show
-51 74 @twice
-55 68 f(*args, **kwargs)
-57 69 return f(*args, **kwargs)
-f 52 59 74 inner
-62 82 def main() -> None:
-73 83 print(first([1, 2]), first(["a"]), swap((1, "b")), double(2), double(1.5))
-81 84 print(named(Dog("rex")).name, joined("a", "b"), joined(b"a", b"b"))
-87 85 b = Box(3)
-88 86 print(b.get(), b.both("k"), Pair("k", 2).v, Pair[int, str](1).v, Named("n").get(), Named(1).label())
-96 87 print(show(1, "z"))
-f 63 98 82 main
-101 90 main()
-f 102 106 1 <module>
+29 12 def __init__(self, name: str) -> None:
+31 13 self.name = name
+39 74 @twice
+43 76 print(a, b)
+44 77 return b
+f 40 45 74 show
+52 74 @twice
+56 68 f(*args, **kwargs)
+58 69 return f(*args, **kwargs)
+f 53 60 74 inner
+63 82 def main() -> None:
+74 83 print(first([1, 2]), first(["a"]), swap((1, "b")), double(2), double(1.5))
+82 84 print(named(Dog("rex")).name, joined("a", "b"), joined(b"a", b"b"))
+88 85 b = Box(3)
+89 86 print(b.get(), b.both("k"), Pair("k", 2).v, Pair[int, str](1).v, Named("n").get(), Named(1).label())
+97 87 print(show(1, "z"))
+f 64 99 82 main
+102 90 main()
+f 103 107 1 <module>

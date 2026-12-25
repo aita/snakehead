@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::places_in_lists {
 
-using py::IndexError;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "places_in_lists.py";
 

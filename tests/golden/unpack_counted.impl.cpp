@@ -18,7 +18,9 @@ import snakehead;
 
 namespace snk::unpack_counted {
 
-using py::Iterator, py::ValueError, py::dict, py::fn, py::list, py::set, py::tuple_of;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::ValueError, py::dict, py::fn, py::list, py::set,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "unpack_counted.py";
 

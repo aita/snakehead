@@ -3,26 +3,26 @@ file comprehension_enumerate.cppm comprehension_enumerate.py
 34 9 print(list(enumerate(["a"])), list(enumerate([1])), sorted(enumerate("ba"), key=lambda t: t[1]))
 41 12 print(max(enumerate([3, 9, 2]), key=lambda t: t[1]), any(p[0] > 1 for p in enumerate("abc")), p)
 file comprehension_enumerate.impl.cpp comprehension_enumerate.py
-27 9 print(list(enumerate(["a"])), list(enumerate([1])), sorted(enumerate("ba"), key=lambda t: t[1]))
-f 28 32 9 <lambda>
-34 12 print(max(enumerate([3, 9, 2]), key=lambda t: t[1]), any(p[0] > 1 for p in enumerate("abc")), p)
-f 35 39 12 <lambda>
-42 3 def f() -> None:
-46 4 p = (9, 9)
-47 5 ys = [p for p in enumerate([7])]
-75 6 print(ys, p)
-76 7 q = "q"
-78 8 print([str(q) + "!" for q in enumerate(["a"])], q)
-92 9 print(list(enumerate(["a"])), list(enumerate([1])), sorted(enumerate("ba"), key=lambda t: t[1]))
-125 10 print({p: q for p in enumerate([1, 2]) for q in enumerate(["x"], 3)}, p, q)
-146 11 print([[p for p in enumerate(range(k))] for k in enumerate_lens()], p)
-190 12 print(max(enumerate([3, 9, 2]), key=lambda t: t[1]), any(p[0] > 1 for p in enumerate("abc")), p)
-f 43 217 3 f
-220 15 def enumerate_lens() -> list[int]:
-224 16 return [1, 2]
-f 221 225 15 enumerate_lens
-228 19 f()
-234 20 one = 1
-236 21 print([one for one in enumerate("z")], one)
-f 229 247 1 <module>
-251 19 f()
+28 9 print(list(enumerate(["a"])), list(enumerate([1])), sorted(enumerate("ba"), key=lambda t: t[1]))
+f 29 33 9 <lambda>
+35 12 print(max(enumerate([3, 9, 2]), key=lambda t: t[1]), any(p[0] > 1 for p in enumerate("abc")), p)
+f 36 40 12 <lambda>
+43 3 def f() -> None:
+47 4 p = (9, 9)
+48 5 ys = [p for p in enumerate([7])]
+76 6 print(ys, p)
+77 7 q = "q"
+79 8 print([str(q) + "!" for q in enumerate(["a"])], q)
+93 9 print(list(enumerate(["a"])), list(enumerate([1])), sorted(enumerate("ba"), key=lambda t: t[1]))
+126 10 print({p: q for p in enumerate([1, 2]) for q in enumerate(["x"], 3)}, p, q)
+147 11 print([[p for p in enumerate(range(k))] for k in enumerate_lens()], p)
+191 12 print(max(enumerate([3, 9, 2]), key=lambda t: t[1]), any(p[0] > 1 for p in enumerate("abc")), p)
+f 44 218 3 f
+221 15 def enumerate_lens() -> list[int]:
+225 16 return [1, 2]
+f 222 226 15 enumerate_lens
+229 19 f()
+235 20 one = 1
+237 21 print([one for one in enumerate("z")], one)
+f 230 248 1 <module>
+252 19 f()

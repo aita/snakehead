@@ -15,7 +15,9 @@ import snakehead;
 
 namespace snk::next_default_order {
 
-using py::Exception, py::IndexError, py::Iterator, py::ValueError;
+namespace py = snakehead;
+using py::Exception, py::Generator, py::IndexError, py::Int, py::Iterator, py::ValueError, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "next_default_order.py";
 

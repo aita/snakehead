@@ -14,6 +14,9 @@ import pkg.slow;
 
 namespace snk::pkg {
 
+namespace py = snakehead;
+using py::str;
+
 // pkg/__init__.py's top, which the initialisation runs.
 void snk_h_top()
 {

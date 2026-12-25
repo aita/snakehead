@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::comprehension_none {
 
-using py::dict, py::fn, py::none;
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "comprehension_none.py";
 

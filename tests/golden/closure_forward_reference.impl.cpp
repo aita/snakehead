@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::closure_forward_reference {
 
-using py::Exception, py::NameError, py::none;
+namespace py = snakehead;
+using py::Exception, py::Int, py::NameError, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "closure_forward_reference.py";
 

@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::state_ {
 
-using py::BaseException;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::list;
 
 constexpr const char* snk_file_ = "state.py";
 

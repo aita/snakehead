@@ -42,8 +42,9 @@ import snakehead_osbase;
 
 namespace snk::tempfile {
 
-using py::FileExistsError, py::FileNotFoundError, py::OSError, py::PermissionError, py::bytes,
-        py::tuple_of;
+namespace py = snakehead;
+using py::BaseException, py::FileExistsError, py::FileNotFoundError, py::Int, py::OSError,
+        py::Optional, py::PermissionError, py::bytes, py::fn, py::list, py::str, py::tuple_of;
 using py::operator*;
 
 extern "C" const char *(*const snakehead_ffi_snakehead_system_sys_data)(void);

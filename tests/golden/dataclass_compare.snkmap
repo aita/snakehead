@@ -12,60 +12,60 @@ file dataclass_compare.cppm dataclass_compare.py
 279 65 class Group:
 file dataclass_compare.impl.cpp dataclass_compare.py
 0 109 main()
-g 31
-g 37
-g 43
-g 49
-g 55
-g 67
-g 81
-g 88
-g 102
-g 108
-g 123
-g 138
-g 153
-g 175
-g 181
-g 196
-g 211
-g 226
-g 241
-g 247
-g 259
-g 271
-g 283
-g 309
-319 71 def main() -> None:
-344 72 hand = {Card(10, Suit.HEARTS), Card(1, Suit.SPADES), Card(10, Suit.HEARTS)}
-346 73 print(len(hand), Card(10, Suit.HEARTS) in hand, Card(2, Suit.HEARTS) in hand)
-348 74 seen: dict[Cell, str] = {Cell(0, 0, 1): "origin"}
-349 75 seen[Cell(0, 0, 2)] = "again"   # the same key: note is not compared
-350 76 seen[Cell(1, 2)] = "other"
-352 77 print(len(seen), seen[Cell(0, 0)], Cell(1, 2, 9) in seen, seen)
-357 78 moves = {Move(Cell(0, 0), Cell(0, 1)): 1}
-359 79 moves[Move(Cell(0, 0, 5), Cell(0, 1))] += 1
-360 80 print(moves, Move(Cell(1, 1), Cell(0, 0)) in moves)
-362 81 tags = {Tag("a", "red"), Tag("a", "blue"), Tag("b")}
-365 82 print(len(tags), Tag("a", "green") in tags, Tag("a", "red", 3) in tags, Tag("c") not in tags)
-369 83 by_tag: dict[Tag, int] = {}
-370 84 for t in [Tag("x"), Tag("y"), Tag("x", uses=4)]:
-375 85 by_tag[t] = by_tag.get(t, 0) + 1
-378 86 print(by_tag)
-380 88 v1 = Version(1, 2, "beta")
-381 89 v2 = Version(1, 10)
-382 90 print(v1 < v2, v1 <= v2, v1 > v2, v1 >= v2, v1 == Version(1, 2), v1 <= Version(1, 2), v1 < Version(1, 2))
-386 91 r1 = Release(v1, 0.5)
-388 92 r2 = Release(Version(1, 2, "rc"), 0.25)
-390 93 print(r1 < r2, r1 > r2, r1 >= Release(Version(1, 2), 0.5), Release(Version(0, 9), 9.0) < r1, r1 <= r1)
-395 94 s1 = Stamp(1, 0.5)
-396 95 nan = float("nan")
-397 96 print(s1 < Stamp(1, 0.75), s1 >= Stamp(0, 9.0), Stamp(1, nan) < s1, Stamp(1, nan) > s1, Stamp(1, nan) <= s1)
-400 98 h1 = Handle(1)
-401 99 h2 = Handle(1)
-402 100 print(h1 == h2, h1 == h1, h1 != h2, h1 in [h2], h1 in [h2, h1])
-405 102 g1 = Group({"ann", "bob"}, 1)
-407 103 g2 = Group({"bob", "ann"}, 1)
-409 104 g3 = Group({"ann"}, "1")
-413 105 print(g1 == g2, g1 == g3, Group({"ann"}, "x", g1) == Group({"ann"}, "x", g2), Group(set(), 1, g3) == Group(set(), 1, g1))
-f 320 426 71 main
+g 32
+g 38
+g 44
+g 50
+g 56
+g 68
+g 82
+g 89
+g 103
+g 109
+g 124
+g 139
+g 154
+g 176
+g 182
+g 197
+g 212
+g 227
+g 242
+g 248
+g 260
+g 272
+g 284
+g 310
+320 71 def main() -> None:
+345 72 hand = {Card(10, Suit.HEARTS), Card(1, Suit.SPADES), Card(10, Suit.HEARTS)}
+347 73 print(len(hand), Card(10, Suit.HEARTS) in hand, Card(2, Suit.HEARTS) in hand)
+349 74 seen: dict[Cell, str] = {Cell(0, 0, 1): "origin"}
+350 75 seen[Cell(0, 0, 2)] = "again"   # the same key: note is not compared
+351 76 seen[Cell(1, 2)] = "other"
+353 77 print(len(seen), seen[Cell(0, 0)], Cell(1, 2, 9) in seen, seen)
+358 78 moves = {Move(Cell(0, 0), Cell(0, 1)): 1}
+360 79 moves[Move(Cell(0, 0, 5), Cell(0, 1))] += 1
+361 80 print(moves, Move(Cell(1, 1), Cell(0, 0)) in moves)
+363 81 tags = {Tag("a", "red"), Tag("a", "blue"), Tag("b")}
+366 82 print(len(tags), Tag("a", "green") in tags, Tag("a", "red", 3) in tags, Tag("c") not in tags)
+370 83 by_tag: dict[Tag, int] = {}
+371 84 for t in [Tag("x"), Tag("y"), Tag("x", uses=4)]:
+376 85 by_tag[t] = by_tag.get(t, 0) + 1
+379 86 print(by_tag)
+381 88 v1 = Version(1, 2, "beta")
+382 89 v2 = Version(1, 10)
+383 90 print(v1 < v2, v1 <= v2, v1 > v2, v1 >= v2, v1 == Version(1, 2), v1 <= Version(1, 2), v1 < Version(1, 2))
+387 91 r1 = Release(v1, 0.5)
+389 92 r2 = Release(Version(1, 2, "rc"), 0.25)
+391 93 print(r1 < r2, r1 > r2, r1 >= Release(Version(1, 2), 0.5), Release(Version(0, 9), 9.0) < r1, r1 <= r1)
+396 94 s1 = Stamp(1, 0.5)
+397 95 nan = float("nan")
+398 96 print(s1 < Stamp(1, 0.75), s1 >= Stamp(0, 9.0), Stamp(1, nan) < s1, Stamp(1, nan) > s1, Stamp(1, nan) <= s1)
+401 98 h1 = Handle(1)
+402 99 h2 = Handle(1)
+403 100 print(h1 == h2, h1 == h1, h1 != h2, h1 in [h2], h1 in [h2, h1])
+406 102 g1 = Group({"ann", "bob"}, 1)
+408 103 g2 = Group({"bob", "ann"}, 1)
+410 104 g3 = Group({"ann"}, "1")
+414 105 print(g1 == g2, g1 == g3, Group({"ann"}, "x", g1) == Group({"ann"}, "x", g2), Group(set(), 1, g3) == Group(set(), 1, g1))
+f 321 427 71 main

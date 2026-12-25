@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::int_negate_constants {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "int_negate_constants.py";
 
 // L3: def f(a: int, b: int) -> int:

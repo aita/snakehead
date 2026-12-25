@@ -23,6 +23,9 @@ import snakehead;
 
 namespace snk::html::entities {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::str;
+
 // ../../stdlib/html/entities.py's top, which the initialisation runs.
 void snk_h_top()
 {

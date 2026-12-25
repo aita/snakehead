@@ -16,8 +16,9 @@ import snakehead;
 
 namespace snk::dyn_dict_items {
 
-using py::Exception, py::Iterator, py::KeyError, py::RuntimeError, py::TypeError, py::ValueError,
-        py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::Iterator, py::KeyError, py::RuntimeError, py::TypeError,
+        py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dyn_dict_items.py";
 

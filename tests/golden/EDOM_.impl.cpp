@@ -13,6 +13,9 @@ import snakehead;
 
 namespace snk::EDOM_ {
 
+namespace py = snakehead;
+using py::Int;
+
 // L6: def __init__(self, n: int) -> None:
 SNK_SMALL void Err::init_(Int n)
 {

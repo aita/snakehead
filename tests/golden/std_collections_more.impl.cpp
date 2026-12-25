@@ -21,7 +21,9 @@ import collections;
 
 namespace snk::std_collections_more {
 
-using py::Iterator, py::KeyError, py::Optional, py::dict, py::fn, py::none;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::KeyError, py::Optional, py::dict, py::fn, py::list, py::none,
+        py::str;
 
 // (the __init__ @dataclass generates)
 void N::init_(::snk::collections::deque<N*>* c)

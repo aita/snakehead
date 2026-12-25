@@ -3,35 +3,35 @@ file recursion_limit.cppm recursion_limit.py
 0 40 main()
 file recursion_limit.impl.cpp recursion_limit.py
 0 40 main()
-25 7 def down(n: int) -> int:
-30 8 return 0 if n == 0 else 1 + down(n - 1)
-f 26 38 7 down
-41 11 def lowered(n: int) -> None:
-45 12 if n > 0:
-46 13 lowered(n - 1)
-47 14 return
-50 15 try:
-51 16 sys.setrecursionlimit(20)
-l 51 52
-53 18 print("20 is below the depth in use")
+27 7 def down(n: int) -> int:
+32 8 return 0 if n == 0 else 1 + down(n - 1)
+f 28 40 7 down
+43 11 def lowered(n: int) -> None:
+47 12 if n > 0:
+48 13 lowered(n - 1)
+49 14 return
+52 15 try:
+53 16 sys.setrecursionlimit(20)
 l 53 54
-f 42 55 11 lowered
-58 21 def main() -> None:
-64 22 print(sys.getrecursionlimit())
-65 23 for bad in [0, -5, 2**31, -(2**40)]:
-69 24 try:
-70 25 sys.setrecursionlimit(bad)
-l 70 71
-73 27 print(type(e).__name__, e)
-l 72 76
-79 28 lowered(50)
-80 29 sys.setrecursionlimit(100)
-82 30 print(sys.getrecursionlimit(), down(90))
-85 31 try:
-87 32 print(down(110))
-l 86 89
-91 34 print("RecursionError", e)
-l 90 93
-94 35 sys.setrecursionlimit(5000)
-96 36 print(sys.getrecursionlimit(), down(150))
-f 59 99 21 main
+55 18 print("20 is below the depth in use")
+l 55 56
+f 44 57 11 lowered
+60 21 def main() -> None:
+66 22 print(sys.getrecursionlimit())
+67 23 for bad in [0, -5, 2**31, -(2**40)]:
+71 24 try:
+72 25 sys.setrecursionlimit(bad)
+l 72 73
+75 27 print(type(e).__name__, e)
+l 74 78
+81 28 lowered(50)
+82 29 sys.setrecursionlimit(100)
+84 30 print(sys.getrecursionlimit(), down(90))
+87 31 try:
+89 32 print(down(110))
+l 88 91
+93 34 print("RecursionError", e)
+l 92 95
+96 35 sys.setrecursionlimit(5000)
+98 36 print(sys.getrecursionlimit(), down(150))
+f 61 101 21 main

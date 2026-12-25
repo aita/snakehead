@@ -17,7 +17,8 @@ import copy;
 
 namespace snk::dynamic_copy_frozen {
 
-using py::AttributeError;
+namespace py = snakehead;
+using py::Any, py::AttributeError, py::Int, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_copy_frozen.py";
 

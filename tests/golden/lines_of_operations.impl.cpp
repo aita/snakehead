@@ -22,7 +22,9 @@ import traceback;
 
 namespace snk::lines_of_operations {
 
-using py::ArithmeticError, py::Exception, py::LookupError, py::Optional, py::ValueError;
+namespace py = snakehead;
+using py::ArithmeticError, py::Exception, py::Int, py::LookupError, py::Optional, py::ValueError,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "lines_of_operations.py";
 

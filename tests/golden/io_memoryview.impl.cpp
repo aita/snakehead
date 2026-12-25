@@ -29,8 +29,9 @@ import zlib;
 
 namespace snk::io_memoryview {
 
-using py::Exception, py::Int, py::Optional, py::TypeError, py::ValueError, py::bytes, py::fn,
-        py::list, py::tuple_of;
+namespace py = snakehead;
+using py::Exception, py::Int, py::Optional, py::TypeError, py::ValueError, py::bytearray, py::bytes,
+        py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "io_memoryview.py";
 

@@ -45,7 +45,10 @@ import snakehead_slice;
 
 namespace snk::snakehead_memoryview {
 
-using py::IndexError, py::NotImplementedError, py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::IndexError, py::Int, py::Iterator,
+        py::NotImplementedError, py::Optional, py::TypeError, py::ValueError, py::bytearray,
+        py::bytes, py::fn, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 // L114: def _exported(self) -> Export:

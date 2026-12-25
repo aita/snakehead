@@ -28,6 +28,8 @@ import snakehead_files;
 
 namespace snk::compression::_streams {
 
+namespace py = snakehead;
+
 // ../../stdlib/compression/_streams.py's top, which the initialisation runs.
 void snk_h_top()
 {

@@ -21,7 +21,9 @@ import snakehead;
 
 namespace snk::maybe_none {
 
-using py::AttributeError, py::Exception, py::KeyError, py::TypeError, py::dict, py::none;
+namespace py = snakehead;
+using py::AttributeError, py::Exception, py::Generator, py::Int, py::KeyError, py::Optional,
+        py::TypeError, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 // L9: def __init__(self, name: str) -> None:

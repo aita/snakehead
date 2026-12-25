@@ -21,6 +21,9 @@ import snakehead;
 
 namespace snk::star_args_order {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str, py::tuple_of;
+
 constexpr const char* snk_file_ = "star_args_order.py";
 
 // L37: def __init__(self, *cells: str, last: str = "") -> None:

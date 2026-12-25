@@ -16,7 +16,8 @@ import getopt;
 
 namespace snk::std_getopt {
 
-using py::Optional;
+namespace py = snakehead;
+using py::Optional, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_getopt.py";
 

@@ -28,6 +28,9 @@ import snakehead;
 
 namespace snk::time {
 
+namespace py = snakehead;
+using py::Int;
+
 // L78: def sleep(secs: int | float, /) -> None:
 // sleep(seconds)
 //

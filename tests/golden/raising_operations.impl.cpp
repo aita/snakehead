@@ -19,9 +19,10 @@ import math;
 
 namespace snk::raising_operations {
 
-using py::Exception, py::IndexError, py::MemoryError, py::NotImplementedError, py::OverflowError,
-        py::TypeError, py::ValueError, py::ZeroDivisionError, py::bytearray, py::bytes, py::dict,
-        py::tuple_of;
+namespace py = snakehead;
+using py::Exception, py::IndexError, py::Int, py::MemoryError, py::NotImplementedError,
+        py::OverflowError, py::TypeError, py::ValueError, py::ZeroDivisionError, py::bytearray,
+        py::bytes, py::dict, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "raising_operations.py";
 

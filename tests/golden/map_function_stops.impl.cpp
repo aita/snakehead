@@ -16,7 +16,9 @@ import snakehead;
 
 namespace snk::map_function_stops {
 
-using py::StopIteration, py::ValueError, py::dict, py::fn, py::list, py::tuple_of;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::StopIteration, py::ValueError, py::dict, py::fn,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "map_function_stops.py";
 

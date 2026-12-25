@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::set_text {
 
-using py::bytes, py::dict, py::frozenset, py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::bytes, py::dict, py::frozenset, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "set_text.py";
 

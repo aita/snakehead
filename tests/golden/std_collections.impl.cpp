@@ -21,7 +21,8 @@ import collections;
 
 namespace snk::std_collections {
 
-using py::set;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Optional, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "std_collections.py";
 

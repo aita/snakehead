@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::taken_source_first {
 
-using py::Iterator, py::RuntimeError, py::fn, py::str;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::RuntimeError, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "taken_source_first.py";
 

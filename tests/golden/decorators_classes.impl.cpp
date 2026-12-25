@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::decorators_classes {
 
-using py::TypeError;
+namespace py = snakehead;
+using py::Int, py::TypeError, py::dict, py::fn, py::list, py::str;
 
 // L9: def hi(self) -> str:
 str Base::hi()

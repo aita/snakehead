@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::number_methods {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "number_methods.py";

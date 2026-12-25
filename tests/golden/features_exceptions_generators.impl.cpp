@@ -25,8 +25,10 @@ import contextlib;
 
 namespace snk::features_exceptions_generators {
 
-using py::Iterator, py::Optional, py::RuntimeError, py::StopIteration, py::ZeroDivisionError,
-        py::list, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator, py::Optional,
+        py::RuntimeError, py::StopIteration, py::ValueError, py::ZeroDivisionError, py::list,
+        py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "features_exceptions_generators.py";

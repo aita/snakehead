@@ -66,23 +66,23 @@ f 257 266 43 closed
 274 49 return y
 file generic_partial_constrained.impl.cpp generic_partial_constrained.py
 0 74 main()
-28 52 def main() -> None:
-35 53 print(twice(3, "a"), twice(1.5, 2))
-38 54 print(total([1, 2, 3], "z"), total([0.5, 1.5], 9))
-44 55 print(countdown(3, "a"), countdown(2.5, 7))
-49 56 print(scaled(2, 3, "q"), scaled(1.5, 2, 5))
-55 57 print(bumped(3, "z"), bumped(1.5, 2, base=4))
-59 58 print(withargs(3, 4), withargs(1.5, 2))
-64 59 out: list[int] = []
-65 60 append_twice(4, "w", out)
-66 61 print(out)
-67 62 out2: list[float] = []
-68 63 append_twice(0.5, 9, out2)
-69 64 print(out2)
-71 65 print(closed([1, 2], "q"), closed([0.5, 1.0], 9))
-76 66 print(keep(1, [2, 3]), keep(2.5, ("q",)))
-79 67 g: Callable[[int, str], int] = countdown
-81 68 print(g(2, "b"))
-83 69 h: Callable[[int, str], int] = twice
-85 70 print(h(5, "c"))
-f 29 87 52 main
+29 52 def main() -> None:
+36 53 print(twice(3, "a"), twice(1.5, 2))
+39 54 print(total([1, 2, 3], "z"), total([0.5, 1.5], 9))
+45 55 print(countdown(3, "a"), countdown(2.5, 7))
+50 56 print(scaled(2, 3, "q"), scaled(1.5, 2, 5))
+56 57 print(bumped(3, "z"), bumped(1.5, 2, base=4))
+60 58 print(withargs(3, 4), withargs(1.5, 2))
+65 59 out: list[int] = []
+66 60 append_twice(4, "w", out)
+67 61 print(out)
+68 62 out2: list[float] = []
+69 63 append_twice(0.5, 9, out2)
+70 64 print(out2)
+72 65 print(closed([1, 2], "q"), closed([0.5, 1.0], 9))
+77 66 print(keep(1, [2, 3]), keep(2.5, ("q",)))
+80 67 g: Callable[[int, str], int] = countdown
+82 68 print(g(2, "b"))
+84 69 h: Callable[[int, str], int] = twice
+86 70 print(h(5, "c"))
+f 30 88 52 main

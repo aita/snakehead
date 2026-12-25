@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::typing_forms {
 
-using py::Optional, py::ZeroDivisionError;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ZeroDivisionError, py::list, py::str;
 
 // (the __repr__ @dataclass generates)
 str Point::repr_() const

@@ -22,7 +22,9 @@ import snakehead;
 
 namespace snk::reflect_properties {
 
-using py::AttributeError, py::Exception, py::TypeError, py::ValueError, py::dict;
+namespace py = snakehead;
+using py::Any, py::AttributeError, py::Exception, py::Int, py::TypeError, py::ValueError, py::dict,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "reflect_properties.py";
 

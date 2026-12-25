@@ -23,7 +23,8 @@ import snakehead;
 
 namespace snk::container_rest {
 
-using py::BaseException, py::dict, py::set;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "container_rest.py";
 

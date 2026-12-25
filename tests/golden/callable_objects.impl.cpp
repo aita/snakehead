@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::callable_objects {
 
-using py::Iterator, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "callable_objects.py";
 

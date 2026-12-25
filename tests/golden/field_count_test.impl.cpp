@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::field_count_test {
 
+namespace py = snakehead;
+using py::Generator, py::Int, py::list, py::str;
+
 constexpr const char* snk_file_ = "field_count_test.py";
 
 // L10: def __init__(self, left: int) -> None:

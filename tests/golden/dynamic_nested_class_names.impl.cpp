@@ -15,7 +15,8 @@ import _enum;
 
 namespace snk::dynamic_nested_class_names {
 
-using py::BaseException, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_nested_class_names.py";
 

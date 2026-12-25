@@ -8,17 +8,17 @@ file dataclass_repr_inherited.cppm dataclass_repr_inherited.py
 97 28 class V(P):
 112 34 class W(V):
 file dataclass_repr_inherited.impl.cpp dataclass_repr_inherited.py
-g 28
-g 34
-g 40
-g 61
-g 76
-82 29 def __repr__(self) -> str:
-84 30 return "V!"
-95 38 def show(p: P) -> None:
-101 39 print(p, repr(p), [p], f"{p}")
-f 96 109 38 show
-112 42 for q in [P(0), Q(1, 2), R(1, 2, 3), T(1, 2, 3, 4), U(5, 6, 7, 8), V(9), W(1, 2)]:
-129 43 show(q)
-f 113 133 1 <module>
-137 42 for q in [P(0), Q(1, 2), R(1, 2, 3), T(1, 2, 3, 4), U(5, 6, 7, 8), V(9), W(1, 2)]:
+g 29
+g 35
+g 41
+g 62
+g 77
+83 29 def __repr__(self) -> str:
+85 30 return "V!"
+96 38 def show(p: P) -> None:
+102 39 print(p, repr(p), [p], f"{p}")
+f 97 110 38 show
+113 42 for q in [P(0), Q(1, 2), R(1, 2, 3), T(1, 2, 3, 4), U(5, 6, 7, 8), V(9), W(1, 2)]:
+130 43 show(q)
+f 114 134 1 <module>
+138 42 for q in [P(0), Q(1, 2), R(1, 2, 3), T(1, 2, 3, 4), U(5, 6, 7, 8), V(9), W(1, 2)]:

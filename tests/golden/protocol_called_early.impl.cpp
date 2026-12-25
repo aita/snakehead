@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::protocol_called_early {
 
-using py::fn;
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str;
 
 // L35: def go(self) -> int:
 SNK_SMALL Int After::go()

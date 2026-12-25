@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::eq_of_fields {
 
-using py::dict, py::none;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "eq_of_fields.py";
 

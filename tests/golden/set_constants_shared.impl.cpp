@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::set_constants_shared {
 
-using py::Iterator, py::fn;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::fn, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "set_constants_shared.py";
 

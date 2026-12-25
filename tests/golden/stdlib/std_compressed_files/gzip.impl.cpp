@@ -45,8 +45,10 @@ import zlib;
 
 namespace snk::gzip {
 
-using py::AttributeError, py::EOFError, py::Exception, py::OSError, py::TypeError,
-        py::UnicodeEncodeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::AttributeError, py::EOFError, py::Exception, py::Int, py::OSError, py::Optional,
+        py::TypeError, py::UnicodeEncodeError, py::ValueError, py::bytes, py::list, py::none,
+        py::str;
 using py::operator*;
 
 // L39: def __init__(self) -> None:

@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::match_args_fields {
 
+namespace py = snakehead;
+using py::Int;
+
 constexpr const char* snk_file_ = "match_args_fields.py";
 
 // (the __init__ @dataclass generates)

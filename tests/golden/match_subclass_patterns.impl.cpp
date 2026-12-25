@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::match_subclass_patterns {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::none, py::str;
 
 constexpr const char* snk_file_ = "match_subclass_patterns.py";
 

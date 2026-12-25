@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::generator_scope_exit {
 
-using py::Iterator;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator;
 
 constexpr const char* snk_file_ = "generator_scope_exit.py";
 

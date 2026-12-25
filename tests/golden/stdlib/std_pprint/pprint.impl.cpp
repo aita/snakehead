@@ -52,7 +52,9 @@ import snakehead;
 
 namespace snk::pprint {
 
-using py::Iterator, py::StopIteration, py::TypeError, py::ValueError, py::fn, py::list, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::Optional, py::StopIteration, py::TypeError,
+        py::ValueError, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 // L48: def write(self, text):

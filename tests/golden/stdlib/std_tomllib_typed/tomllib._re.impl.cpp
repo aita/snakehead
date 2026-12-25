@@ -18,7 +18,8 @@ import re;
 
 namespace snk::tomllib::_re {
 
-using py::Int, py::Optional, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 // L54: def match_to_datetime(match: re.Match[str]) -> datetime | date:

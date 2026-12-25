@@ -39,6 +39,8 @@ import snakehead;
 
 namespace snk::math {
 
+namespace py = snakehead;
+
 // L474: def fma(x: float, y: float, z: float, /) -> float:
 // Fused multiply-add operation.
 //

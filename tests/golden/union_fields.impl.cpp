@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::union_fields {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "union_fields.py";
 

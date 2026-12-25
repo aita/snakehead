@@ -22,7 +22,9 @@ import re;
 
 namespace snk::maybe_none_rewrites {
 
-using py::AttributeError, py::Exception, py::TypeError, py::list;
+namespace py = snakehead;
+using py::AttributeError, py::Exception, py::Int, py::Optional, py::TypeError, py::list, py::none,
+        py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "maybe_none_rewrites.py";

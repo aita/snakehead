@@ -19,6 +19,7 @@ import shapes_b;
 
 namespace snk::plain {
 
+namespace py = snakehead;
 using py::Int, py::str;
 
 constexpr const char* snk_file_ = "plain.py";

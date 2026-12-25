@@ -24,8 +24,10 @@ import snakehead_files;
 
 namespace snk::io_text {
 
-using py::Exception, py::Iterator, py::LookupError, py::OSError, py::Optional,
-        py::UnicodeDecodeError, py::UnicodeEncodeError, py::ValueError, py::list;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::Iterator, py::LookupError, py::OSError,
+        py::Optional, py::UnicodeDecodeError, py::UnicodeEncodeError, py::ValueError, py::bytes,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "io_text.py";
 

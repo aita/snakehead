@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::dynamic_namedtuple_eq {
 
-using py::Exception, py::IndexError, py::TypeError, py::list;
+namespace py = snakehead;
+using py::Any, py::Exception, py::IndexError, py::Int, py::TypeError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_namedtuple_eq.py";
 

@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::dict_get_tuple {
 
-using py::Iterator, py::Optional, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Optional, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "dict_get_tuple.py";

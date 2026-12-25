@@ -27,7 +27,8 @@ import time;
 
 namespace snk::threads_asked_types {
 
-using py::IndexError, py::Optional, py::fn, py::none, py::str;
+namespace py = snakehead;
+using py::Any, py::IndexError, py::Int, py::Optional, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "threads_asked_types.py";
 

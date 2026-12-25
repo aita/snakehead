@@ -25,6 +25,10 @@ import copy;
 
 namespace snk::std_deepcopy_fields {
 
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::Optional, py::bytes, py::dict, py::fn, py::list, py::str,
+        py::tuple_of;
+
 constexpr const char* snk_file_ = "std_deepcopy_fields.py";
 
 // (the __init__ @dataclass generates)

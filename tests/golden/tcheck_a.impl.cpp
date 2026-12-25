@@ -18,6 +18,9 @@ import tcheck_shapes;
 
 namespace snk::tcheck_a {
 
+namespace py = snakehead;
+using py::str;
+
 constexpr const char* snk_file_ = "tcheck_a.py";
 
 // L13: def describe(s: Shape) -> str:

@@ -25,7 +25,9 @@ import snakehead;
 
 namespace snk::features_data_containers {
 
-using py::Iterator, py::dict, py::fn, py::frozenset, py::list, py::set, py::str;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::dict, py::fn, py::frozenset, py::list, py::set,
+        py::str;
 
 constexpr const char* snk_file_ = "features_data_containers.py";
 

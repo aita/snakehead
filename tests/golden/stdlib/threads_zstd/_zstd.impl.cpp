@@ -39,8 +39,10 @@ import snakehead;
 
 namespace snk::_zstd {
 
-using py::BaseException, py::EOFError, py::MemoryError, py::OverflowError, py::TypeError,
-        py::ValueError, py::list, py::none;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::EOFError, py::Exception, py::Int, py::Iterator,
+        py::MemoryError, py::Optional, py::OverflowError, py::TypeError, py::ValueError, py::bytes,
+        py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 // L163: def __init__(self, decompressed_size: int | None, dictionary_id: int) -> None:

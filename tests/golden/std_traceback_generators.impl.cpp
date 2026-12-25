@@ -18,7 +18,9 @@ import snakehead;
 
 namespace snk::std_traceback_generators {
 
-using py::Iterator, py::RuntimeError, py::ZeroDivisionError, py::none, py::str;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Iterator, py::RuntimeError,
+        py::ZeroDivisionError, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "std_traceback_generators.py";
 

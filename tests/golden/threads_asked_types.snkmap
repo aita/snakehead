@@ -8,80 +8,80 @@ file threading.cppm ../../stdlib/threading.py
 224 664 def run() -> None:
 225 666 return run
 file threading.impl.cpp ../../stdlib/threading.py
-46 97 def __init__(self) -> None:
-48 98 self._state: int = 0
-55 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
-59 105 _check_timeout(blocking, timeout)
-61 106 return _lock_acquire(self, blocking, timeout)
-69 108 def release(self) -> None:
-73 113 _lock_release(self)
-78 115 def locked(self) -> bool:
-80 117 return _lock_locked(self)
-84 119 def __enter__(self) -> bool:
-89 120 return _lock_acquire(self, True, -1.0)
-95 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-99 123 _lock_release(self)
-110 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-114 593 self._target = target
-116 595 self.name = _newname(_target_name) if name is None or name == "" else name
-124 596 self._ident: int = 0  # set before the thread runs
-125 597 self._started: int = 0
-126 598 self._done: int = 0
-134 600 def start(self) -> None:
-138 606 _thread_start(self, self.name, self.run)
-148 608 def run(self) -> None:
-152 615 target = self._target
-153 616 if target is not None:
-154 617 target()
-164 619 def join(self, timeout: float | None = None) -> None:
-168 626 if self._started == 0:
-170 627 raise RuntimeError("cannot join thread before it is started")
-173 628 if self._ident == get_ident():
-175 629 raise RuntimeError("cannot join current thread")
-178 630 if timeout is None:
-179 631 _thread_join(self, -1.0)
-181 633 _check_range(timeout)
-182 634 _thread_join(self, max(timeout, 0.0))
-188 637 def ident(self) -> int | None:
-190 639 ident = self._ident
-191 640 return ident if ident != 0 else None
-196 642 def is_alive(self) -> bool:
-198 644 return self._started != 0 and not _thread_done(self)
-204 34 def get_ident() -> int:
-214 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-224 49 def _lock_release(lock: Lock) -> None: ...
-232 53 def _lock_locked(lock: Lock) -> bool: ...
-238 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-246 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-256 70 def _thread_done(thread: Thread) -> bool: ...
-262 74 def _isnan(x: float) -> bool: ...
-268 77 def _check_range(timeout: float) -> None:
-272 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-274 79 raise ValueError("Invalid value NaN (not a number)")
-277 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-280 81 raise OverflowError("timestamp out of range for platform time_t")
-286 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-290 85 _check_range(timeout)
-291 86 if not blocking and timeout != -1.0:
-293 87 raise ValueError("can't specify a timeout for a non-blocking call")
-296 88 if timeout < 0 and timeout != -1.0:
-298 89 raise ValueError("timeout value must be a non-negative number")
-304 567 def _newname(target: str) -> str:
-309 569 with _counter_lock:
-312 570 _counter += 1
-314 571 n = _counter
-l 311 315
-317 569 with _counter_lock:
-318 572 if target != "":
-320 573 return f"Thread-{n} ({target})"
-325 574 return f"Thread-{n}"
-334 30 TIMEOUT_MAX: float = 9223372036.0
-338 400 _counter_lock = Lock()
-340 401 _counter: int = 0
-345 30 TIMEOUT_MAX: float = 9223372036.0
+48 97 def __init__(self) -> None:
+50 98 self._state: int = 0
+57 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+61 105 _check_timeout(blocking, timeout)
+63 106 return _lock_acquire(self, blocking, timeout)
+71 108 def release(self) -> None:
+75 113 _lock_release(self)
+80 115 def locked(self) -> bool:
+82 117 return _lock_locked(self)
+86 119 def __enter__(self) -> bool:
+91 120 return _lock_acquire(self, True, -1.0)
+97 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+101 123 _lock_release(self)
+112 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+116 593 self._target = target
+118 595 self.name = _newname(_target_name) if name is None or name == "" else name
+126 596 self._ident: int = 0  # set before the thread runs
+127 597 self._started: int = 0
+128 598 self._done: int = 0
+136 600 def start(self) -> None:
+140 606 _thread_start(self, self.name, self.run)
+150 608 def run(self) -> None:
+154 615 target = self._target
+155 616 if target is not None:
+156 617 target()
+166 619 def join(self, timeout: float | None = None) -> None:
+170 626 if self._started == 0:
+172 627 raise RuntimeError("cannot join thread before it is started")
+175 628 if self._ident == get_ident():
+177 629 raise RuntimeError("cannot join current thread")
+180 630 if timeout is None:
+181 631 _thread_join(self, -1.0)
+183 633 _check_range(timeout)
+184 634 _thread_join(self, max(timeout, 0.0))
+190 637 def ident(self) -> int | None:
+192 639 ident = self._ident
+193 640 return ident if ident != 0 else None
+198 642 def is_alive(self) -> bool:
+200 644 return self._started != 0 and not _thread_done(self)
+206 34 def get_ident() -> int:
+216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+226 49 def _lock_release(lock: Lock) -> None: ...
+234 53 def _lock_locked(lock: Lock) -> bool: ...
+240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+258 70 def _thread_done(thread: Thread) -> bool: ...
+264 74 def _isnan(x: float) -> bool: ...
+270 77 def _check_range(timeout: float) -> None:
+274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+276 79 raise ValueError("Invalid value NaN (not a number)")
+279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+282 81 raise OverflowError("timestamp out of range for platform time_t")
+288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+292 85 _check_range(timeout)
+293 86 if not blocking and timeout != -1.0:
+295 87 raise ValueError("can't specify a timeout for a non-blocking call")
+298 88 if timeout < 0 and timeout != -1.0:
+300 89 raise ValueError("timeout value must be a non-negative number")
+306 567 def _newname(target: str) -> str:
+311 569 with _counter_lock:
+314 570 _counter += 1
+316 571 n = _counter
+l 313 317
+319 569 with _counter_lock:
+320 572 if target != "":
+322 573 return f"Thread-{n} ({target})"
+327 574 return f"Thread-{n}"
+336 30 TIMEOUT_MAX: float = 9223372036.0
+340 400 _counter_lock = Lock()
+342 401 _counter: int = 0
+347 30 TIMEOUT_MAX: float = 9223372036.0
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
-36 78 def sleep(secs: int | float, /) -> None:
+39 78 def sleep(secs: int | float, /) -> None:
 file threads_asked_types.cppm threads_asked_types.py
 35 10 class Item:
 47 15 class Shape:
@@ -90,184 +90,184 @@ file threads_asked_types.cppm threads_asked_types.py
 86 36 class Link:
 99 44 class World:
 file threads_asked_types.impl.cpp threads_asked_types.py
-35 11 def __init__(self, n: int) -> None:
-37 12 self.n = n
-41 16 def __init__(self, n: int) -> None:
-43 17 self.n = n
-47 23 def __init__(self, items: list[Item]) -> None:
-51 24 super().__init__(0)
-52 25 self.items = items
-f 48 53 23 __init__
-56 31 def __init__(self, items: list[Item]) -> None:
-60 32 super().__init__(items)
-61 33 self.small = True
-f 57 62 31 __init__
-65 39 def __init__(self, bag: SmallBag | None, below: "Link | None") -> None:
-67 40 self.bag = bag
-68 41 self.below = below
-72 45 def __init__(self) -> None:
-76 46 self.last = Item(0)
-77 47 self.shape = Shape(0)
-78 48 self.small: SmallBag | None = None
-79 49 self.link = Link(None, None)
-80 50 self.pairs: list[tuple[int, Link]] = []
-82 51 self.any: object = None
-83 52 self.ready = 0  # the turn whose list is shared: a plain store, as a call would make the loop ask
-f 73 84 45 __init__
-88 58 def picks(items: list[Item]) -> int:
-92 60 t = 0
-93 61 for i in range(len(items)):
-112 62 WORLD.last = items[i]
-117 63 t += WORLD.last.n
-125 62 WORLD.last = items[i]
-130 63 t += WORLD.last.n
-134 64 for item in items:
-136 65 WORLD.last = item
-137 66 t += len(items)
-139 67 return t
-f 89 140 58 picks
-143 70 def by_subclass(items: list[Item], bag: Bag, turn: int) -> int:
-147 71 good = 0
-156 72 for i in range(len(items)):
-170 73 if i == 0:
-171 74 WORLD.shape = bag
-172 75 WORLD.ready = turn
-175 76 try:
-177 77 good += 1 if items[i].n >= 0 else 0
-l 176 180
-181 79 good += 1
-l 181 182
-189 73 if i == 0:
-190 74 WORLD.shape = bag
-191 75 WORLD.ready = turn
-194 76 try:
-196 77 good += 1 if items[i].n >= 0 else 0
-l 195 199
-200 79 good += 1
-l 200 201
-205 80 return good
-f 144 206 70 by_subclass
-209 83 def by_base(items: list[Item], bag: SmallBag, turn: int) -> int:
-213 84 good = 0
-222 85 for i in range(len(items)):
-236 86 if i == 0:
-237 87 WORLD.small = bag
-238 88 WORLD.ready = turn
-241 89 try:
-243 90 good += 1 if items[i].n >= 0 else 0
-l 242 246
-247 92 good += 1
-l 247 248
-255 86 if i == 0:
-256 87 WORLD.small = bag
-257 88 WORLD.ready = turn
-260 89 try:
-262 90 good += 1 if items[i].n >= 0 else 0
-l 261 265
-266 92 good += 1
-l 266 267
-271 93 return good
-f 210 272 83 by_base
-275 96 def deeper(items: list[Item], link: Link, turn: int) -> int:
-279 97 good = 0
-288 98 for i in range(len(items)):
-302 99 if i == 0:
-303 100 WORLD.pairs.append((1, link))
-305 101 WORLD.ready = turn
-308 102 try:
-310 103 good += 1 if items[i].n >= 0 else 0
-l 309 313
-314 105 good += 1
-l 314 315
-322 99 if i == 0:
-323 100 WORLD.pairs.append((1, link))
-325 101 WORLD.ready = turn
-328 102 try:
-330 103 good += 1 if items[i].n >= 0 else 0
-l 329 333
-334 105 good += 1
-l 334 335
-339 106 return good
-f 276 340 96 deeper
-343 109 def by_object(items: list[Item], bag: Bag, turn: int) -> int:
-347 110 good = 0
-356 111 for i in range(len(items)):
-370 112 if i == 0:
-371 113 WORLD.any = bag
-373 114 WORLD.ready = turn
-376 115 try:
-378 116 good += 1 if items[i].n >= 0 else 0
-l 377 381
-382 118 good += 1
-l 382 383
-390 112 if i == 0:
-391 113 WORLD.any = bag
-394 114 WORLD.ready = turn
-397 115 try:
-399 116 good += 1 if items[i].n >= 0 else 0
-l 398 402
-403 118 good += 1
-l 403 404
-408 119 return good
-f 344 409 109 by_object
-413 122 def grid(rows: list[list[Item]]) -> int:
-417 124 t = 0
-418 125 for y in range(len(rows)):
-441 126 row = rows[y]
-444 127 for x in range(len(row)):
-462 128 WORLD.last = row[x]
-467 129 t += WORLD.last.n * y
-478 126 row = rows[y]
-481 127 for x in range(len(row)):
-499 128 WORLD.last = row[x]
-504 129 t += WORLD.last.n * y
-512 128 WORLD.last = row[x]
-518 129 t += WORLD.last.n * y
-527 130 return t
-f 414 528 122 grid
-531 133 def found(which: int) -> list[Item]:
-537 134 if which == 0:
-538 135 shape = WORLD.shape
-540 136 return shape.items if isinstance(shape, Bag) else []
-542 137 if which == 1:
-543 138 small = WORLD.small
-545 139 return small.items if small is not None else []
-547 140 if which == 2:
-549 141 below = WORLD.pairs[-1][1].below
-554 142 bag = below.bag if below is not None else None
-556 143 return bag.items if bag is not None else []
-559 144 held = WORLD.any
-561 145 return held.items if isinstance(held, Bag) else []
-f 532 570 133 found
-573 148 def drain(which: int, turn: int) -> None:
-577 149 while WORLD.ready != turn:
-579 150 sleep(0)
-582 151 items = found(which)
-584 152 while len(items) > 0:
-586 153 items.pop()
-f 574 588 148 drain
-591 156 def main() -> None:
-595 157 items = [Item(i) for i in range(50)]
-607 158 print(picks(items), grid([items, items, []]))
-611 159 for round_ in range(3):
-614 160 for which in range(4):
-617 161 turn = round_ * 4 + which + 1
-619 162 t = Thread(target=drain, args=(which, turn))
-626 163 t.start()
-627 164 own = [Item(i) for i in range(2000)]
-635 165 bag = SmallBag(own)
-638 166 if which == 0:
-639 167 good = by_subclass(own, bag, turn)
-641 168 elif which == 1:
-642 169 good = by_base(own, bag, turn)
-644 170 elif which == 2:
-645 171 good = deeper(own, Link(None, Link(bag, None)), turn)
-650 173 good = by_object(own, bag, turn)
-654 174 t.join()
-655 175 print(round_, which, good, len(own))
-f 592 660 156 main
-663 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an
-670 55 WORLD = World()
-674 178 main()
-f 664 675 1 <module>
-679 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an
+36 11 def __init__(self, n: int) -> None:
+38 12 self.n = n
+42 16 def __init__(self, n: int) -> None:
+44 17 self.n = n
+48 23 def __init__(self, items: list[Item]) -> None:
+52 24 super().__init__(0)
+53 25 self.items = items
+f 49 54 23 __init__
+57 31 def __init__(self, items: list[Item]) -> None:
+61 32 super().__init__(items)
+62 33 self.small = True
+f 58 63 31 __init__
+66 39 def __init__(self, bag: SmallBag | None, below: "Link | None") -> None:
+68 40 self.bag = bag
+69 41 self.below = below
+73 45 def __init__(self) -> None:
+77 46 self.last = Item(0)
+78 47 self.shape = Shape(0)
+79 48 self.small: SmallBag | None = None
+80 49 self.link = Link(None, None)
+81 50 self.pairs: list[tuple[int, Link]] = []
+83 51 self.any: object = None
+84 52 self.ready = 0  # the turn whose list is shared: a plain store, as a call would make the loop ask
+f 74 85 45 __init__
+89 58 def picks(items: list[Item]) -> int:
+93 60 t = 0
+94 61 for i in range(len(items)):
+113 62 WORLD.last = items[i]
+118 63 t += WORLD.last.n
+126 62 WORLD.last = items[i]
+131 63 t += WORLD.last.n
+135 64 for item in items:
+137 65 WORLD.last = item
+138 66 t += len(items)
+140 67 return t
+f 90 141 58 picks
+144 70 def by_subclass(items: list[Item], bag: Bag, turn: int) -> int:
+148 71 good = 0
+157 72 for i in range(len(items)):
+171 73 if i == 0:
+172 74 WORLD.shape = bag
+173 75 WORLD.ready = turn
+176 76 try:
+178 77 good += 1 if items[i].n >= 0 else 0
+l 177 181
+182 79 good += 1
+l 182 183
+190 73 if i == 0:
+191 74 WORLD.shape = bag
+192 75 WORLD.ready = turn
+195 76 try:
+197 77 good += 1 if items[i].n >= 0 else 0
+l 196 200
+201 79 good += 1
+l 201 202
+206 80 return good
+f 145 207 70 by_subclass
+210 83 def by_base(items: list[Item], bag: SmallBag, turn: int) -> int:
+214 84 good = 0
+223 85 for i in range(len(items)):
+237 86 if i == 0:
+238 87 WORLD.small = bag
+239 88 WORLD.ready = turn
+242 89 try:
+244 90 good += 1 if items[i].n >= 0 else 0
+l 243 247
+248 92 good += 1
+l 248 249
+256 86 if i == 0:
+257 87 WORLD.small = bag
+258 88 WORLD.ready = turn
+261 89 try:
+263 90 good += 1 if items[i].n >= 0 else 0
+l 262 266
+267 92 good += 1
+l 267 268
+272 93 return good
+f 211 273 83 by_base
+276 96 def deeper(items: list[Item], link: Link, turn: int) -> int:
+280 97 good = 0
+289 98 for i in range(len(items)):
+303 99 if i == 0:
+304 100 WORLD.pairs.append((1, link))
+306 101 WORLD.ready = turn
+309 102 try:
+311 103 good += 1 if items[i].n >= 0 else 0
+l 310 314
+315 105 good += 1
+l 315 316
+323 99 if i == 0:
+324 100 WORLD.pairs.append((1, link))
+326 101 WORLD.ready = turn
+329 102 try:
+331 103 good += 1 if items[i].n >= 0 else 0
+l 330 334
+335 105 good += 1
+l 335 336
+340 106 return good
+f 277 341 96 deeper
+344 109 def by_object(items: list[Item], bag: Bag, turn: int) -> int:
+348 110 good = 0
+357 111 for i in range(len(items)):
+371 112 if i == 0:
+372 113 WORLD.any = bag
+374 114 WORLD.ready = turn
+377 115 try:
+379 116 good += 1 if items[i].n >= 0 else 0
+l 378 382
+383 118 good += 1
+l 383 384
+391 112 if i == 0:
+392 113 WORLD.any = bag
+395 114 WORLD.ready = turn
+398 115 try:
+400 116 good += 1 if items[i].n >= 0 else 0
+l 399 403
+404 118 good += 1
+l 404 405
+409 119 return good
+f 345 410 109 by_object
+414 122 def grid(rows: list[list[Item]]) -> int:
+418 124 t = 0
+419 125 for y in range(len(rows)):
+442 126 row = rows[y]
+445 127 for x in range(len(row)):
+463 128 WORLD.last = row[x]
+468 129 t += WORLD.last.n * y
+479 126 row = rows[y]
+482 127 for x in range(len(row)):
+500 128 WORLD.last = row[x]
+505 129 t += WORLD.last.n * y
+513 128 WORLD.last = row[x]
+519 129 t += WORLD.last.n * y
+528 130 return t
+f 415 529 122 grid
+532 133 def found(which: int) -> list[Item]:
+538 134 if which == 0:
+539 135 shape = WORLD.shape
+541 136 return shape.items if isinstance(shape, Bag) else []
+543 137 if which == 1:
+544 138 small = WORLD.small
+546 139 return small.items if small is not None else []
+548 140 if which == 2:
+550 141 below = WORLD.pairs[-1][1].below
+555 142 bag = below.bag if below is not None else None
+557 143 return bag.items if bag is not None else []
+560 144 held = WORLD.any
+562 145 return held.items if isinstance(held, Bag) else []
+f 533 571 133 found
+574 148 def drain(which: int, turn: int) -> None:
+578 149 while WORLD.ready != turn:
+580 150 sleep(0)
+583 151 items = found(which)
+585 152 while len(items) > 0:
+587 153 items.pop()
+f 575 589 148 drain
+592 156 def main() -> None:
+596 157 items = [Item(i) for i in range(50)]
+608 158 print(picks(items), grid([items, items, []]))
+612 159 for round_ in range(3):
+615 160 for which in range(4):
+618 161 turn = round_ * 4 + which + 1
+620 162 t = Thread(target=drain, args=(which, turn))
+627 163 t.start()
+628 164 own = [Item(i) for i in range(2000)]
+636 165 bag = SmallBag(own)
+639 166 if which == 0:
+640 167 good = by_subclass(own, bag, turn)
+642 168 elif which == 1:
+643 169 good = by_base(own, bag, turn)
+645 170 elif which == 2:
+646 171 good = deeper(own, Link(None, Link(bag, None)), turn)
+651 173 good = by_object(own, bag, turn)
+655 174 t.join()
+656 175 print(round_, which, good, len(own))
+f 593 661 156 main
+664 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an
+671 55 WORLD = World()
+675 178 main()
+f 665 676 1 <module>
+680 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an

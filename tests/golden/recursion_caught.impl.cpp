@@ -21,7 +21,9 @@ import snakehead;
 
 namespace snk::recursion_caught {
 
-using py::RecursionError, py::RuntimeError, py::dict;
+namespace py = snakehead;
+using py::Generator, py::Int, py::RecursionError, py::RuntimeError, py::dict, py::fn, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "recursion_caught.py";
 

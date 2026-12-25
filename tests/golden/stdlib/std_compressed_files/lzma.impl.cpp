@@ -39,7 +39,9 @@ import snakehead_files;
 
 namespace snk::lzma {
 
-using py::Exception, py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::Optional, py::TypeError, py::ValueError, py::bytes,
+        py::list, py::none, py::str;
 using py::operator*;
 
 // L46: def __init__(self, format: int, filters: list[Any] | None) -> None:

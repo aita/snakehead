@@ -19,6 +19,7 @@ import collections;
 
 namespace snk::std_chainmap {
 
+namespace py = snakehead;
 using py::Int, py::Iterator, py::KeyError, py::Optional, py::dict, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_chainmap.py";

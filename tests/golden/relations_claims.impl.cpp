@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::relations_claims {
 
-using py::IndexError, py::str;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "relations_claims.py";
 

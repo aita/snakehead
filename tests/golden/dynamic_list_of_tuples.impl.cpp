@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::dynamic_list_of_tuples {
 
-using py::Iterator, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_list_of_tuples.py";
 

@@ -18,7 +18,8 @@ import snakehead_files;
 
 namespace snk::std_posixpath {
 
-using py::ValueError, py::tuple_of;
+namespace py = snakehead;
+using py::ValueError, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_posixpath.py";
 

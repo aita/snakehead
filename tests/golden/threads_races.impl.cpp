@@ -21,7 +21,8 @@ import threading;
 
 namespace snk::threads_races {
 
-using py::IndexError, py::Optional, py::none;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::Optional, py::dict, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "threads_races.py";
 

@@ -19,7 +19,8 @@ import math;
 
 namespace snk::opt_fuse {
 
-using py::ValueError, py::dict, py::fn;
+namespace py = snakehead;
+using py::Generator, py::Int, py::ValueError, py::dict, py::fn, py::list, py::str;
 
 // (the __init__ @dataclass generates)
 void Row::init_(list<Int> cells)

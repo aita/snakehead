@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::or_operand_read_once {
 
-using py::fn;
+namespace py = snakehead;
+using py::fn, py::str;
 
 constexpr const char* snk_file_ = "or_operand_read_once.py";
 

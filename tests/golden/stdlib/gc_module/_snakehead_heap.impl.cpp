@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::_snakehead_heap {
 
+namespace py = snakehead;
+using py::Int;
+
 // L29: def _live_bytes() -> int:
 SNK_SMALL Int _live_bytes()
 {

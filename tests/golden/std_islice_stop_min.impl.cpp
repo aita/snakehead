@@ -20,6 +20,7 @@ import itertools;
 
 namespace snk::std_islice_stop_min {
 
+namespace py = snakehead;
 using py::Int, py::Iterator, py::Optional, py::ValueError, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_islice_stop_min.py";

@@ -20,6 +20,9 @@ import snakehead;
 
 namespace snk::alias_beside_module_var {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "alias_beside_module_var.py";
 
 // L14: def grow(v: Vec) -> Vec:

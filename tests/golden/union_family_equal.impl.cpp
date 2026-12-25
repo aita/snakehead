@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::union_family_equal {
 
-using py::Optional, py::dict, py::list, py::none, py::set, py::str;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::none, py::set, py::str;
 
 constexpr const char* snk_file_ = "union_family_equal.py";
 

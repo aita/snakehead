@@ -47,7 +47,8 @@ import snakehead;
 
 namespace snk::traceback {
 
-using py::AttributeError, py::none;
+namespace py = snakehead;
+using py::AttributeError, py::BaseException, py::list, py::none, py::str;
 
 // L67: def _type_name(exc: BaseException, /) -> str:
 // type(exc)'s name as the report writes it (its module before it outside __main__).

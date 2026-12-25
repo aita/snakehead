@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::long_line_string_brackets {
 
+namespace py = snakehead;
+using py::str;
+
 constexpr const char* snk_file_ = "long_line_string_brackets.py";
 
 // L5: def show(a: str, b: str) -> None:

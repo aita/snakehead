@@ -20,7 +20,8 @@ import time;
 
 namespace snk::decorators_paramspec_threads {
 
-using py::Optional, py::fn;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "decorators_paramspec_threads.py";
 

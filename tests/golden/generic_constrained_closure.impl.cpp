@@ -20,6 +20,9 @@ import snakehead;
 
 namespace snk::generic_constrained_closure {
 
+namespace py = snakehead;
+using py::Int, py::fn, py::list;
+
 // L25: lambda v:
 Int lambda_closure_4::operator()(Int v)
 {

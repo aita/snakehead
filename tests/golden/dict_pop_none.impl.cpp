@@ -20,8 +20,9 @@ import collections;
 
 namespace snk::dict_pop_none {
 
-using py::Iterator, py::Optional, py::ValueError, py::dict, py::list, py::none, py::set,
-        py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Optional, py::ValueError, py::dict, py::list, py::none, py::set,
+        py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "dict_pop_none.py";

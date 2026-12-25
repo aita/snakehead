@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::generic_constrained_ops {
 
-using py::Int;
+namespace py = snakehead;
+using py::Int, py::list;
 
 // L31: def main() -> None:
 void main()

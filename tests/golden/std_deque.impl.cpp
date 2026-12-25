@@ -21,8 +21,9 @@ import collections;
 
 namespace snk::std_deque {
 
-using py::IndexError, py::Iterator, py::Optional, py::RuntimeError, py::ValueError, py::fn,
-        py::list;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::Iterator, py::Optional, py::RuntimeError, py::ValueError, py::fn,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "std_deque.py";
 

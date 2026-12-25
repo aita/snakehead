@@ -16,6 +16,9 @@ import snakehead;
 
 namespace snk::dict_popitem_in_eq {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
+
 constexpr const char* snk_file_ = "dict_popitem_in_eq.py";
 
 // L9: def __init__(self, n: int, h: int, pops: int) -> None:

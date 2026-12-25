@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::super_view_methods {
 
-using py::dict;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "super_view_methods.py";
 

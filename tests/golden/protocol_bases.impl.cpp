@@ -13,6 +13,9 @@ import snakehead;
 
 namespace snk::protocol_bases {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 // (the attributes: references to the object's own fields)
 Reader::Reader(str& name) : name(name) {}
 

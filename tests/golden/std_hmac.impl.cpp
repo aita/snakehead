@@ -18,6 +18,7 @@ import hmac;
 
 namespace snk::std_hmac {
 
+namespace py = snakehead;
 using py::Any, py::Exception, py::Int, py::Optional, py::TypeError, py::ValueError, py::bytearray,
         py::bytes, py::fn, py::list, py::str;
 

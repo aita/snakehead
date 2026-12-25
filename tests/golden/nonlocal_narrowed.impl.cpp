@@ -25,7 +25,9 @@ import snakehead;
 
 namespace snk::nonlocal_narrowed {
 
-using py::AttributeError, py::BaseException, py::TypeError, py::fn, py::none;
+namespace py = snakehead;
+using py::AttributeError, py::BaseException, py::Exception, py::Int, py::TypeError, py::fn,
+        py::none, py::str;
 
 constexpr const char* snk_file_ = "nonlocal_narrowed.py";
 

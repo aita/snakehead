@@ -19,8 +19,9 @@ import random;
 
 namespace snk::std_bz2 {
 
+namespace py = snakehead;
 using py::EOFError, py::Exception, py::Int, py::OSError, py::Optional, py::OverflowError,
-        py::ValueError, py::list;
+        py::ValueError, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_bz2.py";
 

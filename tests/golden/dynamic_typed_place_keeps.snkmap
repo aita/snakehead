@@ -7,41 +7,41 @@ g 97
 g 119
 120 22 class Box:
 file dynamic_typed_place_keeps.impl.cpp dynamic_typed_place_keeps.py
-21 9 def __init__(self, n):
-23 10 self.n = n
-34 25 def __post_init__(self):
-36 26 KEPT.append(self.o)
-40 16 def keep(o: N) -> int:
-42 17 KEPT.append(o)
-43 18 return 1
-47 29 def handed(k):
-51 30 b = N(k + 1)
-52 31 return keep(b)
-f 48 53 29 handed
-56 34 def boxed(k):
-61 35 b = N(k + 20)
-62 36 return Box(b).o.n
-f 57 63 34 boxed
-66 39 def back(k):
-70 40 b = N(k + 50)
-71 41 c: N = b
-72 42 return c
-f 67 73 39 back
-76 45 def fill(k):
-82 46 a: N = N(k * 7)
-83 47 b: N = N(k * 11)
-84 48 return a.n + b.n
-f 77 85 45 fill
-88 51 def main():
-92 52 got = []
-93 53 total = 0
-96 54 for i in range(4):
-100 55 total += handed(i) + boxed(i)
-105 56 got.append(back(i))
-108 57 total += fill(i + 100)
-113 58 print(total, [o.n for o in KEPT], [o.n for o in got])
-f 89 128 51 main
-131 13 KEPT = []
-137 61 main()
-f 132 138 1 <module>
-142 13 KEPT = []
+24 9 def __init__(self, n):
+26 10 self.n = n
+37 25 def __post_init__(self):
+39 26 KEPT.append(self.o)
+43 16 def keep(o: N) -> int:
+45 17 KEPT.append(o)
+46 18 return 1
+50 29 def handed(k):
+54 30 b = N(k + 1)
+55 31 return keep(b)
+f 51 56 29 handed
+59 34 def boxed(k):
+64 35 b = N(k + 20)
+65 36 return Box(b).o.n
+f 60 66 34 boxed
+69 39 def back(k):
+73 40 b = N(k + 50)
+74 41 c: N = b
+75 42 return c
+f 70 76 39 back
+79 45 def fill(k):
+85 46 a: N = N(k * 7)
+86 47 b: N = N(k * 11)
+87 48 return a.n + b.n
+f 80 88 45 fill
+91 51 def main():
+95 52 got = []
+96 53 total = 0
+99 54 for i in range(4):
+103 55 total += handed(i) + boxed(i)
+108 56 got.append(back(i))
+111 57 total += fill(i + 100)
+116 58 print(total, [o.n for o in KEPT], [o.n for o in got])
+f 92 131 51 main
+134 13 KEPT = []
+140 61 main()
+f 135 141 1 <module>
+145 13 KEPT = []

@@ -23,6 +23,7 @@ import snakehead;
 
 namespace snk::features_text_bytes {
 
+namespace py = snakehead;
 using py::Int, py::bytearray, py::bytes, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "features_text_bytes.py";

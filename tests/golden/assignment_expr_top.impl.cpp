@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::assignment_expr_top {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "assignment_expr_top.py";
 
 // L15: def use() -> int:

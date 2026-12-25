@@ -15,7 +15,9 @@ import snakehead;
 
 namespace snk::int_text_limit {
 
-using py::ValueError, py::dict, py::fn;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::ValueError, py::dict, py::fn, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "int_text_limit.py";
 

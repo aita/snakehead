@@ -20,7 +20,9 @@ import abc;
 
 namespace snk::callable_objects_kinds {
 
-using py::BaseException, py::NotImplementedError, py::dict, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator,
+        py::NotImplementedError, py::dict, py::fn, py::list, py::none, py::str;
 
 // L6: def __call__(self, a: int, b: int) -> int:
 Int Op::snk_u_ZuZucall_Zu(Int a, Int b)

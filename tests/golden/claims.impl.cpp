@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::claims {
 
-using py::IndexError, py::KeyError;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::KeyError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "claims.py";
 

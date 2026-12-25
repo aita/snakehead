@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::hashable_listed {
 
+namespace py = snakehead;
+using py::Int, py::bytes, py::str;
+
 // L17: def __hash__(self) -> int:
 template <> Int Two<str>::hash_()
 {

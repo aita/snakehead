@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::generic_constrained_branches {
 
+namespace py = snakehead;
+using py::Int, py::bytes, py::str;
+
 // L16: def code(self, i: int) -> int:
 template <> Int Text<str>::code(Int i)
 {

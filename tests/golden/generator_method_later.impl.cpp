@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::generator_method_later {
 
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::list, py::str;
+
 Bag_each::Bag_each(Bag* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).

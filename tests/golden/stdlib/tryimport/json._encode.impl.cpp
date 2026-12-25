@@ -27,7 +27,9 @@ import snakehead;
 
 namespace snk::json::_encode {
 
-using py::BaseException, py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::Optional, py::TypeError,
+        py::ValueError, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 // L95: def __init__(self, ensure_ascii: bool, allow_nan: bool, sort_keys: bool, indent: str | None,

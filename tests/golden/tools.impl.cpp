@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::tools {
 
-using py::dict;
+namespace py = snakehead;
+using py::Int, py::dict, py::str;
 
 constexpr const char* snk_file_ = "tools.py";
 

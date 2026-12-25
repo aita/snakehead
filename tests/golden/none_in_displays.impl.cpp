@@ -23,7 +23,8 @@ import snakehead;
 
 namespace snk::none_in_displays {
 
-using py::Optional, py::bytes, py::dict, py::list, py::none, py::str;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytes, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "none_in_displays.py";

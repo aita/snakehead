@@ -19,7 +19,9 @@ import snakehead;
 
 namespace snk::class_declared_fields {
 
-using py::Any, py::AttributeError, py::BaseException, py::dict;
+namespace py = snakehead;
+using py::Any, py::AttributeError, py::BaseException, py::Exception, py::Int, py::dict, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "class_declared_fields.py";
 

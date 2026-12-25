@@ -20,6 +20,9 @@ import snakehead;
 
 namespace snk::generator_nested {
 
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::fn, py::list, py::str;
+
 constexpr const char* snk_file_ = "generator_nested.py";
 
 each_gen::each_gen(list<Int> xs, Int offset, Int k, Int extra)

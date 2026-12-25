@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::int_constants_long {
 
+namespace py = snakehead;
+using py::Int;
+
 constexpr const char* snk_file_ = "int_constants_long.py";
 
 // L8: def shifted() -> int:

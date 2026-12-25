@@ -26,7 +26,8 @@ import snakehead_osbase;
 
 namespace snk::os_path {
 
-using py::Int, py::ValueError, py::set, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::list, py::set, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "os_path.py";
 

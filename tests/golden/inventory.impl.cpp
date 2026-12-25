@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::inventory {
 
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::Int, py::list, py::str;
+
 // L30: def __init__(self, kind: Kind, count: int) -> None:
 SNK_SMALL void Stock::init_(Kind kind, Int count)
 {

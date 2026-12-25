@@ -26,7 +26,8 @@ import threading;
 
 namespace snk::threads_asked {
 
-using py::IndexError, py::Optional, py::fn, py::none, py::set;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::Optional, py::dict, py::fn, py::list, py::none, py::set, py::str;
 
 constexpr const char* snk_file_ = "threads_asked.py";
 

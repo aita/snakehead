@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::jobs_basic {
 
-using py::BaseException, py::RuntimeError;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::RuntimeError, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "jobs_basic.py";
 

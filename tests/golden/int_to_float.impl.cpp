@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::int_to_float {
 
-using py::dict, py::list, py::none, py::str;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "int_to_float.py";
 

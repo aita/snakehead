@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::dataclass_hash_no_union {
 
-using py::dict;
+namespace py = snakehead;
+using py::Int, py::dict, py::str;
 
 constexpr const char* snk_file_ = "dataclass_hash_no_union.py";
 

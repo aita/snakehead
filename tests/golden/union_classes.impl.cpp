@@ -22,7 +22,9 @@ import snakehead;
 
 namespace snk::union_classes {
 
-using py::KeyError, py::Optional, py::dict, py::frozenset, py::set;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::Optional, py::dict, py::frozenset, py::list, py::set, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "union_classes.py";
 

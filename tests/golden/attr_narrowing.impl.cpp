@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::attr_narrowing {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "attr_narrowing.py";
 

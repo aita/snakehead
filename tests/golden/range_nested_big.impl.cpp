@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::range_nested_big {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "range_nested_big.py";
 
 // L3: def up(a: int, b: int, c: int) -> list[int]:

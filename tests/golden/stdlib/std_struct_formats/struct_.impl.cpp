@@ -53,8 +53,10 @@ import snakehead;
 
 namespace snk::struct_ {
 
-using py::BaseException, py::BufferError, py::IndexError, py::OverflowError, py::TypeError,
-        py::dict;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::BufferError, py::Exception, py::Generator, py::IndexError,
+        py::Int, py::Iterator, py::OverflowError, py::TypeError, py::bytearray, py::bytes, py::dict,
+        py::list, py::str, py::tuple_of;
 
 // L486: def __init__(self, format: str | bytes) -> None:
 SNK_SMALL void Struct::init_(std::variant<bytes, str> format)

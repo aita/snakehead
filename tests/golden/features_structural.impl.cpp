@@ -24,7 +24,8 @@ import snakehead;
 
 namespace snk::features_structural {
 
-using py::dict, py::list;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::str;
 
 // (the attributes: references to the object's own fields)
 Shape::Shape(str& name) : name(name) {}

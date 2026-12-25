@@ -20,7 +20,9 @@ import datetime;
 
 namespace snk::std_datetime {
 
-using py::Exception, py::OverflowError, py::TypeError, py::ValueError, py::dict, py::fn, py::list;
+namespace py = snakehead;
+using py::Exception, py::Int, py::Optional, py::OverflowError, py::TypeError, py::ValueError,
+        py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_datetime.py";
 

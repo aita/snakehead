@@ -23,6 +23,9 @@ import snakehead;
 
 namespace snk::ints {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "ints.py";
 
 // L16: def triangle(n: int) -> int:

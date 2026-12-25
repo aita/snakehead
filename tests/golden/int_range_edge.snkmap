@@ -2,48 +2,48 @@ snakehead-sourcemap 1
 file int_range_edge.cppm int_range_edge.py
 30 34 def gen(a: int, b: int) -> Iterator[int]:
 file int_range_edge.impl.cpp int_range_edge.py
-37 35 for i in range(a, b):
-42 36 yield i
-c 28 51 34 gen
-78 8 def walk(a: int, b: int) -> int:
-82 9 total = 0
-83 10 for i in range(a, b):
-90 11 if i % 3 == 0:
-91 12 continue
-93 13 total += i % 1000
-94 14 if total > 10**6:
-95 15 break
-100 16 return total
-f 79 101 8 walk
-104 19 def down(a: int, b: int) -> list[int]:
-108 20 out: list[int] = []
-109 21 for i in range(a, b, -2):
-116 22 out.append(i)
-120 23 return out
-f 105 121 19 down
-124 26 def nested(n: int, m: int) -> int:
-128 27 s = 0
-132 28 for i in range(n):
-143 29 for j in range(m - 3, m):
-150 30 s += (j - m) * (i + 1)
-159 29 for j in range(m - 3, m):
-165 30 s += (j - m) * (i + 1)
-171 31 return s
-f 125 172 26 nested
-175 39 def early(a: int, b: int) -> int:
-179 40 for i in range(a, b):
-186 41 if i > 2**63:
-191 42 return i
-196 43 return -1
-f 176 197 39 early
-200 46 def main() -> None:
-204 47 edge = 2**63
-212 48 print(walk(edge - 5, edge + 5), walk(0, 10), walk(edge + 1, edge + 4))
-217 49 print(down(-edge + 3, -edge - 4), down(5, 0))
-222 50 print(nested(3, edge + 2), nested(2, 10))
-226 51 print(list(gen(edge - 2, edge + 2)), list(gen(1, 3)))
-243 52 print(early(edge - 1, edge + 10), early(0, 5))
-247 53 print(walk(-(2**70), -(2**70) + 4))
-f 201 256 46 main
-259 56 main()
-f 260 264 1 <module>
+40 35 for i in range(a, b):
+45 36 yield i
+c 31 54 34 gen
+81 8 def walk(a: int, b: int) -> int:
+85 9 total = 0
+86 10 for i in range(a, b):
+93 11 if i % 3 == 0:
+94 12 continue
+96 13 total += i % 1000
+97 14 if total > 10**6:
+98 15 break
+103 16 return total
+f 82 104 8 walk
+107 19 def down(a: int, b: int) -> list[int]:
+111 20 out: list[int] = []
+112 21 for i in range(a, b, -2):
+119 22 out.append(i)
+123 23 return out
+f 108 124 19 down
+127 26 def nested(n: int, m: int) -> int:
+131 27 s = 0
+135 28 for i in range(n):
+146 29 for j in range(m - 3, m):
+153 30 s += (j - m) * (i + 1)
+162 29 for j in range(m - 3, m):
+168 30 s += (j - m) * (i + 1)
+174 31 return s
+f 128 175 26 nested
+178 39 def early(a: int, b: int) -> int:
+182 40 for i in range(a, b):
+189 41 if i > 2**63:
+194 42 return i
+199 43 return -1
+f 179 200 39 early
+203 46 def main() -> None:
+207 47 edge = 2**63
+215 48 print(walk(edge - 5, edge + 5), walk(0, 10), walk(edge + 1, edge + 4))
+220 49 print(down(-edge + 3, -edge - 4), down(5, 0))
+225 50 print(nested(3, edge + 2), nested(2, 10))
+229 51 print(list(gen(edge - 2, edge + 2)), list(gen(1, 3)))
+246 52 print(early(edge - 1, edge + 10), early(0, 5))
+250 53 print(walk(-(2**70), -(2**70) + 4))
+f 204 259 46 main
+262 56 main()
+f 263 267 1 <module>

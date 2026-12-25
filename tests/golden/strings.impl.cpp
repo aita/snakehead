@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::strings {
 
-using py::dict, py::list;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "strings.py";
 

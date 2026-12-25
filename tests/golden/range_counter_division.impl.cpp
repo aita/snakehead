@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::range_counter_division {
 
-using py::OverflowError, py::str;
+namespace py = snakehead;
+using py::Int, py::OverflowError, py::list, py::str;
 
 constexpr const char* snk_file_ = "range_counter_division.py";
 

@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::dict_entries_move {
 
-using py::RuntimeError, py::list;
+namespace py = snakehead;
+using py::Int, py::RuntimeError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "dict_entries_move.py";
 

@@ -21,7 +21,8 @@ import traceback;
 
 namespace snk::opt_lines {
 
-using py::Exception, py::Optional, py::ValueError, py::str;
+namespace py = snakehead;
+using py::Exception, py::Int, py::Optional, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "opt_lines.py";
 

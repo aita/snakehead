@@ -3,51 +3,51 @@ file decorators_traceback.cppm decorators_traceback.py
 31 8 def checked(x: int) -> int:
 42 19 def remembered(x: int) -> int:
 file decorators_traceback.impl.cpp decorators_traceback.py
-24 8 def checked(x: int) -> int:
-28 9 if x < 0:
-30 10 raise ValueError("negative")
-33 11 return f(x)
-f 25 35 8 checked
-38 7 def guard(f: Callable[[int], int]) -> Callable[[int], int]:
-42 8 def checked(x: int) -> int:
-44 13 return checked
-f 39 45 7 guard
-47 19 def remembered(x: int) -> int:
-52 20 n[0] += 1
-56 21 return f(x)
-f 48 58 19 remembered
-61 16 def kept(f: Callable[[int], int]) -> Callable[[int], int]:
-65 17 n = [0]
-67 19 def remembered(x: int) -> int:
-69 23 return remembered
-f 62 70 16 kept
-77 26 @guard
-81 28 if x > 100:
-83 29 raise KeyError(x)
-85 30 return x
-f 78 86 26 root
-93 26 @guard
-97 9 if x < 0:
-99 10 raise ValueError("negative")
-102 11 return f(x)
-f 94 104 26 checked
-111 33 @kept
-116 36 return 10 // x
-f 112 119 33 other
-126 39 def show(f: Callable[[int], int], x: int) -> None:
-130 40 try:
-132 41 print(f(x))
-l 131 134
-136 43 print(type(e).__name__, e)
-l 135 139
-f 127 140 39 show
-143 26 @guard
-148 34 @guard
-154 33 @kept
-159 46 show(root, 3)
-160 47 show(root, -1)
-161 48 show(root, 200)
-163 49 print(other(5))
-166 50 print(other(0))
-f 144 168 1 <module>
-172 26 @guard
+25 8 def checked(x: int) -> int:
+29 9 if x < 0:
+31 10 raise ValueError("negative")
+34 11 return f(x)
+f 26 36 8 checked
+39 7 def guard(f: Callable[[int], int]) -> Callable[[int], int]:
+43 8 def checked(x: int) -> int:
+45 13 return checked
+f 40 46 7 guard
+48 19 def remembered(x: int) -> int:
+53 20 n[0] += 1
+57 21 return f(x)
+f 49 59 19 remembered
+62 16 def kept(f: Callable[[int], int]) -> Callable[[int], int]:
+66 17 n = [0]
+68 19 def remembered(x: int) -> int:
+70 23 return remembered
+f 63 71 16 kept
+78 26 @guard
+82 28 if x > 100:
+84 29 raise KeyError(x)
+86 30 return x
+f 79 87 26 root
+94 26 @guard
+98 9 if x < 0:
+100 10 raise ValueError("negative")
+103 11 return f(x)
+f 95 105 26 checked
+112 33 @kept
+117 36 return 10 // x
+f 113 120 33 other
+127 39 def show(f: Callable[[int], int], x: int) -> None:
+131 40 try:
+133 41 print(f(x))
+l 132 135
+137 43 print(type(e).__name__, e)
+l 136 140
+f 128 141 39 show
+144 26 @guard
+149 34 @guard
+155 33 @kept
+160 46 show(root, 3)
+161 47 show(root, -1)
+162 48 show(root, 200)
+164 49 print(other(5))
+167 50 print(other(0))
+f 145 169 1 <module>
+173 26 @guard

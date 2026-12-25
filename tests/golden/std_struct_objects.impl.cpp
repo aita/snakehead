@@ -19,8 +19,9 @@ import struct_;
 
 namespace snk::std_struct_objects {
 
-using py::BufferError, py::Exception, py::UnicodeEncodeError, py::ValueError, py::bytearray,
-        py::bytes, py::fn, py::list;
+namespace py = snakehead;
+using py::Any, py::BufferError, py::Exception, py::Int, py::UnicodeEncodeError, py::ValueError,
+        py::bytearray, py::bytes, py::dict, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_struct_objects.py";
 

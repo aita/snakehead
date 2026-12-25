@@ -40,7 +40,8 @@ import snakehead;
 
 namespace snk::math {
 
-using py::OverflowError, py::ValueError, py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::OverflowError, py::ValueError, py::list, py::str, py::tuple_of;
 
 // L671: def factorial(n: int, /) -> int:
 // Find n!.

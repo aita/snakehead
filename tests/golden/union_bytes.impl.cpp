@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::union_bytes {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytearray, py::bytes, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "union_bytes.py";

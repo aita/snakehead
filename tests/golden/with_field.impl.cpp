@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::with_field {
 
+namespace py = snakehead;
+using py::BaseException, py::Int;
+
 constexpr const char* snk_file_ = "with_field.py";
 
 // L6: def __init__(self) -> None:

@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::dynamic_namedtuple_class {
 
-using py::Exception, py::fn, py::list;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::dict, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_namedtuple_class.py";
 

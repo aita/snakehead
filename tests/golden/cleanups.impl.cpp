@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::cleanups {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "cleanups.py";
 
 // L6: def outer(xs: list[int], zero: int) -> None:

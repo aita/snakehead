@@ -11,29 +11,29 @@ f 176 182 48 measure
 190 53 return f"{a.name()} {b.size()}"
 f 186 194 52 both
 file protocol_called_early.impl.cpp protocol_called_early.py
-20 35 def go(self) -> int:
-26 36 return measure(Bag([1]))
-f 21 29 35 go
-32 39 def held(self) -> int:
-36 40 f: Callable[[], int] = lambda: measure(Bag([1, 2, 3]))
-38 41 return f()
-f 33 40 39 held
-43 8 def __init__(self, items: list[int]) -> None:
-45 9 self.items = items
-49 11 def size(self) -> int:
-51 12 return len(self.items)
-55 14 def twice(self) -> int:
-60 15 return measure(self) * 2
-f 56 62 14 twice
-65 17 def name(self) -> str:
-67 18 return "bag"
-71 26 def go(self) -> str:
-79 27 return both(Bag([1, 2]), Bag([3]))
-f 72 82 26 go
-85 40 f: Callable[[], int] = lambda: measure(Bag([1, 2, 3]))
-f 86 94 40 <lambda>
-97 44 def early() -> str:
-105 45 return both(Bag([]), Bag([7, 7]))
-f 98 108 44 early
-111 56 print(After().go(), After().held, Bag([1, 2]).twice(), Before().go(), early())
-f 112 131 1 <module>
+21 35 def go(self) -> int:
+27 36 return measure(Bag([1]))
+f 22 30 35 go
+33 39 def held(self) -> int:
+37 40 f: Callable[[], int] = lambda: measure(Bag([1, 2, 3]))
+39 41 return f()
+f 34 41 39 held
+44 8 def __init__(self, items: list[int]) -> None:
+46 9 self.items = items
+50 11 def size(self) -> int:
+52 12 return len(self.items)
+56 14 def twice(self) -> int:
+61 15 return measure(self) * 2
+f 57 63 14 twice
+66 17 def name(self) -> str:
+68 18 return "bag"
+72 26 def go(self) -> str:
+80 27 return both(Bag([1, 2]), Bag([3]))
+f 73 83 26 go
+86 40 f: Callable[[], int] = lambda: measure(Bag([1, 2, 3]))
+f 87 95 40 <lambda>
+98 44 def early() -> str:
+106 45 return both(Bag([]), Bag([7, 7]))
+f 99 109 44 early
+112 56 print(After().go(), After().held, Bag([1, 2]).twice(), Before().go(), early())
+f 113 132 1 <module>

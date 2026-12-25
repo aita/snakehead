@@ -21,6 +21,9 @@ import snakehead;
 
 namespace snk::generic_constrained_generator {
 
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::list;
+
 doubles<Int>::doubles(Int x_1) : x_1(x_1) {}
 
 // The machine: runs to the next yield (true) or to the end (false).

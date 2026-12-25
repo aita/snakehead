@@ -27,7 +27,8 @@ import snakehead;
 
 namespace snk::_dyn_functools {
 
-using py::Iterator, py::TypeError, py::str;
+namespace py = snakehead;
+using py::Any, py::Iterator, py::TypeError, py::str;
 
 // L16: def reduce(function, iterable, initial=_missing, /):
 Any reduce(Any function, Any iterable, Any initial)

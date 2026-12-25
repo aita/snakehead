@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::dynamic_call_errors {
 
-using py::TypeError, py::fn, py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::TypeError, py::dict, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_call_errors.py";
 

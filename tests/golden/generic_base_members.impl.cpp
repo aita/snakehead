@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::generic_base_members {
 
+namespace py = snakehead;
+using py::Int, py::list, py::none, py::str;
+
 // L30: def set(self, item: int) -> int:
 SNK_SMALL Int IntBox::set(Int item)
 {

@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::recursion {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::none;
 
 constexpr const char* snk_file_ = "recursion.py";
 

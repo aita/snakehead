@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::classreg {
 
+namespace py = snakehead;
+using py::list, py::str;
+
 // classreg.py's top, which the initialisation runs.
 void snk_h_top()
 {

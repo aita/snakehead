@@ -41,6 +41,9 @@ import snakehead;
 
 namespace snk::math {
 
+namespace py = snakehead;
+using py::Int;
+
 // L380: def _floor(x: float, /) -> int:
 SNK_SMALL Int _floor(double x)
 {

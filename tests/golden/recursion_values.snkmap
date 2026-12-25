@@ -6,37 +6,37 @@ file recursion_values.cppm recursion_values.py
 59 41 class Circle(Shape):
 file recursion_values.impl.cpp recursion_values.py
 0 60 main()
-24 29 def area(self) -> int:
-26 30 return 0
-30 34 def __init__(self, side: int) -> None:
-32 35 self.side = side
-36 37 def area(self) -> int:
-41 38 return apply_int(inc, self.side) * self.side
-f 37 44 37 area
-47 42 def area(self) -> int:
-52 43 return apply_int(callback, 3)
-f 48 55 42 area
-58 7 def inc(n: int) -> int:
-60 8 return n + 1
-64 11 def shout(s: str) -> str:
-66 12 return s + "!"
-70 15 def apply_int(f: Callable[[int], int], x: int) -> int:
-75 16 return f(x)
-f 71 77 15 apply_int
-80 19 def apply_str(f: Callable[[str], str], x: str) -> str:
-84 20 return f(x)
-f 81 85 19 apply_str
-88 23 def callback(n: int) -> int:
-93 25 return len(apply_str(shout, "x")) + n
-f 89 96 23 callback
-99 46 def total(shapes: list[Shape]) -> int:
-103 47 n = 0
-104 48 for s in shapes:
-106 49 n += s.area()
-109 50 return n
-f 100 110 46 total
-113 53 def main() -> None:
-118 54 print(apply_int(callback, 1), apply_str(shout, "a"))
-122 55 shapes: list[Shape] = [Square(2), Circle(), Shape()]
-124 56 print(total(shapes))
-f 114 126 53 main
+27 29 def area(self) -> int:
+29 30 return 0
+33 34 def __init__(self, side: int) -> None:
+35 35 self.side = side
+39 37 def area(self) -> int:
+44 38 return apply_int(inc, self.side) * self.side
+f 40 47 37 area
+50 42 def area(self) -> int:
+55 43 return apply_int(callback, 3)
+f 51 58 42 area
+61 7 def inc(n: int) -> int:
+63 8 return n + 1
+67 11 def shout(s: str) -> str:
+69 12 return s + "!"
+73 15 def apply_int(f: Callable[[int], int], x: int) -> int:
+78 16 return f(x)
+f 74 80 15 apply_int
+83 19 def apply_str(f: Callable[[str], str], x: str) -> str:
+87 20 return f(x)
+f 84 88 19 apply_str
+91 23 def callback(n: int) -> int:
+96 25 return len(apply_str(shout, "x")) + n
+f 92 99 23 callback
+102 46 def total(shapes: list[Shape]) -> int:
+106 47 n = 0
+107 48 for s in shapes:
+109 49 n += s.area()
+112 50 return n
+f 103 113 46 total
+116 53 def main() -> None:
+121 54 print(apply_int(callback, 1), apply_str(shout, "a"))
+125 55 shapes: list[Shape] = [Square(2), Circle(), Shape()]
+127 56 print(total(shapes))
+f 117 129 53 main

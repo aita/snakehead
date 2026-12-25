@@ -13,6 +13,9 @@ import snakehead;
 
 namespace snk::guarded {
 
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::str;
+
 constexpr const char* snk_file_ = "guarded.py";
 
 // L5: def __init__(self, why: str) -> None:

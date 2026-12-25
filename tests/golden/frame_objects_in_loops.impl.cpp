@@ -16,7 +16,9 @@ import snakehead;
 
 namespace snk::frame_objects_in_loops {
 
-using py::Iterator, py::ZeroDivisionError, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Iterator, py::ZeroDivisionError, py::fn,
+        py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "frame_objects_in_loops.py";
 

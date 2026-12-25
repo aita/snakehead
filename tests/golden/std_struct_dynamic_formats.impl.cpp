@@ -17,8 +17,9 @@ import struct_;
 
 namespace snk::std_struct_dynamic_formats {
 
-using py::Exception, py::Int, py::Iterator, py::TypeError, py::UnicodeEncodeError, py::bytearray,
-        py::bytes, py::fn, py::list, py::str, py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::Iterator, py::TypeError, py::UnicodeEncodeError,
+        py::bytearray, py::bytes, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_struct_dynamic_formats.py";
 

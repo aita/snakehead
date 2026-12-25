@@ -18,7 +18,8 @@ import operator_;
 
 namespace snk::ordered_objects {
 
-using py::Optional, py::ValueError;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::fn, py::list, py::str;
 
 // L14: def __init__(self, n: int, name: str = "") -> None:
 SNK_SMALL void Version::init_(Int n, str name)

@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::narrowed_lazily {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::none;
 
 constexpr const char* snk_file_ = "narrowed_lazily.py";
 

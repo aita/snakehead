@@ -22,7 +22,8 @@ import math;
 
 namespace snk::int_big {
 
-using py::dict, py::str, py::tuple_of;
+namespace py = snakehead;
+using py::Generator, py::Int, py::dict, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "int_big.py";
 

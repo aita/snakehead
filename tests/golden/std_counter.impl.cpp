@@ -21,7 +21,9 @@ import collections;
 
 namespace snk::std_counter {
 
-using py::Int, py::Iterator, py::KeyError, py::Optional, py::RuntimeError, py::dict, py::list;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::KeyError, py::Optional, py::RuntimeError, py::dict, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "std_counter.py";
 

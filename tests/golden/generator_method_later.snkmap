@@ -18,36 +18,36 @@ f 153 166 42 tags
 174 49 return max(i for i in self.bag.each())
 f 170 193 48 highest
 file generator_method_later.impl.cpp generator_method_later.py
-35 11 for i in range(self.n):
-40 12 yield i
-c 26 49 10 Bag_each
-89 16 yield "a"
-99 17 yield "b"
-c 79 111 15 Bag_pair
-138 7 def __init__(self, n: int) -> None:
-140 8 self.n = n
-144 10 def each(self) -> Iterator[int]:
-f 145 149 10 each
-152 15 def pair() -> Iterator[str]:
-f 153 157 15 pair
-160 21 def __init__(self, bag: Bag) -> None:
-162 22 self.bag = bag
-166 24 def total(self) -> int:
-170 25 t = 0
-172 26 for i in self.bag.each():
-175 27 t += i
-178 28 return t
-f 167 179 24 total
-182 30 def squares(self) -> list[int]:
-186 31 return [i * i for i in self.bag.each() if i % 2 == 1]
-f 183 197 30 squares
-200 33 def names(self) -> str:
-205 34 return "".join(s for s in Bag.pair())
-f 201 214 33 names
-217 52 def main() -> None:
-227 53 user = User(Bag(6))
-229 54 print(user.total(), user.squares(), user.names())
-234 55 print(Tagged(Bag(3), "x").tags(), Tagged(Bag(4), 1.5).highest())
-f 218 239 52 main
-242 58 main()
-f 243 247 1 <module>
+38 11 for i in range(self.n):
+43 12 yield i
+c 29 52 10 Bag_each
+92 16 yield "a"
+102 17 yield "b"
+c 82 114 15 Bag_pair
+141 7 def __init__(self, n: int) -> None:
+143 8 self.n = n
+147 10 def each(self) -> Iterator[int]:
+f 148 152 10 each
+155 15 def pair() -> Iterator[str]:
+f 156 160 15 pair
+163 21 def __init__(self, bag: Bag) -> None:
+165 22 self.bag = bag
+169 24 def total(self) -> int:
+173 25 t = 0
+175 26 for i in self.bag.each():
+178 27 t += i
+181 28 return t
+f 170 182 24 total
+185 30 def squares(self) -> list[int]:
+189 31 return [i * i for i in self.bag.each() if i % 2 == 1]
+f 186 200 30 squares
+203 33 def names(self) -> str:
+208 34 return "".join(s for s in Bag.pair())
+f 204 217 33 names
+220 52 def main() -> None:
+230 53 user = User(Bag(6))
+232 54 print(user.total(), user.squares(), user.names())
+237 55 print(Tagged(Bag(3), "x").tags(), Tagged(Bag(4), 1.5).highest())
+f 221 242 52 main
+245 58 main()
+f 246 250 1 <module>

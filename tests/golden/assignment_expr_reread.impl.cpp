@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::assignment_expr_reread {
 
-using py::bytes, py::dict;
+namespace py = snakehead;
+using py::Int, py::bytes, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "assignment_expr_reread.py";
 

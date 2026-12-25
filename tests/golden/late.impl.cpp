@@ -18,6 +18,9 @@ import sizes;
 
 namespace snk::late {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 constexpr const char* snk_file_ = "late.py";
 
 // L8: def longest() -> int:

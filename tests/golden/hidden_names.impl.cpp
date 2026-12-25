@@ -23,6 +23,9 @@ import snakehead;
 
 namespace snk::hidden_names {
 
+namespace py = snakehead;
+using py::Generator, py::Int, py::dict, py::list, py::str;
+
 constexpr const char* snk_file_ = "hidden_names.py";
 
 // (the __init__ @dataclass generates)

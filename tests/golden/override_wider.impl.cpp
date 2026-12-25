@@ -22,7 +22,8 @@ import abc;
 
 namespace snk::override_wider {
 
-using py::NotImplementedError, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::NotImplementedError, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "override_wider.py";
 

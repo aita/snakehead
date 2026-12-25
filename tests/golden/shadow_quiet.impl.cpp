@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::shadow_quiet {
 
-using py::BaseException, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "shadow_quiet.py";
 

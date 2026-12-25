@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::system_exit_zero {
 
-using py::SystemExit;
+namespace py = snakehead;
+using py::Int, py::SystemExit, py::list;
 
 constexpr const char* snk_file_ = "system_exit_zero.py";
 

@@ -19,7 +19,9 @@ import zlib;
 
 namespace snk::std_zlib {
 
-using py::Exception, py::Optional, py::OverflowError, py::ValueError, py::bytearray, py::list;
+namespace py = snakehead;
+using py::Exception, py::Int, py::Optional, py::OverflowError, py::ValueError, py::bytearray,
+        py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_zlib.py";
 

@@ -19,7 +19,9 @@ import snakehead;
 
 namespace snk::typing_names {
 
-using py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Optional, py::TypeError, py::ValueError, py::dict, py::frozenset,
+        py::list, py::none, py::set, py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "typing_names.py";

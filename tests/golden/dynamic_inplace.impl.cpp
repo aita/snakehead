@@ -13,7 +13,8 @@ import snakehead;
 
 namespace snk::dynamic_inplace {
 
-using py::Int, py::TypeError, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::TypeError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_inplace.py";
 

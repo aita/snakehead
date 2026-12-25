@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::protocols {
 
-using py::BaseException;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::list, py::str;
 
 // (the attributes: references to the object's own fields)
 Shape::Shape(str& name) : name(name) {}

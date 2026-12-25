@@ -17,7 +17,8 @@ import graphlib;
 
 namespace snk::std_graphlib {
 
-using py::ValueError, py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::ValueError, py::dict, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_graphlib.py";
 

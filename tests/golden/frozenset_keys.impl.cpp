@@ -18,6 +18,7 @@ import snakehead;
 
 namespace snk::frozenset_keys {
 
+namespace py = snakehead;
 using py::Int, py::dict, py::frozenset, py::list, py::str;
 
 constexpr const char* snk_file_ = "frozenset_keys.py";

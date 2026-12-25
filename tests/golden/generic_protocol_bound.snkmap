@@ -14,19 +14,19 @@ f 139 144 34 __exit__
 160 24 return x
 file generic_protocol_bound.impl.cpp generic_protocol_bound.py
 0 50 main()
-23 15 def __init__(self, name: str) -> None:
-25 16 self.name = name
-26 17 self.closed = False
-30 19 def close(self) -> None:
-32 20 self.closed = True
-40 39 def main() -> None:
-47 40 r = _Resource("a")
-48 41 with closing(r) as same:
-52 42 print(same.name, same is r)
-l 50 53
-55 41 with closing(r) as same:
-56 43 print(r.closed)
-57 44 k = keep(_Resource("b"))
-59 45 k.close()
-60 46 print(k.name, k.closed)
-f 41 61 39 main
+26 15 def __init__(self, name: str) -> None:
+28 16 self.name = name
+29 17 self.closed = False
+33 19 def close(self) -> None:
+35 20 self.closed = True
+43 39 def main() -> None:
+50 40 r = _Resource("a")
+51 41 with closing(r) as same:
+55 42 print(same.name, same is r)
+l 53 56
+58 41 with closing(r) as same:
+59 43 print(r.closed)
+60 44 k = keep(_Resource("b"))
+62 45 k.close()
+63 46 print(k.name, k.closed)
+f 44 64 39 main

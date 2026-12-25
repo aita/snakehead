@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::dynamic_typed_list_reads {
 
-using py::IndexError, py::Iterator, py::ValueError;
+namespace py = snakehead;
+using py::Any, py::IndexError, py::Int, py::Iterator, py::Object, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_typed_list_reads.py";
 

@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::tuple_values {
 
-using py::list, py::str, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "tuple_values.py";
 

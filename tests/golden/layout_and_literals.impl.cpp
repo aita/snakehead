@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::layout_and_literals {
 
-using py::bytes;
+namespace py = snakehead;
+using py::Int, py::bytes, py::dict, py::str;
 
 constexpr const char* snk_file_ = "layout_and_literals.py";
 

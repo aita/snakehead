@@ -3,33 +3,33 @@ file method_object_dropped.cppm method_object_dropped.py
 29 4 class Holder:
 41 9 class Node:
 file method_object_dropped.impl.cpp method_object_dropped.py
-23 5 def __init__(self) -> None:
-25 6 self.node: Node | None = None
-29 10 def __init__(self, holder: Holder, name: str) -> None:
-33 11 self.holder = holder
-34 12 self.name = name + "!"
-35 13 self.items = [1, 2, 3]
-f 30 36 10 __init__
-39 15 def leave(self) -> str:
-43 16 self.holder.node = None
-44 17 junk = [[i] for i in range(50)]
-51 18 more = [str(i) + self.name for i in range(3)]
-57 19 return f"{len(junk)} {more} {self.items}"
-f 40 60 15 leave
-63 21 def twice(self) -> int:
-67 22 a = self.grown(1)
-68 23 b = self.grown(a)
-69 24 return a + b + len(self.items)
-f 64 70 21 twice
-73 26 def grown(self, k: int) -> int:
-77 27 self.items = self.items + [k] * 3
-78 28 return len(self.items)
-f 74 79 26 grown
-82 31 def main() -> None:
-92 32 h = Holder()
-94 33 h.node = Node(h, "a")
-97 34 print(h.node.leave())
-101 35 print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())
-f 83 109 31 main
-112 38 main()
-f 113 117 1 <module>
+26 5 def __init__(self) -> None:
+28 6 self.node: Node | None = None
+32 10 def __init__(self, holder: Holder, name: str) -> None:
+36 11 self.holder = holder
+37 12 self.name = name + "!"
+38 13 self.items = [1, 2, 3]
+f 33 39 10 __init__
+42 15 def leave(self) -> str:
+46 16 self.holder.node = None
+47 17 junk = [[i] for i in range(50)]
+54 18 more = [str(i) + self.name for i in range(3)]
+60 19 return f"{len(junk)} {more} {self.items}"
+f 43 63 15 leave
+66 21 def twice(self) -> int:
+70 22 a = self.grown(1)
+71 23 b = self.grown(a)
+72 24 return a + b + len(self.items)
+f 67 73 21 twice
+76 26 def grown(self, k: int) -> int:
+80 27 self.items = self.items + [k] * 3
+81 28 return len(self.items)
+f 77 82 26 grown
+85 31 def main() -> None:
+95 32 h = Holder()
+97 33 h.node = Node(h, "a")
+100 34 print(h.node.leave())
+104 35 print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())
+f 86 112 31 main
+115 38 main()
+f 116 120 1 <module>

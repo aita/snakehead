@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file new_types_dynamic.cppm new_types_dynamic.py
 file new_types_dynamic.impl.cpp new_types_dynamic.py
-22 7 def f(u):
-24 8 return u + 1
-28 11 def g(u: UserId) -> UserId:
-33 12 return UserId(u * 2)
-f 29 35 11 g
-38 15 print(f(UserId(3)), g(UserId(4)), type(g(UserId(1))), [UserId(2)])
-f 39 50 1 <module>
+23 7 def f(u):
+25 8 return u + 1
+29 11 def g(u: UserId) -> UserId:
+34 12 return UserId(u * 2)
+f 30 36 11 g
+39 15 print(f(UserId(3)), g(UserId(4)), type(g(UserId(1))), [UserId(2)])
+f 40 51 1 <module>

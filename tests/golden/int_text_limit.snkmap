@@ -5,98 +5,98 @@ file int_text_limit.cppm int_text_limit.py
 66 50 def gen(n: int) -> Iterator[str]:
 116 90 s = max([str(n), "a"], key=lambda x: len(x))
 file int_text_limit.impl.cpp int_text_limit.py
-g 30
-g 36
-g 42
-48 15 def __enter__(self) -> int:
-50 16 return 1
-54 18 def __exit__(self, t: object, v: object, tb: object) -> None:
-57 19 log.append("exit")
-71 52 yield "first"
-81 53 yield str(n)
-97 54 yield "never"
-c 65 109 50 gen
-124 51 try:
-132 56 log.append("gen")
-133 51 try:
-c 113 142 50 gen
-178 22 def note(s: str) -> str:
-180 23 log.append(s)
-181 24 return s
-185 27 def direct(n: int) -> str:
-190 28 try:
-191 29 s = str(n)
-192 30 return s
-l 191 193
-194 32 return "caught"
-l 194 195
-196 34 log.append("fin")
+g 32
+g 38
+g 44
+50 15 def __enter__(self) -> int:
+52 16 return 1
+56 18 def __exit__(self, t: object, v: object, tb: object) -> None:
+59 19 log.append("exit")
+73 52 yield "first"
+83 53 yield str(n)
+99 54 yield "never"
+c 67 111 50 gen
+126 51 try:
+134 56 log.append("gen")
+135 51 try:
+c 115 144 50 gen
+180 22 def note(s: str) -> str:
+182 23 log.append(s)
+183 24 return s
+187 27 def direct(n: int) -> str:
+192 28 try:
+193 29 s = str(n)
+194 30 return s
+l 193 195
+196 32 return "caught"
 l 196 197
-198 28 try:
-f 186 199 27 direct
-202 37 def through(n: int) -> str:
-210 38 with W():
-214 39 return f"{note('a')} {n} {note('b')}"
-l 212 220
-222 38 with W():
-f 203 224 37 through
-227 42 def order(n: int) -> None:
-232 43 print(note("p1"), f"{n}", note("p2"))
-f 228 236 42 order
-239 46 def joined(xs: list[int]) -> str:
-244 47 return ",".join([str(x) for x in xs])
-f 240 251 46 joined
-253 90 s = max([str(n), "a"], key=lambda x: len(x))
-259 59 def run(k: int, n: int) -> None:
-268 60 if k == 0:
-269 61 print(n)
-270 62 elif k == 1:
-272 63 print(f"<{n}>{n + 1}")
-276 64 elif k == 2:
-277 65 s = joined([1, n, 2])
-278 66 print("after", len(s))
-279 67 elif k == 3:
-280 68 s = str([1, n])
-281 69 print("after", len(s))
-282 70 elif k == 4:
-283 71 s = repr(D(n, []))
-285 72 print("after", len(s))
-286 73 elif k == 5:
-288 74 s = f"{D(1, [n])} {(n, 1)} {[{'a': n}]}"
-296 75 print("after", len(s))
-297 76 elif k == 6:
-298 77 s = through(n)
-299 78 print("after", len(s))
-300 79 elif k == 7:
-301 80 order(n)
-302 81 print("after")
-303 82 elif k == 8:
-305 83 for g in gen(n):
-308 84 log.append(g)
-l 307 311
-l 312 313
-314 85 print("after")
-315 86 elif k == 9:
-317 87 s = "{}".format(n)
-319 88 print("after", len(s))
-320 89 elif k == 10:
-322 90 s = max([str(n), "a"], key=lambda x: len(x))
-326 91 print("after", len(s))
-327 92 elif k == 11:
-329 93 s = f"{n:d}"
-331 94 print("after", len(s))
-f 260 334 59 run
-337 4 BIG = 10**5000
-409 5 log: list[str] = []
-412 97 print(direct(BIG), direct(5), log)
-415 98 for k in range(12):
-420 99 log.clear()
-421 100 try:
-423 101 run(k, BIG)
-l 422 425
-427 103 print(k, str(e)[:22], log)
-l 426 431
-433 104 run(k, 7)
-438 105 print(direct(BIG))
-f 338 440 1 <module>
-444 4 BIG = 10**5000
+198 34 log.append("fin")
+l 198 199
+200 28 try:
+f 188 201 27 direct
+204 37 def through(n: int) -> str:
+212 38 with W():
+216 39 return f"{note('a')} {n} {note('b')}"
+l 214 222
+224 38 with W():
+f 205 226 37 through
+229 42 def order(n: int) -> None:
+234 43 print(note("p1"), f"{n}", note("p2"))
+f 230 238 42 order
+241 46 def joined(xs: list[int]) -> str:
+246 47 return ",".join([str(x) for x in xs])
+f 242 253 46 joined
+255 90 s = max([str(n), "a"], key=lambda x: len(x))
+261 59 def run(k: int, n: int) -> None:
+270 60 if k == 0:
+271 61 print(n)
+272 62 elif k == 1:
+274 63 print(f"<{n}>{n + 1}")
+278 64 elif k == 2:
+279 65 s = joined([1, n, 2])
+280 66 print("after", len(s))
+281 67 elif k == 3:
+282 68 s = str([1, n])
+283 69 print("after", len(s))
+284 70 elif k == 4:
+285 71 s = repr(D(n, []))
+287 72 print("after", len(s))
+288 73 elif k == 5:
+290 74 s = f"{D(1, [n])} {(n, 1)} {[{'a': n}]}"
+298 75 print("after", len(s))
+299 76 elif k == 6:
+300 77 s = through(n)
+301 78 print("after", len(s))
+302 79 elif k == 7:
+303 80 order(n)
+304 81 print("after")
+305 82 elif k == 8:
+307 83 for g in gen(n):
+310 84 log.append(g)
+l 309 313
+l 314 315
+316 85 print("after")
+317 86 elif k == 9:
+319 87 s = "{}".format(n)
+321 88 print("after", len(s))
+322 89 elif k == 10:
+324 90 s = max([str(n), "a"], key=lambda x: len(x))
+328 91 print("after", len(s))
+329 92 elif k == 11:
+331 93 s = f"{n:d}"
+333 94 print("after", len(s))
+f 262 336 59 run
+339 4 BIG = 10**5000
+411 5 log: list[str] = []
+414 97 print(direct(BIG), direct(5), log)
+417 98 for k in range(12):
+422 99 log.clear()
+423 100 try:
+425 101 run(k, BIG)
+l 424 427
+429 103 print(k, str(e)[:22], log)
+l 428 433
+435 104 run(k, 7)
+440 105 print(direct(BIG))
+f 340 442 1 <module>
+446 4 BIG = 10**5000

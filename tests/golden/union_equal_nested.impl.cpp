@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::union_equal_nested {
 
+namespace py = snakehead;
+using py::Int, py::bytearray, py::bytes, py::dict, py::list, py::str, py::tuple_of;
+
 constexpr const char* snk_file_ = "union_equal_nested.py";
 
 // (the __init__ @dataclass generates)

@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::isinstance_generic_below {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::none, py::str;
 
 // L46: def num(s: str) -> int:
 SNK_SMALL Int num(str s)

@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::narrowed_by_assignment_tests {
 
-using py::ValueError, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "narrowed_by_assignment_tests.py";

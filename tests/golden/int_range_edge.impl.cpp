@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::int_range_edge {
 
+namespace py = snakehead;
+using py::Generator, py::Int, py::list;
+
 constexpr const char* snk_file_ = "int_range_edge.py";
 
 gen::gen(Int a, Int b) : a(a), b(b) {}

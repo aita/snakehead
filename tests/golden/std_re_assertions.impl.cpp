@@ -21,6 +21,7 @@ import re;
 
 namespace snk::std_re_assertions {
 
+namespace py = snakehead;
 using py::Int, py::Iterator, py::Optional, py::bytes, py::list, py::none, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_re_assertions.py";

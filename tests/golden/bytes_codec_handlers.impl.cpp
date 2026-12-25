@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::bytes_codec_handlers {
 
-using py::Int, py::UnicodeDecodeError, py::UnicodeEncodeError, py::list;
+namespace py = snakehead;
+using py::Int, py::UnicodeDecodeError, py::UnicodeEncodeError, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "bytes_codec_handlers.py";
 

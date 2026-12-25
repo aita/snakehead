@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::dict_key_changes_table {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::frozenset, py::list, py::set, py::str;
+
 constexpr const char* snk_file_ = "dict_key_changes_table.py";
 
 // L4: def __init__(self) -> None:

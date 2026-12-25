@@ -15,7 +15,9 @@ import snakehead;
 
 namespace snk::int_text_order {
 
-using py::Exception, py::KeyError, py::ValueError, py::ZeroDivisionError;
+namespace py = snakehead;
+using py::Exception, py::Int, py::KeyError, py::ValueError, py::ZeroDivisionError, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "int_text_order.py";
 

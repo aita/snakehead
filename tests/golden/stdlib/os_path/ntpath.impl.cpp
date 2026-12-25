@@ -33,7 +33,9 @@ import snakehead_osbase;
 
 namespace snk::ntpath {
 
-using py::OSError, py::ValueError, py::bytes, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::OSError, py::Optional, py::ValueError, py::bytes, py::frozenset,
+        py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 extern "C" const char *(*const snakehead_ffi_snakehead_system_sys_data)(void);

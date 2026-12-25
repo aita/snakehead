@@ -26,7 +26,9 @@ import threading;
 
 namespace snk::threads_twice {
 
-using py::Iterator, py::Optional, py::ValueError, py::fn, py::frozenset, py::set;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Optional, py::ValueError, py::bytearray, py::dict, py::fn,
+        py::frozenset, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "threads_twice.py";
 

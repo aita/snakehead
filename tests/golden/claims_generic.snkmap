@@ -20,7 +20,7 @@ f 47 54 17 halved
 f 64 77 22 largest
 file claims_generic.impl.cpp claims_generic.py
 0 36 main()
-22 30 def main() -> None:
-27 31 print(smaller("a", "b"), smaller(2, 1), squared(1.5), halved(3), halved(2.5))
-34 32 print(largest([1, 3, 2]), largest(["b", "a"]), largest([0.5, 0.25]))
-f 23 38 30 main
+23 30 def main() -> None:
+28 31 print(smaller("a", "b"), smaller(2, 1), squared(1.5), halved(3), halved(2.5))
+35 32 print(largest([1, 3, 2]), largest(["b", "a"]), largest([0.5, 0.25]))
+f 24 39 30 main

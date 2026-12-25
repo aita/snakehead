@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::dynamic_lists_by_reference {
 
-using py::Iterator, py::TypeError, py::fn;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::TypeError, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_lists_by_reference.py";
 

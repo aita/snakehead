@@ -19,7 +19,9 @@ import snakehead;
 
 namespace snk::narrowing_after_calls {
 
-using py::AttributeError, py::Exception, py::Iterator, py::TypeError, py::none;
+namespace py = snakehead;
+using py::AttributeError, py::Exception, py::Generator, py::Int, py::Iterator, py::Optional,
+        py::TypeError, py::dict, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "narrowing_after_calls.py";

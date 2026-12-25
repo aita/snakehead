@@ -17,80 +17,80 @@ f 79 90 47 first_of
 123 94 print(first_of(["a", "b"], lambda s: s == "z"))
 file raising_values.impl.cpp raising_values.py
 0 98 main()
-25 9 def __init__(self, why: str) -> None:
-29 10 super().__init__()
-30 11 self.why = why
-f 26 31 9 __init__
-34 55 def __init__(self, limit: int) -> None:
-36 56 self.limit = limit
-40 58 def pass_(self, x: int) -> int:
-44 59 if x > self.limit:
-46 60 raise Stop("over the limit")
-49 61 return x
-f 41 50 58 pass_
-53 18 def check_positive(x: int) -> int:
-57 19 if x <= 0:
-59 20 raise Stop("not positive: " + str(x))
-63 21 return x * 2
-f 54 64 18 check_positive
-67 24 def apply(f: Callable[[int], int], x: int) -> int:
-72 25 return f(x) + 1
-f 68 74 24 apply
-77 28 def apply_all(fs: list[Callable[[int], int]], x: int) -> list[int]:
-81 29 out: list[int] = []
-82 30 for f in fs:
-83 31 try:
-85 32 out.append(f(x))
-l 84 87
-88 34 print("stopped:", e.why)
-89 35 out.append(-1)
-l 88 90
-92 36 return out
-f 78 93 28 apply_all
-96 39 def run(action: Callable[[], None]) -> str:
-101 40 try:
-102 41 action()
-103 42 return "ok"
-l 102 104
-105 44 return "retry"
-l 105 106
-107 40 try:
-f 97 108 39 run
-110 72 def capped(x: int) -> int:
-114 73 if x > limit:
-116 74 raise Stop("too big")
-119 75 return x
-f 111 120 72 capped
-122 76 print(apply_all([check_positive, capped, lambda x: x - 1], 20))
-127 80 def flaky() -> None:
-131 82 attempts += 1
-133 83 if attempts < 2:
-135 84 raise Retry()
-f 128 137 80 flaky
-139 93 print(first_of([1, 5, 9], lambda x: x > 4))
-144 94 print(first_of(["a", "b"], lambda s: s == "z"))
-150 64 def main() -> None:
-159 65 print(apply(check_positive, 3))
-162 66 try:
-164 67 print(apply(check_positive, -1))
-l 163 166
-167 69 print("caught", e.why)
-l 167 168
-169 70 limit = 10
-171 72 def capped(x: int) -> int:
-173 76 print(apply_all([check_positive, capped, lambda x: x - 1], 20))
-179 77 print(apply_all([check_positive, capped], -5))
-183 78 attempts = 0
-185 80 def flaky() -> None:
-187 85 print(run(flaky), run(flaky), attempts)
-190 86 g = Gate(5)
-191 87 check = g.pass_
-193 88 print(check(4), apply(g.pass_, 5))
-197 89 try:
-198 90 check(6)
-l 198 199
-200 92 print("gate:", e.why)
-l 200 201
-203 93 print(first_of([1, 5, 9], lambda x: x > 4))
-208 94 print(first_of(["a", "b"], lambda s: s == "z"))
-f 151 212 64 main
+26 9 def __init__(self, why: str) -> None:
+30 10 super().__init__()
+31 11 self.why = why
+f 27 32 9 __init__
+35 55 def __init__(self, limit: int) -> None:
+37 56 self.limit = limit
+41 58 def pass_(self, x: int) -> int:
+45 59 if x > self.limit:
+47 60 raise Stop("over the limit")
+50 61 return x
+f 42 51 58 pass_
+54 18 def check_positive(x: int) -> int:
+58 19 if x <= 0:
+60 20 raise Stop("not positive: " + str(x))
+64 21 return x * 2
+f 55 65 18 check_positive
+68 24 def apply(f: Callable[[int], int], x: int) -> int:
+73 25 return f(x) + 1
+f 69 75 24 apply
+78 28 def apply_all(fs: list[Callable[[int], int]], x: int) -> list[int]:
+82 29 out: list[int] = []
+83 30 for f in fs:
+84 31 try:
+86 32 out.append(f(x))
+l 85 88
+89 34 print("stopped:", e.why)
+90 35 out.append(-1)
+l 89 91
+93 36 return out
+f 79 94 28 apply_all
+97 39 def run(action: Callable[[], None]) -> str:
+102 40 try:
+103 41 action()
+104 42 return "ok"
+l 103 105
+106 44 return "retry"
+l 106 107
+108 40 try:
+f 98 109 39 run
+111 72 def capped(x: int) -> int:
+115 73 if x > limit:
+117 74 raise Stop("too big")
+120 75 return x
+f 112 121 72 capped
+123 76 print(apply_all([check_positive, capped, lambda x: x - 1], 20))
+128 80 def flaky() -> None:
+132 82 attempts += 1
+134 83 if attempts < 2:
+136 84 raise Retry()
+f 129 138 80 flaky
+140 93 print(first_of([1, 5, 9], lambda x: x > 4))
+145 94 print(first_of(["a", "b"], lambda s: s == "z"))
+151 64 def main() -> None:
+160 65 print(apply(check_positive, 3))
+163 66 try:
+165 67 print(apply(check_positive, -1))
+l 164 167
+168 69 print("caught", e.why)
+l 168 169
+170 70 limit = 10
+172 72 def capped(x: int) -> int:
+174 76 print(apply_all([check_positive, capped, lambda x: x - 1], 20))
+180 77 print(apply_all([check_positive, capped], -5))
+184 78 attempts = 0
+186 80 def flaky() -> None:
+188 85 print(run(flaky), run(flaky), attempts)
+191 86 g = Gate(5)
+192 87 check = g.pass_
+194 88 print(check(4), apply(g.pass_, 5))
+198 89 try:
+199 90 check(6)
+l 199 200
+201 92 print("gate:", e.why)
+l 201 202
+204 93 print(first_of([1, 5, 9], lambda x: x > 4))
+209 94 print(first_of(["a", "b"], lambda s: s == "z"))
+f 152 213 64 main
