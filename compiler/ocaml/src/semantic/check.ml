@@ -457,6 +457,7 @@ and none_of_call ?expected (x : expr) =
   match x.e with
   | (Call _ | CallValue _) when x.ty = TNone && expected <> Some TNone && dynamic_now () ->
     let res = new_var Hidden.genexpr TAny in
+    res.cname_ <- Names.cpp (Printf.sprintf "none_%d_%d" x.loc.line x.loc.col);   (* (several may be in one statement) *)
     mk (Comp ([ mk_stmt (ExprStmt x) x.loc; mk_stmt (Assign (res, to_any x.loc (mk None_ TNone x.loc))) x.loc ], res)) TAny x.loc
   | _ -> twinned ?expected x
 
@@ -7759,6 +7760,7 @@ and super_call ?(read = false) fs loc attr args kws =
     let pre, args, kws = bound_super fs loc (m.mcls.cname ^ "." ^ attr) (Some m) args kws in
     let call = as_bound (base_method_call fs loc b m attr args kws) in
     let res = new_var Hidden.genexpr TAny in
+    res.cname_ <- Names.cpp (Printf.sprintf "super_%d_%d" loc.line loc.col);
     mk (Comp (pre @ (if call.ty = TNone then [ mk_stmt (ExprStmt call) loc; mk_stmt (Assign (res, to_any loc (mk None_ TNone loc))) loc ]
                      else [ mk_stmt (Assign (res, to_any loc call)) loc ]), res)) TAny loc
   | Some m -> base_method_call fs loc b m attr args kws
