@@ -1,0 +1,13 @@
+snakehead-interface 1
+module jobs_result_kept (jobs_result_kept.py)
+imports gc
+class Tally: heap
+  field name: str
+  field parts: list[int]
+  def __init__(name: str, parts: list[int]) -> None: noalloc; escapes name, parts
+def tally(name: str, n: int) -> Tally: may raise KeyboardInterrupt, RecursionError; may allocate
+def label(name: str, n: int) -> str: may raise ValueError, RecursionError; may allocate
+def broken(name: str) -> int: may raise ValueError, RecursionError; noalloc
+def churn(n: int) -> int: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
+def main() -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, RecursionError, UnicodeEncodeError; may allocate
+cpp-interface d0d3a3a28adee2f224b4353d9375e40d
