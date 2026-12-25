@@ -31,29 +31,25 @@ str one(Int k, str spec)
     SNK_TRY {
         if (k == 0) {
             // L7: return f"{65:{spec}}"
-            str tmp_1 = py::format_int(65, py::format(spec));
-                    SNK_KEEP(tmp_1, spec); SNK_CHECK_GC(7);
-            result = py::format(tmp_1);  SNK_KEEP(result, tmp_1); SNK_DROP(tmp_1); SNK_GC();
+            str tmp_1 = py::format_int(65, py::format(spec));  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
+            result = py::format(tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
             return;
         }
         if (k == 1) {
             // L9: return f"{1.5:{spec}}"
-            str tmp_2 = py::format_float(1.5, py::format(spec));
-                    SNK_KEEP(tmp_2, spec); SNK_CHECK_GC(9);
-            result = py::format(tmp_2);  SNK_KEEP(result, tmp_2); SNK_DROP(tmp_2); SNK_GC();
+            str tmp_2 = py::format_float(1.5, py::format(spec));  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
+            result = py::format(tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
             return;
         }
         if (k == 2) {
             // L11: return f"{'ab':{spec}}"
-            str tmp_3 = py::format_str("ab", py::format(spec));
-                    SNK_KEEP(tmp_3, spec); SNK_CHECK_GC(11);
-            result = py::format(tmp_3);  SNK_KEEP(result, tmp_3); SNK_DROP(tmp_3); SNK_GC();
+            str tmp_3 = py::format_str("ab", py::format(spec));  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
+            result = py::format(tmp_3);  SNK_KEEP(result); SNK_DROP(tmp_3); SNK_GC();
             return;
         }
         // L12: return f"{True:{spec}}"
-        str tmp_4 = py::format_bool(true, py::format(spec));
-                SNK_KEEP(tmp_4, spec); SNK_CHECK_GC(12);
-        result = py::format(tmp_4);  SNK_KEEP(result, tmp_4); SNK_DROP(tmp_4); SNK_GC();
+        str tmp_4 = py::format_bool(true, py::format(spec));  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
+        result = py::format(tmp_4);  SNK_KEEP(result); SNK_DROP(tmp_4); SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L14: return str(e)
         str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(14);
@@ -134,7 +130,7 @@ void main()
                     comp.append(one_1);
                 }
             }
-            py::print(spec, comp);  SNK_KEEP(comp, spec); SNK_DROP(comp); SNK_CHECK(25);
+            py::print(spec, comp);  SNK_DROP(comp); SNK_CHECK(25);
         }
     }
     Int n = 0;  SNK_KEEP(n);
@@ -197,8 +193,7 @@ void main()
                                                                                     py::small(k),
                                                                                     py::format(a, s, z, h, w, g,
                                                                                     p, t));
-                                                                                    SNK_KEEP(a, s, z, h, w, g, p);
-                                                                                    SNK_KEEP(t); SNK_CHECK(37);
+                                                                                    SNK_CHECK(37);
                                                                             n += 1;  SNK_KEEP(n);
                                                                             h1 = format_spec_checks::mix(
                                                                                     h1, r);
@@ -221,7 +216,7 @@ void main()
             }
         }
     }
-    py::print(n, h1);  SNK_KEEP(h1, n); SNK_CHECK_GC(40);
+    py::print(n, h1);  SNK_CHECK_GC(40);
 }
 
 // format_spec_checks.py's top, which the initialisation runs.

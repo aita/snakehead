@@ -163,8 +163,7 @@ void snk_h_top()
     str first_2 = type_statement::first(
             std::variant<Circle*, Rect*, std::monostate>{std::in_place_index<0>,
             type_statement::c});  SNK_CHECK(73);
-    py::print(total_1, snk_u, twice_1, first_1, first_2);
-            SNK_KEEP(first_1, snk_u, twice_1); SNK_DROP(first_1); SNK_CHECK_GC(73);
+    py::print(total_1, snk_u, twice_1, first_1, first_2);  SNK_DROP(first_1); SNK_CHECK_GC(73);
     type_statement::h = py::stored_global<Held*>(
             py::init(py::make<Held>(),
             dict<str, std::pair<Int, str>>{{"a", std::pair<Int, str>{1, "x"}}}));
@@ -175,7 +174,7 @@ void snk_h_top()
     py::print(put_1, type_statement::h->t,
             type_statement::size(std::variant<double, Int>{std::in_place_index<1>, 1}),
             type_statement::size(std::variant<double, Int>{std::in_place_index<0>, 1.5}));
-            SNK_KEEP(put_1); SNK_DROP(put_1); SNK_CHECK_GC(75);
+            SNK_DROP(put_1); SNK_CHECK_GC(75);
 }
 
 // The module's initialisation (type_statement.py's top): it runs once, at the first import of the

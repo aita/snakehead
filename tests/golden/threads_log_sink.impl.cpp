@@ -43,7 +43,7 @@ SNK_SMALL void work()
                 16, "work");  SNK_KEEP(made_16_32_); SNK_GC();
         if (made_16_32_ != none) {
             ::snk::_snakehead_log::_deliver(*made_16_32_, "threads_log_sink", 30, "from a thread",
-                    "threads_log_sink.py", 16, "work");  SNK_KEEP(made_16_32_); SNK_GC();
+                    "threads_log_sink.py", 16, "work");  SNK_GC();
         }
                 SNK_DROP(made_16_32_);
     }

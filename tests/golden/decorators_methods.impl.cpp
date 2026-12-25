@@ -233,8 +233,7 @@ str C::name()
                     (str) _decorated_decorators_methods_1_C_name_2);
     if (snk_u_Zudecorated_CZd_nameZd_nZd_2 != none) {
         // L36: return n.upper() + f(self)
-        str tmp_1 = (*snk_u_Zudecorated_CZd_nameZd_nZd_2).upper();
-                SNK_KEEP(tmp_1, snk_u_Zudecorated_CZd_nameZd_nZd_2); SNK_GC();
+        str tmp_1 = (*snk_u_Zudecorated_CZd_nameZd_nZd_2).upper();  SNK_KEEP(tmp_1); SNK_GC();
         str _decorated_decorators_methods_1_C_name_1 = _decorated_decorators_methods_1_C_name();
                 SNK_KEEP(_decorated_decorators_methods_1_C_name_1); SNK_CHECK(36);
         return tmp_1 + _decorated_decorators_methods_1_C_name_1;
@@ -269,7 +268,7 @@ Int C::more(Int x)
             SNK_ROOTS(this, x, t, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1, _from_1, _to_1); SNK_GC();
+                SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(23);
@@ -396,12 +395,12 @@ Int inner_closure_5::operator()(C* c, Int x)
             SNK_ROOTS(c, x, t, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1, _from_1, _to_1); SNK_GC();
+                SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(23);
             // L24: t += f(c, x)
-            Int result_1 = f(c, x);  SNK_KEEP(c, x); SNK_CHECK(24);
+            Int result_1 = f(c, x);  SNK_CHECK(24);
             t = py::own::add<1>(t, result_1);  SNK_KEEP(t);
         }
                 SNK_GC();
@@ -410,7 +409,7 @@ Int inner_closure_5::operator()(C* c, Int x)
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
                 // L24: t += f(c, x)
-                Int result_2 = f(c, x);  SNK_KEEP(c, x); SNK_CHECK(24);
+                Int result_2 = f(c, x);  SNK_CHECK(24);
                 t = py::own::add<1>(t, result_2);  SNK_KEEP(t);
             }
         }
@@ -445,11 +444,11 @@ str inner_closure_7::operator()(C* self)
     if (n != none) {
         // L36: return n.upper() + f(self)
         str tmp_1 = (*n).upper();  SNK_KEEP(tmp_1); SNK_GC();
-        str result_1 = f(self);  SNK_KEEP(result_1, self); SNK_CHECK_GC(36);
+        str result_1 = f(self);  SNK_KEEP(result_1); SNK_CHECK_GC(36);
         return tmp_1 + result_1;
     }
     // L37: return f(self)
-    str result_2 = f(self);  SNK_KEEP(result_2, self); SNK_DROP(self); SNK_CHECK_GC(37);
+    str result_2 = f(self);  SNK_KEEP(result_2); SNK_DROP(self); SNK_CHECK_GC(37);
     return result_2;
 }
 
@@ -497,8 +496,7 @@ void main()
             str plain_1 = c->plain();  SNK_KEEP(plain_1); SNK_CHECK(113);
             Int more_1 = c->more(1);  SNK_CHECK(113);
             py::print(m_1, both_1, name_1, plain_1, more_1);
-                    SNK_KEEP(both_1, m_1, name_1, plain_1); SNK_DROP(name_1, plain_1);
-                    SNK_CHECK(113);
+                    SNK_DROP(name_1, plain_1); SNK_CHECK(113);
             // L114: print(c.fact(3))
             Int fact_1 = c->fact(3);  SNK_CHECK(114);
             py::print(fact_1);  SNK_CHECK(114);
@@ -506,16 +504,15 @@ void main()
             // L116: print(c, str(c))
             str print_arg1 = c->str_();  SNK_KEEP(print_arg1); SNK_CHECK(116);
             str print_text0 = c->str_();  SNK_CHECK(116);
-            py::print(print_text0, print_arg1);
-                    SNK_KEEP(print_arg1); SNK_DROP(print_arg1); SNK_CHECK(116);
+            py::print(print_text0, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK(116);
         }
     }
     // L117: print(B().go())
     Int go_1 = b_obj.make()->go();  SNK_KEEP(go_1); SNK_CHECK_GC(117);
-    py::print(go_1);  SNK_KEEP(go_1); SNK_CHECK_GC(117);
+    py::print(go_1);  SNK_CHECK_GC(117);
     // L118: print(C(1).add(y=1, x=2))
     Int add_3 = py::init(c_obj.make(), 1)->add(2, 1, 3);  SNK_KEEP(add_3); SNK_CHECK_GC(118);
-    py::print(add_3);  SNK_KEEP(add_3); SNK_CHECK_GC(118);
+    py::print(add_3);  SNK_CHECK_GC(118);
 }
 
 Int lambda_closure_0::operator()(C* a0, Int a1)

@@ -124,7 +124,7 @@ SNK_SMALL str Counter::format_(str spec)
     py::Unrooted unrooted_;  SNK_ROOTS(this, spec, (str) tmp_1);
     // L55: return format(self.n, spec)
     str tmp_1 = py::format_int(this->n, py::format(spec));
-            SNK_KEEP(tmp_1, spec); SNK_DROP(spec); SNK_CHECK_GC(55);
+            SNK_KEEP(tmp_1); SNK_DROP(spec); SNK_CHECK_GC(55);
     return py::format(tmp_1);
 }
 
@@ -347,8 +347,7 @@ void main()
     str describe_2 = c->describe();  SNK_KEEP(describe_2); SNK_CHECK(121);
     str _str_1 = s->str_();  SNK_KEEP(_str_1); SNK_CHECK(121);
     py::print(describe_1, describe_2, _str_1, c->area());
-            SNK_KEEP(_str_1, describe_1, describe_2); SNK_DROP(_str_1, describe_1, describe_2);
-            SNK_CHECK_GC(121);
+            SNK_DROP(_str_1, describe_1, describe_2); SNK_CHECK_GC(121);
     py::print(Shape::parts, Shape::parts, Shape::parts);  SNK_GC();
 
     Counter* a = py::init(py::make<Counter>(), 3);  SNK_KEEP(a);
@@ -357,9 +356,9 @@ void main()
     bool snk_u = a->eq_(py::init(counter_obj_1.make(), 3));  SNK_GC();
     str _format_1 = a->format_("04d");  SNK_CHECK(126);
     str snk_u_1 = py::format(_format_1);  SNK_KEEP(snk_u_1); SNK_GC();
-    str tmp_1 = str(repr_text(a));  SNK_KEEP(tmp_1, a); SNK_CHECK_GC(126);
+    str tmp_1 = str(repr_text(a));  SNK_KEEP(tmp_1); SNK_CHECK_GC(126);
     py::print(snk_u, a->eq_(b), snk_u_1, tmp_1);
-            SNK_KEEP(b, snk_u_1, tmp_1); SNK_DROP(snk_u_1, tmp_1); SNK_CHECK_GC(126);
+            SNK_KEEP(b); SNK_DROP(snk_u_1, tmp_1); SNK_CHECK_GC(126);
     dict<Counter*, str> seen = dict<Counter*, str>{{a, "x"},
             {py::init(py::make<Counter>(), 3), "y"}};  SNK_KEEP(seen);
     // L128: print(len(seen), seen[Counter(3)])
@@ -367,7 +366,7 @@ void main()
     str item_1{};
     SNK_REQUIRE(seen.item(py::init(py::make<Counter>(), 3), item_1), 128);
             SNK_KEEP(item_1); SNK_DROP(seen); SNK_GC();
-    py::print(snk_u_2, item_1);  SNK_KEEP(item_1, snk_u_2); SNK_DROP(item_1); SNK_CHECK_GC(128);
+    py::print(snk_u_2, item_1);  SNK_DROP(item_1); SNK_CHECK_GC(128);
 
     Point* p = py::init_rooted(point_obj.make(), 1, 5);  SNK_KEEP(p); SNK_GC();
     Point* p2 = py::init_rooted(point_obj_1.make(), 2, -1);  SNK_KEEP(p2); SNK_GC();
@@ -383,20 +382,18 @@ void main()
     list<Int> print_arg1 = py::init_rooted(bag_obj_1.make(), list<Int>{1, 2}, "b")->items;
             SNK_KEEP(print_arg1); SNK_GC();
     str print_text0_2 = bag->str_();  SNK_DROP(bag); SNK_CHECK(135);
-    py::print(print_text0_2, print_arg1);
-            SNK_KEEP(print_arg1); SNK_DROP(print_arg1); SNK_CHECK_GC(135);
+    py::print(print_text0_2, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(135);
     Rank* r1 = py::init_rooted(rank_obj.make(), 10, "a");  SNK_KEEP(r1); SNK_DROP(a); SNK_GC();
     Rank* r2 = py::init_rooted(rank_obj_1.make(), 20, "b");  SNK_KEEP(r2); SNK_DROP(b); SNK_GC();
-    py::print(r1, r1->lt_(r2), r1->le_(r1), r2->gt_(r1));
-            SNK_KEEP(r1, r2); SNK_DROP(r1, r2); SNK_CHECK_GC(138);
+    py::print(r1, r1->lt_(r2), r1->le_(r1), r2->gt_(r1));  SNK_DROP(r1, r2); SNK_CHECK_GC(138);
     // L139: print(Options(verbose=True))
     str _str_2 = py::init_rooted(options_obj.make(), true, 1)->str_();
             SNK_KEEP(_str_2); SNK_CHECK_GC(139);
-    py::print(_str_2);  SNK_KEEP(_str_2); SNK_DROP(_str_2); SNK_CHECK_GC(139);
+    py::print(_str_2);  SNK_DROP(_str_2); SNK_CHECK_GC(139);
     // L140: print(WithInitVar(3, 4))
     str _str_3 = py::init_rooted(withinitvar_obj.make(), 3, 4)->str_();
             SNK_KEEP(_str_3); SNK_CHECK_GC(140);
-    py::print(_str_3);  SNK_KEEP(_str_3); SNK_DROP(_str_3); SNK_CHECK_GC(140);
+    py::print(_str_3);  SNK_DROP(_str_3); SNK_CHECK_GC(140);
 
     // L142: print(Color.RED, Color["BLUE"], Color(2), Color.RED.name, Color.RED.value, len(Color))
     Color snk_u_3 = Color::RED;  SNK_KEEP(snk_u_3);
@@ -407,8 +404,7 @@ void main()
                 SNK_CHECK_GC(142);
     }
     py::print(snk_u_3, snk_u_4, static_cast<Color>(member_1), str(enum_name_(Color::RED)),
-            enum_value_(Color::RED), 3);
-            SNK_KEEP(snk_u_3, snk_u_4); SNK_DROP(snk_u_3, snk_u_4); SNK_CHECK_GC(142);
+            enum_value_(Color::RED), 3);  SNK_DROP(snk_u_3, snk_u_4); SNK_CHECK_GC(142);
     // L143: print([x for x in Color], Color.RED == Color.RED, Color.RED is Color.RED)
     list<Color> comp;  SNK_KEEP(comp);
     {
@@ -417,7 +413,7 @@ void main()
             comp.append(x);
         }
     }
-    py::print(comp, true, true);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(143);
+    py::print(comp, true, true);  SNK_DROP(comp); SNK_CHECK_GC(143);
     py::print(enum_value_(Level::HIGH).value() + 1,
             enum_value_(Level::LOW) < enum_value_(Level::HIGH), enum_value_(Level::LOW),
             str(to_text(Level::HIGH)));  SNK_CHECK_GC(144);
@@ -426,7 +422,7 @@ void main()
             enum_value_(Suit::SPADES) == spades);  SNK_DROP(spades); SNK_CHECK_GC(146);
     Perm p3 = Perm::R | Perm::X;  SNK_KEEP(p3);
     py::print(p3, enum_contains_(p3, Perm::R), enum_contains_(p3, Perm::W), enum_value_(p3) != 0,
-            3);  SNK_KEEP(p3); SNK_DROP(p3); SNK_GC();
+            3);  SNK_DROP(p3); SNK_GC();
 
     py::print(py::type_attr_name(py::type_of(c)), py::type_of(c) == &Circle::descriptor, true,
             true);  SNK_CHECK_GC(150);
@@ -455,7 +451,7 @@ void main()
         comp_2.append(f->name);
     }
             SNK_DROP(tmp_2);
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(158);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(158);
     py::print(py::same_object(py::init_rooted(point_obj_4.make(), 1, 0),
             py::init_rooted(point_obj_5.make(), 1, 0)), py::same_object(c, c),
             !py::same_object(c, s));  SNK_DROP(c, s); SNK_GC();

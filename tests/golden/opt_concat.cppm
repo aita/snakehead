@@ -122,8 +122,8 @@ template <> inline str total<Int>(list<Int> xs)
     str out_ = "of ";  SNK_ROOTS(xs, out_, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(105);
         // L106: out = out + str(x) + " "
-        str tmp_1 = py::to_str(x);  SNK_KEEP(x); SNK_CHECK(106);
-        out_ = py::own::append(out_, out_room, tmp_1, " ");  SNK_KEEP(out_, out_);
+        str tmp_1 = py::to_str(x);  SNK_CHECK(106);
+        out_ = py::own::append(out_, out_room, tmp_1, " ");  SNK_KEEP(out_);
     }
     return py::format("(", out_, ")", py::len(xs));
 }
@@ -136,7 +136,7 @@ template <> inline str total<str>(list<str> xs)
     out_room = 0;
     str out_ = "of ";  SNK_ROOTS(xs, out_, (str) x);
     for (str x : xs) {  SNK_KEEP(x); SNK_GC_POLL(105);
-        out_ = py::own::append(out_, out_room, x, " ");  SNK_KEEP(out_, out_, x);
+        out_ = py::own::append(out_, out_room, x, " ");  SNK_KEEP(out_);
     }
     return py::format("(", out_, ")", py::len(xs));
 }

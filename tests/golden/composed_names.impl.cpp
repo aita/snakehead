@@ -128,7 +128,7 @@ SNK_SMALL void main()
 
     // L36: print(enum_case())
     str enum_case_1 = composed_names::enum_case();  SNK_KEEP(enum_case_1); SNK_CHECK_GC(36);
-    py::print(enum_case_1);  SNK_KEEP(enum_case_1); SNK_DROP(enum_case_1); SNK_CHECK_GC(36);
+    py::print(enum_case_1);  SNK_DROP(enum_case_1); SNK_CHECK_GC(36);
     // L37: print(generator_case())
     Int generator_case_1 = composed_names::generator_case();  SNK_CHECK(37);
     py::print(generator_case_1);  SNK_CHECK_GC(37);

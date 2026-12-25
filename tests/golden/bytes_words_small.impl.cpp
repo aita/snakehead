@@ -72,8 +72,7 @@ void read(bytes data, Int i)
         Int tmp_1 = py::structs::read_int(data, part_struct_at_3, 1, true);
         Int tmp_2 = py::structs::read_uint(data, part_struct_at_3 + 1, 1, true);
         std::pair<Int, Int> part_struct_struct = std::pair<Int, Int>{tmp_1, tmp_2};
-        py::print(i, part_struct_item, part_struct_item_2, part_struct_struct);
-                SNK_KEEP(i); SNK_CHECK_GC(8);
+        py::print(i, part_struct_item, part_struct_item_2, part_struct_struct);  SNK_CHECK_GC(8);
         // L9: print(i, struct.unpack_from("<i", data, i)[0], struct.unpack_from(">i", data, i)[0],
         //         struct.unpack_from("<I", data, i)[0])
         Int part_struct_at_4;  SNK_KEEP(part_struct_at_4);
@@ -113,12 +112,11 @@ void read(bytes data, Int i)
         }
         std::int64_t part_struct_item_5 =
                 py::structs::read_uint(data, part_struct_at_6, 4, true).value();
-        py::print(i, part_struct_item_3, part_struct_item_4, part_struct_item_5);
-                SNK_KEEP(i); SNK_CHECK_GC(9);
+        py::print(i, part_struct_item_3, part_struct_item_4, part_struct_item_5);  SNK_CHECK_GC(9);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L11: print(i, e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
-        py::print(i, tmp_3);  SNK_KEEP(i, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(11);
+        py::print(i, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(11);
     } SNK_END_TRY
     // L12: print(i, int.from_bytes(data[i : i + 2], "little"), int.from_bytes(data[i : i + 2],
     //         "big", signed=True),
@@ -131,7 +129,7 @@ void read(bytes data, Int i)
         // L12: int.from_bytes(data[i : i + 2], "little"), int.from_bytes(data[i : i + 2], "big",
         //         signed=True),
         Int tmp_4 = py::int_from_bytes(data.slice(i, i + 2), "little", false);
-                SNK_KEEP(tmp_4, i); SNK_CHECK_GC(12);
+                SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
         part_bytes_word = static_cast<std::int64_t>(tmp_4.low_bits() & 65535ULL);
     }
     Int part_bytes_word_2;  SNK_KEEP(part_bytes_word_2);
@@ -139,7 +137,7 @@ void read(bytes data, Int i)
         part_bytes_word_2 = py::structs::read_int(data, i, 2, false);  SNK_KEEP(part_bytes_word_2);
     } else {
         part_bytes_word_2 = py::int_from_bytes(data.slice(i, i + 2), "big", true);
-                SNK_KEEP(part_bytes_word_2, i); SNK_CHECK_GC(12);
+                SNK_KEEP(part_bytes_word_2); SNK_CHECK_GC(12);
     }
     std::int64_t part_bytes_word_3;
     if (0 <= i && 0 <= py::small(py::len(data).value() - 3) - i) {
@@ -148,7 +146,7 @@ void read(bytes data, Int i)
         // L13: int.from_bytes(data[i : i + 3], "big"), int.from_bytes(data[i : i + 4], "little",
         //         signed=True))
         Int tmp_5 = py::int_from_bytes(data.slice(i, i + 3), "big", false);
-                SNK_KEEP(tmp_5, i); SNK_CHECK_GC(13);
+                SNK_KEEP(tmp_5); SNK_CHECK_GC(13);
         part_bytes_word_3 = static_cast<std::int64_t>(tmp_5.low_bits() & 16777215ULL);
     }
     Int part_bytes_word_4;  SNK_KEEP(part_bytes_word_4);
@@ -156,11 +154,11 @@ void read(bytes data, Int i)
         part_bytes_word_4 = py::structs::read_int(data, i, 4, true);  SNK_KEEP(part_bytes_word_4);
     } else {
         part_bytes_word_4 = py::int_from_bytes(data.slice(i, i + 4), "little", true);
-                SNK_KEEP(part_bytes_word_4, i); SNK_CHECK_GC(13);
+                SNK_KEEP(part_bytes_word_4); SNK_CHECK_GC(13);
     }
             SNK_DROP(data);
     py::print(i, part_bytes_word, part_bytes_word_2, part_bytes_word_3, part_bytes_word_4);
-            SNK_KEEP(i, part_bytes_word_2, part_bytes_word_4); SNK_DROP(i); SNK_CHECK_GC(12);
+            SNK_DROP(i); SNK_CHECK_GC(12);
 }
 
 // L16: def write(out: bytearray, i: int, v: int) -> None:
@@ -192,8 +190,7 @@ void write(bytearray out_, Int i, Int v)
             py::structs::write_int(part_struct_buffer, part_struct_at, 4, true, part_struct_value1);
         } else {
             py::structs::write_bytes(part_struct_buffer, part_struct_at, 4,
-                    py::bytes_literal<"">());
-                    SNK_KEEP(part_struct_at, part_struct_buffer); SNK_GC();
+                    py::bytes_literal<"">());  SNK_GC();
             // L18: struct.pack_into("<i", out, i, v)
             Int _int_1 = ::snk::struct_::_int(part_struct_value1, "i", 4, true);  SNK_CHECK(18);
             py::structs::write_int(part_struct_buffer, part_struct_at, 4, true, _int_1);
@@ -225,8 +222,7 @@ void write(bytearray out_, Int i, Int v)
                     part_struct_value2);
         } else {
             py::structs::write_bytes(part_struct_buffer_2, part_struct_at_2, 4,
-                    py::bytes_literal<"">());
-                    SNK_KEEP(part_struct_at_2, part_struct_buffer_2); SNK_GC();
+                    py::bytes_literal<"">());  SNK_GC();
             // L19: struct.pack_into(">Hh", out, i, v, v)
             Int _int_2 = ::snk::struct_::_int(part_struct_value1_2, "H", 2, false);  SNK_CHECK(19);
             py::structs::write_int(part_struct_buffer_2, part_struct_at_2, 2, false, _int_2);
@@ -239,7 +235,7 @@ void write(bytearray out_, Int i, Int v)
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L21: print(i, v, e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
-        py::print(i, v, tmp_1);  SNK_KEEP(i, tmp_1, v); SNK_DROP(tmp_1); SNK_CHECK_GC(21);
+        py::print(i, v, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(21);
     } SNK_END_GUARD  SNK_DROP(i, v); SNK_PASS();
     py::print(out_.hex());  SNK_DROP(out_); SNK_CHECK_GC(22);
 }
@@ -290,7 +286,7 @@ void main()
     for (std::int64_t i_2 = 0; i_2 < 24; i_2++) {  SNK_GC();
         comp.append(py::small(py::mod64(i_2 * 29, 128)));
     }
-    bytes data = bytes::of_ints(comp);  SNK_KEEP(data, comp); SNK_DROP(comp); SNK_CHECK_GC(35);
+    bytes data = bytes::of_ints(comp);  SNK_KEEP(data); SNK_DROP(comp); SNK_CHECK_GC(35);
     Int i;  SNK_KEEP(i);
     {
         auto&& held = [] {
@@ -362,7 +358,7 @@ void main()
             SNK_KEEP(total_2); SNK_CHECK_GC(41);
     Int total_3 = bytes_words_small::total(data.slice(0, 7));
             SNK_KEEP(total_3); SNK_DROP(data); SNK_CHECK_GC(41);
-    py::print(total_1, total_2, total_3);  SNK_KEEP(total_1, total_2, total_3); SNK_CHECK_GC(41);
+    py::print(total_1, total_2, total_3);  SNK_CHECK_GC(41);
 }
 
 // bytes_words_small.py's top, which the initialisation runs.

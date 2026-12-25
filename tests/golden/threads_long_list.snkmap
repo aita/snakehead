@@ -74,11 +74,11 @@ l 311 315
 317 569 with _counter_lock:
 318 572 if target != "":
 320 573 return f"Thread-{n} ({target})"
-326 574 return f"Thread-{n}"
-335 30 TIMEOUT_MAX: float = 9223372036.0
-339 400 _counter_lock = Lock()
-341 401 _counter: int = 0
-346 30 TIMEOUT_MAX: float = 9223372036.0
+325 574 return f"Thread-{n}"
+334 30 TIMEOUT_MAX: float = 9223372036.0
+338 400 _counter_lock = Lock()
+340 401 _counter: int = 0
+345 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_long_list.cppm threads_long_list.py
 34 9 class Node:
 68 88 pairs.sort(reverse=i % 2 == 0, key=lambda p: p[0])
@@ -118,73 +118,73 @@ f 60 71 33 churn
 105 57 MIDDLE.insert((i * 13) % 90, held.pop())
 110 58 churn(i)
 114 59 MIDDLE.extend(held)
-f 76 116 40 moves
-118 88 pairs.sort(reverse=i % 2 == 0, key=lambda p: p[0])
-f 119 123 88 <lambda>
-127 62 def slices(k: int) -> None:
-132 64 mine = OWN[k]
-136 65 pairs = PAIRS[k]
-139 66 total = 0
-146 67 for i in range(60):
-149 68 cut = mine[10:40]
-150 69 del mine[10:40]
-151 70 churn(i)
-153 71 total += sum([whole(x) for x in cut])
-161 72 mine[5:5] = cut
-163 73 mine[20:22] = [mine[21], mine[20], fresh(i)]
-172 75 gone = mine[580]
-175 76 mine[570:590] = mine[570:580] + mine[581:589]
-176 77 churn(i)
-178 78 total += whole(gone)
-181 79 last = mine[-1]
-184 80 del mine[-1:-61:-2]
-185 81 churn(i)
-187 82 total += whole(last)
-189 83 mine[1::50] = [fresh(j) for j in range(len(mine[1::50]))]
-220 84 for j in range(32):
-224 85 mine.append(fresh(j + i))
-229 86 mine.remove(mine[7])
-232 88 pairs.sort(reverse=i % 2 == 0, key=lambda p: p[0])
-234 89 pairs.append((i, fresh(i)))
-237 90 total += whole(pairs.pop(3)[1])
-241 91 if i % 4 == 3:
-243 92 kept = mine[-1]
-246 93 again = mine[:]
-248 94 mine.clear()
-249 95 churn(i)
-251 96 total += whole(kept)
-253 97 mine.extend(again)
-257 98 for x in mine:
-260 99 total += whole(x)
-264 100 for p in pairs:
-266 101 total += whole(p[1])
-270 102 with LOCK:
-273 103 TOTAL.append(total)
-l 272 274
-276 102 with LOCK:
-f 128 277 62 slices
-280 106 def main() -> None:
-286 107 for i in range(SIZE):
-311 108 MIDDLE.append(fresh(i))
-325 109 for k in range(3):
-329 110 OWN.append([fresh(i) for i in range(SIZE)])
-360 111 PAIRS.append([(i * 7 % 50, fresh(i)) for i in range(50)])
-372 112 threads = [Thread(target=moves, args=(k,)) for k in range(3)]
-387 113 threads += [Thread(target=slices, args=(k,)) for k in range(3)]
-402 114 for t in threads:
-404 115 t.start()
-406 116 for t in threads:
-408 117 t.join()
-412 118 print(len(MIDDLE), sorted([whole(x) for x in MIDDLE]) == list(range(SIZE)))
-455 119 print(len(TOTAL), len(set(TOTAL)), TOTAL[0], [len(x) for x in OWN])
-f 281 471 106 main
-474 2 """A list that threads share, longer than the collector traces in one piece, changed while it is partway through
-480 15 SIZE = 600
-481 16 MIDDLE: list[Node] = []
-483 17 OWN: list[list[Node]] = []
-485 18 PAIRS: list[list[tuple[int, Node]]] = []
-488 19 TOTAL: list[int] = []
-490 20 LOCK = Lock()
-494 122 main()
-f 475 495 1 <module>
-499 2 """A list that threads share, longer than the collector traces in one piece, changed while it is partway through
+f 76 115 40 moves
+117 88 pairs.sort(reverse=i % 2 == 0, key=lambda p: p[0])
+f 118 122 88 <lambda>
+126 62 def slices(k: int) -> None:
+131 64 mine = OWN[k]
+135 65 pairs = PAIRS[k]
+138 66 total = 0
+145 67 for i in range(60):
+148 68 cut = mine[10:40]
+149 69 del mine[10:40]
+150 70 churn(i)
+152 71 total += sum([whole(x) for x in cut])
+160 72 mine[5:5] = cut
+162 73 mine[20:22] = [mine[21], mine[20], fresh(i)]
+171 75 gone = mine[580]
+174 76 mine[570:590] = mine[570:580] + mine[581:589]
+175 77 churn(i)
+177 78 total += whole(gone)
+180 79 last = mine[-1]
+183 80 del mine[-1:-61:-2]
+184 81 churn(i)
+186 82 total += whole(last)
+188 83 mine[1::50] = [fresh(j) for j in range(len(mine[1::50]))]
+219 84 for j in range(32):
+223 85 mine.append(fresh(j + i))
+228 86 mine.remove(mine[7])
+231 88 pairs.sort(reverse=i % 2 == 0, key=lambda p: p[0])
+233 89 pairs.append((i, fresh(i)))
+236 90 total += whole(pairs.pop(3)[1])
+240 91 if i % 4 == 3:
+242 92 kept = mine[-1]
+245 93 again = mine[:]
+247 94 mine.clear()
+248 95 churn(i)
+250 96 total += whole(kept)
+252 97 mine.extend(again)
+256 98 for x in mine:
+259 99 total += whole(x)
+263 100 for p in pairs:
+265 101 total += whole(p[1])
+269 102 with LOCK:
+272 103 TOTAL.append(total)
+l 271 273
+275 102 with LOCK:
+f 127 276 62 slices
+279 106 def main() -> None:
+285 107 for i in range(SIZE):
+310 108 MIDDLE.append(fresh(i))
+324 109 for k in range(3):
+328 110 OWN.append([fresh(i) for i in range(SIZE)])
+359 111 PAIRS.append([(i * 7 % 50, fresh(i)) for i in range(50)])
+371 112 threads = [Thread(target=moves, args=(k,)) for k in range(3)]
+386 113 threads += [Thread(target=slices, args=(k,)) for k in range(3)]
+401 114 for t in threads:
+403 115 t.start()
+405 116 for t in threads:
+407 117 t.join()
+411 118 print(len(MIDDLE), sorted([whole(x) for x in MIDDLE]) == list(range(SIZE)))
+453 119 print(len(TOTAL), len(set(TOTAL)), TOTAL[0], [len(x) for x in OWN])
+f 280 468 106 main
+471 2 """A list that threads share, longer than the collector traces in one piece, changed while it is partway through
+477 15 SIZE = 600
+478 16 MIDDLE: list[Node] = []
+480 17 OWN: list[list[Node]] = []
+482 18 PAIRS: list[list[tuple[int, Node]]] = []
+485 19 TOTAL: list[int] = []
+487 20 LOCK = Lock()
+491 122 main()
+f 472 492 1 <module>
+496 2 """A list that threads share, longer than the collector traces in one piece, changed while it is partway through

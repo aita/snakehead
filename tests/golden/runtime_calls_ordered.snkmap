@@ -46,9 +46,9 @@ f 55 59 19 both
 166 51 LOG[0] += d.setdefault(K(9), 4) + d.pop(K(9))
 171 52 print("n", LOG)
 173 53 LOG[0] += 1 if set(d) == set(e) else 0
-185 54 print("o", LOG)
-f 63 186 23 main
-189 3 LOG = [1]
-195 57 main()
-f 190 196 1 <module>
-200 3 LOG = [1]
+182 54 print("o", LOG)
+f 63 183 23 main
+186 3 LOG = [1]
+192 57 main()
+f 187 193 1 <module>
+197 3 LOG = [1]

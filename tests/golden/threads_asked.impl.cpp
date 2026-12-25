@@ -86,7 +86,7 @@ Int total(list<Int> xs)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(36);
@@ -199,7 +199,7 @@ std::pair<Int, Int> tolerant(list<Int> xs, Int rounds)
                     (Int) item_1, (Int) x, (Int) item_2);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1, _from_1, _to_1); SNK_GC();
+                SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(62);
@@ -214,9 +214,9 @@ std::pair<Int, Int> tolerant(list<Int> xs, Int rounds)
                         Int item_1{};
                         SNK_REQUIRE(xs.item_asked(xs_own_1, i, item_1), 66);  SNK_KEEP(item_1);
                         if (item_1 != 7) {
-                            bad += 1;  SNK_KEEP(bad); SNK_GC_BIG(bad); SNK_KEEP(bad);
+                            bad += 1;  SNK_KEEP(bad); SNK_GC_BIG(bad);
                         }
-                        good += 1;  SNK_KEEP(good); SNK_GC_BIG(good); SNK_KEEP(good);
+                        good += 1;  SNK_KEEP(good); SNK_GC_BIG(good);
                     }
                 }
             } SNK_EXCEPT(IndexError) {
@@ -234,7 +234,7 @@ std::pair<Int, Int> tolerant(list<Int> xs, Int rounds)
             } SNK_END_TRY
             for (Int x : xs.each_asked(xs_own_1)) {  SNK_KEEP(x); SNK_POLL(76);
                 if (x != 7) {
-                    bad += 1;  SNK_KEEP(bad); SNK_GC_BIG(bad); SNK_KEEP(bad);
+                    bad += 1;  SNK_KEEP(bad); SNK_GC_BIG(bad);
                 }
             }
         }
@@ -254,9 +254,9 @@ std::pair<Int, Int> tolerant(list<Int> xs, Int rounds)
                             Int item_2{};
                             SNK_REQUIRE(xs.item_asked(xs_own_1, i, item_2), 66);  SNK_KEEP(item_2);
                             if (item_2 != 7) {
-                                bad += 1;  SNK_KEEP(bad); SNK_GC_BIG(bad); SNK_KEEP(bad);
+                                bad += 1;  SNK_KEEP(bad); SNK_GC_BIG(bad);
                             }
-                            good += 1;  SNK_KEEP(good); SNK_GC_BIG(good); SNK_KEEP(good);
+                            good += 1;  SNK_KEEP(good); SNK_GC_BIG(good);
                         }
                     }
                 } SNK_EXCEPT(IndexError) {
@@ -274,7 +274,7 @@ std::pair<Int, Int> tolerant(list<Int> xs, Int rounds)
                 } SNK_END_TRY
                 for (Int x : xs.each_asked(xs_own_1)) {  SNK_KEEP(x); SNK_POLL(76);
                     if (x != 7) {
-                        bad += 1;  SNK_KEEP(bad); SNK_GC_BIG(bad); SNK_KEEP(bad);
+                        bad += 1;  SNK_KEEP(bad); SNK_GC_BIG(bad);
                     }
                 }
             }
@@ -345,7 +345,7 @@ Int shares_by_field(list<Int> own, ::snk::threading::Event* go)
             SNK_ROOTS(own, go, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(105);
@@ -417,7 +417,7 @@ Int shares_by_call(list<Int> own, ::snk::threading::Event* go)
             SNK_ROOTS(own, go, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(119);
@@ -493,7 +493,7 @@ Int shares_by_start(list<Int> own)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(134);
@@ -610,7 +610,7 @@ Int shares_by_closure(list<Int> own)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(161);
@@ -694,7 +694,7 @@ Int tables(dict<Int, Int> d, dict<str, Int> names, dict<Int, Cell*> cells, list<
                     (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(176);
@@ -790,7 +790,7 @@ void fill(Box* box, Int n)
             SNK_ROOTS(box, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(196);
@@ -943,7 +943,7 @@ void main()
     Int total_1 = threads_asked::total(list<Int>{1, 2, 3, 4});
             SNK_KEEP(total_1); SNK_CHECK_GC(257);
     Int total_2 = threads_asked::total(list<Int>());  SNK_KEEP(total_2); SNK_CHECK_GC(257);
-    py::print(total_1, total_2);  SNK_KEEP(total_1, total_2); SNK_CHECK_GC(257);
+    py::print(total_1, total_2);  SNK_CHECK_GC(257);
     // L258: print(nested([Cell(i) for i in range(20)]))
     list<Cell*> comp;  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 20; ) {  SNK_GC_POLL(258);
@@ -974,8 +974,8 @@ void main()
     t->join(Optional<double>{py::nothing});  SNK_CHECK(266);
     // L267: print(SHARED.count > 0, set(shared))
     bool snk_u = py::load(py::load_global(threads_asked::SHARED)->count) > 0;
-    set<Int> tmp_1 = py::set_of(shared);  SNK_KEEP(tmp_1, shared); SNK_CHECK_GC(267);
-    py::print(snk_u, tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(267);
+    set<Int> tmp_1 = py::set_of(shared);  SNK_KEEP(tmp_1); SNK_CHECK_GC(267);
+    py::print(snk_u, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(267);
     // L268: print(total(shared) > 0, nested(CELLS))
     Int total_3 = threads_asked::total(shared);
             SNK_KEEP(total_3); SNK_DROP(shared); SNK_CHECK(268);
@@ -989,8 +989,7 @@ void main()
     // L272: print(tables(d, names, cells, [], 700), len(d), names)
     Int tables_1 = threads_asked::tables(d, names, cells, list<Int>(), 700);
             SNK_KEEP(tables_1); SNK_CHECK_GC(272);
-    py::print(tables_1, py::len(d), names);
-            SNK_KEEP(names, tables_1); SNK_DROP(d); SNK_CHECK_GC(272);
+    py::print(tables_1, py::len(d), names);  SNK_DROP(d); SNK_CHECK_GC(272);
     py::store(py::load_global(threads_asked::SHARED)->table,
             py::stored<dict<Int, Int>>(py::load_global(threads_asked::SHARED), dict<Int, Int>()));
             SNK_GC();
@@ -1051,7 +1050,7 @@ void main()
             Int shares_by_closure_1 = threads_asked::shares_by_closure(list<Int>{7} * 1500);
                     SNK_CHECK(293);
             py::print(with_drain_1, with_drain_2, shares_by_start_1, shares_by_closure_1);
-                    SNK_KEEP(shares_by_start_1, with_drain_1, with_drain_2); SNK_CHECK(293);
+                    SNK_CHECK(293);
         }
     }
 }

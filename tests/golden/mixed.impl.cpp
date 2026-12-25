@@ -222,7 +222,7 @@ void main()
     Node* chain_1 = mixed::chain(5);  SNK_CHECK(78);
     Int length_1 = mixed::length(chain_1);  SNK_KEEP(length_1); SNK_CHECK(78);
     Int length_2 = mixed::length(nullptr);  SNK_CHECK(78);
-    py::print(length_1, length_2);  SNK_KEEP(length_1); SNK_CHECK_GC(78);
+    py::print(length_1, length_2);  SNK_CHECK_GC(78);
     auto held = mixed::minmax(list<Int>{5, -3, 9, 0, 9, -7});  SNK_KEEP(held);
     auto& [lo, hi] = held;  SNK_CHECK(79);
     py::print("minmax", lo, hi);  SNK_CHECK_GC(80);
@@ -236,7 +236,7 @@ void main()
     Int v;  SNK_KEEP(v);
     mixed::evens* evens_1 = py::make<mixed::evens>(7);  SNK_KEEP(evens_1);
     while (evens_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(83);
-        py::print("even", v);  SNK_KEEP(v); SNK_CHECK(84);
+        py::print("even", v);  SNK_CHECK(84);
     }
             SNK_KEEP(v); SNK_DROP(evens_1); SNK_CHECK(83);
     double y = 2.0;

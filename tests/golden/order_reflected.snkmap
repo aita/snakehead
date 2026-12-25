@@ -200,16 +200,16 @@ f 277 290 80 <lambda>
 435 71 print(shown(sorted(vs)))
 440 72 print(shown(sorted(vs, reverse=True)))
 445 73 print(min(vs).n, max(vs).n, min(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
-469 74 heap: list[Version] = []
-470 75 for x in vs:
-471 76 heapq.heappush(heap, x)
-474 77 print(shown(heap))
-477 78 print(shown([heapq.heappop(heap) for _ in vs]))
-487 79 vs.sort()
-489 80 print(bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
-500 81 print(Alone(1) < Alone(2), Alone(1) > Alone(2))
-f 294 511 63 main
-514 4 import bisect
-518 84 main()
-f 515 519 1 <module>
-523 4 import bisect
+466 74 heap: list[Version] = []
+467 75 for x in vs:
+468 76 heapq.heappush(heap, x)
+471 77 print(shown(heap))
+474 78 print(shown([heapq.heappop(heap) for _ in vs]))
+484 79 vs.sort()
+486 80 print(bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
+496 81 print(Alone(1) < Alone(2), Alone(1) > Alone(2))
+f 294 507 63 main
+510 4 import bisect
+514 84 main()
+f 511 515 1 <module>
+519 4 import bisect

@@ -34,26 +34,26 @@ f 67 82 20 part
 96 30 n += 1
 102 31 if i < len(xs) - 1 and xs[i + 1] == 0 and i in d and d[i] > 1:
 109 32 n += 10
-117 33 if xs[i] == 0 and i >= 0 and xs[-i] == 0:
-120 34 n += 100
-125 35 if i > 1 and (m := xs[i - 2]) > 0 and m < 9:
-128 36 n += m * 1000
-131 37 return n
-f 86 132 27 near
-135 40 def main() -> None:
-139 41 far = 2**63 - 1
-144 42 lists: list[list[int]] = [[], [5], [5, 6, 7]]
-146 43 for xs in lists:
-147 44 for i in (0, 1, 2, 3, -1, -2, -3, -4, far, -far, -far - 1, far + 1, 10**30, -(10**30)):
-160 45 print(i, at(xs, i), put(list(xs), i), part([(x, f"<{x}>") for x in xs], i))
-173 46 for k in range(-4, 5):
-177 47 print(k, at(xs, k), end=" ")
-181 48 print()
-184 49 ys = [0, 1, 0, 0, 3, 0]
-186 50 print([near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
-219 51 try:
-220 52 near(ys, 6, {})
-l 220 221
-223 54 print(e)
-l 222 225
-f 136 226 40 main
+116 33 if xs[i] == 0 and i >= 0 and xs[-i] == 0:
+119 34 n += 100
+124 35 if i > 1 and (m := xs[i - 2]) > 0 and m < 9:
+127 36 n += m * 1000
+130 37 return n
+f 86 131 27 near
+134 40 def main() -> None:
+138 41 far = 2**63 - 1
+143 42 lists: list[list[int]] = [[], [5], [5, 6, 7]]
+145 43 for xs in lists:
+146 44 for i in (0, 1, 2, 3, -1, -2, -3, -4, far, -far, -far - 1, far + 1, 10**30, -(10**30)):
+159 45 print(i, at(xs, i), put(list(xs), i), part([(x, f"<{x}>") for x in xs], i))
+171 46 for k in range(-4, 5):
+175 47 print(k, at(xs, k), end=" ")
+179 48 print()
+182 49 ys = [0, 1, 0, 0, 3, 0]
+184 50 print([near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
+217 51 try:
+218 52 near(ys, 6, {})
+l 218 219
+221 54 print(e)
+l 220 223
+f 135 224 40 main

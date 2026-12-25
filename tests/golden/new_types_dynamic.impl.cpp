@@ -44,9 +44,9 @@ void snk_h_top()
     Int g_1 = new_types_dynamic::g(4);  SNK_KEEP(g_1); SNK_CHECK_GC(15);
     Int g_2 = new_types_dynamic::g(1);  SNK_KEEP(g_2); SNK_CHECK(15);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "type", {py::box(g_2)});
-            SNK_KEEP(tmp_1, g_2); SNK_CHECK_GC(15);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
     py::print(snk_u, g_1, tmp_1, py::box(list<Any>{py::box(Int(2))}));
-            SNK_KEEP(g_1, snk_u, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+            SNK_DROP(tmp_1); SNK_CHECK_GC(15);
 }
 
 // The module's initialisation (new_types_dynamic.py's top): it runs once, at the first import of

@@ -124,8 +124,7 @@ void main()
             SNK_KEEP(rewound_2); SNK_CHECK(79);
     bytes read_3 = rewound_2->read(Optional<Int>{py::some, -1});
             SNK_DROP(rewound_2); SNK_CHECK(79);
-    py::print(read_1, read_2, read_3);
-            SNK_KEEP(read_1, read_2); SNK_DROP(read_1, read_2); SNK_CHECK_GC(79);
+    py::print(read_1, read_2, read_3);  SNK_DROP(read_1, read_2); SNK_CHECK_GC(79);
     Tape* t = py::init(py::make<Tape>());  SNK_KEEP(t);
     types_closable::finish<Tape*>(t);  SNK_CHECK(81);
     // L82: print(rewound(t).tell())
@@ -152,8 +151,7 @@ void main()
     str greet_1 = g->greet("you", 1);  SNK_KEEP(greet_1); SNK_CHECK(88);
     str greet_2 = g->greet("me", 1);  SNK_KEEP(greet_2); SNK_CHECK(88);
     str greet_3 = g->greet("you", 2);  SNK_CHECK(88);
-    py::print(greet_1, greet_2, greet_3);
-            SNK_KEEP(greet_1, greet_2); SNK_DROP(greet_1, greet_2); SNK_CHECK_GC(88);
+    py::print(greet_1, greet_2, greet_3);  SNK_DROP(greet_1, greet_2); SNK_CHECK_GC(88);
 }
 
 // types_closable.py's top, which the initialisation runs.

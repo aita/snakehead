@@ -35,22 +35,22 @@ f 116 120 30 setname
 169 53 print(NAME)
 170 54 setname("x")
 172 55 print(NAME.upper(), len(NAME))
-178 56 b: Base = Sub()
-180 57 print(b.get().upper())
-183 58 try:
-185 59 print(Base().get().upper())
-l 184 188
-190 61 print(e)
-l 189 192
-193 62 if NAME is not None:
-195 63 print(NAME + "!")
-201 64 x: str | Any = "q"
-202 65 x = None
-203 66 if x is None:
-204 67 x = "w"
-206 68 print(x.upper())
-f 124 207 45 main
-210 27 NAME: str | Any = None
-f 211 215 1 <module>
-238 45 def main() -> None:
-243 72 main()
+177 56 b: Base = Sub()
+179 57 print(b.get().upper())
+182 58 try:
+184 59 print(Base().get().upper())
+l 183 187
+189 61 print(e)
+l 188 191
+192 62 if NAME is not None:
+194 63 print(NAME + "!")
+200 64 x: str | Any = "q"
+201 65 x = None
+202 66 if x is None:
+203 67 x = "w"
+205 68 print(x.upper())
+f 124 206 45 main
+209 27 NAME: str | Any = None
+f 210 214 1 <module>
+237 45 def main() -> None:
+242 72 main()

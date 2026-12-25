@@ -61,16 +61,16 @@ void tried(bytes b, Int o)
     } else {
         // L11: int.from_bytes(b[o : o + 1], "little"), int.from_bytes(b[o - 1 : o + 1], "little"))
         Int tmp_2 = py::int_from_bytes(b.slice(o, o + 1), "little", false);
-                SNK_KEEP(tmp_2, o); SNK_CHECK_GC(11);
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
         part_bytes_word = static_cast<std::int64_t>(tmp_2.low_bits() & 255ULL);
     }
     Int tmp_3 = py::int_from_bytes(b.slice(o - 1, o + 1), "little", false);
             SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
-    py::print(part_bytes_word, tmp_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
+    py::print(part_bytes_word, tmp_3);  SNK_CHECK_GC(11);
     SNK_TRY {
         // L13: struct.pack_into("<H", bytearray(b), o, 1)
         bytearray part_struct_buffer = bytearray::of_view(b);
-                SNK_KEEP(part_struct_buffer, b); SNK_GC();
+                SNK_KEEP(part_struct_buffer); SNK_GC();
         Int part_struct_offset = o;
         Int part_struct_at_2;  SNK_KEEP(part_struct_at_2);
         if (0 <= part_struct_offset && 0 <= py::small(py::len(part_struct_buffer).value() - 2) -
@@ -143,7 +143,7 @@ void main()
             // L30: print(code, v[0], v[1])
             Int _item_1 = v->_item(0);  SNK_CHECK(30);
             Int _item_2 = v->_item(1);  SNK_CHECK(30);
-            py::print(code, _item_1, _item_2);  SNK_KEEP(code); SNK_CHECK(30);
+            py::print(code, _item_1, _item_2);  SNK_CHECK(30);
             SNK_TRY {
                 v->_put(0, py::text_has("bB", code) ? Int(300) : code == "h" ? Int(-40000)
                         : code == "H" ? Int(70000) : py::text_has("ILQ", code) ? Int(-1) : Int(6));

@@ -329,7 +329,7 @@ void main()
             comp.append(py::small(len_of_comp));
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(8);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(8);
     // L11: print(
     //          sum(g17 + sum(g16 + sum(g15 + sum(g14 + sum(g13 + sum(g12 + sum(g11 + sum(g10 +
     //         sum(g9 + sum(g8 + sum(g7 + sum(g6 + sum(g5 + sum(g4 + sum(g3 + sum(g2 + sum(g1 +
@@ -949,7 +949,7 @@ void main()
             SNK_KEEP(c1_from_1, c1_to_1);
     if (c1_cut_1) {
         py::RangeLoop<true> c1_range_1 = py::RangeLoop<true>(c1_from_1, c1_to_1, 1);
-                SNK_KEEP(c1_range_1, c1_from_1, c1_to_1); SNK_GC();
+                SNK_KEEP(c1_range_1); SNK_GC();
         Int c1_big_1;  SNK_KEEP(c1_big_1);
         for (; c1_range_1.next(c1_big_1); ) {
                     SNK_KEEP(c1_big_1); SNK_KEEP_MOVED(c1_range_1); SNK_GC_POLL(15);
@@ -973,7 +973,7 @@ void main()
             SNK_KEEP(c2_from_1, c2_to_1);
     if (c2_cut_1) {
         py::RangeLoop<true> c2_range_1 = py::RangeLoop<true>(c2_from_1, c2_to_1, 1);
-                SNK_KEEP(c2_range_1, c2_from_1, c2_to_1); SNK_GC();
+                SNK_KEEP(c2_range_1); SNK_GC();
         Int c2_big_1;  SNK_KEEP(c2_big_1);
         for (; c2_range_1.next(c2_big_1); ) {
                     SNK_KEEP(c2_big_1); SNK_KEEP_MOVED(c2_range_1); SNK_GC_POLL(15);
@@ -997,7 +997,7 @@ void main()
             SNK_KEEP(c3_from_1, c3_to_1);
     if (c3_cut_1) {
         py::RangeLoop<true> c3_range_1 = py::RangeLoop<true>(c3_from_1, c3_to_1, 1);
-                SNK_KEEP(c3_range_1, c3_from_1, c3_to_1); SNK_GC();
+                SNK_KEEP(c3_range_1); SNK_GC();
         Int c3_big_1;  SNK_KEEP(c3_big_1);
         for (; c3_range_1.next(c3_big_1); ) {
                     SNK_KEEP(c3_big_1); SNK_KEEP_MOVED(c3_range_1); SNK_GC_POLL(15);
@@ -1021,7 +1021,7 @@ void main()
             SNK_KEEP(c4_from_1, c4_to_1);
     if (c4_cut_1) {
         py::RangeLoop<true> c4_range_1 = py::RangeLoop<true>(c4_from_1, c4_to_1, 1);
-                SNK_KEEP(c4_range_1, c4_from_1, c4_to_1); SNK_GC();
+                SNK_KEEP(c4_range_1); SNK_GC();
         Int c4_big_1;  SNK_KEEP(c4_big_1);
         for (; c4_range_1.next(c4_big_1); ) {
                     SNK_KEEP(c4_big_1); SNK_KEEP_MOVED(c4_range_1); SNK_GC_POLL(15);
@@ -1045,7 +1045,7 @@ void main()
             SNK_KEEP(c5_from_1, c5_to_1);
     if (c5_cut_1) {
         py::RangeLoop<true> c5_range_1 = py::RangeLoop<true>(c5_from_1, c5_to_1, 1);
-                SNK_KEEP(c5_range_1, c5_from_1, c5_to_1); SNK_GC();
+                SNK_KEEP(c5_range_1); SNK_GC();
         Int c5_big_1;  SNK_KEEP(c5_big_1);
         for (; c5_range_1.next(c5_big_1); ) {
                     SNK_KEEP(c5_big_1); SNK_KEEP_MOVED(c5_range_1); SNK_GC_POLL(15);
@@ -1069,7 +1069,7 @@ void main()
             SNK_KEEP(c6_from_1, c6_to_1);
     if (c6_cut_1) {
         py::RangeLoop<true> c6_range_1 = py::RangeLoop<true>(c6_from_1, c6_to_1, 1);
-                SNK_KEEP(c6_range_1, c6_from_1, c6_to_1); SNK_GC();
+                SNK_KEEP(c6_range_1); SNK_GC();
         Int c6_big_1;  SNK_KEEP(c6_big_1);
         for (; c6_range_1.next(c6_big_1); ) {
                     SNK_KEEP(c6_big_1); SNK_KEEP_MOVED(c6_range_1); SNK_GC_POLL(15);
@@ -1093,7 +1093,7 @@ void main()
             SNK_KEEP(c7_from_1, c7_to_1);
     if (c7_cut_1) {
         py::RangeLoop<true> c7_range_1 = py::RangeLoop<true>(c7_from_1, c7_to_1, 1);
-                SNK_KEEP(c7_range_1, c7_from_1, c7_to_1); SNK_GC();
+                SNK_KEEP(c7_range_1); SNK_GC();
         Int c7_big_1;  SNK_KEEP(c7_big_1);
         for (; c7_range_1.next(c7_big_1); ) {
                     SNK_KEEP(c7_big_1); SNK_KEEP_MOVED(c7_range_1); SNK_GC_POLL(15);
@@ -1117,7 +1117,7 @@ void main()
             SNK_KEEP(c8_from_1, c8_to_1);
     if (c8_cut_1) {
         py::RangeLoop<true> c8_range_1 = py::RangeLoop<true>(c8_from_1, c8_to_1, 1);
-                SNK_KEEP(c8_range_1, c8_from_1, c8_to_1); SNK_GC();
+                SNK_KEEP(c8_range_1); SNK_GC();
         Int c8_big_1;  SNK_KEEP(c8_big_1);
         for (; c8_range_1.next(c8_big_1); ) {
                     SNK_KEEP(c8_big_1); SNK_KEEP_MOVED(c8_range_1); SNK_GC_POLL(15);
@@ -1141,7 +1141,7 @@ void main()
             SNK_KEEP(c9_from_1, c9_to_1);
     if (c9_cut_1) {
         py::RangeLoop<true> c9_range_1 = py::RangeLoop<true>(c9_from_1, c9_to_1, 1);
-                SNK_KEEP(c9_range_1, c9_from_1, c9_to_1); SNK_GC();
+                SNK_KEEP(c9_range_1); SNK_GC();
         Int c9_big_1;  SNK_KEEP(c9_big_1);
         for (; c9_range_1.next(c9_big_1); ) {
                     SNK_KEEP(c9_big_1); SNK_KEEP_MOVED(c9_range_1); SNK_GC_POLL(15);
@@ -1165,7 +1165,7 @@ void main()
             SNK_KEEP(c10_from_1, c10_to_1);
     if (c10_cut_1) {
         py::RangeLoop<true> c10_range_1 = py::RangeLoop<true>(c10_from_1, c10_to_1, 1);
-                SNK_KEEP(c10_range_1, c10_from_1, c10_to_1); SNK_GC();
+                SNK_KEEP(c10_range_1); SNK_GC();
         Int c10_big_1;  SNK_KEEP(c10_big_1);
         for (; c10_range_1.next(c10_big_1); ) {
                     SNK_KEEP(c10_big_1); SNK_KEEP_MOVED(c10_range_1); SNK_GC_POLL(15);
@@ -1189,7 +1189,7 @@ void main()
             SNK_KEEP(c11_from_1, c11_to_1);
     if (c11_cut_1) {
         py::RangeLoop<true> c11_range_1 = py::RangeLoop<true>(c11_from_1, c11_to_1, 1);
-                SNK_KEEP(c11_range_1, c11_from_1, c11_to_1); SNK_GC();
+                SNK_KEEP(c11_range_1); SNK_GC();
         Int c11_big_1;  SNK_KEEP(c11_big_1);
         for (; c11_range_1.next(c11_big_1); ) {
                     SNK_KEEP(c11_big_1); SNK_KEEP_MOVED(c11_range_1); SNK_GC_POLL(15);

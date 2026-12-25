@@ -61,8 +61,7 @@ void main()
             overload_keyword_only::op("y", "w", Optional<str>{py::nothing}), "op", "A", "A|B");
             SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
     py::print(snk_u, snk_u_1, snk_u_2, py::type_attr_name(py::type_of(tmp_2)));
-            SNK_KEEP(snk_u, snk_u_1, snk_u_2); SNK_DROP(snk_u, snk_u_1, snk_u_2, tmp_2);
-            SNK_CHECK_GC(35);
+            SNK_DROP(snk_u, snk_u_1, snk_u_2, tmp_2); SNK_CHECK_GC(35);
     // L36: print(must(1, k=2), must("s"), must("s", k=4))
     Int tmp_3 = py::overload_member<0>(
             overload_keyword_only::must(std::variant<Int, str>{std::in_place_index<0>, 1}, 2),
@@ -73,8 +72,7 @@ void main()
     str tmp_5 = py::overload_member<1>(
             overload_keyword_only::must(std::variant<Int, str>{std::in_place_index<1>, "s"}, 4),
             "must", "str", "int|str");  SNK_KEEP(tmp_5); SNK_CHECK_GC(36);
-    py::print(tmp_3, tmp_4, tmp_5);
-            SNK_KEEP(tmp_3, tmp_4, tmp_5); SNK_DROP(tmp_4, tmp_5); SNK_CHECK_GC(36);
+    py::print(tmp_3, tmp_4, tmp_5);  SNK_DROP(tmp_4, tmp_5); SNK_CHECK_GC(36);
 }
 
 // overload_keyword_only.py's top, which the initialisation runs.

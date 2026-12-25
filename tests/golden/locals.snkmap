@@ -59,4 +59,4 @@ f 130 139 56 total
 157 72 lo, hi = bounds([4, -2, 9, 0])
 160 73 print(lo, hi, last_even([1, 3, 4, 5]))
 163 74 print(total(chain(5)), total(None), first_value(None), first_value(chain(2)))
-f 152 171 70 main
+f 152 170 70 main

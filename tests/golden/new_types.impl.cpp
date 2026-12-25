@@ -70,11 +70,11 @@ str find(dict<Int, User*> us, Int u)
 
     // L36: return us[u].name if u in us else Name("?")
     str value_1;  SNK_ROOTS(us, u, value_1);
-    if (us.contains(u)) {  SNK_KEEP(u);
+    if (us.contains(u)) {
         User* item_1 = nullptr;
         SNK_REQUIRE(us.item(u, item_1), 36);
         value_1 = item_1->name;  SNK_KEEP(value_1);
-    } else {  SNK_KEEP(u);
+    } else {
         str taken36_38 = "?";
         value_1 = taken36_38;  SNK_KEEP(value_1);
     }
@@ -115,18 +115,16 @@ void main()
     bool print_arg4 = a == b;
     bool print_arg5 = a < b;
     const py::Descriptor* print_arg6 = &py::int_type;  SNK_KEEP(print_arg6);
-    str print_arg7 = py::to_str(b);  SNK_KEEP(print_arg7, b); SNK_GC();
-    str print_arg8 = py::to_str(a);  SNK_KEEP(print_arg8, a); SNK_GC();
-    str print_arg9 = py::format(py::format_int(b, "03d"));  SNK_KEEP(print_arg9, b); SNK_GC();
+    str print_arg7 = py::to_str(b);  SNK_KEEP(print_arg7); SNK_GC();
+    str print_arg8 = py::to_str(a);  SNK_KEEP(print_arg8); SNK_GC();
+    str print_arg9 = py::format(py::format_int(b, "03d"));  SNK_KEEP(print_arg9); SNK_GC();
     str print_text6 = py::type_repr(print_arg6);
-            SNK_KEEP(print_text6, print_arg6); SNK_DROP(print_arg6); SNK_GC();
+            SNK_KEEP(print_text6); SNK_DROP(print_arg6); SNK_GC();
     py::print(print_arg0, print_arg1, print_arg2, print_arg3, print_arg4, print_arg5, print_text6,
             print_arg7, print_arg8, print_arg9);
-            SNK_KEEP(print_arg0, print_arg1, print_arg2, print_arg7, print_arg8, print_arg9);
-            SNK_KEEP(print_text6); SNK_DROP(print_arg7, print_arg8, print_arg9, print_text6);
-            SNK_CHECK_GC(46);
+            SNK_DROP(print_arg7, print_arg8, print_arg9, print_text6); SNK_CHECK_GC(46);
     if (a == 4) {
-        py::print(a);  SNK_KEEP(a); SNK_GC();
+        py::print(a);  SNK_GC();
     }
     // L49: us = {a: User(a, Name("ann")), b: User(b, Name("bob"))}
     str taken49_21 = "ann";  SNK_KEEP(taken49_21);
@@ -143,15 +141,14 @@ void main()
     User* item_1 = nullptr;
     SNK_REQUIRE(us.item(b, item_1), 50);  SNK_KEEP(item_1);
     py::print(find_1, find_2, item_1, py::sorted(us.keys_view().list(), false));
-            SNK_KEEP(find_1, find_2, item_1); SNK_DROP(find_1, find_2, item_1, us);
-            SNK_CHECK_GC(50);
+            SNK_DROP(find_1, find_2, item_1, us); SNK_CHECK_GC(50);
     list<Int> ids{b, a, 1};  SNK_KEEP(ids);
     ids.sort(false);  SNK_GC();
     // L53: print(ids, first(ids), max(ids), sum(ids), {UserId(3)}, UserId(3) in {a, b})
     Int first_1 = new_types::first<Int>(ids);  SNK_KEEP(first_1); SNK_CHECK(53);
-    Int tmp_1 = py::list_max(ids);  SNK_KEEP(tmp_1, ids); SNK_CHECK_GC(53);
+    Int tmp_1 = py::list_max(ids);  SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
     py::print(ids, first_1, tmp_1, py::list_sum(ids), set<Int>{3}, set<Int>{a, b}.contains(3));
-            SNK_KEEP(first_1, ids, tmp_1); SNK_DROP(ids); SNK_CHECK_GC(53);
+            SNK_DROP(ids); SNK_CHECK_GC(53);
     // L54: print(label(None), label(OrderId(3)), far(Metres(1.5)), Name("x").upper(), Name("x") +
     //         "y", Key(b"k") + b"z")
     str label_1 = new_types::label(Optional<Int>{py::nothing});  SNK_KEEP(label_1); SNK_CHECK(54);
@@ -165,7 +162,6 @@ void main()
     bytes tmp_2 = taken54_96;  SNK_KEEP(tmp_2); SNK_DROP(taken54_96);
     bytes snk_u_4 = tmp_2 + py::bytes_literal<"z">();  SNK_KEEP(snk_u_4); SNK_DROP(tmp_2); SNK_GC();
     py::print(label_1, label_2, far_1, snk_u_2, snk_u_3, snk_u_4);
-            SNK_KEEP(label_1, label_2, snk_u_2, snk_u_3, snk_u_4);
             SNK_DROP(label_1, label_2, snk_u_2, snk_u_3, snk_u_4); SNK_CHECK_GC(54);
     // L55: print(apply(next_id, a), isinstance(a, int), hash(a) == hash(4), [UserId(i) for i in
     //         range(3)], int(a) * 2)
@@ -175,8 +171,7 @@ void main()
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         comp.append(i);
     }
-    py::print(apply_1, true, snk_u_5, comp, a * 2);
-            SNK_KEEP(apply_1, comp); SNK_DROP(comp); SNK_CHECK_GC(55);
+    py::print(apply_1, true, snk_u_5, comp, a * 2);  SNK_DROP(comp); SNK_CHECK_GC(55);
     // L56: big = UserId(10**20)
     Int taken56_10 =
             (

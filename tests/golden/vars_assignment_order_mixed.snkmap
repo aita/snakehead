@@ -43,14 +43,14 @@ f 112 129 44 names
 143 64 a = Leaf(True)
 144 65 b = Leaf(False)
 146 66 print(names(a), names(b), names(Root()))
-152 67 retag(b, "p")
-154 68 print(names(b), b.tag)
-158 69 retag(a, "q")
-160 70 print(names(a), a.tag)
-164 71 s: Slot = Skips(True)
-165 72 t: Slot = Skips(False)
-167 73 print(repr(s), s == Skips(True), hasattr(t, "a"))
-172 74 t.b = 2
-173 75 t.a = 1
-175 76 print(repr(t), s == t)
-f 133 178 63 main
+151 67 retag(b, "p")
+153 68 print(names(b), b.tag)
+157 69 retag(a, "q")
+159 70 print(names(a), a.tag)
+163 71 s: Slot = Skips(True)
+164 72 t: Slot = Skips(False)
+166 73 print(repr(s), s == Skips(True), hasattr(t, "a"))
+171 74 t.b = 2
+172 75 t.a = 1
+174 76 print(repr(t), s == t)
+f 133 177 63 main

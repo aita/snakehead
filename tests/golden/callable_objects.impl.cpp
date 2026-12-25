@@ -72,7 +72,7 @@ SNK_SMALL Add* make(Int n)
 {
     SNK_DEF("make", 34, Add*);  SNK_ROOTS(n);
 
-    py::print("make", n);  SNK_KEEP(n); SNK_CHECK_GC(35);
+    py::print("make", n);  SNK_CHECK_GC(35);
     return py::init(py::make<Add>(), n);
 }
 
@@ -85,10 +85,10 @@ SNK_SMALL Int either(std::variant<Add*, fn<Int(Int)>> g)
     Int value_1;  SNK_ROOTS(g, value_1, (Int) _call_1, (Int) result_1);
     if (g.index() == 0) {
         Int _call_1 = (*std::get_if<0>(&g))->snk_u_ZuZucall_Zu(100, 0);
-                SNK_KEEP(_call_1, g); SNK_GC();
+                SNK_KEEP(_call_1); SNK_GC();
         value_1 = _call_1;  SNK_KEEP(value_1);
     } else {
-        Int result_1 = (*std::get_if<1>(&g))(Int(100));  SNK_KEEP(result_1, g); SNK_CHECK_GC(40);
+        Int result_1 = (*std::get_if<1>(&g))(Int(100));  SNK_KEEP(result_1); SNK_CHECK_GC(40);
         value_1 = result_1;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -151,16 +151,15 @@ void main()
     py::stack<Add> add_obj_1;  SNK_KEEP(add_obj_1);
     Shout* s = py::make<Whisper>();  SNK_KEEP(s);
     Holder* h = py::init(holder_obj.make(), py::init(py::make<Add>(), 10),
-            py::bind_method(s, &Shout::snk_u_ZuZucall_Zu));  SNK_KEEP(h, s); SNK_GC();
+            py::bind_method(s, &Shout::snk_u_ZuZucall_Zu));  SNK_KEEP(h); SNK_GC();
     // L51: print(h.a(5), h.f("Abc"), s("Xyz"))
     Int _call_1 = h->a->snk_u_ZuZucall_Zu(5, 0);  SNK_KEEP(_call_1);
     str result_1 = h->f("Abc");  SNK_KEEP(result_1); SNK_CHECK(51);
     str _call_2 = s->snk_u_ZuZucall_Zu("Xyz");  SNK_CHECK(51);
-    py::print(_call_1, result_1, _call_2);
-            SNK_KEEP(_call_1, result_1); SNK_DROP(result_1); SNK_CHECK_GC(51);
+    py::print(_call_1, result_1, _call_2);  SNK_DROP(result_1); SNK_CHECK_GC(51);
     list<fn<str(str)>> hs{py::bind_method(py::make<Shout>(), &Shout::snk_u_ZuZucall_Zu),
             py::bind_method(py::make<Whisper>(), &Whisper::snk_u_ZuZucall_Zu),
-            py::bind_method(s, &Shout::snk_u_ZuZucall_Zu)};  SNK_KEEP(hs, s); SNK_DROP(s); SNK_GC();
+            py::bind_method(s, &Shout::snk_u_ZuZucall_Zu)};  SNK_KEEP(hs); SNK_DROP(s); SNK_GC();
     // L53: print([f("Mixed") for f in hs])
     list<str> comp;  SNK_KEEP(comp);
     for (fn<str(str)> f : hs) {  SNK_KEEP(f); SNK_GC_POLL(53);
@@ -169,7 +168,7 @@ void main()
         comp.append(result_2);
     }
             SNK_DROP(hs);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(53);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(53);
     // L54: print(list(map(h.a, [1, 2])), sorted(["b", "A", "c"], key=Whisper()))
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt;  SNK_KEEP(elt);
@@ -177,7 +176,7 @@ void main()
     fn<fn<Int(Int)>(Add*)> tmp_1 = lambda_closure_3{};  SNK_KEEP(tmp_1);
     fn<Int(Int)> result_3 = tmp_1(h->a);  SNK_KEEP(result_3); SNK_DROP(h, tmp_1); SNK_CHECK_GC(54);
     Iterator<Int>* tmp_2 = py::map_iter(result_3, py::iter_list(list<Int>{1, 2}));
-            SNK_KEEP(tmp_2, result_3); SNK_DROP(result_3); SNK_CHECK_GC(54);
+            SNK_KEEP(tmp_2); SNK_DROP(result_3); SNK_CHECK_GC(54);
     Iterator<Int>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(54);
         comp_2.append(elt);
@@ -186,19 +185,19 @@ void main()
     list<str> tmp_3 = py::sorted_by(list<str>{"b", "A", "c"},
             py::bind_method(py::make<Whisper>(), &Whisper::snk_u_ZuZucall_Zu), false);
             SNK_KEEP(tmp_3); SNK_CHECK_GC(54);
-    py::print(comp_2, tmp_3);  SNK_KEEP(comp_2, tmp_3); SNK_DROP(comp_2, tmp_3); SNK_CHECK_GC(54);
+    py::print(comp_2, tmp_3);  SNK_DROP(comp_2, tmp_3); SNK_CHECK_GC(54);
     // L55: print(list(filter(lambda x: x > 1, [1, 2, 3])))
     list<Int> comp_3;  SNK_KEEP(comp_3);
     Int elt_2;  SNK_KEEP(elt_2);
     // L55: filter(lambda x: x > 1, [1, 2, 3])))
     fn<bool(Int)> snk_u = lambda_closure_4{};  SNK_KEEP(snk_u);
     Iterator<Int>* generator_2 = py::filter_iter(snk_u, py::iter_list(list<Int>{1, 2, 3}));
-            SNK_KEEP(generator_2, snk_u); SNK_DROP(snk_u); SNK_GC();
+            SNK_KEEP(generator_2); SNK_DROP(snk_u); SNK_GC();
     while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(55);
         comp_3.append(elt_2);
     }
             SNK_KEEP(elt_2); SNK_DROP(generator_2); SNK_CHECK(55);
-    py::print(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(55);
+    py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(55);
     Add* m = py::init(add_obj.make(), 1);  SNK_KEEP(m); SNK_GC();
     if (m != none) {
         // L58: print(m(1))
@@ -213,7 +212,7 @@ void main()
     Int either_2 = callable_objects::either(
             std::variant<Add*, fn<Int(Int)>>{std::in_place_index<1>, lambda_closure_5{}});
             SNK_CHECK(59);
-    py::print(either_1, either_2);  SNK_KEEP(either_1); SNK_CHECK_GC(59);
+    py::print(either_1, either_2);  SNK_CHECK_GC(59);
     // L60: g: Callable[[int, int], int] = make(7)
     fn<fn<Int(Int, Int)>(Add*)> tmp_4 = lambda_closure_7{};  SNK_KEEP(tmp_4);
     Add* make_1 = callable_objects::make(7);  SNK_CHECK(60);
@@ -223,7 +222,7 @@ void main()
     // L61: print(g(1, 2), g(1, 2))
     Int result_5 = g(Int(1), Int(2));  SNK_KEEP(result_5); SNK_CHECK_GC(61);
     Int result_6 = g(Int(1), Int(2));  SNK_KEEP(result_6); SNK_DROP(g); SNK_CHECK_GC(61);
-    py::print(result_5, result_6);  SNK_KEEP(result_5, result_6); SNK_CHECK_GC(61);
+    py::print(result_5, result_6);  SNK_CHECK_GC(61);
 }
 
 Int lambda_closure_0::operator()(Int snk_u_ZuZusnakehead_a0)
@@ -254,8 +253,7 @@ void snk_h_top()
     fn<Int(Int)> result_1 = lambda_closure_1{}(callable_objects::a);
             SNK_KEEP(result_1); SNK_CHECK_GC(44);
     Int apply_1 = callable_objects::apply(result_1);  SNK_DROP(result_1); SNK_CHECK(44);
-    py::print(_call_1, _call_2, _call_3, apply_1, callable_objects::a->n);
-            SNK_KEEP(_call_1, _call_2, _call_3); SNK_CHECK_GC(44);
+    py::print(_call_1, _call_2, _call_3, apply_1, callable_objects::a->n);  SNK_CHECK_GC(44);
     // L45: print(make(5)(1), a.__call__(4))
     Add* make_1 = callable_objects::make(5);  SNK_CHECK(45);
     Int _call_4 = make_1->snk_u_ZuZucall_Zu(1, 0);

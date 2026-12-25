@@ -169,10 +169,10 @@ SNK_SMALL bytes compress(bytes data, Int level, Int wbits)
     Int _c_int_1 = zlib::_c_int(level);  SNK_CHECK(362);
     Int _c_int_2 = zlib::_c_int(wbits);  SNK_CHECK(362);
             SNK_ROOTS_IN(py::ctx(), data, (Any) reply);
-    Any reply = py::zlib::compress(data, _c_int_1, _c_int_2);  SNK_KEEP(reply, data);
+    Any reply = py::zlib::compress(data, _c_int_1, _c_int_2);  SNK_KEEP(reply);
     zlib::_check(reply);  SNK_CHECK(363);
     // L364: return _data(reply)
-    bytes tmp_1 = py::zlib::data(reply);  SNK_KEEP(reply); SNK_CHECK(364);
+    bytes tmp_1 = py::zlib::data(reply);  SNK_CHECK(364);
     return tmp_1;
 }
 
@@ -200,10 +200,10 @@ bytes decompress(bytes data, Int wbits, Int bufsize)
                 379);
     }
     Any reply = py::zlib::decompress(data, wbits, bufsize);
-            SNK_KEEP(reply, data, wbits, bufsize); SNK_DROP(bufsize, wbits);
+            SNK_KEEP(reply); SNK_DROP(bufsize, wbits);
     zlib::_check(reply);  SNK_CHECK(381);
     // L382: return _data(reply)
-    bytes tmp_1 = py::zlib::data(reply);  SNK_KEEP(reply); SNK_CHECK(382);
+    bytes tmp_1 = py::zlib::data(reply);  SNK_CHECK(382);
     return tmp_1;
 }
 

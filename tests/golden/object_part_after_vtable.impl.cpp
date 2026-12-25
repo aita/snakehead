@@ -192,26 +192,24 @@ void main()
     list<str> names_2 = object_part_after_vtable::names(py::init_rooted(py::make<Point>(), 4, 0.5));
             SNK_KEEP(names_2); SNK_CHECK_GC(71);
     py::print(tmp_1, names_1, tmp_2, names_2);
-            SNK_KEEP(names_1, names_2, tmp_1, tmp_2); SNK_DROP(names_1, names_2, tmp_1, tmp_2);
-            SNK_CHECK_GC(71);
+            SNK_DROP(names_1, names_2, tmp_1, tmp_2); SNK_CHECK_GC(71);
     Labelled* s = kept.unchecked(3);  SNK_KEEP(s);
     Any label = py::reflect::getattr_or(s, list<str>{"label"}.unchecked(0), py::box(str("?")));
-            SNK_KEEP(label, s); SNK_CHECK_GC(73);
+            SNK_KEEP(label); SNK_CHECK_GC(73);
     // L74: print(repr(s), names(s), label if isinstance(label, str) else "", isinstance(s,
     //         Labelled))
-    str tmp_3 = str(repr_text(s));  SNK_KEEP(tmp_3, s); SNK_CHECK_GC(74);
+    str tmp_3 = str(repr_text(s));  SNK_KEEP(tmp_3); SNK_CHECK_GC(74);
     list<str> names_3 = object_part_after_vtable::names(s);
             SNK_KEEP(names_3); SNK_DROP(s); SNK_CHECK(74);
     str value_1;  SNK_KEEP(value_1);
-    if (py::any_is_str(label)) {  SNK_KEEP(label);
-        str tmp_4 = py::unbox_str(label, nullptr);  SNK_KEEP(tmp_4, label); SNK_CHECK_GC(74);
+    if (py::any_is_str(label)) {
+        str tmp_4 = py::unbox_str(label, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(74);
         value_1 = tmp_4;  SNK_KEEP(value_1); SNK_DROP(tmp_4);
-    } else {  SNK_KEEP(label);
+    } else {
         value_1 = "";  SNK_KEEP(value_1);
     }
             SNK_DROP(label); SNK_GC();
-    py::print(tmp_3, names_3, value_1, true);
-            SNK_KEEP(names_3, tmp_3, value_1); SNK_DROP(names_3, tmp_3, value_1); SNK_CHECK_GC(74);
+    py::print(tmp_3, names_3, value_1, true);  SNK_DROP(names_3, tmp_3, value_1); SNK_CHECK_GC(74);
     // L75: print(sum((sh.area() for sh in shapes), 0.0))
     double sum_of_comp = 0.0;
     double low_of_comp = 0.0;
@@ -241,10 +239,10 @@ void main()
         } else {  SNK_GC();
             value_2 = Int(0);  SNK_KEEP(value_2);
         }
-        total += value_2;  SNK_KEEP(total); SNK_GC_BIG(total); SNK_KEEP(total);
+        total += value_2;  SNK_KEEP(total); SNK_GC_BIG(total);
     }
             SNK_DROP(kept);
-    py::print(total);  SNK_KEEP(total); SNK_CHECK_GC(79);
+    py::print(total);  SNK_CHECK_GC(79);
 }
 
 // object_part_after_vtable.py's top, which the initialisation runs.

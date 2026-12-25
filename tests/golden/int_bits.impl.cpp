@@ -67,7 +67,7 @@ void main()
         for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(14);
             // L15: print(x, bits(x), x.bit_length())
             Int bits_1 = int_bits::bits(x);  SNK_KEEP(bits_1); SNK_CHECK(15);
-            py::print(x, bits_1, py::int_bit_length(x));  SNK_KEEP(bits_1, x); SNK_CHECK(15);
+            py::print(x, bits_1, py::int_bit_length(x));  SNK_CHECK(15);
         }
     }
     py::print(py::int_bit_length(Int(true)), py::int_bit_length(Int(false)), py::int_bit_length(5));
@@ -125,7 +125,7 @@ void main()
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {1073741823u, 1073741823u, 15u}}; return py::bigint::constant_int(k); }()));
             SNK_CHECK(18);
-    py::print(snk_u, isqrt_1 % 1000003, snk_u_1, isqrt_3);  SNK_KEEP(snk_u); SNK_CHECK_GC(18);
+    py::print(snk_u, isqrt_1 % 1000003, snk_u_1, isqrt_3);  SNK_CHECK_GC(18);
     py::print(int_bits::HUGE_, py::floordiv(int_bits::HUGE_, Int(7)), int_bits::HUGE_ % 7,
             -int_bits::HUGE_, py::int_bit_length(int_bits::HUGE_),
             (

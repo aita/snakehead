@@ -82,7 +82,7 @@ list<Int> apply_all(list<fn<Int(Int)>> fs, Int x)
     for (fn<Int(Int)> f : fs) {  SNK_KEEP(f); SNK_GC_POLL(30);
         SNK_TRY {
             // L32: out.append(f(x))
-            Int result_1 = f(x);  SNK_KEEP(x); SNK_CHECK(32);
+            Int result_1 = f(x);  SNK_CHECK(32);
             out_.append(result_1);
         } SNK_EXCEPT(Stop, e) {
             py::print("stopped:", e->why);  SNK_CHECK(34);
@@ -158,7 +158,7 @@ void main()
     // L65: print(apply(check_positive, 3))
     Int apply_1 = raising_values::apply(raising_values::check_positive, 3);
             SNK_KEEP(apply_1); SNK_CHECK_GC(65);
-    py::print(apply_1);  SNK_KEEP(apply_1); SNK_CHECK_GC(65);
+    py::print(apply_1);  SNK_CHECK_GC(65);
     SNK_TRY {
         // L67: print(apply(check_positive, -1))
         Int apply_2 = raising_values::apply(raising_values::check_positive, -1);  SNK_CHECK(67);
@@ -186,15 +186,14 @@ void main()
     // L85: print(run(flaky), run(flaky), attempts)
     str run_1 = raising_values::run(flaky);  SNK_KEEP(run_1); SNK_CHECK(85);
     str run_2 = raising_values::run(flaky);  SNK_DROP(flaky); SNK_CHECK(85);
-    py::print(run_1, run_2, attempts->value);
-            SNK_KEEP(run_1); SNK_DROP(attempts, run_1); SNK_CHECK_GC(85);
+    py::print(run_1, run_2, attempts->value);  SNK_DROP(attempts, run_1); SNK_CHECK_GC(85);
     Gate* g = py::init(py::make<Gate>(), 5);  SNK_KEEP(g);
-    fn<Int(Int)> check = py::bind_method(g, &Gate::pass_);  SNK_KEEP(check, g); SNK_GC();
+    fn<Int(Int)> check = py::bind_method(g, &Gate::pass_);  SNK_KEEP(check); SNK_GC();
     // L88: print(check(4), apply(g.pass_, 5))
     Int result_1 = check(Int(4));  SNK_KEEP(result_1); SNK_CHECK_GC(88);
     Int apply_3 = raising_values::apply(py::bind_method(g, &Gate::pass_), 5);
-            SNK_KEEP(apply_3, g); SNK_DROP(g); SNK_CHECK_GC(88);
-    py::print(result_1, apply_3);  SNK_KEEP(apply_3, result_1); SNK_CHECK_GC(88);
+            SNK_KEEP(apply_3); SNK_DROP(g); SNK_CHECK_GC(88);
+    py::print(result_1, apply_3);  SNK_CHECK_GC(88);
     SNK_TRY {
         check(Int(6));  SNK_CHECK_GC(90);
     } SNK_EXCEPT(Stop, e) {

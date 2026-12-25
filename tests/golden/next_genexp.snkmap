@@ -32,23 +32,23 @@ f 100 128 25 pair
 154 46 ns = [1, 2]
 161 48 next((x for x in ns if bump(x)), total),
 187 49 next((x for x in ns if inc(x)), n),
-203 47 print(
-205 53 ks = [K("a", 1), K("b", 2), K("b", 3)]
-208 54 print(find(ks, "b"), find(ks, "z"))
-212 55 print(first_over([1, 5, 7, 9], 4))
-215 56 print(pair([[1, 2], [3, 4], [5]], 3), pair([[1], []], 9))
-223 57 default = -1
-225 58 print(next((k.n for k in ks if k.n > 5), default), next((k.n for k in ks), 0) + 1)
-253 60 next((k.name for k in ks if k.n == 3), "none"),
-265 61 next((k.n for k in ks if k.n == 9), None),
-278 59 print(
-280 63 try:
-282 64 print(first_over([1, 2], 4))
-l 281 284
-285 66 print("StopIteration")
-l 285 286
-288 67 print([next(x for x in xs) for xs in [[1], [2, 3]]])
-f 146 307 38 main
-310 29 total = 0
-336 38 def main() -> None:
-341 71 main()
+202 47 print(
+203 53 ks = [K("a", 1), K("b", 2), K("b", 3)]
+206 54 print(find(ks, "b"), find(ks, "z"))
+210 55 print(first_over([1, 5, 7, 9], 4))
+213 56 print(pair([[1, 2], [3, 4], [5]], 3), pair([[1], []], 9))
+221 57 default = -1
+223 58 print(next((k.n for k in ks if k.n > 5), default), next((k.n for k in ks), 0) + 1)
+251 60 next((k.name for k in ks if k.n == 3), "none"),
+263 61 next((k.n for k in ks if k.n == 9), None),
+276 59 print(
+278 63 try:
+280 64 print(first_over([1, 2], 4))
+l 279 282
+283 66 print("StopIteration")
+l 283 284
+286 67 print([next(x for x in xs) for xs in [[1], [2, 3]]])
+f 146 305 38 main
+308 29 total = 0
+334 38 def main() -> None:
+339 71 main()

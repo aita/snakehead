@@ -148,8 +148,7 @@ void HTMLParser::set_cdata_mode(str elem, bool escapable)
         ::snk::re::Pattern<str>* compile_2 =
                 ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
                 std::in_place_index<1>, py::format("&|</", name, "(?=[\\t\\n\\r\\f />])")},
-                enum_value_(::snk::re::IGNORECASE | ::snk::re::ASCII));
-                SNK_KEEP(name); SNK_CHECK(226);
+                enum_value_(::snk::re::IGNORECASE | ::snk::re::ASCII));  SNK_CHECK(226);
         this->interesting = compile_2;
     } else {
         // L229: self.interesting = re.compile(r'</%s(?=[\t\n\r\f />])' % name,
@@ -157,8 +156,7 @@ void HTMLParser::set_cdata_mode(str elem, bool escapable)
         ::snk::re::Pattern<str>* compile_3 =
                 ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
                 std::in_place_index<1>, py::format("</", name, "(?=[\\t\\n\\r\\f />])")},
-                enum_value_(::snk::re::IGNORECASE | ::snk::re::ASCII));
-                SNK_KEEP(name); SNK_CHECK(229);
+                enum_value_(::snk::re::IGNORECASE | ::snk::re::ASCII));  SNK_CHECK(229);
         this->interesting = compile_3;
     }
 }
@@ -235,7 +233,7 @@ void HTMLParser::goahead(bool end)
             and_1 = !and_2;
         }
         if (and_1) {
-            j = rawdata.find("<", i);  SNK_KEEP(j, i);
+            j = rawdata.find("<", i);  SNK_KEEP(j);
             if (j < 0) {
                 Int amppos = rawdata.rfind("&", py::max_of<Int>(i, n - 34));  SNK_KEEP(amppos);
                 // L268: if (amppos >= 0 and
@@ -278,11 +276,10 @@ void HTMLParser::goahead(bool end)
         if (i < j) {
             if (this->convert_charrefs && this->_escapable) {
                 // L282: self.handle_data(unescape(rawdata[i:j]))
-                str unescape_1 = ::snk::html::unescape(rawdata.slice(i, j));
-                        SNK_KEEP(i, j); SNK_CHECK(282);
+                str unescape_1 = ::snk::html::unescape(rawdata.slice(i, j));  SNK_CHECK(282);
                 handle_data(unescape_1);  SNK_CHECK(282);
             } else {
-                handle_data(rawdata.slice(i, j));  SNK_KEEP(i, j); SNK_CHECK(284);
+                handle_data(rawdata.slice(i, j));  SNK_CHECK(284);
             }
         }
         i = updatepos(i, j);  SNK_KEEP(i); SNK_CHECK(285);
@@ -290,7 +287,7 @@ void HTMLParser::goahead(bool end)
             break;
         }
         Int k;  SNK_KEEP(k);
-        if (rawdata.startswith("<", i)) {  SNK_KEEP(i);
+        if (rawdata.startswith("<", i)) {
             k = -1;  SNK_KEEP(k);
             // L289: if starttagopen.match(rawdata, i): # < + letter
             //           k = self.parse_starttag(i)
@@ -312,27 +309,19 @@ void HTMLParser::goahead(bool end)
                     SNK_KEEP(match_1); SNK_CHECK(289);
             if (match_1 != none) {
                 k = parse_starttag(i);  SNK_KEEP(k); SNK_CHECK(290);
-            } else if (rawdata.startswith("</", i)) {  SNK_KEEP(i);
+            } else if (rawdata.startswith("</", i)) {
                 k = parse_endtag(i);  SNK_KEEP(k); SNK_CHECK(292);
-            } else {  SNK_KEEP(i);
-                if (rawdata.startswith("<!--", i)) {  SNK_KEEP(i);
-                    k = parse_comment(i, true);  SNK_KEEP(k); SNK_CHECK(294);
-                } else {  SNK_KEEP(i);
-                    if (rawdata.startswith("<?", i)) {  SNK_KEEP(i);
-                        k = parse_pi(i);  SNK_KEEP(k); SNK_CHECK(296);
-                    } else {  SNK_KEEP(i);
-                        if (rawdata.startswith("<!", i)) {  SNK_KEEP(i);
-                            k = parse_html_declaration(i);  SNK_KEEP(k); SNK_CHECK(298);
-                        } else {  SNK_KEEP(i);
-                            if (i + 1 < py::small(n) || end) {
-                                handle_data("<");  SNK_CHECK(300);
-                                k = i + 1;  SNK_KEEP(k);
-                            } else {
-                                break;
-                            }
-                        }
-                    }
-                }
+            } else if (rawdata.startswith("<!--", i)) {
+                k = parse_comment(i, true);  SNK_KEEP(k); SNK_CHECK(294);
+            } else if (rawdata.startswith("<?", i)) {
+                k = parse_pi(i);  SNK_KEEP(k); SNK_CHECK(296);
+            } else if (rawdata.startswith("<!", i)) {
+                k = parse_html_declaration(i);  SNK_KEEP(k); SNK_CHECK(298);
+            } else if (i + 1 < py::small(n) || end) {
+                handle_data("<");  SNK_CHECK(300);
+                k = i + 1;  SNK_KEEP(k);
+            } else {
+                break;
             }
                     SNK_DROP(match_1);
             if (k < 0) {
@@ -371,7 +360,7 @@ void HTMLParser::goahead(bool end)
                         parser::starttagopen->match(rawdata, i, std::int64_t{4611686018427387903});
                         SNK_KEEP(match_2); SNK_CHECK(307);
                 if (match_2 != none) {
-                } else if (rawdata.startswith("</", i)) {  SNK_KEEP(i);
+                } else if (rawdata.startswith("</", i)) {
                     if (i + 2 == py::small(n)) {
                         handle_data("</");  SNK_CHECK(311);
                     } else {
@@ -390,53 +379,38 @@ void HTMLParser::goahead(bool end)
                         }
                                 SNK_DROP(match_3);
                     }
-                } else {  SNK_KEEP(i);
-                    if (rawdata.startswith("<!--", i)) {  SNK_KEEP(i);
-                        j = py::small(n);  SNK_KEEP(j);
-                        {
-                            auto&& held = list<str>{"--!", "--", "-"};  SNK_KEEP(held);
-                            for (str suffix : held) {  SNK_KEEP(suffix);
-                                if (rawdata.endswith(suffix, i + 4)) {  SNK_KEEP(suffix);
-                                    j -= py::len(suffix);  SNK_KEEP(j);
-                                    break;
-                                } else {  SNK_KEEP(suffix);
-                                }
-                            }
-                        }
-                        handle_comment(rawdata.slice(i + 4, j));  SNK_KEEP(j); SNK_CHECK(323);
-                    } else {  SNK_KEEP(i);
-                        if (rawdata.startswith("<![CDATA[", i) && this->_support_cdata) {
-                                    SNK_KEEP(i);
-                            unknown_decl(rawdata.slice(i + 3, py::len(rawdata)));  SNK_CHECK(325);
-                        } else {  SNK_KEEP(i);
-                            if (rawdata.slice(i, i + 9).lower() == "<!doctype") {  SNK_KEEP(i);
-                                handle_decl(rawdata.slice(i + 2, py::len(rawdata)));
-                                        SNK_CHECK(327);
-                            } else {  SNK_KEEP(i);
-                                if (rawdata.startswith("<!", i)) {  SNK_KEEP(i);
-                                    handle_comment(rawdata.slice(i + 2, py::len(rawdata)));
-                                            SNK_CHECK(330);
-                                } else {  SNK_KEEP(i);
-                                    if (rawdata.startswith("<?", i)) {  SNK_KEEP(i);
-                                        handle_pi(rawdata.slice(i + 2, py::len(rawdata)));
-                                                SNK_CHECK(332);
-                                    } else {  SNK_KEEP(i);
-                                        // L334: raise AssertionError("we should not get here!")
-                                        SNK_RAISE(py::exception_with<AssertionError>(
-                                                py::box(str("we should not get here!"))), 334);
-                                    }
-                                }
+                } else if (rawdata.startswith("<!--", i)) {
+                    j = py::small(n);  SNK_KEEP(j);
+                    {
+                        auto&& held = list<str>{"--!", "--", "-"};  SNK_KEEP(held);
+                        for (str suffix : held) {  SNK_KEEP(suffix);
+                            if (rawdata.endswith(suffix, i + 4)) {
+                                j -= py::len(suffix);  SNK_KEEP(j);
+                                break;
                             }
                         }
                     }
+                    handle_comment(rawdata.slice(i + 4, j));  SNK_CHECK(323);
+                } else if (rawdata.startswith("<![CDATA[", i) && this->_support_cdata) {
+                    unknown_decl(rawdata.slice(i + 3, py::len(rawdata)));  SNK_CHECK(325);
+                } else if (rawdata.slice(i, i + 9).lower() == "<!doctype") {
+                    handle_decl(rawdata.slice(i + 2, py::len(rawdata)));  SNK_CHECK(327);
+                } else if (rawdata.startswith("<!", i)) {
+                    handle_comment(rawdata.slice(i + 2, py::len(rawdata)));  SNK_CHECK(330);
+                } else if (rawdata.startswith("<?", i)) {
+                    handle_pi(rawdata.slice(i + 2, py::len(rawdata)));  SNK_CHECK(332);
+                } else {
+                    // L334: raise AssertionError("we should not get here!")
+                    SNK_RAISE(py::exception_with<AssertionError>(
+                            py::box(str("we should not get here!"))), 334);
                 }
                         SNK_DROP(match_2);
                 k = py::small(n);  SNK_KEEP(k);
             }
             i = updatepos(i, k);  SNK_KEEP(i); SNK_CHECK(336);
-        } else {  SNK_KEEP(i);
+        } else {
             str name;  SNK_KEEP(name);
-            if (rawdata.startswith("&#", i)) {  SNK_KEEP(i);
+            if (rawdata.startswith("&#", i)) {
                 match = parser::charref->match(rawdata, i, std::int64_t{4611686018427387903});
                         SNK_KEEP(match); SNK_CHECK(338);
                 if (match != none) {
@@ -465,48 +439,42 @@ void HTMLParser::goahead(bool end)
                 } else {
                     break;
                 }
-            } else {  SNK_KEEP(i);
-                if (rawdata.startswith("&", i)) {  SNK_KEEP(i);
-                    match = parser::entityref->match(rawdata, i, std::int64_t{4611686018427387903});
-                            SNK_KEEP(match); SNK_CHECK(363);
-                    if (match != none) {
-                        // L365: name = match.group(1)
-                        Optional<str> group_1 = match->group(
-                                std::variant<Int, str>{std::in_place_index<0>, 1});
-                                SNK_KEEP(group_1); SNK_CHECK(365);
-                        SNK_REQUIRE(py::not_none_or(group_1, "expected str, got NoneType"), 365);
-                                SNK_KEEP(group_1);
-                        name = py::not_none(group_1);  SNK_KEEP(name); SNK_DROP(group_1);
-                        handle_entityref(name);  SNK_CHECK(366);
-                        k = match->end(std::variant<Int, str>{std::in_place_index<0>, 0});
-                                SNK_KEEP(k); SNK_CHECK(367);
-                        if (!rawdata.startswith(";", k - 1)) {
-                            k = k - 1;  SNK_KEEP(k);
-                        }
-                        i = updatepos(i, k);  SNK_KEEP(i); SNK_CHECK(370);
-                        continue;
+            } else if (rawdata.startswith("&", i)) {
+                match = parser::entityref->match(rawdata, i, std::int64_t{4611686018427387903});
+                        SNK_KEEP(match); SNK_CHECK(363);
+                if (match != none) {
+                    // L365: name = match.group(1)
+                    Optional<str> group_1 = match->group(
+                            std::variant<Int, str>{std::in_place_index<0>, 1});
+                            SNK_KEEP(group_1); SNK_CHECK(365);
+                    SNK_REQUIRE(py::not_none_or(group_1, "expected str, got NoneType"), 365);
+                    name = py::not_none(group_1);  SNK_KEEP(name); SNK_DROP(group_1);
+                    handle_entityref(name);  SNK_CHECK(366);
+                    k = match->end(std::variant<Int, str>{std::in_place_index<0>, 0});
+                            SNK_KEEP(k); SNK_CHECK(367);
+                    if (!rawdata.startswith(";", k - 1)) {
+                        k = k - 1;  SNK_KEEP(k);
                     }
-                    match = parser::incomplete->match(rawdata, i,
-                            std::int64_t{4611686018427387903});  SNK_KEEP(match); SNK_CHECK(372);
-                    if (match != none) {
-                        if (end) {
-                            handle_entityref(rawdata.slice(i + 1, py::len(rawdata)));
-                                    SNK_CHECK(375);
-                            i = updatepos(i, py::small(n));  SNK_KEEP(i); SNK_CHECK(376);
-                            break;
-                        }
-                        break;
-                    } else if (i + 1 < py::small(n)) {
-                        handle_data("&");  SNK_CHECK(383);
-                        i = updatepos(i, i + 1);  SNK_KEEP(i); SNK_CHECK(384);
-                    } else {
-                        break;
-                    }
-                } else {  SNK_KEEP(i);
-                    if (!(0 != 0)) {
-                        py::raise_assertion(str("interesting.search() lied"));  SNK_CHECK(388);
-                    }
+                    i = updatepos(i, k);  SNK_KEEP(i); SNK_CHECK(370);
+                    continue;
                 }
+                match = parser::incomplete->match(rawdata, i, std::int64_t{4611686018427387903});
+                        SNK_KEEP(match); SNK_CHECK(372);
+                if (match != none) {
+                    if (end) {
+                        handle_entityref(rawdata.slice(i + 1, py::len(rawdata)));  SNK_CHECK(375);
+                        i = updatepos(i, py::small(n));  SNK_KEEP(i); SNK_CHECK(376);
+                        break;
+                    }
+                    break;
+                } else if (i + 1 < py::small(n)) {
+                    handle_data("&");  SNK_CHECK(383);
+                    i = updatepos(i, i + 1);  SNK_KEEP(i); SNK_CHECK(384);
+                } else {
+                    break;
+                }
+            } else if (!(0 != 0)) {
+                py::raise_assertion(str("interesting.search() lied"));  SNK_CHECK(388);
             }
                     SNK_DROP(name);
         }
@@ -515,15 +483,14 @@ void HTMLParser::goahead(bool end)
     if (end && i < py::small(n)) {
         if (this->convert_charrefs && this->_escapable) {
             // L392: self.handle_data(unescape(rawdata[i:n]))
-            str unescape_2 = ::snk::html::unescape(rawdata.slice(i, n));
-                    SNK_KEEP(i); SNK_CHECK(392);
+            str unescape_2 = ::snk::html::unescape(rawdata.slice(i, n));  SNK_CHECK(392);
             handle_data(unescape_2);  SNK_CHECK(392);
         } else {
-            handle_data(rawdata.slice(i, n));  SNK_KEEP(i); SNK_CHECK(394);
+            handle_data(rawdata.slice(i, n));  SNK_CHECK(394);
         }
         i = updatepos(i, py::small(n));  SNK_KEEP(i); SNK_CHECK(395);
     }
-    this->rawdata = py::stored<str>(this, rawdata.slice(i, py::len(rawdata)));  SNK_KEEP(i);
+    this->rawdata = py::stored<str>(this, rawdata.slice(i, py::len(rawdata)));
 }
 
 // L401: def parse_html_declaration(self, i: int) -> int:
@@ -532,36 +499,31 @@ Int HTMLParser::parse_html_declaration(Int i)
     SNK_LIB_FRAME(Int);
 
     str rawdata = this->rawdata;  SNK_ROOTS_IN(py::ctx(), this, i, rawdata, (Int) j, (Int) gtpos);
-    if (!(rawdata.slice(i, i + 2) == "<!")) {  SNK_KEEP(i);
+    if (!(rawdata.slice(i, i + 2) == "<!")) {
         py::raise_assertion(str("unexpected call to parse_html_declaration()"));  SNK_CHECK(403);
-    } else {  SNK_KEEP(i);
     }
-    if (rawdata.slice(i, i + 4) == "<!--") {  SNK_KEEP(i);
+    if (rawdata.slice(i, i + 4) == "<!--") {
         // L407: return self.parse_comment(i)
         Int parse_comment_1 = parse_comment(i, true);  SNK_CHECK(407);
         return parse_comment_1;
-    } else {  SNK_KEEP(i);
-        if (rawdata.slice(i, i + 9) == "<![CDATA[" && this->_support_cdata) {  SNK_KEEP(i);
-            Int j = rawdata.find("]]>", i + 9);  SNK_KEEP(j);
-            if (j < 0) {
-                return -1;
-            }
-            unknown_decl(rawdata.slice(i + 3, j));  SNK_KEEP(j); SNK_CHECK(412);
-            return j + 3;
-        } else {  SNK_KEEP(i);
-            if (rawdata.slice(i, i + 9).lower() == "<!doctype") {  SNK_KEEP(i);
-                Int gtpos = rawdata.find(">", i + 9);  SNK_KEEP(gtpos);
-                if (gtpos == -1) {
-                    return -1;
-                }
-                handle_decl(rawdata.slice(i + 2, gtpos));  SNK_KEEP(gtpos); SNK_CHECK(419);
-                return gtpos + 1;
-            } else {  SNK_KEEP(i);
-                // L422: return self.parse_bogus_comment(i)
-                Int parse_bogus_comment_1 = parse_bogus_comment(i, true);  SNK_CHECK(422);
-                return parse_bogus_comment_1;
-            }
+    } else if (rawdata.slice(i, i + 9) == "<![CDATA[" && this->_support_cdata) {
+        Int j = rawdata.find("]]>", i + 9);  SNK_KEEP(j);
+        if (j < 0) {
+            return -1;
         }
+        unknown_decl(rawdata.slice(i + 3, j));  SNK_CHECK(412);
+        return j + 3;
+    } else if (rawdata.slice(i, i + 9).lower() == "<!doctype") {
+        Int gtpos = rawdata.find(">", i + 9);  SNK_KEEP(gtpos);
+        if (gtpos == -1) {
+            return -1;
+        }
+        handle_decl(rawdata.slice(i + 2, gtpos));  SNK_CHECK(419);
+        return gtpos + 1;
+    } else {
+        // L422: return self.parse_bogus_comment(i)
+        Int parse_bogus_comment_1 = parse_bogus_comment(i, true);  SNK_CHECK(422);
+        return parse_bogus_comment_1;
     }
 }
 
@@ -572,9 +534,8 @@ Int HTMLParser::parse_comment(Int i, bool report)
 
     str rawdata = this->rawdata;
             SNK_ROOTS_IN(py::ctx(), this, i, rawdata, (::snk::re::Match<str>*) match, (Int) j);
-    if (!rawdata.startswith("<!--", i)) {  SNK_KEEP(i);
+    if (!rawdata.startswith("<!--", i)) {
         py::raise_assertion(str("unexpected call to parse_comment()"));  SNK_CHECK(428);
-    } else {  SNK_KEEP(i);
     }
     ::snk::re::Match<str>* match = parser::commentclose->search(rawdata, i + 4,
             std::int64_t{4611686018427387903});  SNK_KEEP(match); SNK_CHECK(429);
@@ -588,7 +549,7 @@ Int HTMLParser::parse_comment(Int i, bool report)
     if (report) {
         Int j = match->start(std::variant<Int, str>{std::in_place_index<0>, 0});
                 SNK_KEEP(j); SNK_CHECK(435);
-        handle_comment(rawdata.slice(i + 4, j));  SNK_KEEP(j); SNK_CHECK(436);
+        handle_comment(rawdata.slice(i + 4, j));  SNK_CHECK(436);
     }
     // L437: return match.end()
     Int end_1 = match->end(std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_CHECK(437);
@@ -601,16 +562,15 @@ Int HTMLParser::parse_bogus_comment(Int i, bool report)
     SNK_LIB_FRAME(Int);
 
     str rawdata = this->rawdata;  SNK_ROOTS_IN(py::ctx(), this, i, rawdata, (Int) pos);
-    if (!(rawdata.slice(i, i + 2) == "<!" || rawdata.slice(i, i + 2) == "</")) {  SNK_KEEP(i);
+    if (!(rawdata.slice(i, i + 2) == "<!" || rawdata.slice(i, i + 2) == "</")) {
         py::raise_assertion(str("unexpected call to parse_bogus_comment()"));  SNK_CHECK(443);
-    } else {  SNK_KEEP(i);
     }
     Int pos = rawdata.find(">", i + 2);  SNK_KEEP(pos);
     if (pos == -1) {
         return -1;
     }
     if (report) {
-        handle_comment(rawdata.slice(i + 2, pos));  SNK_KEEP(pos); SNK_CHECK(449);
+        handle_comment(rawdata.slice(i + 2, pos));  SNK_CHECK(449);
     }
     return pos + 1;
 }
@@ -622,9 +582,8 @@ Int HTMLParser::parse_pi(Int i)
 
     str rawdata = this->rawdata;
             SNK_ROOTS_IN(py::ctx(), this, i, rawdata, (::snk::re::Match<str>*) match, (Int) j);
-    if (!(rawdata.slice(i, i + 2) == "<?")) {  SNK_KEEP(i);
+    if (!(rawdata.slice(i, i + 2) == "<?")) {
         py::raise_assertion(str("unexpected call to parse_pi()"));  SNK_CHECK(455);
-    } else {  SNK_KEEP(i);
     }
     ::snk::re::Match<str>* match = parser::piclose->search(rawdata, i + 2,
             std::int64_t{4611686018427387903});  SNK_KEEP(match); SNK_CHECK(456);
@@ -633,7 +592,7 @@ Int HTMLParser::parse_pi(Int i)
     }
     Int j = match->start(std::variant<Int, str>{std::in_place_index<0>, 0});
             SNK_KEEP(j); SNK_CHECK(459);
-    handle_pi(rawdata.slice(i + 2, j));  SNK_KEEP(j); SNK_CHECK(460);
+    handle_pi(rawdata.slice(i + 2, j));  SNK_CHECK(460);
     j = match->end(std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_KEEP(j); SNK_CHECK(461);
     return j;
 }
@@ -655,7 +614,7 @@ Int HTMLParser::parse_starttag(Int i)
     }
     str rawdata = this->rawdata;  SNK_KEEP(rawdata);
     this->_starttag_text = py::stored<Optional<str>>(this,
-            Optional<str>{py::some, rawdata.slice(i, endpos)});  SNK_KEEP(endpos, i);
+            Optional<str>{py::some, rawdata.slice(i, endpos)});
 
     list<std::pair<str, Optional<str>>> attrs;  SNK_KEEP(attrs);
     ::snk::re::Match<str>* match = parser::tagfind_tolerant->match(rawdata, i + 1,
@@ -698,17 +657,13 @@ Int HTMLParser::parse_starttag(Int i)
                 py::int_constant<std::int64_t{9223372036854775807}>()) ||
                 (*attrvalue).slice(0, 1) == "\"" &&
                 "\"" == (*attrvalue).slice(-1,
-                py::int_constant<std::int64_t{9223372036854775807}>()))) {  SNK_KEEP(attrvalue);
-            attrvalue = Optional<str>{py::some, (*attrvalue).slice(1, -1)};
-                    SNK_KEEP(attrvalue, attrvalue);
-        } else {  SNK_KEEP(attrvalue);
+                py::int_constant<std::int64_t{9223372036854775807}>()))) {
+            attrvalue = Optional<str>{py::some, (*attrvalue).slice(1, -1)};  SNK_KEEP(attrvalue);
         }
-        if (py::truthy(attrvalue)) {  SNK_KEEP(attrvalue);
+        if (py::truthy(attrvalue)) {
             // L493: attrvalue = _unescape_attrvalue(attrvalue)
-            str _unescape_attrvalue_1 = parser::_unescape_attrvalue(*attrvalue);
-                    SNK_KEEP(attrvalue); SNK_CHECK(493);
+            str _unescape_attrvalue_1 = parser::_unescape_attrvalue(*attrvalue);  SNK_CHECK(493);
             attrvalue = Optional<str>{py::some, _unescape_attrvalue_1};  SNK_KEEP(attrvalue);
-        } else {  SNK_KEEP(attrvalue);
         }
         // L494: attrs.append((attrname.lower(), attrvalue))
         SNK_REQUIRE(py::not_none_attr_ok(attrname, "lower"), 494);
@@ -718,9 +673,9 @@ Int HTMLParser::parse_starttag(Int i)
                 SNK_KEEP(k); SNK_DROP(m); SNK_CHECK(495);
     }
 
-    str end = rawdata.slice(k, endpos).strip();  SNK_KEEP(end, k, endpos);
+    str end = rawdata.slice(k, endpos).strip();  SNK_KEEP(end);
     if (end != ">" && end != "/>") {
-        handle_data(rawdata.slice(i, endpos));  SNK_KEEP(endpos, i); SNK_CHECK(499);
+        handle_data(rawdata.slice(i, endpos));  SNK_CHECK(499);
         return endpos;
     }
             SNK_DROP(i, rawdata);
@@ -729,14 +684,10 @@ Int HTMLParser::parse_starttag(Int i)
     } else {
         handle_starttag(tag, attrs);  SNK_CHECK(505);
         if (parser::snk_h_class_HTMLParserZd_CDATA_CONTENT_ELEMENTS.contains(tag) ||
-                this->scripting && tag == "noscript" || tag == "plaintext") {  SNK_KEEP(tag);
+                this->scripting && tag == "noscript" || tag == "plaintext") {
             set_cdata_mode(tag, false);  SNK_CHECK(509);
-        } else {  SNK_KEEP(tag);
-            if (parser::snk_h_class_HTMLParserZd_RCDATA_CONTENT_ELEMENTS.contains(tag)) {
-                        SNK_KEEP(tag);
-                set_cdata_mode(tag, true);  SNK_CHECK(511);
-            } else {  SNK_KEEP(tag);
-            }
+        } else if (parser::snk_h_class_HTMLParserZd_RCDATA_CONTENT_ELEMENTS.contains(tag)) {
+            set_cdata_mode(tag, true);  SNK_CHECK(511);
         }
     }
     return endpos;
@@ -773,9 +724,8 @@ Int HTMLParser::parse_endtag(Int i)
     str rawdata = this->rawdata;
             SNK_ROOTS_IN(py::ctx(), this, i, rawdata, (::snk::re::Match<str>*) match_1,
                     (::snk::re::Match<str>*) match, (Int) j, (Optional<str>) group_1);
-    if (!(rawdata.slice(i, i + 2) == "</")) {  SNK_KEEP(i);
+    if (!(rawdata.slice(i, i + 2) == "</")) {
         py::raise_assertion(str("unexpected call to parse_endtag"));  SNK_CHECK(530);
-    } else {  SNK_KEEP(i);
     }
     if (rawdata.find(">", i + 2) < 0) {
         return -1;

@@ -31,9 +31,9 @@ void refuse(Int k)
     Int big = py::lshift(Int(1), py::small(70 + static_cast<std::int64_t>(k.low_bits() & 1ULL)));
             SNK_ROOTS(k, big, (list<Int>) tmp_1);
     if (k == 0) {
-        py::load_global(threads_faults::LIST).insert(big, 1);  SNK_KEEP(big); SNK_CHECK_GC(12);
+        py::load_global(threads_faults::LIST).insert(big, 1);  SNK_CHECK_GC(12);
     } else if (k == 1) {
-        py::load_global(threads_faults::LIST).pop(big);  SNK_KEEP(big); SNK_CHECK_GC(14);
+        py::load_global(threads_faults::LIST).pop(big);  SNK_CHECK_GC(14);
     } else if (k == 2) {
         SNK_REQUIRE(py::load_global(threads_faults::LIST).put(big, 1), 16);
     } else if (k == 3) {
@@ -42,14 +42,14 @@ void refuse(Int k)
         SNK_REQUIRE(py::load_global(threads_faults::LIST).item(-big, item_1), 18);
         py::print(item_1);  SNK_CHECK_GC(18);
     } else if (k == 4) {
-        py::load_global(threads_faults::LIST).erase(big);  SNK_KEEP(big); SNK_CHECK_GC(20);
+        py::load_global(threads_faults::LIST).erase(big);  SNK_CHECK_GC(20);
     } else if (k == 5) {
         // L22: print(LIST[:: big - big])
         list<Int> tmp_1 = py::load_global(threads_faults::LIST).slice(nullptr, nullptr, big - big);
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(22);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(22);
     } else if (k == 6) {
-        py::load_global(threads_faults::BYTES).insert(big, 1);  SNK_KEEP(big); SNK_CHECK_GC(24);
+        py::load_global(threads_faults::BYTES).insert(big, 1);  SNK_CHECK_GC(24);
     } else if (k == 7) {
         py::load_global(threads_faults::BYTES).pop(-big);  SNK_CHECK_GC(26);
     } else if (k == 8) {
@@ -60,7 +60,7 @@ void refuse(Int k)
         SNK_REQUIRE(py::load_global(threads_faults::BYTES).item(big, item_2), 30);
         py::print(item_2);  SNK_CHECK_GC(30);
     } else if (k == 10) {
-        py::load_global(threads_faults::BYTES).erase(big);  SNK_KEEP(big); SNK_CHECK_GC(32);
+        py::load_global(threads_faults::BYTES).erase(big);  SNK_CHECK_GC(32);
     } else if (k == 11) {
         py::load_global(threads_faults::LIST).pop(100);  SNK_CHECK_GC(34);
     } else if (k == 12) {
@@ -97,9 +97,8 @@ void work(list<str> out_)
                     py::len(py::load_global(threads_faults::LIST).slice(big,
                     py::int_constant<std::int64_t{9223372036854775807}>())) != 0 ||
                     py::len(py::load_global(threads_faults::BYTES).slice(-big,
-                    py::int_constant<std::int64_t{9223372036854775807}>())) == 0) {  SNK_KEEP(big);
+                    py::int_constant<std::int64_t{9223372036854775807}>())) == 0) {
                 out_.append("a slice");
-            } else {  SNK_KEEP(big);
             }
         }
     }
@@ -159,12 +158,12 @@ void main()
     bool chain_1 = false;
     list<str> item_3 = py::unfilled<list<str>>();
     SNK_REQUIRE(outs.item(1, item_3), 66);  SNK_KEEP(item_3);
-    str tmp_2 = str(" ").join(item_3);  SNK_KEEP(tmp_2, item_3); SNK_DROP(item_3); SNK_GC();
+    str tmp_2 = str(" ").join(item_3);  SNK_KEEP(tmp_2); SNK_DROP(item_3); SNK_GC();
     chain_1 = tmp_1 == tmp_2;  SNK_DROP(tmp_1);
     if (chain_1) {
         list<str> item_4 = py::unfilled<list<str>>();
         SNK_REQUIRE(outs.item(2, item_4), 66);  SNK_KEEP(item_4);
-        chain_1 = tmp_2 == str(" ").join(item_4);  SNK_KEEP(item_4); SNK_DROP(item_4); SNK_GC();
+        chain_1 = tmp_2 == str(" ").join(item_4);  SNK_DROP(item_4); SNK_GC();
     }
             SNK_DROP(outs, tmp_2);
     py::print(chain_1, py::len(py::load_global(threads_faults::LIST)),

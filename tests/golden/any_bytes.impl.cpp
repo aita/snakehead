@@ -42,29 +42,23 @@ list<tuple_of<Any>> execute(str sql, list<Any> params)
 
     list<tuple_of<Any>> out_;  SNK_ROOTS(params, out_, (Any) p, (bytes) tmp_1, (bytearray) tmp_3);
     for (Any p : params) {  SNK_KEEP(p); SNK_GC_POLL(14);
-        if (py::any_is_bytes(p)) {  SNK_KEEP(p);
+        if (py::any_is_bytes(p)) {
             // L16: out.append((len(p), p))
-            bytes tmp_1 = py::unbox_bytes(p, nullptr);  SNK_KEEP(tmp_1, p); SNK_CHECK(16);
+            bytes tmp_1 = py::unbox_bytes(p, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(16);
             out_.append(tuple_of<Any>{py::box(py::len(tmp_1)), p});  SNK_DROP(tmp_1);
-        } else {  SNK_KEEP(p);
-            if (py::any_is_bytearray(p)) {  SNK_KEEP(p);
-                // L18: p[0] = 65
-                bytearray tmp_2 = py::unbox_bytearray(p, nullptr);  SNK_KEEP(p); SNK_CHECK(18);
-                SNK_REQUIRE(tmp_2.put(0, 65), 18);
-                // L19: out.append((bytes(p),))
-                bytearray tmp_3 = py::unbox_bytearray(p, nullptr);
-                        SNK_KEEP(tmp_3, p); SNK_CHECK(19);
-                out_.append(tuple_of<Any>{py::box(bytes::of_view(tmp_3))});
-                        SNK_KEEP(tmp_3); SNK_DROP(tmp_3);
-            } else {  SNK_KEEP(p);
-                if (py::any_is_int(p) || py::any_is_str(p)) {  SNK_KEEP(p);
-                    out_.append(tuple_of<Any>{p});
-                } else {  SNK_KEEP(p);
-                    // L23: out.append(row(2))
-                    tuple_of<Any> row_1 = any_bytes::row(2);  SNK_CHECK(23);
-                    out_.append(row_1);
-                }
-            }
+        } else if (py::any_is_bytearray(p)) {
+            // L18: p[0] = 65
+            bytearray tmp_2 = py::unbox_bytearray(p, nullptr);  SNK_CHECK(18);
+            SNK_REQUIRE(tmp_2.put(0, 65), 18);
+            // L19: out.append((bytes(p),))
+            bytearray tmp_3 = py::unbox_bytearray(p, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK(19);
+            out_.append(tuple_of<Any>{py::box(bytes::of_view(tmp_3))});  SNK_DROP(tmp_3);
+        } else if (py::any_is_int(p) || py::any_is_str(p)) {
+            out_.append(tuple_of<Any>{p});
+        } else {
+            // L23: out.append(row(2))
+            tuple_of<Any> row_1 = any_bytes::row(2);  SNK_CHECK(23);
+            out_.append(row_1);
         }
     }
     return out_;
@@ -87,67 +81,65 @@ void main()
     // L29: b = narrow(bytes, r[2])
     Any item_1{};
     SNK_REQUIRE(r.item(2, item_1), 29);  SNK_KEEP(item_1);
-    bytes b = py::narrow_any_bytes(item_1);  SNK_KEEP(b, item_1); SNK_CHECK_GC(29);
-    py::print(b, py::len(b), b + py::bytes_literal<"z">());  SNK_KEEP(b); SNK_GC();
+    bytes b = py::narrow_any_bytes(item_1);  SNK_KEEP(b); SNK_CHECK_GC(29);
+    py::print(b, py::len(b), b + py::bytes_literal<"z">());  SNK_GC();
     bytearray ba = bytearray::of_view(py::bytes_literal<"xyz">());  SNK_KEEP(ba); SNK_GC();
     list<tuple_of<Any>> rows = any_bytes::execute("q",
             list<Any>{py::box(py::bytes_literal<"abc">()), py::box(ba), py::box(Int(7)), Any()});
-            SNK_KEEP(rows, ba); SNK_CHECK_GC(32);
-    py::print(ba, py::len(rows));  SNK_KEEP(ba); SNK_GC();
+            SNK_KEEP(rows); SNK_CHECK_GC(32);
+    py::print(ba, py::len(rows));  SNK_GC();
     // L34: print(narrow(bytes, rows[0][1]), narrow(bytes, rows[1][0]), narrow(bytes,
     //         rows[3][2]).hex())
     tuple_of<Any> item_2 = py::unfilled<tuple_of<Any>>();
     SNK_REQUIRE(rows.item(0, item_2), 34);  SNK_KEEP(item_2);
     Any item_3{};
     SNK_REQUIRE(item_2.item(1, item_3), 34);  SNK_KEEP(item_3);
-    bytes tmp_1 = py::narrow_any_bytes(item_3);  SNK_KEEP(tmp_1, item_3); SNK_CHECK_GC(34);
+    bytes tmp_1 = py::narrow_any_bytes(item_3);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
     tuple_of<Any> item_4 = py::unfilled<tuple_of<Any>>();
     SNK_REQUIRE(rows.item(1, item_4), 34);  SNK_KEEP(item_4);
     Any item_5{};
     SNK_REQUIRE(item_4.item(0, item_5), 34);  SNK_KEEP(item_5);
-    bytes tmp_2 = py::narrow_any_bytes(item_5);  SNK_KEEP(tmp_2, item_5); SNK_CHECK_GC(34);
+    bytes tmp_2 = py::narrow_any_bytes(item_5);  SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
     tuple_of<Any> item_6 = py::unfilled<tuple_of<Any>>();
     SNK_REQUIRE(rows.item(3, item_6), 34);  SNK_KEEP(item_6);
     Any item_7{};
     SNK_REQUIRE(item_6.item(2, item_7), 34);  SNK_KEEP(item_7);
-    bytes tmp_3 = py::narrow_any_bytes(item_7);  SNK_KEEP(tmp_3, item_7); SNK_CHECK_GC(34);
-    py::print(tmp_1, tmp_2, tmp_3.hex());  SNK_KEEP(tmp_1, tmp_2); SNK_CHECK_GC(34);
+    bytes tmp_3 = py::narrow_any_bytes(item_7);  SNK_KEEP(tmp_3); SNK_CHECK_GC(34);
+    py::print(tmp_1, tmp_2, tmp_3.hex());  SNK_CHECK_GC(34);
     Any v = py::box(py::bytes_literal<"q">());  SNK_KEEP(v); SNK_GC();
     // L36: print(isinstance(v, bytes), isinstance(v, (str, bytearray)), isinstance(v, bytes) and v
     //         == b"q")
-    bool snk_u = py::any_is_bytes(v);  SNK_KEEP(v); SNK_GC();
-    bool snk_u_1 = py::any_is_str(v) || py::any_is_bytearray(v);  SNK_KEEP(v); SNK_GC();
-    bool and_1 = py::any_is_bytes(v);  SNK_KEEP(v); SNK_GC();
+    bool snk_u = py::any_is_bytes(v);  SNK_GC();
+    bool snk_u_1 = py::any_is_str(v) || py::any_is_bytearray(v);  SNK_GC();
+    bool and_1 = py::any_is_bytes(v);  SNK_GC();
     if (and_1) {
-        bytes tmp_4 = py::unbox_bytes(v, nullptr);  SNK_KEEP(tmp_4, v); SNK_CHECK_GC(36);
+        bytes tmp_4 = py::unbox_bytes(v, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(36);
         and_1 = tmp_4 == py::bytes_literal<"q">();  SNK_DROP(tmp_4); SNK_GC();
     }
     py::print(snk_u, snk_u_1, and_1);  SNK_GC();
     dict<str, Any> d = dict<str, Any>{{"k", py::box(py::bytes_literal<"v">())}, {"a", py::box(ba)}};
-            SNK_KEEP(d, ba); SNK_GC();
+            SNK_KEEP(d); SNK_GC();
     // L38: w = d["a"]
     Any item_8{};
     SNK_REQUIRE(d.item("a", item_8), 38);  SNK_KEEP(item_8);
     Any w = item_8;  SNK_KEEP(w);
-    if (py::any_is_bytearray(w)) {  SNK_KEEP(w);
+    if (py::any_is_bytearray(w)) {
         bytearray held_object40_8 = py::unbox_bytearray(w, nullptr);
-                SNK_KEEP(held_object40_8, w); SNK_CHECK_GC(40);
+                SNK_KEEP(held_object40_8); SNK_CHECK_GC(40);
         held_object40_8 += py::bytes_literal<"!">();  SNK_KEEP(held_object40_8); SNK_GC();
-        w = py::box(held_object40_8);
-                SNK_KEEP(w, held_object40_8); SNK_DROP(held_object40_8); SNK_GC();
-    } else {  SNK_KEEP(w);
+        w = py::box(held_object40_8);  SNK_KEEP(w); SNK_DROP(held_object40_8); SNK_GC();
     }
             SNK_GC();
     // L41: print(ba, isinstance(d["k"], bytes))
     Any item_9{};
     SNK_REQUIRE(d.item("k", item_9), 41);  SNK_KEEP(item_9);
-    py::print(ba, py::any_is_bytes(item_9));  SNK_KEEP(ba, item_9); SNK_GC();
+    py::print(ba, py::any_is_bytes(item_9));  SNK_GC();
     SNK_TRY {
         py::narrow_any_bytes(r[1]);  SNK_CHECK_GC(43);
     } SNK_EXCEPT(TypeError, e) {
         // L45: print(e)
         str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(45);
-        py::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(45);
+        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(45);
     } SNK_END_TRY
     // L46: u: bytes | None = narrow(bytes, d["k"]) if "k" in d else None
     Optional<bytes> value_1;  SNK_KEEP(value_1);
@@ -162,7 +154,7 @@ void main()
             SNK_GC();
     Optional<bytes> u = value_1;  SNK_KEEP(u);
     Any x = std::visit([](const auto& v) { return py::box(v); }, u);
-            SNK_KEEP(x, u); SNK_DROP(b, ba, d, item_1, item_2, item_3, item_4, item_5);
+            SNK_KEEP(x); SNK_DROP(b, ba, d, item_1, item_2, item_3, item_4, item_5);
             SNK_DROP(item_6, item_7, item_8, item_9, tmp_1, tmp_2, tmp_3, v); SNK_DROP(value_1, w);
             SNK_GC();
     // L48: print(x is None, [y is None for y in r], len(row(3)))
@@ -172,10 +164,9 @@ void main()
     }
             SNK_DROP(r);
     list<Any> row_1 = any_bytes::row(3);  SNK_KEEP(row_1); SNK_CHECK(48);
-    py::print(x.is_none(), comp, py::len(row_1));
-            SNK_KEEP(comp); SNK_DROP(row_1, comp, x); SNK_GC();
+    py::print(x.is_none(), comp, py::len(row_1));  SNK_DROP(row_1, comp, x); SNK_GC();
     py::print(py::bytes_literal<"plain">(), u == none ? Int(0) : py::len(*u));
-            SNK_KEEP(u); SNK_DROP(u); SNK_CHECK_GC(49);
+            SNK_DROP(u); SNK_CHECK_GC(49);
     std::variant<bytes, Int> m = std::variant<bytes, Int>{std::in_place_index<0>,
             py::bytes_literal<"m">()};  SNK_KEEP(m); SNK_GC();
     if (py::len(rows) > 9) {
@@ -188,7 +179,7 @@ void main()
     py::print(item_11.is_none());  SNK_DROP(item_11); SNK_GC();
     py::print(
             py::py_eq(m, std::variant<bytes, Int>{std::in_place_index<0>,
-            py::bytes_literal<"m">()}));  SNK_KEEP(m); SNK_DROP(m); SNK_GC();
+            py::bytes_literal<"m">()}));  SNK_DROP(m); SNK_GC();
 }
 
 // L70: def more(n: int) -> None:
@@ -207,7 +198,7 @@ void more(Int n)
     list<tuple_of<Any>> d = n < 0 ? list<tuple_of<Any>>{tuple_of<Any>{Any()}, tuple_of<Any>(),
             tuple_of<Any>{Any(), py::box(py::bytes_literal<"z">())}}
             : list<tuple_of<Any>>{tuple_of<Any>{Any()}, tuple_of<Any>{py::box(n), Any()}};
-            SNK_KEEP(d, n); SNK_DROP(n); SNK_GC();
+            SNK_KEEP(d); SNK_DROP(n); SNK_GC();
     // L75: print(a, b, len(c), [len(x) for x in d], a[2] == 5)
     Int snk_u = py::len(c);  SNK_KEEP(snk_u); SNK_DROP(c);
     list<Int> comp;  SNK_KEEP(comp);
@@ -216,7 +207,7 @@ void more(Int n)
     }
             SNK_DROP(d);
     py::print(a, b, snk_u, comp, a[2] == Optional<Int>{py::some, 5});
-            SNK_KEEP(a, b, comp, snk_u); SNK_DROP(b, comp); SNK_CHECK_GC(75);
+            SNK_DROP(b, comp); SNK_CHECK_GC(75);
     for (Optional<Int> x : a) {  SNK_KEEP(x); SNK_GC_POLL(76);
         py::print(x == none);
     }

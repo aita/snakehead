@@ -60,7 +60,7 @@ bool Item::eq_(Item* other)
                     comp.append(py::init(py::make<Item>(), py::small(50 + i_2)));  SNK_CHECK(25);
                 }
             }
-            snk_u.extend(comp);  SNK_KEEP(comp); SNK_DROP(comp, snk_u); SNK_CHECK_GC(25);
+            snk_u.extend(comp);  SNK_DROP(comp, snk_u); SNK_CHECK_GC(25);
             for (std::int64_t i = 0; i < 100; ) {  SNK_GC_POLL(26);
                 const std::int64_t i_end_1 = py::range_block_end(i, 100, 1);
                 for (; i < i_end_1; i++) {  SNK_GC();
@@ -127,36 +127,35 @@ str attempt(Int k)
     list<Item*> ys = comp;  SNK_KEEP(ys); SNK_DROP(comp);
     if (k == 0) {
         // L47: return str(Item(4) in xs)
-        bool tmp_1 = py::py_contains(xs, py::init(py::make<Item>(), 4));
-                SNK_KEEP(xs); SNK_CHECK_GC(47);
+        bool tmp_1 = py::py_contains(xs, py::init(py::make<Item>(), 4));  SNK_CHECK_GC(47);
         return py::to_str(tmp_1);
     }
     if (k == 1) {
         // L49: return str(xs.index(Item(4)))
         Int tmp_2 = py::py_index(xs, py::init(py::make<Item>(), 4));
-                SNK_KEEP(tmp_2, xs); SNK_CHECK_GC(49);
-        str tmp_3 = py::to_str(tmp_2);  SNK_KEEP(tmp_3, tmp_2); SNK_CHECK_GC(49);
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(49);
+        str tmp_3 = py::to_str(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(49);
         return tmp_3;
     }
     if (k == 2) {
         // L51: return str(xs.count(Item(4)))
         Int tmp_4 = py::py_count(xs, py::init(py::make<Item>(), 4));
-                SNK_KEEP(tmp_4, xs); SNK_CHECK_GC(51);
-        str tmp_5 = py::to_str(tmp_4);  SNK_KEEP(tmp_5, tmp_4); SNK_CHECK_GC(51);
+                SNK_KEEP(tmp_4); SNK_CHECK_GC(51);
+        str tmp_5 = py::to_str(tmp_4);  SNK_KEEP(tmp_5); SNK_CHECK_GC(51);
         return tmp_5;
     }
     if (k == 3) {
-        py::py_remove(xs, py::init(py::make<Item>(), 4));  SNK_KEEP(xs); SNK_CHECK_GC(53);
+        py::py_remove(xs, py::init(py::make<Item>(), 4));  SNK_CHECK_GC(53);
         return "removed";
     }
     if (k == 4) {
         // L56: return str(xs == ys)
-        bool value_1 = py::py_eq(xs, ys);  SNK_KEEP(xs, ys); SNK_CHECK_GC(56);
+        bool value_1 = py::py_eq(xs, ys);  SNK_CHECK_GC(56);
         return py::to_str(value_1);
     }
     if (k == 5) {
         // L58: return str(ys != xs)
-        bool value_2 = !py::py_eq(ys, xs);  SNK_KEEP(ys, xs); SNK_CHECK_GC(58);
+        bool value_2 = !py::py_eq(ys, xs);  SNK_CHECK_GC(58);
         return py::to_str(value_2);
     }
     if (k == 6) {
@@ -189,7 +188,7 @@ str attempt(Int k)
         // L67: return str(W.d == W.d) + str(xs == xs)
         bool value_6 = py::py_eq(eq_changes_container::W->d, eq_changes_container::W->d);
                 SNK_CHECK_GC(67);
-        bool value_7 = py::py_eq(xs, xs);  SNK_KEEP(xs); SNK_CHECK_GC(67);
+        bool value_7 = py::py_eq(xs, xs);  SNK_CHECK_GC(67);
         return py::format(value_6, value_7);
     }
     return "?";
@@ -245,7 +244,7 @@ void main()
                     list<Item*> tmp_3 = eq_changes_container::W->xs.slice(0, 6);  SNK_CHECK(82);
                     Int tmp_4 = py::len(eq_changes_container::W->d);  SNK_CHECK(82);
                     py::print(how, k, r, tmp_2, tmp_3, tmp_4, eq_changes_container::W->calls);
-                            SNK_KEEP(r, tmp_2); SNK_DROP(r); SNK_CHECK(82);
+                            SNK_DROP(r); SNK_CHECK(82);
                 }
             }
         }

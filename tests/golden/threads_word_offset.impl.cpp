@@ -66,7 +66,7 @@ void main()
     for (std::int64_t elt = 0; elt < 16; elt++) {  SNK_GC();
         comp.append(py::small(elt), py::Asked{comp_own_1});
     }
-    bytes b = bytes::of_ints(comp);  SNK_KEEP(b, comp); SNK_DROP(comp); SNK_CHECK_GC(9);
+    bytes b = bytes::of_ints(comp);  SNK_KEEP(b); SNK_DROP(comp); SNK_CHECK_GC(9);
     py::store(o->value, 0);
     py::store(going->value, true);
 
@@ -158,7 +158,7 @@ void main()
     }
             SNK_DROP(t, threads);
     Int whole = py::int_from_bytes(b, "little", false);
-            SNK_KEEP(whole, b); SNK_DROP(b); SNK_CHECK_GC(41);
+            SNK_KEEP(whole); SNK_DROP(b); SNK_CHECK_GC(41);
     // L42: print([x for x in sorted(seen) if x not in (0, 0x03020100) and x != whole])
     list<Int> comp_2;  SNK_KEEP(comp_2);
     const bool comp_own_1_2 = comp_2.unshared();
@@ -171,7 +171,7 @@ void main()
         }
     }
             SNK_DROP(seen);
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(42);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(42);
 }
 
 // threads_word_offset.py's top, which the initialisation runs.

@@ -30,12 +30,12 @@ f 48 65 16 nothing_in_flight
 73 29 in_flight()
 l 73 74
 76 31 print("caught", repr(v), repr(v.__context__))
-l 75 81
-82 32 try:
-83 33 nothing_in_flight()
-l 83 84
-86 35 print("caught", repr(k), repr(k.__context__))
-l 85 91
-f 69 92 27 main
-95 38 main()
-f 96 100 1 <module>
+l 75 80
+81 32 try:
+82 33 nothing_in_flight()
+l 82 83
+85 35 print("caught", repr(k), repr(k.__context__))
+l 84 89
+f 69 90 27 main
+93 38 main()
+f 94 98 1 <module>

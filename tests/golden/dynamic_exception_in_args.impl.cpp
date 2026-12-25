@@ -48,12 +48,11 @@ void f(Any x)
         Any print_arg3 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg3); SNK_GC();
         // L14: print(str(e), repr(e), e, [e], f"{e}", {"a": e})
         str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
-        str print_arg4 = py::format(tmp_1);  SNK_KEEP(print_arg4, tmp_1); SNK_GC();
+        str print_arg4 = py::format(tmp_1);  SNK_KEEP(print_arg4); SNK_GC();
         Any print_arg5 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(e)});
                 SNK_KEEP(print_arg5); SNK_DROP(tmp_1); SNK_CHECK_GC(14);
         str print_text2 = py::exception_own_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(14);
         py::print(print_arg0, print_arg1, print_text2, print_arg3, print_arg4, print_arg5);
-                SNK_KEEP(print_arg0, print_arg1, print_arg3, print_arg4, print_arg5, print_text2);
                 SNK_DROP(print_arg0, print_arg1, print_arg3, print_arg4, print_arg5, print_text2);
                 SNK_CHECK_GC(14);
     } SNK_END_TRY
@@ -83,7 +82,7 @@ void snk_h_top()
             SNK_KEEP(print_arg2); SNK_GC();
     str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0);
     py::print(print_text0, print_arg1, print_arg2);
-            SNK_KEEP(print_arg1, print_arg2); SNK_DROP(print_arg1, print_arg2); SNK_CHECK_GC(21);
+            SNK_DROP(print_arg1, print_arg2); SNK_CHECK_GC(21);
 }
 
 // The module's initialisation (dynamic_exception_in_args.py's top): it runs once, at the first

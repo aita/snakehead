@@ -42,23 +42,23 @@ f 194 200 51 <lambda>
 335 44 print(max((x + 1 for x in b), default=tr(5, 9)))
 359 45 print(max(gen(2), key=down, default=tr(6, 9)))
 375 46 print(max(b, default=tr(7, 9), key=lambda x: -x))
-392 47 print(sum(b, tr(8, 1)), sum(gen(2), start=tr(9, 1)))
-418 48 print(list(enumerate(b, tr(10, 1))), list(enumerate(gen(1), tr(11, 1))))
-l 431 435
-l 436 437
-l 446 450
-l 451 452
-457 49 print(sorted(b, reverse=bool(tr(13, 1))), sorted(gen(tr(12, 3)), reverse=bool(tr(14, 1))))
-492 50 print(sorted(gen(3), key=down, reverse=bool(tr(14, 0))))
-510 51 print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
-536 52 print(max(iter(b), default=tr(18, 1)))
-563 53 print(max(bags(tr(21, 4)), default=tr(22, 1)), sum(x * y for x in bags(1) for y in bags(5)), sum((x * y for x in bags(1) for y in bags(5)), tr(23, 1)))
-631 54 try:
-633 55 print(max(bags(3), default=bad()))
-l 632 657
-659 57 print(e)
-l 658 661
-663 58 print([sum(gen(n), tr(n, n)) for n in range(3)])
-f 204 685 40 main
-688 61 main()
-f 689 693 1 <module>
+391 47 print(sum(b, tr(8, 1)), sum(gen(2), start=tr(9, 1)))
+417 48 print(list(enumerate(b, tr(10, 1))), list(enumerate(gen(1), tr(11, 1))))
+l 430 434
+l 435 436
+l 445 449
+l 450 451
+455 49 print(sorted(b, reverse=bool(tr(13, 1))), sorted(gen(tr(12, 3)), reverse=bool(tr(14, 1))))
+489 50 print(sorted(gen(3), key=down, reverse=bool(tr(14, 0))))
+507 51 print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
+533 52 print(max(iter(b), default=tr(18, 1)))
+560 53 print(max(bags(tr(21, 4)), default=tr(22, 1)), sum(x * y for x in bags(1) for y in bags(5)), sum((x * y for x in bags(1) for y in bags(5)), tr(23, 1)))
+627 54 try:
+629 55 print(max(bags(3), default=bad()))
+l 628 653
+655 57 print(e)
+l 654 657
+659 58 print([sum(gen(n), tr(n, n)) for n in range(3)])
+f 204 681 40 main
+684 61 main()
+f 685 689 1 <module>

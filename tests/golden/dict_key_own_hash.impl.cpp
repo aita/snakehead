@@ -118,8 +118,7 @@ void snk_h_top()
             dict_key_own_hash::d.contains(py::init_rooted(p_obj_1.make(), 5, "a")),
             py::len(set<P*>{py::init_rooted(py::make<P>(), 1, "x"),
             py::init_rooted(py::make<P>(), 1, "x")}),
-            py::hash_result(py::init_rooted(p_obj_2.make(), 4, "")->hash_()));
-            SNK_KEEP(item_1); SNK_CHECK_GC(33);
+            py::hash_result(py::init_rooted(p_obj_2.make(), 4, "")->hash_()));  SNK_CHECK_GC(33);
     dict_key_own_hash::v = py::stored_global<dict<V, str>>(
             dict<V, str>{{V{1, 2}, "x"}, {V{1, 3}, "y"}});
     // L35: print(v[V(1, 3)], V(2, 2) in v, v.get(V(1, 2)), len({V(1, 1), V(1, 1), V(1, 2)}))
@@ -127,8 +126,7 @@ void snk_h_top()
     SNK_REQUIRE(dict_key_own_hash::v.item(V{1, 3}, item_2), 35);  SNK_KEEP(item_2); SNK_GC();
     py::print(item_2, dict_key_own_hash::v.contains(V{2, 2}),
             dict_key_own_hash::union_text_(dict_key_own_hash::v.get_or_none(V{1, 2})),
-            py::len(set<V>{V{1, 1}, V{1, 1}, V{1, 2}}));
-            SNK_KEEP(item_2); SNK_DROP(item_2); SNK_CHECK_GC(35);
+            py::len(set<V>{V{1, 1}, V{1, 1}, V{1, 2}}));  SNK_DROP(item_2); SNK_CHECK_GC(35);
     dict_key_own_hash::m = py::stored_global<dict<M*, Int>>(
             dict<M*, Int>{{py::init_rooted(py::make<M>(), list<Int>{1, 2}), 5}});  SNK_GC();
     // L37: print(m[M([1, 2])], M([2, 1]) in m)
@@ -137,17 +135,17 @@ void snk_h_top()
             37);  SNK_KEEP(item_3); SNK_GC();
     py::print(item_3,
             dict_key_own_hash::m.contains(py::init_rooted(m_obj.make(), list<Int>{2, 1})));
-            SNK_KEEP(item_3); SNK_CHECK_GC(37);
+            SNK_CHECK_GC(37);
     SNK_TRY {
         // L39: print(d[P(7, "z")])
         Int item_4{};
         SNK_REQUIRE(dict_key_own_hash::d.item(py::init_rooted(py::make<P>(), 7, "z"), item_4), 39);
                 SNK_KEEP(item_4); SNK_GC();
-        py::print(item_4);  SNK_KEEP(item_4); SNK_CHECK_GC(39);
+        py::print(item_4);  SNK_CHECK_GC(39);
     } SNK_EXCEPT(KeyError, e) {
         // L41: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(41);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(41);
     } SNK_END_TRY
 }
 

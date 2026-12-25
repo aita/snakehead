@@ -112,13 +112,13 @@ f 278 289 158 number_tested
 303 189 c = Circle(2.0)
 304 190 r = Rect(3.0, 4.0)
 306 191 print(area(c), area(r), keywords(c), keywords(r))
-315 192 subjects: list[Circle | Rect | None] = [Rect(1.0, 7.0), Rect(200.0, 1.0), r, None, Circle(0.0), c]
-327 193 print([nested(s) for s in subjects])
-337 194 print(values(Dot(1, 2)), values(Pair(3, "p")), values(4), values("five"))
-352 195 print(containers([1, 2]), containers({"a": 1}), containers(Box(3)))
-364 196 print(tests(None), tests(c), tests(r), either(1), either("a"), either(c), optional(None), optional(5))
-377 197 print(object_first(c), object_first(None), object_tested(None), number_tested(3), number_tested(None))
-388 198 print(colors(Color.BLUE), colors(c), Holder(c).text(), Holder(r).text(), Holder(c).kind(), Holder(r).kind())
-f 293 405 188 main
-408 201 main()
-f 409 413 1 <module>
+314 192 subjects: list[Circle | Rect | None] = [Rect(1.0, 7.0), Rect(200.0, 1.0), r, None, Circle(0.0), c]
+326 193 print([nested(s) for s in subjects])
+336 194 print(values(Dot(1, 2)), values(Pair(3, "p")), values(4), values("five"))
+350 195 print(containers([1, 2]), containers({"a": 1}), containers(Box(3)))
+361 196 print(tests(None), tests(c), tests(r), either(1), either("a"), either(c), optional(None), optional(5))
+374 197 print(object_first(c), object_first(None), object_tested(None), number_tested(3), number_tested(None))
+385 198 print(colors(Color.BLUE), colors(c), Holder(c).text(), Holder(r).text(), Holder(c).kind(), Holder(r).kind())
+f 293 401 188 main
+404 201 main()
+f 405 409 1 <module>

@@ -432,7 +432,6 @@ template <class T> void heapify(list<T> heap)
     Int i_to_1 = Int(py::floordiv64(n, 2));
     Int i_by_1 = Int(1);  SNK_ROOTS_IN(py::ctx(), heap, i_from_1, i_to_1, i_by_1);
     std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);
-            SNK_KEEP(i_from_1, i_to_1, i_by_1);
     for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1-- != 0;
             i = py::range_next(i, -1)) {
         heapq::_siftup<T>(heap, i);  SNK_CHECK(88);
@@ -466,13 +465,13 @@ template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
     while (generator_1->next(x)) {  SNK_KEEP(x);
         comp.append(x);
     }
-            SNK_KEEP(x); SNK_DROP(generator_1, x); SNK_CHECK(104);
+            SNK_DROP(generator_1, x); SNK_CHECK(104);
     list<T> items = comp;  SNK_KEEP(items); SNK_DROP(comp);
     if (n == 1) {
         // L106: return [min(items)] if items else []
         list<T> value_1 = py::unset<list<T>>();  SNK_KEEP(value_1);
         if (py::len(items) != 0) {
-            T tmp_1 = py::list_min(items);  SNK_KEEP(items); SNK_CHECK(106);
+            T tmp_1 = py::list_min(items);  SNK_CHECK(106);
             value_1 = list<T>{tmp_1};  SNK_KEEP(value_1);
         } else {
             value_1 = list<T>();  SNK_KEEP(value_1);
@@ -482,7 +481,7 @@ template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
     if (n >= py::len(items)) {
         return py::sorted(items, false).slice(0, n);
     }
-    list<T> values = items.slice(0, n);  SNK_KEEP(values, n);
+    list<T> values = items.slice(0, n);  SNK_KEEP(values);
     list<Int> comp_2;  SNK_KEEP(comp_2);
     // L110: [i for i in range(n)]
     Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
@@ -494,7 +493,7 @@ template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
             SNK_KEEP(i_from_1_2, i_to_1_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
-                SNK_KEEP(i_range_1, i_from_1_2, i_to_1_2);
+                SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             comp_2.append(i_big_1);
@@ -516,7 +515,7 @@ template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
             SNK_KEEP(i_from_1_3, i_to_1_3);
     if (i_cut_1_2) {
         py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_3, i_to_1_3, 1);
-                SNK_KEEP(i_range_1_2, i_from_1_3, i_to_1_3);
+                SNK_KEEP(i_range_1_2);
         Int i_big_1_2;  SNK_KEEP(i_big_1_2);
         for (; i_range_1_2.next(i_big_1_2); ) {  SNK_KEEP(i_big_1_2); SNK_KEEP_MOVED(i_range_1_2);
             comp_3.append(i_big_1_2);
@@ -533,7 +532,6 @@ template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
     Int i_to_1 = Int(py::floordiv64(n.value(), 2));  SNK_KEEP(i_to_1);
     Int i_by_1 = Int(1);  SNK_KEEP(i_by_1);
     std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);
-            SNK_KEEP(i_from_1, i_to_1, i_by_1);
     for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1-- != 0;
             i = py::range_next(i, -1)) {
         heapq::_merge_siftup<T>(h, i, values, orders, true);  SNK_CHECK(113);
@@ -547,7 +545,7 @@ template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
     Int order = n;  SNK_KEEP(order);
     {
         auto&& held = items.slice(n, py::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(held, n);
+                SNK_KEEP(held);
         for (T elem : held) {  SNK_KEEP(elem);
             if (elem < top) {
                 // L118: values[h[0]] = elem
@@ -599,13 +597,13 @@ template <class T> list<T> nlargest(Int n, Iterator<T>* iterable)
     while (generator_1->next(x)) {  SNK_KEEP(x);
         comp.append(x);
     }
-            SNK_KEEP(x); SNK_DROP(generator_1, x); SNK_CHECK(139);
+            SNK_DROP(generator_1, x); SNK_CHECK(139);
     list<T> items = comp;  SNK_KEEP(items); SNK_DROP(comp);
     if (n == 1) {
         // L141: return [max(items)] if items else []
         list<T> value_1 = py::unset<list<T>>();  SNK_KEEP(value_1);
         if (py::len(items) != 0) {
-            T tmp_1 = py::list_max(items);  SNK_KEEP(items); SNK_CHECK(141);
+            T tmp_1 = py::list_max(items);  SNK_CHECK(141);
             value_1 = list<T>{tmp_1};  SNK_KEEP(value_1);
         } else {
             value_1 = list<T>();  SNK_KEEP(value_1);
@@ -615,7 +613,7 @@ template <class T> list<T> nlargest(Int n, Iterator<T>* iterable)
     if (n >= py::len(items)) {
         return py::sorted(items, true).slice(0, n);
     }
-    list<T> values = items.slice(0, n);  SNK_KEEP(values, n);
+    list<T> values = items.slice(0, n);  SNK_KEEP(values);
     list<Int> comp_2;  SNK_KEEP(comp_2);
     // L145: [-i for i in range(n)]
     Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
@@ -627,7 +625,7 @@ template <class T> list<T> nlargest(Int n, Iterator<T>* iterable)
             SNK_KEEP(i_from_1_2, i_to_1_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
-                SNK_KEEP(i_range_1, i_from_1_2, i_to_1_2);
+                SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             comp_2.append(py::small(-i_big_1.value()));
@@ -649,7 +647,7 @@ template <class T> list<T> nlargest(Int n, Iterator<T>* iterable)
             SNK_KEEP(i_from_1_3, i_to_1_3);
     if (i_cut_1_2) {
         py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_3, i_to_1_3, 1);
-                SNK_KEEP(i_range_1_2, i_from_1_3, i_to_1_3);
+                SNK_KEEP(i_range_1_2);
         Int i_big_1_2;  SNK_KEEP(i_big_1_2);
         for (; i_range_1_2.next(i_big_1_2); ) {  SNK_KEEP(i_big_1_2); SNK_KEEP_MOVED(i_range_1_2);
             comp_3.append(i_big_1_2);
@@ -666,7 +664,6 @@ template <class T> list<T> nlargest(Int n, Iterator<T>* iterable)
     Int i_to_1 = Int(py::floordiv64(n.value(), 2));  SNK_KEEP(i_to_1);
     Int i_by_1 = Int(1);  SNK_KEEP(i_by_1);
     std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);
-            SNK_KEEP(i_from_1, i_to_1, i_by_1);
     for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1-- != 0;
             i = py::range_next(i, -1)) {
         heapq::_merge_siftup<T>(h, i, values, orders, false);  SNK_CHECK(148);
@@ -680,7 +677,7 @@ template <class T> list<T> nlargest(Int n, Iterator<T>* iterable)
     std::int64_t order = -n.value();
     {
         auto&& held = items.slice(n, py::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(held, n);
+                SNK_KEEP(held);
         for (T elem : held) {  SNK_KEEP(elem);
             if (top < elem) {
                 // L153: values[h[0]] = elem
@@ -807,7 +804,7 @@ template <class T> list<T> _sorted_entries(list<Int> h, list<T> values, list<Int
             SNK_KEEP(r_from_1, r_to_1);
     if (r_cut_1) {
         py::RangeLoop<true> r_range_1 = py::RangeLoop<true>(r_from_1, r_to_1, 1);
-                SNK_KEEP(r_range_1, r_from_1, r_to_1);
+                SNK_KEEP(r_range_1);
         Int r_big_1;  SNK_KEEP(r_big_1);
         for (; r_range_1.next(r_big_1); ) {  SNK_KEEP(r_big_1); SNK_KEEP_MOVED(r_range_1);
             // L170: rank[ranked[r]] = float(r)
@@ -1015,7 +1012,7 @@ template <class T> list<T> _take(Iterator<T>* it)
     while (generator_1->next(x)) {  SNK_KEEP(x);
         return list<T>{x};
     }
-            SNK_KEEP(x); SNK_DROP(generator_1, x); SNK_CHECK(391);
+            SNK_DROP(generator_1, x); SNK_CHECK(391);
     return list<T>();
 }
 

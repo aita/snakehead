@@ -140,30 +140,25 @@ void texts(str a, str b, Int n, double x, bool yes)
             (str) snk_u_1, (str) value_4);
 
     py::print(py::format("(", a, ", ", b, ")"), py::format(a, b, a), py::format(a),
-            py::format("xy", a, "z", b));  SNK_KEEP(a, b); SNK_CHECK_GC(31);
+            py::format("xy", a, "z", b));  SNK_CHECK_GC(31);
     // L32: print("n=" + str(n) + ";x=" + str(x) + ";" + str(yes) + "." + str(a), f"<{a + b}|{a +
     //         ':' + b + '!'}>", f"{f'{n}'}{f'{x:.3f}' + b}")
     str value_1 = py::format("n=", n, ";x=", x, ";", yes, ".", a);
-            SNK_KEEP(value_1, n, a); SNK_CHECK_GC(32);
-    str snk_u = py::format("<", a, b, "|", a, ":", b, "!>");  SNK_KEEP(snk_u, a, b); SNK_GC();
-    str value_2 = py::format(n, py::fixed(x, 3), b);  SNK_KEEP(value_2, n, b); SNK_CHECK_GC(32);
-    py::print(value_1, snk_u, value_2);
-            SNK_KEEP(snk_u, value_1, value_2); SNK_DROP(snk_u, value_1, value_2); SNK_CHECK_GC(32);
+            SNK_KEEP(value_1); SNK_CHECK_GC(32);
+    str snk_u = py::format("<", a, b, "|", a, ":", b, "!>");  SNK_KEEP(snk_u); SNK_GC();
+    str value_2 = py::format(n, py::fixed(x, 3), b);  SNK_KEEP(value_2); SNK_CHECK_GC(32);
+    py::print(value_1, snk_u, value_2);  SNK_DROP(snk_u, value_1, value_2); SNK_CHECK_GC(32);
     py::print(py::len(py::format(a, "é", b)),
             py::format(a, "日本", b).slice(-1,
             py::int_constant<std::int64_t{9223372036854775807}>()),
             py::format(a, "\000", b).count(str(std::string_view("\000", 1))), py::format(a) == a,
-            py::repr(py::format(a, "\355\240\200", b)));
-            SNK_KEEP(a, b); SNK_DROP(b); SNK_CHECK_GC(33);
+            py::repr(py::format(a, "\355\240\200", b)));  SNK_DROP(b); SNK_CHECK_GC(33);
     // L34: print(str(n) + str(n), "%d" % n + "/" + "%s" % a, str(n > 0) + "é" + str(-n))
-    str value_3 = py::format(n, n);  SNK_KEEP(value_3, n); SNK_CHECK_GC(34);
-    str tmp_1 = py::format_int(n, "d");  SNK_KEEP(tmp_1, n); SNK_CHECK_GC(34);
-    str snk_u_1 = py::format(tmp_1, "/", a);
-            SNK_KEEP(snk_u_1, tmp_1, a); SNK_DROP(a, tmp_1); SNK_GC();
+    str value_3 = py::format(n, n);  SNK_KEEP(value_3); SNK_CHECK_GC(34);
+    str tmp_1 = py::format_int(n, "d");  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
+    str snk_u_1 = py::format(tmp_1, "/", a);  SNK_KEEP(snk_u_1); SNK_DROP(a, tmp_1); SNK_GC();
     str value_4 = py::format(n > 0, "é", -n);  SNK_KEEP(value_4); SNK_DROP(n); SNK_CHECK_GC(34);
-    py::print(value_3, snk_u_1, value_4);
-            SNK_KEEP(snk_u_1, value_3, value_4); SNK_DROP(snk_u_1, value_3, value_4);
-            SNK_CHECK_GC(34);
+    py::print(value_3, snk_u_1, value_4);  SNK_DROP(snk_u_1, value_3, value_4); SNK_CHECK_GC(34);
 }
 
 // L37: def order(n: Name) -> None:
@@ -179,15 +174,14 @@ void order(Name* n)
     str said_2 = opt_concat::said("b");  SNK_KEEP(said_2); SNK_CHECK(38);
     str said_3 = opt_concat::said("c");  SNK_KEEP(said_3); SNK_CHECK(38);
     py::print(py::format(said_1, said_2, said_3), opt_concat::LOG);
-            SNK_KEEP(said_1, said_2, said_3); SNK_DROP(said_1, said_2, said_3); SNK_CHECK_GC(38);
+            SNK_DROP(said_1, said_2, said_3); SNK_CHECK_GC(38);
     opt_concat::LOG.clear();  SNK_GC();
     // L40: print("[" + f"{n}" + "]" + said("after") + str(n), LOG)
     str _format_1 = n->format_("");  SNK_KEEP(_format_1); SNK_CHECK(40);
     str said_4 = opt_concat::said("after");  SNK_KEEP(said_4); SNK_CHECK(40);
     str _str_1 = n->str_();  SNK_KEEP(_str_1); SNK_CHECK(40);
     py::print(py::format("[", _format_1, "]", said_4, _str_1), opt_concat::LOG);
-            SNK_KEEP(_format_1, _str_1, said_4); SNK_DROP(_format_1, _str_1, said_4);
-            SNK_CHECK_GC(40);
+            SNK_DROP(_format_1, _str_1, said_4); SNK_CHECK_GC(40);
     opt_concat::LOG.clear();  SNK_GC();
     // L42: print(f"{n}{said('p') + '-' + said('q')}{n}", LOG)
     str _format_2 = n->format_("");  SNK_KEEP(_format_2); SNK_CHECK(42);
@@ -195,7 +189,6 @@ void order(Name* n)
     str said_6 = opt_concat::said("q");  SNK_KEEP(said_6); SNK_CHECK(42);
     str _format_3 = n->format_("");  SNK_KEEP(_format_3); SNK_DROP(n); SNK_CHECK(42);
     py::print(py::format(_format_2, said_5, "-", said_6, _format_3), opt_concat::LOG);
-            SNK_KEEP(_format_2, _format_3, said_5, said_6);
             SNK_DROP(_format_2, _format_3, said_5, said_6); SNK_CHECK_GC(42);
     opt_concat::LOG.clear();  SNK_GC();
     SNK_TRY {
@@ -204,12 +197,11 @@ void order(Name* n)
         str said_8 = opt_concat::said("stop");  SNK_KEEP(said_8); SNK_CHECK(45);
         str said_9 = opt_concat::said("never");  SNK_KEEP(said_9); SNK_CHECK(45);
         py::print(py::format("x", said_7, said_8, said_9));
-                SNK_KEEP(said_7, said_8, said_9); SNK_DROP(said_7, said_8, said_9);
-                SNK_CHECK_GC(45);
+                SNK_DROP(said_7, said_8, said_9); SNK_CHECK_GC(45);
     } SNK_EXCEPT(ValueError, e) {
         // L47: print(e, LOG)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
-        py::print(tmp_1, opt_concat::LOG);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(47);
+        py::print(tmp_1, opt_concat::LOG);  SNK_DROP(tmp_1); SNK_CHECK_GC(47);
     } SNK_END_TRY
     opt_concat::LOG.clear();  SNK_GC();
 }
@@ -252,13 +244,12 @@ str grown(list<str> words)
     str t = "t";
     list<str> kept;  SNK_ROOTS(words, s, t, kept, (str) w, (str) u);
     for (str w : words) {  SNK_KEEP(w); SNK_GC_POLL(67);
-        s = py::own::append(s, s_room, w, ", ", py::to_str(py::len(s)), ";");  SNK_KEEP(s, s, w);
-        t = py::own::append(t, t_room, w, ".");  SNK_KEEP(t, t, w);
-        kept.append(py::format("<", s, ">"));  SNK_KEEP(s);
-        str u = py::format(s, t, s);  SNK_KEEP(u, s, t);
+        s = py::own::append(s, s_room, w, ", ", py::to_str(py::len(s)), ";");  SNK_KEEP(s);
+        t = py::own::append(t, t_room, w, ".");  SNK_KEEP(t);
+        kept.append(py::format("<", s, ">"));
+        str u = py::format(s, t, s);  SNK_KEEP(u);
         s_room = 0;
-        s = py::len(w) == 3 ? py::format("^", s, "$", w) : py::own::share(s, s_room);
-                SNK_KEEP(s, s, w);
+        s = py::len(w) == 3 ? py::format("^", s, "$", w) : py::own::share(s, s_room);  SNK_KEEP(s);
         kept.append(u);  SNK_DROP(u);
     }
             SNK_DROP(words);
@@ -306,29 +297,29 @@ str past(Int k, Int n)
         if (k == 0) {
             // L115: return said("a") + str(n) + said("b")
             str said_1 = opt_concat::said("a");  SNK_KEEP(said_1); SNK_CHECK(115);
-            Int tmp_1 = py::int_text(n);  SNK_KEEP(tmp_1, n); SNK_CHECK_GC(115);
+            Int tmp_1 = py::int_text(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(115);
             str said_2 = opt_concat::said("b");  SNK_CHECK(115);
             str value_1 = py::format(said_1, tmp_1, said_2);
-                    SNK_KEEP(value_1, said_1, tmp_1); SNK_DROP(said_1); SNK_CHECK_GC(115);
+                    SNK_KEEP(value_1); SNK_DROP(said_1); SNK_CHECK_GC(115);
             result = value_1;  SNK_KEEP(result); SNK_DROP(value_1);
             return;
         }
         if (k == 1) {
             // L117: return "<" + f"{n}" + said("b") + ">"
-            Int tmp_2 = py::int_text(n);  SNK_KEEP(tmp_2, n); SNK_CHECK_GC(117);
+            Int tmp_2 = py::int_text(n);  SNK_KEEP(tmp_2); SNK_CHECK_GC(117);
             str said_3 = opt_concat::said("b");  SNK_CHECK(117);
             str value_2 = py::format("<", tmp_2, said_3, ">");
-                    SNK_KEEP(value_2, tmp_2); SNK_CHECK_GC(117);
+                    SNK_KEEP(value_2); SNK_CHECK_GC(117);
             result = value_2;  SNK_KEEP(result); SNK_DROP(value_2);
             return;
         }
         if (k == 2) {
             // L119: return str(1) + said("a") + str(n) + said("stop")
             str said_4 = opt_concat::said("a");  SNK_KEEP(said_4); SNK_CHECK(119);
-            Int tmp_3 = py::int_text(n);  SNK_KEEP(tmp_3, n); SNK_CHECK_GC(119);
+            Int tmp_3 = py::int_text(n);  SNK_KEEP(tmp_3); SNK_CHECK_GC(119);
             str said_5 = opt_concat::said("stop");  SNK_CHECK(119);
             str value_3 = py::format(1, said_4, tmp_3, said_5);
-                    SNK_KEEP(value_3, said_4, tmp_3); SNK_DROP(said_4); SNK_CHECK_GC(119);
+                    SNK_KEEP(value_3); SNK_DROP(said_4); SNK_CHECK_GC(119);
             result = value_3;  SNK_KEEP(result); SNK_DROP(value_3);
             return;
         }
@@ -337,21 +328,20 @@ str past(Int k, Int n)
             str said_6 = opt_concat::said("a");  SNK_KEEP(said_6); SNK_CHECK(121);
             str said_7 = opt_concat::said("stop");  SNK_CHECK(121);
             str value_4 = py::format(said_6, said_7, n);
-                    SNK_KEEP(value_4, said_6, n); SNK_DROP(said_6); SNK_CHECK_GC(121);
+                    SNK_KEEP(value_4); SNK_DROP(said_6); SNK_CHECK_GC(121);
             result = value_4;  SNK_KEEP(result); SNK_DROP(value_4);
             return;
         }
         if (k == 4) {
             // L123: return "=" + str(n) + (said("b") + str(n))
-            Int tmp_4 = py::int_text(n);  SNK_KEEP(tmp_4, n); SNK_CHECK_GC(123);
+            Int tmp_4 = py::int_text(n);  SNK_KEEP(tmp_4); SNK_CHECK_GC(123);
             str said_8 = opt_concat::said("b");  SNK_CHECK(123);
-            str value_5 = py::format("=", tmp_4, said_8, n);
-                    SNK_KEEP(value_5, tmp_4, n); SNK_CHECK_GC(123);
+            str value_5 = py::format("=", tmp_4, said_8, n);  SNK_KEEP(value_5); SNK_CHECK_GC(123);
             result = value_5;  SNK_KEEP(result); SNK_DROP(value_5);
             return;
         }
         // L124: return "last " + str(n) + "."
-        str value_6 = py::format("last ", n, ".");  SNK_KEEP(value_6, n); SNK_CHECK_GC(124);
+        str value_6 = py::format("last ", n, ".");  SNK_KEEP(value_6); SNK_CHECK_GC(124);
         result = value_6;  SNK_KEEP(result);
     } SNK_EXCEPT(ValueError, e) {
         // L126: return str(e)[:30]
@@ -376,12 +366,10 @@ str named(Int n)
     s = "t";  SNK_KEEP(s);
     n = n + 1;  SNK_KEEP(n);
     str value_1 = py::format(held_read132_11, tmp_1, s, s, n, n, ".");
-            SNK_KEEP(value_1, held_read132_11, tmp_1, s, n); SNK_DROP(held_read132_11);
-            SNK_CHECK_GC(132);
+            SNK_KEEP(value_1); SNK_DROP(held_read132_11); SNK_CHECK_GC(132);
     str text = value_1;  SNK_DROP(value_1);
     // L133: return text + s + str(n)
-    str value_2 = py::format(text, s, n);
-            SNK_KEEP(value_2, s, n); SNK_DROP(n, s); SNK_CHECK_GC(133);
+    str value_2 = py::format(text, s, n);  SNK_KEEP(value_2); SNK_DROP(n, s); SNK_CHECK_GC(133);
     return value_2;
 }
 
@@ -408,7 +396,7 @@ void main()
     str tag_1 = py::init_rooted(name_obj_1.make(), "Alan", "Turing")->tag(3);
             SNK_KEEP(tag_1); SNK_CHECK_GC(145);
     str changed_1 = opt_concat::changed();  SNK_CHECK(145);
-    py::print(tag_1, changed_1);  SNK_KEEP(tag_1); SNK_DROP(tag_1); SNK_CHECK_GC(145);
+    py::print(tag_1, changed_1);  SNK_DROP(tag_1); SNK_CHECK_GC(145);
     // L146: print(grown(["one", "two", "three", "four", "six"]))
     str grown_1 = opt_concat::grown(list<str>{"one", "two", "three", "four", "six"});
             SNK_CHECK(146);
@@ -420,15 +408,14 @@ void main()
     while (lines_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(147);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(lines_1, elt); SNK_CHECK(147);
+            SNK_DROP(lines_1, elt); SNK_CHECK(147);
     str total_1 = opt_concat::total<Int>(list<Int>{1, 2});  SNK_KEEP(total_1); SNK_CHECK(147);
     str total_2 = opt_concat::total<str>(list<str>{"a"});  SNK_CHECK(147);
-    py::print(comp, total_1, total_2);
-            SNK_KEEP(comp, total_1); SNK_DROP(comp, total_1); SNK_CHECK_GC(147);
+    py::print(comp, total_1, total_2);  SNK_DROP(comp, total_1); SNK_CHECK_GC(147);
     // L148: print(long("x"), long(""))
     str long_1 = opt_concat::long_("x");  SNK_KEEP(long_1); SNK_CHECK(148);
     str long_2 = opt_concat::long_("");  SNK_CHECK(148);
-    py::print(long_1, long_2);  SNK_KEEP(long_1); SNK_DROP(long_1); SNK_CHECK_GC(148);
+    py::print(long_1, long_2);  SNK_DROP(long_1); SNK_CHECK_GC(148);
     for (std::int64_t k = 0; k < 6; ) {  SNK_GC_POLL(149);
         const std::int64_t k_end_1 = py::range_block_end(k, 6, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -513,7 +500,7 @@ void main()
                     1038431773u, 63903303u, 1062481u, 817282u}}; return py::bigint::constant_int(k);
                     }()));  SNK_CHECK(150);
             py::print(k, past_1, opt_concat::LOG, past_2, opt_concat::LOG);
-                    SNK_KEEP(past_1); SNK_DROP(past_1); SNK_CHECK(150);
+                    SNK_DROP(past_1); SNK_CHECK(150);
         }
     }
     // L151: print(named(8))
@@ -524,7 +511,7 @@ void main()
     str said_1 = opt_concat::said("x");  SNK_KEEP(said_1); SNK_CHECK(153);
     str said_2 = opt_concat::said("stop");  SNK_KEEP(said_2); SNK_CHECK(153);
     py::print(py::format("last", said_1, said_2, "!"));
-            SNK_KEEP(said_1, said_2); SNK_DROP(said_1, said_2); SNK_CHECK_GC(153);
+            SNK_DROP(said_1, said_2); SNK_CHECK_GC(153);
 }
 
 // opt_concat.py's top, which the initialisation runs.

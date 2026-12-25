@@ -94,11 +94,11 @@ l 311 315
 317 569 with _counter_lock:
 318 572 if target != "":
 320 573 return f"Thread-{n} ({target})"
-326 574 return f"Thread-{n}"
-335 30 TIMEOUT_MAX: float = 9223372036.0
-339 400 _counter_lock = Lock()
-341 401 _counter: int = 0
-346 30 TIMEOUT_MAX: float = 9223372036.0
+325 574 return f"Thread-{n}"
+334 30 TIMEOUT_MAX: float = 9223372036.0
+338 400 _counter_lock = Lock()
+340 401 _counter: int = 0
+345 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_untyped.cppm threads_untyped.py
 30 7 class Box:
 47 20 class Named(Box):
@@ -152,15 +152,15 @@ f 128 249 38 work
 273 29 lock = Lock()
 276 30 done = []
 278 31 box = Box(1)
-282 32 box.v = "text"
-284 33 shared = [1, "two", 3.0]
-288 34 table = {"a": 1, 2: "b", None: 0.5}
-293 35 box = [box, Named("n"), {"k": [1, None]}]
-303 59 ts = [Thread(target=work, args=(k,)) for k in range(4)]
-323 60 for t in ts:
-330 61 t.start()
-334 62 for t in ts:
-341 63 t.join()
-347 64 print(sorted(done), len(box[0].items), len(shared), len(shared[0]), len(table), repr(box[1:]))
-f 253 368 1 <module>
-372 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+281 32 box.v = "text"
+283 33 shared = [1, "two", 3.0]
+287 34 table = {"a": 1, 2: "b", None: 0.5}
+292 35 box = [box, Named("n"), {"k": [1, None]}]
+302 59 ts = [Thread(target=work, args=(k,)) for k in range(4)]
+322 60 for t in ts:
+329 61 t.start()
+333 62 for t in ts:
+340 63 t.join()
+346 64 print(sorted(done), len(box[0].items), len(shared), len(shared[0]), len(table), repr(box[1:]))
+f 253 366 1 <module>
+370 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""

@@ -309,7 +309,7 @@ template <class T> T middle(list<T> xs)
 
     // L44: return sorted(xs)[len(xs) // 2]
     list<T> tmp_1 = py::sorted_less(xs, lambda_closure_0<T>{}, false);
-            SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(44);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
     T item_1 = py::unfilled<T>();
     SNK_REQUIRE(tmp_1.item(py::floordiv64(py::len(xs).value(), 2), item_1), 44);
     return item_1;
@@ -369,9 +369,9 @@ template <class T> std::pair<T, T> ends(list<T> xs)
     SNK_DEF("ends", 51, std::pair<T, T>);  SNK_ROOTS(xs, (T) tmp_1, (T) tmp_2);
 
     // L52: return min(xs), max(xs)
-    T tmp_1 = py::list_min_less(xs, lambda_closure_1<T>{});  SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(52);
+    T tmp_1 = py::list_min_less(xs, lambda_closure_1<T>{});  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
     T tmp_2 = py::list_max_less(xs, lambda_closure_2<T>{});
-            SNK_KEEP(tmp_2, xs); SNK_DROP(xs); SNK_CHECK_GC(52);
+            SNK_KEEP(tmp_2); SNK_DROP(xs); SNK_CHECK_GC(52);
     return {tmp_1, tmp_2};
 }
 

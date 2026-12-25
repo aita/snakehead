@@ -46,7 +46,7 @@ SNK_SMALL void KindError::init_(Kind kind, std::pair<Int, Int> where)
     SNK_DEF("__init__", 26, void);  SNK_ROOTS(this, where);
 
     py::set_exception_args(this, py::box(str(enum_name_(kind))), py::box(std::get<0>(where)));
-            SNK_KEEP(where); SNK_DROP(where); SNK_GC();
+            SNK_DROP(where); SNK_GC();
     this->kind = kind;
 }
 
@@ -74,7 +74,6 @@ void main()
         std::int64_t print_arg3 = py::len(py::exception_args(k)).value();  SNK_GC();
         str print_text1 = py::exception_str(k);  SNK_KEEP(print_text1); SNK_CHECK_GC(39);
         py::print(print_arg0, print_text1, print_arg2, print_arg3);
-                SNK_KEEP(print_arg0, print_arg2, print_text1);
                 SNK_DROP(print_arg0, print_arg2, print_text1); SNK_CHECK_GC(39);
     } SNK_END_TRY
 }

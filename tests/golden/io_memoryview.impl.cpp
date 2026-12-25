@@ -84,7 +84,7 @@ void written(str path, bytearray a)
                 SNK_KEEP(f);
         // L14: print(f.write(a), f.write(v), f.write(v[2:6]), f.write(v.cast("I")),
         //         f.write(v[3:3]), f.write(memoryview(b"abc")[1:]))
-        Int write_1 = f->write(bytes::of_view(a));  SNK_KEEP(write_1, a); SNK_CHECK_GC(14);
+        Int write_1 = f->write(bytes::of_view(a));  SNK_KEEP(write_1); SNK_CHECK_GC(14);
         bytes _bytes_1 = v->_bytes();  SNK_CHECK(14);
         Int write_2 = f->write(_bytes_1);  SNK_KEEP(write_2); SNK_CHECK(14);
         ::snk::snakehead_memoryview::memoryview* _part_1 =
@@ -111,8 +111,7 @@ void written(str path, bytearray a)
                 SNK_KEEP(_part_3); SNK_DROP(memoryview_1); SNK_CHECK(14);
         bytes _bytes_5 = _part_3->_bytes();  SNK_DROP(_part_3); SNK_CHECK(14);
         Int write_6 = f->write(_bytes_5);  SNK_CHECK(14);
-        py::print(write_1, write_2, write_3, write_4, write_5, write_6);
-                SNK_KEEP(write_1, write_2, write_3, write_4, write_5); SNK_CHECK_GC(14);
+        py::print(write_1, write_2, write_3, write_4, write_5, write_6);  SNK_CHECK_GC(14);
     } SNK_END_WITH  SNK_PASS();
     // L15: with open(path, "ab", buffering=0) as raw:
     //          print(raw.write(a), raw.write(v[1:3]))
@@ -127,13 +126,13 @@ void written(str path, bytearray a)
     SNK_WITH(tmp_2, 15, ::snk::io::FileIO* raw) {
                 SNK_KEEP(raw);
         // L16: print(raw.write(a), raw.write(v[1:3]))
-        Int write_7 = raw->write(bytes::of_view(a));  SNK_KEEP(write_7, a); SNK_CHECK_GC(16);
+        Int write_7 = raw->write(bytes::of_view(a));  SNK_KEEP(write_7); SNK_CHECK_GC(16);
         ::snk::snakehead_memoryview::memoryview* _part_4 =
                 v->_part(Optional<Int>{py::some, 1}, Optional<Int>{py::some, 3});
                 SNK_KEEP(_part_4); SNK_CHECK(16);
         bytes _bytes_6 = _part_4->_bytes();  SNK_DROP(_part_4); SNK_CHECK(16);
         Int write_8 = raw->write(_bytes_6);  SNK_CHECK(16);
-        py::print(write_7, write_8);  SNK_KEEP(write_7); SNK_CHECK_GC(16);
+        py::print(write_7, write_8);  SNK_CHECK_GC(16);
     } SNK_END_WITH  SNK_PASS();
     // L17: with open(path, "r+b") as g:
     //          g.seek(5)
@@ -156,8 +155,8 @@ void written(str path, bytearray a)
                 SNK_KEEP(_part_5); SNK_CHECK(19);
         bytes _bytes_7 = _part_5->_bytes();  SNK_DROP(_part_5); SNK_CHECK(19);
         Int write_9 = g->write(_bytes_7);  SNK_KEEP(write_9); SNK_CHECK(19);
-        Int write_10 = g->write(bytes::of_view(a));  SNK_KEEP(write_10, a); SNK_CHECK_GC(19);
-        py::print(write_9, write_10);  SNK_KEEP(write_10, write_9); SNK_CHECK_GC(19);
+        Int write_10 = g->write(bytes::of_view(a));  SNK_KEEP(write_10); SNK_CHECK_GC(19);
+        py::print(write_9, write_10);  SNK_CHECK_GC(19);
     } SNK_END_WITH  SNK_PASS();
     // L20: print(Path(path).read_bytes().hex())
     ::snk::pathlib::Path* path_1 = py::init_rooted(path_obj.make(),
@@ -184,7 +183,7 @@ void written(str path, bytearray a)
             str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
             std::in_place_index<2>, path}});  SNK_KEEP(path_3); SNK_CHECK_GC(21);
     bytes read_bytes_2 = path_3->read_bytes();  SNK_DROP(path_3); SNK_CHECK(21);
-    py::print(write_bytes_1, read_bytes_2);  SNK_KEEP(write_bytes_1); SNK_CHECK_GC(21);
+    py::print(write_bytes_1, read_bytes_2);  SNK_CHECK_GC(21);
     Int fd =
             ::snk::os::open(std::variant<::snk::snakehead_files::PathLike*, str>{
             std::in_place_index<1>, path}, ::snk::os::O_RDWR_, 511);  SNK_KEEP(fd); SNK_CHECK(22);
@@ -195,8 +194,8 @@ void written(str path, bytearray a)
     bytes _bytes_9 = _part_7->_bytes();  SNK_DROP(_part_7); SNK_CHECK(23);
     Int write_11 = ::snk::os::write(fd, _bytes_9);  SNK_KEEP(write_11); SNK_CHECK(23);
     Int write_12 = ::snk::os::write(fd, bytes::of_view(a));
-            SNK_KEEP(write_12, a); SNK_DROP(a); SNK_CHECK_GC(23);
-    py::print(write_11, write_12);  SNK_KEEP(write_11, write_12); SNK_CHECK_GC(23);
+            SNK_KEEP(write_12); SNK_DROP(a); SNK_CHECK_GC(23);
+    py::print(write_11, write_12);  SNK_CHECK_GC(23);
     ::snk::os::close(fd);  SNK_CHECK(24);
     // L25: print(Path(path).read_bytes().hex())
     ::snk::pathlib::Path* path_4 = py::init_rooted(path_obj_3.make(),
@@ -250,7 +249,7 @@ void read(str path, bytearray a)
     for (std::int64_t elt = 100; elt < 130; elt++) {  SNK_GC();
         comp.append(py::small(elt));
     }
-    bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1, comp); SNK_DROP(comp); SNK_CHECK_GC(30);
+    bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(30);
     self_1->write_bytes(tmp_1);  SNK_DROP(self_1, tmp_1); SNK_CHECK(30);
     ::snk::io::BufferedReader* f;
     // L31: with open(path, "rb") as f:
@@ -277,48 +276,47 @@ void read(str path, bytearray a)
         f = f_1;  SNK_KEEP(f);
         // L32: print(f.readinto(v[1:5]), a.hex())
         fn<Int(bytearray)> readinto = py::bind_method(f, &::snk::io::BufferedReader::readinto);
-                SNK_KEEP(readinto, f); SNK_GC();
+                SNK_KEEP(readinto); SNK_GC();
         ::snk::snakehead_memoryview::memoryview* _part_1 =
                 v->_part(Optional<Int>{py::some, 1}, Optional<Int>{py::some, 5});
                 SNK_KEEP(_part_1); SNK_CHECK(32);
         Int _filled_by_1 = _part_1->_filled_by(readinto);
                 SNK_KEEP(_filled_by_1); SNK_DROP(_part_1); SNK_CHECK(32);
-        py::print(_filled_by_1, a.hex());  SNK_KEEP(_filled_by_1); SNK_CHECK_GC(32);
+        py::print(_filled_by_1, a.hex());  SNK_CHECK_GC(32);
         // L33: print(f.readinto(v.cast("I")), a.hex())
         fn<Int(bytearray)> readinto_1 = py::bind_method(f, &::snk::io::BufferedReader::readinto);
-                SNK_KEEP(readinto_1, f); SNK_GC();
+                SNK_KEEP(readinto_1); SNK_GC();
         ::snk::snakehead_memoryview::memoryview* cast_1 = v->cast("I");
                 SNK_KEEP(cast_1); SNK_CHECK(33);
         Int _filled_by_2 = cast_1->_filled_by(readinto_1);
                 SNK_KEEP(_filled_by_2); SNK_DROP(cast_1, readinto_1); SNK_CHECK(33);
-        py::print(_filled_by_2, a.hex());  SNK_KEEP(_filled_by_2); SNK_CHECK_GC(33);
+        py::print(_filled_by_2, a.hex());  SNK_CHECK_GC(33);
         // L34: print(f.readinto(v[2:2]), f.readinto1(v[:3]), a.hex())
         fn<Int(bytearray)> readinto_2 = py::bind_method(f, &::snk::io::BufferedReader::readinto);
-                SNK_KEEP(readinto_2, f); SNK_GC();
+                SNK_KEEP(readinto_2); SNK_GC();
         ::snk::snakehead_memoryview::memoryview* _part_2 =
                 v->_part(Optional<Int>{py::some, 2}, Optional<Int>{py::some, 2});
                 SNK_KEEP(_part_2); SNK_CHECK(34);
         Int _filled_by_3 = _part_2->_filled_by(readinto_2);
                 SNK_KEEP(_filled_by_3); SNK_DROP(_part_2, readinto_2); SNK_CHECK(34);
         fn<Int(bytearray)> readinto_3 = py::bind_method(f, &::snk::io::BufferedIOBase::readinto1);
-                SNK_KEEP(readinto_3, f); SNK_GC();
+                SNK_KEEP(readinto_3); SNK_GC();
         ::snk::snakehead_memoryview::memoryview* _part_3 =
                 v->_part(Optional<Int>{py::nothing}, Optional<Int>{py::some, 3});
                 SNK_KEEP(_part_3); SNK_CHECK(34);
         Int _filled_by_4 = _part_3->_filled_by(readinto_3);
                 SNK_KEEP(_filled_by_4); SNK_DROP(_part_3, readinto_3); SNK_CHECK(34);
-        py::print(_filled_by_3, _filled_by_4, a.hex());
-                SNK_KEEP(_filled_by_3, _filled_by_4); SNK_CHECK_GC(34);
+        py::print(_filled_by_3, _filled_by_4, a.hex());  SNK_CHECK_GC(34);
         f->seek(-3, 2);  SNK_CHECK(35);
         // L36: print(f.readinto(v), a.hex())
         Int _filled_by_5 = v->_filled_by(py::bind_method(f, &::snk::io::BufferedReader::readinto));
-                SNK_KEEP(_filled_by_5, f); SNK_CHECK_GC(36);
-        py::print(_filled_by_5, a.hex());  SNK_KEEP(_filled_by_5); SNK_CHECK_GC(36);
+                SNK_KEEP(_filled_by_5); SNK_CHECK_GC(36);
+        py::print(_filled_by_5, a.hex());  SNK_CHECK_GC(36);
         SNK_TRY {
             // L38: f.readinto(v.toreadonly())
             fn<Int(bytearray)> readinto_4 =
                     py::bind_method(f, &::snk::io::BufferedReader::readinto);
-                    SNK_KEEP(readinto_4, f); SNK_GC();
+                    SNK_KEEP(readinto_4); SNK_GC();
             ::snk::snakehead_memoryview::memoryview* toreadonly_1 = v->toreadonly();
                     SNK_KEEP(toreadonly_1); SNK_CHECK(38);
             toreadonly_1->_filled_by(readinto_4);
@@ -326,7 +324,7 @@ void read(str path, bytearray a)
         } SNK_EXCEPT(TypeError, e) {
             // L40: print(e)
             str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(40);
-            py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(40);
+            py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(40);
         } SNK_END_GUARD  SNK_DROP(readinto); SNK_PASS();
     } SNK_END_WITH  SNK_PASS();
     // L41: with open(path, "rb", buffering=0) as raw:
@@ -349,7 +347,7 @@ void read(str path, bytearray a)
                 SNK_KEEP(_part_4); SNK_CHECK(42);
         Int _filled_by_6 = _part_4->_filled_by(readinto_5);
                 SNK_KEEP(_filled_by_6); SNK_DROP(_part_4, readinto_5); SNK_CHECK(42);
-        py::print(_filled_by_6, a.hex());  SNK_KEEP(_filled_by_6); SNK_CHECK_GC(42);
+        py::print(_filled_by_6, a.hex());  SNK_CHECK_GC(42);
     } SNK_END_WITH  SNK_DROP(a, v); SNK_PASS();
     bytearray big = bytearray::of_count(20000);  SNK_KEEP(big); SNK_CHECK_GC(43);
     // L44: Path(path).write_bytes(bytes(i % 251 for i in range(20_000)))
@@ -365,8 +363,7 @@ void read(str path, bytearray a)
             comp_2.append(py::small(py::mod64(i, 251)));
         }
     }
-    bytes tmp_5 = bytes::of_ints(comp_2);
-            SNK_KEEP(tmp_5, comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(44);
+    bytes tmp_5 = bytes::of_ints(comp_2);  SNK_KEEP(tmp_5); SNK_DROP(comp_2); SNK_CHECK_GC(44);
     self_2->write_bytes(tmp_5);  SNK_DROP(self_2, tmp_5); SNK_CHECK(44);
     ::snk::snakehead_memoryview::memoryview* whole =
             py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
@@ -398,8 +395,7 @@ void read(str path, bytearray a)
         while (true) {  SNK_GC();
             // L48: n := f.readinto(whole[at : at + 7_000]):
             fn<Int(bytearray)> readinto_6 =
-                    py::bind_method(f, &::snk::io::BufferedReader::readinto);
-                    SNK_KEEP(readinto_6, f);
+                    py::bind_method(f, &::snk::io::BufferedReader::readinto);  SNK_KEEP(readinto_6);
             ::snk::snakehead_memoryview::memoryview* _part_5 =
                     whole->_part(Optional<Int>{py::some, at}, Optional<Int>{py::some, at + 7000});
                     SNK_KEEP(_part_5); SNK_CHECK(48);
@@ -414,10 +410,10 @@ void read(str path, bytearray a)
     // L50: print(at, zlib.crc32(whole), zlib.crc32(big) == zlib.crc32(bytes(big)))
     bytes _bytes_1 = whole->_bytes();  SNK_DROP(whole); SNK_CHECK(50);
     Int snk_u = ::snk::zlib::crc32(_bytes_1, 0);  SNK_KEEP(snk_u);
-    Int crc32_1 = ::snk::zlib::crc32(bytes::of_view(big), 0);  SNK_KEEP(crc32_1, big); SNK_GC();
+    Int crc32_1 = ::snk::zlib::crc32(bytes::of_view(big), 0);  SNK_KEEP(crc32_1); SNK_GC();
     Int crc32_2 = ::snk::zlib::crc32(bytes::of_view(big), 0);
-            SNK_KEEP(crc32_2, big); SNK_DROP(big); SNK_GC();
-    py::print(at, snk_u, crc32_1 == crc32_2);  SNK_KEEP(at, snk_u); SNK_CHECK_GC(50);
+            SNK_KEEP(crc32_2); SNK_DROP(big); SNK_GC();
+    py::print(at, snk_u, crc32_1 == crc32_2);  SNK_CHECK_GC(50);
 }
 
 // L53: def in_memory(a: bytearray) -> None:
@@ -443,20 +439,19 @@ void in_memory(bytearray a)
             SNK_KEEP(_part_1); SNK_CHECK(56);
     bytes _bytes_1 = _part_1->_bytes();  SNK_DROP(_part_1); SNK_CHECK(56);
     Int write_1 = b->write(_bytes_1);  SNK_KEEP(write_1); SNK_CHECK(56);
-    Int write_2 = b->write(bytes::of_view(a));  SNK_KEEP(write_2, a); SNK_CHECK_GC(56);
+    Int write_2 = b->write(bytes::of_view(a));  SNK_KEEP(write_2); SNK_CHECK_GC(56);
     bytes getvalue_1 = b->getvalue();  SNK_KEEP(getvalue_1); SNK_CHECK(56);
-    py::print(write_1, write_2, getvalue_1.hex());
-            SNK_KEEP(write_1, write_2); SNK_DROP(getvalue_1); SNK_CHECK_GC(56);
+    py::print(write_1, write_2, getvalue_1.hex());  SNK_DROP(getvalue_1); SNK_CHECK_GC(56);
     b->seek(1, 0);  SNK_CHECK(57);
     // L58: print(b.readinto(v[4:]), a.hex())
     fn<Int(bytearray)> readinto = py::bind_method(b, &::snk::io::BufferedIOBase::readinto);
-            SNK_KEEP(readinto, b); SNK_GC();
+            SNK_KEEP(readinto); SNK_GC();
     ::snk::snakehead_memoryview::memoryview* _part_2 =
             v->_part(Optional<Int>{py::some, 4}, Optional<Int>{py::nothing});
             SNK_KEEP(_part_2); SNK_CHECK(58);
     Int _filled_by_1 = _part_2->_filled_by(readinto);
             SNK_KEEP(_filled_by_1); SNK_DROP(_part_2); SNK_CHECK(58);
-    py::print(_filled_by_1, a.hex());  SNK_KEEP(_filled_by_1); SNK_DROP(a); SNK_CHECK_GC(58);
+    py::print(_filled_by_1, a.hex());  SNK_DROP(a); SNK_CHECK_GC(58);
     v->release();
     for (std::int64_t k = 0; k < 2; ) {  SNK_GC_POLL(60);
         const std::int64_t k_end_1 = py::range_block_end(k, 2, 1);
@@ -471,15 +466,15 @@ void in_memory(bytearray a)
                 } else {
                     Int _filled_by_2 = v->_filled_by(
                             py::bind_method(b, &::snk::io::BufferedIOBase::readinto));
-                            SNK_KEEP(b); SNK_CHECK(62);
+                            SNK_CHECK(62);
                     value_1 = _filled_by_2;  SNK_KEEP(value_1);
                 }
-                py::print(value_1);  SNK_KEEP(value_1); SNK_CHECK(62);
+                py::print(value_1);  SNK_CHECK(62);
             } SNK_EXCEPT_OF(Exception, (TypeError, ValueError), e) {
                 // L64: print(type(e).__name__, e)
                 str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
                 str tmp_1 = py::exception_str(e);  SNK_CHECK(64);
-                py::print(snk_u, tmp_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(64);
+                py::print(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(64);
             } SNK_END_TRY
         }
     }
@@ -506,14 +501,14 @@ void others(bytearray a)
             SNK_KEEP(_part_1); SNK_CHECK(69);
     bytes _bytes_1 = _part_1->_bytes();  SNK_DROP(_part_1); SNK_CHECK(69);
     ::snk::hashlib::Hash_* h = ::snk::hashlib::sha256(_bytes_1, true);  SNK_KEEP(h); SNK_CHECK(69);
-    h->update(bytes::of_view(a));  SNK_KEEP(a); SNK_CHECK_GC(70);
+    h->update(bytes::of_view(a));  SNK_CHECK_GC(70);
     // L71: print(h.hexdigest() == hashlib.sha256(bytes(a[2:]) + bytes(a)).hexdigest())
     str hexdigest_1 = h->hexdigest(Optional<Int>{py::nothing});
             SNK_KEEP(hexdigest_1); SNK_CHECK(71);
     ::snk::hashlib::Hash_* sha256_1 =
             ::snk::hashlib::sha256(bytes::of_view(
             a.slice(2, py::int_constant<std::int64_t{9223372036854775807}>())) + bytes::of_view(a),
-            true);  SNK_KEEP(sha256_1, a); SNK_CHECK_GC(71);
+            true);  SNK_KEEP(sha256_1); SNK_CHECK_GC(71);
     str hexdigest_2 = sha256_1->hexdigest(Optional<Int>{py::nothing});
             SNK_KEEP(hexdigest_2); SNK_DROP(sha256_1); SNK_CHECK(71);
     py::print(hexdigest_1 == hexdigest_2);  SNK_DROP(hexdigest_1, hexdigest_2); SNK_GC();
@@ -527,7 +522,7 @@ void others(bytearray a)
             SNK_KEEP(hexlify_1); SNK_CHECK(72);
     bytes _bytes_3 = v->_bytes();  SNK_CHECK(72);
     Int crc32_1 = ::snk::binascii::crc32(_bytes_3, 0);  SNK_KEEP(crc32_1); SNK_CHECK(72);
-    bool snk_u = crc32_1 == ::snk::zlib::crc32(bytes::of_view(a), 0);  SNK_KEEP(a); SNK_GC();
+    bool snk_u = crc32_1 == ::snk::zlib::crc32(bytes::of_view(a), 0);  SNK_GC();
     bytes _bytes_4 = v->_bytes();  SNK_DROP(v); SNK_CHECK(72);
     bytes compress_1 = ::snk::zlib::compress(_bytes_4, -1, 15);
             SNK_KEEP(compress_1); SNK_CHECK(72);
@@ -539,7 +534,7 @@ void others(bytearray a)
     bytes _bytes_5 = memoryview_1->_bytes();  SNK_DROP(memoryview_1); SNK_CHECK(72);
     bytes decompress_1 = ::snk::zlib::decompress(_bytes_5, 15, 16384);  SNK_CHECK(72);
     bool snk_u_1 = decompress_1 == a;  SNK_DROP(a);
-    py::print(hexlify_1, snk_u, snk_u_1);  SNK_KEEP(hexlify_1); SNK_DROP(hexlify_1); SNK_GC();
+    py::print(hexlify_1, snk_u, snk_u_1);  SNK_DROP(hexlify_1); SNK_GC();
 }
 
 // L75: def main() -> None:
@@ -576,7 +571,7 @@ void main()
             comp.append(py::small(elt));
         }
         bytearray tmp_1 = bytearray::of_ints(comp);
-                SNK_KEEP(tmp_1, comp); SNK_DROP(comp); SNK_CHECK_GC(78);
+                SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(78);
         io_memoryview::written(path, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(78);
         // L79: read(path, bytearray(12))
         bytearray tmp_2 = bytearray::of_count(12);  SNK_KEEP(tmp_2); SNK_CHECK_GC(79);
@@ -588,7 +583,7 @@ void main()
         comp_2.append(py::small(elt_2));
     }
     bytearray tmp_3 = bytearray::of_ints(comp_2);
-            SNK_KEEP(tmp_3, comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(80);
+            SNK_KEEP(tmp_3); SNK_DROP(comp_2); SNK_CHECK_GC(80);
     io_memoryview::in_memory(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(80);
     // L81: others(bytearray(range(50, 80)))
     list<Int> comp_3;  SNK_KEEP(comp_3);
@@ -596,7 +591,7 @@ void main()
         comp_3.append(py::small(elt_3));
     }
     bytearray tmp_4 = bytearray::of_ints(comp_3);
-            SNK_KEEP(tmp_4, comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(81);
+            SNK_KEEP(tmp_4); SNK_DROP(comp_3); SNK_CHECK_GC(81);
     io_memoryview::others(tmp_4);  SNK_CHECK(81);
 }
 

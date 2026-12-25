@@ -73,8 +73,8 @@ void main()
         while (BufferedReader_iter_1->snk_h_next(line)) {  SNK_KEEP(line); SNK_GC_POLL(13);
             comp.append(py::len(line));
         }
-                SNK_KEEP(line); SNK_DROP(BufferedReader_iter_1, line); SNK_CHECK(13);
-        py::print(comp, true);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(13);
+                SNK_DROP(BufferedReader_iter_1, line); SNK_CHECK(13);
+        py::print(comp, true);  SNK_DROP(comp); SNK_CHECK_GC(13);
     } SNK_END_WITH  SNK_PASS();
     p->unlink(false);  SNK_CHECK(14);
 }

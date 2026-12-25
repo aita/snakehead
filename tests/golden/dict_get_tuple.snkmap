@@ -60,15 +60,15 @@ g 26
 195 70 if bb is not None:
 196 71 bb[0].append(3)
 198 72 print(bb[0], aa[1][0], aa)
-205 73 cc = aa.pop(1, None)
-207 74 if cc is not None:
-209 75 print(cc[0][0] + 1, cc)
-215 76 print(S.get(1) == (2, True), S.get(9) == None, [S.get(i) for i in (1, 7)])
-227 77 for i in (1, 2):
-233 78 if (ee := S.get(i)) is not None:
-235 79 print(ee[0] + ee[1], ee)
-f 33 241 16 main
-244 13 S: dict[int, tuple[int, bool]] = {1: (2, True)}
-251 82 main()
-f 245 252 1 <module>
-256 13 S: dict[int, tuple[int, bool]] = {1: (2, True)}
+204 73 cc = aa.pop(1, None)
+206 74 if cc is not None:
+208 75 print(cc[0][0] + 1, cc)
+214 76 print(S.get(1) == (2, True), S.get(9) == None, [S.get(i) for i in (1, 7)])
+226 77 for i in (1, 2):
+232 78 if (ee := S.get(i)) is not None:
+234 79 print(ee[0] + ee[1], ee)
+f 33 239 16 main
+242 13 S: dict[int, tuple[int, bool]] = {1: (2, True)}
+249 82 main()
+f 243 250 1 <module>
+254 13 S: dict[int, tuple[int, bool]] = {1: (2, True)}

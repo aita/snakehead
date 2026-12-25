@@ -94,7 +94,7 @@ void snk_h_top()
     dict<K1*, Int> tmp_1 = dict<K1*, Int>{{py::init(py::make<K1>(), 1), 2},
             {py::init(py::make<K1>(), 3), 4}};  SNK_CHECK(28);
     Int f_1 = dict_views_key_errors::f(tmp_1);  SNK_KEEP(f_1); SNK_CHECK_GC(28);
-    py::print(f_1);  SNK_KEEP(f_1); SNK_CHECK_GC(28);
+    py::print(f_1);  SNK_CHECK_GC(28);
 
     // L30: d = {K1(1): 2}
     dict<K1*, Int> tmp_2 = dict<K1*, Int>{{py::init(py::make<K1>(), 1), 2}};  SNK_CHECK(30);
@@ -106,7 +106,7 @@ void snk_h_top()
         Int item_1{};
         SNK_REQUIRE(dict_views_key_errors::d.item(py::init(py::make<K1>(), 1), item_1), 32);
                 SNK_KEEP(item_1); SNK_GC();
-        py::print(tmp_3, item_1);  SNK_KEEP(item_1); SNK_CHECK_GC(32);
+        py::print(tmp_3, item_1);  SNK_CHECK_GC(32);
         dict_views_key_errors::d.set(py::init(py::make<K1>(), 17), 1);  SNK_CHECK(33);
         for (std::int64_t i_i_1 = 0; i_i_1 < 20; ) {  SNK_GC_POLL(34);
             const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 20, 1);
@@ -128,8 +128,7 @@ void snk_h_top()
         Int tmp_4 = py::len(dict_views_key_errors::d);  SNK_CHECK(38);
         std::int64_t print_arg1 = tmp_4.value();
         str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(38);
-        py::print(print_text0, print_arg1);
-                SNK_KEEP(print_text0); SNK_DROP(print_text0); SNK_CHECK_GC(38);
+        py::print(print_text0, print_arg1);  SNK_DROP(print_text0); SNK_CHECK_GC(38);
     } SNK_END_TRY
 }
 

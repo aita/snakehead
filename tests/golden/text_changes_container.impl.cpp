@@ -62,7 +62,7 @@ void World::act()
                 comp.append(py::init(py::make<Item>(), py::small(50 + i)));
             }
         }
-        snk_u.extend(comp);  SNK_KEEP(comp); SNK_DROP(comp, snk_u); SNK_GC();
+        snk_u.extend(comp);  SNK_DROP(comp, snk_u); SNK_GC();
     } else if (this->how == 3) {
         this->xs.erase_slice(2, nullptr);  SNK_CHECK_GC(20);
     } else if (this->how == 4) {
@@ -194,12 +194,12 @@ str attempt(Int k)
                     (list<Int>) ys, (str) tmp_20);
     if (k == 0) {
         // L56: return str(xs)
-        str tmp_1 = str(repr_text(xs));  SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(56);
+        str tmp_1 = str(repr_text(xs));  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
         return tmp_1;
     }
     if (k == 1) {
         // L58: return f"{xs}"
-        str value_1 = py::format(xs);  SNK_KEEP(value_1, xs); SNK_CHECK_GC(58);
+        str value_1 = py::format(xs);  SNK_KEEP(value_1); SNK_CHECK_GC(58);
         return value_1;
     }
     if (k == 2) {
@@ -220,7 +220,7 @@ str attempt(Int k)
         return tmp_4;
     }
     if (k == 5) {
-        py::print(xs, text_changes_container::W->d, xs);  SNK_KEEP(xs); SNK_CHECK_GC(66);
+        py::print(xs, text_changes_container::W->d, xs);  SNK_CHECK_GC(66);
         return "printed";
     }
     if (k == 6) {
@@ -228,18 +228,17 @@ str attempt(Int k)
         list<Int> comp;  SNK_KEEP(comp);
         // L69: [x.n for x in sorted(xs, key=lambda x: x.key())])
         list<Item*> tmp_5 = py::sorted_by(xs, lambda_closure_0{}, false);
-                SNK_KEEP(tmp_5, xs); SNK_CHECK_GC(69);
+                SNK_KEEP(tmp_5); SNK_CHECK_GC(69);
         for (Item* x : tmp_5) {  SNK_KEEP(x); SNK_GC_POLL(69);
             comp.append(x->n);
         }
                 SNK_DROP(tmp_5);
-        str tmp_6 = str(repr_text(comp));  SNK_KEEP(tmp_6, comp); SNK_DROP(comp); SNK_CHECK_GC(69);
+        str tmp_6 = str(repr_text(comp));  SNK_KEEP(tmp_6); SNK_DROP(comp); SNK_CHECK_GC(69);
         return tmp_6;
     }
     if (k == 7) {
         // L71: return str(max(xs, key=lambda x: x.key()).n)
-        Item* tmp_7 = py::list_max_by(xs, lambda_closure_1{});
-                SNK_KEEP(tmp_7, xs); SNK_CHECK_GC(71);
+        Item* tmp_7 = py::list_max_by(xs, lambda_closure_1{});  SNK_KEEP(tmp_7); SNK_CHECK_GC(71);
         str tmp_8 = py::to_str(tmp_7->n);  SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK_GC(71);
         return tmp_8;
     }
@@ -250,14 +249,13 @@ str attempt(Int k)
         // L73: [y for y in map(lambda x: x.key(), xs)])
         fn<Int(Item*)> snk_u = lambda_closure_2{};  SNK_KEEP(snk_u);
         Iterator<Int>* tmp_9 = py::map_iter(snk_u, py::iter_list(xs));
-                SNK_KEEP(tmp_9, snk_u, xs); SNK_DROP(snk_u); SNK_CHECK_GC(73);
+                SNK_KEEP(tmp_9); SNK_DROP(snk_u); SNK_CHECK_GC(73);
         Iterator<Int>* generator_1 = tmp_9;  SNK_KEEP(generator_1); SNK_DROP(tmp_9);
         while (generator_1->next(y)) {  SNK_KEEP(y); SNK_GC_POLL(73);
             comp_2.append(y);
         }
                 SNK_KEEP(y); SNK_DROP(generator_1); SNK_CHECK(73);
-        str tmp_10 = str(repr_text(comp_2));
-                SNK_KEEP(tmp_10, comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(73);
+        str tmp_10 = str(repr_text(comp_2));  SNK_KEEP(tmp_10); SNK_DROP(comp_2); SNK_CHECK_GC(73);
         return tmp_10;
     }
     if (k == 9) {
@@ -267,14 +265,13 @@ str attempt(Int k)
         // L75: [x.n for x in filter(lambda x: x.key() < 0, xs)])
         fn<bool(Item*)> snk_u_1 = lambda_closure_3{};  SNK_KEEP(snk_u_1);
         Iterator<Item*>* tmp_11 = py::filter_iter(snk_u_1, py::iter_list(xs));
-                SNK_KEEP(tmp_11, snk_u_1, xs); SNK_DROP(snk_u_1); SNK_CHECK_GC(75);
+                SNK_KEEP(tmp_11); SNK_DROP(snk_u_1); SNK_CHECK_GC(75);
         Iterator<Item*>* generator_2 = tmp_11;  SNK_KEEP(generator_2); SNK_DROP(tmp_11);
         while (generator_2->next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(75);
             comp_3.append(x_2->n);
         }
-                SNK_KEEP(x_2); SNK_DROP(generator_2, x_2); SNK_CHECK(75);
-        str tmp_12 = str(repr_text(comp_3));
-                SNK_KEEP(tmp_12, comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(75);
+                SNK_DROP(generator_2, x_2); SNK_CHECK(75);
+        str tmp_12 = str(repr_text(comp_3));  SNK_KEEP(tmp_12); SNK_DROP(comp_3); SNK_CHECK_GC(75);
         return tmp_12;
     }
     if (k == 10) {
@@ -299,8 +296,7 @@ str attempt(Int k)
             Int key_1 = x_4->key();  SNK_CHECK(82);
             comp_5.set(key_1, x_4->n);
         }
-        str tmp_13 = str(repr_text(comp_5));
-                SNK_KEEP(tmp_13, comp_5); SNK_DROP(comp_5); SNK_CHECK_GC(82);
+        str tmp_13 = str(repr_text(comp_5));  SNK_KEEP(tmp_13); SNK_DROP(comp_5); SNK_CHECK_GC(82);
         return tmp_13;
     }
     if (k == 13) {
@@ -318,8 +314,8 @@ str attempt(Int k)
     }
     if (k == 14) {
         // L86: return "%s %r" % (xs, xs)
-        str tmp_14 = str(repr_text(xs));  SNK_KEEP(tmp_14, xs); SNK_CHECK_GC(86);
-        str tmp_15 = str(repr_text(xs));  SNK_KEEP(tmp_15, xs); SNK_CHECK_GC(86);
+        str tmp_14 = str(repr_text(xs));  SNK_KEEP(tmp_14); SNK_CHECK_GC(86);
+        str tmp_15 = str(repr_text(xs));  SNK_KEEP(tmp_15); SNK_CHECK_GC(86);
         return py::format(tmp_14, " ", tmp_15);
     }
     if (k == 15) {
@@ -336,7 +332,7 @@ str attempt(Int k)
             Int key_3 = x_6->key();  SNK_CHECK(90);
             sum_of_comp += key_3;  SNK_KEEP(sum_of_comp);
         }
-        str tmp_17 = py::to_str(sum_of_comp);  SNK_KEEP(tmp_17, sum_of_comp); SNK_CHECK_GC(90);
+        str tmp_17 = py::to_str(sum_of_comp);  SNK_KEEP(tmp_17); SNK_CHECK_GC(90);
         return tmp_17;
     }
     if (k == 17) {
@@ -353,14 +349,13 @@ str attempt(Int k)
             Int key_4 = x_7->key();  SNK_CHECK(92);
             comp_7.append(std::pair<Int, Int>{i, key_4});
         }
-        str tmp_18 = str(repr_text(comp_7));
-                SNK_KEEP(tmp_18, comp_7); SNK_DROP(comp_7); SNK_CHECK_GC(92);
+        str tmp_18 = str(repr_text(comp_7));  SNK_KEEP(tmp_18); SNK_DROP(comp_7); SNK_CHECK_GC(92);
         list<std::pair<Int, Int>> comp_8;  SNK_KEEP(comp_8);
         std::pair<Item*, Item*> item92_87;  SNK_KEEP(item92_87);
         // L92: [(a.key(), b.n) for a, b in zip(xs, xs)])
         Iterator<std::pair<Item*, Item*>>* generator_3 =
                 py::zip_iter(py::iter_list(xs), py::iter_list(xs));
-                SNK_KEEP(generator_3, xs); SNK_GC();
+                SNK_KEEP(generator_3); SNK_GC();
         while (generator_3->next(item92_87)) {  SNK_KEEP(item92_87); SNK_GC_POLL(92);
             auto held_2 = item92_87;  SNK_KEEP(held_2);
             auto& [a, b] = held_2;
@@ -368,9 +363,8 @@ str attempt(Int k)
             Int key_5 = a->key();  SNK_CHECK(92);
             comp_8.append(std::pair<Int, Int>{key_5, b->n});
         }
-                SNK_KEEP(item92_87); SNK_DROP(generator_3, item92_87); SNK_CHECK(92);
-        str tmp_19 = str(repr_text(comp_8));
-                SNK_KEEP(tmp_19, comp_8); SNK_DROP(comp_8); SNK_CHECK_GC(92);
+                SNK_DROP(generator_3, item92_87); SNK_CHECK(92);
+        str tmp_19 = str(repr_text(comp_8));  SNK_KEEP(tmp_19); SNK_DROP(comp_8); SNK_CHECK_GC(92);
         return tmp_18 + tmp_19;
     }
     if (k == 18) {
@@ -386,7 +380,7 @@ str attempt(Int k)
         list<Int> comp_10;  SNK_KEEP(comp_10);
         Item* x_9 = nullptr;
         // L94: [x.n for x in reversed(xs) if x.key()]
-        Iterator<Item*>* generator_4 = py::reversed_list(xs);  SNK_KEEP(generator_4, xs); SNK_GC();
+        Iterator<Item*>* generator_4 = py::reversed_list(xs);  SNK_KEEP(generator_4); SNK_GC();
         while (generator_4->next(x_9)) {  SNK_KEEP(x_9); SNK_GC_POLL(94);
             // L94: [x.n for x in reversed(xs) if x.key()]
             Int key_7 = x_9->key();  SNK_CHECK(94);
@@ -394,10 +388,10 @@ str attempt(Int k)
                 comp_10.append(x_9->n);
             }
         }
-                SNK_KEEP(x_9); SNK_DROP(generator_4, x_9); SNK_CHECK(94);
+                SNK_DROP(generator_4, x_9); SNK_CHECK(94);
         list<Int> ys = comp_9 + comp_10;  SNK_KEEP(ys); SNK_DROP(comp_9, comp_10); SNK_GC();
         // L95: return str(ys)
-        str tmp_20 = str(repr_text(ys));  SNK_KEEP(tmp_20, ys); SNK_DROP(ys); SNK_CHECK_GC(95);
+        str tmp_20 = str(repr_text(ys));  SNK_KEEP(tmp_20); SNK_DROP(ys); SNK_CHECK_GC(95);
         return tmp_20;
     }
     return "?";
@@ -468,7 +462,7 @@ void main()
                         // L112: r = f"{type(e).__name__} {e}"
                         str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1);
                         str tmp_2 = py::exception_str(e);  SNK_CHECK(112);
-                        r = py::format(tmp_1, " ", tmp_2);  SNK_KEEP(r, tmp_1); SNK_DROP(tmp_1);
+                        r = py::format(tmp_1, " ", tmp_2);  SNK_KEEP(r); SNK_DROP(tmp_1);
                     } SNK_END_TRY
                     text_changes_container::W->calls = 99;
                     py::print(how, k, r.slice(0, 300), py::len(text_changes_container::W->xs),

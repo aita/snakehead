@@ -191,8 +191,7 @@ void snk_h_top()
     list<std::pair<double, bool>> pairs_1 = range_counter_division::pairs(3);
             SNK_KEEP(pairs_1); SNK_CHECK(28);
     double loop_1 = range_counter_division::loop(5);  SNK_CHECK(28);
-    py::print(halves_1, pairs_1, loop_1);
-            SNK_KEEP(halves_1, pairs_1); SNK_DROP(halves_1, pairs_1); SNK_CHECK_GC(28);
+    py::print(halves_1, pairs_1, loop_1);  SNK_DROP(halves_1, pairs_1); SNK_CHECK_GC(28);
     // L29: print(past(2**70, 2**70 + 2))
     list<double> past_1 = range_counter_division::past(
             (
@@ -221,7 +220,7 @@ void snk_h_top()
     } SNK_EXCEPT(OverflowError, e) {
         // L33: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(33);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(33);
     } SNK_END_TRY
 }
 

@@ -36,54 +36,54 @@ f 56 63 50 <lambda>
 126 25 def main() -> None:
 130 26 xs = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 158 27 print(xs[::2], xs[1::3], xs[::-1], xs[8:2:-2], xs[-3::-1], xs[:-3:-1], xs[100:0:-3])
-168 28 n = -2
-170 29 print(xs[::n], xs[2:8:n], xs[8:2:n])
-175 30 s = "héllo wörld"
-177 31 print(s[::2], s[::-1], s[1:9:3], "abcdef"[::-2], s[3:5:1], ""[::-1])
-186 32 ys = list(xs)
-187 33 ys[2:5] = [20, 30]
-188 34 print(ys)
-189 35 ys[::3] = [-1, -2, -3]
-190 36 print(ys)
-191 37 ys[1:1] = [7, 7, 7]
-192 38 print(ys)
-193 39 ys[:] = ys
-194 40 ys[5:2] = [0]
-195 41 print(ys)
-196 42 del ys[::2]
-197 43 print(ys)
-198 44 del ys[1:3]
-199 45 del ys[::-3]
-200 46 print(ys)
-201 47 words = ["pear", "fig", "banana", "kiwi", "apple"]
-202 48 words.sort(key=len)
-203 49 print(words)
-204 50 words.sort(key=lambda w: w[-1], reverse=True)
-205 51 print(words)
-208 52 print(sorted(words, key=by_len), sorted(words, reverse=True, key=lambda w: (len(w), w)), words)
-214 53 units = [Unit("a", 5, 1.5), Unit("b", 3, 2.5), Unit("c", 5, 0.5), Unit("d", 1, 2.5)]
-219 54 print([u.name for u in sorted(units, key=lambda u: u.hp)])
-229 55 print([u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
-239 56 print(max(units, key=score).name, min(units, key=lambda u: u.speed).name)
-247 57 print(max(units, key=lambda u: u.hp).name, min(units, key=lambda u: u.hp).name)
-254 58 empty: list[Unit] = []
-255 59 noints: list[int] = []
-256 60 best = max(empty, key=lambda u: u.hp, default=None)
-259 61 print(best is None, max(empty, default=units[0], key=score).name)
-266 62 print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
-276 63 print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
-279 64 fs = [0.1] * 10
-280 65 print(sum(fs, 0.0), sum([1e100, 1.0, -1e100], 0.0), sum([0.1, 0.2, 0.3], 0.0), sum(fs, 1.0), sum([-0.0], 0.0), sum([-0.0], -0.0))
-286 66 print(sum([1.5, float("inf"), 2.0], 0.0), sum([float("inf"), float("-inf")], 0.0), sum((x / 3 for x in range(10)), 0.0), sum([1, 2], 10))
-309 67 print(sum([1e308, 1e308, -1e308], 0.0), sum([2.0 ** 53, 1.0, 1.0], 0.0), sum([1.0, 2.0 ** 53, 1.0], 0.0))
-316 68 k = 3
-318 69 print(2 ** k, (-3) ** k, 0 ** k, 7 ** (k - 3), 1 ** (k - 3))
-330 70 for i in range(-1, 2):
-331 71 if i >= 0:
-333 72 print(2 ** i)
-338 73 zs = [5, 3]
-339 74 zs.sort(key=lambda z: len(zs))
-340 75 print(zs)
-341 76 if len(sys.argv) > 0:
-342 77 zs[::2] = [1, 2]
-f 127 344 25 main
+167 28 n = -2
+169 29 print(xs[::n], xs[2:8:n], xs[8:2:n])
+173 30 s = "héllo wörld"
+175 31 print(s[::2], s[::-1], s[1:9:3], "abcdef"[::-2], s[3:5:1], ""[::-1])
+183 32 ys = list(xs)
+184 33 ys[2:5] = [20, 30]
+185 34 print(ys)
+186 35 ys[::3] = [-1, -2, -3]
+187 36 print(ys)
+188 37 ys[1:1] = [7, 7, 7]
+189 38 print(ys)
+190 39 ys[:] = ys
+191 40 ys[5:2] = [0]
+192 41 print(ys)
+193 42 del ys[::2]
+194 43 print(ys)
+195 44 del ys[1:3]
+196 45 del ys[::-3]
+197 46 print(ys)
+198 47 words = ["pear", "fig", "banana", "kiwi", "apple"]
+199 48 words.sort(key=len)
+200 49 print(words)
+201 50 words.sort(key=lambda w: w[-1], reverse=True)
+202 51 print(words)
+205 52 print(sorted(words, key=by_len), sorted(words, reverse=True, key=lambda w: (len(w), w)), words)
+210 53 units = [Unit("a", 5, 1.5), Unit("b", 3, 2.5), Unit("c", 5, 0.5), Unit("d", 1, 2.5)]
+215 54 print([u.name for u in sorted(units, key=lambda u: u.hp)])
+225 55 print([u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
+235 56 print(max(units, key=score).name, min(units, key=lambda u: u.speed).name)
+241 57 print(max(units, key=lambda u: u.hp).name, min(units, key=lambda u: u.hp).name)
+246 58 empty: list[Unit] = []
+247 59 noints: list[int] = []
+248 60 best = max(empty, key=lambda u: u.hp, default=None)
+251 61 print(best is None, max(empty, default=units[0], key=score).name)
+258 62 print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
+266 63 print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
+269 64 fs = [0.1] * 10
+270 65 print(sum(fs, 0.0), sum([1e100, 1.0, -1e100], 0.0), sum([0.1, 0.2, 0.3], 0.0), sum(fs, 1.0), sum([-0.0], 0.0), sum([-0.0], -0.0))
+276 66 print(sum([1.5, float("inf"), 2.0], 0.0), sum([float("inf"), float("-inf")], 0.0), sum((x / 3 for x in range(10)), 0.0), sum([1, 2], 10))
+299 67 print(sum([1e308, 1e308, -1e308], 0.0), sum([2.0 ** 53, 1.0, 1.0], 0.0), sum([1.0, 2.0 ** 53, 1.0], 0.0))
+306 68 k = 3
+308 69 print(2 ** k, (-3) ** k, 0 ** k, 7 ** (k - 3), 1 ** (k - 3))
+319 70 for i in range(-1, 2):
+320 71 if i >= 0:
+322 72 print(2 ** i)
+327 73 zs = [5, 3]
+328 74 zs.sort(key=lambda z: len(zs))
+329 75 print(zs)
+330 76 if len(sys.argv) > 0:
+331 77 zs[::2] = [1, 2]
+f 127 333 25 main

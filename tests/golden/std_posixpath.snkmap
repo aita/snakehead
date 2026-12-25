@@ -81,22 +81,22 @@ file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1587 44 return path.__fspath__()
 1592 53 def taken(n: int) -> bytes:
 1597 55 return ffi.buffer(lib.sys_data(), n)[:]
-1610 58 def _text(code: int) -> str:
-1615 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1629 62 def os_error(code: int) -> OSError:
-1634 64 if code <= -65536:
-1636 65 return OSError(0, _text(code), None, -code - 65536)
-1643 66 return OSError(-code, _text(code))
-1652 81 def encode_path(path: str) -> bytes:
-1657 84 if "\0" in path:
-1660 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1669 86 if lib.sys_is_windows():
-1674 87 return path.encode("utf-8", "surrogatepass")
-1679 88 return path.encode("utf-8", "surrogateescape")
-1686 91 def decode_name(name: bytes) -> str:
-1692 93 if lib.sys_is_windows():
-1697 94 return name.decode("utf-8", "surrogatepass")
-1701 95 return name.decode("utf-8", "surrogateescape")
+1609 58 def _text(code: int) -> str:
+1614 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1628 62 def os_error(code: int) -> OSError:
+1633 64 if code <= -65536:
+1635 65 return OSError(0, _text(code), None, -code - 65536)
+1642 66 return OSError(-code, _text(code))
+1651 81 def encode_path(path: str) -> bytes:
+1656 84 if "\0" in path:
+1659 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1668 86 if lib.sys_is_windows():
+1673 87 return path.encode("utf-8", "surrogatepass")
+1677 88 return path.encode("utf-8", "surrogateescape")
+1683 91 def decode_name(name: bytes) -> str:
+1689 93 if lib.sys_is_windows():
+1694 94 return name.decode("utf-8", "surrogatepass")
+1698 95 return name.decode("utf-8", "surrogateescape")
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 461 22 class AllowMissing:
 473 134 class Environ:
@@ -134,58 +134,58 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1697 167 remove(name)
 1698 168 if name not in self._data:
 1700 169 raise KeyError(key)
-1704 170 del self._data[name]
-1708 172 def __contains__(self, key: str) -> bool:
-1712 173 return self._key(key) in self._data
-1716 175 def __len__(self) -> int:
-1718 176 return len(self._data)
-1722 178 def __iter__(self) -> Iterator[str]:
-1728 182 def __repr__(self) -> str:
-1732 183 shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
-1743 184 return f"environ({{{shown}}})"
-1748 186 def get(self, key: str, default: str | None = None) -> str | None:
-1752 188 value = self._data.get(self._key(key))
-1753 189 return default if value is None else value
-1757 191 def keys(self) -> list[str]:
-1761 192 return list(self._data)
-1765 194 def values(self) -> list[str]:
-1769 195 return list(self._data.values())
-1773 197 def items(self) -> list[tuple[str, str]]:
-1777 198 return list(self._data.items())
-1781 200 def copy(self) -> dict[str, str]:
-1785 201 return dict(self._data)
-1789 203 def setdefault(self, key: str, value: str) -> str:
-1793 204 if key not in self:
-1794 205 self[key] = value
-1798 206 return self[key]
-1803 208 def pop(self, key: str, default: str | None = None) -> str | None:
-1808 209 value = self._data.get(self._key(key))
-1809 210 if value is None:
-1810 211 if default is None:
-1812 212 raise KeyError(key)
-1814 213 return default
-1817 214 del self[key]
-1818 215 return value
-1822 217 def update(self, other: dict[str, str]) -> None:
-1828 218 for key, value in other.items():
-1832 219 self[key] = value
-1835 218 for key, value in other.items():
-1843 222 def put(name: str, value: str) -> None:
-1848 223 if not name or "=" in name:
-1850 224 raise ValueError("illegal environment variable name")
-1854 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-1862 226 if r < 0:
-1864 227 raise os_error(r)
-1870 230 def remove(name: str) -> None:
-1876 231 none = b""
-1878 232 r = lib.sys_setenv(encode_path(name), none, 1)
-1884 233 if r < 0:
-1886 234 raise os_error(r)
-1896 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-1901 19 on_windows: bool = lib.sys_is_windows() != 0
-1905 29 ALLOW_MISSING = AllowMissing()
-1908 237 environ = Environ()
-1914 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1703 170 del self._data[name]
+1707 172 def __contains__(self, key: str) -> bool:
+1711 173 return self._key(key) in self._data
+1715 175 def __len__(self) -> int:
+1717 176 return len(self._data)
+1721 178 def __iter__(self) -> Iterator[str]:
+1727 182 def __repr__(self) -> str:
+1731 183 shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
+1742 184 return f"environ({{{shown}}})"
+1747 186 def get(self, key: str, default: str | None = None) -> str | None:
+1751 188 value = self._data.get(self._key(key))
+1752 189 return default if value is None else value
+1756 191 def keys(self) -> list[str]:
+1760 192 return list(self._data)
+1764 194 def values(self) -> list[str]:
+1768 195 return list(self._data.values())
+1772 197 def items(self) -> list[tuple[str, str]]:
+1776 198 return list(self._data.items())
+1780 200 def copy(self) -> dict[str, str]:
+1784 201 return dict(self._data)
+1788 203 def setdefault(self, key: str, value: str) -> str:
+1792 204 if key not in self:
+1793 205 self[key] = value
+1797 206 return self[key]
+1802 208 def pop(self, key: str, default: str | None = None) -> str | None:
+1807 209 value = self._data.get(self._key(key))
+1808 210 if value is None:
+1809 211 if default is None:
+1811 212 raise KeyError(key)
+1813 213 return default
+1816 214 del self[key]
+1817 215 return value
+1821 217 def update(self, other: dict[str, str]) -> None:
+1827 218 for key, value in other.items():
+1831 219 self[key] = value
+1834 218 for key, value in other.items():
+1842 222 def put(name: str, value: str) -> None:
+1847 223 if not name or "=" in name:
+1849 224 raise ValueError("illegal environment variable name")
+1853 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+1861 226 if r < 0:
+1863 227 raise os_error(r)
+1869 230 def remove(name: str) -> None:
+1875 231 none = b""
+1877 232 r = lib.sys_setenv(encode_path(name), none, 1)
+1883 233 if r < 0:
+1885 234 raise os_error(r)
+1895 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1900 19 on_windows: bool = lib.sys_is_windows() != 0
+1904 29 ALLOW_MISSING = AllowMissing()
+1907 237 environ = Environ()
+1913 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file posixpath.cppm ../../stdlib/posixpath.py
 file posixpath.impl.cpp ../../stdlib/posixpath.py
 37 34 def normcase(s: StrPath) -> str:
@@ -293,19 +293,19 @@ file std_posixpath.impl.cpp std_posixpath.py
 42 5 PATHS = ["", "/", "//", "///", "a", "a/", "/a", "//a", "///a", "a/b", "a//b", "/a/b/", "a/b.c", "a/.b",
 78 8 for p in PATHS:
 85 9 print(repr(p), posixpath.split(p), posixpath.splitext(p), posixpath.splitroot(p), posixpath.splitdrive(p))
-111 10 print(repr(basename(p)), repr(posixpath.dirname(p)), repr(posixpath.normpath(p)), posixpath.isabs(p),
-140 12 for p in PATHS[:12]:
-145 13 for q in ["", "x", "/x", "x/"]:
-152 14 print(repr(join(p, q)), repr(posixpath.join(p, q, "y")), repr(join(q, p)), repr(join(p)))
-196 15 for paths in [["/usr/lib", "/usr/local/lib"], ["a/b", "a/b/c"], ["a", "b"], ["/a", "/a/"], ["./a/b", "a/c"],
-205 17 print(repr(posixpath.commonpath(paths)), repr(posixpath.commonprefix(paths)))
-216 18 for bad in [["/a", "a"], []]:
-222 19 try:
-224 20 print(posixpath.commonpath(bad))
-l 223 228
-230 22 print(e)
-l 229 232
-236 23 print(repr(posixpath.commonprefix([])))
-240 24 print(posixpath.sep, posixpath.curdir, posixpath.pardir, posixpath.extsep, posixpath.pathsep,
-f 27 243 1 <module>
-247 2 import posixpath
+109 10 print(repr(basename(p)), repr(posixpath.dirname(p)), repr(posixpath.normpath(p)), posixpath.isabs(p),
+137 12 for p in PATHS[:12]:
+142 13 for q in ["", "x", "/x", "x/"]:
+149 14 print(repr(join(p, q)), repr(posixpath.join(p, q, "y")), repr(join(q, p)), repr(join(p)))
+192 15 for paths in [["/usr/lib", "/usr/local/lib"], ["a/b", "a/b/c"], ["a", "b"], ["/a", "/a/"], ["./a/b", "a/c"],
+201 17 print(repr(posixpath.commonpath(paths)), repr(posixpath.commonprefix(paths)))
+212 18 for bad in [["/a", "a"], []]:
+218 19 try:
+220 20 print(posixpath.commonpath(bad))
+l 219 224
+226 22 print(e)
+l 225 228
+232 23 print(repr(posixpath.commonprefix([])))
+235 24 print(posixpath.sep, posixpath.curdir, posixpath.pardir, posixpath.extsep, posixpath.pathsep,
+f 27 238 1 <module>
+242 2 import posixpath

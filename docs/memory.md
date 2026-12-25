@@ -649,7 +649,9 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   a fatal error that names the function. So each collection of the stress mode tests what `Effects.func_steps`
   and the list of quiet runtime functions claim. Its programs are compiled with
   `-ftrivial-auto-var-init=pattern`, and a slot refuses a local that holds that pattern, naming the
-  C++ function and line (`shadow::refuse_unset`): a declaration that left a pointer unset. A new
+  C++ function and line (`shadow::refuse_unset`): a declaration that left a pointer unset. A local that a call of the runtime's is given is
+  stored again after it only where the call writes it (`Shadow.written` lists those): in this mode the others are given as `std::as_const(x)`,
+  so that the C++ compiler refuses a call that would write one. A new
   object's storage is filled with it too, and its fields are looked at once its constructor has run. What it
   found, in this order, and what fixed each: the locals above (a default `list`, a generator's
   `out`, `+=`), a range-for over a list display, a structured binding's tuple (`auto [a, b] =

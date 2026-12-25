@@ -45,11 +45,11 @@ f 91 100 31 default_read_in_closure
 112 42 def three(a: int, b: int, c: int = 0) -> int:
 115 45 x = three(c=trace("c", 3), a=trace("a", 1), b=trace("b", 2))
 121 46 y = three(b=trace("b", 5), a=trace("a", 4))
-125 47 return x + y
-f 109 126 41 keywords_in_order_written
-129 50 def main() -> None:
-135 51 print(computed_defaults([1, 2, 3]))
-139 52 print(defaults_per_def())
-142 53 print(default_read_in_closure(7)())
-148 54 print(keywords_in_order_written())
-f 130 150 50 main
+124 47 return x + y
+f 109 125 41 keywords_in_order_written
+128 50 def main() -> None:
+134 51 print(computed_defaults([1, 2, 3]))
+138 52 print(defaults_per_def())
+141 53 print(default_read_in_closure(7)())
+147 54 print(keywords_in_order_written())
+f 129 149 50 main

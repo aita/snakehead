@@ -2,4 +2,4 @@ snakehead-interface 1
 module geometry (geometry/__init__.py)
 imports geometry.vec
 def unit_x() -> Vec: noalloc
-cpp-interface baca93047564a5326c45a3dd6b885f01
+cpp-interface ca4f497cad70164fd6a438032a530003

@@ -117,8 +117,7 @@ void main()
         auto&& held = enum_members_(State{});  SNK_KEEP(held); SNK_GC();
         for (State s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
             s = s_item_1;  SNK_KEEP(s); SNK_POLL(109);
-            py::print(s, str(repr_text(s)), str(enum_name_(s)), enum_value_(s));
-                    SNK_KEEP(s); SNK_CHECK(110);
+            py::print(s, str(repr_text(s)), str(enum_name_(s)), enum_value_(s));  SNK_CHECK(110);
         }
     }
     py::print(4, 2, enum_value_(State::DEAD));  SNK_CHECK_GC(111);
@@ -128,8 +127,7 @@ void main()
     str describe_1 = enums::describe(State::WALKING, Mode::SAFE);
             SNK_KEEP(describe_1); SNK_CHECK(113);
     str describe_2 = enums::describe(State::DEAD, Mode::FAST);  SNK_CHECK(113);
-    py::print(describe_1, describe_2);
-            SNK_KEEP(describe_1); SNK_DROP(describe_1); SNK_CHECK_GC(113);
+    py::print(describe_1, describe_2);  SNK_DROP(describe_1); SNK_CHECK_GC(113);
     Unit* u = py::init(unit_obj.make(), "orc");  SNK_KEEP(u); SNK_GC();
     for (std::int64_t _ = 0; _ < 4; ) {  SNK_GC_POLL(115);
         const std::int64_t _end_1 = py::range_block_end(_, 4, 1);
@@ -145,11 +143,11 @@ void main()
                 SNK_KEEP(held_2);
         for (State s_item_2 : held_2) {  SNK_KEEP(s_item_2); SNK_GC();
             s = s_item_2;  SNK_KEEP(s); SNK_POLL(119);
-            counts.add_or(s, 0, 1);  SNK_KEEP(s);
+            counts.add_or(s, 0, 1);
         }
     }
             SNK_DROP(s);
-    py::print(counts);  SNK_KEEP(counts); SNK_DROP(counts); SNK_CHECK_GC(121);
+    py::print(counts);  SNK_DROP(counts); SNK_CHECK_GC(121);
     set<Mode> seen = set<Mode>{Mode::FAST};  SNK_KEEP(seen);
     py::print(seen.contains(Mode::FAST), seen.contains(Mode::SAFE), py::len(seen));
             SNK_DROP(seen); SNK_GC();
@@ -176,8 +174,7 @@ void main()
         py::raise_kind(py::FaultKind::ValueError, enum_missing_(Mode{}, "safe", 129));
                 SNK_CHECK_GC(129);
     }
-    py::print(snk_u, snk_u_1, static_cast<Mode>(member_2));
-            SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u, snk_u_1); SNK_GC();
+    py::print(snk_u, snk_u_1, static_cast<Mode>(member_2));  SNK_DROP(snk_u, snk_u_1); SNK_GC();
     py::print(Level::MID, str(repr_text(Level::MID)), enum_value_(Level::HIGH).value() + 1,
             enum_value_(Level::LOW) == py::len("a"),
             enum_value_(Level::MID) < enum_value_(Level::HIGH),
@@ -191,15 +188,14 @@ void main()
     Level tmp_1 = Level::HIGH;  SNK_KEEP(tmp_1);
     str tmp_2 = py::format_int(enum_value_(Level::MID), "03d");  SNK_KEEP(tmp_2); SNK_CHECK_GC(131);
     py::print(Level_doubled_1, Level_above_1, Level_above_2, py::format(tmp_1, "-", tmp_2));
-            SNK_KEEP(Level_doubled_1, tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(131);
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(131);
     py::print(Color::RED, str(repr_text(Color::GREEN)), enum_value_(Color::RED),
             enum_value_(Color::GREEN) == str("G").lower(), enum_value_(Color::RED) + "dish",
             enums::greet(enum_value_(Color::GREEN)));  SNK_CHECK_GC(132);
     // L133: print(Color.RED.shout(), Color.GREEN.upper(), len(Color.RED), f"[{Color.RED}]")
     str Color_shout_1 = enums::Color_shout(Color::RED);  SNK_KEEP(Color_shout_1); SNK_CHECK(133);
     py::print(Color_shout_1, enum_value_(Color::GREEN).upper(), py::len(enum_value_(Color::RED)),
-            py::format("[", Color::RED, "]"));
-            SNK_KEEP(Color_shout_1); SNK_DROP(Color_shout_1); SNK_CHECK_GC(133);
+            py::format("[", Color::RED, "]"));  SNK_DROP(Color_shout_1); SNK_CHECK_GC(133);
     Dir d = Dir::WEST;  SNK_KEEP(d);
     // L135: print(d.turned(), d.opposite(), d.label(), Dir.NORTH.label("go"),
     //         d.turned().label(prefix="back"))
@@ -210,35 +206,34 @@ void main()
     Dir Dir_turned_2 = enums::Dir_turned(d);  SNK_DROP(d); SNK_CHECK(135);
     str Dir_label_3 = enums::Dir_label(Dir_turned_2, "back");  SNK_CHECK(135);
     py::print(Dir_turned_1, Dir_opposite_1, Dir_label_1, Dir_label_2, Dir_label_3);
-            SNK_KEEP(Dir_label_1, Dir_label_2, Dir_opposite_1, Dir_turned_1);
             SNK_DROP(Dir_label_1, Dir_label_2, Dir_opposite_1, Dir_turned_1); SNK_CHECK_GC(135);
     str name = py::len(py::sys::argv) > 0 ? str("SOUTH") : str("NORTH");  SNK_KEEP(name); SNK_GC();
     // L137: print(Dir["EAST"], Dir[name], Level["HIGH"].value, Color[name.replace("SOUTH",
     //         "GREEN")])
     Dir snk_u_2 = Dir::EAST;  SNK_KEEP(snk_u_2);
-    int member_3 = enum_name_index_(Dir{}, name);  SNK_KEEP(name); SNK_GC();
+    int member_3 = enum_name_index_(Dir{}, name);  SNK_GC();
     if (member_3 < 0) {
-        py::raise_key_error(py::box(name));  SNK_KEEP(name); SNK_CHECK_GC(137);
+        py::raise_key_error(py::box(name));  SNK_CHECK_GC(137);
     }
     Dir snk_u_3 = static_cast<Dir>(member_3);  SNK_KEEP(snk_u_3);
     Int snk_u_4 = enum_value_(Level::HIGH);  SNK_KEEP(snk_u_4); SNK_GC();
     str value_1 = name.replace("SOUTH", "GREEN");  SNK_KEEP(value_1); SNK_DROP(name); SNK_GC();
-    int member_4 = enum_name_index_(Color{}, value_1);  SNK_KEEP(value_1); SNK_GC();
+    int member_4 = enum_name_index_(Color{}, value_1);  SNK_GC();
     if (member_4 < 0) {
-        py::raise_key_error(py::box(value_1));  SNK_KEEP(value_1); SNK_CHECK_GC(137);
+        py::raise_key_error(py::box(value_1));  SNK_CHECK_GC(137);
     }
             SNK_DROP(value_1);
     py::print(snk_u_2, snk_u_3, snk_u_4, static_cast<Color>(member_4));
-            SNK_KEEP(snk_u_2, snk_u_3, snk_u_4); SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(137);
+            SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(137);
     py::print(-enum_value_(Level::HIGH).value(), enum_value_(Level::MID),
             enum_value_(Level::LOW).value() ^ -1, py::abs_int(enum_value_(Level::LOW)),
             -enum_value_(Level::MID).value() * 2);  SNK_CHECK_GC(138);
     // L139: print(State(len(sys.argv) + 2))
     Int value_2 = py::len(py::sys::argv).value() + 2;  SNK_KEEP(value_2);
-    int member_5 = enum_index_(State{}, value_2);  SNK_KEEP(value_2); SNK_GC();
+    int member_5 = enum_index_(State{}, value_2);  SNK_GC();
     if (member_5 < 0) {
         py::raise_kind(py::FaultKind::ValueError, enum_missing_(State{}, value_2, 139));
-                SNK_KEEP(value_2); SNK_CHECK_GC(139);
+                SNK_CHECK_GC(139);
     }
     py::print(static_cast<State>(member_5));  SNK_GC();
 }

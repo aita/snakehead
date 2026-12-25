@@ -162,7 +162,7 @@ void main()
             SNK_KEEP(walk_2); SNK_CHECK_GC(66);
     Int walk_3 = ::snk::walker::walk(py::init(node_obj.make(), 3), 0);
             SNK_KEEP(walk_3); SNK_CHECK_GC(66);
-    py::print(walk_1, walk_2, walk_3);  SNK_KEEP(walk_1, walk_2, walk_3); SNK_CHECK_GC(66);
+    py::print(walk_1, walk_2, walk_3);  SNK_CHECK_GC(66);
     // L67: print(caller(4))
     Int caller_1 = cycles::caller(4);  SNK_CHECK(67);
     py::print(caller_1);  SNK_CHECK_GC(67);
@@ -173,11 +173,11 @@ void main()
                 // L70: print(ping(n), countdown(n))
                 Int ping_1 = cycles::ping(n);  SNK_KEEP(ping_1); SNK_CHECK(70);
                 Int countdown_1 = ::snk::walker::countdown(n);  SNK_CHECK(70);
-                py::print(ping_1, countdown_1);  SNK_KEEP(ping_1); SNK_CHECK(70);
+                py::print(ping_1, countdown_1);  SNK_CHECK(70);
             } SNK_EXCEPT(Other) {
-                py::print("other", n);  SNK_KEEP(n); SNK_CHECK(72);
+                py::print("other", n);  SNK_CHECK(72);
             } SNK_EXCEPT(::snk::walker::Bad) {
-                py::print("bad", n);  SNK_KEEP(n); SNK_CHECK(74);
+                py::print("bad", n);  SNK_CHECK(74);
             } SNK_END_TRY
         }
     }

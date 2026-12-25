@@ -287,12 +287,12 @@ template <class T> list<T> map_with(list<T> xs, fn<T(T)> f, Int times)
                 SNK_KEEP(_from_1, _to_1);
         if (_cut_1) {
             py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                    SNK_KEEP(_range_1, _from_1, _to_1);
+                    SNK_KEEP(_range_1);
             Int _big_1;  SNK_KEEP(_big_1);
             for (; _range_1.next(_big_1); ) {
                         SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(89);
                 // L90: y = step(y)
-                T result_1 = step(y);  SNK_KEEP(y); SNK_CHECK(90);
+                T result_1 = step(y);  SNK_CHECK(90);
                 y = result_1;  SNK_KEEP(y);
             }
         } else {
@@ -300,7 +300,7 @@ template <class T> list<T> map_with(list<T> xs, fn<T(T)> f, Int times)
                 const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
                 for (; _ < _end_1; _++) {  SNK_GC();
                     // L90: y = step(y)
-                    T result_2 = step(y);  SNK_KEEP(y); SNK_CHECK(90);
+                    T result_2 = step(y);  SNK_CHECK(90);
                     y = result_2;  SNK_KEEP(y);
                 }
             }

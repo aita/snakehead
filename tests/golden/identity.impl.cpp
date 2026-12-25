@@ -68,7 +68,7 @@ void main()
     bool tmp_1 = py::same_object(a, b);  SNK_CHECK(31);
     bool tmp_2 = py::same_object(a, b);  SNK_CHECK(31);
     bool eq_1 = py::reflected(a, b, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(a, b); SNK_CHECK_GC(31);
+            SNK_CHECK_GC(31);
     py::print(tmp_1, !tmp_2, eq_1);  SNK_GC();
     // L32: print(a is a, root_of(leaf) is a, root_of(a) is a)
     bool tmp_3 = py::same_object(a, a);  SNK_CHECK(32);
@@ -100,7 +100,7 @@ void main()
         }
     }
             SNK_DROP(b);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(37);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(37);
     bool same = py::same_object(seen.unchecked(0), a);  SNK_DROP(a, seen); SNK_CHECK(38);
     py::print(same);  SNK_GC();
     Node* p = py::init(node_obj.make(), "p");  SNK_KEEP(p); SNK_GC();

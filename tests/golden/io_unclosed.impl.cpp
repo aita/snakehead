@@ -45,7 +45,7 @@ void Log::init_(str path)
     ::snk::io::BufferedWriter* tmp_1 =
             py::overload_member<2>(open_1, "open", "BufferedWriter",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(13);
+            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(13);
     this->file = tmp_1;
 }
 
@@ -77,7 +77,7 @@ Int many(Int n)
                     (::snk::io::BufferedReader*) f);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(22);
@@ -174,12 +174,12 @@ void main()
         ::snk::io::BufferedReader* tmp_2 =
                 py::overload_member<1>(open_2, "open", "BufferedReader",
                 "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-                SNK_KEEP(tmp_2, open_2); SNK_DROP(open_2); SNK_CHECK_GC(39);
+                SNK_KEEP(tmp_2); SNK_DROP(open_2); SNK_CHECK_GC(39);
         tmp_2->close();  SNK_DROP(tmp_2); SNK_CHECK(39);
     } SNK_EXCEPT(FileNotFoundError, e) {
         // L41: print(e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(41);
-        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(41);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(41);
     } SNK_END_TRY
     ::snk::io::FileIO* raw = py::init_rooted(py::make<::snk::io::FileIO>(),
             std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,

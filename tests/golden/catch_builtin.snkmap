@@ -145,19 +145,19 @@ f 291 304 124 asserts
 334 139 print(anything(xs))
 337 140 print(broad("12"), broad("x"))
 341 141 print(checked(3), checked(0), checked(-1))
-347 142 print(cleanup(xs))
-350 143 print(managed(xs, False))
-353 144 print(managed(xs, True))
-356 145 print(outer_catches(d))
-359 146 print(asserts(1), asserts(-1))
-362 147 try:
-364 148 raise KeyError("k")
-l 363 365
-366 150 print("raised KeyError caught")
-l 366 367
-368 151 try:
-370 152 raise RuntimeError
-l 369 371
-372 154 print("raised RuntimeError caught")
-l 372 373
-f 308 374 132 main
+346 142 print(cleanup(xs))
+349 143 print(managed(xs, False))
+352 144 print(managed(xs, True))
+355 145 print(outer_catches(d))
+358 146 print(asserts(1), asserts(-1))
+361 147 try:
+363 148 raise KeyError("k")
+l 362 364
+365 150 print("raised KeyError caught")
+l 365 366
+367 151 try:
+369 152 raise RuntimeError
+l 368 370
+371 154 print("raised RuntimeError caught")
+l 371 372
+f 308 373 132 main

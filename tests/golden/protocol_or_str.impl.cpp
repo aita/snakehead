@@ -50,7 +50,7 @@ SNK_SMALL str path_of(std::variant<PathLike*, str> p)
     }
     // L26: return p.__fspath__()
     str _fspath_1 = (*std::get_if<0>(&p))->snk_u_ZuZufspath_Zu();
-            SNK_KEEP(_fspath_1, p); SNK_DROP(p); SNK_CHECK_GC(26);
+            SNK_KEEP(_fspath_1); SNK_DROP(p); SNK_CHECK_GC(26);
     return _fspath_1;
 }
 
@@ -65,7 +65,7 @@ SNK_SMALL str second(str a, std::variant<PathLike*, str, std::monostate> p)
         value_1 = a;  SNK_KEEP(value_1);
     } else {
         str path_of_1 = protocol_or_str::path_of(py::union_cast<std::variant<PathLike*, str>>(p));
-                SNK_KEEP(path_of_1, p); SNK_CHECK_GC(30);
+                SNK_KEEP(path_of_1); SNK_CHECK_GC(30);
         value_1 = a + path_of_1;  SNK_KEEP(value_1); SNK_DROP(path_of_1); SNK_GC();
     }
     return value_1;
@@ -104,7 +104,6 @@ void main()
             std::variant<PathLike*, str, std::monostate>{std::in_place_index<0>,
             py::make<PathLike_of<Here*>>(py::init(py::make<Here>(), "f"))});  SNK_CHECK(35);
     py::print(path_of_1, path_of_2, path_of_3, second_1, second_2);
-            SNK_KEEP(path_of_1, path_of_2, path_of_3, second_1);
             SNK_DROP(path_of_1, path_of_2, path_of_3, second_1); SNK_CHECK_GC(35);
     for (std::variant<PathLike*, str> p : kept) {  SNK_KEEP(p); SNK_GC_POLL(36);
         // L37: print(path_of(p))
@@ -119,7 +118,7 @@ void main()
     str path_of_5 = protocol_or_str::path_of(
             std::variant<PathLike*, str>{std::in_place_index<0>, like});
             SNK_DROP(like); SNK_CHECK(39);
-    py::print(_fspath_1, path_of_5);  SNK_KEEP(_fspath_1); SNK_DROP(_fspath_1); SNK_CHECK_GC(39);
+    py::print(_fspath_1, path_of_5);  SNK_DROP(_fspath_1); SNK_CHECK_GC(39);
 }
 
 // protocol_or_str.py's top, which the initialisation runs.

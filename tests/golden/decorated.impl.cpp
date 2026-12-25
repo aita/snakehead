@@ -75,7 +75,7 @@ SNK_SMALL void main()
     Int result_4 = ::snk::decolib::inc(Int(5));  SNK_KEEP(result_4); SNK_CHECK(29);
     Int m_1 = k_obj.make()->m(4);  SNK_KEEP(m_1); SNK_CHECK_GC(29);
     py::print(::snk::classreg::names, result_1, result_2, result_3, result_4, ::snk::decolib::log,
-            m_1);  SNK_KEEP(m_1, result_1, result_2, result_3, result_4); SNK_CHECK_GC(29);
+            m_1);  SNK_CHECK_GC(29);
 }
 
 // decorated.py's top, which the initialisation runs.

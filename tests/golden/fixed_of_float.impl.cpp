@@ -139,7 +139,7 @@ str failing(double x, Int how)
         str tmp_6 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_6); SNK_GC();
         str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(43);
         result = py::format(tmp_6, ": ", tmp_7);
-                SNK_KEEP(result, tmp_6, tmp_7); SNK_DROP(tmp_6, tmp_7); SNK_GC();
+                SNK_KEEP(result); SNK_DROP(tmp_6, tmp_7); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -249,7 +249,6 @@ void main()
                     SNK_KEEP(failing_3); SNK_CHECK(61);
             str failing_4 = fixed_of_float::failing(-3.5, py::small(how));  SNK_CHECK(61);
             py::print(failing_1, "|", failing_2, "|", failing_3, "|", failing_4);
-                    SNK_KEEP(failing_1, failing_2, failing_3);
                     SNK_DROP(failing_1, failing_2, failing_3); SNK_CHECK(61);
         }
     }

@@ -63,4 +63,4 @@ l 165 166
 167 68 if i % 100 != 0:
 168 69 seen.pop()
 173 70 print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
-f 112 187 49 main
+f 112 184 49 main

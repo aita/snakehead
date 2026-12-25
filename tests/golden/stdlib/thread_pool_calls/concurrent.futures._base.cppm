@@ -698,8 +698,7 @@ template <class T> void Future<T>::_call_back(py::fn<Any(Future<T>*)> fn)
         list<str> format_exception_1 = ::snk::traceback::format_exception(e,
                 Optional<Int>{py::nothing}, true);  SNK_KEEP(format_exception_1); SNK_CHECK(90);
         self_1->write(py::format("exception calling callback for ", tmp_1, "\n",
-                str("").join(format_exception_1)));
-                SNK_KEEP(format_exception_1, tmp_1); SNK_CHECK(90);
+                str("").join(format_exception_1)));  SNK_CHECK(90);
     } SNK_END_TRY
 }
 
@@ -735,7 +734,7 @@ template <class T> str Future<T>::repr_()
             str tmp_2 = py::tuple_index(py::load_global(_base::SHOWN_), py::load(this->_state));
                     SNK_CHECK(98);
             str shown = py::format("<Future at ", tmp_1, " state=", tmp_2);
-                    SNK_KEEP(shown, tmp_1); SNK_DROP(tmp_1);
+                    SNK_KEEP(shown); SNK_DROP(tmp_1);
             if (py::load(this->_state) != FINISHED_) {
                 result_1 = shown + ">";  SNK_KEEP(result_1);
                 return;
@@ -744,10 +743,10 @@ template <class T> str Future<T>::repr_()
                 // L102: return f"{shown} raised {type(self._exception).__name__}>"
                 BaseException* value_1 = py::load(this->_exception);  SNK_KEEP(value_1);
                 SNK_REQUIRE(py::not_none_ok(value_1, "field '_exception' of 'Future'",
-                        "BaseException"), 102);  SNK_KEEP(value_1);
+                        "BaseException"), 102);
                 result_1 = py::format(shown, " raised ",
                         py::type_attr_name(py::type_of(py::not_none(value_1))), ">");
-                        SNK_KEEP(result_1, shown); SNK_DROP(value_1);
+                        SNK_KEEP(result_1); SNK_DROP(value_1);
                 return;
             }
             result_1 = shown + ">";  SNK_KEEP(result_1);
@@ -928,7 +927,7 @@ template <class T> T Future<T>::result(Optional<double> timeout)
                 // L184: raise self._exception
                 BaseException* value_1 = py::load(this->_exception);  SNK_KEEP(value_1);
                 SNK_REQUIRE(py::not_none_ok(value_1, "field '_exception' of 'Future'",
-                        "BaseException"), 184);  SNK_KEEP(value_1);
+                        "BaseException"), 184);
                 SNK_RAISE(py::not_none(value_1), 184);
             }
             // L185: return self._result[0]
@@ -1020,7 +1019,7 @@ template <class T> bool Future<T>::set_running_or_notify_cancel()
             str tmp_2 = py::tuple_index(py::load_global(_base::NAMES_), py::load(this->_state));
                     SNK_CHECK(230);
             str value_1 = py::format("Future ", tmp_1, " in unexpected state: ", tmp_2, "\n");
-                    SNK_KEEP(tmp_1); SNK_CHECK(230);
+                    SNK_CHECK(230);
             self_1->write(value_1);  SNK_DROP(self_1); SNK_CHECK(230);
             // L231: raise RuntimeError("Future in unexpected state")
             SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("Future in unexpected state"))),
@@ -1183,9 +1182,8 @@ template <class T> void _remove(list<Future<T>*> fs, Waiter_<T>* waiter)
         {
             auto held = py::load(f->_condition);  SNK_KEEP(held);
             SNK_WITH(held, 278, bool) {
-                if (py::load(f->_waiters).contains(waiter)) {  SNK_KEEP(waiter);
-                    py::load(f->_waiters).remove(waiter);  SNK_KEEP(waiter); SNK_CHECK(280);
-                } else {  SNK_KEEP(waiter);
+                if (py::load(f->_waiters).contains(waiter)) {
+                    py::load(f->_waiters).remove(waiter);  SNK_CHECK(280);
                 }
             } SNK_END_WITH
         }
@@ -1209,10 +1207,9 @@ template <class T> list<Future<T>*> _distinct(Iterator<Future<T>*>* fs)
     //               out.append(f)
     Iterator<Future<T>*>* generator_1 = fs;  SNK_KEEP(generator_1);
     while (generator_1->next(f)) {  SNK_KEEP(f);
-        if (!seen.items().contains(f)) {  SNK_KEEP(f);
-            seen.add(f);  SNK_KEEP(f);
+        if (!seen.items().contains(f)) {
+            seen.add(f);
             out_.append(f);
-        } else {  SNK_KEEP(f);
         }
     }
             SNK_KEEP(f); SNK_CHECK(286);
@@ -1296,9 +1293,8 @@ template <class T> DoneAndNotDoneFutures<T>* wait(Iterator<Future<T>*>* fs,
     // L401: return DoneAndNotDoneFutures(ended, {f for f in futures if f not in ended})
     set<Future<T>*> comp;  SNK_KEEP(comp);
     for (Future<T>* f_2 : futures) {  SNK_KEEP(f_2);
-        if (!ended.items().contains(f_2)) {  SNK_KEEP(f_2);
-            comp.add(f_2);  SNK_KEEP(f_2);
-        } else {  SNK_KEEP(f_2);
+        if (!ended.items().contains(f_2)) {
+            comp.add(f_2);
         }
     }
     return py::init(py::make<DoneAndNotDoneFutures<T>>(), ended, comp);

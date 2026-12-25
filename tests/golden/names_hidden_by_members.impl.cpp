@@ -94,14 +94,13 @@ str A::go(Color c, V* v)
     str tmp_5 = str(enum_name_(c));  SNK_KEEP(tmp_5); SNK_GC();
     Int tmp_6 = enum_value_(c);  SNK_KEEP(tmp_6); SNK_GC();
     str _format_1 = v->format_("");  SNK_KEEP(_format_1); SNK_CHECK(44);
-    str tmp_7 = str(repr_text(v));  SNK_KEEP(tmp_7, v); SNK_CHECK_GC(44);
+    str tmp_7 = str(repr_text(v));  SNK_KEEP(tmp_7); SNK_CHECK_GC(44);
     Int tmp_8 = py::int_text(names_hidden_by_members::free(1));  SNK_KEEP(tmp_8); SNK_CHECK_GC(44);
     str value_1 = py::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", tmp_4, " ", c, " ", tmp_5, " ",
             tmp_6, " ", _format_1, " ", tmp_7, " ", fs, " ", tmp_8, " ",
             v->eq_(py::init_rooted(v_obj.make(), 1)), " ", py::mod(7.5, 2.0), " ",
             py::floordiv(7.5, 2.0));
-            SNK_KEEP(value_1, tmp_1, tmp_2, tmp_4, tmp_5, tmp_6, _format_1, tmp_7);
-            SNK_KEEP(fs, tmp_8); SNK_DROP(_format_1, fs, tmp_2, tmp_4, tmp_5, tmp_7, v);
+            SNK_KEEP(value_1); SNK_DROP(_format_1, fs, tmp_2, tmp_4, tmp_5, tmp_7, v);
             SNK_CHECK_GC(44);
     return value_1;
 }
@@ -159,11 +158,11 @@ void snk_h_top()
     // L54: print(A().go(Color.RED, V(1)))
     str go_1 = py::init(a_obj.make())->go(Color::RED, py::init_rooted(v_obj.make(), 1));
             SNK_KEEP(go_1); SNK_CHECK_GC(54);
-    py::print(go_1);  SNK_KEEP(go_1); SNK_DROP(go_1); SNK_CHECK_GC(54);
+    py::print(go_1);  SNK_DROP(go_1); SNK_CHECK_GC(54);
     // L55: print(A().total(), A().lam())
     Int snk_u = py::init(a_obj_1.make())->total();  SNK_KEEP(snk_u); SNK_GC();
     list<Int> lam_1 = py::init(a_obj_2.make())->lam();  SNK_KEEP(lam_1); SNK_CHECK_GC(55);
-    py::print(snk_u, lam_1);  SNK_KEEP(lam_1, snk_u); SNK_DROP(lam_1); SNK_CHECK_GC(55);
+    py::print(snk_u, lam_1);  SNK_DROP(lam_1); SNK_CHECK_GC(55);
 }
 
 // The module's initialisation (names_hidden_by_members.py's top): it runs once, at the first import

@@ -152,8 +152,8 @@ f 432 444 169 step
 f 453 474 166 closure
 477 182 def main() -> None:
 486 183 print(through_call(), through_field(), in_finally(), in_with(), nested(), in_while())
-499 184 print(conditional(0), conditional(1), two_locals(), values(), nested_objects(), containers(), targets())
-514 185 print(list(gen(4)), closure(), peek(fresh(3)))
-f 478 525 182 main
-528 188 main()
-f 529 533 1 <module>
+498 184 print(conditional(0), conditional(1), two_locals(), values(), nested_objects(), containers(), targets())
+511 185 print(list(gen(4)), closure(), peek(fresh(3)))
+f 478 522 182 main
+525 188 main()
+f 526 530 1 <module>

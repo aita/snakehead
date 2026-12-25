@@ -160,7 +160,7 @@ void dump(Any obj, Any fp, bool skipkeys, bool ensure_ascii, bool check_circular
                 py::box(str("allow_nan")), py::box(allow_nan), py::box(str("indent")), indent,
                 py::box(str("separators")), separators, py::box(str("default")), default_,
                 py::box(str("sort_keys")), py::box(sort_keys), py::box(kw)});
-                SNK_KEEP(tmp_2, kw); SNK_CHECK(182);
+                SNK_KEEP(tmp_2); SNK_CHECK(182);
         Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {cls, tmp_1, tmp_2});
                 SNK_DROP(tmp_1, tmp_2); SNK_CHECK(182);
         iterable = py::dyn::callmethod(site_iterencode_2, tmp_3, {obj});
@@ -255,7 +255,7 @@ str dumps(Any obj, bool skipkeys, bool ensure_ascii, bool check_circular, bool a
             py::box(str("allow_nan")), py::box(allow_nan), py::box(str("indent")), indent,
             py::box(str("separators")), separators, py::box(str("default")), default_,
             py::box(str("sort_keys")), py::box(sort_keys), py::box(kw)});
-            SNK_KEEP(tmp_4, kw); SNK_CHECK(245);
+            SNK_KEEP(tmp_4); SNK_CHECK(245);
     Any tmp_5 = py::dyn::run(py::dyn::Op(37), "/*", {cls, tmp_3, tmp_4});
             SNK_DROP(tmp_3, tmp_4); SNK_CHECK(245);
     Any tmp_6 = py::dyn::callmethod(site_encode_2, tmp_5, {obj});  SNK_CHECK(245);
@@ -322,7 +322,7 @@ Any load(Any fp, Any cls, Any object_hook, Any parse_float, Any parse_int, Any p
             {py::box(str("cls")), cls, py::box(str("object_hook")), object_hook,
             py::box(str("parse_float")), parse_float, py::box(str("parse_int")), parse_int,
             py::box(str("parse_constant")), parse_constant, py::box(str("object_pairs_hook")),
-            object_pairs_hook, py::box(kw)});  SNK_KEEP(tmp_4, kw); SNK_CHECK(273);
+            object_pairs_hook, py::box(kw)});  SNK_KEEP(tmp_4); SNK_CHECK(273);
     Any tmp_5 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_3, tmp_4});  SNK_CHECK(273);
     return tmp_5;
 }
@@ -384,7 +384,7 @@ Any loads(str s, Any cls, Any object_hook, Any parse_float, Any parse_int, Any p
             parse_constant.is_none() && object_pairs_hook.is_none() && py::len(kw) == 0) {
         // L321: return _default_decoder.decode(s)
         Any tmp_1 = py::dyn::callmethod(site_decode_1, json::_default_decoder, {py::box(s)});
-                SNK_KEEP(s); SNK_CHECK(321);
+                SNK_CHECK(321);
         return tmp_1;
     }
     if (cls.is_none()) {
@@ -408,11 +408,10 @@ Any loads(str s, Any cls, Any object_hook, Any parse_float, Any parse_int, Any p
     // L334: return cls(**kw).decode(s)
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_2); SNK_CHECK(334);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(kw)});
-            SNK_KEEP(tmp_3, kw); SNK_CHECK(334);
+            SNK_KEEP(tmp_3); SNK_CHECK(334);
     Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {cls, tmp_2, tmp_3});
             SNK_KEEP(tmp_4); SNK_DROP(tmp_2, tmp_3); SNK_CHECK(334);
-    Any tmp_5 = py::dyn::callmethod(site_decode_2, tmp_4, {py::box(s)});
-            SNK_KEEP(s); SNK_CHECK(334);
+    Any tmp_5 = py::dyn::callmethod(site_decode_2, tmp_4, {py::box(s)});  SNK_CHECK(334);
     return tmp_5;
 }
 
@@ -441,13 +440,12 @@ void snk_h_top()
             py::init_rooted(py::make<json::encoder::JSONEncoder>(), false, true, true, true, false,
             Any(), Any(), Any());  SNK_KEEP(jsonencoder_1); SNK_CHECK(123);
     json::_default_encoder = py::stored_global<Any>(py::box(jsonencoder_1));
-            SNK_KEEP(jsonencoder_1); SNK_DROP(jsonencoder_1);
+            SNK_DROP(jsonencoder_1);
     // L124: _default_decoder = JSONDecoder()
     json::decoder::JSONDecoder* jsondecoder_1 =
             py::init_rooted(py::make<json::decoder::JSONDecoder>(), Any(), Any(), Any(), Any(),
             true, Any());  SNK_KEEP(jsondecoder_1); SNK_CHECK(124);
     json::_default_decoder = py::stored_global<Any>(py::box(jsondecoder_1));
-            SNK_KEEP(jsondecoder_1);
 }
 
 // The module's initialisation (../../stdlib/json/__init__.py's top): it runs once, at the first

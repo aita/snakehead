@@ -70,7 +70,7 @@ void pop()
             SNK_ROOTS(item_1, (std::pair<K*, Int>) tmp_1);
     std::pair<K*, Int> tmp_1 = item_1.popitem();
             SNK_KEEP(tmp_1); SNK_DROP(item_1); SNK_CHECK_GC(26);
-    py::print_with(" ", "; ", "pop", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(26);
+    py::print_with(" ", "; ", "pop", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(26);
 }
 
 // L29: def pop_all() -> None:
@@ -131,7 +131,7 @@ void drop_first()
     dict<K*, Int> item_1 = py::unfilled<dict<K*, Int>>();
     SNK_REQUIRE(dict_changed_in_eq::D.item(0, item_1), 50);  SNK_ROOTS(item_1, (K*) k);
     for (K* k : item_1) {  SNK_KEEP(k); SNK_GC_POLL(50);
-        dict_changed_in_eq::D.unchecked(0).erase(k);  SNK_KEEP(k); SNK_CHECK(51);
+        dict_changed_in_eq::D.unchecked(0).erase(k);  SNK_CHECK(51);
         break;
     }
             SNK_CHECK(50);
@@ -180,11 +180,11 @@ void main()
                     Optional<Int> tmp_1 = d.get_or_none(py::init(py::make<K>(), x));
                             SNK_KEEP(tmp_1); SNK_CHECK(67);
                     py::print(dict_changed_in_eq::union_text_(tmp_1), d);
-                            SNK_KEEP(d); SNK_DROP(tmp_1); SNK_CHECK(67);
+                            SNK_DROP(tmp_1); SNK_CHECK(67);
                     dict_changed_in_eq::DO.set_slice(nullptr, nullptr, list<fn<void()>>{act});
                             SNK_CHECK(68);
                     d.set(py::init(py::make<K>(), x), 7);  SNK_CHECK(69);
-                    py::print(d);  SNK_KEEP(d); SNK_DROP(d); SNK_CHECK(70);
+                    py::print(d);  SNK_DROP(d); SNK_CHECK(70);
                 }
             }
         }

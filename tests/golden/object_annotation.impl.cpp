@@ -37,19 +37,17 @@ SNK_SMALL str f(Any x)
 {
     SNK_DEF("f", 14, str);  SNK_ROOTS(x, (Int) tmp_1, (str) value_1, (str) tmp_2);
 
-    if (py::any_is_int(x)) {  SNK_KEEP(x);
+    if (py::any_is_int(x)) {
         // L16: return "int " + str(x + 1)
-        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(16);
+        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
         str value_1 = py::format("int ", tmp_1 + 1);  SNK_KEEP(value_1); SNK_CHECK_GC(16);
         return value_1;
-    } else {  SNK_KEEP(x);
     }
             SNK_GC();
-    if (py::any_is_str(x)) {  SNK_KEEP(x);
+    if (py::any_is_str(x)) {
         // L18: return "str " + x
-        str tmp_2 = py::unbox_str(x, nullptr);  SNK_KEEP(tmp_2, x); SNK_CHECK_GC(18);
+        str tmp_2 = py::unbox_str(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
         return "str " + tmp_2;
-    } else {  SNK_KEEP(x);
     }
             SNK_DROP(x); SNK_GC();
     return "other";
@@ -95,8 +93,7 @@ void snk_h_top()
     str f_4 = object_annotation::f(object_annotation::h(py::box(Int(4))));
             SNK_KEEP(f_4); SNK_CHECK_GC(33);
     str f_5 = object_annotation::f(object_annotation::y);  SNK_CHECK(33);
-    py::print(f_1, f_2, f_3, snk_u, f_4, f_5);
-            SNK_KEEP(f_1, f_2, f_3, f_4, snk_u); SNK_DROP(f_1, f_2, f_3, f_4); SNK_CHECK_GC(33);
+    py::print(f_1, f_2, f_3, snk_u, f_4, f_5);  SNK_DROP(f_1, f_2, f_3, f_4); SNK_CHECK_GC(33);
 }
 
 // The module's initialisation (object_annotation.py's top): it runs once, at the first import of

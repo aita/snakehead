@@ -30,21 +30,21 @@ void main()
         // L6: print("a\tb".expandtabs(2**63 - 1))
         str tmp_1 = str("a\tb").expandtabs(std::int64_t{9223372036854775807});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(6);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(6);
     } SNK_EXCEPT(OverflowError, e) {
         // L8: print("OverflowError", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-        py::print("OverflowError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(8);
+        py::print("OverflowError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(8);
     } SNK_END_TRY
     SNK_TRY {
         // L10: print("ab".expandtabs(-2**31 - 1))
         str tmp_3 = str("ab").expandtabs(std::int64_t{-2147483649});
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
-        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(10);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(10);
     } SNK_EXCEPT(OverflowError, e) {
         // L12: print("OverflowError", e)
         str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
-        py::print("OverflowError", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(12);
+        py::print("OverflowError", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(12);
     } SNK_END_TRY
     py::print(py::repr(str("a\tb").expandtabs(-std::int64_t{2147483648})));  SNK_CHECK_GC(13);
 }

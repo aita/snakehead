@@ -230,7 +230,7 @@ Int caught(list<Int> xs, Int i)
     } SNK_EXCEPT(IndexError, e) {
         // L94: print("caught", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(94);
-        py::print("caught", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(94);
+        py::print("caught", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(94);
         result = -1;  SNK_KEEP(result);
     } SNK_END_TRY
     return result;
@@ -258,7 +258,7 @@ Int changed(list<Int> xs, list<Int> ys)
             SNK_ROOTS(xs, ys, t, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(101);
@@ -314,7 +314,7 @@ void main()
         }
     }
     Int bisect_2 = relations_claims::bisect(list<Int>(), 3);  SNK_KEEP(bisect_2); SNK_CHECK_GC(112);
-    py::print(comp, bisect_2);  SNK_KEEP(bisect_2, comp); SNK_DROP(comp); SNK_CHECK_GC(112);
+    py::print(comp, bisect_2);  SNK_DROP(comp); SNK_CHECK_GC(112);
     py::print(relations_claims::between(xs, 1, 4), relations_claims::between(xs, 4, 4),
             relations_claims::between(xs, 0, 99), relations_claims::between(xs, -1, 2));
             SNK_CHECK_GC(113);
@@ -337,8 +337,7 @@ void main()
     list<Int> rotate_3 = relations_claims::rotate(list<Int>(), 3);
             SNK_KEEP(rotate_3); SNK_CHECK_GC(117);
     py::print(rotate_1, rotate_2, rotate_3);
-            SNK_KEEP(rotate_1, rotate_2, rotate_3); SNK_DROP(rotate_1, rotate_2, rotate_3);
-            SNK_CHECK_GC(117);
+            SNK_DROP(rotate_1, rotate_2, rotate_3); SNK_CHECK_GC(117);
     // L118: print(drain([1, 2, 3]), drain([]), spread(100, 7), spread(1, 0), spread(10**30, 7))
     Int drain_1 = relations_claims::drain(list<Int>{1, 2, 3});  SNK_KEEP(drain_1); SNK_CHECK(118);
     Int drain_2 = relations_claims::drain(list<Int>());  SNK_KEEP(drain_2); SNK_CHECK_GC(118);
@@ -347,7 +346,7 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
             4, {0u, 433305513u, 852086020u, 807u}}; return py::bigint::constant_int(k); }()), 7));
-            SNK_KEEP(drain_1, drain_2); SNK_CHECK_GC(118);
+            SNK_CHECK_GC(118);
     Ring* r = py::init_rooted(ring_obj.make(), 3);  SNK_KEEP(r); SNK_CHECK_GC(119);
     for (std::int64_t i = 0; i < 5; ) {  SNK_POLL(120);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
@@ -360,13 +359,13 @@ void main()
     Int caught_1 = relations_claims::caught(xs, 2);  SNK_KEEP(caught_1); SNK_CHECK(123);
     Int caught_2 = relations_claims::caught(xs, -1);  SNK_KEEP(caught_2); SNK_CHECK(123);
     Int caught_3 = relations_claims::caught(xs, 5);  SNK_DROP(xs); SNK_CHECK(123);
-    py::print(caught_1, caught_2, caught_3);  SNK_KEEP(caught_1, caught_2); SNK_CHECK_GC(123);
+    py::print(caught_1, caught_2, caught_3);  SNK_CHECK_GC(123);
     list<Int> same{1, 2, 3, 4};
     // L125: print(changed(same, same), changed([1, 2, 3], [4, 5, 6]))
     Int changed_1 = relations_claims::changed(same, same);  SNK_KEEP(changed_1); SNK_CHECK(125);
     Int changed_2 = relations_claims::changed(list<Int>{1, 2, 3}, list<Int>{4, 5, 6});
             SNK_CHECK(125);
-    py::print(changed_1, changed_2);  SNK_KEEP(changed_1); SNK_CHECK_GC(125);
+    py::print(changed_1, changed_2);  SNK_CHECK_GC(125);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

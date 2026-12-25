@@ -132,10 +132,10 @@ SNK_SMALL str _name(Any value)
             SNK_KEEP(name); SNK_CHECK(157);
     // L158: return name if isinstance(name, str) else "object"
     str value_1;  SNK_KEEP(value_1);
-    if (py::any_is_str(name)) {  SNK_KEEP(name);
-        str tmp_1 = py::unbox_str(name, nullptr);  SNK_KEEP(name); SNK_CHECK(158);
+    if (py::any_is_str(name)) {
+        str tmp_1 = py::unbox_str(name, nullptr);  SNK_CHECK(158);
         value_1 = tmp_1;  SNK_KEEP(value_1);
-    } else {  SNK_KEEP(name);
+    } else {
         value_1 = "object";  SNK_KEEP(value_1);
     }
     return value_1;
@@ -147,18 +147,16 @@ Int _index(Any offset)
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), offset, (Any) value, (str) _name_1);
 
     Any value = py::structs::number(offset, py::load_global(struct_::AS_INT_));
-            SNK_KEEP(value, offset); SNK_CHECK(162);
-    if (py::any_is_bool(value)) {  SNK_KEEP(value);
+            SNK_KEEP(value); SNK_CHECK(162);
+    if (py::any_is_bool(value)) {
         // L164: return 1 if value else 0
-        bool tmp_1 = py::unbox_bool(value, nullptr);  SNK_KEEP(value); SNK_CHECK(164);
+        bool tmp_1 = py::unbox_bool(value, nullptr);  SNK_CHECK(164);
         return tmp_1 ? Int(1) : Int(0);
-    } else {  SNK_KEEP(value);
     }
-    if (py::any_is_int(value)) {  SNK_KEEP(value);
+    if (py::any_is_int(value)) {
         // L166: return value
-        Int tmp_2 = py::unbox_int(value, nullptr);  SNK_KEEP(value); SNK_CHECK(166);
+        Int tmp_2 = py::unbox_int(value, nullptr);  SNK_CHECK(166);
         return tmp_2;
-    } else {  SNK_KEEP(value);
     }
             SNK_DROP(value);
     // L167: raise TypeError(f"'{_name(offset)}' object cannot be interpreted as an integer")
@@ -316,10 +314,10 @@ str _text(std::variant<bytes, str> format)
 
     str text;  SNK_ROOTS_IN(py::ctx(), format, text);
     if (format.index() == 0) {
-        text = (*std::get_if<0>(&format)).decode_latin1();  SNK_KEEP(text, format);
+        text = (*std::get_if<0>(&format)).decode_latin1();  SNK_KEEP(text);
     } else {
-        py::encode_ascii(*std::get_if<1>(&format));  SNK_KEEP(format); SNK_CHECK(274);
-        text = *std::get_if<1>(&format);  SNK_KEEP(text, format);
+        py::encode_ascii(*std::get_if<1>(&format));  SNK_CHECK(274);
+        text = *std::get_if<1>(&format);  SNK_KEEP(text);
     }
             SNK_DROP(format);
     if (text.contains(str(std::string_view("\000", 1)))) {
@@ -361,16 +359,14 @@ list<Any> _items(str format, bytes buffer, Int start)
     std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups_1 = struct_::_groups(format);
             SNK_KEEP(_groups_1); SNK_DROP(format); SNK_CHECK(292);
     {
-        auto held = std::get<0>(_groups_1);  SNK_KEEP(held, _groups_1);
+        auto held = std::get<0>(_groups_1);  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
             auto& [code, count, offset, size] = held_2;
             Int at = start + offset;  SNK_KEEP(at);
             if (code == "s") {
                 out_.append(py::box(py::structs::read_bytes(buffer, at, count)));
-                        SNK_KEEP(at, buffer);
             } else if (code == "p") {
                 out_.append(py::box(py::structs::read_pascal(buffer, at, count)));
-                        SNK_KEEP(at, buffer);
             } else if (code != "x") {
                 // L299: for k in range(count):
                 //           if code == "c":
@@ -392,13 +388,12 @@ list<Any> _items(str format, bytes buffer, Int start)
                         SNK_KEEP(k_from_1, k_to_1);
                 if (k_cut_1) {
                     py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                            SNK_KEEP(k_range_1, k_from_1, k_to_1);
+                            SNK_KEEP(k_range_1);
                     Int k_big_1;  SNK_KEEP(k_big_1);
                     for (; k_range_1.next(k_big_1); ) {
                                 SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
                         if (code == "c") {
                             out_.append(py::box(py::structs::read_bytes(buffer, at + k_big_1, 1)));
-                                    SNK_KEEP(buffer);
                         } else if (code == "?") {
                             out_.append(py::box(py::structs::read_bool(buffer, at + k_big_1)));
                         } else if (py::text_has("efd", code)) {
@@ -419,7 +414,6 @@ list<Any> _items(str format, bytes buffer, Int start)
                     for (std::int64_t k = k_a_1; k < k_b_1; k++) {
                         if (code == "c") {
                             out_.append(py::box(py::structs::read_bytes(buffer, at + k, 1)));
-                                    SNK_KEEP(buffer);
                         } else if (code == "?") {
                             out_.append(py::box(py::structs::read_bool(buffer, at + k)));
                         } else if (py::text_has("efd", code)) {
@@ -470,7 +464,7 @@ tuple_of<Any> unpack_from(std::variant<bytes, str> format, std::variant<bytearra
     // L440: size = _groups(text)[1]
     std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups_1 = struct_::_groups(text);
             SNK_KEEP(_groups_1); SNK_CHECK(440);
-    Int size = std::get<1>(_groups_1);  SNK_KEEP(size, _groups_1);
+    Int size = std::get<1>(_groups_1);  SNK_KEEP(size);
     Int at = struct_::_index(offset);  SNK_KEEP(at); SNK_CHECK(441);
     if (!((-std::int64_t{9223372036854775807} - 1) <= at &&
             at <

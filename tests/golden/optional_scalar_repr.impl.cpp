@@ -92,7 +92,7 @@ SNK_SMALL str label(std::tuple<str, Int, double> t, str sep)
 
     // L27: return t[0] + sep + str(t[1]) + sep + str(t[2])
     str value_1 = py::format(std::get<0>(t), sep, std::get<1>(t), sep, std::get<2>(t));
-            SNK_KEEP(value_1, t, sep); SNK_DROP(sep, t); SNK_CHECK_GC(27);
+            SNK_KEEP(value_1); SNK_DROP(sep, t); SNK_CHECK_GC(27);
     return value_1;
 }
 
@@ -102,7 +102,7 @@ SNK_SMALL str nested(std::pair<std::pair<Int, Int>, bool> t)
     SNK_DEF("nested", 30, str);  SNK_ROOTS(t, (str) tmp_1);
 
     // L31: return str(t)
-    str tmp_1 = str(py::repr_text(t));  SNK_KEEP(tmp_1, t); SNK_DROP(t); SNK_CHECK_GC(31);
+    str tmp_1 = str(py::repr_text(t));  SNK_KEEP(tmp_1); SNK_DROP(t); SNK_CHECK_GC(31);
     return tmp_1;
 }
 
@@ -118,17 +118,17 @@ void run()
     str _str_1 = py::init_rooted(py::make<A>(), Optional<double>{py::nothing},
             Optional<Int>{py::nothing}, Optional<str>{py::nothing},
             Optional<bool>{py::nothing})->str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(35);
-    py::print(_str_1);  SNK_KEEP(_str_1); SNK_DROP(_str_1); SNK_CHECK_GC(35);
+    py::print(_str_1);  SNK_DROP(_str_1); SNK_CHECK_GC(35);
     // L36: print(A(2.5, 3, "it's", True))
     str _str_2 = py::init_rooted(py::make<A>(), Optional<double>{py::some, 2.5},
             Optional<Int>{py::some, 3}, Optional<str>{py::some, "it's"},
             Optional<bool>{py::some, true})->str_();  SNK_KEEP(_str_2); SNK_CHECK_GC(36);
-    py::print(_str_2);  SNK_KEEP(_str_2); SNK_DROP(_str_2); SNK_CHECK_GC(36);
+    py::print(_str_2);  SNK_DROP(_str_2); SNK_CHECK_GC(36);
     // L37: print(A(n=-7, s="a\nb"))
     str _str_3 = py::init_rooted(py::make<A>(), Optional<double>{py::nothing},
             Optional<Int>{py::some, -7}, Optional<str>{py::some, "a\nb"},
             Optional<bool>{py::nothing})->str_();  SNK_KEEP(_str_3); SNK_CHECK_GC(37);
-    py::print(_str_3);  SNK_KEEP(_str_3); SNK_DROP(_str_3); SNK_CHECK_GC(37);
+    py::print(_str_3);  SNK_DROP(_str_3); SNK_CHECK_GC(37);
     // L38: print(repr(A(b=False)), str(A(score=1e20)))
     str tmp_1 =
             str(
@@ -138,7 +138,7 @@ void run()
     str _str_4 = py::init_rooted(py::make<A>(), Optional<double>{py::some, 1e20},
             Optional<Int>{py::nothing}, Optional<str>{py::nothing},
             Optional<bool>{py::nothing})->str_();  SNK_KEEP(_str_4); SNK_CHECK_GC(38);
-    py::print(tmp_1, _str_4);  SNK_KEEP(_str_4, tmp_1); SNK_DROP(_str_4, tmp_1); SNK_CHECK_GC(38);
+    py::print(tmp_1, _str_4);  SNK_DROP(_str_4, tmp_1); SNK_CHECK_GC(38);
     // L39: print(Span(), Span((2, 3)), Span(name="x"))
     Span* print_arg0 = py::init_rooted(py::make<Span>(), std::pair<Int, Int>{0, 1}, "span");
             SNK_KEEP(print_arg0); SNK_GC();
@@ -159,14 +159,14 @@ void run()
             SNK_KEEP(label_1); SNK_CHECK(41);
     str label_2 = optional_scalar_repr::label(std::tuple<str, Int, double>{"y", 1, 2.0}, "-");
             SNK_CHECK(41);
-    py::print(label_1, label_2);  SNK_KEEP(label_1); SNK_DROP(label_1); SNK_CHECK_GC(41);
+    py::print(label_1, label_2);  SNK_DROP(label_1); SNK_CHECK_GC(41);
     // L42: print(nested(), nested(((0, 0), False)))
     str nested_1 = optional_scalar_repr::nested(
             std::pair<std::pair<Int, Int>, bool>{std::pair<Int, Int>{1, 2}, true});
             SNK_KEEP(nested_1); SNK_CHECK(42);
     str nested_2 = optional_scalar_repr::nested(
             std::pair<std::pair<Int, Int>, bool>{std::pair<Int, Int>{0, 0}, false});  SNK_CHECK(42);
-    py::print(nested_1, nested_2);  SNK_KEEP(nested_1); SNK_DROP(nested_1); SNK_CHECK_GC(42);
+    py::print(nested_1, nested_2);  SNK_DROP(nested_1); SNK_CHECK_GC(42);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

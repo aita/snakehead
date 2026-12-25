@@ -51,15 +51,15 @@ f 67 71 56 flush
 f 75 82 61 read
 85 92 t = Text("abcdef")
 96 93 print(twice(t), same(t).size, same(t).tell(), finish(t))
-106 94 print(twice(Loud("xyzw")))
-109 95 files: list[File] = [Text("12345"), Loud("6789")]
-112 96 for f in files:
-118 97 print(twice(f), head(f), finish(f))
-128 98 kept: ReadSeeker = files[1]
-130 99 kept.name = "kept"
-131 100 kept.seek(0)
-132 101 closers: list[Closable] = [t, files[0], files[1]]
-136 102 for c in closers:
-142 103 c.close()
-f 86 146 1 <module>
-150 92 t = Text("abcdef")
+105 94 print(twice(Loud("xyzw")))
+108 95 files: list[File] = [Text("12345"), Loud("6789")]
+111 96 for f in files:
+117 97 print(twice(f), head(f), finish(f))
+126 98 kept: ReadSeeker = files[1]
+128 99 kept.name = "kept"
+129 100 kept.seek(0)
+130 101 closers: list[Closable] = [t, files[0], files[1]]
+134 102 for c in closers:
+140 103 c.close()
+f 86 144 1 <module>
+148 92 t = Text("abcdef")

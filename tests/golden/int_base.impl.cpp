@@ -61,9 +61,9 @@ void main()
         for (str s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
             s = s_item_1;  SNK_KEEP(s); SNK_POLL(19);
             // L20: print(repr(s), int(s, BASE))
-            str snk_u = py::repr(s);  SNK_KEEP(snk_u, s);
-            Int tmp_1 = py::parse_int_base(s, BASE);  SNK_KEEP(s); SNK_CHECK(20);
-            py::print(snk_u, tmp_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(20);
+            str snk_u = py::repr(s);  SNK_KEEP(snk_u);
+            Int tmp_1 = py::parse_int_base(s, BASE);  SNK_CHECK(20);
+            py::print(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(20);
         }
     }
     {
@@ -71,9 +71,9 @@ void main()
         for (str s_item_2 : held_2) {  SNK_KEEP(s_item_2); SNK_GC();
             s = s_item_2;  SNK_KEEP(s); SNK_POLL(21);
             // L22: print(repr(s), int(s, 2))
-            str snk_u_1 = py::repr(s);  SNK_KEEP(snk_u_1, s);
-            Int tmp_2 = py::parse_int_base(s, 2);  SNK_KEEP(s); SNK_CHECK(22);
-            py::print(snk_u_1, tmp_2);  SNK_KEEP(snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(22);
+            str snk_u_1 = py::repr(s);  SNK_KEEP(snk_u_1);
+            Int tmp_2 = py::parse_int_base(s, 2);  SNK_CHECK(22);
+            py::print(snk_u_1, tmp_2);  SNK_DROP(snk_u_1); SNK_CHECK(22);
         }
     }
     // L23: print(int("777", 8), int("0o777", 8), int("z", 36), int("Z", 36))
@@ -81,10 +81,10 @@ void main()
     Int tmp_4 = py::parse_int_base("0o777", 8);  SNK_KEEP(tmp_4); SNK_CHECK_GC(23);
     Int tmp_5 = py::parse_int_base("z", 36);  SNK_KEEP(tmp_5); SNK_CHECK_GC(23);
     Int tmp_6 = py::parse_int_base("Z", 36);  SNK_KEEP(tmp_6); SNK_CHECK_GC(23);
-    py::print(tmp_3, tmp_4, tmp_5, tmp_6);  SNK_KEEP(tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(23);
+    py::print(tmp_3, tmp_4, tmp_5, tmp_6);  SNK_CHECK_GC(23);
     // L24: print(int("0b1", 16))   # b is a hex digit, not a prefix
     Int tmp_7 = py::parse_int_base("0b1", 16);  SNK_KEEP(tmp_7); SNK_CHECK_GC(24);
-    py::print(tmp_7);  SNK_KEEP(tmp_7); SNK_CHECK_GC(24);
+    py::print(tmp_7);  SNK_CHECK_GC(24);
     {
         auto&& held_3 = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -102,7 +102,7 @@ void main()
         for (str s_item_3 : held_3) {  SNK_KEEP(s_item_3); SNK_GC();
             s = s_item_3;  SNK_KEEP(s); SNK_POLL(25);
             // L26: print(repr(s), base_zero(s))
-            str snk_u_2 = py::repr(s);  SNK_KEEP(s);
+            str snk_u_2 = py::repr(s);
             Int base_zero_1 = int_base::base_zero(s);  SNK_CHECK(26);
             py::print(snk_u_2, base_zero_1);  SNK_CHECK(26);
         }
@@ -112,16 +112,15 @@ void main()
     Int tmp_9 = py::parse_int_base("-ff", 16);  SNK_KEEP(tmp_9); SNK_CHECK_GC(27);
     Int tmp_10 = py::parse_int_base("+0x1f", 0);  SNK_KEEP(tmp_10); SNK_CHECK_GC(27);
     Int tmp_11 = py::parse_int_base("-0b101", 0);  SNK_KEEP(tmp_11); SNK_CHECK_GC(27);
-    py::print(tmp_8, tmp_9, tmp_10, tmp_11);
-            SNK_KEEP(tmp_10, tmp_11, tmp_8, tmp_9); SNK_CHECK_GC(27);
+    py::print(tmp_8, tmp_9, tmp_10, tmp_11);  SNK_CHECK_GC(27);
     // L28: print(int("0x7fffffffffffffff", 16), int("-0x8000000000000000", 0))
     Int tmp_12 = py::parse_int_base("0x7fffffffffffffff", 16);  SNK_KEEP(tmp_12); SNK_CHECK_GC(28);
     Int tmp_13 = py::parse_int_base("-0x8000000000000000", 0);  SNK_KEEP(tmp_13); SNK_CHECK_GC(28);
-    py::print(tmp_12, tmp_13);  SNK_KEEP(tmp_12, tmp_13); SNK_CHECK_GC(28);
+    py::print(tmp_12, tmp_13);  SNK_CHECK_GC(28);
     // L29: print(int("ff", base=BASE), int("0x10", base=0))
     Int tmp_14 = py::parse_int_base("ff", BASE);  SNK_KEEP(tmp_14); SNK_CHECK_GC(29);
     Int tmp_15 = py::parse_int_base("0x10", 0);  SNK_KEEP(tmp_15); SNK_CHECK_GC(29);
-    py::print(tmp_14, tmp_15);  SNK_KEEP(tmp_14, tmp_15); SNK_CHECK_GC(29);
+    py::print(tmp_14, tmp_15);  SNK_CHECK_GC(29);
     // L30: print(parse("ff", 16), parse("0x10", 0))
     Int parse_1 = int_base::parse("ff", 16);  SNK_CHECK(30);
     Int parse_2 = int_base::parse("0x10", 0);  SNK_CHECK(30);
@@ -133,7 +132,7 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L34: print("value", e)
         str tmp_16 = py::exception_str(e);  SNK_KEEP(tmp_16); SNK_CHECK_GC(34);
-        py::print("value", tmp_16);  SNK_KEEP(tmp_16); SNK_DROP(tmp_16); SNK_CHECK_GC(34);
+        py::print("value", tmp_16);  SNK_DROP(tmp_16); SNK_CHECK_GC(34);
     } SNK_END_TRY
     {
         auto&& held_4 = [] {
@@ -155,13 +154,13 @@ void main()
                 // L37: print(int(s, 0) if s != "0o7" else int(s, 16))
                 Int value_1;  SNK_KEEP(value_1);
                 if (s != "0o7") {
-                    Int tmp_17 = py::parse_int_base(s, 0);  SNK_KEEP(s); SNK_CHECK(37);
+                    Int tmp_17 = py::parse_int_base(s, 0);  SNK_CHECK(37);
                     value_1 = tmp_17;  SNK_KEEP(value_1);
                 } else {
-                    Int tmp_18 = py::parse_int_base(s, 16);  SNK_KEEP(s); SNK_CHECK(37);
+                    Int tmp_18 = py::parse_int_base(s, 16);  SNK_CHECK(37);
                     value_1 = tmp_18;  SNK_KEEP(value_1);
                 }
-                py::print(value_1);  SNK_KEEP(value_1); SNK_CHECK(37);
+                py::print(value_1);  SNK_CHECK(37);
             } SNK_EXCEPT(ValueError, e) {
                 // L39: print("value", e)
                 str tmp_19 = py::exception_str(e);  SNK_CHECK(39);

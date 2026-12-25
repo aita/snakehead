@@ -107,14 +107,13 @@ list<str> _exception_only(BaseException* exc)
     }
             SNK_ROOTS_IN(py::ctx(), exc, (str) text, (list<str>) lines, (list<str>) notes,
                     (str) note, (list<str>) tmp_2, (str) part);
-    str text = py::exception_report_str(exc);  SNK_KEEP(text, exc);
+    str text = py::exception_report_str(exc);  SNK_KEEP(text);
     list<str> lines{text != "" ? py::format(py::exception_type_name(exc), ": ", text, "\n")
-            : py::format(py::exception_type_name(exc), "\n")};
-            SNK_KEEP(lines, exc, text); SNK_DROP(text);
+            : py::format(py::exception_type_name(exc), "\n")};  SNK_KEEP(lines); SNK_DROP(text);
     list<str> notes = py::unset<list<str>>();  SNK_KEEP(notes);
     SNK_TRY {
         // L238: notes = exc.__notes__
-        list<str> tmp_1 = py::exception_notes(exc);  SNK_KEEP(exc); SNK_CHECK(238);
+        list<str> tmp_1 = py::exception_notes(exc);  SNK_CHECK(238);
         notes = tmp_1;  SNK_KEEP(notes);
     } SNK_EXCEPT(AttributeError) {
         notes = list<str>();  SNK_KEEP(notes);

@@ -18,14 +18,14 @@ f 42 54 7 pair
 57 12 def main() -> None:
 63 13 t = bytes.maketrans(b"abc", b"xyz")
 67 14 print(b"aabbcc".translate(t), b"abcd".translate(None, b"bd"), b"abcd".translate(t, delete=b"a"))
-74 15 b = bytearray(b"abc\x00\xff")
-76 16 print(b.translate(t), b, b.translate(None), b.translate(bytearray(t), b"\xff"))
-82 17 attempt(t[:255], b"")
-83 18 attempt(t, b"")
-84 19 pair(b"ab", bytearray(b"x"))
-86 20 pair(b"aa", bytearray(b"xy"))
-88 21 u = bytearray.maketrans(b"aa", b"xy")
-91 22 print(isinstance(u, bytes), b"aba".translate(u))
-f 58 94 12 main
-97 23 main()
-f 98 102 1 <module>
+73 15 b = bytearray(b"abc\x00\xff")
+75 16 print(b.translate(t), b, b.translate(None), b.translate(bytearray(t), b"\xff"))
+80 17 attempt(t[:255], b"")
+81 18 attempt(t, b"")
+82 19 pair(b"ab", bytearray(b"x"))
+84 20 pair(b"aa", bytearray(b"xy"))
+86 21 u = bytearray.maketrans(b"aa", b"xy")
+89 22 print(isinstance(u, bytes), b"aba".translate(u))
+f 58 92 12 main
+95 23 main()
+f 96 100 1 <module>

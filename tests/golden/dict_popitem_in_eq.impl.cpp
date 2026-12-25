@@ -79,7 +79,7 @@ void fill(Int n, Int pops)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(31);
@@ -130,8 +130,7 @@ void main()
                             "none");  SNK_CHECK(42);
                     // L43: print(pops, wanted, found, len(D), LOG)
                     Int tmp_1 = py::len(dict_popitem_in_eq::D);  SNK_CHECK(43);
-                    py::print(pops, wanted, found, tmp_1, dict_popitem_in_eq::LOG);
-                            SNK_KEEP(wanted); SNK_CHECK(43);
+                    py::print(pops, wanted, found, tmp_1, dict_popitem_in_eq::LOG);  SNK_CHECK(43);
                     dict_popitem_in_eq::fill(6, py::small(pops));  SNK_CHECK(44);
                     dict_popitem_in_eq::D.set(py::init(py::make<K>(), wanted,
                             py::floordiv(wanted, Int(3)), 0), "new");  SNK_CHECK(45);
@@ -144,8 +143,7 @@ void main()
                         }
                     }
                     list<str> tmp_2 = dict_popitem_in_eq::D.values_view().list();  SNK_CHECK(46);
-                    py::print(comp, tmp_2, dict_popitem_in_eq::LOG);
-                            SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK(46);
+                    py::print(comp, tmp_2, dict_popitem_in_eq::LOG);  SNK_DROP(comp); SNK_CHECK(46);
                 }
             }
         }
@@ -159,7 +157,7 @@ void main()
                     SNK_KEEP(tmp_3); SNK_CHECK(52);
             py::print(tmp_3, py::len(e),
                     e.contains(std::pair<str, Int>{py::to_str(Int(py::mod64(step, 11))),
-                    py::mod64(step, 5)}));  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK(52);
+                    py::mod64(step, 5)}));  SNK_DROP(tmp_3); SNK_CHECK(52);
         }
     }
 }

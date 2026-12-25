@@ -28,15 +28,14 @@ void show(Int n, Int length, str order, bool signed_)
     SNK_TRY {
         // L8: print(n, length, order, signed, n.to_bytes(length, order, signed=signed).hex())
         bytes tmp_1 = py::int_to_bytes(n, length, order, signed_);
-                SNK_KEEP(tmp_1, n, length, order); SNK_CHECK_GC(8);
-        py::print(n, length, order, signed_, tmp_1.hex());
-                SNK_KEEP(length, n, order); SNK_DROP(tmp_1); SNK_CHECK_GC(8);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
+        py::print(n, length, order, signed_, tmp_1.hex());  SNK_DROP(tmp_1); SNK_CHECK_GC(8);
     } SNK_EXCEPT_OF(Exception, (OverflowError, ValueError), e) {
         // L10: print(n, length, order, signed, type(e).__name__, e)
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
         py::print(n, length, order, signed_, snk_u, tmp_2);
-                SNK_KEEP(length, n, order, snk_u, tmp_2); SNK_DROP(snk_u, tmp_2); SNK_CHECK_GC(10);
+                SNK_DROP(snk_u, tmp_2); SNK_CHECK_GC(10);
     } SNK_END_TRY
 }
 
@@ -111,7 +110,7 @@ void main()
     Int snk_u = py::len(
             py::line_arg(tmp_5));  SNK_KEEP(snk_u);
     bytes tmp_6 = py::int_to_bytes(-7, 20, "big", true);  SNK_KEEP(tmp_6); SNK_CHECK_GC(46);
-    py::print(snk_u, tmp_6.hex());  SNK_KEEP(snk_u); SNK_CHECK_GC(46);
+    py::print(snk_u, tmp_6.hex());  SNK_CHECK_GC(46);
 }
 
 }  // namespace snk::int_to_bytes

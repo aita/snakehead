@@ -59,15 +59,15 @@ void main()
             A* o = eq_with_none::get(py::small(k));  SNK_KEEP(o);
             P* q = eq_with_none::getp(py::small(k));  SNK_KEEP(q);
             py::print(py::py_eq(a, o), py::py_eq(o, a), o == none, o != none, o == none,
-                    !py::py_eq(a, o), py::py_eq(o, o));  SNK_KEEP(a, o);
-            py::print(p == q, py::py_eq(q, p), q == none, q != none);  SNK_KEEP(p, q); SNK_DROP(q);
+                    !py::py_eq(a, o), py::py_eq(o, o));
+            py::print(p == q, py::py_eq(q, p), q == none, q != none);  SNK_DROP(q);
             list<A*> xs{o, nullptr};  SNK_KEEP(xs); SNK_DROP(o);
             // L30: print(None in xs, xs.count(None), a in xs, xs.index(None))
-            bool snk_u = py::py_contains(xs, nullptr);  SNK_KEEP(xs);
-            Int snk_u_1 = py::py_count(xs, nullptr);  SNK_KEEP(snk_u_1, xs);
-            bool snk_u_2 = py::py_contains(xs, a);  SNK_KEEP(xs, a);
-            Int tmp_1 = py::py_index(xs, nullptr);  SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK(30);
-            py::print(snk_u, snk_u_1, snk_u_2, tmp_1);  SNK_KEEP(snk_u_1); SNK_CHECK(30);
+            bool snk_u = py::py_contains(xs, nullptr);
+            Int snk_u_1 = py::py_count(xs, nullptr);  SNK_KEEP(snk_u_1);
+            bool snk_u_2 = py::py_contains(xs, a);
+            Int tmp_1 = py::py_index(xs, nullptr);  SNK_DROP(xs); SNK_CHECK(30);
+            py::print(snk_u, snk_u_1, snk_u_2, tmp_1);  SNK_CHECK(30);
         }
     }
 }

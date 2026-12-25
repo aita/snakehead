@@ -104,7 +104,7 @@ void some()
         str snk_u_2 = py::format(tmp_2);  SNK_KEEP(snk_u_2);
         double tmp_3 = py::parse_float(py::to_str(x));  SNK_CHECK(41);
         py::print(snk_u, snk_u_1, snk_u_2, tmp_3 == x);
-                SNK_KEEP(snk_u, snk_u_1, snk_u_2); SNK_DROP(snk_u, snk_u_1, snk_u_2); SNK_CHECK(41);
+                SNK_DROP(snk_u, snk_u_1, snk_u_2); SNK_CHECK(41);
         double c = static_cast<double>(py::mod64(high, 100000000)) / 1000.0;
         // L43: print(repr(c), f"{c:.{places}f}", f"{c:>+24,.2f}|", repr(round(c, 2)), repr(round(c,
         //         places - 6)))
@@ -116,7 +116,6 @@ void some()
         str snk_u_6 = py::to_str(tmp_5);  SNK_KEEP(snk_u_6);
         double tmp_6 = py::round_float_digits(c, places - 6);  SNK_CHECK(43);
         py::print(snk_u_3, snk_u_4, snk_u_5, snk_u_6, py::to_str(tmp_6));
-                SNK_KEEP(snk_u_3, snk_u_4, snk_u_5, snk_u_6);
                 SNK_DROP(snk_u_3, snk_u_4, snk_u_5, snk_u_6); SNK_CHECK(43);
     }
 }
@@ -155,12 +154,11 @@ void texts()
                 "1e400", "1e-400", str("0") * 500 + "1.5", py::format("1", str("0") * 400, "e-400"),
                 py::format("0.", str("0") * 400, "1e401"), "1_000.5e1_0", " -Infinity ", "+nan",
                 "1e99999999999999999999", "0e99999999999999999999",
-                "123456789012345678901234567890", ".5", "5.", "1.e3"};
-                SNK_KEEP(held, middle); SNK_GC();
+                "123456789012345678901234567890", ".5", "5.", "1.e3"};  SNK_KEEP(held); SNK_GC();
         for (str t_item_1 : held) {  SNK_KEEP(t_item_1); SNK_GC();
             t = t_item_1;  SNK_KEEP(t); SNK_POLL(58);
             // L62: print(repr(float(t)))
-            double tmp_1 = py::parse_float(t);  SNK_KEEP(t); SNK_CHECK(62);
+            double tmp_1 = py::parse_float(t);  SNK_CHECK(62);
             py::print(py::to_str(tmp_1));
         }
     }
@@ -190,7 +188,7 @@ void texts()
             t = t_item_2;  SNK_KEEP(t); SNK_POLL(63);
             SNK_TRY {
                 // L65: print(float(t))
-                double tmp_2 = py::parse_float(t);  SNK_KEEP(t); SNK_CHECK(65);
+                double tmp_2 = py::parse_float(t);  SNK_CHECK(65);
                 py::print(tmp_2);
             } SNK_EXCEPT(ValueError, e) {
                 // L67: print(e)
@@ -234,11 +232,11 @@ void rounds()
                 for (Int n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(72);
                     // L72: [repr(round(x, n)) for n in [-309, -2, -1, 0, 1, 2, 3, 10, 22, 323,
                     //         324]])
-                    double tmp_1 = py::round_float_digits(x, n);  SNK_KEEP(n); SNK_CHECK(72);
+                    double tmp_1 = py::round_float_digits(x, n);  SNK_CHECK(72);
                     comp.append(py::to_str(tmp_1));
                 }
             }
-            py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK(72);
+            py::print(comp);  SNK_DROP(comp); SNK_CHECK(72);
             // L73: print(round(-x, 1), round(x, -1))
             double tmp_2 = py::round_float_digits(-x, 1);  SNK_CHECK(73);
             double tmp_3 = py::round_float_digits(x, -1);  SNK_CHECK(73);

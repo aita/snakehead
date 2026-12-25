@@ -64,8 +64,7 @@ void main()
     str print_text0 = print_arg0->str_();
             SNK_KEEP(print_text0); SNK_DROP(print_arg0); SNK_CHECK(27);
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(27);
-    py::print(print_text0, print_text1);
-            SNK_KEEP(print_text0); SNK_DROP(print_text0); SNK_CHECK_GC(27);
+    py::print(print_text0, print_text1);  SNK_DROP(print_text0); SNK_CHECK_GC(27);
     // L28: print(p, bump(), sep="-")
     P* print_arg0_2 = print_reassigned_order::p;  SNK_KEEP(print_arg0_2);
     P* print_arg1_2 = print_reassigned_order::bump();  SNK_KEEP(print_arg1_2); SNK_CHECK(28);
@@ -73,12 +72,12 @@ void main()
             SNK_KEEP(print_text0_2); SNK_DROP(print_arg0_2); SNK_CHECK(28);
     str print_text1_2 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(28);
     py::print_with("-", "\n", print_text0_2, print_text1_2);
-            SNK_KEEP(print_text0_2); SNK_DROP(print_text0_2); SNK_CHECK_GC(28);
+            SNK_DROP(print_text0_2); SNK_CHECK_GC(28);
     // L29: print(n, bump(), n)
     Int snk_u = print_reassigned_order::n;  SNK_KEEP(snk_u);
     P* bump_1 = print_reassigned_order::bump();  SNK_KEEP(bump_1); SNK_CHECK(29);
     str _str_1 = bump_1->str_();  SNK_DROP(bump_1); SNK_CHECK(29);
-    py::print(snk_u, _str_1, print_reassigned_order::n);  SNK_KEEP(snk_u); SNK_CHECK_GC(29);
+    py::print(snk_u, _str_1, print_reassigned_order::n);  SNK_CHECK_GC(29);
     // L30: print(n, p, end=str(bump()) + "\n")
     Int print_arg0_3 = print_reassigned_order::n;  SNK_KEEP(print_arg0_3);
     P* print_arg1_3 = print_reassigned_order::p;  SNK_KEEP(print_arg1_3);
@@ -88,7 +87,7 @@ void main()
     str print_end = _str_2 + "\n";  SNK_KEEP(print_end); SNK_DROP(_str_2); SNK_GC();
     str print_text1_3 = print_arg1_3->str_();  SNK_DROP(print_arg1_3); SNK_CHECK(30);
     py::print_with(" ", print_end, print_arg0_3, print_text1_3);
-            SNK_KEEP(print_arg0_3, print_end); SNK_DROP(print_end); SNK_CHECK_GC(30);
+            SNK_DROP(print_end); SNK_CHECK_GC(30);
 }
 
 // print_reassigned_order.py's top, which the initialisation runs.

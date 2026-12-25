@@ -457,9 +457,8 @@ bool walker::snk_h_step(py::Awaitable*& out)
         if (py::delegate(awaited_1, out)) {  SNK_KEEP(out);
             state = 1;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 76);  SNK_GC();
             state = -1;
@@ -485,9 +484,8 @@ bool walker::snk_h_step(py::Awaitable*& out)
         if (py::delegate(awaited_2, out)) {  SNK_KEEP(out);
             state = 2;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 78);  SNK_GC();
             state = -1;
@@ -540,9 +538,8 @@ bool walker::snk_h_step(py::Awaitable*& out)
         if (py::delegate(awaited_3, out)) {  SNK_KEEP(out);
             state = 4;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 83);  SNK_GC();
             state = -1;
@@ -2211,9 +2208,8 @@ bool scorer::snk_h_step(py::Awaitable*& out)
         if (py::delegate(awaited_15, out)) {  SNK_KEEP(out);
             state = 1;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 211);  SNK_GC();
             state = -1;
@@ -2226,9 +2222,8 @@ bool scorer::snk_h_step(py::Awaitable*& out)
         if (py::delegate(awaited_16, out)) {  SNK_KEEP(out);
             state = 2;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 211);  SNK_GC();
             state = -1;
@@ -2340,9 +2335,8 @@ bool scorer::snk_h_step(py::Awaitable*& out)
         if (py::delegate(awaited_17, out)) {  SNK_KEEP(out);
             state = 5;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 216);  SNK_GC();
             state = -1;
@@ -2448,9 +2442,8 @@ bool scorer::snk_h_step(py::Awaitable*& out)
         if (py::delegate(awaited_19, out)) {  SNK_KEEP(out);
             state = 9;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 227);  SNK_GC();
             state = -1;
@@ -2463,9 +2456,8 @@ bool scorer::snk_h_step(py::Awaitable*& out)
         if (py::delegate(awaited_20, out)) {  SNK_KEEP(out);
             state = 10;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 227);  SNK_GC();
             state = -1;
@@ -2491,9 +2483,8 @@ bool scorer::snk_h_step(py::Awaitable*& out)
         if (py::delegate(awaited_21, out)) {  SNK_KEEP(out);
             state = 11;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 228);  SNK_GC();
             state = -1;
@@ -2506,9 +2497,8 @@ bool scorer::snk_h_step(py::Awaitable*& out)
         if (py::delegate(awaited_22, out)) {  SNK_KEEP(out);
             state = 12;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 228);  SNK_GC();
             state = -1;
@@ -2534,9 +2524,8 @@ bool scorer::snk_h_step(py::Awaitable*& out)
         if (py::delegate(awaited_23, out)) {  SNK_KEEP(out);
             state = 13;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 229);  SNK_GC();
             state = -1;
@@ -2549,9 +2538,8 @@ bool scorer::snk_h_step(py::Awaitable*& out)
         if (py::delegate(awaited_24, out)) {  SNK_KEEP(out);
             state = 14;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 229);  SNK_GC();
             state = -1;
@@ -2585,9 +2573,8 @@ bool scorer::snk_h_step(py::Awaitable*& out)
         if (py::delegate(awaited_25, out)) {  SNK_KEEP(out);
             state = 15;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 231);  SNK_GC();
             state = -1;
@@ -2600,9 +2587,8 @@ bool scorer::snk_h_step(py::Awaitable*& out)
         if (py::delegate(awaited_26, out)) {  SNK_KEEP(out);
             state = 16;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 231);  SNK_GC();
             state = -1;
@@ -2985,7 +2971,7 @@ void setup()
     mockcore::Task* q = py::host_call_allocating(mockcore::spawn, py::make<tasks::quick>("first"));
             SNK_KEEP(q); SNK_CHECK_GC(288);
     py::host_call([](const auto& o, auto... a) { return o->cancel(a...); }, q);
-            SNK_KEEP(q); SNK_DROP(f, g, s, seen_cancel, seen_fail, st, sw); SNK_CHECK_GC(289);
+            SNK_DROP(f, g, s, seen_cancel, seen_fail, st, sw); SNK_CHECK_GC(289);
     py::host_call_allocating(mockcore::spawn, py::make<tasks::waiter>("w-quick", q));
             SNK_DROP(q); SNK_CHECK_GC(290);
     py::host_call_allocating(mockcore::spawn, py::make<tasks::spawner>());  SNK_CHECK_GC(291);

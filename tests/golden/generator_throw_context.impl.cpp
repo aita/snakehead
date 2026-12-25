@@ -304,9 +304,8 @@ bool outer::snk_h_step(Int& out)
             if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
                 state = 2;
                 return true;
-            } else {  SNK_KEEP(out);
             }
-                    SNK_GC();
+                    SNK_KEEP(out); SNK_GC();
             if (py::raised()) {
                 py::tb_here(&fn_, 29);  SNK_GC();
                 state = -1;
@@ -412,10 +411,10 @@ void show(Generator<Int, py::NoneType, py::NoneType>* g, ValueError* e)
             (str) print_text1);
 
     // L37: print(next(g))
-    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1, g); SNK_CHECK_GC(37);
-    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
+    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
+    py::print(tmp_1);  SNK_CHECK_GC(37);
     SNK_TRY {
-        py::throw_into(g, e);  SNK_KEEP(e, g); SNK_CHECK_GC(39);
+        py::throw_into(g, e);  SNK_CHECK_GC(39);
     } SNK_EXCEPT(ValueError, x) {
         // L41: print(type(x).__name__, x, "| context", repr(x.__context__), "| cause",
         //         repr(x.__cause__))
@@ -426,7 +425,6 @@ void show(Generator<Int, py::NoneType, py::NoneType>* g, ValueError* e)
                 SNK_KEEP(print_arg5); SNK_CHECK_GC(41);
         str print_text1 = py::exception_str(x);  SNK_KEEP(print_text1); SNK_CHECK_GC(41);
         py::print(print_arg0, print_text1, "| context", print_arg3, "| cause", print_arg5);
-                SNK_KEEP(print_arg0, print_arg3, print_arg5, print_text1);
                 SNK_DROP(print_arg0, print_arg3, print_arg5, print_text1); SNK_CHECK_GC(41);
     } SNK_END_TRY
 }
@@ -487,13 +485,12 @@ void main()
                 SNK_KEEP(g0);
         SNK_TRY {
             py::throw_into(g0, py::exception_with<ValueError>(py::box(str("unstarted"))));
-                    SNK_KEEP(g0); SNK_CHECK_GC(56);
+                    SNK_CHECK_GC(56);
         } SNK_EXCEPT(ValueError, x) {
             // L58: print("unstarted | context", repr(x.__context__))
             str tmp_1 = py::exception_repr_or_none(py::exception_context(x));
                     SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
-            py::print("unstarted | context", tmp_1);
-                    SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(58);
+            py::print("unstarted | context", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(58);
         } SNK_END_GUARD  SNK_DROP(g0); SNK_PASS();
         Generator<Int, py::NoneType, py::NoneType>* g1 = py::make<generator_throw_context::plain>();
                 SNK_KEEP(g1);
@@ -502,18 +499,17 @@ void main()
         //          print(v)
         Generator<Int, py::NoneType, py::NoneType>* generator_1 = g1;  SNK_KEEP(generator_1);
         while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(60);
-            py::print(v);  SNK_KEEP(v); SNK_CHECK(61);
+            py::print(v);  SNK_CHECK(61);
         }
                 SNK_KEEP(v); SNK_DROP(generator_1); SNK_CHECK(60);
         SNK_TRY {
             py::throw_into(g1, py::exception_with<ValueError>(py::box(str("finished"))));
-                    SNK_KEEP(g1); SNK_CHECK_GC(63);
+                    SNK_CHECK_GC(63);
         } SNK_EXCEPT(ValueError, x) {
             // L65: print("finished | context", repr(x.__context__))
             str tmp_2 = py::exception_repr_or_none(py::exception_context(x));
                     SNK_KEEP(tmp_2); SNK_CHECK_GC(65);
-            py::print("finished | context", tmp_2);
-                    SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(65);
+            py::print("finished | context", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(65);
         } SNK_END_GUARD  SNK_DROP(g1); SNK_PASS();
     } SNK_END_TRY
     ValueError* pre = py::exception_with<ValueError>(py::box(str("unset")));
@@ -535,18 +531,17 @@ void main()
     Generator<Int, py::NoneType, py::NoneType>* g = py::make<generator_throw_context::in_except>();
             SNK_KEEP(g);
     // L77: print(next(g))
-    Int tmp_3 = py::next_or_stop(g);  SNK_KEEP(tmp_3, g); SNK_CHECK_GC(77);
-    py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(77);
+    Int tmp_3 = py::next_or_stop(g);  SNK_KEEP(tmp_3); SNK_CHECK_GC(77);
+    py::print(tmp_3);  SNK_CHECK_GC(77);
     SNK_TRY {
-        py::throw_into(g, k);  SNK_KEEP(g, k); SNK_CHECK_GC(79);
+        py::throw_into(g, k);  SNK_CHECK_GC(79);
     } SNK_EXCEPT(KeyError, x) {
         // L81: print("KeyError", x, "| context", repr(x.__context__))
         str print_arg3 = py::exception_repr_or_none(py::exception_context(x));
                 SNK_KEEP(print_arg3); SNK_CHECK_GC(81);
         str print_text1 = py::exception_str(x);  SNK_KEEP(print_text1); SNK_CHECK_GC(81);
         py::print("KeyError", print_text1, "| context", print_arg3);
-                SNK_KEEP(print_arg3, print_text1); SNK_DROP(print_arg3, print_text1);
-                SNK_CHECK_GC(81);
+                SNK_DROP(print_arg3, print_text1); SNK_CHECK_GC(81);
     } SNK_END_TRY
 }
 

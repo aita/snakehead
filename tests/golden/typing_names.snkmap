@@ -58,11 +58,11 @@ l 254 255
 257 79 print("SyntaxError", e)
 l 256 259
 261 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
-270 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
-283 82 n = assert_type(len("abc"), int)
-285 83 print(n, list(numbers()))
-293 84 row: Row = {"a": 1, "b": "x"}
-294 85 print(row["a"])
-f 220 295 69 main
-298 88 main()
-f 299 303 1 <module>
+269 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
+282 82 n = assert_type(len("abc"), int)
+284 83 print(n, list(numbers()))
+292 84 row: Row = {"a": 1, "b": "x"}
+293 85 print(row["a"])
+f 220 294 69 main
+297 88 main()
+f 298 302 1 <module>

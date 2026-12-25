@@ -41,40 +41,39 @@ ValueError* f(Int n)
                     (str) print_text0, (str) tmp_3, (str) tmp_4, (str) tmp_5);
     xs = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(xs); SNK_GC();
     ValueError* b = n == 1 ? py::exception_with<ValueError>(xs)
-            : py::exception_with<ValueError>(xs, py::box(Int(2)));  SNK_KEEP(b, xs); SNK_GC();
-    py::dyn::callmethod(site_append_1, xs, {py::box(b)});  SNK_KEEP(b); SNK_CHECK_GC(10);
-    py::dyn::callmethod(site_append_2, xs, {py::box(b)});  SNK_KEEP(b); SNK_CHECK_GC(11);
+            : py::exception_with<ValueError>(xs, py::box(Int(2)));  SNK_KEEP(b); SNK_GC();
+    py::dyn::callmethod(site_append_1, xs, {py::box(b)});  SNK_CHECK_GC(10);
+    py::dyn::callmethod(site_append_2, xs, {py::box(b)});  SNK_CHECK_GC(11);
     // L12: print(repr(b))
-    str tmp_1 = py::exception_own_repr(b);  SNK_KEEP(tmp_1, b); SNK_CHECK_GC(12);
-    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
+    str tmp_1 = py::exception_own_repr(b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
+    py::print(tmp_1);  SNK_CHECK_GC(12);
     // L13: print(str(b))
-    str tmp_2 = py::exception_own_str(b);  SNK_KEEP(tmp_2, b); SNK_CHECK_GC(13);
-    py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
+    str tmp_2 = py::exception_own_str(b);  SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
+    py::print(tmp_2);  SNK_CHECK_GC(13);
     // L14: print(b, [b], xs)
-    Any print_arg1 = py::box(list<Any>{py::box(b)});  SNK_KEEP(print_arg1, b); SNK_GC();
-    str print_text0 = py::exception_own_str(b);  SNK_KEEP(print_text0, b); SNK_CHECK_GC(14);
-    py::print(print_text0, print_arg1, xs);
-            SNK_KEEP(print_arg1, print_text0, xs); SNK_CHECK_GC(14);
+    Any print_arg1 = py::box(list<Any>{py::box(b)});  SNK_KEEP(print_arg1); SNK_GC();
+    str print_text0 = py::exception_own_str(b);  SNK_KEEP(print_text0); SNK_CHECK_GC(14);
+    py::print(print_text0, print_arg1, xs);  SNK_CHECK_GC(14);
     d = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
             SNK_KEEP(d); SNK_DROP(n, print_arg1, print_text0, tmp_1, tmp_2); SNK_CHECK_GC(15);
     py::dyn::setitem(d, py::box(str("d")), d);  SNK_CHECK_GC(16);
     // L17: print(d, ValueError(d))
     str tmp_3 = py::exception_own_str(py::exception_with<ValueError>(d));
-            SNK_KEEP(tmp_3, d); SNK_CHECK_GC(17);
-    py::print(d, tmp_3);  SNK_KEEP(d, tmp_3); SNK_DROP(d, tmp_3); SNK_CHECK_GC(17);
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(17);
+    py::print(d, tmp_3);  SNK_DROP(d, tmp_3); SNK_CHECK_GC(17);
     t = py::box(std::pair<Any, Any>{py::box(Int(1)), xs});  SNK_KEEP(t); SNK_GC();
     py::dyn::callmethod(site_append_3, xs, {t});  SNK_CHECK(19);
-    py::print(t);  SNK_KEEP(t); SNK_CHECK_GC(20);
-    py::print(xs);  SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK_GC(21);
+    py::print(t);  SNK_CHECK_GC(20);
+    py::print(xs);  SNK_DROP(xs); SNK_CHECK_GC(21);
     // L22: print(repr(ValueError(t)))
     str tmp_4 = py::exception_own_repr(py::exception_with<ValueError>(t));
-            SNK_KEEP(tmp_4, t); SNK_DROP(t); SNK_CHECK_GC(22);
-    py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(22);
+            SNK_KEEP(tmp_4); SNK_DROP(t); SNK_CHECK_GC(22);
+    py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(22);
     // L23: print(str(ValueError(X("a"))))
     str tmp_5 = py::exception_own_str(
             py::exception_with<ValueError>(py::box(py::exception_with<X>(py::box(str("a"))))));
             SNK_KEEP(tmp_5); SNK_CHECK_GC(23);
-    py::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(23);
+    py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(23);
     return b;
 }
 
@@ -98,7 +97,7 @@ void snk_h_top()
     // L32: print(repr(c), str(c))
     str tmp_1 = py::exception_own_repr(dynamic_repr_cycles::c);  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
     str tmp_2 = py::exception_own_str(dynamic_repr_cycles::c);  SNK_KEEP(tmp_2); SNK_CHECK_GC(32);
-    py::print(tmp_1, tmp_2);  SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(32);
+    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(32);
 }
 
 // The module's initialisation (dynamic_repr_cycles.py's top): it runs once, at the first import of

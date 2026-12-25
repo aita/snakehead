@@ -75,7 +75,7 @@ str tried(Int k, list<Int> xs)
             // L13: return str(len([str(x) for x in xs]))
             std::int64_t len_of_comp_4 = 0;
             for (Int x_4 : xs) {  SNK_KEEP(x_4); SNK_GC_POLL(13);
-                str item_of_comp_4 = py::to_str(x_4);  SNK_KEEP(x_4); SNK_CHECK(13);
+                str item_of_comp_4 = py::to_str(x_4);  SNK_CHECK(13);
                 len_of_comp_4 += 1;
             }
             str tmp_4 = py::to_str(Int(len_of_comp_4));  SNK_KEEP(tmp_4); SNK_CHECK_GC(13);
@@ -87,7 +87,7 @@ str tried(Int k, list<Int> xs)
             std::int64_t len_of_comp_5 = 0;
             for (Int x_5 : xs) {  SNK_KEEP(x_5); SNK_GC_POLL(15);
                 // L15: f"<{x}>" for x in xs]))
-                str value_3 = py::format("<", x_5, ">");  SNK_KEEP(x_5); SNK_CHECK(15);
+                str value_3 = py::format("<", x_5, ">");  SNK_CHECK(15);
                 str item_of_comp_5 = value_3;
                 len_of_comp_5 += 1;
             }
@@ -227,7 +227,7 @@ void main()
                     984371944u, 4192955u, 85637666u, 484544553u, 289900321u, 157745396u, 830891550u,
                     1038431773u, 63903303u, 1062481u, 817282u}}; return py::bigint::constant_int(k);
                     }())});  SNK_CHECK(27);
-            py::print(k, tried_1, tried_2);  SNK_KEEP(tried_1); SNK_DROP(tried_1); SNK_CHECK(27);
+            py::print(k, tried_1, tried_2);  SNK_DROP(tried_1); SNK_CHECK(27);
         }
     }
 }

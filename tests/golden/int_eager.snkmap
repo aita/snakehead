@@ -286,18 +286,18 @@ f 1344 1374 293 masked_or
 1441 320 print(moved_then_read(2, True), moved_then_read(2, False))
 1444 321 print(moved_in_loop(5))
 1447 322 print(moved_then_break(5), moved_then_break(1))
-1453 323 print(declared_in_loop(50))
-1456 324 print(divided(5))
-1459 325 print(divided_by_zero(3))
-1462 326 print(large(50))
-1464 327 big = BIG * 9
-1465 328 small = big - big
-1466 329 big = big * big
-1467 330 print(big, small, -big + big * 2)
-1470 331 print(fib_pairs(400) % 1000003, fib_pairs(2), rotations(7), raising(3), held_elsewhere(6))
-1479 332 print(packed(20000), packed(10), masked_or(40), masked_or(0))
-f 1378 1485 302 main
-1488 10 BIG = 2**80
-1497 335 main()
-f 1489 1498 1 <module>
-1502 10 BIG = 2**80
+1452 323 print(declared_in_loop(50))
+1455 324 print(divided(5))
+1458 325 print(divided_by_zero(3))
+1461 326 print(large(50))
+1463 327 big = BIG * 9
+1464 328 small = big - big
+1465 329 big = big * big
+1466 330 print(big, small, -big + big * 2)
+1469 331 print(fib_pairs(400) % 1000003, fib_pairs(2), rotations(7), raising(3), held_elsewhere(6))
+1477 332 print(packed(20000), packed(10), masked_or(40), masked_or(0))
+f 1378 1482 302 main
+1485 10 BIG = 2**80
+1494 335 main()
+f 1486 1495 1 <module>
+1499 10 BIG = 2**80

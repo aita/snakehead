@@ -46,7 +46,7 @@ void fill(::snk::snakehead_memoryview::memoryview* v, Int k)
                     SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                        SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                        SNK_KEEP(i_range_1);
                 Int i_big_1;  SNK_KEEP(i_big_1);
                 for (; i_range_1.next(i_big_1); ) {
                             SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(7);
@@ -214,8 +214,7 @@ void main()
                     comp_5.append(py::small(i * (k_4 + 1) + 2 & 255), py::Asked{comp_own_1_2});
                 }
             }
-            bytes tmp_1 = bytes::of_ints(comp_5);
-                    SNK_KEEP(comp_5); SNK_DROP(comp_5); SNK_CHECK(34);
+            bytes tmp_1 = bytes::of_ints(comp_5);  SNK_DROP(comp_5); SNK_CHECK(34);
             comp_4.append(tmp_1, py::Asked{comp_own_1});
         }
     }
@@ -239,7 +238,7 @@ void main()
     }
             SNK_DROP(parts);
     py::print(comp_6, out_, py::len(data), data == py::bytes_literal<"">().join(want));
-            SNK_KEEP(out_, comp_6, want); SNK_DROP(data, out_, comp_6, want); SNK_CHECK_GC(35);
+            SNK_DROP(data, out_, comp_6, want); SNK_CHECK_GC(35);
 }
 
 // threads_memoryview.py's top, which the initialisation runs.

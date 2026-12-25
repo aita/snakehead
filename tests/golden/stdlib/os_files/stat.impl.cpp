@@ -83,18 +83,18 @@ str filemode(Int mode)
             py::replace(bits, rshift_1);  SNK_KEEP(bits);
             out_ = py::own::append(out_, out_room,
                     static_cast<std::int64_t>(bits.low_bits() & 4ULL) != 0 ? str("r") : str("-"));
-                    SNK_KEEP(out_, out_);
+                    SNK_KEEP(out_);
             out_ = py::own::append(out_, out_room,
                     static_cast<std::int64_t>(bits.low_bits() & 2ULL) != 0 ? str("w") : str("-"));
-                    SNK_KEEP(out_, out_);
+                    SNK_KEEP(out_);
             if ((mode & special) != 0) {
                 out_ = py::own::append(out_, out_room,
                         static_cast<std::int64_t>(bits.low_bits() & 1ULL) != 0 ? letter
-                        : letter.upper());  SNK_KEEP(out_, out_);
+                        : letter.upper());  SNK_KEEP(out_);
             } else {
                 out_ = py::own::append(out_, out_room,
                         static_cast<std::int64_t>(bits.low_bits() & 1ULL) != 0 ? str("x")
-                        : str("-"));  SNK_KEEP(out_, out_);
+                        : str("-"));  SNK_KEEP(out_);
             }
         }
     }

@@ -78,15 +78,14 @@ str snk_h_cached_small(Int how, Int n)
     std::pair<Int, Int> key = std::pair<Int, Int>{how, n};
     str result_2;  SNK_ROOTS_IN(py::ctx(), n, result, key, result_2);
 
-    if (py::load_global(threads_cache::snk_h_cache_small).contains(key)) {  SNK_KEEP(key);
-
+    if (py::load_global(threads_cache::snk_h_cache_small).contains(key)) {
         SNK_TRY {
             // L8: lru_cache(maxsize=8)
             str item_1{};
             SNK_REQUIRE(py::load_global(threads_cache::snk_h_cache_small).item(key, item_1), 8);
             result_2 = item_1;  SNK_KEEP(result_2);
 
-            py::load_global(threads_cache::snk_h_cache_small).to_end(key);  SNK_KEEP(key);
+            py::load_global(threads_cache::snk_h_cache_small).to_end(key);
 
             py::count_lookup(threads_cache::snk_h_hits_small);
 
@@ -97,7 +96,6 @@ str snk_h_cached_small(Int how, Int n)
         } SNK_END_GUARD  py::expect_none_left();
         if (returning)
             return result;
-    } else {  SNK_KEEP(key);
     }
             SNK_DROP(result);
 
@@ -105,8 +103,7 @@ str snk_h_cached_small(Int how, Int n)
 
     result_2 = threads_cache::_decorated_small(n);  SNK_KEEP(result_2); SNK_DROP(n); SNK_CHECK(8);
 
-    py::load_global(threads_cache::snk_h_cache_small).setdefault(key, result_2);
-            SNK_KEEP(key, result_2); SNK_DROP(key);
+    py::load_global(threads_cache::snk_h_cache_small).setdefault(key, result_2);  SNK_DROP(key);
 
     if (py::len(py::load_global(threads_cache::snk_h_cache_small)) > 8) {
         py::load_global(threads_cache::snk_h_cache_small).drop_first();
@@ -191,8 +188,7 @@ Int snk_h_cached_every(Int how, Int n)
 
     std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), n, result, key);
 
-    if (py::load_global(threads_cache::snk_h_cache_every).contains(key)) {  SNK_KEEP(key);
-
+    if (py::load_global(threads_cache::snk_h_cache_every).contains(key)) {
         SNK_TRY {
             py::count_lookup(threads_cache::snk_h_hits_every);
 
@@ -206,7 +202,6 @@ Int snk_h_cached_every(Int how, Int n)
         } SNK_END_GUARD  py::expect_none_left();
         if (returning)
             return result;
-    } else {  SNK_KEEP(key);
     }
 
     py::count_lookup(threads_cache::snk_h_misses_every);
@@ -268,8 +263,7 @@ Int snk_h_cached_ShapeZd_area(Int how, Shape* self, Int times)
     std::tuple<Int, Shape*, Int> key = std::tuple<Int, Shape*, Int>{how, self, times};
             SNK_ROOTS_IN(py::ctx(), self, times, result, key, (Int) item_1);
 
-    if (py::load_global(threads_cache::snk_h_cache_ShapeZd_area).contains(key)) {  SNK_KEEP(key);
-
+    if (py::load_global(threads_cache::snk_h_cache_ShapeZd_area).contains(key)) {
         SNK_TRY {
             SNK_LIB_FRAME(void);
             py::count_lookup(threads_cache::snk_h_hits_ShapeZd_area);
@@ -285,7 +279,6 @@ Int snk_h_cached_ShapeZd_area(Int how, Shape* self, Int times)
         } SNK_END_GUARD  py::expect_none_left();
         if (returning)
             return result;
-    } else {  SNK_KEEP(key);
     }
 
     py::count_lookup(threads_cache::snk_h_misses_ShapeZd_area);
@@ -402,7 +395,7 @@ void main()
             SNK_KEEP(info); SNK_GC();
     py::print(bad, py::load(info->currsize) <= 8, py::load(info->hits) + py::load(info->misses),
             py::load(threads_cache::snk_h_info_every()->currsize));
-            SNK_KEEP(bad); SNK_DROP(bad, info); SNK_CHECK_GC(50);
+            SNK_DROP(bad, info); SNK_CHECK_GC(50);
 }
 
 // threads_cache.py's top, which the initialisation runs.

@@ -44,13 +44,12 @@ void snk_h_top()
             SNK_KEEP(cached_square_4); SNK_CHECK(7);
     Int cached_square_5 = ::snk::cachelib::snk_h_cached_square(3, 2, "n");  SNK_CHECK(7);
     py::print(cached_square_1, cached_square_2, cached_square_3, cached_square_4, cached_square_5);
-            SNK_KEEP(cached_square_1, cached_square_2, cached_square_3, cached_square_4);
             SNK_CHECK_GC(7);
     // L8: print(through(2), through(2), through(3))
     Int through_1 = ::snk::cachelib::through(2);  SNK_KEEP(through_1); SNK_CHECK(8);
     Int through_2 = ::snk::cachelib::through(2);  SNK_KEEP(through_2); SNK_CHECK(8);
     Int through_3 = ::snk::cachelib::through(3);  SNK_CHECK(8);
-    py::print(through_1, through_2, through_3);  SNK_KEEP(through_1, through_2); SNK_CHECK_GC(8);
+    py::print(through_1, through_2, through_3);  SNK_CHECK_GC(8);
     py::print(::snk::cachelib::snk_h_info_square(),
             ::snk::cachelib::snk_h_info_square()->eq_(::snk::cachelib::snk_h_info_square()));
             SNK_CHECK_GC(9);
@@ -67,7 +66,7 @@ void snk_h_top()
             comp.append(result_1);
         }
     }
-    py::print(snk_u, comp);  SNK_KEEP(comp, snk_u); SNK_DROP(comp, snk_u); SNK_CHECK_GC(11);
+    py::print(snk_u, comp);  SNK_DROP(comp, snk_u); SNK_CHECK_GC(11);
     cachemain::info = py::stored_global<::snk::functools::CacheInfo*>(
             ::snk::cachelib::snk_h_info_square());
     py::print(cachemain::info->hits, cachemain::info->misses, cachemain::info->maxsize == none,
@@ -83,9 +82,7 @@ void snk_h_top()
     Int cached_ShapeZd_area_4 = ::snk::cachelib::snk_h_cached_ShapeZd_area(10,
             ::snk::cachelib::Shape{4}, 2);  SNK_CHECK(15);
     py::print(cached_ShapeZd_area_1, cached_ShapeZd_area_2, cached_ShapeZd_area_3,
-            cached_ShapeZd_area_4);
-            SNK_KEEP(cached_ShapeZd_area_1, cached_ShapeZd_area_2, cached_ShapeZd_area_3);
-            SNK_CHECK_GC(15);
+            cached_ShapeZd_area_4);  SNK_CHECK_GC(15);
 }
 
 // The module's initialisation (cachemain.py's top): it runs once, at the first import of the module

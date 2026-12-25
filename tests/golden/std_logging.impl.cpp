@@ -54,16 +54,16 @@ void use(Int n, str name)
     SNK_DEF("use", 28, void);  SNK_ROOTS(n, name);
 
     std_logging::log->debug(py::box(str("not shown %s")), tuple_of<Any>{py::box(n)},
-            dict<str, Any>());  SNK_KEEP(n); SNK_CHECK_GC(29);
+            dict<str, Any>());  SNK_CHECK_GC(29);
     std_logging::log->info(py::box(str("n=%s name=%r pi=%.3f")),
             tuple_of<Any>{py::box(n), py::box(name), py::box(3.14159)}, dict<str, Any>());
-            SNK_KEEP(n, name); SNK_CHECK_GC(30);
+            SNK_CHECK_GC(30);
     std_logging::log->warning(py::box(str("point %s and %d%%")),
             tuple_of<Any>{py::box(py::init(py::make<Point>(), n)), py::box(Int(50))},
             dict<str, Any>());  SNK_CHECK_GC(31);
     std_logging::log->error(py::box(str("%(a)s-%(b)s")),
             tuple_of<Any>{py::box(dict<str, Any>{{"a", py::box(n)}, {"b", py::box(name)}})},
-            dict<str, Any>());  SNK_KEEP(n, name); SNK_DROP(n, name); SNK_CHECK_GC(32);
+            dict<str, Any>());  SNK_DROP(n, name); SNK_CHECK_GC(32);
     std_logging::log->critical(py::box(str("no args 100%")), tuple_of<Any>(), dict<str, Any>());
             SNK_CHECK_GC(33);
     std_logging::log->log(25, py::box(str("custom level %s")), tuple_of<Any>{Any()},
@@ -121,8 +121,7 @@ void snk_h_top()
             SNK_KEEP(getEffectiveLevel_1); SNK_CHECK(41);
     bool isEnabledFor_1 = std_logging::log->isEnabledFor(::snk::logging::DEBUG);  SNK_CHECK(41);
     bool hasHandlers_1 = std_logging::log->hasHandlers();  SNK_CHECK(41);
-    py::print(getEffectiveLevel_1, isEnabledFor_1, hasHandlers_1);
-            SNK_KEEP(getEffectiveLevel_1); SNK_CHECK_GC(41);
+    py::print(getEffectiveLevel_1, isEnabledFor_1, hasHandlers_1);  SNK_CHECK_GC(41);
     std_logging::db->setLevel(py::box(::snk::logging::ERROR_));  SNK_CHECK_GC(42);
     std_logging::log->warning(py::box(str("hidden by the parent's level")), tuple_of<Any>(),
             dict<str, Any>());  SNK_CHECK_GC(43);
@@ -140,8 +139,7 @@ void snk_h_top()
             Optional<str>{py::some, "own %(message)s"}, Optional<str>{py::nothing}, "%");
             SNK_KEEP(formatter_1); SNK_DROP(getLogger_1, getLogger_2, getLogger_3, streamhandler_1);
             SNK_CHECK_GC(46);
-    std_logging::own->setFormatter(py::box(formatter_1));
-            SNK_KEEP(formatter_1); SNK_DROP(formatter_1); SNK_GC();
+    std_logging::own->setFormatter(py::box(formatter_1));  SNK_DROP(formatter_1); SNK_GC();
     std_logging::own->setLevel(py::box(str("CRITICAL")));  SNK_CHECK_GC(47);
     std_logging::app->addHandler(py::box(std_logging::own));  SNK_CHECK_GC(48);
     std_logging::log->error(py::box(str("root alone")), tuple_of<Any>(), dict<str, Any>());
@@ -164,19 +162,17 @@ void snk_h_top()
             std_logging::snk_h_set_level = true;
             // L59: named = logging.getLevelName(level)
             Int level_1 = std_logging::level;  SNK_KEEP(level_1);
-            Any getLevelName_1 = ::snk::logging::getLevelName(py::box(level_1));
-                    SNK_KEEP(level_1); SNK_CHECK(59);
+            Any getLevelName_1 = ::snk::logging::getLevelName(py::box(level_1));  SNK_CHECK(59);
             std_logging::named = py::stored_global<Any>(getLevelName_1);  SNK_CHECK(59);
             std_logging::snk_h_set_named = true;
             // L60: if isinstance(named, str):
             //          print(named)
             Any named_1 = std_logging::named;  SNK_KEEP(named_1);
-            if (py::any_is_str(named_1)) {  SNK_KEEP(named_1);
+            if (py::any_is_str(named_1)) {
                 // L61: print(named)
                 Any named_2 = std_logging::named;
                 str tmp_1 = py::unbox_str(named_2, nullptr);  SNK_CHECK(61);
                 py::print(tmp_1);  SNK_CHECK(61);
-            } else {  SNK_KEEP(named_1);
             }
                     SNK_DROP(named_1);
         }

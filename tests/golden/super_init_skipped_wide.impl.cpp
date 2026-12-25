@@ -458,8 +458,7 @@ void main()
                     (Int) snk_u_11, (Int) f100_of_1, (str) describe_1, (str) describe_2, (Late*) c,
                     (Int) snk_u_12, (Int) snk_u_13, (Int) snk_u_14, (Int) snk_u_15, (Int) value_2);
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4,
-            py::get_field(a, &Wide::f129, &Wide::fields_set_, 129, "f129"));
-            SNK_KEEP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4); SNK_CHECK_GC(261);
+            py::get_field(a, &Wide::f129, &Wide::fields_set_, 129, "f129"));  SNK_CHECK_GC(261);
     // L262: print(hasattr(b, "f000"), hasattr(b, "f064"), hasattr(b, "f128"), getattr(b, "f129",
     //         -1))
     bool snk_u_5 = py::field_is_set(b, &Wide::fields_set_, 0);
@@ -473,10 +472,9 @@ void main()
     } else {
         value_1 = Int(-1);  SNK_KEEP(value_1);
     }
-    py::print(snk_u_5, snk_u_6, snk_u_7, value_1);  SNK_KEEP(value_1); SNK_CHECK_GC(262);
+    py::print(snk_u_5, snk_u_6, snk_u_7, value_1);  SNK_CHECK_GC(262);
     py::set_field(b, &Wide::f064, &Wide::fields_set_, 64, &Wide::fields_order_, 64) = 7;
-    py::reflect::setattr(b, list<str>{"f128"}.unchecked(0), py::box(Int(8)));
-            SNK_KEEP(b); SNK_CHECK_GC(264);
+    py::reflect::setattr(b, list<str>{"f128"}.unchecked(0), py::box(Int(8)));  SNK_CHECK_GC(264);
     // L265: print(
     //           hasattr(b, "f063"),
     //           hasattr(b, "f064"),
@@ -488,8 +486,7 @@ void main()
     bool snk_u_8 = py::field_is_set(b, &Wide::fields_set_, 63);
     bool snk_u_9 = py::field_is_set(b, &Wide::fields_set_, 64);
     bool snk_u_10 = py::field_is_set(b, &Wide::fields_set_, 65);
-    bool tmp_1 = py::reflect::hasattr(b, list<str>{"f128"}.unchecked(0));
-            SNK_KEEP(b); SNK_CHECK(269);
+    bool tmp_1 = py::reflect::hasattr(b, list<str>{"f128"}.unchecked(0));  SNK_CHECK(269);
     SNK_REQUIRE(py::field_set_ok(b, &Wide::fields_set_, 64, "f064"), 270);  SNK_GC();
     Int snk_u_11 =
             py::get_field(b, &Wide::f064, &Wide::fields_set_, 64, "f064");  SNK_KEEP(snk_u_11);
@@ -497,7 +494,7 @@ void main()
     py::print(snk_u_8, snk_u_9, snk_u_10,
             py::line_arg(tmp_1), snk_u_11,
             py::line_arg(py::get_field(b, &Wide::f128, &Wide::fields_set_, 128, "f128")));
-            SNK_KEEP(snk_u_11); SNK_CHECK_GC(271);
+            SNK_CHECK_GC(271);
     // L273: print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
     Int f100_of_1 = super_init_skipped_wide::f100_of<Lazy*>(a);
             SNK_KEEP(f100_of_1); SNK_CHECK(273);
@@ -507,8 +504,7 @@ void main()
     Wide* wide_1 = py::init(py::make<Wide>(), 0);  SNK_CHECK(273);
     str describe_3 = super_init_skipped_wide::describe(wide_1);  SNK_CHECK(273);
     py::print(f100_of_1, describe_1, describe_2, describe_3);
-            SNK_KEEP(describe_1, describe_2, f100_of_1); SNK_DROP(describe_1, describe_2);
-            SNK_CHECK_GC(273);
+            SNK_DROP(describe_1, describe_2); SNK_CHECK_GC(273);
     py::set_field(b, &Wide::f129, &Wide::fields_set_, 129, &Wide::fields_order_, 129) = 0;
     // L275: print(describe(b))
     str describe_4 = super_init_skipped_wide::describe(b);  SNK_CHECK(275);
@@ -524,12 +520,10 @@ void main()
     SNK_REQUIRE(py::field_set_ok(c, &Late::fields_set_, 69, "g69"), 277);
     Int snk_u_15 = py::get_field(c, &Late::g69, &Late::fields_set_, 69, "g69");  SNK_KEEP(snk_u_15);
     bool tmp_2 = py::reflect::hasattr(c, list<str>{"g69"}.unchecked(0));
-            SNK_KEEP(c); SNK_DROP(c); SNK_CHECK_GC(277);
-    py::print(snk_u_12, snk_u_13, snk_u_14, snk_u_15, tmp_2);
-            SNK_KEEP(snk_u_12, snk_u_13, snk_u_14, snk_u_15); SNK_CHECK_GC(277);
+            SNK_DROP(c); SNK_CHECK_GC(277);
+    py::print(snk_u_12, snk_u_13, snk_u_14, snk_u_15, tmp_2);  SNK_CHECK_GC(277);
     // L278: print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
-    bool tmp_3 = py::reflect::hasattr(b, list<str>{"f100"}.unchecked(0));
-            SNK_KEEP(b); SNK_CHECK_GC(278);
+    bool tmp_3 = py::reflect::hasattr(b, list<str>{"f100"}.unchecked(0));  SNK_CHECK_GC(278);
     Int value_2;  SNK_KEEP(value_2);
     if (py::field_is_set(b, &Wide::fields_set_, 100)) {
         SNK_REQUIRE(py::field_set_ok(b, &Wide::fields_set_, 100, "f100"), 278);
@@ -538,7 +532,7 @@ void main()
     } else {
         value_2 = Int(-1);  SNK_KEEP(value_2);
     }
-    py::print(tmp_3, value_2);  SNK_KEEP(value_2); SNK_CHECK_GC(278);
+    py::print(tmp_3, value_2);  SNK_CHECK_GC(278);
     // L279: print(f100_of(b))
     Int f100_of_2 = super_init_skipped_wide::f100_of<Lazy*>(b);  SNK_DROP(b); SNK_CHECK(279);
     py::print(f100_of_2);  SNK_CHECK_GC(279);

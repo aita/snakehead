@@ -81,7 +81,7 @@ SNK_SMALL Int d(Int n)
     SNK_DEF("d", 14, Int);  SNK_ROOTS(n, (str) value_1);
 
     // L15: LOG.append(f"d{n}")
-    str value_1 = py::format("d", n);  SNK_KEEP(value_1, n); SNK_CHECK_GC(15);
+    str value_1 = py::format("d", n);  SNK_KEEP(value_1); SNK_CHECK_GC(15);
     next_default_order::LOG.append(value_1);
     return n;
 }
@@ -113,25 +113,24 @@ void mx(list<Int> xs, list<double> fs, list<str> ss)
             SNK_TRY {
                 if (k == 0) {
                     // L27: print(max(xs))
-                    Int tmp_1 = py::list_max(xs);  SNK_KEEP(xs); SNK_CHECK(27);
+                    Int tmp_1 = py::list_max(xs);  SNK_CHECK(27);
                     py::print(tmp_1);  SNK_CHECK(27);
                 } else if (k == 1) {
                     // L28: print(min(xs))
-                    Int tmp_2 = py::list_min(xs);  SNK_KEEP(xs); SNK_CHECK(28);
+                    Int tmp_2 = py::list_min(xs);  SNK_CHECK(28);
                     py::print(tmp_2);  SNK_CHECK(28);
                 } else if (k == 2) {
                     // L29: print(max(fs), min(fs))
-                    double tmp_3 = py::list_max(fs);  SNK_KEEP(fs); SNK_CHECK(29);
-                    double tmp_4 = py::list_min(fs);  SNK_KEEP(fs); SNK_CHECK(29);
+                    double tmp_3 = py::list_max(fs);  SNK_CHECK(29);
+                    double tmp_4 = py::list_min(fs);  SNK_CHECK(29);
                     py::print(tmp_3, tmp_4);
                 } else if (k == 3) {
                     // L30: print(min(ss))
-                    str tmp_5 = py::list_min(ss);  SNK_KEEP(ss); SNK_CHECK(30);
+                    str tmp_5 = py::list_min(ss);  SNK_CHECK(30);
                     py::print(tmp_5);  SNK_CHECK(30);
                 } else if (k == 4) {
                     // L31: print(max(xs, key=lambda x: -x))
-                    Int tmp_6 = py::list_max_by(xs, lambda_closure_0{});
-                            SNK_KEEP(xs); SNK_CHECK(31);
+                    Int tmp_6 = py::list_max_by(xs, lambda_closure_0{});  SNK_CHECK(31);
                     py::print(tmp_6);  SNK_CHECK(31);
                 } else if (k == 5) {
                     // L32: print(max([x for x in xs if x > 100]))
@@ -152,15 +151,15 @@ void mx(list<Int> xs, list<double> fs, list<str> ss)
                         Int tmp_7 = py::list_max(list<Int>());  SNK_CHECK(32);
                         max_of_comp = tmp_7;  SNK_KEEP(max_of_comp);
                     }
-                    py::print(max_of_comp);  SNK_KEEP(max_of_comp); SNK_CHECK(32);
+                    py::print(max_of_comp);  SNK_CHECK(32);
                 } else if (k == 6) {
-                    py::print(py::list_max_or(xs, 7));  SNK_KEEP(xs); SNK_CHECK(33);
+                    py::print(py::list_max_or(xs, 7));  SNK_CHECK(33);
                 } else {
                     // L34: print(max(max(xs) for _ in range(1)))
                     Int max_of_comp_2 = 0;  SNK_KEEP(max_of_comp_2);
                     bool seen_of_comp_2 = false;
                     for (std::int64_t ZuZu34_27 = 0; ZuZu34_27 < 1; ZuZu34_27++) {  SNK_GC();
-                        Int item_of_comp = py::list_max(xs);  SNK_KEEP(xs); SNK_CHECK(34);
+                        Int item_of_comp = py::list_max(xs);  SNK_CHECK(34);
                         if (!seen_of_comp_2) {
                             max_of_comp_2 = item_of_comp;  SNK_KEEP(max_of_comp_2);
                             seen_of_comp_2 = true;
@@ -173,13 +172,13 @@ void mx(list<Int> xs, list<double> fs, list<str> ss)
                         Int tmp_8 = py::list_max(list<Int>());  SNK_CHECK(34);
                         max_of_comp_2 = tmp_8;  SNK_KEEP(max_of_comp_2);
                     }
-                    py::print(max_of_comp_2);  SNK_KEEP(max_of_comp_2); SNK_CHECK(34);
+                    py::print(max_of_comp_2);  SNK_CHECK(34);
                 }
             } SNK_EXCEPT_OF(Exception, (ValueError, IndexError), e) {
                 // L36: print(k, type(e).__name__, e)
                 str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
                 str tmp_9 = py::exception_str(e);  SNK_CHECK(36);
-                py::print(k, snk_u, tmp_9);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(36);
+                py::print(k, snk_u, tmp_9);  SNK_DROP(snk_u); SNK_CHECK(36);
             } SNK_END_TRY
         }
     }
@@ -196,44 +195,41 @@ void main()
                     (Iterator<Int>*) m, (Int) tmp_8, (Int) tmp_9);
     // L41: print(next(g, d(3)), next(g, d(4)), LOG)
     Int d_1 = next_default_order::d(3);  SNK_KEEP(d_1); SNK_CHECK_GC(41);
-    Int tmp_1 = py::next_or(g, d_1);  SNK_KEEP(tmp_1, g, d_1); SNK_CHECK_GC(41);
+    Int tmp_1 = py::next_or(g, d_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
     Int d_2 = next_default_order::d(4);  SNK_CHECK(41);
-    Int tmp_2 = py::next_or(g, d_2);  SNK_KEEP(tmp_2, g); SNK_DROP(g); SNK_CHECK_GC(41);
-    py::print(tmp_1, tmp_2, next_default_order::LOG);  SNK_KEEP(tmp_1, tmp_2); SNK_CHECK_GC(41);
+    Int tmp_2 = py::next_or(g, d_2);  SNK_KEEP(tmp_2); SNK_DROP(g); SNK_CHECK_GC(41);
+    py::print(tmp_1, tmp_2, next_default_order::LOG);  SNK_CHECK_GC(41);
     next_default_order::LOG.clear();  SNK_GC();
     SNK_TRY {
         // L44: print(next(gen(1), bad()))
         Iterator<Int>* snk_u = py::make<next_default_order::gen>(1);  SNK_KEEP(snk_u);
         Int bad_1 = next_default_order::bad();  SNK_CHECK(44);
-        Int tmp_3 = py::next_or(snk_u, bad_1);
-                SNK_KEEP(tmp_3, snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(44);
-        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(44);
+        Int tmp_3 = py::next_or(snk_u, bad_1);  SNK_KEEP(tmp_3); SNK_DROP(snk_u); SNK_CHECK_GC(44);
+        py::print(tmp_3);  SNK_CHECK_GC(44);
     } SNK_EXCEPT(ValueError, e) {
         // L46: print(e, LOG)
         str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(46);
-        py::print(tmp_4, next_default_order::LOG);
-                SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(46);
+        py::print(tmp_4, next_default_order::LOG);  SNK_DROP(tmp_4); SNK_CHECK_GC(46);
     } SNK_END_TRY
     next_default_order::LOG.clear();  SNK_GC();
     Iterator<Int>* it = py::iter_list(list<Int>{1, 2});  SNK_KEEP(it); SNK_GC();
     // L49: print(next(it, d(5)), next(it, d(6)), next(it, d(7)), LOG)
     Int d_3 = next_default_order::d(5);  SNK_CHECK(49);
-    Int tmp_5 = py::next_or(it, d_3);  SNK_KEEP(tmp_5, it); SNK_CHECK_GC(49);
+    Int tmp_5 = py::next_or(it, d_3);  SNK_KEEP(tmp_5); SNK_CHECK_GC(49);
     Int d_4 = next_default_order::d(6);  SNK_CHECK(49);
-    Int tmp_6 = py::next_or(it, d_4);  SNK_KEEP(tmp_6, it); SNK_CHECK_GC(49);
+    Int tmp_6 = py::next_or(it, d_4);  SNK_KEEP(tmp_6); SNK_CHECK_GC(49);
     Int d_5 = next_default_order::d(7);  SNK_CHECK(49);
-    Int tmp_7 = py::next_or(it, d_5);  SNK_KEEP(tmp_7, it); SNK_DROP(it); SNK_CHECK_GC(49);
-    py::print(tmp_5, tmp_6, tmp_7, next_default_order::LOG);
-            SNK_KEEP(tmp_5, tmp_6, tmp_7); SNK_CHECK_GC(49);
+    Int tmp_7 = py::next_or(it, d_5);  SNK_KEEP(tmp_7); SNK_DROP(it); SNK_CHECK_GC(49);
+    py::print(tmp_5, tmp_6, tmp_7, next_default_order::LOG);  SNK_CHECK_GC(49);
     next_default_order::LOG.clear();  SNK_GC();
     Iterator<Int>* m = py::map_iter(next_default_order::d, py::iter_list(list<Int>{1}));
             SNK_KEEP(m); SNK_CHECK_GC(51);
     // L52: print(next(m, d(8)), next(m, d(9)), LOG)
     Int d_6 = next_default_order::d(8);  SNK_CHECK(52);
-    Int tmp_8 = py::next_or(m, d_6);  SNK_KEEP(tmp_8, m); SNK_CHECK_GC(52);
+    Int tmp_8 = py::next_or(m, d_6);  SNK_KEEP(tmp_8); SNK_CHECK_GC(52);
     Int d_7 = next_default_order::d(9);  SNK_CHECK(52);
-    Int tmp_9 = py::next_or(m, d_7);  SNK_KEEP(tmp_9, m); SNK_DROP(m); SNK_CHECK_GC(52);
-    py::print(tmp_8, tmp_9, next_default_order::LOG);  SNK_KEEP(tmp_8, tmp_9); SNK_CHECK_GC(52);
+    Int tmp_9 = py::next_or(m, d_7);  SNK_KEEP(tmp_9); SNK_DROP(m); SNK_CHECK_GC(52);
+    py::print(tmp_8, tmp_9, next_default_order::LOG);  SNK_CHECK_GC(52);
     next_default_order::mx(list<Int>(), list<double>(), list<str>());  SNK_CHECK_GC(53);
     next_default_order::mx(list<Int>{1, 2}, list<double>{1.5}, list<str>{"a"});  SNK_CHECK(54);
 }

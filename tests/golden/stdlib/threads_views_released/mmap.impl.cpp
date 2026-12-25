@@ -1774,11 +1774,10 @@ void mmap::init_(Int fileno, Int length, Optional<Int> flags, Optional<Int> prot
     }
     if (access != ACCESS_DEFAULT && (flags != none &&
             *flags != py::load_global(::snk::mmap::MAP_SHARED_) || prot != none &&
-            *prot != (PROT_READ_ | PROT_WRITE_))) {  SNK_KEEP(flags, prot);
+            *prot != (PROT_READ_ | PROT_WRITE_))) {
         // L92: raise ValueError("mmap can't specify both access and flags, prot.")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("mmap can't specify both access and flags, prot."))), 92);
-    } else {  SNK_KEEP(flags, prot);
     }
     Int how = 1;  SNK_KEEP(how);
     Int protection = PROT_READ_ | PROT_WRITE_;  SNK_KEEP(protection);
@@ -1788,10 +1787,10 @@ void mmap::init_(Int fileno, Int length, Optional<Int> flags, Optional<Int> prot
         how = 2;  SNK_KEEP(how);
     } else if (access == ACCESS_DEFAULT) {
         if (flags != none) {
-            how = 256 + *flags;  SNK_KEEP(how, flags);
+            how = 256 + *flags;  SNK_KEEP(how);
         }
         if (prot != none) {
-            protection = *prot;  SNK_KEEP(protection, prot);
+            protection = *prot;  SNK_KEEP(protection);
         }
         if (static_cast<std::int64_t>(protection.low_bits() & 3ULL) == PROT_READ_) {
             access = ACCESS_READ;  SNK_KEEP(access);
@@ -1806,8 +1805,7 @@ void mmap::init_(Int fileno, Int length, Optional<Int> flags, Optional<Int> prot
             SNK_DROP(flags, prot);
     // L110: self._map = ffi.gc(lib.map_new(fileno, length, how, protection, offset), lib.map_free)
     py::ffi::CData* map_new_1 = py::host_call_allocating(ffi_fn_snakehead_system_map_new_, fileno,
-            length, how, protection, offset);
-            SNK_KEEP(fileno, length, how, protection, offset); SNK_DROP(fileno); SNK_CHECK(110);
+            length, how, protection, offset);  SNK_DROP(fileno); SNK_CHECK(110);
     py::store(this, this->_map, py::ffi::Destructor{&ffi_fn_snakehead_system_map_free_}(map_new_1));
     py::store(this, this->_access, py::stored<Int>(this, access));  SNK_DROP(access);
     py::store(this, this->_offset, py::stored<Int>(this, offset));
@@ -2007,13 +2005,13 @@ std::variant<bytes, Int> mmap::snk_u_ZuZugetitem_Zu(
 
     if (key.index() == 0) {
         // L185: return self._copy(self._place(key), 1)[0]
-        Int _place_1 = _place(*std::get_if<0>(&key));  SNK_KEEP(key); SNK_CHECK(185);
+        Int _place_1 = _place(*std::get_if<0>(&key));  SNK_CHECK(185);
         bytes _copy_1 = _copy(_place_1, 1);  SNK_CHECK(185);
         Int item_1{};
         SNK_REQUIRE(_copy_1.item(0, item_1), 185);
         return std::variant<bytes, Int>{std::in_place_index<1>, item_1};
     }
-    auto held = _bounds(*std::get_if<1>(&key));  SNK_KEEP(held, key); SNK_DROP(key);
+    auto held = _bounds(*std::get_if<1>(&key));  SNK_KEEP(held); SNK_DROP(key);
     auto& [start, stop] = held;  SNK_CHECK(186);
     // L187: return self._copy(start, stop - start)
     bytes _copy_2 = _copy(start, stop - start);  SNK_CHECK(187);
@@ -2030,17 +2028,15 @@ void mmap::snk_u_ZuZusetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*
     _writable();  SNK_CHECK(195);
             SNK_ROOTS_IN(py::ctx(), this, key, value, (Int) at, (py::shadow::ErasedWide) held);
     if (key.index() == 0) {
-        Int at = _place(*std::get_if<0>(&key));  SNK_KEEP(at, key); SNK_CHECK(197);
+        Int at = _place(*std::get_if<0>(&key));  SNK_KEEP(at); SNK_CHECK(197);
         if (value.index() == 1) {
-            if (*std::get_if<1>(&value) < 0 || *std::get_if<1>(&value) > 255) {  SNK_KEEP(value);
+            if (*std::get_if<1>(&value) < 0 || *std::get_if<1>(&value) > 255) {
                 // L200: raise ValueError("mmap item value must be in range(0, 256)")
                 SNK_RAISE(py::exception_with<ValueError>(
                         py::box(str("mmap item value must be in range(0, 256)"))), 200);
-            } else {  SNK_KEEP(value);
             }
             // L201: self._store(at, bytes([value]))
-            bytes tmp_1 = bytes::of_ints(list<Int>{*std::get_if<1>(&value)});
-                    SNK_KEEP(value); SNK_CHECK(201);
+            bytes tmp_1 = bytes::of_ints(list<Int>{*std::get_if<1>(&value)});  SNK_CHECK(201);
             _store(at, tmp_1);  SNK_CHECK(201);
         } else {
             // L203: raise TypeError("mmap item value must be an int")
@@ -2048,16 +2044,15 @@ void mmap::snk_u_ZuZusetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*
                     203);
         }
     } else {
-        auto held = _bounds(*std::get_if<1>(&key));  SNK_KEEP(held, key);
+        auto held = _bounds(*std::get_if<1>(&key));  SNK_KEEP(held);
         auto& [start, stop] = held;  SNK_CHECK(205);
         if (value.index() == 0) {
-            if (py::len(*std::get_if<0>(&value)) != stop - start) {  SNK_KEEP(value);
+            if (py::len(*std::get_if<0>(&value)) != stop - start) {
                 // L208: raise IndexError("mmap slice assignment is wrong size")
                 SNK_RAISE(py::exception_with<IndexError>(
                         py::box(str("mmap slice assignment is wrong size"))), 208);
-            } else {  SNK_KEEP(value);
             }
-            _store(start, *std::get_if<0>(&value));  SNK_KEEP(value); SNK_CHECK(209);
+            _store(start, *std::get_if<0>(&value));  SNK_CHECK(209);
         } else {
             // L211: raise TypeError("a bytes-like object is required, not 'int'")
             SNK_RAISE(py::exception_with<TypeError>(
@@ -2092,12 +2087,11 @@ Int mmap::_find(bytes sub, Int start, Int stop, Int last)
     _pin();  SNK_CHECK(226);
     // L227: at = lib.map_find(self._map, sub, len(sub), start, stop, last)
     py::ffi::CData* a0 = py::load(this->_map);  SNK_KEEP(a0);
-    py::ffi::CData* a1 = py::ffi::of_bytes(sub);  SNK_KEEP(a1, sub);
+    py::ffi::CData* a1 = py::ffi::of_bytes(sub);  SNK_KEEP(a1);
     Int at =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_map_find_, a0, a1,
             py::len(sub), start, stop, last));
-            SNK_KEEP(at, a0, a1, start, stop, last); SNK_DROP(a0, a1, last, start, stop, sub);
-            SNK_CHECK(227);
+            SNK_KEEP(at); SNK_DROP(a0, a1, last, start, stop, sub); SNK_CHECK(227);
     py::host_call(ffi_fn_snakehead_system_map_unpin_, py::load(this->_map));  SNK_CHECK(228);
     return at;
 }
@@ -2110,8 +2104,7 @@ Int mmap::find(bytes sub, Optional<Int> start, Optional<Int> stop)
     // L232: return self._find(sub, self._pos if start is None else start, self._length if stop is
     //         None else stop, 0)
     Int _find_1 = _find(sub, start == none ? py::load(this->_pos) : *start,
-            stop == none ? py::load(this->_length) : *stop, 0);
-            SNK_KEEP(start, stop); SNK_CHECK(232);
+            stop == none ? py::load(this->_length) : *stop, 0);  SNK_CHECK(232);
     return _find_1;
 }
 
@@ -2123,8 +2116,7 @@ Int mmap::rfind(bytes sub, Optional<Int> start, Optional<Int> stop)
     // L235: return self._find(sub, self._pos if start is None else start, self._length if stop is
     //         None else stop, 1)
     Int _find_1 = _find(sub, start == none ? py::load(this->_pos) : *start,
-            stop == none ? py::load(this->_length) : *stop, 1);
-            SNK_KEEP(start, stop); SNK_CHECK(235);
+            stop == none ? py::load(this->_length) : *stop, 1);  SNK_CHECK(235);
     return _find_1;
 }
 
@@ -2171,7 +2163,7 @@ bytes mmap::read(Optional<Int> n)
     _open();  SNK_CHECK(257);
     Int left = py::max_of<Int>(py::load(this->_length) - py::load(this->_pos), 0);
             SNK_ROOTS_IN(py::ctx(), this, n, left, (Int) size);
-    Int size = n == none || *n < 0 || *n > left ? left : *n;  SNK_KEEP(size, n); SNK_DROP(n);
+    Int size = n == none || *n < 0 || *n > left ? left : *n;  SNK_KEEP(size); SNK_DROP(n);
     bytes data = _copy(py::load(this->_pos), size);  SNK_CHECK(260);
     py::store(this, this->_pos, py::stored<Int>(this, py::load(this->_pos) + size));
     return data;
@@ -2297,8 +2289,7 @@ void mmap::flush(Int offset, Optional<Int> size)
     SNK_LIB_FRAME(void);
 
     _open();  SNK_CHECK(319);  SNK_ROOTS_IN(py::ctx(), this, offset, size, (Int) n, (Int) r);
-    Int n = size == none ? py::load(this->_length) - offset : *size;
-            SNK_KEEP(n, size); SNK_DROP(size);
+    Int n = size == none ? py::load(this->_length) - offset : *size;  SNK_KEEP(n); SNK_DROP(size);
     if (n < 0 || offset < 0 || py::load(this->_length) - offset < n) {
         // L322: raise ValueError("flush values out of range")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("flush values out of range"))), 322);
@@ -2310,8 +2301,7 @@ void mmap::flush(Int offset, Optional<Int> size)
     _pin();  SNK_CHECK(325);
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_map_flush_,
-            py::load(this->_map), offset, n));
-            SNK_KEEP(r, offset, n); SNK_DROP(offset); SNK_CHECK(326);
+            py::load(this->_map), offset, n));  SNK_KEEP(r); SNK_DROP(offset); SNK_CHECK(326);
     py::host_call(ffi_fn_snakehead_system_map_unpin_, py::load(this->_map));  SNK_CHECK(327);
     if (r < 0) {
         // L329: raise os_error(r)
@@ -2327,7 +2317,7 @@ void mmap::madvise(Int option, Int start, Optional<Int> length)
 
     _open();  SNK_CHECK(332);
             SNK_ROOTS_IN(py::ctx(), this, option, start, length, (Int) n, (Int) r);
-    Int n = length == none ? py::load(this->_length) : *length;  SNK_KEEP(n, length);
+    Int n = length == none ? py::load(this->_length) : *length;  SNK_KEEP(n);
     if (start < 0 || start >= py::load(this->_length)) {
         // L335: raise ValueError("madvise start out of bounds")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("madvise start out of bounds"))), 335);
@@ -2342,7 +2332,7 @@ void mmap::madvise(Int option, Int start, Optional<Int> length)
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_map_advise_,
             py::load(this->_map), option, start,
             py::min_of<Int>(n, py::load(this->_length) - start)));
-            SNK_KEEP(r, option, start); SNK_DROP(option, start); SNK_CHECK(339);
+            SNK_KEEP(r); SNK_DROP(option, start); SNK_CHECK(339);
     py::host_call(ffi_fn_snakehead_system_map_unpin_, py::load(this->_map));  SNK_CHECK(340);
     if (r < 0) {
         // L342: raise os_error(r)

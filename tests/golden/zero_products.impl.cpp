@@ -55,7 +55,7 @@ void main()
     // L21: print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
     Int total_1 = zero_products::total(xs);  SNK_KEEP(total_1); SNK_CHECK(21);
     py::print(total_1, xs.unchecked(1) * 0, 0 * xs.unchecked(2), n * 0, 0 * n, c->n * 0, 0 * c->n);
-            SNK_KEEP(total_1); SNK_DROP(c, xs); SNK_CHECK_GC(21);
+            SNK_DROP(c, xs); SNK_CHECK_GC(21);
     py::print(str("ab") * 0 == "", py::len(list<Int>{1} * 0));  SNK_GC();
 }
 

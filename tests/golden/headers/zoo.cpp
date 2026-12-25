@@ -212,7 +212,7 @@ void main()
     list<Int> left = comp;  SNK_KEEP(left); SNK_DROP(comp);
     // L56: print(take_all(stocks, 2), left)
     Int take_all_1 = zoo::take_all(stocks, 2);  SNK_CHECK(56);
-    py::print(take_all_1, left);  SNK_KEEP(left); SNK_DROP(left); SNK_CHECK_GC(56);
+    py::print(take_all_1, left);  SNK_DROP(left); SNK_CHECK_GC(56);
     // L57: print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW <
     //         Priority.HIGH)
     str Kind_label_1 = ::snk::inventory::Kind_label(::snk::inventory::Kind::FOOD);
@@ -226,7 +226,7 @@ void main()
             enum_value_(::snk::inventory::Priority::HIGH).value() + 1,
             enum_value_(::snk::inventory::Priority::LOW) <
             enum_value_(::snk::inventory::Priority::HIGH));
-            SNK_KEEP(Kind_label_1); SNK_DROP(Kind_label_1); SNK_CHECK_GC(57);
+            SNK_DROP(Kind_label_1); SNK_CHECK_GC(57);
     // L58: print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT,
     //         inventory.LIMIT)
     Int pick_1 = ::snk::inventory::pick<Int>(list<Int>{10, 20, 30}, 4);  SNK_CHECK(58);
@@ -242,12 +242,12 @@ void main()
             SNK_KEEP(guarded_1);
     SNK_TRY {
         while (guarded_1->snk_h_next(c)) {  SNK_KEEP(c); SNK_GC_POLL(60);
-            py::print("first", c);  SNK_KEEP(c); SNK_CHECK(61);
+            py::print("first", c);  SNK_CHECK(61);
             break;
         }
                 SNK_KEEP(c); SNK_CHECK(60);
     } SNK_FINALLY {
-        py::close_generator(guarded_1);  SNK_KEEP(guarded_1); SNK_GC();
+        py::close_generator(guarded_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(guarded_1); SNK_PASS();
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int c_3;  SNK_KEEP(c_3);
@@ -259,20 +259,20 @@ void main()
         }
                 SNK_KEEP(c_3); SNK_CHECK(63);
     } SNK_FINALLY {
-        py::close_generator(guarded_2);  SNK_KEEP(guarded_2); SNK_GC();
+        py::close_generator(guarded_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(guarded_2); SNK_PASS();
     list<Int> seen = comp_2;  SNK_KEEP(seen); SNK_DROP(comp_2);
-    py::print(py::list_sum(seen));  SNK_KEEP(seen); SNK_DROP(seen); SNK_CHECK_GC(64);
+    py::print(py::list_sum(seen));  SNK_DROP(seen); SNK_CHECK_GC(64);
     zoo::guarded* guarded_3 = py::make<zoo::guarded>(stocks);
             SNK_KEEP(guarded_3); SNK_DROP(stocks);
     SNK_TRY {
         while (guarded_3->snk_h_next(c)) {  SNK_KEEP(c); SNK_GC_POLL(65);
-            py::print("wrapped", c);  SNK_KEEP(c); SNK_CHECK(66);
+            py::print("wrapped", c);  SNK_CHECK(66);
             break;
         }
                 SNK_KEEP(c); SNK_CHECK(65);
     } SNK_FINALLY {
-        py::close_generator(guarded_3);  SNK_KEEP(guarded_3); SNK_GC();
+        py::close_generator(guarded_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(guarded_3); SNK_PASS();
     py::init(stock_obj.make(), ::snk::inventory::Kind::TOY, 0)->take(1);  SNK_CHECK_GC(68);
 }

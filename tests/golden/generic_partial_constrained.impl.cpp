@@ -39,12 +39,12 @@ void main()
             SNK_KEEP(total_1); SNK_CHECK(54);
     double total_2 = generic_partial_constrained::total<double, Int>(list<double>{0.5, 1.5}, 9);
             SNK_CHECK(54);
-    py::print(total_1, total_2);  SNK_KEEP(total_1); SNK_CHECK_GC(54);
+    py::print(total_1, total_2);  SNK_CHECK_GC(54);
     // L55: print(countdown(3, "a"), countdown(2.5, 7))
     Int countdown_1 = generic_partial_constrained::countdown<Int, str>(3, "a");
             SNK_KEEP(countdown_1); SNK_CHECK(55);
     Int countdown_2 = generic_partial_constrained::countdown<double, Int>(2.5, 7);  SNK_CHECK(55);
-    py::print(countdown_1, countdown_2);  SNK_KEEP(countdown_1); SNK_CHECK_GC(55);
+    py::print(countdown_1, countdown_2);  SNK_CHECK_GC(55);
     // L56: print(scaled(2, 3, "q"), scaled(1.5, 2, 5))
     std::pair<double, str> scaled_1 = generic_partial_constrained::scaled<Int, Int, str>(2, 3, "q");
             SNK_CHECK(56);
@@ -63,27 +63,27 @@ void main()
     py::print(withargs_1, withargs_2);  SNK_CHECK_GC(58);
     list<Int> out_;  SNK_KEEP(out_);
     generic_partial_constrained::append_twice<Int, str>(4, "w", out_);
-    py::print(out_);  SNK_KEEP(out_); SNK_DROP(out_); SNK_CHECK_GC(61);
+    py::print(out_);  SNK_DROP(out_); SNK_CHECK_GC(61);
     list<double> out2;  SNK_KEEP(out2);
     generic_partial_constrained::append_twice<double, Int>(0.5, 9, out2);
-    py::print(out2);  SNK_KEEP(out2); SNK_DROP(out2); SNK_GC();
+    py::print(out2);  SNK_DROP(out2); SNK_GC();
     // L65: print(closed([1, 2], "q"), closed([0.5, 1.0], 9))
     list<Int> closed_1 = generic_partial_constrained::closed<Int, str>(list<Int>{1, 2}, "q");
             SNK_KEEP(closed_1); SNK_CHECK(65);
     list<double> closed_2 = generic_partial_constrained::closed<double, Int>(list<double>{0.5, 1.0},
             9);  SNK_CHECK(65);
-    py::print(closed_1, closed_2);  SNK_KEEP(closed_1); SNK_DROP(closed_1); SNK_CHECK_GC(65);
+    py::print(closed_1, closed_2);  SNK_DROP(closed_1); SNK_CHECK_GC(65);
     py::print(generic_partial_constrained::keep<Int, list<Int>>(1, list<Int>{2, 3}),
             generic_partial_constrained::keep<double, std::tuple<str>>(2.5, std::tuple<str>{"q"}));
             SNK_CHECK_GC(66);
     fn<Int(Int, str)> g = generic_partial_constrained::countdown<Int, str>;  SNK_KEEP(g);
     // L68: print(g(2, "b"))
     Int result_1 = g(Int(2), "b");  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(68);
-    py::print(result_1);  SNK_KEEP(result_1); SNK_CHECK_GC(68);
+    py::print(result_1);  SNK_CHECK_GC(68);
     fn<Int(Int, str)> h = generic_partial_constrained::twice<Int, str>;  SNK_KEEP(h);
     // L70: print(h(5, "c"))
     Int result_2 = h(Int(5), "c");  SNK_KEEP(result_2); SNK_DROP(h); SNK_CHECK_GC(70);
-    py::print(result_2);  SNK_KEEP(result_2); SNK_CHECK_GC(70);
+    py::print(result_2);  SNK_CHECK_GC(70);
 }
 
 }  // namespace snk::generic_partial_constrained

@@ -229,11 +229,11 @@ void run(Int k)
         Optional<Color> color_5 = maybe_none_kinds::color(k);  SNK_KEEP(color_5); SNK_CHECK(75);
         SNK_REQUIRE(py::not_none_attr_ok(color_5, "value"), 75);
         py::print(snk_u_1, enum_value_(py::not_none(color_5)));
-                SNK_KEEP(snk_u_1); SNK_DROP(color_5, snk_u_1); SNK_CHECK_GC(75);
+                SNK_DROP(color_5, snk_u_1); SNK_CHECK_GC(75);
     } SNK_EXCEPT(AttributeError, e) {
         // L77: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(77);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(77);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(77);
     } SNK_END_TRY
     SNK_TRY {
         // L79: print(val(k), val(k).a, val(k).b)
@@ -244,72 +244,68 @@ void run(Int k)
         Optional<V> val_3 = maybe_none_kinds::val(k);  SNK_KEEP(val_3); SNK_CHECK(79);
         SNK_REQUIRE(py::not_none_attr_ok(val_3, "b"), 79);
         py::print(maybe_none_kinds::union_text_(val_1), snk_u_2, py::not_none(val_3).b);
-                SNK_KEEP(snk_u_2); SNK_DROP(val_1, val_3); SNK_CHECK_GC(79);
+                SNK_DROP(val_1, val_3); SNK_CHECK_GC(79);
     } SNK_EXCEPT(AttributeError, e) {
         // L81: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(81);
-        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(81);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(81);
     } SNK_END_TRY
     SNK_TRY {
         // L83: a, b = pair(k)
         Optional<std::pair<Int, str>> pair_1 = maybe_none_kinds::pair(k);
                 SNK_KEEP(pair_1); SNK_CHECK(83);
         SNK_REQUIRE(py::not_none_or(pair_1, "cannot unpack non-iterable NoneType object"), 83);
-                SNK_KEEP(pair_1); SNK_GC();
+                SNK_GC();
         auto held = py::not_none(pair_1);  SNK_KEEP(held); SNK_DROP(pair_1);
         auto& [a, b] = held;
         // L84: print(a, b, pair(k)[1])
         Optional<std::pair<Int, str>> pair_2 = maybe_none_kinds::pair(k);
                 SNK_KEEP(pair_2); SNK_CHECK(84);
         SNK_REQUIRE(py::not_none_or(pair_2, "'NoneType' object is not subscriptable"), 84);
-                SNK_KEEP(pair_2); SNK_GC();
+                SNK_GC();
         py::print(a, b, std::get<1>(py::not_none(pair_2)));  SNK_DROP(pair_2); SNK_CHECK_GC(84);
     } SNK_EXCEPT(TypeError, e) {
         // L86: print(e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(86);
-        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(86);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(86);
     } SNK_END_TRY
     SNK_TRY {
         // L88: print(fl(k) * 2, fl(k) + 1, int(fl(k)))
         Optional<double> fl_1 = maybe_none_kinds::fl(k);  SNK_KEEP(fl_1); SNK_CHECK(88);
         SNK_REQUIRE(py::not_none_or(fl_1,
-                "unsupported operand type(s) for *: 'NoneType' and 'int'"), 88);
-                SNK_KEEP(fl_1); SNK_GC();
+                "unsupported operand type(s) for *: 'NoneType' and 'int'"), 88);  SNK_GC();
         double snk_u_3 = py::not_none(fl_1) * 2.0;
         Optional<double> fl_2 = maybe_none_kinds::fl(k);  SNK_KEEP(fl_2); SNK_CHECK(88);
         SNK_REQUIRE(py::not_none_or(fl_2,
-                "unsupported operand type(s) for +: 'NoneType' and 'int'"), 88);
-                SNK_KEEP(fl_2); SNK_GC();
+                "unsupported operand type(s) for +: 'NoneType' and 'int'"), 88);  SNK_GC();
         double snk_u_4 = py::not_none(fl_2) + 1.0;
         Optional<double> fl_3 = maybe_none_kinds::fl(k);  SNK_KEEP(fl_3); SNK_CHECK(88);
         SNK_REQUIRE(py::not_none_or(fl_3,
                 "int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"),
-                88);  SNK_KEEP(fl_3); SNK_DROP(fl_1, fl_2); SNK_GC();
+                88);  SNK_DROP(fl_1, fl_2); SNK_GC();
         Int tmp_4 = py::to_int(py::not_none(fl_3));  SNK_DROP(fl_3); SNK_CHECK(88);
         py::print(snk_u_3, snk_u_4, tmp_4);  SNK_CHECK_GC(88);
     } SNK_EXCEPT(TypeError, e) {
         // L90: print(e)
         str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(90);
-        py::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(90);
+        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(90);
     } SNK_END_TRY
     SNK_TRY {
         py::fn<Int(Int)> f = maybe_none_kinds::fn(k);  SNK_KEEP(f); SNK_CHECK_GC(92);
         // L93: print(f(3))
-        SNK_REQUIRE(py::not_none_or(f, "'NoneType' object is not callable"), 93);
-                SNK_KEEP(f); SNK_GC();
+        SNK_REQUIRE(py::not_none_or(f, "'NoneType' object is not callable"), 93);  SNK_GC();
         py::print(py::not_none(f)(Int(3)));  SNK_DROP(f); SNK_CHECK_GC(93);
     } SNK_EXCEPT(TypeError, e) {
         // L95: print(e)
         str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(95);
-        py::print(tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(95);
+        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(95);
     } SNK_END_TRY
     // L96: if boolean(k):
     //          print("true")
     // L96: boolean(k):
     Optional<bool> boolean_1 = maybe_none_kinds::boolean(k);  SNK_CHECK(96);
     Optional<bool> tested96_7 = boolean_1;  SNK_KEEP(tested96_7);
-    bool test_answer96_7 = py::truthy(tested96_7);
-            SNK_KEEP(tested96_7); SNK_DROP(tested96_7); SNK_GC();
+    bool test_answer96_7 = py::truthy(tested96_7);  SNK_DROP(tested96_7); SNK_GC();
     if (test_answer96_7) {
         py::print("true");  SNK_GC();
     }
@@ -332,7 +328,6 @@ void run(Int k)
     str kwargs_3 = maybe_none_kinds::kwargs(Optional<str>{py::nothing}, Optional<Int>{py::some, k});
             SNK_CHECK(103);
     py::print(result_1, kind_1, many_1, kwargs_1, kwargs_2, kwargs_3);
-            SNK_KEEP(kind_1, kwargs_1, kwargs_2, many_1, result_1);
             SNK_DROP(kind_1, kwargs_1, kwargs_2, result_1); SNK_CHECK_GC(103);
     // L104: print(P(1, t), P(1, t) == P(1, "t"), sorted(["b", t or "a"]))
     P* print_arg0 = py::init_rooted(py::make<P>(), 1, t->value);  SNK_KEEP(print_arg0); SNK_GC();
@@ -342,15 +337,14 @@ void run(Int k)
     // L104: print(P(1, t), P(1, t) == P(1, "t"), sorted(["b", t or "a"]))
     Optional<str> part_operand = t->value;  SNK_KEEP(part_operand);
     str part_chosen = py::truthy(part_operand) ? *part_operand : "a";
-            SNK_KEEP(part_chosen, part_operand); SNK_DROP(part_operand); SNK_GC();
+            SNK_KEEP(part_chosen); SNK_DROP(part_operand); SNK_GC();
     list<str> print_arg2 = py::sorted(list<str>{"b", part_chosen}, false);
             SNK_KEEP(print_arg2); SNK_DROP(part_chosen); SNK_GC();
     str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(104);
-    py::print(print_text0, print_arg1, print_arg2);
-            SNK_KEEP(print_arg2); SNK_DROP(print_arg2); SNK_CHECK_GC(104);
+    py::print(print_text0, print_arg1, print_arg2);  SNK_DROP(print_arg2); SNK_CHECK_GC(104);
     py::fn<Optional<str>(Int)> g = lambda_closure_2{};  SNK_KEEP(g);
     // L106: print(g(k), [y for y in map(text, [0, 1, k])])
-    Optional<str> result_2 = g(k);  SNK_KEEP(result_2, k); SNK_DROP(g); SNK_CHECK_GC(106);
+    Optional<str> result_2 = g(k);  SNK_KEEP(result_2); SNK_DROP(g); SNK_CHECK_GC(106);
     list<Optional<str>> comp;  SNK_KEEP(comp);
     Optional<str> y;  SNK_KEEP(y);
     // L106: [y for y in map(text, [0, 1, k])])
@@ -361,9 +355,9 @@ void run(Int k)
     while (generator_1->next(y)) {  SNK_KEEP(y); SNK_GC_POLL(106);
         comp.append(y);
     }
-            SNK_KEEP(y); SNK_DROP(generator_1, y); SNK_CHECK(106);
+            SNK_DROP(generator_1, y); SNK_CHECK(106);
     py::print(maybe_none_kinds::union_text_(result_2), comp);
-            SNK_KEEP(comp); SNK_DROP(result_2, comp); SNK_CHECK_GC(106);
+            SNK_DROP(result_2, comp); SNK_CHECK_GC(106);
     // L107: while t:
     //           t = None
     while (true) {  SNK_GC();
@@ -388,11 +382,10 @@ void run(Int k)
     bool snk_u_6 = xs.contains(Optional<str>{py::some, "z"});  SNK_GC();
     bool snk_u_7 = xs.contains(Optional<str>{py::nothing});  SNK_GC();
     Int tmp_8 = xs.index(Optional<str>{py::some, "z"});  SNK_KEEP(tmp_8); SNK_CHECK_GC(114);
-    py::print(xs, snk_u_5, snk_u_6, snk_u_7, tmp_8);
-            SNK_KEEP(snk_u_5, tmp_8, xs); SNK_DROP(snk_u_5, xs); SNK_CHECK_GC(114);
+    py::print(xs, snk_u_5, snk_u_6, snk_u_7, tmp_8);  SNK_DROP(snk_u_5, xs); SNK_CHECK_GC(114);
     std::pair<Optional<str>, Int> tup = std::pair<Optional<str>, Int>{t->value, 1};
             SNK_KEEP(tup); SNK_DROP(t);
-    py::print(tup, std::get<0>(tup) == none);  SNK_KEEP(tup); SNK_DROP(tup); SNK_CHECK_GC(116);
+    py::print(tup, std::get<0>(tup) == none);  SNK_DROP(tup); SNK_CHECK_GC(116);
     // L117: s = {text(k), "u"}
     Optional<str> text_2 = maybe_none_kinds::text(k);  SNK_DROP(k); SNK_CHECK(117);
     set<Optional<str>> s = set<Optional<str>>{text_2, Optional<str>{py::some, "u"}};  SNK_KEEP(s);
@@ -411,7 +404,7 @@ void run(Int k)
         if (item == none) {
             continue;
         }
-        py::print((*item).upper());  SNK_KEEP(item); SNK_CHECK(123);
+        py::print((*item).upper());  SNK_CHECK(123);
     }
 }
 

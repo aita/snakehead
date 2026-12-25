@@ -43,12 +43,12 @@ g 28
 g 41
 g 50
 56 76 print(uniq([Key(1), Key(1), Key(2)]), uniq([P(), P()]), outer(R(), R()), outer(Key(1), Key(1)))
-75 77 rows = Rows()
-77 78 q = Q()
-79 79 print(rows.put(q, 1), rows.put(q, 2), rows.put(Q(), 3))
-84 80 keys = Keys()
-88 81 print(keys.put(Other("a", Key(1)), "x"), keys.put(Other("a", Key(1)), "y"), keys.put(Other("a", Key(2)), "z"))
-96 82 bag: Bag[P] = Bag()
-99 83 print(bag.add(P()), bag.add(P()))
-f 57 102 1 <module>
-106 76 print(uniq([Key(1), Key(1), Key(2)]), uniq([P(), P()]), outer(R(), R()), outer(Key(1), Key(1)))
+74 77 rows = Rows()
+76 78 q = Q()
+78 79 print(rows.put(q, 1), rows.put(q, 2), rows.put(Q(), 3))
+83 80 keys = Keys()
+87 81 print(keys.put(Other("a", Key(1)), "x"), keys.put(Other("a", Key(1)), "y"), keys.put(Other("a", Key(2)), "z"))
+95 82 bag: Bag[P] = Bag()
+98 83 print(bag.add(P()), bag.add(P()))
+f 57 101 1 <module>
+105 76 print(uniq([Key(1), Key(1), Key(2)]), uniq([P(), P()]), outer(R(), R()), outer(Key(1), Key(1)))

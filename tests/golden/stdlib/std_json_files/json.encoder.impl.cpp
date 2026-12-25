@@ -191,8 +191,7 @@ void Writer_::array(Any lst, Any level)
             SNK_KEEP(tmp_4); SNK_CHECK_GC(227);
     Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
     while (generator_1->next(counted227_24)) {  SNK_KEEP(counted227_24); SNK_GC_POLL(227);
-        auto held = std::pair<Any, Any>{py::box(count227_24), counted227_24};
-                SNK_KEEP(held, count227_24);
+        auto held = std::pair<Any, Any>{py::box(count227_24), counted227_24};  SNK_KEEP(held);
         auto& [_dyn_i_227_8, _dyn_value_227_8] = held;
         count227_24 += 1;  SNK_KEEP(count227_24);
         i = _dyn_i_227_8;  SNK_KEEP(i);
@@ -214,12 +213,12 @@ void Writer_::array(Any lst, Any level)
             str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {i}));
                     SNK_KEEP(tmp_8); SNK_CHECK(233);
             py::exception_add_note(exc, py::format("when serializing ", tmp_7, " item ", tmp_8));
-                    SNK_KEEP(tmp_7, tmp_8); SNK_DROP(tmp_7, tmp_8);
+                    SNK_DROP(tmp_7, tmp_8);
             // L234: raise
             py::raise(exc);  SNK_PASS();
         } SNK_END_TRY
     }
-            SNK_KEEP(counted227_24); SNK_DROP(generator_1, counted227_24, tmp_4); SNK_CHECK(227);
+            SNK_DROP(generator_1, counted227_24, tmp_4); SNK_CHECK(227);
     if (!this->indent.is_none()) {
         // L236: out.append('\n' + self.indent * level)
         Any snk_u_2 = py::box(str("\n"));  SNK_KEEP(snk_u_2); SNK_GC();
@@ -348,14 +347,29 @@ void Writer_::object(Any dct, Any level)
         auto& [_dyn_key_257_8, _dyn_value_257_8] = held;  SNK_CHECK(257);
         key = _dyn_key_257_8;  SNK_KEEP(key);
         value = _dyn_value_257_8;  SNK_KEEP(value);
-        if (py::any_is_str(key)) {  SNK_KEEP(key);
-        } else {  SNK_KEEP(key);
-            if (py::any_is_float(key)) {  SNK_KEEP(key);
-                key = floatstr(key);  SNK_KEEP(key); SNK_CHECK(263);
-            } else {  SNK_KEEP(key);
-                // L264: elif key is True:
-                //           key = 'true'
-                //       elif key is False:
+        if (py::any_is_str(key)) {
+        } else if (py::any_is_float(key)) {
+            key = floatstr(key);  SNK_KEEP(key); SNK_CHECK(263);
+        } else {
+            // L264: elif key is True:
+            //           key = 'true'
+            //       elif key is False:
+            //           key = 'false'
+            //       elif key is None:
+            //           key = 'null'
+            //       elif isinstance(key, int):
+            //           key = str(int(key))
+            //       elif self.encoder.skipkeys:
+            //           continue
+            //       else:
+            //           raise TypeError(f'keys must be str, int, float, bool or None, '
+            //                           f'not {type(key).__name__}')
+            bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {key, py::box(true)}));
+                    SNK_CHECK(264);
+            if (tmp_8) {
+                key = py::box(str("true"));  SNK_KEEP(key);
+            } else {
+                // L266: elif key is False:
                 //           key = 'false'
                 //       elif key is None:
                 //           key = 'null'
@@ -366,58 +380,40 @@ void Writer_::object(Any dct, Any level)
                 //       else:
                 //           raise TypeError(f'keys must be str, int, float, bool or None, '
                 //                           f'not {type(key).__name__}')
-                bool tmp_8 = py::dyn::as_bool(
-                        py::dyn::run(py::dyn::Op(21), "", {key, py::box(true)}));  SNK_CHECK(264);
-                if (tmp_8) {
-                    key = py::box(str("true"));  SNK_KEEP(key);
+                bool tmp_9 = py::dyn::as_bool(
+                        py::dyn::run(py::dyn::Op(21), "", {key, py::box(false)}));  SNK_CHECK(266);
+                if (tmp_9) {
+                    key = py::box(str("false"));  SNK_KEEP(key);
+                } else if (key.is_none()) {
+                    key = py::box(str("null"));  SNK_KEEP(key);
+                } else if (py::any_is_int(key)) {
+                    // L271: key = str(int(key))
+                    Int tmp_10 = py::dyn::whole_of(key);  SNK_CHECK(271);
+                    str tmp_11 = py::to_str(tmp_10);  SNK_CHECK(271);
+                    key = py::box(tmp_11);  SNK_KEEP(key);
                 } else {
-                    // L266: elif key is False:
-                    //           key = 'false'
-                    //       elif key is None:
-                    //           key = 'null'
-                    //       elif isinstance(key, int):
-                    //           key = str(int(key))
-                    //       elif self.encoder.skipkeys:
+                    // L272: elif self.encoder.skipkeys:
                     //           continue
                     //       else:
                     //           raise TypeError(f'keys must be str, int, float, bool or None, '
                     //                           f'not {type(key).__name__}')
-                    bool tmp_9 = py::dyn::as_bool(
-                            py::dyn::run(py::dyn::Op(21), "", {key, py::box(false)}));
-                            SNK_CHECK(266);
-                    if (tmp_9) {
-                        key = py::box(str("false"));  SNK_KEEP(key);
-                    } else if (key.is_none()) {
-                        key = py::box(str("null"));  SNK_KEEP(key);
-                    } else if (py::any_is_int(key)) {  SNK_KEEP(key);
-                        // L271: key = str(int(key))
-                        Int tmp_10 = py::dyn::whole_of(key);  SNK_CHECK(271);
-                        str tmp_11 = py::to_str(tmp_10);  SNK_CHECK(271);
-                        key = py::box(tmp_11);  SNK_KEEP(key);
-                    } else {  SNK_KEEP(key);
-                        // L272: elif self.encoder.skipkeys:
-                        //           continue
-                        //       else:
-                        //           raise TypeError(f'keys must be str, int, float, bool or None, '
-                        //                           f'not {type(key).__name__}')
-                        Any tmp_12 = py::dyn::getattr(site_skipkeys_1, this->encoder);
-                                SNK_KEEP(tmp_12); SNK_CHECK(272);
-                        bool tmp_13 = py::dyn::truth(tmp_12);  SNK_CHECK(272);
-                        if (tmp_13) {
-                            continue;
-                        } else {
-                            // L275: raise TypeError(f'keys must be str, int, float, bool or None, '
-                            //                       f'not {type(key).__name__}')
-                            str tmp_14 = py::dyn::as_str(
-                                    py::dyn::run(py::dyn::Op(49), "typename", {key}));
-                                    SNK_KEEP(tmp_14); SNK_CHECK(276);
-                            SNK_RAISE(py::exception_with<TypeError>(
-                                    py::box(
-                                    py::format("keys must be str, int, float, bool or None, not ",
-                                    py::line_arg(tmp_14)))), 275);
-                        }
-                                SNK_DROP(tmp_12);
+                    Any tmp_12 = py::dyn::getattr(site_skipkeys_1, this->encoder);
+                            SNK_KEEP(tmp_12); SNK_CHECK(272);
+                    bool tmp_13 = py::dyn::truth(tmp_12);  SNK_CHECK(272);
+                    if (tmp_13) {
+                        continue;
+                    } else {
+                        // L275: raise TypeError(f'keys must be str, int, float, bool or None, '
+                        //                       f'not {type(key).__name__}')
+                        str tmp_14 = py::dyn::as_str(
+                                py::dyn::run(py::dyn::Op(49), "typename", {key}));
+                                SNK_KEEP(tmp_14); SNK_CHECK(276);
+                        SNK_RAISE(py::exception_with<TypeError>(
+                                py::box(
+                                py::format("keys must be str, int, float, bool or None, not ",
+                                py::line_arg(tmp_14)))), 275);
                     }
+                            SNK_DROP(tmp_12);
                 }
             }
         }
@@ -454,12 +450,12 @@ void Writer_::object(Any dct, Any level)
             str tmp_19 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {key}));
                     SNK_KEEP(tmp_19); SNK_CHECK(288);
             py::exception_add_note(exc, py::format("when serializing ", tmp_18, " item ", tmp_19));
-                    SNK_KEEP(tmp_18, tmp_19); SNK_DROP(tmp_18, tmp_19);
+                    SNK_DROP(tmp_18, tmp_19);
             // L289: raise
             py::raise(exc);  SNK_PASS();
         } SNK_END_GUARD  SNK_DROP(string_1, tmp_16); SNK_PASS();
     }
-            SNK_KEEP(item257_12); SNK_DROP(generator_1, item257_12, tmp_4, tmp_7); SNK_CHECK(257);
+            SNK_DROP(generator_1, item257_12, tmp_4, tmp_7); SNK_CHECK(257);
     // L290: if not first and newline_indent is not None:
     //           out.append('\n' + self.indent * level)
     bool tmp_20 = py::dyn::truth(first);  SNK_CHECK(290);
@@ -493,13 +489,13 @@ void Writer_::value(Any o, Any level)
     Any newobj = py::dyn::unbound();  SNK_CHECK(296);
             SNK_ROOTS(this, o, level, markerid, newobj, (Any) snk_u, (Any) string_1, (Any) snk_u_1,
                     (str) tmp_4, (Any) snk_u_2, (Any) snk_u_3, (Any) tmp_7, (str) tmp_8);
-    if (py::any_is_str(o)) {  SNK_KEEP(o);
+    if (py::any_is_str(o)) {
         // L297: self.out.append(self.string(o))
         Any snk_u = this->out_;  SNK_KEEP(snk_u);
         Any string_1 = string(o);  SNK_KEEP(string_1); SNK_CHECK_GC(297);
         py::dyn::callmethod(site_append_1, snk_u, {string_1});
                 SNK_DROP(snk_u, string_1); SNK_CHECK(297);
-    } else {  SNK_KEEP(o);
+    } else {
         if (o.is_none()) {
             py::dyn::callmethod(site_append_2, this->out_, {py::box(str("null"))});
                     SNK_CHECK_GC(299);
@@ -570,23 +566,22 @@ void Writer_::value(Any o, Any level)
                     py::dyn::callmethod(site_append_4, this->out_, {py::box(str("false"))});
                             SNK_CHECK_GC(303);
                 } else {
-                    if (py::any_is_int(o)) {  SNK_KEEP(o);
+                    if (py::any_is_int(o)) {
                         // L308: self.out.append(str(int(o)))
                         Any snk_u_1 = this->out_;  SNK_KEEP(snk_u_1);
                         Int tmp_3 = py::dyn::whole_of(o);  SNK_CHECK(308);
                         str tmp_4 = py::to_str(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK_GC(308);
-                        Any snk_u_2 = py::box(tmp_4);
-                                SNK_KEEP(snk_u_2, tmp_4); SNK_DROP(tmp_4); SNK_GC();
+                        Any snk_u_2 = py::box(tmp_4);  SNK_KEEP(snk_u_2); SNK_DROP(tmp_4); SNK_GC();
                         py::dyn::callmethod(site_append_5, snk_u_1, {snk_u_2});
                                 SNK_DROP(snk_u_1, snk_u_2); SNK_CHECK(308);
-                    } else {  SNK_KEEP(o);
-                        if (py::any_is_float(o)) {  SNK_KEEP(o);
+                    } else {
+                        if (py::any_is_float(o)) {
                             // L311: self.out.append(self.floatstr(o))
                             Any snk_u_3 = this->out_;  SNK_KEEP(snk_u_3);
                             Any floatstr_1 = floatstr(o);  SNK_CHECK(311);
                             py::dyn::callmethod(site_append_6, snk_u_3, {floatstr_1});
                                     SNK_DROP(snk_u_3); SNK_CHECK(311);
-                        } else {  SNK_KEEP(o);
+                        } else {
                             // L312: elif isinstance(o, (list, tuple)):
                             //           self.array(o, level)
                             //       elif isinstance(o, dict):
@@ -604,7 +599,7 @@ void Writer_::value(Any o, Any level)
                             //         object')
                             //               raise
                             //           self.unmark(markerid)
-                            bool or_1 = py::any_is_list(o);  SNK_KEEP(o); SNK_GC();
+                            bool or_1 = py::any_is_list(o);  SNK_GC();
                             if (!or_1) {
                                 bool tmp_5 = py::dyn::as_bool(
                                         py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
@@ -629,7 +624,7 @@ void Writer_::value(Any o, Any level)
                                 //         object')
                                 //               raise
                                 //           self.unmark(markerid)
-                                bool or_2 = py::any_is_dict(o);  SNK_KEEP(o); SNK_GC();
+                                bool or_2 = py::any_is_dict(o);  SNK_GC();
                                 if (!or_2) {
                                     bool tmp_6 = py::dyn::as_bool(
                                             py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
@@ -664,7 +659,7 @@ void Writer_::value(Any o, Any level)
                                                 SNK_KEEP(tmp_8); SNK_CHECK_GC(325);
                                         py::exception_add_note(exc,
                                                 py::format("when serializing ", tmp_8, " object"));
-                                                SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_GC();
+                                                SNK_DROP(tmp_8); SNK_GC();
                                         // L326: raise
                                         py::raise(exc);  SNK_PASS(); SNK_GC();
                                     } SNK_END_GUARD  SNK_DROP(tmp_7); SNK_PASS();
@@ -896,9 +891,8 @@ Any JSONEncoder::_plain(Any o)
         auto&& held_2 = list<Any>{this->item_separator, this->key_separator};  SNK_KEEP(held_2);
         for (Any _dyn_option_148_8 : held_2) {  SNK_KEEP(_dyn_option_148_8);
             option = _dyn_option_148_8;  SNK_KEEP(option);
-            if (!py::any_is_str(option)) {  SNK_KEEP(option);
+            if (!py::any_is_str(option)) {
                 return Any();
-            } else {  SNK_KEEP(option);
             }
         }
     }
@@ -913,7 +907,7 @@ Any JSONEncoder::_plain(Any o)
             {_indent_text_1, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
             py::box(&py::none_type)});  SNK_KEEP(tmp_6); SNK_CHECK(151);
     Optional<str> tmp_7 = py::dyn::to_union<Optional<str>>(tmp_6, "str | None");
-            SNK_KEEP(tmp_7, tmp_6); SNK_CHECK(151);
+            SNK_KEEP(tmp_7); SNK_CHECK(151);
     str tmp_8 = py::dyn::to_str(this->item_separator);  SNK_KEEP(tmp_8); SNK_CHECK(152);
     str tmp_9 = py::dyn::to_str(this->key_separator);  SNK_KEEP(tmp_9); SNK_CHECK(152);
     Optional<str> encode_1 = py::init_rooted(py::make<::snk::json::_encode::PlainEncoder>(), tmp_3,

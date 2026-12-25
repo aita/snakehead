@@ -92,36 +92,36 @@ f 301 305 43 values
 386 138 t.add(-1)
 l 386 387
 389 140 print("error", e, e.at, repr(e), type(e).__name__, type(e).__qualname__)
-l 388 397
-398 141 n = Tree.Node(5, Tree.Node(6))
-403 142 print(n, isinstance(n, Tree.Node), n == Tree.Node(5, Tree.Node(6)), Tree.single(3))
-415 143 print(Tree.Node, type(n), Tree.Node.__name__, Tree.Node.__qualname__, Tree.Node.__module__)
-423 145 case Tree.Node(value=v, left=Tree.Node(value=w)):
-427 146 print(v, w)
-430 147 c = Circle()
-433 148 print(c.is_round(), c.at.x, isinstance(c.at, Circle.Center), Circle.Point(3).x, Circle.origin().x, c.at.unit.NAME)
-442 149 print(Shape.Kind.ROUND, repr(Shape.Kind("sq")), Shape.Kind["ROUND"], Shape.Level.HIGH + 1, Shape.Opt.A | Shape.Opt.B, repr(Shape.Level.LOW), repr(Shape.Opt.A))
-455 150 print(Shape.Kind, Shape.Point, Circle.Center, Shape.Point.Unit, Shape.DEFAULT, Shape.sizes, [k for k in Shape.Kind])
-485 151 try:
-487 152 print(Shape.Kind("zz"))
-l 486 493
-495 154 print(e)
-l 494 497
-498 155 match c.kind:
-499 156 case Shape.Kind.ROUND:
-500 157 print("round")
-502 159 print("square")
-505 160 row: Shape.Row = {"x": 1}
-506 161 box: Shape.Box[int] = Shape.Box(3)
-509 162 print(label(c.at), Shape.Kind.ROUND.label(), row, box.item + 1, isinstance(box, Shape.Box), type(box).__name__)
-517 163 conf = Conf("a", Conf.Db(port=3))
-520 164 conf.more["x"] = Conf.Db()
-522 165 print(conf, conf.db == Conf.Db("h", 3), {conf.db: 1}[Conf.Db("h", 3)])
-f 325 532 131 main
-535 59 def label(self) -> str:
-539 60 return self.name.lower()
-f 536 540 59 Shape.Kind_label
-543 92 sizes = [len(Kind.ROUND.value), 7]
-f 544 550 1 <module>
-573 131 def main() -> None:
-578 169 main()
+l 388 396
+397 141 n = Tree.Node(5, Tree.Node(6))
+402 142 print(n, isinstance(n, Tree.Node), n == Tree.Node(5, Tree.Node(6)), Tree.single(3))
+414 143 print(Tree.Node, type(n), Tree.Node.__name__, Tree.Node.__qualname__, Tree.Node.__module__)
+421 145 case Tree.Node(value=v, left=Tree.Node(value=w)):
+425 146 print(v, w)
+428 147 c = Circle()
+431 148 print(c.is_round(), c.at.x, isinstance(c.at, Circle.Center), Circle.Point(3).x, Circle.origin().x, c.at.unit.NAME)
+440 149 print(Shape.Kind.ROUND, repr(Shape.Kind("sq")), Shape.Kind["ROUND"], Shape.Level.HIGH + 1, Shape.Opt.A | Shape.Opt.B, repr(Shape.Level.LOW), repr(Shape.Opt.A))
+452 150 print(Shape.Kind, Shape.Point, Circle.Center, Shape.Point.Unit, Shape.DEFAULT, Shape.sizes, [k for k in Shape.Kind])
+480 151 try:
+482 152 print(Shape.Kind("zz"))
+l 481 488
+490 154 print(e)
+l 489 492
+493 155 match c.kind:
+494 156 case Shape.Kind.ROUND:
+495 157 print("round")
+497 159 print("square")
+500 160 row: Shape.Row = {"x": 1}
+501 161 box: Shape.Box[int] = Shape.Box(3)
+504 162 print(label(c.at), Shape.Kind.ROUND.label(), row, box.item + 1, isinstance(box, Shape.Box), type(box).__name__)
+511 163 conf = Conf("a", Conf.Db(port=3))
+514 164 conf.more["x"] = Conf.Db()
+516 165 print(conf, conf.db == Conf.Db("h", 3), {conf.db: 1}[Conf.Db("h", 3)])
+f 325 526 131 main
+529 59 def label(self) -> str:
+533 60 return self.name.lower()
+f 530 534 59 Shape.Kind_label
+537 92 sizes = [len(Kind.ROUND.value), 7]
+f 538 544 1 <module>
+567 131 def main() -> None:
+572 169 main()

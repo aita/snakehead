@@ -203,7 +203,6 @@ void run(Base* b)
             SNK_KEEP(print_text0); SNK_DROP(print_arg0); SNK_CHECK(39);
     py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4,
             bases::union_text_(print_arg5), print_arg6);
-            SNK_KEEP(print_arg1, print_arg2, print_arg3, print_arg4, print_arg6, print_text0);
             SNK_DROP(print_arg4, print_arg5, print_text0); SNK_CHECK_GC(39);
     b->note("t");  SNK_CHECK(48);
 }
@@ -221,13 +220,11 @@ str named(Base* b)
     } SNK_EXCEPT(TypeError, e) {
         // L55: return f"TypeError {e}"
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
-        result = py::format("TypeError ", tmp_1);
-                SNK_KEEP(result, tmp_1); SNK_DROP(tmp_1); SNK_GC();
+        result = py::format("TypeError ", tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L57: return f"ValueError {e}"
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(57);
-        result = py::format("ValueError ", tmp_2);
-                SNK_KEEP(result, tmp_2); SNK_DROP(tmp_2); SNK_GC();
+        result = py::format("ValueError ", tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -246,7 +243,7 @@ SNK_SMALL void show(T* t)
     std::pair<Int, str> pair_1 = t->pair(3);  SNK_KEEP(pair_1); SNK_CHECK(95);
     list<str> names_1 = t->names();  SNK_KEEP(names_1); SNK_DROP(t); SNK_CHECK(95);
     py::print(bases::union_text_(off_1), snk_u, pair_1, names_1);
-            SNK_KEEP(names_1, pair_1); SNK_DROP(names_1, off_1, pair_1); SNK_CHECK_GC(95);
+            SNK_DROP(names_1, off_1, pair_1); SNK_CHECK_GC(95);
 }
 
 bool lambda_closure_0::operator()(U* left, U* right)
@@ -268,7 +265,7 @@ void same(U* a, U* b)
     SNK_TRY {
         // L100: print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
         bool eq_1 = py::reflected(a, b, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-                SNK_KEEP(a, b); SNK_CHECK_GC(100);
+                SNK_CHECK_GC(100);
         Int _hash_1 = a->hash_();  SNK_CHECK(100);
         Int snk_u_1 = py::hash_result(_hash_1);  SNK_KEEP(snk_u_1); SNK_GC();
         list<U*> snk_u_2 = list<U*>{a, b};  SNK_KEEP(snk_u_2);
@@ -281,12 +278,11 @@ void same(U* a, U* b)
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(100);
         str _str_1 = a->str_();  SNK_CHECK(100);
         py::print(eq_1, snk_u_1, snk_u_2, tmp_1, _lt_1, _add_1, tmp_2, _str_1);
-                SNK_KEEP(_add_1, snk_u_1, snk_u_2, tmp_1, tmp_2); SNK_DROP(snk_u_2, tmp_1, tmp_2);
-                SNK_CHECK_GC(100);
+                SNK_DROP(snk_u_2, tmp_1, tmp_2); SNK_CHECK_GC(100);
     } SNK_EXCEPT(Bad, e) {
         // L102: print("Bad", e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(102);
-        py::print("Bad", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(102);
+        py::print("Bad", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(102);
     } SNK_END_TRY
 }
 

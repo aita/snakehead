@@ -115,18 +115,18 @@ void show(Int k)
         // L40: print(str((1, Bad())))
         str tmp_1 = str(py::repr_text(std::pair<Int, Bad*>{1, py::make<Bad>()}));
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(40);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(40);
     } else if (k == 3) {
         // L42: print(f"a{Bad()}b{k}")
         str _format_1 = bad_obj.make()->format_("");  SNK_KEEP(_format_1); SNK_CHECK_GC(42);
         str value_1 = py::format("a", _format_1, "b", k);
-                SNK_KEEP(value_1, _format_1, k); SNK_DROP(_format_1); SNK_CHECK_GC(42);
-        py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(42);
+                SNK_KEEP(value_1); SNK_DROP(_format_1); SNK_CHECK_GC(42);
+        py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(42);
     } else if (k == 4) {
         // L44: print(Box(Bad(), 1))
         str _str_1 = py::init_rooted(box_obj.make(), py::make<Bad>(), 1)->str_();
                 SNK_KEEP(_str_1); SNK_CHECK_GC(44);
-        py::print(_str_1);  SNK_KEEP(_str_1); SNK_DROP(_str_1); SNK_CHECK_GC(44);
+        py::print(_str_1);  SNK_DROP(_str_1); SNK_CHECK_GC(44);
     } else if (k == 5) {
         // L46: print([Odd(3)] == [Odd(3)])
         bool value_2 = py::py_eq(list<Odd*>{py::init(py::make<Odd>(), 3)},
@@ -144,7 +144,7 @@ void show(Int k)
         Int item_1{};
         SNK_REQUIRE(tmp_3.item(py::init(py::make<Odd>(), 1), item_1), 50);
                 SNK_KEEP(item_1); SNK_DROP(tmp_3); SNK_GC();
-        py::print(item_1);  SNK_KEEP(item_1); SNK_CHECK_GC(50);
+        py::print(item_1);  SNK_CHECK_GC(50);
     } else if (k == 8) {
         // L52: print(len({Odd(4): 1}))
         dict<Odd*, Int> tmp_4 = dict<Odd*, Int>{{py::init(py::make<Odd>(), 4), 1}};  SNK_CHECK(52);
@@ -154,7 +154,7 @@ void show(Int k)
         // L54: print([Odd(3)].index(Odd(2)))
         Int tmp_6 = py::py_index(list<Odd*>{py::init(py::make<Odd>(), 3)},
                 py::init(py::make<Odd>(), 2));  SNK_KEEP(tmp_6); SNK_CHECK_GC(54);
-        py::print(tmp_6);  SNK_KEEP(tmp_6); SNK_CHECK_GC(54);
+        py::print(tmp_6);  SNK_CHECK_GC(54);
     } else if (k == 10) {
         py::py_remove(list<Odd*>{py::init(py::make<Odd>(), 3)}, py::init(py::make<Odd>(), 2));
                 SNK_CHECK_GC(56);
@@ -163,13 +163,13 @@ void show(Int k)
         Int tmp_7 =
                 py::py_count(list<Odd*>{py::init(py::make<Odd>(), 2), py::init(py::make<Odd>(), 3)},
                 py::init(py::make<Odd>(), 1));  SNK_KEEP(tmp_7); SNK_CHECK_GC(58);
-        py::print(tmp_7);  SNK_KEEP(tmp_7); SNK_CHECK_GC(58);
+        py::print(tmp_7);  SNK_CHECK_GC(58);
     } else if (k == 12) {
         py::print("a\355\240\200", "b");  SNK_CHECK_GC(60);
     } else if (k == 13) {
         // L62: print("b", chr(0xD801))
         str tmp_8 = py::chr(55297);  SNK_KEEP(tmp_8); SNK_CHECK_GC(62);
-        py::print("b", tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(62);
+        py::print("b", tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(62);
     } else if (k == 14) {
         // L64: print(len({Odd(1), Odd(4)}))
         set<Odd*> tmp_9 = set<Odd*>{py::init(py::make<Odd>(), 1), py::init(py::make<Odd>(), 4)};
@@ -180,7 +180,7 @@ void show(Int k)
         // L66: print(repr([[Bad()]]), "after")
         str tmp_11 = str(repr_text(list<list<Bad*>>{list<Bad*>{py::make<Bad>()}}));
                 SNK_KEEP(tmp_11); SNK_CHECK_GC(66);
-        py::print(tmp_11, "after");  SNK_KEEP(tmp_11); SNK_DROP(tmp_11); SNK_CHECK_GC(66);
+        py::print(tmp_11, "after");  SNK_DROP(tmp_11); SNK_CHECK_GC(66);
     } else {
         py::print("end");  SNK_GC();
     }
@@ -201,7 +201,7 @@ void main()
                 // L77: print(k, type(e).__name__, e)
                 str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
                 str tmp_1 = py::exception_str(e);  SNK_CHECK(77);
-                py::print(k, snk_u, tmp_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(77);
+                py::print(k, snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(77);
             } SNK_END_TRY
         }
     }

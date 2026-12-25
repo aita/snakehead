@@ -68,8 +68,7 @@ bytes compress(bytes data, Int compresslevel, Optional<double> mtime)
     //         gzip_data[10:]])
     bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u);
     bytes tmp_3 = gzip_data.slice(0, 4);  SNK_KEEP(tmp_3);
-    bytes tmp_4 = py::int_to_bytes(seconds, 4, "little", false);
-            SNK_KEEP(tmp_4, seconds); SNK_CHECK(88);
+    bytes tmp_4 = py::int_to_bytes(seconds, 4, "little", false);  SNK_KEEP(tmp_4); SNK_CHECK(88);
     return snk_u.join(list<bytes>{tmp_3, tmp_4, gzip_data.slice(8, 9), py::bytes_literal<"\377">(),
             gzip_data.slice(10, py::int_constant<std::int64_t{9223372036854775807}>())});
 }

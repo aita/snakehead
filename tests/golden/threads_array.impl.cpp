@@ -42,12 +42,11 @@ void add(Int n, Int k)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(11);
-            py::array_append(py::load_global(threads_array::shared), k);
-                    SNK_KEEP(k); SNK_CHECK(12);
+            py::array_append(py::load_global(threads_array::shared), k);  SNK_CHECK(12);
             // L13: floats[k] += 1.0
             double item_1{};
             SNK_REQUIRE(py::load_global(threads_array::floats).item(k, item_1), 13);
@@ -66,8 +65,7 @@ void add(Int n, Int k)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(11);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                py::array_append(py::load_global(threads_array::shared), k);
-                        SNK_KEEP(k); SNK_CHECK(12);
+                py::array_append(py::load_global(threads_array::shared), k);  SNK_CHECK(12);
                 // L13: floats[k] += 1.0
                 double item_2{};
                 SNK_REQUIRE(py::load_global(threads_array::floats).item(k, item_2), 13);
@@ -111,7 +109,7 @@ void shuffle(Int n)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(21);
@@ -224,7 +222,7 @@ void main()
     }
             SNK_DROP(rest);
     py::print(snk_u, comp_2, py::load_global(threads_array::floats));
-            SNK_KEEP(comp_2, snk_u); SNK_DROP(comp_2); SNK_CHECK_GC(52);
+            SNK_DROP(comp_2); SNK_CHECK_GC(52);
     py::array_erase_slice(py::load_global(threads_array::shared), nullptr, nullptr);
             SNK_CHECK_GC(53);
     // L54: t = Thread(target=shuffle, args=(300,))
@@ -246,7 +244,7 @@ void main()
     Int snk_u_1 = py::len(py::load_global(threads_array::shared));  SNK_KEEP(snk_u_1);
     Int tmp_1 = py::list_min(py::array_tolist(py::load_global(threads_array::shared)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
-    py::print(snk_u_1, tmp_1);  SNK_KEEP(snk_u_1, tmp_1); SNK_CHECK_GC(60);
+    py::print(snk_u_1, tmp_1);  SNK_CHECK_GC(60);
 }
 
 // threads_array.py's top, which the initialisation runs.

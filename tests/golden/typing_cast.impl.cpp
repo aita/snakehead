@@ -120,11 +120,10 @@ void main()
             std::visit([](const auto& x) {
              return std::variant<Int, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, w));
-            SNK_KEEP(describe_1, w); SNK_DROP(w); SNK_CHECK_GC(55);
+            SNK_KEEP(describe_1); SNK_DROP(w); SNK_CHECK_GC(55);
     str describe_2 = typing_cast::describe(
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "x"});  SNK_CHECK(55);
-    py::print(describe_1, describe_2);
-            SNK_KEEP(describe_1); SNK_DROP(describe_1); SNK_CHECK_GC(55);
+    py::print(describe_1, describe_2);  SNK_DROP(describe_1); SNK_CHECK_GC(55);
     // L56: print(as_square(Square(1.5)).side)
     Square* as_square_1 = typing_cast::as_square(py::init(py::make<Square>(), 1.5));
             SNK_KEEP(as_square_1); SNK_CHECK(56);
@@ -134,15 +133,15 @@ void main()
     } SNK_EXCEPT(TypeError, e) {
         // L60: print("TypeError:", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
-        py::print("TypeError:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(60);
+        py::print("TypeError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(60);
     } SNK_END_TRY
     Shape* o = nullptr;  SNK_KEEP(o);
     SNK_TRY {
-        py::narrow_object<Shape, Shape>(o);  SNK_KEEP(o); SNK_CHECK_GC(63);
+        py::narrow_object<Shape, Shape>(o);  SNK_CHECK_GC(63);
     } SNK_EXCEPT(TypeError, e) {
         // L65: print("TypeError:", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(65);
-        py::print("TypeError:", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(65);
+        py::print("TypeError:", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(65);
     } SNK_END_GUARD  SNK_DROP(o); SNK_PASS();
     Any box = py::box(Int(41));  SNK_KEEP(box); SNK_GC();
     // L67: print(as_int(box) + 1)
@@ -162,33 +161,33 @@ void main()
             SNK_DROP(values);
     Any s = py::box(str("text"));  SNK_KEEP(s); SNK_GC();
     // L75: print(narrow(str, s).upper(), narrow(float, 2.5) * 2)
-    str tmp_4 = py::narrow_any_str(s);  SNK_KEEP(tmp_4, s); SNK_DROP(s); SNK_CHECK_GC(75);
+    str tmp_4 = py::narrow_any_str(s);  SNK_KEEP(tmp_4); SNK_DROP(s); SNK_CHECK_GC(75);
     py::print(tmp_4.upper(), 2.5 * 2.0);  SNK_DROP(tmp_4); SNK_CHECK_GC(75);
     Any xs = py::box(list<Any>{py::box(Int(1)), py::box(str("a"))});  SNK_KEEP(xs); SNK_GC();
     // L77: print(len(narrow(list, xs)))
-    list<Any> tmp_5 = py::narrow_any_list(xs);  SNK_KEEP(tmp_5, xs); SNK_DROP(xs); SNK_CHECK_GC(77);
+    list<Any> tmp_5 = py::narrow_any_list(xs);  SNK_KEEP(tmp_5); SNK_DROP(xs); SNK_CHECK_GC(77);
     py::print(py::len(tmp_5));  SNK_DROP(tmp_5); SNK_GC();
     std::variant<Int, str> u = std::variant<Int, str>{std::in_place_index<1>, "u"};  SNK_KEEP(u);
     // L79: print(narrow(str, u) + "!")
-    str tmp_6 = py::narrow_member<1>(u);  SNK_KEEP(tmp_6, u); SNK_CHECK_GC(79);
+    str tmp_6 = py::narrow_member<1>(u);  SNK_KEEP(tmp_6); SNK_CHECK_GC(79);
     py::print(tmp_6 + "!");  SNK_DROP(tmp_6); SNK_CHECK_GC(79);
     SNK_TRY {
-        py::narrow_member<0>(u);  SNK_KEEP(u); SNK_CHECK_GC(81);
+        py::narrow_member<0>(u);  SNK_CHECK_GC(81);
     } SNK_EXCEPT(TypeError, e) {
         // L83: print("TypeError:", e)
         str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(83);
-        py::print("TypeError:", tmp_7);  SNK_KEEP(tmp_7); SNK_DROP(tmp_7); SNK_CHECK_GC(83);
+        py::print("TypeError:", tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(83);
     } SNK_END_GUARD  SNK_DROP(u); SNK_PASS();
     Any sq = py::box(py::init(square_obj.make(), 2.0));  SNK_KEEP(sq); SNK_DROP(box); SNK_GC();
     // L85: print(narrow(Square, sq).area())
-    Square* tmp_8 = py::narrow_any_object<Square>(sq);  SNK_KEEP(tmp_8, sq); SNK_CHECK_GC(85);
+    Square* tmp_8 = py::narrow_any_object<Square>(sq);  SNK_KEEP(tmp_8); SNK_CHECK_GC(85);
     py::print(tmp_8->area());  SNK_DROP(tmp_8); SNK_GC();
     SNK_TRY {
-        py::narrow_any_object<Circle>(sq);  SNK_KEEP(sq); SNK_CHECK_GC(87);
+        py::narrow_any_object<Circle>(sq);  SNK_CHECK_GC(87);
     } SNK_EXCEPT(TypeError, e) {
         // L89: print("TypeError:", e)
         str tmp_9 = py::exception_str(e);  SNK_KEEP(tmp_9); SNK_CHECK_GC(89);
-        py::print("TypeError:", tmp_9);  SNK_KEEP(tmp_9); SNK_DROP(tmp_9); SNK_CHECK_GC(89);
+        py::print("TypeError:", tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(89);
     } SNK_END_TRY
 }
 

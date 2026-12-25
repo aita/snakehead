@@ -75,8 +75,7 @@ SNK_SMALL str show(std::variant<Int, str> x)
 
     if (x.index() == 0) {
         // L54: return "int " + str(x)
-        str value_1 = py::format("int ", *std::get_if<0>(&x));
-                SNK_KEEP(value_1, x); SNK_CHECK_GC(54);
+        str value_1 = py::format("int ", *std::get_if<0>(&x));  SNK_KEEP(value_1); SNK_CHECK_GC(54);
         return value_1;
     }
     return "str " + *std::get_if<1>(&x);
@@ -112,7 +111,7 @@ void main()
     // L67: print(g[(1, 2)], len(g))
     Int item_1{};
     SNK_REQUIRE(g.item(std::pair<Int, Int>{1, 2}, item_1), 67);  SNK_KEEP(item_1);
-    py::print(item_1, py::len(g));  SNK_KEEP(item_1); SNK_DROP(g); SNK_CHECK_GC(67);
+    py::print(item_1, py::len(g));  SNK_DROP(g); SNK_CHECK_GC(67);
     py::print(type_aliases::describe(
             type_aliases::first(list<Ship*>{py::init(py::make<Ship>(), "a"),
             py::init(py::make<Ship>(), "b")})),
@@ -122,17 +121,16 @@ void main()
             SNK_KEEP(show_1); SNK_CHECK(69);
     str show_2 = type_aliases::show(std::variant<Int, str>{std::in_place_index<1>, "x"});
             SNK_CHECK(69);
-    py::print(show_1, show_2);  SNK_KEEP(show_1); SNK_DROP(show_1); SNK_CHECK_GC(69);
+    py::print(show_1, show_2);  SNK_DROP(show_1); SNK_CHECK_GC(69);
     list<Box<Int>*> bs{py::init(py::make<Box<Int>>(), 1), py::init(py::make<Box<Int>>(), 2)};
             SNK_KEEP(bs);
     // L71: print(sum(b.item for b in bs))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     for (Box<Int>* b : bs) {  SNK_KEEP(b); SNK_POLL(71);
-        sum_of_comp += b->item;
-                SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
+        sum_of_comp += b->item;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
             SNK_DROP(bs);
-    py::print(sum_of_comp);  SNK_KEEP(sum_of_comp); SNK_CHECK_GC(71);
+    py::print(sum_of_comp);  SNK_CHECK_GC(71);
     dict<str, Ship*> names = dict<str, Ship*>{{"s", py::init(py::make<Ship>(), "s")}};
     // L73: print(names["s"].name, mode_name("run"))
     Ship* item_2 = nullptr;

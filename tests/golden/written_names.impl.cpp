@@ -265,10 +265,10 @@ void main()
     py::stack<Derived> derived_obj_1;  SNK_KEEP(derived_obj_1);
     py::stack<Derived> derived_obj_2;  SNK_KEEP(derived_obj_2);
     Words* w = words_obj.make(py::KeyOrder<4>{0, 1, 2, 3}, "t", "s", 3, 4);  SNK_KEEP(w); SNK_GC();
-    py::print(w);  SNK_KEEP(w); SNK_CHECK_GC(50);
+    py::print(w);  SNK_CHECK_GC(50);
     Words* v = words_obj_1.make(py::KeyOrder<4>{3, 2, 1, 0}, "t", "s", 3, 4);
             SNK_KEEP(v); SNK_GC();
-    py::print(v, w->eq_(v));  SNK_KEEP(v); SNK_DROP(v, w); SNK_CHECK_GC(52);
+    py::print(v, w->eq_(v));  SNK_DROP(v, w); SNK_CHECK_GC(52);
     py::print(py::init_rooted(pair_obj.make(), 1, 2)->eq_(py::init_rooted(pair_obj_1.make(), 1, 3)),
             py::init_rooted(pair_obj_2.make(), 1, 2)->eq_(py::init_rooted(pair_obj_3.make(), 1, 2)),
             py::init_rooted(pair_obj_4.make(), 1,
@@ -276,7 +276,7 @@ void main()
     Base* a = py::init_rooted(derived_obj.make(), 1, 2);  SNK_KEEP(a); SNK_GC();
     Base* b = py::init_rooted(derived_obj_1.make(), 1, 3);  SNK_KEEP(b); SNK_GC();
     py::print(a->eq_(b), a->eq_(py::init_rooted(derived_obj_2.make(), 1, 2)));
-            SNK_KEEP(b); SNK_DROP(a, b); SNK_GC();
+            SNK_DROP(a, b); SNK_GC();
     py::print(Point{1, 2}.lt_(Point{1, 3}), Point{1, 3}.le_(Point{1, 2}));  SNK_GC();
     // L58: print(list(counter(3)))
     list<Int> comp;  SNK_KEEP(comp);
@@ -286,7 +286,7 @@ void main()
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(counter_1); SNK_CHECK(58);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(58);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(58);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

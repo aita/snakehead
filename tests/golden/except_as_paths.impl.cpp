@@ -56,11 +56,11 @@ void assigned_each_pass(list<str> words)
     for (str w : words) {  SNK_KEEP(w); SNK_GC_POLL(28);
         ValueError* e = py::exception_with<ValueError>(py::box("before " + w));  SNK_KEEP(e);
         // L30: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(e); SNK_CHECK(30);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(30);
         py::print(tmp_1);  SNK_CHECK(30);
         SNK_TRY {
             // L32: print(int(w))
-            Int tmp_2 = py::parse_int(w);  SNK_KEEP(w); SNK_CHECK(32);
+            Int tmp_2 = py::parse_int(w);  SNK_CHECK(32);
             py::print(tmp_2);  SNK_CHECK(32);
         } SNK_EXCEPT(ValueError, e) {
             // L34: print("caught", e)
@@ -124,12 +124,12 @@ void snk_h_top()
     // L52: print(quiet(Node(4)))
     Int quiet_1 = except_as_paths::quiet(py::init(node_obj.make(), 4));
             SNK_KEEP(quiet_1); SNK_CHECK_GC(52);
-    py::print(quiet_1);  SNK_KEEP(quiet_1); SNK_CHECK_GC(52);
+    py::print(quiet_1);  SNK_CHECK_GC(52);
     // L53: print(swallowed(Node(5)), swallowed(None))
     Int swallowed_1 = except_as_paths::swallowed(py::init(node_obj_1.make(), 5));
             SNK_KEEP(swallowed_1); SNK_CHECK_GC(53);
     Int swallowed_2 = except_as_paths::swallowed(nullptr);  SNK_CHECK(53);
-    py::print(swallowed_1, swallowed_2);  SNK_KEEP(swallowed_1); SNK_CHECK_GC(53);
+    py::print(swallowed_1, swallowed_2);  SNK_CHECK_GC(53);
 }
 
 // The module's initialisation (except_as_paths.py's top): it runs once, at the first import of the

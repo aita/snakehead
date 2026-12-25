@@ -102,7 +102,7 @@ Int churn(Int n)
             SNK_ROOTS(kept, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(35);
@@ -163,7 +163,7 @@ void main()
     list<Report*> reports = comp;  SNK_KEEP(reports); SNK_DROP(comp);
     // L48: print(churn(200000))
     Int churn_1 = traceback_field::churn(200000);  SNK_KEEP(churn_1); SNK_CHECK_GC(48);
-    py::print(churn_1);  SNK_KEEP(churn_1); SNK_CHECK_GC(48);
+    py::print(churn_1);  SNK_CHECK_GC(48);
     for (Report* r : reports) {  SNK_KEEP(r); SNK_GC_POLL(49);
         // L50: r.tb = reports[(int(r.at * 2) + 1) % 50].tb
         Int tmp_1 = py::to_int(r->at * 2.0);  SNK_CHECK(50);
@@ -195,7 +195,7 @@ void main()
     for (Report* r_3 : reports) {  SNK_KEEP(r_3); SNK_GC_POLL(52);
         // L52: {" ".join(names(r.tb)) for r in reports}))
         list<str> names_1 = traceback_field::names(r_3->tb);  SNK_KEEP(names_1); SNK_CHECK(52);
-        comp_2.add(str(" ").join(names_1));  SNK_KEEP(names_1); SNK_DROP(names_1);
+        comp_2.add(str(" ").join(names_1));  SNK_DROP(names_1);
     }
             SNK_DROP(reports);
     py::print(sum_of_comp, comp_2.sorted());  SNK_DROP(comp_2); SNK_CHECK_GC(52);

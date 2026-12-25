@@ -151,7 +151,7 @@ void main()
             static_cast<std::int32_t>(100)));
     // L75: print(xs, total(xs), len(xs))
     Int total_1 = fixed_width::total(xs);  SNK_KEEP(total_1); SNK_CHECK(75);
-    py::print(xs, total_1, py::len(xs));  SNK_KEEP(total_1, xs); SNK_DROP(xs); SNK_CHECK_GC(75);
+    py::print(xs, total_1, py::len(xs));  SNK_DROP(xs); SNK_CHECK_GC(75);
     // L76: print(halve(u16(65535)), big(3), i8(-128), u32(4000000000) + 1)
     std::uint16_t halve_1 = fixed_width::halve(static_cast<std::uint16_t>(65535));  SNK_CHECK(76);
     std::int64_t big_1 = fixed_width::big(3);  SNK_CHECK(76);
@@ -170,8 +170,7 @@ void main()
             static_cast<double>(static_cast<float>(0.1)) == 0.1);  SNK_GC();
     list<float> floats{static_cast<float>(0.5), static_cast<float>(0.33333333333333331)};
             SNK_KEEP(floats);
-    py::print(floats, static_cast<double>(floats.unchecked(1)) * 3.0);
-            SNK_KEEP(floats); SNK_DROP(floats); SNK_GC();
+    py::print(floats, static_cast<double>(floats.unchecked(1)) * 3.0);  SNK_DROP(floats); SNK_GC();
     py::print(static_cast<std::int64_t>(
             static_cast<std::int32_t>(static_cast<std::uint32_t>(2147483647 +
             py::len(py::sys::argv).value()))));  SNK_GC();

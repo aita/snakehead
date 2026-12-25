@@ -120,8 +120,7 @@ void go(Any a, Int k)
         // L27: print(type(e).__name__, e)
         str snk_u_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_2); SNK_GC();
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
-        py::print(snk_u_2, tmp_2);
-                SNK_KEEP(snk_u_2, tmp_2); SNK_DROP(snk_u_2, tmp_2); SNK_CHECK_GC(27);
+        py::print(snk_u_2, tmp_2);  SNK_DROP(snk_u_2, tmp_2); SNK_CHECK_GC(27);
     } SNK_END_TRY
 }
 

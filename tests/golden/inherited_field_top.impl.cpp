@@ -47,7 +47,7 @@ void snk_h_top()
     // L20: print(d.n, d.label())
     Int snk_u = inherited_field_top::d->n;  SNK_KEEP(snk_u);
     str label_1 = inherited_field_top::d->label();  SNK_CHECK(20);
-    py::print(snk_u, label_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(20);
+    py::print(snk_u, label_1);  SNK_CHECK_GC(20);
 }
 
 // The module's initialisation (inherited_field_top.py's top): it runs once, at the first import of

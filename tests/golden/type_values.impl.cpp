@@ -166,12 +166,12 @@ void main()
                 SNK_DROP(tcall_type);
         Shape* s = tcall_value;  SNK_KEEP(s); SNK_DROP(tcall_value);
         // L50: print(k.__name__, s.area(), isinstance(s, Square), type(s) is k)
-        str snk_u = py::type_attr_name(k);  SNK_KEEP(snk_u, k);
+        str snk_u = py::type_attr_name(k);  SNK_KEEP(snk_u);
         Int area_1 = s->area();  SNK_KEEP(area_1);
         py::print(snk_u, area_1, py::is<Square>(s), py::type_of(s) == k);
-                SNK_KEEP(area_1, snk_u); SNK_DROP(s, snk_u); SNK_CHECK(50);
+                SNK_DROP(s, snk_u); SNK_CHECK(50);
     }
-    py::print(kinds);  SNK_KEEP(kinds); SNK_CHECK_GC(51);
+    py::print(kinds);  SNK_CHECK_GC(51);
     Factory* f = py::init_rooted(py::make<Factory>(), &Square::descriptor, nullptr);
             SNK_KEEP(f); SNK_GC();
     // L53: print(f.make(4).area(), f.fallback is None)
@@ -184,22 +184,22 @@ void main()
     str snk_u_1 = py::type_attr_name(pick_1);  SNK_KEEP(snk_u_1); SNK_GC();
     Shape* make_2 = type_values::make(&Square::descriptor, 5);  SNK_CHECK(55);
     Int area_3 = make_2->area();
-    py::print(snk_u_1, area_3);  SNK_KEEP(snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK_GC(55);
+    py::print(snk_u_1, area_3);  SNK_DROP(snk_u_1); SNK_CHECK_GC(55);
     const py::Descriptor* t = type_values::pick("square");  SNK_KEEP(t); SNK_CHECK(56);
     py::print(t == &Square::descriptor, t != &Line::descriptor,
             py::is_subtype(t, &Shape::descriptor), py::is_subtype(&Shape::descriptor, t));
-            SNK_KEEP(t); SNK_DROP(t); SNK_GC();
+            SNK_DROP(t); SNK_GC();
     Any a = py::box(&Square::descriptor);  SNK_KEEP(a); SNK_GC();
     py::print(py::any_is(a, py::box(&Square::descriptor)),
-            py::any_is(a, py::box(&Line::descriptor)));  SNK_KEEP(a); SNK_DROP(a); SNK_GC();
+            py::any_is(a, py::box(&Line::descriptor)));  SNK_DROP(a); SNK_GC();
     const py::Descriptor* e = &Color_type_;  SNK_KEEP(e);
-    py::print(py::type_attr_name(e));  SNK_KEEP(e); SNK_DROP(e); SNK_CHECK_GC(61);
+    py::print(py::type_attr_name(e));  SNK_DROP(e); SNK_CHECK_GC(61);
     const py::Descriptor* i = &py::int_type;  SNK_KEEP(i);
-    py::print(py::type_attr_name(i), py::type_repr(i));  SNK_KEEP(i); SNK_DROP(i); SNK_CHECK_GC(63);
+    py::print(py::type_attr_name(i), py::type_repr(i));  SNK_DROP(i); SNK_CHECK_GC(63);
     // L64: print(kinds[0])
     const py::Descriptor* item_1 = nullptr;
     SNK_REQUIRE(kinds.item(0, item_1), 64);  SNK_KEEP(item_1); SNK_DROP(kinds);
-    py::print(py::type_repr(item_1));  SNK_KEEP(item_1); SNK_DROP(item_1); SNK_CHECK_GC(64);
+    py::print(py::type_repr(item_1));  SNK_DROP(item_1); SNK_CHECK_GC(64);
     py::print(py::type_attr_name(f->kind), py::type_attr_module(f->kind));
             SNK_DROP(f); SNK_CHECK_GC(65);
 }

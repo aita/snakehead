@@ -31,17 +31,17 @@ f 100 107 42 last
 110 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
 123 47 for s in shapes:
 129 48 print(s.label, s.area)
-137 49 print(shapes[0], shapes[0].area * 2)
-142 50 c = Counter()
-146 51 print(c.total, c.first)
-149 52 c.items.append(5)
-150 53 c.items.append(7)
-152 54 print(c.total, c.first, c.last)
-158 55 c2 = Counter()
-161 56 try:
-163 57 print(c2.last)
-l 162 165
-167 59 print("IndexError", e)
-l 166 169
-f 111 170 1 <module>
-174 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
+136 49 print(shapes[0], shapes[0].area * 2)
+141 50 c = Counter()
+145 51 print(c.total, c.first)
+147 52 c.items.append(5)
+148 53 c.items.append(7)
+150 54 print(c.total, c.first, c.last)
+155 55 c2 = Counter()
+158 56 try:
+160 57 print(c2.last)
+l 159 162
+164 59 print("IndexError", e)
+l 163 166
+f 111 167 1 <module>
+171 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]

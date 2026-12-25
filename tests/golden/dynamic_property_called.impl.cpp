@@ -112,14 +112,13 @@ void main()
     Any tmp_6 = py::dyn::callmethod(site_g_2, d, {py::box(Int(2))});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(27);
     py::print(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
-            SNK_KEEP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
             SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(27);
     SNK_TRY {
         py::dyn::callmethod(site_f_3, e1, {});  SNK_CHECK(29);
     } SNK_EXCEPT(TypeError, e) {
         // L31: print(e)
         str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(31);
-        py::print(tmp_7);  SNK_KEEP(tmp_7); SNK_DROP(tmp_7); SNK_CHECK_GC(31);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(31);
     } SNK_END_TRY
 }
 

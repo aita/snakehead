@@ -84,7 +84,7 @@ SNK_SMALL str _decorated_show(P* p, Int n)
 {
     SNK_DEF("show", 27, str);  SNK_ROOTS(p, n, (str) value_1);
 
-    py::print("show", p, n);  SNK_KEEP(n, p); SNK_CHECK_GC(29);
+    py::print("show", p, n);  SNK_CHECK_GC(29);
     // L30: return p.y * n
     str value_1 = p->y * n;  SNK_KEEP(value_1); SNK_DROP(n, p); SNK_CHECK_GC(30);
     return value_1;
@@ -102,8 +102,7 @@ str snk_h_cached_show(Int how, P* p, Int n)
     std::tuple<Int, P*, Int> key = std::tuple<Int, P*, Int>{how, p, n};
             SNK_ROOTS_IN(py::ctx(), p, n, key, (str) item_1);
 
-    if (functools_cache_objects::snk_h_cache_show.contains(key)) {  SNK_KEEP(key);
-
+    if (functools_cache_objects::snk_h_cache_show.contains(key)) {
         functools_cache_objects::snk_h_hits_show += 1;
         functools_cache_objects::snk_h_hits_show =
                 py::stored_global<Int>(functools_cache_objects::snk_h_hits_show);
@@ -113,7 +112,6 @@ str snk_h_cached_show(Int how, P* p, Int n)
         SNK_REQUIRE(functools_cache_objects::snk_h_cache_show.item(key, item_1), 27);
                 SNK_KEEP(item_1);
         return item_1;
-    } else {  SNK_KEEP(key);
     }
 
     functools_cache_objects::snk_h_misses_show += 1;
@@ -193,15 +191,14 @@ Int snk_h_cached_double(Int how, Q* q, Int k)
     Int result;  SNK_ROOTS_IN(py::ctx(), q, k, key, result, (Int) tmp_3);
     // L33: functools.lru_cache(maxsize=3, typed=False)
 
-    bool tmp_1 = functools_cache_objects::snk_h_cache_double.contains(key);
-            SNK_KEEP(key); SNK_CHECK(33);
+    bool tmp_1 = functools_cache_objects::snk_h_cache_double.contains(key);  SNK_CHECK(33);
     if (tmp_1) {
         functools_cache_objects::snk_h_hits_double += 1;
         functools_cache_objects::snk_h_hits_double =
                 py::stored_global<Int>(functools_cache_objects::snk_h_hits_double);
 
         result = functools_cache_objects::snk_h_cache_double.pop(key);
-                SNK_KEEP(result, key); SNK_CHECK(33);
+                SNK_KEEP(result); SNK_CHECK(33);
 
         functools_cache_objects::snk_h_cache_double.set(key, result);  SNK_CHECK(33);
 
@@ -216,8 +213,7 @@ Int snk_h_cached_double(Int how, Q* q, Int k)
             SNK_KEEP(result); SNK_DROP(k, q); SNK_CHECK(33);
 
     // L33: functools.lru_cache(maxsize=3, typed=False)
-    bool tmp_2 = !functools_cache_objects::snk_h_cache_double.contains(key);
-            SNK_KEEP(key); SNK_CHECK(33);
+    bool tmp_2 = !functools_cache_objects::snk_h_cache_double.contains(key);  SNK_CHECK(33);
     if (tmp_2) {
         // L33: functools.lru_cache(maxsize=3, typed=False)
         Int tmp_3 = py::len(functools_cache_objects::snk_h_cache_double);
@@ -301,8 +297,7 @@ list<Int> snk_h_cached_edges(Int how, Int n)
 
     std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), n, key);
 
-    if (functools_cache_objects::snk_h_cache_edges.contains(key)) {  SNK_KEEP(key);
-
+    if (functools_cache_objects::snk_h_cache_edges.contains(key)) {
         functools_cache_objects::snk_h_hits_edges += 1;
         functools_cache_objects::snk_h_hits_edges =
                 py::stored_global<Int>(functools_cache_objects::snk_h_hits_edges);
@@ -311,7 +306,6 @@ list<Int> snk_h_cached_edges(Int how, Int n)
         list<Int> item_1 = py::unfilled<list<Int>>();
         SNK_REQUIRE(functools_cache_objects::snk_h_cache_edges.item(key, item_1), 39);
         return item_1;
-    } else {  SNK_KEEP(key);
     }
 
     functools_cache_objects::snk_h_misses_edges += 1;
@@ -391,8 +385,7 @@ Int snk_h_cached_words(Int how, std::pair<str, Int> xs, frozenset<Int> fs)
             std::tuple<Int, std::pair<str, Int>, frozenset<Int>>{how, xs, fs};
             SNK_ROOTS_IN(py::ctx(), xs, fs, key);
 
-    if (functools_cache_objects::snk_h_cache_words.contains(key)) {  SNK_KEEP(key);
-
+    if (functools_cache_objects::snk_h_cache_words.contains(key)) {
         functools_cache_objects::snk_h_hits_words += 1;
         functools_cache_objects::snk_h_hits_words =
                 py::stored_global<Int>(functools_cache_objects::snk_h_hits_words);
@@ -401,7 +394,6 @@ Int snk_h_cached_words(Int how, std::pair<str, Int> xs, frozenset<Int> fs)
         Int item_1{};
         SNK_REQUIRE(functools_cache_objects::snk_h_cache_words.item(key, item_1), 44);
         return item_1;
-    } else {  SNK_KEEP(key);
     }
 
     functools_cache_objects::snk_h_misses_words += 1;
@@ -528,8 +520,7 @@ void snk_h_top()
             py::init(py::make<Q>(), 3), 3);  SNK_KEEP(cached_double_1); SNK_CHECK(57);
     ::snk::functools::CacheInfo* info_double_1 = functools_cache_objects::snk_h_info_double();
             SNK_CHECK(57);
-    py::print(twice_1, twice_2, cached_double_1, info_double_1);
-            SNK_KEEP(cached_double_1, twice_1, twice_2); SNK_CHECK_GC(57);
+    py::print(twice_1, twice_2, cached_double_1, info_double_1);  SNK_CHECK_GC(57);
     // L58: edges(1).append(5)
     list<Int> cached_edges_1 = functools_cache_objects::snk_h_cached_edges(2, 1);  SNK_CHECK(58);
     cached_edges_1.append(5);
@@ -537,8 +528,7 @@ void snk_h_top()
     list<Int> cached_edges_2 = functools_cache_objects::snk_h_cached_edges(2, 1);
             SNK_KEEP(cached_edges_2); SNK_CHECK(59);
     list<Int> cached_edges_3 = functools_cache_objects::snk_h_cached_edges(2, 2);  SNK_CHECK(59);
-    py::print(cached_edges_2, cached_edges_3);
-            SNK_KEEP(cached_edges_2); SNK_DROP(cached_edges_2); SNK_CHECK_GC(59);
+    py::print(cached_edges_2, cached_edges_3);  SNK_DROP(cached_edges_2); SNK_CHECK_GC(59);
     // L60: print(words(("a", 1), frozenset([1, 2])), words(("a", 1), frozenset([2, 1])))
     std::pair<str, Int> xs = std::pair<str, Int>{"a", 1};  SNK_KEEP(xs);
     frozenset<Int> tmp_1 = py::frozenset_of(list<Int>{1, 2});  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
@@ -548,7 +538,7 @@ void snk_h_top()
     frozenset<Int> tmp_2 = py::frozenset_of(list<Int>{2, 1});  SNK_KEEP(tmp_2); SNK_CHECK_GC(60);
     Int cached_words_2 = functools_cache_objects::snk_h_cached_words(3, xs_1, tmp_2);
             SNK_DROP(tmp_2, xs_1); SNK_CHECK(60);
-    py::print(cached_words_1, cached_words_2);  SNK_KEEP(cached_words_1); SNK_CHECK_GC(60);
+    py::print(cached_words_1, cached_words_2);  SNK_CHECK_GC(60);
 }
 
 // The module's initialisation (functools_cache_objects.py's top): it runs once, at the first import

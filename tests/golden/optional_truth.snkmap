@@ -25,36 +25,36 @@ f 45 54 16 names
 f 58 72 24 second
 75 30 def text(s: str | None) -> str:
 79 31 assert s
-84 32 return s.upper()
-f 76 85 30 text
-88 35 def size(s: str | None) -> int:
-90 36 return len(s) if s else -1
-94 39 def early(s: str | None, k: int | None) -> int:
-96 40 if not s or not k:
-97 41 return 0
-99 42 return len(s) * k
-103 45 def picked(xs: list[str | None]) -> list[str]:
-107 46 return [x.upper() for x in xs if x]
-f 104 115 45 picked
-118 49 def main() -> None:
-127 50 n = Node("a", Node("b", None))
-130 51 print(names(n), names(None), second(n), second(n.next), second(None))
-139 52 print(text("x"), size("abc"), size(None), size(""), early("ab", 3), early("", 3), early("ab", None))
-148 53 try:
-149 54 text("")
-l 149 150
-151 56 print("assert")
-l 151 152
-154 57 print(picked(["a", None, "", "b"]))
-158 58 r = "old"
-160 59 r = give(None) or r
-166 60 r = give("new") or r
-171 61 print(r)
-172 62 k = 3
-173 63 k = k and k - 1
-174 64 k = 0 or k
-175 65 print(k)
-176 66 last: str | None = "z"
-178 67 last = last and give(last + "!")
-188 68 print(last)
-f 119 189 49 main
+83 32 return s.upper()
+f 76 84 30 text
+87 35 def size(s: str | None) -> int:
+89 36 return len(s) if s else -1
+93 39 def early(s: str | None, k: int | None) -> int:
+95 40 if not s or not k:
+96 41 return 0
+98 42 return len(s) * k
+102 45 def picked(xs: list[str | None]) -> list[str]:
+106 46 return [x.upper() for x in xs if x]
+f 103 113 45 picked
+116 49 def main() -> None:
+125 50 n = Node("a", Node("b", None))
+128 51 print(names(n), names(None), second(n), second(n.next), second(None))
+136 52 print(text("x"), size("abc"), size(None), size(""), early("ab", 3), early("", 3), early("ab", None))
+145 53 try:
+146 54 text("")
+l 146 147
+148 56 print("assert")
+l 148 149
+151 57 print(picked(["a", None, "", "b"]))
+155 58 r = "old"
+157 59 r = give(None) or r
+163 60 r = give("new") or r
+168 61 print(r)
+169 62 k = 3
+170 63 k = k and k - 1
+171 64 k = 0 or k
+172 65 print(k)
+173 66 last: str | None = "z"
+175 67 last = last and give(last + "!")
+185 68 print(last)
+f 117 186 49 main

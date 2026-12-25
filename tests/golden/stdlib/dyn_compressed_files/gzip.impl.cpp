@@ -387,25 +387,22 @@ void GzipFile::init_(std::variant<::snk::snakehead_files::PathLike*, str, std::m
             (char32_t) code_1, (::snk::zlib::Compress_*) deflate, (::snk::io::BinaryBase_*) value_1,
             (GzipReader_*) value_2);
 
-    if (mode != none && ((*mode).contains("t") || (*mode).contains("U"))) {  SNK_KEEP(mode);
+    if (mode != none && ((*mode).contains("t") || (*mode).contains("U"))) {
         // L227: raise ValueError(f"Invalid mode: {mode!r}")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(py::format("Invalid mode: ", py::repr(*mode)))), 227);
-    } else {  SNK_KEEP(mode);
     }
     str kind = "rb";  SNK_KEEP(kind);
-    if (py::truthy(mode)) {  SNK_KEEP(mode);
-        kind = (*mode).contains("b") ? *mode : *mode + "b";  SNK_KEEP(kind, mode);
-    } else {  SNK_KEEP(mode);
-        if (py::is<::snk::io::BufferedFile>(fileobj)) {
-            kind = static_cast<::snk::io::BufferedFile*>(fileobj)->mode();  SNK_KEEP(kind);
-        }
+    if (py::truthy(mode)) {
+        kind = (*mode).contains("b") ? *mode : *mode + "b";  SNK_KEEP(kind);
+    } else if (py::is<::snk::io::BufferedFile>(fileobj)) {
+        kind = static_cast<::snk::io::BufferedFile*>(fileobj)->mode();  SNK_KEEP(kind);
     }
     str name = "";  SNK_KEEP(name);
     if (filename != none) {
         name = ::snk::snakehead_files::fspath(
                 py::union_cast<std::variant<::snk::snakehead_files::PathLike*, str>>(filename));
-                SNK_KEEP(name, filename);
+                SNK_KEEP(name);
     } else if (py::is<::snk::io::BufferedFile>(fileobj)) {
         name = static_cast<::snk::io::BufferedFile*>(fileobj)->name();
                 SNK_KEEP(name); SNK_CHECK(237);
@@ -568,8 +565,7 @@ void GzipFile::_write_header(Int compresslevel, Optional<double> mtime)
     bytes tmp_4 = py::bytes_literal<"\037\213\010">();  SNK_KEEP(tmp_4);
     bytes tmp_5 = py::len(name) != 0 ? py::bytes_literal<"\010">() : py::bytes_literal<"\000">();
             SNK_KEEP(tmp_5);
-    bytes tmp_6 = py::int_to_bytes(seconds, 4, "little", false);
-            SNK_KEEP(tmp_6, seconds); SNK_CHECK(296);
+    bytes tmp_6 = py::int_to_bytes(seconds, 4, "little", false);  SNK_KEEP(tmp_6); SNK_CHECK(296);
     self_1->write(
             snk_u.join(list<bytes>{tmp_4, tmp_5, tmp_6, effort, py::bytes_literal<"\377">(),
             py::len(name) != 0 ? name + py::bytes_literal<"\000">() : py::bytes_literal<"">()}));
@@ -883,7 +879,7 @@ std::variant<GzipFile*, ::snk::io::TextIOWrapper*> open(
                 std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                 std::in_place_index<2>}, Optional<str>{py::some, kind}, compresslevel,
                 *std::get_if<1>(&filename), Optional<double>{py::nothing});
-                SNK_KEEP(file, filename); SNK_CHECK(424);
+                SNK_KEEP(file); SNK_CHECK(424);
     } else {
         file = py::init_rooted(py::make<GzipFile>(),
                 std::visit([](const auto& x) {
@@ -891,7 +887,7 @@ std::variant<GzipFile*, ::snk::io::TextIOWrapper*> open(
                 std::in_place_type<std::decay_t<decltype(x)>>, x}; },
                 py::union_cast<std::variant<::snk::snakehead_files::PathLike*, str>>(filename)),
                 Optional<str>{py::some, kind}, compresslevel, nullptr,
-                Optional<double>{py::nothing});  SNK_KEEP(file, filename); SNK_CHECK(426);
+                Optional<double>{py::nothing});  SNK_KEEP(file); SNK_CHECK(426);
     }
             SNK_DROP(compresslevel, kind, mode);
     if (text) {

@@ -98,14 +98,13 @@ void show(P* p)
     SNK_ROOTS(p, (str) print_arg1, (list<P*>) print_arg2, (str) print_arg3);
 
     // L39: print(p, repr(p), [p], f"{p}")
-    str print_arg1 = str(repr_text(p));  SNK_KEEP(print_arg1, p); SNK_CHECK_GC(39);
+    str print_arg1 = str(repr_text(p));  SNK_KEEP(print_arg1); SNK_CHECK_GC(39);
     list<P*> print_arg2{p};  SNK_KEEP(print_arg2);
     // L39: print(p, repr(p), [p], f"{p}")
     str _format_1 = p->format_("");  SNK_CHECK(39);
     str print_arg3 = py::format(_format_1);  SNK_KEEP(print_arg3); SNK_GC();
     str print_text0 = p->str_();  SNK_DROP(p); SNK_CHECK(39);
     py::print(print_text0, print_arg1, print_arg2, print_arg3);
-            SNK_KEEP(print_arg1, print_arg2, print_arg3);
             SNK_DROP(print_arg1, print_arg2, print_arg3); SNK_CHECK_GC(39);
 }
 

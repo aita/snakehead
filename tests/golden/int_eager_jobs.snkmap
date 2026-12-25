@@ -16,11 +16,11 @@ f 28 64 7 total
 67 16 def main() -> None:
 73 17 ex = InterpreterPoolExecutor()
 74 18 futures = [ex.submit(total, 2**70 + k, 20000) for k in range(1, 9)]
-87 19 whole = 0
-88 20 for f in futures:
-89 21 r = f.result()
-90 22 whole = whole + r
-91 23 print(r % 1000000007)
-94 24 print(whole)
-95 25 ex.shutdown()
-f 68 96 16 main
+86 19 whole = 0
+87 20 for f in futures:
+88 21 r = f.result()
+89 22 whole = whole + r
+90 23 print(r % 1000000007)
+93 24 print(whole)
+94 25 ex.shutdown()
+f 68 95 16 main

@@ -97,7 +97,7 @@ str show_closure_1::operator()(Int n, str sep, str end, double f, Optional<Int> 
     // L18: return f"{self.name}{extra}{n}{sep}{f}{o}{end}"
     str value_1 = py::format(self_->name, extra, n, sep, f,
             closure_default_captures::union_text_(o), end);
-            SNK_KEEP(value_1, n, sep, end); SNK_DROP(end, n, o, sep); SNK_CHECK_GC(18);
+            SNK_KEEP(value_1); SNK_DROP(end, n, o, sep); SNK_CHECK_GC(18);
     return value_1;
 }
 
@@ -139,12 +139,11 @@ void snk_h_top()
     str texts_1 = closure_default_captures::b->texts("x");  SNK_KEEP(texts_1); SNK_CHECK(51);
     Int made_1 = closure_default_captures::b->made();  SNK_KEEP(made_1); SNK_CHECK(51);
     Int cm_1 = py::class_object<Base>()->cm(1);  SNK_KEEP(cm_1); SNK_CHECK_GC(51);
-    py::print(go_1, texts_1, made_1, cm_1);
-            SNK_KEEP(cm_1, go_1, made_1, texts_1); SNK_DROP(texts_1); SNK_CHECK_GC(51);
+    py::print(go_1, texts_1, made_1, cm_1);  SNK_DROP(texts_1); SNK_CHECK_GC(51);
     // L52: print(Box("a").get(1), Box(3).get(0))
     list<str> get_1 = py::init(py::make<Box<str>>(), "a")->get(1);  SNK_KEEP(get_1); SNK_CHECK(52);
     list<Int> get_2 = py::init(py::make<Box<Int>>(), 3)->get(0);  SNK_CHECK(52);
-    py::print(get_1, get_2);  SNK_KEEP(get_1); SNK_DROP(get_1); SNK_CHECK_GC(52);
+    py::print(get_1, get_2);  SNK_DROP(get_1); SNK_CHECK_GC(52);
 }
 
 // The module's initialisation (closure_default_captures.py's top): it runs once, at the first

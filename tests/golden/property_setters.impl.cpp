@@ -130,8 +130,7 @@ SNK_SMALL void Account::snk_h_set_tags(list<str> value)
 {
     SNK_DEF("tags", 58, void);  SNK_ROOTS(this, value);
 
-    this->owner = py::stored<str>(this, str(",").join(value));
-            SNK_KEEP(value); SNK_DROP(value); SNK_GC();
+    this->owner = py::stored<str>(this, str(",").join(value));  SNK_DROP(value); SNK_GC();
 }
 
 // L62: def euros(self) -> int:
@@ -192,7 +191,7 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L90: print("ValueError", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(90);
-        py::print("ValueError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(90);
+        py::print("ValueError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(90);
     } SNK_END_TRY
     // L91: print(t.celsius)
     double celsius_4 = t->celsius();  SNK_DROP(t); SNK_CHECK(91);

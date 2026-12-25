@@ -68,7 +68,7 @@ void work(Int n)
                     SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                        SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                        SNK_KEEP(i_range_1);
                 Int i_big_1;  SNK_KEEP(i_big_1);
                 for (; i_range_1.next(i_big_1); ) {
                             SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(25);
@@ -160,8 +160,7 @@ void main()
             comp.append(py::small(i), py::Asked{comp_own_1});
         }
     }
-    py::load_global(heap_figures_threads::LONG).extend(comp);
-            SNK_KEEP(comp); SNK_DROP(comp); SNK_GC();
+    py::load_global(heap_figures_threads::LONG).extend(comp);  SNK_DROP(comp); SNK_GC();
     list<str> texts;  SNK_KEEP(texts);
     // L45: ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda:
     //         texts.append(late(4))) for _ in range(3)]
@@ -227,10 +226,9 @@ void main()
     py::print(py::load_global(heap_figures_threads::OK), snk_u, comp_4,
             py::len(py::load_global(heap_figures_threads::LONG)),
             py::list_sum(py::load_global(heap_figures_threads::LONG).slice(20, 30)));
-            SNK_KEEP(snk_u); SNK_CHECK_GC(52);
+            SNK_CHECK_GC(52);
     py::print(texts, h.shared_collections >= 0, h.shared_bytes >= 0,
-            h.longest_pause_us >= h.last_pause_us);
-            SNK_KEEP(texts); SNK_DROP(h, texts); SNK_CHECK_GC(53);
+            h.longest_pause_us >= h.last_pause_us);  SNK_DROP(h, texts); SNK_CHECK_GC(53);
 }
 
 // heap_figures_threads.py's top, which the initialisation runs.

@@ -1702,7 +1702,7 @@ void snk_h_top()
     {
         auto&& held = str("123456789¹²³").chars();  SNK_KEEP(held);
         for (str c : held) {  SNK_KEEP(c);
-            comp.append(py::format("COM", c));  SNK_KEEP(c);
+            comp.append(py::format("COM", c));
         }
     }
     list<str> tmp_2 = tmp_1 + comp;  SNK_KEEP(tmp_2); SNK_DROP(comp, tmp_1);
@@ -1710,7 +1710,7 @@ void snk_h_top()
     {
         auto&& held_2 = str("123456789¹²³").chars();  SNK_KEEP(held_2);
         for (str c_2 : held_2) {  SNK_KEEP(c_2);
-            comp_2.append(py::format("LPT", c_2));  SNK_KEEP(c_2);
+            comp_2.append(py::format("LPT", c_2));
         }
     }
     frozenset<str> tmp_3 = py::frozenset_of(tmp_2 + comp_2);  SNK_CHECK(169);

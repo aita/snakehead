@@ -228,7 +228,7 @@ void through(A* a)
     Int dflt_h_1 = a->snk_h_dflt_h(1, 0);  SNK_CHECK(38);
     Int h_1 = a->h(1);
     py::print(dflt_f_1, dflt_f_2, dflt_f_3, dflt_g_1, dflt_h_1, h_1);
-            SNK_KEEP(dflt_f_1, dflt_f_2); SNK_DROP(dflt_f_1, dflt_f_2); SNK_CHECK_GC(38);
+            SNK_DROP(dflt_f_1, dflt_f_2); SNK_CHECK_GC(38);
     a->snk_h_dflt_show(1, 7);  SNK_CHECK(39);
 }
 
@@ -251,13 +251,12 @@ void main()
     B* b = b_obj_1.make();  SNK_KEEP(b); SNK_GC();
     // L47: print(b.f(), b.g(), b.h())
     str dflt_f_1 = b->snk_h_dflt_f(3, 5, "a");  SNK_KEEP(dflt_f_1); SNK_CHECK(47);
-    py::print(dflt_f_1, b->g(2.5), b->h(3));
-            SNK_KEEP(dflt_f_1); SNK_DROP(b, dflt_f_1); SNK_CHECK_GC(47);
+    py::print(dflt_f_1, b->g(2.5), b->h(3));  SNK_DROP(b, dflt_f_1); SNK_CHECK_GC(47);
     B* c = c_obj_1.make();  SNK_KEEP(c); SNK_GC();
     // L49: print(c.f(), c.f(x=4))
     str dflt_f_2 = c->snk_h_dflt_f(3, 5, "a");  SNK_KEEP(dflt_f_2); SNK_CHECK(49);
     str dflt_f_3 = c->snk_h_dflt_f(2, 4, "a");  SNK_DROP(c); SNK_CHECK(49);
-    py::print(dflt_f_2, dflt_f_3);  SNK_KEEP(dflt_f_2); SNK_DROP(dflt_f_2); SNK_CHECK_GC(49);
+    py::print(dflt_f_2, dflt_f_3);  SNK_DROP(dflt_f_2); SNK_CHECK_GC(49);
     list<A*> items{py::make<A>(), py::make<B>(), py::make<C>()};  SNK_KEEP(items);
     for (A* it : items) {  SNK_KEEP(it); SNK_GC_POLL(51);
         // L52: print(it.f(), it.g())

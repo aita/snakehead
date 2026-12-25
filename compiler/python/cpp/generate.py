@@ -9,7 +9,7 @@ from dataclasses import dataclass, replace
 from cpp.cpp import File
 from cpp.cycle_unit import CycleMember, forwarding_header, forwarding_module, line_namespaces, merge
 from cpp.emit import FuncRecord, LambdaRecord, Printed, Record, StmtRecord, print_file, record_line
-from cpp.spelling import give, names_of
+from cpp.spelling import give, mentions, names_of
 from cpp.split import entry_point, split, split_module
 from cpp.tree_json import Cycle, Module, Program
 
@@ -124,12 +124,13 @@ class Generator:
         """An interface unit, importing of the program's modules only those its text names, and
         including <cstdint> only where it names a type of it (Build.interface_cstdint)."""
         printed = print_file(f)
+        within = self.namespaces(unit)
         needed: list[str] = []
         for i in f.imports:
             if (
                 (i not in self.names and i not in self.cycles)
                 or i == unit
-                or any("::" + ns + "::" in printed.text for ns in self.namespaces(i))
+                or any(mentions(within, printed.text, ns) for ns in self.namespaces(i))
             ):
                 needed.append(i)
         includes = f.includes

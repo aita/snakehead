@@ -133,18 +133,18 @@ str matcher(Int v)
             SNK_ROOTS(v, w, (str) value_1, (str) value_2, (str) value_3);
     if (and_1) {
         // L74: return f"one {w}"
-        str value_1 = py::format("one ", w);  SNK_KEEP(value_1, w); SNK_CHECK_GC(74);
+        str value_1 = py::format("one ", w);  SNK_KEEP(value_1); SNK_CHECK_GC(74);
         return value_1;
     } else {
         // L75: _ if (w := v) > 3:
         w = v;  SNK_KEEP(w);
         if (w > 3) {
             // L76: return f"big {w}"
-            str value_2 = py::format("big ", w);  SNK_KEEP(value_2, w); SNK_CHECK_GC(76);
+            str value_2 = py::format("big ", w);  SNK_KEEP(value_2); SNK_CHECK_GC(76);
             return value_2;
         } else {
             // L78: return f"small {w}"
-            str value_3 = py::format("small ", w);  SNK_KEEP(value_3, w); SNK_CHECK_GC(78);
+            str value_3 = py::format("small ", w);  SNK_KEEP(value_3); SNK_CHECK_GC(78);
             return value_3;
         }
     }
@@ -173,22 +173,22 @@ Int early(list<Int> xs)
     } SNK_EXCEPT(IndexError, e) {
         // L88: print(e, i)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
-        py::print(tmp_1, i);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(88);
+        py::print(tmp_1, i);  SNK_DROP(tmp_1); SNK_CHECK_GC(88);
         q = -1;  SNK_KEEP(q);
     } SNK_ELSE {
         q = 0;  SNK_KEEP(q);
     } SNK_FINALLY {
         // L93: print("fin", (n := n + 1))
         n = n + 1;  SNK_KEEP(n);
-        py::print("fin", n);  SNK_KEEP(n); SNK_CHECK_GC(93);
+        py::print("fin", n);  SNK_CHECK_GC(93);
     } SNK_END_GUARD  SNK_DROP(xs); SNK_PASS();
     Int r;  SNK_KEEP(r);
     // L94: assert (r := q) == -1, f"bad {r}"
     r = q;  SNK_KEEP(r);
     if (!(r == -1)) {
         // L94: assert (r := q) == -1, f"bad {r}"
-        str value_1 = py::format("bad ", r);  SNK_KEEP(value_1, r); SNK_CHECK_GC(94);
-        py::raise_assertion(str(value_1));  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(94);
+        str value_1 = py::format("bad ", r);  SNK_KEEP(value_1); SNK_CHECK_GC(94);
+        py::raise_assertion(str(value_1));  SNK_DROP(value_1); SNK_CHECK_GC(94);
     }
     return n + r;
 }
@@ -287,8 +287,7 @@ void main()
     Int total_1 = b->total();  SNK_KEEP(total_1); SNK_CHECK(119);
     list<Int> ident_1 = assignment_expr_uses::ident<Int>(1, 2);  SNK_KEEP(ident_1); SNK_CHECK(119);
     list<str> ident_2 = assignment_expr_uses::ident<str>("a", "b");  SNK_CHECK(119);
-    py::print(k, swap_1, total_1, ident_1, ident_2);
-            SNK_KEEP(ident_1, swap_1, total_1); SNK_DROP(ident_1); SNK_CHECK_GC(119);
+    py::print(k, swap_1, total_1, ident_1, ident_2);  SNK_DROP(ident_1); SNK_CHECK_GC(119);
     Mode m = py::unset<Mode>();  SNK_KEEP(m);
     // L120: if (m := b.mode) == Mode.A:
     //           print("A", m == Mode.A)
@@ -308,7 +307,7 @@ void main()
     V held_read123_32 = v;
     v = {9, 9};  SNK_KEEP(v);
     V snk_u_1 = V{5, v.x};
-    py::print(snk_u, held_read123_32, snk_u_1, v);  SNK_KEEP(v); SNK_DROP(v); SNK_CHECK_GC(123);
+    py::print(snk_u, held_read123_32, snk_u_1, v);  SNK_DROP(v); SNK_CHECK_GC(123);
     Base* o;
     // L124: if isinstance((o := make(1)), Sub):
     //           print(o.only())
@@ -349,24 +348,22 @@ void main()
     str matcher_2 = assignment_expr_uses::matcher(9);  SNK_KEEP(matcher_2); SNK_CHECK(133);
     str matcher_3 = assignment_expr_uses::matcher(2);  SNK_CHECK(133);
     py::print(comp, matcher_1, matcher_2, matcher_3);
-            SNK_KEEP(matcher_1, matcher_2, comp); SNK_DROP(matcher_1, matcher_2, comp);
-            SNK_CHECK_GC(133);
+            SNK_DROP(matcher_1, matcher_2, comp); SNK_CHECK_GC(133);
     // L134: print(early([]), early([1, 2]))
     Int early_1 = assignment_expr_uses::early(list<Int>());  SNK_KEEP(early_1); SNK_CHECK_GC(134);
     Int early_2 = assignment_expr_uses::early(list<Int>{1, 2});  SNK_CHECK(134);
-    py::print(early_1, early_2);  SNK_KEEP(early_1); SNK_CHECK_GC(134);
+    py::print(early_1, early_2);  SNK_CHECK_GC(134);
     // L135: print(loop_else([1, 2, 3], 3), loop_else([1, 2, 3], 9))
     str loop_else_1 = assignment_expr_uses::loop_else(list<Int>{1, 2, 3}, 3);
             SNK_KEEP(loop_else_1); SNK_CHECK(135);
     str loop_else_2 = assignment_expr_uses::loop_else(list<Int>{1, 2, 3}, 9);  SNK_CHECK(135);
-    py::print(loop_else_1, loop_else_2);
-            SNK_KEEP(loop_else_1); SNK_DROP(loop_else_1); SNK_CHECK_GC(135);
+    py::print(loop_else_1, loop_else_2);  SNK_DROP(loop_else_1); SNK_CHECK_GC(135);
     str t;  SNK_KEEP(t);
     // L136: if (t := lit(1)) == "a":
     //           print(t)
     t = assignment_expr_uses::lit(1);  SNK_KEEP(t);
     if (t == "a") {
-        py::print(t);  SNK_KEEP(t); SNK_CHECK_GC(137);
+        py::print(t);  SNK_CHECK_GC(137);
     }
             SNK_DROP(t);
     std::variant<Int, str> u = std::variant<Int, str>{std::in_place_index<1>, "x"};  SNK_KEEP(u);
@@ -375,7 +372,7 @@ void main()
     u = std::variant<Int, str>{std::in_place_index<0>, walrus139_11};  SNK_KEEP(u);
     py::print(Int(walrus139_11) + 1, assignment_expr_uses::union_text_(u));  SNK_CHECK_GC(139);
     if (u.index() == 0) {
-        py::print(*std::get_if<0>(&u) + 1);  SNK_KEEP(u); SNK_CHECK_GC(141);
+        py::print(*std::get_if<0>(&u) + 1);  SNK_CHECK_GC(141);
     }
             SNK_DROP(u);
     std::int64_t p;
@@ -387,8 +384,7 @@ void main()
     std::pair<Int, str> pair;  SNK_KEEP(pair);
     // L143: print(tup, p, q, (pair := (1, "a"))[1], pair)
     pair = std::pair<Int, str>{1, "a"};  SNK_KEEP(pair);
-    py::print(tup, p, q, std::get<1>(pair), pair);
-            SNK_KEEP(pair, tup); SNK_DROP(pair, tup); SNK_CHECK_GC(143);
+    py::print(tup, p, q, std::get<1>(pair), pair);  SNK_DROP(pair, tup); SNK_CHECK_GC(143);
     std::int64_t e;
     // L144: c, d = (e := 3), e + 1
     e = 3;
@@ -398,7 +394,7 @@ void main()
     fn<Int(Int)> f = lambda_closure_1{};  SNK_KEEP(f);
     // L147: print(f(2))
     Int result_1 = f(Int(2));  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(147);
-    py::print(result_1);  SNK_KEEP(result_1); SNK_CHECK_GC(147);
+    py::print(result_1);  SNK_CHECK_GC(147);
     assignment_expr_uses::fwd();  SNK_CHECK(148);
     double fl = 0.5;
     // L150: print(fl + (fl := 1.5), (fl := 2.5) * 2)
@@ -427,7 +423,7 @@ void main()
     SNK_REQUIRE(dd.item("z", item_1), 156);  SNK_DROP(z);
     Int held_value156_14 = item_1;
     dd.set("b", held_value156_14);  SNK_DROP(b);
-    py::print(dd);  SNK_KEEP(dd); SNK_DROP(dd); SNK_CHECK_GC(157);
+    py::print(dd);  SNK_DROP(dd); SNK_CHECK_GC(157);
     std::int64_t w;
     // L158: print(f"{(w := 10)} {w:>{(w := 4)}} {(w := 3)!r}")
     std::int64_t walrus158_14 = 10;
@@ -438,11 +434,11 @@ void main()
     w = walrus158_30;
     str value_1 = py::format(">", walrus158_30);  SNK_KEEP(value_1); SNK_CHECK_GC(158);
     str tmp_2 = py::format_int(held_read158_25, value_1);
-            SNK_KEEP(tmp_2, value_1); SNK_DROP(value_1); SNK_CHECK_GC(158);
+            SNK_KEEP(tmp_2); SNK_DROP(value_1); SNK_CHECK_GC(158);
     w = 3;
     str value_2 = py::format(tmp_1, " ", tmp_2, " ", w);
-            SNK_KEEP(value_2, tmp_1, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(158);
-    py::print(value_2);  SNK_KEEP(value_2); SNK_DROP(value_2); SNK_CHECK_GC(158);
+            SNK_KEEP(value_2); SNK_DROP(tmp_2); SNK_CHECK_GC(158);
+    py::print(value_2);  SNK_DROP(value_2); SNK_CHECK_GC(158);
     bool g;
     // L159: print(not (g := False), g, (g := True) and g)
     bool walrus159_15 = false;
@@ -457,9 +453,9 @@ void main()
     // L160: print("x" * (nn := 3) + str(nn), end=(en := "!\n"))
     nn = 3;
     str value_3 = str("x") * nn;  SNK_KEEP(value_3); SNK_CHECK_GC(160);
-    str snk_u_6 = py::format(value_3, nn);  SNK_KEEP(snk_u_6, value_3); SNK_DROP(value_3); SNK_GC();
+    str snk_u_6 = py::format(value_3, nn);  SNK_KEEP(snk_u_6); SNK_DROP(value_3); SNK_GC();
     en = "!\n";  SNK_KEEP(en);
-    py::print_with(" ", en, snk_u_6);  SNK_KEEP(en, snk_u_6); SNK_DROP(snk_u_6); SNK_CHECK_GC(160);
+    py::print_with(" ", en, snk_u_6);  SNK_DROP(snk_u_6); SNK_CHECK_GC(160);
     py::print(en == "!\n");  SNK_DROP(en); SNK_GC();
 }
 

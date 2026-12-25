@@ -1612,14 +1612,12 @@ Int open(std::variant<::snk::snakehead_files::PathLike*, str> path, Int flags, I
     bytes encoded = ::snk::snakehead_files::encode_path(p);  SNK_KEEP(encoded); SNK_CHECK(504);
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_open_as_,
-            py::ffi::of_bytes(encoded), flags, mode));
-            SNK_KEEP(r, encoded, flags, mode); SNK_CHECK(505);
+            py::ffi::of_bytes(encoded), flags, mode));  SNK_KEEP(r); SNK_CHECK(505);
     while (r == ::snk::snakehead_files::EINTR_) {
         py::check_signals();  SNK_CHECK(507);
         r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_open_as_,
-                py::ffi::of_bytes(encoded), flags, mode));
-                SNK_KEEP(r, encoded, flags, mode); SNK_CHECK(508);
+                py::ffi::of_bytes(encoded), flags, mode));  SNK_KEEP(r); SNK_CHECK(508);
     }
             SNK_DROP(encoded, flags, mode);
     if (r < 0) {
@@ -1638,17 +1636,17 @@ Int write(Int fd, bytes data)
     SNK_ROOTS_IN(py::ctx(), fd, data, (py::ffi::CData*) a1, (Int) n, (py::ffi::CData*) a1_1);
 
     // L535: n = lib.sys_write_fd(fd, data, len(data))
-    py::ffi::CData* a1 = py::ffi::of_bytes(data);  SNK_KEEP(a1, data);
+    py::ffi::CData* a1 = py::ffi::of_bytes(data);  SNK_KEEP(a1);
     Int n =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_write_fd_, fd, a1,
-            py::len(data)));  SNK_KEEP(n, fd, a1); SNK_DROP(a1); SNK_CHECK(535);
+            py::len(data)));  SNK_KEEP(n); SNK_DROP(a1); SNK_CHECK(535);
     while (n == ::snk::snakehead_files::EINTR_) {
         py::check_signals();  SNK_CHECK(537);
         // L538: n = lib.sys_write_fd(fd, data, len(data))
-        py::ffi::CData* a1_1 = py::ffi::of_bytes(data);  SNK_KEEP(a1_1, data);
+        py::ffi::CData* a1_1 = py::ffi::of_bytes(data);  SNK_KEEP(a1_1);
         n =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_write_fd_, fd, a1_1,
-                py::len(data)));  SNK_KEEP(n, a1_1, fd); SNK_DROP(a1_1); SNK_CHECK(538);
+                py::len(data)));  SNK_KEEP(n); SNK_DROP(a1_1); SNK_CHECK(538);
     }
             SNK_DROP(fd);
     if (n < 0) {

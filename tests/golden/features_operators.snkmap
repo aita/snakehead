@@ -43,33 +43,33 @@ f 75 91 31 comparisons
 116 49 print(xs)
 117 50 s = "abcdef"
 119 51 print(s[1:4], s[::-1], s[::2])
-f 95 124 39 slices
-126 61 print(sorted(["bbb", "a", "cc"], key=len), min(["bbb", "a", "cc"], key=len), max(["bbb", "a"], key=len))
-142 54 def builtins() -> None:
-146 55 a, b = 17, 5
-155 56 print(divmod(a, b), divmod(a, -b), pow(2, 10), pow(3, 4, 5), pow(2, -1, 5))
-162 57 print(round(2.5), round(3.5), round(2.675, 2), round(-2.5), round(1234, -2), abs(-2.5))
-168 58 print(hex(255), bin(10), oct(8), format(42, ">6"), format(255, "x"), format(1234.5, ".2f"))
-173 59 print(hash(42), hash(2.0), hash(True), hash((1, 2)))
-178 60 print(min(3, 1, 2), max([4, 9, 2]), sorted([3, 1, 2], reverse=True))
-184 61 print(sorted(["bbb", "a", "cc"], key=len), min(["bbb", "a", "cc"], key=len), max(["bbb", "a"], key=len))
-196 62 print("%(name)s" % {"name": "x"}, "%s %d" % ("a", 2), "%5.2f" % 3.14159)
-205 63 print("{0[1]}-{0[0]}-{p[x]}".format([10, 20], p={"x": 99}))
-218 64 print([n for n in range(5)], [n for n in range(2, 10, 3)], [n for n in range(5, 0, -2)], sum(n for n in range(4)))
-f 143 236 54 builtins
-239 67 def fixed_width() -> None:
-243 68 a = u8(250)
-244 69 a += 10
-245 70 print(a, u8(3) - 5, u8(255) << 4, ~u8(0))
-252 71 print(u64(0) - 1, u64(1) << 63, i8(127) + 1, i8(-128) // -1)
-259 72 print(u8(200) * 2, u8(255) >> 4, i8(-7) % 2, u8(250) + 20)
-f 240 268 67 fixed_width
-271 75 def main() -> None:
-275 76 arithmetic()
-276 77 comparisons()
-277 78 slices()
-278 79 builtins()
-279 80 fixed_width()
-f 272 280 75 main
-283 83 main()
-f 284 288 1 <module>
+f 95 123 39 slices
+125 61 print(sorted(["bbb", "a", "cc"], key=len), min(["bbb", "a", "cc"], key=len), max(["bbb", "a"], key=len))
+141 54 def builtins() -> None:
+145 55 a, b = 17, 5
+154 56 print(divmod(a, b), divmod(a, -b), pow(2, 10), pow(3, 4, 5), pow(2, -1, 5))
+160 57 print(round(2.5), round(3.5), round(2.675, 2), round(-2.5), round(1234, -2), abs(-2.5))
+166 58 print(hex(255), bin(10), oct(8), format(42, ">6"), format(255, "x"), format(1234.5, ".2f"))
+171 59 print(hash(42), hash(2.0), hash(True), hash((1, 2)))
+176 60 print(min(3, 1, 2), max([4, 9, 2]), sorted([3, 1, 2], reverse=True))
+181 61 print(sorted(["bbb", "a", "cc"], key=len), min(["bbb", "a", "cc"], key=len), max(["bbb", "a"], key=len))
+192 62 print("%(name)s" % {"name": "x"}, "%s %d" % ("a", 2), "%5.2f" % 3.14159)
+200 63 print("{0[1]}-{0[0]}-{p[x]}".format([10, 20], p={"x": 99}))
+213 64 print([n for n in range(5)], [n for n in range(2, 10, 3)], [n for n in range(5, 0, -2)], sum(n for n in range(4)))
+f 142 230 54 builtins
+233 67 def fixed_width() -> None:
+237 68 a = u8(250)
+238 69 a += 10
+239 70 print(a, u8(3) - 5, u8(255) << 4, ~u8(0))
+246 71 print(u64(0) - 1, u64(1) << 63, i8(127) + 1, i8(-128) // -1)
+253 72 print(u8(200) * 2, u8(255) >> 4, i8(-7) % 2, u8(250) + 20)
+f 234 262 67 fixed_width
+265 75 def main() -> None:
+269 76 arithmetic()
+270 77 comparisons()
+271 78 slices()
+272 79 builtins()
+273 80 fixed_width()
+f 266 274 75 main
+277 83 main()
+f 278 282 1 <module>

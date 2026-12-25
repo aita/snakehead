@@ -1600,7 +1600,7 @@ void mkdir(std::variant<::snk::snakehead_files::PathLike*, str> path, Int mode)
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_mkdir_,
             py::ffi::of_bytes(encode_path_1), mode));
-            SNK_KEEP(r, encode_path_1, mode); SNK_DROP(encode_path_1, mode); SNK_CHECK(94);
+            SNK_KEEP(r); SNK_DROP(encode_path_1, mode); SNK_CHECK(94);
     if (r < 0) {
         // L96: raise path_error(r, p)
         OSError* path_error_1 = ::snk::snakehead_files::path_error(r, p);  SNK_CHECK(96);
@@ -1691,7 +1691,7 @@ void rmdir(std::variant<::snk::snakehead_files::PathLike*, str> path)
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_rmdir_,
             py::ffi::of_bytes(encode_path_1)));
-            SNK_KEEP(r, encode_path_1); SNK_DROP(encode_path_1); SNK_CHECK(132);
+            SNK_KEEP(r); SNK_DROP(encode_path_1); SNK_CHECK(132);
     if (r < 0) {
         // L134: raise path_error(r, p)
         OSError* path_error_1 = ::snk::snakehead_files::path_error(r, p);  SNK_CHECK(134);
@@ -1713,12 +1713,12 @@ std::pair<str, list<str>> _entries(str p)
     bytes encoded = ::snk::snakehead_files::encode_path(p);  SNK_KEEP(encoded); SNK_CHECK(161);
     Int n =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_listdir_,
-            py::ffi::of_bytes(encoded)));  SNK_KEEP(n, encoded); SNK_CHECK(162);
+            py::ffi::of_bytes(encoded)));  SNK_KEEP(n); SNK_CHECK(162);
     while (n == ::snk::snakehead_files::EINTR_) {
         py::check_signals();  SNK_CHECK(164);
         n =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_listdir_,
-                py::ffi::of_bytes(encoded)));  SNK_KEEP(n, encoded); SNK_CHECK(165);
+                py::ffi::of_bytes(encoded)));  SNK_KEEP(n); SNK_CHECK(165);
     }
             SNK_DROP(encoded);
     if (n < 0) {
@@ -1757,7 +1757,7 @@ SNK_SMALL list<str> listdir(
             os::_entries(path == none ? "."
             : ::snk::snakehead_files::fspath(
             py::union_cast<std::variant<::snk::snakehead_files::PathLike*, str>>(path)));
-            SNK_KEEP(path); SNK_CHECK(178);
+            SNK_CHECK(178);
     return std::get<1>(_entries_1);
 }
 
@@ -1775,7 +1775,7 @@ void unlink(std::variant<::snk::snakehead_files::PathLike*, str> path)
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_unlink_,
             py::ffi::of_bytes(encode_path_1)));
-            SNK_KEEP(r, encode_path_1); SNK_DROP(encode_path_1); SNK_CHECK(372);
+            SNK_KEEP(r); SNK_DROP(encode_path_1); SNK_CHECK(372);
     if (r < 0) {
         // L374: raise path_error(r, p)
         OSError* path_error_1 = ::snk::snakehead_files::path_error(r, p);  SNK_CHECK(374);
@@ -1800,7 +1800,7 @@ void replace(std::variant<::snk::snakehead_files::PathLike*, str> src,
     bytes encode_path_2 = ::snk::snakehead_files::encode_path(b);  SNK_CHECK(395);
     py::ffi::CData* a1 = py::ffi::of_bytes(encode_path_2);  SNK_KEEP(a1);
     Int r = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_rename_, a0, a1, Int(1)));
-            SNK_KEEP(r, a0, a1); SNK_DROP(a0, a1); SNK_CHECK(395);
+            SNK_KEEP(r); SNK_DROP(a0, a1); SNK_CHECK(395);
     if (r < 0) {
         // L397: raise two_path_error(r, a, b)
         OSError* two_path_error_1 = ::snk::snakehead_files::two_path_error(r, a, b);
@@ -1854,7 +1854,7 @@ void symlink(std::variant<::snk::snakehead_files::PathLike*, str> src,
     py::ffi::CData* a1 = py::ffi::of_bytes(encode_path_2);  SNK_KEEP(a1);
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_symlink_, a0, a1,
-            directory ? Int(1) : Int(0)));  SNK_KEEP(r, a0, a1); SNK_DROP(a0, a1); SNK_CHECK(442);
+            directory ? Int(1) : Int(0)));  SNK_KEEP(r); SNK_DROP(a0, a1); SNK_CHECK(442);
     if (r < 0) {
         // L444: raise two_path_error(r, a, b)
         OSError* two_path_error_1 = ::snk::snakehead_files::two_path_error(r, a, b);

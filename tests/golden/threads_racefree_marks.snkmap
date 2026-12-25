@@ -74,11 +74,11 @@ l 311 315
 317 569 with _counter_lock:
 318 572 if target != "":
 320 573 return f"Thread-{n} ({target})"
-326 574 return f"Thread-{n}"
-335 30 TIMEOUT_MAX: float = 9223372036.0
-339 400 _counter_lock = Lock()
-341 401 _counter: int = 0
-346 30 TIMEOUT_MAX: float = 9223372036.0
+325 574 return f"Thread-{n}"
+334 30 TIMEOUT_MAX: float = 9223372036.0
+338 400 _counter_lock = Lock()
+340 401 _counter: int = 0
+345 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_racefree_marks.cppm threads_racefree_marks.py
 38 12 class Node:
 54 28 class Key:
@@ -221,10 +221,10 @@ f 362 393 142 work
 469 164 all([x.whole() == 0 for x in s.names.values()]),
 486 161 print(
 487 165 s.count == BIG,
-f 397 491 152 main
-494 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,
-500 9 BIG: int = 1 << 70
-506 56 STORES = [Store(k) for k in range(3)]
-522 169 main()
-f 495 523 1 <module>
-527 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,
+f 397 490 152 main
+493 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,
+499 9 BIG: int = 1 << 70
+505 56 STORES = [Store(k) for k in range(3)]
+521 169 main()
+f 494 522 1 <module>
+526 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,

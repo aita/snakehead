@@ -147,34 +147,33 @@ void main()
     list<str> names_2 = vars_assignment_order_mixed::names(b);  SNK_KEEP(names_2); SNK_CHECK(66);
     Root* root_1 = py::init(py::make<Root>());  SNK_CHECK(66);
     list<str> names_3 = vars_assignment_order_mixed::names(root_1);  SNK_CHECK(66);
-    py::print(names_1, names_2, names_3);
-            SNK_KEEP(names_1, names_2); SNK_DROP(names_1, names_2); SNK_CHECK_GC(66);
+    py::print(names_1, names_2, names_3);  SNK_DROP(names_1, names_2); SNK_CHECK_GC(66);
     vars_assignment_order_mixed::retag<Leaf*>(b, "p");  SNK_CHECK(67);
     // L68: print(names(b), b.tag)
     list<str> names_4 = vars_assignment_order_mixed::names(b);  SNK_KEEP(names_4); SNK_CHECK(68);
     SNK_REQUIRE(py::field_set_ok(b, &Root::fields_set_, 0, "tag"), 68);
     py::print(names_4, py::get_field(b, &Root::tag, &Root::fields_set_, 0, "tag"));
-            SNK_KEEP(names_4); SNK_DROP(names_4); SNK_CHECK_GC(68);
+            SNK_DROP(names_4); SNK_CHECK_GC(68);
     vars_assignment_order_mixed::retag<Leaf*>(a, "q");  SNK_CHECK(69);
     // L70: print(names(a), a.tag)
     list<str> names_5 = vars_assignment_order_mixed::names(a);  SNK_KEEP(names_5); SNK_CHECK(70);
     SNK_REQUIRE(py::field_set_ok(a, &Root::fields_set_, 0, "tag"), 70);
     py::print(names_5, py::get_field(a, &Root::tag, &Root::fields_set_, 0, "tag"));
-            SNK_KEEP(names_5); SNK_DROP(names_5); SNK_CHECK_GC(70);
+            SNK_DROP(names_5); SNK_CHECK_GC(70);
     Slot* s = py::init(skips_obj.make(), true);  SNK_KEEP(s); SNK_CHECK_GC(71);
     Slot* t = py::init(skips_obj_1.make(), false);  SNK_KEEP(t); SNK_CHECK_GC(72);
     // L73: print(repr(s), s == Skips(True), hasattr(t, "a"))
-    str tmp_1 = str(repr_text(s));  SNK_KEEP(tmp_1, s); SNK_CHECK_GC(73);
+    str tmp_1 = str(repr_text(s));  SNK_KEEP(tmp_1); SNK_CHECK_GC(73);
     Slot* skips_1 = py::init(skips_obj_2.make(), true);  SNK_KEEP(skips_1); SNK_CHECK_GC(73);
-    bool eq_1 = s->eq_(skips_1);  SNK_KEEP(skips_1); SNK_DROP(skips_1); SNK_CHECK(73);
+    bool eq_1 = s->eq_(skips_1);  SNK_DROP(skips_1); SNK_CHECK(73);
     py::print(tmp_1, eq_1, py::field_is_set(t, &Slot::fields_set_, 0));
-            SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(73);
+            SNK_DROP(tmp_1); SNK_CHECK_GC(73);
     py::set_field(t, &Slot::b, &Slot::fields_set_, 1, &Slot::fields_order_, 1) = 2;  SNK_DROP(b);
     py::set_field(t, &Slot::a, &Slot::fields_set_, 0, &Slot::fields_order_, 0) = 1;  SNK_DROP(a);
     // L76: print(repr(t), s == t)
-    str tmp_2 = str(repr_text(t));  SNK_KEEP(tmp_2, t); SNK_CHECK_GC(76);
-    bool eq_2 = s->eq_(t);  SNK_KEEP(t); SNK_DROP(s, t); SNK_CHECK(76);
-    py::print(tmp_2, eq_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(76);
+    str tmp_2 = str(repr_text(t));  SNK_KEEP(tmp_2); SNK_CHECK_GC(76);
+    bool eq_2 = s->eq_(t);  SNK_DROP(s, t); SNK_CHECK(76);
+    py::print(tmp_2, eq_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(76);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

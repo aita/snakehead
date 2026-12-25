@@ -93,7 +93,7 @@ void main()
     // L83: print(st.size(), st.pop(), st.size())
     Int snk_u_2 = st->size();  SNK_KEEP(snk_u_2);
     double pop_1 = st->pop();  SNK_CHECK(83);
-    py::print(snk_u_2, pop_1, st->size());  SNK_KEEP(snk_u_2); SNK_DROP(st); SNK_CHECK_GC(83);
+    py::print(snk_u_2, pop_1, st->size());  SNK_DROP(st); SNK_CHECK_GC(83);
     // L84: ints = fill(Stack[int](), [1, 2, 3])
     Stack<Int>* stack_1 = py::init_rooted(py::make<Stack<Int>>());
             SNK_KEEP(stack_1); SNK_CHECK_GC(84);
@@ -118,8 +118,7 @@ void main()
             SNK_KEEP(tagged_1); SNK_CHECK_GC(90);
     py::print(tagged_1->tag->s);  SNK_DROP(tagged_1); SNK_CHECK_GC(90);
     Mark<str> mark{3};  SNK_KEEP(mark);
-    py::print(mark, mark.same("a"), Mark<double>{4}.same(1.5));
-            SNK_KEEP(mark); SNK_DROP(mark); SNK_CHECK_GC(92);
+    py::print(mark, mark.same("a"), Mark<double>{4}.same(1.5));  SNK_DROP(mark); SNK_CHECK_GC(92);
     Stack<str>* empty = py::init_rooted(stack_obj_1.make());  SNK_KEEP(empty); SNK_CHECK_GC(93);
     // L94: print(empty.pop())
     str pop_3 = empty->pop();  SNK_DROP(empty); SNK_CHECK(94);

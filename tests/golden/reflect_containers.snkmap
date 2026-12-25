@@ -8,49 +8,49 @@ file reflect_containers.impl.cpp reflect_containers.py
 58 35 print(name, reflect.get_list(b, name, int))
 l 57 61
 63 37 print(name, type(e).__name__, e)
-l 62 67
-f 53 68 33 read_all
-71 40 b = Bag()
-85 41 xs = reflect.get_list(b, "xs", int)
-88 42 xs.append(3)
-89 43 xs.append(4)
-90 44 print(b.xs)
-92 45 d = reflect.get_dict(b, "names", str, float)
-96 46 d["a"] = 1.5
-97 47 print(b.names)
-99 48 a: list[Any] = reflect.get_list(b, "anys", Any)
-102 49 a.append("s")
-103 50 print(len(b.anys))
-105 51 ps = reflect.get_list(b, "points", Point)
-109 52 ps.append(Point(7))
-111 53 print(b.points[0].x)
-115 54 cs = reflect.get_list(b, "colors", Color)
-118 55 cs.append(Color.BLUE)
-119 56 print(b.colors)
-121 57 c = reflect.get_dict(b, "counts", int, str)
-125 58 c[2] = "two"
-126 59 print(b.counts)
-127 60 b.loose = [1]
-129 61 for name in ["xs", "n", "maybe", "nope", "names", "colors", "loose", "__dict__"]:
-147 62 read_all(b, name)
-151 63 b.maybe = ["q"]
-154 64 m = reflect.get_list(b, "maybe", str)
-157 65 m.append("r")
-159 66 print(b.maybe)
-162 67 try:
-164 68 print(reflect.get_dict(b, "names", str, int))
-l 163 167
-169 70 print(e)
-l 168 171
-172 71 try:
-174 72 print(reflect.get_dict(b, "names", int, float))
-l 173 177
-179 74 print(e)
-l 178 181
-182 75 try:
-184 76 print(len(reflect.get_list(b, "points", Bag)))
-l 183 187
-189 78 print(e)
-l 188 191
-f 72 192 1 <module>
-196 40 b = Bag()
+l 62 66
+f 53 67 33 read_all
+70 40 b = Bag()
+84 41 xs = reflect.get_list(b, "xs", int)
+87 42 xs.append(3)
+88 43 xs.append(4)
+89 44 print(b.xs)
+91 45 d = reflect.get_dict(b, "names", str, float)
+95 46 d["a"] = 1.5
+96 47 print(b.names)
+98 48 a: list[Any] = reflect.get_list(b, "anys", Any)
+101 49 a.append("s")
+102 50 print(len(b.anys))
+104 51 ps = reflect.get_list(b, "points", Point)
+108 52 ps.append(Point(7))
+110 53 print(b.points[0].x)
+114 54 cs = reflect.get_list(b, "colors", Color)
+117 55 cs.append(Color.BLUE)
+118 56 print(b.colors)
+120 57 c = reflect.get_dict(b, "counts", int, str)
+124 58 c[2] = "two"
+125 59 print(b.counts)
+126 60 b.loose = [1]
+128 61 for name in ["xs", "n", "maybe", "nope", "names", "colors", "loose", "__dict__"]:
+146 62 read_all(b, name)
+150 63 b.maybe = ["q"]
+153 64 m = reflect.get_list(b, "maybe", str)
+156 65 m.append("r")
+158 66 print(b.maybe)
+161 67 try:
+163 68 print(reflect.get_dict(b, "names", str, int))
+l 162 166
+168 70 print(e)
+l 167 170
+171 71 try:
+173 72 print(reflect.get_dict(b, "names", int, float))
+l 172 176
+178 74 print(e)
+l 177 180
+181 75 try:
+183 76 print(len(reflect.get_list(b, "points", Bag)))
+l 182 186
+188 78 print(e)
+l 187 190
+f 71 191 1 <module>
+195 40 b = Bag()

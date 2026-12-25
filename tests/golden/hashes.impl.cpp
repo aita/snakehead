@@ -96,7 +96,7 @@ void numbers()
     Int snk_u = py::hash_bool(true);  SNK_KEEP(snk_u); SNK_GC();
     Int tmp_9 = py::hash_float(12345678901.0);  SNK_KEEP(tmp_9); SNK_CHECK(17);
     py::print(tmp_6, tmp_8, snk_u, tmp_9 == py::hash_int(std::int64_t{12345678901}));
-            SNK_KEEP(snk_u, tmp_6, tmp_8); SNK_CHECK_GC(17);
+            SNK_CHECK_GC(17);
 }
 
 // L20: def texts() -> None:
@@ -134,11 +134,9 @@ void texts()
                     str value_1 = unit * n;  SNK_CHECK(24);
                     str s = value_1;  SNK_KEEP(s);
                     // L25: print(hash(s), hash(s.encode("utf-8")))
-                    Int snk_u = py::hash_str(s);  SNK_KEEP(snk_u, s);
-                    bytes tmp_1 = py::encode_utf8(s);
-                            SNK_KEEP(tmp_1, s); SNK_DROP(s); SNK_CHECK(25);
-                    py::print(snk_u, py::hash_bytes(tmp_1));
-                            SNK_KEEP(snk_u, tmp_1); SNK_DROP(tmp_1); SNK_CHECK(25);
+                    Int snk_u = py::hash_str(s);  SNK_KEEP(snk_u);
+                    bytes tmp_1 = py::encode_utf8(s);  SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK(25);
+                    py::print(snk_u, py::hash_bytes(tmp_1));  SNK_DROP(tmp_1); SNK_CHECK(25);
                 }
             }
         }
@@ -162,21 +160,20 @@ void groups()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
     py::print(snk_u, snk_u_1, tmp_1,
             py::hash_tuple(std::pair<Int, std::pair<Int, Int>>{1, std::pair<Int, Int>{2, 3}}),
-            py::hash_tuple(std::tuple<str, str, Int>{"", "é", 0}));
-            SNK_KEEP(snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(29);
+            py::hash_tuple(std::tuple<str, str, Int>{"", "é", 0}));  SNK_CHECK_GC(29);
     // L30: print(hash(frozenset([1, 2, 3])), hash(frozenset(["a", "é"])), hash(frozenset([0])),
     //         hash(frozenset([-1, 2**61])))
     frozenset<Int> tmp_2 = py::frozenset_of(list<Int>{1, 2, 3});  SNK_KEEP(tmp_2); SNK_CHECK_GC(30);
-    Int snk_u_2 = py::hash_frozenset(tmp_2);  SNK_KEEP(snk_u_2, tmp_2); SNK_DROP(tmp_2); SNK_GC();
+    Int snk_u_2 = py::hash_frozenset(tmp_2);  SNK_KEEP(snk_u_2); SNK_DROP(tmp_2); SNK_GC();
     frozenset<str> tmp_3 = py::frozenset_of(list<str>{"a", "é"});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(30);
-    Int snk_u_3 = py::hash_frozenset(tmp_3);  SNK_KEEP(snk_u_3, tmp_3); SNK_DROP(tmp_3); SNK_GC();
+    Int snk_u_3 = py::hash_frozenset(tmp_3);  SNK_KEEP(snk_u_3); SNK_DROP(tmp_3); SNK_GC();
     frozenset<Int> tmp_4 = py::frozenset_of(list<Int>{0});  SNK_KEEP(tmp_4); SNK_CHECK_GC(30);
-    Int snk_u_4 = py::hash_frozenset(tmp_4);  SNK_KEEP(snk_u_4, tmp_4); SNK_DROP(tmp_4); SNK_GC();
+    Int snk_u_4 = py::hash_frozenset(tmp_4);  SNK_KEEP(snk_u_4); SNK_DROP(tmp_4); SNK_GC();
     frozenset<Int> tmp_5 = py::frozenset_of(list<Int>{-1, std::int64_t{2305843009213693952}});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(30);
     py::print(snk_u_2, snk_u_3, snk_u_4, py::hash_frozenset(tmp_5));
-            SNK_KEEP(snk_u_2, snk_u_3, snk_u_4, tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(30);
+            SNK_DROP(tmp_5); SNK_CHECK_GC(30);
     dict<std::pair<Int, str>, Int> comp;  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 50; i++) {  SNK_GC();
         comp.set(std::pair<Int, str>{i, py::to_str(Int(i))}, i);
@@ -185,7 +182,7 @@ void groups()
     // L32: print(sum(hash(k) % 1000 for k in seen))
     std::int64_t sum_of_comp = 0;
     for (std::pair<Int, str> k : seen) {  SNK_KEEP(k); SNK_GC_POLL(32);
-        sum_of_comp += (py::hash_tuple(k) % 1000).value();  SNK_KEEP(k);
+        sum_of_comp += (py::hash_tuple(k) % 1000).value();
     }
             SNK_DROP(seen);
     py::print(sum_of_comp);  SNK_CHECK_GC(32);

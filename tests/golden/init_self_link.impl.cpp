@@ -73,7 +73,7 @@ void snk_h_top()
     list<Int> values_1 = init_self_link::values(init_self_link::ring);
             SNK_KEEP(values_1); SNK_CHECK_GC(37);
     py::print(values_1, py::same_object(init_self_link::ring->next, init_self_link::ring));
-            SNK_KEEP(values_1); SNK_DROP(values_1); SNK_CHECK_GC(37);
+            SNK_DROP(values_1); SNK_CHECK_GC(37);
     for (std::int64_t i_i_1 = 0; i_i_1 < 5; ) {  SNK_GC_POLL(38);
         const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 5, 1);
         for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
@@ -109,8 +109,7 @@ void snk_h_top()
     list<Int> values_4 = init_self_link::values(
             py::get_field(init_self_link::named, &Named::owner, &Named::fields_set_, 0, "owner"));
             SNK_CHECK(44);
-    py::print(snk_u, snk_u_1, values_3, values_4);
-            SNK_KEEP(snk_u_1, values_3); SNK_DROP(snk_u_1, values_3); SNK_CHECK_GC(44);
+    py::print(snk_u, snk_u_1, values_3, values_4);  SNK_DROP(snk_u_1, values_3); SNK_CHECK_GC(44);
 }
 
 // The module's initialisation (init_self_link.py's top): it runs once, at the first import of the

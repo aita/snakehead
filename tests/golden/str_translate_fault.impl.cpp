@@ -42,12 +42,12 @@ void main()
     dict<Int, Int> table_1 = str_translate_fault::table(1114112);
             SNK_KEEP(table_1); SNK_CHECK_GC(10);
     str tmp_1 = py::str_translate("abc", table_1);
-            SNK_KEEP(tmp_1, table_1); SNK_DROP(table_1); SNK_CHECK_GC(10);
-    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(10);
+            SNK_KEEP(tmp_1); SNK_DROP(table_1); SNK_CHECK_GC(10);
+    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(10);
     // L11: print("xyz".translate(table(0x110000)))
     dict<Int, Int> table_2 = str_translate_fault::table(1114112);  SNK_CHECK(11);
     str tmp_2 = py::str_translate("xyz", table_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-    py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(11);
+    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(11);
 }
 
 }  // namespace snk::str_translate_fault

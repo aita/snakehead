@@ -74,11 +74,11 @@ l 311 315
 317 569 with _counter_lock:
 318 572 if target != "":
 320 573 return f"Thread-{n} ({target})"
-326 574 return f"Thread-{n}"
-335 30 TIMEOUT_MAX: float = 9223372036.0
-339 400 _counter_lock = Lock()
-341 401 _counter: int = 0
-346 30 TIMEOUT_MAX: float = 9223372036.0
+325 574 return f"Thread-{n}"
+334 30 TIMEOUT_MAX: float = 9223372036.0
+338 400 _counter_lock = Lock()
+340 401 _counter: int = 0
+345 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_faults.cppm threads_faults.py
 0 73 main()
 file threads_faults.impl.cpp threads_faults.py
@@ -128,24 +128,24 @@ l 92 93
 95 52 BYTES.append(k)
 96 53 if len(LIST[big:]) != 0 or len(BYTES[-big:]) == 0:
 101 54 out.append("a slice")
-f 78 106 43 work
-109 57 def main() -> None:
-113 58 outs: list[list[str]] = [[] for _ in range(3)]
-125 59 ts = [Thread(target=work, args=(out,)) for out in outs]
-137 60 for t in ts:
-139 61 t.start()
-141 62 for t in ts:
-143 63 t.join()
-147 64 print(outs[0])
-155 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
-157 65 print(
-158 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
-159 65 print(
-f 110 172 57 main
-175 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
-181 5 LIST: list[int] = [1, 2, 3]
-182 6 BYTES = bytearray(b"abc")
-f 176 185 1 <module>
-189 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
-205 57 def main() -> None:
-210 73 main()
+f 78 105 43 work
+108 57 def main() -> None:
+112 58 outs: list[list[str]] = [[] for _ in range(3)]
+124 59 ts = [Thread(target=work, args=(out,)) for out in outs]
+136 60 for t in ts:
+138 61 t.start()
+140 62 for t in ts:
+142 63 t.join()
+146 64 print(outs[0])
+154 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
+156 65 print(
+157 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
+158 65 print(
+f 109 171 57 main
+174 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
+180 5 LIST: list[int] = [1, 2, 3]
+181 6 BYTES = bytearray(b"abc")
+f 175 184 1 <module>
+188 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
+204 57 def main() -> None:
+209 73 main()

@@ -43,10 +43,10 @@ str Node::repr_()
     if (py::log::on<"log_claims", 20>()) {
         Optional<dict<str, Any>> made_17_41_ =
                 py::log::emit("log_claims", 20, "shown", "name", "log_claims.py", 17,
-                "Node.__repr__", name_17_41_);  SNK_KEEP(made_17_41_, name_17_41_); SNK_GC();
+                "Node.__repr__", name_17_41_);  SNK_KEEP(made_17_41_); SNK_GC();
         if (made_17_41_ != none) {
             ::snk::_snakehead_log::_deliver(*made_17_41_, "log_claims", 20, "shown",
-                    "log_claims.py", 17, "Node.__repr__");  SNK_KEEP(made_17_41_); SNK_CHECK_GC(17);
+                    "log_claims.py", 17, "Node.__repr__");  SNK_CHECK_GC(17);
         }
                 SNK_DROP(made_17_41_);
     }
@@ -194,10 +194,10 @@ void quiet(Int n)
     if (py::log::on<"log_claims", 20>()) {
         Optional<dict<str, Any>> made_23_33_ =
                 py::log::emit("log_claims", 20, "cannot raise", "n", "log_claims.py", 23, "quiet",
-                n);  SNK_KEEP(made_23_33_, n); SNK_GC();
+                n);  SNK_KEEP(made_23_33_); SNK_GC();
         if (made_23_33_ != none) {
             ::snk::_snakehead_log::_deliver(*made_23_33_, "log_claims", 20, "cannot raise",
-                    "log_claims.py", 23, "quiet");  SNK_KEEP(made_23_33_); SNK_CHECK_GC(23);
+                    "log_claims.py", 23, "quiet");  SNK_CHECK_GC(23);
         }
                 SNK_DROP(made_23_33_);
     }
@@ -209,10 +209,10 @@ void quiet(Int n)
         Optional<dict<str, Any>> made_24_48_ =
                 py::log::emit_bound(logger_24_48_->_values, logger_24_48_->_name, 30, "nor here",
                 "ns", "log_claims.py", 24, "quiet", list<Any>{py::box(n), py::box(n)});
-                SNK_KEEP(made_24_48_, n); SNK_CHECK_GC(24);
+                SNK_KEEP(made_24_48_); SNK_CHECK_GC(24);
         if (made_24_48_ != none) {
             ::snk::_snakehead_log::_deliver(*made_24_48_, logger_24_48_->_name, 30, "nor here",
-                    "log_claims.py", 24, "quiet");  SNK_KEEP(made_24_48_); SNK_CHECK_GC(24);
+                    "log_claims.py", 24, "quiet");  SNK_CHECK_GC(24);
         }
                 SNK_DROP(made_24_48_);
     }
@@ -229,10 +229,10 @@ Int job(Int n)
     if (py::log::on<"log_claims", 20>()) {
         Optional<dict<str, Any>> made_28_29_ =
                 py::log::emit("log_claims", 20, "in a job", "n", "log_claims.py", 28, "job", n);
-                SNK_KEEP(made_28_29_, n); SNK_GC();
+                SNK_KEEP(made_28_29_); SNK_GC();
         if (made_28_29_ != none) {
             ::snk::_snakehead_log::_deliver(*made_28_29_, "log_claims", 20, "in a job",
-                    "log_claims.py", 28, "job");  SNK_KEEP(made_28_29_); SNK_CHECK_GC(28);
+                    "log_claims.py", 28, "job");  SNK_CHECK_GC(28);
         }
                 SNK_DROP(made_28_29_);
     }
@@ -244,10 +244,10 @@ Int job(Int n)
         Optional<dict<str, Any>> made_29_49_ =
                 py::log::emit_bound(logger_29_49_->_values, logger_29_49_->_name, 20,
                 "another name", "n", "log_claims.py", 29, "job", list<Any>{py::box(n)});
-                SNK_KEEP(made_29_49_, n); SNK_CHECK_GC(29);
+                SNK_KEEP(made_29_49_); SNK_CHECK_GC(29);
         if (made_29_49_ != none) {
             ::snk::_snakehead_log::_deliver(*made_29_49_, logger_29_49_->_name, 20, "another name",
-                    "log_claims.py", 29, "job");  SNK_KEEP(made_29_49_); SNK_CHECK_GC(29);
+                    "log_claims.py", 29, "job");  SNK_CHECK_GC(29);
         }
                 SNK_DROP(made_29_49_);
     }
@@ -284,10 +284,10 @@ void main()
     if (py::log::on<"log_claims", 20>()) {
         Optional<dict<str, Any>> made_46_24_ =
                 py::log::emit("log_claims", 20, "one", "n", "log_claims.py", 46, "main", n);
-                SNK_KEEP(made_46_24_, n); SNK_CHECK_GC(46);
+                SNK_KEEP(made_46_24_); SNK_CHECK_GC(46);
         if (made_46_24_ != none) {
             ::snk::_snakehead_log::_deliver(*made_46_24_, "log_claims", 20, "one", "log_claims.py",
-                    46, "main");  SNK_KEEP(made_46_24_); SNK_CHECK_GC(46);
+                    46, "main");  SNK_CHECK_GC(46);
         }
                 SNK_DROP(made_46_24_);
     }
@@ -296,11 +296,10 @@ void main()
     if (py::log::on<"log_claims", 20>()) {
         Optional<dict<str, Any>> made_48_46_ =
                 py::log::emit("log_claims", 20, "two", "shown a b", "log_claims.py", 48, "main",
-                shown_48_46_, n, list<Any>{py::box(n)});
-                SNK_KEEP(made_48_46_, shown_48_46_, n); SNK_CHECK_GC(48);
+                shown_48_46_, n, list<Any>{py::box(n)});  SNK_KEEP(made_48_46_); SNK_CHECK_GC(48);
         if (made_48_46_ != none) {
             ::snk::_snakehead_log::_deliver(*made_48_46_, "log_claims", 20, "two", "log_claims.py",
-                    48, "main");  SNK_KEEP(made_48_46_); SNK_CHECK_GC(48);
+                    48, "main");  SNK_CHECK_GC(48);
         }
                 SNK_DROP(made_48_46_);
     }
@@ -314,8 +313,7 @@ void main()
         for (std::int64_t i_2 = 0; i_2 < 2; i_2++) {  SNK_GC();
             // L51: [ex.submit(job, i) for i in range(2)]
             py::Future<Int>* tmp_1 = py::submit_job(ex,
-                    +[](Int a0) -> Int { return log_claims::job(a0); }, i_2);
-                    SNK_KEEP(ex); SNK_CHECK(51);
+                    +[](Int a0) -> Int { return log_claims::job(a0); }, i_2);  SNK_CHECK(51);
             comp.append(tmp_1);
         }
                 SNK_DROP(ex);
@@ -331,7 +329,7 @@ void main()
         comp_2.append(tmp_2);
     }
             SNK_DROP(futures);
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(52);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(52);
     Int i;  SNK_KEEP(i);
     log_claims::walk* walk_1 = py::make<log_claims::walk>();  SNK_KEEP(walk_1);
     SNK_TRY {
@@ -339,10 +337,10 @@ void main()
             if (py::log::on<"log_claims", 20>()) {
                 Optional<dict<str, Any>> made_54_32_ =
                         py::log::emit("log_claims", 20, "walking", "i", "log_claims.py", 54, "main",
-                        i);  SNK_KEEP(made_54_32_, i);
+                        i);  SNK_KEEP(made_54_32_);
                 if (made_54_32_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_54_32_, "log_claims", 20, "walking",
-                            "log_claims.py", 54, "main");  SNK_KEEP(made_54_32_); SNK_CHECK(54);
+                            "log_claims.py", 54, "main");  SNK_CHECK(54);
                 }
                         SNK_DROP(made_54_32_);
             }
@@ -350,7 +348,7 @@ void main()
         }
                 SNK_KEEP(i); SNK_CHECK(53);
     } SNK_FINALLY {
-        py::close_generator(walk_1);  SNK_KEEP(walk_1); SNK_GC();
+        py::close_generator(walk_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(walk_1); SNK_PASS();
     std::int64_t total = 0;
     for (std::int64_t i_i_1 = 0; i_i_1 < 20000; ) {  SNK_GC_POLL(57);
@@ -360,10 +358,10 @@ void main()
             if (py::log::on<"log_claims", 10>()) {
                 Optional<dict<str, Any>> made_59_37_ =
                         py::log::emit("log_claims", 10, "off", "i xs", "log_claims.py", 59, "main",
-                        i, list<Any>{py::box(i)});  SNK_KEEP(made_59_37_, i); SNK_CHECK(59);
+                        i, list<Any>{py::box(i)});  SNK_KEEP(made_59_37_); SNK_CHECK(59);
                 if (made_59_37_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_59_37_, "log_claims", 10, "off",
-                            "log_claims.py", 59, "main");  SNK_KEEP(made_59_37_); SNK_CHECK(59);
+                            "log_claims.py", 59, "main");  SNK_CHECK(59);
                 }
                         SNK_DROP(made_59_37_);
             }
@@ -375,24 +373,23 @@ void main()
                     cap = cap_1;  SNK_KEEP(cap);
                     if (i % 100 == 0) {
                         // L62: log.info("on", i=i, xs=[str(i)] * 3, d={"k": [i, str(i)]})
-                        str tmp_3 = py::to_str(i);  SNK_KEEP(tmp_3, i); SNK_CHECK(62);
+                        str tmp_3 = py::to_str(i);  SNK_KEEP(tmp_3); SNK_CHECK(62);
                         list<str> xs_62_74_ = list<str>{tmp_3} * 3;
                                 SNK_KEEP(xs_62_74_); SNK_DROP(tmp_3);
                         // L62: log.info("on", i=i, xs=[str(i)] * 3, d={"k": [i, str(i)]})
-                        Any tmp_4 = py::box(i);  SNK_KEEP(tmp_4, i);
-                        str tmp_5 = py::to_str(i);  SNK_KEEP(tmp_5, i); SNK_CHECK(62);
+                        Any tmp_4 = py::box(i);  SNK_KEEP(tmp_4);
+                        str tmp_5 = py::to_str(i);  SNK_KEEP(tmp_5); SNK_CHECK(62);
                         dict<str, Any> d_62_74_ = dict<str, Any>{
                                 {"k", py::box(list<Any>{tmp_4, py::box(tmp_5)})}};
-                                SNK_KEEP(d_62_74_, tmp_5); SNK_DROP(tmp_4, tmp_5);
+                                SNK_KEEP(d_62_74_); SNK_DROP(tmp_4, tmp_5);
                         if (py::log::on<"log_claims", 20>()) {
                             Optional<dict<str, Any>> made_62_74_ =
                                     py::log::emit("log_claims", 20, "on", "i xs d", "log_claims.py",
                                     62, "main", i, xs_62_74_, d_62_74_);
-                                    SNK_KEEP(made_62_74_, i, xs_62_74_, d_62_74_); SNK_CHECK(62);
+                                    SNK_KEEP(made_62_74_); SNK_CHECK(62);
                             if (made_62_74_ != none) {
                                 ::snk::_snakehead_log::_deliver(*made_62_74_, "log_claims", 20,
-                                        "on", "log_claims.py", 62, "main");
-                                        SNK_KEEP(made_62_74_); SNK_CHECK(62);
+                                        "on", "log_claims.py", 62, "main");  SNK_CHECK(62);
                             }
                                     SNK_DROP(made_62_74_);
                         }

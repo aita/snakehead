@@ -41,14 +41,13 @@ void shown(str name, fn<std::variant<bytes, Int>()> call)
     SNK_TRY {
         // L16: print(name, call())
         std::variant<bytes, Int> result_1 = call();  SNK_KEEP(result_1); SNK_CHECK_GC(16);
-        py::print(name, os_pread::union_text_(result_1));
-                SNK_KEEP(name); SNK_DROP(result_1); SNK_CHECK_GC(16);
+        py::print(name, os_pread::union_text_(result_1));  SNK_DROP(result_1); SNK_CHECK_GC(16);
     } SNK_EXCEPT(OSError, e) {
         // L18: print(name, "OSError", e.errno, e)
         Optional<Int> tmp_1 = py::os_error_errno(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
         py::print(name, "OSError", os_pread::union_text_(tmp_1), tmp_2);
-                SNK_KEEP(name, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(18);
+                SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(18);
     } SNK_END_TRY
 }
 
@@ -192,7 +191,7 @@ void main()
     Int write_1 = ::snk::os::write(fd, py::bytes_literal<"0123456789">());
             SNK_KEEP(write_1); SNK_CHECK_GC(24);
     Int lseek_1 = ::snk::os::lseek(fd, 3, ::snk::os::SEEK_SET_);  SNK_CHECK(24);
-    py::print(write_1, lseek_1);  SNK_KEEP(write_1); SNK_CHECK_GC(24);
+    py::print(write_1, lseek_1);  SNK_CHECK_GC(24);
     os_pread::shown("some", lambda_closure_0{fd});  SNK_CHECK(25);
     os_pread::shown("past the end", lambda_closure_1{fd});  SNK_CHECK(26);
     os_pread::shown("at the end", lambda_closure_2{fd});  SNK_CHECK(27);
@@ -203,7 +202,7 @@ void main()
     // L32: print("position", os.lseek(fd, 0, os.SEEK_CUR), os.read(fd, 100))
     Int lseek_2 = ::snk::os::lseek(fd, 0, ::snk::os::SEEK_CUR_);  SNK_KEEP(lseek_2); SNK_CHECK(32);
     bytes read_1 = ::snk::os::read(fd, 100);  SNK_CHECK(32);
-    py::print("position", lseek_2, read_1);  SNK_KEEP(lseek_2); SNK_CHECK_GC(32);
+    py::print("position", lseek_2, read_1);  SNK_CHECK_GC(32);
     // L33: print(os.pread(fd, 1 << 20, 0))
     bytes pread_1 = ::snk::os::pread(fd, 1048576, 0);  SNK_CHECK(33);
     py::print(pread_1);  SNK_GC();
@@ -216,7 +215,7 @@ void main()
     for (std::int64_t elt = 0; elt < 256; elt++) {  SNK_GC();
         comp.append(py::small(elt));
     }
-    bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1, comp); SNK_DROP(comp); SNK_CHECK_GC(38);
+    bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(38);
     bytes value_1 = tmp_1 * 4096;  SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(38);
     bytes big = value_1;  SNK_KEEP(big); SNK_DROP(value_1);
     // L39: print(os.pwrite(fd, big, 5) == len(big), os.pread(fd, len(big), 5) == big)

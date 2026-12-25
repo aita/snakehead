@@ -31,11 +31,11 @@ void show(bytes data)
             SNK_TRY {
                 // L8: print(data, binascii.a2b_base64(data, strict_mode=strict))
                 bytes a2b_base64_1 = ::snk::binascii::a2b_base64(data, strict);  SNK_CHECK(8);
-                py::print(data, a2b_base64_1);  SNK_KEEP(data);
+                py::print(data, a2b_base64_1);
             } SNK_EXCEPT(::snk::binascii::Error, e) {
                 // L10: print(data, e)
                 str tmp_1 = py::exception_str(e);  SNK_CHECK(10);
-                py::print(data, tmp_1);  SNK_KEEP(data); SNK_CHECK(10);
+                py::print(data, tmp_1);  SNK_CHECK(10);
             } SNK_END_TRY
         }
     }
@@ -72,7 +72,7 @@ void snk_h_top()
 
         comp.append(py::small(elt));
     }
-    bytes tmp_7 = bytes::of_ints(comp);  SNK_KEEP(tmp_7, comp); SNK_CHECK_GC(13);
+    bytes tmp_7 = bytes::of_ints(comp);  SNK_KEEP(tmp_7); SNK_CHECK_GC(13);
     std_binascii::samples = py::stored_global<list<bytes>>(
             list<bytes>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7});
     {
@@ -96,7 +96,6 @@ void snk_h_top()
                     SNK_KEEP(a2b_base64_1); SNK_CHECK(16);
             bytes data_3 = std_binascii::data;  SNK_KEEP(data_3);
             py::print(coded_1, b2a_base64_2, a2b_base64_1 == data_3);
-                    SNK_KEEP(b2a_base64_2, coded_1);
             // L17: print(binascii.hexlify(data), binascii.b2a_hex(data, ":"),
             //         binascii.hexlify(data, "-", 4),
             //            binascii.hexlify(data, "_", -3), binascii.hexlify(data, ".", 0))
@@ -115,7 +114,7 @@ void snk_h_top()
             bytes data_8 = std_binascii::data;
             bytes hexlify_4 = ::snk::binascii::hexlify(data_8, ".", 0);  SNK_CHECK(18);
             py::print(hexlify_1, b2a_hex_1, hexlify_2,
-                    py::line_arg(hexlify_3), hexlify_4);  SNK_KEEP(b2a_hex_1, hexlify_1, hexlify_2);
+                    py::line_arg(hexlify_3), hexlify_4);
             // L19: print(binascii.a2b_hex(binascii.hexlify(data)) == data,
             //         binascii.unhexlify(binascii.hexlify(data).upper()) == data)
             bytes data_9 = std_binascii::data;
@@ -138,7 +137,7 @@ void snk_h_top()
             Int crc32_2 = ::snk::binascii::crc32(data_14, 12345);  SNK_KEEP(crc32_2); SNK_CHECK(20);
             bytes data_15 = std_binascii::data;
             Int crc32_3 = ::snk::binascii::crc32(data_15, -1);  SNK_CHECK(20);
-            py::print(crc32_1, crc32_2, crc32_3);  SNK_KEEP(crc32_1, crc32_2); SNK_CHECK(20);
+            py::print(crc32_1, crc32_2, crc32_3);  SNK_CHECK(20);
         }
     }
     {
@@ -227,7 +226,7 @@ void snk_h_top()
     bytes hexlify_7 = ::snk::binascii::hexlify(std_binascii::packed, ".", 8);
             SNK_KEEP(hexlify_7); SNK_CHECK(43);
     bytes b2a_hex_3 = ::snk::binascii::b2a_hex(std_binascii::packed, ":", 1);  SNK_CHECK(43);
-    py::print(hexlify_7, b2a_hex_3);  SNK_KEEP(hexlify_7); SNK_GC();
+    py::print(hexlify_7, b2a_hex_3);  SNK_GC();
     {
         auto&& held_5 = list<bytes>{std_binascii::hexed.slice(0, -1),
                 std_binascii::hexed.slice(0, -1) + py::bytes_literal<"q">(),
@@ -256,7 +255,7 @@ void snk_h_top()
     // L50: print(binascii.crc32(b" this string.", crc))
     Int crc32_5 = ::snk::binascii::crc32(py::bytes_literal<" this string.">(), std_binascii::crc);
             SNK_KEEP(crc32_5); SNK_CHECK_GC(50);
-    py::print(crc32_5);  SNK_KEEP(crc32_5); SNK_CHECK_GC(50);
+    py::print(crc32_5);  SNK_CHECK_GC(50);
 }
 
 // The module's initialisation (std_binascii.py's top): it runs once, at the first import of the

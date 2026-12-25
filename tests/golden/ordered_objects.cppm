@@ -205,14 +205,14 @@ template <class T> void Sorted<T>::add(T x)
         if (and_1) {  SNK_GC();
             T item_1 = py::unfilled<T>();
             SNK_REQUIRE(this->items.item(i - 1, item_1), 116);
-            bool order_1 = py::param_lt<T>(x, item_1);  SNK_KEEP(x); SNK_CHECK(116);
+            bool order_1 = py::param_lt<T>(x, item_1);  SNK_CHECK(116);
             and_1 = order_1;
         }
         if (!and_1)
             break;  SNK_POLL(116);
         i -= 1;
     }
-    this->items.insert(i, x);  SNK_KEEP(x); SNK_DROP(x); SNK_GC();
+    this->items.insert(i, x);  SNK_DROP(x); SNK_GC();
 }
 
 // L120: def top(self) -> T:
@@ -352,7 +352,7 @@ template <class T> T largest_by(list<T> xs, fn<bool(T, T)> before)
         for (T x : held) {  SNK_KEEP(x); SNK_GC_POLL(94);
             // L95: if before(best, x):
             //          best = x
-            bool result_1 = before(best, x);  SNK_KEEP(best, x); SNK_CHECK(95);
+            bool result_1 = before(best, x);  SNK_CHECK(95);
             if (result_1) {
                 best = x;  SNK_KEEP(best);
             }

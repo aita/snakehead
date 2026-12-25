@@ -101,12 +101,12 @@ f 210 232 90 checked
 267 102 print(t[0] == t[0], t[0] == t[1], t[2] == t[2], t[0] != t[0])
 277 103 u: list[K] = [Told(None), Told(None)]
 283 104 print(u[0] == u[0], u[0] == u[1], u[0] in u)
-297 105 c: list[K] = [Caught(1), Caught(2)]
-303 106 print(c[0] == c[1], c[0] != c[1])
-309 107 f: list[K] = [Late(None), Late(1)]
-315 108 print(f[0] == f[0], f[0] == f[1], f[1] != f[1], f[1] in f)
-334 109 b: list[K] = [Branch(None), Branch(7), K(None)]
-342 110 print(b[0] == b[1], b[1] == b[0], b[0] == b[2], b[0] != b[1])
-f 236 355 98 main
-358 113 main()
-f 359 363 1 <module>
+296 105 c: list[K] = [Caught(1), Caught(2)]
+302 106 print(c[0] == c[1], c[0] != c[1])
+308 107 f: list[K] = [Late(None), Late(1)]
+314 108 print(f[0] == f[0], f[0] == f[1], f[1] != f[1], f[1] in f)
+331 109 b: list[K] = [Branch(None), Branch(7), K(None)]
+339 110 print(b[0] == b[1], b[1] == b[0], b[0] == b[2], b[0] != b[1])
+f 236 352 98 main
+355 113 main()
+f 356 360 1 <module>

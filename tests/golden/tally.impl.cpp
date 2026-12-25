@@ -49,7 +49,7 @@ void main()
     py::print("total", total_1, Int(total_2) * Int(total_3));  SNK_CHECK_GC(14);
     // L15: print(label("tally"))
     str label_1 = str(py::host_call(counter::label, "tally"));  SNK_KEEP(label_1); SNK_CHECK_GC(15);
-    py::print(label_1);  SNK_KEEP(label_1); SNK_DROP(label_1); SNK_CHECK_GC(15);
+    py::print(label_1);  SNK_DROP(label_1); SNK_CHECK_GC(15);
     float half = py::host_call(counter::scale, static_cast<float>(0.5));  SNK_CHECK_GC(16);
     // L17: print(half, scale(f32(0.1)), half * 2.0)
     float scale_1 = py::host_call(counter::scale, static_cast<float>(0.1));  SNK_CHECK_GC(17);
@@ -70,7 +70,7 @@ void main()
         Int print_arg2 = py::host_call(counter::total);  SNK_KEEP(print_arg2); SNK_CHECK_GC(22);
         str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(22);
         py::print("OverflowError:", print_text1, print_arg2);
-                SNK_KEEP(print_arg2, print_text1); SNK_DROP(print_text1); SNK_CHECK_GC(22);
+                SNK_DROP(print_text1); SNK_CHECK_GC(22);
     } SNK_END_TRY
     // L23: print(share(0))   # the host reports a ZeroDivisionError, raised at this line
     std::int64_t share_2 = py::host_call(counter::share, 0);  SNK_CHECK_GC(23);

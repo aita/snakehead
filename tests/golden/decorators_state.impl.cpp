@@ -118,8 +118,7 @@ Int outer(Int k)
 
     // L48: scaled
     fn<Int(Int)> result_1 = scaled(snk_u_Zudecorated_innerZd_2);
-            SNK_KEEP(result_1, snk_u_Zudecorated_innerZd_2);
-            SNK_DROP(scaled, snk_u_Zudecorated_innerZd_2); SNK_CHECK_GC(48);
+            SNK_KEEP(result_1); SNK_DROP(scaled, snk_u_Zudecorated_innerZd_2); SNK_CHECK_GC(48);
     fn<Int(Int)> inner = result_1;  SNK_KEEP(inner); SNK_DROP(result_1);
 
     // L53: return inner(1) + inner(2)
@@ -138,8 +137,7 @@ SNK_SMALL void main()
     Int result_2 = decorators_state::two(Int(1));  SNK_KEEP(result_2); SNK_CHECK(57);
     Int result_3 = decorators_state::two(Int(1));  SNK_KEEP(result_3); SNK_CHECK(57);
     Int outer_1 = decorators_state::outer(3);  SNK_CHECK(57);
-    py::print(decorators_state::seen, result_1, result_2, result_3, outer_1);
-            SNK_KEEP(result_1, result_2, result_3); SNK_CHECK_GC(57);
+    py::print(decorators_state::seen, result_1, result_2, result_3, outer_1);  SNK_CHECK_GC(57);
 }
 
 // decorators_state.py's top, which the initialisation runs.

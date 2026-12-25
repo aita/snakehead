@@ -104,7 +104,7 @@ Int total(Int limit)
             SNK_ROOTS(s, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC();
             bool breaking_1 = false;
@@ -123,7 +123,7 @@ Int total(Int limit)
             } SNK_EXCEPT(Oops, e) {
                 py::print("oops", e->code);  SNK_CHECK(50);
             } SNK_ELSE {
-                py::print("fine", i_big_1);  SNK_KEEP(i_big_1); SNK_CHECK(52);
+                py::print("fine", i_big_1);  SNK_CHECK(52);
             } SNK_FINALLY {
                 s += 1;  SNK_KEEP(s);
             } SNK_END_TRY
@@ -178,7 +178,7 @@ Int first_big(list<Int> xs, Int bound)
                     SNK_KEEP(sc);
             for (Int x : xs) {  SNK_KEEP(x); SNK_POLL(60);
                 if (x > bound) {
-                    result = x * sc->depth;  SNK_KEEP(result); SNK_GC_BIG(result); SNK_KEEP(result);
+                    result = x * sc->depth;  SNK_KEEP(result); SNK_GC_BIG(result);
                     returning = true;
                     return;
                 }
@@ -257,7 +257,7 @@ void main()
 
     // L95: print("total", total(20))
     Int total_1 = errors::total(20);  SNK_KEEP(total_1); SNK_CHECK_GC(95);
-    py::print("total", total_1);  SNK_KEEP(total_1); SNK_CHECK_GC(95);
+    py::print("total", total_1);  SNK_CHECK_GC(95);
     // L96: print("first_big", first_big([1, 5, 9, 12], 8))
     Int first_big_1 = errors::first_big(list<Int>{1, 5, 9, 12}, 8);  SNK_CHECK(96);
     py::print("first_big", first_big_1);  SNK_CHECK_GC(96);
@@ -269,7 +269,7 @@ void main()
         for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(98);
             // L99: print("outer", n, outer(n))
             Int outer_1 = errors::outer(n);  SNK_CHECK(99);
-            py::print("outer", n, outer_1);  SNK_KEEP(n); SNK_CHECK(99);
+            py::print("outer", n, outer_1);  SNK_CHECK(99);
         }
     }
     // L100: print("count_down", count_down(17))

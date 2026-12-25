@@ -40,13 +40,13 @@ f 135 140 49 __init__
 143 54 def main() -> None:
 151 55 a, b = M(2.0), M(5.0)
 154 56 print(a @ b, a * b, b // 2.0, b % 3.0, a**3, a & b, a | b, a ^ b, a << 3, b >> 1)
-163 57 a @= b
-164 58 a <<= 1
-165 59 print(a, 3.0 @ b, 1.5 + b, a @ b @ b)
-167 60 h = Holder()
-168 61 h.m @= b
-171 62 h.ms[1] @= h.m
-178 63 print(h.m, h.ms, (h.m @ M(2.0)).x)
-f 144 179 54 main
-182 66 main()
-f 183 187 1 <module>
+162 57 a @= b
+163 58 a <<= 1
+164 59 print(a, 3.0 @ b, 1.5 + b, a @ b @ b)
+166 60 h = Holder()
+167 61 h.m @= b
+170 62 h.ms[1] @= h.m
+177 63 print(h.m, h.ms, (h.m @ M(2.0)).x)
+f 144 178 54 main
+181 66 main()
+f 182 186 1 <module>

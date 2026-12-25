@@ -41,7 +41,7 @@ Int grow(bytearray ba)
             SNK_ROOTS(ba, other, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(11);
@@ -77,7 +77,7 @@ void main()
     bytearray ba = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(ba); SNK_GC();
     // L19: print(grow(ba), ba, len(ba))
     Int grow_1 = bytearray_alias_grow::grow(ba);  SNK_KEEP(grow_1); SNK_CHECK(19);
-    py::print(grow_1, ba, py::len(ba));  SNK_KEEP(ba, grow_1); SNK_CHECK_GC(19);
+    py::print(grow_1, ba, py::len(ba));  SNK_CHECK_GC(19);
     bytearray other = ba;  SNK_KEEP(other);
     // L21: for _ in range(len(ba)):
     //          other *= 1
@@ -90,7 +90,7 @@ void main()
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1, _from_1, _to_1); SNK_GC();
+                SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(21);
@@ -108,13 +108,13 @@ void main()
         }
     }
             SNK_DROP(other);
-    py::print(ba);  SNK_KEEP(ba); SNK_DROP(ba); SNK_GC();
+    py::print(ba);  SNK_DROP(ba); SNK_GC();
     bytearray_alias_grow::BUFFER.extend(py::bytes_literal<"zz">());  SNK_GC();
     // L26: print(grow(BUFFER), len(BUFFER), BUFFER)
     Int grow_2 = bytearray_alias_grow::grow(bytearray_alias_grow::BUFFER);
             SNK_KEEP(grow_2); SNK_CHECK(26);
     py::print(grow_2, py::len(bytearray_alias_grow::BUFFER), bytearray_alias_grow::BUFFER);
-            SNK_KEEP(grow_2); SNK_CHECK_GC(26);
+            SNK_CHECK_GC(26);
 }
 
 // bytearray_alias_grow.py's top, which the initialisation runs.

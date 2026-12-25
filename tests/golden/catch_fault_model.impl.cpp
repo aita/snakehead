@@ -252,7 +252,7 @@ void attribute(A* a, str name)
     Any v;  SNK_ROOTS(a, name, v, (Any) tmp_1);
     SNK_TRY {
         // L118: v: Any = getattr(a, name)
-        Any tmp_1 = py::reflect::getattr(a, name);  SNK_KEEP(tmp_1, a, name); SNK_CHECK_GC(118);
+        Any tmp_1 = py::reflect::getattr(a, name);  SNK_KEEP(tmp_1); SNK_CHECK_GC(118);
         v = tmp_1;  SNK_KEEP(v); SNK_DROP(tmp_1);
     } SNK_EXCEPT(AttributeError) {
         v = Any();  SNK_KEEP(v); SNK_GC();
@@ -276,12 +276,12 @@ void main()
     Int first_1 = catch_fault_model::first(empty);
             SNK_KEEP(first_1); SNK_DROP(empty); SNK_CHECK(127);
     Int first_2 = catch_fault_model::first(list<Int>{4});  SNK_CHECK(127);
-    py::print(first_1, first_2);  SNK_KEEP(first_1); SNK_CHECK_GC(127);
+    py::print(first_1, first_2);  SNK_CHECK_GC(127);
     catch_fault_model::double_(dict<Int, Int>{{1, 1}});  SNK_CHECK(128);
     // L129: print(third([1, 2]), third([1, 2, 3, 4]))
     Int third_1 = catch_fault_model::third(list<Int>{1, 2});  SNK_KEEP(third_1); SNK_CHECK(129);
     Int third_2 = catch_fault_model::third(list<Int>{1, 2, 3, 4});  SNK_CHECK(129);
-    py::print(third_1, third_2);  SNK_KEEP(third_1); SNK_CHECK_GC(129);
+    py::print(third_1, third_2);  SNK_CHECK_GC(129);
     // L130: print(ratio(1.0, 0.0), ratio(1.0, 4.0))
     double ratio_1 = catch_fault_model::ratio(1.0, 0.0);  SNK_CHECK(130);
     double ratio_2 = catch_fault_model::ratio(1.0, 4.0);  SNK_CHECK(130);
@@ -289,11 +289,11 @@ void main()
     // L131: print(guarded(-1), guarded(5))
     Int guarded_1 = catch_fault_model::guarded(-1);  SNK_KEEP(guarded_1); SNK_CHECK(131);
     Int guarded_2 = catch_fault_model::guarded(5);  SNK_CHECK(131);
-    py::print(guarded_1, guarded_2);  SNK_KEEP(guarded_1); SNK_CHECK_GC(131);
+    py::print(guarded_1, guarded_2);  SNK_CHECK_GC(131);
     // L132: print(sign(-3), sign(3))
     Int sign_1 = catch_fault_model::sign(-3);  SNK_KEEP(sign_1); SNK_CHECK(132);
     Int sign_2 = catch_fault_model::sign(3);  SNK_CHECK(132);
-    py::print(sign_1, sign_2);  SNK_KEEP(sign_1); SNK_CHECK_GC(132);
+    py::print(sign_1, sign_2);  SNK_CHECK_GC(132);
     // L133: print(typed())
     Int typed_1 = catch_fault_model::typed();  SNK_CHECK(133);
     py::print(typed_1);  SNK_CHECK_GC(133);
@@ -303,13 +303,13 @@ void main()
     // L135: print(not_str(3), two_args(4))
     str not_str_1 = catch_fault_model::not_str(3);  SNK_KEEP(not_str_1); SNK_CHECK(135);
     str two_args_1 = catch_fault_model::two_args(4);  SNK_CHECK(135);
-    py::print(not_str_1, two_args_1);  SNK_KEEP(not_str_1); SNK_DROP(not_str_1); SNK_CHECK_GC(135);
+    py::print(not_str_1, two_args_1);  SNK_DROP(not_str_1); SNK_CHECK_GC(135);
     // L136: print(call_val(A()), call_val(B()))
     Int call_val_1 = catch_fault_model::call_val(py::init(a_obj.make()));
             SNK_KEEP(call_val_1); SNK_CHECK_GC(136);
     Int call_val_2 = catch_fault_model::call_val(py::init(b_obj.make()));
             SNK_KEEP(call_val_2); SNK_CHECK_GC(136);
-    py::print(call_val_1, call_val_2);  SNK_KEEP(call_val_1, call_val_2); SNK_CHECK_GC(136);
+    py::print(call_val_1, call_val_2);  SNK_CHECK_GC(136);
     catch_fault_model::attribute(py::init(py::make<A>()), "n");  SNK_CHECK(137);
     catch_fault_model::attribute(py::init(py::make<A>()), "m");  SNK_CHECK(138);
 }

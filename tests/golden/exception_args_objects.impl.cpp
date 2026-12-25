@@ -156,25 +156,24 @@ str bad(Int n, Int how)
     SNK_TRY {
         if (how == 0 || how == 3) {
             // L77: return str(e)
-            str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1, e); SNK_CHECK_GC(77);
+            str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(77);
             result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
             return;
         }
         if (how == 1 || how == 4) {
             // L79: return repr(e)
-            str tmp_2 = py::exception_own_repr(e);  SNK_KEEP(tmp_2, e); SNK_CHECK_GC(79);
+            str tmp_2 = py::exception_own_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(79);
             result = tmp_2;  SNK_KEEP(result); SNK_DROP(tmp_2);
             return;
         }
         // L80: return f"{e} {e!r}"
-        str tmp_3 = py::exception_own_str(e);  SNK_KEEP(tmp_3, e); SNK_CHECK_GC(80);
-        str tmp_4 = py::exception_own_repr(e);  SNK_KEEP(tmp_4, e); SNK_CHECK_GC(80);
-        result = py::format(tmp_3, " ", tmp_4);
-                SNK_KEEP(result, tmp_3, tmp_4); SNK_DROP(tmp_3, tmp_4); SNK_GC();
+        str tmp_3 = py::exception_own_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(80);
+        str tmp_4 = py::exception_own_repr(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(80);
+        result = py::format(tmp_3, " ", tmp_4);  SNK_KEEP(result); SNK_DROP(tmp_3, tmp_4); SNK_GC();
     } SNK_EXCEPT(LookupError, x) {
         // L82: return f"raised {x}"
         str tmp_5 = py::exception_own_str(x);  SNK_KEEP(tmp_5); SNK_CHECK_GC(82);
-        result = py::format("raised ", tmp_5);  SNK_KEEP(result, tmp_5); SNK_DROP(tmp_5); SNK_GC();
+        result = py::format("raised ", tmp_5);  SNK_KEEP(result); SNK_DROP(tmp_5); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -247,10 +246,10 @@ void main()
             py::box(Int(0)));  SNK_KEEP(myerr_3); SNK_GC();
     K* arg_1 = py::init(py::make<K>(), 13);  SNK_KEEP(arg_1);
     Own* own_1 = py::init(py::exception_new(py::make<Own>(), py::box(arg_1), py::box(Int(1))),
-            arg_1, 1);  SNK_KEEP(own_1, arg_1); SNK_DROP(arg_1); SNK_GC();
+            arg_1, 1);  SNK_KEEP(own_1); SNK_DROP(arg_1); SNK_GC();
     SK* arg_2 = py::init(py::make<SK>(), 14);  SNK_KEEP(arg_2);
     Own* own_2 = py::init(py::exception_new(py::make<Own>(), py::box(arg_2), py::box(Int(1))),
-            arg_2, 1);  SNK_KEEP(own_2, arg_2); SNK_DROP(arg_2); SNK_GC();
+            arg_2, 1);  SNK_KEEP(own_2); SNK_DROP(arg_2); SNK_GC();
     MyErr* myerr_4 = py::exception_with<MyErr>(
             py::box(py::exception_with<ValueError>(py::box(py::init(py::make<K>(), 15)))));
             SNK_KEEP(myerr_4); SNK_GC();
@@ -265,13 +264,12 @@ void main()
             SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9);
     for (BaseException* e : es) {  SNK_KEEP(e); SNK_GC_POLL(97);
         // L98: print(str(e), "|", repr(e), "|", f"{e} {e!r}")
-        str tmp_10 = py::exception_own_str(e);  SNK_KEEP(tmp_10, e); SNK_CHECK(98);
-        str tmp_11 = py::exception_own_repr(e);  SNK_KEEP(tmp_11, e); SNK_CHECK(98);
-        str tmp_12 = py::exception_own_str(e);  SNK_KEEP(tmp_12, e); SNK_CHECK(98);
-        str tmp_13 = py::exception_own_repr(e);  SNK_KEEP(tmp_13, e); SNK_CHECK(98);
+        str tmp_10 = py::exception_own_str(e);  SNK_KEEP(tmp_10); SNK_CHECK(98);
+        str tmp_11 = py::exception_own_repr(e);  SNK_KEEP(tmp_11); SNK_CHECK(98);
+        str tmp_12 = py::exception_own_str(e);  SNK_KEEP(tmp_12); SNK_CHECK(98);
+        str tmp_13 = py::exception_own_repr(e);  SNK_KEEP(tmp_13); SNK_CHECK(98);
         py::print(tmp_10, "|", tmp_11, "|", py::format(tmp_12, " ", tmp_13));
-                SNK_KEEP(tmp_10, tmp_11, tmp_12, tmp_13); SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_13);
-                SNK_CHECK(98);
+                SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_13); SNK_CHECK(98);
     }
             SNK_DROP(es);
     // L99: for h in held([1, 2]):
@@ -280,10 +278,9 @@ void main()
             SNK_KEEP(held_1); SNK_CHECK(99);
     for (MyErr* h : held_1) {  SNK_KEEP(h); SNK_GC_POLL(99);
         // L100: print(h, repr(h))
-        str print_arg1 = py::exception_own_repr(h);  SNK_KEEP(print_arg1, h); SNK_CHECK(100);
-        str print_text0 = py::exception_own_str(h);  SNK_KEEP(h); SNK_CHECK(100);
-        py::print(print_text0, print_arg1);
-                SNK_KEEP(print_arg1); SNK_DROP(print_arg1); SNK_CHECK(100);
+        str print_arg1 = py::exception_own_repr(h);  SNK_KEEP(print_arg1); SNK_CHECK(100);
+        str print_text0 = py::exception_own_str(h);  SNK_CHECK(100);
+        py::print(print_text0, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK(100);
     }
             SNK_DROP(held_1);
     SNK_TRY {
@@ -292,14 +289,13 @@ void main()
         Int item_1{};
         SNK_REQUIRE(d.item(py::init(py::make<K>(), 4), item_1), 103);
                 SNK_KEEP(item_1); SNK_DROP(d); SNK_GC();
-        py::print(item_1);  SNK_KEEP(item_1); SNK_CHECK_GC(103);
+        py::print(item_1);  SNK_CHECK_GC(103);
     } SNK_EXCEPT(KeyError, e2) {
         // L105: print(e2, repr(e2))
         str print_arg1_2 = py::exception_own_repr(e2);  SNK_KEEP(print_arg1_2); SNK_CHECK_GC(105);
         str print_text0_2 = py::exception_own_str(e2);  SNK_KEEP(print_text0_2); SNK_CHECK_GC(105);
         py::print(print_text0_2, print_arg1_2);
-                SNK_KEEP(print_arg1_2, print_text0_2); SNK_DROP(print_arg1_2, print_text0_2);
-                SNK_CHECK_GC(105);
+                SNK_DROP(print_arg1_2, print_text0_2); SNK_CHECK_GC(105);
     } SNK_END_TRY
     for (std::int64_t n = 1; n < 3; ) {  SNK_GC_POLL(106);
         const std::int64_t n_end_1 = py::range_block_end(n, 3, 1);
@@ -323,7 +319,7 @@ void main()
             comp.append(b->n);
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(109);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(109);
 }
 
 // exception_args_objects.py's top, which the initialisation runs.

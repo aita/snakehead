@@ -46,8 +46,7 @@ void main()
     Int snk_u = b->x;  SNK_KEEP(snk_u);
     Int snk_u_1 = b->twice();  SNK_KEEP(snk_u_1);
     Int bump_1 = b->bump<list<Int>>(list<Int>{1, 2});  SNK_KEEP(bump_1); SNK_CHECK(11);
-    py::print(snk_u, snk_u_1, bump_1, b->label());
-            SNK_KEEP(bump_1, snk_u, snk_u_1); SNK_DROP(b); SNK_CHECK_GC(11);
+    py::print(snk_u, snk_u_1, bump_1, b->label());  SNK_DROP(b); SNK_CHECK_GC(11);
     ::snk::boxes::Box<double>* f = py::init(box_obj_1.make(), 1.5);  SNK_KEEP(f); SNK_GC();
     // L13: print(f.x, f.twice(), f.bump(7), f.bump("t"))
     double snk_u_2 = f->x;
@@ -65,7 +64,7 @@ void main()
     // L17: print(g.scale([1]), h.scale("s"))
     Int scale_1 = g->scale<list<Int>>(list<Int>{1});  SNK_KEEP(scale_1); SNK_DROP(g); SNK_CHECK(17);
     double scale_2 = h->scale<py::str>("s");  SNK_DROP(h); SNK_CHECK(17);
-    py::print(scale_1, scale_2);  SNK_KEEP(scale_1); SNK_CHECK_GC(17);
+    py::print(scale_1, scale_2);  SNK_CHECK_GC(17);
     ::snk::boxes::Point<Int> p{2};  SNK_KEEP(p);
     ::snk::boxes::Point<double> q{5};  SNK_KEEP(q);
     // L20: print(p, p.scaled(3), p.tagged("x", 4), q.scaled(0.5), q.tagged(4, 1.5))
@@ -73,8 +72,7 @@ void main()
     Int tagged_1 = p.tagged<py::str>("x", 4);  SNK_KEEP(tagged_1); SNK_CHECK(20);
     double scaled_2 = q.scaled(0.5);  SNK_CHECK(20);
     double tagged_2 = q.tagged<Int>(4, 1.5);  SNK_DROP(q); SNK_CHECK(20);
-    py::print(p, scaled_1, tagged_1, scaled_2, tagged_2);
-            SNK_KEEP(p, scaled_1, tagged_1); SNK_DROP(p); SNK_CHECK_GC(20);
+    py::print(p, scaled_1, tagged_1, scaled_2, tagged_2);  SNK_DROP(p); SNK_CHECK_GC(20);
 }
 
 }  // namespace snk::constrained

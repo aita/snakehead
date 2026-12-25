@@ -65,12 +65,12 @@ void main()
     // L57: print(h.pair(2, "v"), h.pair(0.5, 3, n=4))
     Int pair_1 = h->pair<Int, str>(2, "v", 1);  SNK_KEEP(pair_1); SNK_CHECK(57);
     double pair_2 = h->pair<double, Int>(0.5, 3, 4);  SNK_DROP(h); SNK_CHECK(57);
-    py::print(pair_1, pair_2);  SNK_KEEP(pair_1); SNK_CHECK_GC(57);
+    py::print(pair_1, pair_2);  SNK_CHECK_GC(57);
     // L58: print(Plain().mix(3, [1]), Plain().mix(2.5, "s"))
     Int mix_1 = plain_obj.make()->mix<Int, list<Int>>(3, list<Int>{1});
             SNK_KEEP(mix_1); SNK_CHECK_GC(58);
     double mix_2 = plain_obj_1.make()->mix<double, str>(2.5, "s");  SNK_CHECK_GC(58);
-    py::print(mix_1, mix_2);  SNK_KEEP(mix_1); SNK_CHECK_GC(58);
+    py::print(mix_1, mix_2);  SNK_CHECK_GC(58);
     Box<Int>* b = py::init(box_obj.make(), 3);  SNK_KEEP(b); SNK_GC();
     // L60: print(b.bump("a"))
     Int bump_1 = b->bump<str>("a");  SNK_DROP(b); SNK_CHECK(60);
@@ -84,7 +84,7 @@ void main()
     generic_constrained_shapes::doubles<Int, str>* doubles_1 =
             py::make<generic_constrained_shapes::doubles<Int, str>>(2, "a");  SNK_KEEP(doubles_1);
     while (doubles_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(63);
-        py::print(v);  SNK_KEEP(v); SNK_CHECK(64);
+        py::print(v);  SNK_CHECK(64);
     }
             SNK_KEEP(v); SNK_DROP(doubles_1); SNK_CHECK(63);
     double w;

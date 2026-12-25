@@ -67,7 +67,7 @@ void main()
         comp.append(py::small(Int(x_2).value() * 10));
     }
             SNK_DROP(flags);
-    py::print(sum_of_comp, comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(18);
+    py::print(sum_of_comp, comp);  SNK_DROP(comp); SNK_CHECK_GC(18);
 }
 
 // bool_arithmetic.py's top, which the initialisation runs.

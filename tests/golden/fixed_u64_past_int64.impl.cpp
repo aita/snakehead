@@ -43,7 +43,7 @@ void main()
     py::print(py::contains_u64(big, u), py::contains_u64(big, m),
             py::contains_u64(big, static_cast<std::uint64_t>(5)),
             py::contains_u64(big, static_cast<std::uint64_t>(6)),
-            big.contains(static_cast<std::int64_t>(-1)));  SNK_KEEP(big); SNK_GC();
+            big.contains(static_cast<std::int64_t>(-1)));  SNK_GC();
     py::print(Int::from_u64(u) == b, py::cmp_eq(u, b), py::cmp_eq(b, u),
             py::cmp_eq(m,
             (
@@ -53,7 +53,7 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 16u}}; return py::bigint::constant_int(k); }())), py::cmp_ne(m, -1),
-            py::cmp_eq(m, -1));  SNK_KEEP(b); SNK_GC();
+            py::cmp_eq(m, -1));  SNK_GC();
     dict<Int, Int> d = dict<Int, Int>{{b, 1},
             {
             (
@@ -63,7 +63,7 @@ void main()
     py::print(py::get_u64(d, u, 0), py::get_u64(d, m, 0),
             py::get_u64(d, static_cast<std::uint64_t>(5), 0),
             d.get(static_cast<std::int64_t>(-1), 0), py::contains_u64(d, u),
-            py::contains_u64(d, m));  SNK_KEEP(d); SNK_CHECK_GC(14);
+            py::contains_u64(d, m));  SNK_CHECK_GC(14);
     // L15: print(d[u], d[m])
     Int item_1{};
     SNK_REQUIRE(py::item_u64(d, u, item_1), 15);
@@ -78,18 +78,18 @@ void main()
             SNK_KEEP(s);
     py::print(py::contains_u64(s, u), py::contains_u64(s, m),
             py::contains_u64(s, static_cast<std::uint64_t>(1)),
-            s.contains(static_cast<std::int64_t>(-1)));  SNK_KEEP(s); SNK_GC();
+            s.contains(static_cast<std::int64_t>(-1)));  SNK_GC();
     list<std::uint64_t> us{u, m, static_cast<std::uint64_t>(1)};
     dict<std::uint64_t, str> ds = dict<std::uint64_t, str>{{u, "a"}, {m, "b"}};
     set<std::uint64_t> ss = set<std::uint64_t>{u, m};
     // L21: print(big.index(b), big.count(-1), hash(u) == hash(b), hash(m) == hash(2**64 - 1))
-    Int tmp_1 = big.index(b);  SNK_KEEP(tmp_1, b); SNK_CHECK_GC(21);
+    Int tmp_1 = big.index(b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
     py::print(tmp_1, big.count(-1), py::hash_u64(u) == py::hash_int(b),
             py::hash_u64(m) == py::hash_int(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {1073741823u, 1073741823u, 15u}}; return py::bigint::constant_int(k); }())));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+            SNK_CHECK_GC(21);
     std::pair<Int, Int> t = std::pair<Int, Int>{b, -1};
     py::print(py::cmp_gt(u, 5), py::cmp_gt(u, -1),
             py::cmp_lt(u,
@@ -109,16 +109,16 @@ void main()
     // L25: d[m] += 5
     Int item_3{};
     SNK_REQUIRE(py::item_u64(d, m, item_3), 25);  SNK_KEEP(item_3);
-    py::setitem_u64(d, m, item_3 + 5);  SNK_KEEP(d); SNK_GC();
-    py::delitem_u64(d, u);  SNK_KEEP(d); SNK_CHECK_GC(26);
+    py::setitem_u64(d, m, item_3 + 5);  SNK_GC();
+    py::delitem_u64(d, u);  SNK_CHECK_GC(26);
     // L27: print(d, d.pop(m, 0), d.pop(m, 0), len(d))
-    Int snk_u = py::pop_u64(d, m, 0);  SNK_KEEP(snk_u, d); SNK_GC();
-    Int snk_u_1 = py::pop_u64(d, m, 0);  SNK_KEEP(snk_u_1, d); SNK_GC();
-    py::print(d, snk_u, snk_u_1, py::len(d));  SNK_KEEP(d, snk_u, snk_u_1); SNK_CHECK_GC(27);
-    py::discard_u64(s, u);  SNK_KEEP(s); SNK_GC();
-    py::remove_u64(s, m);  SNK_KEEP(s); SNK_CHECK_GC(29);
-    py::remove_u64(big, u);  SNK_KEEP(big); SNK_CHECK_GC(30);
-    py::print(s, big);  SNK_KEEP(big, s); SNK_DROP(s); SNK_CHECK_GC(31);
+    Int snk_u = py::pop_u64(d, m, 0);  SNK_KEEP(snk_u); SNK_GC();
+    Int snk_u_1 = py::pop_u64(d, m, 0);  SNK_KEEP(snk_u_1); SNK_GC();
+    py::print(d, snk_u, snk_u_1, py::len(d));  SNK_CHECK_GC(27);
+    py::discard_u64(s, u);  SNK_GC();
+    py::remove_u64(s, m);  SNK_CHECK_GC(29);
+    py::remove_u64(big, u);  SNK_CHECK_GC(30);
+    py::print(s, big);  SNK_DROP(s); SNK_CHECK_GC(31);
     {
         auto&& held = list<std::uint64_t>{u, m};  SNK_KEEP(held);
         for (std::uint64_t x : held) {  SNK_GC_POLL(32);
@@ -134,7 +134,7 @@ void main()
             } SNK_END_TRY
             SNK_TRY {
                 // L38: print(big.index(x))
-                Int tmp_3 = py::index_u64(big, x);  SNK_KEEP(big); SNK_CHECK(38);
+                Int tmp_3 = py::index_u64(big, x);  SNK_CHECK(38);
                 py::print(tmp_3);  SNK_CHECK(38);
             } SNK_EXCEPT(ValueError, e) {
                 // L40: print("ValueError", e)

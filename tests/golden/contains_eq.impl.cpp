@@ -49,34 +49,32 @@ void main()
     list<Tag*> tags{a, b, c};
             SNK_ROOTS(log, c, tags, (Int) tmp_4, (Int) tmp_5, (list<str>) comp, (Tag*) t);
     // L24: print(Tag("B", log) in tags, log)
-    bool tmp_1 = py::py_contains(tags, py::init(py::make<Tag>(), "B", log));
-            SNK_KEEP(tags); SNK_CHECK_GC(24);
-    py::print(tmp_1, log);  SNK_KEEP(log); SNK_CHECK_GC(24);
+    bool tmp_1 = py::py_contains(tags, py::init(py::make<Tag>(), "B", log));  SNK_CHECK_GC(24);
+    py::print(tmp_1, log);  SNK_CHECK_GC(24);
     log.clear();  SNK_GC();
     // L26: print(c in tags, log)
-    bool tmp_2 = py::py_contains(tags, c);  SNK_KEEP(tags, c); SNK_DROP(c); SNK_CHECK_GC(26);
-    py::print(tmp_2, log);  SNK_KEEP(log); SNK_CHECK_GC(26);
+    bool tmp_2 = py::py_contains(tags, c);  SNK_DROP(c); SNK_CHECK_GC(26);
+    py::print(tmp_2, log);  SNK_CHECK_GC(26);
     log.clear();  SNK_GC();
     // L28: print(Tag("x", log) not in tags, log)
-    bool tmp_3 = py::py_contains(tags, py::init(py::make<Tag>(), "x", log));
-            SNK_KEEP(tags); SNK_CHECK_GC(28);
-    py::print(!tmp_3, log);  SNK_KEEP(log); SNK_CHECK_GC(28);
+    bool tmp_3 = py::py_contains(tags, py::init(py::make<Tag>(), "x", log));  SNK_CHECK_GC(28);
+    py::print(!tmp_3, log);  SNK_CHECK_GC(28);
     log.clear();  SNK_GC();
     // L30: print(tags.index(Tag("C", log)), tags.count(Tag("A", log)), log)
     Int tmp_4 = py::py_index(tags, py::init(py::make<Tag>(), "C", log));
-            SNK_KEEP(tmp_4, tags); SNK_CHECK_GC(30);
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(30);
     Int tmp_5 = py::py_count(tags, py::init(py::make<Tag>(), "A", log));
-            SNK_KEEP(tmp_5, tags); SNK_CHECK_GC(30);
-    py::print(tmp_4, tmp_5, log);  SNK_KEEP(log, tmp_4, tmp_5); SNK_CHECK_GC(30);
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(30);
+    py::print(tmp_4, tmp_5, log);  SNK_CHECK_GC(30);
     log.clear();  SNK_GC();
-    py::py_remove(tags, py::init(py::make<Tag>(), "B", log));  SNK_KEEP(tags); SNK_CHECK_GC(32);
+    py::py_remove(tags, py::init(py::make<Tag>(), "B", log));  SNK_CHECK_GC(32);
     // L33: print([t.name for t in tags], log)
     list<str> comp;  SNK_KEEP(comp);
     for (Tag* t : tags) {  SNK_KEEP(t); SNK_GC_POLL(33);
         comp.append(t->name);
     }
             SNK_DROP(tags);
-    py::print(comp, log);  SNK_KEEP(log, comp); SNK_DROP(log, comp); SNK_CHECK_GC(33);
+    py::print(comp, log);  SNK_DROP(log, comp); SNK_CHECK_GC(33);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

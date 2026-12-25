@@ -108,7 +108,7 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L38: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(38);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(38);
     } SNK_END_TRY
     // L39: print(Deep.parse("12").n)
     Level* parse_2 = py::class_object<Deep>()->parse("12");  SNK_KEEP(parse_2); SNK_CHECK_GC(39);

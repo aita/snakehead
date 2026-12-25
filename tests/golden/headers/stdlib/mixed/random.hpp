@@ -228,7 +228,7 @@ template <class T> list<T> Random::sample(Iterator<T>* population, Int k)
     while (generator_1->next(elt)) {  SNK_KEEP(elt);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(generator_1, elt); SNK_CHECK(370);
+            SNK_DROP(generator_1, elt); SNK_CHECK(370);
     list<T> pool = comp;  SNK_KEEP(pool); SNK_DROP(comp);
     list<T> comp_2;  SNK_KEEP(comp_2);
     // L371: [pool[j] for j in self._sample_indices(len(pool), k)]

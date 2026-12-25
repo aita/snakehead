@@ -85,8 +85,7 @@ void main()
     list<Int> map_list_1 = generics::map_list<Int, Int>(nums, lambda_closure_0{});
             SNK_KEEP(map_list_1); SNK_CHECK(73);
     list<str> map_list_2 = generics::map_list<Int, str>(nums, lambda_closure_1{});  SNK_CHECK(73);
-    py::print(map_list_1, map_list_2);
-            SNK_KEEP(map_list_1); SNK_DROP(map_list_1); SNK_CHECK_GC(73);
+    py::print(map_list_1, map_list_2);  SNK_DROP(map_list_1); SNK_CHECK_GC(73);
     // L74: print(map_list(["ab", "cde"], lambda s: len(s)))
     list<str> xs = list<str>{"ab", "cde"};
     fn<Int(str)> f = lambda_closure_2{};
@@ -100,7 +99,7 @@ void main()
     Int snk_u = py::len(alive);  SNK_KEEP(snk_u);
     list<str> map_list_4 = generics::map_list<Unit*, str>(alive, lambda_closure_4{});
             SNK_CHECK(77);
-    py::print(snk_u, map_list_4);  SNK_KEEP(snk_u); SNK_CHECK_GC(77);
+    py::print(snk_u, map_list_4);  SNK_CHECK_GC(77);
     auto held = generics::swap<Int, str>(std::pair<Int, str>{1, "x"});  SNK_KEEP(held);
     auto& [s1, n1] = held;  SNK_CHECK(78);
     auto held_2 = generics::swap<str, double>(std::pair<str, double>{"y", 2.5});  SNK_KEEP(held_2);
@@ -114,14 +113,14 @@ void main()
     // L83: print(repeat("ha", 3), repeat(0.5, 2))
     list<str> repeat_1 = generics::repeat<str>("ha", 3);  SNK_KEEP(repeat_1); SNK_CHECK(83);
     list<double> repeat_2 = generics::repeat<double>(0.5, 2);  SNK_CHECK(83);
-    py::print(repeat_1, repeat_2);  SNK_KEEP(repeat_1); SNK_DROP(repeat_1); SNK_CHECK_GC(83);
+    py::print(repeat_1, repeat_2);  SNK_DROP(repeat_1); SNK_CHECK_GC(83);
     // L84: print(ends(nums), reversed_copy(nums), reversed_copy(["p", "q"]))
     list<Int> ends_1 = generics::ends<Int>(nums);  SNK_KEEP(ends_1); SNK_CHECK(84);
     list<Int> reversed_copy_1 = generics::reversed_copy<Int>(nums);
             SNK_KEEP(reversed_copy_1); SNK_CHECK(84);
     list<str> reversed_copy_2 = generics::reversed_copy<str>(list<str>{"p", "q"});  SNK_CHECK(84);
     py::print(ends_1, reversed_copy_1, reversed_copy_2);
-            SNK_KEEP(ends_1, reversed_copy_1); SNK_DROP(ends_1, reversed_copy_1); SNK_CHECK_GC(84);
+            SNK_DROP(ends_1, reversed_copy_1); SNK_CHECK_GC(84);
     // L85: print(first(map_list(units, lambda u: u.hp)))
     list<Int> map_list_5 = generics::map_list<Unit*, Int>(units, lambda_closure_5{});
             SNK_DROP(units); SNK_CHECK(85);
@@ -141,7 +140,7 @@ void main()
         value_1 = last_2;  SNK_KEEP(value_1);
     }
             SNK_DROP(empty, nums);
-    py::print(snk_u_1, value_1);  SNK_KEEP(snk_u_1, value_1); SNK_CHECK_GC(87);
+    py::print(snk_u_1, value_1);  SNK_CHECK_GC(87);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

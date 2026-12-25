@@ -57,10 +57,10 @@ Any Box::step(Any k)
     Any part_index = py::dyn::mod(k, py::box(Int(4)));  SNK_KEEP(part_index); SNK_CHECK_GC(16);
     // L16: k % 4] = k if k % 2 else float(k)
     Int value_2;  SNK_KEEP(value_2);
-    if (py::any_is_int(part_index)) {  SNK_KEEP(part_index);
+    if (py::any_is_int(part_index)) {
         Int tmp_5 = py::dyn::to_int(part_index);  SNK_CHECK(16);
         value_2 = tmp_5;  SNK_KEEP(value_2);
-    } else {  SNK_KEEP(part_index);
+    } else {
         Any tmp_6 = py::dyn::run(py::dyn::Op(49), "seq_index", {part_index, py::box(str("list"))});
                 SNK_KEEP(tmp_6); SNK_CHECK_GC(16);
         Int tmp_7 = py::dyn::to_int(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(16);
@@ -77,10 +77,10 @@ Any Box::step(Any k)
             SNK_KEEP(part_index_2); SNK_CHECK_GC(17);
     // L17: (k + 1) % 4]
     Int value_3;  SNK_KEEP(value_3);
-    if (py::any_is_int(part_index_2)) {  SNK_KEEP(part_index_2);
+    if (py::any_is_int(part_index_2)) {
         Int tmp_10 = py::dyn::to_int(part_index_2);  SNK_CHECK(17);
         value_3 = tmp_10;  SNK_KEEP(value_3);
-    } else {  SNK_KEEP(part_index_2);
+    } else {
         Any tmp_11 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_index_2, py::box(str("list"))});  SNK_KEEP(tmp_11); SNK_CHECK_GC(17);
         Int tmp_12 = py::dyn::to_int(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK(17);
@@ -194,7 +194,7 @@ Any work(Any n)
                         SNK_KEEP(tmp_13);
                         SNK_DROP(tmp_10, tmp_12, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(47);
                 Any tmp_14 = py::dyn::add(tmp_11, py::box(py::len(py::format(tmp_13))));
-                        SNK_KEEP(tmp_14, tmp_13); SNK_DROP(tmp_11, tmp_13); SNK_CHECK(47);
+                        SNK_KEEP(tmp_14); SNK_DROP(tmp_11, tmp_13); SNK_CHECK(47);
                 seen = py::dyn::sub(tmp_14, py::box(Int(8)));
                         SNK_KEEP(seen); SNK_DROP(tmp_14); SNK_CHECK(47);
             }
@@ -277,8 +277,7 @@ void snk_h_top()
     // L31: box = Box(1)
     Box* box_1 = py::init_rooted(py::make<Box>(), py::box(Int(1)));
             SNK_KEEP(box_1); SNK_CHECK_GC(31);
-    py::store_global(threads_untyped::box, py::stored_global<Any>(py::box(box_1)));
-            SNK_KEEP(box_1); SNK_GC();
+    py::store_global(threads_untyped::box, py::stored_global<Any>(py::box(box_1)));  SNK_GC();
     py::dyn::setattr(site_v_1, py::load_global(threads_untyped::box), py::box(str("text")));
             SNK_CHECK_GC(32);
     py::store_global(threads_untyped::shared,
@@ -292,7 +291,7 @@ void snk_h_top()
     // L35: box = [box, Named("n"), {"k": [1, None]}]
     Named* named_1 = py::init_rooted(py::make<Named>(), py::box(str("n")));
             SNK_KEEP(named_1); SNK_CHECK_GC(35);
-    Any tmp_2 = py::box(named_1);  SNK_KEEP(tmp_2, named_1); SNK_GC();
+    Any tmp_2 = py::box(named_1);  SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("k")), py::box(list<Any>{py::box(Int(1)), Any()})});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(35);
@@ -314,7 +313,7 @@ void snk_h_top()
                     py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
                     Optional<str>{py::nothing}, "work");
                     SNK_KEEP(thread_1); SNK_DROP(_call1_1); SNK_CHECK(59);
-            comp.append(py::box(thread_1));  SNK_KEEP(thread_1); SNK_DROP(thread_1); SNK_CHECK(59);
+            comp.append(py::box(thread_1));  SNK_DROP(thread_1); SNK_CHECK(59);
         }
     }
 
@@ -363,8 +362,7 @@ void snk_h_top()
             SNK_KEEP(tmp_11); SNK_DROP(box_1, item_1, named_1, comp, t_value, tmp_1, tmp_10, tmp_2);
             SNK_DROP(tmp_3, tmp_5, tmp_6); SNK_CHECK_GC(64);
     py::print(tmp_4, tmp_7, snk_u, tmp_8, tmp_9, tmp_11);
-            SNK_KEEP(snk_u, tmp_11, tmp_4, tmp_7, tmp_8, tmp_9); SNK_DROP(tmp_11, tmp_4);
-            SNK_CHECK_GC(64);
+            SNK_DROP(tmp_11, tmp_4); SNK_CHECK_GC(64);
 }
 
 // The module's initialisation (threads_untyped.py's top): it runs once, at the first import of the

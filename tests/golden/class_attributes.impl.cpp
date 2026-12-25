@@ -176,7 +176,7 @@ void snk_h_top()
     Int count_2 = py::class_object<Sub>()->count();  SNK_KEEP(count_2); SNK_CHECK_GC(48);
     py::print(snk_u, snk_u_1, get0_made_1, get0_made_2,
             py::line_arg(count_1), count_2, class_attributes::snk_h_class_CounterZd_total);
-            SNK_KEEP(count_2, get0_made_1, get0_made_2, snk_u, snk_u_1); SNK_CHECK_GC(48);
+            SNK_CHECK_GC(48);
     // L50: o = Own()
     Own* own_1 = py::init(py::make<Own>());  SNK_CHECK(50);
     class_attributes::o = py::stored_global<Own*>(own_1);  SNK_CHECK(50);
@@ -185,7 +185,7 @@ void snk_h_top()
     Int snk_u_3 = class_attributes::o->snk_h_get0_made();  SNK_KEEP(snk_u_3);
     Int count_3 = py::class_object<Own>()->count();  SNK_KEEP(count_3); SNK_CHECK_GC(51);
     py::print(snk_u_2, snk_u_3, count_3, class_attributes::snk_h_class_CounterZd_made);
-            SNK_KEEP(count_3, snk_u_2, snk_u_3); SNK_CHECK_GC(51);
+            SNK_CHECK_GC(51);
     if (class_attributes::snk_h_class_CounterZd_last != none) {
         py::print(class_attributes::snk_h_class_CounterZd_last->n);  SNK_CHECK_GC(53);
     }
@@ -226,7 +226,6 @@ void snk_h_top()
     str snk_u_8 = class_attributes::snk_h_class_CounterZd_label;  SNK_KEEP(snk_u_8);
     Int count_4 = py::class_object<Low>()->count();  SNK_KEEP(count_4); SNK_CHECK_GC(98);
     py::print(show_1, kept_1, show_2, snk_u_8, count_4);
-            SNK_KEEP(count_4, kept_1, show_1, show_2, snk_u_8);
             SNK_DROP(kept_1, show_1, show_2, snk_u_8); SNK_CHECK_GC(98);
     class_attributes::snk_h_class_CounterZd_made = 3;
     class_attributes::snk_h_class_CounterZd_total = 3.0;

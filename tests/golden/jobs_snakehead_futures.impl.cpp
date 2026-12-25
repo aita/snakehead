@@ -81,7 +81,7 @@ void show(py::Future<Tally*>* f)
     } SNK_EXCEPT(Refused, e) {
         // L31: print("refused", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-        py::print("refused", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(31);
+        py::print("refused", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(31);
     } SNK_END_TRY
 }
 
@@ -101,7 +101,7 @@ void main()
             // L36: [ex.submit(tally, f"n{k}", k * 100) for k in range(-1, 3)]
             py::Future<Tally*>* tmp_1 = py::submit_job(ex,
                     +[](str a0, Int a1) -> Tally* { return jobs_snakehead_futures::tally(a0, a1); },
-                    py::format("n", k), k * 100);  SNK_KEEP(ex); SNK_CHECK(36);
+                    py::format("n", k), k * 100);  SNK_CHECK(36);
             comp.append(tmp_1);
         }
                 SNK_DROP(ex);
@@ -118,7 +118,7 @@ void main()
         py::Executor* pool = executor_2;  SNK_KEEP(pool);
         py::Future<Tally*>* g = py::submit_job(pool,
                 +[](str a0, Int a1) -> Tally* { return jobs_snakehead_futures::tally(a0, a1); },
-                "last", 7);  SNK_KEEP(g, pool); SNK_DROP(pool); SNK_CHECK_GC(40);
+                "last", 7);  SNK_KEEP(g); SNK_DROP(pool); SNK_CHECK_GC(40);
         jobs_snakehead_futures::show(g);  SNK_CHECK(41);
     } SNK_FINALLY {
         executor_2->shutdown(true);

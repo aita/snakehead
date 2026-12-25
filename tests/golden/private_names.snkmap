@@ -39,11 +39,11 @@ g 122
 134 60 def run() -> None:
 146 61 q = Q()
 148 62 print(q.get(), q.get2(), q.peek(Q()), q.count())
-154 63 print(getattr(q, "_P__priv"), getattr(q, "_Q__priv"), repr(q))
-159 64 print(_Under().x(), getattr(_Under(), "_Under__x"))
-161 65 d = D(5)
-163 66 print(d.total(), d)
-166 67 print(getattr(q, "_Q__priv"), hasattr(q, "_P__helper"))
-f 135 167 60 run
-170 70 run()
-f 171 175 1 <module>
+153 63 print(getattr(q, "_P__priv"), getattr(q, "_Q__priv"), repr(q))
+157 64 print(_Under().x(), getattr(_Under(), "_Under__x"))
+159 65 d = D(5)
+161 66 print(d.total(), d)
+164 67 print(getattr(q, "_Q__priv"), hasattr(q, "_P__helper"))
+f 135 165 60 run
+168 70 run()
+f 169 173 1 <module>

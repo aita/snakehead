@@ -9,13 +9,13 @@ file dynamic_exception_containers.impl.cpp dynamic_exception_containers.py
 41 10 print(repr(e), str(e), e)
 46 11 e = X(v)
 48 12 print(repr(e), str(e), e)
-f 24 54 6 f
-57 15 f([1, "a"])
-64 16 f({"a": 1})
-68 17 f({1: 2.5})
-72 18 f({1})
-75 19 f((1, 2))
-77 20 f(None)
-78 21 f(3)
-f 58 79 1 <module>
-83 15 f([1, "a"])
+f 24 53 6 f
+56 15 f([1, "a"])
+63 16 f({"a": 1})
+67 17 f({1: 2.5})
+71 18 f({1})
+74 19 f((1, 2))
+76 20 f(None)
+77 21 f(3)
+f 57 78 1 <module>
+82 15 f([1, "a"])

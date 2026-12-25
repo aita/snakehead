@@ -39,7 +39,7 @@ void snk_h_top()
     str dumps_1 = ::snk::json::dumps(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), false,
             true, true, true, Any(), Any(), Any(), Any(), false, dict<str, Any>());
             SNK_KEEP(dumps_1); SNK_CHECK_GC(17);
-    py::print(dumps_1);  SNK_KEEP(dumps_1); SNK_DROP(dumps_1); SNK_CHECK_GC(17);
+    py::print(dumps_1);  SNK_DROP(dumps_1); SNK_CHECK_GC(17);
 
     // L19: print(HAVE_FAST, twice(4), thrice(5), compat.fast.twice(1), math.sqrt(16.0),
     //         compat.LEVEL)
@@ -52,8 +52,7 @@ void snk_h_top()
     // L20: print(SPEED, fill(3), run(2))
     list<Int> fill_1 = ::snk::pkg::slow::fill(3);  SNK_KEEP(fill_1); SNK_CHECK(20);
     list<Int> result_1 = tryimport::run(Int(2));  SNK_CHECK(20);
-    py::print(::snk::pkg::SPEED, fill_1, result_1);
-            SNK_KEEP(fill_1); SNK_DROP(fill_1); SNK_CHECK_GC(20);
+    py::print(::snk::pkg::SPEED, fill_1, result_1);  SNK_DROP(fill_1); SNK_CHECK_GC(20);
 }
 
 // The module's initialisation (tryimport.py's top): it runs once, at the first import of the module

@@ -129,8 +129,7 @@ void snk_h_top()
             Rect* s_1 = properties::s;  SNK_KEEP(s_1);
             str label_1 = s_1->label();  SNK_KEEP(label_1); SNK_DROP(s_1); SNK_CHECK(48);
             Rect* s_2 = properties::s;  SNK_KEEP(s_2);
-            py::print(label_1, s_2->area());
-                    SNK_KEEP(label_1); SNK_DROP(label_1, s_2); SNK_CHECK(48);
+            py::print(label_1, s_2->area());  SNK_DROP(label_1, s_2); SNK_CHECK(48);
         }
     }
     // L49: print(shapes[0], shapes[0].area * 2)
@@ -144,16 +143,14 @@ void snk_h_top()
     properties::c = py::stored_global<Counter*>(counter_1);  SNK_DROP(counter_1); SNK_CHECK(50);
     // L51: print(c.total, c.first)
     Int total_1 = properties::c->total();  SNK_KEEP(total_1); SNK_CHECK(51);
-    py::print(total_1, properties::union_text_(properties::c->first()));
-            SNK_KEEP(total_1); SNK_CHECK_GC(51);
+    py::print(total_1, properties::union_text_(properties::c->first()));  SNK_CHECK_GC(51);
     properties::c->items.append(5);
     properties::c->items.append(7);
     // L54: print(c.total, c.first, c.last)
     Int total_2 = properties::c->total();  SNK_KEEP(total_2); SNK_CHECK(54);
     Optional<Int> snk_u = properties::c->first();  SNK_KEEP(snk_u);
     Int last_1 = properties::c->last();  SNK_KEEP(last_1); SNK_CHECK(54);
-    py::print(total_2, properties::union_text_(snk_u), last_1);
-            SNK_KEEP(last_1, total_2); SNK_DROP(snk_u); SNK_CHECK_GC(54);
+    py::print(total_2, properties::union_text_(snk_u), last_1);  SNK_DROP(snk_u); SNK_CHECK_GC(54);
     // L55: c2 = Counter()
     Counter* counter_2 = py::init_rooted(py::make<Counter>());
             SNK_KEEP(counter_2); SNK_CHECK_GC(55);
@@ -165,7 +162,7 @@ void snk_h_top()
     } SNK_EXCEPT(IndexError, e) {
         // L59: print("IndexError", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
-        py::print("IndexError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(59);
+        py::print("IndexError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(59);
     } SNK_END_TRY
 }
 

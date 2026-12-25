@@ -13,6 +13,7 @@ module;
 export module geometry;
 
 import snakehead;
+import geometry.vec;
 
 namespace snk::geometry {
 

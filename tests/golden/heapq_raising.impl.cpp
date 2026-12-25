@@ -187,8 +187,7 @@ void tried(str what)
     } SNK_EXCEPT(ValueError, e) {
         // L60: print(what, e, end=": ")
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
-        py::print_with(" ", ": ", what, tmp_1);
-                SNK_KEEP(tmp_1, what); SNK_DROP(tmp_1); SNK_CHECK_GC(60);
+        py::print_with(" ", ": ", what, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(60);
     } SNK_END_GUARD  SNK_DROP(what); SNK_PASS();
     // L61: print(names(heap))
     list<str> names_1 = heapq_raising::names(heap);  SNK_DROP(heap); SNK_CHECK(61);
@@ -238,8 +237,7 @@ void grown(str how, Int n)
             comp.append(py::init(py::make<Grows>(), py::small(k), ""));
         }
     }
-    heapq_raising::held.set_slice(nullptr, nullptr, comp);
-            SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(65);
+    heapq_raising::held.set_slice(nullptr, nullptr, comp);  SNK_DROP(comp); SNK_CHECK_GC(65);
     SNK_TRY {
         // L67: heapq.heappush(held, Grows(n, how))
         Grows* item = py::init(py::make<Grows>(), n, how);
@@ -252,8 +250,7 @@ void grown(str how, Int n)
         std::int64_t print_arg2 = py::len(heapq_raising::held).value();
         str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(70);
         py::print(print_arg0, print_text1, print_arg2);
-                SNK_KEEP(print_arg0, print_text1); SNK_DROP(print_arg0, print_text1);
-                SNK_CHECK_GC(70);
+                SNK_DROP(print_arg0, print_text1); SNK_CHECK_GC(70);
     } SNK_END_TRY
     list<Grows*> comp_2;  SNK_KEEP(comp_2);
     for (std::int64_t k_2 = 0; k_2 < 6; ) {  SNK_GC_POLL(71);
@@ -262,8 +259,7 @@ void grown(str how, Int n)
             comp_2.append(py::init(py::make<Grows>(), py::small(k_2), ""));
         }
     }
-    heapq_raising::held.set_slice(nullptr, nullptr, comp_2);
-            SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(71);
+    heapq_raising::held.set_slice(nullptr, nullptr, comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(71);
     // L72: held[1].how = how
     Grows* item_1 = nullptr;
     SNK_REQUIRE(heapq_raising::held.item(1, item_1), 72);
@@ -279,8 +275,7 @@ void grown(str how, Int n)
         std::int64_t print_arg2_2 = py::len(heapq_raising::held).value();
         str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(76);
         py::print(print_arg0_2, print_text1_2, print_arg2_2);
-                SNK_KEEP(print_arg0_2, print_text1_2); SNK_DROP(print_arg0_2, print_text1_2);
-                SNK_CHECK_GC(76);
+                SNK_DROP(print_arg0_2, print_text1_2); SNK_CHECK_GC(76);
     } SNK_END_TRY
     list<Grows*> comp_3;  SNK_KEEP(comp_3);
     for (std::int64_t k_3 = 0; k_3 < 6; ) {  SNK_GC_POLL(77);
@@ -289,8 +284,7 @@ void grown(str how, Int n)
             comp_3.append(py::init(py::make<Grows>(), py::small(k_3), ""));
         }
     }
-    heapq_raising::held.set_slice(nullptr, nullptr, comp_3);
-            SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(77);
+    heapq_raising::held.set_slice(nullptr, nullptr, comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(77);
     // L78: held[0].how = how
     Grows* item_2 = nullptr;
     SNK_REQUIRE(heapq_raising::held.item(0, item_2), 78);
@@ -309,8 +303,7 @@ void grown(str how, Int n)
         std::int64_t print_arg2_3 = py::len(heapq_raising::held).value();
         str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(82);
         py::print(print_arg0_3, print_text1_3, print_arg2_3);
-                SNK_KEEP(print_arg0_3, print_text1_3); SNK_DROP(print_arg0_3, print_text1_3);
-                SNK_CHECK_GC(82);
+                SNK_DROP(print_arg0_3, print_text1_3); SNK_CHECK_GC(82);
     } SNK_END_TRY
 }
 
@@ -377,7 +370,7 @@ void main()
         }
     }
             SNK_DROP(good);
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(94);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(94);
 }
 
 // heapq_raising.py's top, which the initialisation runs.

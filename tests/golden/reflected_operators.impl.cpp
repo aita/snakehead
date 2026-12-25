@@ -38,7 +38,7 @@ SNK_SMALL Money* Money::snk_u_ZuZuradd_Zu(Int other)
 {
     SNK_DEF("__radd__", 11, Money*);  SNK_ROOTS(this, other);
 
-    py::print("radd", other);  SNK_KEEP(other); SNK_CHECK_GC(12);
+    py::print("radd", other);  SNK_CHECK_GC(12);
     return py::init(py::make<Money>(), other + this->cents);
 }
 
@@ -83,7 +83,7 @@ SNK_SMALL Money* made(Int n)
 {
     SNK_DEF("made", 30, Money*);  SNK_ROOTS(n);
 
-    py::print("right", n);  SNK_KEEP(n); SNK_CHECK_GC(31);
+    py::print("right", n);  SNK_CHECK_GC(31);
     return py::init(py::make<Money>(), n);
 }
 
@@ -104,8 +104,7 @@ void main()
     Int snk_u_2 = m->snk_u_ZuZursub_Zu(20);  SNK_KEEP(snk_u_2);
     str _rtruediv_1 = m->snk_u_ZuZurtruediv_Zu("a");  SNK_CHECK(37);
     double _rmul_1 = m->snk_u_ZuZurmul_Zu(1.5);  SNK_DROP(m); SNK_CHECK(37);
-    py::print(snk_u, snk_u_1, snk_u_2, _rtruediv_1, _rmul_1);
-            SNK_KEEP(snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(37);
+    py::print(snk_u, snk_u_1, snk_u_2, _rtruediv_1, _rmul_1);  SNK_CHECK_GC(37);
     // L38: print((said(1) + made(2)).cents, said(9) - made(4))
     Int said_1 = reflected_operators::said(1);  SNK_KEEP(said_1); SNK_CHECK(38);
     Money* made_1 = reflected_operators::made(2);  SNK_KEEP(made_1); SNK_CHECK(38);
@@ -114,7 +113,7 @@ void main()
     Int said_2 = reflected_operators::said(9);  SNK_KEEP(said_2); SNK_CHECK(38);
     Money* made_2 = reflected_operators::made(4);  SNK_CHECK(38);
     Int snk_u_4 = made_2->snk_u_ZuZursub_Zu(said_2);
-    py::print(snk_u_3, snk_u_4);  SNK_KEEP(snk_u_3); SNK_CHECK_GC(38);
+    py::print(snk_u_3, snk_u_4);  SNK_CHECK_GC(38);
 }
 
 // reflected_operators.py's top, which the initialisation runs.

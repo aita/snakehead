@@ -32,7 +32,7 @@ SNK_SMALL void NamedError::init_(str path)
     SNK_DEF("__init__", 11, void);  SNK_ROOTS(this, path);
 
     py::set_exception_args(this, py::box(Int(5)), py::box(str("input/output")), py::box(path));
-            SNK_KEEP(path); SNK_GC();
+            SNK_GC();
     this->path = py::stored<str>(this, path);
 }
 
@@ -41,19 +41,17 @@ SNK_SMALL str name(Any x)
 {
     SNK_DEF("name", 16, str);  SNK_ROOTS(x, (str) tmp_1, (Int) tmp_2, (str) value_1);
 
-    if (py::any_is_str(x)) {  SNK_KEEP(x);
+    if (py::any_is_str(x)) {
         // L18: return repr(x)
-        str tmp_1 = py::unbox_str(x, nullptr);  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(18);
+        str tmp_1 = py::unbox_str(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
         return py::repr(tmp_1);
-    } else {  SNK_KEEP(x);
     }
             SNK_GC();
-    if (py::any_is_int(x)) {  SNK_KEEP(x);
+    if (py::any_is_int(x)) {
         // L20: return f"int {x}"
-        Int tmp_2 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_2, x); SNK_CHECK_GC(20);
-        str value_1 = py::format("int ", tmp_2);  SNK_KEEP(value_1, tmp_2); SNK_CHECK_GC(20);
+        Int tmp_2 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
+        str value_1 = py::format("int ", tmp_2);  SNK_KEEP(value_1); SNK_CHECK_GC(20);
         return value_1;
-    } else {  SNK_KEEP(x);
     }
             SNK_GC();
     return x.is_none() ? str("none") : str("?");
@@ -68,18 +66,18 @@ void show(OSError* e)
 
     // L25: print(type(e).__name__, str(e), repr(e), len(e.args))
     str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-    str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1, e); SNK_CHECK_GC(25);
-    str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2, e); SNK_CHECK_GC(25);
+    str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
+    str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
     py::print(snk_u, tmp_1, tmp_2, py::len(py::exception_args(e)));
-            SNK_KEEP(e, snk_u, tmp_1, tmp_2); SNK_DROP(snk_u, tmp_1, tmp_2); SNK_CHECK_GC(25);
+            SNK_DROP(snk_u, tmp_1, tmp_2); SNK_CHECK_GC(25);
     // L26: print(" ", e.errno, e.strerror, name(e.filename), name(e.filename2))
-    Optional<Int> tmp_3 = py::os_error_errno(e);  SNK_KEEP(tmp_3, e); SNK_CHECK_GC(26);
-    Optional<str> tmp_4 = py::os_error_strerror(e);  SNK_KEEP(tmp_4, e); SNK_CHECK_GC(26);
-    str name_1 = os_errors::name(py::os_error_filename(e));  SNK_KEEP(name_1, e); SNK_CHECK_GC(26);
+    Optional<Int> tmp_3 = py::os_error_errno(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(26);
+    Optional<str> tmp_4 = py::os_error_strerror(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(26);
+    str name_1 = os_errors::name(py::os_error_filename(e));  SNK_KEEP(name_1); SNK_CHECK_GC(26);
     str name_2 = os_errors::name(py::os_error_filename2(e));
-            SNK_KEEP(name_2, e); SNK_DROP(e); SNK_CHECK_GC(26);
+            SNK_KEEP(name_2); SNK_DROP(e); SNK_CHECK_GC(26);
     py::print(" ", os_errors::union_text_(tmp_3), os_errors::union_text_(tmp_4), name_1, name_2);
-            SNK_KEEP(name_1, name_2); SNK_DROP(name_1, name_2, tmp_3, tmp_4); SNK_CHECK_GC(26);
+            SNK_DROP(name_1, name_2, tmp_3, tmp_4); SNK_CHECK_GC(26);
 }
 
 // L29: def main() -> None:
@@ -142,7 +140,7 @@ void main()
             py::print(
                     py::type_attr_name(py::type_of(
                     py::exception_with<OSError>(py::box(code), py::box(str("x"))))));
-                    SNK_KEEP(code); SNK_CHECK(48);
+                    SNK_CHECK(48);
         }
     }
     SNK_TRY {
@@ -155,8 +153,7 @@ void main()
         Optional<Int> tmp_1 = py::os_error_errno(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
         bool print_arg2 = tmp_1 == Optional<Int>{py::some, 2};  SNK_DROP(tmp_1);
         str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(52);
-        py::print("caught", print_text1, print_arg2);
-                SNK_KEEP(print_text1); SNK_DROP(print_text1); SNK_CHECK_GC(52);
+        py::print("caught", print_text1, print_arg2);  SNK_DROP(print_text1); SNK_CHECK_GC(52);
     } SNK_END_TRY
     SNK_TRY {
         // L54: raise OSError(17, "File exists")
@@ -165,8 +162,7 @@ void main()
         // L56: print("caught", type(e).__name__, name(e.filename))
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
         str name_1 = os_errors::name(py::os_error_filename(e));  SNK_KEEP(name_1); SNK_CHECK_GC(56);
-        py::print("caught", snk_u, name_1);
-                SNK_KEEP(name_1, snk_u); SNK_DROP(name_1, snk_u); SNK_CHECK_GC(56);
+        py::print("caught", snk_u, name_1);  SNK_DROP(name_1, snk_u); SNK_CHECK_GC(56);
     } SNK_END_TRY
     SNK_TRY {
         // L58: raise NamedError("deep")
@@ -179,7 +175,7 @@ void main()
             // L62: print(number + 1, e.strerror)
             Optional<str> tmp_2 = py::os_error_strerror(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(62);
             py::print(*number + 1, os_errors::union_text_(tmp_2));
-                    SNK_KEEP(number); SNK_DROP(tmp_2); SNK_CHECK_GC(62);
+                    SNK_DROP(tmp_2); SNK_CHECK_GC(62);
         }
     } SNK_END_TRY
 }

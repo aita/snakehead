@@ -80,58 +80,58 @@ f 176 180 37 compose
 188 43 for it in items:
 189 44 if test(it):
 190 45 n += 1
-194 46 return n
-f 184 195 41 count_if
-197 53 def inner(j: int) -> str:
-202 54 return prefix + sep + str(j)
-f 198 204 53 inner
-206 52 def text(i: int) -> str:
-210 53 def inner(j: int) -> str:
-212 55 return inner(i * 10)
-f 207 214 52 text
-217 49 def make_counter_text(prefix: str) -> Callable[[int], str]:
-221 50 sep = ": "
-223 52 def text(i: int) -> str:
-224 56 return text
-f 218 225 49 make_counter_text
-228 93 def say_hello() -> None:
-232 94 print("hello")
-f 229 233 93 say_hello
-235 98 return lambda i: xs[i]
-f 236 243 98 <lambda>
-246 97 def pick(xs: list[int]) -> Callable[[int], int]:
-250 98 return lambda i: xs[i]
-f 247 251 97 pick
-253 104 print(apply_all([double, add5, lambda x: x - 1], 7))
-258 111 print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
-268 117 b2 = Button("quit", lambda: print(greeting))
-f 269 273 117 <lambda>
-275 119 f: Callable[[int], int] = lambda x: x * x
-281 101 def main() -> None:
-295 102 add5 = make_adder(5)
-297 103 print(add5(1), make_adder(-2)(10))
-303 104 print(apply_all([double, add5, lambda x: x - 1], 7))
-308 105 half = make_scaler(0.5)
-309 106 print(half(3.0))
-310 107 both = compose(double, add5)
-312 108 print(both(4), compose(add5, double)(4))
-317 109 items = [Item("apple", 120), Item("pear", 80), Item("fig", 300)]
-320 110 limit = 100
-323 111 print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
-328 112 t = make_counter_text("row")
-330 113 print(t(3))
-332 114 b = Button("ok", say_hello)
-333 115 b.click()
-334 116 greeting = "bye"
-335 117 b2 = Button("quit", lambda: print(greeting))
-337 118 b2.click()
-338 119 f: Callable[[int], int] = lambda x: x * x
-340 120 print(f(9))
-342 121 c = Counter(3)
-343 122 add = c.adder()
-345 123 print(add(2))
-347 124 c.bump_all([1, 2])
-349 125 print(c.total, add(2), c.label()("n"))
-355 126 get = pick([1, 2, 3])
-357 127 print(get(0), get(len(sys.argv) + 5))
-f 282 361 101 main
+193 46 return n
+f 184 194 41 count_if
+196 53 def inner(j: int) -> str:
+201 54 return prefix + sep + str(j)
+f 197 203 53 inner
+205 52 def text(i: int) -> str:
+209 53 def inner(j: int) -> str:
+211 55 return inner(i * 10)
+f 206 213 52 text
+216 49 def make_counter_text(prefix: str) -> Callable[[int], str]:
+220 50 sep = ": "
+222 52 def text(i: int) -> str:
+223 56 return text
+f 217 224 49 make_counter_text
+227 93 def say_hello() -> None:
+231 94 print("hello")
+f 228 232 93 say_hello
+234 98 return lambda i: xs[i]
+f 235 242 98 <lambda>
+245 97 def pick(xs: list[int]) -> Callable[[int], int]:
+249 98 return lambda i: xs[i]
+f 246 250 97 pick
+252 104 print(apply_all([double, add5, lambda x: x - 1], 7))
+257 111 print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
+267 117 b2 = Button("quit", lambda: print(greeting))
+f 268 272 117 <lambda>
+274 119 f: Callable[[int], int] = lambda x: x * x
+280 101 def main() -> None:
+294 102 add5 = make_adder(5)
+296 103 print(add5(1), make_adder(-2)(10))
+302 104 print(apply_all([double, add5, lambda x: x - 1], 7))
+307 105 half = make_scaler(0.5)
+308 106 print(half(3.0))
+309 107 both = compose(double, add5)
+311 108 print(both(4), compose(add5, double)(4))
+316 109 items = [Item("apple", 120), Item("pear", 80), Item("fig", 300)]
+319 110 limit = 100
+322 111 print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
+327 112 t = make_counter_text("row")
+329 113 print(t(3))
+331 114 b = Button("ok", say_hello)
+332 115 b.click()
+333 116 greeting = "bye"
+334 117 b2 = Button("quit", lambda: print(greeting))
+336 118 b2.click()
+337 119 f: Callable[[int], int] = lambda x: x * x
+339 120 print(f(9))
+341 121 c = Counter(3)
+342 122 add = c.adder()
+344 123 print(add(2))
+346 124 c.bump_all([1, 2])
+348 125 print(c.total, add(2), c.label()("n"))
+353 126 get = pick([1, 2, 3])
+355 127 print(get(0), get(len(sys.argv) + 5))
+f 281 359 101 main

@@ -67,21 +67,21 @@ f 239 253 112 make
 347 133 errors: list[AppError] = [AppError("x"), NotFound("y")]
 349 134 for e in errors:
 351 135 print(type(e).__name__, e, e.code, e.text)
-f 257 359 117 main
-362 20 print("before")
-372 26 names = ["shape"]
-374 30 made = noisy("Shape")
-377 31 weights: ClassVar[dict[str, float]] = {"a": 1.0}
-379 32 note: ClassVar[str | None] = None
-381 33 pair = (1, "x")
-383 37 all_names = names + [area_unit]
-386 38 squares = [i * i for i in range(big // 5)]
-393 56 print("after")
-394 61 names = ["triangle", "tri"]
-396 67 names = Triangle.names + ["right"]
-399 77 KINDS: ClassVar[tuple[str, ...]] = ("a", "b")
-401 80 names = ["item"]
-403 138 main()
-405 139 print(Right().describe(), [t.sides for t in [Shape(), Triangle()]])
-f 363 421 1 <module>
-425 20 print("before")
+f 257 358 117 main
+361 20 print("before")
+371 26 names = ["shape"]
+373 30 made = noisy("Shape")
+376 31 weights: ClassVar[dict[str, float]] = {"a": 1.0}
+378 32 note: ClassVar[str | None] = None
+380 33 pair = (1, "x")
+382 37 all_names = names + [area_unit]
+385 38 squares = [i * i for i in range(big // 5)]
+392 56 print("after")
+393 61 names = ["triangle", "tri"]
+395 67 names = Triangle.names + ["right"]
+398 77 KINDS: ClassVar[tuple[str, ...]] = ("a", "b")
+400 80 names = ["item"]
+402 138 main()
+404 139 print(Right().describe(), [t.sides for t in [Shape(), Triangle()]])
+f 362 419 1 <module>
+423 20 print("before")

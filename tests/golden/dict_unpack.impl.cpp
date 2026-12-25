@@ -37,50 +37,47 @@ void main()
     py::print(py::dict_merged(dict<str, Int>(), a.copy()));  SNK_CHECK_GC(10);
     // L11: print({**a, **b})
     dict<str, Int> snk_u = py::dict_merged(dict<str, Int>(), a.copy());  SNK_KEEP(snk_u); SNK_GC();
-    py::print(py::dict_merged(snk_u, b.copy()));
-            SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(11);
+    py::print(py::dict_merged(snk_u, b.copy()));  SNK_DROP(snk_u); SNK_CHECK_GC(11);
     // L12: print({**a, "b": 9, **b})
     dict<str, Int> snk_u_1 = py::dict_merged(dict<str, Int>(), a.copy());
             SNK_KEEP(snk_u_1); SNK_GC();
     dict<str, Int> snk_u_2 = py::dict_merged(snk_u_1, dict<str, Int>{{"b", 9}});
-            SNK_KEEP(snk_u_2, snk_u_1); SNK_DROP(snk_u_1); SNK_GC();
-    py::print(py::dict_merged(snk_u_2, b.copy()));
-            SNK_KEEP(snk_u_2); SNK_DROP(snk_u_2); SNK_CHECK_GC(12);
+            SNK_KEEP(snk_u_2); SNK_DROP(snk_u_1); SNK_GC();
+    py::print(py::dict_merged(snk_u_2, b.copy()));  SNK_DROP(snk_u_2); SNK_CHECK_GC(12);
     // L13: print({"x": 1, **a, "a": 100})
     dict<str, Int> snk_u_3 = py::dict_merged(dict<str, Int>(), dict<str, Int>{{"x", 1}});
             SNK_KEEP(snk_u_3); SNK_GC();
     dict<str, Int> snk_u_4 = py::dict_merged(snk_u_3, a.copy());
-            SNK_KEEP(snk_u_4, snk_u_3); SNK_DROP(snk_u_3); SNK_GC();
+            SNK_KEEP(snk_u_4); SNK_DROP(snk_u_3); SNK_GC();
     py::print(py::dict_merged(snk_u_4, dict<str, Int>{{"a", 100}}));
-            SNK_KEEP(snk_u_4); SNK_DROP(snk_u_4); SNK_CHECK_GC(13);
+            SNK_DROP(snk_u_4); SNK_CHECK_GC(13);
     // L14: inferred = {**a, "z": 5}
     dict<str, Int> snk_u_5 = py::dict_merged(dict<str, Int>(), a.copy());
             SNK_KEEP(snk_u_5); SNK_GC();
     dict<str, Int> inferred = py::dict_merged(snk_u_5, dict<str, Int>{{"z", 5}});
-            SNK_KEEP(inferred, snk_u_5); SNK_DROP(snk_u_5); SNK_GC();
-    py::print(inferred);  SNK_KEEP(inferred); SNK_DROP(inferred); SNK_CHECK_GC(15);
+            SNK_KEEP(inferred); SNK_DROP(snk_u_5); SNK_GC();
+    py::print(inferred);  SNK_DROP(inferred); SNK_CHECK_GC(15);
     dict<Int, str> numbers = dict<Int, str>{{1, "one"}, {2, "two"}};  SNK_KEEP(numbers);
     // L17: print({**numbers, 3: "three"})
     dict<Int, str> snk_u_6 = py::dict_merged(dict<Int, str>(), numbers.copy());
             SNK_KEEP(snk_u_6); SNK_DROP(numbers); SNK_GC();
     py::print(py::dict_merged(snk_u_6, dict<Int, str>{{3, "three"}}));
-            SNK_KEEP(snk_u_6); SNK_DROP(snk_u_6); SNK_CHECK_GC(17);
+            SNK_DROP(snk_u_6); SNK_CHECK_GC(17);
     dict<str, Int> empty;  SNK_KEEP(empty);
     // L19: print({**empty, **a})
     dict<str, Int> snk_u_7 = py::dict_merged(dict<str, Int>(), empty.copy());
             SNK_KEEP(snk_u_7); SNK_DROP(empty); SNK_GC();
-    py::print(py::dict_merged(snk_u_7, a.copy()));
-            SNK_KEEP(snk_u_7); SNK_DROP(snk_u_7); SNK_CHECK_GC(19);
+    py::print(py::dict_merged(snk_u_7, a.copy()));  SNK_DROP(snk_u_7); SNK_CHECK_GC(19);
     // L20: print({**a, "a": 7}["a"], {**b}["b"])
     dict<str, Int> snk_u_8 = py::dict_merged(dict<str, Int>(), a.copy());
             SNK_KEEP(snk_u_8); SNK_GC();
     Int item_1{};
     SNK_REQUIRE(py::dict_merged(snk_u_8, dict<str, Int>{{"a", 7}}).item("a", item_1), 20);
-            SNK_KEEP(item_1, snk_u_8); SNK_DROP(a, snk_u_8); SNK_GC();
+            SNK_KEEP(item_1); SNK_DROP(a, snk_u_8); SNK_GC();
     Int item_2{};
     SNK_REQUIRE(py::dict_merged(dict<str, Int>(), b.copy()).item("b", item_2), 20);
             SNK_KEEP(item_2); SNK_DROP(b); SNK_GC();
-    py::print(item_1, item_2);  SNK_KEEP(item_1, item_2); SNK_CHECK_GC(20);
+    py::print(item_1, item_2);  SNK_CHECK_GC(20);
 }
 
 }  // namespace snk::dict_unpack

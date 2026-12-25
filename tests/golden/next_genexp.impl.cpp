@@ -188,10 +188,9 @@ void main()
     Int part_default_2 = n->value;  SNK_KEEP(part_default_2);
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (Int x_2 : part_iterable_2) {  SNK_KEEP(x_2); SNK_GC_POLL(49);
-        if (inc(x_2)) {  SNK_KEEP(x_2);
+        if (inc(x_2)) {
             comp_2.append(x_2);
             break;
-        } else {  SNK_KEEP(x_2);
         }
     }
             SNK_DROP(inc, part_iterable_2);
@@ -200,14 +199,13 @@ void main()
         part_next_2 = part_found_2;  SNK_KEEP(part_next_2);
     }
             SNK_DROP(comp_2);
-    py::print(part_next, part_next_2, next_genexp::total, n->value);
-            SNK_KEEP(part_next, part_next_2); SNK_DROP(n); SNK_CHECK_GC(47);
+    py::print(part_next, part_next_2, next_genexp::total, n->value);  SNK_DROP(n); SNK_CHECK_GC(47);
     list<K*> ks{py::init_rooted(py::make<K>(), "a", 1), py::init_rooted(py::make<K>(), "b", 2),
             py::init_rooted(py::make<K>(), "b", 3)};  SNK_KEEP(ks); SNK_GC();
     // L54: print(find(ks, "b"), find(ks, "z"))
     K* find_1 = next_genexp::find(ks, "b");  SNK_KEEP(find_1); SNK_CHECK(54);
     K* find_2 = next_genexp::find(ks, "z");  SNK_CHECK(54);
-    py::print(find_1, find_2);  SNK_KEEP(find_1); SNK_DROP(find_1); SNK_CHECK_GC(54);
+    py::print(find_1, find_2);  SNK_DROP(find_1); SNK_CHECK_GC(54);
     // L55: print(first_over([1, 5, 7, 9], 4))
     Int first_over_1 = next_genexp::first_over(list<Int>{1, 5, 7, 9}, 4);  SNK_CHECK(55);
     py::print(first_over_1);  SNK_CHECK_GC(55);
@@ -245,7 +243,7 @@ void main()
         part_next_4 = part_found_4;  SNK_KEEP(part_next_4);
     }
             SNK_DROP(comp_4);
-    py::print(part_next_3, part_next_4 + 1);  SNK_KEEP(part_next_3); SNK_CHECK_GC(58);
+    py::print(part_next_3, part_next_4 + 1);  SNK_CHECK_GC(58);
     // L59: print(
     //          next((k.name for k in ks if k.n == 3), "none"),
     //          next((k.n for k in ks if k.n == 9), None),
@@ -276,7 +274,7 @@ void main()
     }
             SNK_DROP(comp_6);
     py::print(part_next_5, next_genexp::union_text_(part_next_6));
-            SNK_KEEP(part_next_5); SNK_DROP(part_next_5, part_next_6); SNK_CHECK_GC(59);
+            SNK_DROP(part_next_5, part_next_6); SNK_CHECK_GC(59);
     SNK_TRY {
         // L64: print(first_over([1, 2], 4))
         Int first_over_2 = next_genexp::first_over(list<Int>{1, 2}, 4);  SNK_CHECK(64);
@@ -303,7 +301,7 @@ void main()
             comp_7.append(part_next_7);
         }
     }
-    py::print(comp_7);  SNK_KEEP(comp_7); SNK_DROP(comp_7); SNK_CHECK_GC(67);
+    py::print(comp_7);  SNK_DROP(comp_7); SNK_CHECK_GC(67);
 }
 
 // next_genexp.py's top, which the initialisation runs.

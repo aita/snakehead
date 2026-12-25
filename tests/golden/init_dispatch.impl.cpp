@@ -63,7 +63,7 @@ void Widget::init_(Int n)
     fn<Int(Int)> grow = grow_closure_0{this};  SNK_KEEP(grow);
 
     // L38: self.size = grow(n)
-    Int result_1 = grow(n);  SNK_KEEP(result_1, n); SNK_DROP(grow, n); SNK_CHECK_GC(38);
+    Int result_1 = grow(n);  SNK_KEEP(result_1); SNK_DROP(grow, n); SNK_CHECK_GC(38);
     this->size = py::stored<Int>(this, result_1);
 }
 
@@ -99,8 +99,7 @@ SNK_SMALL void Named::init_()
     this->text = py::stored<str>(this, "");
     // L58: self.text = "<" + str(self) + ">"
     str _str_1 = str_();  SNK_ROOTS(this, _str_1);
-    this->text = py::stored<str>(this, py::format("<", _str_1, ">"));
-            SNK_KEEP(_str_1); SNK_DROP(_str_1); SNK_GC();
+    this->text = py::stored<str>(this, py::format("<", _str_1, ">"));  SNK_DROP(_str_1); SNK_GC();
 }
 
 // L60: def __str__(self) -> str:
@@ -303,7 +302,7 @@ void main()
     str snk_u = derived_1->name;  SNK_KEEP(snk_u); SNK_DROP(derived_1);
     Base* base_1 = py::init(base_obj.make());  SNK_KEEP(base_1); SNK_CHECK_GC(143);
     str snk_u_1 = base_1->name;  SNK_DROP(base_1);
-    py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(143);
+    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK_GC(143);
     BigWidget* big = py::init_rooted(py::make<BigWidget>(), 3);  SNK_KEEP(big); SNK_CHECK_GC(144);
     Widget* plain = py::init_rooted(py::make<Widget>(), 3);  SNK_KEEP(plain); SNK_CHECK_GC(145);
     py::print(big->label, big->size, plain->label, plain->size);
@@ -314,7 +313,7 @@ void main()
     str snk_u_2 = special_1->text;  SNK_KEEP(snk_u_2); SNK_DROP(special_1);
     Named* named_1 = py::init_rooted(named_obj.make());  SNK_KEEP(named_1); SNK_CHECK_GC(147);
     str snk_u_3 = named_1->text;  SNK_DROP(named_1);
-    py::print(snk_u_2, snk_u_3);  SNK_KEEP(snk_u_2); SNK_DROP(snk_u_2); SNK_CHECK_GC(147);
+    py::print(snk_u_2, snk_u_3);  SNK_DROP(snk_u_2); SNK_CHECK_GC(147);
     // L148: print(Square("sq", side=3.0).area, Circle("c").area, Shape("s").area)
     Square* square_1 = py::init_rooted(square_obj.make(), "sq", 0.0, 3.0);
             SNK_KEEP(square_1); SNK_CHECK_GC(148);
@@ -334,8 +333,7 @@ void main()
     str snk_u_8 = middle_1->tag;  SNK_KEEP(snk_u_8); SNK_DROP(middle_1);
     Root* root_1 = py::init_rooted(root_obj.make());  SNK_KEEP(root_1); SNK_CHECK_GC(149);
     str snk_u_9 = root_1->tag;  SNK_DROP(root_1);
-    py::print(snk_u_7, snk_u_8, snk_u_9);
-            SNK_KEEP(snk_u_7, snk_u_8); SNK_DROP(snk_u_7, snk_u_8); SNK_CHECK_GC(149);
+    py::print(snk_u_7, snk_u_8, snk_u_9);  SNK_DROP(snk_u_7, snk_u_8); SNK_CHECK_GC(149);
     // L150: print(Box([1, 2]).n, FromOrder([1, 2]).n, FromComprehension([1, 2]).n)
     Box* box_1 = py::init_rooted(box_obj.make(), list<Int>{1, 2});
             SNK_KEEP(box_1); SNK_CHECK_GC(150);
@@ -347,7 +345,7 @@ void main()
             py::init_rooted(fromcomprehension_obj.make(), list<Int>{1, 2});
             SNK_KEEP(fromcomprehension_1); SNK_CHECK_GC(150);
     Int snk_u_12 = fromcomprehension_1->n;  SNK_DROP(fromcomprehension_1);
-    py::print(snk_u_10, snk_u_11, snk_u_12);  SNK_KEEP(snk_u_10, snk_u_11); SNK_CHECK_GC(150);
+    py::print(snk_u_10, snk_u_11, snk_u_12);  SNK_CHECK_GC(150);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

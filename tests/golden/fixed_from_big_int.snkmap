@@ -49,23 +49,23 @@ f 142 187 45 widths
 221 57 if k == 3: print(u8(3) << n)
 228 58 if k == 4: print(i64(3) + i64(n), i32(n) * i32(n))
 238 59 if k == 5: print([u8(x) for x in (n, n + 1, -n)], u64(n) == n, i64(n) < 5)
-l 200 254
-256 61 print(k, type(e).__name__, e)
-l 255 259
-262 62 try:
-263 63 x = i32(5)
-264 64 x <<= n
-267 65 print(x)
-268 66 y = u64(2**64 - 1)
-270 67 y >>= n
-273 68 print(y)
-l 263 274
-276 70 print("aug", e)
-l 275 278
-f 191 279 51 shifts
-282 42 main()
-288 73 widths()
-289 74 for count in (1, 40, 64, 2**64 + 1, -1, -(2**70)):
-303 75 shifts(count)
-f 283 307 1 <module>
-311 42 main()
+l 200 253
+255 61 print(k, type(e).__name__, e)
+l 254 258
+261 62 try:
+262 63 x = i32(5)
+263 64 x <<= n
+266 65 print(x)
+267 66 y = u64(2**64 - 1)
+269 67 y >>= n
+272 68 print(y)
+l 262 273
+275 70 print("aug", e)
+l 274 277
+f 191 278 51 shifts
+281 42 main()
+287 73 widths()
+288 74 for count in (1, 40, 64, 2**64 + 1, -1, -(2**70)):
+302 75 shifts(count)
+f 282 306 1 <module>
+310 42 main()

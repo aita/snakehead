@@ -808,20 +808,20 @@ void main()
         while (handler_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(82);
             // L83: print("got", v, repr(sys.exception()))
             str tmp_1 = py::exception_repr_or_none(py::handling());  SNK_CHECK(83);
-            py::print("got", v, tmp_1);  SNK_KEEP(v); SNK_CHECK(83);
+            py::print("got", v, tmp_1);  SNK_CHECK(83);
         }
                 SNK_KEEP(v); SNK_DROP(handler_1); SNK_CHECK_GC(82);
     } SNK_EXCEPT(KeyError, e) {
         // L85: print("caught", repr(e))
         str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(85);
-        py::print("caught", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(85);
+        py::print("caught", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(85);
     } SNK_END_TRY
 
     SNK_TRY {
         generator_handling::named* named_1 = py::make<generator_handling::named>();
                 SNK_KEEP(named_1);
         while (named_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(88);
-            py::print("got", v);  SNK_KEEP(v); SNK_CHECK(89);
+            py::print("got", v);  SNK_CHECK(89);
         }
                 SNK_KEEP(v); SNK_DROP(named_1); SNK_CHECK_GC(88);
     } SNK_EXCEPT(Oops, e) {
@@ -829,32 +829,31 @@ void main()
         str tmp_3 = py::exception_repr(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(91);
         str tmp_4 = py::exception_repr_or_none(py::exception_context(e));
                 SNK_KEEP(tmp_4); SNK_CHECK_GC(91);
-        py::print("caught", tmp_3, "context", tmp_4);
-                SNK_KEEP(tmp_3, tmp_4); SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(91);
+        py::print("caught", tmp_3, "context", tmp_4);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(91);
     } SNK_END_TRY
 
     generator_handling::nested* nested_1 = py::make<generator_handling::nested>();
             SNK_KEEP(nested_1);
     while (nested_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(93);
 
-        py::print("got", v);  SNK_KEEP(v); SNK_CHECK(94);
+        py::print("got", v);  SNK_CHECK(94);
     }
             SNK_KEEP(v); SNK_DROP(nested_1); SNK_CHECK_GC(93);
 
     Iterator<Int>* g = py::make<generator_handling::shows_through>();  SNK_KEEP(g);
     // L97: print(next(g))
-    Int tmp_5 = py::next_or_stop(g);  SNK_KEEP(tmp_5, g); SNK_CHECK_GC(97);
-    py::print(tmp_5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(97);
+    Int tmp_5 = py::next_or_stop(g);  SNK_KEEP(tmp_5); SNK_CHECK_GC(97);
+    py::print(tmp_5);  SNK_CHECK_GC(97);
     SNK_TRY {
         // L99: raise LookupError("caller's")
         SNK_RAISE(py::exception_with<LookupError>(py::box(str("caller's"))), 99);
     } SNK_EXCEPT(LookupError) {
         // L101: print(next(g))
-        Int tmp_6 = py::next_or_stop(g);  SNK_KEEP(tmp_6, g); SNK_CHECK_GC(101);
-        py::print(tmp_6);  SNK_KEEP(tmp_6); SNK_CHECK_GC(101);
+        Int tmp_6 = py::next_or_stop(g);  SNK_KEEP(tmp_6); SNK_CHECK_GC(101);
+        py::print(tmp_6);  SNK_CHECK_GC(101);
     } SNK_END_TRY
     SNK_TRY {
-        py::next_or_stop(g);  SNK_KEEP(g); SNK_CHECK_GC(103);
+        py::next_or_stop(g);  SNK_CHECK_GC(103);
     } SNK_EXCEPT(StopIteration) {
         py::print("done");  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(g); SNK_PASS();
@@ -864,18 +863,18 @@ void main()
     SNK_TRY {
         while (in_finally_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(107);
 
-            py::print("got", v);  SNK_KEEP(v); SNK_CHECK(108);
+            py::print("got", v);  SNK_CHECK(108);
         }
                 SNK_KEEP(v); SNK_CHECK(107);
     } SNK_FINALLY {
-        py::close_generator(in_finally_1);  SNK_KEEP(in_finally_1); SNK_GC();
+        py::close_generator(in_finally_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(in_finally_1); SNK_PASS();
 
     generator_handling::breaks* breaks_1 = py::make<generator_handling::breaks>();
             SNK_KEEP(breaks_1);
     while (breaks_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(110);
 
-        py::print("got", v);  SNK_KEEP(v); SNK_CHECK(111);
+        py::print("got", v);  SNK_CHECK(111);
     }
             SNK_KEEP(v); SNK_CHECK(110);
 }

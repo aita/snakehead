@@ -31,7 +31,7 @@ void Order::init_()
     for (std::int64_t elt = 0; elt < 16; elt++) {  SNK_GC();
         comp.append(py::small(elt));
     }
-    bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1, comp); SNK_DROP(comp); SNK_CHECK_GC(68);
+    bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(68);
     this->data = py::stored<bytes>(this, tmp_1);
     this->n = 0;
 }
@@ -47,7 +47,7 @@ Int Order::step()
     for (std::int64_t elt = 16; elt < 32; elt++) {  SNK_GC();
         comp.append(py::small(elt));
     }
-    bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1, comp); SNK_DROP(comp); SNK_CHECK_GC(73);
+    bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(73);
     this->data = py::stored<bytes>(this, tmp_1);
     return this->n;
 }
@@ -144,7 +144,7 @@ void at(bytes data, Int i)
         // L28: int.from_bytes(data[i : i + 4], "little"), int.from_bytes(data[i : i + 8], "big",
         //         signed=True),
         Int tmp_1 = py::int_from_bytes(data.slice(i, i + 4), "little", false);
-                SNK_KEEP(tmp_1, i); SNK_CHECK_GC(28);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
         part_bytes_word = static_cast<std::int64_t>(tmp_1.low_bits() & 4294967295ULL);
     }
     Int part_bytes_word_2;  SNK_KEEP(part_bytes_word_2);
@@ -152,7 +152,7 @@ void at(bytes data, Int i)
         part_bytes_word_2 = py::structs::read_int(data, i, 8, false);  SNK_KEEP(part_bytes_word_2);
     } else {
         part_bytes_word_2 = py::int_from_bytes(data.slice(i, i + 8), "big", true);
-                SNK_KEEP(part_bytes_word_2, i); SNK_CHECK_GC(28);
+                SNK_KEEP(part_bytes_word_2); SNK_CHECK_GC(28);
     }
     std::int64_t part_bytes_word_3;
     if (0 <= i && 0 <= py::small(py::len(data).value() - 1) - i) {
@@ -161,7 +161,7 @@ void at(bytes data, Int i)
         // L29: int.from_bytes(data[i : i + 1], "big"), int.from_bytes(data[i + 2 : i + 5],
         //         "little")]
         Int tmp_2 = py::int_from_bytes(data.slice(i, i + 1), "big", false);
-                SNK_KEEP(tmp_2, i); SNK_CHECK_GC(29);
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
         part_bytes_word_3 = static_cast<std::int64_t>(tmp_2.low_bits() & 255ULL);
     }
     std::int64_t part_bytes_word_4;
@@ -229,15 +229,14 @@ void at(bytes data, Int i)
                     SNK_KEEP(part_struct_at_4);
         }
         bytes part_struct_item_4 = py::structs::read_bytes(data, part_struct_at_4, 2);
-                SNK_KEEP(part_struct_item_4, data, part_struct_at_4); SNK_GC();
-        py::print_with(" ", " ", part_struct_item_4);
-                SNK_KEEP(part_struct_item_4); SNK_DROP(part_struct_item_4); SNK_GC();
+                SNK_KEEP(part_struct_item_4); SNK_GC();
+        py::print_with(" ", " ", part_struct_item_4);  SNK_DROP(part_struct_item_4); SNK_GC();
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L36: print(e, end=" ")
         str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(36);
-        py::print_with(" ", " ", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(36);
+        py::print_with(" ", " ", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(36);
     } SNK_END_GUARD  SNK_DROP(data); SNK_PASS();
-    py::print(i, out_);  SNK_KEEP(i, out_); SNK_DROP(i, out_); SNK_CHECK_GC(37);
+    py::print(i, out_);  SNK_DROP(i, out_); SNK_CHECK_GC(37);
 }
 
 // L40: def add(out: bytearray, n: int) -> None:
@@ -259,7 +258,7 @@ void add(bytearray out_, Int n)
             std::int64_t part_struct_offset = i;
             // L42: struct.pack_into("<I", out, i, (struct.unpack_from("<I", out, i)[0] + n) &
             //         0xFFFFFFFF)
-            bytearray part_struct_buffer_2 = py::structs::snapshot(out_);  SNK_KEEP(out_);
+            bytearray part_struct_buffer_2 = py::structs::snapshot(out_);
             std::int64_t part_struct_at;
             if (0 <= i && 0 <= py::len(part_struct_buffer_2).value() - 4 - i) {
                 part_struct_at = i;
@@ -324,7 +323,6 @@ void put(bytearray out_, Int i, Int v)
                     } else {
                         py::structs::write_bytes(part_struct_buffer, part_struct_at, 4,
                                 py::bytes_literal<"">());
-                                SNK_KEEP(part_struct_at, part_struct_buffer);
                         // L50: struct.pack_into("<I", out, i, v)
                         Int _int_1 = ::snk::struct_::_int(part_struct_value1, "I", 4, false);
                                 SNK_CHECK(50);
@@ -358,7 +356,6 @@ void put(bytearray out_, Int i, Int v)
                     } else {
                         py::structs::write_bytes(part_struct_buffer_2, part_struct_at_2, 2,
                                 py::bytes_literal<"">());
-                                SNK_KEEP(part_struct_at_2, part_struct_buffer_2);
                         // L52: struct.pack_into(">h", out, i, v)
                         Int _int_2 = ::snk::struct_::_int(part_struct_value1_2, "h", 2, true);
                                 SNK_CHECK(52);
@@ -396,7 +393,6 @@ void put(bytearray out_, Int i, Int v)
                     } else {
                         py::structs::write_bytes(part_struct_buffer_3, part_struct_at_3, 10,
                                 py::bytes_literal<"">());
-                                SNK_KEEP(part_struct_at_3, part_struct_buffer_3);
                         // L54: struct.pack_into("<Hq", out, i, 7, v)
                         Int _int_3 = ::snk::struct_::_int(7, "H", 2, false);  SNK_CHECK(54);
                         py::structs::write_int(part_struct_buffer_3, part_struct_at_3, 2, true,
@@ -440,7 +436,6 @@ void put(bytearray out_, Int i, Int v)
                     } else {
                         py::structs::write_bytes(part_struct_buffer_4, part_struct_at_4, 9,
                                 py::bytes_literal<"">());
-                                SNK_KEEP(part_struct_at_4, part_struct_buffer_4);
                         // L56: struct.pack_into("<bQ", out, i, -1, v)
                         Int _int_5 = ::snk::struct_::_int(py::small(part_struct_value1_3), "b", 1,
                                 true);  SNK_CHECK(56);
@@ -476,7 +471,6 @@ void put(bytearray out_, Int i, Int v)
                     }
                     py::structs::write_bytes(part_struct_buffer_5, part_struct_at_5, 4,
                             py::bytes_literal<"">());
-                            SNK_KEEP(part_struct_at_5, part_struct_buffer_5);
                     // L58: struct.pack_into("<HxB", out, i, 513, v)
                     Int _int_7 = ::snk::struct_::_int(513, "H", 2, false);  SNK_CHECK(58);
                     py::structs::write_int(part_struct_buffer_5, part_struct_at_5, 2, true, _int_7);
@@ -511,16 +505,12 @@ void put(bytearray out_, Int i, Int v)
                     }
                     py::structs::write_bytes(part_struct_buffer_6, part_struct_at_6, 15,
                             py::bytes_literal<"">());
-                            SNK_KEEP(part_struct_at_6, part_struct_buffer_6);
                     py::structs::write_bytes(part_struct_buffer_6, part_struct_at_6, 3,
                             py::bytes_literal<"abcd">());
-                            SNK_KEEP(part_struct_at_6, part_struct_buffer_6);
                     py::structs::write_float(part_struct_buffer_6, part_struct_at_6 + 3, 8, true,
-                            0.5);  SNK_KEEP(part_struct_buffer_6); SNK_CHECK(60);
+                            0.5);  SNK_CHECK(60);
                     py::structs::write_float(part_struct_buffer_6, part_struct_at_6 + 11, 4, true,
-                            part_struct_value3);
-                            SNK_KEEP(part_struct_buffer_6); SNK_DROP(part_struct_buffer_6);
-                            SNK_CHECK(60);
+                            part_struct_value3);  SNK_DROP(part_struct_buffer_6); SNK_CHECK(60);
                     bool part_struct_struct_6 = true;
                 }
             } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
@@ -647,20 +637,18 @@ void main()
     for (std::int64_t i_2 = 0; i_2 < 64; i_2++) {  SNK_GC();
         comp.append(py::small(py::mod64(i_2 * 37, 256)));
     }
-    bytes data = bytes::of_ints(comp);  SNK_KEEP(data, comp); SNK_DROP(comp); SNK_CHECK_GC(90);
+    bytes data = bytes::of_ints(comp);  SNK_KEEP(data); SNK_DROP(comp); SNK_CHECK_GC(90);
     // L91: print(total(data), total(b""), total(data[:7]))
     std::tuple<Int, Int, Int> total_1 = bytes_words::total(data);  SNK_KEEP(total_1); SNK_CHECK(91);
     std::tuple<Int, Int, Int> total_2 = bytes_words::total(py::bytes_literal<"">());
             SNK_KEEP(total_2); SNK_CHECK_GC(91);
     std::tuple<Int, Int, Int> total_3 = bytes_words::total(data.slice(0, 7));
             SNK_KEEP(total_3); SNK_CHECK_GC(91);
-    py::print(total_1, total_2, total_3);
-            SNK_KEEP(total_1, total_2, total_3); SNK_DROP(total_1, total_2, total_3);
-            SNK_CHECK_GC(91);
+    py::print(total_1, total_2, total_3);  SNK_DROP(total_1, total_2, total_3); SNK_CHECK_GC(91);
     // L92: print(past_the_end(data[:6]))
     Int past_the_end_1 = bytes_words::past_the_end(data.slice(0, 6));
             SNK_KEEP(past_the_end_1); SNK_CHECK_GC(92);
-    py::print(past_the_end_1);  SNK_KEEP(past_the_end_1); SNK_CHECK_GC(92);
+    py::print(past_the_end_1);  SNK_CHECK_GC(92);
     Int i;  SNK_KEEP(i);
     {
         auto&& held = [] {
@@ -691,7 +679,7 @@ void main()
         }
     }
     bytes_words::at(py::bytes_literal<"\377">() * 16, 0);  SNK_CHECK_GC(95);
-    bytearray buffer = bytearray::of_view(data);  SNK_KEEP(buffer, data); SNK_GC();
+    bytearray buffer = bytearray::of_view(data);  SNK_KEEP(buffer); SNK_GC();
     bytes_words::add(buffer, 1);  SNK_CHECK(97);
     bytes_words::add(buffer, std::int64_t{4294967295});  SNK_CHECK(98);
     py::print(buffer == data);  SNK_DROP(buffer); SNK_GC();
@@ -747,7 +735,6 @@ void main()
     list<Int> by_steps_4 = bytes_words::by_steps(py::small(py::len(data).value() - 3));
             SNK_DROP(data); SNK_CHECK(104);
     py::print(by_steps_1, by_steps_2, by_steps_3, by_steps_4);
-            SNK_KEEP(by_steps_1, by_steps_2, by_steps_3);
             SNK_DROP(by_steps_1, by_steps_2, by_steps_3); SNK_CHECK_GC(104);
 }
 

@@ -16,66 +16,66 @@ f 34 42 8 total
 58 16 a = b"hello"
 59 17 show("a", a)
 61 18 print(a[0], a[-1], a[1:3], a[::-1], a[::2])
-70 19 print(b"\x00\x7f\xff\t\n\r\\'\"")
-71 20 print(b"it's", b'say "hi"', b"both ' and \"")
-73 21 print(repr(a), str(a))
-74 22 print(a == b"hello", a != b"hellp", a < b"help", b"ab" <= b"abc", b"b" > b"abc")
-79 23 print(a + b" world", a * 2, 3 * b"ab", a * 0)
-87 24 print(104 in a, b"ell" in a, b"" in a, b"xyz" not in a)
-91 25 print(total(a))
-94 26 print(bytes(4), bytes([65, 66, 67]), bytes((1, 2)), bytes(), bytes(bytearray(b"xy")))
-101 27 print(bytes("héllo", "utf-8"), bytes("abc", encoding="ascii"), "é".encode("latin-1"))
-107 28 print("snake 🐍".encode(), "abc".encode("ascii"))
-111 29 print(hash(b"") == 0, hash(b"abc") == hash(bytes([97, 98, 99])))
-116 30 if a:
-117 31 print("non-empty")
-119 32 if not b"":
-120 33 print("empty")
-123 34 print(bool(b""), bool(b"x"))
-125 35 keys: dict[bytes, int] = {b"one": 1, b"two": 2}
-127 36 keys[b"three"] = 3
-129 37 print(keys[b"two"], b"one" in keys, len(keys), keys)
-133 38 blobs: list[bytes] = [b"x", b"yy", b"zzz"]
-136 39 print(blobs, [len(b) for b in blobs])
-142 40 print(list(b"abc"), f"{a!r}", f"[{a.decode()}]")
-149 42 ba = bytearray(b"abc")
-151 43 print(ba, len(ba), ba[1], ba[1:], ba == b"abc", b"abc" == ba)
-158 44 ba.append(100)
-159 45 ba.extend(b"ef")
-160 46 ba.extend([103, 104])
-161 47 ba[0] = 65
-162 48 ba[1] += 1
-163 49 print(ba)
-165 50 print(ba.pop(), ba.pop(0), ba)
-168 51 ba.insert(0, 122)
-169 52 ba.insert(100, 121)
-170 53 ba.insert(-1, 120)
-171 54 print(ba)
-172 55 ba.remove(122)
-173 56 ba.reverse()
-174 57 print(ba)
-175 58 c = ba.copy()
-176 59 c.clear()
-177 60 print(c, ba)
-178 61 ba += b"!!"
-179 62 print(ba)
-180 63 ba *= 2
-181 64 print(ba)
-182 65 del ba[0]
-183 66 del ba[1:3]
-184 67 del ba[::2]
-185 68 print(ba)
-186 69 ba[0:2] = b"XYZ"
-187 70 print(ba)
-189 71 ba[::2] = bytes(len(ba[::2]))
-194 72 print(ba)
-195 73 ba[:] = b""
-197 74 print(ba, bytearray(3), bytearray([1, 2]), bytearray("ü", "utf-8"))
-202 75 print(ba + b"x", bytes(b"q") + bytearray(b"r"))
-205 76 for x in bytearray(b"AB"):
-208 77 print(x)
-211 78 s = b"x"
-212 79 s += b"y"
-213 80 s *= 3
-215 81 print(s)
-f 46 216 15 main
+69 19 print(b"\x00\x7f\xff\t\n\r\\'\"")
+70 20 print(b"it's", b'say "hi"', b"both ' and \"")
+72 21 print(repr(a), str(a))
+73 22 print(a == b"hello", a != b"hellp", a < b"help", b"ab" <= b"abc", b"b" > b"abc")
+78 23 print(a + b" world", a * 2, 3 * b"ab", a * 0)
+85 24 print(104 in a, b"ell" in a, b"" in a, b"xyz" not in a)
+89 25 print(total(a))
+92 26 print(bytes(4), bytes([65, 66, 67]), bytes((1, 2)), bytes(), bytes(bytearray(b"xy")))
+99 27 print(bytes("héllo", "utf-8"), bytes("abc", encoding="ascii"), "é".encode("latin-1"))
+104 28 print("snake 🐍".encode(), "abc".encode("ascii"))
+108 29 print(hash(b"") == 0, hash(b"abc") == hash(bytes([97, 98, 99])))
+112 30 if a:
+113 31 print("non-empty")
+115 32 if not b"":
+116 33 print("empty")
+119 34 print(bool(b""), bool(b"x"))
+121 35 keys: dict[bytes, int] = {b"one": 1, b"two": 2}
+123 36 keys[b"three"] = 3
+125 37 print(keys[b"two"], b"one" in keys, len(keys), keys)
+129 38 blobs: list[bytes] = [b"x", b"yy", b"zzz"]
+132 39 print(blobs, [len(b) for b in blobs])
+138 40 print(list(b"abc"), f"{a!r}", f"[{a.decode()}]")
+144 42 ba = bytearray(b"abc")
+146 43 print(ba, len(ba), ba[1], ba[1:], ba == b"abc", b"abc" == ba)
+152 44 ba.append(100)
+153 45 ba.extend(b"ef")
+154 46 ba.extend([103, 104])
+155 47 ba[0] = 65
+156 48 ba[1] += 1
+157 49 print(ba)
+159 50 print(ba.pop(), ba.pop(0), ba)
+162 51 ba.insert(0, 122)
+163 52 ba.insert(100, 121)
+164 53 ba.insert(-1, 120)
+165 54 print(ba)
+166 55 ba.remove(122)
+167 56 ba.reverse()
+168 57 print(ba)
+169 58 c = ba.copy()
+170 59 c.clear()
+171 60 print(c, ba)
+172 61 ba += b"!!"
+173 62 print(ba)
+174 63 ba *= 2
+175 64 print(ba)
+176 65 del ba[0]
+177 66 del ba[1:3]
+178 67 del ba[::2]
+179 68 print(ba)
+180 69 ba[0:2] = b"XYZ"
+181 70 print(ba)
+183 71 ba[::2] = bytes(len(ba[::2]))
+187 72 print(ba)
+188 73 ba[:] = b""
+190 74 print(ba, bytearray(3), bytearray([1, 2]), bytearray("ü", "utf-8"))
+195 75 print(ba + b"x", bytes(b"q") + bytearray(b"r"))
+198 76 for x in bytearray(b"AB"):
+201 77 print(x)
+204 78 s = b"x"
+205 79 s += b"y"
+206 80 s *= 3
+208 81 print(s)
+f 46 209 15 main

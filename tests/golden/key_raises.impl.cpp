@@ -88,42 +88,42 @@ void sorts()
     SNK_TRY {
         xs.sort_by(key_raises::key, false);  SNK_CHECK_GC(24);
     } SNK_EXCEPT(ValueError) {
-        py::print("sort: ValueError", xs);  SNK_KEEP(xs); SNK_CHECK_GC(26);
+        py::print("sort: ValueError", xs);  SNK_CHECK_GC(26);
     } SNK_END_TRY
     SNK_TRY {
         xs.sort_by(key_raises::key, true);  SNK_CHECK_GC(28);
     } SNK_EXCEPT(ValueError) {
-        py::print("sort reverse: ValueError", xs);  SNK_KEEP(xs); SNK_CHECK_GC(30);
+        py::print("sort reverse: ValueError", xs);  SNK_CHECK_GC(30);
     } SNK_END_TRY
     SNK_TRY {
         xs.sort_by(key_raises::deep_key, false);  SNK_CHECK_GC(32);
     } SNK_EXCEPT(RecursionError) {
-        py::print("sort deep:", xs);  SNK_KEEP(xs); SNK_CHECK_GC(34);
+        py::print("sort deep:", xs);  SNK_CHECK_GC(34);
     } SNK_END_TRY
     SNK_TRY {
         // L36: print(sorted(xs, key=key))
         list<Int> tmp_1 = py::sorted_by(xs, key_raises::key, false);
-                SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(36);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(36);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(36);
     } SNK_EXCEPT(ValueError) {
-        py::print("sorted: ValueError", xs);  SNK_KEEP(xs); SNK_CHECK_GC(38);
+        py::print("sorted: ValueError", xs);  SNK_CHECK_GC(38);
     } SNK_END_TRY
     SNK_TRY {
         // L40: print(min(xs, key=key))
-        Int tmp_2 = py::list_min_by(xs, key_raises::key);  SNK_KEEP(tmp_2, xs); SNK_CHECK_GC(40);
-        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(40);
+        Int tmp_2 = py::list_min_by(xs, key_raises::key);  SNK_KEEP(tmp_2); SNK_CHECK_GC(40);
+        py::print(tmp_2);  SNK_CHECK_GC(40);
     } SNK_EXCEPT(ValueError) {
         py::print("min: ValueError");  SNK_GC();
     } SNK_END_TRY
     SNK_TRY {
         // L44: print(max(5, 2, 7, key=key))
         Int tmp_3 = py::max_by(key_raises::key, 5, 2, 7);  SNK_KEEP(tmp_3); SNK_CHECK_GC(44);
-        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(44);
+        py::print(tmp_3);  SNK_CHECK_GC(44);
     } SNK_EXCEPT(ValueError) {
         py::print("max: ValueError");  SNK_GC();
     } SNK_END_TRY
     xs.sort_by(lambda_closure_0{}, false);  SNK_CHECK_GC(47);
-    py::print("sorted after", xs);  SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK_GC(48);
+    py::print("sorted after", xs);  SNK_DROP(xs); SNK_CHECK_GC(48);
 }
 
 // L51: def note(s: str) -> None:

@@ -111,7 +111,7 @@ Int churn(Int k)
             SNK_ROOTS(xs, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(20);
@@ -171,7 +171,7 @@ void make(list<Iterator<Int>*> box, list<Iterator<Int>*> back, Holder* h,
     // L37: out.append(next(h.held))
     Iterator<Int>* value_1 = py::load(h->held);  SNK_KEEP(value_1); SNK_DROP(h);
     SNK_REQUIRE(py::not_none_ok(value_1, "field 'held' of 'Holder'", "Iterator[int]"), 37);
-            SNK_KEEP(value_1); SNK_GC();
+            SNK_GC();
     Int tmp_1 = py::next_or_stop(py::not_none(value_1));
             SNK_KEEP(tmp_1); SNK_DROP(value_1); SNK_CHECK_GC(37);
     out_.append(tmp_1);
@@ -229,7 +229,7 @@ void main()
     threads_generators::churn(100000);  SNK_CHECK(60);
     t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(61);
     py::print(out_, py::len(back), py::load(h2->held) != none);
-            SNK_KEEP(out_); SNK_DROP(back, h2, out_); SNK_CHECK_GC(62);
+            SNK_DROP(back, h2, out_); SNK_CHECK_GC(62);
 }
 
 // threads_generators.py's top, which the initialisation runs.

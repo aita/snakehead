@@ -237,11 +237,11 @@ void main()
                                         SNK_KEEP(tmp_24); SNK_CHECK(50);
                                 py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_23, tmp_24});
                                         SNK_DROP(tmp_23, tmp_24); SNK_CHECK(50);
-                                py::print(args, kw, "ok");  SNK_KEEP(args, kw); SNK_CHECK(51);
+                                py::print(args, kw, "ok");  SNK_CHECK(51);
                             } SNK_EXCEPT(TypeError, e) {
                                 // L53: print(args, kw, e)
                                 str tmp_25 = py::exception_str(e);  SNK_CHECK(53);
-                                py::print(args, kw, tmp_25);  SNK_KEEP(args, kw); SNK_CHECK(53);
+                                py::print(args, kw, tmp_25);  SNK_CHECK(53);
                             } SNK_END_TRY
                         }
                     }

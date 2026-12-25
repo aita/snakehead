@@ -74,7 +74,7 @@ Int Box::fill(Int n)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(36);
@@ -297,8 +297,7 @@ SNK_SMALL str tested_again(Box* b, Optional<Int> n, std::variant<Int, str, std::
             return "never";
         }
         // L78: return s + str(n + u)
-        str value_1 = py::format(s, *n + *std::get_if<0>(&u));
-                SNK_KEEP(value_1, s, n, u); SNK_CHECK_GC(78);
+        str value_1 = py::format(s, *n + *std::get_if<0>(&u));  SNK_KEEP(value_1); SNK_CHECK_GC(78);
         return value_1;
     }
     return s;
@@ -315,22 +314,21 @@ void assigned_fields()
     // L84: print(b.fill(3), b.fill(2), b.kids)
     Int fill_1 = b->fill(3);  SNK_KEEP(fill_1); SNK_CHECK_GC(84);
     Int fill_2 = b->fill(2);  SNK_KEEP(fill_2); SNK_CHECK(84);
-    py::print(fill_1, fill_2, decided::union_text_(b->kids));
-            SNK_KEEP(fill_1, fill_2); SNK_CHECK_GC(84);
+    py::print(fill_1, fill_2, decided::union_text_(b->kids));  SNK_CHECK_GC(84);
     // L85: print(b.pick(True), b.pick(False), b.val)
     str pick_1 = b->pick(true);  SNK_KEEP(pick_1); SNK_CHECK(85);
     str pick_2 = b->pick(false);  SNK_KEEP(pick_2); SNK_CHECK(85);
     py::print(pick_1, pick_2, decided::union_text_(b->val));
-            SNK_KEEP(pick_1, pick_2); SNK_DROP(pick_1, pick_2); SNK_CHECK_GC(85);
+            SNK_DROP(pick_1, pick_2); SNK_CHECK_GC(85);
     // L86: print(b.refill(), b.guarded(False), b.guarded(True))
     Int refill_1 = b->refill();  SNK_KEEP(refill_1); SNK_CHECK(86);
     Int guarded_1 = b->guarded(false);  SNK_KEEP(guarded_1); SNK_CHECK(86);
     Int guarded_2 = b->guarded(true);  SNK_CHECK(86);
-    py::print(refill_1, guarded_1, guarded_2);  SNK_KEEP(guarded_1, refill_1); SNK_CHECK_GC(86);
+    py::print(refill_1, guarded_1, guarded_2);  SNK_CHECK_GC(86);
     // L87: print(link(b, Box()), link(b, b))
     Int link_1 = decided::link(b, py::init(py::make<Box>()));  SNK_KEEP(link_1); SNK_CHECK(87);
     Int link_2 = decided::link(b, b);  SNK_CHECK(87);
-    py::print(link_1, link_2);  SNK_KEEP(link_1); SNK_CHECK_GC(87);
+    py::print(link_1, link_2);  SNK_CHECK_GC(87);
     // L88: print(tested_again(b, 1, 2), tested_again(b, None, "x"))
     str tested_again_1 = decided::tested_again(b, Optional<Int>{py::some, 1},
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 2});
@@ -338,8 +336,7 @@ void assigned_fields()
     str tested_again_2 = decided::tested_again(b, Optional<Int>{py::nothing},
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "x"});
             SNK_DROP(b); SNK_CHECK(88);
-    py::print(tested_again_1, tested_again_2);
-            SNK_KEEP(tested_again_1); SNK_DROP(tested_again_1); SNK_CHECK_GC(88);
+    py::print(tested_again_1, tested_again_2);  SNK_DROP(tested_again_1); SNK_CHECK_GC(88);
 }
 
 std::pair<Int, Int> lambda_closure_0::operator()(std::pair<Int, Int> k)
@@ -360,16 +357,16 @@ void sorted_without_key()
                     (py::shadow::ErasedWide) held, (list<std::pair<Int, Int>>) comp_2,
                     (list<std::pair<Int, Int>>) comp_3, (list<bool>) snk_u,
                     (list<std::pair<Int, str>>) empty);
-    py::print(py::sorted(xs, false));  SNK_KEEP(xs); SNK_CHECK_GC(94);
-    py::print(py::sorted(xs, true));  SNK_KEEP(xs); SNK_CHECK_GC(95);
+    py::print(py::sorted(xs, false));  SNK_CHECK_GC(94);
+    py::print(py::sorted(xs, true));  SNK_CHECK_GC(95);
     // L96: print(min(xs), max(xs))
-    std::pair<Int, str> tmp_1 = py::list_min(xs);  SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(96);
-    std::pair<Int, str> tmp_2 = py::list_max(xs);  SNK_KEEP(tmp_2, xs); SNK_CHECK_GC(96);
-    py::print(tmp_1, tmp_2);  SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(96);
+    std::pair<Int, str> tmp_1 = py::list_min(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(96);
+    std::pair<Int, str> tmp_2 = py::list_max(xs);  SNK_KEEP(tmp_2); SNK_CHECK_GC(96);
+    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(96);
     xs.sort(false);  SNK_GC();
-    py::print(xs);  SNK_KEEP(xs); SNK_CHECK_GC(98);
+    py::print(xs);  SNK_CHECK_GC(98);
     xs.sort(true);  SNK_GC();
-    py::print(xs);  SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK_GC(100);
+    py::print(xs);  SNK_DROP(xs); SNK_CHECK_GC(100);
     list<std::pair<bool, Int>> flags{std::pair<bool, Int>{true, 2}, std::pair<bool, Int>{false, 3},
             std::pair<bool, Int>{true, 1}};  SNK_KEEP(flags);
     flags.sort(false);  SNK_GC();
@@ -380,7 +377,7 @@ void sorted_without_key()
         comp.append(std::pair<Int, bool>{b, n});
     }
     comp.sort(false);  SNK_GC();
-    py::print(flags, comp);  SNK_KEEP(flags, comp); SNK_DROP(flags, comp); SNK_CHECK_GC(103);
+    py::print(flags, comp);  SNK_DROP(flags, comp); SNK_CHECK_GC(103);
     // L104: print(sorted([(n % 3, n) for n in range(7)], key=lambda k: k), sorted([(n % 3, n) for n
     //         in range(7)]))
     list<std::pair<Int, Int>> comp_2;  SNK_KEEP(comp_2);
@@ -393,15 +390,14 @@ void sorted_without_key()
         comp_3.append(std::pair<Int, Int>{py::mod64(n_3, 3), n_3});
     }
     comp_3.sort(false);  SNK_GC();
-    py::print(comp_2, comp_3);
-            SNK_KEEP(comp_2, comp_3); SNK_DROP(comp_2, comp_3); SNK_CHECK_GC(104);
+    py::print(comp_2, comp_3);  SNK_DROP(comp_2, comp_3); SNK_CHECK_GC(104);
     // L105: print(sorted([True, False, True]), min([True, False]))
     list<bool> snk_u = py::sorted(list<bool>{true, false, true}, false);  SNK_KEEP(snk_u); SNK_GC();
     bool tmp_3 = py::list_min(list<bool>{true, false});  SNK_CHECK_GC(105);
-    py::print(snk_u, tmp_3);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_GC();
+    py::print(snk_u, tmp_3);  SNK_DROP(snk_u); SNK_GC();
     list<std::pair<Int, str>> empty;  SNK_KEEP(empty);
     py::print(py::sorted(empty, false), py::list_max_or(empty, std::pair<Int, str>{0, "none"}));
-            SNK_KEEP(empty); SNK_DROP(empty); SNK_CHECK_GC(107);
+            SNK_DROP(empty); SNK_CHECK_GC(107);
 }
 
 // L136: def optional_fields_printed() -> None:
@@ -425,23 +421,22 @@ void optional_fields_printed()
     str _str_2 = b->str_();  SNK_CHECK(141);
     py::print(_str_2);  SNK_CHECK_GC(141);
     // L142: print(repr(b), str(b))
-    str tmp_1 = str(repr_text(b));  SNK_KEEP(tmp_1, b); SNK_CHECK_GC(142);
+    str tmp_1 = str(repr_text(b));  SNK_KEEP(tmp_1); SNK_CHECK_GC(142);
     str _str_3 = b->str_();  SNK_CHECK(142);
-    py::print(tmp_1, _str_3);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(142);
+    py::print(tmp_1, _str_3);  SNK_DROP(tmp_1); SNK_CHECK_GC(142);
     // L143: print(f"{b} {b!r} {b.parent}")
     str _format_1 = b->format_("");  SNK_KEEP(_format_1); SNK_CHECK(143);
-    str tmp_2 = str(repr_text(b));  SNK_KEEP(tmp_2, b); SNK_CHECK_GC(143);
+    str tmp_2 = str(repr_text(b));  SNK_KEEP(tmp_2); SNK_CHECK_GC(143);
     str value_1 = py::format(_format_1, " ", tmp_2, " ", b->parent);
-            SNK_KEEP(value_1, _format_1, tmp_2); SNK_DROP(_format_1, tmp_2); SNK_CHECK_GC(143);
-    py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(143);
+            SNK_KEEP(value_1); SNK_DROP(_format_1, tmp_2); SNK_CHECK_GC(143);
+    py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(143);
     // L144: print(b.parent, a.parent, str(a.parent), repr(b.parent))
     Tree* snk_u = b->parent;  SNK_KEEP(snk_u);
     Tree* snk_u_1 = a->parent;  SNK_KEEP(snk_u_1);
     str tmp_3 = py::to_str(a->parent);  SNK_KEEP(tmp_3); SNK_CHECK_GC(144);
     str tmp_4 = str(repr_text(b->parent));  SNK_KEEP(tmp_4); SNK_CHECK_GC(144);
     py::print(snk_u, snk_u_1, tmp_3, tmp_4);
-            SNK_KEEP(snk_u, snk_u_1, tmp_3, tmp_4); SNK_DROP(snk_u, snk_u_1, tmp_3, tmp_4);
-            SNK_CHECK_GC(144);
+            SNK_DROP(snk_u, snk_u_1, tmp_3, tmp_4); SNK_CHECK_GC(144);
     Pair* p = py::init_rooted(pair_obj.make(), a,
             py::init_rooted(py::make<Pair>(), nullptr, nullptr, list<Tree*>{nullptr, b}),
             list<Tree*>());  SNK_KEEP(p); SNK_GC();
@@ -496,13 +491,12 @@ void empty_branches()
     // L167: print(pick(3), pick(0))
     list<Int> pick_1 = decided::pick(3);  SNK_KEEP(pick_1); SNK_CHECK_GC(167);
     list<Int> pick_2 = decided::pick(0);  SNK_CHECK(167);
-    py::print(pick_1, pick_2);  SNK_KEEP(pick_1); SNK_DROP(pick_1); SNK_CHECK_GC(167);
+    py::print(pick_1, pick_2);  SNK_DROP(pick_1); SNK_CHECK_GC(167);
     // L168: print(table(0), table(2), nothing())
     dict<str, Int> table_1 = decided::table(0);  SNK_KEEP(table_1); SNK_CHECK(168);
     dict<str, Int> table_2 = decided::table(2);  SNK_KEEP(table_2); SNK_CHECK(168);
     list<str> nothing_1 = decided::nothing();  SNK_CHECK(168);
-    py::print(table_1, table_2, nothing_1);
-            SNK_KEEP(table_1, table_2); SNK_DROP(table_1, table_2); SNK_CHECK_GC(168);
+    py::print(table_1, table_2, nothing_1);  SNK_DROP(table_1, table_2); SNK_CHECK_GC(168);
     std::int64_t n = 4;
     list<Int> ys = n != 0 ? list<Int>{n} : list<Int>();  SNK_KEEP(ys); SNK_GC();
     ys.append(5);
@@ -510,8 +504,7 @@ void empty_branches()
     set<str> ws = n > 9 ? set<str>() : set<str>{"a"};  SNK_KEEP(ws); SNK_GC();
     dict<str, list<Int>> ds = n != 0 ? dict<str, list<Int>>{{"k", list<Int>{1}}}
             : dict<str, list<Int>>();  SNK_KEEP(ds); SNK_GC();
-    py::print(ys, zs, ws.sorted(), ds);
-            SNK_KEEP(ds, ys, zs); SNK_DROP(ds, ws, ys, zs); SNK_CHECK_GC(175);
+    py::print(ys, zs, ws.sorted(), ds);  SNK_DROP(ds, ws, ys, zs); SNK_CHECK_GC(175);
     for (std::int64_t k = 0; k < 3; k++) {  SNK_GC();
         // L177: row = [] if k == 0 else [str(k)] * k
         list<str> value_1 = py::unset<list<str>>();  SNK_KEEP(value_1);
@@ -522,7 +515,7 @@ void empty_branches()
             value_1 = value_2;  SNK_KEEP(value_1);
         }
         list<str> row = value_1;  SNK_KEEP(row); SNK_DROP(value_1);
-        py::print(row, py::len(row));  SNK_KEEP(row); SNK_DROP(row); SNK_CHECK(178);
+        py::print(row, py::len(row));  SNK_DROP(row); SNK_CHECK(178);
     }
 }
 

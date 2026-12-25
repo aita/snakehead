@@ -74,11 +74,11 @@ l 311 315
 317 569 with _counter_lock:
 318 572 if target != "":
 320 573 return f"Thread-{n} ({target})"
-326 574 return f"Thread-{n}"
-335 30 TIMEOUT_MAX: float = 9223372036.0
-339 400 _counter_lock = Lock()
-341 401 _counter: int = 0
-346 30 TIMEOUT_MAX: float = 9223372036.0
+325 574 return f"Thread-{n}"
+334 30 TIMEOUT_MAX: float = 9223372036.0
+338 400 _counter_lock = Lock()
+340 401 _counter: int = 0
+345 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_one_left.cppm threads_one_left.py
 31 7 class Note:
 44 13 class Board:
@@ -134,10 +134,10 @@ f 72 86 35 nested
 151 73 print(all(n.before is not None and n.before.n == -n.n for n in b.notes))
 169 74 b.items.sort()
 171 75 print(b.items == list(range(at)))
-f 90 182 46 main
-185 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,
-192 22 BOARD = Board()
-196 43 KEPT: list[threading.Thread] = []
-200 78 main()
-f 186 201 1 <module>
-205 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,
+f 90 181 46 main
+184 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,
+191 22 BOARD = Board()
+195 43 KEPT: list[threading.Thread] = []
+199 78 main()
+f 185 200 1 <module>
+204 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,

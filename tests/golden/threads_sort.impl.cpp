@@ -70,7 +70,7 @@ void sorts(list<Item*> xs, Int rounds)
                     (Int) i_value_big_1);
     if (i_value_cut_1) {
         py::RangeLoop<true> i_value_range_1 = py::RangeLoop<true>(i_value_from_1, i_value_to_1, 1);
-                SNK_KEEP(i_value_range_1, i_value_from_1, i_value_to_1); SNK_GC();
+                SNK_KEEP(i_value_range_1); SNK_GC();
         Int i_value_big_1;  SNK_KEEP(i_value_big_1);
         for (; i_value_range_1.next(i_value_big_1); ) {
                     SNK_KEEP(i_value_big_1); SNK_KEEP_MOVED(i_value_range_1); SNK_GC_POLL(18);
@@ -119,7 +119,7 @@ void reads(list<Item*> xs, Int rounds, ::snk::threading::Lock* lock, list<Int> o
                     (Item*) x, (str) tmp_1, (py::shadow::ErasedWide) held_2, (str) tmp_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(28);
@@ -199,7 +199,7 @@ Int churn(Int rounds)
             SNK_ROOTS(kept, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(45);
@@ -251,7 +251,7 @@ void own(Shelf* shelf, Int rounds)
                     (list<Item*>) comp, (list<Item*>) snk_u_1, (list<Item*>) snk_u);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1, _from_1, _to_1); SNK_GC();
+                SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(53);
@@ -385,7 +385,7 @@ void main()
         }
     }
             SNK_DROP(shelf);
-    py::print(out_, comp_4);  SNK_KEEP(out_); SNK_DROP(out_); SNK_CHECK_GC(71);
+    py::print(out_, comp_4);  SNK_DROP(out_); SNK_CHECK_GC(71);
 
     Shelf* other = py::init_rooted(py::make<Shelf>());  SNK_KEEP(other); SNK_CHECK_GC(73);
     // L74: t = Thread(target=own, args=(other, 20))
@@ -422,8 +422,7 @@ void main()
                 SNK_DROP(tmp_2);
     }
             SNK_DROP(last);
-    py::print(snk_u, snk_u_1, snk_u_2, comp_5);
-            SNK_KEEP(snk_u, snk_u_1, snk_u_2); SNK_DROP(snk_u_1, snk_u_2); SNK_CHECK_GC(80);
+    py::print(snk_u, snk_u_1, snk_u_2, comp_5);  SNK_DROP(snk_u_1, snk_u_2); SNK_CHECK_GC(80);
 }
 
 // threads_sort.py's top, which the initialisation runs.

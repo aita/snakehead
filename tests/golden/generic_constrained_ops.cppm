@@ -105,7 +105,7 @@ template <class N> double sum_ratio(N total, list<N> xs)
     // L28: return total / count
     double param_truediv_1{};
     SNK_REQUIRE(py::param_truediv(total, count, param_truediv_1), 28);
-            SNK_KEEP(count, total); SNK_DROP(count, total); SNK_GC();
+            SNK_DROP(count, total); SNK_GC();
     return param_truediv_1;
 }
 

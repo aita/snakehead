@@ -52,7 +52,7 @@ void work(Int k)
                     (str) pad_16_51_, (Optional<dict<str, Any>>) made_16_51_);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(15);
@@ -62,11 +62,10 @@ void work(Int k)
             if (py::log::on<"threads_log_file", 20>()) {
                 Optional<dict<str, Any>> made_16_51_ =
                         py::log::emit("threads_log_file", 20, "m", "k i pad", "threads_log_file.py",
-                        16, "work", k, i_big_1, pad_16_51_);
-                        SNK_KEEP(made_16_51_, k, i_big_1, pad_16_51_);
+                        16, "work", k, i_big_1, pad_16_51_);  SNK_KEEP(made_16_51_);
                 if (made_16_51_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_16_51_, "threads_log_file", 20, "m",
-                            "threads_log_file.py", 16, "work");  SNK_KEEP(made_16_51_);
+                            "threads_log_file.py", 16, "work");
                 }
                         SNK_DROP(made_16_51_);
             }
@@ -84,10 +83,10 @@ void work(Int k)
                     Optional<dict<str, Any>> made_16_51_ =
                             py::log::emit("threads_log_file", 20, "m", "k i pad",
                             "threads_log_file.py", 16, "work", k, i, pad_16_51_);
-                            SNK_KEEP(made_16_51_, k, pad_16_51_);
+                            SNK_KEEP(made_16_51_);
                     if (made_16_51_ != none) {
                         ::snk::_snakehead_log::_deliver(*made_16_51_, "threads_log_file", 20, "m",
-                                "threads_log_file.py", 16, "work");  SNK_KEEP(made_16_51_);
+                                "threads_log_file.py", 16, "work");
                     }
                             SNK_DROP(made_16_51_);
                 }
@@ -174,7 +173,7 @@ void main()
                 SNK_KEEP(k_from_1, k_to_1);
         if (k_cut_1) {
             py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                    SNK_KEEP(k_range_1, k_from_1, k_to_1); SNK_GC();
+                    SNK_KEEP(k_range_1); SNK_GC();
             Int k_big_1;  SNK_KEEP(k_big_1);
             for (; k_range_1.next(k_big_1); ) {
                         SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(24);
@@ -264,7 +263,7 @@ void main()
             ::snk::io::TextIOWrapper* tmp_1 =
                     py::overload_member<4>(open_1, "open", "TextIOWrapper",
                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-                    SNK_KEEP(tmp_1, open_1); SNK_CHECK(35);
+                    SNK_KEEP(tmp_1); SNK_CHECK(35);
             SNK_WITH(tmp_1, 35, ::snk::io::TextIOWrapper* f) {
                         SNK_KEEP(f);
                 str line;  SNK_KEEP(line);
@@ -277,7 +276,7 @@ void main()
                     Int tmp_2 = line.index("\"k\":");  SNK_KEEP(tmp_2); SNK_CHECK(38);
                     std::int64_t snk_u = tmp_2.value() + 4;
                     Int tmp_3 = line.index(",\"pad\"");  SNK_KEEP(tmp_3); SNK_CHECK(38);
-                    str values = line.slice(snk_u, tmp_3);  SNK_KEEP(values, tmp_3);
+                    str values = line.slice(snk_u, tmp_3);  SNK_KEEP(values);
                     list<str> unpacked39_20 = values.split(",\"i\":");
                             SNK_KEEP(unpacked39_20); SNK_CHECK(39);
                     if (py::len(unpacked39_20) < 2) {
@@ -303,13 +302,13 @@ void main()
                     str i = item_2;  SNK_KEEP(i);
                     if (line.startswith("{\"time\":") && line.endswith("\"func\":\"work\"}\n")) {
                         // L41: seen.add((int(k), int(i)))
-                        Int tmp_4 = py::parse_int(k);  SNK_KEEP(tmp_4, k); SNK_CHECK(41);
-                        Int tmp_5 = py::parse_int(i);  SNK_KEEP(tmp_5, i); SNK_CHECK(41);
+                        Int tmp_4 = py::parse_int(k);  SNK_KEEP(tmp_4); SNK_CHECK(41);
+                        Int tmp_5 = py::parse_int(i);  SNK_KEEP(tmp_5); SNK_CHECK(41);
                         seen.add(std::pair<Int, Int>{tmp_4, tmp_5});
                     }
                             SNK_DROP(i, k);
                 }
-                        SNK_KEEP(line); SNK_DROP(TextIOWrapper_iter_1, line); SNK_CHECK(36);
+                        SNK_DROP(TextIOWrapper_iter_1, line); SNK_CHECK(36);
             } SNK_END_WITH  SNK_DROP(open_1); SNK_PASS();
         }
                 SNK_DROP(File_1, listdir_1, path, comp, stderr_1);
@@ -319,7 +318,7 @@ void main()
                 std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                 std::in_place_index<1>, d});  SNK_CHECK(42);
         bool snk_u_2 = py::len(listdir_2) > 10;
-        py::print(lines, snk_u_1, large, snk_u_2);  SNK_KEEP(lines, snk_u_1); SNK_CHECK_GC(42);
+        py::print(lines, snk_u_1, large, snk_u_2);  SNK_CHECK_GC(42);
     } SNK_END_WITH  SNK_PASS();
 }
 

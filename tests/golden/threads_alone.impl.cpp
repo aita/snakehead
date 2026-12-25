@@ -57,7 +57,7 @@ Int fill(Int n)
                     (Optional<list<Int>>) value_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(22);
@@ -102,7 +102,7 @@ Int fill(Int n)
     }
     Int total = 0;  SNK_KEEP(total);
     while (kept != none) {  SNK_POLL(31);
-        total += py::load(kept->n);  SNK_KEEP(total); SNK_GC_BIG(total); SNK_KEEP(total);
+        total += py::load(kept->n);  SNK_KEEP(total); SNK_GC_BIG(total);
         kept = py::load(kept->next);  SNK_KEEP(kept);
     }
             SNK_DROP(kept);
@@ -110,7 +110,7 @@ Int fill(Int n)
         // L35: total += len(LAST)
         Optional<list<Int>> value_1 = py::load_own_global(threads_alone::LAST);  SNK_KEEP(value_1);
         SNK_REQUIRE(py::holds_member<0>(value_1, nullptr, "list", "list|NoneType"), 35);
-        total += py::len(*value_1);  SNK_KEEP(total, value_1); SNK_DROP(value_1); SNK_GC();
+        total += py::len(*value_1);  SNK_KEEP(total); SNK_DROP(value_1); SNK_GC();
     }
     return total;
 }
@@ -167,7 +167,7 @@ list<bool> waits()
     } SNK_EXCEPT(RuntimeError, e) {
         // L58: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(58);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(58);
     } SNK_END_TRY
     return out_;
 }
@@ -229,19 +229,17 @@ void snk_h_top()
         for (list<Int> row : held) {  SNK_KEEP(row); SNK_POLL(73);
 
 
-            sum_of_comp += py::len(row);
-                    SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
+            sum_of_comp += py::len(row);  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
         }
     }
             SNK_CHECK(73);
-    py::print(fill_1, sum_of_comp);  SNK_KEEP(fill_1, sum_of_comp); SNK_CHECK_GC(73);
+    py::print(fill_1, sum_of_comp);  SNK_CHECK_GC(73);
     // L74: print(waits(), queued(), threading.get_ident() == threading.get_ident())
     list<bool> waits_1 = threads_alone::waits();  SNK_KEEP(waits_1); SNK_CHECK(74);
     Int queued_1 = threads_alone::queued();  SNK_KEEP(queued_1); SNK_CHECK(74);
     Int tmp_1 = py::threading::get_ident();  SNK_KEEP(tmp_1); SNK_GC();
     Int tmp_2 = py::threading::get_ident();  SNK_KEEP(tmp_2); SNK_GC();
-    py::print(waits_1, queued_1, tmp_1 == tmp_2);
-            SNK_KEEP(queued_1, waits_1); SNK_DROP(waits_1); SNK_CHECK_GC(74);
+    py::print(waits_1, queued_1, tmp_1 == tmp_2);  SNK_DROP(waits_1); SNK_CHECK_GC(74);
 }
 
 // The module's initialisation (threads_alone.py's top): it runs once, at the first import of the

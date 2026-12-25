@@ -106,13 +106,13 @@ void main()
     xs.append(4.0);
     xs.set_unchecked(0, 7.0);
     // L49: print(sum(xs, 0.0), [v * 1.0 for v in xs])
-    double snk_u_2 = py::list_fsum(xs, 0.0);  SNK_KEEP(xs); SNK_GC();
+    double snk_u_2 = py::list_fsum(xs, 0.0);  SNK_GC();
     list<double> comp;  SNK_KEEP(comp);
     for (double v : xs) {  SNK_GC_POLL(49);
         comp.append(v * 1.0);
     }
             SNK_DROP(xs);
-    py::print(snk_u_2, comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_GC();
+    py::print(snk_u_2, comp);  SNK_DROP(comp); SNK_GC();
     dict<str, double> d = dict<str, double>{{"a", 1.0}};
     d.set("b", 2.0);
     // L52: print(d["a"] + d["b"] + 0.0)
@@ -133,7 +133,7 @@ void main()
     py::print(int_to_float::union_text_(maybe_1), maybe_2 == none);
             SNK_DROP(maybe_1, maybe_2); SNK_CHECK_GC(55);
     std::pair<double, double> t = std::pair<double, double>{1.0, 2.0};  SNK_KEEP(t);
-    py::print(std::get<0>(t) + std::get<1>(t) + 0.0);  SNK_KEEP(t); SNK_DROP(t); SNK_GC();
+    py::print(std::get<0>(t) + std::get<1>(t) + 0.0);  SNK_DROP(t); SNK_GC();
     std::int64_t n = 7;
     double y = static_cast<double>(n);
     py::print(y * 1.0);  SNK_GC();

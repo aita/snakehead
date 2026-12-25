@@ -74,7 +74,7 @@ void Account::note(Int n)
     {
         auto held = py::load(this->lock);  SNK_KEEP(held);
         SNK_WITH(held, 29, bool) {
-            py::load(this->log).add_or(n, 0, 1);  SNK_KEEP(n); SNK_GC();
+            py::load(this->log).add_or(n, 0, 1);  SNK_GC();
         } SNK_END_WITH  SNK_GC();
     }
             SNK_PASS();
@@ -171,7 +171,7 @@ void pay(Int rounds)
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(71);
@@ -362,8 +362,7 @@ void main()
     Int snk_u = py::len(got);  SNK_KEEP(snk_u);
     Int item_1{};
     SNK_REQUIRE(got.item(0, item_1), 126);  SNK_KEEP(item_1);
-    py::print(snk_u, item_1, got[-1], py::list_sum(got));
-            SNK_KEEP(got, item_1, snk_u); SNK_DROP(got); SNK_CHECK_GC(126);
+    py::print(snk_u, item_1, got[-1], py::list_sum(got));  SNK_DROP(got); SNK_CHECK_GC(126);
 
     ::snk::threading::Event* ready = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(ready); SNK_GC();
@@ -407,11 +406,10 @@ void main()
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     const bool seen_own_1 = seen.unshared();
     for (list<Int> s_2 : seen.each_asked(seen_own_1)) {  SNK_KEEP(s_2); SNK_POLL(137);
-        sum_of_comp += py::len(s_2);
-                SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
+        sum_of_comp += py::len(s_2);  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
             SNK_DROP(seen);
-    py::print(sum_of_comp);  SNK_KEEP(sum_of_comp); SNK_CHECK_GC(137);
+    py::print(sum_of_comp);  SNK_CHECK_GC(137);
 }
 
 // threads_racefree.py's top, which the initialisation runs.

@@ -104,7 +104,7 @@ void main()
     dataclass_key_object_field::LOG.clear();  SNK_GC();
     // L42: print(s == {F(b)}, LOG)
     set<F*> tmp_3 = set<F*>{py::init_rooted(py::make<F>(), b)};  SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
-    bool value_1 = py::py_eq(s, tmp_3);  SNK_KEEP(s, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(42);
+    bool value_1 = py::py_eq(s, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(42);
     py::print(value_1, dataclass_key_object_field::LOG);  SNK_CHECK_GC(42);
     dataclass_key_object_field::LOG.clear();  SNK_GC();
     // L44: print(len({F(a), F(b)}), LOG)
@@ -117,15 +117,14 @@ void main()
     set<F*> tmp_6 = set<F*>{py::init_rooted(py::make<F>(), a), py::init_rooted(py::make<F>(), b)};
             SNK_KEEP(tmp_6); SNK_CHECK_GC(46);
     set<F*> tmp_7 = set<F*>{py::init_rooted(py::make<F>(), b)};  SNK_KEEP(tmp_7); SNK_CHECK_GC(46);
-    bool value_2 = py::py_eq(tmp_6, tmp_7);
-            SNK_KEEP(tmp_6, tmp_7); SNK_DROP(tmp_6, tmp_7); SNK_CHECK_GC(46);
+    bool value_2 = py::py_eq(tmp_6, tmp_7);  SNK_DROP(tmp_6, tmp_7); SNK_CHECK_GC(46);
     py::print(value_2, dataclass_key_object_field::LOG);  SNK_CHECK_GC(46);
     dataclass_key_object_field::LOG.clear();  SNK_GC();
     // L48: print(F(a) in s, F(b) in {F(a)}, LOG)
     bool tmp_8 = s.contains(py::init_rooted(f_obj.make(), a));  SNK_DROP(s); SNK_CHECK_GC(48);
     F* snk_u = py::init_rooted(f_obj_1.make(), b);  SNK_KEEP(snk_u); SNK_DROP(b); SNK_GC();
     set<F*> tmp_9 = set<F*>{py::init_rooted(py::make<F>(), a)};  SNK_KEEP(tmp_9); SNK_CHECK_GC(48);
-    bool tmp_10 = tmp_9.contains(snk_u);  SNK_KEEP(snk_u); SNK_DROP(snk_u, tmp_9); SNK_CHECK_GC(48);
+    bool tmp_10 = tmp_9.contains(snk_u);  SNK_DROP(snk_u, tmp_9); SNK_CHECK_GC(48);
     py::print(tmp_8, tmp_10, dataclass_key_object_field::LOG);  SNK_CHECK_GC(48);
     set<G*> comp;  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 2000; ) {  SNK_GC_POLL(49);
@@ -144,7 +143,7 @@ void main()
     bool tmp_13 =
             many.contains(py::init_rooted(g_obj_1.make(), -1, py::init_rooted(py::make<F>(), a)));
             SNK_DROP(a, many); SNK_CHECK_GC(50);
-    py::print(tmp_11, tmp_12, tmp_13);  SNK_KEEP(tmp_11); SNK_GC();
+    py::print(tmp_11, tmp_12, tmp_13);  SNK_GC();
 }
 
 // dataclass_key_object_field.py's top, which the initialisation runs.

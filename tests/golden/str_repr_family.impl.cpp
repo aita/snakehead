@@ -158,7 +158,7 @@ SNK_SMALL str Euros::format_(str spec)
     double truediv_1{};
     SNK_REQUIRE(py::truediv(this->cents, 100, truediv_1), 89);
     str tmp_1 = py::format_float(truediv_1, py::format(spec));
-            SNK_KEEP(tmp_1, spec); SNK_DROP(spec); SNK_CHECK_GC(89);
+            SNK_KEEP(tmp_1); SNK_DROP(spec); SNK_CHECK_GC(89);
     return py::format("EUR ", tmp_1);
 }
 
@@ -237,8 +237,8 @@ SNK_SMALL str tagged_text(Tagged* x)
 
     // L48: return str(x) + " " + repr(x) + " " + f"{x!r} {x!s} {x}"
     str _str_1 = x->str_();  SNK_ROOTS(x, _str_1, (str) tmp_1, (str) tmp_2);
-    str tmp_1 = str(repr_text(x));  SNK_KEEP(tmp_1, x); SNK_GC();
-    str tmp_2 = str(repr_text(x));  SNK_KEEP(tmp_2, x); SNK_GC();
+    str tmp_1 = str(repr_text(x));  SNK_KEEP(tmp_1); SNK_GC();
+    str tmp_2 = str(repr_text(x));  SNK_KEEP(tmp_2); SNK_GC();
     str _str_2 = x->str_();
     str _format_1 = x->format_("");  SNK_DROP(x);
     return py::format(_str_1, " ", tmp_1, " ", tmp_2, " ", _str_2, " ", _format_1);
@@ -252,10 +252,10 @@ SNK_SMALL str root_text(Root* x)
     // L68: return f"{x} {x!r} {x!s} " + str(x) + " " + repr(x) + " " + format(x, "")
     str _format_1 = x->format_("");
             SNK_ROOTS(x, _format_1, (str) tmp_1, (str) _str_1, (str) _str_2, (str) tmp_2);
-    str tmp_1 = str(repr_text(x));  SNK_KEEP(tmp_1, x); SNK_GC();
+    str tmp_1 = str(repr_text(x));  SNK_KEEP(tmp_1); SNK_GC();
     str _str_1 = x->str_();  SNK_KEEP(_str_1);
     str _str_2 = x->str_();  SNK_KEEP(_str_2);
-    str tmp_2 = str(repr_text(x));  SNK_KEEP(tmp_2, x); SNK_GC();
+    str tmp_2 = str(repr_text(x));  SNK_KEEP(tmp_2); SNK_GC();
     str _format_2 = x->format_("");  SNK_DROP(x);
     return py::format(_format_1, " ", tmp_1, " ", _str_1, " ", _str_2, " ", tmp_2, " ", _format_2);
 }
@@ -297,9 +297,9 @@ str euros_text(Euros* x, str spec)
     str _format_1 = x->format_(".2f");  SNK_KEEP(_format_1); SNK_CHECK_GC(100);
     str _format_2 = x->format_(">10.1f");  SNK_KEEP(_format_2); SNK_CHECK(100);
     str _format_3 = x->format_(".3f");  SNK_KEEP(_format_3); SNK_CHECK(100);
-    str _format_4 = x->format_(py::format(spec));  SNK_KEEP(_format_4, spec); SNK_CHECK_GC(100);
+    str _format_4 = x->format_(py::format(spec));  SNK_KEEP(_format_4); SNK_CHECK_GC(100);
     str _format_5 = x->format_(py::format(spec));
-            SNK_KEEP(_format_5, spec); SNK_DROP(spec); SNK_CHECK_GC(100);
+            SNK_KEEP(_format_5); SNK_DROP(spec); SNK_CHECK_GC(100);
     str _format_6 = x->format_("");  SNK_DROP(x); SNK_CHECK(100);
     return py::format(_format_1, "|", _format_2, "|", _format_3, "|", _format_4, "|", _format_5,
             "|", _format_6);
@@ -312,7 +312,7 @@ SNK_SMALL str point_text(Point* p)
 
     // L116: return str(p) + " / " + repr(p) + " / " + f"{p}"
     str _str_1 = p->str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(116);
-    str tmp_1 = str(repr_text(p));  SNK_KEEP(tmp_1, p); SNK_CHECK_GC(116);
+    str tmp_1 = str(repr_text(p));  SNK_KEEP(tmp_1); SNK_CHECK_GC(116);
     str _format_1 = p->format_("");  SNK_DROP(p); SNK_CHECK(116);
     return py::format(_str_1, " / ", tmp_1, " / ", _format_1);
 }
@@ -322,9 +322,9 @@ SNK_SMALL void maybe(Root* x)
 {
     SNK_DEF("maybe", 135, void);  SNK_ROOTS(x);
 
-    py::print(x);  SNK_KEEP(x); SNK_CHECK_GC(136);
-    py::print(py::to_str(x));  SNK_KEEP(x); SNK_CHECK_GC(137);
-    py::print(py::format(x));  SNK_KEEP(x); SNK_DROP(x); SNK_CHECK_GC(138);
+    py::print(x);  SNK_CHECK_GC(136);
+    py::print(py::to_str(x));  SNK_CHECK_GC(137);
+    py::print(py::format(x));  SNK_DROP(x); SNK_CHECK_GC(138);
 }
 
 // L141: def maybe_named(x: Named | None) -> None:
@@ -333,10 +333,9 @@ SNK_SMALL void maybe_named(Named* x)
     SNK_DEF("maybe_named", 141, void);  SNK_ROOTS(x, (str) snk_u, (str) snk_u_1);
 
     // L142: print(x, str(x), f"{x}")
-    str snk_u = py::to_str(x);  SNK_KEEP(snk_u, x); SNK_GC();
-    str snk_u_1 = py::format(x);  SNK_KEEP(snk_u_1, x); SNK_GC();
-    py::print(x, snk_u, snk_u_1);
-            SNK_KEEP(snk_u, snk_u_1, x); SNK_DROP(snk_u, snk_u_1, x); SNK_CHECK_GC(142);
+    str snk_u = py::to_str(x);  SNK_KEEP(snk_u); SNK_GC();
+    str snk_u_1 = py::format(x);  SNK_KEEP(snk_u_1); SNK_GC();
+    py::print(x, snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1, x); SNK_CHECK_GC(142);
 }
 
 // L145: def either(x: Root | int) -> None:
@@ -347,11 +346,11 @@ SNK_SMALL void either(std::variant<Root*, Int> x)
     py::print(str_repr_family::union_text_(x));  SNK_CHECK_GC(146);
     // L147: print(str(x))
     str tmp_1 = str(str_repr_family::union_text_(x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(147);
-    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(147);
+    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(147);
     // L148: print(f"{x}")
     str value_1 = py::format(str_repr_family::union_text_(x));
             SNK_KEEP(value_1); SNK_DROP(x); SNK_CHECK_GC(148);
-    py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(148);
+    py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(148);
 }
 
 // L151: def main() -> None:
@@ -403,9 +402,7 @@ void main()
     str as_text_1 = str_repr_family::as_text(t);  SNK_KEEP(as_text_1); SNK_CHECK(155);
     str _format_1 = t->format_("");  SNK_DROP(t);
     str snk_u_1 = py::format(_format_1);  SNK_KEEP(snk_u_1); SNK_GC();
-    py::print(snk_u, as_text_1, snk_u_1);
-            SNK_KEEP(as_text_1, snk_u, snk_u_1); SNK_DROP(as_text_1, snk_u, snk_u_1);
-            SNK_CHECK_GC(155);
+    py::print(snk_u, as_text_1, snk_u_1);  SNK_DROP(as_text_1, snk_u, snk_u_1); SNK_CHECK_GC(155);
     // L156: print(as_text(Shown()), str(Shown()), f"{Shown()}")
     Shown* shown_2 = py::init(shown_obj_1.make());  SNK_KEEP(shown_2); SNK_CHECK_GC(156);
     str as_text_2 = str_repr_family::as_text(shown_2);
@@ -415,8 +412,7 @@ void main()
     Shown* shown_4 = py::init(shown_obj_3.make());  SNK_KEEP(shown_4); SNK_CHECK_GC(156);
     str _format_2 = shown_4->format_("");  SNK_KEEP(_format_2); SNK_DROP(shown_4);
     py::print(as_text_2, _str_1, py::format(_format_2));
-            SNK_KEEP(_format_2, _str_1, as_text_2); SNK_DROP(_format_2, _str_1, as_text_2);
-            SNK_CHECK_GC(156);
+            SNK_DROP(_format_2, _str_1, as_text_2); SNK_CHECK_GC(156);
 
     // L158: print(named_text(Named()), "|", named_text(Tagged()), "|", named_text(Labelled()))
     str named_text_1 = str_repr_family::named_text(named_obj.make());
@@ -426,7 +422,6 @@ void main()
     str named_text_3 = str_repr_family::named_text(labelled_obj.make());
             SNK_KEEP(named_text_3); SNK_CHECK_GC(158);
     py::print(named_text_1, "|", named_text_2, "|", named_text_3);
-            SNK_KEEP(named_text_1, named_text_2, named_text_3);
             SNK_DROP(named_text_1, named_text_2, named_text_3); SNK_CHECK_GC(158);
     // L159: print(tagged_text(Tagged()), "|", tagged_text(Labelled()))
     str tagged_text_1 = str_repr_family::tagged_text(tagged_obj_1.make());
@@ -434,8 +429,7 @@ void main()
     str tagged_text_2 = str_repr_family::tagged_text(labelled_obj_1.make());
             SNK_KEEP(tagged_text_2); SNK_CHECK_GC(159);
     py::print(tagged_text_1, "|", tagged_text_2);
-            SNK_KEEP(tagged_text_1, tagged_text_2); SNK_DROP(tagged_text_1, tagged_text_2);
-            SNK_CHECK_GC(159);
+            SNK_DROP(tagged_text_1, tagged_text_2); SNK_CHECK_GC(159);
     py::print(list<Tagged*>{py::make<Tagged>(), py::make<Labelled>()});  SNK_CHECK_GC(160);
 
     {
@@ -467,8 +461,7 @@ void main()
     // L172: print(e, [e])
     list<Euros*> print_arg1{e};  SNK_KEEP(print_arg1);
     str print_text0 = e->str_();  SNK_DROP(e); SNK_CHECK(172);
-    py::print(print_text0, print_arg1);
-            SNK_KEEP(print_arg1); SNK_DROP(print_arg1); SNK_CHECK_GC(172);
+    py::print(print_text0, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(172);
 
     Point* p = py::init_rooted(py::make<Point>(), 1, 2);  SNK_KEEP(p); SNK_GC();
     Pixel* q = py::init_rooted(py::make<Pixel>(), 3, 4);  SNK_KEEP(q); SNK_GC();
@@ -483,8 +476,7 @@ void main()
     str print_text0_2 = p->str_();  SNK_KEEP(print_text0_2); SNK_DROP(p); SNK_CHECK(178);
     str print_text1 = q->str_();  SNK_DROP(q); SNK_CHECK(178);
     py::print(print_text0_2, print_text1, print_arg2);
-            SNK_KEEP(print_arg2, print_text0_2); SNK_DROP(print_arg2, print_text0_2);
-            SNK_CHECK_GC(178);
+            SNK_DROP(print_arg2, print_text0_2); SNK_CHECK_GC(178);
 
     py::print(Color::RED, str(to_text(Color::GREEN)), str(repr_text(Color::RED)),
             py::format(Color::RED), py::format(Color::GREEN), list<Color>{Color::RED});
@@ -501,7 +493,6 @@ void main()
     list<Shade> print_arg5{Shade::DARK};
     str print_text0_3 = str_repr_family::Shade_str_(print_arg0);  SNK_DROP(print_arg0);
     py::print(print_text0_3, print_arg1_2, print_arg2_2, print_arg3, print_arg4, print_arg5);
-            SNK_KEEP(print_arg1_2, print_arg2_2, print_arg3, print_arg4);
             SNK_DROP(print_arg1_2, print_arg2_2, print_arg3, print_arg4); SNK_CHECK_GC(181);
 
     str_repr_family::maybe(nullptr);  SNK_CHECK(183);

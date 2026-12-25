@@ -42,22 +42,21 @@ void main()
                     (std::pair<bool, bool>) flags, (std::pair<Point, Point>) points,
                     (std::pair<str, str>) letters, (std::pair<Int, Int>) p, (std::pair<Int, Int>) q,
                     (std::pair<double, double>) f, (std::pair<double, double>) g);
-    tuple_of<Int> t = py::to_tuple(xs);  SNK_KEEP(t, xs); SNK_GC();
+    tuple_of<Int> t = py::to_tuple(xs);  SNK_KEEP(t); SNK_GC();
     py::print(t, py::len(t), t[0], t[-1], t.contains(1), t.contains(4), !t.contains(4));
-            SNK_KEEP(t); SNK_CHECK_GC(17);
+            SNK_CHECK_GC(17);
     xs.append(9);  SNK_DROP(xs);
-    py::print(t, py::len(t));  SNK_KEEP(t); SNK_DROP(t); SNK_CHECK_GC(19);
+    py::print(t, py::len(t));  SNK_DROP(t); SNK_CHECK_GC(19);
     tuple_of<str> words = py::to_tuple(list<str>{"a", "b"});  SNK_KEEP(words); SNK_GC();
-    py::print(words, words.contains("b"), words.contains("z"));
-            SNK_KEEP(words); SNK_DROP(words); SNK_CHECK_GC(21);
+    py::print(words, words.contains("b"), words.contains("z"));  SNK_DROP(words); SNK_CHECK_GC(21);
     tuple_of<std::pair<Int, Int>> pairs =
             py::to_tuple(list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2},
             std::pair<Int, Int>{3, 4}});  SNK_KEEP(pairs); SNK_GC();
     py::print(pairs, pairs.contains(std::pair<Int, Int>{3, 4}), py::len(pairs));
-            SNK_KEEP(pairs); SNK_DROP(pairs); SNK_CHECK_GC(23);
+            SNK_DROP(pairs); SNK_CHECK_GC(23);
     std::pair<Int, Int> u = std::pair<Int, Int>{1, 2};  SNK_KEEP(u);
     py::print(u, py::py_contains(u, 1), py::py_eq(std::pair<Int, Int>{1, 2}, u), std::tuple<>{});
-            SNK_KEEP(u); SNK_DROP(u); SNK_CHECK_GC(26);
+            SNK_DROP(u); SNK_CHECK_GC(26);
     std::int64_t one = 1;
     std::pair<bool, bool> flags = std::pair<bool, bool>{false, true};  SNK_KEEP(flags);
     std::pair<Point, Point> points = std::pair<Point, Point>{Point{1, 1}, Point{2, 2}};
@@ -66,9 +65,9 @@ void main()
     bool off = false;
     py::print(one == 1 || one == 1 || one == 1, py::py_contains(letters, "x"),
             py::py_contains(flags, true), py::py_contains(flags, off), false);
-            SNK_KEEP(flags, letters); SNK_DROP(flags, letters); SNK_GC();
+            SNK_DROP(flags, letters); SNK_GC();
     py::print(py::py_contains(points, Point{2, 2}), py::py_contains(points, Point{3, 3}));
-            SNK_KEEP(points); SNK_DROP(points); SNK_GC();
+            SNK_DROP(points); SNK_GC();
     std::pair<Int, Int> p = std::pair<Int, Int>{1, 2};  SNK_KEEP(p);
     std::pair<Int, Int> q = std::pair<Int, Int>{1, 3};  SNK_KEEP(q);
     py::print(p < q, p <= q, q > p, q >= p, p < std::pair<Int, Int>{1, 2},

@@ -19,6 +19,6 @@ file bytearray_loop_changes.impl.cpp bytearray_loop_changes.py
 56 18 b = bytearray(b"other")
 57 19 print(x, end=" ")
 61 20 print(b, [y + 1 for y in b], [y for y in b if y > 110])
-f 24 73 3 main
-76 23 main()
-f 77 81 1 <module>
+f 24 72 3 main
+75 23 main()
+f 76 80 1 <module>

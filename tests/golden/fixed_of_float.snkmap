@@ -71,8 +71,8 @@ f 149 211 46 values
 230 59 print(x, signed(x), unsigned(x), wide(x))
 239 60 for how in range(5):
 244 61 print(failing(math.nan, how), "|", failing(math.inf, how), "|", failing(-math.inf, how), "|", failing(-3.5, how))
-f 215 256 56 main
-259 6 import math
-f 260 264 1 <module>
-282 56 def main() -> None:
-287 65 main()
+f 215 255 56 main
+258 6 import math
+f 259 263 1 <module>
+281 56 def main() -> None:
+286 65 main()

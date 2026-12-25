@@ -74,11 +74,11 @@ l 311 315
 317 569 with _counter_lock:
 318 572 if target != "":
 320 573 return f"Thread-{n} ({target})"
-326 574 return f"Thread-{n}"
-335 30 TIMEOUT_MAX: float = 9223372036.0
-339 400 _counter_lock = Lock()
-341 401 _counter: int = 0
-346 30 TIMEOUT_MAX: float = 9223372036.0
+325 574 return f"Thread-{n}"
+334 30 TIMEOUT_MAX: float = 9223372036.0
+338 400 _counter_lock = Lock()
+340 401 _counter: int = 0
+345 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_unshared_bound.cppm threads_unshared_bound.py
 29 6 class Held:
 41 11 class Bound:
@@ -100,8 +100,8 @@ f 35 39 12 __init__
 68 28 t.join()
 69 29 own = [Own(i) for i in range(10)]
 78 30 print(b.held.n, sum(o.n for o in own))
-f 56 87 24 main
-90 1 """An object that only a bound method given to a Thread names (threads_unshared.py has the other ways)."""
-96 33 main()
-f 91 97 1 <module>
-101 1 """An object that only a bound method given to a Thread names (threads_unshared.py has the other ways)."""
+f 56 86 24 main
+89 1 """An object that only a bound method given to a Thread names (threads_unshared.py has the other ways)."""
+95 33 main()
+f 90 96 1 <module>
+100 1 """An object that only a bound method given to a Thread names (threads_unshared.py has the other ways)."""

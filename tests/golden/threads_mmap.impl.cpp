@@ -44,7 +44,7 @@ void fill(::snk::snakehead_memoryview::memoryview* v, Int k)
             SNK_ROOTS(v, k, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(7);
@@ -187,7 +187,7 @@ void written(::snk::mmap::mmap* m, Int n)
                     SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                        SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                        SNK_KEEP(i_range_1);
                 Int i_big_1;  SNK_KEEP(i_big_1);
                 for (; i_range_1.next(i_big_1); ) {
                             SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(30);
@@ -206,8 +206,7 @@ void written(::snk::mmap::mmap* m, Int n)
                     }
                 }
             }
-            bytes tmp_1 = bytes::of_ints(comp_3);
-                    SNK_KEEP(tmp_1, comp_3); SNK_DROP(comp_3); SNK_CHECK(30);
+            bytes tmp_1 = bytes::of_ints(comp_3);  SNK_KEEP(tmp_1); SNK_DROP(comp_3); SNK_CHECK(30);
             bool _same_bytes_1 = self_1->_same_bytes(
                     std::variant<bytearray, bytes>{std::in_place_index<1>, tmp_1});
                     SNK_DROP(self_1, tmp_1); SNK_CHECK(30);
@@ -215,7 +214,7 @@ void written(::snk::mmap::mmap* m, Int n)
         }
     }
             SNK_DROP(n);
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
 }
 
 // L33: def main() -> None:
@@ -269,7 +268,7 @@ void main()
             }
             // L47: print(out, z.closed)
             bool closed_2 = z->closed();  SNK_CHECK(47);
-            py::print(out_, closed_2);  SNK_KEEP(out_); SNK_DROP(out_); SNK_CHECK(47);
+            py::print(out_, closed_2);  SNK_DROP(out_); SNK_CHECK(47);
         }
     }
 }

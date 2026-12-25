@@ -134,8 +134,8 @@ str risky_closure_8::operator()(str s)
     str result = {};  SNK_ROOTS(s, result, (Int) tmp_1, (str) tmp_2, (str) tmp_3);
     SNK_TRY {
         // L45: return str(int(s))
-        Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1, s); SNK_CHECK_GC(45);
-        str tmp_2 = py::to_str(tmp_1);  SNK_KEEP(tmp_2, tmp_1); SNK_CHECK_GC(45);
+        Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+        str tmp_2 = py::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(45);
         result = tmp_2;  SNK_KEEP(result);
     } SNK_EXCEPT(ValueError, n) {
         // L47: return str(n)
@@ -153,9 +153,9 @@ Int inner_closure_9::operator()(Int x)
     // L49: print(risky("q"), n)
 
     str result_1 = risky("q");  SNK_KEEP(result_1); SNK_DROP(risky); SNK_CHECK_GC(49);
-    py::print(result_1, n);  SNK_KEEP(result_1); SNK_DROP(result_1); SNK_CHECK_GC(49);
+    py::print(result_1, n);  SNK_DROP(result_1); SNK_CHECK_GC(49);
     // L50: return f(x) + n
-    Int result_2 = f(x);  SNK_KEEP(result_2, x); SNK_DROP(x); SNK_CHECK_GC(50);
+    Int result_2 = f(x);  SNK_KEEP(result_2); SNK_DROP(x); SNK_CHECK_GC(50);
     return result_2 + n;
 }
 
@@ -213,7 +213,7 @@ Int inner_closure_13::operator()(Int x)
         py::print((*pre).upper());  SNK_CHECK_GC(71);
     }
     // L72: return f(x)
-    Int result_1 = f(x);  SNK_KEEP(result_1, x); SNK_DROP(x); SNK_CHECK_GC(72);
+    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_DROP(x); SNK_CHECK_GC(72);
     return result_1;
 }
 
@@ -242,11 +242,11 @@ Int inner_closure_15::operator()(Int x)
 
     if (n == 0) {
         // L85: return -f(x)
-        Int result_1 = f(x);  SNK_KEEP(result_1, x); SNK_CHECK_GC(85);
+        Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(85);
         return -result_1;
     }
     // L86: return f(x) // n + int(scale)
-    Int result_2 = f(x);  SNK_KEEP(result_2, x); SNK_DROP(x); SNK_CHECK_GC(86);
+    Int result_2 = f(x);  SNK_KEEP(result_2); SNK_DROP(x); SNK_CHECK_GC(86);
     Int floordiv_1{};
     SNK_REQUIRE(py::floordiv(result_2, n, floordiv_1), 86);
     Int tmp_1 = py::to_int(scale);  SNK_CHECK(86);
@@ -321,8 +321,7 @@ SNK_SMALL Int snk_u_Zudecorated_eZd_2(Int x)
     Optional<str> snk_u_Zudecorated_eZd_preZd_2 = decorators_shadowing::snk_u_Zudecorated_eZd_pre;
             SNK_ROOTS(x, snk_u_Zudecorated_eZd_preZd_2);
     if (snk_u_Zudecorated_eZd_preZd_2 != none) {
-        py::print((*snk_u_Zudecorated_eZd_preZd_2).upper());
-                SNK_KEEP(snk_u_Zudecorated_eZd_preZd_2); SNK_CHECK_GC(71);
+        py::print((*snk_u_Zudecorated_eZd_preZd_2).upper());  SNK_CHECK_GC(71);
     }
     return decorators_shadowing::_decorated_e(x);
 }
@@ -340,8 +339,7 @@ SNK_SMALL Int e(Int x)
             decorators_shadowing::snk_u_Zudecorated_eZd_preZd_3;
             SNK_ROOTS(x, snk_u_Zudecorated_eZd_preZd_4, (Int) _decorated_e_2_1);
     if (snk_u_Zudecorated_eZd_preZd_4 != none) {
-        py::print((*snk_u_Zudecorated_eZd_preZd_4).upper());
-                SNK_KEEP(snk_u_Zudecorated_eZd_preZd_4); SNK_CHECK_GC(71);
+        py::print((*snk_u_Zudecorated_eZd_preZd_4).upper());  SNK_CHECK_GC(71);
     }
             SNK_DROP(snk_u_Zudecorated_eZd_preZd_4);
     // L72: return f(x)
@@ -468,7 +466,7 @@ SNK_SMALL str two(str s)
     str r = decorators_shadowing::_decorated_two(s);  SNK_KEEP(r); SNK_CHECK_GC(95);
     str out_ = r;  SNK_DROP(r);
     str last = out_;  SNK_KEEP(last);
-    py::print("done", last);  SNK_KEEP(last); SNK_CHECK_GC(98);
+    py::print("done", last);  SNK_CHECK_GC(98);
     return last;
 }
 
@@ -587,8 +585,7 @@ void snk_h_top()
     Int g_1 = decorators_shadowing::g(1);  SNK_KEEP(g_1); SNK_CHECK(174);
     Int h_1 = decorators_shadowing::h(7);  SNK_KEEP(h_1); SNK_CHECK(174);
     str two_1 = decorators_shadowing::two("x");  SNK_CHECK(174);
-    py::print(result_5, result_6, result_7, result_8, e_1, g_1, h_1, two_1);
-            SNK_KEEP(e_1, g_1, h_1, result_5, result_6, result_7, result_8); SNK_CHECK_GC(174);
+    py::print(result_5, result_6, result_7, result_8, e_1, g_1, h_1, two_1);  SNK_CHECK_GC(174);
     // L175: print(caught_one(1))
     Int result_9 = decorators_shadowing::caught_one(Int(1));  SNK_CHECK(175);
     py::print(result_9);  SNK_CHECK_GC(175);

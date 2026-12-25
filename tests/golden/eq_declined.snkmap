@@ -55,18 +55,18 @@ f 135 141 69 __eq__
 174 78 all_: list[Animal] = [rex, dog, pug, cat, Kennel("rex", "lab")]
 177 79 for a in all_:
 179 80 print([a == b for b in all_], [a != b for b in all_])
-198 81 print(rex == dog, dog == rex, dog != rex, dog == pug, dog != pug)
-209 82 dogs: list[Animal] = [dog]
-212 83 print(rex in dogs, all_.index(dog), all_.count(pug), [rex, dog] == [dog, rex], [dog] == [pug])
-219 84 print((rex, 1) == (dog, 1), Pen(rex, 1) == Pen(dog, 1), Pen(dog, 1) == Pen(pug, 1))
-226 85 owners: dict[Animal, int] = {dog: 1}
-228 86 print(rex in owners, pug in owners, owners.get(cat), len({rex, dog, pug}))
-235 87 none, other, one = Draft(None), Draft(None), Draft(1)
-241 88 print(none == none, none == other, none != none, none != other)
-251 89 print(none == one, one == none, one == Draft(1), one != none)
-261 90 print(none in [none], none in [other], [none].index(none))
-265 91 o, z = Odd(1), Odd(0)
-269 92 print(o != z, z != o, z != z, z != Odd(0), o != o)
-f 151 282 76 main
-285 95 main()
-f 286 290 1 <module>
+196 81 print(rex == dog, dog == rex, dog != rex, dog == pug, dog != pug)
+207 82 dogs: list[Animal] = [dog]
+210 83 print(rex in dogs, all_.index(dog), all_.count(pug), [rex, dog] == [dog, rex], [dog] == [pug])
+217 84 print((rex, 1) == (dog, 1), Pen(rex, 1) == Pen(dog, 1), Pen(dog, 1) == Pen(pug, 1))
+224 85 owners: dict[Animal, int] = {dog: 1}
+226 86 print(rex in owners, pug in owners, owners.get(cat), len({rex, dog, pug}))
+232 87 none, other, one = Draft(None), Draft(None), Draft(1)
+238 88 print(none == none, none == other, none != none, none != other)
+248 89 print(none == one, one == none, one == Draft(1), one != none)
+258 90 print(none in [none], none in [other], [none].index(none))
+262 91 o, z = Odd(1), Odd(0)
+266 92 print(o != z, z != o, z != z, z != Odd(0), o != o)
+f 151 279 76 main
+282 95 main()
+f 283 287 1 <module>

@@ -70,4 +70,4 @@ f 753 759 130 same
 773 135 a: Node = N3(N7(None, None), None)
 789 136 names: dict[Node, str] = {a: "a", N19(a, a): "b"}
 810 137 print(same(a, N3(N7(None, None), None)), same(a, N3(N8(None, None), None)), names[N19(a, a)], a in names)
-f 763 858 134 main
+f 763 857 134 main

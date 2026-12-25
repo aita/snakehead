@@ -145,7 +145,7 @@ void snk_h_top()
     // L34: print(Impl().m(1), Impl().n())
     str m_1 = impl_obj.make()->m(1);  SNK_KEEP(m_1); SNK_CHECK_GC(34);
     str n_1 = impl_obj_1.make()->n();  SNK_KEEP(n_1); SNK_CHECK_GC(34);
-    py::print(m_1, n_1);  SNK_KEEP(m_1, n_1); SNK_DROP(m_1, n_1); SNK_CHECK_GC(34);
+    py::print(m_1, n_1);  SNK_DROP(m_1, n_1); SNK_CHECK_GC(34);
 
     {
         auto&& held = list<A*>{py::make<A>(), py::make<B>(), py::make<C>()};  SNK_KEEP(held);

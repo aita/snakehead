@@ -65,7 +65,7 @@ str result(Task* task)
     SNK_TRY {
         // L26: return str(task.run())
         Int run_1 = task->run();  SNK_KEEP(run_1); SNK_CHECK_GC(26);
-        str tmp_1 = py::to_str(run_1);  SNK_KEEP(tmp_1, run_1); SNK_CHECK_GC(26);
+        str tmp_1 = py::to_str(run_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
         result_1 = tmp_1;  SNK_KEEP(result_1);
     } SNK_EXCEPT(LookupError) {
         result_1 = "no item";  SNK_KEEP(result_1);
@@ -142,7 +142,7 @@ void main()
         comp_2.append(result_2);
     }
             SNK_DROP(tasks);
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(37);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(37);
 }
 
 // function_values_in_comprehension.py's top, which the initialisation runs.

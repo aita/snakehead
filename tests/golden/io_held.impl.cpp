@@ -56,13 +56,13 @@ void show(str path, bytes data, list<Int> sizes, str encoding, Optional<str> new
     ::snk::io::BufferedWriter* tmp_1 =
             py::overload_member<2>(open_1, "open", "BufferedWriter",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(9);
+            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(9);
     SNK_WITH(tmp_1, 9, ::snk::io::BufferedWriter* f) {
                 SNK_KEEP(f);
         f->write(data);  SNK_CHECK(10);
     } SNK_END_WITH  SNK_PASS();
     py::print(py::len(data), sizes, encoding, str(io_held::union_repr_(newline)));
-            SNK_KEEP(encoding, sizes); SNK_DROP(data); SNK_CHECK_GC(11);
+            SNK_DROP(data); SNK_CHECK_GC(11);
     // L12: with open(path, encoding=encoding, newline=newline) as t:
     //          for n in sizes:
     //              try:
@@ -231,8 +231,7 @@ void main()
                 SNK_KEEP(p);
         // L44: print(repr(p.readline(0)))
         str readline_1 = p->readline(0);  SNK_KEEP(readline_1); SNK_CHECK(44);
-        py::print(py::repr(readline_1));
-                SNK_KEEP(readline_1); SNK_DROP(readline_1); SNK_CHECK_GC(44);
+        py::print(py::repr(readline_1));  SNK_DROP(readline_1); SNK_CHECK_GC(44);
         ::snk::os::write(w, py::bytes_literal<"more\012">());  SNK_CHECK_GC(45);
         ::snk::os::close(w);  SNK_CHECK(46);
         // L47: print(repr(p.readline()), repr(p.read()))
@@ -240,8 +239,7 @@ void main()
         str snk_u = py::repr(readline_2);  SNK_KEEP(snk_u); SNK_GC();
         str read_1 = p->read(Optional<Int>{py::some, -1});  SNK_CHECK(47);
         str snk_u_1 = py::repr(read_1);  SNK_KEEP(snk_u_1); SNK_GC();
-        py::print(snk_u, snk_u_1);
-                SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(47);
+        py::print(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(47);
     } SNK_END_WITH  SNK_PASS();
 }
 

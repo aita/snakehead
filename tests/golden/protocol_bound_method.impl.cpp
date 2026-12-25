@@ -37,7 +37,7 @@ SNK_SMALL void main()
     fn<Int()> g = py::bind_method(one, &Shape::area);  SNK_KEEP(g); SNK_GC();
     // L20: print(g())
     Int result_1 = g();  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(20);
-    py::print(result_1);  SNK_KEEP(result_1); SNK_CHECK_GC(20);
+    py::print(result_1);  SNK_CHECK_GC(20);
 }
 
 // protocol_bound_method.py's top, which the initialisation runs.
@@ -50,7 +50,7 @@ void snk_h_top()
     // L29: print(area_of(Sq(4)))
     Int area_of_1 = protocol_bound_method::area_of<Sq*>(py::init(py::make<Sq>(), 4));
             SNK_KEEP(area_of_1); SNK_CHECK(29);
-    py::print(area_of_1);  SNK_KEEP(area_of_1); SNK_CHECK_GC(29);
+    py::print(area_of_1);  SNK_CHECK_GC(29);
     protocol_bound_method::one = py::stored_global<Shape*>(
             py::make<Shape_of<Sq*>>(py::init(py::make<Sq>(), 5)));
     protocol_bound_method::g = py::stored_global<fn<Int()>>(

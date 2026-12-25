@@ -77,7 +77,7 @@ bytes joined(Int rounds)
             SNK_KEEP(k_from_1, k_to_1);
     if (k_cut_1) {
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                SNK_KEEP(k_range_1, k_from_1, k_to_1); SNK_GC();
+                SNK_KEEP(k_range_1); SNK_GC();
         Int k_big_1;  SNK_KEEP(k_big_1);
         for (; k_range_1.next(k_big_1); ) {
                     SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(24);
@@ -136,10 +136,10 @@ void main()
     Int item_1{};
     SNK_REQUIRE(bytes_literals::MAGIC.item(0, item_1), 38);  SNK_KEEP(item_1);
     py::print(bytes_literals::MAGIC, snk_u, item_1, bytes_literals::MAGIC.slice(1, 4));
-            SNK_KEEP(item_1, snk_u); SNK_CHECK_GC(38);
+            SNK_CHECK_GC(38);
     // L39: print(joined(9))
     bytes joined_1 = bytes_literals::joined(9);  SNK_KEEP(joined_1); SNK_CHECK(39);
-    py::print(joined_1);  SNK_KEEP(joined_1); SNK_GC();
+    py::print(joined_1);  SNK_GC();
     list<bytes> comp;  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 6; ) {  SNK_GC_POLL(40);
         const std::int64_t k_end_1 = py::range_block_end(k, 6, 1);
@@ -160,8 +160,7 @@ void main()
         }
     }
     py::print(kept, kept.unchecked(0) == kept.unchecked(3),
-            bytes_literals::pick(0) == py::bytes_literal<"zero">());
-            SNK_KEEP(kept); SNK_CHECK_GC(44);
+            bytes_literals::pick(0) == py::bytes_literal<"zero">());  SNK_CHECK_GC(44);
     // L45: print(TABLE[b"on" + b"e"], TABLE[pick(1)], TABLE.get(b"none", 9), {pick(k): k for k in
     //         range(5)})
     Int item_2{};
@@ -178,8 +177,7 @@ void main()
             comp_3.set(bytes_literals::pick(py::small(k_2)), k_2);
         }
     }
-    py::print(item_2, item_3, snk_u_1, comp_3);
-            SNK_KEEP(item_2, item_3, comp_3, snk_u_1); SNK_CHECK_GC(45);
+    py::print(item_2, item_3, snk_u_1, comp_3);  SNK_CHECK_GC(45);
     Packet* p = py::init_rooted(packet_obj.make(), py::bytes_literal<"h">(),
             py::bytes_literal<"\377\000\"\?\\">());  SNK_KEEP(p); SNK_GC();
     // L47: print(p, p == Packet(b"h", b"\xff\0\"?\\"), hash(p.body) == hash(b"\xff\0\"?\\"))
@@ -189,13 +187,13 @@ void main()
     bool print_arg2 = py::hash_bytes(p->body) ==
             py::hash_bytes(py::bytes_literal<"\377\000\"\?\\">());  SNK_GC();
     str print_text0 = p->str_();  SNK_KEEP(print_text0);
-    py::print(print_text0, print_arg1, print_arg2);  SNK_KEEP(print_text0); SNK_CHECK_GC(47);
+    py::print(print_text0, print_arg1, print_arg2);  SNK_CHECK_GC(47);
     bytearray changed = bytearray::of_view(py::bytes_literal<"abc">());
             SNK_KEEP(changed); SNK_GC();
     changed += py::bytes_literal<"def">();  SNK_KEEP(changed);
     SNK_REQUIRE(changed.put(0, 90), 50);  SNK_GC();
     py::print(changed, py::bytes_literal<"abc">(), py::bytes_literal<"trigraph\?\?/">(),
-            py::bytes_literal<"{}'%s'\177\200">());  SNK_KEEP(changed); SNK_GC();
+            py::bytes_literal<"{}'%s'\177\200">());  SNK_GC();
     py::Executor* executor = py::make_executor(2);  SNK_KEEP(executor); SNK_CHECK_GC(52);
     SNK_TRY {
         py::Executor* pool = executor;  SNK_KEEP(pool);
@@ -204,7 +202,7 @@ void main()
             // L53: [pool.submit(in_a_job, k) for k in range(4)]
             py::Future<str>* tmp_1 = py::submit_job(pool,
                     +[](Int a0) -> str { return bytes_literals::in_a_job(a0); }, k_3);
-                    SNK_KEEP(pool); SNK_CHECK(53);
+                    SNK_CHECK(53);
             comp_4.append(tmp_1);
         }
                 SNK_DROP(pool);
@@ -217,7 +215,7 @@ void main()
             comp_5.append(tmp_2);
         }
                 SNK_DROP(jobs);
-        py::print(comp_5);  SNK_KEEP(comp_5); SNK_DROP(comp_5); SNK_CHECK_GC(54);
+        py::print(comp_5);  SNK_DROP(comp_5); SNK_CHECK_GC(54);
     } SNK_FINALLY {
         executor->shutdown(true);
     } SNK_END_TRY

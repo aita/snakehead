@@ -202,12 +202,12 @@ Piece* _set(str stuff)
         std::int64_t n = py::len(stuff).value();
         Int k = stuff.find("-", 1, n);  SNK_KEEP(k);
         while (k >= 0) {
-            chunks.append(stuff.slice(i, k));  SNK_KEEP(i, k);
+            chunks.append(stuff.slice(i, k));
             i = k + 1;  SNK_KEEP(i);
             k = stuff.find("-", k + 3, n);  SNK_KEEP(k);
         }
         if (i < py::small(n)) {
-            chunks.append(stuff.slice(i, py::len(stuff)));  SNK_KEEP(i);
+            chunks.append(stuff.slice(i, py::len(stuff)));
         } else {
             // L69: chunks[-1] += "-"
             str item_1{};
@@ -228,7 +228,7 @@ Piece* _set(str stuff)
                         chunks.unchecked(k.value() - 1).slice(0, -1) +
                         chunks.unchecked(k.value()).slice(1,
                         py::int_constant<std::int64_t{9223372036854775807}>()));
-                chunks.erase(k);  SNK_KEEP(k); SNK_CHECK(74);
+                chunks.erase(k);  SNK_CHECK(74);
             }
                     SNK_DROP(item_2, item_3);
         }
@@ -243,7 +243,7 @@ Piece* _set(str stuff)
                     ? Int(py::len(chunk).value() - 1) : py::len(chunk)).value();
             if (start < end) {
                 chars = py::own::append(chars, chars_room, chunk.slice(start, end));
-                        SNK_KEEP(chars, chars);
+                        SNK_KEEP(chars);
             }
             if (k > 0) {
                 // L82: ranges.append((chunks[k - 1][-1], chunk[0]))

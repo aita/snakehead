@@ -67,7 +67,6 @@ void snk_h_top()
             str snk_u_3 = py::format(py::format_float(x_4, "f"));  SNK_KEEP(snk_u_3);
             double x_5 = nan_sign_formats::x;
             py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, py::format(py::format_float(x_5, ".3F")));
-                    SNK_KEEP(snk_u, snk_u_1, snk_u_2, snk_u_3);
                     SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3); SNK_CHECK(12);
             // L13: print(f"{x:.2e}", f"{x:e}", f"{x:.2g}", f"{x:g}", f"{x:%}", f"{x:.1%}", f"{x}",
             //         f"{x!r}")
@@ -88,7 +87,6 @@ void snk_h_top()
             double x_13 = nan_sign_formats::x;
             py::print(snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9, snk_u_10,
                     py::format(x_13));
-                    SNK_KEEP(snk_u_10, snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9);
                     SNK_DROP(snk_u_10, snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9);
                     SNK_CHECK(13);
             // L14: print(f"{x:10.2f}|{x:<10.2f}|{x:^10.2f}|{x:+.2f}|{x:
@@ -110,7 +108,6 @@ void snk_h_top()
             double x_21 = nan_sign_formats::x;
             py::print(py::format(tmp_3, "|", tmp_4, "|", tmp_5, "|", tmp_6, "|", tmp_7, "|", tmp_8,
                     "|", tmp_9, "|", py::format_float(x_21, "010.2f")));
-                    SNK_KEEP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9);
                     SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(14);
             // L15: print(f"{x:+f}|{x: f}|{x:+e}|{x:+g}|{x:+10.1%}|{x:z}|{x:+}")
             double x_22 = nan_sign_formats::x;
@@ -128,7 +125,6 @@ void snk_h_top()
             double x_28 = nan_sign_formats::x;
             py::print(py::format(tmp_10, "|", tmp_11, "|", tmp_12, "|", tmp_13, "|", tmp_14, "|",
                     tmp_15, "|", py::format_float(x_28, "+")));
-                    SNK_KEEP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
                     SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15); SNK_CHECK(15);
             // L16: print("%.2f" % x, "%f" % x, "%.0f" % x, "%e" % x, "%g" % x, "%10.2f" % x,
             //         "%+.2f" % x, "% .2f" % x)
@@ -149,7 +145,6 @@ void snk_h_top()
             double x_36 = nan_sign_formats::x;
             py::print(snk_u_11, snk_u_12, snk_u_13, snk_u_14, snk_u_15, snk_u_16, snk_u_17,
                     py::format(py::format_float(x_36, " .2f")));
-                    SNK_KEEP(snk_u_11, snk_u_12, snk_u_13, snk_u_14, snk_u_15, snk_u_16, snk_u_17);
                     SNK_DROP(snk_u_11, snk_u_12, snk_u_13, snk_u_14, snk_u_15, snk_u_16, snk_u_17);
                     SNK_CHECK(16);
             // L17: print(format(x, ".3f"), format(x, ""), str(x), repr(x), round(x, 2), str(x) +
@@ -166,7 +161,6 @@ void snk_h_top()
             double tmp_16 = py::round_float_digits(x_41, 2);  SNK_CHECK(17);
             double x_42 = nan_sign_formats::x;
             py::print(snk_u_18, snk_u_19, snk_u_20, snk_u_21, tmp_16, py::format(x_42, "!"));
-                    SNK_KEEP(snk_u_18, snk_u_19, snk_u_20, snk_u_21);
                     SNK_DROP(snk_u_18, snk_u_19, snk_u_20, snk_u_21);
         }
     }

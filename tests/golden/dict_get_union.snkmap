@@ -19,22 +19,22 @@ f 34 60 13 show
 67 26 d: dict[str, Value] = {"a": 1, "b": "x", "c": P(3), "d": [4]}
 75 27 print([show(d.get(k)) for k in ["a", "b", "c", "d", "e"]])
 96 28 print(show(d.get("a", None)), show(d.get("e", None)), show(d.get("e", "other")))
-106 29 v = d.get("a")
-108 30 if isinstance(v, int):
-109 31 print(v + 1)
-115 32 if (w := d.get("e")) is None:
-117 33 print("no e")
-120 34 print(show(w), type(d.get("b")).__name__)
-140 35 print(show(d.pop("b", None)), show(d.pop("b", None)), len(d))
-144 36 e: dict[int, int | None] = {1: 5, 2: None}
-148 37 print(e.get(1), e.get(2), e.get(3), e.get(1, 9), e.get(3, 9), e.pop(1, None), e.pop(1, None))
-160 38 f: dict[int, int | str | None] = {1: 5, 2: None, 3: "x"}
-166 39 print([f.get(k) for k in range(5)])
-172 40 g: dict[int, list[int] | None] = {1: [5], 2: None}
-175 41 print(g.get(1), g.get(2), g.get(3))
-179 42 h: dict[int, P | None] = {1: P(6), 2: None}
-180 43 p = h.get(1)
-181 44 print(p.n if p is not None else 0, h.get(2) is None, h.get(3) is None)
-f 64 183 25 main
-186 47 main()
-f 187 191 1 <module>
+105 29 v = d.get("a")
+107 30 if isinstance(v, int):
+108 31 print(v + 1)
+114 32 if (w := d.get("e")) is None:
+116 33 print("no e")
+119 34 print(show(w), type(d.get("b")).__name__)
+138 35 print(show(d.pop("b", None)), show(d.pop("b", None)), len(d))
+141 36 e: dict[int, int | None] = {1: 5, 2: None}
+145 37 print(e.get(1), e.get(2), e.get(3), e.get(1, 9), e.get(3, 9), e.pop(1, None), e.pop(1, None))
+157 38 f: dict[int, int | str | None] = {1: 5, 2: None, 3: "x"}
+163 39 print([f.get(k) for k in range(5)])
+169 40 g: dict[int, list[int] | None] = {1: [5], 2: None}
+172 41 print(g.get(1), g.get(2), g.get(3))
+176 42 h: dict[int, P | None] = {1: P(6), 2: None}
+177 43 p = h.get(1)
+178 44 print(p.n if p is not None else 0, h.get(2) is None, h.get(3) is None)
+f 64 180 25 main
+183 47 main()
+f 184 188 1 <module>

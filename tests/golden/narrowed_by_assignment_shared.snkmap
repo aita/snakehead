@@ -47,6 +47,6 @@ f 144 148 74 compared
 164 69 u = 4
 167 70 clear()
 169 71 print(show(last), u, isinstance(last, D))
-176 78 print(compared(1, 1), compared(1, "1"), compared("a", "a"))
-f 152 186 1 <module>
-190 18 last: C | None = None
+175 78 print(compared(1, 1), compared(1, "1"), compared("a", "a"))
+f 152 185 1 <module>
+189 18 last: C | None = None

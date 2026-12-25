@@ -55,8 +55,7 @@ void snk_h_top()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
     py::print(snk_u, tmp_1, py::py_count(union_equal_nested::ts,
             std::pair<std::variant<double, Int>, str>{
-            std::variant<double, Int>{std::in_place_index<0>, 1.0}, "a"}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+            std::variant<double, Int>{std::in_place_index<0>, 1.0}, "a"}));  SNK_CHECK_GC(13);
     union_equal_nested::ds = py::stored_global<dict<str, std::variant<double, Int>>>(
             dict<str, std::variant<double, Int>>{
             {"a", std::variant<double, Int>{std::in_place_index<1>, 1}},
@@ -113,7 +112,7 @@ void snk_h_top()
     Int tmp_3 = py::py_index(union_equal_nested::tt,
             std::variant<double, Int>{std::in_place_index<1>, 2});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
-    py::print(snk_u_2, snk_u_3, tmp_3);  SNK_KEEP(snk_u_3, tmp_3); SNK_CHECK_GC(20);
+    py::print(snk_u_2, snk_u_3, tmp_3);  SNK_CHECK_GC(20);
     union_equal_nested::n = py::stored_global<std::variant<double, Int, std::monostate>>(
             std::variant<double, Int, std::monostate>{std::in_place_index<2>});
     union_equal_nested::o = py::stored_global<std::variant<double, Int, std::monostate>>(
@@ -172,8 +171,7 @@ void snk_h_top()
     Int tmp_4 = py::py_index(union_equal_nested::xf,
             std::variant<bool, double>{std::in_place_index<0>, false});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(30);
-    py::print(snk_u_4, snk_u_5, snk_u_6, snk_u_7, tmp_4);
-            SNK_KEEP(snk_u_5, tmp_4); SNK_CHECK_GC(30);
+    py::print(snk_u_4, snk_u_5, snk_u_6, snk_u_7, tmp_4);  SNK_CHECK_GC(30);
 }
 
 // The module's initialisation (union_equal_nested.py's top): it runs once, at the first import of

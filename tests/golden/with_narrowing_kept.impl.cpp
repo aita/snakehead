@@ -150,12 +150,12 @@ str f(std::variant<Int, str> x)
                     SNK_KEEP(held); SNK_GC();
             py::with_(held, [&](void) {
                 x = std::variant<Int, str>{std::in_place_index<0>, *std::get_if<0>(&x) + 1};
-                        SNK_KEEP(x, x); SNK_GC();
+                        SNK_KEEP(x); SNK_GC();
             });
         }
                 py::expect_none_left(); SNK_GC();
         // L9: return str(x + 1)
-        str tmp_1 = py::to_str(*std::get_if<0>(&x) + 1);  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(9);
+        str tmp_1 = py::to_str(*std::get_if<0>(&x) + 1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
         return tmp_1;
     }
     return *std::get_if<1>(&x);
@@ -188,7 +188,7 @@ Int use(DB* db, Optional<Int> n)
             // L33: raise ValueError("none")
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("none"))), 33);
         }
-        py::replace(r, *n + 1);  SNK_KEEP(n, r); SNK_GC();
+        py::replace(r, *n + 1);  SNK_KEEP(r); SNK_GC();
     } SNK_END_WITH  SNK_PASS();
     return r + *n;
 }
@@ -210,8 +210,7 @@ void snk_h_top()
             SNK_KEEP(f_2); SNK_CHECK(39);
     Int use_1 = with_narrowing_kept::use(with_narrowing_kept::db, Optional<Int>{py::some, 3});
             SNK_CHECK(39);
-    py::print(f_1, f_2, use_1, with_narrowing_kept::db->log);
-            SNK_KEEP(f_1, f_2); SNK_DROP(f_1, f_2); SNK_CHECK_GC(39);
+    py::print(f_1, f_2, use_1, with_narrowing_kept::db->log);  SNK_DROP(f_1, f_2); SNK_CHECK_GC(39);
     SNK_TRY {
         with_narrowing_kept::use(with_narrowing_kept::db, Optional<Int>{py::nothing});
                 SNK_CHECK(41);
@@ -219,9 +218,7 @@ void snk_h_top()
         // L43: print(e, db.log)
         list<str> print_arg1 = with_narrowing_kept::db->log;  SNK_KEEP(print_arg1);
         str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(43);
-        py::print(print_text0, print_arg1);
-                SNK_KEEP(print_arg1, print_text0); SNK_DROP(print_arg1, print_text0);
-                SNK_CHECK_GC(43);
+        py::print(print_text0, print_arg1);  SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(43);
     } SNK_END_TRY
 }
 

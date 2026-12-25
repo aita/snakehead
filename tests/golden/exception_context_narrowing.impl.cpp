@@ -46,15 +46,14 @@ void chain()
             // L14: print(repr(e.__context__), repr(e.__context__.__context__))
             BaseException* value_1 = py::exception_context(e);  SNK_KEEP(value_1);
             SNK_REQUIRE(py::not_none_ok(value_1, nullptr, "BaseException"), 14);
-                    SNK_KEEP(value_1); SNK_GC(); SNK_GC();
+                    SNK_GC(); SNK_GC();
             str tmp_1 = py::exception_repr(py::not_none(value_1));
                     SNK_KEEP(tmp_1); SNK_DROP(value_1); SNK_CHECK_GC(14);
             BaseException* value_2 = py::exception_context(e);  SNK_KEEP(value_2);
             SNK_REQUIRE(py::not_none_attr_ok(value_2, "__context__"), 14);  SNK_GC();
             str tmp_2 = py::exception_repr_or_none(py::exception_context(py::not_none(value_2)));
                     SNK_KEEP(tmp_2); SNK_DROP(value_2); SNK_CHECK_GC(14);
-            py::print(tmp_1, tmp_2);
-                    SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(14);
+            py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(14);
         }
                 SNK_GC();
         // L15: print(repr(e.__cause__.__context__) if e.__cause__ is not None else "none")
@@ -69,13 +68,13 @@ void chain()
             value_3 = "none";  SNK_KEEP(value_3);
         }
                 SNK_GC();
-        py::print(value_3);  SNK_KEEP(value_3); SNK_DROP(value_3); SNK_CHECK_GC(15);
+        py::print(value_3);  SNK_DROP(value_3); SNK_CHECK_GC(15);
         BaseException* c = py::exception_cause(e);  SNK_KEEP(c); SNK_GC();
         while (c != none) {  SNK_GC_POLL(17);
             // L18: print("cause chain", repr(c))
-            str tmp_4 = py::exception_repr(c);  SNK_KEEP(c); SNK_CHECK(18);
+            str tmp_4 = py::exception_repr(c);  SNK_CHECK(18);
             py::print("cause chain", tmp_4);  SNK_CHECK(18);
-            c = py::exception_context(c);  SNK_KEEP(c, c);
+            c = py::exception_context(c);  SNK_KEEP(c);
         }
     } SNK_END_TRY
 }
@@ -95,7 +94,7 @@ void snk_h_top()
         SNK_REQUIRE(py::not_none_attr_ok(value_1, "__context__"), 24);  SNK_GC();
         str tmp_1 = py::exception_repr_or_none(py::exception_context(py::not_none(value_1)));
                 SNK_KEEP(tmp_1); SNK_DROP(value_1); SNK_CHECK_GC(24);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(24);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(24);
     } else {
         py::print("no context");  SNK_GC();
     }

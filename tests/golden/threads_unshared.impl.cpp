@@ -357,7 +357,7 @@ void main()
         for (; ZuZu195_15 < ZuZu195_15_end_1; ZuZu195_15++) {  SNK_GC();
             // L195: [Thread(target=bound.go) for _ in range(2)]
             fn<void()> _call0_2 = ::snk::threading::_call0<bool>(py::bind_method(bound, &Bound::go),
-                    false);  SNK_KEEP(_call0_2, bound);
+                    false);  SNK_KEEP(_call0_2);
             ::snk::threading::Thread* thread_2 =
                     py::init_rooted(py::make<::snk::threading::Thread>(), _call0_2,
                     Optional<str>{py::nothing}, "go");  SNK_DROP(_call0_2); SNK_CHECK(195);
@@ -426,7 +426,7 @@ void main()
     }
     comp_4.sort(false);  SNK_GC();
     py::print(comp_4, py::py_eq(out_, list<Int>{mine + 5} * 3));
-            SNK_KEEP(out_, comp_4); SNK_DROP(out_, comp_4); SNK_CHECK_GC(207);
+            SNK_DROP(out_, comp_4); SNK_CHECK_GC(207);
 }
 
 // threads_unshared.py's top, which the initialisation runs.

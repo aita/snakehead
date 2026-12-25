@@ -49,7 +49,7 @@ SNK_SMALL void AppError::init_(Int v)
 {
     SNK_DEF("__init__", 21, void);  SNK_ROOTS(this, v);
 
-    py::set_exception_args(this, py::box(v));  SNK_KEEP(v); SNK_GC();
+    py::set_exception_args(this, py::box(v));  SNK_GC();
     this->v = py::stored<Int>(this, v);
 }
 
@@ -58,7 +58,7 @@ SNK_SMALL void BigError::init_(Int v)
 {
     SNK_DEF("__init__", 27, void);  SNK_ROOTS(this, v);
 
-    AppError::init_(v);  SNK_KEEP(v); SNK_CHECK_GC(28);
+    AppError::init_(v);  SNK_CHECK_GC(28);
     py::set_field(this, &BigError::w, &BigError::fields_set_, 0) = py::stored<Int>(this, v * 2);
 }
 
@@ -87,8 +87,7 @@ void none_again()
         } SNK_EXCEPT(AttributeError, e) {
             // L45: print("AttributeError:", e)
             str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
-            py::print("AttributeError:", tmp_1);
-                    SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(45);
+            py::print("AttributeError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(45);
         } SNK_END_TRY
     }
 }
@@ -122,8 +121,7 @@ void subclass_again()
         } SNK_EXCEPT(AttributeError, e) {
             // L61: print("AttributeError:", e)
             str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
-            py::print("AttributeError:", tmp_1);
-                    SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(61);
+            py::print("AttributeError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(61);
         } SNK_END_TRY
     }
 }

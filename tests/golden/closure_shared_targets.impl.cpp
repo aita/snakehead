@@ -339,7 +339,7 @@ void main()
         comp.append(result_1);
     }
             SNK_DROP(loop_lambdas_1);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(114);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(114);
     // L115: print([f() for f in loop_over_list(["x", "y", "z"])])
     list<str> comp_2;  SNK_KEEP(comp_2);
     // L115: [f() for f in loop_over_list(["x", "y", "z"])])
@@ -352,13 +352,13 @@ void main()
         comp_2.append(result_2);
     }
             SNK_DROP(loop_over_list_1);
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(115);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(115);
     // L116: print(loop_pairs([("a", 1), ("b", 2)])())
     fn<str()> loop_pairs_1 = closure_shared_targets::loop_pairs(
             list<std::pair<str, Int>>{std::pair<str, Int>{"a", 1}, std::pair<str, Int>{"b", 2}});
             SNK_KEEP(loop_pairs_1); SNK_CHECK(116);
     str result_3 = loop_pairs_1();  SNK_KEEP(result_3); SNK_DROP(loop_pairs_1); SNK_CHECK_GC(116);
-    py::print(result_3);  SNK_KEEP(result_3); SNK_DROP(result_3); SNK_CHECK_GC(116);
+    py::print(result_3);  SNK_DROP(result_3); SNK_CHECK_GC(116);
     // L117: print(seen_while_looping())
     list<Int> seen_while_looping_1 = closure_shared_targets::seen_while_looping();  SNK_CHECK(117);
     py::print(seen_while_looping_1);  SNK_CHECK_GC(117);
@@ -367,24 +367,24 @@ void main()
     // L120: print(c(), c())
     Int result_4 = c();  SNK_KEEP(result_4); SNK_CHECK_GC(120);
     Int result_5 = c();  SNK_KEEP(result_5); SNK_DROP(c); SNK_CHECK_GC(120);
-    py::print(result_4, result_5);  SNK_KEEP(result_4, result_5); SNK_CHECK_GC(120);
+    py::print(result_4, result_5);  SNK_CHECK_GC(120);
     // L121: print(rebound_parameter(1)())
     fn<Int()> rebound_parameter_1 = closure_shared_targets::rebound_parameter(1);
             SNK_KEEP(rebound_parameter_1); SNK_CHECK(121);
     Int result_6 = rebound_parameter_1();
             SNK_KEEP(result_6); SNK_DROP(rebound_parameter_1); SNK_CHECK_GC(121);
-    py::print(result_6);  SNK_KEEP(result_6); SNK_CHECK_GC(121);
+    py::print(result_6);  SNK_CHECK_GC(121);
     // L122: print(unpacked()())
     fn<Int()> unpacked_1 = closure_shared_targets::unpacked();
             SNK_KEEP(unpacked_1); SNK_CHECK(122);
     Int result_7 = unpacked_1();  SNK_KEEP(result_7); SNK_DROP(unpacked_1); SNK_CHECK_GC(122);
-    py::print(result_7);  SNK_KEEP(result_7); SNK_CHECK_GC(122);
+    py::print(result_7);  SNK_CHECK_GC(122);
     // L123: print(with_targets()())
     fn<str()> with_targets_1 = closure_shared_targets::with_targets();
             SNK_KEEP(with_targets_1); SNK_CHECK(123);
     str result_8 = with_targets_1();
             SNK_KEEP(result_8); SNK_DROP(with_targets_1); SNK_CHECK_GC(123);
-    py::print(result_8);  SNK_KEEP(result_8); SNK_DROP(result_8); SNK_CHECK_GC(123);
+    py::print(result_8);  SNK_DROP(result_8); SNK_CHECK_GC(123);
     // L124: print(except_targets())
     list<Int> except_targets_1 = closure_shared_targets::except_targets();  SNK_CHECK(124);
     py::print(except_targets_1);  SNK_CHECK_GC(124);

@@ -136,7 +136,7 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L83: print("left", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
-        py::print("left", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(83);
+        py::print("left", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(83);
     } SNK_END_TRY
     // L84: loose.show(loose.make(Bag))
     Any make_1 = ::snk::loose::make(py::box(&Bag::descriptor));  SNK_KEEP(make_1); SNK_CHECK_GC(84);
@@ -144,17 +144,17 @@ void main()
     Box* b = py::init_rooted(py::make<Box>());  SNK_KEEP(b); SNK_CHECK_GC(85);
     // L86: c = copy.deepcopy(b)
     Any deepcopy_1 = ::snk::copy::deepcopy(py::box(b), Any());
-            SNK_KEEP(deepcopy_1, b); SNK_CHECK_GC(86);
-    Box* c = py::dyn::to_object<Box>(deepcopy_1, false);  SNK_KEEP(c, deepcopy_1); SNK_CHECK_GC(86);
+            SNK_KEEP(deepcopy_1); SNK_CHECK_GC(86);
+    Box* c = py::dyn::to_object<Box>(deepcopy_1, false);  SNK_KEEP(c); SNK_CHECK_GC(86);
     c->xs.append(5);
     py::print(c->xs, c->ys, b->xs, b->ys);  SNK_CHECK_GC(88);
     // L89: s = copy.copy(b)
-    Any copy_1 = ::snk::copy::copy(py::box(b));  SNK_KEEP(copy_1, b); SNK_CHECK_GC(89);
-    Box* s = py::dyn::to_object<Box>(copy_1, false);  SNK_KEEP(s, copy_1); SNK_CHECK_GC(89);
+    Any copy_1 = ::snk::copy::copy(py::box(b));  SNK_KEEP(copy_1); SNK_CHECK_GC(89);
+    Box* s = py::dyn::to_object<Box>(copy_1, false);  SNK_KEEP(s); SNK_CHECK_GC(89);
     s->xs.append(6);
     py::print(b->xs, s->ys);  SNK_CHECK_GC(91);
     b->xs.pop();  SNK_CHECK_GC(92);
-    ::snk::loose::reads(py::box(b));  SNK_KEEP(b); SNK_CHECK_GC(93);
+    ::snk::loose::reads(py::box(b));  SNK_CHECK_GC(93);
     Node* n = py::init_rooted(py::make<Node>(), "n", nullptr);  SNK_KEEP(n); SNK_CHECK_GC(94);
     Node* m = py::init_rooted(py::make<Node>(), "m", nullptr);  SNK_KEEP(m); SNK_CHECK_GC(95);
     n->peers.append(m);
@@ -163,9 +163,8 @@ void main()
     m->peers = py::stored<list<Node*>>(m, n->peers);
     // L100: k = copy.deepcopy(n)
     Any deepcopy_2 = ::snk::copy::deepcopy(py::box(n), Any());
-            SNK_KEEP(deepcopy_2, n); SNK_CHECK_GC(100);
-    Node* k = py::dyn::to_object<Node>(deepcopy_2, false);
-            SNK_KEEP(k, deepcopy_2); SNK_CHECK_GC(100);
+            SNK_KEEP(deepcopy_2); SNK_CHECK_GC(100);
+    Node* k = py::dyn::to_object<Node>(deepcopy_2, false);  SNK_KEEP(k); SNK_CHECK_GC(100);
     // L101: k.peers.append(Node("new"))
     list<Node*> snk_u = k->peers;  SNK_KEEP(snk_u);
     Node* node_1 = py::init_rooted(py::make<Node>(), "new", nullptr);
@@ -184,8 +183,7 @@ void main()
     Int snk_u_5 = py::len(n->peers);  SNK_KEEP(snk_u_5);
     Node* item_3 = nullptr;
     SNK_REQUIRE(k->peers.item(0, item_3), 102);  SNK_KEEP(item_3);
-    py::print(snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, item_3->name);
-            SNK_KEEP(snk_u_1, snk_u_2, snk_u_3, snk_u_5); SNK_CHECK_GC(102);
+    py::print(snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, item_3->name);  SNK_CHECK_GC(102);
     list<Int> shared{1, 2};  SNK_KEEP(shared);
     list<D*> ds{py::init_rooted(py::make<D>(), shared, shared, list<str>()),
             py::init_rooted(py::make<D>(), shared, list<Int>{1, 2}, list<str>())};
@@ -197,7 +195,7 @@ void main()
             [](const Any& v) -> list<D*> {
              return py::dyn::to_list_by<D*>(v, "list[D]",
             [](const Any& x) -> D* { return py::dyn::to_object<D>(x, false); }); });
-            SNK_KEEP(es, deepcopy_3);
+            SNK_KEEP(es);
             SNK_DROP(b, c, copy_1, deepcopy_1, deepcopy_2, deepcopy_3, item_1, item_2);
             SNK_DROP(item_3, k, m, make_1, node_1, s, shared, snk_u); SNK_DROP(tmp_2);
             SNK_CHECK_GC(105);
@@ -205,7 +203,7 @@ void main()
     D* item_4 = nullptr;
     SNK_REQUIRE(es.item(0, item_4), 106);
     item_4->a.append(3);
-    py::print(es, ds);  SNK_KEEP(ds, es); SNK_DROP(ds, es); SNK_CHECK_GC(107);
+    py::print(es, ds);  SNK_DROP(ds, es); SNK_CHECK_GC(107);
     Holder* h = py::init(holder_obj.make(),
             py::make<Shape_of<Square*>>(py::init(py::make<Square>(), 2.0)));  SNK_KEEP(h); SNK_GC();
     h->swap(py::make<Shape_of<Square*>>(py::init(py::make<Square>(), 3.0)));

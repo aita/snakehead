@@ -36,12 +36,12 @@ f 76 123 36 h
 134 31 f(None, 2)
 135 32 f(1, 2)
 137 33 print(type(g(A())).__name__, type(g(B())).__name__)
-144 52 h(3, 1.5, [(8, "e")])
-146 53 h("z", 1.5, [(8, "e")])
-148 54 o: int | None = None
-149 55 w: int | None = 3
-150 56 if w is not None:
-152 57 o, w = w, o
-161 58 print(o, w)
-f 127 163 1 <module>
-167 30 f(1, None)
+143 52 h(3, 1.5, [(8, "e")])
+145 53 h("z", 1.5, [(8, "e")])
+147 54 o: int | None = None
+148 55 w: int | None = 3
+149 56 if w is not None:
+151 57 o, w = w, o
+160 58 print(o, w)
+f 127 162 1 <module>
+166 30 f(1, None)

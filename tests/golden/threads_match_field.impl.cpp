@@ -61,7 +61,7 @@ SNK_SMALL str Y::go()
         std::variant<A*, B*> value_1 = py::load(py::load(this->x)->e);  SNK_KEEP(value_1);
         SNK_REQUIRE(py::holds_member<0>(value_1, "field 'e' of 'X'", "A", "A|B"), 30);
         str value_2 = py::format("from ", py::load((*std::get_if<0>(&value_1))->n));
-                SNK_KEEP(value_2, value_1); SNK_DROP(value_1); SNK_CHECK_GC(30);
+                SNK_KEEP(value_2); SNK_DROP(value_1); SNK_CHECK_GC(30);
         py::store(py::load(this->x)->e,
                 py::stored<std::variant<A*, B*>>(py::load(this->x),
                 std::variant<A*, B*>{std::in_place_index<1>, py::init(py::make<B>(), value_2)}));
@@ -74,7 +74,7 @@ SNK_SMALL str Y::go()
                 py::stored<std::variant<A*, B*>>(py::load(this->x),
                 std::variant<A*, B*>{std::in_place_index<0>,
                 py::init(py::make<A>(), py::len(py::load((*std::get_if<1>(&value_3))->s)))}));
-                SNK_KEEP(value_3); SNK_DROP(value_3); SNK_GC();
+                SNK_DROP(value_3); SNK_GC();
         return "B";
     }
 }
@@ -93,7 +93,7 @@ void run()
     SNK_REQUIRE(py::load_global(threads_match_field::SHARED).item(0, item_2), 41);
             SNK_KEEP(item_2);
     str go_2 = item_2->go();  SNK_DROP(item_2); SNK_CHECK(41);
-    py::print(go_1, go_2);  SNK_KEEP(go_1); SNK_DROP(go_1); SNK_CHECK_GC(41);
+    py::print(go_1, go_2);  SNK_DROP(go_1); SNK_CHECK_GC(41);
 }
 
 // L44: def main() -> None:
@@ -109,7 +109,7 @@ void main()
     // L46: print(y.go(), y.go())
     str go_1 = y->go();  SNK_KEEP(go_1); SNK_CHECK_GC(46);
     str go_2 = y->go();  SNK_CHECK(46);
-    py::print(go_1, go_2);  SNK_KEEP(go_1); SNK_DROP(go_1); SNK_CHECK_GC(46);
+    py::print(go_1, go_2);  SNK_DROP(go_1); SNK_CHECK_GC(46);
     py::load_global(threads_match_field::SHARED).append(y);
     // L48: t = Thread(target=run)
     fn<void()> _call0_1 = ::snk::threading::_call0<bool>(threads_match_field::run, false);
@@ -124,13 +124,13 @@ void main()
     str value_1;  SNK_KEEP(value_1);
     if (e.index() == 0) {
         str tmp_1 = py::to_str(py::load((*std::get_if<0>(&e))->n));
-                SNK_KEEP(tmp_1, e); SNK_CHECK_GC(52);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
         value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
     } else {
-        value_1 = py::load((*std::get_if<1>(&e))->s);  SNK_KEEP(value_1, e); SNK_GC();
+        value_1 = py::load((*std::get_if<1>(&e))->s);  SNK_KEEP(value_1); SNK_GC();
     }
             SNK_DROP(e);
-    py::print(go_3, value_1);  SNK_KEEP(go_3, value_1); SNK_DROP(go_3, value_1); SNK_CHECK_GC(52);
+    py::print(go_3, value_1);  SNK_DROP(go_3, value_1); SNK_CHECK_GC(52);
 }
 
 // threads_match_field.py's top, which the initialisation runs.

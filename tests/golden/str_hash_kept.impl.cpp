@@ -46,7 +46,7 @@ SNK_SMALL bool Same::eq_(Any other)
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     // L25: return isinstance(other, str) and other == self.text
-    bool and_1 = py::any_is_str(other);  SNK_KEEP(other); SNK_GC();
+    bool and_1 = py::any_is_str(other);  SNK_GC();
     if (and_1) {
         bool tmp_1 = py::dyn::eq(other, py::box(this->text));  SNK_CHECK_GC(25);
         and_1 = tmp_1;
@@ -76,11 +76,11 @@ str grown(Int n)
                     (Any) tmp_1, (Any) tmp_4);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(8);
-            s = py::own::append(s, s_room, py::to_str(i_big_1 % 10));  SNK_KEEP(s, s);
+            s = py::own::append(s, s_room, py::to_str(i_big_1 % 10));  SNK_KEEP(s);
             // L10: if hash(s) != hash("k" + "0123456789"[: i + 1]):
             //          print("wrong", i)
             Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(py::own::share(s, s_room))});
@@ -89,7 +89,7 @@ str grown(Int n)
                     {py::box("k" + str("0123456789").slice(0, i_big_1 + 1))});  SNK_CHECK(10);
             bool tmp_3 = py::dyn::ne(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(10);
             if (tmp_3) {
-                py::print("wrong", i_big_1);  SNK_KEEP(i_big_1); SNK_CHECK(11);
+                py::print("wrong", i_big_1);  SNK_CHECK(11);
             }
         }
                 SNK_GC();
@@ -97,7 +97,7 @@ str grown(Int n)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(8);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                s = py::own::append(s, s_room, py::to_str(Int(i) % 10));  SNK_KEEP(s, s);
+                s = py::own::append(s, s_room, py::to_str(Int(i) % 10));  SNK_KEEP(s);
                 // L10: if hash(s) != hash("k" + "0123456789"[: i + 1]):
                 //          print("wrong", i)
                 Any tmp_4 = py::dyn::run(py::dyn::Op(49), "hash",
@@ -132,11 +132,11 @@ void main()
                     (Any) tmp_25, (Any) tmp_28, (Any) tmp_29, (Any) tmp_31, (Any) tmp_32,
                     (::snk::io::TextIOWrapper*) _sys_stdout_1);
     Any first = py::dyn::run(py::dyn::Op(49), "hash", {py::box(s)});
-            SNK_KEEP(first, s); SNK_CHECK_GC(30);
+            SNK_KEEP(first); SNK_CHECK_GC(30);
     // L31: print(first == hash(s), first == hash("alpha" + "bet"), hash(s[:5]) == hash("alpha"),
     //         hash(s[5:]) == hash("bet"))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(s)});
-            SNK_KEEP(tmp_1, s); SNK_CHECK_GC(31);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
     bool tmp_2 = py::dyn::eq(first, tmp_1);  SNK_CHECK(31);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(str("alpha") + str("bet"))});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(31);
@@ -163,22 +163,21 @@ void main()
     Any tmp_12 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(s.slice(0, 0))});
             SNK_KEEP(tmp_12); SNK_CHECK_GC(32);
     bool tmp_13 = py::dyn::eq(tmp_11, tmp_12);  SNK_CHECK(32);
-    py::print(snk_u, snk_u_1, item_1, snk_u_2, tmp_13);
-            SNK_KEEP(item_1, snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(32);
+    py::print(snk_u, snk_u_1, item_1, snk_u_2, tmp_13);  SNK_CHECK_GC(32);
     // L33: print(grown(10))
     str grown_1 = str_hash_kept::grown(10);  SNK_KEEP(grown_1); SNK_CHECK(33);
-    py::print(grown_1);  SNK_KEEP(grown_1); SNK_CHECK_GC(33);
+    py::print(grown_1);  SNK_CHECK_GC(33);
     {
         auto&& held = list<str>{"", "a", "\177", "", "é", "naïve", "日本語", str("x") * 200,
                 str("é") * 200};  SNK_KEEP(held); SNK_GC();
         for (str t : held) {  SNK_KEEP(t); SNK_GC_POLL(35);
             Any h = py::dyn::run(py::dyn::Op(49), "hash", {py::box(t)});
-                    SNK_KEEP(h, t); SNK_CHECK(36);
+                    SNK_KEEP(h); SNK_CHECK(36);
             // L37: print(len(t), h == hash(t), h == hash(t[:1] + t[1:]), t[-1:] == t[len(t) - 1 :]
             //         if t else True)
             Int snk_u_3 = py::len(t);  SNK_KEEP(snk_u_3);
             Any tmp_14 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(t)});
-                    SNK_KEEP(tmp_14, t); SNK_CHECK(37);
+                    SNK_KEEP(tmp_14); SNK_CHECK(37);
             bool tmp_15 = py::dyn::eq(h, tmp_14);  SNK_CHECK(37);
             Any tmp_16 = py::dyn::run(py::dyn::Op(49), "hash",
                     {py::box(t.slice(0, 1) + t.slice(1, py::len(t)))});
@@ -186,7 +185,7 @@ void main()
             bool tmp_17 = py::dyn::eq(h, tmp_16);  SNK_CHECK(37);
             py::print(snk_u_3, tmp_15, tmp_17,
                     py::len(t) != 0 ? t.slice(-1, py::len(t)) ==
-                    t.slice(py::len(t).value() - 1, py::len(t)) : true);  SNK_KEEP(snk_u_3);
+                    t.slice(py::len(t).value() - 1, py::len(t)) : true);
         }
     }
     d = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(d); SNK_CHECK_GC(38);
@@ -206,7 +205,7 @@ void main()
             py::dyn::setitem(d, py::box(w), tmp_19);  SNK_DROP(tmp_19); SNK_CHECK(40);
         }
     }
-    py::print(d);  SNK_KEEP(d); SNK_CHECK_GC(41);
+    py::print(d);  SNK_CHECK_GC(41);
     // L42: d[Same("two")] = 100   # (found by the str's hash, and its __eq__)
     Any snk_u_4 = py::box(Int(100));  SNK_KEEP(snk_u_4); SNK_GC();
     Any tmp_20 = py::box(py::init(py::make<Same>(), "two"));  SNK_KEEP(tmp_20); SNK_CHECK_GC(42);
@@ -222,8 +221,7 @@ void main()
     bool tmp_27 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(str("tw") + str("o")), d}));
             SNK_CHECK_GC(43);
-    py::print(tmp_21, tmp_23, tmp_24, tmp_26, tmp_27);
-            SNK_KEEP(tmp_21, tmp_23, tmp_24); SNK_CHECK_GC(43);
+    py::print(tmp_21, tmp_23, tmp_24, tmp_26, tmp_27);  SNK_CHECK_GC(43);
     // L44: print({"b", "a", "c"} == set("cab"), frozenset(["ab", "cd"]) == frozenset(["cd", "a" +
     //         "b"]))
     Any tmp_28 = py::dyn::run(py::dyn::Op(49), "set_ofc",

@@ -52,7 +52,7 @@ bytes _swap(bytes s, Int a, Int b, Int to_a, Int to_b)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             Int c = s.unchecked(i_big_1.value());
@@ -179,7 +179,7 @@ bytes _b32encode(bytes alphabet, bytes s)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 5);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             // L81: c = s[i] << 32 | s[i + 1] << 24 | s[i + 2] << 16 | s[i + 3] << 8 | s[i + 4]
@@ -241,7 +241,7 @@ bytes _b32encode(bytes alphabet, bytes s)
             SNK_KEEP(i_from_2, i_to_2);
     if (i_cut_2) {
         py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
-                SNK_KEEP(i_range_2, i_from_2, i_to_2);
+                SNK_KEEP(i_range_2);
         Int i_big_2;  SNK_KEEP(i_big_2);
         for (; i_range_2.next(i_big_2); ) {  SNK_KEEP(i_big_2); SNK_KEEP_MOVED(i_range_2);
             SNK_REQUIRE(encoded.put(i_big_2, 61), 87);
@@ -310,7 +310,7 @@ bytes _b32decode(bytes alphabet, bytes s, bool casefold, bytes map01)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 8);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             py::replace(acc, Int(0));  SNK_KEEP(acc);
@@ -328,7 +328,7 @@ bytes _b32decode(bytes alphabet, bytes s, bool casefold, bytes map01)
                     SNK_KEEP(k_from_2, k_to_2);
             {
                 py::RangeLoop<true> k_range_2 = py::RangeLoop<true>(k_from_2, k_to_2, 1);
-                        SNK_KEEP(k_range_2, k_from_2, k_to_2);
+                        SNK_KEEP(k_range_2);
                 Int k_big_2;  SNK_KEEP(k_big_2);
                 for (; k_range_2.next(k_big_2); ) {  SNK_KEEP(k_big_2); SNK_KEEP_MOVED(k_range_2);
                     Int v = rev.unchecked(s.unchecked(k_big_2.value()).value());  SNK_KEEP(v);
@@ -364,7 +364,7 @@ bytes _b32decode(bytes alphabet, bytes s, bool casefold, bytes map01)
                     SNK_KEEP(k_from_1, k_to_1);
             if (k_cut_1) {
                 py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                        SNK_KEEP(k_range_1, k_from_1, k_to_1);
+                        SNK_KEEP(k_range_1);
                 Int k_big_1;  SNK_KEEP(k_big_1);
                 for (; k_range_1.next(k_big_1); ) {  SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
                     Int v = rev.unchecked(s.unchecked(k_big_1.value()).value());  SNK_KEEP(v);
@@ -405,7 +405,7 @@ bytes _b32decode(bytes alphabet, bytes s, bool casefold, bytes map01)
         // L123: acc <<= 5 * padchars
         const Int old_1 = acc;
         acc = py::lshift(acc, Int(5 * padchars));  SNK_KEEP(acc);
-        py::drop(old_1, acc);  SNK_KEEP(acc);
+        py::drop(old_1, acc);
         std::int64_t leftover = py::floordiv64(43 - 5 * padchars, 8);
         for (std::int64_t i = 0; i < 5; i++) {
             decoded.pop();  SNK_CHECK(126);
@@ -505,7 +505,7 @@ bytes b16decode(bytes s, bool casefold)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             Int c = s.unchecked(i_big_1.value());  SNK_KEEP(c);
@@ -562,7 +562,7 @@ bytes b85encode(bytes b, bool pad)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 4);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             // L183: word = b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3]
@@ -691,7 +691,7 @@ bytes b85decode(bytes b)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 5);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             py::replace(acc, Int(0));  SNK_KEEP(acc);
@@ -709,7 +709,7 @@ bytes b85decode(bytes b)
                     SNK_KEEP(k_from_1, k_to_1);
             {
                 py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                        SNK_KEEP(k_range_1, k_from_1, k_to_1);
+                        SNK_KEEP(k_range_1);
                 Int k_big_1;  SNK_KEEP(k_big_1);
                 for (; k_range_1.next(k_big_1); ) {  SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
                     // L206: v = rev[b[k]]
@@ -719,7 +719,7 @@ bytes b85decode(bytes b)
                     if (v < 0) {
                         // L208: raise ValueError(f"bad base85 character at position {k}")
                         str value_2 = py::format("bad base85 character at position ", k_big_1);
-                                SNK_KEEP(value_2, k_big_1); SNK_CHECK(208);
+                                SNK_KEEP(value_2); SNK_CHECK(208);
                         SNK_RAISE(py::exception_with<ValueError>(py::box(value_2)), 208);
                     }
                     py::replace(acc, py::own::add<1>(acc * 85, v));  SNK_KEEP(acc);
@@ -728,7 +728,7 @@ bytes b85decode(bytes b)
             if (acc > std::int64_t{4294967295}) {
                 // L211: raise ValueError(f"base85 overflow in hunk starting at byte {i}")
                 str value_3 = py::format("base85 overflow in hunk starting at byte ", i_big_1);
-                        SNK_KEEP(value_3, i_big_1); SNK_CHECK(211);
+                        SNK_KEEP(value_3); SNK_CHECK(211);
                 SNK_RAISE(py::exception_with<ValueError>(py::box(value_3)), 211);
             }
             for (std::int64_t shift = 24; shift > -1; shift += -8) {
@@ -795,13 +795,12 @@ bytes encodebytes(bytes s)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 57);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             // L229: out.extend(binascii.b2a_base64(s[i:i + _MAXBINSIZE]))
             bytes b2a_base64_1 = ::snk::binascii::b2a_base64(
-                    s.slice(i_big_1, i_big_1.value() + MAXBINSIZE_), true);
-                    SNK_KEEP(i_big_1); SNK_CHECK(229);
+                    s.slice(i_big_1, i_big_1.value() + MAXBINSIZE_), true);  SNK_CHECK(229);
             out_.extend(b2a_base64_1);
         }
     } else {

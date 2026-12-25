@@ -230,15 +230,15 @@ void main()
     // L34: print(next(later))
     Int tmp_1 = py::next_or_stop(generator_dropped_uncaught::later);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
+    py::print(tmp_1);  SNK_CHECK_GC(34);
     Iterator<Int>* k = py::make<generator_dropped_uncaught::keeper>(41);
     // L36: print(next(k))
     Int tmp_2 = py::next_or_stop(k);  SNK_KEEP(tmp_2); SNK_CHECK_GC(36);
-    py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(36);
+    py::print(tmp_2);  SNK_CHECK_GC(36);
     Iterator<Int>* j = py::make<generator_dropped_uncaught::keeper>(42);
     // L38: print(next(j))
     Int tmp_3 = py::next_or_stop(j);  SNK_KEEP(tmp_3); SNK_CHECK_GC(38);
-    py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(38);
+    py::print(tmp_3);  SNK_CHECK_GC(38);
     // L39: raise KeyError("the end")
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("the end"))), 39);
 }

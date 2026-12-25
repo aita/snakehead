@@ -239,7 +239,7 @@ void snk_h_top()
             SNK_KEEP(go_1); SNK_CHECK_GC(100);
     Int go_2 = py::init(y_obj_1.make(), match_subject_field::b)->go();
             SNK_KEEP(go_2); SNK_CHECK_GC(100);
-    py::print(go_1, go_2);  SNK_KEEP(go_1, go_2); SNK_CHECK_GC(100);
+    py::print(go_1, go_2);  SNK_CHECK_GC(100);
 }
 
 // The module's initialisation (match_subject_field.py's top): it runs once, at the first import of

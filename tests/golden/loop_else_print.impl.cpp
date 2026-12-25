@@ -111,7 +111,7 @@ void main()
                 }
             }
             if (!broke32_8) {
-                py::print("row without 2:", row);  SNK_KEEP(row); SNK_CHECK(36);
+                py::print("row without 2:", row);  SNK_CHECK(36);
             }
         }
     }
@@ -128,7 +128,7 @@ void main()
                 broke37_4 = true;
                 break;
             }
-            py::print("after inner", a);  SNK_KEEP(a); SNK_CHECK(43);
+            py::print("after inner", a);  SNK_CHECK(43);
         }
     }
     if (!broke37_4) {
@@ -136,7 +136,7 @@ void main()
     }
     list<Int> none;  SNK_KEEP(none);
     for (Int x : none) {  SNK_KEEP(x); SNK_GC_POLL(47);
-        py::print(x);  SNK_KEEP(x); SNK_CHECK(48);
+        py::print(x);  SNK_CHECK(48);
     }
             SNK_DROP(none);
     py::print("empty loop: else runs");  SNK_GC();
@@ -146,9 +146,9 @@ void main()
         if (n == 2) {
             continue;
         }
-        py::print("n", n);  SNK_KEEP(n); SNK_CHECK(56);
+        py::print("n", n);  SNK_CHECK(56);
     }
-    py::print("while done", n);  SNK_KEEP(n); SNK_CHECK_GC(58);
+    py::print("while done", n);  SNK_CHECK_GC(58);
     py::print_with("-", "\n", "a", "b", "c");  SNK_GC();
     py::print_with(" ", "", "no newline");  SNK_GC();
     py::print(" ...then this");  SNK_GC();

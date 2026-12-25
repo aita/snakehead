@@ -248,7 +248,7 @@ template <class U> inline list<Int> snk_h_closed_mono(list<Int> xs, U y)
     fn<Int(Int)> f = lambda_closure_0<U>{};
     list<Int> comp;  SNK_ROOTS(xs, f, comp, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(45);
-        comp.append(f(x));  SNK_KEEP(x);
+        comp.append(f(x));
     }
     return comp;
 }

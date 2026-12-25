@@ -120,7 +120,7 @@ void Waits::run()
     while (BufferedReader_iter_1->snk_h_next(line)) {  SNK_KEEP(line); SNK_GC_POLL(50);
         py::store(this, this->lines, py::stored<Int>(this, py::load(this->lines) + py::len(line)));
     }
-            SNK_KEEP(line); SNK_DROP(BufferedReader_iter_1, line); SNK_CHECK_GC(50);
+            SNK_DROP(BufferedReader_iter_1, line); SNK_CHECK_GC(50);
 }
 
 // L54: def main() -> None:
@@ -159,7 +159,7 @@ void main()
     ::snk::io::BufferedReader* tmp_1 =
             py::overload_member<1>(open_1, "open", "BufferedReader",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(55);
+            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(55);
     SNK_WITH(tmp_1, 55, ::snk::io::BufferedReader* whole) {
                 SNK_KEEP(whole);
         // L56: data = whole.read()
@@ -242,13 +242,12 @@ void main()
                 SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 10);
-                    SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                    SNK_KEEP(i_range_1); SNK_GC();
             Int i_big_1;  SNK_KEEP(i_big_1);
             for (; i_range_1.next(i_big_1); ) {
                         SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(66);
                 // L66: data[i : i + 10].decode() for i in range(0, len(data), 10)))
-                str tmp_4 = data.slice(i_big_1, i_big_1.value() + 10).decode_utf8();
-                        SNK_KEEP(i_big_1); SNK_CHECK(66);
+                str tmp_4 = data.slice(i_big_1, i_big_1.value() + 10).decode_utf8();  SNK_CHECK(66);
                 comp_3.append(tmp_4, py::Asked{comp_own_1_2});
             }
                     SNK_GC();
@@ -263,9 +262,8 @@ void main()
             }
         }
         comp_3.sort(false);  SNK_GC();
-        bool snk_u_1 = py::py_eq(comp_2, comp_3);
-                SNK_KEEP(comp_2, comp_3); SNK_DROP(comp_2, comp_3); SNK_GC();
-        py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_GC();
+        bool snk_u_1 = py::py_eq(comp_2, comp_3);  SNK_DROP(comp_2, comp_3); SNK_GC();
+        py::print(snk_u, snk_u_1);  SNK_GC();
     } SNK_END_WITH  SNK_DROP(data); SNK_PASS();
 
     // L68: with open(PATH, "w+b") as g:
@@ -328,12 +326,10 @@ void main()
             // L76: [records.count(bytes([who]) * 9) for who in range(1, 4)])
             bytes tmp_7 = bytes::of_ints(list<Int>{who_2});  SNK_KEEP(tmp_7); SNK_CHECK(76);
             bytes value_1 = tmp_7 * 9;  SNK_KEEP(value_1); SNK_DROP(tmp_7); SNK_CHECK(76);
-            comp_6.append(records.count(value_1), py::Asked{comp_own_1_3});
-                    SNK_KEEP(value_1); SNK_DROP(value_1);
+            comp_6.append(records.count(value_1), py::Asked{comp_own_1_3});  SNK_DROP(value_1);
         }
                 SNK_DROP(records);
-        py::print(read_3, comp_6);
-                SNK_KEEP(read_3, comp_6); SNK_DROP(read_3, comp_6); SNK_CHECK_GC(76);
+        py::print(read_3, comp_6);  SNK_DROP(read_3, comp_6); SNK_CHECK_GC(76);
     } SNK_END_WITH  SNK_PASS();
 
     auto held = ::snk::os::pipe();  SNK_KEEP(held);
@@ -453,7 +449,7 @@ void snk_h_top()
         if (i_value_cut_1) {
             py::RangeLoop<true> i_value_range_1 =
                     py::RangeLoop<true>(i_value_from_1, i_value_to_1, 1);
-                    SNK_KEEP(i_value_range_1, i_value_from_1, i_value_to_1); SNK_GC();
+                    SNK_KEEP(i_value_range_1); SNK_GC();
             Int i_value_big_1;  SNK_KEEP(i_value_big_1);
             for (; i_value_range_1.next(i_value_big_1); ) {
                         SNK_KEEP(i_value_big_1); SNK_KEEP_MOVED(i_value_range_1); SNK_GC_POLL(15);
@@ -464,8 +460,7 @@ void snk_h_top()
                 Int tmp_2 = py::int_text(i_1);  SNK_KEEP(tmp_2); SNK_CHECK(16);
                 Int i_2 = py::load_global(threads_reading::i);  SNK_KEEP(i_2);
                 str value_1 = str("x") * (i_2 % 70);  SNK_CHECK(16);
-                str value_2 = py::format(tmp_2, " ", value_1, "\n");
-                        SNK_KEEP(tmp_2); SNK_CHECK(16);
+                str value_2 = py::format(tmp_2, " ", value_1, "\n");  SNK_CHECK(16);
                 bytes tmp_3 = py::encode_utf8(value_2);  SNK_CHECK(16);
                 py::load_global(threads_reading::w)->write(tmp_3);  SNK_CHECK(16);
             }
@@ -481,8 +476,7 @@ void snk_h_top()
                     Int tmp_4 = py::int_text(i_3);  SNK_KEEP(tmp_4); SNK_CHECK(16);
                     Int i_4 = py::load_global(threads_reading::i);  SNK_KEEP(i_4);
                     str value_3 = str("x") * (i_4 % 70);  SNK_CHECK(16);
-                    str value_4 = py::format(tmp_4, " ", value_3, "\n");
-                            SNK_KEEP(tmp_4); SNK_CHECK(16);
+                    str value_4 = py::format(tmp_4, " ", value_3, "\n");  SNK_CHECK(16);
                     bytes tmp_5 = py::encode_utf8(value_4);  SNK_CHECK(16);
                     py::load_global(threads_reading::w)->write(tmp_5);  SNK_CHECK(16);
                 }

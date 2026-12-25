@@ -58,4 +58,4 @@ def _most(counts: dict[str, int]) -> str: noalloc
 def Reader__snk_iterate(self: Reader) -> Iterator[list[str]]: generator; may raise MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, OverflowError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, AttributeError, csv._core.Error, AssertionError; may allocate; escapes self
 def DictReader__snk_iterate(self: DictReader) -> Iterator[dict[str, str]]: generator; may raise RecursionError, KeyboardInterrupt, MemoryError, Exception, IndexError, RuntimeError, KeyError, ValueError, TypeError, io.UnsupportedOperation, OverflowError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, AttributeError, csv._core.Error, AssertionError; may allocate; escapes self
 def $init() -> None: may allocate
-cpp-interface de38a7d094e90c7bfa57a28eaf274322
+cpp-interface f03831a0f1848c0d67b483546e1dd5e0

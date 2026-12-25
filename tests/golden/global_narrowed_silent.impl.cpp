@@ -66,8 +66,7 @@ Int f1(N* a)
         if (0 < k && k < 10) {
             t += m;
         }
-        py::print(k, s, py::len(ys), std::get<0>(p) > 0);
-                SNK_KEEP(p, s); SNK_DROP(p, s, ys); SNK_CHECK_GC(38);
+        py::print(k, s, py::len(ys), std::get<0>(p) > 0);  SNK_DROP(p, s, ys); SNK_CHECK_GC(38);
         return global_narrowed_silent::cur->n + py::small(t);
     }
     return 0;
@@ -114,7 +113,7 @@ void snk_h_top()
     Int f1_1 = global_narrowed_silent::f1(global_narrowed_silent::a);
             SNK_KEEP(f1_1); SNK_CHECK(61);
     Int f2_1 = global_narrowed_silent::f2(global_narrowed_silent::a);  SNK_CHECK(61);
-    py::print(f1_1, f2_1, global_narrowed_silent::a->hits);  SNK_KEEP(f1_1); SNK_CHECK_GC(61);
+    py::print(f1_1, f2_1, global_narrowed_silent::a->hits);  SNK_CHECK_GC(61);
 }
 
 // The module's initialisation (global_narrowed_silent.py's top): it runs once, at the first import

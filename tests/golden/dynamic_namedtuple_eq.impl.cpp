@@ -81,7 +81,7 @@ SNK_SMALL Any R::_make(Any iterable)
             SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L7: NamedTuple):
 
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u, made); SNK_GC();
+    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
@@ -111,7 +111,7 @@ SNK_SMALL Any U::_make(Any iterable)
             SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L21: NamedTuple):
 
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u, made); SNK_GC();
+    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
@@ -128,12 +128,12 @@ void show(fn<Any()> f)
     SNK_TRY {
         // L30: print(f())
         Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(30);
-        py::print(result_1);  SNK_KEEP(result_1); SNK_DROP(result_1); SNK_CHECK_GC(30);
+        py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(30);
     } SNK_EXCEPT_OF(Exception, (TypeError, IndexError), e) {
         // L32: print(type(e).__name__, e)
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
-        py::print(snk_u, tmp_1);  SNK_KEEP(snk_u, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(32);
+        py::print(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(32);
     } SNK_END_TRY
 }
 
@@ -199,7 +199,6 @@ void main()
     Any tmp_12 = py::dyn::getattr(site_fields_1, r);  SNK_KEEP(tmp_12); SNK_CHECK(38);
     Any tmp_13 = py::dyn::callmethod(site_asdict_1, r, {});  SNK_KEEP(tmp_13); SNK_CHECK(38);
     py::print(r, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, tmp_13);
-            SNK_KEEP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_4, tmp_5, tmp_6, tmp_7); SNK_KEEP(tmp_8);
             SNK_CHECK_GC(38);
     auto held_3 = py::dyn::as_pair(py::dyn::unpacked(r, 2));  SNK_KEEP(held_3); SNK_GC();
     auto& [x, y] = held_3;  SNK_CHECK(39);
@@ -225,8 +224,7 @@ void main()
     Any tmp_26 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(Int(1))});
             SNK_KEEP(tmp_26); SNK_CHECK_GC(40);
     bool tmp_27 = py::dyn::eq(tmp_25, tmp_26);  SNK_CHECK(40);
-    py::print(x, y, tmp_15, tmp_17, tmp_19, tmp_20, tmp_21, tmp_24, tmp_27);
-            SNK_KEEP(tmp_24); SNK_CHECK_GC(40);
+    py::print(x, y, tmp_15, tmp_17, tmp_19, tmp_20, tmp_21, tmp_24, tmp_27);  SNK_CHECK_GC(40);
     // L41: print(r < mk(2), sorted([mk(3), mk(2), mk(1)]), max(mk(3), mk(4)), r._replace(b="n"),
     //         "%s %s" % r, tuple(r), {*r} == {1, "b"})
     Any tmp_28 = py::dyn::call(mk, {py::box(Int(2))});  SNK_KEEP(tmp_28); SNK_CHECK_GC(41);
@@ -247,8 +245,7 @@ void main()
     Any tmp_41 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1)), py::box(str("b"))});
             SNK_KEEP(tmp_41); SNK_CHECK_GC(41);
     bool tmp_42 = py::dyn::eq(tmp_40, tmp_41);  SNK_CHECK(41);
-    py::print(tmp_29, tmp_33, tmp_36, tmp_37, tmp_38, tmp_39, tmp_42);
-            SNK_KEEP(tmp_33, tmp_36, tmp_37, tmp_38, tmp_39); SNK_CHECK_GC(41);
+    py::print(tmp_29, tmp_33, tmp_36, tmp_37, tmp_38, tmp_39, tmp_42);  SNK_CHECK_GC(41);
     // L42: print(u == 3, isinstance(u, tuple), len(u), [*u])
     bool tmp_43 = py::dyn::eq(u, py::box(Int(3)));  SNK_CHECK_GC(42);
     bool tmp_44 =
@@ -261,8 +258,7 @@ void main()
             SNK_DROP(tmp_2, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_28, tmp_30);
             SNK_DROP(tmp_31, tmp_32, tmp_33, tmp_34, tmp_35, tmp_36, tmp_37, tmp_38);
             SNK_DROP(tmp_39, tmp_40, tmp_41, tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(42);
-    py::print(tmp_43, tmp_44, tmp_45, tmp_46);
-            SNK_KEEP(tmp_45, tmp_46); SNK_DROP(tmp_46); SNK_CHECK_GC(42);
+    py::print(tmp_43, tmp_44, tmp_45, tmp_46);  SNK_DROP(tmp_46); SNK_CHECK_GC(42);
     dynamic_namedtuple_eq::show(lambda_closure_0{r});  SNK_CHECK(43);
     dynamic_namedtuple_eq::show(lambda_closure_1{mk});  SNK_CHECK(44);
 }

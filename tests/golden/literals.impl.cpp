@@ -133,9 +133,9 @@ void main()
     str x = literals::pick(5);  SNK_KEEP(x);
     // L77: print(x, speed(x))
     Int speed_3 = literals::speed(x);  SNK_CHECK(77);
-    py::print(x, speed_3);  SNK_KEEP(x); SNK_CHECK_GC(77);
+    py::print(x, speed_3);  SNK_CHECK_GC(77);
     x = literals::pick(1);  SNK_KEEP(x);
-    py::print(x, py::len(x), x.upper());  SNK_KEEP(x); SNK_DROP(x); SNK_CHECK_GC(79);
+    py::print(x, py::len(x), x.upper());  SNK_DROP(x); SNK_CHECK_GC(79);
     {
         auto&& held = enum_members_(Color{});  SNK_KEEP(held); SNK_GC();
         for (Color c : held) {  SNK_KEEP(c); SNK_GC_POLL(80);
@@ -156,7 +156,7 @@ void main()
                 str dice_2 = literals::dice(6);  SNK_CHECK(83);
                 value_1 = dice_2;  SNK_KEEP(value_1);
             }
-            py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK(83);
+            py::print(value_1);  SNK_DROP(value_1); SNK_CHECK(83);
         }
     }
     py::print(literals::warm(Color::RED), literals::warm(Color::GREEN), literals::flag(true));
@@ -178,14 +178,14 @@ void main()
         Int speed_5 = literals::speed(k);  SNK_CHECK(92);
         comp.append(speed_5);
     }
-    py::print(modes, comp);  SNK_KEEP(modes, comp); SNK_DROP(modes, comp); SNK_CHECK_GC(92);
+    py::print(modes, comp);  SNK_DROP(modes, comp); SNK_CHECK_GC(92);
     dict<str, Int> counts = dict<str, Int>{{"fast", 0}};
     counts.set("slow", LIMIT);
     py::print(counts);  SNK_CHECK_GC(95);
     Int level = 2;  SNK_KEEP(level);
     py::print(level.value() * 10, level == 2);  SNK_GC();
     str choice = level > 1 ? str("slow") : str("fast");  SNK_KEEP(choice); SNK_GC();
-    py::print(choice);  SNK_KEEP(choice); SNK_DROP(choice); SNK_CHECK_GC(99);
+    py::print(choice);  SNK_DROP(choice); SNK_CHECK_GC(99);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

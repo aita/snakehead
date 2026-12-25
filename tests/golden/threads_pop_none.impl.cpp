@@ -43,7 +43,7 @@ void take(::snk::threading::Event* start, list<Int> out_)
         Optional<Int> n = py::load_global(threads_pop_none::NUMBERS).pop_or_none(i);  SNK_KEEP(n);
         if (n != none) {
             got += 1;
-            s += *n;  SNK_KEEP(s, n);
+            s += *n;  SNK_KEEP(s);
         }
                 SNK_DROP(n);
         Node* node = py::load_global(threads_pop_none::NODES).pop_or_none(py::format("k", i));
@@ -120,8 +120,7 @@ void main()
         // L47: out[0] for out in outs]),
         Int item_1{};
         SNK_REQUIRE(out_Zu47_12.item(0, item_1), 47);
-        sum_of_comp += item_1;
-                SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
+        sum_of_comp += item_1;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
     Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
     const bool outs_own_2 = outs.unshared();
@@ -130,14 +129,12 @@ void main()
         // L48: out[1] for out in outs]),
         Int item_2{};
         SNK_REQUIRE(out_Zu48_12.item(1, item_2), 48);
-        sum_of_comp_2 += item_2;
-                SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2); SNK_KEEP(sum_of_comp_2);
+        sum_of_comp_2 += item_2;  SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2);
     }
             SNK_DROP(outs);
     py::print(sum_of_comp, sum_of_comp_2, py::len(py::load_global(threads_pop_none::NUMBERS)),
             py::len(py::load_global(threads_pop_none::NODES)),
-            py::len(py::load_global(threads_pop_none::MORE)));
-            SNK_KEEP(sum_of_comp, sum_of_comp_2); SNK_CHECK_GC(46);
+            py::len(py::load_global(threads_pop_none::MORE)));  SNK_CHECK_GC(46);
 }
 
 // threads_pop_none.py's top, which the initialisation runs.

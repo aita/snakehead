@@ -6,8 +6,8 @@ file textwrap.impl.cpp ../../stdlib/textwrap.py
 48 375 for line in text.splitlines(True):
 51 376 if (not line.isspace()) if predicate is None else predicate(line):
 52 377 prefixed_lines.append(prefix)
-55 378 prefixed_lines.append(line)
-59 379 return "".join(prefixed_lines)
+54 378 prefixed_lines.append(line)
+58 379 return "".join(prefixed_lines)
 file shadow_roots.cppm shadow_roots.py
 35 39 class Resource:
 55 52 class Boom(Exception):
@@ -309,6 +309,6 @@ f 887 911 320 numbered
 956 337 print(text_first(Quiet(), Mgr(), True))
 960 338 print(replaced())
 963 339 print(local(), closure(), module_var(), field(Box()))
-972 340 print(mapping(), text(), numbered())
-f 915 977 1 <module>
-981 8 import textwrap
+971 340 print(mapping(), text(), numbered())
+f 915 975 1 <module>
+979 8 import textwrap

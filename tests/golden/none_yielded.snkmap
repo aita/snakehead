@@ -33,17 +33,17 @@ c 205 239 29 beats
 290 50 return n if got is None else got
 c 269 296 47 returned
 336 54 r = yield from returned(3)
-351 55 yield r + 1
-c 326 363 53 outer
-390 36 print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)
-430 37 g = sent()
-433 38 print(next(g), g.send(Node(5)))
-437 39 count = 0
-438 40 for _ in beats():
-441 41 count += 1
-446 42 print(count, [1 for _ in beats()], sum(2 for _ in beats()), any(True for _ in beats()))
-470 43 h = beats()
-471 44 next(h, None)
-474 58 print(list(outer()))
-f 391 486 1 <module>
-490 36 print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)
+350 55 yield r + 1
+c 326 362 53 outer
+389 36 print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)
+428 37 g = sent()
+431 38 print(next(g), g.send(Node(5)))
+435 39 count = 0
+436 40 for _ in beats():
+439 41 count += 1
+444 42 print(count, [1 for _ in beats()], sum(2 for _ in beats()), any(True for _ in beats()))
+468 43 h = beats()
+469 44 next(h, None)
+472 58 print(list(outer()))
+f 390 484 1 <module>
+488 36 print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)

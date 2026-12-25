@@ -79,11 +79,11 @@ l 311 315
 317 569 with _counter_lock:
 318 572 if target != "":
 320 573 return f"Thread-{n} ({target})"
-326 574 return f"Thread-{n}"
-335 30 TIMEOUT_MAX: float = 9223372036.0
-339 400 _counter_lock = Lock()
-341 401 _counter: int = 0
-346 30 TIMEOUT_MAX: float = 9223372036.0
+325 574 return f"Thread-{n}"
+334 30 TIMEOUT_MAX: float = 9223372036.0
+338 400 _counter_lock = Lock()
+340 401 _counter: int = 0
+345 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_recursion_limit.cppm threads_recursion_limit.py
 file threads_recursion_limit.impl.cpp threads_recursion_limit.py
 28 8 def down(n: int) -> int:
@@ -116,22 +116,22 @@ f 76 92 24 run_off
 126 37 for t in ts:
 128 38 t.join()
 131 39 print(sys.getrecursionlimit(), outs)
-f 96 133 32 in_threads
-136 42 def main() -> None:
-144 43 in_threads(3000)
-145 44 sys.setrecursionlimit(5000)
-146 45 in_threads(3000)
-147 46 in_threads(9000)
-148 47 sys.setrecursionlimit(100_000)
-149 48 outs: list[list[str]] = [[] for _ in range(3)]
-155 49 ts = [Thread(target=run_off, args=(out,)) for out in outs]
-167 50 for t in ts:
-169 51 t.start()
-171 52 for t in ts:
-173 53 t.join()
-176 54 print(outs)
-f 137 177 42 main
-180 1 """sys.setrecursionlimit holds for every thread, and a thread past the limit or past its own stack
-186 57 main()
-f 181 187 1 <module>
-191 1 """sys.setrecursionlimit holds for every thread, and a thread past the limit or past its own stack
+f 96 132 32 in_threads
+135 42 def main() -> None:
+143 43 in_threads(3000)
+144 44 sys.setrecursionlimit(5000)
+145 45 in_threads(3000)
+146 46 in_threads(9000)
+147 47 sys.setrecursionlimit(100_000)
+148 48 outs: list[list[str]] = [[] for _ in range(3)]
+154 49 ts = [Thread(target=run_off, args=(out,)) for out in outs]
+166 50 for t in ts:
+168 51 t.start()
+170 52 for t in ts:
+172 53 t.join()
+175 54 print(outs)
+f 136 176 42 main
+179 1 """sys.setrecursionlimit holds for every thread, and a thread past the limit or past its own stack
+185 57 main()
+f 180 186 1 <module>
+190 1 """sys.setrecursionlimit holds for every thread, and a thread past the limit or past its own stack

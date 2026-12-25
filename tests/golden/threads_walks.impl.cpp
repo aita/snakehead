@@ -315,7 +315,7 @@ void walk(list<str> bad)
                     (threads_walks::of_values*) of_values_1, (threads_walks::of_items*) of_items_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1, _from_1, _to_1); SNK_GC();
+                SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(54);
@@ -346,7 +346,7 @@ void walk(list<str> bad)
                     bad.append("items");
                 }
             }
-                    SNK_KEEP(n); SNK_DROP(n, of_items_2); SNK_CHECK(61);
+                    SNK_DROP(n, of_items_2); SNK_CHECK(61);
         }
                 SNK_GC();
     } else {
@@ -380,7 +380,7 @@ void walk(list<str> bad)
                         bad.append("items");
                     }
                 }
-                        SNK_KEEP(n); SNK_DROP(n, of_items_1); SNK_CHECK(61);
+                        SNK_DROP(n, of_items_1); SNK_CHECK(61);
             }
         }
     }
@@ -446,7 +446,7 @@ Int compare()
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1, _from_1, _to_1); SNK_GC();
+                SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(104);
@@ -460,18 +460,17 @@ Int compare()
             Key* wanted = py::init(py::make<Key>(), 199, xs);
             // L109: if wanted in xs:
             //           found += 1
-            bool tmp_1 = py::py_contains(xs, wanted);  SNK_KEEP(xs); SNK_CHECK(109);
+            bool tmp_1 = py::py_contains(xs, wanted);  SNK_CHECK(109);
             if (tmp_1) {
                 found = py::own::add<1>(found, Int(1));  SNK_KEEP(found);
             }
             // L111: found += xs.count(Key(198, xs))
-            Int tmp_2 = py::py_count(xs, py::init(py::make<Key>(), 198, xs));
-                    SNK_KEEP(xs); SNK_CHECK(111);
+            Int tmp_2 = py::py_count(xs, py::init(py::make<Key>(), 198, xs));  SNK_CHECK(111);
             found = py::own::add<1>(found, tmp_2);  SNK_KEEP(found);
             // L112: if xs.index(Key(197, xs)) == 197:
             //           found += 1
             Int tmp_3 = py::py_index(xs, py::init(py::make<Key>(), 197, xs));
-                    SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK(112);
+                    SNK_DROP(xs); SNK_CHECK(112);
             if (tmp_3 == 197) {
                 found = py::own::add<1>(found, Int(1));  SNK_KEEP(found);
             }
@@ -491,18 +490,17 @@ Int compare()
                 Key* wanted = py::init(py::make<Key>(), 199, xs);
                 // L109: if wanted in xs:
                 //           found += 1
-                bool tmp_4 = py::py_contains(xs, wanted);  SNK_KEEP(xs); SNK_CHECK(109);
+                bool tmp_4 = py::py_contains(xs, wanted);  SNK_CHECK(109);
                 if (tmp_4) {
                     found = py::own::add<1>(found, Int(1));  SNK_KEEP(found);
                 }
                 // L111: found += xs.count(Key(198, xs))
-                Int tmp_5 = py::py_count(xs, py::init(py::make<Key>(), 198, xs));
-                        SNK_KEEP(xs); SNK_CHECK(111);
+                Int tmp_5 = py::py_count(xs, py::init(py::make<Key>(), 198, xs));  SNK_CHECK(111);
                 found = py::own::add<1>(found, tmp_5);  SNK_KEEP(found);
                 // L112: if xs.index(Key(197, xs)) == 197:
                 //           found += 1
                 Int tmp_6 = py::py_index(xs, py::init(py::make<Key>(), 197, xs));
-                        SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK(112);
+                        SNK_DROP(xs); SNK_CHECK(112);
                 if (tmp_6 == 197) {
                     found = py::own::add<1>(found, Int(1));  SNK_KEEP(found);
                 }

@@ -30,7 +30,7 @@ SNK_SMALL Any p(Int a, Int b)
 
     // L10: return a**b
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(a), py::box(b));
-            SNK_KEEP(tmp_1, a, b); SNK_DROP(a, b); SNK_CHECK_GC(10);
+            SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(10);
     return tmp_1;
 }
 
@@ -39,8 +39,7 @@ SNK_SMALL Any ip(Any x, Int e)
 {
     SNK_DEF("ip", 13, Any);  SNK_ROOTS(x, e);
 
-    x = py::dyn::arith(py::dyn::Op(57), x, py::box(e));
-            SNK_KEEP(x, e); SNK_DROP(e); SNK_CHECK_GC(14);
+    x = py::dyn::arith(py::dyn::Op(57), x, py::box(e));  SNK_KEEP(x); SNK_DROP(e); SNK_CHECK_GC(14);
     return x;
 }
 
@@ -118,21 +117,19 @@ void snk_h_top()
     Any snk_u = py::box(Int(2));  SNK_KEEP(snk_u); SNK_GC();
     Int tmp_1 = py::parse_int("-3");  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "pow", {snk_u, py::box(tmp_1)});
-            SNK_KEEP(tmp_2, tmp_1); SNK_CHECK_GC(41);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(41);
     Any snk_u_1 = py::box(Int(2));  SNK_KEEP(snk_u_1); SNK_GC();
     Int tmp_3 = py::parse_int("3");  SNK_KEEP(tmp_3); SNK_CHECK_GC(41);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "pow", {snk_u_1, py::box(tmp_3)});
-            SNK_KEEP(tmp_4, tmp_3); SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(41);
+            SNK_KEEP(tmp_4); SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(41);
     py::print(p_1, p_2, ip_1, ip_2, tmp_2, tmp_4);
-            SNK_KEEP(ip_1, ip_2, p_1, p_2, tmp_2, tmp_4);
             SNK_DROP(ip_1, ip_2, p_1, p_2, tmp_2, tmp_4); SNK_CHECK_GC(41);
     // L42: print(code(a), code(b), code(c), code(d))
     Any code_1 = dynamic_when_run::code(dynamic_when_run::a);  SNK_KEEP(code_1); SNK_CHECK(42);
     Any code_2 = dynamic_when_run::code(dynamic_when_run::b);  SNK_KEEP(code_2); SNK_CHECK(42);
     Any code_3 = dynamic_when_run::code(dynamic_when_run::c);  SNK_KEEP(code_3); SNK_CHECK(42);
     Any code_4 = dynamic_when_run::code(dynamic_when_run::d);  SNK_CHECK(42);
-    py::print(code_1, code_2, code_3, code_4);
-            SNK_KEEP(code_1, code_2, code_3); SNK_DROP(code_1, code_2, code_3); SNK_CHECK_GC(42);
+    py::print(code_1, code_2, code_3, code_4);  SNK_DROP(code_1, code_2, code_3); SNK_CHECK_GC(42);
 }
 
 // The module's initialisation (dynamic_when_run.py's top): it runs once, at the first import of the

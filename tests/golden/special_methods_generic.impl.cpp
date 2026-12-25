@@ -128,8 +128,7 @@ void main()
     Int snk_u = _getitem_1->n;  SNK_KEEP(snk_u);
     P* first_1 = special_methods_generic::first<P*>(ps);  SNK_DROP(ps); SNK_CHECK(82);
     Int snk_u_1 = first_1->n;
-    py::print(_contains_1, _contains_2, index_1, count_1, tmp_1, snk_u, snk_u_1);
-            SNK_KEEP(count_1, index_1, snk_u, tmp_1); SNK_CHECK_GC(82);
+    py::print(_contains_1, _contains_2, index_1, count_1, tmp_1, snk_u, snk_u_1);  SNK_CHECK_GC(82);
     Box<D*>* ds = py::init(py::make<Box<D*>>(),
             list<D*>{py::init_rooted(py::make<D>(), 1, "a"),
             py::init_rooted(py::make<D>(), 2, "b")});  SNK_KEEP(ds); SNK_GC();
@@ -156,12 +155,11 @@ void main()
         }
                 SNK_KEEP(d);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, d); SNK_CHECK(84);
     list<Int> print_arg4 = comp;  SNK_DROP(comp);
     str print_text0 = ds->str_();  SNK_DROP(ds); SNK_CHECK(84);
-    py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4);
-            SNK_KEEP(print_arg2); SNK_CHECK_GC(84);
+    py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4);  SNK_CHECK_GC(84);
     // L85: print(Box(["x", "y"]), Box([Box([1]), Box([2, 3])]), Box([(1, 2.5)]))
     Box<str>* print_arg0 = py::init(box_obj_1.make(), list<str>{"x", "y"});
             SNK_KEEP(print_arg0); SNK_GC();
@@ -193,7 +191,7 @@ void main()
         }
                 SNK_KEEP(elt);
     } SNK_FINALLY {
-        py::close_generator(generator_2);  SNK_KEEP(generator_2); SNK_GC();
+        py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(88);
     Int print_arg1_3 = sum_of_comp;  SNK_KEEP(print_arg1_3);
     // L88: print(ns, sum(ns), list(ns))
@@ -208,17 +206,17 @@ void main()
         }
                 SNK_KEEP(elt_2);
     } SNK_FINALLY {
-        py::close_generator(generator_3);  SNK_KEEP(generator_3); SNK_GC();
+        py::close_generator(generator_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_3); SNK_CHECK(88);
     list<Int> print_arg2_3 = comp_2;  SNK_DROP(comp_2);
     str print_text0_3 = ns->str_();  SNK_DROP(ns); SNK_CHECK(88);
-    py::print(print_text0_3, print_arg1_3, print_arg2_3);  SNK_KEEP(print_arg1_3); SNK_CHECK_GC(88);
+    py::print(print_text0_3, print_arg1_3, print_arg2_3);  SNK_CHECK_GC(88);
     Table<str, fn<Int(Int)>>* fs = py::init_rooted(table_obj.make(), lambda_closure_1{});
             SNK_KEEP(fs); SNK_CHECK_GC(89);
     // L90: print(fs["a"](1), len(fs.d))
     fn<Int(Int)> _getitem_2 = fs->snk_u_ZuZugetitem_Zu("a");  SNK_KEEP(_getitem_2); SNK_CHECK(90);
     Int snk_u_2 = _getitem_2(Int(1));  SNK_KEEP(snk_u_2); SNK_DROP(_getitem_2); SNK_GC();
-    py::print(snk_u_2, py::len(fs->d));  SNK_KEEP(snk_u_2); SNK_DROP(fs); SNK_CHECK_GC(90);
+    py::print(snk_u_2, py::len(fs->d));  SNK_DROP(fs); SNK_CHECK_GC(90);
     Table<str, Int>* counts = py::init_rooted(table_obj_1.make(), lambda_closure_2{});
             SNK_KEEP(counts); SNK_CHECK_GC(91);
     Int aug_item92_4 = counts->snk_u_ZuZugetitem_Zu("a");  SNK_CHECK(92);
@@ -237,15 +235,13 @@ void main()
     // L97: print(counts, lists, alias)
     str print_text0_4 = counts->str_();  SNK_DROP(counts); SNK_CHECK(97);
     str print_text1_2 = lists->str_();  SNK_DROP(lists); SNK_CHECK(97);
-    py::print(print_text0_4, print_text1_2, alias);
-            SNK_KEEP(alias); SNK_DROP(alias); SNK_CHECK_GC(97);
+    py::print(print_text0_4, print_text1_2, alias);  SNK_DROP(alias); SNK_CHECK_GC(97);
     fn<str()> make = lambda_closure_4{};  SNK_KEEP(make);
     fn<str(Int)> convert = lambda_closure_5{};  SNK_KEEP(convert);
     // L100: print(repr(make()), convert(5))
     str snk_u_3 = py::repr(make());  SNK_KEEP(snk_u_3); SNK_DROP(make); SNK_GC();
     str result_1 = convert(Int(5));  SNK_KEEP(result_1); SNK_DROP(convert); SNK_CHECK_GC(100);
-    py::print(snk_u_3, result_1);
-            SNK_KEEP(result_1, snk_u_3); SNK_DROP(result_1, snk_u_3); SNK_CHECK_GC(100);
+    py::print(snk_u_3, result_1);  SNK_DROP(result_1, snk_u_3); SNK_CHECK_GC(100);
 }
 
 // special_methods_generic.py's top, which the initialisation runs.

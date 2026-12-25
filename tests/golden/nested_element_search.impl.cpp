@@ -31,29 +31,29 @@ void nested()
             SNK_ROOTS(xs, (Int) tmp_1, (list<dict<str, Int>>) ds, (Int) tmp_2, (Int) tmp_3,
                     (str) tmp_4);
     // L8: print(xs.index(["b"]), xs.count(["b"]), ["b", "c"] in xs)
-    Int tmp_1 = py::py_index(xs, list<str>{"b"});  SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(8);
+    Int tmp_1 = py::py_index(xs, list<str>{"b"});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
     py::print(tmp_1, py::py_count(xs, list<str>{"b"}), py::py_contains(xs, list<str>{"b", "c"}));
-            SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(8);
-    py::py_remove(xs, list<str>{"b"});  SNK_KEEP(xs); SNK_CHECK_GC(9);
-    py::print(xs);  SNK_KEEP(xs); SNK_CHECK_GC(10);
+            SNK_CHECK_GC(8);
+    py::py_remove(xs, list<str>{"b"});  SNK_CHECK_GC(9);
+    py::print(xs);  SNK_CHECK_GC(10);
     list<dict<str, Int>> ds{dict<str, Int>{{"a", 1}}, dict<str, Int>{{"b", 2}}};  SNK_KEEP(ds);
     // L12: print(ds.index({"b": 2}))
-    Int tmp_2 = py::py_index(ds, dict<str, Int>{{"b", 2}});  SNK_KEEP(tmp_2, ds); SNK_CHECK_GC(12);
-    py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
-    py::py_remove(ds, dict<str, Int>{{"a", 1}});  SNK_KEEP(ds); SNK_CHECK_GC(13);
-    py::print(ds);  SNK_KEEP(ds); SNK_DROP(ds); SNK_CHECK_GC(14);
+    Int tmp_2 = py::py_index(ds, dict<str, Int>{{"b", 2}});  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
+    py::print(tmp_2);  SNK_CHECK_GC(12);
+    py::py_remove(ds, dict<str, Int>{{"a", 1}});  SNK_CHECK_GC(13);
+    py::print(ds);  SNK_DROP(ds); SNK_CHECK_GC(14);
     list<std::pair<Int, list<Int>>> ts{std::pair<Int, list<Int>>{1, list<Int>{2}},
             std::pair<Int, list<Int>>{3, list<Int>{4}}};
     // L16: print(ts.index((3, [4])))
     Int tmp_3 = py::py_index(ts, std::pair<Int, list<Int>>{3, list<Int>{4}});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
-    py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
+    py::print(tmp_3);  SNK_CHECK_GC(16);
     SNK_TRY {
-        py::py_remove(xs, list<str>{"z"});  SNK_KEEP(xs); SNK_CHECK_GC(18);
+        py::py_remove(xs, list<str>{"z"});  SNK_CHECK_GC(18);
     } SNK_EXCEPT(ValueError, e) {
         // L20: print(e)
         str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
-        py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(20);
+        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(20);
     } SNK_END_TRY
 }
 
@@ -65,13 +65,13 @@ void long_text()
     SNK_TRY {
         // L26: print(int("é" * 300))
         Int tmp_1 = py::parse_int(str("é") * 300);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+        py::print(tmp_1);  SNK_CHECK_GC(26);
     } SNK_EXCEPT(ValueError, e) {
         // L28: print(len(str(e)), e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
         Int snk_u = py::len(tmp_2);  SNK_KEEP(snk_u); SNK_DROP(tmp_2);
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
-        py::print(snk_u, tmp_3);  SNK_KEEP(snk_u, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(28);
+        py::print(snk_u, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(28);
     } SNK_END_TRY
 }
 

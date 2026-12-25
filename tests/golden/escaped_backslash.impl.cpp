@@ -30,23 +30,23 @@ void main()
     str a = "a\\ub";
             SNK_ROOTS(a, (str) b, (bytes) c, (str) d, (str) e, (str) f, (str) g, (bytes) h,
                     (str) i);
-    py::print(a, py::len(a));  SNK_KEEP(a); SNK_CHECK_GC(7);
+    py::print(a, py::len(a));  SNK_CHECK_GC(7);
     str b = "\\x41 \\N{BULLET} \\U0001F600 \\u00e9";  SNK_KEEP(b);
-    py::print(b, py::len(b));  SNK_KEEP(b); SNK_CHECK_GC(9);
+    py::print(b, py::len(b));  SNK_CHECK_GC(9);
     bytes c = py::bytes_literal<"a\\ub \\x41 \\N{x}">();  SNK_KEEP(c); SNK_GC();
-    py::print(c, py::len(c));  SNK_KEEP(c); SNK_DROP(c); SNK_GC();
+    py::print(c, py::len(c));  SNK_DROP(c); SNK_GC();
     str d = "a\\\\ub \\x41 \\N{x}";  SNK_KEEP(d);
-    py::print(d, py::len(d));  SNK_KEEP(d); SNK_DROP(d); SNK_CHECK_GC(13);
+    py::print(d, py::len(d));  SNK_DROP(d); SNK_CHECK_GC(13);
     str e = "\\u1234\n\\x";  SNK_KEEP(e);
-    py::print(e, py::len(e));  SNK_KEEP(e); SNK_DROP(e); SNK_CHECK_GC(16);
-    str f = py::format("\\u", a, "\\x", py::len(b), "\\N");  SNK_KEEP(f, a); SNK_DROP(b); SNK_GC();
-    py::print(f, py::len(f));  SNK_KEEP(f); SNK_DROP(f); SNK_CHECK_GC(18);
-    str g = py::format("\\", a);  SNK_KEEP(g, a); SNK_DROP(a); SNK_GC();
-    py::print(g, py::len(g));  SNK_KEEP(g); SNK_DROP(g); SNK_CHECK_GC(20);
+    py::print(e, py::len(e));  SNK_DROP(e); SNK_CHECK_GC(16);
+    str f = py::format("\\u", a, "\\x", py::len(b), "\\N");  SNK_KEEP(f); SNK_DROP(b); SNK_GC();
+    py::print(f, py::len(f));  SNK_DROP(f); SNK_CHECK_GC(18);
+    str g = py::format("\\", a);  SNK_KEEP(g); SNK_DROP(a); SNK_GC();
+    py::print(g, py::len(g));  SNK_DROP(g); SNK_CHECK_GC(20);
     bytes h = py::bytes_literal<"\\\\u\\x41">();  SNK_KEEP(h); SNK_GC();
-    py::print(h, py::len(h));  SNK_KEEP(h); SNK_DROP(h); SNK_GC();
+    py::print(h, py::len(h));  SNK_DROP(h); SNK_GC();
     str i = "\\é\\\\u";  SNK_KEEP(i);
-    py::print(i, py::len(i), py::repr(i));  SNK_KEEP(i); SNK_DROP(i); SNK_CHECK_GC(24);
+    py::print(i, py::len(i), py::repr(i));  SNK_DROP(i); SNK_CHECK_GC(24);
 }
 
 // escaped_backslash.py's top, which the initialisation runs.

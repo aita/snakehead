@@ -54,11 +54,11 @@ f 102 140 67 over
 286 58 sum([[1], [2, 3]], []),
 293 59 sum([[0.5]], [1.5]),
 300 56 print(
-303 61 try:
-305 62 sum([Strict()], Strict())
-l 304 313
-315 64 print(e)
-l 314 317
-320 74 print(over(vs, V(0)))
-f 144 323 1 <module>
-327 46 vs = [V(1), V(2), V(3)]
+302 61 try:
+304 62 sum([Strict()], Strict())
+l 303 312
+314 64 print(e)
+l 313 316
+319 74 print(over(vs, V(0)))
+f 144 322 1 <module>
+326 46 vs = [V(1), V(2), V(3)]

@@ -55,7 +55,7 @@ SNK_SMALL void main()
     Int item_1{};
     SNK_REQUIRE(d.item(py::init_rooted(py::make<P>(), 1, 2), item_1), 14);
             SNK_KEEP(item_1); SNK_DROP(d); SNK_GC();
-    py::print(snk_u, item_1);  SNK_KEEP(item_1); SNK_CHECK_GC(14);
+    py::print(snk_u, item_1);  SNK_CHECK_GC(14);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

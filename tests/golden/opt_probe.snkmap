@@ -79,11 +79,11 @@ f 138 182 59 stepped
 f 187 215 80 named
 218 92 def main() -> None:
 226 93 print(named(1), named(2), named(3))
-231 94 counted(["fig", "pear", "fig", "apple", "pear", "fig"])
-232 95 tally = Tally()
-234 96 for w, x in [("a", 0.5), ("bb", -1.5), ("c", 2.0), ("a", -0.0)]:
-240 97 tally.add(w, x)
-244 98 print(tally)
-246 99 paired(["a", "b", "a", "a", "b"])
-247 100 stepped()
-f 219 248 92 main
+230 94 counted(["fig", "pear", "fig", "apple", "pear", "fig"])
+231 95 tally = Tally()
+233 96 for w, x in [("a", 0.5), ("bb", -1.5), ("c", 2.0), ("a", -0.0)]:
+239 97 tally.add(w, x)
+243 98 print(tally)
+245 99 paired(["a", "b", "a", "a", "b"])
+246 100 stepped()
+f 219 247 92 main

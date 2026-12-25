@@ -78,7 +78,7 @@ SNK_SMALL void FrameSummary::init_(str filename, Optional<Int> lineno, str name,
             SNK_ROOTS_IN(py::ctx(), this, lineno, line, text, (list<str>) tmp_1);
     if (line != none) {
         // L111: text = line.split("\n", 1)[0].strip()
-        list<str> tmp_1 = (*line).split("\n", 1);  SNK_KEEP(tmp_1, line); SNK_CHECK(111);
+        list<str> tmp_1 = (*line).split("\n", 1);  SNK_KEEP(tmp_1); SNK_CHECK(111);
         text = Optional<str>{py::some, tmp_1.unchecked(0).strip()};  SNK_KEEP(text);
     } else if (lineno != none) {
         text = Optional<str>{py::some, ""};  SNK_KEEP(text);
@@ -173,21 +173,20 @@ list<FrameSummary*> extract_tb(py::Traceback* tb, Optional<Int> limit)
     while (tb != none) {
         // L145: frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb),
         //         line=_tb_source(tb)))
-        str filename = py::traceback_filename(tb);  SNK_KEEP(filename, tb);
-        Optional<Int> lineno = Optional<Int>{py::some, py::traceback_lineno(tb)};
-                SNK_KEEP(lineno, tb);
-        str name = py::traceback_name(tb);  SNK_KEEP(name, tb);
-        Optional<str> line = Optional<str>{py::some, py::traceback_source(tb)};  SNK_KEEP(line, tb);
+        str filename = py::traceback_filename(tb);  SNK_KEEP(filename);
+        Optional<Int> lineno = Optional<Int>{py::some, py::traceback_lineno(tb)};  SNK_KEEP(lineno);
+        str name = py::traceback_name(tb);  SNK_KEEP(name);
+        Optional<str> line = Optional<str>{py::some, py::traceback_source(tb)};  SNK_KEEP(line);
         FrameSummary* framesummary_1 = py::init_rooted(py::make<FrameSummary>(), filename, lineno,
                 name, line);  SNK_DROP(filename, line, lineno, name); SNK_CHECK(145);
         frames.append(framesummary_1);
-        tb = py::traceback_next(tb);  SNK_KEEP(tb, tb);
+        tb = py::traceback_next(tb);  SNK_KEEP(tb);
     }
             SNK_DROP(tb);
     if (limit != none) {
         frames = *limit >= 0 ? frames.slice(0, *limit)
                 : frames.slice(*limit, py::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(frames, limit);
+                SNK_KEEP(frames);
     }
     return frames;
 }
@@ -209,10 +208,9 @@ SNK_SMALL str _format_frame(FrameSummary* frame)
             traceback::union_text_(frame->lineno), ", in ", frame->name, "\n");  SNK_CHECK(154);
     str row = value_1;  SNK_KEEP(row);
     Optional<str> line = frame->line;  SNK_KEEP(line); SNK_DROP(frame);
-    if (line != none && (*line).strip() != "") {  SNK_KEEP(line);
+    if (line != none && (*line).strip() != "") {
         row = py::own::append(row, row_room, py::format("    ", (*line).strip(), "\n"));
-                SNK_KEEP(row, line, row);
-    } else {  SNK_KEEP(line);
+                SNK_KEEP(row);
     }
     return py::own::share(row, row_room);
 }
@@ -224,7 +222,7 @@ SNK_SMALL str _repeated(Int count)
 
     count -= traceback::RECURSIVE_CUTOFF_;  SNK_ROOTS_IN(py::ctx(), count);
     // L163: return f"  [Previous line repeated {count} more time{'s' if count > 1 else ''}]\n"
-    Int tmp_1 = py::int_text(count);  SNK_KEEP(count); SNK_CHECK(163);
+    Int tmp_1 = py::int_text(count);  SNK_CHECK(163);
     str value_1 = py::format("  [Previous line repeated ", tmp_1, " more time",
             count > 1 ? "s" : "", "]\n");  SNK_CHECK(163);
     return value_1;
@@ -279,14 +277,13 @@ list<str> _exception_only(BaseException* exc)
     }
             SNK_ROOTS_IN(py::ctx(), exc, (str) text, (list<str>) lines, (list<str>) notes,
                     (str) note, (list<str>) tmp_2, (str) part);
-    str text = py::exception_report_str(exc);  SNK_KEEP(text, exc);
+    str text = py::exception_report_str(exc);  SNK_KEEP(text);
     list<str> lines{text != "" ? py::format(py::exception_type_name(exc), ": ", text, "\n")
-            : py::format(py::exception_type_name(exc), "\n")};
-            SNK_KEEP(lines, exc, text); SNK_DROP(text);
+            : py::format(py::exception_type_name(exc), "\n")};  SNK_KEEP(lines); SNK_DROP(text);
     list<str> notes = py::unset<list<str>>();  SNK_KEEP(notes);
     SNK_TRY {
         // L238: notes = exc.__notes__
-        list<str> tmp_1 = py::exception_notes(exc);  SNK_KEEP(exc); SNK_CHECK(238);
+        list<str> tmp_1 = py::exception_notes(exc);  SNK_CHECK(238);
         notes = tmp_1;  SNK_KEEP(notes);
     } SNK_EXCEPT(AttributeError) {
         notes = list<str>();  SNK_KEEP(notes);
@@ -341,16 +338,16 @@ list<str> format_exception(BaseException* exc, Optional<Int> limit, bool chain)
                     (BaseException*) context, (list<str>) out_, (BaseException*) exc_k,
                     (list<FrameSummary*>) extract_tb_1, (list<str>) frames);
     while (chain) {
-        BaseException* cause = py::exception_cause(e);  SNK_KEEP(cause, e);
-        BaseException* context = py::exception_context(e);  SNK_KEEP(context, e);
+        BaseException* cause = py::exception_cause(e);  SNK_KEEP(cause);
+        BaseException* context = py::exception_context(e);  SNK_KEEP(context);
         if (cause != none && !traceback::_seen_in(cause, seen)) {
             links.append(std::pair<str, BaseException*>{traceback::CAUSE_, cause});
             e = cause;  SNK_KEEP(e);
         } else if (cause == none && context != none && !py::exception_suppress_context(e) &&
-                !traceback::_seen_in(context, seen)) {  SNK_KEEP(e);
+                !traceback::_seen_in(context, seen)) {
             links.append(std::pair<str, BaseException*>{traceback::CONTEXT_, context});
             e = context;  SNK_KEEP(e);
-        } else {  SNK_KEEP(e);
+        } else {
             break;
         }
                 SNK_DROP(cause, context);
@@ -362,12 +359,12 @@ list<str> format_exception(BaseException* exc, Optional<Int> limit, bool chain)
         // L292: frames = _format_frames(extract_tb(exc_k.__traceback__, limit))
         list<FrameSummary*> extract_tb_1 =
                 traceback::extract_tb(py::exception_traceback_read(exc_k), limit);
-                SNK_KEEP(extract_tb_1, exc_k); SNK_CHECK(292);
+                SNK_KEEP(extract_tb_1); SNK_CHECK(292);
         list<str> frames = traceback::_format_frames(extract_tb_1);
                 SNK_KEEP(frames); SNK_CHECK(292);
         if (py::len(frames) != 0) {
             out_.append("Traceback (most recent call last):\n");
-            out_.extend(frames);  SNK_KEEP(frames);
+            out_.extend(frames);
         }
                 SNK_DROP(extract_tb_1, frames);
         // L296: out.extend(_exception_only(exc_k))

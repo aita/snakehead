@@ -133,7 +133,7 @@ void main()
     py::set_field(c, &Pair::x, &Pair::fields_set_, 0, &Pair::fields_order_, 0) = 1;
     // L43: print(c, c == a, names(c))
     // L43: print(c, c == a, names(c))
-    bool eq_3 = c->eq_(a);  SNK_KEEP(a); SNK_DROP(a); SNK_CHECK(43);
+    bool eq_3 = c->eq_(a);  SNK_DROP(a); SNK_CHECK(43);
     bool print_arg1_3 = eq_3;
     list<str> print_arg2_3 = super_init_skipped_dataclass::names(c);  SNK_CHECK(43);
     str print_text0_3 = c->str_();  SNK_DROP(c); SNK_CHECK(43);
@@ -145,8 +145,8 @@ void main()
     list<str> names_2 = super_init_skipped_dataclass::names(d);  SNK_CHECK(46);
     py::print(names_2);  SNK_CHECK_GC(46);
     // L47: print(repr(d))
-    str tmp_1 = str(repr_text(d));  SNK_KEEP(tmp_1, d); SNK_DROP(d); SNK_CHECK_GC(47);
-    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(47);
+    str tmp_1 = str(repr_text(d));  SNK_KEEP(tmp_1); SNK_DROP(d); SNK_CHECK_GC(47);
+    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(47);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

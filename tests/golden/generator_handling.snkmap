@@ -77,25 +77,25 @@ l 815 818
 824 89 print("got", v)
 l 821 827
 829 91 print("caught", repr(e), "context", repr(e.__context__))
-l 828 834
-836 93 for v in nested():
-840 94 print("got", v)
-844 96 g = shows_through()
-846 97 print(next(g))
-848 98 try:
-850 99 raise LookupError("caller's")
-l 849 851
-853 101 print(next(g))
-l 852 855
-856 102 try:
-857 103 next(g)
-l 857 858
-859 105 print("done")
-l 859 860
-862 107 for v in in_finally():
-867 108 print("got", v)
-l 865 870
-l 871 872
-874 110 for v in breaks():
-878 111 print("got", v)
-f 796 881 80 main
+l 828 833
+835 93 for v in nested():
+839 94 print("got", v)
+843 96 g = shows_through()
+845 97 print(next(g))
+847 98 try:
+849 99 raise LookupError("caller's")
+l 848 850
+852 101 print(next(g))
+l 851 854
+855 102 try:
+856 103 next(g)
+l 856 857
+858 105 print("done")
+l 858 859
+861 107 for v in in_finally():
+866 108 print("got", v)
+l 864 869
+l 870 871
+873 110 for v in breaks():
+877 111 print("got", v)
+f 796 880 80 main

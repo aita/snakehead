@@ -87,12 +87,11 @@ void equality()
                     (set<double>) tmp_2);
     py::print(py::py_eq(a, b), !py::py_eq(a, b), py::py_eq(a, list<Int>{1, 2}),
             py::py_eq(list<list<Int>>{list<Int>{1}, list<Int>{2}},
-            list<list<Int>>{list<Int>{1}, list<Int>{2}}));  SNK_KEEP(a, b); SNK_GC();
+            list<list<Int>>{list<Int>{1}, list<Int>{2}}));  SNK_GC();
     set<Int> s = py::set_constant<Int>({3, 1, 2});  SNK_KEEP(s); SNK_GC();
     set<Int> t = py::set_constant<Int>({3, 1, 2});  SNK_KEEP(t); SNK_GC();
     py::print(py::py_eq(s, t), !py::py_eq(s, t), py::py_eq(s, set<Int>{1, 2}),
-            py::py_eq(set<str>{"a", "b"}, set<str>{"b", "a"}));
-            SNK_KEEP(s, t); SNK_DROP(s, t); SNK_GC();
+            py::py_eq(set<str>{"a", "b"}, set<str>{"b", "a"}));  SNK_DROP(s, t); SNK_GC();
     py::print(py::py_eq(dict<Int, str>{{1, "a"}, {2, "b"}}, dict<Int, str>{{2, "b"}, {1, "a"}}),
             !py::py_eq(dict<Int, str>{{1, "a"}}, dict<Int, str>{{1, "b"}}));  SNK_DROP(b); SNK_GC();
     py::print(py::py_eq(std::tuple<Int, str, double>{1, "a", 2.5},
@@ -101,12 +100,11 @@ void equality()
             SNK_DROP(a); SNK_GC();
     set<Cell> cells = set<Cell>{Cell{1, 2}, Cell{3, 4}};  SNK_KEEP(cells);
     py::print(py::py_eq(cells, set<Cell>{Cell{3, 4}, Cell{1, 2}}),
-            py::py_eq(list<Cell>{Cell{1, 2}}, list<Cell>{Cell{1, 2}}));
-            SNK_KEEP(cells); SNK_DROP(cells); SNK_GC();
+            py::py_eq(list<Cell>{Cell{1, 2}}, list<Cell>{Cell{1, 2}}));  SNK_DROP(cells); SNK_GC();
     // L68: print({0.0, 1.5} == {-0.0, 1.5})
     set<double> tmp_1 = set<double>{0.0, 1.5};  SNK_KEEP(tmp_1); SNK_CHECK(68);
     set<double> tmp_2 = set<double>{-0.0, 1.5};  SNK_KEEP(tmp_2); SNK_CHECK(68);
-    py::print(py::py_eq(tmp_1, tmp_2));  SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+    py::print(py::py_eq(tmp_1, tmp_2));  SNK_DROP(tmp_1, tmp_2); SNK_GC();
 }
 
 // L71: def keys() -> None:
@@ -127,7 +125,7 @@ void keys()
     py::print(grid,
             grid.contains(std::pair<std::pair<Int, Int>, str>{std::pair<Int, Int>{1, 2}, "a"}),
             grid.contains(std::pair<std::pair<Int, Int>, str>{std::pair<Int, Int>{2, 1}, "a"}));
-            SNK_KEEP(grid); SNK_DROP(grid); SNK_CHECK_GC(76);
+            SNK_DROP(grid); SNK_CHECK_GC(76);
     set<std::pair<Int, std::pair<Int, std::pair<Int, str>>>> seen =
             set<std::pair<Int, std::pair<Int, std::pair<Int, str>>>>{
             std::pair<Int, std::pair<Int, std::pair<Int, str>>>{1,
@@ -145,7 +143,7 @@ void keys()
     str item_2{};
     SNK_REQUIRE(where.item(Cell{0, 0}, item_2), 82);  SNK_KEEP(item_2); SNK_GC();
     py::print(item_2, py::len(where), where.contains(Cell{1, 1}), where.contains(Cell{2, 2}));
-            SNK_KEEP(item_2); SNK_DROP(item_2); SNK_CHECK_GC(82);
+            SNK_DROP(item_2); SNK_CHECK_GC(82);
     set<Tag> tags = set<Tag>{Tag{1, Cell{1, 2}, 5}, Tag{1, Cell{1, 2}, 5}, Tag{2, Cell{1, 2}, 5}};
             SNK_KEEP(tags);
     py::print(py::len(tags), tags.contains(Tag{2, Cell{1, 2}, 5}),
@@ -157,7 +155,7 @@ void keys()
     }
             SNK_DROP(where);
     comp.sort(false);  SNK_GC();
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(85);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(85);
 }
 
 // L88: def fixed() -> None:
@@ -174,7 +172,7 @@ void fixed()
             SNK_ROOTS(small, item_1, (set<std::uint64_t>) big, (list<std::uint32_t>) ws,
                     (dict<float, Int>) fs, (Int) item_2);
     py::print(item_1, small.contains(static_cast<std::int16_t>(7)), small);
-            SNK_KEEP(item_1, small); SNK_DROP(item_1, small); SNK_CHECK_GC(90);
+            SNK_DROP(item_1, small); SNK_CHECK_GC(90);
     set<std::uint64_t> big = set<std::uint64_t>{
             static_cast<std::uint64_t>(std::uint64_t{18446744073709551613ULL}),
             static_cast<std::uint64_t>(1)};  SNK_KEEP(big);
@@ -189,13 +187,12 @@ void fixed()
             list<std::uint64_t>{static_cast<std::uint64_t>(
             std::uint64_t{18446744073709551615ULL})}}},
             std::pair<std::uint32_t, float>{static_cast<std::uint32_t>(9),
-            static_cast<float>(0.5)});  SNK_KEEP(ws); SNK_DROP(ws); SNK_CHECK_GC(94);
+            static_cast<float>(0.5)});  SNK_DROP(ws); SNK_CHECK_GC(94);
     dict<float, Int> fs = dict<float, Int>{{static_cast<float>(0.25), 1}};  SNK_KEEP(fs);
     // L96: print(fs[f32(0.25)], f32(0.5) in fs)
     Int item_2{};
     SNK_REQUIRE(fs.item(static_cast<float>(0.25), item_2), 96);  SNK_KEEP(item_2);
-    py::print(item_2, fs.contains(static_cast<float>(0.5)));
-            SNK_KEEP(item_2); SNK_DROP(fs); SNK_CHECK_GC(96);
+    py::print(item_2, fs.contains(static_cast<float>(0.5)));  SNK_DROP(fs); SNK_CHECK_GC(96);
     py::print(static_cast<double>(THIRD), static_cast<double>(NEG),
             static_cast<std::int64_t>(SMALL), list<float>{THIRD});  SNK_GC();
 }
@@ -210,10 +207,9 @@ SNK_SMALL void no_key()
     // L103: print(xs, sorted([5, 4], key=None, reverse=True), min(xs, key=None), max([1, 9],
     //         key=None))
     list<Int> snk_u = py::sorted(list<Int>{5, 4}, true);  SNK_KEEP(snk_u); SNK_GC();
-    Int tmp_1 = py::list_min(xs);  SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(103);
+    Int tmp_1 = py::list_min(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(103);
     Int tmp_2 = py::list_max(list<Int>{1, 9});  SNK_KEEP(tmp_2); SNK_CHECK_GC(103);
-    py::print(xs, snk_u, tmp_1, tmp_2);
-            SNK_KEEP(snk_u, tmp_1, tmp_2, xs); SNK_DROP(snk_u, xs); SNK_CHECK_GC(103);
+    py::print(xs, snk_u, tmp_1, tmp_2);  SNK_DROP(snk_u, xs); SNK_CHECK_GC(103);
 }
 
 // L106: def empty() -> None:
@@ -347,7 +343,7 @@ void chains()
                 }
                 py::print(chain_7, chain_8);
             } SNK_EXCEPT(Oops) {
-                py::print("oops", k);  SNK_KEEP(k); SNK_CHECK(119);
+                py::print("oops", k);  SNK_CHECK(119);
             } SNK_END_TRY
         }
     }
@@ -360,7 +356,7 @@ void chains()
         chain_9 = tmp_12 <= "ab";
         if (chain_9) {
             str tmp_13 = py::list_max_by(words, lambda_closure_0{});
-                    SNK_KEEP(tmp_13, words); SNK_CHECK_GC(121);
+                    SNK_KEEP(tmp_13); SNK_CHECK_GC(121);
             chain_9 = "ab" < tmp_13;  SNK_DROP(tmp_13);
         }
     }
@@ -378,18 +374,18 @@ void flags()
                     (py::shadow::ErasedWide) held_2, (Color) c_2, (Perm) tmp_1, (Perm) p,
                     (Int) snk_u_1, (list<Perm>) comp_2, (py::shadow::ErasedWide) held_3, (Perm) m);
     // L126: print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
-    Int snk_u = enum_bit_count_(v);  SNK_KEEP(snk_u, v); SNK_GC();
+    Int snk_u = enum_bit_count_(v);  SNK_KEEP(snk_u); SNK_GC();
     std::int64_t member_1 = enum_index_(Color{}, 0);  SNK_GC();
     if (member_1 < 0) {
         py::raise_kind(py::FaultKind::ValueError, enum_missing_(Color{}, 0, 126));
                 SNK_CHECK_GC(126);
     }
     py::print(snk_u, enum_bit_count_(static_cast<Color>(member_1)), enum_bit_count_(Color::PURPLE),
-            enum_bit_count_(Color::GREEN));  SNK_KEEP(snk_u); SNK_CHECK_GC(126);
+            enum_bit_count_(Color::GREEN));  SNK_CHECK_GC(126);
     {
-        auto&& held = enum_value_members_(v);  SNK_KEEP(held, v); SNK_GC();
+        auto&& held = enum_value_members_(v);  SNK_KEEP(held); SNK_GC();
         for (Color c : held) {  SNK_KEEP(c); SNK_GC_POLL(127);
-            py::print(c);  SNK_KEEP(c);
+            py::print(c);
         }
     }
     // L129: print([c for c in Color.PURPLE | Color.GREEN])
@@ -401,7 +397,7 @@ void flags()
             comp.append(c_2);
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(129);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(129);
     // L130: p = Perm.R | Perm.X | 8
     Perm tmp_1 = Perm::R | Perm::X;  SNK_KEEP(tmp_1);
     std::int64_t member_2 = enum_index_(Perm{}, 8);  SNK_GC();
@@ -411,15 +407,15 @@ void flags()
     }
     Perm p = tmp_1 | static_cast<Perm>(member_2);  SNK_KEEP(p); SNK_DROP(tmp_1);
     // L131: print(len(p), [m for m in p])
-    Int snk_u_1 = enum_bit_count_(p);  SNK_KEEP(snk_u_1, p); SNK_GC();
+    Int snk_u_1 = enum_bit_count_(p);  SNK_KEEP(snk_u_1); SNK_GC();
     list<Perm> comp_2;  SNK_KEEP(comp_2);
     {
-        auto&& held_3 = enum_value_members_(p);  SNK_KEEP(held_3, p); SNK_GC();
+        auto&& held_3 = enum_value_members_(p);  SNK_KEEP(held_3); SNK_GC();
         for (Perm m : held_3) {  SNK_KEEP(m); SNK_GC_POLL(131);
             comp_2.append(m);
         }
     }
-    py::print(snk_u_1, comp_2);  SNK_KEEP(comp_2, snk_u_1); SNK_DROP(comp_2); SNK_CHECK_GC(131);
+    py::print(snk_u_1, comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(131);
 }
 
 // L134: def main() -> None:

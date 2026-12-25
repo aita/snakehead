@@ -86,41 +86,41 @@ void main()
     SNK_TRY {
         ys.sort_by(sort_key_fault::k, false);  SNK_CHECK_GC(22);
     } SNK_EXCEPT(E) {
-        py::print("user exc", ys);  SNK_KEEP(ys); SNK_CHECK_GC(24);
+        py::print("user exc", ys);  SNK_CHECK_GC(24);
     } SNK_END_GUARD  SNK_DROP(ys); SNK_PASS();
     list<Int> zs{5, 3, 4};  SNK_KEEP(zs);
     SNK_TRY {
         zs.sort_by(sort_key_fault::k2, false);  SNK_CHECK_GC(27);
     } SNK_EXCEPT(ZeroDivisionError) {
-        py::print("op exc", zs);  SNK_KEEP(zs); SNK_CHECK_GC(29);
+        py::print("op exc", zs);  SNK_CHECK_GC(29);
     } SNK_END_TRY
     list<Int> ws{5, 3, 4};  SNK_KEEP(ws);
     SNK_TRY {
         ws.sort_by(lambda_closure_0{}, true);  SNK_CHECK_GC(32);
     } SNK_EXCEPT(IndexError) {
-        py::print("index exc", ws);  SNK_KEEP(ws); SNK_CHECK_GC(34);
+        py::print("index exc", ws);  SNK_CHECK_GC(34);
     } SNK_END_GUARD  SNK_DROP(ws); SNK_PASS();
     list<str> ss{"abc", "d", "ef", "g"};  SNK_KEEP(ss);
     SNK_TRY {
         ss.sort_by(lambda_closure_1{}, false);  SNK_CHECK_GC(37);
     } SNK_EXCEPT(ZeroDivisionError) {
-        py::print("str keys", ss);  SNK_KEEP(ss); SNK_CHECK_GC(39);
+        py::print("str keys", ss);  SNK_CHECK_GC(39);
     } SNK_END_GUARD  SNK_DROP(ss); SNK_PASS();
     SNK_TRY {
         // L41: print(sorted(zs, key=k2))
         list<Int> tmp_1 = py::sorted_by(zs, sort_key_fault::k2, false);
-                SNK_KEEP(tmp_1, zs); SNK_CHECK_GC(41);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(41);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(41);
     } SNK_EXCEPT(ZeroDivisionError) {
-        py::print("sorted", zs);  SNK_KEEP(zs); SNK_CHECK_GC(43);
+        py::print("sorted", zs);  SNK_CHECK_GC(43);
     } SNK_END_TRY
     zs.sort_by(lambda_closure_2{}, false);  SNK_CHECK_GC(44);
-    py::print("after", zs);  SNK_KEEP(zs); SNK_CHECK_GC(45);
+    py::print("after", zs);  SNK_CHECK_GC(45);
     // L46: print("ok", sorted([3, 1, 2], key=lambda v: -v))
     list<Int> snk_u = list<Int>{3, 1, 2};
     fn<Int(Int)> snk_u_1 = lambda_closure_3{};
     list<Int> tmp_2 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_2); SNK_CHECK_GC(46);
-    py::print("ok", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(46);
+    py::print("ok", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(46);
     std::int64_t n = 0;
     for (std::int64_t i = 0; i < 1000; i++) {  SNK_GC();
         SNK_TRY {
@@ -129,7 +129,7 @@ void main()
             n += 1;
         } SNK_END_TRY
     }
-    py::print(n, zs);  SNK_KEEP(zs); SNK_CHECK_GC(53);
+    py::print(n, zs);  SNK_CHECK_GC(53);
     zs.sort_by(sort_key_fault::k2, false);  SNK_DROP(zs); SNK_CHECK_GC(54);
 }
 

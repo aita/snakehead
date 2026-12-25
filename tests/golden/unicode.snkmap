@@ -39,10 +39,10 @@ f 62 96 29 block
 260 69 print("   ", flags(w), len(w.upper()), len(w.lower()), w.upper().lower() == w.lower())
 265 70 for d in digits:
 268 71 print(d, d.isdigit(), d.isdecimal(), d.isnumeric(), d.isalnum(), d.isalpha(), flags(d))
-278 72 print("ß".upper() == "SS", "ΟΔΟΣ".lower(), "ǅ".swapcase(), "ǆ".title(), "ﬁx".capitalize())
-280 73 print("Straße".casefold() == "STRASSE".casefold(), "ﬃ".casefold(), "ẞ".lower(), "ẞ".casefold())
-282 74 print("_x1".isidentifier(), "1x".isidentifier(), "ℕ".isidentifier(), "x·y".isidentifier(),
-285 76 print(repr("\u00a0\u00ad\u2028\u200b\ue000\U000f0000\u0378\ufdd0 é ✓ 字"))
-288 77 for k in range(len(starts)):
-302 78 print(starts[k], block(starts[k], stops[k]))
-f 100 320 44 main
+277 72 print("ß".upper() == "SS", "ΟΔΟΣ".lower(), "ǅ".swapcase(), "ǆ".title(), "ﬁx".capitalize())
+279 73 print("Straße".casefold() == "STRASSE".casefold(), "ﬃ".casefold(), "ẞ".lower(), "ẞ".casefold())
+281 74 print("_x1".isidentifier(), "1x".isidentifier(), "ℕ".isidentifier(), "x·y".isidentifier(),
+284 76 print(repr("\u00a0\u00ad\u2028\u200b\ue000\U000f0000\u0378\ufdd0 é ✓ 字"))
+287 77 for k in range(len(starts)):
+301 78 print(starts[k], block(starts[k], stops[k]))
+f 100 319 44 main

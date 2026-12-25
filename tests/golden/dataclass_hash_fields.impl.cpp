@@ -123,7 +123,7 @@ void main()
     SNK_REQUIRE(
             d.item(py::init_rooted(py::make<P>(), py::init(py::make<K>(), 3), 3, "3",
             std::pair<Int, str>{3, "a"}, true), item_1), 58);  SNK_KEEP(item_1); SNK_GC();
-    py::print(item_1, dataclass_hash_fields::LOG);  SNK_KEEP(item_1); SNK_CHECK_GC(58);
+    py::print(item_1, dataclass_hash_fields::LOG);  SNK_CHECK_GC(58);
     dataclass_hash_fields::LOG.clear();  SNK_GC();
     dict<T*, Int> comp_2;  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 12; ) {  SNK_GC_POLL(60);

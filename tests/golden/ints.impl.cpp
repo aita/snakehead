@@ -208,13 +208,13 @@ void main()
     Int triangle_1 = ints::triangle(LIMIT);  SNK_KEEP(triangle_1); SNK_CHECK_GC(58);
     double mixed_1 = ints::mixed(5);  SNK_CHECK(58);
     Int weighted_1 = ints::weighted(list<Int>{3, 1, 4, 1, 5});  SNK_CHECK(58);
-    py::print(triangle_1, mixed_1, weighted_1);  SNK_KEEP(triangle_1); SNK_CHECK_GC(58);
+    py::print(triangle_1, mixed_1, weighted_1);  SNK_CHECK_GC(58);
     ints::floors();  SNK_CHECK(59);
     // L60: print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)
     Int last_index_1 = ints::last_index(list<Int>{2, 7, 2, 9}, 2);
             SNK_KEEP(last_index_1); SNK_CHECK(60);
     Int countdown_1 = ints::countdown(10);  SNK_CHECK(60);
-    py::print(last_index_1, countdown_1, LIMIT * 2);  SNK_KEEP(last_index_1); SNK_CHECK_GC(60);
+    py::print(last_index_1, countdown_1, LIMIT * 2);  SNK_CHECK_GC(60);
     std::int64_t k = -7;
     for (std::int64_t i = -2; i < 3; i++) {  SNK_GC();
         py::print(py::abs_int(i), py::abs_int(k * i), py::abs_int(-LIMIT));  SNK_CHECK(63);

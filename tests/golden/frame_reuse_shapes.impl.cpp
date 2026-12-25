@@ -34,7 +34,7 @@ void Sub::init_(Int n)
 {
     SNK_DEF("__init__", 13, void);  SNK_ROOTS(this, n);
 
-    Acc::init_(n, list<Int>{n});  SNK_KEEP(n); SNK_GC();
+    Acc::init_(n, list<Int>{n});  SNK_GC();
     if (n == 7) {
         // L16: raise ValueError("seven")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("seven"))), 16);
@@ -492,7 +492,6 @@ void main()
     Int nested_1 = frame_reuse_shapes::nested();  SNK_KEEP(nested_1); SNK_CHECK(183);
     Int in_while_1 = frame_reuse_shapes::in_while();  SNK_CHECK(183);
     py::print(through_call_1, through_field_1, in_finally_1, in_with_1, nested_1, in_while_1);
-            SNK_KEEP(in_finally_1, in_with_1, nested_1, through_call_1, through_field_1);
             SNK_CHECK_GC(183);
     // L184: print(conditional(0), conditional(1), two_locals(), values(), nested_objects(),
     //         containers(), targets())
@@ -507,9 +506,7 @@ void main()
     Int containers_1 = frame_reuse_shapes::containers();  SNK_KEEP(containers_1); SNK_CHECK(184);
     Int targets_1 = frame_reuse_shapes::targets();  SNK_CHECK(184);
     py::print(conditional_1, conditional_2, two_locals_1, values_1, nested_objects_1, containers_1,
-            targets_1);
-            SNK_KEEP(conditional_1, conditional_2, containers_1, nested_objects_1, two_locals_1);
-            SNK_KEEP(values_1); SNK_CHECK_GC(184);
+            targets_1);  SNK_CHECK_GC(184);
     // L185: print(list(gen(4)), closure(), peek(fresh(3)))
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
@@ -521,7 +518,7 @@ void main()
     Int closure_1 = frame_reuse_shapes::closure();  SNK_KEEP(closure_1); SNK_CHECK(185);
     Acc* fresh_1 = frame_reuse_shapes::fresh(3);  SNK_KEEP(fresh_1); SNK_CHECK(185);
     py::print(comp, closure_1, frame_reuse_shapes::peek(fresh_1));
-            SNK_KEEP(closure_1, comp); SNK_DROP(fresh_1, comp); SNK_CHECK_GC(185);
+            SNK_DROP(fresh_1, comp); SNK_CHECK_GC(185);
 }
 
 // frame_reuse_shapes.py's top, which the initialisation runs.

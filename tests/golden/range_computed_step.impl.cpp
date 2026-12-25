@@ -164,7 +164,7 @@ list<Int> up(Int a, Int b, Int k)
     if (part_range_at_cut_1) {
         py::RangeLoop<true> part_range_at_range_1 =
                 py::RangeLoop<true>(part_range_at_from_1, part_range_at_to_1, 1);
-                SNK_KEEP(part_range_at_range_1, part_range_at_from_1, part_range_at_to_1); SNK_GC();
+                SNK_KEEP(part_range_at_range_1); SNK_GC();
         Int part_range_at_big_1;  SNK_KEEP(part_range_at_big_1);
         for (; part_range_at_range_1.next(part_range_at_big_1); ) {
                     SNK_KEEP(part_range_at_big_1); SNK_KEEP_MOVED(part_range_at_range_1);
@@ -233,8 +233,7 @@ list<Int> down(Int a, Int b, Int k)
     if (part_range_at_22_32_cut_1) {
         py::RangeLoop<true> part_range_at_22_32_range_1 =
                 py::RangeLoop<true>(part_range_at_22_32_from_1, part_range_at_22_32_to_1, 1);
-                SNK_KEEP(part_range_at_22_32_range_1, part_range_at_22_32_from_1);
-                SNK_KEEP(part_range_at_22_32_to_1); SNK_GC();
+                SNK_KEEP(part_range_at_22_32_range_1); SNK_GC();
         Int part_range_at_22_32_big_1;  SNK_KEEP(part_range_at_22_32_big_1);
         for (; part_range_at_22_32_range_1.next(part_range_at_22_32_big_1); ) {
                     SNK_KEEP(part_range_at_22_32_big_1);
@@ -325,7 +324,7 @@ void order()
     if (part_range_at_cut_1) {
         py::RangeLoop<true> part_range_at_range_1 =
                 py::RangeLoop<true>(part_range_at_from_1, part_range_at_to_1, 1);
-                SNK_KEEP(part_range_at_range_1, part_range_at_from_1, part_range_at_to_1); SNK_GC();
+                SNK_KEEP(part_range_at_range_1); SNK_GC();
         Int part_range_at_big_1;  SNK_KEEP(part_range_at_big_1);
         for (; part_range_at_range_1.next(part_range_at_big_1); ) {
                     SNK_KEEP(part_range_at_big_1); SNK_KEEP_MOVED(part_range_at_range_1);
@@ -419,7 +418,7 @@ void snk_h_top()
     if (part_range_at_cut_1) {
         py::RangeLoop<true> part_range_at_range_1 =
                 py::RangeLoop<true>(part_range_at_from_1, part_range_at_to_1, 1);
-                SNK_KEEP(part_range_at_range_1, part_range_at_from_1, part_range_at_to_1); SNK_GC();
+                SNK_KEEP(part_range_at_range_1); SNK_GC();
         Int part_range_at_big_1;  SNK_KEEP(part_range_at_big_1);
         for (; part_range_at_range_1.next(part_range_at_big_1); ) {
                     SNK_KEEP(part_range_at_big_1); SNK_KEEP_MOVED(part_range_at_range_1);
@@ -471,11 +470,8 @@ void snk_h_top()
             // L43: for a, b, k in [
             std::tuple<Int, Int, Int> values_1 = item43_4;  SNK_KEEP(values_1);
             range_computed_step::a = py::stored_global<Int>(std::get<0>(values_1));
-                    SNK_KEEP(values_1);
             range_computed_step::b = py::stored_global<Int>(std::get<1>(values_1));
-                    SNK_KEEP(values_1);
             range_computed_step::k = py::stored_global<Int>(std::get<2>(values_1));
-                    SNK_KEEP(values_1);
             range_computed_step::snk_h_set_a = true;
             range_computed_step::snk_h_set_b = true;
             range_computed_step::snk_h_set_k = true;
@@ -529,9 +525,7 @@ void snk_h_top()
             if (part_range_at_56_24_cut_1) {
                 py::RangeLoop<true> part_range_at_56_24_range_1 =
                         py::RangeLoop<true>(part_range_at_56_24_from_1, part_range_at_56_24_to_1,
-                        1);
-                        SNK_KEEP(part_range_at_56_24_range_1, part_range_at_56_24_from_1);
-                        SNK_KEEP(part_range_at_56_24_to_1);
+                        1);  SNK_KEEP(part_range_at_56_24_range_1);
                 Int part_range_at_56_24_big_1;  SNK_KEEP(part_range_at_56_24_big_1);
                 for (; part_range_at_56_24_range_1.next(part_range_at_56_24_big_1); ) {
                             SNK_KEEP(part_range_at_56_24_big_1);
@@ -597,9 +591,7 @@ void snk_h_top()
             if (part_range_at_57_23_cut_1) {
                 py::RangeLoop<true> part_range_at_57_23_range_1 =
                         py::RangeLoop<true>(part_range_at_57_23_from_1, part_range_at_57_23_to_1,
-                        1);
-                        SNK_KEEP(part_range_at_57_23_range_1, part_range_at_57_23_from_1);
-                        SNK_KEEP(part_range_at_57_23_to_1);
+                        1);  SNK_KEEP(part_range_at_57_23_range_1);
                 Int part_range_at_57_23_big_1;  SNK_KEEP(part_range_at_57_23_big_1);
                 for (; part_range_at_57_23_range_1.next(part_range_at_57_23_big_1); ) {
                             SNK_KEEP(part_range_at_57_23_big_1);
@@ -630,7 +622,7 @@ void snk_h_top()
             py::print(
                     py::line_arg(up_1),
                     py::line_arg(down_1), comp, sum_of_comp);
-                    SNK_KEEP(comp, sum_of_comp); SNK_DROP(down_1, comp, up_1); SNK_CHECK(55);
+                    SNK_DROP(down_1, comp, up_1); SNK_CHECK(55);
         }
     }
     // L59: print(list(gen(20, 5)), [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
@@ -666,8 +658,7 @@ void snk_h_top()
     if (part_range_at_59_41_cut_1) {
         py::RangeLoop<true> part_range_at_59_41_range_1 =
                 py::RangeLoop<true>(part_range_at_59_41_from_1, part_range_at_59_41_to_1, 1);
-                SNK_KEEP(part_range_at_59_41_range_1, part_range_at_59_41_from_1);
-                SNK_KEEP(part_range_at_59_41_to_1); SNK_GC();
+                SNK_KEEP(part_range_at_59_41_range_1); SNK_GC();
         Int part_range_at_59_41_big_1;  SNK_KEEP(part_range_at_59_41_big_1);
         for (; part_range_at_59_41_range_1.next(part_range_at_59_41_big_1); ) {
                     SNK_KEEP(part_range_at_59_41_big_1);
@@ -746,7 +737,7 @@ void snk_h_top()
             }
         }
     }
-    py::print(comp_2, comp_3);  SNK_KEEP(comp_2, comp_3); SNK_CHECK_GC(59);
+    py::print(comp_2, comp_3);  SNK_CHECK_GC(59);
     range_computed_step::order();  SNK_CHECK(60);
     range_computed_step::big = py::stored_global<Int>(
             (
@@ -782,8 +773,7 @@ void snk_h_top()
     if (part_range_at_cut_1_2) {
         py::RangeLoop<true> part_range_at_range_1_2 =
                 py::RangeLoop<true>(part_range_at_from_1_2, part_range_at_to_1_2, 1);
-                SNK_KEEP(part_range_at_range_1_2, part_range_at_from_1_2, part_range_at_to_1_2);
-                SNK_GC();
+                SNK_KEEP(part_range_at_range_1_2); SNK_GC();
         Int part_range_at_big_1_2;  SNK_KEEP(part_range_at_big_1_2);
         for (; part_range_at_range_1_2.next(part_range_at_big_1_2); ) {
                     SNK_KEEP(part_range_at_big_1_2); SNK_KEEP_MOVED(part_range_at_range_1_2);
@@ -845,8 +835,7 @@ void snk_h_top()
     if (part_range_at_cut_1_3) {
         py::RangeLoop<true> part_range_at_range_1_3 =
                 py::RangeLoop<true>(part_range_at_from_1_3, part_range_at_to_1_3, 1);
-                SNK_KEEP(part_range_at_range_1_3, part_range_at_from_1_3, part_range_at_to_1_3);
-                SNK_GC();
+                SNK_KEEP(part_range_at_range_1_3); SNK_GC();
         Int part_range_at_big_1_3;  SNK_KEEP(part_range_at_big_1_3);
         for (; part_range_at_range_1_3.next(part_range_at_big_1_3); ) {
                     SNK_KEEP(part_range_at_big_1_3); SNK_KEEP_MOVED(part_range_at_range_1_3);
@@ -885,7 +874,7 @@ void snk_h_top()
     } SNK_EXCEPT(ValueError, e) {
         // L70: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(70);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(70);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(70);
     } SNK_END_TRY
     py::print("a", 1);  SNK_GC();
     py::flush_printed(false);  SNK_GC();

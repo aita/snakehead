@@ -28,25 +28,25 @@ f 135 185 30 with_ctx
 f 188 192 60 <lambda>
 195 39 xs = [t(i) for i in range(4)]
 255 40 for a, b, c, d, e, f, g, h, i, j in xs:
-283 41 print(a, b, c, d, e, s(f), g, h, i, j)
-291 42 print([a + s(j) + b for a, b, c, d, e, f, g, h, i, j in xs])
-304 43 print({a: s(j) + b for a, b, c, d, e, f, g, h, i, j in xs})
-316 44 for n, (a, b, c, d, e, f, g, h, i, j) in enumerate(xs):
-352 45 print(n, a, s(j))
-361 46 for (a, b, c, d, e, f, g, h, i, j), y in zip(xs, "wxyz"):
-385 47 print(a, s(j), y)
-391 48 print(list(gen(xs)), with_ctx({str(i): t(i) for i in range(3)}))
-413 49 rows = [Row("a", "b", "c", "d", "e", "f"), Row("1", "2", "3", "4", "5", "6")]
-416 50 for p, q, r, u, v, w in rows:
-441 51 print(p + s(1), w)
-447 52 for m, row in enumerate(rows):
-459 53 print(m, row, s(2))
-468 54 for x1, x2, x3, x4, x5 in zip("ab", "cd", "ef", "gh", "ij"):
-487 55 print(x1 + x5, s(3))
-494 56 a, b, c, d, e, f, g, h, i, j = t(7)
-517 57 print(a, b, s(j))
-520 58 z = t(3)
-526 59 a, b, c, d, e, f, g, h, i, j = z
-549 60 print(a, b, s(j), max(xs)[0], sorted(xs, key=lambda q: -q[5])[0])
-f 196 560 1 <module>
-564 39 xs = [t(i) for i in range(4)]
+274 41 print(a, b, c, d, e, s(f), g, h, i, j)
+282 42 print([a + s(j) + b for a, b, c, d, e, f, g, h, i, j in xs])
+295 43 print({a: s(j) + b for a, b, c, d, e, f, g, h, i, j in xs})
+307 44 for n, (a, b, c, d, e, f, g, h, i, j) in enumerate(xs):
+334 45 print(n, a, s(j))
+343 46 for (a, b, c, d, e, f, g, h, i, j), y in zip(xs, "wxyz"):
+366 47 print(a, s(j), y)
+372 48 print(list(gen(xs)), with_ctx({str(i): t(i) for i in range(3)}))
+394 49 rows = [Row("a", "b", "c", "d", "e", "f"), Row("1", "2", "3", "4", "5", "6")]
+397 50 for p, q, r, u, v, w in rows:
+417 51 print(p + s(1), w)
+423 52 for m, row in enumerate(rows):
+435 53 print(m, row, s(2))
+444 54 for x1, x2, x3, x4, x5 in zip("ab", "cd", "ef", "gh", "ij"):
+462 55 print(x1 + x5, s(3))
+469 56 a, b, c, d, e, f, g, h, i, j = t(7)
+483 57 print(a, b, s(j))
+486 58 z = t(3)
+492 59 a, b, c, d, e, f, g, h, i, j = z
+506 60 print(a, b, s(j), max(xs)[0], sorted(xs, key=lambda q: -q[5])[0])
+f 196 517 1 <module>
+521 39 xs = [t(i) for i in range(4)]

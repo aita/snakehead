@@ -121,8 +121,7 @@ str Base::show()
     } else {
         attribute_value_0 = snk_h_get0_count();  SNK_KEEP(attribute_value_0);
     }
-    Int tmp_2 = py::int_text(attribute_value_0);
-            SNK_KEEP(tmp_2, attribute_value_0); SNK_CHECK_GC(23);
+    Int tmp_2 = py::int_text(attribute_value_0);  SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
     str attribute_value_1;  SNK_KEEP(attribute_value_1);
     if (py::field_is_set(this, &Base::fields_set_, 1)) {
         // L23: self.label} {self.scale} {self.sides} {self.owner is None}"
@@ -149,8 +148,7 @@ str Base::show()
     } else {
         attribute_value_3 = snk_h_get0_sides();  SNK_KEEP(attribute_value_3);
     }
-    Int tmp_3 = py::int_text(attribute_value_3);
-            SNK_KEEP(tmp_3, attribute_value_3); SNK_CHECK_GC(23);
+    Int tmp_3 = py::int_text(attribute_value_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
     Base* attribute_value_4;
     if (py::field_is_set(this, &Base::fields_set_, 3)) {
         // L23: self.owner is None}"
@@ -164,8 +162,7 @@ str Base::show()
     bool tmp_4 = attribute_value_4 == none;  SNK_DROP(attribute_value_4);
     str value_1 = py::format(tmp_1, " ", tmp_2, " ", attribute_value_1, " ", attribute_value_2, " ",
             tmp_3, " ", tmp_4);
-            SNK_KEEP(value_1, tmp_1, tmp_2, attribute_value_1, tmp_3);
-            SNK_DROP(attribute_value_1, tmp_1); SNK_CHECK_GC(23);
+            SNK_KEEP(value_1); SNK_DROP(attribute_value_1, tmp_1); SNK_CHECK_GC(23);
     return value_1;
 }
 
@@ -210,19 +207,16 @@ void snk_h_top()
     std::tuple<Base*, Low*, Quiet*> values_1 =
             std::tuple<Base*, Low*, Quiet*>{base_1, low_1, quiet_1};
             SNK_KEEP(values_1); SNK_DROP(base_1, low_1, quiet_1);
-    class_attribute_defaults::a = py::stored_global<Base*>(std::get<0>(values_1));
-            SNK_KEEP(values_1); SNK_GC();
-    class_attribute_defaults::b = py::stored_global<Low*>(std::get<1>(values_1));
-            SNK_KEEP(values_1); SNK_GC();
+    class_attribute_defaults::a = py::stored_global<Base*>(std::get<0>(values_1));  SNK_GC();
+    class_attribute_defaults::b = py::stored_global<Low*>(std::get<1>(values_1));  SNK_GC();
     class_attribute_defaults::q = py::stored_global<Quiet*>(std::get<2>(values_1));
-            SNK_KEEP(values_1); SNK_DROP(values_1); SNK_GC();
+            SNK_DROP(values_1); SNK_GC();
     // L39: print(a.show(), b.show(), q.show(), q.seen, b.seen)
     str show_1 = class_attribute_defaults::a->show();  SNK_KEEP(show_1); SNK_CHECK(39);
     str show_2 = class_attribute_defaults::b->show();  SNK_KEEP(show_2); SNK_CHECK(39);
     str show_3 = class_attribute_defaults::q->show();  SNK_CHECK(39);
     py::print(show_1, show_2, show_3, class_attribute_defaults::q->seen,
-            class_attribute_defaults::b->seen);
-            SNK_KEEP(show_1, show_2); SNK_DROP(show_1, show_2); SNK_CHECK_GC(39);
+            class_attribute_defaults::b->seen);  SNK_DROP(show_1, show_2); SNK_CHECK_GC(39);
     class_attribute_defaults::b->rename("B");
     class_attribute_defaults::a->add(5);  SNK_CHECK(41);
     class_attribute_defaults::b->add(7);  SNK_CHECK(42);
@@ -233,12 +227,12 @@ void snk_h_top()
     str show_4 = class_attribute_defaults::a->show();  SNK_KEEP(show_4); SNK_CHECK(45);
     str show_5 = class_attribute_defaults::b->show();  SNK_CHECK(45);
     py::print(show_4, show_5, snk_h_class_BaseZd_count, Low::snk_h_value_count, "base", "low");
-            SNK_KEEP(show_4); SNK_DROP(show_4); SNK_CHECK_GC(45);
+            SNK_DROP(show_4); SNK_CHECK_GC(45);
     // L46: print(Low().show(), type(b).label)
     Low* low_2 = py::init_rooted(low_obj.make());  SNK_KEEP(low_2); SNK_CHECK_GC(46);
     str show_6 = low_2->show();  SNK_KEEP(show_6); SNK_DROP(low_2); SNK_CHECK(46);
     py::print(show_6, class_attribute_defaults::b->snk_h_get0_label());
-            SNK_KEEP(show_6); SNK_DROP(show_6); SNK_CHECK_GC(46);
+            SNK_DROP(show_6); SNK_CHECK_GC(46);
     // L47: b.owner.label = "through"
     Base* attribute_value_8;
     if (py::field_is_set(class_attribute_defaults::b, &Base::fields_set_, 3)) {
@@ -251,8 +245,7 @@ void snk_h_top()
         attribute_value_8 = class_attribute_defaults::snk_h_class_BaseZd_owner;
                 SNK_KEEP(attribute_value_8);
     }
-    SNK_REQUIRE(py::not_none_ok(attribute_value_8, nullptr, "Base"), 47);
-            SNK_KEEP(attribute_value_8); SNK_GC();
+    SNK_REQUIRE(py::not_none_ok(attribute_value_8, nullptr, "Base"), 47);  SNK_GC();
     py::set_field(py::not_none(attribute_value_8), &Base::label, &Base::fields_set_, 1) =
             py::stored<str>(py::not_none(attribute_value_8), "through");
             SNK_DROP(attribute_value_8);
@@ -296,7 +289,6 @@ void snk_h_top()
                 SNK_KEEP(attribute_value_11);
     }
     py::print(attribute_value_9, true, true, attribute_value_10, attribute_value_11);
-            SNK_KEEP(attribute_value_11, attribute_value_9);
             SNK_DROP(attribute_value_11, attribute_value_9); SNK_CHECK_GC(48);
     py::set_field(class_attribute_defaults::q, &Base::sides, &Base::fields_set_, 4) = 9;
     // L56: print(q.sides, Quiet.sides, Quiet().sides)
@@ -323,8 +315,7 @@ void snk_h_top()
         attribute_value_13 = attribute_of_13->snk_h_get0_sides();  SNK_KEEP(attribute_value_13);
     }
             SNK_DROP(attribute_of_13);
-    py::print(attribute_value_12, snk_h_class_BaseZd_sides, attribute_value_13);
-            SNK_KEEP(attribute_value_12, attribute_value_13); SNK_CHECK_GC(56);
+    py::print(attribute_value_12, snk_h_class_BaseZd_sides, attribute_value_13);  SNK_CHECK_GC(56);
     class_attribute_defaults::xs = py::stored_global<list<Base*>>(
             list<Base*>{class_attribute_defaults::a, class_attribute_defaults::b});
     py::set_field(class_attribute_defaults::xs.unchecked(1), &Base::sides, &Base::fields_set_, 4) =
@@ -346,7 +337,7 @@ void snk_h_top()
             comp.append(attribute_value_16);
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(59);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(59);
 }
 
 // The module's initialisation (class_attribute_defaults.py's top): it runs once, at the first

@@ -104,7 +104,7 @@ void snk_h_top()
             SNK_KEEP(size_1); SNK_CHECK(24);
     Int size_2 = types_closable_files::size<::snk::io::TextIOWrapper*>(types_closable_files::t);
             SNK_CHECK(24);
-    py::print(size_1, size_2);  SNK_KEEP(size_1); SNK_CHECK_GC(24);
+    py::print(size_1, size_2);  SNK_CHECK_GC(24);
     types_closable_files::shut(list<::snk::_snakehead_protocols::Closable*>{
             py::make<::snk::_snakehead_protocols::Closable_of<::snk::io::BufferedReader*>>(
             types_closable_files::r),

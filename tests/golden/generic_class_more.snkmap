@@ -66,10 +66,10 @@ g 54
 118 73 br = Branch("top", [Leaf("l1")])
 120 74 br.leaves.append(Leaf("l2"))
 121 75 print(br, br == Branch("top", [Leaf("l1"), Leaf("l2")]))
-126 76 h = Holder()
-128 77 print(h.apply(3), h.apply("s"), h.maker(2.5)(), h.counted([1, 2, 3]), h.counted(["a"]))
-137 78 b = Box("x")
-138 79 g = b.getter()
-139 80 b.item = "y"
-141 81 print(g(), b.pair_with(3)())
-f 67 148 64 main
+125 76 h = Holder()
+127 77 print(h.apply(3), h.apply("s"), h.maker(2.5)(), h.counted([1, 2, 3]), h.counted(["a"]))
+135 78 b = Box("x")
+136 79 g = b.getter()
+137 80 b.item = "y"
+139 81 print(g(), b.pair_with(3)())
+f 67 145 64 main

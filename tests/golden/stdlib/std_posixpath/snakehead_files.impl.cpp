@@ -1596,8 +1596,7 @@ SNK_SMALL bytes taken(Int n)
     // L55: return ffi.buffer(lib.sys_data(), n)[:]
     py::ffi::CData* sys_data_1 = py::host_call_allocating(ffi_fn_snakehead_system_sys_data_);
             SNK_CHECK(55);
-    py::ffi::Buffer* tmp_1 = py::ffi::buffer(sys_data_1, n);
-            SNK_KEEP(n); SNK_DROP(n); SNK_CHECK(55);
+    py::ffi::Buffer* tmp_1 = py::ffi::buffer(sys_data_1, n);  SNK_DROP(n); SNK_CHECK(55);
     bytes tmp_2 = py::ffi::buffer_bytes(tmp_1);  SNK_CHECK(55);
     return tmp_2;
 }
@@ -1614,7 +1613,7 @@ SNK_SMALL str _text(Int code)
     // L59: return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
     Int sys_strerror_1 = py::ffi::int_result(
             py::host_call(ffi_fn_snakehead_system_sys_strerror_, code));
-            SNK_KEEP(code); SNK_DROP(code); SNK_CHECK(59);
+            SNK_DROP(code); SNK_CHECK(59);
     bytes taken_1 = snakehead_files::taken(sys_strerror_1);  SNK_KEEP(taken_1); SNK_CHECK(59);
     str tmp_1 = taken_1.decode_named("utf-8", "replace");  SNK_CHECK(59);
     return tmp_1;
@@ -1671,13 +1670,11 @@ bytes encode_path(str path)
             SNK_KEEP(sys_is_windows_2); SNK_CHECK(86);
     if (sys_is_windows_2 != 0) {
         // L87: return path.encode("utf-8", "surrogatepass")
-        bytes tmp_1 = py::encode_named(path, "utf-8", "surrogatepass");
-                SNK_KEEP(path); SNK_CHECK(87);
+        bytes tmp_1 = py::encode_named(path, "utf-8", "surrogatepass");  SNK_CHECK(87);
         return tmp_1;
     }
     // L88: return path.encode("utf-8", "surrogateescape")
-    bytes tmp_2 = py::encode_named(path, "utf-8", "surrogateescape");
-            SNK_KEEP(path); SNK_CHECK(88);
+    bytes tmp_2 = py::encode_named(path, "utf-8", "surrogateescape");  SNK_CHECK(88);
     return tmp_2;
 }
 

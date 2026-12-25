@@ -52,14 +52,12 @@ SNK_SMALL Optional<std::pair<str, str>> parse(str line)
     // L19: return m.group("key"), m["value"]
     Optional<str> group_1 = m->group(std::variant<Int, str>{std::in_place_index<1>, "key"});
             SNK_KEEP(group_1); SNK_CHECK(19);
-    SNK_REQUIRE(py::not_none_or(group_1, "expected str, got NoneType"), 19);
-            SNK_KEEP(group_1); SNK_GC();
+    SNK_REQUIRE(py::not_none_or(group_1, "expected str, got NoneType"), 19);  SNK_GC();
     str tmp_1 = py::not_none(group_1);  SNK_KEEP(tmp_1); SNK_DROP(group_1);
     Optional<str> _getitem_1 = m->snk_u_ZuZugetitem_Zu(
             std::variant<Int, str>{std::in_place_index<1>, "value"});
             SNK_KEEP(_getitem_1); SNK_DROP(m); SNK_CHECK(19);
-    SNK_REQUIRE(py::not_none_or(_getitem_1, "expected str, got NoneType"), 19);
-            SNK_KEEP(_getitem_1); SNK_GC();
+    SNK_REQUIRE(py::not_none_or(_getitem_1, "expected str, got NoneType"), 19);  SNK_GC();
     str tmp_2 = py::not_none(_getitem_1);
     return Optional<std::pair<str, str>>{py::some, std::pair<str, str>{tmp_1, tmp_2}};
 }
@@ -99,14 +97,13 @@ dict<str, str> notes(list<str> lines)
         Optional<str> note = unpacked28_8[2];  SNK_KEEP(note); SNK_DROP(unpacked28_8);
         if (note != none) {
             // L30: out[key] = note.strip()
-            str snk_u = (*note).strip();  SNK_KEEP(snk_u, note);
-            SNK_REQUIRE(py::not_none_key(key), 30);  SNK_KEEP(key);
+            str snk_u = (*note).strip();  SNK_KEEP(snk_u);
+            SNK_REQUIRE(py::not_none_key(key), 30);
             out_.set(py::not_none(key), snk_u);  SNK_DROP(snk_u);
-        } else if (py::truthy(value)) {  SNK_KEEP(value);
+        } else if (py::truthy(value)) {
             // L32: out[key] = "=" + value
-            SNK_REQUIRE(py::not_none_key(key), 32);  SNK_KEEP(key);
-            out_.set(py::not_none(key), "=" + *value);  SNK_KEEP(value);
-        } else {  SNK_KEEP(value);
+            SNK_REQUIRE(py::not_none_key(key), 32);
+            out_.set(py::not_none(key), "=" + *value);
         }
                 SNK_DROP(key, note, value);
     }
@@ -148,7 +145,7 @@ Int total(str text)
         }
                 SNK_KEEP(m);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(42);
     return n;
 }
@@ -177,9 +174,9 @@ void groups()
     str _whole_3 = m->_whole();  SNK_KEEP(_whole_3);
     list<str> whole{_whole_1, _whole_2, _whole_3};  SNK_KEEP(whole);
     // L51: print("/".join(whole), shout(whole[0]))
-    str snk_u = str("/").join(whole);  SNK_KEEP(snk_u, whole); SNK_GC();
+    str snk_u = str("/").join(whole);  SNK_KEEP(snk_u); SNK_GC();
     str shout_1 = std_re_types::shout(whole.unchecked(0));  SNK_KEEP(shout_1); SNK_CHECK(51);
-    py::print(snk_u, shout_1);  SNK_KEEP(shout_1, snk_u); SNK_CHECK_GC(51);
+    py::print(snk_u, shout_1);  SNK_CHECK_GC(51);
     tuple_of<Optional<str>> unpacked52_4 =
             m->_several(tuple_of<std::variant<Int, str>>{
             std::variant<Int, str>{std::in_place_index<1>, "y"},
@@ -214,8 +211,7 @@ void groups()
             std::variant<Int, str>{std::in_place_index<0>, 2}});
             SNK_KEEP(_several_2); SNK_CHECK(53);
     py::print(std_re_types::union_text_(y), std_re_types::union_text_(mo), _several_1,
-            std_re_types::union_text_(group_1), py::len(_several_2));
-            SNK_KEEP(_several_1); SNK_CHECK_GC(53);
+            std_re_types::union_text_(group_1), py::len(_several_2));  SNK_CHECK_GC(53);
     ::snk::re::Match<bytes>* b = ::snk::re::match<bytes>(
             std::variant<::snk::re::Pattern<bytes>*, bytes>{std::in_place_index<1>,
             py::bytes_literal<"(a)(b)\?">()}, py::bytes_literal<"a">(), 0);
@@ -238,7 +234,6 @@ void groups()
                 SNK_CHECK(56);
         bool snk_u_3 = group_2 == none;
         py::print(snk_u_1, snk_u_2, _several_3, groups_1, snk_u_3);
-                SNK_KEEP(_several_3, groups_1, snk_u_1, snk_u_2);
                 SNK_DROP(_several_3, groups_1, snk_u_1, snk_u_2); SNK_CHECK_GC(56);
     }
             SNK_DROP(b);
@@ -252,7 +247,7 @@ void groups()
     } SNK_EXCEPT(IndexError, e) {
         // L60: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(60);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(60);
     } SNK_END_TRY
 }
 
@@ -316,14 +311,14 @@ void main()
     // L66: print(notes(["a = 1 # one", "b = 2", "c =", "--"]))
     dict<str, str> notes_1 = std_re_types::notes(list<str>{"a = 1 # one", "b = 2", "c =", "--"});
             SNK_KEEP(notes_1); SNK_CHECK(66);
-    py::print(notes_1);  SNK_KEEP(notes_1); SNK_CHECK_GC(66);
+    py::print(notes_1);  SNK_CHECK_GC(66);
     // L67: print(re.sub(r"\d+", number, "a1b22"), total("1 22 333"))
     str sub_1 = ::snk::re::sub<str>(
             std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "\\d+"},
             std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<0>,
             std_re_types::number}, "a1b22", 0, 0);  SNK_KEEP(sub_1); SNK_CHECK(67);
     Int total_1 = std_re_types::total("1 22 333");  SNK_KEEP(total_1); SNK_CHECK(67);
-    py::print(sub_1, total_1);  SNK_KEEP(sub_1, total_1); SNK_CHECK_GC(67);
+    py::print(sub_1, total_1);  SNK_CHECK_GC(67);
     ::snk::re::Match<str>* m = ::snk::re::search<str>(
             std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "(a)|(b)"}, "xxb",
             0);  SNK_KEEP(m); SNK_CHECK_GC(68);
@@ -337,22 +332,21 @@ void main()
             SNK_KEEP(group_2); SNK_CHECK(70);
     Optional<str> group_3 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
             SNK_KEEP(group_3); SNK_CHECK(70);
-    SNK_REQUIRE(py::not_none_or(group_3, "expected str, got NoneType"), 70);
-            SNK_KEEP(group_3); SNK_GC();
+    SNK_REQUIRE(py::not_none_or(group_3, "expected str, got NoneType"), 70);  SNK_GC();
     str shout_1 = std_re_types::shout(py::not_none(group_3));  SNK_KEEP(shout_1); SNK_CHECK(70);
     Optional<str> group_4 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
             SNK_KEEP(group_4); SNK_CHECK(70);
     SNK_REQUIRE(py::not_none_or(group_4, "unsupported operand type(s) for +: 'NoneType' and 'str'"),
-            70);  SNK_KEEP(group_4); SNK_GC();
+            70);  SNK_GC();
     str snk_u = py::not_none(group_4) + "!";  SNK_KEEP(snk_u); SNK_GC();
     Optional<str> _getitem_1 = m->snk_u_ZuZugetitem_Zu(
             std::variant<Int, str>{std::in_place_index<0>, 2});
             SNK_KEEP(_getitem_1); SNK_CHECK(70);
     SNK_REQUIRE(py::not_none_or(_getitem_1, "object of type 'NoneType' has no len()"), 70);
-            SNK_KEEP(_getitem_1); SNK_GC();
+            SNK_GC();
     Int snk_u_1 = py::len(py::not_none(_getitem_1));  SNK_KEEP(snk_u_1);
     py::print(std_re_types::union_text_(group_1), std_re_types::union_text_(group_2), shout_1,
-            snk_u, snk_u_1);  SNK_KEEP(shout_1, snk_u, snk_u_1); SNK_CHECK_GC(70);
+            snk_u, snk_u_1);  SNK_CHECK_GC(70);
     // L71: for g in m.groups():
     //          print(g, g is None)
     list<Optional<str>> groups_1 = m->groups(Optional<str>{py::nothing});
@@ -369,26 +363,25 @@ void main()
     } SNK_EXCEPT(AttributeError, e) {
         // L76: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(76);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(76);
     } SNK_END_TRY
     SNK_TRY {
         // L78: print("x" + m.group(1))
         Optional<str> group_6 = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
                 SNK_KEEP(group_6); SNK_CHECK(78);
         SNK_REQUIRE(py::not_none_or(group_6, "can only concatenate str (not \"NoneType\") to str"),
-                78);  SNK_KEEP(group_6); SNK_GC();
+                78);  SNK_GC();
         py::print("x" + py::not_none(group_6));  SNK_DROP(group_6); SNK_CHECK_GC(78);
     } SNK_EXCEPT(TypeError, e) {
         // L80: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(80);
-        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(80);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(80);
     } SNK_END_TRY
     // L81: print(re.sub("x", m.group(2), "axa"), re.escape(m[2]), re.sub(m[2], "-", "abc"))
     Optional<str> group_7 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
             SNK_KEEP(group_7); SNK_CHECK(81);
     SNK_REQUIRE(py::not_none_or(group_7,
-            "expected Callable[[Match[str]], str] | str, got NoneType"), 81);
-            SNK_KEEP(group_7); SNK_GC();
+            "expected Callable[[Match[str]], str] | str, got NoneType"), 81);  SNK_GC();
     str sub_2 = ::snk::re::sub<str>(
             std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "x"},
             std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>,
@@ -396,34 +389,32 @@ void main()
     Optional<str> _getitem_2 = m->snk_u_ZuZugetitem_Zu(
             std::variant<Int, str>{std::in_place_index<0>, 2});
             SNK_KEEP(_getitem_2); SNK_CHECK(81);
-    SNK_REQUIRE(py::not_none_or(_getitem_2, "expected str, got NoneType"), 81);
-            SNK_KEEP(_getitem_2); SNK_GC();
+    SNK_REQUIRE(py::not_none_or(_getitem_2, "expected str, got NoneType"), 81);  SNK_GC();
     str escape_1 = ::snk::re::escape<str>(py::not_none(_getitem_2));
             SNK_KEEP(escape_1); SNK_CHECK(81);
     Optional<str> _getitem_3 = m->snk_u_ZuZugetitem_Zu(
             std::variant<Int, str>{std::in_place_index<0>, 2});
             SNK_KEEP(_getitem_3); SNK_CHECK(81);
-    SNK_REQUIRE(py::not_none_or(_getitem_3, "expected str, got NoneType"), 81);
-            SNK_KEEP(_getitem_3); SNK_GC();
+    SNK_REQUIRE(py::not_none_or(_getitem_3, "expected str, got NoneType"), 81);  SNK_GC();
     str sub_3 = ::snk::re::sub<str>(
             std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
             py::not_none(_getitem_3)},
             std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>, "-"}, "abc",
             0, 0);  SNK_KEEP(sub_3); SNK_CHECK(81);
-    py::print(sub_2, escape_1, sub_3);  SNK_KEEP(escape_1, sub_2, sub_3); SNK_CHECK_GC(81);
+    py::print(sub_2, escape_1, sub_3);  SNK_CHECK_GC(81);
     // L82: first: str | None = m.group(1)
     Optional<str> group_8 = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
             SNK_KEEP(group_8); SNK_CHECK(82);
     Optional<str> first = group_8;  SNK_KEEP(first);
     py::print(py::truthy(first) ? *first : "no", std_re_types::union_text_(first));
-            SNK_KEEP(first); SNK_CHECK_GC(83);
+            SNK_CHECK_GC(83);
     // L84: if m.group(2):
     //          print("two", m.group(2).upper())
     // L84: m.group(2):
     Optional<str> group_9 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
             SNK_KEEP(group_9); SNK_CHECK(84);
     Optional<str> tested84_7 = group_9;  SNK_KEEP(tested84_7);
-    bool test_answer84_7 = py::truthy(tested84_7);  SNK_KEEP(tested84_7); SNK_GC();
+    bool test_answer84_7 = py::truthy(tested84_7);  SNK_GC();
     if (test_answer84_7) {
         // L85: print("two", m.group(2).upper())
         Optional<str> group_10 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
@@ -437,21 +428,20 @@ void main()
     Optional<str> group_11 = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
             SNK_KEEP(group_11); SNK_CHECK(86);
     Optional<str> tested86_7 = group_11;  SNK_KEEP(tested86_7);
-    bool test_answer86_7 = py::truthy(tested86_7);  SNK_KEEP(tested86_7); SNK_GC();
+    bool test_answer86_7 = py::truthy(tested86_7);  SNK_GC();
     if (test_answer86_7) {
         py::print("never");  SNK_GC();
     }
     Optional<str> g2 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
             SNK_KEEP(g2); SNK_CHECK(88);
-    if (py::truthy(g2) && *g2 == "b") {  SNK_KEEP(g2);
-        py::print((*g2).upper());  SNK_KEEP(g2); SNK_CHECK_GC(90);
-    } else {  SNK_KEEP(g2);
+    if (py::truthy(g2) && *g2 == "b") {
+        py::print((*g2).upper());  SNK_CHECK_GC(90);
     }
             SNK_GC();
     dict<str, Optional<str>> d = m->groupdict(Optional<str>{py::nothing});
             SNK_KEEP(d); SNK_CHECK(91);
     py::print(d, std_re_types::union_text_(d.get("x", Optional<str>{py::nothing})));
-            SNK_KEEP(d); SNK_CHECK_GC(92);
+            SNK_CHECK_GC(92);
     // L93: parts = re.split(r"[,;]\s*", "a, b;c")
     ::snk::re::Pattern<str>* compile_1 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
@@ -469,9 +459,8 @@ void main()
     for (str p_2 : parts) {  SNK_KEEP(p_2); SNK_GC_POLL(94);
         comp_2.append(p_2);
     }
-    str snk_u_3 = str("-").join(comp_2);  SNK_KEEP(snk_u_3, comp_2); SNK_GC();
-    py::print(parts, snk_u_2, comp, snk_u_3);
-            SNK_KEEP(parts, comp, snk_u_2, snk_u_3); SNK_CHECK_GC(94);
+    str snk_u_3 = str("-").join(comp_2);  SNK_KEEP(snk_u_3); SNK_GC();
+    py::print(parts, snk_u_2, comp, snk_u_3);  SNK_CHECK_GC(94);
     // L95: words: list[str] = re.split(r"\s+", "the quick fox")
     ::snk::re::Pattern<str>* compile_2 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
@@ -479,18 +468,18 @@ void main()
     list<str> words = compile_2->_split_texts("the quick fox", 0);  SNK_KEEP(words); SNK_CHECK(95);
     // L96: print(sorted(words, key=len), shout(words[0]))
     list<str> tmp_3 = py::sorted_by(words, lambda_closure_0{}, false);
-            SNK_KEEP(tmp_3, words); SNK_CHECK_GC(96);
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(96);
     str item_2{};
     SNK_REQUIRE(words.item(0, item_2), 96);  SNK_KEEP(item_2);
     str shout_2 = std_re_types::shout(item_2);  SNK_KEEP(shout_2); SNK_CHECK(96);
-    py::print(tmp_3, shout_2);  SNK_KEEP(shout_2, tmp_3); SNK_CHECK_GC(96);
+    py::print(tmp_3, shout_2);  SNK_CHECK_GC(96);
     // L97: print("|".join(re.split(r"\s", "a b c")))
     ::snk::re::Pattern<str>* compile_3 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "\\s"}, 0);  SNK_KEEP(compile_3); SNK_CHECK(97);
     list<str> _split_texts_1 = compile_3->_split_texts("a b c", 0);
             SNK_KEEP(_split_texts_1); SNK_CHECK(97);
-    py::print(str("|").join(_split_texts_1));  SNK_KEEP(_split_texts_1); SNK_CHECK_GC(97);
+    py::print(str("|").join(_split_texts_1));  SNK_CHECK_GC(97);
     // L98: ws: list[str] = re.findall(r"\w+", "one two")
     ::snk::re::Pattern<str>* compile_4 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
@@ -500,7 +489,7 @@ void main()
     // L99: print(ws, len(ws[0]))
     str item_3{};
     SNK_REQUIRE(ws.item(0, item_3), 99);  SNK_KEEP(item_3);
-    py::print(ws, py::len(item_3));  SNK_KEEP(ws); SNK_CHECK_GC(99);
+    py::print(ws, py::len(item_3));  SNK_CHECK_GC(99);
     // L100: ps: list[tuple[str, str]] = re.findall(r"(\w)-(\d)", "a-1 b-2")
     // L100: re.findall(r"(\w)-(\d)", "a-1 b-2")
     ::snk::re::Pattern<str>* compile_5 =
@@ -541,7 +530,7 @@ void main()
     // L101: print(ps, ps[0][1])
     str item_4{};
     SNK_REQUIRE(py::item_part<1>(ps, 0, item_4), 101);  SNK_KEEP(item_4);
-    py::print(ps, item_4);  SNK_KEEP(item_4, ps); SNK_CHECK_GC(101);
+    py::print(ps, item_4);  SNK_CHECK_GC(101);
     // L102: for k, v in re.findall(r"(\w)-(\d)", "a-1 b-2"):
     //           print(k, v)
     ::snk::re::Pattern<str>* compile_6 =
@@ -584,7 +573,7 @@ void main()
             SNK_KEEP(_findall_groups_2); SNK_CHECK(106);
     list<Optional<str>> split_1 = std_re_types::PAIR->split("x a-1 y", 0);
             SNK_KEEP(split_1); SNK_CHECK(106);
-    py::print(_findall_groups_2, split_1);  SNK_KEEP(_findall_groups_2, split_1); SNK_CHECK_GC(106);
+    py::print(_findall_groups_2, split_1);  SNK_CHECK_GC(106);
     list<Any> anys = ::snk::re::findall<str>(
             std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "a"}, "aa", 0);
             SNK_KEEP(anys); SNK_CHECK(107);
@@ -592,14 +581,13 @@ void main()
     Int snk_u_4 = py::len(anys);  SNK_KEEP(snk_u_4);
     list<str> comp_4;  SNK_KEEP(comp_4);
     for (Any a : anys) {  SNK_KEEP(a); SNK_GC_POLL(108);
-        if (py::any_is_str(a)) {  SNK_KEEP(a);
+        if (py::any_is_str(a)) {
             // L108: [a for a in anys if isinstance(a, str)])
-            str tmp_4 = py::unbox_str(a, nullptr);  SNK_KEEP(a); SNK_CHECK(108);
+            str tmp_4 = py::unbox_str(a, nullptr);  SNK_CHECK(108);
             comp_4.append(tmp_4);
-        } else {  SNK_KEEP(a);
         }
     }
-    py::print(snk_u_4, comp_4);  SNK_KEEP(comp_4, snk_u_4); SNK_CHECK_GC(108);
+    py::print(snk_u_4, comp_4);  SNK_CHECK_GC(108);
     // L109: print({k: int(v) for k, v in PAIR.findall("a-1 b-2")})
     dict<str, Int> comp_5;  SNK_KEEP(comp_5);
     // L109: {k: int(v) for k, v in PAIR.findall("a-1 b-2")})
@@ -635,7 +623,7 @@ void main()
             SNK_DROP(comp_3, comp_4, comp, comp_2, part_settled, part_settled_result, tested84_7);
             SNK_DROP(tested86_7, snk_u, snk_u_2, snk_u_3, split_1, sub_1, sub_2, sub_3);
             SNK_DROP(tmp_3, words, ws);
-    py::print(comp_5);  SNK_KEEP(comp_5); SNK_DROP(comp_5); SNK_CHECK_GC(109);
+    py::print(comp_5);  SNK_DROP(comp_5); SNK_CHECK_GC(109);
     // L110: print(max(int(x) for x in re.findall(r"\d+", "3 10 2")))
     Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
     bool seen_of_comp = false;
@@ -647,7 +635,7 @@ void main()
             std::int64_t{4611686018427387903});
             SNK_KEEP(_findall_texts_2); SNK_DROP(compile_8); SNK_CHECK(110);
     for (str x : _findall_texts_2) {  SNK_KEEP(x); SNK_GC_POLL(110);
-        Int item_of_comp = py::parse_int(x);  SNK_KEEP(x); SNK_CHECK(110);
+        Int item_of_comp = py::parse_int(x);  SNK_CHECK(110);
         if (!seen_of_comp) {
             max_of_comp = item_of_comp;  SNK_KEEP(max_of_comp);
             seen_of_comp = true;
@@ -659,7 +647,7 @@ void main()
     if (!seen_of_comp) {
         max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(110);
     }
-    py::print(max_of_comp);  SNK_KEEP(max_of_comp); SNK_CHECK_GC(110);
+    py::print(max_of_comp);  SNK_CHECK_GC(110);
     // L111: print(sorted(re.finditer(r"\w", "cab"), key=lambda q: q.group())[0].group())
     list<::snk::re::Match<str>*> comp_6;  SNK_KEEP(comp_6);
     ::snk::re::Match<str>* elt_2 = nullptr;
@@ -674,7 +662,7 @@ void main()
         }
                 SNK_KEEP(elt_2);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, elt_2); SNK_CHECK(111);
     comp_6.sort_by(lambda_closure_1{}, false);  SNK_CHECK_GC(111);
     ::snk::re::Match<str>* item_5 = nullptr;

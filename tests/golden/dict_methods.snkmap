@@ -57,12 +57,12 @@ c 47 68 22 gen
 159 75 xs.append(9)
 161 76 print(sorted(s), sorted(set(xs)))
 165 77 print(sorted(set(s)), sorted(set(frozenset([5, 6]))), sorted(set(tuple(xs))))
-175 78 print(sorted(set(gen(4))))
-183 80 empty: set[int] = set()
-184 81 ed: dict[str, int] = dict()
-185 82 print(sorted(empty), len(empty), ed, len(ed))
-187 84 base: dict[str, int] = {"a": 1}
-188 85 other = dict(base)
-189 86 other["b"] = 2
-190 87 print(base, other)
-f 96 191 29 main
+174 78 print(sorted(set(gen(4))))
+182 80 empty: set[int] = set()
+183 81 ed: dict[str, int] = dict()
+184 82 print(sorted(empty), len(empty), ed, len(ed))
+186 84 base: dict[str, int] = {"a": 1}
+187 85 other = dict(base)
+188 86 other["b"] = 2
+189 87 print(base, other)
+f 96 190 29 main

@@ -69,10 +69,10 @@ void main()
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     for (Optional<Int> x : xs) {  SNK_KEEP(x); SNK_POLL(26);
         if (x != none) {  SNK_GC();
-            sum_of_comp += *x;  SNK_KEEP(sum_of_comp, x);
+            sum_of_comp += *x;  SNK_KEEP(sum_of_comp);
         }
     }
-    py::print(xs, sum_of_comp);  SNK_KEEP(sum_of_comp, xs); SNK_DROP(xs); SNK_CHECK_GC(26);
+    py::print(xs, sum_of_comp);  SNK_DROP(xs); SNK_CHECK_GC(26);
     list<Optional<str>> words{Optional<str>{py::some, "a"}, Optional<str>{py::nothing}};
     words.append(Optional<str>{py::some, "b"});
     words.append(Optional<str>{py::nothing});
@@ -93,7 +93,7 @@ void main()
             comp.append(b);
         }
     }
-    py::print(rows, comp);  SNK_KEEP(rows, comp); SNK_DROP(rows, comp); SNK_CHECK_GC(33);
+    py::print(rows, comp);  SNK_DROP(rows, comp); SNK_CHECK_GC(33);
     dict<str, std::pair<Int, Optional<str>>> d =
             dict<str, std::pair<Int, Optional<str>>>{
             {"a", std::pair<Int, Optional<str>>{1, Optional<str>{py::nothing}}},
@@ -108,7 +108,7 @@ void main()
             std::pair<str, std::pair<Optional<Int>, Optional<bytes>>>{"q",
             std::pair<Optional<Int>, Optional<bytes>>{Optional<Int>{py::nothing},
             Optional<bytes>{py::some, py::bytes_literal<"2">()}}}};  SNK_KEEP(nested); SNK_GC();
-    py::print(nested);  SNK_KEEP(nested); SNK_DROP(nested); SNK_CHECK_GC(38);
+    py::print(nested);  SNK_DROP(nested); SNK_CHECK_GC(38);
     list<Optional<std::pair<str, Optional<Int>>>> gaps{
             Optional<std::pair<str, Optional<Int>>>{py::some,
             std::pair<str, Optional<Int>>{"m", Optional<Int>{py::some, 1}}},
@@ -134,7 +134,7 @@ void main()
         comp_2.append(std::pair<str, Int>{name_2, none_in_displays::area(s)});
     }
             SNK_DROP(shapes);
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(42);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(42);
     list<std::pair<str, Optional<list<Int>>>> lists{
             std::pair<str, Optional<list<Int>>>{"e",
             Optional<list<Int>>{py::some, list<Int>{1, 2}}},

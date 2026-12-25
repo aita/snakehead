@@ -62,7 +62,7 @@ SNK_SMALL str Deep::repr_()
     } else {
         value_1 = this->n;  SNK_KEEP(value_1);
     }
-    str value_2 = py::format("Deep", value_1);  SNK_KEEP(value_2, value_1); SNK_CHECK_GC(116);
+    str value_2 = py::format("Deep", value_1);  SNK_KEEP(value_2); SNK_CHECK_GC(116);
     return value_2;
 }
 
@@ -112,9 +112,8 @@ bool counting::snk_h_step(Int& out)
         if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
             state = 2;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 87);  SNK_GC();
             state = -1;
@@ -380,7 +379,7 @@ void cleanup()
     SNK_TRY {
         deep->value(Int(0));  SNK_CHECK_GC(80);
     } SNK_EXCEPT(RecursionError) {
-        py::print("cleanup caught", log);  SNK_KEEP(log); SNK_CHECK_GC(82);
+        py::print("cleanup caught", log);  SNK_CHECK_GC(82);
     } SNK_END_TRY
 }
 
@@ -433,7 +432,7 @@ void key_function()
         // L105: print(sorted([3, 2, 1], key=key))
         list<Int> tmp_1 = py::sorted_by(list<Int>{3, 2, 1}, recursion_caught::key, false);
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(105);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(105);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(105);
     } SNK_EXCEPT(RecursionError) {
         py::print("key caught");  SNK_GC();
     } SNK_END_TRY
@@ -441,7 +440,7 @@ void key_function()
     list<Int> snk_u = list<Int>{3, 1, 4};
     fn<Int(Int)> snk_u_1 = lambda_closure_2{};
     list<Int> tmp_2 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_2); SNK_CHECK_GC(108);
-    py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(108);
+    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(108);
 }
 
 // L125: def dunders() -> None:
@@ -482,9 +481,9 @@ SNK_SMALL void close_runs_code()
     Generator<Int, py::NoneType, py::NoneType>* g = py::make<recursion_caught::closing>();
             SNK_ROOTS(g, (Int) tmp_1);
     // L152: print(next(g))
-    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1, g); SNK_CHECK_GC(152);
-    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(152);
-    py::close_by_hand(g);  SNK_KEEP(g); SNK_DROP(g); SNK_CHECK_GC(153);
+    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(152);
+    py::print(tmp_1);  SNK_CHECK_GC(152);
+    py::close_by_hand(g);  SNK_DROP(g); SNK_CHECK_GC(153);
 }
 
 // L156: def main() -> None:

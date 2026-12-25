@@ -314,8 +314,7 @@ void show(Shape* s)
     // L93: print(s, s.describe())
     str print_arg1 = s->describe();  SNK_KEEP(print_arg1); SNK_CHECK_GC(93);
     str print_text0 = s->str_();  SNK_DROP(s); SNK_CHECK(93);
-    py::print(print_text0, print_arg1);
-            SNK_KEEP(print_arg1); SNK_DROP(print_arg1); SNK_CHECK_GC(93);
+    py::print(print_text0, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(93);
 }
 
 // L96: def main() -> None:
@@ -373,8 +372,7 @@ void main()
             SNK_KEEP(print_arg1_2);
     str print_arg2_2 = c->describe();
     str print_text0_2 = c->str_();  SNK_DROP(c); SNK_CHECK(107);
-    py::print(print_text0_2, print_arg1_2, print_arg2_2);
-            SNK_KEEP(print_arg1_2); SNK_CHECK_GC(107);
+    py::print(print_text0_2, print_arg1_2, print_arg2_2);  SNK_CHECK_GC(107);
     // L108: print(Base(1) == Base(1, 0), Derived(1) == Derived(1, 0, 0), Derived(1, 2, 3))
     bool snk_u = py::init_rooted(base_obj.make(), 1,
             0)->eq_(py::init_rooted(base_obj_1.make(), 1, 0));  SNK_GC();
@@ -382,7 +380,7 @@ void main()
             0)->eq_(py::init_rooted(derived_obj_1.make(), 1, 0, 0));  SNK_GC();
     str _str_1 = py::init_rooted(derived_obj_2.make(), 1, 2, 3)->str_();
             SNK_KEEP(_str_1); SNK_CHECK_GC(108);
-    py::print(snk_u, snk_u_1, _str_1);  SNK_KEEP(_str_1); SNK_DROP(_str_1); SNK_CHECK_GC(108);
+    py::print(snk_u, snk_u_1, _str_1);  SNK_DROP(_str_1); SNK_CHECK_GC(108);
     // L109: shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
     Shape* shape_1 = py::init_rooted(py::make<Shape>(), "a", 3);
             SNK_KEEP(shape_1); SNK_CHECK_GC(109);
@@ -396,18 +394,17 @@ void main()
     SNK_REQUIRE(shapes.item(0, item_1), 110);  SNK_KEEP(item_1);
     Shape* shape_2 = py::init_rooted(shape_obj.make(), "a", 3);
             SNK_KEEP(shape_2); SNK_CHECK_GC(110);
-    bool snk_u_3 = item_1->eq_(shape_2);  SNK_KEEP(shape_2); SNK_DROP(item_1, shape_2);
+    bool snk_u_3 = item_1->eq_(shape_2);  SNK_DROP(item_1, shape_2);
     Shape* item_2 = nullptr;
     SNK_REQUIRE(shapes.item(1, item_2), 110);  SNK_KEEP(item_2);
     Shape* polygon_2 = py::init_rooted(polygon_obj.make(), "a", 3, "red");
             SNK_KEEP(polygon_2); SNK_CHECK_GC(110);
-    bool snk_u_4 = item_2->eq_(polygon_2);  SNK_KEEP(polygon_2); SNK_DROP(item_2, polygon_2);
+    bool snk_u_4 = item_2->eq_(polygon_2);  SNK_DROP(item_2, polygon_2);
     py::print(snk_u_2, snk_u_3, snk_u_4);  SNK_GC();
     // L111: print(Shape("a", 3) in shapes)
     Shape* shape_3 = py::init_rooted(py::make<Shape>(), "a", 3);
             SNK_KEEP(shape_3); SNK_CHECK_GC(111);
-    py::print(py::py_contains(shapes, shape_3));
-            SNK_KEEP(shape_3, shapes); SNK_DROP(shape_3, shapes); SNK_GC();
+    py::print(py::py_contains(shapes, shape_3));  SNK_DROP(shape_3, shapes); SNK_GC();
     Node* root = py::init_rooted(py::make<Node>(), 1, nullptr);  SNK_KEEP(root); SNK_GC();
     Leaf* leaf = py::init_rooted(py::make<Leaf>(), 2, root, 0.5);
             SNK_KEEP(leaf); SNK_DROP(root); SNK_GC();
@@ -417,8 +414,7 @@ void main()
             SNK_KEEP(print_arg2_3); SNK_GC();
     str print_text0_3 = leaf->str_();  SNK_DROP(leaf); SNK_CHECK(114);
     str print_text2 = print_arg2_3->str_();  SNK_DROP(print_arg2_3); SNK_CHECK(114);
-    py::print(print_text0_3, print_arg1_3, print_text2);
-            SNK_KEEP(print_arg1_3); SNK_DROP(print_arg1_3); SNK_CHECK_GC(114);
+    py::print(print_text0_3, print_arg1_3, print_text2);  SNK_DROP(print_arg1_3); SNK_CHECK_GC(114);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

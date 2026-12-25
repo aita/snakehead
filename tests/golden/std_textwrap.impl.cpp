@@ -46,7 +46,7 @@ void main()
     // L7: print(repr(textwrap.dedent("    a\n      b\n    c\n")))
     str dedent_1 = ::snk::textwrap::dedent("    a\n      b\n    c\n");
             SNK_KEEP(dedent_1); SNK_CHECK_GC(7);
-    py::print(py::repr(dedent_1));  SNK_KEEP(dedent_1); SNK_DROP(dedent_1); SNK_CHECK_GC(7);
+    py::print(py::repr(dedent_1));  SNK_DROP(dedent_1); SNK_CHECK_GC(7);
     // L8: print(repr(textwrap.dedent("  x\n\n  y")), repr(textwrap.dedent("\ta\n\tb")),
     //         repr(textwrap.dedent("  a\n\tb")))
     str dedent_2 = ::snk::textwrap::dedent("  x\n\n  y");  SNK_CHECK(8);
@@ -55,8 +55,7 @@ void main()
     str snk_u_1 = py::repr(dedent_3);  SNK_KEEP(snk_u_1); SNK_GC();
     str dedent_4 = ::snk::textwrap::dedent("  a\n\tb");  SNK_CHECK(8);
     str snk_u_2 = py::repr(dedent_4);  SNK_KEEP(snk_u_2); SNK_GC();
-    py::print(snk_u, snk_u_1, snk_u_2);
-            SNK_KEEP(snk_u, snk_u_1, snk_u_2); SNK_DROP(snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(8);
+    py::print(snk_u, snk_u_1, snk_u_2);  SNK_DROP(snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(8);
     // L9: print(repr(textwrap.dedent("   \n  a\n    \n  b  ")), repr(textwrap.dedent("")),
     //         repr(textwrap.dedent("no indent\n  here")))
     str dedent_5 = ::snk::textwrap::dedent("   \n  a\n    \n  b  ");  SNK_CHECK(9);
@@ -65,25 +64,21 @@ void main()
     str snk_u_4 = py::repr(dedent_6);  SNK_KEEP(snk_u_4); SNK_GC();
     str dedent_7 = ::snk::textwrap::dedent("no indent\n  here");  SNK_CHECK(9);
     str snk_u_5 = py::repr(dedent_7);  SNK_KEEP(snk_u_5); SNK_GC();
-    py::print(snk_u_3, snk_u_4, snk_u_5);
-            SNK_KEEP(snk_u_3, snk_u_4, snk_u_5); SNK_DROP(snk_u_3, snk_u_4, snk_u_5);
-            SNK_CHECK_GC(9);
+    py::print(snk_u_3, snk_u_4, snk_u_5);  SNK_DROP(snk_u_3, snk_u_4, snk_u_5); SNK_CHECK_GC(9);
     // L10: print(repr(textwrap.dedent("\t  a\n\t    b\n\t c")), repr(textwrap.dedent("  same\n
     //         same")))
     str dedent_8 = ::snk::textwrap::dedent("\t  a\n\t    b\n\t c");  SNK_CHECK(10);
     str snk_u_6 = py::repr(dedent_8);  SNK_KEEP(snk_u_6); SNK_GC();
     str dedent_9 = ::snk::textwrap::dedent("  same\n  same");  SNK_CHECK(10);
     str snk_u_7 = py::repr(dedent_9);  SNK_KEEP(snk_u_7); SNK_GC();
-    py::print(snk_u_6, snk_u_7);
-            SNK_KEEP(snk_u_6, snk_u_7); SNK_DROP(snk_u_6, snk_u_7); SNK_CHECK_GC(10);
+    py::print(snk_u_6, snk_u_7);  SNK_DROP(snk_u_6, snk_u_7); SNK_CHECK_GC(10);
     // L11: print(repr(textwrap.indent("a\nb\n\n  \nc", "> ")), repr(textwrap.indent("a\r\nb",
     //         "+")))
     str indent_1 = ::snk::textwrap::indent("a\nb\n\n  \nc", "> ", nullptr);  SNK_CHECK(11);
     str snk_u_8 = py::repr(indent_1);  SNK_KEEP(snk_u_8); SNK_GC();
     str indent_2 = ::snk::textwrap::indent("a\r\nb", "+", nullptr);  SNK_CHECK(11);
     str snk_u_9 = py::repr(indent_2);  SNK_KEEP(snk_u_9); SNK_GC();
-    py::print(snk_u_8, snk_u_9);
-            SNK_KEEP(snk_u_8, snk_u_9); SNK_DROP(snk_u_8, snk_u_9); SNK_CHECK_GC(11);
+    py::print(snk_u_8, snk_u_9);  SNK_DROP(snk_u_8, snk_u_9); SNK_CHECK_GC(11);
     // L12: print(repr(textwrap.indent("one\ntwo\nthree", "# ", lambda line: line.startswith("t"))),
     //         repr(textwrap.indent("", "x")))
     str indent_3 = ::snk::textwrap::indent("one\ntwo\nthree", "# ", lambda_closure_0{});
@@ -91,16 +86,14 @@ void main()
     str snk_u_10 = py::repr(indent_3);  SNK_KEEP(snk_u_10); SNK_GC();
     str indent_4 = ::snk::textwrap::indent("", "x", nullptr);  SNK_CHECK(12);
     str snk_u_11 = py::repr(indent_4);  SNK_KEEP(snk_u_11); SNK_GC();
-    py::print(snk_u_10, snk_u_11);
-            SNK_KEEP(snk_u_10, snk_u_11); SNK_DROP(snk_u_10, snk_u_11); SNK_CHECK_GC(12);
+    py::print(snk_u_10, snk_u_11);  SNK_DROP(snk_u_10, snk_u_11); SNK_CHECK_GC(12);
     // L13: print(repr(textwrap.indent("x\n", "", lambda line: True)), repr(textwrap.indent("
     //         \n\t\n", "-", lambda line: True)))
     str indent_5 = ::snk::textwrap::indent("x\n", "", lambda_closure_1{});  SNK_CHECK(13);
     str snk_u_12 = py::repr(indent_5);  SNK_KEEP(snk_u_12); SNK_GC();
     str indent_6 = ::snk::textwrap::indent("  \n\t\n", "-", lambda_closure_2{});  SNK_CHECK(13);
     str snk_u_13 = py::repr(indent_6);  SNK_KEEP(snk_u_13); SNK_GC();
-    py::print(snk_u_12, snk_u_13);
-            SNK_KEEP(snk_u_12, snk_u_13); SNK_DROP(snk_u_12, snk_u_13); SNK_CHECK_GC(13);
+    py::print(snk_u_12, snk_u_13);  SNK_DROP(snk_u_12, snk_u_13); SNK_CHECK_GC(13);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

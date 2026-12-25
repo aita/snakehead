@@ -48,10 +48,10 @@ void main()
                     (py::shadow::ErasedWide) held, (std::pair<str, Any>) item21_8);
     // L19: for k in vars(a):
     //          print(k)
-    dict<str, Any> tmp_1 = py::reflect::vars(a);  SNK_KEEP(tmp_1, a); SNK_CHECK_GC(19);
+    dict<str, Any> tmp_1 = py::reflect::vars(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
     for (str k_item_1 : tmp_1) {  SNK_KEEP(k_item_1); SNK_GC();
         k = k_item_1;  SNK_KEEP(k); SNK_POLL(19);
-        py::print(k);  SNK_KEEP(k); SNK_CHECK(20);
+        py::print(k);  SNK_CHECK(20);
     }
             SNK_DROP(tmp_1);
     // L21: for k, v in vars(a.b).items():
@@ -66,7 +66,7 @@ void main()
             std::pair<str, Any> values_1 = item21_8;
             k = values_1.first;  SNK_KEEP(k);
             Any v = values_1.second;
-            py::print(k);  SNK_KEEP(k); SNK_CHECK(22);
+            py::print(k);  SNK_CHECK(22);
         }
     }
 }

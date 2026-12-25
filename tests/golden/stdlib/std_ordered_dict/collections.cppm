@@ -1105,7 +1105,7 @@ template <class K, class V> void OrderedDict<K, V>::snk_u_ZuZusetitem_Zu(K key, 
     //           link = _Link(key)
     //           self._map[key] = link
     //           self._append(link)
-    bool tmp_1 = !this->_d.contains(key);  SNK_KEEP(key); SNK_CHECK(618);
+    bool tmp_1 = !this->_d.contains(key);  SNK_CHECK(618);
     if (tmp_1) {
         Link_<K>* link = py::init(py::make<Link_<K>>(), key);
         this->_map.set(key, link);  SNK_CHECK(620);
@@ -1143,8 +1143,7 @@ template <class K, class V> str OrderedDict<K, V>::repr_()
     SNK_TRY {
         // L635: return f"OrderedDict({self._as_dict()!r})"
         dict<K, V> _as_dict_1 = _as_dict();  SNK_KEEP(_as_dict_1); SNK_CHECK(635);
-        str value_1 = py::format("OrderedDict(", _as_dict_1, ")");
-                SNK_KEEP(_as_dict_1); SNK_CHECK(635);
+        str value_1 = py::format("OrderedDict(", _as_dict_1, ")");  SNK_CHECK(635);
         result = value_1;  SNK_KEEP(result);
     } SNK_FINALLY {
         this->_in_repr = false;
@@ -1198,12 +1197,12 @@ template <class K, class V> void OrderedDict<K, V>::update(Iterator<std::pair<K,
             value = values_1.second;  SNK_KEEP(value);
             snk_u_ZuZusetitem_Zu(key, value);  SNK_CHECK(655);
         }
-                SNK_KEEP(item654_16); SNK_DROP(generator_1, item654_16); SNK_CHECK(654);
+                SNK_DROP(generator_1, item654_16); SNK_CHECK(654);
     }
             SNK_DROP(iterable);
     if (_mapping != none) {
         {
-            auto&& held = (*_mapping).items();  SNK_KEEP(held, _mapping);
+            auto&& held = (*_mapping).items();  SNK_KEEP(held);
             for (std::pair<K, V> item657_16 : held) {  SNK_KEEP(item657_16);
                 // L657: for key, value in _mapping.items():
                 std::pair<K, V> values_2 = item657_16;
@@ -1256,13 +1255,13 @@ template <class K, class V> dict<Int, V> OrderedDict<K, V>::_taken(K key)
 
     // L683: if key not in self._d:
     //           return {}
-    bool tmp_1 = !this->_d.contains(key);  SNK_KEEP(key); SNK_CHECK(683);
+    bool tmp_1 = !this->_d.contains(key);  SNK_CHECK(683);
     if (tmp_1) {
         return dict<Int, V>();
     }
-    V value = this->_d.pop(key);  SNK_KEEP(value, key); SNK_CHECK(685);
+    V value = this->_d.pop(key);  SNK_KEEP(value); SNK_CHECK(685);
     // L686: self._unlink(self._map.pop(key))
-    Link_<K>* tmp_2 = this->_map.pop(key);  SNK_KEEP(key); SNK_CHECK(686);
+    Link_<K>* tmp_2 = this->_map.pop(key);  SNK_CHECK(686);
     _unlink(tmp_2);
     return dict<Int, V>{{0, value}};
 }
@@ -1332,7 +1331,7 @@ template <class K, class V> V OrderedDict<K, V>::setdefault(K key, V default_)
 
     // L728: if key not in self._d:
     //           self[key] = default
-    bool tmp_1 = !this->_d.contains(key);  SNK_KEEP(key); SNK_CHECK(728);
+    bool tmp_1 = !this->_d.contains(key);  SNK_CHECK(728);
     if (tmp_1) {
         snk_u_ZuZusetitem_Zu(key, default_);  SNK_CHECK(729);
     }
@@ -1390,7 +1389,7 @@ template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other
             }
                     SNK_KEEP(elt);
         } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_KEEP(generator_1);
+            py::close_generator(generator_1);
         } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(743);
         list<K> comp_2;  SNK_KEEP(comp_2);
         K elt_2 = py::unset<K>();  SNK_KEEP(elt_2);
@@ -1403,9 +1402,9 @@ template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other
             }
                     SNK_KEEP(elt_2);
         } SNK_FINALLY {
-            py::close_generator(generator_2);  SNK_KEEP(generator_2);
+            py::close_generator(generator_2);
         } SNK_END_GUARD  SNK_DROP(generator_2, elt_2); SNK_CHECK(743);
-        and_1 = py::py_eq(comp, comp_2);  SNK_KEEP(comp, comp_2);
+        and_1 = py::py_eq(comp, comp_2);
     }
     return and_1;
 }

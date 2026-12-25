@@ -119,9 +119,8 @@ bool Globber_select::snk_h_step(str& out)
             if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
                 state = 2;
                 return true;
-            } else {  SNK_KEEP(out);
             }
-                    SNK_GC(); SNK_LEAVE_PASS();
+                    SNK_KEEP(out); SNK_GC(); SNK_LEAVE_PASS();
         } else if (snakehead_glob::_special(part)) {
             // L48: yield from self.select(path + part + (self.sep if at < n else ""), parts, at,
             //         exists)
@@ -132,9 +131,8 @@ bool Globber_select::snk_h_step(str& out)
             if (py::delegate(inner_2, out)) {  SNK_KEEP(out);
                 state = 3;
                 return true;
-            } else {  SNK_KEEP(out);
             }
-                    SNK_GC(); SNK_LEAVE_PASS();
+                    SNK_KEEP(out); SNK_GC(); SNK_LEAVE_PASS();
         } else if (!self->pedantic && !::snk::snakehead_pattern::has_magic(part)) {
             while (at < py::small(n) && !::snk::snakehead_pattern::has_magic(parts[at])) {
                         SNK_GC(); SNK_LEAVE_POLL();
@@ -150,9 +148,8 @@ bool Globber_select::snk_h_step(str& out)
             if (py::delegate(inner_3, out)) {  SNK_KEEP(out);
                 state = 4;
                 return true;
-            } else {  SNK_KEEP(out);
             }
-                    SNK_GC(); SNK_LEAVE_PASS();
+                    SNK_KEEP(out); SNK_GC(); SNK_LEAVE_PASS();
         } else {
             // L55: yield from self._children(path, part, parts, at)
             inner_4 = py::make<snakehead_glob::Globber_Zuchildren>(self, path, part, parts, at);
@@ -160,9 +157,8 @@ bool Globber_select::snk_h_step(str& out)
             if (py::delegate(inner_4, out)) {  SNK_KEEP(out);
                 state = 5;
                 return true;
-            } else {  SNK_KEEP(out);
             }
-                    SNK_GC(); SNK_LEAVE_PASS();
+                    SNK_KEEP(out); SNK_GC(); SNK_LEAVE_PASS();
         }
     }
     state = -1;
@@ -235,9 +231,8 @@ bool Globber_Zurecursive::snk_h_step(str& out)
             if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
                 state = 1;
                 return true;
-            } else {  SNK_KEEP(out);
             }
-                    SNK_GC(); SNK_LEAVE_PASS();
+                    SNK_KEEP(out); SNK_GC(); SNK_LEAVE_PASS();
         }
         stack = list<str>{path};
         while (py::len(stack) != 0) {  SNK_GC(); SNK_LEAVE_POLL();
@@ -289,9 +284,8 @@ bool Globber_Zurecursive::snk_h_step(str& out)
                         if (py::delegate(inner_2, out)) {  SNK_KEEP(out);
                             state = 2;
                             return true;
-                        } else {  SNK_KEEP(out);
                         }
-                                SNK_LEAVE_PASS();
+                                SNK_KEEP(out); SNK_LEAVE_PASS();
                     } else {
                         // L86: yield below
                         out = below;  SNK_KEEP(out);
@@ -389,9 +383,8 @@ bool Globber_Zuchildren::snk_h_step(str& out)
                         if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
                             state = 2;
                             return true;
-                        } else {  SNK_KEEP(out);
                         }
-                                SNK_LEAVE_PASS();
+                                SNK_KEEP(out); SNK_LEAVE_PASS();
                     }
                 }
             }

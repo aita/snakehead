@@ -60,14 +60,14 @@ void ask(Int n, list<str> out_)
     SNK_TRY {
         // L18: out.append(str(down(n)))
         Int down_1 = threads_recursion_limit::down(n);  SNK_KEEP(down_1); SNK_CHECK_GC(18);
-        str tmp_1 = py::to_str(down_1);  SNK_KEEP(tmp_1, down_1); SNK_CHECK_GC(18);
+        str tmp_1 = py::to_str(down_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
         out_.append(tmp_1);  SNK_DROP(tmp_1);
     } SNK_EXCEPT(RecursionError, e) {
         out_.append(py::type_attr_name(py::type_of(e)));  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(n); SNK_PASS();
     // L21: out.append(str(down(100)))
     Int down_2 = threads_recursion_limit::down(100);  SNK_KEEP(down_2); SNK_CHECK_GC(21);
-    str tmp_2 = py::to_str(down_2);  SNK_KEEP(tmp_2, down_2); SNK_CHECK_GC(21);
+    str tmp_2 = py::to_str(down_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
     out_.append(tmp_2);
 }
 
@@ -80,14 +80,14 @@ void run_off(list<str> out_)
     SNK_TRY {
         // L26: out.append(str(endless(0)))
         Int endless_1 = threads_recursion_limit::endless(0);  SNK_KEEP(endless_1); SNK_CHECK_GC(26);
-        str tmp_1 = py::to_str(endless_1);  SNK_KEEP(tmp_1, endless_1); SNK_CHECK_GC(26);
+        str tmp_1 = py::to_str(endless_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
         out_.append(tmp_1);  SNK_DROP(tmp_1);
     } SNK_EXCEPT(RecursionError, e) {
         out_.append(py::type_attr_name(py::type_of(e)));  SNK_GC();
     } SNK_END_TRY
     // L29: out.append(str(down(100)))
     Int down_1 = threads_recursion_limit::down(100);  SNK_KEEP(down_1); SNK_CHECK_GC(29);
-    str tmp_2 = py::to_str(down_1);  SNK_KEEP(tmp_2, down_1); SNK_CHECK_GC(29);
+    str tmp_2 = py::to_str(down_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
     out_.append(tmp_2);
 }
 
@@ -128,8 +128,7 @@ void in_threads(Int n)
         t->join(Optional<double>{py::nothing});  SNK_CHECK(38);
     }
             SNK_DROP(t, ts);
-    py::print(py::sys::getrecursionlimit(), outs);
-            SNK_KEEP(outs); SNK_DROP(outs); SNK_CHECK_GC(39);
+    py::print(py::sys::getrecursionlimit(), outs);  SNK_DROP(outs); SNK_CHECK_GC(39);
 }
 
 // L42: def main() -> None:
@@ -173,7 +172,7 @@ void main()
         t->join(Optional<double>{py::nothing});  SNK_CHECK(53);
     }
             SNK_DROP(t, ts);
-    py::print(outs);  SNK_KEEP(outs); SNK_DROP(outs); SNK_CHECK_GC(54);
+    py::print(outs);  SNK_DROP(outs); SNK_CHECK_GC(54);
 }
 
 // threads_recursion_limit.py's top, which the initialisation runs.

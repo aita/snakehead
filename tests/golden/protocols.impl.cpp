@@ -137,8 +137,7 @@ void main()
     str label_1 = protocols::label<Square*>(sq);  SNK_KEEP(label_1); SNK_CHECK(107);
     str label_2 = protocols::label<Circle*>(c);  SNK_CHECK(107);
     py::print(describe_1, describe_2, label_1, label_2);
-            SNK_KEEP(describe_1, describe_2, label_1); SNK_DROP(describe_1, describe_2, label_1);
-            SNK_CHECK_GC(107);
+            SNK_DROP(describe_1, describe_2, label_1); SNK_CHECK_GC(107);
     Scene* scene = py::init_rooted(scene_obj.make(), py::make<Shape_of<Square*>>(sq));
             SNK_KEEP(scene); SNK_CHECK_GC(108);
     scene->add(py::make<Shape_of<Circle*>>(c));
@@ -161,7 +160,7 @@ void main()
     // L115: print(label(first), describe(first))
     str label_3 = protocols::label<Shape*>(first);  SNK_KEEP(label_3); SNK_CHECK(115);
     str describe_4 = protocols::describe<Shape*>(first);  SNK_DROP(first); SNK_CHECK(115);
-    py::print(label_3, describe_4);  SNK_KEEP(label_3); SNK_DROP(label_3); SNK_CHECK_GC(115);
+    py::print(label_3, describe_4);  SNK_DROP(label_3); SNK_CHECK_GC(115);
     // L116: print(safe_area(Fragile()), safe_area(sq))
     double safe_area_1 = protocols::safe_area<Fragile*>(py::init(fragile_obj.make()));
             SNK_CHECK_GC(116);

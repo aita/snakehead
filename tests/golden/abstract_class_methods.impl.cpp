@@ -110,7 +110,7 @@ void main()
     // L44: print(B().make().p, B.s(5))
     A* make_2 = py::init(b_obj_1.make())->make();  SNK_KEEP(make_2); SNK_CHECK_GC(44);
     Int p_1 = make_2->p();  SNK_KEEP(p_1); SNK_DROP(make_2); SNK_CHECK(44);
-    py::print(p_1, py::class_object<B>()->s(5));  SNK_KEEP(p_1); SNK_CHECK_GC(44);
+    py::print(p_1, py::class_object<B>()->s(5));  SNK_CHECK_GC(44);
 }
 
 // abstract_class_methods.py's top, which the initialisation runs.

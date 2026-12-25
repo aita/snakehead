@@ -97,44 +97,40 @@ void PlainEncoder::value(Any o, Int level)
     list<str> out_ = this->out_;
             SNK_ROOTS(this, o, level, out_, (str) tmp_1, (Int) tmp_3, (str) tmp_4,
                     (list<Any>) tmp_12, (dict<str, Any>) items, (dict<str, Any>) tmp_13);
-    if (py::any_is_str(o)) {  SNK_KEEP(o);
+    if (py::any_is_str(o)) {
         // L125: self.string(o)
-        str tmp_1 = py::unbox_str(o, nullptr);  SNK_KEEP(tmp_1, o); SNK_CHECK_GC(125);
+        str tmp_1 = py::unbox_str(o, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(125);
         string(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(125);
-    } else {  SNK_KEEP(o);
+    } else {
         if (o.is_none()) {
             out_.append("null");
         } else {
-            if (py::any_is_bool(o)) {  SNK_KEEP(o);
+            if (py::any_is_bool(o)) {
                 // L129: out.append("true" if o else "false")
-                bool tmp_2 = py::unbox_bool(o, nullptr);  SNK_KEEP(o); SNK_CHECK_GC(129);
+                bool tmp_2 = py::unbox_bool(o, nullptr);  SNK_CHECK_GC(129);
                 out_.append(tmp_2 ? str("true") : str("false"));  SNK_GC();
-            } else {  SNK_KEEP(o);
-                if (py::any_is_int(o)) {  SNK_KEEP(o);
+            } else {
+                if (py::any_is_int(o)) {
                     // L131: out.append(str(o))
-                    Int tmp_3 = py::unbox_int(o, nullptr);  SNK_KEEP(tmp_3, o); SNK_CHECK_GC(131);
-                    str tmp_4 = py::to_str(tmp_3);  SNK_KEEP(tmp_4, tmp_3); SNK_CHECK_GC(131);
+                    Int tmp_3 = py::unbox_int(o, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(131);
+                    str tmp_4 = py::to_str(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK_GC(131);
                     out_.append(tmp_4);  SNK_DROP(tmp_4);
-                } else {  SNK_KEEP(o);
-                    if (py::any_is_float(o)) {  SNK_KEEP(o);
+                } else {
+                    if (py::any_is_float(o)) {
                         // L133: if not self.allow_nan and (o != o or o == float("inf") or o ==
                         //         float("-inf")):
                         //           raise _Other   # json.encoder's notes name where it is
                         if (!this->allow_nan) {
-                            double tmp_5 = py::unbox_float(o, nullptr);
-                                    SNK_KEEP(o); SNK_CHECK_GC(133);
-                            double tmp_6 = py::unbox_float(o, nullptr);
-                                    SNK_KEEP(o); SNK_CHECK_GC(133);
+                            double tmp_5 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(133);
+                            double tmp_6 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(133);
                             bool or_1 = tmp_5 != tmp_6;
                             if (!or_1) {
-                                double tmp_7 = py::unbox_float(o, nullptr);
-                                        SNK_KEEP(o); SNK_CHECK_GC(133);
+                                double tmp_7 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(133);
                                 double tmp_8 = py::parse_float("inf");  SNK_CHECK_GC(133);
                                 or_1 = tmp_7 == tmp_8;
                             }
                             if (!or_1) {
-                                double tmp_9 = py::unbox_float(o, nullptr);
-                                        SNK_KEEP(o); SNK_CHECK_GC(133);
+                                double tmp_9 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(133);
                                 double tmp_10 = py::parse_float("-inf");  SNK_CHECK_GC(133);
                                 or_1 = tmp_9 == tmp_10;
                             }
@@ -144,31 +140,30 @@ void PlainEncoder::value(Any o, Int level)
                             }
                         }
                         // L135: out.append(float_text(o, True))
-                        double tmp_11 = py::unbox_float(o, nullptr);
-                                SNK_KEEP(o); SNK_CHECK_GC(135);
+                        double tmp_11 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(135);
                         str float_text_1 = _encode::float_text(tmp_11, true);  SNK_CHECK(135);
                         out_.append(float_text_1);
-                    } else {  SNK_KEEP(o);
-                        if (py::any_is_list(o)) {  SNK_KEEP(o);
+                    } else {
+                        if (py::any_is_list(o)) {
                             // L137: self.array(o, level)
                             list<Any> tmp_12 = py::unbox_list(o, nullptr);
-                                    SNK_KEEP(tmp_12, o); SNK_CHECK_GC(137);
+                                    SNK_KEEP(tmp_12); SNK_CHECK_GC(137);
                             array(tmp_12, level);  SNK_DROP(tmp_12); SNK_CHECK(137);
-                        } else {  SNK_KEEP(o);
-                            if (py::any_is_dict(o)) {  SNK_KEEP(o);
+                        } else {
+                            if (py::any_is_dict(o)) {
                                 dict<str, Any> items = py::unset<dict<str, Any>>();
                                         SNK_KEEP(items);
                                 SNK_TRY {
                                     // L140: items: dict[str, Any] = o
                                     dict<str, Any> tmp_13 = py::unbox_dict(o, nullptr);
-                                            SNK_KEEP(tmp_13, o); SNK_CHECK_GC(140);
+                                            SNK_KEEP(tmp_13); SNK_CHECK_GC(140);
                                     items = tmp_13;  SNK_KEEP(items); SNK_DROP(tmp_13);
                                 } SNK_EXCEPT(TypeError) {
                                     // L142: raise _Other from None
                                     SNK_RAISE(py::with_cause(py::make<Other_>(), nullptr), 142);
                                 } SNK_END_TRY
                                 object(items, level);  SNK_DROP(items); SNK_CHECK_GC(143);
-                            } else {  SNK_KEEP(o);
+                            } else {
                                 // L145: raise _Other
                                 SNK_RAISE(py::make<Other_>(), 145);
                             }
@@ -210,10 +205,10 @@ void PlainEncoder::array(list<Any> items, Int level)
                     (Any) o, (str) value_2);
     if (indent != none) {
         // L158: newline = "\n" + indent * (level + 1)
-        str value_1 = *indent * (level + 1);  SNK_KEEP(value_1, indent); SNK_CHECK_GC(158);
+        str value_1 = *indent * (level + 1);  SNK_KEEP(value_1); SNK_CHECK_GC(158);
         str newline = "\n" + value_1;  SNK_KEEP(newline); SNK_DROP(value_1); SNK_GC();
         separator = py::own::append(separator, separator_room, newline);
-                SNK_KEEP(separator, newline, separator); SNK_GC();
+                SNK_KEEP(separator); SNK_GC();
         out_.append(newline);  SNK_DROP(newline);
     }
     bool first = true;
@@ -228,7 +223,7 @@ void PlainEncoder::array(list<Any> items, Int level)
             SNK_DROP(items, separator);
     if (indent != none) {
         // L169: out.append("\n" + indent * level)
-        str value_2 = *indent * level;  SNK_KEEP(value_2, indent); SNK_CHECK_GC(169);
+        str value_2 = *indent * level;  SNK_KEEP(value_2); SNK_CHECK_GC(169);
         out_.append("\n" + value_2);  SNK_DROP(value_2); SNK_GC();
     }
     out_.append("]");
@@ -259,10 +254,10 @@ void PlainEncoder::object(dict<str, Any> items, Int level)
                     (str) value_2);
     if (indent != none) {
         // L183: newline = "\n" + indent * (level + 1)
-        str value_1 = *indent * (level + 1);  SNK_KEEP(value_1, indent); SNK_CHECK_GC(183);
+        str value_1 = *indent * (level + 1);  SNK_KEEP(value_1); SNK_CHECK_GC(183);
         str newline = "\n" + value_1;  SNK_KEEP(newline); SNK_DROP(value_1); SNK_GC();
         separator = py::own::append(separator, separator_room, newline);
-                SNK_KEEP(separator, newline, separator); SNK_GC();
+                SNK_KEEP(separator); SNK_GC();
         out_.append(newline);  SNK_DROP(newline);
     }
     bool first = true;
@@ -296,7 +291,7 @@ void PlainEncoder::object(dict<str, Any> items, Int level)
             SNK_DROP(separator); SNK_CHECK(189);
     if (indent != none) {
         // L198: out.append("\n" + indent * level)
-        str value_2 = *indent * level;  SNK_KEEP(value_2, indent); SNK_CHECK_GC(198);
+        str value_2 = *indent * level;  SNK_KEEP(value_2); SNK_CHECK_GC(198);
         out_.append("\n" + value_2);  SNK_DROP(value_2); SNK_GC();
     }
     out_.append("}");

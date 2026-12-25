@@ -278,7 +278,7 @@ template <class T> T largest(list<T> xs)
     for (T x : tmp_1) {  SNK_KEEP(x); SNK_GC_POLL(118);
         // L119: if x > best:
         //           best = x
-        bool order_1 = py::param_gt<T>(x, best);  SNK_KEEP(x, best); SNK_CHECK(119);
+        bool order_1 = py::param_gt<T>(x, best);  SNK_CHECK(119);
         if (order_1) {
             best = x;  SNK_KEEP(best);
         }

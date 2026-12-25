@@ -63,7 +63,7 @@ void shown(str path)
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(11);
+            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(11);
     SNK_WITH(tmp_1, 11, ::snk::io::TextIOWrapper* f) {
                 SNK_KEEP(f);
         str line;  SNK_KEEP(line);
@@ -86,7 +86,7 @@ void shown(str path)
             }
             py::print_with(" ", "",
                     ::snk::os::path::basename(std::variant<::snk::snakehead_files::PathLike*, str>{
-                    std::in_place_index<1>, path}), line);  SNK_KEEP(line); SNK_CHECK(17);
+                    std::in_place_index<1>, path}), line);  SNK_CHECK(17);
         }
                 SNK_KEEP(line); SNK_CHECK(12);
     } SNK_END_WITH  SNK_PASS();
@@ -163,7 +163,7 @@ void kinds(str d)
                 "é\n");  SNK_KEEP(made_25_37_); SNK_GC();
         if (made_25_37_ != none) {
             ::snk::_snakehead_log::_deliver(*made_25_37_, "log_file", 20, "one", "log_file.py", 25,
-                    "kinds");  SNK_KEEP(made_25_37_); SNK_CHECK_GC(25);
+                    "kinds");  SNK_CHECK_GC(25);
         }
                 SNK_DROP(made_25_37_);
     }
@@ -178,7 +178,7 @@ void kinds(str d)
                     SNK_KEEP(made_29_33_); SNK_GC();
             if (made_29_33_ != none) {
                 ::snk::_snakehead_log::_deliver(*made_29_33_, "log_file", 40, "two", "log_file.py",
-                        29, "kinds");  SNK_KEEP(made_29_33_); SNK_CHECK_GC(29);
+                        29, "kinds");  SNK_CHECK_GC(29);
             }
                     SNK_DROP(made_29_33_);
         }
@@ -200,7 +200,7 @@ void kinds(str d)
                 SNK_KEEP(made_32_24_); SNK_GC();
         if (made_32_24_ != none) {
             ::snk::_snakehead_log::_deliver(*made_32_24_, "log_file", 30, "three", "log_file.py",
-                    32, "kinds");  SNK_KEEP(made_32_24_); SNK_CHECK_GC(32);
+                    32, "kinds");  SNK_CHECK_GC(32);
         }
                 SNK_DROP(made_32_24_);
     }
@@ -243,10 +243,10 @@ void sizes(str d)
             if (py::log::on<"log_file", 20>()) {
                 Optional<dict<str, Any>> made_41_40_ =
                         py::log::emit("log_file", 20, "m", "i pad", "log_file.py", 41, "sizes", i,
-                        pad_41_40_);  SNK_KEEP(made_41_40_, pad_41_40_);
+                        pad_41_40_);  SNK_KEEP(made_41_40_);
                 if (made_41_40_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_41_40_, "log_file", 20, "m",
-                            "log_file.py", 41, "sizes");  SNK_KEEP(made_41_40_); SNK_CHECK(41);
+                            "log_file.py", 41, "sizes");  SNK_CHECK(41);
                 }
                         SNK_DROP(made_41_40_);
             }
@@ -257,10 +257,10 @@ void sizes(str d)
     if (py::log::on<"log_file", 20>()) {
         Optional<dict<str, Any>> made_42_52_ =
                 py::log::emit("log_file", 20, "longer than all of it", "pad", "log_file.py", 42,
-                "sizes", pad_42_52_);  SNK_KEEP(made_42_52_, pad_42_52_); SNK_GC();
+                "sizes", pad_42_52_);  SNK_KEEP(made_42_52_); SNK_GC();
         if (made_42_52_ != none) {
             ::snk::_snakehead_log::_deliver(*made_42_52_, "log_file", 20, "longer than all of it",
-                    "log_file.py", 42, "sizes");  SNK_KEEP(made_42_52_); SNK_CHECK_GC(42);
+                    "log_file.py", 42, "sizes");  SNK_CHECK_GC(42);
         }
                 SNK_DROP(made_42_52_);
     }
@@ -271,7 +271,7 @@ void sizes(str d)
                 SNK_KEEP(made_43_21_); SNK_GC();
         if (made_43_21_ != none) {
             ::snk::_snakehead_log::_deliver(*made_43_21_, "log_file", 20, "after", "log_file.py",
-                    43, "sizes");  SNK_KEEP(made_43_21_); SNK_CHECK_GC(43);
+                    43, "sizes");  SNK_CHECK_GC(43);
         }
                 SNK_DROP(made_43_21_);
     }
@@ -289,7 +289,7 @@ void sizes(str d)
     }
             SNK_DROP(listdir_1);
     comp.sort(false);  SNK_GC();
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(44);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(44);
     {
         auto&& held = list<str>{"r.log.2", "r.log.1", "r.log"};  SNK_KEEP(held);
         for (str name : held) {  SNK_KEEP(name); SNK_GC_POLL(45);
@@ -332,10 +332,10 @@ void sizes(str d)
                         Int tmp_4 = line.index(",\"file\"");  SNK_CHECK(47);
                         value_1 = tmp_4;  SNK_KEEP(value_1);
                     }
-                    comp_2.append(line.slice(tmp_2, value_1));  SNK_KEEP(tmp_2, value_1);
+                    comp_2.append(line.slice(tmp_2, value_1));
                 }
-                        SNK_KEEP(line); SNK_DROP(TextIOWrapper_iter_1, line); SNK_CHECK(47);
-                py::print(name, comp_2);  SNK_KEEP(name, comp_2); SNK_DROP(comp_2); SNK_CHECK(47);
+                        SNK_DROP(TextIOWrapper_iter_1, line); SNK_CHECK(47);
+                py::print(name, comp_2);  SNK_DROP(comp_2); SNK_CHECK(47);
             } SNK_END_WITH  SNK_PASS();
         }
     }
@@ -365,7 +365,7 @@ void moved(str d)
                 SNK_KEEP(made_53_21_); SNK_GC();
         if (made_53_21_ != none) {
             ::snk::_snakehead_log::_deliver(*made_53_21_, "log_file", 20, "first", "log_file.py",
-                    53, "moved");  SNK_KEEP(made_53_21_); SNK_CHECK_GC(53);
+                    53, "moved");  SNK_CHECK_GC(53);
         }
                 SNK_DROP(made_53_21_);
     }
@@ -379,8 +379,7 @@ void moved(str d)
                 "moved");  SNK_KEEP(made_55_44_); SNK_GC();
         if (made_55_44_ != none) {
             ::snk::_snakehead_log::_deliver(*made_55_44_, "log_file", 20,
-                    "into the file that was moved", "log_file.py", 55, "moved");
-                    SNK_KEEP(made_55_44_); SNK_CHECK_GC(55);
+                    "into the file that was moved", "log_file.py", 55, "moved");  SNK_CHECK_GC(55);
         }
                 SNK_DROP(made_55_44_);
     }
@@ -397,7 +396,7 @@ void moved(str d)
                 SNK_KEEP(made_57_30_); SNK_GC();
         if (made_57_30_ != none) {
             ::snk::_snakehead_log::_deliver(*made_57_30_, "log_file", 20, "into a new one",
-                    "log_file.py", 57, "moved");  SNK_KEEP(made_57_30_); SNK_CHECK_GC(57);
+                    "log_file.py", 57, "moved");  SNK_CHECK_GC(57);
         }
                 SNK_DROP(made_57_30_);
     }
@@ -430,7 +429,7 @@ void relative(str d)
                 SNK_KEEP(made_67_17_); SNK_GC();
         if (made_67_17_ != none) {
             ::snk::_snakehead_log::_deliver(*made_67_17_, "log_file", 20, "a", "log_file.py", 67,
-                    "relative");  SNK_KEEP(made_67_17_); SNK_CHECK_GC(67);
+                    "relative");  SNK_CHECK_GC(67);
         }
                 SNK_DROP(made_67_17_);
     }
@@ -441,7 +440,7 @@ void relative(str d)
                 SNK_KEEP(made_68_17_); SNK_GC();
         if (made_68_17_ != none) {
             ::snk::_snakehead_log::_deliver(*made_68_17_, "log_file", 20, "b", "log_file.py", 68,
-                    "relative");  SNK_KEEP(made_68_17_); SNK_CHECK_GC(68);
+                    "relative");  SNK_CHECK_GC(68);
         }
                 SNK_DROP(made_68_17_);
     }
@@ -485,7 +484,7 @@ void fails(str d)
                 str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
                 str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK(78);
                 py::print(snk_u, tmp_1.replace(py::repr(d).slice(1, -1), "D"));
-                        SNK_KEEP(d, snk_u); SNK_DROP(snk_u, tmp_1); SNK_CHECK(78);
+                        SNK_DROP(snk_u, tmp_1); SNK_CHECK(78);
             } SNK_END_TRY
         }
     }
@@ -498,7 +497,7 @@ void fails(str d)
     } SNK_EXCEPT(ValueError, e) {
         // L82: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(82);
-        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(82);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(82);
     } SNK_END_TRY
     // L83: print(os.path.exists(os.path.join(d, "x")))
     bool exists_1 = ::snk::posixpath::exists(
@@ -533,7 +532,7 @@ void fails(str d)
                 SNK_KEEP(made_88_17_); SNK_GC();
         if (made_88_17_ != none) {
             ::snk::_snakehead_log::_deliver(*made_88_17_, "log_file", 20, "a", "log_file.py", 88,
-                    "fails");  SNK_KEEP(made_88_17_); SNK_CHECK_GC(88);
+                    "fails");  SNK_CHECK_GC(88);
         }
                 SNK_DROP(made_88_17_);
     }
@@ -544,7 +543,7 @@ void fails(str d)
                 SNK_KEEP(made_89_17_); SNK_GC();
         if (made_89_17_ != none) {
             ::snk::_snakehead_log::_deliver(*made_89_17_, "log_file", 20, "b", "log_file.py", 89,
-                    "fails");  SNK_KEEP(made_89_17_); SNK_CHECK_GC(89);
+                    "fails");  SNK_CHECK_GC(89);
         }
                 SNK_DROP(made_89_17_);
     }

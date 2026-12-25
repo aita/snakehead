@@ -86,14 +86,14 @@ f 216 222 99 show
 245 109 b.label = "late"
 247 110 show("Lazy", b)
 249 111 setattr(b, ["x"][0], 3)
-251 112 show("Lazy", b)
-253 113 b.y = 8
-254 114 show("Lazy", b)
-258 115 show("Twice", Twice(0))
-263 116 show("Twice", Twice(1))
-268 117 show("Early", Early())
-272 118 show("Point", Point(4))
-276 119 show("Leaf", Leaf(True))
-281 120 show("Leaf", Leaf(False))
-286 121 show("Mid", Mid())
-f 226 289 103 main
+250 112 show("Lazy", b)
+252 113 b.y = 8
+253 114 show("Lazy", b)
+257 115 show("Twice", Twice(0))
+262 116 show("Twice", Twice(1))
+267 117 show("Early", Early())
+271 118 show("Point", Point(4))
+275 119 show("Leaf", Leaf(True))
+280 120 show("Leaf", Leaf(False))
+285 121 show("Mid", Mid())
+f 226 288 103 main

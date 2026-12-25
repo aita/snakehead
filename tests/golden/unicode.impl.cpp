@@ -72,10 +72,10 @@ Int block(Int start, Int stop)
     {
         Int c;  SNK_KEEP(c);
         for (; c_range_1.next(c); ) {  SNK_KEEP(c); SNK_KEEP_MOVED(c_range_1); SNK_GC_POLL(31);
-            str ch = py::chr(c);  SNK_KEEP(ch, c); SNK_CHECK(32);
+            str ch = py::chr(c);  SNK_KEEP(ch); SNK_CHECK(32);
             {
                 auto&& held = list<str>{ch, "A" + ch, ch + "Σ", "AΣ" + ch,
-                        py::format("a", ch, "b")};  SNK_KEEP(held, ch);
+                        py::format("a", ch, "b")};  SNK_KEEP(held);
                 for (str s : held) {  SNK_KEEP(s); SNK_GC_POLL(33);
                     h = unicode::mix(h, s.upper());  SNK_KEEP(h); SNK_CHECK(34);
                     h = unicode::mix(h, s.lower());  SNK_KEEP(h); SNK_CHECK(35);
@@ -254,12 +254,12 @@ void main()
                     (Int) snk_u_6);
     for (str w : words) {  SNK_KEEP(w); SNK_GC_POLL(67);
         py::print(py::repr(w), w.upper(), w.lower(), w.title(), w.capitalize(), w.swapcase(),
-                w.casefold());  SNK_KEEP(w); SNK_CHECK(68);
+                w.casefold());  SNK_CHECK(68);
         // L69: print("   ", flags(w), len(w.upper()), len(w.lower()), w.upper().lower() ==
         //         w.lower())
         Int flags_1 = unicode::flags(w);  SNK_KEEP(flags_1); SNK_CHECK(69);
         py::print("   ", flags_1, py::len(w.upper()), py::len(w.lower()),
-                w.upper().lower() == w.lower());  SNK_KEEP(flags_1); SNK_CHECK(69);
+                w.upper().lower() == w.lower());  SNK_CHECK(69);
     }
             SNK_DROP(words);
     for (str d : digits) {  SNK_KEEP(d); SNK_GC_POLL(70);
@@ -271,8 +271,7 @@ void main()
         bool snk_u_3 = d.isalnum_();
         bool snk_u_4 = d.isalpha_();
         Int flags_2 = unicode::flags(d);  SNK_CHECK(71);
-        py::print(d, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, flags_2);
-                SNK_KEEP(d); SNK_CHECK(71);
+        py::print(d, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, flags_2);  SNK_CHECK(71);
     }
             SNK_DROP(digits);
     py::print(str("ß").upper() == "SS", str("ΟΔΟΣ").lower(), str("ǅ").swapcase(),
@@ -294,7 +293,7 @@ void main()
             SNK_KEEP(k_from_1, k_to_1);
     if (k_cut_1) {
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                SNK_KEEP(k_range_1, k_from_1, k_to_1); SNK_GC();
+                SNK_KEEP(k_range_1); SNK_GC();
         Int k_big_1;  SNK_KEEP(k_big_1);
         for (; k_range_1.next(k_big_1); ) {
                     SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(77);
@@ -302,7 +301,7 @@ void main()
             Int snk_u_5 = starts.unchecked(k_big_1.value());  SNK_KEEP(snk_u_5);
             Int block_1 = unicode::block(starts.unchecked(k_big_1.value()),
                     stops.unchecked(k_big_1.value()));  SNK_CHECK(78);
-            py::print(snk_u_5, block_1);  SNK_KEEP(snk_u_5); SNK_CHECK(78);
+            py::print(snk_u_5, block_1);  SNK_CHECK(78);
         }
                 SNK_GC();
     } else {
@@ -313,7 +312,7 @@ void main()
                 Int snk_u_6 = starts.unchecked(k);  SNK_KEEP(snk_u_6);
                 Int block_2 = unicode::block(starts.unchecked(k), stops.unchecked(k));
                         SNK_CHECK(78);
-                py::print(snk_u_6, block_2);  SNK_KEEP(snk_u_6); SNK_CHECK(78);
+                py::print(snk_u_6, block_2);  SNK_CHECK(78);
             }
         }
     }

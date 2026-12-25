@@ -87,7 +87,7 @@ void snk_h_top()
             Int a_1 = int_negate_constants::a;
             Int snk_u = int_negate_constants::f(a_1, 2);  SNK_KEEP(snk_u);
             Int a_2 = int_negate_constants::a;  SNK_KEEP(a_2);
-            py::print(snk_u, int_negate_constants::f(a_2, 100));  SNK_KEEP(snk_u); SNK_CHECK(15);
+            py::print(snk_u, int_negate_constants::f(a_2, 100));  SNK_CHECK(15);
         }
     }
     {

@@ -28,8 +28,7 @@ void main()
     list<double> scale_2 = constrained_default::scale<double>(list<double>{1.5}, 3);
             SNK_KEEP(scale_2); SNK_CHECK(14);
     list<Int> scale_3 = constrained_default::scale<Int>(list<Int>{4}, 0);  SNK_CHECK(14);
-    py::print(scale_1, scale_2, scale_3);
-            SNK_KEEP(scale_1, scale_2); SNK_DROP(scale_1, scale_2); SNK_CHECK_GC(14);
+    py::print(scale_1, scale_2, scale_3);  SNK_DROP(scale_1, scale_2); SNK_CHECK_GC(14);
     // L15: print(shift(1, 2), shift(1.5, 2.0, 2), shift(2, 3, label="t"))
     Int shift_1 = constrained_default::shift<Int>(1, 2, 1, "s");  SNK_CHECK(15);
     double shift_2 = constrained_default::shift<double>(1.5, 2.0, 2, "s");  SNK_CHECK(15);

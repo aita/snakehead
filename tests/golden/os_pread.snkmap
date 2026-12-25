@@ -108,26 +108,26 @@ file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1592 48 def check_signals() -> None:
 1601 53 def taken(n: int) -> bytes:
 1606 55 return ffi.buffer(lib.sys_data(), n)[:]
-1619 58 def _text(code: int) -> str:
-1624 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1638 62 def os_error(code: int) -> OSError:
-1643 64 if code <= -65536:
-1645 65 return OSError(0, _text(code), None, -code - 65536)
-1652 66 return OSError(-code, _text(code))
-1659 69 def path_error(code: int, path: str) -> OSError:
-1664 70 if code <= -65536:
-1666 71 return OSError(0, _text(code), path, -code - 65536)
-1673 72 return OSError(-code, _text(code), path)
-1682 81 def encode_path(path: str) -> bytes:
-1687 84 if "\0" in path:
-1690 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1699 86 if lib.sys_is_windows():
-1704 87 return path.encode("utf-8", "surrogatepass")
-1709 88 return path.encode("utf-8", "surrogateescape")
-1716 91 def decode_name(name: bytes) -> str:
-1722 93 if lib.sys_is_windows():
-1727 94 return name.decode("utf-8", "surrogatepass")
-1731 95 return name.decode("utf-8", "surrogateescape")
+1618 58 def _text(code: int) -> str:
+1623 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1637 62 def os_error(code: int) -> OSError:
+1642 64 if code <= -65536:
+1644 65 return OSError(0, _text(code), None, -code - 65536)
+1651 66 return OSError(-code, _text(code))
+1658 69 def path_error(code: int, path: str) -> OSError:
+1663 70 if code <= -65536:
+1665 71 return OSError(0, _text(code), path, -code - 65536)
+1672 72 return OSError(-code, _text(code), path)
+1681 81 def encode_path(path: str) -> bytes:
+1686 84 if "\0" in path:
+1689 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1698 86 if lib.sys_is_windows():
+1703 87 return path.encode("utf-8", "surrogatepass")
+1707 88 return path.encode("utf-8", "surrogateescape")
+1713 91 def decode_name(name: bytes) -> str:
+1719 93 if lib.sys_is_windows():
+1724 94 return name.decode("utf-8", "surrogatepass")
+1728 95 return name.decode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 494 54 class UnsupportedOperation(OSError):
 507 90 class IOBase:
@@ -238,948 +238,948 @@ l 1658 1659
 1890 463 self._flags = flags
 1891 464 self._seekable = -1
 1894 465 fd = _open_path(name, flags, closefd) if isinstance(name, str) else _checked_descriptor(name)
-1907 467 self._waits = lib.sys_check(fd)
-1911 468 self._file = ffi.gc(lib.file_new(fd, 1 if closefd else 0, self._waits), lib.file_free)
-1918 469 if lib.file_crowded():
-1921 472 _request_collection()
-1923 473 self._fd = fd
-1924 474 self._closed = False
-1925 475 if flags & _APPEND:
-1926 479 lib.sys_seek(fd, 0, 2)
-1934 481 def write_only(self) -> None:
-1936 483 self._flags &= ~_READ
-1940 485 def shown_name(self) -> str:
-1944 486 name = self._name
-1946 487 return repr(name) if isinstance(name, str) else repr(name)
-1958 490 def name(self) -> str:
-1962 492 name = self._name
-1963 493 if isinstance(name, str):
-1964 494 return name
-1968 496 raise TypeError("the name of a file opened by its descriptor is an int, not a str: read fileno()")
-1976 498 def _check_closed(self) -> None:
-1980 499 if self._closed:
-1982 500 raise ValueError("I/O operation on closed file")
-1988 502 def __enter__(self) -> "FileIO":
-1992 503 self._check_closed()
-1993 504 return self
-1998 507 def mode(self) -> str:
-2000 509 f = self._flags
-2001 510 if f & _EXCL:
-2002 511 return "xb+" if f & _READ else "xb"
-2004 512 if f & _APPEND:
-2005 513 return "ab+" if f & _READ else "ab"
-2007 514 if f & _READ:
-2008 515 return "rb+" if f & _WRITE else "rb"
-2010 516 return "wb"
-2014 518 def __repr__(self) -> str:
-2019 519 if self._closed:
-2020 520 return "<_io.FileIO [closed]>"
-2025 521 return f"<_io.FileIO name={self.shown_name()} mode={self.mode!r} closefd={self.closefd}>"
-2032 523 def fileno(self) -> int:
-2036 525 self._check_closed()
-2037 526 return self._fd
-2042 528 def isatty(self) -> bool:
-2046 530 self._check_closed()
-2048 531 return lib.sys_isatty(self._fd) != 0
-2055 533 def readable(self) -> bool:
-2059 535 self._check_closed()
-2060 536 return self._flags & _READ != 0
-2065 538 def writable(self) -> bool:
-2069 540 self._check_closed()
-2070 541 return self._flags & _WRITE != 0
-2075 543 def seekable(self) -> bool:
-2079 545 self._check_closed()
-2080 546 if self._seekable < 0:
-2082 547 found = 1 if lib.sys_seek(self._fd, 0, 1) >= 0 else 0
-2086 548 self._check_closed()   # (another thread may have closed it before the question)
-2087 549 self._seekable = found
-2089 550 return self._seekable == 1
-2102 552 def seek(self, offset: int, whence: int = 0, /) -> int:
-2106 563 self._check_closed()
-2107 564 r = lib.sys_seek(self._fd, offset, whence)
-2110 565 if r < 0:
-2112 566 raise os_error(r)
-2115 567 return r
-2122 569 def tell(self) -> int:
-2127 574 return self.seek(0, 1)
-2136 576 def truncate(self, size: int | None = None, /) -> int:
-2140 582 self._check_closed()
-2142 583 if not self._flags & _WRITE:
-2144 584 raise UnsupportedOperation("File not open for writing")
-2148 585 n = self.tell() if size is None else size
-2157 586 r = lib.sys_truncate(self._fd, n)
-2159 587 while r == EINTR:
-2160 588 check_signals()
-2161 589 r = lib.sys_truncate(self._fd, n)
-2164 590 if r < 0:
-2166 591 raise os_error(r)
-2169 592 return n
-2174 594 def _take(self, n: int) -> bytes:
-2178 596 if n >= 16384 and self._waits == 0:
-2180 597 return self._once(n)
-2183 598 r = lib.sys_read(self._fd, n, self._waits)
-2186 599 while r == EINTR:
-2187 600 check_signals()
-2188 601 r = lib.sys_read(self._fd, n, self._waits)
-2193 602 if r < 0:
-2195 603 raise os_error(r)
-2198 604 if self._waits != 0:
-2199 605 check_signals()   # (one that came with the last bytes)
-2202 606 return ffi.buffer(lib.sys_data(), r)[:]
-2211 608 def _once(self, n: int) -> bytes:
-2217 610 if n > 262144:
-2220 611 n = min(n, max(lib.sys_size_left(self._fd) + 1, 65536))   # (no room for more than there is)
-2224 612 data = bytes(n)
-2226 613 r = lib.sys_read_to(self._fd, data, 0, n)
-2231 614 while r == EINTR:
-2232 615 check_signals()
-2234 616 r = lib.sys_read_to(self._fd, data, 0, n)
-2240 617 if r < 0:
-2242 618 raise os_error(r)
-2245 619 return data if r == n else data[:r]
-2250 621 def _take_into(self, buffer: bytearray) -> int:
-2254 623 n = len(buffer)
-2255 624 r = lib.sys_read(self._fd, n, self._waits)
-2258 625 while r == EINTR:
-2259 626 check_signals()
-2260 627 r = lib.sys_read(self._fd, n, self._waits)
-2264 628 if r < 0:
-2266 629 raise os_error(r)
-2269 630 if self._waits != 0:
-2270 631 check_signals()
-2273 632 ffi.memmove(buffer, lib.sys_data(), r)
-2276 633 return r
-2281 635 def _whole(self, n: int) -> bytes:
-2287 637 data = bytes(n)
-2288 638 at = 0
-2289 639 while at < n:
-2291 640 r = lib.sys_read_to(self._fd, data, at, n - at)
-2296 641 if r == EINTR:
-2297 642 check_signals()
-2298 643 continue
-2300 644 if r < 0:
-2302 645 raise os_error(r)
-2305 646 if r == 0:
-2306 647 return data[:at]
-2308 648 at += r
-2310 649 return data
-2322 651 def read(self, size: int | None = -1, /) -> bytes:
-2326 661 self._check_closed()
-2327 662 if not self._flags & _READ:
-2329 663 raise UnsupportedOperation("File not open for reading")
-2332 664 if size is None or size < 0:
-2334 665 return self.readall()
-2339 666 return self._take(size)
-2349 668 def readall(self) -> bytes:
-2353 675 self._check_closed()
-2356 676 if not self._flags & _READ:
-2358 677 raise UnsupportedOperation("File not open for reading")
-2361 678 if self._waits != 0:
-2363 679 return self._all_that_comes()
-2366 680 left = lib.sys_size_left(self._fd)
-2371 681 first = self._whole(left) if left >= 262144 and self._waits == 0 else self._take(left + 1)
-2380 682 if not first:
-2381 683 return first
-2383 684 n = max(len(first), 65536)
-2384 685 more = self._take(65536)
-2385 686 if not more:
-2386 687 return first
-2388 688 parts = [first, more]
-2389 689 while more:
-2390 690 more = self._take(n)
-2391 691 parts.append(more)
-2392 692 n = min(2 * n, 1 << 26)
-2395 693 return b"".join(parts)
-2400 695 def _all_that_comes(self) -> bytes:
-2404 697 n = 0
-2405 698 while True:
-2406 699 r = lib.sys_read_on(self._fd, n, self._waits)
-2409 700 if r > 0:
-2410 701 n += r
-2411 702 elif r == 0:
-2412 703 check_signals()
-2414 704 return ffi.buffer(lib.sys_data(), n)[:] if n > 0 else b""
-2427 705 elif r == EINTR:
-2428 706 check_signals()
-2431 708 raise os_error(r)
-2440 710 def readinto(self, buffer: bytearray, /) -> int:
-2444 712 self._check_closed()
-2445 713 if not self._flags & _READ:
-2447 714 raise UnsupportedOperation("File not open for reading")
-2451 715 return self._take_into(buffer)
-2460 717 def write(self, data: bytes, /) -> int:
-2464 723 self._check_closed()
-2467 724 if not self._flags & _WRITE:
-2469 725 raise UnsupportedOperation("File not open for writing")
-2473 726 r = lib.file_write(self._file, data, 0, len(data))
-2478 727 while r == EINTR:
-2479 728 check_signals()
-2481 729 r = lib.file_write(self._file, data, 0, len(data))
-2488 730 if r < 0:
-2490 731 raise os_error(r)
-2493 732 if r < len(data):
-2494 733 check_signals()   # (interrupted after some of them)
-2496 734 return r
-2504 736 def close(self) -> None:
-2508 742 self._end(False)
-2513 744 def _end(self, drain: bool) -> None:
-2517 746 if not self._closed:
-2518 747 self._closed = True
-2519 748 r = lib.file_close(self._file, 1 if drain else 0)
-2522 749 while r == EINTR and drain:
-2523 750 try:
-2524 751 check_signals()
-l 2524 2525
-2526 753 lib.file_close(self._file, 0)
-2529 754 raise
-l 2526 2530
-2531 755 r = lib.file_close(self._file, 1)
-2535 756 if r < 0:
-2537 757 raise os_error(r)
-2544 761 def _start_buffer(self, size: int) -> None:
-2548 762 r = lib.file_buffer(self._file, size)
-2551 763 if r < 0:
-2553 764 raise MemoryError()
-2558 766 def _pending(self) -> int:
-2563 767 return lib.file_pending(self._file)
-2569 769 def _put(self, data: bytes) -> None:
-2573 770 n = len(data)
-2576 771 if lib.file_put_now(self._file, data, n):
-2584 772 return
-2586 773 at = 0
-2587 774 while at < n:
-2589 775 r = lib.file_put(self._file, data, at, n - at)
-2595 776 if r >= 0:
-2596 777 at += r
-2597 778 if at < n:
-2598 779 check_signals()   # (interrupted after some of them)
-2600 780 elif r == EINTR:
-2601 781 check_signals()
-2602 782 elif self._closed:
-2604 783 raise ValueError("write to closed file")   # (by another thread)
-2607 785 raise os_error(r)
-2614 787 def _flush_pending(self) -> None:
-2618 788 r = lib.file_flush(self._file)
-2620 789 while r == EINTR:
-2621 790 check_signals()
-2622 791 r = lib.file_flush(self._file)
-2625 792 if r < 0:
-2627 793 raise os_error(r)
-2633 804 def __init__(self, raw: FileIO, buffer_size: int) -> None:
-2637 805 super().__init__()
-2638 806 if buffer_size <= 0:
-2640 807 raise ValueError("buffer size must be strictly positive")
-2643 808 self.raw = raw
-2644 809 self._size = buffer_size
-2645 810 self._data = b""
-2646 811 self._pos = 0
-2647 812 self._at = -1
-2651 815 def closed(self) -> bool:
-2653 816 return self.raw._closed
-2657 819 def name(self) -> str:
-2662 820 return self.raw.name
-2667 823 def mode(self) -> str:
-2669 824 return self.raw.mode
-2673 826 def _shown(self, kind: str) -> str:
-2678 827 return f"<_io.{kind} name={self.raw.shown_name()}>"
-2683 829 def fileno(self) -> int:
-2688 830 return self.raw.fileno()
-2693 832 def isatty(self) -> bool:
-2698 833 return self.raw.isatty()
-2703 835 def readable(self) -> bool:
-2708 836 return self.raw.readable()
-2713 838 def writable(self) -> bool:
-2718 839 return self.raw.writable()
-2723 841 def seekable(self) -> bool:
-2728 842 return self.raw.seekable()
-2733 844 def flush(self) -> None:
-2737 845 if self.raw._closed:
-2739 846 raise ValueError("flush of closed file")
-2741 847 self._settle()
-2746 849 def _settle(self) -> None:
-2749 852 def close(self) -> None:
-2753 853 if not self.raw._closed:
-2754 854 flushed = False
-2755 855 try:
-2756 856 self.flush()
-2757 857 flushed = True
-l 2756 2758
-2759 859 self._shut(flushed)
-l 2759 2760
-2767 861 def _shut(self, flushed: bool) -> None:
-2771 863 self._enter()
-2772 864 try:
-2773 865 self.raw._end(flushed)
-l 2773 2774
-2775 867 self._drop()
-2776 868 _leave(self)
-l 2775 2777
-2781 870 def _drop(self) -> None:
-2783 871 self._data = b""
-2784 872 self._pos = 0
-2789 874 def _enter_open(self, what: str) -> None:
-2793 876 self._enter()
-2794 877 if self.raw._closed:
-2795 878 _leave(self)
-2797 879 raise ValueError(f"{what} {'to' if what == 'write' else 'of'} closed file")
-2804 881 def readinto(self, buffer: bytearray, /) -> int:
-2808 882 data = self.read(len(buffer))
-2809 883 buffer[: len(data)] = data
-2810 884 return len(data)
-2818 2497 def __init__(self, which: int) -> None:
-2820 2498 super().__init__()
-2821 2499 self._which = which
-2825 2502 def name(self) -> str:
-2827 2503 return "<stdout>" if self._which == 1 else "<stderr>"
-2831 2505 def fileno(self) -> int:
-2833 2506 return self._which
-2837 2508 def isatty(self) -> bool:
-2842 2509 return lib.sys_isatty(self._which) != 0
-2848 2511 def writable(self) -> bool:
-2850 2512 return True
-2854 2514 def write(self, data: bytes, /) -> int:
-2858 2515 self._check_closed()
-2859 2516 r = _write_output(self._which, data)
-2860 2517 if r < 0:
-2862 2518 raise os_error(r)
-2865 2519 return len(data)
-2869 2521 def flush(self) -> None:
-2873 2522 self._check_closed()
-2874 2523 r = _flush_output(self._which)
-2875 2524 if r < 0:
-2877 2525 raise os_error(r)
-2897 278 self._check_closed()
-2898 279 while True:
-2900 280 line = self.readline()
-2902 281 if not line:
-2903 282 return
-2907 283 yield line
-2949 294 try:
-2950 295 line = self.readline()
-l 2950 2957
-2958 297 self.close()
-l 2958 2961
-2962 298 if line:
-2964 299 yield line
-3002 309 while True:
-3004 310 line = self.readline()
-3010 311 if not line:
-3011 312 return
-3016 313 yield line
-3041 308 try:
-3048 315 self.close()
-3049 308 try:
-3102 285 def __next__(self) -> bytes:
-l 3104 3115
-l 3116 3117
-3167 1712 self._check_closed()
-3168 1713 while True:
-3170 1714 line = self.readline()
-3172 1715 if not line:
-3173 1716 return
-3177 1717 yield line
-3218 1728 try:
-3219 1729 line = self.readline()
-l 3219 3226
-3227 1731 self.close()
-l 3227 3230
-3231 1732 if line:
-3233 1733 yield line
-3271 1743 while True:
-3273 1744 line = self.readline()
-3279 1745 if not line:
-3280 1746 return
-3285 1747 yield line
-3310 1742 try:
-3317 1749 self.close()
-3318 1742 try:
-3371 1719 def __next__(self) -> str:
-l 3373 3384
-l 3385 3386
-3436 2133 self._start_reading()
-3437 2134 plain = self._translate or (not self._universal and self._end == "\n")
-3438 2135 while True:
-3439 2136 self._telling = False
-3440 2138 line = ""
-3441 2139 if plain and _claim_now(self):
-3442 2140 end = self._text.find("\n", self._at) + 1
-3443 2141 if end > 0:
-3444 2142 line = self._text[self._at : end]
-3445 2143 self._at = end
-3447 2144 _leave_now(self)
-3449 2145 if not line:
-3451 2146 line = self.readline()
-3453 2147 if not line:
-3454 2148 self._telling = True
-3455 2149 return
-3460 2150 yield line
-3500 2152 def __next__(self) -> str:
-l 3502 3515
-l 3516 3517
-3560 214 def read(self, size: int | None = -1, /) -> bytes:
-3565 216 raise UnsupportedOperation("read")
-3573 218 def write(self, data: bytes, /) -> int:
-3578 224 raise UnsupportedOperation("write")
-3589 226 def readline(self, size: int | None = -1, /) -> bytes:
-3593 235 self._check_closed()
-3595 236 limit = -1 if size is None else size
-3596 237 line = bytearray()
-3597 238 while limit < 0 or len(line) < limit:
-3598 239 b = self.read(1)
-3599 240 if not b:
-3600 241 break
-3602 242 line += b
-3603 243 if b == b"\n":
-3604 244 break
-3608 245 return bytes(line)
-3617 247 def readlines(self, hint: int | None = -1, /) -> list[bytes]:
-3621 254 self._check_closed()
-3623 255 most = -1 if hint is None else hint
-3624 256 lines: list[bytes] = []
-3625 257 n = 0
-3626 258 while True:
-3627 259 line = self.readline()
-3628 260 if not line:
-3629 261 return lines
-3631 262 lines.append(line)
-3632 263 n += len(line)
-3633 264 if most > 0 and n > most:
-3634 265 return lines
-3646 267 def writelines(self, lines: Iterator[bytes], /) -> None:
-3650 273 self._check_closed()
-3654 274 for line in lines:
-3656 275 self.write(line)
-3662 277 def __iter__(self) -> Iterator[bytes]:
-3668 285 def __next__(self) -> bytes:
-3672 286 line = self.readline()
-3673 287 if not line:
-3675 288 raise StopIteration
-3677 289 return line
-3681 293 def _snk_then_close_first(self) -> Iterator[bytes]:
-3687 301 def _snk_then_close___next__(self) -> bytes:
-3692 302 try:
-3694 303 return self.__next__()
-l 3693 3696
-3697 305 self.close()
-l 3697 3698
-3699 302 try:
-3703 307 def _snk_then_close_iterate(self) -> Iterator[bytes]:
-3709 317 def _snk_then_close_read(self, size: int | None = -1, /) -> bytes:
-3714 318 try:
-3716 319 return self.read(size)
-l 3715 3718
-3719 321 self.close()
-l 3719 3720
-3721 318 try:
-3725 323 def _snk_then_close_readline(self, size: int | None = -1, /) -> bytes:
-3730 324 try:
-3732 325 return self.readline(size)
-l 3731 3734
-3735 327 self.close()
-l 3735 3736
-3737 324 try:
-3741 329 def _snk_then_close_readlines(self, hint: int | None = -1, /) -> list[bytes]:
-3746 330 try:
-3748 331 return self.readlines(hint)
-l 3747 3750
-3751 333 self.close()
-l 3751 3752
-3753 330 try:
-3757 335 def _snk_then_close_write(self, data: bytes, /) -> int:
-3762 336 try:
-3764 337 return self.write(data)
-l 3763 3766
-3767 339 self.close()
-l 3767 3768
-3769 336 try:
-3773 341 def _snk_then_close_writelines(self, lines: Iterator[bytes], /) -> None:
-3777 342 try:
-3778 343 self.writelines(lines)
-l 3778 3779
-3780 345 self.close()
-l 3780 3781
-3785 285 def __next__(self) -> bytes:
-3792 1648 def encoding(self) -> str:
-3797 1650 raise UnsupportedOperation("encoding")
-3802 1653 def errors(self) -> str | None:
-3804 1655 return None
-3812 1657 def read(self, size: int | None = -1, /) -> str:
-3817 1663 raise UnsupportedOperation("read")
-3825 1665 def write(self, s: str, /) -> int:
-3830 1671 raise UnsupportedOperation("write")
-3838 1673 def readline(self, size: int = -1, /) -> str:
-3843 1679 raise UnsupportedOperation("readline")
-3852 1681 def readlines(self, hint: int | None = -1, /) -> list[str]:
-3856 1688 self._check_closed()
-3858 1689 most = -1 if hint is None else hint
-3859 1690 lines: list[str] = []
-3860 1691 n = 0
-3861 1692 while True:
-3862 1693 line = self.readline()
-3863 1694 if not line:
-3864 1695 return lines
-3866 1696 lines.append(line)
-3867 1697 n += len(line)
-3868 1698 if most > 0 and n > most:
-3869 1699 return lines
-3881 1701 def writelines(self, lines: Iterator[str], /) -> None:
-3885 1707 self._check_closed()
-3889 1708 for line in lines:
-3891 1709 self.write(line)
-3897 1711 def __iter__(self) -> Iterator[str]:
-3903 1719 def __next__(self) -> str:
-3907 1720 line = self.readline()
-3908 1721 if not line:
-3910 1722 raise StopIteration
-3912 1723 return line
-3916 1727 def _snk_then_close_first(self) -> Iterator[str]:
-3922 1735 def _snk_then_close___next__(self) -> str:
-3927 1736 try:
-3929 1737 return self.__next__()
-l 3928 3931
-3932 1739 self.close()
-l 3932 3933
-3934 1736 try:
-3938 1741 def _snk_then_close_iterate(self) -> Iterator[str]:
-3944 1751 def _snk_then_close_read(self, size: int | None = -1, /) -> str:
-3949 1752 try:
-3951 1753 return self.read(size)
-l 3950 3953
-3954 1755 self.close()
-l 3954 3955
-3956 1752 try:
-3960 1757 def _snk_then_close_readline(self, size: int = -1, /) -> str:
-3965 1758 try:
-3967 1759 return self.readline(size)
-l 3966 3969
-3970 1761 self.close()
-l 3970 3971
-3972 1758 try:
-3976 1763 def _snk_then_close_readlines(self, hint: int | None = -1, /) -> list[str]:
-3981 1764 try:
-3983 1765 return self.readlines(hint)
-l 3982 3985
-3986 1767 self.close()
-l 3986 3987
-3988 1764 try:
-3992 1769 def _snk_then_close_write(self, data: str, /) -> int:
-3997 1770 try:
-3999 1771 return self.write(data)
-l 3998 4001
-4002 1773 self.close()
-l 4002 4003
-4004 1770 try:
-4008 1775 def _snk_then_close_writelines(self, lines: Iterator[str], /) -> None:
-4012 1776 try:
-4013 1777 self.writelines(lines)
-l 4013 4014
-4015 1779 self.close()
-l 4015 4016
-4020 1719 def __next__(self) -> str:
-4028 1853 def __init__(self, buffer: BufferedIOBase, encoding: str | None = None, errors: str | None = None,
-4035 1855 super().__init__()
-4036 1856 _check_newline(newline)
-4037 1857 self.buffer = buffer
-4038 1858 self._encoding = "utf-8" if encoding is None or encoding == "locale" else encoding
-4042 1859 self._kind = _codec_kind(self._encoding)
-4044 1860 self._codec = "utf-8" if self._kind < 2 else self._encoding
-4045 1861 self._errors = "strict" if errors is None else errors
-4047 1862 self._plain = self._kind == 0 and self._errors == "strict"
-4048 1863 self.line_buffering = line_buffering
-4049 1864 self.write_through = write_through
-4050 1865 self.mode = ""
-4051 1867 self._universal = newline is None or newline == ""
-4052 1868 self._translate = newline is None
-4053 1869 self._end = "\n" if newline is None or newline == "" else newline
-4057 1871 self._written_end = ("\r\n" if lib.sys_is_windows() else "\n") if newline is None else "\n" if newline == "" else newline
-4068 1872 self._text = ""
-4069 1873 self._at = 0
-4070 1874 self._tail = b""
-4071 1875 self._raw = b""
-4072 1876 self._seen = 0
-4073 1877 self._telling = True
-4074 1878 self._starting = self._kind == 1
-4077 1879 self._mark_due = self._kind == 1 and buffer.writable() and not (buffer.seekable() and buffer.tell() != 0)
-4095 1881 def __enter__(self) -> "TextIOWrapper":
-4099 1882 self._check_closed()
-4100 1883 return self
-4104 1885 def __repr__(self) -> str:
-4110 1886 buffer = self.buffer
-4111 1887 shown = ""
-4113 1888 if isinstance(buffer, BufferedFile):
-4114 1889 shown = " name=" + buffer.raw.shown_name()
-4119 1890 elif isinstance(buffer, _Standard):
-4120 1891 shown = f" name={buffer.name!r}"
-4124 1892 if self.mode:
-4125 1893 shown += f" mode={self.mode!r}"
-4128 1894 return f"<_io.TextIOWrapper{shown} encoding={self._encoding!r}>"
-4132 1896 def _own_repr(self) -> str:
-4137 1897 return repr(self)
-4143 1900 def encoding(self) -> str:
-4145 1902 return self._encoding
-4150 1905 def errors(self) -> str | None:
-4152 1907 return self._errors
-4157 1910 def newlines(self) -> str | None:
-4162 1912 return _shown_line_ends(self._seen) if self._universal else None
-4173 1915 def closed(self) -> bool:
-4178 1916 return self.buffer.closed
-4183 1919 def name(self) -> str:
-4187 1920 buffer = self.buffer
-4188 1921 if isinstance(buffer, BufferedFile):
-4190 1922 return buffer.name
-4193 1923 if isinstance(buffer, _Standard):
-4194 1924 return buffer.name
-4197 1925 raise AttributeError("'_io.BytesIO' object has no attribute 'name'")
-4208 1927 def reconfigure(self, *, line_buffering: bool | None = None, write_through: bool | None = None) -> None:
-4212 1934 self.flush()
-4213 1935 if line_buffering is not None:
-4214 1936 self.line_buffering = line_buffering
-4215 1937 buffer = self.buffer
-4216 1938 if isinstance(buffer, _Standard):   # (print() writes to it past this text layer)
-4217 1939 _output_lines(buffer._which, line_buffering)
-4220 1940 if write_through is not None:
-4221 1941 self.write_through = write_through
-4226 1943 def fileno(self) -> int:
-4231 1944 return self.buffer.fileno()
-4236 1946 def isatty(self) -> bool:
-4241 1947 return self.buffer.isatty()
-4246 1949 def readable(self) -> bool:
-4251 1950 return self.buffer.readable()
-4256 1952 def writable(self) -> bool:
-4261 1953 return self.buffer.writable()
-4266 1955 def seekable(self) -> bool:
-4271 1956 return self.buffer.seekable()
-4276 1958 def flush(self) -> None:
-4280 1959 self._check_closed()
-4281 1960 self._telling = True
-4282 1961 self.buffer.flush()
-4286 1963 def close(self) -> None:
-4296 1964 if not self.buffer.closed:
-4298 1965 self._forget()
-4299 1966 try:
-4300 1967 self.flush()
-l 4300 4301
-4302 1969 self.buffer.close()
-l 4302 4303
-4311 1973 def _decode(self, data: bytes, final: bool) -> str:
-4315 1976 tail = self._tail
-4316 1978 held = self._universal and tail[:1] == b"\r"
-4317 1979 if tail:
-4318 1980 data = tail[1:] + data if held else tail + data
-4321 1981 tail = b""
-4322 1982 if self._starting:
-4323 1983 if len(data) < 3 and b"\xef\xbb\xbf".startswith(data):
-4325 1984 self._tail = data
-4326 1985 return ""
-4329 1986 self._starting = False
-4330 1987 if data.startswith(b"\xef\xbb\xbf"):
-4331 1988 data = data[3:]
-4335 1989 if not final:
-4336 1990 n = len(data)
-4337 1991 if self._kind < 2:
-4338 1992 n = lib.sys_utf8_whole(data, n)
-4342 1993 if held and n == 0:
-4343 1994 self._tail = b"\r" + data
-4344 1995 return ""
-4346 1996 if n < len(data):
-4347 1997 tail = data[n:]
-4349 1998 data = data[:n]
-4353 1999 if self._plain:
-4354 2000 text = data.decode("utf-8")
-4356 2002 text = data.decode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
-4358 2003 if held:
-4359 2004 text = "\r" + text
-4360 2005 data = b"\r" + data
-4362 2006 if not final and self._universal and text.endswith("\r"):
-4363 2008 text = text[:-1]
-4364 2009 data = data[:-1]
-4365 2010 tail = b"\r" + tail
-4367 2011 self._raw = data
-4368 2012 self._tail = tail
-4369 2013 if self._universal and self._seen != 7:
-4370 2014 self._seen |= _line_ends(text)
-4372 2015 if self._translate and "\r" in text:
-4373 2016 return text.replace("\r\n", "\n").replace("\r", "\n")
-4375 2017 return text
-4380 2019 def _more(self) -> bool:
-4384 2021 while True:
-4385 2022 self._text = ""   # (gone where there is an error, as CPython's)
-4386 2023 self._at = 0
-4387 2024 data = self.buffer._piece(8192)
-4389 2025 self._text = self._decode(data, not data)
-4391 2026 if self._text:
-4392 2027 return True
-4394 2028 if not data:
-4395 2029 return False
-4403 2031 def _start_reading(self) -> None:
-4407 2032 self._check_closed()
-4410 2033 if not self.buffer.readable():
-4413 2034 raise UnsupportedOperation("not readable")
-4418 2036 def read(self, size: int | None = -1, /) -> str:
-4423 2037 self._start_reading()
-4424 2038 if size is not None and size >= 0 and _claim_now(self):
-4425 2039 if size <= len(self._text) - self._at:
-4426 2040 out = self._text[self._at : self._at + size]
-4427 2041 self._at += size
-4428 2042 _leave_now(self)
-4429 2043 return out
-4432 2044 _leave_now(self)
-4435 2045 self._enter()
-4436 2046 try:
-4438 2047 return self._some(size)
-l 4437 4440
-4441 2049 _leave(self)
-l 4441 4442
-4443 2046 try:
-4447 2051 def _some(self, size: int | None) -> str:
-4453 2052 if size is None or size < 0:
-4454 2053 ahead = self._text[self._at :]
-4457 2054 rest = self._decode(self.buffer.read(), True)
-4459 2055 self._forget()
-4460 2056 return ahead + rest if ahead else rest
-4463 2057 out = self._text[self._at : self._at + size]
-4464 2058 self._at += len(out)
-4465 2059 if len(out) == size:
-4466 2060 return out
-4469 2061 parts = [out]
-4470 2062 left = size - len(out)
-4476 2063 while left > 0 and self._more():
-4484 2064 part = self._text[:left]
-4485 2065 self._at = len(part)
-4486 2066 left -= len(part)
-4487 2067 parts.append(part)
-4489 2068 return "".join(parts)
-4494 2070 def _line_end(self, start: int) -> int:
-4496 2072 if self._universal and not self._translate:
-4497 2073 end = self._text.find("\n", start) + 1
-4498 2074 cr = self._text.find("\r", start) + 1
-4499 2075 if cr == 0 or 0 < end < cr:
-4500 2076 return end
-4502 2077 return cr + 1 if end == cr + 1 else cr
-4504 2078 i = self._text.find(self._end, start)
-4505 2079 return 0 if i < 0 else i + len(self._end)
-4509 2081 def readline(self, size: int = -1, /) -> str:
-4514 2082 self._start_reading()
-4516 2083 if size < 0 and self._end == "\n" and (self._translate or not self._universal) and _claim_now(self):
-4518 2084 end = self._text.find("\n", self._at) + 1
-4519 2085 if end > 0:
-4520 2086 line = self._text[self._at : end]
-4521 2087 self._at = end
-4522 2088 _leave_now(self)
-4523 2089 return line
-4525 2090 _leave_now(self)
-4527 2091 self._enter()
-4528 2092 try:
-4530 2093 return self._line(size)
-l 4529 4532
-4533 2095 _leave(self)
-l 4533 4534
-4535 2092 try:
-4539 2097 def _line(self, size: int) -> str:
-4545 2098 if size == 0 and not self._text:
-4546 2100 self._more()
-4548 2101 end = self._line_end(self._at)
-4549 2102 if end > 0 and size < 0:
-4550 2103 line = self._text[self._at : end]
-4551 2104 self._at = end
-4552 2105 return line
-4554 2107 parts: list[str] = []
-4555 2108 n = 0
-4556 2109 while True:
-4557 2110 stop = end if end > 0 else len(self._text)
-4558 2111 if size >= 0:
-4559 2112 stop = min(stop, self._at + size - n)
-4561 2113 if end == 0 and self._end == "\r\n" and (size < 0 or n + stop - self._at < size) and self._text.endswith("\r"):
-4564 2115 held = self._text[self._at :]
-4567 2116 raw = self._raw[self._bytes_read() :]
-4577 2117 if self._more():
-4579 2118 self._text = held + self._text
-4580 2119 self._raw = raw + self._raw
-4581 2120 end = self._line_end(0)
-4582 2121 continue
-4585 2122 parts.append(held)
-4586 2123 return "".join(parts)
-4588 2124 part = self._text[self._at : stop]
-4589 2125 self._at = stop
-4590 2126 n += len(part)
-4591 2127 parts.append(part)
-4594 2128 if (end > 0 and stop == end) or n == size or not self._more():
-4603 2129 return "".join(parts)
-4605 2130 end = self._line_end(0)
-4612 2132 def __iter__(self) -> Iterator[str]:
-4618 2152 def __next__(self) -> str:
-4622 2153 self._telling = False
-4623 2154 line = self.readline()
-4624 2155 if not line:
-4625 2156 self._telling = True
-4627 2157 raise StopIteration
-4629 2158 return line
-4634 2160 def _forget(self) -> None:
-4636 2162 self._text = ""
-4637 2163 self._at = 0
-4638 2164 self._tail = b""
-4639 2165 self._raw = b""
-4643 2169 def write(self, s: str, /) -> int:
-4647 2170 self._check_closed()
-4650 2171 if not self.buffer.writable():
-4654 2172 raise UnsupportedOperation("not writable")
-4656 2173 text = s
-4657 2174 if self._written_end != "\n" and "\n" in s:
-4658 2175 text = s.replace("\n", self._written_end)
-4661 2176 if self._plain:
-4662 2177 data = text.encode("utf-8")
-4664 2179 data = text.encode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
-4666 2180 if self._mark_due:
-4667 2181 self._mark_due = False
-4668 2182 data = b"\xef\xbb\xbf" + data
-4672 2183 if self._text or self._tail:
-4673 2184 self._enter()
-4674 2185 self._forget()
-4675 2186 _leave(self)
-4677 2187 self.buffer.write(data)
-4678 2188 if self.write_through or (self.line_buffering and ("\n" in s or "\r" in s)):
-4679 2189 self.buffer.flush()
-4681 2190 return len(s)
-4686 2194 def _bytes_read(self) -> int:
-4690 2196 raw = self._raw
-4691 2197 if self._at == 0:
-4692 2198 return 0
-4694 2199 if self._at == len(self._text):
-4695 2200 return len(raw)
-4698 2201 if self._plain and b"\r" not in raw:
-4700 2202 return len(self._text[: self._at].encode("utf-8"))
-4703 2204 low = 1
-4704 2205 high = len(raw)
-4705 2206 while low < high:
-4706 2207 middle = (low + high) // 2
-4711 2208 if self._characters(raw[:middle]) >= self._at:
-4713 2209 high = middle
-4715 2211 low = middle + 1
-4720 2212 if self._translate and raw[low - 1] == 13 and low < len(raw) and raw[low] == 10:
-4724 2213 low += 1
-4727 2214 return low
-4731 2216 def _characters(self, data: bytes) -> int:
-4736 2217 n = lib.sys_utf8_whole(data, len(data)) if self._kind < 2 else len(data)
-4748 2218 text = data[:n].decode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
-4750 2219 return len(text) - text.count("\r\n") if self._translate else len(text)
-4758 2221 def tell(self) -> int:
-4763 2227 self._check_closed()
-4766 2228 if not self.buffer.seekable():
-4769 2229 raise UnsupportedOperation("underlying stream is not seekable")
-4772 2230 if not self._telling:
-4774 2231 raise OSError("telling position disabled by next() call")
-4777 2232 self.flush()
-4778 2233 self._enter()
+1906 467 self._waits = lib.sys_check(fd)
+1910 468 self._file = ffi.gc(lib.file_new(fd, 1 if closefd else 0, self._waits), lib.file_free)
+1917 469 if lib.file_crowded():
+1920 472 _request_collection()
+1922 473 self._fd = fd
+1923 474 self._closed = False
+1924 475 if flags & _APPEND:
+1925 479 lib.sys_seek(fd, 0, 2)
+1933 481 def write_only(self) -> None:
+1935 483 self._flags &= ~_READ
+1939 485 def shown_name(self) -> str:
+1943 486 name = self._name
+1945 487 return repr(name) if isinstance(name, str) else repr(name)
+1957 490 def name(self) -> str:
+1961 492 name = self._name
+1962 493 if isinstance(name, str):
+1963 494 return name
+1967 496 raise TypeError("the name of a file opened by its descriptor is an int, not a str: read fileno()")
+1975 498 def _check_closed(self) -> None:
+1979 499 if self._closed:
+1981 500 raise ValueError("I/O operation on closed file")
+1987 502 def __enter__(self) -> "FileIO":
+1991 503 self._check_closed()
+1992 504 return self
+1997 507 def mode(self) -> str:
+1999 509 f = self._flags
+2000 510 if f & _EXCL:
+2001 511 return "xb+" if f & _READ else "xb"
+2003 512 if f & _APPEND:
+2004 513 return "ab+" if f & _READ else "ab"
+2006 514 if f & _READ:
+2007 515 return "rb+" if f & _WRITE else "rb"
+2009 516 return "wb"
+2013 518 def __repr__(self) -> str:
+2018 519 if self._closed:
+2019 520 return "<_io.FileIO [closed]>"
+2024 521 return f"<_io.FileIO name={self.shown_name()} mode={self.mode!r} closefd={self.closefd}>"
+2031 523 def fileno(self) -> int:
+2035 525 self._check_closed()
+2036 526 return self._fd
+2041 528 def isatty(self) -> bool:
+2045 530 self._check_closed()
+2047 531 return lib.sys_isatty(self._fd) != 0
+2054 533 def readable(self) -> bool:
+2058 535 self._check_closed()
+2059 536 return self._flags & _READ != 0
+2064 538 def writable(self) -> bool:
+2068 540 self._check_closed()
+2069 541 return self._flags & _WRITE != 0
+2074 543 def seekable(self) -> bool:
+2078 545 self._check_closed()
+2079 546 if self._seekable < 0:
+2081 547 found = 1 if lib.sys_seek(self._fd, 0, 1) >= 0 else 0
+2085 548 self._check_closed()   # (another thread may have closed it before the question)
+2086 549 self._seekable = found
+2088 550 return self._seekable == 1
+2101 552 def seek(self, offset: int, whence: int = 0, /) -> int:
+2105 563 self._check_closed()
+2106 564 r = lib.sys_seek(self._fd, offset, whence)
+2109 565 if r < 0:
+2111 566 raise os_error(r)
+2114 567 return r
+2121 569 def tell(self) -> int:
+2126 574 return self.seek(0, 1)
+2135 576 def truncate(self, size: int | None = None, /) -> int:
+2139 582 self._check_closed()
+2141 583 if not self._flags & _WRITE:
+2143 584 raise UnsupportedOperation("File not open for writing")
+2147 585 n = self.tell() if size is None else size
+2156 586 r = lib.sys_truncate(self._fd, n)
+2158 587 while r == EINTR:
+2159 588 check_signals()
+2160 589 r = lib.sys_truncate(self._fd, n)
+2163 590 if r < 0:
+2165 591 raise os_error(r)
+2168 592 return n
+2173 594 def _take(self, n: int) -> bytes:
+2177 596 if n >= 16384 and self._waits == 0:
+2179 597 return self._once(n)
+2182 598 r = lib.sys_read(self._fd, n, self._waits)
+2185 599 while r == EINTR:
+2186 600 check_signals()
+2187 601 r = lib.sys_read(self._fd, n, self._waits)
+2192 602 if r < 0:
+2194 603 raise os_error(r)
+2197 604 if self._waits != 0:
+2198 605 check_signals()   # (one that came with the last bytes)
+2201 606 return ffi.buffer(lib.sys_data(), r)[:]
+2210 608 def _once(self, n: int) -> bytes:
+2216 610 if n > 262144:
+2219 611 n = min(n, max(lib.sys_size_left(self._fd) + 1, 65536))   # (no room for more than there is)
+2223 612 data = bytes(n)
+2225 613 r = lib.sys_read_to(self._fd, data, 0, n)
+2230 614 while r == EINTR:
+2231 615 check_signals()
+2233 616 r = lib.sys_read_to(self._fd, data, 0, n)
+2239 617 if r < 0:
+2241 618 raise os_error(r)
+2244 619 return data if r == n else data[:r]
+2249 621 def _take_into(self, buffer: bytearray) -> int:
+2253 623 n = len(buffer)
+2254 624 r = lib.sys_read(self._fd, n, self._waits)
+2257 625 while r == EINTR:
+2258 626 check_signals()
+2259 627 r = lib.sys_read(self._fd, n, self._waits)
+2263 628 if r < 0:
+2265 629 raise os_error(r)
+2268 630 if self._waits != 0:
+2269 631 check_signals()
+2272 632 ffi.memmove(buffer, lib.sys_data(), r)
+2275 633 return r
+2280 635 def _whole(self, n: int) -> bytes:
+2286 637 data = bytes(n)
+2287 638 at = 0
+2288 639 while at < n:
+2290 640 r = lib.sys_read_to(self._fd, data, at, n - at)
+2295 641 if r == EINTR:
+2296 642 check_signals()
+2297 643 continue
+2299 644 if r < 0:
+2301 645 raise os_error(r)
+2304 646 if r == 0:
+2305 647 return data[:at]
+2307 648 at += r
+2309 649 return data
+2321 651 def read(self, size: int | None = -1, /) -> bytes:
+2325 661 self._check_closed()
+2326 662 if not self._flags & _READ:
+2328 663 raise UnsupportedOperation("File not open for reading")
+2331 664 if size is None or size < 0:
+2333 665 return self.readall()
+2337 666 return self._take(size)
+2347 668 def readall(self) -> bytes:
+2351 675 self._check_closed()
+2354 676 if not self._flags & _READ:
+2356 677 raise UnsupportedOperation("File not open for reading")
+2359 678 if self._waits != 0:
+2361 679 return self._all_that_comes()
+2364 680 left = lib.sys_size_left(self._fd)
+2369 681 first = self._whole(left) if left >= 262144 and self._waits == 0 else self._take(left + 1)
+2378 682 if not first:
+2379 683 return first
+2381 684 n = max(len(first), 65536)
+2382 685 more = self._take(65536)
+2383 686 if not more:
+2384 687 return first
+2386 688 parts = [first, more]
+2387 689 while more:
+2388 690 more = self._take(n)
+2389 691 parts.append(more)
+2390 692 n = min(2 * n, 1 << 26)
+2393 693 return b"".join(parts)
+2398 695 def _all_that_comes(self) -> bytes:
+2402 697 n = 0
+2403 698 while True:
+2404 699 r = lib.sys_read_on(self._fd, n, self._waits)
+2407 700 if r > 0:
+2408 701 n += r
+2409 702 elif r == 0:
+2410 703 check_signals()
+2412 704 return ffi.buffer(lib.sys_data(), n)[:] if n > 0 else b""
+2424 705 elif r == EINTR:
+2425 706 check_signals()
+2428 708 raise os_error(r)
+2437 710 def readinto(self, buffer: bytearray, /) -> int:
+2441 712 self._check_closed()
+2442 713 if not self._flags & _READ:
+2444 714 raise UnsupportedOperation("File not open for reading")
+2448 715 return self._take_into(buffer)
+2457 717 def write(self, data: bytes, /) -> int:
+2461 723 self._check_closed()
+2464 724 if not self._flags & _WRITE:
+2466 725 raise UnsupportedOperation("File not open for writing")
+2470 726 r = lib.file_write(self._file, data, 0, len(data))
+2475 727 while r == EINTR:
+2476 728 check_signals()
+2478 729 r = lib.file_write(self._file, data, 0, len(data))
+2484 730 if r < 0:
+2486 731 raise os_error(r)
+2489 732 if r < len(data):
+2490 733 check_signals()   # (interrupted after some of them)
+2492 734 return r
+2500 736 def close(self) -> None:
+2504 742 self._end(False)
+2509 744 def _end(self, drain: bool) -> None:
+2513 746 if not self._closed:
+2514 747 self._closed = True
+2515 748 r = lib.file_close(self._file, 1 if drain else 0)
+2518 749 while r == EINTR and drain:
+2519 750 try:
+2520 751 check_signals()
+l 2520 2521
+2522 753 lib.file_close(self._file, 0)
+2525 754 raise
+l 2522 2526
+2527 755 r = lib.file_close(self._file, 1)
+2531 756 if r < 0:
+2533 757 raise os_error(r)
+2540 761 def _start_buffer(self, size: int) -> None:
+2544 762 r = lib.file_buffer(self._file, size)
+2547 763 if r < 0:
+2549 764 raise MemoryError()
+2554 766 def _pending(self) -> int:
+2559 767 return lib.file_pending(self._file)
+2565 769 def _put(self, data: bytes) -> None:
+2569 770 n = len(data)
+2572 771 if lib.file_put_now(self._file, data, n):
+2580 772 return
+2582 773 at = 0
+2583 774 while at < n:
+2585 775 r = lib.file_put(self._file, data, at, n - at)
+2590 776 if r >= 0:
+2591 777 at += r
+2592 778 if at < n:
+2593 779 check_signals()   # (interrupted after some of them)
+2595 780 elif r == EINTR:
+2596 781 check_signals()
+2597 782 elif self._closed:
+2599 783 raise ValueError("write to closed file")   # (by another thread)
+2602 785 raise os_error(r)
+2609 787 def _flush_pending(self) -> None:
+2613 788 r = lib.file_flush(self._file)
+2615 789 while r == EINTR:
+2616 790 check_signals()
+2617 791 r = lib.file_flush(self._file)
+2620 792 if r < 0:
+2622 793 raise os_error(r)
+2628 804 def __init__(self, raw: FileIO, buffer_size: int) -> None:
+2632 805 super().__init__()
+2633 806 if buffer_size <= 0:
+2635 807 raise ValueError("buffer size must be strictly positive")
+2638 808 self.raw = raw
+2639 809 self._size = buffer_size
+2640 810 self._data = b""
+2641 811 self._pos = 0
+2642 812 self._at = -1
+2646 815 def closed(self) -> bool:
+2648 816 return self.raw._closed
+2652 819 def name(self) -> str:
+2657 820 return self.raw.name
+2662 823 def mode(self) -> str:
+2664 824 return self.raw.mode
+2668 826 def _shown(self, kind: str) -> str:
+2673 827 return f"<_io.{kind} name={self.raw.shown_name()}>"
+2678 829 def fileno(self) -> int:
+2683 830 return self.raw.fileno()
+2688 832 def isatty(self) -> bool:
+2693 833 return self.raw.isatty()
+2698 835 def readable(self) -> bool:
+2703 836 return self.raw.readable()
+2708 838 def writable(self) -> bool:
+2713 839 return self.raw.writable()
+2718 841 def seekable(self) -> bool:
+2723 842 return self.raw.seekable()
+2728 844 def flush(self) -> None:
+2732 845 if self.raw._closed:
+2734 846 raise ValueError("flush of closed file")
+2736 847 self._settle()
+2741 849 def _settle(self) -> None:
+2744 852 def close(self) -> None:
+2748 853 if not self.raw._closed:
+2749 854 flushed = False
+2750 855 try:
+2751 856 self.flush()
+2752 857 flushed = True
+l 2751 2753
+2754 859 self._shut(flushed)
+l 2754 2755
+2762 861 def _shut(self, flushed: bool) -> None:
+2766 863 self._enter()
+2767 864 try:
+2768 865 self.raw._end(flushed)
+l 2768 2769
+2770 867 self._drop()
+2771 868 _leave(self)
+l 2770 2772
+2776 870 def _drop(self) -> None:
+2778 871 self._data = b""
+2779 872 self._pos = 0
+2784 874 def _enter_open(self, what: str) -> None:
+2788 876 self._enter()
+2789 877 if self.raw._closed:
+2790 878 _leave(self)
+2792 879 raise ValueError(f"{what} {'to' if what == 'write' else 'of'} closed file")
+2799 881 def readinto(self, buffer: bytearray, /) -> int:
+2803 882 data = self.read(len(buffer))
+2804 883 buffer[: len(data)] = data
+2805 884 return len(data)
+2813 2497 def __init__(self, which: int) -> None:
+2815 2498 super().__init__()
+2816 2499 self._which = which
+2820 2502 def name(self) -> str:
+2822 2503 return "<stdout>" if self._which == 1 else "<stderr>"
+2826 2505 def fileno(self) -> int:
+2828 2506 return self._which
+2832 2508 def isatty(self) -> bool:
+2837 2509 return lib.sys_isatty(self._which) != 0
+2843 2511 def writable(self) -> bool:
+2845 2512 return True
+2849 2514 def write(self, data: bytes, /) -> int:
+2853 2515 self._check_closed()
+2854 2516 r = _write_output(self._which, data)
+2855 2517 if r < 0:
+2857 2518 raise os_error(r)
+2860 2519 return len(data)
+2864 2521 def flush(self) -> None:
+2868 2522 self._check_closed()
+2869 2523 r = _flush_output(self._which)
+2870 2524 if r < 0:
+2872 2525 raise os_error(r)
+2892 278 self._check_closed()
+2893 279 while True:
+2895 280 line = self.readline()
+2897 281 if not line:
+2898 282 return
+2902 283 yield line
+2944 294 try:
+2945 295 line = self.readline()
+l 2945 2952
+2953 297 self.close()
+l 2953 2956
+2957 298 if line:
+2959 299 yield line
+2997 309 while True:
+2999 310 line = self.readline()
+3005 311 if not line:
+3006 312 return
+3011 313 yield line
+3036 308 try:
+3043 315 self.close()
+3044 308 try:
+3097 285 def __next__(self) -> bytes:
+l 3099 3110
+l 3111 3112
+3162 1712 self._check_closed()
+3163 1713 while True:
+3165 1714 line = self.readline()
+3167 1715 if not line:
+3168 1716 return
+3172 1717 yield line
+3213 1728 try:
+3214 1729 line = self.readline()
+l 3214 3221
+3222 1731 self.close()
+l 3222 3225
+3226 1732 if line:
+3228 1733 yield line
+3266 1743 while True:
+3268 1744 line = self.readline()
+3274 1745 if not line:
+3275 1746 return
+3280 1747 yield line
+3305 1742 try:
+3312 1749 self.close()
+3313 1742 try:
+3366 1719 def __next__(self) -> str:
+l 3368 3379
+l 3380 3381
+3431 2133 self._start_reading()
+3432 2134 plain = self._translate or (not self._universal and self._end == "\n")
+3433 2135 while True:
+3434 2136 self._telling = False
+3435 2138 line = ""
+3436 2139 if plain and _claim_now(self):
+3437 2140 end = self._text.find("\n", self._at) + 1
+3438 2141 if end > 0:
+3439 2142 line = self._text[self._at : end]
+3440 2143 self._at = end
+3442 2144 _leave_now(self)
+3444 2145 if not line:
+3446 2146 line = self.readline()
+3448 2147 if not line:
+3449 2148 self._telling = True
+3450 2149 return
+3455 2150 yield line
+3495 2152 def __next__(self) -> str:
+l 3497 3510
+l 3511 3512
+3555 214 def read(self, size: int | None = -1, /) -> bytes:
+3560 216 raise UnsupportedOperation("read")
+3568 218 def write(self, data: bytes, /) -> int:
+3573 224 raise UnsupportedOperation("write")
+3584 226 def readline(self, size: int | None = -1, /) -> bytes:
+3588 235 self._check_closed()
+3590 236 limit = -1 if size is None else size
+3591 237 line = bytearray()
+3592 238 while limit < 0 or len(line) < limit:
+3593 239 b = self.read(1)
+3594 240 if not b:
+3595 241 break
+3597 242 line += b
+3598 243 if b == b"\n":
+3599 244 break
+3603 245 return bytes(line)
+3612 247 def readlines(self, hint: int | None = -1, /) -> list[bytes]:
+3616 254 self._check_closed()
+3618 255 most = -1 if hint is None else hint
+3619 256 lines: list[bytes] = []
+3620 257 n = 0
+3621 258 while True:
+3622 259 line = self.readline()
+3623 260 if not line:
+3624 261 return lines
+3626 262 lines.append(line)
+3627 263 n += len(line)
+3628 264 if most > 0 and n > most:
+3629 265 return lines
+3641 267 def writelines(self, lines: Iterator[bytes], /) -> None:
+3645 273 self._check_closed()
+3649 274 for line in lines:
+3651 275 self.write(line)
+3657 277 def __iter__(self) -> Iterator[bytes]:
+3663 285 def __next__(self) -> bytes:
+3667 286 line = self.readline()
+3668 287 if not line:
+3670 288 raise StopIteration
+3672 289 return line
+3676 293 def _snk_then_close_first(self) -> Iterator[bytes]:
+3682 301 def _snk_then_close___next__(self) -> bytes:
+3687 302 try:
+3689 303 return self.__next__()
+l 3688 3691
+3692 305 self.close()
+l 3692 3693
+3694 302 try:
+3698 307 def _snk_then_close_iterate(self) -> Iterator[bytes]:
+3704 317 def _snk_then_close_read(self, size: int | None = -1, /) -> bytes:
+3709 318 try:
+3711 319 return self.read(size)
+l 3710 3713
+3714 321 self.close()
+l 3714 3715
+3716 318 try:
+3720 323 def _snk_then_close_readline(self, size: int | None = -1, /) -> bytes:
+3725 324 try:
+3727 325 return self.readline(size)
+l 3726 3729
+3730 327 self.close()
+l 3730 3731
+3732 324 try:
+3736 329 def _snk_then_close_readlines(self, hint: int | None = -1, /) -> list[bytes]:
+3741 330 try:
+3743 331 return self.readlines(hint)
+l 3742 3745
+3746 333 self.close()
+l 3746 3747
+3748 330 try:
+3752 335 def _snk_then_close_write(self, data: bytes, /) -> int:
+3757 336 try:
+3759 337 return self.write(data)
+l 3758 3761
+3762 339 self.close()
+l 3762 3763
+3764 336 try:
+3768 341 def _snk_then_close_writelines(self, lines: Iterator[bytes], /) -> None:
+3772 342 try:
+3773 343 self.writelines(lines)
+l 3773 3774
+3775 345 self.close()
+l 3775 3776
+3780 285 def __next__(self) -> bytes:
+3787 1648 def encoding(self) -> str:
+3792 1650 raise UnsupportedOperation("encoding")
+3797 1653 def errors(self) -> str | None:
+3799 1655 return None
+3807 1657 def read(self, size: int | None = -1, /) -> str:
+3812 1663 raise UnsupportedOperation("read")
+3820 1665 def write(self, s: str, /) -> int:
+3825 1671 raise UnsupportedOperation("write")
+3833 1673 def readline(self, size: int = -1, /) -> str:
+3838 1679 raise UnsupportedOperation("readline")
+3847 1681 def readlines(self, hint: int | None = -1, /) -> list[str]:
+3851 1688 self._check_closed()
+3853 1689 most = -1 if hint is None else hint
+3854 1690 lines: list[str] = []
+3855 1691 n = 0
+3856 1692 while True:
+3857 1693 line = self.readline()
+3858 1694 if not line:
+3859 1695 return lines
+3861 1696 lines.append(line)
+3862 1697 n += len(line)
+3863 1698 if most > 0 and n > most:
+3864 1699 return lines
+3876 1701 def writelines(self, lines: Iterator[str], /) -> None:
+3880 1707 self._check_closed()
+3884 1708 for line in lines:
+3886 1709 self.write(line)
+3892 1711 def __iter__(self) -> Iterator[str]:
+3898 1719 def __next__(self) -> str:
+3902 1720 line = self.readline()
+3903 1721 if not line:
+3905 1722 raise StopIteration
+3907 1723 return line
+3911 1727 def _snk_then_close_first(self) -> Iterator[str]:
+3917 1735 def _snk_then_close___next__(self) -> str:
+3922 1736 try:
+3924 1737 return self.__next__()
+l 3923 3926
+3927 1739 self.close()
+l 3927 3928
+3929 1736 try:
+3933 1741 def _snk_then_close_iterate(self) -> Iterator[str]:
+3939 1751 def _snk_then_close_read(self, size: int | None = -1, /) -> str:
+3944 1752 try:
+3946 1753 return self.read(size)
+l 3945 3948
+3949 1755 self.close()
+l 3949 3950
+3951 1752 try:
+3955 1757 def _snk_then_close_readline(self, size: int = -1, /) -> str:
+3960 1758 try:
+3962 1759 return self.readline(size)
+l 3961 3964
+3965 1761 self.close()
+l 3965 3966
+3967 1758 try:
+3971 1763 def _snk_then_close_readlines(self, hint: int | None = -1, /) -> list[str]:
+3976 1764 try:
+3978 1765 return self.readlines(hint)
+l 3977 3980
+3981 1767 self.close()
+l 3981 3982
+3983 1764 try:
+3987 1769 def _snk_then_close_write(self, data: str, /) -> int:
+3992 1770 try:
+3994 1771 return self.write(data)
+l 3993 3996
+3997 1773 self.close()
+l 3997 3998
+3999 1770 try:
+4003 1775 def _snk_then_close_writelines(self, lines: Iterator[str], /) -> None:
+4007 1776 try:
+4008 1777 self.writelines(lines)
+l 4008 4009
+4010 1779 self.close()
+l 4010 4011
+4015 1719 def __next__(self) -> str:
+4023 1853 def __init__(self, buffer: BufferedIOBase, encoding: str | None = None, errors: str | None = None,
+4030 1855 super().__init__()
+4031 1856 _check_newline(newline)
+4032 1857 self.buffer = buffer
+4033 1858 self._encoding = "utf-8" if encoding is None or encoding == "locale" else encoding
+4036 1859 self._kind = _codec_kind(self._encoding)
+4038 1860 self._codec = "utf-8" if self._kind < 2 else self._encoding
+4039 1861 self._errors = "strict" if errors is None else errors
+4040 1862 self._plain = self._kind == 0 and self._errors == "strict"
+4041 1863 self.line_buffering = line_buffering
+4042 1864 self.write_through = write_through
+4043 1865 self.mode = ""
+4044 1867 self._universal = newline is None or newline == ""
+4045 1868 self._translate = newline is None
+4046 1869 self._end = "\n" if newline is None or newline == "" else newline
+4049 1871 self._written_end = ("\r\n" if lib.sys_is_windows() else "\n") if newline is None else "\n" if newline == "" else newline
+4060 1872 self._text = ""
+4061 1873 self._at = 0
+4062 1874 self._tail = b""
+4063 1875 self._raw = b""
+4064 1876 self._seen = 0
+4065 1877 self._telling = True
+4066 1878 self._starting = self._kind == 1
+4069 1879 self._mark_due = self._kind == 1 and buffer.writable() and not (buffer.seekable() and buffer.tell() != 0)
+4087 1881 def __enter__(self) -> "TextIOWrapper":
+4091 1882 self._check_closed()
+4092 1883 return self
+4096 1885 def __repr__(self) -> str:
+4102 1886 buffer = self.buffer
+4103 1887 shown = ""
+4105 1888 if isinstance(buffer, BufferedFile):
+4106 1889 shown = " name=" + buffer.raw.shown_name()
+4111 1890 elif isinstance(buffer, _Standard):
+4112 1891 shown = f" name={buffer.name!r}"
+4116 1892 if self.mode:
+4117 1893 shown += f" mode={self.mode!r}"
+4120 1894 return f"<_io.TextIOWrapper{shown} encoding={self._encoding!r}>"
+4124 1896 def _own_repr(self) -> str:
+4129 1897 return repr(self)
+4135 1900 def encoding(self) -> str:
+4137 1902 return self._encoding
+4142 1905 def errors(self) -> str | None:
+4144 1907 return self._errors
+4149 1910 def newlines(self) -> str | None:
+4154 1912 return _shown_line_ends(self._seen) if self._universal else None
+4165 1915 def closed(self) -> bool:
+4170 1916 return self.buffer.closed
+4175 1919 def name(self) -> str:
+4179 1920 buffer = self.buffer
+4180 1921 if isinstance(buffer, BufferedFile):
+4182 1922 return buffer.name
+4185 1923 if isinstance(buffer, _Standard):
+4186 1924 return buffer.name
+4189 1925 raise AttributeError("'_io.BytesIO' object has no attribute 'name'")
+4200 1927 def reconfigure(self, *, line_buffering: bool | None = None, write_through: bool | None = None) -> None:
+4204 1934 self.flush()
+4205 1935 if line_buffering is not None:
+4206 1936 self.line_buffering = line_buffering
+4207 1937 buffer = self.buffer
+4208 1938 if isinstance(buffer, _Standard):   # (print() writes to it past this text layer)
+4209 1939 _output_lines(buffer._which, line_buffering)
+4212 1940 if write_through is not None:
+4213 1941 self.write_through = write_through
+4218 1943 def fileno(self) -> int:
+4223 1944 return self.buffer.fileno()
+4228 1946 def isatty(self) -> bool:
+4233 1947 return self.buffer.isatty()
+4238 1949 def readable(self) -> bool:
+4243 1950 return self.buffer.readable()
+4248 1952 def writable(self) -> bool:
+4253 1953 return self.buffer.writable()
+4258 1955 def seekable(self) -> bool:
+4263 1956 return self.buffer.seekable()
+4268 1958 def flush(self) -> None:
+4272 1959 self._check_closed()
+4273 1960 self._telling = True
+4274 1961 self.buffer.flush()
+4278 1963 def close(self) -> None:
+4288 1964 if not self.buffer.closed:
+4290 1965 self._forget()
+4291 1966 try:
+4292 1967 self.flush()
+l 4292 4293
+4294 1969 self.buffer.close()
+l 4294 4295
+4303 1973 def _decode(self, data: bytes, final: bool) -> str:
+4307 1976 tail = self._tail
+4308 1978 held = self._universal and tail[:1] == b"\r"
+4309 1979 if tail:
+4310 1980 data = tail[1:] + data if held else tail + data
+4313 1981 tail = b""
+4314 1982 if self._starting:
+4315 1983 if len(data) < 3 and b"\xef\xbb\xbf".startswith(data):
+4316 1984 self._tail = data
+4317 1985 return ""
+4319 1986 self._starting = False
+4320 1987 if data.startswith(b"\xef\xbb\xbf"):
+4321 1988 data = data[3:]
+4325 1989 if not final:
+4326 1990 n = len(data)
+4327 1991 if self._kind < 2:
+4328 1992 n = lib.sys_utf8_whole(data, n)
+4332 1993 if held and n == 0:
+4333 1994 self._tail = b"\r" + data
+4334 1995 return ""
+4336 1996 if n < len(data):
+4337 1997 tail = data[n:]
+4339 1998 data = data[:n]
+4343 1999 if self._plain:
+4344 2000 text = data.decode("utf-8")
+4346 2002 text = data.decode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
+4348 2003 if held:
+4349 2004 text = "\r" + text
+4350 2005 data = b"\r" + data
+4352 2006 if not final and self._universal and text.endswith("\r"):
+4353 2008 text = text[:-1]
+4354 2009 data = data[:-1]
+4355 2010 tail = b"\r" + tail
+4357 2011 self._raw = data
+4358 2012 self._tail = tail
+4359 2013 if self._universal and self._seen != 7:
+4360 2014 self._seen |= _line_ends(text)
+4362 2015 if self._translate and "\r" in text:
+4363 2016 return text.replace("\r\n", "\n").replace("\r", "\n")
+4365 2017 return text
+4370 2019 def _more(self) -> bool:
+4374 2021 while True:
+4375 2022 self._text = ""   # (gone where there is an error, as CPython's)
+4376 2023 self._at = 0
+4377 2024 data = self.buffer._piece(8192)
+4379 2025 self._text = self._decode(data, not data)
+4381 2026 if self._text:
+4382 2027 return True
+4384 2028 if not data:
+4385 2029 return False
+4393 2031 def _start_reading(self) -> None:
+4397 2032 self._check_closed()
+4400 2033 if not self.buffer.readable():
+4403 2034 raise UnsupportedOperation("not readable")
+4408 2036 def read(self, size: int | None = -1, /) -> str:
+4413 2037 self._start_reading()
+4414 2038 if size is not None and size >= 0 and _claim_now(self):
+4415 2039 if size <= len(self._text) - self._at:
+4416 2040 out = self._text[self._at : self._at + size]
+4417 2041 self._at += size
+4418 2042 _leave_now(self)
+4419 2043 return out
+4421 2044 _leave_now(self)
+4423 2045 self._enter()
+4424 2046 try:
+4426 2047 return self._some(size)
+l 4425 4428
+4429 2049 _leave(self)
+l 4429 4430
+4431 2046 try:
+4435 2051 def _some(self, size: int | None) -> str:
+4441 2052 if size is None or size < 0:
+4442 2053 ahead = self._text[self._at :]
+4445 2054 rest = self._decode(self.buffer.read(), True)
+4447 2055 self._forget()
+4448 2056 return ahead + rest if ahead else rest
+4450 2057 out = self._text[self._at : self._at + size]
+4451 2058 self._at += len(out)
+4452 2059 if len(out) == size:
+4453 2060 return out
+4455 2061 parts = [out]
+4456 2062 left = size - len(out)
+4462 2063 while left > 0 and self._more():
+4470 2064 part = self._text[:left]
+4471 2065 self._at = len(part)
+4472 2066 left -= len(part)
+4473 2067 parts.append(part)
+4475 2068 return "".join(parts)
+4480 2070 def _line_end(self, start: int) -> int:
+4482 2072 if self._universal and not self._translate:
+4483 2073 end = self._text.find("\n", start) + 1
+4484 2074 cr = self._text.find("\r", start) + 1
+4485 2075 if cr == 0 or 0 < end < cr:
+4486 2076 return end
+4488 2077 return cr + 1 if end == cr + 1 else cr
+4490 2078 i = self._text.find(self._end, start)
+4491 2079 return 0 if i < 0 else i + len(self._end)
+4495 2081 def readline(self, size: int = -1, /) -> str:
+4500 2082 self._start_reading()
+4502 2083 if size < 0 and self._end == "\n" and (self._translate or not self._universal) and _claim_now(self):
+4504 2084 end = self._text.find("\n", self._at) + 1
+4505 2085 if end > 0:
+4506 2086 line = self._text[self._at : end]
+4507 2087 self._at = end
+4508 2088 _leave_now(self)
+4509 2089 return line
+4511 2090 _leave_now(self)
+4513 2091 self._enter()
+4514 2092 try:
+4516 2093 return self._line(size)
+l 4515 4518
+4519 2095 _leave(self)
+l 4519 4520
+4521 2092 try:
+4525 2097 def _line(self, size: int) -> str:
+4531 2098 if size == 0 and not self._text:
+4532 2100 self._more()
+4534 2101 end = self._line_end(self._at)
+4535 2102 if end > 0 and size < 0:
+4536 2103 line = self._text[self._at : end]
+4537 2104 self._at = end
+4538 2105 return line
+4540 2107 parts: list[str] = []
+4541 2108 n = 0
+4542 2109 while True:
+4543 2110 stop = end if end > 0 else len(self._text)
+4544 2111 if size >= 0:
+4545 2112 stop = min(stop, self._at + size - n)
+4547 2113 if end == 0 and self._end == "\r\n" and (size < 0 or n + stop - self._at < size) and self._text.endswith("\r"):
+4550 2115 held = self._text[self._at :]
+4553 2116 raw = self._raw[self._bytes_read() :]
+4563 2117 if self._more():
+4565 2118 self._text = held + self._text
+4566 2119 self._raw = raw + self._raw
+4567 2120 end = self._line_end(0)
+4568 2121 continue
+4571 2122 parts.append(held)
+4572 2123 return "".join(parts)
+4574 2124 part = self._text[self._at : stop]
+4575 2125 self._at = stop
+4576 2126 n += len(part)
+4577 2127 parts.append(part)
+4580 2128 if (end > 0 and stop == end) or n == size or not self._more():
+4589 2129 return "".join(parts)
+4591 2130 end = self._line_end(0)
+4598 2132 def __iter__(self) -> Iterator[str]:
+4604 2152 def __next__(self) -> str:
+4608 2153 self._telling = False
+4609 2154 line = self.readline()
+4610 2155 if not line:
+4611 2156 self._telling = True
+4613 2157 raise StopIteration
+4615 2158 return line
+4620 2160 def _forget(self) -> None:
+4622 2162 self._text = ""
+4623 2163 self._at = 0
+4624 2164 self._tail = b""
+4625 2165 self._raw = b""
+4629 2169 def write(self, s: str, /) -> int:
+4633 2170 self._check_closed()
+4636 2171 if not self.buffer.writable():
+4640 2172 raise UnsupportedOperation("not writable")
+4642 2173 text = s
+4643 2174 if self._written_end != "\n" and "\n" in s:
+4644 2175 text = s.replace("\n", self._written_end)
+4647 2176 if self._plain:
+4648 2177 data = text.encode("utf-8")
+4650 2179 data = text.encode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
+4652 2180 if self._mark_due:
+4653 2181 self._mark_due = False
+4654 2182 data = b"\xef\xbb\xbf" + data
+4658 2183 if self._text or self._tail:
+4659 2184 self._enter()
+4660 2185 self._forget()
+4661 2186 _leave(self)
+4663 2187 self.buffer.write(data)
+4664 2188 if self.write_through or (self.line_buffering and ("\n" in s or "\r" in s)):
+4665 2189 self.buffer.flush()
+4667 2190 return len(s)
+4672 2194 def _bytes_read(self) -> int:
+4676 2196 raw = self._raw
+4677 2197 if self._at == 0:
+4678 2198 return 0
+4680 2199 if self._at == len(self._text):
+4681 2200 return len(raw)
+4684 2201 if self._plain and b"\r" not in raw:
+4686 2202 return len(self._text[: self._at].encode("utf-8"))
+4689 2204 low = 1
+4690 2205 high = len(raw)
+4691 2206 while low < high:
+4692 2207 middle = (low + high) // 2
+4697 2208 if self._characters(raw[:middle]) >= self._at:
+4699 2209 high = middle
+4701 2211 low = middle + 1
+4706 2212 if self._translate and raw[low - 1] == 13 and low < len(raw) and raw[low] == 10:
+4710 2213 low += 1
+4713 2214 return low
+4717 2216 def _characters(self, data: bytes) -> int:
+4722 2217 n = lib.sys_utf8_whole(data, len(data)) if self._kind < 2 else len(data)
+4734 2218 text = data[:n].decode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
+4736 2219 return len(text) - text.count("\r\n") if self._translate else len(text)
+4744 2221 def tell(self) -> int:
+4749 2227 self._check_closed()
+4752 2228 if not self.buffer.seekable():
+4755 2229 raise UnsupportedOperation("underlying stream is not seekable")
+4758 2230 if not self._telling:
+4760 2231 raise OSError("telling position disabled by next() call")
+4763 2232 self.flush()
+4764 2233 self._enter()
+4765 2234 try:
+4766 2235 ahead = len(self._tail)
+4767 2236 if self._text:
+4769 2237 ahead += len(self._raw) - self._bytes_read()
+4774 2238 return self.buffer.tell() - ahead
+l 4766 4776
+4777 2240 _leave(self)
+l 4777 4778
 4779 2234 try:
-4780 2235 ahead = len(self._tail)
-4781 2236 if self._text:
-4783 2237 ahead += len(self._raw) - self._bytes_read()
-4788 2238 return self.buffer.tell() - ahead
-l 4780 4790
-4791 2240 _leave(self)
-l 4791 4792
-4793 2234 try:
-4815 2242 def seek(self, cookie: int, whence: int = 0, /) -> int:
-4819 2262 self._check_closed()
-4823 2263 if not self.buffer.seekable():
-4826 2264 raise UnsupportedOperation("underlying stream is not seekable")
-4829 2265 if whence == 1:
-4830 2266 if cookie != 0:
-4832 2267 raise UnsupportedOperation("can't do nonzero cur-relative seeks")
-4835 2268 cookie = self.tell()
-4836 2269 elif whence == 2:
-4837 2270 if cookie != 0:
-4839 2271 raise UnsupportedOperation("can't do nonzero end-relative seeks")
-4842 2272 self.flush()
-4843 2273 end = self._go(0, 2)
-4844 2274 self._mark_due = self._kind == 1 and end == 0
-4845 2275 return end
-4846 2276 elif whence != 0:
-4848 2277 raise ValueError(f"invalid whence ({whence}, should be 0, 1 or 2)")
-4853 2278 if cookie < 0:
-4855 2279 raise ValueError(f"negative seek position {cookie}")
-4859 2280 self.flush()
-4860 2281 self._go(cookie, 0)
-4861 2282 self._starting = self._kind == 1 and cookie == 0
-4862 2283 self._mark_due = self._starting
-4863 2284 return cookie
-4867 2286 def _go(self, offset: int, whence: int) -> int:
-4872 2287 self._enter()
-4873 2288 try:
-4874 2289 self._forget()
-4876 2290 return self.buffer.seek(offset, whence)
-l 4874 4878
-4879 2292 _leave(self)
-l 4879 4880
-4881 2288 try:
-4885 2294 def truncate(self, pos: int | None = None, /) -> int:
-4889 2295 self.flush()
-4891 2296 return self.buffer.truncate(pos)
-4896 2152 def __next__(self) -> str:
-4907 62 def _request_collection() -> None:
-4914 68 def _claim(file: IOBase) -> bool:
-4920 74 def _leave(file: IOBase) -> None: ...
-4926 80 def _claim_now(file: IOBase) -> bool: ...
-4932 84 def _leave_now(file: IOBase) -> None: ...
-4938 390 def _open_path(path: str, flags: int, closefd: bool) -> int:
-4942 391 if not closefd:
-4944 392 raise ValueError("Cannot use closefd=False with file name")
-4947 393 name = encode_path(path)
-4948 394 fd = lib.sys_open(name, flags)
-4951 395 while fd == EINTR:
-4952 396 check_signals()
-4953 397 fd = lib.sys_open(name, flags)
-4958 398 if fd < 0:
-4960 399 raise path_error(fd, path)
-4963 400 r = lib.sys_check(fd)
-4965 401 if r < 0:
-4966 402 lib.sys_close(fd)
-4969 403 raise path_error(r, path)
-4972 404 return fd
-4976 407 def _checked_descriptor(fd: int) -> int:
-4980 408 if fd < 0:
-4982 409 raise ValueError("negative file descriptor")
-4984 410 r = lib.sys_check(fd)
-4986 411 if r < 0:
-4988 412 raise os_error(r)
-4991 413 return fd
-4995 416 def _name_of(file: str | PathLike | int) -> str | int:
-4998 417 if isinstance(file, int):
-4999 418 return file
-5001 419 return fspath(file)
-5009 1630 def _codec_kind(encoding: str) -> int:
-5013 1633 if encoding.lower().replace("-", "_").replace(" ", "_") == "utf_8_sig":
-5014 1634 return 1
-5018 1636 return 0 if len("\xe9".encode(encoding, "replace")) == 2 else 2  # snakehead: ignore[cpython-may-diff]
-5023 1788 def _line_ends(text: str) -> int:
-5025 1789 crs = text.count("\r")
-5026 1790 if crs == 0:
-5027 1791 return _LF if "\n" in text else 0
-5029 1792 crlfs = text.count("\r\n")
-5030 1793 seen = _CRLF if crlfs > 0 else 0
-5031 1794 if crs > crlfs:
-5032 1795 seen |= _CR
-5034 1796 if text.count("\n") > crlfs:
-5035 1797 seen |= _LF
-5037 1798 return seen
-5041 1801 def _shown_line_ends(seen: int) -> str | None:
-5045 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-5057 1803 if not found:
-5058 1804 return None
-5060 1805 if len(found) > 1:
-5063 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-5069 1808 return found[0]
-5073 1811 def _check_newline(newline: str | None) -> None:
-5077 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-5080 1813 raise ValueError(f"illegal newline value: {newline}")
-5087 2479 def _write_output(which: int, data: bytes, /) -> int:
-5093 2485 def _flush_output(which: int, /) -> int: ...
-5100 2489 def _output_lines(which: int, on: bool, /) -> None:
-5110 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-5112 2528 _stdin: TextIOWrapper | None = None
-5113 2529 _stdout: TextIOWrapper | None = None
-5114 2530 _stderr: TextIOWrapper | None = None
-5119 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+4801 2242 def seek(self, cookie: int, whence: int = 0, /) -> int:
+4805 2262 self._check_closed()
+4809 2263 if not self.buffer.seekable():
+4812 2264 raise UnsupportedOperation("underlying stream is not seekable")
+4815 2265 if whence == 1:
+4816 2266 if cookie != 0:
+4818 2267 raise UnsupportedOperation("can't do nonzero cur-relative seeks")
+4821 2268 cookie = self.tell()
+4822 2269 elif whence == 2:
+4823 2270 if cookie != 0:
+4825 2271 raise UnsupportedOperation("can't do nonzero end-relative seeks")
+4828 2272 self.flush()
+4829 2273 end = self._go(0, 2)
+4830 2274 self._mark_due = self._kind == 1 and end == 0
+4831 2275 return end
+4832 2276 elif whence != 0:
+4834 2277 raise ValueError(f"invalid whence ({whence}, should be 0, 1 or 2)")
+4839 2278 if cookie < 0:
+4841 2279 raise ValueError(f"negative seek position {cookie}")
+4845 2280 self.flush()
+4846 2281 self._go(cookie, 0)
+4847 2282 self._starting = self._kind == 1 and cookie == 0
+4848 2283 self._mark_due = self._starting
+4849 2284 return cookie
+4853 2286 def _go(self, offset: int, whence: int) -> int:
+4858 2287 self._enter()
+4859 2288 try:
+4860 2289 self._forget()
+4862 2290 return self.buffer.seek(offset, whence)
+l 4860 4864
+4865 2292 _leave(self)
+l 4865 4866
+4867 2288 try:
+4871 2294 def truncate(self, pos: int | None = None, /) -> int:
+4875 2295 self.flush()
+4877 2296 return self.buffer.truncate(pos)
+4882 2152 def __next__(self) -> str:
+4893 62 def _request_collection() -> None:
+4900 68 def _claim(file: IOBase) -> bool:
+4906 74 def _leave(file: IOBase) -> None: ...
+4912 80 def _claim_now(file: IOBase) -> bool: ...
+4918 84 def _leave_now(file: IOBase) -> None: ...
+4924 390 def _open_path(path: str, flags: int, closefd: bool) -> int:
+4928 391 if not closefd:
+4930 392 raise ValueError("Cannot use closefd=False with file name")
+4933 393 name = encode_path(path)
+4934 394 fd = lib.sys_open(name, flags)
+4937 395 while fd == EINTR:
+4938 396 check_signals()
+4939 397 fd = lib.sys_open(name, flags)
+4944 398 if fd < 0:
+4946 399 raise path_error(fd, path)
+4949 400 r = lib.sys_check(fd)
+4951 401 if r < 0:
+4952 402 lib.sys_close(fd)
+4954 403 raise path_error(r, path)
+4957 404 return fd
+4961 407 def _checked_descriptor(fd: int) -> int:
+4965 408 if fd < 0:
+4967 409 raise ValueError("negative file descriptor")
+4969 410 r = lib.sys_check(fd)
+4971 411 if r < 0:
+4973 412 raise os_error(r)
+4976 413 return fd
+4980 416 def _name_of(file: str | PathLike | int) -> str | int:
+4983 417 if isinstance(file, int):
+4984 418 return file
+4986 419 return fspath(file)
+4994 1630 def _codec_kind(encoding: str) -> int:
+4998 1633 if encoding.lower().replace("-", "_").replace(" ", "_") == "utf_8_sig":
+4999 1634 return 1
+5003 1636 return 0 if len("\xe9".encode(encoding, "replace")) == 2 else 2  # snakehead: ignore[cpython-may-diff]
+5008 1788 def _line_ends(text: str) -> int:
+5010 1789 crs = text.count("\r")
+5011 1790 if crs == 0:
+5012 1791 return _LF if "\n" in text else 0
+5014 1792 crlfs = text.count("\r\n")
+5015 1793 seen = _CRLF if crlfs > 0 else 0
+5016 1794 if crs > crlfs:
+5017 1795 seen |= _CR
+5019 1796 if text.count("\n") > crlfs:
+5020 1797 seen |= _LF
+5022 1798 return seen
+5026 1801 def _shown_line_ends(seen: int) -> str | None:
+5030 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
+5042 1803 if not found:
+5043 1804 return None
+5045 1805 if len(found) > 1:
+5048 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+5054 1808 return found[0]
+5058 1811 def _check_newline(newline: str | None) -> None:
+5062 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+5065 1813 raise ValueError(f"illegal newline value: {newline}")
+5072 2479 def _write_output(which: int, data: bytes, /) -> int:
+5078 2485 def _flush_output(which: int, /) -> int: ...
+5085 2489 def _output_lines(which: int, on: bool, /) -> None:
+5095 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5097 2528 _stdin: TextIOWrapper | None = None
+5098 2529 _stdout: TextIOWrapper | None = None
+5099 2530 _stderr: TextIOWrapper | None = None
+5104 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 464 22 class AllowMissing:
 476 40 class stat_result:
@@ -1250,76 +1250,76 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1819 167 remove(name)
 1820 168 if name not in self._data:
 1822 169 raise KeyError(key)
-1826 170 del self._data[name]
-1830 172 def __contains__(self, key: str) -> bool:
-1834 173 return self._key(key) in self._data
-1838 175 def __len__(self) -> int:
-1840 176 return len(self._data)
-1844 178 def __iter__(self) -> Iterator[str]:
-1850 182 def __repr__(self) -> str:
-1854 183 shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
-1865 184 return f"environ({{{shown}}})"
-1870 186 def get(self, key: str, default: str | None = None) -> str | None:
-1874 188 value = self._data.get(self._key(key))
-1875 189 return default if value is None else value
-1879 191 def keys(self) -> list[str]:
-1883 192 return list(self._data)
-1887 194 def values(self) -> list[str]:
-1891 195 return list(self._data.values())
-1895 197 def items(self) -> list[tuple[str, str]]:
-1899 198 return list(self._data.items())
-1903 200 def copy(self) -> dict[str, str]:
-1907 201 return dict(self._data)
-1911 203 def setdefault(self, key: str, value: str) -> str:
-1915 204 if key not in self:
-1916 205 self[key] = value
-1920 206 return self[key]
-1925 208 def pop(self, key: str, default: str | None = None) -> str | None:
-1930 209 value = self._data.get(self._key(key))
-1931 210 if value is None:
-1932 211 if default is None:
-1934 212 raise KeyError(key)
-1936 213 return default
-1939 214 del self[key]
-1940 215 return value
-1944 217 def update(self, other: dict[str, str]) -> None:
-1950 218 for key, value in other.items():
-1954 219 self[key] = value
-1957 218 for key, value in other.items():
-1965 77 def _seconds(ns: int) -> float:
-1970 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
-1976 81 def _stat(path: str, follow: int) -> stat_result:
-1980 82 name = encode_path(path)
-1981 83 r = lib.sys_stat(name, follow)
-1984 84 while r == EINTR:
-1985 85 check_signals()
-1986 86 r = lib.sys_stat(name, follow)
-1991 87 if r < 0:
-1993 88 raise path_error(r, path)
-1997 89 return stat_result()
-2015 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
-2020 103 if isinstance(path, int):
-2021 104 r = lib.sys_fstat(path)
-2024 105 if r < 0:
-2026 106 raise os_error(r)
-2030 107 return stat_result()
-2034 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
-2046 222 def put(name: str, value: str) -> None:
-2051 223 if not name or "=" in name:
-2053 224 raise ValueError("illegal environment variable name")
-2057 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-2065 226 if r < 0:
-2067 227 raise os_error(r)
-2073 230 def remove(name: str) -> None:
-2079 231 none = b""
-2081 232 r = lib.sys_setenv(encode_path(name), none, 1)
-2087 233 if r < 0:
-2089 234 raise os_error(r)
-2099 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-2104 19 on_windows: bool = lib.sys_is_windows() != 0
-2108 29 ALLOW_MISSING = AllowMissing()
-2111 237 environ = Environ()
-2117 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1825 170 del self._data[name]
+1829 172 def __contains__(self, key: str) -> bool:
+1833 173 return self._key(key) in self._data
+1837 175 def __len__(self) -> int:
+1839 176 return len(self._data)
+1843 178 def __iter__(self) -> Iterator[str]:
+1849 182 def __repr__(self) -> str:
+1853 183 shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
+1864 184 return f"environ({{{shown}}})"
+1869 186 def get(self, key: str, default: str | None = None) -> str | None:
+1873 188 value = self._data.get(self._key(key))
+1874 189 return default if value is None else value
+1878 191 def keys(self) -> list[str]:
+1882 192 return list(self._data)
+1886 194 def values(self) -> list[str]:
+1890 195 return list(self._data.values())
+1894 197 def items(self) -> list[tuple[str, str]]:
+1898 198 return list(self._data.items())
+1902 200 def copy(self) -> dict[str, str]:
+1906 201 return dict(self._data)
+1910 203 def setdefault(self, key: str, value: str) -> str:
+1914 204 if key not in self:
+1915 205 self[key] = value
+1919 206 return self[key]
+1924 208 def pop(self, key: str, default: str | None = None) -> str | None:
+1929 209 value = self._data.get(self._key(key))
+1930 210 if value is None:
+1931 211 if default is None:
+1933 212 raise KeyError(key)
+1935 213 return default
+1938 214 del self[key]
+1939 215 return value
+1943 217 def update(self, other: dict[str, str]) -> None:
+1949 218 for key, value in other.items():
+1953 219 self[key] = value
+1956 218 for key, value in other.items():
+1964 77 def _seconds(ns: int) -> float:
+1969 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
+1975 81 def _stat(path: str, follow: int) -> stat_result:
+1979 82 name = encode_path(path)
+1980 83 r = lib.sys_stat(name, follow)
+1983 84 while r == EINTR:
+1984 85 check_signals()
+1985 86 r = lib.sys_stat(name, follow)
+1990 87 if r < 0:
+1992 88 raise path_error(r, path)
+1996 89 return stat_result()
+2014 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
+2019 103 if isinstance(path, int):
+2020 104 r = lib.sys_fstat(path)
+2023 105 if r < 0:
+2025 106 raise os_error(r)
+2029 107 return stat_result()
+2033 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
+2045 222 def put(name: str, value: str) -> None:
+2050 223 if not name or "=" in name:
+2052 224 raise ValueError("illegal environment variable name")
+2056 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+2064 226 if r < 0:
+2066 227 raise os_error(r)
+2072 230 def remove(name: str) -> None:
+2078 231 none = b""
+2080 232 r = lib.sys_setenv(encode_path(name), none, 1)
+2086 233 if r < 0:
+2088 234 raise os_error(r)
+2098 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+2103 19 on_windows: bool = lib.sys_is_windows() != 0
+2107 29 ALLOW_MISSING = AllowMissing()
+2110 237 environ = Environ()
+2116 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1583 51 def join(path: StrPath, *paths: StrPath) -> str:
@@ -1487,83 +1487,83 @@ l 1663 1676
 1716 503 p = fspath(path)
 1718 504 encoded = encode_path(p)
 1719 505 r = lib.sys_open_as(encoded, flags, mode)
-1723 506 while r == EINTR:
-1724 507 check_signals()
-1725 508 r = lib.sys_open_as(encoded, flags, mode)
-1731 509 if r < 0:
-1733 510 raise path_error(r, p)
-1736 511 return r
-1741 514 def close(fd: int) -> None:
-1745 516 r = lib.sys_close(fd)
-1747 517 if r < 0:
-1749 518 raise os_error(r)
-1756 521 def read(fd: int, length: int, /) -> bytes:
-1760 523 waits = lib.sys_check(fd)
-1762 524 n = lib.sys_read(fd, length, 1 if waits > 0 else 0)
-1765 525 while n == EINTR:
-1766 526 check_signals()
-1767 527 n = lib.sys_read(fd, length, 1 if waits > 0 else 0)
-1772 528 if n < 0:
-1774 529 raise os_error(n)
-1778 530 return taken(n)
-1784 533 def write(fd: int, data: bytes, /) -> int:
-1790 535 n = lib.sys_write_fd(fd, data, len(data))
-1794 536 while n == EINTR:
-1795 537 check_signals()
-1797 538 n = lib.sys_write_fd(fd, data, len(data))
-1803 539 if n < 0:
-1805 540 raise os_error(n)
-1808 541 if n < len(data):
-1809 542 check_signals()   # (interrupted after some of them)
-1811 543 return n
-1819 546 def pread(fd: int, length: int, offset: int, /) -> bytes:
-1823 551 if on_windows:
-1825 552 raise AttributeError("module 'os' has no attribute 'pread'")
-1828 553 n = lib.sys_pread(fd, length, offset)
-1831 554 while n == EINTR:
-1832 555 check_signals()
-1833 556 n = lib.sys_pread(fd, length, offset)
-1838 557 if n < 0:
-1840 558 raise os_error(n)
-1844 559 return taken(n)
-1854 562 def pwrite(fd: int, data: bytes, offset: int, /) -> int:
-1860 568 if on_windows:
-1862 569 raise AttributeError("module 'os' has no attribute 'pwrite'")
-1866 570 n = lib.sys_pwrite(fd, data, len(data), offset)
-1870 571 while n == EINTR:
-1871 572 check_signals()
-1873 573 n = lib.sys_pwrite(fd, data, len(data), offset)
-1880 574 if n < 0:
-1882 575 raise os_error(n)
-1885 576 return n
-1893 579 def lseek(fd: int, position: int, whence: int, /) -> int:
-1897 584 r = lib.sys_seek(fd, position, whence)
-1901 585 if r < 0:
-1903 586 raise os_error(r)
-1906 587 return r
-1914 617 def pipe() -> tuple[int, int]:
-1918 623 r = lib.sys_pipe()
-1920 624 if r < 0:
-1922 625 raise os_error(r)
-1925 626 return r >> 32, r & 0xFFFFFFFF
-1929 19 from io import open as fdopen
-1934 20 from os import path as path
-1935 32 from snakehead_osbase import environ as environ
-1937 53 name = "nt" if on_windows else "posix"
-1939 54 linesep = "\r\n" if on_windows else "\n"
-1943 66 O_RDONLY = lib.sys_open_flag(0)
-1947 67 O_WRONLY = lib.sys_open_flag(1)
-1951 68 O_RDWR = lib.sys_open_flag(2)
-1955 69 O_APPEND = lib.sys_open_flag(3)
-1959 70 O_CREAT = lib.sys_open_flag(4)
-1963 71 O_EXCL = lib.sys_open_flag(5)
-1967 72 O_TRUNC = lib.sys_open_flag(6)
-1972 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-1976 74 O_CLOEXEC = lib.sys_open_flag(8)
-1980 75 O_NOFOLLOW = lib.sys_open_flag(9)
-1984 76 O_DIRECTORY = lib.sys_open_flag(10)
-1988 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-1995 19 from io import open as fdopen
+1722 506 while r == EINTR:
+1723 507 check_signals()
+1724 508 r = lib.sys_open_as(encoded, flags, mode)
+1729 509 if r < 0:
+1731 510 raise path_error(r, p)
+1734 511 return r
+1739 514 def close(fd: int) -> None:
+1743 516 r = lib.sys_close(fd)
+1745 517 if r < 0:
+1747 518 raise os_error(r)
+1754 521 def read(fd: int, length: int, /) -> bytes:
+1758 523 waits = lib.sys_check(fd)
+1760 524 n = lib.sys_read(fd, length, 1 if waits > 0 else 0)
+1763 525 while n == EINTR:
+1764 526 check_signals()
+1765 527 n = lib.sys_read(fd, length, 1 if waits > 0 else 0)
+1770 528 if n < 0:
+1772 529 raise os_error(n)
+1776 530 return taken(n)
+1782 533 def write(fd: int, data: bytes, /) -> int:
+1788 535 n = lib.sys_write_fd(fd, data, len(data))
+1792 536 while n == EINTR:
+1793 537 check_signals()
+1795 538 n = lib.sys_write_fd(fd, data, len(data))
+1801 539 if n < 0:
+1803 540 raise os_error(n)
+1806 541 if n < len(data):
+1807 542 check_signals()   # (interrupted after some of them)
+1809 543 return n
+1817 546 def pread(fd: int, length: int, offset: int, /) -> bytes:
+1821 551 if on_windows:
+1823 552 raise AttributeError("module 'os' has no attribute 'pread'")
+1826 553 n = lib.sys_pread(fd, length, offset)
+1829 554 while n == EINTR:
+1830 555 check_signals()
+1831 556 n = lib.sys_pread(fd, length, offset)
+1836 557 if n < 0:
+1838 558 raise os_error(n)
+1842 559 return taken(n)
+1852 562 def pwrite(fd: int, data: bytes, offset: int, /) -> int:
+1858 568 if on_windows:
+1860 569 raise AttributeError("module 'os' has no attribute 'pwrite'")
+1864 570 n = lib.sys_pwrite(fd, data, len(data), offset)
+1868 571 while n == EINTR:
+1869 572 check_signals()
+1871 573 n = lib.sys_pwrite(fd, data, len(data), offset)
+1877 574 if n < 0:
+1879 575 raise os_error(n)
+1882 576 return n
+1890 579 def lseek(fd: int, position: int, whence: int, /) -> int:
+1894 584 r = lib.sys_seek(fd, position, whence)
+1897 585 if r < 0:
+1899 586 raise os_error(r)
+1902 587 return r
+1910 617 def pipe() -> tuple[int, int]:
+1914 623 r = lib.sys_pipe()
+1916 624 if r < 0:
+1918 625 raise os_error(r)
+1921 626 return r >> 32, r & 0xFFFFFFFF
+1925 19 from io import open as fdopen
+1930 20 from os import path as path
+1931 32 from snakehead_osbase import environ as environ
+1933 53 name = "nt" if on_windows else "posix"
+1935 54 linesep = "\r\n" if on_windows else "\n"
+1939 66 O_RDONLY = lib.sys_open_flag(0)
+1943 67 O_WRONLY = lib.sys_open_flag(1)
+1947 68 O_RDWR = lib.sys_open_flag(2)
+1951 69 O_APPEND = lib.sys_open_flag(3)
+1955 70 O_CREAT = lib.sys_open_flag(4)
+1959 71 O_EXCL = lib.sys_open_flag(5)
+1963 72 O_TRUNC = lib.sys_open_flag(6)
+1968 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+1972 74 O_CLOEXEC = lib.sys_open_flag(8)
+1976 75 O_NOFOLLOW = lib.sys_open_flag(9)
+1980 76 O_DIRECTORY = lib.sys_open_flag(10)
+1984 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+1991 19 from io import open as fdopen
 file os_pread.cppm os_pread.py
 62 25 shown("some", lambda: os.pread(fd, 4, 2))
 70 26 shown("past the end", lambda: os.pread(fd, 100, 7))
@@ -1582,73 +1582,73 @@ file os_pread.impl.cpp os_pread.py
 36 14 def shown(name: str, call: Callable[[], bytes | int]) -> None:
 41 15 try:
 43 16 print(name, call())
-l 42 46
-48 18 print(name, "OSError", e.errno, e)
-l 47 52
-f 37 53 14 shown
-55 25 shown("some", lambda: os.pread(fd, 4, 2))
-f 56 62 25 <lambda>
-64 26 shown("past the end", lambda: os.pread(fd, 100, 7))
-f 65 71 26 <lambda>
-73 27 shown("at the end", lambda: os.pread(fd, 5, 10))
-f 74 80 27 <lambda>
-82 28 shown("none", lambda: os.pread(fd, 0, 0))
-f 83 89 28 <lambda>
-91 29 shown("write", lambda: os.pwrite(fd, b"ab\0cd", 1))
-f 92 99 29 <lambda>
-101 30 shown("write nothing", lambda: os.pwrite(fd, b"", 1))
-f 102 109 30 <lambda>
-111 31 shown("write past the end", lambda: os.pwrite(fd, b"Z", 12))
-f 112 119 31 <lambda>
-121 34 shown("negative length", lambda: os.pread(fd, -1, 0))
-f 122 128 34 <lambda>
-130 35 shown("negative length of read", lambda: os.read(fd, -1))
-f 131 137 35 <lambda>
-139 36 shown("negative offset", lambda: os.pread(fd, 1, -1))
-f 140 146 36 <lambda>
-148 37 shown("write at a negative offset", lambda: os.pwrite(fd, b"x", -1))
-f 149 156 37 <lambda>
-158 41 shown("closed", lambda: os.pread(fd, 1, 0))
-f 159 165 41 <lambda>
-167 42 shown("write closed", lambda: os.pwrite(fd, b"x", 0))
-f 168 175 42 <lambda>
-178 21 def main() -> None:
-184 22 os.makedirs("build", exist_ok=True)
-186 23 fd = os.open(PATH, os.O_RDWR | os.O_CREAT | os.O_TRUNC, 0o600)
-192 24 print(os.write(fd, b"0123456789"), os.lseek(fd, 3, os.SEEK_SET))
-196 25 shown("some", lambda: os.pread(fd, 4, 2))
-197 26 shown("past the end", lambda: os.pread(fd, 100, 7))
-198 27 shown("at the end", lambda: os.pread(fd, 5, 10))
-199 28 shown("none", lambda: os.pread(fd, 0, 0))
-200 29 shown("write", lambda: os.pwrite(fd, b"ab\0cd", 1))
-201 30 shown("write nothing", lambda: os.pwrite(fd, b"", 1))
-202 31 shown("write past the end", lambda: os.pwrite(fd, b"Z", 12))
-204 32 print("position", os.lseek(fd, 0, os.SEEK_CUR), os.read(fd, 100))
-208 33 print(os.pread(fd, 1 << 20, 0))
-210 34 shown("negative length", lambda: os.pread(fd, -1, 0))
-211 35 shown("negative length of read", lambda: os.read(fd, -1))
-212 36 shown("negative offset", lambda: os.pread(fd, 1, -1))
-213 37 shown("write at a negative offset", lambda: os.pwrite(fd, b"x", -1))
-215 38 big = bytes(range(256)) * 4096
-223 39 print(os.pwrite(fd, big, 5) == len(big), os.pread(fd, len(big), 5) == big)
-228 40 os.close(fd)
-229 41 shown("closed", lambda: os.pread(fd, 1, 0))
-230 42 shown("write closed", lambda: os.pwrite(fd, b"x", 0))
-231 43 r, w = os.pipe()
-233 44 try:
-234 45 os.pread(r, 1, 0)
-l 234 235
-237 47 print("a pipe", e.errno == errno.ESPIPE)   # (its text is the C library's)
-l 236 240
-241 48 os.close(r)
-242 49 os.close(w)
-243 50 os.remove(PATH)
-f 179 245 21 main
-248 2 """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on
-254 6 import errno
-255 7 import os
-257 11 PATH = os.path.join("build", "os_pread.bin")
-264 53 if __name__ == "__main__" and sys.platform != "win32":
-265 54 main()
-f 249 268 1 <module>
-272 2 """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on
+l 42 45
+47 18 print(name, "OSError", e.errno, e)
+l 46 51
+f 37 52 14 shown
+54 25 shown("some", lambda: os.pread(fd, 4, 2))
+f 55 61 25 <lambda>
+63 26 shown("past the end", lambda: os.pread(fd, 100, 7))
+f 64 70 26 <lambda>
+72 27 shown("at the end", lambda: os.pread(fd, 5, 10))
+f 73 79 27 <lambda>
+81 28 shown("none", lambda: os.pread(fd, 0, 0))
+f 82 88 28 <lambda>
+90 29 shown("write", lambda: os.pwrite(fd, b"ab\0cd", 1))
+f 91 98 29 <lambda>
+100 30 shown("write nothing", lambda: os.pwrite(fd, b"", 1))
+f 101 108 30 <lambda>
+110 31 shown("write past the end", lambda: os.pwrite(fd, b"Z", 12))
+f 111 118 31 <lambda>
+120 34 shown("negative length", lambda: os.pread(fd, -1, 0))
+f 121 127 34 <lambda>
+129 35 shown("negative length of read", lambda: os.read(fd, -1))
+f 130 136 35 <lambda>
+138 36 shown("negative offset", lambda: os.pread(fd, 1, -1))
+f 139 145 36 <lambda>
+147 37 shown("write at a negative offset", lambda: os.pwrite(fd, b"x", -1))
+f 148 155 37 <lambda>
+157 41 shown("closed", lambda: os.pread(fd, 1, 0))
+f 158 164 41 <lambda>
+166 42 shown("write closed", lambda: os.pwrite(fd, b"x", 0))
+f 167 174 42 <lambda>
+177 21 def main() -> None:
+183 22 os.makedirs("build", exist_ok=True)
+185 23 fd = os.open(PATH, os.O_RDWR | os.O_CREAT | os.O_TRUNC, 0o600)
+191 24 print(os.write(fd, b"0123456789"), os.lseek(fd, 3, os.SEEK_SET))
+195 25 shown("some", lambda: os.pread(fd, 4, 2))
+196 26 shown("past the end", lambda: os.pread(fd, 100, 7))
+197 27 shown("at the end", lambda: os.pread(fd, 5, 10))
+198 28 shown("none", lambda: os.pread(fd, 0, 0))
+199 29 shown("write", lambda: os.pwrite(fd, b"ab\0cd", 1))
+200 30 shown("write nothing", lambda: os.pwrite(fd, b"", 1))
+201 31 shown("write past the end", lambda: os.pwrite(fd, b"Z", 12))
+203 32 print("position", os.lseek(fd, 0, os.SEEK_CUR), os.read(fd, 100))
+207 33 print(os.pread(fd, 1 << 20, 0))
+209 34 shown("negative length", lambda: os.pread(fd, -1, 0))
+210 35 shown("negative length of read", lambda: os.read(fd, -1))
+211 36 shown("negative offset", lambda: os.pread(fd, 1, -1))
+212 37 shown("write at a negative offset", lambda: os.pwrite(fd, b"x", -1))
+214 38 big = bytes(range(256)) * 4096
+222 39 print(os.pwrite(fd, big, 5) == len(big), os.pread(fd, len(big), 5) == big)
+227 40 os.close(fd)
+228 41 shown("closed", lambda: os.pread(fd, 1, 0))
+229 42 shown("write closed", lambda: os.pwrite(fd, b"x", 0))
+230 43 r, w = os.pipe()
+232 44 try:
+233 45 os.pread(r, 1, 0)
+l 233 234
+236 47 print("a pipe", e.errno == errno.ESPIPE)   # (its text is the C library's)
+l 235 239
+240 48 os.close(r)
+241 49 os.close(w)
+242 50 os.remove(PATH)
+f 178 244 21 main
+247 2 """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on
+253 6 import errno
+254 7 import os
+256 11 PATH = os.path.join("build", "os_pread.bin")
+263 53 if __name__ == "__main__" and sys.platform != "win32":
+264 54 main()
+f 248 267 1 <module>
+271 2 """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on

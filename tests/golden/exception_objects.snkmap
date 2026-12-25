@@ -30,61 +30,61 @@ f 67 71 43 __init__
 79 48 print(str(e), "|", repr(e), "|", len(e.args))
 102 49 print(e)
 112 50 print(f"{e} {e!r} {e!s:>12}|")
-140 51 print("%s / %r" % (e, e))
-f 75 159 47 show
-162 54 def main() -> None:
-171 55 show(ValueError("bad", 3))
-173 56 show(ValueError("bad"))
-174 57 show(ValueError())
-175 58 show(ValueError(""))
-176 59 show(KeyError("k"))
-177 60 show(KeyError("k", 1))
-179 61 show(KeyError())
-180 62 show(IndexError(7))
-181 63 show(Bad("x"))
-182 64 show(Bad())
-183 65 show(Loud("x"))
-184 66 show(Quiet("q", 2))
-186 67 show(Shown("s"))
-188 68 show(Two(1, "x"))
-190 69 show(Keep(1))
-192 70 show(Keep(1, "z"))
-195 71 show(Keep(1, b="z"))
-198 72 show(Reset(5))
-201 73 show(Wide(2.5))
-203 74 show(ValueError(1.5, None, True, [1, "a", {"k": [2.0]}], 'q"uote'))
-207 75 show(RuntimeError(ValueError("inner")))
-210 76 show(RuntimeError(KeyError("inner"), 2))
-214 77 e = ValueError(2, "two")
-217 78 first = e.args[0]
-220 79 if isinstance(first, int):
-222 80 print(first + 1)
-227 81 for a in e.args:
-230 82 if isinstance(a, str):
-232 83 print("str arg", a)
-238 84 try:
-240 85 raise Two(3, "y")
-l 239 242
-244 87 print(type(caught).__name__, caught, repr(caught))
-268 88 if isinstance(caught, Two):
-269 89 print(caught.b, len(caught.args))
-l 243 272
-273 90 try:
-275 91 {"a": 1}["missing"]
-l 274 277
-279 93 print(k, repr(k), len(k.args))
-l 278 285
-286 94 try:
-288 95 [1][5]
-l 287 290
-292 97 print(i, repr(i))
-l 291 297
-298 98 zero = len(e.args) - 2
-299 99 try:
-301 100 print(1 // zero)
-l 300 304
-306 102 print(z, repr(z))
-l 305 311
-f 163 312 54 main
-315 105 main()
-f 316 320 1 <module>
+139 51 print("%s / %r" % (e, e))
+f 75 157 47 show
+160 54 def main() -> None:
+169 55 show(ValueError("bad", 3))
+171 56 show(ValueError("bad"))
+172 57 show(ValueError())
+173 58 show(ValueError(""))
+174 59 show(KeyError("k"))
+175 60 show(KeyError("k", 1))
+177 61 show(KeyError())
+178 62 show(IndexError(7))
+179 63 show(Bad("x"))
+180 64 show(Bad())
+181 65 show(Loud("x"))
+182 66 show(Quiet("q", 2))
+184 67 show(Shown("s"))
+186 68 show(Two(1, "x"))
+188 69 show(Keep(1))
+190 70 show(Keep(1, "z"))
+193 71 show(Keep(1, b="z"))
+196 72 show(Reset(5))
+199 73 show(Wide(2.5))
+201 74 show(ValueError(1.5, None, True, [1, "a", {"k": [2.0]}], 'q"uote'))
+205 75 show(RuntimeError(ValueError("inner")))
+208 76 show(RuntimeError(KeyError("inner"), 2))
+212 77 e = ValueError(2, "two")
+215 78 first = e.args[0]
+218 79 if isinstance(first, int):
+220 80 print(first + 1)
+224 81 for a in e.args:
+227 82 if isinstance(a, str):
+229 83 print("str arg", a)
+234 84 try:
+236 85 raise Two(3, "y")
+l 235 238
+240 87 print(type(caught).__name__, caught, repr(caught))
+263 88 if isinstance(caught, Two):
+264 89 print(caught.b, len(caught.args))
+l 239 267
+268 90 try:
+270 91 {"a": 1}["missing"]
+l 269 272
+274 93 print(k, repr(k), len(k.args))
+l 273 279
+280 94 try:
+282 95 [1][5]
+l 281 284
+286 97 print(i, repr(i))
+l 285 290
+291 98 zero = len(e.args) - 2
+292 99 try:
+294 100 print(1 // zero)
+l 293 297
+299 102 print(z, repr(z))
+l 298 303
+f 161 304 54 main
+307 105 main()
+f 308 312 1 <module>

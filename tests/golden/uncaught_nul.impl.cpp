@@ -29,9 +29,9 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L6: print(repr(str(e)), len(str(e)))
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
-        str snk_u = py::repr(tmp_1);  SNK_KEEP(snk_u, tmp_1); SNK_DROP(tmp_1); SNK_GC();
+        str snk_u = py::repr(tmp_1);  SNK_KEEP(snk_u); SNK_DROP(tmp_1); SNK_GC();
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
-        py::print(snk_u, py::len(tmp_2));  SNK_KEEP(snk_u); SNK_DROP(snk_u, tmp_2); SNK_CHECK_GC(6);
+        py::print(snk_u, py::len(tmp_2));  SNK_DROP(snk_u, tmp_2); SNK_CHECK_GC(6);
     } SNK_END_TRY
     // L7: raise ValueError("a\x00z")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str(std::string_view("a\000z", 3)))), 7);

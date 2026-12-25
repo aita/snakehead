@@ -54,12 +54,11 @@ list<Int> count(str name, Int n)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(18);
-            py::print_with(" ", i_big_1 < n - 1 ? " " : "\n", i_big_1);
-                    SNK_KEEP(i_big_1); SNK_CHECK(19);
+            py::print_with(" ", i_big_1 < n - 1 ? " " : "\n", i_big_1);  SNK_CHECK(19);
             out_.append(i_big_1 * i_big_1);
         }
                 SNK_GC();
@@ -103,14 +102,14 @@ void main()
     py::print_with(" ", ": ", "main");  SNK_GC();
     py::Future<list<Int>>* a = py::submit_job(ex,
             +[](str a0, Int a1) -> list<Int> { return jobs_ordered::count(a0, a1); }, "a", 3);
-            SNK_KEEP(a, ex); SNK_CHECK_GC(34);
+            SNK_KEEP(a); SNK_CHECK_GC(34);
     py::print("submitted a", a->done());  SNK_GC();
     list<py::Future<list<Int>>*> comp;  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 3; k++) {  SNK_GC();
         // L36: [ex.submit(count, f"b{k}", k + 1) for k in range(3)]
         py::Future<list<Int>>* tmp_1 = py::submit_job(ex,
                 +[](str a0, Int a1) -> list<Int> { return jobs_ordered::count(a0, a1); },
-                py::format("b", k), k + 1);  SNK_KEEP(ex); SNK_CHECK(36);
+                py::format("b", k), k + 1);  SNK_CHECK(36);
         comp.append(tmp_1);
     }
     list<py::Future<list<Int>>*> bs = comp;  SNK_KEEP(bs);
@@ -120,8 +119,7 @@ void main()
         for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(37);
             // L37: [ex.submit(check, n) for n in [4, 7, 10]]
             py::Future<Int>* tmp_2 = py::submit_job(ex,
-                    +[](Int a0) -> Int { return jobs_ordered::check(a0); }, n);
-                    SNK_KEEP(ex, n); SNK_CHECK(37);
+                    +[](Int a0) -> Int { return jobs_ordered::check(a0); }, n);  SNK_CHECK(37);
             comp_2.append(tmp_2);
         }
     }
@@ -135,7 +133,7 @@ void main()
     //          except Odd as err:
     //              print("odd", err.n)
     Iterator<py::Future<Int>*>* generator_1 = py::reversed_list(cs);
-            SNK_KEEP(generator_1, cs); SNK_DROP(cs); SNK_GC();
+            SNK_KEEP(generator_1); SNK_DROP(cs); SNK_GC();
     while (generator_1->next(c)) {  SNK_KEEP(c); SNK_GC_POLL(39);
         SNK_TRY {
             // L41: print("half", c.result())
@@ -145,11 +143,11 @@ void main()
             py::print("odd", err->n);  SNK_CHECK(43);
         } SNK_END_TRY
     }
-            SNK_KEEP(c); SNK_DROP(c, generator_1); SNK_CHECK(39);
+            SNK_DROP(c, generator_1); SNK_CHECK(39);
     for (py::Future<list<Int>>* b : bs) {  SNK_KEEP(b); SNK_GC_POLL(44);
         // L45: print(sum(b.result()))
         list<Int> tmp_4 = b->result();  SNK_KEEP(tmp_4); SNK_CHECK(45);
-        py::print(py::list_sum(tmp_4));  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK(45);
+        py::print(py::list_sum(tmp_4));  SNK_DROP(tmp_4); SNK_CHECK(45);
     }
             SNK_DROP(bs);
     // L46: print(a.result())

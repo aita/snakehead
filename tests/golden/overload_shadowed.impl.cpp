@@ -25,7 +25,7 @@ SNK_SMALL void main()
     // L24: print(count([1, 2], 3))
     Int count_1 = overload_shadowed::count<Int>(list<Int>{1, 2}, 3);
             SNK_KEEP(count_1); SNK_CHECK_GC(24);
-    py::print(count_1);  SNK_KEEP(count_1); SNK_CHECK_GC(24);
+    py::print(count_1);  SNK_CHECK_GC(24);
     // L25: print(count({"a": 1}, 4))
     Int ov1_count_1 = overload_shadowed::snk_h_ov1_count<Int>(dict<str, Int>{{"a", 1}}, 4);
             SNK_CHECK(25);

@@ -99,7 +99,7 @@ SNK_SMALL str Tag::show()
     // L36: return f"{type(self).__name__} {self.value} {legs} {self.scale}"
     str value_2 = py::format(py::type_attr_name(py::type_of(this)), " ",
             class_make_types::union_text_(this->value), " ", legs, " ", this->scale);
-            SNK_KEEP(value_2, legs); SNK_CHECK_GC(36);
+            SNK_KEEP(value_2); SNK_CHECK_GC(36);
     return value_2;
 }
 
@@ -166,7 +166,7 @@ Tag* Text::snk_h_new_0_Tag_1(std::variant<Int, str, std::monostate> maker_arg0)
     //         None:
     //              super().__init__(value + "!", animal, scale)
     Text* text_1 = py::init_rooted(py::make<Text>(), *std::get_if<1>(&maker_arg0), nullptr, 5);
-            SNK_KEEP(text_1, maker_arg0); SNK_DROP(maker_arg0); SNK_CHECK_GC(39);
+            SNK_KEEP(text_1); SNK_DROP(maker_arg0); SNK_CHECK_GC(39);
     return text_1;
 }
 
@@ -199,7 +199,7 @@ Tag* Text::snk_h_new_0_Tag_1_animal(std::variant<Int, str, std::monostate> maker
     //         None:
     //              super().__init__(value + "!", animal, scale)
     Text* text_1 = py::init_rooted(py::make<Text>(), *std::get_if<1>(&maker_arg0), maker_arg1, 5);
-            SNK_KEEP(text_1, maker_arg0); SNK_DROP(maker_arg0, maker_arg1); SNK_CHECK_GC(39);
+            SNK_KEEP(text_1); SNK_DROP(maker_arg0, maker_arg1); SNK_CHECK_GC(39);
     return text_1;
 }
 
@@ -233,8 +233,7 @@ Tag* Text::snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> maker_arg0, 
     //              super().__init__(value + "!", animal, scale)
     Text* text_1 = py::init_rooted(py::make<Text>(), *std::get_if<1>(&maker_arg0), maker_arg1,
             maker_arg2);
-            SNK_KEEP(text_1, maker_arg0); SNK_DROP(maker_arg0, maker_arg1, maker_arg2);
-            SNK_CHECK_GC(39);
+            SNK_KEEP(text_1); SNK_DROP(maker_arg0, maker_arg1, maker_arg2); SNK_CHECK_GC(39);
     return text_1;
 }
 
@@ -271,7 +270,7 @@ Tag* Number::snk_h_new_0_Tag_1(std::variant<Int, str, std::monostate> maker_arg0
     //              wings = animal.wings if animal is not None else 0
     //              super().__init__(-value if value is not None else None, animal, scale + wings)
     Number* number_1 = py::init(py::make<Number>(), py::union_cast<Optional<Int>>(maker_arg0),
-            nullptr, 3);  SNK_KEEP(number_1, maker_arg0); SNK_DROP(maker_arg0); SNK_CHECK_GC(44);
+            nullptr, 3);  SNK_KEEP(number_1); SNK_DROP(maker_arg0); SNK_CHECK_GC(44);
     return number_1;
 }
 
@@ -301,7 +300,7 @@ Tag* Number::snk_h_new_0_Tag_1_animal(std::variant<Int, str, std::monostate> mak
         //              super().__init__(-value if value is not None else None, animal, scale +
         //         wings)
         Number* number_1 = py::init(py::make<Number>(), py::union_cast<Optional<Int>>(maker_arg0),
-                nullptr, 3);  SNK_KEEP(number_1, maker_arg0); SNK_CHECK_GC(44);
+                nullptr, 3);  SNK_KEEP(number_1); SNK_CHECK_GC(44);
         return number_1;
     }
 
@@ -313,8 +312,7 @@ Tag* Number::snk_h_new_0_Tag_1_animal(std::variant<Int, str, std::monostate> mak
         //              super().__init__(-value if value is not None else None, animal, scale +
         //         wings)
         Number* number_2 = py::init(py::make<Number>(), py::union_cast<Optional<Int>>(maker_arg0),
-                static_cast<Bird*>(maker_arg1), 3);
-                SNK_KEEP(number_2, maker_arg0); SNK_CHECK_GC(44);
+                static_cast<Bird*>(maker_arg1), 3);  SNK_KEEP(number_2); SNK_CHECK_GC(44);
         return number_2;
     }
 
@@ -354,7 +352,7 @@ Tag* Number::snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> maker_arg0
         //              super().__init__(-value if value is not None else None, animal, scale +
         //         wings)
         Number* number_1 = py::init(py::make<Number>(), py::union_cast<Optional<Int>>(maker_arg0),
-                nullptr, maker_arg2);  SNK_KEEP(number_1, maker_arg0); SNK_CHECK_GC(44);
+                nullptr, maker_arg2);  SNK_KEEP(number_1); SNK_CHECK_GC(44);
         return number_1;
     }
 
@@ -366,8 +364,7 @@ Tag* Number::snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> maker_arg0
         //              super().__init__(-value if value is not None else None, animal, scale +
         //         wings)
         Number* number_2 = py::init(py::make<Number>(), py::union_cast<Optional<Int>>(maker_arg0),
-                static_cast<Bird*>(maker_arg1), maker_arg2);
-                SNK_KEEP(number_2, maker_arg0); SNK_CHECK_GC(44);
+                static_cast<Bird*>(maker_arg1), maker_arg2);  SNK_KEEP(number_2); SNK_CHECK_GC(44);
         return number_2;
     }
 
@@ -492,7 +489,7 @@ SNK_SMALL Problem* Problem::of(str text)
 
     // L58: return cls(text)
     Problem* new_2_Problem = snk_h_new_2_Problem_1(py::box(text));
-            SNK_KEEP(new_2_Problem, text); SNK_DROP(text); SNK_CHECK_GC(58);
+            SNK_KEEP(new_2_Problem); SNK_DROP(text); SNK_CHECK_GC(58);
     return new_2_Problem;
 }
 
@@ -515,8 +512,7 @@ Problem* Named::snk_h_new_2_Problem_1(Any maker_arg0)
 {
     SNK_LIB_DEF(Problem*);  SNK_ROOTS(this, maker_arg0, (str) tmp_1, (Named*) named_1);
 
-    if (!py::any_is_str(maker_arg0)) {  SNK_KEEP(maker_arg0);
-
+    if (!py::any_is_str(maker_arg0)) {
         if (maker_arg0.is_none()) {
             // L61: class Named(Problem):
             //          def __init__(self, name: str) -> None:
@@ -526,36 +522,30 @@ Problem* Named::snk_h_new_2_Problem_1(Any maker_arg0)
         }
                 SNK_GC();
 
-        if (py::any_is_bool(maker_arg0)) {  SNK_KEEP(maker_arg0);
-
+        if (py::any_is_bool(maker_arg0)) {
             // L61: class Named(Problem):
             //          def __init__(self, name: str) -> None:
             //              super().__init__("named " + name)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(str("Named.__init__() argument 1 must be str, not bool"))), 61);
-        } else {  SNK_KEEP(maker_arg0);
         }
                 SNK_GC();
 
-        if (py::any_is_int(maker_arg0)) {  SNK_KEEP(maker_arg0);
-
+        if (py::any_is_int(maker_arg0)) {
             // L61: class Named(Problem):
             //          def __init__(self, name: str) -> None:
             //              super().__init__("named " + name)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(str("Named.__init__() argument 1 must be str, not int"))), 61);
-        } else {  SNK_KEEP(maker_arg0);
         }
                 SNK_GC();
 
-        if (py::any_is_float(maker_arg0)) {  SNK_KEEP(maker_arg0);
-
+        if (py::any_is_float(maker_arg0)) {
             // L61: class Named(Problem):
             //          def __init__(self, name: str) -> None:
             //              super().__init__("named " + name)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(str("Named.__init__() argument 1 must be str, not float"))), 61);
-        } else {  SNK_KEEP(maker_arg0);
         }
                 SNK_GC();
 
@@ -565,7 +555,6 @@ Problem* Named::snk_h_new_2_Problem_1(Any maker_arg0)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str("Named.__init__() argument 1 must be str, not a value of another type"))), 61);
-    } else {  SNK_KEEP(maker_arg0);
     }
             SNK_GC();
 
@@ -573,7 +562,7 @@ Problem* Named::snk_h_new_2_Problem_1(Any maker_arg0)
     //          def __init__(self, name: str) -> None:
     //              super().__init__("named " + name)
     str tmp_1 = py::unbox_str(maker_arg0, nullptr);
-            SNK_KEEP(tmp_1, maker_arg0); SNK_DROP(maker_arg0); SNK_CHECK_GC(61);
+            SNK_KEEP(tmp_1); SNK_DROP(maker_arg0); SNK_CHECK_GC(61);
     Named* named_1 = py::init_rooted(py::make<Named>(), tmp_1);
             SNK_KEEP(named_1); SNK_DROP(tmp_1); SNK_CHECK_GC(61);
     return named_1;
@@ -653,7 +642,7 @@ void snk_h_top()
     SNK_REQUIRE(class_make_types::kinds.item(2, item_2), 78);
     str tried_3 = class_make_types::tried(item_2,
             std::variant<Int, str, std::monostate>{std::in_place_index<2>});  SNK_CHECK(78);
-    py::print(tried_2, tried_3);  SNK_KEEP(tried_2); SNK_DROP(tried_2); SNK_CHECK_GC(78);
+    py::print(tried_2, tried_3);  SNK_DROP(tried_2); SNK_CHECK_GC(78);
     {
         auto&& held_4 = class_make_types::kinds.slice(0, 3);  SNK_KEEP(held_4); SNK_GC();
         for (Tag* kind_item_2 : held_4) {  SNK_KEEP(kind_item_2); SNK_GC();
@@ -689,7 +678,7 @@ void snk_h_top()
     SNK_REQUIRE(class_make_types::kinds.item(2, item_4), 82);  SNK_KEEP(item_4);
     Tag* scaled_2 = item_4->scaled(3);  SNK_KEEP(scaled_2); SNK_DROP(item_4); SNK_CHECK(82);
     str show_4 = scaled_2->show();  SNK_DROP(scaled_2); SNK_CHECK(82);
-    py::print(show_3, show_4);  SNK_KEEP(show_3); SNK_DROP(show_3); SNK_CHECK_GC(82);
+    py::print(show_3, show_4);  SNK_DROP(show_3); SNK_CHECK_GC(82);
     // L83: problems: list[Problem] = [Problem("p"), Named("n")]
     Problem* problem_1 = py::exception_with<Problem>(py::box(str("p")));
             SNK_KEEP(problem_1); SNK_GC();

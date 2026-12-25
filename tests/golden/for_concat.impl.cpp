@@ -46,7 +46,7 @@ void main()
             total += y->n + x->n;  SNK_KEEP(total);
         }
     }
-    py::print(total);  SNK_KEEP(total); SNK_CHECK_GC(16);
+    py::print(total);  SNK_CHECK_GC(16);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

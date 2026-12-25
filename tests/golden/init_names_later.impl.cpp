@@ -121,12 +121,12 @@ void main()
     // L33: print(b.take(), b.take(), b.tag.name)
     Int take_1 = b->take();  SNK_KEEP(take_1); SNK_CHECK(33);
     Int take_2 = b->take();  SNK_CHECK(33);
-    py::print(take_1, take_2, b->tag->name);  SNK_KEEP(take_1); SNK_DROP(b); SNK_CHECK_GC(33);
+    py::print(take_1, take_2, b->tag->name);  SNK_DROP(b); SNK_CHECK_GC(33);
     Bag* c = py::init_rooted(py::make<Bag>(), 2, 7);  SNK_KEEP(c); SNK_CHECK_GC(34);
     // L35: print(c.take(), c.take())
     Int take_3 = c->take();  SNK_KEEP(take_3); SNK_CHECK(35);
     Int take_4 = c->take();  SNK_DROP(c); SNK_CHECK(35);
-    py::print(take_3, take_4);  SNK_KEEP(take_3); SNK_CHECK_GC(35);
+    py::print(take_3, take_4);  SNK_CHECK_GC(35);
     Shelf* s = py::init_rooted(shelf_obj.make());  SNK_KEEP(s); SNK_CHECK_GC(36);
     // L37: print(s.bag.take(), s.count)
     Int take_5 = s->bag->take();  SNK_CHECK(37);

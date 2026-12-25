@@ -60,13 +60,13 @@ void main()
     } SNK_EXCEPT(IndexError, e) {
         // L25: print("caught", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
-        py::print("caught", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(25);
+        py::print("caught", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(25);
     } SNK_END_TRY
     // L26: print(pick(["a", "b"],
     //                 1))
     str pick_1 = fault_continuation_arg::pick(list<str>{"a", "b"}, 1);
             SNK_KEEP(pick_1); SNK_CHECK_GC(26);
-    py::print(pick_1);  SNK_KEEP(pick_1); SNK_DROP(pick_1); SNK_CHECK_GC(26);
+    py::print(pick_1);  SNK_DROP(pick_1); SNK_CHECK_GC(26);
     // L28: print(pick(["a", "b"], 7))
     str pick_2 = fault_continuation_arg::pick(list<str>{"a", "b"}, 7);  SNK_CHECK(28);
     py::print(pick_2);  SNK_CHECK_GC(28);

@@ -190,7 +190,7 @@ str Holder::change()
                     SNK_KEEP(attribute_value_4);
         }
         str value_2 = py::format(tmp_4, tmp_5, attribute_value_4);
-                SNK_KEEP(value_2, attribute_value_4); SNK_CHECK_GC(46);
+                SNK_KEEP(value_2); SNK_CHECK_GC(46);
         return value_2;
     }
     // L47: return self.a.y
@@ -233,13 +233,12 @@ void snk_h_top()
     SNK_REQUIRE(py::field_set_ok(unset_field_of_field::h->a, &Late::fields_set_, 2, "y"), 74);
     py::print(get_1, change_1, get_2, snk_u,
             py::get_field(unset_field_of_field::h->a, &Late::y, &Late::fields_set_, 2, "y"));
-            SNK_KEEP(change_1, get_1, get_2, snk_u); SNK_DROP(change_1, get_1, get_2);
-            SNK_CHECK_GC(74);
+            SNK_DROP(change_1, get_1, get_2); SNK_CHECK_GC(74);
     // L75: print(Holder(Late(1), None).change())
     Late* late_3 = py::init(py::make<Late>(), 1);  SNK_KEEP(late_3); SNK_CHECK(75);
     str change_2 = py::init(holder_obj.make(), late_3, nullptr)->change();
             SNK_KEEP(change_2); SNK_DROP(late_3); SNK_CHECK_GC(75);
-    py::print(change_2);  SNK_KEEP(change_2); SNK_DROP(change_2); SNK_CHECK_GC(75);
+    py::print(change_2);  SNK_DROP(change_2); SNK_CHECK_GC(75);
     // L76: print(Outer(Reader(3)).state(), Outer(Reader(0)).state(), Reader(2).readable())
     Reader* reader_1 = py::init(py::make<Reader>(), 3);  SNK_KEEP(reader_1); SNK_CHECK(76);
     std::tuple<bool, bool, Int> state_1 = py::init(outer_obj.make(), reader_1)->state_();
@@ -249,7 +248,7 @@ void snk_h_top()
             SNK_KEEP(state_2); SNK_DROP(reader_2); SNK_CHECK_GC(76);
     Reader* reader_3 = py::init(reader_obj.make(), 2);  SNK_KEEP(reader_3); SNK_CHECK_GC(76);
     py::print(state_1, state_2, reader_3->readable());
-            SNK_KEEP(state_1, state_2); SNK_DROP(reader_3, state_1, state_2); SNK_CHECK_GC(76);
+            SNK_DROP(reader_3, state_1, state_2); SNK_CHECK_GC(76);
 }
 
 // The module's initialisation (unset_field_of_field.py's top): it runs once, at the first import of

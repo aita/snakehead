@@ -85,11 +85,11 @@ void main()
                 // L25: print(n, type(e).__name__, e)
                 str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
                 str tmp_4 = py::exception_str(e);  SNK_CHECK(25);
-                py::print(n, snk_u, tmp_4);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(25);
+                py::print(n, snk_u, tmp_4);  SNK_DROP(snk_u); SNK_CHECK(25);
             } SNK_END_GUARD  SNK_DROP(k); SNK_PASS();
         }
     }
-    py::print(xs, ds, ys);  SNK_KEEP(ds, xs, ys); SNK_DROP(ds, xs, ys); SNK_CHECK_GC(26);
+    py::print(xs, ds, ys);  SNK_DROP(ds, xs, ys); SNK_CHECK_GC(26);
 }
 
 // aug_target_first.py's top, which the initialisation runs.

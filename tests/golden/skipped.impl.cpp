@@ -72,7 +72,7 @@ void main()
     ::snk::parts::Part* part_1 = py::init_rooted(part_obj.make(), 1);
             SNK_KEEP(part_1); SNK_CHECK_GC(25);
     str show_2 = ::snk::parts::show(part_1);  SNK_DROP(part_1); SNK_CHECK(25);
-    py::print(show_1, show_2);  SNK_KEEP(show_1); SNK_DROP(show_1); SNK_CHECK_GC(25);
+    py::print(show_1, show_2);  SNK_DROP(show_1); SNK_CHECK_GC(25);
     Maybe* m = py::init_rooted(maybe_obj_1.make(), 5, false);  SNK_KEEP(m); SNK_CHECK_GC(26);
     py::print(m->ready);  SNK_GC();
     py::set_field(m, &::snk::parts::Part::label, &::snk::parts::Part::fields_set_, 1) =

@@ -26,8 +26,8 @@ f 44 196 18 repeated
 241 38 print(len(only), Color.RED in only)
 243 39 print({c: c for c in cs if c is Color.BLUE})
 251 40 print([(c, 1) for c in cs if c is Color.RED], [[c] for c in cs if c is Color.BLUE])
-266 41 print(len(list(c for c in cs if c is Color.RED)))
-275 42 print(repeated("a", 3), repeated("b", 2), repeated("c", 1))
-f 200 282 32 main
-285 45 main()
-f 286 290 1 <module>
+265 41 print(len(list(c for c in cs if c is Color.RED)))
+274 42 print(repeated("a", 3), repeated("b", 2), repeated("c", 1))
+f 200 281 32 main
+284 45 main()
+f 285 289 1 <module>

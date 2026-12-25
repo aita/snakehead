@@ -159,8 +159,7 @@ void main()
     str node_text_1 = generic_union_none_param::node_text(
             generic_union_none_param::later<Node*>(maybe_node_1,
             py::nest_union<Optional<Node*>>(maybe_node_2)));
-            SNK_KEEP(node_text_1, maybe_node_2); SNK_DROP(maybe_node_1, maybe_node_2);
-            SNK_CHECK_GC(81);
+            SNK_KEEP(node_text_1); SNK_DROP(maybe_node_1, maybe_node_2); SNK_CHECK_GC(81);
     Node* maybe_node_3 = generic_union_none_param::maybe_node(4);
             SNK_KEEP(maybe_node_3); SNK_CHECK(81);
     Node* maybe_node_4 = generic_union_none_param::maybe_node(0);
@@ -168,27 +167,22 @@ void main()
     str node_text_2 = generic_union_none_param::node_text(
             generic_union_none_param::later<Node*>(maybe_node_3,
             py::nest_union<Optional<Node*>>(maybe_node_4)));
-            SNK_KEEP(node_text_2, maybe_node_4); SNK_DROP(maybe_node_3, maybe_node_4);
-            SNK_CHECK_GC(81);
-    py::print(node_text_1, node_text_2);
-            SNK_KEEP(node_text_1, node_text_2); SNK_DROP(node_text_1, node_text_2);
-            SNK_CHECK_GC(81);
+            SNK_KEEP(node_text_2); SNK_DROP(maybe_node_3, maybe_node_4); SNK_CHECK_GC(81);
+    py::print(node_text_1, node_text_2);  SNK_DROP(node_text_1, node_text_2); SNK_CHECK_GC(81);
     // L82: print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
     Node* maybe_node_5 = generic_union_none_param::maybe_node(3);
             SNK_KEEP(maybe_node_5); SNK_CHECK(82);
     str node_text_3 = generic_union_none_param::node_text(
             py::flat_union<Node*>(generic_union_none_param::first<Node*>(
             py::nest_union<Optional<Node*>>(maybe_node_5))));
-            SNK_KEEP(node_text_3, maybe_node_5); SNK_DROP(maybe_node_5); SNK_CHECK_GC(82);
+            SNK_KEEP(node_text_3); SNK_DROP(maybe_node_5); SNK_CHECK_GC(82);
     Node* maybe_node_6 = generic_union_none_param::maybe_node(0);
             SNK_KEEP(maybe_node_6); SNK_CHECK(82);
     str node_text_4 = generic_union_none_param::node_text(
             py::flat_union<Node*>(generic_union_none_param::first<Node*>(
             py::nest_union<Optional<Node*>>(maybe_node_6))));
-            SNK_KEEP(node_text_4, maybe_node_6); SNK_DROP(maybe_node_6); SNK_CHECK_GC(82);
-    py::print(node_text_3, node_text_4);
-            SNK_KEEP(node_text_3, node_text_4); SNK_DROP(node_text_3, node_text_4);
-            SNK_CHECK_GC(82);
+            SNK_KEEP(node_text_4); SNK_DROP(maybe_node_6); SNK_CHECK_GC(82);
+    py::print(node_text_3, node_text_4);  SNK_DROP(node_text_3, node_text_4); SNK_CHECK_GC(82);
     py::print(generic_union_none_param::union_text_(
             generic_union_none_param::opt<std::variant<Int, str>>(
             py::nest_union<Optional<std::variant<Int, str>>>(

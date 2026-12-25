@@ -41,16 +41,14 @@ void main()
     // L10: print(max([a, b]), min(a, b), max(a, b, [0]), sorted([b, a]))
     list<Int> tmp_1 = py::list_max(list<list<Int>>{a, b});  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
     py::print(tmp_1, py::min_of(a, b), py::max_of(py::max_of(a, b), list<Int>{0}),
-            py::sorted(list<list<Int>>{b, a}, false));
-            SNK_KEEP(a, b, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(10);
+            py::sorted(list<list<Int>>{b, a}, false));  SNK_DROP(tmp_1); SNK_CHECK_GC(10);
     list<list<str>> xs{list<str>{"b"}, list<str>{"a", "z"}, list<str>{"a"}};  SNK_KEEP(xs);
     xs.sort(false);  SNK_GC();
     // L13: print(xs, max(xs), min(xs, key=lambda x: len(x)), sorted(xs, reverse=True))
-    list<str> tmp_2 = py::list_max(xs);  SNK_KEEP(tmp_2, xs); SNK_CHECK_GC(13);
-    list<str> tmp_3 = py::list_min_by(xs, lambda_closure_0{});
-            SNK_KEEP(tmp_3, xs); SNK_CHECK_GC(13);
+    list<str> tmp_2 = py::list_max(xs);  SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
+    list<str> tmp_3 = py::list_min_by(xs, lambda_closure_0{});  SNK_KEEP(tmp_3); SNK_CHECK_GC(13);
     py::print(xs, tmp_2, tmp_3, py::sorted(xs, true));
-            SNK_KEEP(tmp_2, tmp_3, xs); SNK_DROP(tmp_2, tmp_3, xs); SNK_CHECK_GC(13);
+            SNK_DROP(tmp_2, tmp_3, xs); SNK_CHECK_GC(13);
     // L14: print([[1], [2]] < [[1], [3]], a < b < [5], [1, 2] <= [1, 2] <= [1, 3])
     bool snk_u = list<list<Int>>{list<Int>{1}, list<Int>{2}} <
             list<list<Int>>{list<Int>{1}, list<Int>{3}};
@@ -62,7 +60,7 @@ void main()
     list<list<std::pair<Int, str>>> pairs{list<std::pair<Int, str>>{std::pair<Int, str>{2, "x"}},
             list<std::pair<Int, str>>{std::pair<Int, str>{1, "y"}, std::pair<Int, str>{0, "z"}}};
             SNK_KEEP(pairs);
-    py::print(py::sorted(pairs, false));  SNK_KEEP(pairs); SNK_DROP(pairs); SNK_CHECK_GC(16);
+    py::print(py::sorted(pairs, false));  SNK_DROP(pairs); SNK_CHECK_GC(16);
 }
 
 // list_order.py's top, which the initialisation runs.

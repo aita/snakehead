@@ -51,7 +51,7 @@ SNK_SMALL Node* find(Int k)
 {
     SNK_DEF("find", 22, Node*);  SNK_ROOTS(k);
 
-    py::print("find", k);  SNK_KEEP(k); SNK_CHECK_GC(23);
+    py::print("find", k);  SNK_CHECK_GC(23);
     return k > 0 ? py::init(py::make<Node>(), k, py::init(py::make<Node>(), k + 1, nullptr))
             : nullptr;
 }
@@ -61,7 +61,7 @@ SNK_SMALL Bag* bag(Int k)
 {
     SNK_DEF("bag", 27, Bag*);  SNK_ROOTS(k);
 
-    py::print("bag", k);  SNK_KEEP(k); SNK_CHECK_GC(28);
+    py::print("bag", k);  SNK_CHECK_GC(28);
     return k >= 0 ? py::init(py::make<Bag>(), k) : nullptr;
 }
 
@@ -194,9 +194,9 @@ void main()
             //          print("str", x + "!")
             x = assignment_expr_narrowing::val(k);  SNK_KEEP(x); SNK_CHECK(64);
             if (x.index() == 0) {
-                py::print("int", *std::get_if<0>(&x) + 1);  SNK_KEEP(x); SNK_CHECK(65);
+                py::print("int", *std::get_if<0>(&x) + 1);  SNK_CHECK(65);
             } else if (x != none) {
-                py::print("str", *std::get_if<1>(&x) + "!");  SNK_KEEP(x); SNK_CHECK(67);
+                py::print("str", *std::get_if<1>(&x) + "!");  SNK_CHECK(67);
             }
                     SNK_DROP(x);
             std::variant<Int, str, std::monostate> y;  SNK_KEEP(y);
@@ -222,7 +222,7 @@ void main()
             py::init(node_obj.make(), 1, py::init(py::make<Node>(), 2,
             py::init(py::make<Node>(), 3, nullptr))));  SNK_KEEP(walk_1); SNK_CHECK_GC(72);
     Int walk_2 = assignment_expr_narrowing::walk(nullptr);  SNK_CHECK(72);
-    py::print(walk_1, walk_2);  SNK_KEEP(walk_1); SNK_CHECK_GC(72);
+    py::print(walk_1, walk_2);  SNK_CHECK_GC(72);
     Int q = 4;  SNK_KEEP(q);
     std::int64_t r;
     // L74: while (r := q % 3) != 0:
@@ -232,10 +232,10 @@ void main()
         r = (q % 3).value();
         if (!(r != 0))
             break;  SNK_POLL(74);
-        py::print(q, r);  SNK_KEEP(q); SNK_CHECK(75);
+        py::print(q, r);  SNK_CHECK(75);
         q += 1;  SNK_KEEP(q);
     }
-    py::print(q, r);  SNK_KEEP(q); SNK_CHECK_GC(77);
+    py::print(q, r);  SNK_CHECK_GC(77);
     Node* node;
     // L78: while (node := find(q)) is not None:
     //          q -= 3
@@ -250,7 +250,7 @@ void main()
             break;
         }
     }
-    py::print(q, node == none);  SNK_KEEP(q); SNK_DROP(node); SNK_CHECK_GC(82);
+    py::print(q, node == none);  SNK_DROP(node); SNK_CHECK_GC(82);
     std::int64_t c;
     // L83: if (c := len("abc")) in (1, 3):
     //          print("in", c)

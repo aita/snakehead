@@ -505,6 +505,14 @@ def with_bases(all_: list[ModuleNames], m: ModuleNames, seen: list[ModuleNames])
             with_bases(all_, o, seen)
 
 
+def mentions(within: list[str], text: str, ns: str) -> bool:
+    """Does the text of a unit whose modules' namespaces are `within` name something of the namespace ns: in full, or
+    by the short name of a package's own (::snk::re::_engine:: is re::_engine:: in snk::re; respell)?"""
+    if "::" + ns + "::" in text:
+        return True
+    return any(ns.startswith(own + "::") and ns[own.rfind(":") + 1 :] + "::" in text for own in within)
+
+
 def hiding(all_: list[ModuleNames], m: ModuleNames) -> set[str]:
     """The names that hide a type of the runtime's in module m: its own, those of the modules whose classes it
     derives from, and those of the modules inside its namespace."""

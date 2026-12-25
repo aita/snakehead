@@ -129,73 +129,73 @@ f 268 274 79 limit
 317 149 @opt(None)
 321 70 if pre is not None:
 324 71 print(pre.upper())
-327 72 return f(x)
-f 318 328 149 inner
-335 148 @opt("a")
-339 70 if pre is not None:
-343 71 print(pre.upper())
-348 72 return f(x)
-f 336 351 148 inner
-358 154 @limit(0)
-360 156 return x + 1
-368 154 @limit(0)
-372 84 if n == 0:
-373 85 return -f(x)
-376 86 return f(x) // n + int(scale)
-f 369 381 154 inner
-388 159 @limit(2, scale=2.5)
-390 161 return x + 1
-398 159 @limit(2, scale=2.5)
-402 84 if n == 0:
-403 85 return -f(x)
-406 86 return f(x) // n + int(scale)
-f 399 411 159 inner
-418 164 @quiet
-422 166 print(s)
-f 419 423 164 say
-430 164 @quiet
-434 95 r = f(*args, **kwargs)
-437 96 out: R = r
-439 97 last = out
-441 98 print("done", last)
-f 431 443 164 wrapper
-450 169 @quiet
-455 171 return s * 2
-f 451 457 169 two
-464 169 @quiet
-468 95 r = f(*args, **kwargs)
-469 96 out: R = r
-470 97 last = out
-471 98 print("done", last)
-472 99 return last
-f 465 473 169 wrapper
-480 179 @shown
-484 181 print(s)
-f 481 485 179 bye
-491 108 def show() -> None:
-495 109 print("result", r)
-f 492 496 108 show
-499 179 @shown
-503 106 r = f(*args, **kwargs)
-508 108 def show() -> None:
-510 111 show()
-511 112 match f.__name__:
-512 113 case "bye":
-513 114 t = f(*args, **kwargs)
-516 115 print(t)
-f 500 519 179 wrapper
-522 123 @times(5)
-541 128 @lam(7)
-548 133 @comp(100)
-555 138 @shadow
-560 143 @caught(3)
-567 149 @opt(None)
-570 148 @opt("a")
-573 154 @limit(0)
-577 159 @limit(2, scale=2.5)
-582 174 print(a(1), b(1), c(1), d(1), e(1), g(1), h(7), two("x"))
-593 175 print(caught_one(1))
-595 176 say("hi")
-597 184 bye("bye")
-f 523 598 1 <module>
-602 123 @times(5)
+326 72 return f(x)
+f 318 327 149 inner
+334 148 @opt("a")
+338 70 if pre is not None:
+342 71 print(pre.upper())
+346 72 return f(x)
+f 335 349 148 inner
+356 154 @limit(0)
+358 156 return x + 1
+366 154 @limit(0)
+370 84 if n == 0:
+371 85 return -f(x)
+374 86 return f(x) // n + int(scale)
+f 367 379 154 inner
+386 159 @limit(2, scale=2.5)
+388 161 return x + 1
+396 159 @limit(2, scale=2.5)
+400 84 if n == 0:
+401 85 return -f(x)
+404 86 return f(x) // n + int(scale)
+f 397 409 159 inner
+416 164 @quiet
+420 166 print(s)
+f 417 421 164 say
+428 164 @quiet
+432 95 r = f(*args, **kwargs)
+435 96 out: R = r
+437 97 last = out
+439 98 print("done", last)
+f 429 441 164 wrapper
+448 169 @quiet
+453 171 return s * 2
+f 449 455 169 two
+462 169 @quiet
+466 95 r = f(*args, **kwargs)
+467 96 out: R = r
+468 97 last = out
+469 98 print("done", last)
+470 99 return last
+f 463 471 169 wrapper
+478 179 @shown
+482 181 print(s)
+f 479 483 179 bye
+489 108 def show() -> None:
+493 109 print("result", r)
+f 490 494 108 show
+497 179 @shown
+501 106 r = f(*args, **kwargs)
+506 108 def show() -> None:
+508 111 show()
+509 112 match f.__name__:
+510 113 case "bye":
+511 114 t = f(*args, **kwargs)
+514 115 print(t)
+f 498 517 179 wrapper
+520 123 @times(5)
+539 128 @lam(7)
+546 133 @comp(100)
+553 138 @shadow
+558 143 @caught(3)
+565 149 @opt(None)
+568 148 @opt("a")
+571 154 @limit(0)
+575 159 @limit(2, scale=2.5)
+580 174 print(a(1), b(1), c(1), d(1), e(1), g(1), h(7), two("x"))
+590 175 print(caught_one(1))
+592 176 say("hi")
+594 184 bye("bye")
+f 521 595 1 <module>
+599 123 @times(5)

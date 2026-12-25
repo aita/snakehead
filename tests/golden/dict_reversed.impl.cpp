@@ -57,7 +57,7 @@ void snk_h_top()
             py::print(k_1);  SNK_CHECK(8);
         }
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(7);
     dict_reversed::d.pop("b");  SNK_CHECK_GC(9);
     // L10: print(list(reversed(d)), [k + "!" for k in reversed(d)], next(reversed(d)))
@@ -72,7 +72,7 @@ void snk_h_top()
         }
                 SNK_KEEP(elt);
     } SNK_FINALLY {
-        py::close_generator(generator_2);  SNK_KEEP(generator_2); SNK_GC();
+        py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_2, elt); SNK_CHECK(10);
     list<str> comp_2;  SNK_KEEP(comp_2);
     str k_2;  SNK_KEEP(k_2);
@@ -85,12 +85,11 @@ void snk_h_top()
         }
                 SNK_KEEP(k_2);
     } SNK_FINALLY {
-        py::close_generator(generator_3);  SNK_KEEP(generator_3); SNK_GC();
+        py::close_generator(generator_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_3, k_2); SNK_CHECK(10);
     str tmp_1 = py::next_or_stop(py::reversed_view(dict_reversed::d.keys_view()));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
-    py::print(comp, comp_2, tmp_1);
-            SNK_KEEP(comp, comp_2, tmp_1); SNK_DROP(comp, comp_2, tmp_1); SNK_CHECK_GC(10);
+    py::print(comp, comp_2, tmp_1);  SNK_DROP(comp, comp_2, tmp_1); SNK_CHECK_GC(10);
     dict_reversed::e = py::stored_global<dict<Int, list<Int>>>(dict<Int, list<Int>>());  SNK_GC();
     // L12: print(list(reversed(e)))
     list<Int> comp_3;  SNK_KEEP(comp_3);
@@ -104,9 +103,9 @@ void snk_h_top()
         }
                 SNK_KEEP(elt_2);
     } SNK_FINALLY {
-        py::close_generator(generator_4);  SNK_KEEP(generator_4); SNK_GC();
+        py::close_generator(generator_4);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_4); SNK_CHECK(12);
-    py::print(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(12);
+    py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(12);
     for (std::int64_t n_i_1 = 0; n_i_1 < 3; n_i_1++) {  SNK_GC();
         dict_reversed::n = n_i_1;
         dict_reversed::snk_h_set_n = true;
@@ -120,7 +119,7 @@ void snk_h_top()
             py::reversed_view(dict_reversed::e.keys_view()));  SNK_GC();
     // L16: print(next(it))
     Int tmp_2 = py::next_or_stop(dict_reversed::it);  SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
-    py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
+    py::print(tmp_2);  SNK_CHECK_GC(16);
     SNK_TRY {
         // L18: for n in reversed(e):
         //          e[n + 10] = []
@@ -135,12 +134,12 @@ void snk_h_top()
                 dict_reversed::e.set(n_3 + 10, snk_u_1);
             }
         } SNK_FINALLY {
-            py::close_generator(generator_5);  SNK_KEEP(generator_5); SNK_GC();
+            py::close_generator(generator_5);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(generator_5); SNK_CHECK(18);
     } SNK_EXCEPT(RuntimeError, err) {
         // L21: print(err)
         str tmp_3 = py::exception_str(err);  SNK_KEEP(tmp_3); SNK_CHECK_GC(21);
-        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(21);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(21);
     } SNK_END_TRY
     // L22: print(dict(zip(reversed(d), [1, 2])))
     dict<str, Int> comp_4;  SNK_KEEP(comp_4);
@@ -157,9 +156,9 @@ void snk_h_top()
         }
                 SNK_KEEP(item22_11);
     } SNK_FINALLY {
-        py::close_generator(generator_6);  SNK_KEEP(generator_6); SNK_GC();
+        py::close_generator(generator_6);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_6, item22_11); SNK_CHECK(22);
-    py::print(comp_4);  SNK_KEEP(comp_4); SNK_DROP(comp_4); SNK_CHECK_GC(22);
+    py::print(comp_4);  SNK_DROP(comp_4); SNK_CHECK_GC(22);
     // L23: c: defaultdict[str, int] = defaultdict(int)
     ::snk::collections::defaultdict<str, Int>* defaultdict_1 =
             py::init_rooted(py::make<::snk::collections::defaultdict<str, Int>>(),
@@ -186,9 +185,9 @@ void snk_h_top()
         }
                 SNK_KEEP(elt_3);
     } SNK_FINALLY {
-        py::close_generator(generator_7);  SNK_KEEP(generator_7); SNK_GC();
+        py::close_generator(generator_7);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_7, elt_3); SNK_CHECK(26);
-    py::print(comp_5);  SNK_KEEP(comp_5); SNK_DROP(comp_5); SNK_CHECK_GC(26);
+    py::print(comp_5);  SNK_DROP(comp_5); SNK_CHECK_GC(26);
 }
 
 // The module's initialisation (dict_reversed.py's top): it runs once, at the first import of the

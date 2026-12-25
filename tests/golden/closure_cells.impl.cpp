@@ -205,12 +205,11 @@ Int fib_closure_5::operator()(Int k)
         return k;
     }
             SNK_ROOTS(k, (Int) result_1);
-    if (memo.contains(k)) {  SNK_KEEP(k);
+    if (memo.contains(k)) {
         // L59: return memo[k]
         Int item_1{};
         SNK_REQUIRE(memo.item(k, item_1), 59);
         return item_1;
-    } else {  SNK_KEEP(k);
     }
             SNK_GC();
     // L60: r = fib(k - 1) + fib(k - 2)
@@ -256,7 +255,7 @@ list<str> greet_all(list<str> names)
             SNK_ROOTS(names, greet, out_, (str) n, (str) result_2, (str) result_3, (str) result_4);
     for (str n : names) {  SNK_KEEP(n); SNK_GC_POLL(70);
         // L71: out.append(greet(n))
-        str result_1 = greet(n, "hello", Int(1));  SNK_KEEP(n); SNK_CHECK(71);
+        str result_1 = greet(n, "hello", Int(1));  SNK_CHECK(71);
         out_.append(result_1);
     }
             SNK_DROP(names);
@@ -278,9 +277,9 @@ SNK_SMALL Int apply_twice(fn<Int(Int)> f, Int x)
 {
     SNK_DEF("apply_twice", 117, Int);  SNK_ROOTS(f, x, (Int) result_1);
 
-    f(x);  SNK_KEEP(x); SNK_CHECK_GC(118);
+    f(x);  SNK_CHECK_GC(118);
     // L119: return f(x)
-    Int result_1 = f(x);  SNK_KEEP(result_1, x); SNK_DROP(f, x); SNK_CHECK_GC(119);
+    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_DROP(f, x); SNK_CHECK_GC(119);
     return result_1;
 }
 
@@ -317,16 +316,14 @@ void main()
     Int result_1 = bump();  SNK_KEEP(result_1); SNK_CHECK_GC(124);
     Int result_2 = bump();  SNK_KEEP(result_2); SNK_CHECK_GC(124);
     Int result_3 = peek();  SNK_KEEP(result_3); SNK_CHECK_GC(124);
-    py::print(result_1, result_2, result_3);
-            SNK_KEEP(result_1, result_2, result_3); SNK_CHECK_GC(124);
+    py::print(result_1, result_2, result_3);  SNK_CHECK_GC(124);
     auto held_2 = closure_cells::make_counter(0);  SNK_KEEP(held_2);
     auto& [bump2, peek2] = held_2;  SNK_CHECK(125);
     // L126: print(bump2(), peek(), peek2())
     Int result_4 = bump2();  SNK_KEEP(result_4); SNK_CHECK_GC(126);
     Int result_5 = peek();  SNK_KEEP(result_5); SNK_CHECK_GC(126);
     Int result_6 = peek2();  SNK_KEEP(result_6); SNK_CHECK_GC(126);
-    py::print(result_4, result_5, result_6);
-            SNK_KEEP(result_4, result_5, result_6); SNK_CHECK_GC(126);
+    py::print(result_4, result_5, result_6);  SNK_CHECK_GC(126);
     fn<str(str)> add = closure_cells::running_text();  SNK_KEEP(add); SNK_CHECK(127);
     add("a");  SNK_GC();
     add("b");  SNK_GC();
@@ -337,7 +334,7 @@ void main()
     Int factorial_1 = closure_cells::factorial(10);  SNK_KEEP(factorial_1); SNK_CHECK(131);
     Int fib_memo_1 = closure_cells::fib_memo(30);  SNK_CHECK(131);
     py::print(late_binding_1, factorial_1, fib_memo_1);
-            SNK_KEEP(factorial_1, late_binding_1); SNK_DROP(late_binding_1); SNK_CHECK_GC(131);
+            SNK_DROP(late_binding_1); SNK_CHECK_GC(131);
     // L132: print(greet_all(["ann"]))
     list<str> greet_all_1 = closure_cells::greet_all(list<str>{"ann"});  SNK_CHECK(132);
     py::print(greet_all_1);  SNK_CHECK_GC(132);
@@ -351,22 +348,20 @@ void main()
     // L138: print(s(3.0), s(0.5).dot(v))
     Vec snk_u = s(3.0);  SNK_KEEP(snk_u); SNK_GC();
     double snk_u_1 = s(0.5).dot(v);  SNK_DROP(s); SNK_GC();
-    py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(138);
+    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK_GC(138);
     Account* acct = py::init(py::make<Account>(), "ann");  SNK_KEEP(acct);
-    fn<Int(Int)> dep = py::bind_method(acct, &Account::deposit);  SNK_KEEP(dep, acct); SNK_GC();
+    fn<Int(Int)> dep = py::bind_method(acct, &Account::deposit);  SNK_KEEP(dep); SNK_GC();
     // L141: print(dep(5), apply_twice(acct.deposit, 10), acct.balance)
     Int result_7 = dep(Int(5));  SNK_KEEP(result_7); SNK_DROP(dep); SNK_CHECK_GC(141);
     Int apply_twice_1 = closure_cells::apply_twice(py::bind_method(acct, &Account::deposit), 10);
-            SNK_KEEP(apply_twice_1, acct); SNK_CHECK_GC(141);
-    py::print(result_7, apply_twice_1, acct->balance);
-            SNK_KEEP(apply_twice_1, result_7); SNK_DROP(acct); SNK_CHECK_GC(141);
+            SNK_KEEP(apply_twice_1); SNK_CHECK_GC(141);
+    py::print(result_7, apply_twice_1, acct->balance);  SNK_DROP(acct); SNK_CHECK_GC(141);
     Account* sav = py::init(py::make<Savings>(), "bob");  SNK_KEEP(sav);
     // L143: print(apply_twice(sav.deposit, 1))
     Int apply_twice_2 = closure_cells::apply_twice(py::bind_method(sav, &Account::deposit), 1);
-            SNK_KEEP(apply_twice_2, sav); SNK_DROP(sav); SNK_CHECK_GC(143);
-    py::print(apply_twice_2);  SNK_KEEP(apply_twice_2); SNK_CHECK_GC(143);
-    fn<double(Vec)> dot_v = py::bind_method(v, &Vec::dot);
-            SNK_KEEP(dot_v, v); SNK_DROP(v); SNK_GC();
+            SNK_KEEP(apply_twice_2); SNK_DROP(sav); SNK_CHECK_GC(143);
+    py::print(apply_twice_2);  SNK_CHECK_GC(143);
+    fn<double(Vec)> dot_v = py::bind_method(v, &Vec::dot);  SNK_KEEP(dot_v); SNK_DROP(v); SNK_GC();
     py::print(dot_v(Vec{3.0, 4.0}));  SNK_DROP(dot_v); SNK_GC();
     list<Int> seen;  SNK_KEEP(seen);
 
@@ -389,7 +384,7 @@ void main()
     Int snk_u_2 = total->value;
     Int item_1{};
     SNK_REQUIRE(seen.item(total->value, item_1), 160);  SNK_DROP(total);
-    py::print(seen, snk_u_2, item_1);  SNK_KEEP(seen); SNK_DROP(seen); SNK_CHECK_GC(160);
+    py::print(seen, snk_u_2, item_1);  SNK_DROP(seen); SNK_CHECK_GC(160);
 }
 
 void setk_closure_9::operator()(Int v)

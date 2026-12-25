@@ -189,7 +189,7 @@ template <> list<Any> Pattern<str>::findall(str string, Int pos, Int endpos)
         list<str> _findall_texts_1 = _findall_texts(string, pos, endpos);
                 SNK_KEEP(_findall_texts_1); SNK_CHECK(443);
         for (str text : _findall_texts_1) {  SNK_KEEP(text);
-            out_.append(py::box(text));  SNK_KEEP(text); SNK_CHECK(444);
+            out_.append(py::box(text));  SNK_CHECK(444);
         }
     } else {
         // L446: for groups in self._findall_groups(string, pos, endpos):
@@ -197,7 +197,7 @@ template <> list<Any> Pattern<str>::findall(str string, Int pos, Int endpos)
         list<tuple_of<str>> _findall_groups_1 = _findall_groups(string, pos, endpos);
                 SNK_KEEP(_findall_groups_1); SNK_CHECK(446);
         for (tuple_of<str> groups : _findall_groups_1) {  SNK_KEEP(groups);
-            out_.append(py::box(groups));  SNK_KEEP(groups); SNK_CHECK(447);
+            out_.append(py::box(groups));  SNK_CHECK(447);
         }
     }
     return out_;
@@ -220,7 +220,7 @@ template <> list<Any> Pattern<bytes>::findall(bytes string, Int pos, Int endpos)
         list<bytes> _findall_texts_1 = _findall_texts(string, pos, endpos);
                 SNK_KEEP(_findall_texts_1); SNK_CHECK(443);
         for (bytes text : _findall_texts_1) {  SNK_KEEP(text);
-            out_.append(py::box(text));  SNK_KEEP(text); SNK_CHECK(444);
+            out_.append(py::box(text));  SNK_CHECK(444);
         }
     } else {
         // L446: for groups in self._findall_groups(string, pos, endpos):
@@ -228,7 +228,7 @@ template <> list<Any> Pattern<bytes>::findall(bytes string, Int pos, Int endpos)
         list<tuple_of<bytes>> _findall_groups_1 = _findall_groups(string, pos, endpos);
                 SNK_KEEP(_findall_groups_1); SNK_CHECK(446);
         for (tuple_of<bytes> groups : _findall_groups_1) {  SNK_KEEP(groups);
-            out_.append(py::box(groups));  SNK_KEEP(groups); SNK_CHECK(447);
+            out_.append(py::box(groups));  SNK_CHECK(447);
         }
     }
     return out_;
@@ -248,7 +248,7 @@ template <> std::pair<str, Int> Pattern<str>::subn(std::variant<fn<str(Match<str
                     (list<str>) out_, (Int) n, (Match<str>*) _found_1, (Int) k_from_1, (Int) k_to_1,
                     (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) i);
     if (repl.index() == 1) {
-        template_ = _template(*std::get_if<1>(&repl));  SNK_KEEP(template_, repl); SNK_CHECK(528);
+        template_ = _template(*std::get_if<1>(&repl));  SNK_KEEP(template_); SNK_CHECK(528);
     }
     re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);  SNK_KEEP(st); SNK_CHECK(529);
     list<str> out_;  SNK_KEEP(out_);
@@ -291,8 +291,7 @@ template <> std::pair<str, Int> Pattern<str>::subn(std::variant<fn<str(Match<str
                 // L540: out.append(repl(self._found(string, 0, _FAR, st)))
                 Match<str>* _found_1 = _found(string, 0, snk_u_ZuFAR, st);
                         SNK_KEEP(_found_1); SNK_CHECK(540);
-                out_.append((*std::get_if<0>(&repl))(_found_1));
-                        SNK_KEEP(_found_1, repl); SNK_DROP(_found_1);
+                out_.append((*std::get_if<0>(&repl))(_found_1));  SNK_DROP(_found_1);
             }
         } else {
             // L542: out.append(template.literals[0])
@@ -315,7 +314,7 @@ template <> std::pair<str, Int> Pattern<str>::subn(std::variant<fn<str(Match<str
                     SNK_KEEP(k_from_1, k_to_1);
             if (k_cut_1) {
                 py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                        SNK_KEEP(k_range_1, k_from_1, k_to_1);
+                        SNK_KEEP(k_range_1);
                 Int k_big_1;  SNK_KEEP(k_big_1);
                 for (; k_range_1.next(k_big_1); ) {  SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
                     // L544: i = template.groups[k]
@@ -385,7 +384,7 @@ template <> std::pair<bytes, Int> Pattern<bytes>::subn(
                     (list<bytes>) out_, (Int) n, (Match<bytes>*) _found_1, (Int) k_from_1,
                     (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) i);
     if (repl.index() == 1) {
-        template_ = _template(*std::get_if<1>(&repl));  SNK_KEEP(template_, repl); SNK_CHECK(528);
+        template_ = _template(*std::get_if<1>(&repl));  SNK_KEEP(template_); SNK_CHECK(528);
     }
     re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);  SNK_KEEP(st); SNK_CHECK(529);
     list<bytes> out_;  SNK_KEEP(out_);
@@ -428,8 +427,7 @@ template <> std::pair<bytes, Int> Pattern<bytes>::subn(
                 // L540: out.append(repl(self._found(string, 0, _FAR, st)))
                 Match<bytes>* _found_1 = _found(string, 0, snk_u_ZuFAR, st);
                         SNK_KEEP(_found_1); SNK_CHECK(540);
-                out_.append((*std::get_if<0>(&repl))(_found_1));
-                        SNK_KEEP(_found_1, repl); SNK_DROP(_found_1);
+                out_.append((*std::get_if<0>(&repl))(_found_1));  SNK_DROP(_found_1);
             }
         } else {
             // L542: out.append(template.literals[0])
@@ -452,7 +450,7 @@ template <> std::pair<bytes, Int> Pattern<bytes>::subn(
                     SNK_KEEP(k_from_1, k_to_1);
             if (k_cut_1) {
                 py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                        SNK_KEEP(k_range_1, k_from_1, k_to_1);
+                        SNK_KEEP(k_range_1);
                 Int k_big_1;  SNK_KEEP(k_big_1);
                 for (; k_range_1.next(k_big_1); ) {  SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
                     // L544: i = template.groups[k]
@@ -573,7 +571,7 @@ str _flags_text(Int flags)
             SNK_ROOTS_IN(py::ctx(), flags, names, (py::shadow::ErasedWide) slot_2,
                     (py::shadow::ErasedWide) slot_3);
     if (flags != 0) {
-        names.append(py::format(py::format_int(flags, "#x")));  SNK_KEEP(flags);
+        names.append(py::format(py::format_int(flags, "#x")));
     }
             SNK_DROP(flags);
     return str("|").join(names);

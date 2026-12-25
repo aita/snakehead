@@ -104,7 +104,7 @@ void snk_h_top()
     Int lazy_1 = narrowed_lazily::lazy();  SNK_KEEP(lazy_1); SNK_CHECK_GC(30);
     Int lazy_2 = narrowed_lazily::lazy();  SNK_KEEP(lazy_2); SNK_CHECK(30);
     Int lazy_g_1 = narrowed_lazily::lazy_g();  SNK_CHECK(30);
-    py::print(lazy_1, lazy_2, lazy_g_1);  SNK_KEEP(lazy_1, lazy_2); SNK_CHECK_GC(30);
+    py::print(lazy_1, lazy_2, lazy_g_1);  SNK_CHECK_GC(30);
     if (narrowed_lazily::g == none) {
         narrowed_lazily::g = py::stored_global<N*>(py::init(py::make<N>(), 8));
     }
@@ -122,7 +122,7 @@ void snk_h_top()
     // L62: print(loc(None), H().f())
     Int loc_1 = narrowed_lazily::loc(nullptr);  SNK_KEEP(loc_1); SNK_CHECK(62);
     Int f_1 = py::init(h_obj.make())->f();  SNK_KEEP(f_1); SNK_CHECK_GC(62);
-    py::print(loc_1, f_1);  SNK_KEEP(f_1, loc_1); SNK_CHECK_GC(62);
+    py::print(loc_1, f_1);  SNK_CHECK_GC(62);
 }
 
 // The module's initialisation (narrowed_lazily.py's top): it runs once, at the first import of the

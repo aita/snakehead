@@ -37,8 +37,7 @@ void main()
         for (str s : held) {  SNK_KEEP(s); SNK_GC_POLL(11);
             // L19: print(repr(html.unescape(s)))
             str unescape_1 = ::snk::html::unescape(s);  SNK_KEEP(unescape_1); SNK_CHECK(19);
-            py::print(py::repr(unescape_1));
-                    SNK_KEEP(unescape_1); SNK_DROP(unescape_1); SNK_CHECK(19);
+            py::print(py::repr(unescape_1));  SNK_DROP(unescape_1); SNK_CHECK(19);
         }
     }
     // L20: print(len(html5), len(name2codepoint), codepoint2name[233], entitydefs["eacute"])

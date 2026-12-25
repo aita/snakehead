@@ -43,11 +43,10 @@ void BZ2Compressor::init_(Int compresslevel)
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("compresslevel must be between 1 and 9"))), 88);
     }
-    Any reply = py::bz2::open_compress(compresslevel);
-            SNK_KEEP(reply, compresslevel); SNK_DROP(compresslevel);
+    Any reply = py::bz2::open_compress(compresslevel);  SNK_KEEP(reply); SNK_DROP(compresslevel);
     _bz2::_check(reply);  SNK_CHECK(90);
     // L91: self._stream: Any = _made(reply)
-    Any tmp_1 = py::bz2::made(reply);  SNK_KEEP(reply); SNK_CHECK(91);
+    Any tmp_1 = py::bz2::made(reply);  SNK_CHECK(91);
     this->_stream = py::stored<Any>(this, tmp_1);
 }
 
@@ -62,11 +61,10 @@ SNK_SMALL bytes BZ2Compressor::compress(bytes data)
 {
     SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, data, (Any) reply);
 
-    Any reply = py::bz2::compress(this->_stream, data, false);
-            SNK_KEEP(reply, data); SNK_CHECK(101);
+    Any reply = py::bz2::compress(this->_stream, data, false);  SNK_KEEP(reply); SNK_CHECK(101);
     _bz2::_check(reply);  SNK_CHECK(102);
     // L103: return _data(reply)
-    bytes tmp_1 = py::bz2::data(reply);  SNK_KEEP(reply); SNK_CHECK(103);
+    bytes tmp_1 = py::bz2::data(reply);  SNK_CHECK(103);
     return tmp_1;
 }
 
@@ -84,7 +82,7 @@ SNK_SMALL bytes BZ2Compressor::flush()
             SNK_KEEP(reply); SNK_CHECK(112);
     _bz2::_check(reply);  SNK_CHECK(113);
     // L114: return _data(reply)
-    bytes tmp_1 = py::bz2::data(reply);  SNK_KEEP(reply); SNK_CHECK(114);
+    bytes tmp_1 = py::bz2::data(reply);  SNK_CHECK(114);
     return tmp_1;
 }
 
@@ -96,7 +94,7 @@ SNK_SMALL void BZ2Decompressor::init_()
     Any reply = py::bz2::open_decompress();  SNK_KEEP(reply);
     _bz2::_check(reply);  SNK_CHECK(125);
     // L126: self._stream: Any = _made(reply)
-    Any tmp_1 = py::bz2::made(reply);  SNK_KEEP(reply); SNK_CHECK(126);
+    Any tmp_1 = py::bz2::made(reply);  SNK_CHECK(126);
     this->_stream = py::stored<Any>(this, tmp_1);
     this->_input = py::stored<bytes>(this, py::bytes_literal<"">());
     this->eof = false;
@@ -144,16 +142,16 @@ bytes BZ2Decompressor::decompress(bytes data, Int max_length)
         return py::bytes_literal<"">();
     }
     Any reply = py::bz2::decompress(this->_stream, given, max_length);
-            SNK_KEEP(reply, given, max_length); SNK_DROP(max_length); SNK_CHECK(159);
+            SNK_KEEP(reply); SNK_DROP(max_length); SNK_CHECK(159);
     // L160: if _failure(reply) != 0:
     //           self.needs_input = False
     //           _check(reply)
-    Int tmp_1 = py::bz2::failure(reply);  SNK_KEEP(reply); SNK_CHECK(160);
+    Int tmp_1 = py::bz2::failure(reply);  SNK_CHECK(160);
     if (tmp_1 != 0) {
         this->needs_input = false;
         _bz2::_check(reply);  SNK_CHECK(162);
     }
-    Int left = py::bz2::left(reply);  SNK_KEEP(left, reply); SNK_CHECK(163);
+    Int left = py::bz2::left(reply);  SNK_KEEP(left); SNK_CHECK(163);
     bytes rest = left != 0 ? given.slice(py::len(given) - left,
             py::int_constant<std::int64_t{9223372036854775807}>()) : py::bytes_literal<"">();
             SNK_KEEP(rest); SNK_DROP(given);
@@ -164,7 +162,7 @@ bytes BZ2Decompressor::decompress(bytes data, Int max_length)
     //       else:
     //           self._input = rest
     //           self.needs_input = not rest
-    bool tmp_2 = py::bz2::ended(reply);  SNK_KEEP(reply); SNK_CHECK(165);
+    bool tmp_2 = py::bz2::ended(reply);  SNK_CHECK(165);
     if (tmp_2) {
         this->eof = true;
         this->needs_input = false;
@@ -175,7 +173,7 @@ bytes BZ2Decompressor::decompress(bytes data, Int max_length)
     }
             SNK_DROP(rest);
     // L172: return _data(reply)
-    bytes tmp_3 = py::bz2::data(reply);  SNK_KEEP(reply); SNK_CHECK(172);
+    bytes tmp_3 = py::bz2::data(reply);  SNK_CHECK(172);
     return tmp_3;
 }
 
@@ -261,7 +259,7 @@ SNK_SMALL Any _compress(Any stream, bytes data, bool finish)
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), stream);
 
     // L59: def _compress(stream: Any, data: bytes, finish: bool) -> Any: ...
-    Any tmp_1 = py::bz2::compress(stream, data, finish);  SNK_KEEP(stream); SNK_CHECK(59);
+    Any tmp_1 = py::bz2::compress(stream, data, finish);  SNK_CHECK(59);
     return tmp_1;
 }
 
@@ -271,7 +269,7 @@ SNK_SMALL Any _decompress(Any stream, bytes data, Int max_length)
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), stream);
 
     // L63: def _decompress(stream: Any, data: bytes, max_length: int) -> Any: ...
-    Any tmp_1 = py::bz2::decompress(stream, data, max_length);  SNK_KEEP(stream); SNK_CHECK(63);
+    Any tmp_1 = py::bz2::decompress(stream, data, max_length);  SNK_CHECK(63);
     return tmp_1;
 }
 

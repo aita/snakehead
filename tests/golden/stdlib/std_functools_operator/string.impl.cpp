@@ -56,12 +56,12 @@ str capwords(str s, Optional<str> sep)
     if (sep == none) {
         value_1 = s.split();  SNK_KEEP(value_1);
     } else {
-        list<str> tmp_1 = s.split(*sep);  SNK_KEEP(sep); SNK_CHECK(46);
+        list<str> tmp_1 = s.split(*sep);  SNK_CHECK(46);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     }
             SNK_DROP(s);
     list<str> words = value_1;  SNK_KEEP(words); SNK_DROP(value_1);
-    str joiner = sep == none || *sep == "" ? " " : *sep;  SNK_KEEP(joiner, sep); SNK_DROP(sep);
+    str joiner = sep == none || *sep == "" ? " " : *sep;  SNK_KEEP(joiner); SNK_DROP(sep);
     // L48: return joiner.join([w.capitalize() for w in words])
     list<str> comp;  SNK_KEEP(comp);
     for (str w : words) {  SNK_KEEP(w);

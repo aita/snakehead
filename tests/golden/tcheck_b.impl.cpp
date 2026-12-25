@@ -35,7 +35,7 @@ SNK_SMALL str B::text()
     // L14: return tcheck_a.describe(self) + " " + str(self.n)
     str describe_1 = ::snk::tcheck_a::describe(this);  SNK_KEEP(describe_1); SNK_CHECK_GC(14);
     str value_1 = py::format(describe_1, " ", this->n);
-            SNK_KEEP(value_1, describe_1); SNK_DROP(describe_1); SNK_CHECK_GC(14);
+            SNK_KEEP(value_1); SNK_DROP(describe_1); SNK_CHECK_GC(14);
     return value_1;
 }
 

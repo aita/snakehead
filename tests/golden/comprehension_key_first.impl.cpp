@@ -73,7 +73,7 @@ void snk_h_top()
                     SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                        SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                        SNK_KEEP(i_range_1);
                 Int i_big_1;  SNK_KEEP(i_big_1);
                 for (; i_range_1.next(i_big_1); ) {
                             SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(10);
@@ -99,7 +99,7 @@ void snk_h_top()
         }
     }
 
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(10);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(10);
     // L11: print({say(3, k) + 1: {say(4, i): i for i in range(k)} for k in [1]})
     dict<Int, dict<Int, Int>> comp_3;  SNK_KEEP(comp_3);
     {
@@ -118,7 +118,7 @@ void snk_h_top()
                     SNK_KEEP(i_from_1_2, i_to_1_2);
             if (i_cut_1_2) {
                 py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
-                        SNK_KEEP(i_range_1_2, i_from_1_2, i_to_1_2);
+                        SNK_KEEP(i_range_1_2);
                 Int i_big_1_2;  SNK_KEEP(i_big_1_2);
                 for (; i_range_1_2.next(i_big_1_2); ) {
                             SNK_KEEP(i_big_1_2); SNK_KEEP_MOVED(i_range_1_2); SNK_GC_POLL(11);
@@ -139,7 +139,7 @@ void snk_h_top()
             comp_3.set(say_4 + 1, comp_4);  SNK_DROP(comp_4);
         }
     }
-    py::print(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(11);
+    py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(11);
     // L12: print({k: [say(5, i) for i in range(k)] for k in [2]})
     dict<Int, list<Int>> comp_5;  SNK_KEEP(comp_5);
     {
@@ -156,7 +156,7 @@ void snk_h_top()
                     SNK_KEEP(i_from_1_3, i_to_1_3);
             if (i_cut_1_3) {
                 py::RangeLoop<true> i_range_1_3 = py::RangeLoop<true>(i_from_1_3, i_to_1_3, 1);
-                        SNK_KEEP(i_range_1_3, i_from_1_3, i_to_1_3);
+                        SNK_KEEP(i_range_1_3);
                 Int i_big_1_3;  SNK_KEEP(i_big_1_3);
                 for (; i_range_1_3.next(i_big_1_3); ) {
                             SNK_KEEP(i_big_1_3); SNK_KEEP_MOVED(i_range_1_3); SNK_GC_POLL(12);
@@ -177,7 +177,7 @@ void snk_h_top()
             comp_5.set(k_3, comp_6);  SNK_DROP(comp_6);
         }
     }
-    py::print(comp_5);  SNK_KEEP(comp_5); SNK_DROP(comp_5); SNK_CHECK_GC(12);
+    py::print(comp_5);  SNK_DROP(comp_5); SNK_CHECK_GC(12);
     // L13: print({"a": [say(6, i) for i in range(k)] for k in [1]})
     dict<str, list<Int>> comp_7;  SNK_KEEP(comp_7);
     {
@@ -194,7 +194,7 @@ void snk_h_top()
                     SNK_KEEP(i_from_1_4, i_to_1_4);
             if (i_cut_1_4) {
                 py::RangeLoop<true> i_range_1_4 = py::RangeLoop<true>(i_from_1_4, i_to_1_4, 1);
-                        SNK_KEEP(i_range_1_4, i_from_1_4, i_to_1_4);
+                        SNK_KEEP(i_range_1_4);
                 Int i_big_1_4;  SNK_KEEP(i_big_1_4);
                 for (; i_range_1_4.next(i_big_1_4); ) {
                             SNK_KEEP(i_big_1_4); SNK_KEEP_MOVED(i_range_1_4); SNK_GC_POLL(13);
@@ -215,7 +215,7 @@ void snk_h_top()
             comp_7.set("a", comp_8);  SNK_DROP(comp_8);
         }
     }
-    py::print(comp_7);  SNK_KEEP(comp_7); SNK_DROP(comp_7); SNK_CHECK_GC(13);
+    py::print(comp_7);  SNK_DROP(comp_7); SNK_CHECK_GC(13);
     SNK_TRY {
         // L15: print({1 // k: [say(7, i) for i in range(2)] for k in [0]})
         dict<Int, list<Int>> comp_9;  SNK_KEEP(comp_9);
@@ -238,11 +238,11 @@ void snk_h_top()
                 comp_9.set(floordiv_1, comp_10);  SNK_DROP(comp_10);
             }
         }
-        py::print(comp_9);  SNK_KEEP(comp_9); SNK_DROP(comp_9); SNK_CHECK_GC(15);
+        py::print(comp_9);  SNK_DROP(comp_9); SNK_CHECK_GC(15);
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L17: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(17);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(17);
     } SNK_END_TRY
 }
 

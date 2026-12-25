@@ -68,12 +68,12 @@ Int churn(Int n)
                     (str) tmp_1, (str) tmp_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(24);
             // L25: xs = [str(i), str(i + 1), str(i + 2)]
-            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1, i_big_1); SNK_CHECK(25);
+            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1); SNK_CHECK(25);
             str tmp_2 = py::to_str(i_big_1 + 1);  SNK_KEEP(tmp_2); SNK_CHECK(25);
             str tmp_3 = py::to_str(i_big_1 + 2);  SNK_CHECK(25);
             list<str> xs{tmp_1, tmp_2, tmp_3};  SNK_DROP(tmp_1, tmp_2);
@@ -240,7 +240,7 @@ void snk_h_top()
             SNK_KEEP(snk_u); SNK_DROP(attribute_value_7);
     bool snk_u_1 = py::threading::get_ident() > 0;  SNK_GC();
     py::print(snk_u, py::load_own_global(threads_top_targets::KINDS), snk_u_1);
-            SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(54);
+            SNK_DROP(snk_u); SNK_CHECK_GC(54);
     // L55: for word in ["x" + str(k) for k in range(3)]:
     //          churn(400)
     //          print(seen())

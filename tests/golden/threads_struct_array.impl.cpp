@@ -47,13 +47,13 @@ void work(Int k)
             std::int64_t part_struct_at;
             if (0 <= part_struct_offset &&
                     0 <= py::own::sub<1>(py::structs::byte_length(part_struct_buffer) - 8,
-                    py::small(part_struct_offset))) {  SNK_KEEP(part_struct_buffer);
+                    py::small(part_struct_offset))) {
                 part_struct_at = part_struct_offset;
-            } else {  SNK_KEEP(part_struct_buffer);
+            } else {
                 // L14: struct.pack_into("<II", SHARED, 8, word, word)
                 Int _into_start_1 = ::snk::struct_::_into_start(
                         py::structs::byte_length(part_struct_buffer), py::small(part_struct_offset),
-                        8);  SNK_KEEP(part_struct_buffer); SNK_CHECK(14);
+                        8);  SNK_CHECK(14);
                 part_struct_at = static_cast<std::int64_t>(
                         _into_start_1.low_bits() & 281474976710655ULL);
             }
@@ -65,7 +65,7 @@ void work(Int k)
                         part_struct_value2);
             } else {
                 py::structs::write_bytes(part_struct_buffer, part_struct_at, 8,
-                        py::bytes_literal<"">());  SNK_KEEP(part_struct_buffer);
+                        py::bytes_literal<"">());
                 // L14: struct.pack_into("<II", SHARED, 8, word, word)
                 Int _int_1 = ::snk::struct_::_int(part_struct_value1, "I", 4, false);
                         SNK_CHECK(14);
@@ -83,13 +83,12 @@ void work(Int k)
                     SNK_KEEP(part_struct_buffer_2);
             std::int64_t part_struct_at_2;
             if (0 <= 8 && 0 <= py::own::sub<1>(py::structs::byte_length(part_struct_buffer_2) - 8,
-                    Int(8))) {  SNK_KEEP(part_struct_buffer_2);
+                    Int(8))) {
                 part_struct_at_2 = 8;
-            } else {  SNK_KEEP(part_struct_buffer_2);
+            } else {
                 // L15: struct.unpack_from("<II", SHARED, 8)
                 Int _start_1 = ::snk::struct_::_start(
-                        py::structs::byte_length(part_struct_buffer_2), 8, 8);
-                        SNK_KEEP(part_struct_buffer_2); SNK_CHECK(15);
+                        py::structs::byte_length(part_struct_buffer_2), 8, 8);  SNK_CHECK(15);
                 part_struct_at_2 = static_cast<std::int64_t>(
                         _start_1.low_bits() & 281474976710655ULL);
             }
@@ -116,13 +115,13 @@ void work(Int k)
             Int part_struct_at_3;  SNK_KEEP(part_struct_at_3);
             if (0 <= part_struct_offset_2 &&
                     0 <= py::own::sub<1>(py::structs::byte_length(part_struct_buffer_3) - 4,
-                    part_struct_offset_2)) {  SNK_KEEP(part_struct_buffer_3);
+                    part_struct_offset_2)) {
                 part_struct_at_3 = part_struct_offset_2;  SNK_KEEP(part_struct_at_3);
-            } else {  SNK_KEEP(part_struct_buffer_3);
+            } else {
                 // L19: struct.pack_into("<I", SHARED, 4 * k, k)
                 Int _into_start_2 = ::snk::struct_::_into_start(
                         py::structs::byte_length(part_struct_buffer_3), part_struct_offset_2, 4);
-                        SNK_KEEP(part_struct_buffer_3); SNK_CHECK(19);
+                        SNK_CHECK(19);
                 part_struct_at_3 = py::small(
                         static_cast<std::int64_t>(_into_start_2.low_bits() & 281474976710655ULL));
                         SNK_KEEP(part_struct_at_3);
@@ -132,7 +131,7 @@ void work(Int k)
                         part_struct_value1_2);
             } else {
                 py::structs::write_bytes(part_struct_buffer_3, part_struct_at_3, 4,
-                        py::bytes_literal<"">());  SNK_KEEP(part_struct_at_3, part_struct_buffer_3);
+                        py::bytes_literal<"">());
                 // L19: struct.pack_into("<I", SHARED, 4 * k, k)
                 Int _int_3 = ::snk::struct_::_int(part_struct_value1_2, "I", 4, false);
                         SNK_CHECK(19);

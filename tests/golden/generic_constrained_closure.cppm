@@ -169,7 +169,7 @@ template <> inline list<Int> Calc::tripled<Int>(list<Int> xs)
     fn<Int(Int)> g = lambda_closure_6{};
     list<Int> comp;  SNK_ROOTS(xs, g, comp, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(30);
-        comp.append(g(x));  SNK_KEEP(x);
+        comp.append(g(x));
     }
     return comp;
 }
@@ -221,7 +221,7 @@ template <> inline list<Int> doubled<Int>(list<Int> xs)
     fn<Int(Int)> f = lambda_closure_0{};
     list<Int> comp;  SNK_ROOTS(xs, f, comp, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(12);
-        comp.append(f(x));  SNK_KEEP(x);
+        comp.append(f(x));
     }
     return comp;
 }

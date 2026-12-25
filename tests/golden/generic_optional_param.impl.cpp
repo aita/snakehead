@@ -40,7 +40,7 @@ void main()
     // L38: print(n.v, n.total(), n.nxt is None)
     Int snk_u = n->v;  SNK_KEEP(snk_u);
     Int total_1 = n->total();  SNK_CHECK(38);
-    py::print(snk_u, total_1, n->nxt == none);  SNK_KEEP(snk_u); SNK_DROP(n); SNK_CHECK_GC(38);
+    py::print(snk_u, total_1, n->nxt == none);  SNK_DROP(n); SNK_CHECK_GC(38);
     Node<str>* s = py::init(node_obj_1.make(), "a", nullptr);  SNK_KEEP(s); SNK_GC();
     py::print(s->v, s->nxt == none);  SNK_DROP(s); SNK_CHECK_GC(40);
     Holder<double>* h = py::init(holder_obj.make(), py::init(py::make<Box<double>>(), 2.5));

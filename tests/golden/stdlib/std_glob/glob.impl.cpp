@@ -496,7 +496,7 @@ str escape(str pathname)
     {
         auto&& held_2 = rest.chars();  SNK_KEEP(held_2);
         for (str c : held_2) {  SNK_KEEP(c);
-            comp.append(py::text_has("*?[", c) ? py::format("[", c, "]") : c);  SNK_KEEP(c);
+            comp.append(py::text_has("*?[", c) ? py::format("[", c, "]") : c);
         }
     }
     return drive + str("").join(comp);
@@ -534,7 +534,7 @@ str translate(str pat, bool recursive, bool include_hidden, Optional<str> seps)
     } else {
         list<str> comp;  SNK_KEEP(comp);
         {
-            auto&& held = (*seps).chars();  SNK_KEEP(held, seps);
+            auto&& held = (*seps).chars();  SNK_KEEP(held);
             for (str c : held) {
                 comp.append(c);
             }
@@ -544,36 +544,33 @@ str translate(str pat, bool recursive, bool include_hidden, Optional<str> seps)
     list<str> used = value_1;  SNK_KEEP(used);
     Optional<str> altsep = ::snk::os::path::altsep;  SNK_KEEP(altsep);
     if (seps == none && altsep != none) {
-        used.append(*altsep);  SNK_KEEP(altsep);
+        used.append(*altsep);
     }
     // L179: escaped_seps = "".join(["\\" + s if s in SPECIAL else s for s in used])
     list<str> comp_2;  SNK_KEEP(comp_2);
     for (str s_2 : used) {  SNK_KEEP(s_2);
         comp_2.append(::snk::snakehead_pattern::SPECIAL.contains(s_2) ? "\\" + s_2 : s_2);
-                SNK_KEEP(s_2);
     }
-    str escaped_seps = str("").join(comp_2);  SNK_KEEP(escaped_seps, comp_2);
+    str escaped_seps = str("").join(comp_2);  SNK_KEEP(escaped_seps);
     str any_sep = py::len(used) > 1 ? py::format("[", escaped_seps, "]") : escaped_seps;
-            SNK_KEEP(any_sep, escaped_seps);
-    str not_sep = py::format("[^", escaped_seps, "]");  SNK_KEEP(not_sep, escaped_seps);
+            SNK_KEEP(any_sep);
+    str not_sep = py::format("[^", escaped_seps, "]");  SNK_KEEP(not_sep);
     str one_last_segment;  SNK_KEEP(one_last_segment);
     str one_segment;  SNK_KEEP(one_segment);
     str any_segments;  SNK_KEEP(any_segments);
     str any_last_segments;  SNK_KEEP(any_last_segments);
     if (include_hidden) {
-        one_last_segment = py::format(not_sep, "+");  SNK_KEEP(one_last_segment, not_sep);
-        one_segment = py::format(one_last_segment, any_sep);
-                SNK_KEEP(one_segment, any_sep, one_last_segment);
-        any_segments = py::format("(?:.+", any_sep, ")?");  SNK_KEEP(any_segments, any_sep);
+        one_last_segment = py::format(not_sep, "+");  SNK_KEEP(one_last_segment);
+        one_segment = py::format(one_last_segment, any_sep);  SNK_KEEP(one_segment);
+        any_segments = py::format("(?:.+", any_sep, ")?");  SNK_KEEP(any_segments);
         any_last_segments = ".*";  SNK_KEEP(any_last_segments);
     } else {
         one_last_segment = py::format("[^", escaped_seps, ".]", not_sep, "*");
-                SNK_KEEP(one_last_segment, escaped_seps, not_sep);
-        one_segment = py::format(one_last_segment, any_sep);
-                SNK_KEEP(one_segment, any_sep, one_last_segment);
-        any_segments = py::format("(?:", one_segment, ")*");  SNK_KEEP(any_segments, one_segment);
+                SNK_KEEP(one_last_segment);
+        one_segment = py::format(one_last_segment, any_sep);  SNK_KEEP(one_segment);
+        any_segments = py::format("(?:", one_segment, ")*");  SNK_KEEP(any_segments);
         any_last_segments = py::format(any_segments, "(?:", one_last_segment, ")?");
-                SNK_KEEP(any_last_segments, any_segments, one_last_segment);
+                SNK_KEEP(any_last_segments);
     }
 
     list<str> results;  SNK_KEEP(results);
@@ -581,13 +578,13 @@ str translate(str pat, bool recursive, bool include_hidden, Optional<str> seps)
         auto&& held_2 = used.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
                 SNK_KEEP(held_2);
         for (str s : held_2) {  SNK_KEEP(s);
-            pat = pat.replace(s, used.unchecked(0));  SNK_KEEP(pat, s);
+            pat = pat.replace(s, used.unchecked(0));  SNK_KEEP(pat);
         }
     }
     // L196: parts = pat.split(used[0])
     str item_1{};
     SNK_REQUIRE(used.item(0, item_1), 196);  SNK_KEEP(item_1);
-    list<str> parts = pat.split(item_1);  SNK_KEEP(parts, item_1); SNK_CHECK(196);
+    list<str> parts = pat.split(item_1);  SNK_KEEP(parts); SNK_CHECK(196);
     std::int64_t last_part_idx = py::len(parts).value() - 1;
     std::int64_t count198_21 = 0;
     for (str counted198_21 : parts) {  SNK_KEEP(counted198_21);
@@ -616,16 +613,15 @@ str translate(str pat, bool recursive, bool include_hidden, Optional<str> seps)
                 // L211: results.extend(translate_part(part, f"{not_sep}*", not_sep)[0])
                 std::pair<list<str>, list<Int>> translate_part_1 =
                         ::snk::snakehead_pattern::translate_part(part, py::format(not_sep, "*"),
-                        not_sep);  SNK_KEEP(translate_part_1, not_sep); SNK_CHECK(211);
-                results.extend(std::get<0>(translate_part_1));
-                        SNK_KEEP(translate_part_1); SNK_DROP(translate_part_1);
+                        not_sep);  SNK_KEEP(translate_part_1); SNK_CHECK(211);
+                results.extend(std::get<0>(translate_part_1));  SNK_DROP(translate_part_1);
             }
             if (idx < py::small(last_part_idx)) {
                 results.append(any_sep);
             }
         }
     }
-    str res = str("").join(results);  SNK_KEEP(res, results);
+    str res = str("").join(results);  SNK_KEEP(res);
     return py::format("(?s:", res, ")\\z");
 }
 

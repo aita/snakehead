@@ -10,26 +10,26 @@ f 30 34 26 g
 58 4 name = b"POSS"
 60 5 print(name)
 62 6 print(name[0], name[1:3], len(name), name[-1], name[::-1])
-76 7 d = {name: 1, b"x": 2}
-81 8 print(d[b"POSS"], d.get(b"x"), d.get(b"q"), b"x" in d, d)
-92 9 ba = bytearray(b"hello")
-94 10 ba[0] = 72
-96 11 ba[1:3] = b"EYA"
-99 12 ba.append(33)
-102 13 ba += b"??"
-106 14 print(ba, len(ba), ba[1], bytes(ba))
-115 15 for c in name:
-122 16 print(c, end=" ")
-125 15 for c in name:
-126 17 print()
-128 18 print(name == b"POSS", name != b"x", name < b"Q", name == "POSS")
-137 19 print(name.lower(), name.find(b"S"), name.decode(), name.hex(), name + b"!", name * 2)
-154 30 print(f(name), isinstance(name, bytes), isinstance(ba, bytes), isinstance(ba, bytearray))
-168 31 g(ba)
-172 32 print(ba, type(name).__name__, type(ba) is bytearray)
-180 33 print({b"a", b"b", b"a"} == {b"b", b"a"}, hash(name) == hash(b"POSS"))
-193 34 e = b""
-195 35 print(e, len(e), bool(e), e == b"", e is None, [e, e], {e: 1})
-208 36 print("s".encode(), "é".encode("latin-1"), str(b"abc", "ascii"), list(name), sorted(name), max(name))
-f 38 226 1 <module>
-230 0 
+75 7 d = {name: 1, b"x": 2}
+80 8 print(d[b"POSS"], d.get(b"x"), d.get(b"q"), b"x" in d, d)
+90 9 ba = bytearray(b"hello")
+92 10 ba[0] = 72
+94 11 ba[1:3] = b"EYA"
+97 12 ba.append(33)
+100 13 ba += b"??"
+104 14 print(ba, len(ba), ba[1], bytes(ba))
+112 15 for c in name:
+119 16 print(c, end=" ")
+122 15 for c in name:
+123 17 print()
+125 18 print(name == b"POSS", name != b"x", name < b"Q", name == "POSS")
+134 19 print(name.lower(), name.find(b"S"), name.decode(), name.hex(), name + b"!", name * 2)
+150 30 print(f(name), isinstance(name, bytes), isinstance(ba, bytes), isinstance(ba, bytearray))
+164 31 g(ba)
+168 32 print(ba, type(name).__name__, type(ba) is bytearray)
+176 33 print({b"a", b"b", b"a"} == {b"b", b"a"}, hash(name) == hash(b"POSS"))
+189 34 e = b""
+191 35 print(e, len(e), bool(e), e == b"", e is None, [e, e], {e: 1})
+204 36 print("s".encode(), "é".encode("latin-1"), str(b"abc", "ascii"), list(name), sorted(name), max(name))
+f 38 221 1 <module>
+225 0 

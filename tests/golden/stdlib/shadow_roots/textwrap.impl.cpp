@@ -48,9 +48,8 @@ str indent(str text, str prefix, fn<bool(str)> predicate)
     {
         auto&& held = text.splitlines(true);  SNK_KEEP(held);
         for (str line : held) {  SNK_KEEP(line);
-            if (predicate == none ? !line.isspace_() : predicate(line)) {  SNK_KEEP(line);
+            if (predicate == none ? !line.isspace_() : predicate(line)) {
                 prefixed_lines.append(prefix);
-            } else {  SNK_KEEP(line);
             }
             prefixed_lines.append(line);
         }

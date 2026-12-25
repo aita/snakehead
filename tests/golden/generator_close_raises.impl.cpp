@@ -135,12 +135,12 @@ void main()
             SNK_ROOTS(n, fragile_1, (generator_close_raises::fragile*) fragile_2);
     SNK_TRY {
         while (fragile_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(25);
-            py::print(n);  SNK_KEEP(n); SNK_CHECK(26);
+            py::print(n);  SNK_CHECK(26);
             break;
         }
                 SNK_KEEP(n); SNK_CHECK_GC(25);
     } SNK_FINALLY {
-        py::close_generator(fragile_1);  SNK_KEEP(fragile_1); SNK_GC();
+        py::close_generator(fragile_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(fragile_1); SNK_PASS();
     py::print("went on");  SNK_GC();
     SNK_TRY {
@@ -148,13 +148,13 @@ void main()
                 SNK_KEEP(fragile_2);
         SNK_TRY {
             while (fragile_2->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(30);
-                py::print(n);  SNK_KEEP(n); SNK_CHECK(31);
+                py::print(n);  SNK_CHECK(31);
                 // L32: raise Stop()
                 SNK_RAISE(py::make<Stop>(), 32);
             }
                     SNK_KEEP(n); SNK_CHECK(30);
         } SNK_FINALLY {
-            py::close_generator(fragile_2);  SNK_KEEP(fragile_2); SNK_GC();
+            py::close_generator(fragile_2);  SNK_GC();
         } SNK_END_TRY
     } SNK_EXCEPT(Stop) {
         py::print("stop, not oops");  SNK_GC();

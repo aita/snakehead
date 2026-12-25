@@ -23,14 +23,14 @@ file traceback.impl.cpp ../../stdlib/traceback.py
 155 143 frames: list[FrameSummary] = []
 158 144 while tb is not None:
 161 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-169 146 tb = tb.tb_next
-172 147 if limit is not None:
-173 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
-177 149 return frames
-181 45 _RECURSIVE_CUTOFF = 3
-185 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-187 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-193 45 _RECURSIVE_CUTOFF = 3
+168 146 tb = tb.tb_next
+171 147 if limit is not None:
+172 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
+176 149 return frames
+180 45 _RECURSIVE_CUTOFF = 3
+184 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+186 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+192 45 _RECURSIVE_CUTOFF = 3
 file opt_lines.cppm opt_lines.py
 file opt_lines.impl.cpp opt_lines.py
 29 7 def bad(x: int) -> int:
@@ -42,32 +42,32 @@ f 30 38 7 bad
 47 14 if k == 0:
 52 15 print(sum([
 55 16 bad(x)
-59 15 print(sum([
-60 19 elif k == 1:
-65 20 print(min([
-68 21 bad(x)
-76 20 print(min([
-80 24 elif k == 2:
-85 25 print(len([
-87 26 bad(x)
-90 25 print(len([
-91 29 elif k == 3:
-97 30 print(sum([
-101 32 bad(x)
-102 31 0 +
-103 32 bad(x)
-105 30 print(sum([
-106 35 elif k == 4:
-111 36 print(sorted([
-114 37 bad(x)
-117 36 print(sorted([
-f 42 120 13 one
-123 4 import traceback
-129 42 for k in range(5):
-136 43 try:
-138 44 one(k, [1, 2])
-l 137 140
-142 46 print(k, traceback.extract_tb(e.__traceback__)[1].lineno)
-l 141 150
-f 124 153 1 <module>
-157 4 import traceback
+58 15 print(sum([
+59 19 elif k == 1:
+64 20 print(min([
+67 21 bad(x)
+75 20 print(min([
+79 24 elif k == 2:
+84 25 print(len([
+86 26 bad(x)
+89 25 print(len([
+90 29 elif k == 3:
+96 30 print(sum([
+100 32 bad(x)
+101 31 0 +
+102 32 bad(x)
+104 30 print(sum([
+105 35 elif k == 4:
+110 36 print(sorted([
+113 37 bad(x)
+116 36 print(sorted([
+f 42 119 13 one
+122 4 import traceback
+128 42 for k in range(5):
+135 43 try:
+137 44 one(k, [1, 2])
+l 136 139
+141 46 print(k, traceback.extract_tb(e.__traceback__)[1].lineno)
+l 140 149
+f 123 152 1 <module>
+156 4 import traceback

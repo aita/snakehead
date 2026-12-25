@@ -65,7 +65,7 @@ void main()
                         "a class derived from A that this call does not know (calling a type[A] makes the program's classes known where it is checked)"))),
                         16);
             }
-            o = py::box(tcall_value);  SNK_KEEP(o, tcall_value);
+            o = py::box(tcall_value);  SNK_KEEP(o);
             py::dyn::setattr(site_z_1, o, py::box(Int(5)));  SNK_CHECK(17);
             py::dyn::run(py::dyn::Op(36), "__init__/y", {o, py::box(Int(7)), py::box(Int(8))});
                     SNK_DROP(tcall_type, tcall_value); SNK_CHECK(18);
@@ -73,14 +73,13 @@ void main()
             Any tmp_1 = py::dyn::getattr(site_x_1, o);  SNK_KEEP(tmp_1); SNK_CHECK(19);
             Any tmp_2 = py::dyn::getattr(site_y_1, o);  SNK_KEEP(tmp_2); SNK_CHECK(19);
             Any tmp_3 = py::dyn::getattr(site_z_2, o);  SNK_CHECK(19);
-            py::print(tmp_1, tmp_2, tmp_3);
-                    SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(19);
+            py::print(tmp_1, tmp_2, tmp_3);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(19);
             Any f = py::dyn::getattr(site_init_1, o);  SNK_KEEP(f); SNK_CHECK(20);
             py::dyn::call(f, {py::box(Int(3))});  SNK_DROP(f); SNK_CHECK(21);
             // L22: print(o.x, o.y)
             Any tmp_4 = py::dyn::getattr(site_x_2, o);  SNK_KEEP(tmp_4); SNK_CHECK(22);
             Any tmp_5 = py::dyn::getattr(site_y_2, o);  SNK_CHECK(22);
-            py::print(tmp_4, tmp_5);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK(22);
+            py::print(tmp_4, tmp_5);  SNK_DROP(tmp_4); SNK_CHECK(22);
             SNK_TRY {
                 py::dyn::callmethod(site_init_2, o, {});  SNK_CHECK(24);
             } SNK_EXCEPT(TypeError, e) {

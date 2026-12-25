@@ -31,7 +31,7 @@ void main()
     } SNK_EXCEPT(AssertionError, e) {
         // L9: print(repr(str(e)))
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-        py::print(py::repr(tmp_1));  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
+        py::print(py::repr(tmp_1));  SNK_DROP(tmp_1); SNK_CHECK_GC(9);
         // L10: print(len(str(e)))
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
         py::print(py::len(tmp_2));  SNK_DROP(tmp_2); SNK_GC();

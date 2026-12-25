@@ -89,11 +89,11 @@ l 311 315
 317 569 with _counter_lock:
 318 572 if target != "":
 320 573 return f"Thread-{n} ({target})"
-326 574 return f"Thread-{n}"
-335 30 TIMEOUT_MAX: float = 9223372036.0
-339 400 _counter_lock = Lock()
-341 401 _counter: int = 0
-346 30 TIMEOUT_MAX: float = 9223372036.0
+325 574 return f"Thread-{n}"
+334 30 TIMEOUT_MAX: float = 9223372036.0
+338 400 _counter_lock = Lock()
+340 401 _counter: int = 0
+345 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_futures.cppm threads_futures.py
 0 107 main()
 29 7 class Node:
@@ -178,24 +178,24 @@ l 256 320
 321 77 with InterpreterPoolExecutor(2) as pool:
 l 321 322
 324 89 print(len(out), sum(out), min(out), sum(seen))
-330 90 print(len(errors), sorted(set(errors)))
-335 92 totals: list[int] = []
-336 93 made: list[int] = []
-337 94 lock = Lock()
-338 95 with InterpreterPoolExecutor(2) as pool:
-341 96 ts = [Thread(target=submits, args=(pool, 10 * k, lock, totals)) for k in range(4)]
-359 97 ts += [Thread(target=churn, args=(made,)) for _ in range(2)]
-373 98 for t in ts:
-375 99 t.start()
-379 100 print(by_result(pool, [(i * 37) % 41 for i in range(41)]) == [i for i in range(41)])
-393 101 for t in ts:
-395 102 t.join()
-l 340 397
-398 95 with InterpreterPoolExecutor(2) as pool:
-l 398 399
-400 103 print(sorted(totals), len(made), sum(made))
-f 230 402 73 main
-405 1 """A Future and an executor used by several threads: each gets the result, or what the job raised,
-f 406 410 1 <module>
-425 73 def main() -> None:
-430 107 main()
+329 90 print(len(errors), sorted(set(errors)))
+333 92 totals: list[int] = []
+334 93 made: list[int] = []
+335 94 lock = Lock()
+336 95 with InterpreterPoolExecutor(2) as pool:
+339 96 ts = [Thread(target=submits, args=(pool, 10 * k, lock, totals)) for k in range(4)]
+357 97 ts += [Thread(target=churn, args=(made,)) for _ in range(2)]
+371 98 for t in ts:
+373 99 t.start()
+377 100 print(by_result(pool, [(i * 37) % 41 for i in range(41)]) == [i for i in range(41)])
+390 101 for t in ts:
+392 102 t.join()
+l 338 394
+395 95 with InterpreterPoolExecutor(2) as pool:
+l 395 396
+397 103 print(sorted(totals), len(made), sum(made))
+f 230 399 73 main
+402 1 """A Future and an executor used by several threads: each gets the result, or what the job raised,
+f 403 407 1 <module>
+422 73 def main() -> None:
+427 107 main()

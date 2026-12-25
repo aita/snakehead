@@ -44,7 +44,7 @@ void change(::snk::threading::Event* done)
         const std::int64_t k_end_1 = py::range_block_end(k, 1500, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             py::load_global(threads_whole_reads::ONES).extend(list<Int>{1} * 64);
-            py::load_global(threads_whole_reads::WORDS).extend(new_);  SNK_KEEP(new_);
+            py::load_global(threads_whole_reads::WORDS).extend(new_);
             py::load_global(threads_whole_reads::BYTES).extend(
                     list<bytes>{py::bytes_literal<"x">()} * 64);
             // L20: keys |= {i for i in range(k % 5 * 64, k % 5 * 64 + 64)}
@@ -68,8 +68,7 @@ void change(::snk::threading::Event* done)
                     comp_3.set(i_3, 1, py::Asked{comp_own_1_2});
                 }
             }
-            py::load_global(threads_whole_reads::TABLE).update(comp_3);
-                    SNK_KEEP(comp_3); SNK_DROP(comp_3);
+            py::load_global(threads_whole_reads::TABLE).update(comp_3);  SNK_DROP(comp_3);
             if (py::mod64(k, 5) == 4) {
                 py::load_global(threads_whole_reads::ONES).clear();
                 py::load_global(threads_whole_reads::WORDS).clear();
@@ -279,7 +278,7 @@ void main()
     }
             SNK_DROP(t, ts);
     // L84: print(sorted(set(torn)))
-    set<str> tmp_1 = py::set_of(torn);  SNK_KEEP(tmp_1, torn); SNK_DROP(torn); SNK_CHECK_GC(84);
+    set<str> tmp_1 = py::set_of(torn);  SNK_KEEP(tmp_1); SNK_DROP(torn); SNK_CHECK_GC(84);
     py::print(tmp_1.sorted());  SNK_DROP(tmp_1); SNK_CHECK_GC(84);
 }
 

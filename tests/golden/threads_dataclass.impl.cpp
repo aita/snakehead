@@ -190,7 +190,7 @@ void work(Q* q, Q* r, Int k, list<Int> out_)
                 }
                 // L48: if len(repr(q)) > 5:
                 //          n += 1
-                str tmp_1 = str(repr_text(q));  SNK_KEEP(q); SNK_CHECK(48);
+                str tmp_1 = str(repr_text(q));  SNK_CHECK(48);
                 if (py::len(tmp_1) > 5) {
                     n += 1;
                 }
@@ -199,9 +199,7 @@ void work(Q* q, Q* r, Int k, list<Int> out_)
                 }
                 list<list<list<Int>>> c{py::load(q->a), py::load(r->a)};  SNK_KEEP(c);
                 if (py::py_eq(c, list<list<list<Int>>>{py::load(r->a), py::load(q->a)})) {
-                            SNK_KEEP(c);
                     n += 1;
-                } else {  SNK_KEEP(c);
                 }
                         SNK_DROP(c);
             }

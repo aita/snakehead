@@ -91,7 +91,7 @@ void snk_h_top()
             Named* p_3 = protocol_in_union::p;
             str h_1 = protocol_in_union::h(std::variant<Named*, Int>{std::in_place_index<0>, p_3});
                     SNK_CHECK(44);
-            py::print(f_1, g_1, h_1);  SNK_KEEP(f_1); SNK_DROP(f_1); SNK_CHECK(44);
+            py::print(f_1, g_1, h_1);  SNK_DROP(f_1); SNK_CHECK(44);
         }
     }
     // L45: print(g(A()), g(B()), f(Plain()), f(1), f(None), h(2))
@@ -108,8 +108,7 @@ void snk_h_top()
             std::in_place_index<3>});  SNK_CHECK(45);
     str h_2 = protocol_in_union::h(std::variant<Named*, Int>{std::in_place_index<1>, 2});
             SNK_CHECK(45);
-    py::print(g_2, g_3, f_2, f_3, f_4, h_2);
-            SNK_KEEP(f_2, g_2, g_3); SNK_DROP(f_2, g_2, g_3); SNK_CHECK_GC(45);
+    py::print(g_2, g_3, f_2, f_3, f_4, h_2);  SNK_DROP(f_2, g_2, g_3); SNK_CHECK_GC(45);
 }
 
 // The module's initialisation (protocol_in_union.py's top): it runs once, at the first import of

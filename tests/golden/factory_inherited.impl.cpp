@@ -89,8 +89,7 @@ void snk_h_top()
     str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(29);
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(29);
     str print_text3 = print_arg3->str_();  SNK_DROP(print_arg3); SNK_CHECK(29);
-    py::print(print_text0, print_text1, print_arg2, print_text3, print_arg4);
-            SNK_KEEP(print_arg2); SNK_CHECK_GC(29);
+    py::print(print_text0, print_text1, print_arg2, print_text3, print_arg4);  SNK_CHECK_GC(29);
 }
 
 // The module's initialisation (factory_inherited.py's top): it runs once, at the first import of

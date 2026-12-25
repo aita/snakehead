@@ -462,11 +462,11 @@ template <class K, class V> str ChainMap<K, V>::repr_()
     str text = "";  SNK_ROOTS_IN(py::ctx(), this, text, (dict<K, V>) m);
     for (dict<K, V> m : this->maps) {  SNK_KEEP(m);
         if (py::len(text) != 0) {
-            text = py::own::append(text, text_room, ", ");  SNK_KEEP(text, text);
+            text = py::own::append(text, text_room, ", ");  SNK_KEEP(text);
         }
         // L1146: text += repr(m)
-        str tmp_1 = str(repr_text(m));  SNK_KEEP(m); SNK_CHECK(1146);
-        text = py::own::append(text, text_room, tmp_1);  SNK_KEEP(text, text);
+        str tmp_1 = str(repr_text(m));  SNK_CHECK(1146);
+        text = py::own::append(text, text_room, tmp_1);  SNK_KEEP(text);
     }
     return py::format("ChainMap(", text, ")");
 }
@@ -541,7 +541,7 @@ template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::new_child(Optional<d
 
     dict<K, V> first;  SNK_ROOTS_IN(py::ctx(), this, m, first);
     if (m != none) {
-        first = *m;  SNK_KEEP(first, m);
+        first = *m;  SNK_KEEP(first);
     }
             SNK_DROP(m);
     // L1180: return self._with([first] + self.maps)
@@ -712,7 +712,7 @@ template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::snk_u_ZuZuor_Zu(dict
     // L1231: m.maps[0].update(value)
     dict<K, V> item_1 = py::unfilled<dict<K, V>>();
     SNK_REQUIRE(m->maps.item(0, item_1), 1231);  SNK_KEEP(item_1);
-    item_1.update(value);  SNK_KEEP(value); SNK_CHECK(1231);
+    item_1.update(value);  SNK_CHECK(1231);
     return m;
 }
 
@@ -1086,11 +1086,11 @@ template <class K, class V> str chainmap_keys<K, V>::repr_()
         auto&& held = this->_cm->maps;  SNK_KEEP(held);
         for (dict<K, V> m : held) {  SNK_KEEP(m);
             if (py::len(text) != 0) {
-                text = py::own::append(text, text_room, ", ");  SNK_KEEP(text, text);
+                text = py::own::append(text, text_room, ", ");  SNK_KEEP(text);
             }
             // L1030: text += repr(m)
-            str tmp_1 = str(repr_text(m));  SNK_KEEP(m); SNK_CHECK(1030);
-            text = py::own::append(text, text_room, tmp_1);  SNK_KEEP(text, text);
+            str tmp_1 = str(repr_text(m));  SNK_CHECK(1030);
+            text = py::own::append(text, text_room, tmp_1);  SNK_KEEP(text);
         }
     }
     return py::format("KeysView(ChainMap(", text, "))");
@@ -1148,11 +1148,11 @@ template <class K, class V> str chainmap_values<K, V>::repr_()
         auto&& held = this->_cm->maps;  SNK_KEEP(held);
         for (dict<K, V> m : held) {  SNK_KEEP(m);
             if (py::len(text) != 0) {
-                text = py::own::append(text, text_room, ", ");  SNK_KEEP(text, text);
+                text = py::own::append(text, text_room, ", ");  SNK_KEEP(text);
             }
             // L1054: text += repr(m)
-            str tmp_1 = str(repr_text(m));  SNK_KEEP(m); SNK_CHECK(1054);
-            text = py::own::append(text, text_room, tmp_1);  SNK_KEEP(text, text);
+            str tmp_1 = str(repr_text(m));  SNK_CHECK(1054);
+            text = py::own::append(text, text_room, tmp_1);  SNK_KEEP(text);
         }
     }
     return py::format("ValuesView(ChainMap(", text, "))");
@@ -1218,11 +1218,11 @@ template <class K, class V> str chainmap_items<K, V>::repr_()
         auto&& held = this->_cm->maps;  SNK_KEEP(held);
         for (dict<K, V> m : held) {  SNK_KEEP(m);
             if (py::len(text) != 0) {
-                text = py::own::append(text, text_room, ", ");  SNK_KEEP(text, text);
+                text = py::own::append(text, text_room, ", ");  SNK_KEEP(text);
             }
             // L1079: text += repr(m)
-            str tmp_1 = str(repr_text(m));  SNK_KEEP(m); SNK_CHECK(1079);
-            text = py::own::append(text, text_room, tmp_1);  SNK_KEEP(text, text);
+            str tmp_1 = str(repr_text(m));  SNK_CHECK(1079);
+            text = py::own::append(text, text_room, tmp_1);  SNK_KEEP(text);
         }
     }
     return py::format("ItemsView(ChainMap(", text, "))");
@@ -1245,7 +1245,7 @@ template <class K, class V> dict<K, V> _merged(list<dict<K, V>> maps)
     //           d.update(mapping)
     Iterator<dict<K, V>>* generator_1 = py::reversed_list(maps);  SNK_KEEP(generator_1);
     while (generator_1->next(mapping)) {  SNK_KEEP(mapping);
-        d.update(mapping);  SNK_KEEP(mapping); SNK_CHECK(996);
+        d.update(mapping);  SNK_CHECK(996);
     }
             SNK_KEEP(mapping); SNK_CHECK(995);
     return d;

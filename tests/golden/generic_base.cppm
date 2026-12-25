@@ -405,7 +405,7 @@ template <class T> str Box<T>::show()
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
     str kind_1 = kind();  SNK_KEEP(kind_1);
     str value_1 = py::format(tmp_1, ":", kind_1, ":", size());
-            SNK_KEEP(value_1, tmp_1, kind_1); SNK_DROP(kind_1, tmp_1); SNK_CHECK_GC(39);
+            SNK_KEEP(value_1); SNK_DROP(kind_1, tmp_1); SNK_CHECK_GC(39);
     return value_1;
 }
 
@@ -421,7 +421,7 @@ template <class T> str Box<T>::info()
     list<str> get0_tags_1 = snk_h_get0_tags();
     str kind_1 = kind();
     str value_1 = py::format(tmp_1, " ", tmp_2, " ", get0_tags_1, " ", kind_1);
-            SNK_KEEP(value_1, tmp_1, tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(43);
+            SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(43);
     return value_1;
 }
 

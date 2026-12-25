@@ -40,7 +40,7 @@ void alone()
     Int qsize_1 = q->qsize();  SNK_KEEP(qsize_1); SNK_CHECK(11);
     bool empty_1 = q->empty();  SNK_CHECK(11);
     bool full_1 = q->full();  SNK_CHECK(11);
-    py::print(qsize_1, empty_1, full_1, py::load(q->maxsize));  SNK_KEEP(qsize_1); SNK_CHECK_GC(11);
+    py::print(qsize_1, empty_1, full_1, py::load(q->maxsize));  SNK_CHECK_GC(11);
     Int attempt;  SNK_KEEP(attempt);
     {
         auto held = list<Int>{0, 1};  SNK_KEEP(held);
@@ -61,7 +61,7 @@ void alone()
     Int get_1 = q->get(true, Optional<double>{py::nothing});  SNK_KEEP(get_1); SNK_CHECK(20);
     Int get_nowait_1 = q->get_nowait();  SNK_KEEP(get_nowait_1); SNK_CHECK(20);
     bool empty_2 = q->empty();  SNK_CHECK(20);
-    py::print(get_1, get_nowait_1, empty_2);  SNK_KEEP(get_1, get_nowait_1); SNK_CHECK_GC(20);
+    py::print(get_1, get_nowait_1, empty_2);  SNK_CHECK_GC(20);
     {
         auto held_2 = list<Int>{0, 1};  SNK_KEEP(held_2);
         for (Int attempt_item_2 : held_2) {  SNK_KEEP(attempt_item_2); SNK_GC();
@@ -76,7 +76,7 @@ void alone()
                     Int get_2 = q->get(true, Optional<double>{py::some, 0.01});  SNK_CHECK(23);
                     value_1 = get_2;  SNK_KEEP(value_1);
                 }
-                py::print(value_1);  SNK_KEEP(value_1); SNK_CHECK(23);
+                py::print(value_1);  SNK_CHECK(23);
             } SNK_EXCEPT(::snk::queue::Empty) {
                 py::print("empty");
             } SNK_END_TRY
@@ -87,7 +87,7 @@ void alone()
     } SNK_EXCEPT(ValueError, e) {
         // L29: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(29);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(29);
     } SNK_END_TRY
     q->task_done();  SNK_CHECK(30);
     q->task_done();  SNK_CHECK(31);
@@ -97,7 +97,7 @@ void alone()
     } SNK_EXCEPT(ValueError, e) {
         // L36: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(36);
-        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(36);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(36);
     } SNK_END_TRY
 }
 
@@ -142,7 +142,7 @@ void orders()
         }
     }
             SNK_DROP(lifo);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(45);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(45);
     // L46: print([simple.get() for _ in range(3)], simple.empty(), simple.qsize())
     list<double> comp_2;  SNK_KEEP(comp_2);
     for (std::int64_t ZuZu46_10 = 0; ZuZu46_10 < 3; ) {  SNK_GC_POLL(46);
@@ -153,8 +153,7 @@ void orders()
             comp_2.append(get_2);
         }
     }
-    py::print(comp_2, simple->empty(), simple->qsize());
-            SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(46);
+    py::print(comp_2, simple->empty(), simple->qsize());  SNK_DROP(comp_2); SNK_CHECK_GC(46);
     SNK_TRY {
         simple->get_nowait();  SNK_CHECK(48);
     } SNK_EXCEPT(::snk::queue::Empty) {
@@ -279,7 +278,7 @@ void threads()
             sum_of_comp += get_1;  SNK_KEEP(sum_of_comp);
         }
     }
-    py::print(qsize_1, sum_of_comp);  SNK_KEEP(qsize_1, sum_of_comp); SNK_CHECK_GC(99);
+    py::print(qsize_1, sum_of_comp);  SNK_CHECK_GC(99);
 }
 
 // std_queue.py's top, which the initialisation runs.

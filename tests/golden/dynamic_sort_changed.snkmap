@@ -58,8 +58,8 @@ l 162 165
 168 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
 g 181
 182 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
-f 98 189 24 main
-192 0 
-196 41 main()
-f 193 197 1 <module>
-201 0 
+f 98 187 24 main
+190 0 
+194 41 main()
+f 191 195 1 <module>
+199 0 

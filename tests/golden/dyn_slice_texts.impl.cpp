@@ -28,11 +28,11 @@ void each(Any x)
         // L9: print(x[1:2])
         Any tmp_1 = py::dyn::run(py::dyn::Op(44), "", {x, py::box(Int(1)), py::box(Int(2)), Any()});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(9);
     } SNK_EXCEPT(TypeError, e) {
         // L11: print("read:", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        py::print("read:", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(11);
+        py::print("read:", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(11);
     } SNK_END_TRY
     SNK_TRY {
         py::dyn::run(py::dyn::Op(45), "",
@@ -41,7 +41,7 @@ void each(Any x)
     } SNK_EXCEPT(TypeError, e) {
         // L15: print("store:", e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(15);
-        py::print("store:", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(15);
+        py::print("store:", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(15);
     } SNK_END_TRY
     SNK_TRY {
         py::dyn::run(py::dyn::Op(47), "", {x, py::box(Int(1)), py::box(Int(2)), Any()});
@@ -49,7 +49,7 @@ void each(Any x)
     } SNK_EXCEPT(TypeError, e) {
         // L19: print("del:", e)
         str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(19);
-        py::print("del:", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(19);
+        py::print("del:", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(19);
     } SNK_END_TRY
 }
 

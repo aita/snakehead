@@ -40,5 +40,5 @@ f 136 174 50 three
 200 61 print([last(Holder(e)) for e in nodes])
 212 62 print([first(e) for e in nodes])
 223 63 print([three(e) for e in nodes], three(None))
-f 178 241 1 <module>
-245 60 nodes: list[Node] = [Neg(1), Test("none", 2), Test("leaf", 3), Leaf(4), Test("y", 5), Test("z", 6)]
+f 178 240 1 <module>
+244 60 nodes: list[Node] = [Neg(1), Test("none", 2), Test("leaf", 3), Leaf(4), Test("y", 5), Test("z", 6)]

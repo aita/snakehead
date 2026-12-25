@@ -137,11 +137,11 @@ void main()
                 Any tmp_3 = py::dyn::call(make, {xs});  SNK_KEEP(tmp_3); SNK_CHECK(28);
                 py::dyn::run(py::dyn::Op(36), "sort/key", {xs, tmp_3});
                         SNK_DROP(tmp_3); SNK_CHECK(28);
-                py::print("sorted", xs);  SNK_KEEP(xs); SNK_CHECK(29);
+                py::print("sorted", xs);  SNK_CHECK(29);
             } SNK_EXCEPT(ValueError, e) {
                 // L31: print(e, xs)
                 str tmp_4 = py::exception_str(e);  SNK_CHECK(31);
-                py::print(tmp_4, xs);  SNK_KEEP(xs); SNK_CHECK(31);
+                py::print(tmp_4, xs);  SNK_CHECK(31);
             } SNK_END_TRY
         }
     }
@@ -161,7 +161,7 @@ void main()
     } SNK_EXCEPT(KeyError, e) {
         // L36: print(repr(e), xs)
         str tmp_6 = py::exception_repr(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(36);
-        py::print(tmp_6, xs);  SNK_KEEP(tmp_6, xs); SNK_DROP(tmp_6); SNK_CHECK_GC(36);
+        py::print(tmp_6, xs);  SNK_DROP(tmp_6); SNK_CHECK_GC(36);
     } SNK_END_TRY
     py::dyn::run(py::dyn::Op(36), "sort/reverse", {xs, py::box(true)});  SNK_CHECK_GC(37);
     // L38: print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
@@ -183,9 +183,7 @@ void main()
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "sorted/key,reverse",
             {snk_u, tmp_10, py::box(true)});
             SNK_KEEP(tmp_11); SNK_DROP(make, snk_u, tmp_10, tmp_8); SNK_CHECK_GC(38);
-    py::print(xs, tmp_7, tmp_9, tmp_11);
-            SNK_KEEP(tmp_11, tmp_7, tmp_9, xs); SNK_DROP(tmp_11, tmp_7, tmp_9, xs);
-            SNK_CHECK_GC(38);
+    py::print(xs, tmp_7, tmp_9, tmp_11);  SNK_DROP(tmp_11, tmp_7, tmp_9, xs); SNK_CHECK_GC(38);
 }
 
 // dynamic_sort_changed.py's top, which the initialisation runs.

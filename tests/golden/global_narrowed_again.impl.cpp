@@ -68,7 +68,7 @@ str kept()
             returning = false;
             // L35: print(n, e)
             str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
-            py::print(n, tmp_2);  SNK_KEEP(n, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(35);
+            py::print(n, tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(35);
         } SNK_END_TRY
         if (returning)
             return result;
@@ -101,7 +101,7 @@ Int sub()
             returning = false;
             // L48: print(k, e)
             str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-            py::print(k, tmp_1);  SNK_KEEP(k, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(48);
+            py::print(k, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(48);
         } SNK_END_TRY
         if (returning)
             return result;
@@ -169,7 +169,7 @@ void snk_h_top()
         } SNK_EXCEPT(AttributeError, e) {
             // L62: print("top", e)
             str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
-            py::print("top", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(62);
+            py::print("top", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(62);
         } SNK_END_TRY
     }
 

@@ -125,7 +125,7 @@ void main()
     // L17: print(total(m), total(m))
     Int total_1 = mmap_views_dropped::total(m);  SNK_KEEP(total_1); SNK_CHECK(17);
     Int total_2 = mmap_views_dropped::total(m);  SNK_CHECK(17);
-    py::print(total_1, total_2);  SNK_KEEP(total_1); SNK_CHECK_GC(17);
+    py::print(total_1, total_2);  SNK_CHECK_GC(17);
     // L18: views = [kept(m), kept(m)]
     ::snk::snakehead_memoryview::memoryview* kept_1 = mmap_views_dropped::kept(m);
             SNK_KEEP(kept_1); SNK_CHECK(18);

@@ -33,7 +33,7 @@ SNK_SMALL void main()
     // L10: print("main", pc.a.LIMIT, b.load(), b.read())
     Int load_1 = ::snk::pc::b::load();  SNK_KEEP(load_1); SNK_CHECK_GC(10);
     Int read_1 = ::snk::pc::b::read();  SNK_CHECK(10);
-    py::print("main", ::snk::pc::a::LIMIT, load_1, read_1);  SNK_KEEP(load_1); SNK_CHECK_GC(10);
+    py::print("main", ::snk::pc::a::LIMIT, load_1, read_1);  SNK_CHECK_GC(10);
 }
 
 // pkgcycle.py's top, which the initialisation runs.

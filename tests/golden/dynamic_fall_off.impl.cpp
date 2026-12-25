@@ -93,12 +93,12 @@ Any tried(str s)
     bool returning = false;  SNK_ROOTS(s, result, (Int) tmp_1);
     SNK_TRY {
         // L20: return int(s)
-        Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1, s); SNK_CHECK_GC(20);
-        result = py::box(tmp_1);  SNK_KEEP(result, tmp_1); SNK_GC();
+        Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+        result = py::box(tmp_1);  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_EXCEPT(ValueError) {
         returning = false;
-        py::print("not a number:", s);  SNK_KEEP(s); SNK_CHECK_GC(22);
+        py::print("not a number:", s);  SNK_CHECK_GC(22);
     } SNK_END_GUARD  SNK_DROP(s); SNK_PASS();
     if (returning)
         return result;  SNK_DROP(result);
@@ -150,13 +150,12 @@ void snk_h_top()
     // L44: print(tried("12"), tried("x"))
     Any tried_1 = dynamic_fall_off::tried("12");  SNK_KEEP(tried_1); SNK_CHECK(44);
     Any tried_2 = dynamic_fall_off::tried("x");  SNK_CHECK(44);
-    py::print(tried_1, tried_2);  SNK_KEEP(tried_1); SNK_DROP(tried_1); SNK_CHECK_GC(44);
+    py::print(tried_1, tried_2);  SNK_DROP(tried_1); SNK_CHECK_GC(44);
     // L45: print(Box(5).get(1), Box(5).get(0), outer(3))
     Any get_1 = py::init(box_obj.make(), 5)->get(1);  SNK_KEEP(get_1); SNK_CHECK_GC(45);
     Any get_2 = py::init(box_obj_1.make(), 5)->get(0);  SNK_KEEP(get_2); SNK_CHECK_GC(45);
     list<Any> outer_1 = dynamic_fall_off::outer(3);  SNK_KEEP(outer_1); SNK_CHECK(45);
-    py::print(get_1, get_2, py::box(outer_1));
-            SNK_KEEP(get_1, get_2, outer_1); SNK_DROP(get_1, get_2, outer_1); SNK_CHECK_GC(45);
+    py::print(get_1, get_2, py::box(outer_1));  SNK_DROP(get_1, get_2, outer_1); SNK_CHECK_GC(45);
 }
 
 // The module's initialisation (dynamic_fall_off.py's top): it runs once, at the first import of the

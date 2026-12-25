@@ -44,31 +44,31 @@ f 146 157 57 speed
 f 171 183 80 find
 186 88 def main() -> None:
 203 89 print(describe(Square(3.0)), describe(Circle(2.0)))
-209 90 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
-212 91 print([describe(s) for s in shapes])
-221 93 p = Point(1, 2)
-223 94 print(p, p[0], p[-1], p.norm1(), p == Point(1, 2), Point(1) < Point(1, 1))
-226 95 print(p._replace(y=9))
-227 96 seen = {p: "a"}
-229 97 print(seen[Point(1, 2)])
-233 99 m: Movie = {"title": "T"}
-234 100 print(m, "year" in m, m.get("year"), m.get("year", 0))
-238 101 m["year"] = 2020
-240 102 print(m, len(m), m["year"])
-243 103 o: Options = {"name": "n"}
-244 104 o["verbose"] = True
-245 105 print(o, "verbose" in o)
-246 106 del o["verbose"]
-247 107 print(o)
-248 108 print(m == {"title": "T", "year": 2020})
-251 110 print(speed("fast"), speed("slow"))
-255 111 print(double(4), double("ab"))
-263 112 print(find(1), find(-1, True), find(-1))
-273 114 v: Literal[1, 2] = 2
-274 115 if v == 1:
-275 116 print("one")
-276 117 elif v == 2:
-277 118 print("two")
-f 187 279 88 main
-282 121 main()
-f 283 287 1 <module>
+208 90 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
+211 91 print([describe(s) for s in shapes])
+220 93 p = Point(1, 2)
+222 94 print(p, p[0], p[-1], p.norm1(), p == Point(1, 2), Point(1) < Point(1, 1))
+225 95 print(p._replace(y=9))
+226 96 seen = {p: "a"}
+228 97 print(seen[Point(1, 2)])
+232 99 m: Movie = {"title": "T"}
+233 100 print(m, "year" in m, m.get("year"), m.get("year", 0))
+237 101 m["year"] = 2020
+239 102 print(m, len(m), m["year"])
+242 103 o: Options = {"name": "n"}
+243 104 o["verbose"] = True
+244 105 print(o, "verbose" in o)
+245 106 del o["verbose"]
+246 107 print(o)
+247 108 print(m == {"title": "T", "year": 2020})
+250 110 print(speed("fast"), speed("slow"))
+254 111 print(double(4), double("ab"))
+262 112 print(find(1), find(-1, True), find(-1))
+272 114 v: Literal[1, 2] = 2
+273 115 if v == 1:
+274 116 print("one")
+275 117 elif v == 2:
+276 118 print("two")
+f 187 278 88 main
+281 121 main()
+f 282 286 1 <module>

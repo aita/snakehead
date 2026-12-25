@@ -67,12 +67,12 @@ Any nest(Int n, fn<Any(Any)> make)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
             // L20: x = make(x)
-            Any result_2 = make(x);  SNK_KEEP(x); SNK_CHECK(20);
+            Any result_2 = make(x);  SNK_CHECK(20);
             x = result_2;  SNK_KEEP(x);
         }
                 SNK_GC();
@@ -81,7 +81,7 @@ Any nest(Int n, fn<Any(Any)> make)
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L20: x = make(x)
-                Any result_3 = make(x);  SNK_KEEP(x); SNK_CHECK(20);
+                Any result_3 = make(x);  SNK_CHECK(20);
                 x = result_3;  SNK_KEEP(x);
             }
         }
@@ -394,7 +394,7 @@ void main()
     // L58: print(len(a), tried(lambda: [E(1)] == [e]))
     Int snk_u = py::len(a);  SNK_KEEP(snk_u); SNK_DROP(a);
     Any tried_10 = dynamic_equal_raises::tried(lambda_closure_9{e});  SNK_DROP(e); SNK_CHECK(58);
-    py::print(snk_u, tried_10);  SNK_KEEP(snk_u); SNK_CHECK_GC(58);
+    py::print(snk_u, tried_10);  SNK_CHECK_GC(58);
     // L59: print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
     Any tried_11 = dynamic_equal_raises::tried(lambda_closure_12{});  SNK_CHECK(59);
     py::print(tried_11);  SNK_CHECK_GC(59);

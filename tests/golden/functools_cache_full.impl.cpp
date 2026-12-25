@@ -42,18 +42,16 @@ Int snk_h_cached_f(Int how, Int x)
     std::pair<Int, Int> key = std::pair<Int, Int>{how, x};
     Int result;  SNK_ROOTS_IN(py::ctx(), x, key, result);
 
-    if (functools_cache_full::snk_h_cache_f.contains(key)) {  SNK_KEEP(key);
-
+    if (functools_cache_full::snk_h_cache_f.contains(key)) {
         functools_cache_full::snk_h_hits_f += 1;
         functools_cache_full::snk_h_hits_f =
                 py::stored_global<Int>(functools_cache_full::snk_h_hits_f);
 
-        result = functools_cache_full::snk_h_cache_f.pop(key);  SNK_KEEP(result, key); SNK_CHECK(6);
+        result = functools_cache_full::snk_h_cache_f.pop(key);  SNK_KEEP(result); SNK_CHECK(6);
 
         functools_cache_full::snk_h_cache_f.set(key, result);
 
         return result;
-    } else {  SNK_KEEP(key);
     }
 
     functools_cache_full::snk_h_misses_f += 1;
@@ -62,14 +60,12 @@ Int snk_h_cached_f(Int how, Int x)
 
     result = functools_cache_full::_decorated_f(x);  SNK_KEEP(result); SNK_DROP(x);
 
-    if (!functools_cache_full::snk_h_cache_f.contains(key)) {  SNK_KEEP(key);
-
+    if (!functools_cache_full::snk_h_cache_f.contains(key)) {
         if (py::len(functools_cache_full::snk_h_cache_f) >= 10000) {
             functools_cache_full::snk_h_cache_f.drop_first();
         }
 
         functools_cache_full::snk_h_cache_f.set(key, result);
-    } else {  SNK_KEEP(key);
     }
 
     return result;
@@ -134,20 +130,20 @@ void queue()
             k = k_item_1;  SNK_KEEP(k); SNK_POLL(21);
             break;
         }
-        d.erase(k);  SNK_KEEP(k); SNK_CHECK(23);
+        d.erase(k);  SNK_CHECK(23);
     }
     d.set(k, -1);
-    py::print(k, d);  SNK_KEEP(d, k); SNK_CHECK_GC(25);
+    py::print(k, d);  SNK_CHECK_GC(25);
     d.erase(49995);  SNK_CHECK_GC(26);
     d.erase(49990);  SNK_CHECK_GC(27);
     d.popitem();  SNK_CHECK_GC(28);
     for (Int k_item_2 : d) {  SNK_KEEP(k_item_2); SNK_GC();
         k = k_item_2;  SNK_KEEP(k); SNK_POLL(29);
-        py::print_with(" ", " ", k);  SNK_KEEP(k); SNK_CHECK(30);
+        py::print_with(" ", " ", k);  SNK_CHECK(30);
     }
     d.clear();  SNK_GC();
     d.set(1, 2);
-    py::print(d);  SNK_KEEP(d); SNK_DROP(d); SNK_CHECK_GC(33);
+    py::print(d);  SNK_DROP(d); SNK_CHECK_GC(33);
 }
 
 // functools_cache_full.py's top, which the initialisation runs.
@@ -185,7 +181,7 @@ void snk_h_top()
     Int cached_f_4 = functools_cache_full::snk_h_cached_f(2, 69999);
             SNK_KEEP(cached_f_4); SNK_CHECK(15);
     py::print(cached_f_2, cached_f_3, cached_f_4, functools_cache_full::snk_h_info_f());
-            SNK_KEEP(cached_f_2, cached_f_3, cached_f_4); SNK_CHECK_GC(15);
+            SNK_CHECK_GC(15);
 
     functools_cache_full::queue();  SNK_CHECK(36);
 }

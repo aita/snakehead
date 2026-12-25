@@ -111,11 +111,11 @@ void main()
         list<Int> tmp_1 = a.pop(-1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
         old_1 += tmp_1;  SNK_KEEP(old_1); SNK_DROP(tmp_1);
         SNK_REQUIRE(a.put(0, old_1), 31);  SNK_DROP(old_1); SNK_GC();
-        py::print("no", a);  SNK_KEEP(a); SNK_CHECK_GC(32);
+        py::print("no", a);  SNK_CHECK_GC(32);
     } SNK_EXCEPT(IndexError, e) {
         // L34: print(e, a)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
-        py::print(tmp_2, a);  SNK_KEEP(a, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(34);
+        py::print(tmp_2, a);  SNK_DROP(tmp_2); SNK_CHECK_GC(34);
     } SNK_END_TRY
     a = list<list<Int>>{list<Int>{1}, list<Int>{2}};  SNK_KEEP(a);
     list<Int> b = a.unchecked(0);  SNK_KEEP(b);
@@ -127,11 +127,11 @@ void main()
         list<Int> show_1 = aug_stores_back::show(a);  SNK_KEEP(show_1); SNK_CHECK_GC(38);
         old_2 += show_1;  SNK_KEEP(old_2); SNK_DROP(show_1);
         SNK_REQUIRE(a.put(0, old_2), 38);  SNK_DROP(old_2); SNK_GC();
-        py::print("no", a);  SNK_KEEP(a); SNK_CHECK_GC(39);
+        py::print("no", a);  SNK_CHECK_GC(39);
     } SNK_EXCEPT(IndexError, e) {
         // L41: print(e, a, b)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(41);
-        py::print(tmp_3, a, b);  SNK_KEEP(a, b, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(41);
+        py::print(tmp_3, a, b);  SNK_DROP(tmp_3); SNK_CHECK_GC(41);
     } SNK_END_TRY
     a = list<list<Int>>{list<Int>{1}, list<Int>{2}};  SNK_KEEP(a);
     b = a.unchecked(0);  SNK_KEEP(b);
@@ -142,9 +142,9 @@ void main()
     list<Int> shift_1 = aug_stores_back::shift(a);  SNK_KEEP(shift_1); SNK_CHECK_GC(44);
     old_3 += shift_1;  SNK_KEEP(old_3); SNK_DROP(shift_1);
     SNK_REQUIRE(a.put(0, old_3), 44);  SNK_DROP(old_3); SNK_GC();
-    py::print(a, b);  SNK_KEEP(a, b); SNK_CHECK_GC(45);
+    py::print(a, b);  SNK_CHECK_GC(45);
     b.append(77);
-    py::print(a, b);  SNK_KEEP(a, b); SNK_DROP(b); SNK_CHECK_GC(47);
+    py::print(a, b);  SNK_DROP(b); SNK_CHECK_GC(47);
     C* c = py::init_rooted(c_obj.make());  SNK_KEEP(c); SNK_CHECK_GC(48);
     list<Int> old = c->v;  SNK_KEEP(old);
     // L50: c.v += swap(c)
@@ -152,7 +152,7 @@ void main()
     list<Int> swap_1 = aug_stores_back::swap(c);  SNK_KEEP(swap_1); SNK_CHECK(50);
     old_4 += swap_1;  SNK_KEEP(old_4); SNK_DROP(swap_1); SNK_GC();
     c->v = old_4;  SNK_DROP(old_4);
-    py::print(c->v, old);  SNK_KEEP(old); SNK_CHECK_GC(51);
+    py::print(c->v, old);  SNK_CHECK_GC(51);
     old.append(77);
     py::print(c->v);  SNK_DROP(c); SNK_CHECK_GC(53);
     dict<str, list<Int>> d = dict<str, list<Int>>{{"a", list<Int>{1}}};  SNK_KEEP(d);
@@ -167,9 +167,9 @@ void main()
     list<Int> drop_1 = aug_stores_back::drop(d);  SNK_KEEP(drop_1); SNK_CHECK(56);
     old_5 += drop_1;  SNK_KEEP(old_5); SNK_DROP(drop_1); SNK_GC();
     d.set("a", old_5);  SNK_DROP(a, old_5);
-    py::print(d, old);  SNK_KEEP(d, old); SNK_CHECK_GC(57);
+    py::print(d, old);  SNK_CHECK_GC(57);
     old.append(77);  SNK_DROP(old);
-    py::print(d);  SNK_KEEP(d); SNK_DROP(d); SNK_CHECK_GC(59);
+    py::print(d);  SNK_DROP(d); SNK_CHECK_GC(59);
     list<set<Int>> s{set<Int>{1}};  SNK_KEEP(s);
     SNK_TRY {
         // L62: s[0] |= s.pop()
@@ -178,11 +178,11 @@ void main()
         set<Int> old_6 = item_6;  SNK_KEEP(old_6);
         old_6 |= s.pop();  SNK_KEEP(old_6);
         SNK_REQUIRE(s.put(0, old_6), 62);  SNK_DROP(old_6); SNK_GC();
-        py::print("no", s);  SNK_KEEP(s); SNK_CHECK_GC(63);
+        py::print("no", s);  SNK_CHECK_GC(63);
     } SNK_EXCEPT(IndexError, e) {
         // L65: print(e, s)
         str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(65);
-        py::print(tmp_4, s);  SNK_KEEP(s, tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(65);
+        py::print(tmp_4, s);  SNK_DROP(tmp_4); SNK_CHECK_GC(65);
     } SNK_END_GUARD  SNK_DROP(s); SNK_PASS();
     list<Int> n{1, 2};  SNK_KEEP(n);
     SNK_TRY {
@@ -190,11 +190,11 @@ void main()
         Int item_7{};
         SNK_REQUIRE(n.item(1, item_7), 68);  SNK_KEEP(item_7);
         SNK_REQUIRE(n.put(1, item_7 + n.pop()), 68);  SNK_GC();
-        py::print("no", n);  SNK_KEEP(n); SNK_CHECK_GC(69);
+        py::print("no", n);  SNK_CHECK_GC(69);
     } SNK_EXCEPT(IndexError, e) {
         // L71: print(e, n)
         str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(71);
-        py::print(tmp_5, n);  SNK_KEEP(n, tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(71);
+        py::print(tmp_5, n);  SNK_DROP(tmp_5); SNK_CHECK_GC(71);
     } SNK_END_TRY
 }
 
@@ -214,7 +214,7 @@ void aliases()
                     (set<Int>) old_6, (list<list<Int>>) xs, (list<Int>) x, (list<Int>) old_7);
     old_1 |= dict<str, Int>{{"b", 2}};  SNK_KEEP(old_1); SNK_GC();
     ds.set_unchecked(0, old_1);  SNK_DROP(old_1);
-    py::print(d, ds);  SNK_KEEP(d, ds); SNK_DROP(d, ds); SNK_CHECK_GC(93);
+    py::print(d, ds);  SNK_DROP(d, ds); SNK_CHECK_GC(93);
     list<bytearray> bs{bytearray::of_view(py::bytes_literal<"ab">())};  SNK_KEEP(bs); SNK_GC();
     bytearray b = bs.unchecked(0);  SNK_KEEP(b);
     // L96: bs[0] += b"cd"
@@ -227,7 +227,7 @@ void aliases()
     bytearray old_3 = item_1;  SNK_KEEP(old_3);
     old_3 *= 2;  SNK_KEEP(old_3); SNK_CHECK(97);
     SNK_REQUIRE(bs.put(0, old_3), 97);  SNK_DROP(old_3); SNK_GC();
-    py::print(b, bs);  SNK_KEEP(b, bs); SNK_DROP(b, bs); SNK_CHECK_GC(98);
+    py::print(b, bs);  SNK_DROP(b, bs); SNK_CHECK_GC(98);
     dict<Key*, list<Int>> ks = dict<Key*, list<Int>>{{py::init(py::make<Key>(), 1), list<Int>{1}},
             {py::init(py::make<Key>(), 2), list<Int>{2}}};  SNK_KEEP(ks);
     // L100: k = ks[Key(1)]
@@ -245,7 +245,7 @@ void aliases()
     list<Int> item_4 = py::unfilled<list<Int>>();
     SNK_REQUIRE(ks.item(py::init(py::make<Key>(), 1), item_4), 102);
             SNK_KEEP(item_4); SNK_DROP(ks); SNK_GC();
-    py::print(k, item_4);  SNK_KEEP(item_4, k); SNK_DROP(item_4, k); SNK_CHECK_GC(102);
+    py::print(k, item_4);  SNK_DROP(item_4, k); SNK_CHECK_GC(102);
     dict<Int, set<Int>> ss = dict<Int, set<Int>>{{1, py::set_constant<Int>({1, 2, 3})}};
             SNK_KEEP(ss); SNK_GC();
     // L104: s = ss[1]
@@ -264,14 +264,14 @@ void aliases()
     set<Int> old_6 = item_7;  SNK_KEEP(old_6);
     old_6 -= set<Int>{2};  SNK_KEEP(old_6); SNK_GC();
     ss.set(1, old_6);  SNK_DROP(old_6);
-    py::print(s, ss);  SNK_KEEP(s, ss); SNK_DROP(s, ss); SNK_CHECK_GC(107);
+    py::print(s, ss);  SNK_DROP(s, ss); SNK_CHECK_GC(107);
     list<list<Int>> xs{list<Int>{1}};  SNK_KEEP(xs);
     list<Int> x = xs.unchecked(0);  SNK_KEEP(x);
     // L110: xs[0] *= 3
     list<Int> old_7 = xs.unchecked(0);  SNK_KEEP(old_7);
     old_7 *= 3;  SNK_KEEP(old_7); SNK_CHECK_GC(110);
     xs.set_unchecked(0, old_7);  SNK_DROP(old_7);
-    py::print(x, xs);  SNK_KEEP(x, xs); SNK_DROP(x, xs); SNK_CHECK_GC(111);
+    py::print(x, xs);  SNK_DROP(x, xs); SNK_CHECK_GC(111);
 }
 
 bytes f_closure_0::operator()()
@@ -299,10 +299,10 @@ void places()
     bytearray b = c->b;  SNK_KEEP(b);
     c->b += py::bytes_literal<"cd">();  SNK_GC();
     c->b *= 2;  SNK_CHECK_GC(130);
-    py::print(b, c->b);  SNK_KEEP(b); SNK_GC();
+    py::print(b, c->b);  SNK_GC();
     dict<str, Int> d = c->d;  SNK_KEEP(d);
     c->d |= dict<str, Int>{{"x", 2}};  SNK_GC();
-    py::print(d, c->d);  SNK_KEEP(d); SNK_DROP(d); SNK_CHECK_GC(134);
+    py::print(d, c->d);  SNK_DROP(d); SNK_CHECK_GC(134);
     dict<Int, bytearray> m = dict<Int, bytearray>{
             {1, bytearray::of_view(py::bytes_literal<"m">())}};  SNK_KEEP(m); SNK_GC();
     // L136: x = m[1]
@@ -321,18 +321,18 @@ void places()
     bytearray old_2 = item_3;  SNK_KEEP(old_2);
     old_2 *= 2;  SNK_KEEP(old_2); SNK_CHECK_GC(138);
     m.set(1, old_2);  SNK_DROP(old_2);
-    py::print(x, m);  SNK_KEEP(m, x); SNK_DROP(m, x); SNK_CHECK_GC(139);
+    py::print(x, m);  SNK_DROP(m, x); SNK_CHECK_GC(139);
     bytearray g = aug_stores_back::G;  SNK_KEEP(g);
     aug_stores_back::G += py::bytes_literal<"h">();  SNK_GC();
     aug_stores_back::G = py::stored_global<bytearray>(aug_stores_back::G);
     aug_stores_back::G *= 2;  SNK_CHECK_GC(143);
     aug_stores_back::G = py::stored_global<bytearray>(aug_stores_back::G);
-    py::print(g, aug_stores_back::G);  SNK_KEEP(g); SNK_DROP(g); SNK_GC();
+    py::print(g, aug_stores_back::G);  SNK_DROP(g); SNK_GC();
     bytearray y = bytearray::of_view(py::bytes_literal<"y">());  SNK_KEEP(y); SNK_GC();
     bytearray z = y;  SNK_KEEP(z);
     y += py::bytes_literal<"z">();  SNK_KEEP(y); SNK_GC();
     y *= 3;  SNK_KEEP(y); SNK_CHECK_GC(148);
-    py::print(z, y);  SNK_KEEP(y, z); SNK_GC();
+    py::print(z, y);  SNK_GC();
     w->value = py::stored<bytearray>(w, bytearray::of_view(py::bytes_literal<"w">()));  SNK_GC();
 
     fn<bytes()> f = f_closure_0{w};  SNK_KEEP(f);
@@ -343,8 +343,8 @@ void places()
     bytes result_1 = f();  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(158);
     old_3 += result_1;  SNK_KEEP(old_3); SNK_DROP(result_1); SNK_GC();
     w->value = old_3;  SNK_DROP(old_3);
-    py::print(w->value, w2);  SNK_KEEP(w2); SNK_DROP(w, w2); SNK_GC();
-    py::print(z, y);  SNK_KEEP(y, z); SNK_DROP(y, z); SNK_GC();
+    py::print(w->value, w2);  SNK_DROP(w, w2); SNK_GC();
+    py::print(z, y);  SNK_DROP(y, z); SNK_GC();
     dict<Int, dict<str, Int>> ds = dict<Int, dict<str, Int>>{{1, dict<str, Int>{{"a", 1}}}};
             SNK_KEEP(ds);
     // L162: q = ds[1]
@@ -357,10 +357,10 @@ void places()
     dict<str, Int> old_4 = item_5;  SNK_KEEP(old_4);
     old_4 |= dict<str, Int>{{"b", 1}};  SNK_KEEP(old_4); SNK_DROP(b); SNK_GC();
     ds.set(1, old_4);  SNK_DROP(old_4);
-    py::print(q, ds);  SNK_KEEP(ds, q); SNK_DROP(ds); SNK_CHECK_GC(164);
+    py::print(q, ds);  SNK_DROP(ds); SNK_CHECK_GC(164);
     dict<str, Int> e = q;  SNK_KEEP(e);
-    e |= dict<str, Int>{{"c", 1}};  SNK_KEEP(e); SNK_DROP(c, e); SNK_GC();
-    py::print(q);  SNK_KEEP(q); SNK_DROP(q); SNK_CHECK_GC(167);
+    e |= dict<str, Int>{{"c", 1}};  SNK_DROP(c, e); SNK_GC();
+    py::print(q);  SNK_DROP(q); SNK_CHECK_GC(167);
 }
 
 // aug_stores_back.py's top, which the initialisation runs.

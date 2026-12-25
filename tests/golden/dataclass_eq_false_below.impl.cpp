@@ -107,7 +107,7 @@ void snk_h_top()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
     py::print(snk_u_5, snk_u_6, snk_u_7, tmp_1,
             py::py_count(list<E*>{py::init_rooted(py::make<E>(), 1, 1)},
-            py::init_rooted(py::make<E>(), 1, 1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+            py::init_rooted(py::make<E>(), 1, 1)));  SNK_CHECK_GC(28);
     py::print(py::py_eq(std::pair<E*, Int>{py::init_rooted(py::make<E>(), 1, 1), 2},
             std::pair<E*, Int>{py::init_rooted(py::make<E>(), 1, 9), 2}),
             py::py_eq(dict<Int, E*>{{1, py::init_rooted(py::make<E>(), 1, 1)}},

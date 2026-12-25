@@ -53,10 +53,9 @@ void one(Int k, list<Int> xs)
         for (Int x : xs) {  SNK_KEEP(x); SNK_POLL(15);
             // L16: bad(x)
             Int bad_1 = opt_lines::bad(x);  SNK_CHECK(16);
-            sum_of_comp += bad_1;
-                    SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
+            sum_of_comp += bad_1;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
         }
-        py::print(sum_of_comp);  SNK_KEEP(sum_of_comp); SNK_CHECK_GC(15);
+        py::print(sum_of_comp);  SNK_CHECK_GC(15);
     } else if (k == 1) {
         // L20: print(min([
         //          bad(x)
@@ -76,7 +75,7 @@ void one(Int k, list<Int> xs)
         if (!seen_of_comp) {
             min_of_comp = py::list_min(list<Int>());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(20);
         }
-        py::print(min_of_comp);  SNK_KEEP(min_of_comp); SNK_CHECK_GC(20);
+        py::print(min_of_comp);  SNK_CHECK_GC(20);
     } else if (k == 2) {
         // L25: print(len([
         //          bad(x)
@@ -115,7 +114,7 @@ void one(Int k, list<Int> xs)
             comp.append(bad_3);
         }
         comp.sort(false);  SNK_GC();
-        py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(36);
+        py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(36);
     }
 }
 
@@ -146,7 +145,7 @@ void snk_h_top()
                 ::snk::traceback::FrameSummary* item_1 = nullptr;
                 SNK_REQUIRE(extract_tb_1.item(1, item_1), 46);  SNK_KEEP(item_1);
                 py::print(k_2, opt_lines::union_text_(item_1->lineno));
-                        SNK_KEEP(k_2); SNK_DROP(item_1); SNK_CHECK(46);
+                        SNK_DROP(item_1); SNK_CHECK(46);
             } SNK_END_TRY
         }
     }

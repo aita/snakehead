@@ -45,8 +45,7 @@ SNK_SMALL bool Log::exit_(BaseException* e)
     // L15: print("exit", self.name, e)
     str snk_u = this->name;  SNK_ROOTS(snk_u, (str) tmp_1);
     str tmp_1 = py::exception_str_or_none(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    py::print("exit", snk_u, tmp_1);
-            SNK_KEEP(snk_u, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(15);
+    py::print("exit", snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(15);
     return false;
 }
 
@@ -397,13 +396,13 @@ void run(Int i)
         //          print(v)
         Iterator<Int>* generator_1 = g;  SNK_KEEP(generator_1);
         while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(46);
-            py::print(v);  SNK_KEEP(v); SNK_CHECK(47);
+            py::print(v);  SNK_CHECK(47);
         }
                 SNK_KEEP(v); SNK_DROP(generator_1); SNK_CHECK_GC(46);
     } SNK_EXCEPT(IndexError, e) {
         // L49: print("IndexError", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
-        py::print("IndexError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(49);
+        py::print("IndexError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(49);
     } SNK_END_GUARD  SNK_DROP(g); SNK_PASS();
     py::print("--");  SNK_GC();
 }
@@ -420,8 +419,8 @@ void main()
     dict<str, Int> d = dict<str, Int>{{"a", 1}};  SNK_KEEP(d);
     Iterator<Int>* g = py::make<generator_finally_delegates::outer>(list<Int>{1}, 0);  SNK_KEEP(g);
     // L58: print(next(g))
-    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1, g); SNK_CHECK_GC(58);
-    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
+    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
+    py::print(tmp_1);  SNK_CHECK_GC(58);
     SNK_TRY {
         // L60: print(d["b"])
         Int item_1{};
@@ -430,14 +429,14 @@ void main()
     } SNK_EXCEPT(KeyError, e) {
         // L62: print("KeyError", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(62);
-        py::print("KeyError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(62);
+        py::print("KeyError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(62);
     } SNK_END_GUARD  SNK_DROP(d); SNK_PASS();
     Int v;  SNK_KEEP(v);
     // L63: for v in g:
     //          print(v)
     Iterator<Int>* generator_1 = g;  SNK_KEEP(generator_1); SNK_DROP(g);
     while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(63);
-        py::print(v);  SNK_KEEP(v); SNK_CHECK(64);
+        py::print(v);  SNK_CHECK(64);
     }
             SNK_KEEP(v); SNK_CHECK(63);
 }

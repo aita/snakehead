@@ -36,8 +36,8 @@ f 26 34 5 word_counts
 96 40 squares[4] = 16
 97 41 squares[2] = 0
 98 42 print(squares, bool(squares), not squares)
-100 43 empty: dict[int, int] = {}
-101 44 if not empty:
-102 45 print("empty")
-106 46 print(squares[10])
-f 38 109 15 main
+99 43 empty: dict[int, int] = {}
+100 44 if not empty:
+101 45 print("empty")
+105 46 print(squares[10])
+f 38 108 15 main

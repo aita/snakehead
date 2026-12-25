@@ -34,13 +34,12 @@ void error(str what, fn<Any()> f)
 
     SNK_TRY {
         f();  SNK_CHECK_GC(8);
-        py::print(what, "raised nothing");  SNK_KEEP(what); SNK_CHECK_GC(9);
+        py::print(what, "raised nothing");  SNK_CHECK_GC(9);
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError, IndexError), e) {
         // L11: print(what, type(e).__name__, e)
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-        py::print(what, snk_u, tmp_1);
-                SNK_KEEP(snk_u, tmp_1, what); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(11);
+        py::print(what, snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(11);
     } SNK_END_TRY
 }
 
@@ -63,7 +62,7 @@ SNK_SMALL Int put(::snk::snakehead_memoryview::memoryview* v,
             std::visit([](const auto& x) {
              return std::variant<bytearray, bytes, ::snk::snakehead_memoryview::memoryview*>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, x));
-            SNK_KEEP(x); SNK_DROP(v, x); SNK_CHECK_GC(20);
+            SNK_DROP(v, x); SNK_CHECK_GC(20);
     return 0;
 }
 
@@ -144,8 +143,6 @@ void kinds(::snk::snakehead_memoryview::memoryview* v)
             list<Int> tolist_2 = c->value->tolist();  SNK_KEEP(tolist_2); SNK_CHECK(27);
             py::print(code, format_1, itemsize_1, _len_1, nbytes_1, shape_1, strides_1, tolist_1,
                     _item_1, _item_2, py::py_eq(comp, tolist_2));
-                    SNK_KEEP(_item_1, _item_2, _len_1, code, format_1, itemsize_1, nbytes_1);
-                    SNK_KEEP(shape_1, comp, strides_1, tolist_1, tolist_2);
                     SNK_DROP(format_1, shape_1, comp, strides_1, tolist_1, tolist_2); SNK_CHECK(27);
             // L28: print(list(reversed(c)) == c.tolist()[::-1], c.tobytes() == v.tobytes(), c.hex()
             //         == v.hex(), sum(c), c.cast("B") == v)
@@ -161,7 +158,7 @@ void kinds(::snk::snakehead_memoryview::memoryview* v)
             list<Int> tolist_3 = c->value->tolist();  SNK_KEEP(tolist_3); SNK_CHECK(28);
             list<Int> tmp_1 = tolist_3.slice(nullptr, nullptr, -1);
                     SNK_DROP(tolist_3); SNK_CHECK(28);
-            bool snk_u = py::py_eq(comp_2, tmp_1);  SNK_KEEP(comp_2); SNK_DROP(comp_2);
+            bool snk_u = py::py_eq(comp_2, tmp_1);  SNK_DROP(comp_2);
             bytes tobytes_1 = c->value->tobytes(Optional<str>{py::some, "C"});
                     SNK_KEEP(tobytes_1); SNK_CHECK(28);
             bytes tobytes_2 = v->tobytes(Optional<str>{py::some, "C"});
@@ -182,8 +179,7 @@ void kinds(::snk::snakehead_memoryview::memoryview* v)
                     SNK_KEEP(cast_2); SNK_CHECK(28);
             bool eq_1 = cast_2->eq_(v);  SNK_KEEP(v); SNK_DROP(cast_2); SNK_CHECK(28);
             py::print(snk_u, tobytes_1 == tobytes_2, hex_1 == hex_2, sum_of_comp, eq_1);
-                    SNK_KEEP(sum_of_comp); SNK_DROP(hex_1, hex_2, tobytes_1, tobytes_2);
-                    SNK_CHECK(28);
+                    SNK_DROP(hex_1, hex_2, tobytes_1, tobytes_2); SNK_CHECK(28);
             // L29: for i in (len(c), -len(c) - 1, 2**62, 2**63, -(2**70)):
             //          error("item", lambda: c[i])
             Int _len_2 = c->value->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_2); SNK_CHECK(29);
@@ -221,7 +217,7 @@ void kinds(::snk::snakehead_memoryview::memoryview* v)
             ::snk::snakehead_memoryview::memoryview* cast_4 = c->value->cast("B");
                     SNK_KEEP(cast_4); SNK_CHECK(33);
             bool eq_2 = cast_4->eq_(v);  SNK_KEEP(v); SNK_DROP(cast_4); SNK_CHECK(33);
-            py::print(code, itemsize_2 * _len_4, eq_2);  SNK_KEEP(code); SNK_CHECK(33);
+            py::print(code, itemsize_2 * _len_4, eq_2);  SNK_CHECK(33);
         }
     }
 }
@@ -304,7 +300,6 @@ void parts(::snk::snakehead_memoryview::memoryview* v)
             SNK_KEEP(cast_1); SNK_DROP(_part_7); SNK_CHECK(38);
     list<Int> tolist_5 = cast_1->tolist();  SNK_DROP(cast_1); SNK_CHECK(38);
     py::print(tolist_1, tobytes_1, tolist_2, tolist_3, tolist_4, tolist_5);
-            SNK_KEEP(tobytes_1, tolist_1, tolist_2, tolist_3, tolist_4);
             SNK_DROP(tobytes_1, tolist_1, tolist_2, tolist_3, tolist_4); SNK_CHECK_GC(38);
     // L39: print(v[1:5].cast("I")[0], v[1:1].cast("I").tolist(), v[3:9].cast("H").tolist(),
     //         v.cast("b").cast("H")[0])
@@ -332,7 +327,7 @@ void parts(::snk::snakehead_memoryview::memoryview* v)
             SNK_DROP(cast_5); SNK_CHECK(39);
     Int _item_2 = cast_6->_item(0);  SNK_CHECK(39);
     py::print(_item_1, tolist_6, tolist_7, _item_2);
-            SNK_KEEP(_item_1, tolist_6, tolist_7); SNK_DROP(tolist_6, tolist_7); SNK_CHECK_GC(39);
+            SNK_DROP(tolist_6, tolist_7); SNK_CHECK_GC(39);
     // L40: print(memoryview(c).format, memoryview(c)[1] == c[1], c.toreadonly().format, c.readonly,
     //         c.contiguous)
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
@@ -354,7 +349,7 @@ void parts(::snk::snakehead_memoryview::memoryview* v)
     bool readonly_1 = c->readonly();  SNK_CHECK(40);
     bool contiguous_1 = c->contiguous();  SNK_CHECK(40);
     py::print(format_1, _item_3 == _item_4, format_2, readonly_1, contiguous_1);
-            SNK_KEEP(format_1); SNK_DROP(format_1); SNK_CHECK_GC(40);
+            SNK_DROP(format_1); SNK_CHECK_GC(40);
     // L41: print(c.index(c[1]), c.count(c[1]), c[2] in c, -1 in c, c[1:].index(c[2]), c.index(c[2],
     //         -3, -1))
     Int _item_5 = c->_item(1);  SNK_CHECK(41);
@@ -373,8 +368,7 @@ void parts(::snk::snakehead_memoryview::memoryview* v)
             SNK_KEEP(index_2); SNK_DROP(self_1); SNK_CHECK(41);
     Int _item_9 = c->_item(2);  SNK_CHECK(41);
     Int index_3 = c->index(_item_9, -3, Optional<Int>{py::some, -1});  SNK_CHECK(41);
-    py::print(index_1, count_1, _contains_1, _contains_2, index_2, index_3);
-            SNK_KEEP(count_1, index_1, index_2); SNK_CHECK_GC(41);
+    py::print(index_1, count_1, _contains_1, _contains_2, index_2, index_3);  SNK_CHECK_GC(41);
     memoryview_cast::error("index", lambda_closure_1{c});  SNK_CHECK(42);
     memoryview_cast::error("index past", lambda_closure_2{c});  SNK_CHECK(43);
 }
@@ -387,7 +381,7 @@ Any lambda_closure_3::operator()()
     // L48: c.cast("H"))
     ::snk::snakehead_memoryview::memoryview* cast_1 = c->cast("H");
             SNK_KEEP(cast_1); SNK_CHECK_GC(48);
-    Any tmp_1 = py::box(cast_1);  SNK_KEEP(tmp_1, cast_1); SNK_DROP(cast_1); SNK_CHECK_GC(48);
+    Any tmp_1 = py::box(cast_1);  SNK_KEEP(tmp_1); SNK_DROP(cast_1); SNK_CHECK_GC(48);
     return tmp_1;
 }
 
@@ -399,7 +393,7 @@ Any lambda_closure_4::operator()()
     // L49: c.cast("I"))
     ::snk::snakehead_memoryview::memoryview* cast_1 = c->cast("I");
             SNK_KEEP(cast_1); SNK_CHECK_GC(49);
-    Any tmp_1 = py::box(cast_1);  SNK_KEEP(tmp_1, cast_1); SNK_DROP(cast_1); SNK_CHECK_GC(49);
+    Any tmp_1 = py::box(cast_1);  SNK_KEEP(tmp_1); SNK_DROP(cast_1); SNK_CHECK_GC(49);
     return tmp_1;
 }
 
@@ -426,7 +420,7 @@ Any lambda_closure_6::operator()()
     // L52: v.cast(code))
     ::snk::snakehead_memoryview::memoryview* cast_1 = v->cast(code->value);
             SNK_KEEP(cast_1); SNK_CHECK_GC(52);
-    Any tmp_1 = py::box(cast_1);  SNK_KEEP(tmp_1, cast_1); SNK_DROP(cast_1); SNK_CHECK_GC(52);
+    Any tmp_1 = py::box(cast_1);  SNK_KEEP(tmp_1); SNK_DROP(cast_1); SNK_CHECK_GC(52);
     return tmp_1;
 }
 
@@ -607,7 +601,7 @@ Any lambda_closure_17::operator()()
     // L81: c.cast("B"))
     ::snk::snakehead_memoryview::memoryview* cast_1 = c->value->cast("B");
             SNK_KEEP(cast_1); SNK_CHECK_GC(81);
-    Any tmp_1 = py::box(cast_1);  SNK_KEEP(tmp_1, cast_1); SNK_DROP(cast_1); SNK_CHECK_GC(81);
+    Any tmp_1 = py::box(cast_1);  SNK_KEEP(tmp_1); SNK_DROP(cast_1); SNK_CHECK_GC(81);
     return tmp_1;
 }
 
@@ -673,8 +667,7 @@ void stores(bytearray a)
             Int _item_1 = c->value->_item(0);  SNK_KEEP(_item_1); SNK_CHECK(63);
             Int _item_2 = c->value->_item(-1);  SNK_KEEP(_item_2); SNK_CHECK(63);
             Int _item_3 = c->value->_item(1);  SNK_KEEP(_item_3); SNK_CHECK(63);
-            py::print(code, _item_1, _item_2, _item_3, a.hex());
-                    SNK_KEEP(_item_1, _item_2, _item_3); SNK_CHECK(63);
+            py::print(code, _item_1, _item_2, _item_3, a.hex());  SNK_CHECK(63);
             memoryview_cast::error("low", lambda_closure_7{c, low});  SNK_CHECK(64);
             memoryview_cast::error("high", lambda_closure_8{c, high});  SNK_CHECK(65);
             memoryview_cast::error("high, outside", lambda_closure_9{c, high});  SNK_CHECK(66);
@@ -763,8 +756,7 @@ void equal()
     for (std::int64_t elt = 250; elt < 256; elt++) {  SNK_GC();
         comp.append(py::small(elt));
     }
-    bytearray tmp_1 = bytearray::of_ints(comp);
-            SNK_KEEP(tmp_1, comp); SNK_DROP(comp); SNK_CHECK_GC(86);
+    bytearray tmp_1 = bytearray::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(86);
     bytearray tmp_2 = bytearray::of_count(10);  SNK_KEEP(tmp_2); SNK_CHECK_GC(86);
     bytearray a = tmp_1 + tmp_2;  SNK_KEEP(a); SNK_DROP(tmp_1, tmp_2); SNK_GC();
     // L87: i = memoryview(a).cast("I")
@@ -810,13 +802,12 @@ void equal()
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
             SNK_KEEP(memoryview_5); SNK_CHECK_GC(89);
-    bool eq_3 = cast_2->eq_(memoryview_5);
-            SNK_KEEP(memoryview_5); SNK_DROP(cast_2, memoryview_5); SNK_CHECK(89);
+    bool eq_3 = cast_2->eq_(memoryview_5);  SNK_DROP(cast_2, memoryview_5); SNK_CHECK(89);
     ::snk::snakehead_memoryview::memoryview* memoryview_6 =
             py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>, bytes::of_view(a)});
-            SNK_KEEP(memoryview_6, a); SNK_CHECK_GC(89);
+            SNK_KEEP(memoryview_6); SNK_CHECK_GC(89);
     ::snk::snakehead_memoryview::memoryview* cast_3 = memoryview_6->cast("I");
             SNK_DROP(memoryview_6); SNK_CHECK(89);
     bool eq_4 = i->eq_(cast_3);  SNK_CHECK(89);
@@ -827,8 +818,7 @@ void equal()
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>,
             py::bytes_literal<"\001">()});  SNK_KEEP(memoryview_7); SNK_CHECK_GC(90);
-    bool eq_5 = one->eq_(memoryview_7);
-            SNK_KEEP(memoryview_7); SNK_DROP(memoryview_7); SNK_CHECK(90);
+    bool eq_5 = one->eq_(memoryview_7);  SNK_DROP(memoryview_7); SNK_CHECK(90);
     bool _same_bytes_2 = one->_same_bytes(
             std::variant<bytearray, bytes>{std::in_place_index<1>, py::bytes_literal<"\001">()});
             SNK_CHECK_GC(90);
@@ -868,7 +858,7 @@ void equal()
     bytes _bytes_4 = _part_2->_bytes();  SNK_DROP(_part_2); SNK_CHECK(93);
     Int tmp_4 = py::int_from_bytes(_bytes_4, "little", false);  SNK_KEEP(tmp_4); SNK_CHECK_GC(93);
     Int _item_1 = i->_item(1);  SNK_KEEP(_item_1); SNK_DROP(i); SNK_CHECK(93);
-    py::print(snk_u, snk_u_1, snk_u_2, tmp_4 == _item_1);  SNK_KEEP(snk_u_2); SNK_CHECK_GC(93);
+    py::print(snk_u, snk_u_1, snk_u_2, tmp_4 == _item_1);  SNK_CHECK_GC(93);
 }
 
 // L96: def main() -> None:
@@ -886,7 +876,7 @@ void main()
     for (std::int64_t elt = 1; elt < 17; elt++) {  SNK_GC();
         comp.append(py::small(elt));
     }
-    bytearray a = bytearray::of_ints(comp);  SNK_KEEP(a, comp); SNK_DROP(comp); SNK_CHECK_GC(97);
+    bytearray a = bytearray::of_ints(comp);  SNK_KEEP(a); SNK_DROP(comp); SNK_CHECK_GC(97);
     // L98: kinds(memoryview(a))
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
             py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
@@ -899,8 +889,7 @@ void main()
     for (std::int64_t elt_2 = 240; elt_2 < 256; elt_2++) {  SNK_GC();
         comp_2.append(py::small(elt_2));
     }
-    bytes tmp_1 = bytes::of_ints(comp_2);
-            SNK_KEEP(tmp_1, comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(99);
+    bytes tmp_1 = bytes::of_ints(comp_2);  SNK_KEEP(tmp_1); SNK_DROP(comp_2); SNK_CHECK_GC(99);
     ::snk::snakehead_memoryview::memoryview* memoryview_2 =
             py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,

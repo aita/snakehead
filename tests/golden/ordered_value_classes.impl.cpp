@@ -173,7 +173,6 @@ void snk_h_top()
     fn<bool(Q, Q)> snk_u_3 = lambda_closure_5{};
     Q tmp_6 = py::list_min_less(snk_u_2, snk_u_3);  SNK_KEEP(tmp_6); SNK_CHECK_GC(47);
     py::print(largest_1, largest_2, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
-            SNK_KEEP(largest_1, largest_2, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
             SNK_DROP(largest_1, largest_2, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
             SNK_CHECK_GC(47);
     // L48: print(three(P(1), P(2)), three(Q(1), Q(1)), P(1) < P(2), Q(1) <= Q(2))
@@ -183,7 +182,7 @@ void snk_h_top()
             SNK_KEEP(three_2); SNK_CHECK(48);
     bool _le_1 = Q{1}.snk_u_ZuZule_Zu(Q{2});  SNK_CHECK(48);
     py::print(three_1, three_2, P{1}.snk_u_ZuZult_Zu(P{2}), _le_1);
-            SNK_KEEP(three_1, three_2); SNK_DROP(three_1, three_2); SNK_GC();
+            SNK_DROP(three_1, three_2); SNK_GC();
 }
 
 // The module's initialisation (ordered_value_classes.py's top): it runs once, at the first import

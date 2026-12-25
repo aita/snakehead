@@ -84,11 +84,11 @@ l 311 315
 317 569 with _counter_lock:
 318 572 if target != "":
 320 573 return f"Thread-{n} ({target})"
-326 574 return f"Thread-{n}"
-335 30 TIMEOUT_MAX: float = 9223372036.0
-339 400 _counter_lock = Lock()
-341 401 _counter: int = 0
-346 30 TIMEOUT_MAX: float = 9223372036.0
+325 574 return f"Thread-{n}"
+334 30 TIMEOUT_MAX: float = 9223372036.0
+338 400 _counter_lock = Lock()
+340 401 _counter: int = 0
+345 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_sets.cppm threads_sets.py
 0 114 main()
 31 7 class Key:
@@ -217,19 +217,19 @@ f 391 425 98 changes
 505 89 print(
 506 90 sorted(s.updated) == [k * 10000 + i for k in range(3) for i in range(50)],
 517 89 print(
-520 91 len(s.marks),
-521 89 print(
-523 94 order = {i * 37 % 101 for i in range(40)}
-531 95 box = Shared()
-532 96 box.ints = order
-534 98 def changes() -> None:
-537 106 t = Thread(target=changes)
-540 107 t.start()
-541 108 t.join()
-542 109 print(box.ints)
-543 110 print(box.ints | {1000, 1001}, box.ints - {1, 2}, box.ints ^ {2, 3})
-f 429 545 71 main
-548 1 """Sets that several threads change at once: each operation is one, with elements the runtime compares and
-f 549 553 1 <module>
-568 71 def main() -> None:
-573 114 main()
+519 91 len(s.marks),
+520 89 print(
+522 94 order = {i * 37 % 101 for i in range(40)}
+530 95 box = Shared()
+531 96 box.ints = order
+533 98 def changes() -> None:
+536 106 t = Thread(target=changes)
+539 107 t.start()
+540 108 t.join()
+541 109 print(box.ints)
+542 110 print(box.ints | {1000, 1001}, box.ints - {1, 2}, box.ints ^ {2, 3})
+f 429 544 71 main
+547 1 """Sets that several threads change at once: each operation is one, with elements the runtime compares and
+f 548 552 1 <module>
+567 71 def main() -> None:
+572 114 main()

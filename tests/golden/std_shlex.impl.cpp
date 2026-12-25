@@ -32,11 +32,11 @@ list<str> tokens(::snk::shlex::shlex* lexer)
 
     list<str> out_;  SNK_ROOTS(lexer, out_, (Optional<str>) token);
     Optional<str> token = lexer->get_token();  SNK_KEEP(token); SNK_CHECK_GC(9);
-    while (token != none && *token != "") {  SNK_KEEP(token); SNK_GC_POLL(10);
-        out_.append(*token);  SNK_KEEP(token);
+    while (token != none && *token != "") {  SNK_GC_POLL(10);
+        out_.append(*token);
         token = lexer->get_token();  SNK_KEEP(token); SNK_CHECK(12);
     }
-            SNK_KEEP(token); SNK_DROP(lexer, token); SNK_GC();
+            SNK_DROP(lexer, token); SNK_GC();
     return out_;
 }
 
@@ -50,7 +50,7 @@ void main()
                     (py::shadow::ErasedWide) held, (str) bad, (::snk::shlex::shlex*) lexer,
                     (Optional<str>) first);
     list<str> words = ::snk::shlex::split(line, false, true);  SNK_KEEP(words); SNK_CHECK_GC(18);
-    py::print(words);  SNK_KEEP(words); SNK_CHECK_GC(19);
+    py::print(words);  SNK_CHECK_GC(19);
     // L20: print(shlex.split(line, comments=True))
     list<str> split_1 = ::snk::shlex::split(line, true, true);  SNK_DROP(line); SNK_CHECK(20);
     py::print(split_1);  SNK_CHECK_GC(20);
@@ -63,11 +63,11 @@ void main()
             SNK_KEEP(joined); SNK_DROP(words); SNK_CHECK_GC(22);
     // L23: print(joined, shlex.split(joined))
     list<str> split_3 = ::snk::shlex::split(joined, false, true);  SNK_CHECK(23);
-    py::print(joined, split_3);  SNK_KEEP(joined); SNK_DROP(joined); SNK_CHECK_GC(23);
+    py::print(joined, split_3);  SNK_DROP(joined); SNK_CHECK_GC(23);
     // L24: print(shlex.quote("safe-name_1.0"), shlex.quote("a;b"))
     str quote_1 = ::snk::shlex::quote("safe-name_1.0");  SNK_KEEP(quote_1); SNK_CHECK(24);
     str quote_2 = ::snk::shlex::quote("a;b");  SNK_CHECK(24);
-    py::print(quote_1, quote_2);  SNK_KEEP(quote_1); SNK_DROP(quote_1); SNK_CHECK_GC(24);
+    py::print(quote_1, quote_2);  SNK_DROP(quote_1); SNK_CHECK_GC(24);
     {
         auto&& held = list<str>{"open 'quote", "end \\"};  SNK_KEEP(held);
         for (str bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(25);

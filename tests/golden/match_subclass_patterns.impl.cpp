@@ -72,29 +72,27 @@ SNK_SMALL str n(std::variant<A*, Int> v)
     SNK_ROOTS(v, (A*) value_1, (Int) tmp_1, (A*) value_2, (str) value_3, (str) name_2,
             (str) value_4);
 
-    if (v.index() == 0 && py::is<B>(*std::get_if<0>(&v))) {  SNK_KEEP(v);
+    if (v.index() == 0 && py::is<B>(*std::get_if<0>(&v))) {
         // L32: return "B " + str(v.k) + " " + v.name()
-        A* value_1 = *std::get_if<0>(&v);  SNK_KEEP(value_1, v);
+        A* value_1 = *std::get_if<0>(&v);  SNK_KEEP(value_1);
         SNK_REQUIRE((py::narrowed_ok<B, A>(value_1, nullptr, "k", false)), 32);  SNK_GC();
         Int tmp_1 = py::int_text(py::narrowed_cast<B, A>(value_1)->k);
                 SNK_KEEP(tmp_1); SNK_DROP(value_1); SNK_CHECK_GC(32);
-        A* value_2 = *std::get_if<0>(&v);  SNK_KEEP(value_2, v);
+        A* value_2 = *std::get_if<0>(&v);  SNK_KEEP(value_2);
         SNK_REQUIRE((py::narrowed_ok<B, A>(value_2, nullptr, "name", false)), 32);  SNK_GC();
         str name_1 = py::narrowed_cast<B, A>(value_2)->name();  SNK_DROP(value_2); SNK_CHECK(32);
-        str value_3 = py::format("B ", tmp_1, " ", name_1);
-                SNK_KEEP(value_3, tmp_1); SNK_CHECK_GC(32);
+        str value_3 = py::format("B ", tmp_1, " ", name_1);  SNK_KEEP(value_3); SNK_CHECK_GC(32);
         return value_3;
-    } else {  SNK_KEEP(v);
     }
             SNK_GC();
     if (v.index() == 0) {
         // L34: return v.name()
-        str name_2 = (*std::get_if<0>(&v))->name();  SNK_KEEP(name_2, v); SNK_CHECK_GC(34);
+        str name_2 = (*std::get_if<0>(&v))->name();  SNK_KEEP(name_2); SNK_CHECK_GC(34);
         return name_2;
     }
     // L35: return "int " + str(v)
     str value_4 = py::format("int ", *std::get_if<1>(&v));
-            SNK_KEEP(value_4, v); SNK_DROP(v); SNK_CHECK_GC(35);
+            SNK_KEEP(value_4); SNK_DROP(v); SNK_CHECK_GC(35);
     return value_4;
 }
 
@@ -104,27 +102,25 @@ SNK_SMALL str m(std::variant<A*, Int> v)
     SNK_DEF("m", 38, str);  SNK_ROOTS(v, (A*) value_1, (A*) value_2, (str) value_3);
 
     // L40: B(k=3):
-    bool and_1 = v.index() == 0 && py::is<B>(*std::get_if<0>(&v));  SNK_KEEP(v); SNK_GC();
+    bool and_1 = v.index() == 0 && py::is<B>(*std::get_if<0>(&v));  SNK_GC();
     if (and_1) {
-        A* value_1 = *std::get_if<0>(&v);  SNK_KEEP(value_1, v);
+        A* value_1 = *std::get_if<0>(&v);  SNK_KEEP(value_1);
         SNK_REQUIRE((py::narrowed_ok<B, A>(value_1, nullptr, "k", false)), 40);  SNK_GC();
         and_1 = py::narrowed_cast<B, A>(value_1)->k == 3;  SNK_DROP(value_1);
     }
     if (and_1) {
         return "B3";
-    } else if (v.index() == 0 && py::is<B>(*std::get_if<0>(&v))) {  SNK_KEEP(v);
+    } else if (v.index() == 0 && py::is<B>(*std::get_if<0>(&v))) {
         // L43: return "B " + str(v.k)
-        A* value_2 = *std::get_if<0>(&v);  SNK_KEEP(value_2, v);
+        A* value_2 = *std::get_if<0>(&v);  SNK_KEEP(value_2);
         SNK_REQUIRE((py::narrowed_ok<B, A>(value_2, nullptr, "k", false)), 43);  SNK_GC();
         str value_3 = py::format("B ", py::narrowed_cast<B, A>(value_2)->k);
                 SNK_KEEP(value_3); SNK_DROP(value_2); SNK_CHECK_GC(43);
         return value_3;
-    } else {  SNK_KEEP(v);
-        if (v.index() == 0) {
-            return "A";
-        } else {
-            return "o";
-        }
+    } else if (v.index() == 0) {
+        return "A";
+    } else {
+        return "o";
     }
 }
 
@@ -134,27 +130,25 @@ SNK_SMALL str q(std::variant<P*, str> v)
     SNK_DEF("q", 50, str);
 
     Int x;  SNK_ROOTS(v, x, (P*) value_1, (P*) value_2, (str) value_3, (str) value_4);
-    if (v.index() == 0 && py::is<Q>(*std::get_if<0>(&v))) {  SNK_KEEP(v);
+    if (v.index() == 0 && py::is<Q>(*std::get_if<0>(&v))) {
         // L52: x, y):
-        P* value_1 = *std::get_if<0>(&v);  SNK_KEEP(value_1, v);
+        P* value_1 = *std::get_if<0>(&v);  SNK_KEEP(value_1);
         SNK_REQUIRE((py::narrowed_ok<Q, P>(value_1, nullptr, "x", false)), 52);  SNK_GC();
         x = py::narrowed_cast<Q, P>(value_1)->x;  SNK_KEEP(x); SNK_DROP(value_1);
         // L52: y):
-        P* value_2 = *std::get_if<0>(&v);  SNK_KEEP(value_2, v);
+        P* value_2 = *std::get_if<0>(&v);  SNK_KEEP(value_2);
         SNK_REQUIRE((py::narrowed_ok<Q, P>(value_2, nullptr, "y", false)), 52);  SNK_GC();
         Int y = py::narrowed_cast<Q, P>(value_2)->y;  SNK_DROP(value_2);
         // L53: return f"Q{x},{y}"
-        str value_3 = py::format("Q", x, ",", y);  SNK_KEEP(value_3, x); SNK_CHECK_GC(53);
+        str value_3 = py::format("Q", x, ",", y);  SNK_KEEP(value_3); SNK_CHECK_GC(53);
         return value_3;
-    } else {  SNK_KEEP(v);
-        if (v.index() == 0) {
-            x = (*std::get_if<0>(&v))->x;  SNK_KEEP(x, v); SNK_GC();
-            // L55: return f"P{x}"
-            str value_4 = py::format("P", x);  SNK_KEEP(value_4, x); SNK_CHECK_GC(55);
-            return value_4;
-        } else {
-            return *std::get_if<1>(&v);
-        }
+    } else if (v.index() == 0) {
+        x = (*std::get_if<0>(&v))->x;  SNK_KEEP(x); SNK_GC();
+        // L55: return f"P{x}"
+        str value_4 = py::format("P", x);  SNK_KEEP(value_4); SNK_CHECK_GC(55);
+        return value_4;
+    } else {
+        return *std::get_if<1>(&v);
     }
 }
 
@@ -166,17 +160,15 @@ str m4(std::variant<K*, Int> v)
     bool matched = false;
     bool matched_alt = false;
     Int part_capture_p;  SNK_ROOTS(v, part_capture_p, (str) value_1);
-    if (v.index() == 0 && (*std::get_if<0>(&v))->q == "s") {  SNK_KEEP(v);
-        part_capture_p = (*std::get_if<0>(&v))->p;  SNK_KEEP(part_capture_p, v); SNK_GC();
+    if (v.index() == 0 && (*std::get_if<0>(&v))->q == "s") {
+        part_capture_p = (*std::get_if<0>(&v))->p;  SNK_KEEP(part_capture_p); SNK_GC();
         matched_alt = true;
-    } else {  SNK_KEEP(v);
     }
             SNK_GC();
     if (!matched_alt) {
-        if (v.index() == 0 && (*std::get_if<0>(&v))->q == "t") {  SNK_KEEP(v);
-            part_capture_p = (*std::get_if<0>(&v))->p;  SNK_KEEP(part_capture_p, v); SNK_GC();
+        if (v.index() == 0 && (*std::get_if<0>(&v))->q == "t") {
+            part_capture_p = (*std::get_if<0>(&v))->p;  SNK_KEEP(part_capture_p); SNK_GC();
             matched_alt = true;
-        } else {  SNK_KEEP(v);
         }
                 SNK_GC();
     }
@@ -216,17 +208,15 @@ SNK_SMALL str k(std::variant<Int, str, std::monostate> x)
         return "none";
     } else if (x.index() == 1) {
         return "str";
-    } else if (*std::get_if<0>(&x) == 0) {  SNK_KEEP(x);
+    } else if (*std::get_if<0>(&x) == 0) {
         return "zero";
-    } else {  SNK_KEEP(x);
-        if (*std::get_if<0>(&x) == 1 || *std::get_if<0>(&x) == 2) {  SNK_KEEP(x);
-            return "small";
-        } else {  SNK_KEEP(x);
-            Int n = *std::get_if<0>(&x);  SNK_KEEP(n, x); SNK_GC();
-            // L98: return str(n * 10)
-            str tmp_1 = py::to_str(n * 10);  SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
-            return tmp_1;
-        }
+    } else if (*std::get_if<0>(&x) == 1 || *std::get_if<0>(&x) == 2) {
+        return "small";
+    } else {
+        Int n = *std::get_if<0>(&x);  SNK_KEEP(n); SNK_GC();
+        // L98: return str(n * 10)
+        str tmp_1 = py::to_str(n * 10);  SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
+        return tmp_1;
     }
 }
 
@@ -270,8 +260,7 @@ void snk_h_top()
     str m_4 = match_subclass_patterns::m(std::variant<A*, Int>{std::in_place_index<1>, 4});
             SNK_CHECK(60);
     py::print(n_1, n_2, n_3, m_1, m_2, m_3, m_4);
-            SNK_KEEP(m_1, m_2, m_3, n_1, n_2, n_3); SNK_DROP(m_1, m_2, m_3, n_1, n_2, n_3);
-            SNK_CHECK_GC(60);
+            SNK_DROP(m_1, m_2, m_3, n_1, n_2, n_3); SNK_CHECK_GC(60);
     // L61: print(q(Q(1, 2)), q(P(5)), q("s"))
     str q_1 = match_subclass_patterns::q(
             std::variant<P*, str>{std::in_place_index<0>, py::init_rooted(py::make<Q>(), 1, 2)});
@@ -281,7 +270,7 @@ void snk_h_top()
             SNK_KEEP(q_2); SNK_CHECK_GC(61);
     str q_3 = match_subclass_patterns::q(std::variant<P*, str>{std::in_place_index<1>, "s"});
             SNK_CHECK(61);
-    py::print(q_1, q_2, q_3);  SNK_KEEP(q_1, q_2); SNK_DROP(q_1, q_2); SNK_CHECK_GC(61);
+    py::print(q_1, q_2, q_3);  SNK_DROP(q_1, q_2); SNK_CHECK_GC(61);
     // L74: print(m4(K(1, "s")), m4(K(2, "t")), m4(K(3, "u")), m4(3))
     str m4_1 = match_subclass_patterns::m4(
             std::variant<K*, Int>{std::in_place_index<0>, py::init_rooted(k_obj.make(), 1, "s")});
@@ -294,8 +283,7 @@ void snk_h_top()
             SNK_KEEP(m4_3); SNK_CHECK_GC(74);
     str m4_4 = match_subclass_patterns::m4(std::variant<K*, Int>{std::in_place_index<1>, 3});
             SNK_CHECK(74);
-    py::print(m4_1, m4_2, m4_3, m4_4);
-            SNK_KEEP(m4_1, m4_2, m4_3); SNK_DROP(m4_1, m4_2, m4_3); SNK_CHECK_GC(74);
+    py::print(m4_1, m4_2, m4_3, m4_4);  SNK_DROP(m4_1, m4_2, m4_3); SNK_CHECK_GC(74);
 
     py::print(match_subclass_patterns::m5(std::variant<Int, str>{std::in_place_index<0>, 1}),
             match_subclass_patterns::m5(std::variant<Int, str>{std::in_place_index<1>, "a"}),
@@ -316,8 +304,7 @@ void snk_h_top()
             SNK_KEEP(k_4); SNK_CHECK(102);
     str k_5 = match_subclass_patterns::k(
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 7});  SNK_CHECK(102);
-    py::print(k_1, k_2, k_3, k_4, k_5);
-            SNK_KEEP(k_1, k_2, k_3, k_4); SNK_DROP(k_1, k_2, k_3, k_4); SNK_CHECK_GC(102);
+    py::print(k_1, k_2, k_3, k_4, k_5);  SNK_DROP(k_1, k_2, k_3, k_4); SNK_CHECK_GC(102);
 }
 
 // The module's initialisation (match_subclass_patterns.py's top): it runs once, at the first import

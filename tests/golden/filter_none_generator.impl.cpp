@@ -170,7 +170,7 @@ void snk_h_top()
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(12);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(12);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(12);
     // L13: print(list(filter(None, gen(3))))
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
@@ -183,9 +183,9 @@ void snk_h_top()
         }
                 SNK_KEEP(elt_2);
     } SNK_FINALLY {
-        py::close_generator(generator_2);  SNK_KEEP(generator_2); SNK_GC();
+        py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(13);
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(13);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(13);
     // L14: print(list(filter(None, sgen(3))))
     list<str> comp_3;  SNK_KEEP(comp_3);
     str elt_3;  SNK_KEEP(elt_3);
@@ -198,9 +198,9 @@ void snk_h_top()
         }
                 SNK_KEEP(elt_3);
     } SNK_FINALLY {
-        py::close_generator(generator_3);  SNK_KEEP(generator_3); SNK_GC();
+        py::close_generator(generator_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_3, elt_3); SNK_CHECK(14);
-    py::print(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(14);
+    py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(14);
     // L15: print(list(map(abs, gen(3))))
     list<Int> comp_4;  SNK_KEEP(comp_4);
     Int elt_4;  SNK_KEEP(elt_4);
@@ -215,9 +215,9 @@ void snk_h_top()
         }
                 SNK_KEEP(elt_4);
     } SNK_FINALLY {
-        py::close_generator(generator_4);  SNK_KEEP(generator_4); SNK_GC();
+        py::close_generator(generator_4);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_4); SNK_CHECK(15);
-    py::print(comp_4);  SNK_KEEP(comp_4); SNK_DROP(comp_4); SNK_CHECK_GC(15);
+    py::print(comp_4);  SNK_DROP(comp_4); SNK_CHECK_GC(15);
     // L16: print(list(filter(lambda v: v > 0, gen(3))))
     list<Int> comp_5;  SNK_KEEP(comp_5);
     Int elt_5;  SNK_KEEP(elt_5);
@@ -232,9 +232,9 @@ void snk_h_top()
         }
                 SNK_KEEP(elt_5);
     } SNK_FINALLY {
-        py::close_generator(generator_5);  SNK_KEEP(generator_5); SNK_GC();
+        py::close_generator(generator_5);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_5); SNK_CHECK(16);
-    py::print(comp_5);  SNK_KEEP(comp_5); SNK_DROP(comp_5); SNK_CHECK_GC(16);
+    py::print(comp_5);  SNK_DROP(comp_5); SNK_CHECK_GC(16);
 }
 
 // The module's initialisation (filter_none_generator.py's top): it runs once, at the first import

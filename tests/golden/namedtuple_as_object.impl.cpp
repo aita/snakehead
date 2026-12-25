@@ -66,44 +66,43 @@ str n(Any o)
             (list<Any>) tmp_3, (Any) x, (list<str>) kinds, (list<Any>) tmp_4, (Int) tmp_5,
             (Int) value_1, (Int) tmp_6, (str) value_2);
 
-    if (py::any_is_tuple(o)) {  SNK_KEEP(o);
+    if (py::any_is_tuple(o)) {
         // L31: if len(o) == 0:
         //          return "empty"
-        list<Any> tmp_1 = py::unbox_tuple(o, nullptr);  SNK_KEEP(tmp_1, o); SNK_CHECK_GC(31);
+        list<Any> tmp_1 = py::unbox_tuple(o, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
         if (py::len(tmp_1) == 0) {
             return "empty";
         }
                 SNK_DROP(tmp_1);
         // L33: first = o[0]
-        tuple_of<Any> tmp_2 = py::unbox_tuple(o, nullptr);  SNK_KEEP(tmp_2, o); SNK_CHECK_GC(33);
+        tuple_of<Any> tmp_2 = py::unbox_tuple(o, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
         Any item_1{};
         SNK_REQUIRE(tmp_2.item(0, item_1), 33);  SNK_DROP(tmp_2);
         Any first = item_1;  SNK_KEEP(first);
         list<str> comp;  SNK_KEEP(comp);
         // L34: ["int" if isinstance(x, int) else "P" if isinstance(x, P) else "tuple" if
         //         isinstance(x, tuple) else "other" for x in o]
-        list<Any> tmp_3 = py::unbox_tuple(o, nullptr);  SNK_KEEP(tmp_3, o); SNK_CHECK_GC(34);
+        list<Any> tmp_3 = py::unbox_tuple(o, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(34);
         for (Any x : tmp_3) {  SNK_KEEP(x); SNK_GC_POLL(34);
             comp.append(py::any_is_int(x) ? "int" : py::any_is_object<P>(x) ? "P"
-                    : py::any_is_tuple(x) ? str("tuple") : str("other"));  SNK_KEEP(x);
+                    : py::any_is_tuple(x) ? str("tuple") : str("other"));
         }
                 SNK_DROP(tmp_3);
         list<str> kinds = comp;  SNK_KEEP(kinds); SNK_DROP(comp);
         // L35: return f"{len(o)} {kinds} {first if isinstance(first, int) else -1}"
-        list<Any> tmp_4 = py::unbox_tuple(o, nullptr);  SNK_KEEP(tmp_4, o); SNK_CHECK_GC(35);
+        list<Any> tmp_4 = py::unbox_tuple(o, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(35);
         Int tmp_5 = py::len(tmp_4);  SNK_KEEP(tmp_5); SNK_DROP(tmp_4);
         Int value_1;  SNK_KEEP(value_1);
-        if (py::any_is_int(first)) {  SNK_KEEP(first);
-            Int tmp_6 = py::unbox_int(first, nullptr);  SNK_KEEP(tmp_6, first); SNK_CHECK_GC(35);
+        if (py::any_is_int(first)) {
+            Int tmp_6 = py::unbox_int(first, nullptr);  SNK_KEEP(tmp_6); SNK_CHECK_GC(35);
             value_1 = tmp_6;  SNK_KEEP(value_1);
-        } else {  SNK_KEEP(first);
+        } else {
             value_1 = Int(-1);  SNK_KEEP(value_1);
         }
                 SNK_DROP(first); SNK_GC();
         str value_2 = py::format(tmp_5, " ", kinds, " ", value_1);
-                SNK_KEEP(value_2, tmp_5, kinds, value_1); SNK_DROP(kinds); SNK_CHECK_GC(35);
+                SNK_KEEP(value_2); SNK_DROP(kinds); SNK_CHECK_GC(35);
         return value_2;
-    } else {  SNK_KEEP(o);
     }
             SNK_DROP(o); SNK_GC();
     return "no tuple";
@@ -126,7 +125,7 @@ void main()
     // L46: for o in [n(p), n((1, 2, 3)), n(V(2, "v")), n(One("o")), n(Deep(p, (1, 2), None)),
     //         n(Deep(p, (1, 2), p)), n([1]), n(Plain()), n(())]:
     //          print(o)
-    str n_1 = namedtuple_as_object::n(py::box(p));  SNK_KEEP(n_1, p); SNK_CHECK_GC(46);
+    str n_1 = namedtuple_as_object::n(py::box(p));  SNK_KEEP(n_1); SNK_CHECK_GC(46);
     str n_2 = namedtuple_as_object::n(py::box(std::tuple<Int, Int, Int>{1, 2, 3}));
             SNK_KEEP(n_2); SNK_CHECK_GC(46);
     str n_3 = namedtuple_as_object::n(py::box(py::init_rooted(v_obj.make(), 2, "v")));
@@ -146,23 +145,20 @@ void main()
     {
         auto&& held_2 = list<str>{n_1, n_2, n_3, n_4, n_5, n_6, n_7, n_8, n_9};  SNK_KEEP(held_2);
         for (str o : held_2) {  SNK_KEEP(o); SNK_GC_POLL(46);
-            py::print(o);  SNK_KEEP(o); SNK_CHECK(47);
+            py::print(o);  SNK_CHECK(47);
         }
     }
-    Any held = py::box(p);  SNK_KEEP(held, p); SNK_GC();
-    if (py::any_is_object<P>(held)) {  SNK_KEEP(held);
+    Any held = py::box(p);  SNK_KEEP(held); SNK_GC();
+    if (py::any_is_object<P>(held)) {
         // L50: print(held.x, held is p)
-        P* tmp_1 = py::unbox_object<P>(held, nullptr);  SNK_KEEP(tmp_1, held); SNK_CHECK_GC(50);
+        P* tmp_1 = py::unbox_object<P>(held, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
         Int snk_u = tmp_1->x;  SNK_KEEP(snk_u); SNK_DROP(tmp_1);
-        P* tmp_2 = py::unbox_object<P>(held, nullptr);  SNK_KEEP(tmp_2, held); SNK_CHECK_GC(50);
-        py::print(snk_u, py::same_object(tmp_2, p));
-                SNK_KEEP(snk_u); SNK_DROP(tmp_2); SNK_CHECK_GC(50);
-    } else {  SNK_KEEP(held);
+        P* tmp_2 = py::unbox_object<P>(held, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(50);
+        py::print(snk_u, py::same_object(tmp_2, p));  SNK_DROP(tmp_2); SNK_CHECK_GC(50);
     }
             SNK_DROP(p); SNK_GC();
     held = py::box(py::init_rooted(listed_obj.make(), list<Int>{1}, 2));  SNK_KEEP(held); SNK_GC();
-    py::print(py::any_is_tuple(held), py::any_is_list(held));
-            SNK_KEEP(held); SNK_DROP(held); SNK_GC();
+    py::print(py::any_is_tuple(held), py::any_is_list(held));  SNK_DROP(held); SNK_GC();
 }
 
 // L55: def first(o: object) -> str:
@@ -193,9 +189,7 @@ void snk_h_top()
             SNK_KEEP(first_2); SNK_CHECK_GC(64);
     str first_3 = namedtuple_as_object::first(py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(first_3); SNK_CHECK_GC(64);
-    py::print(first_1, first_2, first_3);
-            SNK_KEEP(first_1, first_2, first_3); SNK_DROP(first_1, first_2, first_3);
-            SNK_CHECK_GC(64);
+    py::print(first_1, first_2, first_3);  SNK_DROP(first_1, first_2, first_3); SNK_CHECK_GC(64);
 }
 
 // The module's initialisation (namedtuple_as_object.py's top): it runs once, at the first import of

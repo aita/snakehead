@@ -158,7 +158,6 @@ void main()
     M _rshift_1 = b.snk_u_ZuZurshift_Zu(1);  SNK_KEEP(_rshift_1); SNK_CHECK(56);
     py::print(a.snk_u_ZuZumatmul_Zu(b), a * b, _floordiv_1, _mod_1, _pow_1, a.snk_u_ZuZuand_Zu(b),
             a.snk_u_ZuZuor_Zu(b), a.snk_u_ZuZuxor_Zu(b), _lshift_1, _rshift_1);
-            SNK_KEEP(_floordiv_1, _lshift_1, _pow_1, _rshift_1);
             SNK_DROP(_floordiv_1, _lshift_1, _pow_1, _rshift_1); SNK_CHECK_GC(56);
     a = a.snk_u_ZuZumatmul_Zu(b);  SNK_KEEP(held);
     a = a.snk_u_ZuZulshift_Zu(1);  SNK_KEEP(held); SNK_CHECK(58);

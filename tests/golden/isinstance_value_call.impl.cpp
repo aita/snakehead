@@ -68,7 +68,7 @@ void snk_h_top()
     // L26: print(test(1), test(-2))
     Int test_1 = isinstance_value_call::test(1);  SNK_KEEP(test_1); SNK_CHECK(26);
     Int test_2 = isinstance_value_call::test(-2);  SNK_CHECK(26);
-    py::print(test_1, test_2);  SNK_KEEP(test_1); SNK_CHECK_GC(26);
+    py::print(test_1, test_2);  SNK_CHECK_GC(26);
 }
 
 // The module's initialisation (isinstance_value_call.py's top): it runs once, at the first import

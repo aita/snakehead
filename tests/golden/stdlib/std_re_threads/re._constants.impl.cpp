@@ -52,13 +52,12 @@ void PatternError::init_(str msg, std::variant<bytes, str, std::monostate> patte
                     (Int) lineno, (Int) colno);
     if (pattern != none && pos != none) {
         // L46: msg = f"{msg} at position {pos}"
-        str value_1 = py::format(msg, " at position ", *pos);
-                SNK_KEEP(value_1, msg, pos); SNK_CHECK(46);
+        str value_1 = py::format(msg, " at position ", *pos);  SNK_KEEP(value_1); SNK_CHECK(46);
         msg = value_1;  SNK_KEEP(msg);
         str text = pattern.index() == 1 ? *std::get_if<1>(&pattern)
-                : (*std::get_if<0>(&pattern)).decode_latin1();  SNK_KEEP(text, pattern);
-        Int lineno = text.count("\n", 0, *pos) + 1;  SNK_KEEP(lineno, pos);
-        Int colno = *pos - text.rfind("\n", 0, *pos);  SNK_KEEP(colno, pos);
+                : (*std::get_if<0>(&pattern)).decode_latin1();  SNK_KEEP(text);
+        Int lineno = text.count("\n", 0, *pos) + 1;  SNK_KEEP(lineno);
+        Int colno = *pos - text.rfind("\n", 0, *pos);  SNK_KEEP(colno);
         py::store(this, this->lineno, py::stored<Optional<Int>>(this,
                 Optional<Int>{py::some, lineno}));
         py::store(this, this->colno, py::stored<Optional<Int>>(this,
@@ -66,13 +65,13 @@ void PatternError::init_(str msg, std::variant<bytes, str, std::monostate> patte
         if (text.contains("\n")) {
             // L53: msg = f"{msg} (line {lineno}, column {colno})"
             str value_2 = py::format(msg, " (line ", lineno, ", column ", colno, ")");
-                    SNK_KEEP(msg, lineno, colno); SNK_CHECK(53);
+                    SNK_CHECK(53);
             msg = value_2;  SNK_KEEP(msg);
         }
                 SNK_DROP(text, value_1);
     }
             SNK_DROP(pattern, pos);
-    py::set_exception_args(this, py::box(msg));  SNK_KEEP(msg);
+    py::set_exception_args(this, py::box(msg));
 }
 
 // L156: def opnames() -> list[str]:

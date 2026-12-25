@@ -228,7 +228,7 @@ SNK_SMALL void Failed::init_(Int v)
 {
     SNK_DEF("__init__", 113, void);  SNK_ROOTS(this, v);
 
-    py::set_exception_args(this, py::box(v));  SNK_KEEP(v); SNK_GC();
+    py::set_exception_args(this, py::box(v));  SNK_GC();
     // L115: self.v = step(v)
     Int step_1 = step_without_alloc::step(v);  SNK_CHECK(115);
     this->v = py::stored<Int>(this, step_1);
@@ -257,7 +257,7 @@ SNK_SMALL void Below::init_(Int k)
     SNK_DEF("__init__", 135, void);  SNK_ROOTS(this, k);
 
     if (k > 0) {
-        Base::init_(k);  SNK_KEEP(k); SNK_CHECK_GC(137);
+        Base::init_(k);  SNK_CHECK_GC(137);
     } else {
         Base::init_(-k);  SNK_CHECK_GC(139);
     }
@@ -281,7 +281,7 @@ void Operators::init_(Int k, Op* o, Op* p)
     o->snk_u_ZuZuneg_Zu();  SNK_CHECK(151);
     // L152: o == p
     bool eq_1 = py::reflected(o, p, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(o, p); SNK_DROP(k); SNK_CHECK_GC(152);
+            SNK_DROP(k); SNK_CHECK_GC(152);
     o->snk_u_ZuZult_Zu(p);  SNK_DROP(p); SNK_CHECK(153);
     // L154: hash(o)
     Int _hash_1 = o->hash_();  SNK_CHECK(154);
@@ -304,7 +304,7 @@ SNK_SMALL void Calls::init_(Int k, Op* o)
     o->go();  SNK_CHECK_GC(165);
     step_without_alloc::by_type<Op*>(o);  SNK_CHECK(166);
     step_without_alloc::by_protocol<Op*>(o);  SNK_CHECK(167);
-    fn<Int()> g = py::bind_method(o, &Op::go);  SNK_KEEP(g, o); SNK_DROP(o); SNK_GC();
+    fn<Int()> g = py::bind_method(o, &Op::go);  SNK_KEEP(g); SNK_DROP(o); SNK_GC();
     g();  SNK_DROP(g); SNK_CHECK_GC(169);
 }
 
@@ -326,18 +326,17 @@ void Runtime::init_(Int k, Op* o, list<Op*> os, list<Int> ns)
     this->k = py::stored<Int>(this, k);
             SNK_ROOTS(o, os, ns, (Int) tmp_2, (Int) tmp_3, (str) print_arg1);
     // L182: print(o in os, os.index(o), min(ns, key=step))
-    bool tmp_1 = py::py_contains(os, o);  SNK_KEEP(os, o); SNK_CHECK_GC(182);
-    Int tmp_2 = py::py_index(os, o);  SNK_KEEP(tmp_2, os, o); SNK_DROP(os); SNK_CHECK_GC(182);
+    bool tmp_1 = py::py_contains(os, o);  SNK_CHECK_GC(182);
+    Int tmp_2 = py::py_index(os, o);  SNK_KEEP(tmp_2); SNK_DROP(os); SNK_CHECK_GC(182);
     Int tmp_3 = py::list_min_by(ns, step_without_alloc::step);
-            SNK_KEEP(tmp_3, ns); SNK_DROP(ns); SNK_CHECK_GC(182);
-    py::print(tmp_1, tmp_2, tmp_3);  SNK_KEEP(tmp_2, tmp_3); SNK_CHECK_GC(182);
+            SNK_KEEP(tmp_3); SNK_DROP(ns); SNK_CHECK_GC(182);
+    py::print(tmp_1, tmp_2, tmp_3);  SNK_CHECK_GC(182);
     // L183: print(o, f"{o}")
     // L183: print(o, f"{o}")
     str _format_1 = o->format_("");  SNK_CHECK(183);
     str print_arg1 = py::format(_format_1);  SNK_KEEP(print_arg1); SNK_GC();
     str print_text0 = o->str_();  SNK_DROP(o); SNK_CHECK(183);
-    py::print(print_text0, print_arg1);
-            SNK_KEEP(print_arg1); SNK_DROP(print_arg1); SNK_CHECK_GC(183);
+    py::print(print_text0, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(183);
 }
 
 // L187: def __init__(self, k: int) -> None:
@@ -388,7 +387,7 @@ Int step(Int k)
 
     py::with_(step_without_alloc::quiet, [&](void) {
     });  SNK_ROOTS(k); py::expect_none_left(); SNK_GC();
-    py::print_with(" ", "; ", "step", k);  SNK_KEEP(k); SNK_CHECK_GC(22);
+    py::print_with(" ", "; ", "step", k);  SNK_CHECK_GC(22);
     return k;
 }
 
@@ -432,7 +431,7 @@ void main()
         comp_2.append(py::get_field(x, &Base::k, &Base::fields_set_, 0, "k"));
     }
             SNK_DROP(derived);
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(216);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(216);
     list<Below*> comp_3;  SNK_KEEP(comp_3);
     for (std::int64_t i_2 = 100; i_2 < 105; ) {  SNK_GC_POLL(217);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 105, 1);
@@ -451,7 +450,7 @@ void main()
         comp_4.append(py::get_field(x_2, &Base::k, &Base::fields_set_, 0, "k"));
     }
             SNK_DROP(below);
-    py::print(comp_4);  SNK_KEEP(comp_4); SNK_DROP(comp_4); SNK_CHECK_GC(218);
+    py::print(comp_4);  SNK_DROP(comp_4); SNK_CHECK_GC(218);
     list<PostBelow*> comp_5;  SNK_KEEP(comp_5);
     for (std::int64_t i_3 = 100; i_3 < 105; ) {  SNK_GC_POLL(219);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 105, 1);
@@ -469,7 +468,7 @@ void main()
         comp_6.append(x_3->k);
     }
             SNK_DROP(posts);
-    py::print(comp_6);  SNK_KEEP(comp_6); SNK_DROP(comp_6); SNK_CHECK_GC(220);
+    py::print(comp_6);  SNK_DROP(comp_6); SNK_CHECK_GC(220);
     list<Operators*> comp_7;  SNK_KEEP(comp_7);
     for (std::int64_t i_4 = 100; i_4 < 105; ) {  SNK_GC_POLL(221);
         const std::int64_t i_end_1_4 = py::range_block_end(i_4, 105, 1);
@@ -487,7 +486,7 @@ void main()
         comp_8.append(x_4->k);
     }
             SNK_DROP(operators);
-    py::print(comp_8);  SNK_KEEP(comp_8); SNK_DROP(comp_8); SNK_CHECK_GC(222);
+    py::print(comp_8);  SNK_DROP(comp_8); SNK_CHECK_GC(222);
     list<Calls*> comp_9;  SNK_KEEP(comp_9);
     for (std::int64_t i_5 = 100; i_5 < 105; ) {  SNK_GC_POLL(223);
         const std::int64_t i_end_1_5 = py::range_block_end(i_5, 105, 1);
@@ -504,7 +503,7 @@ void main()
         comp_10.append(x_5->k);
     }
             SNK_DROP(calls);
-    py::print(comp_10);  SNK_KEEP(comp_10); SNK_DROP(comp_10); SNK_CHECK_GC(224);
+    py::print(comp_10);  SNK_DROP(comp_10); SNK_CHECK_GC(224);
     list<Withs*> comp_11;  SNK_KEEP(comp_11);
     for (std::int64_t i_6 = 100; i_6 < 105; ) {  SNK_GC_POLL(225);
         const std::int64_t i_end_1_6 = py::range_block_end(i_6, 105, 1);
@@ -522,7 +521,7 @@ void main()
         comp_12.append(x_6->k);
     }
             SNK_DROP(withs);
-    py::print(comp_12);  SNK_KEEP(comp_12); SNK_DROP(comp_12); SNK_CHECK_GC(226);
+    py::print(comp_12);  SNK_DROP(comp_12); SNK_CHECK_GC(226);
     list<Runtime*> comp_13;  SNK_KEEP(comp_13);
     for (std::int64_t i_7 = 100; i_7 < 105; ) {  SNK_GC_POLL(227);
         const std::int64_t i_end_1_7 = py::range_block_end(i_7, 105, 1);
@@ -540,7 +539,7 @@ void main()
         comp_14.append(x_7->k);
     }
             SNK_DROP(runtime);
-    py::print(comp_14);  SNK_KEEP(comp_14); SNK_DROP(comp_14); SNK_CHECK_GC(228);
+    py::print(comp_14);  SNK_DROP(comp_14); SNK_CHECK_GC(228);
     list<Makes*> comp_15;  SNK_KEEP(comp_15);
     for (std::int64_t i_8 = 100; i_8 < 105; ) {  SNK_GC_POLL(229);
         const std::int64_t i_end_1_8 = py::range_block_end(i_8, 105, 1);
@@ -557,7 +556,7 @@ void main()
         comp_16.append(x_8->k);
     }
             SNK_DROP(makes);
-    py::print(comp_16);  SNK_KEEP(comp_16); SNK_DROP(comp_16); SNK_CHECK_GC(230);
+    py::print(comp_16);  SNK_DROP(comp_16); SNK_CHECK_GC(230);
     list<Control*> comp_17;  SNK_KEEP(comp_17);
     for (std::int64_t i_9 = 100; i_9 < 105; ) {  SNK_GC_POLL(231);
         const std::int64_t i_end_1_9 = py::range_block_end(i_9, 105, 1);
@@ -575,7 +574,7 @@ void main()
         comp_18.append(x_9->k);
     }
             SNK_DROP(control);
-    py::print(comp_18);  SNK_KEEP(comp_18); SNK_DROP(comp_18); SNK_CHECK_GC(232);
+    py::print(comp_18);  SNK_DROP(comp_18); SNK_CHECK_GC(232);
 }
 
 // step_without_alloc.py's top, which the initialisation runs.

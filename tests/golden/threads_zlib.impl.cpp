@@ -41,8 +41,7 @@ void pack(Int seed)
                         py::own::add<1>(py::small(i * i) * seed, py::small(turn)), Int(251)),
                         py::Asked{comp_own_1});
             }
-            bytes tmp_1 = bytes::of_ints(comp);
-                    SNK_KEEP(tmp_1, comp); SNK_DROP(comp); SNK_CHECK(13);
+            bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK(13);
             bytes value_1 = tmp_1 * 40;  SNK_DROP(tmp_1); SNK_CHECK(13);
             bytes data = value_1;  SNK_KEEP(data);
             bytes packed = ::snk::zlib::compress(data, py::small(1 + turn * 2), 15);
@@ -96,12 +95,12 @@ void churn(Int rounds)
                     (str) tmp_1);
     if (n_cut_1) {
         py::RangeLoop<true> n_range_1 = py::RangeLoop<true>(n_from_1, n_to_1, 1);
-                SNK_KEEP(n_range_1, n_from_1, n_to_1); SNK_GC();
+                SNK_KEEP(n_range_1); SNK_GC();
         Int n_big_1;  SNK_KEEP(n_big_1);
         for (; n_range_1.next(n_big_1); ) {
                     SNK_KEEP(n_big_1); SNK_KEEP_MOVED(n_range_1); SNK_GC_POLL(24);
             // L25: kept.append([str(n), str(n + 1)])
-            str tmp_1 = py::to_str(n_big_1);  SNK_KEEP(tmp_1, n_big_1); SNK_CHECK(25);
+            str tmp_1 = py::to_str(n_big_1);  SNK_KEEP(tmp_1); SNK_CHECK(25);
             str tmp_2 = py::to_str(n_big_1 + 1);  SNK_CHECK(25);
             py::load_global(threads_zlib::kept).append(list<str>{tmp_1, tmp_2});  SNK_DROP(tmp_1);
             if (py::len(py::load_global(threads_zlib::kept)) > 50) {
@@ -278,7 +277,7 @@ void snk_h_top()
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 50);
     } SNK_END_TRY
-    py::print(snk_u, comp_3);  SNK_KEEP(snk_u); SNK_GC();
+    py::print(snk_u, comp_3);  SNK_GC();
     // L51: last = shared.flush()
     bytes flush_1 = py::load_global(threads_zlib::shared)->flush(4);  SNK_CHECK(51);
     py::store_global(threads_zlib::last, py::stored_own_global<bytes>(flush_1));  SNK_CHECK(51);
@@ -290,7 +289,7 @@ void snk_h_top()
             SNK_KEEP(decompress_2); SNK_CHECK_GC(52);
     bool snk_u_2 = decompress_2 == py::bytes_literal<"%">() * 600;
             SNK_DROP(decompress_2); SNK_GC();
-    py::print(snk_u_1, snk_u_2);  SNK_KEEP(snk_u_1); SNK_GC();
+    py::print(snk_u_1, snk_u_2);  SNK_GC();
 }
 
 // The module's initialisation (threads_zlib.py's top): it runs once, at the first import of the

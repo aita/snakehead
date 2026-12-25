@@ -131,18 +131,15 @@ void main()
     // L48: print(c == c, c != c, c == Chosen(None), c == Chosen(1), Chosen(1) == c, Chosen(1) ==
     //         Chosen(1))
     bool eq_6 = py::asked<false>(c, c, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(c); SNK_CHECK_GC(48);
+            SNK_CHECK_GC(48);
     bool ne_3 = py::asked<true>(c, c, [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
-            SNK_KEEP(c); SNK_CHECK_GC(48);
+            SNK_CHECK_GC(48);
     bool eq_7 = py::asked<false>(c, py::init(py::make<Chosen>(), Optional<Int>{py::nothing}),
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(c); SNK_CHECK_GC(48);
+            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(48);
     bool eq_8 = py::asked<false>(c, py::init(py::make<Chosen>(), Optional<Int>{py::some, 1}),
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(c); SNK_CHECK_GC(48);
+            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(48);
     bool eq_9 = py::asked<false>(py::init(py::make<Chosen>(), Optional<Int>{py::some, 1}), c,
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(c); SNK_CHECK_GC(48);
+            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(48);
     bool eq_10 = py::asked<false>(py::init(py::make<Chosen>(), Optional<Int>{py::some, 1}),
             py::init(py::make<Chosen>(), Optional<Int>{py::some, 1}),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(48);
@@ -150,33 +147,29 @@ void main()
     Last* e = py::init(py::make<Last>(), Optional<Int>{py::nothing});  SNK_KEEP(e);
     // L50: print(e == e, e != e, e == Last(None), e == Last(1), Last(1) == e, Last(1) == Last(1))
     bool eq_11 = py::asked<false>(e, e, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(e); SNK_CHECK_GC(50);
+            SNK_CHECK_GC(50);
     bool ne_4 = py::asked<true>(e, e, [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
-            SNK_KEEP(e); SNK_CHECK_GC(50);
+            SNK_CHECK_GC(50);
     bool eq_12 = py::asked<false>(e, py::init(py::make<Last>(), Optional<Int>{py::nothing}),
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(e); SNK_CHECK_GC(50);
+            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(50);
     bool eq_13 = py::asked<false>(e, py::init(py::make<Last>(), Optional<Int>{py::some, 1}),
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(e); SNK_CHECK_GC(50);
+            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(50);
     bool eq_14 = py::asked<false>(py::init(py::make<Last>(), Optional<Int>{py::some, 1}), e,
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(e); SNK_CHECK_GC(50);
+            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(50);
     bool eq_15 = py::asked<false>(py::init(py::make<Last>(), Optional<Int>{py::some, 1}),
             py::init(py::make<Last>(), Optional<Int>{py::some, 1}),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_DROP(e); SNK_CHECK_GC(50);
     py::print(eq_11, ne_4, eq_12, eq_13, eq_14, eq_15);  SNK_GC();
     // L51: print([d].count(d), a in [Draft(2), a], [Draft(1), c].index(c))
-    Int tmp_1 = py::py_count(list<Dropped*>{d}, d);
-            SNK_KEEP(tmp_1, d); SNK_DROP(d); SNK_CHECK_GC(51);
+    Int tmp_1 = py::py_count(list<Dropped*>{d}, d);  SNK_KEEP(tmp_1); SNK_DROP(d); SNK_CHECK_GC(51);
     bool tmp_2 =
             py::py_contains(list<Draft*>{py::init(py::make<Draft>(), Optional<Int>{py::some, 2}),
-            a}, a);  SNK_KEEP(a); SNK_DROP(a); SNK_CHECK_GC(51);
+            a}, a);  SNK_DROP(a); SNK_CHECK_GC(51);
     Int tmp_3 =
             py::py_index(list<Draft*>{py::init(py::make<Draft>(), Optional<Int>{py::some, 1}), c},
-            c);  SNK_KEEP(tmp_3, c); SNK_DROP(c); SNK_CHECK_GC(51);
-    py::print(tmp_1, tmp_2, tmp_3);  SNK_KEEP(tmp_1, tmp_3); SNK_CHECK_GC(51);
+            c);  SNK_KEEP(tmp_3); SNK_DROP(c); SNK_CHECK_GC(51);
+    py::print(tmp_1, tmp_2, tmp_3);  SNK_CHECK_GC(51);
 }
 
 // eq_declined_dropped.py's top, which the initialisation runs.

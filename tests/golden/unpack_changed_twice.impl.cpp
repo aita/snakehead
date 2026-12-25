@@ -47,7 +47,7 @@ void main()
         comp.append(s.sorted());
     }
             SNK_DROP(sets);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(12);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(12);
 }
 
 // unpack_changed_twice.py's top, which the initialisation runs.

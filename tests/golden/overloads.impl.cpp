@@ -142,16 +142,16 @@ void main()
             SNK_CHECK(65);
     double tmp_4 = py::overload_member<0>(scale_4, "scale", "float", "float|int");
             SNK_CHECK_GC(65);
-    py::print(tmp_1, tmp_2, tmp_3, tmp_4);  SNK_KEEP(tmp_1, tmp_3); SNK_CHECK_GC(65);
+    py::print(tmp_1, tmp_2, tmp_3, tmp_4);  SNK_CHECK_GC(65);
     // L66: v = parse("12", True)
     std::variant<double, Int, str> parse_1 =
             overloads::parse(std::variant<Int, str>{std::in_place_index<1>, "12"}, true);
             SNK_KEEP(parse_1); SNK_CHECK(66);
     SNK_REQUIRE(
             (py::union_holds<std::variant<Int, str>>(parse_1, "parse", "int | str", "float|int|str",
-            py::detail::NarrowForm::overload)), 66);  SNK_KEEP(parse_1); SNK_GC();
+            py::detail::NarrowForm::overload)), 66);  SNK_GC();
     std::variant<Int, str> v = py::union_cast<std::variant<Int, str>>(parse_1);
-            SNK_KEEP(v, parse_1); SNK_DROP(parse_1); SNK_GC();
+            SNK_KEEP(v); SNK_DROP(parse_1); SNK_GC();
     // L67: print(v, parse(7) + 1, parse(text="ab", as_int=False))
     std::variant<double, Int, str> parse_2 =
             overloads::parse(std::variant<Int, str>{std::in_place_index<0>, 7}, true);
@@ -163,10 +163,10 @@ void main()
             SNK_KEEP(parse_3); SNK_CHECK(67);
     SNK_REQUIRE(
             (py::union_holds<std::variant<Int, str>>(parse_3, "parse", "int | str", "float|int|str",
-            py::detail::NarrowForm::overload)), 67);  SNK_KEEP(parse_3); SNK_GC();
+            py::detail::NarrowForm::overload)), 67);  SNK_GC();
     py::print(overloads::union_text_(v), tmp_5 + 1,
             overloads::union_text_(py::union_cast<std::variant<Int, str>>(parse_3)));
-            SNK_KEEP(parse_3); SNK_DROP(parse_3, v); SNK_CHECK_GC(67);
+            SNK_DROP(parse_3, v); SNK_CHECK_GC(67);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

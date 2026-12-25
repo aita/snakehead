@@ -105,7 +105,7 @@ std::pair<Int, Int> size(str s)
     str b = unpacked27_4.unchecked(1);  SNK_KEEP(b); SNK_DROP(unpacked27_4);
     // L28: return int(a), int(b)
     Int tmp_1 = py::parse_int(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-    Int tmp_2 = py::parse_int(b);  SNK_KEEP(tmp_2, b); SNK_DROP(b); SNK_CHECK_GC(28);
+    Int tmp_2 = py::parse_int(b);  SNK_KEEP(tmp_2); SNK_DROP(b); SNK_CHECK_GC(28);
     return {tmp_1, tmp_2};
 }
 
@@ -128,7 +128,7 @@ void attempt(Int k)
                     (list<std::pair<str, Int>>) items56_12, (std::pair<str, Int>) part_item_7,
                     (list<Int>) unpacked58_12, (list<Int>) comp, (Int) x, (list<Int>) unpacked60_12,
                     (str) tmp_1);
-    tuple_of<Int> t = py::to_tuple(xs);  SNK_KEEP(t, xs); SNK_GC();
+    tuple_of<Int> t = py::to_tuple(xs);  SNK_KEEP(t); SNK_GC();
     dict<str, Int> d = dict<str, Int>{{"a", 1}, {"b", 2}, {"c", 3}};  SNK_KEEP(d);
     list<Int> one{1};  SNK_KEEP(one);
     SNK_TRY {
@@ -334,7 +334,7 @@ void attempt(Int k)
                 b = items52_12.unchecked(1);  SNK_KEEP(b); SNK_DROP(items52_12);
             } else if (k == 8) {
                 Iterator<Int>* unpacked54_12 = py::iter_list(one);
-                        SNK_KEEP(unpacked54_12, one); SNK_GC();
+                        SNK_KEEP(unpacked54_12); SNK_GC();
                 list<Int> items54_12;  SNK_KEEP(items54_12);
                 Int part_item_6;  SNK_KEEP(part_item_6);
                 // L54: a, b = iter(one)
@@ -435,11 +435,11 @@ void attempt(Int k)
             }
                     SNK_DROP(c, e);
         }
-        py::print("no error", k);  SNK_KEEP(k); SNK_CHECK_GC(61);
+        py::print("no error", k);  SNK_CHECK_GC(61);
     } SNK_EXCEPT(ValueError, err) {
         // L63: print(k, err)
         str tmp_1 = py::exception_str(err);  SNK_KEEP(tmp_1); SNK_CHECK_GC(63);
-        py::print(k, tmp_1);  SNK_KEEP(k, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(63);
+        py::print(k, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(63);
     } SNK_END_TRY
 }
 
@@ -471,7 +471,7 @@ void main()
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     // L67: print(size("3x4"))
     std::pair<Int, Int> size_1 = unpack_counted::size("3x4");  SNK_KEEP(size_1); SNK_CHECK_GC(67);
-    py::print(size_1);  SNK_KEEP(size_1); SNK_CHECK_GC(67);
+    py::print(size_1);  SNK_CHECK_GC(67);
     P* p = py::init(p_obj.make());  SNK_KEEP(p); SNK_GC();
     list<Int> unpacked69_4{5, 6};  SNK_KEEP(unpacked69_4);
     if (py::len(unpacked69_4) < 2) {
@@ -525,7 +525,7 @@ void main()
     Int unpacked73_2 = unpacked73_4.unchecked(1);  SNK_KEEP(unpacked73_2);
     xs.set_unchecked(0, unpacked73);
     xs.set_unchecked(1, unpacked73_2);
-    py::print(a, b, xs);  SNK_KEEP(a, b, xs); SNK_CHECK_GC(74);
+    py::print(a, b, xs);  SNK_CHECK_GC(74);
     {
         auto&& held = list<list<Int>>{list<Int>{1, 2}, list<Int>{3, 4}};  SNK_KEEP(held);
         for (list<Int> item75_8 : held) {  SNK_KEEP(item75_8); SNK_GC_POLL(75);
@@ -570,7 +570,7 @@ void main()
             comp.append(i_2 * j_2);
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_CHECK_GC(77);
+    py::print(comp);  SNK_CHECK_GC(77);
     auto held_3 = std::pair<list<Int>, Int>{list<Int>{7, 8}, 9};  SNK_KEEP(held_3);
     auto& [unpacked78, unpacked78_2] = held_3;
     list<Int> unpacked78_5 = unpacked78;  SNK_KEEP(unpacked78_5);
@@ -589,7 +589,7 @@ void main()
     Int m = unpacked78_5.unchecked(0);  SNK_KEEP(m);
     Int n = unpacked78_5.unchecked(1);  SNK_KEEP(n);
     Int o = unpacked78_2;  SNK_KEEP(o);
-    py::print(m, n, o);  SNK_KEEP(m, n, o); SNK_CHECK_GC(79);
+    py::print(m, n, o);  SNK_CHECK_GC(79);
     list<Int> unpacked80_4{1, 2, 3};  SNK_KEEP(unpacked80_4);
     if (py::len(unpacked80_4) < 3) {
         // L80: _, y, _ = [1, 2, 3]
@@ -606,7 +606,7 @@ void main()
     Int unpacked80 = unpacked80_4.unchecked(0);  SNK_KEEP(unpacked80);
     Int y = unpacked80_4.unchecked(1);  SNK_KEEP(y);
     Int _ = unpacked80_4.unchecked(2);  SNK_KEEP(_);
-    py::print(y);  SNK_KEEP(y); SNK_CHECK_GC(81);
+    py::print(y);  SNK_CHECK_GC(81);
     dict<str, Int> unpacked82_4 = dict<str, Int>{{"k", 1}, {"v", 2}};  SNK_KEEP(unpacked82_4);
     if (py::len(unpacked82_4) < 2) {
         // L82: k, v = {"k": 1, "v": 2}
@@ -640,11 +640,11 @@ void main()
     }
     str k = items82_4.unchecked(0);  SNK_KEEP(k);
     str v = items82_4.unchecked(1);  SNK_KEEP(v);
-    py::print(k, v);  SNK_KEEP(k, v); SNK_CHECK_GC(83);
+    py::print(k, v);  SNK_CHECK_GC(83);
     // L84: f, g = map(int, "7 8".split())
     fn<Int(str)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
     Iterator<Int>* unpacked84_4 = py::map_iter(snk_u, py::iter_list(str("7 8").split()));
-            SNK_KEEP(unpacked84_4, snk_u); SNK_CHECK_GC(84);
+            SNK_KEEP(unpacked84_4); SNK_CHECK_GC(84);
     list<Int> items84_4;  SNK_KEEP(items84_4);
     Int part_item_2;  SNK_KEEP(part_item_2);
     // L84: f, g = map(int, "7 8".split())
@@ -669,7 +669,7 @@ void main()
     }
     Int f = items84_4.unchecked(0);  SNK_KEEP(f);
     Int g = items84_4.unchecked(1);  SNK_KEEP(g);
-    py::print(f, g);  SNK_KEEP(f, g); SNK_CHECK_GC(85);
+    py::print(f, g);  SNK_CHECK_GC(85);
     list<Int> unpacked86_4{3, 4};  SNK_KEEP(unpacked86_4);
     if (py::len(unpacked86_4) < 2) {
         // L86: a, a = [3, 4]
@@ -685,7 +685,7 @@ void main()
     }
     Int unpacked86 = unpacked86_4.unchecked(0);  SNK_KEEP(unpacked86);
     a = unpacked86_4.unchecked(1);  SNK_KEEP(a);
-    py::print(a);  SNK_KEEP(a); SNK_CHECK_GC(87);
+    py::print(a);  SNK_CHECK_GC(87);
     list<Int> unpacked88_4 = set<Int>{9, 8}.sorted();  SNK_KEEP(unpacked88_4); SNK_GC();
     if (py::len(unpacked88_4) < 2) {
         // L88: q, r = sorted({9, 8})

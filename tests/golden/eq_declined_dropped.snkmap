@@ -38,9 +38,9 @@ f 97 107 38 __eq__
 126 46 print(a == a, a != a, a == Asking(None))
 130 47 c = Chosen(None)
 133 48 print(c == c, c != c, c == Chosen(None), c == Chosen(1), Chosen(1) == c, Chosen(1) == Chosen(1))
-150 49 e = Last(None)
-152 50 print(e == e, e != e, e == Last(None), e == Last(1), Last(1) == e, Last(1) == Last(1))
-171 51 print([d].count(d), a in [Draft(2), a], [Draft(1), c].index(c))
-f 111 180 42 main
-183 54 main()
-f 184 188 1 <module>
+147 49 e = Last(None)
+149 50 print(e == e, e != e, e == Last(None), e == Last(1), Last(1) == e, Last(1) == Last(1))
+165 51 print([d].count(d), a in [Draft(2), a], [Draft(1), c].index(c))
+f 111 173 42 main
+176 54 main()
+f 177 181 1 <module>

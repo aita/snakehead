@@ -84,7 +84,6 @@ void snk_h_top()
             str quote_from_bytes_1 = ::snk::urllib::parse::quote_from_bytes(tmp_2, "?=");
                     SNK_CHECK(6);
             py::print(quote_1, quote_2, quote_plus_1, quote_3, quote_from_bytes_1);
-                    SNK_KEEP(quote_1, quote_2, quote_3, quote_plus_1);
                     SNK_DROP(quote_1, quote_2, quote_3, quote_plus_1); SNK_CHECK(6);
             // L7: print(unquote(quote(s)) == s, parse.unquote_plus(parse.quote_plus(s)) == s,
             //         parse.unquote_to_bytes(quote(s)))
@@ -123,8 +122,7 @@ void snk_h_top()
     str unquote_3 = ::snk::urllib::parse::unquote("%FF", "utf-8", "ignore");  SNK_CHECK(8);
     str snk_u = py::repr(unquote_3);  SNK_KEEP(snk_u); SNK_GC();
     str unquote_4 = ::snk::urllib::parse::unquote("%e9", "latin-1", "replace");  SNK_CHECK(8);
-    py::print(unquote_2, snk_u, unquote_4);
-            SNK_KEEP(snk_u, unquote_2); SNK_DROP(snk_u, unquote_2); SNK_CHECK_GC(8);
+    py::print(unquote_2, snk_u, unquote_4);  SNK_DROP(snk_u, unquote_2); SNK_CHECK_GC(8);
     // L9: print(quote("café", encoding="latin-1"), quote("aあ", encoding="ascii",
     //         errors="replace"))
     str quote_6 = ::snk::urllib::parse::quote(
@@ -134,7 +132,7 @@ void snk_h_top()
     str quote_7 = ::snk::urllib::parse::quote(
             std::variant<bytes, str>{std::in_place_index<1>, "aあ"}, "/",
             Optional<str>{py::some, "ascii"}, Optional<str>{py::some, "replace"});  SNK_CHECK(9);
-    py::print(quote_6, quote_7);  SNK_KEEP(quote_6); SNK_DROP(quote_6); SNK_CHECK_GC(9);
+    py::print(quote_6, quote_7);  SNK_DROP(quote_6); SNK_CHECK_GC(9);
     // L10: print(urlencode({"q": "a b", "lang": "ja"}), urlencode({"page": 2, "size": 50}),
     //         urlencode({"x": 1.5}))
     str urlencode_1 = ::snk::urllib::parse::urlencode<str>(
@@ -146,8 +144,7 @@ void snk_h_top()
     str urlencode_3 = ::snk::urllib::parse::urlencode<double>(dict<str, double>{{"x", 1.5}}, false,
             "", Optional<str>{py::nothing}, Optional<str>{py::nothing});  SNK_CHECK(10);
     py::print(urlencode_1, urlencode_2, urlencode_3);
-            SNK_KEEP(urlencode_1, urlencode_2); SNK_DROP(urlencode_1, urlencode_2);
-            SNK_CHECK_GC(10);
+            SNK_DROP(urlencode_1, urlencode_2); SNK_CHECK_GC(10);
     std_urllib_parse::query = py::stored_global<str>("a=1&b=&c=%20+x&a=2&d");
     // L12: print(parse.parse_qs(query), parse.parse_qsl(query, keep_blank_values=True),
     //         parse.parse_qsl("a=1;b=2", separator=";"))
@@ -161,7 +158,7 @@ void snk_h_top()
             ::snk::urllib::parse::parse_qsl("a=1;b=2", false, false, "utf-8", "replace",
             Optional<Int>{py::nothing}, ";");  SNK_CHECK(12);
     py::print(parse_qs_1, parse_qsl_1, parse_qsl_2);
-            SNK_KEEP(parse_qs_1, parse_qsl_1); SNK_DROP(parse_qs_1, parse_qsl_1); SNK_CHECK_GC(12);
+            SNK_DROP(parse_qs_1, parse_qsl_1); SNK_CHECK_GC(12);
     {
         auto&& held_2 = list<str>{"a=1&d", "&"};  SNK_KEEP(held_2);
         for (str bad_item_1 : held_2) {  SNK_KEEP(bad_item_1); SNK_GC();
@@ -187,7 +184,7 @@ void snk_h_top()
     } SNK_EXCEPT(ValueError, e) {
         // L21: print(e)
         str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(21);
-        py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(21);
+        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(21);
     } SNK_END_TRY
 
     std_urllib_parse::URL = py::stored_global<str>(
@@ -242,7 +239,7 @@ void snk_h_top()
     ::snk::urllib::parse::DefragResult* urldefrag_2 = ::snk::urllib::parse::urldefrag("a/b");
             SNK_KEEP(urldefrag_2); SNK_CHECK(31);
     py::print(urldefrag_1, urldefrag_2->geturl());
-            SNK_KEEP(urldefrag_1); SNK_DROP(urldefrag_1, urldefrag_2); SNK_CHECK_GC(31);
+            SNK_DROP(urldefrag_1, urldefrag_2); SNK_CHECK_GC(31);
     {
         auto&& held_3 = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -277,7 +274,7 @@ void snk_h_top()
             str ref_2 = std_urllib_parse::ref;
             str urljoin_1 = ::snk::urllib::parse::urljoin("http://a/b/c/d;p?q", ref_2, true);
                     SNK_CHECK(34);
-            py::print(snk_u_1, urljoin_1);  SNK_KEEP(snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(34);
+            py::print(snk_u_1, urljoin_1);  SNK_DROP(snk_u_1); SNK_CHECK(34);
         }
     }
     {

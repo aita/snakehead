@@ -189,11 +189,11 @@ Int inner_closure_1::operator()(P2* a, P2* b)
 
     if (a->x > b->x) {
         // L38: return f(b, a)
-        Int result_1 = f(b, a);  SNK_KEEP(result_1, b, a); SNK_CHECK_GC(38);
+        Int result_1 = f(b, a);  SNK_KEEP(result_1); SNK_CHECK_GC(38);
         return result_1;
     }
     // L39: return f(a, b)
-    Int result_2 = f(a, b);  SNK_KEEP(result_2, a, b); SNK_DROP(a, b); SNK_CHECK_GC(39);
+    Int result_2 = f(a, b);  SNK_KEEP(result_2); SNK_DROP(a, b); SNK_CHECK_GC(39);
     return result_2;
 }
 
@@ -228,8 +228,7 @@ void main()
     Int get_1 = b->get();  SNK_KEEP(get_1); SNK_CHECK(105);
     Int val_1 = b->val();  SNK_KEEP(val_1); SNK_DROP(b); SNK_CHECK(105);
     str get_2 = py::init(box_obj_1.make(), "s")->get();  SNK_KEEP(get_2); SNK_CHECK_GC(105);
-    py::print(get_1, val_1, get_2);
-            SNK_KEEP(get_1, get_2, val_1); SNK_DROP(get_2); SNK_CHECK_GC(105);
+    py::print(get_1, val_1, get_2);  SNK_DROP(get_2); SNK_CHECK_GC(105);
     auto held = std::pair<P2*, P2*>{py::init_rooted(py::make<P2>(), 1),
             py::init_rooted(py::make<P2>(), 5)};  SNK_KEEP(held); SNK_GC();
     auto& [p, q] = held;
@@ -239,7 +238,7 @@ void main()
     P2* plus_1 = p->plus(q);  SNK_CHECK(107);
     Int snk_u = plus_1->x;  SNK_KEEP(snk_u);
     bool eq_1 = p->eq_(q);  SNK_CHECK(107);
-    py::print(dist_1, dist_2, snk_u, eq_1);  SNK_KEEP(dist_1, dist_2, snk_u); SNK_CHECK_GC(107);
+    py::print(dist_1, dist_2, snk_u, eq_1);  SNK_CHECK_GC(107);
     HasDist* h = hasdist_of_obj.make(p);  SNK_KEEP(h); SNK_GC();
     // L109: print(h.dist(q))
     Int dist_3 = h->dist(q);  SNK_DROP(h); SNK_CHECK(109);
@@ -270,7 +269,7 @@ void main()
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(114);
-    py::print(result_1, comp);  SNK_KEEP(result_1, comp); SNK_DROP(comp); SNK_CHECK_GC(114);
+    py::print(result_1, comp);  SNK_DROP(comp); SNK_CHECK_GC(114);
     grand_obj.make()->fail();  SNK_CHECK_GC(115);
 }
 

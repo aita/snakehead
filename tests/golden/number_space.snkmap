@@ -27,14 +27,14 @@ l 73 76
 f 64 78 19 as_float
 81 26 def show(c: str) -> None:
 87 27 print(repr(c), c.isspace(), len((c + "5" + c).strip()))
-89 28 for s in (c + "5", "5" + c, " " + c + "5 ", c + "\u0665", "5" + c + "5"):   # (U+0665: an Arabic 5)
-95 29 print("  ", as_int(s), "|", as_base(s, 16), "|", as_base(s, 0), "|", as_float(s))
-104 30 big = "123456789012345678901234567890"
-106 31 print("  ", as_int(c + big), "|", as_base(big + c, 16))
-f 82 111 26 show
-114 34 def main() -> None:
-118 35 for code in (0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x85, 0xA0, 0x1680, 0x2003,
-147 37 show(chr(code))
-f 115 151 34 main
-154 40 main()
-f 155 159 1 <module>
+88 28 for s in (c + "5", "5" + c, " " + c + "5 ", c + "\u0665", "5" + c + "5"):   # (U+0665: an Arabic 5)
+94 29 print("  ", as_int(s), "|", as_base(s, 16), "|", as_base(s, 0), "|", as_float(s))
+102 30 big = "123456789012345678901234567890"
+104 31 print("  ", as_int(c + big), "|", as_base(big + c, 16))
+f 82 108 26 show
+111 34 def main() -> None:
+115 35 for code in (0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x85, 0xA0, 0x1680, 0x2003,
+144 37 show(chr(code))
+f 112 148 34 main
+151 40 main()
+f 152 156 1 <module>

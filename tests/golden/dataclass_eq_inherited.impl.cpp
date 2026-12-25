@@ -43,7 +43,7 @@ SNK_SMALL void same(P* a, P* b)
     SNK_DEF("same", 18, void);  SNK_ROOTS(a, b);
 
     py::print(a->eq_(b), !a->eq_(b), py::py_eq(list<P*>{a}, list<P*>{b}));
-            SNK_KEEP(b); SNK_DROP(a, b); SNK_GC();
+            SNK_DROP(a, b); SNK_GC();
 }
 
 // dataclass_eq_inherited.py's top, which the initialisation runs.

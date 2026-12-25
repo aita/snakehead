@@ -360,7 +360,7 @@ void snk_h_top()
             comp.append(pop_1);
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(45);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(45);
     list<Job*> comp_2;  SNK_KEEP(comp_2);
     for (std::int64_t i = 0; i < 20; ) {  SNK_GC_POLL(46);
         const std::int64_t i_end_1 = py::range_block_end(i, 20, 1);
@@ -427,8 +427,7 @@ void snk_h_top()
         // L58: print(e, len(jobs))
         std::int64_t print_arg1_3 = py::len(std_heapq_objects::jobs).value();
         str print_text0_3 = py::exception_str(e);  SNK_KEEP(print_text0_3); SNK_CHECK_GC(58);
-        py::print(print_text0_3, print_arg1_3);
-                SNK_KEEP(print_text0_3); SNK_DROP(print_text0_3); SNK_CHECK_GC(58);
+        py::print(print_text0_3, print_arg1_3);  SNK_DROP(print_text0_3); SNK_CHECK_GC(58);
     } SNK_END_TRY
     // L59: xs = sorted([Job(n, "x") for n in [1, 3, 3, 5]])
     list<Job*> comp_3;  SNK_KEEP(comp_3);
@@ -439,7 +438,7 @@ void snk_h_top()
         }
     }
     list<Job*> tmp_2 = py::sorted_less(comp_3, lambda_closure_5{}, false);
-            SNK_KEEP(tmp_2, comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(59);
+            SNK_KEEP(tmp_2); SNK_DROP(comp_3); SNK_CHECK_GC(59);
     std_heapq_objects::xs = py::stored_global<list<Job*>>(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(59);
     std_heapq_objects::j = py::stored_global<Job*>(py::init(py::make<Job>(), 3, "new"));
     // L61: print(

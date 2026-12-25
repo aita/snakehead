@@ -300,7 +300,7 @@ void snk_h_top()
                 str print_arg2 = py::exception_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK(50);
                 str print_text1 = py::exception_str(e);  SNK_CHECK(50);
                 py::print(print_arg0, print_text1, print_arg2);
-                        SNK_KEEP(print_arg0, print_arg2); SNK_DROP(print_arg2); SNK_CHECK(50);
+                        SNK_DROP(print_arg2); SNK_CHECK(50);
             } SNK_END_TRY
         }
     }
@@ -320,8 +320,7 @@ void snk_h_top()
     Int snk_u = py::len(set<frozenset<Col>>{keyerror_enum_key::fs, keyerror_enum_key::t});
             SNK_KEEP(snk_u);
     set<Col> tmp_6 = py::set_of(list<Col>{Col::G});  SNK_KEEP(tmp_6); SNK_CHECK_GC(56);
-    py::print(snk_u, py::py_eq(tmp_6, set<Col>{Col::G}));
-            SNK_KEEP(snk_u, tmp_6); SNK_DROP(tmp_6); SNK_GC();
+    py::print(snk_u, py::py_eq(tmp_6, set<Col>{Col::G}));  SNK_DROP(tmp_6); SNK_GC();
 }
 
 // The module's initialisation (keyerror_enum_key.py's top): it runs once, at the first import of

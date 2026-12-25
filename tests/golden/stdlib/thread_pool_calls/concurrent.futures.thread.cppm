@@ -714,7 +714,7 @@ template <class T,
 {
     SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(ended);
 
-    fn(ended);  SNK_KEEP(ended); SNK_CHECK_GC(310);
+    fn(ended);  SNK_CHECK_GC(310);
     return Any();
 }
 
@@ -786,7 +786,7 @@ template <class A, class B, class T> Iterator<T>* _map2(ThreadPoolExecutor* exec
                     (Iterator<std::pair<A, B>>*) generator_1, (py::shadow::ErasedWide) held);
     // L343: [_submit2(executor, fn, x, y) for x, y in zip(xs, ys)], timeout, end_time)
     Iterator<std::pair<A, B>>* generator_1 = py::zip_iter(py::borrow(xs), py::borrow(ys));
-            SNK_KEEP(generator_1, xs, ys);
+            SNK_KEEP(generator_1);
     while (generator_1->next(item343_54)) {  SNK_KEEP(item343_54);
         auto held = item343_54;  SNK_KEEP(held);
         auto& [x, y] = held;

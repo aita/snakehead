@@ -153,13 +153,11 @@ void main()
                     list<Int> masked_1 = int_low_bits::masked(a, b);
                             SNK_KEEP(masked_1); SNK_CHECK(61);
                     list<Int> remainders_1 = int_low_bits::remainders(a, b);  SNK_CHECK(61);
-                    py::print(a, b, masked_1, remainders_1);
-                            SNK_KEEP(a, b, masked_1); SNK_CHECK(61);
+                    py::print(a, b, masked_1, remainders_1);  SNK_CHECK(61);
                     // L62: print(widths(a, b), one_value(a))
                     std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t> widths_1 =
                             int_low_bits::widths(a, b);  SNK_KEEP(widths_1); SNK_CHECK(62);
-                    py::print(widths_1, int_low_bits::one_value(a));
-                            SNK_KEEP(widths_1); SNK_CHECK(62);
+                    py::print(widths_1, int_low_bits::one_value(a));  SNK_CHECK(62);
                 }
             }
         }
@@ -178,7 +176,7 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             -3, {1u, 0u, 1024u}}; return py::bigint::constant_int(k); }()), 3);  SNK_CHECK(63);
-    py::print(comp, shifted_2);  SNK_KEEP(comp); SNK_CHECK_GC(63);
+    py::print(comp, shifted_2);  SNK_CHECK_GC(63);
     SNK_TRY {
         // L65: print(shifted(1, -1))
         Int shifted_3 = int_low_bits::shifted(1, -1);  SNK_CHECK(65);
@@ -186,7 +184,7 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L67: print("ValueError:", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
-        py::print("ValueError:", tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
+        py::print("ValueError:", tmp_1);  SNK_CHECK_GC(67);
     } SNK_END_TRY
     Rng* rng = py::init(rng_obj.make(),
             (
@@ -206,7 +204,7 @@ void main()
             sum_of_comp += item_1;  SNK_KEEP(sum_of_comp);
         }
     }
-    py::print(sum_of_comp, rng->state_);  SNK_KEEP(sum_of_comp); SNK_CHECK_GC(70);
+    py::print(sum_of_comp, rng->state_);  SNK_CHECK_GC(70);
     // L71: print([rng.below(n) for n in (1, -7, 2**40, 2**65, -(2**65))])
     list<Int> comp_2;  SNK_KEEP(comp_2);
     {
@@ -225,7 +223,7 @@ void main()
             comp_2.append(below_2);
         }
     }
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_CHECK_GC(71);
+    py::print(comp_2);  SNK_CHECK_GC(71);
     SNK_TRY {
         rng->below(0);  SNK_CHECK(73);
     } SNK_EXCEPT(ZeroDivisionError, e) {

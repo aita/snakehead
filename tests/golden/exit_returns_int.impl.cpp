@@ -150,13 +150,13 @@ void snk_h_top()
     }
     // L61: print(text("x"))
     str text_1 = exit_returns_int::text("x");  SNK_KEEP(text_1); SNK_CHECK_GC(61);
-    py::print(text_1);  SNK_KEEP(text_1); SNK_DROP(text_1); SNK_CHECK_GC(61);
+    py::print(text_1);  SNK_DROP(text_1); SNK_CHECK_GC(61);
     SNK_TRY {
         exit_returns_int::text("");  SNK_CHECK(63);
     } SNK_EXCEPT(KeyError, e) {
         // L65: print("out", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(65);
-        py::print("out", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(65);
+        py::print("out", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(65);
     } SNK_END_TRY
     // L66: items = Items()
     Items* items_1 = py::init_rooted(py::make<Items>());  SNK_KEEP(items_1); SNK_CHECK_GC(66);

@@ -157,8 +157,8 @@ template <class T> str g(T x)
 
     // L55: return f"{x!s}|{x!r:>4}|{x}|{x:z}"
     str _str_1 = x->str_();  SNK_ROOTS(x, _str_1, (str) tmp_1, (str) tmp_2, (str) _format_1);
-    str tmp_1 = str(repr_text(x));  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(55);
-    str tmp_2 = py::format_str(tmp_1, ">4");  SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = str(repr_text(x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
+    str tmp_2 = py::format_str(tmp_1, ">4");  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_GC();
     str _format_1 = x->format_("");  SNK_KEEP(_format_1); SNK_CHECK(55);
     str _format_2 = x->format_("z");  SNK_DROP(x); SNK_CHECK(55);
     return py::format(_str_1, "|", tmp_2, "|", _format_1, "|", _format_2);

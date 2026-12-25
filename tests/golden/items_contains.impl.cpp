@@ -75,7 +75,7 @@ void main()
     // L19: print(K(4) in d.keys(), 3 in d.values())
     K* snk_u = py::init(k_obj.make(), 4);  SNK_KEEP(snk_u); SNK_GC();
     dict<K*, Int> tmp_5 = d.keys_view().mapping();  SNK_KEEP(tmp_5); SNK_CHECK_GC(19);
-    bool tmp_6 = tmp_5.contains(snk_u);  SNK_KEEP(snk_u); SNK_DROP(snk_u, tmp_5); SNK_CHECK_GC(19);
+    bool tmp_6 = tmp_5.contains(snk_u);  SNK_DROP(snk_u, tmp_5); SNK_CHECK_GC(19);
     list<Int> tmp_7 = d.values_view().list();  SNK_KEEP(tmp_7); SNK_DROP(d); SNK_CHECK_GC(19);
     py::print(tmp_6, tmp_7.contains(3));  SNK_DROP(tmp_7); SNK_GC();
     dict<Int, Int> e = dict<Int, Int>{{1, 2}, {3, 4}};  SNK_KEEP(e);

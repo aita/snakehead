@@ -33,13 +33,13 @@ c 637 661 45 Bag_each
 703 49 def twice(self, n: int) -> Iterator[T]:
 749 50 for _ in range(n):
 754 51 yield from self.each()
-c 740 767 49 Bag_twice
-812 42 def __init__(self, items: list[T]) -> None:
-814 43 self.items = items
-818 45 def each(self) -> Iterator[T]:
-f 819 823 45 each
-826 49 def twice(self, n: int) -> Iterator[T]:
-f 827 831 49 twice
+c 740 766 49 Bag_twice
+811 42 def __init__(self, items: list[T]) -> None:
+813 43 self.items = items
+817 45 def each(self) -> Iterator[T]:
+f 818 822 45 each
+825 49 def twice(self, n: int) -> Iterator[T]:
+f 826 830 49 twice
 file generator_generic.impl.cpp generator_generic.py
 0 85 main()
 g 26
@@ -49,33 +49,33 @@ g 26
 44 14 return f"Point({self.x})"
 f 39 46 13 __repr__
 62 55 r = yield from last_of(xs)
-76 56 print("last", r)
-83 57 yield r * 10
-c 52 95 54 again
-122 60 def main() -> None:
-127 61 for n in each([1, 2, 3]):
-138 62 print(n)
-142 63 for s in each(["a", "b"]):
-145 64 print(s)
-149 65 for p in each([Point(1), Point(2)]):
-155 66 print(p, p.x)
-161 67 for v in again([4, 5]):
-164 68 print("again", v)
-168 69 for t in tagged([7, 8, 9]):
-172 70 print(t)
-173 71 if t == 8:
-174 72 break
-l 171 178
-l 179 180
-182 73 for k, v2 in pairs(["x", "y", "z"], [1.5, 2.5]):
-188 74 print(k, v2)
-194 75 for w in Bag(["p", "q"]).twice(2):
-199 76 print("bag", w)
-l 198 202
-l 203 204
-205 77 bag = Bag([1, 2])
-206 78 it = bag.each()
-208 79 print("bag next", next(it), next(it), next(it, 0))
-213 80 g = each([10, 20])
-215 81 print(next(g), next(g), next(g, -1))
-f 123 219 60 main
+75 56 print("last", r)
+82 57 yield r * 10
+c 52 94 54 again
+121 60 def main() -> None:
+126 61 for n in each([1, 2, 3]):
+137 62 print(n)
+141 63 for s in each(["a", "b"]):
+144 64 print(s)
+148 65 for p in each([Point(1), Point(2)]):
+154 66 print(p, p.x)
+160 67 for v in again([4, 5]):
+163 68 print("again", v)
+167 69 for t in tagged([7, 8, 9]):
+171 70 print(t)
+172 71 if t == 8:
+173 72 break
+l 170 177
+l 178 179
+181 73 for k, v2 in pairs(["x", "y", "z"], [1.5, 2.5]):
+187 74 print(k, v2)
+193 75 for w in Bag(["p", "q"]).twice(2):
+198 76 print("bag", w)
+l 197 201
+l 202 203
+204 77 bag = Bag([1, 2])
+205 78 it = bag.each()
+207 79 print("bag next", next(it), next(it), next(it, 0))
+211 80 g = each([10, 20])
+213 81 print(next(g), next(g), next(g, -1))
+f 122 217 60 main

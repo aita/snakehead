@@ -114,29 +114,29 @@ f 487 491 93 lines
 501 138 def main() -> None:
 519 139 c = Circle().set_scale(2.0).set_radius(5)
 523 140 print(c.show(), c.radius, c.grow().radius, c.show())
-531 141 d = Dot.make("dot").set_radius(9)
-537 142 print(d.show(), d.radius, d.me.radius, type(d.renamed("x")).__name__)
-549 143 found = d.find("x")
-559 144 if found is not None:
-561 145 print(found.radius, found.show())
-567 146 print(d.find("nope") is None, d.bigger(Dot("big").set_scale(50.0)).radius)
-584 147 s: Shape = d
-586 148 print(s.set_scale(1.0).show(), s.me.show(), Shape.make("s").set_scale(4.0).show())
-597 149 a = Shape("a").under(Shape("b").under(Shape("c")))
-602 150 print([n.name for n in a.chain()], len(a.twins()))
-615 151 with File() as f:
-623 152 print(f.write("hello"))
-l 616 625
-626 153 print(f.log)
-632 154 with File() as g, Resource() as h:
-647 155 g.write("x")
-648 156 h.log.append("y")
-l 644 649
-l 633 650
-652 157 print(g.log, h.log, [x for x in g.lines()])
-l 659 663
-l 664 665
-669 158 print(Vec.unit() + Vec(2, 3), Vec(1, 2).times(3))
-670 159 t = Tree(1, Tree(2), Tree(3, Tree(4)))
-676 160 print(t.total(), t.copy())
-f 502 680 138 main
+530 141 d = Dot.make("dot").set_radius(9)
+536 142 print(d.show(), d.radius, d.me.radius, type(d.renamed("x")).__name__)
+546 143 found = d.find("x")
+556 144 if found is not None:
+558 145 print(found.radius, found.show())
+564 146 print(d.find("nope") is None, d.bigger(Dot("big").set_scale(50.0)).radius)
+581 147 s: Shape = d
+583 148 print(s.set_scale(1.0).show(), s.me.show(), Shape.make("s").set_scale(4.0).show())
+593 149 a = Shape("a").under(Shape("b").under(Shape("c")))
+598 150 print([n.name for n in a.chain()], len(a.twins()))
+611 151 with File() as f:
+619 152 print(f.write("hello"))
+l 612 621
+622 153 print(f.log)
+628 154 with File() as g, Resource() as h:
+643 155 g.write("x")
+644 156 h.log.append("y")
+l 640 645
+l 629 646
+648 157 print(g.log, h.log, [x for x in g.lines()])
+l 655 659
+l 660 661
+663 158 print(Vec.unit() + Vec(2, 3), Vec(1, 2).times(3))
+664 159 t = Tree(1, Tree(2), Tree(3, Tree(4)))
+670 160 print(t.total(), t.copy())
+f 502 674 138 main

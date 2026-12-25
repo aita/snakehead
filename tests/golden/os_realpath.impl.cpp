@@ -70,7 +70,7 @@ void main()
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(23);
+            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(23);
     SNK_WITH(tmp_1, 23, ::snk::io::TextIOWrapper* f) {
                 SNK_KEEP(f);
         f->write("x");  SNK_CHECK(24);
@@ -101,14 +101,14 @@ void main()
         auto&& held_3 = os_realpath::PATHS + list<str>{"whole/deep"};  SNK_KEEP(held_3); SNK_GC();
         for (str p : held_3) {  SNK_KEEP(p); SNK_GC_POLL(29);
             // L30: print(repr(p), shown(os.path.realpath(ROOT + "/" + p), base))
-            str snk_u = py::repr(p);  SNK_KEEP(snk_u, p);
+            str snk_u = py::repr(p);  SNK_KEEP(snk_u);
             str realpath_1 = ::snk::os::path::realpath(
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                     py::format(os_realpath::ROOT, "/", p)},
                     std::variant<::snk::snakehead_osbase::AllowMissing*, bool>{
-                    std::in_place_index<1>, false});  SNK_KEEP(p); SNK_CHECK(30);
+                    std::in_place_index<1>, false});  SNK_CHECK(30);
             str shown_1 = os_realpath::shown(realpath_1, base);  SNK_CHECK(30);
-            py::print(snk_u, shown_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(30);
+            py::print(snk_u, shown_1);  SNK_DROP(snk_u); SNK_CHECK(30);
             SNK_TRY {
                 // L32: print("  strict", shown(os.path.realpath(ROOT + "/" + p, strict=True),
                 //         base))
@@ -116,7 +116,7 @@ void main()
                         std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                         py::format(os_realpath::ROOT, "/", p)},
                         std::variant<::snk::snakehead_osbase::AllowMissing*, bool>{
-                        std::in_place_index<1>, true});  SNK_KEEP(p); SNK_CHECK(32);
+                        std::in_place_index<1>, true});  SNK_CHECK(32);
                 str shown_2 = os_realpath::shown(realpath_2, base);  SNK_CHECK(32);
                 py::print("  strict", shown_2);  SNK_CHECK(32);
             } SNK_EXCEPT(OSError, e) {
@@ -127,13 +127,12 @@ void main()
                 Optional<Int> part_operand = py::os_error_errno(e);
                         SNK_KEEP(part_operand); SNK_CHECK(34);
                 Int part_chosen = py::truthy(part_operand) ? *part_operand : Int(0);
-                        SNK_KEEP(part_operand); SNK_DROP(part_operand);
+                        SNK_DROP(part_operand);
                 str strerror_1 = ::snk::os::strerror(part_chosen);
                         SNK_KEEP(strerror_1); SNK_CHECK(34);
                 str shown_3 = os_realpath::shown(tmp_2.replace(strerror_1, "..."), base);
-                        SNK_KEEP(strerror_1); SNK_DROP(strerror_1, tmp_2); SNK_CHECK(34);
-                py::print("  strict", snk_u_1, shown_3);
-                        SNK_KEEP(snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(34);
+                        SNK_DROP(strerror_1, tmp_2); SNK_CHECK(34);
+                py::print("  strict", snk_u_1, shown_3);  SNK_DROP(snk_u_1); SNK_CHECK(34);
             } SNK_END_TRY
             SNK_TRY {
                 // L36: print("  missing", shown(os.path.realpath(ROOT + "/" + p,
@@ -143,7 +142,7 @@ void main()
                         py::format(os_realpath::ROOT, "/", p)},
                         std::variant<::snk::snakehead_osbase::AllowMissing*, bool>{
                         std::in_place_index<0>, ::snk::snakehead_osbase::ALLOW_MISSING});
-                        SNK_KEEP(p); SNK_CHECK(36);
+                        SNK_CHECK(36);
                 str shown_4 = os_realpath::shown(realpath_3, base);  SNK_CHECK(36);
                 py::print("  missing", shown_4);  SNK_CHECK(36);
             } SNK_EXCEPT(OSError, e) {
@@ -154,13 +153,12 @@ void main()
                 Optional<Int> part_operand_2 = py::os_error_errno(e);
                         SNK_KEEP(part_operand_2); SNK_CHECK(38);
                 Int part_chosen_2 = py::truthy(part_operand_2) ? *part_operand_2 : Int(0);
-                        SNK_KEEP(part_operand_2); SNK_DROP(part_operand_2);
+                        SNK_DROP(part_operand_2);
                 str strerror_2 = ::snk::os::strerror(part_chosen_2);
                         SNK_KEEP(strerror_2); SNK_CHECK(38);
                 str shown_5 = os_realpath::shown(tmp_3.replace(strerror_2, "..."), base);
-                        SNK_KEEP(strerror_2); SNK_DROP(strerror_2, tmp_3); SNK_CHECK(38);
-                py::print("  missing", snk_u_2, shown_5);
-                        SNK_KEEP(snk_u_2); SNK_DROP(snk_u_2); SNK_CHECK(38);
+                        SNK_DROP(strerror_2, tmp_3); SNK_CHECK(38);
+                py::print("  missing", snk_u_2, shown_5);  SNK_DROP(snk_u_2); SNK_CHECK(38);
             } SNK_END_TRY
         }
     }

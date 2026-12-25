@@ -173,7 +173,7 @@ void main()
         comp.append(describe_1);
     }
             SNK_DROP(keys);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(68);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(68);
     std::variant<Color, Int> shade = std::variant<Color, Int>{std::in_place_index<0>, Color::RED};
             SNK_KEEP(shade);
     py::print(shade == std::variant<Color, Int>{std::in_place_index<0>, Color::RED},
