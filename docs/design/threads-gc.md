@@ -588,6 +588,49 @@ The fields of every other class are plain ones, and a store into one asks nothin
 `tests/cases/threads_unshared.py` has an object for each way to another thread, and `threads_unshared_bound.py` one more; with a rule of the
 walk left out the program ends with the fatal error (each of eight was tried).
 
+Under `--threads=racy` the proof holds as well, and takes away the two questions that racy keeps: the holder's header at the store of a
+reference, and whether a cycle marks before a list's change, where the list's elements are of such a class (`kept_apart`,
+core.hpp: a list that leads to an unshared class is itself reached by no other thread, or the walk had met the class). The second is asked
+all the same in a debug build and with a collection at every safe point, where a hole in the proof ends the program.
+
+**One thread left. Built** (`gc::one_thread_left`). A thread that reads the program's data while it loads leaves all of it shared for good,
+and each later store into a list took and let go its lock: two atomic read-modify-writes, which take longer than everything
+else the store does. While one thread alone is there nobody looks at a lock, so none is taken, and the bits that a promotion
+sets are set in two plain steps.
+
+- *Who says it.* The World's list of threads (`link`, `unlink`): with one in it, it is so.
+- *It becomes false* in `Thread.start()`, on the one thread, before the second exists. A lock is held inside one
+  operation, with no program code under it, so no operation that found it true is under way.
+- *It becomes true* when the last thread but one left the list, as the last thing it does: its region was handed over. The
+  thread that is left may be between a lock's two ends then. It took the lock with an atomic operation and lets it go as it took it
+  (`HeldLock` says whether there is one to let go). The flag is read with acquire, so the thread sees all that the other changed.
+- *A host's own threads* are in no list. `Handle::share()` and `begin_sharing()` say that there may be some, for good. One that enters
+  script code without either is the fatal error, now also in a program that has started a thread itself.
+- A read without the lock looks at the lock's word three times to see that nobody changed the list meanwhile. It looks at none then.
+
+`tests/cases/threads_one_left.py` goes from one thread to several and back; half of the random interleavings of
+`test_gc_concurrent.cpp` run so too.
+
+**What refers to nothing is published by a way of its own** (`promote_alone`): its page's bits, the header's bit and two counts, with no
+walk and no list. A cycle that marks has nothing to trace in it, so it is marked and not put with the grey ones. And while a cycle marks, each
+promotion added to the counts that all threads share and asked for a step of the collector at the next safe point; now each KiB
+promoted does.
+
+Against no threads, time of a frame (instructions in brackets), clang 18, `--release --no-debug`:
+
+| | lcg | entities | tiles | churn | pool |
+|---|---|---|---|---|---|
+| nothing shared, before | 1.07 (1.26) | 1.10 (1.41) | 0.90 (1.06) | 1.05 (1.03) | 1.12 (1.23) |
+| nothing shared | 1.01 (1.06) | 1.01 (1.02) | 0.96 (1.02) | 0.95 (0.96) | 1.04 (1.01) |
+| nothing shared, racy | 1.02 (1.00) | 1.01 (1.02) | 1.02 (1.07) | 1.04 (1.07) | 1.04 (1.04) |
+| `+held`, before | 1.55 | 1.10 | 4.12 | 5.18 | 1.92 |
+| `+held` | 1.42 (1.70) | 1.20 (1.53) | 1.58 (1.84) | 3.12 (3.48) | 1.70 (1.79) |
+| `+held`, racy | 1.17 (1.32) | 1.03 (1.09) | 1.02 (1.07) | 2.95 (3.50) | 1.20 (1.17) |
+
+(Before: 81d1ad664; the times move by some 5% from run to run, those of entities and pool by more. The memory of `churn` is part of its gain:
+under a host the shared heap was not collected at all.) `churn` stays the dear one: every object it makes goes into a shared list, so only a
+cycle of the shared heap frees it, and each frame writes to memory that the last one did not leave in the cache. Racy costs as much there.
+
 ## 10. Reads without the lock
 
 **The question.** Each operation of a shared container takes its lock, a read too. The lock's cache line

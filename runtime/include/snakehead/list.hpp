@@ -1299,6 +1299,17 @@ private:
     template <bool Element>
     SNAKEHEAD_INLINE Read read_once(const std::atomic<detail::LockWord>& lock, std::int64_t at, std::int64_t& n, void* out) const
     {
+        // (one thread left: nobody changes it meanwhile, and the word says nothing)
+        if (snakehead::gc::one_thread_left()) {
+            n = static_cast<std::int64_t>(o_->items.size_now());
+            if constexpr (Element) {
+                const std::int64_t i = at < 0 ? at + n : at;
+                if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+                    return Read::outside;
+                ::new (out) typename Slot::type(o_->items[static_cast<std::size_t>(i)]);
+            }
+            return Read::found;
+        }
         const detail::LockWord before = lock.load(std::memory_order_acquire);
         if ((before & detail::lock_state) != detail::lock_free) [[unlikely]]
             return Read::not_now;

@@ -237,8 +237,8 @@ void detail::other_thread_entered(const Context* c)
     const Context* first = nullptr;
     if (first_entered.compare_exchange_strong(first, c, std::memory_order_seq_cst) || first == c || all_shared.load(std::memory_order_acquire))
         return;
-    // (a started thread's own entries; and a program that leaves no variable to the main thread)
-    if (!one_thread_yet() && (threading::current() != nullptr || module_roots(true).empty()))
+    // (a started thread's own entries; and, once a host shared an object, of a program that leaves no variable to the main thread)
+    if (threading::current() != nullptr || (others_came() && module_roots(true).empty()))
         return;
     if (snakehead::gc::current_heap().state.apart)   // (a job's: nothing of the program's is shared with it)
         return;

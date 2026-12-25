@@ -813,6 +813,7 @@ public:
 #endif
         if (usable() && !anyones()) {
             detail::begin_sharing();
+            detail::others_come();
             detail::publish(c_->value);
             c_->shared.store(true, std::memory_order_release);
         }
@@ -889,7 +890,11 @@ namespace detail {
 }
 inline void begin_sharing() { detail::sharing_not_declared(); }   // (a program built without build(host_shares=True))
 #else
-inline void begin_sharing() { detail::begin_sharing(true); }
+inline void begin_sharing()
+{
+    detail::begin_sharing(true);
+    detail::others_come();
+}
 #endif
 // The module variables that no code of a started thread touches (the compiler's Thread_vars): the main thread's
 // region's roots for as long as no host asks for begin_sharing().

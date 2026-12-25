@@ -53,8 +53,17 @@ SNAKEHEAD_INLINE void lock_release(std::atomic<LockWord>& b, LockWord counted) n
     if ((b.exchange(free, std::memory_order_release) & lock_state) == lock_waited) [[unlikely]]
         lock_wake(b);
 }
+// While one thread is there an object's lock is not taken: nobody would look at it (snakehead::gc::one_thread_left(),
+// which becomes false in a call that makes the second thread, a Thread's start() or a host's begin_sharing() and
+// Handle::share(): so inside no operation that found it true).
+void others_come() noexcept;   // threads.cpp: a host's threads may be there from now on
+bool others_came() noexcept;
 SNAKEHEAD_INLINE void lock_take(HeldLock& h) noexcept
 {
+    if (snakehead::gc::one_thread_left()) {
+        h.b = nullptr;   // (nothing to let go)
+        return;
+    }
     lock_acquire(*h.b);
     h.before = held_locks;
     held_locks = &h;
@@ -201,7 +210,7 @@ public:
     Locked(const Locked&) = delete;
     Locked& operator=(const Locked&) = delete;
 
-    // (the object is shared, and its lock taken)
+    // Whether it is held here: the object is shared, and more than one thread may be there
     SNAKEHEAD_INLINE bool taken() const noexcept { return held_.b != nullptr; }
 
 private:

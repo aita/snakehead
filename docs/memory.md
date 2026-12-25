@@ -332,11 +332,11 @@ The five loads of `bench/host_frames`, time of a frame against the same load wit
 
 | | lcg | entities | tiles | churn | pool |
 |---|---|---|---|---|---|
-| `+started`: another thread was started and has ended | 1.03 | 1.10 | 1.02 | 0.92 | 1.10 |
-| `+held`: a second thread was given all the data and has read it | 1.53 | 1.16 | 3.77 | 3.78 | 1.97 |
+| nothing shared | 1.01 | 1.01 | 0.96 | 0.95 | 1.04 |
+| `+held`: a second thread was given all the data, has read it and has ended | 1.42 | 1.20 | 1.58 | 3.12 | 1.70 |
 
-So data that no other thread reaches costs little, and what a container's operation costs is the lock and the atomic accesses
-of a shared one. Counted in instructions: docs/design/threads-gc.md, section 9.
+So data that no other thread reaches costs next to nothing. Shared data costs its lookups, and an object made in each frame that goes into
+a shared container costs most (churn). While a second thread is alive each change of a shared container takes its lock as well: some 20 ns. Counted in instructions: docs/design/threads-gc.md, section 9.
 
 #### A shadow stack, measured
 

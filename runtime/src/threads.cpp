@@ -133,6 +133,7 @@ struct World {
     std::condition_variable resumed;   // the stop is over
     Record* first = nullptr;
     std::uint32_t threads = 0;         // in the list
+    bool others = false;               // a host's threads may be there as well, which are in no list
     std::atomic<bool> stopping{false};   // (written under the lock)
     bool withdrawn = false;
     PauseStats stats;
@@ -177,7 +178,8 @@ void link(World& w, Record* r)
     if (w.first != nullptr)
         w.first->prev = r;
     w.first = r;
-    ++w.threads;
+    if (++w.threads > 1)
+        snakehead::gc::several_threads_are(true);
 }
 
 void unlink(World& w, Record* r)
@@ -186,7 +188,8 @@ void unlink(World& w, Record* r)
     if (r->next != nullptr)
         r->next->prev = r->prev;
     r->prev = r->next = nullptr;
-    --w.threads;
+    if (--w.threads <= 1 && !w.others)
+        snakehead::gc::several_threads_are(false);
 }
 
 // The two ends of a wait take the lock only while a stop or a claim is under way: a call of C that takes a few
@@ -1231,6 +1234,20 @@ void read_again_after(int tries) noexcept
 }
 
 void lock_wake(std::atomic<LockWord>& b) noexcept { threading::unpark(&b, false); }
+
+void others_come() noexcept
+{
+    threading::World& w = threading::world();
+    std::lock_guard<std::mutex> hold(w.lock);
+    w.others = true;
+    snakehead::gc::several_threads_are(true);
+}
+bool others_came() noexcept
+{
+    threading::World& w = threading::world();
+    std::lock_guard<std::mutex> hold(w.lock);
+    return w.others;
+}
 
 std::atomic<LockWord>& global_lock(const void* p) noexcept
 {
