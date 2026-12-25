@@ -2123,52 +2123,52 @@ file errno_.impl.cpp ../../stdlib/errno.py
 1872 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
 1898 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
-465 22 class AllowMissing:
-477 40 class stat_result:
-519 134 class Environ:
-567 178 def __iter__(self) -> Iterator[str]:
-g 650
-651 178 def __iter__(self) -> Iterator[str]:
-g 716
-717 178 def __iter__(self) -> Iterator[str]:
-g 719
-720 178 def __iter__(self) -> Iterator[str]:
-g 722
-723 178 def __iter__(self) -> Iterator[str]:
-g 727
-728 178 def __iter__(self) -> Iterator[str]:
-g 730
-731 178 def __iter__(self) -> Iterator[str]:
+466 22 class AllowMissing:
+478 40 class stat_result:
+520 134 class Environ:
+568 178 def __iter__(self) -> Iterator[str]:
+g 643
+644 178 def __iter__(self) -> Iterator[str]:
+g 709
+710 178 def __iter__(self) -> Iterator[str]:
+g 712
+713 178 def __iter__(self) -> Iterator[str]:
+g 715
+716 178 def __iter__(self) -> Iterator[str]:
+g 720
+721 178 def __iter__(self) -> Iterator[str]:
+g 723
+724 178 def __iter__(self) -> Iterator[str]:
+g 751
+752 178 def __iter__(self) -> Iterator[str]:
+g 754
+755 178 def __iter__(self) -> Iterator[str]:
 g 758
 759 178 def __iter__(self) -> Iterator[str]:
-g 761
-762 178 def __iter__(self) -> Iterator[str]:
-g 765
-766 178 def __iter__(self) -> Iterator[str]:
-g 769
-770 178 def __iter__(self) -> Iterator[str]:
-g 774
-775 178 def __iter__(self) -> Iterator[str]:
+g 762
+763 178 def __iter__(self) -> Iterator[str]:
+g 767
+768 178 def __iter__(self) -> Iterator[str]:
+g 771
+772 178 def __iter__(self) -> Iterator[str]:
+g 775
+776 178 def __iter__(self) -> Iterator[str]:
 g 778
 779 178 def __iter__(self) -> Iterator[str]:
-g 782
-783 178 def __iter__(self) -> Iterator[str]:
-g 785
-786 178 def __iter__(self) -> Iterator[str]:
-g 788
-789 178 def __iter__(self) -> Iterator[str]:
+g 781
+782 178 def __iter__(self) -> Iterator[str]:
+g 784
+785 178 def __iter__(self) -> Iterator[str]:
 g 791
 792 178 def __iter__(self) -> Iterator[str]:
-g 798
-799 178 def __iter__(self) -> Iterator[str]:
+g 794
+795 178 def __iter__(self) -> Iterator[str]:
+g 797
+798 178 def __iter__(self) -> Iterator[str]:
 g 801
 802 178 def __iter__(self) -> Iterator[str]:
-g 804
-805 178 def __iter__(self) -> Iterator[str]:
-g 808
-809 178 def __iter__(self) -> Iterator[str]:
-g 813
-814 178 def __iter__(self) -> Iterator[str]:
+g 806
+807 178 def __iter__(self) -> Iterator[str]:
 file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1585 25 def __repr__(self) -> str:
 1587 26 return "os.path.ALLOW_MISSING"
@@ -2288,22 +2288,22 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 2028 106 raise os_error(r)
 2032 107 return stat_result()
 2036 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
-2048 222 def put(name: str, value: str) -> None:
-2053 223 if not name or "=" in name:
-2055 224 raise ValueError("illegal environment variable name")
-2059 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-2067 226 if r < 0:
-2069 227 raise os_error(r)
-2075 230 def remove(name: str) -> None:
-2081 231 none = b""
-2083 232 r = lib.sys_setenv(encode_path(name), none, 1)
-2089 233 if r < 0:
-2091 234 raise os_error(r)
-2101 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-2106 19 on_windows: bool = lib.sys_is_windows() != 0
-2110 29 ALLOW_MISSING = AllowMissing()
-2113 237 environ = Environ()
-2119 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+2044 222 def put(name: str, value: str) -> None:
+2049 223 if not name or "=" in name:
+2051 224 raise ValueError("illegal environment variable name")
+2055 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+2063 226 if r < 0:
+2065 227 raise os_error(r)
+2071 230 def remove(name: str) -> None:
+2077 231 none = b""
+2079 232 r = lib.sys_setenv(encode_path(name), none, 1)
+2085 233 if r < 0:
+2087 234 raise os_error(r)
+2093 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+2098 19 on_windows: bool = lib.sys_is_windows() != 0
+2102 29 ALLOW_MISSING = AllowMissing()
+2105 237 environ = Environ()
+2111 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1586 89 def splitroot(p: StrPath) -> tuple[str, str, str]:

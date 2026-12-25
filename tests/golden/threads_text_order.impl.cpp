@@ -307,7 +307,7 @@ void snk_h_top()
             py::load(py::load_own_global(threads_text_order::h)->u)));
             SNK_KEEP(value_9); SNK_DROP(_format_12, tmp_7, value_7, value_8); SNK_CHECK_GC(63);
     py::print(value_9);  SNK_DROP(value_9); SNK_CHECK_GC(63);
-    // L64: print(f"{[shown]} {(shown, 1)} {shown} {({1: shown})} {count}")
+    // L64: print(f"{[shown]} {(shown, 1)} {shown} {[{1: shown}]} {count}")
     str value_10 = py::format(list<Shown*>{py::load_global(threads_text_order::shown)});
             SNK_KEEP(value_10); SNK_CHECK_GC(64);
     str tmp_8 =
@@ -316,7 +316,9 @@ void snk_h_top()
             SNK_KEEP(tmp_8); SNK_CHECK_GC(64);
     str _format_13 = py::load_global(threads_text_order::shown)->format_("");
             SNK_KEEP(_format_13); SNK_CHECK(64);
-    str value_11 = py::format(dict<Int, Shown*>{{1, py::load_global(threads_text_order::shown)}});
+    str value_11 =
+            py::format(list<dict<Int, Shown*>>{
+            dict<Int, Shown*>{{1, py::load_global(threads_text_order::shown)}}});
             SNK_KEEP(value_11); SNK_CHECK_GC(64);
     str value_12 = py::format(value_10, " ", tmp_8, " ", _format_13, " ", value_11, " ",
             py::load_global(threads_text_order::count));

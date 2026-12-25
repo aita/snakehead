@@ -444,17 +444,8 @@ py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_export_count_(const py::
 export namespace snk::snakehead_osbase {
 
 struct Environ;
-
-}  // namespace snk::snakehead_osbase
-
-namespace snk::snakehead_osbase {
-
 void put(str name, str value);
 void remove(str name);
-
-}  // namespace snk::snakehead_osbase
-
-export namespace snk::snakehead_osbase {
 
 // L22: class AllowMissing:
 // Special value for use in realpath().
@@ -543,19 +534,11 @@ struct Environ_ZuZuiter_Zu final : Generator<str, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-}  // namespace snk::snakehead_osbase
-
-namespace snk::snakehead_osbase {
-
 // L222: def put(name: str, value: str) -> None:
 void put(str name, str value);
 
 // L230: def remove(name: str) -> None:
 void remove(str name);
-
-}  // namespace snk::snakehead_osbase
-
-export namespace snk::snakehead_osbase {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -142,14 +142,14 @@ f 166 170 80 go
 288 61 h = Holder()
 291 62 w = Swap(h)
 295 63 print(f"{h.o} {h.u} {w} {h.o} {h.u}")
-311 64 print(f"{[shown]} {(shown, 1)} {shown} {({1: shown})} {count}")
-326 65 print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
-338 66 print(shown.text())
-341 67 print(f"{shown}" + f"{shown} {count}")
-346 68 xs = [1, 2]
-348 77 p = Pop()
-350 78 print(f"{p} {len(xs)} {xs[-1]} {xs} {p} {xs} {xs[len(xs) - 1]}")
-369 84 t = threading.Thread(target=go)
-378 85 t.start(); t.join()
-f 174 380 1 <module>
-384 3 import threading
+311 64 print(f"{[shown]} {(shown, 1)} {shown} {[{1: shown}]} {count}")
+328 65 print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
+340 66 print(shown.text())
+343 67 print(f"{shown}" + f"{shown} {count}")
+348 68 xs = [1, 2]
+350 77 p = Pop()
+352 78 print(f"{p} {len(xs)} {xs[-1]} {xs} {p} {xs} {xs[len(xs) - 1]}")
+371 84 t = threading.Thread(target=go)
+380 85 t.start(); t.join()
+f 174 382 1 <module>
+386 3 import threading

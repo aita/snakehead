@@ -169,8 +169,8 @@ void snk_h_init();
 //         (shown, shown, count)) print("{} {} {}".format(shown, shown, count)) print([shown,
 //         shown], shown, shown) h = Holder() w = Swap(h) print(f"{w} {h.s} {h.n} {h.n + 1} {h.o}
 //         {h.u}") print(f"{h.s} {h.n} {w} {h.s} {h.n} {h.n * 2}") h = Holder() w = Swap(h)
-//         print(f"{h.o} {h.u} {w} {h.o} {h.u}") print(f"{[shown]} {(shown, 1)} {shown} {({1:
-//         shown})} {count}") print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
+//         print(f"{h.o} {h.u} {w} {h.o} {h.u}") print(f"{[shown]} {(shown, 1)} {shown} {[{1:
+//         shown}]} {count}") print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
 //         print(shown.text()) print(f"{shown}" + f"{shown} {count}") xs = [1, 2] class Pop:
 void snk_h_start();
 

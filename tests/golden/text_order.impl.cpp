@@ -259,13 +259,13 @@ void snk_h_top()
             text_order::union_text_(text_order::h->u));
             SNK_KEEP(value_9); SNK_DROP(_format_12, tmp_7, value_7, value_8); SNK_CHECK_GC(63);
     py::print(value_9);  SNK_DROP(value_9); SNK_CHECK_GC(63);
-    // L64: print(f"{[shown]} {(shown, 1)} {shown} {({1: shown})} {count}")
+    // L64: print(f"{[shown]} {(shown, 1)} {shown} {[{1: shown}]} {count}")
     str value_10 = py::format(list<Shown*>{text_order::shown});
             SNK_KEEP(value_10); SNK_CHECK_GC(64);
     str tmp_8 = str(py::repr_text(std::pair<Shown*, Int>{text_order::shown, 1}));
             SNK_KEEP(tmp_8); SNK_CHECK_GC(64);
     str _format_13 = text_order::shown->format_("");  SNK_KEEP(_format_13); SNK_CHECK(64);
-    str value_11 = py::format(dict<Int, Shown*>{{1, text_order::shown}});
+    str value_11 = py::format(list<dict<Int, Shown*>>{dict<Int, Shown*>{{1, text_order::shown}}});
             SNK_KEEP(value_11); SNK_CHECK_GC(64);
     str value_12 = py::format(value_10, " ", tmp_8, " ", _format_13, " ", value_11, " ",
             text_order::count);
@@ -334,8 +334,8 @@ void snk_h_init()
 //         (shown, shown, count)) print("{} {} {}".format(shown, shown, count)) print([shown,
 //         shown], shown, shown) h = Holder() w = Swap(h) print(f"{w} {h.s} {h.n} {h.n + 1} {h.o}
 //         {h.u}") print(f"{h.s} {h.n} {w} {h.s} {h.n} {h.n * 2}") h = Holder() w = Swap(h)
-//         print(f"{h.o} {h.u} {w} {h.o} {h.u}") print(f"{[shown]} {(shown, 1)} {shown} {({1:
-//         shown})} {count}") print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
+//         print(f"{h.o} {h.u} {w} {h.o} {h.u}") print(f"{[shown]} {(shown, 1)} {shown} {[{1:
+//         shown}]} {count}") print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
 //         print(shown.text()) print(f"{shown}" + f"{shown} {count}") xs = [1, 2] class Pop:
 void snk_h_start()
 {

@@ -29,7 +29,7 @@ inline Int k{};
 inline bool snk_h_set_k{};
 
 // L4: def f(n: int, k: int) -> int:
-SNK_SMALL Int f(Int n, Int k);
+Int f(Int n, Int k);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -45,7 +45,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L18: for n in [2**62, 2**63, 2**70, 2**45]:
+// L19: for n in [2**62, 2**63, 2**70, 2**45]:
 void snk_h_start();
 
 }  // namespace snk::shift_past_memory

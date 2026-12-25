@@ -58,7 +58,7 @@ f 133 145 19 text
 250 61 h = Holder()
 252 62 w = Swap(h)
 254 63 print(f"{h.o} {h.u} {w} {h.o} {h.u}")
-263 64 print(f"{[shown]} {(shown, 1)} {shown} {({1: shown})} {count}")
+263 64 print(f"{[shown]} {(shown, 1)} {shown} {[{1: shown}]} {count}")
 275 65 print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
 284 66 print(shown.text())
 287 67 print(f"{shown}" + f"{shown} {count}")

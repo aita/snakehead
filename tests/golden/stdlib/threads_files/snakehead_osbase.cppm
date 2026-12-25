@@ -452,12 +452,13 @@ struct Environ;
 namespace snk::snakehead_osbase {
 
 double _seconds(Int ns);
-void put(str name, str value);
-void remove(str name);
 
 }  // namespace snk::snakehead_osbase
 
 export namespace snk::snakehead_osbase {
+
+void put(str name, str value);
+void remove(str name);
 
 // L22: class AllowMissing:
 // Special value for use in realpath().
@@ -619,19 +620,11 @@ export namespace snk::snakehead_osbase {
 stat_result* stat(std::variant<::snk::snakehead_files::PathLike*, Int, str> path,
         bool follow_symlinks = true);
 
-}  // namespace snk::snakehead_osbase
-
-namespace snk::snakehead_osbase {
-
 // L222: def put(name: str, value: str) -> None:
 void put(str name, str value);
 
 // L230: def remove(name: str) -> None:
 void remove(str name);
-
-}  // namespace snk::snakehead_osbase
-
-export namespace snk::snakehead_osbase {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
