@@ -155,7 +155,6 @@ INTERP_GAPS = {
     "tests/cases/int_text_limit.py": "the text of an int past 4300 digits is no error in print(), a % or a format specifier, or inside a container",
     "tests/cases/int_text_order.py": "the text of an int past 4300 digits is no error in print(), a % or a format specifier, or inside a container",
     "tests/cases/map_stop_iteration.py": "a StopIteration of map()'s function does not end the loop",
-    "tests/cases/map_function_stops.py": "a StopIteration of map()'s function does not end the loop",
     "tests/cases/int_big_conversions.py": "the text of the error of an index past 64 bits, and a round() to such a number of places",
 }
 
