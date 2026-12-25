@@ -103,6 +103,7 @@ jobs:
             _build/default/compiler/ocaml/formal/main.exe
             _build/default/compiler/ocaml/tests/cpp_tree/replay.exe
             _build/default/compiler/ocaml/tests/tokens/tokens.exe
+            _build/default/compiler/ocaml/tests/trees/trees.exe
             _build/default/compiler/ocaml/tests/syntax_passes/passes.exe
             _build/default/compiler/ocaml/tests/checker_parts/parts.exe
             _build/default/compiler/ocaml/tests/analyses/analyses.exe
