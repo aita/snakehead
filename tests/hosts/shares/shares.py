@@ -25,5 +25,9 @@ def add(c: Counter, name: str) -> None:
         c.names.append(name)
 
 
+def hold() -> None:
+    lock.acquire()
+
+
 def report(c: Counter) -> str:
     return f"{c.n} {sorted(c.names)}"

@@ -175,6 +175,9 @@ PROGRAMS = [
     ("shared_presses", "tests/hosts/controls/shared_presses.py", "tests/hosts/controls/shared_presses.py", []),
     # a host whose steps collect the heap that threads share (tests/hosts/shared_frames)
     ("shared_frames", "tests/hosts/shared_frames/run.py", "tests/hosts/shared_frames/shared_frames.py", []),
+    # a host that makes no call while a thread of the script's works; threads of the host's own (tests/hosts/waits, own_threads)
+    ("waits", "tests/hosts/waits/run.py", "tests/hosts/waits/waits.py", []),
+    ("own_threads", "tests/hosts/own_threads/run.py", "tests/hosts/own_threads/own_threads.py", []),
     # host functions and methods as values (lambdas calling them, SPEC.md 5.2 B19)
     ("host_values", "tests/vm/hosts/gauge/values.py", "tests/vm/hosts/gauge/values.py", []),
     # a host's own driver calling the program's functions (the VM's embedding too: tests/vm/hosts/driven)

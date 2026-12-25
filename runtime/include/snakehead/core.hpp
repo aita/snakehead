@@ -753,6 +753,9 @@ namespace detail {
 // Whether the calling thread is the one that uses its current heap: not one a host started
 // itself (threads.cpp).
 bool on_own_heap() noexcept;
+// Before and after a Handle is made: a thread of the host's makes it in its own heap, which others may be marking (threads.cpp).
+bool begin_handle();
+void end_handle(bool parked) noexcept;
 template <class T>
 SNAKEHEAD_INLINE void publish(const T& v);
 template <class T>
@@ -778,8 +781,10 @@ public:
             gc_failed(snakehead::gc::Status::out_of_memory);
         c_ = ::new (p) Cell{{}, value, &ctx()};
         c_->root.root.trace_root = &trace_this;
+        const bool parked = detail::begin_handle();
         if (snakehead::gc::link_root_cell(&c_->root) != snakehead::gc::Status::ok) [[unlikely]]
             finalizer_misuse("makes a Handle");
+        detail::end_handle(parked);
     }
     Handle(const Handle& other) : Handle(other.get()) {}
     Handle& operator=(const Handle& other) { return *this = other.get(); }

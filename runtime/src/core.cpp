@@ -235,13 +235,15 @@ void detail::share_sometimes()
 void detail::other_thread_entered(const Context* c)
 {
     const Context* first = nullptr;
-    if (first_entered.compare_exchange_strong(first, c, std::memory_order_seq_cst) || first == c || all_shared.load(std::memory_order_acquire))
+    if (first_entered.compare_exchange_strong(first, c, std::memory_order_seq_cst) || first == c || threading::current() != nullptr)
         return;
     // (a started thread's own entries; and, once a host shared an object, of a program that leaves no variable to the main thread)
-    if (threading::current() != nullptr || (others_came() && module_roots(true).empty()))
-        return;
     if (snakehead::gc::current_heap().state.apart)   // (a job's: nothing of the program's is shared with it)
         return;
+    if (all_shared.load(std::memory_order_acquire) || (others_came() && module_roots(true).empty())) {
+        threading::open_other();   // (a heap and a record of its own)
+        return;
+    }
     fatal(Fatal::host_contract, "a second thread enters script code: call snakehead::begin_sharing() on the first one before"
 #if defined(SNAKEHEAD_HOST_KEEPS)
           ", and say build(host_shares=True) in the program's snakehead.build"

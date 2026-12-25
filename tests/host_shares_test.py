@@ -28,6 +28,7 @@ CASES: dict[str, tuple[str, bool, str, list[str]]] = {
     "one thread": ("ONE", False, "runs", ["1000 ['first']"]),
     "share(), not said": ("SHARES", False, "build", ["Handle::share()", WORD]),
     "share(), said": ("SHARES", True, "runs", ["2000 ['first', 'other']"]),
+    "a Lock of a thread that was stopped": ("HOLDS", True, "runs", ["2000 ['first', 'waits']"]),
     "begin_sharing(), not said": ("BEGINS", False, "ends", ["begin_sharing()", WORD]),
     "begin_sharing(), said": ("BEGINS", True, "runs", ["1000 ['first']"]),
     "a second thread, not said": ("ENTERS", False, "ends", ["a second thread enters", WORD]),

@@ -892,6 +892,20 @@ implemented and tested.
   another `host_shares` does not link, and the name that the linker misses says which (`snakehead_option_threads_racy`,
   `snakehead_build_with_host_shares`).
 
+  With threads, three rules more:
+
+  - **While the host draws, waits for the screen or sleeps**, outside every entry, it may say so: `{ const snakehead::HostWaits waits; present(); }`. In
+    that scope this thread touches nothing of the program's, no Handle either, and the heap that threads share is
+    collected without it. Without the scope the program's threads run on all the same, but that heap is collected
+    by the host's `collect_step()` alone (tests/hosts/waits).
+  - **A thread that the host made** touches the program's objects only inside an entry (`guarded_call`, `enter`), or by a shared Handle, and keeps what it
+    needs between two entries in a Handle. It has a heap of its own from its first entry to its end, collected as it enters
+    (tests/hosts/own_threads). While any host thread is inside an entry the shared heap is not collected: one that never leaves its entry
+    lets it grow.
+  - **After a fatal error** the thread's entry returns with `stopped()` set and the other threads go on, also those that wait for a
+    `Lock` that it held: they take it over, and find what it guarded as the stopped thread left it. A fatal error in a thread that the program started ends
+    the process. Nothing waits for the program's threads when a host's `main` returns: a host that needs their work has the program join them.
+
   `build(register=True)`, or a list of modules, writes a record of the program's public functions and classes, which
   a host finds by name ("A host that finds its script classes by name").
 
