@@ -8,7 +8,7 @@ let run entry (toks : Lexer.tok array) =
   let lexbuf = Lexing.from_string "" in
   let k = ref 0 in
   let next _ =
-    let t = toks.(min !k (Array.length toks - 1)) in
+    let t = toks.(Int.min !k (Array.length toks - 1)) in
     incr k;
     lexbuf.Lexing.lex_start_p <- position t.Lexer.s;
     lexbuf.Lexing.lex_curr_p <- position t.Lexer.e;
