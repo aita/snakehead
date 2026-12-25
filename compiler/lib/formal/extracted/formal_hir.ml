@@ -39249,7 +39249,7 @@ let is_true = function
 
 (** val apart : exc -> exc -> bool **)
 
-let rec apart c d =
+let apart c d =
   match c with
   | XB _ ->
     (match d with
@@ -39257,9 +39257,10 @@ let rec apart c d =
        (&&) (negb (existsb (exc_beq d) (exc_mro c)))
          (negb (existsb (exc_beq c) (exc_mro d)))
      | _ -> false)
-  | XClass (_, b) -> (match d with
-                      | XB _ -> apart b d
-                      | _ -> false)
+  | XClass (_, b) ->
+    (match d with
+     | XB _ -> negb (existsb (exc_beq d) (exc_mro b))
+     | _ -> false)
   | _ -> false
 
 (** val meets : exc list -> exc list -> bool **)
