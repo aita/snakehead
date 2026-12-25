@@ -807,26 +807,15 @@ checks it. A value of one is stored in its width:
   the compiler, as double arithmetic gives it, then rounded; one of another value (`f32(math.pi
   / 2)`) would need a check when it is made, and is rejected.
 
-An `i32` is a `std::int32_t`, an `f32` a `float`. `f32(x)` checks where it is, through
-`fixed_overflow_`, which is not inlined and takes the Python line as an unused argument: the
-fault is reported by its return address, and without the line the C++ compiler merges the
-fault calls of two lines into one (the enum lookup's `enum_missing_` does the same).
+An `i32` is a `std::int32_t`, an `f32` a `float`. `f32(x)` checks where it is (OverflowError past a
+float's range).
 
-That alone does not stop clang: its tail merging still shares the final `snakehead::fault` call
-of several lines in one function (fault calls are cold and `[[noreturn]]`), and with it the
-return address, so the fault was reported at another line, or at none when the shared call
-lay in inlined runtime code. A build with debug information therefore passes
-`-mllvm -enable-tail-merge=false` to clang and em++ (a build with `--no-debug` keeps the
-merging; it reports no lines). `tests/corpus_test.py` checks the line: the innermost
-traceback frame in the program's file must be CPython's (on wasm as node runs it: the runtime
-reads the frames from V8's stack and resolves them with `llvm-symbolizer`; a report that still has
-a wasm offset goes through `snakehead run`, which turns the offset into the line).
+A traceback's lines are constants the compiler wrote; only a fatal error's report reads the native
+stack, whose return addresses clang's tail merging would share between lines, so a build with debug
+information passes `-mllvm -enable-tail-merge=false` to clang and em++. `tests/corpus_test.py` checks the
+line: the innermost traceback frame in the program's file must be CPython's.
 
-An uncaught user exception is reported the same way, at the line where it was first raised
-(CPython's innermost frame): `snakehead::raise` is not inlined and keeps its return address in the
-exception the first time, so a bare `raise` or a finally raising it again keeps that line.
-
-A fault in a cleanup (`finally`, `__exit__`) on the way out of another fault replaces it, and
+An exception raised in a cleanup (`finally`, `__exit__`) on the way out of another replaces it, and
 the report shows the first as its context, as CPython does: the first traceback, then "During
 handling of the above exception, another exception occurred:", then the second (decided
 `tests/cases/cleanups.py`).

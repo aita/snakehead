@@ -1380,6 +1380,7 @@ void IOBase::_enter()
         // L116: raise RuntimeError("reentrant call inside " + self._own_repr())   # (from a signal's handler)
         snakehead::str _own_repr_1 = _own_repr();
         snakehead::shadow::root<1>(snk_roots_, _own_repr_1);
+        SNK_CHECK(116);
         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box("reentrant call inside " + _own_repr_1)),
                   116);
     }
@@ -1798,11 +1799,25 @@ SNK_SMALL void FileIO::write_only()
 // L485: def shown_name(self) -> str:
 SNK_SMALL snakehead::str FileIO::shown_name()
 {
+    SNK_LIB_FRAME(snakehead::str);
     std::variant<snakehead::Int, snakehead::str> name = _name;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), std::variant<snakehead::Int, snakehead::str>);
+    // L487: return repr(name) if isinstance(name, str) else repr(name)
+    snakehead::str value_1;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), std::variant<snakehead::Int, snakehead::str>,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, name);
-    return name.index() == 1 ? snakehead::repr(*std::get_if<1>(&name)) : snakehead::to_str(*std::get_if<0>(&name));
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    if (name.index() == 1) {
+        snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::repr(*std::get_if<1>(&name)));
+        snakehead::shadow::root<1>(snk_roots_, name);
+    } else {
+        snakehead::str tmp_1 = snakehead::to_str(*std::get_if<0>(&name));
+        snakehead::shadow::root<1>(snk_roots_, name);
+        SNK_CHECK(487);
+        snakehead::shadow::root<2>(snk_roots_, value_1 = tmp_1);
+    }
+    return value_1;
 }
 
 // L490: def name(self) -> str:
@@ -1859,13 +1874,18 @@ SNK_SMALL snakehead::str FileIO::mode()
 // L518: def __repr__(self) -> str:
 snakehead::str FileIO::repr_()
 {
+    SNK_LIB_FRAME(snakehead::str);
     snakehead::Unrooted unrooted_;
     if (_closed) {
         return "<_io.FileIO [closed]>";
     }
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    // L521: return f"<_io.FileIO name={self.shown_name()} mode={self.mode!r} closefd={self.closefd}>"
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("<_io.FileIO name=", shown_name(), " mode=", snakehead::repr(mode()),
+    snakehead::str shown_name_1 = shown_name();
+    snakehead::shadow::root<1>(snk_roots_, shown_name_1);
+    SNK_CHECK(521);
+    return snakehead::format("<_io.FileIO name=", shown_name_1, " mode=", snakehead::repr(mode()),
                              " closefd=", closefd, ">");
 }
 
@@ -2724,10 +2744,14 @@ SNK_SMALL snakehead::str BufferedFile::mode()
 // L826: def _shown(self, kind: str) -> str:
 SNK_SMALL snakehead::str BufferedFile::_shown(snakehead::str kind)
 {
+    SNK_LIB_FRAME(snakehead::str);
+    // L827: return f"<_io.{kind} name={self.raw.shown_name()}>"
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(kind));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, kind);
-    return snakehead::format("<_io.", kind, " name=", raw->shown_name(), ">");
+    snakehead::str shown_name_1 = raw->shown_name();
+    SNK_CHECK(827);
+    return snakehead::format("<_io.", kind, " name=", shown_name_1, ">");
 }
 
 // L829: def fileno(self) -> int:
@@ -2958,10 +2982,14 @@ SNK_SMALL BufferedWriter* BufferedWriter::enter_()
 // L1165: def __repr__(self) -> str:
 SNK_SMALL snakehead::str BufferedWriter::repr_()
 {
+    SNK_LIB_FRAME(snakehead::str);
     snakehead::Unrooted unrooted_;
+    // L1166: return self._shown("BufferedWriter")
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return _shown("BufferedWriter");
+    snakehead::str _shown_1 = _shown("BufferedWriter");
+    SNK_CHECK(1166);
+    return _shown_1;
 }
 
 // L1168: def readable(self) -> bool:
@@ -3012,7 +3040,7 @@ snakehead::Int BufferedWriter::write(snakehead::bytes data)
 snakehead::Int BufferedWriter::seek(snakehead::Int offset, snakehead::Int whence)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(offset), decltype(whence));
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(offset), decltype(whence), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, offset);
     snakehead::shadow::root<2>(snk_roots_, whence);
@@ -3023,8 +3051,11 @@ snakehead::Int BufferedWriter::seek(snakehead::Int offset, snakehead::Int whence
     }
     if (whence < 0 || whence > 2) {
         // L1190: raise ValueError(f"whence value {whence} unsupported")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("whence value ", whence, " unsupported"))),
-                  1190);
+        snakehead::str value_1 = snakehead::format("whence value ", whence, " unsupported");
+        snakehead::shadow::root<3>(snk_roots_, value_1);
+        snakehead::shadow::root<2>(snk_roots_, whence);
+        SNK_CHECK(1190);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 1190);
     }
     // L1191: if not self.raw.seekable():
     //            raise UnsupportedOperation("File or stream is not seekable.")
@@ -3376,7 +3407,9 @@ snakehead::Int BytesIO::seek(snakehead::Int offset, snakehead::Int whence)
     if (whence == 0) {
         if (offset < 0) {
             // L1597: raise ValueError(f"negative seek value {offset}")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("negative seek value ", offset))),
+            snakehead::str value_1 = snakehead::format("negative seek value ", offset);
+            SNK_CHECK(1597);
+            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)),
                       1597);
         }
         _pos = snakehead::stored<snakehead::Int>(this, offset);
@@ -3388,8 +3421,10 @@ snakehead::Int BytesIO::seek(snakehead::Int offset, snakehead::Int whence)
                                                  snakehead::max_of<snakehead::Int>(0, snakehead::len(_bytes) + offset));
     } else {
         // L1604: raise ValueError(f"invalid whence ({whence}, should be 0, 1 or 2)")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("invalid whence (", whence, ", should be 0, 1 or 2)"))),
-                  1604);
+        snakehead::str value_2 = snakehead::format("invalid whence (", whence,
+                                                   ", should be 0, 1 or 2)");
+        SNK_CHECK(1604);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_2)), 1604);
     }
     return _pos;
 }
@@ -3417,8 +3452,9 @@ snakehead::Int BytesIO::truncate(std::variant<snakehead::Int, std::monostate> si
     snakehead::Int n = size.index() == 1 ? _pos : *std::get_if<0>(&size);
     if (n < 0) {
         // L1621: raise ValueError(f"negative size value {n}")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("negative size value ", n))),
-                  1621);
+        snakehead::str value_1 = snakehead::format("negative size value ", n);
+        SNK_CHECK(1621);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 1621);
     }
     if (n < snakehead::len(_bytes)) {
         _bytes.erase_slice(n, nullptr);
@@ -3723,7 +3759,7 @@ snakehead::Int StringIO::write(snakehead::str s)
     if (_universal && _seen != 7) {
         _seen = _seen | snakehead::Int(::snk::io::_line_ends(s));
     }
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(s), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(s), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, s);
     snakehead::shadow::root<2>(snk_roots_, text);
@@ -3736,8 +3772,11 @@ snakehead::Int StringIO::write(snakehead::str s)
     if (_at != _size) {
         _join();
         if (_at > _size) {
-            snakehead::shadow::root<2>(snk_roots_,
-                                       text = snakehead::str(std::string_view("\000", 1)) * (_at - _size) + text);
+            // L2418: text = "\0" * (self._at - self._size) + text
+            snakehead::str value_1 = snakehead::str(std::string_view("\000", 1)) * (_at - _size);
+            snakehead::shadow::root<3>(snk_roots_, value_1);
+            SNK_CHECK(2418);
+            snakehead::shadow::root<2>(snk_roots_, text = value_1 + text);
             _at = snakehead::stored<snakehead::Int>(this, _size);
         } else {
             _text = snakehead::stored<snakehead::str>(this,
@@ -3781,14 +3820,18 @@ snakehead::Int StringIO::seek(snakehead::Int pos, snakehead::Int whence)
     if (whence == 0) {
         if (pos < 0) {
             // L2447: raise ValueError(f"Negative seek position {pos}")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Negative seek position ", pos))),
+            snakehead::str value_1 = snakehead::format("Negative seek position ", pos);
+            SNK_CHECK(2447);
+            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)),
                       2447);
         }
         _at = snakehead::stored<snakehead::Int>(this, pos);
     } else if (whence < 0 || whence > 2) {
         // L2450: raise ValueError(f"Invalid whence ({whence}, should be 0, 1 or 2)")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid whence (", whence, ", should be 0, 1 or 2)"))),
-                  2450);
+        snakehead::str value_2 = snakehead::format("Invalid whence (", whence,
+                                                   ", should be 0, 1 or 2)");
+        SNK_CHECK(2450);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_2)), 2450);
     } else if (pos != 0) {
         // L2452: raise OSError("Can't do nonzero cur-relative seeks")
         SNK_RAISE(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::str("Can't do nonzero cur-relative seeks"))),
@@ -3810,7 +3853,7 @@ snakehead::Int StringIO::truncate(std::variant<snakehead::Int, std::monostate> p
     SNK_LIB_FRAME(snakehead::Int);
     _check_closed();
     SNK_CHECK(2464);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(pos), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(pos), snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::Int n = pos.index() == 1 ? _at : *std::get_if<0>(&pos);
@@ -3819,8 +3862,11 @@ snakehead::Int StringIO::truncate(std::variant<snakehead::Int, std::monostate> p
     snakehead::shadow::unroot<1>(snk_roots_);
     if (n < 0) {
         // L2467: raise ValueError(f"Negative size value {n}")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Negative size value ", n))),
-                  2467);
+        snakehead::str value_1 = snakehead::format("Negative size value ", n);
+        snakehead::shadow::root<3>(snk_roots_, value_1);
+        snakehead::shadow::root<2>(snk_roots_, n);
+        SNK_CHECK(2467);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 2467);
     }
     _join();
     if (n < _size) {
@@ -4166,14 +4212,6 @@ bool BinaryBase_ZuZusnk_then_close_iterate::body_1(snakehead::bytes& out)
     return false;
 }
 
-// L308: finally: (when an error that stays a fault unwinds the try)
-void BinaryBase_ZuZusnk_then_close_iterate::finally_1()
-{
-    self->close();
-    if (snakehead::raised())
-        return;
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool BinaryBase_ZuZusnk_then_close_iterate::snk_h_step(snakehead::bytes& out)
 {
@@ -4188,14 +4226,18 @@ bool BinaryBase_ZuZusnk_then_close_iterate::snk_h_step(snakehead::bytes& out)
     case 0:
         // L308: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
         held_1 = snakehead::take_raised();
         snakehead::generator_handle(this, held_1, fprev_1);
-        finally_1();
+        // finally:
+        self->close();
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         snakehead::generator_unhandle(this, fprev_1);
         if (snakehead::after_finally(held_1)) {
             state = -1;
@@ -4293,9 +4335,9 @@ bool BinaryBase_ZuZusnk_iterate::snk_h_step(snakehead::bytes& out)
                         _snk_value = _next_1;
                     }
                 },
-                snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+                snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
                     returning = true;
-                })));
+                }));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -4747,14 +4789,6 @@ bool TextIOBase_Zusnk_then_close_iterate::body_1(snakehead::str& out)
     return false;
 }
 
-// L1742: finally: (when an error that stays a fault unwinds the try)
-void TextIOBase_Zusnk_then_close_iterate::finally_1()
-{
-    self->close();
-    if (snakehead::raised())
-        return;
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool TextIOBase_Zusnk_then_close_iterate::snk_h_step(snakehead::str& out)
 {
@@ -4769,14 +4803,18 @@ bool TextIOBase_Zusnk_then_close_iterate::snk_h_step(snakehead::str& out)
     case 0:
         // L1742: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
         held_1 = snakehead::take_raised();
         snakehead::generator_handle(this, held_1, fprev_1);
-        finally_1();
+        // finally:
+        self->close();
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         snakehead::generator_unhandle(this, fprev_1);
         if (snakehead::after_finally(held_1)) {
             state = -1;
@@ -4874,9 +4912,9 @@ bool TextIOBase_Zusnk_iterate::snk_h_step(snakehead::str& out)
                         _snk_value = _next_1;
                     }
                 },
-                snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+                snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
                     returning = true;
-                })));
+                }));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -5069,9 +5107,9 @@ bool TextIOWrapper_Zusnk_iterate::snk_h_step(snakehead::str& out)
                         _snk_value = _next_1;
                     }
                 },
-                snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+                snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
                     returning = true;
-                })));
+                }));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -5494,18 +5532,26 @@ BufferedReader* BufferedReader::enter_()
 // L899: def __repr__(self) -> str:
 snakehead::str BufferedReader::repr_()
 {
+    SNK_LIB_FRAME(snakehead::str);
     snakehead::Unrooted unrooted_;
+    // L900: return self._shown("BufferedReader")
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return _shown("BufferedReader");
+    snakehead::str _shown_1 = _shown("BufferedReader");
+    SNK_CHECK(900);
+    return _shown_1;
 }
 
 // L902: def _own_repr(self) -> str:
 snakehead::str BufferedReader::_own_repr()
 {
+    SNK_LIB_FRAME(snakehead::str);
+    // L903: return repr(self)
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::str(repr_text(this));
+    snakehead::str tmp_1 = snakehead::str(repr_text(this));
+    SNK_CHECK(903);
+    return tmp_1;
 }
 
 // L905: def writable(self) -> bool:
@@ -5807,7 +5853,6 @@ snakehead::bytes BufferedReader::_piece(snakehead::Int n)
                 //            self._took(len(more))
                 //            return more
                 snakehead::Int mod_1{};
-                snakehead::shadow::root<3>(snk_roots_, mod_1);
                 SNK_REQUIRE(snakehead::mod(_size, n, mod_1), 1052);
                 snakehead::shadow::root<3>(snk_roots_, mod_1);
                 if (mod_1 != 0) {
@@ -5967,7 +6012,7 @@ snakehead::Int BufferedReader::seek(snakehead::Int offset, snakehead::Int whence
     SNK_LIB_FRAME(snakehead::Int);
     snakehead::Int result = 0;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(offset), decltype(whence), snakehead::Int,
-              snakehead::Int);
+              snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, offset);
     snakehead::shadow::root<2>(snk_roots_, whence);
@@ -5979,8 +6024,11 @@ snakehead::Int BufferedReader::seek(snakehead::Int offset, snakehead::Int whence
     }
     if (whence < 0 || whence > 2) {
         // L1111: raise ValueError(f"whence value {whence} unsupported")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("whence value ", whence, " unsupported"))),
-                  1111);
+        snakehead::str value_1 = snakehead::format("whence value ", whence, " unsupported");
+        snakehead::shadow::root<4>(snk_roots_, value_1);
+        snakehead::shadow::root<2>(snk_roots_, whence);
+        SNK_CHECK(1111);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 1111);
     }
     _enter_open("seek");
     SNK_CHECK(1112);
@@ -5997,7 +6045,7 @@ snakehead::Int BufferedReader::seek(snakehead::Int offset, snakehead::Int whence
                           1115);
             }
             snakehead::Int ahead = snakehead::len(_data) - _pos;
-            snakehead::shadow::root<4>(snk_roots_, ahead);
+            snakehead::shadow::root<5>(snk_roots_, ahead);
             if (ahead > 0 && whence != 2) {
                 if (_at < 0) {
                     // L1120: self._at = self.raw.seek(0, 1)
@@ -6125,18 +6173,26 @@ BufferedRandom* BufferedRandom::enter_()
 // L1229: def __repr__(self) -> str:
 snakehead::str BufferedRandom::repr_()
 {
+    SNK_LIB_FRAME(snakehead::str);
     snakehead::Unrooted unrooted_;
+    // L1230: return self._shown("BufferedRandom")
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return _shown("BufferedRandom");
+    snakehead::str _shown_1 = _shown("BufferedRandom");
+    SNK_CHECK(1230);
+    return _shown_1;
 }
 
 // L1232: def _own_repr(self) -> str:
 snakehead::str BufferedRandom::_own_repr()
 {
+    SNK_LIB_FRAME(snakehead::str);
+    // L1233: return repr(self)
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::str(repr_text(this));
+    snakehead::str tmp_1 = snakehead::str(repr_text(this));
+    SNK_CHECK(1233);
+    return tmp_1;
 }
 
 // L1235: def __iter__(self) -> Iterator[bytes]:
@@ -6304,7 +6360,6 @@ snakehead::bytes BufferedRandom::_some(snakehead::Int n, snakehead::Int unit)
             FileIO* self_1 = raw;
             snakehead::shadow::root<7>(snk_roots_, self_1);
             snakehead::Int floordiv_1{};
-            snakehead::shadow::root<8>(snk_roots_, floordiv_1);
             SNK_REQUIRE(snakehead::own::floordiv<1>(n - have, unit, floordiv_1), 1293);
             snakehead::shadow::root<8>(snk_roots_, floordiv_1);
             snakehead::shadow::root<6>(snk_roots_,
@@ -6751,7 +6806,7 @@ snakehead::Int BufferedRandom::seek(snakehead::Int offset, snakehead::Int whence
     SNK_LIB_FRAME(snakehead::Int);
     snakehead::Int result = 0;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(offset), decltype(whence), snakehead::Int,
-              snakehead::Int);
+              snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, offset);
     snakehead::shadow::root<2>(snk_roots_, whence);
@@ -6763,13 +6818,16 @@ snakehead::Int BufferedRandom::seek(snakehead::Int offset, snakehead::Int whence
     }
     if (whence < 0 || whence > 2) {
         // L1427: raise ValueError(f"whence value {whence} unsupported")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("whence value ", whence, " unsupported"))),
-                  1427);
+        snakehead::str value_1 = snakehead::format("whence value ", whence, " unsupported");
+        snakehead::shadow::root<4>(snk_roots_, value_1);
+        snakehead::shadow::root<2>(snk_roots_, whence);
+        SNK_CHECK(1427);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 1427);
     }
     snakehead::Int r;
-    snakehead::shadow::root<4>(snk_roots_, r);
+    snakehead::shadow::root<5>(snk_roots_, r);
     if (snakehead::threading::claim_now(this)) {
-        snakehead::shadow::root<4>(snk_roots_,
+        snakehead::shadow::root<5>(snk_roots_,
                                    r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_random_near_, raw->_file, offset, whence)));
         snakehead::shadow::root<1>(snk_roots_, offset);
         snakehead::shadow::root<2>(snk_roots_, whence);
@@ -6792,7 +6850,7 @@ snakehead::Int BufferedRandom::seek(snakehead::Int offset, snakehead::Int whence
             snakehead::shadow::root<1>(snk_roots_, offset);
             snakehead::shadow::root<2>(snk_roots_, whence);
             SNK_CHECK(1435);
-            snakehead::shadow::root<4>(snk_roots_, r = random_near_1);
+            snakehead::shadow::root<5>(snk_roots_, r = random_near_1);
             if (r >= 0) {
                 snakehead::shadow::root<3>(snk_roots_, result = r);
                 return;
@@ -6805,7 +6863,7 @@ snakehead::Int BufferedRandom::seek(snakehead::Int offset, snakehead::Int whence
             snakehead::shadow::root<1>(snk_roots_, offset);
             snakehead::shadow::root<2>(snk_roots_, whence);
             SNK_CHECK(1438);
-            snakehead::shadow::root<4>(snk_roots_, r = random_seek_1);
+            snakehead::shadow::root<5>(snk_roots_, r = random_seek_1);
             while (r == ::snk::snakehead_files::EINTR_) {
                 snakehead::check_signals();
                 SNK_CHECK(1440);
@@ -6817,7 +6875,7 @@ snakehead::Int BufferedRandom::seek(snakehead::Int offset, snakehead::Int whence
                 snakehead::shadow::root<1>(snk_roots_, offset);
                 snakehead::shadow::root<2>(snk_roots_, whence);
                 SNK_CHECK(1441);
-                snakehead::shadow::root<4>(snk_roots_, r = random_seek_2);
+                snakehead::shadow::root<5>(snk_roots_, r = random_seek_2);
             }
             if (r < 0) {
                 // L1443: raise os_error(r)
@@ -7315,19 +7373,24 @@ TextIOWrapper* TextIOWrapper::enter_()
 // L1885: def __repr__(self) -> str:
 snakehead::str TextIOWrapper::repr_()
 {
+    SNK_LIB_FRAME(snakehead::str);
     snakehead::Unrooted unrooted_;
     std::uint64_t shown_room = 0;
     BufferedIOBase* buffer = this->buffer;
     shown_room = 0;
     snakehead::str shown = "";
-    SNK_ROOTS(snakehead::ctx(), decltype(this), BufferedIOBase*, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), BufferedIOBase*, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, buffer);
     snakehead::shadow::root<2>(snk_roots_, shown);
     if (snakehead::is<BufferedFile>(buffer)) {
         shown_room = 0;
-        snakehead::shadow::root<2>(snk_roots_,
-                                   shown = " name=" + static_cast<BufferedFile*>(buffer)->raw->shown_name());
+        // L1889: shown = " name=" + buffer.raw.shown_name()
+        snakehead::str shown_name_1 = static_cast<BufferedFile*>(buffer)->raw->shown_name();
+        snakehead::shadow::root<3>(snk_roots_, shown_name_1);
+        SNK_CHECK(1889);
+        snakehead::shadow::root<2>(snk_roots_, shown = " name=" + shown_name_1);
+        snakehead::shadow::unroot<3>(snk_roots_);
     } else if (snakehead::is<Standard_>(buffer)) {
         shown_room = 0;
         snakehead::shadow::root<2>(snk_roots_,
@@ -7345,9 +7408,13 @@ snakehead::str TextIOWrapper::repr_()
 // L1896: def _own_repr(self) -> str:
 snakehead::str TextIOWrapper::_own_repr()
 {
+    SNK_LIB_FRAME(snakehead::str);
+    // L1897: return repr(self)
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::str(repr_text(this));
+    snakehead::str tmp_1 = snakehead::str(repr_text(this));
+    SNK_CHECK(1897);
+    return tmp_1;
 }
 
 // L1900: def encoding(self) -> str:
@@ -8071,7 +8138,21 @@ snakehead::Int TextIOWrapper::_bytes_read()
             low = middle + 1;
         }
     }
-    if (_translate && raw[low - 1] == 13 && snakehead::small(low) < snakehead::len(raw) && raw.unchecked(low) == 10) {
+    // L2212: if self._translate and raw[low - 1] == 13 and low < len(raw) and raw[low] == 10:
+    //            low += 1
+    bool and_1 = _translate;
+    if (and_1) {
+        snakehead::Int item_1{};
+        SNK_REQUIRE(raw.item(low - 1, item_1), 2212);
+        and_1 = item_1 == 13;
+    }
+    if (and_1) {
+        and_1 = snakehead::small(low) < snakehead::len(raw);
+    }
+    if (and_1) {
+        and_1 = raw.unchecked(low) == 10;
+    }
+    if (and_1) {
         low += 1;
     }
     return snakehead::small(low);
@@ -8199,7 +8280,8 @@ snakehead::Int TextIOWrapper::seek(snakehead::Int cookie, snakehead::Int whence)
     SNK_CHECK(2262);
     // L2263: if not self.buffer.seekable():
     //            raise UnsupportedOperation("underlying stream is not seekable")
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(cookie), decltype(whence));
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(cookie), decltype(whence), snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, cookie);
     snakehead::shadow::root<2>(snk_roots_, whence);
@@ -8233,14 +8315,23 @@ snakehead::Int TextIOWrapper::seek(snakehead::Int cookie, snakehead::Int whence)
         return end;
     } else if (whence != 0) {
         // L2277: raise ValueError(f"invalid whence ({whence}, should be 0, 1 or 2)")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("invalid whence (", whence, ", should be 0, 1 or 2)"))),
-                  2277);
+        snakehead::str value_1 = snakehead::format("invalid whence (", whence,
+                                                   ", should be 0, 1 or 2)");
+        snakehead::shadow::root<3>(snk_roots_, value_1);
+        snakehead::shadow::root<2>(snk_roots_, whence);
+        SNK_CHECK(2277);
+        snakehead::shadow::safe_point();
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 2277);
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     if (cookie < 0) {
         // L2279: raise ValueError(f"negative seek position {cookie}")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("negative seek position ", cookie))),
-                  2279);
+        snakehead::str value_2 = snakehead::format("negative seek position ", cookie);
+        snakehead::shadow::root<4>(snk_roots_, value_2);
+        snakehead::shadow::root<1>(snk_roots_, cookie);
+        SNK_CHECK(2279);
+        snakehead::shadow::safe_point();
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_2)), 2279);
     }
     flush();
     SNK_CHECK(2280);

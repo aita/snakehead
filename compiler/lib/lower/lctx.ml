@@ -181,19 +181,23 @@ let pass_stmt fx sx : C.stmt =
   if fx.framed then C.s (C.Test C.TPass) else when_ raised (exit_stmt fx sx)
 
 (* After a try, a with or a generator loop: the test when Effects finds an exception may escape
-   the statement; otherwise the runtime's safety net, which sends one that escaped all the same
-   (a class missing from Effects' tables) on outward as the error it was, as no code after it
-   tests. In a generator's body the net leaves pending the GeneratorExit that close() delivers at
-   a yield, which Effects does not count (onward_unless_closing). *)
+   the statement; otherwise the runtime's safety net, a fatal error for one that escaped all the same
+   (a class missing from Effects' tables), as no code after it tests. In a generator's body the net
+   lets pass the GeneratorExit that close() delivers at a yield, which Effects does not count. *)
 let safety_net fx : C.stmt =
-  C.s (C.ExprS (C.Call (C.Id (if fx.gen <> None then "snakehead::onward_unless_closing" else "snakehead::onward_if_raised"), [])))
+  C.s (C.ExprS (C.Call (C.Id (if fx.gen <> None then "snakehead::expect_only_exit_left" else "snakehead::expect_none_left"), [])))
 
 (* After a loop over a generator, which calls its next(): SNK_CHECK at the loop's line. *)
 let after_raising fx sx (raises : _ list) : C.stmt list = if raises <> [] then [ check_stmt fx sx ] else [ safety_net fx ]
 
+(* Whether an exception may leave a statement of the function being lowered. *)
+let may_raise fx (s : stmt) =
+  Semantic.Effects.in_generator := fx.gen <> None;
+  Semantic.Effects.stmt_raises s <> []
+
 (* After a guard: SNK_PASS. *)
 let after_guard fx sx (s : stmt) : C.stmt list =
-  if Semantic.Effects.stmt_raises s <> [] then [ pass_stmt fx sx ] else [ safety_net fx ]
+  if may_raise fx s then [ pass_stmt fx sx ] else [ safety_net fx ]
 
 (* Does a statement list contain a return, or a break/continue leaving it? *)
 let rec escapes (body : stmt list) ~in_loop =

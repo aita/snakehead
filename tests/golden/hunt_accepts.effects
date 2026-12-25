@@ -5,10 +5,10 @@ scaled: noraise; may allocate: line 27 makes an int that has no range (`k` is a 
 add: noraise; may allocate: line 31 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 bump: noraise; may allocate: line 41 makes an int that has no range (`x` is an int out of a union), which may be a big int, which allocates
 parse: noraise; may allocate: line 51 makes an int that has no range (`int(s)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-makers: noraise; may allocate: line 59 allocates a list
-$init: may raise TypeError; may allocate: line 68 allocates a list
-$start: may raise TypeError; may allocate: line 68 calls $init, which allocates a list (line 68)
-lambda (line 70): noraise; may allocate: line 70 makes an int that has no range (`n` is a module variable), which may be a big int, which allocates
+makers: may raise NameError; may allocate: line 59 allocates a list
+$init: may raise NameError, TypeError; may allocate: line 68 allocates a list
+$start: may raise NameError, TypeError; may allocate: line 68 calls $init, which allocates a list (line 68)
+lambda (line 70): may raise NameError; may allocate: line 70 makes an int that has no range (`n` is a module variable), which may be a big int, which allocates
 lambda (line 80): noraise; may allocate: line 80 calls a function value, which may do anything
 lambda (line 81): noraise; may allocate: line 81 calls a function value, which may do anything
 get (line 61): noraise; noalloc

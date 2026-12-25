@@ -21,3 +21,12 @@ try:
 except TypeError as e:
     print(e)
 print("a" in d, 7 in d, d.get(7), len(d))
+
+bad = {"a": 1, 2: 3}
+for give in (lambda: t.fill(bad, "x"), lambda: t.pair((bad, 1)), lambda: t.Box(bad), lambda: t.maybe(bad)):
+    try:
+        give()
+        print("taken")
+    except TypeError:
+        print("refused")
+print(bad)

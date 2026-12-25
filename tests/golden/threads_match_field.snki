@@ -13,9 +13,9 @@ class X: heap
 class Y: heap
   field x: X
   def __init__(x: X) -> None: noalloc; escapes x
-  def go() -> str: may raise TypeError, RecursionError; may allocate
-def run() -> None: may raise IndexError, TypeError, RecursionError; may allocate
-def main() -> None: may raise TypeError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, OverflowError; may allocate
-def $init() -> None: may raise TypeError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, OverflowError; may allocate
-def $start() -> None: may raise TypeError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, OverflowError; may allocate
+  def go() -> str: may raise ValueError, TypeError, RecursionError; may allocate
+def run() -> None: may raise UnicodeEncodeError, IndexError, ValueError, TypeError, RecursionError; may allocate
+def main() -> None: may raise UnicodeEncodeError, TypeError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, OverflowError; may allocate
+def $init() -> None: may raise UnicodeEncodeError, TypeError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, OverflowError; may allocate
+def $start() -> None: may raise UnicodeEncodeError, TypeError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, OverflowError; may allocate
 cpp-interface 28bc17aa7fdf3317cf64a5a7deb0d56d

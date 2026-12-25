@@ -8,7 +8,7 @@ file int_constants_long.impl.cpp int_constants_long.py
 33 16 def main() -> None:
 38 17 if len(sys.argv) > 5:
 39 18 print(shifted(), raised())
-41 19 print(0 << 4611686018427387903, (-1) ** 4611686018427387903, 1 ** 4611686018427387902, -5 >> 4611686018427387903)
-f 34 42 16 main
-45 22 main()
-f 46 52 1 <module>
+42 19 print(0 << 4611686018427387903, (-1) ** 4611686018427387903, 1 ** 4611686018427387902, -5 >> 4611686018427387903)
+f 34 43 16 main
+46 22 main()
+f 47 53 1 <module>

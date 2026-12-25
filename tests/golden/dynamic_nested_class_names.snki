@@ -15,8 +15,8 @@ class Outer: heap
 class Sub(Outer.Item): heap dataclass
   field z: int
   dataclass eq repr; init(k: int, n: int = 0, z: int = 5)
-def attempt(f: Callable[[], Any]) -> None: may raise RecursionError; may allocate
-def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error, KeyboardInterrupt; may allocate
-def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error, KeyboardInterrupt; may allocate
-def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error, KeyboardInterrupt; may allocate
-cpp-interface c8e2b5bbc91327c8d0049b8fae390fbe
+def attempt(f: Callable[[], Any]) -> None: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 0e093c6507b4e8482a41f325a4defcc7

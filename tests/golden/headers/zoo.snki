@@ -7,6 +7,6 @@ class Circle(geometry.shapes.Shape): heap
   def area() -> float: noalloc
 def capped(n: int) -> int: may raise RecursionError; noalloc; escapes n
 def take_all(stocks: list[Stock], n: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
-def main() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, IndexError, ZeroDivisionError, inventory.StockError; may allocate
+def main() -> None: may raise RecursionError, UnicodeEncodeError, KeyboardInterrupt, ValueError, IndexError, ZeroDivisionError, inventory.StockError; may allocate
 def guarded(stocks: list[Stock]) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes stocks
 cpp-interface cf74415fadfa36c2f0a4b0560fdcfacb

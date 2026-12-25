@@ -47,12 +47,12 @@ file generic_param_unions.impl.cpp generic_param_unions.py
 64 42 a = compiled("xy")
 69 43 b = compiled(b"xyz")
 75 44 print(a.text, b.text, compiled(a) is a, compiled(b).text)
-95 45 print(size("ab", "c"), size(a, "cde"), size(b"abc", b""), size(b, b"q"))
-123 46 print(a.same("xy"), a.same(Pattern("x")), b.same(b"xyz"), b.same(b))
-129 47 print(first(None, "z"), first(a, "z"), first(b"pq", b"z"), first(b, b"z"))
-165 48 print(plain("a"), plain(b"a"), plain(a), plain(b))
-171 49 u: str | Pattern[str] = a
-174 50 print(compiled(u) is a)
-f 53 181 41 main
-184 53 main()
-f 185 192 1 <module>
+96 45 print(size("ab", "c"), size(a, "cde"), size(b"abc", b""), size(b, b"q"))
+125 46 print(a.same("xy"), a.same(Pattern("x")), b.same(b"xyz"), b.same(b))
+131 47 print(first(None, "z"), first(a, "z"), first(b"pq", b"z"), first(b, b"z"))
+168 48 print(plain("a"), plain(b"a"), plain(a), plain(b))
+175 49 u: str | Pattern[str] = a
+178 50 print(compiled(u) is a)
+f 53 185 41 main
+188 53 main()
+f 189 196 1 <module>

@@ -12,68 +12,68 @@ c 69 105 13 gen
 148 18 def lists(xs: list[int]) -> None:
 153 19 first, *rest = xs
 174 20 print(first, rest)
-178 21 *init, last = xs
-190 22 print(init, last)
-194 23 a, *mid, z = xs
-208 24 print(a, mid, z)
-213 25 (*every,) = xs
-219 26 print(every, every == xs)
-223 27 [p, q, *r] = xs
-248 28 print(p, q, r)
-f 149 254 18 lists
-257 31 def others(t: tuple[int, ...], u: tuple[int, str, float], d: dict[str, int]) -> None:
-263 32 b, *s = t
-300 33 print(b, s)
-304 34 c2, *v2, e2 = u
-317 35 print(c2, v2, e2)
-321 36 (*k,) = d
-330 37 print(k)
-333 38 *o, q = gen(5)
-363 39 print(o, q)
-368 40 *w, z = range(3)
-386 41 print(w, z)
-390 42 q1, *q2 = (1, 2, 3)
-404 43 print(q1, q2)
-408 44 for h, *i in [(1, 2, 3), (4, 5, 6)]:
-431 45 print(h, i)
-435 46 for h2, *i2 in [[7, 8, 9], [1]]:
-455 47 print(h2, i2)
-460 48 print([j for _, *j in [[1, 2, 3], [4]]])
-487 49 x, (y, *ys) = 1, [2, 3, 4]
-529 50 print(x, y, ys)
-f 259 535 31 others
-538 53 def targets() -> None:
-551 54 p = P([1, 2, 3])
-555 55 print(p.a, p.b)
-557 56 xs = [10, 20, 30]
-559 57 xs[1], *p.b = xs
-574 58 print(xs, p.b)
-577 59 xs, *_ = [xs, [5]]
-590 60 fl: list[float] = []
-592 61 x4, *fl = 1, 2.0, 3.5
-604 62 print(x4, fl)
-608 63 rest = [0]
-610 64 n, *rest = xs
-631 65 print(n, rest)
-f 539 636 53 targets
-639 68 def short(xs: list[int]) -> None:
-647 69 try:
-650 70 a, b, *c = xs
-666 71 print(a, b, c)
-l 648 672
-674 73 print("ValueError", e)
-l 673 676
-678 69 try:
-f 640 680 68 short
-683 76 def main() -> None:
-691 77 lists([1, 2, 3, 4])
-694 78 others((1, 2, 3), (1, "a", 2.5), {"a": 1, "b": 2})
-699 79 targets()
-701 80 short([])
-704 81 short([1])
-706 82 short([1, 2])
-708 83 a, *b = gen(0)
-743 84 print(a, b)
-f 684 748 76 main
-751 87 main()
-f 752 759 1 <module>
+179 21 *init, last = xs
+191 22 print(init, last)
+196 23 a, *mid, z = xs
+210 24 print(a, mid, z)
+216 25 (*every,) = xs
+222 26 print(every, every == xs)
+227 27 [p, q, *r] = xs
+252 28 print(p, q, r)
+f 149 259 18 lists
+262 31 def others(t: tuple[int, ...], u: tuple[int, str, float], d: dict[str, int]) -> None:
+268 32 b, *s = t
+305 33 print(b, s)
+310 34 c2, *v2, e2 = u
+323 35 print(c2, v2, e2)
+328 36 (*k,) = d
+337 37 print(k)
+341 38 *o, q = gen(5)
+371 39 print(o, q)
+377 40 *w, z = range(3)
+395 41 print(w, z)
+400 42 q1, *q2 = (1, 2, 3)
+414 43 print(q1, q2)
+419 44 for h, *i in [(1, 2, 3), (4, 5, 6)]:
+442 45 print(h, i)
+447 46 for h2, *i2 in [[7, 8, 9], [1]]:
+467 47 print(h2, i2)
+473 48 print([j for _, *j in [[1, 2, 3], [4]]])
+501 49 x, (y, *ys) = 1, [2, 3, 4]
+543 50 print(x, y, ys)
+f 264 550 31 others
+553 53 def targets() -> None:
+566 54 p = P([1, 2, 3])
+570 55 print(p.a, p.b)
+573 56 xs = [10, 20, 30]
+575 57 xs[1], *p.b = xs
+590 58 print(xs, p.b)
+594 59 xs, *_ = [xs, [5]]
+607 60 fl: list[float] = []
+609 61 x4, *fl = 1, 2.0, 3.5
+621 62 print(x4, fl)
+626 63 rest = [0]
+628 64 n, *rest = xs
+649 65 print(n, rest)
+f 554 655 53 targets
+658 68 def short(xs: list[int]) -> None:
+666 69 try:
+669 70 a, b, *c = xs
+685 71 print(a, b, c)
+l 667 692
+696 73 print("ValueError", e)
+l 693 705
+706 69 try:
+f 659 707 68 short
+710 76 def main() -> None:
+718 77 lists([1, 2, 3, 4])
+721 78 others((1, 2, 3), (1, "a", 2.5), {"a": 1, "b": 2})
+726 79 targets()
+728 80 short([])
+731 81 short([1])
+733 82 short([1, 2])
+735 83 a, *b = gen(0)
+770 84 print(a, b)
+f 711 776 76 main
+779 87 main()
+f 780 787 1 <module>

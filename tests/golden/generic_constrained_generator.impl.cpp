@@ -235,7 +235,14 @@ bool labelled<snakehead::Int>::snk_h_step(snakehead::Int& out)
         }
         snakehead::shadow::safe_point();
         // L18: return xs[0]
-        returned = xs_1[0];
+        item_1 = snakehead::Int{};
+        if (!xs_1.item(0, item_1)) {
+            snakehead::tb_here(&fn_, 18);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        returned = item_1;
         state = -1;
         return false;
     }
@@ -274,6 +281,7 @@ void labelled<snakehead::Int>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->x);
     snakehead::trace(t, this->x_seq_1);
     snakehead::trace(t, this->x_it_1);
+    snakehead::trace(t, this->item_1);
 }
 
 const snakehead::GcType labelled<snakehead::Int>::gc_type{sizeof(labelled<snakehead::Int>),
@@ -327,7 +335,14 @@ bool labelled<double>::snk_h_step(double& out)
         }
         snakehead::shadow::safe_point();
         // L18: return xs[0]
-        returned = xs_2[0];
+        item_1 = double{};
+        if (!xs_2.item(0, item_1)) {
+            snakehead::tb_here(&fn_, 18);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        returned = item_1;
         state = -1;
         return false;
     }
@@ -366,6 +381,7 @@ void labelled<double>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->x_1);
     snakehead::trace(t, this->x_1_seq_1);
     snakehead::trace(t, this->x_1_it_1);
+    snakehead::trace(t, this->item_1);
 }
 
 const snakehead::GcType labelled<double>::gc_type{sizeof(labelled<double>),
@@ -1117,6 +1133,7 @@ void main()
         SNK_SAFEPOINT(38);
         snakehead::print(a);
         snakehead::shadow::root<0>(snk_roots_, a);
+        SNK_CHECK(39);
     }
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -1143,6 +1160,7 @@ void main()
         SNK_SAFEPOINT(42);
         snakehead::print(c);
         snakehead::shadow::root<3>(snk_roots_, c);
+        SNK_CHECK(43);
     }
     snakehead::shadow::root<3>(snk_roots_, c);
     snakehead::shadow::unroot<4>(snk_roots_);
@@ -1168,6 +1186,7 @@ void main()
         SNK_SAFEPOINT(46);
         snakehead::print(e);
         snakehead::shadow::root<6>(snk_roots_, e);
+        SNK_CHECK(47);
     }
     snakehead::shadow::root<6>(snk_roots_, e);
     snakehead::shadow::unroot<7>(snk_roots_);
@@ -1201,6 +1220,7 @@ void main()
                 SNK_SAFEPOINT(51);
                 snakehead::print(g);
                 snakehead::shadow::root<10>(snk_roots_, g);
+                SNK_CHECK(52);
             }
             snakehead::shadow::root<10>(snk_roots_, g);
         },
@@ -1246,6 +1266,7 @@ void main()
         SNK_SAFEPOINT(55);
         snakehead::print(i);
         snakehead::shadow::root<13>(snk_roots_, i);
+        SNK_CHECK(56);
     }
     snakehead::shadow::root<13>(snk_roots_, i);
     snakehead::shadow::unroot<13>(snk_roots_);

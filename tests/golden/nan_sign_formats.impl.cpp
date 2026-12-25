@@ -28,7 +28,13 @@ void snk_h_top()
     SNK_CHECK(4);
     // L6: inf = float("inf")
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str);
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str);
     double tmp_1 = snakehead::parse_float("inf");
     SNK_CHECK(6);
     snakehead::shadow::safe_point();
@@ -54,69 +60,22 @@ void snk_h_top()
             ::snk::nan_sign_formats::x = x_item_1;
             SNK_SAFEPOINT(11);
             ::snk::nan_sign_formats::snk_h_set_x = true;
-            snakehead::print(snakehead::format(snakehead::fixed(::snk::nan_sign_formats::x, 2)),
-                             snakehead::format(snakehead::fixed(::snk::nan_sign_formats::x, 0)),
-                             snakehead::format(snakehead::fixed(::snk::nan_sign_formats::x, 30)),
-                             snakehead::format(snakehead::format_float(::snk::nan_sign_formats::x, "f")),
-                             snakehead::format(snakehead::format_float(::snk::nan_sign_formats::x, ".3F")));
-            snakehead::print(snakehead::format(snakehead::format_float(::snk::nan_sign_formats::x, ".2e")),
-                             snakehead::format(snakehead::format_float(::snk::nan_sign_formats::x, "e")),
-                             snakehead::format(snakehead::format_float(::snk::nan_sign_formats::x, ".2g")),
-                             snakehead::format(snakehead::format_float(::snk::nan_sign_formats::x, "g")),
-                             snakehead::format(snakehead::format_float(::snk::nan_sign_formats::x, "%")),
-                             snakehead::format(snakehead::format_float(::snk::nan_sign_formats::x, ".1%")),
-                             snakehead::format(::snk::nan_sign_formats::x),
-                             snakehead::format(::snk::nan_sign_formats::x));
-            snakehead::print(snakehead::format(snakehead::format_float(::snk::nan_sign_formats::x, "10.2f"),
-                                               "|",
-                                               snakehead::format_float(::snk::nan_sign_formats::x, "<10.2f"),
-                                               "|",
-                                               snakehead::format_float(::snk::nan_sign_formats::x, "^10.2f"),
-                                               "|",
-                                               snakehead::format_float(::snk::nan_sign_formats::x, "+.2f"),
-                                               "|",
-                                               snakehead::format_float(::snk::nan_sign_formats::x, " .2f"),
-                                               "|",
-                                               snakehead::format_float(::snk::nan_sign_formats::x, "z.2f"),
-                                               "|",
-                                               snakehead::format_float(::snk::nan_sign_formats::x, "+z.2f"),
-                                               "|",
-                                               snakehead::format_float(::snk::nan_sign_formats::x, "010.2f")));
-            snakehead::print(snakehead::format(snakehead::format_float(::snk::nan_sign_formats::x, "+f"),
-                                               "|",
-                                               snakehead::format_float(::snk::nan_sign_formats::x, " f"),
-                                               "|",
-                                               snakehead::format_float(::snk::nan_sign_formats::x, "+e"),
-                                               "|",
-                                               snakehead::format_float(::snk::nan_sign_formats::x, "+g"),
-                                               "|",
-                                               snakehead::format_float(::snk::nan_sign_formats::x, "+10.1%"),
-                                               "|",
-                                               snakehead::format_float(::snk::nan_sign_formats::x, "z"),
-                                               "|",
-                                               snakehead::format_float(::snk::nan_sign_formats::x, "+")));
-            snakehead::print(snakehead::format(snakehead::fixed(::snk::nan_sign_formats::x, 2)),
-                             snakehead::format(snakehead::format_float(::snk::nan_sign_formats::x, "f")),
-                             snakehead::format(snakehead::fixed(::snk::nan_sign_formats::x, 0)),
-                             snakehead::format(snakehead::format_float(::snk::nan_sign_formats::x, "e")),
-                             snakehead::format(snakehead::format_float(::snk::nan_sign_formats::x, "g")),
-                             snakehead::format(snakehead::format_float(::snk::nan_sign_formats::x, "10.2f")),
-                             snakehead::format(snakehead::format_float(::snk::nan_sign_formats::x, "+.2f")),
-                             snakehead::format(snakehead::format_float(::snk::nan_sign_formats::x, " .2f")));
-            // L17: print(format(x, ".3f"), format(x, ""), str(x), repr(x), round(x, 2), str(x) + "!")
-            snakehead::str snk_u = snakehead::format(snakehead::fixed(::snk::nan_sign_formats::x,
-                                                                      3));
+            // L12: print(f"{x:.2f}", f"{x:.0f}", f"{x:.30f}", f"{x:f}", f"{x:.3F}")
+            double x_1 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u = snakehead::format(snakehead::fixed(x_1, 2));
             snakehead::shadow::root<1>(snk_roots_, snk_u);
-            snakehead::str snk_u_1 = snakehead::format(::snk::nan_sign_formats::x);
+            double x_2 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_1 = snakehead::format(snakehead::fixed(x_2, 0));
             snakehead::shadow::root<2>(snk_roots_, snk_u_1);
-            snakehead::str snk_u_2 = snakehead::to_str(::snk::nan_sign_formats::x);
+            double x_3 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_2 = snakehead::format(snakehead::fixed(x_3, 30));
             snakehead::shadow::root<3>(snk_roots_, snk_u_2);
-            snakehead::str snk_u_3 = snakehead::to_str(::snk::nan_sign_formats::x);
+            double x_4 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_3 = snakehead::format(snakehead::format_float(x_4, "f"));
             snakehead::shadow::root<4>(snk_roots_, snk_u_3);
-            double tmp_3 = snakehead::round_float_digits(::snk::nan_sign_formats::x, 2);
-            SNK_CHECK(17);
-            snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_3,
-                             snakehead::format(::snk::nan_sign_formats::x, "!"));
+            double x_5 = ::snk::nan_sign_formats::x;
+            snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3,
+                             snakehead::format(snakehead::format_float(x_5, ".3F")));
             snakehead::shadow::root<1>(snk_roots_, snk_u);
             snakehead::shadow::root<2>(snk_roots_, snk_u_1);
             snakehead::shadow::root<3>(snk_roots_, snk_u_2);
@@ -125,6 +84,191 @@ void snk_h_top()
             snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(12);
+            // L13: print(f"{x:.2e}", f"{x:e}", f"{x:.2g}", f"{x:g}", f"{x:%}", f"{x:.1%}", f"{x}", f"{x!r}")
+            double x_6 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_4 = snakehead::format(snakehead::format_float(x_6, ".2e"));
+            snakehead::shadow::root<5>(snk_roots_, snk_u_4);
+            double x_7 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_5 = snakehead::format(snakehead::format_float(x_7, "e"));
+            snakehead::shadow::root<6>(snk_roots_, snk_u_5);
+            double x_8 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_6 = snakehead::format(snakehead::format_float(x_8, ".2g"));
+            snakehead::shadow::root<7>(snk_roots_, snk_u_6);
+            double x_9 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_7 = snakehead::format(snakehead::format_float(x_9, "g"));
+            snakehead::shadow::root<8>(snk_roots_, snk_u_7);
+            double x_10 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_8 = snakehead::format(snakehead::format_float(x_10, "%"));
+            snakehead::shadow::root<9>(snk_roots_, snk_u_8);
+            double x_11 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_9 = snakehead::format(snakehead::format_float(x_11, ".1%"));
+            snakehead::shadow::root<10>(snk_roots_, snk_u_9);
+            double x_12 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_10 = snakehead::format(x_12);
+            snakehead::shadow::root<11>(snk_roots_, snk_u_10);
+            double x_13 = ::snk::nan_sign_formats::x;
+            snakehead::print(snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9, snk_u_10,
+                             snakehead::format(x_13));
+            snakehead::shadow::root<11>(snk_roots_, snk_u_10);
+            snakehead::shadow::root<5>(snk_roots_, snk_u_4);
+            snakehead::shadow::root<6>(snk_roots_, snk_u_5);
+            snakehead::shadow::root<7>(snk_roots_, snk_u_6);
+            snakehead::shadow::root<8>(snk_roots_, snk_u_7);
+            snakehead::shadow::root<9>(snk_roots_, snk_u_8);
+            snakehead::shadow::root<10>(snk_roots_, snk_u_9);
+            snakehead::shadow::unroot<11>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::unroot<7>(snk_roots_);
+            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::shadow::unroot<9>(snk_roots_);
+            snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(13);
+            // L14: print(f"{x:10.2f}|{x:<10.2f}|{x:^10.2f}|{x:+.2f}|{x: .2f}|{x:z.2f}|{x:+z.2f}|{x:010.2f}")
+            double x_14 = ::snk::nan_sign_formats::x;
+            snakehead::str tmp_3 = snakehead::format_float(x_14, "10.2f");
+            snakehead::shadow::root<12>(snk_roots_, tmp_3);
+            double x_15 = ::snk::nan_sign_formats::x;
+            snakehead::str tmp_4 = snakehead::format_float(x_15, "<10.2f");
+            snakehead::shadow::root<13>(snk_roots_, tmp_4);
+            double x_16 = ::snk::nan_sign_formats::x;
+            snakehead::str tmp_5 = snakehead::format_float(x_16, "^10.2f");
+            snakehead::shadow::root<14>(snk_roots_, tmp_5);
+            double x_17 = ::snk::nan_sign_formats::x;
+            snakehead::str tmp_6 = snakehead::format_float(x_17, "+.2f");
+            snakehead::shadow::root<15>(snk_roots_, tmp_6);
+            double x_18 = ::snk::nan_sign_formats::x;
+            snakehead::str tmp_7 = snakehead::format_float(x_18, " .2f");
+            snakehead::shadow::root<16>(snk_roots_, tmp_7);
+            double x_19 = ::snk::nan_sign_formats::x;
+            snakehead::str tmp_8 = snakehead::format_float(x_19, "z.2f");
+            snakehead::shadow::root<17>(snk_roots_, tmp_8);
+            double x_20 = ::snk::nan_sign_formats::x;
+            snakehead::str tmp_9 = snakehead::format_float(x_20, "+z.2f");
+            snakehead::shadow::root<18>(snk_roots_, tmp_9);
+            double x_21 = ::snk::nan_sign_formats::x;
+            snakehead::print(snakehead::format(tmp_3, "|", tmp_4, "|", tmp_5, "|", tmp_6, "|",
+                                               tmp_7, "|", tmp_8, "|", tmp_9, "|",
+                                               snakehead::format_float(x_21, "010.2f")));
+            snakehead::shadow::root<12>(snk_roots_, tmp_3);
+            snakehead::shadow::root<13>(snk_roots_, tmp_4);
+            snakehead::shadow::root<14>(snk_roots_, tmp_5);
+            snakehead::shadow::root<15>(snk_roots_, tmp_6);
+            snakehead::shadow::root<16>(snk_roots_, tmp_7);
+            snakehead::shadow::root<17>(snk_roots_, tmp_8);
+            snakehead::shadow::root<18>(snk_roots_, tmp_9);
+            snakehead::shadow::unroot<12>(snk_roots_);
+            snakehead::shadow::unroot<13>(snk_roots_);
+            snakehead::shadow::unroot<14>(snk_roots_);
+            snakehead::shadow::unroot<15>(snk_roots_);
+            snakehead::shadow::unroot<16>(snk_roots_);
+            snakehead::shadow::unroot<17>(snk_roots_);
+            snakehead::shadow::unroot<18>(snk_roots_);
+            SNK_CHECK(14);
+            // L15: print(f"{x:+f}|{x: f}|{x:+e}|{x:+g}|{x:+10.1%}|{x:z}|{x:+}")
+            double x_22 = ::snk::nan_sign_formats::x;
+            snakehead::str tmp_10 = snakehead::format_float(x_22, "+f");
+            snakehead::shadow::root<19>(snk_roots_, tmp_10);
+            double x_23 = ::snk::nan_sign_formats::x;
+            snakehead::str tmp_11 = snakehead::format_float(x_23, " f");
+            snakehead::shadow::root<20>(snk_roots_, tmp_11);
+            double x_24 = ::snk::nan_sign_formats::x;
+            snakehead::str tmp_12 = snakehead::format_float(x_24, "+e");
+            snakehead::shadow::root<21>(snk_roots_, tmp_12);
+            double x_25 = ::snk::nan_sign_formats::x;
+            snakehead::str tmp_13 = snakehead::format_float(x_25, "+g");
+            snakehead::shadow::root<22>(snk_roots_, tmp_13);
+            double x_26 = ::snk::nan_sign_formats::x;
+            snakehead::str tmp_14 = snakehead::format_float(x_26, "+10.1%");
+            snakehead::shadow::root<23>(snk_roots_, tmp_14);
+            double x_27 = ::snk::nan_sign_formats::x;
+            snakehead::str tmp_15 = snakehead::format_float(x_27, "z");
+            snakehead::shadow::root<24>(snk_roots_, tmp_15);
+            double x_28 = ::snk::nan_sign_formats::x;
+            snakehead::print(snakehead::format(tmp_10, "|", tmp_11, "|", tmp_12, "|", tmp_13, "|",
+                                               tmp_14, "|", tmp_15, "|",
+                                               snakehead::format_float(x_28, "+")));
+            snakehead::shadow::root<19>(snk_roots_, tmp_10);
+            snakehead::shadow::root<20>(snk_roots_, tmp_11);
+            snakehead::shadow::root<21>(snk_roots_, tmp_12);
+            snakehead::shadow::root<22>(snk_roots_, tmp_13);
+            snakehead::shadow::root<23>(snk_roots_, tmp_14);
+            snakehead::shadow::root<24>(snk_roots_, tmp_15);
+            snakehead::shadow::unroot<19>(snk_roots_);
+            snakehead::shadow::unroot<20>(snk_roots_);
+            snakehead::shadow::unroot<21>(snk_roots_);
+            snakehead::shadow::unroot<22>(snk_roots_);
+            snakehead::shadow::unroot<23>(snk_roots_);
+            snakehead::shadow::unroot<24>(snk_roots_);
+            SNK_CHECK(15);
+            // L16: print("%.2f" % x, "%f" % x, "%.0f" % x, "%e" % x, "%g" % x, "%10.2f" % x, "%+.2f" % x, "% .2f" % x)
+            double x_29 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_11 = snakehead::format(snakehead::fixed(x_29, 2));
+            snakehead::shadow::root<25>(snk_roots_, snk_u_11);
+            double x_30 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_12 = snakehead::format(snakehead::format_float(x_30, "f"));
+            snakehead::shadow::root<26>(snk_roots_, snk_u_12);
+            double x_31 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_13 = snakehead::format(snakehead::fixed(x_31, 0));
+            snakehead::shadow::root<27>(snk_roots_, snk_u_13);
+            double x_32 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_14 = snakehead::format(snakehead::format_float(x_32, "e"));
+            snakehead::shadow::root<28>(snk_roots_, snk_u_14);
+            double x_33 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_15 = snakehead::format(snakehead::format_float(x_33, "g"));
+            snakehead::shadow::root<29>(snk_roots_, snk_u_15);
+            double x_34 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_16 = snakehead::format(snakehead::format_float(x_34, "10.2f"));
+            snakehead::shadow::root<30>(snk_roots_, snk_u_16);
+            double x_35 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_17 = snakehead::format(snakehead::format_float(x_35, "+.2f"));
+            snakehead::shadow::root<31>(snk_roots_, snk_u_17);
+            double x_36 = ::snk::nan_sign_formats::x;
+            snakehead::print(snk_u_11, snk_u_12, snk_u_13, snk_u_14, snk_u_15, snk_u_16, snk_u_17,
+                             snakehead::format(snakehead::format_float(x_36, " .2f")));
+            snakehead::shadow::root<25>(snk_roots_, snk_u_11);
+            snakehead::shadow::root<26>(snk_roots_, snk_u_12);
+            snakehead::shadow::root<27>(snk_roots_, snk_u_13);
+            snakehead::shadow::root<28>(snk_roots_, snk_u_14);
+            snakehead::shadow::root<29>(snk_roots_, snk_u_15);
+            snakehead::shadow::root<30>(snk_roots_, snk_u_16);
+            snakehead::shadow::root<31>(snk_roots_, snk_u_17);
+            snakehead::shadow::unroot<25>(snk_roots_);
+            snakehead::shadow::unroot<26>(snk_roots_);
+            snakehead::shadow::unroot<27>(snk_roots_);
+            snakehead::shadow::unroot<28>(snk_roots_);
+            snakehead::shadow::unroot<29>(snk_roots_);
+            snakehead::shadow::unroot<30>(snk_roots_);
+            snakehead::shadow::unroot<31>(snk_roots_);
+            SNK_CHECK(16);
+            // L17: print(format(x, ".3f"), format(x, ""), str(x), repr(x), round(x, 2), str(x) + "!")
+            double x_37 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_18 = snakehead::format(snakehead::fixed(x_37, 3));
+            snakehead::shadow::root<32>(snk_roots_, snk_u_18);
+            double x_38 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_19 = snakehead::format(x_38);
+            snakehead::shadow::root<33>(snk_roots_, snk_u_19);
+            double x_39 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_20 = snakehead::to_str(x_39);
+            snakehead::shadow::root<34>(snk_roots_, snk_u_20);
+            double x_40 = ::snk::nan_sign_formats::x;
+            snakehead::str snk_u_21 = snakehead::to_str(x_40);
+            snakehead::shadow::root<35>(snk_roots_, snk_u_21);
+            double x_41 = ::snk::nan_sign_formats::x;
+            double tmp_16 = snakehead::round_float_digits(x_41, 2);
+            SNK_CHECK(17);
+            double x_42 = ::snk::nan_sign_formats::x;
+            snakehead::print(snk_u_18, snk_u_19, snk_u_20, snk_u_21, tmp_16,
+                             snakehead::format(x_42, "!"));
+            snakehead::shadow::root<32>(snk_roots_, snk_u_18);
+            snakehead::shadow::root<33>(snk_roots_, snk_u_19);
+            snakehead::shadow::root<34>(snk_roots_, snk_u_20);
+            snakehead::shadow::root<35>(snk_roots_, snk_u_21);
+            snakehead::shadow::unroot<32>(snk_roots_);
+            snakehead::shadow::unroot<33>(snk_roots_);
+            snakehead::shadow::unroot<34>(snk_roots_);
+            snakehead::shadow::unroot<35>(snk_roots_);
         }
     }
 }

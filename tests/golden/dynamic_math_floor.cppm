@@ -154,15 +154,15 @@ void snk_h_start();
 
 // the names of class Half for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Half_fields_[] = {
-    {"v", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Half*>(o)->v); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Half*>(o)->v = snakehead::dyn::to_float(v); }, true},
+    {"v", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Half*>(o)->v); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_float(v); if (snakehead::raised()) return; static_cast<Half*>(o)->v = x; }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_Half_params0_[] = {{"v", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Half_methods_[] = {
-    {"__init__", snk_dyn_Half_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Half*>(o)->init_(snakehead::dyn::to_float(a[0])); return snakehead::Any(); }},
+    {"__init__", snk_dyn_Half_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_float(a[0]); if (snakehead::raised()) return snakehead::Any(); static_cast<Half*>(o)->init_(a0_); return snakehead::Any(); }},
     {"__float__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Half*>(o)->snk_u_ZuZufloat_Zu()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Half_init_[] = {{"v", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Half_{&Half::descriptor, snk_dyn_Half_fields_, 1, snk_dyn_Half_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Half*>(o)->dyn_attrs_; }, snk_dyn_Half_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Half>(), snakehead::dyn::to_float(a[0])))); }, "Half.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Half>};
+inline const snakehead::dyn::ClassTable snk_dyn_Half_{&Half::descriptor, snk_dyn_Half_fields_, 1, snk_dyn_Half_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Half*>(o)->dyn_attrs_; }, snk_dyn_Half_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_float(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Half>(), a0_))); }, "Half.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Half>};
 inline const bool snk_dyn_Half_registered_ = snakehead::dyn::register_class(&snk_dyn_Half_);
 
 // the names of class Index for dynamic code (snakehead::dyn::ClassTable)

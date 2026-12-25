@@ -88,6 +88,7 @@ void main()
             snakehead::shadow::root<3>(snk_roots_, snk_u);
             snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(10);
         }
     }
     // L11: print(fnmatch.filter(names, "*.py"))
@@ -100,6 +101,7 @@ void main()
     snakehead::print(filter_1);
     snakehead::shadow::root<6>(snk_roots_, filter_1);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(11);
     snakehead::shadow::safe_point();
     // L12: print(fnmatch.filterfalse(names, "*.py"))
     snakehead::list<snakehead::str> filterfalse_1 = ::snk::fnmatch::filterfalse(snakehead::iter_list(names),
@@ -112,6 +114,7 @@ void main()
     snakehead::print(filterfalse_1);
     snakehead::shadow::root<7>(snk_roots_, filterfalse_1);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     // L13: print(fnmatch.fnmatch("main.py", "main.*"), fnmatch.fnmatchcase("main.py", "MAIN.*"))
     bool fnmatch_1 = ::snk::fnmatch::fnmatch("main.py", "main.*");

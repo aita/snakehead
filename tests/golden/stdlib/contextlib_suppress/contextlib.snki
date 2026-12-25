@@ -7,7 +7,7 @@ class closing: heap
   field thing: T
   def __init__(thing: T) -> None: noalloc; escapes thing
   def __enter__() -> T: noalloc
-  def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None: may raise RecursionError; noalloc
+  def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None: may raise UnicodeEncodeError, RecursionError; noalloc
 class nullcontext: heap
   field enter_result: T
   def __init__(enter_result: T) -> None: noalloc; escapes enter_result

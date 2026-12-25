@@ -10,4 +10,4 @@ f 21 30 4 f
 45 11 return v.upper()
 f 34 46 9 g
 49 14 print(f(1), g("hi"))
-f 50 70 1 <module>
+f 50 71 1 <module>

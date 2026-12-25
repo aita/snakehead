@@ -8,58 +8,58 @@ file taken_after_arguments.cppm taken_after_arguments.py
 file taken_after_arguments.impl.cpp taken_after_arguments.py
 46 22 for i in range(n):
 56 23 print("gen", i, end="; ")
-58 24 yield i
-c 34 72 21 gen
-130 16 for x in self.items:
-141 17 print("yield", x, end="; ")
-143 18 yield x
-c 118 157 15 Bag___iter__
-201 12 def __init__(self, items: list[int]) -> None:
-203 13 self.items = items
-207 15 def __iter__(self) -> Iterator[int]:
-f 208 213 15 __iter__
-216 6 def tr(n: int, x: int) -> int:
-221 7 print("tr", n, end="; ")
-222 8 return x
-f 217 223 6 tr
-226 27 def bad() -> int:
-232 28 raise ValueError("no default")
-f 227 234 27 bad
-237 31 def down(x: int) -> int:
-239 32 return -x
-243 35 def bags(n: int) -> Bag:
-250 36 print("bag", n, end="; ")
-253 37 return Bag([n, n + 1])
-f 244 254 35 bags
-256 46 print(max(b, default=tr(7, 9), key=lambda x: -x))
-263 51 print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
-f 264 272 51 <lambda>
-f 277 285 51 <lambda>
-290 40 def main() -> None:
-295 41 b = Bag([1, 2])
-297 42 print(max(b, default=tr(1, 9)), min(b, default=tr(2, 9)))
-398 43 print(max(gen(2), default=tr(3, 9)), min(gen(0), default=tr(4, 9)))
-465 44 print(max((x + 1 for x in b), default=tr(5, 9)))
-501 45 print(max(gen(2), key=down, default=tr(6, 9)))
-537 46 print(max(b, default=tr(7, 9), key=lambda x: -x))
-572 47 print(sum(b, tr(8, 1)), sum(gen(2), start=tr(9, 1)))
-618 48 print(list(enumerate(b, tr(10, 1))), list(enumerate(gen(1), tr(11, 1))))
-l 632 641
-l 642 646
-l 663 672
-l 673 677
-688 49 print(sorted(b, reverse=bool(tr(13, 1))), sorted(gen(tr(12, 3)), reverse=bool(tr(14, 1))))
-748 50 print(sorted(gen(3), key=down, reverse=bool(tr(14, 0))))
-779 51 print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
-821 52 print(max(iter(b), default=tr(18, 1)))
-858 53 print(max(bags(tr(21, 4)), default=tr(22, 1)), sum(x * y for x in bags(1) for y in bags(5)), sum((x * y for x in bags(1) for y in bags(5)), tr(23, 1)))
-969 54 try:
-973 55 print(max(bags(3), default=bad()))
-l 970 1009
-1011 57 print(e)
-l 1010 1013
-1014 54 try:
-1016 58 print([sum(gen(n), tr(n, n)) for n in range(3)])
-f 291 1055 40 main
-1058 61 main()
-f 1059 1066 1 <module>
+63 24 yield i
+c 34 77 21 gen
+135 16 for x in self.items:
+146 17 print("yield", x, end="; ")
+153 18 yield x
+c 123 167 15 Bag___iter__
+211 12 def __init__(self, items: list[int]) -> None:
+213 13 self.items = items
+217 15 def __iter__(self) -> Iterator[int]:
+f 218 223 15 __iter__
+226 6 def tr(n: int, x: int) -> int:
+231 7 print("tr", n, end="; ")
+233 8 return x
+f 227 234 6 tr
+237 27 def bad() -> int:
+243 28 raise ValueError("no default")
+f 238 245 27 bad
+248 31 def down(x: int) -> int:
+250 32 return -x
+254 35 def bags(n: int) -> Bag:
+261 36 print("bag", n, end="; ")
+265 37 return Bag([n, n + 1])
+f 255 266 35 bags
+268 46 print(max(b, default=tr(7, 9), key=lambda x: -x))
+275 51 print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
+f 276 284 51 <lambda>
+f 289 297 51 <lambda>
+302 40 def main() -> None:
+307 41 b = Bag([1, 2])
+309 42 print(max(b, default=tr(1, 9)), min(b, default=tr(2, 9)))
+411 43 print(max(gen(2), default=tr(3, 9)), min(gen(0), default=tr(4, 9)))
+479 44 print(max((x + 1 for x in b), default=tr(5, 9)))
+516 45 print(max(gen(2), key=down, default=tr(6, 9)))
+553 46 print(max(b, default=tr(7, 9), key=lambda x: -x))
+589 47 print(sum(b, tr(8, 1)), sum(gen(2), start=tr(9, 1)))
+636 48 print(list(enumerate(b, tr(10, 1))), list(enumerate(gen(1), tr(11, 1))))
+l 650 659
+l 660 664
+l 681 690
+l 691 695
+707 49 print(sorted(b, reverse=bool(tr(13, 1))), sorted(gen(tr(12, 3)), reverse=bool(tr(14, 1))))
+768 50 print(sorted(gen(3), key=down, reverse=bool(tr(14, 0))))
+800 51 print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
+844 52 print(max(iter(b), default=tr(18, 1)))
+882 53 print(max(bags(tr(21, 4)), default=tr(22, 1)), sum(x * y for x in bags(1) for y in bags(5)), sum((x * y for x in bags(1) for y in bags(5)), tr(23, 1)))
+994 54 try:
+998 55 print(max(bags(3), default=bad()))
+l 995 1035
+1039 57 print(e)
+l 1036 1048
+1049 54 try:
+1051 58 print([sum(gen(n), tr(n, n)) for n in range(3)])
+f 303 1091 40 main
+1094 61 main()
+f 1095 1102 1 <module>

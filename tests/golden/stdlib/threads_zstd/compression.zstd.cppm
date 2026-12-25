@@ -162,14 +162,14 @@ void snk_h_init();
 // the names of class _ZstdDecoder for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_ZstdDecoder_p_fields_[] = {
     snakehead::dyn::any_field("_zstd_dict", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<ZstdDecoder_*>(o)->_zstd_dict; }),
-    {"_options", [](snakehead::Object*) -> snakehead::Any { snakehead::dyn::not_supported("reading the attribute '_options' of a '_ZstdDecoder'"); }, nullptr},
-    {"_stream", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<::snk::_zstd::ZstdDecompressor*>(snakehead::load(static_cast<ZstdDecoder_*>(o)->_stream))); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<ZstdDecoder_*>(o)->_stream, snakehead::dyn::to_object<::snk::_zstd::ZstdDecompressor>(v, false)); }},
+    {"_options", [](snakehead::Object*) -> snakehead::Any { return snakehead::dyn::not_supported("reading the attribute '_options' of a '_ZstdDecoder'"), snakehead::Any(); }, nullptr},
+    {"_stream", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<::snk::_zstd::ZstdDecompressor*>(snakehead::load(static_cast<ZstdDecoder_*>(o)->_stream))); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_object<::snk::_zstd::ZstdDecompressor>(v, false); if (snakehead::raised()) return; snakehead::store(static_cast<ZstdDecoder_*>(o)->_stream, x); }},
 };
 inline const snakehead::dyn::Param snk_dyn_ZstdDecoder_p_params0_[] = {{"zstd_dict", 0, false}, {"options", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_ZstdDecoder_p_params1_[] = {{"data", 0, false}, {"max_length", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_ZstdDecoder_p_methods_[] = {
     {"__init__", snk_dyn_ZstdDecoder_p_params0_, 2, nullptr},
-    {"decompress", snk_dyn_ZstdDecoder_p_params1_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<ZstdDecoder_*>(o)->decompress(snakehead::dyn::to_bytes(a[0]), snakehead::dyn::to_int(a[1]))); }},
+    {"decompress", snk_dyn_ZstdDecoder_p_params1_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_bytes(a[0]); const auto a1_ = snakehead::dyn::to_int(a[1]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<ZstdDecoder_*>(o)->decompress(a0_, a1_)); }},
     {"ended", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<ZstdDecoder_*>(o)->ended()); }},
     {"needs_input", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<ZstdDecoder_*>(o)->needs_input()); }},
     {"unused_data", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<ZstdDecoder_*>(o)->unused_data()); }},
@@ -181,7 +181,7 @@ inline const bool snk_dyn_ZstdDecoder_p_registered_ = snakehead::dyn::register_c
 
 // the names of class ZstdFile for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_ZstdFile_fields_[] = {
-    {"_compressor", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<::snk::_zstd::ZstdCompressor*>(snakehead::load(static_cast<ZstdFile*>(o)->_compressor))); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<ZstdFile*>(o)->_compressor, snakehead::dyn::to_object<::snk::_zstd::ZstdCompressor>(v, true)); }},
+    {"_compressor", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<::snk::_zstd::ZstdCompressor*>(snakehead::load(static_cast<ZstdFile*>(o)->_compressor))); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_object<::snk::_zstd::ZstdCompressor>(v, true); if (snakehead::raised()) return; snakehead::store(static_cast<ZstdFile*>(o)->_compressor, x); }},
 };
 inline const snakehead::dyn::Param snk_dyn_ZstdFile_params0_[] = {{"file", 1, false}, {"mode", 0, true}, {"level", 2, true}, {"options", 2, true}, {"zstd_dict", 2, true}};
 inline const snakehead::dyn::Param snk_dyn_ZstdFile_params2_[] = {{"data", 0, false}};
@@ -190,10 +190,10 @@ inline const snakehead::dyn::Param snk_dyn_ZstdFile_params5_[] = {{"mode", 0, tr
 inline const snakehead::dyn::Method snk_dyn_ZstdFile_methods_[] = {
     {"__init__", snk_dyn_ZstdFile_params0_, 5, nullptr},
     {"__enter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<ZstdFile*>(o)->enter_()); }},
-    {"_packed", snk_dyn_ZstdFile_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<ZstdFile*>(o)->_packed(snakehead::dyn::to_bytes(a[0]))); }},
+    {"_packed", snk_dyn_ZstdFile_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_bytes(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<ZstdFile*>(o)->_packed(a0_)); }},
     {"_rest", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<ZstdFile*>(o)->_rest()); }},
-    {"seek", snk_dyn_ZstdFile_params4_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<ZstdFile*>(o)->seek(snakehead::dyn::to_int(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[1])))); }},
-    {"flush", snk_dyn_ZstdFile_params5_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<ZstdFile*>(o)->snk_h_own_5_flush_ZZstdFile((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(1) : snakehead::dyn::to_int(a[0]))); return snakehead::Any(); }},
+    {"seek", snk_dyn_ZstdFile_params4_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<ZstdFile*>(o)->seek(a0_, a1_)); }},
+    {"flush", snk_dyn_ZstdFile_params5_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(1) : snakehead::dyn::to_int(a[0])); if (snakehead::raised()) return snakehead::Any(); static_cast<ZstdFile*>(o)->snk_h_own_5_flush_ZZstdFile(a0_); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Field snk_dyn_ZstdFile_attrs_[] = {
     {"mode", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<ZstdFile*>(o)->mode()); }, &snakehead::dyn::property_set},

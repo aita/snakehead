@@ -15,64 +15,64 @@ f 18 25 5 rd
 l 52 57
 60 10 except ValueError as s:
 67 11 print(s, rd())
-l 61 83
-88 10 except ValueError as s:
-l 84 92
-l 58 94
-96 8 try:
-97 12 try:
-101 13 print(rd())
-l 98 109
-111 15 print(e)
-l 110 113
-115 12 try:
-f 34 117 2 f
-119 21 def up():
-124 23 s = 7
-f 120 125 21 up
-133 18 def k():
-140 19 s = 1
-148 21 def up():
-150 25 try:
-154 26 raise ValueError("s")
-l 151 156
-159 27 except ValueError as s:
-164 28 up()
-167 29 print(s)
-l 160 169
-175 27 except ValueError as s:
-l 170 179
-l 157 181
-183 25 try:
-184 30 try:
-188 31 print(s)
-l 185 192
-194 33 print(x)
-l 193 196
-198 30 try:
-f 134 200 18 k
-202 43 def rd():
-208 44 return repr(s)
-f 203 219 43 rd
-227 40 def m():
-234 41 s = 0
-242 43 def rd():
-244 46 for i in range(2):
-250 47 s = 10 + i
-252 48 print(rd())
-255 49 try:
-259 50 raise ValueError(i)
-l 256 261
-264 51 except ValueError as s:
-270 52 print(rd())
-l 265 273
-278 51 except ValueError as s:
-l 274 282
-l 262 284
-285 49 try:
-f 228 288 40 m
-291 36 f()
-299 37 k()
-301 55 m()
-f 292 303 1 <module>
-306 36 f()
+l 61 85
+90 10 except ValueError as s:
+l 86 94
+l 58 96
+98 8 try:
+99 12 try:
+103 13 print(rd())
+l 100 112
+116 15 print(e)
+l 113 125
+126 12 try:
+f 34 127 2 f
+129 21 def up():
+134 23 s = 7
+f 130 135 21 up
+143 18 def k():
+150 19 s = 1
+159 21 def up():
+161 25 try:
+165 26 raise ValueError("s")
+l 162 167
+170 27 except ValueError as s:
+175 28 up()
+178 29 print(s)
+l 171 181
+187 27 except ValueError as s:
+l 182 191
+l 168 193
+195 25 try:
+196 30 try:
+200 31 print(s)
+l 197 205
+209 33 print(x)
+l 206 218
+219 30 try:
+f 144 220 18 k
+222 43 def rd():
+228 44 return repr(s)
+f 223 239 43 rd
+247 40 def m():
+254 41 s = 0
+262 43 def rd():
+264 46 for i in range(2):
+270 47 s = 10 + i
+272 48 print(rd())
+276 49 try:
+280 50 raise ValueError(i)
+l 277 282
+285 51 except ValueError as s:
+291 52 print(rd())
+l 286 295
+300 51 except ValueError as s:
+l 296 304
+l 283 306
+307 49 try:
+f 248 310 40 m
+313 36 f()
+321 37 k()
+323 55 m()
+f 314 325 1 <module>
+328 36 f()

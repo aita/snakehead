@@ -34,12 +34,12 @@ f 76 96 36 t2
 f 100 116 45 t3
 119 13 f: ClassVar[Callable[[], int] | None] = one
 125 19 h: Callable[[], int] | None = one
-127 54 for t in [t1, t2, t3]:
-138 55 try:
-142 56 print(t(A()))
-l 139 147
-149 58 print("TypeError")
-l 148 150
-151 55 try:
-f 120 154 1 <module>
-157 13 f: ClassVar[Callable[[], int] | None] = one
+128 54 for t in [t1, t2, t3]:
+139 55 try:
+143 56 print(t(A()))
+l 140 152
+154 58 print("TypeError")
+l 153 155
+156 55 try:
+f 120 159 1 <module>
+162 13 f: ClassVar[Callable[[], int] | None] = one

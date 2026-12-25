@@ -25,7 +25,7 @@ bool _contextmanager_logged::body_1(snakehead::str& out)
     switch (tstate_1) {
     case 0:
     case 1:;
-        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
             tstate_1 = 1;
             return true;
         }
@@ -33,7 +33,19 @@ bool _contextmanager_logged::body_1(snakehead::str& out)
             // L36: except ValueError as e:
             e = snakehead::take_raised<snakehead::ValueError>();
             snakehead::generator_handle(this, e, hprev_2);
-            snakehead::print("value", snakehead::exception_str(e));
+            // L37: print("value", e)
+            tmp_1 = snakehead::exception_str(e);
+            if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 37);
+                tstate_1 = 0;
+                return false;
+            }
+            snakehead::print("value", tmp_1);
+            if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 37);
+                tstate_1 = 0;
+                return false;
+            }
             // L38: raise RuntimeError(name) from e
             snakehead::raise(snakehead::with_cause(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(name)),
                                                    e));
@@ -56,14 +68,6 @@ bool _contextmanager_logged::body_1(snakehead::str& out)
     }
     tstate_1 = 0;
     return false;
-}
-
-// L34: finally: (when an error that stays a fault unwinds the try)
-void _contextmanager_logged::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"logged", "with_reraising_manager.py",
-                                                              32};
-    snakehead::print("end", name);
 }
 
 // L34: try (except): the body, to its next yield (false when it ends)
@@ -104,8 +108,7 @@ bool _contextmanager_logged::snk_h_step(snakehead::str& out)
     case 0:
         // L34: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -114,8 +117,15 @@ bool _contextmanager_logged::snk_h_step(snakehead::str& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("end", name);
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 42);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
@@ -168,6 +178,7 @@ void _contextmanager_logged::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->name);
     snakehead::trace(t, this->e);
+    snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
@@ -214,7 +225,8 @@ snakehead::str a(std::variant<snakehead::Int, snakehead::str> x, snakehead::Int 
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(x), decltype(n),
-              snakehead::stack<::snk::contextlib::suppress>, snakehead::shadow::ErasedWide);
+              snakehead::stack<::snk::contextlib::suppress>, snakehead::shadow::ErasedWide,
+              snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::stack<::snk::contextlib::suppress> suppress_obj;
@@ -236,7 +248,21 @@ snakehead::str a(std::variant<snakehead::Int, snakehead::str> x, snakehead::Int 
             });
         }
         SNK_PASS
-        return x.index() == 1 ? "?" : snakehead::to_str(*std::get_if<0>(&x) + 1);
+        // L17: return "?" if isinstance(x, str) else str(x + 1)
+        snakehead::str value_1;
+        snakehead::shadow::root<4>(snk_roots_, value_1);
+        if (x.index() == 1) {
+            snakehead::shadow::root<4>(snk_roots_, value_1 = "?");
+        } else {
+            snakehead::str tmp_1 = snakehead::to_str(*std::get_if<0>(&x) + 1);
+            snakehead::shadow::root<5>(snk_roots_, tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, x);
+            SNK_CHECK(17);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<4>(snk_roots_, value_1 = tmp_1);
+            snakehead::shadow::unroot<5>(snk_roots_);
+        }
+        return value_1;
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     return *std::get_if<1>(&x);
@@ -372,7 +398,8 @@ void snk_h_top()
     // L56: print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::shadow::ErasedWide,
-              snakehead::fn<snakehead::Int(snakehead::Int)>);
+              snakehead::fn<snakehead::Int(snakehead::Int)>,
+              snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::str);
     snakehead::str a_1 = ::snk::with_reraising_manager::a(std::variant<snakehead::Int,
                                                           snakehead::str>{std::in_place_index<0>, 1},
                                                           1);
@@ -418,6 +445,7 @@ void snk_h_top()
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
     // L57: print(c(1), d(1))
     snakehead::Int c_1 = ::snk::with_reraising_manager::c(1);
@@ -427,6 +455,7 @@ void snk_h_top()
     SNK_CHECK(57);
     snakehead::print(c_1, d_1);
     snakehead::shadow::root<6>(snk_roots_, c_1);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_3 = snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{::snk::with_reraising_manager::c,
@@ -441,12 +470,25 @@ void snk_h_top()
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
-                    ::snk::with_reraising_manager::f(snakehead::Int(2));
+                    // L60: f(2)
+                    snakehead::fn<snakehead::Int(snakehead::Int)> f_1 = ::snk::with_reraising_manager::f;
+                    snakehead::shadow::root<9>(snk_roots_, f_1);
+                    f_1(snakehead::Int(2));
+                    snakehead::shadow::unroot<9>(snk_roots_);
                     SNK_CHECK(60);
                 },
                 snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
-                    snakehead::print(snakehead::exception_repr(e),
-                                     snakehead::exception_repr_or_none(snakehead::exception_cause(e)));
+                    SNK_FRAME(void);
+                    // L62: print(repr(e), repr(e.__cause__))
+                    snakehead::str tmp_1 = snakehead::exception_repr(e);
+                    snakehead::shadow::root<10>(snk_roots_, tmp_1);
+                    SNK_CHECK(62);
+                    snakehead::str tmp_2 = snakehead::exception_repr_or_none(snakehead::exception_cause(e));
+                    SNK_CHECK(62);
+                    snakehead::print(tmp_1, tmp_2);
+                    snakehead::shadow::root<10>(snk_roots_, tmp_1);
+                    snakehead::shadow::unroot<10>(snk_roots_);
+                    SNK_CHECK(62);
                 }));
             SNK_PASS
         }

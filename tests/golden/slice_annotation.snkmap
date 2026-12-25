@@ -15,33 +15,33 @@ file snakehead_slice.impl.cpp ../../stdlib/snakehead_slice.py
 57 29 def step(self) -> int | Any:
 59 30 return self._step
 63 32 def __repr__(self) -> str:
-68 33 return f"slice({self._start}, {self._stop}, {self._step})"
-74 35 def __eq__(self, other: object) -> bool:
-76 38 return self._start == other._start and self._stop == other._stop and self._step == other._step
-80 40 def indices(self, length: int, /) -> tuple[int, int, int]:
-84 42 step = 1 if self._step is None else self._step
-93 43 if length < 0:
-95 44 raise ValueError("length should not be negative")
-98 45 if step == 0:
-100 46 raise ValueError("slice step cannot be zero")
-103 47 lower = -1 if step < 0 else 0
-104 48 upper = length - 1 if step < 0 else length
-105 49 start = self._start
-107 50 if start is None:
-108 51 first = upper if step < 0 else lower
-109 52 elif start < 0:
-110 53 first = max(start + length, lower)
-112 55 first = min(start, upper)
-114 56 stop = self._stop
-116 57 if stop is None:
-117 58 last = lower if step < 0 else upper
-118 59 elif stop < 0:
-119 60 last = max(stop + length, lower)
-121 62 last = min(stop, upper)
-123 63 return first, last, step
-128 65 def _snk_bounds(self, length: int) -> tuple[int, int, int]:
-131 67 first, last, step = self.indices(length)
-133 68 return first if first >= 0 else -length - 1, last if last >= 0 else -length - 1, step
+70 33 return f"slice({self._start}, {self._stop}, {self._step})"
+79 35 def __eq__(self, other: object) -> bool:
+81 38 return self._start == other._start and self._stop == other._stop and self._step == other._step
+85 40 def indices(self, length: int, /) -> tuple[int, int, int]:
+89 42 step = 1 if self._step is None else self._step
+98 43 if length < 0:
+100 44 raise ValueError("length should not be negative")
+103 45 if step == 0:
+105 46 raise ValueError("slice step cannot be zero")
+108 47 lower = -1 if step < 0 else 0
+109 48 upper = length - 1 if step < 0 else length
+110 49 start = self._start
+112 50 if start is None:
+113 51 first = upper if step < 0 else lower
+114 52 elif start < 0:
+115 53 first = max(start + length, lower)
+117 55 first = min(start, upper)
+119 56 stop = self._stop
+121 57 if stop is None:
+122 58 last = lower if step < 0 else upper
+123 59 elif stop < 0:
+124 60 last = max(stop + length, lower)
+126 62 last = min(stop, upper)
+128 63 return first, last, step
+133 65 def _snk_bounds(self, length: int) -> tuple[int, int, int]:
+136 67 first, last, step = self.indices(length)
+138 68 return first if first >= 0 else -length - 1, last if last >= 0 else -length - 1, step
 file slice_annotation.cppm slice_annotation.py
 23 4 class Row:
 file slice_annotation.impl.cpp slice_annotation.py
@@ -53,12 +53,12 @@ f 31 54 8 __getitem__
 69 12 def main() -> None:
 85 13 r = Row([1, 2, 3])
 89 14 print(r[1:], r[::-1], r[5:])
-124 15 pair = (2, 5)
-127 16 for i in range(*pair):
-150 17 print(i, end=" ")
-156 18 print([j for j in range(*(6, 0, -2))])
-f 70 248 12 main
-251 1 """A module that names slice in an annotation only; `range(*t)` of a tuple of ints."""
-256 21 main()
-f 252 259 1 <module>
-262 1 """A module that names slice in an annotation only; `range(*t)` of a tuple of ints."""
+125 15 pair = (2, 5)
+128 16 for i in range(*pair):
+151 17 print(i, end=" ")
+158 18 print([j for j in range(*(6, 0, -2))])
+f 70 251 12 main
+254 1 """A module that names slice in an annotation only; `range(*t)` of a tuple of ints."""
+259 21 main()
+f 255 262 1 <module>
+265 1 """A module that names slice in an annotation only; `range(*t)` of a tuple of ints."""

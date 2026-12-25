@@ -53,12 +53,12 @@ let function_rows ~default_of i (f : func) =
   let call =
     if refused <> None then "nullptr"
     else
-      let given = String.concat ", " (List.filter_map Fun.id args) in
+      let held, given = Dyn_conv.held_args (List.filter_map Fun.id args) in
       let run = if f.generator <> None then Printf.sprintf "snakehead::make<%s>(%s)" (func_cpp f) given else Printf.sprintf "%s(%s)" (func_cpp f) given in
       let run = if f.generator <> None then Printf.sprintf "static_cast<%s>(%s)" (cty f.fsig.ret) run else run in
       let body = if f.fsig.ret = TNone then run ^ "; return snakehead::Any();"
         else "return " ^ Option.get (Dyn_conv.box_text f.fsig.ret run) ^ ";" in
-      Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %s }" body in
+      Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %s%s }" held body in
   let params, pname = array "snakehead::dyn::Param" (Printf.sprintf "params%d" i) (if ps = [] then [] else [ param_rows ps ]) in
   (params, Printf.sprintf "{%s, %s, %d, %s, %s}" (c_string (func_shown f)) pname (List.length ps) call (text_or_null refused))
 

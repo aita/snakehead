@@ -42,6 +42,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::print(g_1, ::snk::type_statement_dynamic::f(2, snakehead::list<snakehead::str>()));
     snakehead::shadow::root<0>(snk_roots_, g_1);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
 }
 

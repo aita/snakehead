@@ -33,26 +33,26 @@ f 51 57 19 __init__
 f 98 103 33 m
 178 52 class N(NamedTuple):
 f 179 210 52 _make
-f 214 235 52 __repr__
-254 58 def __init__(self, a, b):
-262 59 super().__init__(a)
-264 60 self.b = b
-f 255 265 58 __init__
-294 67 def main():
-301 68 for c in [A, B, C, D, E, F, G, H, I, N, X, Y]:
-335 69 for args in ((), (1,), (1, 2, 3, 4, 5)):
-351 70 for kw in ({}, {"zz": 1}, {"a": 5}, {"x": 5}, {"X": 1}):
-380 71 try:
-384 72 c(*args, **kw)
-398 73 print(c.__name__, args, kw, "ok")
-l 381 403
-407 75 print(c.__name__, args, kw, e)
-l 404 416
-417 71 try:
-f 295 424 67 main
-427 0 
-436 25 z = 1
-438 52 class N(NamedTuple):
-441 78 main()
-f 428 443 1 <module>
-446 0 
+f 214 245 52 __repr__
+264 58 def __init__(self, a, b):
+272 59 super().__init__(a)
+274 60 self.b = b
+f 265 275 58 __init__
+304 67 def main():
+311 68 for c in [A, B, C, D, E, F, G, H, I, N, X, Y]:
+345 69 for args in ((), (1,), (1, 2, 3, 4, 5)):
+361 70 for kw in ({}, {"zz": 1}, {"a": 5}, {"x": 5}, {"X": 1}):
+390 71 try:
+394 72 c(*args, **kw)
+408 73 print(c.__name__, args, kw, "ok")
+l 391 414
+418 75 print(c.__name__, args, kw, e)
+l 415 429
+430 71 try:
+f 305 437 67 main
+440 0 
+449 25 z = 1
+451 52 class N(NamedTuple):
+454 78 main()
+f 441 456 1 <module>
+459 0 

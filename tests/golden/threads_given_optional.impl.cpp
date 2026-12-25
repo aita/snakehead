@@ -41,8 +41,9 @@ SNK_SMALL ::snk::threading::Thread* make()
               snakehead::fn<void()>, ::snk::threading::Thread*);
     if (snakehead::load_global(::snk::threads_given_optional::CALLBACK_) != nullptr) {
         // L26: return Thread(target=CALLBACK)
-        snakehead::fn<void()> _call0_1 = ::snk::threading::_call0<bool>(snakehead::still_object(snakehead::load_global(::snk::threads_given_optional::CALLBACK_), "CALLBACK"),
-                                                                        false);
+        snakehead::fn<void()> CALLBACK_1 = snakehead::load_global(::snk::threads_given_optional::CALLBACK_);
+        SNK_REQUIRE(snakehead::still_object(CALLBACK_1, "CALLBACK"), 26);
+        snakehead::fn<void()> _call0_1 = ::snk::threading::_call0<bool>(CALLBACK_1, false);
         snakehead::shadow::root<0>(snk_roots_, _call0_1);
         snakehead::shadow::safe_point();
         ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
@@ -101,6 +102,7 @@ void snk_h_top()
     SNK_CHECK(32);
     snakehead::print(snakehead::load_global(::snk::threads_given_optional::SEEN),
                      snakehead::load_own_global(::snk::threads_given_optional::MINE));
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
 }
 

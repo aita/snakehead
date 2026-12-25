@@ -93,13 +93,14 @@ snakehead::list<snakehead::str> C::m(snakehead::Int x, snakehead::list<snakehead
     static constexpr snakehead::Function fn_{"m", "default_values_computed.py", 52};
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x), decltype(names));
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::root<1>(snk_roots_, names);
-    names.append(snakehead::to_str(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    // L53: names.append(str(x))
+    SNK_ROOTS(depth_.context(), decltype(names), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, names);
+    snakehead::str tmp_1 = snakehead::to_str(x);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
+    names.append(tmp_1);
     return names;
 }
 
@@ -199,6 +200,7 @@ SNK_SMALL snakehead::Int noisy(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("computed", n);
+    SNK_CHECK(11);
     return n;
 }
 
@@ -227,8 +229,15 @@ SNK_SMALL snakehead::Int h(snakehead::list<snakehead::Int> xs, snakehead::dict<s
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     xs.append(1);
-    d["a"].append(snakehead::len(xs));
-    return snakehead::small(snakehead::len(xs).value() + snakehead::len(d["a"]).value());
+    // L45: d["a"].append(len(xs))
+    snakehead::list<snakehead::Int> item_1 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    SNK_REQUIRE(d.item("a", item_1), 45);
+    item_1.append(snakehead::len(xs));
+    // L46: return len(xs) + len(d["a"])
+    snakehead::Int tmp_1 = snakehead::len(xs);
+    snakehead::list<snakehead::Int> item_2 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
+    SNK_REQUIRE(d.item("a", item_2), 46);
+    return snakehead::small(tmp_1.value() + snakehead::len(item_2).value());
 }
 
 // L70: def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
@@ -354,6 +363,7 @@ void snk_h_top()
                      ::snk::default_values_computed::f(1, ::snk::default_values_computed::snk_h_default_fZd_h),
                      ::snk::default_values_computed::f(::snk::default_values_computed::snk_h_default_fZd_w, 2),
                      snakehead::init(p_obj.make(), ::snk::default_values_computed::snk_h_default_PZd_ZuZuinit_ZuZd_n)->n);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     // L76: print(g(), g(), g(P(9)), g(q=None), ORIGIN.n)
     snakehead::Int g_1 = ::snk::default_values_computed::g(::snk::default_values_computed::snk_h_default_gZd_p,
@@ -376,6 +386,7 @@ void snk_h_top()
     snakehead::shadow::root<6>(snk_roots_, g_1);
     snakehead::shadow::root<7>(snk_roots_, g_2);
     snakehead::shadow::root<8>(snk_roots_, g_3);
+    SNK_CHECK(76);
     snakehead::shadow::safe_point();
     // L77: print(h(), h(), h([5]), h())
     snakehead::Int h_1 = ::snk::default_values_computed::h(::snk::default_values_computed::snk_h_default_hZd_xs,
@@ -397,6 +408,7 @@ void snk_h_top()
     snakehead::shadow::root<9>(snk_roots_, h_1);
     snakehead::shadow::root<10>(snk_roots_, h_2);
     snakehead::shadow::root<11>(snk_roots_, h_3);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
     ::snk::default_values_computed::c = snakehead::stored_global<C*>(snakehead::make<C>());
     // L79: print(c.m(), c.m(5), c.m(names=[]), c.n(), c.n() is c.n())
@@ -437,6 +449,7 @@ void snk_h_top()
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(79);
     snakehead::shadow::safe_point();
     // L80: print(D().m(), D().m(), c.m())
     snakehead::list<snakehead::str> m_1 = d_obj.make()->m(::snk::default_values_computed::snk_h_default_DZd_mZd_x,
@@ -458,6 +471,7 @@ void snk_h_top()
     snakehead::shadow::root<18>(snk_roots_, m_2);
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(80);
     snakehead::shadow::safe_point();
     ::snk::default_values_computed::W = 100;
     // L82: print(late(), late(1), late())
@@ -478,6 +492,7 @@ void snk_h_top()
     snakehead::print(late_1, late_2, late_3);
     snakehead::shadow::root<19>(snk_roots_, late_1);
     snakehead::shadow::root<20>(snk_roots_, late_2);
+    SNK_CHECK(82);
     snakehead::shadow::safe_point();
     ::snk::default_values_computed::snk_h_default_recursiveZd_acc = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>());
     snakehead::shadow::safe_point();
@@ -502,6 +517,7 @@ void snk_h_top()
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::unroot<23>(snk_roots_);
+    SNK_CHECK(92);
     snakehead::shadow::safe_point();
 }
 

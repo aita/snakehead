@@ -62,6 +62,7 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, snk_u);
     snakehead::shadow::root<6>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(11);
     snakehead::shadow::safe_point();
     ::snk::boxes::Box<double>* f = snakehead::init(box_obj_1.make(), 1.5);
     snakehead::shadow::root<8>(snk_roots_, f);
@@ -99,6 +100,7 @@ void main()
     SNK_CHECK(17);
     snakehead::print(scale_1, scale_2);
     snakehead::shadow::root<11>(snk_roots_, scale_1);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
     ::snk::boxes::Point<snakehead::Int> p{2};
     snakehead::shadow::root<12>(snk_roots_, p);
@@ -121,6 +123,7 @@ void main()
     snakehead::shadow::root<14>(snk_roots_, scaled_1);
     snakehead::shadow::root<15>(snk_roots_, tagged_1);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
 }
 

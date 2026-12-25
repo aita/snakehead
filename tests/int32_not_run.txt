@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 # The programs that tests/corpus_test.py --int 32 does not run, and why. "ints past 32 bits": of the program's own source.
 assignment_expr_shared: ints past 32 bits
+big_int_arguments: ints past 32 bits
 big_int_owners: ints past 32 bits
 bigint_exception_args: ints past 32 bits
 bigint_ranges_of_values: ints past 32 bits

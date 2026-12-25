@@ -14,7 +14,7 @@
 //   collects it once and seals it (snakehead::gc::seal_heap), so what the job left unreached is
 //   freed there and not on the caller's thread.
 // - What leaves the job is raised again by every result(): a user exception (the same object,
-//   adopted with the rest of the heap), or a fault (the same kind and message).
+//   adopted with the rest of the heap).
 // - The job's heap is freed directly, with no collection to wait for, once the job has
 //   ended and either its result was taken (the heap adopted, so what is freed is the emptied heap's
 //   bookkeeping and its id; or a small sendable result copied, and the heap freed whole) or the Future
@@ -160,12 +160,8 @@ struct JobState {
     JobState* prev = nullptr;             // the pool's queue (jobs.cpp), under its lock
     JobState* next = nullptr;
     bool queued = false;
-    BaseException* raised = nullptr;      // in the job's heap: the user exception that left the job
-    bool faulted = false;                 // a fault left the job: its kind, message and object
-    FaultKind fault_kind = FaultKind::RuntimeError;
-    std::string fault_message;
-    bool fault_uncatchable = false;       // an int's overflow: uncaught in the caller too
-    BaseException* fault_object = nullptr;   // in the job's heap (null: it has none)
+    BaseException* raised = nullptr;      // in the job's heap: the exception that left the job
+    bool stopped = false;                 // a fatal error stopped it (result(): a RuntimeError)
     // The shadow stack's head when the job began (snakehead/gc/shadow.hpp): the frames above it
     // are the job's, roots of its heap; those below, of the caller's heap when the job runs on
     // the caller's thread, are not.
@@ -224,8 +220,7 @@ std::int64_t live_job_states();
 // future.done() tells whether it has ended.
 //
 // The first result() takes everything it needs out of the state into the Future (the value and the
-// exceptions, now objects of the caller's heap, which adopted the job's; a fault's kind and message)
-// and lets go of the state at once: the job's thread has ended with it too, so the state and
+// exception, now objects of the caller's heap, which adopted the job's) and lets go of the state at once: the job's thread has ended with it too, so the state and
 // its emptied heap are deleted there and then, or by the job's thread if it has not let go yet.
 // After that `state` is null and the Future answers from its own fields. In a program with threads
 // several may ask at once: one claims the taking, the others wait for it as for a Lock, and what it
@@ -237,11 +232,7 @@ struct Future final : Object {
     detail::JobOutcome<R>* state = nullptr;   // null once the result was taken, or the Future dropped
     std::optional<R> value;
     BaseException* error = nullptr;
-    BaseException* fault_error = nullptr;   // the job's fault's object, adopted
-    str fault_message;                      // the job's fault's message (faulted)
-    FaultKind fault_kind = FaultKind::RuntimeError;
-    bool faulted = false;
-    bool fault_uncatchable = false;
+    bool stopped = false;                   // a fatal error stopped the job
 #if defined(SNAKEHEAD_THREADS)
     std::atomic<bool> taken{false};
     threading::Word claim{0};               // 1: a thread is taking the result, 2: others wait for it
@@ -254,8 +245,6 @@ struct Future final : Object {
         if (value)
             trace(t, *value);
         trace(t, error);
-        trace(t, fault_error);
-        trace(t, fault_message);
     }
     static void finalize(Object* o) noexcept
     {
@@ -286,13 +275,11 @@ struct Future final : Object {
             take();
 #endif
         }
-        if (faulted) [[unlikely]] {   // the same object again (a KeyError keeps its key)
-            const std::string_view m = fault_message.view();
-            fault_again(fault_kind, m.empty() ? "" : m.data(), m.size(), fault_error, fault_uncatchable);
-        }
-        if (error != nullptr) [[unlikely]]
-            raise(error);   // (what the job's function returned with it pending, as generated code does)
-        return *value;
+        if (stopped) [[unlikely]]
+            raise_kind(FaultKind::RuntimeError, "the job was stopped by a fatal error");
+        else if (error != nullptr) [[unlikely]]
+            raise(error);   // (the same object again, left pending)
+        return value ? *value : unfilled<R>();
     }
 
 private:
@@ -309,7 +296,7 @@ private:
             // adopted heap's pages stay the caller's heap's, a page per size class in use
             // however little of it the result holds). Nobody else could see the job's objects,
             // and the copy is made once, so result() still gives the same value every time.
-            if (s->raised == nullptr && !s->faulted && s->result && detail::copy_out(s)) {
+            if (s->raised == nullptr && !s->stopped && s->result && detail::copy_out(s)) {
                 made = send(*s->result);
                 copied = true;
             }
@@ -320,26 +307,14 @@ private:
         }
         if (made)
             (void)stored(this, *made);
-        if (!copied) {
+        if (!copied)
             (void)stored(this, s->raised);
-            (void)stored(this, s->fault_object);
-        }
-        str message;
-        if (s->faulted) [[unlikely]]
-            message = stored(this, str(std::string_view(s->fault_message)));
         {
             const Locked hold(this);
             value = made;
-            if (!copied) {
+            if (!copied)
                 error = s->raised;
-                fault_error = s->fault_object;
-            }
-            if (s->faulted) [[unlikely]] {
-                faulted = true;
-                fault_kind = s->fault_kind;
-                fault_uncatchable = s->fault_uncatchable;
-                fault_message = message;
-            }
+            stopped = s->stopped;
             taken = true;
             state = nullptr;
         }
@@ -353,6 +328,8 @@ private:
 template <class R>
 void drop_job(Future<R>* job)
 {
+    if (job == nullptr)   // (submit raised)
+        return;
     if (job->state != nullptr)
         detail::release_job(job->state);
     job->state = nullptr;
@@ -393,13 +370,12 @@ Pool* default_pool();
 
 // InterpreterPoolExecutor() (max_workers=None: default_max_workers() workers)
 inline Executor* make_executor() { return detail::executor_of(default_max_workers()); }
-// InterpreterPoolExecutor(n): CPython's ValueError for n <= 0 (inline: the fault at the caller's
-// line)
+// InterpreterPoolExecutor(n): CPython's ValueError for n <= 0
 SNAKEHEAD_INLINE Executor* make_executor(Int max_workers)
 {
-    if (max_workers.value() <= 0) [[unlikely]]
-        fault(FaultKind::ValueError, "max_workers must be greater than 0");
-    return detail::executor_of(max_workers.value());
+    if (max_workers <= Int(0)) [[unlikely]]
+        return raise_kind(FaultKind::ValueError, "max_workers must be greater than 0"), nullptr;
+    return detail::executor_of(max_workers.clamped());
 }
 
 // f(*args) on another thread, on a heap of its own, through the pool (the compiler passes f as a
@@ -424,7 +400,7 @@ template <class R, class... A, class... V>
 Future<R>* submit_job(Executor* executor, R (*fn)(A...), V&&... values)
 {
     if (executor->shut) [[unlikely]]
-        fault(FaultKind::RuntimeError, "cannot schedule new futures after shutdown");
+        return raise_kind(FaultKind::RuntimeError, "cannot schedule new futures after shutdown"), nullptr;
     return submit_on(executor->pool, fn, std::forward<V>(values)...);
 }
 

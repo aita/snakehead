@@ -52,6 +52,7 @@ void snk_h_top()
     snakehead::shadow::root<1>(snk_roots_, snk_h_cached_square_2);
     snakehead::shadow::root<2>(snk_roots_, snk_h_cached_square_3);
     snakehead::shadow::root<3>(snk_roots_, snk_h_cached_square_4);
+    SNK_CHECK(7);
     snakehead::shadow::safe_point();
     // L8: print(through(2), through(2), through(3))
     snakehead::Int through_1 = ::snk::cachelib::through(2);
@@ -65,9 +66,11 @@ void snk_h_top()
     snakehead::print(through_1, through_2, through_3);
     snakehead::shadow::root<4>(snk_roots_, through_1);
     snakehead::shadow::root<5>(snk_roots_, through_2);
+    SNK_CHECK(8);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::cachelib::snk_h_info_square(),
                      ::snk::cachelib::snk_h_info_square()->eq_(::snk::cachelib::snk_h_info_square()));
+    SNK_CHECK(9);
     snakehead::shadow::safe_point();
     ::snk::cachelib::snk_h_clear_square();
     // L11: print(square.cache_info(), [f(4) for f in [through, through]])
@@ -94,11 +97,13 @@ void snk_h_top()
     snakehead::shadow::root<6>(snk_roots_, snk_u);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(11);
     snakehead::shadow::safe_point();
     ::snk::cachemain::info = snakehead::stored_global<::snk::functools::CacheInfo*>(::snk::cachelib::snk_h_info_square());
     snakehead::print(::snk::cachemain::info->hits, ::snk::cachemain::info->misses,
                      ::snk::cachemain::info->maxsize.index() == 1,
                      ::snk::cachemain::info->currsize);
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
     ::snk::cachemain::shape = snakehead::stored_global<::snk::cachelib::Shape>(::snk::cachelib::Shape{4});
     // L15: print(shape.area(), shape.area(), shape.area(k=2), cachelib.Shape(4).area(k=2))
@@ -126,6 +131,7 @@ void snk_h_top()
     snakehead::shadow::root<10>(snk_roots_, snk_h_cached_ShapeZd_area_1);
     snakehead::shadow::root<11>(snk_roots_, snk_h_cached_ShapeZd_area_2);
     snakehead::shadow::root<12>(snk_roots_, snk_h_cached_ShapeZd_area_3);
+    SNK_CHECK(15);
     snakehead::shadow::safe_point();
 }
 

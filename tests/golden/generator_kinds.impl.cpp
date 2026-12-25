@@ -343,6 +343,12 @@ bool animals::snk_h_step(Animal*& out)
         n = inner_1->returned;
         snakehead::print("dogs", n);
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 39);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
     }
     state = -1;
     return false;
@@ -607,13 +613,6 @@ bool stubborn::body_1(Dog*& out)
     return false;
 }
 
-// L54: finally: (when an error that stays a fault unwinds the try)
-void stubborn::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"stubborn", "generator_kinds.py", 53};
-    snakehead::print("stubborn closed");
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool stubborn::snk_h_step(Dog*& out)
 {
@@ -629,8 +628,7 @@ bool stubborn::snk_h_step(Dog*& out)
     case 0:
         // L54: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -639,7 +637,8 @@ bool stubborn::snk_h_step(Dog*& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("stubborn closed");
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
@@ -999,10 +998,12 @@ void main()
     snakehead::print(::snk::generator_kinds::union_text_(a), ::snk::generator_kinds::union_text_(b),
                      ::snk::generator_kinds::union_text_(c));
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(81);
     snakehead::shadow::safe_point();
     if (a.index() != 1) {
         snakehead::print("first", *std::get_if<0>(&a) + 1);
         snakehead::shadow::root<1>(snk_roots_, a);
+        SNK_CHECK(83);
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -1033,6 +1034,7 @@ void main()
                      ::snk::generator_kinds::union_text_(tmp_2));
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(87);
     snakehead::shadow::safe_point();
     Animal* an = nullptr;
     ::snk::generator_kinds::animals* animals_1 = snakehead::make<::snk::generator_kinds::animals>();
@@ -1045,6 +1047,7 @@ void main()
         snakehead::str snk_u = an->name;
         snakehead::str sound_1 = an->sound();
         snakehead::print(snk_u, sound_1);
+        SNK_CHECK(89);
     }
     snakehead::shadow::root<7>(snk_roots_, an);
     snakehead::shadow::unroot<7>(snk_roots_);
@@ -1059,6 +1062,7 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(90);
         snakehead::print("mixed", ::snk::generator_kinds::union_text_(m));
+        SNK_CHECK(91);
     }
     snakehead::shadow::root<9>(snk_roots_, m);
     snakehead::shadow::unroot<9>(snk_roots_);
@@ -1073,6 +1077,7 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(92);
         snakehead::print("maybe", ::snk::generator_kinds::union_text_(v));
+        SNK_CHECK(93);
     }
     snakehead::shadow::root<11>(snk_roots_, v);
     snakehead::shadow::unroot<12>(snk_roots_);
@@ -1089,6 +1094,7 @@ void main()
     snakehead::print(tmp_3);
     snakehead::shadow::root<14>(snk_roots_, tmp_3);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(95);
     snakehead::shadow::safe_point();
     // L96: print(dg.send(Dog("rex")))
     snakehead::str tmp_4 = snakehead::send(dg, snakehead::init(snakehead::make<Dog>(), "rex"));
@@ -1099,6 +1105,7 @@ void main()
     snakehead::print(tmp_4);
     snakehead::shadow::root<15>(snk_roots_, tmp_4);
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(96);
     snakehead::shadow::safe_point();
     // L97: print(dg.send(Dog("max")))
     snakehead::str tmp_5 = snakehead::send(dg, snakehead::init(snakehead::make<Dog>(), "max"));
@@ -1110,6 +1117,7 @@ void main()
     snakehead::print(tmp_5);
     snakehead::shadow::root<16>(snk_roots_, tmp_5);
     snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(97);
     snakehead::shadow::safe_point();
     snakehead::Generator<Animal*, snakehead::NoneType, snakehead::NoneType>* wr = snakehead::make<::snk::generator_kinds::wrapper>();
     snakehead::shadow::root<17>(snk_roots_, wr);
@@ -1121,6 +1129,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_6->name);
     snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(99);
     snakehead::shadow::safe_point();
     snakehead::close_by_hand(wr);
     snakehead::shadow::root<17>(snk_roots_, wr);

@@ -38,12 +38,16 @@ SNK_SMALL snakehead::str P::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "class_slots.py", 13};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L14: return f"P({self.x}, {self.y})"
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("P(", x, ", ", y, ")");
+    snakehead::str value_1 = snakehead::format("P(", x, ", ", y, ")");
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(14);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void P::trace_fields(snakehead::Tracer& t) const
@@ -245,11 +249,18 @@ SNK_SMALL void Err::init_(snakehead::Int code)
     static constexpr snakehead::Function fn_{"__init__", "class_slots.py", 88};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(code));
+    // L89: super().__init__(f"code {code}")
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(code), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, code);
-    snakehead::set_exception_args(this, snakehead::box(snakehead::format("code ", code)));
+    snakehead::str value_1 = snakehead::format("code ", code);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
     snakehead::shadow::root<1>(snk_roots_, code);
+    SNK_CHECK(89);
+    snakehead::shadow::safe_point();
+    snakehead::set_exception_args(this, snakehead::box(value_1));
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     this->code = snakehead::stored<snakehead::Int>(this, code);
     extra = snakehead::stored<snakehead::Int>(this, code + 1);
@@ -363,6 +374,7 @@ void main()
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(97);
     snakehead::shadow::safe_point();
     Node<snakehead::Int>* n = snakehead::init(node_obj.make(), 1,
                                               snakehead::init(snakehead::make<Node<snakehead::Int>>(), 2, nullptr));
@@ -385,6 +397,7 @@ void main()
     snakehead::print(snk_u, ::snk::class_slots::union_text_(value_1));
     snakehead::shadow::root<23>(snk_roots_, snk_u);
     snakehead::shadow::unroot<24>(snk_roots_);
+    SNK_CHECK(99);
     snakehead::shadow::safe_point();
     // L100: print(D(1, "b"), D(1, "b") == D(1, "b"))
     D* snk_h_print_arg0_100_4 = snakehead::init_rooted(d_obj.make(), 1, "b");
@@ -395,7 +408,9 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_100_4 = snk_h_print_arg0_100_4->str_();
     snakehead::shadow::unroot<25>(snk_roots_);
+    SNK_CHECK(100);
     snakehead::print(snk_h_print_text0_100_4, snk_h_print_arg1_100_4);
+    SNK_CHECK(100);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -408,6 +423,7 @@ void main()
             SNK_RAISE(err_1, 102);
         },
         snakehead::except<Err>([&](Err* e) {
+            SNK_FRAME(void);
             // L104: print(e, e.code, e.extra)
             snakehead::Int snk_h_print_arg1_104_8 = e->code;
             snakehead::shadow::root<27>(snk_roots_, snk_h_print_arg1_104_8);
@@ -415,6 +431,7 @@ void main()
             snakehead::shadow::root<28>(snk_roots_, snk_h_print_arg2_104_8);
             snakehead::str snk_h_print_text0_104_8 = snakehead::exception_str(e);
             snakehead::shadow::root<29>(snk_roots_, snk_h_print_text0_104_8);
+            SNK_CHECK(104);
             snakehead::shadow::safe_point();
             snakehead::print(snk_h_print_text0_104_8, snk_h_print_arg1_104_8,
                              snk_h_print_arg2_104_8);
@@ -422,6 +439,7 @@ void main()
             snakehead::shadow::root<28>(snk_roots_, snk_h_print_arg2_104_8);
             snakehead::shadow::root<29>(snk_roots_, snk_h_print_text0_104_8);
             snakehead::shadow::unroot<29>(snk_roots_);
+            SNK_CHECK(104);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

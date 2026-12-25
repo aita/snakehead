@@ -79,6 +79,7 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, largest_1);
     snakehead::shadow::root<2>(snk_roots_, largest_2);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
     snakehead::print(static_cast<std::int64_t>(::snk::snakehead_types::same(static_cast<std::int32_t>(-2147483648))),
                      static_cast<std::int64_t>(snakehead::fixed_add<std::int32_t>(static_cast<std::int32_t>(5), static_cast<std::int32_t>(1))),
@@ -113,6 +114,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, tmp_1);
     snakehead::shadow::root<5>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::list<std::int32_t> heap{static_cast<std::int32_t>(3), static_cast<std::int32_t>(1)};
     snakehead::shadow::root<6>(snk_roots_, heap);

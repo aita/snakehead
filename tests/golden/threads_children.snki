@@ -4,12 +4,12 @@ imports subprocess threading
 class Runs(threading.Thread): heap
   field who: int
   field right: int
-  def __init__(who: int) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes who
+  def __init__(who: int) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, RecursionError; may allocate; escapes who
   def run() -> None: may raise MemoryError, OverflowError, ValueError, subprocess.SubprocessError, TypeError, Exception, RecursionError, KeyboardInterrupt, BaseException, AttributeError, IndexError, RuntimeError, UnicodeDecodeError, LookupError, OSError, subprocess.TimeoutExpired, io.UnsupportedOperation, UnicodeEncodeError, ZeroDivisionError; may allocate
 class Waits(threading.Thread): heap
   field child: Popen[bytes]
   field code: int
-  def __init__(child: Popen[bytes]) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes child
+  def __init__(child: Popen[bytes]) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, RecursionError; may allocate; escapes child
   def run() -> None: may raise Exception, ValueError, OverflowError, subprocess.TimeoutExpired, BaseException, RecursionError; may allocate
 def garbage(turns: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, MemoryError, OverflowError, ValueError, subprocess.SubprocessError, TypeError, AttributeError, Exception, subprocess.TimeoutExpired, BaseException, io.UnsupportedOperation, UnicodeEncodeError, LookupError, IndexError, UnicodeDecodeError, OSError, ZeroDivisionError; may allocate

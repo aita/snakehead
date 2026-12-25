@@ -7,6 +7,6 @@ class V: heap
   def __lt__(o: V) -> bool: noalloc
 def work(k: int) -> None: may raise ValueError, IndexError, RecursionError; may allocate
 def sorts(k: int) -> None: may raise RecursionError; may allocate
-def $init() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError, IndexError; may allocate
-def $start() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError, IndexError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, NameError, RuntimeError, ValueError, OverflowError, RecursionError, IndexError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, NameError, RuntimeError, ValueError, OverflowError, RecursionError, IndexError; may allocate
 cpp-interface f65906f7f9809c334038bceb23629d31

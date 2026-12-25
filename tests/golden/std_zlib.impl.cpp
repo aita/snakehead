@@ -217,6 +217,7 @@ void round_trips()
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print("round trips", good);
     snakehead::shadow::root<1>(snk_roots_, good);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
 }
 
@@ -353,7 +354,8 @@ snakehead::str outcome(snakehead::bytes data, snakehead::Int wbits)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::str result = {};
-    SNK_ROOTS(depth_.context(), decltype(data), decltype(wbits), snakehead::str, snakehead::bytes);
+    SNK_ROOTS(depth_.context(), decltype(data), decltype(wbits), snakehead::str, snakehead::bytes,
+              snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, data);
     snakehead::shadow::root<1>(snk_roots_, wbits);
     snakehead::shadow::root<2>(snk_roots_, result);
@@ -365,14 +367,21 @@ snakehead::str outcome(snakehead::bytes data, snakehead::Int wbits)
             snakehead::shadow::root<3>(snk_roots_, decompress_1);
             SNK_CHECK(87);
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<2>(snk_roots_,
-                                       result = snakehead::to_str(::snk::zlib::crc32(decompress_1, 0)));
+            snakehead::str tmp_1 = snakehead::to_str(::snk::zlib::crc32(decompress_1, 0));
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
             snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(87);
             snakehead::shadow::safe_point();
+            snakehead::shadow::root<2>(snk_roots_, result = tmp_1);
         },
         snakehead::except<::snk::zlib::error>([&](::snk::zlib::error* e) {
-            snakehead::shadow::root<2>(snk_roots_, result = snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L89: return str(e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<5>(snk_roots_, tmp_2);
+            SNK_CHECK(89);
             snakehead::shadow::safe_point();
+            snakehead::shadow::root<2>(snk_roots_, result = tmp_2);
         }));
     SNK_PASS
     return result;
@@ -421,6 +430,7 @@ void damaged()
             snakehead::print(outcome_1, outcome_2);
             snakehead::shadow::root<4>(snk_roots_, outcome_1);
             snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(95);
             for (std::int64_t _i_1 = 0; _i_1 < 25; ) {
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(96);
@@ -454,8 +464,9 @@ void damaged()
                         SNK_CHECK(99);
                         snakehead::Int target_1 = randrange_2;
                         snakehead::shadow::root<8>(snk_roots_, target_1);
-                        snakehead::Int old_1 = bad[target_1];
-                        snakehead::shadow::root<9>(snk_roots_, old_1);
+                        snakehead::Int item_1{};
+                        SNK_REQUIRE(bad.item(target_1, item_1), 99);
+                        snakehead::shadow::root<9>(snk_roots_, item_1);
                         snakehead::Int randrange_3 = rng->randrange(8, std::variant<snakehead::Int,
                                                                     std::monostate>{std::in_place_index<1>},
                                                                     1);
@@ -463,7 +474,7 @@ void damaged()
                         snakehead::Int lshift_1{};
                         SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), randrange_3, lshift_1),
                                     99);
-                        bad.set(target_1, old_1 ^ snakehead::Int(lshift_1));
+                        SNK_REQUIRE(bad.put(target_1, item_1 ^ snakehead::Int(lshift_1)), 99);
                     }
                     // L100: print(outcome(bytes(bad), wbits))
                     snakehead::str outcome_3 = ::snk::std_zlib::outcome(snakehead::bytes::of_view(bad),
@@ -472,6 +483,7 @@ void damaged()
                     snakehead::shadow::unroot<5>(snk_roots_);
                     SNK_CHECK(100);
                     snakehead::print(outcome_3);
+                    SNK_CHECK(100);
                 }
             }
             {
@@ -490,6 +502,7 @@ void damaged()
                     snakehead::shadow::root<11>(snk_roots_, cut);
                     SNK_CHECK(102);
                     snakehead::print(snk_u, outcome_4);
+                    SNK_CHECK(102);
                 }
             }
         }
@@ -514,6 +527,7 @@ void damaged()
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(104);
             snakehead::print(outcome_5);
+            SNK_CHECK(104);
         }
     }
 }
@@ -530,12 +544,12 @@ void objects()
               ::snk::zlib::Compress_*, snakehead::bytes, ::snk::zlib::Compress_*, snakehead::bytes,
               snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
               snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::shadow::ErasedWide,
-              snakehead::Int, snakehead::bytes, snakehead::bytes, ::snk::zlib::Decompress_*,
-              ::snk::zlib::Decompress_*, ::snk::zlib::Decompress_*, snakehead::shadow::ErasedWide,
-              snakehead::bytes, ::snk::zlib::Decompress_*, snakehead::bytes, snakehead::bytes,
-              snakehead::bytes, ::snk::zlib::Decompress_*, snakehead::shadow::ErasedWide,
-              snakehead::bytes);
+              snakehead::bytes, snakehead::str, snakehead::bytes, snakehead::bytes,
+              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::bytes, snakehead::bytes,
+              ::snk::zlib::Decompress_*, ::snk::zlib::Decompress_*, ::snk::zlib::Decompress_*,
+              snakehead::shadow::ErasedWide, snakehead::bytes, ::snk::zlib::Decompress_*,
+              snakehead::bytes, snakehead::str, snakehead::str, snakehead::bytes, snakehead::bytes,
+              ::snk::zlib::Decompress_*, snakehead::shadow::ErasedWide, snakehead::bytes);
     ::snk::zlib::Decompress_* d = ::snk::zlib::decompressobj(15, snakehead::bytes_literal<"">());
     snakehead::shadow::root<0>(snk_roots_, d);
     SNK_CHECK(108);
@@ -694,22 +708,30 @@ void objects()
                     }
                 },
                 snakehead::except_as<snakehead::Exception, ::snk::zlib::error, snakehead::ValueError>([&](snakehead::Exception* err) {
-                    snakehead::print(snakehead::type_attr_name(snakehead::type_of(err)),
-                                     snakehead::exception_str(err));
+                    SNK_FRAME(void);
+                    // L134: print(type(err).__name__, err)
+                    snakehead::str snk_u_8 = snakehead::type_attr_name(snakehead::type_of(err));
+                    snakehead::shadow::root<23>(snk_roots_, snk_u_8);
+                    snakehead::str tmp_3 = snakehead::exception_str(err);
+                    SNK_CHECK(134);
+                    snakehead::print(snk_u_8, tmp_3);
+                    snakehead::shadow::root<23>(snk_roots_, snk_u_8);
+                    snakehead::shadow::unroot<23>(snk_roots_);
+                    SNK_CHECK(134);
                 }));
             SNK_PASS
         }
     }
     snakehead::bytes words = snakehead::bytes_literal<"typed subset of Python to C++">();
-    snakehead::shadow::root<23>(snk_roots_, words);
+    snakehead::shadow::root<24>(snk_roots_, words);
     snakehead::shadow::safe_point();
     snakehead::bytes packed;
-    snakehead::shadow::root<24>(snk_roots_, packed);
+    snakehead::shadow::root<25>(snk_roots_, packed);
     {
         auto&& snk_held_13 = snakehead::list<snakehead::Int>{15, -15};
-        snakehead::shadow::root<25>(snk_roots_, snk_held_13);
+        snakehead::shadow::root<26>(snk_roots_, snk_held_13);
         for (snakehead::Int wbits : snk_held_13) {
-            snakehead::shadow::root<26>(snk_roots_, wbits);
+            snakehead::shadow::root<27>(snk_roots_, wbits);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(137);
             snakehead::shadow::root<10>(snk_roots_,
@@ -717,39 +739,39 @@ void objects()
             SNK_CHECK(138);
             // L139: packed = c.compress(TEXT) + c.flush()
             snakehead::bytes compress_3 = c->compress(::snk::std_zlib::TEXT_);
-            snakehead::shadow::root<27>(snk_roots_, compress_3);
+            snakehead::shadow::root<28>(snk_roots_, compress_3);
             SNK_CHECK(139);
             snakehead::bytes flush_6 = c->flush(4);
-            snakehead::shadow::root<28>(snk_roots_, flush_6);
+            snakehead::shadow::root<29>(snk_roots_, flush_6);
             SNK_CHECK(139);
-            snakehead::shadow::root<24>(snk_roots_, packed = compress_3 + flush_6);
-            snakehead::shadow::unroot<27>(snk_roots_);
+            snakehead::shadow::root<25>(snk_roots_, packed = compress_3 + flush_6);
             snakehead::shadow::unroot<28>(snk_roots_);
+            snakehead::shadow::unroot<29>(snk_roots_);
             // L140: print(zlib.decompressobj(wbits, words).decompress(packed) == TEXT, zlib.decompressobj(wbits, zdict=words).copy().decompress(packed) == TEXT)
             ::snk::zlib::Decompress_* decompressobj_1 = ::snk::zlib::decompressobj(wbits, words);
-            snakehead::shadow::root<29>(snk_roots_, decompressobj_1);
+            snakehead::shadow::root<30>(snk_roots_, decompressobj_1);
             SNK_CHECK(140);
             snakehead::bytes decompress_5 = decompressobj_1->decompress(packed, 0);
-            snakehead::shadow::unroot<29>(snk_roots_);
-            SNK_CHECK(140);
-            bool snk_u_8 = decompress_5 == ::snk::std_zlib::TEXT_;
-            ::snk::zlib::Decompress_* decompressobj_2 = ::snk::zlib::decompressobj(wbits, words);
-            snakehead::shadow::root<30>(snk_roots_, decompressobj_2);
-            SNK_CHECK(140);
-            ::snk::zlib::Decompress_* copy_1 = decompressobj_2->copy();
-            snakehead::shadow::root<31>(snk_roots_, copy_1);
             snakehead::shadow::unroot<30>(snk_roots_);
             SNK_CHECK(140);
-            snakehead::bytes decompress_6 = copy_1->decompress(packed, 0);
+            bool snk_u_9 = decompress_5 == ::snk::std_zlib::TEXT_;
+            ::snk::zlib::Decompress_* decompressobj_2 = ::snk::zlib::decompressobj(wbits, words);
+            snakehead::shadow::root<31>(snk_roots_, decompressobj_2);
+            SNK_CHECK(140);
+            ::snk::zlib::Decompress_* copy_1 = decompressobj_2->copy();
+            snakehead::shadow::root<32>(snk_roots_, copy_1);
             snakehead::shadow::unroot<31>(snk_roots_);
             SNK_CHECK(140);
-            bool snk_u_9 = decompress_6 == ::snk::std_zlib::TEXT_;
-            snakehead::print(snk_u_8, snk_u_9);
+            snakehead::bytes decompress_6 = copy_1->decompress(packed, 0);
+            snakehead::shadow::unroot<32>(snk_roots_);
+            SNK_CHECK(140);
+            bool snk_u_10 = decompress_6 == ::snk::std_zlib::TEXT_;
+            snakehead::print(snk_u_9, snk_u_10);
             {
                 auto&& snk_held_14 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"other words">()};
-                snakehead::shadow::root<32>(snk_roots_, snk_held_14);
+                snakehead::shadow::root<33>(snk_roots_, snk_held_14);
                 for (snakehead::bytes zdict : snk_held_14) {
-                    snakehead::shadow::root<33>(snk_roots_, zdict);
+                    snakehead::shadow::root<34>(snk_roots_, zdict);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(141);
                     snakehead::try_(
@@ -758,18 +780,34 @@ void objects()
                             // L143: print(zlib.decompressobj(wbits, zdict).decompress(packed) == TEXT)
                             ::snk::zlib::Decompress_* decompressobj_3 = ::snk::zlib::decompressobj(wbits,
                                                                                                    zdict);
-                            snakehead::shadow::root<34>(snk_roots_, decompressobj_3);
+                            snakehead::shadow::root<35>(snk_roots_, decompressobj_3);
                             SNK_CHECK(143);
                             snakehead::bytes decompress_7 = decompressobj_3->decompress(packed, 0);
-                            snakehead::shadow::root<35>(snk_roots_, decompress_7);
-                            snakehead::shadow::unroot<34>(snk_roots_);
+                            snakehead::shadow::root<36>(snk_roots_, decompress_7);
+                            snakehead::shadow::unroot<35>(snk_roots_);
                             SNK_CHECK(143);
                             snakehead::print(decompress_7 == ::snk::std_zlib::TEXT_);
-                            snakehead::shadow::unroot<35>(snk_roots_);
+                            snakehead::shadow::unroot<36>(snk_roots_);
                         },
                         snakehead::except<::snk::zlib::error>([&](::snk::zlib::error* err) {
-                            snakehead::print(wbits > 0 ? snakehead::exception_str(err).slice(0,
-                                                                                             40) : "raw");
+                            SNK_FRAME(void);
+                            // L145: print(str(err)[:40] if wbits > 0 else "raw")
+                            snakehead::str value_1;
+                            snakehead::shadow::root<37>(snk_roots_, value_1);
+                            if (wbits > 0) {
+                                snakehead::str tmp_4 = snakehead::exception_str(err);
+                                snakehead::shadow::root<38>(snk_roots_, tmp_4);
+                                SNK_CHECK(145);
+                                snakehead::shadow::root<37>(snk_roots_,
+                                                            value_1 = tmp_4.slice(0, 40));
+                                snakehead::shadow::unroot<38>(snk_roots_);
+                            } else {
+                                snakehead::shadow::root<37>(snk_roots_, value_1 = "raw");
+                            }
+                            snakehead::print(value_1);
+                            snakehead::shadow::root<37>(snk_roots_, value_1);
+                            snakehead::shadow::unroot<37>(snk_roots_);
+                            SNK_CHECK(145);
                         }));
                     SNK_PASS
                 }
@@ -780,28 +818,28 @@ void objects()
     SNK_CHECK(147);
     // L148: packed = c.compress(TEXT) + c.flush()
     snakehead::bytes compress_4 = c->compress(::snk::std_zlib::TEXT_);
-    snakehead::shadow::root<36>(snk_roots_, compress_4);
+    snakehead::shadow::root<39>(snk_roots_, compress_4);
     SNK_CHECK(148);
     snakehead::bytes flush_7 = c->flush(4);
-    snakehead::shadow::root<37>(snk_roots_, flush_7);
+    snakehead::shadow::root<40>(snk_roots_, flush_7);
     snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(148);
-    snakehead::shadow::root<24>(snk_roots_, packed = compress_4 + flush_7);
-    snakehead::shadow::unroot<36>(snk_roots_);
-    snakehead::shadow::unroot<37>(snk_roots_);
+    snakehead::shadow::root<25>(snk_roots_, packed = compress_4 + flush_7);
+    snakehead::shadow::unroot<39>(snk_roots_);
+    snakehead::shadow::unroot<40>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::zlib::Decompress_* wrong = ::snk::zlib::decompressobj(15,
                                                                  snakehead::bytes_literal<"other words">());
-    snakehead::shadow::root<38>(snk_roots_, wrong);
+    snakehead::shadow::root<41>(snk_roots_, wrong);
     SNK_CHECK(149);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_15 = snakehead::list<snakehead::bytes>{packed,
                                                                snakehead::bytes_literal<"\000">() * 9};
-        snakehead::shadow::root<39>(snk_roots_, snk_held_15);
+        snakehead::shadow::root<42>(snk_roots_, snk_held_15);
         snakehead::shadow::safe_point();
         for (snakehead::bytes data : snk_held_15) {
-            snakehead::shadow::root<40>(snk_roots_, data);
+            snakehead::shadow::root<43>(snk_roots_, data);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(150);
             snakehead::try_(
@@ -810,9 +848,9 @@ void objects()
                     wrong->decompress(data, 0);
                     SNK_CHECK(152);
                 },
-                snakehead::quiet(snakehead::except<::snk::zlib::error>([&](::snk::zlib::error*) {
+                snakehead::except<::snk::zlib::error>([&](::snk::zlib::error*) {
                     snakehead::print(wrong->unconsumed_tail, wrong->unused_data, wrong->eof);
-                })));
+                }));
             SNK_PASS
         }
     }
@@ -826,7 +864,7 @@ void errors()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), ::snk::zlib::Decompress_*, ::snk::zlib::Decompress_*,
               ::snk::zlib::Decompress_*, ::snk::zlib::Compress_*, ::snk::zlib::Compress_*,
-              ::snk::zlib::Decompress_*);
+              ::snk::zlib::Decompress_*, snakehead::str);
     for (std::int64_t turn = 0; turn < 17; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(158);
@@ -932,8 +970,16 @@ void errors()
                     snakehead::print(turn, "no error");
                 },
                 snakehead::except_as<snakehead::Exception, ::snk::zlib::error, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* err) {
-                    snakehead::print(turn, snakehead::type_attr_name(snakehead::type_of(err)),
-                                     snakehead::exception_str(err));
+                    SNK_FRAME(void);
+                    // L196: print(turn, type(err).__name__, err)
+                    snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(err));
+                    snakehead::shadow::root<6>(snk_roots_, snk_u);
+                    snakehead::str tmp_1 = snakehead::exception_str(err);
+                    SNK_CHECK(196);
+                    snakehead::print(turn, snk_u, tmp_1);
+                    snakehead::shadow::root<6>(snk_roots_, snk_u);
+                    snakehead::shadow::unroot<6>(snk_roots_);
+                    SNK_CHECK(196);
                 }));
             SNK_PASS
         }
@@ -973,6 +1019,7 @@ void checksums()
             snakehead::Int snk_u_2 = ::snk::zlib::crc32(data, 12345);
             snakehead::Int snk_u_3 = ::snk::zlib::adler32(data, 12345);
             snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3);
+            SNK_CHECK(204);
             // L205: print(zlib.crc32(data[half:], zlib.crc32(data[:half])) == zlib.crc32(data),
             //             zlib.adler32(data[half:], zlib.adler32(data[:half])) == zlib.adler32(data))
             snakehead::Int crc32_1 = ::snk::zlib::crc32(data.slice(half, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
@@ -1007,6 +1054,7 @@ void checksums()
     snakehead::shadow::root<9>(snk_roots_, snk_u_4);
     snakehead::shadow::root<10>(snk_roots_, snk_u_5);
     snakehead::shadow::root<11>(snk_roots_, snk_u_6);
+    SNK_CHECK(207);
     snakehead::shadow::safe_point();
 }
 

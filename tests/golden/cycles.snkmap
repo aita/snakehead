@@ -74,17 +74,17 @@ f 214 232 32 pong
 f 236 250 38 caller
 253 65 def main() -> None:
 273 66 print(walk(Deep(1), 0), walk(Shallow(2), 0), walk(Node(3), 0))
-291 67 print(caller(4))
-295 68 for n in [1, 8, -1]:
-302 69 try:
-306 70 print(ping(n), countdown(n))
-l 303 313
-315 72 print("other", n)
-l 314 317
-319 74 print("bad", n)
-l 318 321
-322 69 try:
-325 75 c = Counter()
-329 76 print(c.down(5), c.calls)
-335 77 print(Chain(4).length())
-f 254 344 65 main
+292 67 print(caller(4))
+297 68 for n in [1, 8, -1]:
+304 69 try:
+308 70 print(ping(n), countdown(n))
+l 305 316
+319 72 print("other", n)
+l 317 322
+325 74 print("bad", n)
+l 323 328
+329 69 try:
+332 75 c = Counter()
+336 76 print(c.down(5), c.calls)
+343 77 print(Chain(4).length())
+f 254 353 65 main

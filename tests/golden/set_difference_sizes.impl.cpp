@@ -117,7 +117,6 @@ void main()
                                     SNK_SAFEPOINT(25);
                                     // L25: {K(i, i % spread) for i in range(m)}
                                     snakehead::Int mod_1{};
-                                    snakehead::shadow::root<11>(snk_roots_, mod_1);
                                     SNK_REQUIRE(snakehead::mod(snk_h_v_i_25_20_big_1, spread, mod_1),
                                                 25);
                                     snakehead::shadow::root<11>(snk_roots_, mod_1);
@@ -136,7 +135,6 @@ void main()
                                         snakehead::shadow::safe_point();
                                         // L25: {K(i, i % spread) for i in range(m)}
                                         snakehead::Int mod_2{};
-                                        snakehead::shadow::root<12>(snk_roots_, mod_2);
                                         SNK_REQUIRE(snakehead::mod(snk_h_v_i_25_20, spread, mod_2),
                                                     25);
                                         snakehead::shadow::root<12>(snk_roots_, mod_2);
@@ -181,7 +179,6 @@ void main()
                                     SNK_SAFEPOINT(26);
                                     // L26: {K(i, i % spread) for i in range(1, n)}
                                     snakehead::Int mod_3{};
-                                    snakehead::shadow::root<19>(snk_roots_, mod_3);
                                     SNK_REQUIRE(snakehead::mod(snk_h_v_i_26_20_big_1, spread, mod_3),
                                                 26);
                                     snakehead::shadow::root<19>(snk_roots_, mod_3);
@@ -200,7 +197,6 @@ void main()
                                         snakehead::shadow::safe_point();
                                         // L26: {K(i, i % spread) for i in range(1, n)}
                                         snakehead::Int mod_4{};
-                                        snakehead::shadow::root<20>(snk_roots_, mod_4);
                                         SNK_REQUIRE(snakehead::mod(snk_h_v_i_26_20, spread, mod_4),
                                                     26);
                                         snakehead::shadow::root<20>(snk_roots_, mod_4);
@@ -216,6 +212,7 @@ void main()
                             ::snk::set_difference_sizes::LOG.clear();
                             snakehead::shadow::root<13>(snk_roots_, s -= t);
                             snakehead::print(snakehead::len(s), ::snk::set_difference_sizes::LOG);
+                            SNK_CHECK(29);
                             ::snk::set_difference_sizes::LOG.clear();
                             snakehead::set<K*> snk_h_comp_31_20;
                             snakehead::shadow::root<22>(snk_roots_, snk_h_comp_31_20);
@@ -249,7 +246,6 @@ void main()
                                     SNK_SAFEPOINT(31);
                                     // L31: {K(i, i % spread) for i in range(m)}
                                     snakehead::Int mod_5{};
-                                    snakehead::shadow::root<27>(snk_roots_, mod_5);
                                     SNK_REQUIRE(snakehead::mod(snk_h_v_i_31_20_big_1, spread, mod_5),
                                                 31);
                                     snakehead::shadow::root<27>(snk_roots_, mod_5);
@@ -268,7 +264,6 @@ void main()
                                         snakehead::shadow::safe_point();
                                         // L31: {K(i, i % spread) for i in range(m)}
                                         snakehead::Int mod_6{};
-                                        snakehead::shadow::root<28>(snk_roots_, mod_6);
                                         SNK_REQUIRE(snakehead::mod(snk_h_v_i_31_20, spread, mod_6),
                                                     31);
                                         snakehead::shadow::root<28>(snk_roots_, mod_6);
@@ -285,6 +280,7 @@ void main()
                             snakehead::shadow::unroot<13>(snk_roots_);
                             snakehead::print(snakehead::len(t), ::snk::set_difference_sizes::LOG);
                             snakehead::shadow::unroot<21>(snk_roots_);
+                            SNK_CHECK(34);
                         }
                     }
                 }

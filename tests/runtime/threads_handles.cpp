@@ -135,21 +135,31 @@ struct Use {
     {
         const auto tries = [](auto&& f) {
             if (guarded_call([&f] { f(); })) {
-                CHECK(ctx().fault.kind == FaultKind::RuntimeError);
-                CHECK(ctx().fault.message != nullptr && std::strstr(ctx().fault.message, "share()") != nullptr);
+                CHECK(descriptor_of(fault_exception()) == &RuntimeError::descriptor);
+                CHECK(exception_str(fault_exception()).view().find("share()") != std::string_view::npos);
                 ctx().fault_object = nullptr;
                 refused.fetch_add(1);
             } else {
                 used.fetch_add(1);
             }
         };
-        tries([this] { check(h, 78); });
+        tries([this] {
+            if (h->get() == nullptr) {
+                CHECK(raised());   // (an empty value, the RuntimeError pending)
+                return;
+            }
+            check(h, 78);
+        });
         tries([this] {
             Held copy(*h);   // (a handle of this thread's own)
+            if (raised())
+                return;
             check(&copy, 78);
         });
         tries([this] {
             Node* n = h->get();
+            if (raised())
+                return;
             *h = nullptr;
             *h = n;
         });

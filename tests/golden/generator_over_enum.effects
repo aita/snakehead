@@ -1,5 +1,5 @@
 names: noraise; may allocate: line 21 is a generator, whose call allocates its frame
 pairs: noraise; may allocate: line 29 is a generator, whose call allocates its frame
 perms: noraise; may allocate: line 35 is a generator, whose call allocates its frame
-$init: noraise; may allocate: line 42 allocates a list
-$start: noraise; may allocate: line 42 calls $init, which allocates a list (line 42)
+$init: may raise NameError; may allocate: line 42 allocates a list
+$start: may raise NameError; may allocate: line 42 calls $init, which allocates a list (line 42)

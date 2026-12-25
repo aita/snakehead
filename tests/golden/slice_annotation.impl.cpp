@@ -120,6 +120,7 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, _getitem_1);
     snakehead::shadow::root<5>(snk_roots_, _getitem_2);
     snakehead::shadow::root<7>(snk_roots_, _getitem_3);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
     std::pair<snakehead::Int, snakehead::Int> pair = std::pair<snakehead::Int, snakehead::Int>{2,
                                                                                                5};
@@ -149,6 +150,7 @@ void main()
             SNK_SAFEPOINT(16);
             snakehead::print_with(" ", " ", i);
             snakehead::shadow::root<13>(snk_roots_, i);
+            SNK_CHECK(17);
         }
         snakehead::shadow::safe_point();
     }
@@ -244,6 +246,7 @@ void main()
     snakehead::print(snk_h_comp_18_10);
     snakehead::shadow::root<14>(snk_roots_, snk_h_comp_18_10);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
 }
 

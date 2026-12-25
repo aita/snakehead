@@ -24,32 +24,32 @@ f 41 74 10 fill
 129 26 ba = bytearray(b"x")
 132 27 print(id(d) == id(d), id(s) == id(s), id(ba) == id(ba))
 142 28 seen = {id(a): "a", id(c): "c"}
-150 29 print(seen[id(b)], len(seen))
-156 30 try:
-160 31 raise ValueError("v")
-l 157 162
-164 33 err = e
-l 163 165
-166 30 try:
-168 34 print(id(err) == id(err))
-172 38 below: list[Node] = []
-174 39 fill(below, 300)
-176 40 keep: list[Node] = []
-178 41 fill(keep, 50)
-180 42 ids = [id(x) for x in keep]
-192 43 below.clear()
-194 44 total = 0
-195 45 for i in range(300):
-201 46 junk = [Node(j) for j in range(i % 40)]
-217 47 total += len(junk)
-220 48 same = True
-224 49 for k in range(len(keep)):
-247 50 if id(keep[k]) != ids[k]:
-248 51 same = False
-255 49 for k in range(len(keep)):
-259 50 if id(keep[k]) != ids[k]:
-260 51 same = False
-267 52 print(same, total, len(set(ids)), len(below))
-f 78 277 15 main
-280 55 main()
-f 281 288 1 <module>
+151 29 print(seen[id(b)], len(seen))
+164 30 try:
+168 31 raise ValueError("v")
+l 165 170
+172 33 err = e
+l 171 173
+174 30 try:
+176 34 print(id(err) == id(err))
+180 38 below: list[Node] = []
+182 39 fill(below, 300)
+184 40 keep: list[Node] = []
+186 41 fill(keep, 50)
+188 42 ids = [id(x) for x in keep]
+200 43 below.clear()
+202 44 total = 0
+203 45 for i in range(300):
+209 46 junk = [Node(j) for j in range(i % 40)]
+225 47 total += len(junk)
+228 48 same = True
+232 49 for k in range(len(keep)):
+257 50 if id(keep[k]) != ids[k]:
+263 51 same = False
+270 49 for k in range(len(keep)):
+276 50 if id(keep[k]) != ids[k]:
+282 51 same = False
+289 52 print(same, total, len(set(ids)), len(below))
+f 78 299 15 main
+302 55 main()
+f 303 310 1 <module>

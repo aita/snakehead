@@ -57,7 +57,7 @@ snakehead::str Node::leave()
     snakehead::list<snakehead::list<snakehead::Int>> snk_h_comp_17_15;
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<snakehead::list<snakehead::Int>>,
               snakehead::list<snakehead::list<snakehead::Int>>, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::str>);
+              snakehead::list<snakehead::str>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_17_15);
     for (std::int64_t snk_h_v_i_17_15 = 0; snk_h_v_i_17_15 < 50; snk_h_v_i_17_15++) {
@@ -76,7 +76,15 @@ snakehead::str Node::leave()
     snakehead::list<snakehead::str> more = snk_h_comp_18_15;
     snakehead::shadow::root<4>(snk_roots_, more);
     snakehead::shadow::unroot<3>(snk_roots_);
-    return snakehead::format(snakehead::len(junk), " ", more, " ", items);
+    // L19: return f"{len(junk)} {more} {self.items}"
+    snakehead::str value_1 = snakehead::format(snakehead::len(junk), " ", more, " ", items);
+    snakehead::shadow::root<5>(snk_roots_, value_1);
+    snakehead::shadow::root<4>(snk_roots_, more);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(19);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L21: def twice(self) -> int:
@@ -151,6 +159,7 @@ void main()
     snakehead::str leave_1 = snakehead::not_none(h->node)->leave();
     SNK_CHECK(34);
     snakehead::print(leave_1);
+    SNK_CHECK(34);
     snakehead::shadow::safe_point();
     // L35: print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())
     Node* node_2 = snakehead::init_rooted(node_obj.make(), h, "b");
@@ -181,6 +190,7 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, leave_2);
     snakehead::shadow::root<8>(snk_roots_, twice_1);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(35);
     snakehead::shadow::safe_point();
 }
 

@@ -13,13 +13,13 @@ class DuplicateSectionError(Error): heap
   field section: str
   field source: str | None
   field lineno: int | None
-  def __init__(section: str, source: str | None, lineno: int | None) -> None: may allocate; escapes section, source, lineno
+  def __init__(section: str, source: str | None, lineno: int | None) -> None: may raise ValueError; may allocate; escapes section, source, lineno
 class DuplicateOptionError(Error): heap
   field section: str
   field option: str
   field source: str | None
   field lineno: int | None
-  def __init__(section: str, option: str, source: str | None, lineno: int | None) -> None: may allocate; escapes section, option, source, lineno
+  def __init__(section: str, option: str, source: str | None, lineno: int | None) -> None: may raise ValueError; may allocate; escapes section, option, source, lineno
 class NoOptionError(Error): heap
   field option: str
   field section: str
@@ -33,21 +33,21 @@ class InterpolationMissingOptionError(InterpolationError): heap
   def __init__(option: str, section: str, rawval: str, reference: str) -> None: may allocate; escapes option, section, reference
 class InterpolationSyntaxError(InterpolationError): heap
 class InterpolationDepthError(InterpolationError): heap
-  def __init__(option: str, section: str, rawval: str) -> None: may allocate; escapes option, section
+  def __init__(option: str, section: str, rawval: str) -> None: may raise ValueError; may allocate; escapes option, section
 class ParsingError(Error): heap
   field source: str
   field errors: list[tuple[int, str]]
-  def __init__(source: str, lineno: int | None, line: str) -> None: may raise AttributeError; may allocate; escapes source, lineno, line
-  def append(lineno: int, line: str) -> None: may raise AttributeError; may allocate; escapes lineno, line
-  def combine(others: list[ParsingError]) -> ParsingError: may raise AttributeError; may allocate; escapes self
+  def __init__(source: str, lineno: int | None, line: str) -> None: may raise AttributeError, ValueError; may allocate; escapes source, lineno, line
+  def append(lineno: int, line: str) -> None: may raise AttributeError, ValueError; may allocate; escapes lineno, line
+  def combine(others: list[ParsingError]) -> ParsingError: may raise AttributeError, ValueError; may allocate; escapes self
 class MissingSectionHeaderError(ParsingError): heap
   field lineno: int
   field line: str
-  def __init__(filename: str, lineno: int, line: str) -> None: may raise AttributeError; may allocate; escapes filename, lineno, line
+  def __init__(filename: str, lineno: int, line: str) -> None: may raise AttributeError, ValueError; may allocate; escapes filename, lineno, line
 class MultilineContinuationError(ParsingError): heap
   field lineno: int
   field line: str
-  def __init__(filename: str, lineno: int, line: str) -> None: may raise AttributeError; may allocate; escapes filename, lineno, line
+  def __init__(filename: str, lineno: int, line: str) -> None: may raise AttributeError, ValueError; may allocate; escapes filename, lineno, line
 class InvalidWriteError(Error): heap
 class Interpolation: heap
   def before_get(parser: RawConfigParser, section: str, option: str, value: str, defaults: list[dict[str, str | None]]) -> str: virtual; noalloc; escapes value; overridden in configparser.BasicInterpolation, configparser.ExtendedInterpolation
@@ -125,8 +125,8 @@ class RawConfigParser: heap
   def popitem() -> tuple[str, SectionProxy]: may raise KeyError, ValueError, IndexError; may allocate
   def has_option(section: str | None, option: str) -> bool: may raise KeyError; may allocate; escapes section, option
   def set(section: str | None, option: str, value: str | None) -> None: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError, MemoryError, Exception, RuntimeError, KeyError, TypeError, configparser.NoSectionError; may allocate; escapes section, option, value
-  def write(fp: TextIOBase, space_around_delimiters: bool) -> None: may raise IndexError, io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, LookupError, RuntimeError, Exception, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError, configparser.InvalidWriteError; may allocate
-  def _write_section(fp: TextIOBase, section_name: str, options: dict[str, str | None], delimiter: str) -> None: may raise io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError, configparser.InvalidWriteError; may allocate
+  def write(fp: TextIOBase, space_around_delimiters: bool) -> None: may raise IndexError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, ValueError, UnicodeEncodeError, LookupError, RuntimeError, Exception, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError, configparser.InvalidWriteError; may allocate
+  def _write_section(fp: TextIOBase, section_name: str, options: dict[str, str | None], delimiter: str) -> None: may raise io.UnsupportedOperation, RecursionError, KeyboardInterrupt, ValueError, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError, configparser.InvalidWriteError; may allocate
   def remove_option(section: str, option: str) -> bool: may raise configparser.NoSectionError, KeyError, IndexError, ValueError; may allocate; escapes section, option
   def remove_section(section: str) -> bool: may raise IndexError, KeyError, ValueError; noalloc; escapes section
   def __getitem__(key: str) -> SectionProxy: may raise KeyError; noalloc; escapes key

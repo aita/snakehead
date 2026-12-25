@@ -265,7 +265,10 @@ Dialect* get_dialect(snakehead::str name)
         SNK_RAISE(snakehead::exception_with<Error>(snakehead::box(snakehead::str("unknown dialect"))),
                   87);
     }
-    return ::snk::csv::_core::_dialects[name];
+    // L88: return _dialects[name]
+    Dialect* item_1 = nullptr;
+    SNK_REQUIRE(::snk::csv::_core::_dialects.item(name, item_1), 88);
+    return item_1;
 }
 
 }  // namespace snk::csv::_core
@@ -724,7 +727,11 @@ SNK_SMALL snakehead::list<snakehead::str> list_dialects()
 // Sets an upper limit on parsed fields.
 SNK_SMALL snakehead::Int field_size_limit(std::variant<snakehead::Int, std::monostate> new_limit)
 {
-    snakehead::Int old = ::snk::csv::_core::_limit[0];
+    SNK_LIB_FRAME(snakehead::Int);
+    // L179: old = _limit[0]
+    snakehead::Int item_1{};
+    SNK_REQUIRE(::snk::csv::_core::_limit.item(0, item_1), 179);
+    snakehead::Int old = item_1;
     if (new_limit.index() != 1) {
         ::snk::csv::_core::_limit.set_unchecked(0, *std::get_if<0>(&new_limit));
     }
@@ -751,10 +758,16 @@ snakehead::str join_strs(snakehead::list<snakehead::str> row, Dialect* d)
                 how == QUOTE_NOTNULL;
     std::int64_t n = snakehead::len(row).value();
     // L190: return join_row(row, [wrap] * n, [False] * n, d)
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_attribute_value_2);
-    snakehead::str join_row_1 = ::snk::csv::_core::join_row(row, snakehead::list<bool>{wrap} * n,
-                                                            snakehead::list<bool>{false} * n, d);
+    SNK_ROOTS(snakehead::ctx(), decltype(row), decltype(d), snakehead::Int, snakehead::list<bool>);
+    snakehead::shadow::root<0>(snk_roots_, row);
+    snakehead::shadow::root<1>(snk_roots_, d);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_attribute_value_2);
+    snakehead::list<bool> value_1 = snakehead::list<bool>{wrap} * n;
+    snakehead::shadow::root<3>(snk_roots_, value_1);
+    SNK_CHECK(190);
+    snakehead::list<bool> value_2 = snakehead::list<bool>{false} * n;
+    SNK_CHECK(190);
+    snakehead::str join_row_1 = ::snk::csv::_core::join_row(row, value_1, value_2, d);
     SNK_CHECK(190);
     return join_row_1;
 }
@@ -902,7 +915,10 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
             snakehead::shadow::root_moved<15>(snk_roots_, i_range_1);
             snakehead::str field = fields.unchecked(i_big_1.value());
             snakehead::shadow::root<17>(snk_roots_, field);
-            bool wrap = quoted[i_big_1];
+            // L203: wrap = quoted[i]
+            bool item_1{};
+            SNK_REQUIRE(quoted.item(i_big_1, item_1), 203);
+            bool wrap = item_1;
             // L204: if not field and delimiter == " " and d.skipinitialspace:
             //           if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
             //               raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
@@ -942,7 +958,9 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                 }
                 bool or_1 = snk_h_attribute_value_17 == QUOTE_NONE;
                 if (!or_1) {
-                    bool and_2 = nulls[i_big_1];
+                    bool item_2{};
+                    SNK_REQUIRE(nulls.item(i_big_1, item_2), 205);
+                    bool and_2 = item_2;
                     if (and_2) {
                         snakehead::Int snk_h_attribute_value_18;
                         if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
@@ -1167,7 +1185,10 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
             snakehead::str field = fields.unchecked(i);
             snakehead::shadow::root<17>(snk_roots_, field);
-            bool wrap = quoted[i];
+            // L203: wrap = quoted[i]
+            bool item_3{};
+            SNK_REQUIRE(quoted.item(i, item_3), 203);
+            bool wrap = item_3;
             // L204: if not field and delimiter == " " and d.skipinitialspace:
             //           if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
             //               raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
@@ -1207,7 +1228,9 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                 }
                 bool or_4 = snk_h_attribute_value_17 == QUOTE_NONE;
                 if (!or_4) {
-                    bool and_5 = nulls[i];
+                    bool item_4{};
+                    SNK_REQUIRE(nulls.item(i, item_4), 205);
+                    bool and_5 = item_4;
                     if (and_5) {
                         snakehead::Int snk_h_attribute_value_18;
                         if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
@@ -1452,8 +1475,10 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
         }
         bool or_7 = snk_h_attribute_value_30 == QUOTE_NONE;
         if (!or_7) {
+            bool item_5{};
+            SNK_REQUIRE(nulls.item(snakehead::len(nulls).value() - 1, item_5), 252);
             bool and_7 =
-                    nulls[snakehead::len(nulls).value() - 1];
+                    item_5;
             if (and_7) {
                 snakehead::Int snk_h_attribute_value_31;
                 if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {

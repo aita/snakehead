@@ -26,8 +26,7 @@ bool Draft::eq_(Draft* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_super.py", 7};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     if (n.index() == 1) {
         return snakehead::decline();
     }
@@ -54,8 +53,7 @@ SNK_SMALL bool Named::eq_(Draft* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined_super.py", 14};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     // L15: return super().__eq__(other)
     bool _eq_1 = Draft::eq_(other);
     SNK_CHECK(15);
@@ -103,14 +101,16 @@ void main()
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
-    bool snk_u = snakehead::py_contains(snakehead::list<Named*>{a}, a);
-    snakehead::shadow::safe_point();
-    snakehead::Int tmp_1 = snakehead::py_index(snakehead::list<Named*>{a}, a);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    bool tmp_1 = snakehead::py_contains(snakehead::list<Named*>{a}, a);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
-    snakehead::print(eq_1, ne_1, eq_2, eq_3, snk_u, tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::Int tmp_2 = snakehead::py_index(snakehead::list<Named*>{a}, a);
+    snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    SNK_CHECK(20);
+    snakehead::shadow::safe_point();
+    snakehead::print(eq_1, ne_1, eq_2, eq_3, tmp_1, tmp_2);
+    snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
 }
 

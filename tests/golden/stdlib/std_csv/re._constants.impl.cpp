@@ -35,6 +35,7 @@ namespace snk::re::_constants {
 void PatternError::init_(snakehead::str msg, std::variant<snakehead::bytes, snakehead::str,
                          std::monostate> pattern, std::variant<snakehead::Int, std::monostate> pos)
 {
+    SNK_LIB_FRAME(void);
     this->msg = snakehead::stored<snakehead::str>(this, msg);
     this->pattern = snakehead::stored<std::variant<snakehead::bytes, snakehead::str, std::monostate>>(this,
                                                                                                       pattern);
@@ -46,24 +47,27 @@ void PatternError::init_(snakehead::str msg, std::variant<snakehead::bytes, snak
                                                                                   std::variant<snakehead::Int,
                                                                                   std::monostate>{std::in_place_index<1>});
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(msg), decltype(pattern), decltype(pos),
-              snakehead::str, snakehead::Int, snakehead::Int);
+              snakehead::str, snakehead::str, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, msg);
     snakehead::shadow::root<2>(snk_roots_, pattern);
     snakehead::shadow::root<3>(snk_roots_, pos);
     if (pattern.index() != 2 && pos.index() != 1) {
-        snakehead::shadow::root<1>(snk_roots_,
-                                   msg = snakehead::format(msg, " at position ", *std::get_if<0>(&pos)));
+        // L46: msg = f"{msg} at position {pos}"
+        snakehead::str value_1 = snakehead::format(msg, " at position ", *std::get_if<0>(&pos));
+        snakehead::shadow::root<4>(snk_roots_, value_1);
         snakehead::shadow::root<1>(snk_roots_, msg);
         snakehead::shadow::root<3>(snk_roots_, pos);
+        SNK_CHECK(46);
+        snakehead::shadow::root<1>(snk_roots_, msg = value_1);
         snakehead::str text = pattern.index() == 1 ? *std::get_if<1>(&pattern) : (*std::get_if<0>(&pattern)).decode_latin1();
-        snakehead::shadow::root<4>(snk_roots_, text);
+        snakehead::shadow::root<5>(snk_roots_, text);
         snakehead::shadow::root<2>(snk_roots_, pattern);
         snakehead::Int lineno = text.count("\n", 0, *std::get_if<0>(&pos)) + 1;
-        snakehead::shadow::root<5>(snk_roots_, lineno);
+        snakehead::shadow::root<6>(snk_roots_, lineno);
         snakehead::shadow::root<3>(snk_roots_, pos);
         snakehead::Int colno = *std::get_if<0>(&pos) - text.rfind("\n", 0, *std::get_if<0>(&pos));
-        snakehead::shadow::root<6>(snk_roots_, colno);
+        snakehead::shadow::root<7>(snk_roots_, colno);
         snakehead::shadow::root<3>(snk_roots_, pos);
         this->lineno = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
                                                                                        std::variant<snakehead::Int,
@@ -72,12 +76,16 @@ void PatternError::init_(snakehead::str msg, std::variant<snakehead::bytes, snak
                                                                                       std::variant<snakehead::Int,
                                                                                       std::monostate>{std::in_place_index<0>, colno});
         if (text.contains("\n")) {
-            snakehead::shadow::root<1>(snk_roots_,
-                                       msg = snakehead::format(msg, " (line ", lineno, ", column ", colno, ")"));
-            snakehead::shadow::root<6>(snk_roots_, colno);
-            snakehead::shadow::root<5>(snk_roots_, lineno);
+            // L53: msg = f"{msg} (line {lineno}, column {colno})"
+            snakehead::str value_2 = snakehead::format(msg, " (line ", lineno, ", column ", colno,
+                                                       ")");
             snakehead::shadow::root<1>(snk_roots_, msg);
+            snakehead::shadow::root<6>(snk_roots_, lineno);
+            snakehead::shadow::root<7>(snk_roots_, colno);
+            SNK_CHECK(53);
+            snakehead::shadow::root<1>(snk_roots_, msg = value_2);
         }
+        snakehead::shadow::unroot<5>(snk_roots_);
         snakehead::shadow::unroot<4>(snk_roots_);
     }
     snakehead::shadow::unroot<2>(snk_roots_);

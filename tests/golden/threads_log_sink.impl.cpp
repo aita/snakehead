@@ -100,6 +100,7 @@ void main()
     snakehead::load_own_global(::snk::threads_log_sink::main_only).append(1);
     snakehead::print(snakehead::load_global(::snk::threads_log_sink::seen),
                      snakehead::load_own_global(::snk::threads_log_sink::main_only));
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
 }
 

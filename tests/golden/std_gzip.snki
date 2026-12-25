@@ -3,7 +3,7 @@ module std_gzip (std_gzip.py)
 imports gzip random struct_ zlib
 def tried(data: bytes) -> str: may raise IndexError, OverflowError, Exception, ValueError, MemoryError, RecursionError; may allocate; escapes data
 def member(data: bytes, flag: int, extra: bytes) -> bytes: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError, RecursionError; may allocate; escapes flag
-def main() -> None: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError, KeyboardInterrupt, Exception, zlib.error, MemoryError, struct.error, _gzip.BadGzipFile, EOFError, RecursionError, KeyError; may allocate
-def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, ZeroDivisionError, KeyboardInterrupt, zlib.error, struct.error, _gzip.BadGzipFile, EOFError, RecursionError, KeyError; may allocate
-def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, ZeroDivisionError, KeyboardInterrupt, zlib.error, struct.error, _gzip.BadGzipFile, EOFError, RecursionError, KeyError; may allocate
+def main() -> None: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError, KeyboardInterrupt, Exception, zlib.error, MemoryError, struct.error, _gzip.BadGzipFile, EOFError, UnicodeEncodeError, RecursionError, KeyError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, ZeroDivisionError, KeyboardInterrupt, zlib.error, struct.error, _gzip.BadGzipFile, EOFError, UnicodeEncodeError, RecursionError, KeyError; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, ZeroDivisionError, KeyboardInterrupt, zlib.error, struct.error, _gzip.BadGzipFile, EOFError, UnicodeEncodeError, RecursionError, KeyError; may allocate
 cpp-interface 6cac8891bd55e8ecf4d1ddff445fb338

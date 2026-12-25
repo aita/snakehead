@@ -17,4 +17,4 @@ f 24 29 5 next
 66 14 y = x.next()
 68 15 total += y.n + x.n
 71 16 print(total)
-f 45 74 9 main
+f 45 75 9 main

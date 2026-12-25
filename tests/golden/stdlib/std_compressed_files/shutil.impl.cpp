@@ -1392,9 +1392,9 @@ bool _samefile(snakehead::str src, snakehead::str dst)
             SNK_CHECK(64);
             result = samefile_1;
         },
-        snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
+        snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
             result = false;
-        })));
+        }));
     SNK_PASS
     return result;
 }
@@ -1451,9 +1451,9 @@ snakehead::str copyfile(std::variant<::snk::snakehead_files::PathLike*, snakehea
                     SNK_CHECK(82);
                     snakehead::shadow::root<6>(snk_roots_, mode = stat_1->st_mode);
                 },
-                snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
+                snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
                     continuing = true;
-                })));
+                }));
             SNK_PASS
             if (continuing)
                 continue;
@@ -1853,10 +1853,10 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
                     SNK_CHECK(339);
                     continuing = true;
                 },
-                snakehead::quiet(snakehead::except<snakehead::FileNotFoundError>([&](snakehead::FileNotFoundError*) {
+                snakehead::except<snakehead::FileNotFoundError>([&](snakehead::FileNotFoundError*) {
                     continuing = false;
                     continuing = true;
-                })),
+                }),
                 snakehead::except<snakehead::OSError>([&](snakehead::OSError* again) {
                     continuing = false;
                     snakehead::shadow::root<13>(snk_roots_, e = again);

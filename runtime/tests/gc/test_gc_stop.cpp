@@ -164,6 +164,7 @@ void churn(World &w, Globals &globals, std::mutex &slots, std::size_t i, int rou
 
 struct Result {
     std::uint64_t pages;  /* of the regions, at the end */
+    std::uint64_t live;   /* the shared objects that the last cycle found alive */
     int stops;
     std::vector<double> pauses_us;
 };
@@ -191,6 +192,13 @@ Result run(std::size_t threads, int rounds, bool collect)
         all.emplace_back([&, i] { churn(w, globals, slots, i, rounds); });
     for (std::thread &t : all)
         t.join();
+    /* (one cycle more, of all that the threads published since their last stop: how many stops they had time for is
+     * the machine's load) */
+    if (collect) {
+        CHECK(w.collect_shared(0));
+        for (TestRegion *r : w.regions)
+            CHECK(r->collect() == Status::ok);
+    }
     CHECK(intact(held));
     {
         std::lock_guard<std::mutex> g(w.lock);
@@ -200,7 +208,7 @@ Result run(std::size_t threads, int rounds, bool collect)
     blocked.join();
     const gc::SharedStats after = gc::shared_stats();
     CHECK_EQ(after.violations - before.violations, 0);
-    Result out{0, w.stops, w.pauses_us};
+    Result out{0, after.live_objects, w.stops, w.pauses_us};
     for (TestRegion *r : w.regions)
         out.pages += r->in([] { return gc::stats().pages; });
     for (int k = 0; k < 4; ++k)
@@ -216,10 +224,12 @@ TEST(shared_heap_collected_with_threads_stopped_at_safe_points)
 {
     const Result with = run(4, 6000, true);
     CHECK(with.stops > 0);
-    /* the regions' pages: bounded by what is live, not by what was published */
+    /* what is live at the end: a chain in each module slot and in each thread's hand at most, of 24000 published
+     * (the regions' pages say how far they grew, which is the machine's load as well) */
+    CHECK(with.live <= (4 + 4) * chain + 1);
     const Result without = run(4, 6000, false);
     CHECK_EQ(without.stops, 0);
-    CHECK(with.pages * 2 < without.pages);
+    CHECK(with.pages < without.pages);
 }
 
 /* A thread blocked where its references are in no root (a sort's key that waits for a lock) can

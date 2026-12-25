@@ -1,0 +1,7 @@
+rep: may raise MemoryError, OverflowError; may allocate: line 6 allocates a str
+grow: may raise MemoryError; may allocate: line 10 grows a list, which can allocate
+saug: may raise MemoryError; may allocate: line 16 allocates a str
+half: may raise OverflowError; noalloc
+main: noraise; may allocate: line 28 allocates a list
+$init: noraise; may allocate: line 118 calls main, which allocates a list (line 28)
+$start: noraise; may allocate: line 118 calls $init, which calls main, which allocates a list (line 28)

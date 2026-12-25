@@ -1,7 +1,7 @@
 snakehead-interface 1
 module std_string (std_string.py)
 imports string
-def substitution() -> None: may raise IndexError, ValueError, KeyError, RecursionError; may allocate
-def validity_and_ids() -> None: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise IndexError, ValueError, KeyError, RecursionError, KeyboardInterrupt; may allocate
+def substitution() -> None: may raise UnicodeEncodeError, IndexError, ValueError, KeyError, RecursionError; may allocate
+def validity_and_ids() -> None: may raise UnicodeEncodeError, IndexError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise UnicodeEncodeError, IndexError, ValueError, KeyError, RecursionError, KeyboardInterrupt; may allocate
 cpp-interface 792b32f1f7fb4466ce45607652dfd003

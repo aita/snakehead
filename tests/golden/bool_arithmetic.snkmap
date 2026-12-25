@@ -8,13 +8,13 @@ file bool_arithmetic.impl.cpp bool_arithmetic.py
 34 9 t = True
 35 10 f = False
 36 11 print(t + 1, t * 2.5, t - f, t / 2, t // 1, t % 2, t ** 3, t << 3, t & 3, t | f, t ^ t, 7 - t)
-47 12 print(float(t), int(f), abs(f), -f, +t, t < 2, f < t, t == 1, 1 == t, t >= f, 1 < t + t <= 2)
-61 13 n = 3
-62 14 n += t
-63 15 n -= f
-64 16 print(n, sum([int(t), int(f), int(t)]), 2.0 == t + t)
-68 17 flags = [True, False, True]
-71 18 print(sum(int(x) for x in flags), [x * 10 for x in flags])
-f 22 89 5 main
-92 21 main()
-f 93 100 1 <module>
+48 12 print(float(t), int(f), abs(f), -f, +t, t < 2, f < t, t == 1, 1 == t, t >= f, 1 < t + t <= 2)
+62 13 n = 3
+63 14 n += t
+64 15 n -= f
+65 16 print(n, sum([int(t), int(f), int(t)]), 2.0 == t + t)
+70 17 flags = [True, False, True]
+73 18 print(sum(int(x) for x in flags), [x * 10 for x in flags])
+f 22 92 5 main
+95 21 main()
+f 96 103 1 <module>

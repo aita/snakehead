@@ -29,12 +29,16 @@ SNK_SMALL snakehead::str P::str_()
 {
     static constexpr snakehead::Function fn_{"__str__", "print_reassigned_order.py", 11};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L12: return "P" + str(self.n)
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("P", n);
+    snakehead::str value_1 = snakehead::format("P", n);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(12);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void P::trace_fields(snakehead::Tracer& t) const
@@ -86,6 +90,7 @@ void main()
     snakehead::print(snk_h_print_text0_27_4, snk_h_print_text1_27_4);
     snakehead::shadow::root<2>(snk_roots_, snk_h_print_text0_27_4);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     // L28: print(p, bump(), sep="-")
     P* snk_h_print_arg0_28_4 = ::snk::print_reassigned_order::p;
@@ -103,6 +108,7 @@ void main()
     snakehead::print_with("-", "\n", snk_h_print_text0_28_4, snk_h_print_text1_28_4);
     snakehead::shadow::root<5>(snk_roots_, snk_h_print_text0_28_4);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
     // L29: print(n, bump(), n)
     snakehead::Int snk_u = ::snk::print_reassigned_order::n;
@@ -115,6 +121,7 @@ void main()
     SNK_CHECK(29);
     snakehead::print(snk_u, _str_1, ::snk::print_reassigned_order::n);
     snakehead::shadow::root<6>(snk_roots_, snk_u);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     // L30: print(n, p, end=str(bump()) + "\n")
     snakehead::Int snk_h_print_arg0_30_4 = ::snk::print_reassigned_order::n;
@@ -140,6 +147,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg0_30_4);
     snakehead::shadow::root<12>(snk_roots_, snk_h_print_end_30_4);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
 }
 

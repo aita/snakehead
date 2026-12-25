@@ -83,12 +83,16 @@ SNK_SMALL std::variant<double, snakehead::Int> scale(std::variant<double, snakeh
                                                      snakehead::Int by)
 {
     static constexpr snakehead::Function fn_{"scale", "overloads.py", 39};
+    SNK_FRAME(std::variant<double, snakehead::Int>);
     if (x.index() == 1) {
         return std::variant<double, snakehead::Int>{std::in_place_index<1>,
                                                     *std::get_if<1>(&x) * by};
     }
+    // L42: return x * by
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(by, value_1), 42);
     return std::variant<double, snakehead::Int>{std::in_place_index<0>,
-                                                *std::get_if<0>(&x) * snakehead::to_float(by)};
+                                                *std::get_if<0>(&x) * value_1};
 }
 
 // L49: def parse(text: str | int, as_int: bool = True) -> int | str | float:
@@ -135,6 +139,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(n + 1, s.upper());
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(60);
     snakehead::shadow::safe_point();
     // L61: b = find("key")
     Box* find_1 = ::snk::overloads::find("key", false);
@@ -145,6 +150,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(b->label);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(62);
     snakehead::shadow::safe_point();
     Box* maybe = ::snk::overloads::find("", true);
     snakehead::shadow::root<3>(snk_roots_, maybe);
@@ -154,6 +160,7 @@ void main()
     SNK_CHECK(64);
     snakehead::print(maybe == nullptr, find_2);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
     // L65: print(scale(2), scale(1.5), scale(2, by=10), scale(x=0.5, by=4))
     std::variant<double, snakehead::Int> scale_1 = ::snk::overloads::scale(std::variant<double,
@@ -189,6 +196,7 @@ void main()
     snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4);
     snakehead::shadow::root<4>(snk_roots_, tmp_1);
     snakehead::shadow::root<5>(snk_roots_, tmp_3);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
     // L66: v = parse("12", True)
     std::variant<double, snakehead::Int, snakehead::str> parse_1 = ::snk::overloads::parse(std::variant<snakehead::Int,
@@ -228,6 +236,7 @@ void main()
     snakehead::shadow::root<9>(snk_roots_, parse_3);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(67);
     snakehead::shadow::safe_point();
 }
 

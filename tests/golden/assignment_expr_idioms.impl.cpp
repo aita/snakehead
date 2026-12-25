@@ -50,11 +50,15 @@ SNK_SMALL void Lexer::init_(snakehead::str s)
 SNK_SMALL snakehead::str Lexer::next()
 {
     static constexpr snakehead::Function fn_{"next", "assignment_expr_idioms.py", 41};
+    SNK_FRAME(snakehead::str);
     if (i >= snakehead::len(s)) {
         return "";
     }
     i += 1;
-    return s[i - 1];
+    // L45: return self.s[self.i - 1]
+    snakehead::str item_1{};
+    SNK_REQUIRE(s.item(i - 1, item_1), 45);
+    return item_1;
 }
 
 // L47: def all(self) -> list[str]:
@@ -185,7 +189,10 @@ snakehead::Int find(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead
     snakehead::shadow::root<1>(snk_roots_, k);
     snakehead::shadow::safe_point();
     if (and_1) {
-        snakehead::shadow::root<3>(snk_roots_, w = d[k]);
+        // L24: w := d[k]) > 3:
+        snakehead::Int item_1{};
+        SNK_REQUIRE(d.item(k, item_1), 24);
+        snakehead::shadow::root<3>(snk_roots_, w = item_1);
         and_1 = w > 3;
     }
     if (and_1) {
@@ -245,6 +252,7 @@ void main()
     SNK_CHECK(62);
     snakehead::print(early_1, early_2);
     snakehead::shadow::root<2>(snk_roots_, early_1);
+    SNK_CHECK(62);
     snakehead::shadow::safe_point();
     // L63: print(find({"a": 1, "b": 5}, "b"), find({}, "a"))
     snakehead::Int find_1 = ::snk::assignment_expr_idioms::find(snakehead::dict<snakehead::str,
@@ -260,6 +268,7 @@ void main()
     snakehead::print(find_1, find_2);
     snakehead::shadow::root<3>(snk_roots_, find_1);
     snakehead::shadow::root<4>(snk_roots_, find_2);
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
     // L64: print(attr(None), attr(mk(4)), attr(P(1)))
     snakehead::Int attr_1 = ::snk::assignment_expr_idioms::attr(nullptr);
@@ -279,6 +288,7 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, attr_1);
     snakehead::shadow::root<6>(snk_roots_, attr_2);
     snakehead::shadow::root<7>(snk_roots_, attr_3);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
     // L65: print([z.v for x in range(5) if (z := mk(x)) is not None])
     snakehead::list<snakehead::Int> snk_h_comp_65_10;
@@ -304,6 +314,7 @@ void main()
     snakehead::print(snk_h_comp_65_10);
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_65_10);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
     // L66: print({x: y for x in range(5) if (y := x * x) % 2 == 0})
     snakehead::dict<snakehead::Int, snakehead::Int> snk_h_comp_66_10;
@@ -326,6 +337,7 @@ void main()
     snakehead::print(snk_h_comp_66_10);
     snakehead::shadow::root<10>(snk_roots_, snk_h_comp_66_10);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(66);
     snakehead::shadow::safe_point();
     Lexer* lx = snakehead::init(lexer_obj.make(), "abcdab");
     snakehead::shadow::root<11>(snk_roots_, lx);
@@ -344,6 +356,7 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, all_1);
     snakehead::shadow::root<13>(snk_roots_, load_1);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
     P* g;
     // L69: r = g.v if (g := mk(3)) is not None else 0
@@ -352,6 +365,7 @@ void main()
     snakehead::Int r = g != nullptr ? g->v : snakehead::Int(0);
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::print(r);
+    SNK_CHECK(70);
     snakehead::shadow::safe_point();
     auto snk_held_1 = std::pair<snakehead::Int, snakehead::Int>{0, 0};
     snakehead::shadow::root<15>(snk_roots_, snk_held_1);
@@ -370,6 +384,7 @@ void main()
         }
     }
     snakehead::print(total, total != 0 ? sq : snakehead::Int(0));
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> xs = snakehead::unset<snakehead::list<snakehead::Int>>();
     snakehead::shadow::root<16>(snk_roots_, xs);
@@ -389,6 +404,7 @@ void main()
     snakehead::shadow::root<16>(snk_roots_, xs);
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     snakehead::str text = "a,b;c";
     snakehead::shadow::root<19>(snk_roots_, text);
@@ -418,6 +434,7 @@ void main()
     snakehead::print(snk_h_comp_77_10);
     snakehead::shadow::root<20>(snk_roots_, snk_h_comp_77_10);
     snakehead::shadow::unroot<20>(snk_roots_);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
 }
 

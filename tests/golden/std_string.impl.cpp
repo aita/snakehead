@@ -115,6 +115,7 @@ void substitution()
                                                 std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::str>{{"who", "Ann"}, {"what", "tea"}}});
     SNK_CHECK(12);
     snakehead::print(substitute_1);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     // L13: print(t.safe_substitute({"who": "Ann"}), t.safe_substitute({"what": "tea"}))
     snakehead::str safe_substitute_1 = t->safe_substitute(std::variant<snakehead::dict<snakehead::str,
@@ -130,6 +131,7 @@ void substitution()
     snakehead::print(safe_substitute_1, safe_substitute_2);
     snakehead::shadow::root<30>(snk_roots_, safe_substitute_1);
     snakehead::shadow::unroot<30>(snk_roots_);
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
     // L14: print(Template("").substitute(), Template("no placeholders")
     //            .substitute(), Template("no placeholders").safe_substitute())
@@ -155,6 +157,7 @@ void substitution()
     snakehead::shadow::unroot<33>(snk_roots_);
     snakehead::shadow::unroot<31>(snk_roots_);
     snakehead::shadow::unroot<32>(snk_roots_);
+    SNK_CHECK(15);
     snakehead::shadow::safe_point();
     // L16: print(Template("$a$b$a").substitute({"a": "x", "b": "y"}))
     snakehead::str substitute_4 = snakehead::init(template_obj_4.make(),
@@ -165,6 +168,7 @@ void substitution()
     snakehead::print(substitute_4);
     snakehead::shadow::root<34>(snk_roots_, substitute_4);
     snakehead::shadow::unroot<34>(snk_roots_);
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
     // L17: print(Template("${a}${b}").substitute({"a": "1", "b": "2"}))
     snakehead::str substitute_5 = snakehead::init(template_obj_5.make(),
@@ -175,6 +179,7 @@ void substitution()
     snakehead::print(substitute_5);
     snakehead::shadow::root<35>(snk_roots_, substitute_5);
     snakehead::shadow::unroot<35>(snk_roots_);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
     // L18: print(Template("$$").substitute(), Template("$$$a").substitute({"a": "v"}),
     //            Template("$$$").safe_substitute(), Template("a$$b").substitute())
@@ -207,6 +212,7 @@ void substitution()
     snakehead::shadow::unroot<36>(snk_roots_);
     snakehead::shadow::unroot<37>(snk_roots_);
     snakehead::shadow::unroot<39>(snk_roots_);
+    SNK_CHECK(19);
     snakehead::shadow::safe_point();
     // L21: print(Template("$_a1_2").substitute({"_a1_2": "u"}), Template("$A").substitute({"A": "upper"}))
     snakehead::str substitute_9 = snakehead::init(template_obj_10.make(),
@@ -224,6 +230,7 @@ void substitution()
     snakehead::shadow::root<40>(snk_roots_, substitute_9);
     snakehead::shadow::unroot<41>(snk_roots_);
     snakehead::shadow::unroot<40>(snk_roots_);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     // L22: print(Template("$aé").substitute({"a": "X"}), Template("$a1b2").substitute({"a1b2": "digits"}))
     snakehead::str substitute_11 = snakehead::init(template_obj_12.make(),
@@ -241,6 +248,7 @@ void substitution()
     snakehead::shadow::root<43>(snk_roots_, substitute_12);
     snakehead::shadow::unroot<42>(snk_roots_);
     snakehead::shadow::unroot<43>(snk_roots_);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
     // L23: print(Template("${ä}").safe_substitute(), Template("$1").safe_substitute(),
     //            Template("${1}").safe_substitute(), Template("${}").safe_substitute())
@@ -273,6 +281,7 @@ void substitution()
     snakehead::shadow::unroot<45>(snk_roots_);
     snakehead::shadow::unroot<46>(snk_roots_);
     snakehead::shadow::unroot<47>(snk_roots_);
+    SNK_CHECK(24);
     snakehead::shadow::safe_point();
     // L26: print(Template("$").safe_substitute(), Template("${").safe_substitute(),
     //            Template("${x").safe_substitute(), Template("${x!r}").safe_substitute(),
@@ -320,6 +329,7 @@ void substitution()
     snakehead::shadow::unroot<52>(snk_roots_);
     snakehead::shadow::unroot<53>(snk_roots_);
     snakehead::shadow::unroot<48>(snk_roots_);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
     // L30: print(Template("100$ and 5$").safe_substitute(), Template("$$$").safe_substitute(),
     //            Template("$$$$").safe_substitute())
@@ -345,6 +355,7 @@ void substitution()
     snakehead::shadow::unroot<54>(snk_roots_);
     snakehead::shadow::unroot<55>(snk_roots_);
     snakehead::shadow::unroot<56>(snk_roots_);
+    SNK_CHECK(31);
     snakehead::shadow::safe_point();
     // L33: print(Template("plain").substitute(), Template("plain").safe_substitute())
     snakehead::str substitute_13 = snakehead::init(template_obj_27.make(),
@@ -362,6 +373,7 @@ void substitution()
     snakehead::shadow::root<57>(snk_roots_, substitute_13);
     snakehead::shadow::unroot<58>(snk_roots_);
     snakehead::shadow::unroot<57>(snk_roots_);
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
 }
 
@@ -411,6 +423,7 @@ void validity_and_ids()
             SNK_CHECK(38);
             snakehead::print(text, is_valid_1);
             snakehead::shadow::root<3>(snk_roots_, text);
+            SNK_CHECK(38);
         }
     }
     {
@@ -442,6 +455,7 @@ void validity_and_ids()
             SNK_CHECK(40);
             snakehead::print(text, is_valid_2);
             snakehead::shadow::root<3>(snk_roots_, text);
+            SNK_CHECK(40);
         }
     }
     {
@@ -475,6 +489,7 @@ void validity_and_ids()
             SNK_CHECK(43);
             snakehead::print(text, get_identifiers_1);
             snakehead::shadow::root<3>(snk_roots_, text);
+            SNK_CHECK(43);
         }
     }
 }

@@ -39,6 +39,7 @@ void snk_h_top()
     SNK_CHECK(5);
     snakehead::print("a: end", load_1, read_1);
     snakehead::shadow::root<0>(snk_roots_, load_1);
+    SNK_CHECK(5);
     snakehead::shadow::safe_point();
     ::snk::pc::a::snk_h_at = 2147483647;
 }

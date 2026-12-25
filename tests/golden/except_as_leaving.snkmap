@@ -7,30 +7,30 @@ file except_as_leaving.impl.cpp except_as_leaving.py
 26 4 print(e)
 27 5 try:
 31 6 print(int("x" if i == 1 else "1"))
-l 28 34
-38 8 raise RuntimeError("r")
-l 35 40
-41 5 try:
-43 9 return 0
-f 19 44 1 g
-47 12 def h() -> int:
-52 13 e = 3
-53 14 for i in range(3):
-56 15 print(e)
-57 16 try:
-61 17 print(int("x" if i == 1 else "1"))
-l 58 64
-66 19 break
-l 65 67
-68 16 try:
-72 20 return 0
-f 48 73 12 h
-76 23 try:
-84 24 g()
-l 82 87
-89 26 print(x)
-l 88 91
-92 23 try:
-95 27 print(h())
-f 77 99 1 <module>
-102 23 try:
+l 28 35
+39 8 raise RuntimeError("r")
+l 36 41
+42 5 try:
+44 9 return 0
+f 19 45 1 g
+48 12 def h() -> int:
+53 13 e = 3
+54 14 for i in range(3):
+57 15 print(e)
+58 16 try:
+62 17 print(int("x" if i == 1 else "1"))
+l 59 66
+68 19 break
+l 67 69
+70 16 try:
+74 20 return 0
+f 49 75 12 h
+78 23 try:
+87 24 g()
+l 85 90
+94 26 print(x)
+l 91 103
+104 23 try:
+106 27 print(h())
+f 79 114 1 <module>
+117 23 try:

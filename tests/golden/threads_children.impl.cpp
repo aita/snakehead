@@ -48,7 +48,7 @@ void Runs::run()
     static constexpr snakehead::Function fn_{"run", "threads_children.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str,
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str,
               ::snk::subprocess::_snk_class_Popen_str*, ::snk::subprocess::_snk_class_Popen_str*,
               snakehead::shadow::ErasedWide, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -58,8 +58,15 @@ void Runs::run()
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 25, 1);
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
-            snakehead::str text = snakehead::format(snakehead::load(who), " ", i, "\n") * 50;
-            snakehead::shadow::root<1>(snk_roots_, text);
+            // L17: text = f"{self.who} {i}\n" * 50
+            snakehead::str value_1 = snakehead::format(snakehead::load(who), " ", i, "\n");
+            snakehead::shadow::root<1>(snk_roots_, value_1);
+            SNK_CHECK(17);
+            snakehead::str value_2 = value_1 * 50;
+            snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(17);
+            snakehead::str text = value_2;
+            snakehead::shadow::root<2>(snk_roots_, text);
             // L18: with Popen(["cat"], stdin=PIPE, stdout=PIPE, stderr=PIPE, text=True) as p:
             //          out, err = p.communicate(text)
             //          self.right += out == text and err == ""
@@ -119,26 +126,26 @@ void Runs::run()
                                                                                            "_snk_new_Popen",
                                                                                            "_snk_class_Popen_str",
                                                                                            "_snk_class_Popen_bytes|_snk_class_Popen_str");
-            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
             SNK_CHECK(18);
             snakehead::with_(snk_fn_, 18, tmp_1, [&](::snk::subprocess::_snk_class_Popen_str* p) {
                 SNK_FRAME(void);
-                snakehead::shadow::root<3>(snk_roots_, p);
+                snakehead::shadow::root<4>(snk_roots_, p);
                 auto snk_held_29 = p->communicate(std::variant<snakehead::str,
                                                   std::monostate>{std::in_place_index<0>, text},
                                                   std::variant<double,
                                                   std::monostate>{std::in_place_index<1>});
-                snakehead::shadow::root<4>(snk_roots_, snk_held_29);
+                snakehead::shadow::root<5>(snk_roots_, snk_held_29);
                 auto& [out_, err] = snk_held_29;
                 SNK_CHECK(19);
                 snakehead::store(this, right,
                                  snakehead::stored<snakehead::Int>(this, snakehead::load(right) + snakehead::Int(out_ == text && err == "")));
             });
-            snakehead::shadow::unroot<1>(snk_roots_);
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_PASS
             // L21: self.right += subprocess.call(["sh", "-c", f"exit {i}"]) == i
             snakehead::Int old_1 = snakehead::load(right);
-            snakehead::shadow::root<5>(snk_roots_, old_1);
+            snakehead::shadow::root<6>(snk_roots_, old_1);
             snakehead::Int call_1 = ::snk::subprocess::call(std::variant<::snk::snakehead_files::PathLike*,
                                                             snakehead::list<snakehead::str>,
                                                             snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>{"sh", "-c", snakehead::format("exit ", i)}},
@@ -375,6 +382,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(garbage_1);
     snakehead::shadow::root<4>(snk_roots_, garbage_1);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     for (Runs* t_item_2 : threads) {
         snakehead::shadow::root<5>(snk_roots_, t_item_2);
@@ -399,6 +407,7 @@ void main()
     snakehead::print(snk_h_comp_52_10);
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_52_10);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     // L53: child = Popen(["sh", "-c", "sleep 0.2; exit 5"])
     std::variant<::snk::subprocess::_snk_class_Popen_bytes*, ::snk::subprocess::_snk_class_Popen_str*> _snk_new_Popen_1 = ::snk::subprocess::_snk_new_Popen(std::variant<::snk::snakehead_files::PathLike*,
@@ -491,6 +500,7 @@ void main()
     snakehead::Int garbage_2 = ::snk::threads_children::garbage(20000);
     SNK_CHECK(57);
     snakehead::print(garbage_2);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     for (Waits* w_item_2 : waits) {
         snakehead::shadow::root<13>(snk_roots_, w_item_2);
@@ -516,6 +526,7 @@ void main()
                      ::snk::threads_children::union_text_(snakehead::load(child->returncode)));
     snakehead::shadow::root<14>(snk_roots_, snk_h_comp_60_10);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(60);
     snakehead::shadow::safe_point();
 }
 

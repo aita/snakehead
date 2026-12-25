@@ -49,8 +49,10 @@ void Mem::init_(std::variant<Reg, std::monostate> base, snakehead::Int disp)
 // (the __repr__ @dataclass generates)
 snakehead::str Mem::repr_() const
 {
-    return snakehead::format("Mem(base=", ::snk::value_optional_alias::union_repr_(base), ", disp=",
-                             disp, ")");
+    const auto snk_h_text_base = ::snk::value_optional_alias::union_repr_(base);
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("Mem(base=", snk_h_text_base, ", disp=", disp, ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -79,9 +81,22 @@ SNK_SMALL snakehead::str describe(std::variant<Reg, std::monostate> r)
     static constexpr snakehead::Function fn_{"describe", "value_optional_alias.py", 22};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(r));
+    // L23: return "none" if r is None else f"r{r.num}"
+    snakehead::str value_1;
+    SNK_ROOTS(depth_.context(), decltype(r), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, r);
-    return r.index() == 1 ? "none" : snakehead::format("r", (*std::get_if<0>(&r)).num);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    if (r.index() == 1) {
+        snakehead::shadow::root<1>(snk_roots_, value_1 = "none");
+    } else {
+        snakehead::str value_2 = snakehead::format("r", (*std::get_if<0>(&r)).num);
+        snakehead::shadow::root<2>(snk_roots_, value_2);
+        snakehead::shadow::root<0>(snk_roots_, r);
+        SNK_CHECK(23);
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<1>(snk_roots_, value_1 = value_2);
+    }
+    return value_1;
 }
 
 // L26: def run() -> None:
@@ -102,6 +117,7 @@ void run()
     snakehead::print(m, n, m->base.index() == 1, n->base.index() != 1);
     snakehead::shadow::root<0>(snk_roots_, m);
     snakehead::shadow::root<1>(snk_roots_, n);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     // L30: print(describe(), describe(Reg(5)), describe(n.base), m == Mem(None, 4))
     snakehead::str describe_1 = ::snk::value_optional_alias::describe(std::variant<Reg,
@@ -125,6 +141,7 @@ void run()
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
 }
 

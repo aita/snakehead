@@ -37,6 +37,7 @@ SNK_SMALL void main()
     SNK_CHECK(10);
     snakehead::print("main", ::snk::pc::a::LIMIT, load_1, read_1);
     snakehead::shadow::root<0>(snk_roots_, load_1);
+    SNK_CHECK(10);
     snakehead::shadow::safe_point();
 }
 

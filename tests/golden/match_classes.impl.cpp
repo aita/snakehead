@@ -135,7 +135,7 @@ SNK_SMALL snakehead::str pair_text(Pair* p)
     SNK_ENTER();
     bool snk_h_matched_36_4 = false;
     snakehead::str r;
-    SNK_ROOTS(depth_.context(), decltype(p), snakehead::str, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(p), snakehead::str, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, r);
     if (p->left == 0) {
@@ -147,7 +147,13 @@ SNK_SMALL snakehead::str pair_text(Pair* p)
             snakehead::shadow::root<2>(snk_roots_, n);
             if (n > 5) {
                 snk_h_matched_36_4 = true;
-                return snakehead::format("big x ", n);
+                // L40: return f"big x {n}"
+                snakehead::str value_1 = snakehead::format("big x ", n);
+                snakehead::shadow::root<3>(snk_roots_, value_1);
+                snakehead::shadow::root<2>(snk_roots_, n);
+                SNK_CHECK(40);
+                snakehead::shadow::safe_point();
+                return value_1;
             }
         }
         if (!snk_h_matched_36_4) {
@@ -194,6 +200,7 @@ double area(Shape* s)
                     w = static_cast<Rect*>(s)->w;
                     h = static_cast<Rect*>(s)->h;
                     snakehead::print("a", name);
+                    SNK_CHECK(56);
                     return w * h;
                 } else {
                     return -1.0;
@@ -211,9 +218,9 @@ snakehead::str describe(snakehead::Any x)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     bool snk_h_matched_63_4 = false;
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::Int, snakehead::str,
-              snakehead::list<snakehead::Any>, snakehead::dict<snakehead::str, snakehead::Any>,
-              Circle*, Shape*);
+    SNK_ROOTS(depth_.context(), decltype(x), snakehead::Int, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::list<snakehead::Any>, snakehead::dict<snakehead::str,
+              snakehead::Any>, Circle*, Shape*);
     snakehead::shadow::root<0>(snk_roots_, x);
     if (x.is_none()) {
         return "nothing";
@@ -251,7 +258,13 @@ snakehead::str describe(snakehead::Any x)
                     snakehead::shadow::safe_point();
                     if (n < 0) {
                         snk_h_matched_63_4 = true;
-                        return snakehead::format("negative ", n);
+                        // L71: return f"negative {n}"
+                        snakehead::str value_1 = snakehead::format("negative ", n);
+                        snakehead::shadow::root<2>(snk_roots_, value_1);
+                        snakehead::shadow::root<1>(snk_roots_, n);
+                        SNK_CHECK(71);
+                        snakehead::shadow::safe_point();
+                        return value_1;
                     }
                 } else {
                     snakehead::shadow::root<0>(snk_roots_, x);
@@ -265,7 +278,12 @@ snakehead::str describe(snakehead::Any x)
                         snakehead::shadow::root<0>(snk_roots_, x);
                         SNK_CHECK(72);
                         snakehead::shadow::safe_point();
-                        return snakehead::format("int ", n + 1);
+                        // L73: return f"int {n + 1}"
+                        snakehead::str value_2 = snakehead::format("int ", n + 1);
+                        snakehead::shadow::root<3>(snk_roots_, value_2);
+                        SNK_CHECK(73);
+                        snakehead::shadow::safe_point();
+                        return value_2;
                     } else {
                         snakehead::shadow::root<0>(snk_roots_, x);
                         if (snakehead::any_is_float(x)) {
@@ -280,7 +298,7 @@ snakehead::str describe(snakehead::Any x)
                             if (snakehead::any_is_str(x)) {
                                 snakehead::shadow::root<0>(snk_roots_, x);
                                 snakehead::str t = snakehead::unbox_str(x, nullptr);
-                                snakehead::shadow::root<2>(snk_roots_, t);
+                                snakehead::shadow::root<4>(snk_roots_, t);
                                 snakehead::shadow::root<0>(snk_roots_, x);
                                 SNK_CHECK(76);
                                 snakehead::shadow::safe_point();
@@ -291,7 +309,7 @@ snakehead::str describe(snakehead::Any x)
                                     snakehead::shadow::root<0>(snk_roots_, x);
                                     snakehead::list<snakehead::Any> xs = snakehead::unbox_list(x,
                                                                                                nullptr);
-                                    snakehead::shadow::root<3>(snk_roots_, xs);
+                                    snakehead::shadow::root<5>(snk_roots_, xs);
                                     snakehead::shadow::root<0>(snk_roots_, x);
                                     SNK_CHECK(78);
                                     snakehead::shadow::safe_point();
@@ -302,7 +320,7 @@ snakehead::str describe(snakehead::Any x)
                                         snakehead::shadow::root<0>(snk_roots_, x);
                                         snakehead::dict<snakehead::str, snakehead::Any> d = snakehead::unbox_dict(x,
                                                                                                                   nullptr);
-                                        snakehead::shadow::root<4>(snk_roots_, d);
+                                        snakehead::shadow::root<6>(snk_roots_, d);
                                         snakehead::shadow::root<0>(snk_roots_, x);
                                         SNK_CHECK(80);
                                         snakehead::shadow::safe_point();
@@ -314,12 +332,12 @@ snakehead::str describe(snakehead::Any x)
                                             // L82: r):
                                             Circle* tmp_2 = snakehead::unbox_object<Circle>(x,
                                                                                             nullptr);
-                                            snakehead::shadow::root<5>(snk_roots_, tmp_2);
+                                            snakehead::shadow::root<7>(snk_roots_, tmp_2);
                                             snakehead::shadow::root<0>(snk_roots_, x);
                                             SNK_CHECK(82);
                                             snakehead::shadow::safe_point();
                                             double r = tmp_2->r;
-                                            snakehead::shadow::unroot<5>(snk_roots_);
+                                            snakehead::shadow::unroot<7>(snk_roots_);
                                             return snakehead::format("circle ", r);
                                         } else {
                                             snakehead::shadow::root<0>(snk_roots_, x);
@@ -328,12 +346,12 @@ snakehead::str describe(snakehead::Any x)
                                                 // L84: nm):
                                                 Shape* tmp_3 = snakehead::unbox_object<Shape>(x,
                                                                                               nullptr);
-                                                snakehead::shadow::root<6>(snk_roots_, tmp_3);
+                                                snakehead::shadow::root<8>(snk_roots_, tmp_3);
                                                 snakehead::shadow::root<0>(snk_roots_, x);
                                                 SNK_CHECK(84);
                                                 snakehead::shadow::safe_point();
                                                 snakehead::str nm = tmp_3->name;
-                                                snakehead::shadow::unroot<6>(snk_roots_);
+                                                snakehead::shadow::unroot<8>(snk_roots_);
                                                 return snakehead::format("shape ", nm);
                                             } else {
                                                 snakehead::shadow::root<0>(snk_roots_, x);
@@ -394,6 +412,7 @@ void main()
         double area_1 = ::snk::match_classes::area(s);
         SNK_CHECK(93);
         snakehead::print(snk_u, area_1);
+        SNK_CHECK(93);
     }
     snakehead::shadow::unroot<3>(snk_roots_);
     // L94: values: list[Any] = [None, True, False, -3, 7, 1.5, "hi", [1, "a"], {"k": 2}, Circle(2.0), Square(1.0), Shape("x")]
@@ -460,6 +479,7 @@ void main()
         snakehead::str describe_1 = ::snk::match_classes::describe(v);
         SNK_CHECK(96);
         snakehead::print(describe_1);
+        SNK_CHECK(96);
     }
     snakehead::shadow::unroot<16>(snk_roots_);
     {
@@ -476,6 +496,7 @@ void main()
             snakehead::str pair_text_1 = ::snk::match_classes::pair_text(p);
             SNK_CHECK(98);
             snakehead::print(pair_text_1);
+            SNK_CHECK(98);
         }
     }
 }

@@ -77,6 +77,7 @@ void snk_h_top()
     SNK_ROOTS(depth_.context(), C*, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::Int);
     snakehead::print(::snk::global_aug_order::gx);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     ::snk::global_aug_order::gv = snakehead::stored_global<C*>(snakehead::init(snakehead::make<C>(),
                                                                                10));
@@ -90,6 +91,7 @@ void snk_h_top()
     target_1->v = old_2 + rebind_1;
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print(::snk::global_aug_order::gv->v);
+    SNK_CHECK(32);
     snakehead::shadow::safe_point();
     ::snk::global_aug_order::gl = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{10});
     // L43: gl[0] += rebind_list()
@@ -101,7 +103,11 @@ void snk_h_top()
     SNK_CHECK(43);
     target_2.set_unchecked(0, old_3 + rebind_list_1);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::print(::snk::global_aug_order::gl[0]);
+    // L44: print(gl[0])
+    snakehead::Int item_1{};
+    SNK_REQUIRE(::snk::global_aug_order::gl.item(0, item_1), 44);
+    snakehead::print(item_1);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
 }
 

@@ -246,12 +246,12 @@ l 643 653
 l 931 936
 938 569 with _counter_lock:
 939 572 if target != "":
-940 573 return f"Thread-{n} ({target})"
-943 574 return f"Thread-{n}"
-951 30 TIMEOUT_MAX: float = 9223372036.0
-954 400 _counter_lock = Lock()
-956 401 _counter: int = 0
+941 573 return f"Thread-{n} ({target})"
+949 574 return f"Thread-{n}"
 960 30 TIMEOUT_MAX: float = 9223372036.0
+963 400 _counter_lock = Lock()
+965 401 _counter: int = 0
+969 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_reads.cppm threads_reads.py
 0 164 main()
 24 7 class Node:
@@ -260,44 +260,44 @@ file threads_reads.cppm threads_reads.py
 75 38 def one[T](xs: list[T], make: list[T], r: Random) -> None:
 80 40 k = r.below(16)
 83 41 x = make[r.below(len(make))]
-86 42 n = len(xs)
-94 43 if n < 40:
-95 44 xs.extend(make)
-98 45 elif n > 400:
-99 46 del xs[60:]
-102 47 elif k == 0:
-103 48 xs.append(x)
-104 49 elif k == 1:
-105 50 xs.pop()
-108 51 elif k == 2:
-110 52 xs.pop(r.below(n))
-115 53 elif k == 3:
-117 54 xs.insert(r.below(n), x)
-122 55 elif k == 4:
-124 56 del xs[r.below(n)]
-129 57 elif k == 5:
-131 58 xs[r.below(n)] = x
-134 59 elif k == 6:
-135 60 xs.reverse()
-137 61 elif k == 7:
-138 62 xs[:] = make
-142 63 elif k == 8:
-143 64 a = r.below(n - 20)
-146 65 xs[a : a + 20] = make[:10]
-150 66 elif k == 9:
-151 67 xs[0:20:2] = make[:10]
-154 68 elif k == 10:
-155 69 del xs[::3]
-158 70 elif k == 11:
-159 71 xs.clear()
-161 72 xs.extend(make)
-164 73 elif k == 12:
-165 74 xs *= 2
-167 75 elif k == 13:
-168 76 xs += make[:5]
-172 78 xs[r.below(n)] = xs[r.below(n)]
-f 76 179 38 one
-182 103 ALL.nodes.sort(key=lambda n: -n.v)
+88 42 n = len(xs)
+96 43 if n < 40:
+97 44 xs.extend(make)
+100 45 elif n > 400:
+101 46 del xs[60:]
+104 47 elif k == 0:
+105 48 xs.append(x)
+106 49 elif k == 1:
+107 50 xs.pop()
+110 51 elif k == 2:
+112 52 xs.pop(r.below(n))
+117 53 elif k == 3:
+119 54 xs.insert(r.below(n), x)
+125 55 elif k == 4:
+127 56 del xs[r.below(n)]
+132 57 elif k == 5:
+134 58 xs[r.below(n)] = x
+137 59 elif k == 6:
+138 60 xs.reverse()
+140 61 elif k == 7:
+141 62 xs[:] = make
+145 63 elif k == 8:
+146 64 a = r.below(n - 20)
+149 65 xs[a : a + 20] = make[:10]
+153 66 elif k == 9:
+154 67 xs[0:20:2] = make[:10]
+157 68 elif k == 10:
+158 69 del xs[::3]
+161 70 elif k == 11:
+162 71 xs.clear()
+164 72 xs.extend(make)
+167 73 elif k == 12:
+168 74 xs *= 2
+171 75 elif k == 13:
+172 76 xs += make[:5]
+176 78 xs[r.below(n)] = xs[r.below(n)]
+f 76 184 38 one
+187 103 ALL.nodes.sort(key=lambda n: -n.v)
 file threads_reads.impl.cpp threads_reads.py
 0 164 main()
 24 8 def __init__(self, v: int) -> None:
@@ -369,57 +369,57 @@ f 133 418 81 write
 445 113 reads += 1
 448 114 try:
 452 115 i = r.below(120) - 40
-456 116 if ALL.small[i] % 7 != 0:
-457 117 bad.append("small")
-459 118 if (ALL.big[i] - BIG) % 7 != 0:
-461 119 bad.append("big")
-463 120 f = ALL.floats[i]
-466 121 if f - int(f) != 0.5:
-469 122 bad.append("float")
-471 123 a = ALL.texts[i].split(":")
-473 124 if len(a) != 2 or a[0] != a[1]:
-474 125 bad.append("text")
-476 126 n = ALL.nodes[i]
-478 127 if n.twice != 2 * n.v:
-479 128 bad.append("node")
-481 129 p, q = ALL.pairs[i]
-484 130 if q != 3 * p:
-485 131 bad.append("pair")
-487 132 xs = ALL.inner[i]
-488 133 if xs[1] != xs[0] + 1:
-489 134 bad.append("inner")
-l 449 491
-l 492 493
-494 114 try:
-495 137 if len(ALL.nodes) > 900 or len(ALL.big) > 900:
-496 138 bad.append("length")
-498 139 if reads % 16 == 0:
-499 140 for n in ALL.nodes:
-507 141 if n.twice != 2 * n.v:
-508 142 bad.append("node of a loop")
-512 143 for b in ALL.big:
-519 144 if (b - BIG) % 7 != 0:
-521 145 bad.append("big of a loop")
-525 146 for k, s in enumerate(ALL.texts):
-539 147 if ":" not in s or k > 900:
-540 148 bad.append("text of a loop")
-f 422 547 109 read
-550 151 def main() -> None:
-555 152 bads: list[list[str]] = [[] for _ in range(3)]
-573 153 ts = [Thread(target=read, args=(i + 1, bad)) for i, bad in enumerate(bads)]
-603 154 ts.append(Thread(target=write, args=(600,)))
-619 155 for t in ts:
-624 156 t.start()
-627 157 for t in ts:
-632 158 t.join()
-637 159 for bad in bads:
-642 160 print(len(bad), bad[:3])
-f 551 644 151 main
-647 1 """xs[i], len(xs) and a loop over a list take no lock (docs/design/threads-gc.md, section 10): three threads
-655 24 BIG = 1 << 80
-658 25 ALL = Lists()
-665 26 DONE = Event()
-f 648 668 1 <module>
-671 1 """xs[i], len(xs) and a loop over a list take no lock (docs/design/threads-gc.md, section 10): three threads
-687 151 def main() -> None:
-692 164 main()
+458 116 if ALL.small[i] % 7 != 0:
+462 117 bad.append("small")
+466 118 if (ALL.big[i] - BIG) % 7 != 0:
+471 119 bad.append("big")
+474 120 f = ALL.floats[i]
+480 121 if f - int(f) != 0.5:
+485 122 bad.append("float")
+488 123 a = ALL.texts[i].split(":")
+497 124 if len(a) != 2 or a[0] != a[1]:
+506 125 bad.append("text")
+509 126 n = ALL.nodes[i]
+513 127 if n.twice != 2 * n.v:
+514 128 bad.append("node")
+517 129 p, q = ALL.pairs[i]
+523 130 if q != 3 * p:
+524 131 bad.append("pair")
+527 132 xs = ALL.inner[i]
+533 133 if xs[1] != xs[0] + 1:
+538 134 bad.append("inner")
+l 449 540
+l 541 542
+543 114 try:
+544 137 if len(ALL.nodes) > 900 or len(ALL.big) > 900:
+545 138 bad.append("length")
+547 139 if reads % 16 == 0:
+548 140 for n in ALL.nodes:
+556 141 if n.twice != 2 * n.v:
+557 142 bad.append("node of a loop")
+561 143 for b in ALL.big:
+568 144 if (b - BIG) % 7 != 0:
+570 145 bad.append("big of a loop")
+574 146 for k, s in enumerate(ALL.texts):
+588 147 if ":" not in s or k > 900:
+589 148 bad.append("text of a loop")
+f 422 596 109 read
+599 151 def main() -> None:
+604 152 bads: list[list[str]] = [[] for _ in range(3)]
+622 153 ts = [Thread(target=read, args=(i + 1, bad)) for i, bad in enumerate(bads)]
+652 154 ts.append(Thread(target=write, args=(600,)))
+668 155 for t in ts:
+673 156 t.start()
+676 157 for t in ts:
+681 158 t.join()
+686 159 for bad in bads:
+691 160 print(len(bad), bad[:3])
+f 600 694 151 main
+697 1 """xs[i], len(xs) and a loop over a list take no lock (docs/design/threads-gc.md, section 10): three threads
+705 24 BIG = 1 << 80
+708 25 ALL = Lists()
+715 26 DONE = Event()
+f 698 718 1 <module>
+721 1 """xs[i], len(xs) and a loop over a list take no lock (docs/design/threads-gc.md, section 10): three threads
+737 151 def main() -> None:
+742 164 main()

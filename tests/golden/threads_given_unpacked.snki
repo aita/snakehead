@@ -4,6 +4,6 @@ imports threading
 def touch() -> None: may allocate
 def other() -> None: may allocate
 def second(pair: tuple[int, Callable[[], None]]) -> None: may raise RecursionError, KeyboardInterrupt; may allocate; escapes pair
-def $init() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
-def $start() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
+def $init() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
+def $start() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
 cpp-interface 7850217ec8f238a9efe2c40da93c3cf3

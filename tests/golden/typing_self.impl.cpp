@@ -243,13 +243,20 @@ void Tree::init_(snakehead::Int value, Tree* left, Tree* right)
 snakehead::str Tree::repr_() const
 {
     snakehead::recursion_guard recursion_depth_;
+    if (!recursion_depth_)
+        return snakehead::str();
     snakehead::repr_guard repr_running_{this};
     if (repr_running_.running()) {
         return snakehead::str("...");
     }
-    return snakehead::format("Tree(value=", value, ", left=",
-                             left ? left->repr_() : snakehead::str("None"), ", right=",
-                             right ? right->repr_() : snakehead::str("None"), ")");
+    const auto snk_h_text_left = left ? left->repr_() : snakehead::str("None");
+    if (snakehead::raised())
+        return snakehead::str();
+    const auto snk_h_text_right = right ? right->repr_() : snakehead::str("None");
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("Tree(value=", value, ", left=", snk_h_text_left, ", right=",
+                             snk_h_text_right, ")");
 }
 
 // (object.__str__: its __repr__)
@@ -422,7 +429,13 @@ bool File_lines::body_1(snakehead::str& out)
         inner = tmp_1;
         inner->write("in");
         // L96: yield inner.log[-1]
-        out = inner->log[-1];
+        item_1 = snakehead::str{};
+        if (!inner->log.item(-1, item_1)) {
+            snakehead::tb_here(&fn_, 96);
+            tstate_1 = 0;
+            return false;
+        }
+        out = item_1;
         tstate_1 = 1;
         return true;
     case 1:;
@@ -472,8 +485,7 @@ bool File_lines::snk_h_step(snakehead::str& out)
         snk_h_self_result_94_23 = with_1->enter_();
         snakehead::shadow::safe_point();
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { with_1->exit_(nullptr); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -527,6 +539,7 @@ void File_lines::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->inner);
     snakehead::trace(t, this->file_1);
     snakehead::trace(t, this->tmp_1);
+    snakehead::trace(t, this->item_1);
     snakehead::trace(t, this->with_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -680,7 +693,7 @@ void main()
               snakehead::list<Shape*>, File*, File*, Resource*, File*, File*, Resource*, File*,
               Resource*, File*, Resource*, Resource*, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>, snakehead::str,
-              ::snk::typing_self::File_lines*, Tree*, snakehead::Int, Tree*);
+              ::snk::typing_self::File_lines*, Tree*, snakehead::Int);
     snakehead::stack<Tree> tree_obj;
     snakehead::shadow::root<0>(snk_roots_, tree_obj);
     // L139: c = Circle().set_scale(2.0).set_radius(5)
@@ -708,6 +721,7 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::shadow::root<4>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(140);
     snakehead::shadow::safe_point();
     // L141: d = Dot.make("dot").set_radius(9)
     Shape* make_1 = snakehead::class_object<Dot>()->make("dot");
@@ -756,6 +770,7 @@ void main()
     snakehead::shadow::root<13>(snk_roots_, snk_u_4);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(142);
     snakehead::shadow::safe_point();
     // L143: found = d.find("x")
     Shape* snk_h_self_result_143_12 = d->find("x");
@@ -783,6 +798,7 @@ void main()
         SNK_CHECK(145);
         snakehead::print(snk_u_5, show_4);
         snakehead::shadow::root<17>(snk_roots_, snk_u_5);
+        SNK_CHECK(145);
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::unroot<16>(snk_roots_);
@@ -819,6 +835,7 @@ void main()
     snakehead::Int snk_u_7 = tmp_5->radius;
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::print(snk_u_6, snk_u_7);
+    SNK_CHECK(146);
     snakehead::shadow::safe_point();
     Shape* s = d;
     snakehead::shadow::root<22>(snk_roots_, s);
@@ -851,6 +868,7 @@ void main()
     snakehead::shadow::root<25>(snk_roots_, show_6);
     snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::shadow::unroot<25>(snk_roots_);
+    SNK_CHECK(148);
     snakehead::shadow::safe_point();
     // L149: a = Shape("a").under(Shape("b").under(Shape("c")))
     Shape* self_1 = snakehead::init(snakehead::make<Shape>(), "a");
@@ -883,6 +901,7 @@ void main()
     snakehead::shadow::root<29>(snk_roots_, snk_h_comp_150_10);
     snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::shadow::unroot<32>(snk_roots_);
+    SNK_CHECK(150);
     snakehead::shadow::safe_point();
     File* f;
     // L151: with File() as f:
@@ -904,11 +923,13 @@ void main()
         // L152: print(f.write("hello"))
         snakehead::Int write_1 = f->write("hello");
         snakehead::print(write_1);
+        SNK_CHECK(152);
         snakehead::shadow::safe_point();
     });
     SNK_PASS
     snakehead::print(f->log);
     snakehead::shadow::unroot<33>(snk_roots_);
+    SNK_CHECK(153);
     snakehead::shadow::safe_point();
     File* g;
     Resource* h;
@@ -985,8 +1006,10 @@ void main()
     snakehead::shadow::unroot<46>(snk_roots_);
     snakehead::shadow::unroot<44>(snk_roots_);
     snakehead::shadow::unroot<45>(snk_roots_);
+    SNK_CHECK(157);
     snakehead::shadow::safe_point();
     snakehead::print(Vec{}.unit() + Vec{2, 3}, Vec{1, 2}.times(3));
+    SNK_CHECK(158);
     snakehead::shadow::safe_point();
     Tree* t = snakehead::init_rooted(tree_obj.make(), 1,
                                      snakehead::init_rooted(snakehead::make<Tree>(), 2, nullptr, nullptr),
@@ -998,12 +1021,13 @@ void main()
     snakehead::shadow::root<50>(snk_roots_, total_1);
     SNK_CHECK(160);
     Tree* copy_1 = t->copy();
-    snakehead::shadow::root<51>(snk_roots_, copy_1);
     snakehead::shadow::unroot<49>(snk_roots_);
     SNK_CHECK(160);
-    snakehead::print(total_1, copy_1->str_());
+    snakehead::str _str_1 = copy_1->str_();
+    SNK_CHECK(160);
+    snakehead::print(total_1, _str_1);
     snakehead::shadow::root<50>(snk_roots_, total_1);
-    snakehead::shadow::unroot<51>(snk_roots_);
+    SNK_CHECK(160);
     snakehead::shadow::safe_point();
 }
 

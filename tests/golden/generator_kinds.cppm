@@ -236,9 +236,6 @@ struct stubborn final : snakehead::Generator<Dog*, snakehead::NoneType, snakehea
     // L54: try (finally): the body, to its next yield (false when it ends)
     bool body_1(Dog*& out);
 
-    // L54: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Dog*& out);
 

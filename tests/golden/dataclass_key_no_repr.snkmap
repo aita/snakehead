@@ -11,14 +11,14 @@ file dataclass_key_no_repr.impl.cpp dataclass_key_no_repr.py
 33 13 return isinstance(o, K) and self.x == o.x
 g 56
 75 22 def main() -> None:
-81 23 d = {P(K(1), 1): 1}
-85 24 try:
-87 25 print(d[P(K(2), 1)])
-l 86 91
-93 27 print("KeyError")
-l 92 95
-96 24 try:
-98 28 print(d[P(K(1), 1)])
-f 76 102 22 main
-105 31 main()
-f 106 113 1 <module>
+82 23 d = {P(K(1), 1): 1}
+86 24 try:
+90 25 print(d[P(K(2), 1)])
+l 87 99
+101 27 print("KeyError")
+l 100 103
+104 24 try:
+106 28 print(d[P(K(1), 1)])
+f 76 116 22 main
+119 31 main()
+f 120 127 1 <module>

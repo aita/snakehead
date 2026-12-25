@@ -83,7 +83,7 @@ bool _contextmanager_tx::snk_h_step(DB*& out)
         db->log.append("begin");
         // L21: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -173,7 +173,7 @@ snakehead::str f(std::variant<snakehead::Int, snakehead::str> x)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(x), snakehead::stack<::snk::contextlib::suppress>,
-              snakehead::shadow::ErasedWide);
+              snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::stack<::snk::contextlib::suppress> suppress_obj;
     snakehead::shadow::root<1>(snk_roots_, suppress_obj);
@@ -190,9 +190,15 @@ snakehead::str f(std::variant<snakehead::Int, snakehead::str> x)
                 snakehead::shadow::safe_point();
             });
         }
-        snakehead::onward_if_raised();
+        snakehead::expect_none_left();
         snakehead::shadow::safe_point();
-        return snakehead::to_str(*std::get_if<0>(&x) + 1);
+        // L9: return str(x + 1)
+        snakehead::str tmp_1 = snakehead::to_str(*std::get_if<0>(&x) + 1);
+        snakehead::shadow::root<3>(snk_roots_, tmp_1);
+        snakehead::shadow::root<0>(snk_roots_, x);
+        SNK_CHECK(9);
+        snakehead::shadow::safe_point();
+        return tmp_1;
     }
     return *std::get_if<1>(&x);
 }
@@ -277,6 +283,7 @@ void snk_h_top()
     snakehead::shadow::root<2>(snk_roots_, f_2);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -287,17 +294,20 @@ void snk_h_top()
             SNK_CHECK(41);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             // L43: print(e, db.log)
             snakehead::list<snakehead::str> snk_h_print_arg1_43_4 = ::snk::with_narrowing_kept::db->log;
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg1_43_4);
             snakehead::str snk_h_print_text0_43_4 = snakehead::exception_str(e);
             snakehead::shadow::root<4>(snk_roots_, snk_h_print_text0_43_4);
+            SNK_CHECK(43);
             snakehead::shadow::safe_point();
             snakehead::print(snk_h_print_text0_43_4, snk_h_print_arg1_43_4);
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg1_43_4);
             snakehead::shadow::root<4>(snk_roots_, snk_h_print_text0_43_4);
             snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(43);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

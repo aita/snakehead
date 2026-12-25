@@ -70,6 +70,7 @@ void snk_h_top()
     snakehead::Int n_2 = c_obj_2.make()->n(1);
     SNK_CHECK(21);
     snakehead::print(m_1, n_1, n_2);
+    SNK_CHECK(21);
 }
 
 // The module's initialisation (methmain.py's top): it runs once, at the first import of the module (again after one that raised).

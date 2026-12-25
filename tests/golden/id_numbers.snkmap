@@ -5,19 +5,19 @@ file id_numbers.impl.cpp id_numbers.py
 22 6 def __init__(self, n: int) -> None:
 24 7 self.n = n
 40 10 def main() -> None:
-54 11 xs: list[Node] = []
-56 12 for i in range(100):
-62 13 xs.append(Node(i))
-65 14 local = Node(-1)
-68 15 ids = [id(x) for x in xs]
-80 16 d: dict[int, int] = {}
-82 17 s: set[int] = set()
-84 18 others = [id(local), id(xs), id(d), id(s), id(ids)]
-97 19 print(len(set(ids)), len(set(others)), len(set(ids + others)))
-123 20 print(all(id(x) == n for x, n in zip(xs, ids)), id(local) == others[0])
-155 21 for _ in range(1000):
-161 22 xs.append(Node(0))
-164 23 print(id(xs[0]) == ids[0], id(xs[99]) == ids[99], id(xs) == others[1])
-f 41 171 10 main
-174 26 main()
-f 175 182 1 <module>
+56 11 xs: list[Node] = []
+58 12 for i in range(100):
+64 13 xs.append(Node(i))
+67 14 local = Node(-1)
+70 15 ids = [id(x) for x in xs]
+82 16 d: dict[int, int] = {}
+84 17 s: set[int] = set()
+86 18 others = [id(local), id(xs), id(d), id(s), id(ids)]
+99 19 print(len(set(ids)), len(set(others)), len(set(ids + others)))
+125 20 print(all(id(x) == n for x, n in zip(xs, ids)), id(local) == others[0])
+163 21 for _ in range(1000):
+169 22 xs.append(Node(0))
+173 23 print(id(xs[0]) == ids[0], id(xs[99]) == ids[99], id(xs) == others[1])
+f 41 199 10 main
+202 26 main()
+f 203 210 1 <module>

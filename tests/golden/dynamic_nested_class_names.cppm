@@ -162,8 +162,8 @@ inline const bool snk_dyn_snk_u_OuterZpItemZpDeep_registered_ = snakehead::dyn::
 
 // the names of class Outer.Item for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_snk_u_OuterZpItem_fields_[] = {
-    {"k", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<snk_u_OuterZpItem*>(o)->k); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<snk_u_OuterZpItem*>(o)->k = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
-    {"n", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<snk_u_OuterZpItem*>(o)->n); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<snk_u_OuterZpItem*>(o)->n = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"k", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<snk_u_OuterZpItem*>(o)->k); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<snk_u_OuterZpItem*>(o)->k = snakehead::stored<snakehead::Int>(o, x); }, true},
+    {"n", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<snk_u_OuterZpItem*>(o)->n); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<snk_u_OuterZpItem*>(o)->n = snakehead::stored<snakehead::Int>(o, x); }, true},
 };
 inline const snakehead::dyn::Field snk_dyn_snk_u_OuterZpItem_attrs_[] = {
     {"Deep", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpItemZd_Deep; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpItemZd_Deep = snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr, &::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpItemZd_Deep},
@@ -173,7 +173,7 @@ inline const snakehead::dyn::DataField snk_dyn_snk_u_OuterZpItem_data_[] = {
     {"k", 7},
     {"n", 7},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_snk_u_OuterZpItem_{&snk_u_OuterZpItem::descriptor, snk_dyn_snk_u_OuterZpItem_fields_, 2, nullptr, 0, snk_dyn_snk_u_OuterZpItem_attrs_, 1, nullptr, snk_dyn_snk_u_OuterZpItem_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<snk_u_OuterZpItem>(), snakehead::dyn::to_int(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[1]))))); }, "Outer.Item.__init__", 3, snk_dyn_snk_u_OuterZpItem_data_, 2, &snakehead::dyn::clone_object<snk_u_OuterZpItem>};
+inline const snakehead::dyn::ClassTable snk_dyn_snk_u_OuterZpItem_{&snk_u_OuterZpItem::descriptor, snk_dyn_snk_u_OuterZpItem_fields_, 2, nullptr, 0, snk_dyn_snk_u_OuterZpItem_attrs_, 1, nullptr, snk_dyn_snk_u_OuterZpItem_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<snk_u_OuterZpItem>(), a0_, a1_))); }, "Outer.Item.__init__", 3, snk_dyn_snk_u_OuterZpItem_data_, 2, &snakehead::dyn::clone_object<snk_u_OuterZpItem>};
 inline const bool snk_dyn_snk_u_OuterZpItem_registered_ = snakehead::dyn::register_class(&snk_dyn_snk_u_OuterZpItem_);
 
 // the names of class Outer.Color for dynamic code (snakehead::dyn::ClassTable)
@@ -210,7 +210,7 @@ inline const bool snk_dyn_Outer_registered_ = snakehead::dyn::register_class(&sn
 
 // the names of class Sub for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Sub_fields_[] = {
-    {"z", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Sub*>(o)->z); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Sub*>(o)->z = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
+    {"z", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Sub*>(o)->z); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<Sub*>(o)->z = snakehead::stored<snakehead::Int>(o, x); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_Sub_init_[] = {{"k", 0, false}, {"n", 0, true}, {"z", 0, true}};
 inline const snakehead::dyn::DataField snk_dyn_Sub_data_[] = {
@@ -218,7 +218,7 @@ inline const snakehead::dyn::DataField snk_dyn_Sub_data_[] = {
     {"n", 7},
     {"z", 7},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Sub_{&Sub::descriptor, snk_dyn_Sub_fields_, 1, nullptr, 0, nullptr, 0, nullptr, snk_dyn_Sub_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Sub>(), snakehead::dyn::to_int(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[1])), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Int>(5) : snakehead::dyn::to_int(a[2]))))); }, "Sub.__init__", 3, snk_dyn_Sub_data_, 3, &snakehead::dyn::clone_object<Sub>};
+inline const snakehead::dyn::ClassTable snk_dyn_Sub_{&Sub::descriptor, snk_dyn_Sub_fields_, 1, nullptr, 0, nullptr, 0, nullptr, snk_dyn_Sub_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[1])); const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Int>(5) : snakehead::dyn::to_int(a[2])); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Sub>(), a0_, a1_, a2_))); }, "Sub.__init__", 3, snk_dyn_Sub_data_, 3, &snakehead::dyn::clone_object<Sub>};
 inline const bool snk_dyn_Sub_registered_ = snakehead::dyn::register_class(&snk_dyn_Sub_);
 
 }  // namespace snk::dynamic_nested_class_names

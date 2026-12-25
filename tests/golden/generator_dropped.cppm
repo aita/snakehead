@@ -63,9 +63,6 @@ struct counted final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     // L29: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L29: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
@@ -134,9 +131,6 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     // L45: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L45: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
@@ -174,9 +168,6 @@ struct looping final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 
     // L52: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
-
-    // L52: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
 
     // L53: for: the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
@@ -216,9 +207,6 @@ struct holder final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
 
     // L62: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
-
-    // L62: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
@@ -285,9 +273,6 @@ struct fragile final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 
     // L77: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
-
-    // L77: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);

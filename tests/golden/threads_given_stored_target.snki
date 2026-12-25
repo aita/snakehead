@@ -4,7 +4,7 @@ imports threading
 def touch() -> None: may allocate
 def other() -> None: may allocate
 class Own(threading.Thread): heap
-  def __init__(f: Callable[[], None]) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes f
-def $init() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
-def $start() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
+  def __init__(f: Callable[[], None]) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, RecursionError; may allocate; escapes f
+def $init() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError; may allocate
 cpp-interface 0c3433eb96b44f4c06968fa8ea9c06a4

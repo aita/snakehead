@@ -13,18 +13,18 @@ l 32 38
 f 22 40 6 outer
 43 13 def inner(xs: list[int]) -> None:
 48 14 try:
-50 15 print(xs[5])
-l 49 51
-53 17 print("inner cleanup", len(xs))
-l 52 54
-55 14 try:
-f 44 56 13 inner
-59 20 def main() -> None:
-64 21 try:
-66 22 print("calm", 7 // 1)
-l 65 68
-70 24 print("calm cleanup")
-l 69 72
-73 21 try:
-75 25 outer([1, 2], 0)
-f 60 77 20 main
+52 15 print(xs[5])
+l 49 56
+58 17 print("inner cleanup", len(xs))
+l 57 59
+60 14 try:
+f 44 61 13 inner
+64 20 def main() -> None:
+69 21 try:
+71 22 print("calm", 7 // 1)
+l 70 73
+75 24 print("calm cleanup")
+l 74 77
+78 21 try:
+80 25 outer([1, 2], 0)
+f 65 82 20 main

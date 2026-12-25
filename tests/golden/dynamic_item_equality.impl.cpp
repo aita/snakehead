@@ -27,8 +27,7 @@ SNK_SMALL snakehead::str K::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "dynamic_item_equality.py", 10};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L11: return f"K{self.x}"
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
@@ -46,8 +45,7 @@ SNK_SMALL snakehead::Int K::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "dynamic_item_equality.py", 13};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L14: return hash(self.x)
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::Any);
@@ -66,8 +64,7 @@ SNK_SMALL bool K::eq_(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "dynamic_item_equality.py", 16};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L17: return self.x == (other.x if isinstance(other, K) else other)
     snakehead::Any snk_u = x;
@@ -222,6 +219,7 @@ void main()
             snakehead::shadow::root<0>(snk_roots_, v = _dyn_v_45_4);
             snakehead::shadow::root<1>(snk_roots_,
                                        k = snakehead::box(snakehead::init(snakehead::make<K>(), v)));
+            SNK_CHECK(46);
             snakehead::shadow::root<2>(snk_roots_,
                                        s = snakehead::dyn::run(snakehead::dyn::Op(49), "set_of", {v}));
             SNK_CHECK(47);
@@ -278,6 +276,7 @@ void main()
             snakehead::shadow::root<9>(snk_roots_, tmp_5);
             snakehead::shadow::root<11>(snk_roots_, tmp_7);
             snakehead::shadow::root<13>(snk_roots_, tmp_9);
+            SNK_CHECK(48);
             snakehead::dyn::callmethod(site_add_1, s, {k});
             SNK_CHECK(49);
             snakehead::dyn::callmethod(site_discard_1, s, {k});
@@ -346,6 +345,7 @@ void main()
             snakehead::shadow::root<21>(snk_roots_, tmp_22);
             snakehead::shadow::unroot<20>(snk_roots_);
             snakehead::shadow::unroot<21>(snk_roots_);
+            SNK_CHECK(51);
         }
     }
     snakehead::shadow::root<3>(snk_roots_, n = snakehead::box(snakehead::make<Never>()));
@@ -432,6 +432,7 @@ void main()
     snakehead::print(snk_u_4, snk_u_5, snk_u_6, tmp_41, tmp_42);
     snakehead::shadow::root<31>(snk_roots_, tmp_41);
     snakehead::shadow::root<32>(snk_roots_, tmp_42);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
     // L55: print(f == g, f == f, f != g, [f] == [g], f in [g], {f} == {f}, len({f, g}))
     snakehead::Any snk_u_7 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_item_equality::f>, snakehead::fn<void()>>(::snk::dynamic_item_equality::f,
@@ -518,6 +519,7 @@ void main()
     SNK_CHECK(55);
     snakehead::print(tmp_43, tmp_44, tmp_45, snk_u_13, tmp_46, tmp_49, tmp_51);
     snakehead::shadow::root<46>(snk_roots_, tmp_51);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<4>(snk_roots_,
                                x = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::Int(3)), snakehead::box(snakehead::Int(4))}));

@@ -26,8 +26,8 @@ f 177 189 11 take
 192 31 def main() -> None:
 201 32 b = Bag(3)
 206 33 print(b.take(), b.take(), b.tag.name)
-215 34 c = Bag(2, step=7)
-220 35 print(c.take(), c.take())
-229 36 s = Shelf()
-234 37 print(s.bag.take(), s.count)
-f 193 239 31 main
+216 34 c = Bag(2, step=7)
+221 35 print(c.take(), c.take())
+231 36 s = Shelf()
+236 37 print(s.bag.take(), s.count)
+f 193 242 31 main

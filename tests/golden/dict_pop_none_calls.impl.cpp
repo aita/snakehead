@@ -40,9 +40,9 @@ snakehead::Int K::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "dict_pop_none_calls.py", 9};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::print_with(" ", "; ", "hash", x);
+    SNK_CHECK(10);
     return 1;
 }
 
@@ -51,13 +51,13 @@ bool K::eq_(K* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "dict_pop_none_calls.py", 13};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_POLL_CALLED();
+    SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::print_with(" ", "; ", "eq", x, other->x);
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
     if (snakehead::len(::snk::dict_pop_none_calls::ACT) != 0) {
         ::snk::dict_pop_none_calls::ACT.pop()();
@@ -79,6 +79,7 @@ void grow_closure_0::operator()()
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
             d->value.set(snakehead::init(snakehead::make<K>(), snakehead::small(i)), i);
+            SNK_CHECK(33);
         }
     }
 }
@@ -118,62 +119,82 @@ void main()
                                                                       snakehead::Int>());
     snakehead::shadow::safe_point();
     // L27: print(d.pop(K(1), None), d.pop(K(1), 5))
-    std::variant<snakehead::Int, std::monostate> snk_u = d->value.pop_or_none(snakehead::init(snakehead::make<K>(),
+    std::variant<snakehead::Int, std::monostate> tmp_1 = d->value.pop_or_none(snakehead::init(snakehead::make<K>(),
                                                                                               1));
-    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
-    snakehead::Int snk_u_1 = d->value.pop(snakehead::init(snakehead::make<K>(), 1), 5);
-    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+    snakehead::Int tmp_2 = d->value.pop(snakehead::init(snakehead::make<K>(), 1), 5);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
-    snakehead::print(::snk::dict_pop_none_calls::union_text_(snk_u), snk_u_1);
-    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+    snakehead::print(::snk::dict_pop_none_calls::union_text_(tmp_1), tmp_2);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
-    d->value = snakehead::stored<snakehead::dict<K*, snakehead::Int>>(d, snakehead::dict<K*,
-                                                                      snakehead::Int>{{snakehead::init(snakehead::make<K>(), 1), 1}, {snakehead::init(snakehead::make<K>(), 2), 2}, {snakehead::init(snakehead::make<K>(), 3), 3}});
+    // L28: d = {K(1): 1, K(2): 2, K(3): 3}
+    snakehead::dict<K*, snakehead::Int> tmp_3 = snakehead::dict<K*, snakehead::Int>{{snakehead::init(snakehead::make<K>(), 1), 1},
+                                                                                    {snakehead::init(snakehead::make<K>(), 2), 2},
+                                                                                    {snakehead::init(snakehead::make<K>(), 3), 3}};
+    SNK_CHECK(28);
+    d->value = snakehead::stored<snakehead::dict<K*, snakehead::Int>>(d, tmp_3);
+    SNK_CHECK(28);
     // L29: print(d.pop(K(2), None), d.pop(K(2), None), len(d))
-    std::variant<snakehead::Int, std::monostate> snk_u_2 = d->value.pop_or_none(snakehead::init(snakehead::make<K>(),
-                                                                                                2));
-    snakehead::shadow::root<3>(snk_roots_, snk_u_2);
+    std::variant<snakehead::Int, std::monostate> tmp_4 = d->value.pop_or_none(snakehead::init(snakehead::make<K>(),
+                                                                                              2));
+    snakehead::shadow::root<3>(snk_roots_, tmp_4);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
-    std::variant<snakehead::Int, std::monostate> snk_u_3 = d->value.pop_or_none(snakehead::init(snakehead::make<K>(),
-                                                                                                2));
-    snakehead::shadow::root<4>(snk_roots_, snk_u_3);
+    std::variant<snakehead::Int, std::monostate> tmp_5 = d->value.pop_or_none(snakehead::init(snakehead::make<K>(),
+                                                                                              2));
+    snakehead::shadow::root<4>(snk_roots_, tmp_5);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
-    snakehead::Int snk_u_4 = snakehead::len(d->value);
-    snakehead::shadow::root<5>(snk_roots_, snk_u_4);
-    snakehead::print(::snk::dict_pop_none_calls::union_text_(snk_u_2),
-                     ::snk::dict_pop_none_calls::union_text_(snk_u_3), snk_u_4);
-    snakehead::shadow::root<5>(snk_roots_, snk_u_4);
+    snakehead::Int tmp_6 = snakehead::len(d->value);
+    snakehead::shadow::root<5>(snk_roots_, tmp_6);
+    SNK_CHECK(29);
+    snakehead::print(::snk::dict_pop_none_calls::union_text_(tmp_4),
+                     ::snk::dict_pop_none_calls::union_text_(tmp_5), tmp_6);
+    snakehead::shadow::root<5>(snk_roots_, tmp_6);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     snakehead::fn<void()> grow = grow_closure_0{d};
     ::snk::dict_pop_none_calls::ACT.append(grow);
+    SNK_CHECK(35);
     // L36: print(d.pop(K(3), None), len(d))
-    std::variant<snakehead::Int, std::monostate> snk_u_5 = d->value.pop_or_none(snakehead::init(snakehead::make<K>(),
-                                                                                                3));
-    snakehead::shadow::root<6>(snk_roots_, snk_u_5);
+    std::variant<snakehead::Int, std::monostate> tmp_7 = d->value.pop_or_none(snakehead::init(snakehead::make<K>(),
+                                                                                              3));
+    snakehead::shadow::root<6>(snk_roots_, tmp_7);
+    SNK_CHECK(36);
     snakehead::shadow::safe_point();
-    snakehead::Int snk_u_6 = snakehead::len(d->value);
-    snakehead::shadow::root<7>(snk_roots_, snk_u_6);
-    snakehead::print(::snk::dict_pop_none_calls::union_text_(snk_u_5), snk_u_6);
-    snakehead::shadow::root<7>(snk_roots_, snk_u_6);
+    snakehead::Int tmp_8 = snakehead::len(d->value);
+    snakehead::shadow::root<7>(snk_roots_, tmp_8);
+    SNK_CHECK(36);
+    snakehead::print(::snk::dict_pop_none_calls::union_text_(tmp_7), tmp_8);
+    snakehead::shadow::root<7>(snk_roots_, tmp_8);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(36);
     snakehead::shadow::safe_point();
     snakehead::fn<void()> empty = empty_closure_1{d};
     ::snk::dict_pop_none_calls::ACT.append(empty);
+    SNK_CHECK(41);
     // L42: print(d.pop(K(15), None), len(d))
-    std::variant<snakehead::Int, std::monostate> snk_u_7 = d->value.pop_or_none(snakehead::init(snakehead::make<K>(),
-                                                                                                15));
-    snakehead::shadow::root<8>(snk_roots_, snk_u_7);
+    std::variant<snakehead::Int, std::monostate> tmp_9 = d->value.pop_or_none(snakehead::init(snakehead::make<K>(),
+                                                                                              15));
+    snakehead::shadow::root<8>(snk_roots_, tmp_9);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
-    snakehead::Int snk_u_8 = snakehead::len(d->value);
-    snakehead::shadow::root<9>(snk_roots_, snk_u_8);
+    snakehead::Int tmp_10 = snakehead::len(d->value);
+    snakehead::shadow::root<9>(snk_roots_, tmp_10);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::print(::snk::dict_pop_none_calls::union_text_(snk_u_7), snk_u_8);
-    snakehead::shadow::root<9>(snk_roots_, snk_u_8);
+    SNK_CHECK(42);
+    snakehead::print(::snk::dict_pop_none_calls::union_text_(tmp_9), tmp_10);
+    snakehead::shadow::root<9>(snk_roots_, tmp_10);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
 }
 

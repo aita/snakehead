@@ -100,11 +100,11 @@ std::variant<snakehead::str, std::monostate> PlainEncoder::encode(snakehead::Any
             value(o, 0);
             SNK_CHECK(108);
         },
-        snakehead::quiet(snakehead::except<Other_>([&](Other_*) {
+        snakehead::except<Other_>([&](Other_*) {
             snakehead::shadow::root<2>(snk_roots_, result = std::variant<snakehead::str,
                                        std::monostate>{std::in_place_index<1>});
             returning = true;
-        })));
+        }));
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_PASS
     if (returning)
@@ -152,7 +152,7 @@ void PlainEncoder::value(snakehead::Any o, snakehead::Int level)
     SNK_ENTER_POLL();
     snakehead::list<snakehead::str> out_ = this->out_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(o), decltype(level),
-              snakehead::list<snakehead::str>, snakehead::str, snakehead::Int,
+              snakehead::list<snakehead::str>, snakehead::str, snakehead::Int, snakehead::str,
               snakehead::list<snakehead::Any>, snakehead::dict<snakehead::str, snakehead::Any>,
               snakehead::dict<snakehead::str, snakehead::Any>);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -194,9 +194,13 @@ void PlainEncoder::value(snakehead::Any o, snakehead::Int level)
                     snakehead::shadow::root<1>(snk_roots_, o);
                     SNK_CHECK(131);
                     snakehead::shadow::safe_point();
-                    out_.append(snakehead::to_str(tmp_3));
+                    snakehead::str tmp_4 = snakehead::to_str(tmp_3);
+                    snakehead::shadow::root<6>(snk_roots_, tmp_4);
                     snakehead::shadow::root<5>(snk_roots_, tmp_3);
+                    SNK_CHECK(131);
                     snakehead::shadow::safe_point();
+                    out_.append(tmp_4);
+                    snakehead::shadow::unroot<6>(snk_roots_);
                 } else {
                     snakehead::shadow::root<1>(snk_roots_, o);
                     if (snakehead::any_is_float(o)) {
@@ -205,34 +209,34 @@ void PlainEncoder::value(snakehead::Any o, snakehead::Int level)
                         //           raise _Other   # json.encoder's notes name where it is
                         bool and_1 = !allow_nan;
                         if (and_1) {
-                            double tmp_4 = snakehead::unbox_float(o, nullptr);
-                            snakehead::shadow::root<1>(snk_roots_, o);
-                            SNK_CHECK(133);
-                            snakehead::shadow::safe_point();
                             double tmp_5 = snakehead::unbox_float(o, nullptr);
                             snakehead::shadow::root<1>(snk_roots_, o);
                             SNK_CHECK(133);
                             snakehead::shadow::safe_point();
-                            bool or_1 = tmp_4 != tmp_5;
+                            double tmp_6 = snakehead::unbox_float(o, nullptr);
+                            snakehead::shadow::root<1>(snk_roots_, o);
+                            SNK_CHECK(133);
+                            snakehead::shadow::safe_point();
+                            bool or_1 = tmp_5 != tmp_6;
                             if (!or_1) {
-                                double tmp_6 = snakehead::unbox_float(o, nullptr);
+                                double tmp_7 = snakehead::unbox_float(o, nullptr);
                                 snakehead::shadow::root<1>(snk_roots_, o);
                                 SNK_CHECK(133);
                                 snakehead::shadow::safe_point();
-                                double tmp_7 = snakehead::parse_float("inf");
+                                double tmp_8 = snakehead::parse_float("inf");
                                 SNK_CHECK(133);
                                 snakehead::shadow::safe_point();
-                                or_1 = tmp_6 == tmp_7;
+                                or_1 = tmp_7 == tmp_8;
                             }
                             if (!or_1) {
-                                double tmp_8 = snakehead::unbox_float(o, nullptr);
+                                double tmp_9 = snakehead::unbox_float(o, nullptr);
                                 snakehead::shadow::root<1>(snk_roots_, o);
                                 SNK_CHECK(133);
                                 snakehead::shadow::safe_point();
-                                double tmp_9 = snakehead::parse_float("-inf");
+                                double tmp_10 = snakehead::parse_float("-inf");
                                 SNK_CHECK(133);
                                 snakehead::shadow::safe_point();
-                                or_1 = tmp_8 == tmp_9;
+                                or_1 = tmp_9 == tmp_10;
                             }
                             and_1 = or_1;
                         }
@@ -241,11 +245,11 @@ void PlainEncoder::value(snakehead::Any o, snakehead::Int level)
                             SNK_RAISE(snakehead::make<Other_>(), 134);
                         }
                         // L135: out.append(float_text(o, True))
-                        double tmp_10 = snakehead::unbox_float(o, nullptr);
+                        double tmp_11 = snakehead::unbox_float(o, nullptr);
                         snakehead::shadow::root<1>(snk_roots_, o);
                         SNK_CHECK(135);
                         snakehead::shadow::safe_point();
-                        snakehead::str float_text_1 = ::snk::json::_encode::float_text(tmp_10,
+                        snakehead::str float_text_1 = ::snk::json::_encode::float_text(tmp_11,
                                                                                        true);
                         SNK_CHECK(135);
                         out_.append(float_text_1);
@@ -254,33 +258,33 @@ void PlainEncoder::value(snakehead::Any o, snakehead::Int level)
                         if (snakehead::any_is_list(o)) {
                             snakehead::shadow::root<1>(snk_roots_, o);
                             // L137: self.array(o, level)
-                            snakehead::list<snakehead::Any> tmp_11 = snakehead::unbox_list(o,
+                            snakehead::list<snakehead::Any> tmp_12 = snakehead::unbox_list(o,
                                                                                            nullptr);
-                            snakehead::shadow::root<6>(snk_roots_, tmp_11);
+                            snakehead::shadow::root<7>(snk_roots_, tmp_12);
                             snakehead::shadow::root<1>(snk_roots_, o);
                             SNK_CHECK(137);
                             snakehead::shadow::safe_point();
-                            array(tmp_11, level);
-                            snakehead::shadow::unroot<6>(snk_roots_);
+                            array(tmp_12, level);
+                            snakehead::shadow::unroot<7>(snk_roots_);
                             SNK_CHECK(137);
                         } else {
                             snakehead::shadow::root<1>(snk_roots_, o);
                             if (snakehead::any_is_dict(o)) {
                                 snakehead::shadow::root<1>(snk_roots_, o);
                                 snakehead::dict<snakehead::str, snakehead::Any> items = snakehead::unset<snakehead::dict<snakehead::str, snakehead::Any>>();
-                                snakehead::shadow::root<7>(snk_roots_, items);
+                                snakehead::shadow::root<8>(snk_roots_, items);
                                 snakehead::try_(
                                     [&] {
                                         SNK_LIB_FRAME(void);
                                         // L140: items: dict[str, Any] = o
-                                        snakehead::dict<snakehead::str, snakehead::Any> tmp_12 = snakehead::unbox_dict(o,
+                                        snakehead::dict<snakehead::str, snakehead::Any> tmp_13 = snakehead::unbox_dict(o,
                                                                                                                        nullptr);
-                                        snakehead::shadow::root<8>(snk_roots_, tmp_12);
+                                        snakehead::shadow::root<9>(snk_roots_, tmp_13);
                                         snakehead::shadow::root<1>(snk_roots_, o);
                                         SNK_CHECK(140);
                                         snakehead::shadow::safe_point();
-                                        snakehead::shadow::root<7>(snk_roots_, items = tmp_12);
-                                        snakehead::shadow::unroot<8>(snk_roots_);
+                                        snakehead::shadow::root<8>(snk_roots_, items = tmp_13);
+                                        snakehead::shadow::unroot<9>(snk_roots_);
                                     },
                                     snakehead::except<snakehead::TypeError>([&](snakehead::TypeError*) {
                                         SNK_LIB_FRAME(void);
@@ -290,7 +294,7 @@ void PlainEncoder::value(snakehead::Any o, snakehead::Int level)
                                     }));
                                 SNK_PASS
                                 object(items, level);
-                                snakehead::shadow::unroot<7>(snk_roots_);
+                                snakehead::shadow::unroot<8>(snk_roots_);
                                 SNK_CHECK(143);
                                 snakehead::shadow::safe_point();
                             } else {
@@ -337,7 +341,7 @@ void PlainEncoder::array(snakehead::list<snakehead::Any> items, snakehead::Int l
     std::variant<snakehead::str, std::monostate> indent = this->indent;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(items), decltype(level),
               snakehead::list<snakehead::str>, snakehead::str, std::variant<snakehead::str,
-              std::monostate>, snakehead::str, snakehead::Any);
+              std::monostate>, snakehead::str, snakehead::str, snakehead::Any, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, items);
     snakehead::shadow::root<2>(snk_roots_, level);
@@ -345,21 +349,27 @@ void PlainEncoder::array(snakehead::list<snakehead::Any> items, snakehead::Int l
     snakehead::shadow::root<4>(snk_roots_, separator);
     snakehead::shadow::root<5>(snk_roots_, indent);
     if (indent.index() != 1) {
-        snakehead::str newline = "\n" + *std::get_if<0>(&indent) * (level + 1);
-        snakehead::shadow::root<6>(snk_roots_, newline);
+        // L158: newline = "\n" + indent * (level + 1)
+        snakehead::str value_1 = *std::get_if<0>(&indent) * (level + 1);
+        snakehead::shadow::root<6>(snk_roots_, value_1);
         snakehead::shadow::root<5>(snk_roots_, indent);
+        SNK_CHECK(158);
+        snakehead::shadow::safe_point();
+        snakehead::str newline = "\n" + value_1;
+        snakehead::shadow::root<7>(snk_roots_, newline);
+        snakehead::shadow::unroot<6>(snk_roots_);
         snakehead::shadow::safe_point();
         snakehead::shadow::root<4>(snk_roots_,
                                    separator = snakehead::own::append(separator, separator_room, newline));
-        snakehead::shadow::root<6>(snk_roots_, newline);
+        snakehead::shadow::root<7>(snk_roots_, newline);
         snakehead::shadow::root<4>(snk_roots_, separator);
         snakehead::shadow::safe_point();
         out_.append(newline);
-        snakehead::shadow::unroot<6>(snk_roots_);
+        snakehead::shadow::unroot<7>(snk_roots_);
     }
     bool first = true;
     for (snakehead::Any o : items) {
-        snakehead::shadow::root<7>(snk_roots_, o);
+        snakehead::shadow::root<8>(snk_roots_, o);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(162);
         if (first) {
@@ -373,8 +383,14 @@ void PlainEncoder::array(snakehead::list<snakehead::Any> items, snakehead::Int l
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     if (indent.index() != 1) {
-        out_.append("\n" + *std::get_if<0>(&indent) * level);
+        // L169: out.append("\n" + indent * level)
+        snakehead::str value_2 = *std::get_if<0>(&indent) * level;
+        snakehead::shadow::root<9>(snk_roots_, value_2);
         snakehead::shadow::root<5>(snk_roots_, indent);
+        SNK_CHECK(169);
+        snakehead::shadow::safe_point();
+        out_.append("\n" + value_2);
+        snakehead::shadow::unroot<9>(snk_roots_);
         snakehead::shadow::safe_point();
     }
     out_.append("]");
@@ -402,9 +418,9 @@ void PlainEncoder::object(snakehead::dict<snakehead::str, snakehead::Any> items,
     std::variant<snakehead::str, std::monostate> indent = this->indent;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(items), decltype(level),
               snakehead::list<snakehead::str>, snakehead::str, std::variant<snakehead::str,
-              std::monostate>, snakehead::str, snakehead::dict<snakehead::str, snakehead::Any>,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::shadow::ErasedWide,
-              snakehead::shadow::ErasedWide);
+              std::monostate>, snakehead::str, snakehead::str, snakehead::dict<snakehead::str,
+              snakehead::Any>, snakehead::shadow::ErasedWide, snakehead::str,
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, items);
     snakehead::shadow::root<2>(snk_roots_, level);
@@ -412,42 +428,51 @@ void PlainEncoder::object(snakehead::dict<snakehead::str, snakehead::Any> items,
     snakehead::shadow::root<4>(snk_roots_, separator);
     snakehead::shadow::root<5>(snk_roots_, indent);
     if (indent.index() != 1) {
-        snakehead::str newline = "\n" + *std::get_if<0>(&indent) * (level + 1);
-        snakehead::shadow::root<6>(snk_roots_, newline);
+        // L183: newline = "\n" + indent * (level + 1)
+        snakehead::str value_1 = *std::get_if<0>(&indent) * (level + 1);
+        snakehead::shadow::root<6>(snk_roots_, value_1);
         snakehead::shadow::root<5>(snk_roots_, indent);
+        SNK_CHECK(183);
+        snakehead::shadow::safe_point();
+        snakehead::str newline = "\n" + value_1;
+        snakehead::shadow::root<7>(snk_roots_, newline);
+        snakehead::shadow::unroot<6>(snk_roots_);
         snakehead::shadow::safe_point();
         snakehead::shadow::root<4>(snk_roots_,
                                    separator = snakehead::own::append(separator, separator_room, newline));
-        snakehead::shadow::root<6>(snk_roots_, newline);
+        snakehead::shadow::root<7>(snk_roots_, newline);
         snakehead::shadow::root<4>(snk_roots_, separator);
         snakehead::shadow::safe_point();
         out_.append(newline);
-        snakehead::shadow::unroot<6>(snk_roots_);
+        snakehead::shadow::unroot<7>(snk_roots_);
     }
     bool first = true;
     if (sort_keys) {
         snakehead::dict<snakehead::str, snakehead::Any> snk_h_comp_188_20;
-        snakehead::shadow::root<7>(snk_roots_, snk_h_comp_188_20);
+        snakehead::shadow::root<8>(snk_roots_, snk_h_comp_188_20);
         {
             auto&& snk_held_4 = snakehead::sorted(items.keys_view().list(), false);
-            snakehead::shadow::root<8>(snk_roots_, snk_held_4);
+            snakehead::shadow::root<9>(snk_roots_, snk_held_4);
             snakehead::shadow::safe_point();
             for (snakehead::str snk_h_v_k_188_20 : snk_held_4) {
-                snakehead::shadow::root<9>(snk_roots_, snk_h_v_k_188_20);
+                snakehead::shadow::root<10>(snk_roots_, snk_h_v_k_188_20);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(188);
-                snk_h_comp_188_20.set(snk_h_v_k_188_20, items[snk_h_v_k_188_20]);
+                // L188: {k: items[k] for k in sorted(items)}
+                snakehead::Any item_1{};
+                SNK_REQUIRE(items.item(snk_h_v_k_188_20, item_1), 188);
+                snk_h_comp_188_20.set(snk_h_v_k_188_20, item_1);
             }
         }
         snakehead::shadow::root<1>(snk_roots_, items = snk_h_comp_188_20);
-        snakehead::shadow::unroot<7>(snk_roots_);
+        snakehead::shadow::unroot<8>(snk_roots_);
     }
     {
         auto&& snk_held_6 = items.items();
-        snakehead::shadow::root<10>(snk_roots_, snk_held_6);
+        snakehead::shadow::root<11>(snk_roots_, snk_held_6);
         snakehead::shadow::safe_point();
         for (auto snk_held_5 : snk_held_6) {
-            snakehead::shadow::root<11>(snk_roots_, snk_held_5);
+            snakehead::shadow::root<12>(snk_roots_, snk_held_5);
             snakehead::shadow::safe_point();
             auto& [k, v] = snk_held_5;
             SNK_SAFEPOINT(189);
@@ -464,9 +489,16 @@ void PlainEncoder::object(snakehead::dict<snakehead::str, snakehead::Any> items,
         }
     }
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(189);
     if (indent.index() != 1) {
-        out_.append("\n" + *std::get_if<0>(&indent) * level);
+        // L198: out.append("\n" + indent * level)
+        snakehead::str value_2 = *std::get_if<0>(&indent) * level;
+        snakehead::shadow::root<13>(snk_roots_, value_2);
         snakehead::shadow::root<5>(snk_roots_, indent);
+        SNK_CHECK(198);
+        snakehead::shadow::safe_point();
+        out_.append("\n" + value_2);
+        snakehead::shadow::unroot<13>(snk_roots_);
         snakehead::shadow::safe_point();
     }
     out_.append("}");
@@ -479,6 +511,7 @@ namespace snk::json::_encode {
 // L27: def _escape(c: int) -> str:
 snakehead::str _escape(snakehead::Int c)
 {
+    SNK_LIB_FRAME(snakehead::str);
     if (c == 34) {
         return "\\\"";
     }
@@ -500,13 +533,20 @@ snakehead::str _escape(snakehead::Int c)
     if (c == 8) {
         return "\\b";
     }
-    SNK_ROOTS(snakehead::ctx(), decltype(c));
-    snakehead::shadow::root<0>(snk_roots_, c);
-    return snakehead::format("\\u",
-                             ::snk::json::_encode::HEX_[static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(c, snakehead::Int(12))) & 15ULL)],
-                             ::snk::json::_encode::HEX_[static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(c, snakehead::Int(8))) & 15ULL)],
-                             ::snk::json::_encode::HEX_[static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(c, snakehead::Int(4))) & 15ULL)],
-                             ::snk::json::_encode::HEX_[static_cast<std::int64_t>(c.low_bits() & 15ULL)]);
+    // L42: return "\\u" + _HEX[c >> 12 & 15] + _HEX[c >> 8 & 15] + _HEX[c >> 4 & 15] + _HEX[c & 15]
+    snakehead::str item_1{};
+    SNK_REQUIRE(::snk::json::_encode::HEX_.item(static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(c, snakehead::Int(12))) & 15ULL), item_1),
+                42);
+    snakehead::str item_2{};
+    SNK_REQUIRE(::snk::json::_encode::HEX_.item(static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(c, snakehead::Int(8))) & 15ULL), item_2),
+                42);
+    snakehead::str item_3{};
+    SNK_REQUIRE(::snk::json::_encode::HEX_.item(static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(c, snakehead::Int(4))) & 15ULL), item_3),
+                42);
+    snakehead::str item_4{};
+    SNK_REQUIRE(::snk::json::_encode::HEX_.item(static_cast<std::int64_t>(c.low_bits() & 15ULL), item_4),
+                42);
+    return snakehead::format("\\u", item_1, item_2, item_3, item_4);
 }
 
 // L45: def _plain(s: str) -> bool:

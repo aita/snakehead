@@ -30,5 +30,5 @@ encodebytes: may raise IndexError, ValueError; may allocate: line 227 allocates 
 decodebytes: may raise Error, IndexError, ValueError; may allocate: line 235 calls a2b_base64, which allocates a bytearray (line 127)
 $init: noraise; may allocate: line 14 calls $init, which calls _values, which allocates a list (line 36)
 [std_base64.py]
-$init: may raise ValueError, IndexError, AssertionError, Error, MemoryError, OverflowError, TypeError, KeyError; may allocate: line 2 calls $init, which calls $init, which calls _values, which allocates a list (line 36)
-$start: may raise ValueError, IndexError, AssertionError, Error, MemoryError, OverflowError, TypeError, KeyError; may allocate: line 2 calls $init, which calls $init, which calls $init, which calls _values, which allocates a list (line 36)
+$init: may raise ValueError, NameError, IndexError, AssertionError, Error, MemoryError, OverflowError, TypeError, KeyError; may allocate: line 2 calls $init, which calls $init, which calls _values, which allocates a list (line 36)
+$start: may raise ValueError, NameError, IndexError, AssertionError, Error, MemoryError, OverflowError, TypeError, KeyError; may allocate: line 2 calls $init, which calls $init, which calls $init, which calls _values, which allocates a list (line 36)

@@ -68,5 +68,5 @@ $init: noraise; may allocate: line 127 allocates a str
 pack: may raise MemoryError, OverflowError, ValueError, Exception, error, RuntimeError; may allocate: line 13 allocates a list
 churn: noraise; may allocate: line 25 allocates a str
 feed: may raise Exception, error, ValueError, MemoryError, RuntimeError; may allocate: line 38 calls _Compress.compress, which allocates bytes (line 181)
-$init: may raise OverflowError, Exception, error, ValueError, MemoryError, RuntimeError; may allocate: line 3 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
-$start: may raise OverflowError, Exception, error, ValueError, MemoryError, RuntimeError; may allocate: line 3 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$init: may raise OverflowError, Exception, error, ValueError, MemoryError, NameError, RuntimeError; may allocate: line 3 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$start: may raise OverflowError, Exception, error, ValueError, MemoryError, NameError, RuntimeError; may allocate: line 3 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

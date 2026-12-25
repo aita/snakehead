@@ -70,7 +70,9 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
         //          end = mid
         //      else:
         //          lo = mid + 1
-        bool order_1 = snakehead::param_lt<T>(x, a[mid]);
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(a.item(mid, item_1), 43);
+        bool order_1 = snakehead::param_lt<T>(x, item_1);
         snakehead::shadow::root<1>(snk_roots_, x);
         SNK_CHECK(43);
         if (order_1) {
@@ -124,7 +126,9 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
         //          lo = mid + 1
         //      else:
         //          end = mid
-        bool order_1 = snakehead::param_lt<T>(a[mid], x);
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(a.item(mid, item_1), 69);
+        bool order_1 = snakehead::param_lt<T>(item_1, x);
         snakehead::shadow::root<1>(snk_roots_, x);
         SNK_CHECK(69);
         if (order_1) {
@@ -193,7 +197,9 @@ template <class T> snakehead::Int _bisect_right_objects(snakehead::list<T> a, T 
         //           end = mid
         //       else:
         //           lo = mid + 1
-        bool result_1 = less(x, a[mid]);
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(a.item(mid, item_1), 144);
+        bool result_1 = less(x, item_1);
         snakehead::shadow::root<1>(snk_roots_, x);
         SNK_CHECK(144);
         if (result_1) {
@@ -236,7 +242,9 @@ template <class T> snakehead::Int _bisect_left_objects(snakehead::list<T> a, T x
         //           lo = mid + 1
         //       else:
         //           end = mid
-        bool result_1 = less(a[mid], x);
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(a.item(mid, item_1), 157);
+        bool result_1 = less(item_1, x);
         snakehead::shadow::root<1>(snk_roots_, x);
         SNK_CHECK(157);
         if (result_1) {

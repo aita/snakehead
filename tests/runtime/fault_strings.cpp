@@ -1,7 +1,5 @@
-// A fault leaves by longjmp, which runs no destructor: a std::string that holds memory where the
-// fault starts is lost (SPEC.md 4.3; errors.hpp's fault_built). The allocations of the faults of
-// format() and of the padding refused are counted here: each is freed. Built and run by
-// tests/runtime_test.py. And ord()'s fault, whose message the runtime makes, is located at the caller.
+// The std::strings that the errors of format() and of a padding refused are made with are freed: the
+// allocations are counted. Built and run by tests/runtime_test.py.
 #include "snakehead/snakehead.hpp"
 
 #include <cstdio>
@@ -32,7 +30,7 @@ void operator delete(void* p, std::size_t) noexcept { operator delete(p); }
 
 namespace {
 
-// f() faults; after the first time (which may grow a buffer the runtime keeps) nothing stays
+// f() raises; after the first time (which may grow a buffer the runtime keeps) nothing stays
 template <class F>
 void frees(const char* what, F f)
 {
@@ -41,27 +39,13 @@ void frees(const char* what, F f)
         if (i == 1)
             before = live;
         if (!guarded_call(f)) {
-            std::printf("FAIL %s: no fault\n", what);
+            std::printf("FAIL %s: nothing raised\n", what);
             ++failures;
             return;
         }
     }
     if (live != before) {
-        std::printf("FAIL %s: %ld allocations lost in 4 faults\n", what, live - before);
-        ++failures;
-    }
-}
-
-// ord()'s fault is located where ord() is called, not in the runtime: two callers, two places
-void ord_located()
-{
-    const str two("ab");
-    std::int64_t sum = 0;
-    const bool first = guarded_call([&] { sum += ord(two).value(); });
-    const void* const a = ctx().fault.address;
-    const bool second = guarded_call([&] { sum -= 3 * ord(two).value(); });
-    if (!first || !second || a == nullptr || a == ctx().fault.address) {
-        std::printf("FAIL ord(): the fault's place is not the caller's\n");
+        std::printf("FAIL %s: %ld allocations lost in 4 errors\n", what, live - before);
         ++failures;
     }
 }
@@ -70,7 +54,6 @@ void ord_located()
 
 int main()
 {
-    ord_located();
     frees("a bad specifier", [] { (void)format_float(1.5, str("Qxxxxxxxxxxxxxxxxxxxxxxxxxxxx")); });
     frees("an int's", [] { (void)format_int(Int(3), str("Qxxxxxxxxxxxxxxxxxxxxxxxxxxxx")); });
     frees("a bool's", [] { (void)format_bool(true, str("Qxxxxxxxxxxxxxxxxxxxxxxxxxxxx")); });

@@ -163,7 +163,7 @@ SNK_SMALL snakehead::str describe(Movie* m)
     static constexpr snakehead::Function fn_{"describe", "typed_dicts.py", 25};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(m), snakehead::str, Movie*);
+    SNK_ROOTS(depth_.context(), decltype(m), snakehead::str, Movie*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, m);
     if (snakehead::has_key(m, 1)) {
         snakehead::shadow::root<0>(snk_roots_, m);
@@ -175,7 +175,14 @@ SNK_SMALL snakehead::str describe(Movie* m)
         snakehead::shadow::root<0>(snk_roots_, m);
         SNK_CHECK(27);
         snakehead::shadow::safe_point();
-        return snakehead::format(tmp_1, " (", tmp_2->year, ")");
+        snakehead::str value_1 = snakehead::format(tmp_1, " (", tmp_2->year, ")");
+        snakehead::shadow::root<3>(snk_roots_, value_1);
+        snakehead::shadow::root<1>(snk_roots_, tmp_1);
+        snakehead::shadow::unroot<1>(snk_roots_);
+        snakehead::shadow::unroot<2>(snk_roots_);
+        SNK_CHECK(27);
+        snakehead::shadow::safe_point();
+        return value_1;
     } else {
         snakehead::shadow::root<0>(snk_roots_, m);
     }
@@ -221,6 +228,7 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, describe_1);
     snakehead::shadow::root<4>(snk_roots_, m);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
     Movie* n = ::snk::typed_dicts::make("Heat");
     snakehead::shadow::root<6>(snk_roots_, n);
@@ -235,6 +243,7 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, describe_2);
     snakehead::shadow::root<6>(snk_roots_, n);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
     snakehead::key_add(n, 1)->year = 1995;
     snakehead::shadow::root<6>(snk_roots_, n);
@@ -254,6 +263,7 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, n);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
     snakehead::del_key(n, 1, "year");
     snakehead::shadow::root<6>(snk_roots_, n);
@@ -261,6 +271,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(n, snakehead::key_count(n));
     snakehead::shadow::root<6>(snk_roots_, n);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     Movie* late = movie_obj.make(snakehead::KeyOrder<2>{1, 0}, "Late", 2001);
     snakehead::shadow::root<10>(snk_roots_, late);
@@ -269,17 +280,20 @@ void main()
                      late->eq_(m));
     snakehead::shadow::root<10>(snk_roots_, late);
     snakehead::shadow::root<4>(snk_roots_, m);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     Movie* alias = late;
     alias->title = snakehead::stored<snakehead::str>(alias, "Later");
     snakehead::print(late->title, late->title);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
     Options* o = options_obj.make(snakehead::KeyOrder<3>{1, 2}, bool{}, "run", 2);
     snakehead::shadow::root<11>(snk_roots_, o);
     snakehead::shadow::safe_point();
     snakehead::print(o, snakehead::has_key(o, 0));
     snakehead::shadow::root<11>(snk_roots_, o);
+    SNK_CHECK(50);
     snakehead::shadow::safe_point();
     snakehead::key_add(o, 0)->verbose = true;
     snakehead::shadow::root<11>(snk_roots_, o);
@@ -287,6 +301,7 @@ void main()
     snakehead::print(o);
     snakehead::shadow::root<11>(snk_roots_, o);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     Shelf* shelf = shelf_obj.make(snakehead::KeyOrder<2>{0, 1}, "sci-fi",
                                   snakehead::list<Movie*>{m, snakehead::make<Movie>(snakehead::KeyOrder<2>{0}, "Dune", snakehead::Int{})});
@@ -303,6 +318,7 @@ void main()
     snakehead::print(shelf, snakehead::len(shelf->movies));
     snakehead::shadow::root<12>(snk_roots_, shelf);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     // L56: print(n["year"])
     Movie* tmp_2 = snakehead::key_check(n, 1, "year");
@@ -313,6 +329,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_2->year);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
 }
 

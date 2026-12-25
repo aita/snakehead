@@ -840,6 +840,7 @@ void drain(Tracer &t) noexcept
 
 std::size_t scanned = 0;
 const void *excluded_lo = nullptr, *excluded_hi = nullptr;   /* exclude_range */
+bool roots_known = false;                                    /* set_roots_known */
 
 void scan_range(const void *lo, const void *hi) noexcept
 {
@@ -1386,10 +1387,12 @@ void mark_and_sweep(const void *sp, bool compacting) noexcept
     for (std::size_t i = 0; i < ntracers; i++)
         tracers[i].fn(t, tracers[i].data);
     drain(t);
-    if (port.add_ranges != nullptr)
-        port.add_ranges(&add_range);
-    scan_host_ranges(sp);
-    drain(t);
+    if (!roots_known || compacting || move_stress || port.stop_world != nullptr) {
+        if (port.add_ranges != nullptr)
+            port.add_ranges(&add_range);
+        scan_host_ranges(sp);
+        drain(t);
+    }
     walks_kept = false;
     walked = Walked{};
     /* objects whose type keeps them, unreached: handed over (Type::keep) */
@@ -1771,6 +1774,8 @@ void Tracer::slot(Object **slot) noexcept { edge_at(slot, *slot); }
 void Tracer::other(const Object *) noexcept {}
 
 namespace mini {
+
+void set_roots_known(bool known) noexcept { roots_known = known; }
 
 void exclude_range(const void *lo, const void *hi) noexcept
 {

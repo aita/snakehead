@@ -25,7 +25,8 @@ void run(snakehead::str doc)
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(doc), snakehead::dict<snakehead::str, snakehead::Any>,
-              snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::str);
+              snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, doc);
     snakehead::try_(
         [&] {
@@ -47,9 +48,11 @@ void run(snakehead::str doc)
             snakehead::print(tmp_1);
             snakehead::shadow::root<2>(snk_roots_, tmp_1);
             snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(24);
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::tomllib::_parser::TOMLDecodeError>([&](::snk::tomllib::_parser::TOMLDecodeError* e) {
+            SNK_FRAME(void);
             // L26: print("error", e, e.pos, e.lineno, e.colno)
             snakehead::Int snk_h_print_arg2_26_8 = e->pos;
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg2_26_8);
@@ -59,6 +62,7 @@ void run(snakehead::str doc)
             snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg4_26_8);
             snakehead::str snk_h_print_text1_26_8 = snakehead::exception_own_str(e);
             snakehead::shadow::root<6>(snk_roots_, snk_h_print_text1_26_8);
+            SNK_CHECK(26);
             snakehead::shadow::safe_point();
             snakehead::print("error", snk_h_print_text1_26_8, snk_h_print_arg2_26_8,
                              snk_h_print_arg3_26_8, snk_h_print_arg4_26_8);
@@ -67,10 +71,20 @@ void run(snakehead::str doc)
             snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg4_26_8);
             snakehead::shadow::root<6>(snk_roots_, snk_h_print_text1_26_8);
             snakehead::shadow::unroot<6>(snk_roots_);
+            SNK_CHECK(26);
             snakehead::shadow::safe_point();
         }),
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print("ValueError", snakehead::exception_own_str(e));
+            SNK_FRAME(void);
+            // L28: print("ValueError", e)
+            snakehead::str tmp_2 = snakehead::exception_own_str(e);
+            snakehead::shadow::root<7>(snk_roots_, tmp_2);
+            SNK_CHECK(28);
+            snakehead::shadow::safe_point();
+            snakehead::print("ValueError", tmp_2);
+            snakehead::shadow::root<7>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<7>(snk_roots_);
+            SNK_CHECK(28);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -82,7 +96,8 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "std_tomllib.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str);
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::Int,
+              snakehead::Int, snakehead::str);
     ::snk::tomllib::snk_h_init();
     SNK_CHECK(4);
     snakehead::shadow::safe_point();
@@ -186,15 +201,17 @@ void snk_h_top()
         return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
     }());
     {
-        auto&& snk_held_64 = ::snk::std_tomllib::DOCS;
-        snakehead::shadow::root<0>(snk_roots_, snk_held_64);
-        for (snakehead::str doc_item_1 : snk_held_64) {
+        auto&& snk_held_62 = ::snk::std_tomllib::DOCS;
+        snakehead::shadow::root<0>(snk_roots_, snk_held_62);
+        for (snakehead::str doc_item_1 : snk_held_62) {
             snakehead::shadow::root<1>(snk_roots_, doc_item_1);
             snakehead::shadow::safe_point();
             ::snk::std_tomllib::doc = doc_item_1;
             SNK_SAFEPOINT(31);
             ::snk::std_tomllib::snk_h_set_doc = true;
-            ::snk::std_tomllib::run(::snk::std_tomllib::doc);
+            // L32: run(doc)
+            snakehead::str doc_1 = ::snk::std_tomllib::doc;
+            ::snk::std_tomllib::run(doc_1);
             SNK_CHECK(32);
         }
     }
@@ -207,15 +224,19 @@ void snk_h_top()
             snakehead::shadow::safe_point();
             ::snk::std_tomllib::n = n_i_1;
             ::snk::std_tomllib::snk_h_set_n = true;
-            ::snk::std_tomllib::doc = snakehead::stored_global<snakehead::str>(snakehead::mod64(::snk::std_tomllib::n.value(),
+            // L35: doc = "a = " if n % 3 == 0 else ""
+            snakehead::Int n_1 = ::snk::std_tomllib::n;
+            snakehead::shadow::root<2>(snk_roots_, n_1);
+            ::snk::std_tomllib::doc = snakehead::stored_global<snakehead::str>(snakehead::mod64(n_1.value(),
                                                                                                 3) == 0 ? snakehead::str("a = ") : snakehead::str(""));
             ::snk::std_tomllib::snk_h_set_doc = true;
-            for (std::int64_t k_i_1 = 0; k_i_1 < snakehead::mod64(::snk::std_tomllib::n.value(),
-                                                                  13) + 1; ) {
+            snakehead::Int n_2 = ::snk::std_tomllib::n;
+            snakehead::shadow::root<3>(snk_roots_, n_2);
+            for (std::int64_t k_i_1 = 0; k_i_1 < snakehead::mod64(n_2.value(), 13) + 1; ) {
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(36);
                 const std::int64_t k_i_1_end_1 = snakehead::range_block_end(k_i_1,
-                                                                            snakehead::mod64(::snk::std_tomllib::n.value(), 13) + 1,
+                                                                            snakehead::mod64(n_2.value(), 13) + 1,
                                                                             1);
                 for (; k_i_1 < k_i_1_end_1; k_i_1++) {
                     snakehead::shadow::safe_point();
@@ -226,12 +247,22 @@ void snk_h_top()
                     std::int64_t mod64_1{};
                     SNK_REQUIRE(snakehead::mod64(snakehead::rshift64(::snk::std_tomllib::state_.value(), 16), snakehead::len(::snk::std_tomllib::PIECES).value(), mod64_1),
                                 38);
-                    ::snk::std_tomllib::doc += ::snk::std_tomllib::PIECES[mod64_1];
+                    snakehead::str item_1{};
+                    SNK_REQUIRE(::snk::std_tomllib::PIECES.item(mod64_1, item_1), 38);
+                    ::snk::std_tomllib::doc += item_1;
                     ::snk::std_tomllib::doc = snakehead::stored_global<snakehead::str>(::snk::std_tomllib::doc);
                 }
             }
-            snakehead::print(snakehead::repr(::snk::std_tomllib::doc));
-            ::snk::std_tomllib::run(::snk::std_tomllib::doc);
+            // L39: print(repr(doc))
+            snakehead::str doc_2 = ::snk::std_tomllib::doc;
+            snakehead::shadow::root<4>(snk_roots_, doc_2);
+            snakehead::print(snakehead::repr(doc_2));
+            snakehead::shadow::root<4>(snk_roots_, doc_2);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(39);
+            // L40: run(doc)
+            snakehead::str doc_3 = ::snk::std_tomllib::doc;
+            ::snk::std_tomllib::run(doc_3);
             SNK_CHECK(40);
         }
     }

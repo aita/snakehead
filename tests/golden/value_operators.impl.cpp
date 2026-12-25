@@ -62,8 +62,10 @@ SNK_SMALL M M::snk_u_ZuZupow_Zu(snakehead::Int k) const
     static constexpr snakehead::Function fn_{"__pow__", "value_operators.py", 23};
     SNK_FRAME(M);
     // L24: return M(self.x**k)
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(k, value_1), 24);
     double fpow_1{};
-    SNK_REQUIRE(snakehead::fpow(x, snakehead::to_float(k), fpow_1), 24);
+    SNK_REQUIRE(snakehead::fpow(x, value_1, fpow_1), 24);
     return {fpow_1};
 }
 
@@ -93,7 +95,9 @@ SNK_SMALL M M::snk_u_ZuZulshift_Zu(snakehead::Int k) const
     // L36: return M(self.x * 2**k)
     snakehead::Int ipow_1{};
     SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), k, ipow_1), 36);
-    return {x * snakehead::to_float(ipow_1)};
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(ipow_1, value_1), 36);
+    return {x * value_1};
 }
 
 // L38: def __rshift__(self, k: int) -> "M":
@@ -104,8 +108,10 @@ SNK_SMALL M M::snk_u_ZuZurshift_Zu(snakehead::Int k) const
     // L39: return M(self.x / 2**k)
     snakehead::Int ipow_1{};
     SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), k, ipow_1), 39);
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(ipow_1, value_1), 39);
     double div_1{};
-    SNK_REQUIRE(snakehead::div(x, snakehead::to_float(ipow_1), div_1), 39);
+    SNK_REQUIRE(snakehead::div(x, value_1, div_1), 39);
     return {div_1};
 }
 
@@ -191,6 +197,7 @@ void main()
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
     a = a.snk_u_ZuZumatmul_Zu(b);
     snakehead::shadow::root<1>(snk_roots_, snk_held_1);
@@ -199,6 +206,7 @@ void main()
     SNK_CHECK(58);
     snakehead::print(a, b.snk_u_ZuZurmatmul_Zu(3.0), b.snk_u_ZuZuradd_Zu(1.5),
                      a.snk_u_ZuZumatmul_Zu(b).snk_u_ZuZumatmul_Zu(b));
+    SNK_CHECK(59);
     snakehead::shadow::safe_point();
     Holder* h = snakehead::init_rooted(holder_obj.make());
     snakehead::shadow::root<6>(snk_roots_, h);
@@ -211,7 +219,10 @@ void main()
     h->m = snk_h_aug_item61_4;
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::list<M> snk_h_object62_4 = h->ms;
-    M snk_h_aug_item62_4 = snk_h_object62_4[1];
+    // L62: h.ms[1] @= h.m
+    M item_1{};
+    SNK_REQUIRE(snk_h_object62_4.item(1, item_1), 62);
+    M snk_h_aug_item62_4 = item_1;
     snakehead::shadow::root<8>(snk_roots_, snk_h_aug_item62_4);
     snakehead::shadow::root<8>(snk_roots_,
                                snk_h_aug_item62_4 = snk_h_aug_item62_4.snk_u_ZuZumatmul_Zu(h->m));
@@ -219,6 +230,7 @@ void main()
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::print(h->m, h->ms, h->m.snk_u_ZuZumatmul_Zu(M{2.0}).x);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
 }
 

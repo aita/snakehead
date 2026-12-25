@@ -159,9 +159,6 @@ struct Shape_corners final : snakehead::Generator<snakehead::Int, snakehead::Non
     // L9: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L9: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
@@ -196,9 +193,6 @@ struct Square_corners final : snakehead::Generator<snakehead::Int, snakehead::No
 
     // L17: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
-
-    // L17: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);

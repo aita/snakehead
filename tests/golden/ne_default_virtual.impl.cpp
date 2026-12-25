@@ -108,8 +108,7 @@ SNK_SMALL bool AnyBase::eq_(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "ne_default_virtual.py", 35};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     if (snakehead::any_is_object<AnyBase>(other)) {
         // L37: return self.v == other.v
         snakehead::Int tmp_1 = v;

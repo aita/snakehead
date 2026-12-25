@@ -10,74 +10,74 @@ g 39
 64 27 def __eq__(self, other: object) -> bool:
 66 28 return isinstance(other, Named) and self.name == other.name
 70 30 def __hash__(self) -> int:
-76 31 return hash(self.name)
-f 71 77 30 __hash__
-80 33 def __repr__(self) -> str:
-89 34 return f"<{self.name}>"
-f 81 90 33 __repr__
-105 37 def enums(d: dict[Color, int], e: dict[Level, int]) -> None:
-114 38 try:
+75 31 return hash(self.name)
+f 71 76 30 __hash__
+79 33 def __repr__(self) -> str:
+87 34 return f"<{self.name}>"
+f 80 88 33 __repr__
+103 37 def enums(d: dict[Color, int], e: dict[Level, int]) -> None:
+112 38 try:
 116 39 print(d[Color.BLUE])
-l 115 118
-121 41 print(k, repr(k), len(k.args))
-l 119 135
-137 38 try:
-139 42 try:
-142 43 del e[Level.HIGH]
-l 140 145
-148 45 print(k, repr(k))
-l 146 160
-161 42 try:
-f 106 162 37 enums
-165 48 def spots(d: dict[Spot, int]) -> int:
-172 49 return d[Spot(2, "é")]
-f 166 173 48 spots
-176 52 def deeper(n: int) -> int:
-181 53 xs = [n + i for i in range(20)]
-194 54 return sum(xs) if n == 0 else deeper(n - 1)
-f 177 208 52 deeper
-211 57 def objects() -> None:
-219 58 try:
-223 59 print(spots({Spot(1, "a"): 1}))
-l 220 231
-235 61 print(deeper(20))
-243 62 print(k, repr(k))
-l 232 255
-256 58 try:
-257 63 d = {Named("a"): 1}
-260 64 try:
-264 65 print(d.pop(Named("b")))
-l 261 271
-275 67 print(deeper(20))
-282 68 print(k)
-l 272 284
-286 64 try:
-287 69 s = {Spot(1, "a")}
-291 70 try:
-294 71 s.remove(Spot(3, "c"))
-l 292 297
-299 73 print(k)
-l 298 301
-302 70 try:
-f 212 303 57 objects
-306 76 def bytes_and_enum_tuples() -> None:
-313 77 b = {b"a": 1}
-317 78 try:
-319 79 print(b[b"\xff"])
-l 318 321
-323 81 print(k)
-l 322 325
-327 78 try:
-329 82 t = {(Color.RED, 1): 1}
-333 83 try:
-335 84 print(t[(Color.BLUE, 2)])
-l 334 337
-339 86 print(k)
-l 338 341
-343 83 try:
-f 307 345 76 bytes_and_enum_tuples
-348 89 enums({Color.RED: 1}, {Level.LOW: 1})
-357 90 objects()
-359 91 bytes_and_enum_tuples()
-f 349 361 1 <module>
-364 89 enums({Color.RED: 1}, {Level.LOW: 1})
+l 113 121
+125 41 print(k, repr(k), len(k.args))
+l 122 142
+144 38 try:
+145 42 try:
+148 43 del e[Level.HIGH]
+l 146 151
+155 45 print(k, repr(k))
+l 152 170
+171 42 try:
+f 104 172 37 enums
+175 48 def spots(d: dict[Spot, int]) -> int:
+181 49 return d[Spot(2, "é")]
+f 176 190 48 spots
+193 52 def deeper(n: int) -> int:
+198 53 xs = [n + i for i in range(20)]
+211 54 return sum(xs) if n == 0 else deeper(n - 1)
+f 194 225 52 deeper
+228 57 def objects() -> None:
+236 58 try:
+240 59 print(spots({Spot(1, "a"): 1}))
+l 237 249
+253 61 print(deeper(20))
+262 62 print(k, repr(k))
+l 250 277
+278 58 try:
+279 63 d = {Named("a"): 1}
+283 64 try:
+287 65 print(d.pop(Named("b")))
+l 284 295
+299 67 print(deeper(20))
+308 68 print(k)
+l 296 317
+319 64 try:
+320 69 s = {Spot(1, "a")}
+324 70 try:
+327 71 s.remove(Spot(3, "c"))
+l 325 330
+334 73 print(k)
+l 331 343
+344 70 try:
+f 229 345 57 objects
+348 76 def bytes_and_enum_tuples() -> None:
+356 77 b = {b"a": 1}
+360 78 try:
+364 79 print(b[b"\xff"])
+l 361 372
+376 81 print(k)
+l 373 385
+387 78 try:
+388 82 t = {(Color.RED, 1): 1}
+392 83 try:
+396 84 print(t[(Color.BLUE, 2)])
+l 393 401
+405 86 print(k)
+l 402 414
+415 83 try:
+f 349 416 76 bytes_and_enum_tuples
+419 89 enums({Color.RED: 1}, {Level.LOW: 1})
+428 90 objects()
+430 91 bytes_and_enum_tuples()
+f 420 432 1 <module>
+435 89 enums({Color.RED: 1}, {Level.LOW: 1})

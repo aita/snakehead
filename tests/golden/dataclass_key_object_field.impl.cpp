@@ -88,14 +88,17 @@ bool K::eq_(K* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "dataclass_key_object_field.py", 13};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    // L14: LOG.append(f"eq{self.n}")
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, other);
-    ::snk::dataclass_key_object_field::LOG.append(snakehead::format("eq", n));
+    snakehead::str value_1 = snakehead::format("eq", n);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
+    ::snk::dataclass_key_object_field::LOG.append(value_1);
     return n == other->n;
 }
 
@@ -104,13 +107,16 @@ snakehead::Int K::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "dataclass_key_object_field.py", 17};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L18: LOG.append(f"hash{self.n}")
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    ::snk::dataclass_key_object_field::LOG.append(snakehead::format("hash", n));
+    snakehead::str value_1 = snakehead::format("hash", n);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
+    ::snk::dataclass_key_object_field::LOG.append(value_1);
     return 1;
 }
 
@@ -122,8 +128,8 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<F>, snakehead::stack<F>, snakehead::stack<G>,
               snakehead::stack<G>, K*, K*, snakehead::set<F*>, snakehead::dict<F*, snakehead::Int>,
-              snakehead::set<F*>, snakehead::set<F*>, F*, snakehead::set<F*>, snakehead::set<G*>,
-              snakehead::set<G*>, snakehead::Int);
+              snakehead::set<F*>, snakehead::set<F*>, snakehead::set<F*>, snakehead::set<F*>, F*,
+              snakehead::set<F*>, snakehead::set<G*>, snakehead::set<G*>, snakehead::Int);
     snakehead::stack<F> f_obj;
     snakehead::shadow::root<0>(snk_roots_, f_obj);
     snakehead::stack<F> f_obj_1;
@@ -139,68 +145,106 @@ void main()
     snakehead::set<F*> s = snakehead::set<F*>{snakehead::init_rooted(snakehead::make<F>(), a),
                                               snakehead::init_rooted(snakehead::make<F>(), b)};
     snakehead::shadow::root<6>(snk_roots_, s);
+    SNK_CHECK(36);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::len(s), ::snk::dataclass_key_object_field::LOG);
+    // L37: print(len(s), LOG)
+    snakehead::Int tmp_1 = snakehead::len(s);
+    SNK_CHECK(37);
+    snakehead::print(tmp_1, ::snk::dataclass_key_object_field::LOG);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
     ::snk::dataclass_key_object_field::LOG.clear();
     snakehead::shadow::safe_point();
     snakehead::dict<F*, snakehead::Int> d = snakehead::dict<F*, snakehead::Int>{{snakehead::init_rooted(snakehead::make<F>(), a), 1},
                                                                                 {snakehead::init_rooted(snakehead::make<F>(), b), 2}};
     snakehead::shadow::root<7>(snk_roots_, d);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::len(d), ::snk::dataclass_key_object_field::LOG);
+    // L40: print(len(d), LOG)
+    snakehead::Int tmp_2 = snakehead::len(d);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(40);
+    snakehead::print(tmp_2, ::snk::dataclass_key_object_field::LOG);
+    SNK_CHECK(40);
     snakehead::shadow::safe_point();
     ::snk::dataclass_key_object_field::LOG.clear();
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::py_eq(s, snakehead::set<F*>{snakehead::init_rooted(snakehead::make<F>(), b)}),
-                     ::snk::dataclass_key_object_field::LOG);
+    // L42: print(s == {F(b)}, LOG)
+    snakehead::set<F*> tmp_3 = snakehead::set<F*>{snakehead::init_rooted(snakehead::make<F>(), b)};
+    snakehead::shadow::root<8>(snk_roots_, tmp_3);
+    SNK_CHECK(42);
+    snakehead::shadow::safe_point();
+    bool value_1 = snakehead::py_eq(s, tmp_3);
     snakehead::shadow::root<6>(snk_roots_, s);
+    snakehead::shadow::root<8>(snk_roots_, tmp_3);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(42);
+    snakehead::shadow::safe_point();
+    snakehead::print(value_1, ::snk::dataclass_key_object_field::LOG);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     ::snk::dataclass_key_object_field::LOG.clear();
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::len(snakehead::set<F*>{snakehead::init_rooted(snakehead::make<F>(), a), snakehead::init_rooted(snakehead::make<F>(), b)}),
-                     ::snk::dataclass_key_object_field::LOG);
+    // L44: print(len({F(a), F(b)}), LOG)
+    snakehead::set<F*> tmp_4 = snakehead::set<F*>{snakehead::init_rooted(snakehead::make<F>(), a),
+                                                  snakehead::init_rooted(snakehead::make<F>(), b)};
+    snakehead::shadow::root<9>(snk_roots_, tmp_4);
+    SNK_CHECK(44);
+    snakehead::shadow::safe_point();
+    snakehead::Int tmp_5 = snakehead::len(tmp_4);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(44);
+    snakehead::print(tmp_5, ::snk::dataclass_key_object_field::LOG);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
     ::snk::dataclass_key_object_field::LOG.clear();
     snakehead::shadow::safe_point();
     // L46: print({F(a), F(b)} == {F(b)}, LOG)
-    snakehead::set<F*> tmp_1 = snakehead::set<F*>{snakehead::init_rooted(snakehead::make<F>(), a),
+    snakehead::set<F*> tmp_6 = snakehead::set<F*>{snakehead::init_rooted(snakehead::make<F>(), a),
                                                   snakehead::init_rooted(snakehead::make<F>(), b)};
-    snakehead::shadow::root<8>(snk_roots_, tmp_1);
+    snakehead::shadow::root<10>(snk_roots_, tmp_6);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
-    snakehead::set<F*> tmp_2 = snakehead::set<F*>{snakehead::init_rooted(snakehead::make<F>(), b)};
-    snakehead::shadow::root<9>(snk_roots_, tmp_2);
+    snakehead::set<F*> tmp_7 = snakehead::set<F*>{snakehead::init_rooted(snakehead::make<F>(), b)};
+    snakehead::shadow::root<11>(snk_roots_, tmp_7);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::py_eq(tmp_1, tmp_2), ::snk::dataclass_key_object_field::LOG);
-    snakehead::shadow::root<8>(snk_roots_, tmp_1);
-    snakehead::shadow::root<9>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
+    bool value_2 = snakehead::py_eq(tmp_6, tmp_7);
+    snakehead::shadow::root<10>(snk_roots_, tmp_6);
+    snakehead::shadow::root<11>(snk_roots_, tmp_7);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(46);
+    snakehead::shadow::safe_point();
+    snakehead::print(value_2, ::snk::dataclass_key_object_field::LOG);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
     ::snk::dataclass_key_object_field::LOG.clear();
     snakehead::shadow::safe_point();
     // L48: print(F(a) in s, F(b) in {F(a)}, LOG)
-    bool snk_u_1 = s.contains(snakehead::init_rooted(f_obj.make(), a));
+    bool tmp_8 = s.contains(snakehead::init_rooted(f_obj.make(), a));
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
     F* snk_u = snakehead::init_rooted(f_obj_1.make(), b);
-    snakehead::shadow::root<10>(snk_roots_, snk_u);
+    snakehead::shadow::root<12>(snk_roots_, snk_u);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::set<F*> snk_u_2 = snakehead::set<F*>{snakehead::init_rooted(snakehead::make<F>(),
-                                                                           a)};
-    snakehead::shadow::root<11>(snk_roots_, snk_u_2);
+    snakehead::set<F*> tmp_9 = snakehead::set<F*>{snakehead::init_rooted(snakehead::make<F>(), a)};
+    snakehead::shadow::root<13>(snk_roots_, tmp_9);
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
-    bool snk_u_3 = snk_u_2.contains(snk_u);
-    snakehead::shadow::root<10>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    bool tmp_10 = tmp_9.contains(snk_u);
+    snakehead::shadow::root<12>(snk_roots_, snk_u);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u_1, snk_u_3, ::snk::dataclass_key_object_field::LOG);
+    snakehead::print(tmp_8, tmp_10, ::snk::dataclass_key_object_field::LOG);
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
     snakehead::set<G*> snk_h_comp_49_11;
-    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_49_11);
+    snakehead::shadow::root<14>(snk_roots_, snk_h_comp_49_11);
     for (std::int64_t snk_h_v_i_49_11 = 0; snk_h_v_i_49_11 < 2000; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(49);
@@ -211,24 +255,28 @@ void main()
             snk_h_comp_49_11.add(snakehead::init_rooted(snakehead::make<G>(),
                                                         snakehead::small(snk_h_v_i_49_11),
                                                         snakehead::init_rooted(snakehead::make<F>(), a)));
+            SNK_CHECK(49);
         }
     }
     snakehead::set<G*> many = snk_h_comp_49_11;
-    snakehead::shadow::root<13>(snk_roots_, many);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::root<15>(snk_roots_, many);
+    snakehead::shadow::unroot<14>(snk_roots_);
     // L50: print(len(many), G(3, F(a)) in many, G(-1, F(a)) in many)
-    snakehead::Int snk_u_4 = snakehead::len(many);
-    snakehead::shadow::root<14>(snk_roots_, snk_u_4);
-    bool snk_u_5 = many.contains(snakehead::init_rooted(g_obj.make(), 3,
-                                                        snakehead::init_rooted(snakehead::make<F>(), a)));
+    snakehead::Int tmp_11 = snakehead::len(many);
+    snakehead::shadow::root<16>(snk_roots_, tmp_11);
+    SNK_CHECK(50);
+    bool tmp_12 = many.contains(snakehead::init_rooted(g_obj.make(), 3,
+                                                       snakehead::init_rooted(snakehead::make<F>(), a)));
+    SNK_CHECK(50);
     snakehead::shadow::safe_point();
-    bool snk_u_6 = many.contains(snakehead::init_rooted(g_obj_1.make(), -1,
-                                                        snakehead::init_rooted(snakehead::make<F>(), a)));
+    bool tmp_13 = many.contains(snakehead::init_rooted(g_obj_1.make(), -1,
+                                                       snakehead::init_rooted(snakehead::make<F>(), a)));
     snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(50);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u_4, snk_u_5, snk_u_6);
-    snakehead::shadow::root<14>(snk_roots_, snk_u_4);
+    snakehead::print(tmp_11, tmp_12, tmp_13);
+    snakehead::shadow::root<16>(snk_roots_, tmp_11);
     snakehead::shadow::safe_point();
 }
 

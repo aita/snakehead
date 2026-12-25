@@ -64,7 +64,13 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
     snakehead::shadow::root<3>(snk_roots_, hi);
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
-        if (a[mid] < x) {
+        // L69: if a[mid] < x:
+        //          lo = mid + 1
+        //      else:
+        //          end = mid
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(a.item(mid, item_1), 69);
+        if (item_1 < x) {
             snakehead::shadow::root<2>(snk_roots_, lo = snakehead::small(mid.value() + 1));
         } else {
             snakehead::shadow::root<4>(snk_roots_, end = mid);

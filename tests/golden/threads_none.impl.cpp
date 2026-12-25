@@ -145,9 +145,13 @@ void reads(snakehead::set<snakehead::str> kinds, snakehead::list<snakehead::Int>
                 }
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
-                kinds.add(snakehead::exception_str(e));
+                SNK_FRAME(void);
+                // L40: kinds.add(str(e))
+                snakehead::str tmp_1 = snakehead::exception_str(e);
+                SNK_CHECK(40);
+                kinds.add(tmp_1);
             }));
-        snakehead::onward_if_raised();
+        SNK_PASS
     }
 }
 

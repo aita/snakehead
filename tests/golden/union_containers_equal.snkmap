@@ -72,14 +72,14 @@ f 159 165 50 one_shared
 412 82 zs: list[tuple[int, int] | dict[int, str]] = [(1, 2), {3: "c"}]
 421 83 nn: tuple[dict[str, bool] | None, int] | str = ({"k": True}, 1)
 427 84 print(d, xs, zs, nn)
-437 85 print(partial(A(1), A(1)), partial(B(1), A(1)), partial(A(1), None))
-460 87 differ(None, B(1)),
-464 88 differ(A(2), A(2)),
-469 89 one_shared(1, "a"),
-474 90 one_shared(A(1), A(1)),
-480 86 print(
-481 87 differ(None, B(1)),
-482 88 differ(A(2), A(2)),
-483 89 one_shared(1, "a"),
-484 90 one_shared(A(1), A(1)),
-f 169 486 54 main
+438 85 print(partial(A(1), A(1)), partial(B(1), A(1)), partial(A(1), None))
+461 87 differ(None, B(1)),
+465 88 differ(A(2), A(2)),
+470 89 one_shared(1, "a"),
+475 90 one_shared(A(1), A(1)),
+481 86 print(
+482 87 differ(None, B(1)),
+483 88 differ(A(2), A(2)),
+484 89 one_shared(1, "a"),
+485 90 one_shared(A(1), A(1)),
+f 169 487 54 main

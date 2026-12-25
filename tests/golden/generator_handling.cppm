@@ -35,6 +35,7 @@ struct handler final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    snakehead::str tmp_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* hprev_1 = nullptr;
@@ -67,8 +68,7 @@ struct named final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     snakehead::ValueError* e = nullptr;
-    snakehead::str snk_u;
-    bool snk_u_1;
+    snakehead::str tmp_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* hprev_1 = nullptr;
@@ -100,6 +100,9 @@ struct nested final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    snakehead::str tmp_1;
+    snakehead::str tmp_2;
+    snakehead::str tmp_3;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* hprev_1 = nullptr;
@@ -137,6 +140,7 @@ struct shows_through final : snakehead::Generator<snakehead::Int, snakehead::Non
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
+    snakehead::str tmp_1;
 
     shows_through();
 
@@ -161,6 +165,8 @@ struct in_finally final : snakehead::Generator<snakehead::Int, snakehead::NoneTy
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::IndexError* e = nullptr;
+    snakehead::str tmp_2;
+    snakehead::str tmp_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* hprev_1 = nullptr;
@@ -176,9 +182,6 @@ struct in_finally final : snakehead::Generator<snakehead::Int, snakehead::NoneTy
 
     // L56: try (finally): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
-
-    // L56: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
-    void finally_2();
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
@@ -203,6 +206,7 @@ struct breaks final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     std::int64_t i = 0;
+    snakehead::str tmp_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* hprev_1 = nullptr;

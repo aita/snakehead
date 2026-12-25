@@ -6,12 +6,12 @@ class Reader(threading.Thread): heap
   field fd: int
   field lines: list[str]
   field whole: bytes
-  def __init__(fd: int) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes fd
+  def __init__(fd: int) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, RecursionError; may allocate; escapes fd
   def run() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate
 class Own(threading.Thread): heap
   field who: int
   field total: int
-  def __init__(who: int) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes who
+  def __init__(who: int) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, RecursionError; may allocate; escapes who
   def run() -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate
 def garbage(turns: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, Exception, IndexError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, io.UnsupportedOperation, UnicodeEncodeError, ZeroDivisionError, KeyError; may allocate

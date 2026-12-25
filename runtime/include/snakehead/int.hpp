@@ -212,17 +212,13 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD double truediv(word a, word b);
 }  // namespace bigint
 
 namespace detail {
-// A big Int read where a machine integer is needed (an index, a count, a C++ API's argument):
-// its value when it fits 64 bits; otherwise OverflowError, as a fault (int.cpp's neighbour,
-// errors.cpp), CPython's text for a Py_ssize_t.
+// A big Int's value as a machine integer; a fatal error for one past 64 bits, which the code that
+// may meet one asks for first (value_fits, index_fits, count_fits, below).
 SNAKEHEAD_COLD std::int64_t big_to_i64(bigint::word w);
-SNAKEHEAD_COLD std::int64_t big_to_index(bigint::word w);   // as index() and repeat_count() below
-SNAKEHEAD_COLD std::int64_t big_to_count(bigint::word w);
-double big_to_float(bigint::word w);         // as to_float() below
-// a << n, n not negative, and a / b, b not 0: their OverflowErrors as faults too (no code tests
-// after those).
+bool big_to_float(bigint::word w, double& out);   // as to_float() below
+// a << n, n not negative, and a / b, b not 0: their OverflowErrors pending.
 bigint::word big_lshift(bigint::word a, bigint::word n);
-SNAKEHEAD_COLD double big_truediv(bigint::word a, bigint::word b);
+SNAKEHEAD_COLD bool big_truediv(bigint::word a, bigint::word b, double& out);
 // the overflow-checked word arithmetic of two small words: false when the result leaves int64,
 // which is exactly when it leaves the small range (both operands being twice their values)
 SNAKEHEAD_INLINE bool word_add(std::int64_t a, std::int64_t b, std::int64_t& r)
@@ -338,13 +334,8 @@ public:
     }
     inline constexpr bigint::word word() const { return w_; }
     inline constexpr bool is_small() const { return bigint::is_small(w_); }
-    // The value as a machine integer: a big one that does not fit 64 bits is an OverflowError
-    // fault (detail::big_to_i64).
+    // The value as a machine integer: one past 64 bits is a fatal error (detail::big_to_i64).
     SNAKEHEAD_INLINE constexpr std::int64_t value() const { return is_small() ? bigint::small_value(w_) : detail::big_to_i64(w_); }
-    // The value as an index (xs[n]) and as a repeat count (s * n, bytes(n)): what CPython raises
-    // for one that does not fit is an IndexError and an OverflowError of another text.
-    SNAKEHEAD_INLINE constexpr std::int64_t index() const { return is_small() ? bigint::small_value(w_) : detail::big_to_index(w_); }
-    SNAKEHEAD_INLINE constexpr std::int64_t repeat_count() const { return is_small() ? bigint::small_value(w_) : detail::big_to_count(w_); }
     // The value clamped to 64 bits (a slice's bound, which CPython clamps the same way).
     inline std::int64_t clamped() const
     {
@@ -781,16 +772,18 @@ struct Bound {
 
 // The positions a slice [start:stop:step] takes of a sequence of length n, as CPython's
 // PySlice_Unpack and PySlice_AdjustIndices compute them: the first, the step and the count.
-// The step is not zero (check_step: the check is inlined, so that a fault is reported at the
-// generated line).
+// The step is not zero (step_ok).
 struct SliceRange {
     std::int64_t start, step, count;
 };
 SliceRange slice_range(Bound start, Bound stop, Int step, std::int64_t n);
-SNAKEHEAD_INLINE void check_step(Int step)
+// Whether a slice's step may be used: zero is a ValueError, left pending
+[[nodiscard]] SNAKEHEAD_INLINE bool step_ok(Int step)
 {
-    if (step == Int(0)) [[unlikely]]
-        fault(FaultKind::ValueError, "slice step cannot be zero");
+    if (step != Int(0)) [[likely]]
+        return true;
+    raise_kind(FaultKind::ValueError, "slice step cannot be zero");
+    return false;
 }
 
 // a << n and a >> n: a negative count is a ValueError, as CPython raises; exact.
@@ -813,7 +806,7 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool lshift(Int a, Int n, Int& o
         }
     }
     out = Int::of_word(detail::big_lshift(a.word(), n.word()));
-    return true;
+    return !raised();   // (a count past what memory holds)
 }
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int lshift(Int a, Int n)
 {
@@ -895,13 +888,13 @@ public:
 #endif
     // v's low bits, as many as an int has
     static SNAKEHEAD_INLINE constexpr Int wrapped(std::int64_t v) { return Int(v); }
-    // v itself; an OverflowError fault where an int does not hold it
+    // v itself; a fatal error where an int does not hold it
     static SNAKEHEAD_INLINE constexpr Int fit(Int v) { return v; }   // (a host function that returns an Int)
     static SNAKEHEAD_INLINE constexpr Int fit(std::int64_t v)
     {
         if constexpr (sizeof(detail::int_word) < sizeof v)
             if (v != static_cast<detail::int_word>(v)) [[unlikely]]
-                fault_overflow();
+                detail::int_too_small();
         return Int(v);
     }
     // No silent float to int: int(x) is snakehead::to_int, which checks the range.
@@ -927,14 +920,12 @@ public:
     static inline Int from_u64(std::uint64_t v)
     {
         if (v > static_cast<std::uint64_t>(detail::word_max)) [[unlikely]]
-            fault_overflow();
+            detail::int_too_small();
         return Int(static_cast<std::int64_t>(v));
     }
     static inline constexpr Int of_size(std::size_t n) { return fit(static_cast<std::int64_t>(n)); }
     inline constexpr detail::int_word word() const { return v_; }
     inline constexpr bool is_small() const { return true; }
-    inline constexpr std::int64_t index() const { return v_; }
-    inline constexpr std::int64_t repeat_count() const { return v_; }
     inline std::int64_t clamped() const { return v_; }
     inline std::uint64_t low_bits() const { return static_cast<std::uint64_t>(v_); }
     inline int sign() const { return (v_ > 0) - (v_ < 0); }
@@ -1128,16 +1119,18 @@ struct Bound {
 
 // The positions a slice [start:stop:step] takes of a sequence of length n, as CPython's
 // PySlice_Unpack and PySlice_AdjustIndices compute them: the first, the step and the count.
-// The step is not zero (check_step: the check is inlined, so that a fault is reported at the
-// generated line).
+// The step is not zero (step_ok).
 struct SliceRange {
     std::int64_t start, step, count;
 };
 SliceRange slice_range(Bound start, Bound stop, Int step, std::int64_t n);
-SNAKEHEAD_INLINE void check_step(Int step)
+// Whether a slice's step may be used: zero is a ValueError, left pending
+[[nodiscard]] SNAKEHEAD_INLINE bool step_ok(Int step)
 {
-    if (step.value() == 0) [[unlikely]]
-        fault(FaultKind::ValueError, "slice step cannot be zero");
+    if (step.value() != 0) [[likely]]
+        return true;
+    raise_kind(FaultKind::ValueError, "slice step cannot be zero");
+    return false;
 }
 
 // a << n and a >> n: a negative count is a ValueError, as CPython raises (not an overflow);
@@ -1422,20 +1415,29 @@ SNAKEHEAD_INLINE bool cmp_ge(A a, B b) { const int r = cmp3_(a, b); return r == 
 
 // float(i)
 #if SNAKEHEAD_BIGINT
-// float(i): the OverflowError fault "int too large to convert to float" past a float's range. A
-// jump, not a pending error: an int becomes a float in the middle of an expression, where the
-// generated code makes no test.
-SNAKEHEAD_INLINE double to_float(Int i)
+// float(i), and whether a float holds it: the OverflowError "int too large to convert to float" is pending
+// where none does
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool to_float(Int i, double& out)
 {
-    if (i.is_small()) [[likely]]
-        return static_cast<double>(i.value());
-    return detail::big_to_float(i.word());
+    if (i.is_small()) [[likely]] {
+        out = static_cast<double>(i.value());
+        return true;
+    }
+    return detail::big_to_float(i.word(), out);
 }
-// The same with the OverflowError left pending: for code of the host's side, which no fault may
-// leave.
-SNAKEHEAD_RAISES inline double to_float_pending(Int i) { return bigint::to_double(i.word()); }
+// (0.0 with the error pending: for a caller that tests raised())
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double to_float(Int i)
+{
+    double d = 0.0;
+    (void)to_float(i, d);
+    return d;
+}
 #else
-inline double to_float_pending(Int i) { return static_cast<double>(i.value()); }
+[[nodiscard]] SNAKEHEAD_INLINE bool to_float(Int i, double& out)
+{
+    out = static_cast<double>(i.value());
+    return true;
+}
 inline double to_float(Int i) { return static_cast<double>(i.value()); }
 #endif
 
@@ -1458,8 +1460,7 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool truediv(Int a, Int b, doubl
         return raise_zero_division(), false;
 #if SNAKEHEAD_BIGINT
     if (!a.is_small() || !b.is_small()) [[unlikely]] {
-        out = detail::big_truediv(a.word(), b.word());   // OverflowError past a float's range
-        return true;
+        return detail::big_truediv(a.word(), b.word(), out);   // (OverflowError past a float's range)
     }
 #endif
     if (detail::exact(a.value()) && detail::exact(b.value()))
@@ -1483,8 +1484,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double truediv_u64_int(std::uint64_t a, Int b)
     if (b == Int(0)) [[unlikely]]
         return raise_zero_division(), 0.0;
 #if SNAKEHEAD_BIGINT
-    if (!b.is_small()) [[unlikely]]
-        return detail::big_truediv(bigint::from_u64(a), b.word());
+    if (double r = 0.0; !b.is_small()) [[unlikely]]
+        return (void)detail::big_truediv(bigint::from_u64(a), b.word(), r), r;
 #endif
     return detail::truediv_magnitudes(a, detail::magnitude_(b.value()), b.value() < 0);
 }
@@ -1493,8 +1494,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double truediv_int_u64(Int a, std::uint64_t b)
     if (b == 0) [[unlikely]]
         return raise_zero_division(), 0.0;
 #if SNAKEHEAD_BIGINT
-    if (!a.is_small()) [[unlikely]]
-        return detail::big_truediv(a.word(), bigint::from_u64(b));
+    if (double r = 0.0; !a.is_small()) [[unlikely]]
+        return (void)detail::big_truediv(a.word(), bigint::from_u64(b), r), r;
 #endif
     return detail::truediv_magnitudes(detail::magnitude_(a.value()), b, a.value() < 0);
 }
@@ -1692,6 +1693,20 @@ SNAKEHEAD_INLINE std::int64_t host_int(Int n)
 SNAKEHEAD_INLINE std::int64_t host_int(Int n) { return n.value(); }
 #endif
 
+// An int a host function gave: one that the program's int (--int 32) does not hold is an OverflowError,
+// pending as what the host raises is.
+SNAKEHEAD_INLINE Int host_int_result(Int v) { return v; }
+SNAKEHEAD_INLINE Int host_int_result(std::int64_t v)
+{
+#if SNAKEHEAD_INT_BITS == 32
+    if (v != static_cast<detail::int_word>(v)) [[unlikely]] {
+        raise_kind(FaultKind::OverflowError, "a host's int does not fit in 32 bits");
+        return Int();
+    }
+#endif
+    return Int(v);
+}
+
 // The index of a host container (o[i], a host class's __getitem__): host_index converts it before
 // host_call, as host_int does, with a list's IndexError for an int past 64 bits; host_in_range puts
 // i in 0 <= i < n inside the call, a negative one counted from the end, or reports a list's IndexError
@@ -1777,6 +1792,49 @@ SNAKEHEAD_INLINE T proven_count(T v, int line)
         detail::range_unsound(Int(-1), 0, std::int64_t{1} << 62, line);
     return v;
 }
+
+namespace detail {
+// An int that is not small, where it fits 64 bits all the same; else false, with the error pending
+#if SNAKEHEAD_BIGINT
+SNAKEHEAD_COLD bool big_fits(Int v, std::int64_t& out, FaultKind kind, const char* why);
+#else
+SNAKEHEAD_INLINE bool big_fits(Int, std::int64_t&, FaultKind, const char*) { return false; }   // (every int is small)
+#endif
+// The place an index names, a machine integer as it is; false for an int past 64 bits, its IndexError
+// pending (Int::index() of the forms that say whether they failed: list::item and the others)
+template <std::signed_integral I>
+SNAKEHEAD_INLINE bool index_fits(I index, std::int64_t& at)
+{
+    at = index;
+    return true;
+}
+SNAKEHEAD_INLINE bool index_fits(Int index, std::int64_t& at)
+{
+    if (index.is_small()) [[likely]] {
+        at = index.value();
+        return true;
+    }
+    return big_fits(index, at, FaultKind::IndexError, "cannot fit 'int' into an index-sized integer");
+}
+// ... an argument (a place in a list, a width), and a repeat count (s * n, bytes(n)): OverflowError with
+// CPython's text for a Py_ssize_t, and for an index
+SNAKEHEAD_INLINE bool value_fits(Int v, std::int64_t& out)
+{
+    if (v.is_small()) [[likely]] {
+        out = v.value();
+        return true;
+    }
+    return big_fits(v, out, FaultKind::OverflowError, "Python int too large to convert to C ssize_t");
+}
+SNAKEHEAD_INLINE bool count_fits(Int v, std::int64_t& out)
+{
+    if (v.is_small()) [[likely]] {
+        out = v.value();
+        return true;
+    }
+    return big_fits(v, out, FaultKind::OverflowError, "cannot fit 'int' into an index-sized integer");
+}
+}  // namespace detail
 
 }  // namespace snakehead
 

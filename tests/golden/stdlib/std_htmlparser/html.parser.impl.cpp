@@ -482,9 +482,9 @@ void HTMLParser::goahead(bool end)
                         snakehead::shadow::root<2>(snk_roots_, i);
                         snakehead::shadow::root<3>(snk_roots_, j = snakehead::small(n));
                         {
-                            auto&& snk_held_34 = snakehead::list<snakehead::str>{"--!", "--", "-"};
-                            snakehead::shadow::root<11>(snk_roots_, snk_held_34);
-                            for (snakehead::str suffix : snk_held_34) {
+                            auto&& snk_held_32 = snakehead::list<snakehead::str>{"--!", "--", "-"};
+                            snakehead::shadow::root<11>(snk_roots_, snk_held_32);
+                            for (snakehead::str suffix : snk_held_32) {
                                 snakehead::shadow::root<12>(snk_roots_, suffix);
                                 if (rawdata.endswith(suffix, i + 4)) {
                                     snakehead::shadow::root<12>(snk_roots_, suffix);
@@ -913,11 +913,11 @@ snakehead::Int HTMLParser::parse_starttag(snakehead::Int i)
         std::variant<snakehead::str, std::monostate> group_3 = m->group(std::variant<snakehead::Int,
                                                                         snakehead::str>{std::in_place_index<0>, 2});
         SNK_CHECK(485);
-        auto snk_held_35 = std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>>{group_2,
+        auto snk_held_33 = std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>>{group_2,
                                                                                                                                  group_3};
-        snakehead::shadow::root<11>(snk_roots_, snk_held_35);
+        snakehead::shadow::root<11>(snk_roots_, snk_held_33);
         snakehead::shadow::unroot<10>(snk_roots_);
-        auto& [attrname, rest] = snk_held_35;
+        auto& [attrname, rest] = snk_held_33;
         // L486: attrvalue: str | None = m.group(3)
         std::variant<snakehead::str, std::monostate> group_4 = m->group(std::variant<snakehead::Int,
                                                                         snakehead::str>{std::in_place_index<0>, 3});
@@ -1018,7 +1018,11 @@ snakehead::Int HTMLParser::check_for_whole_start_tag(snakehead::Int i)
     snakehead::Int j = match->end(std::variant<snakehead::Int,
                                   snakehead::str>{std::in_place_index<0>, 0});
     SNK_CHECK(520);
-    if (rawdata.code_at(j - 1) != U'>') {
+    // L521: if rawdata[j-1] != ">":
+    //           return -1
+    char32_t code_1{};
+    SNK_REQUIRE(rawdata.code(j - 1, code_1), 521);
+    if (code_1 != U'>') {
         return -1;
     }
     return j;
@@ -1079,7 +1083,11 @@ snakehead::Int HTMLParser::parse_endtag(snakehead::Int i)
                                   snakehead::str>{std::in_place_index<0>, 0});
     snakehead::shadow::root<5>(snk_roots_, j);
     SNK_CHECK(542);
-    if (rawdata.code_at(j - 1) != U'>') {
+    // L543: if rawdata[j-1] != ">":
+    //           return -1
+    char32_t code_1{};
+    SNK_REQUIRE(rawdata.code(j - 1, code_1), 543);
+    if (code_1 != U'>') {
         return -1;
     }
     snakehead::shadow::root<4>(snk_roots_,

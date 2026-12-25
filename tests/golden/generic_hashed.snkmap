@@ -11,44 +11,44 @@ file generic_hashed.cppm generic_hashed.py
 f 114 122 47 __init__
 125 50 def put(self, k: K, v: V) -> int:
 130 51 self.d[k] = v
-131 52 return len(self.d)
-f 126 132 50 put
-153 55 class Mid[A](Repo[A, int]):
-180 59 class Rows(Mid[Q]):
-188 63 class Keys(Repo[Other, str]):
-196 67 class Bag[E]:
-212 68 def __init__(self) -> None:
-219 69 self.xs: list[E] = []
-f 213 221 68 __init__
-224 71 def add(self, x: E) -> int:
-229 72 self.xs.append(x)
-231 73 return len({y for y in self.xs})
-f 225 243 71 add
-265 30 def uniq[T](xs: list[T]) -> int:
-270 31 s: set[T] = set()
-274 32 for x in xs:
-278 33 s.add(x)
-281 34 return len(s)
-f 266 282 30 uniq
-285 37 def inner[T](x: T, y: T) -> int:
-290 38 d = {x: 1, y: 2}
-291 39 return len(d)
-f 286 292 37 inner
-295 42 def outer[U](a: U, b: U) -> int:
-302 43 return inner(a, b)
-f 296 307 42 outer
+132 52 return len(self.d)
+f 126 133 50 put
+154 55 class Mid[A](Repo[A, int]):
+181 59 class Rows(Mid[Q]):
+189 63 class Keys(Repo[Other, str]):
+197 67 class Bag[E]:
+213 68 def __init__(self) -> None:
+220 69 self.xs: list[E] = []
+f 214 222 68 __init__
+225 71 def add(self, x: E) -> int:
+230 72 self.xs.append(x)
+232 73 return len({y for y in self.xs})
+f 226 245 71 add
+267 30 def uniq[T](xs: list[T]) -> int:
+272 31 s: set[T] = set()
+276 32 for x in xs:
+280 33 s.add(x)
+284 34 return len(s)
+f 268 285 30 uniq
+288 37 def inner[T](x: T, y: T) -> int:
+293 38 d = {x: 1, y: 2}
+295 39 return len(d)
+f 289 296 37 inner
+299 42 def outer[U](a: U, b: U) -> int:
+306 43 return inner(a, b)
+f 300 311 42 outer
 file generic_hashed.impl.cpp generic_hashed.py
 g 22
 g 28
 g 49
-g 55
-127 76 print(uniq([Key(1), Key(1), Key(2)]), uniq([P(), P()]), outer(R(), R()), outer(Key(1), Key(1)))
-157 77 rows = Rows()
-164 78 q = Q()
-166 79 print(rows.put(q, 1), rows.put(q, 2), rows.put(Q(), 3))
-179 80 keys = Keys()
-187 81 print(keys.put(Other("a", Key(1)), "x"), keys.put(Other("a", Key(1)), "y"), keys.put(Other("a", Key(2)), "z"))
-208 82 bag: Bag[P] = Bag()
-216 83 print(bag.add(P()), bag.add(P()))
-f 128 224 1 <module>
-227 76 print(uniq([Key(1), Key(1), Key(2)]), uniq([P(), P()]), outer(R(), R()), outer(Key(1), Key(1)))
+g 58
+130 76 print(uniq([Key(1), Key(1), Key(2)]), uniq([P(), P()]), outer(R(), R()), outer(Key(1), Key(1)))
+161 77 rows = Rows()
+168 78 q = Q()
+170 79 print(rows.put(q, 1), rows.put(q, 2), rows.put(Q(), 3))
+184 80 keys = Keys()
+192 81 print(keys.put(Other("a", Key(1)), "x"), keys.put(Other("a", Key(1)), "y"), keys.put(Other("a", Key(2)), "z"))
+214 82 bag: Bag[P] = Bag()
+222 83 print(bag.add(P()), bag.add(P()))
+f 131 231 1 <module>
+234 76 print(uniq([Key(1), Key(1), Key(2)]), uniq([P(), P()]), outer(R(), R()), outer(Key(1), Key(1)))

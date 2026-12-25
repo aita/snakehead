@@ -123,6 +123,7 @@ void snk_h_top()
                      ::snk::class_constants_unpacked::snk_h_class_CZd_U,
                      ::snk::class_constants_unpacked::snk_h_class_CZd_V);
     snakehead::shadow::root<4>(snk_roots_, snk_h_get0_B_1);
+    SNK_CHECK(36);
     snakehead::shadow::safe_point();
     // L37: print(E.A, E().B, E.X, E().both())
     snakehead::Int snk_u = e_obj.make()->snk_h_get0_B();
@@ -138,14 +139,17 @@ void snk_h_top()
     snakehead::shadow::root<7>(snk_roots_, both_1);
     snakehead::shadow::root<5>(snk_roots_, snk_u);
     snakehead::shadow::root<6>(snk_roots_, snk_u_1);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
     ::snk::class_constants_unpacked::snk_h_class_CZd_L.append(2);
     snakehead::print(::snk::class_constants_unpacked::snk_h_class_CZd_M,
                      ::snk::class_constants_unpacked::snk_h_class_CZd_L);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
     ::snk::class_constants_unpacked::snk_h_class_CZd_X = 1;
     snakehead::print(::snk::class_constants_unpacked::snk_h_class_CZd_X, C::Y,
                      ::snk::class_constants_unpacked::snk_h_class_CZd_X);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
     // L42: print([d for d in Dir], Dir.WEST, Dir.DOWN.value)
     snakehead::list<Dir> snk_h_comp_42_6;
@@ -164,6 +168,7 @@ void snk_h_top()
     snakehead::print(snk_h_comp_42_6, Dir::LEFT, enum_value_(Dir::DOWN));
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_42_6);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
 }
 

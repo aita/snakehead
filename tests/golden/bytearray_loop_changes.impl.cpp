@@ -53,6 +53,7 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, seen);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     for (snakehead::Int x_item_2 : a) {
         snakehead::shadow::root<5>(snk_roots_, x_item_2);
@@ -62,6 +63,7 @@ void main()
         a.clear();
         snakehead::print(x);
         snakehead::shadow::root<2>(snk_roots_, x);
+        SNK_CHECK(15);
     }
     snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes_literal<"xyz">());
     snakehead::shadow::root<6>(snk_roots_, b);
@@ -78,6 +80,7 @@ void main()
                                        b = snakehead::bytearray::of_view(snakehead::bytes_literal<"other">()));
             snakehead::print_with(" ", " ", x);
             snakehead::shadow::root<2>(snk_roots_, x);
+            SNK_CHECK(19);
         }
     }
     // L20: print(b, [y + 1 for y in b], [y for y in b if y > 110])
@@ -105,6 +108,7 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, snk_h_comp_20_33);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
 }
 

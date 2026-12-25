@@ -1,8 +1,8 @@
 Maybe.__init__: noraise; noalloc
-names: may raise TypeError, OverflowError; may allocate: line 27 allocates a list
+names: may raise AttributeError, TypeError, OverflowError; may allocate: line 27 allocates a list
 what: may raise AttributeError; may allocate: line 36 allocates a str
 Point.__post_init__: may raise AttributeError; noalloc
 Some.__init__: may raise AttributeError; noalloc
 Late.__init__: may raise AttributeError; noalloc
-pnames: may raise TypeError, OverflowError; may allocate: line 71 allocates a list
+pnames: may raise AttributeError, TypeError, OverflowError; may allocate: line 71 allocates a list
 main: may raise AttributeError, TypeError, OverflowError; may allocate: line 78 allocates a Maybe object (it escapes: passed to a reflective call at line 80)
