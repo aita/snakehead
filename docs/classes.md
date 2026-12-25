@@ -210,8 +210,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     literal of constants (Reflection).
   - `@dataclass(eq=, order=, frozen=, unsafe_hash=, repr=, kw_only=)`. `slots=True` and
     `match_args=` are accepted: `__slots__` only stops attributes outside the fields from being
-    added, which the subset never does (`vars()` of such an object is an error), and a class pattern
-    takes positional sub-patterns with `match_args=False` too, which CPython refuses.
+    added, which the subset never does (`vars()` of such an object is an error). A class pattern's
+    positional sub-patterns are the fields that `__init__` takes by position; with `match_args=False`
+    those of the dataclass above, or none.
     `init=False` generates no `__init__`; the class writes its own, which the checker and the
     lowering handle as any class's (`cls.dnoinit`; no `dinit`), and the generated `repr`/`eq`/
     ordering and `fields()` still see the fields. Without its own `__init__` it is rejected

@@ -836,6 +836,8 @@ let check_slots (c : cls) =
 (* The dataclasses declared with unsafe_hash=True and with kw_only=True. *)
 let dc_unsafe_hash : cls list ref = ref []
 let dc_kw_only : cls list ref = ref []
+(* ... of match_args=False: no __match_args__ of its own *)
+let dc_no_match_args : cls list ref = ref []
 
 (* `class IntBox(Box[int])`, `class Pair[T](Box[list[T]])`: the base is the instance the class names.
    A type parameter of the class and one of a generic class above it may share a name only where they
@@ -965,9 +967,9 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
             | Some "unsafe_hash" -> if flag () then dc_unsafe_hash := cls :: !dc_unsafe_hash
             | Some "kw_only" -> if flag () then dc_kw_only := cls :: !dc_kw_only
             (* __slots__ only keeps attributes outside the fields from being added, which the
-               subset never does; match_args=False is not heeded by a class pattern yet *)
+               subset never does *)
             | Some "slots" -> cls.dslots <- flag ()   (* vars() of one is CPython's TypeError *)
-            | Some "match_args" -> ignore (flag ())
+            | Some "match_args" -> if not (flag ()) then dc_no_match_args := cls :: !dc_no_match_args
             | Some "init" -> cls.dnoinit <- not (flag ())
             | Some a -> error k.kloc "@dataclass(%s=...) is not supported" a
             | None -> error k.kloc "** arguments are not supported") kws
