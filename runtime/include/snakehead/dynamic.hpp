@@ -1125,25 +1125,43 @@ Any module_function(F f, const FuncInfo* info, typename FnBox<typename fn_signat
 // exception pending, a generator's). A for over an Any walks one (iterate), a step at a time, as
 // CPython does: an endless generator can be left with break, a list appended to is read up to its
 // current end.
-struct DynIterator : Iterator<Any> {};
+struct DynIterator : Iterator<Any> {
+    // g.send(v) of a generator that takes Anys; false for another iterator
+    virtual bool send(const Any&, Any&) { return false; }
+};
 
 template <class T>
 struct GenAdapter final : DynIterator {
     static const GcType gc_type;
     static const Descriptor descriptor;
+    using Send = Any (*)(Iterator<T>*, const Any&);
     Iterator<T>* it;
-    explicit GenAdapter(Iterator<T>* i) : it(stored_new(this, i)) {}
+    Send sends;
+    bool ended = false, told = false;   // (its StopIteration has what it returned once)
+    explicit GenAdapter(Iterator<T>* i, Send s = nullptr) : it(stored_new(this, i)), sends(s) {}
     bool next(Any& out) override
     {
         T v{};
-        if (!it->next(v))
+        if (!it->next(v)) {
+            told = ended;
+            ended = true;
             return false;
+        }
         if constexpr (std::is_same_v<T, Any>)
             out = v;
         else
             out = boxed(v);
         return true;
     }
+    bool send(const Any& v, Any& out) override
+    {
+        if (sends == nullptr)
+            return false;
+        out = sends(it, v);
+        ended = ended || it->state == -1;
+        return true;
+    }
+    Object* stop_args() override { return told ? nullptr : it->stop_args(); }
     void trace_fields(Tracer& t) const { t.edge(it); }
 };
 template <class T>
@@ -1160,6 +1178,18 @@ Any from_iterator(Iterator<T>* it)
         return Any();
     GenAdapter<T>* g = make<GenAdapter<T>>(it);
     return Any::of_object(&GenAdapter<T>::descriptor, static_cast<Object*>(static_cast<DynIterator*>(g)));
+}
+
+// ... and one that takes what it is sent, an Any
+template <class R>
+Any from_generator(Generator<Any, Any, R>* g)
+{
+    if (g == nullptr)
+        return Any();
+    GenAdapter<Any>* a = make<GenAdapter<Any>>(static_cast<Iterator<Any>*>(g), [](Iterator<Any>* it, const Any& v) {
+        return snakehead::send(static_cast<Generator<Any, Any, R>*>(it), v);
+    });
+    return Any::of_object(&GenAdapter<Any>::descriptor, static_cast<Object*>(static_cast<DynIterator*>(a)));
 }
 
 // -- the operations as compiled code calls them ------------------------------------------------

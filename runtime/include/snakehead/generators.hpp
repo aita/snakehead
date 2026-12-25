@@ -490,6 +490,8 @@ bool is_none_value(const T& v)
         return v == nullptr;
     else if constexpr (holds_none_v<T>)
         return std::holds_alternative<std::monostate>(v);
+    else if constexpr (requires { v.is_none(); })   // (an Any)
+        return v.is_none();
     else
         return false;
 }
