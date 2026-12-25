@@ -12610,16 +12610,23 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
         | TAny -> ([ MTest (isinstance path ce l) ], d)   (* the box's descriptor, by the subtype test *)
         | t -> error l "%s() never matches a %s" n (ty_name t) in
       ensure_fields fs.menv c ~reader:fs;
-      (* a dataclass's __match_args__: its fields, its bases' first; a NamedTuple's: its fields *)
-      let rec dc_fields (k : cls) =
-        (match k.base with Some b when b.dataclass -> dc_fields b | _ -> []) @ List.map (fun (f : field) -> f.fname) (generic_of k).fields in
       let positional =
         match ps with
         | [] -> []
         | _ when not d.dataclass && not (is_namedtuple d) ->
           error l "%s has no __match_args__ (only a dataclass or a NamedTuple has one here): match its fields by keyword, %s(name=...)" d.cname d.cname
         | _ ->
-          let names = dc_fields d in
+          (* a dataclass's __match_args__: the fields that its __init__ takes by position, its bases' first (with
+             match_args=False, those of the dataclass above, as any attribute's); a NamedTuple's: its fields *)
+          let rec own (k : cls) =
+            let g = generic_of k in
+            if g.dataclass && not (List.memq g !Decl.dc_no_match_args) then List.filter (fun (f : field) -> not f.fopts.fkw_only) (Decl.dc_init_fields k)
+            else match k.base with Some b -> own b | None -> [] in
+          let fields = if is_namedtuple d then (generic_of d).fields else own d in
+          (match List.find_opt (fun (f : field) -> f.fopts.finitvar) (List.filteri (fun i _ -> i < List.length ps) fields) with
+           | Some f -> error l "a positional sub-pattern of %s() that is for the InitVar %s, which the object does not have, is not supported: name the fields" d.cname f.fname
+           | None -> ());
+          let names = List.map (fun (f : field) -> f.fname) fields in
           let k = List.length names in
           if List.length ps > k then
             error l "%s() accepts %d positional sub-pattern%s (its __match_args__)" d.cname k (if k = 1 then "" else "s");

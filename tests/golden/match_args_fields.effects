@@ -1,0 +1,3 @@
+main: noraise; noalloc
+$init: noraise; noalloc
+$start: noraise; noalloc

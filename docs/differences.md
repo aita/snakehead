@@ -420,8 +420,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
   `__exit__` takes `*args`, gives `__exit__` None for the traceback. There `snakehead vm` raises
   TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).
-- In dynamic code, compiled to C++, a call with keyword arguments that fails in the runtime
-  (`sorted(5, reverse=True)`) loses about 30 bytes each time: a loop that catches the error grows by them.
+- In dynamic code, `iter(f)` of an open file is an iterator over it, not the file itself: `iter(f) is f` is False. The two
+  read the same lines, one after the other's.
 - `repr()` of an exception class made by `@dataclass` is refused; where only the object tells the
   class (`except Exception as e: print(repr(e))`) it is shown as `Ex(1)`, where CPython shows
   `Ex(code=1)`. One with a `__repr__` of its own is shown by it.
@@ -429,7 +429,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `__repr__`, are refused.
 - Standard modules beyond the supported part, each with what it waits on: the table of
   [stdlib.md](stdlib.md#what-names-and-where-it-stands). Beside what it lists, in typed
-  code: `accumulate()` with a function of two types, and abstract class methods. A traceback through an order that `total_ordering` makes has the
+  code: `accumulate()` with a function of two types. A traceback through an order that `total_ordering` makes has the
   decorator's line, not functools.py's. An error in a standard module is reported at its own line, not
   the caller's as CPython's C modules are. An iterator the modules make holds a generator it was given
   open where CPython closes it when dropped.

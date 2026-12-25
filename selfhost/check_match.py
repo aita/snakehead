@@ -311,9 +311,11 @@ def derives(c: Cls, g: Cls) -> bool:
 
 
 def match_args(c: Cls) -> list[str]:
-    """A dataclass's __match_args__: its fields, its bases' first; a NamedTuple's: its fields."""
-    above = match_args(c.base) if c.base is not None and c.base.dataclass else []
-    return above + [f.name for f in generic_of(c).fields]
+    """A dataclass's __match_args__: the fields that its __init__ takes by position, its bases' first; a NamedTuple's: its fields.
+
+    (One of match_args=False has those of the dataclass above, the first of these: its checker refuses more of them.)"""
+    g = generic_of(c)
+    return [f.name for f in g.dfields if f.init and not f.keyword_only] if g.dataclass else [f.name for f in g.fields]
 
 
 def members_of(t: Ty) -> list[Ty]:

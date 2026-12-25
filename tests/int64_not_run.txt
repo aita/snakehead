@@ -16,6 +16,7 @@ fixed_abs_int: ints past 64 bits
 fixed_from_big_int: a literal past 64 bits
 fixed_of_big: ints past 64 bits
 fixed_of_float: a fixed width of a float past 64 bits goes through an int, whose conversion fails
+fixed_u64_past_int64: ints past 64 bits
 format_spec_runtime: ints past 64 bits
 hash_of_large: hash() of an int past 64 bits
 hashes: hash() of an int past 64 bits
