@@ -292,7 +292,7 @@ void detail::shared_against_proof(snakehead::gc::Object* o) noexcept
 {
     const auto* const d = static_cast<const Descriptor*>(o->type->extension);
     char text[200];
-    std::snprintf(text, sizeof text, "an object of the class %s becomes any thread's, which the compiler had proven impossible (Thread_types)", d != nullptr ? d->name : "?");
+    detail::message(text, "an object of the class ", d != nullptr ? d->name : "?", " becomes any thread's, which the compiler had proven impossible (Thread_types)");
     fatal(Fatal::host_contract, text);
 }
 void detail::new_holder_shared()
