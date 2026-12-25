@@ -84,13 +84,13 @@ def stores() -> None:
     part[1] ^= 255
     print(a, part.tolist())
 
-    def put(m: memoryview, i: int, n: int) -> object:
+    def put(m: memoryview, i: int, n: int) -> int:
         m[i] = n
-        return None
+        return 0
 
-    def put_part(m: memoryview, i: int, j: int, n: bytes) -> object:
+    def put_part(m: memoryview, i: int, j: int, n: bytes) -> int:
         m[i:j] = n
-        return None
+        return 0
 
     ro = memoryview(b"abc")
     for m, i, n in ((ro, 0, 1), (ro, 99, 1), (v, 99, 1), (v, 99, 300), (v, -7, 300), (v, 0, 300), (v, 0, -1), (v, 0, 2**70), (v, 2**70, 0), (v.toreadonly(), 0, 1)):
@@ -155,17 +155,17 @@ def ended() -> None:
     error("count", lambda: v.count(1))
     error("bool", lambda: bool(v))
 
-    def put() -> object:
+    def put() -> int:
         v[0] = 1
-        return None
+        return 0
 
-    def enter() -> object:
+    def enter() -> int:
         with v:
             print("entered")
-        return None
+        return 0
 
-    error("store", put)
-    error("with", enter)
+    error("store", lambda: put())
+    error("with", lambda: enter())
 
 
 def main() -> None:

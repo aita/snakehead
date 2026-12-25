@@ -146,17 +146,17 @@ struct lambda_closure_9 {
 // L50: def answers() -> None:
 void answers();
 
-// L87: def put(m: memoryview, i: int, n: int) -> object:
+// L87: def put(m: memoryview, i: int, n: int) -> int:
 struct put_closure_10 {
-    snakehead::Any operator()(::snk::snakehead_memoryview::memoryview* m, snakehead::Int i,
+    snakehead::Int operator()(::snk::snakehead_memoryview::memoryview* m, snakehead::Int i,
                               snakehead::Int n);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L91: def put_part(m: memoryview, i: int, j: int, n: bytes) -> object:
+// L91: def put_part(m: memoryview, i: int, j: int, n: bytes) -> int:
 struct put_part_closure_11 {
-    snakehead::Any operator()(::snk::snakehead_memoryview::memoryview* m, snakehead::Int i,
+    snakehead::Int operator()(::snk::snakehead_memoryview::memoryview* m, snakehead::Int i,
                               snakehead::Int j, snakehead::bytes n);
 
     void trace_fields(snakehead::Tracer&) const;
@@ -164,7 +164,7 @@ struct put_part_closure_11 {
 
 // L97: lambda:
 struct lambda_closure_12 {
-    snakehead::fn<snakehead::Any(::snk::snakehead_memoryview::memoryview*, snakehead::Int,
+    snakehead::fn<snakehead::Int(::snk::snakehead_memoryview::memoryview*, snakehead::Int,
                                  snakehead::Int)> put;
     snakehead::Cell<::snk::snakehead_memoryview::memoryview*>* m;
     snakehead::Cell<snakehead::Int>* i;
@@ -176,7 +176,7 @@ struct lambda_closure_12 {
 
 // L99: lambda:
 struct lambda_closure_13 {
-    snakehead::fn<snakehead::Any(::snk::snakehead_memoryview::memoryview*, snakehead::Int,
+    snakehead::fn<snakehead::Int(::snk::snakehead_memoryview::memoryview*, snakehead::Int,
                                  snakehead::Int, snakehead::bytes)> put_part;
     snakehead::Cell<::snk::snakehead_memoryview::memoryview*>* m;
     snakehead::Cell<snakehead::Int>* i;
@@ -356,17 +356,33 @@ struct lambda_closure_33 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L158: def put() -> object:
+// L158: def put() -> int:
 struct put_closure_34 {
     ::snk::snakehead_memoryview::memoryview* v;
+    snakehead::Int operator()();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L162: def enter() -> int:
+struct enter_closure_35 {
+    ::snk::snakehead_memoryview::memoryview* v;
+    snakehead::Int operator()();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L167: lambda:
+struct lambda_closure_36 {
+    snakehead::fn<snakehead::Int()> put;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L162: def enter() -> object:
-struct enter_closure_35 {
-    ::snk::snakehead_memoryview::memoryview* v;
+// L168: lambda:
+struct lambda_closure_37 {
+    snakehead::fn<snakehead::Int()> enter;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;

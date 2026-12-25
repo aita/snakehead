@@ -62,7 +62,7 @@ reads: may raise ValueError, IndexError, TypeError, NotImplementedError; may all
 answers: may raise ValueError, TypeError, KeyError; may allocate: line 52 allocates a bytearray
 stores: may raise ValueError, TypeError, IndexError, NotImplementedError; may allocate: line 65 allocates a bytearray
 uses: may raise ValueError, IndexError, UnicodeDecodeError; may allocate: line 103 allocates a memoryview object (its field _hash is a int | None)
-changed: may raise ValueError, IndexError; may allocate: line 114 allocates a bytearray
+changed: may raise ValueError, TypeError, IndexError; may allocate: line 114 allocates a bytearray
 ended: may raise ValueError, TypeError; may allocate: line 131 allocates a bytearray
 main: may raise ValueError, IndexError, TypeError, NotImplementedError, KeyError, UnicodeDecodeError; may allocate: line 172 calls reads, which allocates a memoryview object (its field _hash is a int | None) (line 28)
 $init: noraise; may allocate: line 2 calls $init, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 27)
@@ -103,3 +103,5 @@ lambda (line 155): may raise ValueError, TypeError; may allocate: line 155 calls
 lambda (line 156): may raise ValueError; may allocate: line 156 calls memoryview.__len__, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 80)
 put (line 158): may raise ValueError, TypeError, IndexError; may allocate: line 159 calls memoryview._put, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 80)
 enter (line 162): may raise ValueError; noalloc
+lambda (line 167): may raise ValueError, TypeError, IndexError; may allocate: line 167 calls a function value, which may do anything
+lambda (line 168): may raise ValueError, TypeError, IndexError; may allocate: line 168 calls a function value, which may do anything

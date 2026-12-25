@@ -1018,25 +1018,25 @@ void answers()
     snakehead::shadow::safe_point();
 }
 
-snakehead::Any put_closure_10::operator()(::snk::snakehead_memoryview::memoryview* m,
+snakehead::Int put_closure_10::operator()(::snk::snakehead_memoryview::memoryview* m,
                                           snakehead::Int i, snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"put", "memoryview_bytes.py", 87};
-    SNK_FRAME(snakehead::Any);
+    SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     m->_put(i, n);
     SNK_CHECK(88);
-    return snakehead::Any();
+    return 0;
 }
 
 void put_closure_10::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Any put_part_closure_11::operator()(::snk::snakehead_memoryview::memoryview* m,
+snakehead::Int put_part_closure_11::operator()(::snk::snakehead_memoryview::memoryview* m,
                                                snakehead::Int i, snakehead::Int j,
                                                snakehead::bytes n)
 {
     static constexpr snakehead::Function fn_{"put_part", "memoryview_bytes.py", 91};
-    SNK_FRAME(snakehead::Any);
+    SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(m), decltype(i), decltype(j), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, m);
@@ -1053,7 +1053,7 @@ snakehead::Any put_part_closure_11::operator()(::snk::snakehead_memoryview::memo
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(92);
     snakehead::shadow::safe_point();
-    return snakehead::Any();
+    return 0;
 }
 
 void put_part_closure_11::trace_fields(snakehead::Tracer&) const {}
@@ -1064,12 +1064,12 @@ snakehead::Any lambda_closure_12::operator()()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L97: put(m, i, n))
-    SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any result_1 = put(m->value, i->value, n->value);
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int result_1 = put(m->value, i->value, n->value);
     snakehead::shadow::root<0>(snk_roots_, result_1);
     SNK_CHECK(97);
     snakehead::shadow::safe_point();
-    return result_1;
+    return snakehead::box(result_1);
 }
 
 void lambda_closure_12::trace_fields(snakehead::Tracer& t) const
@@ -1086,12 +1086,12 @@ snakehead::Any lambda_closure_13::operator()()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L99: put_part(m, i, j, p))
-    SNK_ROOTS(depth_.context(), snakehead::Any);
-    snakehead::Any result_1 = put_part(m->value, i->value, j->value, p->value);
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int result_1 = put_part(m->value, i->value, j->value, p->value);
     snakehead::shadow::root<0>(snk_roots_, result_1);
     SNK_CHECK(99);
     snakehead::shadow::safe_point();
-    return result_1;
+    return snakehead::box(result_1);
 }
 
 void lambda_closure_13::trace_fields(snakehead::Tracer& t) const
@@ -1122,8 +1122,8 @@ void stores()
               ::snk::snakehead_memoryview::memoryview*, std::variant<snakehead::bytearray,
               snakehead::bytes, ::snk::snakehead_memoryview::memoryview*>,
               ::snk::snakehead_memoryview::memoryview*, snakehead::Int,
-              snakehead::fn<snakehead::Any(::snk::snakehead_memoryview::memoryview*, snakehead::Int, snakehead::Int)>,
-              snakehead::fn<snakehead::Any(::snk::snakehead_memoryview::memoryview*, snakehead::Int, snakehead::Int, snakehead::bytes)>,
+              snakehead::fn<snakehead::Int(::snk::snakehead_memoryview::memoryview*, snakehead::Int, snakehead::Int)>,
+              snakehead::fn<snakehead::Int(::snk::snakehead_memoryview::memoryview*, snakehead::Int, snakehead::Int, snakehead::bytes)>,
               ::snk::snakehead_memoryview::memoryview*, ::snk::snakehead_memoryview::memoryview*,
               snakehead::Int, std::tuple<::snk::snakehead_memoryview::memoryview*, snakehead::Int,
               snakehead::Int>, std::tuple<::snk::snakehead_memoryview::memoryview*, snakehead::Int,
@@ -1286,10 +1286,10 @@ void stores()
     snakehead::shadow::root<5>(snk_roots_, a);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::fn<snakehead::Any(::snk::snakehead_memoryview::memoryview*, snakehead::Int,
+    snakehead::fn<snakehead::Int(::snk::snakehead_memoryview::memoryview*, snakehead::Int,
                                  snakehead::Int)> put = put_closure_10{};
     snakehead::shadow::root<13>(snk_roots_, put);
-    snakehead::fn<snakehead::Any(::snk::snakehead_memoryview::memoryview*, snakehead::Int,
+    snakehead::fn<snakehead::Int(::snk::snakehead_memoryview::memoryview*, snakehead::Int,
                                  snakehead::Int,
                                  snakehead::bytes)> put_part = put_part_closure_11{};
     snakehead::shadow::root<14>(snk_roots_, put_part);
@@ -2246,14 +2246,14 @@ void lambda_closure_33::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->v);
 }
 
-snakehead::Any put_closure_34::operator()()
+snakehead::Int put_closure_34::operator()()
 {
     static constexpr snakehead::Function fn_{"put", "memoryview_bytes.py", 158};
-    SNK_FRAME(snakehead::Any);
+    SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     v->_put(0, 1);
     SNK_CHECK(159);
-    return snakehead::Any();
+    return 0;
 }
 
 void put_closure_34::trace_fields(snakehead::Tracer& t) const
@@ -2261,22 +2261,60 @@ void put_closure_34::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->v);
 }
 
-snakehead::Any enter_closure_35::operator()()
+snakehead::Int enter_closure_35::operator()()
 {
     static constexpr snakehead::Function fn_{"enter", "memoryview_bytes.py", 162};
-    SNK_FRAME(snakehead::Any);
+    SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::with_(snk_fn_, 163, v, [&](::snk::snakehead_memoryview::memoryview*) {
         snakehead::print("entered");
         snakehead::shadow::safe_point();
     });
     SNK_PASS
-    return snakehead::Any();
+    return 0;
 }
 
 void enter_closure_35::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->v);
+}
+
+snakehead::Any lambda_closure_36::operator()()
+{
+    static constexpr snakehead::Function fn_{"<lambda>", "memoryview_bytes.py", 167};
+    SNK_FRAME(snakehead::Any);
+    SNK_ENTER();
+    // L167: put())
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int result_1 = put();
+    snakehead::shadow::root<0>(snk_roots_, result_1);
+    SNK_CHECK(167);
+    snakehead::shadow::safe_point();
+    return snakehead::box(result_1);
+}
+
+void lambda_closure_36::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->put);
+}
+
+snakehead::Any lambda_closure_37::operator()()
+{
+    static constexpr snakehead::Function fn_{"<lambda>", "memoryview_bytes.py", 168};
+    SNK_FRAME(snakehead::Any);
+    SNK_ENTER();
+    // L168: enter())
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int result_1 = enter();
+    snakehead::shadow::root<0>(snk_roots_, result_1);
+    SNK_CHECK(168);
+    snakehead::shadow::safe_point();
+    return snakehead::box(result_1);
+}
+
+void lambda_closure_37::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->enter);
 }
 
 // L130: def ended() -> None:
@@ -2287,7 +2325,7 @@ void ended()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::bytearray, ::snk::snakehead_memoryview::memoryview*,
               ::snk::snakehead_memoryview::memoryview*, ::snk::snakehead_memoryview::memoryview*,
-              snakehead::bytes, snakehead::fn<snakehead::Any()>);
+              snakehead::bytes, snakehead::fn<snakehead::Int()>, snakehead::fn<snakehead::Int()>);
     snakehead::bytearray a = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::safe_point();
@@ -2367,13 +2405,15 @@ void ended()
     SNK_CHECK(155);
     ::snk::memoryview_bytes::error("bool", lambda_closure_33{v});
     SNK_CHECK(156);
-    snakehead::fn<snakehead::Any()> put = put_closure_34{v};
-    snakehead::fn<snakehead::Any()> enter = enter_closure_35{v};
-    snakehead::shadow::root<5>(snk_roots_, enter);
+    snakehead::fn<snakehead::Int()> put = put_closure_34{v};
+    snakehead::shadow::root<5>(snk_roots_, put);
+    snakehead::fn<snakehead::Int()> enter = enter_closure_35{v};
+    snakehead::shadow::root<6>(snk_roots_, enter);
     snakehead::shadow::unroot<1>(snk_roots_);
-    ::snk::memoryview_bytes::error("store", put);
+    ::snk::memoryview_bytes::error("store", lambda_closure_36{put});
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(167);
-    ::snk::memoryview_bytes::error("with", enter);
+    ::snk::memoryview_bytes::error("with", lambda_closure_37{enter});
     SNK_CHECK(168);
 }
 

@@ -219,6 +219,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/callable_objects_kinds.py::Dbl.__call__": FUNCTION_VALUES,
     "tests/cases/class_slots.py::Shape.area": BY_DESIGN_ABSTRACT,
     "tests/cases/class_slots.py::Node.__init__": GENERIC_CLASSES,
+    "tests/cases/memoryview_bytes.py::error": OBJECT_PARAMETER,
     "tests/cases/match_object_sequences.py::shown": OBJECT_PARAMETER,
     "tests/cases/match_object_sequences.py::kind": OBJECT_PARAMETER,
     "tests/cases/match_object_sequences.py::walk": BY_DESIGN_ANY,

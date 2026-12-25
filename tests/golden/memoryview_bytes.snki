@@ -8,9 +8,9 @@ def reads() -> None: may raise ValueError, IndexError, KeyboardInterrupt, Recurs
 def answers() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, TypeError, KeyError; may allocate
 def stores() -> None: may raise ValueError, TypeError, IndexError, NotImplementedError, KeyboardInterrupt, RecursionError; may allocate
 def uses() -> None: may raise ValueError, IndexError, KeyboardInterrupt, UnicodeDecodeError, RecursionError; may allocate
-def changed() -> None: may raise RecursionError, ValueError, IndexError; may allocate
+def changed() -> None: may raise ValueError, RecursionError, TypeError, IndexError; may allocate
 def ended() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, TypeError; may allocate
 def main() -> None: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError, TypeError, NotImplementedError, KeyError, UnicodeDecodeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, ValueError, IndexError, KeyboardInterrupt, TypeError, NotImplementedError, KeyError, UnicodeDecodeError; may allocate
-cpp-interface 8cde32eacf4550a4d1b9c685601efff6
+cpp-interface ed6c6fa857457838cb8ab6c1a29612da
