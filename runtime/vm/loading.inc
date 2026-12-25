@@ -348,12 +348,7 @@ bool find_image(const std::string& name)
     auto* const words = new std::uint32_t[bytes.size() / 4 + 1];
     std::memcpy(words, bytes.data(), bytes.size());
     const auto* const at = reinterpret_cast<const std::uint8_t*>(words);
-    std::vector<std::size_t> unreached;
-    std::string why = verify_image(at, bytes.size(), name, known, &unreached);
-    for (const std::size_t i : unreached) {
-        const std::uint32_t nop = NOP;
-        std::memcpy(reinterpret_cast<std::uint8_t*>(words) + i, &nop, 4);
-    }
+    std::string why = verify_image(at, bytes.size(), name, known);
     Image* im = nullptr;
     if (why.empty())
         if (const char* err = load(at, bytes.size(), &im))

@@ -741,6 +741,7 @@ namespace jit {
 struct FnCode;
 void start();   // (jit/jit.inc)
 void forget(const Func* f);
+void hides(const VClass* c);   // the calls that machine code makes for the class's objects go through the interpreter from now on
 void forgotten();
 void loaded_after(const Image* before, const Image* now);
 }
@@ -960,6 +961,8 @@ struct VClass {
     int keys_slot = -1;
     // "<attrs>": the attributes an object of dynamic code was given after __init__ (extra_attr)
     int attrs_slot = -1;
+    // whether an object of it was given one of a method's name: a call asks the object first from then on (own_attr)
+    mutable bool hides = false;
     // the class defaults a read of a field not set finds (CPython's class attribute): by index
     std::vector<std::pair<std::uint32_t, Word>> defaults;
     bool exception = false;
@@ -6665,10 +6668,9 @@ void cannot_answer(const VClass* c, std::string_view n, bool dunder)
                                : "'" + short_name(c) + "' is not a closed class (SPEC.md 4.3)"));
 }
 
-[[noreturn]] void not_yet(const VClass* c, std::string_view n, const char* what)
+void not_yet(const VClass* c, std::string_view n, const char* what)
 {
-    const std::string text = "'" + std::string(n) + "' is " + what + " of '" + short_name(c) + "': not read by name in the VM yet";
-    snakehead::fatal(snakehead::Fatal::value, text.c_str());
+    reflect_type_error("'" + std::string(n) + "' is " + what + " of '" + short_name(c) + "': not read by name in the VM yet");
 }
 
 void reflect_vars(Object* o, Word* r)
@@ -8364,7 +8366,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             if (R[a].i == 0) {
                 AssertionError* e = make<AssertionError>();
                 if (opC(ins) != 0)
-                    set_str_args(e, as_str(R[opB(ins)]));
+                    set_str_args(e, as_str(R[opB(ins)]));   // (assert x, "": args ('',))
                 snakehead::raise(e);
                 return {false, {}};
             }

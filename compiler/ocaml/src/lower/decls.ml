@@ -265,8 +265,9 @@ let file_name () = uses_file := true; C.Id "snk_file_"
 
 (* [enter]: the function counts its depth (Semantic.Effects.counts_func), so it has a frame and
    SNK_ENTER() under it, tests or none; SNK_ENTER_POLL() where [poll], an entry that is a safe
-   point (SPEC.md 4.6, Semantic.Effects.polls_at_entry_func). *)
-let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) (m : module_) ~name ~line ~ret (body : C.stmt list) =
+   point (SPEC.md 4.6, Semantic.Effects.polls_at_entry_func). [room]: what its frame may take
+   (Semantic.Effects.frame_bytes); a large one is that of a lambda, under a test for the room. *)
+let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) ?(room = 0) (m : module_) ~name ~line ~ret (body : C.stmt list) =
   let body = blank_lines m body in
   if not (enter || any_test body) then body
   else
@@ -280,8 +281,11 @@ let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) (m : module_) 
     let fn = if lib then []
       else [ C.s (C.Decl ("static constexpr snakehead::Function", "fn_",
                           C.Brace [ C.Id (c_string name); file_name (); C.Line line ])) ] in
+    let large = enter && room > Semantic.Effects.large_frame in
+    let macro name args = C.s (C.ExprS (C.Call (C.Id name, args))) in
     let enter = if enter then [ C.s (C.ExprS (C.Call (C.Id (if poll then "SNK_ENTER_POLL" else "SNK_ENTER"), []))) ] else [] in
-    fn @ (if enter <> [] || direct_test body then [ frame_line ~lib ret ] else []) @ enter @ body
+    let body = fn @ (if enter <> [] || direct_test body then [ frame_line ~lib ret ] else []) @ enter @ body in
+    if large then macro "SNK_LARGE_FRAME" [ C.Id (string_of_int room); C.Id ret ] :: body @ [ macro "SNK_LARGE_FRAME_END" [] ] else body
 
 (* Whether no object of class [c] refers to another: its fields, its bases' too, are floats, bools, enums. The collector is
    told so (a type without a trace function): it puts none of them in line to be traced, and a thread that shares one
@@ -354,7 +358,8 @@ let lower_func (m : module_) src (f : func) : C.decl =
   let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) ~hir:f.body f.fsig.params body in
   let name, line = if !Lctx.init_of <> None then ("<module>", 1) else (f.name, f.floc_.line) in
   let hidden = !Lctx.init_of = None && Semantic.Names.is_made f.name in
-  let body = with_frame ~hidden ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name ~line ~ret:(cty f.fsig.ret) body in
+  let room = if !Lctx.init_of <> None then 0 else Semantic.Effects.frame_bytes f.fsig.params f.body in
+  let body = with_frame ~hidden ~room ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name ~line ~ret:(cty f.fsig.ret) body in
   let body = trace_entry (m.mod_name ^ ":" ^ f.name) None f.fsig.params @ body in
   C.DFunc { comment = header_comment src ~decorators:(claim_locs f.noalloc f.noraise) f.floc_ @ doc_comment f.fdoc; ret = cty f.fsig.ret;
             name = func_decl_cpp f;
@@ -428,7 +433,7 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   let fx = if f.captures_self <> None then { fx with self_via = Some "self_" } else fx in
   let body = finish_body fx (lblock fx top_sx f.body) in
   let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) ~hir:f.body f.fsig.params body in
-  let body = with_frame ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name:(if f.name = "lambda" then "<lambda>" else f.name) ~line:f.floc_.line ~ret:(cty f.fsig.ret) body in
+  let body = with_frame ~room:(Semantic.Effects.frame_bytes f.fsig.params f.body) ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name:(if f.name = "lambda" then "<lambda>" else f.name) ~line:f.floc_.line ~ret:(cty f.fsig.ret) body in
   let name = closure_struct f in
   (* in a generic function: a template of its type parameters *)
   let struct_name = template_prefix f ^ name in
@@ -609,7 +614,9 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
   let start =
     (if Semantic.Effects.counts_func f then
        (* (past the limit while it runs: left running, so that the re-entry is still ValueError) *)
-       [ C.s (C.If (C.Un ("!", C.Call (C.Id "snakehead::resume", [])),
+       let room = Semantic.Effects.frame_bytes f.fsig.params f.body in
+       let room = if room > Semantic.Effects.large_frame then [ C.Call (C.Id "snakehead::frame_room", [ C.Id (string_of_int room) ]) ] else [] in
+       [ C.s (C.If (C.Un ("!", C.Call (C.Id "snakehead::resume", room)),
                     [ C.s (C.Check (C.Bin ("!=", C.Id "state", C.Id "snakehead::running_state"),
                                     C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1")))));
                       C.s (C.Return (Some (C.Id "false"))) ], []));
@@ -810,7 +817,7 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
   let body =
     if Shadow.enabled () && Semantic.Effects.meth_steps me && (runtime_called me || is_exit || (me.mname = "__enter__" && not !Syntax.Threads.on))
     then C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) :: body else body in
-  let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~hidden:(Semantic.Decl.hidden_frame me) m ~name:(shown_method me) ~line:me.mloc.line ~ret body in
+  let body = with_frame ~room:(Semantic.Effects.frame_bytes me.msig.params me.mbody) ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~hidden:(Semantic.Decl.hidden_frame me) m ~name:(shown_method me) ~line:me.mloc.line ~ret body in
   let body = trace_entry (m.mod_name ^ ":" ^ c.cname ^ "." ^ me.mname) (Some (if c.value then "nullptr" else "this")) (if is_exit then [] else me.msig.params) @ body in
   (* (a name that a local has too is written this->x, Lexpr.self_member; the constants of the class are no fields) *)
   let fields =

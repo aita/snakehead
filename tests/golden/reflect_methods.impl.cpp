@@ -148,6 +148,7 @@ void call0(Shape* s, str name)
 // L47: def main() -> None:
 void main()
 {
+    SNK_LARGE_FRAME(285448, void);
     SNK_DEF("main", 47, void);
 
     Shape* s = py::init(py::make<Square>(), 3);
@@ -578,6 +579,7 @@ void main()
             SNK_DROP(rmeth_value, rmeth_value_2, rmeth_value_5, rmeth_value_6);
     list<fn<Int()>> ms = comp;  SNK_KEEP(ms); SNK_DROP(comp);
     py::print(ms.unchecked(0)());  SNK_DROP(ms); SNK_CHECK_GC(74);
+    SNK_LARGE_FRAME_END();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

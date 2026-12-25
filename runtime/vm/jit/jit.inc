@@ -425,13 +425,13 @@ JH(h_attr)
 
 constexpr Target no_target{};
 // The target for a class's objects and a function: made once, kept as long as the VM
+std::mutex targets_lock;
+std::map<std::tuple<const VClass*, const Func*, std::uint32_t>, Target> targets;
 const Target* target_of(const VClass* c, const Func* f)
 {
-    static std::mutex lock;
-    static std::map<std::tuple<const VClass*, const Func*, std::uint32_t>, Target> made;
-    const std::lock_guard<std::mutex> held(lock);
+    const std::lock_guard<std::mutex> held(targets_lock);
     const auto bytes = [](std::uint32_t n) { return n * static_cast<std::uint32_t>(sizeof(Word)); };
-    return &made.try_emplace({c, f, f->nregs}, Target{&c->gctype, f, bytes(f->nregs), bytes(f->nparams)}).first->second;
+    return &targets.try_emplace({c, f, f->nregs}, Target{&c->gctype, f, bytes(f->nregs), bytes(f->nparams)}).first->second;
 }
 
 std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, Cell* cell)
@@ -439,7 +439,7 @@ std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, Cell* 
     const Image* const im = frames[nframes - 1].fn->image;
     const Word o = R[opB(ins)];
     const VClass* c = script_class(o);
-    if (c == nullptr)
+    if (c == nullptr || snakehead::load(c->hides))
         return 0;
     std::uint32_t skip;
     bool fn_value;
@@ -1504,6 +1504,14 @@ void free_retired()
 
 // f's code is not to be entered any more: its function was defined anew, or one it calls. It counts from
 // the start again, for the code made of what it calls now.
+void hides(const VClass* c)
+{
+    const std::lock_guard<std::mutex> held(targets_lock);
+    for (auto& [of, t] : targets)
+        if (std::get<0>(of) == c)
+            __atomic_store_n(&t.cls, nullptr, __ATOMIC_RELEASE);
+}
+
 void forget(const Func* f)
 {
     f->countdown = 1;
