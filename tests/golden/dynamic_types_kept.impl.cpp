@@ -131,8 +131,8 @@ void snk_h_top()
                     (Iterator<Any>*) generator_4, (str) snk_u_7, (Any) scaled_1, (Any) scaled_2,
                     (Any) scaled_3, (Any) scaled_4, (list<Int>) own35, (list<Int>) grown_1,
                     (list<Int>) own35_2, (list<Int>) grown_2, (list<Int>) own35_3,
-                    (list<Int>) grown_4, (Box*) box_1, (Any) snk_u_9, (Any) snk_u_10,
-                    (Any) snk_u_11, (Box*) box_2, (Any) snk_u_12, (Box*) box_3, (Any) snk_u_13,
+                    (list<Int>) grown_4, (Box*) box_1, (Any) held101, (Any) held101_2,
+                    (Any) held101_3, (Box*) box_2, (Any) held101_4, (Box*) box_3, (Any) held101_5,
                     (Box*) box_4));
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
@@ -577,22 +577,22 @@ void snk_h_top()
             SNK_KEEP(box_1); SNK_CHECK_GC(100);
     dynamic_types_kept::b = py::stored_global<Box*>(box_1);  SNK_DROP(box_1); SNK_CHECK(100);
     // L101: print(b.w, b.h, b.cells, Box(2, 1).h, Box(2.5).w, Box(True).cells)
-    Any snk_u_9 = dynamic_types_kept::b->w;  SNK_KEEP(snk_u_9);
-    Any snk_u_10 = dynamic_types_kept::b->h;  SNK_KEEP(snk_u_10);
-    Any snk_u_11 = dynamic_types_kept::b->cells;  SNK_KEEP(snk_u_11);
+    Any held101 = dynamic_types_kept::b->w;  SNK_KEEP(held101);
+    Any held101_2 = dynamic_types_kept::b->h;  SNK_KEEP(held101_2);
+    Any held101_3 = dynamic_types_kept::b->cells;  SNK_KEEP(held101_3);
     Box* box_2 = py::init_rooted(box_obj.make(), py::box(Int(2)), py::box(Int(1)));
             SNK_KEEP(box_2); SNK_CHECK_GC(101);
-    Any snk_u_12 = box_2->h;  SNK_KEEP(snk_u_12); SNK_DROP(box_2);
+    Any held101_4 = box_2->h;  SNK_KEEP(held101_4); SNK_DROP(box_2);
     Box* box_3 = py::init_rooted(box_obj_1.make(), py::box(2.5),
             dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_h);
             SNK_KEEP(box_3); SNK_CHECK_GC(101);
-    Any snk_u_13 = box_3->w;  SNK_KEEP(snk_u_13); SNK_DROP(box_3);
+    Any held101_5 = box_3->w;  SNK_KEEP(held101_5); SNK_DROP(box_3);
     Box* box_4 = py::init_rooted(box_obj_2.make(), py::box(true),
             dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_h);
             SNK_KEEP(box_4); SNK_CHECK_GC(101);
-    Any snk_u_14 = box_4->cells;  SNK_DROP(box_4);
-    py::print(snk_u_9, snk_u_10, snk_u_11, snk_u_12, snk_u_13, snk_u_14);
-            SNK_DROP(snk_u_10, snk_u_11, snk_u_12, snk_u_13, snk_u_9); SNK_CHECK_GC(101);
+    Any held101_6 = box_4->cells;  SNK_DROP(box_4);
+    py::print(held101, held101_2, held101_3, held101_4, held101_5, held101_6);
+            SNK_DROP(held101_2, held101_3, held101_4, held101_5, held101); SNK_CHECK_GC(101);
 }
 
 // The module's initialisation (dynamic_types_kept.py's top): it runs once, at the first import of

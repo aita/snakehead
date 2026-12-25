@@ -50,22 +50,22 @@ f 147 171 29 all_ways
 186 37 l.pop(0)
 187 38 l.reverse()
 189 39 print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
-f 174 203 29 all_ways
-206 72 l.sort(key=lambda v: -v)
-213 70 def srt(l):
-220 77 def walk(l):
-227 87 def back(l):
-234 103 def clear(l):
-g 277
-278 103 def clear(l):
-g 281
-282 103 def clear(l):
-g 349
-350 103 def clear(l):
-g 368
-369 103 def clear(l):
-g 372
-373 103 def clear(l):
+f 174 206 29 all_ways
+209 72 l.sort(key=lambda v: -v)
+216 70 def srt(l):
+223 77 def walk(l):
+230 87 def back(l):
+237 103 def clear(l):
+g 280
+281 103 def clear(l):
+g 284
+285 103 def clear(l):
+g 352
+353 103 def clear(l):
+g 371
+372 103 def clear(l):
+g 375
+376 103 def clear(l):
 file dynamic_lists_by_reference.impl.cpp dynamic_lists_by_reference.py
 g 27
 33 8 def __init__(self, n):

@@ -399,8 +399,8 @@ void money()
                     (Any) tmp_31, (Any) tmp_32, (Any) tmp_33, (Any) snk_u_2, (Any) tmp_34,
                     (Any) seen, (Any) tmp_35, (Any) tmp_36, (Any) tmp_37, (Any) tmp_39,
                     (Any) tmp_40, (Any) tmp_41, (Int) tmp_42, (Any) tmp_43, (Any) tmp_44,
-                    (Any) tmp_45, (Any) tmp_46, (str) tmp_47, (str) tmp_48, (str) tmp_49,
-                    (str) tmp_50, (str) tmp_52);
+                    (Any) tmp_45, (Any) tmp_46, (str) print_text1, (str) print_text1_2,
+                    (str) print_text1_3, (str) print_text1_4, (str) print_text1_5);
     a = py::box(py::init(py::make<Money>(), py::box(Int(150)), "EUR"));
             SNK_KEEP(a); SNK_CHECK_GC(109);
     Money* b = py::init(py::make<Money>(), py::box(Int(275)), "EUR");  SNK_KEEP(b); SNK_GC();
@@ -489,32 +489,36 @@ void money()
         py::dyn::callmethod(site_scaled_3, a, {});  SNK_CHECK(119);
     } SNK_EXCEPT(TypeError, e) {
         // L121: print("TE", e)
-        str tmp_47 = py::exception_str(e);  SNK_KEEP(tmp_47); SNK_CHECK_GC(121);
-        py::print("TE", tmp_47);  SNK_DROP(tmp_47); SNK_CHECK_GC(121);
+        py::print_with(" ", " ", "TE");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(121);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(121);
     } SNK_END_TRY
     SNK_TRY {
         py::dyn::callmethod(site_scaled_4, a, {py::box(Int(1)), py::box(Int(2))});
                 SNK_CHECK_GC(123);
     } SNK_EXCEPT(TypeError, e) {
         // L125: print("TE", e)
-        str tmp_48 = py::exception_str(e);  SNK_KEEP(tmp_48); SNK_CHECK_GC(125);
-        py::print("TE", tmp_48);  SNK_DROP(tmp_48); SNK_CHECK_GC(125);
+        py::print_with(" ", " ", "TE");  SNK_GC();
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(125);
+        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(125);
     } SNK_END_TRY
     SNK_TRY {
         py::dyn::run(py::dyn::Op(36), "scaled/mode", {a, py::box(Int(1)), py::box(str("x"))});
                 SNK_CHECK_GC(127);
     } SNK_EXCEPT(TypeError, e) {
         // L129: print("TE", e)
-        str tmp_49 = py::exception_str(e);  SNK_KEEP(tmp_49); SNK_CHECK_GC(129);
-        py::print("TE", tmp_49);  SNK_DROP(tmp_49); SNK_CHECK_GC(129);
+        py::print_with(" ", " ", "TE");  SNK_GC();
+        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(129);
+        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(129);
     } SNK_END_TRY
     SNK_TRY {
         py::dyn::run(py::dyn::Op(36), "scaled/k", {a, py::box(Int(1)), py::box(Int(2))});
                 SNK_CHECK_GC(131);
     } SNK_EXCEPT(TypeError, e) {
         // L133: print("TE", e)
-        str tmp_50 = py::exception_str(e);  SNK_KEEP(tmp_50); SNK_CHECK_GC(133);
-        py::print("TE", tmp_50);  SNK_DROP(tmp_50); SNK_CHECK_GC(133);
+        py::print_with(" ", " ", "TE");  SNK_GC();
+        str print_text1_4 = py::exception_str(e);  SNK_KEEP(print_text1_4); SNK_CHECK_GC(133);
+        py::print(print_text1_4);  SNK_DROP(print_text1_4); SNK_CHECK_GC(133);
     } SNK_END_GUARD
             SNK_DROP(b, seen, snk_u, snk_u_1, snk_u_2, tmp_1, tmp_10, tmp_11);
             SNK_DROP(tmp_12, tmp_13, tmp_14, tmp_16, tmp_18, tmp_2, tmp_20, tmp_22);
@@ -524,12 +528,13 @@ void money()
             SNK_DROP(tmp_8, tmp_9); SNK_PASS();
     SNK_TRY {
         // L135: print(a < 3)
-        bool tmp_51 = py::dyn::lt(a, py::box(Int(3)));  SNK_CHECK_GC(135);
-        py::print(tmp_51);  SNK_GC();
+        bool tmp_47 = py::dyn::lt(a, py::box(Int(3)));  SNK_CHECK_GC(135);
+        py::print(tmp_47);  SNK_GC();
     } SNK_EXCEPT(AttributeError, e) {
         // L137: print("AE", e)
-        str tmp_52 = py::exception_str(e);  SNK_KEEP(tmp_52); SNK_CHECK_GC(137);
-        py::print("AE", tmp_52);  SNK_DROP(tmp_52); SNK_CHECK_GC(137);
+        py::print_with(" ", " ", "AE");  SNK_GC();
+        str print_text1_5 = py::exception_str(e);  SNK_KEEP(print_text1_5); SNK_CHECK_GC(137);
+        py::print(print_text1_5);  SNK_DROP(print_text1_5); SNK_CHECK_GC(137);
     } SNK_END_TRY
 }
 
@@ -609,8 +614,9 @@ void shapes()
                     (Any) describe_1, (Any) area_1, (Any) tmp_1, (Square*) square_2, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
                     (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14,
-                    (Any) tmp_15, (Any) tmp_16, (Shape*) shape_2, (Any) tmp_17, (str) tmp_18,
-                    (str) tmp_19, (str) tmp_20, (str) tmp_21, (str) tmp_22);
+                    (Any) tmp_15, (Any) tmp_16, (Shape*) shape_2, (Any) tmp_17, (str) print_text1,
+                    (str) print_text1_2, (str) print_text1_3, (str) print_text1_4,
+                    (str) print_text1_5);
     {
         auto&& held = list<Shape*>{shape_1, square_1};  SNK_KEEP(held);
         for (Shape* s : held) {  SNK_KEEP(s); SNK_GC_POLL(157);
@@ -672,36 +678,41 @@ void shapes()
         py::print(tmp_17);  SNK_DROP(tmp_17); SNK_CHECK_GC(170);
     } SNK_EXCEPT(AttributeError, e) {
         // L172: print("AE", e)
-        str tmp_18 = py::exception_str(e);  SNK_KEEP(tmp_18); SNK_CHECK_GC(172);
-        py::print("AE", tmp_18);  SNK_DROP(tmp_18); SNK_CHECK_GC(172);
+        py::print_with(" ", " ", "AE");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(172);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(172);
     } SNK_END_TRY
     SNK_TRY {
         py::dyn::callmethod(site_missing_1, sq, {});  SNK_CHECK(174);
     } SNK_EXCEPT(AttributeError, e) {
         // L176: print("AE", e)
-        str tmp_19 = py::exception_str(e);  SNK_KEEP(tmp_19); SNK_CHECK_GC(176);
-        py::print("AE", tmp_19);  SNK_DROP(tmp_19); SNK_CHECK_GC(176);
+        py::print_with(" ", " ", "AE");  SNK_GC();
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(176);
+        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(176);
     } SNK_END_TRY
     SNK_TRY {
         py::dyn::callmethod(site_area_2, sq, {py::box(Int(1))});  SNK_CHECK_GC(178);
     } SNK_EXCEPT(TypeError, e) {
         // L180: print("TE", e)
-        str tmp_20 = py::exception_str(e);  SNK_KEEP(tmp_20); SNK_CHECK_GC(180);
-        py::print("TE", tmp_20);  SNK_DROP(tmp_20); SNK_CHECK_GC(180);
+        py::print_with(" ", " ", "TE");  SNK_GC();
+        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(180);
+        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(180);
     } SNK_END_TRY
     SNK_TRY {
         py::dyn::call(sq, {});  SNK_CHECK(182);
     } SNK_EXCEPT(TypeError, e) {
         // L184: print("TE", e)
-        str tmp_21 = py::exception_str(e);  SNK_KEEP(tmp_21); SNK_CHECK_GC(184);
-        py::print("TE", tmp_21);  SNK_DROP(tmp_21); SNK_CHECK_GC(184);
+        py::print_with(" ", " ", "TE");  SNK_GC();
+        str print_text1_4 = py::exception_str(e);  SNK_KEEP(print_text1_4); SNK_CHECK_GC(184);
+        py::print(print_text1_4);  SNK_DROP(print_text1_4); SNK_CHECK_GC(184);
     } SNK_END_TRY
     SNK_TRY {
         py::dyn::len(sq);  SNK_CHECK(186);
     } SNK_EXCEPT(TypeError, e) {
         // L188: print("TE", e)
-        str tmp_22 = py::exception_str(e);  SNK_KEEP(tmp_22); SNK_CHECK_GC(188);
-        py::print("TE", tmp_22);  SNK_DROP(tmp_22); SNK_CHECK_GC(188);
+        py::print_with(" ", " ", "TE");  SNK_GC();
+        str print_text1_5 = py::exception_str(e);  SNK_KEEP(print_text1_5); SNK_CHECK_GC(188);
+        py::print(print_text1_5);  SNK_DROP(print_text1_5); SNK_CHECK_GC(188);
     } SNK_END_TRY
 }
 
