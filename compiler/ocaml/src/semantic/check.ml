@@ -15181,7 +15181,8 @@ let module_init ?(keep = false) menv mod_name ~(loc : A.loc) (stmts : A.stmt lis
     fn.body <- body;
     (Some fn, vars, closures)
   end
-  else if body = [] then (None, vars, closures)
+  (* (closures without a statement: the one they are in had an error, in a round of the inference) *)
+  else if body = [] && closures = [] then (None, vars, [])
   else begin
     let name = Names.hidden "init" in
     let args = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
