@@ -86,7 +86,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `runtime/debug/`, `runtime/pack/` | the debuggers' views of an `int`; the notices of an AppImage's own runtime |
 | `tools/unicode_tables.py` | writes the Unicode tables of str's case and class methods from CPython 3.14 |
 | `tools/number_tables.py` | writes the powers of ten the float conversions use |
-| `tools/module_names.py` | writes the names of the standard modules (`semantic/module_names.ml`), for `hasattr()` of a module, from CPython 3.14 on Linux |
+| `tools/module_names.py` | writes the names of the standard modules (`semantic/module_names.ml`), for `hasattr()` of a module, from CPython 3.14 on Linux; on Windows, those of the modules that differ there (`module_names_windows.ml`) |
 | `tools/buildbench.py` | build speed: generates the chain and wide programs and their Rust twin, times clean builds and edits ("Build speed") |
 | `cpython-compat/snakehead/` | the support package user code and stubs import: `types.py` (the fixed-width types, `Ordered`, `narrow`), `pragma.py` (`noalloc`, `noraise`, `cpp`, `reenters`, `virtual`...), `runtime.py` (`third_party_notices`), `reflect.py`, `futures.py`; the package itself keeps 0.2's names |
 | `stdlib/` | the standard modules Snakehead ships, in Snakehead (Standard modules); `_dyn_NAME.py`: NAME's generic functions and classes as dynamic code gets them (`compiler/ocaml/src/syntax/twins.ml`), `_enum.py` its Enum, `_dyn_builtins.py` the built-in functions as values |
@@ -334,7 +334,7 @@ python tests/threads_alone_test.py                  # which programs that import
 python tests/vm_jit_test.py [--shvm SHVM]           # the VM's JIT at the edges of its stencils (docs/design/jit.md); SNAKEHEAD_VM_JIT=1 runs vm_test with every function compiled
 python -m unittest discover -s tests/cpython-compat         # the support package
 python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives
-python tools/module_names.py --check                # the modules' names are what CPython 3.14 on Linux gives
+python tools/module_names.py --check                # the modules' names are what CPython 3.14 on Linux (or Windows, for its own) gives
 ```
 
 ## Which tests to run when

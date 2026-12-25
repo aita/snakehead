@@ -84,12 +84,12 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   `snakehead` stays the runtime's: it is the support package a program takes its decorators and
   types from.
 - **`hasattr(m, "name")`** of a module `m` with a constant name is a bool constant. Of a standard module it says
-  what CPython 3.14's has (`semantic/module_names.ml`, written by `tools/module_names.py`), also where Snakehead does not
+  what CPython 3.14's has (`semantic/module_names.ml`, and for Windows `module_names_windows.ml`, written by `tools/module_names.py`), also where Snakehead does not
   have the name yet. Of the program's own it is True where the module's top always binds the name. A test made of these
   (with `not`, `and`, `or`) leaves out the branch that never runs, so that one may use names that are not there:
   `if hasattr(time, "ticks_ms"): t = time.ticks_ms()`. It is a compile error where the answer is not known when
   compiling: a name bound in only some branch or deleted, a module of an import cycle still being imported, a name of
-  Windows alone (`os.startfile`), and, compiling on another system than Linux, the names of `os`, `sys`, `errno`, `mmap`,
+  Windows alone (`os.startfile`), and, compiling on another system than Linux and Windows, the names of `os`, `sys`, `errno`, `mmap`,
   `subprocess`, `time` and `stat`.
 - **Dynamic code** (`# snakehead: dynamic`) that reads a name which its module does not have, in CPython either, gets
   CPython's AttributeError where that runs (`module 'pkg.m' has no attribute 'x'`), with a warning when compiling; a
