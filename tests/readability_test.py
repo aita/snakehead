@@ -106,7 +106,7 @@ def main() -> int:
     for smap in sorted(args.golden.rglob("*.snkmap")):
         t, s = windows(smap)
         total, small = total + t, small + s
-    share = 100 * small / max(total, 1)
+    share = round(100 * small / max(total, 1), 1)
     long: Counter[str] = Counter()
     wrong: list[str] = []
     for path in sorted(p for p in args.golden.rglob("*") if p.suffix in (".cpp", ".cppm", ".hpp")):
