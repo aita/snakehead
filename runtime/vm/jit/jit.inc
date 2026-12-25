@@ -388,26 +388,13 @@ JH(h_more)
     return 0;
 }
 
-// an attribute's cell: the class's field of type Any at its place (else nothing is kept)
-void fill_attr(Cell* cell, Word o, std::string_view name)
-{
-    const VClass* c = script_class(o);
-    if (c == nullptr || c->image == nullptr || c->set_slot >= 0)
-        return;
-    const int i = field_of(c, name);
-    if (i < 0 || static_cast<std::size_t>(i) >= c->field_types.size()
-        || c->image->types[c->field_types[static_cast<std::size_t>(i)]].tag != T_ANY)
-        return;
-    const std::uint64_t at = c->field_offset / sizeof(Word) + static_cast<std::uint64_t>(i);
-    const auto cls = reinterpret_cast<std::uint64_t>(&c->gctype);
-    if (at <= 0xffff && (cls >> 48) == 0)
-        __atomic_store_n(&cell->place, cls | at << 48, __ATOMIC_RELEASE);
-}
 std::uint32_t dyn_word(const Image* im, const std::uint32_t* ip)
 {
     return (ip[0] & 0xff) == QDYN ? im->qslots[ip[1]]->w : ip[1];
 }
-// DYN and DYN2 of an attribute
+// DYN and DYN2 of an attribute, by the interpreter's own function and with its cache of the instruction. What
+// that says may be read or written with no more than the class compared (FieldEntry::at) goes into the
+// stencil's cell; there is no other condition here, so that the two cannot differ.
 JH(h_attr)
 {
     const std::uint32_t w = dyn_word(im, ip);
@@ -415,9 +402,20 @@ JH(h_attr)
     const bool two = (ip[0] & 0xff) == DYN2;
     Word pair[2] = {R[opB(ins)], R[two ? opC(ins) : opB(ins) + 1]};
     const std::string_view name = const_name(im, w >> 8);
-    fill_attr(cell, pair[0], name);
-    if (script_class(pair[0]) != nullptr && dyn_attr_fast(op, pair, name, nullptr, &R[opA(ins)]))
-        return raised() ? 1 : 0;
+    if (const VClass* const c = script_class(pair[0]); c != nullptr) {
+        FieldEntry own;
+        FieldEntry* e = (ip[0] & 0xff) == QDYN ? &im->qslots[ip[1]]->field : entry_at<FieldEntry>(ip + 2, c);
+        if (e == nullptr)
+            e = &own;
+        if (dyn_attr_fast(op, pair, name, e, &R[opA(ins)])) {
+            if (raised())
+                return 1;
+            const auto cls = reinterpret_cast<std::uint64_t>(&c->gctype);
+            if (e->c == c && e->at >= 0 && e->at % 8 == 0 && e->at / 8 <= 0xffff && (cls >> 48) == 0)
+                __atomic_store_n(&cell->place, cls | static_cast<std::uint64_t>(e->at / 8) << 48, __ATOMIC_RELEASE);
+            return 0;
+        }
+    }
     const Word v = dyn_exec(op, name, pair, two ? 2 : opC(ins));
     if (raised())
         return 1;
@@ -1481,11 +1479,16 @@ void loaded_after(const Image* before, const Image* now)
 void forgotten()
 {
     const std::lock_guard<std::mutex> held(cache_lock);
+    const auto reset = [](const FnCode* code) {
+        for (const auto& cell : code->cells)
+            __atomic_store_n(&cell->target, &no_target, __ATOMIC_RELEASE);
+    };
     for (const Image* i : linker.images)
         for (const Func* f : i->funcs)
             if (f->jit != nullptr)
-                for (const auto& cell : f->jit->cells)
-                    cell->target = &no_target;
+                reset(f->jit);
+    for (const auto& [f, code] : retired)   // (a frame may run it still)
+        reset(code);
     free_retired();
     if (cache.stats)
         snakehead::write_line(snakehead::Stream::err, "jit: " + std::to_string(cache.freed) + " functions' code freed, " + std::to_string(retired.size())
@@ -1522,7 +1525,7 @@ inline bool counted(const Func* f)
     return f->jit != nullptr || ready(f);
 }
 
-// When an image is loaded. SNAKEHEAD_VM_JIT: off; or a number (the calls and loop rounds before a
+// When an image is loaded. SNAKEHEAD_VM_JIT: off (or 0, no, false); or a number (the calls and loop rounds before a
 // function is compiled), "stats" or both ("stats,1")
 void start()
 {
@@ -1530,7 +1533,7 @@ void start()
     if (v == nullptr || asked)
         return;
     asked = true;
-    if (std::strcmp(v, "off") == 0) {
+    if (const std::string_view no = v; no == "off" || no == "0" || no == "no" || no == "false") {
         on = false;
         return;
     }

@@ -24,7 +24,7 @@ SNAKEHEAD_VM_JIT=stats build/vm/shvm prog.shbc        # off | N | stats | stats,
 ```
 
 `SNAKEHEAD_VM_JIT=N` compiles a function after N calls, returns into it and loop rounds (1,000
-by default; 1: at once), `off` interprets, `stats` prints what was compiled and at which instructions
+by default; 1: at once), `off`, `0`, `no` or `false` interprets, `stats` prints what was compiled and at which instructions
 compiled code was left.
 
 The stencils are compiled by build.py's `--cxx` where that is a clang, else by the `clang++` on the PATH (or
@@ -81,6 +81,7 @@ browsers, and jit.inc refuses to compile for them.
   pending; the frame's `ip` is written before each helper.
 - **Dynamic code.** Arithmetic and comparisons test for two 48-bit ints, then for floats. An
   attribute or a method call has an inline cache of the last class, in a cell of data.
+- **What each cache and each fast path of dynamic code tests** ("Guards" below).
 - **The collector** needs nothing new. VM registers are always written, and what a stencil holds
   across a helper is on the C stack, which is scanned conservatively and pins what it finds.
   Compiled code never holds the address of a heap object; a constant is read from the image's table.
@@ -102,6 +103,28 @@ browsers, and jit.inc refuses to compile for them.
   still return into such code, or be in a call from it: it waits then until no frame is that
   function's (`free_retired`). Freeing is never wrong, only slower: what is called after all is
   interpreted, and compiled again once it is hot.
+
+### Guards
+
+A cell is one word that the VM fills, and what the stencil tests is all that is tested until it is filled
+again. So a cell may only be filled with what the interpreter's own cache would do by that same test.
+
+| stencil | learnt from | it tests | on another value |
+|---|---|---|---|
+| `DGETATTR`, `DSETATTR` | `dyn_attr_fast` and its `FieldEntry` of the instruction: only a field with an `at`, one read (an Any that is no union's, a str) or written (an Any that is no union's, of a class neither frozen nor a named tuple, which does not record its fields' writes) as it is | the object's class | `h_attr`: the interpreter's functions, and the cell again |
+| `DCALL` | `dyn_direct` with the flags `D_DIRECT` alone: a script class's method, every argument by position, each parameter an Any, the result one | the object's class; the callee has code; room for a frame | `h_fill`, or the interpreter makes the call |
+| `CALLF`, `DYN` of a call (`h_callf`, `h_dyncall`), `CALLM`, `CALLV` | nothing: the function is looked up at each call | | |
+| `CALL` | the callee is in the code | the callee has code: none once it is defined anew | the interpreter, by the image's table |
+| `DGETITEM`, `DSETITEM`, `DAPPEND` | nothing | a list of Anys by its type, which a list that typed code has a copy of does not have; an int of 48 bits, in range; room | the interpreter |
+| `LSETW`, `LAPPENDW` | nothing | the same type: the static type of a list says nothing of a copy | the interpreter |
+| `DADD` and its like | nothing | two ints of 48 bits, or two of these and floats; the result fits | the interpreter |
+| `GETFK`, `SETFK` | the class's layout when the code is made | nothing: typed code | |
+
+`tests/vm_jit_test.py` runs these operations on objects of eleven kinds, a run of one and then of another, compiled
+after 1, 7, 20 and 45 calls, against the interpreter: what a cell learnt from one class meets the next. The
+first version of `h_attr` had conditions of its own, and had left out the frozen classes and the unions: a
+store into a frozen dataclass's field succeeded once it was compiled, and a union's typed dict was read as one of Anys.
+Compiling everything at the first call or nothing did not show the difference between the two.
 
 ## 3. Speed
 
