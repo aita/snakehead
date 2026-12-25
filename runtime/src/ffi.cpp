@@ -15,7 +15,6 @@
 #include <optional>
 #include <string>
 #include <unordered_set>
-#include <utility>
 #if defined(__APPLE__)
 #include <TargetConditionals.h>
 #endif
@@ -1358,7 +1357,8 @@ void dlclose(const Library* l)
         void* handle;
         {
             const std::lock_guard<snakehead::os::mutex> hold(opened.loading);
-            handle = std::exchange(opened.handle, nullptr);
+            handle = opened.handle;
+            opened.handle = nullptr;
         }
         closed = unload_library(handle, why);
     }
