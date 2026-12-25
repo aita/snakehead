@@ -249,7 +249,7 @@ python bench/host_frames/speed.py [--update]        # instructions a frame of lo
                                                     # release's (bench/README.md); the CI's job "speed"
 python tests/rejects_test.py                        # tests/rejects: the expected error at the expected place, by check and by cpp
 python tests/ffi_test.py [--cc msvc] [--cc wasm] [--modules]  # snakehead.ffi: tests/ffi against CPython's cffi (or tests/ffi/expected.json), with a library built from tests/ffi/tiny.c
-python tests/loading_test.py [--sanitize address] [--fuzz N] [--seed S]  # importlib.import_module on the VM: tests/loading as CPython, what is
+python tests/loading_test.py [--sanitize address] [--gc checked] [--fuzz N] [--seed S]  # importlib.import_module on the VM: tests/loading as CPython, what is
                                                     # refused, tests/cases as modules, whole images that lie, and damaged ones, which never end the VM
 python tests/io_test.py [--cc msvc] [--no-vm]        # tests/io: input(), a Ctrl+C while a read waits, few descriptors: as CPython
 python tests/expect_test.py [--cc msvc] [--modules] [--python EXE] [--stress]  # tests/expect: runtime checks that stop a program, at their line; CPython stops alike where marked
@@ -302,6 +302,7 @@ python tests/analyses_test.py [--compiled]          # compiler/python/: the anal
 python tests/selfhost_test.py [--compiled]          # compiler/python/: the ports (the C++ printer, the effects pass, a part of the VM's
                                                     # generator) give what the OCaml ones give, byte for byte
 python tests/vm_test.py [--corpus] [--repl]         # the register VM against CPython; the REPL's sessions (--repl: those alone)
+python tests/border_test.py [--release] [--stress]  # a program compiled to C++ with the VM in it: values passed both ways
 python tests/repl_tty_test.py [NAME ...] [--show]   # the REPL in a pseudo-terminal: keys typed, the screen compared (not on Windows)
 python tests/fuzz/fuzz.py --seeds 0:100 --out DIR [--target vm] [--target dev] [--target release] [--jobs N]
                                                     # random well-typed programs (tests/fuzz/gen.py) on CPython and on each target: a

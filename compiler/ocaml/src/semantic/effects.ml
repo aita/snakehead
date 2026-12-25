@@ -56,9 +56,13 @@ let rec value_bytes = function
    caller, so its frame must be small beside what that test keeps free (256 KiB: SPEC.md 4.3). *)
 let small_frame = 64 * 1024
 let operation_bytes = 640
-let has_small_frame (params : param list) (body : stmt list) =
+(* A frame that may be larger than what is kept free: its function tests the stack with room for it before
+   it has it, and its body is a function of its own (Decls.with_frame, SNK_LARGE_FRAME) *)
+let large_frame = 256 * 1024
+(* (counted no further than where the body's kind is known, unless [whole]) *)
+let frame_bytes ?(whole = true) (params : param list) (body : stmt list) =
   let n = ref (List.fold_left (fun n (p : param) -> n + value_bytes p.pty) 0 params) in
-  let take b = if !n <= small_frame then n := !n + b in
+  let take b = if whole || !n <= small_frame then n := !n + b in
   let rec e (x : expr) =
     (match x.e with
      | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Self | EnumMember _ | Const _ -> take (value_bytes x.ty)
@@ -73,7 +77,8 @@ let has_small_frame (params : param list) (body : stmt list) =
     List.iter e (stmt_exprs s);
     List.iter (List.iter st) (sub_blocks s) in
   List.iter st body;
-  !n <= small_frame
+  !n
+let has_small_frame params body = frame_bytes ~whole:false params body <= small_frame
 
 (* Whether a body begins no activation, its own aside: it runs nothing but operations on numbers,
    strings and the fields, elements and lengths of what it holds, each of which the runtime does

@@ -53,7 +53,7 @@ def build(out_dir: Path, *, sanitize: bool = False, tsan: bool = False) -> Path:
         _put_vswhere_on_path()
     cc = new_compiler()
     customize_compiler(cc)
-    defines = ["SNAKEHEAD_GC_DEBUG", "SNAKEHEAD_GC_MUTANTS"]
+    defines = ["SNAKEHEAD_GC_DEBUG", "SNAKEHEAD_GC_MUTANTS", "SNAKEHEAD_GC_CONSERVATIVE"]
     if cc.compiler_type == "msvc":
         if sanitize or tsan:
             raise SystemExit("--sanitize and --tsan need gcc or clang (run them in WSL or on Linux)")

@@ -240,6 +240,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   and in the VM, as in CPython where none was stored; typed code compiled to C++ raises the
   `ValueError` of SPEC.md 4.3 row 7. So a typed program may raise there and go on in the VM.
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
+- `g.send(x)` in dynamic code to a generator that delegates with `yield from` is a `TypeError` in the VM (`send() to this
+  generator by dynamic code is not supported yet`): the value has to go to a variable of the generator's own (`got = yield v`).
 - A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
   holds is the same list there, and takes no value of another type: `xs.append("a")` is a `TypeError`
   that says so, where CPython, which does not check hints, stores it. A bool stored in a `list[int]`
@@ -248,6 +250,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   This holds for a list in a list or in a tuple too, and for one that a typed function, method, property or
   generator gives; one in a typed dict (`dict[str, list[int]]`) or given to a callback refuses the change with a
   `TypeError`.
+  In the VM a list in a tuple that a typed field holds as a union (`self.g: tuple[list[int], int] | int`) refuses it too:
+  `b.g[0].append(9)` in dynamic code is a `TypeError` (`'append' of a 'list' is not supported in dynamic code yet`), where
+  CPython appends. Reading it shows what the list has now. On the C++ path reading such a field is already the `TypeError`.
 - A list made by dynamic code and given where a hint says `list[int]` (an argument, a field, an item of a
   `list[list[int]]`) cannot become a list of ints in place: typed code has a new one. By what typed code does with it:
   - it only reads it: no difference;
@@ -271,6 +276,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   name first is (`t = [1]`, `s.items = t`), though `t` is not used again.
   `s.items = [0] * x` counts as written there too: where `x` is an object whose own `__rmul__` gives back a list that it
   holds, a later change of `s.items` does not reach that list, without an error.
+- A method that an object was given itself (`a.get = f`) is called by `a.get(x)` where the class of `a` is not known (an `Any`).
+  A call whose object's class is known, `self.get(x)` in a method of the class among them, calls the class's method (a
+  subclass's method, but no function that an object or a subclass's `__init__` put there): give the function a name of its own.
 - A dict of dynamic code that typed code takes as a `dict[str, Any]` (an argument, a field, `isinstance(x, dict)`) is one
   dict for both, and takes no key but a str from then on: `d[1] = x` in dynamic code is a `TypeError`, at that store,
   that names the hint; give typed code `dict(d)` where the dict has other keys later. Where the typed code only reads its

@@ -1097,6 +1097,8 @@ struct ClassTable {
     std::uint16_t ndata = 0;
     // an object like o, its fields holding the same values (copy.copy); null: of no plain class
     Any (*clone)(const Object* o) = nullptr;
+    // whether its objects may have attributes that border::hooks alone know (a class of a VM's program)
+    bool asks = false;
 };
 template <class T>
 Any clone_object(const Object* o)
@@ -1435,6 +1437,7 @@ struct Answer {
     enum What : std::uint8_t { Nothing, Slot, ByCall, OfClass, IsMethod, Fixed, Asked } what;
     bool plain;                 // a method that takes its arguments as they come
     bool generated;             // a method that @dataclass generated
+    bool asks;                  // an object may have attributes that border::hooks know
     std::uint16_t nparams;
     std::int32_t offset;
     std::int32_t extras;        // where the object keeps the attributes set after __init__, or -1
@@ -1592,6 +1595,9 @@ bool number_attr(const Any& x, std::string_view name, Any& out);
 // An exception's args, and an OSError's errno, strerror and filename: its arguments, where it has two
 // to five of them, as CPython's OSError reads them; None otherwise
 bool exception_attr(Object* e, std::string_view name, Any& out);
+// e.args = v (`items`: v's values, a list or a tuple of Anys, asked for that name alone), and __cause__, __context__ and
+// __suppress_context__; false for another name
+bool set_exception_attr(Object* e, std::string_view name, const Any& v, const Any& items);
 struct NumberResult {
     Any value, second;
     bool pair = false;

@@ -1231,6 +1231,12 @@ void raise_kind(FaultKind kind, const char* text, std::size_t size)
 void raise_index_error() { raise_kind(FaultKind::IndexError, "list index out of range"); }
 void raise_store_index() { raise_kind(FaultKind::IndexError, "list assignment index out of range"); }
 void raise_zero_division() { raise_kind(FaultKind::ZeroDivisionError, "division by zero"); }
+void raise_assertion(const str& message)
+{
+    AssertionError* const e = make<AssertionError>();
+    set_str_args(e, message);
+    raise(e);
+}
 void raise_recursion() { raise_kind(FaultKind::RecursionError, "maximum recursion depth exceeded"); }
 
 // (generators.hpp)
@@ -1756,6 +1762,26 @@ bool detail::stack_short_slow(Context& c)
     if (c.stack_low.load(std::memory_order_relaxed) == UINTPTR_MAX)
         set_stack_low(c);
     return below_stack_low(c);
+}
+
+bool enter_room([[maybe_unused]] std::size_t bytes)
+{
+#if !defined(__EMSCRIPTEN__)
+    Context& c = ctx();
+    std::uintptr_t low = c.stack_low.load(std::memory_order_relaxed);
+    if (low == UINTPTR_MAX) {   // (another thread's sys.setrecursionlimit())
+        set_stack_low(c);
+        low = c.stack_low.load(std::memory_order_relaxed);
+    }
+    if (low == 0)
+        return true;
+    const std::uintptr_t here = stack_address(), need = (std::min)(static_cast<std::uintptr_t>(bytes), (stack_bounds.high - stack_bounds.low) / 2);
+    if (here < low || here - low < need) {
+        raise_recursion();
+        return false;
+    }
+#endif
+    return true;
 }
 
 bool detail::count_slow(Context& c)
