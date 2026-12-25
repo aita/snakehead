@@ -7919,11 +7919,15 @@ and dunder_truth fs loc (b : expr) (c : cls) =
 
 (* iter(o) and reversed(o): the iterator __iter__ (__reversed__) gives *)
 and dunder_iter fs ?(name = "__iter__") loc (b : expr) (c : cls) =
-  if name = "__iter__" && unnamed_file b && iterate_object b <> None then Option.get (iterate_object b) else
+  (* (its class's __next__ may have no hint: Iterclass's generator then has no item type) *)
+  let known (of_ : expr) (it : expr) = match it.ty with
+    | TIter _ | TGen _ -> it
+    | _ -> error loc "iterating %s: the type of its items is not known: annotate the result of its __next__" (ty_name of_.ty) in
+  if name = "__iter__" && unnamed_file b && iterate_object b <> None then known b (Option.get (iterate_object b)) else
   let it = dunder_of fs loc b c name [] ~order:[ 0 ] in
   match (it.ty, iterate_object it) with
   | (TIter _ | TGen _), _ -> it
-  | _, Some it -> it
+  | _, Some items -> known it items
   | _ -> error loc "%s of %s must give an iterator: an Iterator[T] (a generator, or iter() of something), or an object of a class with __next__" name c.cname
 
 (* x op= v where x's class has the in-place method (__iadd__): what x becomes *)
