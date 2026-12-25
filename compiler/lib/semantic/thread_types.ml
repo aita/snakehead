@@ -28,7 +28,7 @@ let nothing : string option ref = ref None
 
 let is_unshared (c : cls) =
   let g = generic_of c in
-  Syntax.Threads.atomic () && begin
+  Syntax.Threads.marked_stores () && begin
     let r = Hashtbl.mem unshared (g.cmod, g.cname) in
     Facts.note "unshared-class" (g.cmod ^ "." ^ g.cname) (fun () -> if r then "1" else "0");
     r
@@ -53,7 +53,7 @@ let program (p : program) =
   Hashtbl.reset unshared;
   nothing := None;
   let anything what = raise (Anything what) in
-  if Syntax.Threads.atomic () then try
+  if Syntax.Threads.marked_stores () then try
     if !Syntax.Threads.always then anything "every program is built as one with threads";
     if not (!Syntax.Threads.whole || !Syntax.Threads.host_keeps) then anything "a host may share any object (build(host_shares=True), or no `snakehead build`)";
     if Hashtbl.length Ffi.modules > 0 then anything "a C library may keep an object";
@@ -159,7 +159,7 @@ let program (p : program) =
 
 (* `snakehead check --opts` *)
 let report () =
-  if not (Syntax.Threads.atomic ()) then []
+  if not (Syntax.Threads.marked_stores ()) then []
   else match !nothing with
     | Some what -> [ "threads: an object of any class may be shared: " ^ what ]
     | None ->

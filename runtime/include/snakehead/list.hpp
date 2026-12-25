@@ -359,7 +359,7 @@ public:
     // under way asks for were tested at each store.)
     SNAKEHEAD_INLINE bool store_element(std::int64_t at, T value) const
     {
-        if (detail::marked_now(o_)) [[unlikely]]
+        if (marked_now()) [[unlikely]]
             return itself().store_shared(at, std::move(value));
         const auto n = static_cast<std::int64_t>(o_->items.shown_size());
         const std::int64_t i = at < 0 ? at + n : at;
@@ -486,6 +486,16 @@ public:
 #endif
     }
 
+    // Before a change in place, under racy (detail::marked_now)
+    SNAKEHEAD_INLINE bool marked_now() const noexcept
+    {
+#if defined(SNAKEHEAD_THREADS_RACY)
+        if constexpr (detail::kept_apart<T>())
+            return false;
+#endif
+        return detail::marked_now(o_);
+    }
+
     // Whether no other thread reaches it. A loop that shares nothing asks once, before it, and gives the
     // operations below the answer (Analysis.find_asks): where it is yes they are a list's of a
     // program without threads, and unchecked_asked's index is proven in range.
@@ -549,7 +559,7 @@ public:
     {
         if (!changing()) [[unlikely]]
             return;
-        if (o_->items.shown_full() || detail::marked_now(o_)) [[unlikely]] {
+        if (o_->items.shown_full() || marked_now()) [[unlikely]] {
             itself().append_full(std::move(value));
             return;
         }
@@ -580,7 +590,7 @@ public:
         if (!changing()) [[unlikely]]
             return unfilled<T>();
         const std::size_t n = o_->items.shown_size();
-        if (n == 0 || detail::marked_now(o_)) [[unlikely]]
+        if (n == 0 || marked_now()) [[unlikely]]
             return itself().pop_shared();   // (or it is empty)
         T v = Slot::get(o_->items[n - 1]);
         o_->items.pop_back_unshared();

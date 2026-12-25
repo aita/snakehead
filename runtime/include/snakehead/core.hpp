@@ -1007,9 +1007,32 @@ SNAKEHEAD_INLINE void publish(const T& v)
     }
 }
 }  // namespace detail
+#if defined(SNAKEHEAD_THREADS)
+namespace detail {
+// Whether what is kept as a T is of a class that no other thread reaches (never_shared(), below): a container of these is
+// itself reached by none, so that a change of it asks nothing. (A checked build asks all the same, and ends the program
+// where the proof has a hole. T is incomplete here and there, where the answer no is right as well.)
+template <class T>
+consteval bool kept_apart() noexcept
+{
+#if defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS)
+    return false;
+#else
+    if constexpr (std::is_pointer_v<T>)
+        return requires { typename std::remove_pointer_t<T>::never_shared_; };
+    else
+        return false;
+#endif
+}
+}  // namespace detail
+#endif
 template <class T, class H>
 SNAKEHEAD_INLINE const T& stored(const H* holder, const T& v)
 {
+#if defined(SNAKEHEAD_THREADS)
+    if constexpr (detail::kept_apart<T>())
+        return detail::only_shaded(v);
+#endif
 #if SNAKEHEAD_BIGINT
     // (a small int refers to nothing: the holder is not asked about)
     if constexpr (std::is_same_v<T, Int>)
