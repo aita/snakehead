@@ -90,12 +90,13 @@ Big Big::times(Int k) const
 {
     SNK_DEF("times", 52, Big);
 
-    list<str> comp;  SNK_ROOTS(k, comp);
+    const Big self = *this;
+    list<str> comp;  SNK_ROOTS(k, self, comp);
     for (std::int64_t i = 0; i < 50; i++) {  SNK_GC();
         comp.append(py::to_str(Int(i)));
     }
     list<str> waste = comp;
-    return {py::own::sub<1>(py::own::add<1>(this->n * k, py::len(waste)), Int(50)), !this->on};
+    return {py::own::sub<1>(py::own::add<1>(self.n * k, py::len(waste)), Int(50)), !self.on};
 }
 
 // L56: def __eq__(self, o: object) -> bool:
@@ -122,9 +123,10 @@ SNK_SMALL str Money::str_() const
     SNK_DEF("__str__", 70, str);
 
     py::Unrooted unrooted_;
+    const Money self = *this;
     // L71: return f"${self.cents / 100:.2f}"
     double truediv_1{};
-    SNK_REQUIRE(py::truediv(this->cents, 100, truediv_1), 71);
+    SNK_REQUIRE(py::truediv(self.cents, 100, truediv_1), 71);
     return py::format("$", py::fixed(truediv_1, 2));
 }
 
@@ -133,9 +135,11 @@ SNK_SMALL str Money::repr_() const
 {
     SNK_DEF("__repr__", 73, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((str) value_1);
+    py::Unrooted unrooted_;
+    const Money self = *this;  SNK_ROOTS(self, (str) value_1);
     // L74: return f"Money({self.cents})"
-    str value_1 = py::format("Money(", this->cents, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(74);
+    str value_1 = py::format("Money(", self.cents, ")");
+            SNK_KEEP(value_1); SNK_DROP(self); SNK_CHECK_GC(74);
     return value_1;
 }
 

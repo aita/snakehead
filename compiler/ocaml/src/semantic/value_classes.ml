@@ -108,6 +108,8 @@ let shape (c : A.classdef) =
   else
     let member (s : A.stmt) = match s.s with
       | A.FunctionDef f when List.mem f.fname refused_methods -> Some ("it defines " ^ f.fname, Some s.sloc)
+      | A.FunctionDef { decorators; _ } when List.exists (fun (d : A.expr) -> match d.desc with A.Attribute (_, ("setter" | "deleter")) -> true | _ -> false) decorators ->
+        Some ("it has a property that is stored to", Some s.sloc)
       | A.FunctionDef f when f.fname <> "__init__" -> Option.map (fun l -> ("a field is assigned outside __init__", Some l)) (stores_own f)
       | A.FunctionDef _ | A.Pass | A.AnnAssign ({ desc = A.Name _; _ }, _, None, _) -> None
       | _ when is_docstring s -> None
@@ -145,10 +147,20 @@ let moving = function
   | CFunc n -> List.mem n [ "snakehead::to_tuple"; "snakehead::sorted_by"; "snakehead::list_min_by"; "snakehead::list_max_by"; "snakehead::map_iter"; "snakehead::filter_iter" ]
   | CForm -> false
 
+(* Whether a == b or a != b of two objects of [c] calls a method of the class that takes the other as it is: not one that
+   takes an `object`, for which it would be boxed. *)
+let compares_itself op (c : cls) =
+  let takes name = match find_method c name with Some { msig = { params = [ p ]; _ }; _ } -> p.pty <> TAny | _ -> false in
+  match op with
+  | A.Eq -> takes "__eq__"
+  | A.NotEq -> takes "__eq__" && find_method c "__ne__" = None
+  | _ -> false
+
 let own_text (c : cls) = find_method c "__repr__" <> None
 
 let choose (p : program) (units : unit_ list) : (string * string) list =
   report := [];
+  (* (a frozen dataclass too that is an object now, and would be a value once each class of its fields is one: [frozen]) *)
   let live : (string * string, cls * A.loc) Hashtbl.t = Hashtbl.create 8 in
   let key (c : cls) = let g = generic_of c in (g.cmod, g.cname) in
   let classes = program_classes p in
@@ -167,7 +179,17 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
                 | Ok _ when k.subclasses <> [] -> say (key k) s.sloc (Object ("it has a subclass", None))
                 | Ok _ -> Hashtbl.replace live (key k) (k, s.sloc))
             | _ -> ()) u.ast.body) units;
+  let frozen = ref [] in
   if Hashtbl.length live > 0 then begin
+    List.iter (fun (c : cls) ->
+        if c.frozen && (not c.value) && c.base = None && c.tparams = [] && c.origin = None && c.chost = None && not c.cbuiltin && not (Stdmods.is_std_module c.cmod) then
+          frozen := c :: !frozen) classes;
+    let rec settle () =
+      let is_one (k : cls) = Hashtbl.mem live (key k) || List.memq k !frozen in
+      let left = List.filter (fun (c : cls) -> List.for_all (fun (f : field) -> match f.fty with TClass k -> k.value || is_one k | t -> is_value_ty t) c.fields) !frozen in
+      if List.length left < List.length !frozen then (frozen := left; settle ()) in
+    settle ();
+    List.iter (fun (c : cls) -> Hashtbl.replace live (key c) (c, c.cloc)) !frozen;
     let is_live (c : cls) = Hashtbl.mem live (key c) in
     let drop at why (c : cls) =
       match Hashtbl.find_opt live (key c) with
@@ -183,20 +205,35 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
       | TDict (k, v) | TDictView (_, k, v) -> named k @ named v
       | TFunc (ps, r) -> List.concat_map named (r :: ps)
       | t -> classes_in_ty [] t in
-    let within t = List.filter is_live (named t) in
+    (* ... and those in the fields of the classes it names whose ==, hash() and text are made of their fields' (a dataclass's,
+       a NamedTuple's); [stop]: a class that has its own *)
+    let within ?(stop = fun _ -> false) t =
+      let seen = ref [] in
+      let rec go (c : cls) =
+        let c = generic_of c in
+        if not (List.memq c !seen) then begin
+          seen := c :: !seen;
+          if not (stop c) then begin
+            let rec up (k : cls) = if k.dataclass then List.iter (fun (f : field) -> List.iter go (named f.fty)) k.fields; Option.iter up k.base in
+            up c;
+            List.iter go c.subclasses
+          end
+        end in
+      List.iter go (named t);
+      List.filter is_live !seen in
     let mentions t = within t <> [] in
     let lose loc why t = List.iter (drop (here loc) why) (within t) in
     let direct = function TClass c | TOptional (TClass c) when is_live c -> Some c | _ -> None in
     (* the classes that something else than a local or a parameter holds: too much to copy past 32 bytes *)
     let held : (string * string, string * A.loc) Hashtbl.t = Hashtbl.create 8 in
-    let holds loc t = List.iter (fun c -> if not (Hashtbl.mem held (key c)) then Hashtbl.replace held (key c) (!cur_mod, loc)) (within t) in
+    let holds loc t = List.iter (fun c -> if not (Hashtbl.mem held (key c)) then Hashtbl.replace held (key c) (!cur_mod, loc)) (List.filter is_live (named t)) in
     let holds_items loc t = match t with TClass _ | TOptional (TClass _) -> () | t -> holds loc t in
 
     let rec expr (x : expr) =
       let l = x.loc in
       holds_items l x.ty;
       let refuse why = List.iter (fun (y : expr) -> lose l why y.ty) (children x); lose l why x.ty in
-      let text why (y : expr) = List.iter (fun c -> if not (own_text c) then drop (here l) why c) (within y.ty) in
+      let text why (y : expr) = List.iter (fun c -> if not (own_text c) then drop (here l) why c) (within ~stop:own_text y.ty) in
       (match x.e with
        | Local _ | Self | None_ | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | EnumMember _ | Const _ -> ()
        | Field _ | IfExp _ | ListLit _ | TupleLit _ | Pack _ | IsNone _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _
@@ -212,9 +249,9 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
          (match (op, a.ty, b.ty) with
           | (A.Add | A.Mult), (TList _ | TTuple _ | TTupleOf _ | TInt), (TList _ | TTuple _ | TTupleOf _ | TInt) -> ()
           | _ -> refuse "an operator is used on it")
-       | Compare (_, a, b) ->
+       | Compare (op, a, b) ->
          (match (a.ty, b.ty) with
-          | TClass c, TClass d when is_live c && c == d && find_method c "__eq__" <> None -> ()
+          | TClass c, TClass d when is_live c && c == d && compares_itself op c -> ()
           | _ -> refuse "it is compared by identity, or in a container")
        | Truth y -> (match y.ty with TList _ | TDict _ | TSet _ | TTuple _ | TTupleOf _ -> () | _ -> refuse "it is used as a condition")
        | Format ps -> List.iter (function FLit _ | FFixed _ -> () | FValue y -> text "its default text is shown" y) ps
@@ -229,7 +266,7 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
     and call l refuse text (x : expr) callee xs =
       match callee with
       | Func { extern = None; _ } | Method { mhost = None; _ } | Super { mhost = None; _ } -> ()
-      | Ctor (c, _) when c.chost = None && (not c.cbuiltin) && c.ckind = CKPlain && c.targs = [] && not (subclass c Exceptions.base_exc) -> ()
+      | Ctor (c, _) when c.chost = None && (not c.cbuiltin) && (c.ckind = CKPlain || c.ckind = CKNamedTuple) && c.targs = [] && not (subclass c Exceptions.base_exc) -> ()
       | Func _ | Method _ | Super _ -> refuse "a function of a host's takes it"
       | Ctor _ -> refuse "it is given to a class that may show its identity"
       | Generic (_, ts) | GenericMethod (_, ts) -> List.iter (lose l "a generic function takes it") ts; refuse "a generic function takes it"
@@ -302,14 +339,6 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
     let rec value_field = function
       | TClass c when is_live c -> true
       | t -> is_value_ty t in
-    let changed = ref true in
-    while !changed do
-      changed := false;
-      List.iter (fun (_, ((c : cls), _)) ->
-          match List.find_opt (fun (f : field) -> not (value_field f.fty)) c.fields with
-          | Some f -> enter_mod c.cmod; drop (here f.floc) (Printf.sprintf "its field %s is no value" f.fname) c; changed := true
-          | None -> ()) (List.of_seq (Hashtbl.to_seq live))
-    done;
     (* the size, as C++ lays the struct out; past 32 bytes a copy costs more than a pointer where something holds the objects *)
     let rec layout (c : cls) =
       let size, align = List.fold_left (fun (at, most) (f : field) ->
@@ -321,25 +350,33 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
             | _ -> (8, 8) in
           ((at + a - 1) / a * a + n, max most a)) (0, 1) c.fields in
       ((size + align - 1) / align * align, align) in
-    List.iter (fun (k, ((c : cls), _)) ->
-        let size = fst (layout c) in
-        if size > 64 then drop None (Printf.sprintf "it has %d bytes, more than 64" size) c
-        else if size > 32 then
-          match Hashtbl.find_opt held k with
-          | Some at -> drop (Some at) (Printf.sprintf "it has %d bytes, more than 32, and is held by more than locals and parameters" size) c
-          | None -> ()) (List.of_seq (Hashtbl.to_seq live));
-    (* (one that is too big was a field of another) *)
-    changed := true;
-    while !changed do
-      changed := false;
+    let all () = List.of_seq (Hashtbl.to_seq live) in
+    let rec settle () =
+      let before = Hashtbl.length live in
       List.iter (fun (_, ((c : cls), _)) ->
-          if List.exists (fun (f : field) -> not (value_field f.fty)) c.fields then begin
-            drop None "a field's class is an object" c; changed := true
-          end) (List.of_seq (Hashtbl.to_seq live))
-    done;
+          Option.iter (fun (f : field) -> enter_mod c.cmod; drop (here f.floc) (Printf.sprintf "its field %s is no value" f.fname) c)
+            (List.find_opt (fun (f : field) -> not (value_field f.fty)) c.fields)) (all ());
+      List.iter (fun (k, ((c : cls), _)) ->
+          if List.for_all (fun (f : field) -> value_field f.fty) c.fields then
+            let size = fst (layout c) in
+            if size > 64 then drop None (Printf.sprintf "it has %d bytes, more than 64" size) c
+            else if size > 32 then
+              match Hashtbl.find_opt held k with
+              | Some at -> drop (Some at) (Printf.sprintf "it has %d bytes, more than 32, and is held by more than locals and parameters" size) c
+              | None -> ()) (all ());
+      (* a frozen dataclass that must stay an object, and would be a value by its fields alone *)
+      List.iter (fun (c : cls) ->
+          if not (is_live c) && List.for_all (fun (f : field) -> value_field f.fty) c.fields then
+            List.iter (fun (f : field) -> List.iter (drop None (Printf.sprintf "%s, a frozen dataclass that holds it, must stay an object" c.cname))
+                (List.filter is_live (named f.fty))) c.fields) !frozen;
+      if Hashtbl.length live < before then settle () in
+    settle ();
     Hashtbl.iter (fun k (c, loc) -> say k loc (Value (fst (layout c)))) live
   end;
-  Hashtbl.fold (fun k _ acc -> k :: acc) live [] |> List.sort compare
+  Hashtbl.fold (fun k ((c : cls), _) acc -> if List.memq c !frozen then acc else k :: acc) live [] |> List.sort compare
+
+(* Why no class is looked at, where that is so: for the report *)
+let off = ref None
 
 (* The second check failed: every class is an object *)
 let gave_up why =
@@ -349,7 +386,8 @@ let gave_up why =
 let lines () =
   let file m = Option.value (Hashtbl.find_opt mod_files m) ~default:m in
   let all = List.sort_uniq compare (List.map (fun ((m, n), (loc : A.loc), v) -> (file m, loc.line, n, v)) !report) in
-  List.map (fun (f, line, n, v) ->
+  (match !off with Some why when !enabled -> [ "no ordinary class is held by value: " ^ why ] | _ -> [])
+  @ List.map (fun (f, line, n, v) ->
       Printf.sprintf "%s:%d: %s is %s" f line n
         (match v with
          | Value size -> Printf.sprintf "held by value (%d bytes)" size

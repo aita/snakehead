@@ -3182,10 +3182,20 @@ and load_program_once ~again ~project source : program =
     Syntax.Timing.phase "analyses" (fun () -> Passes.analyse ~trial:!Anys.trial p);
     p in
   let p = checked () in
-  let seen_whole = !Value_classes.enabled && Value_classes.setting () <> Some "off" && (not !Anys.trial) && (not (Project.has_host project))
-                   && project.register = Project.Reg_none && not !Syntax.Threads.on
-                   && Hashtbl.length Types.dynamic_mods = 0 && Hashtbl.length Types.mixed_mods = 0 in
-  Value_classes.report := [];
+  (* why the compiler does not see all that may be done with an object *)
+  let module V = Value_classes in
+  let unseen =
+    let dynamic = Hashtbl.fold (fun m () acc -> Option.value (Hashtbl.find_opt mod_pynames m) ~default:m :: acc) Types.dynamic_mods []
+                  @ Hashtbl.fold (fun m _ acc -> Option.value (Hashtbl.find_opt mod_pynames m) ~default:m :: acc) Types.mixed_mods [] in
+    let shown = List.filter (fun m -> m.[0] <> '_') (List.sort_uniq compare dynamic) in
+    if V.setting () = Some "off" then Some "SNAKEHEAD_VALUE_CLASSES=off"
+    else if Project.has_host project || project.register <> Project.Reg_none then Some "the program has a host"
+    else if !Syntax.Threads.on then Some "the program has threads"
+    else if dynamic <> [] then Some ("the program has dynamic code (" ^ String.concat ", " shown ^ ")")
+    else None in
+  let seen_whole = !V.enabled && (not !Anys.trial) && unseen = None in
+  V.off := unseen;
+  V.report := [];
   let p =
     if not seen_whole then p
     else match Syntax.Timing.phase "value classes" (fun () ->

@@ -66,10 +66,18 @@ Everything else drops the class. What that covers, by name:
 - **Identity**: `is`, `id()`, `==`, `!=` and `hash()` of a class that defines none, weak references. Also `in`, `index()`, `count()`, `remove()`,
   `==` of two containers and dict keys and set members, **even where the class defines `__eq__`**: CPython asks for identity first, so an
   object is found in a list although its `__eq__` answers False.
+- **In what holds it**: a dataclass's or a NamedTuple's `==`, `hash()` and text ask those of its fields, so what would drop the class
+  drops it where such a one with it in a field is compared, looked for, a key or shown.
 - **The address**: `print()`, `str()`, `repr()` and an f-string of a class without a `__repr__`, or of a container of its objects.
 - **Losing its type**: into an `Any`, an `object`, a Protocol, a type parameter; `type()`, `getattr()`, the class itself as a value;
   `copy`, `dataclasses`.
 - **Unpickling** does not exist yet; `pickle`'s table of classes will have to drop the class.
+
+**A frozen dataclass that holds one.** `@dataclass(frozen=True) class B: v: V` is an object while `V` is one, and would be a value with
+it, its own `is`, `in` and keys with it. So each such class goes through the walk and the limit of size as `V` does, and is in the
+report; where it must stay an object, `V` does.
+
+A property that is stored to, and an `__eq__` or `__ne__` whose other operand stays an `object` (it would be boxed), drop the class as well.
 
 ## Size
 
@@ -118,7 +126,8 @@ app.py:40: Body is an object: a field is assigned outside __init__ (app.py:77)
 app.py:60: Key is an object: a built-in that may show its identity takes it (app.py:91)
 ```
 
-`snakehead build --explain` prints the same lines. A class that must stay a value is written `@dataclass(frozen=True)`: then a store
+`snakehead build --explain` prints the same lines. Where the compiler does not look, a line says why (`import copy` alone brings in dynamic code):
+`no ordinary class is held by value: the program has dynamic code (copy)`. A class that must stay a value is written `@dataclass(frozen=True)`: then a store
 is an error and not a loss of speed ([classes.md](../classes.md) says so).
 
 ## Cost
@@ -135,5 +144,6 @@ users, as any change of a class's layout does. In the dev profile the classes ar
   by the checker, so a gap in the walk there ends in the first check's program. The silent ones are the containers of a class with an
   `__eq__` of its own (`in`, `index()`, `count()`, `remove()`, a key, a member, `==` of two lists or tuples): each prints another line or
   raises. `Typed` (`type(v)`), `Holds` and `Text` show nothing: the first is kept without need, the others have a field that is no value.
-- `tests/checks/values`: the report of both. The golden files of both are written with `--values`.
+- `tests/cases/value_classes_held.py`: what holds one.
+- `tests/checks/values`: the report of the three. Their golden files are written with `--values`.
 - `corpus_test.py` and `expect_test.py` build with `SNAKEHEAD_VALUE_CLASSES=check`: 85 classes of the test programs are values.
