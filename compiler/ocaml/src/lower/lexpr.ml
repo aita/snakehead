@@ -542,9 +542,11 @@ let callee_name = function
   | Ctor (c, _) -> String.lowercase_ascii c.cname
   | Builtin _ -> "tmp"
 
-(* A method's C++ name: the dunder methods the runtime calls by fixed names, operators. Keep
-   in sync with Names.member_stems, which escapes a program's names spelled as these. *)
+(* A method's C++ name: the dunder methods the runtime calls by fixed names, operators (a C++ operator takes one
+   operand, with no default: a method that takes more has an ordinary name). Keep in sync with Names.member_stems, which
+   escapes a program's names spelled as these. *)
 let method_cpp_name (m : meth) =
+  let binary = match m.msig.params with [ { pdefault = None; _ } ] -> true | _ -> false in
   match m.mname with
   | "__enter__" -> "enter_"
   | "__exit__" -> "exit_"
@@ -556,10 +558,10 @@ let method_cpp_name (m : meth) =
   | "__hash__" -> "hash_"
   | "__post_init__" -> "post_init_"
   | "__init__" -> "init_"   (* two-phase construction's second phase *)
-  | "__add__" -> "operator+"
-  | "__sub__" -> "operator-"
-  | "__mul__" -> "operator*"
-  | "__truediv__" -> "operator/"
+  | "__add__" when binary -> "operator+"
+  | "__sub__" when binary -> "operator-"
+  | "__mul__" when binary -> "operator*"
+  | "__truediv__" when binary -> "operator/"
   | n -> Semantic.Names.cpp n
 
 (* -- calls ------------------------------------------------------------------------ *)
