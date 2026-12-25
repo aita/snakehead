@@ -1,0 +1,4 @@
+bad: may raise IndexError; may allocate: line 9 allocates a list
+key: may raise KeyError; may allocate: line 14 allocates a dict
+gen: noraise; may allocate: line 17 is a generator, whose call allocates its frame
+main: may raise ValueError, IndexError, RuntimeError, KeyError; may allocate: line 24 makes an executor, which allocates

@@ -9,6 +9,6 @@ file unpack_changed_twice.impl.cpp unpack_changed_twice.py
 44 10 a |= b
 46 11 b -= {i}
 51 12 print([sorted(s) for s in sets])
-f 23 64 5 main
-67 15 main()
-f 68 75 1 <module>
+f 23 65 5 main
+68 15 main()
+f 69 76 1 <module>

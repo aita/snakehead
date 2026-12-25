@@ -68,6 +68,7 @@ let assigns op =
 let root_fn = "snakehead::shadow::root<"
 let unroot_fn = "snakehead::shadow::unroot<"
 let starts p s = String.length s >= String.length p && String.sub s 0 (String.length p) = p
+let is_unfilled f = starts "snakehead::unfilled<" f   (* (a temporary that holds nothing yet: Lexpr.unfilled) *)
 let is_root_fn s = starts root_fn s || starts unroot_fn s || starts "snakehead::shadow::root_moved<" s
 let root k x = C.Call (C.Id (Printf.sprintf "%s%d>" root_fn k), [ C.Id frame_name; x ])
 let unroot k = C.Call (C.Id (Printf.sprintf "%s%d>" unroot_fn k), [ C.Id frame_name ])
@@ -166,7 +167,7 @@ let kept_vars (vars : Hir.var list) =
    no collection runs in one. *)
 let is_access f =
   match f with
-  | "snakehead::load" | "snakehead::load_global" | "snakehead::load_own_global" | "snakehead::store" | "snakehead::store_global" | "snakehead::store_set_field"
+  | "snakehead::load" | "snakehead::load_global" | "snakehead::load_own_global" | "snakehead::store" | "snakehead::store_own" | "snakehead::store_global" | "snakehead::store_set_field"
   | "snakehead::still_object" | "snakehead::set_field" | "snakehead::get_field" | "snakehead::get_field_d" -> Syntax.Threads.atomic_fields ()
   | _ -> false
 
@@ -204,13 +205,13 @@ let () = List.iter (fun f -> Hashtbl.replace no_room ("snakehead::" ^ f) ())
       "floordiv64"; "mod64"; "rshift64"; "own::low_bits"; "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
       "math::sqrt"; "math::sin"; "math::cos"; "math::tan"; "math::atan2"; "math::fabs"; "math::isnan"; "math::isinf"; "math::pow"; "math::hypot"; "math::exp";
       "fixed_add"; "fixed_sub"; "fixed_mul"; "fixed_and"; "fixed_or"; "fixed_xor"; "fixed_neg"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod" ]
-let no_room_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "context"; "set" ]
+let no_room_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "context"; "set"; "put" ]
 (* those with a form that puts the result in their last argument *)
 let result_last = Hashtbl.create 16
 let () = List.iter (fun f -> Hashtbl.replace result_last ("snakehead::" ^ f) ())
     [ "div"; "truediv"; "mod"; "floordiv"; "lshift"; "rshift"; "lshift_masked"; "own::mod"; "own::floordiv"; "floordiv64"; "mod64"; "lshift64";
       "rshift64"; "pow64"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod" ]
-let quiet_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "set_asked"; "context"; "append"; "set" ]
+let quiet_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "set_asked"; "context"; "append"; "set"; "put" ]
 
 (* the name without its last template arguments: "snakehead::fixed_add<T>" *)
 let bare f = match String.index_opt f '<' with Some i when f.[String.length f - 1] = '>' -> String.sub f 0 i | _ -> f
@@ -219,6 +220,9 @@ let bare f = match String.index_opt f '<' with Some i when f.[String.length f - 
    its that may make a big int is then followed by a safe point, as a loop's is preceded by one:
    what it makes is made again at every depth. *)
 let on_cycle = ref false
+
+(* an element, or one value of a tuple that is one, read into the last argument: list::item as a function *)
+let reads_item f = let f = bare f in f = "snakehead::item_u64" || f = "snakehead::item_part"
 
 (* The operations of dynamic code (snakehead/dynamic.hpp): each that may run the program's code or
    allocate any amount has its safe point inside. These do neither. *)
@@ -263,13 +267,13 @@ let rec calls_but (skip : C.expr -> bool) (e : C.expr) =
   match e with
   | C.Id s -> opaque s
   | C.Line _ | C.Rows _ -> false
-  | C.Call (C.Id f, _) when is_root_fn f -> false
+  | C.Call (C.Id f, _) when is_root_fn f || is_unfilled f -> false
   | C.Call (C.Id f, xs) when is_access f -> List.exists go xs
   | C.Lined (k, a) when k = C.mark_bulk || k = C.mark_int || k = C.mark_enter -> not (skip e) || go a
   | C.Call (C.Dot (a, "index"), []) -> go a   (* a union's member, not a list's index(x) *)
-  (* a character of a str compared: nothing allocated, as for s[i] of a list (at_asked: Lexpr) *)
-  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) -> go s || List.exists go xs
-  | C.Call (C.Id "snakehead::text_has", xs) -> List.exists go xs
+  (* a character of a str compared: nothing allocated, as for s[i] of a list (at_asked, item: Lexpr) *)
+  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "item" | "item_asked" | "item_proven" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) -> go s || List.exists go xs
+  | C.Call (C.Id f, xs) when f = "snakehead::text_has" || reads_item f -> List.exists go xs
   | C.Call (g, xs) -> not (skip g) || (match g with C.Id _ | C.Lined (_, C.Id _) -> false | _ -> go g) || List.exists go xs
   | C.Bin (_, a, b) | C.Index (a, b) -> go a || go b
   | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
@@ -289,10 +293,11 @@ let rec allocates_any (e : C.expr) =
   | C.Line _ -> false
   | C.Rows _ -> true
   | C.Call (C.Id f, xs) when is_root_fn f -> !in_roots && List.exists go xs
+  | C.Call (C.Id f, []) when is_unfilled f -> false
   | C.Lined (k, _) when k = C.mark_bulk || k = C.mark_int -> true
   | C.Call (C.Dot (a, "index"), []) -> go a
-  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) -> go s || List.exists go xs
-  | C.Call (C.Id "snakehead::text_has", xs) -> List.exists go xs
+  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "item" | "item_asked" | "item_proven" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) -> go s || List.exists go xs
+  | C.Call (C.Id f, xs) when f = "snakehead::text_has" || reads_item f -> List.exists go xs
   | C.Call (g, xs) -> not (roomless g) || (match g with C.Id _ | C.Lined (_, C.Id _) -> false | _ -> go g) || List.exists go xs
   | C.Bin (_, a, b) | C.Index (a, b) -> go a || go b
   | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
@@ -354,7 +359,7 @@ let sub_stmts (x : C.stmt) =
   | C.If (_, a, d) -> a @ d
   | C.Check (_, s) -> [ s ]
   | C.While (_, a) | C.For (_, a) | C.ForEach (_, _, _, a) | C.Block a | C.Switch (_, a) -> a
-  | C.TryGuard (a, hs, o, fin) -> a @ List.concat_map (fun (_, _, _, h) -> h) hs @ Option.value o ~default:[] @ Option.value fin ~default:[]
+  | C.TryGuard (a, hs, o, fin) -> a @ List.concat_map (fun (_, _, h) -> h) hs @ Option.value o ~default:[] @ Option.value fin ~default:[]
   | C.WithGuard (_, _, _, a, c, _) -> a @ c
   | _ -> []
 
@@ -448,7 +453,7 @@ let needed ~(params : string list) (body : C.stmt list) =
   and sub_blocks (x : C.stmt) = match x.st with
     | C.If (_, a, d) -> [ a; d ]
     | C.While (_, a) | C.For (_, a) | C.ForEach (_, _, _, a) | C.Block a | C.Switch (_, a) -> [ a ]
-    | C.TryGuard (a, hs, o, fin) -> a :: List.map (fun (_, _, _, h) -> h) hs @ Option.to_list o @ Option.to_list fin
+    | C.TryGuard (a, hs, o, fin) -> a :: List.map (fun (_, _, h) -> h) hs @ Option.to_list o @ Option.to_list fin
     | C.WithGuard (_, _, _, a, c, _) -> [ a; c ]
     | C.Check (_, s) -> [ [ s ] ]
     | _ -> [] in
@@ -549,7 +554,7 @@ let rec hoist_all (xs : C.stmt list) : C.stmt list =
       | C.Block a -> C.Block (go a)
       | C.Switch (c, a) -> C.Switch (c, go a)
       | C.TryGuard (a, hs, o, fin) ->
-        C.TryGuard (go a, List.map (fun (t, v, q, h) -> (t, v, q, go h)) hs, Option.map go o, Option.map go fin)
+        C.TryGuard (go a, List.map (fun (t, v, h) -> (t, v, go h)) hs, Option.map go o, Option.map go fin)
       | C.WithGuard (m, t, v, a, c, l) -> C.WithGuard (m, t, v, go a, go c, l)
       | st -> st) } in
   List.concat_map (fun x -> List.map (fun (h : C.stmt) ->
@@ -600,6 +605,7 @@ let rec step_safe_points (xs : C.stmt list) : C.stmt list =
     | C.ExprS (C.Bin ("=", p, C.Call (C.Id f, [ _; r ]))) when is_stored f && place p && made r -> Some p
     (* a program with threads (Lexpr.stores): the place read again as any other is *)
     | C.ExprS (C.Call (C.Id "snakehead::store", ([ p; r ] | [ _; p; r ]))) when place p && made (value r) -> Some (C.Call (C.Id "snakehead::load", [ p ]))
+    | C.ExprS (C.Call (C.Id "snakehead::store_own", [ p; r ])) when place p && made r -> Some p
     | C.ExprS (C.Bin ("=", p, r)) when place p && made r -> Some p
     | C.Decl ("snakehead::Int", n, C.Eq r) when made r -> Some (C.Id n)
     | _ -> None in
@@ -648,7 +654,7 @@ and safe_points ~in_loop ~linear ~passed (xs : C.stmt list) : C.stmt list * bool
           after := p; C.Block a
         | C.Switch (c, a) -> C.Switch (c, fst (safe_points ~in_loop ~linear:false ~passed:false a))
         | C.TryGuard (a, hs, o, fin) ->
-          C.TryGuard (sub a, List.map (fun (t, v, q, h) -> (t, v, q, sub h)) hs, Option.map sub o, Option.map sub fin)
+          C.TryGuard (sub a, List.map (fun (t, v, h) -> (t, v, sub h)) hs, Option.map sub o, Option.map sub fin)
         | C.WithGuard (m, t, v, a, c, l) -> C.WithGuard (m, t, v, sub a, sub c, l)
         | st -> st) } in
     passed := linear && !after;
@@ -781,7 +787,7 @@ let quiet_checks (body : C.stmt list) : C.stmt list =
       | C.ForEach (t, n, r, a) -> [ { x with C.st = C.ForEach (t, n, r, go a) } ]
       | C.Block a -> [ { x with C.st = C.Block (go a) } ]
       | C.TryGuard (a, hs, o, fin) ->
-        [ { x with C.st = C.TryGuard (go a, List.map (fun (t, v, q, h) -> (t, v, q, go h)) hs, Option.map go o, Option.map go fin) } ]
+        [ { x with C.st = C.TryGuard (go a, List.map (fun (t, v, h) -> (t, v, go h)) hs, Option.map go o, Option.map go fin) } ]
       | C.WithGuard (m, t, v, a, c, l) -> [ { x with C.st = C.WithGuard (m, t, v, go a, go c, l) } ]
       | _ -> [ x ] in
     in_roots := true;
@@ -834,7 +840,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
           | C.Check (_, s) -> decls [ s ]
           | C.While (_, a) | C.For (_, a) | C.Block a | C.Switch (_, a) -> decls a
           | C.TryGuard (a, hs, o, fin) ->
-            decls a; List.iter (fun (_, _, _, h) -> decls h) hs; Option.iter decls o; Option.iter decls fin
+            decls a; List.iter (fun (_, _, h) -> decls h) hs; Option.iter decls o; Option.iter decls fin
           | C.WithGuard (_, t, v, a, c, _) ->
             (match v with
              | Some _ when not (scalar t) ->
@@ -910,7 +916,12 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         let add v = if v <> "this" && slotted v && not (List.mem v !acc) then acc := v :: !acc in
         let rec go (e : C.expr) = match e with
           | C.Call (C.Id f, xs) when is_root_fn f -> List.iter go xs
-          | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) | C.Call (C.Id "snakehead::text_has", s :: xs) -> go s; List.iter go xs   (* by value *)
+          (* an element read into the last argument *)
+          | C.Call (((C.Dot (_, ("item" | "item_asked" | "item_proven")) | C.Id _) as g), xs) when (match g with C.Id f -> reads_item f | _ -> true) ->
+            (match g with C.Dot (s, _) -> go s | _ -> ());
+            List.iter go xs;
+            (match List.rev xs with C.Id v :: _ -> add v | _ -> ())
+          | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) | C.Call (C.Id "snakehead::text_has", s :: xs) -> go s; List.iter go xs   (* by value *)
           | C.Call (C.Dot (C.Id v, _), xs) when in_place v ->
             add v;
             List.iter (fun (a : C.expr) -> (match a with C.Id v | C.Un ("&", C.Id v) -> add v | _ -> ()); go a) xs
@@ -1052,10 +1063,14 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
       let rec blk ?held ~later (xs : C.stmt list) =
         let rec go = function
           | [] -> []
-          | (x, gone) :: rest ->
+          | ((x : C.stmt), gone) :: rest ->
             let after = later || List.exists (fun (x, _) -> stmt_collects x) rest in
+            (* (a temporary that the next statement gives its value, tested: stored after that one) *)
+            let given = match (x.st, rest) with
+              | C.Decl (_, name, (C.Brace [] | C.Eq (C.Call (C.Id _, []) | C.Id "nullptr") as i)), ({ C.st = C.Test (C.TRequire (ok, _)); _ }, _) :: _ when (match i with C.Eq (C.Call (C.Id f, [])) -> is_unfilled f | _ -> true) -> slotted name && List.mem name (outs ok)
+              | _ -> false in
             (* (x first: the names it binds are those the rest means) *)
-            let x = st ~later:after x in
+            let x = match st ~later:after x with d :: _ when given -> [ d ] | x -> x in
             x @ List.map (fun v -> C.s (C.ExprS (unroot (index v)))) gone @ go rest in
         go (ends ?held ~later xs)
       and one (x : C.stmt) = match st ~later:true x with [ y ] -> y | ys -> { x with st = C.Block ys }
@@ -1094,7 +1109,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         | C.Switch (c, a) -> [ { x with st = C.Switch (ex c, blk a) } ]
         | C.TryGuard (a, hs, o, fin) ->
           let a = blk a in
-          let hs = List.map (fun (t, v, q, h) -> (t, v, q, hiding v (fun () -> blk h))) hs in
+          let hs = List.map (fun (t, v, h) -> (t, v, hiding v (fun () -> blk h))) hs in
           let o = Option.map blk o in
           let fin = Option.map blk fin in
           [ { x with st = C.TryGuard (a, hs, o, fin) } ]

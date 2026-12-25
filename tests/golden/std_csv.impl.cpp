@@ -102,6 +102,7 @@ void read()
         SNK_SAFEPOINT(19);
         snakehead::print(row);
         snakehead::shadow::root<0>(snk_roots_, row);
+        SNK_CHECK(20);
     }
     snakehead::shadow::root<0>(snk_roots_, row);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -132,6 +133,7 @@ void read()
     snakehead::list<snakehead::str> _next_1 = r->snk_u_ZuZunext_Zu();
     SNK_CHECK(22);
     snakehead::print(_next_1);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
     ::snk::csv::Reader_Zusnk_iterate* Reader_snk_iterate_2 = snakehead::make<::snk::csv::Reader_Zusnk_iterate>(r->snk_u_ZuZuiter_Zu());
     snakehead::shadow::root<4>(snk_roots_, Reader_snk_iterate_2);
@@ -141,6 +143,7 @@ void read()
         SNK_SAFEPOINT(23);
         snakehead::print(row);
         snakehead::shadow::root<0>(snk_roots_, row);
+        SNK_CHECK(24);
     }
     snakehead::shadow::root<0>(snk_roots_, row);
     snakehead::shadow::unroot<4>(snk_roots_);
@@ -178,6 +181,7 @@ void read()
         SNK_SAFEPOINT(25);
         snakehead::print(row);
         snakehead::shadow::root<0>(snk_roots_, row);
+        SNK_CHECK(26);
     }
     snakehead::shadow::root<0>(snk_roots_, row);
     snakehead::shadow::unroot<6>(snk_roots_);
@@ -215,6 +219,7 @@ void read()
         SNK_SAFEPOINT(27);
         snakehead::print(row);
         snakehead::shadow::root<0>(snk_roots_, row);
+        SNK_CHECK(28);
     }
     snakehead::shadow::root<0>(snk_roots_, row);
     snakehead::shadow::unroot<8>(snk_roots_);
@@ -306,6 +311,7 @@ void read()
     snakehead::shadow::root<13>(snk_roots_, snk_h_comp_29_43);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_24 = snakehead::list<snakehead::list<snakehead::str>>{snakehead::list<snakehead::str>{"\"a\"b"},
@@ -360,9 +366,15 @@ void read()
                     snakehead::print(snk_h_comp_32_23);
                     snakehead::shadow::root<19>(snk_roots_, snk_h_comp_32_23);
                     snakehead::shadow::unroot<19>(snk_roots_);
+                    SNK_CHECK(32);
                 },
                 snakehead::except<::snk::csv::_core::Error>([&](::snk::csv::_core::Error* e) {
-                    snakehead::print(snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L34: print(e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(34);
+                    snakehead::print(tmp_1);
+                    SNK_CHECK(34);
                 }));
             SNK_PASS
         }
@@ -379,7 +391,8 @@ void write()
               snakehead::shadow::ErasedWide, snakehead::Int, ::snk::csv::_writer::Writer*,
               ::snk::csv::_writer::Writer*, ::snk::csv::_writer::Writer*,
               ::snk::csv::_writer::Writer*, ::snk::csv::_writer::Writer*,
-              snakehead::shadow::ErasedWide, snakehead::str, ::snk::csv::_writer::Writer*);
+              snakehead::shadow::ErasedWide, snakehead::str, ::snk::csv::_writer::Writer*,
+              snakehead::str);
     Out* out_ = snakehead::init_rooted(snakehead::make<Out>());
     snakehead::shadow::root<0>(snk_roots_, out_);
     SNK_CHECK(38);
@@ -607,6 +620,7 @@ void write()
             SNK_SAFEPOINT(55);
             snakehead::print(snakehead::repr(part));
             snakehead::shadow::root<11>(snk_roots_, part);
+            SNK_CHECK(56);
         }
     }
     snakehead::try_(
@@ -642,7 +656,16 @@ void write()
             snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::csv::_core::Error>([&](::snk::csv::_core::Error* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L60: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<13>(snk_roots_, tmp_1);
+            SNK_CHECK(60);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<13>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<13>(snk_roots_);
+            SNK_CHECK(60);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -657,8 +680,8 @@ void dicts()
     SNK_ROOTS(depth_.context(), snakehead::stack<::snk::csv::DictWriter>,
               snakehead::stack<::snk::csv::DictWriter>, ::snk::csv::DictReader*,
               snakehead::dict<snakehead::str, snakehead::str>,
-              ::snk::csv::DictReader_Zusnk_iterate*, Out*, ::snk::csv::DictWriter*,
-              ::snk::csv::DictWriter*);
+              ::snk::csv::DictReader_Zusnk_iterate*, snakehead::str, snakehead::str, snakehead::str,
+              Out*, ::snk::csv::DictWriter*, snakehead::str, ::snk::csv::DictWriter*);
     snakehead::stack<::snk::csv::DictWriter> dictwriter_obj;
     snakehead::shadow::root<0>(snk_roots_, dictwriter_obj);
     snakehead::stack<::snk::csv::DictWriter> dictwriter_obj_1;
@@ -694,6 +717,7 @@ void dicts()
     snakehead::dict<snakehead::str, snakehead::str> _next_1 = reader->snk_u_ZuZunext_Zu();
     SNK_CHECK(65);
     snakehead::print(_next_1);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, snakehead::str> row = snakehead::unset<snakehead::dict<snakehead::str, snakehead::str>>();
     snakehead::shadow::root<3>(snk_roots_, row);
@@ -703,14 +727,31 @@ void dicts()
         snakehead::shadow::root<3>(snk_roots_, row);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(66);
-        snakehead::print(row["name"], row["age"], snakehead::repr(row["city"]));
+        // L67: print(row["name"], row["age"], repr(row["city"]))
+        snakehead::str item_1{};
+        SNK_REQUIRE(row.item("name", item_1), 67);
+        snakehead::shadow::root<5>(snk_roots_, item_1);
+        snakehead::str item_2{};
+        SNK_REQUIRE(row.item("age", item_2), 67);
+        snakehead::shadow::root<6>(snk_roots_, item_2);
+        snakehead::str item_3{};
+        SNK_REQUIRE(row.item("city", item_3), 67);
+        snakehead::shadow::root<7>(snk_roots_, item_3);
+        snakehead::print(item_1, item_2, snakehead::repr(item_3));
+        snakehead::shadow::root<5>(snk_roots_, item_1);
+        snakehead::shadow::root<6>(snk_roots_, item_2);
+        snakehead::shadow::root<7>(snk_roots_, item_3);
+        snakehead::shadow::unroot<5>(snk_roots_);
+        snakehead::shadow::unroot<6>(snk_roots_);
+        snakehead::shadow::unroot<7>(snk_roots_);
+        SNK_CHECK(67);
     }
     snakehead::shadow::root<3>(snk_roots_, row);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(66);
     Out* out_ = snakehead::init_rooted(snakehead::make<Out>());
-    snakehead::shadow::root<5>(snk_roots_, out_);
+    snakehead::shadow::root<8>(snk_roots_, out_);
     SNK_CHECK(68);
     snakehead::shadow::safe_point();
     ::snk::csv::DictWriter* w = snakehead::init_rooted(dictwriter_obj.make(),
@@ -735,7 +776,7 @@ void dicts()
                                                        std::monostate>{std::in_place_index<1>},
                                                        std::variant<bool,
                                                        std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<6>(snk_roots_, w);
+    snakehead::shadow::root<9>(snk_roots_, w);
     SNK_CHECK(69);
     snakehead::shadow::safe_point();
     w->writeheader();
@@ -754,7 +795,16 @@ void dicts()
             SNK_CHECK(74);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L76: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<10>(snk_roots_, tmp_1);
+            SNK_CHECK(76);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<10>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(76);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -780,14 +830,15 @@ void dicts()
                                                        std::monostate>{std::in_place_index<0>, ::snk::csv::_core::QUOTE_NONNUMERIC},
                                                        std::variant<bool,
                                                        std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<7>(snk_roots_, n);
+    snakehead::shadow::root<11>(snk_roots_, n);
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
     n->writerow<snakehead::Int>(snakehead::dict<snakehead::str,
                                 snakehead::Int>{{"k", 1}, {"v", 2}, {"w", 3}});
     SNK_CHECK(78);
     snakehead::print(out_->parts);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(79);
     snakehead::shadow::safe_point();
 }
 
@@ -800,7 +851,8 @@ void snk_h_top()
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>,
               snakehead::list<snakehead::list<snakehead::str>>, snakehead::list<snakehead::str>,
               ::snk::csv::Reader*, ::snk::csv::Reader_Zusnk_iterate*, snakehead::shadow::ErasedWide,
-              snakehead::str, snakehead::shadow::ErasedWide, snakehead::Int, ::snk::csv::Reader*);
+              snakehead::str, snakehead::str, snakehead::shadow::ErasedWide, snakehead::Int,
+              snakehead::Int, ::snk::csv::Reader*, snakehead::str);
     ::snk::csv::snk_h_init();
     snakehead::shadow::safe_point();
     ::snk::std_csv::LINES = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
@@ -891,6 +943,7 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(86);
     snakehead::shadow::safe_point();
     ::snk::csv::_core::unregister_dialect("pipes");
     SNK_CHECK(87);
@@ -906,9 +959,12 @@ void snk_h_top()
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
-                    ::snk::csv::reader(snakehead::iter_list(snakehead::list<snakehead::str>()),
-                                       std::variant<::snk::csv::_core::Dialect*,
-                                       snakehead::str>{std::in_place_index<1>, ::snk::std_csv::name},
+                    // L90: csv.reader([], name)
+                    snakehead::Iterator<snakehead::str>* csvfile = snakehead::iter_list(snakehead::list<snakehead::str>());
+                    snakehead::str name_1 = ::snk::std_csv::name;
+                    snakehead::shadow::root<7>(snk_roots_, name_1);
+                    ::snk::csv::reader(csvfile, std::variant<::snk::csv::_core::Dialect*,
+                                       snakehead::str>{std::in_place_index<1>, name_1},
                                        std::variant<snakehead::str,
                                        std::monostate>{std::in_place_index<1>},
                                        std::variant<snakehead::str,
@@ -922,19 +978,25 @@ void snk_h_top()
                                        std::variant<snakehead::Int,
                                        std::monostate>{std::in_place_index<1>}, std::variant<bool,
                                        std::monostate>{std::in_place_index<1>});
+                    snakehead::shadow::unroot<7>(snk_roots_);
                     SNK_CHECK(90);
                 },
                 snakehead::except<::snk::csv::_core::Error>([&](::snk::csv::_core::Error* e) {
-                    snakehead::print(snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L92: print(e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(92);
+                    snakehead::print(tmp_1);
+                    SNK_CHECK(92);
                 }));
             SNK_PASS
         }
     }
     {
         auto&& snk_held_28 = snakehead::list<snakehead::Int>{0, 1};
-        snakehead::shadow::root<7>(snk_roots_, snk_held_28);
+        snakehead::shadow::root<8>(snk_roots_, snk_held_28);
         for (snakehead::Int n_item_1 : snk_held_28) {
-            snakehead::shadow::root<8>(snk_roots_, n_item_1);
+            snakehead::shadow::root<9>(snk_roots_, n_item_1);
             snakehead::shadow::safe_point();
             ::snk::std_csv::n = n_item_1;
             SNK_SAFEPOINT(93);
@@ -943,8 +1005,10 @@ void snk_h_top()
                 [&] {
                     SNK_FRAME(void);
                     // L95: csv.reader([], delimiter=",,") if n == 0 else csv.reader([], delimiter='"')
+                    snakehead::Int n_1 = ::snk::std_csv::n;
+                    snakehead::shadow::root<10>(snk_roots_, n_1);
                     ::snk::csv::Reader* value_1;
-                    if (::snk::std_csv::n == 0) {
+                    if (n_1 == 0) {
                         ::snk::csv::Reader* reader_2 = ::snk::csv::reader(snakehead::iter_list(snakehead::list<snakehead::str>()),
                                                                           std::variant<::snk::csv::_core::Dialect*,
                                                                           snakehead::str>{std::in_place_index<1>, "excel"},
@@ -965,7 +1029,7 @@ void snk_h_top()
                                                                           std::variant<bool,
                                                                           std::monostate>{std::in_place_index<1>});
                         SNK_CHECK(95);
-                        snakehead::shadow::root<9>(snk_roots_, value_1 = reader_2);
+                        snakehead::shadow::root<11>(snk_roots_, value_1 = reader_2);
                     } else {
                         ::snk::csv::Reader* reader_3 = ::snk::csv::reader(snakehead::iter_list(snakehead::list<snakehead::str>()),
                                                                           std::variant<::snk::csv::_core::Dialect*,
@@ -987,14 +1051,21 @@ void snk_h_top()
                                                                           std::variant<bool,
                                                                           std::monostate>{std::in_place_index<1>});
                         SNK_CHECK(95);
-                        snakehead::shadow::root<9>(snk_roots_, value_1 = reader_3);
+                        snakehead::shadow::root<11>(snk_roots_, value_1 = reader_3);
                     }
-                    value_1;
-                    snakehead::shadow::unroot<9>(snk_roots_);
+                    snakehead::shadow::unroot<11>(snk_roots_);
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::TypeError, snakehead::ValueError>([&](snakehead::Exception* e) {
-                    snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
-                                     snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L97: print(type(e).__name__, e)
+                    snakehead::str snk_u_1 = snakehead::type_attr_name(snakehead::type_of(e));
+                    snakehead::shadow::root<12>(snk_roots_, snk_u_1);
+                    snakehead::str tmp_2 = snakehead::exception_str(e);
+                    SNK_CHECK(97);
+                    snakehead::print(snk_u_1, tmp_2);
+                    snakehead::shadow::root<12>(snk_roots_, snk_u_1);
+                    snakehead::shadow::unroot<12>(snk_roots_);
+                    SNK_CHECK(97);
                 }));
             SNK_PASS
         }
@@ -1004,6 +1075,7 @@ void snk_h_top()
                                                                             std::monostate>{std::in_place_index<1>});
     SNK_CHECK(98);
     snakehead::print(field_size_limit_1);
+    SNK_CHECK(98);
     snakehead::shadow::safe_point();
 }
 

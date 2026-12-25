@@ -1,0 +1,13 @@
+It.__init__: noraise; noalloc
+It.__iter__: noraise; noalloc
+It.__next__: may raise StopIteration; may allocate: line 19 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+It._snk_iterate: noraise; may allocate: line 15 creates a generator, which allocates its frame
+f: noraise; may allocate: line 25 allocates a list
+odd: noraise; noalloc
+add: noraise; may allocate: line 35 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+adder: noraise; may allocate: line 40 makes a function value, which allocates
+main: may raise ValueError; may allocate: line 44 allocates a list
+It__snk_iterate: noraise; may allocate: line 15 is a generator, whose call allocates its frame
+$init: may raise ValueError; may allocate: line 65 calls main, which allocates a list (line 44)
+$start: may raise ValueError; may allocate: line 65 calls $init, which calls main, which allocates a list (line 44)
+lambda (line 40): noraise; may allocate: line 40 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates

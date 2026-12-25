@@ -109,8 +109,7 @@ bool guarded::snk_h_step(snakehead::Int& out)
         // L74: for c in inventory.guarded(stocks):
         guarded_1 = snakehead::make<::snk::inventory::guarded>(stocks);
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { snakehead::close_generator(guarded_1); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -212,9 +211,9 @@ snakehead::Int take_all(snakehead::list<::snk::inventory::Stock*> stocks, snakeh
                 s->take(n);
                 SNK_CHECK(40);
             },
-            snakehead::quiet(snakehead::except<::snk::inventory::StockError>([&](::snk::inventory::StockError*) {
+            snakehead::except<::snk::inventory::StockError>([&](::snk::inventory::StockError*) {
                 failures += 1;
-            })));
+            }));
         SNK_PASS
     }
     return snakehead::small(failures);
@@ -265,6 +264,7 @@ void main()
         snakehead::str describe_1 = s->describe();
         SNK_CHECK(52);
         snakehead::print(describe_1);
+        SNK_CHECK(52);
     }
     // L53: print(total_area(shapes), geometry.shapes.spread(shapes))
     double total_area_1 = ::snk::geometry::shapes::total_area(shapes);
@@ -301,6 +301,7 @@ void main()
     snakehead::print(take_all_1, left);
     snakehead::shadow::root<9>(snk_roots_, left);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
     // L57: print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW < Priority.HIGH)
     snakehead::str Kind_label_1 = ::snk::inventory::Kind_label(::snk::inventory::Kind::FOOD);
@@ -319,6 +320,7 @@ void main()
                      enum_value_(::snk::inventory::Priority::LOW) < enum_value_(::snk::inventory::Priority::HIGH));
     snakehead::shadow::root<10>(snk_roots_, Kind_label_1);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     // L58: print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT, inventory.LIMIT)
     snakehead::Int pick_1 = ::snk::inventory::pick<snakehead::Int>(snakehead::list<snakehead::Int>{10, 20, 30},
@@ -330,6 +332,7 @@ void main()
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(58);
     snakehead::print(pick_1, pick_2, ::snk::inventory::LIMIT, ::snk::inventory::LIMIT);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
     // L59: print(capped(9), capped(2))
     snakehead::Int capped_1 = ::snk::zoo::capped(9);
@@ -337,6 +340,7 @@ void main()
     snakehead::Int capped_2 = ::snk::zoo::capped(2);
     SNK_CHECK(59);
     snakehead::print(capped_1, capped_2);
+    SNK_CHECK(59);
     snakehead::shadow::safe_point();
     snakehead::Int c;
     snakehead::shadow::root<11>(snk_roots_, c);
@@ -351,6 +355,7 @@ void main()
                 SNK_SAFEPOINT(60);
                 snakehead::print("first", c);
                 snakehead::shadow::root<11>(snk_roots_, c);
+                SNK_CHECK(61);
                 break;
             }
             snakehead::shadow::root<11>(snk_roots_, c);
@@ -394,6 +399,7 @@ void main()
     snakehead::print(snakehead::list_sum(seen));
     snakehead::shadow::root<16>(snk_roots_, seen);
     snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
     ::snk::zoo::guarded* guarded_3 = snakehead::make<::snk::zoo::guarded>(stocks);
     snakehead::shadow::root<17>(snk_roots_, guarded_3);
@@ -407,6 +413,7 @@ void main()
                 SNK_SAFEPOINT(65);
                 snakehead::print("wrapped", c);
                 snakehead::shadow::root<11>(snk_roots_, c);
+                SNK_CHECK(66);
                 break;
             }
             snakehead::shadow::root<11>(snk_roots_, c);

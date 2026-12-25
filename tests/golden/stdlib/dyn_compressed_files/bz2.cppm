@@ -176,25 +176,25 @@ void snk_h_init();
 
 // the names of class _Bz2Decoder for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Bz2Decoder_p_fields_[] = {
-    {"_stream", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<::snk::_bz2::BZ2Decompressor*>(static_cast<Bz2Decoder_*>(o)->_stream)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Bz2Decoder_*>(o)->_stream = snakehead::dyn::to_object<::snk::_bz2::BZ2Decompressor>(v, false); }},
+    {"_stream", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<::snk::_bz2::BZ2Decompressor*>(static_cast<Bz2Decoder_*>(o)->_stream)); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_object<::snk::_bz2::BZ2Decompressor>(v, false); if (snakehead::raised()) return; static_cast<Bz2Decoder_*>(o)->_stream = x; }},
 };
 inline const snakehead::dyn::Param snk_dyn_Bz2Decoder_p_params1_[] = {{"data", 0, false}, {"max_length", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Bz2Decoder_p_params6_[] = {{"data", 0, false}, {"max_length", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Bz2Decoder_p_methods_[] = {
     {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Bz2Decoder_*>(o)->init_(); return snakehead::Any(); }},
-    {"decompress", snk_dyn_Bz2Decoder_p_params1_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Bz2Decoder_*>(o)->decompress(snakehead::dyn::to_bytes(a[0]), snakehead::dyn::to_int(a[1]))); }},
+    {"decompress", snk_dyn_Bz2Decoder_p_params1_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_bytes(a[0]); const auto a1_ = snakehead::dyn::to_int(a[1]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<Bz2Decoder_*>(o)->decompress(a0_, a1_)); }},
     {"ended", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Bz2Decoder_*>(o)->ended()); }},
     {"needs_input", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Bz2Decoder_*>(o)->needs_input()); }},
     {"unused_data", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Bz2Decoder_*>(o)->unused_data()); }},
     {"another", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Bz2Decoder_*>(o)->another()); }},
-    {"follows", snk_dyn_Bz2Decoder_p_params6_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<Bz2Decoder_*>(o)->follows(snakehead::dyn::to_bytes(a[0]), snakehead::dyn::to_int(a[1]))); }},
+    {"follows", snk_dyn_Bz2Decoder_p_params6_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_bytes(a[0]); const auto a1_ = snakehead::dyn::to_int(a[1]); if (snakehead::raised()) return snakehead::Any(); return snakehead::dyn::boxed(static_cast<Bz2Decoder_*>(o)->follows(a0_, a1_)); }},
 };
 inline const snakehead::dyn::ClassTable snk_dyn_Bz2Decoder_p_{&Bz2Decoder_::descriptor, snk_dyn_Bz2Decoder_p_fields_, 1, snk_dyn_Bz2Decoder_p_methods_, 7, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Bz2Decoder_>()))); }, "_Bz2Decoder.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Bz2Decoder_>};
 inline const bool snk_dyn_Bz2Decoder_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Bz2Decoder_p_);
 
 // the names of class BZ2File for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_BZ2File_fields_[] = {
-    {"_compressor", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<::snk::_bz2::BZ2Compressor*>(static_cast<BZ2File*>(o)->_compressor)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<BZ2File*>(o)->_compressor = snakehead::dyn::to_object<::snk::_bz2::BZ2Compressor>(v, true); }},
+    {"_compressor", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<::snk::_bz2::BZ2Compressor*>(static_cast<BZ2File*>(o)->_compressor)); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_object<::snk::_bz2::BZ2Compressor>(v, true); if (snakehead::raised()) return; static_cast<BZ2File*>(o)->_compressor = x; }},
 };
 inline const snakehead::dyn::Param snk_dyn_BZ2File_params0_[] = {{"filename", 0, false}, {"mode", 0, true}, {"compresslevel", 2, true}};
 inline const snakehead::dyn::Param snk_dyn_BZ2File_params2_[] = {{"data", 0, false}};
@@ -203,10 +203,10 @@ inline const snakehead::dyn::Param snk_dyn_BZ2File_params5_[] = {{"size", 0, tru
 inline const snakehead::dyn::Method snk_dyn_BZ2File_methods_[] = {
     {"__init__", snk_dyn_BZ2File_params0_, 3, nullptr},
     {"__enter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BZ2File*>(o)->enter_()); }},
-    {"_packed", snk_dyn_BZ2File_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BZ2File*>(o)->_packed(snakehead::dyn::to_bytes(a[0]))); }},
+    {"_packed", snk_dyn_BZ2File_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_bytes(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<BZ2File*>(o)->_packed(a0_)); }},
     {"_rest", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BZ2File*>(o)->_rest()); }},
-    {"readline", snk_dyn_BZ2File_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<BZ2File*>(o)->readline((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")))); }},
-    {"readlines", snk_dyn_BZ2File_params5_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<BZ2File*>(o)->readlines((snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None"))), "list[bytes]"); }},
+    {"readline", snk_dyn_BZ2File_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<BZ2File*>(o)->readline(a0_)); }},
+    {"readlines", snk_dyn_BZ2File_params5_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")); if (snakehead::raised()) return snakehead::Any(); return snakehead::dyn::box_list(static_cast<BZ2File*>(o)->readlines(a0_), "list[bytes]"); }},
 };
 inline const snakehead::dyn::Param snk_dyn_BZ2File_init_[] = {{"filename", 0, false}, {"mode", 0, true}, {"compresslevel", 2, true}};
 inline const snakehead::dyn::ClassTable snk_dyn_BZ2File_{&BZ2File::descriptor, snk_dyn_BZ2File_fields_, 1, snk_dyn_BZ2File_methods_, 6, nullptr, 0, nullptr, snk_dyn_BZ2File_init_, 3, nullptr, "BZ2File.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<BZ2File>};

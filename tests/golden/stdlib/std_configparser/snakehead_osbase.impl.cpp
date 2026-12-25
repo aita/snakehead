@@ -1550,11 +1550,11 @@ snakehead::str Environ::repr_()
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_183_25);
     {
-        auto&& snk_held_84 = _data.items();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_84);
-        for (auto snk_held_83 : snk_held_84) {
-            snakehead::shadow::root<3>(snk_roots_, snk_held_83);
-            auto& [snk_h_v_key_183_25, snk_h_v_value_183_25] = snk_held_83;
+        auto&& snk_held_82 = _data.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_82);
+        for (auto snk_held_81 : snk_held_82) {
+            snakehead::shadow::root<3>(snk_roots_, snk_held_81);
+            auto& [snk_h_v_key_183_25, snk_h_v_value_183_25] = snk_held_81;
             snk_h_comp_183_25.append(snakehead::format(snakehead::repr(snk_h_v_key_183_25), ": ",
                                                        snakehead::repr(snk_h_v_value_183_25)));
         }
@@ -1665,15 +1665,16 @@ void Environ::update(snakehead::dict<snakehead::str, snakehead::str> other)
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, other);
     {
-        auto&& snk_held_86 = other.items();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_86);
-        for (auto snk_held_85 : snk_held_86) {
-            snakehead::shadow::root<3>(snk_roots_, snk_held_85);
-            auto& [key, value] = snk_held_85;
+        auto&& snk_held_84 = other.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_84);
+        for (auto snk_held_83 : snk_held_84) {
+            snakehead::shadow::root<3>(snk_roots_, snk_held_83);
+            auto& [key, value] = snk_held_83;
             snk_u_ZuZusetitem_Zu(key, value);
             SNK_CHECK(219);
         }
     }
+    SNK_CHECK(218);
 }
 
 }  // namespace snk::snakehead_osbase

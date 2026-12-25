@@ -46,8 +46,8 @@ Raises.__le__: may raise ValueError; noalloc
 Raises.__gt__: may raise ValueError; noalloc
 Raises.__ge__: may raise ValueError; noalloc
 largest: may raise IndexError; may allocate: line 118 allocates a list
-$init: may raise IndexError, ValueError, TypeError; may allocate: line 124 allocates a list
-$start: may raise IndexError, ValueError, TypeError; may allocate: line 4 calls $init, which allocates a list (line 124)
+$init: may raise NameError, IndexError, ValueError, TypeError; may allocate: line 124 allocates a list
+$start: may raise NameError, IndexError, ValueError, TypeError; may allocate: line 4 calls $init, which allocates a list (line 124)
 lambda (line 144): noraise; noalloc
 lambda (line 145): noraise; noalloc
 lambda (line 149): noraise; noalloc

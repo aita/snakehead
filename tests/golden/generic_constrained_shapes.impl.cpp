@@ -76,6 +76,7 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, h);
     snakehead::shadow::safe_point();
     snakehead::print(h->twice<snakehead::Int>(5), h->twice<double>(1.5));
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
     // L57: print(h.pair(2, "v"), h.pair(0.5, 3, n=4))
     snakehead::Int pair_1 = h->pair<snakehead::Int, snakehead::str>(2, "v", 1);
@@ -86,6 +87,7 @@ void main()
     SNK_CHECK(57);
     snakehead::print(pair_1, pair_2);
     snakehead::shadow::root<6>(snk_roots_, pair_1);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     // L58: print(Plain().mix(3, [1]), Plain().mix(2.5, "s"))
     snakehead::Int mix_1 = plain_obj.make()->mix<snakehead::Int, snakehead::list<snakehead::Int>>(3,
@@ -98,6 +100,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(mix_1, mix_2);
     snakehead::shadow::root<7>(snk_roots_, mix_1);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
     Box<snakehead::Int>* b = snakehead::init(box_obj.make(), 3);
     snakehead::shadow::root<8>(snk_roots_, b);
@@ -107,6 +110,7 @@ void main()
     snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(60);
     snakehead::print(bump_1);
+    SNK_CHECK(60);
     snakehead::shadow::safe_point();
     Box<double>* c = snakehead::init(box_obj_1.make(), 1.5);
     snakehead::shadow::root<9>(snk_roots_, c);
@@ -130,6 +134,7 @@ void main()
         SNK_SAFEPOINT(63);
         snakehead::print(v);
         snakehead::shadow::root<10>(snk_roots_, v);
+        SNK_CHECK(64);
     }
     snakehead::shadow::root<10>(snk_roots_, v);
     snakehead::shadow::unroot<11>(snk_roots_);

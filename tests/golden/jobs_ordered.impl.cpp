@@ -53,6 +53,7 @@ snakehead::list<snakehead::Int> count(snakehead::str name, snakehead::Int n)
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::print_with(" ", "; ", name, "starts");
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> out_;
     snakehead::shadow::root<1>(snk_roots_, out_);
@@ -84,6 +85,7 @@ snakehead::list<snakehead::Int> count(snakehead::str name, snakehead::Int n)
             SNK_SAFEPOINT(18);
             snakehead::print_with(" ", i_big_1 < n - 1 ? " " : "\n", i_big_1);
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
+            SNK_CHECK(19);
             out_.append(i_big_1 * i_big_1);
         }
         snakehead::shadow::safe_point();
@@ -95,6 +97,7 @@ snakehead::list<snakehead::Int> count(snakehead::str name, snakehead::Int n)
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
                 snakehead::print_with(" ", i < n - 1 ? " " : "\n", i);
+                SNK_CHECK(19);
                 out_.append(snakehead::Int(i) * snakehead::Int(i));
             }
         }
@@ -109,6 +112,7 @@ snakehead::Int check(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("check", n);
+    SNK_CHECK(25);
     if (static_cast<std::int64_t>(n.low_bits() & 1ULL) == 1) {
         // L27: raise Odd(n)
         Odd* odd_1 = snakehead::init(snakehead::make<Odd>(), n);
@@ -211,9 +215,12 @@ void main()
                 snakehead::Int tmp_3 = c->result();
                 SNK_CHECK(41);
                 snakehead::print("half", tmp_3);
+                SNK_CHECK(41);
             },
             snakehead::except<Odd>([&](Odd* err) {
+                SNK_FRAME(void);
                 snakehead::print("odd", err->n);
+                SNK_CHECK(43);
             }));
         SNK_PASS
     }
@@ -232,6 +239,7 @@ void main()
         snakehead::print(snakehead::list_sum(tmp_4));
         snakehead::shadow::root<11>(snk_roots_, tmp_4);
         snakehead::shadow::unroot<11>(snk_roots_);
+        SNK_CHECK(45);
     }
     snakehead::shadow::unroot<3>(snk_roots_);
     // L46: print(a.result())
@@ -239,6 +247,7 @@ void main()
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(46);
     snakehead::print(tmp_5);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
 }
 

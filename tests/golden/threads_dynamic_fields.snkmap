@@ -85,12 +85,12 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 569 with _counter_lock:
 361 572 if target != "":
-362 573 return f"Thread-{n} ({target})"
-365 574 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 573 return f"Thread-{n} ({target})"
+371 574 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic_fields.cppm threads_dynamic_fields.py
 20 8 class Node:
 g 73
@@ -107,47 +107,47 @@ file threads_dynamic_fields.impl.cpp threads_dynamic_fields.py
 f 23 41 11 __init__
 63 21 def work(o, k, bad):
 92 22 values = [k, float(k), "s" * (k + 1), (k, k), [k], None, 10**20 + k, Node(k)]
-147 23 for i in range(2000):
-149 24 o.v = values[i % 8]
-151 25 v = o.v
-153 26 t = type(v).__name__
-157 27 if t not in ("int", "float", "str", "tuple", "list", "NoneType", "Node"):
-158 28 bad.append(t)
-164 29 if t == "tuple" and v[0] != v[1]:
-177 30 bad.append(v)
-182 31 if t == "str" and v.strip("s") != "":
-194 32 bad.append(v)
-199 33 if t == "Node" and v.v not in range(4):
-216 34 bad.append("node")
-221 35 setattr(o, "name", str(k) * 3)
-233 36 if getattr(o, "name") not in ("n", "000", "111", "222", "333"):
-241 37 bad.append("name")
-245 38 o.next = values[7]
-248 39 o.n = 10**25 + k
-255 40 o.f = float(k)
-260 41 o.s = str(k) * 20
-266 42 o.xs = [k, k]
-271 43 if o.n % 10**25 not in range(4) or o.f > 3.0 or len(set(o.s)) != 1 or len(set(o.xs)) != 1:
-318 44 bad.append("typed")
-324 45 if o.next.v not in range(4):
-338 46 bad.append("next")
-342 47 Node.count = k
-346 48 if o.count not in range(4):
-372 49 bad.append("count")
-f 64 377 21 work
-380 52 def main():
-391 53 o = Node(0)
-395 54 bad = []
-397 55 ts = [threading.Thread(target=work, args=([o][0], k, bad)) for k in range(4)]
-429 56 for t in ts:
-434 57 t.start()
-437 58 for t in ts:
-442 59 t.join()
-446 60 print(bad[:5], len(bad), type(o.next).__name__, len(o.s))
-f 381 469 52 main
-472 5 import threading
-479 0 
-482 9 count = 0
-485 63 main()
-f 473 487 1 <module>
-490 5 import threading
+148 23 for i in range(2000):
+150 24 o.v = values[i % 8]
+152 25 v = o.v
+154 26 t = type(v).__name__
+158 27 if t not in ("int", "float", "str", "tuple", "list", "NoneType", "Node"):
+159 28 bad.append(t)
+165 29 if t == "tuple" and v[0] != v[1]:
+178 30 bad.append(v)
+183 31 if t == "str" and v.strip("s") != "":
+195 32 bad.append(v)
+200 33 if t == "Node" and v.v not in range(4):
+217 34 bad.append("node")
+222 35 setattr(o, "name", str(k) * 3)
+238 36 if getattr(o, "name") not in ("n", "000", "111", "222", "333"):
+246 37 bad.append("name")
+250 38 o.next = values[7]
+253 39 o.n = 10**25 + k
+260 40 o.f = float(k)
+265 41 o.s = str(k) * 20
+275 42 o.xs = [k, k]
+281 43 if o.n % 10**25 not in range(4) or o.f > 3.0 or len(set(o.s)) != 1 or len(set(o.xs)) != 1:
+328 44 bad.append("typed")
+334 45 if o.next.v not in range(4):
+348 46 bad.append("next")
+352 47 Node.count = k
+356 48 if o.count not in range(4):
+384 49 bad.append("count")
+f 64 389 21 work
+392 52 def main():
+405 53 o = Node(0)
+409 54 bad = []
+411 55 ts = [threading.Thread(target=work, args=([o][0], k, bad)) for k in range(4)]
+453 56 for t in ts:
+458 57 t.start()
+461 58 for t in ts:
+466 59 t.join()
+470 60 print(bad[:5], len(bad), type(o.next).__name__, len(o.s))
+f 393 494 52 main
+497 5 import threading
+504 0 
+507 9 count = 0
+510 63 main()
+f 498 512 1 <module>
+515 5 import threading

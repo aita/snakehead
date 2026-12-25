@@ -279,9 +279,9 @@ template <Shape_protocol Shape_s> double safe_area(Shape_s s)
             SNK_CHECK(99);
             result = area_1;
         },
-        snakehead::quiet(snakehead::except<TooBig>([&](TooBig*) {
+        snakehead::except<TooBig>([&](TooBig*) {
             result = -1.0;
-        })));
+        }));
     SNK_PASS
     return result;
 }

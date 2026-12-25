@@ -16,19 +16,20 @@ g 27
 44 46 self.radix = 2
 45 47 self.rounds = 1
 49 49 def __repr__(self) -> str:
-54 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
-55 51 f"min_exp={self.min_exp}, min_10_exp={self.min_10_exp}, dig={self.dig}, mant_dig={self.mant_dig}, "
-56 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
-88 21 def _platform() -> str: ...
-99 58 def _sys_getdefaultencoding() -> str:
-101 60 return "utf-8"
-111 68 def _sys_exit(status: int | str | None = None, /) -> None:
-115 75 sys.exit(status)
-120 24 _sys_platform: str = _platform()
-123 25 _sys_byteorder: str = "little"
-124 26 _sys_maxunicode: int = 0x10FFFF
-125 55 _sys_float_info = float_info()
-129 24 _sys_platform: str = _platform()
+58 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
+59 51 f"min_exp={self.min_exp}, min_10_exp={self.min_10_exp}, dig={self.dig}, mant_dig={self.mant_dig}, "
+60 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
+61 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
+94 21 def _platform() -> str: ...
+105 58 def _sys_getdefaultencoding() -> str:
+107 60 return "utf-8"
+117 68 def _sys_exit(status: int | str | None = None, /) -> None:
+121 75 sys.exit(status)
+126 24 _sys_platform: str = _platform()
+129 25 _sys_byteorder: str = "little"
+130 26 _sys_maxunicode: int = 0x10FFFF
+131 55 _sys_float_info = float_info()
+135 24 _sys_platform: str = _platform()
 file std_sys.cppm std_sys.py
 file std_sys.impl.cpp std_sys.py
 23 7 def leave(how: Callable[[int | str | None], None]) -> None:
@@ -36,20 +37,20 @@ file std_sys.impl.cpp std_sys.py
 f 25 35 7 leave
 38 11 def main() -> None:
 44 12 print(sys.platform in ("linux", "darwin", "win32", "emscripten"), sys.byteorder, sys.maxunicode, sys.getdefaultencoding())
-48 13 print(sys.float_info.epsilon, sys.float_info.max, sys.float_info.min, sys.float_info.dig, sys.float_info.mant_dig)
-54 14 print(sys.float_info)
-56 16 print("new", sys.version_info.major, sys.version_info[1], sys.version_info < (3, 0))
-58 17 if sys.platform == "win32":
-59 18 print("windows"[:0], end="")
-62 19 try:
-65 20 leave(sys.exit)
-l 63 67
-71 22 print("exit", e.code)
-l 68 78
-79 19 try:
-81 23 sys.exit(0)
-f 39 82 11 main
-85 1 """sys: platform, float_info, version_info and exit as a value."""
-92 26 main()
-f 86 94 1 <module>
-97 1 """sys: platform, float_info, version_info and exit as a value."""
+49 13 print(sys.float_info.epsilon, sys.float_info.max, sys.float_info.min, sys.float_info.dig, sys.float_info.mant_dig)
+57 14 print(sys.float_info)
+62 16 print("new", sys.version_info.major, sys.version_info[1], sys.version_info < (3, 0))
+64 17 if sys.platform == "win32":
+65 18 print("windows"[:0], end="")
+69 19 try:
+72 20 leave(sys.exit)
+l 70 74
+78 22 print("exit", e.code)
+l 75 86
+87 19 try:
+89 23 sys.exit(0)
+f 39 90 11 main
+93 1 """sys: platform, float_info, version_info and exit as a value."""
+100 26 main()
+f 94 102 1 <module>
+105 1 """sys: platform, float_info, version_info and exit as a value."""

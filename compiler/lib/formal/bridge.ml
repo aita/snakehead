@@ -1031,7 +1031,17 @@ let slice_raises cs =
   let cs = Semantic.Effects.claimed_raises cs in
   List.sort_uniq compare (List.map class_exc cs)
 
-let opaque_raises (x : expr) = slice_raises (Semantic.Effects.expr_raises x)
+(* The expressions of an instance that are a function where the generic code has a value of a type parameter (sub_expr),
+   with that type: no built-in given one there calls it, as the generic code could give it any value.
+   Lifetime: none, by the expression *)
+let any_value : ty Semantic.Relations.Phys.t = Semantic.Relations.Phys.create 16
+
+let opaque_raises (x : expr) =
+  let plain (a : expr) = match Semantic.Relations.Phys.find_opt any_value a with Some ty -> { a with ty } | None -> a in
+  let x = match[@warning "-4"] x.e with
+    | Call ((Builtin _ as b), args, order) when List.exists (Semantic.Relations.Phys.mem any_value) args -> { x with e = Call (b, List.map plain args, order) }
+    | _ -> x in
+  slice_raises (Semantic.Effects.expr_raises x)
 
 (* What an opaque part standing for a statement of these fields may raise: the compiler's set
    for it, or (the worst case) anything *)
@@ -1863,6 +1873,22 @@ let rec stmt env ls (s : stmt) : F.stmt =
   | SuperInit
   | BaseInit _ -> outside "a statement outside the slice"
 
+(* `case True: A`, `case False: B`, then C, of a local that is a union with bool in it: if it is a bool, A or B by its value,
+   else C. The same in the same order (each test only reads the local), and what is left in C is seen to be no bool. *)
+and bool_cases (s : stmt) : stmt option =
+  let case (c : expr) = match[@warning "-4"] c.e with
+    | And [ ({ e = IsInstance ({ e = Local v; _ }, i); _ } as is); ({ e = UnionGet ({ e = Local w; _ }, k); _ } as got) ] when v == w && i = k && got.ty = TBool -> Some (v, is, got, true)
+    | And [ ({ e = IsInstance ({ e = Local v; _ }, i); _ } as is); { e = Not ({ e = UnionGet ({ e = Local w; _ }, k); _ } as got); _ } ] when v == w && i = k && got.ty = TBool -> Some (v, is, got, false)
+    | _ -> None in
+  match[@warning "-4"] s.s with
+  | If (c, a, [ ({ s = If (d, b, rest); _ } as inner) ]) -> (
+    match case c, case d with
+    | Some (v, is, got, yes), Some (w, _, _, no) when v == w && yes <> no && not v.boxed && v.vglobal = None ->
+      let on_true, on_false = if yes then (a, b) else (b, a) in
+      Some { s with s = If (is, [ { inner with s = If (got, on_true, on_false) } ], rest) }
+    | _ -> None)
+  | _ -> None
+
 (* `for v in xs`: the list and the next position in two hidden locals, then the loop. *)
 and stmts env ls (s : stmt) : F.stmt list =
   match hoist_stmt ~all:(env.opq = 3) s with
@@ -1904,6 +1930,7 @@ and stmts_of env ls (s : stmt) : F.stmt list =
     let tmp = fresh_local ls v.ty in
     [ F.Assign (tmp, e); F.ExprStmt (F.X (F.XDictSet, [ expr env ls d; expr env ls k; F.Local tmp ])) ]
   in
+  let s = match bool_cases s with Some s -> s | None -> s in
   match[@warning "-4"] s.s with
   | ExprStmt { e = Call (Builtin { bk = DictSet; _ }, [ ({ ty = TDict _; _ } as d); k; v ], _); _ } when has_ty env d.ty -> dict_set d k v
   | SetIndex (({ ty = TDict _; _ } as d), k, v) when has_ty env d.ty -> dict_set d k v
@@ -2192,6 +2219,7 @@ let rec sub_expr (x : expr) : expr =
     | e -> e in
   let copy = { x' with e; ty = sub_ty x.ty } in
   Range_bridge.copied ~from:x copy;
+  (match[@warning "-4"] x.ty, copy.ty with TVar _, TFunc _ -> Semantic.Relations.Phys.replace any_value copy x.ty | _ -> ());
   copy
 
 and sub_stmt (st : stmt) : stmt =
@@ -2250,6 +2278,24 @@ let init_fn env site (m : meth) : F.func =
    is in (float(n) of an n that may be past a float's range): its body translated with them *)
 let in_ranges (ps : param list) body k = Semantic.Effects.with_ranges ps body (fun () -> k body)
 
+(* Whether an instance's body compares functions, alone or in a container: the compiler refuses a program that calls one
+   that does (Semantic.Passes.compared_functions), so this one is never called *)
+let compares_functions (body : stmt list) =
+  let rec func (t : ty) = match[@warning "-4"] t with
+    | TFunc _ -> true
+    | TOptional t | TMaybe t | TList t | TTupleOf t | TDict (_, t) -> func t
+    | TTuple ts | TUnion ts -> List.exists func ts
+    | _ -> false in
+  let found = ref false in
+  List.iter (iter_stmt (fun s -> List.iter (iter_expr (fun (x : expr) -> match[@warning "-4"] x.e with
+      | Compare ((Eq | NotEq), a, _) when func a.ty -> found := true
+      | Call (Builtin ({ bk = Contains _; _ }
+                      | { info = { bcall = CMethod ("contains" | "index" | "count" | "remove")
+                                         | CFunc ("snakehead::py_contains" | "snakehead::py_index" | "snakehead::py_count" | "snakehead::py_remove" | "snakehead::py_eq" | "snakehead::py_ne"); _ }; _ }),
+              { ty = TList _ | TTuple _ | TTupleOf _ | TFunc _ as t; _ } :: _, _) when func t -> found := true
+      | _ -> ())) (stmt_exprs s))) body;
+  !found
+
 let unit_fn env (u : unit_) : F.func =
   let bounded_of (ps : Syntax.Ast.type_param list) = List.filter_map (fun (p : Syntax.Ast.type_param) -> if p.tbound <> None then Some p.tname else None) ps in
   bounded := (match u with
@@ -2264,6 +2310,7 @@ let unit_fn env (u : unit_) : F.func =
   match u with
   | UFunc f ->
     let f = if !tsubst = [] then f else { f with body = List.map sub_stmt f.body } in
+    if !tsubst <> [] && compares_functions f.body then outside "a comparison of functions, in an instance no program can call";
     if f.generator <> None && env.opq = 0 then outside "a generator";
     if f.extern <> None then outside "a host function";
     if f.captures <> [] || f.captures_self <> None then outside "a closure";
@@ -2278,6 +2325,7 @@ let unit_fn env (u : unit_) : F.func =
   | UMeth m ->
     if m.mmono <> [] then outside "a generic method";
     let body = if !tsubst = [] then m.mbody else List.map sub_stmt m.mbody in
+    if !tsubst <> [] && compares_functions body then outside "a comparison of functions, in an instance no program can call";
     let ls = new_locals false in
     let self_ty = TClass m.mcls in
     let s = fresh_local ls self_ty in

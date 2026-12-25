@@ -188,10 +188,12 @@ void main()
                                                                 []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
                                                                 [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
                 snakehead::shadow::root<8>(snk_roots_, tmp_3);
+                SNK_CHECK(29);
                 snakehead::Any tmp_4 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_1{s, x}),
                                                                 []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
                                                                 [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
                 snakehead::shadow::root<9>(snk_roots_, tmp_4);
+                SNK_CHECK(29);
                 {
                     auto&& snk_held_2 = snakehead::list<snakehead::Any>{tmp_3, tmp_4};
                     snakehead::shadow::root<10>(snk_roots_, snk_held_2);
@@ -206,9 +208,15 @@ void main()
                                 snakehead::Any tmp_5 = snakehead::dyn::call(f, {});
                                 SNK_CHECK(31);
                                 snakehead::print(tmp_5);
+                                SNK_CHECK(31);
                             },
                             snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
-                                snakehead::print(snakehead::exception_str(e));
+                                SNK_FRAME(void);
+                                // L33: print(e)
+                                snakehead::str tmp_6 = snakehead::exception_str(e);
+                                SNK_CHECK(33);
+                                snakehead::print(tmp_6);
+                                SNK_CHECK(33);
                             }));
                         SNK_PASS
                     }

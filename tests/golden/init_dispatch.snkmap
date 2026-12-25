@@ -77,31 +77,31 @@ f 343 351 104 __init__
 376 114 return "leaf " + self.k
 393 123 def __init__(self, xs: list[int]) -> None:
 399 124 self.n = xs[0] + grow_list(xs)
-f 394 407 123 __init__
-422 128 def __init__(self, n: int) -> None:
-424 129 self.n = n
-440 133 def __init__(self, xs: list[int]) -> None:
-446 134 super().__init__(xs[0] + grow_list(xs))
-f 441 454 133 __init__
-472 138 def __init__(self, xs: list[int]) -> None:
-478 139 super().__init__(len([x for x in xs]))
-f 473 485 138 __init__
-504 35 def grow(k: int) -> int:
-510 36 return self.scale() * k
-f 505 512 35 grow
-515 24 def label_of(w: "Widget") -> str:
-521 25 return "widget of " + w.kind()
-f 516 523 24 label_of
-526 117 def grow_list(xs: list[int]) -> int:
-528 118 xs.append(1)
-529 119 return len(xs)
-533 142 def main() -> None:
-573 143 print(Derived().name, Base().name)
-590 144 big = BigWidget(3)
-594 145 plain = Widget(3)
-598 146 print(big.label, big.size, plain.label, plain.size)
-603 147 print(Special().text, Named().text)
-621 148 print(Square("sq", side=3.0).area, Circle("c").area, Shape("s").area)
-642 149 print(Leaf("x").tag, Middle("y").tag, Root().tag)
-669 150 print(Box([1, 2]).n, FromOrder([1, 2]).n, FromComprehension([1, 2]).n)
-f 534 695 142 main
+f 394 408 123 __init__
+423 128 def __init__(self, n: int) -> None:
+425 129 self.n = n
+441 133 def __init__(self, xs: list[int]) -> None:
+447 134 super().__init__(xs[0] + grow_list(xs))
+f 442 456 133 __init__
+474 138 def __init__(self, xs: list[int]) -> None:
+480 139 super().__init__(len([x for x in xs]))
+f 475 487 138 __init__
+506 35 def grow(k: int) -> int:
+512 36 return self.scale() * k
+f 507 514 35 grow
+517 24 def label_of(w: "Widget") -> str:
+523 25 return "widget of " + w.kind()
+f 518 525 24 label_of
+528 117 def grow_list(xs: list[int]) -> int:
+530 118 xs.append(1)
+531 119 return len(xs)
+535 142 def main() -> None:
+575 143 print(Derived().name, Base().name)
+593 144 big = BigWidget(3)
+597 145 plain = Widget(3)
+601 146 print(big.label, big.size, plain.label, plain.size)
+607 147 print(Special().text, Named().text)
+626 148 print(Square("sq", side=3.0).area, Circle("c").area, Shape("s").area)
+647 149 print(Leaf("x").tag, Middle("y").tag, Root().tag)
+675 150 print(Box([1, 2]).n, FromOrder([1, 2]).n, FromComprehension([1, 2]).n)
+f 536 702 142 main

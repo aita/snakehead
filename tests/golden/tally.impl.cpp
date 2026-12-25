@@ -56,6 +56,7 @@ void main()
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
     snakehead::print("total", total_1, snakehead::Int(total_2) * snakehead::Int(total_3));
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
     // L15: print(label("tally"))
     snakehead::str label_1 = snakehead::str(snakehead::host_call(counter::label, "tally"));
@@ -65,6 +66,7 @@ void main()
     snakehead::print(label_1);
     snakehead::shadow::root<0>(snk_roots_, label_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(15);
     snakehead::shadow::safe_point();
     float half = snakehead::host_call(counter::scale, static_cast<float>(0.5));
     SNK_CHECK(16);
@@ -81,6 +83,7 @@ void main()
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
     snakehead::print(share_1);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -99,11 +102,13 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::str snk_h_print_text1_22_8 = snakehead::exception_str(e);
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_text1_22_8);
+            SNK_CHECK(22);
             snakehead::shadow::safe_point();
             snakehead::print("OverflowError:", snk_h_print_text1_22_8, snk_h_print_arg2_22_8);
             snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg2_22_8);
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_text1_22_8);
             snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(22);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -112,6 +117,7 @@ void main()
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
     snakehead::print(share_2);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
 }
 

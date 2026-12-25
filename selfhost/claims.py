@@ -196,42 +196,11 @@ class Texts:
             case _:
                 return self.in_range(x)
 
-    # -- the types whose text may hold one --
-
-    def holds_int(self, t: Ty) -> bool:
-        return self.holds(t, True, [])
-
-    def holds(self, t: Ty, printed: bool, seen: list[Cls]) -> bool:
-        """`printed`: the value itself, where its __str__ goes first."""
-        match t:
-            case TInt() | TVar():
-                return True
-            case TList(u) | TTupleOf(u) | TOptional(u) | TSet(u) | TFrozenSet(u):
-                return self.holds(u, False, seen)
-            case TDict(k, v) | TDictView(_, k, v):
-                return self.holds(k, False, seen) or self.holds(v, False, seen)
-            case TTuple(ts) | TUnion(ts):
-                return any(self.holds(u, False, seen) for u in ts)
-            case TClass(i):
-                c = self.types.cls(i)
-                if any(generic_of(c) is d for d in seen):
-                    return False
-                seen.append(generic_of(c))
-                g = generated_by(c, "__repr__")
-                own = find_method(c, "__str__")
-                if g is not None and not (printed and own is not None and not is_default_text(own)):
-                    for f in g.dfields:
-                        if f.in_repr and self.holds(self.types.member_type(c, f.ty), False, seen):
-                            return True
-                return any(self.holds(TClass(k.index), printed, seen) for k in generic_of(c).subclasses)
-            case _:
-                return False
-
     # -- the search --
 
     def of(self, x: Expr, xs: list[Expr]) -> Unsafe | None:
         for y in xs:
-            if self.holds_int(y.ty) and not self.fits(y):
+            if self.claims.effects.int_in_text(y.ty) and not self.fits(y):
                 what = f"a {ty_name(self.types.p, y.ty)}, which may hold an int of any size"
                 if is_int_result(y.ty):
                     what = "an int of any size"
@@ -315,6 +284,7 @@ class Claims:
     def enter(self, module: str) -> None:
         self.file = self.files.get(module, "")
         self.module = module
+        self.effects.module = module  # (an unset variable of another module is no name there but an attribute)
 
     # -- @noalloc --
 
@@ -346,7 +316,7 @@ class Claims:
 
     def claimed(self, rs: list[Cls]) -> list[Cls]:
         """What a claim covers of a raise set: not what every call of the program's code may raise."""
-        left = self.effects.err("RecursionError", "KeyboardInterrupt")
+        left = self.effects.err("RecursionError", "KeyboardInterrupt") + [self.effects.unwritten, self.effects.too_long, self.effects.unordered]
         return [c for c in rs if not any(c is d for d in left)]
 
     def own_raises(self, s: Stmt) -> list[Cls]:
@@ -512,11 +482,11 @@ class Claims:
     def within(self, want: list[Cls], id: str, params: list[Param], body: list[Stmt]) -> Unsafe | None:
         """`block` of a function's whole body, with the ranges of its ints."""
         e = self.effects
-        looked, before, around, by_form = e.looked, e.params, e.body, e.by_form
-        e.look(id, params, body)
+        looked, module, before, around, by_form = e.looked, e.module, e.params, e.body, e.by_form
+        e.look(id, self.module, e.in_generator, params, body)
         e.by_form = not FOLDING.ints.big
         u = self.block(want, body)
-        e.look(looked, before, around)
+        e.look(looked, module, e.in_generator, before, around)
         e.by_form = by_form
         return u
 

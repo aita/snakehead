@@ -1712,7 +1712,16 @@ snakehead::str normpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
             continue;
         }
         if (part == "..") {
-            if (snakehead::len(kept) != 0 && kept.at_asked(kept_own_1, -1) != "..") {
+            // L298: if kept and kept[-1] != "..":
+            //           kept.pop()
+            //           continue
+            bool and_1 = snakehead::len(kept) != 0;
+            if (and_1) {
+                snakehead::str item_1{};
+                SNK_REQUIRE(kept.item_asked(kept_own_1, -1, item_1), 298);
+                and_1 = item_1 != "..";
+            }
+            if (and_1) {
                 kept.pop(snakehead::Asked{kept_own_1});
                 SNK_CHECK(299);
                 continue;

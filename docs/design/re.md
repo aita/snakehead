@@ -2,9 +2,9 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-The design of `stdlib/re/`, for Snakehead 0.3. **Decided** marks what the owner decided;
-the rest was proposed, with the questions of section 8. What a program sees of the module is in
-[stdlib.md](../stdlib.md).
+**Status: built** (checked 2026-12-25). What a program sees of the module is in [stdlib.md](../stdlib.md).
+
+The design of `stdlib/re/`. The questions of section 8 are answered.
 
 ## 1. Sources
 
@@ -112,7 +112,7 @@ raw pointer, so a collector that moves objects may run between two reads.
 | `split -> list[S \| Any]` | as `group(n)` |
 | `sub(repl: S \| Callable[[Match[S]], S], ...)` | the same |
 
-The language needed, for these signatures (each done, but for the overloads):
+The language needed, for these signatures (each is there):
 
 1. `bytes` as a constraint of a type parameter, and in a union;
 2. a generic class's instance in a union (`str | Pattern[str]`);
@@ -120,7 +120,7 @@ The language needed, for these signatures (each done, but for the overloads):
 4. overloaded methods (`group`, `groups`, `__getitem__`);
 5. `bytes` and tuples stored as `Any` (`findall` of a pattern with two groups or more).
 
-Until methods can be overloaded, the compiler sends `group()`, `group(0)` and `m[0]` to
+The module does not use overloaded methods, which came after it: the compiler sends `group()`, `group(0)` and `m[0]` to
 `Match._whole`, `group(a, b, ...)` to `Match._several` (`Check.match_group`), and `findall()` and
 `split()` of a pattern whose groups it knows to `Pattern._findall_texts`, `_findall_groups` and
 `_split_texts` (`Check.re_find`): each has its result's own type.
@@ -140,7 +140,7 @@ Until methods can be overloaded, the compiler sends `group()`, `group(0)` and `m
 
 ## 7. Steps
 
-Done, but for the last:
+Done, but for `datetime.strptime()`, which waited for `re`:
 
 1. Parser and compiler, their code equal to CPython's over the patterns of `test_re.py` and
    `re_tests.py`. 2. The engine. 3. The module. 4. CPython's `test_re` on both paths, a random

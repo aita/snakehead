@@ -38,6 +38,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(h);
     snakehead::shadow::root<0>(snk_roots_, h);
+    SNK_CHECK(11);
     snakehead::shadow::safe_point();
     ::snk::heapq::heappush_max<snakehead::Int>(h, 6);
     SNK_CHECK(12);
@@ -45,6 +46,7 @@ void main()
     SNK_CHECK(13);
     snakehead::print(h);
     snakehead::shadow::root<0>(snk_roots_, h);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> out_;
     snakehead::shadow::root<1>(snk_roots_, out_);
@@ -59,6 +61,7 @@ void main()
     snakehead::print(out_);
     snakehead::shadow::root<1>(snk_roots_, out_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<0>(snk_roots_, h = snakehead::list<snakehead::Int>{7, 3, 5});
     ::snk::heapq::heapify_max<snakehead::Int>(h);
@@ -77,6 +80,7 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, heappushpop_max_1);
     snakehead::shadow::root<2>(snk_roots_, heapreplace_max_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> empty;
     snakehead::shadow::root<4>(snk_roots_, empty);
@@ -86,6 +90,7 @@ void main()
     snakehead::print(heappushpop_max_3, empty);
     snakehead::shadow::root<4>(snk_roots_, empty);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> words{"pear", "fig", "apple", "kiwi"};
     snakehead::shadow::root<5>(snk_roots_, words);
@@ -97,6 +102,7 @@ void main()
     snakehead::print(heappop_max_2, words);
     snakehead::shadow::root<5>(snk_roots_, words);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::list<double> fs{2.5, -1.0, 0.5, -0.0, 0.0};
     snakehead::shadow::root<6>(snk_roots_, fs);
@@ -149,6 +155,7 @@ void main()
     snakehead::print(snk_h_comp_33_10);
     snakehead::shadow::root<10>(snk_roots_, snk_h_comp_33_10);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
 }
 

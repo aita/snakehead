@@ -58,6 +58,12 @@ bool g::snk_h_step(snakehead::Int& out)
         x = snakehead::own::add<1>(operand_1 + sent_1, x);
         snakehead::print("a", x);
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 11);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         // L12: yield 5)) + y, y)
         snakehead::shadow::root<1>(snk_roots_, out = 5);
         state = 2;
@@ -80,6 +86,12 @@ bool g::snk_h_step(snakehead::Int& out)
         y = sent_2;
         snakehead::print(y + y, y);
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 12);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         operand_2 = x;
         // L13: x := 7), (yield x), x)
         x = 7;
@@ -104,6 +116,12 @@ bool g::snk_h_step(snakehead::Int& out)
         snakehead::shadow::safe_point();
         snakehead::print(operand_2, operand_3, sent_3, x);
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 13);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         // L14: yield 6)) > 3 and z < 9:
         snakehead::shadow::root<1>(snk_roots_, out = 6);
         state = 4;
@@ -128,6 +146,12 @@ bool g::snk_h_step(snakehead::Int& out)
         if (z > 3 && z < 9) {
             snakehead::print("z", z);
             snakehead::shadow::safe_point();
+            if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 15);
+                snakehead::shadow::safe_point();
+                state = -1;
+                return snakehead::raised_out(this);
+            }
         }
         while (true) {
             snakehead::shadow::safe_point();
@@ -157,9 +181,20 @@ bool g::snk_h_step(snakehead::Int& out)
                 break;
             }
             snakehead::print("w", w);
+            if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 17);
+                state = -1;
+                return snakehead::raised_out(this);
+            }
         }
         snakehead::print(w);
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 18);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         operand_4 = x;
         // L19: x := 3), (yield x), x, max(x, (x := 4) + (yield x)))
         x = 3;
@@ -208,6 +243,12 @@ bool g::snk_h_step(snakehead::Int& out)
         snakehead::print(operand_4, operand_5, sent_6, operand_6,
                          snakehead::max_of<snakehead::Int>(operand_7, operand_8 + sent_7));
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 19);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         current_1 = x;
         // L20: x := 5) + (yield x)
         x = 5;
@@ -260,6 +301,12 @@ bool g::snk_h_step(snakehead::Int& out)
         xs.set_unchecked(operand_10.value(), current_2);
         snakehead::print(xs, i, x);
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 24);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         // L25: yield i))
         snakehead::shadow::root<1>(snk_roots_, out = i);
         state = 10;
@@ -281,9 +328,20 @@ bool g::snk_h_step(snakehead::Int& out)
         // L25: xs[i] = (i := (yield i))
         i = sent_10;
         snk_h_held_value25_13 = i;
-        xs.set(i, snk_h_held_value25_13);
+        if (!xs.put(i, snk_h_held_value25_13)) {
+            snakehead::tb_here(&fn_, 25);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         snakehead::print(xs, i);
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 26);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
     }
     state = -1;
     return false;
@@ -369,6 +427,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = [] {
@@ -395,10 +454,11 @@ void snk_h_top()
             SNK_SAFEPOINT(31);
             ::snk::assignment_expr_suspend::snk_h_set_v = true;
             // L32: print(it.send(v))
-            snakehead::Int tmp_2 = snakehead::send(::snk::assignment_expr_suspend::it,
-                                                   ::snk::assignment_expr_suspend::v);
+            snakehead::Int v_1 = ::snk::assignment_expr_suspend::v;
+            snakehead::Int tmp_2 = snakehead::send(::snk::assignment_expr_suspend::it, v_1);
             SNK_CHECK(32);
             snakehead::print(tmp_2);
+            SNK_CHECK(32);
         }
     }
     snakehead::try_(
@@ -408,10 +468,10 @@ void snk_h_top()
             SNK_CHECK(34);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("end");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
 }
 

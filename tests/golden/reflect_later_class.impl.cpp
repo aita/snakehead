@@ -86,6 +86,7 @@ void main()
         SNK_SAFEPOINT(19);
         snakehead::print(k);
         snakehead::shadow::root<1>(snk_roots_, k);
+        SNK_CHECK(20);
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     // L21: for k, v in vars(a.b).items():
@@ -111,6 +112,7 @@ void main()
             snakehead::Any v = values_1.second;
             snakehead::print(k);
             snakehead::shadow::root<1>(snk_roots_, k);
+            SNK_CHECK(22);
         }
     }
 }

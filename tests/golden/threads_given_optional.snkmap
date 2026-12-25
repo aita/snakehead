@@ -73,12 +73,12 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 569 with _counter_lock:
 361 572 if target != "":
-362 573 return f"Thread-{n} ({target})"
-365 574 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 573 return f"Thread-{n} ({target})"
+371 574 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_given_optional.cppm threads_given_optional.py
 file threads_given_optional.impl.cpp threads_given_optional.py
 21 11 def touch() -> None:
@@ -89,15 +89,15 @@ file threads_given_optional.impl.cpp threads_given_optional.py
 38 24 CALLBACK = touch
 42 25 if CALLBACK is not None:
 44 26 return Thread(target=CALLBACK)
-60 27 return Thread(target=other)
-f 34 74 22 make
-77 2 """The function a thread runs comes from a module variable narrowed by a test."""
-84 7 SEEN: list[str] = []
-87 8 MINE: list[str] = ["main"]
-89 19 CALLBACK: Callable[[], None] | None = None
-92 30 t = make()
-97 31 t.start()
-99 32 t.join()
-102 33 print(SEEN, MINE)
-f 78 105 1 <module>
-108 2 """The function a thread runs comes from a module variable narrowed by a test."""
+61 27 return Thread(target=other)
+f 34 75 22 make
+78 2 """The function a thread runs comes from a module variable narrowed by a test."""
+85 7 SEEN: list[str] = []
+88 8 MINE: list[str] = ["main"]
+90 19 CALLBACK: Callable[[], None] | None = None
+93 30 t = make()
+98 31 t.start()
+100 32 t.join()
+103 33 print(SEEN, MINE)
+f 79 107 1 <module>
+110 2 """The function a thread runs comes from a module variable narrowed by a test."""

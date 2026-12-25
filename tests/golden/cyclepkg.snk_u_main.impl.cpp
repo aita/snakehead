@@ -40,6 +40,7 @@ void main()
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(9);
     snakehead::print(names_1);
+    SNK_CHECK(9);
     snakehead::shadow::safe_point();
 }
 

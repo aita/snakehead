@@ -119,6 +119,7 @@ void main()
     snakehead::Int unbox_1 = ::snk::generic_classes::unbox<snakehead::Int>(b);
     SNK_CHECK(71);
     snakehead::print(snk_u, snk_u_1, unbox_1);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     Box<snakehead::str>* s = snakehead::init_rooted(box_obj_1.make(), "hi");
     snakehead::shadow::root<9>(snk_roots_, s);
@@ -129,6 +130,7 @@ void main()
     snakehead::print(s->get(), s->history, s->pair_with<double>(2.5),
                      b->pair_with<snakehead::str>("z"));
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
     Box<snakehead::Int>* c = b->copy();
     snakehead::shadow::root<10>(snk_roots_, c);
@@ -137,6 +139,7 @@ void main()
     snakehead::print(b->get(), c->get());
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
     Box<Unit*>* u = snakehead::init_rooted(box_obj_2.make(),
                                            snakehead::init_rooted(snakehead::make<Unit>(), "orc"));
@@ -145,6 +148,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(u->get()->name, u->get()->str_());
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(79);
     snakehead::shadow::safe_point();
     Stack<double>* st = snakehead::init_rooted(stack_obj.make());
     snakehead::shadow::root<12>(snk_roots_, st);
@@ -160,6 +164,7 @@ void main()
     snakehead::print(snk_u_2, pop_1, st->size());
     snakehead::shadow::root<13>(snk_roots_, snk_u_2);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(83);
     snakehead::shadow::safe_point();
     // L84: ints = fill(Stack[int](), [1, 2, 3])
     Stack<snakehead::Int>* stack_1 = snakehead::init_rooted(snakehead::make<Stack<snakehead::Int>>());
@@ -176,6 +181,7 @@ void main()
     SNK_CHECK(85);
     snakehead::print(pop_2, ints->items);
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(85);
     snakehead::shadow::safe_point();
     Pair<snakehead::str, snakehead::Int>* p = snakehead::init_rooted(pair_obj.make(), "a", 1, 0);
     snakehead::shadow::root<16>(snk_roots_, p);
@@ -193,10 +199,13 @@ void main()
     snakehead::Int snk_h_print_arg4_89_4 = q->count;
     snakehead::str snk_h_print_text0_89_4 = p->str_();
     snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(89);
     snakehead::str snk_h_print_text1_89_4 = q->str_();
     snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(89);
     snakehead::print(snk_h_print_text0_89_4, snk_h_print_text1_89_4, snk_h_print_arg2_89_4,
                      snk_h_print_arg3_89_4, snk_h_print_arg4_89_4);
+    SNK_CHECK(89);
     snakehead::shadow::safe_point();
     // L90: print(Tagged[int](3).tag.s)
     Tagged<snakehead::Int>* tagged_1 = snakehead::init_rooted(tagged_obj.make(), 3);
@@ -205,12 +214,14 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tagged_1->tag->s);
     snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(90);
     snakehead::shadow::safe_point();
     Mark<snakehead::str> mark{3};
     snakehead::shadow::root<19>(snk_roots_, mark);
     snakehead::print(mark, mark.same("a"), Mark<double>{4}.same(1.5));
     snakehead::shadow::root<19>(snk_roots_, mark);
     snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(92);
     snakehead::shadow::safe_point();
     Stack<snakehead::str>* empty = snakehead::init_rooted(stack_obj_1.make());
     snakehead::shadow::root<20>(snk_roots_, empty);
@@ -221,6 +232,7 @@ void main()
     snakehead::shadow::unroot<20>(snk_roots_);
     SNK_CHECK(94);
     snakehead::print(pop_3);
+    SNK_CHECK(94);
     snakehead::shadow::safe_point();
 }
 

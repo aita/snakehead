@@ -677,9 +677,12 @@ public:
     SNAKEHEAD_GC_INLINE operator const Type *() const noexcept { return get(); }
     SNAKEHEAD_GC_INLINE const Type *operator->() const noexcept { return get(); }
     SNAKEHEAD_GC_INLINE bool may_be_shared() const noexcept { return (reinterpret_cast<std::uintptr_t>(word_) & 1) != 0; }
-    void replace(const Type *t) noexcept   /* (of an object that no other thread has) */
+    void replace(const Type *t) noexcept   /* (a shared object's beside readers: hence the atomic store) */
     {
-        word_ = t;
+        if (!may_be_shared())
+            word_ = t;
+        else
+            reinterpret_cast<std::atomic<std::uintptr_t> *>(&word_)->store(reinterpret_cast<std::uintptr_t>(t) | 1, std::memory_order_release);
     }
     /* (by whoever promoted the object, one thread: its region's own at a store of Snakehead's. A load check of the
      * other store entry may have another region's thread do it, beside readers: hence the atomic store.) */
@@ -936,8 +939,8 @@ inline constinit thread_local std::uint64_t allocations = 0;
 /* The type of the object being constructed: Object's constructor takes it. The
  * allocator's caller writes the type into the zeroed cell, sets this around the
  * constructor and restores the outer value after (a constructor's argument may
- * build another object first). Code that unwinds a constructor (a fault's
- * longjmp) sets it back to null. */
+ * build another object first). Code that unwinds a constructor (a fatal
+ * error's longjmp) sets it back to null. */
 inline const Type *constructing() noexcept { return detail::current->state.constructing; }
 inline void set_constructing(const Type *t) noexcept { detail::current->state.constructing = t; }
 inline const Type *constructing(const Heap &heap) noexcept { return heap.state.constructing; }

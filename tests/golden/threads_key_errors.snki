@@ -6,15 +6,15 @@ class Key: heap
   field bad: str
   def __init__(n: int, bad: str) -> None: noalloc; escapes n, bad
   def __hash__() -> int: may raise ValueError, RecursionError; noalloc
-  def __eq__(other: Key) -> bool: may raise KeyError, RecursionError; noalloc
+  def __eq__(other: Key) -> bool: may raise ValueError, KeyError, RecursionError; noalloc
 class Pair: value dataclass frozen
   field a: int
   field b: int
   dataclass eq hash repr; init(a: int, b: int)
-def attempt(k: int, key: Key) -> str: may raise IndexError, RecursionError; may allocate; escapes key
+def attempt(k: int, key: Key) -> str: may raise IndexError, ValueError, RecursionError; may allocate; escapes key
 def fail(start: Event, out: list[str]) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, IndexError, RecursionError; may allocate
 def work(start: Event, first: int, out: list[str]) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, RecursionError, IndexError; may allocate
-def main() -> None: may raise KeyError, RecursionError, ValueError, IndexError, KeyboardInterrupt, RuntimeError, OverflowError, AssertionError, TypeError; may allocate
-def $init() -> None: may raise KeyError, RecursionError, ValueError, IndexError, KeyboardInterrupt, RuntimeError, OverflowError, AssertionError, TypeError; may allocate
-def $start() -> None: may raise KeyError, RecursionError, ValueError, IndexError, KeyboardInterrupt, RuntimeError, OverflowError, AssertionError, TypeError; may allocate
+def main() -> None: may raise KeyError, RecursionError, ValueError, IndexError, KeyboardInterrupt, RuntimeError, OverflowError, AssertionError, TypeError, UnicodeEncodeError; may allocate
+def $init() -> None: may raise KeyError, RecursionError, ValueError, IndexError, KeyboardInterrupt, RuntimeError, OverflowError, AssertionError, TypeError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise KeyError, RecursionError, ValueError, IndexError, KeyboardInterrupt, RuntimeError, OverflowError, AssertionError, TypeError, UnicodeEncodeError; may allocate
 cpp-interface ee6f12a8b8794639d1ee347b74c650d7

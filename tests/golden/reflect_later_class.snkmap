@@ -13,8 +13,8 @@ file reflect_later_class.impl.cpp reflect_later_class.py
 68 18 a.b = B(a)
 77 19 for k in vars(a):
 87 20 print(k)
-93 21 for k, v in vars(a.b).items():
-112 22 print(k)
-f 63 116 16 main
-119 25 main()
-f 120 127 1 <module>
+94 21 for k, v in vars(a.b).items():
+113 22 print(k)
+f 63 118 16 main
+121 25 main()
+f 122 129 1 <module>

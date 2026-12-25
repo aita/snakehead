@@ -2,12 +2,14 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Proposed; nothing is built.** The question: a type that reads a `str` as its UTF-8 without a copy, so that scanners
+**Status: proposed** (checked 2026-12-25). Nothing of the type is built; `json` has the one operation of section 7.
+
+The question: a type that reads a `str` as its UTF-8 without a copy, so that scanners
 (`re`'s engine, `json`'s) can be written in Python and run as fast as C++. [memoryview.md](memoryview.md) has the first
 trial, with `re`; this note takes its place for `str`, and leaves it CPython's `memoryview` of a `bytes`.
 
 **Recommendation: not now.** What a scanner gains most from is one operation, the `str` between two places,
-and the standard library can have that without a new type (section 7). Build the type when a program outside the
+and the standard library has that without a new type (section 7). Build the type when a program outside the
 standard library needs it, or when contracts can prove its reads; then as described here.
 
 ## 1. What it would be
@@ -62,7 +64,7 @@ does not pass one where a `bytes` is expected, which the compiled code would ref
 
 ## 4. What can be proven
 
-The relations of 0.3 (on their branch) know these things of a `bytes`, and would of a view:
+The relations of 0.3 ([relations.md](relations.md)) know these things of a `bytes`, and would of a view:
 
 - A byte read is 0 to 255, so `table[u[i]]` of a table of 256 needs no check.
 - The length never changes, so a fact about it outlives calls, `yield` and other threads.
@@ -84,16 +86,16 @@ inequality. Contracts would help with the first.
 ## 6. What it would change: measured
 
 **`json`** (0.2's scanner) calls `text.encode()` once and walks the bytes. Its C++ was changed by hand to do what the view would.
-`loads()` of 20,000 small objects or lists, `--release`, clang 18; instructions (of 2,000 of them) against today, and the time
-of the best of five runs with other work on the machine:
+`loads()` of 20,000 small objects or lists, `--release`, clang 18; instructions (of 2,000 of them) against
+the scanner as it was before step 1 of section 8, and the time of the best of five runs with other work on the machine:
 
 | | ASCII objects | Japanese objects | lists of ints |
 |---|---|---|---|
 | `text()` in place of slice and decode | 0% | **-44%** | 0% |
 | and no check on any `u[i]` (the most that proofs can give) | -10% | -50% | -19% |
-| today's reads, places as `i64` in place of `int` | -6% | -4% | -13% |
+| the reads as before, places as `i64` in place of `int` | -6% | -4% | -13% |
 | all three | -22% | -58% | -48% |
-| time, ms: today | 57 | 88 | 25 |
+| time, ms: before | 57 | 88 | 25 |
 | time, ms: with `text()` | 54 | 60 | 24 |
 | time, ms: all three | 54 | 56 | 26 |
 | time, ms: CPython (its scanner is C) | 24 | 32 | 16 |
@@ -114,7 +116,7 @@ written in Snakehead cost 3% (clang) and 6% (gcc) more instructions without chec
 
 | | |
 |---|---|
-| **The one operation alone**, for the standard library: `re`'s `part_of(s, a, b)` given to `json` | the -44% above, for a few lines. `json` keeps its `encode()` |
+| **The one operation alone**, for the standard library: `re`'s `part_of(s, a, b)` given to `json` | built: the -44% above, for a few lines. `json` keeps its `encode()` |
 | CPython's `memoryview` | no `find`; parts have to be decoded again; three words. Right for a `bytes`, and for programs that want CPython's own type |
 | `s.encode()` sharing the `str`'s storage | no copy and no new type, but a `bytes` has its bytes behind its own header, so every `bytes` would need a second form, and each of its reads a test. Parts are decoded again as before |
 | Fusing `b[a:b].decode()` in the compiler | saves the copy between, not the check. The operation stays hidden in a pattern |

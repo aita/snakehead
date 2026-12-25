@@ -23,14 +23,14 @@ f 88 96 29 show
 112 29 def show() -> int:
 118 32 try:
 122 33 print(show())
-l 119 129
-131 35 print(e)
-l 130 133
-134 32 try:
-135 36 value: int = 3
-138 37 print((value := 4), show())
-f 106 151 28 late
-154 40 print(low(6), low(3), sm(1.5), Later().run())
-182 41 late()
-f 155 184 1 <module>
-187 40 print(low(6), low(3), sm(1.5), Later().run())
+l 119 130
+134 35 print(e)
+l 131 143
+144 32 try:
+145 36 value: int = 3
+148 37 print((value := 4), show())
+f 106 162 28 late
+165 40 print(low(6), low(3), sm(1.5), Later().run())
+194 41 late()
+f 166 196 1 <module>
+199 40 print(low(6), low(3), sm(1.5), Later().run())

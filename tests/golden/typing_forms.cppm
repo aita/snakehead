@@ -209,7 +209,13 @@ template <> inline double Scale::of<snakehead::Int>(snakehead::Int x, snakehead:
     static constexpr snakehead::Function fn_{"of", "typing_forms.py", 52};
     SNK_FRAME(double);
     SNK_ENTER();
-    return by * snakehead::to_float(x) * snakehead::to_float(times);
+    // L53: return self.by * int(x) * times
+    double tmp_1 = by;
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(x, value_1), 53);
+    double value_2{};
+    SNK_REQUIRE(snakehead::to_float(times, value_2), 53);
+    return tmp_1 * value_1 * value_2;
 }
 // L52: def of(self, x: SupportsInt, *, times: int = 1) -> float:
 template <> inline double Scale::of<double>(double x, snakehead::Int times)
@@ -221,7 +227,11 @@ template <> inline double Scale::of<double>(double x, snakehead::Int times)
     double tmp_1 = by;
     snakehead::Int tmp_2 = snakehead::to_int(x);
     SNK_CHECK(53);
-    return tmp_1 * snakehead::to_float(tmp_2) * snakehead::to_float(times);
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(tmp_2, value_1), 53);
+    double value_2{};
+    SNK_REQUIRE(snakehead::to_float(times, value_2), 53);
+    return tmp_1 * value_1 * value_2;
 }
 
 template <class SupportsInt> snakehead::Int whole(SupportsInt x);
@@ -253,8 +263,12 @@ template <> inline double ratio<snakehead::Int, snakehead::Int>(snakehead::Int a
     static constexpr snakehead::Function fn_{"ratio", "typing_forms.py", 36};
     SNK_FRAME(double);
     // L37: return float(a) / float(b)
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(a, value_1), 37);
+    double value_2{};
+    SNK_REQUIRE(snakehead::to_float(b, value_2), 37);
     double div_1{};
-    SNK_REQUIRE(snakehead::div(snakehead::to_float(a), snakehead::to_float(b), div_1), 37);
+    SNK_REQUIRE(snakehead::div(value_1, value_2, div_1), 37);
     return div_1;
 }
 
@@ -263,8 +277,10 @@ template <> inline double ratio<snakehead::Int, double>(snakehead::Int a, double
     static constexpr snakehead::Function fn_{"ratio", "typing_forms.py", 36};
     SNK_FRAME(double);
     // L37: return float(a) / float(b)
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(a, value_1), 37);
     double div_1{};
-    SNK_REQUIRE(snakehead::div(snakehead::to_float(a), b, div_1), 37);
+    SNK_REQUIRE(snakehead::div(value_1, b, div_1), 37);
     return div_1;
 }
 

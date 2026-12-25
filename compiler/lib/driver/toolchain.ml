@@ -17,7 +17,7 @@ let msvc_flags =
    optimisation (-O0, /Od) and links with lld where it is found (not with clang on Windows:
    link.exe, incremental); [Release] (--release) is -O3
    (-O2 with Emscripten, whose programs are downloaded; /O2) with link-time optimisation: ThinLTO with clang (which needs lld), /GL and /LTCG with
-   MSVC. Debug information (-g, /Zi), which gives a traceback its lines, is --no-debug's choice in
+   MSVC. Debug information (-g, /Zi), which gives a fatal error's report its lines, is --no-debug's choice in
    both; the runtime's debug checks (SNAKEHEAD_DEBUG) are [Dev]'s, with it, and [Release]'s only
    with --debug-checks. *)
 type profile = Dev | Release
@@ -704,10 +704,18 @@ let link_command ?(note = false) ?cache ?(as_needed = []) t ~libraries ~undefine
         match List.concat_map one as_needed with
         | [] -> []
         | ls -> (if List.exists fst as_needed then [ "-Wl,-rpath,$ORIGIN" ] else []) @ ("-Wl,--push-state,--as-needed" :: ls) @ [ "-Wl,--pop-state" ] in
+    (* A release build without debug information is for its size too (docs/usage.md): the linker leaves
+       out what nothing refers to, and the symbol table, which only a debugger or a profiler reads (the
+       runtime finds its frames without it). A build with debug information keeps both. A section that
+       code finds by __start_NAME and __stop_NAME alone, as a host library's registry may, is kept:
+       lld drops it by default. ELF only *)
+    let trim =
+      if t.debug || t.profile <> Release || not (Lazy.force elf) then []
+      else (if t.lld <> None && wants_lld t then [ "-Wl,--gc-sections"; "-Wl,-z,nostart-stop-gc" ] else []) @ [ "-Wl,-s" ] in
     (* the fault report's DbgHelp calls on Windows: MSVC's headers carry
        #pragma comment(lib, "dbghelp.lib"), which MinGW's GCC does not read *)
     let platform_libs = match t.kind with Gcc _ when Sys.win32 -> [ "-ldbghelp" ] | _ -> [] in
-    (c, None, true, extra_clang_flags () @ debug @ linker @ static_cxx_flags t @ stack_link_flags t @ lto_args @ pulls @ extra_link_flags () @ objs @ libraries @ shared @ platform_libs @ [ "-o"; exe ])
+    (c, None, true, extra_clang_flags () @ debug @ linker @ static_cxx_flags t @ stack_link_flags t @ lto_args @ trim @ pulls @ extra_link_flags () @ objs @ libraries @ shared @ platform_libs @ [ "-o"; exe ])
   | Emscripten e ->
     (* release: from -O2 emcc's link optimises the WebAssembly too (Binaryen's wasm-opt), and
        rewrites the DWARF as it goes, losing where inlined functions start and end: a traceback

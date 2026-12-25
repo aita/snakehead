@@ -79,6 +79,7 @@ module;
 #include <execinfo.h>
 #include <spawn.h>   // files.hpp: a symboliser
 #include <sys/wait.h>
+#include <sys/auxv.h>
 #include <sys/resource.h>   // errors.cpp: the bounds of the native stack
 #include <sys/syscall.h>
 #include <unistd.h>
@@ -114,6 +115,9 @@ module;
 #include "snakehead/gc/gc.hpp"
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)   // (as core.hpp: a program with threads, gc.hpp)
 #include "snakehead/gc/shared.hpp"
+#endif
+#if defined(SNAKEHEAD_GC_MINI)
+#include "snakehead/gc/mini.hpp"
 #endif
 #include "../include/snakehead/host.h"   // the C entries core.cpp defines
 #include "snakehead/gc/ref.hpp"

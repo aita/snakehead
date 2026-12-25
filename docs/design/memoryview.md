@@ -2,12 +2,15 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Proposed, for Snakehead 0.3; nothing is built.** `memoryview` is refused today
-([builtins.md](../builtins.md), "Left out"). This note proposes a read-only one, and a function that gives the
+**Status: proposed** (checked 2026-12-25). Nothing is built, and it is not in 0.3: `memoryview` is refused
+([builtins.md](../builtins.md), "Left out").
+
+This note proposes a read-only one, and a function that gives the
 UTF-8 of a `str` as one, so that code which reads characters (the engine of `re`, later `str` methods, `int()`
 of a text, `json`) can be written in Snakehead. Section 7 has a trial with the engine's loops.
 
 For a `str`, [utf8-view.md](utf8-view.md) takes the place of this note: a type of its own, one word instead of three.
+What is said of `utf8_view(s)` below is the earlier form of it.
 
 **In short.** The type is worth having for library code. The engine of `re` should keep its few readers in C++
 for now: the trial missed its limit of 3% more instructions (without any bounds check +2.7% with clang, +6.0%
@@ -76,7 +79,7 @@ length   bytes
 The index is an `i64`. **`v[i]` counts from the end where `i` is negative**, so the check is: add the length where
 `i < 0`, then one unsigned comparison.
 
-The relations of 0.3 (`docs/design/relations.md`, on their branch until it is merged) remove a check where `0 <= i` and `i < len(v)` follow from the facts of the same function. They know
+The relations of 0.3 ([relations.md](relations.md)) remove a check where `0 <= i` and `i < len(v)` follow from the facts of the same function. They know
 `bytes` already, so its loops were tried with a `bytes` in place of the view:
 
 | Loop | Read | Proven |
@@ -85,10 +88,10 @@ The relations of 0.3 (`docs/design/relations.md`, on their branch until it is me
 | the same after `if at < 0 or end > len(b): raise` | the byte | **yes** |
 | the same, decoding | the first byte of each character | **yes** |
 | | its continuation bytes | no |
-| `table[c]`, `c` a byte read, `len(table) == 256` known | the table | no; yes after `0 <= c <= 255` is tested |
+| `table[c]`, `c` a byte read, `len(table) == 256` known | the table | **yes** |
 | `after(v, at)`, `code_at(v, at)` as functions of their own | all | no: `at` is a parameter |
 
-In the engine (`stdlib/re/_engine.py`, 1,654 lines) the places that read a character are:
+In the engine (`stdlib/re/_engine.py`) the places that read a character are:
 
 | Reader | Places | What a proof would need |
 |---|---|---|
@@ -103,8 +106,8 @@ In the engine (`stdlib/re/_engine.py`, 1,654 lines) the places that read a chara
 1. **Contracts** ([contracts.md](contracts.md)): `inv: 0 <= self.begin and self.end <= len(self.text)` of the state, and a
    `pre:` on the helpers. Then the 8 reads after a test need only the lower bound of a place that is itself read from
    a field or a saved frame, which is one more invariant.
-2. **A small rule**: a byte read from a `bytes` or a view is 0 to 255. The relations have no such fact today; with
-   it the tables' reads are proven where the table's length is known.
+2. **A small rule**, built since: a byte read from a `bytes` is 0 to 255, so the tables' reads are proven where the
+   table's length is known. A view would need it too.
 3. **Valid UTF-8 is no inequality.** No proof of this kind reaches the continuation bytes. They keep their checks, or
    decoding stays in the runtime.
 
@@ -197,7 +200,7 @@ with Japanese; 0.63 in ASCII). Instructions a call, `--release`, clang, on a lin
 
 ## 9. Questions
 
-1. The name `utf8_view`, in the module `snakehead`.
+1. The name `utf8_view`: now of the type in [utf8-view.md](utf8-view.md).
 2. A `bytearray`'s view only with the ffi step, and only in a `with` (section 1).
-3. Whether to build the type in 0.3 with no user in the standard library yet. Proposed: yes if a library planned for 0.3
-   (`json`'s reader, `tomllib`) is to be written over it, else after the contracts.
+3. When to build the type: not in 0.3, where no library is written over it. Proposed: with the first library that
+   is, else after the contracts.

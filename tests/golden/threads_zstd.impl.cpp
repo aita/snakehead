@@ -29,7 +29,8 @@ void work(snakehead::Int i, ::snk::_zstd::ZstdDict* dictionary,
     SNK_ENTER();
     bool good = true;
     SNK_ROOTS(depth_.context(), decltype(i), decltype(dictionary), decltype(shared),
-              decltype(frames), snakehead::bytes, snakehead::bytes, snakehead::shadow::ErasedWide);
+              decltype(frames), snakehead::bytes, snakehead::bytes, snakehead::bytes,
+              snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, i);
     snakehead::shadow::root<1>(snk_roots_, dictionary);
     snakehead::shadow::root<2>(snk_roots_, shared);
@@ -40,14 +41,18 @@ void work(snakehead::Int i, ::snk::_zstd::ZstdDict* dictionary,
         const std::int64_t turn_end_1 = snakehead::range_block_end(turn, 12, 1);
         for (; turn < turn_end_1; turn++) {
             snakehead::shadow::safe_point();
-            snakehead::bytes packed = ::snk::_zstd::compress(snakehead::load_global(::snk::threads_zstd::DATA)[i],
-                                                             std::variant<snakehead::Int,
+            // L15: packed = zstd.compress(DATA[i], 1 + turn % 4, zstd_dict=dictionary.as_digested_dict)
+            snakehead::bytes item_1{};
+            SNK_REQUIRE(snakehead::load_global(::snk::threads_zstd::DATA).item(i, item_1), 15);
+            snakehead::shadow::root<4>(snk_roots_, item_1);
+            snakehead::bytes packed = ::snk::_zstd::compress(item_1, std::variant<snakehead::Int,
                                                              std::monostate>{std::in_place_index<0>, 1 + snakehead::mod64(turn, 4)},
                                                              std::variant<snakehead::dict<snakehead::Int,
                                                              snakehead::Int>,
                                                              std::monostate>{std::in_place_index<1>},
                                                              snakehead::box(dictionary->as_digested_dict()));
-            snakehead::shadow::root<4>(snk_roots_, packed);
+            snakehead::shadow::root<5>(snk_roots_, packed);
+            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(15);
             // L16: good = good and zstd.decompress(packed, dictionary) == DATA[i]
             bool and_1 = good;
@@ -59,26 +64,31 @@ void work(snakehead::Int i, ::snk::_zstd::ZstdDict* dictionary,
                                                                          std::monostate>{std::in_place_index<1>});
                 snakehead::shadow::root<1>(snk_roots_, dictionary);
                 SNK_CHECK(16);
-                and_1 = decompress_1 == snakehead::load_global(::snk::threads_zstd::DATA)[i];
+                snakehead::bytes item_2{};
+                SNK_REQUIRE(snakehead::load_global(::snk::threads_zstd::DATA).item(i, item_2), 16);
+                and_1 = decompress_1 == item_2;
             }
-            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
             good = and_1;
-            snakehead::bytes frame = shared->compress(snakehead::load_global(::snk::threads_zstd::DATA)[i],
+            // L17: frame = shared.compress(DATA[i], zstd.ZstdCompressor.FLUSH_FRAME)
+            snakehead::bytes item_3{};
+            SNK_REQUIRE(snakehead::load_global(::snk::threads_zstd::DATA).item(i, item_3), 17);
+            snakehead::bytes frame = shared->compress(item_3,
                                                       ::snk::_zstd::ZstdCompressor::FLUSH_FRAME);
-            snakehead::shadow::root<5>(snk_roots_, frame);
+            snakehead::shadow::root<6>(snk_roots_, frame);
             SNK_CHECK(17);
             {
                 auto snk_held_7 = snakehead::load_global(::snk::threads_zstd::lock);
-                snakehead::shadow::root<6>(snk_roots_, snk_held_7);
+                snakehead::shadow::root<7>(snk_roots_, snk_held_7);
                 snakehead::with_(snk_fn_, 18, snk_held_7, [&](bool) {
                     frames.append(frame);
                 });
             }
-            snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::unroot<6>(snk_roots_);
             SNK_PASS
         }
     }
-    snakehead::load_global(::snk::threads_zstd::found).set(i, good);
+    SNK_REQUIRE(snakehead::load_global(::snk::threads_zstd::found).put(i, good), 20);
 }
 
 // L23: def main() -> None:
@@ -200,6 +210,7 @@ void main()
     snakehead::shadow::root<13>(snk_roots_, snk_h_comp_33_29);
     snakehead::shadow::root<12>(snk_roots_, snk_u);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
 }
 
@@ -223,8 +234,10 @@ void snk_h_top()
                                                                           snk_h_v_i_7_7, "; "));
         snakehead::shadow::root<1>(snk_roots_, tmp_1);
         SNK_CHECK(7);
-        snk_h_comp_7_7.append(tmp_1 * 40, snakehead::Asked{snk_h_comp_7_7_own_1});
+        snakehead::bytes value_1 = tmp_1 * 40;
         snakehead::shadow::unroot<1>(snk_roots_);
+        SNK_CHECK(7);
+        snk_h_comp_7_7.append(value_1, snakehead::Asked{snk_h_comp_7_7_own_1});
     }
     snakehead::store_global(::snk::threads_zstd::DATA,
                             snakehead::stored_global<snakehead::list<snakehead::bytes>>(snk_h_comp_7_7));

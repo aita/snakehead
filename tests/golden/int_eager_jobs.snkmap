@@ -23,5 +23,5 @@ f 24 65 7 total
 106 22 whole = whole + r
 107 23 print(r % 1000000007)
 110 24 print(whole)
-113 25 ex.shutdown()
-f 69 114 16 main
+114 25 ex.shutdown()
+f 69 115 16 main

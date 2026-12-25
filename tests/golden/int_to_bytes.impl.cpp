@@ -22,7 +22,8 @@ void show(snakehead::Int n, snakehead::Int length, snakehead::str order, bool si
     static constexpr snakehead::Function fn_{"show", "int_to_bytes.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n), decltype(length), decltype(order), snakehead::bytes);
+    SNK_ROOTS(depth_.context(), decltype(n), decltype(length), decltype(order), snakehead::bytes,
+              snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, length);
     snakehead::shadow::root<2>(snk_roots_, order);
@@ -42,15 +43,28 @@ void show(snakehead::Int n, snakehead::Int length, snakehead::str order, bool si
             snakehead::shadow::root<0>(snk_roots_, n);
             snakehead::shadow::root<2>(snk_roots_, order);
             snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(8);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, snakehead::OverflowError, snakehead::ValueError>([&](snakehead::Exception* e) {
-            snakehead::print(n, length, order, signed_,
-                             snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L10: print(n, length, order, signed, type(e).__name__, e)
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<4>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<5>(snk_roots_, tmp_2);
+            SNK_CHECK(10);
+            snakehead::shadow::safe_point();
+            snakehead::print(n, length, order, signed_, snk_u, tmp_2);
             snakehead::shadow::root<1>(snk_roots_, length);
             snakehead::shadow::root<0>(snk_roots_, n);
             snakehead::shadow::root<2>(snk_roots_, order);
+            snakehead::shadow::root<4>(snk_roots_, snk_u);
+            snakehead::shadow::root<5>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(10);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -153,6 +167,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(snk_u, tmp_6.hex());
     snakehead::shadow::root<9>(snk_roots_, snk_u);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
 }
 

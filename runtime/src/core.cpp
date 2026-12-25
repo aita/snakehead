@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT AND PSF-2.0
 // Snakehead runtime, core: the descriptors of the built-in types, the heap's entry points, int division, slices.
-// (The faults are errors.cpp's, their report report.cpp's.)
+// (The exceptions are errors.cpp's, their report report.cpp's.)
 // slice_range is adapted from CPython 3.14's Objects/sliceobject.c (PySlice_Unpack and
 // PySlice_AdjustIndices; written by Jim Hugunin and Chris Chase), and neumaier's last step (the
 // compensation added only when it is non-zero and finite) from Python/bltinmodule.c
@@ -19,6 +19,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include "snakehead/host.h"   // (its C entries are defined at the end)
 #if defined(SNAKEHEAD_GC_MINI)
+#include "snakehead/gc/mini.hpp"
 #endif
 #include <cctype>
 #include <cmath>
@@ -287,6 +288,13 @@ void shared_boundary(bool force)
 }
 }  // namespace
 
+void detail::shared_against_proof(snakehead::gc::Object* o) noexcept
+{
+    const auto* const d = static_cast<const Descriptor*>(o->type->extension);
+    char text[200];
+    std::snprintf(text, sizeof text, "an object of the class %s becomes any thread's, which the compiler had proven impossible (Thread_types)", d != nullptr ? d->name : "?");
+    fatal(Fatal::host_contract, text);
+}
 void detail::new_holder_shared()
 {
     fatal(Fatal::host_contract, "stored_new() into an object that other threads reach: stored() is for that");
@@ -651,6 +659,20 @@ void shadow::step()
         detail::run_cleanups(false);
 }
 
+namespace {
+// A collection at a safe point, where every frame under way is rooted: the mini collector scans no stack for it
+struct RootsKnown {
+#if defined(SNAKEHEAD_GC_MINI)
+    RootsKnown() { snakehead::gc::mini::set_roots_known(true); }
+    ~RootsKnown() { snakehead::gc::mini::set_roots_known(false); }
+#else
+    RootsKnown() {}
+#endif
+    RootsKnown(const RootsKnown&) = delete;
+    RootsKnown& operator=(const RootsKnown&) = delete;
+};
+}  // namespace
+
 static void collector_step()
 {
 #if defined(SNAKEHEAD_PAUSE_REPORT)
@@ -694,6 +716,7 @@ static void collector_step()
     }
     const detail::PauseTimer pause;
     snakehead::gc::set_unrooted_frames(0);
+    const RootsKnown roots_known;
     whole_collection_asked = false;
 #if defined(SNAKEHEAD_PAUSE_REPORT)
     detail::Timed region(detail::Pause::region);
@@ -738,12 +761,30 @@ bool host_step(F&& f)
         gc_failed(status);
     return true;
 }
+#if defined(SNAKEHEAD_THREADS)
+// What is left of a step for the shared heap, of the thread that runs script code. Without it nobody would collect that in a
+// program whose host takes the steps: the thread's own heap is never due at a safe point then, which is
+// where a thread gives the shared one its time.
+void shared_part(std::int64_t until)
+{
+    if (threading::current() == nullptr || snakehead::gc::now_ns() >= until)
+        return;
+    detail::PauseTimer pause;
+    const bool under_way = detail::collecting();
+    threading::shared_step(until);
+    if (!under_way && !detail::collecting())
+        pause.drop();
+}
+#endif
 }  // namespace
 
 bool collect_step()
 {
     if (!host_step([] { return snakehead::gc::collect_step(); }))
         return false;
+#if defined(SNAKEHEAD_THREADS)
+    shared_part(threading::step_until());
+#endif
     close_dropped_generators();
     check_low_memory();
     return true;
@@ -751,8 +792,15 @@ bool collect_step()
 
 bool collect_within(std::int64_t ns)
 {
+#if defined(SNAKEHEAD_THREADS)
+    const std::int64_t until = snakehead::gc::now_ns() + ns;
+    if (!host_step([until] { return snakehead::gc::collect_within(threading::region_share(until)); }))
+        return false;
+    shared_part(until);
+#else
     if (!host_step([ns] { return snakehead::gc::collect_within(ns); }))
         return false;
+#endif
     close_dropped_generators();
     check_low_memory();
     return true;
@@ -772,16 +820,11 @@ bool collect_for(Int us)
         const std::int64_t until = snakehead::gc::now_ns() + ns;
 #endif
         snakehead::gc::set_unrooted_frames(0);
+        const RootsKnown roots_known;
         (void)host_step([ns] { return snakehead::gc::collect_within(ns); });
         snakehead::gc::set_unrooted_frames(depth);
 #if defined(SNAKEHEAD_THREADS)
-        if (snakehead::gc::now_ns() < until) {
-            detail::PauseTimer pause;
-            const bool under_way = detail::collecting();
-            threading::shared_step(until);
-            if (!under_way && !detail::collecting())
-                pause.drop();
-        }
+        shared_part(until);
 #endif
     }
     if (!safepoint()) [[unlikely]]   // (it may take a while: KeyboardInterrupt, as a sleep's)
@@ -809,6 +852,7 @@ void heap::collect()
         }
 #endif
         snakehead::gc::set_unrooted_frames(0);
+        const RootsKnown roots_known;
         (void)host_step([] { return snakehead::gc::collect(); });
         snakehead::gc::set_unrooted_frames(depth);
     }
@@ -861,13 +905,7 @@ void close_dropped(snakehead::gc::Object* o)
         return;
     }
     auto close = [g] { g->close_dropped(); };
-    const Outcome out = enter(close);
-    // An exception its cleanups raise close_generator reports as ignored; one the runtime raises
-    // by a jump (an operation's error in a finally: IndexError, ZeroDivisionError, ...) lands in
-    // the entry instead, and is reported the same way here. After a fatal error nothing more (its
-    // report was written).
-    if (!out && out.stopped == Fatal::none)
-        detail::close_fault_ignored(descriptor_of(g)->name);
+    (void)enter(close);   // (close_generator reports what its cleanups raise as ignored)
     g->state = -1;
 }
 

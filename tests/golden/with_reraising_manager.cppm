@@ -32,6 +32,7 @@ struct _contextmanager_logged final : snakehead::Generator<snakehead::str, snake
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::str name;
     snakehead::ValueError* e = nullptr;
+    snakehead::str tmp_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
@@ -44,9 +45,6 @@ struct _contextmanager_logged final : snakehead::Generator<snakehead::str, snake
 
     // L34: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::str& out);
-
-    // L34: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
 
     // L34: try (except): the body, to its next yield (false when it ends)
     bool body_2(snakehead::str& out);

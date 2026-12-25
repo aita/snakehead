@@ -259,30 +259,10 @@ Status fields_status(const Descriptor* d, list<FieldInfo*>* out);
 const Tag* tag_find(const FieldInfo* f, const Descriptor* t, std::uint16_t* index);
 
 namespace detail {
-// What a bad status becomes.
-enum class Outcome : std::uint8_t { raise, frozen, fatal };
-
-// The exception of a bad status: its message staged (fault_stage), and what to raise. Not
-// inlined; the wrappers below call it, then raise from the generated function, so that the
-// report names the Python line of the call (P6). `raw`: the call is getattr, hasattr, setattr
-// or vars(), whose steps not built yet are the fatal error (rows 17 and 18); snakehead.reflect's
-// functions raise TypeError there, as under CPython.
-Outcome stage(Status s, const Object* o, const str& name, bool raw, FaultKind* kind);
-// The staged message (for the fatal error and FrozenInstanceError)
-const std::string& staged();
-// A new dataclasses.FrozenInstanceError with the staged message
-BaseException* frozen_error();
-
-[[noreturn]] SNAKEHEAD_INLINE void fail(Status s, const Object* o, const str& name, bool raw = true)
-{
-    FaultKind kind = FaultKind::TypeError;
-    switch (stage(s, o, name, raw, &kind)) {
-    case Outcome::fatal: fatal(Fatal::value, staged().c_str());
-    case Outcome::frozen: fault_again(FaultKind::AttributeError, staged().data(), staged().size(), frozen_error());
-    case Outcome::raise: break;
-    }
-    fault_staged(kind);
-}
+// The exception of a bad status, left pending. `raw`: the call is getattr, hasattr, setattr or vars(), whose
+// steps not built yet are the fatal error (rows 17 and 18); snakehead.reflect's functions raise TypeError
+// there, as under CPython.
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_status(Status s, const Object* o, const str& name, bool raw = true);
 
 // A Fixed type's width code (as FieldType::width) of a C++ type, -1 for another.
 template <class T>
@@ -358,13 +338,11 @@ namespace detail {
 // a default take it under CPython.
 SNAKEHEAD_INLINE bool run_getter(const PropertyAccess* p, const Object* o, Any* out, bool catch_attribute)
 {
-    if (!catch_attribute) {
-        *out = p->get(o);
+    *out = p->get(o);
+    if (!catch_attribute || !raised_is<AttributeError>())
         return false;
-    }
-    bool caught = false;
-    try_([&] { *out = p->get(o); }, except<AttributeError>([&](AttributeError*) { caught = true; }));
-    return caught;
+    take_raised();
+    return true;
 }
 }  // namespace detail
 
@@ -379,7 +357,7 @@ SNAKEHEAD_INLINE bool hasattr(const Object* o, const str& name)
         return !detail::run_getter(property_of(o, name), o, &v, true);
     }
     if (s != Status::ok) [[unlikely]]
-        detail::fail(detail::unanswered(s), o, name);
+        return detail::raise_status(detail::unanswered(s), o, name), decltype(out){};
     return out;
 }
 
@@ -392,12 +370,12 @@ SNAKEHEAD_INLINE Any getattr(const Object* o, const str& name)
     if (s == Status::property) {
         const PropertyAccess* p = property_of(o, name);
         if (!p->readable) [[unlikely]]
-            detail::fail(s, o, name);
+            return detail::raise_status(s, o, name), Any();
         detail::run_getter(p, o, &out, false);
         return out;
     }
     if (s != Status::ok) [[unlikely]]
-        detail::fail(detail::unanswered(s), o, name);
+        return detail::raise_status(detail::unanswered(s), o, name), decltype(out){};
     return out;
 }
 
@@ -413,11 +391,11 @@ SNAKEHEAD_INLINE Any getattr_or(const Object* o, const str& name, const Any& oth
     if (s == Status::property) {
         const PropertyAccess* p = property_of(o, name);
         if (!p->readable) [[unlikely]]
-            detail::fail(s, o, name);
+            return detail::raise_status(s, o, name), Any();
         return detail::run_getter(p, o, &out, true) ? otherwise : out;
     }
     if (s != Status::ok) [[unlikely]]
-        detail::fail(detail::unanswered(s), o, name);
+        return detail::raise_status(detail::unanswered(s), o, name), decltype(out){};
     return out;
 }
 
@@ -426,7 +404,7 @@ SNAKEHEAD_INLINE void setattr(Object* o, const str& name, const Any& v)
 {
     const Status s = setattr_status(o, name, v, false);
     if (s != Status::ok) [[unlikely]]
-        detail::fail(s, o, name);
+        detail::raise_status(s, o, name);
 }
 
 // reflect.set(o, name, value): converts an int into a float field, a float into f32 (R4)
@@ -434,7 +412,7 @@ SNAKEHEAD_INLINE void set(Object* o, const str& name, const Any& v)
 {
     const Status s = setattr_status(o, name, v, true);
     if (s != Status::ok) [[unlikely]]
-        detail::fail(s, o, name, false);
+        detail::raise_status(s, o, name, false);
 }
 
 // reflect.get(o, name, T)
@@ -444,7 +422,7 @@ SNAKEHEAD_INLINE R get(const Object* o, const str& name, const Descriptor* t)
     Any v;
     const Status s = get_status(o, name, detail::want<T>(t), false, &v);
     if (s != Status::ok) [[unlikely]]
-        detail::fail(s, o, name, false);
+        return detail::raise_status(s, o, name, false), unfilled<R>();
     return detail::unbox_as<T>(v);
 }
 
@@ -455,7 +433,7 @@ SNAKEHEAD_INLINE R get_optional(const Object* o, const str& name, const Descript
     Any v;
     const Status s = get_status(o, name, detail::want<T>(t), true, &v);
     if (s != Status::ok) [[unlikely]]
-        detail::fail(s, o, name, false);
+        return detail::raise_status(s, o, name, false), unfilled<R>();
     if constexpr (std::is_pointer_v<R>)
         return v.is_none() ? nullptr : detail::unbox_as<T>(v);
     else
@@ -482,7 +460,7 @@ SNAKEHEAD_INLINE R get_container(const Object* o, const str& name, const char* w
     const Object* v = nullptr;
     const Status s = container_status(o, name, &O::descriptor, want, &v);
     if (s != Status::ok) [[unlikely]]
-        detail::fail(s, o, name, false);
+        return detail::raise_status(s, o, name, false), unfilled<R>();
     return R::of_object(static_cast<O*>(const_cast<Object*>(v)));
 }
 template <class R>
@@ -496,7 +474,7 @@ SNAKEHEAD_INLINE dict<str, Any> vars(const Object* o)
     dict<str, Any> out;
     const Status s = vars_status(o, &out);
     if (s != Status::ok) [[unlikely]]
-        detail::fail(s, o, str());
+        detail::raise_status(s, o, str());
     return out;
 }
 
@@ -506,7 +484,7 @@ SNAKEHEAD_INLINE list<FieldInfo*> fields_of(const Descriptor* d)
     list<FieldInfo*> out;
     const Status s = fields_status(d, &out);
     if (s != Status::ok) [[unlikely]]
-        detail::fail(s, nullptr, str(d->name), false);
+        detail::raise_status(s, nullptr, str(d->name), false);
     return out;
 }
 SNAKEHEAD_INLINE list<FieldInfo*> fields(const Object* o) { return fields_of(descriptor_of(o)); }
@@ -517,7 +495,7 @@ SNAKEHEAD_INLINE tuple_of<DcField*> dc_fields_of(const Descriptor* d)
     tuple_of<DcField*> out;
     const Status s = dc_fields_status(d, &out);
     if (s != Status::ok) [[unlikely]]
-        detail::fail(s, nullptr, str(d->name), false);
+        detail::raise_status(s, nullptr, str(d->name), false);
     return out;
 }
 SNAKEHEAD_INLINE tuple_of<DcField*> dc_fields(const Object* o) { return dc_fields_of(descriptor_of(o)); }

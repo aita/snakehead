@@ -163,8 +163,14 @@ int detail::hash_double_32(double v)
 
 std::int64_t detail::hash_text(const str& s)
 {
-    const std::string_view text = s.view();
-    return snk_hash_text(text.data(), text.size());
+    StrObject* const o = s.object();
+    if (o == nullptr)
+        return snk_hash_text("", 0);
+    if (const std::int64_t h = o->kept_hash(); h != 0)
+        return h;
+    const std::int64_t h = snk_hash_text(o->data(), o->size);
+    o->keep_hash(h);
+    return h;
 }
 
 Int hash_str(const str& s) { return detail::hash_seen(detail::hash_text(s)); }
@@ -174,10 +180,8 @@ namespace detail {
 
 namespace {
 
-[[noreturn]] void range_past_64()
-{
-    fault(FaultKind::OverflowError, "a range() whose values pass 64 bits, in a for loop whose counter is a 64-bit integer");
-}
+// (the generated code never asks for this: such a loop is a RangeLoop, or tests range_cut)
+[[noreturn]] void range_past_64() { fatal(Fatal::host_contract, "a range() whose values pass 64 bits, counted in 64"); }
 
 }  // namespace
 
@@ -264,9 +268,9 @@ void range_reversed_big(Int start, Int stop, Int step, std::int64_t& last, std::
 
 }  // namespace detail
 
-void range_cut_fault()
+void raise_range_cut()
 {
-    fault(FaultKind::OverflowError, "a range() whose values pass 64 bits, in a for loop whose counter is a 64-bit integer");
+    raise_kind(FaultKind::OverflowError, "a range() whose values pass 64 bits, in a for loop whose counter is a 64-bit integer");
 }
 #endif
 

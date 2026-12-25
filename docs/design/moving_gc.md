@@ -1,13 +1,16 @@
-# A moving mini collector: mostly-copying compaction (planned)
+# A moving mini collector: mostly-copying compaction
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-The mini collector ([microcontroller.md](microcontroller.md), section 2) never moves an object.
-In a small arena its free space breaks into holes too small for the next string or list buffer,
-while there is enough free memory in total (microcontroller.md, open point 11). This note
-proposes letting it move the objects that only precise references reach, and leaving in place the
-ones a conservative word points at ("mostly-copying", Bartlett 1988). It gives the measurements
-behind the proposal, what the runtime and the VM must change, and the order of the work.
+**Status: built in part** (checked 2026-12-25). Stages 1 to 4 of section 6 are built. Not built: stage 5 (the pause and the
+REPL's arena measured on the board) and a compaction before an allocation fails (section 3.4).
+
+The mini collector ([microcontroller.md](microcontroller.md), section 2) never moved an object.
+In a small arena its free space broke into holes too small for the next string or list buffer,
+while there was enough free memory in total (microcontroller.md, open point 11). Now, when an allocation finds no
+block large enough, it moves the objects that only precise references reach, and leaves in place the
+ones a conservative word points at ("mostly-copying", Bartlett 1988). This note gives the measurements
+behind that, what the runtime and the VM had to change, and the order of the work.
 
 ## 1. The problem, measured
 
@@ -246,23 +249,22 @@ collections and moves, and the word follows it.
 The conservative scan already finds a `Big` from such a word on a stack (an address plus 1 is a
 pointer into its block), and pins it there.
 
-What is left for when `Int` becomes the word (integers.md, task C9a): `trace(Tracer&, Int&)`
-calls `tagged_edge(word, 3, 1)`; the C++ path's traces of int fields, `list[int]`, dict values and
-tuple elements call it in place of skipping them; and the VM's int registers (`rtypes`), its
-`K_I` lists and dict values, and its tuples' int fields (`tuple_shapes`) do the same, with the VM's
-Any keeping a `Big` where it keeps an `intbox` today.
+`Int` is that word now (0.2): `trace(Tracer&, const Int&)` (`core.hpp`) calls `tagged_edge(word, 3, 1)` for a big
+one, and so the traces of int fields, `list[int]`, dict values and tuple elements do. The VM does the same with its int
+registers, its lists, dict values and tuples of ints (`trace_int_word`, `vm.cpp`), and with the box of an `Any` that holds an int
+too large for its word (`intbox_class`).
 
 ### 4.3 The buffers that `list.sort` sets aside
 
 `list.sort(key=...)` keeps a list's elements and its keys in buffers that no owner traces while a
-key function runs (microcontroller.md, section 9.9). Today every `Buffer` is traced
-conservatively to cover that case, and so every list's elements are pinned: most of the pins
+key function runs (microcontroller.md, section 9.9). Before stage 2 every `Buffer` was traced
+conservatively to cover that case, and so every list's elements were pinned: most of the pins
 measured on the C++ path.
 
 Instead, the sort keeps its two buffers in a small heap object of its own,
 `detail::SortScratch<T, K>` (`list.hpp`), whose `trace_fields` traces the elements and the keys
-precisely. The frame refers to it, so the conservative stack scan keeps it (and pins it, 3 words
-plus header); after a jump over the frame it is garbage, so no root can go stale. `Buffer` has no
+precisely. The sort keeps it in its frame of the shadow stack, and a conservative stack scan finds it too (and pins it, 3 words
+plus header); after a fatal error's jump over the frame it is garbage, so no root can go stale. `Buffer` has no
 trace function of its own again (stage 2, done). A key of a host type with no `trace` is not
 traced, as before under the precise collector.
 
@@ -295,8 +297,8 @@ ask (`builtins.hpp`, `identity_of`, `id_number`, `identity_hash`).
 
 ### 4.5 The VM's untyped Words
 
-The VM marks every Word of its objects and lists conservatively. That is 80–90% of its live data
-pinned. The image has the types to do better:
+Before stage 4 the VM marked every Word of its objects and lists conservatively. That was 80–90% of its live data
+pinned. The image has the types to do better; the plan was:
 
 - **Objects (`VObj`).** A class has `field_types` in its image's type table (`vm.cpp`, `VClass`).
   A field of a reference type is precise. An int, float or bool field is not a reference at all.
@@ -336,7 +338,7 @@ kind where the object is made:
   conservatively (`hold_raw`).
 - **Typed code's dicts.** `NEWDICT`'s C operand now carries the values' list kind plus 1. The
   dict gets a variant of `VDictS`'s or `VDictI`'s collector type (`dict_variant`): values traced
-  as `Any`s (a raw reference is a valid `Any`) for `K_W` and `K_R`, or not at all for `K_I`,
+  as `Any`s (a raw reference is a valid `Any`) for `K_W` and `K_R`, as ints for `K_I` (4.2a), or not at all for
   `K_F` and `K_B`. The variant keeps the plain type's descriptor, and the type tests accept it
   (`is_dict_s`, `is_dict_type_i`). A dict made without a kind (a native's copy) keeps the plain
   type, whose values are marked conservatively.
@@ -344,7 +346,7 @@ kind where the object is made:
   in `tuple_shapes`, how each field is traced (an int, nothing, an `Any`, conservatively, a
   reference). The loader gives each tuple type of an image its shape, and equal shapes share one
   entry, so the table does not grow with each REPL chunk. `NEWTUP` and `DITEMS` carry the type
-  index in a word after the instruction (image version 9), and dynamic code's tuples are marked
+  index in a word after the instruction (since image version 9), and dynamic code's tuples are marked
   as tuples of `Any`s.
 - **Sets of dynamic code, dict views, dynamic iterators, bound methods.** A set's table field,
   the keys of its table (not the hashes), a view's dict, an iterator's source and a function
@@ -364,7 +366,7 @@ six of the VM's tests (the dynamic ones and `typed_sets.py`) and seven corpus pr
 
 **Done in stage 4: the registers.** A function's variables get their registers before its code
 (`compile_body`), and a temporary is always above them, so such a register only ever holds its
-variable's values, or the 0 a call clears it to (`push_frame`). The image (version 10) lists
+variable's values, or the 0 a call clears it to (`push_frame`). The image (since version 10) lists
 these registers with their variables' types (a cell, a 1-tuple, for a variable a closure shares
 and changes; a method's `self` as its class), after a function's handlers (`Func::rtypes`). They
 are traced by those types in three places:
@@ -400,7 +402,8 @@ register file is 4 KiB.
 
 ### 4.6 What stays as it is
 
-- **Conservative roots.** Data, bss, the stacks and the C heap stay conservative, and they pin
+- **Conservative roots.** For a collection that compacts, data, bss, the stacks and the C heap stay conservative (a local
+  in a register is not rewritten), and they pin
   (all but the collector's own state, whose `lo` pointer used to pin the arena's first block).
   That is the "mostly" in mostly-copying, and the measured cost is 2–3 KB.
   A desktop build without the host allocator (`SNAKEHEAD_GC_MINI_NO_HOST_MALLOC`) has a C heap
@@ -441,8 +444,8 @@ register file is 4 KiB.
    dynamic code's objects (section 4.5), with the VM's suites and corpus in the moving stress
    mode, and the variables' registers (in frames, generators and closures' captures); the
    temporaries stay conservative.
-5. **On the board.** The pause on the RP2040, and the Pico's arena for the REPL. This closes
-   the microcontroller part of Snakehead 0.2 (SPEC.md 10).
+5. **On the board.** Not done: the pause on the RP2040, and the Pico's arena for the REPL. This closes
+   the microcontroller part of SPEC.md 10.
 
 ### 6.1 Stage 3, measured
 
@@ -494,8 +497,9 @@ KiB with two collections. Conservative roots are cheap in an optimised build, no
 - **Moving only list buffers.** Least work, but no gain on churn (section 2).
 - **Copying into a to-space (Cheney, Bartlett).** It needs free space the size of what is copied,
   which a small arena does not have when it needs compaction most.
-- **Precise roots instead of conservative ones** (a shadow stack, register maps). Not needed: the
-  roots pin 2–3 KB. A shadow stack would cost every call on the C++ path.
+- **Precise roots instead of conservative ones** (register maps). Not needed for moving: the
+  roots pin 2–3 KB. (Compiled code has the shadow stack that the precise collector needs, so a collection at a
+  safe point, which moves nothing, uses it: [microcontroller.md](microcontroller.md), "Marking".)
 - **A larger header with a forwarding word.** It would cost 4–8 bytes per object, every object,
   all the time. The side table lives in the mark stack, and the pins in spare bitmap bits: the
   compaction costs no memory at all.

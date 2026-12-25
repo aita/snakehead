@@ -12,6 +12,6 @@ matcher: noraise; may allocate: line 74 allocates a str
 early: may raise AssertionError; may allocate: line 88 allocates a str
 loop_else: noraise; may allocate: line 104 allocates a str
 fwd: noraise; may allocate: line 111 makes a function value, which allocates
-main: may raise AssertionError, KeyError, ValueError, MemoryError, OverflowError; may allocate: line 119 calls Box.swap, which allocates a list (line 43)
+main: may raise AssertionError, KeyError, ValueError, OverflowError, MemoryError; may allocate: line 119 calls Box.swap, which allocates a list (line 43)
 show (line 111): noraise; noalloc
 lambda (line 146): noraise; may allocate: line 146 makes an int that has no range (`s` is a parameter of plain int), which may be a big int, which allocates

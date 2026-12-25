@@ -228,6 +228,7 @@ void main()
     snakehead::print(tmp_5, tmp_6, tmp_7);
     snakehead::shadow::root<18>(snk_roots_, tmp_6);
     snakehead::shadow::root<19>(snk_roots_, tmp_7);
+    SNK_CHECK(10);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<2>(snk_roots_,
                                d = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))}));
@@ -247,6 +248,7 @@ void main()
     snakehead::print(e, d);
     snakehead::shadow::root<2>(snk_roots_, d);
     snakehead::shadow::root<3>(snk_roots_, e);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<4>(snk_roots_,
                                xs = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))}));
@@ -263,6 +265,7 @@ void main()
     snakehead::print(xs, ys);
     snakehead::shadow::root<4>(snk_roots_, xs);
     snakehead::shadow::root<5>(snk_roots_, ys);
+    SNK_CHECK(19);
     snakehead::shadow::safe_point();
     // L20: q = [{1}]
     snakehead::Any tmp_9 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_of",
@@ -298,6 +301,7 @@ void main()
     snakehead::print(q, r);
     snakehead::shadow::root<6>(snk_roots_, q);
     snakehead::shadow::root<7>(snk_roots_, r);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     // L24: h = Holder()
     Holder* holder_1 = snakehead::init_rooted(snakehead::make<Holder>());
@@ -349,6 +353,7 @@ void main()
     snakehead::print(tmp_12, tmp_13, tmp_16);
     snakehead::shadow::root<28>(snk_roots_, tmp_12);
     snakehead::shadow::root<29>(snk_roots_, tmp_13);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     snakehead::Any snk_h_key28_6 = ::snk::dynamic_inplace::pick();
     snakehead::shadow::root<32>(snk_roots_, snk_h_key28_6);
@@ -393,6 +398,7 @@ void main()
     snakehead::print(q, n);
     snakehead::shadow::root<9>(snk_roots_, n);
     snakehead::shadow::root<6>(snk_roots_, q);
+    SNK_CHECK(35);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<10>(snk_roots_,
                                 v = snakehead::box(snakehead::init(snakehead::make<V>(), snakehead::box(snakehead::Int(1)))));
@@ -416,6 +422,7 @@ void main()
     snakehead::print(tmp_18, tmp_19);
     snakehead::shadow::root<35>(snk_roots_, tmp_18);
     snakehead::shadow::root<36>(snk_roots_, tmp_19);
+    SNK_CHECK(40);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
@@ -444,6 +451,7 @@ void main()
                     snakehead::shadow::root<13>(snk_roots_, t = tmp_21);
                     snakehead::print(t);
                     snakehead::shadow::root<13>(snk_roots_, t);
+                    SNK_CHECK(45);
                 },
                 snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* snk_h_v_e_46_8) {
                     SNK_FRAME(void);

@@ -49,8 +49,7 @@ snakehead::str repeated(snakehead::str c, snakehead::Int n)
               snakehead::set<snakehead::str>, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::set<snakehead::str>,
               snakehead::dict<snakehead::str, snakehead::str>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::dict<snakehead::str,
-              snakehead::str>);
+              snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, c);
     snakehead::shadow::root<1>(snk_roots_, n);
     if (c == "a") {
@@ -254,11 +253,19 @@ snakehead::str repeated(snakehead::str c, snakehead::Int n)
             }
         }
         snakehead::dict<snakehead::str, snakehead::str> by = snk_h_comp_26_57;
-        snakehead::shadow::root<24>(snk_roots_, by);
         snakehead::shadow::unroot<19>(snk_roots_);
         by.set("c", "a");
-        return snakehead::format(both.unchecked(0), both[-1], snakehead::len(some), by["b"],
-                                 by["c"]);
+        // L28: return both[0] + both[-1] + str(len(some)) + by["b"] + by["c"]
+        snakehead::str tmp_1 = both.unchecked(0);
+        snakehead::str tmp_2 = both[-1];
+        snakehead::shadow::unroot<12>(snk_roots_);
+        snakehead::Int tmp_3 = snakehead::len(some);
+        snakehead::shadow::unroot<18>(snk_roots_);
+        snakehead::str item_1{};
+        SNK_REQUIRE(by.item("b", item_1), 28);
+        snakehead::str item_2{};
+        SNK_REQUIRE(by.item("c", item_2), 28);
+        return snakehead::format(tmp_1, tmp_2, tmp_3, item_1, item_2);
     }
     return c;
 }
@@ -284,6 +291,7 @@ void main()
     snakehead::print(reds_1);
     snakehead::shadow::root<1>(snk_roots_, reds_1);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(34);
     snakehead::shadow::safe_point();
     // L35: print([c for c in cs if c is Color.RED], [c for c in cs if c is not Color.RED])
     snakehead::list<Color> snk_h_comp_35_10;
@@ -311,6 +319,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_35_45);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(35);
     snakehead::shadow::safe_point();
     // L36: print([c for c in cs if c == Color.BLUE])
     snakehead::list<Color> snk_h_comp_36_10;
@@ -326,6 +335,7 @@ void main()
     snakehead::print(snk_h_comp_36_10);
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_36_10);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(36);
     snakehead::shadow::safe_point();
     snakehead::set<Color> snk_h_comp_37_11;
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_37_11);
@@ -358,6 +368,7 @@ void main()
     snakehead::print(snk_h_comp_39_10);
     snakehead::shadow::root<11>(snk_roots_, snk_h_comp_39_10);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
     // L40: print([(c, 1) for c in cs if c is Color.RED], [[c] for c in cs if c is Color.BLUE])
     snakehead::list<std::pair<Color, snakehead::Int>> snk_h_comp_40_10;
@@ -385,6 +396,7 @@ void main()
     snakehead::shadow::root<15>(snk_roots_, snk_h_comp_40_50);
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(40);
     snakehead::shadow::safe_point();
     // L41: print(len(list(c for c in cs if c is Color.RED)))
     std::int64_t snk_h_len_of_comp_41_18 = 0;
@@ -396,6 +408,7 @@ void main()
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print(snk_h_len_of_comp_41_18);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
     // L42: print(repeated("a", 3), repeated("b", 2), repeated("c", 1))
     snakehead::str repeated_1 = ::snk::literal_in_comprehension::repeated("a", 3);
@@ -411,6 +424,7 @@ void main()
     snakehead::shadow::root<18>(snk_roots_, repeated_2);
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
 }
 

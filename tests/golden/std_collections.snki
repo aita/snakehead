@@ -10,6 +10,6 @@ def bfs(g: dict[str, list[str]], start: str) -> list[str]: may raise ValueError,
 def total(q: deque[int]) -> int: may raise RuntimeError, IndexError, ValueError, KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes q
 def drain(q: deque[tuple[int, str]]) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, KeyError; may allocate
 def remember(s: str) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, KeyError; may allocate; escapes s
-def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError, RuntimeError; may allocate
-def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError, RuntimeError; may allocate
+def $init() -> None: may raise ValueError, NameError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, IndexError, KeyError, RuntimeError; may allocate
+def $start() -> None: may raise ValueError, NameError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, IndexError, KeyError, RuntimeError; may allocate
 cpp-interface 9d9d07d603f49789f62470ef9c7da411

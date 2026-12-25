@@ -1,6 +1,6 @@
 [pc/__init__.py]
 [pc/b.py]
-load: may raise ImportError, AttributeError; noalloc
+load: may raise AttributeError, ImportError; noalloc
 read: may raise AttributeError; noalloc
 $init: may raise AttributeError, ImportError; noalloc
 [pc/a.py]

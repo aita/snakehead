@@ -20,7 +20,7 @@ release build), and CPython 3.13 or later. Builds go to `build/bench/`.
 |---|---|---|---|
 | aobench | `tests/corpus/aobench.py` | `tools/bench_drafts/langs/cpp/aobench.cpp` | value types (a frozen dataclass with operators), `math`, random |
 | nbody | `tools/bench_drafts/langs/snakehead/nbody.py` | `.../cpp/nbody.cpp` | float fields, a pairwise loop |
-| bintrees | `tools/bench_drafts/langs/snakehead/bintrees.py` | `.../cpp/bintrees.cpp` | allocation; a stand-alone program, so the collector never runs and nothing is freed |
+| bintrees | `tools/bench_drafts/langs/snakehead/bintrees.py` | `.../cpp/bintrees.cpp` | allocation; a stand-alone program, which collects at the safe points of its compiled code |
 | bintrees, collector | `bench/bintrees_gc/` (`bintrees.py`, the driver `bintrees_run.cpp`, its CPython twin `run.py`) | `.../cpp/bintrees.cpp` | the same work driven by a host that takes `snakehead::collect_step()` after every tree, at script depth 0, as an engine does between frames |
 
 - **C++:** `clang++ -std=c++20 -ffp-contract=off` at `-O2` and at `-O3`, the level of the release profile. The C and Rust versions in
@@ -57,9 +57,17 @@ has the figures).
 (docs/memory.md, "A shadow stack, measured"), each program built with and without frames
 (`measure.py`), and Snakehead 0.2 against 0.1 on the same programs (`versus.py`).
 
+The other directories: `bench/collections/` and `bench/files/` time `deque` and files, to compare with CPython;
+`bench/log/` counts the instructions of a log call against stored figures (the CI's job `speed` too);
+`bench/relations/` measures what proofs about indexes save (docs/design/relations.md); `bench/threads/` how long the
+collector stops threads (docs/memory.md, "The pauses of threads"); `bench/vm_jit/` the VM's JIT
+(docs/design/jit.md); `bench/selfhost.py` the port of the C++ printer (docs/design/self-hosting.md).
+
 ## Results (one run of the script)
 
-(Measured with the C++ and the release profile at `-O2`: the C++ column is the script's `-O2` one.)
+(Measured with the C++ and the release profile at `-O2`: the C++ column is the script's `-O2` one. The plain
+bintrees is from before stand-alone programs collected; what it takes since is in docs/memory.md, "The cost of 0.2's
+collection".)
 
 Windows 11, Ryzen 9 8945HS (16 logical CPUs), clang 18.1.7, CPython 3.14.4. Five runs per cell:
 median (fastest). Seconds.

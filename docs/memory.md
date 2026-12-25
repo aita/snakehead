@@ -4,18 +4,21 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 ## The collector
 
-A non-moving, incremental mark-and-sweep collector (SPEC.md 5; finalizers, SPEC.md 5.2 A3 and A4). It runs only when the
-host calls `snakehead::collect_step()` (or `snakehead::collect_within(ns)`, a step of a given time, or `snakehead::collect()`, a whole collection) at script depth
-0: an idle point, where no compiled frame is live, so the C++ stack is never scanned.
+A non-moving, incremental mark-and-sweep collector (SPEC.md 5; finalizers, SPEC.md 5.2 A3 and A4). A stand-alone program
+and a job run it in steps at the safe points of their compiled code, whose references are in a shadow stack
+("The shadow stack", below). Under a host it runs only when the host calls `snakehead::collect_step()` (or
+`snakehead::collect_within(ns)`, a step of a given time, or `snakehead::collect()`, a whole collection) at script depth
+0: an idle point, where no compiled frame is live. The C++ stack is never scanned.
 
-A second implementation of the same API, the mini conservative collector, is selected with
-`-DSNAKEHEAD_GC_MINI` (`snakehead run --gc mini`). It is for microcontrollers and scans stacks and
+A second implementation of the same API, the mini collector, is selected with
+`-DSNAKEHEAD_GC_MINI` (`snakehead run --gc mini`). It is for microcontrollers. At a safe point of compiled
+code it scans no memory for roots; elsewhere (inside an allocation, in a host's entry) it scans stacks and
 static data. It is described in [design/microcontroller.md](design/microcontroller.md) section 2;
 the rest of this section describes the default collector.
 
-The collector is Snakehead's `snakehead::gc`, in the runtime's tree (it was a directory of its
-own, `gc/`, until): `runtime/include/snakehead/gc/gc.hpp`, `ref.hpp` and `shared.hpp`,
-and `runtime/src/gc/gc.cpp` (with `space.inc` and `shared.inc`; namespace `snakehead::gc`, plain
+The collector is Snakehead's `snakehead::gc`, in the runtime's tree:
+`runtime/include/snakehead/gc/gc.hpp`, `ref.hpp` and `shared.hpp`,
+and `runtime/src/gc/gc.cpp` (with `space.inc`, `shared.inc` and `world.inc`; namespace `snakehead::gc`, plain
 C++20 on the standard library, including nothing else of the runtime; the driver compiles `gc.cpp`
 beside the runtime, and a host that does not take the runtime builds it alone). Its contract (no
 stack scanning, idle points, roots) is the comment at the top of `gc.hpp`; its own tests are
@@ -56,7 +59,7 @@ every heap class
   hash index from 17 entries on: on a small target, an object used as a dict key or in a set by its
   identity costs 24 to 48 bytes there (`id()` of a few objects, no index).
 - Script depth is the collector's unrooted frames (`snakehead::gc::unrooted_frames()`): host entries
-  count them, and a fault's unwind puts the count back.
+  count them, and a fatal error puts the count back.
 - The debug checks of the collector's inline code (`SNAKEHEAD_GC_DEBUG`) are on with `SNAKEHEAD_DEBUG`
   (the dev profile, and `--release --debug-checks`).
 
@@ -110,9 +113,10 @@ every heap class
 - Pages of one cell size, aligned to their size, start with bitmaps: allocated cells, cells the
   mark reached, and cells whose object keeps its `Object` part after a vtable pointer
   (`make<T>` notes it). The sweep frees unreached cells into their class's free list, which
-  the inline allocation takes first. Large objects (over 256 bytes) come from malloc.
-- An object has its type before its constructor runs (SPEC.md 5.2 A1): cells come zeroed
-  (large objects from calloc), `make<T>` writes the type (`&T::gc_type`) into the cell and records the
+  the inline allocation takes first. Large objects (over 256 bytes) come from pages of a
+  medium size class, or from runs of pages of their own.
+- An object has its type before its constructor runs (SPEC.md 5.2 A1): cells come zeroed,
+  `make<T>` writes the type (`&T::gc_type`) into the cell and records the
   object before placement-new, and `Object`'s constructor takes the type from the
   collector (`snakehead::gc::constructing()`) rather than clearing it. A constructor that faults part-way
   leaves a typed object with zero in its unset fields; `tests/hosts/churn` makes such objects
@@ -200,13 +204,14 @@ code and the runtime have nothing of what follows. How the threads' side works:
   region it is linked in (one compare-and-swap, repeated while others push). The queue is emptied as
   that region's mark starts, all of them at a shared cycle's first stop. A thread's end promotes what
   its handles hold and moves their cells to the shared space's roots. A handle notes the thread that
-  made it, and `get()` compares: on another it is a RuntimeError until `share()` promoted what it holds.
+  made it, and `get()` compares: on another it is a RuntimeError, pending beside an empty value,
+  until `share()` promoted what it holds.
   `tests/runtime/threads_handles.cpp`.
 - **A mode where each operation is atomic** (SPEC.md 5.3 T7, decided: the default for a program
   that starts threads). A thread is a region of `shared.hpp` (T1), and a program with threads
   promotes transitively at a store into a shared holder, so an unpromoted object is one no other
   thread can reach and takes no lock. Promoted objects lock: one byte beside the page's promotion
-  bits; under it no user code, no raise or fault (a jump would leave it taken) and no other lock
+  bits; under it no user code, no raise and no other lock
   but the second of a two-object operation, in address order. Reads take it too in 0.3. The
   containers and iterators give values instead of references into their storage (built: Lists,
   builtins.md; host code still has `dict::find()`'s pointer, 5.2 B15), and every store of a
@@ -378,10 +383,10 @@ are the firmer figure.
   reach an allocation or a safe point) and the lowering's temporaries (`seq`), which already
   name a value that lives across a call.
 
-**Measured in the compiler.** The compiler emits the frames itself when its environment sets
-`SNAKEHEAD_SHADOW_STACK` (`compiler/lib/lower/shadow.ml`, `runtime/include/snakehead/gc/shadow.hpp`;
-for measuring only, off otherwise, and the default output is unchanged). A slot is one word,
-written where its local is declared or assigned; nothing reads the slots yet. Three modes, and
+**Measured in the compiler**, before the collector read the slots (what is built now is in the next section). The compiler
+then made the frames only where its environment set `SNAKEHEAD_SHADOW_STACK`
+(`compiler/lib/lower/shadow.ml`, `runtime/include/snakehead/gc/shadow.hpp`). A slot was one word,
+written where its local is declared or assigned. Three modes, and
 a fourth, `ctx`, below:
 
 - **all**: a frame in every function that has a reference to keep;
@@ -434,11 +439,9 @@ The corpus gives the same results in every mode (`tests/corpus_test.py`, "All eq
   included (334,510 frames at depth 12: +5.36M instructions live, +4.36M ctx). Instructions
   +4.6% instead of +5.7%; the time does not move (+2.7% against +2.8% in that run): the
   program waits on memory, not on these instructions. The other programs stay at +0.6% or
-  less. A fault's or a fatal error's jump puts the head back: the frames it jumps past
-  run no destructor, so each record (`Recovery`) keeps the head when it is pushed, as it keeps
-  the depth, and the jump restores it (`runtime/src/errors.cpp`; `tests/runtime/exceptions.cpp`,
-  `shadow_frames_after_jumps`, which fails without it). That costs a store at each `try` and
-  host entry, and nothing in the frames.
+  less. A fatal error's jump puts the head back: the frames it jumps past
+  run no destructor, so each host entry's record (`Recovery`) keeps the head, as it keeps
+  the depth (`runtime/src/errors.cpp`; `tests/runtime/exceptions.cpp`, `shadow_frames`).
 - **The price of (2)**: a thread stops for a collection only where it allocates (or at a point
   with its frame pushed). A long loop that allocates nothing, in a function with no frame,
   delays a stop-the-world collection by its length, as Go's loops without calls did before Go
@@ -457,7 +460,7 @@ kept in registers, but clang offers them to no C++ source, so the compiler would
 second backend. WasmGC, where the engine keeps the roots, is left as a later choice for
 WebAssembly alone, since the object model would change with it.
 
-#### The shadow stack (Snakehead 0.2)
+#### The shadow stack
 
 SPEC.md 10 puts collection while compiled code runs in Snakehead 0.2, with the frames measured
 above. Built (the four steps of its order), and on by default: the compiler builds `live` (which
@@ -500,7 +503,7 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   not take for megabytes.) When it answers true, `shadow::step()`
   (`core.cpp`) takes the step if every frame under way is rooted: the unrooted frames are those
   up to the program's main entry (`Context::rooted_depth`, which `enter_as` sets for
-  `RecoveryRole::main` and puts back after it), or up to a job's entry (`run_job_here` sets it
+  `run_main`'s and puts back after it), or up to a job's entry (`run_job_here` sets it
   there: step 4), whose safe points then take steps of the job's heap. Under a host's entry, or
   outside any entry, it lowers the flag alone (`decline_step()`): the next
   allocation raises it again, and so does the end of an unrooted frame, where the step may be taken. Where
@@ -605,10 +608,10 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   the parameter of its body's lambda, has a slot of its own (`snk_as_N`), stored first in the
   body. A name an except clause's or a with's lambda binds shadows the local of the same name
   inside it.
-- **A generator's body** (its machine, `step_`) has a frame of its own, pushed before its
+- **A generator's body** (its machine, `snk_h_step`) has a frame of its own, pushed before its
   switch: `this` (its locals are its fields, traced through it, rescanned at a mark's end),
   `out` (the yield's value: the caller's slot keeps it only once the call has returned, and a
-  safe point follows the yield's assignment) and the C++ locals of the body. `next_`, which
+  safe point follows the yield's assignment) and the C++ locals of the body. `snk_h_next`, which
   compiled code calls from a loop that holds the generator in its frame, runs the body rooted;
   `next()`, the runtime's way in (`list(g)`, `sum(...)`, `yield from`), counts as an unrooted
   frame, as a frame of the runtime may hold what it made in no root.
@@ -620,7 +623,7 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   C++ lambda with captures, which nothing can trace, still counts as an unrooted frame.
 - **The runtime's calls into script code** (`snakehead::Unrooted`, `errors.hpp`): a frame that
   runs script code while it holds references in no root counts as an unrooted frame while it
-  lives, so the safe points under it do nothing; a jump past it puts the count back, as for a
+  lives, so the safe points under it do nothing; a fatal error past it puts the count back, as for a
   host entry. On: the iterators of `map`,
   `zip` and `filter`, a generator's close and `yield from`'s close, a generator resumed by
   `next()`; and, written by the compiler, a method the

@@ -45,6 +45,7 @@ void main()
     std::pair<double, double> split_4 = ::snk::generic_constrained_ops::split<double>(-7.5, 2.0);
     SNK_CHECK(33);
     snakehead::print(split_1, split_2, split_3, split_4);
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
     // L34: print(negated(3), negated(-2.5))
     snakehead::Int negated_1 = ::snk::generic_constrained_ops::negated<snakehead::Int>(3);
@@ -52,6 +53,7 @@ void main()
     double negated_2 = ::snk::generic_constrained_ops::negated<double>(-2.5);
     SNK_CHECK(34);
     snakehead::print(negated_1, negated_2);
+    SNK_CHECK(34);
     snakehead::shadow::safe_point();
     // L35: print(mean([1, 2, 4]), mean([0.5, 1.5]))
     double mean_1 = ::snk::generic_constrained_ops::mean<snakehead::Int>(snakehead::list<snakehead::Int>{1,

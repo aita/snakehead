@@ -25,7 +25,7 @@ bool g::snk_h_step(snakehead::Int& out)
                                                               7};
     const int snk_h_resume = state;
     state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
@@ -52,11 +52,30 @@ bool g::snk_h_step(snakehead::Int& out)
                 snakehead::shadow::safe_point();
             },
             snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-                snakehead::print("v", snakehead::exception_str(e));
-                snakehead::shadow::safe_point();
+                {
+                    // L12: print("v", e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+                    snakehead::shadow::safe_point();
+                    if (snakehead::raised()) {
+                        snakehead::tb_here(&fn_, 12);
+                        snakehead::shadow::safe_point();
+                        return;
+                    }
+                    snakehead::print("v", tmp_1);
+                    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+                    snakehead::shadow::safe_point();
+                    if (snakehead::raised()) {
+                        snakehead::tb_here(&fn_, 12);
+                        snakehead::shadow::safe_point();
+                        return;
+                    }
+                }
             }));
-        snakehead::onward_unless_closing();
-        snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         snakehead::try_(
             [&] {
                 // L14: raise TypeError("b")
@@ -66,11 +85,30 @@ bool g::snk_h_step(snakehead::Int& out)
                 snakehead::shadow::safe_point();
             },
             snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e_1) {
-                snakehead::print("t", snakehead::exception_str(e_1));
-                snakehead::shadow::safe_point();
+                {
+                    // L16: print("t", e)
+                    snakehead::str tmp_2 = snakehead::exception_str(e_1);
+                    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+                    snakehead::shadow::safe_point();
+                    if (snakehead::raised()) {
+                        snakehead::tb_here(&fn_, 16);
+                        snakehead::shadow::safe_point();
+                        return;
+                    }
+                    snakehead::print("t", tmp_2);
+                    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+                    snakehead::shadow::safe_point();
+                    if (snakehead::raised()) {
+                        snakehead::tb_here(&fn_, 16);
+                        snakehead::shadow::safe_point();
+                        return;
+                    }
+                }
             }));
-        snakehead::onward_unless_closing();
-        snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
     }
     state = -1;
     return false;
@@ -130,6 +168,7 @@ void main()
         SNK_SAFEPOINT(20);
         snakehead::print(v);
         snakehead::shadow::root<0>(snk_roots_, v);
+        SNK_CHECK(21);
     }
     snakehead::shadow::root<0>(snk_roots_, v);
     snakehead::shadow::unroot<1>(snk_roots_);

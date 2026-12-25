@@ -81,6 +81,7 @@ template <class T> T say(snakehead::str text, T x)
     SNK_FRAME(T);
     SNK_ENTER();
     snakehead::print(text);
+    SNK_CHECK(39);
     return x;
 }
 

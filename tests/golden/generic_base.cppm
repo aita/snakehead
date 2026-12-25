@@ -274,7 +274,11 @@ struct Lists : Stack<snakehead::list<U>> {
 template <class U> U Lists<U>::first()
 {
     static constexpr snakehead::Function fn_{"first", "generic_base.py", 109};
-    return this->item[0];
+    SNK_FRAME(U);
+    // L110: return self.item[0]
+    U item_1 = snakehead::unfilled<U>();
+    SNK_REQUIRE(this->item.item(0, item_1), 110);
+    return item_1;
 }
 
 template <class U> void Lists<U>::trace_fields(snakehead::Tracer& t) const
@@ -466,14 +470,22 @@ template <class T> snakehead::str Box<T>::show()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L39: return f"{type(self).__name__}:{self.kind()}:{self.size}"
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(this));
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
     snakehead::str kind_1 = kind();
     snakehead::shadow::root<2>(snk_roots_, kind_1);
-    return snakehead::format(tmp_1, ":", kind_1, ":", size());
+    snakehead::str value_1 = snakehead::format(tmp_1, ":", kind_1, ":", size());
+    snakehead::shadow::root<3>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, kind_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(39);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L42: def info(cls) -> str:
@@ -483,7 +495,7 @@ template <class T> snakehead::str Box<T>::info()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L43: return f"{cls.__name__} {cls.cap} {cls.tags} {cls.kind()}"
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(this));
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
@@ -491,10 +503,19 @@ template <class T> snakehead::str Box<T>::info()
     snakehead::Int snk_h_get0_cap_1 = snk_h_get0_cap();
     snakehead::Int tmp_2 = snakehead::int_text(snk_h_get0_cap_1);
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> snk_h_get0_tags_1 = snk_h_get0_tags();
     snakehead::str kind_1 = kind();
-    return snakehead::format(tmp_1, " ", tmp_2, " ", snk_h_get0_tags_1, " ", kind_1);
+    snakehead::str value_1 = snakehead::format(tmp_1, " ", tmp_2, " ", snk_h_get0_tags_1, " ",
+                                               kind_1);
+    snakehead::shadow::root<3>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(43);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L45: def is_int(self) -> bool:

@@ -9,6 +9,6 @@ class Gives: heap
   def __enter__() -> Callable[[], None]: noalloc
   def __exit__(kind: Any, value: Any, trace: Any) -> None: noalloc
 def enters(g: Gives) -> None: may raise RecursionError, KeyboardInterrupt; may allocate
-def $init() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
-def $start() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
+def $init() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
+def $start() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
 cpp-interface e329d5f46257c5cc92fba7194e29659a

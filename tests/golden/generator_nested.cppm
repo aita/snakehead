@@ -71,9 +71,6 @@ struct walk_gen final : snakehead::Generator<snakehead::str, snakehead::NoneType
     // L22: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::str& out);
 
-    // L22: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::str& out);
 
@@ -155,6 +152,8 @@ struct avg_gen final : snakehead::Generator<double, double, snakehead::NoneType>
     double total;
     snakehead::Int n;
     double x;
+    double value_2;
+    double value_1;
 
     explicit avg_gen(double scale);
 

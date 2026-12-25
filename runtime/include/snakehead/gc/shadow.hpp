@@ -187,7 +187,7 @@ template <class... Ts>
 using Roots = FrameOf<std::index_sequence_for<Ts...>, std::remove_cvref_t<Ts>...>;
 
 // The frame's link, also kept in a local of its own whose address does not escape, so that
-// unlinking is one store and reads nothing back. A fault's or a fatal error's jump runs no
+// unlinking is one store and reads nothing back. A fatal error's jump runs no
 // destructor of the frames it leaves: the record it lands on (Recovery::shadow_frames) puts the
 // head back, as it puts back the depth.
 struct Unlink {
@@ -207,7 +207,7 @@ struct Unlink {
 #endif
 
 // A value the runtime holds while it runs user code (a copy of a container another thread may
-// change, an element out of one), kept in a frame of its own. A jump past it drops the frame, as
+// change, an element out of one), kept in a frame of its own. A fatal error past it drops the frame, as
 // it drops generated code's. In a program without threads what it would keep is in the container,
 // which its caller keeps: nothing.
 template <class T>
@@ -283,7 +283,7 @@ SNAKEHEAD_INLINE void unroot(Held<K, S>& f) noexcept
 
 // A function the compiler gave no frame, as no collection can run while it does: a frame whose
 // tracing ends the program. Only in the code SNAKEHEAD_SHADOW_STACK=check makes, for the stress mode,
-// whose collections at every safe point then test that claim. In the list of frames, so that a fault's jump
+// whose collections at every safe point then test that claim. In the list of frames, so that a fatal error
 // past it takes it out as any other.
 struct NoStep : Frame {
     SNAKEHEAD_INLINE explicit NoStep(const char* name) noexcept : Frame{static_cast<Frame*>(ctx().shadow_frames), &found}, name_(name)
@@ -303,7 +303,7 @@ struct NoStep : Frame {
                 waited_under(static_cast<const NoStep*>(f)->name_);
     }
 
-    static bool is(const Frame* f) noexcept { return f != nullptr && f->trace == &found; }
+    static inline bool is(const Frame* f) noexcept { return f != nullptr && f->trace == &found; }
 
 private:
     [[noreturn]] static void waited_under(const char* name) noexcept;   // core.cpp

@@ -585,7 +585,10 @@ template <class T> T middle(snakehead::list<T> xs)
     snakehead::list<T> s = snakehead::sorted(xs, false);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::safe_point();
-    return s[snakehead::floordiv64(snakehead::len(s).value(), 2)];
+    // L38: return s[len(s) // 2]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(s.item(snakehead::floordiv64(snakehead::len(s).value(), 2), item_1), 38);
+    return item_1;
 }
 
 // L36: def middle[T: Ordered](xs: Sequence[T]) -> T:
@@ -598,21 +601,32 @@ template <class T> T snk_h_ov1_middle(snakehead::tuple_of<T> xs)
     snakehead::list<T> s = snakehead::sorted(xs, false);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::safe_point();
-    return s[snakehead::floordiv64(snakehead::len(s).value(), 2)];
+    // L38: return s[len(s) // 2]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(s.item(snakehead::floordiv64(snakehead::len(s).value(), 2), item_1), 38);
+    return item_1;
 }
 
 // L41: def ends[T](xs: Sequence[T]) -> tuple[T, T]:
 template <class T> std::pair<T, T> ends(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"ends", "read_params.py", 41};
-    return {xs[0], xs[-1]};
+    SNK_FRAME(std::pair<T, T>);
+    // L42: return xs[0], xs[-1]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(0, item_1), 42);
+    return {item_1, xs[-1]};
 }
 
 // L41: def ends[T](xs: Sequence[T]) -> tuple[T, T]:
 template <class T> std::pair<T, T> snk_h_ov1_ends(snakehead::tuple_of<T> xs)
 {
     static constexpr snakehead::Function fn_{"ends", "read_params.py", 41};
-    return {xs[0], xs[-1]};
+    SNK_FRAME(std::pair<T, T>);
+    // L42: return xs[0], xs[-1]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(0, item_1), 42);
+    return {item_1, xs[-1]};
 }
 
 // L45: def tail[S: Sequence[int]](xs: S) -> S:

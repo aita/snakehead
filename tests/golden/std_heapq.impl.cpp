@@ -163,12 +163,14 @@ void main()
     }
     snakehead::print(h);
     snakehead::shadow::root<0>(snk_roots_, h);
+    SNK_CHECK(19);
     snakehead::shadow::safe_point();
     // L20: print(drain(h))
     snakehead::list<snakehead::Int> drain_1 = ::snk::std_heapq::drain(h);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(20);
     snakehead::print(drain_1);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> xs = [] {
         static constexpr std::int32_t snk_rows_[] = {
@@ -190,6 +192,7 @@ void main()
     SNK_CHECK(22);
     snakehead::print(xs);
     snakehead::shadow::root<3>(snk_roots_, xs);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     // L24: print(heapq.heappushpop(xs, -1), heapq.heappushpop(xs, 10), xs)
     snakehead::Int heappushpop_1 = ::snk::heapq::heappushpop<snakehead::Int>(xs, -1);
@@ -200,6 +203,7 @@ void main()
     snakehead::print(heappushpop_1, heappushpop_2, xs);
     snakehead::shadow::root<4>(snk_roots_, heappushpop_1);
     snakehead::shadow::root<3>(snk_roots_, xs);
+    SNK_CHECK(24);
     snakehead::shadow::safe_point();
     // L25: print(heapq.heapreplace(xs, 4), xs)
     snakehead::Int heapreplace_1 = ::snk::heapq::heapreplace<snakehead::Int>(xs, 4);
@@ -207,6 +211,7 @@ void main()
     snakehead::print(heapreplace_1, xs);
     snakehead::shadow::root<3>(snk_roots_, xs);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(25);
     snakehead::shadow::safe_point();
     // L26: print(heapq.nsmallest(3, [5, 1, 4, 1, 5, 9, 2, 6]), heapq.nlargest(3, [5, 1, 4, 1, 5, 9, 2, 6]))
     snakehead::list<snakehead::Int> nsmallest_1 = ::snk::heapq::nsmallest<snakehead::Int>(3, snakehead::iter_list([] {
@@ -246,6 +251,7 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, nsmallest_1);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     // L27: print(heapq.nsmallest(0, [1]), heapq.nlargest(10, [3, 1, 2]))
     snakehead::list<snakehead::Int> nsmallest_2 = ::snk::heapq::nsmallest<snakehead::Int>(0,
@@ -263,6 +269,7 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, nsmallest_2);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> tasks;
     snakehead::shadow::root<9>(snk_roots_, tasks);
@@ -290,6 +297,7 @@ void main()
         auto& [prio, name] = snk_held_4;
         SNK_CHECK(35);
         snakehead::print(prio, name);
+        SNK_CHECK(36);
     }
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::list<snakehead::str> words{"pear", "fig", "apple", "kiwi"};
@@ -302,6 +310,7 @@ void main()
     snakehead::print(heappop_1, words);
     snakehead::shadow::root<11>(snk_roots_, words);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
     snakehead::list<double> fs{2.5, -1.0, 0.5, -0.0, 0.0};
     snakehead::shadow::root<12>(snk_roots_, fs);
@@ -323,6 +332,7 @@ void main()
     SNK_CHECK(44);
     snakehead::print(heappushpop_3, empty);
     snakehead::shadow::root<13>(snk_roots_, empty);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
     // L46: print(heapq.nsmallest(3, sevens(10)), heapq.nlargest(2, sevens(10)), heapq.nsmallest(2, "hello"), heapq.nlargest(5, iter([3, 1])))
     snakehead::list<snakehead::Int> nsmallest_3 = ::snk::heapq::nsmallest<snakehead::Int>(3,
@@ -352,6 +362,7 @@ void main()
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
     // L48: print([x for x in heapq.merge([1, 4, 7], [2, 5], [3], empty, [0, 9])])
     snakehead::list<snakehead::Int> snk_h_comp_48_10;
@@ -385,6 +396,7 @@ void main()
     snakehead::print(snk_h_comp_48_10);
     snakehead::shadow::root<18>(snk_roots_, snk_h_comp_48_10);
     snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
     // L49: print([x for x in heapq.merge([7, 4], [5, 2], empty, [9], reverse=True)], [x for x in heapq.merge(empty)])
     snakehead::list<snakehead::Int> snk_h_comp_49_10;
@@ -449,6 +461,7 @@ void main()
     snakehead::shadow::root<24>(snk_roots_, snk_h_comp_49_78);
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::unroot<24>(snk_roots_);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     // L50: print([x for x in heapq.merge(["a", "c"], ["b"], "ad")], [x for x in heapq.merge(sevens(4), [2, 3])])
     snakehead::list<snakehead::str> snk_h_comp_50_10;
@@ -515,6 +528,7 @@ void main()
     snakehead::shadow::root<30>(snk_roots_, snk_h_comp_50_61);
     snakehead::shadow::unroot<27>(snk_roots_);
     snakehead::shadow::unroot<30>(snk_roots_);
+    SNK_CHECK(50);
     snakehead::shadow::safe_point();
     // L51: print([x for x in heapq.merge([0.0, 1.0], [-0.0, 1.0], [0.0])], [x for x in heapq.merge([-0.0], [0.0], reverse=True)])
     snakehead::list<double> snk_h_comp_51_10;
@@ -604,6 +618,7 @@ void main()
     snakehead::print(snk_h_comp_52_10);
     snakehead::shadow::root<38>(snk_roots_, snk_h_comp_52_10);
     snakehead::shadow::unroot<38>(snk_roots_);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     // L53: print([x for x in heapq.merge([3, 1], [2])])
     snakehead::list<snakehead::Int> snk_h_comp_53_10;
@@ -636,6 +651,7 @@ void main()
     snakehead::print(snk_h_comp_53_10);
     snakehead::shadow::root<41>(snk_roots_, snk_h_comp_53_10);
     snakehead::shadow::unroot<41>(snk_roots_);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
 }
 

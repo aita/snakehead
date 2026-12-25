@@ -2,13 +2,13 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
+**Status: built in part** (checked 2026-12-25). Not built: `interrupt` (section 2), and holding a value of
+any type in a variable (section 3). The Windows console's part of section 4 is written and not run yet.
+
 `snakehead repl` was built for a board on a cable ([microcontroller.md](microcontroller.md), section
 8). This note is about using it at a desktop every day, as one uses `python`, on the same VM and with
 the board's use as it was. CPython 3.14's prompt is the model: where this note says nothing, what it
 does is meant.
-
-Status: built, but for `interrupt` and holding a value of any type. The Windows console's part of
-section 4 is written and not run yet.
 
 ## 1. What a session is
 

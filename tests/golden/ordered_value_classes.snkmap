@@ -3,16 +3,16 @@ file ordered_value_classes.cppm ordered_value_classes.py
 22 9 class P:
 49 27 class Q:
 78 34 def largest[T: Ordered](xs: list[T]) -> T:
-83 35 best = xs[0]
-84 36 for x in xs:
-88 37 if x > best:
-91 38 best = x
-94 39 return best
-f 79 95 34 largest
-98 42 def three[T: Ordered](a: T, b: T) -> tuple[bool, bool, bool, bool]:
-104 43 return a < b, a <= b, a >= b, a == b
-f 99 111 42 three
-114 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
+84 35 best = xs[0]
+87 36 for x in xs:
+91 37 if x > best:
+94 38 best = x
+97 39 return best
+f 79 98 34 largest
+101 42 def three[T: Ordered](a: T, b: T) -> tuple[bool, bool, bool, bool]:
+107 43 return a < b, a <= b, a >= b, a == b
+f 102 114 42 three
+117 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
 file ordered_value_classes.impl.cpp ordered_value_classes.py
 g 21
 g 27
@@ -42,6 +42,6 @@ f 168 173 47 <lambda>
 178 3 from functools import total_ordering
 184 46 ps, qs = [P(1), P(3), P(2)], [Q(1), Q(3), Q(2)]
 189 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
-246 48 print(three(P(1), P(2)), three(Q(1), Q(1)), P(1) < P(2), Q(1) <= Q(2))
-f 179 260 1 <module>
-263 3 from functools import total_ordering
+247 48 print(three(P(1), P(2)), three(Q(1), Q(1)), P(1) < P(2), Q(1) <= Q(2))
+f 179 261 1 <module>
+264 3 from functools import total_ordering

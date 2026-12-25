@@ -1,0 +1,7 @@
+P.__init__: noraise; noalloc
+g: noraise; noalloc
+f: may raise ZeroDivisionError, IndexError, KeyError, AttributeError, TypeError, ValueError, OverflowError, MemoryError; may allocate: line 15 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+failing: may raise KeyError, IndexError, ZeroDivisionError; may allocate: line 75 allocates a str
+main: may raise ZeroDivisionError, IndexError, KeyError, AttributeError, TypeError, ValueError, OverflowError, MemoryError; may allocate: line 89 allocates a list
+$init: may raise ZeroDivisionError, IndexError, KeyError, AttributeError, TypeError, ValueError, OverflowError, MemoryError; may allocate: line 105 calls main, which allocates a list (line 89)
+$start: may raise ZeroDivisionError, IndexError, KeyError, AttributeError, TypeError, ValueError, OverflowError, MemoryError; may allocate: line 105 calls $init, which calls main, which allocates a list (line 89)

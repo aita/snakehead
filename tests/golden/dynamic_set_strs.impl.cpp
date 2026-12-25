@@ -24,7 +24,7 @@ void snk_h_top()
     SNK_ENTER();
     // L4: print({"a" + "b", "c", 3}, {3, "c", "ab"})
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any);
+              snakehead::Any, snakehead::Int);
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_ofc",
                                                {snakehead::box(snakehead::str("a") + snakehead::str("b")), snakehead::box(snakehead::str("c")), snakehead::box(snakehead::Int(3))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
@@ -38,6 +38,7 @@ void snk_h_top()
     snakehead::print(tmp_1, tmp_2);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    SNK_CHECK(4);
     snakehead::shadow::safe_point();
     ::snk::dynamic_set_strs::xs = snakehead::stored_global<snakehead::list<snakehead::Any>>(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("x")),
                                                                                                                             snakehead::box(snakehead::str("yy")),
@@ -72,11 +73,17 @@ void snk_h_top()
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(6);
     snakehead::shadow::safe_point();
     ::snk::dynamic_set_strs::d = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Int>>(snakehead::dict<snakehead::str,
                                                                                                            snakehead::Int>{{"b", 1}, {"a", 2}});
-    snakehead::print(::snk::dynamic_set_strs::d, ::snk::dynamic_set_strs::d["a"],
-                     ::snk::dynamic_set_strs::d.contains("b"));
+    // L8: print(d, d["a"], "b" in d)
+    snakehead::Int item_1{};
+    SNK_REQUIRE(::snk::dynamic_set_strs::d.item("a", item_1), 8);
+    snakehead::shadow::root<5>(snk_roots_, item_1);
+    snakehead::print(::snk::dynamic_set_strs::d, item_1, ::snk::dynamic_set_strs::d.contains("b"));
+    snakehead::shadow::root<5>(snk_roots_, item_1);
+    SNK_CHECK(8);
     snakehead::shadow::safe_point();
 }
 

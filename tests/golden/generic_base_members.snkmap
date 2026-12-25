@@ -38,10 +38,10 @@ f 223 234 64 __init__
 271 71 c.item = x
 272 72 return old
 276 75 def first[T](cs: list[Box[T]]) -> T:
-279 76 return cs[0].item
-f 277 280 75 first
-283 79 def value_or[T](c: Box[T] | None, d: T) -> T:
-285 80 return c.item if c is not None else d
+281 76 return cs[0].item
+f 277 284 75 first
+287 79 def value_or[T](c: Box[T] | None, d: T) -> T:
+289 80 return c.item if c is not None else d
 file generic_base_members.impl.cpp generic_base_members.py
 21 30 def set(self, item: int) -> int:
 26 31 self.item = item
@@ -65,27 +65,27 @@ l 117 128
 f 104 131 102 held
 134 83 b = IntBox(1)
 163 84 print(b.set(5), b.item, b.add(3), b.items)
-174 85 late = Late()
-181 86 print(late.next, late.after)
-185 88 print(Below(1).me().item, Below("a").me().get(), Text("z").me().again().me().item)
-240 89 t = Text("q")
-247 90 t.set("r")
-249 91 print(t.get())
-255 92 maybe = Below(2).when(True)
-277 93 if maybe is not None:
-279 94 print(maybe.get(), Below(2).when(False) is None)
-310 95 with Below(5) as w:
-327 96 print(w.get(), w.items)
-l 315 331
-332 95 with Below(5) as w:
-333 97 print(w.items)
-337 98 with Text("in") as tw:
-353 99 print(tw.again().get())
-l 341 364
-365 98 with Text("in") as tw:
-367 107 print(held())
-372 109 print(swap_in(IntBox(1), 2), swap_in(Pair("a", 2.5), 1.5), value_or(IntBox(3), 4))
-395 110 boxes: list[Box[int]] = [IntBox(7)]
-402 111 print(first(boxes))
-f 135 406 1 <module>
-409 83 b = IntBox(1)
+175 85 late = Late()
+182 86 print(late.next, late.after)
+187 88 print(Below(1).me().item, Below("a").me().get(), Text("z").me().again().me().item)
+243 89 t = Text("q")
+250 90 t.set("r")
+252 91 print(t.get())
+259 92 maybe = Below(2).when(True)
+281 93 if maybe is not None:
+283 94 print(maybe.get(), Below(2).when(False) is None)
+315 95 with Below(5) as w:
+332 96 print(w.get(), w.items)
+l 320 337
+338 95 with Below(5) as w:
+339 97 print(w.items)
+344 98 with Text("in") as tw:
+360 99 print(tw.again().get())
+l 348 372
+373 98 with Text("in") as tw:
+375 107 print(held())
+381 109 print(swap_in(IntBox(1), 2), swap_in(Pair("a", 2.5), 1.5), value_or(IntBox(3), 4))
+405 110 boxes: list[Box[int]] = [IntBox(7)]
+412 111 print(first(boxes))
+f 135 417 1 <module>
+420 83 b = IntBox(1)

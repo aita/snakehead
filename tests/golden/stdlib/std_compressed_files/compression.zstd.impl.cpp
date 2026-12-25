@@ -462,7 +462,7 @@ std::variant<::snk::io::TextIOWrapper*, ZstdFile*> open(std::variant<::snk::snak
     SNK_CHECK(191);
     SNK_ROOTS(snakehead::ctx(), decltype(file), decltype(mode), decltype(level), decltype(options),
               decltype(zstd_dict), decltype(encoding), decltype(errors), decltype(newline),
-              snakehead::Any, snakehead::Any, ZstdFile*, ::snk::io::BufferedIOBase*);
+              snakehead::Any, snakehead::Any, ZstdFile*);
     snakehead::shadow::root<0>(snk_roots_, file);
     snakehead::shadow::root<1>(snk_roots_, mode);
     snakehead::shadow::root<2>(snk_roots_, level);
@@ -482,23 +482,21 @@ std::variant<::snk::io::TextIOWrapper*, ZstdFile*> open(std::variant<::snk::snak
     snakehead::shadow::root<9>(snk_roots_, binary = snakehead::box(zstdfile_1));
     snakehead::shadow::root<10>(snk_roots_, zstdfile_1);
     // L193: if text:
-    //           return io.TextIOWrapper(binary, encoding, errors, newline)
+    //           return as_text(binary, encoding, errors, newline)
     bool tmp_1 = snakehead::dyn::truth(text);
     SNK_CHECK(193);
     if (tmp_1) {
-        // L194: return io.TextIOWrapper(binary, encoding, errors, newline)
-        ::snk::io::BufferedIOBase* tmp_2 = snakehead::dyn::to_object<::snk::io::BufferedIOBase>(binary,
-                                                                                                false);
-        snakehead::shadow::root<11>(snk_roots_, tmp_2);
+        // L194: return as_text(binary, encoding, errors, newline)
+        ::snk::compression::_streams::CompressedFile* tmp_2 = snakehead::dyn::to_object<::snk::compression::_streams::CompressedFile>(binary,
+                                                                                                                                      false);
         snakehead::shadow::root<9>(snk_roots_, binary);
         SNK_CHECK(194);
-        ::snk::io::TextIOWrapper* textiowrapper_1 = snakehead::init_rooted(snakehead::make<::snk::io::TextIOWrapper>(),
-                                                                           tmp_2, encoding, errors,
-                                                                           newline, false, false);
-        snakehead::shadow::unroot<11>(snk_roots_);
+        ::snk::io::TextIOWrapper* as_text_1 = ::snk::compression::_streams::as_text(tmp_2, encoding,
+                                                                                    errors,
+                                                                                    newline);
         SNK_CHECK(194);
         return std::variant<::snk::io::TextIOWrapper*, ZstdFile*>{std::in_place_index<0>,
-                                                                  textiowrapper_1};
+                                                                  as_text_1};
     }
     // L195: return binary
     snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",

@@ -16,26 +16,26 @@ file exception_args_kinds.impl.cpp exception_args_kinds.py
 59 19 if k == 4:
 61 20 raise Odd(1.5, None)
 63 21 if k == 5:
-64 22 print({"x": 1}["it's"])
-67 23 if k == 6:
-68 24 print({1: 1}[2])
-71 25 if k == 7:
-73 26 raise KeyError(4)
-76 27 if k == 8:
-77 28 d: dict[int, int] = {}
-79 29 d.popitem()
-84 30 if k == 9:
-86 31 raise ValueError("")
-89 32 if k == 10:
-91 33 raise KeyError("")
-f 33 94 10 fail
-97 36 def main() -> None:
-102 37 for k in range(11):
-108 38 try:
-111 39 fail(k)
-l 109 113
-115 41 print(k, str(e), repr(e))
-l 114 116
-117 38 try:
-121 42 raise KeyError("last", 1)
-f 98 123 36 main
+65 22 print({"x": 1}["it's"])
+72 23 if k == 6:
+74 24 print({1: 1}[2])
+80 25 if k == 7:
+82 26 raise KeyError(4)
+85 27 if k == 8:
+86 28 d: dict[int, int] = {}
+88 29 d.popitem()
+93 30 if k == 9:
+95 31 raise ValueError("")
+98 32 if k == 10:
+100 33 raise KeyError("")
+f 33 103 10 fail
+106 36 def main() -> None:
+112 37 for k in range(11):
+118 38 try:
+121 39 fail(k)
+l 119 123
+127 41 print(k, str(e), repr(e))
+l 124 136
+137 38 try:
+141 42 raise KeyError("last", 1)
+f 107 143 36 main

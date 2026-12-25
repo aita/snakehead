@@ -8,19 +8,19 @@ file object_annotation.impl.cpp object_annotation.py
 40 14 def f(x: object) -> str:
 47 15 if isinstance(x, int):
 50 16 return "int " + str(x + 1)
-60 17 if isinstance(x, str):
-63 18 return "str " + x
-74 19 return "other"
-f 41 75 14 f
-78 22 def g(xs: list[object]) -> int:
-80 23 return len(xs)
-84 26 def h(a: Any) -> object:
-86 27 return a
-90 30 y: object = 3
-101 31 with N() as n:
-108 32 print(n)
-l 105 110
-112 31 with N() as n:
-115 33 print(f(1), f("a"), f(1.5), g([1, "b"]), f(h(4)), f(y))
-f 91 148 1 <module>
-151 30 y: object = 3
+64 17 if isinstance(x, str):
+67 18 return "str " + x
+78 19 return "other"
+f 41 79 14 f
+82 22 def g(xs: list[object]) -> int:
+84 23 return len(xs)
+88 26 def h(a: Any) -> object:
+90 27 return a
+94 30 y: object = 3
+105 31 with N() as n:
+113 32 print(n)
+l 109 116
+118 31 with N() as n:
+120 33 print(f(1), f("a"), f(1.5), g([1, "b"]), f(h(4)), f(y))
+f 95 154 1 <module>
+157 30 y: object = 3

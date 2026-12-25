@@ -95,7 +95,7 @@ void snk_h_start();
 inline const snakehead::dyn::Param snk_dyn_V_params1_[] = {{"_dyn_a", 3, false}};
 inline const snakehead::dyn::Method snk_dyn_V_methods_[] = {
     {"__enter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<V*>(o)->enter_()); }},
-    {"__exit__", snk_dyn_V_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<V*>(o)->exit_(snakehead::dyn::to_tuple(a[0])); }},
+    {"__exit__", snk_dyn_V_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_tuple(a[0]); if (snakehead::raised()) return snakehead::Any(); return static_cast<V*>(o)->exit_(a0_); }},
 };
 inline const snakehead::dyn::ClassTable snk_dyn_V_{&V::descriptor, nullptr, 0, snk_dyn_V_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<V*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<V>())); }, "V", 0, nullptr, 0, &snakehead::dyn::clone_object<V>};
 inline const bool snk_dyn_V_registered_ = snakehead::dyn::register_class(&snk_dyn_V_);

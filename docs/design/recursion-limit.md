@@ -1,6 +1,10 @@
 # The recursion limit and the native stack
 
-Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). SPEC.md 4.3 says
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built** (checked 2026-12-25). Not built: what "Later" says.
+
+SPEC.md 4.3 says
 what a program sees; this note says how it is built, why the default is 1000, and what was measured
 in December 2026.
 
@@ -13,7 +17,7 @@ crash, and `sys.setrecursionlimit` is safe.
 
 - **The test** is `count_in()` (`runtime/include/snakehead/errors.hpp`), in each place that counts the depth:
   `enter()`, `enter_and_poll()`, `resume()` of a generator and `recursion_guard` of generated methods. Every function of a
-  program runs it, so it is short: a thread counts *down* the activations it may still begin
+  program but those that call nothing (below) runs it, so it is short: a thread counts *down* the activations it may still begin
   (`Context::depth_left`, from the limit it last saw, `Context::limit`), which counts and tests in one instruction, and
   compares the stack's address with `Context::stack_low`. On x86-64 with clang and GCC the two are four instructions of
   assembly: C++ compilers write nine, and `__builtin_frame_address` keeps a frame pointer in each function that asks for
@@ -40,7 +44,7 @@ crash, and `sys.setrecursionlimit` is safe.
   thread that has run script code, the highest address as `stack_low`. That thread's next count fails, looks again
   (`detail::count_slow()`), follows the new limit and puts its `stack_low` back. So the fast test reads nothing shared.
 - **`stack_low`** is set at each host entry (`detail::enter_stack()`) from bounds looked up once for each thread:
-  `pthread_getattr_np` on Linux, with the first thread's size from `getrlimit` (256 MiB where it is
+  `pthread_getattr_np` on Linux; the first thread's from where the program's name lies on it (`AT_EXECFN`) and `getrlimit` (256 MiB where it is
   unlimited), `pthread_get_stackaddr_np` on macOS, `GetCurrentThreadStackLimits` on Windows. 256 KiB above the end stay
   free, a quarter of the stack where that is less: for what the runtime calls between two tests, the
   raise and its traceback, and host functions. The entry puts back what it found.
@@ -59,7 +63,7 @@ crash, and `sys.setrecursionlimit` is safe.
 - **CPython's default is 1000**, so a program that relies on it finds the same number. The depth at
   which it raises is a listed difference all the same (8.1 item 3): CPython's count depends on its
   version and on which library code is Python.
-- **The count stood in for a stack check.** 4.3 promises native stack for the depth on every target;
+- **The count stood in for a stack check.** 4.3 promised native stack for the depth on every target;
   1000 activations fit the smallest stacks the targets give (8 MiB on Linux and, by a link option, on
   Windows). On WebAssembly the browser's stack holds fewer, hence 200 there.
 - **`sys.setrecursionlimit` was rejected** until the stack check: a higher limit without one trades a
@@ -107,7 +111,7 @@ too many for 8 MiB with MSVC in the dev profile: `RecursionError`, as it should 
 is made to a size given in `snakehead.build`. 64 MiB of address space would give the dev profile some
 28,000 levels of the `match` above.
 
-- **A function whose own frame is larger than what is kept free** (256 KiB) crashes at the end of the stack: its
-  prologue writes below the stack before its entry test runs. In a dev build that takes some 350 operators in one
-  function (`k ** k // k`, clang). The mending: a function that `has_small_frame`'s count puts above 128 KiB tests the
-  stack with room for its frame, and then calls its body out of line. For 0.4.
+**Known gap: a function whose own frame is larger than what is kept free** (256 KiB) crashes at the end of the stack: its
+prologue writes below the stack before its entry test runs. In a dev build that takes some 350 operators in one
+function (`k ** k // k`, clang). The mending: a function that `has_small_frame`'s count puts above 128 KiB tests the
+stack with room for its frame, and then calls its body out of line. For 0.4.

@@ -14,5 +14,5 @@ f 38 43 14 set_cur
 56 11 cur: N | None = None
 62 27 set_cur()
 65 28 print(f())
-f 57 67 1 <module>
-70 11 cur: N | None = None
+f 57 68 1 <module>
+71 11 cur: N | None = None

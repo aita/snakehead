@@ -9,4 +9,4 @@ class Writer: heap
   def writerows(rows: list[list[str]]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, io.UnsupportedOperation, csv._core.Error, MemoryError; may allocate
 def writer(f: Any, dialect: Dialect | str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> Writer: may raise csv._core.Error, KeyError, AttributeError, TypeError, ValueError; may allocate; escapes f, dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
 def $init() -> None: may allocate
-cpp-interface 930613f0dbc1deebeb8ecd01f514d75f
+cpp-interface 8a48204eb954bb4b75e36e3ed7f554b9

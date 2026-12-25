@@ -27,7 +27,8 @@ void main()
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*);
+              snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, xs);
     std::int64_t stop = (-std::int64_t{9223372036854775807} - 1);
     snakehead::shadow::safe_point();
@@ -57,6 +58,7 @@ void main()
                         SNK_SAFEPOINT(11);
                         snakehead::print(x);
                         snakehead::shadow::root<1>(snk_roots_, x);
+                        SNK_CHECK(12);
                     }
                     snakehead::shadow::root<1>(snk_roots_, x);
                 },
@@ -68,7 +70,16 @@ void main()
             SNK_CHECK(11);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print("ValueError", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L14: print("ValueError", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(14);
+            snakehead::shadow::safe_point();
+            snakehead::print("ValueError", tmp_1);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(14);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

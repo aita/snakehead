@@ -42,28 +42,28 @@ f 103 113 46 dice
 138 73 def main() -> None:
 143 74 m: Mode = "fast"
 145 75 print(m, speed(m), speed("slow"))
-155 76 x = pick(5)
-158 77 print(x, speed(x))
-163 78 x = pick(1)
-164 79 print(x, len(x), x.upper())
-168 80 for c in Color:
-177 81 print(shade(c))
-182 82 for d in [1, 4]:
-190 83 print(dice(1) if d == 1 else dice(6))
-206 84 print(warm(Color.RED), warm(Color.GREEN), flag(True))
-209 85 print(first_word("b"), first_word("c"))
-211 86 j = Job("build")
-214 87 print(j)
-216 88 j.mode = "fast"
-218 89 print(j.mode, speed(j.mode))
-224 90 modes: list[Literal["fast", "slow"]] = ["fast", "slow"]
-226 91 modes.append("fast")
-228 92 print(modes, [speed(k) for k in modes])
-245 93 counts: dict[Mode, int] = {"fast": 0}
-247 94 counts["slow"] = LIMIT
-248 95 print(counts)
-250 96 level: Literal[1, 2, 3] = 2
-252 97 print(level * 10, level == 2)
-254 98 choice = "slow" if level > 1 else "fast"
-257 99 print(choice)
-f 139 261 73 main
+156 76 x = pick(5)
+159 77 print(x, speed(x))
+165 78 x = pick(1)
+166 79 print(x, len(x), x.upper())
+171 80 for c in Color:
+180 81 print(shade(c))
+186 82 for d in [1, 4]:
+194 83 print(dice(1) if d == 1 else dice(6))
+211 84 print(warm(Color.RED), warm(Color.GREEN), flag(True))
+215 85 print(first_word("b"), first_word("c"))
+218 86 j = Job("build")
+221 87 print(j)
+224 88 j.mode = "fast"
+226 89 print(j.mode, speed(j.mode))
+233 90 modes: list[Literal["fast", "slow"]] = ["fast", "slow"]
+235 91 modes.append("fast")
+237 92 print(modes, [speed(k) for k in modes])
+255 93 counts: dict[Mode, int] = {"fast": 0}
+257 94 counts["slow"] = LIMIT
+258 95 print(counts)
+261 96 level: Literal[1, 2, 3] = 2
+263 97 print(level * 10, level == 2)
+265 98 choice = "slow" if level > 1 else "fast"
+268 99 print(choice)
+f 139 273 73 main

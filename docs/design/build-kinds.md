@@ -2,8 +2,10 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-A design note for Snakehead 0.3. **Built**: the four kinds, on Linux and Windows; for macOS written, not run.
-Packing and data files (section 7) are built too, `.app` tested in its structure only. Two choices, one beside the other:
+**Status: built** (checked 2026-12-25). What is macOS's is written and not run; `.app` is tested in its structure only.
+Windows' resources (section 7) are not built.
+
+Two choices, one beside the other:
 **what is inside** (`--kind`, sections 1 to 6) and **how it is packed** (`--pack`: a plain file, `.AppImage`, `.app`; section 7).
 
 ## 1. The option
@@ -28,7 +30,7 @@ A list builds several: `--kind=native,bundle`, `kind=["native", "bundle"]`.
 | `threading` | yes | **error** | **error** | **error** |
 | `snakehead.ffi` | yes | **error** | **error** | yes, linked in |
 | A host | yes | **error** | **error** at first (D3) | yes |
-| C libraries (proposed) | yes | shvm with `--native NAME` | the same | Emscripten's ports |
+| C libraries ([native-libs.md](native-libs.md)) | yes | shvm with `--native NAME` | the same | Emscripten's ports |
 | Dynamic code | yes | yes | yes | yes |
 | Files (0.3) | yes | yes | yes | node's; a browser's in memory |
 | What the VM lacks | yes | **error** | **error** | yes |
@@ -130,7 +132,7 @@ A file of a small runtime and, behind it, a squashfs of the AppDir: `AppRun` (a 
 dependencies are not found there (no `$ORIGIN`, [hosts.md](../hosts.md)).
 
 - **The runtime** is AppImage's type2-runtime, 0.9 MB, static. Its release 20251108 is pinned with a SHA-256 for each processor and fetched once,
-  as the C libraries' sources would be (proposed in native-libs.md). It is MIT, but has
+  as the C libraries' sources are ([native-libs.md](native-libs.md)). It is MIT, but has
   musl, squashfuse, zstd, zlib, mimalloc and **libfuse (LGPL 2.1)** linked in: an AppImage adds these notices, the LGPL's text and where the
   sources are (type2-runtime's release, libfuse's version). The runtime is unchanged, and the program a separate one behind it, not
   linked with it. usage.md says that whoever distributes the AppImage passes this on.

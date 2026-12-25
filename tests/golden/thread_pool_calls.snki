@@ -2,7 +2,7 @@ snakehead-interface 1
 module thread_pool_calls (thread_pool_calls.py)
 imports concurrent concurrent.futures time
 def note(s: str, k: int) -> None: may raise RecursionError; may allocate; escapes s, k
-def six(a: int, b: str, c: float, d: bool, e: tuple[int, int], f: int | None) -> str: may raise RecursionError; may allocate
+def six(a: int, b: str, c: float, d: bool, e: tuple[int, int], f: int | None) -> str: may raise ValueError, RecursionError; may allocate
 def nap(n: int) -> int: may raise OverflowError, ValueError, RecursionError; noalloc; escapes n
 def item(n: int) -> int: may raise IndexError, RecursionError; may allocate
 def deep(ex: ThreadPoolExecutor, n: int) -> int: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, Exception, RecursionError, TypeError, NotImplementedError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, MemoryError, UnicodeDecodeError, OSError, concurrent.futures._base.InvalidStateError, concurrent.futures._base.CancelledError, TimeoutError, BaseException; may allocate; escapes ex

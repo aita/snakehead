@@ -185,13 +185,17 @@ void Random::seed(std::variant<snakehead::Int, std::monostate> a)
 // L120: def _init_by_array(self, key: list[u32]) -> None:
 void Random::_init_by_array(snakehead::list<std::uint32_t> key)
 {
+    SNK_LIB_FRAME(void);
     snakehead::list<std::uint32_t> mt{static_cast<std::uint32_t>(19650218)};
     snakehead::Int i;
     std::uint32_t prev;
     const bool mt_own_1 = mt.unshared();
     for (std::int64_t i_i_1 = 1; i_i_1 < 624; i_i_1++) {
         i = i_i_1;
-        prev = mt.at_asked(mt_own_1, i.value() - 1);
+        // L123: prev = mt[i - 1]
+        std::uint32_t item_1{};
+        SNK_REQUIRE(mt.item_asked(mt_own_1, i.value() - 1, item_1), 123);
+        prev = item_1;
         mt.append(snakehead::fixed_add<std::uint32_t>(snakehead::fixed_mul<std::uint32_t>(snakehead::fixed_xor<std::uint32_t>(prev, snakehead::fixed_rshift<std::uint32_t>(prev, 30)), static_cast<std::uint32_t>(1812433253)), static_cast<std::uint32_t>(static_cast<std::int64_t>(i.low_bits()))),
                   snakehead::Asked{mt_own_1});
     }
@@ -235,13 +239,26 @@ void Random::_init_by_array(snakehead::list<std::uint32_t> key)
         for (; k_range_1.next(k_big_1); ) {
             snakehead::shadow::root<7>(snk_roots_, k_big_1);
             snakehead::shadow::root_moved<6>(snk_roots_, k_range_1);
-            prev = mt.at_asked(mt_own_2, i.value() - 1);
-            mt.set_asked(mt_own_2, i,
-                         snakehead::fixed_add<std::uint32_t>(snakehead::fixed_add<std::uint32_t>(snakehead::fixed_xor<std::uint32_t>(mt.at_asked(mt_own_2, i), snakehead::fixed_mul<std::uint32_t>(snakehead::fixed_xor<std::uint32_t>(prev, snakehead::fixed_rshift<std::uint32_t>(prev, 30)), static_cast<std::uint32_t>(1664525))), key.at_asked(key_own_1, j)), static_cast<std::uint32_t>(j)));
+            // L128: prev = mt[i - 1]
+            std::uint32_t item_2{};
+            SNK_REQUIRE(mt.item_asked(mt_own_2, i.value() - 1, item_2), 128);
+            prev = item_2;
+            // L129: mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
+            std::uint32_t item_3{};
+            SNK_REQUIRE(mt.item_asked(mt_own_2, i, item_3), 129);
+            std::uint32_t tmp_1 = snakehead::fixed_xor<std::uint32_t>(item_3,
+                                                                      snakehead::fixed_mul<std::uint32_t>(snakehead::fixed_xor<std::uint32_t>(prev, snakehead::fixed_rshift<std::uint32_t>(prev, 30)), static_cast<std::uint32_t>(1664525)));
+            std::uint32_t item_4{};
+            SNK_REQUIRE(key.item_asked(key_own_1, j, item_4), 129);
+            SNK_REQUIRE(mt.put(i, snakehead::fixed_add<std::uint32_t>(snakehead::fixed_add<std::uint32_t>(tmp_1, item_4), static_cast<std::uint32_t>(j)), snakehead::Asked{mt_own_2}),
+                        129);
             snakehead::shadow::root<3>(snk_roots_, i += 1);
             j += 1;
             if (i >= 624) {
-                mt.set_asked(mt_own_2, 0, mt.at_asked(mt_own_2, 623));
+                // L133: mt[0] = mt[623]
+                std::uint32_t item_5{};
+                SNK_REQUIRE(mt.item_asked(mt_own_2, 623, item_5), 133);
+                SNK_REQUIRE(mt.put(0, item_5, snakehead::Asked{mt_own_2}), 133);
                 snakehead::shadow::root<3>(snk_roots_, i = 1);
             }
             if (snakehead::small(j) >= key.size_asked(key_own_1)) {
@@ -250,13 +267,26 @@ void Random::_init_by_array(snakehead::list<std::uint32_t> key)
         }
     } else {
         for (std::int64_t k = k_a_1; k < k_b_1; k++) {
-            prev = mt.at_asked(mt_own_2, i.value() - 1);
-            mt.set_asked(mt_own_2, i,
-                         snakehead::fixed_add<std::uint32_t>(snakehead::fixed_add<std::uint32_t>(snakehead::fixed_xor<std::uint32_t>(mt.at_asked(mt_own_2, i), snakehead::fixed_mul<std::uint32_t>(snakehead::fixed_xor<std::uint32_t>(prev, snakehead::fixed_rshift<std::uint32_t>(prev, 30)), static_cast<std::uint32_t>(1664525))), key.at_asked(key_own_1, j)), static_cast<std::uint32_t>(j)));
+            // L128: prev = mt[i - 1]
+            std::uint32_t item_6{};
+            SNK_REQUIRE(mt.item_asked(mt_own_2, i.value() - 1, item_6), 128);
+            prev = item_6;
+            // L129: mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
+            std::uint32_t item_7{};
+            SNK_REQUIRE(mt.item_asked(mt_own_2, i, item_7), 129);
+            std::uint32_t tmp_2 = snakehead::fixed_xor<std::uint32_t>(item_7,
+                                                                      snakehead::fixed_mul<std::uint32_t>(snakehead::fixed_xor<std::uint32_t>(prev, snakehead::fixed_rshift<std::uint32_t>(prev, 30)), static_cast<std::uint32_t>(1664525)));
+            std::uint32_t item_8{};
+            SNK_REQUIRE(key.item_asked(key_own_1, j, item_8), 129);
+            SNK_REQUIRE(mt.put(i, snakehead::fixed_add<std::uint32_t>(snakehead::fixed_add<std::uint32_t>(tmp_2, item_8), static_cast<std::uint32_t>(j)), snakehead::Asked{mt_own_2}),
+                        129);
             snakehead::shadow::root<3>(snk_roots_, i += 1);
             j += 1;
             if (i >= 624) {
-                mt.set_asked(mt_own_2, 0, mt.at_asked(mt_own_2, 623));
+                // L133: mt[0] = mt[623]
+                std::uint32_t item_9{};
+                SNK_REQUIRE(mt.item_asked(mt_own_2, 623, item_9), 133);
+                SNK_REQUIRE(mt.put(0, item_9, snakehead::Asked{mt_own_2}), 133);
                 snakehead::shadow::root<3>(snk_roots_, i = 1);
             }
             if (snakehead::small(j) >= key.size_asked(key_own_1)) {
@@ -266,16 +296,25 @@ void Random::_init_by_array(snakehead::list<std::uint32_t> key)
     }
     const bool mt_own_3 = mt.unshared();
     for (std::int64_t k = 0; k < 623; k++) {
-        prev = mt.at_asked(mt_own_3, i.value() - 1);
-        mt.set_asked(mt_own_3, i,
-                     snakehead::fixed_sub<std::uint32_t>(snakehead::fixed_xor<std::uint32_t>(mt.at_asked(mt_own_3, i), snakehead::fixed_mul<std::uint32_t>(snakehead::fixed_xor<std::uint32_t>(prev, snakehead::fixed_rshift<std::uint32_t>(prev, 30)), static_cast<std::uint32_t>(1566083941))), static_cast<std::uint32_t>(static_cast<std::int64_t>(i.low_bits()))));
+        // L138: prev = mt[i - 1]
+        std::uint32_t item_10{};
+        SNK_REQUIRE(mt.item_asked(mt_own_3, i.value() - 1, item_10), 138);
+        prev = item_10;
+        // L139: mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1566083941)) - i
+        std::uint32_t item_11{};
+        SNK_REQUIRE(mt.item_asked(mt_own_3, i, item_11), 139);
+        SNK_REQUIRE(mt.put(i, snakehead::fixed_sub<std::uint32_t>(snakehead::fixed_xor<std::uint32_t>(item_11, snakehead::fixed_mul<std::uint32_t>(snakehead::fixed_xor<std::uint32_t>(prev, snakehead::fixed_rshift<std::uint32_t>(prev, 30)), static_cast<std::uint32_t>(1566083941))), static_cast<std::uint32_t>(static_cast<std::int64_t>(i.low_bits()))), snakehead::Asked{mt_own_3}),
+                    139);
         snakehead::shadow::root<3>(snk_roots_, i += 1);
         if (i >= 624) {
-            mt.set_asked(mt_own_3, 0, mt.at_asked(mt_own_3, 623));
+            // L142: mt[0] = mt[623]
+            std::uint32_t item_12{};
+            SNK_REQUIRE(mt.item_asked(mt_own_3, 623, item_12), 142);
+            SNK_REQUIRE(mt.put(0, item_12, snakehead::Asked{mt_own_3}), 142);
             snakehead::shadow::root<3>(snk_roots_, i = 1);
         }
     }
-    mt.set(0, static_cast<std::uint32_t>(2147483648));
+    SNK_REQUIRE(mt.put(0, static_cast<std::uint32_t>(2147483648)), 144);
     snakehead::store(this, _state, snakehead::stored<snakehead::list<std::uint32_t>>(this, mt));
     snakehead::store(this, _index, 624);
 }
@@ -283,20 +322,34 @@ void Random::_init_by_array(snakehead::list<std::uint32_t> key)
 // L148: def _next(self) -> u32:
 std::uint32_t Random::_next()
 {
+    SNK_LIB_FRAME(std::uint32_t);
     snakehead::list<std::uint32_t> mt = snakehead::load(_state);
     snakehead::Int i = snakehead::load(_index);
     std::uint32_t y;
     if (i >= 624) {
         const bool mt_own_1 = mt.unshared();
         for (std::int64_t k = 0; k < 624; k++) {
-            y = snakehead::fixed_or<std::uint32_t>(snakehead::fixed_and<std::uint32_t>(mt.at_asked(mt_own_1, k), static_cast<std::uint32_t>(2147483648)),
-                                                   snakehead::fixed_and<std::uint32_t>(mt.at_asked(mt_own_1, snakehead::mod64(k + 1, 624)), static_cast<std::uint32_t>(2147483647)));
-            mt.set_asked(mt_own_1, k,
-                         snakehead::fixed_xor<std::uint32_t>(snakehead::fixed_xor<std::uint32_t>(mt.at_asked(mt_own_1, snakehead::mod64(k + 397, 624)), snakehead::fixed_rshift<std::uint32_t>(y, 1)), static_cast<std::int64_t>(snakehead::fixed_and<std::uint32_t>(y, static_cast<std::uint32_t>(1))) != 0 ? static_cast<std::uint32_t>(2567483615) : static_cast<std::uint32_t>(0)));
+            // L153: y = (mt[k] & u32(0x80000000)) | (mt[(k + 1) % 624] & 0x7FFFFFFF)
+            std::uint32_t item_1{};
+            SNK_REQUIRE(mt.item_asked(mt_own_1, k, item_1), 153);
+            std::uint32_t tmp_1 = snakehead::fixed_and<std::uint32_t>(item_1,
+                                                                      static_cast<std::uint32_t>(2147483648));
+            std::uint32_t item_2{};
+            SNK_REQUIRE(mt.item_asked(mt_own_1, snakehead::mod64(k + 1, 624), item_2), 153);
+            y = snakehead::fixed_or<std::uint32_t>(tmp_1,
+                                                   snakehead::fixed_and<std::uint32_t>(item_2, static_cast<std::uint32_t>(2147483647)));
+            // L154: mt[k] = mt[(k + 397) % 624] ^ (y >> 1) ^ (u32(0x9908B0DF) if y & 1 else u32(0))
+            std::uint32_t item_3{};
+            SNK_REQUIRE(mt.item_asked(mt_own_1, snakehead::mod64(k + 397, 624), item_3), 154);
+            SNK_REQUIRE(mt.put(k, snakehead::fixed_xor<std::uint32_t>(snakehead::fixed_xor<std::uint32_t>(item_3, snakehead::fixed_rshift<std::uint32_t>(y, 1)), static_cast<std::int64_t>(snakehead::fixed_and<std::uint32_t>(y, static_cast<std::uint32_t>(1))) != 0 ? static_cast<std::uint32_t>(2567483615) : static_cast<std::uint32_t>(0)), snakehead::Asked{mt_own_1}),
+                        154);
         }
         i = 0;
     }
-    y = mt[i];
+    // L156: y = mt[i]
+    std::uint32_t item_4{};
+    SNK_REQUIRE(mt.item(i, item_4), 156);
+    y = item_4;
     snakehead::store(this, _index, snakehead::small(i.value() + 1));
     y = snakehead::fixed_xor<std::uint32_t>(y, snakehead::fixed_rshift<std::uint32_t>(y, 11));
     y = snakehead::fixed_xor<std::uint32_t>(y,
@@ -330,12 +383,19 @@ double Random::random()
 snakehead::Int Random::getrandbits(snakehead::Int k)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(k), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(k), snakehead::str, snakehead::Int,
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, k);
     if (k > snakehead::load_global(::snk::random::INT_BITS_) && snakehead::load_global(::snk::random::FIXED_)) {
         // L174: raise OverflowError(f"getrandbits({k}): an int holds {_INT_BITS} random bits")
-        SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::format("getrandbits(", k, "): an int holds ", snakehead::load_global(::snk::random::INT_BITS_), " random bits"))),
+        snakehead::str value_1 = snakehead::format("getrandbits(", k, "): an int holds ",
+                                                   snakehead::load_global(::snk::random::INT_BITS_),
+                                                   " random bits");
+        snakehead::shadow::root<2>(snk_roots_, value_1);
+        snakehead::shadow::root<1>(snk_roots_, k);
+        SNK_CHECK(174);
+        SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(value_1)),
                   174);
     }
     if (k < 0) {
@@ -354,19 +414,19 @@ snakehead::Int Random::getrandbits(snakehead::Int k)
                                                                                                  32 - k.value())));
     }
     snakehead::Int result = 0;
-    snakehead::shadow::root<2>(snk_roots_, result);
+    snakehead::shadow::root<3>(snk_roots_, result);
     snakehead::Int shift = 0;
-    snakehead::shadow::root<3>(snk_roots_, shift);
+    snakehead::shadow::root<4>(snk_roots_, shift);
     while (k > 0) {
         std::uint32_t r = _next();
         SNK_CHECK(184);
         if (k < 32) {
             r = snakehead::fixed_rshift<std::uint32_t>(r, snakehead::Int(32 - k.value()).clamped());
         }
-        snakehead::shadow::root<2>(snk_roots_,
-                                   result = snakehead::own::or_<3>(result, snakehead::lshift(snakehead::small(static_cast<std::int64_t>(r)), shift)));
-        snakehead::shadow::root<3>(snk_roots_, shift);
         snakehead::shadow::root<3>(snk_roots_,
+                                   result = snakehead::own::or_<3>(result, snakehead::lshift(snakehead::small(static_cast<std::int64_t>(r)), shift)));
+        snakehead::shadow::root<4>(snk_roots_, shift);
+        snakehead::shadow::root<4>(snk_roots_,
                                    shift = snakehead::own::add<1>(shift, snakehead::Int(32)));
         snakehead::shadow::root<1>(snk_roots_, k -= 32);
     }
@@ -627,7 +687,8 @@ snakehead::Int Random::randrange(snakehead::Int start, std::variant<snakehead::I
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(start), decltype(stop), decltype(step),
-              snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::str, snakehead::Int, snakehead::Int,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, start);
     snakehead::shadow::root<2>(snk_roots_, stop);
@@ -693,17 +754,26 @@ snakehead::Int Random::randrange(snakehead::Int start, std::variant<snakehead::I
             return start + _randbelow_2;
         }
         // L270: raise ValueError(f"empty range in randrange({start}, {stop})")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("empty range in randrange(", snakehead::int_text(start), ", ", *std::get_if<0>(&stop), ")"))),
-                  270);
+        snakehead::Int tmp_1 = snakehead::int_text(start);
+        snakehead::shadow::root<5>(snk_roots_, tmp_1);
+        snakehead::shadow::root<1>(snk_roots_, start);
+        SNK_CHECK(270);
+        snakehead::str value_1 = snakehead::format("empty range in randrange(", tmp_1, ", ",
+                                                   *std::get_if<0>(&stop), ")");
+        snakehead::shadow::root<6>(snk_roots_, value_1);
+        snakehead::shadow::root<5>(snk_roots_, tmp_1);
+        snakehead::shadow::root<2>(snk_roots_, stop);
+        SNK_CHECK(270);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 270);
     }
     snakehead::Int n;
-    snakehead::shadow::root<5>(snk_roots_, n);
+    snakehead::shadow::root<7>(snk_roots_, n);
     if (step > 0) {
-        snakehead::shadow::root<5>(snk_roots_,
+        snakehead::shadow::root<7>(snk_roots_,
                                    n = snakehead::own::floordiv<1>(snakehead::own::sub<1>(width + step, snakehead::Int(1)), step));
         snakehead::shadow::root<3>(snk_roots_, step);
     } else if (step < 0) {
-        snakehead::shadow::root<5>(snk_roots_,
+        snakehead::shadow::root<7>(snk_roots_,
                                    n = snakehead::own::floordiv<1>(snakehead::own::add<1>(width + step, snakehead::Int(1)), step));
         snakehead::shadow::root<3>(snk_roots_, step);
     } else {
@@ -713,8 +783,18 @@ snakehead::Int Random::randrange(snakehead::Int start, std::variant<snakehead::I
     }
     if (n <= 0) {
         // L278: raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("empty range in randrange(", snakehead::int_text(start), ", ", *std::get_if<0>(&stop), ", ", step, ")"))),
-                  278);
+        snakehead::Int tmp_2 = snakehead::int_text(start);
+        snakehead::shadow::root<8>(snk_roots_, tmp_2);
+        snakehead::shadow::root<1>(snk_roots_, start);
+        SNK_CHECK(278);
+        snakehead::str value_2 = snakehead::format("empty range in randrange(", tmp_2, ", ",
+                                                   *std::get_if<0>(&stop), ", ", step, ")");
+        snakehead::shadow::root<9>(snk_roots_, value_2);
+        snakehead::shadow::root<8>(snk_roots_, tmp_2);
+        snakehead::shadow::root<2>(snk_roots_, stop);
+        snakehead::shadow::root<3>(snk_roots_, step);
+        SNK_CHECK(278);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_2)), 278);
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     // L279: return start + step * self._randbelow(n)
@@ -728,17 +808,22 @@ snakehead::Int Random::randrange(snakehead::Int start, std::variant<snakehead::I
 snakehead::Int Random::randint(snakehead::Int a, snakehead::Int b)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(a), decltype(b), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(a), decltype(b), snakehead::str,
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, a);
     snakehead::shadow::root<2>(snk_roots_, b);
     if (b < a) {
         // L284: raise ValueError(f"empty range in randint({a}, {b})")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("empty range in randint(", a, ", ", b, ")"))),
-                  284);
+        snakehead::str value_1 = snakehead::format("empty range in randint(", a, ", ", b, ")");
+        snakehead::shadow::root<3>(snk_roots_, value_1);
+        snakehead::shadow::root<1>(snk_roots_, a);
+        snakehead::shadow::root<2>(snk_roots_, b);
+        SNK_CHECK(284);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 284);
     }
     snakehead::Int n = snakehead::own::add<1>(b - a, snakehead::Int(1));
-    snakehead::shadow::root<3>(snk_roots_, n);
+    snakehead::shadow::root<4>(snk_roots_, n);
     if (n <= 0) {
         // L287: return self._step_below(a, u64(b) - u64(a), u64(1))
         snakehead::Int _step_below_1 = _step_below(a,
@@ -807,7 +892,6 @@ snakehead::list<snakehead::Int> Random::_sample_indices(snakehead::Int n, snakeh
         snakehead::shadow::root<5>(snk_roots_, ceil_1);
         SNK_CHECK(303);
         snakehead::Int ipow_1{};
-        snakehead::shadow::root<6>(snk_roots_, ipow_1);
         SNK_REQUIRE(snakehead::ipow(snakehead::Int(4), ceil_1, ipow_1), 303);
         snakehead::shadow::root<5>(snk_roots_, ceil_1);
         snakehead::shadow::root<6>(snk_roots_, ipow_1);
@@ -884,15 +968,29 @@ snakehead::list<snakehead::Int> Random::_sample_indices(snakehead::Int n, snakeh
                 snakehead::shadow::root_moved<16>(snk_roots_, i_range_1);
                 snakehead::shadow::root<7>(snk_roots_, j = _randbelow(n - i_big_1));
                 SNK_CHECK(307);
-                result.append(pool[j]);
-                pool.set(j, pool[snakehead::own::sub<1>(n - i_big_1, snakehead::Int(1))]);
+                // L308: result.append(pool[j])
+                snakehead::Int item_1{};
+                SNK_REQUIRE(pool.item(j, item_1), 308);
+                result.append(item_1);
+                // L309: pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+                snakehead::Int item_2{};
+                SNK_REQUIRE(pool.item(snakehead::own::sub<1>(n - i_big_1, snakehead::Int(1)), item_2),
+                            309);
+                pool.set(j, item_2);
             }
         } else {
             for (std::int64_t i = i_a_1; i < i_b_1; i++) {
                 snakehead::shadow::root<7>(snk_roots_, j = _randbelow(n - i));
                 SNK_CHECK(307);
-                result.append(pool[j]);
-                pool.set(j, pool[snakehead::own::sub<1>(n - i, snakehead::Int(1))]);
+                // L308: result.append(pool[j])
+                snakehead::Int item_3{};
+                SNK_REQUIRE(pool.item(j, item_3), 308);
+                result.append(item_3);
+                // L309: pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+                snakehead::Int item_4{};
+                SNK_REQUIRE(pool.item(snakehead::own::sub<1>(n - i, snakehead::Int(1)), item_4),
+                            309);
+                pool.set(j, item_4);
             }
         }
     } else {
@@ -979,7 +1077,10 @@ snakehead::list<snakehead::Int> Random::_weighted(snakehead::Int n,
     snakehead::shadow::root<5>(snk_roots_, cum);
     if (cum_weights.index() == 1) {
         if (weights.index() == 1) {
-            double fn = snakehead::to_float(n);
+            // L324: fn = float(n)
+            double value_1{};
+            SNK_REQUIRE(snakehead::to_float(n, value_1), 324);
+            double fn = value_1;
             snakehead::list<snakehead::Int> snk_h_comp_325_23;
             snakehead::shadow::root<6>(snk_roots_, snk_h_comp_325_23);
             const bool snk_h_comp_325_23_own_1 = snk_h_comp_325_23.unshared();
@@ -1055,7 +1156,10 @@ snakehead::list<snakehead::Int> Random::_weighted(snakehead::Int n,
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("The number of weights does not match the population"))),
                   336);
     }
-    total = cum[-1] + 0.0;
+    // L337: total = cum[-1] + 0.0
+    double item_1{};
+    SNK_REQUIRE(cum.item(-1, item_1), 337);
+    total = item_1 + 0.0;
     if (total <= 0.0) {
         // L339: raise ValueError("Total of weights must be greater than zero")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Total of weights must be greater than zero"))),
@@ -1113,7 +1217,13 @@ snakehead::list<snakehead::Int> Random::_weighted(snakehead::Int n,
             std::int64_t top = hi;
             while (lo < top) {
                 std::int64_t mid = snakehead::floordiv64(lo + top, 2);
-                if (x < cum.at_asked(cum_own_2, mid)) {
+                // L350: if x < cum[mid]:
+                //           top = mid
+                //       else:
+                //           lo = mid + 1
+                double item_2{};
+                SNK_REQUIRE(cum.item_asked(cum_own_2, mid, item_2), 350);
+                if (x < item_2) {
                     top = mid;
                 } else {
                     lo = mid + 1;
@@ -1131,7 +1241,13 @@ snakehead::list<snakehead::Int> Random::_weighted(snakehead::Int n,
             std::int64_t top = hi;
             while (lo < top) {
                 std::int64_t mid = snakehead::floordiv64(lo + top, 2);
-                if (x < cum.at_asked(cum_own_2, mid)) {
+                // L350: if x < cum[mid]:
+                //           top = mid
+                //       else:
+                //           lo = mid + 1
+                double item_3{};
+                SNK_REQUIRE(cum.item_asked(cum_own_2, mid, item_3), 350);
+                if (x < item_3) {
                     top = mid;
                 } else {
                     lo = mid + 1;
@@ -1602,7 +1718,24 @@ snakehead::Int Random::binomialvariate(snakehead::Int n, double p)
     }
     double c;
     double u;
-    if (snakehead::to_float(n) * p < 10.0) {
+    // L536: if n * p < 10.0:
+    //           # BG: Geometric method by Devroye with running time of O(np).
+    //           x = 0
+    //           y = 0
+    //           c = _math.log2(1.0 - p)
+    //           if not c:
+    //               return x
+    //           while True:
+    //               u = self.random()
+    //               if u == 0.0:
+    //                   continue  # Reject case where random() returned 0.0
+    //               y += _math.floor(_math.log2(u) / c) + 1
+    //               if y > n:
+    //                   return x
+    //               x += 1
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(n, value_1), 536);
+    if (value_1 * p < 10.0) {
         snakehead::Int x = 0;
         snakehead::shadow::root<3>(snk_roots_, x);
         snakehead::Int y = 0;
@@ -1640,11 +1773,17 @@ snakehead::Int Random::binomialvariate(snakehead::Int n, double p)
         }
     }
     bool setup_complete = false;
-    double spq = snakehead::math::sqrt(snakehead::to_float(n) * p * (1.0 - p));
+    // L554: spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
+    double value_2{};
+    SNK_REQUIRE(snakehead::to_float(n, value_2), 554);
+    double spq = snakehead::math::sqrt(value_2 * p * (1.0 - p));
     SNK_CHECK(554);
     double b = 1.15 + 2.53 * spq;
     double a = -0.0873 + 0.0248 * b + 0.01 * p;
-    c = snakehead::to_float(n) * p + 0.5;
+    // L557: c = n * p + 0.5
+    double value_3{};
+    SNK_REQUIRE(snakehead::to_float(n, value_3), 557);
+    c = value_3 * p + 0.5;
     // L558: vr = 0.92 - 4.2 / b
     double div_2{};
     SNK_REQUIRE(snakehead::div(4.2, b, div_2), 558);
@@ -1689,14 +1828,21 @@ snakehead::Int Random::binomialvariate(snakehead::Int n, double p)
                                    std::variant<double, snakehead::Int,
                                    std::monostate>{std::in_place_index<2>});
             SNK_CHECK(580);
+            // L581: m = _math.floor((n + 1) * p)  # Mode of the distribution
+            double value_4{};
+            SNK_REQUIRE(snakehead::to_float(n + 1, value_4), 581);
             snakehead::shadow::root<5>(snk_roots_,
-                                       m = ::snk::math::floor(std::variant<double, snakehead::Int>{std::in_place_index<0>, snakehead::to_float(n + 1) * p}));
+                                       m = ::snk::math::floor(std::variant<double, snakehead::Int>{std::in_place_index<0>, value_4 * p}));
             SNK_CHECK(581);
             // L582: h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
-            double tmp_1 = snakehead::math::lgamma(snakehead::to_float(m + 1));
+            double value_5{};
+            SNK_REQUIRE(snakehead::to_float(m + 1, value_5), 582);
+            double tmp_1 = snakehead::math::lgamma(value_5);
             SNK_CHECK(582);
-            double tmp_2 = snakehead::math::lgamma(snakehead::to_float(snakehead::own::add<1>(n - m,
-                                                                                              snakehead::Int(1))));
+            double value_6{};
+            SNK_REQUIRE(snakehead::to_float(snakehead::own::add<1>(n - m, snakehead::Int(1)), value_6),
+                        582);
+            double tmp_2 = snakehead::math::lgamma(value_6);
             SNK_CHECK(582);
             h = tmp_1 + tmp_2;
             setup_complete = true;
@@ -1714,13 +1860,19 @@ snakehead::Int Random::binomialvariate(snakehead::Int n, double p)
                                         std::variant<double, snakehead::Int,
                                         std::monostate>{std::in_place_index<2>});
         SNK_CHECK(587);
-        double tmp_3 = snakehead::math::lgamma(snakehead::to_float(k + 1));
+        double value_7{};
+        SNK_REQUIRE(snakehead::to_float(k + 1, value_7), 587);
+        double tmp_3 = snakehead::math::lgamma(value_7);
         SNK_CHECK(587);
         double tmp_4 = h - tmp_3;
-        double tmp_5 = snakehead::math::lgamma(snakehead::to_float(snakehead::own::add<1>(n - k,
-                                                                                          snakehead::Int(1))));
+        double value_8{};
+        SNK_REQUIRE(snakehead::to_float(snakehead::own::add<1>(n - k, snakehead::Int(1)), value_8),
+                    587);
+        double tmp_5 = snakehead::math::lgamma(value_8);
         SNK_CHECK(587);
-        if (log_1 <= tmp_4 - tmp_5 + snakehead::to_float(k - m) * lpq) {
+        double value_9{};
+        SNK_REQUIRE(snakehead::to_float(k - m, value_9), 587);
+        if (log_1 <= tmp_4 - tmp_5 + value_9 * lpq) {
             return k;
         }
     }

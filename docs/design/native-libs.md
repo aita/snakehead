@@ -2,7 +2,10 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-A design note for Snakehead 0.3. **Decided**, and built for `zlib`, `sqlite3`, `hashlib`, `bz2`, `lzma` and `compression.zstd`. Modules that CPython writes over a C library
+**Status: built in part** (checked 2026-12-25). Built: `zlib`, `sqlite3`, `hashlib`, `bz2`, `lzma` and `compression.zstd`; not built:
+`xml.parsers.expat`, `xml.etree` and `ssl`.
+
+Modules that CPython writes over a C library
 (`zlib`, `sqlite3`, ...) use that library here too, and are not ported to Python. A program that imports none
 of them pays nothing: no code, no link flag, nothing to install.
 

@@ -10,32 +10,32 @@ file function_values_in_comprehension.impl.cpp function_values_in_comprehension.
 31 21 return self.work()
 f 25 36 20 run
 51 8 def index(xs: list[int], n: int) -> int:
-54 9 return xs[n]
-f 52 55 8 index
-58 12 def parse(text: str) -> int:
-64 13 return int(text)
-f 59 67 12 parse
-70 24 def result(task: Task) -> str:
-79 25 try:
-83 26 return str(task.run())
-l 80 90
-92 28 return "no item"
-l 91 93
-95 30 return "no number"
-l 94 96
-97 25 try:
-f 71 99 24 result
-101 35 tasks = [Task(lambda: index(xs, 2))]
-f 102 110 35 <lambda>
-117 36 tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
-f 118 126 36 <lambda>
-f 134 142 36 <lambda>
-f 147 155 36 <lambda>
-160 33 def main() -> None:
-165 34 xs = [4, 5]
-166 35 tasks = [Task(lambda: index(xs, 2))]
-168 36 tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
-196 37 print([result(t) for t in tasks])
-f 161 212 33 main
-215 40 main()
-f 216 223 1 <module>
+56 9 return xs[n]
+f 52 59 8 index
+62 12 def parse(text: str) -> int:
+68 13 return int(text)
+f 63 71 12 parse
+74 24 def result(task: Task) -> str:
+83 25 try:
+87 26 return str(task.run())
+l 84 97
+99 28 return "no item"
+l 98 100
+102 30 return "no number"
+l 101 103
+104 25 try:
+f 75 106 24 result
+108 35 tasks = [Task(lambda: index(xs, 2))]
+f 109 117 35 <lambda>
+124 36 tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
+f 125 133 36 <lambda>
+f 141 149 36 <lambda>
+f 154 162 36 <lambda>
+167 33 def main() -> None:
+172 34 xs = [4, 5]
+173 35 tasks = [Task(lambda: index(xs, 2))]
+175 36 tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
+203 37 print([result(t) for t in tasks])
+f 168 220 33 main
+223 40 main()
+f 224 231 1 <module>

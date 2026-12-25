@@ -43,12 +43,16 @@ SNK_SMALL snakehead::str P::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "private_names.py", 20};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L21: return f"P({self.__priv})"
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("P(", snk_u_ZuP_Zupriv, ")");
+    snakehead::str value_1 = snakehead::format("P(", snk_u_ZuP_Zupriv, ")");
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(21);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L23: def count(self) -> int:
@@ -189,7 +193,7 @@ void run()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Q>, snakehead::stack<Q>, snakehead::stack<Under_>,
               snakehead::stack<Under_>, snakehead::stack<D>, Q*, snakehead::Int, snakehead::Int, Q*,
-              D*);
+              snakehead::Int, snakehead::Int, snakehead::str, D*);
     snakehead::stack<Q> q_obj;
     snakehead::shadow::root<0>(snk_roots_, q_obj);
     snakehead::stack<Q> q_obj_1;
@@ -218,21 +222,43 @@ void run()
     snakehead::shadow::root<6>(snk_roots_, get_1);
     snakehead::shadow::root<7>(snk_roots_, snk_u);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(62);
     snakehead::shadow::safe_point();
-    snakehead::print(q->snk_u_ZuP_Zupriv, q->snk_u_ZuQ_Zupriv, snakehead::str(repr_text(q)));
+    // L63: print(getattr(q, "_P__priv"), getattr(q, "_Q__priv"), repr(q))
+    snakehead::Int snk_u_1 = q->snk_u_ZuP_Zupriv;
+    snakehead::shadow::root<9>(snk_roots_, snk_u_1);
+    snakehead::Int snk_u_2 = q->snk_u_ZuQ_Zupriv;
+    snakehead::shadow::root<10>(snk_roots_, snk_u_2);
+    snakehead::str tmp_1 = snakehead::str(repr_text(q));
+    snakehead::shadow::root<11>(snk_roots_, tmp_1);
     snakehead::shadow::root<5>(snk_roots_, q);
+    SNK_CHECK(63);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_u_1, snk_u_2, tmp_1);
+    snakehead::shadow::root<9>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<10>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<11>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::init(_under_obj.make())->x(),
                      snakehead::init(_under_obj_1.make())->snk_u_ZuUnder_Zux);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
     D* d = snakehead::init_rooted(d_obj.make(), 5, 2);
-    snakehead::shadow::root<9>(snk_roots_, d);
+    snakehead::shadow::root<12>(snk_roots_, d);
     snakehead::shadow::safe_point();
-    snakehead::print(d->total(), d->str_());
-    snakehead::shadow::unroot<9>(snk_roots_);
+    // L66: print(d.total(), d)
+    snakehead::Int snk_u_3 = d->total();
+    snakehead::str _str_1 = d->str_();
+    snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(66);
+    snakehead::print(snk_u_3, _str_1);
+    SNK_CHECK(66);
     snakehead::shadow::safe_point();
     snakehead::print(q->snk_u_ZuQ_Zupriv, true);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(67);
     snakehead::shadow::safe_point();
 }
 

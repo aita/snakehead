@@ -51,11 +51,11 @@ export namespace snk::os_pread {
 
 inline snakehead::str PATH{};
 
-// L13: def shown(name: str, call: Callable[[], bytes | int]) -> None:
+// L14: def shown(name: str, call: Callable[[], bytes | int]) -> None:
 void shown(snakehead::str name, snakehead::fn<std::variant<snakehead::bytes,
            snakehead::Int>()> call);
 
-// L24: lambda:
+// L25: lambda:
 struct lambda_closure_0 {
     snakehead::Int fd;
     std::variant<snakehead::bytes, snakehead::Int> operator()();
@@ -63,7 +63,7 @@ struct lambda_closure_0 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L25: lambda:
+// L26: lambda:
 struct lambda_closure_1 {
     snakehead::Int fd;
     std::variant<snakehead::bytes, snakehead::Int> operator()();
@@ -71,7 +71,7 @@ struct lambda_closure_1 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L26: lambda:
+// L27: lambda:
 struct lambda_closure_2 {
     snakehead::Int fd;
     std::variant<snakehead::bytes, snakehead::Int> operator()();
@@ -79,7 +79,7 @@ struct lambda_closure_2 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L27: lambda:
+// L28: lambda:
 struct lambda_closure_3 {
     snakehead::Int fd;
     std::variant<snakehead::bytes, snakehead::Int> operator()();
@@ -87,7 +87,7 @@ struct lambda_closure_3 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L28: lambda:
+// L29: lambda:
 struct lambda_closure_4 {
     snakehead::Int fd;
     std::variant<snakehead::bytes, snakehead::Int> operator()();
@@ -95,7 +95,7 @@ struct lambda_closure_4 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L29: lambda:
+// L30: lambda:
 struct lambda_closure_5 {
     snakehead::Int fd;
     std::variant<snakehead::bytes, snakehead::Int> operator()();
@@ -103,7 +103,7 @@ struct lambda_closure_5 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L30: lambda:
+// L31: lambda:
 struct lambda_closure_6 {
     snakehead::Int fd;
     std::variant<snakehead::bytes, snakehead::Int> operator()();
@@ -111,7 +111,7 @@ struct lambda_closure_6 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L33: lambda:
+// L34: lambda:
 struct lambda_closure_7 {
     snakehead::Int fd;
     std::variant<snakehead::bytes, snakehead::Int> operator()();
@@ -119,7 +119,7 @@ struct lambda_closure_7 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L34: lambda:
+// L35: lambda:
 struct lambda_closure_8 {
     snakehead::Int fd;
     std::variant<snakehead::bytes, snakehead::Int> operator()();
@@ -127,7 +127,7 @@ struct lambda_closure_8 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L35: lambda:
+// L36: lambda:
 struct lambda_closure_9 {
     snakehead::Int fd;
     std::variant<snakehead::bytes, snakehead::Int> operator()();
@@ -135,7 +135,7 @@ struct lambda_closure_9 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L36: lambda:
+// L37: lambda:
 struct lambda_closure_10 {
     snakehead::Int fd;
     std::variant<snakehead::bytes, snakehead::Int> operator()();
@@ -143,7 +143,7 @@ struct lambda_closure_10 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L40: lambda:
+// L41: lambda:
 struct lambda_closure_11 {
     snakehead::Int fd;
     std::variant<snakehead::bytes, snakehead::Int> operator()();
@@ -151,7 +151,7 @@ struct lambda_closure_11 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L41: lambda:
+// L42: lambda:
 struct lambda_closure_12 {
     snakehead::Int fd;
     std::variant<snakehead::bytes, snakehead::Int> operator()();
@@ -159,7 +159,7 @@ struct lambda_closure_12 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L20: def main() -> None:
+// L21: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -174,7 +174,7 @@ void snk_h_top();
 // The module's initialisation (os_pread.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L2: """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on Windows neither CPython nor Snakehead has them, and the program says so.)""" from __future__ import annotations import os import sys from collections.abc import Callable PATH = os.path.join("build", "os_pread.bin") def shown(name: str, call: Callable[[], bytes | int]) -> None:
+// L2: """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on Windows neither CPython nor Snakehead has them, and the program says so.)""" from __future__ import annotations import errno import os import sys from collections.abc import Callable PATH = os.path.join("build", "os_pread.bin") def shown(name: str, call: Callable[[], bytes | int]) -> None:
 void snk_h_start();
 
 }  // namespace snk::os_pread

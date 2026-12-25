@@ -46,6 +46,7 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, snk_h_bound_value5_4_2);
     if (snk_h_bound_value5_4_2 > 2) {
         snakehead::print("long", ::snk::assignment_expr_top::n);
+        SNK_CHECK(6);
         snakehead::shadow::safe_point();
     }
     // L7: print(n + (n := 7) + n)
@@ -56,6 +57,7 @@ void snk_h_top()
     snakehead::shadow::root<2>(snk_roots_, snk_h_bound_value7_11_3);
     snakehead::print(snakehead::own::add<1>(snk_h_held_read7_6 + snk_h_bound_value7_11_3,
                                             ::snk::assignment_expr_top::n));
+    SNK_CHECK(7);
     snakehead::shadow::safe_point();
     // L8: while (item := data.pop()) != 3:
     //         print(item)
@@ -71,8 +73,10 @@ void snk_h_top()
             break;
         SNK_SAFEPOINT(8);
         snakehead::print(::snk::assignment_expr_top::item);
+        SNK_CHECK(9);
     }
     snakehead::print(::snk::assignment_expr_top::item);
+    SNK_CHECK(10);
     snakehead::shadow::safe_point();
     ::snk::assignment_expr_top::total = 0;
     // L12: print([total := total + v for v in range(4)], total)
@@ -93,11 +97,13 @@ void snk_h_top()
     snakehead::print(snk_h_comp_12_6, ::snk::assignment_expr_top::total);
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_12_6);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     // L20: print(use(), total)
     snakehead::Int use_1 = ::snk::assignment_expr_top::use();
     SNK_CHECK(20);
     snakehead::print(use_1, ::snk::assignment_expr_top::total);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     // L21: print(total + (total := 1) + use())
     snakehead::Int snk_h_held_read21_6 = ::snk::assignment_expr_top::total;
@@ -109,6 +115,7 @@ void snk_h_top()
     snakehead::shadow::root<5>(snk_roots_, use_2);
     SNK_CHECK(21);
     snakehead::print(snakehead::own::add<1>(tmp_2, use_2));
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     // L22: if (k := total) > 1 or (k := 0) == 0:
     //          print(k)
@@ -122,6 +129,7 @@ void snk_h_top()
     }
     if (or_1) {
         snakehead::print(::snk::assignment_expr_top::k);
+        SNK_CHECK(23);
         snakehead::shadow::safe_point();
     }
 }

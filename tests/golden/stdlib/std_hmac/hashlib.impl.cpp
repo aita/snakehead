@@ -73,11 +73,18 @@ const snakehead::Descriptor Hash_::descriptor{"hashlib._Hash", nullptr, &Hash_::
 // L94: def __init__(self, algorithm: int, state: Any, digest_size: int) -> None:
 void Hash_::init_(snakehead::Int algorithm, snakehead::Any state_, snakehead::Int digest_size)
 {
+    SNK_LIB_FRAME(void);
     _algorithm = snakehead::stored<snakehead::Int>(this, algorithm);
     _state = snakehead::stored<snakehead::Any>(this, state_);
-    name = snakehead::stored<snakehead::str>(this, ::snk::hashlib::NAMES_[algorithm]);
+    // L97: self.name: str = _NAMES[algorithm]
+    snakehead::str item_1{};
+    SNK_REQUIRE(::snk::hashlib::NAMES_.item(algorithm, item_1), 97);
+    name = snakehead::stored<snakehead::str>(this, item_1);
     this->digest_size = snakehead::stored<snakehead::Int>(this, digest_size);
-    block_size = snakehead::stored<snakehead::Int>(this, ::snk::hashlib::BLOCK_SIZES_[algorithm]);
+    // L99: self.block_size: int = _BLOCK_SIZES[algorithm]
+    snakehead::Int item_2{};
+    SNK_REQUIRE(::snk::hashlib::BLOCK_SIZES_.item(algorithm, item_2), 99);
+    block_size = snakehead::stored<snakehead::Int>(this, item_2);
 }
 
 // L101: def update(self, data: bytes, /) -> None:
@@ -256,8 +263,9 @@ SNK_SMALL Hash_* _made(snakehead::Int algorithm, snakehead::bytes data)
         SNK_CHECK(134);
     }
     // L135: return _Hash(algorithm, state, _DIGEST_SIZES[algorithm])
-    Hash_* _hash_1 = snakehead::init(snakehead::make<Hash_>(), algorithm, state_,
-                                     ::snk::hashlib::DIGEST_SIZES_[algorithm]);
+    snakehead::Int item_1{};
+    SNK_REQUIRE(::snk::hashlib::DIGEST_SIZES_.item(algorithm, item_1), 135);
+    Hash_* _hash_1 = snakehead::init(snakehead::make<Hash_>(), algorithm, state_, item_1);
     SNK_CHECK(135);
     return _hash_1;
 }
@@ -415,7 +423,7 @@ Hash_* _blake2(snakehead::Int algorithm, snakehead::bytes data, snakehead::Int d
     SNK_ROOTS(snakehead::ctx(), decltype(algorithm), decltype(data), decltype(digest_size),
               decltype(key), decltype(salt), decltype(person), decltype(fanout), decltype(depth),
               decltype(leaf_size), decltype(node_offset), decltype(node_depth),
-              decltype(inner_size), snakehead::Any);
+              decltype(inner_size), snakehead::str, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, algorithm);
     snakehead::shadow::root<1>(snk_roots_, data);
     snakehead::shadow::root<2>(snk_roots_, digest_size);
@@ -430,8 +438,13 @@ Hash_* _blake2(snakehead::Int algorithm, snakehead::bytes data, snakehead::Int d
     snakehead::shadow::root<11>(snk_roots_, inner_size);
     if (digest_size <= 0 || digest_size > snakehead::small(most)) {
         // L207: raise ValueError(f"digest_size for {'Blake2b' if big else 'Blake2s'} must be between 1 and {most} bytes, here it is {digest_size}")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("digest_size for ", big ? "Blake2b" : "Blake2s", " must be between 1 and ", most, " bytes, here it is ", digest_size))),
-                  207);
+        snakehead::str value_1 = snakehead::format("digest_size for ", big ? "Blake2b" : "Blake2s",
+                                                   " must be between 1 and ", most,
+                                                   " bytes, here it is ", digest_size);
+        snakehead::shadow::root<12>(snk_roots_, value_1);
+        snakehead::shadow::root<2>(snk_roots_, digest_size);
+        SNK_CHECK(207);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 207);
     }
     if (snakehead::len(salt) > snakehead::small(snakehead::floordiv64(most, 4))) {
         // L209: raise ValueError(f"maximum salt length is {most // 4} bytes")
@@ -491,7 +504,7 @@ Hash_* _blake2(snakehead::Int algorithm, snakehead::bytes data, snakehead::Int d
                                                             snakehead::rshift(node_offset, snakehead::Int(32)),
                                                             static_cast<std::int64_t>(node_offset.low_bits() & 4294967295ULL),
                                                             node_depth, inner_size, last_node);
-    snakehead::shadow::root<12>(snk_roots_, state_);
+    snakehead::shadow::root<13>(snk_roots_, state_);
     snakehead::shadow::root<2>(snk_roots_, digest_size);
     snakehead::shadow::root<3>(snk_roots_, key);
     snakehead::shadow::root<4>(snk_roots_, salt);
@@ -514,7 +527,7 @@ Hash_* _blake2(snakehead::Int algorithm, snakehead::bytes data, snakehead::Int d
     if (snakehead::len(data) != 0) {
         snakehead::hashlib::update(state_, data);
         snakehead::shadow::root<1>(snk_roots_, data);
-        snakehead::shadow::root<12>(snk_roots_, state_);
+        snakehead::shadow::root<13>(snk_roots_, state_);
         SNK_CHECK(231);
     }
     // L232: return _Hash(algorithm, state, digest_size)

@@ -41,17 +41,17 @@ file globals.impl.cpp globals.py
 39 16 add(4)
 40 17 score.rename("hero")
 41 18 print(score.SCORE, SCORE, score.HISTORY, HISTORY, score.NAME, NAME)
-44 19 score.Board().reset()
-47 20 print(score.SCORE, score.HISTORY, HISTORY)
-50 21 print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
-74 22 double()
-75 23 double()
-76 24 print(LOCAL)
-f 28 78 14 main
-81 3 import score
-89 4 from score import HISTORY, NAME, SCORE, add, ticker
-92 6 LOCAL = 1
-f 82 93 1 <module>
-96 3 import score
-115 14 def main() -> None:
-120 28 main()
+45 19 score.Board().reset()
+48 20 print(score.SCORE, score.HISTORY, HISTORY)
+52 21 print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
+77 22 double()
+78 23 double()
+79 24 print(LOCAL)
+f 28 82 14 main
+85 3 import score
+93 4 from score import HISTORY, NAME, SCORE, add, ticker
+96 6 LOCAL = 1
+f 86 97 1 <module>
+100 3 import score
+119 14 def main() -> None:
+124 28 main()

@@ -510,7 +510,7 @@ struct NamedTextFile : ::snk::io::TextIOWrapper {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L425: class TemporaryDirectory:
+// L434: class TemporaryDirectory:
 // Create and return a temporary directory.  This has the same
 // behavior as mkdtemp but can be used as a context manager.  For
 // example:
@@ -536,7 +536,7 @@ struct TemporaryDirectory : snakehead::Object {
     bool _delete{};
     snakehead::member<Doomed_> _doomed{};
 
-    // L445: def __init__(self, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None, ignore_cleanup_errors: bool = False, *, delete: bool = True) -> None:
+    // L454: def __init__(self, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None, ignore_cleanup_errors: bool = False, *, delete: bool = True) -> None:
     SNK_SMALL void init_(std::variant<snakehead::str,
                          std::monostate> suffix = std::variant<snakehead::str,
                          std::monostate>{std::in_place_index<1>}, std::variant<snakehead::str,
@@ -547,16 +547,16 @@ struct TemporaryDirectory : snakehead::Object {
                          snakehead::str, std::monostate>{std::in_place_index<2>},
                          bool ignore_cleanup_errors = false, bool delete_ = true);
 
-    // L452: def __repr__(self) -> str:
+    // L461: def __repr__(self) -> str:
     SNK_SMALL snakehead::str repr_();
 
-    // L455: def __enter__(self) -> str:
+    // L464: def __enter__(self) -> str:
     SNK_SMALL snakehead::str enter_();
 
-    // L458: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+    // L467: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
     SNK_SMALL bool exit_(snakehead::BaseException*);
 
-    // L462: def cleanup(self) -> None:
+    // L471: def cleanup(self) -> None:
     SNK_SMALL void cleanup();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -780,7 +780,7 @@ std::variant<::snk::io::BufferedRandom*, ::snk::io::TextIOWrapper*> TemporaryFil
 
 namespace snk::tempfile {
 
-// L470: def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+// L479: def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
 struct onexc_closure_0 {
     bool repeated;
     bool ignore_errors;
@@ -791,11 +791,11 @@ struct onexc_closure_0 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L468: def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
+// L477: def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
 // rmtree, which makes what it may not remove writable and tries again.
 void _clear(snakehead::str name, bool ignore_errors, bool repeated);
 
-// L493: def _resetperms(path: str) -> None:
+// L502: def _resetperms(path: str) -> None:
 SNK_SMALL void _resetperms(snakehead::str path);
 
 }  // namespace snk::tempfile

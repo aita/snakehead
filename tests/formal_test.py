@@ -155,7 +155,6 @@ INTERP_GAPS = {
     "tests/cases/int_text_limit.py": "the text of an int past 4300 digits is no error in print(), a % or a format specifier, or inside a container",
     "tests/cases/int_text_order.py": "the text of an int past 4300 digits is no error in print(), a % or a format specifier, or inside a container",
     "tests/cases/map_stop_iteration.py": "a StopIteration of map()'s function does not end the loop",
-    "tests/cases/map_function_stops.py": "a StopIteration of map()'s function does not end the loop",
     "tests/cases/int_big_conversions.py": "the text of the error of an index past 64 bits, and a round() to such a number of places",
 }
 
@@ -192,6 +191,8 @@ UNTYPED = {
     ("tests/cases/threads_racefree_marks.py", "main"): "a comprehension's list",
     **{(f"tests/cases/{f}.py", "_argument"): "a comprehension's list, in subprocess"
        for f in ("some_systems", "std_subprocess", "std_subprocess_failed", "std_subprocess_types", "threads_children")},
+    **{(f"tests/cases/{f}.py", f"{c}._make"): "iterable, a parameter no call of the program gives"
+       for f, c in (("dynamic_namedtuple", "Q"), ("dynamic_namedtuple", "M"), ("dynamic_namedtuple_values", "P"))},
     ("tests/cases/union_methods.py", "kinds"): "k, the results of a union's members",
     ("tests/cases/union_methods.py", "both"): "locals of the compiler's own for a method called on a union",
     ("tests/cases/union_methods.py", "$init"): "locals of the compiler's own for a method called on a union",
@@ -207,15 +208,14 @@ UNTYPED = {
 # `[x]` after `x: int | None = 4`, where a declaration tells the compiler nothing of x; and
 # a lambda given where dynamic code takes any, whose result the compiler has as Any, or where a Callable's result
 # is a union, which the compiler takes for the lambda's own.
-DISPLAYS = {("dynamic_cpp.py", "main"), ("log_values.py", "cycles"), ("dyn_compressed_files.py", "lambda (value)"), ("os_pread.py", "lambda (value)"), ("dynamic_exit.py", "Keep.__exit__"), ("dynamic_list_of_tuples.py", "tup"),
+DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_genexp_reads.py", "lambda (value)"), ("log_values.py", "cycles"), ("dyn_compressed_files.py", "lambda (value)"), ("os_pread.py", "lambda (value)"), ("dynamic_list_of_tuples.py", "tup"),
             ("dynamic_list_of_tuples.py", "dl"), ("star_args_derived.py", "main"), ("dynamic_bytes_errors.py", "lambda (value)"), ("std_difflib.py", "HtmlDiff._convert_flags"),
             ("std_difflib_bytes.py", "HtmlDiff._convert_flags"),
             ("narrowed_by_assignment_tests.py", "lam"),
             ("dynamic_bytes_errors.py", "lambda (value)"), ("star_args_derived.py", "main"),
             ("dynamic_equal_raises.py", "lambda (value)"), ("dynamic_genexp_stop.py", "lambda (value)"),
             ("dynamic_bytes_objects.py", "lambda (value)"), ("dynamic_math_log.py", "main"), ("dynamic_namedtuple.py", "lambda (value)"),
-            ("dynamic_namedtuple_values.py", "lambda (value)"), ("dynamic_object_index.py", "lambda (value)"), ("dynamic_object_index.py", "main"),
-            ("dynamic_special_results.py", "lambda (value)")}
+            ("dynamic_namedtuple_values.py", "lambda (value)"), ("dynamic_object_index.py", "lambda (value)"), ("dynamic_special_results.py", "lambda (value)")}
 
 
 def formal(exe: Path, command: str, f: Path | str, cwd: Path | None = None, *options: str) -> subprocess.CompletedProcess:
@@ -698,12 +698,23 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
         out += f"FAIL {at}: the verified inference died\n{i.stderr}{i.stdout}"
         n["failed"] += 1
     if display != {k for k in DISPLAYS if f.parent.name == "cases" and k[0] == f.name}:
-        out += gap(f"the verified inference and the compiler's types differ\n{i.stderr}{i.stdout}")
+        known = {u for f_, u in DISPLAYS if f_ == f.name}
+        said = {u for _, u in display}
+        if gone := known - said:   # (as with INTERP_GAPS: what holds again is named no more)
+            out += f"FAIL {at}: the verified inference and the compiler agree again on {', '.join(sorted(gone))}: no more of DISPLAYS\n"
+            n["failed"] += 1
+        if fresh := said - known:
+            out += gap(f"the verified inference and the compiler's types differ: {', '.join(sorted(fresh))}\n{i.stderr}{i.stdout}")
     # snakehead-formal types would stop where the verified inference finds no type (tests/infer's
     # are held to tests/formal/verified_infer.txt instead)
     untyped = {(at, u) for u in re.findall(r"^(.*?): not inferred", i.stdout, re.M)}
     if f.parent != ROOT / "tests" / "infer" and untyped != {k for k in UNTYPED if k[0] == at}:
-        out += gap(f"the verified inference finds no type (snakehead-formal types stops)\n{i.stdout}")
+        listed_, found = {u for a, u in UNTYPED if a == at}, {u for _, u in untyped}
+        if gone := listed_ - found:
+            out += f"FAIL {at}: the verified inference finds the types again of {', '.join(sorted(gone))}: no more of UNTYPED\n"
+            n["failed"] += 1
+        if fresh := found - listed_:
+            out += gap(f"the verified inference finds no type (snakehead-formal types stops): {', '.join(sorted(fresh))}\n{i.stdout}")
     # what the compiler's (unverified) inference still fills, outside the verified slice
     n["left"] = len(re.findall(r"^left to the compiler's inference", i.stdout, re.M))
     n["same"], n["holes"], n["whole"] = inferred_counts(i)

@@ -20,11 +20,9 @@ calls `snk_h_next` itself (nothing else holds that generator, so nothing resumes
 runs or after an error left it), and it is always inlined (`SNK_ALWAYS_INLINE`, clang). The
 machine leaving with an exception (`state = -1; return snakehead::raised_out(this);`) turns a
 StopIteration into `RuntimeError("generator raised StopIteration")` (PEP 479; "coroutine
-raised" for a coroutine), with it as cause and context. An operation's error that the runtime
-still raises by a jump finishes every generator it leaves: each running one is linked to the
-one running when it was resumed, and a jump to a recovery record marks those above the
-record's finished (`finish_running` in `errors.cpp`); a generator a loop resumed directly is
-left running, which no one can see, and `close_generator` skips it.
+raised" for a coroutine), with it as cause and context. A fatal error's jump to a host entry finishes
+every generator it leaves: each running one is linked to the one running when it was resumed, and
+those above the entry's are marked finished (`finish_running` in `errors.cpp`).
 
 - **Values.** Calling a generator makes it (`g = count(3)`; making one runs nothing and raises
   nothing). `next(g)` (StopIteration, a user exception, when it has finished), `next(g,
@@ -94,13 +92,12 @@ left running, which no one can see, and `close_generator` skips it.
 - **A generator nested in a function** (or an async def) becomes a module generator,
   `each_gen`, taking what it captures as its first parameters, and the nested name a closure
   whose call makes it: what it captures is read when it is made, as a closure reads it (a
-  variable assigned again, or nonlocal in it, is rejected). Not in a method or a generic
-  function yet.
+  variable assigned again, or nonlocal in it, is rejected). In a method it captures `self` too. Not in a
+  generic function yet, and only with plain parameters (no defaults, `/`, `*`).
 - **A closure sharing a generator's variable** (assigning it with nonlocal, or reading it
   after the generator changes it): the variable is a field holding its cell, made when the
   generator starts.
-- `except GeneratorExit` and `except StopIteration` by name; they catch no fault, so they are
-  allowed around code that can fault.
+- `except GeneratorExit` and `except StopIteration` by name.
 - **The exception a generator handles** (SPEC.md 4.2, C3): an except clause of its machine
   (a try with a yield) takes the exception and makes it the generator's `exc_` and the one
   being handled (`snakehead::generator_handle`, the earlier one kept in `hprev_k`), until the
@@ -117,25 +114,19 @@ A
 region: its body is the member function `body_k`, a machine with its own state `tstate_k`,
 which returns true at a yield and false when the body ends (normally, by `return`, `break` or
 `continue`, which set a flag, or with an exception pending). The enclosing machine (next(),
-or another region's body) resumes it at its own `case` by `snakehead::region_step`, whose
-recovery record makes an operation's error that the runtime raises by a jump the pending
-exception (C3; the machine starts again from `tstate_k` 0 the next time), and acts after
-it on how it ended, for an operation's error as for a raise:
+or another region's body) resumes it at its own `case` by `snakehead::region_step`, and acts after
+it on how it ended:
 
 - try/except/else: the except clauses test the pending exception (`snakehead::raised_is<T>()`), the
   first that matches takes it, and a pending one no clause matches leaves the machine; else runs
   when nothing is pending and no flag is set. The clauses are code of the enclosing machine, so
   they may yield.
-- try/finally: after the body the pending exception is held (`held_k`) while the finally runs,
-  as `finally_k()` or, when it has a yield, as code of the machine, which suspends at the yield
-  with it held, as CPython does (SPEC.md 7.4), and `snakehead::after_finally` makes it pending
-  again. Only an error that stays a fault (an int's overflow until C9) runs `finally_k()`
-  inside `region_step` (where a yield does not suspend, and a `yield from` or an `await` ends
-  it) and goes on outward. A try with both except clauses and a finally is a try/finally around
+- try/finally: after the body the pending exception is held (`held_k`) while the finally runs
+  as code of the machine, which suspends at a yield in it with the exception held, as CPython does
+  (SPEC.md 7.4), and `snakehead::after_finally` makes it pending again. A try with both except clauses and a finally is a try/finally around
   a try/except.
 - with: the manager is a field (`with_k`); `snakehead::exit_with` gives `__exit__` the exception
-  the body left, an operation's error too, which it may suppress (an error that stays a fault
-  calls `__exit__(nullptr)`). A
+  the body left, which it may suppress. A
   return, break or continue that a finally in the block cancelled by raising stays cancelled
   when `__exit__` suppresses that exception (`exit_with(m, suppressed)`; outside generators
   `snakehead::with_` returns whether it suppressed one).
@@ -148,9 +139,7 @@ by a loop over it when the loop ends, with `snakehead::close_generator`: it rais
 `GeneratorExit` where the generator is suspended (each yield checks for a pending exception
 when it resumes) and resumes it, so its cleanups run; an exception they leave, or a yield
 instead of finishing, is reported as CPython reports it and dropped. A loop over such a
-generator calls `close()` when it ends, in a guard whose finally also runs on a fault. A fault
-that leaves a generator leaves it finished (`finish_running`), so a later `close()` does
-nothing. Pointer fields of a generator start null: the collector traces
+generator calls `close()` when it ends, in a guard whose finally also runs after an exception. Pointer fields of a generator start null: the collector traces
 it from when it is made, and rescans it at a mark's end (its fields change without the
 barrier), so the regions' fields (`held_k`, `with_k`, the inner generators) are traced too.
 `tests/hosts/regions` checks it: its driver holds generators in Handles and resumes them one
@@ -172,7 +161,7 @@ scheduler (`tests/hosts/tasks`).
 - **`await coro()`** (and `x = await coro()`, `return await coro()`) is `yield from`: the
   coroutine runs inside the same task, and what the task is thrown reaches the innermost one.
   An await inside a larger expression (`await nap(1) + await nap(1)`) is rewritten as a yield
-  is (Generators); in a finally clause it ends the finally a fault's cleanup runs. Coroutines
+  is (Generators). Coroutines
   may be generic and nested in functions, as generators.
 - **`await w` of a host awaitable** (a host class deriving from `snakehead::Awaitable`, whose stub
   has `__await__(self) -> Generator[None, None, T]`, which stubgen writes from its `result()`):
@@ -327,12 +316,12 @@ a thread and a heap of its own, under CPython's own names, a subset of `concurre
   exception, from a heap with at most 1 MiB live, is copied with `send()` instead, so that the
   job's heap is freed whole. It then gives the value (the same object every time),
   raises the exception that left the job (the same object every time, as `concurrent.futures`
-  does), or faults again with the job's fault (its kind and message). Its effects: it may
+  does), or RuntimeError for a job a fatal error stopped. Its effects: it may
   raise whatever any job function may raise. **`future.done()`** says whether the job has ended,
   without waiting. `cancel()`, `exception()`, `add_done_callback()` and a `timeout` are not supported yet.
 - **Lifetime** : the job's state, with its heap, is deleted by whichever lets go of it last:
   the job's thread when the job ends, or the Future, which lets go at its first `result()` (after
-  taking the value, the exception and a fault's kind and message into fields of its own), when it
+  taking the value and the exception into fields of its own), when it
   is collected untaken, or at once when the submit is an expression statement (lowered as
   `snakehead::drop_job(snakehead::submit_job(...))`). So no collection is needed to free a job's
   heap. (A stand-alone program and a job collect at their safe points since Snakehead 0.2,

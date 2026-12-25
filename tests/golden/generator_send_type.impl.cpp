@@ -222,6 +222,11 @@ bool maybe::snk_h_step(snakehead::str& out)
                 snakehead::print("got None");
             } else {
                 snakehead::print("got", *std::get_if<0>(&x));
+                if (snakehead::raised()) {
+                    snakehead::tb_here(&fn_, 27);
+                    state = -1;
+                    return snakehead::raised_out(this);
+                }
             }
         }
     }
@@ -366,6 +371,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
     // L38: print(g.send(3), g.send(4))
     snakehead::Int tmp_2 = snakehead::send(g, 3);
@@ -381,6 +387,7 @@ void main()
     snakehead::print(tmp_2, tmp_3);
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::root<3>(snk_roots_, tmp_3);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -390,10 +397,10 @@ void main()
             SNK_CHECK(40);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::TypeError>([&](snakehead::TypeError*) {
+        snakehead::except<snakehead::TypeError>([&](snakehead::TypeError*) {
             snakehead::print("TypeError from next()");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
     snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* a = snakehead::make<::snk::generator_send_type::adder>();
     snakehead::shadow::root<4>(snk_roots_, a);
@@ -405,6 +412,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_4);
     snakehead::shadow::root<5>(snk_roots_, tmp_4);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     // L46: print(a.send(5), a.send(6))
     snakehead::Int tmp_5 = snakehead::send(a, 5);
@@ -420,6 +428,7 @@ void main()
     snakehead::print(tmp_5, tmp_6);
     snakehead::shadow::root<6>(snk_roots_, tmp_5);
     snakehead::shadow::root<7>(snk_roots_, tmp_6);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -429,10 +438,10 @@ void main()
             SNK_CHECK(48);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::TypeError>([&](snakehead::TypeError*) {
+        snakehead::except<snakehead::TypeError>([&](snakehead::TypeError*) {
             snakehead::print("TypeError from next() in t += yield t");
             snakehead::shadow::safe_point();
-        })));
+        }));
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_PASS
     snakehead::Int v;
@@ -448,15 +457,16 @@ void main()
                 SNK_SAFEPOINT(53);
                 snakehead::print("loop", v);
                 snakehead::shadow::root<8>(snk_roots_, v);
+                SNK_CHECK(54);
             }
             snakehead::shadow::root<8>(snk_roots_, v);
             snakehead::shadow::unroot<9>(snk_roots_);
             SNK_CHECK(53);
         },
-        snakehead::quiet(snakehead::except<snakehead::TypeError>([&](snakehead::TypeError*) {
+        snakehead::except<snakehead::TypeError>([&](snakehead::TypeError*) {
             snakehead::print("TypeError from a for loop");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
     snakehead::Generator<snakehead::str, std::variant<snakehead::str, std::monostate>, snakehead::NoneType>* m = snakehead::make<::snk::generator_send_type::maybe>();
     snakehead::shadow::root<10>(snk_roots_, m);
@@ -469,6 +479,7 @@ void main()
     snakehead::print(tmp_7);
     snakehead::shadow::root<11>(snk_roots_, tmp_7);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(59);
     snakehead::shadow::safe_point();
     // L60: print(m.send("a"))
     snakehead::str tmp_8 = snakehead::send(m, std::variant<snakehead::str,
@@ -481,6 +492,7 @@ void main()
     snakehead::print(tmp_8);
     snakehead::shadow::root<12>(snk_roots_, tmp_8);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(60);
     snakehead::shadow::safe_point();
     // L61: print(next(m))
     snakehead::str tmp_9 = snakehead::next_or_stop(m);
@@ -491,6 +503,7 @@ void main()
     snakehead::print(tmp_9);
     snakehead::shadow::root<13>(snk_roots_, tmp_9);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
     // L62: print(m.send(None))
     snakehead::str tmp_10 = snakehead::send(m, std::variant<snakehead::str,
@@ -503,6 +516,7 @@ void main()
     snakehead::print(tmp_10);
     snakehead::shadow::root<14>(snk_roots_, tmp_10);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(62);
     snakehead::shadow::safe_point();
     ::snk::generator_send_type::plain* plain_1 = snakehead::make<::snk::generator_send_type::plain>();
     snakehead::shadow::root<15>(snk_roots_, plain_1);
@@ -512,6 +526,7 @@ void main()
         SNK_SAFEPOINT(64);
         snakehead::print("value", v);
         snakehead::shadow::root<8>(snk_roots_, v);
+        SNK_CHECK(65);
     }
     snakehead::shadow::root<8>(snk_roots_, v);
     SNK_CHECK(64);

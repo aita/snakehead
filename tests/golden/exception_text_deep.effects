@@ -1,4 +1,4 @@
 nest: noraise; may allocate: line 8 allocates a ValueError
 nd: noraise; may allocate: line 15 allocates a ValueError
-$init: noraise; may allocate: line 22 allocates a list
-$start: noraise; may allocate: line 22 calls $init, which allocates a list (line 22)
+$init: may raise NameError; may allocate: line 22 allocates a list
+$start: may raise NameError; may allocate: line 22 calls $init, which allocates a list (line 22)

@@ -1,11 +1,11 @@
 snakehead-interface 1
 module contextlib_contextmanager (contextlib_contextmanager.py)
 imports contextlib
-def _contextmanager_tag_2(name: str) -> Generator[str, None, None]: generator; may raise RecursionError; may allocate; escapes name
+def _contextmanager_tag_2(name: str) -> Generator[str, None, None]: generator; may raise UnicodeEncodeError, RecursionError; may allocate; escapes name
 def tag(name: str) -> _GeneratorContextManager[str]: may raise RecursionError; may allocate; escapes name
-def _contextmanager_swallow(kinds: tuple[str, ...]) -> Generator[None, None, None]: generator; may raise RecursionError; may allocate; escapes kinds
+def _contextmanager_swallow(kinds: tuple[str, ...]) -> Generator[None, None, None]: generator; may raise UnicodeEncodeError, ValueError, RecursionError; may allocate; escapes kinds
 def swallow(kinds: tuple[str, ...]) -> _GeneratorContextManagerNone: may raise RecursionError; may allocate; escapes kinds
-def _contextmanager_reraise() -> Generator[int, None, None]: generator; may raise ValueError, RecursionError; may allocate
+def _contextmanager_reraise() -> Generator[int, None, None]: generator; may raise UnicodeEncodeError, RecursionError, ValueError; may allocate
 def reraise() -> _GeneratorContextManager[int]: may raise RecursionError; may allocate
 def _contextmanager_replace() -> Generator[int, None, None]: generator; may raise KeyError, RecursionError; noalloc
 def replace() -> _GeneratorContextManager[int]: may raise RecursionError; may allocate
@@ -17,7 +17,7 @@ def _contextmanager_twice() -> Generator[int, None, None]: generator; may raise 
 def twice() -> _GeneratorContextManager[int]: may raise RecursionError; may allocate
 def _contextmanager_stubborn() -> Generator[int, None, None]: generator; may raise RecursionError; noalloc
 def stubborn() -> _GeneratorContextManager[int]: may raise RecursionError; may allocate
-def _contextmanager_counted(start: int, step: int, label: str) -> Generator[int, None, None]: generator; may raise RecursionError; may allocate; escapes start, step, label
+def _contextmanager_counted(start: int, step: int, label: str) -> Generator[int, None, None]: generator; may raise ValueError, RecursionError; may allocate; escapes start, step, label
 def counted(start: int, step: int, label: str) -> _GeneratorContextManager[int]: may raise RecursionError; may allocate; escapes start, step, label
 def _contextmanager_first[T](items: list[T]) -> Generator[T, None, None]: generator; may raise IndexError, RecursionError; noalloc; escapes items
 def first[T](items: list[T]) -> _GeneratorContextManager[T]: may raise RecursionError; may allocate; escapes items
@@ -28,19 +28,19 @@ def late_error() -> _GeneratorContextManager[int]: may raise RecursionError; may
 def _contextmanager_short() -> Generator[int, None, None]: generator; may raise RecursionError; noalloc
 def short() -> _GeneratorContextManager[int]: may raise RecursionError; may allocate
 def _contextmanager_tag() -> str: noalloc
-def nested(prefix: str) -> None: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate; escapes prefix
+def nested(prefix: str) -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate; escapes prefix
 class Account: heap
   field balance: int
   def __init__(balance: int) -> None: noalloc; escapes balance
   def _contextmanager_transaction(amount: int) -> Generator[int, None, None]: may raise RecursionError; may allocate; escapes self, amount
   def transaction(amount: int) -> _GeneratorContextManager[int]: may raise RecursionError; may allocate; escapes self, amount
-def inside() -> Generator[str, None, None]: generator; may raise RecursionError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
-def returns() -> int: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
-def show(e: BaseException) -> None: may raise RecursionError; may allocate
-def main() -> None: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
-def Account__contextmanager_transaction(self: Account, amount: int) -> Generator[int, None, None]: generator; may raise RecursionError; may allocate; escapes self, amount
+def inside() -> Generator[str, None, None]: generator; may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
+def returns() -> int: may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
+def show(e: BaseException) -> None: may raise ValueError, RecursionError, UnicodeEncodeError; may allocate
+def main() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
+def Account__contextmanager_transaction(self: Account, amount: int) -> Generator[int, None, None]: generator; may raise ValueError, RecursionError; may allocate; escapes self, amount
 def _contextmanager_plain_gen() -> Generator[int, None, None]: generator; may raise RecursionError; noalloc
-def _contextmanager_captured_gen(prefix: str, n: int) -> Generator[str, None, None]: generator; may raise RecursionError; may allocate; escapes prefix, n
-def $init() -> None: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
-def $start() -> None: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
-cpp-interface 1a33b88f8175908d7c8a3aa38534689d
+def _contextmanager_captured_gen(prefix: str, n: int) -> Generator[str, None, None]: generator; may raise ValueError, UnicodeEncodeError, RecursionError; may allocate; escapes prefix, n
+def $init() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
+def $start() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, TypeError, IndexError, KeyboardInterrupt, RuntimeError, BaseException; may allocate
+cpp-interface d066accd410295981b457100d69a4677

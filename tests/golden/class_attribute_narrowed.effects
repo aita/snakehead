@@ -8,5 +8,5 @@ Node.add: may raise AttributeError; may allocate: line 48 allocates a list
 Node.$get0_ready: noraise; noalloc
 Sub.$get0_ready: noraise; noalloc
 Temp.__str__: may raise AttributeError; may allocate: line 84 allocates a str
-$init: may raise AttributeError, ValueError, IndexError; may allocate: line 8 allocates a list
-$start: may raise AttributeError, ValueError, IndexError; may allocate: line 6 calls $init, which allocates a list (line 8)
+$init: may raise AttributeError, ValueError, NameError, IndexError; may allocate: line 8 allocates a list
+$start: may raise AttributeError, ValueError, NameError, IndexError; may allocate: line 6 calls $init, which allocates a list (line 8)

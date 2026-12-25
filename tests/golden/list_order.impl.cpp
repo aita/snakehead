@@ -59,6 +59,7 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(10);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::list<snakehead::str>> xs{snakehead::list<snakehead::str>{"b"},
                                                         snakehead::list<snakehead::str>{"a", "z"},
@@ -84,6 +85,7 @@ void main()
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
     // L14: print([[1], [2]] < [[1], [3]], a < b < [5], [1, 2] <= [1, 2] <= [1, 3])
     bool snk_u = snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1},
@@ -108,6 +110,7 @@ void main()
     snakehead::print(snakehead::sorted(pairs, false));
     snakehead::shadow::root<8>(snk_roots_, pairs);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
 }
 

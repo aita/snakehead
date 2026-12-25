@@ -37,6 +37,7 @@ void main()
                                                                                                                                                                             std::pair<snakehead::str,
                                                                                                                                                                             double>>{1, std::pair<snakehead::str, double>{"a", 0.5}}});
     snakehead::shadow::root<1>(snk_roots_, b);
+    SNK_CHECK(9);
     snakehead::shadow::safe_point();
     snakehead::set<std::uint8_t> c = snakehead::set<std::uint8_t>{static_cast<std::uint8_t>(4),
                                                                   static_cast<std::uint8_t>(2)};
@@ -53,9 +54,11 @@ void main()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
     snakehead::print(e.sorted());
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
 }
 

@@ -21,20 +21,20 @@ g 124
 164 54 def main() -> None:
 169 55 d = {P(K(i), i, str(i), (i, "a"), i > 2): i for i in range(10)}
 188 56 print(LOG)
-190 57 LOG.clear()
-192 58 print(d[P(K(3), 3, "3", (3, "a"), True)], LOG)
-195 59 LOG.clear()
-197 60 t = {T(i, K(i % 3)): i for i in range(12)}
-212 61 print(len(t), LOG)
-215 62 LOG.clear()
-217 63 n = {N(T(i, K(i % 3))): i for i in range(9)}
-232 64 print(len(n), LOG)
-235 65 LOG.clear()
-237 66 s = {S(p) for p in d}
-249 67 print(len(s), LOG)
-252 68 LOG.clear()
-f 165 254 54 main
-257 26 LOG: list[int] = []
-264 71 main()
-f 258 266 1 <module>
+191 57 LOG.clear()
+194 58 print(d[P(K(3), 3, "3", (3, "a"), True)], LOG)
+203 59 LOG.clear()
+205 60 t = {T(i, K(i % 3)): i for i in range(12)}
+220 61 print(len(t), LOG)
+224 62 LOG.clear()
+226 63 n = {N(T(i, K(i % 3))): i for i in range(9)}
+241 64 print(len(n), LOG)
+245 65 LOG.clear()
+247 66 s = {S(p) for p in d}
+260 67 print(len(s), LOG)
+264 68 LOG.clear()
+f 165 266 54 main
 269 26 LOG: list[int] = []
+276 71 main()
+f 270 278 1 <module>
+281 26 LOG: list[int] = []

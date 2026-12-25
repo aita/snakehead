@@ -340,7 +340,11 @@ const snakehead::Descriptor Scale::descriptor{"Scale", nullptr, &Scale::gc_type,
 SNK_SMALL snakehead::str item(snakehead::list<snakehead::str> xs, snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"item", "typing_forms.py", 40};
-    return xs[i];
+    SNK_FRAME(snakehead::str);
+    // L41: return xs[i]
+    snakehead::str item_1{};
+    SNK_REQUIRE(xs.item(i, item_1), 41);
+    return item_1;
 }
 
 // L44: def size(x: SupportsAbs[int], y: SupportsAbs[float]) -> float:
@@ -349,7 +353,10 @@ SNK_SMALL double size(snakehead::Int x, double y)
     static constexpr snakehead::Function fn_{"size", "typing_forms.py", 44};
     SNK_FRAME(double);
     SNK_ENTER();
-    return snakehead::to_float(snakehead::abs_int(x)) + snakehead::abs(y);
+    // L45: return abs(x) + abs(y)
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(snakehead::abs_int(x), value_1), 45);
+    return value_1 + snakehead::abs(y);
 }
 
 // L56: def show(m: More) -> str:
@@ -358,11 +365,24 @@ SNK_SMALL snakehead::str show(More* m)
     static constexpr snakehead::Function fn_{"show", "typing_forms.py", 56};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(m));
+    // L57: return f"{m['id']} {m.get('note')} {'at' in m} {len(m)}"
+    SNK_ROOTS(depth_.context(), decltype(m), snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, m);
-    return snakehead::format(snakehead::int_text(m->id), " ",
-                             ::snk::typing_forms::union_text_(snakehead::has_key(m, 2) ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, m->note} : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}),
-                             " ", snakehead::has_key(m, 3), " ", snakehead::key_count(m));
+    snakehead::Int tmp_1 = snakehead::int_text(m->id);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_CHECK(57);
+    snakehead::shadow::safe_point();
+    snakehead::str value_1 = snakehead::format(tmp_1, " ",
+                                               ::snk::typing_forms::union_text_(snakehead::has_key(m, 2) ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, m->note} : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}),
+                                               " ", snakehead::has_key(m, 3), " ",
+                                               snakehead::key_count(m));
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, m);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(57);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L60: def main() -> None:
@@ -374,7 +394,7 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::stack<Movie>, snakehead::stack<Partial>,
               snakehead::stack<More>, snakehead::stack<More>, snakehead::stack<Most>,
               snakehead::stack<Both>, snakehead::stack<Scale>, snakehead::stack<Scale>, Point,
-              Movie*, Partial*, More*, snakehead::str, snakehead::str, Most*, Both*,
+              Movie*, Partial*, More*, snakehead::str, snakehead::str, Most*, Both*, snakehead::str,
               snakehead::str);
     snakehead::stack<Movie> movie_obj;
     snakehead::shadow::root<0>(snk_roots_, movie_obj);
@@ -396,6 +416,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, p);
     snakehead::print(p, p.x, p.y, p.eq_(Point{3, 0.5}), Point{2, 1.5}, Empty{});
     snakehead::shadow::root<8>(snk_roots_, p);
+    SNK_CHECK(62);
     snakehead::shadow::safe_point();
     Movie* movie = movie_obj.make(snakehead::KeyOrder<2>{0, 1}, "Alien", 1979);
     snakehead::shadow::root<9>(snk_roots_, movie);
@@ -410,6 +431,7 @@ void main()
     snakehead::shadow::root<10>(snk_roots_, part);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
     More* more = more_obj.make(snakehead::KeyOrder<4>{0, 2}, 1, snakehead::str{}, "n", Point{});
     snakehead::shadow::root<11>(snk_roots_, more);
@@ -432,6 +454,7 @@ void main()
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(67);
     snakehead::shadow::safe_point();
     Most* most = most_obj.make(snakehead::KeyOrder<5>{4, 0}, 4, snakehead::str{}, snakehead::str{},
                                Point{}, true);
@@ -440,6 +463,7 @@ void main()
     snakehead::print(most, most->last);
     snakehead::shadow::root<14>(snk_roots_, most);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(69);
     snakehead::shadow::safe_point();
     Both* both = both_obj.make(snakehead::KeyOrder<5>{0, 1, 4}, "Aliens", 1986, snakehead::str{},
                                snakehead::Int{}, 8.5);
@@ -451,6 +475,7 @@ void main()
     snakehead::print(both);
     snakehead::shadow::root<15>(snk_roots_, both);
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(72);
     snakehead::shadow::safe_point();
     // L73: print(whole(2.75), whole(-3), ratio(3, 2), ratio(1.5, 0.5), ratio(1, 4.0))
     snakehead::Int whole_1 = ::snk::typing_forms::whole<double>(2.75);
@@ -464,6 +489,7 @@ void main()
     double ratio_3 = ::snk::typing_forms::ratio<snakehead::Int, double>(1, 4.0);
     SNK_CHECK(73);
     snakehead::print(whole_1, whole_2, ratio_1, ratio_2, ratio_3);
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
     // L74: print(item(["a", "b"], 1), size(-3, -2.5), Scale(2.0).of(3.9), Scale(0.5).of(4, times=3))
     snakehead::str item_1 = ::snk::typing_forms::item(snakehead::list<snakehead::str>{"a", "b"}, 1);
@@ -480,6 +506,7 @@ void main()
     snakehead::print(item_1, size_1, of_1, of_2);
     snakehead::shadow::root<16>(snk_roots_, item_1);
     snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -491,7 +518,16 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L78: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<17>(snk_roots_, tmp_1);
+            SNK_CHECK(78);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<17>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<17>(snk_roots_);
+            SNK_CHECK(78);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

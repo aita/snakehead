@@ -1,7 +1,7 @@
 snakehead-interface 1
 module std_getopt (std_getopt.py)
 imports getopt
-def run(args: list[str], shortopts: str) -> None: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes args, shortopts
-def $init() -> None: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError, getopt.GetoptError; may allocate
-def $start() -> None: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError, getopt.GetoptError; may allocate
+def run(args: list[str], shortopts: str) -> None: may raise ValueError, IndexError, UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate; escapes args, shortopts
+def $init() -> None: may raise NameError, ValueError, IndexError, UnicodeEncodeError, KeyboardInterrupt, RecursionError, getopt.GetoptError; may allocate
+def $start() -> None: may raise NameError, ValueError, IndexError, UnicodeEncodeError, KeyboardInterrupt, RecursionError, getopt.GetoptError; may allocate
 cpp-interface 641b8f89be4999e59651c0827a97df49

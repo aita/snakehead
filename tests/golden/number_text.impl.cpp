@@ -29,6 +29,7 @@ void show(double x)
                      snakehead::format(snakehead::format_float(x, ",.1f")),
                      snakehead::format(snakehead::format_float(x, "#.0f")),
                      snakehead::format(snakehead::format_float(x, ".1%")));
+    SNK_CHECK(6);
     snakehead::shadow::safe_point();
 }
 
@@ -75,6 +76,7 @@ void powers()
                          snakehead::format(snakehead::format_float(x, ".12e")),
                          snakehead::format(snakehead::format_float(y, ".5g")),
                          snakehead::format(snakehead::fixed(y, 3)));
+        SNK_CHECK(21);
         x *= 10.0;
         y /= 10.0;
     }
@@ -84,6 +86,7 @@ void powers()
         snakehead::shadow::safe_point();
         snakehead::print(snakehead::to_str(x), snakehead::to_str(y),
                          snakehead::format(snakehead::format_float(y, ".0e")));
+        SNK_CHECK(27);
         x *= 2.0;
         y /= 2.0;
     }
@@ -133,6 +136,7 @@ void some()
         snakehead::shadow::unroot<0>(snk_roots_);
         snakehead::shadow::unroot<1>(snk_roots_);
         snakehead::shadow::unroot<2>(snk_roots_);
+        SNK_CHECK(41);
         double c = static_cast<double>(snakehead::mod64(high, 100000000)) / 1000.0;
         // L43: print(repr(c), f"{c:.{places}f}", f"{c:>+24,.2f}|", repr(round(c, 2)), repr(round(c, places - 6)))
         snakehead::str snk_u_3 = snakehead::to_str(c);
@@ -158,6 +162,7 @@ void some()
         snakehead::shadow::unroot<4>(snk_roots_);
         snakehead::shadow::unroot<5>(snk_roots_);
         snakehead::shadow::unroot<6>(snk_roots_);
+        SNK_CHECK(43);
     }
 }
 
@@ -170,20 +175,25 @@ void long_ones()
     snakehead::print(snakehead::format(snakehead::fixed(0.1, 60)));
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::format(snakehead::format_float(5e-324, ".1080f")));
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::format(snakehead::format_float(5e-324, ".800e")));
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::format(snakehead::fixed(1.7976931348623157e308, 3)));
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::format(snakehead::format_float(1.7976931348623157e308, ",.0f")));
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::format(snakehead::format_float(1e300, ".400g")));
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::format(snakehead::format_float(0.5, "020_.3f")),
                      snakehead::format(snakehead::format_float(1234.5, "012,.2f")),
                      snakehead::format(snakehead::format_float(1234.5, "*^20.1f")),
                      snakehead::format(snakehead::format_float(-0.0001, "z.2f")),
                      snakehead::format(snakehead::format_float(12345.678, "<15.1e"), "|"));
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
 }
 
@@ -270,9 +280,14 @@ void texts()
                     snakehead::print(tmp_2);
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-                    snakehead::print(snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L67: print(e)
+                    snakehead::str tmp_3 = snakehead::exception_str(e);
+                    SNK_CHECK(67);
+                    snakehead::print(tmp_3);
+                    SNK_CHECK(67);
                 }));
-            snakehead::onward_if_raised();
+            SNK_PASS
         }
     }
 }
@@ -328,6 +343,7 @@ void rounds()
             snakehead::print(snk_h_comp_72_14);
             snakehead::shadow::root<1>(snk_roots_, snk_h_comp_72_14);
             snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(72);
             // L73: print(round(-x, 1), round(x, -1))
             double tmp_2 = snakehead::round_float_digits(-x, 1);
             SNK_CHECK(73);

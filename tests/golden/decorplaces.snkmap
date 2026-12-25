@@ -24,6 +24,6 @@ f 54 62 11 f
 f 70 78 11 wrapped
 81 2 import placelib
 87 16 print(f(1))
-91 17 print(f(2))
-f 82 94 1 <module>
-97 2 import placelib
+92 17 print(f(2))
+f 82 96 1 <module>
+99 2 import placelib

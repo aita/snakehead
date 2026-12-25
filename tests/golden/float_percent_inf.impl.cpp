@@ -44,6 +44,7 @@ void main()
                                                snakehead::format_float(x, "#f"), " ",
                                                snakehead::format_float(x, "#g"), " ",
                                                snakehead::format_float(x, "#e")));
+            SNK_CHECK(6);
         }
     }
 }

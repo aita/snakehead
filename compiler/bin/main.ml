@@ -559,6 +559,8 @@ let () =
     | "check" ->
       (* every restriction is decided before the lowering (Semantic.Restrictions): check does
          not lower *)
+      (* (what `snakehead build` would know: Thread_vars.find_alone, Thread_types) *)
+      if o.opts then Syntax.Threads.whole := not (Semantic.Project.has_host project);
       let p = Semantic.Front.load_program ~project file in
       let several = List.length p.modules > 1 in
       (match !Semantic.Infer.last with
@@ -594,7 +596,7 @@ let () =
         print_string (String.concat "" (List.map (fun l -> l ^ "\n")
           (Semantic.Escape.report (List.map (fun (m : Hir.module_) -> (m.mod_name, if m == p.root then Filename.basename file else m.file)) p.modules))));
       if o.opts then begin
-        List.iter print_endline (Semantic.Thread_vars.report ());
+        List.iter print_endline (Semantic.Thread_vars.report () @ Semantic.Thread_types.report ());
         (* after the other reports, which are of the program as written *)
         let met = Opt.run p in
         List.iter (fun (m : Hir.module_) ->

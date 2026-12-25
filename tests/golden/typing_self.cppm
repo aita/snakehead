@@ -209,6 +209,7 @@ struct File_lines final : snakehead::Generator<snakehead::str, snakehead::NoneTy
     File* inner = nullptr;
     File* file_1 = nullptr;
     File* tmp_1 = nullptr;
+    snakehead::str item_1;
     File* with_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;

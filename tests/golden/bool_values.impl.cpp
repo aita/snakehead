@@ -99,6 +99,7 @@ SNK_SMALL snakehead::str said(snakehead::str s)
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::print("said", snakehead::repr(s));
     snakehead::shadow::root<0>(snk_roots_, s);
+    SNK_CHECK(15);
     snakehead::shadow::safe_point();
     return s;
 }
@@ -133,7 +134,7 @@ snakehead::str found(Named* n, std::variant<snakehead::str, std::monostate> s,
         return "nothing";
     }
     SNK_ROOTS(depth_.context(), decltype(n), decltype(s), decltype(k), snakehead::str,
-              snakehead::str, snakehead::str);
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, s);
     snakehead::shadow::root<2>(snk_roots_, k);
@@ -145,7 +146,16 @@ snakehead::str found(Named* n, std::variant<snakehead::str, std::monostate> s,
         snakehead::shadow::root<3>(snk_roots_, label_1);
         SNK_CHECK(47);
         snakehead::shadow::safe_point();
-        return snakehead::format(label_1, (*std::get_if<0>(&s)).upper(), *std::get_if<0>(&k) + 1);
+        snakehead::str value_1 = snakehead::format(label_1, (*std::get_if<0>(&s)).upper(),
+                                                   *std::get_if<0>(&k) + 1);
+        snakehead::shadow::root<4>(snk_roots_, value_1);
+        snakehead::shadow::root<3>(snk_roots_, label_1);
+        snakehead::shadow::root<1>(snk_roots_, s);
+        snakehead::shadow::root<2>(snk_roots_, k);
+        snakehead::shadow::unroot<3>(snk_roots_);
+        SNK_CHECK(47);
+        snakehead::shadow::safe_point();
+        return value_1;
     } else {
         snakehead::shadow::root<2>(snk_roots_, k);
         snakehead::shadow::root<1>(snk_roots_, s);
@@ -155,7 +165,7 @@ snakehead::str found(Named* n, std::variant<snakehead::str, std::monostate> s,
         snakehead::shadow::root<1>(snk_roots_, s);
         // L49: return n.label() + " " + repr(s)
         snakehead::str label_2 = n->label();
-        snakehead::shadow::root<4>(snk_roots_, label_2);
+        snakehead::shadow::root<5>(snk_roots_, label_2);
         SNK_CHECK(49);
         return snakehead::format(label_2, " ", snakehead::str(::snk::bool_values::union_repr_(s)));
     } else {
@@ -174,11 +184,15 @@ snakehead::str found(Named* n, std::variant<snakehead::str, std::monostate> s,
     snakehead::shadow::safe_point();
     // L52: return n.label() + s + str(k)
     snakehead::str label_3 = n->label();
-    snakehead::shadow::root<5>(snk_roots_, label_3);
+    snakehead::shadow::root<6>(snk_roots_, label_3);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(52);
-    return snakehead::format(label_3, *std::get_if<0>(&s),
-                             snakehead::str(::snk::bool_values::union_text_(k)));
+    snakehead::str tmp_1 = snakehead::str(::snk::bool_values::union_text_(k));
+    snakehead::shadow::root<7>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(52);
+    snakehead::shadow::safe_point();
+    return snakehead::format(label_3, *std::get_if<0>(&s), tmp_1);
 }
 
 // L55: def main() -> None:
@@ -233,6 +247,7 @@ void main()
     snakehead::str snk_h_part_chosen_56_10 = value_1;
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::print(snk_h_part_chosen_56_10);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
     // L57: print(said("a") or said("b"))
     snakehead::str snk_h_part_operand_57_10 = ::snk::bool_values::said("a");
@@ -252,6 +267,7 @@ void main()
     snakehead::str snk_h_part_chosen_57_10 = value_3;
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::print(snk_h_part_chosen_57_10);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     // L58: print(said("a") and said("b"), said("") and said("b"))
     snakehead::str snk_h_part_operand_58_10 = ::snk::bool_values::said("a");
@@ -290,6 +306,7 @@ void main()
     snakehead::print(snk_h_part_chosen_58_10, snk_h_part_chosen_58_35);
     snakehead::shadow::root<10>(snk_roots_, snk_h_part_chosen_58_10);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
     // L59: print(Named(None).label(), Named("").label(), Named("n").label())
     snakehead::str label_1 = snakehead::init(snakehead::make<Named>(), std::variant<snakehead::str,
@@ -308,6 +325,7 @@ void main()
     snakehead::shadow::root<14>(snk_roots_, label_2);
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(59);
     snakehead::shadow::safe_point();
     // L60: print(first(None), first([]), first([3]))
     snakehead::list<snakehead::Int> first_1 = ::snk::bool_values::first(std::variant<snakehead::list<snakehead::Int>,
@@ -327,10 +345,12 @@ void main()
     snakehead::shadow::root<16>(snk_roots_, first_2);
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(60);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::bool_values::limit(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
                      ::snk::bool_values::limit(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0}),
                      ::snk::bool_values::limit(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4}));
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
     std::int64_t x = (0 != 0 ? snakehead::Int(0) : snakehead::Int(7)).value();
     std::int64_t y = (x != 0 ? snakehead::Int(x + 1) : snakehead::Int(x)).value();
@@ -348,6 +368,7 @@ void main()
     snakehead::shadow::root<18>(snk_roots_, ys);
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
     std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> d = std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{std::in_place_index<1>};
     snakehead::shadow::root<19>(snk_roots_, d);
@@ -355,6 +376,7 @@ void main()
                       snakehead::Int>()).get("a", 5));
     snakehead::shadow::root<19>(snk_roots_, d);
     snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(70);
     snakehead::shadow::safe_point();
     Named* n = nullptr;
     snakehead::shadow::root<20>(snk_roots_, n);
@@ -364,6 +386,7 @@ void main()
                                                                                  std::monostate>{std::in_place_index<0>, "other"}))->label();
     SNK_CHECK(72);
     snakehead::print(label_4);
+    SNK_CHECK(72);
     snakehead::shadow::safe_point();
     std::variant<snakehead::str, std::monostate> name = n != nullptr ? n->name : std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
                                                                                                                               "none"};
@@ -371,6 +394,7 @@ void main()
     snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::print(::snk::bool_values::union_text_(name));
     snakehead::shadow::unroot<21>(snk_roots_);
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
     // L75: print(Tree(None).text(), Tree(Named("oak")).text())
     snakehead::str text_1 = snakehead::init(tree_obj.make(), nullptr)->text();
@@ -387,6 +411,7 @@ void main()
     snakehead::shadow::root<23>(snk_roots_, text_2);
     snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::unroot<23>(snk_roots_);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     // L76: print(found(None, None, None), found(Named("a"), None, 1), found(Named("a"), "", 1))
     snakehead::str found_1 = ::snk::bool_values::found(nullptr, std::variant<snakehead::str,
@@ -413,6 +438,7 @@ void main()
     snakehead::shadow::root<25>(snk_roots_, found_2);
     snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::shadow::unroot<25>(snk_roots_);
+    SNK_CHECK(76);
     snakehead::shadow::safe_point();
     // L77: print(found(Named("a"), "b", 1), found(Named("a"), "b", None), found(Named("a"), "b", 0))
     snakehead::str found_4 = ::snk::bool_values::found(snakehead::init(snakehead::make<Named>(), std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "a"}),
@@ -440,6 +466,7 @@ void main()
     snakehead::shadow::root<27>(snk_roots_, found_5);
     snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::shadow::unroot<27>(snk_roots_);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
     snakehead::print(0.0 != 0.0 ? 0.0 : 1.5, 2.5 != 0.0 ? 3.5 : 2.5);
     snakehead::shadow::safe_point();

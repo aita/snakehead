@@ -246,12 +246,12 @@ l 643 653
 l 931 936
 938 569 with _counter_lock:
 939 572 if target != "":
-940 573 return f"Thread-{n} ({target})"
-943 574 return f"Thread-{n}"
-951 30 TIMEOUT_MAX: float = 9223372036.0
-954 400 _counter_lock = Lock()
-956 401 _counter: int = 0
+941 573 return f"Thread-{n} ({target})"
+949 574 return f"Thread-{n}"
 960 30 TIMEOUT_MAX: float = 9223372036.0
+963 400 _counter_lock = Lock()
+965 401 _counter: int = 0
+969 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_whole_reads.cppm threads_whole_reads.py
 file threads_whole_reads.impl.cpp threads_whole_reads.py
 25 13 def change(done: Event) -> None:
@@ -278,49 +278,50 @@ f 26 109 13 change
 124 37 no_keys: set[int] = set()
 125 38 no_table: dict[int, int] = {}
 126 39 while not done.is_set():
-149 40 more: list[int] = []
-151 41 more.extend(ONES)
-152 42 more += ONES
-180 43 sizes = [
-192 48 ("display", len([*ONES])),
-195 43 sizes = [
-221 56 ("bytes", len(bytes(ONES))),
-223 43 sizes = [
+150 40 more: list[int] = []
+152 41 more.extend(ONES)
+153 42 more += ONES
+181 43 sizes = [
+193 48 ("display", len([*ONES])),
+196 43 sizes = [
 224 56 ("bytes", len(bytes(ONES))),
-226 57 ("bytearray", len(bytearray(ONES))),
-228 43 sizes = [
+226 43 sizes = [
+227 56 ("bytes", len(bytes(ONES))),
 229 57 ("bytearray", len(bytearray(ONES))),
 231 43 sizes = [
-238 60 ("repr", len(repr(ONES)) - 2 + 2 if ONES else 0),
-240 61 ("set", len(set(KEYS))),
-242 43 sizes = [
-243 61 ("set", len(set(KEYS))),
-245 62 ("frozenset", len(frozenset(KEYS))),
-247 43 sizes = [
-248 62 ("frozenset", len(frozenset(KEYS))),
+232 57 ("bytearray", len(bytearray(ONES))),
+234 43 sizes = [
+243 60 ("repr", len(repr(ONES)) - 2 + 2 if ONES else 0),
 250 43 sizes = [
-286 69 for name, n in sizes:
-292 70 if name == "repr":
-293 71 n = n // 3
-296 72 if n % 64 != 0:
-297 73 torn.append(name)
-f 119 302 35 look
-305 76 def main() -> None:
-315 77 done = Event()
-318 78 torn: list[str] = []
-321 79 ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change, args=(done,))]
-365 80 for t in ts:
-370 81 t.start()
-373 82 for t in ts:
-378 83 t.join()
-384 84 print(sorted(set(torn)))
-f 306 393 76 main
-396 1 """What reads a whole list, set or dict that another thread changes sees it as it is at one moment
-403 6 ONES: list[int] = []
-406 7 WORDS: list[str] = []
-409 8 BYTES: list[bytes] = []
-412 9 KEYS: set[int] = set()
-415 10 TABLE: dict[int, int] = {}
-419 87 main()
-f 397 421 1 <module>
-424 1 """What reads a whole list, set or dict that another thread changes sees it as it is at one moment
+253 61 ("set", len(set(KEYS))),
+255 43 sizes = [
+256 61 ("set", len(set(KEYS))),
+258 62 ("frozenset", len(frozenset(KEYS))),
+260 43 sizes = [
+261 62 ("frozenset", len(frozenset(KEYS))),
+263 43 sizes = [
+299 69 for name, n in sizes:
+305 70 if name == "repr":
+306 71 n = n // 3
+309 72 if n % 64 != 0:
+310 73 torn.append(name)
+f 119 315 35 look
+318 76 def main() -> None:
+328 77 done = Event()
+331 78 torn: list[str] = []
+334 79 ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change, args=(done,))]
+378 80 for t in ts:
+383 81 t.start()
+386 82 for t in ts:
+391 83 t.join()
+397 84 print(sorted(set(torn)))
+f 319 407 76 main
+410 1 """What reads a whole list, set or dict that another thread changes sees it as it is at one moment
+417 6 ONES: list[int] = []
+420 7 WORDS: list[str] = []
+423 8 BYTES: list[bytes] = []
+426 9 KEYS: set[int] = set()
+429 10 TABLE: dict[int, int] = {}
+433 87 main()
+f 411 435 1 <module>
+438 1 """What reads a whole list, set or dict that another thread changes sees it as it is at one moment

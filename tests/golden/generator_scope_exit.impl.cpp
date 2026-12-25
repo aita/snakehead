@@ -53,13 +53,6 @@ bool gen::body_1(snakehead::Int& out)
     return false;
 }
 
-// L11: finally: (when an error that stays a fault unwinds the try)
-void gen::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen", "generator_scope_exit.py", 10};
-    snakehead::print("closed");
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool gen::snk_h_step(snakehead::Int& out)
 {
@@ -75,8 +68,7 @@ bool gen::snk_h_step(snakehead::Int& out)
     case 0:
         // L11: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -85,7 +77,8 @@ bool gen::snk_h_step(snakehead::Int& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("closed");
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();

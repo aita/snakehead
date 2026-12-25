@@ -82,7 +82,7 @@ let rec expr ~top (x : expr) =
       | Func { extern = Some { reenters = true; _ }; _ } ->
         error x.loc "a host call that can re-enter script code must be a statement of its own"
       | _ -> ());
-     if Effects.callee_raises callee <> [] && x.ty = TNone then
+     if x.ty = TNone && Effects.call_raises x <> [] then
        error x.loc "a call that can raise and returns nothing must be a statement"
    | CallValue (c, _, _) when (not top) && Effects.value_raises c.ty <> [] && x.ty = TNone ->
      error x.loc "a call that can raise and returns nothing must be a statement"
@@ -99,7 +99,7 @@ and block ctx (b : stmt list) = List.iter (stmt ctx) b
 
 and stmt ctx (s : stmt) =
   let v ?(top = false) x = value ctx ~top x in
-  let raising_call (x : expr) = match x.e with Call (c, _, _) -> Effects.callee_raises c <> [] | _ -> false in
+  let raising_call (x : expr) = Effects.call_raises x <> [] in
   let region = { ctx with in_lambda = false } and guarded = { ctx with in_lambda = true } in
   match s.s with
   | BaseInit (_, xs, _) -> List.iter v xs   (* a call of the base's init_ *)
@@ -133,15 +133,9 @@ and stmt ctx (s : stmt) =
   | Raise (x, _) -> Option.iter v x
   | Yield (x, _) -> if x.ty <> TNone then v x
   | YieldFrom (x, _) | Await (({ ty = TCoro _; _ } as x), _) ->
-    (* in a finally a jump's cleanup runs (finally_k), it stops there: inside a guard's
-       lambda (a try or a with in the finally) it cannot *)
-    if (not ctx.gen) && ctx.in_lambda then
-      error s.sloc "yield from or await inside a try or a with in a finally clause is not supported yet";
     let x = match Cpp_shape.direct_gen x with Some (_, x') -> x' | None -> x in
     v ~top:(is_call x) x
   | Await (x, _) ->
-    if (not ctx.gen) && ctx.in_lambda then
-      error s.sloc "await inside a try or a with in a finally clause is not supported yet";
     v x
   | Try (b, hs, o, f) when ctx.gen && List.exists Cpp_shape.has_yield (b :: o :: f :: List.map (fun h -> h.hbody) hs) ->
     (* a region of the generator's: the clauses are code of the enclosing machine *)
@@ -149,9 +143,7 @@ and stmt ctx (s : stmt) =
     if f = [] then (block region b; excepts ctx)
     else begin
       if hs = [] && o = [] then block region b else stmt region { s with s = Try (b, hs, o, []) };
-      (* the finally: run without suspending when a jump unwinds the try, and by the machine *)
-      block { region with gen = false } f;
-      if Cpp_shape.has_yield f then block ctx f
+      block ctx f
     end
   | Try (b, hs, o, f) -> block guarded b; List.iter (fun h -> block guarded h.hbody) hs; block guarded o; block guarded f
   | With (m, _, _, _, b) when ctx.gen && Cpp_shape.has_yield b -> v m; block region b

@@ -5,41 +5,41 @@ file eq_raises_checked.impl.cpp eq_raises_checked.py
 21 8 def __init__(self, v: int) -> None:
 23 9 self.v = v
 27 11 def __eq__(self, other: object) -> bool:
-33 14 if other.v < 0:
-35 15 raise ValueError("negative")
-38 16 return self.v == other.v
-f 28 39 11 __eq__
-42 18 def __ne__(self, other: Any) -> bool:
-49 19 if isinstance(other, Strict) and other.v == 0:
-57 20 raise KeyError("zero")
-61 21 return not isinstance(other, Strict) or self.v != other.v
-f 43 70 18 __ne__
-85 24 def check(a: Strict, b: Strict) -> bool:
-91 25 return a == b
-f 86 94 24 check
-97 28 def main() -> None:
-122 29 a = Strict(1)
-125 30 try:
-129 31 print(a == Strict(-1))
-l 126 134
-136 33 print("caught", e)
-l 135 138
-139 30 try:
-140 34 try:
-144 35 r = a != Strict(0)
-148 36 print("no", r)
-l 141 150
-152 38 print("caught", e)
-l 151 154
-155 34 try:
-157 39 print(a == Strict(1), a != Strict(2))
-165 40 try:
-169 41 print(check(a, Strict(1)), check(a, Strict(-5)))
-l 166 179
-181 43 print("caught in call", e)
-l 180 183
-184 40 try:
-186 44 print(a == Strict(-2) or True)
-f 98 192 28 main
-195 47 main()
-f 196 203 1 <module>
+32 14 if other.v < 0:
+34 15 raise ValueError("negative")
+37 16 return self.v == other.v
+f 28 38 11 __eq__
+41 18 def __ne__(self, other: Any) -> bool:
+48 19 if isinstance(other, Strict) and other.v == 0:
+56 20 raise KeyError("zero")
+60 21 return not isinstance(other, Strict) or self.v != other.v
+f 42 69 18 __ne__
+84 24 def check(a: Strict, b: Strict) -> bool:
+90 25 return a == b
+f 85 93 24 check
+96 28 def main() -> None:
+121 29 a = Strict(1)
+124 30 try:
+128 31 print(a == Strict(-1))
+l 125 133
+137 33 print("caught", e)
+l 134 146
+147 30 try:
+148 34 try:
+152 35 r = a != Strict(0)
+156 36 print("no", r)
+l 149 158
+162 38 print("caught", e)
+l 159 171
+172 34 try:
+174 39 print(a == Strict(1), a != Strict(2))
+182 40 try:
+186 41 print(check(a, Strict(1)), check(a, Strict(-5)))
+l 183 196
+200 43 print("caught in call", e)
+l 197 209
+210 40 try:
+212 44 print(a == Strict(-2) or True)
+f 97 218 28 main
+221 47 main()
+f 222 229 1 <module>

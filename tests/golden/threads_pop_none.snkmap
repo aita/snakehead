@@ -241,12 +241,12 @@ l 643 653
 l 931 936
 938 569 with _counter_lock:
 939 572 if target != "":
-940 573 return f"Thread-{n} ({target})"
-943 574 return f"Thread-{n}"
-951 30 TIMEOUT_MAX: float = 9223372036.0
-954 400 _counter_lock = Lock()
-956 401 _counter: int = 0
+941 573 return f"Thread-{n} ({target})"
+949 574 return f"Thread-{n}"
 960 30 TIMEOUT_MAX: float = 9223372036.0
+963 400 _counter_lock = Lock()
+965 401 _counter: int = 0
+969 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_pop_none.cppm threads_pop_none.py
 0 56 main()
 21 6 class Node:
@@ -284,14 +284,14 @@ f 41 76 16 take
 152 44 for t in ts:
 157 45 t.join()
 169 47 sum([out[0] for out in outs]),
-179 48 sum([out[1] for out in outs]),
-190 46 print(
-f 80 197 34 main
-200 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
-207 11 NUMBERS: dict[int, int] = {}
-211 12 NODES: dict[str, Node] = {}
-215 13 MORE: dict[str, Node | None] = {"none": None}
-f 201 218 1 <module>
-221 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
-237 34 def main() -> None:
-242 56 main()
+182 48 sum([out[1] for out in outs]),
+196 46 print(
+f 80 204 34 main
+207 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
+214 11 NUMBERS: dict[int, int] = {}
+218 12 NODES: dict[str, Node] = {}
+222 13 MORE: dict[str, Node | None] = {"none": None}
+f 208 225 1 <module>
+228 1 """d.pop(key, None) of a shared dict is one operation: each entry goes to one of the threads that ask."""
+244 34 def main() -> None:
+249 56 main()

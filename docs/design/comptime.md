@@ -2,8 +2,9 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Proposed, for Snakehead 0.4; nothing is built, and nothing of it goes into 0.3.** What is said of
-mypy was tried with mypy `--strict`. Today's compiler refuses a metaclass and `__init_subclass__`,
+**Status: proposed** (checked 2026-12-25). For Snakehead 0.4; nothing is built.
+
+What is said of mypy was tried with mypy `--strict`. Today's compiler refuses a metaclass and `__init_subclass__`,
 and calls an unmarked class decorator after the class statement (decorators.md, section 4).
 
 **Goal.** Library code that works on classes when the program is compiled: it reads a class's
@@ -183,7 +184,7 @@ loop's variable is a compile error; a helper called once per field binds afresh 
 **Declared methods only (C3).** Tried: a decorator typed `type[T] -> type[T]` that adds `to_json`
 leaves mypy saying `"J" has no attribute "to_json"`; with a base class that declares it, the call
 passes. Section 8 has the other doors. The cost is the one base class a class has; explicit
-Protocol bases (types.md, "not yet") would lift it.
+Protocol bases (not supported yet: types.md, "Protocols") would lift it.
 
 **The constructor is given, not written.** A `def` cannot have one parameter per field without
 `exec` (how `dataclasses` does it). `comptime.constructor` is the one primitive: parameters in

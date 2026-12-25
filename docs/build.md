@@ -47,8 +47,8 @@ from the module's C++ tree:
   long.
 - **The order** inside a header is the module's own (`module_order`): a function's definition
   is replaced by its declaration where it stood, so what an inline function or a class sees is
-  unchanged. Headers include each other without a cycle, since modules that import each other
-  in a cycle are rejected anyway.
+  unchanged. Headers include each other without a cycle: modules that import each other in a
+  cycle share one merged header ("The build cache").
 - **Linkage:** the generated code has no entity with internal linkage (no `static` at namespace
   scope, no unnamed namespace), so nothing local to a translation unit lands in a header; a
   private name (`_x`) is in the header too, but its module's namespace keeps it from others'
@@ -72,17 +72,17 @@ from the module's C++ tree:
   function or a template is reported at its line in the header (`(generated C++:
   arcade.board.hpp, line 38)`), one in a function body or a member function at its line in the
   source. An import cycle's merged header (or interface unit) holds several modules' code, so
-  it has one section per member, each with that member's lines; the runtime looks for the
-  nearest record in every section of the file (`report.cpp`, `nearest_record`).
+  it has one section per member, each with that member's lines; the runtime looks in every
+  section of the file (`report.cpp`, `in_program`).
 - **Continuation lines in the source map:** a statement's records give its first line; an
   operation that can fault in its own frame on a later line of the statement (a subscript, a
   field read, a division or power that may fault, a built-in that faults: `Lexpr.lexpr_k`) is a
   `Cpp.Lined` operand, which the emitter starts on a C++ line of its own with a record of its
-  line, so the fault is reported at the line CPython gives. That reads the operand's own line
-  from the debug information: DWARF does (Linux, WebAssembly); CodeView (Windows: MSVC, and
-  clang there) gives the statement's first line. This is an accepted run-time difference from
-  CPython on Windows: `tests/corpus_test.py` records it as the known line of
-  `fault_continuation_line` and `fault_continuation_arg`, and the line `lines_of_operations`
+  line. The report of a fatal error reads that line from the debug information: DWARF gives the
+  operand's own (Linux, WebAssembly); CodeView (Windows: MSVC, and clang there) gives the
+  statement's first line. A traceback does not read it: its lines are constants that the
+  compiler writes at each test. On Windows `tests/corpus_test.py` still accepts the first line
+  for `fault_continuation_line` and `fault_continuation_arg`, and in what `lines_of_operations`
   prints. GCC (13 and 14) records the line of
   an inlined call whose class result is passed by value as another call's argument at the line
   where that call starts (its `DW_AT_call_line`). So the emitter writes a call's argument that
@@ -116,16 +116,14 @@ body, then `Mage.combo`'s; before B4 and B4b, so the method rows compiled every 
 
 ## Build speed: the header form by default
 
-The header form is the default (SPEC.md 7.3): `--modules` (or
-`build(modules=True)` in snakehead.build) still builds C++20 modules, but `snakehead cpp`, `build`
-and `run` build a header and a source per module unless it is given. Three changes came with it.
+The header form is the default ("The header form", above). Three changes came with it.
 
 - **A shared runtime cache** (`SNAKEHEAD_CACHE_DIR`, or `%LOCALAPPDATA%\snakehead\cache` /
   `$XDG_CACHE_HOME/snakehead`, off with `SNAKEHEAD_NO_CACHE`). The runtime's objects (header form:
   `runtime/src/*.cpp` and the collector's `gc.cpp`; module form: the runtime module) are compiled
   once per toolchain, profile, debug information and `SNAKEHEAD_CLANG_FLAGS`, keyed also by the
   runtime's path and newest file and by this Snakehead executable's digest, and copied into a
-  build directory that has none (`Build.runtime_cache_dir`). Every file is written beside and
+  build directory that has none (`Build.runtime_cache_dir`; not with MSVC). Every file is written beside and
   renamed into place, so a build that stops halfway publishes nothing the next one trusts; a
   cache entry is used only when every file is there and its `<object>.key` holds this key. The
   build directory's lock still serialises builds into it; two builds that miss the cache at once
@@ -151,7 +149,10 @@ and `run` build a header and a source per module unless it is given. Three chang
   `SNAKEHEAD_NO_MODULES`, the project's, shipping's), is loaded by every unit instead. The PCH
   is built with exactly the flags and include directories of the units, so the preprocessed
   state matches; the generated headers still include those headers, and `#pragma once` in the
-  PCH turns the includes into no-ops. `snakehead-pch.pch.read` beside it has the size and the
+  PCH turns the includes into no-ops. The runtime's own sources that read those headers are compiled with
+  it too (`Build.reads_headers`; not on Windows, nor with defines of the project's): with an empty cache some 25 of
+  them parsed the headers each, and `tests/corpus/aobench.py` took 44 s of processor time in dev and 76 s in release;
+  30 s and 61 s since. `snakehead-pch.pch.headers` beside it has the size and the
   time of each header it read, the system's too: clang refuses it once one has changed, after a system
   update for instance, so it is then made again.
 - **Interfaces import only what their declarations name** (the module form, `--modules`): every
@@ -196,8 +197,8 @@ interleaved runs):
 | a small program (`tests/cache/farm`, clean) | 6.5 s | 1.24 s |
 
 The runtime cache removes the runtime's compile from every program after the first for a
-toolchain (header form: 15 source compiles plus the collector's; module form: the module interface
-and implementation unit), and the PCH removes the runtime headers' parse from every unit; the
+toolchain (header form: a compile for each `runtime/src/*.cpp`, and the collector's; module form:
+the module interface and implementation unit), and the PCH removes the runtime headers' parse from every unit; the
 small program shows the runtime's share of a build (it has four sources of its own). A generated
 source of the chain, whose header includes its whole closure, compiles in about half the time
 with the PCH; in the wide program (a header of its own only) the runtime headers are most of what
@@ -263,8 +264,8 @@ cpp-interface 44234468420188e9d9ad0631289eec43
 
 - The facts are what the checker and the whole-program analyses left: signatures, effects,
   which parameters escape, class layouts and which methods are virtual and overridden where.
-  They are not part of an object's key (below): they are the record of a module's interface
-  that the per-module front end (S6b) builds on.
+  They are not part of an object's key (below): they are the record of a module's interface,
+  on which a front end per module (S6b, not built) would build.
 - **Two units a module** (S2 of "Build speed"): `m.cppm`, the **interface unit** (`export module
   m;`), holds the declarations: classes with their member functions declared, Enums, constants,
   inline and constexpr functions, templates (generic functions and classes, whose member
@@ -364,8 +365,8 @@ runs, and `Driver.Timings` reports them at the end of the build:
   comment lines dropped (`Cppgen.Emit.function_digests`; the `// file.py:N` lines go, so
   re-wrapping a Python statement changes no digest of a function whose code holds no Python
   line, although it moves the lines of what follows; see the next point). Two builds' files
-  say which functions an edit changed: the per-function grain that B6's cache keeps (
-  step 1). `tests/cache_test.py` checks that a method's body edit changes that function's
+  say which functions an edit changed: the grain that a cache per function
+  (B6, not built) would keep. `tests/cache_test.py` checks that a method's body edit changes that function's
   digest alone, and that a line moved above a module's functions changes no digest at all.
 - **The digest is independent of where the function is (B6, part 1).** Lowering
   puts Python lines and columns into the generated code, not only into comments: every
@@ -395,11 +396,14 @@ runs, and `Driver.Timings` reports them at the end of the build:
   value. The record is the second half of a lower+emit cache's key (the first is the module's
   own digest).
   - **What is recorded:** `Effects`' `recursive`, `counts`, `polls-at-entry`, `polls`,
-    `generated-recursive`, `raises`, `fails` and `value-raises`, the global raise tables it
+    `generated-recursive`, `raises`, `resumed-raises`, `fails`, `value-raises`, `steps`,
+    `virtual-steps`, `allocates` and `may-stop`, the global raise tables it
     reads through a value's type (`fn-raises`, `generator-raises`, `job-raises`), `Unset`'s
-    `init`, `fields`, `complete`, `chain`, `order-root`, `order-cap`, `order-index`,
-    `layout-index`, `above-root-order` and `class-attribute-only`, and `Escape`'s
-    `escape-frame`. The notes are calls inside those accessors, so a fact read by a path nobody
+    `init`, `class-attribute-only`, and `unset-` with `fields`, `complete`, `chain`,
+    `order-root`, `order-cap`, `order-index`, `layout-index` and `above-root-order`,
+    `Escape`'s `escape-frame`, `small`, `relations`, `carries`, and of threads
+    `publishes-nothing`, `own-variable` and `unshared-class`. The notes are calls inside
+    those accessors, so a fact read by a path nobody
     enumerated is still recorded if it goes through one of them.
   - **The owners and ids are names, not positions.** A function's owner is its module and
     C++ name, a method's `meth_key`, a class's qualified name, a closure's ordinal within the
@@ -429,8 +433,7 @@ runs, and `Driver.Timings` reports them at the end of the build:
      under `<build dir>/<toolchain>-<profile>/front/`, keyed by the executable's digest, the
      module's source digest, the generation options and the record; a file that does not read
      back is a miss; an import cycle's modules and the root (whose lowering makes `main`) are
-     not cached. The conservative fallback is to lower whenever anything is in doubt. This is
-     the design decision the PR asks to confirm. See point 2.
+     not cached. The conservative fallback is to lower whenever anything is in doubt.
 - A build that finds nothing changed reports `inputs`, `other` and the total, and overwrites
   the JSON with empty `functions` (compare files from two builds that did generate).
 - Off, a stage is a call of its function. On, the functions' digests emit each function a

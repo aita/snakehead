@@ -1,5 +1,5 @@
 snakehead-interface 1
 module std_functools_operator (std_functools_operator.py)
 imports operator_ string functools itertools
-def main() -> None: may raise TypeError, ValueError, KeyboardInterrupt, OverflowError, ZeroDivisionError, IndexError, KeyError, RecursionError; may allocate
+def main() -> None: may raise TypeError, ValueError, KeyboardInterrupt, OverflowError, ZeroDivisionError, IndexError, KeyError, UnicodeEncodeError, RecursionError; may allocate
 cpp-interface 2e340aad033e9a8e97fcc911425ca4aa

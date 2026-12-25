@@ -1,10 +1,10 @@
 [../../stdlib/bisect.py]
 bisect_right: may raise ValueError, IndexError; may allocate: line 42 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
 bisect_left: may raise ValueError, IndexError; may allocate: line 68 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
-insort_right: may raise ValueError, IndexError; may allocate: line 88 calls bisect_right, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 42)
-insort_left: may raise ValueError, IndexError; may allocate: line 103 calls bisect_left, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 68)
+insort_right: may raise OverflowError, ValueError, IndexError; may allocate: line 88 calls bisect_right, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 42)
+insort_left: may raise OverflowError, ValueError, IndexError; may allocate: line 103 calls bisect_left, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 68)
 bisect: may raise ValueError, IndexError; may allocate: line 120 calls bisect_right, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 42)
-insort: may raise ValueError, IndexError; may allocate: line 135 calls insort_right, which calls bisect_right, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 42)
+insort: may raise OverflowError, ValueError, IndexError; may allocate: line 135 calls insort_right, which calls bisect_right, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 42)
 [std_bisect.py]
 grade: may raise ValueError, IndexError; may allocate: line 9 allocates a list
-main: may raise ValueError, IndexError; may allocate: line 14 allocates a list
+main: may raise ValueError, IndexError, OverflowError; may allocate: line 14 allocates a list

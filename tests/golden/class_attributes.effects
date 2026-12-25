@@ -10,5 +10,5 @@ Low.show: noraise; noalloc
 Low.$get0_label: noraise; noalloc
 clear: noraise; noalloc
 kept: may raise OverflowError; may allocate: line 83 allocates a Counter object (its __init__ keeps self)
-$init: may raise OverflowError; may allocate: line 11 allocates a list
-$start: may raise OverflowError; may allocate: line 8 calls $init, which allocates a list (line 11)
+$init: may raise OverflowError, NameError; may allocate: line 11 allocates a list
+$start: may raise OverflowError, NameError; may allocate: line 8 calls $init, which allocates a list (line 11)

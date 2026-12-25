@@ -49,10 +49,27 @@ snakehead::str Walker::where()
     static constexpr snakehead::Function fn_{"where", "tables.py", 33};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L34: return f"{self.at.x},{self.at.y} {NAMES[0]} {SCALE}"
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format(snakehead::int_text(at.x), ",", snakehead::int_text(at.y), " ",
-                             ::snk::tables::NAMES[0], " ", ::snk::tables::SCALE);
+    snakehead::Int tmp_1 = snakehead::int_text(at.x);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_CHECK(34);
+    snakehead::shadow::safe_point();
+    snakehead::Int tmp_2 = snakehead::int_text(at.y);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    SNK_CHECK(34);
+    snakehead::shadow::safe_point();
+    snakehead::str item_1{};
+    SNK_REQUIRE(::snk::tables::NAMES.item(0, item_1), 34);
+    snakehead::str value_1 = snakehead::format(tmp_1, ",", tmp_2, " ", item_1, " ",
+                                               ::snk::tables::SCALE);
+    snakehead::shadow::root<3>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    SNK_CHECK(34);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L37: def area() -> int:
@@ -61,8 +78,11 @@ SNK_SMALL snakehead::Int area()
     static constexpr snakehead::Function fn_{"area", "tables.py", 37};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snakehead::own::add<1>(std::get<0>(::snk::tables::SIZES) * std::get<1>(::snk::tables::SIZES),
-                                  ::snk::tables::_hidden[0]);
+    // L38: return SIZES[0] * SIZES[1] + _hidden[0]
+    snakehead::Int tmp_1 = std::get<0>(::snk::tables::SIZES) * std::get<1>(::snk::tables::SIZES);
+    snakehead::Int item_1{};
+    SNK_REQUIRE(::snk::tables::_hidden.item(0, item_1), 38);
+    return snakehead::own::add<1>(tmp_1, item_1);
 }
 
 // L41: def counted() -> int:
@@ -89,12 +109,14 @@ void main()
     snakehead::stack<Walker> walker_obj;
     snakehead::shadow::root<0>(snk_roots_, walker_obj);
     snakehead::print(::snk::registry::EVENTS);
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
     ::snk::registry::items.append(3);
     ::snk::registry::bump();
     SNK_CHECK(50);
     snakehead::print(::snk::registry::items, snakehead::len(::snk::registry::items),
                      ::snk::registry::LEVELS);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
     // L52: print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
     snakehead::str where_1 = snakehead::init(walker_obj.make())->where();
@@ -114,14 +136,17 @@ void main()
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     ::snk::tables::NAMES.append("c");
     // L54: print(NAMES, LOOKUP, area(), START)
     snakehead::Int area_1 = ::snk::tables::area();
     SNK_CHECK(54);
     snakehead::print(::snk::tables::NAMES, ::snk::tables::LOOKUP, area_1, ::snk::tables::START);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::rules::RULES, ::snk::rules::rule_count());
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     // L56: print(counted(), counted())
     snakehead::Int counted_1 = ::snk::tables::counted();
@@ -131,8 +156,10 @@ void main()
     SNK_CHECK(56);
     snakehead::print(counted_1, counted_2);
     snakehead::shadow::root<4>(snk_roots_, counted_1);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::registry::EVENTS);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
 }
 

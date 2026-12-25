@@ -5,7 +5,7 @@ class P: heap
   field x: int
   field y: int
   def __init__(x: int, y: int) -> None: noalloc; escapes x, y
-  def __repr__() -> str: may raise RecursionError; may allocate
+  def __repr__() -> str: may raise ValueError, RecursionError; may allocate
 class Q(P): heap
   field z: int
   field _Q__secret: str
@@ -37,8 +37,8 @@ class D: heap dataclass
 class Err(Exception): heap
   field code: int
   field extra: int
-  def __init__(code: int) -> None: may raise RecursionError; may allocate; escapes code
-def main() -> None: may raise AttributeError, RecursionError; may allocate
-def $init() -> None: may raise AttributeError, RecursionError; may allocate
-def $start() -> None: may raise AttributeError, RecursionError; may allocate
+  def __init__(code: int) -> None: may raise ValueError, RecursionError; may allocate; escapes code
+def main() -> None: may raise ValueError, AttributeError, UnicodeEncodeError, RecursionError; may allocate
+def $init() -> None: may raise ValueError, AttributeError, UnicodeEncodeError, RecursionError; may allocate
+def $start() -> None: may raise ValueError, AttributeError, UnicodeEncodeError, RecursionError; may allocate
 cpp-interface 61d486478bebe06d31f80a3b31629e6c

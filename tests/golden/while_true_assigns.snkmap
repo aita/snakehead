@@ -21,49 +21,49 @@ f 22 37 4 halve
 58 22 word = "five"
 59 23 break
 62 24 print(word)
-63 25 return x
-f 41 64 13 first_big
-67 28 def nested(n: int) -> str:
-77 29 while True:
-83 30 for i in range(n):
-105 31 if i == 3:
-106 32 break
-111 30 for i in range(n):
-112 31 if i == 3:
-113 32 break
-117 33 text = f"{n} rounds"
-119 34 while n > 0:
-121 35 n -= 2
-124 36 if n == 4:
-125 37 break
-128 38 if n <= 0:
-129 39 break
-132 40 return text
-f 68 133 28 nested
-136 43 def guarded(xs: list[int]) -> str:
-141 44 i = 0
-146 45 while True:
-150 46 try:
-154 47 v = 10 // xs[i]
-157 48 break
-l 151 158
-161 50 print(e)
-162 51 i += 1
-l 159 163
-166 53 v = -1
-167 54 break
-l 164 168
-170 56 print("tried", i)
-l 169 172
-173 46 try:
-178 57 return str(v)
-f 137 179 43 guarded
-182 60 while True:
-194 61 top = halve(40)
-198 62 if top < 5:
-199 63 break
-203 65 print(top, first_big([7, 5, 1]), first_big([9, 1]), first_big([1]))
-224 66 print(nested(9), "/", nested(1))
-234 67 print(guarded([0, 0, 5]), guarded([0]))
-f 183 245 1 <module>
-248 60 while True:
+64 25 return x
+f 41 65 13 first_big
+68 28 def nested(n: int) -> str:
+78 29 while True:
+84 30 for i in range(n):
+106 31 if i == 3:
+107 32 break
+112 30 for i in range(n):
+113 31 if i == 3:
+114 32 break
+119 33 text = f"{n} rounds"
+123 34 while n > 0:
+125 35 n -= 2
+128 36 if n == 4:
+129 37 break
+132 38 if n <= 0:
+133 39 break
+136 40 return text
+f 69 137 28 nested
+140 43 def guarded(xs: list[int]) -> str:
+145 44 i = 0
+150 45 while True:
+154 46 try:
+158 47 v = 10 // xs[i]
+163 48 break
+l 155 164
+169 50 print(e)
+173 51 i += 1
+l 165 174
+177 53 v = -1
+178 54 break
+l 175 179
+182 56 print("tried", i)
+l 180 185
+186 46 try:
+191 57 return str(v)
+f 141 192 43 guarded
+195 60 while True:
+207 61 top = halve(40)
+211 62 if top < 5:
+212 63 break
+216 65 print(top, first_big([7, 5, 1]), first_big([9, 1]), first_big([1]))
+238 66 print(nested(9), "/", nested(1))
+249 67 print(guarded([0, 0, 5]), guarded([0]))
+f 196 261 1 <module>
+264 60 while True:

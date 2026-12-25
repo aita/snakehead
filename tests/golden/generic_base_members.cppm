@@ -276,7 +276,11 @@ template <class T> T swap_in(Box<T>* c, T x)
 template <class T> T first(snakehead::list<Box<T>*> cs)
 {
     static constexpr snakehead::Function fn_{"first", "generic_base_members.py", 75};
-    return cs[0]->item;
+    SNK_FRAME(T);
+    // L76: return cs[0].item
+    Box<T>* item_1 = nullptr;
+    SNK_REQUIRE(cs.item(0, item_1), 76);
+    return item_1->item;
 }
 
 // L79: def value_or[T](c: Box[T] | None, d: T) -> T:

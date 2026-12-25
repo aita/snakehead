@@ -1,7 +1,7 @@
 snakehead-interface 1
 module std_re (std_re.py)
 imports re
-def shown(m: Match[str] | None) -> str: may raise IndexError, RecursionError; may allocate
+def shown(m: Match[str] | None) -> str: may raise ValueError, IndexError, RecursionError; may allocate
 def functions() -> None: may raise ValueError, KeyboardInterrupt, IndexError, KeyError, RecursionError, TypeError, AssertionError, re.PatternError, RuntimeError, UnicodeEncodeError, MemoryError, OverflowError, Exception, LookupError, UnicodeDecodeError, ZeroDivisionError; may allocate
 def the_match() -> None: may raise ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate
 def callbacks() -> None: may raise ValueError, KeyboardInterrupt, IndexError, re.PatternError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception; may allocate

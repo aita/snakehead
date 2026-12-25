@@ -55,6 +55,7 @@ struct gen final : snakehead::Generator<snakehead::str, snakehead::NoneType, sna
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
     snakehead::RangeLoop<true> i_range_1;
+    snakehead::str tmp_1;
 
     explicit gen(snakehead::Int n);
 

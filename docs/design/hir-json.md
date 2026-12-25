@@ -2,6 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
+**Status: built** (checked 2026-12-25). What is open is under "To decide".
+
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
@@ -15,7 +17,8 @@ snakehead hir --from-hir app.hir.json --analyse # read, analysed again, written 
 ```
 
 The document is of the program as written: the compiler's rewrites ([hir-opt.md](hir-opt.md)) run after
-it, on what `--from-hir` reads as on a program just checked.
+it, on what `--from-hir` reads as on a program just checked. One thing is in it already: a call that
+gives a list of dynamic code to typed code has what gives it back (`dynamic_to`, below).
 
 Without `-o`, `snakehead hir` writes to the standard output. `--from-hir` takes the project
 (`snakehead.build`) of the program's `source`, or `--project`. `snakehead build` and `run` do not take
@@ -332,7 +335,7 @@ place needs.
 
 | Node | Keys | |
 |---|---|---|
-| `int` | `"big"`: Python's int, of any size; `"wrap64"`, `"wrap32"`: 64 or 32 bits that wrap (`--int`) |
+| `int` | `value`: int64 | an int of 64 bits |
 | `big_int` | `value`: decimal str | an int beyond 64 bits |
 | `float` | `bits`, `text` | |
 | `bool`, `str` | `value` | |
@@ -365,7 +368,8 @@ place needs.
 | `not_none` | `value`; `use` | a field narrowed from None, read again: tested |
 | `is_none` | `value`; `is`: bool | `is None`, or with `false` `is not None` |
 | `has_field` | `object`; `field`; `optional`: bool, the object may be None | whether a field is set |
-| `type_of`, `type_ref` | `value`; `of`: type | `type(x)`; a class as a value |
+| `type_of` | `value` | `type(x)` |
+| `type_ref` | `of`: type | a class as a value |
 | `closure`, `func_ref` | `function` | a nested function or lambda; a module's function as a value |
 | `generic_ref` | `function`; `type_args` | |
 | `bound_method` | `object`; `method` | |

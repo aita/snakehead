@@ -120,7 +120,7 @@ void go(snakehead::Any a, snakehead::Int k)
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_insert_1{"insert"};
     SNK_ROOTS(depth_.context(), decltype(a), decltype(k), snakehead::Any, snakehead::Any,
-              snakehead::Any);
+              snakehead::Any, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, k);
     snakehead::try_(
@@ -159,18 +159,27 @@ void go(snakehead::Any a, snakehead::Int k)
                 SNK_CHECK(25);
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<0>(snk_roots_, a = tmp_1);
-                snakehead::shadow::unroot<4>(snk_roots_);
             }
         },
         snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
-            snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L27: print(type(e).__name__, e)
+            snakehead::str snk_u_2 = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<5>(snk_roots_, snk_u_2);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<6>(snk_roots_, tmp_2);
+            SNK_CHECK(27);
+            snakehead::shadow::safe_point();
+            snakehead::print(snk_u_2, tmp_2);
+            snakehead::shadow::root<5>(snk_roots_, snk_u_2);
+            snakehead::shadow::root<6>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            SNK_CHECK(27);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // dynamic_typed_list_raises.py's top, which the initialisation runs.
@@ -200,9 +209,11 @@ void snk_h_top()
             snakehead::Any tmp_1 = snakehead::dyn::box_list(::snk::dynamic_typed_list_raises::t->xs,
                                                             "list[int]");
             SNK_CHECK(32);
-            ::snk::dynamic_typed_list_raises::go(tmp_1, ::snk::dynamic_typed_list_raises::k);
+            snakehead::Int k_1 = ::snk::dynamic_typed_list_raises::k;
+            ::snk::dynamic_typed_list_raises::go(tmp_1, k_1);
             SNK_CHECK(32);
             snakehead::print(::snk::dynamic_typed_list_raises::t->xs);
+            SNK_CHECK(33);
         }
     }
 }

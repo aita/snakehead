@@ -106,10 +106,10 @@ std::variant<snakehead::bytes, std::monostate> Bz2Decoder_::follows(snakehead::b
             snakehead::shadow::root<3>(snk_roots_, result = std::variant<snakehead::bytes,
                                        std::monostate>{std::in_place_index<0>, decompress_1});
         },
-        snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
+        snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
             snakehead::shadow::root<3>(snk_roots_, result = std::variant<snakehead::bytes,
                                        std::monostate>{std::in_place_index<1>});
-        })));
+        }));
     SNK_PASS
     return result;
 }
@@ -365,13 +365,12 @@ SNK_SMALL std::variant<BZ2File*, ::snk::io::TextIOWrapper*> open(std::variant<::
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(158);
     if (text) {
-        // L160: return io.TextIOWrapper(file, encoding, errors, newline)
-        ::snk::io::TextIOWrapper* textiowrapper_1 = snakehead::init_rooted(snakehead::make<::snk::io::TextIOWrapper>(),
-                                                                           file, encoding, errors,
-                                                                           newline, false, false);
+        // L160: return as_text(file, encoding, errors, newline)
+        ::snk::io::TextIOWrapper* as_text_1 = ::snk::compression::_streams::as_text(file, encoding,
+                                                                                    errors,
+                                                                                    newline);
         SNK_CHECK(160);
-        return std::variant<BZ2File*, ::snk::io::TextIOWrapper*>{std::in_place_index<1>,
-                                                                 textiowrapper_1};
+        return std::variant<BZ2File*, ::snk::io::TextIOWrapper*>{std::in_place_index<1>, as_text_1};
     }
     return std::variant<BZ2File*, ::snk::io::TextIOWrapper*>{std::in_place_index<0>, file};
 }

@@ -57,7 +57,7 @@ stderr: may raise IndexError, KeyError, ValueError; may allocate: line 250 calls
 _said: noraise; may allocate: line 281 allocates a str
 _sink_raised: noraise; may allocate: line 286 calls _said, which allocates a str (line 281)
 _State.__init__: may raise IndexError, KeyError, ValueError; may allocate: line 344 calls stderr, which calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
-configure: may raise ValueError, RuntimeError; may allocate: line 360 allocates a list
+configure: may raise RuntimeError, ValueError; may allocate: line 360 allocates a list
 _deliver: noraise; may allocate: line 377 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _untyped: may raise TypeError; noalloc
 Logger.__init__: noraise; noalloc
@@ -77,6 +77,6 @@ $init: may raise IndexError, KeyError, ValueError; may allocate: line 185 alloca
 [threads_log_sink.py]
 sink: noraise; may allocate: line 12 appends to a list, which can allocate
 work: noraise; may allocate: line 16 writes a log record, which allocates and may run a sink
-main: may raise ValueError, RuntimeError, OverflowError; may allocate: line 20 makes a function value, which allocates
+main: may raise RuntimeError, ValueError, OverflowError; may allocate: line 20 makes a function value, which allocates
 $init: may raise IndexError, KeyError, ValueError, RuntimeError, OverflowError; may allocate: line 1 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
 $start: may raise IndexError, KeyError, ValueError, RuntimeError, OverflowError; may allocate: line 1 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

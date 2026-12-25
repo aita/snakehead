@@ -40,19 +40,19 @@ f 191 216 35 swallowed
 238 43 if flag:
 240 44 raise KeyError("sw")
 243 45 print("ran", n * 2)
-l 234 245
-247 42 with N() as n:
-248 46 return n + 20
-f 220 249 41 maybe
-251 51 def get() -> int:
-253 52 return r.n * 3
-262 49 def shared() -> int:
-272 50 with Res() as r:
-278 51 def get() -> int:
-l 275 279
-281 50 with Res() as r:
-283 53 r.n = 5
-285 54 return get() + r.n
-f 263 290 49 shared
-293 64 print(plain(), swallowed(), maybe(True), maybe(False), shared(), list(gen()))
-f 294 342 1 <module>
+l 234 246
+248 42 with N() as n:
+249 46 return n + 20
+f 220 250 41 maybe
+252 51 def get() -> int:
+254 52 return r.n * 3
+263 49 def shared() -> int:
+273 50 with Res() as r:
+279 51 def get() -> int:
+l 276 280
+282 50 with Res() as r:
+284 53 r.n = 5
+286 54 return get() + r.n
+f 264 291 49 shared
+294 64 print(plain(), swallowed(), maybe(True), maybe(False), shared(), list(gen()))
+f 295 344 1 <module>

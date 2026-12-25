@@ -220,7 +220,7 @@ bool GzipReader_::_read_header()
     SNK_LIB_FRAME(bool);
     SNK_ENTER_POLL();
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::bytes, snakehead::bytes, snakehead::Int,
-              snakehead::Int);
+              snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::bytes magic = _take(2);
     snakehead::shadow::root<1>(snk_roots_, magic);
@@ -239,13 +239,21 @@ bool GzipReader_::_read_header()
     snakehead::bytes head = _exactly(8);
     snakehead::shadow::root<2>(snk_roots_, head);
     SNK_CHECK(103);
-    if (head[0] != 8) {
+    // L104: if head[0] != 8:
+    //           raise BadGzipFile("Unknown compression method")
+    snakehead::Int item_1{};
+    SNK_REQUIRE(head.item(0, item_1), 104);
+    snakehead::shadow::root<3>(snk_roots_, item_1);
+    if (item_1 != 8) {
         // L105: raise BadGzipFile("Unknown compression method")
         SNK_RAISE(snakehead::exception_with<::snk::_gzip::BadGzipFile>(snakehead::box(snakehead::str("Unknown compression method"))),
                   105);
     }
-    snakehead::Int flag = head[1];
-    snakehead::shadow::root<3>(snk_roots_, flag);
+    // L106: flag = head[1]
+    snakehead::Int item_2{};
+    SNK_REQUIRE(head.item(1, item_2), 106);
+    snakehead::Int flag = item_2;
+    snakehead::shadow::root<4>(snk_roots_, flag);
     if ((flag.value() & 4) != 0) {
         // L109: self._exactly(_number(self._exactly(2)))
         snakehead::bytes _exactly_1 = _exactly(2);
@@ -269,7 +277,7 @@ bool GzipReader_::_read_header()
     }
     // L116: self.last_mtime = _number(head[2:6])
     snakehead::Int _number_2 = ::snk::gzip::_number(head.slice(2, 6));
-    snakehead::shadow::root<4>(snk_roots_, _number_2);
+    snakehead::shadow::root<5>(snk_roots_, _number_2);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(116);
     snakehead::shadow::safe_point();
@@ -503,7 +511,7 @@ void GzipFile::init_(std::variant<::snk::snakehead_files::PathLike*, snakehead::
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(filename), decltype(mode),
-              decltype(compresslevel), decltype(fileobj), snakehead::str, snakehead::str,
+              decltype(compresslevel), decltype(fileobj), snakehead::str, snakehead::str, char32_t,
               ::snk::zlib::Compress_*, ::snk::io::BinaryBase_*, GzipReader_*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, filename);
@@ -548,16 +556,22 @@ void GzipFile::init_(std::variant<::snk::snakehead_files::PathLike*, snakehead::
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("expected str, bytes or os.PathLike object, not NoneType"))),
                   239);
     }
-    if (!snakehead::text_has("rwax", kind.code_at(0))) {
+    // L240: if kind[0] not in "rwax":
+    //           raise ValueError(f"invalid mode: {kind!r}")
+    char32_t code_1{};
+    snakehead::shadow::root<7>(snk_roots_, code_1);
+    SNK_REQUIRE(kind.code(0, code_1), 240);
+    if (!snakehead::text_has("rwax", code_1)) {
         // L241: raise ValueError(f"invalid mode: {kind!r}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("invalid mode: ", snakehead::repr(kind)))),
                   241);
     }
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     ::snk::zlib::Compress_* deflate = nullptr;
-    snakehead::shadow::root<7>(snk_roots_, deflate);
+    snakehead::shadow::root<8>(snk_roots_, deflate);
     if (kind.code_unchecked(0) != U'r') {
-        snakehead::shadow::root<7>(snk_roots_,
+        snakehead::shadow::root<8>(snk_roots_,
                                    deflate = ::snk::zlib::compressobj(compresslevel, ::snk::zlib::DEFLATED, -::snk::zlib::MAX_WBITS, ::snk::zlib::DEF_MEM_LEVEL, 0, snakehead::bytes_literal<"">()));
         SNK_CHECK(244);
     }
@@ -569,12 +583,12 @@ void GzipFile::init_(std::variant<::snk::snakehead_files::PathLike*, snakehead::
                                                                                         snakehead::str>{std::in_place_index<2>, name},
                                                                                         kind);
         SNK_CHECK(245);
-        snakehead::shadow::root<8>(snk_roots_, value_1 = underlying_1);
+        snakehead::shadow::root<9>(snk_roots_, value_1 = underlying_1);
     } else {
-        snakehead::shadow::root<8>(snk_roots_, value_1 = fileobj);
+        snakehead::shadow::root<9>(snk_roots_, value_1 = fileobj);
     }
     ::snk::compression::_streams::CompressedFile::init_(value_1, fileobj == nullptr);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     _name = snakehead::stored<snakehead::str>(this, name);
     snakehead::shadow::unroot<6>(snk_roots_);
     _writes = !kind.startswith("r");
@@ -587,14 +601,14 @@ void GzipFile::init_(std::variant<::snk::snakehead_files::PathLike*, snakehead::
     // L252: self._gzip: _GzipReader | None = None if self._writes else _GzipReader(self._fp)
     GzipReader_* value_2;
     if (_writes) {
-        snakehead::shadow::root<9>(snk_roots_, value_2 = nullptr);
+        snakehead::shadow::root<10>(snk_roots_, value_2 = nullptr);
     } else {
         GzipReader_* _gzipreader_1 = snakehead::init_rooted(snakehead::make<GzipReader_>(), _fp);
         SNK_CHECK(252);
-        snakehead::shadow::root<9>(snk_roots_, value_2 = _gzipreader_1);
+        snakehead::shadow::root<10>(snk_roots_, value_2 = _gzipreader_1);
     }
     _gzip = value_2;
-    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
     _reader = _gzip;
     if (_writes) {
         snakehead::try_(
@@ -688,10 +702,10 @@ void GzipFile::_write_header(snakehead::Int compresslevel, std::variant<double,
             SNK_CHECK(289);
             snakehead::shadow::root<2>(snk_roots_, name = tmp_1);
         },
-        snakehead::quiet(snakehead::except<snakehead::UnicodeEncodeError>([&](snakehead::UnicodeEncodeError*) {
+        snakehead::except<snakehead::UnicodeEncodeError>([&](snakehead::UnicodeEncodeError*) {
             snakehead::shadow::root<2>(snk_roots_, name = snakehead::bytes_literal<"">());
-        })));
-    snakehead::onward_if_raised();
+        }));
+    snakehead::expect_none_left();
     // L292: seconds = int(time.time()) if mtime is None else int(mtime)
     snakehead::Int value_1;
     snakehead::shadow::root<3>(snk_roots_, value_1);
@@ -1031,8 +1045,11 @@ snakehead::Int GzipFile::seek(snakehead::Int offset, snakehead::Int whence)
     while (_written < offset) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(387);
-        write(snakehead::bytes_literal<"\000">() * snakehead::min_of<snakehead::Int>(offset - _written,
-                                                                                     GzipFile::ENOUGH_));
+        // L388: self.write(b"\0" * min(offset - self._written, GzipFile._ENOUGH))
+        snakehead::bytes value_1 = snakehead::bytes_literal<"\000">() * snakehead::min_of<snakehead::Int>(offset - _written,
+                                                                                                          GzipFile::ENOUGH_);
+        SNK_CHECK(388);
+        write(value_1);
         SNK_CHECK(388);
     }
     return _written;
@@ -1146,13 +1163,13 @@ std::variant<GzipFile*, ::snk::io::TextIOWrapper*> open(std::variant<::snk::snak
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     if (text) {
-        // L428: return io.TextIOWrapper(file, encoding, errors, newline)
-        ::snk::io::TextIOWrapper* textiowrapper_1 = snakehead::init_rooted(snakehead::make<::snk::io::TextIOWrapper>(),
-                                                                           file, encoding, errors,
-                                                                           newline, false, false);
+        // L428: return as_text(file, encoding, errors, newline)
+        ::snk::io::TextIOWrapper* as_text_1 = ::snk::compression::_streams::as_text(file, encoding,
+                                                                                    errors,
+                                                                                    newline);
         SNK_CHECK(428);
         return std::variant<GzipFile*, ::snk::io::TextIOWrapper*>{std::in_place_index<1>,
-                                                                  textiowrapper_1};
+                                                                  as_text_1};
     }
     return std::variant<GzipFile*, ::snk::io::TextIOWrapper*>{std::in_place_index<0>, file};
 }

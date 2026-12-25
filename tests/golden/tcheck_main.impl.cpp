@@ -42,6 +42,7 @@ void main()
     snakehead::print(describe_1);
     snakehead::shadow::root<3>(snk_roots_, describe_1);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(11);
     snakehead::shadow::safe_point();
     // L12: print(tcheck_b.B(7).text())
     ::snk::tcheck_b::B* b_1 = snakehead::init(b_obj.make(), 7);
@@ -52,6 +53,7 @@ void main()
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(12);
     snakehead::print(text_1);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     // L13: print(tcheck_a.named(tcheck_b.B(5)))
     ::snk::tcheck_b::B* b_2 = snakehead::init(b_obj_1.make(), 5);
@@ -62,6 +64,7 @@ void main()
     snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(13);
     snakehead::print(named_1);
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
 }
 

@@ -179,6 +179,7 @@ SNK_SMALL void Later::show()
         snakehead::Int v = snakehead::get_field(snk_h_subject_97_8, &Later::late,
                                                 &Later::fields_set_, 0, "late");
         snakehead::print("late is", v);
+        SNK_CHECK(99);
     } else if (snk_h_subject_97_8->ready) {
         snakehead::print("ready, late not set yet");
     } else {
@@ -206,7 +207,7 @@ SNK_SMALL snakehead::str first(std::variant<Say*, snakehead::Int> v)
     static constexpr snakehead::Function fn_{"first", "super_init_skipped_pattern.py", 33};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v), Say*);
+    SNK_ROOTS(depth_.context(), decltype(v), Say*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, v);
     if (v.index() == 0 && snakehead::field_is_set(*std::get_if<0>(&v), &Say::fields_set_, 0)) {
         snakehead::shadow::root<0>(snk_roots_, v);
@@ -218,7 +219,12 @@ SNK_SMALL snakehead::str first(std::variant<Say*, snakehead::Int> v)
         snakehead::shadow::safe_point();
         snakehead::Int m = snakehead::get_field(value_1, &Say::n, &Say::fields_set_, 0, "n");
         snakehead::shadow::unroot<1>(snk_roots_);
-        return snakehead::format("say ", m);
+        // L36: return "say " + str(m)
+        snakehead::str value_2 = snakehead::format("say ", m);
+        snakehead::shadow::root<2>(snk_roots_, value_2);
+        SNK_CHECK(36);
+        snakehead::shadow::safe_point();
+        return value_2;
     } else {
         snakehead::shadow::root<0>(snk_roots_, v);
         if (v.index() == 1) {
@@ -235,7 +241,7 @@ SNK_SMALL snakehead::str last(Say* v)
     static constexpr snakehead::Function fn_{"last", "super_init_skipped_pattern.py", 43};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v));
+    SNK_ROOTS(depth_.context(), decltype(v), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, v);
     if (v == nullptr) {
         return "none";
@@ -243,7 +249,12 @@ SNK_SMALL snakehead::str last(Say* v)
         // L47: m):
         SNK_REQUIRE(snakehead::field_set_ok(v, &Say::fields_set_, 0, "n"), 47);
         snakehead::Int m = snakehead::get_field(v, &Say::n, &Say::fields_set_, 0, "n");
-        return snakehead::format("say ", m);
+        // L48: return "say " + str(m)
+        snakehead::str value_1 = snakehead::format("say ", m);
+        snakehead::shadow::root<1>(snk_roots_, value_1);
+        SNK_CHECK(48);
+        snakehead::shadow::safe_point();
+        return value_1;
     }
     return "no case matched";
 }
@@ -260,7 +271,7 @@ SNK_SMALL snakehead::str again(Say* v)
         SNK_REQUIRE(snakehead::field_set_ok(v, &Say::fields_set_, 0, "n"), 54);
         and_1 = snakehead::get_field(v, &Say::n, &Say::fields_set_, 0, "n") == 0;
     }
-    SNK_ROOTS(depth_.context(), decltype(v));
+    SNK_ROOTS(depth_.context(), decltype(v), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, v);
     if (and_1) {
         return "zero";
@@ -268,7 +279,12 @@ SNK_SMALL snakehead::str again(Say* v)
         // L56: m):
         SNK_REQUIRE(snakehead::field_set_ok(v, &Say::fields_set_, 0, "n"), 56);
         snakehead::Int m = snakehead::get_field(v, &Say::n, &Say::fields_set_, 0, "n");
-        return snakehead::format("say ", m);
+        // L57: return "say " + str(m)
+        snakehead::str value_1 = snakehead::format("say ", m);
+        snakehead::shadow::root<1>(snk_roots_, value_1);
+        SNK_CHECK(57);
+        snakehead::shadow::safe_point();
+        return value_1;
     } else {
         return "a Say all the same";
     }
@@ -281,7 +297,7 @@ SNK_SMALL snakehead::str of_any(snakehead::Any v)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     bool snk_h_matched_63_4 = false;
-    SNK_ROOTS(depth_.context(), decltype(v), Say*);
+    SNK_ROOTS(depth_.context(), decltype(v), Say*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, v);
     if (snakehead::any_is_object<Say>(v)) {
         snakehead::shadow::root<0>(snk_roots_, v);
@@ -297,7 +313,12 @@ SNK_SMALL snakehead::str of_any(snakehead::Any v)
             snakehead::Int m = snakehead::get_field(snk_h_part_object_64_13, &Say::n,
                                                     &Say::fields_set_, 0, "n");
             snk_h_matched_63_4 = true;
-            return snakehead::format("say ", m);
+            // L65: return "say " + str(m)
+            snakehead::str value_1 = snakehead::format("say ", m);
+            snakehead::shadow::root<2>(snk_roots_, value_1);
+            SNK_CHECK(65);
+            snakehead::shadow::safe_point();
+            return value_1;
         }
         snakehead::shadow::unroot<1>(snk_roots_);
     } else {
@@ -352,6 +373,7 @@ void main()
         snakehead::str first_1 = ::snk::super_init_skipped_pattern::first(v);
         SNK_CHECK(109);
         snakehead::print(first_1);
+        SNK_CHECK(109);
     }
     snakehead::shadow::unroot<3>(snk_roots_);
     // L110: ws: list[Say | None] = [Say(0), Quiet(3), Quiet(0), None]
@@ -370,6 +392,7 @@ void main()
         snakehead::str last_1 = ::snk::super_init_skipped_pattern::last(w);
         SNK_CHECK(112);
         snakehead::print(last_1);
+        SNK_CHECK(112);
     }
     snakehead::shadow::unroot<5>(snk_roots_);
     // L113: for x in [Say(0), Say(5), Quiet(1), Quiet(0)]:
@@ -395,6 +418,7 @@ void main()
             snakehead::str again_1 = ::snk::super_init_skipped_pattern::again(x);
             SNK_CHECK(114);
             snakehead::print(again_1);
+            SNK_CHECK(114);
         }
     }
     Quiet* snk_h_subject_115_4 = snakehead::init(quiet_obj.make(), 0);
@@ -420,6 +444,7 @@ void main()
         snakehead::shadow::root<15>(snk_roots_, k = snk_h_subject_115_4->k);
         snakehead::print("quiet", k);
         snakehead::shadow::root<15>(snk_roots_, k);
+        SNK_CHECK(119);
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::unroot<13>(snk_roots_);
@@ -487,6 +512,7 @@ void main()
         snakehead::str of_any_1 = ::snk::super_init_skipped_pattern::of_any(y);
         SNK_CHECK(133);
         snakehead::print(of_any_1);
+        SNK_CHECK(133);
     }
 }
 

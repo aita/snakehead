@@ -394,6 +394,7 @@ void main()
     snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::print(snk_u, snk_u_1);
     snakehead::shadow::root<17>(snk_roots_, snk_u);
+    SNK_CHECK(107);
     snakehead::shadow::safe_point();
     // L108: print(Shown().r, Shown().f, Shown().s)
     Shown* shown_1 = snakehead::init_rooted(shown_obj.make());
@@ -421,6 +422,7 @@ void main()
     snakehead::shadow::root<22>(snk_roots_, snk_u_3);
     snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<22>(snk_roots_);
+    SNK_CHECK(108);
     snakehead::shadow::safe_point();
     // L109: print(Shown2().r, Shown2().f, Shown2().s)
     Shown2* shown2_1 = snakehead::init_rooted(shown2_obj.make());
@@ -448,6 +450,7 @@ void main()
     snakehead::shadow::root<27>(snk_roots_, snk_u_6);
     snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<27>(snk_roots_);
+    SNK_CHECK(109);
     snakehead::shadow::safe_point();
     // L110: print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
     Box<snakehead::str>* box_1 = snakehead::init(box_obj.make(), "s");
@@ -493,6 +496,7 @@ void main()
     snakehead::shadow::unroot<36>(snk_roots_);
     snakehead::shadow::unroot<30>(snk_roots_);
     snakehead::shadow::unroot<32>(snk_roots_);
+    SNK_CHECK(110);
     snakehead::shadow::safe_point();
     Tip* t = snakehead::init(tip_obj.make(), "t");
     snakehead::shadow::root<38>(snk_roots_, t);
@@ -524,6 +528,7 @@ void main()
     snakehead::shadow::unroot<39>(snk_roots_);
     snakehead::shadow::unroot<40>(snk_roots_);
     snakehead::shadow::unroot<42>(snk_roots_);
+    SNK_CHECK(112);
     snakehead::shadow::safe_point();
     // L113: print(EqA().same, EqB().same)
     EqA* eqa_1 = snakehead::init(eqa_obj.make());

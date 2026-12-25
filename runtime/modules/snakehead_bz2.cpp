@@ -13,7 +13,16 @@ module;
 #include <string_view>
 #include <utility>
 
+#if defined(_WIN32)   // (bzlib.h includes windows.h: as in ../native/bz2.cpp, which includes nothing here)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#endif
 #include <bzlib.h>
+#undef small
 
 #include "snakehead/gc/gc.hpp"
 #include "snakehead/gc/ref.hpp"

@@ -6,5 +6,5 @@ file std_sys_maxsize.impl.cpp std_sys_maxsize.py
 21 7 def main() -> None:
 26 8 print(sys.maxsize)
 28 9 print(sys.maxsize == 2**63 - 1, sys.maxsize > 0, type(sys.maxsize).__name__)
-32 10 print(sys.maxsize // 2, sys.maxsize - 1, sys.maxsize % 10)
-f 22 35 7 main
+33 10 print(sys.maxsize // 2, sys.maxsize - 1, sys.maxsize % 10)
+f 22 36 7 main

@@ -1,0 +1,9 @@
+Log.__init__: noraise; noalloc
+Log.__enter__: noraise; noalloc
+Log.__exit__: noraise; may allocate: line 15 allocates a str
+inner: noraise; may allocate: line 18 is a generator, whose call allocates its frame
+outer: may raise IndexError; may allocate: line 26 is a generator, whose call allocates its frame
+run: may raise ValueError; may allocate: line 44 allocates a list
+main: may raise ValueError, IndexError, StopIteration; may allocate: line 54 calls run, which allocates a list (line 44)
+$init: may raise ValueError, IndexError, StopIteration; may allocate: line 67 calls main, which calls run, which allocates a list (line 44)
+$start: may raise ValueError, IndexError, StopIteration; may allocate: line 67 calls $init, which calls main, which calls run, which allocates a list (line 44)

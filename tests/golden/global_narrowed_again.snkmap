@@ -18,54 +18,54 @@ file global_narrowed_again.impl.cpp global_narrowed_again.py
 83 31 clear()
 84 32 try:
 88 33 return str(LAST.n)
-l 85 94
-97 35 print(n, e)
-l 95 100
-101 32 try:
-106 36 return ""
-f 67 107 25 kept
-110 39 def sub() -> int:
-117 41 LAST = D(4)
-121 42 if isinstance(LAST, D):
-123 43 k = LAST.low()
-127 44 clear()
-128 45 try:
-132 46 return LAST.low()
-l 129 137
-140 48 print(k, e)
-l 138 143
-144 45 try:
-148 49 return 0
-f 111 149 39 sub
-152 68 def other() -> None:
-154 70 V = "s"
-159 73 def member() -> int:
-168 75 if isinstance(V, int):
-169 76 other()
-170 77 try:
-174 78 return V + 1
-l 171 180
-183 80 print("TypeError")
-l 181 185
-186 77 try:
-191 81 return 0
-f 160 192 73 member
-195 15 LAST: C | None = None
-201 16 U: int | str | None = 1
-204 52 print("start")
-207 53 print(kept())
-212 54 print(sub())
-216 55 LAST = C(2)
-218 56 if LAST is not None:
-219 57 print(LAST.n)
-221 58 clear()
-222 59 try:
-226 60 print(LAST.n)
-l 223 230
-232 62 print("top", e)
-l 231 234
-235 59 try:
-238 65 V: int | str = 1
-241 84 print(member())
-f 196 245 1 <module>
-248 15 LAST: C | None = None
+l 85 96
+101 35 print(n, e)
+l 97 111
+112 32 try:
+116 36 return ""
+f 67 117 25 kept
+120 39 def sub() -> int:
+127 41 LAST = D(4)
+131 42 if isinstance(LAST, D):
+133 43 k = LAST.low()
+137 44 clear()
+138 45 try:
+142 46 return LAST.low()
+l 139 147
+152 48 print(k, e)
+l 148 162
+163 45 try:
+167 49 return 0
+f 121 168 39 sub
+171 68 def other() -> None:
+173 70 V = "s"
+178 73 def member() -> int:
+187 75 if isinstance(V, int):
+188 76 other()
+189 77 try:
+193 78 return V + 1
+l 190 199
+202 80 print("TypeError")
+l 200 204
+205 77 try:
+210 81 return 0
+f 179 211 73 member
+214 15 LAST: C | None = None
+220 16 U: int | str | None = 1
+224 52 print("start")
+227 53 print(kept())
+233 54 print(sub())
+238 55 LAST = C(2)
+240 56 if LAST is not None:
+241 57 print(LAST.n)
+244 58 clear()
+245 59 try:
+249 60 print(LAST.n)
+l 246 254
+258 62 print("top", e)
+l 255 267
+268 59 try:
+270 65 V: int | str = 1
+273 84 print(member())
+f 215 278 1 <module>
+281 15 LAST: C | None = None

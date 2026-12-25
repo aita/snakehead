@@ -33,6 +33,7 @@ void snk_h_top()
     SNK_CHECK(21);
     ::snk::compat::LEVEL = 2;
     snakehead::print("level", ::snk::compat::LEVEL);
+    SNK_CHECK(27);
 }
 
 // The module's initialisation (compat.py's top): it runs once, at the first import of the module (again after one that raised).
