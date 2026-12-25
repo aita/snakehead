@@ -111,7 +111,7 @@ struct _batched final : Generator<tuple_of<T>, py::NoneType, py::NoneType> {
     Int n;
     bool strict;
     list<T> batch;
-    T element = py::unset<T>();
+    T element = snakehead::unset<T>();
     Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -429,7 +429,7 @@ struct _permutations final : Generator<tuple_of<T>, py::NoneType, py::NoneType> 
     std::int64_t snk_h_v_k_492_21_a_1;
     std::int64_t snk_h_v_k_492_21_b_1;
     bool snk_h_v_k_492_21_cut_1;
-    T item_1 = py::unset<T>();
+    T item_1 = snakehead::unset<T>();
     Int i_from_1;
     Int i_to_1;
     py::RangeLoop<false> i_range_1;
@@ -442,7 +442,7 @@ struct _permutations final : Generator<tuple_of<T>, py::NoneType, py::NoneType> 
     std::int64_t snk_h_v_k_508_33_b_1;
     bool snk_h_v_k_508_33_cut_1;
     Int item_7;
-    T item_8 = py::unset<T>();
+    T item_8 = snakehead::unset<T>();
     Int item_3;
     Int k_from_1;
     Int k_to_1;
@@ -747,7 +747,7 @@ struct _combinations final : Generator<tuple_of<T>, py::NoneType, py::NoneType> 
     bool snk_h_v_i_529_14_cut_1;
     list<Int> snk_h_v_i_530_21_seq_1;
     py::iterator_of<list<Int>> snk_h_v_i_530_21_it_1;
-    T item_1 = py::unset<T>();
+    T item_1 = snakehead::unset<T>();
     Int i_from_1;
     Int i_to_1;
     py::RangeLoop<false> i_range_1;
@@ -760,7 +760,7 @@ struct _combinations final : Generator<tuple_of<T>, py::NoneType, py::NoneType> 
     Int item_3;
     list<Int> snk_h_v_i_542_25_seq_1;
     py::iterator_of<list<Int>> snk_h_v_i_542_25_it_1;
-    T item_4 = py::unset<T>();
+    T item_4 = snakehead::unset<T>();
 
     _combinations(list<T> pool, Int r);
 
@@ -985,10 +985,10 @@ struct starmap final : Generator<R, py::NoneType, py::NoneType> {
     fn<R(A, B)> function;
     Iterator<std::pair<A, B>>* iterable = nullptr;
     std::pair<A, B> snk_h_item580_8;
-    A a = py::unset<A>();
-    B b = py::unset<B>();
+    A a = snakehead::unset<A>();
+    B b = snakehead::unset<B>();
     std::pair<A, B> values_1;
-    R result_1 = py::unset<R>();
+    R result_1 = snakehead::unset<R>();
     Iterator<std::pair<A, B>>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

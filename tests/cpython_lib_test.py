@@ -27,6 +27,7 @@ import shutil
 import subprocess
 import sys
 import textwrap
+import time
 import tokenize
 import unicodedata
 import urllib.request
@@ -1823,8 +1824,15 @@ def lib_file(lib: Path | None, name: str) -> Path:
     if not path.is_file():
         url = f"https://raw.githubusercontent.com/python/cpython/v{platform.python_version()}/Lib/test/{name}"
         path.parent.mkdir(parents=True, exist_ok=True)
-        with urllib.request.urlopen(url) as r:
-            path.write_bytes(r.read())
+        for wait in (5, 20, 60, 0):   # (the server is busy now and then: 503)
+            try:
+                with urllib.request.urlopen(url, timeout=60) as r:
+                    path.write_bytes(r.read())
+                break
+            except OSError:
+                if wait == 0:
+                    raise
+                time.sleep(wait)
     return path
 
 

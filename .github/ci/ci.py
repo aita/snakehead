@@ -159,6 +159,7 @@ JOBS = [
         py("tests/vm_test.py"),
         py("tests/io_test.py"),
         py("tests/repl_tty_test.py"),
+        py("tests/border_test.py"), py("tests/border_test.py", "--stress"),
     ]),
     # the forms to distribute, and what they are packed in: one shvm for both (AppImage's runtime is fetched)
     Job("ship-linux", FULL, SHIP, [py("tests/build_kinds_test.py", "--pack")]),
@@ -173,6 +174,7 @@ JOBS = [
     Job("loading", FAST, LLVM, [
         py("tests/loading_test.py", "--fuzz", "20000"),
         py("tests/loading_test.py", "--sanitize", "address", "--fuzz", "6000", "--seed", "2", "--corpus", "12"),
+        py("tests/loading_test.py", "--gc", "checked", "--fuzz", "300", "--corpus", "12"),
     ]),
     Job("ffi-linux", FAST, FFI, [
         py("tests/ffi_test.py", "--cc", "clang", "--cc", "gcc"),
@@ -201,7 +203,8 @@ JOBS = [
     # and the VM's below run it rewritten
     corpus("clang-no-opt", FULL, LLVM, "--cc", "clang", "--no-opt", machines=3),
     # (the VM's JIT: every function compiled at its first call, and in the other job none)
-    Job("vm-corpus", FULL, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"), py("tests/vm_jit_test.py")]),
+    Job("vm-corpus", FULL, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"), py("tests/vm_jit_test.py"),
+                                  py("tests/vm_test.py", "--corpus", "--gc", "checked", SNAKEHEAD_VM_JIT="1")]),
     Job("vm-corpus-no-opt", FULL, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1", SNAKEHEAD_VM_JIT="off")]),   # (a machine of its own: one build directory)
     Job("vm-asan", FULL, LLVM, [py("tests/vm_test.py", "--sanitize", "address")]),
     corpus("clang-poison-freed", FULL, LLVM, "--cc", "clang", "--poison-freed"),

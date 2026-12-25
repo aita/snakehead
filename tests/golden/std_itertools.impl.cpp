@@ -108,6 +108,7 @@ double lambda_closure_5::operator()(double x)
 // L15: def main() -> None:
 void main()
 {
+    SNK_LARGE_FRAME(290000, void);
     SNK_DEF("main", 15, void);
 
     Iterator<Int>* c = py::make<::snk::itertools::count>(10, 5);
@@ -1060,6 +1061,7 @@ void main()
     }
             SNK_DROP(p_14, zip_longest_5); SNK_CHECK(71);
     py::print(comp_54);  SNK_DROP(comp_54); SNK_CHECK_GC(71);
+    SNK_LARGE_FRAME_END();
 }
 
 // L74: def larger(a: int, b: int) -> int:

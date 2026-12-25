@@ -231,8 +231,8 @@ str unquote(str string, str encoding = "utf-8", str errors = "replace");
 SNK_SMALL str unquote_plus(str string, str encoding = "utf-8", str errors = "replace");
 
 template <class V> str urlencode(dict<str, V> query, bool doseq = false, str safe = "",
-        Optional<str> encoding = Optional<str>{py::nothing},
-        Optional<str> errors = Optional<str>{py::nothing});
+        Optional<str> encoding = snakehead::Optional<snakehead::str>{snakehead::nothing},
+        Optional<str> errors = snakehead::Optional<snakehead::str>{snakehead::nothing});
 
 template <> inline str urlencode<str>(dict<str, str> query, bool doseq, str safe,
         Optional<str> encoding, Optional<str> errors)

@@ -235,7 +235,7 @@ struct ChainMap : Object {
     V snk_u_ZuZugetitem_Zu(K key);
 
     // L1117: def get(self, key: K, default: V | None = None) -> V | None:
-    Optional<V> get(K key, Optional<V> default_ = Optional<V>{py::nothing});
+    Optional<V> get(K key, Optional<V> default_ = snakehead::Optional<V>{snakehead::nothing});
 
     // L1123: def __len__(self) -> int:
     Int snk_u_ZuZulen_Zu();
@@ -275,7 +275,8 @@ struct ChainMap : Object {
     // L1173: def new_child(self, m: dict[K, V] | None = None) -> "ChainMap[K, V]":
     // New ChainMap with a new map followed by all previous maps.
     // If no map is provided, an empty dict is used.
-    ChainMap<K, V>* new_child(Optional<dict<K, V>> m = Optional<dict<K, V>>{py::nothing});
+    ChainMap<K, V>* new_child(Optional<dict<K, V>> m =
+            snakehead::Optional<snakehead::dict<K, V>>{snakehead::nothing});
 
     // L1183: def parents(self) -> "ChainMap[K, V]":
     // New ChainMap from maps[1:].
@@ -757,8 +758,8 @@ struct _chain_values final : Generator<V, py::NoneType, py::NoneType> {
     using py::Generator<V, py::NoneType, py::NoneType>::returned;
     ChainMap<K, V>* cm = nullptr;
     Iterator<K>* keys = nullptr;
-    K key = py::unset<K>();
-    V _getitem_1 = py::unset<V>();
+    K key = snakehead::unset<K>();
+    V _getitem_1 = snakehead::unset<V>();
     Iterator<K>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -902,8 +903,8 @@ struct _chain_items final : Generator<std::pair<K, V>, py::NoneType, py::NoneTyp
     using py::Generator<std::pair<K, V>, py::NoneType, py::NoneType>::returned;
     ChainMap<K, V>* cm = nullptr;
     Iterator<K>* keys = nullptr;
-    K key = py::unset<K>();
-    V _getitem_1 = py::unset<V>();
+    K key = snakehead::unset<K>();
+    V _getitem_1 = snakehead::unset<V>();
     Iterator<K>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

@@ -648,8 +648,8 @@ struct CompletedProcess : Object {
     // L170: def __init__(self, args: _Command, returncode: int, stdout: T | None = None, stderr: T
     //         | None = None) -> None:
     void init_(std::variant<list<str>, str> args, Int returncode,
-            Optional<T> stdout_ = Optional<T>{py::nothing},
-            Optional<T> stderr_ = Optional<T>{py::nothing});
+            Optional<T> stdout_ = snakehead::Optional<T>{snakehead::nothing},
+            Optional<T> stderr_ = snakehead::Optional<T>{snakehead::nothing});
 
     // L180: def stdout(self) -> T:
     T stdout_();
@@ -948,7 +948,7 @@ struct Popen : Object {
 
     // L563: def wait(self, timeout: float | None = None) -> int:
     // Wait for child process to terminate; returns self.returncode.
-    Int wait(Optional<double> timeout = Optional<double>{py::nothing});
+    Int wait(Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
 
     // L572: def send_signal(self, sig: int) -> None:
     // Send a signal to the process.

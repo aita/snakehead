@@ -127,6 +127,7 @@ Any words(Any text)
 // L37: def main():
 void main()
 {
+    SNK_LARGE_FRAME(274472, void);
     SNK_DEF("main", 37, void);
 
     static constinit const py::dyn::Site site_upper_1{"upper"};
@@ -548,6 +549,7 @@ void main()
         str tmp_121 = py::exception_str(e);  SNK_KEEP(tmp_121); SNK_CHECK_GC(121);
         py::print("ValueError:", tmp_121);  SNK_DROP(tmp_121); SNK_CHECK_GC(121);
     } SNK_END_TRY
+    SNK_LARGE_FRAME_END();
 }
 
 // dynamic_cpp.py's top, which the initialisation runs.

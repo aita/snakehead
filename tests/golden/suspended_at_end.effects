@@ -1,0 +1,10 @@
+[../../stdlib/_snakehead_heap.py]
+collect_for: noraise; noalloc
+[suspended_at_end.py]
+Node.__init__: noraise; noalloc
+gen: noraise; may allocate: line 14 is a generator, whose call allocates its frame
+chain: noraise; may allocate: line 25 allocates a Node object (it escapes: passed to Node(), which keeps it at line 25)
+begin_mark: noraise; may allocate: line 32 calls chain, which allocates a Node object (it escapes: passed to Node(), which keeps it at line 25) (line 25)
+work: may raise StopIteration, ValueError; may allocate: line 38 creates a generator, which allocates its frame
+$init: may raise StopIteration, ValueError; may allocate: line 44 creates a generator, which allocates its frame
+$start: may raise StopIteration, ValueError; may allocate: line 5 calls $init, which creates a generator, which allocates its frame (line 44)

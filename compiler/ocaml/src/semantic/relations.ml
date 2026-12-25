@@ -207,8 +207,17 @@ type fn = {
 
 let fresh_id fn = fn.next <- fn.next + 1; fn.next
 
+(* A name is only shown (messages, certificates). That of a quotient holds its operand's text, whose atoms' names hold
+   theirs: in full, each `t += k - t // 7` of a row would double it. *)
+let name_bytes = 200
+let short_name s =
+  if String.length s <= name_bytes then s
+  else
+    let rec start i = if i > 0 && Char.code s.[i] land 0xC0 = 0x80 then start (i - 1) else i in
+    String.sub s 0 (start name_bytes) ^ "..."
+
 let new_atom ?since ?lo ?hi fn aname =
-  let a = fresh_id fn in
+  let a = fresh_id fn and aname = short_name aname in
   Hashtbl.replace fn.atoms a { aname; since; lo; hi; defs = []; reached = [| 0; 0 |] };
   a
 

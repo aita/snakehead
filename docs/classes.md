@@ -439,7 +439,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   - Dynamic code reads them by the same hidden methods, which every class has in a program with a
     dynamic module (in the VM; in C++ such a read stops as not run yet).
   - Reflection lists them as ClassVars; `getattr` with a computed name reads the numbers, and is
-    the fatal error of row 18 for another value.
+    the `TypeError` of row 18 for another value.
 - **`__slots__`** in a class body (`tests/cases/class_slots.py`): a tuple or a list of names written out, or one
   name. It changes no layout: what CPython refuses is refused when compiling (`Decl.declare_slots`,
   `check_slots`): a name that is no identifier or that the body binds too, an attribute that no class of a
@@ -808,8 +808,8 @@ for a name a class that is not closed may have (row 14) and for a dunder name (r
 CPython would answer, they raise `TypeError: cannot answer for 'n': 'C' is not a closed class
 (SPEC.md 4.3)` (or `... a dunder name is not looked up by name ...`); `__dict__` of a closed
 class is answered from its table (absent for a `slots=True` dataclass). `setattr` of such a
-name is CPython's `AttributeError` text. What is not built yet (a known gap, for 0.3.x) is the fatal error
-"a value the subset cannot represent" (`Fatal::value`, rows 17 and 18): a raw `getattr` of a method (the bound method, step 3), a property by
+name is CPython's `AttributeError` text. What is not built yet (a known gap, for 0.3.x) is a
+`TypeError` that says so (rows 17 and 18): a raw `getattr` of a method (the bound method, step 3), a property by
 name whose type reflection does not box, and a field kind reflection does not read or write
 (a typed container, a union, a value
 struct, an Enum in an `Any`, an InitVar whose default is not a literal). A `maybe_unset` field
@@ -914,7 +914,7 @@ the getter, as CPython does: an `AttributeError` it raises is `hasattr`'s `False
 of `getattr(o, n, d)`, any other exception goes on. Setting it, `o.name = v` in dynamic code or
 `setattr`, is `AttributeError: property 'n' of 'C' object has no setter`; `reflect.get` and
 `reflect.set` of one are `TypeError: 'n' of 'C' is not a field`, under CPython too. A getter whose
-result reflection does not box yet (`list[int]`, `u64`, ...) is the fatal error by name on the C++
+result reflection does not box yet (`list[int]`, `u64`, ...) is a `TypeError` by name on the C++
 path (row 17); the VM boxes it. Dynamic modules on the C++ path list a property among their
 class's attributes (`snakehead::dyn::property_set` marks it), so `o.name` there runs it.
 
@@ -933,7 +933,7 @@ name, no call of script code): CPython iterates the live `__dict__`, compiled co
 field, or a construction that may skip a base's `__init__`) it lists the fields set, in the
 order they were first set (above). For a class that is not closed, or a slots dataclass known
 only at run time, it raises CPython's `TypeError: vars() argument must have __dict__ attribute`
-(row 22); a field step 1 does not read is the fatal error (row 18); `vars()` of a `slots=True`
+(row 22); a field step 1 does not read is a `TypeError` (row 18); `vars()` of a `slots=True`
 dataclass is rejected.
 
 **Accessors and errors** (4.6, P6). The runtime's status functions (`runtime/src/reflect.cpp`)

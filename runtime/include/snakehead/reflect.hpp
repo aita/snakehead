@@ -17,10 +17,8 @@
 // getattr's default) only where CPython would give it (P2): an absent name of a `closed` class.
 // Everything else the table cannot answer raises an ordinary exception (AttributeError,
 // TypeError, OverflowError, dataclasses.FrozenInstanceError), with CPython's text where CPython
-// has one; only the steps of 3.6 not built yet (a property or a method by name, a field kind not
-// read or written by name yet: rows 17 and 18) are the fatal error "a value the subset cannot
-// represent", and that only for the raw getattr/hasattr/setattr/vars (snakehead.reflect's
-// get/set raise TypeError there, as they do under CPython: P3).
+// has one. The steps of 3.6 not built yet (a property or a method by name, a field kind not read or
+// written by name yet: rows 17 and 18) are a TypeError that says so.
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
@@ -170,13 +168,13 @@ enum class Status : std::uint8_t {
     absent_open,     // AttributeError: the class is not closed, CPython may have it (row 14)
     dunder,          // AttributeError: a dunder name by name (row 15)
     maybe_unset,     // TypeError: a field without set bits that may not be set yet (4.4)
-    property,        // a property: the wrapper runs its getter (fatal where its type is not read by name yet, row 17)
+    property,        // a property: the wrapper runs its getter (TypeError where its type is not read by name yet, row 17)
     no_setter,       // AttributeError: setattr() of a read-only property (CPython's text)
-    method,          // fatal until step 3: getattr of a method gives the bound method (row 17)
+    method,          // TypeError until step 3: getattr of a method gives the bound method (row 17)
     read_only,       // AttributeError: setattr() of a ClassVar, a method or an InitVar default (row 20)
     frozen,          // dataclasses.FrozenInstanceError (row 20)
-    unreadable,      // a field kind not read by name yet: fatal for getattr/vars, TypeError for reflect.get (row 18)
-    unwritable,      // a field kind not written by name yet: fatal for setattr, TypeError for reflect.set (row 18)
+    unreadable,      // a field kind not read by name yet: TypeError (row 18)
+    unwritable,      // a field kind not written by name yet: TypeError (row 18)
     wrong_type,      // TypeError: a value of another type (row 21)
     not_wanted,      // TypeError: reflect.get() of a field that holds another type than asked
     overflow,        // OverflowError: a u64 no int holds, a float beyond f32's range (row 21)
@@ -259,9 +257,8 @@ Status fields_status(const Descriptor* d, list<FieldInfo*>* out);
 const Tag* tag_find(const FieldInfo* f, const Descriptor* t, std::uint16_t* index);
 
 namespace detail {
-// The exception of a bad status, left pending. `raw`: the call is getattr, hasattr, setattr or vars(), whose
-// steps not built yet are the fatal error (rows 17 and 18); snakehead.reflect's functions raise TypeError
-// there, as under CPython.
+// The exception of a bad status, left pending. `raw`: the call is getattr, hasattr, setattr or vars(), not one
+// of snakehead.reflect's functions, whose text for a step not built yet is another (rows 17 and 18).
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_status(Status s, const Object* o, const str& name, bool raw = true);
 
 // A Fixed type's width code (as FieldType::width) of a C++ type, -1 for another.

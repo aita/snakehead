@@ -74,6 +74,22 @@
         return snk_ret_();                                                                         \
     snakehead::activation depth_
 
+// Around the whole body of a function whose own frame may be larger than what a counted entry keeps
+// free of the stack (compiler/ocaml/src/semantic/effects.ml, frame_bytes): the function tests for the
+// room, and the body, whose first instructions take it, is a lambda that is not inlined.
+#if defined(__clang__) || defined(__GNUC__)
+#define SNK_APART_ __attribute__((noinline))
+#else
+#define SNK_APART_
+#endif
+#define SNK_LARGE_FRAME(bytes, ...)                                                                \
+    if (!snakehead::enter_room(snakehead::frame_room(bytes))) [[unlikely]]                         \
+        return __VA_ARGS__();                                                                      \
+    return [&]() SNK_APART_ -> __VA_ARGS__ {
+#define SNK_LARGE_FRAME_END()                                                                      \
+    }                                                                                              \
+    ()
+
 // A function's head: its entry in a traceback (its Python name and def line; snk_file_ is the module's file), what a
 // failed test returns, and the depth.
 #define SNK_DEF(name, line, ...)                                                                   \

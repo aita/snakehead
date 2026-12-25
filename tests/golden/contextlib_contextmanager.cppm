@@ -342,7 +342,7 @@ struct _contextmanager_first final : Generator<T, py::NoneType, py::NoneType> {
     using py::Generator<T, py::NoneType, py::NoneType>::sent;
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
     list<T> items;
-    T item_1 = py::unset<T>();
+    T item_1 = snakehead::unset<T>();
 
     explicit _contextmanager_first(list<T> items);
 

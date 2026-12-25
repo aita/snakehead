@@ -126,6 +126,8 @@ PROGRAMS = [
     ("paths", "tests/corpus/paths.py", "tests/corpus/paths.py", []),
     # (not in tests/cases: its golden C++ would be that of the fifteen modules it asks)
     ("big_int_arguments", "tests/corpus/big_int_arguments.py", "tests/corpus/big_int_arguments.py", []),
+    # (not in tests/cases: its golden C++ would be long lines of nothing else)
+    ("large_frames", "tests/corpus/large_frames.py", "tests/corpus/large_frames.py", []),
     ("dunder_raises", "tests/corpus/dunder_raises.py", "tests/corpus/dunder_raises.py", []),
     ("pixels", "tests/corpus/pixels.py", "tests/corpus/pixels.py", ["64", "48"]),
     # rows computed by jobs, each on a thread and a heap of its own (InterpreterPoolExecutor)
@@ -914,6 +916,7 @@ MINI_ARENA = 256 << 10
 STRESS_NOT_RUN: dict[str, str] = {
     "set_of_objects_hashes": "it checks its own time, with 50,000 objects live at every collection",
     "identity_numbers": "its 60,000 objects, marked at every collection, take more than ten minutes",
+    "suspended_at_end": "a hundred thousand objects live at every collection: more than ten minutes",
 }
 
 # Programs that are not run on Windows, and why
