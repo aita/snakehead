@@ -34,8 +34,9 @@ SNK_SMALL void Node::init_(Int n)
 Int V::operator+(Node* o) const
 {
     py::Unrooted unrooted_;
+    const V self = *this;
     value_operator_keeps::KEPT.append(o);
-    return this->x + o->n;
+    return self.x + o->n;
 }
 
 // L23: def __sub__(self, o: Node) -> Node:

@@ -15,6 +15,8 @@ def rec2(f, n):
     return 0 if n == 0 else 1 + f(rec2, n - 1)
 def twice(x):
     return x * 2
+def area_of(o):
+    return o.area(3)
 def run(exports):
     add, fill, same, sq, use, walk, fail, catch, call_back, cycle, keep, rec, compare, Shape, churn, more = exports()
     print(add(1), add(1, 2), add("a", b="b"), add(a=1.5, b=2), add(10**30))
@@ -41,6 +43,11 @@ def run(exports):
         sq.nothing
     except AttributeError as e:
         print("AttributeError", e)
+    own = Shape("own")
+    for turn in range(3):   # (an attribute that the module's object gets hides a method where the class's was called)
+        print(area_of(own), area_of(sq))
+        if turn == 1:
+            own.area = twice
     a = Account("Ann")
     print(use(a), a.total, a.items)
     try:

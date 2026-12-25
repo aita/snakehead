@@ -96,7 +96,9 @@ def main() -> int:
     for source, form, golden_dir, effects in runs:
         with tempfile.TemporaryDirectory() as tmp:
             program = Path(source).stem
-            cmd = [str(args.snakehead), "cpp", str(ROOT / source), "-o", tmp, *form]
+            # (the ordinary classes held by value: as `build` compiles them)
+            values = ["--values"] if program.startswith("value_classes") else []
+            cmd = [str(args.snakehead), "cpp", str(ROOT / source), "-o", tmp, *form, *values]
             # the files it wrote: a .cppm for each module, the entry point, the source map
             written = [Path(ln).name for ln in subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.splitlines()]
             if effects:

@@ -1132,6 +1132,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
                "record " ^ Option.value !Semantic.Infer.record_file ~default:"";
                "stdlib " ^ String.concat " " (Semantic.Stdmods.search_dirs ());
                "shadow_stack " ^ Option.value (Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK") ~default:"";
+               "value_classes " ^ Option.value (Semantic.Value_classes.setting ()) ~default:"";
                "snakehead " ^ file_digest Sys.executable_name;
                (* which runtime, not its newest file alone: another checkout's may be as new to the second *)
                Printf.sprintf "runtime %s newest %.6f" (norm_path runtime) runtime_time;
@@ -1158,7 +1159,9 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
        was reported at the line of its call (COMPILER.md "Build profiles") *)
     Syntax.Threads.whole := not (Semantic.Project.has_host project);
     Syntax.Threads.host_keeps := Semantic.Project.host_keeps project;
-    let g = Fun.protect ~finally:(fun () -> Syntax.Threads.whole := false) @@ fun () -> generate ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(t.profile = Toolchain.Dev || Toolchain.lto t) file in
+    Semantic.Value_classes.enabled := true;
+    let g = Fun.protect ~finally:(fun () -> Syntax.Threads.whole := false; Semantic.Value_classes.enabled := false) @@ fun () -> generate ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(t.profile = Toolchain.Dev || Toolchain.lto t) file in
+    if explain then List.iter print_endline (Semantic.Value_classes.lines ());
     let loads = !Semantic.Front.loads in
     if loads then check_loads t ~modules;
     Toolchain.vm_flags := (if loads then vm_flags else []);

@@ -104,11 +104,12 @@ V V::operator+(const V& o) const
 {
     SNK_DEF("__add__", 44, V);
 
+    const V self = *this;
     if (o.x < 0) {
         // L46: raise Bad(f"add {o.x}")
         SNK_RAISE(py::exception_with<Bad>(py::box(py::format("add ", o.x))), 46);
     }
-    return {this->x + o.x};
+    return {self.x + o.x};
 }
 
 // (the __init__ @dataclass generates)

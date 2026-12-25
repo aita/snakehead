@@ -430,6 +430,8 @@ std::map<std::tuple<const VClass*, const Func*, std::uint32_t>, Target> targets;
 const Target* target_of(const VClass* c, const Func* f)
 {
     const std::lock_guard<std::mutex> held(targets_lock);
+    if (snakehead::load(c->hides))   // (set by another thread since h_fill asked: hides() voids what is here, and no more after)
+        return &no_target;
     const auto bytes = [](std::uint32_t n) { return n * static_cast<std::uint32_t>(sizeof(Word)); };
     return &targets.try_emplace({c, f, f->nregs}, Target{&c->gctype, f, bytes(f->nregs), bytes(f->nparams)}).first->second;
 }
@@ -447,8 +449,9 @@ std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, Cell* 
     const Func* f = dyn_direct(DOp::CallMethod, R + opB(ins), opC(ins), im, dyn_word(im, ip), nullptr, &skip, &fn_value, &flags);
     if (f == nullptr || flags != D_DIRECT)
         return 0;
-    __atomic_store_n(&cell->target, target_of(c, f), __ATOMIC_RELEASE);
-    return 1;
+    const Target* const to = target_of(c, f);
+    __atomic_store_n(&cell->target, to, __ATOMIC_RELEASE);
+    return to != &no_target ? 1 : 0;
 }
 // PUSHED's: the frame of a call of f from the instruction at ip (its `words` with it), its
 // arguments at base, what the stencil goes on to as its answer

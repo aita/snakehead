@@ -82,6 +82,8 @@ NOT_THE_SAME = {   # (dynamic code's limits, which `--dynamic` has too: X | Y an
     "std_chainmap", "std_ordered_dict", "taken_after_arguments", "taken_source_first", "type_name_union", "type_statement_dynamic", "union_classes",
     "union_many", "unpack_counted", "unpack_wide_loops", "value_optional_alias",
 }
+# ... in a program compiled to C++ alone: a tuple in an exception's args is a copy there, and its repr ends a cycle a turn later
+NOT_THE_SAME_COMPILED = {"dynamic_repr_cycles"}
 # A module whose function victim(x) is given other code: whole images that lie
 LIES = """import math
 
@@ -440,7 +442,7 @@ class Suite:
                     same += 1
                 elif why == "slow":
                     slow += 1
-                elif image.stem not in NOT_THE_SAME:
+                elif image.stem not in NOT_THE_SAME and not (self.compiled is not None and image.stem in NOT_THE_SAME_COMPILED):
                     self.fail(f"tests/cases/{image.stem}.py, imported", why)
         print(f"imported, as CPython: {same} of {len(images)}" + (f", {slow} not done in two minutes" if slow else ""))
 
