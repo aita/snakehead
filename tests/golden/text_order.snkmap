@@ -1,0 +1,69 @@
+snakehead-sourcemap 1
+file text_order.cppm text_order.py
+52 7 class Shown:
+75 24 class Pair:
+97 29 class Holder:
+112 37 class Swap:
+130 71 class Pop:
+file text_order.impl.cpp text_order.py
+g 26
+g 32
+g 45
+g 54
+g 60
+66 30 def __init__(self) -> None:
+70 31 self.s = Shown(1)
+71 32 self.o: Shown | None = Shown(50)
+72 33 self.u: Shown | int = Shown(60)
+74 34 self.n = 0
+f 67 75 30 __init__
+g 78
+84 38 def __init__(self, h: Holder) -> None:
+86 39 self.h = h
+90 41 def __str__(self) -> str:
+95 42 self.h.s = Shown(self.h.s.x + 10)
+96 43 self.h.o = None
+97 44 self.h.u = 4
+99 45 self.h.n += 1
+100 46 return "swap"
+f 91 101 41 __str__
+g 104
+110 8 def __init__(self, x: int) -> None:
+112 9 self.x = x
+113 10 self.n = 0
+117 12 def __repr__(self) -> str:
+122 14 shown = Shown(self.x + 1)
+123 15 count += 1
+125 16 self.n += 1
+127 17 return f"S{self.x}"
+f 118 129 12 __repr__
+132 19 def text(self) -> str:
+137 20 return f"{self} {self.n} {self.n + 1} {self}"
+f 133 145 19 text
+148 72 def __str__(self) -> str:
+151 73 xs.append(len(xs) + 1)
+152 74 return "pop"
+156 49 shown = Shown(1)
+175 50 count = 0
+177 51 print(f"{shown} {shown}")
+182 52 print(f"{shown} {count} {count + 1} {count!r}")
+187 53 print(f"{shown!s} {shown!r} {str(shown):>5} {shown}")
+195 54 print("%s %s %d" % (shown, shown, count))
+205 55 print("{} {} {}".format(shown, shown, count))
+215 56 print([shown, shown], shown, shown)
+225 57 h = Holder()
+227 58 w = Swap(h)
+229 59 print(f"{w} {h.s} {h.n} {h.n + 1} {h.o} {h.u}")
+239 60 print(f"{h.s} {h.n} {w} {h.s} {h.n} {h.n * 2}")
+248 61 h = Holder()
+250 62 w = Swap(h)
+252 63 print(f"{h.o} {h.u} {w} {h.o} {h.u}")
+261 64 print(f"{[shown]} {(shown, 1)} {shown} {({1: shown})} {count}")
+273 65 print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
+282 66 print(shown.text())
+285 67 print(f"{shown}" + f"{shown} {count}")
+290 68 xs = [1, 2]
+292 77 p = Pop()
+294 78 print(f"{p} {len(xs)} {xs[-1]} {xs} {p} {xs} {xs[len(xs) - 1]}")
+f 157 308 1 <module>
+312 49 shown = Shown(1)

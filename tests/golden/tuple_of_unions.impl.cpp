@@ -105,6 +105,10 @@ void main()
             SNK_ROOTS(snk_u, snk_u_1, (str) show_1, (str) show_2, (str) show_3,
                     (list<std::pair<Int, std::variant<A, B*>>>) xs,
                     (list<std::pair<str, Optional<str>>>) ys,
+                    (Optional<std::pair<std::variant<A, B*>, str>>) print_arg0,
+                    (Optional<std::pair<std::variant<A, B*>, str>>) print_arg1,
+                    (Optional<std::pair<std::variant<A, B*>, str>>) print_arg2, (str) value_1,
+                    (str) print_text0, (str) value_2, (str) print_text1, (str) value_3,
                     (Optional<std::pair<std::variant<A, B*>, str>>) again,
                     (std::pair<Optional<Int>, std::pair<str, Optional<double>>>) t,
                     (std::pair<Base*, list<std::variant<A, B*>>>) o, (str) name_1,
@@ -141,9 +145,27 @@ void main()
     d.set("y", std::pair<Int, Optional<A>>{2, Optional<A>{py::some, A{5}}});
     d.set("z", std::pair<Int, Optional<A>>{3, Optional<A>{py::nothing}});
     py::print(xs, ys, d);  SNK_CHECK_GC(53);
-    py::print(tuple_of_unions::union_text_(tuple_of_unions::maybe(0)),
-            tuple_of_unions::union_text_(tuple_of_unions::maybe(1)),
-            tuple_of_unions::union_text_(tuple_of_unions::maybe(2)));  SNK_CHECK_GC(54);
+    // L54: print(maybe(0), maybe(1), maybe(2))
+    Optional<std::pair<std::variant<A, B*>, str>> print_arg0 = tuple_of_unions::maybe(0);
+            SNK_KEEP(print_arg0);
+    Optional<std::pair<std::variant<A, B*>, str>> print_arg1 = tuple_of_unions::maybe(1);
+            SNK_KEEP(print_arg1);
+    Optional<std::pair<std::variant<A, B*>, str>> print_arg2 = tuple_of_unions::maybe(2);
+            SNK_KEEP(print_arg2);
+    // L54: print(maybe(0), maybe(1), maybe(2))
+    str value_1 = py::format(tuple_of_unions::union_text_(print_arg0));
+            SNK_KEEP(value_1); SNK_DROP(print_arg0); SNK_CHECK_GC(54);
+    str print_text0 = value_1;  SNK_KEEP(print_text0); SNK_DROP(value_1);
+    // L54: print(maybe(0), maybe(1), maybe(2))
+    str value_2 = py::format(tuple_of_unions::union_text_(print_arg1));
+            SNK_KEEP(value_2); SNK_DROP(print_arg1); SNK_CHECK_GC(54);
+    str print_text1 = value_2;  SNK_KEEP(print_text1); SNK_DROP(value_2);
+    // L54: print(maybe(0), maybe(1), maybe(2))
+    str value_3 = py::format(tuple_of_unions::union_text_(print_arg2));
+            SNK_KEEP(value_3); SNK_DROP(print_arg2); SNK_CHECK_GC(54);
+    str print_text2 = value_3;  SNK_DROP(value_3);
+    py::print(print_text0, print_text1, print_text2);
+            SNK_DROP(print_text0, print_text1); SNK_CHECK_GC(54);
     Optional<std::pair<std::variant<A, B*>, str>> again = tuple_of_unions::maybe(1);
             SNK_KEEP(again);
     py::print(tuple_of_unions::union_text_(again == none ? Optional<str>{py::nothing}
@@ -177,14 +199,14 @@ void main()
     list<std::pair<Int, Optional<str>>> comp;  SNK_KEEP(comp);
     for (auto held : ob) {  SNK_KEEP(held); SNK_GC();
         auto& [n, b] = held;  SNK_POLL(66);
-        Optional<str> value_1;
+        Optional<str> value_4;
         if (b == none) {
-            value_1 = Optional<str>{py::nothing};
+            value_4 = Optional<str>{py::nothing};
         } else {
             str name_2 = b->name();
-            value_1 = Optional<str>{py::some, name_2};
+            value_4 = Optional<str>{py::some, name_2};
         }
-        comp.append(std::pair<Int, Optional<str>>{n, value_1});
+        comp.append(std::pair<Int, Optional<str>>{n, value_4});
     }
             SNK_DROP(ob);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(66);

@@ -222,7 +222,9 @@ str attempt(Int k)
         return tmp_4;
     }
     if (k == 5) {
-        py::print(xs, text_changes_container::W->d, xs);  SNK_CHECK_GC(66);
+        // L66: print(xs, W.d, xs)
+        dict<Int, Item*> held66 = text_changes_container::W->d;
+        py::print(xs, held66, xs);  SNK_CHECK_GC(66);
         return "printed";
     }
     if (k == 6) {

@@ -57,7 +57,7 @@ struct Out : Object {
 };
 
 // L22: def keep(r: log.Record) -> None:
-SNK_SMALL void keep(::snk::_snakehead_log::Record* r);
+void keep(::snk::_snakehead_log::Record* r);
 
 // L26: def work(a, b):
 Any work(Any a, Any b);

@@ -138,11 +138,11 @@ void main()
     Any tmp_1 = py::dyn::unbound();  SNK_CHECK(26);
     xs->value = py::stored<Any>(xs, tmp_1);  SNK_CHECK(26);
             SNK_ROOTS(xs, a, tmp_1, (list<Int>) tmp_2, (Int) value_1, (Any) tmp_4, (Int) item_1,
-                    (Any) tmp_6, (Int) value_2, (Any) tmp_8, (str) item_2, (Any) tmp_10,
-                    (Any) tmp_11, (At*) key31_7, (Any) aug_item31_4, (Any) snk_u, (Any) tmp_12,
-                    (Any) tmp_13, (Any) part_index, (Int) value_3, (Any) tmp_15,
-                    (Int) part_index_result, (str) item_3, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19,
-                    (Any) tmp_20);
+                    (Any) held29, (Int) value_2, (Any) tmp_7, (str) item_2, (str) held29_2,
+                    (Any) held29_3, (Any) held29_4, (At*) key31_7, (Any) aug_item31_4, (Any) held32,
+                    (Any) held32_2, (Any) held32_3, (Any) part_index, (Int) value_3, (Any) tmp_10,
+                    (Int) part_index_result, (str) item_3, (str) held32_4, (Any) tmp_12,
+                    (Any) tmp_13, (Any) tmp_14, (Any) tmp_15);
     a = py::box(py::init(py::make<At>(), 1));  SNK_KEEP(a); SNK_GC();
     xs->value =
             py::stored<Any>(xs,
@@ -164,25 +164,26 @@ void main()
     SNK_REQUIRE(tmp_2.item(value_1, item_1), 28);  SNK_KEEP(item_1);
     py::print(item_1);  SNK_CHECK_GC(28);
     // L29: print(xs[a], "abc"[a], (4, 5)[a], xs[a:])
-    Any tmp_6 = py::dyn::getitem(xs->value, a);  SNK_KEEP(tmp_6); SNK_CHECK(29);
+    Any held29 = py::dyn::getitem(xs->value, a);  SNK_KEEP(held29); SNK_CHECK(29);
     Int value_2;  SNK_KEEP(value_2);
     if (py::any_is_int(a)) {
-        Int tmp_7 = py::dyn::to_int(a);  SNK_CHECK(29);
-        value_2 = tmp_7;  SNK_KEEP(value_2);
+        Int tmp_6 = py::dyn::to_int(a);  SNK_CHECK(29);
+        value_2 = tmp_6;  SNK_KEEP(value_2);
     } else {
-        Any tmp_8 = py::dyn::run(py::dyn::Op(49), "seq_index", {a, py::box(str("string"))});
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(29);
-        Int tmp_9 = py::dyn::to_int(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK(29);
-        value_2 = tmp_9;  SNK_KEEP(value_2);
+        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "seq_index", {a, py::box(str("string"))});
+                SNK_KEEP(tmp_7); SNK_CHECK_GC(29);
+        Int tmp_8 = py::dyn::to_int(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK(29);
+        value_2 = tmp_8;  SNK_KEEP(value_2);
     }
             SNK_GC();
     str item_2{};
     SNK_REQUIRE(str("abc").item(value_2, item_2), 29);  SNK_KEEP(item_2); SNK_GC();
-    Any tmp_10 = py::dyn::getitem(py::box(std::pair<Int, Int>{4, 5}), a);
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(29);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(44), "", {xs->value, a, Any(), Any()});
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(29);
-    py::print(tmp_6, item_2, tmp_10, tmp_11);  SNK_CHECK_GC(29);
+    str held29_2 = item_2;  SNK_KEEP(held29_2);
+    Any held29_3 = py::dyn::getitem(py::box(std::pair<Int, Int>{4, 5}), a);
+            SNK_KEEP(held29_3); SNK_CHECK_GC(29);
+    Any held29_4 = py::dyn::run(py::dyn::Op(44), "", {xs->value, a, Any(), Any()});
+            SNK_KEEP(held29_4); SNK_CHECK_GC(29);
+    py::print(held29, held29_2, held29_3, held29_4);  SNK_CHECK_GC(29);
     py::dyn::setitem(xs->value, a, py::box(Int(9)));  SNK_CHECK_GC(30);
     At* key31_7 = py::init(py::make<At>(), 0);  SNK_KEEP(key31_7);
     Any aug_item31_4 = py::dyn::getitem(xs->value, py::box(key31_7));
@@ -191,62 +192,63 @@ void main()
             SNK_KEEP(aug_item31_4); SNK_CHECK_GC(31);
     py::dyn::setitem(xs->value, py::box(key31_7), aug_item31_4);  SNK_CHECK_GC(31);
     // L32: print(xs, xs[pick(2)], xs[pick(True)], "abc"[pick(-1)])
-    Any snk_u = xs->value;  SNK_KEEP(snk_u);
-    Any tmp_12 = py::dyn::getitem(xs->value, dynamic_object_index::pick(py::box(Int(2))));
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(32);
-    Any tmp_13 = py::dyn::getitem(xs->value, dynamic_object_index::pick(py::box(true)));
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(32);
+    Any held32 = xs->value;  SNK_KEEP(held32);
+    Any held32_2 = py::dyn::getitem(xs->value, dynamic_object_index::pick(py::box(Int(2))));
+            SNK_KEEP(held32_2); SNK_CHECK_GC(32);
+    Any held32_3 = py::dyn::getitem(xs->value, dynamic_object_index::pick(py::box(true)));
+            SNK_KEEP(held32_3); SNK_CHECK_GC(32);
     Any part_index = dynamic_object_index::pick(py::box(Int(-1)));  SNK_KEEP(part_index); SNK_GC();
     Int value_3;  SNK_KEEP(value_3);
     if (py::any_is_int(part_index)) {
-        Int tmp_14 = py::dyn::to_int(part_index);  SNK_CHECK(32);
-        value_3 = tmp_14;  SNK_KEEP(value_3);
+        Int tmp_9 = py::dyn::to_int(part_index);  SNK_CHECK(32);
+        value_3 = tmp_9;  SNK_KEEP(value_3);
     } else {
-        Any tmp_15 = py::dyn::run(py::dyn::Op(49), "seq_index",
-                {part_index, py::box(str("string"))});  SNK_KEEP(tmp_15); SNK_CHECK_GC(32);
-        Int tmp_16 = py::dyn::to_int(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK(32);
-        value_3 = tmp_16;  SNK_KEEP(value_3);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "seq_index",
+                {part_index, py::box(str("string"))});  SNK_KEEP(tmp_10); SNK_CHECK_GC(32);
+        Int tmp_11 = py::dyn::to_int(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK(32);
+        value_3 = tmp_11;  SNK_KEEP(value_3);
     }
             SNK_GC();
     Int part_index_result = value_3;  SNK_KEEP(part_index_result);
     str item_3{};
     SNK_REQUIRE(str("abc").item(part_index_result, item_3), 32);  SNK_KEEP(item_3); SNK_GC();
-    py::print(snk_u, tmp_12, tmp_13, item_3);  SNK_CHECK_GC(32);
+    str held32_4 = item_3;  SNK_KEEP(held32_4);
+    py::print(held32, held32_2, held32_3, held32_4);  SNK_CHECK_GC(32);
     // L33: attempt(lambda: xs[At(7)])
-    Any tmp_17 = py::dyn::function(fn<Any()>(lambda_closure_0{xs}),
+    Any tmp_12 = py::dyn::function(fn<Any()>(lambda_closure_0{xs}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(33);
-    dynamic_object_index::attempt(tmp_17);  SNK_CHECK(33);
+            SNK_KEEP(tmp_12); SNK_CHECK_GC(33);
+    dynamic_object_index::attempt(tmp_12);  SNK_CHECK(33);
     // L34: attempt(lambda: xs[pick("a")])
-    Any tmp_18 = py::dyn::function(fn<Any()>(lambda_closure_1{xs}),
+    Any tmp_13 = py::dyn::function(fn<Any()>(lambda_closure_1{xs}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(34);
-    dynamic_object_index::attempt(tmp_18);  SNK_CHECK(34);
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(34);
+    dynamic_object_index::attempt(tmp_13);  SNK_CHECK(34);
     // L35: attempt(lambda: "abc"[pick(1.5)])
-    Any tmp_19 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
+    Any tmp_14 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_19); SNK_CHECK_GC(35);
-    dynamic_object_index::attempt(tmp_19);  SNK_CHECK(35);
+            SNK_KEEP(tmp_14); SNK_CHECK_GC(35);
+    dynamic_object_index::attempt(tmp_14);  SNK_CHECK(35);
     // L36: attempt(lambda: [1, 2][pick(None)])
-    Any tmp_20 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
+    Any tmp_15 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_20);
-            SNK_DROP(a, item_2, item_3, aug_item31_4, key31_7, part_index, snk_u, tmp_1);
-            SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_17, tmp_18, tmp_19, tmp_2);
-            SNK_DROP(tmp_6, xs); SNK_CHECK_GC(36);
-    dynamic_object_index::attempt(tmp_20);  SNK_CHECK(36);
+            SNK_KEEP(tmp_15);
+            SNK_DROP(a, item_2, item_3, aug_item31_4, held29, held29_2, held29_3, held29_4);
+            SNK_DROP(held32, held32_2, held32_3, held32_4, key31_7, part_index, tmp_1, tmp_12);
+            SNK_DROP(tmp_13, tmp_14, tmp_2, xs); SNK_CHECK_GC(36);
+    dynamic_object_index::attempt(tmp_15);  SNK_CHECK(36);
 }
 
 // dynamic_object_index.py's top, which the initialisation runs.

@@ -193,962 +193,962 @@ file dynamic_bytes_errors.impl.cpp dynamic_bytes_errors.py
 25 9 def v(x):
 27 10 return x
 31 13 def show(what, f):
-36 14 try:
-38 15 print(what, repr(f()))
-l 37 42
-44 17 print(what, type(e).__name__, e)
-l 43 47
-f 32 48 13 show
-50 20 show(1, lambda: v(b"a")+v(("s")))
-f 51 59 20 <lambda>
-61 21 show(2, lambda: v(b"a")+1)
-f 62 69 21 <lambda>
-71 22 show(3, lambda: bytearray(v(b"a"))+v(("s")))
-f 72 82 22 <lambda>
-84 23 show(4, lambda: bytearray(v(b"a"))+1)
-f 85 95 23 <lambda>
-97 24 show(5, lambda: 1+v(b"a"))
-f 98 106 24 <lambda>
-108 25 show(6, lambda: v(("s"))+v(b"a"))
-f 109 117 25 <lambda>
-119 26 show(7, lambda: v(b"a")+bytearray(v(b"b")))
-f 120 131 26 <lambda>
-133 27 show(8, lambda: bytearray(v(b"b"))+v(b"a"))
-f 134 144 27 <lambda>
-146 28 show(9, lambda: v(b"a")*v(("x")))
-f 147 154 28 <lambda>
-156 29 show(10, lambda: v(b"a")*1.5)
-f 157 164 29 <lambda>
-166 30 show(11, lambda: v(b"a")*-1)
-f 167 174 30 <lambda>
-176 31 show(12, lambda: v(b"a")-v(b"b"))
-f 177 185 31 <lambda>
-187 32 show(13, lambda: A[v(("a"))])
-f 188 195 32 <lambda>
-197 33 show(14, lambda: bytearray(A)[v(("a"))])
-f 198 207 33 <lambda>
-209 34 show(15, lambda: A[9])
-f 210 217 34 <lambda>
-219 35 show(16, lambda: bytearray(A)[9])
-f 220 229 35 <lambda>
-231 36 show(17, lambda: A[2**70])
-f 232 243 36 <lambda>
-245 37 show(18, lambda: v(("s")) in A)
-f 246 255 37 <lambda>
-257 38 show(19, lambda: 300 in A)
-f 258 266 38 <lambda>
-268 39 show(20, lambda: 98 in A)
-f 269 277 39 <lambda>
-279 40 show(21, lambda: 1.5 in A)
-f 280 288 40 <lambda>
-290 41 show(22, lambda: None in A)
-f 291 299 41 <lambda>
-301 42 show(23, lambda: v(b"a")<v(("s")))
-f 302 309 42 <lambda>
-311 43 show(24, lambda: v(b"a")<bytearray(v(b"b")))
-f 312 323 43 <lambda>
-325 44 show(25, lambda: v(b"a")==v(("a")))
-f 326 333 44 <lambda>
-335 45 show(26, lambda: int(v(b"12")))
-f 336 343 45 <lambda>
-345 46 show(27, lambda: int(v(b"x")))
-f 346 353 46 <lambda>
-355 47 show(28, lambda: int(bytearray(v(b"x"))))
-f 356 365 47 <lambda>
-367 48 show(29, lambda: float(v(b"1.5")))
-f 368 375 48 <lambda>
-377 49 show(30, lambda: float(v(b"x")))
-f 378 385 49 <lambda>
-387 50 show(31, lambda: float(bytearray(v(b"x"))))
-f 388 397 50 <lambda>
-399 51 show(32, lambda: A.find(v("a")))
-f 400 408 51 <lambda>
-410 52 show(33, lambda: A.find(300))
-f 411 419 52 <lambda>
-421 53 show(34, lambda: A.find(1.5))
-f 422 430 53 <lambda>
-432 54 show(35, lambda: A.index(v(b"z")))
-f 433 442 54 <lambda>
-444 55 show(36, lambda: A.rindex(v(b"z")))
-f 445 454 55 <lambda>
-456 56 show(37, lambda: A.count(None))
-f 457 465 56 <lambda>
-467 57 show(38, lambda: A.startswith(v("a")))
-f 468 476 57 <lambda>
-478 58 show(39, lambda: A.startswith((v(b"x"),v(b"a"))))
-f 479 490 58 <lambda>
-492 59 show(40, lambda: A.startswith((v(b"x"),v(("a")))))
-f 493 503 59 <lambda>
-505 60 show(41, lambda: A.startswith(97))
-f 506 514 60 <lambda>
-516 61 show(42, lambda: A.strip(v("a")))
-f 517 525 61 <lambda>
-527 62 show(43, lambda: A.strip(1))
-f 528 536 62 <lambda>
-538 63 show(44, lambda: A.split(v("a")))
-f 539 547 63 <lambda>
-549 64 show(45, lambda: A.split(v(b"")))
-f 550 559 64 <lambda>
-561 65 show(46, lambda: A.split(None,1.5))
-f 562 570 65 <lambda>
-572 66 show(47, lambda: A.split(sep=v(b"b"),maxsplit=0))
-f 573 581 66 <lambda>
-583 67 show(48, lambda: A.split(foo=1))
-f 584 591 67 <lambda>
-593 68 show(49, lambda: A.rsplit(v(b"b")))
-f 594 603 68 <lambda>
-605 69 show(50, lambda: A.replace(v("a"),v(b"b")))
-f 606 616 69 <lambda>
-618 70 show(51, lambda: A.replace(v(b"a"),1))
-f 619 628 70 <lambda>
-630 71 show(52, lambda: A.replace(v(b"a")))
-f 631 640 71 <lambda>
-642 72 show(53, lambda: A.replace(v(b"a"),v(b"b"),count=1))
-f 643 652 72 <lambda>
-654 73 show(54, lambda: v(b",v((").join([v(b"))a"),v(("b"))]))
-f 655 666 73 <lambda>
-668 74 show(55, lambda: v(b",").join(5))
-f 669 678 74 <lambda>
-680 75 show(56, lambda: v(b",").join([1]))
-f 681 690 75 <lambda>
-692 76 show(57, lambda: v(b",v((").join("))ab"))
-f 693 702 76 <lambda>
-704 77 show(58, lambda: A.partition(v("a")))
-f 705 713 77 <lambda>
-715 78 show(59, lambda: A.partition(v(b"")))
-f 716 725 78 <lambda>
-727 79 show(60, lambda: A.partition(v(b"b")))
-f 728 737 79 <lambda>
-739 80 show(61, lambda: A.removeprefix(v("a")))
-f 740 749 80 <lambda>
-751 81 show(62, lambda: A.center(v("a")))
-f 752 760 81 <lambda>
-762 82 show(63, lambda: A.center(6,v(("x"))))
-f 763 772 82 <lambda>
-774 83 show(64, lambda: A.center(6,v(b"xy")))
-f 775 784 83 <lambda>
-786 84 show(65, lambda: A.center(7,v(b"x")))
-f 787 796 84 <lambda>
-798 85 show(66, lambda: A.center(6))
-f 799 807 85 <lambda>
-809 86 show(67, lambda: v(b"ab").center(5,v(b".")))
-f 810 820 86 <lambda>
-822 87 show(68, lambda: A.zfill(v("a")))
-f 823 831 87 <lambda>
-833 88 show(69, lambda: v(b"-5").zfill(5))
-f 834 843 88 <lambda>
-845 89 show(70, lambda: A.hex(v(":")))
-f 846 854 89 <lambda>
-856 90 show(71, lambda: v(b"abcde").hex(v(":"),2))
-f 857 867 90 <lambda>
-869 91 show(72, lambda: v(b"abcde").hex(v(b":"),-2))
-f 870 880 91 <lambda>
-882 92 show(73, lambda: A.hex(v("ab")))
-f 883 891 92 <lambda>
-893 93 show(74, lambda: A.hex(1))
-f 894 902 93 <lambda>
-904 94 show(75, lambda: A.decode())
-f 905 913 94 <lambda>
-915 95 show(76, lambda: A.decode(v("ascii"),v(("strict"))))
-f 916 925 95 <lambda>
-927 96 show(77, lambda: A.decode(encoding=v(("latin-1"))))
-f 928 936 96 <lambda>
-938 97 show(78, lambda: A.decode(1))
-f 939 947 97 <lambda>
-949 98 show(79, lambda: A.decode(v("nope")))
-f 950 958 98 <lambda>
-960 99 show(80, lambda: A.upper(1))
-f 961 969 99 <lambda>
-971 100 show(81, lambda: A.foo())
-f 972 980 100 <lambda>
-982 101 show(82, lambda: A.append(1))
-f 983 991 101 <lambda>
-993 102 show(83, lambda: bytes(v(3)))
-f 994 1001 102 <lambda>
-1003 103 show(84, lambda: bytes(v(-1)))
-f 1004 1011 103 <lambda>
-1013 104 show(85, lambda: bytearray(v(-1)))
-f 1014 1021 104 <lambda>
-1023 105 show(86, lambda: bytes(v("s")))
-f 1024 1031 105 <lambda>
-1033 106 show(87, lambda: bytearray(v("s")))
-f 1034 1041 106 <lambda>
-1043 107 show(88, lambda: bytes(v(1.5)))
-f 1044 1051 107 <lambda>
-1053 108 show(89, lambda: bytearray(v(1.5)))
-f 1054 1061 108 <lambda>
-1063 109 show(90, lambda: bytes(v(None)))
-f 1064 1071 109 <lambda>
-1073 110 show(91, lambda: bytearray(v(None)))
-f 1074 1081 110 <lambda>
-1083 111 show(92, lambda: bytes(v([1,v(("a"))])))
-f 1084 1094 111 <lambda>
-1096 112 show(93, lambda: bytearray(v([1,v(("a"))])))
-f 1097 1107 112 <lambda>
-1109 113 show(94, lambda: bytes(v([1,300])))
-f 1110 1118 113 <lambda>
-1120 114 show(95, lambda: bytearray(v([1,300])))
-f 1121 1129 114 <lambda>
-1131 115 show(96, lambda: bytes(v("é"),v(("utf-8"))))
-f 1132 1140 115 <lambda>
-1142 116 show(97, lambda: bytes(v("é"),v(("utf-8")),v(("strict"))))
-f 1143 1152 116 <lambda>
-1154 117 show(98, lambda: bytes(v("é"),encoding=v(("ascii"))))
-f 1155 1163 117 <lambda>
-1165 118 show(99, lambda: bytes(v(b"a"),v(("utf-8"))))
-f 1166 1174 118 <lambda>
-1176 119 show(100, lambda: bytes(v(1),2,3,4))
-f 1177 1185 119 <lambda>
-1187 120 show(101, lambda: bytes(source=v(b"a")))
-f 1188 1196 120 <lambda>
-1198 121 show(103, lambda: bytes(encoding=v(("utf-8"))))
-f 1199 1206 121 <lambda>
-1208 122 show(104, lambda: bytes(v(True)))
-f 1209 1216 122 <lambda>
-1218 123 show(105, lambda: bytes(v({1:2})))
-f 1219 1228 123 <lambda>
-1230 124 show(106, lambda: bytearray(A).append(v("a")))
-f 1231 1243 124 <lambda>
-1245 125 show(107, lambda: bytearray(A).append(300))
-f 1246 1257 125 <lambda>
-1259 126 show(108, lambda: bytearray(A).append(v(b"a")))
-f 1260 1272 126 <lambda>
-1274 127 show(109, lambda: bytearray(A).extend(v("ab")))
-f 1275 1287 127 <lambda>
-1289 128 show(110, lambda: bytearray(A).extend(5))
-f 1290 1301 128 <lambda>
-1303 129 show(111, lambda: bytearray(A).extend([1,v(("a"))]))
-f 1304 1316 129 <lambda>
-1318 130 show(112, lambda: bytearray(A).extend([1,300]))
-f 1319 1331 130 <lambda>
-1333 131 show(113, lambda: bytearray(A).insert(v("a"),1))
-f 1334 1346 131 <lambda>
-1348 132 show(114, lambda: bytearray(A).insert(1))
-f 1349 1360 132 <lambda>
-1362 133 show(115, lambda: bytearray(A).pop(9))
-f 1363 1373 133 <lambda>
-1375 134 show(116, lambda: bytearray().pop())
-f 1376 1382 134 <lambda>
-1384 135 show(117, lambda: bytearray(A).pop(v("a")))
-f 1385 1396 135 <lambda>
-1398 136 show(118, lambda: bytearray(A).remove(1))
-f 1399 1410 136 <lambda>
-1412 137 show(119, lambda: bytearray(A).remove(v("a")))
-f 1413 1425 137 <lambda>
-1427 138 show(120, lambda: bytearray(A).copy())
-f 1428 1437 138 <lambda>
-1439 139 show(121, lambda: bytearray(A).reverse())
-f 1440 1449 139 <lambda>
-1451 140 show(122, lambda: hash(bytearray(v(b"a"))))
-f 1452 1462 140 <lambda>
-1464 141 show(123, lambda: {bytearray(v(b"a")):1})
-f 1465 1475 141 <lambda>
-1477 142 show(124, lambda: {bytearray(v(b"a"))})
-f 1478 1488 142 <lambda>
-1490 143 show(125, lambda: format(v(b"a"),v(("5"))))
-f 1491 1500 143 <lambda>
-1502 144 show(126, lambda: format(v(b"a"),v((""))))
-f 1503 1512 144 <lambda>
-1514 145 show(127, lambda: v(("%s %r"))%(v(b"a"),v(b"b")))
-f 1515 1524 145 <lambda>
-1526 146 show(128, lambda: v(("%d"))%v(b"a"))
-f 1527 1535 146 <lambda>
-1537 147 show(129, lambda: -v(b"a"))
-f 1538 1545 147 <lambda>
-1547 148 show(130, lambda: A.islower())
-f 1548 1556 148 <lambda>
-1558 149 show(131, lambda: v(b"aBc").title())
-f 1559 1568 149 <lambda>
-1570 150 show(132, lambda: v(b"aBc").swapcase())
-f 1571 1580 150 <lambda>
-1582 151 show(133, lambda: v(b"aBc").capitalize())
-f 1583 1592 151 <lambda>
-1594 152 show(134, lambda: v(b"a\tb").expandtabs())
-f 1595 1604 152 <lambda>
-1606 153 show(135, lambda: v(b"a\nb\r\nc").splitlines())
-f 1607 1616 153 <lambda>
-1618 154 show(136, lambda: v(b"a\nb\r\nc").splitlines(True))
-f 1619 1628 154 <lambda>
-1630 155 show(137, lambda: A.translate(None,v(b"a")))
-f 1631 1640 155 <lambda>
-1642 156 show(138, lambda: A.translate(5))
-f 1643 1651 156 <lambda>
-1653 157 show(139, lambda: ord(v(b"a")))
-f 1654 1662 157 <lambda>
-1664 158 show(140, lambda: ord(v(b"ab")))
-f 1665 1673 158 <lambda>
-1675 159 show(141, lambda: A.isdigit())
-f 1676 1684 159 <lambda>
-1686 160 show(142, lambda: max(A))
-f 1687 1694 160 <lambda>
-1696 161 show(143, lambda: sorted(v(b"cab")))
-f 1697 1705 161 <lambda>
-1707 162 show(144, lambda: list(reversed(A)))
-f 1708 1717 162 <lambda>
-1719 163 show(145, lambda: A.find(v(b"b"),None,1.5))
-f 1720 1729 163 <lambda>
-1731 164 show(146, lambda: v(b"a").isalnum())
-f 1732 1741 164 <lambda>
-1743 165 show(147, lambda: str(A,v(("utf-8"))))
-f 1744 1752 165 <lambda>
-1754 166 show(148, lambda: str(A))
-f 1755 1762 166 <lambda>
-1764 167 show(149, lambda: v(("é")).encode())
-f 1765 1773 167 <lambda>
-1775 168 show(150, lambda: v(("é")).encode(v("ascii"),v(("replace"))))
-f 1776 1785 168 <lambda>
-1787 169 show(151, lambda: v(("é")).encode(v("ascii")))
-f 1788 1796 169 <lambda>
-1798 170 show(152, lambda: v(("é")).encode(1))
-f 1799 1807 170 <lambda>
-1809 171 show(153, lambda: [*v(b"ab")])
-f 1810 1818 171 <lambda>
-1820 172 show(154, lambda: A[v(("a")):])
-f 1821 1829 172 <lambda>
-1831 176 show(201, lambda: N.to_bytes())
-f 1832 1840 176 <lambda>
-1842 177 show(202, lambda: N.to_bytes(0))
-f 1843 1851 177 <lambda>
-1853 178 show(203, lambda: N.to_bytes(-1))
-f 1854 1862 178 <lambda>
-1864 179 show(204, lambda: v(300).to_bytes())
-f 1865 1873 179 <lambda>
-1875 180 show(205, lambda: v(-1).to_bytes())
-f 1876 1884 180 <lambda>
-1886 181 show(206, lambda: v(-1).to_bytes(2, "big", signed=True))
-f 1887 1895 181 <lambda>
-1897 182 show(207, lambda: N.to_bytes(v("a")))
-f 1898 1906 182 <lambda>
-1908 183 show(208, lambda: N.to_bytes(1, v(5)))
-f 1909 1918 183 <lambda>
-1920 184 show(209, lambda: N.to_bytes(1, "x"))
-f 1921 1929 184 <lambda>
-1931 185 show(210, lambda: N.to_bytes(1, "big", True))
-f 1932 1941 185 <lambda>
-1943 186 show(211, lambda: N.to_bytes(foo=1))
-f 1944 1951 186 <lambda>
-1953 187 show(212, lambda: N.to_bytes(length=2, byteorder="little"))
-f 1954 1962 187 <lambda>
-1964 188 show(213, lambda: v(True).to_bytes())
-f 1965 1973 188 <lambda>
-1975 189 show(214, lambda: I.from_bytes(b""))
-f 1976 1984 189 <lambda>
-1986 190 show(215, lambda: int.from_bytes(v(b"\xff\x00"), "little", signed=True))
-f 1987 1998 190 <lambda>
-2000 191 show(216, lambda: int.from_bytes(b"\xff\x00", signed=True))
-f 2001 2011 191 <lambda>
-2013 192 show(217, lambda: I.from_bytes(v("a")))
-f 2014 2022 192 <lambda>
-2024 193 show(218, lambda: I.from_bytes(v(5)))
-f 2025 2033 193 <lambda>
-2035 194 show(219, lambda: I.from_bytes(v([1, 2])))
-f 2036 2045 194 <lambda>
-2047 195 show(220, lambda: I.from_bytes(v([1, 300])))
-f 2048 2057 195 <lambda>
-2059 196 show(221, lambda: I.from_bytes(AA, "x"))
-f 2060 2068 196 <lambda>
-2070 197 show(222, lambda: I.from_bytes(AA, 5))
-f 2071 2079 197 <lambda>
-2081 198 show(223, lambda: I.from_bytes())
-f 2082 2090 198 <lambda>
-2092 199 show(224, lambda: I.from_bytes(AA, "big", True))
-f 2093 2102 199 <lambda>
-2104 200 show(225, lambda: I.from_bytes(bytes=AA, byteorder="big"))
-f 2105 2113 200 <lambda>
-2115 201 show(226, lambda: I.from_bytes(AA, foo=1))
-f 2116 2124 201 <lambda>
-2126 202 show(227, lambda: I.from_bytes(None))
-f 2127 2135 202 <lambda>
-2137 203 show(228, lambda: I.from_bytes(bytes(range(1, 30))))
-f 2138 2151 203 <lambda>
-2153 204 show(229, lambda: I.from_bytes(bytes(range(200, 230)), "little", signed=True))
-f 2154 2166 204 <lambda>
-2168 205 show(230, lambda: I.from_bytes((2**80 + 7).to_bytes(12, "little"), "little") == 2**80 + 7)
-f 2169 2192 205 <lambda>
-2194 206 show(231, lambda: v(bytes).fromhex("6162"))
-f 2195 2207 206 <lambda>
-2209 207 show(232, lambda: v(bytearray).fromhex("61 62"))
-f 2210 2222 207 <lambda>
-2224 208 show(233, lambda: v(bytes).fromhex("6"))
-f 2225 2237 208 <lambda>
-2239 209 show(234, lambda: v(bytes).fromhex(5))
-f 2240 2252 209 <lambda>
-2254 210 show(235, lambda: bytes.upper(AA))
-f 2255 2265 210 <lambda>
-2267 211 show(236, lambda: [f(AA) for f in (bytes.title, bytes.hex, bytearray)])
-f 2268 2295 211 <lambda>
-2298 0 
-2377 5 A = b"abc"
-2379 6 B = bytearray(b"abc")
-2383 20 show(1, lambda: v(b"a")+v(("s")))
-g 2387
-2388 20 show(1, lambda: v(b"a")+v(("s")))
-2391 21 show(2, lambda: v(b"a")+1)
-g 2395
-2396 21 show(2, lambda: v(b"a")+1)
-2399 22 show(3, lambda: bytearray(v(b"a"))+v(("s")))
-g 2403
-2404 22 show(3, lambda: bytearray(v(b"a"))+v(("s")))
-2407 23 show(4, lambda: bytearray(v(b"a"))+1)
-g 2411
-2412 23 show(4, lambda: bytearray(v(b"a"))+1)
-2415 24 show(5, lambda: 1+v(b"a"))
-g 2419
-2420 24 show(5, lambda: 1+v(b"a"))
-2423 25 show(6, lambda: v(("s"))+v(b"a"))
-g 2427
-2428 25 show(6, lambda: v(("s"))+v(b"a"))
-2431 26 show(7, lambda: v(b"a")+bytearray(v(b"b")))
-g 2435
-2436 26 show(7, lambda: v(b"a")+bytearray(v(b"b")))
-2439 27 show(8, lambda: bytearray(v(b"b"))+v(b"a"))
-g 2443
-2444 27 show(8, lambda: bytearray(v(b"b"))+v(b"a"))
-2447 28 show(9, lambda: v(b"a")*v(("x")))
-g 2451
-2452 28 show(9, lambda: v(b"a")*v(("x")))
-2455 29 show(10, lambda: v(b"a")*1.5)
-g 2459
-2460 29 show(10, lambda: v(b"a")*1.5)
-2463 30 show(11, lambda: v(b"a")*-1)
-g 2467
-2468 30 show(11, lambda: v(b"a")*-1)
-2471 31 show(12, lambda: v(b"a")-v(b"b"))
-g 2475
-2476 31 show(12, lambda: v(b"a")-v(b"b"))
-2479 32 show(13, lambda: A[v(("a"))])
-g 2483
-2484 32 show(13, lambda: A[v(("a"))])
-2487 33 show(14, lambda: bytearray(A)[v(("a"))])
-g 2491
-2492 33 show(14, lambda: bytearray(A)[v(("a"))])
-2495 34 show(15, lambda: A[9])
-g 2499
-2500 34 show(15, lambda: A[9])
-2503 35 show(16, lambda: bytearray(A)[9])
-g 2507
-2508 35 show(16, lambda: bytearray(A)[9])
-2511 36 show(17, lambda: A[2**70])
-g 2515
-2516 36 show(17, lambda: A[2**70])
-2519 37 show(18, lambda: v(("s")) in A)
-g 2523
-2524 37 show(18, lambda: v(("s")) in A)
-2527 38 show(19, lambda: 300 in A)
-g 2531
-2532 38 show(19, lambda: 300 in A)
-2535 39 show(20, lambda: 98 in A)
-g 2539
-2540 39 show(20, lambda: 98 in A)
-2543 40 show(21, lambda: 1.5 in A)
-g 2547
-2548 40 show(21, lambda: 1.5 in A)
-2551 41 show(22, lambda: None in A)
-g 2555
-2556 41 show(22, lambda: None in A)
-2559 42 show(23, lambda: v(b"a")<v(("s")))
-g 2563
-2564 42 show(23, lambda: v(b"a")<v(("s")))
-2567 43 show(24, lambda: v(b"a")<bytearray(v(b"b")))
-g 2571
-2572 43 show(24, lambda: v(b"a")<bytearray(v(b"b")))
-2575 44 show(25, lambda: v(b"a")==v(("a")))
-g 2579
-2580 44 show(25, lambda: v(b"a")==v(("a")))
-2583 45 show(26, lambda: int(v(b"12")))
-g 2587
-2588 45 show(26, lambda: int(v(b"12")))
-2591 46 show(27, lambda: int(v(b"x")))
-g 2595
-2596 46 show(27, lambda: int(v(b"x")))
-2599 47 show(28, lambda: int(bytearray(v(b"x"))))
-g 2603
-2604 47 show(28, lambda: int(bytearray(v(b"x"))))
-2607 48 show(29, lambda: float(v(b"1.5")))
-g 2611
-2612 48 show(29, lambda: float(v(b"1.5")))
-2615 49 show(30, lambda: float(v(b"x")))
-g 2619
-2620 49 show(30, lambda: float(v(b"x")))
-2623 50 show(31, lambda: float(bytearray(v(b"x"))))
-g 2627
-2628 50 show(31, lambda: float(bytearray(v(b"x"))))
-2631 51 show(32, lambda: A.find(v("a")))
-g 2635
-2636 51 show(32, lambda: A.find(v("a")))
-2639 52 show(33, lambda: A.find(300))
-g 2643
-2644 52 show(33, lambda: A.find(300))
-2647 53 show(34, lambda: A.find(1.5))
-g 2651
-2652 53 show(34, lambda: A.find(1.5))
-2655 54 show(35, lambda: A.index(v(b"z")))
-g 2659
-2660 54 show(35, lambda: A.index(v(b"z")))
-2663 55 show(36, lambda: A.rindex(v(b"z")))
-g 2667
-2668 55 show(36, lambda: A.rindex(v(b"z")))
-2671 56 show(37, lambda: A.count(None))
-g 2675
-2676 56 show(37, lambda: A.count(None))
-2679 57 show(38, lambda: A.startswith(v("a")))
-g 2683
-2684 57 show(38, lambda: A.startswith(v("a")))
-2687 58 show(39, lambda: A.startswith((v(b"x"),v(b"a"))))
-g 2691
-2692 58 show(39, lambda: A.startswith((v(b"x"),v(b"a"))))
-2695 59 show(40, lambda: A.startswith((v(b"x"),v(("a")))))
-g 2699
-2700 59 show(40, lambda: A.startswith((v(b"x"),v(("a")))))
-2703 60 show(41, lambda: A.startswith(97))
-g 2707
-2708 60 show(41, lambda: A.startswith(97))
-2711 61 show(42, lambda: A.strip(v("a")))
-g 2715
-2716 61 show(42, lambda: A.strip(v("a")))
-2719 62 show(43, lambda: A.strip(1))
-g 2723
-2724 62 show(43, lambda: A.strip(1))
-2727 63 show(44, lambda: A.split(v("a")))
-g 2731
-2732 63 show(44, lambda: A.split(v("a")))
-2735 64 show(45, lambda: A.split(v(b"")))
-g 2739
-2740 64 show(45, lambda: A.split(v(b"")))
-2743 65 show(46, lambda: A.split(None,1.5))
-g 2747
-2748 65 show(46, lambda: A.split(None,1.5))
-2751 66 show(47, lambda: A.split(sep=v(b"b"),maxsplit=0))
-g 2755
-2756 66 show(47, lambda: A.split(sep=v(b"b"),maxsplit=0))
-2759 67 show(48, lambda: A.split(foo=1))
-g 2763
-2764 67 show(48, lambda: A.split(foo=1))
-2767 68 show(49, lambda: A.rsplit(v(b"b")))
-g 2771
-2772 68 show(49, lambda: A.rsplit(v(b"b")))
-2775 69 show(50, lambda: A.replace(v("a"),v(b"b")))
-g 2779
-2780 69 show(50, lambda: A.replace(v("a"),v(b"b")))
-2783 70 show(51, lambda: A.replace(v(b"a"),1))
-g 2787
-2788 70 show(51, lambda: A.replace(v(b"a"),1))
-2791 71 show(52, lambda: A.replace(v(b"a")))
-g 2795
-2796 71 show(52, lambda: A.replace(v(b"a")))
-2799 72 show(53, lambda: A.replace(v(b"a"),v(b"b"),count=1))
-g 2803
-2804 72 show(53, lambda: A.replace(v(b"a"),v(b"b"),count=1))
-2807 73 show(54, lambda: v(b",v((").join([v(b"))a"),v(("b"))]))
-g 2811
-2812 73 show(54, lambda: v(b",v((").join([v(b"))a"),v(("b"))]))
-2815 74 show(55, lambda: v(b",").join(5))
-g 2819
-2820 74 show(55, lambda: v(b",").join(5))
-2823 75 show(56, lambda: v(b",").join([1]))
-g 2827
-2828 75 show(56, lambda: v(b",").join([1]))
-2831 76 show(57, lambda: v(b",v((").join("))ab"))
-g 2835
-2836 76 show(57, lambda: v(b",v((").join("))ab"))
-2839 77 show(58, lambda: A.partition(v("a")))
-g 2843
-2844 77 show(58, lambda: A.partition(v("a")))
-2847 78 show(59, lambda: A.partition(v(b"")))
-g 2851
-2852 78 show(59, lambda: A.partition(v(b"")))
-2855 79 show(60, lambda: A.partition(v(b"b")))
-g 2859
-2860 79 show(60, lambda: A.partition(v(b"b")))
-2863 80 show(61, lambda: A.removeprefix(v("a")))
-g 2867
-2868 80 show(61, lambda: A.removeprefix(v("a")))
-2871 81 show(62, lambda: A.center(v("a")))
-g 2875
-2876 81 show(62, lambda: A.center(v("a")))
-2879 82 show(63, lambda: A.center(6,v(("x"))))
-g 2883
-2884 82 show(63, lambda: A.center(6,v(("x"))))
-2887 83 show(64, lambda: A.center(6,v(b"xy")))
-g 2891
-2892 83 show(64, lambda: A.center(6,v(b"xy")))
-2895 84 show(65, lambda: A.center(7,v(b"x")))
-g 2899
-2900 84 show(65, lambda: A.center(7,v(b"x")))
-2903 85 show(66, lambda: A.center(6))
-g 2907
-2908 85 show(66, lambda: A.center(6))
-2911 86 show(67, lambda: v(b"ab").center(5,v(b".")))
-g 2915
-2916 86 show(67, lambda: v(b"ab").center(5,v(b".")))
-2919 87 show(68, lambda: A.zfill(v("a")))
-g 2923
-2924 87 show(68, lambda: A.zfill(v("a")))
-2927 88 show(69, lambda: v(b"-5").zfill(5))
-g 2931
-2932 88 show(69, lambda: v(b"-5").zfill(5))
-2935 89 show(70, lambda: A.hex(v(":")))
-g 2939
-2940 89 show(70, lambda: A.hex(v(":")))
-2943 90 show(71, lambda: v(b"abcde").hex(v(":"),2))
-g 2947
-2948 90 show(71, lambda: v(b"abcde").hex(v(":"),2))
-2951 91 show(72, lambda: v(b"abcde").hex(v(b":"),-2))
-g 2955
-2956 91 show(72, lambda: v(b"abcde").hex(v(b":"),-2))
-2959 92 show(73, lambda: A.hex(v("ab")))
-g 2963
-2964 92 show(73, lambda: A.hex(v("ab")))
-2967 93 show(74, lambda: A.hex(1))
-g 2971
-2972 93 show(74, lambda: A.hex(1))
-2975 94 show(75, lambda: A.decode())
-g 2979
-2980 94 show(75, lambda: A.decode())
-2983 95 show(76, lambda: A.decode(v("ascii"),v(("strict"))))
-g 2987
-2988 95 show(76, lambda: A.decode(v("ascii"),v(("strict"))))
-2991 96 show(77, lambda: A.decode(encoding=v(("latin-1"))))
-g 2995
-2996 96 show(77, lambda: A.decode(encoding=v(("latin-1"))))
-2999 97 show(78, lambda: A.decode(1))
-g 3003
-3004 97 show(78, lambda: A.decode(1))
-3007 98 show(79, lambda: A.decode(v("nope")))
-g 3011
-3012 98 show(79, lambda: A.decode(v("nope")))
-3015 99 show(80, lambda: A.upper(1))
-g 3019
-3020 99 show(80, lambda: A.upper(1))
-3023 100 show(81, lambda: A.foo())
-g 3027
-3028 100 show(81, lambda: A.foo())
-3031 101 show(82, lambda: A.append(1))
-g 3035
-3036 101 show(82, lambda: A.append(1))
-3039 102 show(83, lambda: bytes(v(3)))
-g 3043
-3044 102 show(83, lambda: bytes(v(3)))
-3047 103 show(84, lambda: bytes(v(-1)))
-g 3051
-3052 103 show(84, lambda: bytes(v(-1)))
-3055 104 show(85, lambda: bytearray(v(-1)))
-g 3059
-3060 104 show(85, lambda: bytearray(v(-1)))
-3063 105 show(86, lambda: bytes(v("s")))
-g 3067
-3068 105 show(86, lambda: bytes(v("s")))
-3071 106 show(87, lambda: bytearray(v("s")))
-g 3075
-3076 106 show(87, lambda: bytearray(v("s")))
-3079 107 show(88, lambda: bytes(v(1.5)))
-g 3083
-3084 107 show(88, lambda: bytes(v(1.5)))
-3087 108 show(89, lambda: bytearray(v(1.5)))
-g 3091
-3092 108 show(89, lambda: bytearray(v(1.5)))
-3095 109 show(90, lambda: bytes(v(None)))
-g 3099
-3100 109 show(90, lambda: bytes(v(None)))
-3103 110 show(91, lambda: bytearray(v(None)))
-g 3107
-3108 110 show(91, lambda: bytearray(v(None)))
-3111 111 show(92, lambda: bytes(v([1,v(("a"))])))
-g 3115
-3116 111 show(92, lambda: bytes(v([1,v(("a"))])))
-3119 112 show(93, lambda: bytearray(v([1,v(("a"))])))
-g 3123
-3124 112 show(93, lambda: bytearray(v([1,v(("a"))])))
-3127 113 show(94, lambda: bytes(v([1,300])))
-g 3131
-3132 113 show(94, lambda: bytes(v([1,300])))
-3135 114 show(95, lambda: bytearray(v([1,300])))
-g 3139
-3140 114 show(95, lambda: bytearray(v([1,300])))
-3143 115 show(96, lambda: bytes(v("é"),v(("utf-8"))))
-g 3147
-3148 115 show(96, lambda: bytes(v("é"),v(("utf-8"))))
-3151 116 show(97, lambda: bytes(v("é"),v(("utf-8")),v(("strict"))))
-g 3155
-3156 116 show(97, lambda: bytes(v("é"),v(("utf-8")),v(("strict"))))
-3159 117 show(98, lambda: bytes(v("é"),encoding=v(("ascii"))))
-g 3163
-3164 117 show(98, lambda: bytes(v("é"),encoding=v(("ascii"))))
-3167 118 show(99, lambda: bytes(v(b"a"),v(("utf-8"))))
-g 3171
-3172 118 show(99, lambda: bytes(v(b"a"),v(("utf-8"))))
-3175 119 show(100, lambda: bytes(v(1),2,3,4))
-g 3179
-3180 119 show(100, lambda: bytes(v(1),2,3,4))
-3183 120 show(101, lambda: bytes(source=v(b"a")))
-g 3187
-3188 120 show(101, lambda: bytes(source=v(b"a")))
-3191 121 show(103, lambda: bytes(encoding=v(("utf-8"))))
-g 3195
-3196 121 show(103, lambda: bytes(encoding=v(("utf-8"))))
-3199 122 show(104, lambda: bytes(v(True)))
-g 3203
-3204 122 show(104, lambda: bytes(v(True)))
-3207 123 show(105, lambda: bytes(v({1:2})))
-g 3211
-3212 123 show(105, lambda: bytes(v({1:2})))
-3215 124 show(106, lambda: bytearray(A).append(v("a")))
-g 3219
-3220 124 show(106, lambda: bytearray(A).append(v("a")))
-3223 125 show(107, lambda: bytearray(A).append(300))
-g 3227
-3228 125 show(107, lambda: bytearray(A).append(300))
-3231 126 show(108, lambda: bytearray(A).append(v(b"a")))
-g 3235
-3236 126 show(108, lambda: bytearray(A).append(v(b"a")))
-3239 127 show(109, lambda: bytearray(A).extend(v("ab")))
-g 3243
-3244 127 show(109, lambda: bytearray(A).extend(v("ab")))
-3247 128 show(110, lambda: bytearray(A).extend(5))
-g 3251
-3252 128 show(110, lambda: bytearray(A).extend(5))
-3255 129 show(111, lambda: bytearray(A).extend([1,v(("a"))]))
-g 3259
-3260 129 show(111, lambda: bytearray(A).extend([1,v(("a"))]))
-3263 130 show(112, lambda: bytearray(A).extend([1,300]))
-g 3267
-3268 130 show(112, lambda: bytearray(A).extend([1,300]))
-3271 131 show(113, lambda: bytearray(A).insert(v("a"),1))
-g 3275
-3276 131 show(113, lambda: bytearray(A).insert(v("a"),1))
-3279 132 show(114, lambda: bytearray(A).insert(1))
-g 3283
-3284 132 show(114, lambda: bytearray(A).insert(1))
-3287 133 show(115, lambda: bytearray(A).pop(9))
-g 3291
-3292 133 show(115, lambda: bytearray(A).pop(9))
-3295 134 show(116, lambda: bytearray().pop())
-g 3299
-3300 134 show(116, lambda: bytearray().pop())
-3303 135 show(117, lambda: bytearray(A).pop(v("a")))
-g 3307
-3308 135 show(117, lambda: bytearray(A).pop(v("a")))
-3311 136 show(118, lambda: bytearray(A).remove(1))
-g 3315
-3316 136 show(118, lambda: bytearray(A).remove(1))
-3319 137 show(119, lambda: bytearray(A).remove(v("a")))
-g 3323
-3324 137 show(119, lambda: bytearray(A).remove(v("a")))
-3327 138 show(120, lambda: bytearray(A).copy())
-g 3331
-3332 138 show(120, lambda: bytearray(A).copy())
-3335 139 show(121, lambda: bytearray(A).reverse())
-g 3339
-3340 139 show(121, lambda: bytearray(A).reverse())
-3343 140 show(122, lambda: hash(bytearray(v(b"a"))))
-g 3347
-3348 140 show(122, lambda: hash(bytearray(v(b"a"))))
-3351 141 show(123, lambda: {bytearray(v(b"a")):1})
-g 3355
-3356 141 show(123, lambda: {bytearray(v(b"a")):1})
-3359 142 show(124, lambda: {bytearray(v(b"a"))})
-g 3363
-3364 142 show(124, lambda: {bytearray(v(b"a"))})
-3367 143 show(125, lambda: format(v(b"a"),v(("5"))))
-g 3371
-3372 143 show(125, lambda: format(v(b"a"),v(("5"))))
-3375 144 show(126, lambda: format(v(b"a"),v((""))))
-g 3379
-3380 144 show(126, lambda: format(v(b"a"),v((""))))
-3383 145 show(127, lambda: v(("%s %r"))%(v(b"a"),v(b"b")))
-g 3387
-3388 145 show(127, lambda: v(("%s %r"))%(v(b"a"),v(b"b")))
-3391 146 show(128, lambda: v(("%d"))%v(b"a"))
-g 3395
-3396 146 show(128, lambda: v(("%d"))%v(b"a"))
-3399 147 show(129, lambda: -v(b"a"))
-g 3403
-3404 147 show(129, lambda: -v(b"a"))
-3407 148 show(130, lambda: A.islower())
-g 3411
-3412 148 show(130, lambda: A.islower())
-3415 149 show(131, lambda: v(b"aBc").title())
-g 3419
-3420 149 show(131, lambda: v(b"aBc").title())
-3423 150 show(132, lambda: v(b"aBc").swapcase())
-g 3427
-3428 150 show(132, lambda: v(b"aBc").swapcase())
-3431 151 show(133, lambda: v(b"aBc").capitalize())
-g 3435
-3436 151 show(133, lambda: v(b"aBc").capitalize())
-3439 152 show(134, lambda: v(b"a\tb").expandtabs())
-g 3443
-3444 152 show(134, lambda: v(b"a\tb").expandtabs())
-3447 153 show(135, lambda: v(b"a\nb\r\nc").splitlines())
-g 3451
-3452 153 show(135, lambda: v(b"a\nb\r\nc").splitlines())
-3455 154 show(136, lambda: v(b"a\nb\r\nc").splitlines(True))
-g 3459
-3460 154 show(136, lambda: v(b"a\nb\r\nc").splitlines(True))
-3463 155 show(137, lambda: A.translate(None,v(b"a")))
-g 3467
-3468 155 show(137, lambda: A.translate(None,v(b"a")))
-3471 156 show(138, lambda: A.translate(5))
-g 3475
-3476 156 show(138, lambda: A.translate(5))
-3479 157 show(139, lambda: ord(v(b"a")))
-g 3483
-3484 157 show(139, lambda: ord(v(b"a")))
-3487 158 show(140, lambda: ord(v(b"ab")))
-g 3491
-3492 158 show(140, lambda: ord(v(b"ab")))
-3495 159 show(141, lambda: A.isdigit())
-g 3499
-3500 159 show(141, lambda: A.isdigit())
-3503 160 show(142, lambda: max(A))
-g 3507
-3508 160 show(142, lambda: max(A))
-3511 161 show(143, lambda: sorted(v(b"cab")))
-g 3515
-3516 161 show(143, lambda: sorted(v(b"cab")))
-3519 162 show(144, lambda: list(reversed(A)))
-g 3523
-3524 162 show(144, lambda: list(reversed(A)))
-3527 163 show(145, lambda: A.find(v(b"b"),None,1.5))
-g 3531
-3532 163 show(145, lambda: A.find(v(b"b"),None,1.5))
-3535 164 show(146, lambda: v(b"a").isalnum())
-g 3539
-3540 164 show(146, lambda: v(b"a").isalnum())
-3543 165 show(147, lambda: str(A,v(("utf-8"))))
-g 3547
-3548 165 show(147, lambda: str(A,v(("utf-8"))))
-3551 166 show(148, lambda: str(A))
-g 3555
-3556 166 show(148, lambda: str(A))
-3559 167 show(149, lambda: v(("é")).encode())
-g 3563
-3564 167 show(149, lambda: v(("é")).encode())
-3567 168 show(150, lambda: v(("é")).encode(v("ascii"),v(("replace"))))
-g 3571
-3572 168 show(150, lambda: v(("é")).encode(v("ascii"),v(("replace"))))
-3575 169 show(151, lambda: v(("é")).encode(v("ascii")))
-g 3579
-3580 169 show(151, lambda: v(("é")).encode(v("ascii")))
-3583 170 show(152, lambda: v(("é")).encode(1))
-g 3587
-3588 170 show(152, lambda: v(("é")).encode(1))
-3591 171 show(153, lambda: [*v(b"ab")])
-g 3595
-3596 171 show(153, lambda: [*v(b"ab")])
-3599 172 show(154, lambda: A[v(("a")):])
-g 3603
-3604 172 show(154, lambda: A[v(("a")):])
-3606 173 AA = v(b"a")
-3608 174 N = v(5)
-3611 175 I = v(int)
-3615 176 show(201, lambda: N.to_bytes())
-g 3619
-3620 176 show(201, lambda: N.to_bytes())
-3623 177 show(202, lambda: N.to_bytes(0))
-g 3627
-3628 177 show(202, lambda: N.to_bytes(0))
-3631 178 show(203, lambda: N.to_bytes(-1))
-g 3635
-3636 178 show(203, lambda: N.to_bytes(-1))
-3639 179 show(204, lambda: v(300).to_bytes())
-g 3643
-3644 179 show(204, lambda: v(300).to_bytes())
-3647 180 show(205, lambda: v(-1).to_bytes())
-g 3651
-3652 180 show(205, lambda: v(-1).to_bytes())
-3655 181 show(206, lambda: v(-1).to_bytes(2, "big", signed=True))
-g 3659
-3660 181 show(206, lambda: v(-1).to_bytes(2, "big", signed=True))
-3663 182 show(207, lambda: N.to_bytes(v("a")))
-g 3667
-3668 182 show(207, lambda: N.to_bytes(v("a")))
-3671 183 show(208, lambda: N.to_bytes(1, v(5)))
-g 3675
-3676 183 show(208, lambda: N.to_bytes(1, v(5)))
-3679 184 show(209, lambda: N.to_bytes(1, "x"))
-g 3683
-3684 184 show(209, lambda: N.to_bytes(1, "x"))
-3687 185 show(210, lambda: N.to_bytes(1, "big", True))
-g 3691
-3692 185 show(210, lambda: N.to_bytes(1, "big", True))
-3695 186 show(211, lambda: N.to_bytes(foo=1))
-g 3699
-3700 186 show(211, lambda: N.to_bytes(foo=1))
-3703 187 show(212, lambda: N.to_bytes(length=2, byteorder="little"))
-g 3707
-3708 187 show(212, lambda: N.to_bytes(length=2, byteorder="little"))
-3711 188 show(213, lambda: v(True).to_bytes())
-g 3715
-3716 188 show(213, lambda: v(True).to_bytes())
-3719 189 show(214, lambda: I.from_bytes(b""))
-g 3723
-3724 189 show(214, lambda: I.from_bytes(b""))
-3727 190 show(215, lambda: int.from_bytes(v(b"\xff\x00"), "little", signed=True))
-g 3731
-3732 190 show(215, lambda: int.from_bytes(v(b"\xff\x00"), "little", signed=True))
-3735 191 show(216, lambda: int.from_bytes(b"\xff\x00", signed=True))
-g 3739
-3740 191 show(216, lambda: int.from_bytes(b"\xff\x00", signed=True))
-3743 192 show(217, lambda: I.from_bytes(v("a")))
-g 3747
-3748 192 show(217, lambda: I.from_bytes(v("a")))
-3751 193 show(218, lambda: I.from_bytes(v(5)))
-g 3755
-3756 193 show(218, lambda: I.from_bytes(v(5)))
-3759 194 show(219, lambda: I.from_bytes(v([1, 2])))
-g 3763
-3764 194 show(219, lambda: I.from_bytes(v([1, 2])))
-3767 195 show(220, lambda: I.from_bytes(v([1, 300])))
-g 3771
-3772 195 show(220, lambda: I.from_bytes(v([1, 300])))
-3775 196 show(221, lambda: I.from_bytes(AA, "x"))
-g 3779
-3780 196 show(221, lambda: I.from_bytes(AA, "x"))
-3783 197 show(222, lambda: I.from_bytes(AA, 5))
-g 3787
-3788 197 show(222, lambda: I.from_bytes(AA, 5))
-3791 198 show(223, lambda: I.from_bytes())
-g 3795
-3796 198 show(223, lambda: I.from_bytes())
-3799 199 show(224, lambda: I.from_bytes(AA, "big", True))
-g 3803
-3804 199 show(224, lambda: I.from_bytes(AA, "big", True))
-3807 200 show(225, lambda: I.from_bytes(bytes=AA, byteorder="big"))
-g 3811
-3812 200 show(225, lambda: I.from_bytes(bytes=AA, byteorder="big"))
-3815 201 show(226, lambda: I.from_bytes(AA, foo=1))
-g 3819
-3820 201 show(226, lambda: I.from_bytes(AA, foo=1))
-3823 202 show(227, lambda: I.from_bytes(None))
-g 3827
-3828 202 show(227, lambda: I.from_bytes(None))
-3831 203 show(228, lambda: I.from_bytes(bytes(range(1, 30))))
-g 3835
-3836 203 show(228, lambda: I.from_bytes(bytes(range(1, 30))))
-3839 204 show(229, lambda: I.from_bytes(bytes(range(200, 230)), "little", signed=True))
-g 3843
-3844 204 show(229, lambda: I.from_bytes(bytes(range(200, 230)), "little", signed=True))
-3848 205 show(230, lambda: I.from_bytes((2**80 + 7).to_bytes(12, "little"), "little") == 2**80 + 7)
-g 3852
-3853 205 show(230, lambda: I.from_bytes((2**80 + 7).to_bytes(12, "little"), "little") == 2**80 + 7)
-3856 206 show(231, lambda: v(bytes).fromhex("6162"))
-g 3860
-3861 206 show(231, lambda: v(bytes).fromhex("6162"))
-3864 207 show(232, lambda: v(bytearray).fromhex("61 62"))
-g 3868
-3869 207 show(232, lambda: v(bytearray).fromhex("61 62"))
-3872 208 show(233, lambda: v(bytes).fromhex("6"))
-g 3876
-3877 208 show(233, lambda: v(bytes).fromhex("6"))
-3880 209 show(234, lambda: v(bytes).fromhex(5))
-g 3884
-3885 209 show(234, lambda: v(bytes).fromhex(5))
-3888 210 show(235, lambda: bytes.upper(AA))
-g 3892
-3893 210 show(235, lambda: bytes.upper(AA))
-3896 211 show(236, lambda: [f(AA) for f in (bytes.title, bytes.hex, bytearray)])
-g 3900
-3901 211 show(236, lambda: [f(AA) for f in (bytes.title, bytes.hex, bytearray)])
-f 2299 3951 1 <module>
-3955 0 
+37 14 try:
+39 15 print(what, repr(f()))
+l 38 43
+45 17 print(what, type(e).__name__, e)
+l 44 50
+f 32 51 13 show
+53 20 show(1, lambda: v(b"a")+v(("s")))
+f 54 62 20 <lambda>
+64 21 show(2, lambda: v(b"a")+1)
+f 65 72 21 <lambda>
+74 22 show(3, lambda: bytearray(v(b"a"))+v(("s")))
+f 75 85 22 <lambda>
+87 23 show(4, lambda: bytearray(v(b"a"))+1)
+f 88 98 23 <lambda>
+100 24 show(5, lambda: 1+v(b"a"))
+f 101 109 24 <lambda>
+111 25 show(6, lambda: v(("s"))+v(b"a"))
+f 112 120 25 <lambda>
+122 26 show(7, lambda: v(b"a")+bytearray(v(b"b")))
+f 123 134 26 <lambda>
+136 27 show(8, lambda: bytearray(v(b"b"))+v(b"a"))
+f 137 147 27 <lambda>
+149 28 show(9, lambda: v(b"a")*v(("x")))
+f 150 157 28 <lambda>
+159 29 show(10, lambda: v(b"a")*1.5)
+f 160 167 29 <lambda>
+169 30 show(11, lambda: v(b"a")*-1)
+f 170 177 30 <lambda>
+179 31 show(12, lambda: v(b"a")-v(b"b"))
+f 180 188 31 <lambda>
+190 32 show(13, lambda: A[v(("a"))])
+f 191 198 32 <lambda>
+200 33 show(14, lambda: bytearray(A)[v(("a"))])
+f 201 210 33 <lambda>
+212 34 show(15, lambda: A[9])
+f 213 220 34 <lambda>
+222 35 show(16, lambda: bytearray(A)[9])
+f 223 232 35 <lambda>
+234 36 show(17, lambda: A[2**70])
+f 235 246 36 <lambda>
+248 37 show(18, lambda: v(("s")) in A)
+f 249 258 37 <lambda>
+260 38 show(19, lambda: 300 in A)
+f 261 269 38 <lambda>
+271 39 show(20, lambda: 98 in A)
+f 272 280 39 <lambda>
+282 40 show(21, lambda: 1.5 in A)
+f 283 291 40 <lambda>
+293 41 show(22, lambda: None in A)
+f 294 302 41 <lambda>
+304 42 show(23, lambda: v(b"a")<v(("s")))
+f 305 312 42 <lambda>
+314 43 show(24, lambda: v(b"a")<bytearray(v(b"b")))
+f 315 326 43 <lambda>
+328 44 show(25, lambda: v(b"a")==v(("a")))
+f 329 336 44 <lambda>
+338 45 show(26, lambda: int(v(b"12")))
+f 339 346 45 <lambda>
+348 46 show(27, lambda: int(v(b"x")))
+f 349 356 46 <lambda>
+358 47 show(28, lambda: int(bytearray(v(b"x"))))
+f 359 368 47 <lambda>
+370 48 show(29, lambda: float(v(b"1.5")))
+f 371 378 48 <lambda>
+380 49 show(30, lambda: float(v(b"x")))
+f 381 388 49 <lambda>
+390 50 show(31, lambda: float(bytearray(v(b"x"))))
+f 391 400 50 <lambda>
+402 51 show(32, lambda: A.find(v("a")))
+f 403 411 51 <lambda>
+413 52 show(33, lambda: A.find(300))
+f 414 422 52 <lambda>
+424 53 show(34, lambda: A.find(1.5))
+f 425 433 53 <lambda>
+435 54 show(35, lambda: A.index(v(b"z")))
+f 436 445 54 <lambda>
+447 55 show(36, lambda: A.rindex(v(b"z")))
+f 448 457 55 <lambda>
+459 56 show(37, lambda: A.count(None))
+f 460 468 56 <lambda>
+470 57 show(38, lambda: A.startswith(v("a")))
+f 471 479 57 <lambda>
+481 58 show(39, lambda: A.startswith((v(b"x"),v(b"a"))))
+f 482 493 58 <lambda>
+495 59 show(40, lambda: A.startswith((v(b"x"),v(("a")))))
+f 496 506 59 <lambda>
+508 60 show(41, lambda: A.startswith(97))
+f 509 517 60 <lambda>
+519 61 show(42, lambda: A.strip(v("a")))
+f 520 528 61 <lambda>
+530 62 show(43, lambda: A.strip(1))
+f 531 539 62 <lambda>
+541 63 show(44, lambda: A.split(v("a")))
+f 542 550 63 <lambda>
+552 64 show(45, lambda: A.split(v(b"")))
+f 553 562 64 <lambda>
+564 65 show(46, lambda: A.split(None,1.5))
+f 565 573 65 <lambda>
+575 66 show(47, lambda: A.split(sep=v(b"b"),maxsplit=0))
+f 576 584 66 <lambda>
+586 67 show(48, lambda: A.split(foo=1))
+f 587 594 67 <lambda>
+596 68 show(49, lambda: A.rsplit(v(b"b")))
+f 597 606 68 <lambda>
+608 69 show(50, lambda: A.replace(v("a"),v(b"b")))
+f 609 619 69 <lambda>
+621 70 show(51, lambda: A.replace(v(b"a"),1))
+f 622 631 70 <lambda>
+633 71 show(52, lambda: A.replace(v(b"a")))
+f 634 643 71 <lambda>
+645 72 show(53, lambda: A.replace(v(b"a"),v(b"b"),count=1))
+f 646 655 72 <lambda>
+657 73 show(54, lambda: v(b",v((").join([v(b"))a"),v(("b"))]))
+f 658 669 73 <lambda>
+671 74 show(55, lambda: v(b",").join(5))
+f 672 681 74 <lambda>
+683 75 show(56, lambda: v(b",").join([1]))
+f 684 693 75 <lambda>
+695 76 show(57, lambda: v(b",v((").join("))ab"))
+f 696 705 76 <lambda>
+707 77 show(58, lambda: A.partition(v("a")))
+f 708 716 77 <lambda>
+718 78 show(59, lambda: A.partition(v(b"")))
+f 719 728 78 <lambda>
+730 79 show(60, lambda: A.partition(v(b"b")))
+f 731 740 79 <lambda>
+742 80 show(61, lambda: A.removeprefix(v("a")))
+f 743 752 80 <lambda>
+754 81 show(62, lambda: A.center(v("a")))
+f 755 763 81 <lambda>
+765 82 show(63, lambda: A.center(6,v(("x"))))
+f 766 775 82 <lambda>
+777 83 show(64, lambda: A.center(6,v(b"xy")))
+f 778 787 83 <lambda>
+789 84 show(65, lambda: A.center(7,v(b"x")))
+f 790 799 84 <lambda>
+801 85 show(66, lambda: A.center(6))
+f 802 810 85 <lambda>
+812 86 show(67, lambda: v(b"ab").center(5,v(b".")))
+f 813 823 86 <lambda>
+825 87 show(68, lambda: A.zfill(v("a")))
+f 826 834 87 <lambda>
+836 88 show(69, lambda: v(b"-5").zfill(5))
+f 837 846 88 <lambda>
+848 89 show(70, lambda: A.hex(v(":")))
+f 849 857 89 <lambda>
+859 90 show(71, lambda: v(b"abcde").hex(v(":"),2))
+f 860 870 90 <lambda>
+872 91 show(72, lambda: v(b"abcde").hex(v(b":"),-2))
+f 873 883 91 <lambda>
+885 92 show(73, lambda: A.hex(v("ab")))
+f 886 894 92 <lambda>
+896 93 show(74, lambda: A.hex(1))
+f 897 905 93 <lambda>
+907 94 show(75, lambda: A.decode())
+f 908 916 94 <lambda>
+918 95 show(76, lambda: A.decode(v("ascii"),v(("strict"))))
+f 919 928 95 <lambda>
+930 96 show(77, lambda: A.decode(encoding=v(("latin-1"))))
+f 931 939 96 <lambda>
+941 97 show(78, lambda: A.decode(1))
+f 942 950 97 <lambda>
+952 98 show(79, lambda: A.decode(v("nope")))
+f 953 961 98 <lambda>
+963 99 show(80, lambda: A.upper(1))
+f 964 972 99 <lambda>
+974 100 show(81, lambda: A.foo())
+f 975 983 100 <lambda>
+985 101 show(82, lambda: A.append(1))
+f 986 994 101 <lambda>
+996 102 show(83, lambda: bytes(v(3)))
+f 997 1004 102 <lambda>
+1006 103 show(84, lambda: bytes(v(-1)))
+f 1007 1014 103 <lambda>
+1016 104 show(85, lambda: bytearray(v(-1)))
+f 1017 1024 104 <lambda>
+1026 105 show(86, lambda: bytes(v("s")))
+f 1027 1034 105 <lambda>
+1036 106 show(87, lambda: bytearray(v("s")))
+f 1037 1044 106 <lambda>
+1046 107 show(88, lambda: bytes(v(1.5)))
+f 1047 1054 107 <lambda>
+1056 108 show(89, lambda: bytearray(v(1.5)))
+f 1057 1064 108 <lambda>
+1066 109 show(90, lambda: bytes(v(None)))
+f 1067 1074 109 <lambda>
+1076 110 show(91, lambda: bytearray(v(None)))
+f 1077 1084 110 <lambda>
+1086 111 show(92, lambda: bytes(v([1,v(("a"))])))
+f 1087 1097 111 <lambda>
+1099 112 show(93, lambda: bytearray(v([1,v(("a"))])))
+f 1100 1110 112 <lambda>
+1112 113 show(94, lambda: bytes(v([1,300])))
+f 1113 1121 113 <lambda>
+1123 114 show(95, lambda: bytearray(v([1,300])))
+f 1124 1132 114 <lambda>
+1134 115 show(96, lambda: bytes(v("é"),v(("utf-8"))))
+f 1135 1143 115 <lambda>
+1145 116 show(97, lambda: bytes(v("é"),v(("utf-8")),v(("strict"))))
+f 1146 1155 116 <lambda>
+1157 117 show(98, lambda: bytes(v("é"),encoding=v(("ascii"))))
+f 1158 1166 117 <lambda>
+1168 118 show(99, lambda: bytes(v(b"a"),v(("utf-8"))))
+f 1169 1177 118 <lambda>
+1179 119 show(100, lambda: bytes(v(1),2,3,4))
+f 1180 1188 119 <lambda>
+1190 120 show(101, lambda: bytes(source=v(b"a")))
+f 1191 1199 120 <lambda>
+1201 121 show(103, lambda: bytes(encoding=v(("utf-8"))))
+f 1202 1209 121 <lambda>
+1211 122 show(104, lambda: bytes(v(True)))
+f 1212 1219 122 <lambda>
+1221 123 show(105, lambda: bytes(v({1:2})))
+f 1222 1231 123 <lambda>
+1233 124 show(106, lambda: bytearray(A).append(v("a")))
+f 1234 1246 124 <lambda>
+1248 125 show(107, lambda: bytearray(A).append(300))
+f 1249 1260 125 <lambda>
+1262 126 show(108, lambda: bytearray(A).append(v(b"a")))
+f 1263 1275 126 <lambda>
+1277 127 show(109, lambda: bytearray(A).extend(v("ab")))
+f 1278 1290 127 <lambda>
+1292 128 show(110, lambda: bytearray(A).extend(5))
+f 1293 1304 128 <lambda>
+1306 129 show(111, lambda: bytearray(A).extend([1,v(("a"))]))
+f 1307 1319 129 <lambda>
+1321 130 show(112, lambda: bytearray(A).extend([1,300]))
+f 1322 1334 130 <lambda>
+1336 131 show(113, lambda: bytearray(A).insert(v("a"),1))
+f 1337 1349 131 <lambda>
+1351 132 show(114, lambda: bytearray(A).insert(1))
+f 1352 1363 132 <lambda>
+1365 133 show(115, lambda: bytearray(A).pop(9))
+f 1366 1376 133 <lambda>
+1378 134 show(116, lambda: bytearray().pop())
+f 1379 1385 134 <lambda>
+1387 135 show(117, lambda: bytearray(A).pop(v("a")))
+f 1388 1399 135 <lambda>
+1401 136 show(118, lambda: bytearray(A).remove(1))
+f 1402 1413 136 <lambda>
+1415 137 show(119, lambda: bytearray(A).remove(v("a")))
+f 1416 1428 137 <lambda>
+1430 138 show(120, lambda: bytearray(A).copy())
+f 1431 1440 138 <lambda>
+1442 139 show(121, lambda: bytearray(A).reverse())
+f 1443 1452 139 <lambda>
+1454 140 show(122, lambda: hash(bytearray(v(b"a"))))
+f 1455 1465 140 <lambda>
+1467 141 show(123, lambda: {bytearray(v(b"a")):1})
+f 1468 1478 141 <lambda>
+1480 142 show(124, lambda: {bytearray(v(b"a"))})
+f 1481 1491 142 <lambda>
+1493 143 show(125, lambda: format(v(b"a"),v(("5"))))
+f 1494 1503 143 <lambda>
+1505 144 show(126, lambda: format(v(b"a"),v((""))))
+f 1506 1515 144 <lambda>
+1517 145 show(127, lambda: v(("%s %r"))%(v(b"a"),v(b"b")))
+f 1518 1527 145 <lambda>
+1529 146 show(128, lambda: v(("%d"))%v(b"a"))
+f 1530 1538 146 <lambda>
+1540 147 show(129, lambda: -v(b"a"))
+f 1541 1548 147 <lambda>
+1550 148 show(130, lambda: A.islower())
+f 1551 1559 148 <lambda>
+1561 149 show(131, lambda: v(b"aBc").title())
+f 1562 1571 149 <lambda>
+1573 150 show(132, lambda: v(b"aBc").swapcase())
+f 1574 1583 150 <lambda>
+1585 151 show(133, lambda: v(b"aBc").capitalize())
+f 1586 1595 151 <lambda>
+1597 152 show(134, lambda: v(b"a\tb").expandtabs())
+f 1598 1607 152 <lambda>
+1609 153 show(135, lambda: v(b"a\nb\r\nc").splitlines())
+f 1610 1619 153 <lambda>
+1621 154 show(136, lambda: v(b"a\nb\r\nc").splitlines(True))
+f 1622 1631 154 <lambda>
+1633 155 show(137, lambda: A.translate(None,v(b"a")))
+f 1634 1643 155 <lambda>
+1645 156 show(138, lambda: A.translate(5))
+f 1646 1654 156 <lambda>
+1656 157 show(139, lambda: ord(v(b"a")))
+f 1657 1665 157 <lambda>
+1667 158 show(140, lambda: ord(v(b"ab")))
+f 1668 1676 158 <lambda>
+1678 159 show(141, lambda: A.isdigit())
+f 1679 1687 159 <lambda>
+1689 160 show(142, lambda: max(A))
+f 1690 1697 160 <lambda>
+1699 161 show(143, lambda: sorted(v(b"cab")))
+f 1700 1708 161 <lambda>
+1710 162 show(144, lambda: list(reversed(A)))
+f 1711 1720 162 <lambda>
+1722 163 show(145, lambda: A.find(v(b"b"),None,1.5))
+f 1723 1732 163 <lambda>
+1734 164 show(146, lambda: v(b"a").isalnum())
+f 1735 1744 164 <lambda>
+1746 165 show(147, lambda: str(A,v(("utf-8"))))
+f 1747 1755 165 <lambda>
+1757 166 show(148, lambda: str(A))
+f 1758 1765 166 <lambda>
+1767 167 show(149, lambda: v(("é")).encode())
+f 1768 1776 167 <lambda>
+1778 168 show(150, lambda: v(("é")).encode(v("ascii"),v(("replace"))))
+f 1779 1788 168 <lambda>
+1790 169 show(151, lambda: v(("é")).encode(v("ascii")))
+f 1791 1799 169 <lambda>
+1801 170 show(152, lambda: v(("é")).encode(1))
+f 1802 1810 170 <lambda>
+1812 171 show(153, lambda: [*v(b"ab")])
+f 1813 1821 171 <lambda>
+1823 172 show(154, lambda: A[v(("a")):])
+f 1824 1832 172 <lambda>
+1834 176 show(201, lambda: N.to_bytes())
+f 1835 1843 176 <lambda>
+1845 177 show(202, lambda: N.to_bytes(0))
+f 1846 1854 177 <lambda>
+1856 178 show(203, lambda: N.to_bytes(-1))
+f 1857 1865 178 <lambda>
+1867 179 show(204, lambda: v(300).to_bytes())
+f 1868 1876 179 <lambda>
+1878 180 show(205, lambda: v(-1).to_bytes())
+f 1879 1887 180 <lambda>
+1889 181 show(206, lambda: v(-1).to_bytes(2, "big", signed=True))
+f 1890 1898 181 <lambda>
+1900 182 show(207, lambda: N.to_bytes(v("a")))
+f 1901 1909 182 <lambda>
+1911 183 show(208, lambda: N.to_bytes(1, v(5)))
+f 1912 1921 183 <lambda>
+1923 184 show(209, lambda: N.to_bytes(1, "x"))
+f 1924 1932 184 <lambda>
+1934 185 show(210, lambda: N.to_bytes(1, "big", True))
+f 1935 1944 185 <lambda>
+1946 186 show(211, lambda: N.to_bytes(foo=1))
+f 1947 1954 186 <lambda>
+1956 187 show(212, lambda: N.to_bytes(length=2, byteorder="little"))
+f 1957 1965 187 <lambda>
+1967 188 show(213, lambda: v(True).to_bytes())
+f 1968 1976 188 <lambda>
+1978 189 show(214, lambda: I.from_bytes(b""))
+f 1979 1987 189 <lambda>
+1989 190 show(215, lambda: int.from_bytes(v(b"\xff\x00"), "little", signed=True))
+f 1990 2001 190 <lambda>
+2003 191 show(216, lambda: int.from_bytes(b"\xff\x00", signed=True))
+f 2004 2014 191 <lambda>
+2016 192 show(217, lambda: I.from_bytes(v("a")))
+f 2017 2025 192 <lambda>
+2027 193 show(218, lambda: I.from_bytes(v(5)))
+f 2028 2036 193 <lambda>
+2038 194 show(219, lambda: I.from_bytes(v([1, 2])))
+f 2039 2048 194 <lambda>
+2050 195 show(220, lambda: I.from_bytes(v([1, 300])))
+f 2051 2060 195 <lambda>
+2062 196 show(221, lambda: I.from_bytes(AA, "x"))
+f 2063 2071 196 <lambda>
+2073 197 show(222, lambda: I.from_bytes(AA, 5))
+f 2074 2082 197 <lambda>
+2084 198 show(223, lambda: I.from_bytes())
+f 2085 2093 198 <lambda>
+2095 199 show(224, lambda: I.from_bytes(AA, "big", True))
+f 2096 2105 199 <lambda>
+2107 200 show(225, lambda: I.from_bytes(bytes=AA, byteorder="big"))
+f 2108 2116 200 <lambda>
+2118 201 show(226, lambda: I.from_bytes(AA, foo=1))
+f 2119 2127 201 <lambda>
+2129 202 show(227, lambda: I.from_bytes(None))
+f 2130 2138 202 <lambda>
+2140 203 show(228, lambda: I.from_bytes(bytes(range(1, 30))))
+f 2141 2154 203 <lambda>
+2156 204 show(229, lambda: I.from_bytes(bytes(range(200, 230)), "little", signed=True))
+f 2157 2169 204 <lambda>
+2171 205 show(230, lambda: I.from_bytes((2**80 + 7).to_bytes(12, "little"), "little") == 2**80 + 7)
+f 2172 2195 205 <lambda>
+2197 206 show(231, lambda: v(bytes).fromhex("6162"))
+f 2198 2210 206 <lambda>
+2212 207 show(232, lambda: v(bytearray).fromhex("61 62"))
+f 2213 2225 207 <lambda>
+2227 208 show(233, lambda: v(bytes).fromhex("6"))
+f 2228 2240 208 <lambda>
+2242 209 show(234, lambda: v(bytes).fromhex(5))
+f 2243 2255 209 <lambda>
+2257 210 show(235, lambda: bytes.upper(AA))
+f 2258 2268 210 <lambda>
+2270 211 show(236, lambda: [f(AA) for f in (bytes.title, bytes.hex, bytearray)])
+f 2271 2298 211 <lambda>
+2301 0 
+2380 5 A = b"abc"
+2382 6 B = bytearray(b"abc")
+2386 20 show(1, lambda: v(b"a")+v(("s")))
+g 2390
+2391 20 show(1, lambda: v(b"a")+v(("s")))
+2394 21 show(2, lambda: v(b"a")+1)
+g 2398
+2399 21 show(2, lambda: v(b"a")+1)
+2402 22 show(3, lambda: bytearray(v(b"a"))+v(("s")))
+g 2406
+2407 22 show(3, lambda: bytearray(v(b"a"))+v(("s")))
+2410 23 show(4, lambda: bytearray(v(b"a"))+1)
+g 2414
+2415 23 show(4, lambda: bytearray(v(b"a"))+1)
+2418 24 show(5, lambda: 1+v(b"a"))
+g 2422
+2423 24 show(5, lambda: 1+v(b"a"))
+2426 25 show(6, lambda: v(("s"))+v(b"a"))
+g 2430
+2431 25 show(6, lambda: v(("s"))+v(b"a"))
+2434 26 show(7, lambda: v(b"a")+bytearray(v(b"b")))
+g 2438
+2439 26 show(7, lambda: v(b"a")+bytearray(v(b"b")))
+2442 27 show(8, lambda: bytearray(v(b"b"))+v(b"a"))
+g 2446
+2447 27 show(8, lambda: bytearray(v(b"b"))+v(b"a"))
+2450 28 show(9, lambda: v(b"a")*v(("x")))
+g 2454
+2455 28 show(9, lambda: v(b"a")*v(("x")))
+2458 29 show(10, lambda: v(b"a")*1.5)
+g 2462
+2463 29 show(10, lambda: v(b"a")*1.5)
+2466 30 show(11, lambda: v(b"a")*-1)
+g 2470
+2471 30 show(11, lambda: v(b"a")*-1)
+2474 31 show(12, lambda: v(b"a")-v(b"b"))
+g 2478
+2479 31 show(12, lambda: v(b"a")-v(b"b"))
+2482 32 show(13, lambda: A[v(("a"))])
+g 2486
+2487 32 show(13, lambda: A[v(("a"))])
+2490 33 show(14, lambda: bytearray(A)[v(("a"))])
+g 2494
+2495 33 show(14, lambda: bytearray(A)[v(("a"))])
+2498 34 show(15, lambda: A[9])
+g 2502
+2503 34 show(15, lambda: A[9])
+2506 35 show(16, lambda: bytearray(A)[9])
+g 2510
+2511 35 show(16, lambda: bytearray(A)[9])
+2514 36 show(17, lambda: A[2**70])
+g 2518
+2519 36 show(17, lambda: A[2**70])
+2522 37 show(18, lambda: v(("s")) in A)
+g 2526
+2527 37 show(18, lambda: v(("s")) in A)
+2530 38 show(19, lambda: 300 in A)
+g 2534
+2535 38 show(19, lambda: 300 in A)
+2538 39 show(20, lambda: 98 in A)
+g 2542
+2543 39 show(20, lambda: 98 in A)
+2546 40 show(21, lambda: 1.5 in A)
+g 2550
+2551 40 show(21, lambda: 1.5 in A)
+2554 41 show(22, lambda: None in A)
+g 2558
+2559 41 show(22, lambda: None in A)
+2562 42 show(23, lambda: v(b"a")<v(("s")))
+g 2566
+2567 42 show(23, lambda: v(b"a")<v(("s")))
+2570 43 show(24, lambda: v(b"a")<bytearray(v(b"b")))
+g 2574
+2575 43 show(24, lambda: v(b"a")<bytearray(v(b"b")))
+2578 44 show(25, lambda: v(b"a")==v(("a")))
+g 2582
+2583 44 show(25, lambda: v(b"a")==v(("a")))
+2586 45 show(26, lambda: int(v(b"12")))
+g 2590
+2591 45 show(26, lambda: int(v(b"12")))
+2594 46 show(27, lambda: int(v(b"x")))
+g 2598
+2599 46 show(27, lambda: int(v(b"x")))
+2602 47 show(28, lambda: int(bytearray(v(b"x"))))
+g 2606
+2607 47 show(28, lambda: int(bytearray(v(b"x"))))
+2610 48 show(29, lambda: float(v(b"1.5")))
+g 2614
+2615 48 show(29, lambda: float(v(b"1.5")))
+2618 49 show(30, lambda: float(v(b"x")))
+g 2622
+2623 49 show(30, lambda: float(v(b"x")))
+2626 50 show(31, lambda: float(bytearray(v(b"x"))))
+g 2630
+2631 50 show(31, lambda: float(bytearray(v(b"x"))))
+2634 51 show(32, lambda: A.find(v("a")))
+g 2638
+2639 51 show(32, lambda: A.find(v("a")))
+2642 52 show(33, lambda: A.find(300))
+g 2646
+2647 52 show(33, lambda: A.find(300))
+2650 53 show(34, lambda: A.find(1.5))
+g 2654
+2655 53 show(34, lambda: A.find(1.5))
+2658 54 show(35, lambda: A.index(v(b"z")))
+g 2662
+2663 54 show(35, lambda: A.index(v(b"z")))
+2666 55 show(36, lambda: A.rindex(v(b"z")))
+g 2670
+2671 55 show(36, lambda: A.rindex(v(b"z")))
+2674 56 show(37, lambda: A.count(None))
+g 2678
+2679 56 show(37, lambda: A.count(None))
+2682 57 show(38, lambda: A.startswith(v("a")))
+g 2686
+2687 57 show(38, lambda: A.startswith(v("a")))
+2690 58 show(39, lambda: A.startswith((v(b"x"),v(b"a"))))
+g 2694
+2695 58 show(39, lambda: A.startswith((v(b"x"),v(b"a"))))
+2698 59 show(40, lambda: A.startswith((v(b"x"),v(("a")))))
+g 2702
+2703 59 show(40, lambda: A.startswith((v(b"x"),v(("a")))))
+2706 60 show(41, lambda: A.startswith(97))
+g 2710
+2711 60 show(41, lambda: A.startswith(97))
+2714 61 show(42, lambda: A.strip(v("a")))
+g 2718
+2719 61 show(42, lambda: A.strip(v("a")))
+2722 62 show(43, lambda: A.strip(1))
+g 2726
+2727 62 show(43, lambda: A.strip(1))
+2730 63 show(44, lambda: A.split(v("a")))
+g 2734
+2735 63 show(44, lambda: A.split(v("a")))
+2738 64 show(45, lambda: A.split(v(b"")))
+g 2742
+2743 64 show(45, lambda: A.split(v(b"")))
+2746 65 show(46, lambda: A.split(None,1.5))
+g 2750
+2751 65 show(46, lambda: A.split(None,1.5))
+2754 66 show(47, lambda: A.split(sep=v(b"b"),maxsplit=0))
+g 2758
+2759 66 show(47, lambda: A.split(sep=v(b"b"),maxsplit=0))
+2762 67 show(48, lambda: A.split(foo=1))
+g 2766
+2767 67 show(48, lambda: A.split(foo=1))
+2770 68 show(49, lambda: A.rsplit(v(b"b")))
+g 2774
+2775 68 show(49, lambda: A.rsplit(v(b"b")))
+2778 69 show(50, lambda: A.replace(v("a"),v(b"b")))
+g 2782
+2783 69 show(50, lambda: A.replace(v("a"),v(b"b")))
+2786 70 show(51, lambda: A.replace(v(b"a"),1))
+g 2790
+2791 70 show(51, lambda: A.replace(v(b"a"),1))
+2794 71 show(52, lambda: A.replace(v(b"a")))
+g 2798
+2799 71 show(52, lambda: A.replace(v(b"a")))
+2802 72 show(53, lambda: A.replace(v(b"a"),v(b"b"),count=1))
+g 2806
+2807 72 show(53, lambda: A.replace(v(b"a"),v(b"b"),count=1))
+2810 73 show(54, lambda: v(b",v((").join([v(b"))a"),v(("b"))]))
+g 2814
+2815 73 show(54, lambda: v(b",v((").join([v(b"))a"),v(("b"))]))
+2818 74 show(55, lambda: v(b",").join(5))
+g 2822
+2823 74 show(55, lambda: v(b",").join(5))
+2826 75 show(56, lambda: v(b",").join([1]))
+g 2830
+2831 75 show(56, lambda: v(b",").join([1]))
+2834 76 show(57, lambda: v(b",v((").join("))ab"))
+g 2838
+2839 76 show(57, lambda: v(b",v((").join("))ab"))
+2842 77 show(58, lambda: A.partition(v("a")))
+g 2846
+2847 77 show(58, lambda: A.partition(v("a")))
+2850 78 show(59, lambda: A.partition(v(b"")))
+g 2854
+2855 78 show(59, lambda: A.partition(v(b"")))
+2858 79 show(60, lambda: A.partition(v(b"b")))
+g 2862
+2863 79 show(60, lambda: A.partition(v(b"b")))
+2866 80 show(61, lambda: A.removeprefix(v("a")))
+g 2870
+2871 80 show(61, lambda: A.removeprefix(v("a")))
+2874 81 show(62, lambda: A.center(v("a")))
+g 2878
+2879 81 show(62, lambda: A.center(v("a")))
+2882 82 show(63, lambda: A.center(6,v(("x"))))
+g 2886
+2887 82 show(63, lambda: A.center(6,v(("x"))))
+2890 83 show(64, lambda: A.center(6,v(b"xy")))
+g 2894
+2895 83 show(64, lambda: A.center(6,v(b"xy")))
+2898 84 show(65, lambda: A.center(7,v(b"x")))
+g 2902
+2903 84 show(65, lambda: A.center(7,v(b"x")))
+2906 85 show(66, lambda: A.center(6))
+g 2910
+2911 85 show(66, lambda: A.center(6))
+2914 86 show(67, lambda: v(b"ab").center(5,v(b".")))
+g 2918
+2919 86 show(67, lambda: v(b"ab").center(5,v(b".")))
+2922 87 show(68, lambda: A.zfill(v("a")))
+g 2926
+2927 87 show(68, lambda: A.zfill(v("a")))
+2930 88 show(69, lambda: v(b"-5").zfill(5))
+g 2934
+2935 88 show(69, lambda: v(b"-5").zfill(5))
+2938 89 show(70, lambda: A.hex(v(":")))
+g 2942
+2943 89 show(70, lambda: A.hex(v(":")))
+2946 90 show(71, lambda: v(b"abcde").hex(v(":"),2))
+g 2950
+2951 90 show(71, lambda: v(b"abcde").hex(v(":"),2))
+2954 91 show(72, lambda: v(b"abcde").hex(v(b":"),-2))
+g 2958
+2959 91 show(72, lambda: v(b"abcde").hex(v(b":"),-2))
+2962 92 show(73, lambda: A.hex(v("ab")))
+g 2966
+2967 92 show(73, lambda: A.hex(v("ab")))
+2970 93 show(74, lambda: A.hex(1))
+g 2974
+2975 93 show(74, lambda: A.hex(1))
+2978 94 show(75, lambda: A.decode())
+g 2982
+2983 94 show(75, lambda: A.decode())
+2986 95 show(76, lambda: A.decode(v("ascii"),v(("strict"))))
+g 2990
+2991 95 show(76, lambda: A.decode(v("ascii"),v(("strict"))))
+2994 96 show(77, lambda: A.decode(encoding=v(("latin-1"))))
+g 2998
+2999 96 show(77, lambda: A.decode(encoding=v(("latin-1"))))
+3002 97 show(78, lambda: A.decode(1))
+g 3006
+3007 97 show(78, lambda: A.decode(1))
+3010 98 show(79, lambda: A.decode(v("nope")))
+g 3014
+3015 98 show(79, lambda: A.decode(v("nope")))
+3018 99 show(80, lambda: A.upper(1))
+g 3022
+3023 99 show(80, lambda: A.upper(1))
+3026 100 show(81, lambda: A.foo())
+g 3030
+3031 100 show(81, lambda: A.foo())
+3034 101 show(82, lambda: A.append(1))
+g 3038
+3039 101 show(82, lambda: A.append(1))
+3042 102 show(83, lambda: bytes(v(3)))
+g 3046
+3047 102 show(83, lambda: bytes(v(3)))
+3050 103 show(84, lambda: bytes(v(-1)))
+g 3054
+3055 103 show(84, lambda: bytes(v(-1)))
+3058 104 show(85, lambda: bytearray(v(-1)))
+g 3062
+3063 104 show(85, lambda: bytearray(v(-1)))
+3066 105 show(86, lambda: bytes(v("s")))
+g 3070
+3071 105 show(86, lambda: bytes(v("s")))
+3074 106 show(87, lambda: bytearray(v("s")))
+g 3078
+3079 106 show(87, lambda: bytearray(v("s")))
+3082 107 show(88, lambda: bytes(v(1.5)))
+g 3086
+3087 107 show(88, lambda: bytes(v(1.5)))
+3090 108 show(89, lambda: bytearray(v(1.5)))
+g 3094
+3095 108 show(89, lambda: bytearray(v(1.5)))
+3098 109 show(90, lambda: bytes(v(None)))
+g 3102
+3103 109 show(90, lambda: bytes(v(None)))
+3106 110 show(91, lambda: bytearray(v(None)))
+g 3110
+3111 110 show(91, lambda: bytearray(v(None)))
+3114 111 show(92, lambda: bytes(v([1,v(("a"))])))
+g 3118
+3119 111 show(92, lambda: bytes(v([1,v(("a"))])))
+3122 112 show(93, lambda: bytearray(v([1,v(("a"))])))
+g 3126
+3127 112 show(93, lambda: bytearray(v([1,v(("a"))])))
+3130 113 show(94, lambda: bytes(v([1,300])))
+g 3134
+3135 113 show(94, lambda: bytes(v([1,300])))
+3138 114 show(95, lambda: bytearray(v([1,300])))
+g 3142
+3143 114 show(95, lambda: bytearray(v([1,300])))
+3146 115 show(96, lambda: bytes(v("é"),v(("utf-8"))))
+g 3150
+3151 115 show(96, lambda: bytes(v("é"),v(("utf-8"))))
+3154 116 show(97, lambda: bytes(v("é"),v(("utf-8")),v(("strict"))))
+g 3158
+3159 116 show(97, lambda: bytes(v("é"),v(("utf-8")),v(("strict"))))
+3162 117 show(98, lambda: bytes(v("é"),encoding=v(("ascii"))))
+g 3166
+3167 117 show(98, lambda: bytes(v("é"),encoding=v(("ascii"))))
+3170 118 show(99, lambda: bytes(v(b"a"),v(("utf-8"))))
+g 3174
+3175 118 show(99, lambda: bytes(v(b"a"),v(("utf-8"))))
+3178 119 show(100, lambda: bytes(v(1),2,3,4))
+g 3182
+3183 119 show(100, lambda: bytes(v(1),2,3,4))
+3186 120 show(101, lambda: bytes(source=v(b"a")))
+g 3190
+3191 120 show(101, lambda: bytes(source=v(b"a")))
+3194 121 show(103, lambda: bytes(encoding=v(("utf-8"))))
+g 3198
+3199 121 show(103, lambda: bytes(encoding=v(("utf-8"))))
+3202 122 show(104, lambda: bytes(v(True)))
+g 3206
+3207 122 show(104, lambda: bytes(v(True)))
+3210 123 show(105, lambda: bytes(v({1:2})))
+g 3214
+3215 123 show(105, lambda: bytes(v({1:2})))
+3218 124 show(106, lambda: bytearray(A).append(v("a")))
+g 3222
+3223 124 show(106, lambda: bytearray(A).append(v("a")))
+3226 125 show(107, lambda: bytearray(A).append(300))
+g 3230
+3231 125 show(107, lambda: bytearray(A).append(300))
+3234 126 show(108, lambda: bytearray(A).append(v(b"a")))
+g 3238
+3239 126 show(108, lambda: bytearray(A).append(v(b"a")))
+3242 127 show(109, lambda: bytearray(A).extend(v("ab")))
+g 3246
+3247 127 show(109, lambda: bytearray(A).extend(v("ab")))
+3250 128 show(110, lambda: bytearray(A).extend(5))
+g 3254
+3255 128 show(110, lambda: bytearray(A).extend(5))
+3258 129 show(111, lambda: bytearray(A).extend([1,v(("a"))]))
+g 3262
+3263 129 show(111, lambda: bytearray(A).extend([1,v(("a"))]))
+3266 130 show(112, lambda: bytearray(A).extend([1,300]))
+g 3270
+3271 130 show(112, lambda: bytearray(A).extend([1,300]))
+3274 131 show(113, lambda: bytearray(A).insert(v("a"),1))
+g 3278
+3279 131 show(113, lambda: bytearray(A).insert(v("a"),1))
+3282 132 show(114, lambda: bytearray(A).insert(1))
+g 3286
+3287 132 show(114, lambda: bytearray(A).insert(1))
+3290 133 show(115, lambda: bytearray(A).pop(9))
+g 3294
+3295 133 show(115, lambda: bytearray(A).pop(9))
+3298 134 show(116, lambda: bytearray().pop())
+g 3302
+3303 134 show(116, lambda: bytearray().pop())
+3306 135 show(117, lambda: bytearray(A).pop(v("a")))
+g 3310
+3311 135 show(117, lambda: bytearray(A).pop(v("a")))
+3314 136 show(118, lambda: bytearray(A).remove(1))
+g 3318
+3319 136 show(118, lambda: bytearray(A).remove(1))
+3322 137 show(119, lambda: bytearray(A).remove(v("a")))
+g 3326
+3327 137 show(119, lambda: bytearray(A).remove(v("a")))
+3330 138 show(120, lambda: bytearray(A).copy())
+g 3334
+3335 138 show(120, lambda: bytearray(A).copy())
+3338 139 show(121, lambda: bytearray(A).reverse())
+g 3342
+3343 139 show(121, lambda: bytearray(A).reverse())
+3346 140 show(122, lambda: hash(bytearray(v(b"a"))))
+g 3350
+3351 140 show(122, lambda: hash(bytearray(v(b"a"))))
+3354 141 show(123, lambda: {bytearray(v(b"a")):1})
+g 3358
+3359 141 show(123, lambda: {bytearray(v(b"a")):1})
+3362 142 show(124, lambda: {bytearray(v(b"a"))})
+g 3366
+3367 142 show(124, lambda: {bytearray(v(b"a"))})
+3370 143 show(125, lambda: format(v(b"a"),v(("5"))))
+g 3374
+3375 143 show(125, lambda: format(v(b"a"),v(("5"))))
+3378 144 show(126, lambda: format(v(b"a"),v((""))))
+g 3382
+3383 144 show(126, lambda: format(v(b"a"),v((""))))
+3386 145 show(127, lambda: v(("%s %r"))%(v(b"a"),v(b"b")))
+g 3390
+3391 145 show(127, lambda: v(("%s %r"))%(v(b"a"),v(b"b")))
+3394 146 show(128, lambda: v(("%d"))%v(b"a"))
+g 3398
+3399 146 show(128, lambda: v(("%d"))%v(b"a"))
+3402 147 show(129, lambda: -v(b"a"))
+g 3406
+3407 147 show(129, lambda: -v(b"a"))
+3410 148 show(130, lambda: A.islower())
+g 3414
+3415 148 show(130, lambda: A.islower())
+3418 149 show(131, lambda: v(b"aBc").title())
+g 3422
+3423 149 show(131, lambda: v(b"aBc").title())
+3426 150 show(132, lambda: v(b"aBc").swapcase())
+g 3430
+3431 150 show(132, lambda: v(b"aBc").swapcase())
+3434 151 show(133, lambda: v(b"aBc").capitalize())
+g 3438
+3439 151 show(133, lambda: v(b"aBc").capitalize())
+3442 152 show(134, lambda: v(b"a\tb").expandtabs())
+g 3446
+3447 152 show(134, lambda: v(b"a\tb").expandtabs())
+3450 153 show(135, lambda: v(b"a\nb\r\nc").splitlines())
+g 3454
+3455 153 show(135, lambda: v(b"a\nb\r\nc").splitlines())
+3458 154 show(136, lambda: v(b"a\nb\r\nc").splitlines(True))
+g 3462
+3463 154 show(136, lambda: v(b"a\nb\r\nc").splitlines(True))
+3466 155 show(137, lambda: A.translate(None,v(b"a")))
+g 3470
+3471 155 show(137, lambda: A.translate(None,v(b"a")))
+3474 156 show(138, lambda: A.translate(5))
+g 3478
+3479 156 show(138, lambda: A.translate(5))
+3482 157 show(139, lambda: ord(v(b"a")))
+g 3486
+3487 157 show(139, lambda: ord(v(b"a")))
+3490 158 show(140, lambda: ord(v(b"ab")))
+g 3494
+3495 158 show(140, lambda: ord(v(b"ab")))
+3498 159 show(141, lambda: A.isdigit())
+g 3502
+3503 159 show(141, lambda: A.isdigit())
+3506 160 show(142, lambda: max(A))
+g 3510
+3511 160 show(142, lambda: max(A))
+3514 161 show(143, lambda: sorted(v(b"cab")))
+g 3518
+3519 161 show(143, lambda: sorted(v(b"cab")))
+3522 162 show(144, lambda: list(reversed(A)))
+g 3526
+3527 162 show(144, lambda: list(reversed(A)))
+3530 163 show(145, lambda: A.find(v(b"b"),None,1.5))
+g 3534
+3535 163 show(145, lambda: A.find(v(b"b"),None,1.5))
+3538 164 show(146, lambda: v(b"a").isalnum())
+g 3542
+3543 164 show(146, lambda: v(b"a").isalnum())
+3546 165 show(147, lambda: str(A,v(("utf-8"))))
+g 3550
+3551 165 show(147, lambda: str(A,v(("utf-8"))))
+3554 166 show(148, lambda: str(A))
+g 3558
+3559 166 show(148, lambda: str(A))
+3562 167 show(149, lambda: v(("é")).encode())
+g 3566
+3567 167 show(149, lambda: v(("é")).encode())
+3570 168 show(150, lambda: v(("é")).encode(v("ascii"),v(("replace"))))
+g 3574
+3575 168 show(150, lambda: v(("é")).encode(v("ascii"),v(("replace"))))
+3578 169 show(151, lambda: v(("é")).encode(v("ascii")))
+g 3582
+3583 169 show(151, lambda: v(("é")).encode(v("ascii")))
+3586 170 show(152, lambda: v(("é")).encode(1))
+g 3590
+3591 170 show(152, lambda: v(("é")).encode(1))
+3594 171 show(153, lambda: [*v(b"ab")])
+g 3598
+3599 171 show(153, lambda: [*v(b"ab")])
+3602 172 show(154, lambda: A[v(("a")):])
+g 3606
+3607 172 show(154, lambda: A[v(("a")):])
+3609 173 AA = v(b"a")
+3611 174 N = v(5)
+3614 175 I = v(int)
+3618 176 show(201, lambda: N.to_bytes())
+g 3622
+3623 176 show(201, lambda: N.to_bytes())
+3626 177 show(202, lambda: N.to_bytes(0))
+g 3630
+3631 177 show(202, lambda: N.to_bytes(0))
+3634 178 show(203, lambda: N.to_bytes(-1))
+g 3638
+3639 178 show(203, lambda: N.to_bytes(-1))
+3642 179 show(204, lambda: v(300).to_bytes())
+g 3646
+3647 179 show(204, lambda: v(300).to_bytes())
+3650 180 show(205, lambda: v(-1).to_bytes())
+g 3654
+3655 180 show(205, lambda: v(-1).to_bytes())
+3658 181 show(206, lambda: v(-1).to_bytes(2, "big", signed=True))
+g 3662
+3663 181 show(206, lambda: v(-1).to_bytes(2, "big", signed=True))
+3666 182 show(207, lambda: N.to_bytes(v("a")))
+g 3670
+3671 182 show(207, lambda: N.to_bytes(v("a")))
+3674 183 show(208, lambda: N.to_bytes(1, v(5)))
+g 3678
+3679 183 show(208, lambda: N.to_bytes(1, v(5)))
+3682 184 show(209, lambda: N.to_bytes(1, "x"))
+g 3686
+3687 184 show(209, lambda: N.to_bytes(1, "x"))
+3690 185 show(210, lambda: N.to_bytes(1, "big", True))
+g 3694
+3695 185 show(210, lambda: N.to_bytes(1, "big", True))
+3698 186 show(211, lambda: N.to_bytes(foo=1))
+g 3702
+3703 186 show(211, lambda: N.to_bytes(foo=1))
+3706 187 show(212, lambda: N.to_bytes(length=2, byteorder="little"))
+g 3710
+3711 187 show(212, lambda: N.to_bytes(length=2, byteorder="little"))
+3714 188 show(213, lambda: v(True).to_bytes())
+g 3718
+3719 188 show(213, lambda: v(True).to_bytes())
+3722 189 show(214, lambda: I.from_bytes(b""))
+g 3726
+3727 189 show(214, lambda: I.from_bytes(b""))
+3730 190 show(215, lambda: int.from_bytes(v(b"\xff\x00"), "little", signed=True))
+g 3734
+3735 190 show(215, lambda: int.from_bytes(v(b"\xff\x00"), "little", signed=True))
+3738 191 show(216, lambda: int.from_bytes(b"\xff\x00", signed=True))
+g 3742
+3743 191 show(216, lambda: int.from_bytes(b"\xff\x00", signed=True))
+3746 192 show(217, lambda: I.from_bytes(v("a")))
+g 3750
+3751 192 show(217, lambda: I.from_bytes(v("a")))
+3754 193 show(218, lambda: I.from_bytes(v(5)))
+g 3758
+3759 193 show(218, lambda: I.from_bytes(v(5)))
+3762 194 show(219, lambda: I.from_bytes(v([1, 2])))
+g 3766
+3767 194 show(219, lambda: I.from_bytes(v([1, 2])))
+3770 195 show(220, lambda: I.from_bytes(v([1, 300])))
+g 3774
+3775 195 show(220, lambda: I.from_bytes(v([1, 300])))
+3778 196 show(221, lambda: I.from_bytes(AA, "x"))
+g 3782
+3783 196 show(221, lambda: I.from_bytes(AA, "x"))
+3786 197 show(222, lambda: I.from_bytes(AA, 5))
+g 3790
+3791 197 show(222, lambda: I.from_bytes(AA, 5))
+3794 198 show(223, lambda: I.from_bytes())
+g 3798
+3799 198 show(223, lambda: I.from_bytes())
+3802 199 show(224, lambda: I.from_bytes(AA, "big", True))
+g 3806
+3807 199 show(224, lambda: I.from_bytes(AA, "big", True))
+3810 200 show(225, lambda: I.from_bytes(bytes=AA, byteorder="big"))
+g 3814
+3815 200 show(225, lambda: I.from_bytes(bytes=AA, byteorder="big"))
+3818 201 show(226, lambda: I.from_bytes(AA, foo=1))
+g 3822
+3823 201 show(226, lambda: I.from_bytes(AA, foo=1))
+3826 202 show(227, lambda: I.from_bytes(None))
+g 3830
+3831 202 show(227, lambda: I.from_bytes(None))
+3834 203 show(228, lambda: I.from_bytes(bytes(range(1, 30))))
+g 3838
+3839 203 show(228, lambda: I.from_bytes(bytes(range(1, 30))))
+3842 204 show(229, lambda: I.from_bytes(bytes(range(200, 230)), "little", signed=True))
+g 3846
+3847 204 show(229, lambda: I.from_bytes(bytes(range(200, 230)), "little", signed=True))
+3851 205 show(230, lambda: I.from_bytes((2**80 + 7).to_bytes(12, "little"), "little") == 2**80 + 7)
+g 3855
+3856 205 show(230, lambda: I.from_bytes((2**80 + 7).to_bytes(12, "little"), "little") == 2**80 + 7)
+3859 206 show(231, lambda: v(bytes).fromhex("6162"))
+g 3863
+3864 206 show(231, lambda: v(bytes).fromhex("6162"))
+3867 207 show(232, lambda: v(bytearray).fromhex("61 62"))
+g 3871
+3872 207 show(232, lambda: v(bytearray).fromhex("61 62"))
+3875 208 show(233, lambda: v(bytes).fromhex("6"))
+g 3879
+3880 208 show(233, lambda: v(bytes).fromhex("6"))
+3883 209 show(234, lambda: v(bytes).fromhex(5))
+g 3887
+3888 209 show(234, lambda: v(bytes).fromhex(5))
+3891 210 show(235, lambda: bytes.upper(AA))
+g 3895
+3896 210 show(235, lambda: bytes.upper(AA))
+3899 211 show(236, lambda: [f(AA) for f in (bytes.title, bytes.hex, bytearray)])
+g 3903
+3904 211 show(236, lambda: [f(AA) for f in (bytes.title, bytes.hex, bytearray)])
+f 2302 3954 1 <module>
+3958 0 

@@ -42,7 +42,8 @@ constexpr const char* snk_file_ = "dyn_compressed_files.py";
 // L13: def attempt(what, call):
 void attempt(Any what, Any call)
 {
-    SNK_DEF("attempt", 13, void);  SNK_ROOTS(what, call, (Any) tmp_1, (str) snk_u, (str) tmp_2);
+    SNK_DEF("attempt", 13, void);
+    SNK_ROOTS(what, call, (Any) tmp_1, (str) print_arg1, (str) print_text0, (str) print_text2);
 
     SNK_TRY {
         // L15: print(what, call())
@@ -50,9 +51,11 @@ void attempt(Any what, Any call)
         py::print(what, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(15);
     } SNK_EXCEPT_OF(Exception, (ValueError, OSError), e) {
         // L17: print(what, type(e).__name__, e)
-        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
-        py::print(what, snk_u, tmp_2);  SNK_DROP(snk_u, tmp_2); SNK_CHECK_GC(17);
+        str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
+        str print_text0 = py::format(what);  SNK_KEEP(print_text0); SNK_GC();
+        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(17);
+        py::print(print_text0, print_arg1, print_text2);
+                SNK_DROP(print_arg1, print_text0, print_text2); SNK_CHECK_GC(17);
     } SNK_END_TRY
 }
 

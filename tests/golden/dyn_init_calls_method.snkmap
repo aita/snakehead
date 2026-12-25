@@ -170,23 +170,23 @@ l 431 432
 434 44 print(e)
 l 433 436
 438 45 print(hasattr(t, "cache"), hasattr(t, "other"))
-446 54 all = []
-450 87 s = Sub(3)
-453 88 print(s.extra, s.count, s.items)
-461 89 Reg(1)
-463 90 print(len(Reg.all), Reg.all[0] is s)
-471 104 print(Num(4).cb())
-479 116 print(C(True).late, C(False).end)
-486 117 try:
-488 118 print(C(False).late)
-l 487 492
-494 120 print(e)
-l 493 496
-499 139 print(A(1).x, A(2).done)
-506 140 try:
-507 141 B()
-l 507 508
-510 143 print(e)
-l 509 512
-f 386 513 1 <module>
-517 0 
+447 54 all = []
+451 87 s = Sub(3)
+454 88 print(s.extra, s.count, s.items)
+462 89 Reg(1)
+464 90 print(len(Reg.all), Reg.all[0] is s)
+472 104 print(Num(4).cb())
+480 116 print(C(True).late, C(False).end)
+489 117 try:
+491 118 print(C(False).late)
+l 490 495
+497 120 print(e)
+l 496 499
+502 139 print(A(1).x, A(2).done)
+511 140 try:
+512 141 B()
+l 512 513
+515 143 print(e)
+l 514 517
+f 386 518 1 <module>
+522 0 

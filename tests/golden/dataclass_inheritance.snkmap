@@ -77,4 +77,4 @@ f 314 321 92 show
 411 112 root = Node(1)
 412 113 leaf = Leaf(2, root, 0.5)
 415 114 print(leaf, leaf.parent, Leaf(3, leaf))
-f 325 421 96 main
+f 325 425 96 main

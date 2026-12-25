@@ -533,7 +533,7 @@ void snk_h_top()
             (Int) print_arg8, (Vec<std::int8_t>*) print_arg0_2, (Vec<std::int8_t>*) print_arg1_2,
             (Vec<double>*) print_arg0_3, (Vec<std::int32_t>*) print_arg0_4, (Grid*) grid_1,
             (Vec<std::uint8_t>*) item_1, (Vec<Int>*) twice_2, (Vec<Int>*) print_arg0_5,
-            (Vec<double>*) print_arg1_5, (Vec<Int>*) print_arg2_4);
+            (Vec<double>*) print_arg1_5, (Vec<Int>*) print_arg2_5);
 
     py::stack<Vec<Int>> vec_obj;  SNK_KEEP(vec_obj);
     py::stack<Grid> grid_obj;  SNK_KEEP(grid_obj);
@@ -614,9 +614,10 @@ void snk_h_top()
     // L88: print(p.at, p.push(), p)
     Vec<double>* print_arg0_3 = numeric_class::p->at;  SNK_KEEP(print_arg0_3);
     Vec<double>* print_arg1_3 = numeric_class::p->push();  SNK_CHECK(88);
+    Body<double>* print_arg2_3 = numeric_class::p;
     str print_text0_3 = print_arg0_3->str_();  SNK_DROP(print_arg0_3); SNK_CHECK(88);
     str print_text1_3 = print_arg1_3->str_();  SNK_CHECK(88);
-    str print_text2_2 = numeric_class::p->str_();  SNK_CHECK(88);
+    str print_text2_2 = print_arg2_3->str_();  SNK_CHECK(88);
     py::print(print_text0_3, print_text1_3, print_text2_2);  SNK_CHECK_GC(88);
     numeric_class::q = py::stored_global<Body<std::int32_t>*>(
             py::init_rooted(py::make<Body<std::int32_t>>(),
@@ -634,9 +635,9 @@ void snk_h_top()
     Grid* grid_1 = py::init_rooted(grid_obj.make());  SNK_KEEP(grid_1); SNK_CHECK_GC(91);
     Vec<std::uint8_t>* item_1 = nullptr;
     SNK_REQUIRE(grid_1->cells.item(0, item_1), 91);  SNK_KEEP(item_1); SNK_DROP(grid_1);
-    Vec<std::uint8_t>* print_arg2_3 = item_1->twice();  SNK_DROP(item_1); SNK_CHECK(91);
+    Vec<std::uint8_t>* print_arg2_4 = item_1->twice();  SNK_DROP(item_1); SNK_CHECK(91);
     str print_text0_4 = print_arg0_4->str_();  SNK_DROP(print_arg0_4); SNK_CHECK(91);
-    str print_text2_3 = print_arg2_3->str_();  SNK_CHECK(91);
+    str print_text2_3 = print_arg2_4->str_();  SNK_CHECK(91);
     py::print(print_text0_4, print_arg1_4, print_text2_3);  SNK_CHECK_GC(91);
     // L92: print(total([a, a.twice()], Vec(0, 0)), total([b], b), Vec(10**20, 1).twice())
     // L92: print(total([a, a.twice()], Vec(0, 0)), total([b], b), Vec(10**20, 1).twice())
@@ -646,14 +647,14 @@ void snk_h_top()
             SNK_KEEP(print_arg0_5); SNK_DROP(twice_2); SNK_CHECK(92);
     Vec<double>* print_arg1_5 = numeric_class::total<double>(list<Vec<double>*>{numeric_class::b},
             numeric_class::b);  SNK_KEEP(print_arg1_5); SNK_CHECK(92);
-    Vec<Int>* print_arg2_4 = py::init(vec_obj_1.make(),
+    Vec<Int>* print_arg2_5 = py::init(vec_obj_1.make(),
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {588251136u, 790460597u, 86u}}; return py::bigint::constant_int(k); }()),
-            1)->twice();  SNK_KEEP(print_arg2_4); SNK_CHECK_GC(92);
+            1)->twice();  SNK_KEEP(print_arg2_5); SNK_CHECK_GC(92);
     str print_text0_5 = print_arg0_5->str_();  SNK_DROP(print_arg0_5); SNK_CHECK(92);
     str print_text1_4 = print_arg1_5->str_();  SNK_DROP(print_arg1_5); SNK_CHECK(92);
-    str print_text2_4 = print_arg2_4->str_();  SNK_DROP(print_arg2_4); SNK_CHECK(92);
+    str print_text2_4 = print_arg2_5->str_();  SNK_DROP(print_arg2_5); SNK_CHECK(92);
     py::print(print_text0_5, print_text1_4, print_text2_4);  SNK_CHECK_GC(92);
 }
 

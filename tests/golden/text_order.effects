@@ -1,0 +1,9 @@
+Shown.__init__: noraise; noalloc
+Shown.__repr__: noraise; may allocate: line 14 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Shown.text: noraise; may allocate: line 20 calls Shown.__format__, which allocates a str (line 7)
+Holder.__init__: noraise; may allocate: line 31 allocates a Shown object (it escapes: stored in a field at line 31)
+Swap.__init__: noraise; noalloc
+Swap.__str__: noraise; may allocate: line 42 makes an int that has no range (`self.h.s.x` is a field of plain int), which may be a big int, which allocates
+Pop.__str__: noraise; may allocate: line 73 appends to a list, which can allocate
+$init: may raise IndexError; may allocate: line 49 allocates a Shown object (it escapes: stored in a module variable at line 49)
+$start: may raise IndexError; may allocate: line 49 calls $init, which allocates a Shown object (it escapes: stored in a module variable at line 49) (line 49)

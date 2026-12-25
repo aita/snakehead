@@ -59,18 +59,19 @@ SNK_SMALL Int Out::write(str s)
 }
 
 // L22: def keep(r: log.Record) -> None:
-SNK_SMALL void keep(::snk::_snakehead_log::Record* r)
+void keep(::snk::_snakehead_log::Record* r)
 {
     SNK_DEF("keep", 22, void);
 
     // L23: print(r.level, r.logger, r.msg, sorted(r.values), r.line)
-    Int snk_u = r->level;
-    str snk_u_1 = r->logger;
-    str snk_u_2 = r->msg;  SNK_ROOTS(r, snk_u, snk_u_1, snk_u_2, (Any) tmp_1);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(r->values)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
-    py::print(snk_u, snk_u_1, snk_u_2, tmp_1, r->line);
-            SNK_DROP(r, snk_u_1, snk_u_2, tmp_1); SNK_CHECK_GC(23);
+    Int held23 = r->level;
+    str held23_2 = r->logger;
+    str held23_3 = r->msg;  SNK_ROOTS(r, held23, held23_2, held23_3, (Any) held23_4);
+    Any held23_4 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(r->values)});
+            SNK_KEEP(held23_4); SNK_CHECK_GC(23);
+    Int held23_5 = r->line;  SNK_DROP(r);
+    py::print(held23, held23_2, held23_3, held23_4, held23_5);
+            SNK_DROP(held23_2, held23_3, held23_4); SNK_CHECK_GC(23);
 }
 
 // L26: def work(a, b):

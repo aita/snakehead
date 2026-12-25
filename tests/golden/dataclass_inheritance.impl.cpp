@@ -333,7 +333,7 @@ void main()
             (Plain*) pl, (Custom*) c, (Int) print_arg1_2, (str) _str_1, (Shape*) shape_1,
             (Polygon*) polygon_1, (list<Shape*>) shapes, (Shape*) item_1, (Shape*) shape_2,
             (Shape*) item_2, (Shape*) polygon_2, (Shape*) shape_3, (Node*) root, (Leaf*) leaf,
-            (Node*) print_arg1_3, (Leaf*) print_arg2_3);
+            (Node*) print_arg1_3, (Leaf*) print_arg2_3, (str) print_text0_3, (str) value_1);
 
     py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
     py::stack<Custom> custom_obj;  SNK_KEEP(custom_obj);
@@ -415,9 +415,13 @@ void main()
     Node* print_arg1_3 = leaf->parent;  SNK_KEEP(print_arg1_3);
     Leaf* print_arg2_3 = py::init_rooted(leaf_obj.make(), 3, leaf, 0.0);
             SNK_KEEP(print_arg2_3); SNK_GC();
-    str print_text0_3 = leaf->str_();  SNK_DROP(leaf); SNK_CHECK(114);
+    str print_text0_3 = leaf->str_();  SNK_KEEP(print_text0_3); SNK_DROP(leaf); SNK_CHECK(114);
+    // L114: print(leaf, leaf.parent, Leaf(3, leaf))
+    str value_1 = py::format(print_arg1_3);
+            SNK_KEEP(value_1); SNK_DROP(print_arg1_3); SNK_CHECK_GC(114);
+    str print_text1 = value_1;  SNK_DROP(value_1);
     str print_text2 = print_arg2_3->str_();  SNK_DROP(print_arg2_3); SNK_CHECK(114);
-    py::print(print_text0_3, print_arg1_3, print_text2);  SNK_DROP(print_arg1_3); SNK_CHECK_GC(114);
+    py::print(print_text0_3, print_text1, print_text2);  SNK_DROP(print_text0_3); SNK_CHECK_GC(114);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

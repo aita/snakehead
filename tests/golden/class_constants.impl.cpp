@@ -330,9 +330,10 @@ void main()
     bool print_arg1 = i->ok();  SNK_CHECK(130);
     bool print_arg2 = py::init_rooted(item_obj_1.make(), "c", 2)->ok();  SNK_CHECK_GC(130);
     list<str> print_arg4 = i->snk_h_get0_names();
+    tuple_of<str> print_arg5 = class_constants::snk_h_class_ItemZd_KINDS;
     str print_text0 = i->str_();  SNK_DROP(i); SNK_CHECK(130);
-    py::print(print_text0, print_arg1, print_arg2, Item::rate, print_arg4,
-            class_constants::snk_h_class_ItemZd_KINDS);  SNK_CHECK_GC(130);
+    py::print(print_text0, print_arg1, print_arg2, Item::rate, print_arg4, print_arg5);
+            SNK_CHECK_GC(130);
     Stack<Int>* st = py::init_rooted(stack_obj.make());  SNK_KEEP(st); SNK_CHECK_GC(131);
     // L132: print([st.push(k) for k in range(5)], st.items, Stack.LIMIT, st.kind)
     list<bool> comp;  SNK_KEEP(comp);
