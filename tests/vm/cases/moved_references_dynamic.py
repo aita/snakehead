@@ -126,3 +126,59 @@ for t in range(300):
 print(sorted(x.text for x in slots) == sorted("slot " + str(i) for i in range(71)))
 print(sorted(m[1] for s in sets for m in s) == list(range(50)), all(m[2] == str(m[1]) for s in sets for m in s))
 print(sorted([carried] + [f("") for f in fs])[:3])
+
+
+def move_items(rows, k):
+    n = len(rows)
+    first = rows[k % n]
+    carried = first[0]
+    first[0] = None
+    for i in range(1, n):
+        x = rows[(k + i * 7) % n]
+        got = x[0]
+        x[0] = carried
+        carried = got
+    first[0] = carried
+
+
+def move_popped(rows, k):
+    n = len(rows)
+    carried = rows[k % n].pop()
+    for i in range(1, n):
+        x = rows[(k + i * 5) % n]
+        got = x.pop()
+        x.append(carried)
+        carried = got
+    rows[k % n].append(carried)
+
+
+class Popped:
+    """Its iterator is an old one, which nothing holds once it is given."""
+
+    def __init__(self, kept):
+        self.kept = kept
+
+    def __iter__(self):
+        t = 0
+        for i in range(40):
+            t += i
+        return self.kept.pop()
+
+
+lists = [["row " + str(i)] for i in range(71)]
+dicts = [{0: "dict " + str(i)} for i in range(71)]
+stacks = [["stack " + str(i)] for i in range(71)]
+for t in range(300):
+    move_items(lists, t)
+    move_items(dicts, t)
+    move_popped(stacks, t)
+for xs, name in ((lists, "row "), (dicts, "dict "), (stacks, "stack ")):
+    print(sorted(x[0] for x in xs) == sorted(name + str(i) for i in range(71)))
+kept = [iter(["kept " + str(i), "more"]) for i in range(600)]
+got = []
+while kept:
+    for a, b, c in zip(Popped(kept), Popped(kept), Popped(kept)):
+        got.append(a)
+        break
+    got.append(list(map(lambda a, b, c: a + b + c, Popped(kept), Popped(kept), Popped(kept)))[0])
+print(len(got), got[:3], got[-1])

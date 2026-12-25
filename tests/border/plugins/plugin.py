@@ -186,7 +186,25 @@ def lists():
             list(map(str, [1, 2])), [1.5, 2][:1], bytes([1, 2]), 1.5, None, True, 2**70)
 
 
+def walk_own(f):
+    xs = ["a", ["b"], 3]
+    out = []
+    for i, x in enumerate(xs):
+        out.append((x, f(xs, i)))
+    ys = [3, 1, 2]
+    it = iter(ys)
+    first = next(it)
+    f(ys, 5)
+    return (out, xs, first, list(it), [f(ys, 9) for y in ys], [(a, b) for a, b in zip(ys, [f(ys, 9), 1])], sorted(ys, key=lambda y: f(ys, 9) + y))
+
+
+def append_while(xs, n):
+    if len(xs) < n:
+        xs.append(len(xs))
+    return len(xs)
+
+
 def more():
-    return (lists, Limits, Point, Frozen, Pair, make_dict, make_set, walk_dict, walk_set, change, look, numbers, total, kwargs, closing, frozen, bad_eq)
+    return (walk_own, append_while, lists, Limits, Point, Frozen, Pair, make_dict, make_set, walk_dict, walk_set, change, look, numbers, total, kwargs, closing, frozen, bad_eq)
 def exports():
     return (add, fill, same, Shape("sq"), use, walk, fail, catch, call_back, cycle, keep, rec, compare, Shape, churn, more)

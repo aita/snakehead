@@ -154,7 +154,8 @@ inline bool is_reference(const void* p)
 }
 #endif
 // (A word stored into an object of the heap, a field or an item: shade_word(slot = w), at every such store of the VM's that
-// is not one of the runtime's containers' own.)
+// is not one of the runtime's containers' own. An object just made needs none only as long as nothing between its allocation and
+// the store can run code of the program: a safe point there may trace it, half filled.)
 
 // A raw 64-bit value: a count or a hash a table keeps for itself, never an int of the program.
 inline Word wraw(std::int64_t v) { Word w; w.u = 0; w.i = v; return w; }
@@ -1338,7 +1339,7 @@ std::uint64_t typed_regs[(SNAKEHEAD_VM_REGISTERS + 63) / 64];
 #if !defined(SNAKEHEAD_GC_MINI)
 // What the mini collector finds by scanning the program's data, its C heap and its C stack:
 void trace_frame_generator(Tracer& t, const Frame& f) noexcept;   // a generator that runs
-void trace_statics(Tracer& t) noexcept;   // the globals, the images' constants, the arguments held outside the C stack
+void trace_statics(Tracer& t) noexcept;   // the globals and the images' constants
 
 // The C stack under the VM's outermost loop, where a native that calls the program back holds references: scanned
 // from the collector's step up to there, by any address in an object (conservative.hpp)
@@ -1381,6 +1382,15 @@ struct Nested {
     Nested() { vm_loops++; }
     ~Nested() { vm_loops--; }
 };
+struct StackTop {
+    const void* const before = c_stack_top;
+    StackTop()
+    {
+        if (c_stack_top == nullptr)
+            c_stack_top = __builtin_frame_address(0);
+    }
+    ~StackTop() { c_stack_top = before; }
+};
 struct VmLoop {
     const std::uint32_t before = own_entries;
     const int loops = vm_loops;
@@ -1388,7 +1398,7 @@ struct VmLoop {
     const bool own = may_collect();
     VmLoop()
     {
-        if (vm_loops++ == 0)
+        if (vm_loops++ == 0 && c_stack_top == nullptr)
             c_stack_top = __builtin_frame_address(0);
     }
     void entered() const { own_entries = own ? snakehead::gc::unrooted_frames() : no_entry; }
@@ -1449,6 +1459,10 @@ SNAKEHEAD_COLD void step_now()
         return;
     }
 #if defined(SNAKEHEAD_GC_STRESS)
+    // (what the dead registers above the top frame still name is no root: a store that was missed shows)
+    if (nframes > 0)
+        for (Word* w = frames[nframes - 1].base + frames[nframes - 1].fn->nregs; w < regs_used; w++)
+            w->u = 0;
     static const bool whole = std::getenv("SNAKEHEAD_VM_GC_STEPS") == nullptr;   // (else a step of test mode at each)
     if (whole)
         return collect_now();
@@ -1514,9 +1528,6 @@ void trace_register_file(Tracer& t, void*) noexcept
 #if defined(SNAKEHEAD_GC_MINI)
     snakehead::gc::mini::mark_maybe(reinterpret_cast<std::uintptr_t>(vm_handling));
 #else
-    t.mark(vm_handling);
-    t.mark(ctx().handling);
-    t.mark(ctx().raised);
     for (int fi = 0; fi < nframes; fi++)
         if (frames[fi].gen != nullptr)
             trace_frame_generator(t, frames[fi]);
@@ -1558,31 +1569,6 @@ T find_named(std::vector<std::pair<std::string, T>>& v, const std::string& n)
             return it->second;
     return nullptr;
 }
-
-#if !defined(SNAKEHEAD_GC_MINI)
-// Words that C++ holds in a std::vector while it may run the program: roots of their own (the mini collector scans
-// the C heap)
-struct HeldWords {
-    static HeldWords* last;
-    HeldWords* before = last;
-    const void* of;
-    const Word* (*data)(const void*);
-    std::size_t (*size)(const void*);
-    template <class V>
-    explicit HeldWords(const V& v)
-        : of(&v), data([](const void* p) { return static_cast<const V*>(p)->data(); }), size([](const void* p) { return static_cast<const V*>(p)->size(); })
-    {
-        last = this;
-    }
-    ~HeldWords() { last = before; }
-    HeldWords(const HeldWords&) = delete;
-    HeldWords& operator=(const HeldWords&) = delete;
-};
-HeldWords* HeldWords::last = nullptr;
-#define SNAKEHEAD_VM_HELD(name) const HeldWords name##_held(name)
-#else
-#define SNAKEHEAD_VM_HELD(name) static_cast<void>(0)
-#endif
 
 std::uint64_t loop_count = 0;   // LOOP's counter (where a JIT would look for hot loops)
 
@@ -1681,7 +1667,6 @@ void sort_with(Object* o, bool (*less)(const Word&, const Word&), bool reverse)
     // stable, as list.sort: the elements as words, sorted, stored back
     std::vector<Word> v;
     list_each(o, [&](Word w) { v.push_back(w); });
-    SNAKEHEAD_VM_HELD(v);
     // (CPython's sort, listsort.hpp: reversed, sorted and reversed again for reverse=True)
     if (reverse)
         std::reverse(v.begin(), v.end());
@@ -1761,7 +1746,6 @@ void sort_t(Object* o, std::uint32_t t, bool reverse)
 {
     std::vector<Word> v;
     list_each(o, [&](Word w) { v.push_back(w); });
-    SNAKEHEAD_VM_HELD(v);
     const Image* im = native_image;
     if (reverse)
         std::reverse(v.begin(), v.end());
@@ -8659,6 +8643,9 @@ int exit_code = 0;
 
 int run(Image* image, bool program)
 {
+#if !defined(SNAKEHEAD_GC_MINI)
+    const StackTop top;   // (what this holds while a dropped generator's cleanup runs)
+#endif
     exit_asked = false;
     if (image->entry == nullptr)
         return 0;
@@ -8886,9 +8873,6 @@ void trace_statics(Tracer& t) noexcept
     for (const Image* im : linker.images)
         for (const Word& w : im->consts)
             mark_raw(t, w);
-    for (const HeldWords* h = HeldWords::last; h != nullptr; h = h->before)
-        for (std::size_t i = 0; i < h->size(h->of); i++)
-            mark_raw(t, h->data(h->of)[i]);
 }
 }  // namespace
 #endif

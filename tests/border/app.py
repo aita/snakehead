@@ -77,6 +77,12 @@ def value_of(d, k):
     return d[k]
 
 
+def grow(xs, i):
+    if i < 3:
+        xs.append(str(i))
+    return len(xs)
+
+
 def is_in(s, k):
     return (k, k in s, len(s))
 
@@ -91,7 +97,10 @@ def double(x):
 
 
 def containers(more):
-    lists, Limits, Point, Frozen, Pair, make_dict, make_set, walk_dict, walk_set, change, look, numbers, total, kwargs, closing, frozen, bad_eq = more()
+    walk_own, append_while, lists, Limits, Point, Frozen, Pair, make_dict, make_set, walk_dict, walk_set, change, look, numbers, total, kwargs, closing, frozen, bad_eq = more()
+    print(walk_own(grow))
+    mine = [10]
+    print([(x, append_while(mine, 6)) for x in mine], mine)
     made = lists()
     print(made)
     for x in made[:4]:

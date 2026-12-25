@@ -1890,7 +1890,6 @@ Few<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args, std::ui
             varkw = i;
     }
     Few<Word> out(np);
-    SNAKEHEAD_VM_HELD(out);
     Few<std::uint8_t> set(np);
     // the values of the keyword arguments, after all those by position
     const Word* named = args + npos;
@@ -2019,8 +2018,6 @@ Word dyn_call(const Func* f, Word* args, std::uint32_t n, std::uint32_t skip, co
     if (raised())
         return Word();
     Few<Word> all(f->nparams);
-    SNAKEHEAD_VM_HELD(bound);
-    SNAKEHEAD_VM_HELD(all);
     for (std::uint32_t i = 0; i < f->nparams; i++)
         all[i] = i < skip ? args[i] : bound[i - skip];
     for (std::uint32_t i = skip; i < f->nparams; i++) {
@@ -2046,7 +2043,6 @@ Word dyn_call_value(Word fn, Word* args, std::uint32_t n, const Names& kws = no_
         // a closure or a bound method: its own arguments bound and converted, then call_value
         const std::uint32_t skip = o->self_ != nullptr ? 1 : 0;
         Few<Word> bound = bind_args(f, skip, args, n - static_cast<std::uint32_t>(kws.size()), kws);
-        SNAKEHEAD_VM_HELD(bound);
         if (raised())
             return Word();
         for (std::uint32_t i = 0; i < bound.size(); i++) {
@@ -4032,7 +4028,6 @@ const Func* dyn_bind_kw(DOp op, Word* x, std::uint32_t n, const Image* im, std::
     if (kws.size() > nargs)
         return nullptr;
     Few<Word> bound = bind_args(f, skip, x + 1, nargs - static_cast<std::uint32_t>(kws.size()), kws);
-    SNAKEHEAD_VM_HELD(bound);
     if (raised())
         return nullptr;
     for (std::uint32_t i = 0; i < bound.size(); i++) {
@@ -5636,7 +5631,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             return Word();
         Object* t = new_tuple(npos, TREF_ANY);
         for (std::uint32_t i = 0; i < npos; i++)
-            if (fields_of(t)[i] = dyn_iter(x[i], true); raised())
+            if (shade_word(fields_of(t)[i] = dyn_iter(x[i], true)); raised())
                 return Word();
         return new_dyniter(wp(t), DI_ZIP, 0);
     }
@@ -5880,7 +5875,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         Object* t = new_tuple(npos, TREF_ANY);
         shade_word(fields_of(t)[0] = x[0]);
         for (std::uint32_t i = 1; i < npos; i++)
-            if (fields_of(t)[i] = dyn_iter(x[i], true); raised())
+            if (shade_word(fields_of(t)[i] = dyn_iter(x[i], true)); raised())
                 return Word();
         return new_dyniter(wp(t), name == "map" ? DI_MAP : DI_FILTER, 0);
     }

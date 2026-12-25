@@ -139,9 +139,13 @@ void leave_registers()
 
 // The program's code enters the VM: what C++ holds from here on is found by the collector (the C stack is scanned up to
 // here), and the registers are dead once it leaves
+// (counted: called by C++ of the runtime's that may hold values in no root, list(it) say, which leaves the count to the
+// one it calls, as compiled code's own generators and methods count themselves. No collection runs under it then. A call of a
+// function or a method is counted by its caller, where it has to be)
 struct Entered {
+    const snakehead::Unrooted unrooted;
     const VmLoop loop;
-    Entered()
+    explicit Entered(bool counted = true) : unrooted(counted)
     {
         own_register_file();
         loop.entered();
@@ -159,9 +163,9 @@ struct Left {
     ~Left() { ctx().rooted_depth = before; }
 };
 
-Any call_over(Word fn, const std::vector<snakehead::dyn::Param>& params, const Any* args)
+Any call_over(Word fn, const std::vector<snakehead::dyn::Param>& params, const Any* args, bool counted = false)
 {
-    const Entered entered;
+    const Entered entered(counted);
     Passed p(fn, params, args);
     const Word r = raised() ? Word() : dyn_call_any(p.begin(), p.size(), p.names);
     const Any out = raised() ? Any() : over(r);
@@ -299,7 +303,7 @@ struct Member {
         const ClassOver* const k = class_over(self);
         if (k->code[I] == nullptr)
             return special_over(self, k->methods[I].name, args);
-        const Entered entered;
+        const Entered entered(false);
         Passed p(wp(self), params_of(k->code[I], 1), args);
         const Word r = raised() ? Word() : dyn_call(k->code[I], p.begin(), p.size(), 1, p.names);
         const Any out = raised() ? Any() : over(r);
@@ -307,7 +311,7 @@ struct Member {
     }
     static Any made(const Any* args)
     {
-        return call_over(box_type(classes_over[I]->c->descp), any_params, args);
+        return call_over(box_type(classes_over[I]->c->descp), any_params, args, true);
     }
 };
 struct Places {
@@ -640,7 +644,7 @@ Word back(const Any& a)
         const std::int64_t n = items.size().value();
         Object* const t = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
         for (std::int64_t i = 0; i < n; i++)
-            fields_of(t)[i] = back(items[Int(i)]);
+            shade_word(fields_of(t)[i] = back(items[Int(i)]));
         return wp(t);
     }
     if (snakehead::dyn::border::is_frozenset(a)) {   // (one of the VM's own: the object would not say that it is frozen)

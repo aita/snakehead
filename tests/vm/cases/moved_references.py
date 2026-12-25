@@ -84,7 +84,24 @@ def total(ring: list[Node]) -> int:
     return s
 
 
+def move_items(rows: list[list[str]], dicts: list[dict[str, str]], k: int) -> None:
+    n = len(rows)
+    row, entry = rows[k % n][0], dicts[k % n]["k"]
+    rows[k % n][0] = dicts[k % n]["k"] = ""
+    for i in range(1, n):
+        x, d = rows[(k + i * 7) % n], dicts[(k + i * 5) % n]
+        x[0], row = row, x[0]
+        d["k"], entry = entry, d["k"]
+    rows[k % n][0] = row
+    dicts[k % n]["k"] = entry
+
+
 def main() -> None:
+    rows = [["row " + str(i)] for i in range(71)]
+    dicts = [{"k": "dict " + str(i)} for i in range(71)]
+    for t in range(300):
+        move_items(rows, dicts, t)
+    print(sorted(x[0] for x in rows) == sorted("row " + str(i) for i in range(71)), len(set(d["k"] for d in dicts)))
     ring: list[Node] = [Moved(i) for i in range(60)]
     for i, x in enumerate(ring):
         x.left = Node(1000 + i)
