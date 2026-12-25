@@ -1493,6 +1493,7 @@ struct Answer {
     Any (*call)(Object* self, const Any* args);
     const char* name;
     Answer* next;
+    bool of_tuple = false;      // the class is a NamedTuple
 };
 extern const Answer no_answer;   // of a type that no value has
 

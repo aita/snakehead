@@ -30,7 +30,6 @@
 #include <map>
 #include <mutex>
 #include <set>
-#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -235,6 +234,104 @@ struct Stack {
     }
 };
 
+/* The identity numbers of a heap's objects, by address: open addressing in one block, as each lookup of
+ * an object in a set or a dict asks here. A number is odd, so an entry's number of 0 is none (free
+ * where the address is 0 too, else a dropped one's). */
+class Numbers {
+public:
+    bool empty() const noexcept { return live == 0; }
+    /* The number of key, 0 where it has none; the caller fills it (at once: the place moves). */
+    std::uint64_t &of(std::uintptr_t key)
+    {
+        if ((taken + 1) * 4 > slots.size() * 3) [[unlikely]]
+            rebuild();
+        std::size_t free = none;
+        for (std::size_t i = place(key);; i = (i + 1) & (slots.size() - 1)) {
+            Slot &s = slots[i];
+            if (s.key == key && s.number != 0) [[likely]]
+                return s.number;
+            if (s.number == 0) {
+                if (free == none)
+                    free = i;
+                if (s.key == 0)
+                    break;
+            }
+        }
+        Slot &s = slots[free];
+        taken += s.key == 0 ? 1 : 0;
+        ++live;
+        s.key = key;
+        return s.number;
+    }
+    void erase(std::uintptr_t key) noexcept
+    {
+        if (live == 0)
+            return;
+        for (std::size_t i = place(key); slots[i].key != 0; i = (i + 1) & (slots.size() - 1))
+            if (slots[i].key == key && slots[i].number != 0) {
+                slots[i].number = 0;
+                --live;
+                return;
+            }
+    }
+    /* Drops the entries that keep(address) is false of. */
+    template <class F>
+    void drop_unless(F keep) noexcept
+    {
+        if (live == 0)
+            return;
+        for (Slot &s : slots)
+            if (s.number != 0 && !keep(s.key)) {
+                s.number = 0;
+                --live;
+            }
+        if (live == 0)
+            clear();
+    }
+    void take(Numbers &from)
+    {
+        for (const Slot &s : from.slots)
+            if (s.number != 0)
+                of(s.key) = s.number;
+        from.clear();
+    }
+    void clear() noexcept
+    {
+        slots = {};
+        live = taken = 0;
+    }
+
+private:
+    struct Slot {
+        std::uintptr_t key = 0;
+        std::uint64_t number = 0;
+    };
+    static constexpr std::size_t none = ~std::size_t{0};
+    std::vector<Slot> slots;      /* a power of two */
+    std::size_t live = 0, taken = 0;   /* taken: the dropped ones' slots too */
+    std::size_t place(std::uintptr_t key) const noexcept
+    {
+        const std::uint64_t h = static_cast<std::uint64_t>(key) * 0x9e3779b97f4a7c15ULL;
+        return static_cast<std::size_t>(h >> 32) & (slots.size() - 1);
+    }
+    void rebuild()
+    {
+        std::size_t n = 16;
+        while (n < live * 2 + 2)
+            n *= 2;
+        std::vector<Slot> old(n);
+        old.swap(slots);
+        taken = live;
+        for (const Slot &s : old)
+            if (s.number != 0) {
+                std::size_t i = place(s.key);
+                while (slots[i].key != 0)
+                    i = (i + 1) & (n - 1);
+                slots[i] = s;
+            }
+    }
+};
+
 /* A heap's records: made at its first use (the default heap's may be first used
  * by a static initializer of another translation unit, adding a root tracer). */
 struct Records {
@@ -254,7 +351,7 @@ struct Records {
     std::vector<Object *> finalizables;
     /* identity(): the numbers given to this heap's objects, by address (the
      * heap's thread's alone, no lock), and the block of numbers it gives from */
-    std::unordered_map<std::uintptr_t, std::uint64_t> ids;
+    Numbers ids;
     std::uint64_t id_next = 0;
     std::uint64_t id_end = 0;
     /* Objects handed over (Type::keep) and not taken yet: roots. */
@@ -1195,15 +1292,15 @@ Status identity(const Object *o, std::uint64_t *out) noexcept
         return Status::not_owned;
     Records &r = records(h);
     const auto key = reinterpret_cast<std::uintptr_t>(o);
-    auto [it, made] = r.ids.try_emplace(key, 0);
-    if (made) {
+    std::uint64_t &number = r.ids.of(key);
+    if (number == 0) {
         if (r.id_next == r.id_end) [[unlikely]] {
             r.id_next = g_id_blocks.fetch_add(1, std::memory_order_relaxed) * id_block;
             r.id_end = r.id_next + id_block;
         }
-        it->second = 2 * r.id_next++ + 1;
+        number = 2 * r.id_next++ + 1;
     }
-    *out = it->second;
+    *out = number;
     return Status::ok;
 }
 
@@ -1808,12 +1905,7 @@ Status end_mark(Heap &h, Records &r, KeepBudget &b) noexcept
         fs[kept++] = fs[i];
     fs.resize(kept);
     /* the identity numbers of the objects the sweep will free */
-    for (auto it = r.ids.begin(); it != r.ids.end();) {
-        if (is_marked(r, reinterpret_cast<const Object *>(it->first)))
-            ++it;
-        else
-            it = r.ids.erase(it);
-    }
+    r.ids.drop_unless([&r](std::uintptr_t o) { return is_marked(r, reinterpret_cast<const Object *>(o)); });
     r.totals.collections += 1;
     r.cycle_allocated = detail::allocated(s) - r.allocated_at_cycle;
     r.allocated_at_cycle = detail::allocated(s);
@@ -2552,7 +2644,7 @@ Status adopt_heap(Heap &from) noexcept
     r.rescans.insert(r.rescans.end(), f.rescans.begin(), f.rescans.end());
     r.finalizables.insert(r.finalizables.end(), f.finalizables.begin(), f.finalizables.end());
     r.kept.insert(r.kept.end(), f.kept.begin(), f.kept.end());
-    r.ids.merge(f.ids);  /* (different memory: no key is in both) */
+    r.ids.take(f.ids);  /* (different memory: no key is in both) */
     r.totals.live_objects += f.totals.live_objects;
     r.totals.live_bytes += f.totals.live_bytes;
     r.totals.pages = r.pages.size();
