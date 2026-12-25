@@ -3,10 +3,10 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). **A trial** (December 2026): nothing of the build uses it;
 menhir makes the compiler's parser.
 
-[polypact](https://github.com/aita/polyacc) (called polyacc before; MIT, written in Rust without dependencies) makes parsers in eight languages,
+[polypact](https://github.com/aita/polypact) (called polyacc before; MIT, written in Rust without dependencies) makes parsers in eight languages,
 OCaml and Python among them, from one spec whose actions are written in a small language of its own, Pact. For the self-hosting
 ([self-hosting.md](self-hosting.md)) that is the piece missing: one grammar from which come the OCaml compiler's parser
-and the one Snakehead compiles. Tried: commit `c66bf61af2c93e6a2daa5c84830eb068ed721140`. There is no release yet.
+and the one Snakehead compiles. Tried: commit `4b6cfebd8917b5b3c509c95f01cc262d257a63ab`. There is no release yet.
 
 ## What is there
 
@@ -32,18 +32,20 @@ No test of CI runs it, so a change of `parser.mly` does not reach the spec by it
 
 ## The OCaml parser against menhir's
 
-The whole tree with each place, or the error's text and place, over the repository's files and a Python's library (4,454 files with `--stdlib`): the
-same for all, 4,390 trees and 64 errors.
+The whole tree with each place, or the error's text and place, over the repository's files and a Python's library (4,494 files with `--stdlib`): the
+same for all.
 
-| 2.24 million tokens of the repository's files, the fastest of eight | |
+| 2.28 million tokens of the repository's files, the fastest of eight | |
 |---|---|
-| menhir | 0.16 to 0.19 s |
-| the trial's, from its tokens | 0.27 to 0.33 s |
-| our tokens turned into its | 0.2 s (the lexer could make them at once) |
-| its tree copied into `Ast` | 0.1 s or less |
+| menhir | 0.165 s |
+| menhir, with a comparison of ints in `Syntax.Parse.run` | 0.145 s |
+| the trial's, from its tokens | 0.135 s |
+| our tokens turned into its | 0.22 s (the lexer could make them at once) |
+| its tree copied into `Ast` | 0.09 s |
 
-So it takes about 1.6 times menhir's time, less than 0.01 s more for each 100,000 tokens. The object file's code and data are 352 KB
-against menhir's 529 KB.
+So it is faster than menhir, by a fifth as things are and by a little when `Syntax.Parse.run` does not use the polymorphic `min` for each token.
+(The commit tried before, `c66bf61af`, took 1.6 times menhir's time.) What turning the tokens and copying the tree cost comes on top until the
+lexer makes its tokens and the compiler uses its tree. The object file's code and data are 449 KB against menhir's 529 KB.
 
 Its tree has types of its own, `{ kind; loc }`; `trial.ml` copies it into `Ast` in about 100 lines.
 
@@ -65,8 +67,9 @@ as lists. For this grammar it is 4,580 lines and passes mypy --strict. Snakehead
 | C | `fail` with a place | done |
 | D | `same_start` | done |
 | E | OCaml: the tree in the types of an existing module | on hold |
-| F | OCaml: a faster loop | done |
+| F | OCaml: a faster loop | done, twice |
 
 ## What the switch waits for
 
-menhir stays until it is decided that one grammar is worth the time above, and until Snakehead compiles the Python side.
+It is planned for 0.4, polypact in menhir's place. Left are the tokens and the tree in the forms above, which now cost more than the parser itself
+(request E would take the copy away), and a Python side that Snakehead compiles.

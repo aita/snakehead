@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 HERE = Path(__file__).resolve().parent
 SPDX = b"(* SPDX-License-Identifier: MIT *)\n"  # the line before what polypact writes
-COMMIT = "c66bf61af2c93e6a2daa5c84830eb068ed721140"  # of https://github.com/aita/polyacc
+COMMIT = "4b6cfebd8917b5b3c509c95f01cc262d257a63ab"  # of https://github.com/aita/polypact
 
 
 def main() -> int:
