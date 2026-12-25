@@ -13771,7 +13771,10 @@ and any_all fs loc which (args : A.expr list) kws =
    comprehension's own, appending to a hidden list; it is made empty first. Gives the
    statements and the list's name. *)
 and desugar_comp fs ~expected (loc : A.loc) kind (elts : A.expr list) (gens : A.comprehension list) =
-  let name = Hidden.comp loc in
+  (* (list([k.v for k in ks][0]): the one inside begins where this one does, with a list of its own) *)
+  let same = W.exists_expr (fun (e : A.expr) -> match e.desc with
+      | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> (e.loc.line, e.loc.col) = (loc.line, loc.col) | _ -> false) in
+  let name = Hidden.comp loc ^ (match gens with g :: _ when same g.iter -> "_of" | _ -> "") in
   if dynamic_now () then
     List.iter (fun (g : A.comprehension) ->
         match g.iter.desc with A.GeneratorExp _ -> Hashtbl.replace used_up (!cur_mod, g.iter.loc) () | _ -> ()) gens;
