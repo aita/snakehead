@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: built in part** (checked 2026-12-25). Not built: (d) of question 4 (a second copy of a function, which counts
-no depth) and `terminate_script()`.
+no depth), the order of two operands that can only fail (question 6), worker tasks and `terminate_script()`.
 
 **As it is now.** An operation that fails makes the exception object of CPython's class
 (`raise_kind`, `raise_built`, `raise_text<E>`, `raise_key_error`), leaves it pending
@@ -77,12 +77,12 @@ commas), and the lowering puts an object with a comma outside brackets in parent
 `SNK_RAISE`. The names the macros declare are escaped in a program (`fn_`, `snk_ret_`,
 `snk_fn_`, `depth_`, the macros' own). A generator's machines (`next()`, `body_k`)
 keep `if (snakehead::raised())`, whose exit also marks the generator finished.
-**Part 4** (C1): every function, method, closure and lambda of the program that calls something and the
+**Part 4** (C1): every function, method, closure and lambda of the program and the
 module's top count their depth, `SNK_ENTER()` under the frame (so such a function has
 `fn_` and `SNK_FRAME` with no other test), and every generator's `next()` with
 `snakehead::resume()`, which tests only the depth (close() and throw() resume a generator with
 an exception pending); `Effects.counts_func` and `counts_meth` say which (not `stdlib/`, the
-host's methods, `$start`, nor a function that calls nothing, [recursion-limit.md](recursion-limit.md);
+host's methods, `$start`, nor a small function without a loop that calls nothing: [recursion-limit.md](recursion-limit.md);
 a function of `stdlib/` on a call cycle still counts). Each of them
 has `RecursionError` in its raise set, so every call of one is followed by its test;
 `--effects` leaves RecursionError out of its lines, the `.snki` summary keeps it.
@@ -1364,8 +1364,8 @@ the header and of two lines per function, not of the tests.
   (`<toolchain>-<profile>-shipping`). The runtime's library is the same in both (of its
   headers, `re.hpp` reads the macro too: a match's safe point).
 - **Not built:** `terminate_script()` (4.6, proposed: it needs a fatal stop "by the host",
-  which is 4.4 and 4.8's report, track R); a `time.sleep` cut short by Ctrl+C (CPython's sleep
-  returns early and raises; here the sleep finishes, then the next safe point raises).
+  which is 4.4 and 4.8's report, track R). Built since: Ctrl+C cuts a `time.sleep` short, as in
+  CPython (`sleep_seconds`, `modules.cpp`; not on a microcontroller).
 - **Cost** (release, clang 21, Linux, median of 5 against the base, the machine shared): aobench
   +1%; a tight range loop of arithmetic with a dependency +0.3%; a range loop of calls to an
   inlined function +8%; a nest of range loops clang folds to a closed form stays folded (2 ms);
@@ -1379,7 +1379,7 @@ measured for it.) Two questions: does a pending exception kept in the thread's
 context get in the way of a host's task system, and can the design be one that does not hold back an
 asyncio implementation later. Read for it: SPEC.md 4.2, 5.3 and 9.4. No choice
 of questions 1 to 7 changes; three rules are made explicit, and what crosses
-from a job to its waiter is decided. Exception groups are deferred: asyncio comes later.
+from a job to its waiter is settled (the exception object itself). Exception groups are deferred: asyncio comes later.
 
 **The pending exception is the thread's, and it never survives a suspension.** `raised` is one
 field of the per-thread context (question 2), and any number of tasks, generators and
@@ -1409,12 +1409,9 @@ test stays a load of a thread-local.
 
 - **A job is entered through `enter()`** (question 5) like any script code the host runs, and
   what it leaves is the `Outcome`'s exception.
-- **What crosses to the waiter is decided only in part.** The job model (SPEC.md 5.3) has: "same type,
-  `args` copied when sendable, else their `repr()`". The object itself does not cross (a job
-  has a heap of its own), so identity is lost at that boundary, and that rule says nothing of the
-  traceback, the notes, the cause and the context. Decided:
-  the traceback entries and the notes are copied too, and the cause and the
-  context are converted by the same rule.
+- **What crosses to the waiter** is the exception object itself: the caller's heap adopts the job's (SPEC.md
+  5.3 J2; `jobs.hpp`), so its `args`, traceback, notes, cause and context come with it, and each `result()`
+  raises that object. (This note had them copied.)
 - **A kernel over `SoA[T]`** has its rule already: the first block in block order
   with a violation is replayed row by row and raises, the same exception at the same row for
   any number of threads. Where the replay runs is the job runtime's to say; if on a worker,
@@ -1445,7 +1442,7 @@ needs of exceptions, and where each stands:
 | "Task exception was never retrieved": a report of an exception that is **not pending**, from a finalizer | the report's formatter takes an object (E3; G1 uses it for "Exception ignored") | rule 3 below |
 | A coroutine's return value | `StopIteration.value` (4.2) | rule 2 below |
 | `ExceptionGroup` and `except*` (`asyncio.TaskGroup`, since 3.11) | decided "later; rejected until then" (4.2). Nothing of the pending model stands in the way: a group is an object with a tuple of exceptions, and `except*` is one more kind of clause of `try_` that splits the pending object and leaves the rest pending | deferred |
-| An exception from `run_in_executor` / `to_thread` is the same object in the awaiting task | that is a job (SPEC.md 5.3), and the object does not cross; its type, `args`, traceback and notes do (decided) | a difference from CPython |
+| An exception from `run_in_executor` / `to_thread` is the same object in the awaiting task | that is a job (SPEC.md 5.3), whose exception object the caller's heap adopts | as in CPython |
 
 The rules this makes explicit, for E1, C3 and C4 to keep:
 
@@ -1466,7 +1463,8 @@ What was not looked at: `contextvars` (not a matter of exceptions), how deep a c
 
 ## What each task takes
 
-The tasks the work was cut into. They are done, but for (d) of question 4 (after C1) and the worker tasks.
+The tasks the work was cut into. They are done, but for (d) of question 4 (after C1) and the worker tasks; C4 is a
+prototype against a mock host (`tests/hosts/tasks`).
 
 - **E1** (`errors.hpp`, `errors.cpp`, `host.h`, `check.hpp`): `Function`, `Traceback` and
   `BaseException` as in question 2, and the built-in hierarchy as classes; in the context, `raised`,
@@ -1526,7 +1524,7 @@ The tasks the work was cut into. They are done, but for (d) of question 4 (after
   failed task's own object by `raise(e)` at its suspension: `e` keeps the traceback it has and
   gains the waiter's frames in front, at each waiter in turn, as CPython's does when several
   tasks await one failed task; its `__context__` is not set to itself. `TaskCancelled` is a
-  class under `BaseException` in E1's hierarchy, with no fields of its own. Rules 1
+  class of the host's under `BaseException`, declared in its stub (SPEC.md 9.4 C6). Rules 1
   and 2 of "Tasks, jobs and asyncio" hold for a coroutine as for a generator: `expect_clear()`
   at each suspension and at the start of each resumption, before the waiter's `raise(e)` or a
   cancellation is thrown in; no `StopIteration` object for an `await` that consumes it.
@@ -1569,6 +1567,4 @@ The tasks the work was cut into. They are done, but for (d) of question 4 (after
   after a `SystemExit`, and after the report of an uncaught exception; after a fatal error
   `stopped` is set and `_Exit` runs, so none is closed.
 - **Worker tasks** (the job runtime and sendable types; not a task): a job
-  is entered through `enter()`, and what crosses to its waiter is decided above: the type, `args`
-  by the job rule, the traceback entries and the notes copied, the cause and the context
-  converted by the same rule.
+  is entered through `enter()`, and its exception object is adopted with its heap (above).

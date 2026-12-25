@@ -380,7 +380,7 @@ word == 3, word == 7   False, True: a bool held where an int is expected (not ma
    neither (it is encoded small or freshly allocated; a new object is grey already).
 5. **A bool in an `int`** (4.3's table, row 1). **Not built; open, for 0.4** (SPEC.md 11). As it is, a bool given where
    an `int` is declared is a compile error in typed code, and an `Any` that holds a bool, narrowed to `int`, raises
-   TypeError when it is read (`tests/expect/raise/narrow_bool_to_int.py`). The runtime's words 3 and 7 are
+   TypeError when it is read (`tests/expect/any/bool_narrowed_to_int.py`). The runtime's words 3 and 7 are
    there, and nothing makes them. The design: such an `int` comes from two places only, an `Any` narrowed
    by `isinstance(x, int)` while it holds a bool, and a `bool` assigned or passed where an
    `int` is declared. Arithmetic takes it as 0 or 1 and gives an int, on the slow path (the
@@ -883,9 +883,9 @@ on machine integers raises nothing except by a zero divisor, a negative shift, o
 
 A host function's `int` parameters and results and a host class's integer fields are machine
 integers of a declared width (3.3). The stub declares it: `def scale(n: i32) -> i64`. A
-stub's plain `int` is 64 bits (below), so a host result
-declared `-> int` (19 of them in the stubs under `tests/hosts`) has a range outside the small
-one, and storing it in a plain `int` field is an allocation site that `@noalloc` rejects.
+stub's plain `int` crosses as 64 bits (below). As built, a host result declared `-> int` (19 of them in
+the stubs under `tests/hosts`) has no range by the rules, so the call itself is an allocation site that
+`@noalloc` rejects.
 
 - **Into the host:** the call's argument is converted where the call stands, after all the
   arguments are evaluated and before the host function is entered, in parameter order: an
