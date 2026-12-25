@@ -142,25 +142,54 @@ void leave_registers()
 // (counted: called by C++ of the runtime's that may hold values in no root, list(it) say, which leaves the count to the
 // one it calls, as compiled code's own generators and methods count themselves. No collection runs under it then. A call of a
 // function or a method is counted by its caller, where it has to be)
+// The recursion is counted once for both sides: the VM has as many frames more as the context has levels left, and what it
+// has pushed is taken from the context when it calls the program (Left).
+int frames_entered = 0;   // the frames there were when the program last called the VM
+void limit_frames(int n)
+{
+    frame_limit = std::clamp(n, 1, static_cast<int>(SNAKEHEAD_VM_FRAMES));
+    frame_last = &frames[frame_limit - 1];
+}
+// sys.setrecursionlimit() of a loaded module: at the levels of both sides
+void set_recursion_limit(Int n)
+{
+    snakehead::sys::set_limit_at(n, static_cast<std::uint32_t>(static_cast<std::int32_t>(ctx().limit) - ctx().depth_left + nframes - frames_entered));
+    if (!raised())
+        limit_frames(frames_entered + std::max(ctx().depth_left, std::int32_t{0}));
+}
 struct Entered {
     const snakehead::Unrooted unrooted;
     const VmLoop loop;
+    const int entered = frames_entered, limit = frame_limit;
     explicit Entered(bool counted = true) : unrooted(counted)
     {
         own_register_file();
         loop.entered();
+        frames_entered = nframes;
+        limit_frames(nframes + std::max(ctx().depth_left, std::int32_t{0}));
     }
-    ~Entered() { leave_registers(); }
+    ~Entered()
+    {
+        leave_registers();
+        frames_entered = entered;
+        limit_frames(limit);
+    }
 };
 // The VM enters the program's code: its frames are rooted, and a step it takes traces the VM's registers and C stack
 struct Left {
     const std::uint32_t before = ctx().rooted_depth;
+    const int pushed = nframes - frames_entered;
     Left()
     {
         if (may_collect())
             ctx().rooted_depth = snakehead::gc::unrooted_frames();
+        ctx().depth_left -= pushed;
     }
-    ~Left() { ctx().rooted_depth = before; }
+    ~Left()
+    {
+        ctx().rooted_depth = before;
+        ctx().depth_left += pushed;
+    }
 };
 
 Any call_over(Word fn, const std::vector<snakehead::dyn::Param>& params, const Any* args, bool counted = false)
@@ -327,11 +356,37 @@ constexpr auto places_of(std::index_sequence<I...>)
 }
 constexpr auto places = places_of(std::make_index_sequence<max_members>());
 
+// A module that was loaded (loading.inc)
+#if SNAKEHEAD_VM_LOADING
+bool is_module_object(Word w) { return is_module(w); }
+bool module_attribute(Word w, std::string_view name, Any& out)
+{
+    // (what every object has: the runtime's)
+    const auto own_member = [](std::string_view n) { return n == "__repr__" || n == "__class__" || n == "__dict__" || n == "__doc__"; };
+    const Entered entered;
+    Word x;
+    x.u = 0;
+    if (!module_getattr(w, name, &x)) {
+        if (own_member(name))
+            return false;
+        no_module_attribute(w, name);
+        return true;
+    }
+    out = raised() ? Any() : over(x);
+    return true;
+}
+#else
+bool is_module_object(Word) { return false; }
+bool module_attribute(Word, std::string_view, Any&) { return false; }
+#endif
+
 // What an object of the VM's has beside its class's fields and methods: attributes given later, and the class's own
 bool own_attribute(const Any& v, std::string_view name, Any& out)
 {
     if (v.object() == nullptr)
         return false;
+    if (is_module_object(wp(v.object())))
+        return module_attribute(wp(v.object()), name, out);
     const VClass* const c = script_class(wp(v.object()));
     if (c == nullptr)
         return false;
@@ -345,7 +400,7 @@ bool own_attribute(const Any& v, std::string_view name, Any& out)
 }
 bool set_own_attribute(const Any& v, std::string_view name, const Any& x)
 {
-    if (v.object() == nullptr || script_class(wp(v.object())) == nullptr)
+    if (v.object() == nullptr || (script_class(wp(v.object())) == nullptr && !is_module_object(wp(v.object()))))
         return false;
     const Entered entered;
     dyn_setattr(wp(v.object()), name, back(x));
@@ -388,7 +443,11 @@ void file_class(const VClass* c)
                 k->code.push_back(nullptr);
             }
     };
-    if (c->dataclass_repr || c->namedtuple)
+    bool shown = c->dataclass_repr || c->namedtuple;
+#if SNAKEHEAD_VM_LOADING
+    shown = shown || is_module_class(c);
+#endif
+    if (shown)
         special("__repr__");
     if (c->dataclass_eq || c->namedtuple)
         special("__eq__");
@@ -429,12 +488,72 @@ struct Crossing {
 Any over(Word w, Crossing& c);
 bool is_vm_generator(const Object* o) { return o->type == &VmIterator::gc_type && static_cast<const VmIterator*>(o)->of->type == &gen_class_gctype(); }
 
-// Whether o, a list, a dict or a set, may change its form now: not while C++ walks one
-bool settled(Word w)
+// A container that went over: its type is the program's from now on (also where it never comes back)
+void note_foreign(const snakehead::gc::Type* t)
 {
-    if (walking != 0)
-        throw_text<TypeError>(std::string("a ") + any_type_name(w) + " cannot go from a loaded module to the program while a list, a dict or a set of the module's is compared, printed or searched");
-    return walking == 0;
+    if (std::find(foreign_types.begin(), foreign_types.end(), t) != foreign_types.end())
+        return;
+    foreign_types.push_back(t);
+    last_own = nullptr;
+}
+
+// Whether w may go over with all that it holds, asked before anything of it changes its form: a list half converted would lose
+// what cannot. Not while the VM works on a container of them (Holding), and not one that typed code of the module holds.
+bool can_go(Word w)
+{
+    std::unordered_set<const Object*> seen;
+    std::vector<Word> todo{w};
+    const auto on = [&](Word x) {
+        if (any_kind(x) == A_OBJ && x.p != nullptr)
+            todo.push_back(x);
+    };
+    while (!todo.empty()) {
+        const Word x = todo.back();
+        todo.pop_back();
+        Object* const o = x.p;
+        if (any_kind(x) != A_OBJ || o == nullptr || foreign(x) || is_typebox(x))
+            continue;
+        const bool l = o->type == &ListObject<Word>::gc_type, d = is_a_dict(o), s = o->type == dict_variant<str, v_refs>(), set = is_set_object(o);
+        if (dview_kind(o) >= 0) {
+            on(fields_of(o)[0]);
+            continue;
+        }
+        if (!l && !d && !s && !set && !is_tuple_object(o)) {
+            if (is_own_object(o) && script_class(x) == nullptr && !is_module_object(x))
+                return throw_text<TypeError>(std::string("a ") + any_type_name(x) + " of a loaded module does not go to the program yet"), false;
+            continue;
+        }
+        if (!seen.insert(o).second)
+            continue;
+        for (const Holding* h = is_tuple_object(o) ? nullptr : Holding::innermost; h != nullptr; h = h->outer)
+            if (h->o == o || h->o == nullptr)
+                return throw_text<TypeError>(std::string("a ") + any_type_name(x) + " cannot go from a loaded module to the program while "
+                                             + (h->o == o ? "an operation on it is under way" : "a key of a dict or a set is hashed or compared")), false;
+        if (l)
+            for (const Word& e : static_cast<ListObject<Word>*>(o)->items)
+                on(e);
+        else if (d)
+            for (const auto& e : static_cast<VDictA*>(o)->table.entries) {
+                if (e.live) {
+                    on(e.key.w);
+                    on(e.value);
+                }
+            }
+        else if (s)
+            for (const auto& e : static_cast<VDictS*>(o)->table.entries) {
+                if (e.live)
+                    on(e.value);
+            }
+        else if (set)
+            for (std::uint64_t i = 0; i <= sf(o)[SF_MASK].u; i++) {
+                if (const Word k = st(o)[2 * i]; k.u != SLOT_EMPTY && k.u != SLOT_DUMMY)
+                    on(k);
+            }
+        else
+            for (std::int64_t i = 0; i < tuple_size(o); i++)
+                on(fields_of(o)[i]);
+    }
+    return true;
 }
 
 static_assert(sizeof(ListObject<Word>) == sizeof(ListObject<Any>));
@@ -445,6 +564,7 @@ Any list_over(Object* o, Crossing& c)
     const list<Word> held;
     held.object()->items.swap(static_cast<ListObject<Word>*>(o)->items);
     o->type = &ListObject<Any>::gc_type;
+    note_foreign(o->type);
     const auto l = list<Any>::of_object(static_cast<ListObject<Any>*>(o));
     for (std::int64_t i = 0; i < held.size().value(); i++)
         l.append(over(held.unchecked(i), c));
@@ -470,6 +590,7 @@ Any dict_over(Object* o, Crossing& c)
     auto& from = held.object()->table;
     swap_tables(from, static_cast<VDictA*>(o)->table);
     dict_begin(o);
+    note_foreign(o->type);
     for (std::size_t i = 0; i < from.entries.size(); i++) {
         const auto e = from.entries[i];
         dict_entry(o, e.live ? over(e.key.w, c) : Any(), e.live ? over(e.value, c) : Any(), e.live, e.hash);
@@ -485,6 +606,7 @@ Any str_dict_over(Object* o, Crossing& c)
     swap_tables(from, static_cast<VDictS*>(o)->table);
     auto* const d = static_cast<DictObject<str, Any>*>(o);
     d->type = &DictObject<str, Any>::gc_type;
+    note_foreign(d->type);
     auto& to = d->table;
     for (std::size_t i = 0; i < from.entries.size(); i++) {
         const auto e = from.entries[i];
@@ -516,6 +638,7 @@ Any set_over(Object* o, Crossing& c)
     if (frozen)
         c.tuples.push_back({o, to});
     set_begin(to, mask + 1);
+    note_foreign(to->type);
     for (std::uint64_t i = 0; i <= mask; i++)
         if (const Word k = fields_of(table)[2 * i]; k.u != SLOT_EMPTY)
             set_slot(to, i, k.u == SLOT_DUMMY ? Any() : over(k, c), fields_of(table)[2 * i + 1].i, k.u == SLOT_DUMMY);
@@ -588,8 +711,6 @@ Any over(Word w, Crossing& c)
         return to_any(w);
     }
     if (const bool l = o->type == &ListObject<Word>::gc_type, d = o->type == &VDictA::gc_type, s = o->type == dict_variant<str, v_refs>() || is_dict_a_strs(o); l || d || s) {
-        if (!settled(w))
-            return Any();
         return l ? list_over(o, c) : d || is_dict_a_strs(o) ? dict_over(o, c) : str_dict_over(o, c);
     }
     if (o->type == &fn_class_gctype() || is_native_bound(w))
@@ -606,7 +727,7 @@ Any over(Word w, Crossing& c)
         for (const auto& [from, to] : c.tuples)
             if (from == o)
                 return snakehead::dyn::border::set_value(to, true);
-        return settled(w) ? set_over(o, c) : Any();
+        return set_over(o, c);
     }
     if (is_tuple_object(o)) {
         for (const auto& [from, to] : c.tuples)
@@ -618,7 +739,7 @@ Any over(Word w, Crossing& c)
             t.append(over(fields_of(o)[i], c));
         return Any::of_object(&snakehead::tuple_type, t.object());
     }
-    if (const VClass* const k = script_class(w)) {
+    if (const VClass* const k = is_module_object(w) ? class_of(o) : script_class(w)) {
         file_class(k);
         return to_any(w);
     }
@@ -628,6 +749,8 @@ Any over(Word w, Crossing& c)
 }
 Any over(Word w)
 {
+    if (any_kind(w) == A_OBJ && w.p != nullptr && !foreign(w) && is_own_object(w.p) && script_class(w) == nullptr && !can_go(w))
+        return Any();
     Crossing c;
     return over(w, c);
 }
@@ -660,11 +783,10 @@ Word back(const Any& a)
     if (any_kind(w) != A_OBJ || w.p == nullptr || foreign(w))
         return w;
     const auto* const t = w.p->type;
-    if (t == &StrObject::gc_type || t == &BytesObject::gc_type || t == &snakehead::ByteArrayObject::gc_type || t->trace == trace_vobj || is_typebox(w)
+    if (t == &StrObject::gc_type || t == &BytesObject::gc_type || t == &snakehead::ByteArrayObject::gc_type || t->trace == trace_vobj || is_typebox(w) || is_module_object(w)
         || is_instance(w.p, &BaseException::descriptor))
         return w;
-    foreign_types.push_back(t);
-    last_own = nullptr;
+    note_foreign(t);
     return w;
 }
 
@@ -672,12 +794,17 @@ Word back(const Any& a)
 constexpr std::size_t max_operands = 16;
 template <std::size_t... I>
 Any eval_of(DOp op, std::string_view name, const Any* a, std::index_sequence<I...>) { return snakehead::dyn::eval(op, name, {a[I]...}); }
+// (straight to the function: a level of a recursion takes less of the C stack)
+template <std::size_t F, std::size_t... I>
+Any call_of(const Any* a, std::index_sequence<F, I...>) { return snakehead::dyn::call(a[F], {a[I]...}); }
 template <std::size_t N = 1>
 Any eval_of(DOp op, std::string_view name, const Any* a, std::uint32_t n)
 {
     if constexpr (N < max_operands)
         if (n != N)
             return eval_of<N + 1>(op, name, a, n);
+    if (op == DOp::Call && name == "call:")
+        return call_of(a, std::make_index_sequence<N>());
     return eval_of(op, name, a, std::make_index_sequence<N>());
 }
 Word defer(DOp op, std::string_view name, const Word* x, std::uint32_t n)
@@ -760,5 +887,5 @@ Word list_of_foreign(Word v)
 Word builtin_foreign(std::string_view spec, const Word* x, std::uint32_t n)
 {
     const Word r = defer(DOp::Builtin, spec, x, n);
-    return raised() || (spec != "typeis" && spec != "isinstance_builtin") ? r : wi(r.u == anyw::true_ ? 1 : 0);
+    return raised() || (spec != "isinstance" && spec != "typeis" && spec != "isinstance_builtin") ? r : wi(r.u == anyw::true_ ? 1 : 0);
 }

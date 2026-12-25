@@ -76,7 +76,8 @@ struct Counter : Object {
     dict<K, Int> _d{};
 
     void init_(Iterator<K>* iterable = nullptr,
-            Optional<dict<K, Int>> _mapping = Optional<dict<K, Int>>{py::nothing});
+            Optional<dict<K, Int>> _mapping =
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
 
     dict<K, Int> _dict();
 
@@ -98,15 +99,18 @@ struct Counter : Object {
 
     Int total();
 
-    list<std::pair<K, Int>> most_common(Optional<Int> n = Optional<Int>{py::nothing});
+    list<std::pair<K, Int>> most_common(
+            Optional<Int> n = snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     Iterator<K>* elements();
 
     void update(Iterator<K>* iterable = nullptr,
-            Optional<dict<K, Int>> _mapping = Optional<dict<K, Int>>{py::nothing});
+            Optional<dict<K, Int>> _mapping =
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
 
     void subtract(Iterator<K>* iterable = nullptr,
-            Optional<dict<K, Int>> _mapping = Optional<dict<K, Int>>{py::nothing});
+            Optional<dict<K, Int>> _mapping =
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
 
     std::pair<K, Int> popitem();
 
@@ -176,7 +180,7 @@ struct Counter_elements final : Generator<K, py::NoneType, py::NoneType> {
     using py::Generator<K, py::NoneType, py::NoneType>::returned;
     Counter<K>* self = nullptr;
     std::pair<K, Int> snk_h_item816_12;
-    K elem = py::unset<K>();
+    K elem = snakehead::unset<K>();
     Int count;
     Int _;
     typename dict<K, Int>::template view<typename dict<K, Int>::Item> snk_h_item816_12_seq_1;

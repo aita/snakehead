@@ -457,6 +457,7 @@ board's firmware; the Pico's CMake takes `-DSNAKEHEAD_VM_PROFILE` and `-DSNAKEHE
 | `--caches` | `on`, `off` | tables of what such instructions learnt, by instruction and class (10 KiB on the RP2040) |
 | `--hot-sram` | `on`, `off` | the dispatch loop and its helpers in SRAM (a board's build only) |
 | `--dispatch` | `goto`, `switch` | computed goto, or a `switch` (a compiler without labels as values) |
+| `--gc` | `mini`, `incremental` | the collector (runtime/vm/build.py alone; the default is `DEFAULT_GC` in profiles.py): [memory.md](memory.md), "The two collectors" |
 | `--narrow-lists` | `on`, `off` | a list of a fixed-width type at its width (a `list[u8]` one byte an element), or as a list of ints or floats: 45 KB less code on the Cortex-M3 |
 
 | profile | image | quicken | caches | hot-sram | narrow-lists |
@@ -486,6 +487,6 @@ constant (in flash), and the VM runs it: in place with `--image flash`, from a c
 
 In a project file, `build(vm_profile="mcu", vm_options=["caches=on"])` chooses them for
 `snakehead vm --run` and `snakehead repl` (each option NAME=VALUE: `image`, `quicken`, `caches`,
-`hot_sram`, `dispatch`); shvm is then built into `build/vm-PROFILE-...`. The figures of each
+`hot_sram`, `dispatch`, `gc`); shvm is then built into `build/vm-PROFILE-...`. The figures of each
 profile are in docs/design/microcontroller.md, section 9.8.
 

@@ -78,7 +78,8 @@ struct deque : Object {
     Int _state{};
     bool _in_repr{};
 
-    void init_(Iterator<T>* iterable = nullptr, Optional<Int> maxlen = Optional<Int>{py::nothing});
+    void init_(Iterator<T>* iterable = nullptr,
+            Optional<Int> maxlen = snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     Optional<Int> maxlen();
 
@@ -132,7 +133,8 @@ struct deque : Object {
 
     Int count(T x);
 
-    Int index(T x, Int start = 0, Optional<Int> stop = Optional<Int>{py::nothing});
+    Int index(T x, Int start = 0, Optional<Int> stop =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     void remove(T value);
 
@@ -182,7 +184,7 @@ struct _deque_items final : Generator<T, py::NoneType, py::NoneType> {
     deque<T>* d = nullptr;
     Int state_;
     Int i;
-    T _getitem_1 = py::unset<T>();
+    T _getitem_1 = snakehead::unset<T>();
 
     _deque_items(deque<T>* d, Int state_);
 
@@ -286,7 +288,7 @@ struct _deque_items_reversed final : Generator<T, py::NoneType, py::NoneType> {
     deque<T>* d = nullptr;
     Int state_;
     Int i;
-    T _getitem_1 = py::unset<T>();
+    T _getitem_1 = snakehead::unset<T>();
 
     _deque_items_reversed(deque<T>* d, Int state_);
 

@@ -4,7 +4,8 @@
 
 It is found among the modules imported already, then among the program's own, then on sys.path, which starts
 empty: there it is NAME.shbc, which `snakehead vm --module NAME.py` makes (CPython finds NAME.py). The image is
-verified before anything of it runs. Only the register VM loads one (docs/design/loading.md).
+verified before anything of it runs. The register VM runs it, which a program compiled to C++ holds for that
+(docs/design/loading.md).
 """
 from __future__ import annotations
 
@@ -17,6 +18,13 @@ __all__ = ["import_module"]
 
 @cpp("snakehead::loading::import_module", allocates="runs a module, which may do anything")
 def _import_module(name: str, /) -> Any: ...
+
+
+# A program compiled to C++ gives what the modules it loads may import of it: a module's name, its names and what they
+# are, and a function that gives a name's value; None for a module that build(register=...) does not name. The
+# compiler writes the calls (Driver.Exports).
+@cpp("snakehead::loading::provide", raises=False, allocates="keeps the names")
+def _provide(name: str, names: str, get: Any, /) -> None: ...
 
 
 def import_module(name: str, package: str | None = None) -> Any:

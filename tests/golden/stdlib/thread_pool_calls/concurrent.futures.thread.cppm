@@ -228,7 +228,7 @@ struct _results final : Generator<T, py::NoneType, py::NoneType> {
     Optional<double> timeout;
     double end_time;
     ::snk::concurrent::futures::_base::Future<T>* future = nullptr;
-    T result = py::unset<T>();
+    T result = snakehead::unset<T>();
     list<::snk::concurrent::futures::_base::Future<T>*> future_seq_1;
     py::iterator_of<list<::snk::concurrent::futures::_base::Future<T>*>> future_it_1;
     ::snk::concurrent::futures::_base::Future<T>* tmp_1 = nullptr;

@@ -1182,6 +1182,29 @@ Any function(fn<Sig> f, const FuncInfo* info, typename FnBox<Sig>::Thunk thunk)
     return Any::of_object(&FnBox<Sig>::descriptor, b);
 }
 
+#if defined(SNAKEHEAD_VM_BORDER)   // (a program that loads modules, whose functions typed code takes)
+bool is_callable(const Any& a);
+template <class R, class... A>
+struct AnyCallable {
+    using How = R (*)(const Any& f, A... a);
+    Any f;
+    How how;
+    R operator()(A... a) const { return how(f, a...); }
+    void trace_fields(Tracer& t) const { trace(t, f); }
+};
+// An Any where typed code takes a Callable: the function itself, where it is typed code's own of that type, else one that
+// calls it as dynamic code does (how: the arguments boxed, the result converted)
+template <class R, class... A>
+fn<R(A...)> to_callable(const Any& a, const char* want, typename AnyCallable<R, A...>::How how)
+{
+    if (a.type() == &FnBox<R(A...)>::descriptor)
+        return static_cast<const FnBox<R(A...)>*>(a.object())->f;
+    if (!is_callable(a))
+        return expected(a, want), fn<R(A...)>();
+    return fn<R(A...)>(AnyCallable<R, A...>{a, how});
+}
+#endif
+
 // The object of a module's function as a value, one for all who read it, as CPython's (h is h):
 // Tag is a type of the function's own, the slot is filled where it is first read.
 struct FuncSlot {
@@ -1345,18 +1368,41 @@ SNAKEHEAD_INLINE Any isub(Any a, Any b) { return sub<Op::ISub>(a, b); }
 Any mul_other(Any a, Any b);
 SNAKEHEAD_INLINE Any mul(Any a, Any b)
 {
+    if (two_small(a, b)) [[likely]]
+        return Any::of_int(a.int_value() * b.int_value());
     if (two_floats(a, b))
         return Any::of_float(a.float_value() * b.float_value());
     return mul_other(a, b);
 }
-Any truediv(Any a, Any b);
+Any truediv_other(Any a, Any b);
+SNAKEHEAD_INLINE Any truediv(Any a, Any b)
+{
+    if (two_floats(a, b) && b.float_value() != 0.0) [[likely]]
+        return Any::of_float(a.float_value() / b.float_value());
+    return truediv_other(a, b);
+}
 Any floordiv(Any a, Any b);
 Any mod(Any a, Any b);
-Any bit_and(Any a, Any b);
-Any bit_or(Any a, Any b);
-Any bit_xor(Any a, Any b);
+SNAKEHEAD_INLINE Any bit_and(Any a, Any b)
+{
+    return two_small(a, b) ? Any::of_int(a.int_value() & b.int_value()) : arith(Op::And, a, b);
+}
+SNAKEHEAD_INLINE Any bit_or(Any a, Any b)
+{
+    return two_small(a, b) ? Any::of_int(a.int_value() | b.int_value()) : arith(Op::Or, a, b);
+}
+SNAKEHEAD_INLINE Any bit_xor(Any a, Any b)
+{
+    return two_small(a, b) ? Any::of_int(a.int_value() ^ b.int_value()) : arith(Op::Xor, a, b);
+}
 Any lshift(Any a, Any b);
-Any rshift(Any a, Any b);
+SNAKEHEAD_INLINE Any rshift(Any a, Any b)
+{
+    if (two_small(a, b))
+        if (const std::int64_t n = b.int_value().value(); n >= 0 && n < 63) [[likely]]
+            return Any::of_int(Int(a.int_value().value() >> n));
+    return arith(Op::RShift, a, b);
+}
 
 #if SNAKEHEAD_BIGINT
 #define SNK_DYN_COMPARE(NAME, OP, SYMBOL)                                                                              \

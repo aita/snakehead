@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: decided, for 0.4** (checked 2026-12-25). A is built ([docs/hosts.md](../hosts.md), "snakehead.ffi"), and B, for programs that
-run on the register VM ([docs/usage.md](../usage.md), "Modules loaded while a program runs"); section 9 says what building them settled. C is not.
+run on the register VM and for those compiled to C++, which hold it ([vm-in-programs.md](vm-in-programs.md)) ([docs/usage.md](../usage.md), "Modules loaded while a program runs"); section 9 says what building them settled. C is not.
 
 What a program may load after it has started, how it says so in Python, and what is checked: a C library
 chosen at run time, a module as bytecode, and a compiled module in a development build.
@@ -178,10 +178,8 @@ program's release build ([SPEC.md](../../SPEC.md), section 10): the record of wh
 
 **B**, as built (**[Proposed]** too):
 
-1. **Only a program that runs on the VM loads modules** (`--kind=bytecode`, `--kind=bundle`, `snakehead vm --run`): a program compiled
-   to C++ has no VM in it, and the two keep objects differently. This is the first stage; the next is
-   item 5 of 0.4 in SPEC.md section 10 (section 10 below). In a compiled program `importlib.import_module` and `sys.path` are errors when
-   compiling. Section 1's "with the VM linked in" waits for one that shares the runtime's objects. The VM that loads is built with
+1. **A program that runs on the VM loads modules** (`--kind=bytecode`, `--kind=bundle`, `snakehead vm --run`), and so does one compiled
+   to C++, which links the VM in ([vm-in-programs.md](vm-in-programs.md), section 3; section 10 below is what was planned). The VM that loads is built with
    `runtime/vm/build.py --loading`, for a program that imports `importlib.import_module` and no other: others' VMs have neither the
    import nor the check in them. That is the build option of section 6 so far; `loading=` and a host's list of refused modules are not built.
 2. **A loaded module is dynamic code compiled alone** (`snakehead vm --module`; `Syntax.Loaded`): its hints are taken off, as
@@ -213,10 +211,8 @@ program's release build ([SPEC.md](../../SPEC.md), section 10): the record of wh
 
 ## 10. What a program compiled to C++ would need to load modules
 
-**[Decided]** (2026-12-25; SPEC.md section 10, item 5 of 0.4): a program compiled to C++ will hold the VM, on the desktop's
-collector, and the two meet at an `Any`, converted at the border. B as built is the first stage, for programs that run on the
-VM; in a compiled one `importlib.import_module` says that it is not supported yet. This section is what the
-second stage takes. Its steps and its estimate are **[Proposed]**.
+**Built** (2026-12-25): [vm-in-programs.md](vm-in-programs.md) says how. This section is the plan from before, kept for its reasons; one thread, no class
+derived from the program's, and way (a) of item 3 are what was built.
 
 The verifier (`runtime/vm/verify.cpp`), the checks of the image's head and the search on `sys.path` assume nothing that only a
 VM program has: the verifier includes no header of the runtime's and is told what the program exports by names. They
@@ -276,5 +272,3 @@ That is 4,500 to 7,300 lines without the last row, the size of B as built or twi
 others not at all. The first step comes first and alone:
 the VM's tests on the threaded collector, with no C++ program yet.
 
-Until then a program that wants plug-ins is built with `--kind=bundle`, and what must be fast in it is a C library (A) or a native
-module that its VM is linked with.

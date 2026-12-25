@@ -448,7 +448,22 @@ void set_dict_a(Object* d, Word key, Word x)
 std::int64_t py_hash(Word w, const char* as);
 
 // CPython's hash (the set code below)
+#if SNAKEHEAD_VM_BORDER
+std::uint64_t hash_key(const AnyKey& k)
+{
+    SNAKEHEAD_VM_WALK();
+    return static_cast<std::uint64_t>(py_hash(k.w, "dict key"));
+}
+// of an element for a set's table
+std::int64_t hash_element(Word key)
+{
+    SNAKEHEAD_VM_WALK();
+    return py_hash(key, "set element");
+}
+#else
 std::uint64_t hash_key(const AnyKey& k) { return static_cast<std::uint64_t>(py_hash(k.w, "dict key")); }
+#define hash_element(key) py_hash(key, "set element")
+#endif
 
 bool dyn_compare(DOp op, Word a, Word b);
 // keys equal as CPython's dict compares them: the same object, or == (a class's __eq__)
@@ -468,7 +483,10 @@ std::string repr_text(const AnyKey& k) { return any_text(k.w, false); }
 
 int dicts_equal(Object* a, Object* b)
 {
-    SNAKEHEAD_VM_WALK();
+    SNAKEHEAD_VM_HOLD(a);
+#if SNAKEHEAD_VM_BORDER
+    const Holding holding_b(b);
+#endif
     auto is_dyn_dict = [](Object* o) { return is_a_dict(o) || is_dict_s(o); };
     if (!is_dyn_dict(a) || !is_dyn_dict(b))
         return -1;
@@ -557,7 +575,7 @@ inline void put_at(AnyTable& t, const Place& p, Word key, Word x)
 Word dict_a_list(Word d, int what)
 {
     list<Word> out;
-    SNAKEHEAD_VM_WALK();
+    SNAKEHEAD_VM_HOLD(d.p);
     for (auto [k, v] : dict_a(d).items()) {
         if (what == 0)
             out.append(k.w);
@@ -931,7 +949,7 @@ bool set_has_h(Object* s, Word key, std::int64_t h)
 }
 bool set_has(Object* s, Word key)
 {
-    const std::int64_t h = py_hash(key, "set element");
+    const std::int64_t h = hash_element(key);
     return !raised() && set_has_h(s, key, h);
 }
 
@@ -1035,7 +1053,7 @@ again:   // (as set_lookkey's; an equal element ends the search first, as in CPy
 
 void set_add(Object* s, Word key)
 {
-    const std::int64_t h = py_hash(key, "set element");
+    const std::int64_t h = hash_element(key);
     if (raised())
         return;
     if (!key_ok(AnyKey{key}))
@@ -1059,7 +1077,7 @@ bool set_discard_h(Object* s, Word key, std::int64_t h)
 
 bool set_discard(Object* s, Word key)
 {
-    const std::int64_t h = py_hash(key, "set element");
+    const std::int64_t h = hash_element(key);
     return !raised() && set_discard_h(s, key, h);
 }
 
@@ -1068,7 +1086,7 @@ bool set_discard(Object* s, Word key)
 template <class F>
 void set_each(Object* s, F fn)
 {
-    SNAKEHEAD_VM_WALK();
+    SNAKEHEAD_VM_HOLD(s);
     for (std::uint64_t i = 0; i <= sf(s)[SF_MASK].u; i++) {
         const Word k = st(s)[2 * i];
         if (k.u == SLOT_EMPTY || k.u == SLOT_DUMMY)
@@ -1235,6 +1253,7 @@ Object* set_intersection(Object* so, Word other)
         return r;
     for (std::int64_t i = 0; i < list_size(items.p); i++) {
         const Word k = any_of_element(items.p, i);
+        SNAKEHEAD_VM_WALK();
         const std::int64_t h = py_hash(k, nullptr);
         if (raised())
             return r;
@@ -1318,7 +1337,7 @@ void set_symmetric_difference_update(Object* so, Word other)
             return;
         for (std::int64_t i = 0; i < list_size(keys.p); i++) {
             const Word k = any_of_element(keys.p, i);
-            const std::int64_t h = py_hash(k, "set element");
+            const std::int64_t h = hash_element(k);
             if (raised())
                 return;
             if (!set_discard_h(so, k, h) && !raised())
@@ -1661,7 +1680,7 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
             return false;
         if (is_dict_a_strs(w.p))
             return true;
-        SNAKEHEAD_VM_WALK();
+        SNAKEHEAD_VM_HOLD(w.p);
         for (auto [key, x] : dict_a(w).items())
             if (any_kind(key.w) != A_OBJ || key.w.p == nullptr || key.w.p->type != &StrObject::gc_type)
                 return false;
@@ -2603,6 +2622,7 @@ Word dyn_inplace(DOp op, Word a, Word b)
             return a;
     }
     if (list_a && op == DOp::Mul && (any_kind(b) == A_INT || any_kind(b) == A_BOOL || has_method(b, "__index__"))) {
+        SNAKEHEAD_VM_HOLD(a.p);
         const Word r = dyn_binary(op, a, b, true);
         if (raised())
             return Word();
@@ -2867,6 +2887,7 @@ Word dyn_getitem(Word v, Word key)
         key = indexed(key);
     if (raised())
         return Word();
+    SNAKEHEAD_VM_DEFER(foreign(v), defer(DOp::GetItem, {}, {v, key}))   // (the key's __index__ may have given it to the program)
     snakehead::Any vv = to_any(v), kk = to_any(key), r;
     if (snakehead::dyn::getitem(vv, kk, r))
         return from_any(r);
@@ -2922,6 +2943,7 @@ Word dyn_getitem(Word v, Word key)
 void dyn_setitem(Word v, Word key, Word x)
 {
     SNAKEHEAD_VM_DEFER(foreign(v), (void)defer(DOp::SetItem, {}, {v, key, x}))
+    SNAKEHEAD_VM_HOLD(v.p);
     if (any_kind(v) == A_OBJ && is_any_list(v.p)) {
         key = indexed(key);
         std::int64_t i = raised() ? 0 : position_of(key);
@@ -3006,6 +3028,7 @@ bool takes_keys(Word v, const char* method)
 Word dyn_getslice(Word v, Word lo, Word hi, Word st)
 {
     SNAKEHEAD_VM_DEFER(foreign(v), defer(DOp::GetSlice, {}, {v, lo, hi, st}))
+    SNAKEHEAD_VM_HOLD(v.p);
     if (Word text; enum_prim(v, true, &text))
         return dyn_getslice(text, lo, hi, st);   // (a StrEnum's member's is its str's)
     const Int step = slice_step(st);
@@ -3046,6 +3069,7 @@ Word dyn_getslice(Word v, Word lo, Word hi, Word st)
 void dyn_setslice(Word v, Word lo, Word hi, Word st, Word x)
 {
     SNAKEHEAD_VM_DEFER(foreign(v), (void)defer(DOp::SetSlice, {}, {v, lo, hi, st, x}))
+    SNAKEHEAD_VM_HOLD(v.p);
     if (any_kind(v) == A_OBJ && is_any_list(v.p)) {
         const Int step = slice_step(st);
         if (raised())
@@ -3085,6 +3109,7 @@ void dyn_setslice(Word v, Word lo, Word hi, Word st, Word x)
 void dyn_delitem(Word v, Word key)
 {
     SNAKEHEAD_VM_DEFER(foreign(v), (void)defer(DOp::DelItem, {}, {v, key}))
+    SNAKEHEAD_VM_HOLD(v.p);
     if (any_kind(v) == A_OBJ && is_list_object(v.p)) {
         key = indexed(key);
         std::int64_t i = raised() ? 0 : position_of(key);
@@ -3124,6 +3149,7 @@ void dyn_delitem(Word v, Word key)
 void dyn_delslice(Word v, Word lo, Word hi, Word st)
 {
     SNAKEHEAD_VM_DEFER(foreign(v), (void)defer(DOp::DelSlice, {}, {v, lo, hi, st}))
+    SNAKEHEAD_VM_HOLD(v.p);
     if (any_kind(v) == A_OBJ && is_list_object(v.p)) {
         const Int step = slice_step(st);
         if (raised())
@@ -4005,7 +4031,7 @@ Object* spread_args(const Word* first, std::uint32_t nfirst, const Word* x, Name
     const std::int64_t n = list_size(x[0].p);
     for (std::int64_t i = 0; i < n; i++)
         all.append(any_of_element(x[0].p, i));
-    SNAKEHEAD_VM_WALK();
+    SNAKEHEAD_VM_HOLD(x[1].p);
     for (auto [k, v] : dict_a(x[1]).items()) {
         kws.push_back(as_str(k.w).view());
         all.append(v);
@@ -4047,7 +4073,7 @@ Word spread_display(std::string_view name, const Word* x, std::uint32_t n)
                 if (raised())
                     return Word();
             } else if (is_dict_a(m)) {
-                SNAKEHEAD_VM_WALK();
+                SNAKEHEAD_VM_HOLD(m.p);
                 for (auto [k, v] : dict_a(m).items()) {
                     add(k.w, v);
                     if (raised())
@@ -4668,6 +4694,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             parts.append(from_any(p));
         return r.shape == snakehead::dyn::BytesResult::List ? wp(parts.object()) : tuple_of_list(parts.object());
     }
+    SNAKEHEAD_VM_HOLD(v.p);   // (a method of a container's own)
     if (name == "update" && is_dict_w(v)) {   // d.update(other, k=v, ...)
         if (npos > 1)
             return throw_text<TypeError>("update expected at most 1 argument, got " + std::to_string(npos)), Word();

@@ -70,6 +70,10 @@ and boxed c = Some ("snakehead::dyn::boxed(" ^ c ^ ")")
 (* Whether each of these is boxed as a part of another value *)
 and parts ts = List.for_all (function TIter _ | TGen _ | TNone -> false | t -> box_text t "" <> None) ts
 
+(* Whether an Any may become a Callable: in a program that loads modules, whose functions its typed code takes
+   (snakehead::dyn::to_callable). Set by Driver.Exports. *)
+let callables = ref false
+
 (* An Any [v] as a [t], or None *)
 let rec to_text (t : ty) (v : string) =
   let f n = Some (Printf.sprintf "snakehead::dyn::%s(%s)" n v) in
@@ -102,6 +106,19 @@ let rec to_text (t : ty) (v : string) =
     Option.map (Printf.sprintf "snakehead::dyn::to_tuple_by<%s>(%s, %s, [](const snakehead::Any& x) -> %s { return %s; })" (cty e) v
                   (c_string (ty_name t)) (cty e)) (to_text e "x")
   | TLiteral (b, _) -> to_text b v   (* (CPython does not look at the value either) *)
+  | TFunc (ps, r) when !callables ->
+    let args = List.mapi (fun i p -> box_text p (Printf.sprintf "a%d" i)) ps in
+    if List.mem None args || not (r = TNone || to_text r "r" <> None) then None
+    else
+      let call = Printf.sprintf "snakehead::dyn::call(f, {%s})" (String.concat ", " (List.filter_map Fun.id args)) in
+      let body = if r = TNone then Printf.sprintf "static_cast<void>(%s);" call
+        else Printf.sprintf "const snakehead::Any r = %s; if (snakehead::raised()) return snakehead::unfilled<%s>(); return %s;" call (cty r) (Option.get (to_text r "r")) in
+      let params = String.concat "" (List.mapi (fun i p -> Printf.sprintf ", %s a%d" (cty p) i) ps) in
+      let ret = if r = TNone then "void" else cty r in
+      Some (Printf.sprintf "snakehead::dyn::to_callable<%s>(%s, %s, [](const snakehead::Any& f%s) -> %s { %s })"
+              (String.concat ", " (ret :: List.map cty ps)) v (c_string (ty_name t)) params ret body)
+  | TOptional (TFunc _ as e) when !callables ->
+    Option.map (fun x -> Printf.sprintf "[](const snakehead::Any& o) -> %s { return o.is_none() ? %s(nullptr) : %s; }(%s)" (cty t) (cty t) x v) (to_text e "o")
   | TOptional ((TList _ | TTupleOf _ | TDict _) as e) ->
     Option.map (fun x -> Printf.sprintf "[](const snakehead::Any& o) -> %s { return o.is_none() ? %s::of_object(nullptr) : %s; }(%s)" (cty t) (cty e) x v)
       (to_text e "o")

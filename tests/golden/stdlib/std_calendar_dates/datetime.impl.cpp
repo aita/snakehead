@@ -64,10 +64,11 @@ SNK_SMALL str IsoCalendarDate::repr_() const
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;
+    const IsoCalendarDate self = *this;  SNK_ROOTS_IN(py::ctx(), self);
     // L907: return f"datetime.IsoCalendarDate(year={self.year}, week={self.week},
     //         weekday={self.weekday})"
-    str value_1 = py::format("datetime.IsoCalendarDate(year=", this->year, ", week=", this->week,
-            ", weekday=", this->weekday, ")");  SNK_CHECK(907);
+    str value_1 = py::format("datetime.IsoCalendarDate(year=", self.year, ", week=", self.week,
+            ", weekday=", self.weekday, ")");  SNK_CHECK(907);
     return value_1;
 }
 

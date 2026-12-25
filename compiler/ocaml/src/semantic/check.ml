@@ -2702,6 +2702,8 @@ and bind_first ?(always = false) fs name loc (x : expr) (k : expr -> expr) =
 and attribute_read (b : expr) attr =
   match b.e with
   | NotNone (y, Passed) -> { b with e = NotNone (y, Attr attr) }
+  (* (a class held by value: `C | None` is a union with one) *)
+  | UnionGet (({ ty = TUnion [ TClass c; TNone ]; _ } as y), 0) when c.value && may_change y -> { b with e = NotNone (y, Attr attr) }
   | NarrowedAs (y, d, None, Passed) -> { b with e = NarrowedAs (y, d, None, Attr attr) }
   (* a module variable that another thread may have set to None since the test *)
   | Local { vglobal = Some _; vty = TOptional _ as t; _ } when Syntax.Threads.atomic () && (match b.ty with TClass _ -> true | _ -> false) ->

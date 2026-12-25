@@ -324,7 +324,7 @@ struct twice final : Generator<py::Awaitable*, py::NoneType, list<T>> {
     using py::Generator<py::Awaitable*, py::NoneType, py::list<T>>::state;
     using py::Generator<py::Awaitable*, py::NoneType, py::list<T>>::sent;
     using py::Generator<py::Awaitable*, py::NoneType, py::list<T>>::returned;
-    T x = py::unset<T>();
+    T x = snakehead::unset<T>();
     mockcore::Sleep* sleep_1 = nullptr;
     mockcore::Sleep* awaiting_1 = nullptr;
 
@@ -882,7 +882,7 @@ struct tagged<Int, U> final : Generator<py::Awaitable*, py::NoneType, Int> {
     using py::Generator<py::Awaitable*, py::NoneType, py::Int>::sent;
     using py::Generator<py::Awaitable*, py::NoneType, py::Int>::returned;
     Int x_1;
-    U tag = py::unset<U>();
+    U tag = snakehead::unset<U>();
 
     tagged(Int x_1, U tag);
 
@@ -971,7 +971,7 @@ struct tagged<double, U> final : Generator<py::Awaitable*, py::NoneType, double>
     using py::Generator<py::Awaitable*, py::NoneType, double>::sent;
     using py::Generator<py::Awaitable*, py::NoneType, double>::returned;
     double x_2;
-    U tag = py::unset<U>();
+    U tag = snakehead::unset<U>();
 
     tagged(double x_2, U tag);
 
