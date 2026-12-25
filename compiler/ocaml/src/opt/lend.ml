@@ -405,7 +405,8 @@ let handed comps spec (args : expr list) order =
     | _ -> []
 
 let handing (cx : Rewrite.ctx) (b : stmt list) =
-  if not (!copies && Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod) then b
+  (* (not in a module that is loaded: the check of its image has no word for how many hold a list) *)
+  if not (!copies && Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod) || !Semantic.Front.loaded <> None then b
   else begin
     let call name loc args =
       let info = Semantic.Builtin_facts.(runtime ~allocates:nothing ~level:Ordered ~escape:ArgsPassed (CFunc name)) in

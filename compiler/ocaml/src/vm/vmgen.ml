@@ -1046,6 +1046,11 @@ let known_function fc (e : expr) =
   | Local v -> v.vglobal = None && not v.boxed && (match Hashtbl.find_opt fc.vars v.vid with Some r -> r >= fc.nparams | None -> false)
   | _ -> false
 
+(* Whether what the generator [e] yields is an Any for the code here, in an image that is verified: the generator itself says what it
+   yields then (RESUME's mode 6), as where [e] comes from may not be known there (a parameter, iter() of one) *)
+let yields_any (e : expr) =
+  !verified && (match e.e with Call (Func _, _, _) -> false | _ -> true) && (match base_ty e.ty with TIter y | TGen (y, _, _) -> base_ty y = TAny | _ -> false)
+
 (* whether a value of the type becomes an Any and an Any one, in a call that dynamic code could make *)
 let passes (t : ty) = t = TNone || (Semantic.Types.unboxable t = None && match base_ty t with TFunc _ | TGen _ | TIter _ | TSet _ | TFrozenSet _ -> false | _ -> true)
 
@@ -3093,13 +3098,14 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let sent = temp loc fc in
     let resume mode = abc fc "RESUME" base g sent; word fc mode in
     (match o with
+     | "next" when yields_any (arg 0) -> abc fc "MOV" base g 0; abc fc "DYN" base base 1; word fc (List.assoc "next" dyn_ops)
      | "next" -> abc fc "LOADNIL" sent 0 0; resume 0
      | "next_or" ->
        (* the default is evaluated first, as any argument *)
        let dflt = temp loc fc in
        into fc (arg 1) dflt;
        abc fc "LOADNIL" sent 0 0;
-       resume 1;
+       resume (if yields_any (arg 0) then 6 else 1);
        let j = jump fc "JF" (base + 1) in
        abc fc "MOV" base dflt 0;
        let over = jump fc "JMP" 0 in
@@ -3564,7 +3570,7 @@ and stmt fc (s : stmt) =
      let holes = if owned then enter_region fc (Close g) else ref [] in
      let top = here fc in
      (* (what a generator that comes from elsewhere yields is not known where the image is verified: read as an Any) *)
-     let unknown = !verified && (match e.e with Local _ -> not (known_function fc e) | Field _ | Index _ -> true | _ -> false) in
+     let unknown = yields_any e || !verified && (match e.e with Local _ -> not (known_function fc e) | Field _ | Index _ -> true | _ -> false) in
      abc fc "RESUME" t g sent;
      word fc (if unknown then 6 else 1);
      let jt = jump fc "JT" (t + 1) in
@@ -3657,7 +3663,7 @@ and stmt fc (s : stmt) =
      let t = temps loc fc 2 in
      let top = here fc in
      abc fc "RESUME" t g sent;
-     word fc (1 lor 0x80);   (* what was sent to this generator, None or not, sent on *)
+     word fc ((if yields_any e && x = None then 6 else 1) lor 0x80);   (* what was sent to this generator, None or not, sent on *)
      let check = here fc in
      let jt = jump fc "JT" (t + 1) in
      let ystart = here fc in

@@ -48,7 +48,7 @@ are right without further work. Two rules make it so:
 | | what crosses |
 |---|---|
 | int, float, bool, None, str, bytes, a type | the value, or the same object |
-| an exception | the same object, pending in one context: a call returns with one pending, and each side tests |
+| an exception | the same object, pending in one context: a call returns with one pending, and each side tests. Its args have the runtime's form from the moment the VM makes it (`argument_over`): one is read wherever it is caught, and it does not cross by `over`. An argument that cannot go over then is a copy, or its text. An exception of a class of the program's is an object of the program's |
 | a tuple | a copy each way, equal and of the same hash; `is` tells two crossings apart |
 | `list[Any]`, a dict, a set | the same object (rule 1) |
 | a frozenset, a range, a dict's view | a copy, or a new view of the same dict |
@@ -71,6 +71,29 @@ places (12 KB or so), and the object's class says which member is at the place.
 | an operation of the VM's | asks for the form at its start (`defer`), and again after an `__index__` where it does not hold the container |
 | what a shared container holds | the runtime's form, all of it: what goes in crosses first |
 | the types of shared containers | are the program's from the first crossing on (`note_foreign`), also where none came back |
+
+**What is the program's** (`foreign`). An object is the VM's own if its collector's type is one of the VM's kinds, or one of the runtime's that the VM has
+operations for (`own_kind`); every other is the program's. Nothing is filed as it comes. A view that the VM made of a dict is the program's
+once its dict is.
+
+**Depth.** `over` gives a container its new form at once and fills it afterwards, from a list of what is left to do, so that a list nested 50,000 deep
+crosses. `back` copies tuples within tuples by recursion, and ends a deep one with a RecursionError.
+
+**What the compiler may take for granted.** Facts of the whole program are facts of the code that the compiler saw, and a loaded module is code that it did
+not see. In a program that loads modules (`Front.loads`):
+
+| fact | for the program's code |
+|---|---|
+| what a call of a function value may raise (`Effects.value_raises`) | **anything**, whatever its type: it may be a module's function |
+| what an operation on an `Any` may raise | **anything** (`BaseException` is in the set, so an `except Exception` around it does not end it) |
+| what running a function value or such an operation may change (Touches), its level, what escapes into it, whether it allocates | everything already, with modules or without |
+| the types of parameters, fields and results; `None` where the type has none | holds: what comes in is converted, or is a TypeError (`dyn::to_...`), before typed code sees it |
+| the range of an int | holds: a range comes from a function's own code, never from its callers |
+| which classes derive from a class, and what they override | holds: a loaded class derives from none of the program's |
+| that nobody sets a module's variable | holds: a loaded module cannot |
+| which function is recursive, and so counts its depth | holds: a function that a module may call is a value in the made module, and what the VM pushes is counted |
+| what a function does with a list it is given (Given) | holds: a call of a function value counts as code that sees the list |
+| that no other thread runs | holds: a program with threads loads no modules |
 
 **What is refused**, by a TypeError before anything has changed (`can_go` looks at all that would cross; a list half converted would lose what cannot):
 
@@ -98,7 +121,8 @@ is not built either: an object of such a class would need the C++ struct of its 
 **In the product.** `Driver.Exports` writes one more module of dynamic code into the program: a function for each module that `register=` names, which
 gives a name's value as dynamic code reads it, and a call that hands the function to the VM (`importlib._provide`). So nothing in the C++ back end knows of
 loading, but for one conversion: an `Any` becomes a typed `Callable` (`dyn::to_callable`), in such a program alone. A function, a class or a constant is
-asked for once, a variable at each read. The program's first module imports it after the imports at its top. The names are known only once the program has been loaded, so the front end
+asked for once, a variable at each read. The program's first module imports it before all others, since one of them may load a module at its top; so it imports none of
+the program's modules itself. A loaded module's import of one does, through that function, and runs it where the program has not yet. The names are known only once the program has been loaded, so the front end
 runs twice. `Driver.Build` compiles `runtime/vm`'s three units with the runtime's, into the same cache, all with `SNAKEHEAD_VM_BORDER`,
 `SNAKEHEAD_VM_LOADING` and `SNAKEHEAD_GC_CONSERVATIVE`; the JIT's stencils are made once for each clang, where the target is x86-64 Linux.
 
@@ -109,7 +133,11 @@ frames stays its own limit (1,001, also after a higher `sys.setrecursionlimit()`
 **Tracebacks** need nothing: the entries of both sides are the runtime's, and a return with an exception pending adds its own.
 
 **Not yet**, by an error or an AttributeError: a typed list that dynamic code of the module holds, a class's attribute read from the class itself (`Shape.limit`), `throw()` and
-`close()` of a generator, a call of the program's with more than 15 arguments, setting a variable of the program's module.
+`close()` of a generator, `itertools.islice`, `tee` and `compress` in a loaded module (said by `vm --module`), a call of the program's with more than 15 arguments, setting a variable of the program's module.
+
+**Differences that stay.** `is` between a big int or `()` and itself after it crossed may be False; the repr of an `enumerate` names an iterator; `type(len).__name__` is
+`function`; a typed `float` result that is whole is a float (`colorsys.rgb_to_hsv` gives 1.0 where CPython gives 1). A function that gives `None` where a `Callable`'s type says
+an object raises the TypeError at the call, where CPython raises at the first use of it.
 
 **What a program pays.** One that imports no `importlib.import_module` links none of it: no VM, no check, no
 class tables that it does not have today. One that does: 3.0 MB more of text in the release profile (0.37 to 3.35 MB for a small program), the JIT with it,

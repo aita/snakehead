@@ -22,6 +22,9 @@ void throw_text(std::string_view text)
 
 // raise KeyError(key): its args the key itself, as CPython's
 // a key as the runtime's Any (a tuple as the runtime's tuple, which its repr knows)
+#if SNAKEHEAD_VM_BORDER
+snakehead::Any key_any(Word key) { return argument_over(key); }
+#else
 snakehead::Any key_any(Word key)
 {
     if (any_kind(key) != A_OBJ || key.p == nullptr || !is_tuple_object(key.p))
@@ -31,6 +34,7 @@ snakehead::Any key_any(Word key)
         t.append(key_any(fields_of(key.p)[i]));
     return snakehead::Any::of_object(&snakehead::tuple_type, t.object());
 }
+#endif
 
 void throw_key(Word key)
 {
@@ -2340,15 +2344,15 @@ bool seq_compare(DOp op, Object* a, Object* b)
         return false;
     auto size = [](Object* o) { return is_tuple_object(o) ? tuple_size(o) : list_size(o); };
     auto at = [](Object* o, std::int64_t i) { return is_tuple_object(o) ? fields_of(o)[i] : any_of_element(o, i); };
-    const std::int64_t n = size(a), m = size(b);
     const CompareDepth depth;
     if (raised())
         return false;
-    for (std::int64_t i = 0; i < n && i < m; i++) {
+    for (std::int64_t i = 0; i < size(a) && i < size(b); i++) {   // (as they are now: an __eq__ may shorten one)
         const Word x = at(a, i), y = at(b, i);
         if (!any_equal(x, y))
             return !raised() && dyn_compare(op, x, y);
     }
+    const std::int64_t n = size(a), m = size(b);
     switch (op) {
     case DOp::Lt: return n < m;
     case DOp::Le: return n <= m;
@@ -2455,6 +2459,8 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
     Word out;
     if (binary_dunder_call(op, a, b, &out))
         return out;
+    SNAKEHEAD_VM_OWN(own_container, a);
+    SNAKEHEAD_VM_OWN(own_container, b);
     a = as_tuple_w(a);
     if (!raised())
         b = as_tuple_w(b);
@@ -3963,8 +3969,10 @@ Object* spread_args(const Word* first, std::uint32_t nfirst, const Word* x, Name
     const std::int64_t n = list_size(x[0].p);
     for (std::int64_t i = 0; i < n; i++)
         all.append(any_of_element(x[0].p, i));
-    SNAKEHEAD_VM_HOLD(x[1].p);
-    for (auto [k, v] : dict_a(x[1]).items()) {
+    Word named = x[1];
+    SNAKEHEAD_VM_OWN(own_mapping, named);
+    SNAKEHEAD_VM_HOLD(named.p);
+    for (auto [k, v] : dict_a(named).items()) {
         kws.push_back(as_str(k.w).view());
         all.append(v);
     }
@@ -3999,7 +4007,10 @@ Word spread_display(std::string_view name, const Word* x, std::uint32_t n)
                 at += 2;
                 continue;
             }
-            const Word m = x[at++];
+            Word m = x[at++];
+            SNAKEHEAD_VM_OWN(own_mapping, m);
+            if (raised())
+                return Word();
             if (is_dict_a(m) && !call) {   // (by the hashes it keeps)
                 d.update(dict_a(m));
                 if (raised())
@@ -4239,6 +4250,9 @@ Word index_of_value(const Word* args, std::uint32_t n)
 // d.update(other): another dict, or (key, value) pairs
 void dict_update(Word d, Word other)
 {
+    SNAKEHEAD_VM_OWN(own_mapping, other);
+    if (raised())
+        return;
     if (is_dict_w(other)) {
         if (is_dict_a(other) && is_dict_a(d) && (!is_dict_a_strs(d.p) || is_dict_a_strs(other.p))) {
             dict_a(d).update(dict_a(other));   // (by the hashes it keeps)
@@ -4333,6 +4347,7 @@ snakehead::Any shared_any(Word w)
 // A dict's keys and values by turns, for str.maketrans; None for another value
 snakehead::Any flat_dict(Word w)
 {
+    SNAKEHEAD_VM_OWN(own_mapping, w);
     if (any_kind(w) != A_OBJ || (!is_dict_a(w) && !is_dict_s(w.p)))
         return snakehead::Any();
     list<snakehead::Any> flat;
@@ -4391,7 +4406,10 @@ Word str_call(Word self, Word* args, std::uint32_t n, std::string_view name, con
 {
     const str s = as_str(self);
     if (name == "translate" && n == 2 && kws.empty()) {
-        const Word table = args[1];
+        Word table = args[1];
+        SNAKEHEAD_VM_OWN(own_mapping, table);
+        if (raised())
+            return Word();
         return of_str(str(snakehead::dyn::translate(s, [&](const snakehead::Any& code, snakehead::Any& to) {
             const Word k = from_any(code);
             if (is_dict_a(table)) {
@@ -5007,7 +5025,7 @@ void gen_ended(Word returned)
     auto* const stop = make<StopIteration>();
     if (any_kind(returned) != A_NONE) {
         tuple_of<snakehead::Any> args;
-        args.append(to_any(returned));
+        args.append(argument_over(returned));
         stop->args_ = snakehead::stored(stop, static_cast<Object*>(args.object()));
     }
     snakehead::raise(stop);
