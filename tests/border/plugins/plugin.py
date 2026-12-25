@@ -1,4 +1,6 @@
 # snakehead: dynamic
+from dataclasses import dataclass
+from typing import NamedTuple
 class Shape:
     def __init__(self, name, sides=4):
         self.name = name
@@ -68,5 +70,123 @@ def churn(make, n):
         if i % 100 == 0:
             held.append(o)
     return held
+class Limits:
+    top = 7
+    def __init__(self):
+        self.low = 1
+
+
+@dataclass(order=True)
+class Point:
+    x: int
+    y: int = 2
+
+
+@dataclass(frozen=True)
+class Frozen:
+    a: str
+
+
+class Pair(NamedTuple):
+    left: int
+    right: str = "r"
+
+
+def make_dict(n):
+    d = {i: str(i) for i in range(n)}
+    del d[1]
+    d["s"] = [1]
+    d[(1, "t")] = {"in": d}
+    return d
+
+
+def make_set(n):
+    s = {str(i) for i in range(n)}
+    s.discard("3")
+    s.add("x")
+    return s
+
+
+def walk_dict(d, f):
+    out = []
+    for k in d:
+        out.append((k, f(d, k)))
+    for k, v in d.items():
+        out.append(f(d, k) == v)
+    return out
+
+
+def walk_set(s, f):
+    out = []
+    for k in s:
+        out.append(f(s, k))
+    return out
+
+
+def change(d, s):
+    d["added"] = len(d)
+    d.pop(0)
+    s |= {"more"}
+    s.remove("x")
+    return (len(d), "added" in d, d.get("nothing", 5), sorted(s), d == dict(d), s == set(s), s - {"more"}, d["s"])
+
+
+def look(d, keys):
+    return [d.get(k) for k in keys]
+
+
+def numbers(n):
+    got = yield 0
+    for i in range(n):
+        got = yield (i, got)
+    return "done"
+
+
+def total(it):
+    t = 0
+    for x in it:
+        t += x
+    return t
+
+
+def kwargs(**kw):
+    return kw
+
+
+def closing(f):
+    kept = [0]
+    def inner(x):
+        kept[0] += x
+        return f(kept[0])
+    return inner
+
+
+def frozen():
+    return frozenset([1, (2, "x")])
+
+
+class Calls:
+    def __init__(self, f, xs):
+        self.f = f
+        self.xs = xs
+    def __eq__(self, other):
+        self.f(self.xs)
+        return False
+    def __hash__(self):
+        return 1
+
+
+def bad_eq(f, xs):
+    return Calls(f, xs) in {Calls(f, xs): 1}
+
+
+def lists():
+    d = {"b": 1, "a": 2}
+    return ("a b".split(), sorted(d), list(d.items()), [x for x in d], "x".join(["1", "2"]).split("x"), list(range(3)), [1] * 2, list("ab"),
+            list(map(str, [1, 2])), [1.5, 2][:1], bytes([1, 2]), 1.5, None, True, 2**70)
+
+
+def more():
+    return (lists, Limits, Point, Frozen, Pair, make_dict, make_set, walk_dict, walk_set, change, look, numbers, total, kwargs, closing, frozen, bad_eq)
 def exports():
-    return (add, fill, same, Shape("sq"), use, walk, fail, catch, call_back, cycle, keep, rec, compare, Shape, churn)
+    return (add, fill, same, Shape("sq"), use, walk, fail, catch, call_back, cycle, keep, rec, compare, Shape, churn, more)

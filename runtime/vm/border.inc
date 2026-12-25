@@ -37,7 +37,7 @@ bool foreign(Word w)
 
 // -- the VM's functions and objects, as the program sees them ---------------------------------
 
-// A function value of the VM's: one FuncObj a crossing, told by the function it holds (`is`: closure)
+// A function value of the VM's, or another callable (xs.append): one FuncObj a crossing, told by the object it holds (`is`: closure)
 struct VmFunction final : snakehead::dyn::FuncObj {
     static const GcType gc_type;
     static const Descriptor descriptor;
@@ -48,6 +48,27 @@ struct VmFunction final : snakehead::dyn::FuncObj {
 const GcType VmFunction::gc_type = snakehead::heap_type<VmFunction>();
 const Descriptor VmFunction::descriptor{"function", nullptr, &VmFunction::gc_type, "builtins", 0, Kind::Function,
                                         snakehead::DescFlags::dyn_function, snakehead::object_offset_of<VmFunction>};
+
+// A generator or an iterator of the VM's. It has one of these, so that it is one object there too
+struct VmIterator final : snakehead::dyn::DynIterator {
+    static const GcType gc_type;
+    static const Descriptor descriptor, generator;
+    Object* of = nullptr;
+    Object* returned = nullptr;   // (what it returned, a tuple: its StopIteration's args, once)
+    bool next(Any& out) override;
+    bool send(const Any& v, Any& out) override;
+    Object* stop_args() override { return std::exchange(returned, nullptr); }
+    void trace_fields(Tracer& t) const
+    {
+        t.edge(of);
+        t.edge(returned);
+    }
+};
+const GcType VmIterator::gc_type = snakehead::heap_type<VmIterator>();
+const Descriptor VmIterator::descriptor{"iterator", nullptr, &VmIterator::gc_type, "builtins", 0, Kind::Class,
+                                        snakehead::DescFlags::dyn_iterator, snakehead::object_offset_of<VmIterator>};
+const Descriptor VmIterator::generator{"generator", nullptr, &VmIterator::gc_type, "builtins", 0, Kind::Class,
+                                       snakehead::DescFlags::dyn_iterator, snakehead::object_offset_of<VmIterator>};
 
 // A function's parameters as the runtime binds them, made once and kept as the function is (skip: a method's self).
 // (The image's names have no NUL after them.)
@@ -66,6 +87,8 @@ const std::vector<snakehead::dyn::Param>& params_of(const Func* f, std::uint32_t
 
 Any over(Word w);
 Word back(const Any& a);
+// ... of any callable: what the VM's own call binds
+const std::vector<snakehead::dyn::Param> any_params{{"args", 3, false}, {"kwargs", 4, false}};
 
 // Arguments bound to f's parameters (an omitted one missing) as the ones of a call: by position as long as none is
 // omitted, then by keyword. first: what stands before them (the callee, a method's object)
@@ -82,6 +105,11 @@ struct Passed {
                 if (params[i].kind == 3)
                     for (std::int64_t k = 0; k < tuple_size(rest.p); k++)
                         all.append(fields_of(rest.p)[k]);
+                else
+                    for (auto [k, v] : snakehead::dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(rest.p)).items()) {
+                        all.append(back(v));
+                        names.push_back(k.view());   // (the dict, in the call's arguments, keeps it)
+                    }
                 continue;
             }
             if (snakehead::dyn::missing(args[i])) {
@@ -109,30 +137,90 @@ void leave_registers()
     regs_used = regs;
 }
 
+// The program's code enters the VM: what C++ holds from here on is found by the collector (the C stack is scanned up to
+// here), and the registers are dead once it leaves
+struct Entered {
+    const VmLoop loop;
+    Entered()
+    {
+        own_register_file();
+        loop.entered();
+    }
+    ~Entered() { leave_registers(); }
+};
+// The VM enters the program's code: its frames are rooted, and a step it takes traces the VM's registers and C stack
+struct Left {
+    const std::uint32_t before = ctx().rooted_depth;
+    Left()
+    {
+        if (may_collect())
+            ctx().rooted_depth = snakehead::gc::unrooted_frames();
+    }
+    ~Left() { ctx().rooted_depth = before; }
+};
+
 Any call_over(Word fn, const std::vector<snakehead::dyn::Param>& params, const Any* args)
 {
-    own_register_file();
+    const Entered entered;
     Passed p(fn, params, args);
     const Word r = raised() ? Word() : dyn_call_any(p.begin(), p.size(), p.names);
     const Any out = raised() ? Any() : over(r);
-    leave_registers();
     return out;
 }
 
 Any function_over(Word w)
 {
-    auto* const o = static_cast<FnObj*>(w.p);
-    const auto& params = params_of(o->fn, o->self_ != nullptr ? 1 : 0);
+    auto* const o = w.p->type == &fn_class_gctype() ? static_cast<FnObj*>(w.p) : nullptr;
+    const auto& params = o != nullptr ? params_of(o->fn, o->self_ != nullptr ? 1 : 0) : any_params;
     VmFunction* const f = make<VmFunction>();
-    f->own = snakehead::dyn::FuncInfo(o->fn->qualname.data(), params.data(), static_cast<std::uint16_t>(params.size()));
+    f->own = snakehead::dyn::FuncInfo(o != nullptr ? o->fn->qualname.data() : any_type_name(w), params.data(), static_cast<std::uint16_t>(params.size()));
     f->info = &f->own;
     f->fn = snakehead::stored(f, w.p);
     f->closure = [](const snakehead::dyn::FuncObj* self) -> const Object* { return static_cast<const VmFunction*>(self)->fn; };
     f->invoke = [](snakehead::dyn::FuncObj* self, const Any* a) -> Any {
-        auto* const own = static_cast<FnObj*>(static_cast<VmFunction*>(self)->fn);
-        return call_over(wp(own), params_of(own->fn, own->self_ != nullptr ? 1 : 0), a);
+        Object* const own = static_cast<VmFunction*>(self)->fn;
+        const bool fn = own->type == &fn_class_gctype();
+        return call_over(wp(own), fn ? params_of(static_cast<FnObj*>(own)->fn, static_cast<FnObj*>(own)->self_ != nullptr ? 1 : 0) : any_params, a);
     };
     return Any::of_object(&VmFunction::descriptor, f);
+}
+
+bool VmIterator::next(Any& out)
+{
+    const Entered entered;
+    Word w;
+    w.u = 0;
+    const bool more = is_gen(wp(of)) ? gen_next(static_cast<GenObj*>(of), &w) : dyn_step(static_cast<DynIter*>(of), &w);
+    if (raised())
+        return false;
+    if (more)
+        out = over(w);
+    else if (is_gen(wp(of)) && any_kind(w) != A_NONE) {
+        tuple_of<Any> args;
+        args.append(over(w));
+        returned = snakehead::stored(this, static_cast<Object*>(args.object()));
+    }
+    return more && !raised();
+}
+bool VmIterator::send(const Any& v, Any& out)
+{
+    if (!is_gen(wp(of)))
+        return false;
+    const Entered entered;
+    const Word w = gen_send(static_cast<GenObj*>(of), back(v));
+    out = raised() ? Any() : over(w);
+    return true;
+}
+Any iterator_over(Word w)
+{
+    const bool gen = is_gen(w);
+    Object*& theirs = gen ? static_cast<GenObj*>(w.p)->theirs : static_cast<DynIter*>(w.p)->theirs;
+    if (theirs == nullptr) {
+        VmIterator* const it = make<VmIterator>();
+        it->of = snakehead::stored(it, w.p);
+        theirs = snakehead::stored(w.p, static_cast<Object*>(it));
+    }
+    return Any::of_object(gen ? &VmIterator::generator : &VmIterator::descriptor, theirs);
 }
 
 // The classes of the VM's objects, by name: a ClassTable each, with all that its bases have, so that a member's place
@@ -143,7 +231,7 @@ struct ClassOver {
     const VClass* c = nullptr;
     std::vector<snakehead::dyn::Field> fields, attrs;
     std::vector<snakehead::dyn::Method> methods;
-    std::vector<const Func*> code;   // the methods'
+    std::vector<const Func*> code;   // the methods'; null: a special one's, by its name, as the VM's own operation does it
     snakehead::dyn::ClassTable table{};
 };
 std::vector<ClassOver*> classes_over;
@@ -158,17 +246,41 @@ ClassOver* class_over(const Object* self) { return class_over(class_of(self)); }
 
 Any get_over(Object* self, const char* name)
 {
-    own_register_file();
+    const Entered entered;
     const Word r = dyn_getattr(wp(self), name);
     const Any out = raised() ? Any() : over(r);
-    leave_registers();
     return out;
 }
 void set_over(Object* self, const char* name, const Any& v)
 {
-    own_register_file();
+    const Entered entered;
     dyn_setattr(wp(self), name, back(v));
-    leave_registers();
+}
+// A method that a class has without writing it (a dataclass's __eq__, a NamedTuple's __iter__)
+struct Special {
+    const char* name;
+    DOp op;
+    std::uint16_t params;
+};
+constexpr Special specials[] = {{"__repr__", DOp::Repr, 0}, {"__eq__", DOp::Eq, 1}, {"__lt__", DOp::Lt, 1}, {"__le__", DOp::Le, 1}, {"__gt__", DOp::Gt, 1},
+                                {"__ge__", DOp::Ge, 1}, {"__hash__", DOp::Builtin, 0}, {"__iter__", DOp::Iter, 0}, {"__len__", DOp::Len, 0},
+                                {"__getitem__", DOp::GetItem, 1}, {"__contains__", DOp::Contains, 1}};
+const snakehead::dyn::Param other_param{"other", 1, false};
+Any special_over(Object* self, std::string_view name, const Any* args)
+{
+    const Entered entered;
+    for (const Special& s : specials)
+        if (name == s.name) {
+            Word x[2] = {wp(self), s.params != 0 ? back(args[0]) : wp(nullptr)};
+            if (s.op == DOp::Contains)
+                std::swap(x[0], x[1]);
+            const Word r = dyn_exec(s.op, s.op == DOp::Builtin ? "hash" : "", x, 1 + s.params);
+            if (raised())
+                return Any();
+            const bool truth = s.op == DOp::Contains || (s.op >= DOp::Eq && s.op <= DOp::Ge);
+            return truth ? Any::of_bool(r.i != 0) : s.op == DOp::Len ? Any::of_int(iv(r)) : over(r);
+        }
+    return Any();
 }
 template <std::size_t I>
 struct Member {
@@ -185,25 +297,56 @@ struct Member {
     static Any call(Object* self, const Any* args)
     {
         const ClassOver* const k = class_over(self);
-        own_register_file();
+        if (k->code[I] == nullptr)
+            return special_over(self, k->methods[I].name, args);
+        const Entered entered;
         Passed p(wp(self), params_of(k->code[I], 1), args);
         const Word r = raised() ? Word() : dyn_call(k->code[I], p.begin(), p.size(), 1, p.names);
         const Any out = raised() ? Any() : over(r);
-        leave_registers();
         return out;
+    }
+    static Any made(const Any* args)
+    {
+        return call_over(box_type(classes_over[I]->c->descp), any_params, args);
     }
 };
 struct Places {
     snakehead::dyn::Field field, attr;
     Any (*call)(Object*, const Any*);
+    Any (*made)(const Any*);
 };
 template <std::size_t... I>
 constexpr auto places_of(std::index_sequence<I...>)
 {
     return std::array<Places, sizeof...(I)>{Places{{"", &Member<I>::field, &Member<I>::set_field, false, nullptr, &Member<I>::has},
-                                                   {"", &Member<I>::attr, &snakehead::dyn::property_set, false, nullptr, nullptr, &Member<I>::set_attr}, &Member<I>::call}...};
+                                                   {"", &Member<I>::attr, &snakehead::dyn::property_set, false, nullptr, nullptr, &Member<I>::set_attr}, &Member<I>::call, &Member<I>::made}...};
 }
 constexpr auto places = places_of(std::make_index_sequence<max_members>());
+
+// What an object of the VM's has beside its class's fields and methods: attributes given later, and the class's own
+bool own_attribute(const Any& v, std::string_view name, Any& out)
+{
+    if (v.object() == nullptr)
+        return false;
+    const VClass* const c = script_class(wp(v.object()));
+    if (c == nullptr)
+        return false;
+    const Word* x = extra_attr(c, v.object(), name);
+    if (x == nullptr && find_method(c, name) == nullptr)
+        x = class_attr(c, name);
+    if (x == nullptr)
+        return false;
+    out = over(*x);
+    return true;
+}
+bool set_own_attribute(const Any& v, std::string_view name, const Any& x)
+{
+    if (v.object() == nullptr || script_class(wp(v.object())) == nullptr)
+        return false;
+    const Entered entered;
+    dyn_setattr(wp(v.object()), name, back(x));
+    return true;
+}
 
 void file_class(const VClass* c)
 {
@@ -232,7 +375,34 @@ void file_class(const VClass* c)
                 k->code.push_back(f);
             }
         }
+    const auto special = [&](const char* name) {
+        if (k->methods.size() == max_members || std::any_of(k->methods.begin(), k->methods.end(), [&](const auto& m) { return std::string_view(m.name) == name; }))
+            return;
+        for (const Special& s : specials)
+            if (std::string_view(name) == s.name) {
+                k->methods.push_back({s.name, &other_param, s.params, places[k->methods.size()].call});
+                k->code.push_back(nullptr);
+            }
+    };
+    if (c->dataclass_repr || c->namedtuple)
+        special("__repr__");
+    if (c->dataclass_eq || c->namedtuple)
+        special("__eq__");
+    if (c->dataclass_hash || c->namedtuple)
+        special("__hash__");
+    if (c->dataclass_order || c->namedtuple)
+        for (const char* name : {"__lt__", "__le__", "__gt__", "__ge__"})
+            special(name);
+    if (c->namedtuple)
+        for (const char* name : {"__iter__", "__len__", "__getitem__", "__contains__"})
+            special(name);
     k->table.type = c->descp;
+    if (classes_over.size() < max_members) {   // (past that, a class is a type that cannot be called there)
+        k->table.init_params = any_params.data();
+        k->table.ninit = static_cast<std::uint16_t>(any_params.size());
+        k->table.make = places[classes_over.size()].made;
+        k->table.init_name = c->qualname.c_str();
+    }
     k->table.fields = k->fields.data();
     k->table.nfields = static_cast<std::uint16_t>(k->fields.size());
     k->table.methods = k->methods.data();
@@ -242,6 +412,7 @@ void file_class(const VClass* c)
     k->table.extras = nullptr;
     classes_over.push_back(k);
     (void)snakehead::dyn::register_class(&k->table);
+    snakehead::dyn::border::hooks = {&own_attribute, &set_own_attribute};
 }
 
 // -- values ----------------------------------------------------------------------------------
@@ -251,29 +422,187 @@ struct Crossing {
     std::vector<std::pair<const Object*, Object*>> tuples;
 };
 Any over(Word w, Crossing& c);
+bool is_vm_generator(const Object* o) { return o->type == &VmIterator::gc_type && static_cast<const VmIterator*>(o)->of->type == &gen_class_gctype(); }
+
+// Whether o, a list, a dict or a set, may change its form now: not while C++ walks one
+bool settled(Word w)
+{
+    if (walking != 0)
+        throw_text<TypeError>(std::string("a ") + any_type_name(w) + " cannot go from a loaded module to the program while a list, a dict or a set of the module's is compared, printed or searched");
+    return walking == 0;
+}
 
 static_assert(sizeof(ListObject<Word>) == sizeof(ListObject<Any>));
-// A list of the VM's becomes the runtime's list[Any]. (Its type first: it may hold itself.)
+// A list of the VM's becomes the runtime's list[Any]. (Its type first: it may hold itself. What it held stays in a list
+// of the VM's meanwhile, for the collector.)
 Any list_over(Object* o, Crossing& c)
 {
-    decltype(ListObject<Word>::items) words;
-    words.swap(static_cast<ListObject<Word>*>(o)->items);
+    const list<Word> held;
+    held.object()->items.swap(static_cast<ListObject<Word>*>(o)->items);
     o->type = &ListObject<Any>::gc_type;
     const auto l = list<Any>::of_object(static_cast<ListObject<Any>*>(o));
-    for (const auto& x : words)
-        l.append(over(x, c));
+    for (std::int64_t i = 0; i < held.size().value(); i++)
+        l.append(over(held.unchecked(i), c));
     return snakehead::box(l);
+}
+
+// (a table holds the addresses of its blocks and counts: it moves as its bytes)
+template <class T>
+void swap_tables(T& a, T& b)
+{
+    alignas(T) unsigned char t[sizeof(T)];
+    std::memcpy(t, static_cast<const void*>(&a), sizeof(T));
+    std::memcpy(static_cast<void*>(&a), static_cast<const void*>(&b), sizeof(T));
+    std::memcpy(static_cast<void*>(&b), t, sizeof(T));
+}
+// A dict of any keys becomes the runtime's, entry for entry: its hashes are kept, and an iteration of it goes on
+Any dict_over(Object* o, Crossing& c)
+{
+    using namespace snakehead::dyn::border;
+    if (sizeof(VDictA) < dict_size())
+        vm_fatal("a dict of the VM's is smaller than the runtime's");
+    const dict<AnyKey, Word> held;
+    auto& from = held.object()->table;
+    swap_tables(from, static_cast<VDictA*>(o)->table);
+    dict_begin(o);
+    for (std::size_t i = 0; i < from.entries.size(); i++) {
+        const auto e = from.entries[i];
+        dict_entry(o, e.live ? over(e.key.w, c) : Any(), e.live ? over(e.value, c) : Any(), e.live, e.hash);
+    }
+    dict_end(o, {&from.index, from.used, from.spent, from.front, from.changes});
+    return Any::of_object(descriptor_of(o), o);
+}
+// A dict of strs (a function's **kwargs), whose values are Anys
+Any str_dict_over(Object* o, Crossing& c)
+{
+    const dict<str, Word> held;
+    auto& from = held.object()->table;
+    swap_tables(from, static_cast<VDictS*>(o)->table);
+    auto* const d = static_cast<DictObject<str, Any>*>(o);
+    d->type = &DictObject<str, Any>::gc_type;
+    auto& to = d->table;
+    for (std::size_t i = 0; i < from.entries.size(); i++) {
+        const auto e = from.entries[i];
+        to.entries.push_back({snakehead::stored(o, e.key), snakehead::stored(o, e.live ? over(e.value, c) : Any()), e.live});
+    }
+    to.index.swap(from.index);
+    Tracer barrier;
+    to.index.trace_buffer(barrier);
+    to.used = from.used;
+    to.size = from.size;
+    to.filled = from.filled;
+    to.front = from.front;
+    return snakehead::box(snakehead::dict<str, Any>::of_object(d));
+}
+static_assert(sizeof(VDictS) == sizeof(DictObject<str, Any>));
+
+// A set, slot for slot, so that it keeps its order; a frozenset is copied
+Any set_over(Object* o, Crossing& c)
+{
+    using namespace snakehead::dyn::border;
+    const bool frozen = is_frozenset_object(o);
+    Object* const to = frozen ? new_set() : o;
+    Object* const table = sf(o)[SF_TABLE].p;
+    const std::uint64_t mask = sf(o)[SF_MASK].u, finger = sf(o)[SF_FINGER].u;
+    const std::int64_t fill = sf(o)[SF_FILL].i, used = set_used(o);
+    Object* const held = new_set();   // (the table's, for the collector)
+    shade_word(sf(held)[SF_TABLE] = wp(table));
+    sf(held)[SF_MASK].u = mask;
+    if (frozen)
+        c.tuples.push_back({o, to});
+    set_begin(to, mask + 1);
+    for (std::uint64_t i = 0; i <= mask; i++)
+        if (const Word k = fields_of(table)[2 * i]; k.u != SLOT_EMPTY)
+            set_slot(to, i, k.u == SLOT_DUMMY ? Any() : over(k, c), fields_of(table)[2 * i + 1].i, k.u == SLOT_DUMMY);
+    set_end(to, fill, used, finger);
+    return set_value(to, frozen);
+}
+bool step_foreign_dict(DynIter* it, Word* out)
+{
+    using namespace snakehead::dyn::border;
+    const Object* const o = it->src.p;
+    if (o->type == &DictObject<str, Any>::gc_type)
+        return dict_step(it, static_cast<DictObject<str, Any>*>(it->src.p), [](const str& k) { return of_str(k); }, out);
+    const Shape s = dict_shape(o);
+    if (it->stop != s.used) {
+        it->stop = -1;
+        return throw_text<RuntimeError>("dictionary changed size during iteration"), false;
+    }
+    Any key, value;
+    std::int64_t i = it->back ? std::min(it->index, static_cast<std::int64_t>(s.size) - 1) : std::max(it->index, static_cast<std::int64_t>(s.front));
+    const auto inside = [&] { return i >= 0 && i < static_cast<std::int64_t>(s.size); };
+    while (inside() && !dict_at(o, static_cast<std::size_t>(i), &key, &value))
+        i += it->back ? -1 : 1;
+    if (!inside() || (it->step == 0 && !it->back)) {
+        const bool more = inside();
+        it->src = wp(nullptr);
+        if (more)
+            throw_text<RuntimeError>("dictionary keys changed during iteration");
+        return false;
+    }
+    it->index = i + (it->back ? -1 : 1);
+    it->step--;
+    if (it->mode != 2)
+        return *out = back(it->mode == 0 ? key : value), true;
+    Object* const p = new_tuple(2, TREF_ANY);
+    shade_word(fields_of(p)[0] = back(key));
+    shade_word(fields_of(p)[1] = back(value));
+    *out = wp(p);
+    return true;
+}
+bool step_foreign_set(DynIter* it, Word* out)
+{
+    using namespace snakehead::dyn::border;
+    const Shape s = set_shape(it->src.p);
+    if (it->stop != s.used) {
+        it->stop = -1;
+        return throw_text<RuntimeError>("Set changed size during iteration"), false;
+    }
+    Any key;
+    auto i = static_cast<std::size_t>(it->index);
+    while (i < s.size && !set_at(it->src.p, i, &key))
+        i++;
+    it->index = static_cast<std::int64_t>(i) + 1;
+    if (i >= s.size)
+        return it->src = wp(nullptr), false;
+    *out = back(key);
+    return true;
 }
 
 Any over(Word w, Crossing& c)
 {
-    if (any_kind(w) != A_OBJ || w.p == nullptr || foreign(w) || is_typebox(w))
+    if (any_kind(w) != A_OBJ || w.p == nullptr)
         return to_any(w);
     Object* const o = w.p;
-    if (o->type == &ListObject<Word>::gc_type)
-        return list_over(o, c);
-    if (o->type == &fn_class_gctype())
+    if (foreign(w))
+        return is_vm_generator(o) ? Any::of_object(&VmIterator::generator, o) : to_any(w);
+    if (is_typebox(w)) {
+        for (const auto& [name, k] : linker.classes)
+            if (k->descp == reinterpret_cast<const Descriptor*>(fields_of(o)[0].p) && k->gctype.trace == trace_vobj)
+                file_class(k);
+        return to_any(w);
+    }
+    if (const bool l = o->type == &ListObject<Word>::gc_type, d = o->type == &VDictA::gc_type, s = o->type == dict_variant<str, v_refs>() || is_dict_a_strs(o); l || d || s) {
+        if (!settled(w))
+            return Any();
+        return l ? list_over(o, c) : d || is_dict_a_strs(o) ? dict_over(o, c) : str_dict_over(o, c);
+    }
+    if (o->type == &fn_class_gctype() || is_native_bound(w))
         return function_over(w);
+    if (is_gen(w) || is_dyniter(w))
+        return iterator_over(w);
+    if (is_range(w)) {
+        const auto* const r = static_cast<const DynIter*>(o);
+        return snakehead::dyn::eval(DOp::Builtin, "range", {Any::of_int(Int(r->index)), Any::of_int(Int(r->stop)), Any::of_int(Int(r->step))});
+    }
+    if (const int k = dview_kind(o); k >= 0)
+        return snakehead::dyn::eval(DOp::CallMethod, k == 0 ? "keys" : k == 1 ? "values" : "items", {over(fields_of(o)[0], c)});
+    if (is_set_object(o)) {
+        for (const auto& [from, to] : c.tuples)
+            if (from == o)
+                return snakehead::dyn::border::set_value(to, true);
+        return settled(w) ? set_over(o, c) : Any();
+    }
     if (is_tuple_object(o)) {
         for (const auto& [from, to] : c.tuples)
             if (from == o)
@@ -302,6 +631,8 @@ Word back(const Any& a)
 {
     if (a.type() == &VmFunction::descriptor)
         return wp(static_cast<VmFunction*>(a.object())->fn);
+    if (a.type() == &VmIterator::descriptor || a.type() == &VmIterator::generator)
+        return wp(static_cast<VmIterator*>(static_cast<snakehead::dyn::DynIterator*>(a.object()))->of);
     if (a.kind() == Kind::None || a.object() == nullptr)
         return from_any(a);
     if (a.type() == &snakehead::tuple_type) {
@@ -311,6 +642,14 @@ Word back(const Any& a)
         for (std::int64_t i = 0; i < n; i++)
             fields_of(t)[i] = back(items[Int(i)]);
         return wp(t);
+    }
+    if (snakehead::dyn::border::is_frozenset(a)) {   // (one of the VM's own: the object would not say that it is frozen)
+        const snakehead::dyn::border::Shape s = snakehead::dyn::border::set_shape(a.object());
+        Object* const made = new_set();
+        for (std::size_t i = 0; i < s.size && !raised(); i++)
+            if (Any key; snakehead::dyn::border::set_at(a.object(), i, &key))
+                set_add(made, back(key));
+        return wp(freeze(made));
     }
     const Word w = from_any(a);
     if (any_kind(w) != A_OBJ || w.p == nullptr || foreign(w))
@@ -345,6 +684,7 @@ Word defer(DOp op, std::string_view name, const Word* x, std::uint32_t n)
         a[i] = over(x[i]);
     if (raised())
         return Word();
+    const Left left;
     const Any r = eval_of(op, name, a, n);
     return raised() ? Word() : back(r);
 }
@@ -388,6 +728,7 @@ bool next_foreign(Word it, Word* out)
 {
     if ((descriptor_of(it.p)->flags & snakehead::DescFlags::dyn_iterator) != 0) {
         Any x;
+        const Left left;
         const bool more = static_cast<snakehead::dyn::DynIterator*>(it.p)->next(x);
         if (more && !raised())
             *out = back(x);

@@ -2,13 +2,12 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built in part** (2026-12-25): a trial of the border on the mini collector (section 3; `runtime/vm/border.inc`,
-`tests/border_test.py`), not reachable from a program's code yet; and the VM on the desktop's collector (section 4), a build option. The rest is decided and not built. The measurements are of trials
+**Status: built in part** (2026-12-25): the border, but for loading by a program's own code (section 3; `runtime/vm/border.inc`,
+`tests/border_test.py`); and the VM on the desktop's collector (section 4), a build option. The rest is decided and not built. The measurements are of trials
 that were not kept.
 
 A program compiled to C++ loads a module as bytecode and runs it on the VM, in one heap: a list that one
-side makes, the other changes ([SPEC.md](../../SPEC.md) 10, item 5 of 0.4). Two parts that do not wait for each other: the
-**border**, tried first with the mini collector (`--gc mini`, which a compiled program can be built with today), and the VM on the
+side makes, the other changes ([SPEC.md](../../SPEC.md) 10, item 5 of 0.4). Two parts: the **border**, and the VM on the
 desktop's **collector**. One form of an `Any` in both is not a condition for either.
 
 ## 1. What makes it smaller than it looks
@@ -33,14 +32,15 @@ The VM is on the same runtime already: strs, ints, typed lists and exceptions ar
 ## 3. The border
 
 What crosses is one `Any`: `over(word)` gives the program's, `back(any)` the VM's (`runtime/vm/border.inc`, compiled into a VM
-built with `SNAKEHEAD_VM_BORDER` alone; the object code of every other build is the same as before, to the byte).
+and a runtime built with `SNAKEHEAD_VM_BORDER` alone; the object code of every other build is the same as before, to the byte).
 
 **An object keeps its address.** Nothing that can be changed is copied or wrapped, so `is`, `id()` and a list that holds itself
 are right without further work. Two rules make it so:
 
-1. **A list of `Any`s that crosses becomes the runtime's own, where it is.** The two list objects have the same shape, a header and a
-   block: the block is made anew with 16 bytes an element, and the header's type is changed. That happens once for a list; its
-   elements cross with it, so what a container of the runtime's holds always has the runtime's form.
+1. **A list, a dict or a set of `Any`s that crosses becomes the runtime's own, where it is.** The objects have the same shape, a header and
+   blocks (the VM makes a set as large as the runtime's): the blocks are made anew with 16 bytes a value, and the header's type is changed. That
+   happens once for each; what it holds crosses with it, so what a container of the runtime's holds always has the runtime's form. A dict keeps its
+   entries' places, the dead ones too, and its hashes and index; a set its slots. So the order stays, no `__hash__` runs, and a `for` that is under way goes on.
 2. **The VM hands an operation on an object of the program's to the runtime** (`defer`): the dynamic operation of the same name that
    compiled dynamic code calls, `dyn::eval`. The runtime's containers, the program's classes, functions and iterators need no
    operation of their own in the VM. One test at the start of each dynamic operation finds such an object, by its collector's type.
@@ -50,16 +50,22 @@ are right without further work. Two rules make it so:
 | int, float, bool, None, str, bytes, a type | the value, or the same object |
 | an exception | the same object, pending in one context: a call returns with one pending, and each side tests |
 | a tuple | a copy each way, equal and of the same hash; `is` tells two crossings apart |
-| `list[Any]` | the same object (rule 1) |
+| `list[Any]`, a dict, a set | the same object (rule 1) |
+| a frozenset, a range, a dict's view | a copy, or a new view of the same dict |
 | an object of a compiled class, a value class in its box, a typed list (a `FieldList`), a function, an iterator | the same object (rule 2) |
-| a function of the VM's, a bound method | a `FuncObj` at each crossing, told apart by the function it holds, as the runtime's `is` compares functions |
-| an object of a loaded class | the same object. Its class gets a `ClassTable` when the first one crosses: fields, methods and properties by name, those of its bases too |
-| a loaded class as a value | the type; calling it is to be done |
-| a dict, a set, a generator or an iterator of the VM's | **not yet**: a TypeError that says so. The first two as a list, by rule 1; the others in a `DynIterator` |
+| a function of the VM's, a bound method, a built-in's method | a `FuncObj` at each crossing, told apart by the function it holds, as the runtime's `is` compares functions |
+| an object of a loaded class | the same object. Its class gets a `ClassTable` when the first one crosses: fields, methods and properties by name, those of its bases too, and what a dataclass or a NamedTuple has without writing it. Attributes given later, and a class's own, are asked of the VM (`border::hooks`) |
+| a loaded class as a value | the type; calling it makes an object |
+| a generator or an iterator of the VM's | a `DynIterator`, one for each |
 
 A `ClassTable`'s functions are given the object alone, and one C++ function would serve all methods. So there is a function for each of 128
-places (12 KB or so), and the object's class says which member is at the place. No change of the runtime, and none in a program without
-the VM.
+places (12 KB or so), and the object's class says which member is at the place.
+
+**Not while it is walked.** An `__eq__` or a `__repr__` of the program may run while C++ of the VM's walks a container, with a view of its form. A list, a dict
+or a set does not cross then: a TypeError says so (`settled`).
+
+**The collector** (section 4) scans the C stack from the outermost entry into the VM on. When the VM calls compiled code, that code's safe points may collect too, with the
+VM's frames and registers as roots.
 
 **The VM's list instructions.** The compiler knows some lists of dynamic code by inference (`kept = []`), and `LGET`, `LSET` and `LAPPEND`
 take them for the VM's without a test. In a VM with a border these three test the header's type first; the other list operations go through
@@ -76,9 +82,8 @@ error at the class statement.
 **Recursion.** Both count into the context's depth, so that 500 calls of one side and 500 of the other are 1,000. The VM's array of
 frames stays its own limit, and the native stack's check covers the nested loops.
 
-**The trial with the mini collector** needs nothing of section 4: it scans the C stack and the VM's registers, and stops the
-program. It is for the trial only: such a program has an arena of a fixed size (8 MiB unless told), no threads, and our benchmarks ran 4 to 5 times slower in it than with the
-desktop's collector.
+**Not yet**, by an error or an AttributeError: a typed list that dynamic code of the module holds, a class's attribute read from the class itself (`Shape.limit`), `throw()` and
+`close()` of a generator, a call of the program's with more than 15 arguments, and the common count of the recursion.
 
 **What a program pays.** One that imports no `importlib.import_module` links none of it: no VM, no check, no
 class tables that it does not have today. One that does: the VM's text (`vm.o` alone is 1.1 MB without the JIT),
@@ -220,15 +225,12 @@ less certain. The full CI and reviews are not in them.
 
 | part | what changes | estimate | alone it gives |
 |---|---|---|---|
-| A. the border, on the mini collector (lists, functions and objects: built) | the VM linked into a compiled program, class tables, functions, lists in place, the depth | 3 to 5 hours | the feature's trial, whole but for dicts and sets, in a program built with `--gc mini` |
+| A. the border (built, but for the depth) | the VM linked into a compiled program, class tables, functions, lists in place, the depth | 3 to 5 hours | the feature's trial, whole but for dicts and sets, in a program built with `--gc mini` |
 | B. the VM on the desktop's collector (built) | the collector's question about a word; the VM's stores, roots, nested loops; the JIT's store stencils; `--gc` | 2 to 3 hours | shorter pauses and faster allocation for `snakehead vm`, bundles and the REPL |
-| C. dicts and sets of `Any`s | in place, as lists | 1 to 2 hours | nothing without A |
+| C. dicts and sets of `Any`s (built) | in place, as lists | 1 to 2 hours | nothing without A |
 | D. in the product | A on B; the loader (`verify.cpp`, modules registered by name) and the driver; tracebacks of both sides | 2 to 4 hours | the feature |
 
 The order: a short A first (done: it found the list instructions without a test, and rule 1 in place of views); then B (done); then the rest.
-
-- **If B slips**: A works with `--gc mini` alone, too slow and too small for a product.
-- **If C slips**: a dict at the border is a TypeError that says so.
 
 **The risk is in B's stores**: one that is missed frees a live object, rarely. Hence the second mark and the poisoned
 cells over the whole corpus before D.

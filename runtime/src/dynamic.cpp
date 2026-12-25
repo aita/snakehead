@@ -6,6 +6,9 @@
 #include "snakehead/os.hpp"
 #include "snakehead/dynamic.hpp"
 #include "snakehead/program.hpp"
+#if defined(SNAKEHEAD_VM_BORDER)   // (a program that holds the VM)
+#include "../vm/border_objects.hpp"
+#endif
 
 #include <deque>
 #include <mutex>
@@ -1761,6 +1764,11 @@ ClassMember find_member(const Any& v, std::string_view name) { return find_membe
 // the value of an attribute an extras dict holds, or null
 std::optional<Any> extra_attr(const Any& v, std::string_view name)
 {
+#if defined(SNAKEHEAD_VM_BORDER)
+    if (border::hooks.get != nullptr)
+        if (Any x; border::hooks.get(v, name, x))
+            return x;
+#endif
     const Any* slot = extras_of(v);
     const Any x = slot == nullptr ? Any() : load(*slot);
     if (x.is_none())
@@ -2304,6 +2312,10 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
         c.attr->put(v.object(), x);
         return true;
     }
+#if defined(SNAKEHEAD_VM_BORDER)
+    if (border::hooks.set != nullptr && border::hooks.set(v, name, x))
+        return true;
+#endif
     Any* slot = extras_of(v);
     if (slot == nullptr) {
         if (put)
@@ -7902,3 +7914,7 @@ Outcome set(const Program& p, const Self& self, std::string_view name, const Any
 }
 
 }  // namespace snakehead::registry
+
+#if defined(SNAKEHEAD_VM_BORDER)   // (a program that holds the VM)
+#include "../vm/border_runtime.inc"
+#endif

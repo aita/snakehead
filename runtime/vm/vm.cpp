@@ -69,12 +69,16 @@ import snakehead;
 #include "vm_host.hpp"
 #if SNAKEHEAD_VM_BORDER
 #include "border.hpp"
+#include "border_objects.hpp"
 #endif
 // the natives of the standard modules over C libraries that shvm was built with
 constinit snakehead::vm::host::Natives* snakehead::vm::host::added_natives = nullptr;
 
 // The collector: the mini one (SNAKEHEAD_GC_MINI; the boards'), or the desktop's, which has to be told of what only
 // the VM knows (docs/design/vm-in-programs.md, 4)
+#if SNAKEHEAD_VM_BORDER && defined(SNAKEHEAD_GC_MINI)
+#error "a program that holds the VM has the desktop's collector: the mini one scans no stack at compiled code's safe points"
+#endif
 #if !defined(SNAKEHEAD_GC_MINI)
 #if !defined(SNAKEHEAD_GC_CONSERVATIVE)
 #error "the register VM on the desktop's collector: build it, and gc.cpp, with SNAKEHEAD_GC_CONSERVATIVE"
@@ -269,6 +273,9 @@ Object* new_dict_of(int kind, std::uint32_t size = 0)
 // (1, 1.0 and True are one key; a list is unhashable). Its functions are in dynamic.inc.
 namespace {
 struct AnyKey {
+#if SNAKEHEAD_VM_BORDER
+    using becomes = void;   // (dict.hpp, Successor: a dict of the VM's has the runtime's size, border.inc)
+#endif
     Word w;
     void trace_fields(Tracer& t) const { w.trace_fields(t); }
     bool same_as(const AnyKey& k) const { return w.u == k.w.u; }   // (dict.hpp: the same object)
@@ -386,6 +393,16 @@ inline Word to_w(const snakehead::Any& a) { return back(a); }
 template <>
 inline snakehead::Any from_w<snakehead::Any>(Word w) { return over(w); }
 inline bool is_shared_list(const Object* o) { return o->type == &ListObject<snakehead::Any>::gc_type; }
+// A list, a dict or a set of the VM's that C++ walks while code of the program may run (an element's __eq__ or __repr__)
+// keeps its form: it does not go over then (border.inc, settled)
+int walking = 0;
+struct Walking {
+    Walking() { walking++; }
+    ~Walking() { walking--; }
+};
+#define SNAKEHEAD_VM_WALK() const Walking walking_here
+#else
+#define SNAKEHEAD_VM_WALK() static_cast<void>(0)
 #endif
 
 template <class T>
@@ -437,6 +454,7 @@ again:
         t = plain_type(o);   // (no call here: the callers stay leaves)
         goto again;
     }
+    SNAKEHEAD_VM_WALK();
     return f(list_at<Word>(o));
 }
 // ... of any list
@@ -1326,26 +1344,61 @@ void trace_statics(Tracer& t) noexcept;   // the globals, the images' constants,
 // from the collector's step up to there, by any address in an object (conservative.hpp)
 const void* c_stack_top = nullptr;
 const void* c_stack_now = nullptr;   // null: no C++ frame between the VM's loops
+int vm_loops = 0;                    // execute()'s under way
+bool vm_steps = false;               // the step is the VM's own (with_stack)
 #if defined(__clang__) || defined(__GNUC__)
 __attribute__((no_sanitize("address")))
 #endif
 void trace_c_stack(Tracer& t) noexcept
 {
-    if (c_stack_now != nullptr && c_stack_now < c_stack_top)
-        snakehead::gc::conservative::mark_range(t, c_stack_now, c_stack_top, &snakehead::detail::Buffer::gc_type);
+    std::uintptr_t saved[8] = {};
+    const void* now = c_stack_now;
+#if SNAKEHEAD_VM_BORDER
+    // (a step of the program's compiled code, which the VM called: border.inc)
+    if (now == nullptr && vm_loops != 0 && !vm_steps) {
+        __builtin_unwind_init();
+        asm volatile("" : : "r"(saved) : "memory");
+        now = saved;
+    }
+#endif
+    static_cast<void>(saved);
+    if (now != nullptr && now < c_stack_top)
+        snakehead::gc::conservative::mark_range(t, now, c_stack_top, &snakehead::detail::Buffer::gc_type);
 }
 
 // The host entries under way (gc::unrooted_frames) that are the VM's own: with one of another in between, a frame of the
 // runtime that keeps to the collector's contract and says nothing of what it holds, no collection runs
 constexpr std::uint32_t no_entry = ~std::uint32_t{0};
 std::uint32_t own_entries = no_entry;
-int vm_loops = 0;   // execute()'s under way
 
 bool may_collect()
 {
     const std::uint32_t n = snakehead::gc::unrooted_frames();
     return n == 0 || n == (vm_loops != 0 ? own_entries : ctx().rooted_depth);
 }
+// The VM's loop entered again from C++ of its own, and any loop of the VM's
+struct Nested {
+    Nested() { vm_loops++; }
+    ~Nested() { vm_loops--; }
+};
+struct VmLoop {
+    const std::uint32_t before = own_entries;
+    const int loops = vm_loops;
+    const void* const top = c_stack_top;
+    const bool own = may_collect();
+    VmLoop()
+    {
+        if (vm_loops++ == 0)
+            c_stack_top = __builtin_frame_address(0);
+    }
+    void entered() const { own_entries = own ? snakehead::gc::unrooted_frames() : no_entry; }
+    ~VmLoop()   // (after a fatal error too, whose jump ran no other's)
+    {
+        own_entries = before;
+        vm_loops = loops;
+        c_stack_top = top;
+    }
+};
 // f, which calls the collector, with the registers a call saves in this frame, above what is scanned
 template <class F>
 [[gnu::noinline]] snakehead::gc::Status with_stack(bool scan, F f)
@@ -1356,7 +1409,9 @@ template <class F>
     const std::uint32_t entries = snakehead::gc::unrooted_frames();
     snakehead::gc::set_unrooted_frames(0);
     c_stack_now = scan ? static_cast<const void*>(saved) : nullptr;
+    vm_steps = true;
     const snakehead::gc::Status st = f();
+    vm_steps = false;
     c_stack_now = nullptr;
     snakehead::gc::set_unrooted_frames(entries);
     return st;
@@ -3330,7 +3385,10 @@ std::string text_foreign(Word w, bool as_str);
 Word iter_foreign(Word v);
 bool next_foreign(Word it, Word* out);
 Word list_of_foreign(Word v);
+bool step_foreign_dict(struct DynIter* it, Word* out);
+bool step_foreign_set(struct DynIter* it, Word* out);
 Word builtin_foreign(std::string_view spec, const Word* x, std::uint32_t n);
+struct DynIter;
 #define SNAKEHEAD_VM_DEFER(is, ...) \
     if (is) [[unlikely]]             \
         return __VA_ARGS__;
@@ -4616,6 +4674,7 @@ std::string any_text(Word w, bool as_str_)
             return "{...}";
         std::string s = "{";
         bool first = true;
+        SNAKEHEAD_VM_WALK();
         for (auto [k, v] : dict<AnyKey, Word>::of_object(static_cast<VDictA*>(o)).items()) {
             if (!first)
                 s += ", ";
@@ -4630,6 +4689,7 @@ std::string any_text(Word w, bool as_str_)
             return "{...}";
         std::string s = "{";
         bool first = true;
+        SNAKEHEAD_VM_WALK();
         for (auto [k, v] : dict<str, Word>::of_object(static_cast<VDictS*>(o)).items()) {
             if (!first)
                 s += ", ";
@@ -5216,6 +5276,9 @@ struct GenObj : Object {
     BaseException* exc;
     BaseException* caller_exc;
     bool resumed_none;   // its last resumption sent None (next(), a for loop): gen.check_sent
+#if SNAKEHEAD_VM_BORDER
+    Object* theirs;      // what the program that holds the VM has for it (border.inc)
+#endif
     Word* regs() { return reinterpret_cast<Word*>(reinterpret_cast<char*>(this) + align8(sizeof(GenObj))); }
 };
 
@@ -5225,6 +5288,9 @@ void trace_gen(snakehead::gc::Object* g, Tracer& t) noexcept
     trace_registers(t, o->fn, o->regs(), o->nregs);   // (as it left them at its last yield)
     t.edge(o->exc);
     t.edge(o->caller_exc);
+#if SNAKEHEAD_VM_BORDER
+    t.edge(o->theirs);
+#endif
 }
 
 // The collector's keep test (SPEC.md 5.2 A8): a generator suspended inside a handler's region
@@ -8391,30 +8457,6 @@ Word run_frames(int stop)
 
 // The same under a host entry: the VM's outermost frame, or code a host function called, opens one,
 // where a fatal error ends; a loop inside another runs under that one's.
-#if !defined(SNAKEHEAD_GC_MINI)
-struct Nested {
-    Nested() { vm_loops++; }
-    ~Nested() { vm_loops--; }
-};
-struct VmLoop {
-    const std::uint32_t before = own_entries;
-    const int loops = vm_loops;
-    const void* const top = c_stack_top;
-    const bool own = may_collect();
-    VmLoop()
-    {
-        if (vm_loops++ == 0)
-            c_stack_top = __builtin_frame_address(0);
-    }
-    void entered() const { own_entries = own ? snakehead::gc::unrooted_frames() : no_entry; }
-    ~VmLoop()   // (after a fatal error too, whose jump ran no other's)
-    {
-        own_entries = before;
-        vm_loops = loops;
-        c_stack_top = top;
-    }
-};
-#endif
 Word execute(int stop)
 {
     const Recovery* const r = ctx().recovery;

@@ -330,6 +330,9 @@ struct DynIter : Object {
     std::int32_t kind;
     std::int32_t mode;         // DI_DICT: 0 the keys, 1 the values, 2 the items
     bool back;                 // reversed(): DI_SEQ, DI_DICT and DI_GETITEM from index down to 0
+#if SNAKEHEAD_VM_BORDER
+    Object* theirs;            // what the program that holds the VM has for it (border.inc)
+#endif
 };
 VClass dyniter_class;
 // A range object of dynamic code (range(5) as a value): the same struct, its start in index;
@@ -341,6 +344,9 @@ void trace_dyniter(snakehead::gc::Object* g, Tracer& t) noexcept
     auto* it = static_cast<DynIter*>(static_cast<Object*>(g));
     it->src.trace_fields(t);   // (Anys)
     it->count.trace_fields(t);
+#if SNAKEHEAD_VM_BORDER
+    t.edge(it->theirs);
+#endif
 }
 
 bool is_dynamic_iterator(const Object* o) { return o->type->trace == trace_dyniter; }
@@ -442,7 +448,15 @@ std::uint64_t hash_key(const AnyKey& k) { return static_cast<std::uint64_t>(py_h
 
 bool dyn_compare(DOp op, Word a, Word b);
 // keys equal as CPython's dict compares them: the same object, or == (a class's __eq__)
+#if SNAKEHEAD_VM_BORDER
+bool key_equal(const AnyKey& a, const AnyKey& b)
+{
+    SNAKEHEAD_VM_WALK();
+    return a.w.u == b.w.u || dyn_compare(DOp::Eq, a.w, b.w);
+}
+#else
 bool key_equal(const AnyKey& a, const AnyKey& b) { return a.w.u == b.w.u || dyn_compare(DOp::Eq, a.w, b.w); }
+#endif
 
 bool same_object(const AnyKey& a, const AnyKey& b) { return a.w.u == b.w.u; }
 
@@ -450,6 +464,7 @@ std::string repr_text(const AnyKey& k) { return any_text(k.w, false); }
 
 int dicts_equal(Object* a, Object* b)
 {
+    SNAKEHEAD_VM_WALK();
     auto is_dyn_dict = [](Object* o) { return is_a_dict(o) || is_dict_s(o); };
     if (!is_dyn_dict(a) || !is_dyn_dict(b))
         return -1;
@@ -538,6 +553,7 @@ inline void put_at(AnyTable& t, const Place& p, Word key, Word x)
 Word dict_a_list(Word d, int what)
 {
     list<Word> out;
+    SNAKEHEAD_VM_WALK();
     for (auto [k, v] : dict_a(d).items()) {
         if (what == 0)
             out.append(k.w);
@@ -648,7 +664,11 @@ inline Object* like(const Object* so, Object* r) { return is_frozenset_object(so
 Object* new_set()
 {
     Object* table = new_set_table(8);
+#if SNAKEHEAD_VM_BORDER   // (room for the runtime's: border.inc)
+    Object* s = new_words(set_class, "set", static_cast<std::uint32_t>(snakehead::dyn::border::set_size() / sizeof(Word)), 0);
+#else
     Object* s = new_words(set_class, "set", SF_N, 0);
+#endif
     sf(s)[SF_TABLE] = wp(table);
     sf(s)[SF_MASK].u = 7;
     return s;
@@ -865,6 +885,7 @@ bool same_table(Object* s, const Object* table, std::uint64_t mask) { return sf(
 // the slot of key (hash h): its own, or the empty slot that ends the search (0 with an exception pending)
 std::uint64_t set_lookkey(Object* s, Word key, std::int64_t h)
 {
+    SNAKEHEAD_VM_WALK();
 again:   // from the start when an __eq__ made the table anew or changed the slot, as CPython's
     Object* const table = sf(s)[SF_TABLE].p;
     const std::uint64_t mask = sf(s)[SF_MASK].u;
@@ -954,6 +975,7 @@ void set_resize(Object* s, std::int64_t minused)
 
 void set_add_h(Object* s, Word key, std::int64_t h)
 {
+    SNAKEHEAD_VM_WALK();
 again:   // (as set_lookkey's; an equal element ends the search first, as in CPython's set_add_entry)
     Object* const table = sf(s)[SF_TABLE].p;
     const std::uint64_t mask = sf(s)[SF_MASK].u;
@@ -1040,6 +1062,7 @@ bool set_discard(Object* s, Word key)
 template <class F>
 void set_each(Object* s, F fn)
 {
+    SNAKEHEAD_VM_WALK();
     for (std::uint64_t i = 0; i <= sf(s)[SF_MASK].u; i++) {
         const Word k = st(s)[2 * i];
         if (k.u == SLOT_EMPTY || k.u == SLOT_DUMMY)
@@ -1632,6 +1655,7 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
             return false;
         if (is_dict_a_strs(w.p))
             return true;
+        SNAKEHEAD_VM_WALK();
         for (auto [key, x] : dict_a(w).items())
             if (any_kind(key.w) != A_OBJ || key.w.p == nullptr || key.w.p->type != &StrObject::gc_type)
                 return false;
@@ -3866,6 +3890,7 @@ Object* spread_args(const Word* first, std::uint32_t nfirst, const Word* x, Name
     const std::int64_t n = list_size(x[0].p);
     for (std::int64_t i = 0; i < n; i++)
         all.append(any_of_element(x[0].p, i));
+    SNAKEHEAD_VM_WALK();
     for (auto [k, v] : dict_a(x[1]).items()) {
         kws.push_back(as_str(k.w).view());
         all.append(v);
@@ -3907,6 +3932,7 @@ Word spread_display(std::string_view name, const Word* x, std::uint32_t n)
                 if (raised())
                     return Word();
             } else if (is_dict_a(m)) {
+                SNAKEHEAD_VM_WALK();
                 for (auto [k, v] : dict_a(m).items()) {
                     add(k.w, v);
                     if (raised())
@@ -5017,10 +5043,10 @@ bool dict_step(DynIter* it, D* d, KeyWord key_word, Word* out)
     if (it->mode == 2) {
         Object* p = new_tuple(2, TREF_ANY);
         shade_word(fields_of(p)[0] = key_word(e.key));
-        shade_word(fields_of(p)[1] = e.value);
+        shade_word(fields_of(p)[1] = to_w(e.value));
         *out = wp(p);
     } else
-        *out = it->mode == 0 ? key_word(e.key) : e.value;
+        *out = it->mode == 0 ? key_word(e.key) : to_w(e.value);
     return true;
 }
 
@@ -5044,12 +5070,14 @@ bool dyn_step(DynIter* it, Word* out)
     case DI_DICT:
         if (it->src.p == nullptr)
             return false;
+        SNAKEHEAD_VM_DEFER(foreign(it->src), step_foreign_dict(it, out))
         return is_dict_a(it->src) ? dict_step(it, static_cast<VDictA*>(it->src.p), [](const AnyKey& k) { return k.w; }, out)
                                   : dict_step(it, static_cast<VDictS*>(it->src.p), [](const str& k) { return of_str(k); }, out);
     case DI_SET: {   // (CPython's setiter)
         Object* s = it->src.p;
         if (s == nullptr)
             return false;
+        SNAKEHEAD_VM_DEFER(foreign(it->src), step_foreign_set(it, out))
         if (it->stop != set_used(s)) {
             it->stop = -1;
             return throw_text<RuntimeError>("Set changed size during iteration"), false;

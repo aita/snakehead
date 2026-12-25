@@ -21,15 +21,16 @@ void run()
         std::fprintf(stderr, "%s: %s\n", image, wrong);
         return;
     }
-    registry::start(program());
-    const auto r = registry::call(*program().find_function("app.run"), {vm::border::function("plugin.exports")});
-    if (!r)
-        print(type_attr_name(descriptor_of(r.outcome.raised)), exception_str(r.outcome.raised));
+    if (const auto start = program().find_module("app")->start; start != nullptr)
+        start();
+    // (called as the program calls it, not by registry::call: under a host's entry nothing is collected)
+    const Any exports = vm::border::function("plugin.exports");
+    program().find_function("app.run")->call(&exports);
 }
 }  // namespace
 
 int main(int argc, char** argv)
 {
     image = argc > 1 ? argv[1] : "plugin.img";
-    return run_host(run, argc, argv);
+    return run_main(run, argc, argv);   // (as a program without a host: its frames are the roots)
 }
