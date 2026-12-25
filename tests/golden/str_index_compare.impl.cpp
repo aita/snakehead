@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::str_index_compare {
 
-using py::IndexError;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "str_index_compare.py";
 
@@ -402,7 +403,6 @@ void main()
             SNK_KEEP(text); SNK_GC();
     // L106: print([kind(text, i) for i in range(len(text))])
     list<str> comp;  SNK_KEEP(comp);
-    // L106: [kind(text, i) for i in range(len(text))])
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Int i_to_1 = py::len(text);  SNK_KEEP(i_to_1);
     std::int64_t i_a_1 = 0;
@@ -416,7 +416,6 @@ void main()
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(106);
-            // L106: [kind(text, i) for i in range(len(text))])
             str kind_1 = str_index_compare::kind(text, i_big_1);  SNK_CHECK(106);
             comp.append(kind_1);
         }
@@ -425,7 +424,6 @@ void main()
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(106);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                // L106: [kind(text, i) for i in range(len(text))])
                 str kind_2 = str_index_compare::kind(text, py::small(i));  SNK_CHECK(106);
                 comp.append(kind_2);
             }

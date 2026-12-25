@@ -13,31 +13,31 @@ file std_abc.cppm std_abc.py
 93 48 class Tag(Named):
 file std_abc.impl.cpp std_abc.py
 0 62 main()
-24 10 def area(self) -> float: ...
-f 25 30 10 area
-34 13 def name(self) -> str:
-f 35 42 13 name
-45 17 def describe(self) -> str:
-50 18 return f"{self.name()} of area {self.area():.2f}"
-f 46 53 17 describe
-56 22 def __init__(self, side: float) -> None:
-58 23 self.side = side
-62 25 def area(self) -> float:
-64 26 return self.side * self.side
-68 28 def name(self) -> str:
-70 29 return "square"
-80 36 def area(self) -> float:
-82 37 return 3.14159 * self.r * self.r
-86 39 def name(self) -> str:
-88 40 return "circle"
-92 45 def label(self) -> str: ...
-f 93 98 45 label
-101 49 def label(self) -> str:
-103 50 return "tag"
-107 53 def main() -> None:
-113 54 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
-115 55 for s in shapes:
-117 56 print(s.describe())
-120 57 print(Tag().label())
-121 58 print(isinstance(shapes[0], ABC))
-f 108 122 53 main
+25 10 def area(self) -> float: ...
+f 26 31 10 area
+35 13 def name(self) -> str:
+f 36 43 13 name
+46 17 def describe(self) -> str:
+51 18 return f"{self.name()} of area {self.area():.2f}"
+f 47 54 17 describe
+57 22 def __init__(self, side: float) -> None:
+59 23 self.side = side
+63 25 def area(self) -> float:
+65 26 return self.side * self.side
+69 28 def name(self) -> str:
+71 29 return "square"
+81 36 def area(self) -> float:
+83 37 return 3.14159 * self.r * self.r
+87 39 def name(self) -> str:
+89 40 return "circle"
+93 45 def label(self) -> str: ...
+f 94 99 45 label
+102 49 def label(self) -> str:
+104 50 return "tag"
+108 53 def main() -> None:
+114 54 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
+116 55 for s in shapes:
+118 56 print(s.describe())
+121 57 print(Tag().label())
+122 58 print(isinstance(shapes[0], ABC))
+f 109 123 53 main

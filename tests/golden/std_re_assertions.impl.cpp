@@ -21,6 +21,7 @@ import re;
 
 namespace snk::std_re_assertions {
 
+namespace py = snakehead;
 using py::Int, py::Iterator, py::Optional, py::bytes, py::list, py::none, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_re_assertions.py";
@@ -84,16 +85,12 @@ void main()
                         //            p.search(text, 1, n - 1) is not None)
                         list<std::pair<Int, Int>> comp;  SNK_KEEP(comp);
                         ::snk::re::Match<str>* m_2 = nullptr;
-                        // L17: [m.span() for m in p.finditer(text)], p.match(text, 1) is not None,
-                        //         p.fullmatch(text) is not None,
                         Iterator<::snk::re::Match<str>*>* finditer_1 =
                                 p->finditer(text, 0, std::int64_t{4611686018427387903});
                         Iterator<::snk::re::Match<str>*>* generator_1 = finditer_1;
                                 SNK_KEEP(generator_1);
                         SNK_TRY {
                             while (generator_1->next(m_2)) {  SNK_KEEP(m_2); SNK_GC_POLL(17);
-                                // L17: [m.span() for m in p.finditer(text)], p.match(text, 1) is
-                                //         not None, p.fullmatch(text) is not None,
                                 std::pair<Int, Int> span_1 =
                                         m_2->span(std::variant<Int, str>{std::in_place_index<0>,
                                         0});  SNK_CHECK(17);
@@ -128,14 +125,12 @@ void main()
     // L20: print([m.span() for m in b.finditer(b"\xe9\xe9bab")])
     list<std::pair<Int, Int>> comp_2;  SNK_KEEP(comp_2);
     ::snk::re::Match<bytes>* m_3 = nullptr;
-    // L20: [m.span() for m in b.finditer(b"\xe9\xe9bab")])
     Iterator<::snk::re::Match<bytes>*>* finditer_2 =
             b->finditer(py::bytes_literal<"\351\351bab">(), 0, std::int64_t{4611686018427387903});
             SNK_KEEP(finditer_2); SNK_GC();
     Iterator<::snk::re::Match<bytes>*>* generator_2 = finditer_2;  SNK_KEEP(generator_2);
     SNK_TRY {
         while (generator_2->next(m_3)) {  SNK_KEEP(m_3); SNK_GC_POLL(20);
-            // L20: [m.span() for m in b.finditer(b"\xe9\xe9bab")])
             std::pair<Int, Int> span_2 = m_3->span(
                     std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_CHECK(20);
             comp_2.append(span_2);
@@ -176,7 +171,6 @@ void main()
                                         SNK_KEEP(groups_1); SNK_CHECK(28);
                                 Optional<Int> snk_u_3 = m->lastindex;  SNK_KEEP(snk_u_3);
                                 list<std::pair<Int, Int>> comp_3;  SNK_KEEP(comp_3);
-                                // L28: [m.span(i) for i in range(p.groups + 1)])
                                 Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
                                 Int i_to_1 = p->groups + 1;  SNK_KEEP(i_to_1);
                                 std::int64_t i_a_1 = 0;
@@ -192,7 +186,6 @@ void main()
                                     for (; i_range_1.next(i_big_1); ) {
                                                 SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
                                                 SNK_GC_POLL(28);
-                                        // L28: [m.span(i) for i in range(p.groups + 1)])
                                         std::pair<Int, Int> span_4 =
                                                 m->span(std::variant<Int, str>{
                                                 std::in_place_index<0>, i_big_1});  SNK_CHECK(28);
@@ -203,7 +196,6 @@ void main()
                                         const std::int64_t i_end_1 =
                                                 py::range_block_end(i, i_b_1, 1);
                                         for (; i < i_end_1; i++) {  SNK_GC();
-                                            // L28: [m.span(i) for i in range(p.groups + 1)])
                                             std::pair<Int, Int> span_5 =
                                                     m->span(std::variant<Int, str>{
                                                     std::in_place_index<0>, i});  SNK_CHECK(28);

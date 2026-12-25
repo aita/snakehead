@@ -23,7 +23,8 @@ import string;
 
 namespace snk::type_checking_reads {
 
-using py::Iterator, py::NameError, py::fn, py::list;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::NameError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "type_checking_reads.py";
 
@@ -45,7 +46,6 @@ double root()
     SNK_DEF("root", 15, double);
 
     // L16: return math.sqrt(2.0)
-    // L16: math.sqrt(2.0)
     SNK_RAISE(py::exception_with<NameError>(py::box(str("name 'math' is not defined"))), 16);
     double read16 = py::math::sqrt(2.0);  SNK_CHECK(16);
     return read16;
@@ -56,7 +56,7 @@ bool is_template(std::variant<::snk::string::Template*, Int> o)
 {
     SNK_DEF("is_template", 19, bool);
 
-    // L20: Template)
+    // L20: Template
     SNK_RAISE(py::exception_with<NameError>(py::box(str("name 'Template' is not defined"))), 20);
 }
 
@@ -67,7 +67,6 @@ double half()
 
     py::print("before");  SNK_GC();
     // L25: return pi / 2.0
-    // L25: pi / 2.0
     SNK_RAISE(py::exception_with<NameError>(py::box(str("name 'pi' is not defined"))), 25);
     double read25 = ::snk::math::pi;
     return read25 / 2.0;
@@ -79,7 +78,6 @@ double half()
     SNK_DEF("make", 28, ::snk::string::Template*);
 
     // L29: return Template(s)
-    // L29: Template(s)
     SNK_RAISE(py::exception_with<NameError>(py::box(str("name 'Template' is not defined"))), 29);
     ::snk::string::Template* read29 = py::init(py::make<::snk::string::Template>(), s);
     return read29;
@@ -95,7 +93,6 @@ double cond(bool b)
     if (b) {
         value_1 = 1.0;
     } else {
-        // L33: pi
         SNK_RAISE(py::exception_with<NameError>(py::box(str("name 'pi' is not defined"))), 33);
         double read33 = ::snk::math::pi;
         value_1 = read33;
@@ -201,7 +198,6 @@ void snk_h_top()
     // L80: print(list(map(lambda pi: pi + 1.0, [1.0])))
     list<double> comp_2;  SNK_KEEP(comp_2);
     double elt;
-    // L80: map(lambda pi: pi + 1.0, [1.0])))
     fn<double(double)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
     Iterator<double>* generator_1 = py::map_iter(snk_u, py::iter_list(list<double>{1.0}));
             SNK_KEEP(generator_1); SNK_DROP(snk_u); SNK_GC();

@@ -21,7 +21,9 @@ import snakehead;
 
 namespace snk::generator_expressions {
 
-using py::StopIteration;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::Int, py::StopIteration, py::dict,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "generator_expressions.py";
 
@@ -83,7 +85,7 @@ bool summer::snk_h_step(Int& out)
         return py::detail::already_running();
     case 0:
         total = 0;
-        // L43: yield 1) * 2
+        // L43: yield 1
         out = 1;  SNK_KEEP(out);
         state = 1;
         return true;
@@ -107,7 +109,7 @@ bool summer::snk_h_step(Int& out)
             return py::raised_out(this);
         }
         operand_1 = box->n;
-        // L46: yield 2), box.n)
+        // L46: yield 2
         out = 2;  SNK_KEEP(out);
         state = 2;
         return true;
@@ -138,7 +140,7 @@ bool summer::snk_h_step(Int& out)
             return py::raised_out(this);
         }
         operand_2 = box->n;
-        // L49: yield 3), 10]
+        // L49: yield 3
         out = 3;  SNK_KEEP(out);
         state = 3;
         return true;
@@ -155,7 +157,7 @@ bool summer::snk_h_step(Int& out)
         }
                 SNK_GC();
         xs = list<Int>{operand_2, sent_3, 10};
-        // L50: yield 4), "b": box.n}
+        // L50: yield 4
         out = 4;  SNK_KEEP(out);
         state = 4;
         return true;
@@ -172,7 +174,7 @@ bool summer::snk_h_step(Int& out)
         }
                 SNK_GC();
         d = dict<str, Int>{{"a", sent_4}, {"b", box->n}};
-        // L51: yield 5)} with {box.label}")
+        // L51: yield 5
         out = 5;  SNK_KEEP(out);
         state = 5;
         return true;
@@ -221,7 +223,7 @@ bool summer::snk_h_step(Int& out)
         current_1 += sent_6;
         box->n = py::stored<Int>(box, current_1);
         operand_3 = box->items;
-        // L54: box.items[0] += yield 7
+        // L54: box.items[0]
         item_1 = Int{};
         if (!operand_3.item(0, item_1)) {
             py::tb_here(&fn_, 54);  SNK_GC();
@@ -257,7 +259,7 @@ bool summer::snk_h_step(Int& out)
             state = -1;
             return py::raised_out(this);
         }
-        // L57: yield 8)}"
+        // L57: yield 8
         out = 8;  SNK_KEEP(out);
         state = 8;
         return true;
@@ -287,7 +289,7 @@ bool summer::snk_h_step(Int& out)
             state = -1;
             return py::raised_out(this);
         }
-        // L60: yield 9) > 5:
+        // L60: yield 9
         out = 9;  SNK_KEEP(out);
         state = 9;
         return true;
@@ -309,7 +311,7 @@ bool summer::snk_h_step(Int& out)
             py::print("small");  SNK_GC();
         }
         while (true) {  SNK_GC(); SNK_LEAVE_POLL();
-            // L65: yield 10) != 0:
+            // L65: yield 10
             out = 10;  SNK_KEEP(out);
             state = 10;
             return true;
@@ -321,7 +323,7 @@ bool summer::snk_h_step(Int& out)
             }
             py::print("again");
         }
-        // L68: yield 11)):
+        // L68: yield 11
         out = 11;  SNK_KEEP(out);
         state = 11;
         return true;
@@ -344,7 +346,7 @@ bool summer::snk_h_step(Int& out)
             py::print("v", v);  SNK_LEAVE_CHECK(69);
         }
                 SNK_GC();
-        // L70: yield 12)
+        // L70: yield 12
         out = 12;  SNK_KEEP(out);
         state = 12;
         return true;
@@ -468,7 +470,7 @@ bool outer::snk_h_step(Int& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L80: yield from inner(7))
+        // L80: yield from inner(7)
         inner_1 = py::make<generator_expressions::inner>(7);
     case 1:;
         inner_1->sent = sent;
@@ -485,7 +487,7 @@ bool outer::snk_h_step(Int& out)
         }
         returned_1 = inner_1->returned;
         a = 1 + returned_1;
-        // L81: yield from inner(8)))
+        // L81: yield from inner(8)
         inner_2 = py::make<generator_expressions::inner>(8);
     case 2:;
         inner_2->sent = sent;
@@ -563,7 +565,7 @@ bool with_raise::body_1(str& out)
 
     switch (tstate_1) {
     case 0:
-        // L90: yield "text"))
+        // L90: yield "text"
         out = "text";
         tstate_1 = 1;
         return true;
@@ -606,7 +608,7 @@ bool with_raise::snk_h_step(str& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L87: yield "name")) as m:
+        // L87: yield "name"
         out = "name";  SNK_KEEP(out);
         state = 1;
         return true;
@@ -705,7 +707,7 @@ bool calls::snk_h_step(Int& out)
         return py::detail::already_running();
     case 0:
         operand_1 = box->items;
-        // L97: yield 1))
+        // L97: yield 1
         out = 1;  SNK_KEEP(out);
         state = 1;
         return true;
@@ -728,7 +730,7 @@ bool calls::snk_h_step(Int& out)
             state = -1;
             return py::raised_out(this);
         }
-        // L99: yield 2), (yield 3)]))
+        // L99: yield 2
         out = 2;  SNK_KEEP(out);
         state = 2;
         return true;
@@ -744,7 +746,7 @@ bool calls::snk_h_step(Int& out)
             return py::raised_out(this);
         }
                 SNK_GC();
-        // L99: yield 3)]))
+        // L99: yield 3
         out = 3;  SNK_KEEP(out);
         state = 3;
         return true;

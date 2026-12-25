@@ -24,7 +24,8 @@ import snakehead;
 
 namespace snk::shadow_super_init {
 
-using py::ValueError, py::list;
+namespace py = snakehead;
+using py::BaseException, py::Int, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "shadow_super_init.py";
 

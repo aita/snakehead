@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::class_features {
 
-using py::set;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "class_features.py";
 

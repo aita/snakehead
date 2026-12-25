@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// mmap: a file's bytes as memory, by its own methods and through a memoryview.
+// mmap: a file's bytes as memory, by its own methods and through a memoryview (mmap_unix.py: what
+//         Windows has not).
 module;
 
 #include <string_view>
@@ -157,7 +158,7 @@ struct lambda_closure_12 {
 // L55: def writes(m: mmap.mmap) -> None:
 void writes(::snk::mmap::mmap* m);
 
-// L76: lambda:
+// L75: lambda:
 struct lambda_closure_13 {
     Int fd;
     Any operator()();
@@ -165,7 +166,7 @@ struct lambda_closure_13 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L77: lambda:
+// L76: lambda:
 struct lambda_closure_14 {
     Int fd;
     Any operator()();
@@ -173,125 +174,94 @@ struct lambda_closure_14 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L78: lambda:
-struct lambda_closure_15 {
-    Int fd;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L79: lambda:
-struct lambda_closure_16 {
-    Int fd;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L80: lambda:
-struct lambda_closure_17 {
-    Any operator()();
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L81: lambda:
-struct lambda_closure_18 {
-    Int fd;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L82: lambda:
-struct lambda_closure_19 {
-    Int fd;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L84: lambda:
-struct lambda_closure_20 {
-    ::snk::mmap::mmap* m;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L75: def made(fd: int) -> None:
+// L74: def made(fd: int) -> None:
 void made(Int fd);
 
-// L93: lambda:
-struct lambda_closure_21 {
+// L85: lambda:
+struct lambda_closure_15 {
     ::snk::mmap::mmap* r;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L94: lambda:
-struct lambda_closure_22 {
+// L86: lambda:
+struct lambda_closure_16 {
     ::snk::mmap::mmap* r;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L95: lambda:
-struct lambda_closure_23 {
-    ::snk::mmap::mmap* p;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L96: lambda:
-struct lambda_closure_24 {
+// L87: lambda:
+struct lambda_closure_17 {
     ::snk::mmap::mmap* r;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L97: lambda:
-struct lambda_closure_25 {
+// L88: lambda:
+struct lambda_closure_18 {
     ::snk::mmap::mmap* r;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L97: lambda:
-struct lambda_closure_26 {
+// L88: lambda:
+struct lambda_closure_19 {
     ::snk::mmap::mmap* r;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L89: def accesses(fd: int, m: mmap.mmap) -> None:
+// L82: def accesses(fd: int, m: mmap.mmap) -> None:
 void accesses(Int fd, ::snk::mmap::mmap* m);
 
+// L103: lambda:
+struct lambda_closure_20 {
+    ::snk::snakehead_memoryview::memoryview* v;
+    Any operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L104: lambda:
+struct lambda_closure_21 {
+    ::snk::snakehead_memoryview::memoryview* v;
+    Any operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
 // L111: lambda:
-struct lambda_closure_27 {
-    ::snk::snakehead_memoryview::memoryview* v;
+struct lambda_closure_22 {
+    ::snk::mmap::mmap* m;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L112: lambda:
-struct lambda_closure_28 {
-    ::snk::snakehead_memoryview::memoryview* v;
+// L116: lambda:
+struct lambda_closure_23 {
+    ::snk::mmap::mmap* m;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L119: lambda:
-struct lambda_closure_29 {
+// L121: lambda:
+struct lambda_closure_24 {
+    ::snk::mmap::mmap* m;
+    Any operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L122: lambda:
+struct lambda_closure_25 {
     ::snk::mmap::mmap* m;
     Any operator()();
 
@@ -299,14 +269,46 @@ struct lambda_closure_29 {
 };
 
 // L123: lambda:
-struct lambda_closure_30 {
+struct lambda_closure_26 {
     ::snk::mmap::mmap* m;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L128: lambda:
+// L124: lambda:
+struct lambda_closure_27 {
+    ::snk::mmap::mmap* m;
+    Any operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L125: lambda:
+struct lambda_closure_28 {
+    ::snk::mmap::mmap* m;
+    Any operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L126: lambda:
+struct lambda_closure_29 {
+    ::snk::mmap::mmap* m;
+    Any operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L127: lambda:
+struct lambda_closure_30 {
+    ::snk::mmap::mmap* m;
+    void operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L127: lambda:
 struct lambda_closure_31 {
     ::snk::mmap::mmap* m;
     Any operator()();
@@ -314,77 +316,21 @@ struct lambda_closure_31 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L129: lambda:
+// L128: lambda:
 struct lambda_closure_32 {
-    ::snk::mmap::mmap* m;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L130: lambda:
-struct lambda_closure_33 {
-    ::snk::mmap::mmap* m;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L131: lambda:
-struct lambda_closure_34 {
-    ::snk::mmap::mmap* m;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L132: lambda:
-struct lambda_closure_35 {
-    ::snk::mmap::mmap* m;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L133: lambda:
-struct lambda_closure_36 {
-    ::snk::mmap::mmap* m;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L134: lambda:
-struct lambda_closure_37 {
-    ::snk::mmap::mmap* m;
-    void operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L134: lambda:
-struct lambda_closure_38 {
-    ::snk::mmap::mmap* m;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L135: lambda:
-struct lambda_closure_39 {
     ::snk::mmap::mmap* r;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L106: def views(fd: int, m: mmap.mmap) -> None:
+// L97: def views(fd: int, m: mmap.mmap) -> None:
 void views(Int fd, ::snk::mmap::mmap* m);
 
-// L142: def total(m: mmap.mmap) -> int:
+// L135: def total(m: mmap.mmap) -> int:
 Int total(::snk::mmap::mmap* m);
 
-// L148: def main() -> None:
+// L141: def main() -> None:
 void main();
 
 // std_mmap.py's top, which the initialisation runs.
@@ -394,9 +340,9 @@ void snk_h_top();
 //         (again after one that raised).
 void snk_h_init();
 
-// L2: """mmap: a file's bytes as memory, by its own methods and through a memoryview.""" import
-//         mmap import os import struct import tempfile from collections.abc import Callable def
-//         error(what: str, f: Callable[[], object]) -> None:
+// L2: """mmap: a file's bytes as memory, by its own methods and through a memoryview (mmap_unix.py:
+//         what Windows has not).""" import mmap import os import struct import tempfile from
+//         collections.abc import Callable def error(what: str, f: Callable[[], object]) -> None:
 void snk_h_start();
 
 }  // namespace snk::std_mmap

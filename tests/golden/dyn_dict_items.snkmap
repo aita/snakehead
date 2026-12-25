@@ -13,46 +13,46 @@ g 130
 g 133
 134 22 class Bad:
 file dyn_dict_items.impl.cpp dyn_dict_items.py
-25 23 def __hash__(self):
-31 24 return hash("bad")
-f 26 35 23 __hash__
-38 26 def __eq__(self, other):
-43 27 raise ValueError("no ==")
-f 39 44 26 __eq__
-47 9 def __init__(self, of):
-49 10 self.of = of
-53 12 def __hash__(self):
-59 13 return hash(self.of)
-f 54 63 12 __hash__
-66 15 def __eq__(self, other):
-72 16 Key.calls += 1
-76 17 if isinstance(other, Key):
-78 18 return self.of == other.of
-86 19 return self.of == other
-f 67 88 15 __eq__
-91 30 def lookup(d, k):
-96 31 try:
-98 32 return d[k]
-l 97 100
-102 34 return "KeyError " + str(e)
-l 101 104
-106 36 return type(e).__name__ + " " + str(e)
-l 105 110
-111 31 try:
-f 92 112 30 lookup
-115 39 def numbers():
-119 40 d = {}
-125 41 ints = [0, 1, -1, -2, 7, 8, 2**47 - 1, -(2**47), 2**47, 2**60 - 1, 2**60, -(2**60), 2**61 - 1, 2**61 - 2, 2**62, 2**63, -(2**61) + 1, 2**100]
-138 42 for i in ints:
-140 43 d[i] = "i" + str(i)
-144 44 print(len(d), [lookup(d, i) == "i" + str(i) for i in ints])
+26 23 def __hash__(self):
+32 24 return hash("bad")
+f 27 36 23 __hash__
+39 26 def __eq__(self, other):
+44 27 raise ValueError("no ==")
+f 40 45 26 __eq__
+48 9 def __init__(self, of):
+50 10 self.of = of
+54 12 def __hash__(self):
+60 13 return hash(self.of)
+f 55 64 12 __hash__
+67 15 def __eq__(self, other):
+73 16 Key.calls += 1
+77 17 if isinstance(other, Key):
+79 18 return self.of == other.of
+87 19 return self.of == other
+f 68 89 15 __eq__
+92 30 def lookup(d, k):
+97 31 try:
+99 32 return d[k]
+l 98 101
+103 34 return "KeyError " + str(e)
+l 102 105
+107 36 return type(e).__name__ + " " + str(e)
+l 106 111
+112 31 try:
+f 93 113 30 lookup
+116 39 def numbers():
+120 40 d = {}
+126 41 ints = [0, 1, -1, -2, 7, 8, 2**47 - 1, -(2**47), 2**47, 2**60 - 1, 2**60, -(2**60), 2**61 - 1, 2**61 - 2, 2**62, 2**63, -(2**61) + 1, 2**100]
+139 42 for i in ints:
+141 43 d[i] = "i" + str(i)
+145 44 print(len(d), [lookup(d, i) == "i" + str(i) for i in ints])
 155 45 d[True] = "true"
 156 46 d[0.0] = "zero"
 157 47 d[-2.0] = "-two"
 159 48 d[float(2**60)] = "2**60"
 164 49 print(len(d), d[1], d[0], d[False], d[-2], d[2**60], lookup(d, 1.5), lookup(d, 9), lookup(d, "1"), lookup(d, None))
 180 50 print(list(d)[:5])
-f 116 186 39 numbers
+f 117 186 39 numbers
 189 53 def objects():
 198 54 d = {"a": 1, 5: 2}
 202 55 d[Key("a")] = 10

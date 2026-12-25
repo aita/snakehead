@@ -34,7 +34,9 @@ import traceback;
 
 namespace snk::logging {
 
-using py::Iterator, py::NotImplementedError, py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::Iterator, py::NotImplementedError, py::Optional,
+        py::TypeError, py::ValueError, py::dict, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 // L74: def __init__(self, name: str, level: int, msg: Any, args: Any, exc_text: str) -> None:

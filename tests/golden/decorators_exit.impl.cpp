@@ -17,7 +17,9 @@ import snakehead;
 
 namespace snk::decorators_exit {
 
-using py::KeyError, py::ValueError, py::str;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Int, py::KeyError, py::Object, py::ValueError, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "decorators_exit.py";
 

@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::keyboard_interrupt {
 
-using py::BaseException, py::Exception;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::KeyboardInterrupt, py::str;
 
 constexpr const char* snk_file_ = "keyboard_interrupt.py";
 

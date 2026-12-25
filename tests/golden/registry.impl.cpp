@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::registry {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str, py::tuple_of;
+
 constexpr const char* snk_file_ = "registry.py";
 
 // L5: def __init__(self, name: str) -> None:

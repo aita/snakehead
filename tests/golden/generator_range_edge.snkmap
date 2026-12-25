@@ -3,33 +3,33 @@ file generator_range_edge.cppm generator_range_edge.py
 28 6 def cut(n: int) -> Iterator[int]:
 66 18 def inside(n: int) -> Iterator[int]:
 file generator_range_edge.impl.cpp generator_range_edge.py
-33 9 for i in range(2**63 - 3, n):
-41 10 total += 1
-42 11 if total > 100:
-43 12 break
-c 28 49 6 cut
-62 7 total = 0
-65 8 try:
-74 14 yield -1
-87 15 yield total
-c 53 99 6 cut
-146 19 for i in range(2**63 - 3, n):
-151 20 yield i
-157 21 print("end")
-c 137 161 18 inside
-188 24 def main() -> None:
-193 25 print(list(cut(2**63 - 1)))
-207 26 print(list(cut(2**70)))
-219 27 try:
-221 28 for x in inside(2**63):
-228 29 print(x)
-231 30 for x in inside(2**66):
-238 31 print(x)
-239 32 if x > 2**63 + 3:
-244 33 break
-l 220 248
-250 35 print("OverflowError", e)
-l 249 252
-f 189 253 24 main
-256 38 main()
-f 257 261 1 <module>
+34 9 for i in range(2**63 - 3, n):
+42 10 total += 1
+43 11 if total > 100:
+44 12 break
+c 29 50 6 cut
+63 7 total = 0
+66 8 try:
+75 14 yield -1
+88 15 yield total
+c 54 100 6 cut
+147 19 for i in range(2**63 - 3, n):
+152 20 yield i
+158 21 print("end")
+c 138 162 18 inside
+189 24 def main() -> None:
+194 25 print(list(cut(2**63 - 1)))
+208 26 print(list(cut(2**70)))
+220 27 try:
+222 28 for x in inside(2**63):
+229 29 print(x)
+232 30 for x in inside(2**66):
+239 31 print(x)
+240 32 if x > 2**63 + 3:
+245 33 break
+l 221 249
+251 35 print("OverflowError", e)
+l 250 253
+f 190 254 24 main
+257 38 main()
+f 258 262 1 <module>

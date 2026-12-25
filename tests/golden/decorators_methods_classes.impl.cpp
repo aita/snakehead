@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::decorators_methods_classes {
 
-using py::Iterator, py::ValueError, py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::ValueError, py::fn, py::list, py::str;
 
 // (the __init__ @dataclass generates)
 void P2::init_(Int x)
@@ -261,7 +262,6 @@ void main()
     Int result_1 = g(Int(7));  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(114);
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
-    // L114: map(Base().go, [1, 2])))
     Iterator<Int>* tmp_1 = py::map_iter(py::bind_method(py::make<Base>(), &Base::go),
             py::iter_list(list<Int>{1, 2}));  SNK_KEEP(tmp_1); SNK_CHECK_GC(114);
     Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);

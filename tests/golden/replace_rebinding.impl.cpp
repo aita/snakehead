@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::replace_rebinding {
 
-using py::fn;
+namespace py = snakehead;
+using py::Int, py::fn, py::str;
 
 constexpr const char* snk_file_ = "replace_rebinding.py";
 
@@ -68,11 +69,10 @@ P* local()
     // L30: return replace(p, x=change())
     P* part_replaced = p->value;  SNK_KEEP(part_replaced); SNK_DROP(p);
 
-
-    // L30: replace(p, x=change())
     Int x = change();  SNK_KEEP(x); SNK_DROP(change); SNK_GC();
     P* part_replaced_result = py::init_rooted(py::make<P>(), x, part_replaced->y);
             SNK_KEEP(part_replaced_result); SNK_DROP(part_replaced); SNK_GC();
+
     return part_replaced_result;
 }
 
@@ -87,7 +87,6 @@ void main()
     // L34: print(replace(origin, x=move()), origin, local())
     // L34: print(replace(origin, x=move()), origin, local())
     P* part_replaced = replace_rebinding::origin;  SNK_KEEP(part_replaced);
-    // L34: replace(origin, x=move()), origin, local())
     Int move_1 = replace_rebinding::move();  SNK_KEEP(move_1); SNK_GC();
     P* part_replaced_result = py::init_rooted(p_obj.make(), move_1, part_replaced->y);
             SNK_KEEP(part_replaced_result); SNK_DROP(part_replaced); SNK_GC();

@@ -52,7 +52,9 @@ import snakehead;
 
 namespace snk::traceback {
 
-using py::AttributeError, py::none;
+namespace py = snakehead;
+using py::AttributeError, py::BaseException, py::Int, py::Object, py::Optional, py::list, py::none,
+        py::str;
 using py::operator*;
 
 // L92: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None)

@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::decorators_raise {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::fn;
 
 constexpr const char* snk_file_ = "decorators_raise.py";
 

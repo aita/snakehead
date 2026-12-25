@@ -19,7 +19,8 @@ import threading;
 
 namespace snk::threads_sqlite3 {
 
-using py::Optional, py::fn, py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "threads_sqlite3.py";
 
@@ -381,8 +382,6 @@ void snk_h_top()
         for (Int s : held) {  SNK_KEEP(s); SNK_GC_POLL(87);
 
 
-            // L87: [threading.Thread(target=own, args=(s,)) for s in (1, 2, 3)] +
-            //         [threading.Thread(target=churn, args=(20000,))]
             fn<void()> _call1_1 = ::snk::threading::_call1<Int>(threads_sqlite3::own, s);
                     SNK_KEEP(_call1_1);
             ::snk::threading::Thread* thread_1 =
@@ -408,8 +407,6 @@ void snk_h_top()
     for (std::int64_t n = 0; n < 3; ) {  SNK_GC_POLL(88);
         const std::int64_t n_end_1 = py::range_block_end(n, 3, 1);
         for (; n < n_end_1; n++) {  SNK_GC();
-            // L88: [threading.Thread(target=add, args=(n,)) for n in range(3)] +
-            //         [threading.Thread(target=refused)]
             fn<void()> _call1_3 = ::snk::threading::_call1<Int>(threads_sqlite3::add, py::small(n));
                     SNK_KEEP(_call1_3);
             ::snk::threading::Thread* thread_3 =
@@ -433,7 +430,6 @@ void snk_h_top()
     for (std::int64_t n_2 = 0; n_2 < 3; ) {  SNK_GC_POLL(89);
         const std::int64_t n_end_1_2 = py::range_block_end(n_2, 3, 1);
         for (; n_2 < n_end_1_2; n_2++) {  SNK_GC();
-            // L89: [threading.Thread(target=texts, args=(n,)) for n in range(3)]
             fn<void()> _call1_4 = ::snk::threading::_call1<Int>(threads_sqlite3::texts,
                     py::small(n_2));  SNK_KEEP(_call1_4);
             ::snk::threading::Thread* thread_5 =
@@ -519,12 +515,10 @@ void snk_h_top()
         if (py::any_is_tuple(row_1)) {
             // L104: print([v for v in row if isinstance(v, int)])
             list<Int> comp_4;  SNK_KEEP(comp_4);
-            // L104: [v for v in row if isinstance(v, int)])
             Any row_2 = py::load_global(threads_sqlite3::row);
             list<Any> tmp_1 = py::unbox_tuple(row_2, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(104);
             for (Any v : tmp_1) {  SNK_KEEP(v); SNK_GC_POLL(104);
                 if (py::any_is_int(v)) {
-                    // L104: [v for v in row if isinstance(v, int)])
                     Int tmp_2 = py::unbox_int(v, nullptr);  SNK_CHECK(104);
                     comp_4.append(tmp_2);
                 }

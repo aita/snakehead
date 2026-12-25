@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::ordered_sorting {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::list, py::str;
 
 // L9: def __init__(self, n: int, tag: str = "") -> None:
 SNK_SMALL void V::init_(Int n, str tag)
@@ -266,7 +267,6 @@ void snk_h_top()
     V* low_1 = ordered_sorting::b->low();  SNK_CHECK(116);
     str snk_u_6 = low_1->tag;  SNK_KEEP(snk_u_6);
     list<str> comp_2;  SNK_KEEP(comp_2);
-    // L116: [v.tag for v in b.take()], b.top().tag)
     list<V*> take_1 = ordered_sorting::b->take();  SNK_KEEP(take_1); SNK_CHECK(116);
     for (V* v_2 : take_1) {  SNK_KEEP(v_2); SNK_GC_POLL(116);
         comp_2.append(v_2->tag);

@@ -4,19 +4,19 @@ file generator_except_as_twice.cppm generator_except_as_twice.py
 29 7 def g() -> Iterator[int]:
 file generator_except_as_twice.impl.cpp generator_except_as_twice.py
 0 25 main()
-38 8 yield 0
-47 9 try:
-49 10 raise ValueError("a")
-l 48 51
-52 12 print("v", e)
-l 52 65
-66 13 try:
-68 14 raise TypeError("b")
-l 67 70
-71 16 print("t", e)
-l 71 84
-c 28 88 7 g
-115 19 def main() -> None:
-120 20 for v in g():
-123 21 print(v)
-f 116 126 19 main
+39 8 yield 0
+48 9 try:
+50 10 raise ValueError("a")
+l 49 52
+53 12 print("v", e)
+l 53 66
+67 13 try:
+69 14 raise TypeError("b")
+l 68 71
+72 16 print("t", e)
+l 72 85
+c 29 89 7 g
+116 19 def main() -> None:
+121 20 for v in g():
+124 21 print(v)
+f 117 127 19 main

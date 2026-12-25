@@ -29,7 +29,9 @@ import subprocess;
 
 namespace snk::std_subprocess_types {
 
-using py::FileNotFoundError, py::OSError, py::Optional, py::dict, py::none;
+namespace py = snakehead;
+using py::FileNotFoundError, py::Int, py::OSError, py::Optional, py::bytes, py::dict, py::list,
+        py::none, py::str;
 
 constexpr const char* snk_file_ = "std_subprocess_types.py";
 
@@ -231,7 +233,6 @@ void main()
     for (std::int64_t n = 0; n < 3; ) {  SNK_GC_POLL(55);
         const std::int64_t n_end_1 = py::range_block_end(n, 3, 1);
         for (; n < n_end_1; n++) {  SNK_GC();
-            // L55: [subprocess.run(["echo", "x" * n], stdout=PIPE) for n in range(3)]))
             str value_1 = str("x") * n;  SNK_KEEP(value_1); SNK_CHECK(55);
             std::variant<::snk::subprocess::CompletedProcess<bytes>*,
                     ::snk::subprocess::CompletedProcess<str>*> run_1 =

@@ -18,8 +18,10 @@ import snakehead;
 
 namespace snk::catch_builtin {
 
-using py::ArithmeticError, py::AssertionError, py::Exception, py::IndexError, py::KeyError,
-        py::LookupError, py::RuntimeError, py::none;
+namespace py = snakehead;
+using py::ArithmeticError, py::AssertionError, py::BaseException, py::Exception, py::IndexError,
+        py::Int, py::KeyError, py::LookupError, py::RuntimeError, py::ValueError, py::dict,
+        py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "catch_builtin.py";
 

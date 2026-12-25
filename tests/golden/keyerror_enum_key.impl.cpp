@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::keyerror_enum_key {
 
-using py::KeyError, py::list;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::dict, py::frozenset, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "keyerror_enum_key.py";
 

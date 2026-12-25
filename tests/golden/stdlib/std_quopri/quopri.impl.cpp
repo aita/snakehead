@@ -25,6 +25,9 @@ import binascii;
 
 namespace snk::quopri {
 
+namespace py = snakehead;
+using py::bytes;
+
 // L18: def encodestring(s: bytes, quotetabs: bool = False, header: bool = False) -> bytes:
 // Encode the bytes s in quoted-printable.
 SNK_SMALL bytes encodestring(bytes s, bool quotetabs, bool header)

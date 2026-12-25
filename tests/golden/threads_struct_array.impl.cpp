@@ -20,7 +20,8 @@ import threading;
 
 namespace snk::threads_struct_array {
 
-using py::Optional, py::fn, py::str;
+namespace py = snakehead;
+using py::Int, py::Optional, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_struct_array.py";
 
@@ -86,13 +87,11 @@ void work(Int k)
                     Int(8))) {
                 part_struct_at_2 = 8;
             } else {
-                // L15: struct.unpack_from("<II", SHARED, 8)
                 Int _start_1 = ::snk::struct_::_start(
                         py::structs::byte_length(part_struct_buffer_2), 8, 8);  SNK_CHECK(15);
                 part_struct_at_2 = static_cast<std::int64_t>(
                         _start_1.low_bits() & 281474976710655ULL);
             }
-            // L15: struct.unpack_from("<II", SHARED, 8)
             Int tmp_1 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2, 4, true);
             Int tmp_2 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 4, 4, true);
                     SNK_DROP(part_struct_buffer_2);

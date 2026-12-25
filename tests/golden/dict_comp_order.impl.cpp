@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::dict_comp_order {
 
-using py::dict;
+namespace py = snakehead;
+using py::Int, py::dict, py::str;
 
 constexpr const char* snk_file_ = "dict_comp_order.py";
 
@@ -39,7 +40,6 @@ void main()
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(11);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            // L11: {f("k", i): f("v", i) for i in range(2)})
             Int f_1 = dict_comp_order::f("k", py::small(i));  SNK_CHECK(11);
             Int f_2 = dict_comp_order::f("v", py::small(i));  SNK_CHECK(11);
             comp.set(f_1, f_2);

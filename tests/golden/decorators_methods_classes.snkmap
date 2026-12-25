@@ -28,82 +28,82 @@ f 167 172 30 wrapper
 318 36 def inner(a: "P2", b: "P2") -> int:
 338 48 @swap
 file decorators_methods_classes.impl.cpp decorators_methods_classes.py
-32 48 @swap
-34 50 return o.x - self.x
-38 48 @swap
-42 37 if a.x > b.x:
-43 38 return f(b, a)
-45 39 return f(a, b)
-f 39 46 48 inner
-49 52 @chk
-53 54 return P2(self.x + o.x)
-57 52 @chk
-61 11 print(f.__name__)
-62 12 return f(*args, **kwargs)
-f 58 63 52 wrapper
-66 56 @chk
-71 58 return isinstance(o, P2) and o.x == self.x
-f 67 77 56 __eq__
-80 56 @chk
-84 11 print(f.__name__)
-86 12 return f(*args, **kwargs)
-f 81 90 56 wrapper
-93 60 @chk
-95 62 return self.x
-99 60 @chk
-103 11 print(f.__name__)
-104 12 return f(*args, **kwargs)
-f 100 105 60 wrapper
-108 79 @chk
-110 81 return x
-114 79 @chk
-118 11 print(f.__name__)
-119 12 return f(*args, **kwargs)
-f 115 120 79 wrapper
-123 83 def run(self) -> int:
-128 84 return self.go(3)
-f 124 130 83 run
-133 88 def go(self, x: int) -> int:
-138 89 return super().go(x) + 1
-f 134 140 88 go
-143 93 @chk
-148 95 return super().go(x) + 1
-f 144 150 93 go
-153 93 @chk
-157 11 print(f.__name__)
-159 12 return f(*args, **kwargs)
-f 154 162 93 wrapper
-165 97 @chk
-170 99 raise ValueError(self.go(1))
-f 166 172 97 fail
-175 97 @chk
-179 11 print(f.__name__)
-181 12 return f(*args, **kwargs)
-f 176 184 97 wrapper
-186 36 def inner(a: "P2", b: "P2") -> int:
-190 37 if a.x > b.x:
-192 38 return f(b, a)
-196 39 return f(a, b)
-f 187 198 36 inner
-201 35 def swap(f: Callable[["P2", "P2"], int]) -> Callable[["P2", "P2"], int]:
-205 36 def inner(a: "P2", b: "P2") -> int:
-207 41 return inner
-f 202 208 35 swap
-211 102 def main() -> None:
-225 103 b = Box(3)
-226 104 b.put(4)
-228 105 print(b.get(), b.val, Box("s").get())
-232 106 p, q = P2(1), P2(5)
-236 107 print(p.dist(q), q.dist(p), p.plus(q).x, p == q)
-242 108 h: HasDist = p
-244 109 print(h.dist(q))
-247 110 print(E.A.twice(), E.B.twice())
-250 111 for x in [Base(), Kid(), Grand()]:
-255 112 print(x.run())
-259 113 g = Grand().go
-261 114 print(g(7), list(map(Base().go, [1, 2])))
+33 48 @swap
+35 50 return o.x - self.x
+39 48 @swap
+43 37 if a.x > b.x:
+44 38 return f(b, a)
+46 39 return f(a, b)
+f 40 47 48 inner
+50 52 @chk
+54 54 return P2(self.x + o.x)
+58 52 @chk
+62 11 print(f.__name__)
+63 12 return f(*args, **kwargs)
+f 59 64 52 wrapper
+67 56 @chk
+72 58 return isinstance(o, P2) and o.x == self.x
+f 68 78 56 __eq__
+81 56 @chk
+85 11 print(f.__name__)
+87 12 return f(*args, **kwargs)
+f 82 91 56 wrapper
+94 60 @chk
+96 62 return self.x
+100 60 @chk
+104 11 print(f.__name__)
+105 12 return f(*args, **kwargs)
+f 101 106 60 wrapper
+109 79 @chk
+111 81 return x
+115 79 @chk
+119 11 print(f.__name__)
+120 12 return f(*args, **kwargs)
+f 116 121 79 wrapper
+124 83 def run(self) -> int:
+129 84 return self.go(3)
+f 125 131 83 run
+134 88 def go(self, x: int) -> int:
+139 89 return super().go(x) + 1
+f 135 141 88 go
+144 93 @chk
+149 95 return super().go(x) + 1
+f 145 151 93 go
+154 93 @chk
+158 11 print(f.__name__)
+160 12 return f(*args, **kwargs)
+f 155 163 93 wrapper
+166 97 @chk
+171 99 raise ValueError(self.go(1))
+f 167 173 97 fail
+176 97 @chk
+180 11 print(f.__name__)
+182 12 return f(*args, **kwargs)
+f 177 185 97 wrapper
+187 36 def inner(a: "P2", b: "P2") -> int:
+191 37 if a.x > b.x:
+193 38 return f(b, a)
+197 39 return f(a, b)
+f 188 199 36 inner
+202 35 def swap(f: Callable[["P2", "P2"], int]) -> Callable[["P2", "P2"], int]:
+206 36 def inner(a: "P2", b: "P2") -> int:
+208 41 return inner
+f 203 209 35 swap
+212 102 def main() -> None:
+226 103 b = Box(3)
+227 104 b.put(4)
+229 105 print(b.get(), b.val, Box("s").get())
+233 106 p, q = P2(1), P2(5)
+237 107 print(p.dist(q), q.dist(p), p.plus(q).x, p == q)
+243 108 h: HasDist = p
+245 109 print(h.dist(q))
+248 110 print(E.A.twice(), E.B.twice())
+251 111 for x in [Base(), Kid(), Grand()]:
+256 112 print(x.run())
+260 113 g = Grand().go
+262 114 print(g(7), list(map(Base().go, [1, 2])))
 273 115 Grand().fail()
-f 212 274 102 main
+f 213 274 102 main
 277 73 @chk
 281 75 return self.value * 2
 f 278 282 73 E__decorated_decorators_methods_classes_1_E_twice

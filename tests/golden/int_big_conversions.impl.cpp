@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::int_big_conversions {
 
-using py::Exception, py::OverflowError, py::bytes, py::list;
+namespace py = snakehead;
+using py::Exception, py::Int, py::OverflowError, py::bytes, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "int_big_conversions.py";
 

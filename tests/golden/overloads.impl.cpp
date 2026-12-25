@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::overloads {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::none, py::str;
 
 constexpr const char* snk_file_ = "overloads.py";
 

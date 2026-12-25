@@ -197,72 +197,72 @@ file std_heapq_objects.cppm std_heapq_objects.py
 216 72 heapq.heappush(tasks, t)
 223 74 print(heapq.heappop(tasks))
 file std_heapq_objects.impl.cpp std_heapq_objects.py
-g 29
-35 11 def __init__(self, at: int, name: str) -> None:
-37 12 self.at = at
-38 13 self.name = name
-42 15 def __repr__(self) -> str:
-48 16 return f"{self.name}@{self.at}"
-f 43 50 15 __repr__
-53 18 def __lt__(self, other: "Job") -> bool:
-57 19 if self.at < 0:
-59 20 raise ValueError("no time")
-61 21 return self.at < other.at
-f 54 62 18 __lt__
-g 72
-g 78
-g 84
-g 90
-g 105
-g 120
-g 135
-150 31 def __init__(self) -> None:
-154 32 self.heap: list[Job] = []
-f 151 155 31 __init__
-158 34 def push(self, job: Job) -> None:
-163 35 heapq.heappush(self.heap, job)
-f 159 166 34 push
-169 37 def pop(self) -> Job:
-174 38 return heapq.heappop(self.heap)
-f 170 179 37 pop
-182 35 heapq.heappush(self.heap, job)
-f 183 189 35 <lambda>
-192 38 return heapq.heappop(self.heap)
-f 193 199 38 <lambda>
-201 47 heapq.heapify(jobs)
-f 202 208 47 <lambda>
-210 50 heapq.heapreplace(jobs, Job(4, "r")),
-f 211 217 50 <lambda>
-219 51 heapq.heappushpop(jobs, Job(0, "p")),
-f 220 226 51 <lambda>
-228 52 heapq.heappushpop(jobs, Job(-0, "z")),
-f 229 235 52 <lambda>
-237 56 heapq.heappush(jobs, Job(-1, "bad"))
-f 238 244 56 <lambda>
-246 59 xs = sorted([Job(n, "x") for n in [1, 3, 3, 5]])
-f 247 253 59 <lambda>
-255 62 bisect(xs, j),
-f 256 262 62 <lambda>
-264 63 bisect_left(xs, j),
-f 265 271 63 <lambda>
-273 64 bisect_right(xs, j, 0, 2),
-f 274 280 64 <lambda>
-282 65 bisect_left(xs, j, lo=2),
-f 283 289 65 <lambda>
-291 67 insort(xs, j)
-f 292 298 67 <lambda>
-300 68 insort_left(xs, Job(3, "first"))
-f 301 307 68 <lambda>
-309 72 heapq.heappush(tasks, t)
-f 310 314 72 <lambda>
-316 74 print(heapq.heappop(tasks))
-f 317 321 74 <lambda>
-324 5 import heapq
-336 41 q = Queue()
-338 42 for i in range(12):
-344 43 q.push(Job(i * 7 % 5, chr(97 + i)))
-352 44 print(q.heap)
-354 45 print([q.pop() for _ in range(12)])
+g 30
+36 11 def __init__(self, at: int, name: str) -> None:
+38 12 self.at = at
+39 13 self.name = name
+43 15 def __repr__(self) -> str:
+49 16 return f"{self.name}@{self.at}"
+f 44 51 15 __repr__
+54 18 def __lt__(self, other: "Job") -> bool:
+58 19 if self.at < 0:
+60 20 raise ValueError("no time")
+62 21 return self.at < other.at
+f 55 63 18 __lt__
+g 73
+g 79
+g 85
+g 91
+g 106
+g 121
+g 136
+151 31 def __init__(self) -> None:
+155 32 self.heap: list[Job] = []
+f 152 156 31 __init__
+159 34 def push(self, job: Job) -> None:
+164 35 heapq.heappush(self.heap, job)
+f 160 167 34 push
+170 37 def pop(self) -> Job:
+175 38 return heapq.heappop(self.heap)
+f 171 180 37 pop
+183 35 heapq.heappush(self.heap, job)
+f 184 190 35 <lambda>
+193 38 return heapq.heappop(self.heap)
+f 194 200 38 <lambda>
+202 47 heapq.heapify(jobs)
+f 203 209 47 <lambda>
+211 50 heapq.heapreplace(jobs, Job(4, "r")),
+f 212 218 50 <lambda>
+220 51 heapq.heappushpop(jobs, Job(0, "p")),
+f 221 227 51 <lambda>
+229 52 heapq.heappushpop(jobs, Job(-0, "z")),
+f 230 236 52 <lambda>
+238 56 heapq.heappush(jobs, Job(-1, "bad"))
+f 239 245 56 <lambda>
+247 59 xs = sorted([Job(n, "x") for n in [1, 3, 3, 5]])
+f 248 254 59 <lambda>
+256 62 bisect(xs, j),
+f 257 263 62 <lambda>
+265 63 bisect_left(xs, j),
+f 266 272 63 <lambda>
+274 64 bisect_right(xs, j, 0, 2),
+f 275 281 64 <lambda>
+283 65 bisect_left(xs, j, lo=2),
+f 284 290 65 <lambda>
+292 67 insort(xs, j)
+f 293 299 67 <lambda>
+301 68 insort_left(xs, Job(3, "first"))
+f 302 308 68 <lambda>
+310 72 heapq.heappush(tasks, t)
+f 311 315 72 <lambda>
+317 74 print(heapq.heappop(tasks))
+f 318 322 74 <lambda>
+325 5 import heapq
+337 41 q = Queue()
+339 42 for i in range(12):
+345 43 q.push(Job(i * 7 % 5, chr(97 + i)))
+353 44 print(q.heap)
+355 45 print([q.pop() for _ in range(12)])
 364 46 jobs = [Job(i * 37 % 11, str(i)) for i in range(20)]
 373 47 heapq.heapify(jobs)
 375 48 print(jobs)
@@ -292,5 +292,5 @@ l 427 431
 484 72 heapq.heappush(tasks, t)
 489 73 while tasks:
 491 74 print(heapq.heappop(tasks))
-f 325 496 1 <module>
+f 326 496 1 <module>
 500 5 import heapq

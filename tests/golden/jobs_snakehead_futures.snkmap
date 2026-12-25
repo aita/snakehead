@@ -5,14 +5,14 @@ file jobs_snakehead_futures.cppm jobs_snakehead_futures.py
 43 16 class Refused(Exception):
 file jobs_snakehead_futures.impl.cpp jobs_snakehead_futures.py
 0 45 main()
-28 11 def __init__(self, name: str, total: int) -> None:
-30 12 self.name = name
-31 13 self.total = total
-35 20 def tally(name: str, n: int) -> Tally:
-39 21 if n < 0:
-41 22 raise Refused(name)
-44 23 return Tally(name, sum(range(n)))
-f 36 71 20 tally
+29 11 def __init__(self, name: str, total: int) -> None:
+31 12 self.name = name
+32 13 self.total = total
+36 20 def tally(name: str, n: int) -> Tally:
+40 21 if n < 0:
+42 22 raise Refused(name)
+45 23 return Tally(name, sum(range(n)))
+f 37 71 20 tally
 74 26 def show(f: Future[Tally]) -> None:
 78 27 try:
 79 28 t = f.result()

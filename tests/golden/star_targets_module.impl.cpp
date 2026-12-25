@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::star_targets_module {
 
-using py::fn;
+namespace py = snakehead;
+using py::Generator, py::Int, py::ValueError, py::fn, py::list, py::str, py::tuple_of;
 
 g::g(list<list<Int>> xs) : xs(xs) {}
 

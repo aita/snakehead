@@ -4,47 +4,47 @@ file sequence_reflected_declined.cppm sequence_reflected_declined.py
 36 18 class Tail:
 47 32 class Num:
 file sequence_reflected_declined.impl.cpp sequence_reflected_declined.py
-22 5 def __radd__(self, other: str) -> str:
-27 6 if other == "s":
-28 7 return NotImplemented
-36 8 return other + "m"
-f 23 37 5 __radd__
-40 19 def __radd__(self, other: list[int]) -> int:
-45 20 if len(other) == 1:
-46 21 return NotImplemented
-54 22 return 5
-f 41 55 19 __radd__
-58 33 def __radd__(self, other: int) -> int:
-63 34 if other == 1:
-64 35 return NotImplemented
-72 36 return 5
-f 59 73 33 __radd__
-76 38 def __rmul__(self, other: str) -> int:
-80 39 if other == "x":
-81 40 return NotImplemented
-89 41 return 6
-f 77 90 38 __rmul__
-93 11 print("a" + M())
-111 12 try:
-113 13 print("s" + M())
-l 112 115
-117 15 print(e)
-l 116 119
-122 25 print([1, 2] + Tail())
-125 26 try:
-127 27 print([1] + Tail())
-l 126 130
-132 29 print(e)
-l 131 134
-136 44 try:
-138 45 print(1 + Num())
-l 137 140
-142 47 print(e)
-l 141 144
-145 48 try:
-147 49 print("x" * Num())
-l 146 150
-152 51 print(e)
-l 151 154
-f 94 155 1 <module>
-159 11 print("a" + M())
+23 5 def __radd__(self, other: str) -> str:
+28 6 if other == "s":
+29 7 return NotImplemented
+37 8 return other + "m"
+f 24 38 5 __radd__
+41 19 def __radd__(self, other: list[int]) -> int:
+46 20 if len(other) == 1:
+47 21 return NotImplemented
+55 22 return 5
+f 42 56 19 __radd__
+59 33 def __radd__(self, other: int) -> int:
+64 34 if other == 1:
+65 35 return NotImplemented
+73 36 return 5
+f 60 74 33 __radd__
+77 38 def __rmul__(self, other: str) -> int:
+81 39 if other == "x":
+82 40 return NotImplemented
+90 41 return 6
+f 78 91 38 __rmul__
+94 11 print("a" + M())
+112 12 try:
+114 13 print("s" + M())
+l 113 116
+118 15 print(e)
+l 117 120
+123 25 print([1, 2] + Tail())
+126 26 try:
+128 27 print([1] + Tail())
+l 127 131
+133 29 print(e)
+l 132 135
+137 44 try:
+139 45 print(1 + Num())
+l 138 141
+143 47 print(e)
+l 142 145
+146 48 try:
+148 49 print("x" * Num())
+l 147 151
+153 51 print(e)
+l 152 155
+f 95 156 1 <module>
+160 11 print("a" + M())

@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::generic_base_members {
 
+namespace py = snakehead;
+using py::Int, py::list, py::none, py::str;
+
 // L30: def set(self, item: int) -> int:
 SNK_SMALL Int IntBox::set(Int item)
 {
@@ -130,7 +133,6 @@ void snk_h_top()
     str get_2 = generic_base_members::t->get();  SNK_CHECK(91);
     py::print(get_2);  SNK_CHECK_GC(91);
     // L92: maybe = Below(2).when(True)
-    // L92: Below(2).when(True)
     Below<Int>* below_3 = py::init_rooted(py::make<Below<Int>>(), 2);
             SNK_KEEP(below_3); SNK_CHECK_GC(92);
     Box<Int>* self_result = below_3->when(true);  SNK_KEEP(self_result); SNK_DROP(below_3);
@@ -147,7 +149,6 @@ void snk_h_top()
     if (generic_base_members::maybe != none) {
         // L94: print(maybe.get(), Below(2).when(False) is None)
         Int get_3 = generic_base_members::maybe->get();  SNK_KEEP(get_3); SNK_CHECK(94);
-        // L94: Below(2).when(False) is None)
         Below<Int>* below_4 = py::init_rooted(py::make<Below<Int>>(), 2);
                 SNK_KEEP(below_4); SNK_CHECK_GC(94);
         Box<Int>* self_result_2 = below_4->when(false);  SNK_KEEP(self_result_2); SNK_DROP(below_4);
@@ -167,7 +168,6 @@ void snk_h_top()
             SNK_KEEP(below_5); SNK_CHECK_GC(95);
     SNK_WITH(below_5, 95, Box<Int>* self_result_3) {
                 SNK_KEEP(self_result_3);
-        // L95: w:
         Below<Int>* tmp_6 = py::narrow_object<Below<Int>, Box<Int>>(self_result_3);
                 SNK_KEEP(tmp_6); SNK_CHECK_GC(95);
         generic_base_members::w = py::stored_global<Below<Int>*>(tmp_6);
@@ -182,7 +182,6 @@ void snk_h_top()
     Text* text_3 = py::init_rooted(py::make<Text>(), "in");  SNK_KEEP(text_3); SNK_CHECK_GC(98);
     SNK_WITH(text_3, 98, Box<str>* self_result_4) {
                 SNK_KEEP(self_result_4);
-        // L98: tw:
         Text* tmp_7 = py::narrow_object<Text, Box<str>>(self_result_4);
                 SNK_KEEP(tmp_7); SNK_CHECK_GC(98);
         generic_base_members::tw = py::stored_global<Text*>(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK(98);

@@ -4,17 +4,17 @@ file for_concat.cppm for_concat.py
 24 1 class Box:
 file for_concat.impl.cpp for_concat.py
 0 20 main()
-21 2 def __init__(self, n: int) -> None:
-23 3 self.n = n
-27 5 def next(self) -> Box:
-31 6 return Box(self.n + 1)
-f 28 32 5 next
-35 9 def main() -> None:
-39 10 a = [Box(1), Box(2)]
-40 11 b = [Box(3)]
-41 12 total = 0
-42 13 for x in a + b:
-45 14 y = x.next()
-46 15 total += y.n + x.n
-49 16 print(total)
-f 36 50 9 main
+22 2 def __init__(self, n: int) -> None:
+24 3 self.n = n
+28 5 def next(self) -> Box:
+32 6 return Box(self.n + 1)
+f 29 33 5 next
+36 9 def main() -> None:
+40 10 a = [Box(1), Box(2)]
+41 11 b = [Box(3)]
+42 12 total = 0
+43 13 for x in a + b:
+46 14 y = x.next()
+47 15 total += y.n + x.n
+50 16 print(total)
+f 37 51 9 main

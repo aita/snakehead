@@ -29,8 +29,9 @@ import json._scan;
 
 namespace snk::json::decoder {
 
-using py::BaseException, py::Exception, py::IndexError, py::OverflowError, py::StopIteration,
-        py::fn, py::list;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::IndexError, py::Int, py::OverflowError,
+        py::StopIteration, py::ValueError, py::fn, py::list, py::str;
 
 // L40: def __init__(self, msg: str, doc: str, pos: int) -> None:
 void JSONDecodeError::init_(str msg, str doc, Int pos)
@@ -96,7 +97,6 @@ void JSONDecoder::init_(Any object_hook, Any parse_float, Any parse_int, Any par
     Any boolop = parse_float;
             SNK_ROOTS_IN(py::ctx(), this, object_hook, parse_float, parse_int, parse_constant,
                     object_pairs_hook, boolop, (Any) boolop_2, (Any) boolop_3);
-    // L350: parse_float or float
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(350);
     if (!tmp_1) {
         boolop = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
@@ -105,7 +105,6 @@ void JSONDecoder::init_(Any object_hook, Any parse_float, Any parse_int, Any par
     this->parse_float = py::stored<Any>(this, boolop);
     // L351: self.parse_int = parse_int or int
     Any boolop_2 = parse_int;  SNK_KEEP(boolop_2);
-    // L351: parse_int or int
     bool tmp_2 = py::dyn::truth(boolop_2);  SNK_CHECK(351);
     if (!tmp_2) {
         boolop_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
@@ -114,7 +113,6 @@ void JSONDecoder::init_(Any object_hook, Any parse_float, Any parse_int, Any par
     this->parse_int = py::stored<Any>(this, boolop_2);
     // L352: self.parse_constant = parse_constant or _CONSTANTS.__getitem__
     Any boolop_3 = parse_constant;  SNK_KEEP(boolop_3);
-    // L352: parse_constant or _CONSTANTS.__getitem__
     bool tmp_3 = py::dyn::truth(boolop_3);  SNK_CHECK(352);
     if (!tmp_3) {
         boolop_3 = py::dyn::getattr(site_getitem_1, decoder::CONSTANTS_);
@@ -188,7 +186,6 @@ Any JSONDecoder::decode(str s)
             // L369: raise JSONDecodeError(e.msg or "Expecting value", s, scanner.place(e.pos)) from
             //         None
             Any boolop = py::box(e->msg);  SNK_KEEP(boolop);
-            // L369: e.msg or "Expecting value", s, scanner.place(e.pos)) from None
             bool tmp_4 = py::dyn::truth(boolop);  SNK_CHECK(369);
             if (!tmp_4) {
                 boolop = py::box(str("Expecting value"));  SNK_KEEP(boolop);

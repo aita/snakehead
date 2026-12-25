@@ -13,7 +13,7 @@ f 29 37 5 scaled
 f 40 51 5 scaled
 file fault_constrained_generic_line.impl.cpp fault_constrained_generic_line.py
 0 17 main()
-18 11 def main() -> None:
-23 12 print(scaled(2, 3), scaled(1.5, 2))
-27 13 print(scaled(2.5, -1))
-f 19 29 11 main
+21 11 def main() -> None:
+26 12 print(scaled(2, 3), scaled(1.5, 2))
+30 13 print(scaled(2.5, -1))
+f 22 32 11 main

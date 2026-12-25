@@ -18,7 +18,9 @@ import snakehead;
 
 namespace snk::generator_finally_delegates {
 
-using py::IndexError, py::Iterator, py::KeyError, py::dict;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::IndexError, py::Int, py::Iterator, py::KeyError,
+        py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "generator_finally_delegates.py";
 

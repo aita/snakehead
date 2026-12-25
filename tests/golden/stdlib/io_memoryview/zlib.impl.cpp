@@ -41,7 +41,9 @@ import snakehead;
 
 namespace snk::zlib {
 
-using py::BaseException, py::MemoryError, py::OverflowError, py::ValueError;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::MemoryError, py::OverflowError,
+        py::ValueError, py::bytes, py::str;
 
 // L44: def _failure(reply: Any) -> int:
 SNK_SMALL Int _failure(Any reply)

@@ -20,8 +20,9 @@ import threading;
 
 namespace snk::threads_errors {
 
-using py::BaseException, py::IndexError, py::Optional, py::RecursionError, py::RuntimeError,
-        py::ValueError, py::ZeroDivisionError, py::fn;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::IndexError, py::Int, py::Optional, py::RecursionError,
+        py::RuntimeError, py::ValueError, py::ZeroDivisionError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_errors.py";
 

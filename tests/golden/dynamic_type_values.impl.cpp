@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::dynamic_type_values {
 
-using py::TypeError, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::TypeError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_type_values.py";
 
@@ -41,7 +42,6 @@ P* make(const py::Descriptor* t, Int v)
         tcall_value = py::init(py::make<P>(), py::box(tcall_arg0));
                 SNK_KEEP(tcall_value); SNK_GC();
     } else {
-        // L12: t(v)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str(

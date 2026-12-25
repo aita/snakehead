@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::numbers {
 
+namespace py = snakehead;
+using py::Int;
+
 constexpr const char* snk_file_ = "numbers.py";
 
 // L9: def ratio(a: int, b: int) -> float:

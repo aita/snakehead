@@ -22,7 +22,9 @@ import snakehead;
 
 namespace snk::global_narrowed_dunders {
 
-using py::AttributeError, py::ValueError, py::list, py::none;
+namespace py = snakehead;
+using py::Any, py::AttributeError, py::BaseException, py::Int, py::Iterator, py::ValueError, py::fn,
+        py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "global_narrowed_dunders.py";
 
@@ -368,7 +370,7 @@ SNK_SMALL Int truth_guard(Int w)
 
     global_narrowed_dunders::cur = py::stored_global<N*>(py::init(py::make<N>(), 5));
     if (global_narrowed_dunders::cur != none) {
-        // L201: _ if bag:
+        // L201: _
         bool _bool_1 = global_narrowed_dunders::bag->snk_u_ZuZubool_Zu();  SNK_CHECK(201);
         if (_bool_1) {
             // L202: return cur.k
@@ -1041,7 +1043,6 @@ Int comprehension(Int w)
         // L527: return sum([x for x in bag]) + cur.k
         Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
         Int x;  SNK_KEEP(x);
-        // L527: [x for x in bag]) + cur.k
         Iterator<Int>* _iter_1 = global_narrowed_dunders::bag->snk_u_ZuZuiter_Zu();
                 SNK_KEEP(_iter_1); SNK_CHECK_GC(527);
         Iterator<Int>* generator_1 = _iter_1;  SNK_KEEP(generator_1); SNK_DROP(_iter_1);

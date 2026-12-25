@@ -41,7 +41,10 @@ import snakehead_osbase;
 
 namespace snk::os {
 
-using py::FileExistsError, py::StopIteration, py::bytes, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::BaseException, py::FileExistsError, py::Generator, py::Int, py::Iterator, py::OSError,
+        py::Optional, py::StopIteration, py::bytes, py::fn, py::list, py::none, py::str,
+        py::tuple_of;
 using py::operator*;
 
 extern "C" const char *(*const snakehead_ffi_snakehead_system_sys_data)(void);
@@ -2239,7 +2242,6 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, str, st
     auto& [kinds, names] = held;  SNK_CHECK(268);
     // L269: return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
     list<DirEntry*> comp;  SNK_KEEP(comp);
-    // L269: [DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Int i_to_1 = py::len(names);  SNK_KEEP(i_to_1);
     std::int64_t i_a_1 = 0;
@@ -2252,7 +2254,6 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, str, st
                 SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            // L269: [DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
             str name_1 = names.unchecked(i_big_1.value());  SNK_KEEP(name_1);
             str item_1{};
             SNK_REQUIRE(kinds.item(i_big_1, item_1), 269);  SNK_KEEP(item_1);
@@ -2261,7 +2262,6 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, str, st
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            // L269: [DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
             str name = names.unchecked(i);  SNK_KEEP(name);
             str item_2{};
             SNK_REQUIRE(kinds.item(i, item_2), 269);  SNK_KEEP(item_2);

@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file except_as_parameter.cppm except_as_parameter.py
 file except_as_parameter.impl.cpp except_as_parameter.py
-25 5 def parse(e: str) -> int:
-30 6 try:
-32 7 return int(e)
-l 31 34
-36 9 print("bad", str(e))
-38 10 return 0
-l 35 39
-40 6 try:
-f 26 41 5 parse
-44 13 def main() -> None:
-49 14 print(parse("3"), parse("x"))
-f 45 52 13 main
-55 17 main()
-f 56 60 1 <module>
+26 5 def parse(e: str) -> int:
+31 6 try:
+33 7 return int(e)
+l 32 35
+37 9 print("bad", str(e))
+39 10 return 0
+l 36 40
+41 6 try:
+f 27 42 5 parse
+45 13 def main() -> None:
+50 14 print(parse("3"), parse("x"))
+f 46 53 13 main
+56 17 main()
+f 57 61 1 <module>

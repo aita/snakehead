@@ -23,6 +23,7 @@ import snakehead_files;
 
 namespace snk::std_mimetypes {
 
+namespace py = snakehead;
 using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 using py::operator*;
 

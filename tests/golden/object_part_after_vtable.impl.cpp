@@ -27,7 +27,8 @@ import snakehead;
 
 namespace snk::object_part_after_vtable {
 
-using py::Any, py::dict;
+namespace py = snakehead;
+using py::Any, py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "object_part_after_vtable.py";
 

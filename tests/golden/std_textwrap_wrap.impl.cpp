@@ -16,7 +16,8 @@ import textwrap;
 
 namespace snk::std_textwrap_wrap {
 
-using py::Optional, py::ValueError, py::list;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_textwrap_wrap.py";
 

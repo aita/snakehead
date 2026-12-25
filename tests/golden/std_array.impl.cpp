@@ -17,8 +17,9 @@ import snakehead;
 
 namespace snk::std_array {
 
-using py::Exception, py::IndexError, py::OverflowError, py::TypeError, py::ValueError, py::bytes,
-        py::list;
+namespace py = snakehead;
+using py::Exception, py::IndexError, py::Int, py::OverflowError, py::TypeError, py::ValueError,
+        py::bytes, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_array.py";
 
@@ -406,7 +407,7 @@ void lambda_closure_8::operator()()
 {
     SNK_DEF("<lambda>", 134, void);
 
-    // L134: print(a[3]))
+    // L134: print(a[3])
     Int item_1{};
     SNK_REQUIRE(a.item(3, item_1), 134);
     py::print(item_1);  SNK_CHECK(134);
@@ -416,7 +417,7 @@ void lambda_closure_9::operator()()
 {
     SNK_DEF("<lambda>", 139, void);  SNK_ROOTS((py::array<Int>) tmp_1);
 
-    // L139: a.extend(arr("h", [1])))
+    // L139: a.extend(arr("h", [1]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'h'>(list<Int>{1});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(139);
     py::array_extend_array(a, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(139);
@@ -426,7 +427,7 @@ void lambda_closure_10::operator()()
 {
     SNK_DEF("<lambda>", 140, void);  SNK_ROOTS((py::array<Int>) tmp_1, (py::array<Int>) value_1);
 
-    // L140: print(a + arr("h", [1])))
+    // L140: print(a + arr("h", [1]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'h'>(list<Int>{1});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(140);
     py::array<Int> value_1 = a + tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(140);
@@ -437,7 +438,7 @@ void lambda_closure_11::operator()()
 {
     SNK_DEF("<lambda>", 141, void);
 
-    // L141: print(empty.pop()))
+    // L141: print(empty.pop())
     double tmp_1 = py::array_pop(empty);  SNK_CHECK(141);
     py::print(tmp_1);
 }
@@ -446,7 +447,7 @@ void lambda_closure_12::operator()()
 {
     SNK_DEF("<lambda>", 142, void);
 
-    // L142: print(a.pop(7)))
+    // L142: print(a.pop(7))
     Int tmp_1 = py::array_pop(a, 7);  SNK_CHECK(142);
     py::print(tmp_1);  SNK_CHECK(142);
 }
@@ -462,7 +463,7 @@ void lambda_closure_14::operator()()
 {
     SNK_DEF("<lambda>", 144, void);
 
-    // L144: print(a.index(1, 1)))
+    // L144: print(a.index(1, 1))
     Int tmp_1 = py::array_index(a, 1, 1);  SNK_CHECK(144);
     py::print(tmp_1);  SNK_CHECK(144);
 }
@@ -478,7 +479,7 @@ void lambda_closure_16::operator()()
 {
     SNK_DEF("<lambda>", 146, void);  SNK_ROOTS((py::array<Int>) tmp_1);
 
-    // L146: print(arr("b", [128])))
+    // L146: print(arr("b", [128]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'b'>(list<Int>{128});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(146);
     py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(146);
@@ -488,7 +489,7 @@ void lambda_closure_17::operator()()
 {
     SNK_DEF("<lambda>", 147, void);  SNK_ROOTS((py::array<Int>) tmp_1);
 
-    // L147: print(arr("b", [-40000])))
+    // L147: print(arr("b", [-40000]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'b'>(list<Int>{-40000});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(147);
     py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(147);
@@ -498,7 +499,7 @@ void lambda_closure_18::operator()()
 {
     SNK_DEF("<lambda>", 148, void);  SNK_ROOTS((py::array<Int>) tmp_1);
 
-    // L148: print(arr("B", [-1])))
+    // L148: print(arr("B", [-1]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'B'>(list<Int>{-1});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(148);
     py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(148);
@@ -508,7 +509,7 @@ void lambda_closure_19::operator()()
 {
     SNK_DEF("<lambda>", 149, void);  SNK_ROOTS((py::array<Int>) tmp_1);
 
-    // L149: print(arr("h", [2**15])))
+    // L149: print(arr("h", [2**15]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'h'>(list<Int>{32768});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(149);
     py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(149);
@@ -518,7 +519,7 @@ void lambda_closure_20::operator()()
 {
     SNK_DEF("<lambda>", 150, void);  SNK_ROOTS((py::array<Int>) tmp_1);
 
-    // L150: print(arr("H", [2**16])))
+    // L150: print(arr("H", [2**16]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'H'>(list<Int>{65536});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(150);
     py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(150);
@@ -528,7 +529,7 @@ void lambda_closure_21::operator()()
 {
     SNK_DEF("<lambda>", 155, void);  SNK_ROOTS((py::array<Int>) tmp_1);
 
-    // L155: print(arr("l", [2**63])))
+    // L155: print(arr("l", [2**63]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'l'>(
             list<Int>{
             (
@@ -542,7 +543,7 @@ void lambda_closure_22::operator()()
 {
     SNK_DEF("<lambda>", 156, void);  SNK_ROOTS((py::array<Int>) tmp_1);
 
-    // L156: print(arr("q", [2**63])))
+    // L156: print(arr("q", [2**63]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'q'>(
             list<Int>{
             (
@@ -556,7 +557,7 @@ void lambda_closure_23::operator()()
 {
     SNK_DEF("<lambda>", 157, void);  SNK_ROOTS((py::array<Int>) tmp_1);
 
-    // L157: print(arr("Q", [-1])))
+    // L157: print(arr("Q", [-1]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'Q'>(list<Int>{-1});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(157);
     py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(157);
@@ -566,7 +567,7 @@ void lambda_closure_24::operator()()
 {
     SNK_DEF("<lambda>", 158, void);  SNK_ROOTS((py::array<Int>) tmp_1);
 
-    // L158: print(arr("Q", [2**64])))
+    // L158: print(arr("Q", [2**64]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'Q'>(
             list<Int>{
             (

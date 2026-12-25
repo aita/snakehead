@@ -4,70 +4,70 @@ file map_stop_iteration.cppm map_stop_iteration.py
 86 34 def inside(xs: list[int]) -> Iterator[int]:
 129 30 m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
 file map_stop_iteration.impl.cpp map_stop_iteration.py
-39 19 for i in range(n):
-44 20 yield i
-c 30 53 18 source
-89 36 for x in map(f, xs):
-94 37 yield x
-c 83 112 34 inside
-126 36 for x in map(f, xs):
-145 38 yield from filter(p, xs)
-158 39 yield f(2)
-c 116 176 34 inside
-210 6 def f(x: int) -> int:
-214 7 if x == 2:
-216 8 raise StopIteration
-218 9 return x
-f 211 219 6 f
-222 12 def p(x: int) -> bool:
-226 13 if x == 2:
-228 14 raise StopIteration("p")
-230 15 return True
-f 223 231 12 p
-233 30 m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
-f 234 240 30 <lambda>
-243 23 def nexts() -> None:
-248 24 k = filter(p, source(5))
-256 25 print(next(k), next(k))
-259 26 try:
-261 27 print(next(k))
-l 260 263
-265 29 print("StopIteration", e)
-l 264 267
-269 30 m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
-273 31 print(max(m), next(iter(map(f, map(f, [2, 3]))), "none"))
-f 244 300 23 nexts
-303 42 def main() -> None:
-317 43 nexts()
-318 44 g = inside([1, 2, 3])
-320 45 print(next(g), next(g))
-323 46 try:
-325 47 print(next(g))
-l 324 327
-329 49 print("RuntimeError", e)
-l 328 331
-332 50 xs = [0, 1, 2, 3]
-333 51 for how in range(9):
-336 52 try:
-337 53 if how == 0:
-340 54 for x in map(f, xs): print(x)
-347 55 elif how == 1: print(list(map(f, xs)))
+41 19 for i in range(n):
+46 20 yield i
+c 32 55 18 source
+91 36 for x in map(f, xs):
+96 37 yield x
+c 85 114 34 inside
+128 36 for x in map(f, xs):
+147 38 yield from filter(p, xs)
+160 39 yield f(2)
+c 118 178 34 inside
+212 6 def f(x: int) -> int:
+216 7 if x == 2:
+218 8 raise StopIteration
+220 9 return x
+f 213 221 6 f
+224 12 def p(x: int) -> bool:
+228 13 if x == 2:
+230 14 raise StopIteration("p")
+232 15 return True
+f 225 233 12 p
+235 30 m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
+f 236 242 30 <lambda>
+245 23 def nexts() -> None:
+250 24 k = filter(p, source(5))
+258 25 print(next(k), next(k))
+261 26 try:
+263 27 print(next(k))
+l 262 265
+267 29 print("StopIteration", e)
+l 266 269
+271 30 m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
+275 31 print(max(m), next(iter(map(f, map(f, [2, 3]))), "none"))
+f 246 301 23 nexts
+304 42 def main() -> None:
+318 43 nexts()
+319 44 g = inside([1, 2, 3])
+321 45 print(next(g), next(g))
+324 46 try:
+326 47 print(next(g))
+l 325 328
+330 49 print("RuntimeError", e)
+l 329 332
+333 50 xs = [0, 1, 2, 3]
+334 51 for how in range(9):
+337 52 try:
+338 53 if how == 0:
+341 54 for x in map(f, xs): print(x)
+348 55 elif how == 1: print(list(map(f, xs)))
 360 56 elif how == 2:
 363 57 for y in filter(p, xs): print(y)
 370 58 elif how == 3: print([a + 1 for a in map(f, xs)])
-383 59 elif how == 4:
-384 60 m = map(f, xs)
-387 61 print(next(m), next(m), next(m, -1))
-391 62 elif how == 5:
-392 63 for i, z in enumerate(map(f, xs)): print(i, z)
-406 64 elif how == 6:
-409 65 for u, w in zip(map(f, xs), xs): print(u, w)
-420 66 elif how == 7: print(sum(map(f, xs)))
-435 67 else: print(sorted(map(f, xs)), tuple(filter(p, xs)))
-459 68 print("after", how)
-l 337 460
-462 70 print(how, type(e).__name__, e)
-l 461 465
-f 304 468 42 main
-471 73 main()
-f 472 476 1 <module>
+382 59 elif how == 4:
+383 60 m = map(f, xs)
+386 61 print(next(m), next(m), next(m, -1))
+390 62 elif how == 5:
+391 63 for i, z in enumerate(map(f, xs)): print(i, z)
+405 64 elif how == 6:
+408 65 for u, w in zip(map(f, xs), xs): print(u, w)
+419 66 elif how == 7: print(sum(map(f, xs)))
+433 67 else: print(sorted(map(f, xs)), tuple(filter(p, xs)))
+455 68 print("after", how)
+l 338 456
+458 70 print(how, type(e).__name__, e)
+l 457 461
+f 305 464 42 main
+467 73 main()
+f 468 472 1 <module>

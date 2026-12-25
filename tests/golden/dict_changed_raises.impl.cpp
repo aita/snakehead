@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::dict_changed_raises {
 
-using py::RuntimeError;
+namespace py = snakehead;
+using py::Generator, py::Int, py::RuntimeError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "dict_changed_raises.py";
 
@@ -96,6 +97,7 @@ void pairs(dict<Int, str> d)
 {
     SNK_DEF("pairs", 15, void);
 
+    // L16: for k, v in d.items():
     for (auto [k, v] : d.items()) {  SNK_POLL(16);
         py::print(k, v);  SNK_CHECK(17);
         d.erase(k);  SNK_CHECK(18);

@@ -24,6 +24,9 @@ import snakehead;
 
 namespace snk::stat {
 
+namespace py = snakehead;
+using py::Int;
+
 // L52: def S_IMODE(mode: int, /) -> int:
 // Return the portion of the file's mode that can be set by
 // os.chmod().

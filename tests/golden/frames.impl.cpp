@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::frames {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::list;
 
 constexpr const char* snk_file_ = "frames.py";
 

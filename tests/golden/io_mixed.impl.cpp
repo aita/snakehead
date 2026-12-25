@@ -25,7 +25,8 @@ import snakehead_files;
 
 namespace snk::io_mixed {
 
-using py::OSError, py::Optional, py::bytearray, py::list;
+namespace py = snakehead;
+using py::Int, py::OSError, py::Optional, py::bytearray, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "io_mixed.py";
 

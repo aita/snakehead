@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::set_aug_in_place {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::frozenset, py::list, py::set, py::str;
+
 constexpr const char* snk_file_ = "set_aug_in_place.py";
 
 // L32: def __init__(self) -> None:

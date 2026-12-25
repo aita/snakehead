@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::dynamic_dict_probes {
 
-using py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::list;
 
 constexpr const char* snk_file_ = "dynamic_dict_probes.py";
 
@@ -149,7 +150,6 @@ void main()
     for (std::int64_t i = 0; i < 9; ) {  SNK_GC_POLL(31);
         const std::int64_t i_end_1 = py::range_block_end(i, 9, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            // L31: {(K(i, 1), 1): i for i in range(9)}
             Any tmp_12 = py::box(py::init(py::make<K>(), py::box(Int(i)), py::box(Int(1))));
                     SNK_KEEP(tmp_12); SNK_CHECK(31);
             Any tmp_13 = py::box(std::pair<Any, Any>{tmp_12, py::box(Int(1))});

@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::generator_except_as_twice {
 
-using py::str;
+namespace py = snakehead;
+using py::Generator, py::Int, py::TypeError, py::ValueError, py::str;
 
 constexpr const char* snk_file_ = "generator_except_as_twice.py";
 

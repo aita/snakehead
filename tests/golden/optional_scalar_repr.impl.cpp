@@ -23,6 +23,9 @@ import snakehead;
 
 namespace snk::optional_scalar_repr {
 
+namespace py = snakehead;
+using py::Int, py::Optional, py::str;
+
 constexpr const char* snk_file_ = "optional_scalar_repr.py";
 
 // (the __init__ @dataclass generates)

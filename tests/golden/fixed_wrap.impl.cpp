@@ -26,7 +26,8 @@ import snakehead;
 
 namespace snk::fixed_wrap {
 
-using py::dict, py::set;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "fixed_wrap.py";
 
@@ -283,7 +284,6 @@ void kept()
             " ", py::format_int(static_cast<std::int64_t>(-5), "d"));  SNK_KEEP(snk_u_9); SNK_GC();
     std::uint8_t arg1 = static_cast<std::uint8_t>(4);
     std::uint8_t arg2 = static_cast<std::uint8_t>(7);
-    // L110: "%*d|" % (u8(4), u8(7)))
     str tmp_9 = py::format_int(static_cast<std::int64_t>(arg2),
             py::format(py::percent_spec("", "d", "d", static_cast<std::int64_t>(arg1), false, 0)));
             SNK_KEEP(tmp_9); SNK_DROP(d); SNK_CHECK_GC(110);

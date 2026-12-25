@@ -20,6 +20,7 @@ import struct_;
 
 namespace snk::std_struct_layouts {
 
+namespace py = snakehead;
 using py::Exception, py::Int, py::Iterator, py::OverflowError, py::bytearray, py::bytes, py::list,
         py::str;
 
@@ -56,18 +57,14 @@ void t0()
                 return py::bigint::constant_int(k); }());  SNK_KEEP(part_struct_value5);
         bytearray part_struct_out = bytearray::of_count(24);
                 SNK_KEEP(part_struct_out); SNK_CHECK_GC(33);
-        // L33: struct.pack('@ b2sH2Q0x', -128, b'', 0, 1, 14087796811221747965)
         Int _int_1 = ::snk::struct_::_int(py::small(part_struct_value1), "b", 1, true);
                 SNK_CHECK(33);
         py::structs::write_int(part_struct_out, 0, 1, true, _int_1);
         py::structs::write_bytes(part_struct_out, 1, 2, py::bytes_literal<"">());  SNK_GC();
-        // L33: struct.pack('@ b2sH2Q0x', -128, b'', 0, 1, 14087796811221747965)
         Int _int_2 = ::snk::struct_::_int(0, "H", 2, false);  SNK_CHECK(33);
         py::structs::write_int(part_struct_out, 4, 2, true, _int_2);
-        // L33: struct.pack('@ b2sH2Q0x', -128, b'', 0, 1, 14087796811221747965)
         Int _int_3 = ::snk::struct_::_int(1, "Q", 8, false);  SNK_CHECK(33);
         py::structs::write_int(part_struct_out, 8, 8, true, _int_3);
-        // L33: struct.pack('@ b2sH2Q0x', -128, b'', 0, 1, 14087796811221747965)
         Int _int_4 = ::snk::struct_::_int(part_struct_value5, "Q", 8, false);  SNK_CHECK(33);
         py::structs::write_int(part_struct_out, 16, 8, true, _int_4);
         bytes part_struct_struct = bytes::of_view(part_struct_out);
@@ -78,7 +75,6 @@ void t0()
         bytes part_struct_buffer = b;  SNK_KEEP(part_struct_buffer);
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 24);
                 SNK_KEEP(part_struct_at); SNK_CHECK(35);
-        // L35: struct.unpack('@ b2sH2Q0x', b))
         Int tmp_1 = py::structs::read_int(part_struct_buffer, part_struct_at, 1, true);
                 SNK_KEEP(tmp_1);
         bytes tmp_2 = py::structs::read_bytes(part_struct_buffer, part_struct_at + 1, 2);
@@ -95,7 +91,6 @@ void t0()
         bytes part_struct_buffer_2 = b;  SNK_KEEP(part_struct_buffer_2); SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 24);
                 SNK_KEEP(part_struct_at_2); SNK_CHECK(36);
-        // L36: S0.unpack(b), S0.size, struct.calcsize('@ b2sH2Q0x'))
         Int tmp_6 = py::structs::read_int(part_struct_buffer_2, part_struct_at_2, 1, true);
                 SNK_KEEP(tmp_6);
         bytes tmp_7 = py::structs::read_bytes(part_struct_buffer_2, part_struct_at_2 + 1, 2);
@@ -181,12 +176,10 @@ void t0()
                 0 <= py::len(part_struct_buffer_4).value() - 24 - part_struct_offset_2) {
             part_struct_at_4 = part_struct_offset_2;
         } else {
-            // L46: struct.unpack_from('@ b2sH2Q0x', buf, -24)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4),
                     py::small(part_struct_offset_2), 24);  SNK_CHECK(46);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L46: struct.unpack_from('@ b2sH2Q0x', buf, -24)))
         Int tmp_13 = py::structs::read_int(part_struct_buffer_4, part_struct_at_4, 1, true);
                 SNK_KEEP(tmp_13);
         bytes tmp_14 = py::structs::read_bytes(part_struct_buffer_4, part_struct_at_4 + 1, 2);
@@ -210,7 +203,6 @@ void t0()
         std::tuple<Int, bytes, Int, Int, Int> x;  SNK_KEEP(x);
         // L50: for x in struct.iter_unpack('@ b2sH2Q0x', bytes(range(1, 49))):
         //          print(x)
-        // L50: struct.iter_unpack('@ b2sH2Q0x', bytes(range(1, 49))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 49; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -220,7 +212,6 @@ void t0()
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 24);
                 SNK_CHECK(50);
         list<std::tuple<Int, bytes, Int, Int, Int>> part_struct_all;  SNK_KEEP(part_struct_all);
-        // L50: struct.iter_unpack('@ b2sH2Q0x', bytes(range(1, 49))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -237,7 +228,6 @@ void t0()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(50);
-                // L50: struct.iter_unpack('@ b2sH2Q0x', bytes(range(1, 49))):
                 Int tmp_20 = py::structs::read_int(part_struct_buffer_5,
                         part_struct_record_big_1 * 24, 1, true);  SNK_KEEP(tmp_20);
                 bytes tmp_21 = py::structs::read_bytes(part_struct_buffer_5,
@@ -259,7 +249,6 @@ void t0()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L50: struct.iter_unpack('@ b2sH2Q0x', bytes(range(1, 49))):
                     Int tmp_25 = py::structs::read_int(part_struct_buffer_5,
                             Int(part_struct_record) * 24, 1, true);  SNK_KEEP(tmp_25);
                     bytes tmp_26 = py::structs::read_bytes(part_struct_buffer_5,
@@ -328,7 +317,6 @@ void t1()
         bytes part_struct_buffer = b;  SNK_KEEP(part_struct_buffer);
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 16);
                 SNK_KEEP(part_struct_at); SNK_CHECK(60);
-        // L60: struct.unpack('@s1d', b))
         bytes tmp_1 = py::structs::read_bytes(part_struct_buffer, part_struct_at, 1);
                 SNK_KEEP(tmp_1); SNK_GC();
         double tmp_2 = py::structs::read_float(part_struct_buffer, part_struct_at + 8, 8, true);
@@ -340,7 +328,6 @@ void t1()
         bytes part_struct_buffer_2 = b;  SNK_KEEP(part_struct_buffer_2); SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 16);
                 SNK_KEEP(part_struct_at_2); SNK_CHECK(61);
-        // L61: S1.unpack(b), S1.size, struct.calcsize('@s1d'))
         bytes tmp_3 = py::structs::read_bytes(part_struct_buffer_2, part_struct_at_2, 1);
                 SNK_KEEP(tmp_3); SNK_GC();
         double tmp_4 = py::structs::read_float(part_struct_buffer_2, part_struct_at_2 + 8, 8, true);
@@ -403,12 +390,10 @@ void t1()
                 0 <= py::len(part_struct_buffer_4).value() - 16 - part_struct_offset_2) {
             part_struct_at_4 = part_struct_offset_2;
         } else {
-            // L71: struct.unpack_from('@s1d', buf, -1)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4),
                     py::small(part_struct_offset_2), 16);  SNK_CHECK(71);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L71: struct.unpack_from('@s1d', buf, -1)))
         bytes tmp_7 = py::structs::read_bytes(part_struct_buffer_4, part_struct_at_4, 1);
                 SNK_KEEP(tmp_7); SNK_GC();
         double tmp_8 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4 + 8, 8, true);
@@ -426,7 +411,6 @@ void t1()
         std::pair<bytes, double> x;  SNK_KEEP(x);
         // L75: for x in struct.iter_unpack('@s1d', bytes(range(1, 34))):
         //          print(x)
-        // L75: struct.iter_unpack('@s1d', bytes(range(1, 34))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 34; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -436,7 +420,6 @@ void t1()
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 16);
                 SNK_CHECK(75);
         list<std::pair<bytes, double>> part_struct_all;  SNK_KEEP(part_struct_all);
-        // L75: struct.iter_unpack('@s1d', bytes(range(1, 34))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -453,7 +436,6 @@ void t1()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(75);
-                // L75: struct.iter_unpack('@s1d', bytes(range(1, 34))):
                 bytes tmp_10 = py::structs::read_bytes(part_struct_buffer_5,
                         part_struct_record_big_1 * 16, 1);
                 double tmp_11 = py::structs::read_float(part_struct_buffer_5,
@@ -468,7 +450,6 @@ void t1()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L75: struct.iter_unpack('@s1d', bytes(range(1, 34))):
                     bytes tmp_12 = py::structs::read_bytes(part_struct_buffer_5,
                             Int(part_struct_record) * 16, 1);
                     double tmp_13 = py::structs::read_float(part_struct_buffer_5,
@@ -518,7 +499,6 @@ void t2()
         // L83: b = struct.pack('>I1p', 1, b'X\xbb\xbf,\xe0')
         bytearray part_struct_out = bytearray::of_count(5);
                 SNK_KEEP(part_struct_out); SNK_CHECK_GC(83);
-        // L83: struct.pack('>I1p', 1, b'X\xbb\xbf,\xe0')
         Int _int_1 = ::snk::struct_::_int(1, "I", 4, false);  SNK_CHECK(83);
         py::structs::write_int(part_struct_out, 0, 4, false, _int_1);
         py::structs::write_pascal(part_struct_out, 4, 1, py::bytes_literal<"X\273\277,\340">());
@@ -531,7 +511,6 @@ void t2()
         bytes part_struct_buffer = b;
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 5);
                 SNK_KEEP(part_struct_at); SNK_CHECK(85);
-        // L85: struct.unpack('>I1p', b))
         Int tmp_1 = py::structs::read_uint(part_struct_buffer, part_struct_at, 4, false);
                 SNK_KEEP(tmp_1);
         bytes tmp_2 = py::structs::read_pascal(part_struct_buffer, part_struct_at + 4, 1);
@@ -543,7 +522,6 @@ void t2()
         bytes part_struct_buffer_2 = b;  SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 5);
                 SNK_KEEP(part_struct_at_2); SNK_CHECK(86);
-        // L86: S2.unpack(b), S2.size, struct.calcsize('>I1p'))
         Int tmp_3 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2, 4, false);
                 SNK_KEEP(tmp_3);
         bytes tmp_4 = py::structs::read_pascal(part_struct_buffer_2, part_struct_at_2 + 4, 1);
@@ -605,12 +583,10 @@ void t2()
         if (0 <= 1 && 0 <= py::len(part_struct_buffer_4).value() - 5 - 1) {
             part_struct_at_4 = 1;
         } else {
-            // L96: struct.unpack_from('>I1p', buf, 1)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4), 1, 5);
                     SNK_CHECK(96);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L96: struct.unpack_from('>I1p', buf, 1)))
         Int tmp_7 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4, 4, false);
                 SNK_KEEP(tmp_7);
         bytes tmp_8 = py::structs::read_pascal(part_struct_buffer_4, part_struct_at_4 + 4, 1);
@@ -629,7 +605,6 @@ void t2()
         std::pair<Int, bytes> x;  SNK_KEEP(x);
         // L100: for x in struct.iter_unpack('>I1p', bytes(range(1, 11))):
         //           print(x)
-        // L100: struct.iter_unpack('>I1p', bytes(range(1, 11))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 11; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -639,7 +614,6 @@ void t2()
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 5);
                 SNK_CHECK(100);
         list<std::pair<Int, bytes>> part_struct_all;  SNK_KEEP(part_struct_all);
-        // L100: struct.iter_unpack('>I1p', bytes(range(1, 11))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -656,7 +630,6 @@ void t2()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(100);
-                // L100: struct.iter_unpack('>I1p', bytes(range(1, 11))):
                 Int tmp_11 = py::structs::read_uint(part_struct_buffer_5,
                         part_struct_record_big_1 * 5, 4, false);  SNK_KEEP(tmp_11);
                 bytes tmp_12 = py::structs::read_pascal(part_struct_buffer_5,
@@ -671,7 +644,6 @@ void t2()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L100: struct.iter_unpack('>I1p', bytes(range(1, 11))):
                     Int tmp_13 = py::structs::read_uint(part_struct_buffer_5,
                             Int(part_struct_record) * 5, 4, false);  SNK_KEEP(tmp_13);
                     bytes tmp_14 = py::structs::read_pascal(part_struct_buffer_5,
@@ -724,16 +696,13 @@ void t3()
         // L108: b = struct.pack('>2qp 0Ql', 0, 7558645880288028715, b'\x02\xc4Bi\xda', 0)
         bytearray part_struct_out = bytearray::of_count(21);
                 SNK_KEEP(part_struct_out); SNK_CHECK_GC(108);
-        // L108: struct.pack('>2qp 0Ql', 0, 7558645880288028715, b'\x02\xc4Bi\xda', 0)
         Int _int_1 = ::snk::struct_::_int(0, "q", 8, true);  SNK_CHECK(108);
         py::structs::write_int(part_struct_out, 0, 8, false, _int_1);
-        // L108: struct.pack('>2qp 0Ql', 0, 7558645880288028715, b'\x02\xc4Bi\xda', 0)
         Int _int_2 = ::snk::struct_::_int(py::int_constant<std::int64_t{7558645880288028715}>(),
                 "q", 8, true);  SNK_CHECK(108);
         py::structs::write_int(part_struct_out, 8, 8, false, _int_2);
         py::structs::write_pascal(part_struct_out, 16, 1, py::bytes_literal<"\002\304Bi\332">());
                 SNK_GC();
-        // L108: struct.pack('>2qp 0Ql', 0, 7558645880288028715, b'\x02\xc4Bi\xda', 0)
         Int _int_3 = ::snk::struct_::_int(0, "l", 4, true);  SNK_CHECK(108);
         py::structs::write_int(part_struct_out, 17, 4, false, _int_3);
         bytes part_struct_struct = bytes::of_view(part_struct_out);
@@ -744,7 +713,6 @@ void t3()
         bytes part_struct_buffer = b;  SNK_KEEP(part_struct_buffer);
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 21);
                 SNK_KEEP(part_struct_at); SNK_CHECK(110);
-        // L110: struct.unpack('>2qp 0Ql', b))
         Int tmp_1 = py::structs::read_int(part_struct_buffer, part_struct_at, 8, false);
                 SNK_KEEP(tmp_1);
         Int tmp_2 = py::structs::read_int(part_struct_buffer, part_struct_at + 8, 8, false);
@@ -760,7 +728,6 @@ void t3()
         bytes part_struct_buffer_2 = b;  SNK_KEEP(part_struct_buffer_2); SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 21);
                 SNK_KEEP(part_struct_at_2); SNK_CHECK(111);
-        // L111: S3.unpack(b), S3.size, struct.calcsize('>2qp 0Ql'))
         Int tmp_5 = py::structs::read_int(part_struct_buffer_2, part_struct_at_2, 8, false);
                 SNK_KEEP(tmp_5);
         Int tmp_6 = py::structs::read_int(part_struct_buffer_2, part_struct_at_2 + 8, 8, false);
@@ -842,12 +809,10 @@ void t3()
                 0 <= py::len(part_struct_buffer_4).value() - 21 - part_struct_offset_2) {
             part_struct_at_4 = part_struct_offset_2;
         } else {
-            // L121: struct.unpack_from('>2qp 0Ql', buf, -21)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4),
                     py::small(part_struct_offset_2), 21);  SNK_CHECK(121);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L121: struct.unpack_from('>2qp 0Ql', buf, -21)))
         Int tmp_11 = py::structs::read_int(part_struct_buffer_4, part_struct_at_4, 8, false);
                 SNK_KEEP(tmp_11);
         Int tmp_12 = py::structs::read_int(part_struct_buffer_4, part_struct_at_4 + 8, 8, false);
@@ -871,7 +836,6 @@ void t3()
         std::tuple<Int, Int, bytes, Int> x;  SNK_KEEP(x);
         // L125: for x in struct.iter_unpack('>2qp 0Ql', bytes(range(1, 44))):
         //           print(x)
-        // L125: struct.iter_unpack('>2qp 0Ql', bytes(range(1, 44))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 44; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -881,7 +845,6 @@ void t3()
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 21);
                 SNK_CHECK(125);
         list<std::tuple<Int, Int, bytes, Int>> part_struct_all;  SNK_KEEP(part_struct_all);
-        // L125: struct.iter_unpack('>2qp 0Ql', bytes(range(1, 44))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -898,7 +861,6 @@ void t3()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(125);
-                // L125: struct.iter_unpack('>2qp 0Ql', bytes(range(1, 44))):
                 Int tmp_17 = py::structs::read_int(part_struct_buffer_5,
                         part_struct_record_big_1 * 21, 8, false);  SNK_KEEP(tmp_17);
                 Int tmp_18 = py::structs::read_int(part_struct_buffer_5,
@@ -919,7 +881,6 @@ void t3()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L125: struct.iter_unpack('>2qp 0Ql', bytes(range(1, 44))):
                     Int tmp_21 = py::structs::read_int(part_struct_buffer_5,
                             Int(part_struct_record) * 21, 8, false);  SNK_KEEP(tmp_21);
                     Int tmp_22 = py::structs::read_int(part_struct_buffer_5,
@@ -982,13 +943,10 @@ void t4()
                 SNK_KEEP(part_struct_out); SNK_CHECK_GC(133);
         py::structs::write_float(part_struct_out, 0, 8, true, part_struct_value1);
                 SNK_CHECK_GC(133);
-        // L133: struct.pack('< d3L2f', -2.25, 0, 1, 0, 1.5, -2.25)
         Int _int_1 = ::snk::struct_::_int(0, "L", 4, false);  SNK_CHECK(133);
         py::structs::write_int(part_struct_out, 8, 4, true, _int_1);
-        // L133: struct.pack('< d3L2f', -2.25, 0, 1, 0, 1.5, -2.25)
         Int _int_2 = ::snk::struct_::_int(1, "L", 4, false);  SNK_CHECK(133);
         py::structs::write_int(part_struct_out, 12, 4, true, _int_2);
-        // L133: struct.pack('< d3L2f', -2.25, 0, 1, 0, 1.5, -2.25)
         Int _int_3 = ::snk::struct_::_int(0, "L", 4, false);  SNK_CHECK(133);
         py::structs::write_int(part_struct_out, 16, 4, true, _int_3);
         py::structs::write_float(part_struct_out, 20, 4, true, 1.5);  SNK_CHECK_GC(133);
@@ -1002,7 +960,6 @@ void t4()
         bytes part_struct_buffer = b;
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 28);
                 SNK_CHECK(135);
-        // L135: struct.unpack('< d3L2f', b))
         double tmp_1 = py::structs::read_float(part_struct_buffer, part_struct_at, 8, true);
         Int tmp_2 = py::structs::read_uint(part_struct_buffer, part_struct_at + 8, 4, true);
         Int tmp_3 = py::structs::read_uint(part_struct_buffer, part_struct_at + 12, 4, true);
@@ -1017,7 +974,6 @@ void t4()
         bytes part_struct_buffer_2 = b;  SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 28);
                 SNK_CHECK(136);
-        // L136: S4.unpack(b), S4.size, struct.calcsize('< d3L2f'))
         double tmp_7 = py::structs::read_float(part_struct_buffer_2, part_struct_at_2, 8, true);
         Int tmp_8 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 8, 4, true);
         Int tmp_9 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 12, 4, true);
@@ -1098,12 +1054,10 @@ void t4()
                 0 <= py::len(part_struct_buffer_4).value() - 28 - part_struct_offset_2) {
             part_struct_at_4 = part_struct_offset_2;
         } else {
-            // L146: struct.unpack_from('< d3L2f', buf, -1)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4),
                     py::small(part_struct_offset_2), 28);  SNK_CHECK(146);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L146: struct.unpack_from('< d3L2f', buf, -1)))
         double tmp_15 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4, 8, true);
         Int tmp_16 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 8, 4, true);
         Int tmp_17 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 12, 4, true);
@@ -1127,7 +1081,6 @@ void t4()
         std::tuple<double, Int, Int, Int, double, double> x;  SNK_KEEP(x);
         // L150: for x in struct.iter_unpack('< d3L2f', bytes(range(1, 57))):
         //           print(x)
-        // L150: struct.iter_unpack('< d3L2f', bytes(range(1, 57))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 57; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -1138,7 +1091,6 @@ void t4()
                 SNK_CHECK(150);
         list<std::tuple<double, Int, Int, Int, double, double>> part_struct_all;
                 SNK_KEEP(part_struct_all);
-        // L150: struct.iter_unpack('< d3L2f', bytes(range(1, 57))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -1155,7 +1107,6 @@ void t4()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(150);
-                // L150: struct.iter_unpack('< d3L2f', bytes(range(1, 57))):
                 double tmp_23 = py::structs::read_float(part_struct_buffer_5,
                         part_struct_record_big_1 * 28, 8, true);
                 Int tmp_24 = py::structs::read_uint(part_struct_buffer_5,
@@ -1179,7 +1130,6 @@ void t4()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L150: struct.iter_unpack('< d3L2f', bytes(range(1, 57))):
                     double tmp_29 = py::structs::read_float(part_struct_buffer_5,
                             Int(part_struct_record) * 28, 8, true);
                     Int tmp_30 = py::structs::read_uint(part_struct_buffer_5,
@@ -1236,7 +1186,6 @@ void t5()
         // L158: b = struct.pack('h0h', 1)
         bytearray part_struct_out = bytearray::of_count(2);
                 SNK_KEEP(part_struct_out); SNK_CHECK_GC(158);
-        // L158: struct.pack('h0h', 1)
         Int _int_1 = ::snk::struct_::_int(1, "h", 2, true);  SNK_CHECK(158);
         py::structs::write_int(part_struct_out, 0, 2, true, _int_1);
         bytes part_struct_struct = bytes::of_view(part_struct_out);
@@ -1306,7 +1255,6 @@ void t5()
         if (0 <= 1 && 0 <= py::len(part_struct_buffer_4).value() - 2 - 1) {
             part_struct_at_4 = 1;
         } else {
-            // L171: struct.unpack_from('h0h', buf, 1)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4), 1, 2);
                     SNK_CHECK(171);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
@@ -1326,7 +1274,6 @@ void t5()
         std::tuple<Int> x;  SNK_KEEP(x);
         // L175: for x in struct.iter_unpack('h0h', bytes(range(1, 5))):
         //           print(x)
-        // L175: struct.iter_unpack('h0h', bytes(range(1, 5))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 5; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -1336,7 +1283,6 @@ void t5()
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 2);
                 SNK_CHECK(175);
         list<std::tuple<Int>> part_struct_all;  SNK_KEEP(part_struct_all);
-        // L175: struct.iter_unpack('h0h', bytes(range(1, 5))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -1418,10 +1364,8 @@ void t6()
         py::structs::write_float(part_struct_out, 0, 4, true, part_struct_value1);
                 SNK_CHECK_GC(183);
         py::structs::write_float(part_struct_out, 4, 4, true, 0.0);  SNK_CHECK_GC(183);
-        // L183: struct.pack('=2fil1d', -2.25, 0.0, 7, 1, 3)
         Int _int_1 = ::snk::struct_::_int(7, "i", 4, true);  SNK_CHECK(183);
         py::structs::write_int(part_struct_out, 8, 4, true, _int_1);
-        // L183: struct.pack('=2fil1d', -2.25, 0.0, 7, 1, 3)
         Int _int_2 = ::snk::struct_::_int(1, "l", 4, true);  SNK_CHECK(183);
         py::structs::write_int(part_struct_out, 12, 4, true, _int_2);
         py::structs::write_float(part_struct_out, 16, 8, true, part_struct_value5);
@@ -1434,7 +1378,6 @@ void t6()
         bytes part_struct_buffer = b;
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 24);
                 SNK_CHECK(185);
-        // L185: struct.unpack('=2fil1d', b))
         double tmp_1 = py::structs::read_float(part_struct_buffer, part_struct_at, 4, true);
         double tmp_2 = py::structs::read_float(part_struct_buffer, part_struct_at + 4, 4, true);
         Int tmp_3 = py::structs::read_int(part_struct_buffer, part_struct_at + 8, 4, true);
@@ -1447,7 +1390,6 @@ void t6()
         bytes part_struct_buffer_2 = b;  SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 24);
                 SNK_CHECK(186);
-        // L186: S6.unpack(b), S6.size, struct.calcsize('=2fil1d'))
         double tmp_6 = py::structs::read_float(part_struct_buffer_2, part_struct_at_2, 4, true);
         double tmp_7 = py::structs::read_float(part_struct_buffer_2, part_struct_at_2 + 4, 4, true);
         Int tmp_8 = py::structs::read_int(part_struct_buffer_2, part_struct_at_2 + 8, 4, true);
@@ -1521,12 +1463,10 @@ void t6()
         if (0 <= 0 && 0 <= py::len(part_struct_buffer_4).value() - 24 - 0) {
             part_struct_at_4 = 0;
         } else {
-            // L196: struct.unpack_from('=2fil1d', buf, 0)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4), 0, 24);
                     SNK_CHECK(196);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L196: struct.unpack_from('=2fil1d', buf, 0)))
         double tmp_13 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4, 4, true);
         double tmp_14 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4 + 4, 4,
                 true);
@@ -1549,7 +1489,6 @@ void t6()
         std::tuple<double, double, Int, Int, double> x;  SNK_KEEP(x);
         // L200: for x in struct.iter_unpack('=2fil1d', bytes(range(1, 50))):
         //           print(x)
-        // L200: struct.iter_unpack('=2fil1d', bytes(range(1, 50))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 50; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -1560,7 +1499,6 @@ void t6()
                 SNK_CHECK(200);
         list<std::tuple<double, double, Int, Int, double>> part_struct_all;
                 SNK_KEEP(part_struct_all);
-        // L200: struct.iter_unpack('=2fil1d', bytes(range(1, 50))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -1577,7 +1515,6 @@ void t6()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(200);
-                // L200: struct.iter_unpack('=2fil1d', bytes(range(1, 50))):
                 double tmp_20 = py::structs::read_float(part_struct_buffer_5,
                         part_struct_record_big_1 * 24, 4, true);
                 double tmp_21 = py::structs::read_float(part_struct_buffer_5,
@@ -1599,7 +1536,6 @@ void t6()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L200: struct.iter_unpack('=2fil1d', bytes(range(1, 50))):
                     double tmp_25 = py::structs::read_float(part_struct_buffer_5,
                             Int(part_struct_record) * 24, 4, true);
                     double tmp_26 = py::structs::read_float(part_struct_buffer_5,
@@ -1655,10 +1591,8 @@ void t7()
         // L208: b = struct.pack('!0f0cHb 0I', 0, 1)
         bytearray part_struct_out = bytearray::of_count(3);
                 SNK_KEEP(part_struct_out); SNK_CHECK_GC(208);
-        // L208: struct.pack('!0f0cHb 0I', 0, 1)
         Int _int_1 = ::snk::struct_::_int(0, "H", 2, false);  SNK_CHECK(208);
         py::structs::write_int(part_struct_out, 0, 2, false, _int_1);
-        // L208: struct.pack('!0f0cHb 0I', 0, 1)
         Int _int_2 = ::snk::struct_::_int(1, "b", 1, true);  SNK_CHECK(208);
         py::structs::write_int(part_struct_out, 2, 1, false, _int_2);
         bytes part_struct_struct = bytes::of_view(part_struct_out);
@@ -1669,7 +1603,6 @@ void t7()
         bytes part_struct_buffer = b;
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 3);
                 SNK_CHECK(210);
-        // L210: struct.unpack('!0f0cHb 0I', b))
         Int tmp_1 = py::structs::read_uint(part_struct_buffer, part_struct_at, 2, false);
         Int tmp_2 = py::structs::read_int(part_struct_buffer, part_struct_at + 2, 1, false);
         std::pair<Int, Int> part_struct_struct_2 = std::pair<Int, Int>{tmp_1, tmp_2};
@@ -1678,7 +1611,6 @@ void t7()
         bytes part_struct_buffer_2 = b;  SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 3);
                 SNK_CHECK(211);
-        // L211: S7.unpack(b), S7.size, struct.calcsize('!0f0cHb 0I'))
         Int tmp_3 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2, 2, false);
         Int tmp_4 = py::structs::read_int(part_struct_buffer_2, part_struct_at_2 + 2, 1, false);
         std::pair<Int, Int> part_struct_struct_3 = std::pair<Int, Int>{tmp_3, tmp_4};
@@ -1745,12 +1677,10 @@ void t7()
         if (0 <= 3 && 0 <= py::len(part_struct_buffer_4).value() - 3 - 3) {
             part_struct_at_4 = 3;
         } else {
-            // L221: struct.unpack_from('!0f0cHb 0I', buf, 3)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4), 3, 3);
                     SNK_CHECK(221);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L221: struct.unpack_from('!0f0cHb 0I', buf, 3)))
         Int tmp_7 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4, 2, false);
         Int tmp_8 = py::structs::read_int(part_struct_buffer_4, part_struct_at_4 + 2, 1, false);
                 SNK_DROP(part_struct_buffer_4);
@@ -1768,7 +1698,6 @@ void t7()
         std::pair<Int, Int> x;  SNK_KEEP(x);
         // L225: for x in struct.iter_unpack('!0f0cHb 0I', bytes(range(1, 7))):
         //           print(x)
-        // L225: struct.iter_unpack('!0f0cHb 0I', bytes(range(1, 7))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 7; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -1778,7 +1707,6 @@ void t7()
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 3);
                 SNK_CHECK(225);
         list<std::pair<Int, Int>> part_struct_all;  SNK_KEEP(part_struct_all);
-        // L225: struct.iter_unpack('!0f0cHb 0I', bytes(range(1, 7))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -1795,7 +1723,6 @@ void t7()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(225);
-                // L225: struct.iter_unpack('!0f0cHb 0I', bytes(range(1, 7))):
                 Int tmp_11 = py::structs::read_uint(part_struct_buffer_5,
                         part_struct_record_big_1 * 3, 2, false);
                 Int tmp_12 = py::structs::read_int(part_struct_buffer_5,
@@ -1810,7 +1737,6 @@ void t7()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L225: struct.iter_unpack('!0f0cHb 0I', bytes(range(1, 7))):
                     Int tmp_13 = py::structs::read_uint(part_struct_buffer_5,
                             Int(part_struct_record) * 3, 2, false);
                     Int tmp_14 = py::structs::read_int(part_struct_buffer_5,
@@ -1862,7 +1788,6 @@ void t8()
         double part_struct_value2 = -0.0;
         bytearray part_struct_out = bytearray::of_count(32);
                 SNK_KEEP(part_struct_out); SNK_CHECK_GC(233);
-        // L233: struct.pack('<q 3d', 0, -0.0, 0.1, 0.0)
         Int _int_1 = ::snk::struct_::_int(0, "q", 8, true);  SNK_CHECK(233);
         py::structs::write_int(part_struct_out, 0, 8, true, _int_1);
         py::structs::write_float(part_struct_out, 8, 8, true, part_struct_value2);
@@ -1877,7 +1802,6 @@ void t8()
         bytes part_struct_buffer = b;
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 32);
                 SNK_CHECK(235);
-        // L235: struct.unpack('<q 3d', b))
         Int tmp_1 = py::structs::read_int(part_struct_buffer, part_struct_at, 8, true);
         double tmp_2 = py::structs::read_float(part_struct_buffer, part_struct_at + 8, 8, true);
         double tmp_3 = py::structs::read_float(part_struct_buffer, part_struct_at + 16, 8, true);
@@ -1889,7 +1813,6 @@ void t8()
         bytes part_struct_buffer_2 = b;  SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 32);
                 SNK_CHECK(236);
-        // L236: S8.unpack(b), S8.size, struct.calcsize('<q 3d'))
         Int tmp_5 = py::structs::read_int(part_struct_buffer_2, part_struct_at_2, 8, true);
         double tmp_6 = py::structs::read_float(part_struct_buffer_2, part_struct_at_2 + 8, 8, true);
         double tmp_7 = py::structs::read_float(part_struct_buffer_2, part_struct_at_2 + 16, 8,
@@ -1955,12 +1878,10 @@ void t8()
         if (0 <= 3 && 0 <= py::len(part_struct_buffer_4).value() - 32 - 3) {
             part_struct_at_4 = 3;
         } else {
-            // L246: struct.unpack_from('<q 3d', buf, 3)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4), 3, 32);
                     SNK_CHECK(246);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L246: struct.unpack_from('<q 3d', buf, 3)))
         Int tmp_11 = py::structs::read_int(part_struct_buffer_4, part_struct_at_4, 8, true);
         double tmp_12 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4 + 8, 8,
                 true);
@@ -1983,7 +1904,6 @@ void t8()
         std::tuple<Int, double, double, double> x;  SNK_KEEP(x);
         // L250: for x in struct.iter_unpack('<q 3d', bytes(range(1, 65))):
         //           print(x)
-        // L250: struct.iter_unpack('<q 3d', bytes(range(1, 65))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 65; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -1993,7 +1913,6 @@ void t8()
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 32);
                 SNK_CHECK(250);
         list<std::tuple<Int, double, double, double>> part_struct_all;  SNK_KEEP(part_struct_all);
-        // L250: struct.iter_unpack('<q 3d', bytes(range(1, 65))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -2010,7 +1929,6 @@ void t8()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(250);
-                // L250: struct.iter_unpack('<q 3d', bytes(range(1, 65))):
                 Int tmp_17 = py::structs::read_int(part_struct_buffer_5,
                         part_struct_record_big_1 * 32, 8, true);
                 double tmp_18 = py::structs::read_float(part_struct_buffer_5,
@@ -2030,7 +1948,6 @@ void t8()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L250: struct.iter_unpack('<q 3d', bytes(range(1, 65))):
                     Int tmp_21 = py::structs::read_int(part_struct_buffer_5,
                             Int(part_struct_record) * 32, 8, true);
                     double tmp_22 = py::structs::read_float(part_struct_buffer_5,
@@ -2093,22 +2010,16 @@ void t9()
         bytearray part_struct_out = bytearray::of_count(37);
                 SNK_KEEP(part_struct_out); SNK_CHECK_GC(258);
         py::structs::write_int(part_struct_out, 0, 1, true, Int(true));
-        // L258: struct.pack('=? 0i3Q2L L', True, 18446744073709551616, 0, 0, 9, 3810774612, 1)
         Int _int_1 = ::snk::struct_::_int(part_struct_value2, "Q", 8, false);  SNK_CHECK(258);
         py::structs::write_int(part_struct_out, 1, 8, true, _int_1);
-        // L258: struct.pack('=? 0i3Q2L L', True, 18446744073709551616, 0, 0, 9, 3810774612, 1)
         Int _int_2 = ::snk::struct_::_int(0, "Q", 8, false);  SNK_CHECK(258);
         py::structs::write_int(part_struct_out, 9, 8, true, _int_2);
-        // L258: struct.pack('=? 0i3Q2L L', True, 18446744073709551616, 0, 0, 9, 3810774612, 1)
         Int _int_3 = ::snk::struct_::_int(0, "Q", 8, false);  SNK_CHECK(258);
         py::structs::write_int(part_struct_out, 17, 8, true, _int_3);
-        // L258: struct.pack('=? 0i3Q2L L', True, 18446744073709551616, 0, 0, 9, 3810774612, 1)
         Int _int_4 = ::snk::struct_::_int(9, "L", 4, false);  SNK_CHECK(258);
         py::structs::write_int(part_struct_out, 25, 4, true, _int_4);
-        // L258: struct.pack('=? 0i3Q2L L', True, 18446744073709551616, 0, 0, 9, 3810774612, 1)
         Int _int_5 = ::snk::struct_::_int(std::int64_t{3810774612}, "L", 4, false);  SNK_CHECK(258);
         py::structs::write_int(part_struct_out, 29, 4, true, _int_5);
-        // L258: struct.pack('=? 0i3Q2L L', True, 18446744073709551616, 0, 0, 9, 3810774612, 1)
         Int _int_6 = ::snk::struct_::_int(1, "L", 4, false);  SNK_CHECK(258);
         py::structs::write_int(part_struct_out, 33, 4, true, _int_6);
         bytes part_struct_struct = bytes::of_view(part_struct_out);
@@ -2119,7 +2030,6 @@ void t9()
         bytes part_struct_buffer = b;
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 37);
                 SNK_CHECK(260);
-        // L260: struct.unpack('=? 0i3Q2L L', b))
         bool tmp_1 = py::structs::read_bool(part_struct_buffer, part_struct_at);
         Int tmp_2 = py::structs::read_uint(part_struct_buffer, part_struct_at + 1, 8, true);
         Int tmp_3 = py::structs::read_uint(part_struct_buffer, part_struct_at + 9, 8, true);
@@ -2135,7 +2045,6 @@ void t9()
         bytes part_struct_buffer_2 = b;  SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 37);
                 SNK_CHECK(261);
-        // L261: S9.unpack(b), S9.size, struct.calcsize('=? 0i3Q2L L'))
         bool tmp_8 = py::structs::read_bool(part_struct_buffer_2, part_struct_at_2);
         Int tmp_9 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 1, 8, true);
         Int tmp_10 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 9, 8, true);
@@ -2249,12 +2158,10 @@ void t9()
         if (0 <= 1 && 0 <= py::len(part_struct_buffer_4).value() - 37 - 1) {
             part_struct_at_4 = 1;
         } else {
-            // L271: struct.unpack_from('=? 0i3Q2L L', buf, 1)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4), 1, 37);
                     SNK_CHECK(271);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L271: struct.unpack_from('=? 0i3Q2L L', buf, 1)))
         bool tmp_17 = py::structs::read_bool(part_struct_buffer_4, part_struct_at_4);
         Int tmp_18 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 1, 8, true);
         Int tmp_19 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 9, 8, true);
@@ -2278,7 +2185,6 @@ void t9()
         std::tuple<bool, Int, Int, Int, Int, Int, Int> x;  SNK_KEEP(x);
         // L275: for x in struct.iter_unpack('=? 0i3Q2L L', bytes(range(1, 76))):
         //           print(x)
-        // L275: struct.iter_unpack('=? 0i3Q2L L', bytes(range(1, 76))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 76; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -2289,7 +2195,6 @@ void t9()
                 SNK_CHECK(275);
         list<std::tuple<bool, Int, Int, Int, Int, Int, Int>> part_struct_all;
                 SNK_KEEP(part_struct_all);
-        // L275: struct.iter_unpack('=? 0i3Q2L L', bytes(range(1, 76))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -2306,7 +2211,6 @@ void t9()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(275);
-                // L275: struct.iter_unpack('=? 0i3Q2L L', bytes(range(1, 76))):
                 bool tmp_26 = py::structs::read_bool(part_struct_buffer_5,
                         part_struct_record_big_1 * 37);
                 Int tmp_27 = py::structs::read_uint(part_struct_buffer_5,
@@ -2332,7 +2236,6 @@ void t9()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L275: struct.iter_unpack('=? 0i3Q2L L', bytes(range(1, 76))):
                     bool tmp_33 = py::structs::read_bool(part_struct_buffer_5,
                             Int(part_struct_record) * 37);
                     Int tmp_34 = py::structs::read_uint(part_struct_buffer_5,
@@ -2399,7 +2302,6 @@ void t10()
         bytearray part_struct_out = bytearray::of_count(16);
                 SNK_KEEP(part_struct_out); SNK_CHECK_GC(283);
         py::structs::write_float(part_struct_out, 0, 4, true, 0.1);  SNK_CHECK_GC(283);
-        // L283: struct.pack('@fQ', 0.1, 16431771713230441611)
         Int _int_1 = ::snk::struct_::_int(part_struct_value2, "Q", 8, false);  SNK_CHECK(283);
         py::structs::write_int(part_struct_out, 8, 8, true, _int_1);
         bytes part_struct_struct = bytes::of_view(part_struct_out);
@@ -2410,7 +2312,6 @@ void t10()
         bytes part_struct_buffer = b;
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 16);
                 SNK_CHECK(285);
-        // L285: struct.unpack('@fQ', b))
         double tmp_1 = py::structs::read_float(part_struct_buffer, part_struct_at, 4, true);
         Int tmp_2 = py::structs::read_uint(part_struct_buffer, part_struct_at + 8, 8, true);
         std::pair<double, Int> part_struct_struct_2 = std::pair<double, Int>{tmp_1, tmp_2};
@@ -2419,7 +2320,6 @@ void t10()
         bytes part_struct_buffer_2 = b;  SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 16);
                 SNK_CHECK(286);
-        // L286: S10.unpack(b), S10.size, struct.calcsize('@fQ'))
         double tmp_3 = py::structs::read_float(part_struct_buffer_2, part_struct_at_2, 4, true);
         Int tmp_4 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 8, 8, true);
         std::pair<double, Int> part_struct_struct_3 = std::pair<double, Int>{tmp_3, tmp_4};
@@ -2485,12 +2385,10 @@ void t10()
         if (0 <= 1 && 0 <= py::len(part_struct_buffer_4).value() - 16 - 1) {
             part_struct_at_4 = 1;
         } else {
-            // L296: struct.unpack_from('@fQ', buf, 1)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4), 1, 16);
                     SNK_CHECK(296);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L296: struct.unpack_from('@fQ', buf, 1)))
         double tmp_7 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4, 4, true);
         Int tmp_8 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 8, 8, true);
                 SNK_DROP(part_struct_buffer_4);
@@ -2508,7 +2406,6 @@ void t10()
         std::pair<double, Int> x;  SNK_KEEP(x);
         // L300: for x in struct.iter_unpack('@fQ', bytes(range(1, 34))):
         //           print(x)
-        // L300: struct.iter_unpack('@fQ', bytes(range(1, 34))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 34; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -2518,7 +2415,6 @@ void t10()
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 16);
                 SNK_CHECK(300);
         list<std::pair<double, Int>> part_struct_all;  SNK_KEEP(part_struct_all);
-        // L300: struct.iter_unpack('@fQ', bytes(range(1, 34))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -2535,7 +2431,6 @@ void t10()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(300);
-                // L300: struct.iter_unpack('@fQ', bytes(range(1, 34))):
                 double tmp_11 = py::structs::read_float(part_struct_buffer_5,
                         part_struct_record_big_1 * 16, 4, true);
                 Int tmp_12 = py::structs::read_uint(part_struct_buffer_5,
@@ -2550,7 +2445,6 @@ void t10()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L300: struct.iter_unpack('@fQ', bytes(range(1, 34))):
                     double tmp_13 = py::structs::read_float(part_struct_buffer_5,
                             Int(part_struct_record) * 16, 4, true);
                     Int tmp_14 = py::structs::read_uint(part_struct_buffer_5,
@@ -2600,7 +2494,6 @@ void t11()
         // L308: b = struct.pack('=1c', b"a")
         bytearray part_struct_out = bytearray::of_count(1);
                 SNK_KEEP(part_struct_out); SNK_CHECK_GC(308);
-        // L308: struct.pack('=1c', b"a")
         bytes _char_1 = ::snk::struct_::_char(py::bytes_literal<"a">());
                 SNK_KEEP(_char_1); SNK_CHECK_GC(308);
         py::structs::write_bytes(part_struct_out, 0, 1, _char_1);  SNK_DROP(_char_1); SNK_GC();
@@ -2678,7 +2571,6 @@ void t11()
         if (0 <= 40 && 0 <= py::len(part_struct_buffer_4).value() - 1 - 40) {
             part_struct_at_4 = 40;
         } else {
-            // L321: struct.unpack_from('=1c', buf, 40)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4), 40, 1);
                     SNK_CHECK(321);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
@@ -2697,7 +2589,6 @@ void t11()
         std::tuple<bytes> x;  SNK_KEEP(x);
         // L325: for x in struct.iter_unpack('=1c', bytes(range(1, 3))):
         //           print(x)
-        // L325: struct.iter_unpack('=1c', bytes(range(1, 3))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 3; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -2707,7 +2598,6 @@ void t11()
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 1);
                 SNK_CHECK(325);
         list<std::tuple<bytes>> part_struct_all;  SNK_KEEP(part_struct_all);
-        // L325: struct.iter_unpack('=1c', bytes(range(1, 3))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -2794,7 +2684,6 @@ void t12()
         bytes part_struct_buffer = b;
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 16);
                 SNK_CHECK(335);
-        // L335: struct.unpack('1e d', b))
         double tmp_1 = py::structs::read_float(part_struct_buffer, part_struct_at, 2, true);
         double tmp_2 = py::structs::read_float(part_struct_buffer, part_struct_at + 8, 8, true);
         std::pair<double, double> part_struct_struct_2 = std::pair<double, double>{tmp_1, tmp_2};
@@ -2803,7 +2692,6 @@ void t12()
         bytes part_struct_buffer_2 = b;  SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 16);
                 SNK_CHECK(336);
-        // L336: S12.unpack(b), S12.size, struct.calcsize('1e d'))
         double tmp_3 = py::structs::read_float(part_struct_buffer_2, part_struct_at_2, 2, true);
         double tmp_4 = py::structs::read_float(part_struct_buffer_2, part_struct_at_2 + 8, 8, true);
         std::pair<double, double> part_struct_struct_3 = std::pair<double, double>{tmp_3, tmp_4};
@@ -2863,12 +2751,10 @@ void t12()
         if (0 <= 1 && 0 <= py::len(part_struct_buffer_4).value() - 16 - 1) {
             part_struct_at_4 = 1;
         } else {
-            // L346: struct.unpack_from('1e d', buf, 1)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4), 1, 16);
                     SNK_CHECK(346);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L346: struct.unpack_from('1e d', buf, 1)))
         double tmp_7 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4, 2, true);
         double tmp_8 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4 + 8, 8, true);
                 SNK_DROP(part_struct_buffer_4);
@@ -2885,7 +2771,6 @@ void t12()
         std::pair<double, double> x;  SNK_KEEP(x);
         // L350: for x in struct.iter_unpack('1e d', bytes(range(1, 34))):
         //           print(x)
-        // L350: struct.iter_unpack('1e d', bytes(range(1, 34))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 34; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -2895,7 +2780,6 @@ void t12()
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 16);
                 SNK_CHECK(350);
         list<std::pair<double, double>> part_struct_all;  SNK_KEEP(part_struct_all);
-        // L350: struct.iter_unpack('1e d', bytes(range(1, 34))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -2912,7 +2796,6 @@ void t12()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(350);
-                // L350: struct.iter_unpack('1e d', bytes(range(1, 34))):
                 double tmp_10 = py::structs::read_float(part_struct_buffer_5,
                         part_struct_record_big_1 * 16, 2, true);
                 double tmp_11 = py::structs::read_float(part_struct_buffer_5,
@@ -2927,7 +2810,6 @@ void t12()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L350: struct.iter_unpack('1e d', bytes(range(1, 34))):
                     double tmp_12 = py::structs::read_float(part_struct_buffer_5,
                             Int(part_struct_record) * 16, 2, true);
                     double tmp_13 = py::structs::read_float(part_struct_buffer_5,
@@ -2984,13 +2866,10 @@ void t13()
         // L358: b = struct.pack('<3I p f0I2s', 0, 0, 4294967296, b'j\x9de~', 1e-7, b'')
         bytearray part_struct_out = bytearray::of_count(19);
                 SNK_KEEP(part_struct_out); SNK_CHECK_GC(358);
-        // L358: struct.pack('<3I p f0I2s', 0, 0, 4294967296, b'j\x9de~', 1e-7, b'')
         Int _int_1 = ::snk::struct_::_int(0, "I", 4, false);  SNK_CHECK(358);
         py::structs::write_int(part_struct_out, 0, 4, true, _int_1);
-        // L358: struct.pack('<3I p f0I2s', 0, 0, 4294967296, b'j\x9de~', 1e-7, b'')
         Int _int_2 = ::snk::struct_::_int(0, "I", 4, false);  SNK_CHECK(358);
         py::structs::write_int(part_struct_out, 4, 4, true, _int_2);
-        // L358: struct.pack('<3I p f0I2s', 0, 0, 4294967296, b'j\x9de~', 1e-7, b'')
         Int _int_3 = ::snk::struct_::_int(std::int64_t{4294967296}, "I", 4, false);  SNK_CHECK(358);
         py::structs::write_int(part_struct_out, 8, 4, true, _int_3);
         py::structs::write_pascal(part_struct_out, 12, 1, py::bytes_literal<"j\235e~">());
@@ -3005,7 +2884,6 @@ void t13()
         bytes part_struct_buffer = b;  SNK_KEEP(part_struct_buffer);
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 19);
                 SNK_KEEP(part_struct_at); SNK_CHECK(360);
-        // L360: struct.unpack('<3I p f0I2s', b))
         Int tmp_1 = py::structs::read_uint(part_struct_buffer, part_struct_at, 4, true);
                 SNK_KEEP(tmp_1);
         Int tmp_2 = py::structs::read_uint(part_struct_buffer, part_struct_at + 4, 4, true);
@@ -3025,7 +2903,6 @@ void t13()
         bytes part_struct_buffer_2 = b;  SNK_KEEP(part_struct_buffer_2); SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 19);
                 SNK_KEEP(part_struct_at_2); SNK_CHECK(361);
-        // L361: S13.unpack(b), S13.size, struct.calcsize('<3I p f0I2s'))
         Int tmp_7 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2, 4, true);
                 SNK_KEEP(tmp_7);
         Int tmp_8 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 4, 4, true);
@@ -3109,12 +2986,10 @@ void t13()
                 0 <= py::len(part_struct_buffer_4).value() - 19 - part_struct_offset_2) {
             part_struct_at_4 = part_struct_offset_2;
         } else {
-            // L371: struct.unpack_from('<3I p f0I2s', buf, -20)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4),
                     py::small(part_struct_offset_2), 19);  SNK_CHECK(371);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L371: struct.unpack_from('<3I p f0I2s', buf, -20)))
         Int tmp_15 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4, 4, true);
                 SNK_KEEP(tmp_15);
         Int tmp_16 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 4, 4, true);
@@ -3142,7 +3017,6 @@ void t13()
         std::tuple<Int, Int, Int, bytes, double, bytes> x;  SNK_KEEP(x);
         // L375: for x in struct.iter_unpack('<3I p f0I2s', bytes(range(1, 39))):
         //           print(x)
-        // L375: struct.iter_unpack('<3I p f0I2s', bytes(range(1, 39))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 39; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -3153,7 +3027,6 @@ void t13()
                 SNK_CHECK(375);
         list<std::tuple<Int, Int, Int, bytes, double, bytes>> part_struct_all;
                 SNK_KEEP(part_struct_all);
-        // L375: struct.iter_unpack('<3I p f0I2s', bytes(range(1, 39))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -3170,7 +3043,6 @@ void t13()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(375);
-                // L375: struct.iter_unpack('<3I p f0I2s', bytes(range(1, 39))):
                 Int tmp_23 = py::structs::read_uint(part_struct_buffer_5,
                         part_struct_record_big_1 * 19, 4, true);  SNK_KEEP(tmp_23);
                 Int tmp_24 = py::structs::read_uint(part_struct_buffer_5,
@@ -3197,7 +3069,6 @@ void t13()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L375: struct.iter_unpack('<3I p f0I2s', bytes(range(1, 39))):
                     Int tmp_29 = py::structs::read_uint(part_struct_buffer_5,
                             Int(part_struct_record) * 19, 4, true);  SNK_KEEP(tmp_29);
                     Int tmp_30 = py::structs::read_uint(part_struct_buffer_5,
@@ -3335,7 +3206,6 @@ void t14()
                 0 <= py::len(part_struct_buffer_4).value() - 4 - part_struct_offset_2) {
             part_struct_at_4 = part_struct_offset_2;
         } else {
-            // L396: struct.unpack_from('<f', buf, -1)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4),
                     py::small(part_struct_offset_2), 4);  SNK_CHECK(396);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
@@ -3354,7 +3224,6 @@ void t14()
         std::tuple<double> x;  SNK_KEEP(x);
         // L400: for x in struct.iter_unpack('<f', bytes(range(1, 9))):
         //           print(x)
-        // L400: struct.iter_unpack('<f', bytes(range(1, 9))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 9; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -3364,7 +3233,6 @@ void t14()
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 4);
                 SNK_CHECK(400);
         list<std::tuple<double>> part_struct_all;  SNK_KEEP(part_struct_all);
-        // L400: struct.iter_unpack('<f', bytes(range(1, 9))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -3441,16 +3309,12 @@ void t15()
         // L408: b = struct.pack('@3Bb 2e', 0, 0, 255, 0, 1.5, 65504.0)
         bytearray part_struct_out = bytearray::of_count(8);
                 SNK_KEEP(part_struct_out); SNK_CHECK_GC(408);
-        // L408: struct.pack('@3Bb 2e', 0, 0, 255, 0, 1.5, 65504.0)
         Int _int_1 = ::snk::struct_::_int(0, "B", 1, false);  SNK_CHECK(408);
         py::structs::write_int(part_struct_out, 0, 1, true, _int_1);
-        // L408: struct.pack('@3Bb 2e', 0, 0, 255, 0, 1.5, 65504.0)
         Int _int_2 = ::snk::struct_::_int(0, "B", 1, false);  SNK_CHECK(408);
         py::structs::write_int(part_struct_out, 1, 1, true, _int_2);
-        // L408: struct.pack('@3Bb 2e', 0, 0, 255, 0, 1.5, 65504.0)
         Int _int_3 = ::snk::struct_::_int(255, "B", 1, false);  SNK_CHECK(408);
         py::structs::write_int(part_struct_out, 2, 1, true, _int_3);
-        // L408: struct.pack('@3Bb 2e', 0, 0, 255, 0, 1.5, 65504.0)
         Int _int_4 = ::snk::struct_::_int(0, "b", 1, true);  SNK_CHECK(408);
         py::structs::write_int(part_struct_out, 3, 1, true, _int_4);
         py::structs::write_float(part_struct_out, 4, 2, true, 1.5);  SNK_CHECK_GC(408);
@@ -3463,7 +3327,6 @@ void t15()
         bytes part_struct_buffer = b;
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 8);
                 SNK_CHECK(410);
-        // L410: struct.unpack('@3Bb 2e', b))
         Int tmp_1 = py::structs::read_uint(part_struct_buffer, part_struct_at, 1, true);
         Int tmp_2 = py::structs::read_uint(part_struct_buffer, part_struct_at + 1, 1, true);
         Int tmp_3 = py::structs::read_uint(part_struct_buffer, part_struct_at + 2, 1, true);
@@ -3478,7 +3341,6 @@ void t15()
         bytes part_struct_buffer_2 = b;  SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 8);
                 SNK_CHECK(411);
-        // L411: S15.unpack(b), S15.size, struct.calcsize('@3Bb 2e'))
         Int tmp_7 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2, 1, true);
         Int tmp_8 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 1, 1, true);
         Int tmp_9 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 2, 1, true);
@@ -3556,12 +3418,10 @@ void t15()
         if (0 <= 3 && 0 <= py::len(part_struct_buffer_4).value() - 8 - 3) {
             part_struct_at_4 = 3;
         } else {
-            // L421: struct.unpack_from('@3Bb 2e', buf, 3)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4), 3, 8);
                     SNK_CHECK(421);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L421: struct.unpack_from('@3Bb 2e', buf, 3)))
         Int tmp_15 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4, 1, true);
         Int tmp_16 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 1, 1, true);
         Int tmp_17 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 2, 1, true);
@@ -3585,7 +3445,6 @@ void t15()
         std::tuple<Int, Int, Int, Int, double, double> x;  SNK_KEEP(x);
         // L425: for x in struct.iter_unpack('@3Bb 2e', bytes(range(1, 17))):
         //           print(x)
-        // L425: struct.iter_unpack('@3Bb 2e', bytes(range(1, 17))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 17; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -3596,7 +3455,6 @@ void t15()
                 SNK_CHECK(425);
         list<std::tuple<Int, Int, Int, Int, double, double>> part_struct_all;
                 SNK_KEEP(part_struct_all);
-        // L425: struct.iter_unpack('@3Bb 2e', bytes(range(1, 17))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -3613,7 +3471,6 @@ void t15()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(425);
-                // L425: struct.iter_unpack('@3Bb 2e', bytes(range(1, 17))):
                 Int tmp_23 = py::structs::read_uint(part_struct_buffer_5,
                         part_struct_record_big_1 * 8, 1, true);
                 Int tmp_24 = py::structs::read_uint(part_struct_buffer_5,
@@ -3637,7 +3494,6 @@ void t15()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L425: struct.iter_unpack('@3Bb 2e', bytes(range(1, 17))):
                     Int tmp_29 = py::structs::read_uint(part_struct_buffer_5,
                             Int(part_struct_record) * 8, 1, true);
                     Int tmp_30 = py::structs::read_uint(part_struct_buffer_5,
@@ -3697,7 +3553,6 @@ void t16()
         bytearray part_struct_out = bytearray::of_count(8);
                 SNK_KEEP(part_struct_out); SNK_CHECK_GC(433);
         py::structs::write_float(part_struct_out, 0, 4, true, 1e39);  SNK_CHECK_GC(433);
-        // L433: struct.pack('@ fI', 1e39, 9)
         Int _int_1 = ::snk::struct_::_int(9, "I", 4, false);  SNK_CHECK(433);
         py::structs::write_int(part_struct_out, 4, 4, true, _int_1);
         bytes part_struct_struct = bytes::of_view(part_struct_out);
@@ -3708,7 +3563,6 @@ void t16()
         bytes part_struct_buffer = b;
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 8);
                 SNK_CHECK(435);
-        // L435: struct.unpack('@ fI', b))
         double tmp_1 = py::structs::read_float(part_struct_buffer, part_struct_at, 4, true);
         Int tmp_2 = py::structs::read_uint(part_struct_buffer, part_struct_at + 4, 4, true);
         std::pair<double, Int> part_struct_struct_2 = std::pair<double, Int>{tmp_1, tmp_2};
@@ -3717,7 +3571,6 @@ void t16()
         bytes part_struct_buffer_2 = b;  SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 8);
                 SNK_CHECK(436);
-        // L436: S16.unpack(b), S16.size, struct.calcsize('@ fI'))
         double tmp_3 = py::structs::read_float(part_struct_buffer_2, part_struct_at_2, 4, true);
         Int tmp_4 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 4, 4, true);
         std::pair<double, Int> part_struct_struct_3 = std::pair<double, Int>{tmp_3, tmp_4};
@@ -3780,12 +3633,10 @@ void t16()
                 0 <= py::len(part_struct_buffer_4).value() - 8 - part_struct_offset_2) {
             part_struct_at_4 = part_struct_offset_2;
         } else {
-            // L446: struct.unpack_from('@ fI', buf, -8)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4),
                     py::small(part_struct_offset_2), 8);  SNK_CHECK(446);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L446: struct.unpack_from('@ fI', buf, -8)))
         double tmp_7 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4, 4, true);
         Int tmp_8 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 4, 4, true);
                 SNK_DROP(part_struct_buffer_4);
@@ -3803,7 +3654,6 @@ void t16()
         std::pair<double, Int> x;  SNK_KEEP(x);
         // L450: for x in struct.iter_unpack('@ fI', bytes(range(1, 17))):
         //           print(x)
-        // L450: struct.iter_unpack('@ fI', bytes(range(1, 17))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 17; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -3813,7 +3663,6 @@ void t16()
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 8);
                 SNK_CHECK(450);
         list<std::pair<double, Int>> part_struct_all;  SNK_KEEP(part_struct_all);
-        // L450: struct.iter_unpack('@ fI', bytes(range(1, 17))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -3830,7 +3679,6 @@ void t16()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(450);
-                // L450: struct.iter_unpack('@ fI', bytes(range(1, 17))):
                 double tmp_11 = py::structs::read_float(part_struct_buffer_5,
                         part_struct_record_big_1 * 8, 4, true);
                 Int tmp_12 = py::structs::read_uint(part_struct_buffer_5,
@@ -3845,7 +3693,6 @@ void t16()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L450: struct.iter_unpack('@ fI', bytes(range(1, 17))):
                     double tmp_13 = py::structs::read_float(part_struct_buffer_5,
                             Int(part_struct_record) * 8, 4, true);
                     Int tmp_14 = py::structs::read_uint(part_struct_buffer_5,
@@ -3900,19 +3747,15 @@ void t17()
         std::int64_t part_struct_value6 = -std::int64_t{2147483648};
         bytearray part_struct_out = bytearray::of_count(19);
                 SNK_KEEP(part_struct_out); SNK_CHECK_GC(458);
-        // L458: struct.pack('= Le1s3i', 1, 0.0, b'\xd5\t\x1f\xb5F@', 1, 275186883, -2147483648)
         Int _int_1 = ::snk::struct_::_int(1, "L", 4, false);  SNK_CHECK(458);
         py::structs::write_int(part_struct_out, 0, 4, true, _int_1);
         py::structs::write_float(part_struct_out, 4, 2, true, 0.0);  SNK_CHECK_GC(458);
         py::structs::write_bytes(part_struct_out, 6, 1, py::bytes_literal<"\325\011\037\265F@">());
                 SNK_GC();
-        // L458: struct.pack('= Le1s3i', 1, 0.0, b'\xd5\t\x1f\xb5F@', 1, 275186883, -2147483648)
         Int _int_2 = ::snk::struct_::_int(1, "i", 4, true);  SNK_CHECK(458);
         py::structs::write_int(part_struct_out, 7, 4, true, _int_2);
-        // L458: struct.pack('= Le1s3i', 1, 0.0, b'\xd5\t\x1f\xb5F@', 1, 275186883, -2147483648)
         Int _int_3 = ::snk::struct_::_int(275186883, "i", 4, true);  SNK_CHECK(458);
         py::structs::write_int(part_struct_out, 11, 4, true, _int_3);
-        // L458: struct.pack('= Le1s3i', 1, 0.0, b'\xd5\t\x1f\xb5F@', 1, 275186883, -2147483648)
         Int _int_4 = ::snk::struct_::_int(py::small(part_struct_value6), "i", 4, true);
                 SNK_CHECK(458);
         py::structs::write_int(part_struct_out, 15, 4, true, _int_4);
@@ -3924,7 +3767,6 @@ void t17()
         bytes part_struct_buffer = b;  SNK_KEEP(part_struct_buffer);
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 19);
                 SNK_KEEP(part_struct_at); SNK_CHECK(460);
-        // L460: struct.unpack('= Le1s3i', b))
         Int tmp_1 = py::structs::read_uint(part_struct_buffer, part_struct_at, 4, true);
                 SNK_KEEP(tmp_1);
         double tmp_2 = py::structs::read_float(part_struct_buffer, part_struct_at + 4, 2, true);
@@ -3942,7 +3784,6 @@ void t17()
         bytes part_struct_buffer_2 = b;  SNK_KEEP(part_struct_buffer_2); SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 19);
                 SNK_KEEP(part_struct_at_2); SNK_CHECK(461);
-        // L461: S17.unpack(b), S17.size, struct.calcsize('= Le1s3i'))
         Int tmp_7 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2, 4, true);
                 SNK_KEEP(tmp_7);
         double tmp_8 = py::structs::read_float(part_struct_buffer_2, part_struct_at_2 + 4, 2, true);
@@ -4030,12 +3871,10 @@ void t17()
         if (0 <= 3 && 0 <= py::len(part_struct_buffer_4).value() - 19 - 3) {
             part_struct_at_4 = 3;
         } else {
-            // L471: struct.unpack_from('= Le1s3i', buf, 3)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4), 3, 19);
                     SNK_CHECK(471);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L471: struct.unpack_from('= Le1s3i', buf, 3)))
         Int tmp_15 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4, 4, true);
                 SNK_KEEP(tmp_15);
         double tmp_16 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4 + 4, 2,
@@ -4061,7 +3900,6 @@ void t17()
         std::tuple<Int, double, bytes, Int, Int, Int> x;  SNK_KEEP(x);
         // L475: for x in struct.iter_unpack('= Le1s3i', bytes(range(1, 39))):
         //           print(x)
-        // L475: struct.iter_unpack('= Le1s3i', bytes(range(1, 39))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 39; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -4072,7 +3910,6 @@ void t17()
                 SNK_CHECK(475);
         list<std::tuple<Int, double, bytes, Int, Int, Int>> part_struct_all;
                 SNK_KEEP(part_struct_all);
-        // L475: struct.iter_unpack('= Le1s3i', bytes(range(1, 39))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -4089,7 +3926,6 @@ void t17()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(475);
-                // L475: struct.iter_unpack('= Le1s3i', bytes(range(1, 39))):
                 Int tmp_23 = py::structs::read_uint(part_struct_buffer_5,
                         part_struct_record_big_1 * 19, 4, true);  SNK_KEEP(tmp_23);
                 double tmp_24 = py::structs::read_float(part_struct_buffer_5,
@@ -4113,7 +3949,6 @@ void t17()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L475: struct.iter_unpack('= Le1s3i', bytes(range(1, 39))):
                     Int tmp_29 = py::structs::read_uint(part_struct_buffer_5,
                             Int(part_struct_record) * 19, 4, true);  SNK_KEEP(tmp_29);
                     double tmp_30 = py::structs::read_float(part_struct_buffer_5,
@@ -4190,7 +4025,6 @@ void t18()
         bytes part_struct_buffer = b;  SNK_KEEP(part_struct_buffer);
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 15);
                 SNK_KEEP(part_struct_at); SNK_CHECK(485);
-        // L485: struct.unpack('>ep3f0i', b))
         double tmp_1 = py::structs::read_float(part_struct_buffer, part_struct_at, 2, false);
         bytes tmp_2 = py::structs::read_pascal(part_struct_buffer, part_struct_at + 2, 1);
                 SNK_KEEP(tmp_2); SNK_GC();
@@ -4206,7 +4040,6 @@ void t18()
         bytes part_struct_buffer_2 = b;  SNK_KEEP(part_struct_buffer_2); SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 15);
                 SNK_KEEP(part_struct_at_2); SNK_CHECK(486);
-        // L486: S18.unpack(b), S18.size, struct.calcsize('>ep3f0i'))
         double tmp_6 = py::structs::read_float(part_struct_buffer_2, part_struct_at_2, 2, false);
         bytes tmp_7 = py::structs::read_pascal(part_struct_buffer_2, part_struct_at_2 + 2, 1);
                 SNK_KEEP(tmp_7); SNK_GC();
@@ -4281,12 +4114,10 @@ void t18()
                 0 <= py::len(part_struct_buffer_4).value() - 15 - part_struct_offset_2) {
             part_struct_at_4 = part_struct_offset_2;
         } else {
-            // L496: struct.unpack_from('>ep3f0i', buf, -1)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4),
                     py::small(part_struct_offset_2), 15);  SNK_CHECK(496);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L496: struct.unpack_from('>ep3f0i', buf, -1)))
         double tmp_13 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4, 2, false);
         bytes tmp_14 = py::structs::read_pascal(part_struct_buffer_4, part_struct_at_4 + 2, 1);
                 SNK_KEEP(tmp_14); SNK_GC();
@@ -4310,7 +4141,6 @@ void t18()
         std::tuple<double, bytes, double, double, double> x;  SNK_KEEP(x);
         // L500: for x in struct.iter_unpack('>ep3f0i', bytes(range(1, 31))):
         //           print(x)
-        // L500: struct.iter_unpack('>ep3f0i', bytes(range(1, 31))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 31; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -4321,7 +4151,6 @@ void t18()
                 SNK_CHECK(500);
         list<std::tuple<double, bytes, double, double, double>> part_struct_all;
                 SNK_KEEP(part_struct_all);
-        // L500: struct.iter_unpack('>ep3f0i', bytes(range(1, 31))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -4338,7 +4167,6 @@ void t18()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(500);
-                // L500: struct.iter_unpack('>ep3f0i', bytes(range(1, 31))):
                 double tmp_19 = py::structs::read_float(part_struct_buffer_5,
                         part_struct_record_big_1 * 15, 2, false);
                 bytes tmp_20 = py::structs::read_pascal(part_struct_buffer_5,
@@ -4360,7 +4188,6 @@ void t18()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L500: struct.iter_unpack('>ep3f0i', bytes(range(1, 31))):
                     double tmp_24 = py::structs::read_float(part_struct_buffer_5,
                             Int(part_struct_record) * 15, 2, false);
                     bytes tmp_25 = py::structs::read_pascal(part_struct_buffer_5,
@@ -4428,25 +4255,19 @@ void t19()
         std::int64_t part_struct_value2 = -std::int64_t{2147483648};
         bytearray part_struct_out = bytearray::of_count(16);
                 SNK_KEEP(part_struct_out); SNK_CHECK_GC(508);
-        // L508: struct.pack('! 1b3l?2c', 127, -2147483648, 0, 1, True, b"\x00", b"\x00")
         Int _int_1 = ::snk::struct_::_int(127, "b", 1, true);  SNK_CHECK(508);
         py::structs::write_int(part_struct_out, 0, 1, false, _int_1);
-        // L508: struct.pack('! 1b3l?2c', 127, -2147483648, 0, 1, True, b"\x00", b"\x00")
         Int _int_2 = ::snk::struct_::_int(py::small(part_struct_value2), "l", 4, true);
                 SNK_CHECK(508);
         py::structs::write_int(part_struct_out, 1, 4, false, _int_2);
-        // L508: struct.pack('! 1b3l?2c', 127, -2147483648, 0, 1, True, b"\x00", b"\x00")
         Int _int_3 = ::snk::struct_::_int(0, "l", 4, true);  SNK_CHECK(508);
         py::structs::write_int(part_struct_out, 5, 4, false, _int_3);
-        // L508: struct.pack('! 1b3l?2c', 127, -2147483648, 0, 1, True, b"\x00", b"\x00")
         Int _int_4 = ::snk::struct_::_int(1, "l", 4, true);  SNK_CHECK(508);
         py::structs::write_int(part_struct_out, 9, 4, false, _int_4);
         py::structs::write_int(part_struct_out, 13, 1, false, Int(true));
-        // L508: struct.pack('! 1b3l?2c', 127, -2147483648, 0, 1, True, b"\x00", b"\x00")
         bytes _char_1 = ::snk::struct_::_char(py::bytes_literal<"\000">());
                 SNK_KEEP(_char_1); SNK_CHECK_GC(508);
         py::structs::write_bytes(part_struct_out, 14, 1, _char_1);  SNK_DROP(_char_1); SNK_GC();
-        // L508: struct.pack('! 1b3l?2c', 127, -2147483648, 0, 1, True, b"\x00", b"\x00")
         bytes _char_2 = ::snk::struct_::_char(py::bytes_literal<"\000">());
                 SNK_KEEP(_char_2); SNK_CHECK_GC(508);
         py::structs::write_bytes(part_struct_out, 15, 1, _char_2);  SNK_DROP(_char_2); SNK_GC();
@@ -4458,7 +4279,6 @@ void t19()
         bytes part_struct_buffer = b;  SNK_KEEP(part_struct_buffer);
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 16);
                 SNK_KEEP(part_struct_at); SNK_CHECK(510);
-        // L510: struct.unpack('! 1b3l?2c', b))
         Int tmp_1 = py::structs::read_int(part_struct_buffer, part_struct_at, 1, false);
                 SNK_KEEP(tmp_1);
         Int tmp_2 = py::structs::read_int(part_struct_buffer, part_struct_at + 1, 4, false);
@@ -4480,7 +4300,6 @@ void t19()
         bytes part_struct_buffer_2 = b;  SNK_KEEP(part_struct_buffer_2); SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 16);
                 SNK_KEEP(part_struct_at_2); SNK_CHECK(511);
-        // L511: S19.unpack(b), S19.size, struct.calcsize('! 1b3l?2c'))
         Int tmp_8 = py::structs::read_int(part_struct_buffer_2, part_struct_at_2, 1, false);
                 SNK_KEEP(tmp_8);
         Int tmp_9 = py::structs::read_int(part_struct_buffer_2, part_struct_at_2 + 1, 4, false);
@@ -4580,12 +4399,10 @@ void t19()
         if (0 <= 40 && 0 <= py::len(part_struct_buffer_4).value() - 16 - 40) {
             part_struct_at_4 = 40;
         } else {
-            // L521: struct.unpack_from('! 1b3l?2c', buf, 40)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4), 40, 16);
                     SNK_CHECK(521);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L521: struct.unpack_from('! 1b3l?2c', buf, 40)))
         Int tmp_17 = py::structs::read_int(part_struct_buffer_4, part_struct_at_4, 1, false);
                 SNK_KEEP(tmp_17);
         Int tmp_18 = py::structs::read_int(part_struct_buffer_4, part_struct_at_4 + 1, 4, false);
@@ -4614,7 +4431,6 @@ void t19()
         std::tuple<Int, Int, Int, Int, bool, bytes, bytes> x;  SNK_KEEP(x);
         // L525: for x in struct.iter_unpack('! 1b3l?2c', bytes(range(1, 33))):
         //           print(x)
-        // L525: struct.iter_unpack('! 1b3l?2c', bytes(range(1, 33))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 33; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -4625,7 +4441,6 @@ void t19()
                 SNK_CHECK(525);
         list<std::tuple<Int, Int, Int, Int, bool, bytes, bytes>> part_struct_all;
                 SNK_KEEP(part_struct_all);
-        // L525: struct.iter_unpack('! 1b3l?2c', bytes(range(1, 33))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -4642,7 +4457,6 @@ void t19()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(525);
-                // L525: struct.iter_unpack('! 1b3l?2c', bytes(range(1, 33))):
                 Int tmp_26 = py::structs::read_int(part_struct_buffer_5,
                         part_struct_record_big_1 * 16, 1, false);  SNK_KEEP(tmp_26);
                 Int tmp_27 = py::structs::read_int(part_struct_buffer_5,
@@ -4672,7 +4486,6 @@ void t19()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L525: struct.iter_unpack('! 1b3l?2c', bytes(range(1, 33))):
                     Int tmp_33 = py::structs::read_int(part_struct_buffer_5,
                             Int(part_struct_record) * 16, 1, false);  SNK_KEEP(tmp_33);
                     Int tmp_34 = py::structs::read_int(part_struct_buffer_5,
@@ -4744,16 +4557,12 @@ void t20()
         py::structs::write_int(part_struct_out, 0, 1, true, Int(true));
         py::structs::write_int(part_struct_out, 1, 1, true, Int(false));
         py::structs::write_int(part_struct_out, 2, 1, true, Int(true));
-        // L533: struct.pack('=3?H2LI', True, False, True, 65535, 4294967295, 4294967295, 0)
         Int _int_1 = ::snk::struct_::_int(65535, "H", 2, false);  SNK_CHECK(533);
         py::structs::write_int(part_struct_out, 3, 2, true, _int_1);
-        // L533: struct.pack('=3?H2LI', True, False, True, 65535, 4294967295, 4294967295, 0)
         Int _int_2 = ::snk::struct_::_int(std::int64_t{4294967295}, "L", 4, false);  SNK_CHECK(533);
         py::structs::write_int(part_struct_out, 5, 4, true, _int_2);
-        // L533: struct.pack('=3?H2LI', True, False, True, 65535, 4294967295, 4294967295, 0)
         Int _int_3 = ::snk::struct_::_int(std::int64_t{4294967295}, "L", 4, false);  SNK_CHECK(533);
         py::structs::write_int(part_struct_out, 9, 4, true, _int_3);
-        // L533: struct.pack('=3?H2LI', True, False, True, 65535, 4294967295, 4294967295, 0)
         Int _int_4 = ::snk::struct_::_int(0, "I", 4, false);  SNK_CHECK(533);
         py::structs::write_int(part_struct_out, 13, 4, true, _int_4);
         bytes part_struct_struct = bytes::of_view(part_struct_out);
@@ -4764,7 +4573,6 @@ void t20()
         bytes part_struct_buffer = b;
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 17);
                 SNK_CHECK(535);
-        // L535: struct.unpack('=3?H2LI', b))
         bool tmp_1 = py::structs::read_bool(part_struct_buffer, part_struct_at);
         bool tmp_2 = py::structs::read_bool(part_struct_buffer, part_struct_at + 1);
         bool tmp_3 = py::structs::read_bool(part_struct_buffer, part_struct_at + 2);
@@ -4780,7 +4588,6 @@ void t20()
         bytes part_struct_buffer_2 = b;  SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 17);
                 SNK_CHECK(536);
-        // L536: S20.unpack(b), S20.size, struct.calcsize('=3?H2LI'))
         bool tmp_8 = py::structs::read_bool(part_struct_buffer_2, part_struct_at_2);
         bool tmp_9 = py::structs::read_bool(part_struct_buffer_2, part_struct_at_2 + 1);
         bool tmp_10 = py::structs::read_bool(part_struct_buffer_2, part_struct_at_2 + 2);
@@ -4882,12 +4689,10 @@ void t20()
         if (0 <= 100 && 0 <= py::len(part_struct_buffer_4).value() - 17 - 100) {
             part_struct_at_4 = 100;
         } else {
-            // L546: struct.unpack_from('=3?H2LI', buf, 100)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4), 100, 17);
                     SNK_CHECK(546);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L546: struct.unpack_from('=3?H2LI', buf, 100)))
         bool tmp_17 = py::structs::read_bool(part_struct_buffer_4, part_struct_at_4);
         bool tmp_18 = py::structs::read_bool(part_struct_buffer_4, part_struct_at_4 + 1);
         bool tmp_19 = py::structs::read_bool(part_struct_buffer_4, part_struct_at_4 + 2);
@@ -4911,7 +4716,6 @@ void t20()
         std::tuple<bool, bool, bool, Int, Int, Int, Int> x;  SNK_KEEP(x);
         // L550: for x in struct.iter_unpack('=3?H2LI', bytes(range(1, 35))):
         //           print(x)
-        // L550: struct.iter_unpack('=3?H2LI', bytes(range(1, 35))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 35; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -4922,7 +4726,6 @@ void t20()
                 SNK_CHECK(550);
         list<std::tuple<bool, bool, bool, Int, Int, Int, Int>> part_struct_all;
                 SNK_KEEP(part_struct_all);
-        // L550: struct.iter_unpack('=3?H2LI', bytes(range(1, 35))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -4939,7 +4742,6 @@ void t20()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(550);
-                // L550: struct.iter_unpack('=3?H2LI', bytes(range(1, 35))):
                 bool tmp_26 = py::structs::read_bool(part_struct_buffer_5,
                         part_struct_record_big_1 * 17);
                 bool tmp_27 = py::structs::read_bool(part_struct_buffer_5,
@@ -4965,7 +4767,6 @@ void t20()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L550: struct.iter_unpack('=3?H2LI', bytes(range(1, 35))):
                     bool tmp_33 = py::structs::read_bool(part_struct_buffer_5,
                             Int(part_struct_record) * 17);
                     bool tmp_34 = py::structs::read_bool(part_struct_buffer_5,
@@ -5031,16 +4832,12 @@ void t21()
         bytearray part_struct_out = bytearray::of_count(10);
                 SNK_KEEP(part_struct_out); SNK_CHECK_GC(558);
         py::structs::write_pascal(part_struct_out, 0, 2, py::bytes_literal<"">());  SNK_GC();
-        // L558: struct.pack('>2p3HH', b'', 0, 17903, 0, 8)
         Int _int_1 = ::snk::struct_::_int(0, "H", 2, false);  SNK_CHECK(558);
         py::structs::write_int(part_struct_out, 2, 2, false, _int_1);
-        // L558: struct.pack('>2p3HH', b'', 0, 17903, 0, 8)
         Int _int_2 = ::snk::struct_::_int(17903, "H", 2, false);  SNK_CHECK(558);
         py::structs::write_int(part_struct_out, 4, 2, false, _int_2);
-        // L558: struct.pack('>2p3HH', b'', 0, 17903, 0, 8)
         Int _int_3 = ::snk::struct_::_int(0, "H", 2, false);  SNK_CHECK(558);
         py::structs::write_int(part_struct_out, 6, 2, false, _int_3);
-        // L558: struct.pack('>2p3HH', b'', 0, 17903, 0, 8)
         Int _int_4 = ::snk::struct_::_int(8, "H", 2, false);  SNK_CHECK(558);
         py::structs::write_int(part_struct_out, 8, 2, false, _int_4);
         bytes part_struct_struct = bytes::of_view(part_struct_out);
@@ -5051,7 +4848,6 @@ void t21()
         bytes part_struct_buffer = b;  SNK_KEEP(part_struct_buffer);
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 10);
                 SNK_KEEP(part_struct_at); SNK_CHECK(560);
-        // L560: struct.unpack('>2p3HH', b))
         bytes tmp_1 = py::structs::read_pascal(part_struct_buffer, part_struct_at, 2);
                 SNK_KEEP(tmp_1); SNK_GC();
         Int tmp_2 = py::structs::read_uint(part_struct_buffer, part_struct_at + 2, 2, false);
@@ -5067,7 +4863,6 @@ void t21()
         bytes part_struct_buffer_2 = b;  SNK_KEEP(part_struct_buffer_2); SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 10);
                 SNK_KEEP(part_struct_at_2); SNK_CHECK(561);
-        // L561: S21.unpack(b), S21.size, struct.calcsize('>2p3HH'))
         bytes tmp_6 = py::structs::read_pascal(part_struct_buffer_2, part_struct_at_2, 2);
                 SNK_KEEP(tmp_6); SNK_GC();
         Int tmp_7 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 2, 2, false);
@@ -5145,12 +4940,10 @@ void t21()
                 0 <= py::len(part_struct_buffer_4).value() - 10 - part_struct_offset_2) {
             part_struct_at_4 = part_struct_offset_2;
         } else {
-            // L571: struct.unpack_from('>2p3HH', buf, -1)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4),
                     py::small(part_struct_offset_2), 10);  SNK_CHECK(571);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L571: struct.unpack_from('>2p3HH', buf, -1)))
         bytes tmp_13 = py::structs::read_pascal(part_struct_buffer_4, part_struct_at_4, 2);
                 SNK_KEEP(tmp_13); SNK_GC();
         Int tmp_14 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 2, 2, false);
@@ -5173,7 +4966,6 @@ void t21()
         std::tuple<bytes, Int, Int, Int, Int> x;  SNK_KEEP(x);
         // L575: for x in struct.iter_unpack('>2p3HH', bytes(range(1, 21))):
         //           print(x)
-        // L575: struct.iter_unpack('>2p3HH', bytes(range(1, 21))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 21; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -5183,7 +4975,6 @@ void t21()
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 10);
                 SNK_CHECK(575);
         list<std::tuple<bytes, Int, Int, Int, Int>> part_struct_all;  SNK_KEEP(part_struct_all);
-        // L575: struct.iter_unpack('>2p3HH', bytes(range(1, 21))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -5200,7 +4991,6 @@ void t21()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(575);
-                // L575: struct.iter_unpack('>2p3HH', bytes(range(1, 21))):
                 bytes tmp_20 = py::structs::read_pascal(part_struct_buffer_5,
                         part_struct_record_big_1 * 10, 2);
                 Int tmp_21 = py::structs::read_uint(part_struct_buffer_5,
@@ -5222,7 +5012,6 @@ void t21()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L575: struct.iter_unpack('>2p3HH', bytes(range(1, 21))):
                     bytes tmp_25 = py::structs::read_pascal(part_struct_buffer_5,
                             Int(part_struct_record) * 10, 2);
                     Int tmp_26 = py::structs::read_uint(part_struct_buffer_5,
@@ -5350,7 +5139,6 @@ void t22()
         if (0 <= 40 && 0 <= py::len(part_struct_buffer_4).value() - 0 - 40) {
             part_struct_at_4 = 40;
         } else {
-            // L596: struct.unpack_from('0s', buf, 40)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4), 40, 0);
                     SNK_CHECK(596);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
@@ -5369,7 +5157,6 @@ void t22()
         std::tuple<bytes> x;  SNK_KEEP(x);
         // L600: for x in struct.iter_unpack('0s', bytes(range(1, 2))):
         //           print(x)
-        // L600: struct.iter_unpack('0s', bytes(range(1, 2))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 2; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -5379,7 +5166,6 @@ void t22()
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 0);
                 SNK_CHECK(600);
         list<std::tuple<bytes>> part_struct_all;  SNK_KEEP(part_struct_all);
-        // L600: struct.iter_unpack('0s', bytes(range(1, 2))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -5454,13 +5240,10 @@ void t23()
         // L608: b = struct.pack('@x2H0d 0IH', 0, 7, 4)
         bytearray part_struct_out = bytearray::of_count(10);
                 SNK_KEEP(part_struct_out); SNK_CHECK_GC(608);
-        // L608: struct.pack('@x2H0d 0IH', 0, 7, 4)
         Int _int_1 = ::snk::struct_::_int(0, "H", 2, false);  SNK_CHECK(608);
         py::structs::write_int(part_struct_out, 2, 2, true, _int_1);
-        // L608: struct.pack('@x2H0d 0IH', 0, 7, 4)
         Int _int_2 = ::snk::struct_::_int(7, "H", 2, false);  SNK_CHECK(608);
         py::structs::write_int(part_struct_out, 4, 2, true, _int_2);
-        // L608: struct.pack('@x2H0d 0IH', 0, 7, 4)
         Int _int_3 = ::snk::struct_::_int(4, "H", 2, false);  SNK_CHECK(608);
         py::structs::write_int(part_struct_out, 8, 2, true, _int_3);
         bytes part_struct_struct = bytes::of_view(part_struct_out);
@@ -5471,7 +5254,6 @@ void t23()
         bytes part_struct_buffer = b;
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 10);
                 SNK_CHECK(610);
-        // L610: struct.unpack('@x2H0d 0IH', b))
         Int tmp_1 = py::structs::read_uint(part_struct_buffer, part_struct_at + 2, 2, true);
         Int tmp_2 = py::structs::read_uint(part_struct_buffer, part_struct_at + 4, 2, true);
         Int tmp_3 = py::structs::read_uint(part_struct_buffer, part_struct_at + 8, 2, true);
@@ -5482,7 +5264,6 @@ void t23()
         bytes part_struct_buffer_2 = b;  SNK_DROP(b);
         Int part_struct_at_2 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 10);
                 SNK_CHECK(611);
-        // L611: S23.unpack(b), S23.size, struct.calcsize('@x2H0d 0IH'))
         Int tmp_4 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 2, 2, true);
         Int tmp_5 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 4, 2, true);
         Int tmp_6 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 8, 2, true);
@@ -5548,12 +5329,10 @@ void t23()
         if (0 <= 0 && 0 <= py::len(part_struct_buffer_4).value() - 10 - 0) {
             part_struct_at_4 = 0;
         } else {
-            // L621: struct.unpack_from('@x2H0d 0IH', buf, 0)))
             Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer_4), 0, 10);
                     SNK_CHECK(621);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        // L621: struct.unpack_from('@x2H0d 0IH', buf, 0)))
         Int tmp_9 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 2, 2, true);
         Int tmp_10 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 4, 2, true);
         Int tmp_11 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 8, 2, true);
@@ -5572,7 +5351,6 @@ void t23()
         std::tuple<Int, Int, Int> x;  SNK_KEEP(x);
         // L625: for x in struct.iter_unpack('@x2H0d 0IH', bytes(range(1, 22))):
         //           print(x)
-        // L625: struct.iter_unpack('@x2H0d 0IH', bytes(range(1, 22))):
         list<Int> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t elt_2 = 1; elt_2 < 22; elt_2++) {  SNK_GC();
             comp_2.append(py::small(elt_2));
@@ -5582,7 +5360,6 @@ void t23()
         Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_5), 10);
                 SNK_CHECK(625);
         list<std::tuple<Int, Int, Int>> part_struct_all;  SNK_KEEP(part_struct_all);
-        // L625: struct.iter_unpack('@x2H0d 0IH', bytes(range(1, 22))):
         Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
         Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
         std::int64_t part_struct_record_a_1 = 0;
@@ -5599,7 +5376,6 @@ void t23()
             for (; part_struct_record_range_1.next(part_struct_record_big_1); ) {
                         SNK_KEEP(part_struct_record_big_1);
                         SNK_KEEP_MOVED(part_struct_record_range_1); SNK_GC_POLL(625);
-                // L625: struct.iter_unpack('@x2H0d 0IH', bytes(range(1, 22))):
                 Int tmp_14 = py::structs::read_uint(part_struct_buffer_5,
                         py::own::add<1>(part_struct_record_big_1 * 10, Int(2)), 2, true);
                 Int tmp_15 = py::structs::read_uint(part_struct_buffer_5,
@@ -5616,7 +5392,6 @@ void t23()
                         py::range_block_end(part_struct_record, part_struct_record_b_1, 1);
                 for (; part_struct_record < part_struct_record_end_1; part_struct_record++) {
                             SNK_GC();
-                    // L625: struct.iter_unpack('@x2H0d 0IH', bytes(range(1, 22))):
                     Int tmp_17 = py::structs::read_uint(part_struct_buffer_5,
                             py::own::add<1>(Int(part_struct_record) * 10, Int(2)), 2, true);
                     Int tmp_18 = py::structs::read_uint(part_struct_buffer_5,

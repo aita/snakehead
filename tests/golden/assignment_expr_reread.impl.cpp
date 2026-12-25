@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::assignment_expr_reread {
 
-using py::bytes, py::dict;
+namespace py = snakehead;
+using py::Int, py::bytes, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "assignment_expr_reread.py";
 
@@ -62,7 +63,7 @@ str g(Int x)
 
     Int subject = x;
     bool matched = false;
-    // L8: _ if (x := x + 5) > 9:
+    // L8: _
     x = x + 5;
             SNK_ROOTS(x, subject, (str) value_1, (str) value_2, (Int) k, (str) value_3,
                     (str) value_4);
@@ -76,7 +77,7 @@ str g(Int x)
         return value_2;
     } else {
         Int k = subject;  SNK_KEEP(k);
-        // L12: k if (k := k + 1) == 3:
+        // L12: k
         k = k + 1;  SNK_KEEP(k);
         if (k == 3) {
             matched = true;
@@ -144,7 +145,6 @@ void comps(list<Int> xs)
                     (Int) held_read32_48);
             SNK_KEEP(held, comp);
     for (Int v : xs) {  SNK_KEEP(v); SNK_GC_POLL(28);
-        // L28: [(n := v) + n for v in xs], n)
         n = v;  SNK_KEEP(held);
         comp.append(n + n);
     }
@@ -152,10 +152,8 @@ void comps(list<Int> xs)
     // L29: print([x + (x := v) + x for v in xs if (x := x + 1) > 0], x)
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (Int v_2 : xs) {  SNK_KEEP(v_2); SNK_POLL(29);
-        // L29: [x + (x := v) + x for v in xs if (x := x + 1) > 0], x)
         x = x + 1;  SNK_KEEP(held); SNK_GC_BIG(x);
         if (x > 0) {  SNK_GC();
-            // L29: [x + (x := v) + x for v in xs if (x := x + 1) > 0], x)
             Int held_read29_11 = x;
             x = v_2;  SNK_KEEP(held);
             comp_2.append(py::own::add<1>(held_read29_11 + x, x));
@@ -167,7 +165,6 @@ void comps(list<Int> xs)
     {
         auto&& held_2 = xs;  SNK_KEEP(held_2);
         for (Int v_3 : held_2) {  SNK_KEEP(v_3); SNK_GC_POLL(30);
-            // L30: [v for v in xs if (xs := [9]) or v], xs)
             xs = list<Int>{9};  SNK_KEEP(xs);
             if (py::len(xs) != 0 || v_3 != 0) {
                 comp_3.append(v_3);
@@ -180,10 +177,8 @@ void comps(list<Int> xs)
     for (std::int64_t ZuZu31_10 = 0; ZuZu31_10 < 2; ) {  SNK_GC_POLL(31);
         const std::int64_t ZuZu31_10_end_1 = py::range_block_end(ZuZu31_10, 2, 1);
         for (; ZuZu31_10 < ZuZu31_10_end_1; ZuZu31_10++) {  SNK_GC();
-            // L31: [[(x := x + a) for a in xs] + [x] for _ in range(2)], x)
             list<Int> comp_5;  SNK_KEEP(comp_5);
             for (Int a : xs) {  SNK_KEEP(a); SNK_GC_POLL(31);
-                // L31: [(x := x + a) for a in xs] + [x] for _ in range(2)], x)
                 x = x + a;  SNK_KEEP(held);
                 comp_5.append(x);
             }
@@ -194,7 +189,6 @@ void comps(list<Int> xs)
     // L32: print({(n := v): (x := n) + n for v in xs}, x + (x := 1) + n)
     dict<Int, Int> comp_6;  SNK_KEEP(comp_6);
     for (Int v_4 : xs) {  SNK_KEEP(v_4); SNK_GC_POLL(32);
-        // L32: {(n := v): (x := n) + n for v in xs}, x + (x := 1) + n)
         n = v_4;  SNK_KEEP(held);
         x = n;  SNK_KEEP(held);
         comp_6.set(n, x + n);
@@ -233,10 +227,8 @@ void texts()
     //          "{0} {k} {0}".format(x, k=(x := 5)),
     //          "{:{}}|".format(x, (x := 6)),
     //      )
-    // L77: "{} {}".format(x, (x := 4)),
     std::int64_t held_read77_23 = x;
     Int arg0 = held_read77_23;
-    // L77: "{} {}".format(x, (x := 4)),
     std::int64_t walrus77_27 = 4;
     x = walrus77_27;
     Int arg1 = walrus77_27;
@@ -249,27 +241,20 @@ void texts()
                     (bytes) held_read87_10, (list<Int>) xs, (list<Int>) held_read89_10,
                     (list<Int>) walrus89_17, (list<Int>) snk_u, (list<Int>) held_read89_32,
                     (list<Int>) tmp_9, (list<Int>) snk_u_1);
-    // L77: "{} {}".format(x, (x := 4)),
     str value_1 = py::format(arg0, " ", arg1);  SNK_KEEP(value_1); SNK_CHECK_GC(77);
     str formatted = value_1;  SNK_KEEP(formatted); SNK_DROP(value_1);
-    // L78: "{0} {k} {0}".format(x, k=(x := 5)),
     std::int64_t held_read78_29 = x;
     Int arg0_2 = held_read78_29;
-    // L78: "{0} {k} {0}".format(x, k=(x := 5)),
     std::int64_t walrus78_35 = 5;
     x = walrus78_35;
     Int arg1_2 = walrus78_35;
-    // L78: "{0} {k} {0}".format(x, k=(x := 5)),
     str value_2 = py::format(arg0_2, " ", arg1_2, " ", arg0_2);
             SNK_KEEP(value_2); SNK_CHECK_GC(78);
     str formatted_2 = value_2;  SNK_KEEP(formatted_2); SNK_DROP(value_2);
-    // L79: "{:{}}|".format(x, (x := 6)),
     std::int64_t held_read79_24 = x;
     Int arg0_3 = held_read79_24;  SNK_KEEP(arg0_3);
-    // L79: "{:{}}|".format(x, (x := 6)),
     x = 6;
     Int arg1_3 = x;
-    // L79: "{:{}}|".format(x, (x := 6)),
     str value_3 = py::format(arg1_3);  SNK_KEEP(value_3); SNK_CHECK_GC(79);
     str tmp_1 = py::format_int(arg0_3, value_3);
             SNK_KEEP(tmp_1); SNK_DROP(value_3); SNK_CHECK_GC(79);
@@ -278,29 +263,23 @@ void texts()
             SNK_DROP(formatted, formatted_2, formatted_3); SNK_CHECK_GC(76);
     std::int64_t w = 6;
     // L82: print("%*d|" % (w, (w := 5)), "%.*f|" % (w, (w := 2) / 3), "%s %s" % (w, (w := 1)))
-    // L82: "%*d|" % (w, (w := 5)), "%.*f|" % (w, (w := 2) / 3), "%s %s" % (w, (w := 1)))
     std::int64_t held_read82_20 = w;
     Int arg1_4 = held_read82_20;
-    // L82: "%*d|" % (w, (w := 5)), "%.*f|" % (w, (w := 2) / 3), "%s %s" % (w, (w := 1)))
     std::int64_t walrus82_24 = 5;
     w = walrus82_24;
     Int arg2 = walrus82_24;  SNK_KEEP(arg2);
-    // L82: "%*d|" % (w, (w := 5)), "%.*f|" % (w, (w := 2) / 3), "%s %s" % (w, (w := 1)))
     str tmp_2 = py::percent_spec("", "d", "d", arg1_4, false, 0);
             SNK_KEEP(tmp_2); SNK_CHECK_GC(82);
     str tmp_3 = py::format_int(arg2, py::format(tmp_2));
             SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(82);
     str formatted_4 = py::format(tmp_3, "|");  SNK_KEEP(formatted_4); SNK_DROP(tmp_3); SNK_GC();
-    // L82: "%.*f|" % (w, (w := 2) / 3), "%s %s" % (w, (w := 1)))
     std::int64_t held_read82_45 = w;
     Int arg1_5 = held_read82_45;
-    // L82: "%.*f|" % (w, (w := 2) / 3), "%s %s" % (w, (w := 1)))
     std::int64_t walrus82_49 = 2;
     w = walrus82_49;
     double truediv_1{};
     SNK_REQUIRE(py::truediv(walrus82_49, 3, truediv_1), 82);
     double arg2_2 = truediv_1;
-    // L82: "%.*f|" % (w, (w := 2) / 3), "%s %s" % (w, (w := 1)))
     str tmp_4 = py::percent_spec("", "f", "f", 0, true, arg1_5);  SNK_KEEP(tmp_4); SNK_CHECK_GC(82);
     str tmp_5 = py::format_float(arg2_2, py::format(tmp_4));
             SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(82);
@@ -486,7 +465,6 @@ void snk_h_top()
         for (Int k : held) {  SNK_KEEP(k); SNK_GC_POLL(59);
 
 
-            // L59: [g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
             str g_1 = assignment_expr_reread::g(k);  SNK_CHECK(59);
             comp.append(g_1);
         }

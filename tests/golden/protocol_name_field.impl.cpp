@@ -14,6 +14,9 @@ import snakehead;
 
 namespace snk::protocol_name_field {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 // (the attributes: references to the object's own fields)
 snk_h_type_Size::snk_h_type_Size(Int& size) : size(size) {}
 

@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::default_values_computed {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "default_values_computed.py";
 
@@ -227,7 +228,7 @@ void snk_h_top()
     default_values_computed::snk_h_default_gZd_q =
             py::stored_global<P*>(py::init(py::make<P>(), 50));
 
-    // L35: noisy(1)) -> int:
+    // L35: noisy(1)
     Int noisy_1 = default_values_computed::noisy(1);  SNK_KEEP(noisy_1); SNK_CHECK(35);
     default_values_computed::snk_h_default_gZd_k = py::stored_global<Int>(noisy_1);  SNK_CHECK(35);
 
@@ -238,7 +239,7 @@ void snk_h_top()
             py::stored_global<dict<str, list<Int>>>(dict<str, list<Int>>{{"a", list<Int>()}});
             SNK_GC();
 
-    // L52: noisy(2), names: list[str] = ["first"]) -> list[str]:
+    // L52: noisy(2)
     Int noisy_2 = default_values_computed::noisy(2);  SNK_KEEP(noisy_2); SNK_CHECK(52);
     default_values_computed::snk_h_default_CZd_mZd_x = py::stored_global<Int>(noisy_2);
             SNK_CHECK(52);
@@ -251,7 +252,7 @@ void snk_h_top()
             SNK_GC();
     default_values_computed::snk_h_class_CZd_seen = py::stored_global<list<str>>(list<str>());
             SNK_GC();
-    // L62: noisy(3), names: list[str] = ["second"]) -> list[str]:
+    // L62: noisy(3)
     Int noisy_3 = default_values_computed::noisy(3);  SNK_CHECK(62);
     default_values_computed::snk_h_default_DZd_mZd_x = py::stored_global<Int>(noisy_3);
             SNK_CHECK(62);

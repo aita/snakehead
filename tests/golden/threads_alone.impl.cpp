@@ -20,7 +20,8 @@ import threading;
 
 namespace snk::threads_alone {
 
-using py::RuntimeError, py::none, py::str;
+namespace py = snakehead;
+using py::Int, py::Optional, py::RuntimeError, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "threads_alone.py";

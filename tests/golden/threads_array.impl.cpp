@@ -16,7 +16,8 @@ import threading;
 
 namespace snk::threads_array {
 
-using py::IndexError, py::Optional, py::fn, py::str;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::Optional, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_array.py";
 

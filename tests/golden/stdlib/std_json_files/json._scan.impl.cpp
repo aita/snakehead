@@ -32,7 +32,8 @@ import snakehead;
 
 namespace snk::json::_scan {
 
-using py::BaseException;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::bytes, py::dict, py::list, py::str;
 
 // L40: def __init__(self, msg: str, pos: int) -> None:
 SNK_SMALL void ScanError::init_(str msg, Int pos)

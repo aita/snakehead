@@ -31,6 +31,8 @@ import re._parser;
 
 namespace snk::re::_compiler {
 
+namespace py = snakehead;
+
 // ../../stdlib/re/_compiler.py's top, which the initialisation runs.
 void snk_h_top()
 {

@@ -12,6 +12,9 @@
 #endif
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
+#ifndef NOMINMAX   // (threads.hpp, below, names std::min)
+#define NOMINMAX
+#endif
 #include <windows.h>
 #endif
 #if defined(__EMSCRIPTEN__)

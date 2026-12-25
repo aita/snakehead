@@ -35,6 +35,9 @@ import snakehead;
 
 namespace snk::functools {
 
+namespace py = snakehead;
+using py::Int, py::Optional, py::str;
+
 // (the __init__ @dataclass generates)
 void CacheInfo::init_(Int hits, Int misses, Optional<Int> maxsize, Int currsize)
 {

@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::exception_context_narrowing {
 
-using py::KeyError, py::TypeError, py::ValueError, py::none, py::str;
+namespace py = snakehead;
+using py::BaseException, py::KeyError, py::TypeError, py::ValueError, py::none, py::str;
 
 constexpr const char* snk_file_ = "exception_context_narrowing.py";
 

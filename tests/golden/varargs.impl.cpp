@@ -24,7 +24,8 @@ import snakehead;
 
 namespace snk::varargs {
 
-using py::fn;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::fn, py::list, py::str, py::tuple_of;
 
 // L64: def __init__(self, text: str) -> None:
 SNK_SMALL void Part::init_(str text)
@@ -544,13 +545,11 @@ void main()
     // L160: print([b.area() for b in shapes], [b.area(scale=3) for b in shapes])
     list<Int> comp_5;  SNK_KEEP(comp_5);
     for (Base* b : shapes) {  SNK_KEEP(b); SNK_GC_POLL(160);
-        // L160: [b.area() for b in shapes], [b.area(scale=3) for b in shapes])
         Int area_1 = b->area(1);
         comp_5.append(area_1);
     }
     list<Int> comp_6;  SNK_KEEP(comp_6);
     for (Base* b_2 : shapes) {  SNK_KEEP(b_2); SNK_GC_POLL(160);
-        // L160: [b.area(scale=3) for b in shapes])
         Int area_2 = b_2->area(3);
         comp_6.append(area_2);
     }

@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::star_args_derived {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str, py::tuple_of;
+
 constexpr const char* snk_file_ = "star_args_derived.py";
 
 // L6: def __init__(self, name: str) -> None:
@@ -68,7 +71,6 @@ str chorus(tuple_of<Animal*> animals, str end)
     // L27: return ", ".join([a.says() for a in animals]) + end
     list<str> comp;  SNK_ROOTS(animals, end, comp, (Animal*) a);
     for (Animal* a : animals) {  SNK_KEEP(a); SNK_GC_POLL(27);
-        // L27: [a.says() for a in animals]) + end
         str says_1 = a->says();  SNK_CHECK(27);
         comp.append(says_1);
     }

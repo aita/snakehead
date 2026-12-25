@@ -28,6 +28,9 @@ import snakehead;
 
 namespace snk::time {
 
+namespace py = snakehead;
+using py::Int;
+
 // L23: def perf_counter() -> float:
 // perf_counter() -> float
 //

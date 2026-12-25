@@ -21,7 +21,7 @@ import snakehead_memoryview;
 namespace snk::mmap_views_dropped {
 
 namespace py = snakehead;
-using py::Int;
+using py::Int, py::str;
 
 }  // namespace snk::mmap_views_dropped
 
@@ -33,7 +33,19 @@ Int total(::snk::mmap::mmap* m);
 // L10: def kept(m: mmap.mmap) -> memoryview:
 SNK_SMALL ::snk::snakehead_memoryview::memoryview* kept(::snk::mmap::mmap* m);
 
-// L14: def main() -> None:
+// L14: def shut(what: str, m: mmap.mmap) -> None:
+void shut(str what, ::snk::mmap::mmap* m);
+
+// L22: def part_of_released(m: mmap.mmap) -> None:
+void part_of_released(::snk::mmap::mmap* m);
+
+// L29: def cast_of_released(m: mmap.mmap) -> None:
+void cast_of_released(::snk::mmap::mmap* m);
+
+// L37: def of_a_view_in_use(m: mmap.mmap) -> None:
+void of_a_view_in_use(::snk::mmap::mmap* m);
+
+// L44: def main() -> None:
 void main();
 
 // mmap_views_dropped.py's top, which the initialisation runs.

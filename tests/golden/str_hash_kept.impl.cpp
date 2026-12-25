@@ -16,7 +16,8 @@ import io;
 
 namespace snk::str_hash_kept {
 
-using py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "str_hash_kept.py";
 

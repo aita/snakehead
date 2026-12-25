@@ -15,7 +15,9 @@ import snakehead;
 
 namespace snk::aug_stores_back {
 
-using py::IndexError, py::fn, py::set;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::bytearray, py::bytes, py::dict, py::fn, py::list, py::set,
+        py::str;
 
 constexpr const char* snk_file_ = "aug_stores_back.py";
 

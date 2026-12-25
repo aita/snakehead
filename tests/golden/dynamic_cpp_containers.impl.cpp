@@ -17,6 +17,7 @@ import snakehead;
 
 namespace snk::dynamic_cpp_containers {
 
+namespace py = snakehead;
 using py::Any, py::Int, py::Iterator, py::KeyError, py::RuntimeError, py::StopIteration,
         py::TypeError, py::UnboundLocalError, py::ValueError, py::list, py::str;
 
@@ -265,8 +266,6 @@ void tables()
     //         counts == {"a": 3, "b": 2, "c": 1})
     list<Any> comp;  SNK_KEEP(comp);
     Any item42_28;  SNK_KEEP(item42_28);
-    // L42: {w: n for w, n in counts.items() if n > 1}, dict(zip("xy", [1, 2])), counts == {"a": 3,
-    //         "b": 2, "c": 1})
     Any tmp_22 = py::dyn::callmethod(site_items_3, counts, {});  SNK_KEEP(tmp_22); SNK_CHECK(42);
     Iterator<Any>* tmp_23 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_22}));
             SNK_KEEP(tmp_23); SNK_CHECK_GC(42);
@@ -274,8 +273,6 @@ void tables()
     while (generator_2->next(item42_28)) {  SNK_KEEP(item42_28); SNK_GC_POLL(42);
         auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item42_28, 2));  SNK_KEEP(held_3);
         auto& [w_2, n] = held_3;  SNK_CHECK(42);
-        // L42: {w: n for w, n in counts.items() if n > 1}, dict(zip("xy", [1, 2])), counts == {"a":
-        //         3, "b": 2, "c": 1})
         bool tmp_24 = py::dyn::gt(n, py::box(Int(1)));  SNK_CHECK(42);
         if (tmp_24) {
             comp.append(py::box(std::pair<Any, Any>{w_2, n}));  SNK_CHECK(42);
@@ -564,13 +561,11 @@ void walks()
     bool part_running = false;
     SNK_TRY {
         Any w;  SNK_KEEP(w);
-        // L89: (w.upper() for w in words), [w for w in words if len(w) == 2])
         Iterator<Any>* tmp_28 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {words}));
                 SNK_KEEP(tmp_28); SNK_CHECK_GC(89);
         Iterator<Any>* generator_2 = tmp_28;  SNK_KEEP(generator_2); SNK_DROP(tmp_28);
         while (generator_2->next(w)) {  SNK_KEEP(w); SNK_GC_POLL(89);
             part_running = true;
-            // L89: (w.upper() for w in words), [w for w in words if len(w) == 2])
             Any tmp_29 = py::dyn::callmethod(site_upper_1, w, {});  SNK_CHECK(89);
             str tmp_30 = py::dyn::to_str(tmp_29);  SNK_CHECK(89);
             comp.append(tmp_30);
@@ -578,10 +573,8 @@ void walks()
                 SNK_DROP(generator_2, w); SNK_CHECK(89);
     } SNK_EXCEPT(StopIteration, part_stop) {
         if (!part_running) {
-            // L89: (w.upper() for w in words), [w for w in words if len(w) == 2])
             py::raise(part_stop);  SNK_PASS(); SNK_GC();
         }
-        // L89: (w.upper() for w in words), [w for w in words if len(w) == 2])
         SNK_RAISE(
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 89);
@@ -589,7 +582,6 @@ void walks()
     str snk_u = str(",").join(comp);  SNK_KEEP(snk_u); SNK_GC();
     list<Any> comp_2;  SNK_KEEP(comp_2);
     Any w_2;  SNK_KEEP(w_2);
-    // L89: [w for w in words if len(w) == 2])
     Iterator<Any>* tmp_31 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {words}));
             SNK_KEEP(tmp_31); SNK_DROP(ch, generator_1, i, it, late, n, p, q);
             SNK_DROP(r, comp, item76_8, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
@@ -597,7 +589,6 @@ void walks()
             SNK_DROP(tmp_22, tmp_23, tmp_3, tmp_6, tmp_7, tmp_8, tmp_9, words); SNK_CHECK_GC(89);
     Iterator<Any>* generator_3 = tmp_31;  SNK_KEEP(generator_3); SNK_DROP(tmp_31);
     while (generator_3->next(w_2)) {  SNK_KEEP(w_2); SNK_GC_POLL(89);
-        // L89: [w for w in words if len(w) == 2])
         Int tmp_32 = py::dyn::len(w_2);  SNK_CHECK(89);
         if (tmp_32 == 2) {
             comp_2.append(w_2);  SNK_CHECK(89);

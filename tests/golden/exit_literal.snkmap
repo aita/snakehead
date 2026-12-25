@@ -3,43 +3,43 @@ file exit_literal.cppm exit_literal.py
 28 6 class Quiet:
 42 14 class Loud:
 file exit_literal.impl.cpp exit_literal.py
-26 7 def __enter__(self) -> None:
-29 10 def __exit__(self, a: object, b: object, c: object) -> Literal[True]:
-31 11 return True
-35 15 def __enter__(self) -> None:
-38 18 def __exit__(self, a: object, b: object, c: object) -> Literal[False]:
-42 19 print("out")
-43 20 return False
-f 39 44 18 __exit__
-47 23 def after() -> int:
-56 24 y = 1
-57 25 with Quiet():
-61 26 y = int("a")
-63 27 return 5
-l 59 65
-69 25 with Quiet():
-72 28 return y + 1
-f 48 73 23 after
-76 31 def narrowed() -> str:
-83 32 x: int | None = None
-84 33 with Quiet():
-88 34 print(int("b"))
-90 35 x = 1
-l 86 91
-93 33 with Quiet():
-95 36 return "none" if x is None else str(x + 1)
-f 77 103 31 narrowed
-106 39 def loud(text: str) -> int:
-114 40 with Loud():
-118 41 return int(text)
-l 116 120
-122 40 with Loud():
-f 107 124 39 loud
-127 44 print(after(), narrowed(), loud("3"))
-137 45 try:
-138 46 loud("c")
-l 138 139
-141 48 print(e)
-l 140 143
-f 128 144 1 <module>
-148 44 print(after(), narrowed(), loud("3"))
+27 7 def __enter__(self) -> None:
+30 10 def __exit__(self, a: object, b: object, c: object) -> Literal[True]:
+32 11 return True
+36 15 def __enter__(self) -> None:
+39 18 def __exit__(self, a: object, b: object, c: object) -> Literal[False]:
+43 19 print("out")
+44 20 return False
+f 40 45 18 __exit__
+48 23 def after() -> int:
+57 24 y = 1
+58 25 with Quiet():
+62 26 y = int("a")
+64 27 return 5
+l 60 66
+70 25 with Quiet():
+73 28 return y + 1
+f 49 74 23 after
+77 31 def narrowed() -> str:
+84 32 x: int | None = None
+85 33 with Quiet():
+89 34 print(int("b"))
+91 35 x = 1
+l 87 92
+94 33 with Quiet():
+96 36 return "none" if x is None else str(x + 1)
+f 78 104 31 narrowed
+107 39 def loud(text: str) -> int:
+115 40 with Loud():
+119 41 return int(text)
+l 117 121
+123 40 with Loud():
+f 108 125 39 loud
+128 44 print(after(), narrowed(), loud("3"))
+138 45 try:
+139 46 loud("c")
+l 139 140
+142 48 print(e)
+l 141 144
+f 129 145 1 <module>
+149 44 print(after(), narrowed(), loud("3"))

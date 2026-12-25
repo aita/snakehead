@@ -32,8 +32,9 @@ import snakehead_files;
 
 namespace snk::compression::_streams {
 
-using py::AttributeError, py::BaseException, py::NotImplementedError, py::ValueError, py::list,
-        py::none;
+namespace py = snakehead;
+using py::AttributeError, py::BaseException, py::EOFError, py::Int, py::NotImplementedError,
+        py::Optional, py::ValueError, py::bytes, py::list, py::none, py::str;
 using py::operator*;
 
 // L58: def decompress(self, data: bytes, max_length: int) -> bytes:

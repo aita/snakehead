@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::bytes_translate {
 
-using py::ValueError, py::str;
+namespace py = snakehead;
+using py::ValueError, py::bytearray, py::bytes, py::str;
 
 constexpr const char* snk_file_ = "bytes_translate.py";
 

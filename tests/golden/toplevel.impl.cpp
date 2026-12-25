@@ -23,6 +23,9 @@ import stage.lights;
 
 namespace snk::toplevel {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 constexpr const char* snk_file_ = "toplevel.py";
 
 // L36: def main() -> None:

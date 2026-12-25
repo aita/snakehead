@@ -16,7 +16,9 @@ import snakehead;
 
 namespace snk::dynamic_class_call_errors {
 
-using py::BaseException, py::Exception, py::TypeError, py::list;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::Object, py::TypeError, py::ValueError,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_class_call_errors.py";
 
@@ -75,7 +77,7 @@ SNK_SMALL Any N::_make(Any iterable)
 
     made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
 
-    // L52: NamedTuple):
+    // L52: NamedTuple
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(52);
@@ -90,7 +92,7 @@ SNK_SMALL str N::repr_()
     SNK_DEF("__repr__", 52, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) value_1);
-    // L52: NamedTuple):
+    // L52: NamedTuple
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
     Int tmp_2 = py::int_text(this->a);  SNK_KEEP(tmp_2); SNK_CHECK_GC(52);

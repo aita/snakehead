@@ -21,6 +21,9 @@ import snakehead;
 
 namespace snk::star_args_order {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str, py::tuple_of;
+
 constexpr const char* snk_file_ = "star_args_order.py";
 
 // L37: def __init__(self, *cells: str, last: str = "") -> None:
@@ -239,7 +242,6 @@ void main()
     {
         auto&& held = str("ef").chars();  SNK_KEEP(held); SNK_GC();
         for (str k_2 : held) {  SNK_KEEP(k_2); SNK_GC_POLL(80);
-            // L80: [grow(names, k) for k in "ef"]))
             str grow_5 = star_args_order::grow(names, k_2);
             comp.append(grow_5);
         }

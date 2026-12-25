@@ -20,7 +20,9 @@ import snakehead;
 
 namespace snk::text_dunders_raise_caught {
 
-using py::Exception, py::KeyError, py::RuntimeError, py::ValueError, py::dict, py::list, py::set;
+namespace py = snakehead;
+using py::Exception, py::Int, py::KeyError, py::RuntimeError, py::ValueError, py::dict, py::list,
+        py::set, py::str;
 
 constexpr const char* snk_file_ = "text_dunders_raise_caught.py";
 

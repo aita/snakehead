@@ -11,51 +11,51 @@ g 96
 g 99
 100 34 def cut():
 file dynamic_set_small_table.impl.cpp dynamic_set_small_table.py
-24 4 def __init__(self, x):
-28 5 self.x = x
-f 25 29 4 __init__
-32 7 def __repr__(self):
-38 8 return f"K{self.x}"
-f 33 41 7 __repr__
-44 10 def __hash__(self):
-50 11 LOG.append(self.x)
-51 12 return 1
-f 45 52 10 __hash__
-55 14 def __eq__(self, other):
-65 15 LOG.append((self.x, other.x))
-72 16 if ACT:
-75 17 ACT.pop()()
-80 18 return self.x == other.x
-f 56 84 14 __eq__
-87 25 def show(a, b=""):
-92 26 print(a, b, LOG)
-93 27 LOG.clear()
-f 88 94 25 show
-96 34 def cut():
-101 36 s &= t
-f 97 104 34 cut
-107 30 def main():
-118 31 s = {K(1), K(2), K(3)}
-141 32 t = {K(3), K(1)}
-149 34 def cut():
-152 38 ACT.append(cut)
-g 155
-156 38 ACT.append(cut)
-159 39 show(K(3) in s, s)
-166 40 ACT.append(cut)
-g 169
-170 40 ACT.append(cut)
-173 41 s.add(K(4))
-177 42 show(s)
-179 43 d = {K(1): 1, K(2): 2, K(3): 3}
-191 44 show(d == d, d != d)
-196 45 s.update(d)
-197 46 show(s)
-199 47 show(set(d), frozenset(d))
-f 108 207 30 main
-210 0 
-217 21 ACT = []
-218 22 LOG = []
-220 50 main()
-f 211 221 1 <module>
-225 0 
+25 4 def __init__(self, x):
+29 5 self.x = x
+f 26 30 4 __init__
+33 7 def __repr__(self):
+39 8 return f"K{self.x}"
+f 34 42 7 __repr__
+45 10 def __hash__(self):
+51 11 LOG.append(self.x)
+52 12 return 1
+f 46 53 10 __hash__
+56 14 def __eq__(self, other):
+66 15 LOG.append((self.x, other.x))
+73 16 if ACT:
+76 17 ACT.pop()()
+81 18 return self.x == other.x
+f 57 85 14 __eq__
+88 25 def show(a, b=""):
+93 26 print(a, b, LOG)
+94 27 LOG.clear()
+f 89 95 25 show
+97 34 def cut():
+102 36 s &= t
+f 98 105 34 cut
+108 30 def main():
+119 31 s = {K(1), K(2), K(3)}
+142 32 t = {K(3), K(1)}
+150 34 def cut():
+153 38 ACT.append(cut)
+g 156
+157 38 ACT.append(cut)
+160 39 show(K(3) in s, s)
+167 40 ACT.append(cut)
+g 170
+171 40 ACT.append(cut)
+174 41 s.add(K(4))
+178 42 show(s)
+180 43 d = {K(1): 1, K(2): 2, K(3): 3}
+192 44 show(d == d, d != d)
+197 45 s.update(d)
+198 46 show(s)
+200 47 show(set(d), frozenset(d))
+f 109 208 30 main
+211 0 
+218 21 ACT = []
+219 22 LOG = []
+221 50 main()
+f 212 222 1 <module>
+226 0 

@@ -21,7 +21,8 @@ import math;
 
 namespace snk::fixed_of_float {
 
-using py::Exception, py::Optional, py::OverflowError, py::ValueError;
+namespace py = snakehead;
+using py::Exception, py::Int, py::Optional, py::OverflowError, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "fixed_of_float.py";
 

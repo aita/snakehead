@@ -2,179 +2,179 @@ snakehead-sourcemap 1
 file hashlib.cppm ../../stdlib/hashlib.py
 74 93 class _Hash:
 file hashlib.impl.cpp ../../stdlib/hashlib.py
-66 94 def __init__(self, algorithm: int, state: Any, digest_size: int) -> None:
-70 95 self._algorithm: int = algorithm
-71 96 self._state: Any = state
-73 97 self.name: str = _NAMES[algorithm]
-76 98 self.digest_size: int = digest_size
-78 99 self.block_size: int = _BLOCK_SIZES[algorithm]
-85 101 def update(self, data: bytes, /) -> None:
-89 103 _update(self._state, data)
-94 105 def digest(self, length: int | None = None, /) -> bytes:
-98 107 if self._algorithm == _SHAKE_128 or self._algorithm == _SHAKE_256:
-99 108 if length is None:
-101 109 raise TypeError("digest() missing required argument 'length' (pos 1)")
-104 110 if length < 0:
-106 111 raise ValueError("length must be non-negative")
-109 112 if length > 0xFFFFFFFF:
-111 113 raise OverflowError("length is too large")
-114 114 return _digest(self._state, length)
-117 115 if length is not None:
-119 116 raise TypeError("digest() takes no arguments (1 given)")
-124 117 return _digest(self._state, 0)
-131 119 def hexdigest(self, length: int | None = None, /) -> str:
-136 121 return self.digest(length).hex()
-142 123 def copy(self) -> _Hash:
-147 125 return _Hash(self._algorithm, _copy(self._state), self.digest_size)
-155 127 def __repr__(self) -> str:
-158 128 return f"<{self.name} hashlib._Hash object>"
-166 56 def _open(algorithm: int) -> Any: ...
-178 60 def _open_blake2(big: bool, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int, leaf_size: int,
-195 65 def _update(state: Any, data: bytes) -> None: ...
-203 69 def _digest(state: Any, length: int) -> bytes: ...
-213 73 def _copy(state: Any) -> Any: ...
-224 77 def _pbkdf2(algorithm: int, password: bytes, salt: bytes, iterations: int, dklen: int) -> bytes: ...
-235 131 def _made(algorithm: int, data: bytes) -> _Hash:
-239 132 state = _open(algorithm)
-240 133 if data:
-241 134 _update(state, data)
-244 135 return _Hash(algorithm, state, _DIGEST_SIZES[algorithm])
-256 142 def md5(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-261 144 return _made(0, data)
-267 147 def sha1(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-272 149 return _made(1, data)
-278 152 def sha224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-283 154 return _made(2, data)
-289 157 def sha256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-294 159 return _made(3, data)
-300 162 def sha384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-305 164 return _made(4, data)
-311 167 def sha512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-316 169 return _made(5, data)
-322 172 def sha3_224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-327 174 return _made(6, data)
-333 177 def sha3_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-338 179 return _made(7, data)
-344 182 def sha3_384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-349 184 return _made(8, data)
-355 187 def sha3_512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-360 189 return _made(9, data)
-366 192 def shake_128(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-371 194 return _made(10, data)
-377 197 def shake_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-382 199 return _made(11, data)
-393 202 def _blake2(algorithm: int, data: bytes, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int,
-399 204 big = algorithm == _BLAKE2B
-400 205 most = 64 if big else 32
-403 206 if digest_size <= 0 or digest_size > most:
-406 207 raise ValueError(f"digest_size for {'Blake2b' if big else 'Blake2s'} must be between 1 and {most} bytes, here it is {digest_size}")
-411 208 if len(salt) > most // 4:
-413 209 raise ValueError(f"maximum salt length is {most // 4} bytes")
-417 210 if len(person) > most // 4:
-419 211 raise ValueError(f"maximum person length is {most // 4} bytes")
-423 212 if fanout < 0 or fanout > 255:
-425 213 raise ValueError("fanout must be between 0 and 255")
-428 214 if depth <= 0 or depth > 255:
-430 215 raise ValueError("depth must be between 1 and 255")
-433 216 if leaf_size < 0 or node_offset < 0:
-435 217 raise ValueError("Cannot convert negative int")
-437 218 if leaf_size > 0xFFFFFFFF:
-439 219 raise OverflowError("leaf_size is too large")
-441 220 if node_offset > (0xFFFFFFFFFFFFFFFF if big else 0xFFFFFFFFFFFF):
-448 221 raise OverflowError("node_offset is too large")
-450 222 if node_depth < 0 or node_depth > 255:
-452 223 raise ValueError("node_depth must be between 0 and 255")
-455 224 if inner_size < 0 or inner_size > most:
-457 225 raise ValueError(f"inner_size must be between 0 and is {most}")
-460 226 if len(key) > most:
-462 227 raise ValueError(f"maximum key length is {most} bytes")
-465 228 state = _open_blake2(big, digest_size, key, salt, person, fanout, depth, leaf_size,
-472 230 if data:
-473 231 _update(state, data)
-476 232 return _Hash(algorithm, state, digest_size)
-489 235 def blake2b(data: bytes = b"", *, digest_size: int = 64, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
-497 239 return _blake2(12, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
-507 242 def blake2s(data: bytes = b"", *, digest_size: int = 32, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
-515 246 return _blake2(13, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
-526 249 def _number_of(name: str) -> int:
-530 251 known = name.lower() if name in ["MD5", "SHA1", "SHA224", "SHA256", "SHA384", "SHA512"] else name
-532 252 if known not in _NAMES:
-534 253 raise ValueError("unsupported hash type " + name)
-538 254 return _NAMES.index(known)
-549 257 def new(name: str, data: bytes = b"", *, usedforsecurity: bool = True) -> _Hash:
-554 261 return _made(_number_of(name), data)
-562 292 def pbkdf2_hmac(hash_name: str, password: bytes, salt: bytes, iterations: int, dklen: int | None = None) -> bytes:
-568 294 algorithm = _number_of(hash_name)
-569 295 if algorithm >= _SHAKE_128:
-571 296 raise ValueError("unsupported hash type " + hash_name)
-575 297 if iterations > 0x7FFFFFFFFFFFFFFF:
-577 298 raise OverflowError("Python int too large to convert to C long")
-580 299 if iterations < 1:
-582 300 raise ValueError("iteration value must be greater than 0.")
-586 301 length = _DIGEST_SIZES[algorithm] if dklen is None else dklen
-596 302 if length < 1:
-598 303 raise ValueError("key length must be greater than 0.")
-601 304 if length > 0x7FFFFFFF:
-603 305 raise OverflowError("key length is too great.")
-606 306 return _pbkdf2(algorithm, password, salt, iterations, length)
-612 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
-635 82 _DIGEST_SIZES: list[int] = [16, 20, 28, 32, 48, 64, 28, 32, 48, 64, 0, 0, 64, 32]
-654 83 _BLOCK_SIZES: list[int] = [64, 64, 64, 64, 128, 128, 144, 136, 104, 72, 168, 136, 128, 64]
-675 89 algorithms_guaranteed: set[str] = set(_NAMES)
-678 90 algorithms_available: set[str] = set(_NAMES)
-684 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+68 94 def __init__(self, algorithm: int, state: Any, digest_size: int) -> None:
+72 95 self._algorithm: int = algorithm
+73 96 self._state: Any = state
+75 97 self.name: str = _NAMES[algorithm]
+78 98 self.digest_size: int = digest_size
+80 99 self.block_size: int = _BLOCK_SIZES[algorithm]
+87 101 def update(self, data: bytes, /) -> None:
+91 103 _update(self._state, data)
+96 105 def digest(self, length: int | None = None, /) -> bytes:
+100 107 if self._algorithm == _SHAKE_128 or self._algorithm == _SHAKE_256:
+101 108 if length is None:
+103 109 raise TypeError("digest() missing required argument 'length' (pos 1)")
+106 110 if length < 0:
+108 111 raise ValueError("length must be non-negative")
+111 112 if length > 0xFFFFFFFF:
+113 113 raise OverflowError("length is too large")
+116 114 return _digest(self._state, length)
+119 115 if length is not None:
+121 116 raise TypeError("digest() takes no arguments (1 given)")
+126 117 return _digest(self._state, 0)
+133 119 def hexdigest(self, length: int | None = None, /) -> str:
+138 121 return self.digest(length).hex()
+144 123 def copy(self) -> _Hash:
+149 125 return _Hash(self._algorithm, _copy(self._state), self.digest_size)
+157 127 def __repr__(self) -> str:
+160 128 return f"<{self.name} hashlib._Hash object>"
+168 56 def _open(algorithm: int) -> Any: ...
+180 60 def _open_blake2(big: bool, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int, leaf_size: int,
+197 65 def _update(state: Any, data: bytes) -> None: ...
+205 69 def _digest(state: Any, length: int) -> bytes: ...
+215 73 def _copy(state: Any) -> Any: ...
+226 77 def _pbkdf2(algorithm: int, password: bytes, salt: bytes, iterations: int, dklen: int) -> bytes: ...
+237 131 def _made(algorithm: int, data: bytes) -> _Hash:
+241 132 state = _open(algorithm)
+242 133 if data:
+243 134 _update(state, data)
+246 135 return _Hash(algorithm, state, _DIGEST_SIZES[algorithm])
+258 142 def md5(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+263 144 return _made(0, data)
+269 147 def sha1(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+274 149 return _made(1, data)
+280 152 def sha224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+285 154 return _made(2, data)
+291 157 def sha256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+296 159 return _made(3, data)
+302 162 def sha384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+307 164 return _made(4, data)
+313 167 def sha512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+318 169 return _made(5, data)
+324 172 def sha3_224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+329 174 return _made(6, data)
+335 177 def sha3_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+340 179 return _made(7, data)
+346 182 def sha3_384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+351 184 return _made(8, data)
+357 187 def sha3_512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+362 189 return _made(9, data)
+368 192 def shake_128(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+373 194 return _made(10, data)
+379 197 def shake_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+384 199 return _made(11, data)
+395 202 def _blake2(algorithm: int, data: bytes, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int,
+401 204 big = algorithm == _BLAKE2B
+402 205 most = 64 if big else 32
+405 206 if digest_size <= 0 or digest_size > most:
+408 207 raise ValueError(f"digest_size for {'Blake2b' if big else 'Blake2s'} must be between 1 and {most} bytes, here it is {digest_size}")
+413 208 if len(salt) > most // 4:
+415 209 raise ValueError(f"maximum salt length is {most // 4} bytes")
+419 210 if len(person) > most // 4:
+421 211 raise ValueError(f"maximum person length is {most // 4} bytes")
+425 212 if fanout < 0 or fanout > 255:
+427 213 raise ValueError("fanout must be between 0 and 255")
+430 214 if depth <= 0 or depth > 255:
+432 215 raise ValueError("depth must be between 1 and 255")
+435 216 if leaf_size < 0 or node_offset < 0:
+437 217 raise ValueError("Cannot convert negative int")
+439 218 if leaf_size > 0xFFFFFFFF:
+441 219 raise OverflowError("leaf_size is too large")
+443 220 if node_offset > (0xFFFFFFFFFFFFFFFF if big else 0xFFFFFFFFFFFF):
+450 221 raise OverflowError("node_offset is too large")
+452 222 if node_depth < 0 or node_depth > 255:
+454 223 raise ValueError("node_depth must be between 0 and 255")
+457 224 if inner_size < 0 or inner_size > most:
+459 225 raise ValueError(f"inner_size must be between 0 and is {most}")
+462 226 if len(key) > most:
+464 227 raise ValueError(f"maximum key length is {most} bytes")
+467 228 state = _open_blake2(big, digest_size, key, salt, person, fanout, depth, leaf_size,
+474 230 if data:
+475 231 _update(state, data)
+478 232 return _Hash(algorithm, state, digest_size)
+491 235 def blake2b(data: bytes = b"", *, digest_size: int = 64, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
+499 239 return _blake2(12, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
+509 242 def blake2s(data: bytes = b"", *, digest_size: int = 32, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
+517 246 return _blake2(13, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
+528 249 def _number_of(name: str) -> int:
+532 251 known = name.lower() if name in ["MD5", "SHA1", "SHA224", "SHA256", "SHA384", "SHA512"] else name
+534 252 if known not in _NAMES:
+536 253 raise ValueError("unsupported hash type " + name)
+540 254 return _NAMES.index(known)
+551 257 def new(name: str, data: bytes = b"", *, usedforsecurity: bool = True) -> _Hash:
+556 261 return _made(_number_of(name), data)
+564 292 def pbkdf2_hmac(hash_name: str, password: bytes, salt: bytes, iterations: int, dklen: int | None = None) -> bytes:
+570 294 algorithm = _number_of(hash_name)
+571 295 if algorithm >= _SHAKE_128:
+573 296 raise ValueError("unsupported hash type " + hash_name)
+577 297 if iterations > 0x7FFFFFFFFFFFFFFF:
+579 298 raise OverflowError("Python int too large to convert to C long")
+582 299 if iterations < 1:
+584 300 raise ValueError("iteration value must be greater than 0.")
+588 301 length = _DIGEST_SIZES[algorithm] if dklen is None else dklen
+598 302 if length < 1:
+600 303 raise ValueError("key length must be greater than 0.")
+603 304 if length > 0x7FFFFFFF:
+605 305 raise OverflowError("key length is too great.")
+608 306 return _pbkdf2(algorithm, password, salt, iterations, length)
+614 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+637 82 _DIGEST_SIZES: list[int] = [16, 20, 28, 32, 48, 64, 28, 32, 48, 64, 0, 0, 64, 32]
+656 83 _BLOCK_SIZES: list[int] = [64, 64, 64, 64, 128, 128, 144, 136, 104, 72, 168, 136, 128, 64]
+677 89 algorithms_guaranteed: set[str] = set(_NAMES)
+680 90 algorithms_available: set[str] = set(_NAMES)
+686 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-48 54 def sqrt(x: float, /) -> float:
-61 66 def exp(x: float, /) -> float:
-77 87 def _log(x: float, /) -> float: ...
-89 90 def _ln(x: int | float) -> float:
-93 93 if isinstance(x, int):
-95 94 return _log_int(x, 0)
-99 95 return _log(x)
-104 99 def _log2(x: float, /) -> float: ...
-114 103 def _log10(x: float, /) -> float: ...
-125 106 def _log_by(x: float, which: int) -> float:
-130 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
-151 111 def _log_int(x: int, which: int) -> float:
-155 114 if x <= 0:
-157 115 raise ValueError("expected a positive input")
-159 116 e = _bit_length(x)
-160 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
-162 118 return _log_by(float(x), which)
-167 119 m = x >> (e - 64)
-168 120 if m << (e - 64) != x:
-169 121 m |= 1   # (what is cut off, for the rounding of float(m))
-172 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
-194 138 def log(x: int | float, base: int | float | None = None, /) -> float:
-198 144 if base is None:
-200 145 return _ln(x)
-204 146 return _ln(x) / _ln(base)
-213 153 def log2(x: int | float, /) -> float:
-217 155 if isinstance(x, int):
-219 156 return _log_int(x, 1)
-223 157 return _log2(x)
-229 190 def sin(x: float, /) -> float:
-242 196 def cos(x: float, /) -> float:
-257 217 def acos(x: float, /) -> float:
-273 371 def lgamma(x: float, /) -> float:
-289 380 def _floor(x: float, /) -> int: ...
-299 384 def _ceil(x: float, /) -> int: ...
-316 399 def floor(x: int | float, /) -> int:
-320 404 if isinstance(x, int):
-321 405 return x
-324 406 return _floor(x)
-332 413 def ceil(x: int | float, /) -> int:
-336 418 if isinstance(x, int):
-337 419 return x
-340 420 return _ceil(x)
-346 438 def fabs(x: float, /) -> float:
-353 564 def isfinite(x: float, /) -> bool:
-364 712 def _bit_length(n: int) -> int:
-366 714 return n.bit_length()
-374 46 inf: Final = float("inf")
-382 47 nan: Final = float("nan")
-388 46 inf: Final = float("inf")
+49 54 def sqrt(x: float, /) -> float:
+62 66 def exp(x: float, /) -> float:
+78 87 def _log(x: float, /) -> float: ...
+90 90 def _ln(x: int | float) -> float:
+94 93 if isinstance(x, int):
+96 94 return _log_int(x, 0)
+100 95 return _log(x)
+105 99 def _log2(x: float, /) -> float: ...
+115 103 def _log10(x: float, /) -> float: ...
+126 106 def _log_by(x: float, which: int) -> float:
+131 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+152 111 def _log_int(x: int, which: int) -> float:
+156 114 if x <= 0:
+158 115 raise ValueError("expected a positive input")
+160 116 e = _bit_length(x)
+161 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+163 118 return _log_by(float(x), which)
+168 119 m = x >> (e - 64)
+169 120 if m << (e - 64) != x:
+170 121 m |= 1   # (what is cut off, for the rounding of float(m))
+173 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+195 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+199 144 if base is None:
+201 145 return _ln(x)
+205 146 return _ln(x) / _ln(base)
+214 153 def log2(x: int | float, /) -> float:
+218 155 if isinstance(x, int):
+220 156 return _log_int(x, 1)
+224 157 return _log2(x)
+230 190 def sin(x: float, /) -> float:
+243 196 def cos(x: float, /) -> float:
+258 217 def acos(x: float, /) -> float:
+274 371 def lgamma(x: float, /) -> float:
+290 380 def _floor(x: float, /) -> int: ...
+300 384 def _ceil(x: float, /) -> int: ...
+317 399 def floor(x: int | float, /) -> int:
+321 404 if isinstance(x, int):
+322 405 return x
+325 406 return _floor(x)
+333 413 def ceil(x: int | float, /) -> int:
+337 418 if isinstance(x, int):
+338 419 return x
+341 420 return _ceil(x)
+347 438 def fabs(x: float, /) -> float:
+354 564 def isfinite(x: float, /) -> bool:
+365 712 def _bit_length(n: int) -> int:
+367 714 return n.bit_length()
+375 46 inf: Final = float("inf")
+383 47 nan: Final = float("nan")
+389 46 inf: Final = float("inf")
 file random.cppm ../../stdlib/random.py
 85 96 class Random:
 168 591 class _Shared(Random):
@@ -186,531 +186,531 @@ file random.cppm ../../stdlib/random.py
 217 366 x[i], x[j] = x[j], x[i]
 230 368 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
 235 370 pool = list(population)
-246 371 return [pool[j] for j in self._sample_indices(len(pool), k)]
-261 373 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
-267 376 w = None if weights is None else list(weights)
-289 377 c = None if cum_weights is None else list(cum_weights)
-305 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+245 371 return [pool[j] for j in self._sample_indices(len(pool), k)]
+260 373 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
+266 376 w = None if weights is None else list(weights)
+287 377 c = None if cum_weights is None else list(cum_weights)
+302 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
 file random.impl.cpp ../../stdlib/random.py
-79 594 def _start(self, x: int | None) -> None:
-82 597 def seed(self, a: int | None = None) -> None:
-86 598 _seed(_entropy() if a is None else a)
-87 599 self._gauss_next = None
-91 601 def _next(self) -> u32:
-93 602 return u32(_word())
-97 604 def random(self) -> float:
-99 605 return random()
-107 99 def __init__(self, x: int | None = None) -> None:
-111 100 self._state: list[u32] = []
-112 101 self._index = 625
-113 102 self._gauss_next: float | None = None
-114 103 self._start(x)
-118 105 def _start(self, x: int | None) -> None:
-122 106 self.seed(x)
-127 108 def seed(self, a: int | None = None) -> None:
-131 110 n = _entropy() if a is None else abs(a)
-132 111 key: list[u32] = []
-133 112 while True:
-134 113 key.append(u32(n))
-135 114 n >>= 32
-136 115 if n == 0 or n == -1:  # (-1: of the most negative int of a fixed size, whose abs() it is)
-137 116 break
-140 117 self._init_by_array(key)
-141 118 self._gauss_next = None
-145 120 def _init_by_array(self, key: list[u32]) -> None:
-149 121 mt = [u32(19650218)]
-152 122 for i in range(1, 624):
-154 123 prev = mt[i - 1]
-155 124 mt.append((prev ^ (prev >> 30)) * 1812433253 + i)
-161 125 i = 1
-162 126 j = 0
-174 127 for k in range(max(624, len(key))):
-184 128 prev = mt[i - 1]
-186 129 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
-195 130 i += 1
-196 131 j += 1
-197 132 if i >= 624:
-198 133 mt[0] = mt[623]
-199 134 i = 1
-201 135 if j >= len(key):
-202 136 j = 0
-207 128 prev = mt[i - 1]
-209 129 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
-218 130 i += 1
-219 131 j += 1
-220 132 if i >= 624:
-221 133 mt[0] = mt[623]
-222 134 i = 1
-224 135 if j >= len(key):
-225 136 j = 0
-229 137 for k in range(623):
-230 138 prev = mt[i - 1]
-232 139 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1566083941)) - i
-241 140 i += 1
-242 141 if i >= 624:
-243 142 mt[0] = mt[623]
-244 143 i = 1
-247 144 mt[0] = u32(0x80000000)
-248 145 self._state = mt
-249 146 self._index = 624
-253 148 def _next(self) -> u32:
-257 149 mt = self._state
-258 150 i = self._index  # (read once: another thread may draw from the same generator)
-260 151 if i >= 624:
-261 152 for k in range(624):
-263 153 y = (mt[k] & u32(0x80000000)) | (mt[(k + 1) % 624] & 0x7FFFFFFF)
-272 154 mt[k] = mt[(k + 397) % 624] ^ (y >> 1) ^ (u32(0x9908B0DF) if y & 1 else u32(0))
-281 155 i = 0
-284 156 y = mt[i]
-287 157 self._index = i + 1
-288 158 y ^= y >> 11
-289 159 y ^= (y << 7) & u32(0x9D2C5680)
-292 160 y ^= (y << 15) & u32(0xEFC60000)
-295 161 y ^= y >> 18
-296 162 return y
-301 164 def random(self) -> float:
-306 166 a = float(self._next() >> 5)
-311 167 b = float(self._next() >> 6)
-315 168 return (a * 67108864.0 + b) * _RECIP_BPF
-320 170 def getrandbits(self, k: int) -> int:
-324 173 if k > _INT_BITS and _FIXED:
-326 174 raise OverflowError(f"getrandbits({k}): an int holds {_INT_BITS} random bits")
-330 175 if k < 0:
-332 176 raise ValueError("Cannot convert negative int")
-334 177 if k == 0:
-335 178 return 0
-337 179 if k <= 32:
-339 180 return int(self._next() >> (32 - k))
-343 181 result = 0
-344 182 shift = 0
-345 183 while k > 0:
-346 184 r = self._next()
-347 185 if k < 32:
-348 186 r >>= 32 - k
-350 187 result |= int(r) << shift
-353 188 shift += 32
-354 189 k -= 32
-356 190 return result
-361 192 def randbytes(self, n: int) -> bytes:
-367 194 if n < 0:
-369 195 raise ValueError("negative argument not allowed")
-372 196 if _FIXED:
-374 197 return self._bytes_of_words(n)
-377 198 value = self.getrandbits(n * 8)
-378 199 out: list[int] = []
-382 200 for i in range(n):
-394 201 out.append(value & 255)
-395 202 value >>= 8
-399 201 out.append(value & 255)
-400 202 value >>= 8
-404 203 return bytes(out)
-410 205 def _bytes_of_words(self, n: int) -> bytes:
-414 207 out: list[int] = []
-417 208 while n > 0:
-418 209 r = self._next()
-419 210 if n < 4:
-420 211 r >>= 32 - 8 * n
-425 212 for i in range(min(n, 4)):
-437 213 out.append(int(r & 255))
-440 214 r >>= 8
-444 213 out.append(int(r & 255))
-447 214 r >>= 8
-450 215 n -= 4
-454 216 return bytes(out)
-461 218 def _step_below(self, start: int, last: u64, step: u64) -> int:
-465 221 k = 0
-466 222 n = last + 1
-469 223 if n == 0:
-470 224 k = 65
-472 225 while n != 0:
-473 226 n >>= 1
-474 227 k += 1
-476 228 while True:
-477 229 r = u64(0)
-478 230 fits = True
-487 231 for i in range(0, k, 32):
-500 232 w = u64(self._next())
-502 233 if k - i < 32:
-503 234 w >>= 32 - (k - i)
-506 235 if i < 64:
-507 236 r |= w << i
-509 237 elif w != 0:
-510 238 fits = False
-516 232 w = u64(self._next())
-518 233 if k - i < 32:
-519 234 w >>= 32 - (k - i)
-521 235 if i < 64:
-522 236 r |= w << i
-523 237 elif w != 0:
-524 238 fits = False
-528 239 if fits and r <= last:
-529 240 return int(i64(u64(start) + r * step))
-541 242 def _randbelow(self, n: int) -> int:
-545 244 k = n.bit_length()
-546 245 r = self.getrandbits(k)  # 0 <= r < 2**k
-547 246 while r >= n:
-548 247 r = self.getrandbits(k)
-550 248 return r
-555 252 def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
-561 254 if stop is None:
-562 255 if step != 1:
-564 256 raise TypeError("Missing a non-None stop argument")
-567 257 if start > 0:
-569 258 return self._randbelow(start)
-573 259 raise ValueError("empty range for randrange()")
-575 260 width = stop - start
-576 261 if (width > 0) != (stop > start) or (step > 1 and width > 0 and width + step - 1 < 0) or (step < 0 and width < 0 and width + step + 1 > 0):
-579 263 if step > 0 and stop > start:
-582 264 return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step), u64(step))
-596 265 if step < 0 and stop < start:
-599 266 return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
-615 267 if step == 1:
-616 268 if width > 0:
-618 269 return start + self._randbelow(width)
-622 270 raise ValueError(f"empty range in randrange({start}, {stop})")
-628 271 if step > 0:
-629 272 n = (width + step - 1) // step
-630 273 elif step < 0:
-631 274 n = (width + step + 1) // step
-634 276 raise ValueError("zero step for randrange()")
-636 277 if n <= 0:
-638 278 raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
-645 279 return start + step * self._randbelow(n)
-651 281 def randint(self, a: int, b: int) -> int:
-655 283 if b < a:
-657 284 raise ValueError(f"empty range in randint({a}, {b})")
-661 285 n = b - a + 1
-662 286 if n <= 0:  # (past an int of a fixed size)
-664 287 return self._step_below(a, u64(b) - u64(a), u64(1))
-673 288 return a + self._randbelow(n)
-678 292 def _index_below(self, n: int) -> int:
-682 293 if not n:
-684 294 raise IndexError("Cannot choose from an empty sequence")
-688 295 return self._randbelow(n)
-693 297 def _sample_indices(self, n: int, k: int) -> list[int]:
-702 298 if not 0 <= k <= n:
-704 299 raise ValueError("Sample larger than population or is negative")
-707 300 result: list[int] = []
-708 301 setsize = 21  # size of a small set minus size of an empty list
-709 302 if k > 5:
-711 303 setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
-722 304 if n <= setsize:
-724 305 pool = list(range(n))
-751 306 for i in range(k):
-763 307 j = self._randbelow(n - i)
-766 308 result.append(pool[j])
-769 309 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-773 307 j = self._randbelow(n - i)
-775 308 result.append(pool[j])
-778 309 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-782 311 selected: set[int] = set()
-789 312 for i in range(k):
-801 313 j = self._randbelow(n)
-802 314 while j in selected:
-803 315 j = self._randbelow(n)
-805 316 selected.add(j)
-806 317 result.append(j)
-810 313 j = self._randbelow(n)
-811 314 while j in selected:
-812 315 j = self._randbelow(n)
-814 316 selected.add(j)
-815 317 result.append(j)
-819 318 return result
-824 320 def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
-835 322 if cum_weights is None:
-836 323 if weights is None:
-838 324 fn = float(n)
-841 325 return [_math.floor(self.random() * fn) for i in range(k)]
-875 326 cum: list[float] = []
-876 327 total = 0.0
-877 328 for w in weights:
-880 329 total += w
-881 330 cum.append(total)
-884 331 elif weights is not None:
-886 332 raise TypeError("Cannot specify both weights and cumulative weights")
-889 334 cum = cum_weights
-892 335 if len(cum) != n:
-894 336 raise ValueError("The number of weights does not match the population")
-898 337 total = cum[-1] + 0.0
-901 338 if total <= 0.0:
-903 339 raise ValueError("Total of weights must be greater than zero")
-906 340 if not _math.isfinite(total):
-908 341 raise ValueError("Total of weights must be finite")
-911 342 hi = n - 1
-912 343 out: list[int] = []
-924 344 for i in range(k):
-937 345 x = self.random() * total
-939 346 lo = 0
-940 347 top = hi
-941 348 while lo < top:
-942 349 mid = (lo + top) // 2
-943 350 if x < cum[mid]:
-944 351 top = mid
-946 353 lo = mid + 1
-949 354 out.append(lo)
-954 345 x = self.random() * total
-956 346 lo = 0
-957 347 top = hi
-958 348 while lo < top:
-959 349 mid = (lo + top) // 2
-960 350 if x < cum[mid]:
-961 351 top = mid
-963 353 lo = mid + 1
-966 354 out.append(lo)
-969 355 return out
-974 382 def uniform(self, a: float, b: float) -> float:
-979 384 return a + (b - a) * self.random()
-986 386 def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
-990 388 u = self.random()
-992 389 if mode is None:
-993 390 c = 0.5
-994 391 elif high == low:
-995 392 return low
-998 394 c = (mode - low) / (high - low)
-1002 395 if u > c:
-1003 396 u = 1.0 - u
-1004 397 c = 1.0 - c
-1006 398 low, high = high, low
-1011 399 return low + (high - low) * _math.sqrt(u * c)
-1017 401 def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1022 403 magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
-1028 404 while True:
-1029 405 u1 = self.random()
-1031 406 u2 = 1.0 - self.random()
-1034 407 z = magic * (u1 - 0.5) / u2
-1037 408 zz = z * z / 4.0
-1040 409 if zz <= -_math.log(u2):
-1043 410 break
-1046 411 return mu + z * sigma
-1051 413 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1055 415 z = self._gauss_next
-1056 416 self._gauss_next = None
-1057 417 if z is None:
-1059 418 x2pi = self.random() * (2.0 * _math.pi)
-1062 419 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
-1068 420 z = _math.cos(x2pi) * g2rad
-1071 421 self._gauss_next = _math.sin(x2pi) * g2rad
-1074 422 return mu + z * sigma
-1079 424 def lognormvariate(self, mu: float, sigma: float) -> float:
-1084 426 return _math.exp(self.normalvariate(mu, sigma))
-1091 428 def expovariate(self, lambd: float = 1.0) -> float:
-1096 430 return -_math.log(1.0 - self.random()) / lambd
-1107 432 def vonmisesvariate(self, mu: float, kappa: float) -> float:
-1111 434 twopi = 2.0 * _math.pi
-1112 435 if kappa <= 1e-6:
-1114 436 return twopi * self.random()
-1118 437 s = 0.5 / kappa
-1122 438 r = s + _math.sqrt(1.0 + s * s)
-1125 439 while True:
-1126 440 u1 = self.random()
-1127 441 z = _math.cos(_math.pi * u1)
-1129 442 d = z / (r + z)
-1132 443 u2 = self.random()
-1135 444 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
-1141 445 break
-1145 446 q = 1.0 / r
-1149 447 f = (q + z) / (1.0 + q * z)
-1152 448 u3 = self.random()
-1154 449 if u3 > 0.5:
-1156 450 theta = (mu + _math.acos(f)) % twopi
-1162 452 theta = (mu - _math.acos(f)) % twopi
-1167 453 return theta
-1172 455 def gammavariate(self, alpha: float, beta: float) -> float:
-1176 457 if alpha <= 0.0 or beta <= 0.0:
-1178 458 raise ValueError("gammavariate: alpha and beta must be > 0.0")
-1183 459 if alpha > 1.0:
-1184 460 ainv = _math.sqrt(2.0 * alpha - 1.0)
-1186 461 bbb = alpha - _math.log(4.0)
-1189 462 ccc = alpha + ainv
-1190 463 while True:
-1191 464 u1 = self.random()
-1192 465 if not 1e-7 < u1 < 0.9999999:
-1193 466 continue
-1196 467 u2 = 1.0 - self.random()
-1199 468 v = _math.log(u1 / (1.0 - u1)) / ainv
-1209 469 x = alpha * _math.exp(v)
-1211 470 z = u1 * u1 * u2
-1212 471 r = bbb + ccc * v - x
-1215 472 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
-1227 473 return x * beta
-1230 474 elif alpha == 1.0:
-1232 475 return -_math.log(1.0 - self.random()) * beta
-1238 477 while True:
-1239 478 u = self.random()
-1240 479 b = (_math.e + alpha) / _math.e
-1241 480 p = b * u
-1242 481 if p <= 1.0:
-1244 482 x = p ** (1.0 / alpha)
-1251 484 x = -_math.log((b - p) / alpha)
-1259 485 u1 = self.random()
-1260 486 if p > 1.0:
-1263 487 if u1 <= x ** (alpha - 1.0):
-1266 488 break
-1271 489 elif u1 <= _math.exp(-x):
-1273 490 break
-1277 491 return x * beta
-1284 493 def betavariate(self, alpha: float, beta: float) -> float:
-1288 495 y = self.gammavariate(alpha, 1.0)
-1289 496 if y:
-1291 497 return y / (y + self.gammavariate(beta, 1.0))
-1296 498 return 0.0
-1301 500 def paretovariate(self, alpha: float) -> float:
-1306 502 u = 1.0 - self.random()
-1309 503 return float(u ** (-1.0 / alpha))
-1318 505 def weibullvariate(self, alpha: float, beta: float) -> float:
-1323 507 u = 1.0 - self.random()
-1326 508 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
-1340 512 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
-1345 519 if n < 0:
-1347 520 raise ValueError("n must be non-negative")
-1349 521 if p <= 0.0 or p >= 1.0:
-1350 522 if p == 0.0:
-1351 523 return 0
-1353 524 if p == 1.0:
-1354 525 return n
-1357 526 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
-1361 529 if n == 1:
-1363 530 return 1 if self.random() < p else 0
-1367 533 if p > 0.5:
-1369 534 return n - self.binomialvariate(n, 1.0 - p)
-1391 536 if n * p < 10.0:
-1394 538 x = 0
-1395 539 y = 0
-1396 540 c = _math.log2(1.0 - p)
-1398 541 if not c:
-1399 542 return x
-1401 543 while True:
-1402 544 u = self.random()
-1403 545 if u == 0.0:
-1404 546 continue  # Reject case where random() returned 0.0
-1407 547 y += _math.floor(_math.log2(u) / c) + 1
-1414 548 if y > n:
-1415 549 return x
-1417 550 x += 1
-1421 553 setup_complete = False
-1423 554 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
-1426 555 b = 1.15 + 2.53 * spq
-1427 556 a = -0.0873 + 0.0248 * b + 0.01 * p
-1429 557 c = n * p + 0.5
-1433 558 vr = 0.92 - 4.2 / b
-1436 559 alpha = 0.0
-1437 560 lpq = 0.0
-1438 561 m = 0
-1439 562 h = 0.0
-1441 564 while True:
-1443 565 u = self.random()
-1444 566 u -= 0.5
-1445 567 us = 0.5 - _math.fabs(u)
-1447 568 k = _math.floor((2.0 * a / us + b) * u + c)
-1452 569 if k < 0 or k > n:
-1453 570 continue
-1455 571 v = self.random()
-1457 575 if us >= 0.07 and v <= vr:
-1458 576 return k
-1461 578 if not setup_complete:
-1463 579 alpha = (2.83 + 5.1 / b) * spq
-1467 580 lpq = _math.log(p / (1.0 - p))
-1473 581 m = _math.floor((n + 1) * p)  # Mode of the distribution
-1478 582 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
-1485 583 setup_complete = True  # Only needs to be done once
-1489 586 v *= alpha / (a / (us * us) + b)
-1497 587 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
-1509 588 return k
-1521 77 def _seed(n: int, /) -> None: ...
-1532 81 def random() -> float:
-1542 87 def _word() -> int: ...
-1549 91 def _entropy() -> int:
-1559 57 import math as _math
-1564 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-1568 72 _INT_BITS: Final = _sys.maxsize.bit_length()
-1572 607 _inst: _Shared = _Shared()
-1579 57 import math as _math
+81 594 def _start(self, x: int | None) -> None:
+84 597 def seed(self, a: int | None = None) -> None:
+88 598 _seed(_entropy() if a is None else a)
+89 599 self._gauss_next = None
+93 601 def _next(self) -> u32:
+95 602 return u32(_word())
+99 604 def random(self) -> float:
+101 605 return random()
+109 99 def __init__(self, x: int | None = None) -> None:
+113 100 self._state: list[u32] = []
+114 101 self._index = 625
+115 102 self._gauss_next: float | None = None
+116 103 self._start(x)
+120 105 def _start(self, x: int | None) -> None:
+124 106 self.seed(x)
+129 108 def seed(self, a: int | None = None) -> None:
+133 110 n = _entropy() if a is None else abs(a)
+134 111 key: list[u32] = []
+135 112 while True:
+136 113 key.append(u32(n))
+137 114 n >>= 32
+138 115 if n == 0 or n == -1:  # (-1: of the most negative int of a fixed size, whose abs() it is)
+139 116 break
+142 117 self._init_by_array(key)
+143 118 self._gauss_next = None
+147 120 def _init_by_array(self, key: list[u32]) -> None:
+151 121 mt = [u32(19650218)]
+154 122 for i in range(1, 624):
+156 123 prev = mt[i - 1]
+157 124 mt.append((prev ^ (prev >> 30)) * 1812433253 + i)
+163 125 i = 1
+164 126 j = 0
+176 127 for k in range(max(624, len(key))):
+186 128 prev = mt[i - 1]
+188 129 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
+197 130 i += 1
+198 131 j += 1
+199 132 if i >= 624:
+200 133 mt[0] = mt[623]
+201 134 i = 1
+203 135 if j >= len(key):
+204 136 j = 0
+209 128 prev = mt[i - 1]
+211 129 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
+220 130 i += 1
+221 131 j += 1
+222 132 if i >= 624:
+223 133 mt[0] = mt[623]
+224 134 i = 1
+226 135 if j >= len(key):
+227 136 j = 0
+231 137 for k in range(623):
+232 138 prev = mt[i - 1]
+234 139 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1566083941)) - i
+243 140 i += 1
+244 141 if i >= 624:
+245 142 mt[0] = mt[623]
+246 143 i = 1
+249 144 mt[0] = u32(0x80000000)
+250 145 self._state = mt
+251 146 self._index = 624
+255 148 def _next(self) -> u32:
+259 149 mt = self._state
+260 150 i = self._index  # (read once: another thread may draw from the same generator)
+262 151 if i >= 624:
+263 152 for k in range(624):
+265 153 y = (mt[k] & u32(0x80000000)) | (mt[(k + 1) % 624] & 0x7FFFFFFF)
+274 154 mt[k] = mt[(k + 397) % 624] ^ (y >> 1) ^ (u32(0x9908B0DF) if y & 1 else u32(0))
+283 155 i = 0
+286 156 y = mt[i]
+289 157 self._index = i + 1
+290 158 y ^= y >> 11
+291 159 y ^= (y << 7) & u32(0x9D2C5680)
+294 160 y ^= (y << 15) & u32(0xEFC60000)
+297 161 y ^= y >> 18
+298 162 return y
+303 164 def random(self) -> float:
+308 166 a = float(self._next() >> 5)
+313 167 b = float(self._next() >> 6)
+317 168 return (a * 67108864.0 + b) * _RECIP_BPF
+322 170 def getrandbits(self, k: int) -> int:
+326 173 if k > _INT_BITS and _FIXED:
+328 174 raise OverflowError(f"getrandbits({k}): an int holds {_INT_BITS} random bits")
+332 175 if k < 0:
+334 176 raise ValueError("Cannot convert negative int")
+336 177 if k == 0:
+337 178 return 0
+339 179 if k <= 32:
+341 180 return int(self._next() >> (32 - k))
+345 181 result = 0
+346 182 shift = 0
+347 183 while k > 0:
+348 184 r = self._next()
+349 185 if k < 32:
+350 186 r >>= 32 - k
+352 187 result |= int(r) << shift
+355 188 shift += 32
+356 189 k -= 32
+358 190 return result
+363 192 def randbytes(self, n: int) -> bytes:
+369 194 if n < 0:
+371 195 raise ValueError("negative argument not allowed")
+374 196 if _FIXED:
+376 197 return self._bytes_of_words(n)
+379 198 value = self.getrandbits(n * 8)
+380 199 out: list[int] = []
+384 200 for i in range(n):
+396 201 out.append(value & 255)
+397 202 value >>= 8
+401 201 out.append(value & 255)
+402 202 value >>= 8
+406 203 return bytes(out)
+412 205 def _bytes_of_words(self, n: int) -> bytes:
+416 207 out: list[int] = []
+419 208 while n > 0:
+420 209 r = self._next()
+421 210 if n < 4:
+422 211 r >>= 32 - 8 * n
+427 212 for i in range(min(n, 4)):
+439 213 out.append(int(r & 255))
+442 214 r >>= 8
+446 213 out.append(int(r & 255))
+449 214 r >>= 8
+452 215 n -= 4
+456 216 return bytes(out)
+463 218 def _step_below(self, start: int, last: u64, step: u64) -> int:
+467 221 k = 0
+468 222 n = last + 1
+471 223 if n == 0:
+472 224 k = 65
+474 225 while n != 0:
+475 226 n >>= 1
+476 227 k += 1
+478 228 while True:
+479 229 r = u64(0)
+480 230 fits = True
+489 231 for i in range(0, k, 32):
+502 232 w = u64(self._next())
+504 233 if k - i < 32:
+505 234 w >>= 32 - (k - i)
+508 235 if i < 64:
+509 236 r |= w << i
+511 237 elif w != 0:
+512 238 fits = False
+518 232 w = u64(self._next())
+520 233 if k - i < 32:
+521 234 w >>= 32 - (k - i)
+523 235 if i < 64:
+524 236 r |= w << i
+525 237 elif w != 0:
+526 238 fits = False
+530 239 if fits and r <= last:
+531 240 return int(i64(u64(start) + r * step))
+543 242 def _randbelow(self, n: int) -> int:
+547 244 k = n.bit_length()
+548 245 r = self.getrandbits(k)  # 0 <= r < 2**k
+549 246 while r >= n:
+550 247 r = self.getrandbits(k)
+552 248 return r
+557 252 def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
+563 254 if stop is None:
+564 255 if step != 1:
+566 256 raise TypeError("Missing a non-None stop argument")
+569 257 if start > 0:
+571 258 return self._randbelow(start)
+575 259 raise ValueError("empty range for randrange()")
+577 260 width = stop - start
+578 261 if (width > 0) != (stop > start) or (step > 1 and width > 0 and width + step - 1 < 0) or (step < 0 and width < 0 and width + step + 1 > 0):
+581 263 if step > 0 and stop > start:
+584 264 return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step), u64(step))
+598 265 if step < 0 and stop < start:
+601 266 return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
+617 267 if step == 1:
+618 268 if width > 0:
+620 269 return start + self._randbelow(width)
+624 270 raise ValueError(f"empty range in randrange({start}, {stop})")
+630 271 if step > 0:
+631 272 n = (width + step - 1) // step
+632 273 elif step < 0:
+633 274 n = (width + step + 1) // step
+636 276 raise ValueError("zero step for randrange()")
+638 277 if n <= 0:
+640 278 raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
+647 279 return start + step * self._randbelow(n)
+653 281 def randint(self, a: int, b: int) -> int:
+657 283 if b < a:
+659 284 raise ValueError(f"empty range in randint({a}, {b})")
+663 285 n = b - a + 1
+664 286 if n <= 0:  # (past an int of a fixed size)
+666 287 return self._step_below(a, u64(b) - u64(a), u64(1))
+675 288 return a + self._randbelow(n)
+680 292 def _index_below(self, n: int) -> int:
+684 293 if not n:
+686 294 raise IndexError("Cannot choose from an empty sequence")
+690 295 return self._randbelow(n)
+695 297 def _sample_indices(self, n: int, k: int) -> list[int]:
+704 298 if not 0 <= k <= n:
+706 299 raise ValueError("Sample larger than population or is negative")
+709 300 result: list[int] = []
+710 301 setsize = 21  # size of a small set minus size of an empty list
+711 302 if k > 5:
+713 303 setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
+724 304 if n <= setsize:
+726 305 pool = list(range(n))
+752 306 for i in range(k):
+764 307 j = self._randbelow(n - i)
+767 308 result.append(pool[j])
+770 309 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+774 307 j = self._randbelow(n - i)
+776 308 result.append(pool[j])
+779 309 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+783 311 selected: set[int] = set()
+790 312 for i in range(k):
+802 313 j = self._randbelow(n)
+803 314 while j in selected:
+804 315 j = self._randbelow(n)
+806 316 selected.add(j)
+807 317 result.append(j)
+811 313 j = self._randbelow(n)
+812 314 while j in selected:
+813 315 j = self._randbelow(n)
+815 316 selected.add(j)
+816 317 result.append(j)
+820 318 return result
+825 320 def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
+836 322 if cum_weights is None:
+837 323 if weights is None:
+839 324 fn = float(n)
+842 325 return [_math.floor(self.random() * fn) for i in range(k)]
+876 326 cum: list[float] = []
+877 327 total = 0.0
+878 328 for w in weights:
+881 329 total += w
+882 330 cum.append(total)
+885 331 elif weights is not None:
+887 332 raise TypeError("Cannot specify both weights and cumulative weights")
+890 334 cum = cum_weights
+893 335 if len(cum) != n:
+895 336 raise ValueError("The number of weights does not match the population")
+899 337 total = cum[-1] + 0.0
+902 338 if total <= 0.0:
+904 339 raise ValueError("Total of weights must be greater than zero")
+907 340 if not _math.isfinite(total):
+909 341 raise ValueError("Total of weights must be finite")
+912 342 hi = n - 1
+913 343 out: list[int] = []
+925 344 for i in range(k):
+938 345 x = self.random() * total
+940 346 lo = 0
+941 347 top = hi
+942 348 while lo < top:
+943 349 mid = (lo + top) // 2
+944 350 if x < cum[mid]:
+945 351 top = mid
+947 353 lo = mid + 1
+950 354 out.append(lo)
+955 345 x = self.random() * total
+957 346 lo = 0
+958 347 top = hi
+959 348 while lo < top:
+960 349 mid = (lo + top) // 2
+961 350 if x < cum[mid]:
+962 351 top = mid
+964 353 lo = mid + 1
+967 354 out.append(lo)
+970 355 return out
+975 382 def uniform(self, a: float, b: float) -> float:
+980 384 return a + (b - a) * self.random()
+987 386 def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
+991 388 u = self.random()
+993 389 if mode is None:
+994 390 c = 0.5
+995 391 elif high == low:
+996 392 return low
+999 394 c = (mode - low) / (high - low)
+1003 395 if u > c:
+1004 396 u = 1.0 - u
+1005 397 c = 1.0 - c
+1007 398 low, high = high, low
+1012 399 return low + (high - low) * _math.sqrt(u * c)
+1018 401 def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+1023 403 magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
+1029 404 while True:
+1030 405 u1 = self.random()
+1032 406 u2 = 1.0 - self.random()
+1035 407 z = magic * (u1 - 0.5) / u2
+1038 408 zz = z * z / 4.0
+1041 409 if zz <= -_math.log(u2):
+1044 410 break
+1047 411 return mu + z * sigma
+1052 413 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+1056 415 z = self._gauss_next
+1057 416 self._gauss_next = None
+1058 417 if z is None:
+1060 418 x2pi = self.random() * (2.0 * _math.pi)
+1063 419 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
+1069 420 z = _math.cos(x2pi) * g2rad
+1072 421 self._gauss_next = _math.sin(x2pi) * g2rad
+1075 422 return mu + z * sigma
+1080 424 def lognormvariate(self, mu: float, sigma: float) -> float:
+1085 426 return _math.exp(self.normalvariate(mu, sigma))
+1092 428 def expovariate(self, lambd: float = 1.0) -> float:
+1097 430 return -_math.log(1.0 - self.random()) / lambd
+1108 432 def vonmisesvariate(self, mu: float, kappa: float) -> float:
+1112 434 twopi = 2.0 * _math.pi
+1113 435 if kappa <= 1e-6:
+1115 436 return twopi * self.random()
+1119 437 s = 0.5 / kappa
+1123 438 r = s + _math.sqrt(1.0 + s * s)
+1126 439 while True:
+1127 440 u1 = self.random()
+1128 441 z = _math.cos(_math.pi * u1)
+1130 442 d = z / (r + z)
+1133 443 u2 = self.random()
+1136 444 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
+1142 445 break
+1146 446 q = 1.0 / r
+1150 447 f = (q + z) / (1.0 + q * z)
+1153 448 u3 = self.random()
+1155 449 if u3 > 0.5:
+1157 450 theta = (mu + _math.acos(f)) % twopi
+1163 452 theta = (mu - _math.acos(f)) % twopi
+1168 453 return theta
+1173 455 def gammavariate(self, alpha: float, beta: float) -> float:
+1177 457 if alpha <= 0.0 or beta <= 0.0:
+1179 458 raise ValueError("gammavariate: alpha and beta must be > 0.0")
+1184 459 if alpha > 1.0:
+1185 460 ainv = _math.sqrt(2.0 * alpha - 1.0)
+1187 461 bbb = alpha - _math.log(4.0)
+1190 462 ccc = alpha + ainv
+1191 463 while True:
+1192 464 u1 = self.random()
+1193 465 if not 1e-7 < u1 < 0.9999999:
+1194 466 continue
+1197 467 u2 = 1.0 - self.random()
+1200 468 v = _math.log(u1 / (1.0 - u1)) / ainv
+1210 469 x = alpha * _math.exp(v)
+1212 470 z = u1 * u1 * u2
+1213 471 r = bbb + ccc * v - x
+1216 472 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
+1228 473 return x * beta
+1231 474 elif alpha == 1.0:
+1233 475 return -_math.log(1.0 - self.random()) * beta
+1239 477 while True:
+1240 478 u = self.random()
+1241 479 b = (_math.e + alpha) / _math.e
+1242 480 p = b * u
+1243 481 if p <= 1.0:
+1245 482 x = p ** (1.0 / alpha)
+1252 484 x = -_math.log((b - p) / alpha)
+1260 485 u1 = self.random()
+1261 486 if p > 1.0:
+1264 487 if u1 <= x ** (alpha - 1.0):
+1267 488 break
+1272 489 elif u1 <= _math.exp(-x):
+1274 490 break
+1278 491 return x * beta
+1285 493 def betavariate(self, alpha: float, beta: float) -> float:
+1289 495 y = self.gammavariate(alpha, 1.0)
+1290 496 if y:
+1292 497 return y / (y + self.gammavariate(beta, 1.0))
+1297 498 return 0.0
+1302 500 def paretovariate(self, alpha: float) -> float:
+1307 502 u = 1.0 - self.random()
+1310 503 return float(u ** (-1.0 / alpha))
+1319 505 def weibullvariate(self, alpha: float, beta: float) -> float:
+1324 507 u = 1.0 - self.random()
+1327 508 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
+1341 512 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
+1346 519 if n < 0:
+1348 520 raise ValueError("n must be non-negative")
+1350 521 if p <= 0.0 or p >= 1.0:
+1351 522 if p == 0.0:
+1352 523 return 0
+1354 524 if p == 1.0:
+1355 525 return n
+1358 526 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
+1362 529 if n == 1:
+1364 530 return 1 if self.random() < p else 0
+1368 533 if p > 0.5:
+1370 534 return n - self.binomialvariate(n, 1.0 - p)
+1392 536 if n * p < 10.0:
+1395 538 x = 0
+1396 539 y = 0
+1397 540 c = _math.log2(1.0 - p)
+1399 541 if not c:
+1400 542 return x
+1402 543 while True:
+1403 544 u = self.random()
+1404 545 if u == 0.0:
+1405 546 continue  # Reject case where random() returned 0.0
+1408 547 y += _math.floor(_math.log2(u) / c) + 1
+1415 548 if y > n:
+1416 549 return x
+1418 550 x += 1
+1422 553 setup_complete = False
+1424 554 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
+1427 555 b = 1.15 + 2.53 * spq
+1428 556 a = -0.0873 + 0.0248 * b + 0.01 * p
+1430 557 c = n * p + 0.5
+1434 558 vr = 0.92 - 4.2 / b
+1437 559 alpha = 0.0
+1438 560 lpq = 0.0
+1439 561 m = 0
+1440 562 h = 0.0
+1442 564 while True:
+1444 565 u = self.random()
+1445 566 u -= 0.5
+1446 567 us = 0.5 - _math.fabs(u)
+1448 568 k = _math.floor((2.0 * a / us + b) * u + c)
+1453 569 if k < 0 or k > n:
+1454 570 continue
+1456 571 v = self.random()
+1458 575 if us >= 0.07 and v <= vr:
+1459 576 return k
+1462 578 if not setup_complete:
+1464 579 alpha = (2.83 + 5.1 / b) * spq
+1468 580 lpq = _math.log(p / (1.0 - p))
+1474 581 m = _math.floor((n + 1) * p)  # Mode of the distribution
+1479 582 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
+1486 583 setup_complete = True  # Only needs to be done once
+1490 586 v *= alpha / (a / (us * us) + b)
+1498 587 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
+1510 588 return k
+1522 77 def _seed(n: int, /) -> None: ...
+1533 81 def random() -> float:
+1543 87 def _word() -> int: ...
+1550 91 def _entropy() -> int:
+1560 57 import math as _math
+1565 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+1569 72 _INT_BITS: Final = _sys.maxsize.bit_length()
+1573 607 _inst: _Shared = _Shared()
+1580 57 import math as _math
 file std_hashlib.cppm std_hashlib.py
 file std_hashlib.impl.cpp std_hashlib.py
-27 7 def main() -> None:
-59 8 rng = random.Random(3)
-61 9 names = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512", "blake2b", "blake2s"]
-78 10 texts = [bytes([rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56, 63, 64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
-147 11 for name in names:
-149 12 whole = hashlib.new(name)
-151 13 print(name, whole.name, whole.digest_size, whole.block_size)
-152 14 for text in texts:
-154 15 print(hashlib.new(name, text).hexdigest())
-159 16 whole.update(text)
-160 17 before = whole.copy()
-161 18 whole.update(b"more")
-164 19 print(before.hexdigest()[:20], whole.hexdigest()[:20], before.digest() == whole.digest())
-182 20 print(hashlib.new("SHA256", b"abc").digest() == hashlib.sha256(b"abc").digest(), hashlib.sha256(usedforsecurity=False).name)
-197 21 for shake in (hashlib.shake_128(b"abc"), hashlib.shake_256(b"abc")):
-208 22 print(shake.name, shake.digest_size, shake.block_size, shake.digest(0), shake.hexdigest(10), len(shake.digest(5000)), shake.hexdigest(400)[-20:])
-227 23 print(hashlib.md5(b"a").hexdigest(), hashlib.sha1(b"a").hexdigest(), hashlib.sha224(b"a").hexdigest()[:9], hashlib.sha384(b"a").hexdigest()[:9])
-249 24 print(hashlib.sha512(b"a").hexdigest()[:9], hashlib.sha3_224(b"a").hexdigest()[:9], hashlib.sha3_256(b"a").hexdigest()[:9])
-267 25 print(hashlib.sha3_384(b"a").hexdigest()[:9], hashlib.sha3_512(b"a").hexdigest()[:9])
-280 26 print(sorted(hashlib.algorithms_guaranteed), all([n in hashlib.algorithms_available for n in names]))
-296 27 big = b"0123456789abcdef" * 70000
-298 28 print(hashlib.sha256(big).hexdigest(), hashlib.blake2b(big).hexdigest()[:16])
-311 30 b = hashlib.blake2b(b"text", digest_size=20, key=b"a key", salt=b"salt", person=b"person", fanout=2, depth=3, leaf_size=2**32 - 1,
-319 32 print(b.name, b.digest_size, b.hexdigest(), b.copy().digest_size)
-326 33 s = hashlib.blake2s(b"text", digest_size=7, key=b"k" * 32, salt=b"8 octets", person=b"p", fanout=0, depth=255, leaf_size=1,
-331 35 print(s.name, s.digest_size, s.hexdigest())
-335 36 for size in (1, 32, 64):
-339 37 print(hashlib.blake2b(digest_size=size).hexdigest())
-349 39 for name in names[:10]:
-355 40 for rounds in (1, 2, 50):
-361 41 print(hashlib.pbkdf2_hmac(name, b"password", b"salt" * rounds, rounds).hex()[:32], hashlib.pbkdf2_hmac(name, b"p" * 200, b"", rounds, 150).hex()[-16:])
-f 28 379 7 main
-382 44 def errors() -> None:
-386 45 for turn in range(21):
-389 46 try:
-390 47 if turn == 0:
-391 48 hashlib.new("nope")
-392 49 elif turn == 1:
-393 50 hashlib.new("Sha3_256")
-394 51 elif turn == 2:
-395 52 hashlib.blake2b(digest_size=0)
-398 53 elif turn == 3:
-399 54 hashlib.blake2s(digest_size=33)
-402 55 elif turn == 4:
-403 56 hashlib.blake2b(key=b"x" * 65)
-406 57 elif turn == 5:
-407 58 hashlib.blake2b(salt=b"x" * 17)
-410 59 elif turn == 6:
-411 60 hashlib.blake2s(person=b"x" * 9)
-414 61 elif turn == 7:
-415 62 hashlib.blake2b(fanout=256)
-418 63 elif turn == 8:
-419 64 hashlib.blake2b(depth=0)
-422 65 elif turn == 9:
-423 66 hashlib.blake2b(leaf_size=2**32)
-426 67 elif turn == 10:
-427 68 hashlib.blake2s(node_offset=2**48)
-430 69 elif turn == 11:
-431 70 hashlib.blake2b(node_depth=256)
-434 71 elif turn == 12:
-435 72 hashlib.blake2b(inner_size=65)
-438 73 elif turn == 13:
-439 74 hashlib.blake2b(node_offset=-1)
-442 75 elif turn == 14:
-443 76 hashlib.pbkdf2_hmac("sha1", b"", b"", 0)
-445 77 elif turn == 15:
-446 78 hashlib.pbkdf2_hmac("sha1", b"", b"", 1, 0)
-448 79 elif turn == 16:
-449 80 hashlib.pbkdf2_hmac("sha1", b"", b"", 1, 2**31)
-452 81 elif turn == 17:
-453 82 hashlib.pbkdf2_hmac("sha1", b"", b"", 2**63)
-460 83 elif turn == 18:
-461 84 hashlib.blake2b(leaf_size=-1)
-464 85 elif turn == 19:
-465 86 hashlib.blake2s(key=b"x" * 33)
-469 88 hashlib.blake2s(inner_size=-1)
-473 89 print(turn, "no error")
-l 390 474
-477 92 print(turn, type(e).__name__, "" if isinstance(e, OverflowError) else str(e))
-l 475 486
-f 383 489 44 errors
-492 3 import hashlib
-497 4 import random
-499 95 main()
-500 96 errors()
-f 493 501 1 <module>
-505 3 import hashlib
+28 7 def main() -> None:
+60 8 rng = random.Random(3)
+62 9 names = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512", "blake2b", "blake2s"]
+79 10 texts = [bytes([rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56, 63, 64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
+142 11 for name in names:
+144 12 whole = hashlib.new(name)
+146 13 print(name, whole.name, whole.digest_size, whole.block_size)
+147 14 for text in texts:
+149 15 print(hashlib.new(name, text).hexdigest())
+154 16 whole.update(text)
+155 17 before = whole.copy()
+156 18 whole.update(b"more")
+159 19 print(before.hexdigest()[:20], whole.hexdigest()[:20], before.digest() == whole.digest())
+177 20 print(hashlib.new("SHA256", b"abc").digest() == hashlib.sha256(b"abc").digest(), hashlib.sha256(usedforsecurity=False).name)
+192 21 for shake in (hashlib.shake_128(b"abc"), hashlib.shake_256(b"abc")):
+203 22 print(shake.name, shake.digest_size, shake.block_size, shake.digest(0), shake.hexdigest(10), len(shake.digest(5000)), shake.hexdigest(400)[-20:])
+222 23 print(hashlib.md5(b"a").hexdigest(), hashlib.sha1(b"a").hexdigest(), hashlib.sha224(b"a").hexdigest()[:9], hashlib.sha384(b"a").hexdigest()[:9])
+244 24 print(hashlib.sha512(b"a").hexdigest()[:9], hashlib.sha3_224(b"a").hexdigest()[:9], hashlib.sha3_256(b"a").hexdigest()[:9])
+262 25 print(hashlib.sha3_384(b"a").hexdigest()[:9], hashlib.sha3_512(b"a").hexdigest()[:9])
+275 26 print(sorted(hashlib.algorithms_guaranteed), all([n in hashlib.algorithms_available for n in names]))
+290 27 big = b"0123456789abcdef" * 70000
+292 28 print(hashlib.sha256(big).hexdigest(), hashlib.blake2b(big).hexdigest()[:16])
+305 30 b = hashlib.blake2b(b"text", digest_size=20, key=b"a key", salt=b"salt", person=b"person", fanout=2, depth=3, leaf_size=2**32 - 1,
+313 32 print(b.name, b.digest_size, b.hexdigest(), b.copy().digest_size)
+320 33 s = hashlib.blake2s(b"text", digest_size=7, key=b"k" * 32, salt=b"8 octets", person=b"p", fanout=0, depth=255, leaf_size=1,
+325 35 print(s.name, s.digest_size, s.hexdigest())
+329 36 for size in (1, 32, 64):
+333 37 print(hashlib.blake2b(digest_size=size).hexdigest())
+343 39 for name in names[:10]:
+349 40 for rounds in (1, 2, 50):
+355 41 print(hashlib.pbkdf2_hmac(name, b"password", b"salt" * rounds, rounds).hex()[:32], hashlib.pbkdf2_hmac(name, b"p" * 200, b"", rounds, 150).hex()[-16:])
+f 29 373 7 main
+376 44 def errors() -> None:
+380 45 for turn in range(21):
+383 46 try:
+384 47 if turn == 0:
+385 48 hashlib.new("nope")
+386 49 elif turn == 1:
+387 50 hashlib.new("Sha3_256")
+388 51 elif turn == 2:
+389 52 hashlib.blake2b(digest_size=0)
+392 53 elif turn == 3:
+393 54 hashlib.blake2s(digest_size=33)
+396 55 elif turn == 4:
+397 56 hashlib.blake2b(key=b"x" * 65)
+400 57 elif turn == 5:
+401 58 hashlib.blake2b(salt=b"x" * 17)
+404 59 elif turn == 6:
+405 60 hashlib.blake2s(person=b"x" * 9)
+408 61 elif turn == 7:
+409 62 hashlib.blake2b(fanout=256)
+412 63 elif turn == 8:
+413 64 hashlib.blake2b(depth=0)
+416 65 elif turn == 9:
+417 66 hashlib.blake2b(leaf_size=2**32)
+420 67 elif turn == 10:
+421 68 hashlib.blake2s(node_offset=2**48)
+424 69 elif turn == 11:
+425 70 hashlib.blake2b(node_depth=256)
+428 71 elif turn == 12:
+429 72 hashlib.blake2b(inner_size=65)
+432 73 elif turn == 13:
+433 74 hashlib.blake2b(node_offset=-1)
+436 75 elif turn == 14:
+437 76 hashlib.pbkdf2_hmac("sha1", b"", b"", 0)
+439 77 elif turn == 15:
+440 78 hashlib.pbkdf2_hmac("sha1", b"", b"", 1, 0)
+442 79 elif turn == 16:
+443 80 hashlib.pbkdf2_hmac("sha1", b"", b"", 1, 2**31)
+446 81 elif turn == 17:
+447 82 hashlib.pbkdf2_hmac("sha1", b"", b"", 2**63)
+454 83 elif turn == 18:
+455 84 hashlib.blake2b(leaf_size=-1)
+458 85 elif turn == 19:
+459 86 hashlib.blake2s(key=b"x" * 33)
+463 88 hashlib.blake2s(inner_size=-1)
+467 89 print(turn, "no error")
+l 384 468
+471 92 print(turn, type(e).__name__, "" if isinstance(e, OverflowError) else str(e))
+l 469 480
+f 377 483 44 errors
+486 3 import hashlib
+491 4 import random
+493 95 main()
+494 96 errors()
+f 487 495 1 <module>
+499 3 import hashlib

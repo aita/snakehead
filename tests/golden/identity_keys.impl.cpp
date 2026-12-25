@@ -21,7 +21,8 @@ import functools;
 
 namespace snk::identity_keys {
 
-using py::KeyError, py::Optional, py::list, py::set;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::Optional, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "identity_keys.py";
 
@@ -262,7 +263,6 @@ void main()
         auto held_3 = std::pair<Int, Node*>{count52_39, counted52_39};  SNK_KEEP(held_3);
         auto& [i_2, n_2] = held_3;
         count52_39 += 1;
-        // L52: all(seen[n] == i for i, n in enumerate(nodes)), Node() in seen, len(seen))
         Int item_1{};
         SNK_REQUIRE(seen.item(n_2, item_1), 52);  SNK_KEEP(item_1);
         if (!(item_1 == i_2)) {

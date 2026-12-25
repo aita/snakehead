@@ -22,7 +22,8 @@ import threading;
 
 namespace snk::threads_given_iterator {
 
-using py::Optional, py::fn;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Optional, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_given_iterator.py";
 
@@ -52,7 +53,6 @@ void total(Iterator<Int>* it)
     // L27: OUT.append(sum(it))
     Int sum_of_comp = 0;
     Int elt;
-    // L27: it))
     Iterator<Int>* generator_1 = it;  SNK_ROOTS(sum_of_comp, elt, generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(27);
         sum_of_comp += elt;  SNK_KEEP(sum_of_comp);
@@ -74,7 +74,6 @@ void totals(dict<str, Iterator<Int>*> its)
             // L32: OUT.append(sum(it))
             Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
             Int elt;  SNK_KEEP(elt);
-            // L32: it))
             Iterator<Int>* generator_1 = it;  SNK_KEEP(generator_1);
             while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(32);
                 sum_of_comp += elt;  SNK_KEEP(sum_of_comp);
@@ -94,7 +93,6 @@ void pairs(Iterator<std::pair<Int, Int>>* it)
     // L36: OUT.append(sum(a * b for a, b in it))
     Int sum_of_comp = 0;
     std::pair<Int, Int> item36_29;
-    // L36: (a * b for a, b in it))
     Iterator<std::pair<Int, Int>>* generator_1 = it;
             SNK_ROOTS(sum_of_comp, item36_29, generator_1, (py::shadow::ErasedWide) held);
     while (generator_1->next(item36_29)) {  SNK_KEEP(item36_29); SNK_GC_POLL(36);

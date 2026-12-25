@@ -25,7 +25,8 @@ import snakehead;
 
 namespace snk::stat {
 
-using py::dict, py::list;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
 
 // L52: def S_IMODE(mode: int, /) -> int:
 // Return the portion of the file's mode that can be set by
@@ -71,6 +72,8 @@ str filemode(Int mode)
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     str out_ = kinds.get(stat::S_IFMT_(mode), "?");  SNK_KEEP(out_); SNK_DROP(kinds);
     Int bits;  SNK_KEEP(bits);
+    // L105: for shift, special, letter in [(6, S_ISUID, "s"), (3, S_ISGID, "s"), (0, S_ISVTX,
+    //         "t")]:
     {
         auto&& held = list<std::tuple<Int, Int, str>>{std::tuple<Int, Int, str>{6, S_ISUID_, "s"},
                 std::tuple<Int, Int, str>{3, S_ISGID_, "s"},

@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::generator_generic_close_raises {
 
-using py::Int, py::str;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::str;
 
 // L21: def main() -> None:
 void main()

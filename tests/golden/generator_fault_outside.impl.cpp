@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::generator_fault_outside {
 
-using py::list, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "generator_fault_outside.py";
 

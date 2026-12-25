@@ -164,6 +164,9 @@ let () =
   rejects "an enumerator twice" "enum a { X }; enum b { X };" "X is declared twice";
   rejects "an enum not declared" "void f(enum color c);" "enum color is not declared";
   rejects "an unknown constant" "enum a { X = Y };" "Y is not a constant";
+  let wide = " has a value past 32 bits: as a type it is not supported (its size is the C compiler's own); write the integer type, int64_t or uint64_t" in
+  rejects "a wide enum as a type" "enum a { X, Y = 0x100000000 }; void f(enum a x);" ("enum a" ^ wide);
+  rejects "a wide enum in a struct" "enum a { X = -1, Y = 0xFFFFFFFF }; struct s { enum a x; };" ("enum a" ^ wide);
   rejects "a bit field" "struct s { int x : 3; };" "bit fields are not supported";
   rejects "a flexible array" "struct s { int n; int data[]; };" "a flexible array member";
   rejects "an anonymous member" "struct s { struct { int a; } in; };" "an anonymous struct or union inside a struct";
@@ -234,7 +237,7 @@ let () =
   check "cdef line in the build file" ((List.hd m.fns).floc.line = 6);
   check "keys" (List.map fst m.keys = [ "mod" ]);
   check "include_dirs against the build file's directory" (m.include_dirs = [ Filename.concat dir "inc" ]);
-  check "C source" (m.csource = "#include \"mod.h\"");
+  check "C source" (m.csource = Some "#include \"mod.h\"");
   let c = Ffi.c_unit m in
   check "C unit checks the header" (contains c "_Static_assert(_Generic(&add, int (*)(int, int): 1, default: 0)");
   check "C unit includes the source" (contains c "#include \"mod.h\"");
@@ -247,6 +250,18 @@ let () =
   check "looked up: a weak reference, and a stand-in on Windows" (contains c "__attribute__((weakref(\"half\")))"
                                                                   && contains c "/alternatename:half=snakehead_ffi_absent_half")
 
+(* set_source("m", None): the library is the program's to open, and the C unit has the cdef's structs *)
+let () =
+  let m = Ffi.read_build_file (build_file "dl_build.py"
+    "from cffi import FFI\nffibuilder = FFI()\nffibuilder.cdef(\"\"\"typedef uint8_t byte;\nenum e { A, B };\ntypedef struct { byte b; struct t *next; } s;\nstruct t { s in; enum e how; };\nint f(s x, byte y); int g(int); int h(int); struct t k(void);\"\"\")\nffibuilder.set_source(\"m\", None)\n") in
+  check "by dlopen" (Ffi.by_dlopen m && not (Ffi.looked_up m));
+  check "a wrapper for each type" (List.length (Ffi.callers m) = 3);
+  let c = Ffi.c_unit m in
+  List.iter (fun want -> check ("no source, C unit: " ^ want) (contains c want))
+    [ "typedef struct snakehead_ffi_tag_s s;"; "struct snakehead_ffi_tag_s { uint8_t b; struct t *next; };"; "struct t { s in; unsigned int how; };";
+      "const size_t snakehead_ffi_layout_m_s[] = { sizeof(s), offsetof(s, b), offsetof(s, next) };"; "(*(const s*)a0, a1)" ];
+  check "no source, C unit: no function's name" (not (contains c "&f"))
+
 let () =
   build_rejects "cdef not literal" ~line:3 "from cffi import FFI\nffibuilder = FFI()\nffibuilder.cdef(text)\nffibuilder.set_source(\"m\", \"\")\n" "literal string";
   build_rejects "cdef file" "from cffi import FFI\nffibuilder = FFI()\nffibuilder.cdef(open(\"m.cdef\").read())\n" "a cdef file comes later";
@@ -258,6 +273,10 @@ let () =
   build_rejects "bad module name" "from cffi import FFI\nffibuilder = FFI()\nffibuilder.set_source(\"m-x\", \"\")\n" "is not a module name";
   build_rejects "other code" ~line:3 "from cffi import FFI\nffibuilder = FFI()\nimport os\nffibuilder.set_source(\"m\", \"\")\n" "reads it without running it";
   build_rejects "dlopen" ~line:3 "from cffi import FFI\nffibuilder = FFI()\nffibuilder.dlopen(\"x\")\n" "not read by the compiler";
+  build_rejects "no source: a constant" "from cffi import FFI\nffibuilder = FFI()\nffibuilder.cdef(\"#define N ...\")\nffibuilder.set_source(\"m\", None)\n" "the value of N has to be written here";
+  build_rejects "no source: a struct" "from cffi import FFI\nffibuilder = FFI()\nffibuilder.cdef(\"struct s { int a; ...; };\")\nffibuilder.set_source(\"m\", None)\n" "struct s leaves members out";
+  build_rejects "no source: a callback" "from cffi import FFI\nffibuilder = FFI()\nffibuilder.cdef(\"extern \\\"Python\\\" int f(int);\")\nffibuilder.set_source(\"m\", None)\n" "needs set_source's C source";
+  build_rejects "no source: keywords" "from cffi import FFI\nffibuilder = FFI()\nffibuilder.cdef(\"int f(void);\")\nffibuilder.set_source(\"m\", None, libraries=[\"m\"])\n" "takes no keywords";
   build_rejects "import cffi" "import cffi\n" "from cffi import FFI";
   build_rejects "FFI before import" "ffibuilder = FFI()\n" "imported first";
   build_rejects "cdef error at its line" ~line:7

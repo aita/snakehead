@@ -22,8 +22,9 @@ import random;
 
 namespace snk::std_zstd {
 
-using py::Any, py::EOFError, py::Exception, py::Optional, py::OverflowError, py::TypeError,
-        py::ValueError, py::list;
+namespace py = snakehead;
+using py::Any, py::EOFError, py::Exception, py::Int, py::Optional, py::OverflowError, py::TypeError,
+        py::ValueError, py::bytes, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_zstd.py";
 
@@ -58,6 +59,8 @@ void options(dict<Int, Int> given)
                     (list<std::pair<Int, Int>>) numbers, (bytes) packed,
                     (::snk::_zstd::FrameInfo*) info, (bytes) decompress_1, (str) snk_u,
                     (str) tmp_1);
+    // L18: [(k + 0, v + 0) for k, v in given.items()]   # (not the Enum's members, which CPython's
+    //         dict keeps)
     {
         auto&& held = given.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
@@ -125,8 +128,6 @@ void dictionaries(::snk::random::Random* rng)
             for (std::int64_t ZuZu29_25 = 0; ZuZu29_25 < 30; ) {  SNK_GC_POLL(29);
                 const std::int64_t ZuZu29_25_end_1 = py::range_block_end(ZuZu29_25, 30, 1);
                 for (; ZuZu29_25 < ZuZu29_25_end_1; ZuZu29_25++) {  SNK_GC();
-                    // L29: [rng.choice(words) for _ in range(30)]) + str(i).encode() for i in
-                    //         range(400)]
                     bytes choice_1 = rng->choice<bytes>(words);  SNK_CHECK(29);
                     comp_2.append(choice_1);
                 }
@@ -327,7 +328,6 @@ void main()
     for (std::int64_t ZuZu78_18 = 0; ZuZu78_18 < 6000; ) {  SNK_GC_POLL(78);
         const std::int64_t ZuZu78_18_end_1 = py::range_block_end(ZuZu78_18, 6000, 1);
         for (; ZuZu78_18 < ZuZu78_18_end_1; ZuZu78_18++) {  SNK_GC();
-            // L78: [rng.randrange(256) for _ in range(6000)])
             Int randrange_1 = rng->randrange(256, Optional<Int>{py::nothing}, 1);  SNK_CHECK(78);
             comp.append(randrange_1);
         }
@@ -387,7 +387,6 @@ void main()
             //         7001)])
             bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u);
             list<bytes> comp_2;  SNK_KEEP(comp_2);
-            // L85: [c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)])
             Int at_from_1_2 = Int(0);  SNK_KEEP(at_from_1_2);
             Int at_to_1_2 = py::len(data);  SNK_KEEP(at_to_1_2);
             std::int64_t at_a_1 = 0;
@@ -401,7 +400,6 @@ void main()
                 Int at_big_1;  SNK_KEEP(at_big_1);
                 for (; at_range_1_2.next(at_big_1); ) {
                             SNK_KEEP(at_big_1); SNK_KEEP_MOVED(at_range_1_2); SNK_GC_POLL(85);
-                    // L85: [c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)])
                     bytes compress_1 = c->compress(data.slice(at_big_1, at_big_1.value() + 7001),
                             0);  SNK_CHECK(85);
                     comp_2.append(compress_1);
@@ -410,8 +408,6 @@ void main()
                 for (std::int64_t at_2 = at_a_1; at_2 < at_b_1; ) {  SNK_GC_POLL(85);
                     const std::int64_t at_end_1 = py::range_block_end(at_2, at_b_1, 7001);
                     for (; at_2 < at_end_1; at_2 += 7001) {  SNK_GC();
-                        // L85: [c.compress(data[at:at + 7001]) for at in range(0, len(data),
-                        //         7001)])
                         bytes compress_2 = c->compress(data.slice(at_2, at_2 + 7001), 0);
                                 SNK_CHECK(85);
                         comp_2.append(compress_2);

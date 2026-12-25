@@ -2,23 +2,23 @@ snakehead-sourcemap 1
 file any_bytes_tuples.cppm any_bytes_tuples.py
 28 43 class Box:
 file any_bytes_tuples.impl.cpp any_bytes_tuples.py
-26 44 def __init__(self, v: Any) -> None:
-28 45 self.v = v
-32 47 def size(self) -> int:
-36 48 if isinstance(self.v, tuple):
-38 49 return len(self.v)
-43 50 if isinstance(self.v, bytes):
-45 51 return -len(self.v)
-50 52 return 0
-f 33 51 47 size
-54 7 def kind(x: Any) -> str:
-61 8 if isinstance(x, bytes):
-63 9 return f"bytes {x!r} {len(x)}"
-68 10 if isinstance(x, bytearray):
-70 11 x.append(33)
-73 12 return f"bytearray {x!r}"
-77 13 if isinstance(x, tuple):
-79 14 return f"tuple of {len(x)}: " + ", ".join([kind(y) for y in x])
+28 44 def __init__(self, v: Any) -> None:
+30 45 self.v = v
+34 47 def size(self) -> int:
+38 48 if isinstance(self.v, tuple):
+40 49 return len(self.v)
+45 50 if isinstance(self.v, bytes):
+47 51 return -len(self.v)
+52 52 return 0
+f 35 53 47 size
+56 7 def kind(x: Any) -> str:
+63 8 if isinstance(x, bytes):
+65 9 return f"bytes {x!r} {len(x)}"
+70 10 if isinstance(x, bytearray):
+72 11 x.append(33)
+75 12 return f"bytearray {x!r}"
+79 13 if isinstance(x, tuple):
+81 14 return f"tuple of {len(x)}: " + ", ".join([kind(y) for y in x])
 94 15 if isinstance(x, str):
 96 16 return "str " + x
 100 17 if isinstance(x, bool):
@@ -26,7 +26,7 @@ f 33 51 47 size
 104 19 if isinstance(x, int):
 106 20 return f"int {x + 1}"
 111 21 return "None" if x is None else "other"
-f 55 112 7 kind
+f 57 112 7 kind
 115 24 def matched(x: Any) -> str:
 119 26 case bytes():
 121 27 return "b" + x.hex()

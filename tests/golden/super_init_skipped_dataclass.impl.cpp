@@ -26,7 +26,8 @@ import snakehead;
 
 namespace snk::super_init_skipped_dataclass {
 
-using py::Any, py::dict;
+namespace py = snakehead;
+using py::Any, py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "super_init_skipped_dataclass.py";
 

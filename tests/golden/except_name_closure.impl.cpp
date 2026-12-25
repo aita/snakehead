@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::except_name_closure {
 
-using py::Int, py::NameError;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::NameError, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "except_name_closure.py";
 
@@ -68,7 +69,7 @@ str lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 23, str);  SNK_ROOTS((ValueError*) tmp_1, (str) tmp_2);
 
-    // L23: str(e))
+    // L23: str(e)
     ValueError* tmp_1 = py::free_var(e->value, snk_h_clause_e->value, "e");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
     str tmp_2 = py::exception_str(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(23);

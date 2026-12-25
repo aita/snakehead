@@ -17,6 +17,9 @@ import decolib;
 
 namespace snk::decorated {
 
+namespace py = snakehead;
+using py::Int, py::fn;
+
 constexpr const char* snk_file_ = "decorated.py";
 
 // L20: def m(self, k: int) -> int:

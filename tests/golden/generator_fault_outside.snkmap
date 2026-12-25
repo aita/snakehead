@@ -6,43 +6,43 @@ file generator_fault_outside.cppm generator_fault_outside.py
 83 29 def stack() -> Iterator[int]:
 file generator_fault_outside.impl.cpp generator_fault_outside.py
 0 51 main()
-27 9 def __init__(self, name: str) -> None:
-29 10 self.name = name
-33 12 def __enter__(self) -> "Scope":
-37 13 print("enter", self.name)
-38 14 return self
-f 34 39 12 __enter__
-43 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-47 18 print("exit", self.name, exc is not None)
-f 44 49 16 __exit__
-61 23 yield 1
-71 24 yield 2
-c 55 83 21 leaf
-98 22 try:
-106 26 print("leaf finally")
-107 22 try:
-c 87 116 21 leaf
-162 31 try:
-170 36 print("stack sees it")
-172 37 raise e
-177 31 try:
-c 155 184 29 stack
-194 32 for v in leaf():
-c 188 208 29 stack
-223 33 with Scope("stack"):
-c 212 248 29 stack
-258 34 yield v
-c 252 270 29 stack
-285 30 try:
-293 39 print("stack finally")
-294 30 try:
-c 274 303 29 stack
-343 42 def main() -> None:
-347 43 xs = [10]
-348 44 k = 0
-350 45 for s in stack():
-355 46 print("got", s, xs[k])
-358 47 k += 1
-l 353 361
-l 362 363
-f 344 364 42 main
+28 9 def __init__(self, name: str) -> None:
+30 10 self.name = name
+34 12 def __enter__(self) -> "Scope":
+38 13 print("enter", self.name)
+39 14 return self
+f 35 40 12 __enter__
+44 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+48 18 print("exit", self.name, exc is not None)
+f 45 50 16 __exit__
+62 23 yield 1
+72 24 yield 2
+c 56 84 21 leaf
+99 22 try:
+107 26 print("leaf finally")
+108 22 try:
+c 88 117 21 leaf
+163 31 try:
+171 36 print("stack sees it")
+173 37 raise e
+178 31 try:
+c 156 185 29 stack
+195 32 for v in leaf():
+c 189 209 29 stack
+224 33 with Scope("stack"):
+c 213 249 29 stack
+259 34 yield v
+c 253 271 29 stack
+286 30 try:
+294 39 print("stack finally")
+295 30 try:
+c 275 304 29 stack
+344 42 def main() -> None:
+348 43 xs = [10]
+349 44 k = 0
+351 45 for s in stack():
+356 46 print("got", s, xs[k])
+359 47 k += 1
+l 354 362
+l 363 364
+f 345 365 42 main

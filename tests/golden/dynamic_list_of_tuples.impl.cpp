@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::dynamic_list_of_tuples {
 
-using py::Iterator, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_list_of_tuples.py";
 
@@ -418,8 +419,6 @@ void snk_h_top()
 
             dynamic_list_of_tuples::snk_h_set_Zudyn_r_67_0 = true;
 
-            // L67: r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1),
-            //         keyed(2), dl(4), sets(9), default(), typed(2)]:
             Any _dyn_r_67_0_1 = dynamic_list_of_tuples::_dyn_r_67_0;
             dynamic_list_of_tuples::r = py::stored_global<Any>(_dyn_r_67_0_1);
             py::print(dynamic_list_of_tuples::r);  SNK_CHECK(68);
@@ -462,7 +461,6 @@ void snk_h_top()
     Iterator<Any>* generator_1 = tmp_7;  SNK_KEEP(generator_1); SNK_DROP(tmp_7);
     while (generator_1->next(_dyn_x_75_0)) {  SNK_GC_POLL(75);
         dynamic_list_of_tuples::snk_h_set_Zudyn_x_75_0 = true;
-        // L75: x in s:
         Any _dyn_x_75_0_1 = dynamic_list_of_tuples::_dyn_x_75_0;
         dynamic_list_of_tuples::x = py::stored_global<Any>(_dyn_x_75_0_1);
         py::print(dynamic_list_of_tuples::x);  SNK_CHECK(76);

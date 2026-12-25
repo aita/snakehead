@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::union_fields {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "union_fields.py";
 
@@ -115,14 +116,12 @@ void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d,
             }
         }
         // L54: print(p.kids[0].line, p.kids[1].line + p.kids[0].line)
-        // L54: p.kids[0].line, p.kids[1].line + p.kids[0].line)
         std::variant<A*, Plain*> item_1{};
         SNK_REQUIRE((*std::get_if<1>(&p))->kids.item(0, item_1), 54);  SNK_KEEP(item_1); SNK_GC();
         std::variant<A*, Plain*> part_union = item_1;  SNK_KEEP(part_union); SNK_DROP(item_1);
         Int part_union_result = part_union.index() == 0 ? (*std::get_if<0>(&part_union))->line
                 : (*std::get_if<1>(&part_union))->line;
                 SNK_KEEP(part_union_result); SNK_DROP(part_union); SNK_GC();
-        // L54: p.kids[1].line + p.kids[0].line)
         std::variant<A*, Plain*> item_2{};
         SNK_REQUIRE((*std::get_if<1>(&p))->kids.item(1, item_2), 54);  SNK_KEEP(item_2); SNK_GC();
         std::variant<A*, Plain*> part_union_2 = item_2;  SNK_KEEP(part_union_2); SNK_DROP(item_2);

@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::print_reassigned_order {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 constexpr const char* snk_file_ = "print_reassigned_order.py";
 
 // L8: def __init__(self, n: int) -> None:

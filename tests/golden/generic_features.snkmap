@@ -71,45 +71,45 @@ f 270 312 84 map_with
 315 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
 file generic_features.impl.cpp generic_features.py
 0 133 main()
-26 9 def __init__(self, name: str) -> None:
-28 10 self.name = name
-32 12 def area(self) -> float:
-34 13 return 0.0
-38 17 def __init__(self, side: float) -> None:
-42 18 super().__init__("square")
-43 19 self.side = side
-f 39 44 17 __init__
-47 21 def area(self) -> float:
-49 22 return self.side * self.side
-53 26 def __init__(self, r: float) -> None:
-57 27 super().__init__("circle")
-58 28 self.r = r
-f 54 59 26 __init__
-62 30 def area(self) -> float:
-64 31 return 3.0 * self.r * self.r
-68 96 def __init__(self, prefix: str) -> None:
-70 97 self.prefix = prefix
-71 98 self.count = 0
-74 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
-85 109 def main() -> None:
-98 110 sq = [Square(2.0), Square(3.0), Square(1.5)]
-102 111 big = largest(sq)
-103 112 print(big.side, big.area())
-105 113 mixed: list[Shape] = [Circle(1.0), Square(2.0)]
-109 114 print(largest(mixed).name, describe(Circle(2.0)), describe(big))
-117 115 print(total([1, 2, 3, 4]))
-121 116 print(twice(21), twice("ab"), biggest(3, 7), biggest(2.5, -1.0), biggest("pear", "apple"))
-129 117 print(pad([1, 2], 0), pad(["a"], "-", n=4), pad(fill=9, xs=[5]), pad(n=2, fill="z", xs=["x"]))
-137 118 pick: Callable[[list[str]], str] = first
-139 119 print(pick(["p", "q"]))
-142 120 get_int: Callable[[list[int]], int] = first
-144 121 print(apply(get_int, [4, 5]))
-147 122 words = ["a", "b", "a"]
-148 123 c = counter_of(words)
-150 124 print(c(words[0]), c(words[1]))
-156 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
-164 126 lab = Labeler("#")
-167 127 print(lab.tag(3.5), lab.tag("s"), lab.pick([10, 20], 1), lab.pick(i=0, xs=["k"]), lab.count)
-173 128 empty: list[int] = []
-175 129 print(first(empty))
-f 86 177 109 main
+29 9 def __init__(self, name: str) -> None:
+31 10 self.name = name
+35 12 def area(self) -> float:
+37 13 return 0.0
+41 17 def __init__(self, side: float) -> None:
+45 18 super().__init__("square")
+46 19 self.side = side
+f 42 47 17 __init__
+50 21 def area(self) -> float:
+52 22 return self.side * self.side
+56 26 def __init__(self, r: float) -> None:
+60 27 super().__init__("circle")
+61 28 self.r = r
+f 57 62 26 __init__
+65 30 def area(self) -> float:
+67 31 return 3.0 * self.r * self.r
+71 96 def __init__(self, prefix: str) -> None:
+73 97 self.prefix = prefix
+74 98 self.count = 0
+77 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
+88 109 def main() -> None:
+101 110 sq = [Square(2.0), Square(3.0), Square(1.5)]
+105 111 big = largest(sq)
+106 112 print(big.side, big.area())
+108 113 mixed: list[Shape] = [Circle(1.0), Square(2.0)]
+112 114 print(largest(mixed).name, describe(Circle(2.0)), describe(big))
+120 115 print(total([1, 2, 3, 4]))
+124 116 print(twice(21), twice("ab"), biggest(3, 7), biggest(2.5, -1.0), biggest("pear", "apple"))
+132 117 print(pad([1, 2], 0), pad(["a"], "-", n=4), pad(fill=9, xs=[5]), pad(n=2, fill="z", xs=["x"]))
+140 118 pick: Callable[[list[str]], str] = first
+142 119 print(pick(["p", "q"]))
+145 120 get_int: Callable[[list[int]], int] = first
+147 121 print(apply(get_int, [4, 5]))
+150 122 words = ["a", "b", "a"]
+151 123 c = counter_of(words)
+153 124 print(c(words[0]), c(words[1]))
+159 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
+167 126 lab = Labeler("#")
+170 127 print(lab.tag(3.5), lab.tag("s"), lab.pick([10, 20], 1), lab.pick(i=0, xs=["k"]), lab.count)
+176 128 empty: list[int] = []
+178 129 print(first(empty))
+f 89 180 109 main

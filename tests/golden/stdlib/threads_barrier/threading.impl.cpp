@@ -39,7 +39,9 @@ import snakehead;
 
 namespace snk::threading {
 
-using py::Exception, py::OverflowError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::Optional, py::OverflowError, py::RuntimeError,
+        py::ValueError, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 // L97: def __init__(self) -> None:

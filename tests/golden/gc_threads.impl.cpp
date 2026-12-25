@@ -21,7 +21,8 @@ import threading;
 
 namespace snk::gc_threads {
 
-using py::Optional, py::fn, py::str;
+namespace py = snakehead;
+using py::Int, py::Optional, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "gc_threads.py";
 

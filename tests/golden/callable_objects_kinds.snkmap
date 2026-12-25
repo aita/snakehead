@@ -27,52 +27,52 @@ file callable_objects_kinds.cppm callable_objects_kinds.py
 251 25 return [f(x) for x in xs]
 f 248 258 24 each
 file callable_objects_kinds.impl.cpp callable_objects_kinds.py
-26 6 def __call__(self, a: int, b: int) -> int: ...
-f 27 32 6 __call__
-35 8 def __call__(self, a: int, b: int) -> int:
-37 9 return a + b
-41 11 def __call__(self, a: int, b: int) -> int:
-43 12 return a * b
-47 32 def why(self) -> str:
-49 33 return "e1"
-53 35 def why(self) -> str:
-55 36 return "e2"
-72 22 yield n
-82 23 yield n + 1
-c 62 94 21 Gen___call__
-134 30 yield 1
-c 124 146 29 Dbl_items
-186 42 yield 2
-c 176 198 41 Prop_items
-225 21 def __call__(self, n: int) -> Iterator[int]:
-f 226 230 21 __call__
-233 27 def __call__(self, x: int) -> str:
-238 28 return str(x * 2)
-f 234 240 27 __call__
-243 29 def items(self) -> Iterator[int]:
-f 244 248 29 items
-251 39 def w(self) -> int:
-253 40 return 3
-257 41 def items(self) -> Iterator[int]:
-f 258 262 41 items
-265 43 def g(x: Dbl | Prop) -> None:
-278 44 for i in x.items():
-291 45 print(i)
-l 290 294
-l 295 296
-298 46 print([i for i in x.items()], sum(x.items()))
-l 313 317
-l 318 319
+28 6 def __call__(self, a: int, b: int) -> int: ...
+f 29 34 6 __call__
+37 8 def __call__(self, a: int, b: int) -> int:
+39 9 return a + b
+43 11 def __call__(self, a: int, b: int) -> int:
+45 12 return a * b
+49 32 def why(self) -> str:
+51 33 return "e1"
+55 35 def why(self) -> str:
+57 36 return "e2"
+74 22 yield n
+84 23 yield n + 1
+c 64 96 21 Gen___call__
+136 30 yield 1
+c 126 148 29 Dbl_items
+188 42 yield 2
+c 178 200 41 Prop_items
+227 21 def __call__(self, n: int) -> Iterator[int]:
+f 228 232 21 __call__
+235 27 def __call__(self, x: int) -> str:
+240 28 return str(x * 2)
+f 236 242 27 __call__
+245 29 def items(self) -> Iterator[int]:
+f 246 250 29 items
+253 39 def w(self) -> int:
+255 40 return 3
+259 41 def items(self) -> Iterator[int]:
+f 260 264 41 items
+267 43 def g(x: Dbl | Prop) -> None:
+280 44 for i in x.items():
+293 45 print(i)
+l 292 296
+l 297 298
+300 46 print([i for i in x.items()], sum(x.items()))
+l 314 318
+l 319 320
 l 336 340
 l 341 342
-f 266 344 43 g
+f 268 344 43 g
 347 47 def main() -> None:
 361 48 ops: dict[str, Op] = {"+": Plus(), "*": Times()}
-363 49 for k, op in ops.items():
-368 50 print(k, op(3, 4), ops[k](5, 6))
-375 49 for k, op in ops.items():
-376 51 print(Box(3)(), Box("a")(), Box([1])())
-380 52 print(list(Gen()(4)))
+364 49 for k, op in ops.items():
+369 50 print(k, op(3, 4), ops[k](5, 6))
+376 49 for k, op in ops.items():
+377 51 print(Box(3)(), Box("a")(), Box([1])())
+381 52 print(list(Gen()(4)))
 391 53 print(each(Dbl(), [1, 2]))
 395 54 g(Dbl()); g(Prop())
 399 55 b: Box[int] | Dbl = Box(4)

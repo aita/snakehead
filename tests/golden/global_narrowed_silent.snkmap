@@ -2,48 +2,48 @@ snakehead-sourcemap 1
 file global_narrowed_silent.cppm global_narrowed_silent.py
 30 7 class N:
 file global_narrowed_silent.impl.cpp global_narrowed_silent.py
-28 8 def __init__(self, n: int) -> None:
-32 9 self.n = n
-33 10 self.hits = 0
-34 11 self.name = "nm"
-35 12 self.xs = [1, 2, 3]
-f 29 36 8 __init__
-39 18 def set_cur() -> None:
-44 20 cur = N(3)
-f 40 46 18 set_cur
-50 24 def f1(a: N) -> int:
-54 26 if cur is not None:
-55 27 a.hits += 1
-56 28 k = 1 if a.hits > 0 else 2
-57 29 t = len(a.xs) + len(a.name)
-58 30 if a.xs:
-59 31 t += 1
-61 32 ys = [1, k]
-62 33 p = (k, t)
-63 34 s = str(k) + f"{a.name}-{k:3}"
-64 35 m = min(k, t) + max(1, k, 3)
-66 36 if 0 < k < 10:
-67 37 t += m
-69 38 print(k, s, len(ys), p[0] > 0)
-70 39 return cur.n + t
-72 40 return 0
-f 51 73 24 f1
-77 44 def f2(a: N) -> int:
-81 46 if cur is not None:
-82 47 t = 0
-83 48 for i in range(3):
-84 49 t += i * cur.n
-86 50 for x in a.xs:
-89 51 t += x + cur.n
-92 52 while t < 100:
-93 53 t += cur.n
-94 54 a.hits += 1
-96 55 return cur.n + t
-98 56 return 0
-f 78 99 44 f2
-102 15 cur: N | None = None
-108 59 set_cur()
-110 60 a = N(1)
-113 61 print(f1(a), f2(a), a.hits)
-f 103 117 1 <module>
-121 15 cur: N | None = None
+29 8 def __init__(self, n: int) -> None:
+33 9 self.n = n
+34 10 self.hits = 0
+35 11 self.name = "nm"
+36 12 self.xs = [1, 2, 3]
+f 30 37 8 __init__
+40 18 def set_cur() -> None:
+45 20 cur = N(3)
+f 41 47 18 set_cur
+51 24 def f1(a: N) -> int:
+55 26 if cur is not None:
+56 27 a.hits += 1
+57 28 k = 1 if a.hits > 0 else 2
+58 29 t = len(a.xs) + len(a.name)
+59 30 if a.xs:
+60 31 t += 1
+62 32 ys = [1, k]
+63 33 p = (k, t)
+64 34 s = str(k) + f"{a.name}-{k:3}"
+65 35 m = min(k, t) + max(1, k, 3)
+67 36 if 0 < k < 10:
+68 37 t += m
+70 38 print(k, s, len(ys), p[0] > 0)
+71 39 return cur.n + t
+73 40 return 0
+f 52 74 24 f1
+78 44 def f2(a: N) -> int:
+82 46 if cur is not None:
+83 47 t = 0
+84 48 for i in range(3):
+85 49 t += i * cur.n
+87 50 for x in a.xs:
+90 51 t += x + cur.n
+93 52 while t < 100:
+94 53 t += cur.n
+95 54 a.hits += 1
+97 55 return cur.n + t
+99 56 return 0
+f 79 100 44 f2
+103 15 cur: N | None = None
+109 59 set_cur()
+111 60 a = N(1)
+114 61 print(f1(a), f2(a), a.hits)
+f 104 118 1 <module>
+122 15 cur: N | None = None

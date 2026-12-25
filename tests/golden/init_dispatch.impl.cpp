@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::init_dispatch {
 
-using py::fn;
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "init_dispatch.py";
 

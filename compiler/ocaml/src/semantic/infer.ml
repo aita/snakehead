@@ -494,6 +494,9 @@ and cdata_hint (u : unit_in) (c : cls) : string =
   let ffis = match Hashtbl.find_opt Context.pctx.module_globals u.cname with
     | None -> []
     | Some g -> Hashtbl.fold (fun n x acc -> match x with Context.GModule (Context.MCffi (cm, false)) -> (n, cm) :: acc | _ -> acc) g [] in
+  match List.find_opt (fun (_, cm) -> !Types.is_library_of cm c) (List.sort compare ffis) with
+  | Some (n, _) -> Printf.sprintf "Annotated[Any, %s.dlopen]" n
+  | None ->
   match List.find_map (fun (n, cm) -> Option.map (fun t -> (n, t)) (!Types.cdata_c_type cm c)) (List.sort compare ffis) with
   | Some (n, t) -> Printf.sprintf "Annotated[%s.CData, \"%s\"]" n t
   | None -> raise (Unwritable (Printf.sprintf "it is a cdata of a C type that no ffi %s imports declares (import the generated module's ffi there, or write the hint)" u.display))

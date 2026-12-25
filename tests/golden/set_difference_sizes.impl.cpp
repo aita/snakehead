@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::set_difference_sizes {
 
-using py::set;
+namespace py = snakehead;
+using py::Int, py::list, py::set;
 
 constexpr const char* snk_file_ = "set_difference_sizes.py";
 

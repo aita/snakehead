@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::zero_products {
 
-using py::str;
+namespace py = snakehead;
+using py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "zero_products.py";
 

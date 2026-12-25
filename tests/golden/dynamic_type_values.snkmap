@@ -5,11 +5,11 @@ file dynamic_type_values.cppm dynamic_type_values.py
 g 75
 76 7 class Q(P):
 file dynamic_type_values.impl.cpp dynamic_type_values.py
-22 3 def __init__(self, x):
-24 4 self.x = x
-28 11 def make(t, v):
-35 12 return t(v)
-f 29 52 11 make
+23 3 def __init__(self, x):
+25 4 self.x = x
+29 11 def make(t, v):
+36 12 return t(v)
+f 30 52 11 make
 55 0 
 65 15 t = Q
 67 16 print(t.__name__, t)

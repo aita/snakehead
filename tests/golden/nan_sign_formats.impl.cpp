@@ -19,6 +19,7 @@ import math;
 
 namespace snk::nan_sign_formats {
 
+namespace py = snakehead;
 using py::list, py::str;
 
 constexpr const char* snk_file_ = "nan_sign_formats.py";

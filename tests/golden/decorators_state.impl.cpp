@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::decorators_state {
 
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str;
+
 constexpr const char* snk_file_ = "decorators_state.py";
 
 fn<Int(Int)> deco_closure_0::operator()(fn<Int(Int)> f)

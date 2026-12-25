@@ -28,7 +28,8 @@ import threading;
 
 namespace snk::threads_reading {
 
-using py::Optional, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytes, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "threads_reading.py";
 
@@ -195,7 +196,6 @@ void main()
         for (std::int64_t ZuZu58_15 = 0; ZuZu58_15 < 3; ) {  SNK_GC_POLL(58);
             const std::int64_t ZuZu58_15_end_1 = py::range_block_end(ZuZu58_15, 3, 1);
             for (; ZuZu58_15 < ZuZu58_15_end_1; ZuZu58_15++) {  SNK_GC();
-                // L58: [Pieces(f) for _ in range(3)]
                 Pieces* pieces_1 = py::init_rooted(py::make<Pieces>(), f);  SNK_CHECK(58);
                 comp.append(pieces_1);
             }
@@ -223,8 +223,6 @@ void main()
         const bool pieces_own_1 = pieces.unshared();
         const bool comp_own_1 = comp_2.unshared();
         for (bytes b : pieces.each_asked(pieces_own_1)) {  SNK_KEEP(b); SNK_GC_POLL(66);
-            // L66: b.decode() for b in pieces) == sorted(data[i : i + 10].decode() for i in
-            //         range(0, len(data), 10)))
             str tmp_3 = b.decode_utf8();  SNK_CHECK(66);
             comp_2.append(tmp_3, py::Asked{comp_own_1});
         }
@@ -232,7 +230,6 @@ void main()
         comp_2.sort(false);  SNK_GC();
         list<str> comp_3;  SNK_KEEP(comp_3);
         const bool comp_own_1_2 = comp_3.unshared();
-        // L66: (data[i : i + 10].decode() for i in range(0, len(data), 10)))
         Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
         Int i_to_1 = py::len(data);  SNK_KEEP(i_to_1);
         std::int64_t i_a_1 = 0;
@@ -246,7 +243,6 @@ void main()
             Int i_big_1;  SNK_KEEP(i_big_1);
             for (; i_range_1.next(i_big_1); ) {
                         SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(66);
-                // L66: data[i : i + 10].decode() for i in range(0, len(data), 10)))
                 str tmp_4 = data.slice(i_big_1, i_big_1.value() + 10).decode_utf8();  SNK_CHECK(66);
                 comp_3.append(tmp_4, py::Asked{comp_own_1_2});
             }
@@ -255,7 +251,6 @@ void main()
             for (std::int64_t i_2 = i_a_1; i_2 < i_b_1; ) {  SNK_GC_POLL(66);
                 const std::int64_t i_end_1_2 = py::range_block_end(i_2, i_b_1, 10);
                 for (; i_2 < i_end_1_2; i_2 += 10) {  SNK_GC();
-                    // L66: data[i : i + 10].decode() for i in range(0, len(data), 10)))
                     str tmp_5 = data.slice(i_2, i_2 + 10).decode_utf8();  SNK_CHECK(66);
                     comp_3.append(tmp_5, py::Asked{comp_own_1_2});
                 }
@@ -291,7 +286,6 @@ void main()
         for (std::int64_t who = 1; who < 4; ) {  SNK_GC_POLL(69);
             const std::int64_t who_end_1 = py::range_block_end(who, 4, 1);
             for (; who < who_end_1; who++) {  SNK_GC();
-                // L69: [Appends(g, who) for who in range(1, 4)]
                 Appends* appends_1 = py::init_rooted(py::make<Appends>(), g, py::small(who));
                         SNK_CHECK(69);
                 comp_4.append(appends_1);
@@ -312,7 +306,6 @@ void main()
         for (std::int64_t ZuZu75_18 = 0; ZuZu75_18 < 900; ) {  SNK_GC_POLL(75);
             const std::int64_t ZuZu75_18_end_1 = py::range_block_end(ZuZu75_18, 900, 1);
             for (; ZuZu75_18 < ZuZu75_18_end_1; ZuZu75_18++) {  SNK_GC();
-                // L75: [g.read(9) for _ in range(900)]
                 bytes read_2 = g->read(Optional<Int>{py::some, 9});  SNK_CHECK(75);
                 comp_5.append(read_2);
             }
@@ -323,7 +316,6 @@ void main()
         list<Int> comp_6;  SNK_KEEP(comp_6);
         const bool comp_own_1_3 = comp_6.unshared();
         for (std::int64_t who_2 = 1; who_2 < 4; who_2++) {  SNK_GC();
-            // L76: [records.count(bytes([who]) * 9) for who in range(1, 4)])
             bytes tmp_7 = bytes::of_ints(list<Int>{who_2});  SNK_KEEP(tmp_7); SNK_CHECK(76);
             bytes value_1 = tmp_7 * 9;  SNK_KEEP(value_1); SNK_DROP(tmp_7); SNK_CHECK(76);
             comp_6.append(records.count(value_1), py::Asked{comp_own_1_3});  SNK_DROP(value_1);

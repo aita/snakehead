@@ -14,7 +14,7 @@ f 43 54 5 scale
 f 64 71 9 shift
 file constrained_default.impl.cpp constrained_default.py
 0 19 main()
-21 13 def main() -> None:
-26 14 print(scale([1, 2, 3]), scale([1.5], 3), scale([4], k=0))
-33 15 print(shift(1, 2), shift(1.5, 2.0, 2), shift(2, 3, label="t"))
-f 22 37 13 main
+24 13 def main() -> None:
+29 14 print(scale([1, 2, 3]), scale([1.5], 3), scale([4], k=0))
+36 15 print(shift(1, 2), shift(1.5, 2.0, 2), shift(2, 3, label="t"))
+f 25 40 13 main

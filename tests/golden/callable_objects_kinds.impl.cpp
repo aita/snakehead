@@ -20,7 +20,9 @@ import abc;
 
 namespace snk::callable_objects_kinds {
 
-using py::BaseException, py::NotImplementedError, py::dict, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator,
+        py::NotImplementedError, py::dict, py::fn, py::list, py::none, py::str;
 
 // L6: def __call__(self, a: int, b: int) -> int:
 Int Op::snk_u_ZuZucall_Zu(Int a, Int b)
@@ -297,7 +299,6 @@ void g(std::variant<Dbl*, Prop*> x)
     // L46: print([i for i in x.items()], sum(x.items()))
     list<Int> comp;  SNK_KEEP(comp);
     Int i_2;  SNK_KEEP(i_2);
-    // L46: [i for i in x.items()], sum(x.items()))
     Iterator<Int>* value_2;
     if (x.index() == 0) {
         Iterator<Int>* items_3 = (*std::get_if<0>(&x))->items();
@@ -319,7 +320,6 @@ void g(std::variant<Dbl*, Prop*> x)
     } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(46);
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     Int elt;  SNK_KEEP(elt);
-    // L46: x.items()))
     Iterator<Int>* value_3;
     if (x.index() == 0) {
         Iterator<Int>* items_5 = (*std::get_if<0>(&x))->items();
@@ -360,6 +360,7 @@ void main()
     py::stack<Box<Int>> box_obj_3;  SNK_KEEP(box_obj_3);
     dict<str, Op*> ops = dict<str, Op*>{{"+", py::make<Plus>()}, {"*", py::make<Times>()}};
             SNK_KEEP(ops);
+    // L49: for k, op in ops.items():
     {
         auto&& held = ops.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
@@ -380,7 +381,6 @@ void main()
     Iterator<Int>* taken52_15 = py::make<Gen>()->snk_u_ZuZucall_Zu(4);  SNK_CHECK(52);
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
-    // L52: Gen()(4)))
     Iterator<Int>* generator_1 = taken52_15;  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(52);
         comp.append(elt);

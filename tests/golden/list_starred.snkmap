@@ -7,51 +7,51 @@ file list_starred.cppm list_starred.py
 76 22 def count(n: int) -> Iterator[int]:
 file list_starred.impl.cpp list_starred.py
 0 221 main()
-g 31
-g 43
-g 56
-74 23 for i in range(n):
-78 24 print("give", i)
-80 25 yield i
-c 65 89 22 count
-116 17 def grow(xs: list[int]) -> int:
-118 18 xs.append(99)
-119 19 return len(xs)
-123 28 def chain(n: int) -> list[int]:
-128 29 return [] if n == 0 else [*chain(n - 1), n]
-f 124 148 28 chain
-151 37 def side(xs: list[int], n: int) -> list[int]:
-155 38 print("side", n)
-156 39 xs.append(n)
-157 40 return xs
-f 152 158 37 side
-161 43 def parts() -> None:
-165 44 xs = [1]
-167 45 print([[y for y in xs], *[side(xs, 2)], [y + 1 for y in xs], *([z] for z in xs)])
-203 47 [*side(xs, 3), *side(xs, 4), len(xs), *xs],
-224 48 [len([*xs, 1]), *[1, *[2, *[3, *xs]]]],
-240 46 print(
-242 50 cs = [C(5)]
-244 51 items: list[A] = [A(1), *cs]
-253 52 print(items, [A(3), *cs], [*cs, A(4)])
-f 162 271 43 parts
-274 55 def many(xs: list[int]) -> int:
-423 57 [
-565 56 return len(
-f 275 566 55 many
-569 203 def main() -> None:
-588 204 parts()
-590 205 print(many([1, 2]))
-592 206 xs = [1, 2]
-594 207 print([0, *xs, 3], [*xs], [*xs, *xs, 7, 8, *xs], [*xs, grow(xs)], [grow(xs), *xs])
-617 208 ys = [*xs]
-620 209 ys.append(5)
-622 210 print(xs, ys, [*range(3), 10], [*(4, 5)], [*"ab", "c"], [*{"k": 1, "l": 2}])
-665 211 print([*count(2), 7, *count(1)], chain(5), [*(x + 1 for x in xs), 0])
-697 212 items: list[A | B] = [A(1), *[B("b")], *[A(2)]]
-708 213 some: list[int | None] = [None, *xs]
-717 214 print(items, some, [[1], *[[2, 3]]], sum([1, *xs]))
-725 215 for v in [*xs, 1000]:
-729 216 print(v, end=" ")
-732 217 print()
-f 570 733 203 main
+g 32
+g 44
+g 57
+75 23 for i in range(n):
+79 24 print("give", i)
+81 25 yield i
+c 66 90 22 count
+117 17 def grow(xs: list[int]) -> int:
+119 18 xs.append(99)
+120 19 return len(xs)
+124 28 def chain(n: int) -> list[int]:
+129 29 return [] if n == 0 else [*chain(n - 1), n]
+f 125 147 28 chain
+150 37 def side(xs: list[int], n: int) -> list[int]:
+154 38 print("side", n)
+155 39 xs.append(n)
+156 40 return xs
+f 151 157 37 side
+160 43 def parts() -> None:
+164 44 xs = [1]
+166 45 print([[y for y in xs], *[side(xs, 2)], [y + 1 for y in xs], *([z] for z in xs)])
+198 47 [*side(xs, 3), *side(xs, 4), len(xs), *xs],
+215 48 [len([*xs, 1]), *[1, *[2, *[3, *xs]]]],
+227 46 print(
+229 50 cs = [C(5)]
+231 51 items: list[A] = [A(1), *cs]
+239 52 print(items, [A(3), *cs], [*cs, A(4)])
+f 161 255 43 parts
+258 55 def many(xs: list[int]) -> int:
+407 57 [
+549 56 return len(
+f 259 550 55 many
+553 203 def main() -> None:
+572 204 parts()
+574 205 print(many([1, 2]))
+576 206 xs = [1, 2]
+578 207 print([0, *xs, 3], [*xs], [*xs, *xs, 7, 8, *xs], [*xs, grow(xs)], [grow(xs), *xs])
+599 208 ys = [*xs]
+602 209 ys.append(5)
+604 210 print(xs, ys, [*range(3), 10], [*(4, 5)], [*"ab", "c"], [*{"k": 1, "l": 2}])
+643 211 print([*count(2), 7, *count(1)], chain(5), [*(x + 1 for x in xs), 0])
+672 212 items: list[A | B] = [A(1), *[B("b")], *[A(2)]]
+683 213 some: list[int | None] = [None, *xs]
+691 214 print(items, some, [[1], *[[2, 3]]], sum([1, *xs]))
+699 215 for v in [*xs, 1000]:
+703 216 print(v, end=" ")
+706 217 print()
+f 554 707 203 main

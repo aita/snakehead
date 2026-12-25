@@ -19,6 +19,7 @@ import heapq;
 
 namespace snk::std_heapq_max {
 
+namespace py = snakehead;
 using py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_heapq_max.py";
@@ -84,7 +85,6 @@ void main()
     for (std::int64_t ZuZu33_10 = 0; ZuZu33_10 < 4; ) {  SNK_GC_POLL(33);
         const std::int64_t ZuZu33_10_end_1 = py::range_block_end(ZuZu33_10, 4, 1);
         for (; ZuZu33_10 < ZuZu33_10_end_1; ZuZu33_10++) {  SNK_GC();
-            // L33: [heapq.heappop_max(tasks) for _ in range(4)])
             std::pair<Int, str> heappop_max_4 =
                     ::snk::heapq::heappop_max<std::pair<Int, str>>(tasks);  SNK_CHECK(33);
             comp.append(heappop_max_4);

@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::range_reversed_big {
 
+namespace py = snakehead;
+using py::Generator, py::Int, py::list;
+
 constexpr const char* snk_file_ = "range_reversed_big.py";
 
 gen::gen(Int a, Int z) : a(a), z(z) {}
@@ -120,7 +123,6 @@ list<Int> by(Int a, Int z)
 
     // L16: return [i for i in reversed(range(a, z, 3))] + [i for i in reversed(range(z, a, -3))]
     list<Int> comp;
-    // L16: [i for i in reversed(range(a, z, 3))] + [i for i in reversed(range(z, a, -3))]
     Int i_from_1 = a;
     Int i_to_1 = z;
     Int i_by_1 = Int(3);
@@ -151,7 +153,6 @@ list<Int> by(Int a, Int z)
                 SNK_GC();
     }
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    // L16: [i for i in reversed(range(z, a, -3))]
     Int i_from_1_2 = z;  SNK_KEEP(i_from_1_2); SNK_DROP(z);
     Int i_to_1_2 = a;  SNK_KEEP(i_to_1_2); SNK_DROP(a);
     Int i_by_1_2 = Int(-3);  SNK_KEEP(i_by_1_2);
@@ -395,7 +396,6 @@ void main()
     list<Int> xs{1, 2, 3};  SNK_KEEP(xs);
     // L55: print([xs[i] for i in reversed(range(len(xs)))])
     list<Int> comp_3;  SNK_KEEP(comp_3);
-    // L55: [xs[i] for i in reversed(range(len(xs)))])
     Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
     Int i_to_1_2 = py::len(xs);  SNK_KEEP(i_to_1_2);
     Int i_by_1_2 = Int(1);  SNK_KEEP(i_by_1_2);

@@ -20,6 +20,9 @@ import snakehead;
 
 namespace snk::composed_names {
 
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::str;
+
 constexpr const char* snk_file_ = "composed_names.py";
 
 Foo_gen::Foo_gen(Foo* self) : self(self) {}

@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::str_repr_family {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "str_repr_family.py";
 

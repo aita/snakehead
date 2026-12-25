@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::assignment_expr_comprehensions {
 
-using py::dict, py::fn, py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "assignment_expr_comprehensions.py";
 
@@ -34,7 +35,7 @@ Int lambda_closure_0::operator()(Int q)
     SNK_DEF("<lambda>", 23, Int);
 
     Int r;
-    // L23: (r := -q) + r))
+    // L23: (r := -q) + r
     r = -q;
     return r + r;
 }
@@ -59,7 +60,6 @@ void main()
     for (std::int64_t x = 0; x < 6; ) {  SNK_GC_POLL(12);
         const std::int64_t x_end_1 = py::range_block_end(x, 6, 1);
         for (; x < x_end_1; x++) {  SNK_GC();
-            // L12: [y for x in range(6) if (y := f(x)) % 2 == 0], y)
             y = assignment_expr_comprehensions::f(py::small(x));  SNK_KEEP(held);
             if (static_cast<std::int64_t>(y.low_bits() & 1ULL) == 0) {
                 comp.append(y);
@@ -73,7 +73,6 @@ void main()
     {
         auto&& held_2 = list<Int>{1, 2, 3};  SNK_KEEP(held_2);
         for (Int v : held_2) {  SNK_KEEP(v); SNK_GC_POLL(14);
-            // L14: [total := total + v for v in [1, 2, 3]], total)
             total = total + v;  SNK_KEEP(total);
             comp_2.append(total);
         }
@@ -85,7 +84,6 @@ void main()
     {
         auto&& held_3 = list<Int>{1, 2, 3, 4};  SNK_KEEP(held_3);
         for (Int v_2 : held_3) {  SNK_KEEP(v_2); SNK_GC_POLL(16);
-            // L16: any((last := v) > 2 for v in [1, 2, 3, 4]), last)
             last = v_2;  SNK_KEEP(last);
             if (last > 2) {
                 comp_3 = true;
@@ -99,7 +97,6 @@ void main()
     {
         auto&& held_4 = list<Int>{1, 2, 3, 4};  SNK_KEEP(held_4);
         for (Int v_3 : held_4) {  SNK_KEEP(v_3); SNK_GC_POLL(17);
-            // L17: all((last := v) < 3 for v in [1, 2, 3, 4]), last)
             last = v_3;  SNK_KEEP(last);
             if (!(last < 3)) {
                 comp_4 = false;
@@ -113,7 +110,6 @@ void main()
     for (std::int64_t v_4 = 0; v_4 < 3; ) {  SNK_GC_POLL(18);
         const std::int64_t v_end_1 = py::range_block_end(v_4, 3, 1);
         for (; v_4 < v_end_1; v_4++) {  SNK_GC();
-            // L18: {(k := v): k + 1 for v in range(3)}, k)
             k = py::small(v_4);  SNK_KEEP(held);
             comp_5.set(k, k.value() + 1);
         }
@@ -128,7 +124,6 @@ void main()
             for (std::int64_t a = 0; a < 3; ) {  SNK_GC_POLL(19);
                 const std::int64_t a_end_1 = py::range_block_end(a, 3, 1);
                 for (; a < a_end_1; a++) {  SNK_GC();
-                    // L19: [(j := a * b) for a in range(3)] for b in range(3)], j)
                     j = py::small(a * b);  SNK_KEEP(held);
                     comp_7.append(j);
                 }
@@ -142,7 +137,6 @@ void main()
     {
         auto&& held_5 = list<Int>{1, 2, 3};  SNK_KEEP(held_5);
         for (Int t0 : held_5) {  SNK_KEEP(t0); SNK_GC_POLL(20);
-            // L20: t := t0) for t0 in [1, 2, 3]), t)
             t = t0;  SNK_KEEP(held);
             sum_of_comp += t;  SNK_KEEP(sum_of_comp);
         }
@@ -176,7 +170,6 @@ void main()
     // L29: print([w for w in words if (ln := len(w)) > 1 and ln < 3], ln)
     list<str> comp_8;  SNK_KEEP(comp_8);
     for (str w : words) {  SNK_KEEP(w); SNK_POLL(29);
-        // L29: [w for w in words if (ln := len(w)) > 1 and ln < 3], ln)
         ln = py::len(w);  SNK_KEEP(held);
         if (ln > 1 && ln < 3) {  SNK_GC();
             comp_8.append(w);

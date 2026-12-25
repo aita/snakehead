@@ -20,6 +20,9 @@ import snakehead;
 
 namespace snk::features_params_calls {
 
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str, py::tuple_of;
+
 constexpr const char* snk_file_ = "features_params_calls.py";
 
 // L86: def __init__(self, prefix: str) -> None:

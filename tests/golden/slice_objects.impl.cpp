@@ -23,7 +23,9 @@ import snakehead_slice;
 
 namespace snk::slice_objects {
 
-using py::Optional, py::ValueError, py::bytearray, py::bytes, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::bytearray, py::bytes, py::list, py::none, py::str,
+        py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "slice_objects.py";
@@ -225,18 +227,15 @@ void show(::snk::snakehead_slice::slice* s)
     Int part_range_stop = std::get<1>(part_range);  SNK_KEEP(part_range_stop); SNK_GC();
     Int part_range_step = std::get<2>(part_range);  SNK_KEEP(part_range_step); SNK_GC();
     if (part_range_step == 0) {
-        // L42: [i for i in range(*s.indices(6))])
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("range() arg 3 must not be zero"))),
                 42);
     }
             SNK_DROP(slice_1, slice_2, part_range);
-    // L42: [i for i in range(*s.indices(6))])
     Int floordiv_1{};
     SNK_REQUIRE(py::own::floordiv<1>(
             py::own::sub<1>(py::own::add<1>(part_range_stop - part_range_start, part_range_step),
             part_range_step > 0 ? Int(1) : Int(0 - 1)), part_range_step, floordiv_1), 42);
     Int part_range_count = floordiv_1;
-    // L42: [i for i in range(*s.indices(6))])
     Int part_range_at_42_80_from_1 = Int(0);  SNK_KEEP(part_range_at_42_80_from_1);
     Int part_range_at_42_80_to_1 = part_range_count;  SNK_KEEP(part_range_at_42_80_to_1);
     std::int64_t part_range_at_42_80_a_1 = 0;
@@ -341,20 +340,17 @@ void every()
                 Int part_range_stop = std::get<1>(part_range);  SNK_KEEP(part_range_stop);
                 Int part_range_step = std::get<2>(part_range);  SNK_KEEP(part_range_step);
                 if (part_range_step == 0) {
-                    // L60: [xs[i] for i in range(*k.indices(5))]
                     SNK_RAISE(py::exception_with<ValueError>(
                             py::box(str("range() arg 3 must not be zero"))), 60);
                 }
                         SNK_DROP(part_range, part_slice, part_slice_bounds, part_sliced);
                         SNK_DROP(part_sliced_result);
-                // L60: [xs[i] for i in range(*k.indices(5))]
                 Int floordiv_1{};
                 SNK_REQUIRE(py::own::floordiv<1>(
                         py::own::sub<1>(py::own::add<1>(part_range_stop - part_range_start,
                         part_range_step), part_range_step > 0 ? Int(1) : Int(0 - 1)),
                         part_range_step, floordiv_1), 60);
                 Int part_range_count = floordiv_1;
-                // L60: [xs[i] for i in range(*k.indices(5))]
                 Int part_range_at_60_46_from_1 = Int(0);  SNK_KEEP(part_range_at_60_46_from_1);
                 Int part_range_at_60_46_to_1 = part_range_count;
                         SNK_KEEP(part_range_at_60_46_to_1);
@@ -375,7 +371,6 @@ void every()
                                 SNK_KEEP_MOVED(part_range_at_60_46_range_1); SNK_GC_POLL(60);
                         Int i = py::own::add<2>(part_range_start,
                                 part_range_at_60_46_big_1 * part_range_step);
-                        // L60: [xs[i] for i in range(*k.indices(5))]
                         Int item_1{};
                         SNK_REQUIRE(xs.item(i, item_1), 60);
                         comp.append(item_1);
@@ -390,7 +385,6 @@ void every()
                                 part_range_at_60_46++) {  SNK_GC();
                             Int i = py::own::add<2>(part_range_start,
                                     Int(part_range_at_60_46) * part_range_step);
-                            // L60: [xs[i] for i in range(*k.indices(5))]
                             Int item_2{};
                             SNK_REQUIRE(xs.item(i, item_2), 60);
                             comp.append(item_2);
@@ -413,7 +407,6 @@ void every()
                         SNK_DROP(part_slice_bounds_2, part_sliced_2); SNK_CHECK(61);
                 list<str> comp_2;  SNK_KEEP(comp_2);
                 for (Int x : got) {  SNK_KEEP(x); SNK_GC_POLL(61);
-                    // L61: [str(x) for x in got])
                     str tmp_1 = py::to_str(x);  SNK_CHECK(61);
                     comp_2.append(tmp_1);
                 }

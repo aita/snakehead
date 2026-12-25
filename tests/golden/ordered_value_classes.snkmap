@@ -14,34 +14,34 @@ f 90 106 34 largest
 f 110 118 42 three
 121 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
 file ordered_value_classes.impl.cpp ordered_value_classes.py
-g 25
-g 31
-37 12 def __lt__(self, o: "P") -> bool:
-39 13 return self.n > o.n
-43 15 def __le__(self, o: "P") -> bool:
-45 16 return self.n >= o.n
-49 18 def __gt__(self, o: "P") -> bool:
-51 19 return self.n < o.n
-55 21 def __ge__(self, o: "P") -> bool:
-57 22 return self.n <= o.n
-g 61
-g 67
-73 30 def __lt__(self, o: "Q") -> bool:
-75 31 return self.n > o.n
-79 25 @total_ordering
-f 80 84 25 __le__
-f 88 92 25 __gt__
-f 96 100 25 __ge__
-102 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
-f 103 107 47 <lambda>
-f 110 114 47 <lambda>
-f 117 121 47 <lambda>
-f 124 128 47 <lambda>
-f 131 135 47 <lambda>
-f 138 142 47 <lambda>
-145 3 from functools import total_ordering
-150 46 ps, qs = [P(1), P(3), P(2)], [Q(1), Q(3), Q(2)]
-156 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
-179 48 print(three(P(1), P(2)), three(Q(1), Q(1)), P(1) < P(2), Q(1) <= Q(2))
-f 146 186 1 <module>
-190 3 from functools import total_ordering
+g 26
+g 32
+38 12 def __lt__(self, o: "P") -> bool:
+40 13 return self.n > o.n
+44 15 def __le__(self, o: "P") -> bool:
+46 16 return self.n >= o.n
+50 18 def __gt__(self, o: "P") -> bool:
+52 19 return self.n < o.n
+56 21 def __ge__(self, o: "P") -> bool:
+58 22 return self.n <= o.n
+g 62
+g 68
+74 30 def __lt__(self, o: "Q") -> bool:
+76 31 return self.n > o.n
+80 25 @total_ordering
+f 81 85 25 __le__
+f 89 93 25 __gt__
+f 97 101 25 __ge__
+103 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
+f 104 108 47 <lambda>
+f 111 115 47 <lambda>
+f 118 122 47 <lambda>
+f 125 129 47 <lambda>
+f 132 136 47 <lambda>
+f 139 143 47 <lambda>
+146 3 from functools import total_ordering
+151 46 ps, qs = [P(1), P(3), P(2)], [Q(1), Q(3), Q(2)]
+157 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
+180 48 print(three(P(1), P(2)), three(Q(1), Q(1)), P(1) < P(2), Q(1) <= Q(2))
+f 147 187 1 <module>
+191 3 from functools import total_ordering

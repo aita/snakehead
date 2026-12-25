@@ -18,7 +18,8 @@ import struct_;
 
 namespace snk::bytes_words_small {
 
-using py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::bytearray, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "bytes_words_small.py";
 
@@ -37,8 +38,6 @@ void read(bytes data, Int i)
         if (0 <= i && 0 <= py::small(py::len(data).value() - 2) - i) {
             part_struct_at = i;  SNK_KEEP(part_struct_at);
         } else {
-            // L8: struct.unpack_from("<H", data, i)[0], struct.unpack_from(">h", data, i)[0],
-            //         struct.unpack_from("<bB", data, i))
             Int _start_1 = ::snk::struct_::_start(py::len(data), i, 2);  SNK_CHECK(8);
             part_struct_at =
                     py::small(static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL));
@@ -50,7 +49,6 @@ void read(bytes data, Int i)
         if (0 <= i && 0 <= py::small(py::len(data).value() - 2) - i) {
             part_struct_at_2 = i;  SNK_KEEP(part_struct_at_2);
         } else {
-            // L8: struct.unpack_from(">h", data, i)[0], struct.unpack_from("<bB", data, i))
             Int _start_2 = ::snk::struct_::_start(py::len(data), i, 2);  SNK_CHECK(8);
             part_struct_at_2 =
                     py::small(static_cast<std::int64_t>(_start_2.low_bits() & 281474976710655ULL));
@@ -62,13 +60,11 @@ void read(bytes data, Int i)
         if (0 <= i && 0 <= py::small(py::len(data).value() - 2) - i) {
             part_struct_at_3 = i;  SNK_KEEP(part_struct_at_3);
         } else {
-            // L8: struct.unpack_from("<bB", data, i))
             Int _start_3 = ::snk::struct_::_start(py::len(data), i, 2);  SNK_CHECK(8);
             part_struct_at_3 =
                     py::small(static_cast<std::int64_t>(_start_3.low_bits() & 281474976710655ULL));
                     SNK_KEEP(part_struct_at_3);
         }
-        // L8: struct.unpack_from("<bB", data, i))
         Int tmp_1 = py::structs::read_int(data, part_struct_at_3, 1, true);
         Int tmp_2 = py::structs::read_uint(data, part_struct_at_3 + 1, 1, true);
         std::pair<Int, Int> part_struct_struct = std::pair<Int, Int>{tmp_1, tmp_2};
@@ -79,8 +75,6 @@ void read(bytes data, Int i)
         if (0 <= i && 0 <= py::small(py::len(data).value() - 4) - i) {
             part_struct_at_4 = i;  SNK_KEEP(part_struct_at_4);
         } else {
-            // L9: struct.unpack_from("<i", data, i)[0], struct.unpack_from(">i", data, i)[0],
-            //         struct.unpack_from("<I", data, i)[0])
             Int _start_4 = ::snk::struct_::_start(py::len(data), i, 4);  SNK_CHECK(9);
             part_struct_at_4 =
                     py::small(static_cast<std::int64_t>(_start_4.low_bits() & 281474976710655ULL));
@@ -92,7 +86,6 @@ void read(bytes data, Int i)
         if (0 <= i && 0 <= py::small(py::len(data).value() - 4) - i) {
             part_struct_at_5 = i;  SNK_KEEP(part_struct_at_5);
         } else {
-            // L9: struct.unpack_from(">i", data, i)[0], struct.unpack_from("<I", data, i)[0])
             Int _start_5 = ::snk::struct_::_start(py::len(data), i, 4);  SNK_CHECK(9);
             part_struct_at_5 =
                     py::small(static_cast<std::int64_t>(_start_5.low_bits() & 281474976710655ULL));
@@ -104,7 +97,6 @@ void read(bytes data, Int i)
         if (0 <= i && 0 <= py::small(py::len(data).value() - 4) - i) {
             part_struct_at_6 = i;  SNK_KEEP(part_struct_at_6);
         } else {
-            // L9: struct.unpack_from("<I", data, i)[0])
             Int _start_6 = ::snk::struct_::_start(py::len(data), i, 4);  SNK_CHECK(9);
             part_struct_at_6 =
                     py::small(static_cast<std::int64_t>(_start_6.low_bits() & 281474976710655ULL));
@@ -126,8 +118,6 @@ void read(bytes data, Int i)
     if (0 <= i && 0 <= py::small(py::len(data).value() - 2) - i) {
         part_bytes_word = py::structs::read_uint(data, i, 2, true).value();
     } else {
-        // L12: int.from_bytes(data[i : i + 2], "little"), int.from_bytes(data[i : i + 2], "big",
-        //         signed=True),
         Int tmp_4 = py::int_from_bytes(data.slice(i, i + 2), "little", false);
                 SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
         part_bytes_word = static_cast<std::int64_t>(tmp_4.low_bits() & 65535ULL);
@@ -143,8 +133,6 @@ void read(bytes data, Int i)
     if (0 <= i && 0 <= py::small(py::len(data).value() - 3) - i) {
         part_bytes_word_3 = py::structs::read_uint(data, i, 3, false).value();
     } else {
-        // L13: int.from_bytes(data[i : i + 3], "big"), int.from_bytes(data[i : i + 4], "little",
-        //         signed=True))
         Int tmp_5 = py::int_from_bytes(data.slice(i, i + 3), "big", false);
                 SNK_KEEP(tmp_5); SNK_CHECK_GC(13);
         part_bytes_word_3 = static_cast<std::int64_t>(tmp_5.low_bits() & 16777215ULL);

@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::uncaught {
 
-using py::BaseException;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::str;
 
 constexpr const char* snk_file_ = "uncaught.py";
 

@@ -20,7 +20,9 @@ import snakehead;
 
 namespace snk::generator_sources {
 
-using py::dict, py::fn, py::set, py::tuple_of;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::dict, py::fn, py::list, py::set, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "generator_sources.py";
 
@@ -168,7 +170,7 @@ str lambda_closure_5::operator()(Int x, str y)
 {
     SNK_DEF("<lambda>", 33, str);  SNK_ROOTS((str) value_1);
 
-    // L33: str(x) + y, e, s(5))))
+    // L33: str(x) + y
     str value_1 = py::format(x, y);  SNK_KEEP(value_1); SNK_CHECK_GC(33);
     return value_1;
 }
@@ -286,7 +288,6 @@ void snk_h_top()
     // L16: print(list(zip(c(2), s(2))), list(zip(s(2), c(3), c(3))))
     list<std::pair<Int, str>> comp;  SNK_KEEP(comp);
     std::pair<Int, str> elt_4;  SNK_KEEP(elt_4);
-    // L16: zip(c(2), s(2))), list(zip(s(2), c(3), c(3))))
     Generator<Int, py::NoneType, py::NoneType>* snk_u = py::make<generator_sources::c>(2);
     Generator<str, py::NoneType, py::NoneType>* snk_u_1 = py::make<generator_sources::s>(2);
     Iterator<std::pair<Int, str>>* generator_1 = py::zip_iter(snk_u, snk_u_1);
@@ -301,7 +302,6 @@ void snk_h_top()
     } SNK_END_GUARD  SNK_DROP(generator_1, elt_4); SNK_CHECK(16);
     list<std::tuple<str, Int, Int>> comp_2;  SNK_KEEP(comp_2);
     std::tuple<str, Int, Int> elt_5;  SNK_KEEP(elt_5);
-    // L16: zip(s(2), c(3), c(3))))
     Generator<str, py::NoneType, py::NoneType>* snk_u_2 = py::make<generator_sources::s>(2);
     Generator<Int, py::NoneType, py::NoneType>* snk_u_3 = py::make<generator_sources::c>(3);
     Generator<Int, py::NoneType, py::NoneType>* snk_u_4 = py::make<generator_sources::c>(3);
@@ -347,7 +347,6 @@ void snk_h_top()
     // L18: print(list(map(lambda x: x + 1, c(3))), list(filter(lambda x: x > 1, c(4))))
     list<Int> comp_6;  SNK_KEEP(comp_6);
     Int elt_9;  SNK_KEEP(elt_9);
-    // L18: map(lambda x: x + 1, c(3))), list(filter(lambda x: x > 1, c(4))))
     fn<Int(Int)> snk_u_5 = lambda_closure_1{};
     Generator<Int, py::NoneType, py::NoneType>* snk_u_6 = py::make<generator_sources::c>(3);
     Iterator<Int>* generator_3 = py::map_iter(snk_u_5, snk_u_6);  SNK_KEEP(generator_3); SNK_GC();
@@ -361,7 +360,6 @@ void snk_h_top()
     } SNK_END_GUARD  SNK_DROP(generator_3); SNK_CHECK(18);
     list<Int> comp_7;  SNK_KEEP(comp_7);
     Int elt_10;  SNK_KEEP(elt_10);
-    // L18: filter(lambda x: x > 1, c(4))))
     fn<bool(Int)> snk_u_7 = lambda_closure_2{};
     Generator<Int, py::NoneType, py::NoneType>* snk_u_8 = py::make<generator_sources::c>(4);
     Iterator<Int>* generator_4 = py::filter_iter(snk_u_7, snk_u_8);
@@ -452,7 +450,6 @@ void snk_h_top()
     }
     dict<str, Int> comp_14;  SNK_KEEP(comp_14);
     std::pair<str, Int> item20_62;  SNK_KEEP(item20_62);
-    // L20: dict(zip(s(2), c(2))))
     Generator<str, py::NoneType, py::NoneType>* snk_u_12 = py::make<generator_sources::s>(2);
     Generator<Int, py::NoneType, py::NoneType>* snk_u_13 = py::make<generator_sources::c>(2);
     Iterator<std::pair<str, Int>>* generator_5 = py::zip_iter(snk_u_12, snk_u_13);
@@ -526,7 +523,6 @@ void snk_h_top()
     // L27: print([x for x in zip(a, b)])
     list<std::pair<Int, str>> comp_18;  SNK_KEEP(comp_18);
     std::pair<Int, str> x_3;  SNK_KEEP(x_3);
-    // L27: [x for x in zip(a, b)])
     Iterator<std::pair<Int, str>>* generator_6 =
             py::zip_iter(py::borrow(generator_sources::a), py::borrow(generator_sources::b));
             SNK_KEEP(generator_6); SNK_GC();
@@ -539,7 +535,6 @@ void snk_h_top()
     //         c(3))))
     list<Int> comp_19;  SNK_KEEP(comp_19);
     Int elt_19;  SNK_KEEP(elt_19);
-    // L28: map(lambda x: x * 2, c(2))), list(enumerate(c(2), 5)), list(filter(None, c(3))))
     fn<Int(Int)> snk_u_14 = lambda_closure_4{};
     Generator<Int, py::NoneType, py::NoneType>* snk_u_15 = py::make<generator_sources::c>(2);
     Iterator<Int>* generator_7 = py::map_iter(snk_u_14, snk_u_15);  SNK_KEEP(generator_7); SNK_GC();
@@ -563,7 +558,6 @@ void snk_h_top()
             SNK_KEEP(counted28_45); SNK_DROP(c_15); SNK_CHECK(28);
     list<Int> comp_21;  SNK_KEEP(comp_21);
     Int elt_21;  SNK_KEEP(elt_21);
-    // L28: filter(None, c(3))))
     Iterator<Int>* generator_8 = py::filter_true(py::make<generator_sources::c>(3));
             SNK_KEEP(generator_8); SNK_GC();
     SNK_TRY {
@@ -602,7 +596,6 @@ void snk_h_top()
     // L33: print(list(map(lambda x, y: str(x) + y, e, s(5))))
     list<str> comp_22;  SNK_KEEP(comp_22);
     str elt_22;  SNK_KEEP(elt_22);
-    // L33: map(lambda x, y: str(x) + y, e, s(5))))
     fn<str(Int, str)> snk_u_16 = lambda_closure_5{};  SNK_KEEP(snk_u_16);
     Iterator<Int>* snk_u_17 = generator_sources::e;  SNK_KEEP(snk_u_17);
     Generator<str, py::NoneType, py::NoneType>* snk_u_18 = py::make<generator_sources::s>(5);
@@ -624,7 +617,6 @@ void snk_h_top()
     // L41: print(list(map(lambda x, y: x + y, held, one())), next(held, -1))
     list<Int> comp_23;  SNK_KEEP(comp_23);
     Int elt_23;  SNK_KEEP(elt_23);
-    // L41: map(lambda x, y: x + y, held, one())), next(held, -1))
     fn<Int(Int, Int)> snk_u_19 = lambda_closure_6{};  SNK_KEEP(snk_u_19);
     Iterator<Int>* snk_u_20 = generator_sources::held;  SNK_KEEP(snk_u_20);
     list<Int> one_1 = generator_sources::one();  SNK_CHECK(41);
@@ -641,7 +633,6 @@ void snk_h_top()
     // L43: print(list(zip(held, one(), c(2))), list(held))
     list<std::tuple<Int, Int, Int>> comp_24;  SNK_KEEP(comp_24);
     std::tuple<Int, Int, Int> elt_24;  SNK_KEEP(elt_24);
-    // L43: zip(held, one(), c(2))), list(held))
     Iterator<Int>* snk_u_22 = generator_sources::held;  SNK_KEEP(snk_u_22);
     list<Int> one_2 = generator_sources::one();  SNK_CHECK(43);
     Iterator<Int>* snk_u_23 = py::iter_list(one_2);  SNK_KEEP(snk_u_23); SNK_GC();
@@ -660,7 +651,6 @@ void snk_h_top()
     } SNK_END_GUARD  SNK_DROP(generator_12, elt_24); SNK_CHECK(43);
     list<Int> comp_25;  SNK_KEEP(comp_25);
     Int elt_25;  SNK_KEEP(elt_25);
-    // L43: held))
     Iterator<Int>* generator_13 = generator_sources::held;  SNK_KEEP(generator_13);
     while (generator_13->next(elt_25)) {  SNK_KEEP(elt_25); SNK_GC_POLL(43);
         comp_25.append(elt_25);

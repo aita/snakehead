@@ -19,7 +19,8 @@ import json.decoder;
 
 namespace snk::std_json {
 
-using py::Int, py::ValueError, py::dict, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_json.py";
 
@@ -52,7 +53,6 @@ double total(Any x)
         // L17: return sum([total(y) for y in x], 0.0)
         double sum_of_comp = 0.0;
         double low_of_comp = 0.0;
-        // L17: [total(y) for y in x], 0.0)
         list<Any> tmp_3 = py::unbox_list(x, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(17);
         for (Any y : tmp_3) {  SNK_KEEP(y); SNK_GC_POLL(17);
             double item_of_comp = std_json::total(y);  SNK_CHECK(17);
@@ -75,7 +75,6 @@ double total(Any x)
         // L19: return sum([total(y) for y in x.values()], 0.0)
         double sum_of_comp_2 = 0.0;
         double low_of_comp_2 = 0.0;
-        // L19: [total(y) for y in x.values()], 0.0)
         dict<str, Any> tmp_4 = py::unbox_dict(x, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(19);
         {
             auto&& held = tmp_4.values();  SNK_KEEP(held); SNK_GC();

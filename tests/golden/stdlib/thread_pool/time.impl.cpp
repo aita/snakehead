@@ -28,6 +28,9 @@ import snakehead;
 
 namespace snk::time {
 
+namespace py = snakehead;
+using py::Int;
+
 // L41: def monotonic() -> float:
 // monotonic() -> float
 //

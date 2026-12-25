@@ -19,7 +19,8 @@ import snakehead_sys;
 
 namespace snk::std_sys {
 
-using py::SystemExit;
+namespace py = snakehead;
+using py::Int, py::SystemExit, py::fn, py::str;
 
 constexpr const char* snk_file_ = "std_sys.py";
 

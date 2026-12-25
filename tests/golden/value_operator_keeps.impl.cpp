@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::value_operator_keeps {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "value_operator_keeps.py";
 
 // L8: def __init__(self, n: int) -> None:

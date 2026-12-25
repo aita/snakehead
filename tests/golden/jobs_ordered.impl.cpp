@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::jobs_ordered {
 
-using py::BaseException, py::Iterator;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::Iterator, py::list, py::str;
 
 constexpr const char* snk_file_ = "jobs_ordered.py";
 

@@ -679,235 +679,49 @@ let tok_greatereq = 79 (* ">=" *)
 let tok_eqeq = 80 (* "==" *)
 let tok_noteq = 81 (* "!=" *)
 
-type (* The variant type [Constant]: a constructor and its location *)
-constant = constant_kind node
-
-and constant_kind =
-  | Int of string
-  | Float of float * string
-  | Imag of float
-  | Str of string
-  | Bytes of string
-  | Bool of bool
-  | None_
-  | Ellipsis
-
-and (* The enum [Boolop] *)
-boolop = And | Or
-
-and (* The enum [Binop] *)
-binop = Add | Sub | Mult | MatMult | Div | Mod | Pow | LShift | RShift | BitOr | BitXor | BitAnd | FloorDiv
-
-and (* The enum [Unaryop] *)
-unaryop = Invert | Not | UAdd | USub
-
-and (* The enum [Cmpop] *)
-cmpop = Eq | NotEq | Lt | LtE | Gt | GtE | Is | IsNot | In | NotIn
-
-and (* The variant type [Expr]: a constructor and its location *)
-expr = expr_kind node
-
-and expr_kind =
-  | BoolOp of boolop * (expr list)
-  | NamedExpr of expr * expr
-  | BinOp of expr * binop * expr
-  | UnaryOp of unaryop * expr
-  | Lambda of arguments * expr
-  | IfExp of expr * expr * expr
-  | Dict of ((expr option) list) * (expr list)
-  | Set of (expr list)
-  | ListComp of expr * (comprehension list)
-  | SetComp of expr * (comprehension list)
-  | DictComp of expr * expr * (comprehension list)
-  | GeneratorExp of expr * (comprehension list)
-  | Yield of (expr option)
-  | YieldFrom of expr
-  | Await of expr
-  | Compare of expr * (cmpop list) * (expr list)
-  | Call of expr * (expr list) * (keyword list)
-  | FormattedValue of expr * int * (expr option)
-  | JoinedStr of (expr list)
-  | Constant of constant
-  | Attribute of expr * string
-  | Subscript of expr * expr
-  | Starred of expr
-  | Name of string
-  | List of (expr list)
-  | Tuple of (expr list)
-  | Slice of (expr option) * (expr option) * (expr option)
-
-and (* The record type [Comprehension] *)
-comprehension = {
-  target : expr;
-  iter : expr;
-  ifs : expr list;
-}
-
-and (* The record type [Keyword] *)
-keyword = {
-  arg : string option;
-  value : expr;
-  kloc : loc;
-}
-
-and (* The record type [Arguments] *)
-arguments = {
-  posonlyargs : arg list;
-  args : arg list;
-  vararg : arg option;
-  kwonlyargs : arg list;
-  kw_defaults : (expr option) list;
-  kwarg : arg option;
-  defaults : expr list;
-}
-
-and (* The record type [Arg] *)
-arg = {
-  name : string;
-  annotation : expr option;
-  aloc : loc;
-}
-
-and (* The record type [Alias] *)
-alias = {
-  aname : string;
-  asname : string option;
-  alias_loc : loc;
-}
-
-and (* The variant type [Stmt]: a constructor and its location *)
-stmt = stmt_kind node
-
-and stmt_kind =
-  | FunctionDef of funcdef
-  | ClassDef of classdef
-  | Return of (expr option)
-  | Delete of (expr list)
-  | Assign of (expr list) * expr
-  | AugAssign of expr * binop * expr
-  | AnnAssign of expr * expr * (expr option) * bool
-  | For of expr * expr * (stmt list) * (stmt list)
-  | While of expr * (stmt list) * (stmt list)
-  | If of expr * (stmt list) * (stmt list)
-  | With of (withitem list) * (stmt list)
-  | Raise of (expr option) * (expr option)
-  | Try of (stmt list) * (handler list) * (stmt list) * (stmt list)
-  | Assert of expr * (expr option)
-  | Import of (alias list)
-  | ImportFrom of (string option) * (alias list) * int
-  | Global of (string list)
-  | Nonlocal of (string list)
-  | Expr of expr
-  | Pass
-  | Break
-  | Continue
-  | Match of expr * (case list)
-
-and (* The record type [Case] *)
-case = {
-  pattern : pattern;
-  guard : expr option;
-  mbody : stmt list;
-}
-
-and (* The variant type [Pattern]: a constructor and its location *)
-pattern = pattern_kind node
-
-and pattern_kind =
-  | MatchValue of expr
-  | MatchSingleton of constant
-  | MatchSequence of (pattern list)
-  | MatchMapping of (expr list) * (pattern list) * (string option)
-  | MatchClass of expr * (pattern list) * (string list) * (pattern list)
-  | MatchStar of (string option)
-  | MatchAs of (pattern option) * (string option)
-  | MatchOr of (pattern list)
-
-and (* The record type [Funcdef] *)
-funcdef = {
-  fname : string;
-  fargs : arguments;
-  body : stmt list;
-  decorators : expr list;
-  returns : expr option;
-  type_params : type_param list;
-  is_async : bool;
-}
-
-and (* The record type [TypeParam] *)
-type_param = {
-  tname : string;
-  tbound : expr option;
-  tloc : loc;
-}
-
-and (* The record type [Classdef] *)
-classdef = {
-  cname : string;
-  bases : expr list;
-  keywords : keyword list;
-  cbody : stmt list;
-  cdecorators : expr list;
-  ctype_params : type_param list;
-}
-
-and (* The record type [Withitem] *)
-withitem = {
-  context_expr : expr;
-  optional_vars : expr option;
-}
-
-and (* The record type [Handler] *)
-handler = {
-  htype : expr option;
-  hname : string option;
-  hbody : stmt list;
-  hloc : loc;
-}
-
-and (* The variant type [Part]: a constructor and its location *)
+type (* The variant type [Part]: a constructor and its location *)
 part = part_kind node
 
 and part_kind =
-  | S of expr
-  | F of (expr list)
+  | S of Ast.expr
+  | F of (Ast.expr list)
 
 and (* The variant type [Param]: a constructor and its location *)
 param = param_kind node
 
 and param_kind =
-  | P_plain of arg * (expr option)
+  | P_plain of Ast.arg * (Ast.expr option)
   | P_slash
   | P_star
-  | P_vararg of arg
-  | P_kwarg of arg
+  | P_vararg of Ast.arg
+  | P_kwarg of Ast.arg
 
 and (* The variant type [CallArg]: a constructor and its location *)
 call_arg = call_arg_kind node
 
 and call_arg_kind =
-  | A_pos of expr
-  | A_kw of keyword
+  | A_pos of Ast.expr
+  | A_kw of Ast.keyword
 
 and (* The record type [Seen] *)
 seen = {
-  posonly : arg list;
-  plain : arg list;
-  defs : expr list;
-  var : arg option;
-  kwonly : arg list;
-  kwdefs : (expr option) list;
-  kw : arg option;
+  posonly : Ast.arg list;
+  plain : Ast.arg list;
+  defs : Ast.expr list;
+  var : Ast.arg option;
+  kwonly : Ast.arg list;
+  kwdefs : (Ast.expr option) list;
+  kw : Ast.arg option;
   star : bool;
 }
 
 and (* The record type [Def] *)
 def = {
   dname : string;
-  dtparams : type_param list;
+  dtparams : Ast.type_param list;
   dparams : param list;
-  dreturns : expr option;
-  dbody : stmt list;
+  dreturns : Ast.expr option;
+  dbody : Ast.stmt list;
   dasync : bool;
   dloc : loc;
 }
@@ -915,11 +729,17 @@ def = {
 and (* The record type [Cdef] *)
 cdef = {
   kname : string;
-  ktparams : type_param list;
+  ktparams : Ast.type_param list;
   kargs : call_arg list;
-  kbody : stmt list;
+  kbody : Ast.stmt list;
   kloc_ : loc;
 }
+
+let[@inline] ty_to_host (l : loc) : Ast.loc =
+  { Ast.line = l.start.line; Ast.col = l.start.col; Ast.end_line = l.end_.line; Ast.end_col = l.end_.col }
+let ty_of_host (l : Ast.loc) : loc =
+  { start = { offset = 0; line = l.Ast.line; col = l.Ast.col }; end_ = { offset = 0; line = l.Ast.end_line; col = l.Ast.end_col } }
+let ty_same_start (a : loc) (b : loc) : bool = a.start.line = b.start.line && a.start.col = b.start.col
 
 (** The grammar declares no extern functions. *)
 type externs = unit
@@ -3211,12 +3031,12 @@ let ty_pool : string array = [|
   "EOF";
 |]
 
-let rec ty_fn_flat (rev : (stmt list) list) (acc : stmt list) : stmt list =
+let rec ty_fn_flat (rev : (Ast.stmt list) list) (acc : Ast.stmt list) : Ast.stmt list =
   match rev with
   | [] -> acc
   | xs :: rest -> ty_fn_flat rest (ty_append xs acc)
 
-let ty_fn_or_nil (xs : (stmt list) option) : stmt list =
+let ty_fn_or_nil (xs : (Ast.stmt list) option) : Ast.stmt list =
   match xs with
   | None -> []
   | Some ss -> ss
@@ -3227,67 +3047,67 @@ let rec ty_fn_has_f (ps : part list) : bool =
   | { kind = F _; _ } :: _ -> true
   | _ :: r -> ty_fn_has_f r
 
-let ty_fn_push (loc_ : loc) (x : expr) (acc : expr list) : expr list =
-  match x.kind, acc with
-  | Constant { kind = Str b; _ }, ({ kind = Constant { kind = Str s; _ }; _ } as a) :: r ->
-    { kind = Constant { kind = Str (s ^ b); loc = loc_ }; loc = a.loc } :: r
+let ty_fn_push (loc_ : loc) (x : Ast.expr) (acc : Ast.expr list) : Ast.expr list =
+  match x.Ast.desc, acc with
+  | Ast.Constant (Ast.Str b), ({ Ast.desc = Ast.Constant (Ast.Str s); _ } as a) :: r ->
+    { Ast.desc = Ast.Constant (Ast.Str (s ^ b)); Ast.loc = a.Ast.loc } :: r
   | _, _ -> x :: acc
 
-let rec ty_fn_push_all (loc_ : loc) (xs : expr list) (acc : expr list) : expr list =
+let rec ty_fn_push_all (loc_ : loc) (xs : Ast.expr list) (acc : Ast.expr list) : Ast.expr list =
   match xs with
   | [] -> acc
   | x :: r -> ty_fn_push_all loc_ r (ty_fn_push loc_ x acc)
 
-let rec ty_fn_pieces (loc_ : loc) (l : loc) (ps : part list) (acc : expr list) : expr list =
+let rec ty_fn_pieces (loc_ : loc) (l : loc) (ps : part list) (acc : Ast.expr list) : Ast.expr list =
   match ps with
   | [] -> acc
-  | { kind = S ({ kind = Constant { kind = Str _; _ }; _ } as c); _ } :: r ->
+  | { kind = S ({ Ast.desc = Ast.Constant (Ast.Str _); _ } as c); _ } :: r ->
     ty_fn_pieces loc_ l r (ty_fn_push loc_ c acc)
   | { kind = S _; _ } :: _ -> raise (Ty_error ("cannot mix bytes and nonbytes literals", l))
   | { kind = F xs; _ } :: r_2 -> ty_fn_pieces loc_ l r_2 (ty_fn_push_all loc_ xs acc)
 
-let rec ty_fn_drop_empty (rev : expr list) (acc : expr list) : expr list =
+let rec ty_fn_drop_empty (rev : Ast.expr list) (acc : Ast.expr list) : Ast.expr list =
   match rev with
   | [] -> acc
-  | { kind = Constant { kind = Str ""; _ }; _ } :: r -> ty_fn_drop_empty r acc
+  | { Ast.desc = Ast.Constant (Ast.Str ""); _ } :: r -> ty_fn_drop_empty r acc
   | x :: r_2 -> ty_fn_drop_empty r_2 (x :: acc)
 
 let rec ty_fn_has_bytes (ps : part list) : bool =
   match ps with
   | [] -> false
-  | { kind = S { kind = Constant { kind = Bytes _; _ }; _ }; _ } :: _ -> true
+  | { kind = S { Ast.desc = Ast.Constant (Ast.Bytes _); _ }; _ } :: _ -> true
   | _ :: r -> ty_fn_has_bytes r
 
 let rec ty_fn_has_str (ps : part list) : bool =
   match ps with
   | [] -> false
-  | { kind = S { kind = Constant { kind = Str _; _ }; _ }; _ } :: _ -> true
+  | { kind = S { Ast.desc = Ast.Constant (Ast.Str _); _ }; _ } :: _ -> true
   | _ :: r -> ty_fn_has_str r
 
-let ty_fn_text_of (c : constant) : string =
-  match c.kind with
-  | Str s | Bytes s -> s
+let ty_fn_text_of (c : Ast.constant) : string =
+  match c with
+  | Ast.Str s | Ast.Bytes s -> s
   | _ -> ""
 
 let rec ty_fn_each_1 (xs : part list) (done_2 : string list) : string list =
   match xs with
   | [] -> done_2
-  | { kind = S { kind = Constant c; _ }; _ } :: rest -> ty_fn_each_1 rest (ty_fn_text_of c :: done_2)
+  | { kind = S { Ast.desc = Ast.Constant c; _ }; _ } :: rest -> ty_fn_each_1 rest (ty_fn_text_of c :: done_2)
   | _ :: rest_2 -> ty_fn_each_1 rest_2 done_2
 
 let ty_fn_texts (ps : part list) : string list =
   List.rev (ty_fn_each_1 ps [])
 
-let ty_fn_join_strings (loc_ : loc) (l : loc) (ps : part list) : expr =
-  if ty_fn_has_f ps then { kind = JoinedStr (ty_fn_drop_empty (ty_fn_pieces loc_ l ps []) []); loc = l }
+let ty_fn_join_strings (loc_ : loc) (l : loc) (ps : part list) : Ast.expr =
+  if ty_fn_has_f ps then { Ast.desc = Ast.JoinedStr (ty_fn_drop_empty (ty_fn_pieces loc_ l ps []) []); Ast.loc = ty_to_host l }
   else begin
     match ps with
-    | [{ kind = S c; _ }] -> { c with loc = l }
+    | [{ kind = S c; _ }] -> { c with Ast.loc = ty_to_host l }
     | _ ->
       if ty_fn_has_bytes ps && ty_fn_has_str ps then raise (Ty_error ("cannot mix bytes and nonbytes literals", l))
       else begin
         let text = String.concat "" (ty_fn_texts ps) in
-        { kind = Constant (if ty_fn_has_bytes ps then { kind = Bytes text; loc = loc_ } else { kind = Str text; loc = loc_ }); loc = l }
+        { Ast.desc = Ast.Constant (if ty_fn_has_bytes ps then Ast.Bytes text else Ast.Str text); Ast.loc = ty_to_host l }
       end
   end
 
@@ -3338,14 +3158,14 @@ let ty_fn_lone_star (s : seen) : bool =
   | None, [] -> true
   | _, _ -> false
 
-let ty_fn_build_arguments (l : loc) (ps : param list) : arguments =
+let ty_fn_build_arguments (l : loc) (ps : param list) : Ast.arguments =
   let s = ty_fn_add_params l ps { posonly = []; plain = []; defs = []; var = None; kwonly = []; kwdefs = []; kw = None; star = false } in
   if s.star && ty_fn_lone_star s then raise (Ty_error ("named arguments must follow bare *", l))
-  else { posonlyargs = List.rev s.posonly; args = List.rev s.plain; vararg = s.var; kwonlyargs = List.rev s.kwonly; kw_defaults = List.rev s.kwdefs; kwarg = s.kw; defaults = List.rev s.defs }
+  else { Ast.posonlyargs = List.rev s.posonly; Ast.args = List.rev s.plain; Ast.vararg = s.var; Ast.kwonlyargs = List.rev s.kwonly; Ast.kw_defaults = List.rev s.kwdefs; Ast.kwarg = s.kw; Ast.defaults = List.rev s.defs }
 
-let ty_fn_is_starred (e : expr) : bool =
-  match e.kind with
-  | Starred _ -> true
+let ty_fn_is_starred (e : Ast.expr) : bool =
+  match e.Ast.desc with
+  | Ast.Starred _ -> true
   | _ -> false
 
 let rec ty_fn_check_order (xs : call_arg list) (seen_kw : bool) (seen_dstar : bool) : unit =
@@ -3354,114 +3174,114 @@ let rec ty_fn_check_order (xs : call_arg list) (seen_kw : bool) (seen_dstar : bo
   | { kind = A_pos e; _ } :: r ->
     if seen_dstar then begin
       let t =
-        match e.kind with
-        | Starred _ -> "iterable argument unpacking follows keyword argument unpacking"
+        match e.Ast.desc with
+        | Ast.Starred _ -> "iterable argument unpacking follows keyword argument unpacking"
         | _ -> "positional argument follows keyword argument unpacking"
       in
-      raise (Ty_error (t, e.loc))
+      raise (Ty_error (t, ty_of_host e.Ast.loc))
     end
-    else if seen_kw && not (ty_fn_is_starred e) then raise (Ty_error ("positional argument follows keyword argument", e.loc))
+    else if seen_kw && not (ty_fn_is_starred e) then raise (Ty_error ("positional argument follows keyword argument", ty_of_host e.Ast.loc))
     else ty_fn_check_order r seen_kw seen_dstar
   | { kind = A_kw k; _ } :: r_2 ->
-    match k.arg with
+    match k.Ast.arg with
     | None -> ty_fn_check_order r_2 seen_kw true
     | Some _ -> ty_fn_check_order r_2 true seen_dstar
 
-let rec ty_fn_each_2 (xs : call_arg list) (done_2 : expr list) : expr list =
+let rec ty_fn_each_2 (xs : call_arg list) (done_2 : Ast.expr list) : Ast.expr list =
   match xs with
   | [] -> done_2
   | { kind = A_pos e; _ } :: rest -> ty_fn_each_2 rest (e :: done_2)
   | _ :: rest_2 -> ty_fn_each_2 rest_2 done_2
 
-let ty_fn_positional (xs : call_arg list) : expr list =
+let ty_fn_positional (xs : call_arg list) : Ast.expr list =
   List.rev (ty_fn_each_2 xs [])
 
-let rec ty_fn_each_3 (xs : call_arg list) (done_2 : keyword list) : keyword list =
+let rec ty_fn_each_3 (xs : call_arg list) (done_2 : Ast.keyword list) : Ast.keyword list =
   match xs with
   | [] -> done_2
   | { kind = A_kw k; _ } :: rest -> ty_fn_each_3 rest (k :: done_2)
   | _ :: rest_2 -> ty_fn_each_3 rest_2 done_2
 
-let ty_fn_keywords_of (xs : call_arg list) : keyword list =
+let ty_fn_keywords_of (xs : call_arg list) : Ast.keyword list =
   List.rev (ty_fn_each_3 xs [])
 
-let ty_fn_call (loc_ : loc) (f : expr) (xs : call_arg list) : expr =
+let ty_fn_call (loc_ : loc) (f : Ast.expr) (xs : call_arg list) : Ast.expr =
   ty_fn_check_order xs false false;
-  { kind = Call (f, ty_fn_positional xs, ty_fn_keywords_of xs); loc = loc_ }
+  { Ast.desc = Ast.Call (f, ty_fn_positional xs, ty_fn_keywords_of xs); Ast.loc = ty_to_host loc_ }
 
-let ty_fn_expr_name (e : expr) : string =
-  match e.kind with
-  | Call _ -> "function call"
-  | Constant { kind = Bool true; _ } -> "True"
-  | Constant { kind = Bool false; _ } -> "False"
-  | Constant { kind = None_; _ } -> "None"
-  | Constant { kind = Ellipsis; _ } -> "ellipsis"
-  | Constant _ -> "literal"
-  | JoinedStr _ | FormattedValue _ -> "f-string expression"
-  | Compare _ -> "comparison"
-  | Lambda _ -> "lambda"
-  | IfExp _ -> "conditional expression"
-  | NamedExpr _ -> "named expression"
-  | BoolOp _ | BinOp _ | UnaryOp _ -> "expression"
-  | Dict _ -> "dict literal"
-  | Set _ -> "set display"
-  | ListComp _ -> "list comprehension"
-  | SetComp _ -> "set comprehension"
-  | DictComp _ -> "dict comprehension"
-  | GeneratorExp _ -> "generator expression"
-  | Yield _ | YieldFrom _ -> "yield expression"
-  | Await _ -> "await expression"
-  | Starred _ -> "starred"
-  | Slice _ -> "slice"
-  | Attribute _ -> "attribute"
-  | Subscript _ -> "subscript"
-  | Name _ -> "name"
-  | List _ -> "list"
-  | Tuple _ -> "tuple"
+let ty_fn_expr_name (e : Ast.expr) : string =
+  match e.Ast.desc with
+  | Ast.Call _ -> "function call"
+  | Ast.Constant (Ast.Bool true) -> "True"
+  | Ast.Constant (Ast.Bool false) -> "False"
+  | Ast.Constant Ast.None_ -> "None"
+  | Ast.Constant Ast.Ellipsis -> "ellipsis"
+  | Ast.Constant _ -> "literal"
+  | Ast.JoinedStr _ | Ast.FormattedValue _ -> "f-string expression"
+  | Ast.Compare _ -> "comparison"
+  | Ast.Lambda _ -> "lambda"
+  | Ast.IfExp _ -> "conditional expression"
+  | Ast.NamedExpr _ -> "named expression"
+  | Ast.BoolOp _ | Ast.BinOp _ | Ast.UnaryOp _ -> "expression"
+  | Ast.Dict _ -> "dict literal"
+  | Ast.Set _ -> "set display"
+  | Ast.ListComp _ -> "list comprehension"
+  | Ast.SetComp _ -> "set comprehension"
+  | Ast.DictComp _ -> "dict comprehension"
+  | Ast.GeneratorExp _ -> "generator expression"
+  | Ast.Yield _ | Ast.YieldFrom _ -> "yield expression"
+  | Ast.Await _ -> "await expression"
+  | Ast.Starred _ -> "starred"
+  | Ast.Slice _ -> "slice"
+  | Ast.Attribute _ -> "attribute"
+  | Ast.Subscript _ -> "subscript"
+  | Ast.Name _ -> "name"
+  | Ast.List _ -> "list"
+  | Ast.Tuple _ -> "tuple"
 
-let rec ty_fn_check_assign (e : expr) : unit =
-  match e.kind with
-  | Name _ | Attribute _ | Subscript _ -> ()
-  | Tuple xs | List xs -> ty_fn_check_assigns xs
-  | Starred x -> ty_fn_check_assign x
-  | _ -> raise (Ty_error ("cannot assign to " ^ ty_fn_expr_name e, e.loc))
+let rec ty_fn_check_assign (e : Ast.expr) : unit =
+  match e.Ast.desc with
+  | Ast.Name _ | Ast.Attribute _ | Ast.Subscript _ -> ()
+  | Ast.Tuple xs | Ast.List xs -> ty_fn_check_assigns xs
+  | Ast.Starred x -> ty_fn_check_assign x
+  | _ -> raise (Ty_error ("cannot assign to " ^ ty_fn_expr_name e, ty_of_host e.Ast.loc))
 
-and ty_fn_check_assigns (es : expr list) : unit =
+and ty_fn_check_assigns (es : Ast.expr list) : unit =
   match es with
   | [] -> ()
   | e :: r ->
     ty_fn_check_assign e;
     ty_fn_check_assigns r
 
-let rec ty_fn_check_delete (e : expr) : unit =
-  match e.kind with
-  | Name _ | Attribute _ | Subscript _ -> ()
-  | Tuple xs | List xs -> ty_fn_check_deletes xs
-  | _ -> raise (Ty_error ("cannot delete " ^ ty_fn_expr_name e, e.loc))
+let rec ty_fn_check_delete (e : Ast.expr) : unit =
+  match e.Ast.desc with
+  | Ast.Name _ | Ast.Attribute _ | Ast.Subscript _ -> ()
+  | Ast.Tuple xs | Ast.List xs -> ty_fn_check_deletes xs
+  | _ -> raise (Ty_error ("cannot delete " ^ ty_fn_expr_name e, ty_of_host e.Ast.loc))
 
-and ty_fn_check_deletes (es : expr list) : unit =
+and ty_fn_check_deletes (es : Ast.expr list) : unit =
   match es with
   | [] -> ()
   | e :: r ->
     ty_fn_check_delete e;
     ty_fn_check_deletes r
 
-let ty_fn_check_ann (e : expr) : unit =
-  match e.kind with
-  | Name _ | Attribute _ | Subscript _ -> ()
-  | Tuple _ -> raise (Ty_error ("only single target (not tuple) can be annotated", e.loc))
-  | List _ -> raise (Ty_error ("only single target (not list) can be annotated", e.loc))
-  | _ -> raise (Ty_error ("illegal target for annotation", e.loc))
+let ty_fn_check_ann (e : Ast.expr) : unit =
+  match e.Ast.desc with
+  | Ast.Name _ | Ast.Attribute _ | Ast.Subscript _ -> ()
+  | Ast.Tuple _ -> raise (Ty_error ("only single target (not tuple) can be annotated", ty_of_host e.Ast.loc))
+  | Ast.List _ -> raise (Ty_error ("only single target (not list) can be annotated", ty_of_host e.Ast.loc))
+  | _ -> raise (Ty_error ("illegal target for annotation", ty_of_host e.Ast.loc))
 
-let ty_fn_check_aug (e : expr) : unit =
-  match e.kind with
-  | Name _ | Attribute _ | Subscript _ -> ()
+let ty_fn_check_aug (e : Ast.expr) : unit =
+  match e.Ast.desc with
+  | Ast.Name _ | Ast.Attribute _ | Ast.Subscript _ -> ()
   | _ ->
-    raise (Ty_error (String.concat "" ["'"; ty_fn_expr_name e; "' is an illegal expression for augmented assignment"], e.loc))
+    raise (Ty_error (String.concat "" ["'"; ty_fn_expr_name e; "' is an illegal expression for augmented assignment"], ty_of_host e.Ast.loc))
 
-let ty_fn_is_name (e : expr) : bool =
-  match e.kind with
-  | Name _ -> true
+let ty_fn_is_name (e : Ast.expr) : bool =
+  match e.Ast.desc with
+  | Ast.Name _ -> true
   | _ -> false
 
 let ty_fn_capture (n : string) : string option =
@@ -3470,194 +3290,195 @@ let ty_fn_capture (n : string) : string option =
 let ty_fn_bound (l : loc) (n : string) : string =
   if n = "_" then raise (Ty_error ("cannot use '_' as a target", l)) else n
 
-let rec ty_fn_each_4 (xs : (expr * pattern) list) (done_2 : expr list) : expr list =
+let rec ty_fn_each_4 (xs : (Ast.expr * Ast.pattern) list) (done_2 : Ast.expr list) : Ast.expr list =
   match xs with
   | [] -> done_2
   | (k, _) :: rest -> ty_fn_each_4 rest (k :: done_2)
 
-let rec ty_fn_each_5 (xs : (expr * pattern) list) (done_2 : pattern list) : pattern list =
+let rec ty_fn_each_5 (xs : (Ast.expr * Ast.pattern) list) (done_2 : Ast.pattern list) : Ast.pattern list =
   match xs with
   | [] -> done_2
   | (_, p) :: rest -> ty_fn_each_5 rest (p :: done_2)
 
-let rec ty_fn_each_6 (xs : (expr * pattern) list) (done_2 : expr list) : expr list =
+let rec ty_fn_each_6 (xs : (Ast.expr * Ast.pattern) list) (done_2 : Ast.expr list) : Ast.expr list =
   match xs with
   | [] -> done_2
   | (k, _) :: rest -> ty_fn_each_6 rest (k :: done_2)
 
-let rec ty_fn_each_7 (xs : (expr * pattern) list) (done_2 : pattern list) : pattern list =
+let rec ty_fn_each_7 (xs : (Ast.expr * Ast.pattern) list) (done_2 : Ast.pattern list) : Ast.pattern list =
   match xs with
   | [] -> done_2
   | (_, p) :: rest -> ty_fn_each_7 rest (p :: done_2)
 
-let rec ty_fn_each_8 (xs : (string * pattern) list) (done_2 : string list) : string list =
+let rec ty_fn_each_8 (xs : (string * Ast.pattern) list) (done_2 : string list) : string list =
   match xs with
   | [] -> done_2
   | (k, _) :: rest -> ty_fn_each_8 rest (k :: done_2)
 
-let rec ty_fn_each_9 (xs : (string * pattern) list) (done_2 : pattern list) : pattern list =
+let rec ty_fn_each_9 (xs : (string * Ast.pattern) list) (done_2 : Ast.pattern list) : Ast.pattern list =
   match xs with
   | [] -> done_2
   | (_, p) :: rest -> ty_fn_each_9 rest (p :: done_2)
 
-let rec ty_fn_each_10 (xs : (cmpop * expr) list) (done_2 : cmpop list) : cmpop list =
+let rec ty_fn_each_10 (xs : (Ast.cmpop * Ast.expr) list) (done_2 : Ast.cmpop list) : Ast.cmpop list =
   match xs with
   | [] -> done_2
   | (o, _) :: rest -> ty_fn_each_10 rest (o :: done_2)
 
-let rec ty_fn_each_11 (xs : (cmpop * expr) list) (done_2 : expr list) : expr list =
+let rec ty_fn_each_11 (xs : (Ast.cmpop * Ast.expr) list) (done_2 : Ast.expr list) : Ast.expr list =
   match xs with
   | [] -> done_2
   | (_, e) :: rest -> ty_fn_each_11 rest (e :: done_2)
 
-let rec ty_fn_each_12 (xs : ((expr option) * expr) list) (done_2 : (expr option) list) : (expr option) list =
+let rec ty_fn_each_12 (xs : ((Ast.expr option) * Ast.expr) list) (done_2 : (Ast.expr option) list) : (Ast.expr option) list =
   match xs with
   | [] -> done_2
   | (k, _) :: rest -> ty_fn_each_12 rest (k :: done_2)
 
-let rec ty_fn_each_13 (xs : ((expr option) * expr) list) (done_2 : expr list) : expr list =
+let rec ty_fn_each_13 (xs : ((Ast.expr option) * Ast.expr) list) (done_2 : Ast.expr list) : Ast.expr list =
   match xs with
   | [] -> done_2
   | (_, v) :: rest -> ty_fn_each_13 rest (v :: done_2)
 
 (* file_input -> list(stmt) *)
 let ty_a5 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let body : (stmt list) list = Obj.obj v_ in
-  Obj.repr (ty_fn_flat (List.rev body) [] : stmt list)
+  let body : (Ast.stmt list) list = Obj.obj v_ in
+  Obj.repr (ty_fn_flat (List.rev body) [] : Ast.stmt list)
 
 (* stmt -> compound_stmt *)
 let ty_a9 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let s : stmt = Obj.obj v_ in
-  Obj.repr ([s] : stmt list)
+  let s : Ast.stmt = Obj.obj v_ in
+  Obj.repr ([s] : Ast.stmt list)
 
 (* simple_stmts -> small_stmt simple_tail *)
 let ty_a10 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let s : stmt = Obj.obj s_.ty_v in
-  let rest : stmt list = Obj.obj v_ in
-  Obj.repr (s :: rest : stmt list)
+  let s : Ast.stmt = Obj.obj s_.ty_v in
+  let rest : Ast.stmt list = Obj.obj v_ in
+  Obj.repr (s :: rest : Ast.stmt list)
 
 (* simple_tail -> ";" small_stmt simple_tail *)
 let ty_a13 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let s : stmt = Obj.obj s_.ty_v in
-  let rest : stmt list = Obj.obj v_ in
-  Obj.repr (s :: rest : stmt list)
+  let s : Ast.stmt = Obj.obj s_.ty_v in
+  let rest : Ast.stmt list = Obj.obj v_ in
+  Obj.repr (s :: rest : Ast.stmt list)
 
 (* block -> NEWLINE INDENT nonempty_list(stmt) DEDENT *)
 let ty_a17 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let body : (stmt list) list = Obj.obj s_.ty_v in
-  Obj.repr (ty_fn_flat (List.rev body) [] : stmt list)
+  let body : (Ast.stmt list) list = Obj.obj s_.ty_v in
+  Obj.repr (ty_fn_flat (List.rev body) [] : Ast.stmt list)
 
 (* small_stmt -> testlist_star_expr *)
 let ty_a19 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj v_ in
-  Obj.repr ({ kind = Expr e; loc = loc_ } : stmt)
+  let e : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.s = Ast.Expr e; Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* small_stmt -> testlist_star_expr ":" test option(preceded("=", rhs)) *)
 let ty_a23 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let t : expr = Obj.obj s_.ty_b.ty_b.ty_v in
-  let a : expr = Obj.obj s_.ty_v in
-  let v : expr option = Obj.obj v_ in
+  let t : Ast.expr = Obj.obj s_.ty_b.ty_b.ty_v in
+  let a : Ast.expr = Obj.obj s_.ty_v in
+  let v : Ast.expr option = Obj.obj v_ in
   Obj.repr (ty_fn_check_ann t;
-  { kind = AnnAssign (t, a, v, ty_fn_is_name t && (t.loc : loc).start = (loc_ : loc).start); loc = loc_ } : stmt)
+  { Ast.s = Ast.AnnAssign (t, a, v, ty_fn_is_name t && ty_same_start (ty_of_host t.Ast.loc) loc_); Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* small_stmt -> TYPE NAME "=" test *)
 let ty_a24 : ty_action = fun v_ l_ s_ loc_ x_ ->
+  let a : Ast.expr = Obj.obj s_.ty_b.ty_b.ty_v in
   let n : string = Obj.obj s_.ty_b.ty_v in
-  let v : expr = Obj.obj v_ in
-  Obj.repr ({ kind = AnnAssign ({ kind = Name n; loc = s_.ty_b.ty_l }, { kind = Name "type statement"; loc = loc_ }, Some v, true); loc = loc_ } : stmt)
+  let v : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.s = Ast.AnnAssign ({ Ast.desc = Ast.Name n; Ast.loc = ty_to_host s_.ty_b.ty_l }, a, Some v, true); Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* small_stmt -> TYPE NAME "[" *)
 let ty_a25 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr (raise (Ty_error ("a type alias with type parameters (type Name[T] = ...) is not supported yet", loc_)) : stmt)
+  Obj.repr (raise (Ty_error ("a type alias with type parameters (type Name[T] = ...) is not supported yet", loc_)) : Ast.stmt)
 
 (* small_stmt -> testlist_star_expr AUGASSIGN rhs *)
 let ty_a26 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let t : expr = Obj.obj s_.ty_b.ty_v in
-  let op : binop = Obj.obj s_.ty_v in
-  let v : expr = Obj.obj v_ in
+  let t : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let op : Ast.binop = Obj.obj s_.ty_v in
+  let v : Ast.expr = Obj.obj v_ in
   Obj.repr (ty_fn_check_aug t;
-  { kind = AugAssign (t, op, v); loc = loc_ } : stmt)
+  { Ast.s = Ast.AugAssign (t, op, v); Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* small_stmt -> testlist_star_expr "=" assign_rhs *)
 let ty_a27 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let t : expr = Obj.obj s_.ty_b.ty_v in
-  let r : ((expr list) * expr) = Obj.obj v_ in
+  let t : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let r : ((Ast.expr list) * Ast.expr) = Obj.obj v_ in
   Obj.repr (let (ts, v) = r in
   ty_fn_check_assigns (t :: ts);
-  { kind = Assign (t :: ts, v); loc = loc_ } : stmt)
+  { Ast.s = Ast.Assign (t :: ts, v); Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* small_stmt -> "pass" *)
 let ty_a28 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr ({ kind = Pass; loc = loc_ } : stmt)
+  Obj.repr ({ Ast.s = Ast.Pass; Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* small_stmt -> "break" *)
 let ty_a29 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr ({ kind = Break; loc = loc_ } : stmt)
+  Obj.repr ({ Ast.s = Ast.Break; Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* small_stmt -> "continue" *)
 let ty_a30 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr ({ kind = Continue; loc = loc_ } : stmt)
+  Obj.repr ({ Ast.s = Ast.Continue; Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* small_stmt -> "return" option(testlist_star_expr) *)
 let ty_a33 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let v : expr option = Obj.obj v_ in
-  Obj.repr ({ kind = Return v; loc = loc_ } : stmt)
+  let v : Ast.expr option = Obj.obj v_ in
+  Obj.repr ({ Ast.s = Ast.Return v; Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* small_stmt -> "raise" *)
 let ty_a34 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr ({ kind = Raise (None, None); loc = loc_ } : stmt)
+  Obj.repr ({ Ast.s = Ast.Raise (None, None); Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* small_stmt -> "raise" test option(preceded("from", test)) *)
 let ty_a37 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj s_.ty_v in
-  let c : expr option = Obj.obj v_ in
-  Obj.repr ({ kind = Raise (Some e, c); loc = loc_ } : stmt)
+  let e : Ast.expr = Obj.obj s_.ty_v in
+  let c : Ast.expr option = Obj.obj v_ in
+  Obj.repr ({ Ast.s = Ast.Raise (Some e, c); Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* small_stmt -> "global" separated_nonempty_list(",", NAME) *)
 let ty_a41 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let ns : string list = Obj.obj v_ in
-  Obj.repr ({ kind = Global ns; loc = loc_ } : stmt)
+  Obj.repr ({ Ast.s = Ast.Global ns; Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* small_stmt -> "nonlocal" separated_nonempty_list(",", NAME) *)
 let ty_a42 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let ns : string list = Obj.obj v_ in
-  Obj.repr ({ kind = Nonlocal ns; loc = loc_ } : stmt)
+  Obj.repr ({ Ast.s = Ast.Nonlocal ns; Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* small_stmt -> "del" exprlist_rest *)
 let ty_a43 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let ts : expr list = Obj.obj v_ in
+  let ts : Ast.expr list = Obj.obj v_ in
   Obj.repr (ty_fn_check_deletes ts;
-  { kind = Delete ts; loc = loc_ } : stmt)
+  { Ast.s = Ast.Delete ts; Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* small_stmt -> "assert" test option(preceded(",", test)) *)
 let ty_a46 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let t : expr = Obj.obj s_.ty_v in
-  let m : expr option = Obj.obj v_ in
-  Obj.repr ({ kind = Assert (t, m); loc = loc_ } : stmt)
+  let t : Ast.expr = Obj.obj s_.ty_v in
+  let m : Ast.expr option = Obj.obj v_ in
+  Obj.repr ({ Ast.s = Ast.Assert (t, m); Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* small_stmt -> "import" separated_nonempty_list(",", dotted_as_name) *)
 let ty_a50 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let names : alias list = Obj.obj v_ in
-  Obj.repr ({ kind = Import names; loc = loc_ } : stmt)
+  let names : Ast.alias list = Obj.obj v_ in
+  Obj.repr ({ Ast.s = Ast.Import names; Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* small_stmt -> "from" import_from_module "import" import_names *)
 let ty_a51 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let m : (int * (string option)) = Obj.obj s_.ty_b.ty_v in
-  let names : alias list = Obj.obj v_ in
+  let names : Ast.alias list = Obj.obj v_ in
   Obj.repr (let (level, modname) = m in
-  { kind = ImportFrom (modname, names, level); loc = loc_ } : stmt)
+  { Ast.s = Ast.ImportFrom (modname, names, level); Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* assign_rhs -> rhs *)
 let ty_a54 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let v : expr = Obj.obj v_ in
-  Obj.repr (([], v) : ((expr list) * expr))
+  let v : Ast.expr = Obj.obj v_ in
+  Obj.repr (([], v) : ((Ast.expr list) * Ast.expr))
 
 (* assign_rhs -> rhs "=" assign_rhs *)
 let ty_a55 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let t : expr = Obj.obj s_.ty_b.ty_v in
-  let r : ((expr list) * expr) = Obj.obj v_ in
+  let t : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let r : ((Ast.expr list) * Ast.expr) = Obj.obj v_ in
   Obj.repr (let (ts, v) = r in
-  (t :: ts, v) : ((expr list) * expr))
+  (t :: ts, v) : ((Ast.expr list) * Ast.expr))
 
 (* dotted_name -> dotted_name "." NAME *)
 let ty_a57 : ty_action = fun v_ l_ s_ loc_ x_ ->
@@ -3669,7 +3490,7 @@ let ty_a57 : ty_action = fun v_ l_ s_ loc_ x_ ->
 let ty_a60 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let n : string = Obj.obj s_.ty_v in
   let a : string option = Obj.obj v_ in
-  Obj.repr ({ aname = n; asname = a; alias_loc = loc_ } : alias)
+  Obj.repr ({ Ast.aname = n; Ast.asname = a; Ast.alias_loc = ty_to_host loc_ } : Ast.alias)
 
 (* dots -> "." *)
 let ty_a62 : ty_action = fun v_ l_ s_ loc_ x_ ->
@@ -3707,240 +3528,240 @@ let ty_a68 : ty_action = fun v_ l_ s_ loc_ x_ ->
 
 (* import_names -> "*" *)
 let ty_a69 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr ([{ aname = "*"; asname = None; alias_loc = loc_ }] : alias list)
+  Obj.repr ([{ Ast.aname = "*"; Ast.asname = None; Ast.alias_loc = ty_to_host loc_ }] : Ast.alias list)
 
 (* import_as_names -> import_as_name *)
 let ty_a75 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let n : alias = Obj.obj v_ in
-  Obj.repr ([n] : alias list)
+  let n : Ast.alias = Obj.obj v_ in
+  Obj.repr ([n] : Ast.alias list)
 
 (* import_as_names -> import_as_name *)
 let ty_a76 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let n : alias = Obj.obj s_.ty_v in
-  Obj.repr ([n] : alias list)
+  let n : Ast.alias = Obj.obj s_.ty_v in
+  Obj.repr ([n] : Ast.alias list)
 
 (* import_as_names -> import_as_name "," import_as_names *)
 let ty_a77 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let n : alias = Obj.obj s_.ty_b.ty_v in
-  let rest : alias list = Obj.obj v_ in
-  Obj.repr (n :: rest : alias list)
+  let n : Ast.alias = Obj.obj s_.ty_b.ty_v in
+  let rest : Ast.alias list = Obj.obj v_ in
+  Obj.repr (n :: rest : Ast.alias list)
 
 (* compound_stmt -> MATCH match_subject ":" NEWLINE INDENT nonempty_list(case_block) DEDENT *)
 let ty_a83 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let s : expr = Obj.obj s_.ty_b.ty_b.ty_b.ty_b.ty_v in
-  let cs : case list = Obj.obj s_.ty_v in
-  Obj.repr ({ kind = Match (s, cs); loc = loc_ } : stmt)
+  let s : Ast.expr = Obj.obj s_.ty_b.ty_b.ty_b.ty_b.ty_v in
+  let cs : Ast.match_case list = Obj.obj s_.ty_v in
+  Obj.repr ({ Ast.s = Ast.Match (s, cs); Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* compound_stmt -> "while" namedexpr_test ":" block option(else_block) *)
 let ty_a86 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let t : expr = Obj.obj s_.ty_b.ty_b.ty_v in
-  let b : stmt list = Obj.obj s_.ty_v in
-  let e : (stmt list) option = Obj.obj v_ in
-  Obj.repr ({ kind = While (t, b, ty_fn_or_nil e); loc = loc_ } : stmt)
+  let t : Ast.expr = Obj.obj s_.ty_b.ty_b.ty_v in
+  let b : Ast.stmt list = Obj.obj s_.ty_v in
+  let e : (Ast.stmt list) option = Obj.obj v_ in
+  Obj.repr ({ Ast.s = Ast.While (t, b, ty_fn_or_nil e); Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* compound_stmt -> "for" exprlist "in" testlist_star_expr ":" block option(else_block) *)
 let ty_a87 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let t : expr = Obj.obj s_.ty_b.ty_b.ty_b.ty_b.ty_v in
-  let it : expr = Obj.obj s_.ty_b.ty_b.ty_v in
-  let b : stmt list = Obj.obj s_.ty_v in
-  let e : (stmt list) option = Obj.obj v_ in
+  let t : Ast.expr = Obj.obj s_.ty_b.ty_b.ty_b.ty_b.ty_v in
+  let it : Ast.expr = Obj.obj s_.ty_b.ty_b.ty_v in
+  let b : Ast.stmt list = Obj.obj s_.ty_v in
+  let e : (Ast.stmt list) option = Obj.obj v_ in
   Obj.repr (ty_fn_check_assign t;
-  { kind = For (t, it, b, ty_fn_or_nil e); loc = loc_ } : stmt)
+  { Ast.s = Ast.For (t, it, b, ty_fn_or_nil e); Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* compound_stmt -> "try" ":" block nonempty_list(handler) option(else_block) option(finally_block) *)
 let ty_a93 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let b : stmt list = Obj.obj s_.ty_b.ty_b.ty_v in
-  let hs : handler list = Obj.obj s_.ty_b.ty_v in
-  let e : (stmt list) option = Obj.obj s_.ty_v in
-  let f : (stmt list) option = Obj.obj v_ in
-  Obj.repr ({ kind = Try (b, hs, ty_fn_or_nil e, ty_fn_or_nil f); loc = loc_ } : stmt)
+  let b : Ast.stmt list = Obj.obj s_.ty_b.ty_b.ty_v in
+  let hs : Ast.handler list = Obj.obj s_.ty_b.ty_v in
+  let e : (Ast.stmt list) option = Obj.obj s_.ty_v in
+  let f : (Ast.stmt list) option = Obj.obj v_ in
+  Obj.repr ({ Ast.s = Ast.Try (b, hs, ty_fn_or_nil e, ty_fn_or_nil f); Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* compound_stmt -> "try" ":" block finally_block *)
 let ty_a94 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let b : stmt list = Obj.obj s_.ty_v in
-  let f : stmt list = Obj.obj v_ in
-  Obj.repr ({ kind = Try (b, [], [], f); loc = loc_ } : stmt)
+  let b : Ast.stmt list = Obj.obj s_.ty_v in
+  let f : Ast.stmt list = Obj.obj v_ in
+  Obj.repr ({ Ast.s = Ast.Try (b, [], [], f); Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* compound_stmt -> "with" separated_nonempty_list(",", with_item) ":" block *)
 let ty_a98 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let items : withitem list = Obj.obj s_.ty_b.ty_v in
-  let b : stmt list = Obj.obj v_ in
-  Obj.repr ({ kind = With (items, b); loc = loc_ } : stmt)
+  let items : Ast.withitem list = Obj.obj s_.ty_b.ty_v in
+  let b : Ast.stmt list = Obj.obj v_ in
+  Obj.repr ({ Ast.s = Ast.With (items, b); Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* compound_stmt -> list(decorator) function_def *)
 let ty_a102 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let ds : expr list = Obj.obj s_.ty_v in
+  let ds : Ast.expr list = Obj.obj s_.ty_v in
   let d : def = Obj.obj v_ in
-  Obj.repr ({ kind = FunctionDef { fname = d.dname; fargs = ty_fn_build_arguments loc_ d.dparams; body = d.dbody; decorators = ds; returns = d.dreturns; type_params = d.dtparams; is_async = d.dasync }; loc = d.dloc } : stmt)
+  Obj.repr ({ Ast.s = Ast.FunctionDef { Ast.fname = d.dname; Ast.fargs = ty_fn_build_arguments loc_ d.dparams; Ast.body = d.dbody; Ast.decorators = ds; Ast.returns = d.dreturns; Ast.type_params = d.dtparams; Ast.is_async = d.dasync }; Ast.sloc = ty_to_host d.dloc } : Ast.stmt)
 
 (* compound_stmt -> list(decorator) class_def *)
 let ty_a103 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let ds : expr list = Obj.obj s_.ty_v in
+  let ds : Ast.expr list = Obj.obj s_.ty_v in
   let c : cdef = Obj.obj v_ in
   Obj.repr (ty_fn_check_order c.kargs false false;
-  { kind = ClassDef { cname = c.kname; bases = ty_fn_positional c.kargs; keywords = ty_fn_keywords_of c.kargs; cbody = c.kbody; cdecorators = ds; ctype_params = c.ktparams }; loc = c.kloc_ } : stmt)
+  { Ast.s = Ast.ClassDef { Ast.cname = c.kname; Ast.bases = ty_fn_positional c.kargs; Ast.keywords = ty_fn_keywords_of c.kargs; Ast.cbody = c.kbody; Ast.cdecorators = ds; Ast.ctype_params = c.ktparams }; Ast.sloc = ty_to_host c.kloc_ } : Ast.stmt)
 
 (* function_def -> "def" NAME loption(type_params) "(" params ")" option(preceded("->", test)) ":" block *)
 let ty_a111 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let n : string = Obj.obj s_.ty_b.ty_b.ty_b.ty_b.ty_b.ty_b.ty_v in
-  let tps : type_param list = Obj.obj s_.ty_b.ty_b.ty_b.ty_b.ty_b.ty_v in
+  let tps : Ast.type_param list = Obj.obj s_.ty_b.ty_b.ty_b.ty_b.ty_b.ty_v in
   let ps : param list = Obj.obj s_.ty_b.ty_b.ty_b.ty_v in
-  let r : expr option = Obj.obj s_.ty_b.ty_v in
-  let b : stmt list = Obj.obj v_ in
+  let r : Ast.expr option = Obj.obj s_.ty_b.ty_v in
+  let b : Ast.stmt list = Obj.obj v_ in
   Obj.repr ({ dname = n; dtparams = tps; dparams = ps; dreturns = r; dbody = b; dasync = false; dloc = loc_ } : def)
 
 (* function_def -> "async" "def" NAME loption(type_params) "(" params ")" option(preceded("->", test)) ":" block *)
 let ty_a112 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let n : string = Obj.obj s_.ty_b.ty_b.ty_b.ty_b.ty_b.ty_b.ty_v in
-  let tps : type_param list = Obj.obj s_.ty_b.ty_b.ty_b.ty_b.ty_b.ty_v in
+  let tps : Ast.type_param list = Obj.obj s_.ty_b.ty_b.ty_b.ty_b.ty_b.ty_v in
   let ps : param list = Obj.obj s_.ty_b.ty_b.ty_b.ty_v in
-  let r : expr option = Obj.obj s_.ty_b.ty_v in
-  let b : stmt list = Obj.obj v_ in
+  let r : Ast.expr option = Obj.obj s_.ty_b.ty_v in
+  let b : Ast.stmt list = Obj.obj v_ in
   Obj.repr ({ dname = n; dtparams = tps; dparams = ps; dreturns = r; dbody = b; dasync = true; dloc = loc_ } : def)
 
 (* class_def -> "class" NAME loption(type_params) class_args ":" block *)
 let ty_a113 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let n : string = Obj.obj s_.ty_b.ty_b.ty_b.ty_v in
-  let tps : type_param list = Obj.obj s_.ty_b.ty_b.ty_v in
+  let tps : Ast.type_param list = Obj.obj s_.ty_b.ty_b.ty_v in
   let a : call_arg list = Obj.obj s_.ty_b.ty_v in
-  let b : stmt list = Obj.obj v_ in
+  let b : Ast.stmt list = Obj.obj v_ in
   Obj.repr ({ kname = n; ktparams = tps; kargs = a; kbody = b; kloc_ = loc_ } : cdef)
 
 (* if_stmt -> "if" namedexpr_test ":" block elif_chain *)
 let ty_a118 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let t : expr = Obj.obj s_.ty_b.ty_b.ty_v in
-  let b : stmt list = Obj.obj s_.ty_v in
-  let rest : stmt list = Obj.obj v_ in
-  Obj.repr ({ kind = If (t, b, rest); loc = loc_ } : stmt)
+  let t : Ast.expr = Obj.obj s_.ty_b.ty_b.ty_v in
+  let b : Ast.stmt list = Obj.obj s_.ty_v in
+  let rest : Ast.stmt list = Obj.obj v_ in
+  Obj.repr ({ Ast.s = Ast.If (t, b, rest); Ast.sloc = ty_to_host loc_ } : Ast.stmt)
 
 (* elif_chain -> "elif" namedexpr_test ":" block elif_chain *)
 let ty_a121 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let t : expr = Obj.obj s_.ty_b.ty_b.ty_v in
-  let b : stmt list = Obj.obj s_.ty_v in
-  let rest : stmt list = Obj.obj v_ in
-  Obj.repr ([{ kind = If (t, b, rest); loc = loc_ }] : stmt list)
+  let t : Ast.expr = Obj.obj s_.ty_b.ty_b.ty_v in
+  let b : Ast.stmt list = Obj.obj s_.ty_v in
+  let rest : Ast.stmt list = Obj.obj v_ in
+  Obj.repr ([{ Ast.s = Ast.If (t, b, rest); Ast.sloc = ty_to_host loc_ }] : Ast.stmt list)
 
 (* handler -> "except" ":" block *)
 let ty_a122 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let b : stmt list = Obj.obj v_ in
-  Obj.repr ({ htype = None; hname = None; hbody = b; hloc = loc_ } : handler)
+  let b : Ast.stmt list = Obj.obj v_ in
+  Obj.repr ({ Ast.htype = None; Ast.hname = None; Ast.hbody = b; Ast.hloc = ty_to_host loc_ } : Ast.handler)
 
 (* handler -> "except" test option(preceded("as", NAME)) ":" block *)
 let ty_a123 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let t : expr = Obj.obj s_.ty_b.ty_b.ty_v in
+  let t : Ast.expr = Obj.obj s_.ty_b.ty_b.ty_v in
   let n : string option = Obj.obj s_.ty_b.ty_v in
-  let b : stmt list = Obj.obj v_ in
-  Obj.repr ({ htype = Some t; hname = n; hbody = b; hloc = loc_ } : handler)
+  let b : Ast.stmt list = Obj.obj v_ in
+  Obj.repr ({ Ast.htype = Some t; Ast.hname = n; Ast.hbody = b; Ast.hloc = ty_to_host loc_ } : Ast.handler)
 
 (* type_param -> NAME option(preceded(":", test)) *)
 let ty_a126 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let n : string = Obj.obj s_.ty_v in
-  let b : expr option = Obj.obj v_ in
-  Obj.repr ({ tname = n; tbound = b; tloc = loc_ } : type_param)
+  let b : Ast.expr option = Obj.obj v_ in
+  Obj.repr ({ Ast.tname = n; Ast.tbound = b; Ast.tloc = ty_to_host loc_ } : Ast.type_param)
 
 (* type_param -> "**" NAME *)
 let ty_a127 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let n : string = Obj.obj v_ in
-  Obj.repr ({ tname = "**" ^ n; tbound = None; tloc = loc_ } : type_param)
+  Obj.repr ({ Ast.tname = "**" ^ n; Ast.tbound = None; Ast.tloc = ty_to_host loc_ } : Ast.type_param)
 
 (* type_param -> "*" NAME *)
 let ty_a128 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr (raise (Ty_error ("a type parameter for several types (*Ts, a TypeVarTuple) is not supported yet: write a tuple[T, ...], or a function for each number of values", loc_)) : type_param)
+  Obj.repr (raise (Ty_error ("a type parameter for several types (*Ts, a TypeVarTuple) is not supported yet: write a tuple[T, ...], or a function for each number of values", loc_)) : Ast.type_param)
 
 (* type_param -> NAME option(preceded(":", test)) "=" test *)
 let ty_a129 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let n : string = Obj.obj s_.ty_b.ty_b.ty_v in
-  Obj.repr (raise (Ty_error (String.concat "" ["a default of a type parameter ("; n; " = ..., PEP 696) is not supported yet: write the type where the class is named"], loc_)) : type_param)
+  Obj.repr (raise (Ty_error (String.concat "" ["a default of a type parameter ("; n; " = ..., PEP 696) is not supported yet: write the type where the class is named"], loc_)) : Ast.type_param)
 
 (* with_item -> test option(preceded("as", expr)) *)
 let ty_a132 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj s_.ty_v in
-  let v : expr option = Obj.obj v_ in
+  let e : Ast.expr = Obj.obj s_.ty_v in
+  let v : Ast.expr option = Obj.obj v_ in
   Obj.repr (begin
-    match e.kind, v with
-    | Tuple _, None when (e.loc : loc).start = (loc_ : loc).start ->
-      raise (Ty_error ("a parenthesized with statement is not supported", e.loc))
+    match e.Ast.desc, v with
+    | Ast.Tuple _, None when ty_same_start (ty_of_host e.Ast.loc) loc_ ->
+      raise (Ty_error ("a parenthesized with statement is not supported", ty_of_host e.Ast.loc))
     | _, Some t -> ty_fn_check_assign t
     | _, _ -> ()
   end;
-  { context_expr = e; optional_vars = v } : withitem)
+  { Ast.context_expr = e; Ast.optional_vars = v } : Ast.withitem)
 
 (* typed_arg -> NAME option(preceded(":", test)) *)
 let ty_a135 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let n : string = Obj.obj s_.ty_v in
-  let t : expr option = Obj.obj v_ in
-  Obj.repr ({ name = n; annotation = t; aloc = loc_ } : arg)
+  let t : Ast.expr option = Obj.obj v_ in
+  Obj.repr ({ Ast.name = n; Ast.annotation = t; Ast.aloc = ty_to_host loc_ } : Ast.arg)
 
 (* plain_arg -> NAME *)
 let ty_a136 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let n : string = Obj.obj v_ in
-  Obj.repr ({ name = n; annotation = None; aloc = loc_ } : arg)
+  Obj.repr ({ Ast.name = n; Ast.annotation = None; Ast.aloc = ty_to_host loc_ } : Ast.arg)
 
 (* match_subject -> list_elem "," *)
 let ty_a138 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj s_.ty_v in
-  Obj.repr ({ kind = Tuple [e]; loc = loc_ } : expr)
+  let e : Ast.expr = Obj.obj s_.ty_v in
+  Obj.repr ({ Ast.desc = Ast.Tuple [e]; Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* match_subject -> list_elem "," comma_list(list_elem) *)
 let ty_a139 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj s_.ty_b.ty_v in
-  let rest : expr list = Obj.obj v_ in
-  Obj.repr ({ kind = Tuple (e :: rest); loc = loc_ } : expr)
+  let e : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let rest : Ast.expr list = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.Tuple (e :: rest); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* case_block -> CASE patterns option(preceded("if", namedexpr_test)) ":" block *)
 let ty_a142 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let p : pattern = Obj.obj s_.ty_b.ty_b.ty_v in
-  let g : expr option = Obj.obj s_.ty_b.ty_v in
-  let b : stmt list = Obj.obj v_ in
-  Obj.repr ({ pattern = p; guard = g; mbody = b } : case)
+  let p : Ast.pattern = Obj.obj s_.ty_b.ty_b.ty_v in
+  let g : Ast.expr option = Obj.obj s_.ty_b.ty_v in
+  let b : Ast.stmt list = Obj.obj v_ in
+  Obj.repr ({ Ast.pattern = p; Ast.guard = g; Ast.mbody = b } : Ast.match_case)
 
 (* patterns -> open_sequence_pattern *)
 let ty_a143 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let ps : pattern list = Obj.obj v_ in
-  Obj.repr ({ kind = MatchSequence ps; loc = loc_ } : pattern)
+  let ps : Ast.pattern list = Obj.obj v_ in
+  Obj.repr ({ Ast.p = Ast.MatchSequence ps; Ast.ploc = ty_to_host loc_ } : Ast.pattern)
 
 (* pattern -> or_pattern "as" NAME *)
 let ty_a146 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let p : pattern = Obj.obj s_.ty_b.ty_v in
+  let p : Ast.pattern = Obj.obj s_.ty_b.ty_v in
   let n : string = Obj.obj v_ in
-  Obj.repr ({ kind = MatchAs (Some p, Some (ty_fn_bound l_ n)); loc = loc_ } : pattern)
+  Obj.repr ({ Ast.p = Ast.MatchAs (Some p, Some (ty_fn_bound l_ n)); Ast.ploc = ty_to_host loc_ } : Ast.pattern)
 
 (* or_pattern -> closed_pattern nonempty_list(preceded("|", closed_pattern)) *)
 let ty_a151 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let p : pattern = Obj.obj s_.ty_v in
-  let rest : pattern list = Obj.obj v_ in
-  Obj.repr ({ kind = MatchOr (p :: rest); loc = loc_ } : pattern)
+  let p : Ast.pattern = Obj.obj s_.ty_v in
+  let rest : Ast.pattern list = Obj.obj v_ in
+  Obj.repr ({ Ast.p = Ast.MatchOr (p :: rest); Ast.ploc = ty_to_host loc_ } : Ast.pattern)
 
 (* closed_pattern -> literal_expr *)
 let ty_a152 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj v_ in
-  Obj.repr (match e.kind with
-  | Constant ({ kind = None_; _ } as c) | Constant ({ kind = Bool _; _ } as c) ->
-    { kind = MatchSingleton c; loc = loc_ }
-  | _ -> { kind = MatchValue e; loc = loc_ } : pattern)
+  let e : Ast.expr = Obj.obj v_ in
+  Obj.repr (match e.Ast.desc with
+  | Ast.Constant (Ast.None_ as c) | Ast.Constant (Ast.Bool _ as c) ->
+    { Ast.p = Ast.MatchSingleton c; Ast.ploc = ty_to_host loc_ }
+  | _ -> { Ast.p = Ast.MatchValue e; Ast.ploc = ty_to_host loc_ } : Ast.pattern)
 
 (* closed_pattern -> NAME *)
 let ty_a153 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let n : string = Obj.obj v_ in
-  Obj.repr ({ kind = MatchAs (None, ty_fn_capture n); loc = loc_ } : pattern)
+  Obj.repr ({ Ast.p = Ast.MatchAs (None, ty_fn_capture n); Ast.ploc = ty_to_host loc_ } : Ast.pattern)
 
 (* closed_pattern -> dotted_value *)
 let ty_a154 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let v : expr = Obj.obj v_ in
-  Obj.repr ({ kind = MatchValue v; loc = loc_ } : pattern)
+  let v : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.p = Ast.MatchValue v; Ast.ploc = ty_to_host loc_ } : Ast.pattern)
 
 (* closed_pattern -> "(" ")" *)
 let ty_a156 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr ({ kind = MatchSequence []; loc = loc_ } : pattern)
+  Obj.repr ({ Ast.p = Ast.MatchSequence []; Ast.ploc = ty_to_host loc_ } : Ast.pattern)
 
 (* closed_pattern -> "(" open_sequence_pattern ")" *)
 let ty_a157 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let ps : pattern list = Obj.obj s_.ty_v in
-  Obj.repr ({ kind = MatchSequence ps; loc = loc_ } : pattern)
+  let ps : Ast.pattern list = Obj.obj s_.ty_v in
+  Obj.repr ({ Ast.p = Ast.MatchSequence ps; Ast.ploc = ty_to_host loc_ } : Ast.pattern)
 
 (* closed_pattern -> "{" "}" *)
 let ty_a159 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr ({ kind = MatchMapping ([], [], None); loc = loc_ } : pattern)
+  Obj.repr ({ Ast.p = Ast.MatchMapping ([], [], None); Ast.ploc = ty_to_host loc_ } : Ast.pattern)
 
 (* option(",") -> "," *)
 let ty_a161 : ty_action = fun v_ l_ s_ loc_ x_ ->
@@ -3949,89 +3770,89 @@ let ty_a161 : ty_action = fun v_ l_ s_ loc_ x_ ->
 (* closed_pattern -> "{" double_star_pattern option(",") "}" *)
 let ty_a162 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let r : string = Obj.obj s_.ty_b.ty_v in
-  Obj.repr ({ kind = MatchMapping ([], [], Some r); loc = loc_ } : pattern)
+  Obj.repr ({ Ast.p = Ast.MatchMapping ([], [], Some r); Ast.ploc = ty_to_host loc_ } : Ast.pattern)
 
 (* closed_pattern -> "{" key_value_patterns_rev option(",") "}" *)
 let ty_a163 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let kvs : (expr * pattern) list = Obj.obj s_.ty_b.ty_v in
-  Obj.repr ({ kind = MatchMapping (List.rev (ty_fn_each_4 (List.rev kvs) []), List.rev (ty_fn_each_5 (List.rev kvs) []), None); loc = loc_ } : pattern)
+  let kvs : (Ast.expr * Ast.pattern) list = Obj.obj s_.ty_b.ty_v in
+  Obj.repr ({ Ast.p = Ast.MatchMapping (List.rev (ty_fn_each_4 (List.rev kvs) []), List.rev (ty_fn_each_5 (List.rev kvs) []), None); Ast.ploc = ty_to_host loc_ } : Ast.pattern)
 
 (* closed_pattern -> "{" key_value_patterns_rev "," double_star_pattern option(",") "}" *)
 let ty_a164 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let kvs : (expr * pattern) list = Obj.obj s_.ty_b.ty_b.ty_b.ty_v in
+  let kvs : (Ast.expr * Ast.pattern) list = Obj.obj s_.ty_b.ty_b.ty_b.ty_v in
   let r : string = Obj.obj s_.ty_b.ty_v in
-  Obj.repr ({ kind = MatchMapping (List.rev (ty_fn_each_6 (List.rev kvs) []), List.rev (ty_fn_each_7 (List.rev kvs) []), Some r); loc = loc_ } : pattern)
+  Obj.repr ({ Ast.p = Ast.MatchMapping (List.rev (ty_fn_each_6 (List.rev kvs) []), List.rev (ty_fn_each_7 (List.rev kvs) []), Some r); Ast.ploc = ty_to_host loc_ } : Ast.pattern)
 
 (* closed_pattern -> name_or_attr "(" class_args_pattern ")" *)
 let ty_a165 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let c : expr = Obj.obj s_.ty_b.ty_b.ty_v in
-  let a : ((pattern list) * ((string * pattern) list)) = Obj.obj s_.ty_v in
+  let c : Ast.expr = Obj.obj s_.ty_b.ty_b.ty_v in
+  let a : ((Ast.pattern list) * ((string * Ast.pattern) list)) = Obj.obj s_.ty_v in
   Obj.repr (let (ps, kws) = a in
-  { kind = MatchClass (c, ps, List.rev (ty_fn_each_8 (List.rev kws) []), List.rev (ty_fn_each_9 (List.rev kws) [])); loc = loc_ } : pattern)
+  { Ast.p = Ast.MatchClass (c, ps, List.rev (ty_fn_each_8 (List.rev kws) []), List.rev (ty_fn_each_9 (List.rev kws) [])); Ast.ploc = ty_to_host loc_ } : Ast.pattern)
 
 (* dotted_value -> name_or_attr "." NAME *)
 let ty_a166 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let a : expr = Obj.obj s_.ty_b.ty_v in
+  let a : Ast.expr = Obj.obj s_.ty_b.ty_v in
   let n : string = Obj.obj v_ in
-  Obj.repr ({ kind = Attribute (a, n); loc = loc_ } : expr)
+  Obj.repr ({ Ast.desc = Ast.Attribute (a, n); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* literal_expr -> NUMBER *)
 let ty_a167 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let c : constant = Obj.obj v_ in
-  Obj.repr ({ kind = Constant c; loc = loc_ } : expr)
+  let c : Ast.constant = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.Constant c; Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* literal_expr -> "-" NUMBER *)
 let ty_a168 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let c : constant = Obj.obj v_ in
-  Obj.repr ({ kind = UnaryOp (USub, { kind = Constant c; loc = l_ }); loc = loc_ } : expr)
+  let c : Ast.constant = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.UnaryOp (Ast.USub, { Ast.desc = Ast.Constant c; Ast.loc = ty_to_host l_ }); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* literal_expr -> signed_number "+" NUMBER *)
 let ty_a169 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let a : expr = Obj.obj s_.ty_b.ty_v in
-  let c : constant = Obj.obj v_ in
-  Obj.repr ({ kind = BinOp (a, Add, { kind = Constant c; loc = l_ }); loc = loc_ } : expr)
+  let a : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let c : Ast.constant = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.BinOp (a, Ast.Add, { Ast.desc = Ast.Constant c; Ast.loc = ty_to_host l_ }); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* literal_expr -> signed_number "-" NUMBER *)
 let ty_a170 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let a : expr = Obj.obj s_.ty_b.ty_v in
-  let c : constant = Obj.obj v_ in
-  Obj.repr ({ kind = BinOp (a, Sub, { kind = Constant c; loc = l_ }); loc = loc_ } : expr)
+  let a : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let c : Ast.constant = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.BinOp (a, Ast.Sub, { Ast.desc = Ast.Constant c; Ast.loc = ty_to_host l_ }); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* literal_expr -> nonempty_list(string) *)
 let ty_a174 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let ss : part list = Obj.obj v_ in
   Obj.repr (let e = ty_fn_join_strings loc_ loc_ ss in
-  match e.kind with
-  | JoinedStr _ -> raise (Ty_error ("patterns may only match literals and attribute lookups", loc_))
-  | _ -> e : expr)
+  match e.Ast.desc with
+  | Ast.JoinedStr _ -> raise (Ty_error ("patterns may only match literals and attribute lookups", loc_))
+  | _ -> e : Ast.expr)
 
 (* literal_expr -> "None" *)
 let ty_a175 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr ({ kind = Constant { kind = None_; loc = loc_ }; loc = loc_ } : expr)
+  Obj.repr ({ Ast.desc = Ast.Constant Ast.None_; Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* literal_expr -> "True" *)
 let ty_a176 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr ({ kind = Constant { kind = Bool true; loc = loc_ }; loc = loc_ } : expr)
+  Obj.repr ({ Ast.desc = Ast.Constant (Ast.Bool true); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* literal_expr -> "False" *)
 let ty_a177 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr ({ kind = Constant { kind = Bool false; loc = loc_ }; loc = loc_ } : expr)
+  Obj.repr ({ Ast.desc = Ast.Constant (Ast.Bool false); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* name_or_attr -> NAME *)
 let ty_a180 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let n : string = Obj.obj v_ in
-  Obj.repr ({ kind = Name n; loc = loc_ } : expr)
+  Obj.repr ({ Ast.desc = Ast.Name n; Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* open_sequence_pattern -> maybe_star_pattern "," loption(comma_list(maybe_star_pattern)) *)
 let ty_a182 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let p : pattern = Obj.obj s_.ty_b.ty_v in
-  let rest : pattern list = Obj.obj v_ in
-  Obj.repr (p :: rest : pattern list)
+  let p : Ast.pattern = Obj.obj s_.ty_b.ty_v in
+  let rest : Ast.pattern list = Obj.obj v_ in
+  Obj.repr (p :: rest : Ast.pattern list)
 
 (* maybe_star_pattern -> "*" NAME *)
 let ty_a184 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let n : string = Obj.obj v_ in
-  Obj.repr ({ kind = MatchStar (ty_fn_capture n); loc = loc_ } : pattern)
+  Obj.repr ({ Ast.p = Ast.MatchStar (ty_fn_capture n); Ast.ploc = ty_to_host loc_ } : Ast.pattern)
 
 (* double_star_pattern -> "**" NAME *)
 let ty_a185 : ty_action = fun v_ l_ s_ loc_ x_ ->
@@ -4040,462 +3861,462 @@ let ty_a185 : ty_action = fun v_ l_ s_ loc_ x_ ->
 
 (* key_value_patterns_rev -> key_value_pattern *)
 let ty_a186 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let kv : (expr * pattern) = Obj.obj v_ in
-  Obj.repr ([kv] : (expr * pattern) list)
+  let kv : (Ast.expr * Ast.pattern) = Obj.obj v_ in
+  Obj.repr ([kv] : (Ast.expr * Ast.pattern) list)
 
 (* key_value_patterns_rev -> key_value_patterns_rev "," key_value_pattern *)
 let ty_a187 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let kvs : (expr * pattern) list = Obj.obj s_.ty_b.ty_v in
-  let kv : (expr * pattern) = Obj.obj v_ in
-  Obj.repr (kv :: kvs : (expr * pattern) list)
+  let kvs : (Ast.expr * Ast.pattern) list = Obj.obj s_.ty_b.ty_v in
+  let kv : (Ast.expr * Ast.pattern) = Obj.obj v_ in
+  Obj.repr (kv :: kvs : (Ast.expr * Ast.pattern) list)
 
 (* key_value_pattern -> literal_expr ":" pattern *)
 let ty_a188 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let k : expr = Obj.obj s_.ty_b.ty_v in
-  let p : pattern = Obj.obj v_ in
-  Obj.repr ((k, p) : (expr * pattern))
+  let k : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let p : Ast.pattern = Obj.obj v_ in
+  Obj.repr ((k, p) : (Ast.expr * Ast.pattern))
 
 (* class_args_pattern -> ε *)
 let ty_a190 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr (([], []) : ((pattern list) * ((string * pattern) list)))
+  Obj.repr (([], []) : ((Ast.pattern list) * ((string * Ast.pattern) list)))
 
 (* class_args_pattern -> positional_patterns_rev option(",") *)
 let ty_a191 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let ps : pattern list = Obj.obj s_.ty_v in
-  Obj.repr ((List.rev ps, []) : ((pattern list) * ((string * pattern) list)))
+  let ps : Ast.pattern list = Obj.obj s_.ty_v in
+  Obj.repr ((List.rev ps, []) : ((Ast.pattern list) * ((string * Ast.pattern) list)))
 
 (* class_args_pattern -> keyword_patterns_rev option(",") *)
 let ty_a192 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let kws : (string * pattern) list = Obj.obj s_.ty_v in
-  Obj.repr (([], kws) : ((pattern list) * ((string * pattern) list)))
+  let kws : (string * Ast.pattern) list = Obj.obj s_.ty_v in
+  Obj.repr (([], kws) : ((Ast.pattern list) * ((string * Ast.pattern) list)))
 
 (* class_args_pattern -> positional_patterns_rev "," keyword_patterns_rev option(",") *)
 let ty_a193 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let ps : pattern list = Obj.obj s_.ty_b.ty_b.ty_v in
-  let kws : (string * pattern) list = Obj.obj s_.ty_v in
-  Obj.repr ((List.rev ps, kws) : ((pattern list) * ((string * pattern) list)))
+  let ps : Ast.pattern list = Obj.obj s_.ty_b.ty_b.ty_v in
+  let kws : (string * Ast.pattern) list = Obj.obj s_.ty_v in
+  Obj.repr ((List.rev ps, kws) : ((Ast.pattern list) * ((string * Ast.pattern) list)))
 
 (* positional_patterns_rev -> pattern *)
 let ty_a194 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let p : pattern = Obj.obj v_ in
-  Obj.repr ([p] : pattern list)
+  let p : Ast.pattern = Obj.obj v_ in
+  Obj.repr ([p] : Ast.pattern list)
 
 (* positional_patterns_rev -> positional_patterns_rev "," pattern *)
 let ty_a195 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let ps : pattern list = Obj.obj s_.ty_b.ty_v in
-  let p : pattern = Obj.obj v_ in
-  Obj.repr (p :: ps : pattern list)
+  let ps : Ast.pattern list = Obj.obj s_.ty_b.ty_v in
+  let p : Ast.pattern = Obj.obj v_ in
+  Obj.repr (p :: ps : Ast.pattern list)
 
 (* keyword_patterns_rev -> keyword_pattern *)
 let ty_a196 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let kw : (string * pattern) = Obj.obj v_ in
-  Obj.repr ([kw] : (string * pattern) list)
+  let kw : (string * Ast.pattern) = Obj.obj v_ in
+  Obj.repr ([kw] : (string * Ast.pattern) list)
 
 (* keyword_patterns_rev -> keyword_patterns_rev "," keyword_pattern *)
 let ty_a197 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let kws : (string * pattern) list = Obj.obj s_.ty_b.ty_v in
-  let kw : (string * pattern) = Obj.obj v_ in
-  Obj.repr (kw :: kws : (string * pattern) list)
+  let kws : (string * Ast.pattern) list = Obj.obj s_.ty_b.ty_v in
+  let kw : (string * Ast.pattern) = Obj.obj v_ in
+  Obj.repr (kw :: kws : (string * Ast.pattern) list)
 
 (* keyword_pattern -> NAME "=" pattern *)
 let ty_a198 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let n : string = Obj.obj s_.ty_b.ty_v in
-  let p : pattern = Obj.obj v_ in
-  Obj.repr ((n, p) : (string * pattern))
+  let p : Ast.pattern = Obj.obj v_ in
+  Obj.repr ((n, p) : (string * Ast.pattern))
 
 (* star_expr -> "*" expr *)
 let ty_a204 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj v_ in
-  Obj.repr ({ kind = Starred e; loc = loc_ } : expr)
+  let e : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.Starred e; Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* yield_expr -> "yield" *)
 let ty_a211 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr ({ kind = Yield None; loc = loc_ } : expr)
+  Obj.repr ({ Ast.desc = Ast.Yield None; Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* yield_expr -> "yield" "from" test *)
 let ty_a212 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj v_ in
-  Obj.repr ({ kind = YieldFrom e; loc = loc_ } : expr)
+  let e : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.YieldFrom e; Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* yield_expr -> "yield" testlist_star_expr *)
 let ty_a213 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj v_ in
-  Obj.repr ({ kind = Yield (Some e); loc = loc_ } : expr)
+  let e : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.Yield (Some e); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* namedexpr -> NAME ":=" test *)
 let ty_a216 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let n : string = Obj.obj s_.ty_b.ty_v in
-  let v : expr = Obj.obj v_ in
-  Obj.repr ({ kind = NamedExpr ({ kind = Name n; loc = s_.ty_b.ty_l }, v); loc = loc_ } : expr)
+  let v : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.NamedExpr ({ Ast.desc = Ast.Name n; Ast.loc = ty_to_host s_.ty_b.ty_l }, v); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* test -> or_test "if" or_test "else" test *)
 let ty_a218 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let b : expr = Obj.obj s_.ty_b.ty_b.ty_b.ty_v in
-  let t : expr = Obj.obj s_.ty_b.ty_v in
-  let o : expr = Obj.obj v_ in
-  Obj.repr ({ kind = IfExp (t, b, o); loc = loc_ } : expr)
+  let b : Ast.expr = Obj.obj s_.ty_b.ty_b.ty_b.ty_v in
+  let t : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let o : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.IfExp (t, b, o); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* test -> "lambda" loption(param_list(plain_arg)) ":" test *)
 let ty_a219 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let ps : param list = Obj.obj s_.ty_b.ty_v in
-  let b : expr = Obj.obj v_ in
-  Obj.repr ({ kind = Lambda (ty_fn_build_arguments loc_ ps, b); loc = loc_ } : expr)
+  let b : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.Lambda (ty_fn_build_arguments loc_ ps, b); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* or_test -> and_test nonempty_list(preceded("or", and_test)) *)
 let ty_a224 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj s_.ty_v in
-  let rest : expr list = Obj.obj v_ in
-  Obj.repr ({ kind = BoolOp (Or, e :: rest); loc = loc_ } : expr)
+  let e : Ast.expr = Obj.obj s_.ty_v in
+  let rest : Ast.expr list = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.BoolOp (Ast.Or, e :: rest); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* and_test -> not_test nonempty_list(preceded("and", not_test)) *)
 let ty_a229 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj s_.ty_v in
-  let rest : expr list = Obj.obj v_ in
-  Obj.repr ({ kind = BoolOp (And, e :: rest); loc = loc_ } : expr)
+  let e : Ast.expr = Obj.obj s_.ty_v in
+  let rest : Ast.expr list = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.BoolOp (Ast.And, e :: rest); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* not_test -> "not" not_test *)
 let ty_a230 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj v_ in
-  Obj.repr ({ kind = UnaryOp (Not, e); loc = loc_ } : expr)
+  let e : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.UnaryOp (Ast.Not, e); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* comparison -> expr nonempty_list(pair(comp_op, expr)) *)
 let ty_a236 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj s_.ty_v in
-  let rest : (cmpop * expr) list = Obj.obj v_ in
-  Obj.repr ({ kind = Compare (e, List.rev (ty_fn_each_10 rest []), List.rev (ty_fn_each_11 rest [])); loc = loc_ } : expr)
+  let e : Ast.expr = Obj.obj s_.ty_v in
+  let rest : (Ast.cmpop * Ast.expr) list = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.Compare (e, List.rev (ty_fn_each_10 rest []), List.rev (ty_fn_each_11 rest [])); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* comp_op -> "<" *)
 let ty_a237 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr (Lt : cmpop)
+  Obj.repr (Ast.Lt : Ast.cmpop)
 
 (* comp_op -> ">" *)
 let ty_a238 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr (Gt : cmpop)
+  Obj.repr (Ast.Gt : Ast.cmpop)
 
 (* comp_op -> "==" *)
 let ty_a239 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr (Eq : cmpop)
+  Obj.repr (Ast.Eq : Ast.cmpop)
 
 (* comp_op -> ">=" *)
 let ty_a240 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr (GtE : cmpop)
+  Obj.repr (Ast.GtE : Ast.cmpop)
 
 (* comp_op -> "<=" *)
 let ty_a241 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr (LtE : cmpop)
+  Obj.repr (Ast.LtE : Ast.cmpop)
 
 (* comp_op -> "!=" *)
 let ty_a242 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr (NotEq : cmpop)
+  Obj.repr (Ast.NotEq : Ast.cmpop)
 
 (* comp_op -> "in" *)
 let ty_a243 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr (In : cmpop)
+  Obj.repr (Ast.In : Ast.cmpop)
 
 (* comp_op -> "not" "in" *)
 let ty_a244 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr (NotIn : cmpop)
+  Obj.repr (Ast.NotIn : Ast.cmpop)
 
 (* comp_op -> "is" *)
 let ty_a245 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr (Is : cmpop)
+  Obj.repr (Ast.Is : Ast.cmpop)
 
 (* comp_op -> "is" "not" *)
 let ty_a246 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr (IsNot : cmpop)
+  Obj.repr (Ast.IsNot : Ast.cmpop)
 
 (* expr -> expr "|" expr *)
 let ty_a247 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let a : expr = Obj.obj s_.ty_b.ty_v in
-  let b : expr = Obj.obj v_ in
-  Obj.repr ({ kind = BinOp (a, BitOr, b); loc = loc_ } : expr)
+  let a : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let b : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.BinOp (a, Ast.BitOr, b); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* expr -> expr "^" expr *)
 let ty_a248 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let a : expr = Obj.obj s_.ty_b.ty_v in
-  let b : expr = Obj.obj v_ in
-  Obj.repr ({ kind = BinOp (a, BitXor, b); loc = loc_ } : expr)
+  let a : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let b : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.BinOp (a, Ast.BitXor, b); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* expr -> expr "&" expr *)
 let ty_a249 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let a : expr = Obj.obj s_.ty_b.ty_v in
-  let b : expr = Obj.obj v_ in
-  Obj.repr ({ kind = BinOp (a, BitAnd, b); loc = loc_ } : expr)
+  let a : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let b : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.BinOp (a, Ast.BitAnd, b); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* expr -> expr "<<" expr *)
 let ty_a250 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let a : expr = Obj.obj s_.ty_b.ty_v in
-  let b : expr = Obj.obj v_ in
-  Obj.repr ({ kind = BinOp (a, LShift, b); loc = loc_ } : expr)
+  let a : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let b : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.BinOp (a, Ast.LShift, b); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* expr -> expr ">>" expr *)
 let ty_a251 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let a : expr = Obj.obj s_.ty_b.ty_v in
-  let b : expr = Obj.obj v_ in
-  Obj.repr ({ kind = BinOp (a, RShift, b); loc = loc_ } : expr)
+  let a : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let b : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.BinOp (a, Ast.RShift, b); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* expr -> expr "+" expr *)
 let ty_a252 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let a : expr = Obj.obj s_.ty_b.ty_v in
-  let b : expr = Obj.obj v_ in
-  Obj.repr ({ kind = BinOp (a, Add, b); loc = loc_ } : expr)
+  let a : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let b : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.BinOp (a, Ast.Add, b); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* expr -> expr "-" expr *)
 let ty_a253 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let a : expr = Obj.obj s_.ty_b.ty_v in
-  let b : expr = Obj.obj v_ in
-  Obj.repr ({ kind = BinOp (a, Sub, b); loc = loc_ } : expr)
+  let a : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let b : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.BinOp (a, Ast.Sub, b); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* expr -> expr "*" expr *)
 let ty_a254 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let a : expr = Obj.obj s_.ty_b.ty_v in
-  let b : expr = Obj.obj v_ in
-  Obj.repr ({ kind = BinOp (a, Mult, b); loc = loc_ } : expr)
+  let a : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let b : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.BinOp (a, Ast.Mult, b); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* expr -> expr "/" expr *)
 let ty_a255 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let a : expr = Obj.obj s_.ty_b.ty_v in
-  let b : expr = Obj.obj v_ in
-  Obj.repr ({ kind = BinOp (a, Div, b); loc = loc_ } : expr)
+  let a : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let b : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.BinOp (a, Ast.Div, b); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* expr -> expr "%" expr *)
 let ty_a256 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let a : expr = Obj.obj s_.ty_b.ty_v in
-  let b : expr = Obj.obj v_ in
-  Obj.repr ({ kind = BinOp (a, Mod, b); loc = loc_ } : expr)
+  let a : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let b : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.BinOp (a, Ast.Mod, b); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* expr -> expr "//" expr *)
 let ty_a257 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let a : expr = Obj.obj s_.ty_b.ty_v in
-  let b : expr = Obj.obj v_ in
-  Obj.repr ({ kind = BinOp (a, FloorDiv, b); loc = loc_ } : expr)
+  let a : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let b : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.BinOp (a, Ast.FloorDiv, b); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* expr -> expr "@" expr *)
 let ty_a258 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let a : expr = Obj.obj s_.ty_b.ty_v in
-  let b : expr = Obj.obj v_ in
-  Obj.repr ({ kind = BinOp (a, MatMult, b); loc = loc_ } : expr)
+  let a : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let b : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.BinOp (a, Ast.MatMult, b); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* expr -> expr "**" expr *)
 let ty_a259 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let a : expr = Obj.obj s_.ty_b.ty_v in
-  let b : expr = Obj.obj v_ in
-  Obj.repr ({ kind = BinOp (a, Pow, b); loc = loc_ } : expr)
+  let a : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let b : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.BinOp (a, Ast.Pow, b); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* expr -> "-" expr *)
 let ty_a260 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj v_ in
-  Obj.repr ({ kind = UnaryOp (USub, e); loc = loc_ } : expr)
+  let e : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.UnaryOp (Ast.USub, e); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* expr -> "+" expr *)
 let ty_a261 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj v_ in
-  Obj.repr ({ kind = UnaryOp (UAdd, e); loc = loc_ } : expr)
+  let e : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.UnaryOp (Ast.UAdd, e); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* expr -> "~" expr *)
 let ty_a262 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj v_ in
-  Obj.repr ({ kind = UnaryOp (Invert, e); loc = loc_ } : expr)
+  let e : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.UnaryOp (Ast.Invert, e); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* expr -> "await" primary *)
 let ty_a263 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj v_ in
-  Obj.repr ({ kind = Await e; loc = loc_ } : expr)
+  let e : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.Await e; Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* primary -> primary "(" loption(arglist) ")" *)
 let ty_a266 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let f : expr = Obj.obj s_.ty_b.ty_b.ty_v in
+  let f : Ast.expr = Obj.obj s_.ty_b.ty_b.ty_v in
   let a : call_arg list = Obj.obj s_.ty_v in
-  Obj.repr (ty_fn_call loc_ f a : expr)
+  Obj.repr (ty_fn_call loc_ f a : Ast.expr)
 
 (* primary -> primary genexp_args *)
 let ty_a267 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let f : expr = Obj.obj s_.ty_v in
-  let g : expr = Obj.obj v_ in
-  Obj.repr ({ kind = Call (f, [g], []); loc = loc_ } : expr)
+  let f : Ast.expr = Obj.obj s_.ty_v in
+  let g : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ Ast.desc = Ast.Call (f, [g], []); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* primary -> primary "[" subscriptlist "]" *)
 let ty_a268 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let v : expr = Obj.obj s_.ty_b.ty_b.ty_v in
-  let s : expr = Obj.obj s_.ty_v in
-  Obj.repr ({ kind = Subscript (v, s); loc = loc_ } : expr)
+  let v : Ast.expr = Obj.obj s_.ty_b.ty_b.ty_v in
+  let s : Ast.expr = Obj.obj s_.ty_v in
+  Obj.repr ({ Ast.desc = Ast.Subscript (v, s); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* genexp_args -> "(" namedexpr_test comp_for ")" *)
 let ty_a270 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let g : expr = Obj.obj s_.ty_b.ty_v in
-  let c : comprehension list = Obj.obj s_.ty_v in
-  Obj.repr ({ kind = GeneratorExp (g, c); loc = loc_ } : expr)
+  let g : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let c : Ast.comprehension list = Obj.obj s_.ty_v in
+  Obj.repr ({ Ast.desc = Ast.GeneratorExp (g, c); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* argument -> test *)
 let ty_a272 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj v_ in
+  let e : Ast.expr = Obj.obj v_ in
   Obj.repr ({ kind = A_pos e; loc = loc_ } : call_arg)
 
 (* argument -> NAME "=" test *)
 let ty_a273 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let n : string = Obj.obj s_.ty_b.ty_v in
-  let v : expr = Obj.obj v_ in
-  Obj.repr ({ kind = A_kw { arg = Some n; value = v; kloc = loc_ }; loc = loc_ } : call_arg)
+  let v : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ kind = A_kw { Ast.arg = Some n; Ast.value = v; Ast.kloc = ty_to_host loc_ }; loc = loc_ } : call_arg)
 
 (* argument -> "*" test *)
 let ty_a274 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj v_ in
-  Obj.repr ({ kind = A_pos { kind = Starred e; loc = loc_ }; loc = loc_ } : call_arg)
+  let e : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ kind = A_pos { Ast.desc = Ast.Starred e; Ast.loc = ty_to_host loc_ }; loc = loc_ } : call_arg)
 
 (* argument -> "**" test *)
 let ty_a275 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj v_ in
-  Obj.repr ({ kind = A_kw { arg = None; value = e; kloc = loc_ }; loc = loc_ } : call_arg)
+  let e : Ast.expr = Obj.obj v_ in
+  Obj.repr ({ kind = A_kw { Ast.arg = None; Ast.value = e; Ast.kloc = ty_to_host loc_ }; loc = loc_ } : call_arg)
 
 (* subscriptlist -> subscript *)
 let ty_a277 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let s : expr = Obj.obj v_ in
-  Obj.repr (match s.kind with
-  | Starred _ -> { kind = Tuple [s]; loc = loc_ }
-  | _ -> s : expr)
+  let s : Ast.expr = Obj.obj v_ in
+  Obj.repr (match s.Ast.desc with
+  | Ast.Starred _ -> { Ast.desc = Ast.Tuple [s]; Ast.loc = ty_to_host loc_ }
+  | _ -> s : Ast.expr)
 
 (* subscript -> test ":" slice_rest *)
 let ty_a282 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let lo : expr = Obj.obj s_.ty_b.ty_v in
-  let r : ((expr option) * (expr option)) = Obj.obj v_ in
+  let lo : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let r : ((Ast.expr option) * (Ast.expr option)) = Obj.obj v_ in
   Obj.repr (let (hi, step) = r in
-  { kind = Slice (Some lo, hi, step); loc = loc_ } : expr)
+  { Ast.desc = Ast.Slice (Some lo, hi, step); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* subscript -> ":" slice_rest *)
 let ty_a283 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let r : ((expr option) * (expr option)) = Obj.obj v_ in
+  let r : ((Ast.expr option) * (Ast.expr option)) = Obj.obj v_ in
   Obj.repr (let (hi, step) = r in
-  { kind = Slice (None, hi, step); loc = loc_ } : expr)
+  { Ast.desc = Ast.Slice (None, hi, step); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* slice_rest -> ε *)
 let ty_a284 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr ((None, None) : ((expr option) * (expr option)))
+  Obj.repr ((None, None) : ((Ast.expr option) * (Ast.expr option)))
 
 (* slice_rest -> test *)
 let ty_a285 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let hi : expr = Obj.obj v_ in
-  Obj.repr ((Some hi, None) : ((expr option) * (expr option)))
+  let hi : Ast.expr = Obj.obj v_ in
+  Obj.repr ((Some hi, None) : ((Ast.expr option) * (Ast.expr option)))
 
 (* slice_rest -> ε *)
 let ty_a286 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr ((None, None) : ((expr option) * (expr option)))
+  Obj.repr ((None, None) : ((Ast.expr option) * (Ast.expr option)))
 
 (* slice_rest -> test *)
 let ty_a287 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let hi : expr = Obj.obj s_.ty_v in
-  Obj.repr ((Some hi, None) : ((expr option) * (expr option)))
+  let hi : Ast.expr = Obj.obj s_.ty_v in
+  Obj.repr ((Some hi, None) : ((Ast.expr option) * (Ast.expr option)))
 
 (* slice_rest -> ":" test *)
 let ty_a288 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let step : expr = Obj.obj v_ in
-  Obj.repr ((None, Some step) : ((expr option) * (expr option)))
+  let step : Ast.expr = Obj.obj v_ in
+  Obj.repr ((None, Some step) : ((Ast.expr option) * (Ast.expr option)))
 
 (* slice_rest -> test ":" test *)
 let ty_a289 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let hi : expr = Obj.obj s_.ty_b.ty_v in
-  let step : expr = Obj.obj v_ in
-  Obj.repr ((Some hi, Some step) : ((expr option) * (expr option)))
+  let hi : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let step : Ast.expr = Obj.obj v_ in
+  Obj.repr ((Some hi, Some step) : ((Ast.expr option) * (Ast.expr option)))
 
 (* atom -> nonempty_list(string) *)
 let ty_a292 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let ss : part list = Obj.obj v_ in
-  Obj.repr (ty_fn_join_strings loc_ loc_ ss : expr)
+  Obj.repr (ty_fn_join_strings loc_ loc_ ss : Ast.expr)
 
 (* atom -> "..." *)
 let ty_a293 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr ({ kind = Constant { kind = Ellipsis; loc = loc_ }; loc = loc_ } : expr)
+  Obj.repr ({ Ast.desc = Ast.Constant Ast.Ellipsis; Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* atom -> "(" ")" *)
 let ty_a297 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr ({ kind = Tuple []; loc = loc_ } : expr)
+  Obj.repr ({ Ast.desc = Ast.Tuple []; Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* atom -> "(" test ":=" *)
 let ty_a300 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let t : expr = Obj.obj s_.ty_v in
-  Obj.repr (raise (Ty_error ("cannot use assignment expressions with " ^ ty_fn_expr_name t, t.loc)) : expr)
+  let t : Ast.expr = Obj.obj s_.ty_v in
+  Obj.repr (raise (Ty_error ("cannot use assignment expressions with " ^ ty_fn_expr_name t, ty_of_host t.Ast.loc)) : Ast.expr)
 
 (* atom -> "(" list_elem "," ")" *)
 let ty_a301 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj s_.ty_b.ty_v in
-  Obj.repr ({ kind = Tuple [e]; loc = loc_ } : expr)
+  let e : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  Obj.repr ({ Ast.desc = Ast.Tuple [e]; Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* atom -> "(" list_elem "," comma_list(list_elem) ")" *)
 let ty_a302 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj s_.ty_b.ty_b.ty_v in
-  let rest : expr list = Obj.obj s_.ty_v in
-  Obj.repr ({ kind = Tuple (e :: rest); loc = loc_ } : expr)
+  let e : Ast.expr = Obj.obj s_.ty_b.ty_b.ty_v in
+  let rest : Ast.expr list = Obj.obj s_.ty_v in
+  Obj.repr ({ Ast.desc = Ast.Tuple (e :: rest); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* atom -> "[" "]" *)
 let ty_a304 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr ({ kind = List []; loc = loc_ } : expr)
+  Obj.repr ({ Ast.desc = Ast.List []; Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* atom -> "[" comma_list(list_elem) "]" *)
 let ty_a305 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let es : expr list = Obj.obj s_.ty_v in
-  Obj.repr ({ kind = List es; loc = loc_ } : expr)
+  let es : Ast.expr list = Obj.obj s_.ty_v in
+  Obj.repr ({ Ast.desc = Ast.List es; Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* atom -> "[" namedexpr_test comp_for "]" *)
 let ty_a306 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let g : expr = Obj.obj s_.ty_b.ty_v in
-  let c : comprehension list = Obj.obj s_.ty_v in
-  Obj.repr ({ kind = ListComp (g, c); loc = loc_ } : expr)
+  let g : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let c : Ast.comprehension list = Obj.obj s_.ty_v in
+  Obj.repr ({ Ast.desc = Ast.ListComp (g, c); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* atom -> "{" "}" *)
 let ty_a307 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  Obj.repr ({ kind = Dict ([], []); loc = loc_ } : expr)
+  Obj.repr ({ Ast.desc = Ast.Dict ([], []); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* atom -> "{" comma_list(list_elem) "}" *)
 let ty_a308 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let es : expr list = Obj.obj s_.ty_v in
-  Obj.repr ({ kind = Set es; loc = loc_ } : expr)
+  let es : Ast.expr list = Obj.obj s_.ty_v in
+  Obj.repr ({ Ast.desc = Ast.Set es; Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* atom -> "{" namedexpr_test comp_for "}" *)
 let ty_a309 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let g : expr = Obj.obj s_.ty_b.ty_v in
-  let c : comprehension list = Obj.obj s_.ty_v in
-  Obj.repr ({ kind = SetComp (g, c); loc = loc_ } : expr)
+  let g : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let c : Ast.comprehension list = Obj.obj s_.ty_v in
+  Obj.repr ({ Ast.desc = Ast.SetComp (g, c); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* atom -> "{" comma_list(dict_item) "}" *)
 let ty_a310 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let kvs : ((expr option) * expr) list = Obj.obj s_.ty_v in
-  Obj.repr ({ kind = Dict (List.rev (ty_fn_each_12 kvs []), List.rev (ty_fn_each_13 kvs [])); loc = loc_ } : expr)
+  let kvs : ((Ast.expr option) * Ast.expr) list = Obj.obj s_.ty_v in
+  Obj.repr ({ Ast.desc = Ast.Dict (List.rev (ty_fn_each_12 kvs []), List.rev (ty_fn_each_13 kvs [])); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* atom -> "{" test ":" test comp_for "}" *)
 let ty_a311 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let k : expr = Obj.obj s_.ty_b.ty_b.ty_b.ty_v in
-  let v : expr = Obj.obj s_.ty_b.ty_v in
-  let c : comprehension list = Obj.obj s_.ty_v in
-  Obj.repr ({ kind = DictComp (k, v, c); loc = loc_ } : expr)
+  let k : Ast.expr = Obj.obj s_.ty_b.ty_b.ty_b.ty_v in
+  let v : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let c : Ast.comprehension list = Obj.obj s_.ty_v in
+  Obj.repr ({ Ast.desc = Ast.DictComp (k, v, c); Ast.loc = ty_to_host loc_ } : Ast.expr)
 
 (* dict_item -> test ":" test *)
 let ty_a314 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let k : expr = Obj.obj s_.ty_b.ty_v in
-  let v : expr = Obj.obj v_ in
-  Obj.repr ((Some k, v) : ((expr option) * expr))
+  let k : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let v : Ast.expr = Obj.obj v_ in
+  Obj.repr ((Some k, v) : ((Ast.expr option) * Ast.expr))
 
 (* dict_item -> "**" expr *)
 let ty_a315 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let v : expr = Obj.obj v_ in
-  Obj.repr ((None, v) : ((expr option) * expr))
+  let v : Ast.expr = Obj.obj v_ in
+  Obj.repr ((None, v) : ((Ast.expr option) * Ast.expr))
 
 (* string -> STRING *)
 let ty_a316 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let s : expr = Obj.obj v_ in
+  let s : Ast.expr = Obj.obj v_ in
   Obj.repr ({ kind = S s; loc = loc_ } : part)
 
 (* string -> FSTRING *)
 let ty_a317 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let f : expr list = Obj.obj v_ in
+  let f : Ast.expr list = Obj.obj v_ in
   Obj.repr ({ kind = F f; loc = loc_ } : part)
 
 (* comp_for -> "for" exprlist "in" or_test list(preceded("if", or_test)) loption(comp_for) *)
 let ty_a321 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let t : expr = Obj.obj s_.ty_b.ty_b.ty_b.ty_v in
-  let it : expr = Obj.obj s_.ty_b.ty_v in
-  let ifs : expr list = Obj.obj s_.ty_v in
-  let rest : comprehension list = Obj.obj v_ in
+  let t : Ast.expr = Obj.obj s_.ty_b.ty_b.ty_b.ty_v in
+  let it : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let ifs : Ast.expr list = Obj.obj s_.ty_v in
+  let rest : Ast.comprehension list = Obj.obj v_ in
   Obj.repr (ty_fn_check_assign t;
-  { target = t; iter = it; ifs } :: rest : comprehension list)
+  { Ast.target = t; Ast.iter = it; Ast.ifs = ifs } :: rest : Ast.comprehension list)
 
 (* param_list(typed_arg) -> param(typed_arg) *)
 let ty_a331 : ty_action = fun v_ l_ s_ loc_ x_ ->
@@ -4515,30 +4336,30 @@ let ty_a333 : ty_action = fun v_ l_ s_ loc_ x_ ->
 
 (* comma_list(list_elem) -> list_elem *)
 let ty_a334 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj v_ in
-  Obj.repr ([e] : expr list)
+  let e : Ast.expr = Obj.obj v_ in
+  Obj.repr ([e] : Ast.expr list)
 
 (* comma_list(list_elem) -> list_elem *)
 let ty_a335 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj s_.ty_v in
-  Obj.repr ([e] : expr list)
+  let e : Ast.expr = Obj.obj s_.ty_v in
+  Obj.repr ([e] : Ast.expr list)
 
 (* comma_list(list_elem) -> list_elem "," comma_list(list_elem) *)
 let ty_a336 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : expr = Obj.obj s_.ty_b.ty_v in
-  let rest : expr list = Obj.obj v_ in
-  Obj.repr (e :: rest : expr list)
+  let e : Ast.expr = Obj.obj s_.ty_b.ty_v in
+  let rest : Ast.expr list = Obj.obj v_ in
+  Obj.repr (e :: rest : Ast.expr list)
 
 (* positional_patterns_rev -> pattern *)
 let ty_a340 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let p : pattern = Obj.obj s_.ty_v in
-  Obj.repr ([p] : pattern list)
+  let p : Ast.pattern = Obj.obj s_.ty_v in
+  Obj.repr ([p] : Ast.pattern list)
 
 (* pair(comp_op, expr) -> comp_op expr *)
 let ty_a357 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let x : cmpop = Obj.obj s_.ty_v in
-  let y : expr = Obj.obj v_ in
-  Obj.repr ((x, y) : (cmpop * expr))
+  let x : Ast.cmpop = Obj.obj s_.ty_v in
+  let y : Ast.expr = Obj.obj v_ in
+  Obj.repr ((x, y) : (Ast.cmpop * Ast.expr))
 
 (* comma_list(argument) -> argument *)
 let ty_a360 : ty_action = fun v_ l_ s_ loc_ x_ ->
@@ -4558,24 +4379,24 @@ let ty_a362 : ty_action = fun v_ l_ s_ loc_ x_ ->
 
 (* comma_list(dict_item) -> dict_item *)
 let ty_a366 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : ((expr option) * expr) = Obj.obj v_ in
-  Obj.repr ([e] : ((expr option) * expr) list)
+  let e : ((Ast.expr option) * Ast.expr) = Obj.obj v_ in
+  Obj.repr ([e] : ((Ast.expr option) * Ast.expr) list)
 
 (* comma_list(dict_item) -> dict_item *)
 let ty_a367 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : ((expr option) * expr) = Obj.obj s_.ty_v in
-  Obj.repr ([e] : ((expr option) * expr) list)
+  let e : ((Ast.expr option) * Ast.expr) = Obj.obj s_.ty_v in
+  Obj.repr ([e] : ((Ast.expr option) * Ast.expr) list)
 
 (* comma_list(dict_item) -> dict_item "," comma_list(dict_item) *)
 let ty_a368 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let e : ((expr option) * expr) = Obj.obj s_.ty_b.ty_v in
-  let rest : ((expr option) * expr) list = Obj.obj v_ in
-  Obj.repr (e :: rest : ((expr option) * expr) list)
+  let e : ((Ast.expr option) * Ast.expr) = Obj.obj s_.ty_b.ty_v in
+  let rest : ((Ast.expr option) * Ast.expr) list = Obj.obj v_ in
+  Obj.repr (e :: rest : ((Ast.expr option) * Ast.expr) list)
 
 (* param(typed_arg) -> typed_arg option(preceded("=", test)) *)
 let ty_a374 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let a : arg = Obj.obj s_.ty_v in
-  let d : expr option = Obj.obj v_ in
+  let a : Ast.arg = Obj.obj s_.ty_v in
+  let d : Ast.expr option = Obj.obj v_ in
   Obj.repr ({ kind = P_plain (a, d); loc = loc_ } : param)
 
 (* param(typed_arg) -> "/" *)
@@ -4588,12 +4409,12 @@ let ty_a376 : ty_action = fun v_ l_ s_ loc_ x_ ->
 
 (* param(typed_arg) -> "*" typed_arg *)
 let ty_a377 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let a : arg = Obj.obj v_ in
+  let a : Ast.arg = Obj.obj v_ in
   Obj.repr ({ kind = P_vararg a; loc = loc_ } : param)
 
 (* param(typed_arg) -> "**" typed_arg *)
 let ty_a378 : ty_action = fun v_ l_ s_ loc_ x_ ->
-  let a : arg = Obj.obj v_ in
+  let a : Ast.arg = Obj.obj v_ in
   Obj.repr ({ kind = P_kwarg a; loc = loc_ } : param)
 
 let ty_prod_fn : ty_action array = [|
@@ -5058,7 +4879,7 @@ let ty_prod_rhs_names = Array.map (Array.map (fun i -> ty_pool.(i))) (ty_groups 
     %gA'gAa4)gAa4w^$#%w^$%wA'wAa4)wAa4{^$%]B']Ba4)]Ba4]_$%y_$'y_$a4)y_$a4__$#%__$'e3qB'u1wB'_]$a]$#%g]$%\
     i]$'i]$a4)i]$a4k_$%m]$'m]$a4)m]$a4m_$%u]$'u]$a4)u]$a4o_$'w2kB#%]^$#%{_$'a@u_$%y4%w4'w4a@'_5a@'c@u_$%\
     y4%w4'w4c@'_5c@'i4iB")
-let ty_repair_terms = ty_unpack "$$((((&&&(&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&"
+let ty_repair_terms = ty_unpack "$$((((&&&(&&(&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&"
 let ty_repair_nts = (let a = ty_unpack "" in Array.init (Array.length a / 2) (fun i -> (a.(2 * i), a.(2 * i + 1))))
 let ty_repair = false
 let ty_recovers = false
@@ -7279,128 +7100,128 @@ let ty_all_lexers : ty_lex_tables array = [|
   { byte_class = ty_shared_lex_class; num_classes = 50; trans = ty_shared_lex_trans; accept = ty_shared_lex_accept; start_state = 1 };
 |]
 
-let rec ty_sx_constant (b : Buffer.t) (v : constant) : unit =
-  match v.kind with
-  | Int (f0) -> Buffer.add_string b "(Int "; ty_sexp_str b f0; Buffer.add_string b ")"
-  | Float (f0, f1) -> Buffer.add_string b "(Float "; ty_sexp_float b f0; Buffer.add_string b " "; ty_sexp_str b f1; Buffer.add_string b ")"
-  | Imag (f0) -> Buffer.add_string b "(Imag "; ty_sexp_float b f0; Buffer.add_string b ")"
-  | Str (f0) -> Buffer.add_string b "(Str "; ty_sexp_str b f0; Buffer.add_string b ")"
-  | Bytes (f0) -> Buffer.add_string b "(Bytes "; ty_sexp_str b f0; Buffer.add_string b ")"
-  | Bool (f0) -> Buffer.add_string b "(Bool "; ty_sexp_bool b f0; Buffer.add_string b ")"
-  | None_ -> Buffer.add_string b "None_"
-  | Ellipsis -> Buffer.add_string b "Ellipsis"
+let rec ty_sx_constant (b : Buffer.t) (v : Ast.constant) : unit =
+  match v with
+  | Ast.Int (f0) -> Buffer.add_string b "(Int "; ty_sexp_str b f0; Buffer.add_string b ")"
+  | Ast.Float (f0, f1) -> Buffer.add_string b "(Float "; ty_sexp_float b f0; Buffer.add_string b " "; ty_sexp_str b f1; Buffer.add_string b ")"
+  | Ast.Imag (f0) -> Buffer.add_string b "(Imag "; ty_sexp_float b f0; Buffer.add_string b ")"
+  | Ast.Str (f0) -> Buffer.add_string b "(Str "; ty_sexp_str b f0; Buffer.add_string b ")"
+  | Ast.Bytes (f0) -> Buffer.add_string b "(Bytes "; ty_sexp_str b f0; Buffer.add_string b ")"
+  | Ast.Bool (f0) -> Buffer.add_string b "(Bool "; ty_sexp_bool b f0; Buffer.add_string b ")"
+  | Ast.None_ -> Buffer.add_string b "None_"
+  | Ast.Ellipsis -> Buffer.add_string b "Ellipsis"
 
-and ty_sx_boolop (b : Buffer.t) (v : boolop) : unit =
-  Buffer.add_string b (match v with And -> "And" | Or -> "Or")
+and ty_sx_boolop (b : Buffer.t) (v : Ast.boolop) : unit =
+  Buffer.add_string b (match v with Ast.And -> "And" | Ast.Or -> "Or")
 
-and ty_sx_binop (b : Buffer.t) (v : binop) : unit =
-  Buffer.add_string b (match v with Add -> "Add" | Sub -> "Sub" | Mult -> "Mult" | MatMult -> "MatMult" | Div -> "Div" | Mod -> "Mod" | Pow -> "Pow" | LShift -> "LShift" | RShift -> "RShift" | BitOr -> "BitOr" | BitXor -> "BitXor" | BitAnd -> "BitAnd" | FloorDiv -> "FloorDiv")
+and ty_sx_binop (b : Buffer.t) (v : Ast.binop) : unit =
+  Buffer.add_string b (match v with Ast.Add -> "Add" | Ast.Sub -> "Sub" | Ast.Mult -> "Mult" | Ast.MatMult -> "MatMult" | Ast.Div -> "Div" | Ast.Mod -> "Mod" | Ast.Pow -> "Pow" | Ast.LShift -> "LShift" | Ast.RShift -> "RShift" | Ast.BitOr -> "BitOr" | Ast.BitXor -> "BitXor" | Ast.BitAnd -> "BitAnd" | Ast.FloorDiv -> "FloorDiv")
 
-and ty_sx_unaryop (b : Buffer.t) (v : unaryop) : unit =
-  Buffer.add_string b (match v with Invert -> "Invert" | Not -> "Not" | UAdd -> "UAdd" | USub -> "USub")
+and ty_sx_unaryop (b : Buffer.t) (v : Ast.unaryop) : unit =
+  Buffer.add_string b (match v with Ast.Invert -> "Invert" | Ast.Not -> "Not" | Ast.UAdd -> "UAdd" | Ast.USub -> "USub")
 
-and ty_sx_cmpop (b : Buffer.t) (v : cmpop) : unit =
-  Buffer.add_string b (match v with Eq -> "Eq" | NotEq -> "NotEq" | Lt -> "Lt" | LtE -> "LtE" | Gt -> "Gt" | GtE -> "GtE" | Is -> "Is" | IsNot -> "IsNot" | In -> "In" | NotIn -> "NotIn")
+and ty_sx_cmpop (b : Buffer.t) (v : Ast.cmpop) : unit =
+  Buffer.add_string b (match v with Ast.Eq -> "Eq" | Ast.NotEq -> "NotEq" | Ast.Lt -> "Lt" | Ast.LtE -> "LtE" | Ast.Gt -> "Gt" | Ast.GtE -> "GtE" | Ast.Is -> "Is" | Ast.IsNot -> "IsNot" | Ast.In -> "In" | Ast.NotIn -> "NotIn")
 
-and ty_sx_expr (b : Buffer.t) (v : expr) : unit =
-  match v.kind with
-  | BoolOp (f0, f1) -> Buffer.add_string b "(BoolOp "; ty_sx_boolop b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_expr) b f1; Buffer.add_string b ")"
-  | NamedExpr (f0, f1) -> Buffer.add_string b "(NamedExpr "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sx_expr b f1; Buffer.add_string b ")"
-  | BinOp (f0, f1, f2) -> Buffer.add_string b "(BinOp "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sx_binop b f1; Buffer.add_string b " "; ty_sx_expr b f2; Buffer.add_string b ")"
-  | UnaryOp (f0, f1) -> Buffer.add_string b "(UnaryOp "; ty_sx_unaryop b f0; Buffer.add_string b " "; ty_sx_expr b f1; Buffer.add_string b ")"
-  | Lambda (f0, f1) -> Buffer.add_string b "(Lambda "; ty_sx_arguments b f0; Buffer.add_string b " "; ty_sx_expr b f1; Buffer.add_string b ")"
-  | IfExp (f0, f1, f2) -> Buffer.add_string b "(IfExp "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sx_expr b f1; Buffer.add_string b " "; ty_sx_expr b f2; Buffer.add_string b ")"
-  | Dict (f0, f1) -> Buffer.add_string b "(Dict "; (ty_sexp_list (ty_sexp_option ty_sx_expr)) b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_expr) b f1; Buffer.add_string b ")"
-  | Set (f0) -> Buffer.add_string b "(Set "; (ty_sexp_list ty_sx_expr) b f0; Buffer.add_string b ")"
-  | ListComp (f0, f1) -> Buffer.add_string b "(ListComp "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_comprehension) b f1; Buffer.add_string b ")"
-  | SetComp (f0, f1) -> Buffer.add_string b "(SetComp "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_comprehension) b f1; Buffer.add_string b ")"
-  | DictComp (f0, f1, f2) -> Buffer.add_string b "(DictComp "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sx_expr b f1; Buffer.add_string b " "; (ty_sexp_list ty_sx_comprehension) b f2; Buffer.add_string b ")"
-  | GeneratorExp (f0, f1) -> Buffer.add_string b "(GeneratorExp "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_comprehension) b f1; Buffer.add_string b ")"
-  | Yield (f0) -> Buffer.add_string b "(Yield "; (ty_sexp_option ty_sx_expr) b f0; Buffer.add_string b ")"
-  | YieldFrom (f0) -> Buffer.add_string b "(YieldFrom "; ty_sx_expr b f0; Buffer.add_string b ")"
-  | Await (f0) -> Buffer.add_string b "(Await "; ty_sx_expr b f0; Buffer.add_string b ")"
-  | Compare (f0, f1, f2) -> Buffer.add_string b "(Compare "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_cmpop) b f1; Buffer.add_string b " "; (ty_sexp_list ty_sx_expr) b f2; Buffer.add_string b ")"
-  | Call (f0, f1, f2) -> Buffer.add_string b "(Call "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_expr) b f1; Buffer.add_string b " "; (ty_sexp_list ty_sx_keyword) b f2; Buffer.add_string b ")"
-  | FormattedValue (f0, f1, f2) -> Buffer.add_string b "(FormattedValue "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sexp_int b f1; Buffer.add_string b " "; (ty_sexp_option ty_sx_expr) b f2; Buffer.add_string b ")"
-  | JoinedStr (f0) -> Buffer.add_string b "(JoinedStr "; (ty_sexp_list ty_sx_expr) b f0; Buffer.add_string b ")"
-  | Constant (f0) -> Buffer.add_string b "(Constant "; ty_sx_constant b f0; Buffer.add_string b ")"
-  | Attribute (f0, f1) -> Buffer.add_string b "(Attribute "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sexp_str b f1; Buffer.add_string b ")"
-  | Subscript (f0, f1) -> Buffer.add_string b "(Subscript "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sx_expr b f1; Buffer.add_string b ")"
-  | Starred (f0) -> Buffer.add_string b "(Starred "; ty_sx_expr b f0; Buffer.add_string b ")"
-  | Name (f0) -> Buffer.add_string b "(Name "; ty_sexp_str b f0; Buffer.add_string b ")"
-  | List (f0) -> Buffer.add_string b "(List "; (ty_sexp_list ty_sx_expr) b f0; Buffer.add_string b ")"
-  | Tuple (f0) -> Buffer.add_string b "(Tuple "; (ty_sexp_list ty_sx_expr) b f0; Buffer.add_string b ")"
-  | Slice (f0, f1, f2) -> Buffer.add_string b "(Slice "; (ty_sexp_option ty_sx_expr) b f0; Buffer.add_string b " "; (ty_sexp_option ty_sx_expr) b f1; Buffer.add_string b " "; (ty_sexp_option ty_sx_expr) b f2; Buffer.add_string b ")"
+and ty_sx_expr (b : Buffer.t) (v : Ast.expr) : unit =
+  match v.Ast.desc with
+  | Ast.BoolOp (f0, f1) -> Buffer.add_string b "(BoolOp "; ty_sx_boolop b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_expr) b f1; Buffer.add_string b ")"
+  | Ast.NamedExpr (f0, f1) -> Buffer.add_string b "(NamedExpr "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sx_expr b f1; Buffer.add_string b ")"
+  | Ast.BinOp (f0, f1, f2) -> Buffer.add_string b "(BinOp "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sx_binop b f1; Buffer.add_string b " "; ty_sx_expr b f2; Buffer.add_string b ")"
+  | Ast.UnaryOp (f0, f1) -> Buffer.add_string b "(UnaryOp "; ty_sx_unaryop b f0; Buffer.add_string b " "; ty_sx_expr b f1; Buffer.add_string b ")"
+  | Ast.Lambda (f0, f1) -> Buffer.add_string b "(Lambda "; ty_sx_arguments b f0; Buffer.add_string b " "; ty_sx_expr b f1; Buffer.add_string b ")"
+  | Ast.IfExp (f0, f1, f2) -> Buffer.add_string b "(IfExp "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sx_expr b f1; Buffer.add_string b " "; ty_sx_expr b f2; Buffer.add_string b ")"
+  | Ast.Dict (f0, f1) -> Buffer.add_string b "(Dict "; (ty_sexp_list (ty_sexp_option ty_sx_expr)) b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_expr) b f1; Buffer.add_string b ")"
+  | Ast.Set (f0) -> Buffer.add_string b "(Set "; (ty_sexp_list ty_sx_expr) b f0; Buffer.add_string b ")"
+  | Ast.ListComp (f0, f1) -> Buffer.add_string b "(ListComp "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_comprehension) b f1; Buffer.add_string b ")"
+  | Ast.SetComp (f0, f1) -> Buffer.add_string b "(SetComp "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_comprehension) b f1; Buffer.add_string b ")"
+  | Ast.DictComp (f0, f1, f2) -> Buffer.add_string b "(DictComp "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sx_expr b f1; Buffer.add_string b " "; (ty_sexp_list ty_sx_comprehension) b f2; Buffer.add_string b ")"
+  | Ast.GeneratorExp (f0, f1) -> Buffer.add_string b "(GeneratorExp "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_comprehension) b f1; Buffer.add_string b ")"
+  | Ast.Yield (f0) -> Buffer.add_string b "(Yield "; (ty_sexp_option ty_sx_expr) b f0; Buffer.add_string b ")"
+  | Ast.YieldFrom (f0) -> Buffer.add_string b "(YieldFrom "; ty_sx_expr b f0; Buffer.add_string b ")"
+  | Ast.Await (f0) -> Buffer.add_string b "(Await "; ty_sx_expr b f0; Buffer.add_string b ")"
+  | Ast.Compare (f0, f1, f2) -> Buffer.add_string b "(Compare "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_cmpop) b f1; Buffer.add_string b " "; (ty_sexp_list ty_sx_expr) b f2; Buffer.add_string b ")"
+  | Ast.Call (f0, f1, f2) -> Buffer.add_string b "(Call "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_expr) b f1; Buffer.add_string b " "; (ty_sexp_list ty_sx_keyword) b f2; Buffer.add_string b ")"
+  | Ast.FormattedValue (f0, f1, f2) -> Buffer.add_string b "(FormattedValue "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sexp_int b f1; Buffer.add_string b " "; (ty_sexp_option ty_sx_expr) b f2; Buffer.add_string b ")"
+  | Ast.JoinedStr (f0) -> Buffer.add_string b "(JoinedStr "; (ty_sexp_list ty_sx_expr) b f0; Buffer.add_string b ")"
+  | Ast.Constant (f0) -> Buffer.add_string b "(Constant "; ty_sx_constant b f0; Buffer.add_string b ")"
+  | Ast.Attribute (f0, f1) -> Buffer.add_string b "(Attribute "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sexp_str b f1; Buffer.add_string b ")"
+  | Ast.Subscript (f0, f1) -> Buffer.add_string b "(Subscript "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sx_expr b f1; Buffer.add_string b ")"
+  | Ast.Starred (f0) -> Buffer.add_string b "(Starred "; ty_sx_expr b f0; Buffer.add_string b ")"
+  | Ast.Name (f0) -> Buffer.add_string b "(Name "; ty_sexp_str b f0; Buffer.add_string b ")"
+  | Ast.List (f0) -> Buffer.add_string b "(List "; (ty_sexp_list ty_sx_expr) b f0; Buffer.add_string b ")"
+  | Ast.Tuple (f0) -> Buffer.add_string b "(Tuple "; (ty_sexp_list ty_sx_expr) b f0; Buffer.add_string b ")"
+  | Ast.Slice (f0, f1, f2) -> Buffer.add_string b "(Slice "; (ty_sexp_option ty_sx_expr) b f0; Buffer.add_string b " "; (ty_sexp_option ty_sx_expr) b f1; Buffer.add_string b " "; (ty_sexp_option ty_sx_expr) b f2; Buffer.add_string b ")"
 
-and ty_sx_comprehension (b : Buffer.t) (v : comprehension) : unit =
-  Buffer.add_string b "{Comprehension :target "; ty_sx_expr b v.target; Buffer.add_string b " :iter "; ty_sx_expr b v.iter; Buffer.add_string b " :ifs "; (ty_sexp_list ty_sx_expr) b v.ifs; Buffer.add_string b "}"
+and ty_sx_comprehension (b : Buffer.t) (v : Ast.comprehension) : unit =
+  Buffer.add_string b "{Comprehension :target "; ty_sx_expr b v.Ast.target; Buffer.add_string b " :iter "; ty_sx_expr b v.Ast.iter; Buffer.add_string b " :ifs "; (ty_sexp_list ty_sx_expr) b v.Ast.ifs; Buffer.add_string b "}"
 
-and ty_sx_keyword (b : Buffer.t) (v : keyword) : unit =
-  Buffer.add_string b "{Keyword :arg "; (ty_sexp_option ty_sexp_str) b v.arg; Buffer.add_string b " :value "; ty_sx_expr b v.value; Buffer.add_string b " :kloc "; ty_sexp_loc b v.kloc; Buffer.add_string b "}"
+and ty_sx_keyword (b : Buffer.t) (v : Ast.keyword) : unit =
+  Buffer.add_string b "{Keyword :arg "; (ty_sexp_option ty_sexp_str) b v.Ast.arg; Buffer.add_string b " :value "; ty_sx_expr b v.Ast.value; Buffer.add_string b " :kloc "; ty_sexp_loc b (ty_of_host v.Ast.kloc); Buffer.add_string b "}"
 
-and ty_sx_arguments (b : Buffer.t) (v : arguments) : unit =
-  Buffer.add_string b "{Arguments :posonlyargs "; (ty_sexp_list ty_sx_arg) b v.posonlyargs; Buffer.add_string b " :args "; (ty_sexp_list ty_sx_arg) b v.args; Buffer.add_string b " :vararg "; (ty_sexp_option ty_sx_arg) b v.vararg; Buffer.add_string b " :kwonlyargs "; (ty_sexp_list ty_sx_arg) b v.kwonlyargs; Buffer.add_string b " :kw_defaults "; (ty_sexp_list (ty_sexp_option ty_sx_expr)) b v.kw_defaults; Buffer.add_string b " :kwarg "; (ty_sexp_option ty_sx_arg) b v.kwarg; Buffer.add_string b " :defaults "; (ty_sexp_list ty_sx_expr) b v.defaults; Buffer.add_string b "}"
+and ty_sx_arguments (b : Buffer.t) (v : Ast.arguments) : unit =
+  Buffer.add_string b "{Arguments :posonlyargs "; (ty_sexp_list ty_sx_arg) b v.Ast.posonlyargs; Buffer.add_string b " :args "; (ty_sexp_list ty_sx_arg) b v.Ast.args; Buffer.add_string b " :vararg "; (ty_sexp_option ty_sx_arg) b v.Ast.vararg; Buffer.add_string b " :kwonlyargs "; (ty_sexp_list ty_sx_arg) b v.Ast.kwonlyargs; Buffer.add_string b " :kw_defaults "; (ty_sexp_list (ty_sexp_option ty_sx_expr)) b v.Ast.kw_defaults; Buffer.add_string b " :kwarg "; (ty_sexp_option ty_sx_arg) b v.Ast.kwarg; Buffer.add_string b " :defaults "; (ty_sexp_list ty_sx_expr) b v.Ast.defaults; Buffer.add_string b "}"
 
-and ty_sx_arg (b : Buffer.t) (v : arg) : unit =
-  Buffer.add_string b "{Arg :name "; ty_sexp_str b v.name; Buffer.add_string b " :annotation "; (ty_sexp_option ty_sx_expr) b v.annotation; Buffer.add_string b " :aloc "; ty_sexp_loc b v.aloc; Buffer.add_string b "}"
+and ty_sx_arg (b : Buffer.t) (v : Ast.arg) : unit =
+  Buffer.add_string b "{Arg :name "; ty_sexp_str b v.Ast.name; Buffer.add_string b " :annotation "; (ty_sexp_option ty_sx_expr) b v.Ast.annotation; Buffer.add_string b " :aloc "; ty_sexp_loc b (ty_of_host v.Ast.aloc); Buffer.add_string b "}"
 
-and ty_sx_alias (b : Buffer.t) (v : alias) : unit =
-  Buffer.add_string b "{Alias :aname "; ty_sexp_str b v.aname; Buffer.add_string b " :asname "; (ty_sexp_option ty_sexp_str) b v.asname; Buffer.add_string b " :alias_loc "; ty_sexp_loc b v.alias_loc; Buffer.add_string b "}"
+and ty_sx_alias (b : Buffer.t) (v : Ast.alias) : unit =
+  Buffer.add_string b "{Alias :aname "; ty_sexp_str b v.Ast.aname; Buffer.add_string b " :asname "; (ty_sexp_option ty_sexp_str) b v.Ast.asname; Buffer.add_string b " :alias_loc "; ty_sexp_loc b (ty_of_host v.Ast.alias_loc); Buffer.add_string b "}"
 
-and ty_sx_stmt (b : Buffer.t) (v : stmt) : unit =
-  match v.kind with
-  | FunctionDef (f0) -> Buffer.add_string b "(FunctionDef "; ty_sx_funcdef b f0; Buffer.add_string b ")"
-  | ClassDef (f0) -> Buffer.add_string b "(ClassDef "; ty_sx_classdef b f0; Buffer.add_string b ")"
-  | Return (f0) -> Buffer.add_string b "(Return "; (ty_sexp_option ty_sx_expr) b f0; Buffer.add_string b ")"
-  | Delete (f0) -> Buffer.add_string b "(Delete "; (ty_sexp_list ty_sx_expr) b f0; Buffer.add_string b ")"
-  | Assign (f0, f1) -> Buffer.add_string b "(Assign "; (ty_sexp_list ty_sx_expr) b f0; Buffer.add_string b " "; ty_sx_expr b f1; Buffer.add_string b ")"
-  | AugAssign (f0, f1, f2) -> Buffer.add_string b "(AugAssign "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sx_binop b f1; Buffer.add_string b " "; ty_sx_expr b f2; Buffer.add_string b ")"
-  | AnnAssign (f0, f1, f2, f3) -> Buffer.add_string b "(AnnAssign "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sx_expr b f1; Buffer.add_string b " "; (ty_sexp_option ty_sx_expr) b f2; Buffer.add_string b " "; ty_sexp_bool b f3; Buffer.add_string b ")"
-  | For (f0, f1, f2, f3) -> Buffer.add_string b "(For "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sx_expr b f1; Buffer.add_string b " "; (ty_sexp_list ty_sx_stmt) b f2; Buffer.add_string b " "; (ty_sexp_list ty_sx_stmt) b f3; Buffer.add_string b ")"
-  | While (f0, f1, f2) -> Buffer.add_string b "(While "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_stmt) b f1; Buffer.add_string b " "; (ty_sexp_list ty_sx_stmt) b f2; Buffer.add_string b ")"
-  | If (f0, f1, f2) -> Buffer.add_string b "(If "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_stmt) b f1; Buffer.add_string b " "; (ty_sexp_list ty_sx_stmt) b f2; Buffer.add_string b ")"
-  | With (f0, f1) -> Buffer.add_string b "(With "; (ty_sexp_list ty_sx_withitem) b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_stmt) b f1; Buffer.add_string b ")"
-  | Raise (f0, f1) -> Buffer.add_string b "(Raise "; (ty_sexp_option ty_sx_expr) b f0; Buffer.add_string b " "; (ty_sexp_option ty_sx_expr) b f1; Buffer.add_string b ")"
-  | Try (f0, f1, f2, f3) -> Buffer.add_string b "(Try "; (ty_sexp_list ty_sx_stmt) b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_handler) b f1; Buffer.add_string b " "; (ty_sexp_list ty_sx_stmt) b f2; Buffer.add_string b " "; (ty_sexp_list ty_sx_stmt) b f3; Buffer.add_string b ")"
-  | Assert (f0, f1) -> Buffer.add_string b "(Assert "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_option ty_sx_expr) b f1; Buffer.add_string b ")"
-  | Import (f0) -> Buffer.add_string b "(Import "; (ty_sexp_list ty_sx_alias) b f0; Buffer.add_string b ")"
-  | ImportFrom (f0, f1, f2) -> Buffer.add_string b "(ImportFrom "; (ty_sexp_option ty_sexp_str) b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_alias) b f1; Buffer.add_string b " "; ty_sexp_int b f2; Buffer.add_string b ")"
-  | Global (f0) -> Buffer.add_string b "(Global "; (ty_sexp_list ty_sexp_str) b f0; Buffer.add_string b ")"
-  | Nonlocal (f0) -> Buffer.add_string b "(Nonlocal "; (ty_sexp_list ty_sexp_str) b f0; Buffer.add_string b ")"
-  | Expr (f0) -> Buffer.add_string b "(Expr "; ty_sx_expr b f0; Buffer.add_string b ")"
-  | Pass -> Buffer.add_string b "Pass"
-  | Break -> Buffer.add_string b "Break"
-  | Continue -> Buffer.add_string b "Continue"
-  | Match (f0, f1) -> Buffer.add_string b "(Match "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_case) b f1; Buffer.add_string b ")"
+and ty_sx_stmt (b : Buffer.t) (v : Ast.stmt) : unit =
+  match v.Ast.s with
+  | Ast.FunctionDef (f0) -> Buffer.add_string b "(FunctionDef "; ty_sx_funcdef b f0; Buffer.add_string b ")"
+  | Ast.ClassDef (f0) -> Buffer.add_string b "(ClassDef "; ty_sx_classdef b f0; Buffer.add_string b ")"
+  | Ast.Return (f0) -> Buffer.add_string b "(Return "; (ty_sexp_option ty_sx_expr) b f0; Buffer.add_string b ")"
+  | Ast.Delete (f0) -> Buffer.add_string b "(Delete "; (ty_sexp_list ty_sx_expr) b f0; Buffer.add_string b ")"
+  | Ast.Assign (f0, f1) -> Buffer.add_string b "(Assign "; (ty_sexp_list ty_sx_expr) b f0; Buffer.add_string b " "; ty_sx_expr b f1; Buffer.add_string b ")"
+  | Ast.AugAssign (f0, f1, f2) -> Buffer.add_string b "(AugAssign "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sx_binop b f1; Buffer.add_string b " "; ty_sx_expr b f2; Buffer.add_string b ")"
+  | Ast.AnnAssign (f0, f1, f2, f3) -> Buffer.add_string b "(AnnAssign "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sx_expr b f1; Buffer.add_string b " "; (ty_sexp_option ty_sx_expr) b f2; Buffer.add_string b " "; ty_sexp_bool b f3; Buffer.add_string b ")"
+  | Ast.For (f0, f1, f2, f3) -> Buffer.add_string b "(For "; ty_sx_expr b f0; Buffer.add_string b " "; ty_sx_expr b f1; Buffer.add_string b " "; (ty_sexp_list ty_sx_stmt) b f2; Buffer.add_string b " "; (ty_sexp_list ty_sx_stmt) b f3; Buffer.add_string b ")"
+  | Ast.While (f0, f1, f2) -> Buffer.add_string b "(While "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_stmt) b f1; Buffer.add_string b " "; (ty_sexp_list ty_sx_stmt) b f2; Buffer.add_string b ")"
+  | Ast.If (f0, f1, f2) -> Buffer.add_string b "(If "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_stmt) b f1; Buffer.add_string b " "; (ty_sexp_list ty_sx_stmt) b f2; Buffer.add_string b ")"
+  | Ast.With (f0, f1) -> Buffer.add_string b "(With "; (ty_sexp_list ty_sx_withitem) b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_stmt) b f1; Buffer.add_string b ")"
+  | Ast.Raise (f0, f1) -> Buffer.add_string b "(Raise "; (ty_sexp_option ty_sx_expr) b f0; Buffer.add_string b " "; (ty_sexp_option ty_sx_expr) b f1; Buffer.add_string b ")"
+  | Ast.Try (f0, f1, f2, f3) -> Buffer.add_string b "(Try "; (ty_sexp_list ty_sx_stmt) b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_handler) b f1; Buffer.add_string b " "; (ty_sexp_list ty_sx_stmt) b f2; Buffer.add_string b " "; (ty_sexp_list ty_sx_stmt) b f3; Buffer.add_string b ")"
+  | Ast.Assert (f0, f1) -> Buffer.add_string b "(Assert "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_option ty_sx_expr) b f1; Buffer.add_string b ")"
+  | Ast.Import (f0) -> Buffer.add_string b "(Import "; (ty_sexp_list ty_sx_alias) b f0; Buffer.add_string b ")"
+  | Ast.ImportFrom (f0, f1, f2) -> Buffer.add_string b "(ImportFrom "; (ty_sexp_option ty_sexp_str) b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_alias) b f1; Buffer.add_string b " "; ty_sexp_int b f2; Buffer.add_string b ")"
+  | Ast.Global (f0) -> Buffer.add_string b "(Global "; (ty_sexp_list ty_sexp_str) b f0; Buffer.add_string b ")"
+  | Ast.Nonlocal (f0) -> Buffer.add_string b "(Nonlocal "; (ty_sexp_list ty_sexp_str) b f0; Buffer.add_string b ")"
+  | Ast.Expr (f0) -> Buffer.add_string b "(Expr "; ty_sx_expr b f0; Buffer.add_string b ")"
+  | Ast.Pass -> Buffer.add_string b "Pass"
+  | Ast.Break -> Buffer.add_string b "Break"
+  | Ast.Continue -> Buffer.add_string b "Continue"
+  | Ast.Match (f0, f1) -> Buffer.add_string b "(Match "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_case) b f1; Buffer.add_string b ")"
 
-and ty_sx_case (b : Buffer.t) (v : case) : unit =
-  Buffer.add_string b "{Case :pattern "; ty_sx_pattern b v.pattern; Buffer.add_string b " :guard "; (ty_sexp_option ty_sx_expr) b v.guard; Buffer.add_string b " :mbody "; (ty_sexp_list ty_sx_stmt) b v.mbody; Buffer.add_string b "}"
+and ty_sx_case (b : Buffer.t) (v : Ast.match_case) : unit =
+  Buffer.add_string b "{Case :pattern "; ty_sx_pattern b v.Ast.pattern; Buffer.add_string b " :guard "; (ty_sexp_option ty_sx_expr) b v.Ast.guard; Buffer.add_string b " :mbody "; (ty_sexp_list ty_sx_stmt) b v.Ast.mbody; Buffer.add_string b "}"
 
-and ty_sx_pattern (b : Buffer.t) (v : pattern) : unit =
-  match v.kind with
-  | MatchValue (f0) -> Buffer.add_string b "(MatchValue "; ty_sx_expr b f0; Buffer.add_string b ")"
-  | MatchSingleton (f0) -> Buffer.add_string b "(MatchSingleton "; ty_sx_constant b f0; Buffer.add_string b ")"
-  | MatchSequence (f0) -> Buffer.add_string b "(MatchSequence "; (ty_sexp_list ty_sx_pattern) b f0; Buffer.add_string b ")"
-  | MatchMapping (f0, f1, f2) -> Buffer.add_string b "(MatchMapping "; (ty_sexp_list ty_sx_expr) b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_pattern) b f1; Buffer.add_string b " "; (ty_sexp_option ty_sexp_str) b f2; Buffer.add_string b ")"
-  | MatchClass (f0, f1, f2, f3) -> Buffer.add_string b "(MatchClass "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_pattern) b f1; Buffer.add_string b " "; (ty_sexp_list ty_sexp_str) b f2; Buffer.add_string b " "; (ty_sexp_list ty_sx_pattern) b f3; Buffer.add_string b ")"
-  | MatchStar (f0) -> Buffer.add_string b "(MatchStar "; (ty_sexp_option ty_sexp_str) b f0; Buffer.add_string b ")"
-  | MatchAs (f0, f1) -> Buffer.add_string b "(MatchAs "; (ty_sexp_option ty_sx_pattern) b f0; Buffer.add_string b " "; (ty_sexp_option ty_sexp_str) b f1; Buffer.add_string b ")"
-  | MatchOr (f0) -> Buffer.add_string b "(MatchOr "; (ty_sexp_list ty_sx_pattern) b f0; Buffer.add_string b ")"
+and ty_sx_pattern (b : Buffer.t) (v : Ast.pattern) : unit =
+  match v.Ast.p with
+  | Ast.MatchValue (f0) -> Buffer.add_string b "(MatchValue "; ty_sx_expr b f0; Buffer.add_string b ")"
+  | Ast.MatchSingleton (f0) -> Buffer.add_string b "(MatchSingleton "; ty_sx_constant b f0; Buffer.add_string b ")"
+  | Ast.MatchSequence (f0) -> Buffer.add_string b "(MatchSequence "; (ty_sexp_list ty_sx_pattern) b f0; Buffer.add_string b ")"
+  | Ast.MatchMapping (f0, f1, f2) -> Buffer.add_string b "(MatchMapping "; (ty_sexp_list ty_sx_expr) b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_pattern) b f1; Buffer.add_string b " "; (ty_sexp_option ty_sexp_str) b f2; Buffer.add_string b ")"
+  | Ast.MatchClass (f0, f1, f2, f3) -> Buffer.add_string b "(MatchClass "; ty_sx_expr b f0; Buffer.add_string b " "; (ty_sexp_list ty_sx_pattern) b f1; Buffer.add_string b " "; (ty_sexp_list ty_sexp_str) b f2; Buffer.add_string b " "; (ty_sexp_list ty_sx_pattern) b f3; Buffer.add_string b ")"
+  | Ast.MatchStar (f0) -> Buffer.add_string b "(MatchStar "; (ty_sexp_option ty_sexp_str) b f0; Buffer.add_string b ")"
+  | Ast.MatchAs (f0, f1) -> Buffer.add_string b "(MatchAs "; (ty_sexp_option ty_sx_pattern) b f0; Buffer.add_string b " "; (ty_sexp_option ty_sexp_str) b f1; Buffer.add_string b ")"
+  | Ast.MatchOr (f0) -> Buffer.add_string b "(MatchOr "; (ty_sexp_list ty_sx_pattern) b f0; Buffer.add_string b ")"
 
-and ty_sx_funcdef (b : Buffer.t) (v : funcdef) : unit =
-  Buffer.add_string b "{Funcdef :fname "; ty_sexp_str b v.fname; Buffer.add_string b " :fargs "; ty_sx_arguments b v.fargs; Buffer.add_string b " :body "; (ty_sexp_list ty_sx_stmt) b v.body; Buffer.add_string b " :decorators "; (ty_sexp_list ty_sx_expr) b v.decorators; Buffer.add_string b " :returns "; (ty_sexp_option ty_sx_expr) b v.returns; Buffer.add_string b " :type_params "; (ty_sexp_list ty_sx_type_param) b v.type_params; Buffer.add_string b " :is_async "; ty_sexp_bool b v.is_async; Buffer.add_string b "}"
+and ty_sx_funcdef (b : Buffer.t) (v : Ast.funcdef) : unit =
+  Buffer.add_string b "{Funcdef :fname "; ty_sexp_str b v.Ast.fname; Buffer.add_string b " :fargs "; ty_sx_arguments b v.Ast.fargs; Buffer.add_string b " :body "; (ty_sexp_list ty_sx_stmt) b v.Ast.body; Buffer.add_string b " :decorators "; (ty_sexp_list ty_sx_expr) b v.Ast.decorators; Buffer.add_string b " :returns "; (ty_sexp_option ty_sx_expr) b v.Ast.returns; Buffer.add_string b " :type_params "; (ty_sexp_list ty_sx_type_param) b v.Ast.type_params; Buffer.add_string b " :is_async "; ty_sexp_bool b v.Ast.is_async; Buffer.add_string b "}"
 
-and ty_sx_type_param (b : Buffer.t) (v : type_param) : unit =
-  Buffer.add_string b "{TypeParam :tname "; ty_sexp_str b v.tname; Buffer.add_string b " :tbound "; (ty_sexp_option ty_sx_expr) b v.tbound; Buffer.add_string b " :tloc "; ty_sexp_loc b v.tloc; Buffer.add_string b "}"
+and ty_sx_type_param (b : Buffer.t) (v : Ast.type_param) : unit =
+  Buffer.add_string b "{TypeParam :tname "; ty_sexp_str b v.Ast.tname; Buffer.add_string b " :tbound "; (ty_sexp_option ty_sx_expr) b v.Ast.tbound; Buffer.add_string b " :tloc "; ty_sexp_loc b (ty_of_host v.Ast.tloc); Buffer.add_string b "}"
 
-and ty_sx_classdef (b : Buffer.t) (v : classdef) : unit =
-  Buffer.add_string b "{Classdef :cname "; ty_sexp_str b v.cname; Buffer.add_string b " :bases "; (ty_sexp_list ty_sx_expr) b v.bases; Buffer.add_string b " :keywords "; (ty_sexp_list ty_sx_keyword) b v.keywords; Buffer.add_string b " :cbody "; (ty_sexp_list ty_sx_stmt) b v.cbody; Buffer.add_string b " :cdecorators "; (ty_sexp_list ty_sx_expr) b v.cdecorators; Buffer.add_string b " :ctype_params "; (ty_sexp_list ty_sx_type_param) b v.ctype_params; Buffer.add_string b "}"
+and ty_sx_classdef (b : Buffer.t) (v : Ast.classdef) : unit =
+  Buffer.add_string b "{Classdef :cname "; ty_sexp_str b v.Ast.cname; Buffer.add_string b " :bases "; (ty_sexp_list ty_sx_expr) b v.Ast.bases; Buffer.add_string b " :keywords "; (ty_sexp_list ty_sx_keyword) b v.Ast.keywords; Buffer.add_string b " :cbody "; (ty_sexp_list ty_sx_stmt) b v.Ast.cbody; Buffer.add_string b " :cdecorators "; (ty_sexp_list ty_sx_expr) b v.Ast.cdecorators; Buffer.add_string b " :ctype_params "; (ty_sexp_list ty_sx_type_param) b v.Ast.ctype_params; Buffer.add_string b "}"
 
-and ty_sx_withitem (b : Buffer.t) (v : withitem) : unit =
-  Buffer.add_string b "{Withitem :context_expr "; ty_sx_expr b v.context_expr; Buffer.add_string b " :optional_vars "; (ty_sexp_option ty_sx_expr) b v.optional_vars; Buffer.add_string b "}"
+and ty_sx_withitem (b : Buffer.t) (v : Ast.withitem) : unit =
+  Buffer.add_string b "{Withitem :context_expr "; ty_sx_expr b v.Ast.context_expr; Buffer.add_string b " :optional_vars "; (ty_sexp_option ty_sx_expr) b v.Ast.optional_vars; Buffer.add_string b "}"
 
-and ty_sx_handler (b : Buffer.t) (v : handler) : unit =
-  Buffer.add_string b "{Handler :htype "; (ty_sexp_option ty_sx_expr) b v.htype; Buffer.add_string b " :hname "; (ty_sexp_option ty_sexp_str) b v.hname; Buffer.add_string b " :hbody "; (ty_sexp_list ty_sx_stmt) b v.hbody; Buffer.add_string b " :hloc "; ty_sexp_loc b v.hloc; Buffer.add_string b "}"
+and ty_sx_handler (b : Buffer.t) (v : Ast.handler) : unit =
+  Buffer.add_string b "{Handler :htype "; (ty_sexp_option ty_sx_expr) b v.Ast.htype; Buffer.add_string b " :hname "; (ty_sexp_option ty_sexp_str) b v.Ast.hname; Buffer.add_string b " :hbody "; (ty_sexp_list ty_sx_stmt) b v.Ast.hbody; Buffer.add_string b " :hloc "; ty_sexp_loc b (ty_of_host v.Ast.hloc); Buffer.add_string b "}"
 
 and ty_sx_part (b : Buffer.t) (v : part) : unit =
   match v.kind with
@@ -7431,25 +7252,25 @@ and ty_sx_cdef (b : Buffer.t) (v : cdef) : unit =
 
 (** The canonical S-expression of a value (identical in every target language; locations of
     constructors are left out). *)
-let sexp_constant (v : constant) : string = ty_sexp ty_sx_constant v
-let sexp_boolop (v : boolop) : string = ty_sexp ty_sx_boolop v
-let sexp_binop (v : binop) : string = ty_sexp ty_sx_binop v
-let sexp_unaryop (v : unaryop) : string = ty_sexp ty_sx_unaryop v
-let sexp_cmpop (v : cmpop) : string = ty_sexp ty_sx_cmpop v
-let sexp_expr (v : expr) : string = ty_sexp ty_sx_expr v
-let sexp_comprehension (v : comprehension) : string = ty_sexp ty_sx_comprehension v
-let sexp_keyword (v : keyword) : string = ty_sexp ty_sx_keyword v
-let sexp_arguments (v : arguments) : string = ty_sexp ty_sx_arguments v
-let sexp_arg (v : arg) : string = ty_sexp ty_sx_arg v
-let sexp_alias (v : alias) : string = ty_sexp ty_sx_alias v
-let sexp_stmt (v : stmt) : string = ty_sexp ty_sx_stmt v
-let sexp_case (v : case) : string = ty_sexp ty_sx_case v
-let sexp_pattern (v : pattern) : string = ty_sexp ty_sx_pattern v
-let sexp_funcdef (v : funcdef) : string = ty_sexp ty_sx_funcdef v
-let sexp_type_param (v : type_param) : string = ty_sexp ty_sx_type_param v
-let sexp_classdef (v : classdef) : string = ty_sexp ty_sx_classdef v
-let sexp_withitem (v : withitem) : string = ty_sexp ty_sx_withitem v
-let sexp_handler (v : handler) : string = ty_sexp ty_sx_handler v
+let sexp_constant (v : Ast.constant) : string = ty_sexp ty_sx_constant v
+let sexp_boolop (v : Ast.boolop) : string = ty_sexp ty_sx_boolop v
+let sexp_binop (v : Ast.binop) : string = ty_sexp ty_sx_binop v
+let sexp_unaryop (v : Ast.unaryop) : string = ty_sexp ty_sx_unaryop v
+let sexp_cmpop (v : Ast.cmpop) : string = ty_sexp ty_sx_cmpop v
+let sexp_expr (v : Ast.expr) : string = ty_sexp ty_sx_expr v
+let sexp_comprehension (v : Ast.comprehension) : string = ty_sexp ty_sx_comprehension v
+let sexp_keyword (v : Ast.keyword) : string = ty_sexp ty_sx_keyword v
+let sexp_arguments (v : Ast.arguments) : string = ty_sexp ty_sx_arguments v
+let sexp_arg (v : Ast.arg) : string = ty_sexp ty_sx_arg v
+let sexp_alias (v : Ast.alias) : string = ty_sexp ty_sx_alias v
+let sexp_stmt (v : Ast.stmt) : string = ty_sexp ty_sx_stmt v
+let sexp_case (v : Ast.match_case) : string = ty_sexp ty_sx_case v
+let sexp_pattern (v : Ast.pattern) : string = ty_sexp ty_sx_pattern v
+let sexp_funcdef (v : Ast.funcdef) : string = ty_sexp ty_sx_funcdef v
+let sexp_type_param (v : Ast.type_param) : string = ty_sexp ty_sx_type_param v
+let sexp_classdef (v : Ast.classdef) : string = ty_sexp ty_sx_classdef v
+let sexp_withitem (v : Ast.withitem) : string = ty_sexp ty_sx_withitem v
+let sexp_handler (v : Ast.handler) : string = ty_sexp ty_sx_handler v
 let sexp_part (v : part) : string = ty_sexp ty_sx_part v
 let sexp_param (v : param) : string = ty_sexp ty_sx_param v
 let sexp_call_arg (v : call_arg) : string = ty_sexp ty_sx_call_arg v
@@ -7458,7 +7279,7 @@ let sexp_def (v : def) : string = ty_sexp ty_sx_def v
 let sexp_cdef (v : cdef) : string = ty_sexp ty_sx_cdef v
 
 (** Raised by the parse functions if the input has errors. The tag of [value] is the start rule. *)
-exception Parse_error of (unit, [ `File_input of stmt list | `Expr_input of expr ]) parse_error
+exception Parse_error of (unit, [ `File_input of Ast.stmt list | `Expr_input of Ast.expr ]) parse_error
 
 let () =
   Printexc.register_printer (function
@@ -7469,53 +7290,53 @@ let () =
 let tokenize (text : string) : token list =
   ty_tokens (ty_lex ty_all_lexers.(0) ty_convert text ())
 
-let ty_parse_file_input ?(max_errors = ty_max_errors) ?(max_depth = ty_max_depth) ?(reports : unit report list ref option) (input : ty_input) : stmt list =
+let ty_parse_file_input ?(max_errors = ty_max_errors) ?(max_depth = ty_max_depth) ?(reports : unit report list ref option) (input : ty_input) : Ast.stmt list =
   let externs = () in
   let v, errors = ty_run ty_tables_0 0 input max_errors max_depth () in
-  let value : stmt list option = Option.map Obj.obj v in
+  let value : Ast.stmt list option = Option.map Obj.obj v in
   let diagnostics = [] in
   match value with
   | Some v when ty_fine errors diagnostics -> v
   | _ -> raise (Parse_error { errors; diagnostics; value = Option.map (fun v -> `File_input v) value })
 
 (** Parse the whole input as [file_input]. Raises [Parse_error] if it has errors. *)
-let parse_file_input ?(max_errors = ty_max_errors) ?(max_depth = ty_max_depth) ?(reports : unit report list ref option) (text : string) : stmt list =
+let parse_file_input ?(max_errors = ty_max_errors) ?(max_depth = ty_max_depth) ?(reports : unit report list ref option) (text : string) : Ast.stmt list =
   ty_parse_file_input ~max_errors ~max_depth ?reports { ty_list = []; ty_more = (ty_lex ty_all_lexers.(0) ty_convert text ()) }
 
 (** Parse a token sequence produced by an external lexer; it may leave out EOF (kind 0) at the end.
     ERROR tokens are reported as errors. *)
-let parse_file_input_tokens ?(max_errors = ty_max_errors) ?(max_depth = ty_max_depth) ?(reports : unit report list ref option) (tokens : token list) : stmt list =
+let parse_file_input_tokens ?(max_errors = ty_max_errors) ?(max_depth = ty_max_depth) ?(reports : unit report list ref option) (tokens : token list) : Ast.stmt list =
   ty_parse_file_input ~max_errors ~max_depth ?reports (ty_listed tokens)
 
 (** The canonical S-expression of a value of [file_input] (an option is shown as its value). *)
-let to_sexp_file_input (v : stmt list) : string = ty_sexp (ty_sexp_list ty_sx_stmt) v
+let to_sexp_file_input (v : Ast.stmt list) : string = ty_sexp (ty_sexp_list ty_sx_stmt) v
 
 (** Entry point of the checkpoint API. *)
-let start_file_input () : stmt list checkpoint =
+let start_file_input () : Ast.stmt list checkpoint =
   ty_start ty_tables_0 0 ()
 
-let ty_parse_expr_input ?(max_errors = ty_max_errors) ?(max_depth = ty_max_depth) ?(reports : unit report list ref option) (input : ty_input) : expr =
+let ty_parse_expr_input ?(max_errors = ty_max_errors) ?(max_depth = ty_max_depth) ?(reports : unit report list ref option) (input : ty_input) : Ast.expr =
   let externs = () in
   let v, errors = ty_run ty_tables_0 1 input max_errors max_depth () in
-  let value : expr option = Option.map Obj.obj v in
+  let value : Ast.expr option = Option.map Obj.obj v in
   let diagnostics = [] in
   match value with
   | Some v when ty_fine errors diagnostics -> v
   | _ -> raise (Parse_error { errors; diagnostics; value = Option.map (fun v -> `Expr_input v) value })
 
 (** Parse the whole input as [expr_input]. Raises [Parse_error] if it has errors. *)
-let parse_expr_input ?(max_errors = ty_max_errors) ?(max_depth = ty_max_depth) ?(reports : unit report list ref option) (text : string) : expr =
+let parse_expr_input ?(max_errors = ty_max_errors) ?(max_depth = ty_max_depth) ?(reports : unit report list ref option) (text : string) : Ast.expr =
   ty_parse_expr_input ~max_errors ~max_depth ?reports { ty_list = []; ty_more = (ty_lex ty_all_lexers.(0) ty_convert text ()) }
 
 (** Parse a token sequence produced by an external lexer; it may leave out EOF (kind 0) at the end.
     ERROR tokens are reported as errors. *)
-let parse_expr_input_tokens ?(max_errors = ty_max_errors) ?(max_depth = ty_max_depth) ?(reports : unit report list ref option) (tokens : token list) : expr =
+let parse_expr_input_tokens ?(max_errors = ty_max_errors) ?(max_depth = ty_max_depth) ?(reports : unit report list ref option) (tokens : token list) : Ast.expr =
   ty_parse_expr_input ~max_errors ~max_depth ?reports (ty_listed tokens)
 
 (** The canonical S-expression of a value of [expr_input] (an option is shown as its value). *)
-let to_sexp_expr_input (v : expr) : string = ty_sexp ty_sx_expr v
+let to_sexp_expr_input (v : Ast.expr) : string = ty_sexp ty_sx_expr v
 
 (** Entry point of the checkpoint API. *)
-let start_expr_input () : expr checkpoint =
+let start_expr_input () : Ast.expr checkpoint =
   ty_start ty_tables_0 1 ()
 

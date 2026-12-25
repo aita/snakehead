@@ -15,7 +15,9 @@ import snakehead;
 
 namespace snk::dynamic_exception_in_args {
 
-using py::BaseException, py::Int, py::KeyError, py::ValueError, py::list;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::KeyError, py::ValueError, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "dynamic_exception_in_args.py";
 

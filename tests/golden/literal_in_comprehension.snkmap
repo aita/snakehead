@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file literal_in_comprehension.cppm literal_in_comprehension.py
 file literal_in_comprehension.impl.cpp literal_in_comprehension.py
-29 14 def reds(cs: list[Color]) -> list[Color]:
-33 15 return [c for c in cs if c is Color.RED]
-f 30 40 14 reds
-43 18 def repeated(c: Literal["a", "b", "c"], n: int) -> str:
-54 19 if c == "a":
-56 20 return "".join([c for _ in range(n)])
+30 14 def reds(cs: list[Color]) -> list[Color]:
+34 15 return [c for c in cs if c is Color.RED]
+f 31 41 14 reds
+44 18 def repeated(c: Literal["a", "b", "c"], n: int) -> str:
+55 19 if c == "a":
+57 20 return "".join([c for _ in range(n)])
 88 21 if c == "b":
 89 22 both: list[Literal["b", "c"]] = [c for _ in range(n)]
 120 23 both.append("c")
@@ -16,7 +16,7 @@ f 30 40 14 reds
 184 27 by["c"] = "a"
 186 28 return both[0] + both[-1] + str(len(some)) + by["b"] + by["c"]
 195 29 return c
-f 44 196 18 repeated
+f 45 196 18 repeated
 199 32 def main() -> None:
 203 33 cs = [Color.RED, Color.BLUE, Color.RED]
 210 34 print(reds(cs))

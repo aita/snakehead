@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::dataclass_key_object_field {
 
-using py::dict, py::set;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "dataclass_key_object_field.py";
 

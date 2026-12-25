@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::union_operations {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "union_operations.py";
@@ -168,7 +169,6 @@ void main()
     // L68: print([describe(k) for k in keys])
     list<str> comp;  SNK_KEEP(comp);
     for (std::variant<Int, str, std::monostate> k : keys) {  SNK_KEEP(k); SNK_GC_POLL(68);
-        // L68: [describe(k) for k in keys])
         str describe_1 = union_operations::describe(k);  SNK_CHECK(68);
         comp.append(describe_1);
     }

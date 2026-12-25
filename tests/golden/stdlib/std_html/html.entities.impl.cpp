@@ -23,6 +23,9 @@ import snakehead;
 
 namespace snk::html::entities {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::str;
+
 // ../../stdlib/html/entities.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -2527,6 +2530,7 @@ void snk_h_top()
             SNK_ROOTS_IN(py::ctx(), comp, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2, (dict<str, str>) comp_2,
                     (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4);
+    // L2510: {codepoint: name for name, codepoint in name2codepoint.items()}
 
     {
         auto&& held = entities::name2codepoint.items();  SNK_KEEP(held);
@@ -2543,6 +2547,7 @@ void snk_h_top()
 
     dict<str, str> comp_2;  SNK_KEEP(comp_2);
 
+    // L2514: {name: chr(codepoint) for name, codepoint in name2codepoint.items()}
     {
         auto&& held_3 = entities::name2codepoint.items();  SNK_KEEP(held_3);
 

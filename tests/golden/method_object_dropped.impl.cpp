@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::method_object_dropped {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 constexpr const char* snk_file_ = "method_object_dropped.py";
 
 // L5: def __init__(self) -> None:

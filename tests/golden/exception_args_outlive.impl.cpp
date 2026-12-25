@@ -15,8 +15,9 @@ import snakehead;
 
 namespace snk::exception_args_outlive {
 
-using py::BaseException, py::IndexError, py::KeyError, py::RuntimeError, py::StopIteration,
-        py::ValueError, py::dict, py::list;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::IndexError, py::Int, py::KeyError,
+        py::RuntimeError, py::StopIteration, py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "exception_args_outlive.py";
 
@@ -167,7 +168,6 @@ void main()
                         {
                             auto&& held = py::exception_args(e);  SNK_KEEP(held);
                             for (Any a : held) {  SNK_KEEP(a); SNK_GC_POLL(66);
-                                // L66: [show(a) for a in e.args])
                                 str show_1 = exception_args_outlive::show(a);  SNK_CHECK(66);
                                 comp.append(show_1);
                             }

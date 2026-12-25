@@ -20,7 +20,8 @@ import threading;
 
 namespace snk::threads_zstd {
 
-using py::Any, py::Optional, py::dict, py::fn, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::bytes, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_zstd.py";
 

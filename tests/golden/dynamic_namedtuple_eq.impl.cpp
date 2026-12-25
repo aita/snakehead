@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::dynamic_namedtuple_eq {
 
-using py::Exception, py::IndexError, py::TypeError, py::list;
+namespace py = snakehead;
+using py::Any, py::Exception, py::IndexError, py::Int, py::TypeError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_namedtuple_eq.py";
 
@@ -79,7 +80,7 @@ SNK_SMALL Any R::_make(Any iterable)
 
     const py::Descriptor* made = py::type_of(this);
             SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    // L7: NamedTuple):
+    // L7: NamedTuple
 
     Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
@@ -109,7 +110,7 @@ SNK_SMALL Any U::_make(Any iterable)
 
     const py::Descriptor* made = py::type_of(this);
             SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    // L21: NamedTuple):
+    // L21: NamedTuple
 
     Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
@@ -141,7 +142,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L43: r[2])
+    // L43: r[2]
     Any tmp_1 = py::dyn::getitem(r, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
     return tmp_1;
 }
@@ -150,7 +151,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 44, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L44: mk())
+    // L44: mk()
     Any tmp_1 = py::dyn::call(mk, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
     return tmp_1;
 }

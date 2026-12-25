@@ -19,6 +19,7 @@ import snakehead;
 
 namespace snk::print_surrogate_pieces {
 
+namespace py = snakehead;
 using py::str;
 
 constexpr const char* snk_file_ = "print_surrogate_pieces.py";

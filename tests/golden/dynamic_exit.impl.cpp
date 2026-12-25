@@ -19,8 +19,10 @@ import snakehead;
 
 namespace snk::dynamic_exit {
 
-using py::Exception, py::IndexError, py::KeyError, py::OSError, py::RuntimeError, py::ValueError,
-        py::list, py::none, py::str;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Generator, py::IndexError, py::Int,
+        py::KeyError, py::OSError, py::Object, py::RuntimeError, py::ValueError, py::list, py::none,
+        py::str;
 
 constexpr const char* snk_file_ = "dynamic_exit.py";
 

@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::id_numbers {
 
-using py::Iterator, py::dict, py::list, py::set;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::dict, py::list, py::set;
 
 constexpr const char* snk_file_ = "id_numbers.py";
 
@@ -68,7 +69,6 @@ void main()
     bool comp_2 = true;
     bool part_running = false;
     std::pair<Node*, Int> item20_29;  SNK_KEEP(item20_29);
-    // L20: all(id(x) == n for x, n in zip(xs, ids)), id(local) == others[0])
     Iterator<std::pair<Node*, Int>>* generator_1 =
             py::zip_iter(py::iter_list(xs), py::iter_list(ids));  SNK_KEEP(generator_1); SNK_GC();
     while (generator_1->next(item20_29)) {  SNK_KEEP(item20_29); SNK_GC_POLL(20);

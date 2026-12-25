@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::bytes_basics {
 
-using py::bytearray, py::dict, py::list;
+namespace py = snakehead;
+using py::Int, py::bytearray, py::bytes, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "bytes_basics.py";
 

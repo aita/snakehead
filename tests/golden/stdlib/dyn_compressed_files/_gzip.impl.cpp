@@ -31,7 +31,9 @@ import zlib;
 
 namespace snk::_gzip {
 
-using py::BaseException, py::EOFError, py::Exception, py::list, py::str;
+namespace py = snakehead;
+using py::BaseException, py::EOFError, py::Exception, py::Int, py::OSError, py::bytes, py::list,
+        py::str;
 
 // L32: def _past(data: bytes, start: int, n: int) -> int:
 // The position past the n bytes at start, which must be there.

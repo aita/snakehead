@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::opt_len_conversions {
 
-using py::OverflowError, py::ValueError;
+namespace py = snakehead;
+using py::Int, py::OverflowError, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "opt_len_conversions.py";
 
@@ -33,7 +34,6 @@ str tried(Int k, list<Int> xs)
             // L7: return str(len([float(x) for x in xs]))
             std::int64_t len_of_comp = 0;
             for (Int x : xs) {  SNK_POLL(7);
-                // L7: float(x) for x in xs]))
                 double value_1{};
                 SNK_REQUIRE(py::to_float(x, value_1), 7);
                 double item_of_comp = value_1;
@@ -47,7 +47,6 @@ str tried(Int k, list<Int> xs)
             // L9: return str(len([x * 1.0 for x in xs]))
             std::int64_t len_of_comp_2 = 0;
             for (Int x_2 : xs) {  SNK_POLL(9);
-                // L9: x * 1.0 for x in xs]))
                 double value_2{};
                 SNK_REQUIRE(py::to_float(x_2, value_2), 9);
                 double item_of_comp_2 = value_2 * 1.0;
@@ -61,7 +60,6 @@ str tried(Int k, list<Int> xs)
             // L11: return str(len([x / 3 for x in xs]))
             std::int64_t len_of_comp_3 = 0;
             for (Int x_3 : xs) {  SNK_KEEP(x_3); SNK_GC_POLL(11);
-                // L11: x / 3 for x in xs]))
                 double truediv_1{};
                 SNK_REQUIRE(py::truediv(x_3, 3, truediv_1), 11);
                 double item_of_comp_3 = truediv_1;
@@ -86,7 +84,6 @@ str tried(Int k, list<Int> xs)
             // L15: return str(len([f"<{x}>" for x in xs]))
             std::int64_t len_of_comp_5 = 0;
             for (Int x_5 : xs) {  SNK_KEEP(x_5); SNK_GC_POLL(15);
-                // L15: f"<{x}>" for x in xs]))
                 str value_3 = py::format("<", x_5, ">");  SNK_CHECK(15);
                 str item_of_comp_5 = value_3;
                 len_of_comp_5 += 1;
@@ -100,7 +97,6 @@ str tried(Int k, list<Int> xs)
             double sum_of_comp = 0.0;
             double low_of_comp = 0.0;
             for (Int x_6 : xs) {  SNK_KEEP(x_6); SNK_GC_POLL(17);
-                // L17: float(x) for x in xs], 0.0))
                 double value_4{};
                 SNK_REQUIRE(py::to_float(x_6, value_4), 17);
                 double item_of_comp_6 = value_4;

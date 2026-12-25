@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::decorators_closures {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "decorators_closures.py";
 
@@ -70,7 +71,7 @@ Int lambda_closure_4::operator()(Int q)
 {
     SNK_DEF_RECURSIVE("<lambda>", 45, Int);  SNK_ROOTS((Int) result_1);
 
-    // L45: f(q)))
+    // L45: f(q)
     Int result_1 = f(q);  SNK_KEEP(result_1); SNK_CHECK_GC(45);
     return result_1;
 }

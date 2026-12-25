@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::assign_targets {
 
-using py::dict;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "assign_targets.py";
 
@@ -97,7 +98,6 @@ void scoped()
     str label = "outer";  SNK_KEEP(label);
     // L32: print([s for label, (s, _) in pairs()], label)
     list<str> comp_2;  SNK_KEEP(comp_2);
-    // L32: [s for label, (s, _) in pairs()], label)
     list<std::pair<Int, std::pair<str, double>>> pairs_2 = assign_targets::pairs();
             SNK_KEEP(pairs_2); SNK_CHECK(32);
     for (auto held_3 : pairs_2) {  SNK_KEEP(held_3); SNK_GC();
@@ -211,7 +211,6 @@ void main()
             SNK_DROP(pairs_2);
     // L60: print([n * f for n, (s, f) in pairs()])
     list<double> comp;  SNK_KEEP(comp);
-    // L60: [n * f for n, (s, f) in pairs()])
     list<std::pair<Int, std::pair<str, double>>> pairs_3 = assign_targets::pairs();
             SNK_KEEP(pairs_3); SNK_CHECK(60);
     for (auto held_13 : pairs_3) {  SNK_KEEP(held_13); SNK_GC();
@@ -219,7 +218,6 @@ void main()
         Int n_2 = unpacked60_21_0;
         auto held_14 = unpacked60_24_1;  SNK_KEEP(held_14);
         auto& [s_2, f_2] = held_14;
-        // L60: [n * f for n, (s, f) in pairs()])
         double value_1{};
         SNK_REQUIRE(py::to_float(n_2, value_1), 60);
         comp.append(value_1 * f_2);
@@ -228,7 +226,6 @@ void main()
     py::print(comp);  SNK_DROP(comp); SNK_GC();
     // L61: print({s: n for n, (s, _) in pairs()})
     dict<str, Int> comp_2;  SNK_KEEP(comp_2);
-    // L61: {s: n for n, (s, _) in pairs()})
     list<std::pair<Int, std::pair<str, double>>> pairs_4 = assign_targets::pairs();
             SNK_KEEP(pairs_4); SNK_CHECK(61);
     for (auto held_15 : pairs_4) {  SNK_KEEP(held_15); SNK_GC();

@@ -16,6 +16,9 @@ import snakehead;
 
 namespace snk::decorated_main {
 
+namespace py = snakehead;
+using py::fn;
+
 constexpr const char* snk_file_ = "decorated_main.py";
 
 void wrapper_closure_0::operator()()

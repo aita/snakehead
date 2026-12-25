@@ -20,7 +20,9 @@ import snakehead;
 
 namespace snk::nested_classes {
 
-using py::BaseException, py::ValueError, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator, py::ValueError,
+        py::dict, py::fn, py::list, py::none, py::str;
 
 // (the __init__ @dataclass generates)
 void snk_u_TreeZpNode::init_(Int value, snk_u_TreeZpNode* left, snk_u_TreeZpNode* right)

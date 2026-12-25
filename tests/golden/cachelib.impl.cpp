@@ -20,7 +20,8 @@ import functools;
 
 namespace snk::cachelib {
 
-using py::Optional;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::str;
 
 constexpr const char* snk_file_ = "cachelib.py";
 

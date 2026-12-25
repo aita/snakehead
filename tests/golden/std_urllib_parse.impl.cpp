@@ -21,7 +21,8 @@ import urllib.parse;
 
 namespace snk::std_urllib_parse {
 
-using py::Int, py::Optional, py::ValueError, py::bytes, py::dict, py::list;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::bytes, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_urllib_parse.py";
 

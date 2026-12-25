@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::dynamic_set_small_table {
 
-using py::fn, py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_set_small_table.py";
 

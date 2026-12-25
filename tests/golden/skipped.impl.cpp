@@ -20,6 +20,9 @@ import parts;
 
 namespace snk::skipped {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 constexpr const char* snk_file_ = "skipped.py";
 
 // L10: def __init__(self, n: int, ready: bool) -> None:

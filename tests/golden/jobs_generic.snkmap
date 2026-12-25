@@ -15,20 +15,20 @@ f 74 84 16 gather
 f 88 94 20 one
 file jobs_generic.impl.cpp jobs_generic.py
 0 43 main()
-22 24 def sq(n: int) -> int:
-24 25 return n * n
-28 28 def label(n: int) -> str:
-33 29 return "n" + str(n)
-f 29 35 28 label
-38 32 def main() -> None:
-46 33 with IPE(2) as ex:
-50 34 h = Holder(ex.submit(sq, 3))
-55 35 print(h.get())
-58 36 print(gather([ex.submit(sq, 1), ex.submit(sq, 2)]))
-68 37 print(one(ex.submit(label, 4)))
-73 38 hs = [Holder(ex.submit(label, i)) for i in range(3)]
-86 39 print([x.get() for x in hs])
-l 48 94
-95 33 with IPE(2) as ex:
-l 95 96
-f 39 97 32 main
+25 24 def sq(n: int) -> int:
+27 25 return n * n
+31 28 def label(n: int) -> str:
+36 29 return "n" + str(n)
+f 32 38 28 label
+41 32 def main() -> None:
+49 33 with IPE(2) as ex:
+53 34 h = Holder(ex.submit(sq, 3))
+58 35 print(h.get())
+61 36 print(gather([ex.submit(sq, 1), ex.submit(sq, 2)]))
+71 37 print(one(ex.submit(label, 4)))
+76 38 hs = [Holder(ex.submit(label, i)) for i in range(3)]
+89 39 print([x.get() for x in hs])
+l 51 96
+97 33 with IPE(2) as ex:
+l 97 98
+f 42 99 32 main

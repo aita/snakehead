@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::class_constant_names {
 
+namespace py = snakehead;
+using py::Int;
+
 constexpr const char* snk_file_ = "class_constant_names.py";
 
 // L8: def __init__(self) -> None:

@@ -5,24 +5,24 @@ file bound_method_of_field.cppm bound_method_of_field.py
 53 25 class Outer:
 71 37 class Around:
 file bound_method_of_field.impl.cpp bound_method_of_field.py
-24 9 def __init__(self, limit: int) -> None:
-28 10 self.seen: dict[int, bool] = {}
-29 11 self.limit = limit
-f 25 30 9 __init__
-33 13 def ask(self, n: int) -> bool:
-37 14 if n in self.seen:
-38 15 return False
-41 16 self.seen[n] = True
-42 17 return n > self.limit
-f 34 43 13 ask
-46 21 def ask(self, n: int) -> bool:
-48 22 return n <= self.limit
-52 26 def __init__(self, inner: Inner) -> None:
-54 27 self.inner = inner
-58 29 def count(self, xs: list[int]) -> int:
-62 30 ask = self.inner.ask
-64 31 return len([x for x in xs if ask(x)])
-f 59 73 29 count
+25 9 def __init__(self, limit: int) -> None:
+29 10 self.seen: dict[int, bool] = {}
+30 11 self.limit = limit
+f 26 31 9 __init__
+34 13 def ask(self, n: int) -> bool:
+38 14 if n in self.seen:
+39 15 return False
+42 16 self.seen[n] = True
+43 17 return n > self.limit
+f 35 44 13 ask
+47 21 def ask(self, n: int) -> bool:
+49 22 return n <= self.limit
+53 26 def __init__(self, inner: Inner) -> None:
+55 27 self.inner = inner
+59 29 def count(self, xs: list[int]) -> int:
+63 30 ask = self.inner.ask
+65 31 return len([x for x in xs if ask(x)])
+f 60 73 29 count
 76 33 def test(self) -> Callable[[int], bool]:
 80 34 return self.inner.ask
 f 77 81 33 test
@@ -39,6 +39,6 @@ f 77 81 33 test
 135 51 named = {"a": Inner(1)}
 139 52 of_item, of_value = inners[1].ask, named["a"].ask
 148 53 print(of_item(5), of_value(5), list(map(inners[0].ask, [0, 1, 1])))
-f 91 162 42 main
-165 56 main()
-f 166 170 1 <module>
+f 91 161 42 main
+164 56 main()
+f 165 169 1 <module>

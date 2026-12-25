@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::dynamic_properties {
 
-using py::AttributeError, py::str;
+namespace py = snakehead;
+using py::Any, py::AttributeError, py::Int, py::str;
 
 constexpr const char* snk_file_ = "dynamic_properties.py";
 

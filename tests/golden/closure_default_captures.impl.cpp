@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::closure_default_captures {
 
+namespace py = snakehead;
+using py::Int, py::Optional, py::fn, py::list, py::str;
+
 // L5: def __init__(self) -> None:
 SNK_SMALL void Base::init_()
 {

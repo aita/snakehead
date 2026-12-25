@@ -5,79 +5,79 @@ file fixed_wrap.cppm fixed_wrap.py
 92 31 class Drone:
 file fixed_wrap.impl.cpp fixed_wrap.py
 0 145 main()
-g 41
-g 47
-53 26 def occupied(self) -> u64:
-55 27 return self.white | self.black
-g 65
-g 71
-77 35 def north(bb: u64) -> u64:
-79 36 return bb << 8
-83 39 def east(bb: u64) -> u64:
-87 40 return (bb << 1) & ~FILE_A
-f 84 90 39 east
-93 43 def west(bb: u64) -> u64:
-97 44 return (bb >> 1) & ~FILE_H
-f 94 100 43 west
-103 47 def popcount(bb: u64) -> int:
-107 48 n = 0
-108 49 while bb:
-109 50 bb &= bb - 1
-111 51 n += 1
-114 52 return n
-f 104 115 47 popcount
-119 55 def lsb(bb: u64) -> int:
-123 57 low = bb & -bb
-124 58 i = 0
-125 59 while low > 1:
-126 60 low >>= 1
-127 61 i += 1
-130 62 return i
-f 120 131 55 lsb
-134 65 def squares(bb: u64) -> list[int]:
-138 66 out: list[int] = []
-139 67 while bb != 0:
-141 68 out.append(lsb(bb))
-143 69 bb &= bb - 1
-147 70 return out
-f 135 148 65 squares
-151 73 def king_moves(sq: int) -> u64:
-156 74 k = u64(1) << sq
-161 75 ring = east(k) | west(k)
-164 76 row = k | ring
-165 77 return ring | north(row) | (row >> 8)
-f 152 167 73 king_moves
-170 80 def pick(c: bool) -> u8:
-174 81 return u8(250) if c else u8(1)
-f 171 175 80 pick
-178 84 def kept() -> None:
-182 85 t = (u8(255), u8(1))
-185 86 p, q = u8(255), u8(1)
-188 87 a, b = t
-196 88 print(t[0] + 1, t, p + 1, q, a + 1, b)
-202 89 c = q == 1
-205 90 print((u8(250) if c else u8(1)) + 10, pick(c) + 10, max(u8(200), u8(100)) + 100, min(u8(3), u8(9), u8(1)) - 2)
-218 91 m = ~u64(0)
-220 92 k = u64(0xFFFFFFFFFFFFFFF7)
-223 93 print(m / 3, k / 7, k / m, 7 / m, -7 / k, m / -3, float(m), m * 1.5, hash(m), hash(k), max(m, k), min(k, u64(0)))
-232 94 xs = [1, 2, 3]
-233 95 d = {1: 2}
-234 96 n = u8(1)
-235 97 xs.insert(n, 9)
-238 98 print(xs.pop(n), n in xs, xs.index(n), xs.count(n), d.get(n, 0), d[n], n in d, "ab".zfill(n + 2))
-249 99 s = {1, 5}
-250 100 s.discard(m)
-253 101 print(m in xs, m not in d, m in s, d.get(m, -1), d.pop(m, -2), xs.count(m), len(s), bool(m), bool(u64(0)))
-261 102 dd = {1: 2, 3: 4}
-262 103 k3 = u64(3)
-264 104 dd[k3] += 1
-268 105 dd[k3] *= 2
-272 106 print(dd, dd[k3])
-275 107 del dd[k3]
-276 108 print(dd)
-277 109 r = round(u8(250))
-280 110 print(r + 10, round(m >> 2) + 1, "%d %x %d" % (u8(250), u8(3), i64(-5)), "%*d|" % (u8(4), u8(7)))
-f 179 293 84 kept
+g 42
+g 48
+54 26 def occupied(self) -> u64:
+56 27 return self.white | self.black
+g 66
+g 72
+78 35 def north(bb: u64) -> u64:
+80 36 return bb << 8
+84 39 def east(bb: u64) -> u64:
+88 40 return (bb << 1) & ~FILE_A
+f 85 91 39 east
+94 43 def west(bb: u64) -> u64:
+98 44 return (bb >> 1) & ~FILE_H
+f 95 101 43 west
+104 47 def popcount(bb: u64) -> int:
+108 48 n = 0
+109 49 while bb:
+110 50 bb &= bb - 1
+112 51 n += 1
+115 52 return n
+f 105 116 47 popcount
+120 55 def lsb(bb: u64) -> int:
+124 57 low = bb & -bb
+125 58 i = 0
+126 59 while low > 1:
+127 60 low >>= 1
+128 61 i += 1
+131 62 return i
+f 121 132 55 lsb
+135 65 def squares(bb: u64) -> list[int]:
+139 66 out: list[int] = []
+140 67 while bb != 0:
+142 68 out.append(lsb(bb))
+144 69 bb &= bb - 1
+148 70 return out
+f 136 149 65 squares
+152 73 def king_moves(sq: int) -> u64:
+157 74 k = u64(1) << sq
+162 75 ring = east(k) | west(k)
+165 76 row = k | ring
+166 77 return ring | north(row) | (row >> 8)
+f 153 168 73 king_moves
+171 80 def pick(c: bool) -> u8:
+175 81 return u8(250) if c else u8(1)
+f 172 176 80 pick
+179 84 def kept() -> None:
+183 85 t = (u8(255), u8(1))
+186 86 p, q = u8(255), u8(1)
+189 87 a, b = t
+197 88 print(t[0] + 1, t, p + 1, q, a + 1, b)
+203 89 c = q == 1
+206 90 print((u8(250) if c else u8(1)) + 10, pick(c) + 10, max(u8(200), u8(100)) + 100, min(u8(3), u8(9), u8(1)) - 2)
+219 91 m = ~u64(0)
+221 92 k = u64(0xFFFFFFFFFFFFFFF7)
+224 93 print(m / 3, k / 7, k / m, 7 / m, -7 / k, m / -3, float(m), m * 1.5, hash(m), hash(k), max(m, k), min(k, u64(0)))
+233 94 xs = [1, 2, 3]
+234 95 d = {1: 2}
+235 96 n = u8(1)
+236 97 xs.insert(n, 9)
+239 98 print(xs.pop(n), n in xs, xs.index(n), xs.count(n), d.get(n, 0), d[n], n in d, "ab".zfill(n + 2))
+250 99 s = {1, 5}
+251 100 s.discard(m)
+254 101 print(m in xs, m not in d, m in s, d.get(m, -1), d.pop(m, -2), xs.count(m), len(s), bool(m), bool(u64(0)))
+262 102 dd = {1: 2, 3: 4}
+263 103 k3 = u64(3)
+265 104 dd[k3] += 1
+269 105 dd[k3] *= 2
+273 106 print(dd, dd[k3])
+276 107 del dd[k3]
+277 108 print(dd)
+278 109 r = round(u8(250))
+281 110 print(r + 10, round(m >> 2) + 1, "%d %x %d" % (u8(250), u8(3), i64(-5)), "%*d|" % (u8(4), u8(7)))
+f 180 293 84 kept
 296 113 def main() -> None:
 304 114 print(FILE_A, FILE_H, RANK_8, ALL)
 305 115 print(ALL == u64(18446744073709551615), ALL > 0, RANK_8 > FILE_A, ALL == u64(-1))

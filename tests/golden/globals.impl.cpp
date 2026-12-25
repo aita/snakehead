@@ -17,6 +17,9 @@ import score;
 
 namespace snk::globals {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 constexpr const char* snk_file_ = "globals.py";
 
 // L9: def double() -> None:

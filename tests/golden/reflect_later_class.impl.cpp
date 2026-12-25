@@ -19,6 +19,7 @@ import snakehead;
 
 namespace snk::reflect_later_class {
 
+namespace py = snakehead;
 using py::Any, py::dict, py::str;
 
 constexpr const char* snk_file_ = "reflect_later_class.py";

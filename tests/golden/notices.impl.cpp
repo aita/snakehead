@@ -19,6 +19,7 @@ import snakehead;
 
 namespace snk::notices {
 
+namespace py = snakehead;
 using py::list, py::str;
 
 constexpr const char* snk_file_ = "notices.py";

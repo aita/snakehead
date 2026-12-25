@@ -33,7 +33,8 @@ import snakehead;
 
 namespace snk::urllib::parse {
 
-using py::ValueError, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::list, py::none, py::str;
 using py::operator*;
 
 // (the __init__ @dataclass generates)

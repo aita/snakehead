@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::match_or_nested {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::none, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "match_or_nested.py";
 
@@ -595,7 +596,7 @@ str shapes(Shape* s)
                 matched_alt_2 = true;
             }
             if (!matched_alt_2) {
-                // L109: (_, y), tag="any" as t):
+                // L109: (_, y)
                 std::pair<Int, Int> values_1 = part_at_2;
                 Int part_ZuZu109_56 = values_1.first;
                 part_capture_y_2 = values_1.second;
@@ -728,7 +729,7 @@ list<Int> table(dict<str, list<Int>> d)
             SNK_ROOTS(d, out_, part_capture_x, part_capture_y, (Int) x, (Int) part_capture_x_2,
                     (list<Int>) part_capture_rest, (list<Int>) part_value_5);
     if (d.contains("a")) {
-        // L123: [x, y]} | {"b": [y, x]}:
+        // L123: [x, y]
         list<Int> item_1 = py::unfilled<list<Int>>();
         SNK_REQUIRE(d.item("a", item_1), 123);
         list<Int> part_value = item_1;
@@ -741,7 +742,7 @@ list<Int> table(dict<str, list<Int>> d)
             SNK_GC();
     if (!matched_alt) {
         if (d.contains("b")) {
-            // L123: [y, x]}:
+            // L123: [y, x]
             list<Int> item_2 = py::unfilled<list<Int>>();
             SNK_REQUIRE(d.item("b", item_2), 123);
             list<Int> part_value_2 = item_2;
@@ -764,7 +765,7 @@ list<Int> table(dict<str, list<Int>> d)
         bool matched_alt_2 = false;
         Int part_capture_x_2;  SNK_KEEP(part_capture_x_2);
         if (d.contains("a")) {
-            // L125: [x]} | {"b": [x], "c": _} if x > 5:
+            // L125: [x]
             list<Int> item_3 = py::unfilled<list<Int>>();
             SNK_REQUIRE(d.item("a", item_3), 125);
             list<Int> part_value_3 = item_3;
@@ -776,7 +777,7 @@ list<Int> table(dict<str, list<Int>> d)
                 SNK_GC();
         if (!matched_alt_2) {
             if (d.contains("b") && d.contains("c")) {
-                // L125: [x], "c": _} if x > 5:
+                // L125: [x]
                 list<Int> item_4 = py::unfilled<list<Int>>();
                 SNK_REQUIRE(d.item("b", item_4), 125);
                 list<Int> part_value_4 = item_4;
@@ -798,7 +799,7 @@ list<Int> table(dict<str, list<Int>> d)
             bool matched_alt_3 = false;
             list<Int> part_capture_rest = py::unset<list<Int>>();  SNK_KEEP(part_capture_rest);
             if (d.contains("c")) {
-                // L127: rest} | {"d": [_, *rest]}:
+                // L127: rest
                 list<Int> item_5 = py::unfilled<list<Int>>();
                 SNK_REQUIRE(d.item("c", item_5), 127);
                 part_capture_rest = item_5;  SNK_KEEP(part_capture_rest);
@@ -807,7 +808,7 @@ list<Int> table(dict<str, list<Int>> d)
                     SNK_GC();
             if (!matched_alt_3) {
                 if (d.contains("d")) {
-                    // L127: [_, *rest]}:
+                    // L127: [_, *rest]
                     list<Int> item_6 = py::unfilled<list<Int>>();
                     SNK_REQUIRE(d.item("d", item_6), 127);
                     list<Int> part_value_5 = item_6;  SNK_KEEP(part_value_5);
@@ -878,7 +879,7 @@ list<str> loop(list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> ts)
                 if (t.index() == 0) {
                     tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> part_params =
                             (*std::get_if<0>(&t))->params;
-                    // L138: TFun((), TStr()):
+                    // L138: TFun((), TStr())
                     Int tmp_1 = py::len(part_params);  SNK_KEEP(tmp_1); SNK_CHECK(138);
                     if (tmp_1 == 0) {
                         std::variant<TFun*, TInt, TList*, TPair*, TStr> part_ret =
@@ -928,13 +929,12 @@ str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
     if (t.index() == 0) {
         tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> part_params =
                 (*std::get_if<0>(&t))->params;  SNK_KEEP(part_params); SNK_GC();
-        // L147: TFun((TInt(), *more), _) | TFun((_, TInt(), *more), _):
+        // L147: TFun((TInt(), *more), _)
         Int tmp_1 = py::len(part_params);  SNK_KEEP(tmp_1); SNK_CHECK(147);
         if (tmp_1 >= 1) {
             std::variant<TFun*, TInt, TList*, TPair*, TStr> part_item = part_params[0];
                     SNK_KEEP(part_item);
             if (part_item.index() == 1) {
-                // L147: *more), _) | TFun((_, TInt(), *more), _):
                 list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_2 =
                         part_params.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
                         SNK_KEEP(tmp_2); SNK_CHECK_GC(147);
@@ -950,13 +950,12 @@ str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
         if (t.index() == 0) {
             tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> part_params_2 =
                     (*std::get_if<0>(&t))->params;  SNK_KEEP(part_params_2); SNK_GC();
-            // L147: TFun((_, TInt(), *more), _):
+            // L147: TFun((_, TInt(), *more), _)
             Int tmp_3 = py::len(part_params_2);  SNK_KEEP(tmp_3); SNK_CHECK(147);
             if (tmp_3 >= 2) {
                 std::variant<TFun*, TInt, TList*, TPair*, TStr> part_item_2 = part_params_2[1];
                         SNK_KEEP(part_item_2);
                 if (part_item_2.index() == 1) {
-                    // L147: *more), _):
                     list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_4 =
                             part_params_2.slice(2,
                             py::int_constant<std::int64_t{9223372036854775807}>());
@@ -987,7 +986,7 @@ str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
         if (t.index() == 0) {
             tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> part_params_3 =
                     (*std::get_if<0>(&t))->params;  SNK_KEEP(part_params_3); SNK_GC();
-            // L149: TFun((x,), _) | TPair(x, _, _)) | TList(TFun((x, _), _)):
+            // L149: TFun((x,), _)
             Int tmp_6 = py::len(part_params_3);  SNK_CHECK(149);
             if (tmp_6 == 1) {
                 part_capture_x = part_params_3[0];  SNK_KEEP(part_capture_x);
@@ -1016,7 +1015,7 @@ str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
                     tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> part_params_4 =
                             (*std::get_if<0>(&part_item_3))->params;
                             SNK_KEEP(part_params_4); SNK_GC();
-                    // L149: TList(TFun((x, _), _)):
+                    // L149: TList(TFun((x, _), _))
                     Int tmp_7 = py::len(part_params_4);  SNK_CHECK(149);
                     if (tmp_7 == 2) {
                         part_capture_x_2 = part_params_4[0];  SNK_KEEP(part_capture_x_2);
@@ -1049,14 +1048,14 @@ str ends(tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> ts)
 {
     SNK_DEF("ends", 155, str);
 
-    // L157: ():
+    // L157: ()
     Int tmp_1 = py::len(ts);  SNK_CHECK(157);
             SNK_ROOTS(ts, tmp_1, (std::variant<TFun*, TInt, TList*, TPair*, TStr>) x,
                     (std::variant<TFun*, TInt, TList*, TPair*, TStr>) y, (str) value_1);
     if (tmp_1 == 0) {
         return "empty";
     } else {
-        // L159: (x, *_, y) | (x as y,):
+        // L159: (x, *_, y) | (x as y,)
         Int tmp_2 = py::len(ts);  SNK_CHECK(159);
         bool or_1 = tmp_2 >= 2;
         if (!or_1) {
@@ -1064,11 +1063,11 @@ str ends(tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> ts)
             or_1 = tmp_3 == 1;
         }
         if (or_1) {
-            // L159: (x, *_, y) | (x as y,):
+            // L159: (x, *_, y) | (x as y,)
             Int tmp_4 = py::len(ts);  SNK_CHECK(159);
             std::variant<TFun*, TInt, TList*, TPair*, TStr> x = tmp_4 >= 2 ? ts[0] : ts[0];
                     SNK_KEEP(x);
-            // L159: (x, *_, y) | (x as y,):
+            // L159: (x, *_, y) | (x as y,)
             Int tmp_5 = py::len(ts);  SNK_CHECK(159);
             std::variant<TFun*, TInt, TList*, TPair*, TStr> y = tmp_5 >= 2 ? ts[-1] : ts[0];
                     SNK_KEEP(y);
@@ -1185,7 +1184,6 @@ void main()
     list<bool> comp;  SNK_KEEP(comp);
     for (std::variant<TFun*, TInt, TList*, TPair*, TStr> t_2 : ts) {
                 SNK_KEEP(t_2); SNK_GC_POLL(171);
-        // L171: [ints(t) for t in ts])
         bool ints_1 = match_or_nested::ints(t_2);  SNK_CHECK(171);
         comp.append(ints_1);
     }
@@ -1296,18 +1294,15 @@ void main()
     }
     // L185: print([[both(a, b) for b in ts[2:9]] for a in ts[2:9]])
     list<list<str>> comp_2;  SNK_KEEP(comp_2);
-    // L185: [[both(a, b) for b in ts[2:9]] for a in ts[2:9]])
     list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_1 = ts.slice(2, 9);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(185);
     for (std::variant<TFun*, TInt, TList*, TPair*, TStr> a : tmp_1) {
                 SNK_KEEP(a); SNK_GC_POLL(185);
         list<str> comp_3;  SNK_KEEP(comp_3);
-        // L185: [both(a, b) for b in ts[2:9]] for a in ts[2:9]])
         list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_2 = ts.slice(2, 9);
                 SNK_KEEP(tmp_2); SNK_CHECK(185);
         for (std::variant<TFun*, TInt, TList*, TPair*, TStr> b : tmp_2) {
                     SNK_KEEP(b); SNK_GC_POLL(185);
-            // L185: [both(a, b) for b in ts[2:9]] for a in ts[2:9]])
             str both_1 = match_or_nested::both(a, b);  SNK_CHECK(185);
             comp_3.append(both_1);
         }
@@ -1318,18 +1313,15 @@ void main()
     py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(185);
     // L186: print([[two(a, b) for b in ts[:8]] for a in ts[:8]])
     list<list<Int>> comp_4;  SNK_KEEP(comp_4);
-    // L186: [[two(a, b) for b in ts[:8]] for a in ts[:8]])
     list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_3 = ts.slice(0, 8);
             SNK_KEEP(tmp_3); SNK_CHECK_GC(186);
     for (std::variant<TFun*, TInt, TList*, TPair*, TStr> a_2 : tmp_3) {
                 SNK_KEEP(a_2); SNK_GC_POLL(186);
         list<Int> comp_5;  SNK_KEEP(comp_5);
-        // L186: [two(a, b) for b in ts[:8]] for a in ts[:8]])
         list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_4 = ts.slice(0, 8);
                 SNK_KEEP(tmp_4); SNK_CHECK(186);
         for (std::variant<TFun*, TInt, TList*, TPair*, TStr> b_2 : tmp_4) {
                     SNK_KEEP(b_2); SNK_GC_POLL(186);
-            // L186: [two(a, b) for b in ts[:8]] for a in ts[:8]])
             Int two_1 = match_or_nested::two(a_2, b_2);  SNK_CHECK(186);
             comp_5.append(two_1);
         }

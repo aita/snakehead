@@ -21,7 +21,9 @@ import snakehead;
 
 namespace snk::memory_sizes {
 
-using py::MemoryError, py::OverflowError, py::bytearray, py::bytes, py::list;
+namespace py = snakehead;
+using py::Exception, py::Int, py::MemoryError, py::OverflowError, py::bytearray, py::bytes,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "memory_sizes.py";
 

@@ -19,6 +19,7 @@ import snakehead;
 
 namespace snk::unpack_changed_twice {
 
+namespace py = snakehead;
 using py::Int, py::list, py::set;
 
 constexpr const char* snk_file_ = "unpack_changed_twice.py";

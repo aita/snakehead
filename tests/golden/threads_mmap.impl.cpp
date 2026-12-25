@@ -23,7 +23,9 @@ import threading;
 
 namespace snk::threads_mmap {
 
-using py::Optional, py::ValueError, py::bytearray, py::bytes, py::fn, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::bytearray, py::bytes, py::fn, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "threads_mmap.py";
 
@@ -169,15 +171,12 @@ void written(::snk::mmap::mmap* m, Int n)
     for (std::int64_t k_2 = 0; k_2 < 4; ) {  SNK_GC_POLL(30);
         const std::int64_t k_end_1_2 = py::range_block_end(k_2, 4, 1);
         for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
-            // L30: [whole[k * n : (k + 1) * n] == bytes((i * (k + 1)) & 255 for i in range(n)) for
-            //         k in range(4)])
             ::snk::snakehead_memoryview::memoryview* _part_2 =
                     whole->_part(Optional<Int>{py::some, py::small(k_2) * n},
                     Optional<Int>{py::some, py::small(k_2 + 1) * n});  SNK_CHECK(30);
             ::snk::snakehead_memoryview::memoryview* self_1 = _part_2;  SNK_KEEP(self_1);
             list<Int> comp_3;  SNK_KEEP(comp_3);
             const bool comp_own_1 = comp_3.unshared();
-            // L30: ((i * (k + 1)) & 255 for i in range(n)) for k in range(4)])
             Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
             Int i_to_1 = n;  SNK_KEEP(i_to_1);
             std::int64_t i_a_1 = 0;

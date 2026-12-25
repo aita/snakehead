@@ -42,40 +42,40 @@ f 818 822 45 each
 f 826 830 49 twice
 file generator_generic.impl.cpp generator_generic.py
 0 85 main()
-g 26
-32 10 def __init__(self, x: int) -> None:
-34 11 self.x = x
-38 13 def __repr__(self) -> str:
-44 14 return f"Point({self.x})"
-f 39 46 13 __repr__
-62 55 r = yield from last_of(xs)
-75 56 print("last", r)
-82 57 yield r * 10
-c 52 94 54 again
-121 60 def main() -> None:
-126 61 for n in each([1, 2, 3]):
-137 62 print(n)
-141 63 for s in each(["a", "b"]):
-144 64 print(s)
-148 65 for p in each([Point(1), Point(2)]):
-154 66 print(p, p.x)
-160 67 for v in again([4, 5]):
-163 68 print("again", v)
-167 69 for t in tagged([7, 8, 9]):
-171 70 print(t)
-172 71 if t == 8:
-173 72 break
-l 170 177
-l 178 179
-181 73 for k, v2 in pairs(["x", "y", "z"], [1.5, 2.5]):
-187 74 print(k, v2)
-193 75 for w in Bag(["p", "q"]).twice(2):
-198 76 print("bag", w)
-l 197 201
-l 202 203
-204 77 bag = Bag([1, 2])
-205 78 it = bag.each()
-207 79 print("bag next", next(it), next(it), next(it, 0))
-211 80 g = each([10, 20])
-213 81 print(next(g), next(g), next(g, -1))
-f 122 217 60 main
+g 29
+35 10 def __init__(self, x: int) -> None:
+37 11 self.x = x
+41 13 def __repr__(self) -> str:
+47 14 return f"Point({self.x})"
+f 42 49 13 __repr__
+65 55 r = yield from last_of(xs)
+78 56 print("last", r)
+85 57 yield r * 10
+c 55 97 54 again
+124 60 def main() -> None:
+129 61 for n in each([1, 2, 3]):
+140 62 print(n)
+144 63 for s in each(["a", "b"]):
+147 64 print(s)
+151 65 for p in each([Point(1), Point(2)]):
+157 66 print(p, p.x)
+163 67 for v in again([4, 5]):
+166 68 print("again", v)
+170 69 for t in tagged([7, 8, 9]):
+174 70 print(t)
+175 71 if t == 8:
+176 72 break
+l 173 180
+l 181 182
+184 73 for k, v2 in pairs(["x", "y", "z"], [1.5, 2.5]):
+190 74 print(k, v2)
+196 75 for w in Bag(["p", "q"]).twice(2):
+201 76 print("bag", w)
+l 200 204
+l 205 206
+207 77 bag = Bag([1, 2])
+208 78 it = bag.each()
+210 79 print("bag next", next(it), next(it), next(it, 0))
+214 80 g = each([10, 20])
+216 81 print(next(g), next(g), next(g, -1))
+f 125 220 60 main

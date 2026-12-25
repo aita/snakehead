@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::dynamic_init_again {
 
-using py::TypeError, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::TypeError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_init_again.py";
 
@@ -58,7 +59,6 @@ void main()
                 tcall_value = py::init(py::make<A>(), py::box(Int(tcall_arg0)), py::box(Int(2)));
                         SNK_KEEP(tcall_value);
             } else {
-                // L16: [c][0](1)
                 SNK_RAISE(py::exception_with<TypeError>(
                         py::box(
                         str(

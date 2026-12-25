@@ -16,7 +16,9 @@ import snakehead;
 
 namespace snk::read_params {
 
-using py::none;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Optional, py::dict, py::fn, py::list, py::none,
+        py::str, py::tuple_of;
 using py::operator*;
 
 // L76: def __init__(self) -> None:
@@ -458,7 +460,6 @@ std::pair<Int, Int> snk_h_ov2_spread(Iterator<Int>* xs)
     Int min_of_comp = 0;
     bool seen_of_comp = false;
     Int elt;
-    // L17: xs)
     Iterator<Int>* generator_1 = xs;
             SNK_ROOTS(xs, min_of_comp, elt, generator_1, (Int) lo, (Int) sum_of_comp, (Int) elt_2,
                     (Iterator<Int>*) generator_2);
@@ -478,7 +479,6 @@ std::pair<Int, Int> snk_h_ov2_spread(Iterator<Int>* xs)
     // L18: return lo, sum(xs)
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     Int elt_2;  SNK_KEEP(elt_2);
-    // L18: xs)
     Iterator<Int>* generator_2 = xs;  SNK_KEEP(generator_2); SNK_DROP(xs);
     while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(18);
         sum_of_comp += elt_2;  SNK_KEEP(sum_of_comp);
@@ -521,7 +521,6 @@ double snk_h_ov2_mean(Iterator<double>* xs)
     // L22: xs = list(xs)
     list<double> comp;
     double elt;
-    // L22: xs)
     Iterator<double>* generator_1 = xs;  SNK_ROOTS(comp, generator_1, (list<double>) xs_2);
     while (generator_1->next(elt)) {  SNK_GC_POLL(22);
         comp.append(elt);
@@ -595,7 +594,6 @@ Int snk_h_ov2_maybe(Iterator<Int>* xs)
     } else {
         Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
         Int elt;  SNK_KEEP(elt);
-        // L59: xs)
         Iterator<Int>* generator_1 = xs;  SNK_KEEP(generator_1);
         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(59);
             sum_of_comp += elt;  SNK_KEEP(sum_of_comp);
@@ -630,7 +628,6 @@ str snk_h_ov2_words(Iterator<str>* xs, str sep)
     // L63: return sep.join(xs)
     list<str> comp;
     str elt;
-    // L63: xs)
     Iterator<str>* generator_1 = xs;  SNK_ROOTS(sep, comp, elt, generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(63);
         comp.append(elt);
@@ -677,7 +674,6 @@ Int snk_h_ov2_count(Iterator<Int>* xs, fn<bool(Int)> keep)
     // L72: return sum(1 for x in xs if keep(x))
     Int sum_of_comp = 0;
     Int x;
-    // L72: (1 for x in xs if keep(x))
     Iterator<Int>* generator_1 = xs;  SNK_ROOTS(keep, sum_of_comp, x, generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(72);
         if (keep(x)) {
@@ -892,7 +888,6 @@ void snk_h_top()
             SNK_KEEP(elt_5); SNK_DROP(ov1_doubled_1); SNK_CHECK(136);
     list<Int> comp_6;  SNK_KEEP(comp_6);
     Int elt_6;  SNK_KEEP(elt_6);
-    // L137: doubled(doubled(range(3)))),
     list<Int> comp_7;  SNK_KEEP(comp_7);
     for (std::int64_t elt_7 = 0; elt_7 < 3; elt_7++) {  SNK_GC();
         comp_7.append(py::small(elt_7));

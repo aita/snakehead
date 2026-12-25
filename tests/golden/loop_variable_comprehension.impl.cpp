@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::loop_variable_comprehension {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "loop_variable_comprehension.py";
 
@@ -55,7 +56,6 @@ void snk_h_top()
             for (std::int64_t ZuZu10_21 = 0; ZuZu10_21 < 2; ) {  SNK_GC_POLL(10);
                 const std::int64_t ZuZu10_21_end_1 = py::range_block_end(ZuZu10_21, 2, 1);
                 for (; ZuZu10_21 < ZuZu10_21_end_1; ZuZu10_21++) {  SNK_GC();
-                    // L10: [str(c) for _ in range(2)])
                     C* c_3 = loop_variable_comprehension::c;
                     comp.append(c_3->str_());
                 }
@@ -78,14 +78,12 @@ void snk_h_top()
                     // L13: print([i + j + k for k in range(2)], sum(i * j for _ in range(3)))
                     list<Int> comp_2;  SNK_KEEP(comp_2);
                     for (std::int64_t k = 0; k < 2; k++) {  SNK_GC();
-                        // L13: [i + j + k for k in range(2)], sum(i * j for _ in range(3)))
                         Int i_1 = loop_variable_comprehension::i;
                         Int j_1 = loop_variable_comprehension::j;
                         comp_2.append(py::own::add<1>(i_1 + j_1, py::small(k)));
                     }
                     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
                     for (std::int64_t ZuZu13_48 = 0; ZuZu13_48 < 3; ZuZu13_48++) {  SNK_GC();
-                        // L13: i * j for _ in range(3)))
                         Int i_2 = loop_variable_comprehension::i;
                         Int j_2 = loop_variable_comprehension::j;
                         sum_of_comp += i_2 * j_2;  SNK_KEEP(sum_of_comp);

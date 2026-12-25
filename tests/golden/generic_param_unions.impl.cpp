@@ -16,6 +16,9 @@ import snakehead;
 
 namespace snk::generic_param_unions {
 
+namespace py = snakehead;
+using py::Int, py::bytes, py::str;
+
 // L9: def same(self, other: "S | Pattern[S]") -> bool:
 template <> bool Pattern<str>::same(std::variant<Pattern<str>*, str> other)
 {

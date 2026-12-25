@@ -19,7 +19,9 @@ import snakehead;
 
 namespace snk::narrowing_after_calls {
 
-using py::AttributeError, py::Exception, py::Iterator, py::TypeError, py::none;
+namespace py = snakehead;
+using py::AttributeError, py::Exception, py::Generator, py::Int, py::Iterator, py::Optional,
+        py::TypeError, py::dict, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "narrowing_after_calls.py";
@@ -474,7 +476,6 @@ void main()
     // L167: print(list(g))
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
-    // L167: g))
     Iterator<Int>* generator_1 = g;  SNK_KEEP(generator_1); SNK_DROP(g);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(167);
         comp.append(elt);

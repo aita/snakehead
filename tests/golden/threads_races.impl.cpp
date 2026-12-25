@@ -21,7 +21,8 @@ import threading;
 
 namespace snk::threads_races {
 
-using py::IndexError, py::Optional, py::none;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::Optional, py::dict, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "threads_races.py";
 
@@ -366,7 +367,6 @@ Int churn(Int n)
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     const bool keep_own_2 = keep.unshared();
     for (list<Int> a : keep.each_asked(keep_own_2)) {  SNK_KEEP(a); SNK_POLL(91);
-        // L91: a[0] for a in keep)
         Int item_1{};
         SNK_REQUIRE(a.item(0, item_1), 91);
         sum_of_comp += item_1;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
@@ -538,7 +538,6 @@ void main()
     list<Int> tmp_1 = py::sorted(got, false);  SNK_KEEP(tmp_1); SNK_DROP(got); SNK_GC();
     list<Int> comp_3;  SNK_KEEP(comp_3);
     const bool comp_own_1 = comp_3.unshared();
-    // L128: [i for i in range(4 * ROUNDS)], xs)
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Int i_to_1 = 4 * py::load_global(threads_races::ROUNDS);  SNK_KEEP(i_to_1);
     std::int64_t i_a_1 = 0;

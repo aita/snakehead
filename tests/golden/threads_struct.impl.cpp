@@ -19,7 +19,8 @@ import threading;
 
 namespace snk::threads_struct {
 
-using py::Optional, py::bytes, py::fn, py::str;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytearray, py::bytes, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_struct.py";
 
@@ -63,13 +64,11 @@ void reader(bytearray buf, list<Int> bad, ::snk::threading::Lock* lock)
                 if (0 <= 56 && 0 <= py::len(part_struct_buffer).value() - 8 - 56) {
                     part_struct_at = 56;
                 } else {
-                    // L14: REC.unpack_from(buf, 56)
                     Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer), 56, 8);
                             SNK_CHECK(14);
                     part_struct_at = static_cast<std::int64_t>(
                             _start_1.low_bits() & 281474976710655ULL);
                 }
-                // L14: REC.unpack_from(buf, 56)
                 Int tmp_1 = py::structs::read_uint(part_struct_buffer, part_struct_at, 2, true);
                 Int tmp_2 = py::structs::read_uint(part_struct_buffer, part_struct_at + 2, 2, true);
                 Int tmp_3 = py::structs::read_uint(part_struct_buffer, part_struct_at + 4, 2, true);
@@ -109,13 +108,11 @@ void reader(bytearray buf, list<Int> bad, ::snk::threading::Lock* lock)
                     if (0 <= 56 && 0 <= py::len(part_struct_buffer).value() - 8 - 56) {
                         part_struct_at = 56;
                     } else {
-                        // L14: REC.unpack_from(buf, 56)
                         Int _start_2 = ::snk::struct_::_start(py::len(part_struct_buffer), 56, 8);
                                 SNK_CHECK(14);
                         part_struct_at = static_cast<std::int64_t>(
                                 _start_2.low_bits() & 281474976710655ULL);
                     }
-                    // L14: REC.unpack_from(buf, 56)
                     Int tmp_5 = py::structs::read_uint(part_struct_buffer, part_struct_at, 2, true);
                     Int tmp_6 = py::structs::read_uint(part_struct_buffer, part_struct_at + 2, 2,
                             true);
@@ -238,11 +235,9 @@ void main()
     if (0 <= 0 && 0 <= py::len(part_struct_buffer).value() - 8 - 0) {
         part_struct_at = 0;
     } else {
-        // L38: REC.unpack_from(buf))
         Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer), 0, 8);  SNK_CHECK(38);
         part_struct_at = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
     }
-    // L38: REC.unpack_from(buf))
     Int tmp_1 = py::structs::read_uint(part_struct_buffer, part_struct_at, 2, true);
     Int tmp_2 = py::structs::read_uint(part_struct_buffer, part_struct_at + 2, 2, true);
     Int tmp_3 = py::structs::read_uint(part_struct_buffer, part_struct_at + 4, 2, true);

@@ -26,7 +26,8 @@ import snakehead;
 
 namespace snk::snakehead_files {
 
-using py::Any, py::ValueError;
+namespace py = snakehead;
+using py::Any, py::Int, py::OSError, py::ValueError, py::bytes, py::str;
 
 extern "C" const char *(*const snakehead_ffi_snakehead_system_sys_data)(void);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_strerror)(std::int64_t);

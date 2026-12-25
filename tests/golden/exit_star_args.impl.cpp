@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::exit_star_args {
 
-using py::KeyError, py::OSError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::BaseException, py::KeyError, py::OSError, py::ValueError, py::none, py::str;
 
 constexpr const char* snk_file_ = "exit_star_args.py";
 

@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::sum_objects {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "sum_objects.py";
 
@@ -124,7 +125,6 @@ Int over(list<V*> xs, V* first)
     // L71: return n + sum([sum([v, v], v).n for v in xs])
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     for (V* v : xs) {  SNK_KEEP(v); SNK_GC_POLL(71);
-        // L71: sum([v, v], v).n for v in xs])
         list<V*> part_sum_items_71_20{v, v};  SNK_KEEP(part_sum_items_71_20);
         V* part_sum_of_71_20 = v;  SNK_KEEP(part_sum_of_71_20);
         for (V* part_sum_item_71_20 : part_sum_items_71_20) {
@@ -180,7 +180,6 @@ void snk_h_top()
     list<V*> part_sum_items_2 = sum_objects::vs;  SNK_KEEP(part_sum_items_2);
     V* part_sum_of_2 = nullptr;  SNK_KEEP(part_sum_of_2);
     for (V* part_sum_item_2 : part_sum_items_2) {  SNK_KEEP(part_sum_item_2); SNK_GC_POLL(48);
-        // L48: sum(vs)
         V* value_1;
         if (part_sum_of_2 == py::none) {
             V* _radd_1 = part_sum_item_2->snk_u_ZuZuradd_Zu(0);  SNK_CHECK(48);
@@ -203,7 +202,6 @@ void snk_h_top()
     list<V*> part_sum_items_3 = sum_objects::vs.slice(0, 0);  SNK_KEEP(part_sum_items_3); SNK_GC();
     V* part_sum_of_3 = nullptr;  SNK_KEEP(part_sum_of_3);
     for (V* part_sum_item_3 : part_sum_items_3) {  SNK_KEEP(part_sum_item_3); SNK_GC_POLL(50);
-        // L50: sum(vs[:0])
         V* value_2;
         if (part_sum_of_3 == py::none) {
             V* _radd_2 = part_sum_item_3->snk_u_ZuZuradd_Zu(0);  SNK_CHECK(50);
@@ -236,7 +234,6 @@ void snk_h_top()
     //          sum([Num(x) for x in range(4)], Num(0)).n,
     //          sum((V(x) for x in range(3)), start=V(0)).n,
     //      )
-    // L53: sum([Num(x) for x in range(4)], Num(0)).n,
     list<Num*> comp;  SNK_KEEP(comp);
     for (std::int64_t x = 0; x < 4; ) {  SNK_GC_POLL(53);
         const std::int64_t x_end_1 = py::range_block_end(x, 4, 1);
@@ -254,7 +251,6 @@ void snk_h_top()
             SNK_DROP(part_sum_items_5);
     Int snk_u_2 =
             part_sum_of_5->n;  SNK_KEEP(snk_u_2); SNK_DROP(part_sum_of_5);
-    // L54: sum((V(x) for x in range(3)), start=V(0)).n,
     list<V*> comp_2;  SNK_KEEP(comp_2);
     for (std::int64_t x_2 = 0; x_2 < 3; ) {  SNK_GC_POLL(54);
         const std::int64_t x_end_1_2 = py::range_block_end(x_2, 3, 1);

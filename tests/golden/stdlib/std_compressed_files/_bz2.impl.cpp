@@ -31,7 +31,9 @@ import snakehead;
 
 namespace snk::_bz2 {
 
-using py::EOFError, py::MemoryError, py::OSError, py::OverflowError, py::ValueError;
+namespace py = snakehead;
+using py::Any, py::EOFError, py::Int, py::MemoryError, py::OSError, py::OverflowError,
+        py::ValueError, py::bytes, py::str;
 
 // L86: def __init__(self, compresslevel: int = 9, /) -> None:
 void BZ2Compressor::init_(Int compresslevel)

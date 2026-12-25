@@ -21,7 +21,8 @@ import threading;
 
 namespace snk::threads_loops {
 
-using py::Optional, py::fn;
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Optional, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_loops.py";
 
@@ -501,8 +502,6 @@ void main()
     for (std::int64_t ZuZu107_9 = 0; ZuZu107_9 < 3; ) {  SNK_GC_POLL(107);
         const std::int64_t ZuZu107_9_end_1 = py::range_block_end(ZuZu107_9, 3, 1);
         for (; ZuZu107_9 < ZuZu107_9_end_1; ZuZu107_9++) {  SNK_GC();
-            // L107: [Thread(target=reads, args=(150, out)) for _ in range(3)] +
-            //         [Thread(target=replaces, args=(400,))]
             fn<void()> _call2_1 = ::snk::threading::_call2<Int, list<Int>>(threads_loops::reads,
                     150, out_);  SNK_KEEP(_call2_1);
             ::snk::threading::Thread* thread_1 =

@@ -21,7 +21,8 @@ import snakehead_files;
 
 namespace snk::io_dynamic {
 
-using py::Any, py::Exception, py::OSError, py::Optional, py::ValueError, py::list;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::OSError, py::Optional, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "io_dynamic.py";
 
@@ -140,7 +141,6 @@ void snk_h_top()
     {
         auto&& held = list<str>{"", "rw", "rr", "tb", "rbt", "b", "+"};  SNK_KEEP(held);
         for (str m : held) {  SNK_KEEP(m); SNK_GC_POLL(26);
-            // L26: [attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
             str attempt_1 = io_dynamic::attempt(io_dynamic::place, m);
                     SNK_KEEP(attempt_1); SNK_CHECK(26);
             comp.append(py::box(attempt_1));  SNK_DROP(attempt_1); SNK_CHECK(26);

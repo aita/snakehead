@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::exit_literal {
 
-using py::Optional, py::ValueError, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Optional, py::ValueError, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "exit_literal.py";

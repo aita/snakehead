@@ -38,7 +38,8 @@ import snakehead;
 
 namespace snk::threading {
 
-using py::OverflowError, py::ValueError, py::str;
+namespace py = snakehead;
+using py::BaseException, py::Int, py::OverflowError, py::ValueError, py::str;
 
 // L97: def __init__(self) -> None:
 SNK_SMALL void Lock::init_()

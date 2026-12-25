@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::generator_regions {
 
-using py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::Int, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "generator_regions.py";
 

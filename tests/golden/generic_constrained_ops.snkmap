@@ -24,9 +24,9 @@ f 67 80 17 mean
 f 84 110 24 sum_ratio
 file generic_constrained_ops.impl.cpp generic_constrained_ops.py
 0 39 main()
-25 31 def main() -> None:
-30 32 print(ratio(7, 2), ratio(7.5, 2.5), ratio(-7, 2))
-35 33 print(split(7, 2), split(-7, 2), split(7.5, 2.0), split(-7.5, 2.0))
-43 34 print(negated(3), negated(-2.5))
-47 35 print(mean([1, 2, 4]), mean([0.5, 1.5]))
-f 26 50 31 main
+26 31 def main() -> None:
+31 32 print(ratio(7, 2), ratio(7.5, 2.5), ratio(-7, 2))
+36 33 print(split(7, 2), split(-7, 2), split(7.5, 2.0), split(-7.5, 2.0))
+44 34 print(negated(3), negated(-2.5))
+48 35 print(mean([1, 2, 4]), mean([0.5, 1.5]))
+f 27 51 31 main

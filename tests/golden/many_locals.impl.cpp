@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::many_locals {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 constexpr const char* snk_file_ = "many_locals.py";
 
 // L4: def many(n: int) -> list[str]:

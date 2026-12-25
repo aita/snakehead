@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::finally_inner_loop {
 
-using py::ValueError, py::fn, py::str;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "finally_inner_loop.py";
 

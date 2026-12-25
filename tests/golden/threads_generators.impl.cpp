@@ -21,7 +21,8 @@ import threading;
 
 namespace snk::threads_generators {
 
-using py::Optional, py::fn, py::none;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Optional, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "threads_generators.py";
 
@@ -159,7 +160,6 @@ void make(list<Iterator<Int>*> box, list<Iterator<Int>*> back, Holder* h,
         // L36: out.append(sum(g))
         Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
         Int elt;  SNK_KEEP(elt);
-        // L36: g))
         Iterator<Int>* generator_1 = g;  SNK_KEEP(generator_1);
         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(36);
             sum_of_comp += elt;  SNK_KEEP(sum_of_comp);

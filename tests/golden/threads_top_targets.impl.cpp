@@ -21,6 +21,9 @@ import threading;
 
 namespace snk::threads_top_targets {
 
+namespace py = snakehead;
+using py::BaseException, py::Int, py::list, py::str, py::tuple_of;
+
 constexpr const char* snk_file_ = "threads_top_targets.py";
 
 // L12: def __init__(self, n: int) -> None:
@@ -225,7 +228,6 @@ void snk_h_top()
     // L54: print(node.next.text, KINDS, threading.get_ident() > 0)
     Node* attribute_value_7;
     if (py::field_is_set(py::load_own_global(threads_top_targets::node), &Node::fields_set_, 0)) {
-        // L54: node.next.text, KINDS, threading.get_ident() > 0)
         Node* value_2 = py::load_own_global(threads_top_targets::node);
         SNK_REQUIRE(py::field_set_ok(value_2, &Node::fields_set_, 0, "next"), 54);
         attribute_value_7 =

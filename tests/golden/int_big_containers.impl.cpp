@@ -19,8 +19,9 @@ import snakehead;
 
 namespace snk::int_big_containers {
 
-using py::Exception, py::KeyError, py::MemoryError, py::Optional, py::OverflowError, py::ValueError,
-        py::dict, py::list, py::none, py::set, py::str;
+namespace py = snakehead;
+using py::Exception, py::Int, py::KeyError, py::MemoryError, py::Optional, py::OverflowError,
+        py::ValueError, py::dict, py::list, py::none, py::set, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "int_big_containers.py";

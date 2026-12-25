@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::global_narrowed_noraise {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::none;
 
 constexpr const char* snk_file_ = "global_narrowed_noraise.py";
 

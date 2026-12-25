@@ -29,7 +29,8 @@ import binascii;
 
 namespace snk::base64 {
 
-using py::ValueError, py::bytearray, py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::bytearray, py::bytes, py::list, py::str;
 
 // L22: def _swap(s: bytes, a: int, b: int, to_a: int, to_b: int) -> bytes:
 // s with the bytes a and b changed to to_a and to_b

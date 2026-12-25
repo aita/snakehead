@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::addons {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 constexpr const char* snk_file_ = "addons.py";
 
 // L6: def __init__(self, n: int) -> None:

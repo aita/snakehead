@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::int_from_bytes {
 
-using py::Int, py::ValueError, py::bytearray, py::list;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::bytearray, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "int_from_bytes.py";
 
@@ -151,7 +152,6 @@ void main()
     if (0 <= 0 && 0 <= py::len(header).value() - 4 - 0) {
         part_bytes_word = py::structs::read_uint(header, 0, 4, false).value();
     } else {
-        // L33: int.from_bytes(header[:4], "big")
         Int tmp_25 = py::int_from_bytes(header.slice(0, 4), "big", false);
                 SNK_KEEP(tmp_25); SNK_CHECK_GC(33);
         part_bytes_word = static_cast<std::int64_t>(tmp_25.low_bits() & 4294967295ULL);
@@ -159,7 +159,6 @@ void main()
     Int size = py::small(part_bytes_word);  SNK_KEEP(size);
     // L34: print(size, size + 1, list(range(size))[-1])
     list<Int> comp_3;  SNK_KEEP(comp_3);
-    // L34: range(size))[-1])
     Int elt_from_1 = Int(0);  SNK_KEEP(elt_from_1);
     Int elt_to_1 = size;  SNK_KEEP(elt_to_1);
     std::int64_t elt_a_1 = 0;

@@ -19,7 +19,9 @@ import snakehead;
 
 namespace snk::exception_chaining {
 
-using py::KeyError, py::LookupError, py::OSError, py::RuntimeError, py::ValueError, py::str;
+namespace py = snakehead;
+using py::BaseException, py::KeyError, py::LookupError, py::OSError, py::RuntimeError,
+        py::ValueError, py::str;
 
 constexpr const char* snk_file_ = "exception_chaining.py";
 

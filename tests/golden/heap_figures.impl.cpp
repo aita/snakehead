@@ -18,7 +18,8 @@ import _snakehead_heap;
 
 namespace snk::heap_figures {
 
-using py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::list, py::none;
 
 constexpr const char* snk_file_ = "heap_figures.py";
 

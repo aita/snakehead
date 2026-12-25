@@ -21,7 +21,8 @@ import heapq;
 
 namespace snk::std_heapq_objects {
 
-using py::Optional, py::ValueError, py::fn;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_heapq_objects.py";
 
@@ -183,7 +184,7 @@ bool lambda_closure_14::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 35, bool);
 
-    // L35: eapq.heappush(self.heap, job)
+    // L35: heapq.heappush(self.heap, job)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(35);
     return _lt_1;
 }
@@ -193,7 +194,7 @@ bool lambda_closure_15::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 38, bool);
 
-    // L38: eapq.heappop(self.heap)
+    // L38: heapq.heappop(self.heap)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(38);
     return _lt_1;
 }
@@ -202,7 +203,7 @@ bool lambda_closure_0::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 47, bool);
 
-    // L47: eapq.heapify(jobs)
+    // L47: heapq.heapify(jobs)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(47);
     return _lt_1;
 }
@@ -211,7 +212,7 @@ bool lambda_closure_1::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 50, bool);
 
-    // L50: eapq.heapreplace(jobs, Job(4, "r")),
+    // L50: heapq.heapreplace(jobs, Job(4, "r"))
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(50);
     return _lt_1;
 }
@@ -220,7 +221,7 @@ bool lambda_closure_2::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 51, bool);
 
-    // L51: eapq.heappushpop(jobs, Job(0, "p")),
+    // L51: heapq.heappushpop(jobs, Job(0, "p"))
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(51);
     return _lt_1;
 }
@@ -229,7 +230,7 @@ bool lambda_closure_3::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 52, bool);
 
-    // L52: eapq.heappushpop(jobs, Job(-0, "z")),
+    // L52: heapq.heappushpop(jobs, Job(-0, "z"))
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(52);
     return _lt_1;
 }
@@ -238,7 +239,7 @@ bool lambda_closure_4::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 56, bool);
 
-    // L56: eapq.heappush(jobs, Job(-1, "bad"))
+    // L56: heapq.heappush(jobs, Job(-1, "bad"))
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(56);
     return _lt_1;
 }
@@ -247,7 +248,7 @@ bool lambda_closure_5::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 59, bool);
 
-    // L59: orted([Job(n, "x") for n in [1, 3, 3, 5]])
+    // L59: sorted([Job(n, "x") for n in [1, 3, 3, 5]])
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(59);
     return _lt_1;
 }
@@ -256,7 +257,7 @@ bool lambda_closure_6::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 62, bool);
 
-    // L62: isect(xs, j),
+    // L62: bisect(xs, j)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(62);
     return _lt_1;
 }
@@ -265,7 +266,7 @@ bool lambda_closure_7::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 63, bool);
 
-    // L63: isect_left(xs, j),
+    // L63: bisect_left(xs, j)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(63);
     return _lt_1;
 }
@@ -274,7 +275,7 @@ bool lambda_closure_8::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 64, bool);
 
-    // L64: isect_right(xs, j, 0, 2),
+    // L64: bisect_right(xs, j, 0, 2)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(64);
     return _lt_1;
 }
@@ -283,7 +284,7 @@ bool lambda_closure_9::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 65, bool);
 
-    // L65: isect_left(xs, j, lo=2),
+    // L65: bisect_left(xs, j, lo=2)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(65);
     return _lt_1;
 }
@@ -292,7 +293,7 @@ bool lambda_closure_10::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 67, bool);
 
-    // L67: nsort(xs, j)
+    // L67: insort(xs, j)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(67);
     return _lt_1;
 }
@@ -301,7 +302,7 @@ bool lambda_closure_11::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 68, bool);
 
-    // L68: nsort_left(xs, Job(3, "first"))
+    // L68: insort_left(xs, Job(3, "first"))
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(68);
     return _lt_1;
 }
@@ -355,7 +356,6 @@ void snk_h_top()
     for (std::int64_t ZuZu45_6 = 0; ZuZu45_6 < 12; ) {  SNK_GC_POLL(45);
         const std::int64_t ZuZu45_6_end_1 = py::range_block_end(ZuZu45_6, 12, 1);
         for (; ZuZu45_6 < ZuZu45_6_end_1; ZuZu45_6++) {  SNK_GC();
-            // L45: [q.pop() for _ in range(12)])
             Job* pop_1 = std_heapq_objects::q->pop();  SNK_CHECK(45);
             comp.append(pop_1);
         }

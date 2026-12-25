@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::int_constants {
 
-using py::fn, py::set;
+namespace py = snakehead;
+using py::Any, py::Generator, py::Int, py::Optional, py::dict, py::fn, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "int_constants.py";
 
@@ -190,8 +191,7 @@ Int local(Int n)
                 SNK_GC_WITH(i_range_1);
         Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(i_range_1, i_big_1); SNK_POLL(69);
-            m = py::own::mod<1>(Int::from_i128(py::i128(m) * 3),
-                    py::int_constant<std::int64_t{9000000000000000000}>()).value();
+            m = py::mod64(py::Wide(m) * 3, std::int64_t{9000000000000000000});
             if (i_big_1 == 7) {
                 m = LOW;
             }
@@ -201,8 +201,7 @@ Int local(Int n)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(69);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                m = py::own::mod<1>(Int::from_i128(py::i128(m) * 3),
-                        py::int_constant<std::int64_t{9000000000000000000}>()).value();
+                m = py::mod64(py::Wide(m) * 3, std::int64_t{9000000000000000000});
                 if (i == 7) {
                     m = LOW;
                 }

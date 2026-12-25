@@ -13,6 +13,9 @@ import snakehead;
 
 namespace snk::or_nested {
 
+namespace py = snakehead;
+using py::str;
+
 constexpr const char* snk_file_ = "or_nested.py";
 
 // L2: def pick(s: str) -> str:

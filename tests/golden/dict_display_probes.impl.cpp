@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::dict_display_probes {
 
-using py::dict;
+namespace py = snakehead;
+using py::Int, py::dict, py::list;
 
 constexpr const char* snk_file_ = "dict_display_probes.py";
 

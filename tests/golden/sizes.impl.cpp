@@ -15,6 +15,8 @@ import snakehead;
 
 namespace snk::sizes {
 
+namespace py = snakehead;
+
 // sizes.py's top, which the initialisation runs.
 void snk_h_top()
 {

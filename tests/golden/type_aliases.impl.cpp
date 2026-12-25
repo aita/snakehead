@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::type_aliases {
 
-using py::Optional, py::dict, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "type_aliases.py";
 

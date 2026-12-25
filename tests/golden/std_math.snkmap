@@ -1,75 +1,75 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-50 54 def sqrt(x: float, /) -> float:
-63 60 def cbrt(x: float, /) -> float:
-76 66 def exp(x: float, /) -> float:
-89 72 def exp2(x: float, /) -> float:
-105 78 def expm1(x: float, /) -> float:
-125 87 def _log(x: float, /) -> float: ...
-137 90 def _ln(x: int | float) -> float:
-141 93 if isinstance(x, int):
-143 94 return _log_int(x, 0)
-147 95 return _log(x)
-152 99 def _log2(x: float, /) -> float: ...
-162 103 def _log10(x: float, /) -> float: ...
-173 106 def _log_by(x: float, which: int) -> float:
-178 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
-199 111 def _log_int(x: int, which: int) -> float:
-203 114 if x <= 0:
-205 115 raise ValueError("expected a positive input")
-207 116 e = _bit_length(x)
-208 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
-210 118 return _log_by(float(x), which)
-215 119 m = x >> (e - 64)
-216 120 if m << (e - 64) != x:
-217 121 m |= 1   # (what is cut off, for the rounding of float(m))
-220 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
-242 138 def log(x: int | float, base: int | float | None = None, /) -> float:
-246 144 if base is None:
-248 145 return _ln(x)
-252 146 return _ln(x) / _ln(base)
-261 153 def log2(x: int | float, /) -> float:
-265 155 if isinstance(x, int):
-267 156 return _log_int(x, 1)
-271 157 return _log2(x)
-277 164 def log10(x: int | float, /) -> float:
-281 166 if isinstance(x, int):
-283 167 return _log_int(x, 2)
-287 168 return _log10(x)
-295 172 def log1p(x: float, /) -> float:
-311 181 def pow(x: float, y: float, /) -> float:
-324 190 def sin(x: float, /) -> float:
-337 196 def cos(x: float, /) -> float:
-350 202 def tan(x: float, /) -> float:
-365 208 def asin(x: float, /) -> float:
-383 217 def acos(x: float, /) -> float:
-401 226 def atan(x: float, /) -> float:
-419 235 def atan2(y: float, x: float, /) -> float:
-426 244 def sinh(x: float, /) -> float:
-439 250 def cosh(x: float, /) -> float:
-452 256 def tanh(x: float, /) -> float:
-465 262 def asinh(x: float, /) -> float:
-478 268 def acosh(x: float, /) -> float:
-491 274 def atanh(x: float, /) -> float:
-504 284 def degrees(x: float, /) -> float:
-506 286 return x * _RAD_TO_DEG
-511 289 def radians(x: float, /) -> float:
-513 291 return x * _DEG_TO_RAD
-529 294 def hypot(*coordinates: float) -> float:
-531 308 vec: list[float] = []
-532 309 biggest = 0.0
-533 310 found_nan = False
-534 311 for c in coordinates:
-535 312 x = fabs(c)
-536 313 vec.append(x)
-537 314 found_nan = found_nan or isnan(x)
-538 315 if x > biggest:
-539 316 biggest = x
-542 317 return _vector_norm(vec, biggest, found_nan)
-553 320 def dist(p: Iterable[float], q: Iterable[float], /) -> float:
-558 329 ps = list(p)
-571 330 qs = list(q)
+52 54 def sqrt(x: float, /) -> float:
+65 60 def cbrt(x: float, /) -> float:
+78 66 def exp(x: float, /) -> float:
+91 72 def exp2(x: float, /) -> float:
+107 78 def expm1(x: float, /) -> float:
+127 87 def _log(x: float, /) -> float: ...
+139 90 def _ln(x: int | float) -> float:
+143 93 if isinstance(x, int):
+145 94 return _log_int(x, 0)
+149 95 return _log(x)
+154 99 def _log2(x: float, /) -> float: ...
+164 103 def _log10(x: float, /) -> float: ...
+175 106 def _log_by(x: float, which: int) -> float:
+180 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+201 111 def _log_int(x: int, which: int) -> float:
+205 114 if x <= 0:
+207 115 raise ValueError("expected a positive input")
+209 116 e = _bit_length(x)
+210 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+212 118 return _log_by(float(x), which)
+217 119 m = x >> (e - 64)
+218 120 if m << (e - 64) != x:
+219 121 m |= 1   # (what is cut off, for the rounding of float(m))
+222 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+244 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+248 144 if base is None:
+250 145 return _ln(x)
+254 146 return _ln(x) / _ln(base)
+263 153 def log2(x: int | float, /) -> float:
+267 155 if isinstance(x, int):
+269 156 return _log_int(x, 1)
+273 157 return _log2(x)
+279 164 def log10(x: int | float, /) -> float:
+283 166 if isinstance(x, int):
+285 167 return _log_int(x, 2)
+289 168 return _log10(x)
+297 172 def log1p(x: float, /) -> float:
+313 181 def pow(x: float, y: float, /) -> float:
+326 190 def sin(x: float, /) -> float:
+339 196 def cos(x: float, /) -> float:
+352 202 def tan(x: float, /) -> float:
+367 208 def asin(x: float, /) -> float:
+385 217 def acos(x: float, /) -> float:
+403 226 def atan(x: float, /) -> float:
+421 235 def atan2(y: float, x: float, /) -> float:
+428 244 def sinh(x: float, /) -> float:
+441 250 def cosh(x: float, /) -> float:
+454 256 def tanh(x: float, /) -> float:
+467 262 def asinh(x: float, /) -> float:
+480 268 def acosh(x: float, /) -> float:
+493 274 def atanh(x: float, /) -> float:
+506 284 def degrees(x: float, /) -> float:
+508 286 return x * _RAD_TO_DEG
+513 289 def radians(x: float, /) -> float:
+515 291 return x * _DEG_TO_RAD
+531 294 def hypot(*coordinates: float) -> float:
+533 308 vec: list[float] = []
+534 309 biggest = 0.0
+535 310 found_nan = False
+536 311 for c in coordinates:
+537 312 x = fabs(c)
+538 313 vec.append(x)
+539 314 found_nan = found_nan or isnan(x)
+540 315 if x > biggest:
+541 316 biggest = x
+544 317 return _vector_norm(vec, biggest, found_nan)
+555 320 def dist(p: Iterable[float], q: Iterable[float], /) -> float:
+560 329 ps = list(p)
+572 330 qs = list(q)
 580 331 if len(ps) != len(qs):
 582 332 raise ValueError("both points must have the same number of dimensions")
 585 333 vec: list[float] = []
@@ -320,85 +320,85 @@ file std_math.cppm std_math.py
 0 113 main()
 file std_math.impl.cpp std_math.py
 0 113 main()
-30 9 def show(x: float) -> str:
-34 10 return f"{x:.12g}"
-f 31 35 9 show
-38 13 def powers() -> None:
-44 14 print(sqrt(16.0), math.sqrt(2), math.sqrt(-0.0), math.sqrt(inf), show(math.cbrt(27.0)), show(math.cbrt(-8.0)))
-56 15 print(math.exp(0.0), show(math.exp(1.0)), math.exp(-1000.0), math.exp2(10.0), math.exp2(-1.0), show(math.expm1(1e-10)))
-67 16 print(math.log(1.0), show(math.log(10.0)), math.log(8.0, 2.0), show(math.log(100, 10)), math.log(inf))
-83 17 print(math.log2(1024.0), math.log10(1000.0), math.log10(1e-5), show(math.log1p(1e-10)), math.log2(3) > 1.5)
-96 18 print(math.pow(2.0, 10.0), math.pow(2, -1), math.pow(-2.0, 3.0), math.pow(0.0, 0.0), math.pow(1.0, nan))
-104 19 print(math.pow(nan, 0.0), math.pow(inf, -1.0), math.pow(-inf, 3.0), math.pow(0.5, -inf), math.pow(2.0, -inf))
-111 20 print(math.isnan(math.log(nan)), math.isnan(math.pow(nan, 1.0)))
-f 39 118 13 powers
-121 23 def trigonometry() -> None:
-127 24 print(math.sin(0.0), math.cos(0.0), math.tan(0.0), show(math.sin(math.pi / 6)), show(math.cos(math.pi / 3)))
-138 25 print(math.asin(1.0) == math.pi / 2, math.acos(1.0), math.atan(0.0), math.atan(inf) == math.pi / 2)
-144 26 print(math.atan2(0.0, -1.0) == math.pi, math.atan2(-0.0, 1.0), math.atan2(1.0, 0.0) == math.pi / 2, math.atan2(0.0, 0.0))
-149 27 print(math.sinh(0.0), math.cosh(0.0), math.tanh(inf), math.tanh(-inf), math.asinh(0.0), math.acosh(1.0), math.atanh(0.0))
-157 28 print(math.degrees(math.pi), math.radians(180.0) == math.pi, math.degrees(1), math.radians(90))
-161 29 print(hypot(3.0, 4.0), hypot(), hypot(-5.0), hypot(1, 2, 2), hypot(inf, nan), math.isnan(hypot(nan, 1.0)))
-169 30 print(hypot(3e300, 4e300), hypot(3e-320, 4e-320), math.dist([0.0, 0.0], [3.0, 4.0]), math.dist([1.0, 1.0, 1.0], [2.0, 3.0, 3.0]))
-176 32 for x, y, z in [(1.0, 1.0, 1.0), (0.1, 0.2, 0.3), (-7.3, 1e-9, 2e5), (1e308, 1e308, 0.0), (5e-324, 5e-324, 0.0)]:
-185 33 print(repr(hypot(x, y)), repr(math.hypot(x, y, z)), repr(hypot(y, z)))
-189 34 print(hypot(3, 4), hypot(inf, nan), math.hypot(nan, inf, 1.0), hypot(True, 2, 2))
-f 122 192 23 trigonometry
-195 37 def special() -> None:
-199 38 print(math.erf(0.0), math.erfc(0.0), math.erf(inf), math.erfc(-inf), math.isnan(math.erf(nan)))
-203 39 print(math.gamma(1.0), math.gamma(5.0), show(math.gamma(0.5)), math.gamma(inf))
-211 40 print(math.lgamma(1.0), math.lgamma(2.0), math.lgamma(inf), math.lgamma(-inf), show(math.lgamma(10.0)))
-f 196 218 37 special
-221 43 def parts() -> None:
-227 44 print(floor(2.5), floor(-2.5), floor(7), ceil(2.5), ceil(-2.5), ceil(-7), math.trunc(-2.7), math.trunc(9))
-246 45 print(floor(-0.0), ceil(1e15 + 0.5), floor(2**53), math.trunc(-0.5))
-256 46 print(math.fabs(-3), math.fabs(-0.0), math.copysign(3.0, -0.0), math.copysign(-1, 2), math.copysign(1.0, nan))
-261 47 print(math.fmod(7.0, 3.0), math.fmod(-7.0, 3.0), math.fmod(5.0, inf), math.fmod(-0.0, 1.0))
-267 48 print(math.remainder(7.0, 2.0), math.remainder(5.0, 2.0), math.remainder(-7.0, 3.0))
-273 49 print(math.ldexp(0.75, 4), math.ldexp(1.0, -1075), math.ldexp(-0.0, 5), math.ldexp(inf, -5), math.ldexp(1.0, -100000))
-279 50 print(math.frexp(8.0), math.frexp(-0.1), math.frexp(0.0), math.frexp(inf), math.frexp(-inf))
-282 51 print(math.modf(2.5), math.modf(-2.5), math.modf(inf), math.modf(-inf), math.modf(-0.0))
-286 52 print(math.nextafter(1.0, 2.0), math.nextafter(1.0, 0.0), math.nextafter(0.0, -1.0), math.nextafter(2.0, 2.0))
-297 53 print(math.nextafter(1.0, 2.0, steps=3), math.nextafter(1.0, 2.0, steps=0), math.nextafter(0.0, 1.0, steps=2))
-306 54 print(math.nextafter(-5e-324, 1.0, steps=3), math.nextafter(1.0, 1.0000000000000004, steps=10))
-311 55 print(math.ulp(1.0), math.ulp(-2.0), math.ulp(0.0), math.ulp(inf), math.ulp(1.7976931348623157e308))
-313 56 print(math.isnan(nan), math.isnan(1.0), math.isinf(-inf), math.isinf(1e308), math.isfinite(0.0), math.isfinite(nan))
-318 57 print(isclose(1.0, 1.0 + 1e-10), isclose(1.0, 1.1), isclose(1e-12, 0.0), isclose(1e-12, 0.0, abs_tol=1e-9))
-325 58 print(isclose(inf, inf), isclose(inf, 1e308), isclose(nan, nan), isclose(100.0, 105.0, rel_tol=0.05))
-f 222 332 43 parts
-335 61 def sums() -> None:
-339 62 empty: list[float] = []
-342 63 print(fsum([0.1] * 10), sum([0.1] * 10, 0.0), fsum([1e100, 1.0, -1e100, 1e-100, 1e50, -1.0, -1e50]))
-350 64 print(fsum(empty), fsum([]), fsum([inf, 1.0]), fsum([-inf, -inf]), math.isnan(fsum([nan, 1.0])), fsum([0.5, 0.25]))
-363 65 print(fsum([1.0, 1e-16, 1e-16]), fsum([2.0**53, 1.0, 2.0**-100]), fsum([x * 0.1 for x in [1.0, 2.0, 3.0]]))
-381 66 print(fsum([1.7e308, -1.7e308, 1.0]), fsum([1.0, -1.0, 1e-300]))
-f 336 386 61 sums
-389 69 def integers() -> None:
-398 70 print(math.factorial(0), math.factorial(1), math.factorial(10), math.factorial(20))
-403 71 print(gcd(), gcd(12), gcd(-12, 18), gcd(0, 0), gcd(12, 18, 27), gcd(7, 0))
-408 72 print(math.lcm(), math.lcm(4, 6), math.lcm(-4, 6), math.lcm(3, 0, 5), math.lcm(2, 3, 4))
-416 73 print([isqrt(n) for n in [0, 1, 3, 4, 15, 16, 17, 99, 10**12, 10**12 - 1]], isqrt(2**62), isqrt(9223372036854775807))
-446 74 print(comb(5, 2), comb(10, 0), comb(10, 10), comb(3, 5), comb(60, 30), comb(66, 33))
-454 75 print(perm(5), perm(5, 2), perm(5, 0), perm(3, 5), perm(20, 20))
-f 390 460 69 integers
-463 78 def arguments() -> None:
-471 80 print(math.dist((0.0, 1.0), (5.0, 1.0)), math.fsum((1.0, 2.0)), math.fsum((1, 2.5)))
-476 82 ints = [1, 2, 3]
-477 83 flags = [True, False, True]
-480 84 print(math.dist([1, 2], [4, 6]), math.fsum([1, 2.5]), math.fsum([True, False]), math.fsum([True, 2, 0.5]))
-489 85 print(math.fsum(ints), math.fsum(flags), math.fsum([]), math.nextafter(1, 2, steps=True))
-497 86 p = (3.0, 4.0)
-499 87 print(math.dist(p, (0.0, 0.0)), math.fsum(p))
-506 88 print(math.floor(True), math.ceil(False), math.trunc(True), math.sqrt(True), math.factorial(True))
-515 90 big = 9223372036854775807
-517 91 print(perm(big, 1), perm(big, 0), comb(big, 1), comb(big, big - 1))
-526 92 print(gcd(-big - 1, 6), gcd(-4, -6), gcd(-big - 1, -1), gcd(0, -5), math.lcm(-big - 1, 0))
-f 464 532 78 arguments
-535 95 def values() -> None:
-541 96 print(math.pi, math.e, math.tau, math.inf, -math.inf, math.nan, inf > 1e308)
-543 97 f = math.sqrt
-545 98 print(f(25.0), list(map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
-f 536 559 95 values
+31 9 def show(x: float) -> str:
+35 10 return f"{x:.12g}"
+f 32 36 9 show
+39 13 def powers() -> None:
+45 14 print(sqrt(16.0), math.sqrt(2), math.sqrt(-0.0), math.sqrt(inf), show(math.cbrt(27.0)), show(math.cbrt(-8.0)))
+57 15 print(math.exp(0.0), show(math.exp(1.0)), math.exp(-1000.0), math.exp2(10.0), math.exp2(-1.0), show(math.expm1(1e-10)))
+68 16 print(math.log(1.0), show(math.log(10.0)), math.log(8.0, 2.0), show(math.log(100, 10)), math.log(inf))
+84 17 print(math.log2(1024.0), math.log10(1000.0), math.log10(1e-5), show(math.log1p(1e-10)), math.log2(3) > 1.5)
+97 18 print(math.pow(2.0, 10.0), math.pow(2, -1), math.pow(-2.0, 3.0), math.pow(0.0, 0.0), math.pow(1.0, nan))
+105 19 print(math.pow(nan, 0.0), math.pow(inf, -1.0), math.pow(-inf, 3.0), math.pow(0.5, -inf), math.pow(2.0, -inf))
+112 20 print(math.isnan(math.log(nan)), math.isnan(math.pow(nan, 1.0)))
+f 40 119 13 powers
+122 23 def trigonometry() -> None:
+128 24 print(math.sin(0.0), math.cos(0.0), math.tan(0.0), show(math.sin(math.pi / 6)), show(math.cos(math.pi / 3)))
+139 25 print(math.asin(1.0) == math.pi / 2, math.acos(1.0), math.atan(0.0), math.atan(inf) == math.pi / 2)
+145 26 print(math.atan2(0.0, -1.0) == math.pi, math.atan2(-0.0, 1.0), math.atan2(1.0, 0.0) == math.pi / 2, math.atan2(0.0, 0.0))
+150 27 print(math.sinh(0.0), math.cosh(0.0), math.tanh(inf), math.tanh(-inf), math.asinh(0.0), math.acosh(1.0), math.atanh(0.0))
+158 28 print(math.degrees(math.pi), math.radians(180.0) == math.pi, math.degrees(1), math.radians(90))
+162 29 print(hypot(3.0, 4.0), hypot(), hypot(-5.0), hypot(1, 2, 2), hypot(inf, nan), math.isnan(hypot(nan, 1.0)))
+170 30 print(hypot(3e300, 4e300), hypot(3e-320, 4e-320), math.dist([0.0, 0.0], [3.0, 4.0]), math.dist([1.0, 1.0, 1.0], [2.0, 3.0, 3.0]))
+179 32 for x, y, z in [(1.0, 1.0, 1.0), (0.1, 0.2, 0.3), (-7.3, 1e-9, 2e5), (1e308, 1e308, 0.0), (5e-324, 5e-324, 0.0)]:
+188 33 print(repr(hypot(x, y)), repr(math.hypot(x, y, z)), repr(hypot(y, z)))
+192 34 print(hypot(3, 4), hypot(inf, nan), math.hypot(nan, inf, 1.0), hypot(True, 2, 2))
+f 123 195 23 trigonometry
+198 37 def special() -> None:
+202 38 print(math.erf(0.0), math.erfc(0.0), math.erf(inf), math.erfc(-inf), math.isnan(math.erf(nan)))
+206 39 print(math.gamma(1.0), math.gamma(5.0), show(math.gamma(0.5)), math.gamma(inf))
+214 40 print(math.lgamma(1.0), math.lgamma(2.0), math.lgamma(inf), math.lgamma(-inf), show(math.lgamma(10.0)))
+f 199 221 37 special
+224 43 def parts() -> None:
+230 44 print(floor(2.5), floor(-2.5), floor(7), ceil(2.5), ceil(-2.5), ceil(-7), math.trunc(-2.7), math.trunc(9))
+249 45 print(floor(-0.0), ceil(1e15 + 0.5), floor(2**53), math.trunc(-0.5))
+259 46 print(math.fabs(-3), math.fabs(-0.0), math.copysign(3.0, -0.0), math.copysign(-1, 2), math.copysign(1.0, nan))
+264 47 print(math.fmod(7.0, 3.0), math.fmod(-7.0, 3.0), math.fmod(5.0, inf), math.fmod(-0.0, 1.0))
+270 48 print(math.remainder(7.0, 2.0), math.remainder(5.0, 2.0), math.remainder(-7.0, 3.0))
+276 49 print(math.ldexp(0.75, 4), math.ldexp(1.0, -1075), math.ldexp(-0.0, 5), math.ldexp(inf, -5), math.ldexp(1.0, -100000))
+282 50 print(math.frexp(8.0), math.frexp(-0.1), math.frexp(0.0), math.frexp(inf), math.frexp(-inf))
+285 51 print(math.modf(2.5), math.modf(-2.5), math.modf(inf), math.modf(-inf), math.modf(-0.0))
+289 52 print(math.nextafter(1.0, 2.0), math.nextafter(1.0, 0.0), math.nextafter(0.0, -1.0), math.nextafter(2.0, 2.0))
+300 53 print(math.nextafter(1.0, 2.0, steps=3), math.nextafter(1.0, 2.0, steps=0), math.nextafter(0.0, 1.0, steps=2))
+309 54 print(math.nextafter(-5e-324, 1.0, steps=3), math.nextafter(1.0, 1.0000000000000004, steps=10))
+314 55 print(math.ulp(1.0), math.ulp(-2.0), math.ulp(0.0), math.ulp(inf), math.ulp(1.7976931348623157e308))
+316 56 print(math.isnan(nan), math.isnan(1.0), math.isinf(-inf), math.isinf(1e308), math.isfinite(0.0), math.isfinite(nan))
+321 57 print(isclose(1.0, 1.0 + 1e-10), isclose(1.0, 1.1), isclose(1e-12, 0.0), isclose(1e-12, 0.0, abs_tol=1e-9))
+328 58 print(isclose(inf, inf), isclose(inf, 1e308), isclose(nan, nan), isclose(100.0, 105.0, rel_tol=0.05))
+f 225 335 43 parts
+338 61 def sums() -> None:
+342 62 empty: list[float] = []
+345 63 print(fsum([0.1] * 10), sum([0.1] * 10, 0.0), fsum([1e100, 1.0, -1e100, 1e-100, 1e50, -1.0, -1e50]))
+353 64 print(fsum(empty), fsum([]), fsum([inf, 1.0]), fsum([-inf, -inf]), math.isnan(fsum([nan, 1.0])), fsum([0.5, 0.25]))
+366 65 print(fsum([1.0, 1e-16, 1e-16]), fsum([2.0**53, 1.0, 2.0**-100]), fsum([x * 0.1 for x in [1.0, 2.0, 3.0]]))
+384 66 print(fsum([1.7e308, -1.7e308, 1.0]), fsum([1.0, -1.0, 1e-300]))
+f 339 389 61 sums
+392 69 def integers() -> None:
+401 70 print(math.factorial(0), math.factorial(1), math.factorial(10), math.factorial(20))
+406 71 print(gcd(), gcd(12), gcd(-12, 18), gcd(0, 0), gcd(12, 18, 27), gcd(7, 0))
+411 72 print(math.lcm(), math.lcm(4, 6), math.lcm(-4, 6), math.lcm(3, 0, 5), math.lcm(2, 3, 4))
+419 73 print([isqrt(n) for n in [0, 1, 3, 4, 15, 16, 17, 99, 10**12, 10**12 - 1]], isqrt(2**62), isqrt(9223372036854775807))
+447 74 print(comb(5, 2), comb(10, 0), comb(10, 10), comb(3, 5), comb(60, 30), comb(66, 33))
+455 75 print(perm(5), perm(5, 2), perm(5, 0), perm(3, 5), perm(20, 20))
+f 393 461 69 integers
+464 78 def arguments() -> None:
+472 80 print(math.dist((0.0, 1.0), (5.0, 1.0)), math.fsum((1.0, 2.0)), math.fsum((1, 2.5)))
+477 82 ints = [1, 2, 3]
+478 83 flags = [True, False, True]
+481 84 print(math.dist([1, 2], [4, 6]), math.fsum([1, 2.5]), math.fsum([True, False]), math.fsum([True, 2, 0.5]))
+490 85 print(math.fsum(ints), math.fsum(flags), math.fsum([]), math.nextafter(1, 2, steps=True))
+498 86 p = (3.0, 4.0)
+500 87 print(math.dist(p, (0.0, 0.0)), math.fsum(p))
+507 88 print(math.floor(True), math.ceil(False), math.trunc(True), math.sqrt(True), math.factorial(True))
+516 90 big = 9223372036854775807
+518 91 print(perm(big, 1), perm(big, 0), comb(big, 1), comb(big, big - 1))
+527 92 print(gcd(-big - 1, 6), gcd(-4, -6), gcd(-big - 1, -1), gcd(0, -5), math.lcm(-big - 1, 0))
+f 465 533 78 arguments
+536 95 def values() -> None:
+542 96 print(math.pi, math.e, math.tau, math.inf, -math.inf, math.nan, inf > 1e308)
+544 97 f = math.sqrt
+546 98 print(f(25.0), list(map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
+f 537 559 95 values
 562 101 def main() -> None:
 566 102 powers()
 567 103 trigonometry()

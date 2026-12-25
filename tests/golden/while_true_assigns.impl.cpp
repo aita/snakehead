@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::while_true_assigns {
 
-using py::IndexError, py::ZeroDivisionError;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::Optional, py::ZeroDivisionError, py::list, py::str;
 
 constexpr const char* snk_file_ = "while_true_assigns.py";
 

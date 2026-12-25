@@ -34,6 +34,9 @@ import snakehead_sys;
 
 namespace snk::os::path {
 
+namespace py = snakehead;
+using py::Optional, py::str, py::tuple_of;
+
 // L55: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
 // If any component is an absolute path, all previous path components

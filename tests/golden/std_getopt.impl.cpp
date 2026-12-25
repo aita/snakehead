@@ -16,7 +16,8 @@ import getopt;
 
 namespace snk::std_getopt {
 
-using py::Optional;
+namespace py = snakehead;
+using py::Optional, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_getopt.py";
 
@@ -49,6 +50,7 @@ void run(list<str> args, str shortopts)
                     opts = values_2.first;  SNK_KEEP(opts);
                     rest = values_2.second;  SNK_KEEP(rest);
                 }
+                // L18: for name, value in opts:
                 for (auto held_2 : opts) {  SNK_KEEP(held_2); SNK_GC();
                     auto& [name, value] = held_2;  SNK_POLL(18);
                     py::print_with(" ", "; ", name, py::repr(value));  SNK_CHECK(19);

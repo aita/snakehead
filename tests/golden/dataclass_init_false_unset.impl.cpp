@@ -23,7 +23,8 @@ import snakehead;
 
 namespace snk::dataclass_init_false_unset {
 
-using py::Any, py::AttributeError, py::dict;
+namespace py = snakehead;
+using py::Any, py::AttributeError, py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "dataclass_init_false_unset.py";
 

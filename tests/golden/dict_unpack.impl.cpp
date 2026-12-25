@@ -18,6 +18,7 @@ import snakehead;
 
 namespace snk::dict_unpack {
 
+namespace py = snakehead;
 using py::Int, py::dict, py::str;
 
 constexpr const char* snk_file_ = "dict_unpack.py";

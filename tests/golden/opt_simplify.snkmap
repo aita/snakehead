@@ -24,75 +24,75 @@ f 103 110 77 scaled
 f 114 158 84 filled
 file opt_simplify.impl.cpp opt_simplify.py
 0 114 main()
-34 57 return
-37 58 yield 1
-c 25 49 56 nothing
-89 63 yield 1
-98 64 if False:
-100 65 yield 2
-110 66 while False:
-112 67 yield 3
-c 79 120 61 one
-147 8 def said(x: str, answer: bool) -> bool:
-151 9 print("said", x)
-152 10 return answer
-f 148 153 8 said
-156 13 def conditions(n: int) -> str:
-160 15 n += 1
-163 22 if said("a", True) and True and said("b", n > 3):
-167 23 n += 10
-172 24 if said("c", False) or True or said("d", True):
-174 25 n += 20
-178 26 if said("e", True) and False and said("f", True):
-180 27 n += 40
-184 28 if False or said("g", True):
-186 29 n += 80
-188 30 word = "yes" if True else "no"
-190 31 return f"{word} {n}"
-f 157 192 13 conditions
-195 34 def jumps(xs: list[int]) -> int:
-201 35 total = 0
-202 36 for x in xs:
-204 37 if x == 2:
-205 38 continue
-207 40 if x == 5:
-208 41 break
-211 43 total += x
-214 36 for x in xs:
-215 45 return -total
-217 46 try:
-218 47 if total > 3:
-220 48 raise ValueError("large")
-l 218 222
-224 51 return len(str(e))
-l 223 227
-228 46 try:
-230 53 return total
-f 196 231 34 jumps
-233 71 def twice(x: int) -> int:
-235 72 return 2 * x
-239 70 def nested() -> Callable[[int], int]:
-243 71 def twice(x: int) -> int:
-245 74 return twice
-f 240 246 70 nested
-249 94 def instances() -> None:
-254 95 print(scaled(1, 10**20), scaled(1.5, 3), filled(2, 3), filled(0.5, 3))
-264 96 for n in (4, 10**400):
-277 97 try:
-279 98 print(scaled(0.5, n))
-l 278 281
-283 100 print("OverflowError", e)
-l 282 285
-f 250 288 94 instances
-291 103 def main() -> None:
-299 104 instances()
-301 105 print(conditions(1), "/", conditions(3))
-305 106 print(jumps([1, 2, 3]), jumps([1, 5]), jumps([4, 5]))
-310 107 print(list(nothing()), list(one()), nested()(4))
-326 108 if DEBUG:
-327 109 print("debug")
-330 110 print([x for x in range(5) if True], [x for x in range(5) if x > 2 or False])
-f 292 341 103 main
-344 5 DEBUG = False
-365 103 def main() -> None:
-370 114 main()
+35 57 return
+38 58 yield 1
+c 26 50 56 nothing
+90 63 yield 1
+99 64 if False:
+101 65 yield 2
+111 66 while False:
+113 67 yield 3
+c 80 121 61 one
+148 8 def said(x: str, answer: bool) -> bool:
+152 9 print("said", x)
+153 10 return answer
+f 149 154 8 said
+157 13 def conditions(n: int) -> str:
+161 15 n += 1
+164 22 if said("a", True) and True and said("b", n > 3):
+168 23 n += 10
+173 24 if said("c", False) or True or said("d", True):
+175 25 n += 20
+179 26 if said("e", True) and False and said("f", True):
+181 27 n += 40
+185 28 if False or said("g", True):
+187 29 n += 80
+189 30 word = "yes" if True else "no"
+191 31 return f"{word} {n}"
+f 158 193 13 conditions
+196 34 def jumps(xs: list[int]) -> int:
+202 35 total = 0
+203 36 for x in xs:
+205 37 if x == 2:
+206 38 continue
+208 40 if x == 5:
+209 41 break
+212 43 total += x
+215 36 for x in xs:
+216 45 return -total
+218 46 try:
+219 47 if total > 3:
+221 48 raise ValueError("large")
+l 219 223
+225 51 return len(str(e))
+l 224 228
+229 46 try:
+231 53 return total
+f 197 232 34 jumps
+234 71 def twice(x: int) -> int:
+236 72 return 2 * x
+240 70 def nested() -> Callable[[int], int]:
+244 71 def twice(x: int) -> int:
+246 74 return twice
+f 241 247 70 nested
+250 94 def instances() -> None:
+255 95 print(scaled(1, 10**20), scaled(1.5, 3), filled(2, 3), filled(0.5, 3))
+265 96 for n in (4, 10**400):
+278 97 try:
+280 98 print(scaled(0.5, n))
+l 279 282
+284 100 print("OverflowError", e)
+l 283 286
+f 251 289 94 instances
+292 103 def main() -> None:
+300 104 instances()
+302 105 print(conditions(1), "/", conditions(3))
+306 106 print(jumps([1, 2, 3]), jumps([1, 5]), jumps([4, 5]))
+311 107 print(list(nothing()), list(one()), nested()(4))
+327 108 if DEBUG:
+328 109 print("debug")
+331 110 print([x for x in range(5) if True], [x for x in range(5) if x > 2 or False])
+f 293 342 103 main
+345 5 DEBUG = False
+366 103 def main() -> None:
+371 114 main()

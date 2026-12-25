@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::str_padding_huge {
 
-using py::Exception, py::MemoryError, py::OverflowError, py::ValueError, py::list;
+namespace py = snakehead;
+using py::Exception, py::Int, py::MemoryError, py::OverflowError, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "str_padding_huge.py";
 

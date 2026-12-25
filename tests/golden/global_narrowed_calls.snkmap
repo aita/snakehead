@@ -2,82 +2,82 @@ snakehead-sourcemap 1
 file global_narrowed_calls.cppm global_narrowed_calls.py
 28 5 class N:
 file global_narrowed_calls.impl.cpp global_narrowed_calls.py
-26 6 def __init__(self, n: int) -> None:
-28 7 self.n = n
-32 9 def go(self) -> int:
-34 11 cur = None
-35 12 return self.n
-39 18 def clear() -> bool:
-41 20 cur = None
-42 21 return True
-46 24 def show(f: str, k: int) -> None:
-50 25 print(f, k)
-f 47 51 24 show
-54 28 def a1() -> int:
-58 30 cur = N(1)
-61 31 if cur is not None and clear():
-64 32 return -1
-67 33 cur = N(2)
-70 34 if cur is not None and clear():
-74 35 return cur.n
-78 36 return 0
-f 55 79 28 a1
-82 39 def a2() -> int:
-86 41 cur = N(3)
-87 42 if cur is not None:
-88 43 k = cur.go()
-90 44 return k + cur.n
-93 45 return 0
-f 83 94 39 a2
-97 48 def a3() -> int:
-101 50 cur = N(4)
-102 51 t = 0
-103 52 if cur is not None:
-104 53 for i in range(3):
-108 54 t += cur.n
-110 55 if i == 1:
-111 56 clear()
-116 57 return t
-f 98 117 48 a3
-120 60 def a4() -> int:
-124 62 cur = N(5)
-125 63 if cur is not None:
-127 64 return cur.go() + cur.n
-131 65 return 0
-f 121 132 60 a4
-135 68 def a5() -> int:
-139 70 cur = N(6)
-140 71 if cur is None:
-141 72 return 0
-143 73 if len("ab") == 2:
-144 74 clear()
-147 75 return cur.n
-f 136 149 68 a5
-152 78 def a6() -> int:
-156 80 cur = N(7)
-157 81 while cur is not None:
-158 82 t = cur.n
-159 83 clear()
-161 84 t += cur.n
-163 85 return t
-165 86 return 0
-f 153 166 78 a6
-169 89 def a7() -> int:
-173 91 cur = N(8)
-174 92 if cur is not None:
-175 93 try:
-176 94 clear()
-l 176 177
-179 96 print(cur.n)
-l 178 181
-183 97 return 0
-f 170 184 89 a7
-187 15 cur: N | None = None
-194 100 for f in [a1, a2, a3, a4, a5, a6, a7]:
-204 101 try:
-206 102 print(f())
-l 205 209
-211 104 print("AE", e)
-l 210 213
-f 188 216 1 <module>
-220 15 cur: N | None = None
+27 6 def __init__(self, n: int) -> None:
+29 7 self.n = n
+33 9 def go(self) -> int:
+35 11 cur = None
+36 12 return self.n
+40 18 def clear() -> bool:
+42 20 cur = None
+43 21 return True
+47 24 def show(f: str, k: int) -> None:
+51 25 print(f, k)
+f 48 52 24 show
+55 28 def a1() -> int:
+59 30 cur = N(1)
+62 31 if cur is not None and clear():
+65 32 return -1
+68 33 cur = N(2)
+71 34 if cur is not None and clear():
+75 35 return cur.n
+79 36 return 0
+f 56 80 28 a1
+83 39 def a2() -> int:
+87 41 cur = N(3)
+88 42 if cur is not None:
+89 43 k = cur.go()
+91 44 return k + cur.n
+94 45 return 0
+f 84 95 39 a2
+98 48 def a3() -> int:
+102 50 cur = N(4)
+103 51 t = 0
+104 52 if cur is not None:
+105 53 for i in range(3):
+109 54 t += cur.n
+111 55 if i == 1:
+112 56 clear()
+117 57 return t
+f 99 118 48 a3
+121 60 def a4() -> int:
+125 62 cur = N(5)
+126 63 if cur is not None:
+128 64 return cur.go() + cur.n
+132 65 return 0
+f 122 133 60 a4
+136 68 def a5() -> int:
+140 70 cur = N(6)
+141 71 if cur is None:
+142 72 return 0
+144 73 if len("ab") == 2:
+145 74 clear()
+148 75 return cur.n
+f 137 150 68 a5
+153 78 def a6() -> int:
+157 80 cur = N(7)
+158 81 while cur is not None:
+159 82 t = cur.n
+160 83 clear()
+162 84 t += cur.n
+164 85 return t
+166 86 return 0
+f 154 167 78 a6
+170 89 def a7() -> int:
+174 91 cur = N(8)
+175 92 if cur is not None:
+176 93 try:
+177 94 clear()
+l 177 178
+180 96 print(cur.n)
+l 179 182
+184 97 return 0
+f 171 185 89 a7
+188 15 cur: N | None = None
+195 100 for f in [a1, a2, a3, a4, a5, a6, a7]:
+205 101 try:
+207 102 print(f())
+l 206 210
+212 104 print("AE", e)
+l 211 214
+f 189 217 1 <module>
+221 15 cur: N | None = None

@@ -24,7 +24,9 @@ import snakehead;
 
 namespace snk::containers_in_any_dict {
 
-using py::frozenset, py::none, py::set;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::frozenset, py::list, py::none, py::set, py::str,
+        py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "containers_in_any_dict.py";
@@ -158,6 +160,7 @@ void tuples()
     std::get<0>(x).set("j", 3);  SNK_GC();
     std::get<1>(x).append(E::A);  SNK_GC();
     py::print(d, x);  SNK_DROP(x); SNK_CHECK_GC(54);
+    // L55: for k, v in d.items():
     {
         auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();

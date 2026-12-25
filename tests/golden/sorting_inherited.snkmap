@@ -8,32 +8,32 @@ file sorting_inherited.cppm sorting_inherited.py
 89 26 print([x.name for x in sorted([B(2, "two"), B(1, "one"), B(2, "again")])])
 96 28 print([x.n for x in sorted(mixed)])
 file sorting_inherited.impl.cpp sorting_inherited.py
-22 4 def __init__(self, n: int) -> None:
-24 5 self.n = n
-28 7 def __lt__(self, other: "Base") -> bool:
-30 8 return self.n < other.n
-34 16 def __init__(self, n: int, name: str) -> None:
-38 17 super().__init__(n)
-39 18 self.name = name
-f 35 40 16 __init__
-42 23 print([x.n for x in sorted(xs)], min(xs).n, max(A(1), A(5)).n)
-f 43 47 23 <lambda>
-f 50 54 23 <lambda>
-f 57 61 23 <lambda>
-63 24 xs.sort(reverse=True)
-f 64 68 24 <lambda>
-70 26 print([x.name for x in sorted([B(2, "two"), B(1, "one"), B(2, "again")])])
-f 71 75 26 <lambda>
-77 28 print([x.n for x in sorted(mixed)])
-f 78 82 28 <lambda>
-85 21 def main() -> None:
-89 22 xs = [A(3), A(1), A(2)]
-91 23 print([x.n for x in sorted(xs)], min(xs).n, max(A(1), A(5)).n)
+23 4 def __init__(self, n: int) -> None:
+25 5 self.n = n
+29 7 def __lt__(self, other: "Base") -> bool:
+31 8 return self.n < other.n
+35 16 def __init__(self, n: int, name: str) -> None:
+39 17 super().__init__(n)
+40 18 self.name = name
+f 36 41 16 __init__
+43 23 print([x.n for x in sorted(xs)], min(xs).n, max(A(1), A(5)).n)
+f 44 48 23 <lambda>
+f 51 55 23 <lambda>
+f 58 62 23 <lambda>
+64 24 xs.sort(reverse=True)
+f 65 69 24 <lambda>
+71 26 print([x.name for x in sorted([B(2, "two"), B(1, "one"), B(2, "again")])])
+f 72 76 26 <lambda>
+78 28 print([x.n for x in sorted(mixed)])
+f 79 83 28 <lambda>
+86 21 def main() -> None:
+90 22 xs = [A(3), A(1), A(2)]
+92 23 print([x.n for x in sorted(xs)], min(xs).n, max(A(1), A(5)).n)
 109 24 xs.sort(reverse=True)
 111 25 print([x.n for x in xs])
 118 26 print([x.name for x in sorted([B(2, "two"), B(1, "one"), B(2, "again")])])
-132 27 mixed: list[Base] = [B(4, "four"), A(2), Base(3)]
-135 28 print([x.n for x in sorted(mixed)])
-f 86 144 21 main
-147 31 main()
-f 148 152 1 <module>
+131 27 mixed: list[Base] = [B(4, "four"), A(2), Base(3)]
+134 28 print([x.n for x in sorted(mixed)])
+f 87 142 21 main
+145 31 main()
+f 146 150 1 <module>

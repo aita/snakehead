@@ -40,7 +40,8 @@ import snakehead;
 
 namespace snk::math {
 
-using py::ValueError, py::str;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::str;
 
 // L712: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
