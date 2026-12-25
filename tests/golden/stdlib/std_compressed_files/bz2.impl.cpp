@@ -365,13 +365,12 @@ SNK_SMALL std::variant<BZ2File*, ::snk::io::TextIOWrapper*> open(std::variant<::
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(158);
     if (text) {
-        // L160: return io.TextIOWrapper(file, encoding, errors, newline)
-        ::snk::io::TextIOWrapper* textiowrapper_1 = snakehead::init_rooted(snakehead::make<::snk::io::TextIOWrapper>(),
-                                                                           file, encoding, errors,
-                                                                           newline, false, false);
+        // L160: return as_text(file, encoding, errors, newline)
+        ::snk::io::TextIOWrapper* as_text_1 = ::snk::compression::_streams::as_text(file, encoding,
+                                                                                    errors,
+                                                                                    newline);
         SNK_CHECK(160);
-        return std::variant<BZ2File*, ::snk::io::TextIOWrapper*>{std::in_place_index<1>,
-                                                                 textiowrapper_1};
+        return std::variant<BZ2File*, ::snk::io::TextIOWrapper*>{std::in_place_index<1>, as_text_1};
     }
     return std::variant<BZ2File*, ::snk::io::TextIOWrapper*>{std::in_place_index<0>, file};
 }

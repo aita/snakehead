@@ -2825,12 +2825,16 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_519_4 = snk_h_print_arg0_519_4->str_();
     snakehead::shadow::unroot<133>(snk_roots_);
+    SNK_CHECK(519);
     snakehead::str snk_h_print_text1_519_4 = snk_h_print_arg1_519_4->str_();
     snakehead::shadow::unroot<136>(snk_roots_);
+    SNK_CHECK(519);
     snakehead::str snk_h_print_text2_519_4 = snk_h_print_arg2_519_4->str_();
     snakehead::shadow::unroot<138>(snk_roots_);
+    SNK_CHECK(519);
     snakehead::str snk_h_print_text3_519_4 = snk_h_print_arg3_519_4->str_();
     snakehead::shadow::unroot<141>(snk_roots_);
+    SNK_CHECK(519);
     snakehead::print(snk_h_print_text0_519_4, snk_h_print_text1_519_4, snk_h_print_text2_519_4,
                      snk_h_print_text3_519_4);
     SNK_CHECK(519);

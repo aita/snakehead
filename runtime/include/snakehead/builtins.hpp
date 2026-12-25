@@ -384,7 +384,7 @@ public:
     template <class F>
     void each(F&& f) const
     {
-        o_->table.each([&](const T& item, std::int64_t) { return f(item), true; });
+        o_->table.each([&](const T& item, std::int64_t) { return f(item), !raised(); });
     }
 
     // made only while it is built: no frozenset changes after it is made
@@ -441,8 +441,11 @@ frozenset<T> frozenset_of(const list<T>& xs)
 {
     frozenset<T> out;
     const list<T> items = xs.stable();
-    for (const T& x : items)
+    for (const T& x : items) {
         out.add_(x);
+        if (raised()) [[unlikely]]
+            break;
+    }
     return out;
 }
 template <class T>
@@ -460,8 +463,11 @@ set<T> set_of(const list<T>& xs)
 {
     set<T> out;
     const list<T> items = xs.stable();   // (at one moment, T7)
-    for (const T& x : items)
+    for (const T& x : items) {
         out.add(x);
+        if (raised()) [[unlikely]]
+            break;
+    }
     return out;
 }
 // set(d) of a dict, its keys given: CPython sizes the table for them first (set_update_dict)
@@ -470,7 +476,7 @@ set<T> set_of_keys(const list<T>& keys)
 {
     set<T> out;
     out.object()->table.expect(keys.size().value());
-    for (std::int64_t i = 0; i < keys.size().value(); ++i)
+    for (std::int64_t i = 0; i < keys.size().value() && !raised(); ++i)
         out.add(keys.unchecked(i));
     return out;
 }

@@ -85,6 +85,7 @@ numdecimal: decimal needs ints of any size
 numeric_bound: ints past 32 bits
 numeric_class: ints past 32 bits
 numeric_decimal: decimal needs ints of any size
+numeric_fraction: decimal needs ints of any size
 operators: ints past 32 bits
 opt_concat: ints past 32 bits
 opt_fuse: ints past 32 bits

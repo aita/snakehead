@@ -2298,36 +2298,29 @@ g 50
 1554 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
 1558 0 
 file compression._streams.cppm ../../stdlib/compression/_streams.py
-34 46 class Decoder:
-64 70 class DecompressReader:
-118 217 class CompressedFile(io.BufferedIOBase):
-g 272
-g 273
-g 274
-g 275
-g 276
-g 277
-278 217 class CompressedFile(io.BufferedIOBase):
-g 300
-g 301
-g 302
-g 303
-g 304
-g 305
-g 306
+34 55 class Decoder:
+64 79 class DecompressReader:
+118 226 class CompressedFile(io.BufferedIOBase):
+g 279
+g 280
+g 281
+g 282
+g 283
+g 284
+285 226 class CompressedFile(io.BufferedIOBase):
 g 307
 g 308
 g 309
 g 310
 g 311
-312 217 class CompressedFile(io.BufferedIOBase):
-g 334
-g 335
-g 336
-g 337
-g 338
-g 339
-g 340
+g 312
+g 313
+g 314
+g 315
+g 316
+g 317
+g 318
+319 226 class CompressedFile(io.BufferedIOBase):
 g 341
 g 342
 g 343
@@ -2340,235 +2333,242 @@ g 349
 g 350
 g 351
 g 352
-353 217 class CompressedFile(io.BufferedIOBase):
+g 353
+g 354
+g 355
+g 356
+g 357
+g 358
+g 359
+360 226 class CompressedFile(io.BufferedIOBase):
 file compression._streams.impl.cpp ../../stdlib/compression/_streams.py
-32 49 def decompress(self, data: bytes, max_length: int) -> bytes:
-36 50 raise NotImplementedError()
-40 52 def ended(self) -> bool:
-44 53 raise NotImplementedError()
-48 55 def needs_input(self) -> bool:
-52 56 raise NotImplementedError()
-56 58 def unused_data(self) -> bytes:
-60 59 raise NotImplementedError()
-65 61 def another(self) -> "Decoder":
-69 63 raise NotImplementedError()
-74 65 def follows(self, data: bytes, max_length: int) -> bytes | None:
-81 67 return self.decompress(data, max_length)
-97 75 def __init__(self, fp: _BinaryBase, decoder: Decoder) -> None:
-99 76 self._fp = fp
-100 77 self._decoder = decoder
-101 78 self._finished = False
-102 79 self._end = 0
-103 80 self._size = -1   # of all that is decompressed, once it is known
-104 81 self._data = b""
-105 82 self._at = 0
-110 84 def more(self, size: int) -> bytes:
-118 86 if self._finished:
-119 87 return b""
-121 88 while True:
-146 89 if self._decoder.ended():
-149 90 raw = self._decoder.unused_data()
-151 91 if not raw:
-152 92 raw = self._fp.read(io.DEFAULT_BUFFER_SIZE)
-156 93 if not raw:
-157 94 break
-160 95 self._decoder = self._decoder.another()
-163 96 following = self._decoder.follows(raw, size)
-166 97 if following is None:
-167 98 break   # (what trails is no stream: ignored)
-169 99 data = following
-173 101 raw = b""
-178 102 if self._decoder.needs_input():
-181 103 raw = self._fp.read(io.DEFAULT_BUFFER_SIZE)
-184 104 if not raw:
-186 105 raise end_of_file()
-190 106 data = self._decoder.decompress(raw, size)
-194 107 if data:
-195 108 self._end += len(data)
-196 109 return data
-201 110 self._finished = True
-202 111 self._size = self._end
-203 112 return b""
-207 114 def rewind(self) -> None:
-213 115 self._fp.seek(0)
-216 116 self._finished = False
-217 117 self._end = 0
-219 118 self._decoder = self._decoder.another()
-226 122 def _fill(self) -> bool:
-231 124 more = self.more(io.DEFAULT_BUFFER_SIZE)
-234 125 if not more:
-235 126 return False
-237 127 self._data = self._data[self._at :] + more if self._at < len(self._data) else more
-239 128 self._at = 0
-240 129 return True
-244 131 def _next(self, n: int) -> bytes:
-249 132 out = self._data[self._at : self._at + n]
-250 133 self._at += len(out)
-251 134 return out
-255 136 def read(self, size: int) -> bytes:
-264 137 if size < -1:
-266 138 raise ValueError("read length must be non-negative or -1")
-269 139 have = len(self._data) - self._at
-271 140 if 0 <= size <= have:
-272 141 return self._next(size)
-275 142 parts: list[bytes] = [self._next(have)] if have else []
-291 143 self._data = b""
-293 144 self._at = 0
-294 145 while size < 0 or have < size:
-297 146 more = self.more(-1 if size < 0 else max(size - have, io.DEFAULT_BUFFER_SIZE))
-301 147 if not more:
-302 148 break
-304 149 if 0 <= size < have + len(more):
-305 150 self._data = more
-306 151 more = self._next(size - have)
-308 152 parts.append(more)
-309 153 have += len(more)
-313 154 return b"".join(parts)
-317 156 def read1(self, size: int) -> bytes:
-323 157 if size == 0:
-324 158 return b""
-326 159 if self._at >= len(self._data):
-328 160 return self.more(size)
-332 161 return self._next(size)
-336 163 def peek(self) -> bytes:
-341 164 if self._at >= len(self._data):
-342 165 self._fill()
-345 166 return self._data[self._at :]
-349 168 def readline(self, limit: int) -> bytes:
-352 169 parts: list[bytes] = []
-353 170 left = limit
-360 171 while True:
-361 172 end = self._data.find(b"\n", self._at) + 1
-362 173 stop = end if end > 0 else len(self._data)
-364 174 if limit >= 0:
-365 175 stop = min(stop, self._at + left)
-368 176 part = self._data[self._at : stop]
-371 177 self._at = stop
-372 178 left -= len(part)
-373 179 parts.append(part)
-376 180 if (end > 0 and stop == end) or (limit >= 0 and left == 0) or not self._fill():
-386 181 return b"".join(parts) if len(parts) > 1 else part
-396 183 def tell(self) -> int:
-398 184 return self._end - (len(self._data) - self._at)
-402 186 def seekable(self) -> bool:
-409 187 return self._fp.seekable()
-416 189 def seek(self, offset: int, whence: int) -> int:
-425 190 if whence < 0 or whence > 2:
-427 191 raise ValueError(f"whence value {whence} unsupported")
-436 192 if not self.seekable():
-441 193 raise io.UnsupportedOperation("File or stream is not seekable.")
-444 194 target = offset
-446 195 if whence == 1:
-447 196 target = self.tell() + offset
-448 197 elif whence == 2:
-449 198 if self._size < 0:
-453 199 while self.more(io.DEFAULT_BUFFER_SIZE):
-460 200 self._data = b""
-461 201 self._at = 0
-464 202 target = self._size + offset
-468 203 start = self._end - len(self._data)
-469 204 if start <= target <= self._end:
-470 205 self._at = target - start
-471 206 return target
-473 207 self._data = b""
-475 208 self._at = 0
-476 209 if target < self._end:
-477 210 self.rewind()
-480 211 while self._end < target:   # (read, and left)
-485 212 if not self.more(min(io.DEFAULT_BUFFER_SIZE, target - self._end)):
-489 213 break
-492 214 return self._end
-517 220 def __init__(self, fp: _BinaryBase, owned: bool) -> None:
-519 221 super().__init__()
-520 222 self._fp = fp
-521 223 self._owned = owned   # (opened here by its name: closed with this one)
-522 224 self._reader: DecompressReader | None = None
-523 225 self._written = 0
-524 226 self._wrote = False   # (once it is closed: what it was open for)
-529 228 def _abandon(self) -> None:
-532 230 self._closed = True
-535 231 if self._owned:
-536 232 self._fp.close()
-542 236 def _packed(self, data: bytes) -> bytes:
-546 237 raise NotImplementedError()
-551 239 def _rest(self) -> bytes:
-555 241 raise NotImplementedError()
-559 243 def _check_not_closed(self) -> None:
-562 244 if self._closed:
-564 245 raise ValueError("I/O operation on closed file")
-570 247 def _reading(self) -> DecompressReader:
-573 248 self._check_not_closed()
-575 249 reader = self._reader
-576 250 if reader is None:
-578 251 raise io.UnsupportedOperation("File not open for reading")
-581 252 return reader
-589 254 def close(self) -> None:
-593 260 if self._closed:
-594 261 return
-596 262 self._closed = True
-597 263 self._wrote = self._reader is None
-600 264 try:
-603 265 if self._reader is None:
-605 266 self._fp.write(self._rest())
+32 58 def decompress(self, data: bytes, max_length: int) -> bytes:
+36 59 raise NotImplementedError()
+40 61 def ended(self) -> bool:
+44 62 raise NotImplementedError()
+48 64 def needs_input(self) -> bool:
+52 65 raise NotImplementedError()
+56 67 def unused_data(self) -> bytes:
+60 68 raise NotImplementedError()
+65 70 def another(self) -> "Decoder":
+69 72 raise NotImplementedError()
+74 74 def follows(self, data: bytes, max_length: int) -> bytes | None:
+81 76 return self.decompress(data, max_length)
+97 84 def __init__(self, fp: _BinaryBase, decoder: Decoder) -> None:
+99 85 self._fp = fp
+100 86 self._decoder = decoder
+101 87 self._finished = False
+102 88 self._end = 0
+103 89 self._size = -1   # of all that is decompressed, once it is known
+104 90 self._data = b""
+105 91 self._at = 0
+110 93 def more(self, size: int) -> bytes:
+118 95 if self._finished:
+119 96 return b""
+121 97 while True:
+146 98 if self._decoder.ended():
+149 99 raw = self._decoder.unused_data()
+151 100 if not raw:
+152 101 raw = self._fp.read(io.DEFAULT_BUFFER_SIZE)
+156 102 if not raw:
+157 103 break
+160 104 self._decoder = self._decoder.another()
+163 105 following = self._decoder.follows(raw, size)
+166 106 if following is None:
+167 107 break   # (what trails is no stream: ignored)
+169 108 data = following
+173 110 raw = b""
+178 111 if self._decoder.needs_input():
+181 112 raw = self._fp.read(io.DEFAULT_BUFFER_SIZE)
+184 113 if not raw:
+186 114 raise end_of_file()
+190 115 data = self._decoder.decompress(raw, size)
+194 116 if data:
+195 117 self._end += len(data)
+196 118 return data
+201 119 self._finished = True
+202 120 self._size = self._end
+203 121 return b""
+207 123 def rewind(self) -> None:
+213 124 self._fp.seek(0)
+216 125 self._finished = False
+217 126 self._end = 0
+219 127 self._decoder = self._decoder.another()
+226 131 def _fill(self) -> bool:
+231 133 more = self.more(io.DEFAULT_BUFFER_SIZE)
+234 134 if not more:
+235 135 return False
+237 136 self._data = self._data[self._at :] + more if self._at < len(self._data) else more
+239 137 self._at = 0
+240 138 return True
+244 140 def _next(self, n: int) -> bytes:
+249 141 out = self._data[self._at : self._at + n]
+250 142 self._at += len(out)
+251 143 return out
+255 145 def read(self, size: int) -> bytes:
+264 146 if size < -1:
+266 147 raise ValueError("read length must be non-negative or -1")
+269 148 have = len(self._data) - self._at
+271 149 if 0 <= size <= have:
+272 150 return self._next(size)
+275 151 parts: list[bytes] = [self._next(have)] if have else []
+291 152 self._data = b""
+293 153 self._at = 0
+294 154 while size < 0 or have < size:
+297 155 more = self.more(-1 if size < 0 else max(size - have, io.DEFAULT_BUFFER_SIZE))
+301 156 if not more:
+302 157 break
+304 158 if 0 <= size < have + len(more):
+305 159 self._data = more
+306 160 more = self._next(size - have)
+308 161 parts.append(more)
+309 162 have += len(more)
+313 163 return b"".join(parts)
+317 165 def read1(self, size: int) -> bytes:
+323 166 if size == 0:
+324 167 return b""
+326 168 if self._at >= len(self._data):
+328 169 return self.more(size)
+332 170 return self._next(size)
+336 172 def peek(self) -> bytes:
+341 173 if self._at >= len(self._data):
+342 174 self._fill()
+345 175 return self._data[self._at :]
+349 177 def readline(self, limit: int) -> bytes:
+352 178 parts: list[bytes] = []
+353 179 left = limit
+360 180 while True:
+361 181 end = self._data.find(b"\n", self._at) + 1
+362 182 stop = end if end > 0 else len(self._data)
+364 183 if limit >= 0:
+365 184 stop = min(stop, self._at + left)
+368 185 part = self._data[self._at : stop]
+371 186 self._at = stop
+372 187 left -= len(part)
+373 188 parts.append(part)
+376 189 if (end > 0 and stop == end) or (limit >= 0 and left == 0) or not self._fill():
+386 190 return b"".join(parts) if len(parts) > 1 else part
+396 192 def tell(self) -> int:
+398 193 return self._end - (len(self._data) - self._at)
+402 195 def seekable(self) -> bool:
+409 196 return self._fp.seekable()
+416 198 def seek(self, offset: int, whence: int) -> int:
+425 199 if whence < 0 or whence > 2:
+427 200 raise ValueError(f"whence value {whence} unsupported")
+436 201 if not self.seekable():
+441 202 raise io.UnsupportedOperation("File or stream is not seekable.")
+444 203 target = offset
+446 204 if whence == 1:
+447 205 target = self.tell() + offset
+448 206 elif whence == 2:
+449 207 if self._size < 0:
+453 208 while self.more(io.DEFAULT_BUFFER_SIZE):
+460 209 self._data = b""
+461 210 self._at = 0
+464 211 target = self._size + offset
+468 212 start = self._end - len(self._data)
+469 213 if start <= target <= self._end:
+470 214 self._at = target - start
+471 215 return target
+473 216 self._data = b""
+475 217 self._at = 0
+476 218 if target < self._end:
+477 219 self.rewind()
+480 220 while self._end < target:   # (read, and left)
+485 221 if not self.more(min(io.DEFAULT_BUFFER_SIZE, target - self._end)):
+489 222 break
+492 223 return self._end
+517 229 def __init__(self, fp: _BinaryBase, owned: bool) -> None:
+519 230 super().__init__()
+520 231 self._fp = fp
+521 232 self._owned = owned   # (opened here by its name: closed with this one)
+522 233 self._reader: DecompressReader | None = None
+523 234 self._written = 0
+524 235 self._wrote = False   # (once it is closed: what it was open for)
+529 237 def _abandon(self) -> None:
+532 239 self._closed = True
+535 240 if self._owned:
+536 241 self._fp.close()
+542 245 def _packed(self, data: bytes) -> bytes:
+546 246 raise NotImplementedError()
+551 248 def _rest(self) -> bytes:
+555 250 raise NotImplementedError()
+559 252 def _check_not_closed(self) -> None:
+562 253 if self._closed:
+564 254 raise ValueError("I/O operation on closed file")
+570 256 def _reading(self) -> DecompressReader:
+573 257 self._check_not_closed()
+575 258 reader = self._reader
+576 259 if reader is None:
+578 260 raise io.UnsupportedOperation("File not open for reading")
+581 261 return reader
+589 263 def close(self) -> None:
+593 269 if self._closed:
+594 270 return
+596 271 self._closed = True
+597 272 self._wrote = self._reader is None
+600 273 try:
+603 274 if self._reader is None:
+605 275 self._fp.write(self._rest())
 l 601 614
-617 268 self._reader = None
-618 269 if self._owned:
-619 270 self._fp.close()
+617 277 self._reader = None
+618 278 if self._owned:
+619 279 self._fp.close()
 l 615 623
-624 264 try:
-628 273 def name(self) -> str:
-631 274 self._check_not_closed()
-633 275 fp = self._fp
-634 276 if isinstance(fp, io.BufferedFile):
-636 277 return fp.name
-640 278 if isinstance(fp, io.FileIO):
-642 279 return fp.name
-647 280 raise AttributeError("'_io.BytesIO' object has no attribute 'name'")
-652 283 def mode(self) -> str:
-654 284 return "wb" if self._wrote or (self._reader is None and not self._closed) else "rb"
-659 286 def fileno(self) -> int:
-663 288 self._check_not_closed()
-666 289 return self._fp.fileno()
-673 291 def seekable(self) -> bool:
-679 293 if not self.readable():
-682 294 return False
-685 295 return self._reading().seekable()
-698 297 def readable(self) -> bool:
-701 299 self._check_not_closed()
-703 300 return self._reader is not None
-708 302 def writable(self) -> bool:
-711 304 self._check_not_closed()
-713 305 return self._reader is None
-721 307 def peek(self, size: int = -1, /) -> bytes:
-725 313 return self._reading().peek()
-739 315 def read(self, size: int | None = -1) -> bytes:
-744 321 return self._reading().read(-1 if size is None else size)
-765 323 def read1(self, size: int | None = -1) -> bytes:
-768 330 reader = self._reading()
-774 331 return reader.read1(io.DEFAULT_BUFFER_SIZE if size is None or size < 0 else size)
-786 333 def readline(self, size: int | None = -1) -> bytes:
-791 340 return self._reading().readline(-1 if size is None else size)
-809 342 def write(self, data: bytes) -> int:
-813 350 self._check_not_closed()
-819 351 if self._reader is not None:
-821 352 raise io.UnsupportedOperation("File not open for writing")
-825 353 self._fp.write(self._packed(data))
-833 354 self._written += len(data)
-834 355 return len(data)
-838 357 def flush(self) -> None:
-841 358 self._check_closed()
-859 360 def seek(self, offset: int, whence: int = 0) -> int:
-863 375 self._check_not_closed()
-865 376 reader = self._reader
-870 377 if reader is None:
-872 378 raise io.UnsupportedOperation("Seeking is only supported on files open for reading")
-877 379 if not reader.seekable():
-882 380 raise io.UnsupportedOperation("The underlying file object does not support seeking")
-886 381 return reader.seek(offset, whence)
-893 383 def tell(self) -> int:
-896 385 self._check_not_closed()
-898 386 reader = self._reader
-899 387 return self._written if reader is None else reader.tell()
+624 273 try:
+628 282 def name(self) -> str:
+631 283 self._check_not_closed()
+633 284 fp = self._fp
+634 285 if isinstance(fp, io.BufferedFile):
+636 286 return fp.name
+640 287 if isinstance(fp, io.FileIO):
+642 288 return fp.name
+647 289 raise AttributeError("'_io.BytesIO' object has no attribute 'name'")
+652 292 def mode(self) -> str:
+654 293 return "wb" if self._wrote or (self._reader is None and not self._closed) else "rb"
+659 295 def fileno(self) -> int:
+663 297 self._check_not_closed()
+666 298 return self._fp.fileno()
+673 300 def seekable(self) -> bool:
+679 302 if not self.readable():
+682 303 return False
+685 304 return self._reading().seekable()
+698 306 def readable(self) -> bool:
+701 308 self._check_not_closed()
+703 309 return self._reader is not None
+708 311 def writable(self) -> bool:
+711 313 self._check_not_closed()
+713 314 return self._reader is None
+721 316 def peek(self, size: int = -1, /) -> bytes:
+725 322 return self._reading().peek()
+739 324 def read(self, size: int | None = -1) -> bytes:
+744 330 return self._reading().read(-1 if size is None else size)
+765 332 def read1(self, size: int | None = -1) -> bytes:
+768 339 reader = self._reading()
+774 340 return reader.read1(io.DEFAULT_BUFFER_SIZE if size is None or size < 0 else size)
+786 342 def readline(self, size: int | None = -1) -> bytes:
+791 349 return self._reading().readline(-1 if size is None else size)
+809 351 def write(self, data: bytes) -> int:
+813 359 self._check_not_closed()
+819 360 if self._reader is not None:
+821 361 raise io.UnsupportedOperation("File not open for writing")
+825 362 self._fp.write(self._packed(data))
+833 363 self._written += len(data)
+834 364 return len(data)
+838 366 def flush(self) -> None:
+841 367 self._check_closed()
+859 369 def seek(self, offset: int, whence: int = 0) -> int:
+863 384 self._check_not_closed()
+865 385 reader = self._reader
+870 386 if reader is None:
+872 387 raise io.UnsupportedOperation("Seeking is only supported on files open for reading")
+877 388 if not reader.seekable():
+882 389 raise io.UnsupportedOperation("The underlying file object does not support seeking")
+886 390 return reader.seek(offset, whence)
+893 392 def tell(self) -> int:
+896 394 self._check_not_closed()
+898 395 reader = self._reader
+899 396 return self._written if reader is None else reader.tell()
 928 19 def end_of_file() -> EOFError:
 930 20 return EOFError("Compressed file ended before the end-of-stream marker was reached")
 935 23 def underlying(file: str | PathLike | _BinaryBase, mode: str) -> _BinaryBase:
@@ -2588,7 +2588,15 @@ l 615 623
 996 41 if newline is not None:
 998 42 raise ValueError(f"Argument {quote}newline{quote} not supported in binary mode")
 1001 43 return False
-1005 12 import io
+1006 46 def as_text(file: "CompressedFile", encoding: str | None, errors: str | None, newline: str | None) -> io.TextIOWrapper:
+1020 48 try:
+1024 49 return io.TextIOWrapper(file, encoding, errors, newline)
+l 1021 1030
+1033 51 file.close()
+1036 52 raise
+l 1031 1038
+1039 48 try:
+1044 12 import io
 file compression.zstd.cppm ../../stdlib/compression/zstd.py
 35 34 class _ZstdDecoder(Decoder):
 77 56 class ZstdFile(CompressedFile):
@@ -2669,13 +2677,13 @@ l 226 233
 460 191 text = check_text(mode, encoding, errors, newline, '"')
 478 192 binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
 486 193 if text:
-490 194 return io.TextIOWrapper(binary, encoding, errors, newline)
-504 195 return binary
-521 14 import io
-524 18 from _zstd import (
-525 23 from compression._streams import CompressedFile, DecompressReader, Decoder, check_text, underlying
-526 0 
-530 14 import io
+490 194 return as_text(binary, encoding, errors, newline)
+502 195 return binary
+519 14 import io
+522 18 from _zstd import (
+523 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+524 0 
+528 14 import io
 file std_zstd.cppm std_zstd.py
 file std_zstd.impl.cpp std_zstd.py
 26 10 def tried(data: bytes) -> str:

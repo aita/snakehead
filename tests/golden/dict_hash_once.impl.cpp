@@ -181,6 +181,7 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, item_2);
     snakehead::shadow::safe_point();
     d.set(k, item_2 + 1);
+    SNK_CHECK(0);
     // L42: print("in place", d[k], shown(log))
     snakehead::Int item_3{};
     SNK_REQUIRE(d.item(k, item_3), 42);

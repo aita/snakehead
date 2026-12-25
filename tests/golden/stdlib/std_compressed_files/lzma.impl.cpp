@@ -375,8 +375,7 @@ std::variant<LZMAFile*, ::snk::io::TextIOWrapper*> open(std::variant<::snk::snak
     SNK_CHECK(196);
     SNK_ROOTS(snakehead::ctx(), decltype(filename), decltype(mode), decltype(format),
               decltype(check), decltype(preset), decltype(filters), decltype(encoding),
-              decltype(errors), decltype(newline), snakehead::Any, snakehead::Any, LZMAFile*,
-              ::snk::io::BufferedIOBase*);
+              decltype(errors), decltype(newline), snakehead::Any, snakehead::Any, LZMAFile*);
     snakehead::shadow::root<0>(snk_roots_, filename);
     snakehead::shadow::root<1>(snk_roots_, mode);
     snakehead::shadow::root<2>(snk_roots_, format);
@@ -398,23 +397,21 @@ std::variant<LZMAFile*, ::snk::io::TextIOWrapper*> open(std::variant<::snk::snak
     snakehead::shadow::root<10>(snk_roots_, file = snakehead::box(lzmafile_1));
     snakehead::shadow::root<11>(snk_roots_, lzmafile_1);
     // L198: if text:
-    //           return io.TextIOWrapper(file, encoding, errors, newline)
+    //           return as_text(file, encoding, errors, newline)
     bool tmp_1 = snakehead::dyn::truth(text);
     SNK_CHECK(198);
     if (tmp_1) {
-        // L199: return io.TextIOWrapper(file, encoding, errors, newline)
-        ::snk::io::BufferedIOBase* tmp_2 = snakehead::dyn::to_object<::snk::io::BufferedIOBase>(file,
-                                                                                                false);
-        snakehead::shadow::root<12>(snk_roots_, tmp_2);
+        // L199: return as_text(file, encoding, errors, newline)
+        ::snk::compression::_streams::CompressedFile* tmp_2 = snakehead::dyn::to_object<::snk::compression::_streams::CompressedFile>(file,
+                                                                                                                                      false);
         snakehead::shadow::root<10>(snk_roots_, file);
         SNK_CHECK(199);
-        ::snk::io::TextIOWrapper* textiowrapper_1 = snakehead::init_rooted(snakehead::make<::snk::io::TextIOWrapper>(),
-                                                                           tmp_2, encoding, errors,
-                                                                           newline, false, false);
-        snakehead::shadow::unroot<12>(snk_roots_);
+        ::snk::io::TextIOWrapper* as_text_1 = ::snk::compression::_streams::as_text(tmp_2, encoding,
+                                                                                    errors,
+                                                                                    newline);
         SNK_CHECK(199);
         return std::variant<LZMAFile*, ::snk::io::TextIOWrapper*>{std::in_place_index<1>,
-                                                                  textiowrapper_1};
+                                                                  as_text_1};
     }
     // L200: return file
     snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",

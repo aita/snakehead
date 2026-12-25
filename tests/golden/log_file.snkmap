@@ -2418,8 +2418,8 @@ l 1512 1515
 1545 2 """Utility functions for copying and archiving files and directory trees.
 file tempfile.cppm ../../stdlib/tempfile.py
 410 223 class _Doomed:
-446 425 class TemporaryDirectory:
-544 470 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+446 434 class TemporaryDirectory:
+544 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
 file tempfile.impl.cpp ../../stdlib/tempfile.py
 1328 226 def __init__(self, path: str, kind: int) -> None:
 1337 227 self._record = ffi.gc(lib.file_new(-1, 0, 0), lib.file_free)
@@ -2427,22 +2427,22 @@ file tempfile.impl.cpp ../../stdlib/tempfile.py
 1360 230 def spare(self) -> None:
 1365 231 none = b""
 1367 232 lib.file_doom(self._record, none, 0)
-1396 445 def __init__(self, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None,
-1407 447 self.name = mkdtemp(suffix, prefix, dir)
-1410 448 self._ignore_cleanup_errors = ignore_cleanup_errors
-1411 449 self._delete = delete
-1413 450 self._doomed = _Doomed(self.name, 2 if delete else 0)
-1420 452 def __repr__(self) -> str:
-1425 453 return f"<TemporaryDirectory {self.name!r}>"
-1429 455 def __enter__(self) -> str:
-1431 456 return self.name
-1435 458 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-1441 459 if self._delete:
-1442 460 self.cleanup()
-1449 462 def cleanup(self) -> None:
-1454 463 self._doomed.spare()
-1458 464 if os.path.lexists(self.name):
-1462 465 _clear(self.name, self._ignore_cleanup_errors, False)
+1396 454 def __init__(self, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None,
+1407 456 self.name = mkdtemp(suffix, prefix, dir)
+1410 457 self._ignore_cleanup_errors = ignore_cleanup_errors
+1411 458 self._delete = delete
+1413 459 self._doomed = _Doomed(self.name, 2 if delete else 0)
+1420 461 def __repr__(self) -> str:
+1425 462 return f"<TemporaryDirectory {self.name!r}>"
+1429 464 def __enter__(self) -> str:
+1431 465 return self.name
+1435 467 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+1441 468 if self._delete:
+1442 469 self.cleanup()
+1449 471 def cleanup(self) -> None:
+1454 472 self._doomed.spare()
+1458 473 if os.path.lexists(self.name):
+1462 474 _clear(self.name, self._ignore_cleanup_errors, False)
 1490 47 def _random_name() -> str:
 1493 48 characters = "abcdefghijklmnopqrstuvwxyz0123456789_"
 1495 49 return "".join([characters[b % 37] for b in os.urandom(8)])
@@ -2515,32 +2515,32 @@ l 1783 1805
 1806 183 try:
 1810 198 return os.path.abspath(file)
 1819 199 raise FileExistsError(17, "No usable temporary directory name found")
-1827 470 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-1832 471 if isinstance(exc, FileNotFoundError):
-1833 472 return
-1835 473 if not isinstance(exc, PermissionError) or repeated:
-1836 474 if ignore_errors:
-1837 475 return
-1840 476 raise exc
-1845 477 try:
-1848 478 if path != name:
-1850 479 _resetperms(os.path.dirname(path))
-1859 480 _resetperms(path)
-1866 481 if os.path.isdir(path) and not os.path.islink(path):
-1878 482 _clear(path, ignore_errors, True)
-1881 484 os.unlink(path)
+1827 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+1832 480 if isinstance(exc, FileNotFoundError):
+1833 481 return
+1835 482 if not isinstance(exc, PermissionError) or repeated:
+1836 483 if ignore_errors:
+1837 484 return
+1840 485 raise exc
+1845 486 try:
+1848 487 if path != name:
+1850 488 _resetperms(os.path.dirname(path))
+1859 489 _resetperms(path)
+1866 490 if os.path.isdir(path) and not os.path.islink(path):
+1878 491 _clear(path, ignore_errors, True)
+1881 493 os.unlink(path)
 l 1846 1885
 l 1886 1887
-1890 488 if not ignore_errors:
-1892 489 raise
+1890 497 if not ignore_errors:
+1892 498 raise
 l 1888 1896
-1897 477 try:
-1909 468 def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
-1913 470 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-1919 490 _remove_tree(name, onexc=onexc)
-1927 493 def _resetperms(path: str) -> None:
-1934 494 if not os.path.islink(path):
-1938 495 os.chmod(path, 0o700)
+1897 486 try:
+1909 477 def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
+1913 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+1919 499 _remove_tree(name, onexc=onexc)
+1927 502 def _resetperms(path: str) -> None:
+1934 503 if not os.path.islink(path):
+1938 504 os.chmod(path, 0o700)
 1949 19 import os
 1954 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
 1955 25 from shutil import rmtree as _remove_tree

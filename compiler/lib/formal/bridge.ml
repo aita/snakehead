@@ -1863,6 +1863,22 @@ let rec stmt env ls (s : stmt) : F.stmt =
   | SuperInit
   | BaseInit _ -> outside "a statement outside the slice"
 
+(* `case True: A`, `case False: B`, then C, of a local that is a union with bool in it: if it is a bool, A or B by its value,
+   else C. The same in the same order (each test only reads the local), and what is left in C is seen to be no bool. *)
+and bool_cases (s : stmt) : stmt option =
+  let case (c : expr) = match[@warning "-4"] c.e with
+    | And [ ({ e = IsInstance ({ e = Local v; _ }, i); _ } as is); ({ e = UnionGet ({ e = Local w; _ }, k); _ } as got) ] when v == w && i = k && got.ty = TBool -> Some (v, is, got, true)
+    | And [ ({ e = IsInstance ({ e = Local v; _ }, i); _ } as is); { e = Not ({ e = UnionGet ({ e = Local w; _ }, k); _ } as got); _ } ] when v == w && i = k && got.ty = TBool -> Some (v, is, got, false)
+    | _ -> None in
+  match[@warning "-4"] s.s with
+  | If (c, a, [ ({ s = If (d, b, rest); _ } as inner) ]) -> (
+    match case c, case d with
+    | Some (v, is, got, yes), Some (w, _, _, no) when v == w && yes <> no && not v.boxed && v.vglobal = None ->
+      let on_true, on_false = if yes then (a, b) else (b, a) in
+      Some { s with s = If (is, [ { inner with s = If (got, on_true, on_false) } ], rest) }
+    | _ -> None)
+  | _ -> None
+
 (* `for v in xs`: the list and the next position in two hidden locals, then the loop. *)
 and stmts env ls (s : stmt) : F.stmt list =
   match hoist_stmt ~all:(env.opq = 3) s with
@@ -1904,6 +1920,7 @@ and stmts_of env ls (s : stmt) : F.stmt list =
     let tmp = fresh_local ls v.ty in
     [ F.Assign (tmp, e); F.ExprStmt (F.X (F.XDictSet, [ expr env ls d; expr env ls k; F.Local tmp ])) ]
   in
+  let s = match bool_cases s with Some s -> s | None -> s in
   match[@warning "-4"] s.s with
   | ExprStmt { e = Call (Builtin { bk = DictSet; _ }, [ ({ ty = TDict _; _ } as d); k; v ], _); _ } when has_ty env d.ty -> dict_set d k v
   | SetIndex (({ ty = TDict _; _ } as d), k, v) when has_ty env d.ty -> dict_set d k v

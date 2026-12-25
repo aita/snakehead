@@ -123,6 +123,7 @@ PROGRAMS = [
     ("paths", "tests/corpus/paths.py", "tests/corpus/paths.py", []),
     # (not in tests/cases: its golden C++ would be that of the fifteen modules it asks)
     ("big_int_arguments", "tests/corpus/big_int_arguments.py", "tests/corpus/big_int_arguments.py", []),
+    ("dunder_raises", "tests/corpus/dunder_raises.py", "tests/corpus/dunder_raises.py", []),
     ("pixels", "tests/corpus/pixels.py", "tests/corpus/pixels.py", ["64", "48"]),
     # rows computed by jobs, each on a thread and a heap of its own (InterpreterPoolExecutor)
     ("mandel_jobs", "tests/corpus/mandel_jobs.py", "tests/corpus/mandel_jobs.py", ["60", "24", "5"]),
@@ -348,6 +349,8 @@ PROGRAMS += [
     ("dyntyped", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dyntyped/dyntyped.py", []),
     # typed functions, methods and generators of every kind of signature called by dynamic code, by name and as values
     ("dynsigs", "tests/modules/dynsigs/dynsigs.py", "tests/modules/dynsigs/dynsigs.py", []),
+    ("dynextras", "tests/modules/dynextras/dynextras.py", "tests/modules/dynextras/dynextras.py", []),
+    ("dynunions", "tests/modules/dynunions/dynunions.py", "tests/modules/dynunions/dynunions.py", []),
     ("dyntuple", "tests/modules/dyntuple/dyntuple.py", "tests/modules/dyntuple/dyntuple.py", []),
     # typed NamedTuples of values only, held and read by dynamic code
     # typed lists as dynamic code reaches them: a change is seen by typed code or refused
@@ -393,6 +396,7 @@ PROGRAMS += [
     ("std_decimal_eq_other", "tests/modules/std_decimal_eq_other/std_decimal_eq_other.py", "tests/modules/std_decimal_eq_other/std_decimal_eq_other.py", []),
     ("std_decimal_eq_dynamic", "tests/modules/std_decimal_eq_dynamic/std_decimal_eq_dynamic.py", "tests/modules/std_decimal_eq_dynamic/std_decimal_eq_dynamic.py", []),
     ("numeric_decimal", "tests/modules/numeric_decimal/numeric_decimal.py", "tests/modules/numeric_decimal/numeric_decimal.py", []),
+    ("numeric_fraction", "tests/modules/numeric_fraction/numeric_fraction.py", "tests/modules/numeric_fraction/numeric_fraction.py", []),
     # class constants another module's subclasses give other values, read in the base's methods
     ("classconsts", "tests/modules/classconsts/classconsts.py", "tests/modules/classconsts/classconsts.py", []),
     ("classattrs", "tests/modules/classattrs/classattrs.py", "tests/modules/classattrs/classattrs.py", []),

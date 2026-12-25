@@ -29,29 +29,29 @@ export namespace snk::compression::_streams {
 
 snakehead::EOFError* end_of_file();
 
-// L46: class Decoder:
+// L55: class Decoder:
 // A module's decompressor, of one stream, for a DecompressReader.
 struct Decoder : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L49: def decompress(self, data: bytes, max_length: int) -> bytes:
+    // L58: def decompress(self, data: bytes, max_length: int) -> bytes:
     virtual snakehead::bytes decompress(snakehead::bytes data, snakehead::Int max_length);
 
-    // L52: def ended(self) -> bool:
+    // L61: def ended(self) -> bool:
     virtual bool ended();
 
-    // L55: def needs_input(self) -> bool:
+    // L64: def needs_input(self) -> bool:
     virtual bool needs_input();
 
-    // L58: def unused_data(self) -> bytes:
+    // L67: def unused_data(self) -> bytes:
     virtual snakehead::bytes unused_data();
 
-    // L61: def another(self) -> "Decoder":
+    // L70: def another(self) -> "Decoder":
     // a new one, for the stream after this one's
     virtual Decoder* another();
 
-    // L65: def follows(self, data: bytes, max_length: int) -> bytes | None:
+    // L74: def follows(self, data: bytes, max_length: int) -> bytes | None:
     // decompress() of what follows another stream: None where it is no stream, and is ignored
     virtual std::variant<snakehead::bytes, std::monostate> follows(snakehead::bytes data,
                                                                    snakehead::Int max_length);
@@ -59,7 +59,7 @@ struct Decoder : snakehead::Object {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L70: class DecompressReader:
+// L79: class DecompressReader:
 // The bytes of a compressed file, which may be several streams, from one after the other.
 struct DecompressReader : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -72,48 +72,48 @@ struct DecompressReader : snakehead::Object {
     snakehead::bytes _data{};
     snakehead::Int _at{};
 
-    // L75: def __init__(self, fp: _BinaryBase, decoder: Decoder) -> None:
+    // L84: def __init__(self, fp: _BinaryBase, decoder: Decoder) -> None:
     SNK_SMALL void init_(::snk::io::BinaryBase_* fp, Decoder* decoder);
 
-    // L84: def more(self, size: int) -> bytes:
+    // L93: def more(self, size: int) -> bytes:
     // At most size bytes (-1: any number, never 0) from the streams; none at the end of the last.
     snakehead::bytes more(snakehead::Int size);
 
-    // L114: def rewind(self) -> None:
+    // L123: def rewind(self) -> None:
     void rewind();
 
-    // L122: def _fill(self) -> bool:
+    // L131: def _fill(self) -> bool:
     // More bytes ahead, after the ones there; False at the end.
     SNK_SMALL bool _fill();
 
-    // L131: def _next(self, n: int) -> bytes:
+    // L140: def _next(self, n: int) -> bytes:
     SNK_SMALL snakehead::bytes _next(snakehead::Int n);
 
-    // L136: def read(self, size: int) -> bytes:
+    // L145: def read(self, size: int) -> bytes:
     snakehead::bytes read(snakehead::Int size);
 
-    // L156: def read1(self, size: int) -> bytes:
+    // L165: def read1(self, size: int) -> bytes:
     snakehead::bytes read1(snakehead::Int size);
 
-    // L163: def peek(self) -> bytes:
+    // L172: def peek(self) -> bytes:
     snakehead::bytes peek();
 
-    // L168: def readline(self, limit: int) -> bytes:
+    // L177: def readline(self, limit: int) -> bytes:
     snakehead::bytes readline(snakehead::Int limit);
 
-    // L183: def tell(self) -> int:
+    // L192: def tell(self) -> int:
     SNK_SMALL snakehead::Int tell();
 
-    // L186: def seekable(self) -> bool:
+    // L195: def seekable(self) -> bool:
     bool seekable();
 
-    // L189: def seek(self, offset: int, whence: int) -> int:
+    // L198: def seek(self, offset: int, whence: int) -> int:
     snakehead::Int seek(snakehead::Int offset, snakehead::Int whence);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L217: class CompressedFile(io.BufferedIOBase):
+// L226: class CompressedFile(io.BufferedIOBase):
 // GzipFile, BZ2File, LZMAFile and ZstdFile: a file of bytes over the compressed one, _fp.
 struct CompressedFile : ::snk::io::BufferedIOBase {
     static const snakehead::GcType gc_type;
@@ -124,63 +124,63 @@ struct CompressedFile : ::snk::io::BufferedIOBase {
     snakehead::Int _written{};
     bool _wrote{};
 
-    // L220: def __init__(self, fp: _BinaryBase, owned: bool) -> None:
+    // L229: def __init__(self, fp: _BinaryBase, owned: bool) -> None:
     SNK_SMALL void init_(::snk::io::BinaryBase_* fp, bool owned);
 
-    // L228: def _abandon(self) -> None:
+    // L237: def _abandon(self) -> None:
     // closed, with nothing more written: what __init__() does before it raises
     SNK_SMALL void _abandon();
 
-    // L236: def _packed(self, data: bytes) -> bytes:
+    // L245: def _packed(self, data: bytes) -> bytes:
     virtual snakehead::bytes _packed(snakehead::bytes data);
 
-    // L239: def _rest(self) -> bytes:
+    // L248: def _rest(self) -> bytes:
     // the end of the stream
     virtual snakehead::bytes _rest();
 
-    // L243: def _check_not_closed(self) -> None:
+    // L252: def _check_not_closed(self) -> None:
     void _check_not_closed();
 
-    // L247: def _reading(self) -> DecompressReader:
+    // L256: def _reading(self) -> DecompressReader:
     DecompressReader* _reading();
 
-    // L254: def close(self) -> None:
+    // L263: def close(self) -> None:
     // Flush and close the file.
     //
     // May be called more than once without error. Once the file is
     // closed, any other operation on it will raise a ValueError.
     void close() override;
 
-    // L273: def name(self) -> str:
+    // L282: def name(self) -> str:
     snakehead::str name();
 
-    // L283: def mode(self) -> str:
+    // L292: def mode(self) -> str:
     SNK_SMALL snakehead::str mode();
 
-    // L286: def fileno(self) -> int:
+    // L295: def fileno(self) -> int:
     // Return the file descriptor for the underlying file.
     snakehead::Int fileno() override;
 
-    // L291: def seekable(self) -> bool:
+    // L300: def seekable(self) -> bool:
     // Return whether the file supports seeking.
     bool seekable() override;
 
-    // L297: def readable(self) -> bool:
+    // L306: def readable(self) -> bool:
     // Return whether the file was opened for reading.
     SNK_SMALL bool readable() override;
 
-    // L302: def writable(self) -> bool:
+    // L311: def writable(self) -> bool:
     // Return whether the file was opened for writing.
     SNK_SMALL bool writable() override;
 
-    // L307: def peek(self, size: int = -1, /) -> bytes:
+    // L316: def peek(self, size: int = -1, /) -> bytes:
     // Return buffered data without advancing the file position.
     //
     // Always returns at least one byte of data, unless at EOF.
     // The exact number of bytes returned is unspecified.
     SNK_SMALL snakehead::bytes peek(snakehead::Int size = -1);
 
-    // L315: def read(self, size: int | None = -1) -> bytes:
+    // L324: def read(self, size: int | None = -1) -> bytes:
     // Read up to size uncompressed bytes from the file.
     //
     // If size is negative or omitted, read until EOF is reached.
@@ -189,7 +189,7 @@ struct CompressedFile : ::snk::io::BufferedIOBase {
                           std::monostate> size = std::variant<snakehead::Int,
                           std::monostate>{std::in_place_index<0>, -1}) override;
 
-    // L323: def read1(self, size: int | None = -1) -> bytes:
+    // L332: def read1(self, size: int | None = -1) -> bytes:
     // Read up to size uncompressed bytes, while trying to avoid
     // making multiple reads from the underlying stream. Reads up to a
     // buffer's worth of data if size is negative.
@@ -199,7 +199,7 @@ struct CompressedFile : ::snk::io::BufferedIOBase {
                                      std::monostate> size = std::variant<snakehead::Int,
                                      std::monostate>{std::in_place_index<0>, -1}) override;
 
-    // L333: def readline(self, size: int | None = -1) -> bytes:
+    // L342: def readline(self, size: int | None = -1) -> bytes:
     // Read a line of uncompressed bytes from the file.
     //
     // The terminating newline (if present) is retained. If size is
@@ -209,7 +209,7 @@ struct CompressedFile : ::snk::io::BufferedIOBase {
                                         std::monostate> size = std::variant<snakehead::Int,
                                         std::monostate>{std::in_place_index<0>, -1}) override;
 
-    // L342: def write(self, data: bytes) -> int:
+    // L351: def write(self, data: bytes) -> int:
     // Write a bytes object to the file.
     //
     // Returns the number of uncompressed bytes written, which is
@@ -218,10 +218,10 @@ struct CompressedFile : ::snk::io::BufferedIOBase {
     // is called.
     snakehead::Int write(snakehead::bytes data) override;
 
-    // L357: def flush(self) -> None:
+    // L366: def flush(self) -> None:
     SNK_SMALL void flush() override;
 
-    // L360: def seek(self, offset: int, whence: int = 0) -> int:
+    // L369: def seek(self, offset: int, whence: int = 0) -> int:
     // Change the file position.
     //
     // The new position is specified by offset, relative to the
@@ -237,7 +237,7 @@ struct CompressedFile : ::snk::io::BufferedIOBase {
     // this operation may be extremely slow.
     snakehead::Int seek(snakehead::Int offset, snakehead::Int whence = 0) override;
 
-    // L383: def tell(self) -> int:
+    // L392: def tell(self) -> int:
     // Return the current file position.
     SNK_SMALL snakehead::Int tell() override;
 
@@ -258,6 +258,13 @@ SNK_SMALL ::snk::io::BinaryBase_* underlying(std::variant<::snk::snakehead_files
 bool check_text(snakehead::str mode, std::variant<snakehead::str, std::monostate> encoding,
                 std::variant<snakehead::str, std::monostate> errors, std::variant<snakehead::str,
                 std::monostate> newline, snakehead::str quote);
+
+// L46: def as_text(file: "CompressedFile", encoding: str | None, errors: str | None, newline: str | None) -> io.TextIOWrapper:
+// The file as one of text; it is closed where that is refused, as nothing else holds it.
+::snk::io::TextIOWrapper* as_text(CompressedFile* file, std::variant<snakehead::str,
+                                  std::monostate> encoding, std::variant<snakehead::str,
+                                  std::monostate> errors, std::variant<snakehead::str,
+                                  std::monostate> newline);
 
 // ../../stdlib/compression/_streams.py's top, which the initialisation runs.
 void snk_h_top();

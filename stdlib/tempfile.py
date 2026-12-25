@@ -414,12 +414,21 @@ def TemporaryFile(mode: str = "w+b", buffering: int = -1, encoding: str | None =
         raw = FileIO(fd, "rb+")
         if "b" in mode:
             return NamedBinaryFile(raw, path, buffering, "+" in mode or "r" in mode, True, True)
-        return NamedTextFile(raw, path, mode, buffering, encoding, errors, newline, True, True)
+        try:
+            return NamedTextFile(raw, path, mode, buffering, encoding, errors, newline, True, True)
+        except (LookupError, ValueError):
+            raw.close()
+            _removed(path)
+            raise
     os.unlink(path)
     file = BufferedRandom(FileIO(fd, "rb+"), buffering if buffering > 1 else 131072)
     if "b" in mode:
         return file
-    return TextIOWrapper(file, encoding, errors, newline, buffering == 1)
+    try:
+        return TextIOWrapper(file, encoding, errors, newline, buffering == 1)
+    except (LookupError, ValueError):
+        file.close()
+        raise
 
 
 class TemporaryDirectory:

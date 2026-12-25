@@ -2411,8 +2411,8 @@ file tempfile.cppm ../../stdlib/tempfile.py
 413 223 class _Doomed:
 433 242 class NamedBinaryFile(BufferedRandom):
 479 297 class NamedTextFile(TextIOWrapper):
-531 425 class TemporaryDirectory:
-784 470 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+531 434 class TemporaryDirectory:
+784 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
 file tempfile.impl.cpp ../../stdlib/tempfile.py
 1329 226 def __init__(self, path: str, kind: int) -> None:
 1338 227 self._record = ffi.gc(lib.file_new(-1, 0, 0), lib.file_free)
@@ -2493,22 +2493,22 @@ l 1650 1656
 1665 336 self._delete = False
 1668 337 self._doomed.spare()
 1670 338 _removed(self._path)
-1698 445 def __init__(self, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None,
-1709 447 self.name = mkdtemp(suffix, prefix, dir)
-1712 448 self._ignore_cleanup_errors = ignore_cleanup_errors
-1713 449 self._delete = delete
-1715 450 self._doomed = _Doomed(self.name, 2 if delete else 0)
-1722 452 def __repr__(self) -> str:
-1727 453 return f"<TemporaryDirectory {self.name!r}>"
-1731 455 def __enter__(self) -> str:
-1733 456 return self.name
-1737 458 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-1743 459 if self._delete:
-1744 460 self.cleanup()
-1751 462 def cleanup(self) -> None:
-1756 463 self._doomed.spare()
-1760 464 if os.path.lexists(self.name):
-1764 465 _clear(self.name, self._ignore_cleanup_errors, False)
+1698 454 def __init__(self, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None,
+1709 456 self.name = mkdtemp(suffix, prefix, dir)
+1712 457 self._ignore_cleanup_errors = ignore_cleanup_errors
+1713 458 self._delete = delete
+1715 459 self._doomed = _Doomed(self.name, 2 if delete else 0)
+1722 461 def __repr__(self) -> str:
+1727 462 return f"<TemporaryDirectory {self.name!r}>"
+1731 464 def __enter__(self) -> str:
+1733 465 return self.name
+1737 467 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+1743 468 if self._delete:
+1744 469 self.cleanup()
+1751 471 def cleanup(self) -> None:
+1756 472 self._doomed.spare()
+1760 473 if os.path.lexists(self.name):
+1764 474 _clear(self.name, self._ignore_cleanup_errors, False)
 1792 47 def _random_name() -> str:
 1795 48 characters = "abcdefghijklmnopqrstuvwxyz0123456789_"
 1797 49 return "".join([characters[b % 37] for b in os.urandom(8)])
@@ -2628,49 +2628,62 @@ l 2413 2435
 l 2436 2445
 2446 376 try:
 2463 395 def TemporaryFile(mode: str = "w+b", buffering: int = -1, encoding: str | None = None, newline: str | None = None,
-2489 411 fd, path = mkstemp(suffix, prefix, dir)
-2493 412 if os.name == "nt":
-2494 414 raw = FileIO(fd, "rb+")
-2501 415 if "b" in mode:
-2503 416 return NamedBinaryFile(raw, path, buffering, "+" in mode or "r" in mode, True, True)
-2512 417 return NamedTextFile(raw, path, mode, buffering, encoding, errors, newline, True, True)
-2520 418 os.unlink(path)
-2524 419 file = BufferedRandom(FileIO(fd, "rb+"), buffering if buffering > 1 else 131072)
-2535 420 if "b" in mode:
-2536 421 return file
-2541 422 return TextIOWrapper(file, encoding, errors, newline, buffering == 1)
-2554 470 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-2559 471 if isinstance(exc, FileNotFoundError):
-2560 472 return
-2562 473 if not isinstance(exc, PermissionError) or repeated:
-2563 474 if ignore_errors:
-2564 475 return
-2567 476 raise exc
-2572 477 try:
-2575 478 if path != name:
-2577 479 _resetperms(os.path.dirname(path))
-2586 480 _resetperms(path)
-2593 481 if os.path.isdir(path) and not os.path.islink(path):
-2605 482 _clear(path, ignore_errors, True)
-2608 484 os.unlink(path)
-l 2573 2612
-l 2613 2614
-2617 488 if not ignore_errors:
-2619 489 raise
-l 2615 2623
-2624 477 try:
-2636 468 def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
-2640 470 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-2646 490 _remove_tree(name, onexc=onexc)
-2654 493 def _resetperms(path: str) -> None:
-2661 494 if not os.path.islink(path):
-2665 495 os.chmod(path, 0o700)
-2676 19 import os
-2681 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
-2682 25 from shutil import rmtree as _remove_tree
-2685 39 _BINARY = lib.sys_open_flag(11)
-2690 44 tempdir: str | None = None
-2695 19 import os
+2493 411 fd, path = mkstemp(suffix, prefix, dir)
+2497 412 if os.name == "nt":
+2498 414 raw = FileIO(fd, "rb+")
+2505 415 if "b" in mode:
+2507 416 return NamedBinaryFile(raw, path, buffering, "+" in mode or "r" in mode, True, True)
+2515 417 try:
+2519 418 return NamedTextFile(raw, path, mode, buffering, encoding, errors, newline, True, True)
+l 2516 2528
+2532 420 raw.close()
+2534 421 _removed(path)
+2537 422 raise
+l 2529 2539
+2540 417 try:
+2544 423 os.unlink(path)
+2548 424 file = BufferedRandom(FileIO(fd, "rb+"), buffering if buffering > 1 else 131072)
+2559 425 if "b" in mode:
+2560 426 return file
+2564 427 try:
+2568 428 return TextIOWrapper(file, encoding, errors, newline, buffering == 1)
+l 2565 2576
+2579 430 file.close()
+2582 431 raise
+l 2577 2584
+2585 427 try:
+2593 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+2598 480 if isinstance(exc, FileNotFoundError):
+2599 481 return
+2601 482 if not isinstance(exc, PermissionError) or repeated:
+2602 483 if ignore_errors:
+2603 484 return
+2606 485 raise exc
+2611 486 try:
+2614 487 if path != name:
+2616 488 _resetperms(os.path.dirname(path))
+2625 489 _resetperms(path)
+2632 490 if os.path.isdir(path) and not os.path.islink(path):
+2644 491 _clear(path, ignore_errors, True)
+2647 493 os.unlink(path)
+l 2612 2651
+l 2652 2653
+2656 497 if not ignore_errors:
+2658 498 raise
+l 2654 2662
+2663 486 try:
+2675 477 def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
+2679 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+2685 499 _remove_tree(name, onexc=onexc)
+2693 502 def _resetperms(path: str) -> None:
+2700 503 if not os.path.islink(path):
+2704 504 os.chmod(path, 0o700)
+2715 19 import os
+2720 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
+2721 25 from shutil import rmtree as _remove_tree
+2724 39 _BINARY = lib.sys_open_flag(11)
+2729 44 tempdir: str | None = None
+2734 19 import os
 file std_tempfile.cppm std_tempfile.py
 file std_tempfile.impl.cpp std_tempfile.py
 31 9 def shown(path: str) -> tuple[bool, int, bool, bool]:

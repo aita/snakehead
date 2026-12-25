@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <cstring>
 #include <limits>
+#include <optional>
 #include <string>
 #include <string_view>
 #endif
@@ -412,6 +413,34 @@ int has_dict(const Descriptor* d, std::string_view n)
 
 }  // namespace
 
+// The attributes o was given after its __init__ by dynamic code, or None (any.hpp)
+static Any extras_of(const Object* o)
+{
+    const auto hook = dyn_extras_hook.load(std::memory_order_acquire);
+    return hook == nullptr ? Any() : hook(o, nullptr, nullptr);
+}
+// ... and the attribute of its class there, which the class's table does not list
+static bool find_class_attr(const Object* o, const str& name, Any* out)
+{
+    const auto hook = dyn_extras_hook.load(std::memory_order_acquire);
+    bool found = false;
+    if (hook != nullptr)
+        *out = hook(o, &name, &found);
+    return found;
+}
+static bool find_extra(const Object* o, const str& name, Any* out)
+{
+    const Any held = extras_of(o);
+    if (held.is_none())
+        return false;
+    const std::optional<Any> v = dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(held.object())).found(name);
+    if (v)
+        *out = *v;
+    return v.has_value();
+}
+// (found in the class, a field and a property come before them, as in CPython)
+static bool before_extras(const Found& f) { return f.m->kind == MemberKind::Field || f.m->kind == MemberKind::Property; }
+
 Status hasattr_status(const Object* o, const str& name, bool* out)
 {
     const std::string_view n = name.view();
@@ -424,7 +453,12 @@ Status hasattr_status(const Object* o, const str& name, bool* out)
         return Status::ok;
     }
     Found f;
-    if (!find(d, n, &f)) {
+    const bool found = find(d, n, &f);
+    if (Any v; ((!found || !before_extras(f)) && find_extra(o, name, &v)) || (!found && find_class_attr(o, name, &v))) {
+        *out = true;
+        return Status::ok;
+    }
+    if (!found) {
         const Status s = absent(d);
         if (s == Status::absent)
             *out = false;
@@ -459,7 +493,10 @@ Status getattr_status(const Object* o, const str& name, Any* out)
     if (is_dunder(n))
         return has_dict(d, n) == 0 ? Status::absent : Status::dunder;   // a slots=True class has no __dict__
     Found f;
-    if (!find(d, n, &f))
+    const bool found = find(d, n, &f);
+    if (((!found || !before_extras(f)) && find_extra(o, name, out)) || (!found && find_class_attr(o, name, out)))
+        return Status::ok;
+    if (!found)
         return absent(d);
     switch (f.m->kind) {
     case MemberKind::Field: {
@@ -650,7 +687,18 @@ Status get_status(const Object* o, const str& name, Want want, bool optional, An
     }
 }
 
+static Status class_vars_status(const Object* o, dict<str, Any>* out);
 Status vars_status(const Object* o, dict<str, Any>* out)
+{
+    const Status s = class_vars_status(o, out);
+    if (s == Status::ok)
+        if (const Any held = extras_of(o); !held.is_none())
+            for (auto [k, v] : dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(held.object())).items())
+                out->set(k, v);
+    return s;
+}
+
+static Status class_vars_status(const Object* o, dict<str, Any>* out)
 {
     const Descriptor* d = descriptor_of(o);
     const TypeTable* t = d->members;

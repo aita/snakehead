@@ -1559,7 +1559,7 @@ file gzip.impl.cpp ../../stdlib/gzip.py
 49 21 import zlib
 50 22 from errno import EBADF
 52 26 from _gzip import BadGzipFile, compress, decompress
-53 27 from compression._streams import CompressedFile, DecompressReader, Decoder, check_text, end_of_file, underlying
+53 27 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, end_of_file, underlying
 57 17 import io
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py

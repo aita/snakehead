@@ -819,8 +819,10 @@ void optional_fields_printed()
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_148_4 = snk_h_print_arg0_148_4->str_();
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(148);
     snakehead::str snk_h_print_text1_148_4 = snk_h_print_arg1_148_4->str_();
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(148);
     snakehead::print(snk_h_print_text0_148_4, snk_h_print_text1_148_4);
     SNK_CHECK(148);
     snakehead::shadow::safe_point();

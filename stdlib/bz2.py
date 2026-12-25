@@ -20,7 +20,7 @@ from typing import Literal, TypeAlias, overload
 from _bz2 import (
     BZ2Compressor, BZ2Decompressor, compress, decompress,
 )
-from compression._streams import CompressedFile, DecompressReader, Decoder, check_text, underlying
+from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
 from snakehead_files import PathLike
 
 __all__ = ["BZ2File", "BZ2Compressor", "BZ2Decompressor", "open", "compress", "decompress"]
@@ -157,5 +157,5 @@ def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", compresslevel
     text = check_text(mode, encoding, errors, newline, "'")
     file = BZ2File(filename, mode.replace("t", ""), compresslevel=compresslevel)
     if text:
-        return io.TextIOWrapper(file, encoding, errors, newline)
+        return as_text(file, encoding, errors, newline)
     return file

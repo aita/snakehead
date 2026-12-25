@@ -1697,9 +1697,9 @@ void FileIO::init_(std::variant<::snk::snakehead_files::PathLike*, snakehead::In
     snakehead::Int flags = 0;
     snakehead::shadow::root<4>(snk_roots_, flags);
     {
-        auto&& snk_held_1 = mode.chars();
-        snakehead::shadow::root<5>(snk_roots_, snk_held_1);
-        for (snakehead::str c : snk_held_1) {
+        auto&& snk_held_3 = mode.chars();
+        snakehead::shadow::root<5>(snk_roots_, snk_held_3);
+        for (snakehead::str c : snk_held_3) {
             snakehead::shadow::root<6>(snk_roots_, c);
             if (c == "r") {
                 kinds += 1;
@@ -6012,14 +6012,14 @@ std::variant<snakehead::str, std::monostate> _shown_line_ends(snakehead::Int see
     SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
     snakehead::list<snakehead::str> snk_h_comp_1802_12;
     {
-        auto snk_held_3 = snakehead::list<std::pair<snakehead::Int, snakehead::str>>{std::pair<snakehead::Int,
+        auto snk_held_5 = snakehead::list<std::pair<snakehead::Int, snakehead::str>>{std::pair<snakehead::Int,
                                                                                      snakehead::str>{CR_, "\r"},
                                                                                      std::pair<snakehead::Int,
                                                                                      snakehead::str>{LF_, "\n"},
                                                                                      std::pair<snakehead::Int,
                                                                                      snakehead::str>{CRLF_, "\r\n"}};
-        for (auto snk_held_2 : snk_held_3) {
-            auto& [snk_h_v_bit_1802_12, snk_h_v_end_1802_12] = snk_held_2;
+        for (auto snk_held_4 : snk_held_5) {
+            auto& [snk_h_v_bit_1802_12, snk_h_v_end_1802_12] = snk_held_4;
             if ((seen & snk_h_v_bit_1802_12) != 0) {
                 snk_h_comp_1802_12.append(snk_h_v_end_1802_12);
             }

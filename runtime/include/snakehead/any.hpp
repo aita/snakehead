@@ -434,6 +434,11 @@ extern std::atomic<bool (*)(const Any& a, dict<str, Any>& out)> dyn_dict_hook;
 // another value (0). Set with the hook above.
 using DynPair = void (*)(void* data, const Any& key, const Any& value);
 extern std::atomic<char (*)(const Any& a, DynPair pair, void* data)> dyn_pairs_hook;
+// The attributes an object of dynamic code's class was given after its __init__ (n.x = 1, setattr()), a
+// dict[str, Any], or None: what reflection (vars(), hasattr() and getattr() of typed code) adds to the
+// class's fields; or, with a name, the class attribute (class C: x = 1) of that
+// name, [found] saying whether there is one. Set where a class is made known to dynamic code.
+extern std::atomic<Any (*)(const Object* o, const str* name, bool* found)> dyn_extras_hook;
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> unbox_dict(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]

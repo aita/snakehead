@@ -169,6 +169,7 @@ void main()
     snakehead::shadow::safe_point();
     d.set(target_1, item_6 + 1);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(0);
     ::snk::dict_key_hashes::counts("aug");
     SNK_CHECK(45);
     // L46: del d[keys[5]]

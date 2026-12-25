@@ -79,6 +79,7 @@ module;
 #include <execinfo.h>
 #include <spawn.h>   // files.hpp: a symboliser
 #include <sys/wait.h>
+#include <sys/auxv.h>
 #include <sys/resource.h>   // errors.cpp: the bounds of the native stack
 #include <sys/syscall.h>
 #include <unistd.h>

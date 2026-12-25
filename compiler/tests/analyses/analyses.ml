@@ -162,6 +162,12 @@ let rejected source out =
   | exception Syntax.Diag.Error _ ->
     Option.iter (fun p -> enter_mod p.root.mod_name; write out (Hirjson.Write.to_string ~source p)) !Semantic.Passes.given
 
+(* The reads of dynamic code's variables that may come before an assignment, which the raise sets count. (A typed module's is
+   an error, which a document whose statements are moved is not asked about.) *)
+let unbound_reads (p : program) =
+  Hashtbl.reset Semantic.Defassign.maybe_unbound;
+  Semantic.Passes.definite_assignment { p with modules = List.filter (fun (m : module_) -> Hashtbl.mem Semantic.Types.dynamic_mods m.mod_name) p.modules }
+
 let restrictions (p : program) =
   let module R = Semantic.Restrictions in
   let out = Buffer.create 4096 in
@@ -214,6 +220,7 @@ let claims (p : program) =
   List.iter (fun (m : meth) -> m.mraises <- []; m.mfails <- false; m.munsafe <- None) meths;
   let module F = Semantic.Effects in
   U.classes p;
+  unbound_reads p;
   F.raises_and_fails p;
   E.run p ~is_recursive:(function `F f -> F.is_recursive_func f | `M m -> F.is_recursive_meth m) ~may_raise:(fun e -> F.expr_raises e <> []);
   line "claims: %s\n" (said "fine" F.claims_and_rules p);

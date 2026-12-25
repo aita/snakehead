@@ -550,6 +550,23 @@ let generated_text_raises (c : cls) =
   @ (if !Syntax.Int_mode.bigint && int_in_text (TClass c) then [ too_long ] else [])
   @ (if exception_in_text (TClass c) then args_text else [])
 
+(* The __repr__ methods it runs of the objects that the fields it shows may hold *)
+let generated_text_runs (c : cls) : meth list =
+  let seen = ref [] and found = ref [] in
+  let rec shown (k : cls) =
+    let k = generic_of k in
+    if not (List.memq k !seen) then begin
+      seen := k :: !seen;
+      Option.iter (fun (g : cls) ->
+          List.iter (fun (f : field) -> if f.fopts.frepr then List.iter held (classes_in (Types.member_ty k f.fty))) g.dfields) (generator_of k "__repr__");
+      List.iter shown k.subclasses
+    end
+  and held k =
+    List.iter (function Callgraph.V m -> if not (List.memq m !found) then found := !found @ [ m ] | _ -> ()) (runtime_dunder k "__repr__");
+    shown k in
+  shown c;
+  !found
+
 (* What a built-in's own error raises (its facts' bfails): CPython's class (runtime_raises for
    the runtime's functions); Exception, which only `except Exception` (or BaseException, or a
    bare except) is taken to catch, for one not listed. A generator's operations, jobs and the
@@ -596,7 +613,9 @@ and callee_raises_raw = function
   | Method m ->
     let own = own_raises m in
     let own = List.fold_left (fun acc o -> union acc (callee_raises_raw (Method o))) own m.moverrides in
-    let own = if is_default_text m then union own (generated_text_raises m.mcls) else own in
+    let own = if is_default_text m then
+        List.fold_left (fun acc h -> if h == m then acc else union acc (callee_raises_raw (Method h))) (union own (generated_text_raises m.mcls)) (generated_text_runs m.mcls)
+      else own in
     (* a default __format__ or __str__: what it runs, with that method's overrides *)
     List.fold_left (fun acc n -> match n with Callgraph.V r when r != m -> union acc (callee_raises_raw (Method r)) | _ -> acc) own (default_runs m)
   | GenericMethod (m, _) | Super m -> own_raises m   (* never virtual *)
@@ -1058,6 +1077,20 @@ let compare_dunders (op : Syntax.Ast.cmpop) (a : expr) =
   | (Lt | Gt), TVar _ -> [ "__lt__"; "__gt__" ]
   | (LtE | GtE), TVar _ -> [ "__lt__"; "__le__"; "__ge__" ]   (* (__lt__ tells the classes: Runtime_calls.classes_for) *)
   | _ -> cmp_dunders op
+(* What x op= y combines in place that runs the methods of its keys: the element of a set, the key of a dict,
+   as a value of that type *)
+let combined_keys (s : stmt) : expr list =
+  let of_ty (t : ty) = match t with TSet k | TFrozenSet k | TDict (k, _) -> [ mk None_ k s.sloc ] | _ -> [] in
+  match s.s with
+  | AugLocal (v, _, _) -> of_ty v.vty
+  | AugField (_, _, f, _, _) -> of_ty f.fty
+  | AugIndex ({ ty = TList t | TDict (_, t); _ }, _, _, _) -> of_ty t
+  | _ -> []
+(* Whether it stores a value under a key whose methods may raise, after an operation tested by itself *)
+let stores_key (s : stmt) = match s.s with
+  | AugIndex ({ ty = TDict _; _ }, k, _, _) -> dunders_raises key_dunders k <> []
+  | _ -> false
+let combined_raises (s : stmt) = List.fold_left (fun acc k -> union acc (dunders_raises key_dunders k)) [] (combined_keys s)
 let chain_dunders ops = if List.mem Syntax.Ast.NotEq ops then [ "__eq__"; "__ne__" ] else [ "__eq__" ]
 
 (* The classes whose objects the args of an exception the program makes may hold (`raise B(e)`,
@@ -1171,7 +1204,7 @@ let runtime_calls_raises (e : expr) =
   | Compare (op, a, _) -> dunders_raises (compare_dunders op a) a
   | Chain (xs, ops) -> List.fold_left (fun acc x -> union acc (dunders_raises (chain_dunders ops) x)) [] xs
   | Index (({ ty = TDict _; _ }), k) -> dunders_raises key_dunders k
-  | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> dunders_raises key_dunders a
+  | Arith (_, ({ ty = TSet _ | TFrozenSet _ | TDict _; _ } as a), _) -> dunders_raises key_dunders a
   | _ -> []
 
 (* An operation tested after it (SNK_CHECK), its value in a temporary: one that may leave an exception
@@ -1205,7 +1238,7 @@ let changed_raises (s : stmt) = match s.s with
   | _ -> []
 let stmt_op_raises (s : stmt) =
   let open Exceptions in
-  union (changed_raises s) @@
+  union (union (changed_raises s) (combined_raises s)) @@
   match s.s with
   | AugLocal (v, op, x) -> union (unassigned v) (arith_raises op v.vty (Some x))
   | ForRange (v, a, b, _, _) when range_may_cut v a b -> [ overflow ]
@@ -2013,7 +2046,7 @@ let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ~(value : ty -> 
      | Compare (op, a, _) -> runtime (compare_dunders op a) a
      | Chain (xs, ops) -> List.iter (runtime (chain_dunders ops)) xs
      | Index (({ ty = TDict _; _ }), k) -> keys k
-     | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> keys a
+     | Arith (_, ({ ty = TSet _ | TFrozenSet _ | TDict _; _ } as a), _) -> keys a
      | Operator (_, _, m, _, _) -> add (V m)
      | CallValue (c, _, _) -> (
        (* a nested function called by its name (in a closure, maybe through the test of a
@@ -2035,6 +2068,7 @@ let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ~(value : ty -> 
      | (ForIter (_, g, _) | YieldFrom (g, _)) when not (direct_generator g) -> add (S resumed_by_loop)
      | (SetIndex (({ ty = TDict _; _ }), k, _) | AugIndex (({ ty = TDict _; _ }), k, _, _)) -> keys k
      | _ -> ());
+    List.iter keys (combined_keys s);
     List.iter e (stmt_exprs s);
     List.iter (List.iter st) (sub_blocks s)
   in
@@ -2050,7 +2084,9 @@ let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ~(value : ty -> 
 let reads_of body =
   let acc = ref [] and shared = ref false in
   (* a default __format__'s __str__ too, and what a default __str__ runs, its __repr__ *)
-  let rec runs m = Callgraph.V m :: List.concat_map (function Callgraph.V r when r != m -> runs r | n -> [ n ]) (default_runs m) in
+  let rec runs m =
+    Callgraph.V m :: List.concat_map (function Callgraph.V r when r != m -> runs r | n -> [ n ]) (default_runs m)
+    @ (if is_default_text m then List.map (fun h -> Callgraph.V h) (generated_text_runs m.mcls) else []) in
   let meth m = acc := runs m @ !acc in
   (* the methods the runtime calls on the objects (runtime_calls_raises) *)
   let dunders names (x : expr) =
@@ -2070,7 +2106,7 @@ let reads_of body =
      | Compare (op, a, _) -> dunders (compare_dunders op a) a
      | Chain (xs, ops) -> List.iter (dunders (chain_dunders ops)) xs
      | Index (({ ty = TDict _; _ }), k) -> dunders key_dunders k
-     | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> dunders key_dunders a
+     | Arith (_, ({ ty = TSet _ | TFrozenSet _ | TDict _; _ } as a), _) -> dunders key_dunders a
      | _ -> ());
     List.iter e (children x)
   in
@@ -2081,6 +2117,7 @@ let reads_of body =
      | BaseInit (m, _, _) -> meth m; Option.iter meth (base_init_runs m)
      | SetIndex (({ ty = TDict _; _ }), k, _) | AugIndex (({ ty = TDict _; _ }), k, _, _) -> dunders key_dunders k
      | _ -> ());
+    List.iter (dunders key_dunders) (combined_keys s);
     List.iter e (stmt_exprs s);
     List.iter (List.iter st) (sub_blocks s)
   in
