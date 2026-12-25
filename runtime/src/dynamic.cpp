@@ -2527,6 +2527,42 @@ bool take_strs(const Any& a, bool take, dict<str, Any>* out, Any* bad = nullptr)
 // dict[str, Any] meanwhile, by another thread or by an __eq__ that it ran. It is done again then, on that one.
 bool meets_successor(const Any& d) { return successor_of(d) != nullptr; }
 
+std::int64_t dict_len(const Any& d)
+{
+    if (is_adict(d))
+        if (const std::int64_t n = adict_of(d).size().value(); n != 0 || !meets_successor(d))
+            return n;
+    return sdict_of(d).size().value();
+}
+
+bool item_equal(const Any& a, const Any& b);
+list<Any> dict_list(const Any& d, int what);
+// The key of a dict[str, Any] that `key` is: itself, a str, or the one that an object with a __hash__ and an __eq__ of
+// its own (a StrEnum's member) equals, which is looked for among all. False where there is none, or an exception is
+// pending (an unhashable key's, a method's).
+bool sdict_key(const Any& d, const Any& key, str& out)
+{
+    if (key.kind() == Kind::Str) [[likely]] {
+        out = str_of(key);
+        return true;
+    }
+    const std::int64_t h = py_hash(key, "dict key");
+    if (raised() || !has_table(key))
+        return false;
+    for (const Any& k : dict_list(d, 0)) {   // (as they are now: an __eq__ may change the dict)
+        if (py_hash(k, "dict key") != h)
+            continue;
+        const bool same = item_equal(key, k);
+        if (raised())
+            return false;
+        if (same) {
+            out = str_of(k);
+            return true;
+        }
+    }
+    return false;
+}
+
 // Most keys are strs and small ints, whose hash and == run no code of the program and raise nothing. These find one in a
 // dict of any key that no other thread reaches, at once: the hash and the position; `ask` where the general way must.
 #if defined(__clang__) || defined(__GNUC__)
@@ -2540,8 +2576,8 @@ SNK_AT_ONCE AnyTable* own_table(const Any& a)
     if (a.type() != &DictObject<AnyKey, Any>::descriptor)
         return nullptr;
     auto* const d = static_cast<DictObject<AnyKey, Any>*>(a.object_unchecked());
-    // (the header's type too: a dict that gave its table away keeps the descriptor)
-    return d->type == &DictObject<AnyKey, Any>::gc_type && !snakehead::detail::shared_now(d) && d->successor.now == nullptr ? &d->table : nullptr;
+    // (one that became a dict[str, Any] keeps the descriptor)
+    return d->successor.word().load(std::memory_order_relaxed) == nullptr && !snakehead::detail::shared_now(d) ? &d->table : nullptr;
 }
 struct Place {
     std::int64_t at, hash;
@@ -2594,44 +2630,7 @@ void put_at(AnyTable& t, const Place& p, const Any& key, const Any& v)
     (void)t.put(-1, static_cast<std::uint64_t>(p.hash), AnyKey{key}, v);
 }
 
-// d[key]'s value, or none; a dict[str, Any] has no other key (but an unhashable one is an error)
-std::int64_t dict_len(const Any& d)
-{
-    if (is_adict(d))
-        if (const std::int64_t n = adict_of(d).size().value(); n != 0 || !meets_successor(d))
-            return n;
-    return sdict_of(d).size().value();
-}
-
-bool item_equal(const Any& a, const Any& b);
-list<Any> dict_list(const Any& d, int what);
-// The key of a dict[str, Any] that `key` is: itself, a str, or the one that an object with a __hash__ and an __eq__ of
-// its own (a StrEnum's member) equals, which is looked for among all. False where there is none, or an exception is
-// pending (an unhashable key's, a method's).
-bool sdict_key(const Any& d, const Any& key, str& out)
-{
-    if (key.kind() == Kind::Str) [[likely]] {
-        out = str_of(key);
-        return true;
-    }
-    const std::int64_t h = py_hash(key, "dict key");
-    if (raised() || !has_table(key))
-        return false;
-    for (const Any& k : dict_list(d, 0)) {   // (as they are now: an __eq__ may change the dict)
-        if (py_hash(k, "dict key") != h)
-            continue;
-        const bool same = item_equal(key, k);
-        if (raised())
-            return false;
-        if (same) {
-            out = str_of(k);
-            return true;
-        }
-    }
-    return false;
-}
-
-// d[key]'s value, or none (an unhashable key is an error)
+// d[key]'s value, or none; an unhashable key is an error
 std::optional<Any> dict_find(const Any& d, const Any& key)
 {
     if (const AnyTable* const t = own_table(d))
