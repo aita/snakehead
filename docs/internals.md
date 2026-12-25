@@ -273,6 +273,7 @@ python tests/hir_json_test.py [NAME ...]            # the HIR as JSON: every cor
 python tests/golden_test.py [--update]              # tests/golden: generated C++ of tests/cases, tests/modules and the host tests (headers/: the header form)
 python tests/fmt_test.py                            # snakehead fmt --no-infer writes what ruff format writes (cases, corpus, tests/fmt); idempotent
 python tests/infer_test.py [--update]               # tests/infer (no hints): --show-inferred, mypy over the hints, the same C++, the record, D7
+python tests/infer_roundtrip_test.py                # the hints of typed programs taken out: what inference puts back
 python tests/annotate_test.py                       # snakehead annotate on tests/infer: mypy, the same C++, idempotent, only hint lines; --check, --diff, the record
 python tests/model_test.py [NAME ...] [--seed S] [--count N] [--steps K] [--release] [--sanitize] [--stress] [--vm]
                                                     # tests/model: random operations on strs, ints, floats, bytes, containers and object graphs,
@@ -322,7 +323,7 @@ python tests/gc_mini_test.py                        # the mini collector's own t
 python tests/system_profile_test.py                 # the runtime's core stays in mini-C++'s system profile (docs/design/mini-cpp.md)
 python tests/stop_model_test.py                     # the stop of all threads, as a model
 python tests/threads_alone_test.py                  # which programs that import threading are built for one thread
-python tests/vm_jit_test.py                         # the VM's JIT at the edges of its stencils (docs/design/jit.md); not in the CI
+python tests/vm_jit_test.py --shvm SHVM             # the VM's JIT at the edges of its stencils, SHVM built by runtime/vm/build.py --jit (docs/design/jit.md); not in the CI
 python -m unittest discover -s tests/cpython-compat         # the support package
 python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives
 ```
