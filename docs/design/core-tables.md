@@ -2,14 +2,17 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: the division is reviewed and worth building; the rest is proposed, and nothing is built.** How the tables under
+**Status: proposed** (checked 2026-12-25). Nothing of it is built; the division is reviewed and worth building. One point is
+decided, for 0.4: the random secret of a str's and a bytes' hash.
+
+How the tables under
 `dict`, `set` and `frozenset` move into the runtime's core ([c-core.md](c-core.md)), and what stays above it.
 
 ## What there is
 
 - `detail::Table<K, V>` (`dict.hpp`): entries in insertion order and an index of their positions, probed one slot after
   another. The hash is Snakehead's own (`hash_key`): no order shows it.
-- For a dict whose keys run the program's `__hash__` or `__eq__`, CPython 3.14's table is being built (`HashedTable`), since
+- A dict whose keys run the program's `__hash__` or `__eq__` has CPython 3.14's table (`HashedTable`), since
   the calls are results of the program and their order is CPython's (SPEC.md 4.2, decided).
 - CPython's set table, slot for slot, for every set: a set prints in its order. It is written three times: `SetTable<K>`
   for compiled code, `SetObj` in `dynamic.cpp`, and the VM's in `dynamic.inc`.
@@ -194,7 +197,7 @@ T7 of SPEC.md 5.3 is the rule.
 
 ## The hashes, and their secret
 
-**Decided for 0.3:** the hash of a str and of a bytes takes a random secret, drawn once for a process. Without it, whoever sends a program its keys can choose thousands with one hash and make each lookup as slow as a
+**Decided, for 0.4:** the hash of a str and of a bytes takes a random secret, drawn once for a process. 0.3 has the fixed seed (SPEC.md 8.1, item 11). Without it, whoever sends a program its keys can choose thousands with one hash and make each lookup as slow as a
 list's. `hash(s)` as a program sees it is seeded too, as CPython's is.
 
 **Two hashes, two parts of the secret:**
@@ -204,6 +207,8 @@ list's. `hash(s)` as a program sees it is seeded too, as CPython's is.
 | `hash()`, sets, dynamic code's dicts, keys that run code | SipHash-1-3 of the code points, as today | 16 bytes, in place of zeros | the program: values, and the order a set prints in |
 | a plain dict's str and bytes keys | a folded multiplication (below) in place of FNV-1a | 32 bytes of their own | nobody |
 
+- **The hash that a str keeps** changes with it. On a 64-bit target an all-ASCII str keeps its `hash()` in the word of its length (`StrObject::word_`, `str.hpp`)
+  once something asked for it. A kept hash is of one secret, so none may be kept before the secret is drawn, and none may outlive it.
 - The parts are independent, so a `hash(s)` that a program prints says nothing about its dicts.
 - A tuple, a frozenset, a union, a dataclass or an Enum's member that holds a str is seeded through it. `hash("")` and `hash(b"")` stay 0, as in CPython.
 - **Not covered: ints and floats**, as in CPython. Their mixing is public, so ints that collide can still be chosen.
@@ -250,7 +255,7 @@ source is the system's (`getrandom` without waiting, `getentropy`, `BCryptGenRan
 | the build option of the same name | the seed is a constant of the program and the variable is not read: for a build whose runs must be the same (a replay, a lockstep simulation) |
 | microcontrollers, WebAssembly | built with the seed 0. A dict keeps today's hash there, which needs no wide multiplication, so nothing changes in speed |
 
-**Hashes known before the program runs.** There are none today: neither the compiler nor the VM's image holds the hash of a str, and a literal used as a key is hashed at each use, like any str. It stays so, and costs nothing at start-up. If one is wanted later (a table laid out
+**Hashes known before the program runs.** There are none today: neither the compiler nor the VM's image holds the hash of a str, and a literal used as a key of a plain dict is hashed at each use, like any str (what a str keeps once it is asked for is its `hash()`, above). It stays so, and costs nothing at start-up. If one is wanted later (a table laid out
 by the compiler, a kept hash):
 
 - only a build with a fixed seed may compute it at compile time;
@@ -307,7 +312,8 @@ key in turn, the strs are hashed by today's FNV-1a in both columns, `make and em
 
 ## Order of the work
 
-Each step is a commit with figures in instructions, and leaves everything working. It starts when the tables' other changes are in 0.2.
+Each step is a commit with figures in instructions, and leaves everything working. None is begun; the tables' other changes, which it
+waited for, are in.
 
 1. The key's hash into the core, values unchanged.
 2. The secret: its drawing, the switch, `hash()` and sets seeded, the dicts' new hash; the tests set the seed.
@@ -323,7 +329,7 @@ Each step is a commit with figures in instructions, and leaves everything workin
 
 - The limit of 2.86 billion entries in a dict of plain keys, with the fatal error of exhausted memory past it.
 - Dropped slots of a plain dict are not taken again before a refill. (CPython's tables do take them.)
-- A str's and a bytes' hash is seeded for each process from 0.3 on, with a switch for a fixed seed, and fixed on microcontrollers and WebAssembly (above). `hash()` and sets take SipHash-1-3, a plain dict's own
+- A str's and a bytes' hash is seeded for each process from 0.4 on (0.3 has the fixed seed), the hash that a str keeps with it, with a switch for a fixed seed, and fixed on microcontrollers and WebAssembly (above). `hash()` and sets take SipHash-1-3, a plain dict's own
   hash is the folded multiplication, the secret is drawn at the first hash, and ints and floats stay as they are.
 - The entries stay typed, in the C++ layer. Whether they follow into the core, moved by their size and traced by a function of their type, is decided when the containers written in
   Python are designed.

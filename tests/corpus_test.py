@@ -84,8 +84,8 @@ proof is a fatal error naming its line. The soundness test of the range rules (C
 
 The programs are built in Snakehead's default profile, dev (no optimisation). With --release they are
 built in the release profile (`snakehead build --release`: -O3 with link-time optimisation), whose
-fault locations come from optimised code: until a traceback's frames come from constants the
-compiler writes (P1), the fault lines are checked in both profiles. With --require-lld a
+fatal errors are reported from optimised code (a traceback's lines are constants the compiler
+writes): the lines are checked in both profiles. With --require-lld a
 build whose executable was not linked with link-time optimisation fails, so that a release run
 tests ThinLTO and not the fallback: the build's record of its options (`<program>.inputs` beside
 the executable, "lto true") says so, also when the build found nothing to do and linked nothing

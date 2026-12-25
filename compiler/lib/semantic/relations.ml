@@ -43,7 +43,7 @@ let host_threads = ref false
    it is enough, whichever module does, a standard one too. *)
 let starts_threads (p : program) = List.exists (fun (m : module_) -> List.mem m.mod_name [ "threading"; "_thread" ]) p.modules
 
-(* the limits of section 5: candidates of a join or a loop, rounds of a loop; and of a
+(* the limits of section 4: candidates of a join or a loop, rounds of a loop; and of a
    function, statements walked and additions made: past those a loop is walked once with no
    candidates, and nothing more is proven *)
 let max_candidates = 32

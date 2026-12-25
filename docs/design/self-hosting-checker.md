@@ -1,11 +1,15 @@
 # Porting the checker
 
-Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). A plan, December 2026. Ported of it: the leaves that
-[self-hosting.md](self-hosting.md) lists, the contract below, and `match`. Sizes are lines of code without comments and blanks.
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-What is to port: from the syntax tree after its passes to the HIR, `compiler/lib/semantic` without the table of C's macros. About
-28,000 lines in 48 modules, of which some 3,300 have a port (the ranges, the effects' raise sets, `Dynamic`, `Defassign`, `Format_parse`,
-`Jobs_check`, `Callgraph`, half of `Types`).
+**Status: built in part** (checked 2026-12-25). Ported: the leaves that [self-hosting.md](self-hosting.md) lists, the contract
+below, and `match`. Not ported: parts A, C, D, E and F of "The parts", and the rest of B.
+
+Sizes are lines of code without comments and blanks.
+
+What is to port: from the syntax tree after its passes to the HIR, `compiler/lib/semantic` without the table of C's
+macros. About 28,000 lines in 48 modules when this was planned (67 modules now), of which some 3,300 have a port (the
+ranges, the effects' raise sets, `Dynamic`, `Defassign`, `Format_parse`, `Jobs_check`, `Callgraph`, half of `Types`).
 
 ## What holds it together
 
@@ -92,9 +96,10 @@ environment; the finding itself is B's.
 
 An error is compared too, its place and text. `tests/rejects` has 1,033; which part an error is of is where the OCaml raised it.
 
-The passes over the HIR after the checker (`effects`' claims, `escape`, `unset`, `cpp_shape`, `restrictions`, `levels`, `instances`,
-`small`, `passes`; 3,000 lines) are no part of this: the HIR document is all they need. `escape`, `unset`, `levels`, `instances`,
-`small` and most of `cpp_shape` are ported ([self-hosting.md](self-hosting.md), "The analyses over the HIR"), the others can be meanwhile.
+The passes over the HIR after the checker (`effects`' claims, `escape`, `unset`, `cpp_shape`, `restrictions`, `levels`,
+`instances`, `small`, `passes`; 3,000 lines) are no part of this: the HIR document is all they need. `escape`, `unset`,
+`levels`, `instances`, `small`, `cpp_shape`, `restrictions`, the claims and parts of `passes` are ported
+([self-hosting.md](self-hosting.md), "The analyses over the HIR", which says what is left).
 
 ## The order
 
@@ -102,7 +107,8 @@ The contract; then A, C, D and E's `cdef` at the same time; B when C's and D's s
 all of it replayed; F last, but for the half of `infer` that writes hints into a tree. Each file of the port has one author at a time; a change of the
 contract is a commit of its own that all take.
 
-What still changes in 0.3 is ported after it lands, since each change is otherwise ported twice:
+What was still changing in 0.3 when this was planned is ported after it lands, since each change is otherwise ported twice.
+Of the table, regular expressions, files and C libraries, the int's size and the relations between ints have landed:
 
 | Work | Changes | So |
 |---|---|---|

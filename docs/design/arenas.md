@@ -2,7 +2,9 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**[Proposed]: nothing on this page is built, and the decisions of section 9 are open.** It is about memory that a
+**Status: proposed** (checked 2026-12-25). Nothing on this page is built, and the decisions of section 9 are open.
+
+This note is about memory that a
 program gives back as a whole (a level of a game, a menu, a request), beside the collector. The numbers are the
 Game Boy Advance's under an emulator (`runtime/mcu`, the mini collector); a pause of the desktop's collector is
 bounded already ([memory.md](../memory.md)).

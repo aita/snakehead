@@ -2,8 +2,12 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-Big integers, the Unicode tables, the primitives of str and bytes, the texts of numbers and `hash()` are written in mini-C++'s
-system profile ([mini-cpp.md](mini-cpp.md)). This note has the conventions the next parts follow,
+**Status: built** (checked 2026-12-25). Not in the core yet: the tables of dict and set
+([core-tables.md](core-tables.md)), the containers and the collector.
+
+Big integers, the Unicode tables, the primitives of str and bytes, the texts of numbers, `hash()`, messages in
+a buffer of a fixed size and the output streams ([output.md](output.md)) are written in mini-C++'s system profile
+([mini-cpp.md](mini-cpp.md)). This note has the conventions the next parts follow,
 what was measured, and where the profile's operations were not enough. A first version of the same
 parts was in C11; it is in the history (3a74480) and not maintained.
 
@@ -149,9 +153,10 @@ roots in those three places.
 
 ## Where the profile was not enough
 
-Proposed changes to mini-cpp.md. The operations marked "proposed" are in `snakehead/low.hpp`, marked so.
+What the core needed beyond the first text of mini-cpp.md. All of it is in use; the operations that the
+note's table lacks are in `snakehead/low.hpp`, marked "proposed".
 
-1. **`load` and `store` must not be `memcpy`.** The note says they are, and that it costs nothing.
+1. **`load` and `store` must not be `memcpy`.** The note said they are, and that it costs nothing.
    GCC 13 with `memcpy` and `__builtin_assume_aligned` took 3 times the instructions in the inner
    loop of a division (5,871 to 17,588 for 40 by 10 digits). An access through a type that may
    alias any other (`may_alias`) means the same and costs nothing with both compilers. `load_at` and
@@ -230,14 +235,15 @@ What got slower is the printing of integers of hundreds of digits (`.2f` of 1e20
 ## Tested
 
 `tests/runtime_test.py` passes with clang and gcc, with `--sanitize` and with `--gc-mini`; so do the
-golden files and `tests/system_profile_test.py` (clang, gcc). With gcc `tests/notices_test.py` fails,
-as it did before these parts, on a warning of `snprintf` in `g_form` and `to_text`. The corpus
+golden files and `tests/system_profile_test.py` (clang, gcc). With gcc `tests/notices_test.py` failed
+then, as it did before these parts, on a warning of `snprintf` in code that has been replaced since. The corpus
 gives CPython 3.14's results with clang and gcc in the header form and with clang 18 in the module
 form.
 
 The CI's full set passes on 259cbaa but for a test of the compiler's own that the branch merged there
 had: so MSVC in both forms, Emscripten (the corpus, and `tests/system_profile_test.py`), the
-sanitizers and the stress modes. The microcontroller builds have not been tried.
+sanitizers and the stress modes. The boards of
+[consoles.md](consoles.md) are built with the core (`tests/mcu_build_test.py`).
 
 The texts of numbers agree with `std::to_chars` and `strtod` on millions of random doubles and on every power
 of two and ten (clang, gcc, 32-bit x86, and without a 128-bit type), and with CPython 3.14 on

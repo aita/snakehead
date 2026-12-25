@@ -647,8 +647,7 @@ implemented and tested.
     `__contains__` of its own (the C++ is not virtual). `tests/rejects/host/host_container_*.py`.
 - **Host classes' fields, constructors and variables** (G2, for a host API whose names
   are the Python package's; tested by `tests/hosts/attrs` against its CPython twin, with its
-  stub checked by `stubgen --check`, by `tests/rejects/host/host_field_reference.py`, and in a
-  whole game by tests/test_ship.py). A stub class may
+  stub checked by `stubgen --check`, and by `tests/rejects/host/host_field_reference.py`). A stub class may
   declare fields, `x: float`: a script reads and writes the C++ public member of that name
   (`self->x`) with no call, so a field holds a value the collector need not see (an int, a float,
   a bool, a fixed-width number, a tuple of them, spelled as generated code spells it:
@@ -697,8 +696,7 @@ implemented and tested.
   and neither lets `self` be seen (`Unset.sees_self`): the host's accessors run no script
   code. `del obj.x` is rejected. Tested by `tests/hosts/attrs` (`Point.zoom`, `level`, `title`:
   on a name, on `self`, through a field and through a call's result, with the order printed),
-  `tests/rejects/host/host_setter_*.py`, and in whole games by
-  tests/test_hooks_props.py. `function(optional=True)` writes the
+  and by `tests/rejects/host/host_setter_*.py`. `function(optional=True)` writes the
   result, a pointer to a class of the API, as `T | None`: the host returns null for None. A property that may be
   None may have a setter too, which takes None: with `optional=True` and `setter=` the setter gets a null pointer
   for it, and `std::optional<X> x()` with `set_x(std::optional<X>)` is `X | None` both ways without `optional=`
@@ -713,8 +711,7 @@ implemented and tested.
   stubgen stops with an error when one of these options does not fit the method. All are
   tested by `tests/rejects/host/host_property_*.py`, `host_method_shadowed.py`,
   `host_no_override.py`. Both
-  are tested by `tests/hosts/attrs` (`Point.area`, `Labeled.label`) and in whole games by
-  tests/test_api.py.
+  are tested by `tests/hosts/attrs` (`Point.area`, `Labeled.label`).
 - **Host entries.** The host runs script code under `snakehead::guarded_call` or
   `snakehead::guarded_loop`, which say whether an exception left it; `snakehead::fault_name()` then
   gives its class and `snakehead::fault_exception()` the object. Nothing stays pending for later script
@@ -804,8 +801,8 @@ implemented and tested.
   classes, root first; `describe` gives the kind (`Class`), the `host` flag and the `Object`
   part's offset. The class declares both statics and the host defines neither; one that does
   not declare them is left out. A class the stub leaves out is not script-visible: it may keep a
-  hand-written descriptor, or a plain `snakehead::gc::Type` with no extension pointer. The member table
-  waits for the C7 API description (steps 1b and 1c), which is not written yet.
+  hand-written descriptor, or a plain `snakehead::gc::Type` with no extension pointer. The descriptor has no
+  table of a host class's members yet (`Descriptor::members`).
   tests/hosts/tree uses it for `TreeNode`.
   tests/hosts/tree holds script objects through a host tree's links alone while the script
   re-links them under the collector's test mode; with the barrier in `member_vec::push_back`
@@ -837,7 +834,7 @@ implemented and tested.
   )
   ```
 
-  `function(...)` takes `reenters`, `allocates`, `name` (the Python name of a function),
+  `function(...)` takes `reenters`, `allocates`, `noraise`, `name` (the Python name of a function),
   `property`, `setter`, `optional`, `no_override`, `args` and `keyword_only` (above).
 
   `reenters`, `allocates` and `noraise` can be said in the C++ instead:
@@ -926,15 +923,14 @@ implemented and tested.
 
 ## snakehead.ffi
 
-C functions of a library, called from compiled code and from CPython with one file: tier 1
-(decisions D1 to D6; the issue keeps the design and the measurements). Step 1 was functions of
-scalar types; step 2 adds cdata, the C values a program holds, structs, constants and callbacks
-("cdata" and "Callbacks" below). Since D6, `snakehead.ffi` is a static subset of **cffi's API mode**
-under its own name (D4): a build file, which CPython runs with the real cffi and the compiler
+C functions of a library, called from compiled code and from CPython with one file: functions of
+scalar types, and cdata, the C values a program holds, structs, constants and callbacks
+("cdata" and "Callbacks" below). `snakehead.ffi` is a static subset of **cffi's API mode**
+under its own name: a build file, which CPython runs with the real cffi and the compiler
 only reads, declares the C functions (`cdef`) and the C code that reaches them (`set_source`,
 the real header included); the program imports the module it generates. Under CPython that
 module is cffi's extension module; compiled, a C function is a pointer and a direct call.
-`snakehead.ffi` is the feature's name: there is no module of that name (D6, open point 9).
+`snakehead.ffi` is the feature's name: there is no module of that name.
 
 ```python
 # tiny_build.py: CPython runs it with the real cffi, the compiler reads it
@@ -999,7 +995,7 @@ print(lib.tiny_add(1, 2))
   struct; `...;` as its last line leaves the others to the header. `extern "Python"` (and
   `"Python+C"`), alone or with a block, declares the functions of the program that C calls.
   Everything else is an error that says what brings it: global variables,
-  variadic functions (open point 7), `wchar_t`, `long double`, `ssize_t` (not standard C:
+  variadic functions, `wchar_t`, `long double`, `ssize_t` (not standard C:
   Windows has none; use `ptrdiff_t`), storage classes, and `f()` (write `f(void)`). Errors are
   reported at their line in the build file.
 - **The types** and the Python values they take and give, as cffi converts:
@@ -1018,8 +1014,8 @@ print(lib.tiny_add(1, 2))
 
 - **Typing** (SPEC.md 3.1): the compiler types each call from the cdef, so a
   wrong argument or a result used as the wrong type is a compile error. mypy sees cffi's
-  module as untyped; the binding generator (step 4) will write typed stubs (`.pyi`) for
-  the modules cffi generates. The tests' stubs are written by hand (`tests/ffi/stubs/`).
+  module as untyped: there is no generator of typed stubs (`.pyi`) for
+  the modules cffi generates yet. The tests' stubs are written by hand (`tests/ffi/stubs/`).
 - **The checker** (`Front.load` calls `Ffi.scan`; `Check.import_cffi`): a generated module is
   imported at a module's top level as `from _mod import ffi, lib` (aliases are fine). `lib` is a
   module whose attributes are the cdef's functions, each a host function of the importing
@@ -1042,7 +1038,7 @@ print(lib.tiny_add(1, 2))
   (`tiny_build.py:7: the cdef declares typedef uint64_t tiny_flags, which the header declares
   otherwise`); and a pointer per function, the slot, `int (*const
   snakehead_ffi__tiny_tiny_add)(int, int) = &tiny_add;` (looked up: the fallback below). It is the only unit that sees the
-  library's header, so the generated C++ never sees `<windows.h>` (open point 10).
+  library's header, so the generated C++ never sees `<windows.h>`.
 - **How a function is reached**:
   - *looked up* (desktop, `set_source` with `libraries=`): each library is opened and each
     function looked up once, when the program starts. A library given as a file is copied next
@@ -1058,8 +1054,8 @@ print(lib.tiny_add(1, 2))
   - *linked* (a WebAssembly build, which links the `web=` static libraries, or `set_source`
     without `libraries=`: the C runtime and the C code of `set_source`): the C translation
     unit's pointer.
-- **Every function of the cdef that cffi can call is callable, on every system** (central
-  session, from D6: a program behaves as under cffi). A looked-up function no
+- **Every function of the cdef that cffi can call is callable, on every system**
+  (a program behaves as under cffi). A looked-up function no
   library has is called through the C translation unit's slot, the address of what that unit
   and the linked program define under its name: a function of `set_source`'s code (a `static`
   one too), an inline function of the header, a static archive of the project's
@@ -1111,14 +1107,12 @@ print(lib.tiny_add(1, 2))
   translation unit's slot has nothing either): calling it raises `AttributeError` ("cffi library '_mod' has no function 'f': its
   libraries do not define it") at the line of the call, reported as a host function reports a
   fault (`snakehead_host_fault`). With cffi, CPython's extension does not link (or import), and
-  a linked build does not link either: a documented difference, which run-time guards (step 2
-  and later) will rely on. A program that never calls the function runs.
+  a linked build does not link either: a documented difference. A program that never calls the function runs.
 - **A library that does not load** stops the program before `main` with
   `fatal: snakehead.ffi: the library 'key' (path) could not be loaded: ...` and exit status 1
   (under CPython the extension module does not import); no fault can be raised before the
   program's first frame.
-- **Other differences from CPython**: an int argument's OverflowError is a fault, which
-  compiled code cannot catch (CPython can). An unsigned 64-bit result above 2**63 - 1 is that
+- **An unsigned 64-bit result** above 2**63 - 1 is that
   int, made after the call (`snakehead::ffi::int_result`), as CPython gives it; with
   an int of a fixed size (`--int`) one that does not fit is an OverflowError at the call.
 - **cdata** (`compiler/lib/semantic/cdata_check.ml`, `runtime/include/snakehead/ffi.hpp`): a
@@ -1280,13 +1274,14 @@ print(lib.tiny_add(1, 2))
   ffi`, `import _mod`, names other than `ffi` and `lib`, an import inside a function, a C
   function called with keywords or `*args` or the wrong number of arguments, used as a value,
   or not in the cdef, `lib` as a value, what "cdata" above lists, and a key `snakehead.build` lacks; in
-  a build file and a cdef (`tests/cdef`, a dune test), what the two lists above give.
+  a build file and a cdef (`compiler/tests/cdef`, a dune test), what the two lists above give.
 - **Planned** (order): global variables,
   `ffi.errno`, calls of a
-  function pointer; how a library opened by
-  path or a function looked up after a context exists is spelled (open point 1); a cdef file;
-  `sources=` and the other `set_source` options; the binding generator and its typed stubs
-  (step 4); the sandboxed VM rejecting `snakehead.ffi` (open point 4).
+  function pointer; a library chosen while the program runs (`ffi.dlopen`, decided, for 0.4:
+  [design/loading.md](design/loading.md)); a cdef file;
+  `sources=` and the other `set_source` options; the binding generator and its typed stubs.
+  `snakehead vm` refuses a program with C functions ([design/ffi.md](design/ffi.md)), and an image that a program
+  loads will not have them unless the host allows it (design/loading.md, section 8).
 - **PyPy**: the tests' programs were run once with PyPy 7.3.15 (Python 3.9) and its cffi: the build
   files, the values and the order of evaluation agree. Several errors have other words there
   (`does not fit 'int8_t'` for `'8-bit int'`), and PyPy lets a bytearray that `ffi.from_buffer` lends
@@ -1309,6 +1304,6 @@ print(lib.tiny_add(1, 2))
   error) and `overflow.py`; `drift.py` (a typedef, a function's result, a constant and structs
   that the header declares otherwise) does not build, and the errors name the lines; `archive/archive.py` (a
   looked-up function only a static archive of the project defines) is linked from it.
-  `tests/cdef` (dune test) the cdef grammar and the build files, `tests/rejects/ffi/` the
+  `compiler/tests/cdef` (dune test) the cdef grammar and the build files, `tests/rejects/ffi/` the
   programs' errors, `tests/mypy_test.py` the programs under mypy --strict against
   `tests/ffi/stubs/`.

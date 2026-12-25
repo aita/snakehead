@@ -1,13 +1,17 @@
 # Integers: where the work stands
 
-Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). A note for
-whoever picks up big integers next: what is built, what is left, three choices a person
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built** (checked 2026-12-25).
+
+A note for
+whoever picks up big integers next: what is built, what is left, three choices that were
 accepted, and how the work was checked. The design and its record are
 [integers.md](integers.md); this note only points into it.
 
 ## Built
 
-C9a, C9b, C9c and eager freeing, on `0.2`: integers.md "What C9a, C9c and C9b
+C9a, C9b, C9c and eager freeing, since 0.2.0: integers.md "What C9a, C9c and C9b
 built" and section 7. The last steps were:
 
 - `// % << >>` on machine integers where I2 proves the range, raw locals' `//= %= <<= >>=`,
@@ -29,7 +33,8 @@ built" and section 7. The last steps were:
 - `super().m()` of a host class's method, a host call to the host's own (`tests/hosts/tables/ledger.py`,
   SPEC.md 5.2 B18).
 - `snakehead::RangeLoop` (section 8): a `range()` whose bound may be big, exact past 64 bits
-  through one body. A raw counter keeps its fault at the 64-bit edge, by decision, measured
+  through one body. In a generator a raw counter ends with an OverflowError at the 64-bit
+  edge, by decision, measured
   (integers.md, the `range()` item).
 - WebAssembly and arm64 (integers.md, "Not measured, not verified"): a constant past 64 bits
   keeps its sign on 32-bit targets, a Python `HUGE` is escaped (`tests/cases/int_bits.py`).
@@ -53,8 +58,7 @@ built" and section 7. The last steps were:
 
 ## Left, smallest first
 
-1. **Not measured**: MSVC (no Windows here), several heaps; the repository has no CI
-   workflow. Clang 19.1 was measured: it emits a module host class's vtable, so the key
+1. **Not measured**: the speed with MSVC (CI builds and tests with it), several heaps. Clang 19.1 was measured: it emits a module host class's vtable, so the key
    function that clang 18 cannot link builds with it (`docs/hosts.md`); the whole corpus in
    the module form gives CPython's output with clang 19.1 (`tests/corpus_test.py --modules`). arm64, 32-bit WebAssembly and
    numbers of tens of thousands of digits were measured (integers.md, "Not measured, not
@@ -67,8 +71,9 @@ Found while merging the VM work, outside big integers, each with a test that hol
 
 - **A `@property` getter's result was not inferred** (a getter is read, never called): fixed, a
   read of one without hints is inferred as a call of it with no arguments.
-- **A host header that includes the runtime builds in the header form only**: `snakehead build
-  --modules` now builds such a program in the header form, with a note, and `snakehead cpp
+- **A host header that includes the runtime builds in the header form only**, but with clang 19 and 20
+  (above): `snakehead build
+  --modules` builds such a program in the header form, with a note, and `snakehead cpp
   --modules` says why it cannot (`docs/hosts.md`; `tests/corpus_test.py`, RUNTIME_HEADER_HOSTS).
   A module form of it would mean writing the host as a C++ module.
 
@@ -78,7 +83,7 @@ The compiler needs OCaml 5 (`List.find_index`): `PATH=/opt/ocaml5/bin:$PATH
 OCAMLPATH=/opt/ocaml5/lib/site dune build`. `runtime/tests/gc/build.py` needs setuptools, which
 the Python 3.14 used for the suites lacks: run it with a Python that has it.
 
-## Accepted by a person
+## Accepted
 
 Each was written in integers.md as settled or proposed; all three were accepted as written
 (December 2026).
@@ -99,8 +104,8 @@ Each was written in integers.md as settled or proposed; all three were accepted 
 
 ## How it was checked
 
-Every change went to `0.2` after the whole set below passed (about an hour; with CPython 3.14
-first on `PATH`):
+Every change was merged after the whole set below passed (about an hour; with CPython 3.14
+first on `PATH`). CI runs the suites now ([internals.md](../internals.md), "The CI"):
 
 ```bash
 for t in golden runtime checks warnings escapes notices reuse cycles debug ffi vm gc_mini cli rejects expect infer_roundtrip ranges spdx; do python3 tests/${t}_test.py; done
@@ -116,5 +121,3 @@ python3 runtime/tests/gc/build.py
 
 and `tests/mypy_test.py` with mypy for 3.14. Don't rebuild the compiler while a corpus run is
 going: the run reads `_build/default/compiler/bin/main.exe` and fails on a half-written one.
-Another session works on the VM and the mini collector on `0.2`: fetch and merge `0.2` before
-pushing to it.
