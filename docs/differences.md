@@ -276,6 +276,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   name first is (`t = [1]`, `s.items = t`), though `t` is not used again.
   `s.items = [0] * x` counts as written there too: where `x` is an object whose own `__rmul__` gives back a list that it
   holds, a later change of `s.items` does not reach that list, without an error.
+- A method that an object was given itself (`a.get = f`) is called by `a.get(x)` where the class of `a` is not known (an `Any`).
+  A call whose object's class is known, `self.get(x)` in a method of the class among them, calls the class's method (a
+  subclass's method, but no function that an object or a subclass's `__init__` put there): give the function a name of its own.
 - A dict of dynamic code that typed code takes as a `dict[str, Any]` (an argument, a field, `isinstance(x, dict)`) is one
   dict for both, and takes no key but a str from then on: `d[1] = x` in dynamic code is a `TypeError`, at that store,
   that names the hint; give typed code `dict(d)` where the dict has other keys later. Where the typed code only reads its
