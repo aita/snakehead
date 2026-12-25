@@ -271,15 +271,17 @@ JH(h_resume)
     return 0;
 }
 
-// an attribute's cell: the class's field of type Any at its place (else nothing is kept)
-void fill_attr(Cell* cell, Word o, std::string_view name)
+// an attribute's cell: the class's field of type Any at its place (else nothing is kept), as dyn_attr_fast has it:
+// not a store into an object that takes none, nor a union that holds a typed dict
+void fill_attr(Cell* cell, Word o, std::string_view name, bool stores)
 {
     const VClass* c = script_class(o);
-    if (c == nullptr || c->image == nullptr || c->set_slot >= 0)
+    if (c == nullptr || c->image == nullptr || c->set_slot >= 0 || (stores && (c->frozen || c->namedtuple)))
         return;
     const int i = field_of(c, name);
-    if (i < 0 || static_cast<std::size_t>(i) >= c->field_types.size()
-        || c->image->types[c->field_types[static_cast<std::size_t>(i)]].tag != T_ANY)
+    if (i < 0 || static_cast<std::size_t>(i) >= c->field_types.size())
+        return;
+    if (const TypeDesc& d = c->image->types[c->field_types[static_cast<std::size_t>(i)]]; d.tag != T_ANY || !d.items.empty())
         return;
     cell->cls = &c->gctype;
     cell->ofs = c->field_offset + static_cast<std::uint64_t>(i) * sizeof(Word);
@@ -296,7 +298,7 @@ JH(h_attr)
     const bool two = (ip[0] & 0xff) == DYN2;
     Word pair[2] = {R[opB(ins)], R[two ? opC(ins) : opB(ins) + 1]};
     const std::string_view name = const_name(im, w >> 8);
-    fill_attr(cell, pair[0], name);
+    fill_attr(cell, pair[0], name, op == DOp::SetAttr);
     if (script_class(pair[0]) != nullptr && dyn_attr_fast(op, pair, name, nullptr, &R[opA(ins)]))
         return raised() ? 1 : 0;
     const Word v = dyn_exec(op, name, pair, two ? 2 : opC(ins));
@@ -1034,14 +1036,14 @@ bool layout_ok()
            && p->capacity == o->items.capacity() && o->items.capacity() != o->items.size();
 }
 
-// SNAKEHEAD_VM_JIT: off; or a number (the calls and loop rounds before a function is compiled),
+// SNAKEHEAD_VM_JIT: off (or 0, no, false); or a number (the calls and loop rounds before a function is compiled),
 // "stats" or both ("stats,1")
 void start()
 {
     threshold = 100;
     const char* v = std::getenv("SNAKEHEAD_VM_JIT");
     if (v != nullptr) {
-        if (std::strcmp(v, "off") == 0) {
+        if (const std::string_view no = v; no == "off" || no == "0" || no == "no" || no == "false") {
             threshold = ~0u;
             return;
         }
