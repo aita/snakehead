@@ -953,6 +953,8 @@ struct VClass {
     int attrs_slot = -1;
     // whether an object of it was given one of a method's name: a call asks the object first from then on (own_attr)
     mutable bool hides = false;
+    // whether a field or a class attribute of it hides a method of a base (hidden_methods): 0 no, 1 yes, -1 not asked yet
+    mutable std::int8_t covers = -1;
     // the class defaults a read of a field not set finds (CPython's class attribute): by index
     std::vector<std::pair<std::uint32_t, Word>> defaults;
     bool exception = false;
