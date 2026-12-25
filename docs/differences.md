@@ -258,6 +258,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   A call that gives such a dict to typed code that changes it is a `cpython-may-diff` warning; one through a function
   value, and a change of a dict the callee kept (`Box(d)`, then `box.put()`), are not seen.
 - `xs.sort()` whose elements' `__lt__` raises leaves the list as it was; CPython leaves it partly sorted.
+- `set(d)` of a dict calls each key's `__hash__` again; CPython takes the hashes that the dict keeps.
+- `a, b, *c = it` of an object whose `__next__` is its own calls its `__iter__` once; CPython calls it again for the rest.
 - `__radd__ = __add__` in a class body: a traceback names the method `__radd__` where CPython's says
   `__add__`, the function's own name.
 - `a += b` whose class's `__add__` returns NotImplemented (it has no `__iadd__`) raises the TypeError of

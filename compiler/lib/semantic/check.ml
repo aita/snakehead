@@ -5554,25 +5554,59 @@ and iter_fn fs which (elts : ty list) (f : A.expr) =
     error f.loc "%s() needs a function of %s here (this is %s)" which
       (String.concat ", " (List.map ty_name elts)) (ty_name t)
 
+(* The iterators of the sources [xs] of zip(), map() and enumerate(), and what [build] makes of them, with [after]
+   that is evaluated after them too (enumerate()'s start). CPython evaluates every argument before it takes the first
+   iterator: where that runs an object's __iter__, what comes after the object is held in locals first. [first]: what
+   [build] makes that is evaluated before them all (map()'s function). *)
+and with_iterators fs loc ?(after = []) (xs : expr list) (build : first:(expr -> expr) -> (expr * ty) list -> expr list -> expr) =
+  let runs (x : expr) = match x.ty with TClass _ -> Dunders.find x.ty "__iter__" <> None | _ -> false in
+  let still (x : expr) = match x.e with
+    | Local _ | Self | Int _ | Float _ | Str _ | Bytes _ | Bool _ | None_ | Const _ | FuncRef _ -> true
+    | _ -> false in
+  let rec out_of_order = function
+    | x :: rest -> (runs x && not (List.for_all still (rest @ after))) || out_of_order rest
+    | [] -> false in
+  if not (out_of_order xs) then build ~first:Fun.id (List.map (iter_source fs) xs) after
+  else begin
+    let held = ref [] in
+    let hold (x : expr) =
+      if (match x.e with Int _ | Float _ | Str _ | Bytes _ | Bool _ | None_ | Const _ -> true | _ -> false) then x
+      else begin
+        let v, s = hold_hidden fs loc "source" x.loc x in
+        held := s :: !held;
+        mk (Local v) x.ty x.loc
+      end in
+    let xs = List.map hold xs in
+    let after = List.map hold after in
+    let early = ref [] in
+    let first (x : expr) = match x.e with
+      | Closure _ -> x
+      | _ when still x -> x
+      | _ -> let v, s = hold_hidden fs loc "function" x.loc x in early := s :: !early; mk (Local v) x.ty x.loc in
+    let made = build ~first (List.map (iter_source fs) xs) after in
+    let v, s = hold_hidden fs loc "sources" loc made in
+    mk (Comp (!early @ List.rev (s :: !held), v)) made.ty loc
+  end
+
 (* map(f, xs, ...): an iterator of f of each source's next element, until one ends *)
 and builtin_map fs loc args kws =
   if kws <> [] then error loc "map() takes no keyword arguments";
   match args with
   | f :: (_ :: _ as sources) ->
     (* CPython evaluates the function, then the sources, then takes their iterators *)
-    let sources = List.map (fun a -> iter_source fs (check_expr fs a)) sources in
-    let fx, r = iter_fn fs "map" (List.map snd sources) f in
-    if r = TNone then error f.loc "map() of a function that returns None is not supported";
-    let fx_first = fx :: List.map fst sources in
-    (* the function is evaluated first: argument 0 *)
-    call_builtin (IterOp "map") (TIter r) loc fx_first
+    with_iterators fs loc (List.map (check_expr fs) sources) (fun ~first sources _ ->
+        let fx, r = iter_fn fs "map" (List.map snd sources) f in
+        if r = TNone then error f.loc "map() of a function that returns None is not supported";
+        let fx_first = first fx :: List.map fst sources in
+        (* the function is evaluated first: argument 0 *)
+        call_builtin (IterOp "map") (TIter r) loc fx_first)
   | _ -> error loc "map() takes a function and at least one iterable"
 
 (* zip(xs, ys, ...): an iterator of tuples of the sources' elements, until one ends *)
 and builtin_zip fs loc args kws =
   if kws <> [] then error loc "zip() takes no keyword arguments here (strict= is not supported yet)";
   if args = [] then error loc "zip() takes at least one iterable here";
-  let sources = List.map (fun a -> iter_source fs (check_expr fs a)) args in
+  with_iterators fs loc (List.map (check_expr fs) args) @@ fun ~first:_ sources _ ->
   List.iter (fun ((x : expr), t) -> if t = TNone then error x.loc "None in this tuple needs a type: annotate the variable, with T | None in its place (x: tuple[str, int | None] = ...)") sources;
   call_builtin (IterOp "zip") (TIter (TTuple (List.map snd sources))) loc (List.map fst sources)
 
@@ -5585,11 +5619,13 @@ and builtin_enumerate fs loc args kws =
     | [ s; st ], [] -> (s, Some st)
     | [ s ], [ { A.arg = Some "start"; value; _ } ] -> (s, Some value)
     | _ -> error loc "enumerate() takes an iterable and a start (an int)" in
-  let s, t = iter_source fs (check_expr fs src) in
+  let src = check_expr fs src in
   let st = match start with
     | None -> mk (Int 0L) TInt loc
     | Some e -> int_arg fs e "enumerate()'s start must be an int" in
-  call_builtin (IterOp "enumerate") (TIter (TTuple [ TInt; t ])) loc [ s; st ]
+  with_iterators fs loc ~after:[ st ] [ src ] (fun ~first:_ sources after ->
+      let s, t = List.hd sources in
+      call_builtin (IterOp "enumerate") (TIter (TTuple [ TInt; t ])) loc (s :: after))
 
 (* filter(f, xs): an iterator of the elements f finds true; filter(None, xs) of those true *)
 and builtin_filter fs loc args kws =

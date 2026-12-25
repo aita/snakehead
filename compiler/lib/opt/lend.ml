@@ -302,7 +302,7 @@ let rec read_again (x : expr) = match x.e with
   | _ -> false
 
 let owned (cx : Rewrite.ctx) (b : stmt list) =
-  if not (!copies && (Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod || Hashtbl.mem Semantic.Types.marked_mods !cur_mod)) then b
+  if not (!copies && Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod) then b
   else begin
     let made = made_locals b in
     let asked (x : expr) = typed_list x && not (Semantic.Types.fresh x || made_place x) && (match x.e with Local v -> not (made v) | _ -> true) in
@@ -448,7 +448,7 @@ let handed comps spec (args : expr list) order =
     | _ -> []
 
 let handing (cx : Rewrite.ctx) (b : stmt list) =
-  if not (!copies && (Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod || Hashtbl.mem Semantic.Types.marked_mods !cur_mod)) then b
+  if not (!copies && Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod) then b
   else begin
     let call name loc args =
       let info = Semantic.Builtin_facts.(runtime ~allocates:nothing ~level:Ordered ~escape:ArgsPassed (CFunc name)) in
