@@ -264,8 +264,9 @@ void work(snakehead::Any o, snakehead::Any k, snakehead::Any bad)
         snakehead::dyn::setattr(site_s_1, o, snakehead::box(tmp_23 * 20));
         SNK_CHECK(41);
         snakehead::dyn::setattr(site_xs_1, o,
-                                snakehead::box(snakehead::list<snakehead::Any>{k, k}));
+                                snakehead::dyn::hand(snakehead::box(snakehead::list<snakehead::Any>{k, k}), 1));
         SNK_CHECK(42);
+        snakehead::dyn::handed_over(snakehead::Any());
         // L43: if o.n % 10**25 not in range(4) or o.f > 3.0 or len(set(o.s)) != 1 or len(set(o.xs)) != 1:
         //          bad.append("typed")
         snakehead::Any tmp_24 = snakehead::dyn::getattr(site_n_2, o);

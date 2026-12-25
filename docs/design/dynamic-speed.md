@@ -172,6 +172,17 @@ by copying. A copy that anything else can see is a wrong program. So:
    A list that takes no change has a header type of its own, which each change compares (`list<T>::changing`), and
    no read does. On the C++ path that is 1% of the instructions of the engine of section 9, none of section 9's programs,
    4% of a loop of nothing but `append` and `pop`, and 12% of one of nothing but `xs[i] = k`. The VM tests the type there anyway.
+   The new list has a header type of its own as well (`CopyType`; no list has a word more), and dynamic code asks for it before it
+   changes a typed list: the runtime where the list is in an `Any`, else a call that `Opt.Lend` writes before the change
+   (`own_list`). Not for a list that the function made, nor for a field or a module variable that only such lists are stored in, and once
+   for a local that is not assigned again, before a loop that changes it at every turn. Typed modules have nothing new. Measured: no
+   more instructions in typed code, on both back ends; in a loop of nothing but `if c: xs[i] = k` on a parameter, 2.5 (28%) in C++ and 37 (23%) in the VM.
+   A list written in the operation that gives it (`h.xs = [i, 1]`, `rows.append([i])`, `f([i])` of a value `f`) has no other holder,
+   so neither list is marked: `Opt.Lend` (`handing`) puts `dyn::hand` around the argument, with the levels of lists that are written there,
+   and `dyn::handed_over` around the operation. The conversion finds the list among those handed at its own level of calls; the code that the
+   operation calls is at another, where the list is any other's (it may keep it), and a raise forgets them. Only for an operation that may
+   reach typed code taking a list (an attribute, a method, a parameter of such a type, a typed list of lists). In instructions:
+   `h.xs = [i, 1]` 1073 to 903 in C++ (no marks) and 3770 to 3943 in the VM; an `append([i, 1])` to a list of dynamic code 885 to 909 and 1371 to 1578.
 5. The same for dicts and sets, whose keys keep the hash they have.
 
 A `list[Any]` in a name of that type is still fast to index: the list and the index are known, the element is not.
@@ -304,3 +315,34 @@ it ran at 40 to 45 before the last parts of it (`--release --no-debug`; CPython 
 At the entry of `flat_col(x, y0, count, ...)` the arguments are ints and floats every time; section 5 says what testing them gives.
 
 Checking it takes 1.8 s and 20 loads of the program, where a check of it with every name an `Any` takes 0.4 s (open: at most three times that).
+
+## 10. What the classes' tables hold in the program (open)
+
+A program with a dynamic module has a table for each class of **every** module it imports, typed ones too
+(`Dyn_tables.reached`): an `Any` may hold an object of any of them, and is asked for a method by name. The tables
+are filed by a static initialiser, so the linker keeps each, and with it every method, property, operator and
+constructor, called or not. A program without a dynamic module has no tables.
+
+`tests/cases/std_calendar.py` shows it: calendar is dynamic and takes `datetime.date` alone from datetime, whose seven classes
+are typed. Clang 18, x86-64, `--release --no-debug`; the tables were cut from the generated C++ by hand, and the output
+stayed the same:
+
+| datetime's tables | the program |
+|---|---|
+| all, as today | 1,457 KB |
+| all, without the methods that have no double underscores | 1,376 KB |
+| of `date`, `timedelta` and `IsoCalendarDate` alone: `date`, and what its methods give | 1,321 KB |
+| both | 1,298 KB |
+| none (not possible: calendar has dates in `Any`s) | 1,220 KB |
+
+With all of them datetime has 225 KB of code in the program, without any 39 KB. Two rules would take most of it away:
+
+1. **Which classes**: a table only for a class whose objects can come into an `Any`: those of a type that is converted to one,
+   their subclasses, and the types of what a class with a table gives (fields, properties, results). 9% here.
+2. **Which methods**: of a typed module's class, an entry's function only where the program names the method on an `Any`,
+   and all of them where a name is computed (`getattr(o, name)`), or a host or the runtime may ask. 6% here, 2% after the first.
+
+Neither is a small change, as an entry that is missing by mistake is an AttributeError at run time, which no compiler
+reports. The first needs every place where an object becomes an `Any`: a conversion, an element of a list that does, an
+exception that is caught, a class used as a value, an argument a host gives. It should be tried with a check that ends the
+program when an object of a class without a table comes into an `Any`, run over the corpus and CPython's own tests.

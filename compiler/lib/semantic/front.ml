@@ -2802,6 +2802,7 @@ let lend : (program -> unit) ref = ref ignore
 
 (* What is read from the files once for a program, which may be loaded several times *)
 let forget_sources () =
+  Hashtbl.reset Given.fixed;
   Hashtbl.reset parsed_files; Hashtbl.reset pool_errors;
   not_there := []; Syntax.Place.named := []; Syntax.Implicit_import.unclosed := []; Syntax.Implicit_import.uncaught := []
 

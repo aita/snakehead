@@ -209,6 +209,8 @@ namespace detail {
 [[noreturn]] SNAKEHEAD_COLD void unseen_type(const snakehead::gc::Type* t);
 // The id of the type that a list of dynamic code has while typed code holds a copy of it (dynamic.hpp, lend)
 inline constexpr std::uint64_t lent_type = 0x6c656e74;
+// ... and of the type that copy has, whose changes dynamic code asks about first (dynamic.hpp, own_list)
+inline constexpr std::uint64_t copy_type = 0x636f7079;
 }  // namespace detail
 
 // The descriptor of an object: behind its type's extension pointer. Every RTTI read of an
@@ -219,7 +221,7 @@ SNAKEHEAD_INLINE const Descriptor* descriptor_of(const Object* o)
     const snakehead::gc::Type* t = o->type;
     const auto* d = static_cast<const Descriptor*>(t->extension);
 #if defined(SNAKEHEAD_DEBUG)
-    if (d == nullptr || (d->type != t && t->id != detail::lent_type)) [[unlikely]]
+    if (d == nullptr || (d->type != t && t->id != detail::lent_type && t->id != detail::copy_type)) [[unlikely]]
         detail::unseen_type(t);
 #endif
     return d;
@@ -1190,13 +1192,30 @@ SNAKEHEAD_INLINE void rearranging(const void* p) noexcept
 #endif
 }
 }  // namespace detail
+namespace detail {
+// A field of several words of an object that another thread may reach: under its lock. (Apart: in place, the lock's two
+// ends at each access keep the C++ compiler from inlining the function around them.)
+template <class T>
+SNAKEHEAD_NOINLINE T load_apart(const T& f) noexcept
+{
+    const Locked hold(&f);
+    return f;
+}
+template <class T>
+SNAKEHEAD_NOINLINE void store_apart(T& f, T v) noexcept
+{
+    const LockedWrite hold(&f);
+    f = std::move(v);
+}
+}  // namespace detail
 template <class T>
 SNAKEHEAD_INLINE T load(const T& f) noexcept
 {
     if constexpr (detail::one_word<T>) {
         return detail::load_word(f);
     } else {
-        const Locked hold(&f);
+        if (detail::shared_now(&f)) [[unlikely]]
+            return detail::load_apart(f);
         return f;
     }
 }
@@ -1213,8 +1232,10 @@ SNAKEHEAD_INLINE void store(T& f, std::type_identity_t<T> v) noexcept
     if constexpr (detail::one_word<T>) {
         detail::store_word(f, v);
     } else {
-        const LockedWrite hold(&f);
-        f = std::move(v);
+        if (detail::shared_now(&f)) [[unlikely]]
+            detail::store_apart(f, std::move(v));
+        else
+            f = std::move(v);
     }
 }
 // a member<T> field, which publishes what it is given itself

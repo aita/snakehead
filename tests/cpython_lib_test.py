@@ -546,7 +546,6 @@ SUITES: dict[str, Suite] = {
         "TestGzip.test_fileobj_from_fdopen": FD_NAME,
         "TestGzip.test_bytes_filename": BYTES_NAME,
         "TestGzip.test_fileobj_and_filename": "a with statement in parentheses",
-        "TestGzip.test_compress_mtime": "an int where a float or None is expected, in a call with *args: the VM does not convert it",
         "TestOpen.test_bad_params": WRONG_TYPE,
         "TestOpen.test_encoding": UTF16,
         "TestCommandLine.*": "the command line",
@@ -564,7 +563,6 @@ SUITES: dict[str, Suite] = {
             "ReadMonkeyMultiStream DecompressLimited").split()},
         **{f"BZ2FileTest.test{t}": LINES_ANY for t in (
             "WriteLines WriteMethodsOnReadOnlyFile").split()},
-        "BZ2FileTest.testBadArgs": "a wrong argument of a class made through a value, where a union is expected: the VM does not check it",
         "BZ2FileTest.testSeekable": SET_METHOD, "BZ2FileTest.testOpenDel": "del of a name", "BZ2FileTest.testThreading": "threads in dynamic code",
         "BZ2FileTest.testOpenFileWithIntName": FD_NAME, "BZ2FileTest.testOpenBytesFilename": BYTES_NAME,
         "BZ2FileTest.test_issue44439": ARRAYS, "OpenTest.test_encoding": UTF16,
@@ -918,7 +916,6 @@ class Pieces:
         "TestNormalDist.test_slots": "vars() of an object",
         "TestNormalDist.test_alternative_constructor": "a class made in a method",
         "TestNormalDist.test_sample_generation": "a str as a seed",
-        "TestNormalDist.test_translation_and_scaling": "an int right of a NormalDist in dynamic code",
         "TestNormalDist.test_equality": "NormalDist's __eq__ is given no other class that answers it",
         "TestNormalDist.test_copy": "copy of a typed object",
         "TestNormalDist.test_pickle": "no pickle"}),

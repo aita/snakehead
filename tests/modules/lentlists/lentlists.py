@@ -47,6 +47,13 @@ def go(xs):
     print(tried(lambda: lib.each(xs, lambda v: 1 // v)), xs)
     xs.append(4)
     print(lib.grow(xs), lib.put(xs), xs)
+    print(lib.rebound(xs), lib.rebound_or_left(xs), lib.by_key(xs), xs)
+    xs.append(5)
+    print(lib.rebound_if(xs, True), xs, lib.rebound_if(xs, False), xs, lib.rebound_later(xs), xs)
+    called(lib.rebound, xs)
+    called(lib.by_key, xs)
+    xs.append(6)
+    print(xs)
 
 
 for t in [[3, 1, 2], "s", 1]:

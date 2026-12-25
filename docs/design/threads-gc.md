@@ -292,7 +292,7 @@ compaction of this one) the address is no identity, and the shared space needs a
 `snakehead::object_identity` (`core.hpp`) is the only door: nothing else takes an address, or asks
 `gc::identity()`, for an object's identity.
 
-**Open.** The bound on 8 cores (SPEC.md 5.3 T5). A handle to an unpromoted object used on another
+**Open.** The bound (SPEC.md 5.3 T5, decided) is not measured on 8 cores. A handle to an unpromoted object used on another
 thread (T6). Threads under a host. A call of C from inside a function
 that C called: its thread's frames of C hold references in no root, so a stop asked for meanwhile is withdrawn.
 
@@ -550,6 +550,35 @@ Instructions a frame against no threads. `+held`: a second thread was given the 
 What is left with nothing shared: a test of the header at the store of a reference, and fields that the C++ compiler handles in one
 vector operation when they are plain (`x` and `y` in `entities` and `pool`). With all shared: a list's element read without
 the lock takes 18 instructions for 3, and a new object is published when it is stored.
+
+**Measured again (2026-12-25)**, after 0.3's other work made the loads without threads faster too, so that the ratios rose though
+the instructions with threads fell:
+
+| nothing shared | lcg | entities | tiles | churn | pool |
+|---|---|---|---|---|---|
+| instructions | 1.26 | 1.41 | 1.06 | 1.03 | 1.23 |
+| time | 1.07 | 1.10 | 0.90 | 1.05 | 1.12 |
+
+*entities* (236,000 instructions a frame for 167,000), taken apart: some 46,000 of the 69,000 are `x` and `y`, `vx` and `vy`, which are
+two scalar operations each where the plain fields are one of a vector (LLVM joins no atomic accesses); the rest is the list's
+length and items read again at each step, and the generator's state looked at again when it is stored. The scalar operations run side by
+side, so the time says 10%. *lcg* (47 instructions a step for 57 with threads): the state looked at again, 3; the test of the length for 0,
+2; the holder's header at `w.last = ...`, 2; the interrupt flag read as an atomic, 2; and one more. None is big enough to be worth a step of its own.
+
+**A field of several words** (a frozen class's, a tuple, held by value) had the lock's two ends in place at each access, which kept
+the C++ compiler from inlining the functions around it; they are apart now, behind the question. And a loop over a list of such
+values asks the list's header at its end before it takes the lock to see whether there is more. `random.random()` took a mutex for
+the program's one generator, and takes a lock word. aobench, time against no threads: 1.37 to 1.31, and 1.22 to 1.16 with a generator of its own for each row (what
+is left of the first is two atomic operations a number, as every thread draws from one generator, whose numbers are in order as CPython's are).
+
+**What would take the rest (0.4): types that are never shared.** The compiler sees the whole of a stand-alone program, so it can name the
+classes of which no object can be promoted: those that nothing given to a Thread, no module variable a started thread
+touches, no closure's cell and nothing of an unknown type leads to, by the fields of the classes, of their bases and of every class below.
+Their fields could be plain ones, and in a build with it *entities* and *lcg* are the programs without threads.
+What it needs: that set, closed over subclasses and generic instances; the lowering of fields asking it by class (`Lexpr.loaded`, `stores`, Keep);
+a promotion of such an object made a fatal error in every build, as a hole in the analysis would be a data race otherwise; and
+a rule for a host, whose threads may reach any module variable. It is days, most of them for the tests, and gives nothing
+where the data is shared.
 
 ## 10. Reads without the lock
 

@@ -540,22 +540,34 @@ SNK_SMALL void steps(snakehead::Any l)
 }
 
 // L65: def ends(l):
-SNK_SMALL void ends(snakehead::list<std::pair<snakehead::Int, snakehead::str>> l)
+void ends(snakehead::list<std::pair<snakehead::Int, snakehead::str>> l)
 {
     static constexpr snakehead::Function fn_{"ends", "dynamic_typed_list_changes.py", 65};
     SNK_FRAME(void);
     SNK_ENTER();
     // L66: print(l.pop(), l)
-    SNK_ROOTS(depth_.context(), decltype(l), std::pair<snakehead::Int, snakehead::str>);
+    snakehead::list<std::pair<snakehead::Int, snakehead::str>> snk_h_own66_10_1001 = l;
+    SNK_ROOTS(depth_.context(), decltype(l), snakehead::list<std::pair<snakehead::Int,
+              snakehead::str>>, std::pair<snakehead::Int, snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, l);
-    std::pair<snakehead::Int, snakehead::str> tmp_1 = l.pop();
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_own66_10_1001);
+    snakehead::dyn::own_list(snk_h_own66_10_1001);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_own66_10_1001);
+    SNK_CHECK(66);
+    snakehead::shadow::safe_point();
+    std::pair<snakehead::Int, snakehead::str> tmp_1 = snk_h_own66_10_1001.pop();
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(66);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1, l);
     snakehead::shadow::root<0>(snk_roots_, l);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::safe_point();
+    snakehead::dyn::own_list(l);
+    snakehead::shadow::root<0>(snk_roots_, l);
+    SNK_CHECK(67);
     snakehead::shadow::safe_point();
     l.erase(0);
     SNK_CHECK(67);
