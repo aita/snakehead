@@ -330,7 +330,8 @@ def main() -> int:
         libraries.append("-s")
     elif a.ship and not windows and sys.platform != "darwin":
         libraries += ["-s", "-static-libstdc++", "-static-libgcc"]
-    r = subprocess.run([a.cxx, *flags, "-o", str(linked), *[str(o) for o, _ in results], *natives, *libraries])
+    # (MSVC's linker writes notes on stdout, whose one line is shvm's path)
+    r = subprocess.run([a.cxx, *flags, "-o", str(linked), *[str(o) for o, _ in results], *natives, *libraries], stdout=sys.stderr)
     if r.returncode != 0:
         return 1
     linked.replace(exe)
