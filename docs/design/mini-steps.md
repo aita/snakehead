@@ -11,25 +11,25 @@ frames with a scene of some hundred objects. With this option it marks and sweep
 ## 1. What it gives
 
 `runtime/mcu/bench/frames.py` on the GBA (mGBA's core): a scene of linked objects stays, and each of 1,500 frames makes a list and 6 small
-objects and stores one into the scene. A frame's own work is about 1 ms. "Live" is the scene's share of the arena, about a tenth of which is the collector's own
+objects and stores one into the scene. A frame's own work is about 1 ms. "Live" is the scene's share of the arena, of which 7 to 9% are the collector's own
 bitmaps and its mark stack.
 
 | arena | objects | live | longest frame before | by steps | mean before | by steps |
 |---|---|---|---|---|---|---|
-| 128 KiB | 50 | 2% | 6.5 ms | 4.1 ms | 0.99 ms | 1.37 ms |
-| 128 KiB | 200 | 8% | 17 ms | 4.4 ms | 1.05 ms | 1.43 ms |
-| 128 KiB | 800 | 33% | 100 ms | 3.0 ms | 1.46 ms | 1.48 ms |
-| 128 KiB | 1,500 | 60% | 151 ms | 3.9 ms | 1.49 ms | 2.27 ms |
-| 64 KiB | 500 | 40% | 32 ms | 3.6 ms | 1.17 ms | 1.71 ms |
-| 64 KiB | 800 | 65% | 85 ms | 5.3 ms | 1.88 ms | 3.11 ms |
-| 64 KiB | 900 | 73% | 88 ms | 6.7 ms | 2.32 ms | 3.84 ms |
-| 64 KiB | 1,000 | 80% | 91 ms | 25 ms | 3.37 ms | 5.47 ms |
-| 96 KiB | 1,500 | 82% | 129 ms | 21 ms | 2.33 ms | 4.09 ms |
+| 128 KiB | 50 | 2% | 6.5 ms | 3.0 ms | 0.99 ms | 1.06 ms |
+| 128 KiB | 200 | 8% | 17 ms | 2.9 ms | 1.05 ms | 1.21 ms |
+| 128 KiB | 800 | 33% | 100 ms | 3.3 ms | 1.46 ms | 1.34 ms |
+| 128 KiB | 1,500 | 60% | 151 ms | 4.1 ms | 1.49 ms | 2.26 ms |
+| 64 KiB | 500 | 40% | 32 ms | 3.7 ms | 1.17 ms | 1.68 ms |
+| 64 KiB | 800 | 65% | 85 ms | 5.0 ms | 1.88 ms | 3.16 ms |
+| 64 KiB | 900 | 73% | 88 ms | 6.1 ms | 2.32 ms | 3.89 ms |
+| 64 KiB | 1,000 | 80% | 91 ms | 25 ms | 3.37 ms | 5.56 ms |
+| 96 KiB | 1,500 | 82% | 129 ms | 18 ms | 2.33 ms | 4.09 ms |
 
 One step takes at most 1.4 ms: a part of the mark 1.1, of the sweep 1.4, the roots at the mark's start 0.2, and its end 0.7. None of them grew with the number of
 objects live. A frame has as many steps as it allocates enough for, two or three where there is room; where there is little, a safe point takes up to four at once.
 
-**What it costs.** 5.2 KB of code. The mean frame of this program, which allocates all the time, takes a third longer with room, and two thirds longer past 60% live,
+**What it costs.** 5.2 KB of code. The mean frame of this program, which allocates all the time, takes up to a sixth longer (less than before at 800 objects) in 128 KiB with a third live or less, and some two thirds longer past 60% live,
 where one mark follows the other. And room: the program goes on while the mark is under way, and what dies meanwhile stays until the next one.
 
 **Where there is no room left it is as before.** An allocation that finds nothing ends the mark at once, and collects whole if that is not enough. In this program that
@@ -56,7 +56,9 @@ object is given to the mark as it is adopted. So a store that hides an object be
 
 **The pace.** The work left is the last mark's, an eighth more, and something for what was allocated since; a whole collection says it as well. The steps are laid so that the mark ends
 before the room does, of which a twenty-fourth of the arena and an eighth of the rest are kept back: the last free bytes lie in pieces too small for most of what is
-asked for. A step that comes late, as more was allocated since the last than it is for, does the parts of up to four.
+asked for. What is
+allocated beside a mark is marked too, a unit for every 12 bytes or so, and counts as work: with a step for each 576 bytes the mark would never end, and with one for each 1,000
+it took 128 steps where 10 do (section 6). So a step is due after 256 bytes at most. A step that comes late, as more was allocated since the last than it is for, does the parts of up to four.
 
 *The sweep has a pace too*, as no mark can begin before it ends: it is laid to take a sixteenth of what the last one left free. At 256 bytes a step, whatever the room, it took all of it at
 73% live, and every third mark or so was ended by an allocation.
@@ -93,5 +95,24 @@ from overflowing, after which all marked blocks from the first that had no room 
 
 ## 6. The register VM
 
-It has the stores (`shade_word`), the safe points and the roots of its own that the incremental collector needs ([vm-in-programs.md](vm-in-programs.md), 4), all left out of a build with the
-mini collector, which finds the VM's references by scanning memory. They would come in with this option. What it adds to a board's VM is to be measured first.
+With `runtime/mcu/build.py --vm --gc-steps` (and `runtime/vm/build.py --gc mini --gc-steps`, for tests; without the JIT) the VM steps at its own safe points, the back edge of a loop
+and every 64th return. All that this needs it has for the incremental collector ([vm-in-programs.md](vm-in-programs.md), 4):
+
+- *The barrier* is `shade_word`, at every store into the heap. An object made while a mark is under way is marked at once, as some stores of one just made are plain ones: a set's new table.
+  Without that the tests found three programs with an object missed.
+- *The roots* are the VM's own trace of its registers, globals, constants and generators, at a safe point of its only loop. So the rest of the memory, 20 KB in the program below, is not scanned at a mark's
+  end: 11 to 19 ms were the longest frames with that scan. Where a native has called the program back, or a host's entry lies between, all of the memory is scanned.
+
+The same program on the GBA with a 128 KiB arena, timed by `time.perf_counter_ns()`:
+
+| objects | longest frame before | by steps | mean before | by steps |
+|---|---|---|---|---|
+| 50 | 19 ms | 6.7 ms | 2.5 ms | 2.7 ms |
+| 200 | 44 ms | 6.1 ms | 2.6 ms | 2.9 ms |
+| 800 | 213 ms | 6.2 ms | 3.6 ms | 3.1 ms |
+| 1,500 | 280 ms | 7.6 ms | 3.2 ms | 4.4 ms |
+
+It costs 6.9 KB of code (254,388 to 261,268 bytes), most of it the collector's. On the GBA that is in the fast RAM, which it did not fit; so what runs at the start or seldom is in the
+cartridge now, and dynamic code's table of answers has 128 heads on a board (512 bytes) instead of 1,024. A build without the steps has 5 KB more for its stack by that.
+
+`tests/vm_test.py --gc steps` runs the VM's tests with each mark checked.

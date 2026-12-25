@@ -2,7 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: experiment** (checked 2026-12-25). Not built: a mark in steps (section 7) and a text builder
+**Status: experiment** (checked 2026-12-25). A mark in steps is a trial, off by default
+([mini-steps.md](mini-steps.md)). Not built: a text builder
 with a growing buffer (section 8).
 
 Snakehead programs on a Game Boy Advance and on a PlayStation: the runtime and the mini collector
@@ -275,8 +276,8 @@ program that multiplies would allocate where it does not today. `i32` in a hot l
 
 ## 7. What the runtime needs
 
-**A mark in steps,** if a program keeps thousands of objects. It would need a write barrier, which the mini
-collector does not have. What an object takes is its trace function (in the cartridge), its bits in the
+**A mark in steps,** if a program keeps thousands of objects: `--gc-steps`, a trial ([mini-steps.md](mini-steps.md)), compiled
+and on the VM. What an object takes is its trace function (in the cartridge), its bits in the
 bitmaps (in the slow RAM) and the call between the two.
 
 Python's exceptions are no difficulty: a failing operation returns and its caller tests, with no unwinder
@@ -363,8 +364,8 @@ for messages in a buffer of a fixed size (`snakehead/core/message.hpp`); the one
 
 **The GBA: not as a target to promise, but worth keeping as a board.** It needs only packages of
 the distribution, runs headless, and counts cycles, which QEMU does not: it shows what a change of the
-collector or the runtime costs on a small core. Whether it can be more than that depends on a
-mark in steps (section 7). For games compiled code is what fits: at a tenth of its speed (an estimate from the
+collector or the runtime costs on a small core. With a
+mark in steps ([mini-steps.md](mini-steps.md)) its longest frame was 6 to 8 ms instead of 19 to 280. For games compiled code is what fits: at a tenth of its speed (an estimate from the
 table, no game was run on the VM) the shooter would fill its frame.
 
 **The PlayStation: an experiment to leave as it is.** The machine suits the runtime better (2 MiB,

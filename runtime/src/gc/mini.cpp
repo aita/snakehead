@@ -1442,7 +1442,7 @@ bool in_block(std::uintptr_t p) noexcept
 #if defined(SNAKEHEAD_GC_MINI_STEPS)
 std::uint64_t work_done = 0, work_last = 0;   /* of this mark so far, and of the last whole one */
 void begin_sweep() noexcept;
-void verify_mark(Tracer &t) noexcept;
+void verify_mark(Tracer &t, const void *sp) noexcept;
 /* A step's part of the work: the references traced and the objects popped, and the free runs made. Together with
    the arenas' size it decides how long a step is. */
 #ifndef SNAKEHEAD_GC_MINI_STEP_WORK
@@ -1498,7 +1498,7 @@ void mark_and_sweep(const void *sp, bool compacting, [[maybe_unused]] bool by_st
     if (fresh)
         work_last = t.marks() + live_objects;   /* (what the next one by steps has to expect) */
     else if (test_mode)
-        verify_mark(t);
+        verify_mark(t, sp);
 #endif
     /* objects whose type keeps them, unreached: handed over (Type::keep) */
     for (std::size_t i = 0; i < rescans.n; i++) {
@@ -1644,7 +1644,7 @@ bool mark_some(Tracer &t, std::uint64_t most) noexcept
 
 /* In test mode a mark made by steps is checked by a whole one: a block that this one marks and that one did not is an
    object the barrier missed. */
-void verify_mark([[maybe_unused]] Tracer &t) noexcept
+void verify_mark([[maybe_unused]] Tracer &t, [[maybe_unused]] const void *sp) noexcept
 {
 #if defined(SNAKEHEAD_GC_MINI_HOST)
     std::uint32_t *was[max_arenas];
@@ -1665,6 +1665,10 @@ void verify_mark([[maybe_unused]] Tracer &t) noexcept
     for (std::size_t i = 0; i < ntracers; i++)
         tracers[i].fn(t, tracers[i].data);
     drain(t);
+    if (!roots_known) {
+        scan_host_ranges(sp);
+        drain(t);
+    }
     for (std::uint32_t i = 0; i < narenas; i++) {
         InArena in(&arenas[i]);
         for (std::uint32_t g = next_live(0); g < A->ngran; g = next_live(g + 1))
@@ -1797,8 +1801,10 @@ void pace() noexcept
         const std::uint64_t each = (fig.arena_bytes - fig.live_bytes) / 16 * SNAKEHEAD_GC_MINI_STEP_RUNS / (runs_last + 1);
         step_bytes = each < 16 ? 16 : each > 256 ? 256 : each;
     } else if (detail::current->state.marking) {
-        const std::uint64_t each = usable_room() * SNAKEHEAD_GC_MINI_STEP_WORK / work_ahead();
-        step_bytes = each < 16 ? 16 : each > 4096 ? 4096 : each;
+        /* (what is allocated beside the mark is marked too, a unit for every 12 bytes or so: at 576 bytes a step the mark
+           would never end, and it is the shorter the smaller they are) */
+        const std::uint64_t room = usable_room(), each = room * SNAKEHEAD_GC_MINI_STEP_WORK / (work_ahead() + room / 12);
+        step_bytes = each < 16 ? 16 : each > 256 ? 256 : each;
     }
     next_step_at = since_mark + step_bytes;
 }
