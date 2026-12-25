@@ -91,6 +91,9 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   compiling: a name bound in only some branch or deleted, a module of an import cycle still being imported, a name of
   Windows alone (`os.startfile`), and, compiling on another system than Linux, the names of `os`, `sys`, `errno`, `mmap`,
   `subprocess`, `time` and `stat`.
+- In a module's top-level `try: import m ... except ImportError: ...`, such a test may follow the import:
+  `if not hasattr(m, "x"): raise ImportError(...)`. Which way it goes is decided when compiling, and the except clause then
+  stands for the `try`; `m` has run all the same, as in CPython (`tests/modules/importraise`).
 - **Dynamic code** (`# snakehead: dynamic`) that reads a name which its module does not have, in CPython either, gets
   CPython's AttributeError where that runs (`module 'pkg.m' has no attribute 'x'`), with a warning when compiling; a
   name that Snakehead lacks, `from m import x` of a missing `x`, and typed code stay errors. What a dynamic module

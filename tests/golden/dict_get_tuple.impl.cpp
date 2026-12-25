@@ -42,14 +42,15 @@ void main()
             (Optional<std::pair<Int, str>>) item_2, (Optional<std::pair<Int, str>>) item_3,
             (dict<Int, std::pair<Int, std::pair<bool, double>>>) k,
             (Optional<std::pair<Int, std::pair<bool, double>>>) m, (dict<str, P>) p,
-            (Optional<P>) q, (Optional<P>) snk_u, (Optional<P>) snk_u_1,
-            (dict<Int, list<std::pair<Int, bool>>>) l, (Optional<list<std::pair<Int, bool>>>) o,
-            (Int) snk_u_2, (dict<std::pair<Int, bool>, std::pair<bool, Int>>) d,
+            (Optional<P>) q, (Optional<P>) print_arg0, (Optional<P>) print_arg1, (str) value_1,
+            (str) print_text0, (str) value_2, (dict<Int, list<std::pair<Int, bool>>>) l,
+            (Optional<list<std::pair<Int, bool>>>) o, (Int) snk_u,
+            (dict<std::pair<Int, bool>, std::pair<bool, Int>>) d,
             (Optional<std::pair<bool, Int>>) e, (list<Optional<std::pair<Int, bool>>>) f,
             (Optional<std::pair<Int, bool>>) g, (dict<Int, Optional<double>>) h,
             (Optional<double>) item_5, (Optional<double>) item_6, (Optional<double>) tmp_3,
             (dict<Int, std::pair<list<Int>, str>>) aa, (Optional<std::pair<list<Int>, str>>) bb,
-            (list<Int>) snk_u_3, (std::pair<list<Int>, str>) item_7,
+            (list<Int>) snk_u_1, (std::pair<list<Int>, str>) item_7,
             (Optional<std::pair<list<Int>, str>>) cc, (Int) item_8,
             (list<Optional<std::pair<Int, bool>>>) comp, (py::shadow::ErasedWide) held_2, (Int) i_2,
             (py::shadow::ErasedWide) held_3, (Int) i, (Optional<std::pair<Int, bool>>) ee);
@@ -143,10 +144,17 @@ void main()
     }
             SNK_DROP(q);
     // L51: print(p.get("r"), p.pop("p", None))
-    Optional<P> snk_u = p.get_or_none("r");  SNK_KEEP(snk_u); SNK_GC();
-    Optional<P> snk_u_1 = p.pop_or_none("p");  SNK_KEEP(snk_u_1); SNK_DROP(p); SNK_GC();
-    py::print(dict_get_tuple::union_text_(snk_u), dict_get_tuple::union_text_(snk_u_1));
-            SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(51);
+    Optional<P> print_arg0 = p.get_or_none("r");  SNK_KEEP(print_arg0); SNK_GC();
+    Optional<P> print_arg1 = p.pop_or_none("p");  SNK_KEEP(print_arg1); SNK_DROP(p); SNK_GC();
+    // L51: print(p.get("r"), p.pop("p", None))
+    str value_1 = py::format(dict_get_tuple::union_text_(print_arg0));
+            SNK_KEEP(value_1); SNK_DROP(print_arg0); SNK_CHECK_GC(51);
+    str print_text0 = value_1;  SNK_KEEP(print_text0); SNK_DROP(value_1);
+    // L51: print(p.get("r"), p.pop("p", None))
+    str value_2 = py::format(dict_get_tuple::union_text_(print_arg1));
+            SNK_KEEP(value_2); SNK_DROP(print_arg1); SNK_CHECK_GC(51);
+    str print_text1 = value_2;  SNK_DROP(value_2);
+    py::print(print_text0, print_text1);  SNK_DROP(print_text0); SNK_CHECK_GC(51);
     dict<Int, list<std::pair<Int, bool>>> l =
             dict<Int, list<std::pair<Int, bool>>>{
             {1, list<std::pair<Int, bool>>{std::pair<Int, bool>{3, true}}}};  SNK_KEEP(l);
@@ -154,10 +162,10 @@ void main()
     if (o != none) {
         (*o).append(std::pair<Int, bool>{4, false});  SNK_GC();
         // L56: print(o[0][0] + 1, o[1][1], l)
-        Int snk_u_2 = std::get<0>((*o).unchecked(0)) + 1;  SNK_KEEP(snk_u_2); SNK_GC();
+        Int snk_u = std::get<0>((*o).unchecked(0)) + 1;  SNK_KEEP(snk_u); SNK_GC();
         bool item_4{};
         SNK_REQUIRE(py::item_part<1>(*o, 1, item_4), 56);  SNK_GC();
-        py::print(snk_u_2, item_4, l);  SNK_CHECK_GC(56);
+        py::print(snk_u, item_4, l);  SNK_CHECK_GC(56);
     }
             SNK_DROP(l, o);
     dict<std::pair<Int, bool>, std::pair<bool, Int>> d =
@@ -196,10 +204,10 @@ void main()
     if (bb != none) {
         std::get<0>(*bb).append(3);  SNK_GC();
         // L72: print(bb[0], aa[1][0], aa)
-        list<Int> snk_u_3 = std::get<0>(*bb);  SNK_KEEP(snk_u_3); SNK_GC();
+        list<Int> snk_u_1 = std::get<0>(*bb);  SNK_KEEP(snk_u_1); SNK_GC();
         std::pair<list<Int>, str> item_7 = py::unfilled<std::pair<list<Int>, str>>();
         SNK_REQUIRE(aa.item(1, item_7), 72);  SNK_KEEP(item_7);
-        py::print(snk_u_3, std::get<0>(item_7), aa);  SNK_DROP(item_7, snk_u_3); SNK_CHECK_GC(72);
+        py::print(snk_u_1, std::get<0>(item_7), aa);  SNK_DROP(item_7, snk_u_1); SNK_CHECK_GC(72);
     }
             SNK_DROP(bb);
     Optional<std::pair<list<Int>, str>> cc = aa.pop_or_none(1);
@@ -212,9 +220,9 @@ void main()
     }
             SNK_DROP(cc);
     // L76: print(S.get(1) == (2, True), S.get(9) == None, [S.get(i) for i in (1, 7)])
-    bool snk_u_4 = py::py_eq(dict_get_tuple::S.get_or_none(1),
+    bool snk_u_2 = py::py_eq(dict_get_tuple::S.get_or_none(1),
             Optional<std::pair<Int, bool>>{py::some, std::pair<Int, bool>{2, true}});  SNK_GC();
-    bool snk_u_5 = py::py_eq(dict_get_tuple::S.get_or_none(9),
+    bool snk_u_3 = py::py_eq(dict_get_tuple::S.get_or_none(9),
             Optional<std::pair<Int, bool>>{py::nothing});  SNK_GC();
     list<Optional<std::pair<Int, bool>>> comp;  SNK_KEEP(comp);
     {
@@ -223,7 +231,7 @@ void main()
             comp.append(dict_get_tuple::S.get_or_none(i_2));
         }
     }
-    py::print(snk_u_4, snk_u_5, comp);  SNK_DROP(comp); SNK_CHECK_GC(76);
+    py::print(snk_u_2, snk_u_3, comp);  SNK_DROP(comp); SNK_CHECK_GC(76);
     {
         auto&& held_3 = list<Int>{1, 2};  SNK_KEEP(held_3);
         for (Int i : held_3) {  SNK_KEEP(i); SNK_GC_POLL(77);

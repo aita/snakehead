@@ -31,7 +31,8 @@ SNK_SMALL Any v(Any x)
 void show(Any what, Any f)
 {
     SNK_DEF("show", 13, void);
-    SNK_ROOTS(what, f, (Any) tmp_1, (str) tmp_2, (str) snk_u, (str) tmp_3);
+    SNK_ROOTS(what, f, (Any) tmp_1, (str) tmp_2, (str) print_arg1, (str) print_text0,
+            (str) print_text2);
 
     SNK_TRY {
         // L15: print(what, repr(f()))
@@ -41,9 +42,11 @@ void show(Any what, Any f)
         py::print(what, tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(15);
     } SNK_EXCEPT(Exception, e) {
         // L17: print(what, type(e).__name__, e)
-        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(17);
-        py::print(what, snk_u, tmp_3);  SNK_DROP(snk_u, tmp_3); SNK_CHECK_GC(17);
+        str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
+        str print_text0 = py::format(what);  SNK_KEEP(print_text0); SNK_GC();
+        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(17);
+        py::print(print_text0, print_arg1, print_text2);
+                SNK_DROP(print_arg1, print_text0, print_text2); SNK_CHECK_GC(17);
     } SNK_END_TRY
 }
 

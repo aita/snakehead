@@ -387,30 +387,30 @@ f 30 88 11 flags
 293 21 six = IPv6Address(text)
 303 22 print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
 330 23 flags(six)
-335 24 print(six.ipv4_mapped, six.sixtofour, six.teredo, six.is_site_local)
-351 25 if six.scope_id is None:
-354 26 print(six.exploded, six.reverse_pointer)
-366 27 print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1, IPv6Address(2**127), IPv6Address("::") + 5)
-413 28 seen = {IPv4Address("1.2.3.4"), IPv4Address("1.2.3.4"), IPv4Address("4.3.2.1")}
-432 29 print(len(seen), IPv4Address("1.2.3.4") in seen, {IPv6Address("::1"): "a"}[IPv6Address("::1")])
-454 30 bad: list[str] = ["", "1.2.3", "1.2.3.256", "01.2.3.4", "a.b.c.d", "1.2.3.4/8", ":::", "1::2::3", "12345::", "1:2", "g::",
-472 32 for text in bad:
-477 33 for which in [4, 6]:
-482 34 try:
-485 35 print(str(IPv4Address(text)) if which == 4 else str(IPv6Address(text)))
-l 483 507
-509 37 print(e)
-l 508 511
-514 38 try:
-516 39 print(ip_address(text))
-l 515 524
-526 41 print(e)
-l 525 528
-531 42 for n in [-1, 2**32, 2**128]:
-540 43 try:
-542 44 print(IPv4Address(n))
-l 541 549
-551 46 print(e)
-l 550 553
-f 92 556 1 <module>
-560 2 import ipaddress
+336 24 print(six.ipv4_mapped, six.sixtofour, six.teredo, six.is_site_local)
+365 25 if six.scope_id is None:
+368 26 print(six.exploded, six.reverse_pointer)
+380 27 print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1, IPv6Address(2**127), IPv6Address("::") + 5)
+427 28 seen = {IPv4Address("1.2.3.4"), IPv4Address("1.2.3.4"), IPv4Address("4.3.2.1")}
+446 29 print(len(seen), IPv4Address("1.2.3.4") in seen, {IPv6Address("::1"): "a"}[IPv6Address("::1")])
+468 30 bad: list[str] = ["", "1.2.3", "1.2.3.256", "01.2.3.4", "a.b.c.d", "1.2.3.4/8", ":::", "1::2::3", "12345::", "1:2", "g::",
+486 32 for text in bad:
+491 33 for which in [4, 6]:
+496 34 try:
+499 35 print(str(IPv4Address(text)) if which == 4 else str(IPv6Address(text)))
+l 497 521
+523 37 print(e)
+l 522 525
+528 38 try:
+530 39 print(ip_address(text))
+l 529 538
+540 41 print(e)
+l 539 542
+545 42 for n in [-1, 2**32, 2**128]:
+554 43 try:
+556 44 print(IPv4Address(n))
+l 555 563
+565 46 print(e)
+l 564 567
+f 92 570 1 <module>
+574 2 import ipaddress
