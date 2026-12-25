@@ -175,13 +175,18 @@ A tree program (`Node`s with two fields) that drops 200 trees of 8,191 objects b
 
 | program | | what stands out |
 |---|---|---|
-| `typed.py` | 1.02 | objects 13.9 to 11.3 ms; the other parts within 6% |
-| `dyn.py` | 0.93 | `dlist` 5.1 to 6.8 ms: a list grown once, in a heap that is still small. Run 20 times it is faster (1.2 to 0.9 ms a list) |
-| `mixed.py` | 1.18 | big ints, texts, small generators |
+| `typed.py` | 1.02 | every part within 6% |
+| `dyn.py` | 0.97 | `dlist` 5.5 to 6.3 ms: a list grown once, marked while it grows. Run 20 times it is faster (1.2 to 0.9 ms a list) |
+| `mixed.py` | 1.10 | big ints, texts, small generators |
 | `excs.py` | 1.56 | every part |
-| `bintrees.py` | 0.92 | in 9 MB where the mini collector's program took 52 |
-| `nbody.py` | 0.99 | |
-| `aobench.py` | 1.18 | |
+| `bintrees.py` | 1.06 | in 13 MB where the mini collector's program took 51 |
+| `nbody.py` | 1.00 | |
+| `aobench.py` | 1.19 | |
+
+**When a mark starts.** Once as much was allocated as is live, and at least a floor: 1 MiB in a compiled program, 2 MiB in the VM's own program
+(`SNAKEHEAD_GC_MARK_FLOOR`, set by `build.py`). With 1 MiB `bintrees.py` was at 0.89 and `dyn.py` at 0.96, as their marks came too often. A higher
+floor is no better: the heap then leaves the cache, and what the others gain is lost (the mean of the seven programs: 1.10, 1.12, 1.10, 1.08 and 1.05
+with 1, 2, 4, 8 and 16 MiB, on a processor with 2 MiB of second-level cache for each core).
 
 shvm has 164 KB more of text (2.57 to 2.73 MB).
 

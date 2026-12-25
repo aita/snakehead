@@ -607,7 +607,11 @@ void fill_freed(void *, std::size_t) noexcept {}
 
 /* The least cap of the spares. */
 constexpr std::uint64_t spare_floor = std::uint64_t{1} << 20;
-constexpr std::uint64_t mark_floor = std::uint64_t{1} << 20;  /* what counts as live when less is, for a mark's due */
+/* What counts as live when less is, for a mark's due. (The VM's own program has a higher one: runtime/vm/build.py) */
+#if !defined(SNAKEHEAD_GC_MARK_FLOOR)
+#define SNAKEHEAD_GC_MARK_FLOOR (1u << 20)
+#endif
+constexpr std::uint64_t mark_floor = SNAKEHEAD_GC_MARK_FLOOR;
 
 /* A spare of `bytes` bytes, zeroed (null: none). */
 void *take_spare(Records &r, std::size_t bytes) noexcept
